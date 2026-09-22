@@ -49,6 +49,19 @@ const REPORT_PATH = path.join(BUILD_ROOT, "browser-report.json");
 const GENERATED_AT = "2026-09-22T00:00:00.000Z";
 const BASE_COMMIT = "0d6c823be4abf97128aefe254fe6ecdea1339636";
 
+// 2026-09-23 integration-review follow-up: bounded projection-only repair
+// mode. Codex found screenshot 01 letterboxes terrain horizontally because the
+// layer renders a square viewBox with default xMidYMid meet over art stretched
+// to the 54x36 board rectangle. This flag runs ONLY the projection assertions
+// (real DOM getScreenCTM/DOMPoint coordinates of board corners and authored
+// vertices versus the art element screen rectangle, desktop + 390px) plus the
+// corrected overlay/boundary-off screenshots. It preserves every existing
+// artifact (no build-root wipe) and writes its own report file.
+const PROJECTION_ONLY = process.argv.includes("--projection-only");
+const PROJECTION_TOLERANCE_PX = 1.5;
+const ACTIVE_REPORT_PATH = PROJECTION_ONLY
+  ? path.join(BUILD_ROOT, "browser-report-projection.json") : REPORT_PATH;
+
 const ART_PATH = "assets/client/battlefield/maps/brood-war/lost-temple-display-v2.png";
 const SLICE_MODULES = [
   "content/competitive-map-semantic-geometry/index-v1.mjs",
@@ -70,6 +83,9 @@ const SCREENSHOT_EXPLANATIONS = {
   "06-desktop-restored-certified.png": "Restored certified state: moving the piece back to its seeded centre restores the passing preview badge with an empty failure list.",
   "07-narrow-semantic-overlay.png": "390px touch layout: the semantic overlay board stays inside the first viewport with no horizontal overflow; a tap on a region opens its detail card.",
   "08-narrow-editor-validation.png": "390px touch layout: the terrain editor remains usable - piece selection, nudge buttons and the live validation panel (counts, spacing, complete-base transit, mission reachability, preview badge) are reachable by touch.",
+  "09-desktop-projection-overlay.png": "Projection-repair overlay: after the preserveAspectRatio repair, west_lake's authored x=0 vertices render exactly on the art's left edge and every board corner maps onto the art rectangle (getScreenCTM/DOMPoint measured, tolerance 1.5px).",
+  "10-desktop-projection-boundary-off.png": "Projection-repair boundary-off comparison on the corrected projection: master toggle hides all 24 glyphs; the art rectangle itself is unchanged.",
+  "11-narrow-projection-overlay.png": "Projection-repair 390px overlay: the same getScreenCTM corner/vertex assertions hold at 390px; west_lake touches the left art edge with no horizontal letterbox.",
 };
 
 function ensure(condition, code, details = {}) {
@@ -253,7 +269,13 @@ createRoot(document.getElementById("root")).render(React.createElement(Harness))
 
 async function main() {
   const started = Date.now();
-  await rm(BUILD_ROOT, { recursive: true, force: true });
+  if (!PROJECTION_ONLY) {
+    await rm(BUILD_ROOT, { recursive: true, force: true });
+  } else {
+    // Projection-only mode preserves the original R5 evidence and report.
+    await rm(path.join(EVIDENCE_ROOT, "projection-failure.png"),
+      { force: true });
+  }
   await mkdir(EVIDENCE_ROOT, { recursive: true });
 
   const moduleRecords = [];
@@ -312,7 +334,175 @@ async function main() {
   });
   const chromiumVersion = browser.version();
 
+  // Projection-only journey (2026-09-23 follow-up): measures the REAL rendered
+  // mapping — svg.getScreenCTM + DOMPoint for the four board corners and
+  // representative authored vertices — against the art element's screen
+  // rectangle, on desktop and 390px, for the semantic layer and (separately)
+  // the editor board. No arithmetic roundtrip: these are DOM coordinates.
+  const projectionSnapshot = (page) => page.evaluate(() => {
+    const rectOf = (element) => {
+      const rect = element.getBoundingClientRect();
+      return { left: rect.left, top: rect.top, right: rect.right,
+        bottom: rect.bottom, width: rect.width, height: rect.height };
+    };
+    const arts = [...document.querySelectorAll(
+      '[aria-label="Map art (display only)"]')];
+    const layerSvg = document.querySelector(
+      'svg[aria-label="Semantic terrain overlay"]');
+    const editorSvg = document.querySelector(
+      'svg[aria-label="Terrain editor board"]');
+    if (arts.length < 2 || !layerSvg || !editorSvg) {
+      return { missing: { arts: arts.length, layerSvg: !!layerSvg,
+        editorSvg: !!editorSvg } };
+    }
+    const project = (svg, x, y) => {
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return null;
+      const point = new DOMPoint(x, y).matrixTransform(ctm);
+      return { x: point.x, y: point.y };
+    };
+    return {
+      layerArt: rectOf(arts[0]),
+      editorArt: rectOf(arts[1]),
+      layer: {
+        corners: [[0, 0], [1000, 0], [0, 1000], [1000, 1000]]
+          .map(([x, y]) => project(layerSvg, x, y)),
+        // Authored normalized vertices, y flipped into svg space:
+        westLakeA: project(layerSvg, 0, 1000 - 797),
+        westLakeB: project(layerSvg, 0, 1000 - 680),
+        northLakeTop: project(layerSvg, 229, 0),
+        southLakeEast: project(layerSvg, 990, 1000 - 305),
+      },
+      // Editor viewBox is 0 0 54*10 36*10 (aspect-correct inches space).
+      editor: {
+        corners: [[0, 0], [540, 0], [0, 360], [540, 360]]
+          .map(([x, y]) => project(editorSvg, x, y)),
+      },
+    };
+  });
+
+  const assertClose = (actual, expected, code, details = {}) => ensure(
+    typeof actual === "number"
+      && Math.abs(actual - expected) <= PROJECTION_TOLERANCE_PX,
+    code, { actual, expected, tolerance: PROJECTION_TOLERANCE_PX, ...details });
+
+  const assertProjection = (snapshot, label) => {
+    ensure(!snapshot.missing, "PROJECTION_ELEMENTS_MISSING",
+      { label, ...snapshot.missing });
+    const { layerArt, editorArt } = snapshot;
+    const layerCorners = [
+      [layerArt.left, layerArt.top], [layerArt.right, layerArt.top],
+      [layerArt.left, layerArt.bottom], [layerArt.right, layerArt.bottom]];
+    snapshot.layer.corners.forEach((point, index) => {
+      assertClose(point?.x, layerCorners[index][0],
+        "PROJECTION_LAYER_CORNER_X_MISMATCH", { label, corner: index });
+      assertClose(point?.y, layerCorners[index][1],
+        "PROJECTION_LAYER_CORNER_Y_MISMATCH", { label, corner: index });
+    });
+    // west_lake's authored x=0 vertices must sit ON the art's left edge.
+    assertClose(snapshot.layer.westLakeA?.x, layerArt.left,
+      "PROJECTION_WEST_LAKE_X0_NOT_ON_ART_LEFT_EDGE",
+      { label, vertex: [0, 797] });
+    assertClose(snapshot.layer.westLakeA?.y,
+      layerArt.top + (203 / 1000) * layerArt.height,
+      "PROJECTION_WEST_LAKE_Y_MISMATCH", { label, vertex: [0, 797] });
+    assertClose(snapshot.layer.westLakeB?.x, layerArt.left,
+      "PROJECTION_WEST_LAKE_X0_NOT_ON_ART_LEFT_EDGE",
+      { label, vertex: [0, 680] });
+    // north lake's authored y=1000 vertex must sit on the art's top edge.
+    assertClose(snapshot.layer.northLakeTop?.y, layerArt.top,
+      "PROJECTION_NORTH_LAKE_Y1000_NOT_ON_ART_TOP_EDGE",
+      { label, vertex: [229, 1000] });
+    assertClose(snapshot.layer.northLakeTop?.x,
+      layerArt.left + (229 / 1000) * layerArt.width,
+      "PROJECTION_NORTH_LAKE_X_MISMATCH", { label, vertex: [229, 1000] });
+    // Representative interior vertex: full-mapping consistency, not an edge.
+    assertClose(snapshot.layer.southLakeEast?.x,
+      layerArt.left + (990 / 1000) * layerArt.width,
+      "PROJECTION_SOUTH_LAKE_X_MISMATCH", { label, vertex: [990, 305] });
+    assertClose(snapshot.layer.southLakeEast?.y,
+      layerArt.top + (695 / 1000) * layerArt.height,
+      "PROJECTION_SOUTH_LAKE_Y_MISMATCH", { label, vertex: [990, 305] });
+    // Editor board inspected separately: aspect-correct viewBox, no letterbox.
+    const editorCorners = [
+      [editorArt.left, editorArt.top], [editorArt.right, editorArt.top],
+      [editorArt.left, editorArt.bottom], [editorArt.right, editorArt.bottom]];
+    snapshot.editor.corners.forEach((point, index) => {
+      assertClose(point?.x, editorCorners[index][0],
+        "PROJECTION_EDITOR_CORNER_X_MISMATCH", { label, corner: index });
+      assertClose(point?.y, editorCorners[index][1],
+        "PROJECTION_EDITOR_CORNER_Y_MISMATCH", { label, corner: index });
+    });
+  };
+
   try {
+    if (PROJECTION_ONLY) {
+      // ── Desktop projection assertions + corrected screenshots ─────────
+      const desktop = await browser.newContext({
+        viewport: { width: 1500, height: 1050 },
+        locale: "en-US",
+        reducedMotion: "reduce",
+      });
+      const page = await desktop.newPage();
+      watch(page, "desktop-projection");
+      diagnosticPage = page;
+      await page.goto(origin, { waitUntil: "domcontentloaded",
+        timeout: 60_000 });
+      await waitBody(page, "semantic terrain boundaries", 60_000);
+      await page.waitForFunction(() => {
+        const hidden = [...document.querySelectorAll(
+          'img[alt="Map art (display only)"]')];
+        return hidden.length >= 2 && hidden.every((img) => img.complete
+          && img.naturalWidth === 1536 && img.naturalHeight === 1024);
+      }, null, { timeout: 30_000 });
+      assertProjection(await projectionSnapshot(page), "desktop");
+      checks.push({ id: "projection_layer_and_editor_match_art_rect_desktop",
+        passed: true });
+      await capture(page, "09-desktop-projection-overlay.png");
+      await page.locator('[data-testid="semantic-boundaries-toggle"]').click();
+      ensure(await regionGlyphs(page).count() === 0,
+        "PROJECTION_MASTER_TOGGLE_DID_NOT_HIDE_ALL");
+      await capture(page, "10-desktop-projection-boundary-off.png");
+      await page.locator('[data-testid="semantic-boundaries-toggle"]').click();
+      ensure(await regionGlyphs(page).count() === 24,
+        "PROJECTION_MASTER_TOGGLE_DID_NOT_RESTORE");
+      checks.push({ id: "projection_boundary_off_comparison_desktop",
+        passed: true });
+      await desktop.close();
+
+      // ── 390px projection assertions + corrected screenshot ────────────
+      const narrow = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        locale: "en-US",
+        reducedMotion: "reduce",
+        hasTouch: true,
+        isMobile: true,
+      });
+      const narrowPage = await narrow.newPage();
+      watch(narrowPage, "narrow-projection");
+      diagnosticPage = narrowPage;
+      await narrowPage.goto(origin, { waitUntil: "domcontentloaded",
+        timeout: 60_000 });
+      await waitBody(narrowPage, "semantic terrain boundaries", 60_000);
+      await narrowPage.waitForFunction(() => {
+        const hidden = [...document.querySelectorAll(
+          'img[alt="Map art (display only)"]')];
+        return hidden.length >= 2 && hidden.every((img) => img.complete
+          && img.naturalWidth === 1536 && img.naturalHeight === 1024);
+      }, null, { timeout: 30_000 });
+      assertProjection(await projectionSnapshot(narrowPage), "narrow-390");
+      checks.push({ id: "projection_layer_and_editor_match_art_rect_narrow",
+        passed: true });
+      await capture(narrowPage, "11-narrow-projection-overlay.png");
+      await narrow.close();
+
+      const unexpectedProjectionErrors = browserErrors.filter(
+        (entry) => !/favicon/iu.test(entry));
+      ensure(unexpectedProjectionErrors.length === 0, "BROWSER_ERRORS",
+        { unexpected: unexpectedProjectionErrors });
+      checks.push({ id: "projection_no_unexpected_browser_errors",
+        passed: true });
+    } else {
     // ── Desktop journey ────────────────────────────────────────────────
     const desktop = await browser.newContext({
       viewport: { width: 1500, height: 1050 },
@@ -611,11 +801,14 @@ async function main() {
     const unexpected = browserErrors.filter((entry) => !/favicon/iu.test(entry));
     ensure(unexpected.length === 0, "BROWSER_ERRORS", { unexpected });
     checks.push({ id: "no_unexpected_browser_errors", passed: true });
+    }
   } catch (error) {
     try {
       if (diagnosticPage) {
         await diagnosticPage.screenshot({
-          path: path.join(EVIDENCE_ROOT, "failure.png"), fullPage: true });
+          path: path.join(EVIDENCE_ROOT,
+            PROJECTION_ONLY ? "projection-failure.png" : "failure.png"),
+          fullPage: true });
         error.failureBodyExcerpt = (await diagnosticPage.locator("body")
           .innerText().catch(() => "")).slice(0, 3000);
       }
@@ -633,7 +826,21 @@ async function main() {
     generatedAt: GENERATED_AT,
     ticket: 24,
     slices: ["254-R3", "254-R4", "254-R5"],
-    subSlice: "semantic-map-terrain-browser",
+    subSlice: PROJECTION_ONLY
+      ? "semantic-map-projection-repair"
+      : "semantic-map-terrain-browser",
+    projectionOnly: PROJECTION_ONLY,
+    ...(PROJECTION_ONLY ? { projectionRepair: {
+      finding: "layer Svg rendered square viewBox 0 0 1000 1000 with default "
+        + "xMidYMid meet over art stretched to the 54x36 board rectangle, "
+        + "horizontally letterboxing terrain (west_lake x=0 rendered inside "
+        + "the board instead of on its left edge)",
+      measurement: "svg.getScreenCTM + DOMPoint for 4 board corners and 4 "
+        + "representative authored vertices versus the art element screen "
+        + "rectangle; desktop 1500x1050 and narrow 390x844; tolerance "
+        + `${PROJECTION_TOLERANCE_PX}px`,
+      originalEvidencePreserved: true,
+    } } : {}),
     status: "passed",
     assertionsPassed: checks.length,
     checks,
@@ -676,12 +883,13 @@ async function main() {
     ...reportCore,
     reportHash: createHash("sha256").update(serialized).digest("hex"),
   };
-  await writeFile(REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+  await writeFile(ACTIVE_REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`,
+    "utf8");
   console.log(JSON.stringify({
     ok: true,
     checks: checks.length,
     artifacts: artifacts.length,
-    report: path.relative(ROOT, REPORT_PATH),
+    report: path.relative(ROOT, ACTIVE_REPORT_PATH),
     reportHash: report.reportHash,
     elapsedSeconds: reportCore.elapsedSeconds,
   }, null, 2));

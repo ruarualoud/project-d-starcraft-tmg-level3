@@ -161,6 +161,58 @@ Date: 2026-09-22 · Owner: Kimi (project-d-ui-lead, isolated worktree
 | 254-R3 Lost Temple art-semantic geometry contract | `node scripts/verify-ticket-24-slice-254r3-semantic-map-geometry-v1.mjs` | 2 (1 repair) | **PASS**, exit 0, 21 checks | SS1 |
 | 254-R4 official-guideline terrain library and deterministic editor | `node scripts/verify-ticket-24-slice-254r4-terrain-library-v1.mjs` | 1 | **PASS**, exit 0, 15 checks | SS2 |
 | 254-R5 real-browser semantic terrain and editor screenshots | `node scripts/verify-ticket-24-slice-254r5-semantic-map-browser-v1.mjs` | 5 (4 gate-harness repairs, 0 product repairs) | **PASS**, exit 0, 17 checks, 8 screenshots | SS3, SS4 |
+| 254-R5 projection-only repair mode (2026-09-23 follow-up) | `node scripts/verify-ticket-24-slice-254r5-semantic-map-browser-v1.mjs --projection-only` | 2 (fail-first + post-repair) | **PASS**, exit 0, 4 checks, 3 corrected screenshots | SS3 repair |
+
+### 4.1 2026-09-23 follow-up: projection-only fail-first repair (Codex High finding)
+
+- **Finding (High, now closed).** Screenshot 01 proved
+  `semantic-map-terrain-layer.tsx` rendered a square `viewBox="0 0 1000 1000"`
+  with the default `xMidYMid meet` over the art stretched to the 54×36 (3:2)
+  board rectangle. This horizontally letterboxed every contour: west_lake's
+  authored `x=0` vertices rendered ~173 px inside the board instead of on the
+  art's left edge. The editor board was inspected separately and was already
+  correct (aspect-correct `0 0 540 360` inches viewBox over the same-aspect
+  frame — uniform CTM, no letterbox).
+- **Convergence-policy violation recorded.** The five original R5 runs
+  iterated gate-harness mechanics while no assertion measured the rendered
+  normalized-to-screen projection, so the defect shipped through a passing
+  gate. The original evidence (screenshots 01–08, `browser-report.json`,
+  `reportHash 1680c3de…`) is preserved untouched; this follow-up uses a
+  separate narrow mode and report instead of a sixth broad run.
+- **Fail-first receipt.** The existing verifier gained a `--projection-only`
+  mode comparing real DOM `svg.getScreenCTM()` + `DOMPoint` coordinates of the
+  four board corners and four representative authored vertices (west_lake
+  (0,797) and (0,680), north_lake (229,1000), south_lake (990,305)) against
+  the art element's screen rectangle on desktop 1500×1050 and 390×844 touch,
+  tolerance 1.5 px. Run 1 (before repair): **exit 1**,
+  `PROJECTION_LAYER_CORNER_X_MISMATCH` (corner 0 actual screen x `405` vs art
+  left edge `232` — the 173 px letterbox exactly as diagnosed).
+- **Repair (projection-only, one line).** The layer Svg now sets
+  `preserveAspectRatio="none"`, so the shared authored 0..1000 normalized
+  system stretches per axis onto the same board rectangle as the stretched
+  art — identical to the editor's `(x/1000)·width / (y/1000)·height` mapping
+  and to the SS1 alignment-receipt transform. No geometry, token, art, or
+  backend change.
+- **Pass receipt.** Run 2 (after repair): **exit 0**, 4 checks — layer and
+  editor corner/vertex DOM projections match the art rectangle on desktop and
+  390px; master boundary toggle off/on on the corrected projection; zero
+  browser errors. Corrected screenshots:
+  `09-desktop-projection-overlay.png` (`469ba08e99532cd4…`),
+  `10-desktop-projection-boundary-off.png` (`c1ba99ff20ba5461…`),
+  `11-narrow-projection-overlay.png` (`112b5cf441516242…`);
+  report `browser-report-projection.json` (`333816830d570ff4…`, `reportHash
+  3813ba2a212036f0ab438ae0af1bffc45b2a61b2fa80e958541416e27b5315b3`), 0
+  Provider calls. R3/R4 gates were not rerun (no relevant code change); the
+  old full R5 mode was not rerun.
+- **Pixel-level visual inspection** (`projection-pixel-inspection.json`,
+  presentation-only): in corrected screenshot 09 the west_lake overlay tint is
+  present 2 px inside the art's left edge (pixel `(26,140,170)`, Δ101 vs the
+  boundary-off screenshot) and the west-lake interior is water-blue; the
+  boundary-off screenshot 10 matches the source art stretched to the same
+  1038×692 rectangle with mean abs diff 7.98/255 (art recognisable and
+  unobstructed); the same edge reach and contour tint hold at 390px in
+  screenshot 11 (board aspect 1.4977 ≈ 3:2).
+
 
 - 254-R5 receipt: esbuild bundle of the real worktree components
   (react-native-web alias, `.web.js` resolution, `f03bc3525c6e395d…`) served
@@ -221,9 +273,14 @@ Date: 2026-09-22 · Owner: Kimi (project-d-ui-lead, isolated worktree
 - **Claim-to-pixel in the browser (254-R5)** — the served art img reaches
   `naturalWidth 1536 / naturalHeight 1024` (the binding's declared pixel
   size), and the same normalized space renders as SVG polygons whose first
-  `north_lake` vertex (229,1000) maps to art-pixel column ~352 — visually the
-  lake's north-west edge in screenshot 01; screenshot 02 (boundaries off)
-  proves the art underneath is untouched display-only pixels.
+  `north_lake` vertex (229,1000) maps to art-pixel column ~352.
+  **Correction (2026-09-23):** the original sentence "visually the lake's
+  north-west edge in screenshot 01" was wrong — screenshot 01 was rendered
+  with the letterboxed projection (see §4.1), so the visual alignment claim
+  did not hold there. After the repair, screenshot 09 shows the contour on
+  the art contour; screenshot 02/10 (boundaries off) prove the art underneath
+  is untouched display-only pixels, with 10 pixel-matched against the source
+  asset (mean abs diff 7.98/255).
 - **Screenshot manifest** (`build/ticket-24-slices-254r3-254r5-semantic-map-terrain-reset-v1/browser-evidence/`,
   sha256 per file in `browser-report.json`):
   1. `01-desktop-lost-temple-semantic-overlay.png` — 24 authored-contour
@@ -272,11 +329,14 @@ Date: 2026-09-22 · Owner: Kimi (project-d-ui-lead, isolated worktree
 | SS2 (254-R4) | `f40f824` `feat(ticket24-slice254r4): derived terrain library contract + deterministic editor engine` | `content/competitive-map-semantic-geometry/terrain-library-contract-v1.mjs`, `packages/product-composition/official-competitive-map-terrain-library-v1.{mjs,d.mts}`, `scripts/verify-ticket-24-slice-254r4-terrain-library-v1.mjs`, this doc |
 | SS3 (254-R5a) | `2145fd0` `feat(ticket24-slice254r5): semantic terrain layer + tabletop terrain editor components` | `apps/starcraft-tmg-expo/lib/level3/semantic-map-terrain-v1.ts`, `apps/starcraft-tmg-expo/components/battlefield/semantic-map-terrain-{layer,editor}.tsx` |
 | SS4 (254-R5b) | (this commit) real-browser gate + receipts | `scripts/verify-ticket-24-slice-254r5-semantic-map-browser-v1.mjs`, this doc |
+| 254-R5 projection repair (2026-09-23 follow-up) | (this commit) projection-only fail-first repair | `apps/starcraft-tmg-expo/components/battlefield/semantic-map-terrain-layer.tsx` (one-line `preserveAspectRatio="none"`), `scripts/verify-ticket-24-slice-254r5-semantic-map-browser-v1.mjs` (`--projection-only` mode), this doc |
 
 ## 8. Unresolved Critical/High concerns
 
-None. The honest authoring ambiguities in §6 are recorded in the binding and
-surfaced in the UI; they are presentation-review notes, not Critical/High
+None. The 2026-09-23 Codex High (letterboxed normalized-to-screen projection)
+is closed by the §4.1 fail-first repair with DOM-measured and pixel-inspected
+evidence. The honest authoring ambiguities in §6 are recorded in the binding
+and surfaced in the UI; they are presentation-review notes, not Critical/High
 findings. Integration into the Rules compiler remains with Codex (§3); until
 then every binding carries `rulesAuthorityBeforeIntegration:false` and every
 editor certification is `editor_preview_only`.

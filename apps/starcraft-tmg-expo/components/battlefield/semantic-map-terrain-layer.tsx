@@ -132,6 +132,12 @@ export function SemanticMapTerrainLayer({
           <View style={[styles.boardArt, styles.boardArtPlaceholder]} />
         )}
         <Svg width="100%" height="100%" viewBox="0 0 1000 1000"
+          // Shared normalized-to-screen mapping: the authored 0..1000 system
+          // stretches per-axis onto the same board rectangle as the stretched
+          // art (matching the editor's (x/1000)*width / (y/1000)*height
+          // mapping). Default xMidYMid meet would horizontally letterbox the
+          // 54x36 board — preserveAspectRatio="none" is the projection.
+          preserveAspectRatio="none"
           style={styles.boardSvg} accessibilityLabel={zh
             ? "语义地形覆盖层" : "Semantic terrain overlay"}>
           {visibleRegions.map((region) => {
