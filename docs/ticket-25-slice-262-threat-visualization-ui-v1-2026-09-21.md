@@ -343,3 +343,82 @@ query kind `fire_zone_exchange`, agent-side only); the UI and both journeys
 render the honest "not exposed by the current client projection" state and
 screenshots 02/08 prove it. No gameplay truth is synthesized anywhere in UI
 or fixtures.
+
+## 9. Follow-up 2026-09-23 — legibility + threat on/off interaction redesign (frozen combined subplan)
+
+Follow-up brief (root manifest `followUpBrief` + USER ADDITION). Two concrete
+defects from screenshot review of the merged evidence, plus an interaction
+redesign acceptance. Already-merged 21 interaction checks and the old 22-check
+journey are **not** repeated; the TypeScript gate and backend parity gates are
+**not** rerun (no relevant change class). The only gate is
+`node scripts/verify-ticket-25-slice-262-threat-visualization-browser-v1.mjs --overlay-legibility-only`,
+run fail-first once before the fix and once after the final relevant change;
+stop after 3 non-converging rounds.
+
+### 9.1 Confirmed defects (failing evidence = current root screenshots)
+
+- **D1 saturation**: `12-narrow-move-fire.png` is 20.6% near-pure overlay
+  color; desktop `07`/`10` unions stack up to 33–36 translucent fills to
+  ≈opaque, hiding map features. Cumulative alpha is unbounded
+  (`1-(1-a)^k`, k≤36).
+- **D2 boundary overflow**: desktop `07` draws threat fill ≈45px past the
+  right map edge (board content ends x≈1016; overlay pixels to x≈1060) onto
+  the padded canvas/page background.
+
+### 9.2 Product-surface audit for the interaction redesign (read 2026-09-23)
+
+- Health/wounds: Unit read panel card (`HP/model`, `Shield/model`, `Damage`,
+  `Remaining`) — read-only projection facts.
+- Damage allocation/removal: **no dedicated control exists** in the battle
+  workspace; if LegalSpace publishes no damage/allocation domain for this
+  fixture the matrix row is recorded `unavailable`, never faked.
+- Deploy/reserves: Status panel "Deployment / reserves" card (read-only);
+  deploy writes exist only as LegalSpace parameter domains in the Actions
+  panel (ticket-20 proved that flow).
+- Confirmation: Actions panel → Load LegalSpace → per-action Preview →
+  sealed-preview card (Apply never clicked by the harness).
+- Physical sync: `HostedOpponentOperationsPanel` below the workspace
+  (presence/reachability only; its Refresh is not clicked).
+- Companion overlay: `TacticalAdjutantDock` (TACTICAL COMMS) — asserted
+  present and non-obscuring.
+- Known Medium preserved separately: `/__ticket23/a2a/ui-status` 404 is an
+  explicitly unavailable optional A-A control on the legacy fixture; the
+  harness routes exactly that console error to `knownMediums` and keeps every
+  other console error fatal.
+
+### 9.3 Frozen numbered subplan
+
+- **F1 · Harness `--overlay-legibility-only` mode.** Reuses the fixture,
+  backend materialization, pixel planner/readback. Desktop + 390px flows:
+  operate Unit (health), Actions (LegalSpace), Status (deploy/reserves)
+  panels before → during → after threat; saturation metric (effective opacity
+  at coincident-coverage samples ≤ 0.62), kept gradient (overlap > single >
+  background), boundary-overflow strip scan (zero overlay pixels outside the
+  board world-rect), horizontal-overflow and scroll-trap checks, combined-flow
+  captures, claim→operation→result matrix in
+  `browser-report-legibility.json`. Failing runs prefix captures `before-`.
+- **F2 · Fail-first run** (official gate, expected exit 1): records D1/D2
+  with `before-*` screenshots and the missing-control rows.
+- **F3 · Bounded opacity + board clip + honesty labels.**
+  `threat-overlay-v1.tsx`: fills render in a `<G opacity={0.5}>` group
+  (cumulative visual opacity mathematically ≤ 0.5 at any stack depth) with
+  per-region weight gradient inside; strokes in a separate full-opacity
+  group; side colors, dash precision (exact/advisory/unknown), source
+  regions, ids and `pointerEvents="none"` unchanged. Workspace: clip threat
+  fills/paths (overlay + printed-range reference) to the scene rect via
+  `ClipPath`. Legend + union card copy: "coverage count is not probability,
+  damage, or expected threat" (bilingual).
+- **F4 · Threat on/off interaction redesign.** Workspace + read panel:
+  (a) master "Show/Hide threat" stays off by default; (b) a co-located
+  one-action **Hide all threat** control in the layer cluster; (c) honest
+  grouping — mutually exclusive *selected-unit envelope* chips
+  (Stationary / Move + fire / Charge, tap-active-to-clear) vs *independent
+  union layer* toggles (Friendly union, Enemy union) rendered as separate
+  labelled groups; simultaneous envelope+union rendering composes regions
+  from the existing projection only; (d) no focus stealing, no panel
+  obstruction (strip stays below the board on touch layouts), unit selection
+  and battlefield focus retained. Read-panel threat tab gets the same groups
+  via new callbacks; old mode-chips map onto the new state.
+- **F5 · Final run + closure.** Official gate once (expected exit 0); extend
+  §9 with before/after screenshot links + hashes, the operation evidence
+  matrix, and receipts; scoped commits (plan / implementation / evidence).
