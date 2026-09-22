@@ -84,15 +84,16 @@ export const SEMANTIC_CLASS_PRESENTATION: Record<SemanticTerrainClassV1, {
 }> = {
   impassable_water: { fillOpacity: 0.42, strokeWidth: 3, legendOrder: 1 },
   impassable_void: { fillOpacity: 0.55, strokeWidth: 3, legendOrder: 2 },
-  standable_high_ground: { fillOpacity: 0.2, strokeWidth: 3.4, legendOrder: 3 },
+  impassable_structure: { fillOpacity: 0.5, strokeWidth: 3.2, legendOrder: 3 },
+  standable_high_ground: { fillOpacity: 0.2, strokeWidth: 3.4, legendOrder: 4 },
   cliff_edge: { fillOpacity: 0, strokeWidth: 4.4, strokeDasharray: "14 7",
-    legendOrder: 4 },
-  ramp_access: { fillOpacity: 0.25, strokeWidth: 3, strokeDasharray: "6 5",
     legendOrder: 5 },
-  grass_sight: { fillOpacity: 0.16, strokeWidth: 2.6, strokeDasharray: "10 6",
+  ramp_access: { fillOpacity: 0.25, strokeWidth: 3, strokeDasharray: "6 5",
     legendOrder: 6 },
+  grass_sight: { fillOpacity: 0.16, strokeWidth: 2.6, strokeDasharray: "10 6",
+    legendOrder: 7 },
   ordinary_cover: { fillOpacity: 0.14, strokeWidth: 2.4,
-    strokeDasharray: "3 6", legendOrder: 7 },
+    strokeDasharray: "3 6", legendOrder: 8 },
 };
 
 export function semanticClassLabel(
@@ -102,6 +103,8 @@ export function semanticClassLabel(
   switch (klass) {
     case "impassable_water": return zh ? "不可通行 · 水域" : "Impassable · water";
     case "impassable_void": return zh ? "不可通行 · 虚空" : "Impassable · void";
+    case "impassable_structure":
+      return zh ? "不可通行 · 墙体" : "Impassable · structure";
     case "standable_high_ground":
       return zh ? "可站立高地" : "Standable high ground";
     case "cliff_edge": return zh ? "悬崖边界" : "Cliff edge";
@@ -123,12 +126,15 @@ export function semanticClassSemanticsText(
     case "impassable_void":
       return zh ? "阻挡移动与摆放（待 Rules 集成确认）"
         : "Blocks movement and placement (pending Rules integration)";
+    case "impassable_structure":
+      return zh ? "阻挡移动与摆放（待 Rules 集成确认）"
+        : "Blocks movement and placement (pending Rules integration)";
     case "standable_high_ground":
       return zh ? "顶面可站立的高地（待 Rules 集成确认）"
         : "Standable elevated surface (pending Rules integration)";
     case "cliff_edge":
-      return zh ? "海拔边界线，本身不单独阻挡"
-        : "Elevation boundary line; not independently blocking";
+      return zh ? "海拔边界；除连接坡道外不可跨越（待 Rules 集成确认）"
+        : "Elevation boundary; crossing blocked except at linked ramps (pending Rules integration)";
     case "ramp_access":
       return zh ? "地面 ↔ 高地连接通道"
         : "Ground ↔ high-ground connector";

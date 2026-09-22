@@ -10,6 +10,7 @@ export const OFFICIAL_COMPETITIVE_MAP_SEMANTIC_ALIGNMENT_RECEIPT_V1_SCHEMA:
 export type SemanticTerrainClassV1 =
   | "impassable_water"
   | "impassable_void"
+  | "impassable_structure"
   | "standable_high_ground"
   | "cliff_edge"
   | "ramp_access"

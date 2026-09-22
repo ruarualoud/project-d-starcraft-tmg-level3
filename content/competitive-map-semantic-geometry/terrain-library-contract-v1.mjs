@@ -109,6 +109,7 @@ export const OFFICIAL_COMPETITIVE_MAP_TERRAIN_LIBRARY_CONTRACT_V1 = Object.freez
       classTokens: Object.freeze({
         impassable_water: Object.freeze({ fill: "#0c4a6e", stroke: "#22d3ee" }),
         impassable_void: Object.freeze({ fill: "#020617", stroke: "#475569" }),
+        impassable_structure: Object.freeze({ fill: "#44403c", stroke: "#e7e5e4" }),
         standable_high_ground: Object.freeze({ fill: "#164e63", stroke: "#67e8f9" }),
         cliff_edge: Object.freeze({ fill: "none", stroke: "#f59e0b" }),
         ramp_access: Object.freeze({ fill: "#065f46", stroke: "#34d399" }),
@@ -126,6 +127,7 @@ export const OFFICIAL_COMPETITIVE_MAP_TERRAIN_LIBRARY_CONTRACT_V1 = Object.freez
       classTokens: Object.freeze({
         impassable_water: Object.freeze({ fill: "#0c4a6e", stroke: "#38bdf8" }),
         impassable_void: Object.freeze({ fill: "#020617", stroke: "#475569" }),
+        impassable_structure: Object.freeze({ fill: "#44403c", stroke: "#fdba74" }),
         standable_high_ground: Object.freeze({ fill: "#451a03", stroke: "#fbbf24" }),
         cliff_edge: Object.freeze({ fill: "none", stroke: "#d97706" }),
         ramp_access: Object.freeze({ fill: "#422006", stroke: "#fde68a" }),
@@ -143,6 +145,7 @@ export const OFFICIAL_COMPETITIVE_MAP_TERRAIN_LIBRARY_CONTRACT_V1 = Object.freez
       classTokens: Object.freeze({
         impassable_water: Object.freeze({ fill: "#020617", stroke: "#64748b" }),
         impassable_void: Object.freeze({ fill: "#020617", stroke: "#334155" }),
+        impassable_structure: Object.freeze({ fill: "#334155", stroke: "#e2e8f0" }),
         standable_high_ground: Object.freeze({ fill: "#0f172a", stroke: "#38bdf8" }),
         cliff_edge: Object.freeze({ fill: "none", stroke: "#94a3b8" }),
         ramp_access: Object.freeze({ fill: "#172554", stroke: "#22d3ee" }),
@@ -160,6 +163,7 @@ export const OFFICIAL_COMPETITIVE_MAP_TERRAIN_LIBRARY_CONTRACT_V1 = Object.freez
       classTokens: Object.freeze({
         impassable_water: Object.freeze({ fill: "#082f49", stroke: "#38bdf8" }),
         impassable_void: Object.freeze({ fill: "#020617", stroke: "#475569" }),
+        impassable_structure: Object.freeze({ fill: "#312e81", stroke: "#c4b5fd" }),
         standable_high_ground: Object.freeze({ fill: "#172554", stroke: "#60a5fa" }),
         cliff_edge: Object.freeze({ fill: "none", stroke: "#93c5fd" }),
         ramp_access: Object.freeze({ fill: "#164e63", stroke: "#22d3ee" }),
@@ -177,6 +181,7 @@ export const OFFICIAL_COMPETITIVE_MAP_TERRAIN_LIBRARY_CONTRACT_V1 = Object.freez
       classTokens: Object.freeze({
         impassable_water: Object.freeze({ fill: "#134e4a", stroke: "#2dd4bf" }),
         impassable_void: Object.freeze({ fill: "#020617", stroke: "#475569" }),
+        impassable_structure: Object.freeze({ fill: "#3b0764", stroke: "#f0abfc" }),
         standable_high_ground: Object.freeze({ fill: "#3b0764", stroke: "#c084fc" }),
         cliff_edge: Object.freeze({ fill: "none", stroke: "#a78bfa" }),
         ramp_access: Object.freeze({ fill: "#134e4a", stroke: "#5eead4" }),

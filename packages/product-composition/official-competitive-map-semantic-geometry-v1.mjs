@@ -23,6 +23,7 @@ export const OFFICIAL_COMPETITIVE_MAP_SEMANTIC_ALIGNMENT_RECEIPT_V1_SCHEMA =
 export const SEMANTIC_TERRAIN_CLASSES_V1 = Object.freeze([
   "impassable_water",
   "impassable_void",
+  "impassable_structure",
   "standable_high_ground",
   "cliff_edge",
   "ramp_access",
@@ -31,8 +32,8 @@ export const SEMANTIC_TERRAIN_CLASSES_V1 = Object.freeze([
 ]);
 
 const POLYGON_CLASSES = new Set([
-  "impassable_water", "impassable_void", "standable_high_ground",
-  "grass_sight", "ordinary_cover",
+  "impassable_water", "impassable_void", "impassable_structure",
+  "standable_high_ground", "grass_sight", "ordinary_cover",
 ]);
 const BINDING_SCHEMA =
   "starcraft_tmg_competitive_map_semantic_geometry_binding_v1";
@@ -124,6 +125,21 @@ function ringsIntersect(left, right) {
   return pointInRing(left[0], right) || pointInRing(right[0], left);
 }
 
+// Segment crossings only — for hole-vs-outer validation, where containment
+// of the hole inside the outer ring is REQUIRED, not a violation.
+function ringsCross(left, right) {
+  for (let a = 0; a < left.length; a += 1) {
+    const la = left[a];
+    const lb = left[(a + 1) % left.length];
+    for (let b = 0; b < right.length; b += 1) {
+      if (segmentsIntersect(la, lb, right[b], right[(b + 1) % right.length])) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 function normalizeRegion(raw) {
   const regionId = String(raw?.regionId || "").trim();
   const semanticClass = String(raw?.semanticClass || "").trim();
@@ -152,7 +168,7 @@ function normalizeRegion(raw) {
     if (rings.length < 1) fail("SEMANTIC_GEOMETRY_POLYGON_RING_MISSING", regionId);
     for (let hole = 1; hole < rings.length; hole += 1) {
       if (!pointInRing(rings[hole][0], rings[0])
-        || ringsIntersect(rings[hole], rings[0])) {
+        || ringsCross(rings[hole], rings[0])) {
         fail("SEMANTIC_GEOMETRY_HOLE_OUTSIDE_OUTER", regionId);
       }
     }
@@ -382,32 +398,52 @@ export function verifyOfficialCompetitiveMapSemanticGeometryBindingV1(binding) {
 
 // Class separation review: impassable polygon area may not overlap any
 // standable/cover/grass polygon. Cliff edges and ramp connectors are linear
-// and intentionally touch their linked high-ground region.
+// and intentionally touch their linked high-ground region. Containment inside
+// a reviewed HOLE of the other polygon is legal (e.g. a temple wall standing
+// in the jungle ring's measured clearing, or an island inside a lake).
+function polygonsOverlap(outerA, holesA, outerB, holesB) {
+  for (let a = 0; a < outerA.length; a += 1) {
+    const la = outerA[a];
+    const lb = outerA[(a + 1) % outerA.length];
+    for (let b = 0; b < outerB.length; b += 1) {
+      if (segmentsIntersect(la, lb, outerB[b],
+        outerB[(b + 1) % outerB.length])) {
+        return true;
+      }
+    }
+  }
+  const insideRealArea = (point, outer, holes) => pointInRing(point, outer)
+    && !holes.some((hole) => pointInRing(point, hole));
+  return insideRealArea(outerA[0], outerB, holesB)
+    || insideRealArea(outerB[0], outerA, holesA);
+}
+
 export function auditSemanticGeometryClassSeparationV1(binding) {
   verifyOfficialCompetitiveMapSemanticGeometryBindingV1(binding);
   const impassable = binding.regions.filter((entry) => (
     entry.semanticClass === "impassable_water"
-      || entry.semanticClass === "impassable_void"));
+      || entry.semanticClass === "impassable_void"
+      || entry.semanticClass === "impassable_structure"));
   const others = binding.regions.filter((entry) => (
     entry.geometry.kind === "polygon"
       && entry.semanticClass !== "impassable_water"
-      && entry.semanticClass !== "impassable_void"));
+      && entry.semanticClass !== "impassable_void"
+      && entry.semanticClass !== "impassable_structure"));
   const violations = [];
   for (const left of impassable) {
     for (const right of others) {
-      for (const leftRing of [left.geometry.rings[0]]) {
-        for (const rightRing of [right.geometry.rings[0]]) {
-          if (ringsIntersect(leftRing, rightRing)) {
-            violations.push(`${left.regionId} x ${right.regionId}`);
-          }
-        }
+      if (polygonsOverlap(left.geometry.rings[0], left.geometry.rings.slice(1),
+        right.geometry.rings[0], right.geometry.rings.slice(1))) {
+        violations.push(`${left.regionId} x ${right.regionId}`);
       }
     }
   }
   for (let a = 0; a < impassable.length; a += 1) {
     for (let b = a + 1; b < impassable.length; b += 1) {
-      if (ringsIntersect(impassable[a].geometry.rings[0],
-        impassable[b].geometry.rings[0])) {
+      if (polygonsOverlap(impassable[a].geometry.rings[0],
+        impassable[a].geometry.rings.slice(1),
+        impassable[b].geometry.rings[0],
+        impassable[b].geometry.rings.slice(1))) {
         violations.push(`${impassable[a].regionId} x ${impassable[b].regionId}`);
       }
     }

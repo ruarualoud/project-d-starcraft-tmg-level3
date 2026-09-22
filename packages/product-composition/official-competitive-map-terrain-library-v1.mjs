@@ -336,7 +336,8 @@ function impassableRings(binding, battlefield) {
   const scaleY = battlefield.heightInches / binding.normalizedSpace.height;
   return binding.regions.filter((entry) => (
     entry.semanticClass === "impassable_water"
-      || entry.semanticClass === "impassable_void")).map((entry) => (
+      || entry.semanticClass === "impassable_void"
+      || entry.semanticClass === "impassable_structure")).map((entry) => (
       entry.geometry.rings[0].map((point) => ({
         x: point.x * scaleX, y: point.y * scaleY }))));
 }
