@@ -52,9 +52,14 @@ export function BattleWorkbenchReadPanel({
   selectedPieceId,
   zh,
   threatMode = "stationary_fire",
+  threatEnvelopeOn = true,
+  friendlyUnionOn = false,
+  enemyUnionOn = false,
   selectedThreatWeaponId = null,
   pendingPreviewSummary = null,
   onThreatMode,
+  onToggleUnion,
+  onHideAllThreat,
   onThreatWeapon,
   onOpenActions,
   onOpenRules,
@@ -66,9 +71,14 @@ export function BattleWorkbenchReadPanel({
   selectedPieceId: string | null;
   zh: boolean;
   threatMode?: WorkbenchThreatMode;
+  threatEnvelopeOn?: boolean;
+  friendlyUnionOn?: boolean;
+  enemyUnionOn?: boolean;
   selectedThreatWeaponId?: string | null;
   pendingPreviewSummary?: PendingPreviewSummary | null;
-  onThreatMode?: (mode: WorkbenchThreatMode) => void;
+  onThreatMode?: (mode: WorkbenchThreatMode | null) => void;
+  onToggleUnion?: (side: "friendly" | "enemy") => void;
+  onHideAllThreat?: () => void;
   onThreatWeapon?: (weaponId: string | null) => void;
   onOpenActions?: () => void;
   onOpenRules?: () => void;
@@ -91,34 +101,56 @@ export function BattleWorkbenchReadPanel({
         ?.models?.some((model: any) => model.id === selectedPieceId)
     ));
     const probabilityRows = snapshot.probability?.rows?.filter((entry: any) => entry.attackerUnitId === selectedUnit?.unitId) || [];
-    const modes: WorkbenchThreatMode[] = [
+    const envelopeModes: WorkbenchThreatMode[] = [
       "stationary_fire",
       "move_then_fire",
       "charge_engagement",
-      "friendly_aggregate",
-      "enemy_aggregate",
     ];
-    const isAggregate = threatMode.includes("aggregate");
-    const aggregate = isAggregate
-      ? threat.aggregates?.[threatMode === "friendly_aggregate" ? "friendly" : "enemy"]
-      : null;
     const visibleWeapons = (selectedUnit?.weapons || [])
       .filter((weapon: any) => !selectedThreatWeaponId || weapon.weaponId === selectedThreatWeaponId);
     return (
       <ScrollView style={styles.scroll} nestedScrollEnabled>
         <View style={styles.card}>
           <View style={styles.titleRow}><Text style={styles.title}>{zh ? "威胁图层" : "Threat layers"}</Text><StatusPill status={threat.coverage} /></View>
-          <View style={styles.grid}>{modes.map((mode) => (
+          <Text style={styles.meta}>{zh
+            ? "选中单位包络（单选；再点当前项关闭）。叠加层是独立开关，可与包络同时显示。"
+            : "Selected-unit envelope (choose one; tap the active chip to clear). Union layers are independent toggles and can render together with the envelope."}</Text>
+          <View style={styles.grid}>{envelopeModes.map((mode) => (
             <Pressable
               key={mode}
               accessibilityRole="button"
-              accessibilityState={{ selected: threatMode === mode }}
-              onPress={() => onThreatMode?.(mode)}
-              style={[styles.choice, threatMode === mode && styles.choiceActive]}
+              accessibilityState={{ selected: threatEnvelopeOn && threatMode === mode }}
+              onPress={() => onThreatMode?.(threatEnvelopeOn && threatMode === mode ? null : mode)}
+              style={[styles.choice, threatEnvelopeOn && threatMode === mode && styles.choiceActive]}
             >
               <Text style={styles.choiceText}>{threatOverlayModeLabel(mode, zh)}</Text>
             </Pressable>
           ))}</View>
+          <View style={styles.grid}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: friendlyUnionOn }}
+              onPress={() => onToggleUnion?.("friendly")}
+              style={[styles.choice, friendlyUnionOn && styles.choiceActive]}
+            >
+              <Text style={styles.choiceText}>{threatOverlayModeLabel("friendly_aggregate", zh)}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: enemyUnionOn }}
+              onPress={() => onToggleUnion?.("enemy")}
+              style={[styles.choice, enemyUnionOn && styles.choiceActive]}
+            >
+              <Text style={styles.choiceText}>{threatOverlayModeLabel("enemy_aggregate", zh)}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => onHideAllThreat?.()}
+              style={styles.choice}
+            >
+              <Text style={styles.choiceText}>{zh ? "隐藏全部威胁" : "Hide all threat"}</Text>
+            </Pressable>
+          </View>
           <Text style={styles.boundary}>{threat.coverageReason}</Text>
         </View>
         <View style={styles.card}>
@@ -128,7 +160,7 @@ export function BattleWorkbenchReadPanel({
             ? "当前投影只发布咨询性界（partial）；冲锋骰不掷、视线与地形按目标另查。未知永不画成零。"
             : "The current projection publishes advisory bounds (partial) only; the charge die is not rolled and line-of-sight/terrain stay target-specific. Unknown is never drawn as zero."}</Text>
         </View>
-        {selectedUnit && !isAggregate && (
+        {selectedUnit && threatEnvelopeOn && (
           <View style={styles.card}>
             <Text style={styles.subtitle}>{zh ? "武器图层" : "Weapon layer"}</Text>
             <View style={styles.grid}>
@@ -142,7 +174,7 @@ export function BattleWorkbenchReadPanel({
             <Text style={styles.meta}>speed {selectedUnit.speed?.printed} → {selectedUnit.speed?.speedInches} in ({selectedUnit.speed?.branch}) · models {selectedUnit.currentModels}</Text>
           </View>
         )}
-        {selectedUnit && !isAggregate && visibleWeapons.map((weapon: any) => (
+        {selectedUnit && threatEnvelopeOn && visibleWeapons.map((weapon: any) => (
           <View key={weapon.weaponId} style={styles.card}>
             <View style={styles.titleRow}><Text style={styles.subtitle}>{weapon.weaponName}</Text><StatusPill status={weapon.coverage || "unknown"} /></View>
             <Text style={styles.row}>
@@ -156,7 +188,7 @@ export function BattleWorkbenchReadPanel({
             ))}
           </View>
         ))}
-        {selectedUnit && !isAggregate && threatMode === "charge_engagement" && (
+        {selectedUnit && threatEnvelopeOn && threatMode === "charge_engagement" && (
           <View style={styles.card}>
             <View style={styles.titleRow}><Text style={styles.subtitle}>{zh ? "冲锋包络" : "Charge envelope"}</Text><StatusPill status={selectedUnit.charge?.coverage || "unknown"} /></View>
             <Text style={styles.row}>
@@ -174,21 +206,27 @@ export function BattleWorkbenchReadPanel({
               : "The envelope is a projected bound only; only an authoritative Preview decides whether a charge is legal."}</Text>
           </View>
         )}
-        {isAggregate && aggregate && (
-          <View style={styles.card}>
-            <View style={styles.titleRow}>
-              <Text style={styles.subtitle}>{threatMode === "friendly_aggregate" ? (zh ? "我方叠加层" : "Friendly union") : (zh ? "敌方叠加层" : "Enemy union")}</Text>
-              <StatusPill status={aggregate.coverage || "unknown"} />
-            </View>
-            <Text style={styles.row}>
-              {(aggregate.unitIds || []).length} {zh ? "单位" : "units"} · {(aggregate.regions || []).length} {zh ? "投影区域" : "projected regions"}
-            </Text>
-            <Text style={styles.meta}>{(aggregate.unitIds || []).join(", ") || "—"}</Text>
-            <Text style={styles.boundary}>{zh
-              ? "叠加层把各单位的原地/走打/冲锋投影区域并列显示；填充越亮代表越多投影来源重叠（仅为显示计数）。"
-              : "The union draws each unit's stationary / move+fire / charge projected regions together; brighter fill means more projected sources overlap (display count only)."}</Text>
-          </View>
-        )}
+        {([["friendly", friendlyUnionOn], ["enemy", enemyUnionOn]] as const)
+          .filter(([, on]) => on)
+          .map(([side]) => {
+            const aggregate = threat.aggregates?.[side];
+            if (!aggregate) return null;
+            return (
+              <View key={side} style={styles.card}>
+                <View style={styles.titleRow}>
+                  <Text style={styles.subtitle}>{side === "friendly" ? (zh ? "我方叠加层" : "Friendly union") : (zh ? "敌方叠加层" : "Enemy union")}</Text>
+                  <StatusPill status={aggregate.coverage || "unknown"} />
+                </View>
+                <Text style={styles.row}>
+                  {(aggregate.unitIds || []).length} {zh ? "单位" : "units"} · {(aggregate.regions || []).length} {zh ? "投影区域" : "projected regions"}
+                </Text>
+                <Text style={styles.meta}>{(aggregate.unitIds || []).join(", ") || "—"}</Text>
+                <Text style={styles.boundary}>{zh
+                  ? "叠加层把各单位的原地/走打/冲锋投影区域并列显示；填充越亮代表越多投影来源重叠（仅为显示计数）。覆盖计数不是概率、伤害或预期威胁。"
+                  : "The union draws each unit's stationary / move+fire / charge projected regions together; brighter fill means more projected sources overlap (display count only). Coverage count is not probability, damage, or expected threat."}</Text>
+              </View>
+            );
+          })}
         <View style={styles.card}>
           <Text style={styles.subtitle}>{zh ? "覆盖依赖" : "Coverage dependencies"}</Text>
           {Object.entries(threat.dependencies || {}).map(([key, entry]) => <Text key={key} style={styles.row}>• {key}: {value(entry)}</Text>)}

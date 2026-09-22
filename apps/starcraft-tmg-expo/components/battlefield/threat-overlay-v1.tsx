@@ -116,55 +116,92 @@ export function ThreatOverlayLayer({ regions, idPrefix = "battlefield-authoritat
   idPrefix?: string;
 }) {
   const weights = projectThreatOverlapWeightsV1(regions);
+  // Bounded translucency (Ticket 25 follow-up): fills composite inside a
+  // group whose opacity caps cumulative visual opacity at 0.55 no matter how
+  // many model/weapon projections coincide, so terrain and map features stay
+  // legible. The per-region fill alpha keeps the display-only overlap
+  // gradient (coincident coverage still renders brighter than single
+  // coverage). Strokes live in a separate full-opacity group so precision
+  // dashes stay crisp. Coverage count is a display weight only — never a
+  // probability, damage, or expected-threat value.
   return (
     <G pointerEvents="none">
-      {regions.map((region, index) => {
-        const cx = Number(region.centerXMilliInches);
-        const cy = Number(region.centerYMilliInches);
-        const radius = Number(region.radiusMilliInches);
-        if (![cx, cy, radius].every(Number.isFinite) || radius <= 0) return null;
-        const weight = weights[index] || 0;
-        const fillOpacity = Math.min(0.32, 0.05 + weight * 0.045);
-        const strokeOpacity = Math.min(1, 0.55 + Math.min(0.45, weight * 0.08));
-        const stroke = region.mode === "charge_engagement"
-          ? CHARGE_STROKE
-          : threatOverlaySideColor(region.sideKey);
-        return (
-          <Circle
-            key={`threat:${region.mode}:${region.modelId}:${region.weaponId || "none"}:${index}`}
-            id={`${idPrefix}-${index}`}
-            cx={cx}
-            cy={cy}
-            r={radius}
-            fill={stroke}
-            fillOpacity={fillOpacity}
-            stroke={stroke}
-            strokeOpacity={strokeOpacity}
-            strokeWidth={region.mode === "stationary_fire" ? 90 : 110}
-            strokeDasharray={precisionDash(region.coverage)}
-            pointerEvents="none"
-          />
-        );
-      })}
+      <G pointerEvents="none" opacity={0.55}>
+        {regions.map((region, index) => {
+          const cx = Number(region.centerXMilliInches);
+          const cy = Number(region.centerYMilliInches);
+          const radius = Number(region.radiusMilliInches);
+          if (![cx, cy, radius].every(Number.isFinite) || radius <= 0) return null;
+          const weight = weights[index] || 0;
+          const fillOpacity = Math.min(0.3, 0.18 + weight * 0.02);
+          const stroke = region.mode === "charge_engagement"
+            ? CHARGE_STROKE
+            : threatOverlaySideColor(region.sideKey);
+          return (
+            <Circle
+              key={`threat:${region.mode}:${region.modelId}:${region.weaponId || "none"}:${index}`}
+              id={`${idPrefix}-${index}`}
+              cx={cx}
+              cy={cy}
+              r={radius}
+              fill={stroke}
+              fillOpacity={fillOpacity}
+              stroke="none"
+              pointerEvents="none"
+            />
+          );
+        })}
+      </G>
+      <G pointerEvents="none">
+        {regions.map((region, index) => {
+          const cx = Number(region.centerXMilliInches);
+          const cy = Number(region.centerYMilliInches);
+          const radius = Number(region.radiusMilliInches);
+          if (![cx, cy, radius].every(Number.isFinite) || radius <= 0) return null;
+          const weight = weights[index] || 0;
+          const strokeOpacity = Math.min(1, 0.55 + Math.min(0.45, weight * 0.08));
+          const stroke = region.mode === "charge_engagement"
+            ? CHARGE_STROKE
+            : threatOverlaySideColor(region.sideKey);
+          return (
+            <Circle
+              key={`threat-stroke:${region.mode}:${region.modelId}:${region.weaponId || "none"}:${index}`}
+              id={`${idPrefix}-stroke-${index}`}
+              cx={cx}
+              cy={cy}
+              r={radius}
+              fill="none"
+              stroke={stroke}
+              strokeOpacity={strokeOpacity}
+              strokeWidth={region.mode === "stationary_fire" ? 90 : 110}
+              strokeDasharray={precisionDash(region.coverage)}
+              pointerEvents="none"
+            />
+          );
+        })}
+      </G>
     </G>
   );
 }
 
 export function ThreatOverlayLegend({
   zh,
-  mode,
+  layerLabels,
   regionCount,
   emptyState,
 }: {
   zh: boolean;
-  mode: ThreatOverlayMode;
+  layerLabels: ReadonlyArray<string>;
   regionCount: number;
   emptyState: string | null;
 }) {
   return (
     <View style={styles.legendCard} accessibilityLiveRegion="polite">
       <Text style={styles.legendTitle}>
-        {zh ? "威胁图层" : "Threat layer"}: {threatOverlayModeLabel(mode, zh)}
+        {layerLabels.length === 1
+          ? (zh ? "威胁图层" : "Threat layer")
+          : (zh ? "威胁图层" : "Threat layers")}
+        {": "}{layerLabels.join(" · ")}
         {" · "}
         {zh ? `${regionCount} 个投影区域` : `${regionCount} projected regions`}
       </Text>
@@ -189,8 +226,8 @@ export function ThreatOverlayLegend({
       </View>
       <Text style={styles.legendNote}>
         {zh
-          ? "填充越亮 = 越多投影来源重叠（仅为显示计数）。当前投影只发布咨询性界；精确合法性仍以权威 Preview 为准。"
-          : "Brighter fill = more projected sources overlap (display count only). The current projection publishes advisory bounds only; exact legality remains authoritative Preview."}
+          ? "填充越亮 = 越多投影来源重叠（仅为显示计数）。覆盖计数不是概率、伤害或预期威胁。当前投影只发布咨询性界；精确合法性仍以权威 Preview 为准。"
+          : "Brighter fill = more projected sources overlap (display count only). Coverage count is not probability, damage, or expected threat. The current projection publishes advisory bounds only; exact legality remains authoritative Preview."}
       </Text>
       {emptyState ? (
         <Text style={styles.legendEmpty} accessibilityRole="alert">

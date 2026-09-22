@@ -35,8 +35,9 @@ function configuredAssetOrigin() {
   return null;
 }
 
-export function TacticalAdjutantPanel({ variant = "inline" }: {
+export function TacticalAdjutantPanel({ variant = "inline", onExpandedChange }: {
   variant?: "inline" | "floating";
+  onExpandedChange?: (expanded: boolean) => void;
 }) {
   const { lang } = useI18n();
   const {
@@ -51,6 +52,9 @@ export function TacticalAdjutantPanel({ variant = "inline" }: {
   const reducedMotion = useReducedMotion();
   const floating = variant === "floating";
   const [expanded, setExpanded] = useState(!floating);
+  useEffect(() => {
+    onExpandedChange?.(expanded);
+  }, [expanded, onExpandedChange]);
   const [frame, setFrame] = useState<StarcraftTmgVisibleCharacterFrame | null>(null);
   const [assetFailedFor, setAssetFailedFor] = useState<string | null>(null);
   const [selectedMode, setSelectedMode] = useState<(typeof AGENT_MODES)[number]>("companion");

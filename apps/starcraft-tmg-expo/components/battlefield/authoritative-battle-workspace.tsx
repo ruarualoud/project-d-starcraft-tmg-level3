@@ -474,7 +474,15 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
   const [showBattlefieldBackground, setShowBattlefieldBackground] = useState(true);
   const [showAuthoritativeTerrain, setShowAuthoritativeTerrain] = useState(true);
   const [detailPanel, setDetailPanel] = useState<WorkspaceDetailPanel>("unit");
+  // Threat assistance state (Ticket 25 follow-up redesign): the master
+  // display toggle stays off by default and hides everything in one action;
+  // the selected-unit envelope is a mutually exclusive choice that can be
+  // cleared, while the two union layers are independent toggles. No gameplay
+  // truth is derived from any of these switches.
   const [threatMode, setThreatMode] = useState<WorkbenchThreatMode>("stationary_fire");
+  const [threatEnvelopeOn, setThreatEnvelopeOn] = useState(true);
+  const [showFriendlyUnion, setShowFriendlyUnion] = useState(false);
+  const [showEnemyUnion, setShowEnemyUnion] = useState(false);
   const [selectedThreatWeaponId, setSelectedThreatWeaponId] = useState<string | null>(null);
   const lastPlayedCueBatchHash = useRef<string | null>(null);
   const requestedWorkbenchKey = useRef<string | null>(null);
@@ -554,25 +562,55 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
   const selectedUnitThreat = view.battleWorkbench?.threat?.perUnit?.find((entry: any) => (
     entry.unitId === selectedPieceId
   ));
-  const threatRegions: any[] = !showThreatReference ? []
-    : threatMode === "friendly_aggregate"
-      ? (view.battleWorkbench?.threat?.aggregates?.friendly?.regions || [])
-      : threatMode === "enemy_aggregate"
-        ? (view.battleWorkbench?.threat?.aggregates?.enemy?.regions || [])
-        : threatMode === "charge_engagement"
-          ? (selectedUnitThreat?.charge?.regions || [])
-          : (selectedUnitThreat?.weapons || [])
-            .filter((weapon: any) => !selectedThreatWeaponId || weapon.weaponId === selectedThreatWeaponId)
-            .flatMap((weapon: any) => threatMode === "stationary_fire"
-              ? weapon.stationaryRegions : weapon.moveThenAttackRegions);
-
-  const threatModes: WorkbenchThreatMode[] = [
+  const threatEnvelopeModes: WorkbenchThreatMode[] = [
     "stationary_fire",
     "move_then_fire",
     "charge_engagement",
-    "friendly_aggregate",
-    "enemy_aggregate",
   ];
+  const threatEnvelopeRegions: any[] = !threatEnvelopeOn ? []
+    : threatMode === "charge_engagement"
+      ? (selectedUnitThreat?.charge?.regions || [])
+      : (selectedUnitThreat?.weapons || [])
+        .filter((weapon: any) => !selectedThreatWeaponId || weapon.weaponId === selectedThreatWeaponId)
+        .flatMap((weapon: any) => threatMode === "stationary_fire"
+          ? weapon.stationaryRegions : weapon.moveThenAttackRegions);
+  const friendlyUnionRegions = showFriendlyUnion
+    ? (view.battleWorkbench?.threat?.aggregates?.friendly?.regions || []) : [];
+  const enemyUnionRegions = showEnemyUnion
+    ? (view.battleWorkbench?.threat?.aggregates?.enemy?.regions || []) : [];
+  const threatRegions: any[] = !showThreatReference ? [] : [
+    ...threatEnvelopeRegions,
+    ...friendlyUnionRegions,
+    ...enemyUnionRegions,
+  ];
+  const activeThreatLayerLabels = [
+    ...(threatEnvelopeOn && selectedUnitThreat
+      ? [threatOverlayModeLabel(threatMode, zh)] : []),
+    ...(showFriendlyUnion ? [threatOverlayModeLabel("friendly_aggregate", zh)] : []),
+    ...(showEnemyUnion ? [threatOverlayModeLabel("enemy_aggregate", zh)] : []),
+  ];
+  const threatLegendLabels = activeThreatLayerLabels.length
+    ? activeThreatLayerLabels
+    : [zh ? "全部关闭" : "all off"];
+  // Legacy read-panel callers may still pass the old aggregate mode values;
+  // map them onto the independent union toggles.
+  const applyThreatMode = (mode: WorkbenchThreatMode | null) => {
+    if (mode === "friendly_aggregate") {
+      setShowFriendlyUnion((value) => !value);
+      return;
+    }
+    if (mode === "enemy_aggregate") {
+      setShowEnemyUnion((value) => !value);
+      return;
+    }
+    if (mode === null) {
+      setThreatEnvelopeOn(false);
+      return;
+    }
+    setThreatMode(mode);
+    setThreatEnvelopeOn(true);
+  };
+
   const threatSection = view.battleWorkbench?.threat || null;
   const threatEmptyState = !showThreatReference ? null
     : !view.battleWorkbench
@@ -583,20 +621,18 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
       ? (zh
         ? "威胁投影未加载（not_loaded）；未知不会画成零。"
         : "Threat projection is not_loaded for this revision; unknown is never drawn as zero.")
-    : threatMode.includes("aggregate")
-      ? threatRegions.length === 0
-        ? (zh
-          ? "该方当前没有场上单位，叠加层为空（未知，不当作零）。"
-          : "This side has no on-field units; the aggregate layer is empty (unknown, never zero).")
-        : null
-    : !selectedModel
+    : !threatEnvelopeOn && !showFriendlyUnion && !showEnemyUnion
+      ? (zh
+        ? "所有威胁图层均已关闭；主开关仍开着。选择一个包络模式或打开一个叠加层。"
+        : "All threat layers are off while the master switch is on. Pick an envelope mode or enable a union layer.")
+    : threatEnvelopeOn && !selectedModel && !showFriendlyUnion && !showEnemyUnion
       ? (zh
         ? "在战场上选择一个单位以查看其威胁层。"
         : "Select a battlefield unit to inspect its threat layer.")
     : threatRegions.length === 0
       ? (zh
-        ? "所选单位在此模式下没有投影区域（单位不在场上或投影未知）；不显示为零。"
-        : "No projected regions for this selection in this mode (unit off the battlefield or coverage unknown); nothing is shown as zero.")
+        ? "当前图层组合没有投影区域（单位不在场上或投影未知）；不显示为零。"
+        : "No projected regions for the current layer combination (unit off the battlefield or coverage unknown); nothing is shown as zero.")
       : null;
 
   useEffect(() => {
@@ -1106,20 +1142,58 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     </Text>
   );
   const threatModeStrip = showThreatReference ? (
-    <View
-      accessibilityRole="tablist"
-      accessibilityLabel={zh ? "威胁图层模式" : "Threat layer modes"}
-      style={styles.threatModeRow}
-    >
-      {threatModes.map((mode) => (
+    <View style={styles.threatCluster}>
+      <View
+        accessibilityRole="tablist"
+        accessibilityLabel={zh ? "威胁图层模式" : "Threat layer modes"}
+        style={styles.threatModeRow}
+      >
+        <Text style={styles.threatGroupLabel}>
+          {zh ? "选中单位包络（单选，再点关闭）" : "Selected-unit envelope (choose one; tap again to clear)"}
+        </Text>
+        {threatEnvelopeModes.map((mode) => (
+          <Button
+            key={mode}
+            compact
+            active={threatEnvelopeOn && threatMode === mode}
+            label={threatOverlayModeLabel(mode, zh)}
+            onPress={() => {
+              if (threatEnvelopeOn && threatMode === mode) {
+                setThreatEnvelopeOn(false);
+              } else {
+                setThreatMode(mode);
+                setThreatEnvelopeOn(true);
+              }
+            }}
+          />
+        ))}
+      </View>
+      <View
+        accessibilityRole="toolbar"
+        accessibilityLabel="Threat union layers"
+        style={styles.threatModeRow}
+      >
+        <Text style={styles.threatGroupLabel}>
+          {zh ? "叠加层（独立开关）" : "Union layers (independent)"}
+        </Text>
         <Button
-          key={mode}
           compact
-          active={threatMode === mode}
-          label={threatOverlayModeLabel(mode, zh)}
-          onPress={() => setThreatMode(mode)}
+          active={showFriendlyUnion}
+          label={threatOverlayModeLabel("friendly_aggregate", zh)}
+          onPress={() => setShowFriendlyUnion((value) => !value)}
         />
-      ))}
+        <Button
+          compact
+          active={showEnemyUnion}
+          label={threatOverlayModeLabel("enemy_aggregate", zh)}
+          onPress={() => setShowEnemyUnion((value) => !value)}
+        />
+        <Button
+          compact
+          label={zh ? "隐藏全部威胁" : "Hide all threat"}
+          onPress={() => setShowThreatReference(false)}
+        />
+      </View>
     </View>
   ) : null;
   const matchContractCard = (
@@ -1301,6 +1375,11 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
               preserveAspectRatio="xMidYMid meet"
             >
+              <Defs>
+                <ClipPath id="battlefield-threat-board-clip-v1">
+                  <Rect x={0} y={0} width={scene.widthMilliInches} height={scene.heightMilliInches} />
+                </ClipPath>
+              </Defs>
               {showBattlefieldBackground && (
                 <SvgImage
                   id="battlefield-display-map-v1"
@@ -1324,25 +1403,28 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                 {showAuthoritativeTerrain && scene.terrain.map(areaGlyph)}
                 {scene.markers.map(areaGlyph)}
                 {scene.tokens.map(areaGlyph)}
-                <ThreatOverlayLayer regions={threatRegions} />
-                {showThreatReference && !threatMode.includes("aggregate")
-                  && threatRegions.length === 0
-                  && selectedModel?.maxProjectedWeaponRangeMilliInches && (
-                  <Circle
-                    id="battlefield-threat-reference-v1"
-                    cx={selectedModel.xMilliInches}
-                    cy={selectedModel.yMilliInches}
-                    r={selectedModel.maxProjectedWeaponRangeMilliInches
-                      + (Math.max(
-                        selectedModel.baseWidthMilliInches || 0,
-                        selectedModel.baseDepthMilliInches || 0,
-                      ) / 2)}
-                    fill="#22d3ee0c"
-                    stroke="#67e8f9"
-                    strokeWidth={120}
-                    strokeDasharray="420 260"
-                  />
-                )}
+                <G clipPath="url(#battlefield-threat-board-clip-v1)">
+                  <ThreatOverlayLayer regions={threatRegions} />
+                  {showThreatReference && threatEnvelopeOn
+                    && !showFriendlyUnion && !showEnemyUnion
+                    && threatRegions.length === 0
+                    && selectedModel?.maxProjectedWeaponRangeMilliInches && (
+                    <Circle
+                      id="battlefield-threat-reference-v1"
+                      cx={selectedModel.xMilliInches}
+                      cy={selectedModel.yMilliInches}
+                      r={selectedModel.maxProjectedWeaponRangeMilliInches
+                        + (Math.max(
+                          selectedModel.baseWidthMilliInches || 0,
+                          selectedModel.baseDepthMilliInches || 0,
+                        ) / 2)}
+                      fill="#22d3ee0c"
+                      stroke="#67e8f9"
+                      strokeWidth={120}
+                      strokeDasharray="420 260"
+                    />
+                  )}
+                </G>
                 {scene.models.map((model) => modelGlyph(
                   model, zoom, scene.heightMilliInches,
                 ))}
@@ -1391,7 +1473,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
           {showThreatReference && (
             <ThreatOverlayLegend
               zh={zh}
-              mode={threatMode}
+              layerLabels={threatLegendLabels}
               regionCount={threatRegions.length}
               emptyState={threatEmptyState}
             />
@@ -1428,6 +1510,9 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               selectedPieceId={selectedPieceId}
               zh={zh}
               threatMode={threatMode}
+              threatEnvelopeOn={threatEnvelopeOn}
+              friendlyUnionOn={showFriendlyUnion}
+              enemyUnionOn={showEnemyUnion}
               selectedThreatWeaponId={selectedThreatWeaponId}
               pendingPreviewSummary={visiblePreview ? {
                 previewId: scene.previewId || null,
@@ -1437,7 +1522,13 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                   : 0,
                 chancePending: view.pendingPreview?.core?.result?.chancePending === true,
               } : null}
-              onThreatMode={(mode) => { setThreatMode(mode); setShowThreatReference(true); }}
+              onThreatMode={(mode) => { applyThreatMode(mode); setShowThreatReference(true); }}
+              onToggleUnion={(side) => {
+                if (side === "friendly") setShowFriendlyUnion((value) => !value);
+                else setShowEnemyUnion((value) => !value);
+                setShowThreatReference(true);
+              }}
+              onHideAllThreat={() => setShowThreatReference(false)}
               onThreatWeapon={setSelectedThreatWeaponId}
               onOpenActions={() => setDetailPanel("actions")}
               onOpenRules={onOpenRoomRules}
@@ -1808,6 +1899,8 @@ const styles = StyleSheet.create({
   viewportControls: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7 },
   displayControls: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7 },
   threatModeRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7 },
+  threatCluster: { gap: 6 },
+  threatGroupLabel: { color: "#94a3b8", fontSize: 10, fontWeight: "700", marginRight: 2 },
   displayGroupLabel: { color: "#64748b", fontSize: 10, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.6, marginRight: 2 },
   mapContractText: { color: "#a5f3fc", fontSize: 10, lineHeight: 15,
     fontFamily: "monospace", backgroundColor: "#083344", borderRadius: 7,

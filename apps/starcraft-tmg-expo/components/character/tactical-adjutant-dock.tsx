@@ -1,10 +1,18 @@
 import { Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { useState } from "react";
 
 import { TacticalAdjutantPanel } from "./tactical-adjutant-panel";
 
 export function TacticalAdjutantDock() {
   const { height, width } = useWindowDimensions();
-  const dockWidth = Math.min(440, Math.max(300, width - 24));
+  const [panelExpanded, setPanelExpanded] = useState(false);
+  // Narrow/touch layouts: a collapsed companion dock must not obstruct battle
+  // panels — it hugs the corner as a small chip; the full width is used only
+  // while the operator explicitly expands it.
+  const narrow = width < 560;
+  const dockWidth = narrow && !panelExpanded
+    ? Math.min(220, width - 24)
+    : Math.min(440, Math.max(300, width - 24));
   const bottom = Platform.OS === "web" ? 18 : 82;
   const maxHeight = Math.max(220, height - bottom - 86);
 
@@ -22,7 +30,7 @@ export function TacticalAdjutantDock() {
           showsVerticalScrollIndicator
           style={[styles.scroll, { maxHeight }]}
         >
-          <TacticalAdjutantPanel variant="floating" />
+          <TacticalAdjutantPanel variant="floating" onExpandedChange={setPanelExpanded} />
         </ScrollView>
       </View>
     </View>
