@@ -1178,6 +1178,11 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
         </Text>
         <Button
           compact
+          label={zh ? "隐藏全部威胁" : "Hide all threat"}
+          onPress={() => setShowThreatReference(false)}
+        />
+        <Button
+          compact
           active={showFriendlyUnion}
           label={threatOverlayModeLabel("friendly_aggregate", zh)}
           onPress={() => setShowFriendlyUnion((value) => !value)}
@@ -1187,11 +1192,6 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
           active={showEnemyUnion}
           label={threatOverlayModeLabel("enemy_aggregate", zh)}
           onPress={() => setShowEnemyUnion((value) => !value)}
-        />
-        <Button
-          compact
-          label={zh ? "隐藏全部威胁" : "Hide all threat"}
-          onPress={() => setShowThreatReference(false)}
         />
       </View>
     </View>

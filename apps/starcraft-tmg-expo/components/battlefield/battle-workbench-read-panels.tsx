@@ -129,6 +129,13 @@ export function BattleWorkbenchReadPanel({
           <View style={styles.grid}>
             <Pressable
               accessibilityRole="button"
+              onPress={() => onHideAllThreat?.()}
+              style={styles.choice}
+            >
+              <Text style={styles.choiceText}>{zh ? "隐藏全部威胁" : "Hide all threat"}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
               accessibilityState={{ selected: friendlyUnionOn }}
               onPress={() => onToggleUnion?.("friendly")}
               style={[styles.choice, friendlyUnionOn && styles.choiceActive]}
@@ -142,13 +149,6 @@ export function BattleWorkbenchReadPanel({
               style={[styles.choice, enemyUnionOn && styles.choiceActive]}
             >
               <Text style={styles.choiceText}>{threatOverlayModeLabel("enemy_aggregate", zh)}</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => onHideAllThreat?.()}
-              style={styles.choice}
-            >
-              <Text style={styles.choiceText}>{zh ? "隐藏全部威胁" : "Hide all threat"}</Text>
             </Pressable>
           </View>
           <Text style={styles.boundary}>{threat.coverageReason}</Text>
