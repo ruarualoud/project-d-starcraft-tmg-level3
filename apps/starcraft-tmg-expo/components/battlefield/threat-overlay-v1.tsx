@@ -165,8 +165,8 @@ export function ThreatOverlayLayer({ regions, idPrefix = "battlefield-authoritat
             : threatOverlaySideColor(region.sideKey);
           return (
             <Circle
-              key={`threat-stroke:${region.mode}:${region.modelId}:${region.weaponId || "none"}:${index}`}
-              id={`${idPrefix}-stroke-${index}`}
+              key={`threat-outline:${region.mode}:${region.modelId}:${region.weaponId || "none"}:${index}`}
+              id={`battlefield-threat-outline-v1-${index}`}
               cx={cx}
               cy={cy}
               r={radius}

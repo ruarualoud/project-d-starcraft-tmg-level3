@@ -1,4 +1,4 @@
-import { Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useState } from "react";
 
 import { TacticalAdjutantPanel } from "./tactical-adjutant-panel";
@@ -6,13 +6,11 @@ import { TacticalAdjutantPanel } from "./tactical-adjutant-panel";
 export function TacticalAdjutantDock() {
   const { height, width } = useWindowDimensions();
   const [panelExpanded, setPanelExpanded] = useState(false);
-  // Narrow/touch layouts: a collapsed companion dock must not obstruct battle
-  // panels — it hugs the corner as a small chip; the full width is used only
-  // while the operator explicitly expands it.
+  // Narrow/touch layouts: a collapsed companion dock must never obstruct or
+  // intercept battle panels — it shrinks to a small corner chip; the full
+  // panel mounts only while the operator explicitly expands it.
   const narrow = width < 560;
-  const dockWidth = narrow && !panelExpanded
-    ? Math.min(220, width - 24)
-    : Math.min(440, Math.max(300, width - 24));
+  const dockWidth = Math.min(440, Math.max(300, width - 24));
   const bottom = Platform.OS === "web" ? 18 : 82;
   const maxHeight = Math.max(220, height - bottom - 86);
 
@@ -20,18 +18,35 @@ export function TacticalAdjutantDock() {
     <View pointerEvents="box-none" style={styles.layer}>
       <View
         pointerEvents="auto"
-        style={[styles.dock, { bottom, maxHeight, width: dockWidth }]}
+        style={[styles.dock, { bottom }, narrow && !panelExpanded
+          ? styles.dockChip
+          : { maxHeight, width: dockWidth }]}
         testID="tactical-adjutant-floating-dock"
       >
-        <ScrollView
-          bounces={false}
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator
-          style={[styles.scroll, { maxHeight }]}
-        >
-          <TacticalAdjutantPanel variant="floating" onExpandedChange={setPanelExpanded} />
-        </ScrollView>
+        {narrow && !panelExpanded ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="TACTICAL COMMS — open tactical adjutant"
+            onPress={() => setPanelExpanded(true)}
+            style={styles.chipButton}
+          >
+            <Text style={styles.chipText}>✦ TACTICAL COMMS</Text>
+          </Pressable>
+        ) : (
+          <ScrollView
+            bounces={false}
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator
+            style={[styles.scroll, { maxHeight }]}
+          >
+            <TacticalAdjutantPanel
+              variant="floating"
+              defaultExpanded={narrow ? true : undefined}
+              onExpandedChange={setPanelExpanded}
+            />
+          </ScrollView>
+        )}
       </View>
     </View>
   );
@@ -52,6 +67,19 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.5,
     shadowRadius: 24,
   },
+  dockChip: {
+    borderRadius: 22,
+  },
+  chipButton: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    backgroundColor: "#07111f",
+    borderWidth: 1,
+    borderColor: "#164e63",
+  },
+  chipText: { color: "#67e8f9", fontSize: 12, fontWeight: "900" },
   scroll: {
     flexGrow: 0,
     borderRadius: 14,

@@ -35,8 +35,9 @@ function configuredAssetOrigin() {
   return null;
 }
 
-export function TacticalAdjutantPanel({ variant = "inline", onExpandedChange }: {
+export function TacticalAdjutantPanel({ variant = "inline", defaultExpanded, onExpandedChange }: {
   variant?: "inline" | "floating";
+  defaultExpanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
 }) {
   const { lang } = useI18n();
@@ -51,7 +52,7 @@ export function TacticalAdjutantPanel({ variant = "inline", onExpandedChange }: 
   const routeFocused = useIsFocused();
   const reducedMotion = useReducedMotion();
   const floating = variant === "floating";
-  const [expanded, setExpanded] = useState(!floating);
+  const [expanded, setExpanded] = useState(defaultExpanded ?? !floating);
   useEffect(() => {
     onExpandedChange?.(expanded);
   }, [expanded, onExpandedChange]);
