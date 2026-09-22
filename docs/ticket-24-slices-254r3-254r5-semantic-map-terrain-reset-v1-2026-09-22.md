@@ -159,6 +159,20 @@ Date: 2026-09-22 · Owner: Kimi (project-d-ui-lead, isolated worktree
 | Gate | Command | Runs | Result | Covers |
 | --- | --- | --- | --- | --- |
 | 254-R3 Lost Temple art-semantic geometry contract | `node scripts/verify-ticket-24-slice-254r3-semantic-map-geometry-v1.mjs` | 2 (1 repair) | **PASS**, exit 0, 21 checks | SS1 |
+| 254-R4 official-guideline terrain library and deterministic editor | `node scripts/verify-ticket-24-slice-254r4-terrain-library-v1.mjs` | 1 | **PASS**, exit 0, 15 checks | SS2 |
+
+- 254-R4 receipt: derivation proof deep-equals the snapshot against the live
+  adapter catalogue (`b6594ba5…`) and the three reference compilations;
+  seeded generation deterministic (same seed → same hash twice; different seed
+  → different layout); generated Standard layout on the Lost Temple semantic
+  binding passes the editor preview with zero pieces inside authored water;
+  all nine editor op kinds work and bad input fails closed; induced spacing
+  and semantic-water violations flip the preview to failing and removing the
+  offender restores `passing_preview`; the pure preview agrees with the
+  official `map_topology_preview` reachability audit per target per side.
+  `libraryHash 39e94703ce9c784fb5f20f2fb3341d4f9155ce90a8e3bb284126f0945e671b7f`,
+  demo `layoutHash 1e2c557b08863119f999c9976e80af2c14f8ca2becc2128c153d4a33ad424796`,
+  0 Provider calls.
 
 - 254-R3 run 1 failed on the gate's own hand-computed anchor expectation
   (pixel y `450.816` vs the transform's exact `449.536`); the code under test
