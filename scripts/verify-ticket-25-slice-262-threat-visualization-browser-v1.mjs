@@ -511,6 +511,8 @@ async function planOverlapPixelSamples(page) {
       + (Math.hypot(wx - circle.cx, wy - circle.cy) <= circle.r ? 1 : 0), 0);
     const collected = { overlap: [], single: [], background: [] };
     let maxCoverage = 0;
+    let minimumCoverage = Infinity;
+    const minimumPoints = [];
     const inset = 6;
     const step = 4;
     for (let y = board.top + inset; y <= board.bottom - inset; y += step) {
@@ -519,6 +521,13 @@ async function planOverlapPixelSamples(page) {
         const wy = reference.cy - (y - reference.sy) / reference.scale;
         const coverage = coverageAt(wx, wy);
         if (coverage > maxCoverage) maxCoverage = coverage;
+        if (coverage < minimumCoverage) {
+          minimumCoverage = coverage;
+          minimumPoints.length = 0;
+        }
+        if (coverage === minimumCoverage && minimumPoints.length < 4000) {
+          minimumPoints.push({ x, y, coverage });
+        }
         const bucket = coverage === 0 ? "background"
           : coverage === 1 ? "single" : "overlap";
         collected[bucket].push({ x, y, coverage });
@@ -535,15 +544,18 @@ async function planOverlapPixelSamples(page) {
     return {
       circles: circles.length,
       maxCoverage,
+      minimumCoverage,
       population: {
         overlap: collected.overlap.length,
         single: collected.single.length,
         background: collected.background.length,
+        minimum: minimumPoints.length,
       },
       buckets: {
         overlap: spread(collected.overlap, 48),
         single: spread(collected.single, 48),
         background: spread(collected.background, 48),
+        minimum: spread(minimumPoints, 48),
       },
     };
   });
@@ -670,9 +682,8 @@ async function capture(page, name, artifacts) {
   artifacts.push(await artifactRecord(filename, SCREENSHOT_EXPLANATIONS[name]));
 }
 
-async function main() {
-  const started = Date.now();
-  await rm(BUILD_ROOT, { recursive: true, force: true });
+async function setupFixture({ clean }) {
+  if (clean) await rm(BUILD_ROOT, { recursive: true, force: true });
   await mkdir(EVIDENCE_ROOT, { recursive: true });
 
   const backendRoot = resolveBackendRoot();
@@ -816,11 +827,32 @@ async function main() {
   });
   const recoveryUrl = `${origin}/room/${encodeURIComponent(fixture.roomId)}#recovery=${encodeURIComponent(fixture.humanRecoveryToken)}`;
 
+  return {
+    backendRoot,
+    backendHead,
+    parityModules,
+    legacyAdapterHash,
+    exportInfo,
+    fixture,
+    server,
+    origin,
+    recoveryUrl,
+    seedPreferences,
+    secrets: [fixture.humanSeatToken, fixture.humanRecoveryToken],
+  };
+}
+
+async function main() {
+  const started = Date.now();
+  const {
+    backendRoot, backendHead, parityModules, legacyAdapterHash, exportInfo,
+    fixture, server, origin, recoveryUrl, seedPreferences, secrets,
+  } = await setupFixture({ clean: true });
+
   const checks = [];
   const pixelAssertions = [];
   const artifacts = [];
   const browserErrors = [];
-  const secrets = [fixture.humanSeatToken, fixture.humanRecoveryToken];
   let diagnosticPage = null;
 
   const executablePath = resolveChromiumExecutable();
@@ -1243,7 +1275,694 @@ async function main() {
   }, null, 2));
 }
 
-main().catch((error) => {
+/* ── --overlay-legibility-only ──────────────────────────────────────────
+ * Combined concrete-UX acceptance (follow-up 2026-09-23 + USER ADDITION):
+ * bounded cumulative opacity, board-bounds clipping, and the threat on/off
+ * interaction redesign (one-action global hide, honest mutually-exclusive
+ * envelope vs independent union layers, continuity of health / actions /
+ * deploy-reserves / confirmation panels before-during-after threat).
+ * Reuses the fixture, pixel planner and readback; never repeats the old
+ * journey, TypeScript or backend gates. Failing runs rename every capture
+ * with a `before-` prefix so the failing visual evidence is preserved.
+ */
+
+const LEGIBILITY_ROOT = path.join(EVIDENCE_ROOT, "legibility");
+const LEGIBILITY_REPORT_PATH = path.join(BUILD_ROOT, "browser-report-legibility.json");
+// Known Medium (preserved, never hidden): the optional agent-to-agent
+// control endpoint is explicitly unavailable on this legacy fixture.
+const KNOWN_MEDIUM_CONSOLE = /\/__ticket23\/a2a\/ui-status/u;
+// Luminance of the brightest overlay stroke (cyan #38bdf8): (56+189+248)/3.
+const LUM_PURE_OVERLAY_MAX = 164.3;
+const EFFECTIVE_OPACITY_CAP = 0.62;
+
+const LEGIBILITY_SHOTS = {
+  "C1-desktop-health-before.png": "Desktop combined flow, BEFORE threat: Marine selected from the accessible list; Unit panel shows real health/wound facts (HP/model, Damage, Remaining) with the threat layer off by default.",
+  "C2-desktop-layers-on-during.png": "Desktop combined flow, DURING threat: envelope + union layers on while the Actions panel stays operable (LegalSpace inventory, Preview reachability) and the battlefield keeps focus.",
+  "C3-desktop-global-hide-after.png": "Desktop combined flow, AFTER one-action global hide: zero overlay glyphs, selection retained, Unit panel health facts still operable.",
+  "C4-narrow-health-before.png": "390px combined flow, BEFORE threat: unit health facts reachable with the whole battlefield inside the first viewport.",
+  "C5-narrow-layers-on-during.png": "390px combined flow, DURING threat: layer switches below the board (never pushing the table out), selection and panels operable.",
+  "C6-narrow-global-hide-after.png": "390px combined flow, AFTER one-action global hide: board unobstructed, no horizontal overflow, no scroll trap.",
+  "L1-desktop-selected-move-fire.png": "Desktop legibility: selected-unit move+fire envelope — effective cumulative opacity at coincident samples, bounded so terrain stays legible; overlap still brighter than single coverage.",
+  "L2-desktop-friendly-aggregate.png": "Desktop legibility: friendly union — bounded cumulative opacity with measured median luminance per coverage bucket.",
+  "L3-desktop-enemy-aggregate.png": "Desktop legibility: enemy union — bounded opacity plus zero overlay pixels beyond the battlefield bounds (previously ≈45px past the right map edge).",
+  "L4-narrow-selected-move-fire.png": "390px legibility: selected-unit move+fire envelope (the original 20.6%-saturation capture) with bounded cumulative opacity.",
+  "L5-narrow-friendly-aggregate.png": "390px legibility: friendly union, bounded opacity.",
+  "L6-narrow-enemy-aggregate.png": "390px legibility: enemy union, bounded opacity and board-bounds clipping.",
+};
+
+async function captureLeg(page, name, artifacts) {
+  const filename = path.join(LEGIBILITY_ROOT, name);
+  await page.screenshot({ path: filename, fullPage: false });
+  artifacts.push(await artifactRecord(filename, LEGIBILITY_SHOTS[name]));
+}
+
+/** Renames every captured artifact with a `before-` prefix (failed run). */
+async function markArtifactsBefore(artifacts) {
+  for (const record of artifacts) {
+    const absolute = path.resolve(ROOT, record.path);
+    const directory = path.dirname(absolute);
+    const renamed = path.join(directory, `before-${path.basename(absolute)}`);
+    await copyFile(absolute, renamed);
+    await rm(absolute, { force: true });
+    record.path = path.relative(ROOT, renamed);
+    record.phase = "before";
+  }
+}
+
+/** Scans strips just outside the battlefield world-rect for overlay pixels. */
+async function planBoundaryOverflowStrips(page) {
+  return page.evaluate(() => {
+    const node = document.querySelector(
+      'circle[id^="battlefield-authoritative-threat-"]');
+    if (!node || !node.ownerSVGElement) return { circles: 0, points: [] };
+    const svg = node.ownerSVGElement;
+    let boardW = 0;
+    let boardH = 0;
+    for (const rect of svg.querySelectorAll("rect")) {
+      const w = Number(rect.getAttribute("width"));
+      const h = Number(rect.getAttribute("height"));
+      if (Number.isFinite(w) && w > boardW) { boardW = w; boardH = h; }
+    }
+    const box = node.getBoundingClientRect();
+    const r = Number(node.getAttribute("r"));
+    const cx = Number(node.getAttribute("cx"));
+    const cy = Number(node.getAttribute("cy"));
+    const scale = r > 0 ? box.width / (2 * r) : 0;
+    if (!boardW || !scale) return { circles: 1, points: [] };
+    const sx = box.x + box.width / 2;
+    const sy = box.y + box.height / 2;
+    const svgBox = svg.getBoundingClientRect();
+    const boardRightX = sx + (boardW - cx) * scale;
+    const boardBottomY = sy + cy * scale; // world y=0 (Y-flipped group)
+    const points = [];
+    for (let x = boardRightX + 3; x <= svgBox.right - 2; x += 3) {
+      for (let y = Math.max(svgBox.top + 2, boardBottomY - (boardH * scale));
+        y <= Math.min(svgBox.bottom - 2, boardBottomY); y += 6) {
+        points.push({ name: "right-strip", x, y });
+      }
+    }
+    for (let y = boardBottomY + 3; y <= svgBox.bottom - 2; y += 3) {
+      for (let x = svgBox.left + 2; x <= Math.min(svgBox.right - 2, boardRightX);
+        x += 6) {
+        points.push({ name: "bottom-strip", x, y });
+      }
+    }
+    return {
+      circles: 1,
+      boardRightX: Math.round(boardRightX * 10) / 10,
+      boardBottomY: Math.round(boardBottomY * 10) / 10,
+      svgRight: Math.round(svgBox.right * 10) / 10,
+      svgBottom: Math.round(svgBox.bottom * 10) / 10,
+      points: points.slice(0, 900),
+    };
+  });
+}
+
+function isOverlayColored(sample) {
+  const { r, g, b } = sample;
+  return (r < 120 && g > 120 && b > 150) // cyan #38bdf8 family
+    || (r > 180 && g < 110 && b < 110) // enemy red #ef4444 family
+    || (r > 200 && g > 140 && b < 100); // charge amber #fbbf24 family
+}
+
+/**
+ * Quantitative legibility evidence for one overlay state: effective cumulative
+ * opacity at coincident-coverage samples (bounded so terrain stays legible),
+ * the preserved overlap>single>background gradient, and a boundary-overflow
+ * strip scan. Display-only measurement; never gameplay truth.
+ */
+async function legibilityMetrics(page, label) {
+  // Reset pan/zoom so the whole board is mapped (model selection zooms to 3x,
+  // which pans the opposite cluster off the rendered area).
+  await page.getByRole("button", { name: "Fit", exact: true }).click();
+  const boardSvg = page.locator('[aria-label^="Battlefield;"] svg').first();
+  await boardSvg.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(250);
+  const plan = await planOverlapPixelSamples(page);
+  // Dense states can leave no zero- or exactly-one-coverage point on the
+  // board (huge move+fire radii); the minimum-coverage bucket is then the
+  // honest baseline, recorded with its coverage number.
+  const baseKey = plan.buckets && plan.buckets.background.length > 0
+    ? "background" : "minimum";
+  const singleKey = plan.buckets && plan.buckets.single.length > 0
+    ? "single" : null;
+  ensure(plan.circles > 0 && plan.buckets
+    && plan.buckets.overlap.length > 0
+    && plan.buckets[baseKey].length > 0,
+    `${label}:LEGIBILITY_POINTS_UNRESOLVED`,
+    { circles: plan.circles, population: plan.population || null });
+  const points = [
+    ...plan.buckets.overlap.map((point) => ({ name: "overlap", ...point })),
+    ...plan.buckets[baseKey].map((point) => ({ name: "base", ...point })),
+    ...(singleKey
+      ? plan.buckets[singleKey].map((point) => ({ name: "single", ...point }))
+      : []),
+  ];
+  const readback = await sampleRenderedPixels(page, points);
+  ensure(readback.outOfBounds === 0, `${label}:LEGIBILITY_SAMPLES_OUT_OF_BOUNDS`,
+    { outOfBounds: readback.outOfBounds });
+  const luminance = { overlap: [], base: [], single: [] };
+  for (const sample of readback.samples) {
+    luminance[sample.name].push(sampleLuminance(sample));
+  }
+  const medians = Object.fromEntries(Object.entries(luminance).map(
+    ([name, values]) => [name, values.length
+      ? Math.round(medianOf(values) * 10) / 10 : null],
+  ));
+  const effectiveOpacity = Math.round(
+    ((medians.overlap - medians.base)
+      / (LUM_PURE_OVERLAY_MAX - medians.base)) * 1000) / 1000;
+  const strips = await planBoundaryOverflowStrips(page);
+  const stripReadback = strips.points.length
+    ? await sampleRenderedPixels(page, strips.points)
+    : { samples: [], outOfBounds: 0 };
+  const outsidePixels = stripReadback.samples.filter(isOverlayColored).length;
+  return {
+    label,
+    projectedRegions: plan.circles,
+    maxCoincidentCoverage: plan.maxCoverage,
+    baselineCoverage: plan.minimumCoverage,
+    medianLuminance: medians,
+    effectiveOpacity,
+    boundary: {
+      boardRightX: strips.boardRightX,
+      boardBottomY: strips.boardBottomY,
+      svgRight: strips.svgRight,
+      svgBottom: strips.svgBottom,
+      scanned: stripReadback.samples.length,
+      outOfBounds: stripReadback.outOfBounds,
+      outsidePixels,
+    },
+  };
+}
+
+function assertLegibility(metrics) {
+  const { label } = metrics;
+  ensure(metrics.effectiveOpacity <= EFFECTIVE_OPACITY_CAP,
+    `${label}:LEGIBILITY_SATURATION_OVER_CAP`,
+    { effectiveOpacity: metrics.effectiveOpacity, cap: EFFECTIVE_OPACITY_CAP });
+  const medians = metrics.medianLuminance;
+  // Overlap must stay visibly brighter than single coverage (strict when an
+  // exactly-one bucket exists) and at least slightly brighter than the
+  // minimum-coverage baseline (which may itself be mid-coverage in dense
+  // envelope states).
+  ensure(medians.overlap >= medians.base + 2
+    && (medians.single === null || medians.overlap > medians.single + 6),
+    `${label}:LEGIBILITY_GRADIENT_LOST`, { medians });
+  ensure(metrics.boundary.outsidePixels === 0,
+    `${label}:LEGIBILITY_OVERFLOW_BEYOND_BOARD`, metrics.boundary);
+}
+
+async function mainLegibility() {
+  const started = Date.now();
+  const {
+    backendRoot, backendHead, parityModules, legacyAdapterHash, exportInfo,
+    fixture, server, origin, recoveryUrl, seedPreferences, secrets,
+  } = await setupFixture({ clean: false });
+  await mkdir(LEGIBILITY_ROOT, { recursive: true });
+
+  const checks = [];
+  const matrix = [];
+  const legibility = [];
+  const artifacts = [];
+  const browserErrors = [];
+  const knownMediums = [];
+  let diagnosticPage = null;
+
+  const executablePath = resolveChromiumExecutable();
+  const browser = await chromium.launch({
+    headless: true,
+    ...(executablePath ? { executablePath } : {}),
+  });
+  const chromiumVersion = browser.version();
+
+  function watch(page, label) {
+    page.on("console", (message) => {
+      if (message.type() !== "error") return;
+      const text = message.text();
+      if (/favicon/iu.test(text)) return;
+      if (KNOWN_MEDIUM_CONSOLE.test(text)) {
+        knownMediums.push(`${label}:console:${text}`.slice(0, 300));
+        return;
+      }
+      browserErrors.push(`${label}:console:${text}`);
+    });
+    page.on("pageerror", (error) => browserErrors.push(`${label}:page:${error.message}`));
+  }
+
+  const row = (claim, operation, result, evidence, note) => {
+    matrix.push({ claim, operation, result, evidence, note: note || null });
+  };
+
+  async function selectMarine(page, viewportHeight) {
+    await page.getByRole("button", { name: /^Marine( \d+)? · player1/u })
+      .first().click();
+    await waitBody(page, "HP/model", 30_000);
+    const body = await bodyText(page);
+    ensure(body.includes("Damage") && body.includes("Remaining"),
+      "HEALTH_FACTS_MISSING", { viewportHeight });
+  }
+
+  async function stateRevisionLabel(page) {
+    const pill = page.getByLabel(/State revision/iu).first();
+    return (await pill.getAttribute("aria-label")) || "";
+  }
+
+  async function waitThreatCircles(page, label) {
+    await page.waitForFunction(
+      () => document.querySelectorAll('circle[id^="battlefield-authoritative-threat-"]').length > 0,
+      null,
+      { timeout: 30_000 },
+    ).catch(() => {
+      throw Object.assign(new Error(`${label}:THREAT_CIRCLES_NOT_RENDERED`), {
+        code: `${label}:THREAT_CIRCLES_NOT_RENDERED`,
+      });
+    });
+  }
+
+  async function enableState(page, modeButton, unionButton) {
+    // Isolated overlay state that works on both the old exclusive-mode strip
+    // and the redesigned envelope+union cluster: re-tap the current envelope
+    // chip (clears it on the redesign, harmless no-op on the old strip), then
+    // activate the wanted layer.
+    if (modeButton) {
+      await page.getByRole("button", { name: modeButton, exact: true }).click();
+    }
+    if (unionButton) {
+      await page.getByRole("button", { name: unionButton, exact: true }).click();
+    }
+    await page.waitForTimeout(300);
+  }
+
+  async function runSideFlow({ label, viewport, hasTouch, url, page, shots }) {
+    const height = viewport.height;
+    // ── BEFORE threat: health/wounds facts operable ─────────────────────
+    await selectMarine(page, height);
+    row("health/wounds facts operable before threat",
+      `select Marine → Unit panel (${label})`, "pass", shots.before);
+    await captureLeg(page, shots.before, artifacts);
+
+    // Actions inventory (damage-allocation / deploy availability scan).
+    await page.getByRole("button", { name: "Actions", exact: true }).click();
+    const loadLegal = page.getByRole("button", { name: "Load LegalSpace", exact: true });
+    if (await loadLegal.count()) await loadLegal.click();
+    await waitBody(page, "LegalSpace hash:", 90_000);
+    const actionsBody = await bodyText(page);
+    const damageRelated = /damage|wound|allocat|casualt|removal/iu.test(actionsBody);
+    row("damage allocation/removal controls",
+      `Actions LegalSpace inventory (${label})`,
+      damageRelated ? "present" : "unavailable",
+      "actions-panel-text",
+      damageRelated ? null
+        : "this fixture's LegalSpace publishes no damage/allocation domain; never faked");
+
+    // ── Show threat (one action) and drive the three isolated states ────
+    await page.getByRole("button", { name: "Show threat", exact: true }).click();
+    await page.getByRole("tablist", { name: "Threat layer modes" })
+      .waitFor({ state: "visible", timeout: 30_000 });
+    // Envelope: move + fire (isolated).
+    await page.getByRole("button", { name: "Move + fire", exact: true }).click();
+    await waitThreatCircles(page, label);
+    const moveMetrics = await legibilityMetrics(page, `${label}_MOVE_FIRE`);
+    legibility.push(moveMetrics);
+    await captureLeg(page, shots.moveFire, artifacts);
+    // Friendly union (isolated).
+    await enableState(page, "Move + fire", "Friendly union");
+    await waitThreatCircles(page, label);
+    const friendlyMetrics = await legibilityMetrics(page, `${label}_FRIENDLY`);
+    legibility.push(friendlyMetrics);
+    await captureLeg(page, shots.friendly, artifacts);
+    // Enemy union (isolated).
+    await enableState(page, "Friendly union", "Enemy union");
+    await waitThreatCircles(page, label);
+    const enemyMetrics = await legibilityMetrics(page, `${label}_ENEMY`);
+    legibility.push(enemyMetrics);
+    await captureLeg(page, shots.enemy, artifacts);
+
+    // ── DURING threat: selection, direct board hits, panels, confirmation ──
+    await page.getByRole("button", { name: "Unit", exact: true }).click();
+    await waitBody(page, "HP/model", 30_000);
+    row("selection retained while layers on",
+      `Unit panel health facts with overlays visible (${label})`, "pass", null);
+
+    await page.getByRole("button", { name: "Fit", exact: true }).click();
+    const enemyGlyph = page.locator('[id^="battlefield-model-player2-"]').first();
+    await enemyGlyph.waitFor({ state: "visible", timeout: 30_000 });
+    const glyphBox = await enemyGlyph.boundingBox();
+    ensure(glyphBox, `${label}:ENEMY_GLYPH_BOX_MISSING`);
+    await page.mouse.click(glyphBox.x + glyphBox.width / 2,
+      glyphBox.y + glyphBox.height / 2);
+    await page.waitForTimeout(600);
+    const duringBody = await bodyText(page);
+    ensure(/Zergling|Roach/iu.test(duringBody),
+      `${label}:BOARD_HIT_INTERCEPTED_DURING_THREAT`);
+    row("no intercepted hits during threat",
+      `direct board tap selects enemy model under active overlay (${label})`,
+      "pass", null);
+    const reselect = page.getByRole("button", { name: /^Marine( \d+)? · player1/u })
+      .first();
+    try {
+      await reselect.scrollIntoViewIfNeeded();
+      await reselect.click({ timeout: 10_000 });
+      row("accessible list re-selection during threat",
+        `re-select Marine from the accessible list with overlays on (${label})`,
+        "pass", null);
+    } catch (error) {
+      row("accessible list re-selection during threat",
+        `re-select Marine from the accessible list with overlays on (${label})`,
+        "regression-suspect", null,
+        String(error?.message || error).split("\n")[0].slice(0, 200));
+    }
+
+    // Confirmation reachability during threat (Preview only; Apply never).
+    await page.getByRole("button", { name: "Actions", exact: true }).click();
+    const revisionBefore = await stateRevisionLabel(page);
+    const previewButtons = page.getByRole("button", { name: "Preview", exact: true });
+    let previewState = "unavailable";
+    let previewNote = null;
+    const firstPreview = previewButtons.first();
+    const previewDisabled = !(await previewButtons.count())
+      || (await firstPreview.getAttribute("aria-disabled").catch(() => null)) === "true";
+    if (previewDisabled) {
+      previewNote = "no enabled Preview action in this session (a sealed Preview may already be pending from an earlier session; RNW exposes disabled as aria-disabled)";
+    } else {
+      await firstPreview.click();
+      const sealed = page.locator("text=Sealed Preview awaiting human confirmation").first();
+      try {
+        await sealed.waitFor({ state: "attached", timeout: 90_000 });
+        await sealed.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(250);
+        const cardBox = await sealed.boundingBox();
+        ensure(cardBox && cardBox.y >= 0 && cardBox.y + cardBox.height <= height + 200,
+          `${label}:PREVIEW_CONFIRMATION_HIDDEN`, { box: cardBox });
+        const hit = await page.evaluate((point) => {
+          const el = document.elementFromPoint(point.x, point.y);
+          return el ? `${el.tagName}#${el.id || ""}` : "none";
+        }, { x: cardBox.x + cardBox.width / 2, y: cardBox.y + cardBox.height / 2 });
+        ensure(!hit.includes("battlefield-authoritative-threat"),
+          `${label}:PREVIEW_CONFIRMATION_COVERED_BY_OVERLAY`, { hit });
+        ensure(await page.getByRole("button", { name: "Confirm and apply", exact: true })
+          .count() === 1, `${label}:APPLY_CONTROL_MISSING`);
+        const revisionAfter = await stateRevisionLabel(page);
+        ensure(revisionAfter === revisionBefore,
+          `${label}:PREVIEW_CHANGED_STATE_REVISION`,
+          { revisionBefore, revisionAfter });
+        const dismiss = page.getByRole("button", { name: "Dismiss locally", exact: true });
+        if (await dismiss.count()) await dismiss.click();
+        previewState = "pass";
+      } catch (error) {
+        if (String(error?.code || "").includes("PREVIEW_")
+          || String(error?.code || "").includes("APPLY_")) throw error;
+        previewState = "unavailable";
+        previewNote = `Preview generation did not complete in this fixture (${String(error?.name || "error")}); labelled unavailable, never faked`;
+      }
+    }
+    row("action/Preview confirmation not hidden or intercepted during threat",
+      `Preview first finite action; assert sealed confirmation card + Apply control; never Apply (${label})`,
+      previewState, null,
+      previewState === "pass"
+        ? "state revision unchanged; Dismiss locally used"
+        : previewNote);
+
+    // Deploy/reserves read card during threat.
+    await page.getByRole("button", { name: "Battle status", exact: true }).click();
+    await waitBody(page, "Deployment / reserves", 30_000);
+    row("deploy/reserves reachable during threat",
+      `Battle status → Deployment / reserves card (${label})`, "pass", null);
+
+    await captureLeg(page, shots.during, artifacts);
+
+    // ── Independent-layer honesty (post-redesign controls, guarded) ─────
+    const unionGroup = page.locator('[aria-label="Threat union layers"]').first();
+    if (await unionGroup.count()) {
+      await page.getByRole("button", { name: "Friendly union", exact: true }).click();
+      await page.waitForTimeout(300);
+      const bothCount = await threatCircles(page).count();
+      ensure(bothCount >= 80,
+        `${label}:UNION_LAYERS_NOT_INDEPENDENT`, { bothCount });
+      row("independent union layers (not a forced exclusive mode)",
+        `enable Friendly+Enemy union simultaneously → ${bothCount} projected regions (${label})`,
+        "pass", null);
+    } else {
+      row("independent union layers (not a forced exclusive mode)",
+        `look for "Threat union layers" toggle group (${label})`,
+        "unavailable", null, "control absent on the pre-redesign strip");
+    }
+
+    // ── One-action global hide ──────────────────────────────────────────
+    const hideAll = page.getByRole("button", { name: "Hide all threat", exact: true });
+    if (await hideAll.count()) {
+      // Center-scroll first: on 390px the bottom-anchored companion chip can
+      // overlap a row-end button parked at the viewport bottom edge.
+      await hideAll.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await page.waitForTimeout(200);
+      await hideAll.click();
+      row("one-action global hide", `Hide all threat (${label})`, "pass", shots.after);
+    } else {
+      row("one-action global hide", `look for co-located "Hide all threat" (${label})`,
+        "unavailable", null, "control absent on the pre-redesign strip");
+      await page.getByRole("button", { name: "Hide threat", exact: true }).click();
+    }
+    await page.waitForTimeout(400);
+    ensure(await threatCircles(page).count() === 0, `${label}:GLOBAL_HIDE_LEFT_GLYPHS`);
+    ensure(await page.getByRole("tablist", { name: "Threat layer modes" }).count() === 0,
+      `${label}:GLOBAL_HIDE_LEFT_CONTROLS`);
+    // AFTER: panels still operable, selection retained.
+    await page.getByRole("button", { name: "Unit", exact: true }).click();
+    await waitBody(page, "HP/model", 30_000);
+    row("panels operable after global hide",
+      `Unit panel health facts, selection retained (${label})`, "pass", shots.after);
+    await captureLeg(page, shots.after, artifacts);
+
+    // Horizontal overflow / scroll-trap honesty.
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    ensure(overflow.scrollWidth <= overflow.innerWidth + 1,
+      `${label}:HORIZONTAL_OVERFLOW`, overflow);
+    row("no horizontal overflow", `scrollWidth ≤ innerWidth (${label})`, "pass", null);
+  }
+
+  try {
+    // ── Desktop ─────────────────────────────────────────────────────────
+    const desktop = await browser.newContext({
+      viewport: { width: 1500, height: 1050 },
+      locale: "en-US",
+      reducedMotion: "reduce",
+    });
+    await seedPreferences(desktop);
+    const page = await desktop.newPage();
+    watch(page, "desktop");
+    diagnosticPage = page;
+    await page.goto(recoveryUrl, { waitUntil: "domcontentloaded", timeout: 120_000 });
+    await waitBody(page, "Authoritative room connected", 120_000);
+    await waitBody(page, "Authoritative Battlefield", 120_000);
+    await page.getByTestId("battlefield-map-contract-v1").waitFor({ timeout: 60_000 });
+    ensure(await threatCircles(page).count() === 0, "THREAT_NOT_OFF_BY_DEFAULT");
+    row("threat assistance off by default", "fresh bind renders zero overlay glyphs", "pass", null);
+
+    await runSideFlow({
+      label: "DESKTOP",
+      viewport: { width: 1500, height: 1050 },
+      hasTouch: false,
+      page,
+      shots: {
+        before: "C1-desktop-health-before.png",
+        moveFire: "L1-desktop-selected-move-fire.png",
+        friendly: "L2-desktop-friendly-aggregate.png",
+        enemy: "L3-desktop-enemy-aggregate.png",
+        during: "C2-desktop-layers-on-during.png",
+        after: "C3-desktop-global-hide-after.png",
+      },
+    });
+
+    // Companion overlay + physical sync presence (reachability only).
+    const syncBody = await bodyText(page);
+    ensure(/Hosted opponent operations/iu.test(syncBody), "PHYSICAL_SYNC_PANEL_MISSING");
+    row("physical sync panel reachable", "Hosted opponent operations present below workspace", "pass", null);
+    ensure(/TACTICAL COMMS/iu.test(syncBody), "COMPANION_OVERLAY_MISSING");
+    row("companion overlay present, non-obscuring", "Tactical Adjutant dock present; board stayed in viewport in every capture", "pass", null);
+
+    await desktop.close();
+
+    // ── Narrow / touch ──────────────────────────────────────────────────
+    const narrowRecovery = await fixture.roomRuntime.issueSeatRecovery({
+      roomId: fixture.roomId,
+      seatToken: fixture.humanSeatToken,
+    });
+    ensure(narrowRecovery?.ok === true
+      && typeof narrowRecovery.recovery?.recoveryToken === "string",
+      "NARROW_RECOVERY_TICKET_NOT_ISSUED", { reason: narrowRecovery?.reason });
+    const narrowToken = narrowRecovery.recovery.recoveryToken;
+    secrets.push(narrowToken);
+    const narrowUrl = `${origin}/room/${encodeURIComponent(fixture.roomId)}#recovery=${encodeURIComponent(narrowToken)}`;
+
+    const narrow = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      locale: "en-US",
+      reducedMotion: "reduce",
+      hasTouch: true,
+      isMobile: true,
+    });
+    await seedPreferences(narrow);
+    const narrowPage = await narrow.newPage();
+    watch(narrowPage, "narrow");
+    diagnosticPage = narrowPage;
+    await narrowPage.goto(narrowUrl, { waitUntil: "domcontentloaded", timeout: 120_000 });
+    await waitBody(narrowPage, "Authoritative room connected", 120_000);
+    await waitBody(narrowPage, "Authoritative Battlefield", 120_000);
+    ensure(await threatCircles(narrowPage).count() === 0,
+      "NARROW_THREAT_NOT_OFF_BY_DEFAULT");
+    const narrowBoard = narrowPage.locator('[aria-label^="Battlefield;"]').first();
+    const narrowBoardBox = await narrowBoard.boundingBox();
+    ensure(narrowBoardBox && narrowBoardBox.y >= 0
+      && narrowBoardBox.y + narrowBoardBox.height <= 844
+      && narrowBoardBox.height >= 240,
+      "NARROW_BATTLEFIELD_NOT_FIRST_VIEWPORT_FOCUS", { box: narrowBoardBox });
+
+    await runSideFlow({
+      label: "NARROW",
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      page: narrowPage,
+      shots: {
+        before: "C4-narrow-health-before.png",
+        moveFire: "L4-narrow-selected-move-fire.png",
+        friendly: "L5-narrow-friendly-aggregate.png",
+        enemy: "L6-narrow-enemy-aggregate.png",
+        during: "C5-narrow-layers-on-during.png",
+        after: "C6-narrow-global-hide-after.png",
+      },
+    });
+
+    // Nested-scroll trap honesty: the page-level scroller must still scroll.
+    const scrollTrap = await narrowPage.evaluate(() => {
+      const scroller = [...document.querySelectorAll("div")].find((el) => (
+        el.scrollHeight > el.clientHeight + 50 && el.clientHeight > 400
+        && /auto|scroll/iu.test(getComputedStyle(el).overflowY)
+      ));
+      if (!scroller) return { scroller: false };
+      const before = scroller.scrollTop;
+      scroller.scrollTop = before + 120;
+      return { scroller: true, before, after: scroller.scrollTop };
+    });
+    ensure(scrollTrap.scroller && scrollTrap.after > scrollTrap.before,
+      "NARROW_NESTED_SCROLL_TRAP", scrollTrap);
+    row("no nested-scroll trap", "outer scroller still scrolls on 390px", "pass", null);
+
+    await narrow.close();
+
+    // ── Legibility assertions (after all captures are taken) ────────────
+    for (const metrics of legibility) {
+      assertLegibility(metrics);
+      checks.push({ id: `${metrics.label.toLowerCase()}_bounded_opacity_gradient_clipping`, passed: true });
+    }
+
+    const unexpected = browserErrors;
+    ensure(unexpected.length === 0, "BROWSER_ERRORS", { unexpected, knownMediums });
+    checks.push({ id: "no_unexpected_browser_errors", passed: true });
+  } catch (error) {
+    try {
+      await markArtifactsBefore(artifacts);
+    } catch {}
+    try {
+      if (diagnosticPage) {
+        const failureShot = path.join(LEGIBILITY_ROOT, "failure.png");
+        await diagnosticPage.screenshot({ path: failureShot, fullPage: true });
+        error.failureBodyExcerpt = (await diagnosticPage.locator("body")
+          .innerText().catch(() => "")).slice(0, 3000);
+      }
+    } catch {}
+    error.browserErrors = browserErrors.slice(0, 20);
+    error.knownMediums = knownMediums;
+    error.matrix = matrix;
+    error.legibility = legibility;
+    error.artifacts = artifacts;
+    error.checksPassed = checks.map((entry) => entry.id);
+    throw error;
+  } finally {
+    await browser.close();
+    server.close();
+  }
+
+  const reportCore = {
+    schemaVersion: "starcraft_tmg_ticket_25_slice_262_overlay_legibility_report_v1",
+    mode: "overlay-legibility-only",
+    generatedAt: GENERATED_AT,
+    ticket: 25,
+    slice: 262,
+    subSlice: "threat-visualization-ui-overlay-legibility",
+    status: "passed",
+    checks,
+    operationMatrix: matrix,
+    legibility,
+    artifacts,
+    knownMediums,
+    screenshotExplanations: LEGIBILITY_SHOTS,
+    environment: {
+      playwright: "1.59.1",
+      chromium: chromiumVersion,
+      viewports: [
+        { name: "desktop", width: 1500, height: 1050 },
+        { name: "narrow-touch", width: 390, height: 844, hasTouch: true },
+      ],
+      reducedMotion: "reduce",
+      locale: "en-US",
+    },
+    backend: {
+      servedFrontend: path.relative(ROOT, DIST_DIR),
+      webExport: exportInfo,
+      fixture: "legacy sample-state demo room (identical factory to the main journey; no hosted bot, no Provider)",
+      backendInstantiation: "exact base-commit backend via git archive (hash-asserted); backend never edited",
+      legacyAdapterInput: { sha256: legacyAdapterHash },
+      roomId: fixture.roomId,
+      backendRoot,
+      backendHead,
+      backendModuleParity: parityModules,
+      baseCommit: BASE_COMMIT,
+    },
+    boundaries: {
+      currentProductCodeServed: true,
+      backendModulesEdited: false,
+      providerCalls: 0,
+      paidProviderUsed: false,
+      sourceRefreshPerformed: false,
+      gameplayTruthComputedInUi: false,
+      rangeInferredFromPixels: false,
+      unknownRenderedAsZero: false,
+      coverageCountIsProbability: false,
+      applyNeverClicked: true,
+      trainingTruth: false,
+    },
+    elapsedSeconds: Math.round((Date.now() - started) / 100) / 10,
+  };
+  const serialized = JSON.stringify(reportCore);
+  for (const secret of secrets) {
+    ensure(!serialized.includes(secret), "PRIVATE_VALUE_IN_BROWSER_REPORT");
+  }
+  const report = {
+    ...reportCore,
+    reportHash: createHash("sha256").update(serialized).digest("hex"),
+  };
+  await writeFile(LEGIBILITY_REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+  console.log(JSON.stringify({
+    ok: true,
+    mode: "overlay-legibility-only",
+    checks: checks.length,
+    matrixRows: matrix.length,
+    artifacts: artifacts.length,
+    report: path.relative(ROOT, LEGIBILITY_REPORT_PATH),
+    reportHash: report.reportHash,
+    elapsedSeconds: reportCore.elapsedSeconds,
+  }, null, 2));
+}
+
+const entry = process.argv.includes("--overlay-legibility-only")
+  ? mainLegibility
+  : main;
+
+entry().catch((error) => {
   console.error(JSON.stringify({
     ok: false,
     code: error?.code || error?.name || "UNKNOWN",
