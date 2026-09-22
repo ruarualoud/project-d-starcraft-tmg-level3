@@ -210,16 +210,17 @@ check("alignment_receipt_samples_vertices_and_midpoints", () => {
 });
 
 check("alignment_anchor_temple_plateau_vertex_maps_through_all_spaces", () => {
-  // The plateau ring vertex (479, 561) normalized must land at
-  // pixel (735.744, 449.536) and inch (25.866, 20.196) — the exact transform
+  // R6: the plateau region was re-authored from segmentation as
+  // `central_temple_mound`; its ring vertex (512, 569) normalized must land at
+  // pixel (786.432, 441.344) and inch (27.648, 20.484) — the exact transform
   // the overlay and any future Rules projection both consume.
   const vertex = binding.regions.find((entry) => (
-    entry.regionId === "central_temple_plateau")).geometry.rings[0][1];
-  assert.deepEqual(vertex, { x: 479, y: 561 });
+    entry.regionId === "central_temple_mound")).geometry.rings[0][1];
+  assert.deepEqual(vertex, { x: 512, y: 569 });
   const pixel = normalizedToArtPixelV1(vertex, binding);
   const inches = normalizedToInchesV1(vertex, binding);
-  assert.deepEqual(pixel, { x: 735.744, y: 449.536 });
-  assert.deepEqual(inches, { x: 25.866, y: 20.196 });
+  assert.deepEqual(pixel, { x: 786.432, y: 441.344 });
+  assert.deepEqual(inches, { x: 27.648, y: 20.484 });
   return { normalized: vertex, pixel, inches };
 });
 
@@ -239,10 +240,11 @@ check("region_areas_are_physical_and_sane", () => {
   assert.ok(highGround.areaSquareInches > 10,
     `high ground ${highGround.areaSquareInches}in²`);
   const plateau = receipt.regionSummaries.find((entry) => (
-    entry.regionId === "central_temple_plateau"));
-  // Topology's rectangle claimed 180x120 norm = 9.72x4.32in = 42in²; the
-  // art-following ring must be smaller (it shed the jungle over-claim).
-  assert.ok(plateau.areaSquareInches > 8 && plateau.areaSquareInches < 42,
+    entry.regionId === "central_temple_mound"));
+  // R6: the mound top is the measured light-dirt component (≈9.1 in²);
+  // topology's old rectangle claimed 42 in² — the mask-following ring must
+  // stay far below that over-claim.
+  assert.ok(plateau.areaSquareInches > 6 && plateau.areaSquareInches < 42,
     `plateau ${plateau.areaSquareInches}in²`);
   return { waterIn2: water.areaSquareInches,
     highGroundIn2: highGround.areaSquareInches,

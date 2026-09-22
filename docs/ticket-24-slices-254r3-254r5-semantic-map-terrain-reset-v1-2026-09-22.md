@@ -1,5 +1,188 @@
 # Ticket 24 / Slices 254-R3–254-R5 — Semantic map terrain reset (closure document)
 
+> **2026-09-23 USER REJECTION — R6 follow-up supersedes the SS1–SS4 closure
+> below.** The projection repair (§4.1) fixed only the mapping; the semantic
+> classification itself was rejected: high-ground/cliff bodies were freely
+> traversable, central wall structures were missing, and grass regions were
+> overly broad. The R6 plan below is frozen before implementation; the older
+> sections remain as preserved history.
+
+## R6. Numbered plan — reviewed image segmentation + classification correction (frozen 2026-09-23)
+
+(Plan as frozen above; receipts below.)
+
+## R6-1. Execution receipts (2026-09-23)
+
+### SS5a — offline segmentation tooling
+
+`node scripts/support/ticket-24-semantic-segmentation-v1.mjs` (deterministic
+seed 20260923, ~30 s, 0 Provider calls) decodes the frozen art with repo-local
+`pngjs` and writes, under `build/…/segmentation/`: the byte-identical source
+copy (`source-lost-temple-display-v2.png`), ten per-cluster masks
+(`mask-cluster-00..09.png`), Sobel edge map (`mask-edges-sobel.png`), luminance
+texture map (`mask-texture-luma-stddev.png`), four reviewer-named candidate
+masks (`candidate-{water,foliage,light_ground,stone}-review.png`), the combined
+cluster map (`combined-clusters.png`), the ASCII review map
+(`ascii-clusters.txt`), the contour overlay (`proposed-contours-overlay.png`,
+`a31f755e…`), `proposed-contours.json` (`6c5b68eb…`; Moore-traced,
+Douglas-Peucker ε=6 on a 200×200 grid, holes preserved) and
+`segmentation-report.json` (`628664a8…`) with cluster centroids, component
+anchors in art-pixel AND normalized coordinates, four concrete wall edge
+probes and the six excluded mineral specks.
+
+### Fail-first defect reproduction (pre-repair)
+
+`node scripts/verify-ticket-24-slice-254r5-semantic-map-browser-v1.mjs --segmentation-repair-only`
+on the rejected SS1 binding: **exit 1**, `SEGMENTATION_CLASSIFICATION_DEFECTS`
+with 18 typed defects measured against the masks:
+
+- `HIGH_GROUND_BODY_NOT_BLOCKED` ×3 — all four SS1 cliff edges declared
+  `elevation_boundary_not_independently_blocking`; rim coverage of the two
+  overlook polygons measured 0.46 and 0.59 (<0.9 required).
+- `CENTRAL_WALLS_MISSING` ×5 — zero `impassable_structure` regions; all four
+  wall probes (concrete art pixels (627,401), (914,399), (630,561), (899,555),
+  mean Sobel strength 48.3–60.4, strong-edge share 0.138–0.181) uncovered.
+- `GRASS_REGION_OVERLY_BROAD` ×9 — every SS1 grass polygon contained only
+  0.32–0.47 measured foliage; three measured foliage components (64 475,
+  35 525, 24 650 norm²) uncovered by any grass region.
+- `WATER_CONTOUR_MISMATCH` ×1 — SS1 east_channel interior only 0.436 water.
+
+(Gate-mechanics note: the very first fail-first invocation reproduced all 18
+defects but hung on exit because classification ran after the static file
+server started; the check block was moved before server start and the rerun
+produced the clean exit-1 receipt above. No product code was involved.)
+
+### SS5b — reviewed correction
+
+The binding (`version 1.1.0`, 37 regions) is re-authored from the masks:
+4 connected water systems (north lake and west lake are ONE measured body;
+south lake gains its west arm to x528, northern bulge to y458, bottom-edge
+tail and two real island holes), 4 central temple wall capsules
+(`impassable_structure`, new contract class) standing in smoothed clearings
+inside the jungle ring's measured holes, 3 standable plateau/mound tops
+(north and southwest plateaus were entirely unmarked in SS1) each ringed by
+BLOCKING cliff polylines (`blocks_elevation_crossing_except_at_linked_ramps`,
+rim coverage 1.000/1.000/1.000) with 6 ramp connectors only at measured lane
+breaks (temple N/S/E/W + one per plateau), 8 mask-tightened foliage regions
+(the central ring keeps all 12 measured clearing/lane/mound holes), and 3
+measured dirt-shelf cover regions. Board-edge-touching vertices snapped to the
+edge (grid quantization ±2.5). Contract changes: `impassable_structure` added
+to `SEMANTIC_TERRAIN_CLASSES_V1`/polygon classes; the hole-inside-outer
+validation now uses segment crossings (containment is required, not a
+violation — holes were never exercised before); the class-separation audit is
+hole-aware (a wall inside a jungle-ring clearing is legal); the editor's
+blocking ring set now includes structures; all five theme token tables and
+the UI bridge gained the structure presentation; cliff-edge semantics text now
+states the blocking rule in EN/ZH. Honest ambiguities (mineral specks,
+ramp-vs-spur tongue, dark south-center strip, pinhole drops, old topology
+anchors that masks did not support) are recorded in `review.ambiguities`.
+
+Editor sanity (scratch QA, not a gate): seeded generation for
+`lost-temple-tabletop-a`/`-b` avoids the new blocking rings and both audits
+return `passing_preview` with empty semantic violations.
+
+### Post-repair gate receipt (the ONE declared verification run)
+
+Same command, after repair: **exit 0**, 8 checks, 10 screenshots, 0 Provider
+calls, `reportHash
+a583b9bf3ad0637d810704f9dd872c748621bba93941add4024c5efd028a7912`
+(`browser-report-segmentation.json`, `c3fd1888…`). Classification evidence:
+wall probes all covered by structure polygons; rim coverage 1.0; grass area
+ratio 0.714 vs mask (within [0.7, 1.4]); all measured foliage/water components
+covered (concave/ring components probed around their cell-mean anchors); every
+water region ≥0.5 interior water share. Browser evidence: 37 region glyphs, 4
+wall glyphs, 7 legend chips, class-by-class isolation through the same chips a
+user has, 390px tap on `wall_northwest` opens its detail card, master toggle
+off/on, zero browser errors. One repair round total (concave-anchor coverage
+probe), inside the three-round limit. R3/R4/projection/full-R5 gates were NOT
+rerun per the manifest; the R3 gate's plateau anchor/regionId and the R5
+region-count expectations were re-synchronized statically to the R6 binding
+(disclosed; the segmentation gate is the executed authority).
+
+### Pixel-level visual inspection (not arithmetic roundtrips)
+
+`segmentation-pixel-inspection.json` (`2f9961f9…`): in corrected screenshot 12
+the four wall probes show the structure treatment (light stone stroke +
+dark fill) and did NOT in pre-repair screenshot 09; all five sampled plateau
+rim points render the amber cliff stroke; the corrected south-lake west arm
+(norm 555,330 — outside the SS1 polygon) shows the water treatment. Art rect
+measured 231,105–1269,797 (3:2 exact).
+
+### Paired before/after evidence
+
+- Before (preserved): `01`/`02`, projection set `09`/`10`/`11`
+  (old classification), plus the fail-first defect list.
+- After: `12-seg-desktop-combined-overlay.png` (`931fe317…`),
+  class-by-class `13` water (`a41a90a4…`), `14` structure (`301109c8…`),
+  `15` standable high ground (`937ccf26…`), `16` cliff edges (`064e7f02…`),
+  `17` ramps (`c9c81a33…`), `18` grass (`1cf7a328…`), `19` cover
+  (`b76a44dc…`), narrow `20` combined (`5c3e0d86…`) and `21` boundary-off
+  (`0e3bf3c4…`); source/mask intermediates under `segmentation/`.
+
+## R6-4. Rules / Agent integration seam (read-only inspection, no edits)
+
+- **Rules side**: nothing imports the semantic-geometry module outside the UI
+  bridge (`apps/starcraft-tmg-expo/lib/level3/semantic-map-terrain-v1.ts`).
+  The Rules-owned path remains topology →
+  `official-competitive-map-two-layer-compiler-v1.mjs` → tabletop adapter →
+  room factory. The semantic binding has zero consumers in
+  authoritative-engine, room-runtime or the compiler.
+- **Agent observation**: `live-flash-decision-port-v1.mjs` projects
+  `observation.terrain` as compact board objects from Room terrain pieces
+  (compiled layout), so the semantic regions (water bodies, blocking cliff
+  rims, walls, sight foliage) are NOT currently visible to the Agent as named
+  semantic features.
+- **Adapter seam for the root/Codex (not built here)**: bind one
+  `SemanticGeometryBindingV1` per map seed; compile `impassable_water` /
+  `impassable_structure` polygon rings (with holes) as blocking footprint
+  geometry, `cliff_edge` + `ramp_access` links as elevation-crossing rules,
+  `standable_high_ground` as elevation surfaces, `grass_sight` as sight
+  blockers and `ordinary_cover` as light cover; project the same regions into
+  Host observation terrain. Until that lands, every editor badge remains
+  `editor_preview_only_not_rules_certification` and this slice claims no Rules
+  effectiveness.
+
+
+1. **SS5a — offline segmentation tooling** (`scripts/support/ticket-24-semantic-segmentation-v1.mjs`,
+   new allowed support path): decode the frozen 1536×1024 art with the
+   repo-local `pngjs` (no new dependency, no runtime CV — this is an offline
+   authoring tool); derive candidate masks via k-means colour clustering,
+   Sobel edge strength, and per-cluster connected components. Write the
+   byte-identical source copy, every intermediate mask PNG, a combined class
+   map, ASCII review maps and a reproducible `segmentation-report.json` with
+   concrete per-component source-pixel anchors under
+   `build/ticket-24-slices-254r3-254r5-semantic-map-terrain-reset-v1/segmentation/`.
+2. **SS5b — reviewed geometry correction** (content + contract + presentation):
+   manually correct class boundaries/instances from the masks and targeted
+   pixel probes — water kept, impassable high-ground/cliff bodies added as
+   blocking polygons, central wall structures added at concrete pixel anchors,
+   ramps re-anchored to real access breaks only, grass tightened to actual
+   foliage. Green ≠ grass and dirt plateau ≠ open ground: blocking bodies,
+   explicitly standable surfaces and approved access links stay separate
+   semantics. Full footprints and holes are preserved (multipolygon rings),
+   never bounding boxes. Extend the class contract with
+   `impassable_high_body` and `impassable_structure` (product-composition
+   geometry module, UI bridge presentation, five theme token tables, editor
+   blocking set) — presentation and contract only, no Rules edits. Update the
+   binding's review method, per-region pixel anchors and honest ambiguities.
+3. **SS5c — one focused defect gate**: add `--segmentation-repair-only` to the
+   existing browser verifier. It reproduces the three concrete user defects
+   against the binding (typed: `HIGH_GROUND_BODY_NOT_BLOCKED`,
+   `CENTRAL_WALLS_MISSING`, `GRASS_REGION_OVERLY_BROAD`) using segmentation
+   anchors — real source pixels, not algebraic self-checks — then captures
+   paired after-screenshots (combined overlay desktop + 390px, class-by-class
+   desktop). Fail first on the rejected binding; run once after SS5b. Do not
+   rerun projection/R3/R4/full-R5 gates. Paired "before" evidence is the
+   preserved screenshots 09–11 plus the pre-repair fail-first output.
+4. **SS5d — read-only integration seam inspection**: inspect current Rules
+   integration and Agent observation support without edits; record the exact
+   gap and adapter seams in §R6-4. Editor preview remains
+   `editor_preview_only`; no Rules effectiveness is claimed.
+
+Out of scope per the brief: no 19-map expansion, no Rules integration, no
+paid Provider, no source refresh, no art replacement, no remote push.
+
+
 Date: 2026-09-22 · Owner: Kimi (project-d-ui-lead, isolated worktree
 `.worktrees/ticket-24-slices-254r3-254r5-semantic-map-terrain-reset`) · Base:
 `codex/starcraft-integration-20260921` @ `0d6c823`.
@@ -162,6 +345,7 @@ Date: 2026-09-22 · Owner: Kimi (project-d-ui-lead, isolated worktree
 | 254-R4 official-guideline terrain library and deterministic editor | `node scripts/verify-ticket-24-slice-254r4-terrain-library-v1.mjs` | 1 | **PASS**, exit 0, 15 checks | SS2 |
 | 254-R5 real-browser semantic terrain and editor screenshots | `node scripts/verify-ticket-24-slice-254r5-semantic-map-browser-v1.mjs` | 5 (4 gate-harness repairs, 0 product repairs) | **PASS**, exit 0, 17 checks, 8 screenshots | SS3, SS4 |
 | 254-R5 projection-only repair mode (2026-09-23 follow-up) | `node scripts/verify-ticket-24-slice-254r5-semantic-map-browser-v1.mjs --projection-only` | 2 (fail-first + post-repair) | **PASS**, exit 0, 4 checks, 3 corrected screenshots | SS3 repair |
+| 254-R5 segmentation-repair mode (2026-09-23 USER REJECTION follow-up) | `node scripts/verify-ticket-24-slice-254r5-semantic-map-browser-v1.mjs --segmentation-repair-only` | 3 (fail-first + 1 repair round + post-repair) | **PASS**, exit 0, 8 checks, 10 corrected screenshots, `reportHash a583b9bf…` | R6 (SS5a–SS5c) |
 
 ### 4.1 2026-09-23 follow-up: projection-only fail-first repair (Codex High finding)
 

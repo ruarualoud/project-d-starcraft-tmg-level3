@@ -33,11 +33,31 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+
+import { LOST_TEMPLE_SEMANTIC_GEOMETRY_BINDING_V1 as RAW_BINDING } from
+  "../content/competitive-map-semantic-geometry/lost-temple-semantic-geometry-v1.mjs";
+
+const execFileAsync = promisify(execFile);
+
+// Dynamic expectations derived from the REAL binding module, so region/class
+// count assertions track reviewed geometry instead of frozen magic numbers.
+const BINDING_REGIONS = RAW_BINDING.regions;
+const REGION_COUNT = BINDING_REGIONS.length;
+const WATER_REGION_COUNT = BINDING_REGIONS.filter((entry) => (
+  entry.semanticClass === "impassable_water")).length;
+const BINDING_CLASS_COUNT = new Set(BINDING_REGIONS.map((entry) => (
+  entry.semanticClass))).size;
+const BINDING_CLASSES_PRESENT = [...new Set(BINDING_REGIONS.map((entry) => (
+  entry.semanticClass)))];
+const regions0fClassCount = (klass) => BINDING_REGIONS.filter((entry) => (
+  entry.semanticClass === klass)).length;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const EXPO_DIR = path.join(ROOT, "apps/starcraft-tmg-expo");
@@ -59,8 +79,22 @@ const BASE_COMMIT = "0d6c823be4abf97128aefe254fe6ecdea1339636";
 // artifact (no build-root wipe) and writes its own report file.
 const PROJECTION_ONLY = process.argv.includes("--projection-only");
 const PROJECTION_TOLERANCE_PX = 1.5;
-const ACTIVE_REPORT_PATH = PROJECTION_ONLY
-  ? path.join(BUILD_ROOT, "browser-report-projection.json") : REPORT_PATH;
+
+// 2026-09-23 USER REJECTION follow-up: bounded segmentation-repair mode.
+// Reproduces the three concrete classification defects of the rejected SS1
+// binding (high-ground/cliff bodies freely traversable, central walls missing,
+// grass overly broad) against the OFFLINE segmentation masks, then captures
+// paired corrected screenshots. Runs the deterministic segmentation tool
+// first; preserves all earlier evidence (no build-root wipe); writes its own
+// report. Never reruns the projection/full journeys.
+const SEGMENTATION_ONLY = process.argv.includes("--segmentation-repair-only");
+const SEGMENTATION_DIR = path.join(BUILD_ROOT, "segmentation");
+const WALL_PROBE_MIN_EDGE = 35;
+const WALL_PROBE_MIN_STRONG_SHARE = 0.08;
+const ACTIVE_REPORT_PATH = SEGMENTATION_ONLY
+  ? path.join(BUILD_ROOT, "browser-report-segmentation.json")
+  : PROJECTION_ONLY
+    ? path.join(BUILD_ROOT, "browser-report-projection.json") : REPORT_PATH;
 
 const ART_PATH = "assets/client/battlefield/maps/brood-war/lost-temple-display-v2.png";
 const SLICE_MODULES = [
@@ -72,6 +106,7 @@ const SLICE_MODULES = [
   "apps/starcraft-tmg-expo/lib/level3/semantic-map-terrain-v1.ts",
   "apps/starcraft-tmg-expo/components/battlefield/semantic-map-terrain-layer.tsx",
   "apps/starcraft-tmg-expo/components/battlefield/semantic-map-terrain-editor.tsx",
+  "scripts/support/ticket-24-semantic-segmentation-v1.mjs",
 ];
 
 const SCREENSHOT_EXPLANATIONS = {
@@ -86,6 +121,16 @@ const SCREENSHOT_EXPLANATIONS = {
   "09-desktop-projection-overlay.png": "Projection-repair overlay: after the preserveAspectRatio repair, west_lake's authored x=0 vertices render exactly on the art's left edge and every board corner maps onto the art rectangle (getScreenCTM/DOMPoint measured, tolerance 1.5px).",
   "10-desktop-projection-boundary-off.png": "Projection-repair boundary-off comparison on the corrected projection: master toggle hides all 24 glyphs; the art rectangle itself is unchanged.",
   "11-narrow-projection-overlay.png": "Projection-repair 390px overlay: the same getScreenCTM corner/vertex assertions hold at 390px; west_lake touches the left art edge with no horizontal letterbox.",
+  "12-seg-desktop-combined-overlay.png": "Segmentation-repair combined overlay (after): all reviewed mask-derived regions - 4 water bodies with island holes, 3 standable plateau tops with blocking cliff rims, 6 ramps, 4 central temple walls, 8 tightened foliage regions, 3 cover shelves.",
+  "13-seg-desktop-class-impassable_water.png": "Class-by-class: impassable water only - four mask-derived connected water systems, island holes preserved; bright-blue mineral specks are NOT water.",
+  "14-seg-desktop-class-impassable_structure.png": "Class-by-class: impassable structures only - the four central temple wall segments sitting in the jungle ring's measured clearing holes (the previously missing walls).",
+  "15-seg-desktop-class-standable_high_ground.png": "Class-by-class: standable high ground only - north and southwest plateau tops plus the central temple mound, explicitly supported flat surfaces only.",
+  "16-seg-desktop-class-cliff_edge.png": "Class-by-class: cliff edges only - blocking elevation boundaries ringing each plateau except at ramps and board edges.",
+  "17-seg-desktop-class-ramp_access.png": "Class-by-class: ramp connectors only - six reviewed ground-to-high access links (four temple lanes, one per plateau).",
+  "18-seg-desktop-class-grass_sight.png": "Class-by-class: grass/sight foliage only - tightened to the measured dark-olive cluster components, including the central ring with its wall/lane holes.",
+  "19-seg-desktop-class-ordinary_cover.png": "Class-by-class: ordinary cover only - the measured west/east dirt shelves and northeast bank.",
+  "20-seg-narrow-combined-overlay.png": "Segmentation-repair 390px combined overlay (after): same reviewed geometry on the touch layout.",
+  "21-seg-narrow-boundary-off.png": "Segmentation-repair 390px boundary-off comparison: master toggle hides all corrected glyphs; art untouched.",
 };
 
 function ensure(condition, code, details = {}) {
@@ -269,11 +314,13 @@ createRoot(document.getElementById("root")).render(React.createElement(Harness))
 
 async function main() {
   const started = Date.now();
-  if (!PROJECTION_ONLY) {
+  if (!PROJECTION_ONLY && !SEGMENTATION_ONLY) {
     await rm(BUILD_ROOT, { recursive: true, force: true });
   } else {
-    // Projection-only mode preserves the original R5 evidence and report.
+    // Narrow follow-up modes preserve the original R5 evidence and report.
     await rm(path.join(EVIDENCE_ROOT, "projection-failure.png"),
+      { force: true });
+    await rm(path.join(EVIDENCE_ROOT, "segmentation-failure.png"),
       { force: true });
   }
   await mkdir(EVIDENCE_ROOT, { recursive: true });
@@ -294,6 +341,268 @@ async function main() {
   const requireExpo = createRequire(path.join(EXPO_DIR, "package.json"));
   const { chromium } = requireExpo("playwright");
   const playwrightVersion = requireExpo("playwright/package.json").version;
+
+  const checks = [];
+  const artifacts = [];
+  const browserErrors = [];
+  let diagnosticPage = null;
+
+  // ── Segmentation-repair classification checks (fail-fast, pre-browser) ──
+  // Reproduces the user-rejected classification defects against the OFFLINE
+  // segmentation masks: concrete source pixels and measured components, never
+  // algebraic self-consistency. Runs before any browser work so a rejected
+  // binding fails fast with typed defect codes.
+  let segmentationEvidence = null;
+  if (SEGMENTATION_ONLY) {
+    await execFileAsync(process.execPath, [path.join(ROOT,
+      "scripts/support/ticket-24-semantic-segmentation-v1.mjs")],
+      { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 });
+    const segReport = JSON.parse(await readFile(
+      path.join(SEGMENTATION_DIR, "segmentation-report.json"), "utf8"));
+    const segContours = JSON.parse(await readFile(
+      path.join(SEGMENTATION_DIR, "proposed-contours.json"), "utf8"));
+    ensure(segReport.art.sha256 === artRecord.sha256,
+      "SEGMENTATION_ART_HASH_MISMATCH",
+      { seg: segReport.art.sha256, art: artRecord.sha256 });
+    const { PNG } = requireExpo("pngjs");
+    const readMask = async (name) => PNG.sync.read(await readFile(
+      path.join(SEGMENTATION_DIR, name)));
+    const foliageMask = await readMask("mask-cluster-00.png");
+    const waterMasks = [await readMask("mask-cluster-02.png"),
+      await readMask("mask-cluster-05.png"), await readMask("mask-cluster-07.png")];
+    const maskAt = (png, nx, ny) => {
+      const px = Math.min(png.width - 1, Math.max(0,
+        Math.round((nx / 1000) * png.width)));
+      const py = Math.min(png.height - 1, Math.max(0,
+        Math.round(((1000 - ny) / 1000) * png.height)));
+      return png.data[(py * png.width + px) * 4] > 127;
+    };
+    const foliageAt = (nx, ny) => maskAt(foliageMask, nx, ny);
+    const waterAt = (nx, ny) => waterMasks.some((png) => maskAt(png, nx, ny));
+
+    const regions = BINDING_REGIONS;
+    const byClass = (klass) => regions.filter((entry) => (
+      entry.semanticClass === klass));
+    const pointInRing = (x, y, ring) => {
+      let inside = false;
+      for (let a = 0, b = ring.length - 1; a < ring.length; b = a, a += 1) {
+        const [ax, ay] = ring[a]; const [bx, by] = ring[b];
+        if ((ay > y) !== (by > y)
+          && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
+      }
+      return inside;
+    };
+    const pointInPolygon = (x, y, rings) => pointInRing(x, y, rings[0])
+      && !rings.slice(1).some((hole) => pointInRing(x, y, hole));
+    const distToSegment = (px, py, ax, ay, bx, by) => {
+      const dx = bx - ax; const dy = by - ay;
+      const len2 = dx * dx + dy * dy;
+      const t = len2 === 0 ? 0 : Math.max(0, Math.min(1,
+        ((px - ax) * dx + (py - ay) * dy) / len2));
+      return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+    };
+    const distToPath = (x, y, pathPoints) => Math.min(...pathPoints
+      .slice(0, -1).map((point, index) => distToSegment(x, y,
+        point[0], point[1], pathPoints[index + 1][0], pathPoints[index + 1][1])));
+    const ringArea = (ring) => Math.abs(ring.reduce((sum, point, index) => {
+      const next = ring[(index + 1) % ring.length];
+      return sum + point[0] * next[1] - next[0] * point[1];
+    }, 0)) / 2;
+    const polygonArea = (rings) => ringArea(rings[0])
+      - rings.slice(1).reduce((sum, hole) => sum + ringArea(hole), 0);
+    const interiorShare = (rings, predicate) => {
+      const xs = rings[0].map((point) => point[0]);
+      const ys = rings[0].map((point) => point[1]);
+      let inside = 0; let hit = 0;
+      for (let x = Math.min(...xs) + 7; x < Math.max(...xs); x += 14) {
+        for (let y = Math.min(...ys) + 7; y < Math.max(...ys); y += 14) {
+          if (!pointInPolygon(x, y, rings)) continue;
+          inside += 1;
+          if (predicate(x, y)) hit += 1;
+        }
+      }
+      return inside ? hit / inside : 0;
+    };
+
+    const defects = [];
+    // A. High-ground bodies must not be freely traversable: blocking cliff
+    //    semantics plus measured rim/ramp/board-edge boundary coverage.
+    const cliffs = byClass("cliff_edge");
+    const ramps = byClass("ramp_access");
+    const nonBlockingCliffs = cliffs.filter((cliff) => (
+      /not_independently_blocking/u.test(cliff.rulesSemantics)
+        || !/blocks/u.test(cliff.rulesSemantics)));
+    if (nonBlockingCliffs.length) {
+      defects.push({ code: "HIGH_GROUND_BODY_NOT_BLOCKED",
+        reason: "cliff_edges_declared_non_blocking",
+        regions: nonBlockingCliffs.map((cliff) => cliff.regionId) });
+    }
+    const rimCoverage = [];
+    for (const standable of byClass("standable_high_ground")) {
+      const ring = standable.geometry.rings[0];
+      const linkedCliffs = cliffs.filter((cliff) => (
+        cliff.linkedRegionId === standable.regionId));
+      const linkedRamps = ramps.filter((ramp) => (
+        ramp.linkedRegionId === standable.regionId));
+      let covered = 0; let total = 0;
+      for (let i = 0; i < ring.length; i += 1) {
+        const a = ring[i]; const b = ring[(i + 1) % ring.length];
+        const steps = Math.max(1, Math.ceil(Math.hypot(
+          b[0] - a[0], b[1] - a[1]) / 8));
+        for (let s = 0; s < steps; s += 1) {
+          const x = a[0] + ((b[0] - a[0]) * s) / steps;
+          const y = a[1] + ((b[1] - a[1]) * s) / steps;
+          total += 1;
+          if (x <= 4 || x >= 996 || y <= 4 || y >= 996) { covered += 1; continue; }
+          const cliffHit = linkedCliffs.some((cliff) => (
+            distToPath(x, y, cliff.geometry.path) <= 24));
+          const rampHit = linkedRamps.some((ramp) => (
+            distToPath(x, y, ramp.geometry.path)
+              <= ramp.geometry.widthNormalized / 2 + 18));
+          if (cliffHit || rampHit) covered += 1;
+        }
+      }
+      const ratio = total ? covered / total : 0;
+      rimCoverage.push({ regionId: standable.regionId, covered, total,
+        ratio: Math.round(ratio * 1000) / 1000 });
+      if (ratio < 0.9) {
+        defects.push({ code: "HIGH_GROUND_BODY_NOT_BLOCKED",
+          reason: "rim_coverage_below_0.9", regionId: standable.regionId,
+          covered, total, ratio });
+      }
+    }
+    // B. Central walls: concrete strong-edge probes on real source pixels
+    //    must be covered by authored impassable structure polygons.
+    const structures = byClass("impassable_structure");
+    for (const probe of segReport.wallProbes) {
+      ensure(probe.meanEdgeStrength >= WALL_PROBE_MIN_EDGE
+        && probe.strongEdgeShare >= WALL_PROBE_MIN_STRONG_SHARE,
+        "WALL_PROBE_PIXEL_EVIDENCE_WEAK", probe);
+      const coveredByWall = structures.some((structure) => (
+        structure.geometry.kind === "polygon" && pointInPolygon(
+          probe.normalized[0], probe.normalized[1], structure.geometry.rings)));
+      if (!coveredByWall) {
+        defects.push({ code: "CENTRAL_WALLS_MISSING", wall: probe.id,
+          anchorNormalized: probe.normalized, anchorArtPixel: probe.artPixel,
+          meanEdgeStrength: probe.meanEdgeStrength });
+      }
+    }
+    if (structures.length < 4) {
+      defects.push({ code: "CENTRAL_WALLS_MISSING",
+        reason: "structure_region_count_below_4", count: structures.length });
+    }
+    // C. Grass must match measured foliage components (both directions).
+    const grasses = byClass("grass_sight");
+    const grassFidelity = [];
+    for (const grass of grasses) {
+      const share = interiorShare(grass.geometry.rings, foliageAt);
+      grassFidelity.push({ regionId: grass.regionId,
+        foliageShare: Math.round(share * 1000) / 1000 });
+      if (share < 0.5) {
+        defects.push({ code: "GRASS_REGION_OVERLY_BROAD",
+          regionId: grass.regionId,
+          foliageShare: Math.round(share * 1000) / 1000 });
+      }
+    }
+    const bigFoliage = segContours.candidates.foliage.components
+      .filter((component) => component.areaNormalized2 >= 8000);
+    // Ring-shaped components have their cell-mean anchor inside a clearing
+    // hole (e.g. the jungle ring around the mound); probe the anchor and its
+    // near neighbourhood before declaring a component uncovered.
+    const coveredByGrass = (ax, ay) => {
+      const candidates = [[ax, ay]];
+      for (const radius of [15, 30, 45, 60]) {
+        for (const angle of [0, 45, 90, 135, 180, 225, 270, 315]) {
+          candidates.push([
+            Math.round(ax + radius * Math.cos((angle * Math.PI) / 180)),
+            Math.round(ay + radius * Math.sin((angle * Math.PI) / 180)),
+          ]);
+        }
+      }
+      return candidates.some(([x, y]) => grasses.some((grass) => (
+        pointInPolygon(x, y, grass.geometry.rings))));
+    };
+    for (const component of bigFoliage) {
+      const [ax, ay] = component.anchorNormalized;
+      if (!coveredByGrass(ax, ay)) {
+        defects.push({ code: "GRASS_REGION_OVERLY_BROAD",
+          reason: "measured_foliage_component_uncovered",
+          anchorNormalized: component.anchorNormalized,
+          areaNormalized2: component.areaNormalized2 });
+      }
+    }
+    const grassArea = grasses.reduce((sum, grass) => sum
+      + polygonArea(grass.geometry.rings), 0);
+    const foliageMaskArea = segReport.clusters[0].pixels
+      * (1000 / 1536) * (1000 / 1024);
+    const grassRatio = grassArea / foliageMaskArea;
+    if (grassRatio > 1.4 || grassRatio < 0.7) {
+      defects.push({ code: "GRASS_REGION_OVERLY_BROAD", reason: "area_ratio",
+        grassArea: Math.round(grassArea),
+        maskArea: Math.round(foliageMaskArea),
+        ratio: Math.round(grassRatio * 1000) / 1000 });
+    }
+    // D. Water contours must cover every measured water body and stay water.
+    const waters = byClass("impassable_water");
+    const bigWater = segContours.candidates.water.components
+      .filter((component) => component.areaNormalized2 >= 8000);
+    const coveredByWater = (ax, ay) => {
+      const candidates = [[ax, ay]];
+      for (const radius of [15, 30, 45, 60]) {
+        for (const angle of [0, 45, 90, 135, 180, 225, 270, 315]) {
+          candidates.push([
+            Math.round(ax + radius * Math.cos((angle * Math.PI) / 180)),
+            Math.round(ay + radius * Math.sin((angle * Math.PI) / 180)),
+          ]);
+        }
+      }
+      return candidates.some(([x, y]) => waters.some((water) => (
+        pointInPolygon(x, y, water.geometry.rings))));
+    };
+    for (const component of bigWater) {
+      const [ax, ay] = component.anchorNormalized;
+      if (!coveredByWater(ax, ay)) {
+        defects.push({ code: "WATER_CONTOUR_MISMATCH",
+          reason: "measured_water_component_uncovered",
+          anchorNormalized: component.anchorNormalized,
+          areaNormalized2: component.areaNormalized2 });
+      }
+    }
+    const waterFidelity = [];
+    for (const water of waters) {
+      const share = interiorShare(water.geometry.rings, waterAt);
+      waterFidelity.push({ regionId: water.regionId,
+        waterShare: Math.round(share * 1000) / 1000 });
+      if (share < 0.5) {
+        defects.push({ code: "WATER_CONTOUR_MISMATCH",
+          regionId: water.regionId,
+          waterShare: Math.round(share * 1000) / 1000 });
+      }
+    }
+
+    segmentationEvidence = {
+      segmentationReportHash: segReport.reportHash,
+      wallProbes: segReport.wallProbes,
+      mineralSpecksExcludedFromWater: segReport.mineralSpecks,
+      rimCoverage, grassFidelity, waterFidelity,
+      grassAreaVsMask: { grassArea: Math.round(grassArea),
+        maskArea: Math.round(foliageMaskArea),
+        ratio: Math.round(grassRatio * 1000) / 1000 },
+      measuredComponents: { foliage: bigFoliage.length,
+        water: bigWater.length },
+    };
+    ensure(defects.length === 0, "SEGMENTATION_CLASSIFICATION_DEFECTS",
+      { defects });
+    checks.push({ id: "high_ground_bodies_blocked_by_rims_and_ramps",
+      passed: true, rimCoverage });
+    checks.push({ id: "central_walls_present_on_concrete_edge_anchors",
+      passed: true, walls: segReport.wallProbes.map((probe) => probe.id) });
+    checks.push({ id: "grass_matches_measured_foliage_masks", passed: true,
+      grassAreaVsMask: segmentationEvidence.grassAreaVsMask });
+    checks.push({ id: "water_follows_measured_water_masks", passed: true,
+      waterFidelity });
+  }
+
   await buildHarness(requireExpo);
   const bundleRecord = {
     path: path.relative(ROOT, path.join(HARNESS_ROOT, "bundle.js")),
@@ -302,11 +611,6 @@ async function main() {
   };
 
   const { server, origin } = await startServer();
-
-  const checks = [];
-  const artifacts = [];
-  const browserErrors = [];
-  let diagnosticPage = null;
 
   function watch(page, label) {
     page.on("console", (message) => {
@@ -368,10 +672,12 @@ async function main() {
         corners: [[0, 0], [1000, 0], [0, 1000], [1000, 1000]]
           .map(([x, y]) => project(layerSvg, x, y)),
         // Authored normalized vertices, y flipped into svg space:
-        westLakeA: project(layerSvg, 0, 1000 - 797),
-        westLakeB: project(layerSvg, 0, 1000 - 680),
-        northLakeTop: project(layerSvg, 229, 0),
-        southLakeEast: project(layerSvg, 990, 1000 - 305),
+        // (R6 binding: northwest_water_system west edge, top edge, and the
+        // south lake system's east edge — all snapped to board edges.)
+        westLakeA: project(layerSvg, 0, 1000 - 783),
+        westLakeB: project(layerSvg, 0, 1000 - 698),
+        northLakeTop: project(layerSvg, 243, 0),
+        southLakeEast: project(layerSvg, 1000, 1000 - 323),
       },
       // Editor viewBox is 0 0 54*10 36*10 (aspect-correct inches space).
       editor: {
@@ -399,30 +705,30 @@ async function main() {
       assertClose(point?.y, layerCorners[index][1],
         "PROJECTION_LAYER_CORNER_Y_MISMATCH", { label, corner: index });
     });
-    // west_lake's authored x=0 vertices must sit ON the art's left edge.
+    // northwest_water_system's authored x=0 vertices must sit ON the left edge.
     assertClose(snapshot.layer.westLakeA?.x, layerArt.left,
       "PROJECTION_WEST_LAKE_X0_NOT_ON_ART_LEFT_EDGE",
-      { label, vertex: [0, 797] });
+      { label, vertex: [0, 783] });
     assertClose(snapshot.layer.westLakeA?.y,
-      layerArt.top + (203 / 1000) * layerArt.height,
-      "PROJECTION_WEST_LAKE_Y_MISMATCH", { label, vertex: [0, 797] });
+      layerArt.top + (217 / 1000) * layerArt.height,
+      "PROJECTION_WEST_LAKE_Y_MISMATCH", { label, vertex: [0, 783] });
     assertClose(snapshot.layer.westLakeB?.x, layerArt.left,
       "PROJECTION_WEST_LAKE_X0_NOT_ON_ART_LEFT_EDGE",
-      { label, vertex: [0, 680] });
-    // north lake's authored y=1000 vertex must sit on the art's top edge.
+      { label, vertex: [0, 698] });
+    // The system's authored y=1000 vertex must sit on the art's top edge.
     assertClose(snapshot.layer.northLakeTop?.y, layerArt.top,
       "PROJECTION_NORTH_LAKE_Y1000_NOT_ON_ART_TOP_EDGE",
-      { label, vertex: [229, 1000] });
+      { label, vertex: [243, 1000] });
     assertClose(snapshot.layer.northLakeTop?.x,
-      layerArt.left + (229 / 1000) * layerArt.width,
-      "PROJECTION_NORTH_LAKE_X_MISMATCH", { label, vertex: [229, 1000] });
-    // Representative interior vertex: full-mapping consistency, not an edge.
-    assertClose(snapshot.layer.southLakeEast?.x,
-      layerArt.left + (990 / 1000) * layerArt.width,
-      "PROJECTION_SOUTH_LAKE_X_MISMATCH", { label, vertex: [990, 305] });
+      layerArt.left + (243 / 1000) * layerArt.width,
+      "PROJECTION_NORTH_LAKE_X_MISMATCH", { label, vertex: [243, 1000] });
+    // South lake system's authored x=1000 vertex must sit on the right edge.
+    assertClose(snapshot.layer.southLakeEast?.x, layerArt.right,
+      "PROJECTION_SOUTH_LAKE_X1000_NOT_ON_ART_RIGHT_EDGE",
+      { label, vertex: [1000, 323] });
     assertClose(snapshot.layer.southLakeEast?.y,
-      layerArt.top + (695 / 1000) * layerArt.height,
-      "PROJECTION_SOUTH_LAKE_Y_MISMATCH", { label, vertex: [990, 305] });
+      layerArt.top + (677 / 1000) * layerArt.height,
+      "PROJECTION_SOUTH_LAKE_Y_MISMATCH", { label, vertex: [1000, 323] });
     // Editor board inspected separately: aspect-correct viewBox, no letterbox.
     const editorCorners = [
       [editorArt.left, editorArt.top], [editorArt.right, editorArt.top],
@@ -436,7 +742,120 @@ async function main() {
   };
 
   try {
-    if (PROJECTION_ONLY) {
+    if (SEGMENTATION_ONLY) {
+      // ── Segmentation-repair browser journey (after-repair evidence) ────
+      const CLASS_SCREENSHOTS = {
+        impassable_water: "13-seg-desktop-class-impassable_water.png",
+        impassable_structure: "14-seg-desktop-class-impassable_structure.png",
+        standable_high_ground: "15-seg-desktop-class-standable_high_ground.png",
+        cliff_edge: "16-seg-desktop-class-cliff_edge.png",
+        ramp_access: "17-seg-desktop-class-ramp_access.png",
+        grass_sight: "18-seg-desktop-class-grass_sight.png",
+        ordinary_cover: "19-seg-desktop-class-ordinary_cover.png",
+      };
+      const artLoaded = () => {
+        const hidden = [...document.querySelectorAll(
+          'img[alt="Map art (display only)"]')];
+        return hidden.length >= 2 && hidden.every((img) => img.complete
+          && img.naturalWidth === 1536 && img.naturalHeight === 1024);
+      };
+      const desktop = await browser.newContext({
+        viewport: { width: 1500, height: 1050 },
+        locale: "en-US",
+        reducedMotion: "reduce",
+      });
+      const page = await desktop.newPage();
+      watch(page, "seg-desktop");
+      diagnosticPage = page;
+      await page.goto(origin, { waitUntil: "domcontentloaded",
+        timeout: 60_000 });
+      await waitBody(page, "semantic terrain boundaries", 60_000);
+      await page.waitForFunction(artLoaded, null, { timeout: 30_000 });
+      ensure(await regionGlyphs(page).count() === REGION_COUNT,
+        "SEG_REGION_GLYPH_COUNT_MISMATCH",
+        { count: await regionGlyphs(page).count(), expected: REGION_COUNT });
+      ensure(await page.locator('[id^="semantic-region-wall_"]').count() === 4,
+        "SEG_WALL_GLYPHS_NOT_4",
+        { count: await page.locator('[id^="semantic-region-wall_"]').count() });
+      const chipCount = await page.locator('[data-testid^="semantic-legend-"]')
+        .count();
+      ensure(chipCount === BINDING_CLASS_COUNT, "SEG_LEGEND_CHIPS_MISMATCH",
+        { chipCount, expected: BINDING_CLASS_COUNT });
+      checks.push({ id: "seg_corrected_overlay_renders_all_regions_and_walls",
+        passed: true, regions: REGION_COUNT, classes: BINDING_CLASS_COUNT });
+      await capture(page, "12-seg-desktop-combined-overlay.png");
+
+      // Class-by-class isolation through the same legend chips a user has.
+      for (const klass of Object.keys(CLASS_SCREENSHOTS)) {
+        if (!BINDING_CLASSES_PRESENT.includes(klass)) continue;
+        const others = BINDING_CLASSES_PRESENT.filter((entry) => (
+          entry !== klass));
+        for (const other of others) {
+          await page.locator(`[data-testid="semantic-legend-${other}"]`)
+            .click();
+        }
+        const expected = regions0fClassCount(klass);
+        ensure(await regionGlyphs(page).count() === expected,
+          "SEG_CLASS_ISOLATION_COUNT_MISMATCH", { klass, expected,
+            count: await regionGlyphs(page).count() });
+        await capture(page, CLASS_SCREENSHOTS[klass]);
+        for (const other of others) {
+          await page.locator(`[data-testid="semantic-legend-${other}"]`)
+            .click();
+        }
+        ensure(await regionGlyphs(page).count() === REGION_COUNT,
+          "SEG_CLASS_RESTORE_FAILED", { klass });
+      }
+      checks.push({ id: "seg_class_by_class_isolation_screenshots",
+        passed: true,
+        classes: Object.keys(CLASS_SCREENSHOTS).filter((klass) => (
+          BINDING_CLASSES_PRESENT.includes(klass))) });
+      await desktop.close();
+
+      const narrow = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        locale: "en-US",
+        reducedMotion: "reduce",
+        hasTouch: true,
+        isMobile: true,
+      });
+      const narrowPage = await narrow.newPage();
+      watch(narrowPage, "seg-narrow");
+      diagnosticPage = narrowPage;
+      await narrowPage.goto(origin, { waitUntil: "domcontentloaded",
+        timeout: 60_000 });
+      await waitBody(narrowPage, "semantic terrain boundaries", 60_000);
+      await narrowPage.waitForFunction(artLoaded, null, { timeout: 30_000 });
+      ensure(await regionGlyphs(narrowPage).count() === REGION_COUNT,
+        "SEG_NARROW_REGION_COUNT_MISMATCH");
+      await narrowPage.locator('[id="semantic-region-wall_northwest"]').tap();
+      await narrowPage.locator('[data-testid="semantic-region-detail"]')
+        .waitFor({ timeout: 30_000 });
+      const wallDetail = await narrowPage.locator(
+        '[data-testid="semantic-region-detail"]').innerText();
+      ensure(/wall/iu.test(wallDetail), "SEG_WALL_DETAIL_MISSING",
+        { wallDetail });
+      await narrowPage.getByRole("button", { name: "Dismiss", exact: true })
+        .tap();
+      await capture(narrowPage, "20-seg-narrow-combined-overlay.png");
+      await narrowPage.locator('[data-testid="semantic-boundaries-toggle"]')
+        .tap();
+      ensure(await regionGlyphs(narrowPage).count() === 0,
+        "SEG_NARROW_MASTER_TOGGLE_FAILED");
+      await capture(narrowPage, "21-seg-narrow-boundary-off.png");
+      await narrowPage.locator('[data-testid="semantic-boundaries-toggle"]')
+        .tap();
+      ensure(await regionGlyphs(narrowPage).count() === REGION_COUNT,
+        "SEG_NARROW_MASTER_RESTORE_FAILED");
+      checks.push({ id: "seg_narrow_overlay_wall_detail_and_boundary_off",
+        passed: true });
+      await narrow.close();
+
+      const segErrors = browserErrors.filter((entry) => (
+        !/favicon/iu.test(entry)));
+      ensure(segErrors.length === 0, "BROWSER_ERRORS", { unexpected: segErrors });
+      checks.push({ id: "seg_no_unexpected_browser_errors", passed: true });
+    } else if (PROJECTION_ONLY) {
       // ── Desktop projection assertions + corrected screenshots ─────────
       const desktop = await browser.newContext({
         viewport: { width: 1500, height: 1050 },
@@ -464,7 +883,7 @@ async function main() {
         "PROJECTION_MASTER_TOGGLE_DID_NOT_HIDE_ALL");
       await capture(page, "10-desktop-projection-boundary-off.png");
       await page.locator('[data-testid="semantic-boundaries-toggle"]').click();
-      ensure(await regionGlyphs(page).count() === 24,
+      ensure(await regionGlyphs(page).count() === REGION_COUNT,
         "PROJECTION_MASTER_TOGGLE_DID_NOT_RESTORE");
       checks.push({ id: "projection_boundary_off_comparison_desktop",
         passed: true });
@@ -516,9 +935,11 @@ async function main() {
     await waitBody(page, "semantic terrain boundaries", 60_000);
 
     // 1. Semantic overlay: 24 authored-contour glyphs over the paired art.
-    ensure(await regionGlyphs(page).count() === 24,
-      "SEMANTIC_REGION_COUNT_NOT_24",
-      { count: await regionGlyphs(page).count() });
+    // 1. Semantic overlay: every authored-contour glyph over the paired art.
+    //    (Region count tracks the real binding module, not a frozen number.)
+    ensure(await regionGlyphs(page).count() === REGION_COUNT,
+      "SEMANTIC_REGION_COUNT_MISMATCH",
+      { count: await regionGlyphs(page).count(), expected: REGION_COUNT });
     // react-native-web renders Image as an outer View (aria-label) wrapping a
     // background-image div plus a hidden accessibility <img alt> that only
     // reaches full natural size once the paired asset actually loaded. Wait
@@ -540,33 +961,37 @@ async function main() {
     ensure(artBackground.includes("lost-temple-display-v2.png"),
       "ART_BACKGROUND_NOT_THE_PAIRED_ASSET", { artBackground });
     await capture(page, "01-desktop-lost-temple-semantic-overlay.png");
-    checks.push({ id: "semantic_overlay_renders_24_authored_regions_over_art",
-      passed: true });
+    checks.push({ id: "semantic_overlay_renders_authored_regions_over_art",
+      passed: true, regions: REGION_COUNT });
 
     // 2. Tap a region -> detail card with label, area and review note.
-    await page.locator('[id="semantic-region-north_lake"]').click();
+    await page.locator('[id="semantic-region-northwest_water_system"]').click();
     await page.locator('[data-testid="semantic-region-detail"]').waitFor({
       timeout: 30_000 });
     const detailText = await page.locator(
       '[data-testid="semantic-region-detail"]').innerText();
-    ensure(detailText.includes("North lake system"), "DETAIL_LABEL_MISSING");
+    ensure(detailText.includes("Northwest water system"),
+      "DETAIL_LABEL_MISSING");
     ensure(/Area [0-9.]+ in²/u.test(detailText), "DETAIL_AREA_MISSING");
     ensure(detailText.includes("tolerance"), "DETAIL_TOLERANCE_MISSING");
     await page.getByRole("button", { name: "Dismiss", exact: true }).click();
     checks.push({ id: "region_tap_opens_semantic_detail_card", passed: true });
 
-    // 3. Legend: six class chips; per-class on/off hides exactly its glyphs.
+    // 3. Legend: one chip per class present; per-class on/off hides exactly
+    //    its glyphs.
     const legendChips = await page.locator(
       '[data-testid^="semantic-legend-"]').count();
-    ensure(legendChips === 6, "LEGEND_CHIP_COUNT_NOT_6", { legendChips });
+    ensure(legendChips === BINDING_CLASS_COUNT, "LEGEND_CHIP_COUNT_MISMATCH",
+      { legendChips, expected: BINDING_CLASS_COUNT });
     await page.locator('[data-testid="semantic-legend-impassable_water"]')
       .click();
-    ensure(await regionGlyphs(page).count() === 19,
-      "WATER_CLASS_TOGGLE_DID_NOT_HIDE_5",
-      { count: await regionGlyphs(page).count() });
+    ensure(await regionGlyphs(page).count() === REGION_COUNT - WATER_REGION_COUNT,
+      "WATER_CLASS_TOGGLE_DID_NOT_HIDE_WATER",
+      { count: await regionGlyphs(page).count(),
+        expected: REGION_COUNT - WATER_REGION_COUNT });
     await page.locator('[data-testid="semantic-legend-impassable_water"]')
       .click();
-    ensure(await regionGlyphs(page).count() === 24,
+    ensure(await regionGlyphs(page).count() === REGION_COUNT,
       "WATER_CLASS_TOGGLE_DID_NOT_RESTORE");
     checks.push({ id: "legend_per_class_on_off_controls", passed: true,
       legendChips });
@@ -583,7 +1008,7 @@ async function main() {
       "MASTER_TOGGLE_DID_NOT_HIDE_ALL");
     await capture(page, "02-desktop-boundary-off-comparison.png");
     await page.locator('[data-testid="semantic-boundaries-toggle"]').click();
-    ensure(await regionGlyphs(page).count() === 24,
+    ensure(await regionGlyphs(page).count() === REGION_COUNT,
       "MASTER_TOGGLE_DID_NOT_RESTORE");
     checks.push({ id: "master_boundary_toggle_off_on", passed: true });
 
@@ -746,9 +1171,10 @@ async function main() {
     }));
     ensure(overflow.documentWidth <= overflow.viewportWidth + 1,
       "NARROW_HORIZONTAL_OVERFLOW", overflow);
-    ensure(await regionGlyphs(narrowPage).count() === 24,
-      "NARROW_REGION_COUNT_NOT_24");
-    await narrowPage.locator('[id="semantic-region-north_lake"]')
+    ensure(await regionGlyphs(narrowPage).count() === REGION_COUNT,
+      "NARROW_REGION_COUNT_MISMATCH",
+      { expected: REGION_COUNT });
+    await narrowPage.locator('[id="semantic-region-northwest_water_system"]')
       .tap();
     await narrowPage.locator('[data-testid="semantic-region-detail"]')
       .waitFor({ timeout: 30_000 });
@@ -807,7 +1233,8 @@ async function main() {
       if (diagnosticPage) {
         await diagnosticPage.screenshot({
           path: path.join(EVIDENCE_ROOT,
-            PROJECTION_ONLY ? "projection-failure.png" : "failure.png"),
+            SEGMENTATION_ONLY ? "segmentation-failure.png"
+              : PROJECTION_ONLY ? "projection-failure.png" : "failure.png"),
           fullPage: true });
         error.failureBodyExcerpt = (await diagnosticPage.locator("body")
           .innerText().catch(() => "")).slice(0, 3000);
@@ -826,10 +1253,27 @@ async function main() {
     generatedAt: GENERATED_AT,
     ticket: 24,
     slices: ["254-R3", "254-R4", "254-R5"],
-    subSlice: PROJECTION_ONLY
-      ? "semantic-map-projection-repair"
-      : "semantic-map-terrain-browser",
+    subSlice: SEGMENTATION_ONLY
+      ? "semantic-map-segmentation-repair"
+      : PROJECTION_ONLY
+        ? "semantic-map-projection-repair"
+        : "semantic-map-terrain-browser",
     projectionOnly: PROJECTION_ONLY,
+    segmentationRepairOnly: SEGMENTATION_ONLY,
+    ...(SEGMENTATION_ONLY ? { segmentationRepair: {
+      finding: "user rejected SS1 classification: high-ground/cliff bodies "
+        + "freely traversable (cliff edges declared not_independently_"
+        + "blocking), central temple wall structures missing, grass regions "
+        + "overly broad vs actual foliage",
+      measurement: "offline deterministic segmentation (k-means k=10, Sobel "
+        + "edges, connected components, Moore-traced contours) compared "
+        + "against the binding: rim/ramp boundary coverage per standable "
+        + "region, four concrete wall edge-probe anchors, foliage mask "
+        + "fidelity per grass region plus component coverage and area ratio, "
+        + "water component coverage and interior water share",
+      evidence: segmentationEvidence,
+      originalEvidencePreserved: true,
+    } } : {}),
     ...(PROJECTION_ONLY ? { projectionRepair: {
       finding: "layer Svg rendered square viewBox 0 0 1000 1000 with default "
         + "xMidYMid meet over art stretched to the 54x36 board rectangle, "
