@@ -160,6 +160,31 @@ Date: 2026-09-22 · Owner: Kimi (project-d-ui-lead, isolated worktree
 | --- | --- | --- | --- | --- |
 | 254-R3 Lost Temple art-semantic geometry contract | `node scripts/verify-ticket-24-slice-254r3-semantic-map-geometry-v1.mjs` | 2 (1 repair) | **PASS**, exit 0, 21 checks | SS1 |
 | 254-R4 official-guideline terrain library and deterministic editor | `node scripts/verify-ticket-24-slice-254r4-terrain-library-v1.mjs` | 1 | **PASS**, exit 0, 15 checks | SS2 |
+| 254-R5 real-browser semantic terrain and editor screenshots | `node scripts/verify-ticket-24-slice-254r5-semantic-map-browser-v1.mjs` | 5 (4 gate-harness repairs, 0 product repairs) | **PASS**, exit 0, 17 checks, 8 screenshots | SS3, SS4 |
+
+- 254-R5 receipt: esbuild bundle of the real worktree components
+  (react-native-web alias, `.web.js` resolution, `f03bc3525c6e395d…`) served
+  with the unmodified Lost Temple art (`0e446eef900ac64f…`, proven loaded at
+  its natural 1536×1024 in-page) on one loopback origin; Chromium 151
+  (desktop 1500×1050 + 390×844 touch, reduced motion). 17 checks: 24
+  authored-contour glyphs over art; tap detail card (label, in² area,
+  tolerance); six legend chips with exact per-class hide/restore; ambiguity
+  card; master toggle off→0 glyphs / on→24; default layout passing preview;
+  same-seed regeneration hash-stable and different-seed hash-different;
+  select/rotate/nudge via keyboard-operable buttons; real mouse drag moves a
+  piece; induced south-lake water placement flips the preview to FAILING with
+  typed `semantic_impassable:standable_high_s3-1`; restore returns
+  `passing_preview` with an empty failure list; all five theme switches leave
+  the layout hash invariant; Enter on a nudge button edits the piece; narrow
+  board stays in the first viewport with no horizontal overflow, region tap
+  detail and editor touch edit + full validation panel; zero unexpected
+  browser errors. `reportHash
+  1680c3de432510361b35d70fffd1c8d7d08f8190219f2f12a249d3a8ea147420`, 0
+  Provider calls. Runs 1–4 failed inside the gate harness itself (art-img
+  selector vs react-native-web's background-image rendering, a leading-slash
+  static-path bug, the load-aware art wait, and a stale hash baseline in the
+  theme-invariance check); the shipped components needed no repair after SS3.
+  Run 5 passed with exit 0.
 
 - 254-R4 receipt: derivation proof deep-equals the snapshot against the live
   adapter catalogue (`b6594ba5…`) and the three reference compilations;
@@ -187,7 +212,36 @@ Date: 2026-09-22 · Owner: Kimi (project-d-ui-lead, isolated worktree
 
 ## 5. Claim-to-pixel evidence
 
-(Pending — 254-R5 screenshot manifest + alignment receipt summary.)
+- **Alignment receipt (SS1, geometry gate)** — 576 alignment samples (every
+  contour vertex + edge midpoint) each carry the normalized → art-pixel →
+  inch triple through the binding's single shared transform; max normalized
+  roundtrip error 0; the declared 1536×1024 art size was verified against the
+  real PNG header. `receiptHash
+  990b018c2c7056a962beb9d4368317cf62c9d5b64b55c936312f15e2f7cf4a25`.
+- **Claim-to-pixel in the browser (254-R5)** — the served art img reaches
+  `naturalWidth 1536 / naturalHeight 1024` (the binding's declared pixel
+  size), and the same normalized space renders as SVG polygons whose first
+  `north_lake` vertex (229,1000) maps to art-pixel column ~352 — visually the
+  lake's north-west edge in screenshot 01; screenshot 02 (boundaries off)
+  proves the art underneath is untouched display-only pixels.
+- **Screenshot manifest** (`build/ticket-24-slices-254r3-254r5-semantic-map-terrain-reset-v1/browser-evidence/`,
+  sha256 per file in `browser-report.json`):
+  1. `01-desktop-lost-temple-semantic-overlay.png` — 24 authored-contour
+     regions over the paired art, legend + per-class chips.
+  2. `02-desktop-boundary-off-comparison.png` — master toggle off, zero
+     glyphs, art unobstructed.
+  3. `03-desktop-random-generated-layout.png` — deterministic seed
+     `lost-temple-tabletop-b`, nine pieces, passing preview badge.
+  4. `04-desktop-manual-edit.png` — selected piece rotated +15°, nudged and
+     dragged; live audit re-evaluated.
+  5. `05-desktop-validation-failure.png` — piece moved into south-lake water:
+     FAILING badge + typed `semantic_impassable` failure.
+  6. `06-desktop-restored-certified.png` — restored `passing_preview`, empty
+     failure list.
+  7. `07-narrow-semantic-overlay.png` — 390px touch: board in first viewport,
+     tap detail card.
+  8. `08-narrow-editor-validation.png` — 390px touch: editor piece list,
+     nudge buttons and the full validation panel reachable.
 
 ## 6. Honest unresolved ambiguity (authored, not invented)
 
@@ -212,4 +266,17 @@ Date: 2026-09-22 · Owner: Kimi (project-d-ui-lead, isolated worktree
 
 ## 7. Sub-slice commits
 
-(Pending.)
+| Sub-slice | Commit | Files |
+| --- | --- | --- |
+| SS1 (254-R3) | `4c7e147` `feat(ticket24-slice254r3): semantic map geometry contract + Lost Temple authored contours` | `content/competitive-map-semantic-geometry/{index-v1,lost-temple-semantic-geometry-v1}.mjs`, `packages/product-composition/official-competitive-map-semantic-geometry-v1.{mjs,d.mts}`, `scripts/verify-ticket-24-slice-254r3-semantic-map-geometry-v1.mjs`, this doc |
+| SS2 (254-R4) | `f40f824` `feat(ticket24-slice254r4): derived terrain library contract + deterministic editor engine` | `content/competitive-map-semantic-geometry/terrain-library-contract-v1.mjs`, `packages/product-composition/official-competitive-map-terrain-library-v1.{mjs,d.mts}`, `scripts/verify-ticket-24-slice-254r4-terrain-library-v1.mjs`, this doc |
+| SS3 (254-R5a) | `2145fd0` `feat(ticket24-slice254r5): semantic terrain layer + tabletop terrain editor components` | `apps/starcraft-tmg-expo/lib/level3/semantic-map-terrain-v1.ts`, `apps/starcraft-tmg-expo/components/battlefield/semantic-map-terrain-{layer,editor}.tsx` |
+| SS4 (254-R5b) | (this commit) real-browser gate + receipts | `scripts/verify-ticket-24-slice-254r5-semantic-map-browser-v1.mjs`, this doc |
+
+## 8. Unresolved Critical/High concerns
+
+None. The honest authoring ambiguities in §6 are recorded in the binding and
+surfaced in the UI; they are presentation-review notes, not Critical/High
+findings. Integration into the Rules compiler remains with Codex (§3); until
+then every binding carries `rulesAuthorityBeforeIntegration:false` and every
+editor certification is `editor_preview_only`.
