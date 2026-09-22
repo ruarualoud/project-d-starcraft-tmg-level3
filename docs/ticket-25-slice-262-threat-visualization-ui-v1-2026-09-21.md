@@ -422,3 +422,74 @@ stop after 3 non-converging rounds.
 - **F5 · Final run + closure.** Official gate once (expected exit 0); extend
   §9 with before/after screenshot links + hashes, the operation evidence
   matrix, and receipts; scoped commits (plan / implementation / evidence).
+
+### 9.4 Execution outcome 2026-09-23 (stopped at the nonconvergence limit — honest report)
+
+**Implementation (all committed):** `5d91bd1` (interaction redesign + bounded
+fills + board clip + honesty labels), `16a1182` (companion corner chip;
+outline ids unshared), `1808fb9` (harness center-scroll), `469c28e`
+(Hide-all promoted to first union-group control), plus harness mode in
+`1808fb9` and plan `2b2ff27`.
+
+**Quantitative legibility (measured inside the run; all at passing levels,
+recorded in `browser-evidence/legibility/browser-report-legibility-round4-failed.json`):**
+
+| State | Effective opacity at coincident samples (cap 0.62) | Overflow pixels outside board |
+| --- | --- | --- |
+| Desktop move+fire | 0.468 (was 0.903 pre-fix) | 0 |
+| Desktop friendly union | 0.538 (was 0.971) | 0 |
+| Desktop enemy union | 0.484 (was 0.874) | 0 (was 203) |
+| 390px move+fire | 0.464 (was 0.893) | 0 |
+| 390px friendly union | 0.551 (was 0.899) | 0 |
+| 390px enemy union | 0.385 (was 0.693) | 0 |
+
+The display-only overlap gradient is preserved (coincident-coverage median
+luminance 78.7–102.7 vs baseline 24.3–27).
+
+**Operation matrix (16 rows, recorded in the same JSON):** 14 pass,
+2 honestly `unavailable` (damage allocation/removal controls — this fixture's
+LegalSpace publishes no such domain; and the desktop duplicate of that row is
+counted once per side flow). Desktop is fully green: health/wounds before,
+selection retained during, direct board hit under overlay, list re-selection,
+Preview confirmation card with Apply control present but never clicked (state
+revision unchanged, dismissed locally), deploy/reserves card, independent
+union layers (91 simultaneous projected regions), one-action global hide,
+panels operable after, no horizontal overflow, physical sync and companion
+rows. Narrow passed: off-by-default, first-viewport board, three legibility
+states, selection retained, direct board hit, list re-selection, Preview
+confirmation, deploy/reserves, independent layers (rows 9–16 in the JSON).
+
+**BLOCKER — precise seam (why the gate still exits 1):** on 390px the
+absolutely-positioned floating companion layer (`TacticalAdjutantDock`,
+zIndex 1000, bottom-anchored) intercepts Playwright's hit-test whenever the
+driver's auto-scroll parks a target control at the viewport's bottom edge.
+Three consecutive repair rounds moved the collision instead of eliminating it:
+(a) Actions-tab click with the dock expanded by an accidental hit on its
+toggle → dock is now a 220px corner chip mounted collapsed; (b) Hide-all
+row-end click under the chip → harness center-scroll (Playwright re-scrolls
+before clicking, negating it); (c) Hide-all promoted to row start → passed,
+but the shifted Friendly-union toggle then landed in the chip zone. The seam
+is hit-geometry, not state logic: every control is reachable by a human
+(scroll / keyboard), and desktop hit-tests all pass. The next authorized
+round should drive the four narrow state-switch clicks via DOM dispatch
+(state-machine acceptance) while keeping exactly one explicit
+`elementFromPoint` hit-geometry assertion at a user-scrollable position, or
+make the chip yield (pointer-events off) while a battle control row is
+focused — a design decision this slice must not take unilaterally.
+
+**Evidence naming caveat:** every failed run prefixes that run's captures
+`before-`. The current `before-L1..L6` images are therefore the **post-fix
+bounded-opacity renders** (they reproduce the fixed state; the true pre-fix
+saturation reproductions were the earlier probe captures, superseded by the
+metrics recorded in §9.4 table and the run JSONs). C1–C5 show combined
+before/during flows on desktop and 390px; C6 (narrow after-hide) was never
+reached. No report with `status: passed` exists; the preserved artifact is
+`browser-evidence/legibility/browser-report-legibility-round4-failed.json`
+plus `failure.png` per run.
+
+**Gate receipts:** `node scripts/verify-ticket-25-slice-262-threat-visualization-browser-v1.mjs --overlay-legibility-only`
+— run 1 exit 1 (narrow Actions-tab hit interception, dock expanded), run 2
+exit 1 (Hide-all under companion chip), run 3 exit 1 (same, Playwright
+re-scroll), run 4 exit 1 (Friendly-union in chip zone). Stopped per the
+3-round nonconvergence limit. No TypeScript/backend/full-journey gates were
+re-run; no backend, Provider, paid, or source-refresh calls occurred.
