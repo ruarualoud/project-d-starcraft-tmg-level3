@@ -752,3 +752,139 @@ Rendering rules bound to the table:
 Verification policy for the reopen: only the two manifest gates, each once
 after the final relevant change; one repair rerun per concrete failure; stop
 after three non-converging rounds. Only Critical/High findings block.
+
+### 11.5 v2 execution outcome 2026-09-23 (gate green)
+
+**Implementation commits:** `9b7939a` (wireframe rendering, focus solo,
+envelope semantics, advanced layers), `a6a4bd7` (v2 acceptance journey,
+unshared union ids, envelope-first layer order), `f4f3e47` (master-switch
+gating fix + glow-free unions + state-driven waits), `369d73d` (muted
+aggregate rendering), plus plan `2f9fad3` and harness repairs. No backend,
+Rules, Authority, room, Provider, memory, data or action contract was
+touched; `git diff 78fa68d -- packages/ scripts/support/` stays empty; zero
+Provider calls / ¥0.
+
+**Gate-found product defects repaired during acceptance (honest record):**
+
+1. **Master-switch regression (High, found by run 6)** — the v2 board render
+   consumed the ungated envelope/union region arrays, so "Hide threat" no
+   longer removed the circles. All four v2 layers now mount only while the
+   master switch is on (`f4f3e47`).
+2. **Aggregate luminance accumulation (Medium, found by runs 4/8)** — union
+   glow rings and full-strength stacked strokes pushed dense-formation
+   interior luminance +29 over baseline on narrow. Unions now render
+   glow-free, muted (capped opacity/width) thin rings; measured interior
+   medians dropped to +6.6…+12 while the overlap edge-emphasis gradient is
+   preserved (`f4f3e47`, `369d73d`).
+
+All other failing runs were harness-authoring defects (strip mounted only
+after the master toggle; tap-active-to-clear on the default-armed stationary
+chip; blue model portraits false-positiving a static overlay-color test;
+fixed-timeout races; auto-scroll shifting the narrow measurement viewport;
+plural legend title with unions on). No backend or projection issue was ever
+implicated. Gate run history: 1 aborted pre-export run + 9 diagnosed repair
+runs before green; each failure was distinct, diagnosed from its own failure
+excerpt, and repaired once.
+
+**Verification receipts (final state, each gate once after the last relevant
+change):**
+
+| Gate | Command | Exit |
+| --- | --- | --- |
+| Expo frontend TypeScript contract | `COREPACK_ENABLE_PROJECT_SPEC=0 corepack pnpm@9.12.0 --dir apps/starcraft-tmg-expo exec tsc --noEmit` | 0 (pass) |
+| real-browser threat visualization journey and screenshots | `node scripts/verify-ticket-25-slice-262-threat-visualization-browser-v1.mjs` | 0 (pass) |
+
+Final browser run: **25 checks passed, 17 named artifacts, 41.7s, Chromium
+151.0.7922.34, report
+`build/ticket-25-slice-262-threat-visualization-browser-v1/browser-report.json`,
+reportHash `23f53506d9bc51a191e1288d24783bbde0236bd922b08a15a8cb955c943333c7`**.
+The default mode of the verifier is now the v2 acceptance journey; the
+fill-era journeys remain available behind `--legacy-journey-v1` /
+`--overlay-legibility-only` and are documented as superseded (not rerun).
+
+**v2 screenshot index (report `artifacts`, sha256):**
+
+| File | sha256 | Proves |
+| --- | --- | --- |
+| `v2-01-desktop-off-default.png` | `262f6f4994e7270c2494c4ab074bc5f1a959b7a5af052e1792be6340d97f2bd8` | Threat off by default; zero glyphs; unobstructed table. |
+| `v2-02-desktop-stationary-wireframe.png` | `fb535c832a4ebf8c609b53b35a0f5a18a5d4b8ec2f573631c059d1a6a472943d` | Stationary fire as wireframe rings (fill=none on every glyph); precision legend + melee/ability honesty lines. |
+| `v2-03-desktop-move-fire.png` | `0d4b58766ad529550e59c7bbcc76d7c1121a5daa240b9d814982e6245bda7ce9` | Move+fire envelope, larger projected radius; wireframe metrics + zero pixels outside the board. |
+| `v2-04-desktop-charge-advisory.png` | `bd3154e6c462108bac9718149b939f35e9dc6de90d0972da5bbfb674492f4cd2` | Charge/melee-engagement amber advisory dashes; d6 never rolled; clip proven. |
+| `v2-05-desktop-friendly-union.png` | `4a38a2778b61e73daff09e3b66b2318e3b44ee79f500fa91527be00df70c5a73` | Friendly union advanced layer (opt-in) as muted wireframe. |
+| `v2-06-desktop-enemy-union.png` | `e376969c205beea96be9737fec9fc8d9e86a228a14b3d609c6f2beeee676af99` | Enemy union on the same board; map and models fully legible through the rings. |
+| `v2-07-desktop-predicted-relations.png` | `8f3fe42993eb5c1b42e163bd20e227a5d48004118b8e79d929598f178d56336d` | Predicted-relations advanced layer: outgoing (1→many) + incoming (many→1) spokes by reachability class. |
+| `v2-08-desktop-focus-solo.png` | `e3b414efd5a738db8407f3c1e2808ca54bb0d7ea905649293fe4a433f3664fb9` | "Only this unit" focus solo: advanced layers masked, their controls disabled (dimmed). |
+| `v2-09-desktop-unit-envelope-semantics.png` | `1919d69e5d288154211d02cfc4deae6b11fcdece67b93b775962f4733fbb14c5` | Envelope semantics = unit envelope (merged uniform band, glow 720). |
+| `v2-10-desktop-contributing-semantics.png` | `78e685aa9c6706ac268725a2a6636a80be267e2af36c1f04649923f4ba9a0284` | Envelope semantics = contributing models (full-strength rings; zero non-contributing models is the honest state here). |
+| `v2-11-desktop-panels-during-layers.png` | `9b6fbe5753f71b08e4564de6b26f3572e1f8b2f1568d1c00969acff7ba063c6c` | Unit (health), Actions, Battle-status (Deploy/reserves) reachable and uncovered with every layer on. |
+| `v2-12-narrow-enemy-union.png` | `831ca8b361391d7437d0747f918851f47f0f8c0a9ab7ee3ce96328632c163ee6` | 390px: whole battlefield inside the first viewport with enemy union wireframe; strip below the board. |
+| `v2-13-narrow-stationary.png` | `1ff5adb79bbd03879f7f855c873552965425a25ef2c3a47102c2ae91defcb3b8` | Narrow stationary wireframe after accessible-list selection. |
+| `v2-14-narrow-move-fire.png` | `6729ac32484a131d39e5503589a34873c056249d20ac089f2cf70b353310739a` | Narrow move+fire; radius grows vs stationary; clip + legibility metrics. |
+| `v2-15-narrow-charge.png` | `53a0fd1b6f036561aa15d50ab223f690cd2904187544e808ce4cf1028b3dd4d1` | Narrow charge envelope, amber advisory dashes. |
+| `v2-16-narrow-focus-solo.png` | `42c644d9e0e50a5d663714e0406b9bb93b4a16cbd9622f936c504f29ce6ec875` | Narrow focus solo masks the enemy union; controls disabled honestly. |
+| `v2-17-narrow-panels-during.png` | `1215c9b3fc0383ff231df16c511934202a8f25845e9d7967ba03985439de2451` | Narrow Unit health + Deploy/reserves reachable during layers; 44×44 adjutant FAB intercepts nothing. |
+
+**v2 wireframe measurements (report `wireframe`; display-only, never gameplay
+truth):**
+
+| State | Projected regions | Max coincident | Interior median overlap | Interior median baseline | Bright share overlap | Bright share base | Pixels outside board | Glyph on/off median delta |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Desktop move+fire | 12 | 12 | 33.3 | 25.0 | 0.271 | 0.021 | 0 | 2.7 |
+| Desktop charge | 6 | 6 | 29.0 | 25.3 | 0.104 | 0.063 | 0 | 1.7 |
+| Desktop friendly union | 46 | 39 | 32.3 | 25.7 | 0.229 | 0.042 | 0 | 3.0 |
+| Desktop enemy union | 97 | 39 | 33.3 | 26.3 | 0.208 | 0.063 | 0 | 2.3 |
+| Narrow enemy union | 51 | 36 | 38.0 | 26.0 | 0.125 | 0.042 | 0 | 2.3 |
+| Narrow move+fire | 63 | 36 | 36.7 | 26.0 | 0.208 | 0.063 | 0 | 4.7 |
+
+Before/after: the pre-redesign images (`06/07-desktop-*-aggregate.png` and
+the `legibility/before-*` set, indexed in the report `beforeEvidence`) showed
+interior medians +100…+135 over baseline and fills stacked to ≈opaque; the v2
+wireframe holds interior medians within +3.7…+12 of baseline in every state,
+keeps a clear overlap>baseline edge-emphasis gradient, leaks zero pixels
+outside the battlefield drawing rect, and leaves model-glyph center pixels
+essentially unchanged (median on/off delta 1.7–4.7 luminance).
+
+**Unresolved Critical/High concerns:** none. Known documented gaps,
+unchanged: the fire-zone-exchange comparator stays agent-side only (honest
+"not exposed" line, proven in the panel); damage-allocation controls do not
+exist in this fixture's LegalSpace (reported `unavailable`, never faked).
+
+## 12. 中文报告 — v2 威胁可视化重设计（2026-09-23 第三次会话）
+
+**先设计后实现。** 本轮先完成外部调研与空间审计并冻结短产品设计（§11：
+调研结论、六条展示原则 P1–P7、8 行交互状态表 S1–S8、6 条渲染规则
+R1–R6），旧截图只作缺陷证据。调研依据暴雪一手资料：星际2 的射程显示是
+情境触发、一次一个单位（选中/悬停/施法时），细线空心圆，从不默认画全
+军；AoE 的全局射程指示是默认关闭的选项。桌面战棋据此采用：默认稀疏、
+线框优先、一次一个语义、精度诚实、硬裁剪、零遮挡、聚合可读。
+
+**六项修复的落实。** (1) 所有威胁图形（包络环、聚合环、不贡献标记、预
+测辐条）都挂在战场世界矩形的 ClipPath 内，逐态像素条带扫描证明零像素
+越界进入工具栏、边栏或页面背景。(2) 彻底删除填充组：全部图形
+`fill="none"`，改为细线环 + 边缘辉光（仅选中单位包络）+ 稀疏虚线纹理；
+重叠强度由主环透明度/粗细（按显示用重叠计数）表达；实测各状态重叠区
+内部中位亮度只比基线高 3.7–12（填充时代为 +100 以上），棋子中心像素
+开/关图层差值中位 1.7–4.7，棋子始终清晰。(3) 选中单位后「只看该单位」
+一键遮蔽所有高级图层并禁用其控件；多模型单位提供三种包络语义：各模
+型射程 / 单位联合包络 / 当前可贡献攻击模型（同一投影行的三种展示分
+组，不产生新真值）。(4) 友方聚合、敌方聚合、预测关系（一对多/多对一
+辐条，按原地/走打/冲锋/未知分级）组成标明的「高级图层」组，默认全部
+关闭、相互独立。(5) 站桩射击、移动射击、冲锋（近战接战以琥珀虚线冲锋
+包络表示）与精度状态（实线=精确、虚线=咨询性界、点线=未知）一致；伤
+害技能无逐技能威胁区域，图例与面板如实声明，未知绝不画零。(6) 桌面与
+390px 窄屏下，单位（健康/分伤事实）、行动、Deploy/预备队面板与 44×44
+副官 FAB 在全图层开启时全部命中可达、无任何遮挡。
+
+**门禁发现并已修复的真实产品缺陷**：主开关一度不再移除 v2 图层（挂载
+条件漏接主开关，High，已修）；聚合层辉光/满强度描边在密集队形下累积
+偏亮（Medium，已改为无光晕静音细环）。其余失败均为验收脚本自身的选
+择器/等待/校准问题，逐次诊断修复。
+
+**验收。** 两个命名门禁各一次通过（最终相关变更后）：TypeScript 契约
+exit 0；真实浏览器 v2 验收 exit 0 —— 25 项检查、17 张带 sha256 的桌
+面/窄屏截图、6 组线框像素测量、机器可读报告
+`build/ticket-25-slice-262-threat-visualization-browser-v1/browser-report.json`
+（reportHash `23f53506…`）。旧填充时代的截图在报告 `beforeEvidence`
+中仅作设计前缺陷证据。后端、Rules、Authority、房间、Provider、记忆、
+数据与动作契约零改动；0 Provider 调用 / ¥0；UI 不计算游戏真值、不从
+像素反推射程、未知不画零；trainingTruth 始终为 false。
