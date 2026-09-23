@@ -1531,6 +1531,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                         idPrefix="battlefield-authoritative-threat-union"
                         glowIdPrefix="battlefield-threat-union-outline-v1"
                         glow={false}
+                        muted
                       />
                       <ThreatNonContributingMarkers positions={nonContributingPositions} />
                       <ThreatRelationSpokes spokes={threatRelationSpokes} />

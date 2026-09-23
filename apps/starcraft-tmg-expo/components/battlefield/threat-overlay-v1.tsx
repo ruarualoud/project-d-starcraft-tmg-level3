@@ -168,12 +168,14 @@ export function ThreatOverlayLayer({
   glowIdPrefix = "battlefield-threat-outline-v1",
   semantics = "per_model",
   glow = true,
+  muted = false,
 }: {
   regions: ReadonlyArray<ThreatOverlayRegionV1>;
   idPrefix?: string;
   glowIdPrefix?: string;
   semantics?: ThreatEnvelopeSemanticsV1;
   glow?: boolean;
+  muted?: boolean;
 }) {
   const weights = projectThreatOverlapWeightsV1(regions);
   const envelopeBand = semantics === "unit_envelope";
@@ -221,14 +223,23 @@ export function ThreatOverlayLayer({
           const stroke = region.mode === "charge_engagement"
             ? CHARGE_STROKE
             : threatOverlaySideColor(region.sideKey);
-          const strokeOpacity = contributing
-            ? 1
+          // Muted layers (army-wide aggregates) stay quiet background context:
+          // lower opacity/width caps so dense formations cannot accumulate
+          // into a mesh that competes with the map; the selected-unit
+          // envelope keeps full emphasis. Overlap weight still scales within
+          // the cap, so coincidence remains readable.
+          const strokeOpacity = muted
+            ? Math.min(0.55, 0.42 + Math.min(0.13, weight * 0.03))
+            : contributing
+              ? 1
+              : envelopeBand
+                ? 0.9
+                : Math.min(1, 0.62 + Math.min(0.38, weight * 0.07));
+          const strokeWidth = muted
+            ? 90 + Math.min(40, weight * 4)
             : envelopeBand
-              ? 0.9
-              : Math.min(1, 0.62 + Math.min(0.38, weight * 0.07));
-          const strokeWidth = envelopeBand
-            ? 130
-            : 100 + Math.min(70, weight * 8);
+              ? 130
+              : 100 + Math.min(70, weight * 8);
           return (
             <Circle
               key={`threat:${region.mode}:${region.modelId}:${region.weaponId || "none"}:${index}`}
