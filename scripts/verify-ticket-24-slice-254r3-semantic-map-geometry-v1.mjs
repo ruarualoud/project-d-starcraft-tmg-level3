@@ -5,8 +5,9 @@
  *
  * Proves:
  *   1. the semantic geometry catalogue creates/verifies deterministically
- *      across the 20-map programme, with Lost Temple authored and the other
- *      19 maps honestly pending (nothing invented);
+ *      across the 20-map programme (as of Slice 254-R7 all 20 maps carry
+ *      authored reviewed bindings: Lost Temple mask-traced in 254-R6, the
+ *      other nineteen topology-anchored in 254-R7 — nothing invented);
  *   2. the Lost Temple binding covers every required semantic class
  *      (water impassable, standable high ground, cliff edges, ramp connectors,
  *      grass/sight foliage, ordinary cover) with art-following contours —
@@ -72,14 +73,17 @@ check("catalogue_covers_twenty_maps", () => ({
   authored: catalogue.counts.authored,
   pending: catalogue.counts.pending,
 }) && assert.equal(catalogue.counts.maps, 20)
-  && assert.equal(catalogue.counts.authored, 1)
-  && assert.equal(catalogue.counts.pending, 19));
+  && assert.equal(catalogue.counts.authored, 20)
+  && assert.equal(catalogue.counts.pending, 0));
 check("pending_maps_not_invented", () => {
+  // 254-R7 follow-up: no map remains pending; every entry now carries a real
+  // reviewed binding that verifies (Lost Temple mask-traced, the nineteen
+  // others topology-anchored with disclosed provenance).
   for (const entry of catalogue.entries) {
-    if (entry.seedId === "sc1_lost_temple_v1") continue;
-    assert.equal(entry.status, "pending_semantic_authoring");
-    assert.equal(entry.binding, null);
-    assert.equal(entry.regionCount, 0);
+    assert.equal(entry.status, "authored_reviewed_pending_rules_integration");
+    assert.equal(verifyOfficialCompetitiveMapSemanticGeometryBindingV1(
+      entry.binding), true);
+    assert.equal(entry.regionCount, entry.binding.regions.length);
   }
 });
 check("catalogue_authority_flags", () => {
@@ -266,8 +270,10 @@ check("pixel_inference_binding_rejected", () => {
   }), /SEMANTIC_GEOMETRY_BINDING_AUTHORITY_FLAGS_INVALID/u);
 });
 check("unknown_seed_lookup_fails_closed", () => {
+  // 254-R7 follow-up: every real seed is now authored, so the fail-closed
+  // probe uses a seed id outside the programme.
   assert.throws(() => getOfficialCompetitiveMapSemanticGeometryV1(
-    catalogue, "sc1_fighting_spirit_1_4_v1"),
+    catalogue, "sc1_not_a_real_map_v1"),
     /SEMANTIC_GEOMETRY_BINDING_UNKNOWN/u);
 });
 check("tampered_binding_hash_rejected", () => {
