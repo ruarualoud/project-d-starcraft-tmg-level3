@@ -1323,7 +1323,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
       )}
 
       <View style={[styles.workspace, desktop && styles.workspaceDesktop]}>
-        <View style={styles.boardPane}>
+        <View style={[styles.boardPane, desktop && styles.boardPaneDesktop]}>
           <View style={styles.viewportControls}>
             <Button compact label="−" disabled={zoom <= 1} onPress={() => setZoom((value) => Math.max(1, value - 0.5))} />
             <Text style={styles.zoomText}>{Math.round(zoom * 100)}%</Text>
@@ -1895,7 +1895,13 @@ const styles = StyleSheet.create({
   warningText: { color: "#fde68a", fontSize: 12, lineHeight: 18, marginTop: 4 },
   workspace: { gap: 14 },
   workspaceDesktop: { flexDirection: "row", alignItems: "flex-start" },
-  boardPane: { flex: 1, minWidth: 0, gap: 10 },
+  // Narrow column layouts must size the pane to its content: as a `flex: 1`
+  // item of an auto-height column, the pane's box is under-measured below the
+  // threat strip + legend it contains, so the detail tabs (the next sibling)
+  // paint over the union toggle row and swallow its taps. The flex share is
+  // only needed on desktop, where the workspace is a row.
+  boardPane: { minWidth: 0, gap: 10 },
+  boardPaneDesktop: { flex: 1 },
   viewportControls: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7 },
   displayControls: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7 },
   threatModeRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7 },

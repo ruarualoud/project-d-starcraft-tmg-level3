@@ -493,3 +493,107 @@ exit 1 (Hide-all under companion chip), run 3 exit 1 (same, Playwright
 re-scroll), run 4 exit 1 (Friendly-union in chip zone). Stopped per the
 3-round nonconvergence limit. No TypeScript/backend/full-journey gates were
 re-run; no backend, Provider, paid, or source-refresh calls occurred.
+
+## 9.5 Recovery 2026-09-23 (second session) — narrow/touch hit-geometry repair, gate green
+
+Mandate: `.agent-runtime/recovery-task.md` — repair only the concrete
+presentation/input-routing defect, preserve all passed receipts, then run
+exactly one focused narrow/touch acceptance. No backend/Rules/Authority/
+room/Provider/memory/data/action contract was touched; zero Provider calls.
+
+**Root cause A — companion hit zone.** The collapsed narrow companion chip
+was a ≈166×44 text pill at bottom-right (x≈208–374 of a 390px viewport),
+exactly the band where scroll-into-view parks battle controls (threat
+toggles, tabs, Preview rows) before a tap. Fix
+(`tactical-adjutant-dock.tsx`): the collapsed chip is now a 44×44 circular
+FAB (x≈330–374) with the same one-tap expand and the same
+`TACTICAL COMMS — open tactical adjutant` accessibility label; the expanded
+floating panel is unchanged.
+
+**Root cause B — board pane under-measurement (the seam that kept moving).**
+Diagnosed with a git-ignored geometry probe (never the declared gate):
+`styles.boardPane` was `flex: 1` inside the auto-height narrow column
+workspace, and its box was under-measured at 625px against 982px of laid-out
+content (controls, board, contract line, threat strip, legends). The
+detail-tabs sibling therefore started 357px too early and painted over the
+union toggle row in *content space* (scroll-invariant; earlier rounds passed
+or failed on a ≈1px knife-edge, which is why the collision appeared to move
+between repairs). Fix (`authoritative-battle-workspace.tsx`): the flex share
+is desktop-only (`boardPaneDesktop`), so the narrow pane sizes to content.
+Probe before → after: pane height 625 → 982, detail tabs y 821 → 1178, and
+`elementFromPoint` at the Friendly-union tap point returns the button
+itself. This was also a real user-visible overlap (the tabs card covered the
+bottom half of the union buttons), not only an automation artifact.
+
+**Harness.** One focused mode of the existing verifier (no new suite):
+`--overlay-legibility-only --narrow-touch-only` skips the already-passed
+desktop matrix/legibility (recorded `not-rerun`) and writes
+`build/ticket-25-slice-262-threat-visualization-browser-v1/browser-report-legibility-narrow.json`
+so the full-mode record is never clobbered.
+
+**Gate receipt (single run, exit 0):**
+`node scripts/verify-ticket-25-slice-262-threat-visualization-browser-v1.mjs --overlay-legibility-only --narrow-touch-only`
+— 4 checks passed (three narrow legibility states + no unexpected browser
+errors), operation matrix 11 pass / 1 honest `unavailable` (damage
+allocation; fixture publishes no such domain) / 1 `not-rerun` (desktop),
+reportHash `83d2948bfc91dfbe72f54555029e0919723cb1b1ac4d4b06a360efb1b4f9fa10`,
+Chromium 151.0.7922.34, 16.1s. Narrow legibility (display-only): effective
+opacity at coincident samples 0.479 / 0.527 / 0.497 (cap 0.62), preserved
+overlap > single > baseline gradient, zero overlay pixels beyond the board.
+No TypeScript/desktop/full-journey gates rerun (no relevant change class);
+0 Provider calls / ¥0.
+
+**Fresh narrow captures (passing run, unprefixed):**
+
+| File | sha256 | Proves |
+| --- | --- | --- |
+| `C4-narrow-health-before.png` | `1ff5adb79bbd03879f7f855c873552965425a25ef2c3a47102c2ae91defcb3b8` | Health/wounds facts reachable before threat. |
+| `L4-narrow-selected-move-fire.png` | `4d89fdbffdf5d71a9d7126ca224e73742918be2c33ed1124b2c2adff96f8bb67` | Bounded-opacity move+fire envelope. |
+| `L5-narrow-friendly-aggregate.png` | `44c028a34985b495b0e21e420f27cc6db88ae54f4fe3ed4dd83946d390fdb435` | Friendly union, bounded opacity. |
+| `L6-narrow-enemy-aggregate.png` | `0169b6c54386e6588564c189e0d3efb0f920a2f0cb9c8fc5c990765f998d6d65` | Enemy union, board-bounds clipping. |
+| `C5-narrow-layers-on-during.png` | `0159c9ac6a37425175ed01c23eb21c7f0a91beb4b23131ab39bcd3b9c6df9c45` | Tabs/panels operable during threat; 44×44 FAB no longer covers controls. |
+| `C6-narrow-global-hide-after.png` | `c3c4c551708b5ae02289ab0081e92acf73670bf2b0e8d3e01983d80adf7c37ef` | One-action global hide; board unobstructed; panels operable after. |
+
+The earlier `before-*` captures and `browser-report-legibility-round4-failed.json`
+remain as defect evidence; the slice's narrow/touch acceptance defect is now
+closed.
+
+## 10. 中文报告 — 威胁可视化图层、开关与伴随层共存（2026-09-23 恢复会话）
+
+**威胁开关与图层结构。** 威胁辅助默认关闭（新鲜绑定的房间不渲染任何威胁
+图形）。主开关「显示威胁 / Hide threat」一键展开或收起全部威胁控件；
+控件条位于战场下方，绝不会把战桌推出首屏。控件分为两组，语义诚实：
+*选中单位包络*为互斥单选（站桩射击 Stationary fire / 移动后射击
+Move + fire / 冲锋 Charge，再次点按当前项即清除）；*叠加层*为独立开关
+（友方聚合 Friendly union、敌方聚合 Enemy union，可同时开启），同组第一
+个控件是「隐藏全部威胁 Hide all threat」，一次操作即可全部收起。
+
+**单位 / 聚合 / 预测三层含义。** 包络层只投影所选单位的印刷射程与速度
+分支（冲锋包络为琥珀色虚线咨询边界，d6 冲锋距离绝不预掷）；聚合层把
+一方所有投影区域叠加，重合越多填充越亮——该计数仅为显示权重，不是概
+率、伤害或期望威胁（图例与卡片均有双语声明）；预测交互卡片把关系投影
+收据（底座边缘距离、可达武器、冲锋候选、一对多与多对一）与攻击概率
+收据、LegalSpace 动作引用拼接，未由客户端投影暴露的火力交换比较器如
+实显示「未暴露」，未知绝不画成零，可视化不代表动作合法或已生效。
+
+**与浮动伴随层及其他战斗面板共存。** 窄屏下折叠的战术伴随（TACTICAL
+COMMS）现在是一个 44×44 圆形角落按钮：保留一次点按展开完整面板与无障
+碍标签，但其命中区域不再覆盖任何被滚动对齐到视口底边的战斗控件。本
+次还修复了一个真实布局缺陷：窄屏栏板高度曾被错误压缩，导致
+单位/行动/威胁/战局标签卡覆盖叠加层按钮下半部分；现在栏板按内容撑
+高，标签页完整位于威胁条下方。验收逐项证明：开威胁前健康/伤病事实
+（HP/model、Damage、Remaining）可操作；图层开启期间棋盘直接点选敌方
+模型不被拦截、可访问列表可重选、Preview 密封确认卡可达且 Apply 存在
+但绝不点击（状态修订不变）、部署/预备卡可读、双聚合层独立同开（91 个
+投影区域）；一键隐藏后零残留图形、面板仍可用；无横向溢出、无嵌套滚
+动陷阱。
+
+**验证与边界。** 唯一重跑的验收：
+`node scripts/verify-ticket-25-slice-262-threat-visualization-browser-v1.mjs --overlay-legibility-only --narrow-touch-only`
+（既有验证器的聚焦窄屏模式，一次通过，exit 0）。报告
+`build/ticket-25-slice-262-threat-visualization-browser-v1/browser-report-legibility-narrow.json`，
+reportHash `83d2948bfc91dfbe72f54555029e0919723cb1b1ac4d4b06a360efb1b4f9fa10`。
+桌面操作矩阵与六组可读性指标沿用既有通过收据（未重跑）；TypeScript
+门禁无相关变更未重跑。后端、Rules、Authority、房间、Provider、记忆、
+数据与动作契约零改动；0 Provider 调用 / ¥0；UI 不计算任何游戏真值、
+不从像素反推射程、未知不画零；trainingTruth 始终为 false。

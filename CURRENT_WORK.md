@@ -77,8 +77,13 @@ explicit, isolated slice manifests.
    presentation-only `ticket-25-slice-262-threat-visualization-ui` worktree:
    selected stationary/move-fire/Charge threat, friendly/enemy aggregate
    overlays, current predicted-interaction receipts, responsive Web/App UI and
-   real-browser screenshots. Codex retains all Rules/projection interfaces,
-   integration review and the natural-match acceptance.
+   real-browser screenshots. The UI sub-slice is closed: after the 2026-09-23
+   recovery session repaired the narrow/touch hit geometry (44×44 companion
+   FAB + content-sized board pane), the single focused narrow/touch browser
+   acceptance passed (reportHash `83d2948b…`, 0 Provider calls); desktop,
+   legibility and TypeScript receipts preserved un-rerun. Codex retains all
+   Rules/projection interfaces, integration review and the natural-match
+   acceptance.
 5. Ticket 23 / Slice 249: evaluate WikiSkill/EvoTest against the existing
    replay-driven Skill evolution loop.
 6. Ticket 26 / Slices 264–266: build and compare two complete companion packs.

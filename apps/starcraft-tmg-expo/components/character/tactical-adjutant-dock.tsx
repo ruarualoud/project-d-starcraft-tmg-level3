@@ -7,8 +7,13 @@ export function TacticalAdjutantDock() {
   const { height, width } = useWindowDimensions();
   const [panelExpanded, setPanelExpanded] = useState(false);
   // Narrow/touch layouts: a collapsed companion dock must never obstruct or
-  // intercept battle panels — it shrinks to a small corner chip; the full
-  // panel mounts only while the operator explicitly expands it.
+  // intercept battle panels — it shrinks to a compact circular corner FAB.
+  // The wide text pill used to span x≈208–374 of a 390px viewport at the
+  // bottom edge, exactly where scroll-into-view parks battle controls
+  // (threat toggles, tabs, Preview rows), so their tap points landed inside
+  // the floating layer. A 44×44 FAB keeps the same one-tap access and touch
+  // target while its hit zone stays clear of every full-width control row;
+  // the full panel mounts only while the operator explicitly expands it.
   const narrow = width < 560;
   const dockWidth = Math.min(440, Math.max(300, width - 24));
   const bottom = Platform.OS === "web" ? 18 : 82;
@@ -30,7 +35,7 @@ export function TacticalAdjutantDock() {
             onPress={() => setPanelExpanded(true)}
             style={styles.chipButton}
           >
-            <Text style={styles.chipText}>✦ TACTICAL COMMS</Text>
+            <Text style={styles.chipText}>✦</Text>
           </Pressable>
         ) : (
           <ScrollView
@@ -71,15 +76,17 @@ const styles = StyleSheet.create({
     borderRadius: 22,
   },
   chipButton: {
+    width: 44,
     minHeight: 44,
+    alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 14,
+    paddingHorizontal: 0,
     borderRadius: 22,
     backgroundColor: "#07111f",
     borderWidth: 1,
     borderColor: "#164e63",
   },
-  chipText: { color: "#67e8f9", fontSize: 12, fontWeight: "900" },
+  chipText: { color: "#67e8f9", fontSize: 18, fontWeight: "900" },
   scroll: {
     flexGrow: 0,
     borderRadius: 14,

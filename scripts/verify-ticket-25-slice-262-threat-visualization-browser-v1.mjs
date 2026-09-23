@@ -1288,6 +1288,13 @@ async function main() {
 
 const LEGIBILITY_ROOT = path.join(EVIDENCE_ROOT, "legibility");
 const LEGIBILITY_REPORT_PATH = path.join(BUILD_ROOT, "browser-report-legibility.json");
+// Focused narrow/touch-only mode (recovery 2026-09-23): reruns exactly the
+// 390px flow that reproduced the floating-companion hit collision. The
+// desktop operation matrix and all desktop legibility receipts already
+// passed and are preserved, so they are not repeated; the report goes to a
+// separate file so the full-mode record is never clobbered.
+const NARROW_TOUCH_ONLY = process.argv.includes("--narrow-touch-only");
+const LEGIBILITY_NARROW_REPORT_PATH = path.join(BUILD_ROOT, "browser-report-legibility-narrow.json");
 // Known Medium (preserved, never hidden): the optional agent-to-agent
 // control endpoint is explicitly unavailable on this legacy fixture.
 const KNOWN_MEDIUM_CONSOLE = /\/__ticket23\/a2a\/ui-status/u;
@@ -1746,6 +1753,9 @@ async function mainLegibility() {
 
   try {
     // ── Desktop ─────────────────────────────────────────────────────────
+    // Skipped in --narrow-touch-only mode: the desktop operation matrix and
+    // desktop legibility metrics already passed and are preserved.
+    if (!NARROW_TOUCH_ONLY) {
     const desktop = await browser.newContext({
       viewport: { width: 1500, height: 1050 },
       locale: "en-US",
@@ -1785,6 +1795,12 @@ async function mainLegibility() {
     row("companion overlay present, non-obscuring", "Tactical Adjutant dock present; board stayed in viewport in every capture", "pass", null);
 
     await desktop.close();
+    } else {
+      row("desktop flow preserved, not rerun",
+        "--narrow-touch-only skips the already-passed desktop matrix and legibility states",
+        "not-rerun", null,
+        "desktop receipts live in the 2026-09-23 rounds and browser-report.json; no relevant desktop change");
+    }
 
     // ── Narrow / touch ──────────────────────────────────────────────────
     const narrowRecovery = await fixture.roomRuntime.issueSeatRecovery({
@@ -1888,7 +1904,9 @@ async function mainLegibility() {
 
   const reportCore = {
     schemaVersion: "starcraft_tmg_ticket_25_slice_262_overlay_legibility_report_v1",
-    mode: "overlay-legibility-only",
+    mode: NARROW_TOUCH_ONLY
+      ? "overlay-legibility-narrow-touch-only"
+      : "overlay-legibility-only",
     generatedAt: GENERATED_AT,
     ticket: 25,
     slice: 262,
@@ -1903,10 +1921,12 @@ async function mainLegibility() {
     environment: {
       playwright: "1.59.1",
       chromium: chromiumVersion,
-      viewports: [
-        { name: "desktop", width: 1500, height: 1050 },
-        { name: "narrow-touch", width: 390, height: 844, hasTouch: true },
-      ],
+      viewports: NARROW_TOUCH_ONLY
+        ? [{ name: "narrow-touch", width: 390, height: 844, hasTouch: true }]
+        : [
+          { name: "desktop", width: 1500, height: 1050 },
+          { name: "narrow-touch", width: 390, height: 844, hasTouch: true },
+        ],
       reducedMotion: "reduce",
       locale: "en-US",
     },
@@ -1945,14 +1965,17 @@ async function mainLegibility() {
     ...reportCore,
     reportHash: createHash("sha256").update(serialized).digest("hex"),
   };
-  await writeFile(LEGIBILITY_REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+  const reportPath = NARROW_TOUCH_ONLY
+    ? LEGIBILITY_NARROW_REPORT_PATH
+    : LEGIBILITY_REPORT_PATH;
+  await writeFile(reportPath, `${JSON.stringify(report, null, 2)}\n`, "utf8");
   console.log(JSON.stringify({
     ok: true,
-    mode: "overlay-legibility-only",
+    mode: reportCore.mode,
     checks: checks.length,
     matrixRows: matrix.length,
     artifacts: artifacts.length,
-    report: path.relative(ROOT, LEGIBILITY_REPORT_PATH),
+    report: path.relative(ROOT, reportPath),
     reportHash: report.reportHash,
     elapsedSeconds: reportCore.elapsedSeconds,
   }, null, 2));
