@@ -1746,6 +1746,11 @@ async function mainV2() {
     await narrowAdvanced.getByRole("button", { name: "Enemy union", exact: true }).click();
     await waitBody(narrowPage, "Enemy union", 30_000);
     ensure(await threatCircles(narrowPage).count() > 0, "NARROW_ENEMY_UNION_EMPTY");
+    // Clicking the strip auto-scrolled it into view; return the scroll to the
+    // board before measuring the first-viewport invariant (the app scrolls in
+    // an inner container).
+    await narrowBoard.evaluate((el) => el.scrollIntoView({ block: "start" }));
+    await narrowPage.waitForTimeout(250);
     const narrowBoardAfter = await narrowBoard.boundingBox();
     const narrowStripBox = await narrowStrip.boundingBox();
     ensure(narrowBoardAfter
