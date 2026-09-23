@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "ticket-25-slice-263-token-icons",
+  "githubIssue": null,
+  "title": "Battlefield token-specific icons and faction ownership display",
+  "owner": "kimi",
+  "agentProfile": "project-d-ui-lead",
+  "model": "project-d-k3",
+  "baseRef": "agent/kimi/ticket-25-slice-262-threat-visualization-ui",
+  "branch": "agent/kimi/ticket-25-slice-263-token-icons",
+  "worktree": ".worktrees/ticket-25-slice-263-token-icons",
+  "allowedPaths": [
+    "packages/client-domain/battlefield-presentation-v1.mjs",
+    "packages/client-domain/battlefield-presentation-v1.d.mts",
+    "apps/starcraft-tmg-expo/",
+    "scripts/verify-ticket-25-slice-263-token-icons-browser-v1.mjs",
+    "docs/ticket-25-slice-263-token-icons-v1-2026-09-23.md",
+    "coordination/slices/ticket-25-slice-263-token-icons.slice.json"
+  ],
+  "verification": [
+    {
+      "name": "Expo frontend TypeScript contract",
+      "command": "COREPACK_ENABLE_PROJECT_SPEC=0 corepack pnpm@9.12.0 --dir apps/starcraft-tmg-expo exec tsc --noEmit"
+    },
+    {
+      "name": "Battlefield presentation token-ownership regression (vitest, r35 defect shape)",
+      "command": "COREPACK_ENABLE_PROJECT_SPEC=0 corepack pnpm@9.12.0 --dir apps/starcraft-tmg-expo exec vitest run lib/level3/__tests__/battlefield-presentation-v1.test.ts"
+    },
+    {
+      "name": "real-browser token icon journey and screenshots",
+      "command": "node scripts/verify-ticket-25-slice-263-token-icons-browser-v1.mjs"
+    }
+  ],
+  "selfVerificationByImplementer": true,
+  "taskBrief": "Own the presentation-only token-icon sub-slice for Ticket 25 / Slice 263. Real defect evidence: in the r35 screenshot the blue ring in the Zerg home at world coordinate about 16.148,6.228 is token asset:1:creep_token_place:2 (tokenKind creep_tumor, createdByPieceId player2-raptor), whose authoritative officialBattlefieldAssetBindings entry says sideKey player2; packages/client-domain/battlefield-presentation-v1.mjs areaFrom drops token faction and apps/starcraft-tmg-expo/components/battlefield/authoritative-battle-workspace.tsx areaGlyph paints every token the same cyan-blue. Investigate the tokenKinds and marker types that can occur in current production (creep_tumor 28mm, shade 40mm, force_field 80mm; marker kinds activation/faction_indicator/first_player/mode/zone_of_influence with roles reserve_deploy_beacon, mass_recall, mission_marker_control plus board/mission markers). Give every token kind its own distinct, StarCraft-flavoured icon decoupled from physical size; keep the rules footprint boundary, overlay faction colour plus a name or accessible note, and use a neutral, clearly generic icon for unknown kinds instead of implying friendly ownership. Prefer existing project assets and official game icon references, record sources and redistribution status; when no redistributable original art exists, draw original code/SVG vectors grounded in the game's visual language and never reuse unit portraits as tokens. Touch only the frontend projection, rendering, related types and the concrete defect regression; backend Rules/rooms/frozen products stay unchanged; do not fix colour while dropping the owner binding. Reproduce the failure for real before repairing, run each focused gate once after the code change (at most three repair rounds), keep every Ticket25/Slice262 threat UI capability and interaction intact, then capture desktop and narrow screenshots of a real-position or equivalent product Web page, write a Chinese screenshot index and report, and land one scoped commit without merging or pushing."
+}
