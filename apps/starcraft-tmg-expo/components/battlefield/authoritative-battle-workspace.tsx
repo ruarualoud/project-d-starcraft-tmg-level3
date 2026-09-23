@@ -1521,11 +1521,13 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                 {scene.tokens.map(areaGlyph)}
                 <G clipPath="url(#battlefield-threat-board-clip-v1)">
                   <ThreatOverlayLayer
-                    regions={[...friendlyUnionRegions, ...enemyUnionRegions]}
-                  />
-                  <ThreatOverlayLayer
                     regions={threatEnvelopeRegions}
                     semantics={envelopeSemantics}
+                  />
+                  <ThreatOverlayLayer
+                    regions={[...friendlyUnionRegions, ...enemyUnionRegions]}
+                    idPrefix="battlefield-authoritative-threat-union"
+                    glowIdPrefix="battlefield-threat-union-outline-v1"
                   />
                   <ThreatNonContributingMarkers positions={nonContributingPositions} />
                   <ThreatRelationSpokes spokes={threatRelationSpokes} />

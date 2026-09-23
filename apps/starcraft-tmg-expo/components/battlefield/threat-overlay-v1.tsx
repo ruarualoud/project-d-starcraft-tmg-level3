@@ -165,10 +165,12 @@ export function projectThreatOverlapWeightsV1(
 export function ThreatOverlayLayer({
   regions,
   idPrefix = "battlefield-authoritative-threat",
+  glowIdPrefix = "battlefield-threat-outline-v1",
   semantics = "per_model",
 }: {
   regions: ReadonlyArray<ThreatOverlayRegionV1>;
   idPrefix?: string;
+  glowIdPrefix?: string;
   semantics?: ThreatEnvelopeSemanticsV1;
 }) {
   const weights = projectThreatOverlapWeightsV1(regions);
@@ -192,7 +194,7 @@ export function ThreatOverlayLayer({
           return (
             <Circle
               key={`threat-glow:${region.mode}:${region.modelId}:${region.weaponId || "none"}:${index}`}
-              id={`battlefield-threat-outline-v1-${index}`}
+              id={`${glowIdPrefix}-${index}`}
               cx={cx}
               cy={cy}
               r={radius}

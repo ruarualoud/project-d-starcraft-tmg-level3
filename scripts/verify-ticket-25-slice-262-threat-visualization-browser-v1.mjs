@@ -1275,6 +1275,622 @@ async function main() {
   }, null, 2));
 }
 
+/* ── v2 redesign acceptance (default mode, 2026-09-23 third session) ──────
+ * The v2 product design (closure doc §11) replaced fill-based rendering with
+ * StarCraft-style wireframe rings and added focus solo, envelope semantics
+ * and default-off advanced layers. The default run of this script is
+ * therefore the v2 acceptance journey below; the superseded fill-era journeys
+ * stay behind --legacy-journey-v1 / --overlay-legibility-only and are NOT
+ * rerun. The old screenshots remain defect ("before") evidence only.
+ */
+
+const V2_SHOTS = {
+  "v2-01-desktop-off-default.png": "v2 desktop: threat assistance off by default; zero threat glyphs; advanced-layer group hidden with the strip; unobstructed battlefield.",
+  "v2-02-desktop-stationary-wireframe.png": "v2 desktop: selected Marine stationary fire as wireframe rings only (fill=none asserted on every glyph); precision legend + per-weapon facts.",
+  "v2-03-desktop-move-fire.png": "v2 desktop: move+fire envelope, larger projected radius; wireframe metrics (bounded interior luminance, edge emphasis) + zero pixels outside the board.",
+  "v2-04-desktop-charge-advisory.png": "v2 desktop: charge/melee-engagement envelope — amber advisory dashes; d6 never rolled; board-bounds clip proven.",
+  "v2-05-desktop-friendly-union.png": "v2 desktop: friendly union advanced layer (opt-in) as wireframe; overlap reads as brighter/thicker edges while map and models stay clear.",
+  "v2-06-desktop-enemy-union.png": "v2 desktop: enemy union advanced layer on the same board; same wireframe + clip proof on the enemy side.",
+  "v2-07-desktop-predicted-relations.png": "v2 desktop: predicted-relations advanced layer — outgoing (1→many) and incoming (many→1) spokes between projected base positions, styled by reachability class.",
+  "v2-08-desktop-focus-solo.png": "v2 desktop: “Only this unit” focus solo — one action masks every advanced layer (unions + spokes) and disables their controls.",
+  "v2-09-desktop-unit-envelope-semantics.png": "v2 desktop: envelope semantics = unit envelope — the selected unit's projected rings merge into one uniform band (display grouping of the same projection rows).",
+  "v2-10-desktop-contributing-semantics.png": "v2 desktop: envelope semantics = contributing models — bright rings for models owning a projected region in this mode; non-contributing models (if any) get muted gray markers.",
+  "v2-11-desktop-panels-during-layers.png": "v2 desktop: with every layer on, Unit (health), Actions and Battle-status (Deploy/reserves) panels remain reachable and uncovered.",
+  "v2-12-narrow-enemy-union.png": "v2 narrow 390px: whole battlefield inside the first viewport with the enemy union wireframe on; strip below the board; clip proven.",
+  "v2-13-narrow-stationary.png": "v2 narrow: Marine selected from the accessible list; stationary wireframe rings.",
+  "v2-14-narrow-move-fire.png": "v2 narrow: move+fire wireframe envelope; radius grows vs stationary.",
+  "v2-15-narrow-charge.png": "v2 narrow: charge envelope, amber advisory dashes.",
+  "v2-16-narrow-focus-solo.png": "v2 narrow: focus solo masks advanced layers; controls disabled honestly.",
+  "v2-17-narrow-panels-during.png": "v2 narrow: Unit health facts and Deploy/reserves reachable during layers; 44×44 adjutant FAB does not intercept controls.",
+};
+
+/** Names of the retained pre-redesign images: defect evidence, not acceptance. */
+const V2_BEFORE_EVIDENCE = [
+  "browser-evidence/06-desktop-friendly-aggregate.png",
+  "browser-evidence/07-desktop-enemy-aggregate.png",
+  "browser-evidence/legibility/before-L1-desktop-selected-move-fire.png",
+  "browser-evidence/legibility/before-L2-desktop-friendly-aggregate.png",
+  "browser-evidence/legibility/before-L3-desktop-enemy-aggregate.png",
+];
+
+async function captureV2(page, name, artifacts) {
+  const filename = path.join(EVIDENCE_ROOT, name);
+  await page.screenshot({ path: filename, fullPage: false });
+  artifacts.push(await artifactRecord(filename, V2_SHOTS[name]));
+}
+
+function threatGlowCircles(page) {
+  return page.locator('circle[id^="battlefield-threat-outline-v1-"]');
+}
+
+function relationSpokes(page, direction) {
+  return page.locator(`line[id^="battlefield-threat-relation-${direction}-v1-"]`);
+}
+
+/**
+ * v2 wireframe proof for one overlay state (display-only measurement, never
+ * gameplay truth):
+ *  (a) non-occlusion — the median rendered luminance inside coincident
+ *      projected regions stays within a tight band of the baseline (stacked
+ *      fills used to push it +100 or more; thin rings must not);
+ *  (b) edge emphasis — the share of brighter-than-baseline samples is higher
+ *      inside overlap coverage than at the baseline (rings cross more area);
+ *  (c) strict clip — a strip scan just outside the battlefield world-rect
+ *      finds zero overlay-colored pixels (repair 1);
+ *  (d) model clarity — model-glyph center samples are overwhelmingly free of
+ *      overlay color (repair 2, "models always stay clear").
+ */
+async function wireframeMetrics(page, label) {
+  await page.getByRole("button", { name: "Fit", exact: true }).click();
+  const boardSvg = page.locator('[aria-label^="Battlefield;"] svg').first();
+  await boardSvg.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(250);
+  const plan = await planOverlapPixelSamples(page);
+  const baseKey = plan.buckets && plan.buckets.background.length > 0
+    ? "background" : "minimum";
+  ensure(plan.circles > 0 && plan.buckets
+    && plan.buckets.overlap.length > 0 && plan.buckets[baseKey].length > 0,
+    `${label}:WIREFRAME_POINTS_UNRESOLVED`,
+    { circles: plan.circles, population: plan.population || null });
+  const points = [
+    ...plan.buckets.overlap.map((point) => ({ name: "overlap", ...point })),
+    ...plan.buckets[baseKey].map((point) => ({ name: "base", ...point })),
+  ];
+  const readback = await sampleRenderedPixels(page, points);
+  ensure(readback.outOfBounds === 0, `${label}:WIREFRAME_SAMPLES_OUT_OF_BOUNDS`,
+    { outOfBounds: readback.outOfBounds });
+  const luminance = { overlap: [], base: [] };
+  for (const sample of readback.samples) luminance[sample.name].push(sampleLuminance(sample));
+  const medians = {
+    overlap: Math.round(medianOf(luminance.overlap) * 10) / 10,
+    base: Math.round(medianOf(luminance.base) * 10) / 10,
+  };
+  const brightThreshold = medians.base + 25;
+  const brightShare = (values) => Math.round(
+    (values.filter((value) => value > brightThreshold).length / values.length) * 1000,
+  ) / 1000;
+  const edgeEmphasis = {
+    overlap: brightShare(luminance.overlap),
+    base: brightShare(luminance.base),
+  };
+  const strips = await planBoundaryOverflowStrips(page);
+  const stripReadback = strips.points.length
+    ? await sampleRenderedPixels(page, strips.points)
+    : { samples: [], outOfBounds: 0 };
+  const outsidePixels = stripReadback.samples.filter(isOverlayColored).length;
+  const glyphPoints = await page.evaluate(() => (
+    [...document.querySelectorAll('[id^="battlefield-model-"]')]
+      .slice(0, 16)
+      .map((node, index) => {
+        const box = node.getBoundingClientRect();
+        return {
+          name: `glyph-${index}`,
+          x: box.x + box.width / 2,
+          y: box.y + box.height / 2,
+        };
+      })
+  ));
+  const glyphReadback = glyphPoints.length
+    ? await sampleRenderedPixels(page, glyphPoints)
+    : { samples: [], outOfBounds: 0 };
+  const glyphOverlayHits = glyphReadback.samples.filter(isOverlayColored).length;
+  const glyphOverlayShare = glyphReadback.samples.length
+    ? Math.round((glyphOverlayHits / glyphReadback.samples.length) * 1000) / 1000
+    : 0;
+  const metrics = {
+    label,
+    projectedRegions: plan.circles,
+    maxCoincidentCoverage: plan.maxCoverage,
+    medianLuminance: medians,
+    edgeEmphasisBrightShare: edgeEmphasis,
+    boundary: {
+      scanned: stripReadback.samples.length,
+      outsidePixels,
+    },
+    modelGlyphClarity: {
+      sampled: glyphReadback.samples.length,
+      overlayColored: glyphOverlayHits,
+      overlayShare: glyphOverlayShare,
+    },
+  };
+  // (a) non-occlusion: interior medians stay close (wireframe, not a wash).
+  ensure(medians.overlap <= medians.base + 14,
+    `${label}:WIREFRAME_INTERIOR_OCCLUDED`, { medians });
+  // (b) edge emphasis: overlap area carries visibly more ring-edge pixels.
+  ensure(edgeEmphasis.overlap >= edgeEmphasis.base + 0.03,
+    `${label}:WIREFRAME_EDGE_EMPHASIS_LOST`, { edgeEmphasis, medians });
+  // (c) strict clip.
+  ensure(outsidePixels === 0, `${label}:OVERLAY_PIXELS_BEYOND_BOARD`, metrics.boundary);
+  // (d) model clarity: at most a quarter of glyph centers sit under a ring.
+  ensure(glyphOverlayShare <= 0.25,
+    `${label}:MODEL_GLYPHS_OCCLUDED`, metrics.modelGlyphClarity);
+  return metrics;
+}
+
+async function mainV2() {
+  const started = Date.now();
+  const {
+    backendRoot, backendHead, parityModules, legacyAdapterHash, exportInfo,
+    fixture, server, origin, recoveryUrl, seedPreferences, secrets,
+  } = await setupFixture({ clean: true });
+
+  const checks = [];
+  const wireframe = [];
+  const artifacts = [];
+  const browserErrors = [];
+  let diagnosticPage = null;
+
+  const executablePath = resolveChromiumExecutable();
+  const browser = await chromium.launch({
+    headless: true,
+    ...(executablePath ? { executablePath } : {}),
+  });
+  const chromiumVersion = browser.version();
+
+  function watch(page, label) {
+    page.on("console", (message) => {
+      if (message.type() !== "error") return;
+      const text = message.text();
+      if (/favicon/iu.test(text)) return;
+      browserErrors.push(`${label}:console:${text}`);
+    });
+    page.on("pageerror", (error) => browserErrors.push(`${label}:page:${error.message}`));
+  }
+
+  async function assertWireframeOnly(page, label) {
+    const fills = await page.evaluate(() => ([
+      ...document.querySelectorAll(
+        'circle[id^="battlefield-authoritative-threat-"], circle[id^="battlefield-threat-outline-v1-"]'),
+    ].map((node) => node.getAttribute("fill"))));
+    ensure(fills.length > 0 && fills.every((fill) => fill === "none" || fill === null),
+      `${label}:THREAT_FILL_NOT_WIREFRAME`, { fills: fills.slice(0, 8) });
+  }
+
+  try {
+    // ── Desktop journey ────────────────────────────────────────────────
+    const desktop = await browser.newContext({
+      viewport: { width: 1500, height: 1050 },
+      locale: "en-US",
+      reducedMotion: "reduce",
+    });
+    await seedPreferences(desktop);
+    const page = await desktop.newPage();
+    watch(page, "desktop");
+    diagnosticPage = page;
+
+    await page.goto(recoveryUrl, { waitUntil: "domcontentloaded", timeout: 120_000 });
+    await waitBody(page, "Authoritative room connected", 120_000);
+    await waitBody(page, "Authoritative Battlefield", 120_000);
+    await page.getByTestId("battlefield-map-contract-v1").waitFor({ timeout: 60_000 });
+
+    ensure(await threatCircles(page).count() === 0, "THREAT_NOT_OFF_BY_DEFAULT");
+    ensure(!(await bodyText(page)).includes("Threat layer:"),
+      "THREAT_LEGEND_VISIBLE_WHILE_OFF");
+    await captureV2(page, "v2-01-desktop-off-default.png", artifacts);
+    checks.push({ id: "threat_off_by_default_has_no_overlay_glyphs", passed: true });
+
+    // Select the on-field friendly Marine, then open threat via the panel.
+    await page.getByRole("button", { name: /^Marine( \d+)? · player1/u }).first().click();
+    await page.getByRole("button", { name: "Threat", exact: true }).click();
+    await waitBody(page, "Coverage dependencies", 120_000);
+    const modeStrip = page.getByRole("tablist", { name: "Threat layer modes" });
+
+    await modeStrip.getByRole("button", { name: "Stationary fire", exact: true }).click();
+    await waitBody(page, "Threat layer: Stationary fire", 30_000);
+    const stationaryCount = await threatCircles(page).count();
+    ensure(stationaryCount > 0, "STATIONARY_REGIONS_NOT_RENDERED");
+    const stationaryRadius = Number(await threatCircles(page).first().getAttribute("r"));
+    ensure(Number.isFinite(stationaryRadius) && stationaryRadius > 0,
+      "STATIONARY_RADIUS_UNREADABLE");
+    await assertWireframeOnly(page, "DESKTOP_STATIONARY");
+    const stationaryBody = await bodyText(page);
+    for (const label of ["solid = exact", "dashed = advisory bound", "dotted = unknown"]) {
+      ensure(stationaryBody.includes(label), "PRECISION_LEGEND_LABEL_MISSING", { label });
+    }
+    ensure(stationaryBody.includes("Melee engagement reads from the charge envelope")
+      && stationaryBody.includes("damage abilities have no per-ability threat regions"),
+      "MELEE_ABILITY_HONESTY_LINES_MISSING");
+    await captureV2(page, "v2-02-desktop-stationary-wireframe.png", artifacts);
+    checks.push({ id: "wireframe_only_no_fills", passed: true });
+    checks.push({ id: "precision_legend_labels_exact_advisory_unknown", passed: true });
+    checks.push({ id: "melee_and_damage_ability_honesty_lines", passed: true });
+
+    // Advanced layers are present but OFF (default) — no union regions yet.
+    const advancedGroup = page.locator('[aria-label="Advanced threat layers"]').first();
+    ensure(await advancedGroup.count() === 1, "ADVANCED_LAYER_GROUP_MISSING");
+    const countBeforeAdvanced = await threatCircles(page).count();
+    ensure(countBeforeAdvanced === stationaryCount,
+      "ADVANCED_LAYERS_NOT_DEFAULT_OFF",
+      { countBeforeAdvanced, stationaryCount });
+    checks.push({ id: "advanced_layers_default_off", passed: true });
+
+    await modeStrip.getByRole("button", { name: "Move + fire", exact: true }).click();
+    await waitBody(page, "Threat layer: Move + fire", 30_000);
+    const moveRadius = Number(await threatCircles(page).first().getAttribute("r"));
+    ensure(Number.isFinite(moveRadius) && moveRadius > stationaryRadius,
+      "MOVE_FIRE_RADIUS_NOT_LARGER", { stationaryRadius, moveRadius });
+    wireframe.push(await wireframeMetrics(page, "DESKTOP_MOVE_FIRE"));
+    await captureV2(page, "v2-03-desktop-move-fire.png", artifacts);
+    checks.push({ id: "move_fire_wireframe_clip_legibility", passed: true, moveRadius });
+
+    await modeStrip.getByRole("button", { name: "Charge", exact: true }).click();
+    await waitBody(page, "Threat layer: Charge", 30_000);
+    const chargeCount = await threatCircles(page).count();
+    ensure(chargeCount > 0, "CHARGE_REGIONS_NOT_RENDERED");
+    ensure(await threatCircles(page).first().getAttribute("stroke") === "#fbbf24",
+      "CHARGE_STROKE_NOT_AMBER");
+    ensure(await threatCircles(page).first().getAttribute("stroke-dasharray") === "420 260",
+      "CHARGE_NOT_ADVISORY_DASHED");
+    wireframe.push(await wireframeMetrics(page, "DESKTOP_CHARGE"));
+    await captureV2(page, "v2-04-desktop-charge-advisory.png", artifacts);
+    checks.push({ id: "charge_amber_advisory_wireframe_clipped", passed: true, chargeCount });
+
+    // Advanced layers: independent unions (both on simultaneously).
+    await advancedGroup.getByRole("button", { name: "Friendly union", exact: true }).click();
+    await waitBody(page, "Friendly union", 30_000);
+    const friendlyOnCount = await threatCircles(page).count();
+    ensure(friendlyOnCount > chargeCount, "FRIENDLY_UNION_DID_NOT_ADD_REGIONS",
+      { friendlyOnCount, chargeCount });
+    wireframe.push(await wireframeMetrics(page, "DESKTOP_FRIENDLY_UNION"));
+    await captureV2(page, "v2-05-desktop-friendly-union.png", artifacts);
+    checks.push({ id: "friendly_union_wireframe_clip_legibility", passed: true });
+
+    await advancedGroup.getByRole("button", { name: "Enemy union", exact: true }).click();
+    await waitBody(page, "Enemy union", 30_000);
+    const bothUnionsCount = await threatCircles(page).count();
+    ensure(bothUnionsCount > friendlyOnCount, "UNION_LAYERS_NOT_INDEPENDENT",
+      { bothUnionsCount, friendlyOnCount });
+    wireframe.push(await wireframeMetrics(page, "DESKTOP_ENEMY_UNION"));
+    await captureV2(page, "v2-06-desktop-enemy-union.png", artifacts);
+    checks.push({ id: "enemy_union_wireframe_clip_legibility", passed: true });
+    checks.push({ id: "union_layers_independent_simultaneous", passed: true,
+      bothUnionsCount });
+
+    // Advanced layer: predicted-relation spokes (1→many outgoing + many→1).
+    await advancedGroup.getByRole("button", { name: "Predicted relations", exact: true })
+      .click();
+    await waitBody(page, "Predicted relations", 30_000);
+    const outSpokes = await relationSpokes(page, "out").count();
+    ensure(outSpokes > 0, "PREDICTED_RELATION_SPOKES_MISSING");
+    const inSpokes = await relationSpokes(page, "in").count();
+    await captureV2(page, "v2-07-desktop-predicted-relations.png", artifacts);
+    checks.push({ id: "predicted_relations_spoke_layer", passed: true, outSpokes, inSpokes });
+
+    // Focus solo: one action masks every advanced layer + disables controls.
+    await page.getByRole("button", { name: "Fit", exact: true }).click();
+    await modeStrip.getByRole("button", { name: "Only this unit", exact: true }).click();
+    await page.waitForTimeout(400);
+    const soloCount = await threatCircles(page).count();
+    ensure(soloCount === chargeCount, "FOCUS_SOLO_DID_NOT_MASK_ADVANCED_LAYERS",
+      { soloCount, expectedEnvelopeOnly: chargeCount });
+    ensure(await relationSpokes(page, "out").count() === 0,
+      "FOCUS_SOLO_LEFT_SPOKES");
+    ensure(await advancedGroup.getByRole("button", { name: "Friendly union", exact: true })
+      .getAttribute("aria-disabled") === "true",
+      "FOCUS_SOLO_DID_NOT_DISABLE_ADVANCED_CONTROLS");
+    await captureV2(page, "v2-08-desktop-focus-solo.png", artifacts);
+    checks.push({ id: "focus_solo_one_action_only_this_unit", passed: true, soloCount });
+
+    // Envelope semantics (multi-model unit): three presentation groupings.
+    const semanticsStrip = page.getByRole("tablist", { name: "Envelope semantics" });
+    await semanticsStrip.waitFor({ state: "visible", timeout: 30_000 });
+    await semanticsStrip.getByRole("button", { name: "Unit envelope", exact: true }).click();
+    await page.waitForTimeout(300);
+    ensure(await threatGlowCircles(page).first().getAttribute("stroke-width") === "720",
+      "UNIT_ENVELOPE_BAND_STYLE_MISSING", {
+        strokeWidth: await threatGlowCircles(page).first().getAttribute("stroke-width"),
+      });
+    await waitBody(page, "Unit envelope", 30_000);
+    await captureV2(page, "v2-09-desktop-unit-envelope-semantics.png", artifacts);
+    checks.push({ id: "semantics_unit_envelope_merged_band", passed: true });
+
+    await semanticsStrip.getByRole("button", { name: "Contributing models", exact: true })
+      .click();
+    await waitBody(page, "Contributing models", 30_000);
+    ensure(await threatCircles(page).first().getAttribute("stroke-opacity") === "1",
+      "CONTRIBUTING_RINGS_NOT_FULL_STRENGTH");
+    const nonContribMarkers = await page
+      .locator('circle[id^="battlefield-threat-noncontrib-v1-"]').count();
+    await captureV2(page, "v2-10-desktop-contributing-semantics.png", artifacts);
+    checks.push({ id: "semantics_contributing_models", passed: true,
+      nonContribMarkers,
+      note: nonContribMarkers === 0
+        ? "every projected model of this unit owns a region in charge mode; zero non-contributing markers is the honest state"
+        : "muted gray markers annotate non-contributing models" });
+    await semanticsStrip.getByRole("button", { name: "Per-model ranges", exact: true })
+      .click();
+
+    // Panels stay reachable and uncovered with every layer on (focus solo off).
+    await modeStrip.getByRole("button", { name: "Only this unit", exact: true }).click();
+    await page.waitForTimeout(300);
+    for (const [tab, expected] of [
+      ["Unit", "HP/model"],
+      ["Actions", "LegalSpace"],
+      ["Battle status", "Deployment / reserves"],
+    ]) {
+      const tabButton = page.getByRole("button", { name: tab, exact: true }).first();
+      const tabBox = await tabButton.boundingBox();
+      ensure(tabBox, `PANEL_TAB_BOX_MISSING:${tab}`);
+      const hit = await page.evaluate((point) => {
+        const el = document.elementFromPoint(point.x, point.y);
+        return el ? `${el.tagName}#${el.id || ""}` : "none";
+      }, { x: tabBox.x + tabBox.width / 2, y: tabBox.y + tabBox.height / 2 });
+      ensure(!hit.includes("battlefield-authoritative-threat")
+        && !hit.includes("battlefield-threat"),
+        `PANEL_TAB_COVERED:${tab}`, { hit });
+      await tabButton.click();
+      await waitBody(page, expected, 30_000);
+    }
+    await captureV2(page, "v2-11-desktop-panels-during-layers.png", artifacts);
+    checks.push({ id: "panels_reachable_uncovered_with_all_layers_desktop", passed: true });
+
+    // Overlay glyphs never intercept pointer input.
+    const pointerStats = await page.evaluate(() => {
+      const nodes = [...document.querySelectorAll(
+        'circle[id^="battlefield-authoritative-threat-"], line[id^="battlefield-threat-relation-"]')];
+      const styles = nodes.map((node) => getComputedStyle(node).pointerEvents);
+      return { count: nodes.length, noneCount: styles.filter((v) => v === "none").length };
+    });
+    ensure(pointerStats.count > 0 && pointerStats.noneCount === pointerStats.count,
+      "OVERLAY_GLYPHS_INTERCEPT_POINTER_EVENTS", pointerStats);
+    checks.push({ id: "overlay_never_intercepts_pointer", passed: true,
+      glyphs: pointerStats.count });
+
+    // One-action global hide.
+    await page.getByRole("button", { name: "Hide all threat", exact: true }).first()
+      .click();
+    await page.waitForTimeout(400);
+    ensure(await threatCircles(page).count() === 0, "GLOBAL_HIDE_LEFT_GLYPHS");
+    checks.push({ id: "one_action_global_hide", passed: true });
+
+    await desktop.close();
+
+    // ── Narrow / touch journey ─────────────────────────────────────────
+    const narrowRecovery = await fixture.roomRuntime.issueSeatRecovery({
+      roomId: fixture.roomId,
+      seatToken: fixture.humanSeatToken,
+    });
+    ensure(narrowRecovery?.ok === true
+      && typeof narrowRecovery.recovery?.recoveryToken === "string",
+      "NARROW_RECOVERY_TICKET_NOT_ISSUED", { reason: narrowRecovery?.reason });
+    const narrowToken = narrowRecovery.recovery.recoveryToken;
+    secrets.push(narrowToken);
+    const narrowUrl = `${origin}/room/${encodeURIComponent(fixture.roomId)}#recovery=${encodeURIComponent(narrowToken)}`;
+
+    const narrow = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      locale: "en-US",
+      reducedMotion: "reduce",
+      hasTouch: true,
+      isMobile: true,
+    });
+    await seedPreferences(narrow);
+    const narrowPage = await narrow.newPage();
+    watch(narrowPage, "narrow");
+    diagnosticPage = narrowPage;
+    await narrowPage.goto(narrowUrl, { waitUntil: "domcontentloaded", timeout: 120_000 });
+    await waitBody(narrowPage, "Authoritative room connected", 120_000);
+    await waitBody(narrowPage, "Authoritative Battlefield", 120_000);
+
+    ensure(await threatCircles(narrowPage).count() === 0,
+      "NARROW_THREAT_NOT_OFF_BY_DEFAULT");
+    const narrowBoard = narrowPage.locator('[aria-label^="Battlefield;"]').first();
+    const narrowBoardBox = await narrowBoard.boundingBox();
+    ensure(narrowBoardBox && narrowBoardBox.y >= 0
+      && narrowBoardBox.y + narrowBoardBox.height <= 844
+      && narrowBoardBox.height >= 240,
+      "NARROW_BATTLEFIELD_NOT_FIRST_VIEWPORT_FOCUS", { box: narrowBoardBox });
+    checks.push({ id: "narrow_battlefield_first_viewport", passed: true });
+
+    await narrowPage.getByRole("button", { name: "Show threat", exact: true }).click();
+    const narrowStrip = narrowPage.getByRole("tablist", { name: "Threat layer modes" });
+    await narrowStrip.waitFor({ state: "visible", timeout: 30_000 });
+    const narrowAdvanced = narrowPage.locator('[aria-label="Advanced threat layers"]').first();
+    await narrowAdvanced.getByRole("button", { name: "Enemy union", exact: true }).click();
+    await waitBody(narrowPage, "Enemy union", 30_000);
+    ensure(await threatCircles(narrowPage).count() > 0, "NARROW_ENEMY_UNION_EMPTY");
+    const narrowBoardAfter = await narrowBoard.boundingBox();
+    const narrowStripBox = await narrowStrip.boundingBox();
+    ensure(narrowBoardAfter
+      && narrowBoardAfter.y >= 0
+      && narrowBoardAfter.y + narrowBoardAfter.height <= 844
+      && narrowStripBox
+      && narrowStripBox.y >= narrowBoardAfter.y + narrowBoardAfter.height - 8,
+      "NARROW_BATTLEFIELD_PUSHED_OUT",
+      { board: narrowBoardAfter, strip: narrowStripBox });
+    wireframe.push(await wireframeMetrics(narrowPage, "NARROW_ENEMY_UNION"));
+    await captureV2(narrowPage, "v2-12-narrow-enemy-union.png", artifacts);
+    checks.push({ id: "narrow_enemy_union_wireframe_clip_legibility", passed: true });
+
+    await narrowPage.getByRole("button", { name: /· player1/u }).first().click();
+    await narrowStrip.getByRole("button", { name: "Stationary fire", exact: true }).click();
+    await waitBody(narrowPage, "Threat layer: Stationary fire", 30_000);
+    const narrowStationaryRadius = Number(await threatCircles(narrowPage).first()
+      .getAttribute("r"));
+    await assertWireframeOnly(narrowPage, "NARROW_STATIONARY");
+    await captureV2(narrowPage, "v2-13-narrow-stationary.png", artifacts);
+    checks.push({ id: "narrow_stationary_wireframe", passed: true });
+
+    await narrowStrip.getByRole("button", { name: "Move + fire", exact: true }).click();
+    await waitBody(narrowPage, "Threat layer: Move + fire", 30_000);
+    const narrowMoveRadius = Number(await threatCircles(narrowPage).first()
+      .getAttribute("r"));
+    ensure(Number.isFinite(narrowMoveRadius)
+      && narrowMoveRadius > narrowStationaryRadius,
+      "NARROW_MOVE_FIRE_RADIUS_NOT_LARGER",
+      { narrowStationaryRadius, narrowMoveRadius });
+    wireframe.push(await wireframeMetrics(narrowPage, "NARROW_MOVE_FIRE"));
+    await captureV2(narrowPage, "v2-14-narrow-move-fire.png", artifacts);
+    checks.push({ id: "narrow_move_fire_wireframe_clip_legibility", passed: true });
+
+    await narrowStrip.getByRole("button", { name: "Charge", exact: true }).click();
+    await waitBody(narrowPage, "Threat layer: Charge", 30_000);
+    ensure(await threatCircles(narrowPage).count() > 0, "NARROW_CHARGE_EMPTY");
+    await captureV2(narrowPage, "v2-15-narrow-charge.png", artifacts);
+    checks.push({ id: "narrow_charge_wireframe", passed: true });
+
+    // Narrow focus solo masks the enemy union; controls disable honestly.
+    await narrowStrip.getByRole("button", { name: "Only this unit", exact: true })
+      .evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await narrowStrip.getByRole("button", { name: "Only this unit", exact: true })
+      .click();
+    await narrowPage.waitForTimeout(400);
+    const narrowSoloCount = await threatCircles(narrowPage).count();
+    ensure(narrowSoloCount > 0 && narrowSoloCount < 40,
+      "NARROW_FOCUS_SOLO_DID_NOT_MASK", { narrowSoloCount });
+    ensure(await narrowAdvanced.getByRole("button", { name: "Enemy union", exact: true })
+      .getAttribute("aria-disabled") === "true",
+      "NARROW_FOCUS_SOLO_DID_NOT_DISABLE");
+    await captureV2(narrowPage, "v2-16-narrow-focus-solo.png", artifacts);
+    checks.push({ id: "narrow_focus_solo", passed: true, narrowSoloCount });
+    await narrowStrip.getByRole("button", { name: "Only this unit", exact: true })
+      .click();
+
+    // Narrow panels + adjutant FAB stay hit-reachable during layers.
+    for (const [tab, expected] of [
+      ["Unit", "HP/model"],
+      ["Battle status", "Deployment / reserves"],
+    ]) {
+      const tabButton = narrowPage.getByRole("button", { name: tab, exact: true }).first();
+      await tabButton.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await tabButton.click();
+      await waitBody(narrowPage, expected, 30_000);
+    }
+    const fab = narrowPage.getByLabel("TACTICAL COMMS — open tactical adjutant");
+    const fabBox = await fab.boundingBox();
+    ensure(fabBox, "NARROW_ADJUTANT_FAB_MISSING");
+    const fabHit = await narrowPage.evaluate((point) => {
+      const el = document.elementFromPoint(point.x, point.y);
+      return el ? `${el.tagName}#${el.id || ""} ${el.getAttribute("aria-label") || ""}` : "none";
+    }, { x: fabBox.x + fabBox.width / 2, y: fabBox.y + fabBox.height / 2 });
+    ensure(!fabHit.includes("battlefield-threat"), "NARROW_ADJUTANT_FAB_COVERED",
+      { fabHit });
+    await captureV2(narrowPage, "v2-17-narrow-panels-during.png", artifacts);
+    checks.push({ id: "narrow_panels_and_adjutant_reachable_during_layers", passed: true,
+      fabHit });
+
+    await narrow.close();
+
+    const unexpected = browserErrors.filter((entry) => !/favicon/iu.test(entry));
+    ensure(unexpected.length === 0, "BROWSER_ERRORS", { unexpected });
+    checks.push({ id: "no_unexpected_browser_errors", passed: true });
+  } catch (error) {
+    try {
+      if (diagnosticPage) {
+        await diagnosticPage.screenshot({
+          path: path.join(EVIDENCE_ROOT, "v2-failure.png"), fullPage: true,
+        });
+        error.failureBodyExcerpt = (await diagnosticPage.locator("body")
+          .innerText().catch(() => "")).slice(0, 3000);
+      }
+    } catch {}
+    error.browserErrors = browserErrors.slice(0, 20);
+    error.checksPassed = checks.map((entry) => entry.id);
+    error.wireframe = wireframe;
+    throw error;
+  } finally {
+    await browser.close();
+    server.close();
+  }
+
+  const reportCore = {
+    schemaVersion: "starcraft_tmg_ticket_25_slice_262_browser_report_v2",
+    mode: "v2-redesign-acceptance",
+    generatedAt: GENERATED_AT,
+    ticket: 25,
+    slice: 262,
+    subSlice: "threat-visualization-ui-v2",
+    status: "passed",
+    assertionsPassed: checks.length,
+    checks,
+    wireframe,
+    artifacts,
+    screenshotExplanations: V2_SHOTS,
+    beforeEvidence: V2_BEFORE_EVIDENCE.map((relative) => ({
+      path: path.join("build/ticket-25-slice-262-threat-visualization-browser-v1", relative),
+      role: "pre-redesign defect evidence only; NOT product acceptance",
+    })),
+    designDoc: "docs/ticket-25-slice-262-threat-visualization-ui-v1-2026-09-21.md#11",
+    environment: {
+      playwright: "1.59.1",
+      chromium: chromiumVersion,
+      chromiumExecutable: executablePath
+        ? { path: executablePath, sha256: await sha256File(executablePath) }
+        : "playwright-managed",
+      viewports: [
+        { name: "desktop", width: 1500, height: 1050 },
+        { name: "narrow-touch", width: 390, height: 844, hasTouch: true },
+      ],
+      reducedMotion: "reduce",
+      locale: "en-US",
+    },
+    backend: {
+      servedFrontend: path.relative(ROOT, DIST_DIR),
+      webExport: exportInfo,
+      fixture: "legacy sample-state demo room (eight armed units on the battlefield; ticket-14/15 harness factory; no hosted bot, no Provider)",
+      backendInstantiation: "exact base-commit backend extracted via git archive into the git-ignored build dir; every loaded module hash-asserted byte-identical to this worktree's unmodified copy",
+      legacyAdapterInput: { path: "project-d/scripts/starcraft-tmg-rules-v0.mjs (read-only adapter input; byte-identical copy under the build dir)", sha256: legacyAdapterHash },
+      roomId: fixture.roomId,
+      backendRoot,
+      backendHead,
+      backendModuleParity: parityModules,
+      baseCommit: BASE_COMMIT,
+    },
+    boundaries: {
+      currentProductCodeServed: true,
+      backendModulesEdited: false,
+      providerCalls: 0,
+      paidProviderUsed: false,
+      sourceRefreshPerformed: false,
+      gameplayTruthComputedInUi: false,
+      rangeInferredFromPixels: false,
+      unknownRenderedAsZero: false,
+      coverageCountIsProbability: false,
+      overlayRendersSolidFills: false,
+      trainingTruth: false,
+    },
+    elapsedSeconds: Math.round((Date.now() - started) / 100) / 10,
+  };
+  const serialized = JSON.stringify(reportCore);
+  for (const secret of secrets) {
+    ensure(!serialized.includes(secret), "PRIVATE_VALUE_IN_BROWSER_REPORT");
+  }
+  const report = {
+    ...reportCore,
+    reportHash: createHash("sha256").update(serialized).digest("hex"),
+  };
+  await writeFile(REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+  console.log(JSON.stringify({
+    ok: true,
+    mode: reportCore.mode,
+    checks: checks.length,
+    artifacts: artifacts.length,
+    report: path.relative(ROOT, REPORT_PATH),
+    reportHash: report.reportHash,
+    elapsedSeconds: reportCore.elapsedSeconds,
+  }, null, 2));
+}
+
 /* ── --overlay-legibility-only ──────────────────────────────────────────
  * Combined concrete-UX acceptance (follow-up 2026-09-23 + USER ADDITION):
  * bounded cumulative opacity, board-bounds clipping, and the threat on/off
@@ -1983,7 +2599,9 @@ async function mainLegibility() {
 
 const entry = process.argv.includes("--overlay-legibility-only")
   ? mainLegibility
-  : main;
+  : process.argv.includes("--legacy-journey-v1")
+    ? main
+    : mainV2;
 
 entry().catch((error) => {
   console.error(JSON.stringify({
