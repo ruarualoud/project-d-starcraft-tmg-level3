@@ -48,9 +48,14 @@ import {
   type WorkbenchThreatMode,
 } from "./battle-workbench-read-panels";
 import {
+  ThreatNonContributingMarkers,
   ThreatOverlayLayer,
   ThreatOverlayLegend,
+  ThreatRelationSpokes,
   threatOverlayModeLabel,
+  threatOverlaySemanticsLabel,
+  type ThreatEnvelopeSemanticsV1,
+  type ThreatRelationSpokeV1,
 } from "./threat-overlay-v1";
 
 type PendingOperation = "legal" | "preview" | "apply" | "replay" | null;
@@ -484,6 +489,14 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
   const [showFriendlyUnion, setShowFriendlyUnion] = useState(false);
   const [showEnemyUnion, setShowEnemyUnion] = useState(false);
   const [selectedThreatWeaponId, setSelectedThreatWeaponId] = useState<string | null>(null);
+  // v2 redesign (design doc §11.3): S3 focus solo masks the advanced layers in
+  // one action so a selected unit can be inspected alone; S4 envelope
+  // semantics restyle the same projected regions for multi-model units; the
+  // predicted-relations spokes are an advanced layer and stay off by default.
+  const [threatFocusSolo, setThreatFocusSolo] = useState(false);
+  const [envelopeSemantics, setEnvelopeSemantics] =
+    useState<ThreatEnvelopeSemanticsV1>("per_model");
+  const [showPredictedRelations, setShowPredictedRelations] = useState(false);
   const lastPlayedCueBatchHash = useRef<string | null>(null);
   const requestedWorkbenchKey = useRef<string | null>(null);
   const voicePlayer = useAudioPlayer(null, { updateInterval: 1000 });
@@ -562,6 +575,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
   const selectedUnitThreat = view.battleWorkbench?.threat?.perUnit?.find((entry: any) => (
     entry.unitId === selectedPieceId
   ));
+  const threatSection = view.battleWorkbench?.threat || null;
   const threatEnvelopeModes: WorkbenchThreatMode[] = [
     "stationary_fire",
     "move_then_fire",
@@ -574,20 +588,89 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
         .filter((weapon: any) => !selectedThreatWeaponId || weapon.weaponId === selectedThreatWeaponId)
         .flatMap((weapon: any) => threatMode === "stationary_fire"
           ? weapon.stationaryRegions : weapon.moveThenAttackRegions);
-  const friendlyUnionRegions = showFriendlyUnion
+  // S3 focus solo: masks every advanced layer in one action so the selected
+  // unit can be inspected alone; the underlying toggles keep their values.
+  const friendlyUnionRegions = showFriendlyUnion && !threatFocusSolo
     ? (view.battleWorkbench?.threat?.aggregates?.friendly?.regions || []) : [];
-  const enemyUnionRegions = showEnemyUnion
+  const enemyUnionRegions = showEnemyUnion && !threatFocusSolo
     ? (view.battleWorkbench?.threat?.aggregates?.enemy?.regions || []) : [];
   const threatRegions: any[] = !showThreatReference ? [] : [
     ...threatEnvelopeRegions,
     ...friendlyUnionRegions,
     ...enemyUnionRegions,
   ];
+  // S4 contributing-models semantics: contributing models are the ones that
+  // own a projected region in the current envelope mode (a filter over
+  // existing projection rows); projected unit models without a region get a
+  // muted "not contributing" marker. Presentation grouping only.
+  const contributingModelIds = new Set(
+    threatEnvelopeRegions.map((region: any) => String(region.modelId || "")),
+  );
+  const selectedUnitModels = scene.models.filter((model) => (
+    model.pieceId === selectedPieceId
+  ));
+  const nonContributingPositions = threatEnvelopeOn
+    && envelopeSemantics === "contributing_models" && selectedUnitThreat
+    ? selectedUnitModels
+      .filter((model) => !contributingModelIds.has(model.id))
+      .map((model) => ({
+        modelId: model.id,
+        xMilliInches: model.xMilliInches,
+        yMilliInches: model.yMilliInches,
+      }))
+    : [];
+  // S5 predicted-relations spokes (advanced layer, default off): outgoing
+  // (one → many) and incoming (many → one) relationship rows joined with
+  // projected base positions. Focus solo masks this layer too.
+  const unitAnchorByUnitId = new Map(
+    scene.unitAnchors.map((anchor) => [anchor.id, anchor]),
+  );
+  const unitPositionByUnitId = (unitId: unknown) => {
+    const key = String(unitId || "");
+    const anchor = unitAnchorByUnitId.get(key);
+    if (anchor) return anchor;
+    const models = scene.models.filter((model) => model.pieceId === key);
+    if (!models.length) return null;
+    return {
+      xMilliInches: models.reduce((sum, model) => sum + model.xMilliInches, 0) / models.length,
+      yMilliInches: models.reduce((sum, model) => sum + model.yMilliInches, 0) / models.length,
+    };
+  };
+  const selectedUnitPosition = selectedUnitThreat
+    ? unitPositionByUnitId(selectedUnitThreat.unitId) : null;
+  const threatRelationSpokes: ThreatRelationSpokeV1[] =
+    !showThreatReference || !showPredictedRelations || threatFocusSolo
+      || !selectedUnitThreat || !selectedUnitPosition ? []
+      : (threatSection?.relationships || [])
+        .filter((relation: any) => relation.attackerUnitId === selectedUnitThreat.unitId
+          || relation.targetUnitId === selectedUnitThreat.unitId)
+        .flatMap((relation: any) => {
+          const outgoing = relation.attackerUnitId === selectedUnitThreat.unitId;
+          const counterpartyId = outgoing ? relation.targetUnitId : relation.attackerUnitId;
+          if (counterpartyId === selectedUnitThreat.unitId) return [];
+          const counterparty = unitPositionByUnitId(counterpartyId);
+          if (!counterparty) return [];
+          return [{
+            direction: outgoing ? "outgoing" as const : "incoming" as const,
+            attackerUnitId: relation.attackerUnitId,
+            targetUnitId: relation.targetUnitId,
+            fromXMilliInches: selectedUnitPosition.xMilliInches,
+            fromYMilliInches: selectedUnitPosition.yMilliInches,
+            toXMilliInches: counterparty.xMilliInches,
+            toYMilliInches: counterparty.yMilliInches,
+            stationaryWeaponCount: (relation.stationaryWeaponIds || []).length,
+            moveThenFireWeaponCount: (relation.moveThenFireWeaponIds || []).length,
+            chargeCandidate: relation.chargeCandidate === true,
+            coverage: relation.coverage,
+          }];
+        });
   const activeThreatLayerLabels = [
     ...(threatEnvelopeOn && selectedUnitThreat
       ? [threatOverlayModeLabel(threatMode, zh)] : []),
-    ...(showFriendlyUnion ? [threatOverlayModeLabel("friendly_aggregate", zh)] : []),
-    ...(showEnemyUnion ? [threatOverlayModeLabel("enemy_aggregate", zh)] : []),
+    ...(showFriendlyUnion && !threatFocusSolo ? [threatOverlayModeLabel("friendly_aggregate", zh)] : []),
+    ...(showEnemyUnion && !threatFocusSolo ? [threatOverlayModeLabel("enemy_aggregate", zh)] : []),
+    ...(showPredictedRelations && !threatFocusSolo
+      ? [zh ? "预测关系" : "Predicted relations"] : []),
   ];
   const threatLegendLabels = activeThreatLayerLabels.length
     ? activeThreatLayerLabels
@@ -611,7 +694,6 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     setThreatEnvelopeOn(true);
   };
 
-  const threatSection = view.battleWorkbench?.threat || null;
   const threatEmptyState = !showThreatReference ? null
     : !view.battleWorkbench
       ? (zh
@@ -1167,14 +1249,39 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
             }}
           />
         ))}
+        <Button
+          compact
+          active={threatFocusSolo}
+          label={zh ? "只看该单位" : "Only this unit"}
+          onPress={() => setThreatFocusSolo((value) => !value)}
+        />
       </View>
       <View
-        accessibilityRole="toolbar"
-        accessibilityLabel="Threat union layers"
+        accessibilityRole="tablist"
+        accessibilityLabel={zh ? "包络语义" : "Envelope semantics"}
         style={styles.threatModeRow}
       >
         <Text style={styles.threatGroupLabel}>
-          {zh ? "叠加层（独立开关）" : "Union layers (independent)"}
+          {zh ? "包络语义（多模型单位，单选）" : "Envelope semantics (multi-model units, choose one)"}
+        </Text>
+        {(["per_model", "unit_envelope", "contributing_models"] as ThreatEnvelopeSemanticsV1[])
+          .map((semantics) => (
+            <Button
+              key={semantics}
+              compact
+              active={envelopeSemantics === semantics}
+              label={threatOverlaySemanticsLabel(semantics, zh)}
+              onPress={() => setEnvelopeSemantics(semantics)}
+            />
+          ))}
+      </View>
+      <View
+        accessibilityRole="toolbar"
+        accessibilityLabel="Advanced threat layers"
+        style={styles.threatModeRow}
+      >
+        <Text style={styles.threatGroupLabel}>
+          {zh ? "高级图层（默认关闭，独立开关）" : "Advanced layers (default off, independent)"}
         </Text>
         <Button
           compact
@@ -1183,15 +1290,24 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
         />
         <Button
           compact
-          active={showFriendlyUnion}
+          active={showFriendlyUnion && !threatFocusSolo}
+          disabled={threatFocusSolo}
           label={threatOverlayModeLabel("friendly_aggregate", zh)}
           onPress={() => setShowFriendlyUnion((value) => !value)}
         />
         <Button
           compact
-          active={showEnemyUnion}
+          active={showEnemyUnion && !threatFocusSolo}
+          disabled={threatFocusSolo}
           label={threatOverlayModeLabel("enemy_aggregate", zh)}
           onPress={() => setShowEnemyUnion((value) => !value)}
+        />
+        <Button
+          compact
+          active={showPredictedRelations && !threatFocusSolo}
+          disabled={threatFocusSolo}
+          label={zh ? "预测关系" : "Predicted relations"}
+          onPress={() => setShowPredictedRelations((value) => !value)}
         />
       </View>
     </View>
@@ -1404,7 +1520,15 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                 {scene.markers.map(areaGlyph)}
                 {scene.tokens.map(areaGlyph)}
                 <G clipPath="url(#battlefield-threat-board-clip-v1)">
-                  <ThreatOverlayLayer regions={threatRegions} />
+                  <ThreatOverlayLayer
+                    regions={[...friendlyUnionRegions, ...enemyUnionRegions]}
+                  />
+                  <ThreatOverlayLayer
+                    regions={threatEnvelopeRegions}
+                    semantics={envelopeSemantics}
+                  />
+                  <ThreatNonContributingMarkers positions={nonContributingPositions} />
+                  <ThreatRelationSpokes spokes={threatRelationSpokes} />
                   {showThreatReference && threatEnvelopeOn
                     && !showFriendlyUnion && !showEnemyUnion
                     && threatRegions.length === 0
@@ -1476,6 +1600,11 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               layerLabels={threatLegendLabels}
               regionCount={threatRegions.length}
               emptyState={threatEmptyState}
+              semanticsLabel={threatEnvelopeOn && selectedUnitThreat
+                ? threatOverlaySemanticsLabel(envelopeSemantics, zh)
+                : null}
+              nonContributingCount={nonContributingPositions.length}
+              relationsOn={showPredictedRelations && !threatFocusSolo}
             />
           )}
 
@@ -1511,8 +1640,11 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               zh={zh}
               threatMode={threatMode}
               threatEnvelopeOn={threatEnvelopeOn}
-              friendlyUnionOn={showFriendlyUnion}
-              enemyUnionOn={showEnemyUnion}
+              friendlyUnionOn={showFriendlyUnion && !threatFocusSolo}
+              enemyUnionOn={showEnemyUnion && !threatFocusSolo}
+              threatFocusSolo={threatFocusSolo}
+              envelopeSemantics={envelopeSemantics}
+              predictedRelationsOn={showPredictedRelations && !threatFocusSolo}
               selectedThreatWeaponId={selectedThreatWeaponId}
               pendingPreviewSummary={visiblePreview ? {
                 previewId: scene.previewId || null,
@@ -1529,6 +1661,12 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                 setShowThreatReference(true);
               }}
               onHideAllThreat={() => setShowThreatReference(false)}
+              onToggleFocusSolo={() => setThreatFocusSolo((value) => !value)}
+              onEnvelopeSemantics={setEnvelopeSemantics}
+              onTogglePredictedRelations={() => {
+                setShowPredictedRelations((value) => !value);
+                setShowThreatReference(true);
+              }}
               onThreatWeapon={setSelectedThreatWeaponId}
               onOpenActions={() => setDetailPanel("actions")}
               onOpenRules={onOpenRoomRules}

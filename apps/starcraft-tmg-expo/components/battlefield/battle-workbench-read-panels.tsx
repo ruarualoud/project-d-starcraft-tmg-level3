@@ -1,7 +1,7 @@
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { threatOverlayModeLabel } from "./threat-overlay-v1";
+import { threatOverlayModeLabel, threatOverlaySemanticsLabel, type ThreatEnvelopeSemanticsV1 } from "./threat-overlay-v1";
 
 type Panel = "unit" | "threat" | "status" | "markers";
 export type WorkbenchThreatMode =
@@ -55,11 +55,17 @@ export function BattleWorkbenchReadPanel({
   threatEnvelopeOn = true,
   friendlyUnionOn = false,
   enemyUnionOn = false,
+  threatFocusSolo = false,
+  envelopeSemantics = "per_model",
+  predictedRelationsOn = false,
   selectedThreatWeaponId = null,
   pendingPreviewSummary = null,
   onThreatMode,
   onToggleUnion,
   onHideAllThreat,
+  onToggleFocusSolo,
+  onEnvelopeSemantics,
+  onTogglePredictedRelations,
   onThreatWeapon,
   onOpenActions,
   onOpenRules,
@@ -74,11 +80,17 @@ export function BattleWorkbenchReadPanel({
   threatEnvelopeOn?: boolean;
   friendlyUnionOn?: boolean;
   enemyUnionOn?: boolean;
+  threatFocusSolo?: boolean;
+  envelopeSemantics?: ThreatEnvelopeSemanticsV1;
+  predictedRelationsOn?: boolean;
   selectedThreatWeaponId?: string | null;
   pendingPreviewSummary?: PendingPreviewSummary | null;
   onThreatMode?: (mode: WorkbenchThreatMode | null) => void;
   onToggleUnion?: (side: "friendly" | "enemy") => void;
   onHideAllThreat?: () => void;
+  onToggleFocusSolo?: () => void;
+  onEnvelopeSemantics?: (semantics: ThreatEnvelopeSemanticsV1) => void;
+  onTogglePredictedRelations?: () => void;
   onThreatWeapon?: (weaponId: string | null) => void;
   onOpenActions?: () => void;
   onOpenRules?: () => void;
@@ -125,7 +137,36 @@ export function BattleWorkbenchReadPanel({
             >
               <Text style={styles.choiceText}>{threatOverlayModeLabel(mode, zh)}</Text>
             </Pressable>
-          ))}</View>
+          ))}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: threatFocusSolo }}
+              onPress={() => onToggleFocusSolo?.()}
+              style={[styles.choice, threatFocusSolo && styles.choiceActive]}
+            >
+              <Text style={styles.choiceText}>{zh ? "只看该单位" : "Only this unit"}</Text>
+            </Pressable>
+          </View>
+          <Text style={styles.meta}>{zh
+            ? "包络语义（多模型单位）：各模型射程 / 单位联合包络 / 当前可贡献攻击模型——同一投影行的三种展示分组。"
+            : "Envelope semantics (multi-model units): per-model ranges / unit envelope / currently contributing attack models — three presentation groupings of the same projection rows."}</Text>
+          <View style={styles.grid}>
+            {(["per_model", "unit_envelope", "contributing_models"] as ThreatEnvelopeSemanticsV1[])
+              .map((semantics) => (
+                <Pressable
+                  key={semantics}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: envelopeSemantics === semantics }}
+                  onPress={() => onEnvelopeSemantics?.(semantics)}
+                  style={[styles.choice, envelopeSemantics === semantics && styles.choiceActive]}
+                >
+                  <Text style={styles.choiceText}>{threatOverlaySemanticsLabel(semantics, zh)}</Text>
+                </Pressable>
+              ))}
+          </View>
+          <Text style={styles.meta}>{zh
+            ? "高级图层（默认关闭，独立开关；「只看该单位」会暂时遮蔽它们）。"
+            : "Advanced layers (default off, independent; “Only this unit” masks them while active)."}</Text>
           <View style={styles.grid}>
             <Pressable
               accessibilityRole="button"
@@ -136,19 +177,30 @@ export function BattleWorkbenchReadPanel({
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ selected: friendlyUnionOn }}
+              accessibilityState={{ selected: friendlyUnionOn, disabled: threatFocusSolo }}
+              disabled={threatFocusSolo}
               onPress={() => onToggleUnion?.("friendly")}
-              style={[styles.choice, friendlyUnionOn && styles.choiceActive]}
+              style={[styles.choice, friendlyUnionOn && styles.choiceActive, threatFocusSolo && styles.disabled]}
             >
               <Text style={styles.choiceText}>{threatOverlayModeLabel("friendly_aggregate", zh)}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ selected: enemyUnionOn }}
+              accessibilityState={{ selected: enemyUnionOn, disabled: threatFocusSolo }}
+              disabled={threatFocusSolo}
               onPress={() => onToggleUnion?.("enemy")}
-              style={[styles.choice, enemyUnionOn && styles.choiceActive]}
+              style={[styles.choice, enemyUnionOn && styles.choiceActive, threatFocusSolo && styles.disabled]}
             >
               <Text style={styles.choiceText}>{threatOverlayModeLabel("enemy_aggregate", zh)}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: predictedRelationsOn, disabled: threatFocusSolo }}
+              disabled={threatFocusSolo}
+              onPress={() => onTogglePredictedRelations?.()}
+              style={[styles.choice, predictedRelationsOn && styles.choiceActive, threatFocusSolo && styles.disabled]}
+            >
+              <Text style={styles.choiceText}>{zh ? "预测关系（一对多/多对一）" : "Predicted relations (1→many / many→1)"}</Text>
             </Pressable>
           </View>
           <Text style={styles.boundary}>{threat.coverageReason}</Text>
@@ -157,8 +209,11 @@ export function BattleWorkbenchReadPanel({
           <Text style={styles.subtitle}>{zh ? "精度图例" : "Precision legend"}</Text>
           <Text style={styles.row}>{zh ? "实线 = 精确 · 虚线 = 咨询性界 · 点线 = 未知" : "solid = exact · dashed = advisory bound · dotted = unknown"}</Text>
           <Text style={styles.meta}>{zh
-            ? "当前投影只发布咨询性界（partial）；冲锋骰不掷、视线与地形按目标另查。未知永不画成零。"
-            : "The current projection publishes advisory bounds (partial) only; the charge die is not rolled and line-of-sight/terrain stay target-specific. Unknown is never drawn as zero."}</Text>
+            ? "线框显示（无实心填充）：边缘越亮越粗 = 越多投影来源重叠（仅显示计数）。当前投影只发布咨询性界（partial）；冲锋骰不掷、视线与地形按目标另查。未知永不画成零。"
+            : "Wireframe display (no solid fills): brighter/thicker edges = more projected sources overlap (display count only). The current projection publishes advisory bounds (partial) only; the charge die is not rolled and line-of-sight/terrain stay target-specific. Unknown is never drawn as zero."}</Text>
+          <Text style={styles.meta}>{zh
+            ? "近战接战以冲锋包络（琥珀虚线）表示；伤害技能未按技能发布威胁区域——未投影的如实标注，不画零。"
+            : "Melee engagement reads from the charge envelope (amber dashes); damage abilities have no per-ability threat regions — whatever is not projected is labelled honestly, never drawn as zero."}</Text>
         </View>
         {selectedUnit && threatEnvelopeOn && (
           <View style={styles.card}>
@@ -222,8 +277,8 @@ export function BattleWorkbenchReadPanel({
                 </Text>
                 <Text style={styles.meta}>{(aggregate.unitIds || []).join(", ") || "—"}</Text>
                 <Text style={styles.boundary}>{zh
-                  ? "叠加层把各单位的原地/走打/冲锋投影区域并列显示；填充越亮代表越多投影来源重叠（仅为显示计数）。覆盖计数不是概率、伤害或预期威胁。"
-                  : "The union draws each unit's stationary / move+fire / charge projected regions together; brighter fill means more projected sources overlap (display count only). Coverage count is not probability, damage, or expected threat."}</Text>
+                  ? "叠加层（高级图层，默认关闭）把各单位的原地/走打/冲锋投影区域并列显示；边缘越亮越粗代表越多投影来源重叠（仅为显示计数）。覆盖计数不是概率、伤害或预期威胁。"
+                  : "The union (advanced layer, default off) draws each unit's stationary / move+fire / charge projected regions together; brighter/thicker edges mean more projected sources overlap (display count only). Coverage count is not probability, damage, or expected threat."}</Text>
               </View>
             );
           })}
