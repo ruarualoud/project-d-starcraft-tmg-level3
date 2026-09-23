@@ -28,6 +28,8 @@ export interface BattlefieldWeaponRangeReferenceV1 {
 }
 export interface BattlefieldAreaV1 extends BattlefieldPointV1 {
   id: string; kind: "terrain" | "marker" | "token"; label: string;
+  assetKind: string | null; sideKey: string | null;
+  ownershipResolvedBy: "asset_binding" | "declared_side" | "creator_piece" | null;
   shape: BattlefieldBaseShape | null; widthMilliInches: number | null;
   depthMilliInches: number | null; rotationDegrees: number; geometryRenderable: boolean;
   terrainKind: string | null; terrainSize: number | null;

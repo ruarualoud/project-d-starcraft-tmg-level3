@@ -408,6 +408,102 @@ describe("Slice 132 authoritative battlefield presentation", () => {
     expect(scene.parameterDomains[0].exactRemainingPlacementCount).toBe(12);
   });
 
+  it("projects token kind and faction ownership (Ticket 25 / Slice 263 r35 defect regression)", () => {
+    // Real r35 defect shape: creep tumor asset:1:creep_token_place:2 at world
+    // 16.148,6.228 in, created by player2-raptor, authoritative binding
+    // sideKey player2. Before the repair the projection dropped every faction
+    // field and the workspace painted all tokens the same cyan.
+    const input = {
+      roomProjection: {
+        room: { roomId: "slice-263-room", stateRevision: 35, stateHash: HASH },
+        state: {
+          board: {
+            widthInches: 54,
+            heightInches: 36,
+            tokens: [{
+              tokenId: "asset:1:creep_token_place:2",
+              tokenKind: "creep_tumor",
+              coordinate: { x: 16.148, y: 6.228 },
+              baseShape: "round",
+              baseDiameterMm: 28,
+              stayInPlay: false,
+              createdByPieceId: "player2-raptor",
+              createdRound: 2,
+            }, {
+              tokenId: "asset:1:shade_token_place:1",
+              tokenKind: "shade",
+              coordinate: { x: 30, y: 20 },
+              baseShape: "round",
+              baseDiameterMm: 40,
+              createdByPieceId: "player1-adept",
+              createdRound: 2,
+            }, {
+              tokenId: "asset:9:future_place:1",
+              tokenKind: "future_unknown_token",
+              coordinate: { x: 27, y: 12 },
+              baseShape: "round",
+              baseDiameterMm: 32,
+            }],
+            markers: [{
+              markerId: "asset:1:reserve_deploy_indicator:1",
+              markerKind: "faction_indicator",
+              markerRole: "reserve_deploy_beacon",
+              coordinate: { x: 44, y: 8 },
+              sideKey: "player2",
+              stayInPlay: false,
+            }],
+          },
+          pieces: [
+            { id: "player2-raptor", name: "Raptor", sideKey: "player2", currentModels: 4, xInches: 40, yInches: 6 },
+            { id: "player1-adept", name: "Adept", sideKey: "player1", currentModels: 1, xInches: 12, yInches: 20 },
+          ],
+          // The authoritative binding layer; the browser viewer projection
+          // filters it out in production, so creator-piece resolution must
+          // already recover the same faction. Here it stays to prove binding
+          // precedence when present.
+          officialBattlefieldAssetBindings: [{
+            assetId: "asset:1:creep_token_place:2",
+            assetKind: "creep_tumor",
+            sideKey: "player2",
+            sourcePieceId: "player2-raptor",
+          }],
+        },
+      },
+    };
+    const scene = projectStarcraftTmgBattlefieldPresentationV1(input);
+    expect(scene.tokens).toHaveLength(3);
+    const creep = scene.tokens.find((entry) => entry.id === "asset:1:creep_token_place:2");
+    expect(creep).toMatchObject({
+      kind: "token",
+      assetKind: "creep_tumor",
+      sideKey: "player2",
+      ownershipResolvedBy: "asset_binding",
+      xMilliInches: 16_148,
+      yMilliInches: 6_228,
+      geometryRenderable: true,
+    });
+    expect(scene.tokens.find((entry) => entry.id === "asset:1:shade_token_place:1"))
+      .toMatchObject({
+        assetKind: "shade",
+        sideKey: "player1",
+        ownershipResolvedBy: "creator_piece",
+      });
+    const unknown = scene.tokens.find((entry) => entry.id === "asset:9:future_place:1");
+    expect(unknown).toMatchObject({
+      assetKind: "future_unknown_token",
+      sideKey: null,
+      ownershipResolvedBy: null,
+    });
+    expect(scene.diagnostics).toContain(
+      "token:asset:9:future_place:1:ownership_unknown");
+    expect(scene.markers.find((entry) => entry.id === "asset:1:reserve_deploy_indicator:1"))
+      .toMatchObject({
+        assetKind: "reserve_deploy_beacon",
+        sideKey: "player2",
+        ownershipResolvedBy: "declared_side",
+      });
+  });
+
   it("contains 54x36 uniformly and reverses bottom-left world coordinates", () => {
     const landscape = projectStarcraftTmgBattlefieldViewportV1({
       boardWidthMilliInches: 54_000,

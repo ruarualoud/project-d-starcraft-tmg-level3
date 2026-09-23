@@ -20,6 +20,7 @@ import Svg, {
   Ellipse,
   G,
   Line,
+  Polygon,
   Polyline,
   Rect,
   Image as SvgImage,
@@ -124,18 +125,417 @@ function sceneViewBox(
   };
 }
 
-function areaGlyph(area: BattlefieldAreaV1) {
-  if (!area.geometryRenderable || !area.shape
-    || !area.widthMilliInches || !area.depthMilliInches) {
-    if (area.kind === "marker") {
+// Token icons use a fixed visual radius, deliberately decoupled from the
+// rules footprint: a 28mm creep tumor and an 80mm force field must be equally
+// recognizable, while the true physical base stays visible as the dashed
+// boundary underneath (Ticket 25 / Slice 263).
+const TOKEN_ICON_RADIUS = 1000;
+const MARKER_ICON_RADIUS = 900;
+const NEUTRAL_AREA_STROKE = "#94a3b8";
+
+function factionStroke(sideKey: string | null) {
+  return sideKey ? sideColor(sideKey) : NEUTRAL_AREA_STROKE;
+}
+
+function ownershipTag(sideKey: string | null) {
+  if (sideKey === "player1") return "P1";
+  if (sideKey === "player2") return "P2";
+  return "?";
+}
+
+function hexPoints(cx: number, cy: number, r: number) {
+  return Array.from({ length: 6 }, (_, index) => {
+    const angle = (Math.PI / 3) * index + Math.PI / 6;
+    return `${cx + Math.cos(angle) * r},${cy + Math.sin(angle) * r}`;
+  }).join(" ");
+}
+
+function areaRingAndLabel(
+  kind: "token" | "marker",
+  id: string,
+  cx: number,
+  cy: number,
+  radius: number,
+  sideKey: string | null,
+  name: string,
+  strokeOverride: string | null = null,
+) {
+  return (
+    <G>
+      <Circle
+        id={`battlefield-${kind}-ring-${id}`}
+        cx={cx}
+        cy={cy}
+        r={radius}
+        fill="none"
+        stroke={strokeOverride || factionStroke(sideKey)}
+        strokeWidth={130}
+      />
+      <G transform={`translate(${cx} ${cy}) scale(1 -1)`}>
+        <SvgText
+          id={`battlefield-${kind}-label-${id}`}
+          x={0}
+          y={radius + 560}
+          textAnchor="middle"
+          fill="#f8fafc"
+          stroke="#020617"
+          strokeWidth={30}
+          fontSize={380}
+          fontWeight="700"
+        >
+          {name}
+        </SvgText>
+      </G>
+    </G>
+  );
+}
+
+function tokenIconGlyph(area: BattlefieldAreaV1, cx: number, cy: number) {
+  const id = area.id;
+  const r = TOKEN_ICON_RADIUS;
+  switch (area.assetKind) {
+    // Original code-drawn vectors in each faction's game visual language;
+    // official Blizzard icon art is not redistributable (see slice doc §A3).
+    case "creep_tumor":
       return (
-        <G key={`${area.kind}:${area.id}`}>
-          <Circle cx={area.xMilliInches} cy={area.yMilliInches} r={300} fill="#fbbf2422" stroke="#fbbf24" strokeWidth={90} strokeDasharray="140 100" />
-          <Line x1={area.xMilliInches - 210} y1={area.yMilliInches} x2={area.xMilliInches + 210} y2={area.yMilliInches} stroke="#fbbf24" strokeWidth={70} />
-          <Line x1={area.xMilliInches} y1={area.yMilliInches - 210} x2={area.xMilliInches} y2={area.yMilliInches + 210} stroke="#fbbf24" strokeWidth={70} />
+        <G>
+          {Array.from({ length: 6 }, (_, index) => {
+            const angle = (Math.PI / 3) * index;
+            return (
+              <Line
+                key={`creep-vein-${index}`}
+                x1={cx + Math.cos(angle) * r * 0.3}
+                y1={cy + Math.sin(angle) * r * 0.3}
+                x2={cx + Math.cos(angle) * r * 0.95}
+                y2={cy + Math.sin(angle) * r * 0.95}
+                stroke="#d8b4fe"
+                strokeWidth={70}
+                strokeLinecap="round"
+              />
+            );
+          })}
+          <Circle
+            id={`battlefield-token-glyph-${id}-creep_tumor`}
+            cx={cx}
+            cy={cy}
+            r={r * 0.78}
+            fill="#7e22ce"
+            stroke="#a855f7"
+            strokeWidth={110}
+          />
+          <Circle cx={cx - r * 0.14} cy={cy + r * 0.12} r={r * 0.32} fill="#c084fc" />
+          <Circle cx={cx + r * 0.2} cy={cy - r * 0.22} r={r * 0.14} fill="#e9d5ff" />
+        </G>
+      );
+    case "shade":
+      return (
+        <G>
+          <Rect
+            x={cx - r * 0.66}
+            y={cy - r * 0.66}
+            width={r * 1.32}
+            height={r * 1.32}
+            transform={`rotate(45 ${cx} ${cy})`}
+            fill="#22d3ee22"
+            stroke="#67e8f9"
+            strokeWidth={70}
+            opacity={0.55}
+          />
+          <Rect
+            id={`battlefield-token-glyph-${id}-shade`}
+            x={cx - r * 0.44}
+            y={cy - r * 0.44}
+            width={r * 0.88}
+            height={r * 0.88}
+            transform={`rotate(45 ${cx} ${cy})`}
+            fill="#22d3ee44"
+            stroke="#a5f3fc"
+            strokeWidth={110}
+          />
+          <Circle cx={cx} cy={cy} r={r * 0.16} fill="#cffafe" />
+        </G>
+      );
+    case "force_field":
+      return (
+        <G>
+          <Polygon
+            id={`battlefield-token-glyph-${id}-force_field`}
+            points={hexPoints(cx, cy, r * 0.85)}
+            fill="#3b82f622"
+            stroke="#60a5fa"
+            strokeWidth={120}
+            strokeLinejoin="round"
+          />
+          <Polygon
+            points={hexPoints(cx, cy, r * 0.48)}
+            fill="none"
+            stroke="#93c5fd"
+            strokeWidth={80}
+            strokeLinejoin="round"
+          />
+          <Circle cx={cx} cy={cy} r={r * 0.14} fill="#bfdbfe" />
+        </G>
+      );
+    default:
+      // Unknown/future tokenKind: neutral and clearly generic, never painted
+      // with a faction colour.
+      return (
+        <G>
+          <Rect
+            id={`battlefield-token-glyph-${id}-unknown`}
+            x={cx - r * 0.5}
+            y={cy - r * 0.5}
+            width={r}
+            height={r}
+            rx={180}
+            transform={`rotate(45 ${cx} ${cy})`}
+            fill="#94a3b833"
+            stroke={NEUTRAL_AREA_STROKE}
+            strokeWidth={110}
+          />
+          <G transform={`translate(${cx} ${cy}) scale(1 -1)`}>
+            <SvgText x={0} y={230} textAnchor="middle" fill="#e2e8f0" fontSize={640} fontWeight="700">
+              ?
+            </SvgText>
+          </G>
+        </G>
+      );
+  }
+}
+
+function tokenIconName(area: BattlefieldAreaV1) {
+  switch (area.assetKind) {
+    case "creep_tumor": return "CREEP TUMOR";
+    case "shade": return "SHADE";
+    case "force_field": return "FORCE FIELD";
+    default: return "TOKEN";
+  }
+}
+
+function tokenAreaGlyph(area: BattlefieldAreaV1) {
+  const cx = area.xMilliInches;
+  const cy = area.yMilliInches;
+  const faction = factionStroke(area.sideKey);
+  const renderable = area.geometryRenderable && area.shape
+    && area.widthMilliInches && area.depthMilliInches;
+  const boundaryStyle = {
+    fill: `${faction}1e`,
+    stroke: "#f8fafc",
+    strokeWidth: 90,
+    strokeDasharray: "220 140",
+  };
+  return (
+    <G key={`token:${area.id}`}>
+      {renderable && area.shape === "rectangle" && (
+        <Rect
+          id={`battlefield-token-${area.id}`}
+          x={cx - (area.widthMilliInches! / 2)}
+          y={cy - (area.depthMilliInches! / 2)}
+          width={area.widthMilliInches!}
+          height={area.depthMilliInches!}
+          transform={`rotate(${area.rotationDegrees} ${cx} ${cy})`}
+          {...boundaryStyle}
+        />
+      )}
+      {renderable && area.shape !== "rectangle" && (
+        <Ellipse
+          id={`battlefield-token-${area.id}`}
+          cx={cx}
+          cy={cy}
+          rx={area.widthMilliInches! / 2}
+          ry={area.depthMilliInches! / 2}
+          transform={`rotate(${area.rotationDegrees} ${cx} ${cy})`}
+          {...boundaryStyle}
+        />
+      )}
+      <G id={`battlefield-token-icon-${area.id}`}>
+        {tokenIconGlyph(area, cx, cy)}
+        {areaRingAndLabel(
+          "token",
+          area.id,
+          cx,
+          cy,
+          TOKEN_ICON_RADIUS + 280,
+          area.sideKey,
+          `${tokenIconName(area)} · ${ownershipTag(area.sideKey)}`,
+        )}
+      </G>
+    </G>
+  );
+}
+
+function markerIconSpec(area: BattlefieldAreaV1) {
+  switch (area.assetKind) {
+    case "reserve_deploy_beacon":
+      return { glyph: "beacon", name: "DEPLOY BEACON", tagged: true };
+    case "mass_recall":
+      return { glyph: "recall", name: "MASS RECALL", tagged: true };
+    case "mission_marker_control":
+      return { glyph: "flag", name: "CONTROL", tagged: true };
+    case "mission_objective": {
+      const number = area.label.replace(/[^0-9]/g, "");
+      return {
+        glyph: "objective",
+        name: `OBJECTIVE${number ? ` ${number}` : ""}`,
+        tagged: false,
+      };
+    }
+    default:
+      return null;
+  }
+}
+
+function markerIconGlyph(
+  spec: { glyph: string },
+  area: BattlefieldAreaV1,
+  cx: number,
+  cy: number,
+) {
+  const id = area.id;
+  const r = MARKER_ICON_RADIUS;
+  const faction = factionStroke(area.sideKey);
+  switch (spec.glyph) {
+    case "beacon":
+      return (
+        <G>
+          <Circle cx={cx} cy={cy} r={r * 0.8} fill="none" stroke={faction} strokeWidth={70} strokeDasharray="180 140" />
+          <Rect
+            id={`battlefield-marker-glyph-${id}-reserve_deploy_beacon`}
+            x={cx - r * 0.3}
+            y={cy - r * 0.3}
+            width={r * 0.6}
+            height={r * 0.6}
+            transform={`rotate(45 ${cx} ${cy})`}
+            fill={`${faction}44`}
+            stroke={faction}
+            strokeWidth={110}
+          />
+          <Circle cx={cx} cy={cy} r={r * 0.1} fill={faction} />
+        </G>
+      );
+    case "recall":
+      return (
+        <G>
+          <Circle cx={cx} cy={cy} r={r * 0.72} fill="none" stroke={faction} strokeWidth={80} strokeDasharray="420 200" />
+          <Polyline
+            id={`battlefield-marker-glyph-${id}-mass_recall`}
+            points={`${cx - r * 0.42},${cy + r * 0.05} ${cx},${cy - r * 0.42} ${cx + r * 0.42},${cy + r * 0.05}`}
+            fill="none"
+            stroke={faction}
+            strokeWidth={120}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <Line x1={cx - r * 0.42} y1={cy + r * 0.42} x2={cx + r * 0.42} y2={cy + r * 0.42} stroke={faction} strokeWidth={120} strokeLinecap="round" />
+        </G>
+      );
+    case "flag":
+      return (
+        <G>
+          <Line x1={cx - r * 0.25} y1={cy - r * 0.55} x2={cx - r * 0.25} y2={cy + r * 0.55} stroke={faction} strokeWidth={110} strokeLinecap="round" />
+          <Polygon
+            id={`battlefield-marker-glyph-${id}-mission_marker_control`}
+            points={`${cx - r * 0.25},${cy + r * 0.55} ${cx + r * 0.5},${cy + r * 0.3} ${cx - r * 0.25},${cy + r * 0.05}`}
+            fill={faction}
+          />
+        </G>
+      );
+    case "objective": {
+      const number = area.label.replace(/[^0-9]/g, "") || "?";
+      return (
+        <G>
+          <Circle
+            id={`battlefield-marker-glyph-${id}-mission_objective`}
+            cx={cx}
+            cy={cy}
+            r={r * 0.8}
+            fill="#fbbf2433"
+            stroke="#fbbf24"
+            strokeWidth={120}
+          />
+          <G transform={`translate(${cx} ${cy}) scale(1 -1)`}>
+            <SvgText x={0} y={200} textAnchor="middle" fill="#fde68a" fontSize={560} fontWeight="700">
+              {number}
+            </SvgText>
+          </G>
         </G>
       );
     }
+    default:
+      return null;
+  }
+}
+
+function markerAreaGlyph(area: BattlefieldAreaV1) {
+  const cx = area.xMilliInches;
+  const cy = area.yMilliInches;
+  if (!area.geometryRenderable || !area.shape
+    || !area.widthMilliInches || !area.depthMilliInches) {
+    const spec = markerIconSpec(area);
+    if (!spec) {
+      // Unknown marker without rules geometry: the neutral amber crosshair.
+      return (
+        <G key={`${area.kind}:${area.id}`}>
+          <Circle cx={cx} cy={cy} r={300} fill="#fbbf2422" stroke="#fbbf24" strokeWidth={90} strokeDasharray="140 100" />
+          <Line x1={cx - 210} y1={cy} x2={cx + 210} y2={cy} stroke="#fbbf24" strokeWidth={70} />
+          <Line x1={cx} y1={cy - 210} x2={cx} y2={cy + 210} stroke="#fbbf24" strokeWidth={70} />
+        </G>
+      );
+    }
+    return (
+      <G key={`${area.kind}:${area.id}`}>
+        <G id={`battlefield-marker-icon-${area.id}`}>
+          {markerIconGlyph(spec, area, cx, cy)}
+          {areaRingAndLabel(
+            "marker",
+            area.id,
+            cx,
+            cy,
+            MARKER_ICON_RADIUS + 280,
+            area.sideKey,
+            spec.tagged ? `${spec.name} · ${ownershipTag(area.sideKey)}` : spec.name,
+            spec.tagged ? null : "#fbbf24",
+          )}
+        </G>
+      </G>
+    );
+  }
+  const markerStyle = { fill: "#fbbf2433", stroke: "#fbbf24", strokeWidth: 100 };
+  if (area.shape === "rectangle") {
+    return (
+      <G key={`${area.kind}:${area.id}`}>
+        <Rect
+          id={`battlefield-${area.kind}-${area.id}`}
+          x={cx - (area.widthMilliInches / 2)}
+          y={cy - (area.depthMilliInches / 2)}
+          width={area.widthMilliInches}
+          height={area.depthMilliInches}
+          transform={`rotate(${area.rotationDegrees} ${cx} ${cy})`}
+          {...markerStyle}
+        />
+      </G>
+    );
+  }
+  return (
+    <G key={`${area.kind}:${area.id}`}>
+      <Ellipse
+        id={`battlefield-${area.kind}-${area.id}`}
+        cx={cx}
+        cy={cy}
+        rx={area.widthMilliInches / 2}
+        ry={area.depthMilliInches / 2}
+        transform={`rotate(${area.rotationDegrees} ${cx} ${cy})`}
+        {...markerStyle}
+      />
+    </G>
+  );
+}
+
+function areaGlyph(area: BattlefieldAreaV1) {
+  if (area.kind === "token") return tokenAreaGlyph(area);
+  if (area.kind === "marker") return markerAreaGlyph(area);
+  if (!area.geometryRenderable || !area.shape
+    || !area.widthMilliInches || !area.depthMilliInches) {
     return null;
   }
   const terrainStyle = area.elevationSurface
@@ -145,16 +545,8 @@ function areaGlyph(area: BattlefieldAreaV1) {
       : area.terrainSize === 1
         ? { fill: "#7e22ce99", stroke: "#e9d5ff", strokeDasharray: "180 120" }
         : { fill: "#475569cc", stroke: "#e2e8f0", strokeDasharray: undefined };
-  const common = area.kind === "terrain"
-    ? { ...terrainStyle, strokeWidth: 150 }
-    : {
-        fill: area.kind === "marker" ? "#fbbf2433" : "#22d3ee33",
-        stroke: area.kind === "marker" ? "#fbbf24" : "#22d3ee",
-        strokeWidth: 100,
-      };
-  const terrainLabel = area.kind === "terrain"
-    ? `${area.label} · S${area.terrainSize ?? "?"}${area.elevationSurface ? " · HIGH" : ""}`
-    : null;
+  const common = { ...terrainStyle, strokeWidth: 150 };
+  const terrainLabel = `${area.label} · S${area.terrainSize ?? "?"}${area.elevationSurface ? " · HIGH" : ""}`;
   if (area.shape === "rectangle") {
     return (
       <G key={`${area.kind}:${area.id}`}>
@@ -167,13 +559,11 @@ function areaGlyph(area: BattlefieldAreaV1) {
           transform={`rotate(${area.rotationDegrees} ${area.xMilliInches} ${area.yMilliInches})`}
           {...common}
         />
-        {terrainLabel && (
-          <G transform={`translate(${area.xMilliInches} ${area.yMilliInches}) scale(1 -1)`}>
-            <SvgText x={0} y={90} textAnchor="middle" fill="#ffffff" stroke="#020617" strokeWidth={35} fontSize={420} fontWeight="700">
-              {terrainLabel}
-            </SvgText>
-          </G>
-        )}
+        <G transform={`translate(${area.xMilliInches} ${area.yMilliInches}) scale(1 -1)`}>
+          <SvgText x={0} y={90} textAnchor="middle" fill="#ffffff" stroke="#020617" strokeWidth={35} fontSize={420} fontWeight="700">
+            {terrainLabel}
+          </SvgText>
+        </G>
       </G>
     );
   }
@@ -188,13 +578,11 @@ function areaGlyph(area: BattlefieldAreaV1) {
         transform={`rotate(${area.rotationDegrees} ${area.xMilliInches} ${area.yMilliInches})`}
         {...common}
       />
-      {terrainLabel && (
-        <G transform={`translate(${area.xMilliInches} ${area.yMilliInches}) scale(1 -1)`}>
-          <SvgText x={0} y={90} textAnchor="middle" fill="#ffffff" stroke="#020617" strokeWidth={35} fontSize={420} fontWeight="700">
-            {terrainLabel}
-          </SvgText>
-        </G>
-      )}
+      <G transform={`translate(${area.xMilliInches} ${area.yMilliInches}) scale(1 -1)`}>
+        <SvgText x={0} y={90} textAnchor="middle" fill="#ffffff" stroke="#020617" strokeWidth={35} fontSize={420} fontWeight="700">
+          {terrainLabel}
+        </SvgText>
+      </G>
     </G>
   );
 }
@@ -1600,6 +1988,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
             <Text style={styles.legendText}>{zh ? "红：P2" : "Red: P2"}</Text>
             <Text style={styles.legendText}>{zh ? "灰虚线：草稿" : "Gray dash: draft"}</Text>
             <Text style={styles.legendText}>{zh ? "青：密封 Preview" : "Cyan: sealed Preview"}</Text>
+            <Text style={styles.legendText}>{zh ? "Token 图标环：P1 蓝 / P2 红 / 灰=归属未知；白虚线=真实底盘" : "Token icon ring: blue P1 / red P2 / gray unknown owner; white dash = true base"}</Text>
             <Text style={styles.legendText}>{zh ? "威胁参考默认关闭，仅显示投影中的印刷射程" : "Threat reference defaults off; projected printed range only"}</Text>
           </View>
 

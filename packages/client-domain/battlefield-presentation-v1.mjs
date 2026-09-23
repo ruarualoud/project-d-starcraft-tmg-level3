@@ -171,7 +171,29 @@ function statusLabels(piece, model) {
     return values.map((value) => text(record(value)?.id ?? record(value)?.effect ?? value))
         .filter(Boolean);
 }
-function areaFrom(value, index, kind, diagnostics) {
+function ownershipFrom(value, id, context) {
+    // Faction ownership is presentation-only context: it never changes the
+    // rules footprint and is resolved fail-closed. Priority: the authoritative
+    // asset binding (present in unfiltered projections), the rules-declared
+    // side on the marker row itself, then the creating piece's side. The
+    // browser viewer projection filters bindings out, so the creator-piece
+    // path is what production rooms actually resolve through.
+    const binding = context.bindingsByAssetId.get(id) || null;
+    const bindingSide = text(binding?.sideKey);
+    if (binding && bindingSide) {
+        return { sideKey: bindingSide, ownershipResolvedBy: "asset_binding", binding };
+    }
+    const declaredSide = text(value.sideKey);
+    if (declaredSide) {
+        return { sideKey: declaredSide, ownershipResolvedBy: "declared_side", binding };
+    }
+    const creatorSide = context.sideByPieceId.get(text(value.createdByPieceId));
+    if (creatorSide) {
+        return { sideKey: creatorSide, ownershipResolvedBy: "creator_piece", binding };
+    }
+    return { sideKey: null, ownershipResolvedBy: null, binding };
+}
+function areaFrom(value, index, kind, diagnostics, context) {
     if (value.isRemoved === true || value.isDestroyed === true)
         return null;
     const id = text(value.id)
@@ -221,15 +243,36 @@ function areaFrom(value, index, kind, diagnostics) {
         diagnostics.push(`${kind}:${id}:geometry_unknown_fail_closed`);
     if (!point)
         return null;
+    const ownership = kind === "terrain"
+        ? { sideKey: null, ownershipResolvedBy: null, binding: null }
+        : ownershipFrom(value, id, context);
+    const assetKind = kind === "token"
+        ? text(value.tokenKind) || text(ownership.binding?.assetKind) || null
+        : kind === "marker"
+            ? text(value.markerRole) || text(value.markerKind)
+                || (safeInteger(value.number) !== null ? "mission_objective" : null)
+            : null;
+    // Tokens are always created by an owning side in production, and faction
+    // markers exist to show an owner; an unresolvable owner is therefore
+    // reported honestly instead of being painted with a friendly colour.
+    if (kind === "token" && !ownership.sideKey)
+        diagnostics.push(`${kind}:${id}:ownership_unknown`);
+    if (kind === "marker" && !ownership.sideKey
+        && (text(value.markerKind) === "faction_indicator" || text(value.markerRole)))
+        diagnostics.push(`${kind}:${id}:ownership_unknown`);
     return {
         id,
         kind,
         label: text(value.name)
             || text(value.label)
+            || (safeInteger(value.number) !== null ? `objective ${value.number}` : "")
             || text(value.tokenKind)
             || text(value.markerRole)
             || text(value.markerKind)
             || id,
+        assetKind,
+        sideKey: ownership.sideKey,
+        ownershipResolvedBy: ownership.ownershipResolvedBy,
         ...point,
         shape,
         widthMilliInches: width,
@@ -416,11 +459,13 @@ export function projectStarcraftTmgBattlefieldPresentationV1(input) {
         diagnostics.push("board:missing_using_display_default_54x36");
     const models = [];
     const unitAnchors = [];
+    const sideByPieceId = new Map();
     for (const [pieceIndex, piece] of rows(state?.pieces).entries()) {
         const pieceId = text(piece.id) || `piece-${pieceIndex + 1}`;
         const unitId = text(piece.unitId) || null;
         const label = text(piece.name) || text(piece.unitName) || pieceId;
         const sideKey = text(piece.sideKey) || "unknown_side";
+        sideByPieceId.set(pieceId, sideKey);
         const weaponRangeReferences = projectedWeaponRangeReferences(piece);
         const maxProjectedWeaponRangeMilliInches = weaponRangeReferences.reduce((maximum, weapon) => (
             Math.max(maximum, weapon.projectedRangeMilliInches ?? 0)
@@ -504,8 +549,12 @@ export function projectStarcraftTmgBattlefieldPresentationV1(input) {
         });
         diagnostics.push(`unit_anchor:${pieceId}:model_coordinates_unavailable`);
     }
+    const bindingsByAssetId = new Map(rows(state?.officialBattlefieldAssetBindings)
+        .map((entry) => [text(entry.assetId), entry])
+        .filter((entry) => Boolean(entry[0])));
+    const areaContext = { bindingsByAssetId, sideByPieceId };
     const areas = (value, kind) => rows(value)
-        .map((entry, index) => areaFrom(entry, index, kind, diagnostics))
+        .map((entry, index) => areaFrom(entry, index, kind, diagnostics, areaContext))
         .filter((entry) => Boolean(entry));
     const finiteActions = rows(legalSpace?.finiteActions).map((entry) => {
         const action = record(entry.action) || {};
