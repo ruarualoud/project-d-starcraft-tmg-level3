@@ -597,3 +597,158 @@ reportHash `83d2948bfc91dfbe72f54555029e0919723cb1b1ac4d4b06a360efb1b4f9fa10`。
 门禁无相关变更未重跑。后端、Rules、Authority、房间、Provider、记忆、
 数据与动作契约零改动；0 Provider 调用 / ¥0；UI 不计算任何游戏真值、
 不从像素反推射程、未知不画零；trainingTruth 始终为 false。
+
+## 11. Reopen 2026-09-23 (third session) — product design before implementation (v2 redesign)
+
+Reopen mandate (project owner): the old screenshots stand only as defect
+evidence, not product acceptance. Phase 1 = research + audit + a short product
+design with an interaction-state table; phase 2 = implement the redesign to
+that design. No backend interface or rules truth changes; every rendering
+continues to consume only the existing client-domain projections.
+
+### 11.1 External research — how StarCraft and mature RTS titles show range/threat
+
+First-party and community-primary findings:
+
+1. **Contextual, one-unit-at-a-time.** StarCraft II shows a range circle only
+   in a narrow context: sieging a Siege Tank draws its range ring; Blizzard
+   patch 4.2.0 "Fenix's Disruptors now have a max range indicator **when
+   selected**"; patch 5.0.0 "weapon range indicator **when hovering over the
+   command card button**"; patch 4.0/3.17.1 add range indicators **while
+   mousing over / casting** an ability
+   ([news.blizzard.com 4.2.0](https://news.blizzard.com/en-us/article/21534738/starcraft-ii-4-2-0-patch-notes),
+   [version history 5.0.0](https://starcraft.fandom.com/wiki/StarCraft_II_version_history/Patch_5.0.0),
+   [Arqade range display](https://gaming.stackexchange.com/questions/9966/is-there-a-way-to-visually-display-a-units-range)).
+   No first-party StarCraft mode draws the whole army's ranges at once.
+2. **Thin hollow rings, never stacked fills.** SC2 range actors render as thin
+   line circles ([SC2 editor range actors](https://s2editor-guides.readthedocs.io/New_Tutorials/04_Data_Editor/062_Range_Actors/));
+   terrain and units stay fully visible inside the ring.
+3. **Global layers are opt-in settings, default off.** Age of Empires added
+   building range indicators (own and enemy) as an explicit option
+   ([Age of Empires forum](https://forums.ageofempires.com/t/building-range-indicators-now-in-game/125001)).
+4. **One semantic per display.** Sight range, weapon range and cast range are
+   separate, individually triggered displays — never composited into one wash.
+
+Design principles adopted for this desktop tabletop (44×36 in measurement
+game, so range truth matters more than in an RTS):
+
+- **P1 contextual & sparse**: the primary display follows the single selected
+  unit; anything army-wide is an advanced, default-off layer.
+- **P2 wireframe first**: threat is drawn as stroke rings + edge glow + sparse
+  dash texture; no highlight fills over map or models, at any stack depth.
+- **P3 one semantic at a time**, with explicit multi-model semantics
+  (per-model / unit envelope / contributing models) instead of implicit
+  stacking.
+- **P4 precision honesty**: exact = solid, advisory = dashed, unknown =
+  dotted; unknown is stated in text, never drawn as zero; charge d6 is never
+  pre-rolled.
+- **P5 hard clip**: every threat glyph is clipped to the battlefield drawing
+  rect — nothing may enter toolbars, side panels or page background.
+- **P6 zero obstruction**: overlays never intercept pointer input and never
+  cover health, damage-allocation, Deploy/reserves, Actions or the adjutant,
+  on desktop or narrow.
+- **P7 legible aggregation**: overlap intensity is read from edge emphasis
+  (ring weight/opacity/glow), not from cumulative fill opacity.
+
+### 11.2 Audit — current product vs the six mandated repairs
+
+Space-relationship audit (code state at `eaafc83`, verified against the old
+evidence set in `build/.../browser-evidence/`):
+
+- **Battlefield drawing area**: `boardFrame` (`overflow: hidden`) hosts the
+  SVG; the board world rect is `0,0 → width×height milli-inches`. A
+  `battlefield-threat-board-clip-v1` ClipPath already wraps the overlay group
+  (added in the 9.x follow-up) — clipping exists in code but must be
+  re-proven per-state at pixel level after the redesign.
+- **Occlusion (Critical, confirmed by old screenshots 06/07)**: fills render
+  in a `opacity 0.55` group with per-region `fillOpacity` 0.18–0.30; friendly
+  union stacks 40 and enemy union 51 translucent fills into a near-opaque wash
+  that hides map art and model glyphs. Violates repair 2.
+- **Single-unit focus (missing)**: no one-click "only this unit" view; union
+  layers and the envelope can only be toggled one by one. The three multi-model
+  semantics (per-model ranges / unit combined envelope / currently
+  contributing attack models) exist only as raw text lists in the read panel.
+  Violates repair 3.
+- **Advanced layers (partially)**: friendly/enemy unions are independent
+  toggles, default off (satisfies half of repair 4), but they sit unlabelled
+  as "advanced" and the one-to-many / many-to-one prediction exists only as a
+  panel card — there is no board layer for predicted relations.
+- **Mode/precision consistency (partially)**: stationary / move+fire / charge
+  modes exist and dash patterns encode exact/advisory/unknown; charge d6 is
+  never rolled. Gap: melee engagement and damage abilities have no honest
+  board state line (the projection publishes weapons + charge envelope only);
+  the UI must say so instead of staying silent. Repair 5.
+- **Responsive co-existence (mostly)**: desktop = board left + 360px read
+  panel right; narrow = board first inside the first viewport, tabs below;
+  adjutant is a 44×44 FAB. Health (Unit panel), Deploy/reserves (Battle-status
+  panel), Actions and the adjutant are structurally outside the board, but the
+  redesign must re-prove hit-geometry while all layers are on. Repair 6.
+- **Data available for the new semantics (read-only contracts)**:
+  `threat.perUnit[].weapons[].stationaryRegions/moveThenAttackRegions[]` carry
+  per-`modelId` circles; `threat.relationships[]` carries per-target
+  `stationaryWeaponIds`/`moveThenFireWeaponIds`/`chargeCandidate`;
+  `scene.unitAnchors[]` and `scene.models[]` carry projected base positions.
+  "Contributing models" for a mode = models that own a projected region for
+  that mode (a filter over existing projection rows, not new truth).
+
+### 11.3 Interaction state table (v2)
+
+| # | State | Values | Default | Control (≤2 interactions) |
+| --- | --- | --- | --- | --- |
+| S1 | Master threat switch | off / on | **off** | Display-layers "Show/Hide threat" |
+| S2 | Selected-unit envelope mode | off / stationary / move+fire / charge | stationary (armed when S1 on) | envelope chip row (single-choice, tap active to clear) |
+| S3 | Focus solo ("只看该单位") | off / on | off | one button beside S2; when on, S5 layers are masked & disabled |
+| S4 | Envelope semantics (multi-model units) | per-model / unit envelope / contributing models | per-model | three-chip single-choice, enabled when S2 on |
+| S5 | Advanced layers | friendly union / enemy union / predicted relations (1→many, many→1) | **all off** | labelled "advanced layers" group, independent toggles |
+| S6 | Weapon filter | all / one weapon | all | read-panel weapon chips (unchanged) |
+| S7 | Precision per region | exact solid / advisory dashed / unknown dotted | from projection | not a control; legend + honesty text |
+| S8 | Hide all threat | — | — | first control of the S5 group, one action |
+
+Rendering rules bound to the table:
+
+- R1: every glyph from S2/S4/S5 renders **stroke-only** (thin ring + outer
+  glow + sparse dash texture; `fill="none"` everywhere); overlap intensity
+  scales ring opacity/weight/glow, never fill.
+- R2: all glyphs live inside `battlefield-threat-board-clip-v1`;
+  `pointerEvents="none"` on every overlay element.
+- R3: S4 semantics are presentation filters/groupings over the same projected
+  regions: per-model = one ring set per modelId; unit envelope = same regions
+  merged into one uniform band style; contributing = bright rings for models
+  owning a region in the current mode + muted markers on projected
+  non-contributing models of the unit (positions from `scene.models`).
+- R4: S5 predicted-relations = spokes between projected base positions of the
+  selected unit and each relationship counterparty, styled by strongest
+  reachability class (stationary cyan solid / move+fire dashed / charge amber
+  / unknown dotted gray); distances stay in the panel receipts — no spoke
+  implies legality.
+- R5: when S2 selects a mode whose projection is silent for the unit (melee
+  beyond the charge envelope, damage abilities), the board shows the honesty
+  line "ability/melee threat not projected; not zero" instead of nothing.
+- R6: desktop and narrow keep Unit (health), damage-allocation honesty row,
+  Battle-status (Deploy/reserves), Actions and the adjutant FAB hit-testable
+  while every layer is on.
+
+### 11.4 Numbered v2 implementation plan (one scoped commit each)
+
+- **V2-SS1 (this doc)**: design + interaction state table; no code change.
+- **V2-SS2 · wireframe rendering + strict clip proof** (`threat-overlay-v1.tsx`,
+  workspace): remove the fill group; ring+glow+texture rendering bound to
+  overlap weight; keep ids/legend; envelope semantics S4 and focus solo S3;
+  predicted-relations spoke layer S5; honesty line R5; controls regrouped per
+  the state table in workspace + read panel.
+- **V2-SS3 · real-browser v2 acceptance** (verifier script): default run
+  becomes the v2 journey — per-state outside-board pixel scans (repair 1),
+  model-legibility + map-texture preservation pixel diffs (repair 2), focus +
+  three-semantics DOM/pixel assertions (repair 3), advanced-layers default-off
+  and independence (repair 4), precision dash + honesty states (repair 5),
+  desktop+narrow hit-geometry for Unit/Actions/Deploy/Status/adjutant with all
+  layers on (repair 6); desktop 1500×1050 and narrow 390×844 screenshot sets
+  with sha256 + machine-readable report; the old screenshots are referenced as
+  the "before" defect evidence only. Legacy modes stay behind flags and are
+  documented as superseded, not rerun.
+- **V2-SS4 · closure**: extend this doc with before/after index, receipts,
+  Chinese report; update `CURRENT_WORK.md`.
+
+Verification policy for the reopen: only the two manifest gates, each once
+after the final relevant change; one repair rerun per concrete failure; stop
+after three non-converging rounds. Only Critical/High findings block.
