@@ -1766,8 +1766,9 @@ async function mainV2() {
 
     await narrowPage.getByRole("button", { name: /· player1/u }).first().click();
     // Envelope is armed stationary by default; clicking the chip would clear
-    // it. Assert the default state directly.
-    await waitBody(narrowPage, "Threat layer: Stationary fire", 30_000);
+    // it. Assert the default state directly. The legend title is plural
+    // ("Threat layers:") whenever a union layer renders alongside.
+    await waitBody(narrowPage, ["Threat layer: Stationary fire", "Threat layers: Stationary fire"], 30_000);
     const narrowStationaryRadius = Number(await threatCircles(narrowPage).first()
       .getAttribute("r"));
     await assertWireframeOnly(narrowPage, "NARROW_STATIONARY");
@@ -1775,7 +1776,7 @@ async function mainV2() {
     checks.push({ id: "narrow_stationary_wireframe", passed: true });
 
     await narrowStrip.getByRole("button", { name: "Move + fire", exact: true }).click();
-    await waitBody(narrowPage, "Threat layer: Move + fire", 30_000);
+    await waitBody(narrowPage, ["Threat layer: Move + fire", "Threat layers: Move + fire"], 30_000);
     const narrowMoveRadius = Number(await threatCircles(narrowPage).first()
       .getAttribute("r"));
     ensure(Number.isFinite(narrowMoveRadius)
@@ -1787,7 +1788,7 @@ async function mainV2() {
     checks.push({ id: "narrow_move_fire_wireframe_clip_legibility", passed: true });
 
     await narrowStrip.getByRole("button", { name: "Charge", exact: true }).click();
-    await waitBody(narrowPage, "Threat layer: Charge", 30_000);
+    await waitBody(narrowPage, ["Threat layer: Charge", "Threat layers: Charge"], 30_000);
     ensure(await threatCircles(narrowPage).count() > 0, "NARROW_CHARGE_EMPTY");
     await captureV2(narrowPage, "v2-15-narrow-charge.png", artifacts);
     checks.push({ id: "narrow_charge_wireframe", passed: true });
