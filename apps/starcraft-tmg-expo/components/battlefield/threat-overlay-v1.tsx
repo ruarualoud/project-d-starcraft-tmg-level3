@@ -167,17 +167,20 @@ export function ThreatOverlayLayer({
   idPrefix = "battlefield-authoritative-threat",
   glowIdPrefix = "battlefield-threat-outline-v1",
   semantics = "per_model",
+  glow = true,
 }: {
   regions: ReadonlyArray<ThreatOverlayRegionV1>;
   idPrefix?: string;
   glowIdPrefix?: string;
   semantics?: ThreatEnvelopeSemanticsV1;
+  glow?: boolean;
 }) {
   const weights = projectThreatOverlapWeightsV1(regions);
   const envelopeBand = semantics === "unit_envelope";
   const contributing = semantics === "contributing_models";
   return (
     <G pointerEvents="none">
+      {glow ? (
       <G pointerEvents="none">
         {regions.map((region, index) => {
           const cx = Number(region.centerXMilliInches);
@@ -207,6 +210,7 @@ export function ThreatOverlayLayer({
           );
         })}
       </G>
+      ) : null}
       <G pointerEvents="none">
         {regions.map((region, index) => {
           const cx = Number(region.centerXMilliInches);

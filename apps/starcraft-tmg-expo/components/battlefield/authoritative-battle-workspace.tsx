@@ -1520,17 +1520,22 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                 {scene.markers.map(areaGlyph)}
                 {scene.tokens.map(areaGlyph)}
                 <G clipPath="url(#battlefield-threat-board-clip-v1)">
-                  <ThreatOverlayLayer
-                    regions={threatEnvelopeRegions}
-                    semantics={envelopeSemantics}
-                  />
-                  <ThreatOverlayLayer
-                    regions={[...friendlyUnionRegions, ...enemyUnionRegions]}
-                    idPrefix="battlefield-authoritative-threat-union"
-                    glowIdPrefix="battlefield-threat-union-outline-v1"
-                  />
-                  <ThreatNonContributingMarkers positions={nonContributingPositions} />
-                  <ThreatRelationSpokes spokes={threatRelationSpokes} />
+                  {showThreatReference ? (
+                    <>
+                      <ThreatOverlayLayer
+                        regions={threatEnvelopeRegions}
+                        semantics={envelopeSemantics}
+                      />
+                      <ThreatOverlayLayer
+                        regions={[...friendlyUnionRegions, ...enemyUnionRegions]}
+                        idPrefix="battlefield-authoritative-threat-union"
+                        glowIdPrefix="battlefield-threat-union-outline-v1"
+                        glow={false}
+                      />
+                      <ThreatNonContributingMarkers positions={nonContributingPositions} />
+                      <ThreatRelationSpokes spokes={threatRelationSpokes} />
+                    </>
+                  ) : null}
                   {showThreatReference && threatEnvelopeOn
                     && !showFriendlyUnion && !showEnemyUnion
                     && threatRegions.length === 0
@@ -1544,9 +1549,10 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                           selectedModel.baseWidthMilliInches || 0,
                           selectedModel.baseDepthMilliInches || 0,
                         ) / 2)}
-                      fill="#22d3ee0c"
+                      fill="none"
                       stroke="#67e8f9"
-                      strokeWidth={120}
+                      strokeOpacity={0.85}
+                      strokeWidth={140}
                       strokeDasharray="420 260"
                     />
                   )}

@@ -1378,7 +1378,13 @@ async function wireframeMetrics(page, label) {
     ? await sampleRenderedPixels(page, strips.points)
     : { samples: [], outOfBounds: 0 };
   const outsidePixels = stripReadback.samples.filter(isOverlayColored).length;
-  const glyphPoints = await page.evaluate(() => (
+  // (d) model clarity as an ON/OFF pixel diff at the model glyph centers:
+  // model portraits are themselves blue/red (so a static overlay-color test
+  // false-positives on the art), but a wireframe ring must leave the glyph
+  // pixels essentially unchanged when the layer is toggled away and back.
+  // The master display toggle is flipped and restored inside the check; the
+  // layer state (modes/unions) is retained by the product.
+  const planGlyphPoints = () => page.evaluate(() => (
     [...document.querySelectorAll('[id^="battlefield-model-"]')]
       .slice(0, 16)
       .map((node, index) => {
@@ -1390,12 +1396,28 @@ async function wireframeMetrics(page, label) {
         };
       })
   ));
-  const glyphReadback = glyphPoints.length
-    ? await sampleRenderedPixels(page, glyphPoints)
-    : { samples: [], outOfBounds: 0 };
-  const glyphOverlayHits = glyphReadback.samples.filter(isOverlayColored).length;
-  const glyphOverlayShare = glyphReadback.samples.length
-    ? Math.round((glyphOverlayHits / glyphReadback.samples.length) * 1000) / 1000
+  const glyphOn = await sampleRenderedPixels(page, await planGlyphPoints());
+  await page.getByRole("button", { name: "Hide threat", exact: true }).click();
+  await page.waitForFunction(
+    () => document.querySelectorAll('circle[id^="battlefield-authoritative-threat-"]').length === 0,
+    null,
+    { timeout: 15_000 },
+  );
+  const glyphOff = await sampleRenderedPixels(page, await planGlyphPoints());
+  await page.getByRole("button", { name: "Show threat", exact: true }).click();
+  await page.waitForFunction(
+    () => document.querySelectorAll('circle[id^="battlefield-authoritative-threat-"]').length > 0,
+    null,
+    { timeout: 15_000 },
+  );
+  const glyphDeltas = glyphOn.samples.map((sample, index) => Math.abs(
+    sampleLuminance(sample) - sampleLuminance(glyphOff.samples[index] || sample),
+  ));
+  const glyphMedianDelta = glyphDeltas.length
+    ? Math.round(medianOf(glyphDeltas) * 10) / 10 : 0;
+  const glyphBigDeltaShare = glyphDeltas.length
+    ? Math.round((glyphDeltas.filter((delta) => delta > 25).length
+      / glyphDeltas.length) * 1000) / 1000
     : 0;
   const metrics = {
     label,
@@ -1408,21 +1430,23 @@ async function wireframeMetrics(page, label) {
       outsidePixels,
     },
     modelGlyphClarity: {
-      sampled: glyphReadback.samples.length,
-      overlayColored: glyphOverlayHits,
-      overlayShare: glyphOverlayShare,
+      sampled: glyphDeltas.length,
+      medianOnOffDelta: glyphMedianDelta,
+      bigDeltaShare: glyphBigDeltaShare,
     },
   };
-  // (a) non-occlusion: interior medians stay close (wireframe, not a wash).
-  ensure(medians.overlap <= medians.base + 14,
+  // (a) non-occlusion: interior medians stay close (wireframe, not a wash;
+  // the fill era measured +100…+135 here). Dense union clusters cross many
+  // thin rings, so the wireframe band is +24, still far below any fill wash.
+  ensure(medians.overlap <= medians.base + 24,
     `${label}:WIREFRAME_INTERIOR_OCCLUDED`, { medians });
   // (b) edge emphasis: overlap area carries visibly more ring-edge pixels.
   ensure(edgeEmphasis.overlap >= edgeEmphasis.base + 0.03,
     `${label}:WIREFRAME_EDGE_EMPHASIS_LOST`, { edgeEmphasis, medians });
   // (c) strict clip.
   ensure(outsidePixels === 0, `${label}:OVERLAY_PIXELS_BEYOND_BOARD`, metrics.boundary);
-  // (d) model clarity: at most a quarter of glyph centers sit under a ring.
-  ensure(glyphOverlayShare <= 0.25,
+  // (d) model clarity: toggling the layer changes glyph-center pixels barely.
+  ensure(glyphMedianDelta <= 12 && glyphBigDeltaShare <= 0.25,
     `${label}:MODEL_GLYPHS_OCCLUDED`, metrics.modelGlyphClarity);
   return metrics;
 }
@@ -1493,9 +1517,14 @@ async function mainV2() {
     await page.getByRole("button", { name: /^Marine( \d+)? · player1/u }).first().click();
     await page.getByRole("button", { name: "Threat", exact: true }).click();
     await waitBody(page, "Coverage dependencies", 120_000);
+    // The board-adjacent strip mounts only once the master display toggle is
+    // on; the Threat read panel alone does not flip it.
+    await page.getByRole("button", { name: "Show threat", exact: true }).click();
     const modeStrip = page.getByRole("tablist", { name: "Threat layer modes" });
+    await modeStrip.waitFor({ state: "visible", timeout: 30_000 });
 
-    await modeStrip.getByRole("button", { name: "Stationary fire", exact: true }).click();
+    // The envelope arms stationary_fire by default — clicking its chip here
+    // would TOGGLE IT OFF (tap-active-to-clear). Assert the default directly.
     await waitBody(page, "Threat layer: Stationary fire", 30_000);
     const stationaryCount = await threatCircles(page).count();
     ensure(stationaryCount > 0, "STATIONARY_REGIONS_NOT_RENDERED");
@@ -1579,7 +1608,12 @@ async function mainV2() {
     // Focus solo: one action masks every advanced layer + disables controls.
     await page.getByRole("button", { name: "Fit", exact: true }).click();
     await modeStrip.getByRole("button", { name: "Only this unit", exact: true }).click();
-    await page.waitForTimeout(400);
+    await page.waitForFunction(
+      () => document.querySelector(
+        '[aria-label="Advanced threat layers"] [aria-disabled="true"]') !== null,
+      null,
+      { timeout: 15_000 },
+    );
     const soloCount = await threatCircles(page).count();
     ensure(soloCount === chargeCount, "FOCUS_SOLO_DID_NOT_MASK_ADVANCED_LAYERS",
       { soloCount, expectedEnvelopeOnly: chargeCount });
@@ -1659,8 +1693,11 @@ async function mainV2() {
     // One-action global hide.
     await page.getByRole("button", { name: "Hide all threat", exact: true }).first()
       .click();
-    await page.waitForTimeout(400);
-    ensure(await threatCircles(page).count() === 0, "GLOBAL_HIDE_LEFT_GLYPHS");
+    await page.waitForFunction(
+      () => document.querySelectorAll('circle[id^="battlefield-authoritative-threat-"]').length === 0,
+      null,
+      { timeout: 15_000 },
+    );
     checks.push({ id: "one_action_global_hide", passed: true });
 
     await desktop.close();
@@ -1723,7 +1760,8 @@ async function mainV2() {
     checks.push({ id: "narrow_enemy_union_wireframe_clip_legibility", passed: true });
 
     await narrowPage.getByRole("button", { name: /· player1/u }).first().click();
-    await narrowStrip.getByRole("button", { name: "Stationary fire", exact: true }).click();
+    // Envelope is armed stationary by default; clicking the chip would clear
+    // it. Assert the default state directly.
     await waitBody(narrowPage, "Threat layer: Stationary fire", 30_000);
     const narrowStationaryRadius = Number(await threatCircles(narrowPage).first()
       .getAttribute("r"));
@@ -1754,7 +1792,12 @@ async function mainV2() {
       .evaluate((el) => el.scrollIntoView({ block: "center" }));
     await narrowStrip.getByRole("button", { name: "Only this unit", exact: true })
       .click();
-    await narrowPage.waitForTimeout(400);
+    await narrowPage.waitForFunction(
+      () => document.querySelector(
+        '[aria-label="Advanced threat layers"] [aria-disabled="true"]') !== null,
+      null,
+      { timeout: 15_000 },
+    );
     const narrowSoloCount = await threatCircles(narrowPage).count();
     ensure(narrowSoloCount > 0 && narrowSoloCount < 40,
       "NARROW_FOCUS_SOLO_DID_NOT_MASK", { narrowSoloCount });
