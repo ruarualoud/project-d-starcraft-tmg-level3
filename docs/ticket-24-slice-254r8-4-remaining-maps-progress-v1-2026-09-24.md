@@ -65,4 +65,13 @@
 - 未解决项:台缘破口坐标 ±16 容差(pending overlay review);岩桥若实为台面延伸应并入台地(当前以坡道连接器表达,备择已记)。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/destination/`;门禁 PASS 5/5、0 浏览器错误。
 
+## 图 9/20 — Heartbreak Ridge(sc1_heartbreak_ridge_2_2_v1,Skirmish 36×36)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/heartbreak-ridge-{semantic-geometry-v2,art-partition-v1}.mjs`(22 区域,bindingHash `53edff7f…`)。
+- 内容:X 形卵石主脊两臂(可站高台+崖线+脊端渐坡坡道)、6 个角/缘白岩环(巨石墙 impassable_structure,非高台——内切栅格无法容纳窄环台面,如实改判)、7 条暗蓝绿植被带(grass_sight)、蓝晶点排除。
+- 语义改判记录:角/缘白岩环初判高台,内切覆盖率 0.51 低于下限(0.55),对照原图其为地面上的巨石环墙而非台地,改判结构并记录。
+- 五底盘诊断与公平性见 gate 报告。
+- 未解决项:脊端若实为闭合岩壁,对应坡道应删除(叠加图 pending review);西南臂内暗色孔洞为实测暗斑保留。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/heartbreak-ridge/`;门禁 PASS 5/5、0 浏览器错误。
+
 (后续图按完成顺序追加。)

@@ -120,8 +120,10 @@ function dilateRing(ring, amountNorm) {
   return ring.map(([x, y]) => {
     const dx = x - cx; const dy = y - cy;
     const len = Math.hypot(dx, dy) || 1;
-    return [Math.round((x + (dx / len) * amountNorm) * 2) / 2,
-      Math.round((y + (dy / len) * amountNorm) * 2) / 2];
+    return [Math.max(0, Math.min(1000,
+        Math.round((x + (dx / len) * amountNorm) * 2) / 2)),
+      Math.max(0, Math.min(1000,
+        Math.round((y + (dy / len) * amountNorm) * 2) / 2))];
   });
 }
 
