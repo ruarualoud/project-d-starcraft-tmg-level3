@@ -263,7 +263,8 @@ function segmentIntersectsRectMilli(a, b, rect) {
 
 // ── Ramp connector → Rules access point ───────────────────────────────────
 
-function compileAccessPoint(ramp, linkedCells, binding) {
+function compileAccessPoint(ramp, linkedCells, binding, blockingCells = null,
+  impassableCells = null) {
   const scaleX = (binding.battlefield.widthInches * 1000)
     / binding.normalizedSpace.width;
   const scaleY = (binding.battlefield.heightInches * 1000)
@@ -305,7 +306,7 @@ function compileAccessPoint(ramp, linkedCells, binding) {
   if (reachMilli > linkageBoundMilli) {
     fail("SEMANTIC_RULES_RAMP_DISCONNECTED", ramp.regionId);
   }
-  const approachOutside = {
+  let approachOutside = {
     xMilliInches: Math.max(0, Math.min(widthMilliBoard,
       groundEnd.xMilliInches + Math.round((groundEnd.xMilliInches
         - highEnd.xMilliInches) * 2))),
@@ -313,11 +314,46 @@ function compileAccessPoint(ramp, linkedCells, binding) {
       groundEnd.yMilliInches + Math.round((groundEnd.yMilliInches
         - highEnd.yMilliInches) * 2))),
   };
+  // Open-ground snap (2026-09-25, Python review): the blind ×2 extrapolation
+  // can land inside an impassable body or make the approach segment cross
+  // one when the ramp's ground side faces a narrow dry strip (Python SE ramp:
+  // the extrapolated ray goes west into the south-centre water while dry
+  // ground continues along the strip, verified on the art). In that case
+  // search the eight compass directions around the ramp mouth for a point
+  // that is open-standing AND whose segment to the ramp's high end crosses no
+  // impassable cell; keep the extrapolated point only when nothing works, so
+  // a genuinely waterlocked ramp still fails the audit closed. Previously
+  // passing ramps have dry straight approaches and are unaffected.
+  if (blockingCells && impassableCells) {
+    const openStanding = (p) => !blockingCells.some((cell) => (
+      pointInsideCell(p.xMilliInches, p.yMilliInches, cell)));
+    const crosses = (a, b) => impassableCells.some((cell) => (
+      segmentIntersectsRectMilli(a, b, cell)));
+    if (!openStanding(approachOutside) || crosses(approachOutside, highEnd)) {
+      const lengthMilli = Math.max(1000, Math.round(Math.hypot(
+        groundEnd.xMilliInches - highEnd.xMilliInches,
+        groundEnd.yMilliInches - highEnd.yMilliInches) * 2));
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1],
+        [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+        const candidate = {
+          xMilliInches: Math.max(0, Math.min(widthMilliBoard,
+            groundEnd.xMilliInches + dx * lengthMilli)),
+          yMilliInches: Math.max(0, Math.min(heightMilliBoard,
+            groundEnd.yMilliInches + dy * lengthMilli)),
+        };
+        if (openStanding(candidate) && !crosses(candidate, highEnd)) {
+          approachOutside = candidate;
+          break;
+        }
+      }
+    }
+  }
   return {
     accessPointId: `semantic:${ramp.regionId}`,
     role: "ramp",
     sourceRampRegionId: ramp.regionId,
     footprint,
+    gateWidthMilliInches: widthMilli,
     connects: ["ground", "high"],
     linkDistanceMilliInches: Math.round(reachMilli),
     groundApproachPath: [
@@ -357,11 +393,19 @@ export function compileOfficialCompetitiveMapSemanticRulesGeometryV1(input = {})
   }
   const ramps = binding.regions.filter((entry) => (
     entry.semanticClass === "ramp_access"));
+  const blockingCells = regions.filter((region) => (
+    region.rulesClassification.terrainKind === "impassable"
+      || region.rulesClassification.standableHorizontalSurface
+  )).flatMap((region) => region.footprintCells);
+  const impassableCells = regions.filter((region) => (
+    region.rulesClassification.terrainKind === "impassable"
+  )).flatMap((region) => region.footprintCells);
   for (const region of regions) {
     if (region.semanticClass !== "standable_high_ground") continue;
     region.accessPoints = ramps.filter((ramp) => (
       ramp.linkedRegionId === region.regionId)).map((ramp) => (
-      compileAccessPoint(ramp, region.footprintCells, binding)));
+      compileAccessPoint(ramp, region.footprintCells, binding,
+        blockingCells, impassableCells)));
     if (region.accessPoints.length === 0) {
       fail("SEMANTIC_RULES_HIGH_GROUND_ACCESS_MISSING", region.regionId);
     }

@@ -45,12 +45,15 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
   "lost-temple": {
     "seedId": "sc1_lost_temple_v1",
     "corpus": "poc",
-    "status": "preview_passed_with_advisories",
+    "status": "isolated_hard_fail",
     "bindingHash": "4d8c48cf6afd0a259b12301dde228d819883ba74659af784956e8bab349d17a6",
-    "hardFails": [],
+    "hardFails": [
+      "topology-zone-centre:ground_size3plus"
+    ],
     "symmetricAbsence": [],
     "advisoryOut": [
-      "entryCapacityRatioWithinAdvisory"
+      "entryCapacityRatioWithinAdvisory",
+      "pathCostRatioWithinAdvisory"
     ],
     "entryCapacityRatio": {
       "ground_size2": 0.583,
@@ -83,9 +86,7 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
     "symmetricAbsence": [],
     "advisoryOut": [
       "entryCapacityRatioWithinAdvisory",
-      "pathCostRatioWithinAdvisory",
-      "traversalTurnDeltaWithinAdvisory",
-      "exposureDeltaWithinAdvisory"
+      "traversalTurnDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
       "ground_size2": 0.705,
@@ -95,14 +96,11 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
   "circuit-breakers": {
     "seedId": "sc1_circuit_breakers_v1",
     "corpus": "r8-4",
-    "status": "preview_passed_with_advisories",
+    "status": "preview_passed",
     "bindingHash": "216ee35b5bed649eb711432121acf6e5d75a98dc017c5db7bbc84fd26207d869",
     "hardFails": [],
     "symmetricAbsence": [],
-    "advisoryOut": [
-      "pathCostRatioWithinAdvisory",
-      "traversalTurnDeltaWithinAdvisory"
-    ],
+    "advisoryOut": [],
     "entryCapacityRatio": {
       "ground_size2": 1,
       "ground_size3plus": 1
@@ -265,10 +263,11 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
     "bindingHash": "dce6b4cdb043463208b2f6d5b887c8b32c2a394b8e6ad4064b79221713bb66d8",
     "hardFails": [
       "topology-zone-centre:ground_size3plus",
-      "topology-zone-tower_w:ground_size3plus",
+      "topology-zone-tower_w:ground_size3plus"
+    ],
+    "symmetricAbsence": [
       "topology-zone-tower_e:ground_size3plus"
     ],
-    "symmetricAbsence": [],
     "advisoryOut": [
       "entryCapacityRatioWithinAdvisory",
       "pathCostRatioWithinAdvisory",
@@ -284,7 +283,7 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
     "seedId": "sc1_python_1_3_v1",
     "corpus": "r8-4",
     "status": "preview_passed",
-    "bindingHash": "b6a37208db1d5a479295f90365dd09494d467d55b4e0a5219d885c27ac4c9749",
+    "bindingHash": "372a19fb521d433cb6d45e5fea23b9fb5c2cf295b947c39e1577448c17c86f3b",
     "hardFails": [],
     "symmetricAbsence": [],
     "advisoryOut": [],
@@ -335,16 +334,14 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
   "whirlwind": {
     "seedId": "sc2_whirlwind_v1",
     "corpus": "r8-4",
-    "status": "isolated_hard_fail",
+    "status": "preview_passed_with_advisories",
     "bindingHash": "603dec040e57b962b09b9ddcdc27af4f50974421f0312d91acb953904838713b",
-    "hardFails": [
-      "topology-zone-centre:ground_size3plus",
-      "topology-zone-centre_watch:ground_size3plus"
-    ],
+    "hardFails": [],
     "symmetricAbsence": [],
     "advisoryOut": [
       "entryCapacityRatioWithinAdvisory",
-      "traversalTurnDeltaWithinAdvisory"
+      "traversalTurnDeltaWithinAdvisory",
+      "exposureDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
       "ground_size2": 0.92,

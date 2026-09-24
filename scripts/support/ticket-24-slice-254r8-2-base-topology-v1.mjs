@@ -108,12 +108,18 @@ export function buildFreeSpaceModel(geometry) {
           + accessPoint.footprint.maxXMilliInches) / 2000,
       y: (accessPoint.footprint.minYMilliInches
           + accessPoint.footprint.maxYMilliInches) / 2000,
-      // The adapter's ground-side approach (guaranteed on the correct side
-      // of the standable body): the portal's far-side landing.
-      approach: accessPoint.groundApproachPath?.[0]
-        ? { x: accessPoint.groundApproachPath[0].x,
-          y: accessPoint.groundApproachPath[0].y }
-        : null,
+      // Declared gate width (inches) from the connector's authored
+      // widthNormalized — used by the profile clearance check in bfsPath
+      // (official 4.6). The footprint's own min-dimension is NOT the width
+      // for short connectors (it measures path length), so the declared
+      // width rides the access point directly.
+      gateWidthInches: accessPoint.gateWidthMilliInches != null
+        ? accessPoint.gateWidthMilliInches / 1000
+        : Math.min(
+          (accessPoint.footprint.maxXMilliInches
+            - accessPoint.footprint.minXMilliInches) / 1000,
+          (accessPoint.footprint.maxYMilliInches
+            - accessPoint.footprint.minYMilliInches) / 1000),
     })),
   }));
   const xs = []; const ys = [];
@@ -245,6 +251,18 @@ function bfsPath(model, clearance, start, goal) {
       // the ramp mouth's blocked inflation must not swallow the approach.
       if (!insidePortalRect(currentPoint, link.from.rect,
         clearance / 2 + 0.55)) continue;
+      // Gate-width check (2026-09-25, Ohana review): official 4.6 — a Size≥3
+      // profile may only transit a gate whose DECLARED (art-measured) width
+      // meets the profile clearance. Declared widths carry an authored
+      // rim-gap uncertainty of ~7 normalized units (0.35in at this scale),
+      // so the check blocks only gates clearly below clearance beyond that
+      // tolerance — Ohana's 1.8in gate still fails; 2.7-3.0in borderline
+      // gates within tolerance pass.
+      const GATE_DECLARED_TOLERANCE_INCHES = 0.35;
+      if ((link.from.gateWidthInches ?? Infinity)
+        + GATE_DECLARED_TOLERANCE_INCHES < clearance - 0.001) {
+        continue;
+      }
       const landingTarget = link.to.approach || link.to;
       const landingIndex = toIndexWithin(landingTarget, clearance / 2 + 1.05);
       if (landingIndex < 0) continue;

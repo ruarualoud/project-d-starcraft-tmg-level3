@@ -28,27 +28,35 @@
 - `preview_passed_with_advisories`:无硬失败,但 advisory 区间有越界。
 - `preview_passed`:无硬失败且 advisory 全在区间内。
 
-## 当前状态(20/20,修正量具)
+**量具再修正(同日,Python 试点引出)**:
+1. `compileAccessPoint` 坡道接近线盲外延 ×2 会跨水体(Python SE 坡道外延
+   落入南中水域,而干地沿窄带延续——裁片证实):修正为八向搜索干地且
+   接近线段不跨不可通行格;原干外延的坡道不受影响。
+2. portal 此前不校验门宽:修正后 Ohana 的 1.8in 门一度被误判可通过;现按
+   官方 4.6 以**声明宽 + 0.35in 创作不确定度**校验(短连接器的足迹最小边
+   测的是路径长不是门宽,故门宽随 accessPoint 直传)。
+3. 结果:whirlwind 经宽门(3.96in) portal 合法通行,p2 部署口袋硬失败=
+   旧验证器湿落点误读,清除;LT 的 PoC 坡道声明宽实测 1.4-1.62in(掩码描边
+   复审),全部 <3in——LT art-true 硬失败为**真实几何**(官方 4.6),维持
+   isolated_hard_fail;ohana 提案在严格门宽下判不足(内线多处 <3in 收口),
+   提案文件撤回,保持隔离。
+
+## 当前状态(20/20,最终量具)
 
 | 状态 | 图 |
 |---|---|
-| isolated_hard_fail(6) | cloud-kingdom、destination、fighting-spirit、frost、ohana、whirlwind |
-| preview_passed_with_advisories(13) | lost-temple、abyssal-reef、blue-storm、andromeda、antiga-shipyard、circuit-breakers、daybreak、heartbreak-ridge、match-point、metalopolis、shakuras-plateau、tau-cross、xelnaga-caverns |
-| preview_passed(1) | python |
+| isolated_hard_fail(6) | lost-temple、cloud-kingdom、destination、fighting-spirit、frost、ohana |
+| preview_passed_with_advisories(12) | abyssal-reef、blue-storm、andromeda、antiga-shipyard、circuit-breakers、daybreak、heartbreak-ridge、match-point、metalopolis、shakuras-plateau、tau-cross、xelnaga-caverns |
+| preview_passed(2) | python、whirlwind(经 3.96in 宽门 portal 合法通行) |
 
-量具修正后 LT art-true 硬失败清零(其硬失败为量具缺陷,非地图缺陷);
-abyssal-reef、antiga-shipyard、shakuras-plateau 的不对称条目同为量具边界
-误读,修正后清除;whirlwind 由对称缺席转为单侧不可达(p1 侧恰 3in 对角
-走廊被正确读通、p2 侧东北台下走廊仍 <3in)——真实几何复核中,保持隔离。
-Frost 维持隔离(真实缺陷,见 R8-4 进度文档追加分析)。
-lost-temple 的 tabletop-adjusted 提案仍 `proposal_pending_user_review`,
-art-true 绑定现为 preview_passed_with_advisories(容量 advisory 越界
-0.583/0.403 记录)。
+报告:`build/ticket-24-slice-254r8-acceptance-v1/acceptance-status-v1.json`
+(最终量具 reportHash `661f7996…`)。
 
 **逐图真实几何复核(同日,修正量具下)**:六张隔离图全部经阻塞前沿+
 原图全分辨率裁片复核为**真实美术缺陷**,非量具/绑定误读:
-- whirlwind:p2 地面部署口袋(平台南下车道)唯一西出口在两台之间实测
-  1.8-1.9in 且缝隙中有礁石(裁片 art (1400-1774,220-380) 证实),<3in;
+- whirlwind:初判台间 1.8-1.9in 石缝为真缺陷;后随量具再修正证明:p2 可
+  经宽门(3.96in 声明宽)portal 跨越主台进出,硬失败=旧验证器湿落点误读,
+  **清除**(现 preview_passed);
 - destination:p2 北侧部署口袋出口实测 1.0-2.2in(峡谷白岩壁裁片
   art (440-840,10-250) 证实);
 - fighting-spirit:p1 西南角草地带宽 1.4-2.1in(河岸与图缘夹持,裁片
