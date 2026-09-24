@@ -151,4 +151,21 @@
 - 未解决项:纪念碑手绘包络;细薄岩浆排除后南岸少量纹理像素未标(视觉残留,不入几何)。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/daybreak/`;门禁 PASS 5/5(reportHash `3d7b2222…`)、0 浏览器错误;叠加/桌面/390px 截图随包。
 
+## 图 16/20 — Cloud Kingdom(sc2_cloud_kingdom_v1,Standard 54×36)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/cloud-kingdom-{semantic-geometry-v2,art-partition-v1}.mjs`(28 区域,bindingHash `a919eb7f…`)。
+- 内容:全图浮岛无低地,**按单层地面建模**(岛面+桥面=未标开阔地面);云盆 11 片(impassable_void,薰衣草紫双条款谓词)、深蓝晶岩簇 12 处(impassable_structure,dilation 按离线复刻栅格化逐簇选定 d6/d8/d10/d12)、2 座实心庙台(手绘六边形/矩形,结构)+ 3 片庙台基座雾(手绘 void)——庙台辉光内部与外部雾在云谓词下连体,相关云 comp 排除后手绘回收。
+- 规则效果:云挡移动不挡视线(负对照合法)、晶簇挡 LOS;无高台/坡道(单层)。
+- 五底盘诊断:32/40/50mm 三项全满足;80mm 与 40×100mm 对侧连通与全部目标可达未满足(桥面板宽 ~2-2.8in,真实几何)。
+- **公平性(全部公开,不只看 hardFails 空)**:
+  - hardFails(不对称缺席,Hard 未解决):`topology-zone-centre:ground_size3plus`、`topology-zone-direct_choke:ground_size3plus`——p1 侧有 ≥3in 陆路进中心,p2 侧只能经 ~2.5in 桥面,Size≥3 地面模型从 p2 无法达中心/直冲隘口。
+  - 对称缺席:无。
+  - ground_size2:双方可达,pathCostRatio 1.0、turnDelta 0、exposureDelta 0(完全对称)。
+  - 入场容量比:size2=1.0,size3plus=0.827(advisory 区间内)。
+  - advisory 评估:entryCapacity/pathCost/turnDelta/exposure 四项全部 WithinAdvisory。
+  - 错误分类复核(按统一准出规则第三条):已用真实几何复核——桥面实宽 2-2.8in(全分辨率裁图 orig (300-700,540-720)),p1 陆路连接≥3in;非探针误判(portal 模型现行),非任务绑定错位(部署锚点 snap 正确);判为**地图真实缺陷**(生成美术的两侧连接宽度不对称),保持 Hard 记录,不改美术凑数。
+- 测量修正记录:云谓词两轮迭代(补亮色浪尖条款);晶簇谓词排除桥面(桥面 v≤0.34 深色像素与晶簇近色);云/晶环交错三簇(comp #1/#9/#15)与超胶囊中心细条(#16)显式排除;细薄云条 #12/#15-#23 排除。
+- 未解决项:上述 size3plus 不对称(Hard);庙台手绘包络 ±16;灰岩缘墙低饱和不可分按视觉缘;图缘浮塔/白浪尖记录。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/cloud-kingdom/`(叠加 A/B、路线叠加、review-viewer、桌面/390px 截图);门禁 PASS 5/5(reportHash `4e0572fe…`)、0 浏览器错误。
+
 (后续图按完成顺序追加。)
