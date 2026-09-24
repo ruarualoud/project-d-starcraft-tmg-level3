@@ -56,4 +56,13 @@
 - 未解决项:水/台软渐变边界容差 ±16;平滑暗台若实为平冰装饰应降级(备择已记);桥孔坐标 ±10。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/tau-cross/`;门禁 PASS 5/5、0 浏览器错误。
 
+## 图 8/20 — Destination(sc1_destination_1_1_v1,Skirmish 36×36)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/destination-{semantic-geometry-v2,art-partition-v1}.mjs`(36 区域,bindingHash `d6aba515…`)。
+- 内容:14 块真黑裂谷(含图边外环,impassable_void)+ 7 块灰蓝台地高台(实测 v 0.23-0.38,崖线+坡道,坡道地面端朝向实测低洼通道);低洼暗地面为普通地面不设区;蓝晶脉装饰排除。
+- 探针/坡道修正记录:高差探针改为多 cell 多方向找非坡道侧违规见证;坡道地面端朝向按实测低地组件锚点放置(首版朝裂谷的坡道被门禁抓出并改正)。
+- 五底盘诊断与公平性见 gate 报告。
+- 未解决项:台缘破口坐标 ±16 容差(pending overlay review);岩桥若实为台面延伸应并入台地(当前以坡道连接器表达,备择已记)。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/destination/`;门禁 PASS 5/5、0 浏览器错误。
+
 (后续图按完成顺序追加。)

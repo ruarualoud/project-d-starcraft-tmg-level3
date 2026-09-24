@@ -168,13 +168,31 @@ function rulesEvidence(geometry) {
   const standable = geometry.regions.find((region) => (
     region.semanticClass === "standable_high_ground"));
   if (standable) {
-    const top = regionCellCenterInches(geometry, standable.regionId);
-    const below = openGroundNear(geometry, top.x, top.y - 6);
-    const direct = evaluateSemanticMapMovementLegalityV1(geometry,
-      { path: [below, top] });
+    // Probe several cells of the standable body and approach directions: at
+    // least one direct rim crossing away from the declared ramp must fail
+    // specifically with the elevation code (the ramp-side crossing stays
+    // legal by design).
+    let direct = null;
+    const cells = standable.footprintCells.filter((_, index) => (
+      index % Math.max(1, Math.floor(standable.footprintCells.length / 4)) === 0));
+    outer: for (const cell of cells) {
+      const top = { x: (cell.minXMilliInches + cell.maxXMilliInches) / 2000,
+        y: (cell.minYMilliInches + cell.maxYMilliInches) / 2000 };
+      for (const [dx, dy] of [[0, -6], [0, 6], [-6, 0], [6, 0],
+        [-4, -4], [4, -4], [-4, 4], [4, 4]]) {
+        const below = openGroundNear(geometry, top.x + dx, top.y + dy);
+        const candidate = evaluateSemanticMapMovementLegalityV1(geometry,
+          { path: [below, top] });
+        if (candidate.violations.some((v) => (
+          v.code === "elevation_crossing_outside_declared_access_point"))) {
+          direct = candidate;
+          break outer;
+        }
+      }
+    }
+    assert.ok(direct, "direct cliff crossing carries the elevation violation code");
     assert.equal(direct.legal, false, "direct cliff crossing illegal");
-    assert.ok(direct.violations.some((v) => (
-      v.code === "elevation_crossing_outside_declared_access_point")));
+    const top = regionCellCenterInches(geometry, standable.regionId);
     const access = (standable.accessPoints || [])[0];
     assert.ok(access, "declared ramp present");
     const approach = access.groundApproachPath[0];
