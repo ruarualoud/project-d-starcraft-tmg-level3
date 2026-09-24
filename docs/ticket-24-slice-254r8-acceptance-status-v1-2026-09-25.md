@@ -3,6 +3,17 @@
 2026-09-25。把分散在各门禁报告里的公平性结论收敛成一份**机器可读**的
 逐图验收状态,供 Codex 集成与人类裁决直接消费。
 
+**量具修正(同日,先于本登记生效)**:base-aware 拓扑的自由空间模型原用
+纯膨胀栅格,恰 3.0in 的合法间隙(官方 4.6:Size≥3 需 ≥3in)中线在膨胀后
+宽度为零、被误读为封死——经 Lost Temple 美术真实几何复核证实(对角通道
+解析脊 3.1-3.8in 被判不可达)。修正为:栅格 cell 在膨胀体内时,若不在任何
+原始障碍内且该点解析走廊宽度(2×最近障碍距离)≥ clearance,仍判可通过。
+单墙开放场景边界与旧模型完全一致,只有双墙间隙中线受影响。判别性证据:
+修正后 LT art-true 硬失败清零(合法通道正确读通),Frost 三张目标硬失败
+保持(其出口实测 2.04-2.47in,真实缺陷不被掩盖)。各图门禁报告内嵌的
+旧量具公平小节由本登记取代;浏览器门不重跑(内容未变)。
+
+
 ## 机制
 
 `scripts/support/ticket-24-slice-254r8-acceptance-status-v1.mjs`:对 20 张
@@ -17,24 +28,25 @@
 - `preview_passed_with_advisories`:无硬失败,但 advisory 区间有越界。
 - `preview_passed`:无硬失败且 advisory 全在区间内。
 
-## 当前状态(20/20)
+## 当前状态(20/20,修正量具)
 
 | 状态 | 图 |
 |---|---|
-| isolated_hard_fail(9) | lost-temple、abyssal-reef、fighting-spirit、destination、shakuras-plateau、cloud-kingdom、antiga-shipyard、ohana、frost |
-| preview_passed_with_advisories(9) | blue-storm、circuit-breakers、andromeda、daybreak、heartbreak-ridge、match-point、tau-cross、whirlwind、xelnaga-caverns |
-| preview_passed(2) | metalopolis、python |
+| isolated_hard_fail(6) | cloud-kingdom、destination、fighting-spirit、frost、ohana、whirlwind |
+| preview_passed_with_advisories(13) | lost-temple、abyssal-reef、blue-storm、andromeda、antiga-shipyard、circuit-breakers、daybreak、heartbreak-ridge、match-point、metalopolis、shakuras-plateau、tau-cross、xelnaga-caverns |
+| preview_passed(1) | python |
 
-注意:此登记按冻结矩阵**从严统一归类**,比逐图进度文档更严格——
-destination、fighting-spirit、abyssal-reef、lost-temple 在现行 portal 拓扑
-模型下也各带 1-3 条不对称硬失败;此前逐图记录中它们以不同措辞存在
-(诊断/待复核条目),本登记以同一算法重算为准,逐图文档中的措辞差异
-以本登记为准修正。
+量具修正后 LT art-true 硬失败清零(其硬失败为量具缺陷,非地图缺陷);
+abyssal-reef、antiga-shipyard、shakuras-plateau 的不对称条目同为量具边界
+误读,修正后清除;whirlwind 由对称缺席转为单侧不可达(p1 侧恰 3in 对角
+走廊被正确读通、p2 侧东北台下走廊仍 <3in)——真实几何复核中,保持隔离。
+Frost 维持隔离(真实缺陷,见 R8-4 进度文档追加分析)。
 lost-temple 的 tabletop-adjusted 提案仍 `proposal_pending_user_review`,
-不改变 art-true 绑定的隔离状态。
+art-true 绑定现为 preview_passed_with_advisories(容量 advisory 越界
+0.583/0.403 记录)。
 
 报告:`build/ticket-24-slice-254r8-acceptance-v1/acceptance-status-v1.json`
-(reportHash `1d1a80aa…9253008`)。
+(修正量具后 reportHash `047996c1…26ca46c1`)。
 
 ## 官方布局
 

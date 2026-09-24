@@ -10,19 +10,18 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
   "abyssal-reef": {
     "seedId": "sc2_abyssal_reef_le_v1",
     "corpus": "poc",
-    "status": "isolated_hard_fail",
+    "status": "preview_passed_with_advisories",
     "bindingHash": "18da1d6ab5a9d99326215af7e67229b177bc73790c445ce86f53fc5af5e875ac",
-    "hardFails": [
-      "topology-zone-centre:ground_size3plus"
-    ],
+    "hardFails": [],
     "symmetricAbsence": [],
     "advisoryOut": [
-      "entryCapacityRatioWithinAdvisory",
-      "traversalTurnDeltaWithinAdvisory"
+      "pathCostRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory",
+      "exposureDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.878,
-      "ground_size3plus": 0.65
+      "ground_size2": 0.8,
+      "ground_size3plus": 0.724
     }
   },
   "blue-storm": {
@@ -39,25 +38,23 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
       "exposureDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.777,
-      "ground_size3plus": 0.395
+      "ground_size2": 0.821,
+      "ground_size3plus": 0.571
     }
   },
   "lost-temple": {
     "seedId": "sc1_lost_temple_v1",
     "corpus": "poc",
-    "status": "isolated_hard_fail",
+    "status": "preview_passed_with_advisories",
     "bindingHash": "4d8c48cf6afd0a259b12301dde228d819883ba74659af784956e8bab349d17a6",
-    "hardFails": [
-      "topology-zone-centre:ground_size3plus"
-    ],
+    "hardFails": [],
     "symmetricAbsence": [],
     "advisoryOut": [
       "entryCapacityRatioWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.547,
-      "ground_size3plus": 0.365
+      "ground_size2": 0.583,
+      "ground_size3plus": 0.403
     }
   },
   "andromeda": {
@@ -73,18 +70,16 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
       "exposureDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.885,
-      "ground_size3plus": 0.789
+      "ground_size2": 0.902,
+      "ground_size3plus": 0.867
     }
   },
   "antiga-shipyard": {
     "seedId": "sc2_antiga_shipyard_v1",
     "corpus": "r8-4",
-    "status": "isolated_hard_fail",
+    "status": "preview_passed_with_advisories",
     "bindingHash": "87a024b0cb45f1eb1eb64fcc21c52f093d2131d8f60ec644ecfd1652d47e3277",
-    "hardFails": [
-      "topology-zone-centre:ground_size3plus"
-    ],
+    "hardFails": [],
     "symmetricAbsence": [],
     "advisoryOut": [
       "entryCapacityRatioWithinAdvisory",
@@ -93,8 +88,8 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
       "exposureDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.608,
-      "ground_size3plus": 0.098
+      "ground_size2": 0.705,
+      "ground_size3plus": 0.269
     }
   },
   "circuit-breakers": {
@@ -126,7 +121,7 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
     "advisoryOut": [],
     "entryCapacityRatio": {
       "ground_size2": 1,
-      "ground_size3plus": 0.827
+      "ground_size3plus": 0.882
     }
   },
   "daybreak": {
@@ -146,8 +141,8 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
       "traversalTurnDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.505,
-      "ground_size3plus": 0.28
+      "ground_size2": 0.617,
+      "ground_size3plus": 0.371
     }
   },
   "destination": {
@@ -162,14 +157,13 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
     ],
     "symmetricAbsence": [],
     "advisoryOut": [
-      "entryCapacityRatioWithinAdvisory",
       "pathCostRatioWithinAdvisory",
       "traversalTurnDeltaWithinAdvisory",
       "exposureDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.845,
-      "ground_size3plus": 0.607
+      "ground_size2": 0.9,
+      "ground_size3plus": 0.811
     }
   },
   "fighting-spirit": {
@@ -186,8 +180,8 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
       "traversalTurnDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.644,
-      "ground_size3plus": 0.37
+      "ground_size2": 0.725,
+      "ground_size3plus": 0.446
     }
   },
   "frost": {
@@ -202,12 +196,11 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
     ],
     "symmetricAbsence": [],
     "advisoryOut": [
-      "pathCostRatioWithinAdvisory",
       "traversalTurnDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
       "ground_size2": 1,
-      "ground_size3plus": 1
+      "ground_size3plus": 0.972
     }
   },
   "heartbreak-ridge": {
@@ -220,11 +213,13 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
       "topology-zone-centre:ground_size3plus"
     ],
     "advisoryOut": [
-      "entryCapacityRatioWithinAdvisory"
+      "entryCapacityRatioWithinAdvisory",
+      "pathCostRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.43,
-      "ground_size3plus": 0.082
+      "ground_size2": 0.579,
+      "ground_size3plus": 0.235
     }
   },
   "match-point": {
@@ -246,21 +241,21 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
   "metalopolis": {
     "seedId": "sc2_metalopolis_v1",
     "corpus": "r8-4",
-    "status": "preview_passed",
+    "status": "preview_passed_with_advisories",
     "bindingHash": "c9943e721df6d7da71ee919ce5bd22229336bbdbae1c868d7453e21d127079a9",
     "hardFails": [],
     "symmetricAbsence": [
       "topology-zone-centre:ground_size2",
-      "topology-zone-centre:ground_size3plus",
-      "topology-zone-north_watch:ground_size2",
       "topology-zone-north_watch:ground_size3plus",
-      "topology-zone-south_watch:ground_size2",
       "topology-zone-south_watch:ground_size3plus"
     ],
-    "advisoryOut": [],
+    "advisoryOut": [
+      "pathCostRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory"
+    ],
     "entryCapacityRatio": {
-      "ground_size2": 0.966,
-      "ground_size3plus": 0.964
+      "ground_size2": 0.985,
+      "ground_size3plus": 0.974
     }
   },
   "ohana": {
@@ -281,8 +276,8 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
       "exposureDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.581,
-      "ground_size3plus": 0.048
+      "ground_size2": 0.674,
+      "ground_size3plus": 0.236
     }
   },
   "python": {
@@ -294,19 +289,16 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
     "symmetricAbsence": [],
     "advisoryOut": [],
     "entryCapacityRatio": {
-      "ground_size2": 0.877,
-      "ground_size3plus": 0.793
+      "ground_size2": 0.944,
+      "ground_size3plus": 0.808
     }
   },
   "shakuras-plateau": {
     "seedId": "sc2_shakuras_plateau_2_0_v1",
     "corpus": "r8-4",
-    "status": "isolated_hard_fail",
+    "status": "preview_passed_with_advisories",
     "bindingHash": "0b95553672493920645c24e58fe8d8df73253b78274a9fe62cb42fdb1744d32d",
-    "hardFails": [
-      "topology-zone-north_corridor:ground_size2",
-      "topology-zone-south_corridor:ground_size2"
-    ],
+    "hardFails": [],
     "symmetricAbsence": [
       "topology-zone-centre:ground_size2",
       "topology-zone-centre:ground_size3plus",
@@ -314,10 +306,11 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
       "topology-zone-south_corridor:ground_size3plus"
     ],
     "advisoryOut": [
-      "entryCapacityRatioWithinAdvisory"
+      "entryCapacityRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.368,
+      "ground_size2": 0.5,
       "ground_size3plus": null
     }
   },
@@ -328,33 +321,34 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
     "bindingHash": "0a3ec8a7c15134e2ba09ceca78f8133da147be13fcaaacc7bb2701a9c7adc55b",
     "hardFails": [],
     "symmetricAbsence": [
-      "topology-zone-centre:ground_size3plus"
+      "topology-zone-centre:ground_size2"
     ],
     "advisoryOut": [
       "entryCapacityRatioWithinAdvisory",
-      "exposureDeltaWithinAdvisory"
+      "traversalTurnDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.575,
-      "ground_size3plus": 0.288
+      "ground_size2": 0.655,
+      "ground_size3plus": 0.425
     }
   },
   "whirlwind": {
     "seedId": "sc2_whirlwind_v1",
     "corpus": "r8-4",
-    "status": "preview_passed_with_advisories",
+    "status": "isolated_hard_fail",
     "bindingHash": "603dec040e57b962b09b9ddcdc27af4f50974421f0312d91acb953904838713b",
-    "hardFails": [],
-    "symmetricAbsence": [
+    "hardFails": [
       "topology-zone-centre:ground_size3plus",
       "topology-zone-centre_watch:ground_size3plus"
     ],
+    "symmetricAbsence": [],
     "advisoryOut": [
+      "entryCapacityRatioWithinAdvisory",
       "traversalTurnDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.974,
-      "ground_size3plus": null
+      "ground_size2": 0.92,
+      "ground_size3plus": 0.286
     }
   },
   "xelnaga-caverns": {
@@ -363,9 +357,7 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
     "status": "preview_passed_with_advisories",
     "bindingHash": "737628f53b76476d76d5072055674d8f2182618b53ff044bc58dbd94f73655dc",
     "hardFails": [],
-    "symmetricAbsence": [
-      "topology-zone-tower_e:ground_size3plus"
-    ],
+    "symmetricAbsence": [],
     "advisoryOut": [
       "entryCapacityRatioWithinAdvisory",
       "pathCostRatioWithinAdvisory",
@@ -373,8 +365,8 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
       "exposureDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.753,
-      "ground_size3plus": 0.611
+      "ground_size2": 0.83,
+      "ground_size3plus": 0.699
     }
   }
 });

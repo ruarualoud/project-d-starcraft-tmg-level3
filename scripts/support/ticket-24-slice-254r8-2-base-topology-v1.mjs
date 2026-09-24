@@ -135,7 +135,23 @@ export function buildFreeSpaceModel(geometry) {
       for (let ix = 0; ix < width; ix += 1) {
         const x = xs[ix]; const y = ys[iy];
         if (!rects.some((rect) => x >= rect.xMin && x <= rect.xMax
-          && y >= rect.yMin && y <= rect.yMax)) grid[iy * width + ix] = 1;
+          && y >= rect.yMin && y <= rect.yMax)) {
+          grid[iy * width + ix] = 1;
+          continue;
+        }
+        // Gap-rule boundary fix (2026-09-25): pure inflation reads an exactly
+        // 3.0in legal gap as zero-width (blocked), because its centreline
+        // sits exactly clearance/2 from both walls. Instrument defect proven
+        // against real geometry on Lost Temple (art-true diagonal channel,
+        // analytic spine 3.1-3.8in, read as blocked). A cell inside an
+        // inflated rect is still free when it is outside every RAW blocker
+        // and the analytic corridor width at the cell (2 x nearest-blocker
+        // distance) meets the clearance — the official 4.6 gap semantics.
+        const rawBlocked = blockers.some((rect) => x >= rect.xMin
+          && x <= rect.xMax && y >= rect.yMin && y <= rect.yMax);
+        if (!rawBlocked && freeWidthAt(x, y) >= clearance) {
+          grid[iy * width + ix] = 1;
+        }
       }
     }
     passableCache.set(key, grid);
