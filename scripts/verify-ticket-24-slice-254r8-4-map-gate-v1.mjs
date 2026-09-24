@@ -119,7 +119,12 @@ function rulesEvidence(geometry) {
   const evidence = [];
   const impassable = geometry.regions.find((region) => (
     region.rulesClassification.terrainKind === "impassable"));
-  assert.ok(impassable, "at least one impassable region");
+  if (!impassable) {
+    // A map with no impassable polygon terrain is legal (e.g. Circuit
+    // Breakers: chasms are rocky rims handled by elevation, not void).
+    evidence.push({ kind: "no_impassable_terrain", note:
+      "no impassable polygon region on this map; movement restrictions come from standable high ground and declared access points only" });
+  } else {
   const inside = regionCellCenterInches(geometry, impassable.regionId);
   const outside = openGroundNear(geometry, inside.x, inside.y);
   const effect = querySemanticMapTerrainEffectV1(geometry, inside);
@@ -145,6 +150,7 @@ function rulesEvidence(geometry) {
     regionId: impassable.regionId, semanticClass: impassable.semanticClass,
     violations: blocked.violations.map((v) => v.code),
     negativeControlLegal: true });
+  }
   const structure = geometry.regions.find((region) => (
     region.semanticClass === "impassable_structure"));
   if (structure) {

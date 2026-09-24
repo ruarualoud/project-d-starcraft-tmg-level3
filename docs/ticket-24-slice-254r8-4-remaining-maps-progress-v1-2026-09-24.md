@@ -28,4 +28,14 @@
   孔洞包含边界、thin 域覆盖率 3 处、负对照探针 1 处——全部实测修复,
   未放宽断言。
 
+## 图 5/20 — Circuit Breakers(sc1_circuit_breakers_v1,Standard 54×36)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/circuit-breakers-{semantic-geometry-v2,art-partition-v1}.mjs`(29 区域,bindingHash `216ee35b…`)。
+- 内容:四角亮灰平台(实测 v≥0.36,高台+崖线+内角坡道)、中央台(沿巨石缘手绘,四桥/门坡道:N/E 实测、S 实测缺口、W 待复核估计)、东西侧台(暗顶+褐顶合并为一台)、南北泥地掩体;**无 impassable 区域**(裂谷为岩缘非纯黑,门禁按 no_impassable_terrain 如实记录)。
+- 规则效果:elevaton 断言(未声明跨崖非法/经坡道合法);无 impassable/结构项如实记空。
+- 五底盘诊断 + base-aware 拓扑见 `build/ticket-24-slice-254r8-4-maps-v1/r8-4-gate-report.json`。
+- 审校发现(改变语义的实测):v<0.09 的"void"候选实为侧台暗色台面(可站),而非裂谷;褐顶并入侧台本体(覆盖×可站叠合约束)。
+- 未解决项:中央台西门/东台门为镜像估计(叠加图标记 pending review);中央暗色电纹 visual_only。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/circuit-breakers/`;门禁 PASS 5/5、0 浏览器错误。
+
 (后续图按完成顺序追加。)
