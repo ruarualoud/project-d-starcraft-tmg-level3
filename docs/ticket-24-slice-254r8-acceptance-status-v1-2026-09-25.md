@@ -59,6 +59,11 @@ art-true 绑定现为 preview_passed_with_advisories(容量 advisory 越界
 六图均保持 `isolated_hard_fail`,等美术重做或任务绑定裁决;不改美术、
 不降门槛、不出未经审阅的调整变体。
 
+**Destination 调整提案(同日)**:唯一一条具体调整(裂谷通道 A 双缘各移
+12 归一化单位,~2.9in→~3.7in)已按 LT 先例出提案变体,台账+生成器+前后
+对照证据齐备,硬失败 3→0(提案几何),art-true 登记不变,提案状态
+`proposal_pending_user_review` 待用户审阅。见 R8-4 进度文档图 8/20 追加节。
+
 报告:`build/ticket-24-slice-254r8-acceptance-v1/acceptance-status-v1.json`
 (修正量具后 reportHash `047996c1…26ca46c1`)。
 

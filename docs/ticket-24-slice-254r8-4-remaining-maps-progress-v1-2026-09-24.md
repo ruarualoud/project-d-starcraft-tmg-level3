@@ -65,6 +65,27 @@
 - 未解决项:台缘破口坐标 ±16 容差(pending overlay review);岩桥若实为台面延伸应并入台地(当前以坡道连接器表达,备择已记)。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/destination/`;门禁 PASS 5/5、0 浏览器错误。
 
+### Destination 追加(2026-09-25)— 硬失败复核与调整提案
+
+- 修正量具下 p2(北)size3plus 仍不可达三目标:口袋 x 21.5-29/y 32-35.5in,
+  南出口桥面段实测 ~2.3in(裁片 art (600-1254,60-480) 证实桥面在裂谷上
+  收窄)、通道解析自由宽 ~2.9in(<3in)——**真实美术缺陷**,裂谷环测量
+  忠实(裁片核对岩壁/桥面位置)。
+- 调整提案(`proposal_pending_user_review`,不改美术、不进显示):
+  `destination-tabletop-adjustments-v1.mjs` 台账两条——西裂谷东缘西移 12
+  单位 + 东裂谷西缘东移 12 单位,仅通道 A(norm x 611-745 / y 815-890),
+  加宽至 ~3.7in;`destination-semantic-geometry-v2-tabletop-adjusted.mjs`
+  由 `scripts/support/ticket-24-slice-254r8-5-destination-adjusted-v1.mjs`
+  生成。
+- 提案验证(聚焦,离线):类间分离清洁;入裂谷仍非法(真实 Rules 查询);
+  通道 A 穿越合法;base-aware:p2 size3plus 三目标全部可达
+  (centre 23.5in、bridges 30/31in),硬失败 3→0;容量比 0.8/0.703;
+  pathCost/turnDelta/exposure advisory 越界保留(p2 路线较长,如实记录)。
+- 前后对照:`build/ticket-24-slice-254r8-5-destination-adjusted-v1/`
+  (art-true vs proposal 的规则层+路线叠加共 4 图,reportHash `22b8bdd5…`)。
+- 验收登记中 destination 保持 art-true `isolated_hard_fail`,提案接受与否
+  待用户审阅。
+
 ## 图 9/20 — Heartbreak Ridge(sc1_heartbreak_ridge_2_2_v1,Skirmish 36×36)
 
 - 绑定:`content/competitive-map-semantic-geometry/r8-maps/heartbreak-ridge-{semantic-geometry-v2,art-partition-v1}.mjs`(22 区域,bindingHash `53edff7f…`)。
