@@ -64,6 +64,15 @@ art-true 绑定现为 preview_passed_with_advisories(容量 advisory 越界
 对照证据齐备,硬失败 3→0(提案几何),art-true 登记不变,提案状态
 `proposal_pending_user_review` 待用户审阅。见 R8-4 进度文档图 8/20 追加节。
 
+**Fighting Spirit 调整尝试判不足(同日,证据保留)**:
+- 提案组合=p1 锚点上台面 + 两主台坡道声明宽 2.7→3.5in;评估后硬失败
+  **仍在**(台面锚点使入场容量探针读 0——官方部署在地面入口边,高台部署
+  不符合 9.3 Entry Edge 语义;且口袋地面东出口在河湾与图缘交汇处断头,
+  坡道加宽够不到)。
+- 结论:西南角为真实封闭口袋,微调不足以解;保持 `isolated_hard_fail`,
+  等美术/任务裁决。实验变体已删除不入库,数据见本记录与
+  `build/ticket-24-slice-254r8-5-fighting-spirit-adjusted-v1/`(未提交)。
+
 报告:`build/ticket-24-slice-254r8-acceptance-v1/acceptance-status-v1.json`
 (修正量具后 reportHash `047996c1…26ca46c1`)。
 

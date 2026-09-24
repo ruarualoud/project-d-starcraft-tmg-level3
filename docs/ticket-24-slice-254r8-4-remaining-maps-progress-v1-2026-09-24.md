@@ -28,6 +28,17 @@
   孔洞包含边界、thin 域覆盖率 3 处、负对照探针 1 处——全部实测修复,
   未放宽断言。
 
+### Fighting Spirit 追加(2026-09-25)— 硬失败复核与调整尝试判不足
+
+- 修正量具下 p1(西南)size3plus 仍不可达中心:p1 部署地面口袋(主台南侧
+  条带)东出口在河湾与图缘交汇断头(实测 1.8-2.1in),西/北被主台缘与图缘
+  夹死;主台东坡道豁口实测 2.7in(裁片 orig (300-500,730-890))<3in;
+  台南缘无破口(裁片 orig (40-460,800-1000) 证实连续)。
+- 调整尝试(台账评估后**判不足**,变体未入库):p1 锚点上台面违反 9.3
+  Entry Edge 地面部署语义(入场容量探针读 0)且坡道加宽够不到断头口袋;
+  其余微调均需删除河湾接缘段或推走主台,属区域级重做。
+- 结论:真实美术缺陷,保持 `isolated_hard_fail`,等美术/任务裁决。
+
 ## 图 5/20 — Circuit Breakers(sc1_circuit_breakers_v1,Standard 54×36)
 
 - 绑定:`content/competitive-map-semantic-geometry/r8-maps/circuit-breakers-{semantic-geometry-v2,art-partition-v1}.mjs`(29 区域,bindingHash `216ee35b…`)。
