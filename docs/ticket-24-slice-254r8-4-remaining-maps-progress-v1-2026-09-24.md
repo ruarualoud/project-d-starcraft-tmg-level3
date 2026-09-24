@@ -100,4 +100,13 @@
 - 未解决项:纪念碑以蓝光本体为范围(±16);台上绿植低于测量下限排除;Grand Offensive 标注 `scale_exact_preview_not_official_task_geometry`。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/metalopolis/`;门禁 PASS 5/5、0 浏览器错误。
 
+## 图 13/20 — Shakuras Plateau(sc2_shakuras_plateau_2_0_v1,Grand Offensive 72×36)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/shakuras-plateau-{semantic-geometry-v2,art-partition-v1}.mjs`(34 区域,bindingHash `b721818c…`)。
+- 内容:13 块深蓝裂谷(void)、东西两大灰岩台 + 7 座角落/边部岩台(高台+崖线+坡道)、中心青蓝植被斑(grass_sight)、中央小岩簇(结构)。
+- 测量修正记录:角落暗岩(v 0.26-0.32)首轮未被台地谓词覆盖,放宽 v≥0.26 后四角归位;裂谷片 comp#9 与植被斑量化叠合显式排除;青蓝植被 16 小块低于覆盖下限排除。
+- 五底盘诊断与公平性见 gate 报告。
+- 未解决项:裂谷/暗地软渐变 ±16;中央岩簇手绘包络;Grand Offensive 标注 scale-exact 预览。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/shakuras-plateau/`;门禁 PASS 5/5、0 浏览器错误。
+
 (后续图按完成顺序追加。)
