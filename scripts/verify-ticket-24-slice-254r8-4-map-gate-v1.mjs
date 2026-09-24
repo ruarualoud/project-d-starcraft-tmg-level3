@@ -1,0 +1,390 @@
+#!/usr/bin/env node
+
+/**
+ * Ticket 24 / Slice 254-R8-4 — per-map focused gate (17 remaining classic
+ * maps). One run per map (or a comma list): contract + class separation +
+ * alignment receipt, adapter compile, real rules queries with negative
+ * controls, five-base diagnostic matrix, base-aware topology + player-swap
+ * fairness, overlay/route renders, and desktop 1500x1050 / 390x844 review
+ * viewer screenshots with zero browser errors.
+ *
+ * Usage: node scripts/verify-ticket-24-slice-254r8-4-map-gate-v1.mjs --map fighting-spirit[,slug2,...]
+ *
+ * No Provider calls, no credentials, no Room mutation, no runtime pixel
+ * inference.
+ */
+
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync } from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+import {
+  auditSemanticGeometryClassSeparationV1,
+  createOfficialCompetitiveMapSemanticGeometryBindingV1,
+  createSemanticGeometryAlignmentReceiptV1,
+  verifyOfficialCompetitiveMapSemanticGeometryBindingV1,
+} from "../packages/product-composition/official-competitive-map-semantic-geometry-v1.mjs";
+import {
+  compileOfficialCompetitiveMapSemanticRulesGeometryV1,
+  evaluateSemanticMapLineOfSightV1,
+  evaluateSemanticMapMovementLegalityV1,
+  querySemanticMapTerrainEffectV1,
+  snapSemanticMapPreviewCoordinateV1,
+} from "../packages/product-composition/official-competitive-map-semantic-rules-adapter-v1.mjs";
+import { createOfficialCompetitiveMapTabletopAdapterCatalogueV1 } from
+  "../packages/product-composition/official-competitive-map-tabletop-adapter-v1.mjs";
+import { auditOfficialCompetitiveMapSpatialReachabilityV1 } from
+  "../packages/product-composition/official-competitive-map-spatial-reachability-v1.mjs";
+import { evaluateBaseAwareTopology } from
+  "./support/ticket-24-slice-254r8-2-base-topology-v1.mjs";
+import { renderOverlay, renderRoutesOverlay, viewerHtml } from
+  "./support/ticket-24-slice-254r8-render-kit-v1.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const OUT_ROOT = path.join(ROOT, "build/ticket-24-slice-254r8-4-maps-v1");
+const CONTENT_DIR = path.join(ROOT, "content/competitive-map-semantic-geometry/r8-maps");
+const requireExpo = createRequire(path.join(ROOT, "apps/starcraft-tmg-expo/package.json"));
+const { PNG } = requireExpo("pngjs");
+
+const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const BASE_PROFILES = [
+  { baseId: "round_32mm", shape: "round", widthMm: 32, depthMm: 32 },
+  { baseId: "round_40mm", shape: "round", widthMm: 40, depthMm: 40 },
+  { baseId: "round_50mm", shape: "round", widthMm: 50, depthMm: 50 },
+  { baseId: "round_80mm", shape: "round", widthMm: 80, depthMm: 80 },
+  { baseId: "rectangle_40x100mm", shape: "rectangle", widthMm: 40, depthMm: 100 },
+];
+
+function resolveChromiumExecutable() {
+  const cacheRoot = path.join(os.homedir(), "Library/Caches/ms-playwright");
+  const candidates = [];
+  if (existsSync(cacheRoot)) {
+    for (const entry of readdirSync(cacheRoot, { withFileTypes: true })) {
+      if (!entry.name.startsWith("chromium_headless_shell-")) continue;
+      const base = path.join(cacheRoot, entry.name);
+      for (const sub of readdirSync(base, { withFileTypes: true })) {
+        const candidate = path.join(base, sub.name, "chrome-headless-shell");
+        if (existsSync(candidate)) candidates.push(candidate);
+      }
+    }
+  }
+  candidates.sort().reverse();
+  if (candidates.length) return candidates[0];
+  const systemChrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+  return existsSync(systemChrome) ? systemChrome : null;
+}
+
+function cellsBlockedForStanding(geometry) {
+  return geometry.regions.filter((region) => (
+    region.rulesClassification.terrainKind === "impassable"
+      || region.rulesClassification.standableHorizontalSurface))
+    .flatMap((region) => region.footprintCells);
+}
+function isOpenGround(geometry, x, y) {
+  const mx = Math.round(x * 1000); const my = Math.round(y * 1000);
+  return !cellsBlockedForStanding(geometry).some((cell) => (
+    mx >= cell.minXMilliInches && mx <= cell.maxXMilliInches
+      && my >= cell.minYMilliInches && my <= cell.maxYMilliInches));
+}
+function openGroundNear(geometry, x, y) {
+  for (let step = 0; step < 40; step += 1) {
+    for (const [dx, dy] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5],
+      [0.5, 0.5], [-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5]]) {
+      const cx = x + dx * step; const cy = y + dy * step;
+      if (cx >= 0.5 && cy >= 0.5
+        && cx <= geometry.battlefield.widthInches - 0.5
+        && cy <= geometry.battlefield.heightInches - 0.5
+        && isOpenGround(geometry, cx, cy)) {
+        return { x: Number(cx.toFixed(3)), y: Number(cy.toFixed(3)) };
+      }
+    }
+  }
+  throw new Error(`no open ground near ${x},${y}`);
+}
+function regionCellCenterInches(geometry, regionId) {
+  const region = geometry.regions.find((entry) => entry.regionId === regionId);
+  if (!region) throw new Error(`region missing: ${regionId}`);
+  const cell = region.footprintCells[0];
+  return { x: (cell.minXMilliInches + cell.maxXMilliInches) / 2000,
+    y: (cell.minYMilliInches + cell.maxYMilliInches) / 2000 };
+}
+
+function rulesEvidence(geometry) {
+  const evidence = [];
+  const impassable = geometry.regions.find((region) => (
+    region.rulesClassification.terrainKind === "impassable"));
+  assert.ok(impassable, "at least one impassable region");
+  const inside = regionCellCenterInches(geometry, impassable.regionId);
+  const outside = openGroundNear(geometry, inside.x, inside.y);
+  const effect = querySemanticMapTerrainEffectV1(geometry, inside);
+  const blocked = evaluateSemanticMapMovementLegalityV1(geometry,
+    { path: [outside, inside] });
+  // Negative control: at least one short path out of the start point must be
+  // legal (movement is not globally frozen), and the blocked path's
+  // violations must name the impassable region itself.
+  const controlDirections = [[3, 0], [-3, 0], [0, 3], [0, -3],
+    [2.2, 2.2], [-2.2, 2.2], [2.2, -2.2], [-2.2, -2.2]];
+  let legalControl = null;
+  for (const [dx, dy] of controlDirections) {
+    const result = evaluateSemanticMapMovementLegalityV1(geometry,
+      { path: [outside, openGroundNear(geometry, outside.x + dx, outside.y + dy)] });
+    if (result.legal) { legalControl = result; break; }
+  }
+  assert.equal(effect.movementBlocked, true, "impassable blocks at point");
+  assert.equal(blocked.legal, false, "path into impassable illegal");
+  assert.ok(blocked.violations.some((v) => v.regionId === impassable.regionId),
+    "blocked path violations name the impassable region");
+  assert.ok(legalControl, "at least one nearby path legal (negative control)");
+  evidence.push({ kind: "movement_blocked_by_impassable",
+    regionId: impassable.regionId, semanticClass: impassable.semanticClass,
+    violations: blocked.violations.map((v) => v.code),
+    negativeControlLegal: true });
+  const structure = geometry.regions.find((region) => (
+    region.semanticClass === "impassable_structure"));
+  if (structure) {
+    const centre = regionCellCenterInches(geometry, structure.regionId);
+    const a = openGroundNear(geometry, centre.x - 4, centre.y);
+    const b = openGroundNear(geometry, centre.x + 4, centre.y);
+    const los = evaluateSemanticMapLineOfSightV1(geometry, { attacker: a, target: b });
+    const control = evaluateSemanticMapLineOfSightV1(geometry, {
+      attacker: a, target: openGroundNear(geometry, a.x, a.y + 3) });
+    assert.equal(los.visible, false, "structure blocks LoS");
+    assert.equal(control.visible, true, "LoS negative control visible");
+    evidence.push({ kind: "structure_blocks_los",
+      regionId: structure.regionId, blockingRegionIds: los.blockingRegionIds });
+  }
+  const standable = geometry.regions.find((region) => (
+    region.semanticClass === "standable_high_ground"));
+  if (standable) {
+    const top = regionCellCenterInches(geometry, standable.regionId);
+    const below = openGroundNear(geometry, top.x, top.y - 6);
+    const direct = evaluateSemanticMapMovementLegalityV1(geometry,
+      { path: [below, top] });
+    assert.equal(direct.legal, false, "direct cliff crossing illegal");
+    assert.ok(direct.violations.some((v) => (
+      v.code === "elevation_crossing_outside_declared_access_point")));
+    const access = (standable.accessPoints || [])[0];
+    assert.ok(access, "declared ramp present");
+    const rampPoint = { x: (access.footprint.minXMilliInches
+        + access.footprint.maxXMilliInches) / 2000,
+      y: (access.footprint.minYMilliInches
+        + access.footprint.maxYMilliInches) / 2000 };
+    const through = evaluateSemanticMapMovementLegalityV1(geometry,
+      { path: [below, rampPoint, top] });
+    assert.equal(through.legal, true, "declared ramp legal");
+    evidence.push({ kind: "elevation_crossing_requires_declared_ramp",
+      regionId: standable.regionId, throughRampLegal: through.legal });
+  }
+  return evidence;
+}
+
+async function gateMap(slug, adapter, browser, origin, report) {
+  const checks = report.maps[slug].checks;
+  const check = (id, detail) => {
+    checks.push({ id, passed: true, ...(detail !== undefined ? { detail } : {}) });
+    console.log(`ok [${slug}] ${id}`);
+  };
+  const module_ = await import(path.join(CONTENT_DIR,
+    `${slug}-semantic-geometry-v2.mjs`));
+  const constBase = `${slug.replace(/-/g, "_").toUpperCase()}_SEMANTIC_GEOMETRY_V2`;
+  const raw = module_[constBase];
+  assert.ok(raw, `content module export ${constBase}`);
+  const binding = createOfficialCompetitiveMapSemanticGeometryBindingV1(raw);
+  assert.equal(verifyOfficialCompetitiveMapSemanticGeometryBindingV1(binding), true);
+  const separation = auditSemanticGeometryClassSeparationV1(binding);
+  assert.equal(separation.overlapFree, true, separation.violations.join(","));
+  const receipt = createSemanticGeometryAlignmentReceiptV1(binding);
+  assert.ok(receipt.demonstratesNormalizedPixelInchMapping);
+  const geometry = compileOfficialCompetitiveMapSemanticRulesGeometryV1({ binding });
+  check("contract-separation-compile", { regions: binding.regions.length,
+    cells: geometry.totals.cellRects, samples: receipt.sampleCount });
+
+  const evidence = rulesEvidence(geometry);
+  check("rules-queries", { evidence: evidence.map((e) => e.kind) });
+
+  // five-base diagnostics + base-aware topology
+  const deploymentZones = adapter.zones.filter((entry) => entry.role === "deployment");
+  const snap = (centre, openRadiusInches = 0) =>
+    snapSemanticMapPreviewCoordinateV1(geometry, centre,
+      { openRadiusInches }).coordinate;
+  const anchors = Object.fromEntries(deploymentZones.map((entry) => [
+    entry.zoneId, snap(entry.centre, 1)]));
+  const areaTargets = adapter.zones.filter((entry) => (
+    ["control", "contest"].includes(entry.role))).map((entry) => ({
+    targetId: `topology-zone-${entry.zoneId}`,
+    coordinate: snap(entry.centre), accessDistanceInches: 3 }));
+  const blockerRows = geometry.regions.flatMap((region) => {
+    const classification = region.rulesClassification;
+    return region.footprintCells.map((cell, index) => ({
+      terrainPieceId: `${region.regionId}:cell-${index + 1}`,
+      size: classification.size,
+      terrainKind: classification.terrainKind,
+      footprint: { xMin: cell.minXMilliInches / 1000,
+        xMax: cell.maxXMilliInches / 1000,
+        yMin: cell.minYMilliInches / 1000,
+        yMax: cell.maxYMilliInches / 1000 },
+      standableHorizontalSurface: classification.standableHorizontalSurface,
+      accessPoints: (region.accessPoints || []).map((ap) => ({
+        accessPointId: ap.accessPointId, role: ap.role,
+        footprint: { xMin: ap.footprint.minXMilliInches / 1000,
+          xMax: ap.footprint.maxXMilliInches / 1000,
+          yMin: ap.footprint.minYMilliInches / 1000,
+          yMax: ap.footprint.maxYMilliInches / 1000 },
+        connects: [...ap.connects],
+        groundApproachPath: ap.groundApproachPath.map((p) => ({ x: p.x, y: p.y })),
+      })),
+    }));
+  });
+  const audit = auditOfficialCompetitiveMapSpatialReachabilityV1({
+    seedId: binding.seedId, auditAuthority: "map_topology_preview",
+    battlefield: { ...binding.battlefield }, terrainPieces: blockerRows,
+    baseProfiles: BASE_PROFILES, entryAnchorsBySide: anchors,
+    areaTargets });
+  const chassisMatrix = audit.baseProfileAudits.map((entry) => ({
+    baseId: entry.baseId,
+    allSidesCanEnter: entry.allSidesCanEnter,
+    opposingSidesConnected: entry.opposingSidesConnected,
+    allRequiredTargetsReachable: entry.allRequiredTargetsReachable }));
+  check("five-base-diagnostics", { chassisMatrix });
+
+  const topology = evaluateBaseAwareTopology(geometry, { anchors,
+    targets: areaTargets });
+  check("base-aware-topology-fairness", {
+    hardFails: topology.fairnessSignature.asymmetricAccessHardFailures,
+    symmetricAbsence: topology.fairnessSignature.symmetricAbsenceDiagnostics });
+
+  // renders + browser screenshots
+  const dir = path.join(OUT_ROOT, slug);
+  await mkdir(dir, { recursive: true });
+  const artBytes = await readFile(path.join(ROOT,
+    binding.art.assetPath.replace(/^\//, "")));
+  const art = PNG.sync.read(artBytes);
+  renderOverlay(art, binding.regions, "layerA",
+    path.join(dir, "overlay-layer-a-art-partition.png"));
+  renderOverlay(art, binding.regions, "layerB",
+    path.join(dir, "overlay-layer-b-rules.png"));
+  renderRoutesOverlay(art, binding,
+    { targets: areaTargets, topology },
+    path.join(dir, "overlay-routes-base-aware.png"));
+  await writeFile(path.join(dir, "review-viewer.html"),
+    viewerHtml(slug, binding, artBytes.toString("base64")));
+  const artifacts = {};
+  for (const name of ["overlay-layer-a-art-partition.png",
+    "overlay-layer-b-rules.png", "overlay-routes-base-aware.png"]) {
+    artifacts[name] = sha256(await readFile(path.join(dir, name)));
+  }
+
+  const shots = [];
+  for (const viewport of [
+    { id: "desktop", width: 1500, height: 1050, touch: false },
+    { id: "narrow-390", width: 390, height: 844, touch: true },
+  ]) {
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      hasTouch: viewport.touch, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    page.on("pageerror", (error) => report.browserErrors.push(String(error)));
+    page.on("console", (message) => {
+      if (message.type() === "error") report.browserErrors.push(message.text());
+    });
+    await page.goto(`${origin}/${slug}/review-viewer.html`);
+    await page.locator('[data-testid="board"] image').waitFor();
+    const rows = await page.locator('[data-testid^="row-"]').count();
+    assert.equal(rows, binding.regions.length, "one row per region");
+    if (viewport.id === "narrow-390") {
+      const overflow = await page.evaluate(() => (
+        document.documentElement.scrollWidth
+          - document.documentElement.clientWidth));
+      assert.ok(overflow <= 0, `390px overflow ${overflow}`);
+    }
+    const file = path.join(dir, `screenshot-${viewport.id}-rules-on.png`);
+    await page.screenshot({ path: file });
+    shots.push({ name: path.basename(file),
+      sha256: sha256(await readFile(file)) });
+    await page.locator('[data-testid="toggle-off"]').click();
+    const fileOff = path.join(dir, `screenshot-${viewport.id}-overlay-off.png`);
+    await page.screenshot({ path: fileOff });
+    shots.push({ name: path.basename(fileOff),
+      sha256: sha256(await readFile(fileOff)) });
+    await context.close();
+  }
+  check("browser-screenshots", { shots: shots.map((s) => s.name) });
+
+  Object.assign(report.maps[slug], {
+    seedId: binding.seedId, bindingHash: binding.bindingHash,
+    regionCount: binding.regions.length,
+    rulesEvidence: evidence, chassisMatrix,
+    topologyFairness: topology.fairnessSignature,
+    artifacts, screenshots: shots });
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const slugs = (args[args.indexOf("--map") + 1] || "").split(",").filter(Boolean);
+  if (slugs.length === 0) throw new Error("--map <slug[,slug2,...]> required");
+  const adapterCatalogue = createOfficialCompetitiveMapTabletopAdapterCatalogueV1();
+
+  const report = { schema: "starcraft_tmg_ticket_24_r8_4_map_gate_report_v1",
+    version: "1.0.0", maps: {}, browserErrors: [], providerCalls: 0,
+    trainingTruth: false };
+  await mkdir(OUT_ROOT, { recursive: true });
+
+  const server = http.createServer(async (request, response) => {
+    const urlPath = decodeURIComponent((request.url || "/").split("?")[0]);
+    const relative = urlPath.replace(/^\/+/, "");
+    const file = path.join(OUT_ROOT, relative);
+    if (!file.startsWith(OUT_ROOT) || !existsSync(file)) {
+      response.writeHead(404); response.end("not found"); return;
+    }
+    response.writeHead(200, { "content-type":
+      file.endsWith(".html") ? "text/html; charset=utf-8" : "image/png" });
+    response.end(await readFile(file));
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const origin = `http://127.0.0.1:${server.address().port}`;
+
+  const { chromium } = requireExpo("playwright");
+  const executablePath = resolveChromiumExecutable();
+  const browser = await chromium.launch({ headless: true,
+    ...(executablePath ? { executablePath } : {}) });
+  try {
+    for (const slug of slugs) {
+      report.maps[slug] = { checks: [] };
+      const adapter = adapterCatalogue.adapters.find((entry) => (
+        entry.seedId === `sc1_${slug.replace(/-/g, "_")}_v1`
+          || entry.seedId.includes(slug.replace(/-/g, "_"))));
+      if (!adapter) throw new Error(`no tabletop adapter for ${slug}`);
+      await gateMap(slug, adapter, browser, origin, report);
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+  assert.deepEqual(report.browserErrors, [],
+    report.browserErrors.join(" | "));
+  const checkCount = Object.values(report.maps).reduce((sum, entry) => (
+    sum + entry.checks.length), 0);
+  report.checkCount = checkCount;
+  report.reportHash = createHash("sha256")
+    .update(JSON.stringify({ ...report, reportHash: undefined })).digest("hex");
+  await writeFile(path.join(OUT_ROOT, "r8-4-gate-report.json"),
+    JSON.stringify(report, null, 2));
+  console.log(`PASS ${checkCount} checks for ${slugs.length} map(s), `
+    + `0 browser errors`);
+  console.log(`report: ${path.relative(ROOT, path.join(OUT_ROOT, "r8-4-gate-report.json"))}`);
+  console.log(`reportHash ${report.reportHash}`);
+}
+
+main().catch((error) => {
+  console.error(String(error?.stack || error));
+  process.exitCode = 1;
+});

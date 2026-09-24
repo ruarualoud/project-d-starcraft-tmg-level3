@@ -1,0 +1,31 @@
+# Ticket 24 / Slice 254-R8-4 — 剩余 17 张经典图逐图制作进度(v1,2026-09-24)
+
+> 按准出合同逐图推进:每图独立分割 + 人工审校(不套模板),Layer A/B 绑定、
+> 规则效果、五底盘诊断、base-aware 拓扑与换席公平、叠加/截图证据、
+> 未解决项如实记录。已通过验证不重复跑。完成 3/17(PoC 三图在 R8-2)。
+
+## 图 4/20 — Fighting Spirit(sc1_fighting_spirit_1_4_v1,Standard 54×36)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/fighting-spirit-{semantic-geometry-v2,art-partition-v1}.mjs`(35 区域,bindingHash `cefe0c59…`)。
+- 内容:15 段实测沼泽河道(impassable_water)+ 四角高台(岩缘内沿手绘,
+  各带崖线与一条实测坡道)+ 中央两座 X 形石拱门(结构,丛林土台孔洞内)
+  + 中央丛林土台(grass_sight)+ 4 处岩原掩体。
+- 规则效果(门禁断言):水域阻挡移动+负对照、石拱门挡视线、未声明跨崖
+  非法/经坡道合法。
+- 五底盘诊断(转弯圆模型,仅诊断):32mm 贯通;40/50/80mm 不贯通;
+  rect 不能入场。
+- base-aware 拓扑:size2 双方可达中心区(路径代价比 0.753);
+  size3plus 单侧可达 → 硬失败发现 `topology-zone-centre:ground_size3plus`
+  记录在案待复核;部署容量比 size2 0.644 / size3plus 0.37(诊断)。
+- 未解决项:丛林小树簇逐个低于 0.25in 覆盖栅格可靠下限,全部显式排除
+  (visual_only 记录,见绑定歧义);细河道 comp#11 同样排除;四角高台
+  台面与低地同色,轮廓按岩缘内沿手绘(±16 容差)。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/fighting-spirit/`(layer-a/b
+  JSON、三种叠加图、桌面/390px 截图×4、review-viewer.html);
+  门禁 `verify-ticket-24-slice-254r8-4-map-gate-v1.mjs --map fighting-spirit`
+  PASS 5/5、0 浏览器错误。
+- 审校迭代记录(4 轮,均为本片内修正):南湖/高台叠合 3 处、X 环自交、
+  孔洞包含边界、thin 域覆盖率 3 处、负对照探针 1 处——全部实测修复,
+  未放宽断言。
+
+(后续图按完成顺序追加。)
