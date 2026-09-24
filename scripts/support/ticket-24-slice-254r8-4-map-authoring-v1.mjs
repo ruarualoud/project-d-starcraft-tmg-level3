@@ -162,8 +162,9 @@ export function buildMapRegions(spec, measures) {
         : measure.picked;
       for (const { name, component } of picked) {
         const targetName = step.namePrefix ? `${step.namePrefix}${name}` : name;
-        const rings = step.dilateNorm
-          ? [dilateRing(component.outer, step.dilateNorm),
+        const rings = step.dilateNorm || step.insetNorm
+          ? [dilateRing(component.outer,
+              (step.dilateNorm ?? 0) - (step.insetNorm ?? 0)),
             ...component.holes.filter((ring) => ringAreaAbs(ring) >= 25)]
           : ringsOf(component);
         put(polygonRegion(targetName, step.labels?.[name]
@@ -216,6 +217,15 @@ export function buildMapRegions(spec, measures) {
     put(rampRegion(ramp.regionId, ramp.label,
       autoRampPath(target, ramp.centre), ramp.widthNormalized, ramp.linked,
       { artEvidence: ramp.artEvidence, reviewNote: ramp.reviewNote || "" }));
+  }
+  // Recorded bridge/feature holes carved into existing measured regions.
+  for (const carve of spec.carveHolesInto || []) {
+    const region = byId[carve.regionId];
+    if (!region || region.geometry.kind !== "polygon") {
+      throw new Error(`R8-4 carveHolesInto target missing: ${carve.regionId}`);
+    }
+    region.geometry = { kind: "polygon",
+      rings: [...region.geometry.rings, ...carve.holes] };
   }
   return regions;
 }
