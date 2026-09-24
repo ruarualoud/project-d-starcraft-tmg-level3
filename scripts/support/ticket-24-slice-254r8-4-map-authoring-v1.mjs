@@ -136,6 +136,58 @@ export function runMapMeasures(spec) {
   for (const [key, measure] of Object.entries(spec.measures || {})) {
     let grid = cleanGridMajority(
       maskGrid(png, measure.fn, texture), measure.cleanPasses ?? 2);
+    // Optional cut bands: zero out grid cells inside reviewed corridor strips
+    // (e.g. a road the predicate leaks onto), severing bands at the corridor.
+    for (const cut of measure.cutBands || []) {
+      const gx0 = Math.floor((cut.min ?? 0) / 5); const gx1 = Math.ceil((cut.max ?? 1000) / 5);
+      if ((cut.axis ?? "x") === "x") {
+        for (let gy = 0; gy < 200; gy += 1) for (let gx = gx0; gx < gx1; gx += 1) {
+          grid[gy * 200 + gx] = 0;
+        }
+      } else {
+        for (let gy = gx0; gy < gx1; gy += 1) for (let gx = 0; gx < 200; gx += 1) {
+          grid[gy * 200 + gx] = 0;
+        }
+      }
+    }
+    // Optional morphological closing (dilate then erode, N passes each):
+    // bridges snow-cap gaps inside rock/ridge bands so each band measures as
+    // one component. Symmetric counterpart of openingPasses.
+    if (measure.closingPasses) {
+      const passes = measure.closingPasses;
+      for (let p = 0; p < passes; p += 1) {
+        const next = new Uint8Array(grid);
+        for (let gy = 0; gy < 200; gy += 1) for (let gx = 0; gx < 200; gx += 1) {
+          if (grid[gy * 200 + gx]) continue;
+          let hit = false;
+          for (let dy = -1; dy <= 1 && !hit; dy += 1) {
+            for (let dx = -1; dx <= 1; dx += 1) {
+              const x = gx + dx; const y = gy + dy;
+              if (x >= 0 && y >= 0 && x < 200 && y < 200
+                && grid[y * 200 + x]) { hit = true; break; }
+            }
+          }
+          if (hit) next[gy * 200 + gx] = 1;
+        }
+        grid = next;
+      }
+      for (let p = 0; p < passes; p += 1) {
+        const next = new Uint8Array(40000);
+        for (let gy = 0; gy < 200; gy += 1) for (let gx = 0; gx < 200; gx += 1) {
+          if (!grid[gy * 200 + gx]) continue;
+          let ok = true;
+          for (let dy = -1; dy <= 1 && ok; dy += 1) {
+            for (let dx = -1; dx <= 1; dx += 1) {
+              const x = gx + dx; const y = gy + dy;
+              if (x < 0 || y < 0 || x >= 200 || y >= 200
+                || !grid[y * 200 + x]) { ok = false; break; }
+            }
+          }
+          if (ok) next[gy * 200 + gx] = 1;
+        }
+        grid = next;
+      }
+    }
     // Optional morphological opening (erode then dilate, N passes each):
     // severs narrow lane necks so wide platform bodies measure as their own
     // components while the lane network stays unmarked ground.

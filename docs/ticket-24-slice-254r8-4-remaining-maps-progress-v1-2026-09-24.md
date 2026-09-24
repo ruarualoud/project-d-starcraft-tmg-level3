@@ -216,4 +216,21 @@
 - 未解决项:size2 回合差 advisory 越界(真实几何:北线走廊较长,诊断保留);八边形近似容差;图缘平台截断。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/whirlwind/`;门禁 PASS 5/5(reportHash `328a17c6…`)、0 浏览器错误。
 
-(后续图按完成顺序追加。)
+## 图 20/20 — Frost LE(sc2_frost_le_v1,Grand Offensive 72×36,art 1774×887)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/frost-{semantic-geometry-v2,art-partition-v1}.mjs`(34 区域,bindingHash `475051d9…`)。
+- 基础设施:runner 新增 `closingPasses`(闭运算,弥合岩带雪盖缺口)与 `cutBands`(走廊切断,防止谓词溢上中央路面)。
+- 内容:深色岩脊+灌木带 30 片(impassable_structure,实测+闭运算 2 次);中央路 4 条裂纹冰带(手绘 impassable_water 危害);**雪丘顶判为可走地面**(连通性复核:丘顶并入岩体时西南部署口袋被封死——前沿 0、去冰带仍封死;仅深色岩脊建模后 p1↔p2 连通恢复,且 p2 部署锚点落丘顶的绑定冲突同步消解)。
+- 规则效果:岩脊挡移动+LOS、冰带挡移动(负对照合法);无高台/坡道(单层)。
+- 五底盘诊断:32mm 三项全满足;40mm 起对侧连通不满足(部分走廊 1-1.4in,真实几何,诊断)。
+- **公平性(全部公开)**:
+  - hardFails(Hard 未解决):`centre/tower_n/tower_s:ground_size3plus`——p1(西南)侧走廊缺口 1-3in,Size≥3 无法到中线;p2(东北)侧有 ≥3in 路线(65.5/60/40in)。
+  - 对称缺席:无(修复过封后)。
+  - ground_size2 双方可达:centre costRatio 0.912(56.5 vs 51.5in)、tower_n 0.982;**tower_s costRatio 0.571(p1 70in/14 回合 vs p2 40in/8 回合,turnDelta 6,advisory 越界)**。
+  - 容量比 size2=1.0、size3plus=1.0;advisory:entryCapacity ✓、pathCost ✗、turnDelta ✗、exposure ✓。
+  - 错误分类:过封=我的几何处理假象(闭运算 3→2 + 丘顶语义修正,已修);剩余为**地图真实缺陷**(两侧走廊宽度不对称),Hard 记录。
+- 测量修正记录:三轮——①闭运算 3 封死 1-2in 真实通道;②丘顶谓词吞并车道亮雪封死部署口袋;③小岩件 comp#29/#30/#31/#33 覆盖率超界排除。
+- 未解决项:size3plus 中线不对称 + tower_s 路径代价 advisory 越界(Hard);侧翼岩缘冰袋按可通行冰面处理(若官方裁定薄冰危害需补);中央路冰带危害判定待官方。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/frost/`;门禁 PASS 5/5(reportHash `e63caed1…`)、0 浏览器错误。
+
+(20/20 经典图全部完成。)
