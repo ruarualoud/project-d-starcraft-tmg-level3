@@ -131,4 +131,13 @@
      诊断非失败)。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/shakuras-plateau/`;门禁 PASS 5/5、0 浏览器错误。
 
+## 图 14/20 — Xel'Naga Caverns(sc2_xelnaga_caverns_v1,Skirmish 36×36)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/xelnaga-caverns-{semantic-geometry-v2,art-partition-v1}.mjs`(22 区域,bindingHash `d13597c5…`)。
+- 内容:亮蓝水系(两侧边缘系统+中央菱形池+南北池)+ 五座外围光缘高台(暗青台顶与地面同色,手绘按实测水环凹口回收)+ 中央开放洞底(未标);棕褐岩丘按装饰排除(覆盖率 >2.0 低于下限);两个小水片同因排除。
+- 关键复核:中央"亮灰台"复审判为亮岩纹理非高台,删除;西南缘台水湾切入,证据不足删除(留待 R8-5 复核);西北台坡道朝水湾被门禁抓出,改朝洞底。
+- 五底盘诊断与公平性见 gate 报告。
+- 未解决项:外围台轮廓保守(手绘环多次越界,按实测凹口回收);西南缘台待复核;岩丘仅视觉。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/xelnaga-caverns/`;门禁 PASS 5/5、0 浏览器错误。
+
 (后续图按完成顺序追加。)
