@@ -201,4 +201,19 @@
 - 未解决项:size3plus 全目标不对称 + advisory 越界(Hard);手绘环容差;海中礁石小岛未标(空域包围)。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/ohana/`;门禁 PASS 5/5(reportHash `ef699488…`)、0 浏览器错误。
 
+## 图 19/20 — Whirlwind(sc2_whirlwind_v1,Grand Offensive 72×36,art 1774×887)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/whirlwind-{semantic-geometry-v2,art-partition-v1}.mjs`(51 区域,bindingHash `603dec04…`)。
+- 内容:12 座铺装八边平台(**全手绘八边形近似**——铺装与草地同色系双边重叠,测量不可分;两座图缘截断钳位)+ 15 条手绘门坡道(半图全分辨率裁片复核缘墙破口);密林带 22 片(grass_sight,实测);岩缘暗水塘 2 处(手绘 impassable_water)。
+- 规则效果:水塘挡移动(负对照合法)、上台必须经声明坡道(throughRampLegal);本图无 impassable_structure(中心小岩簇未达组件下限,记录装饰)。
+- 五底盘诊断:32/40/50mm 三项全满足;80mm 与 40×100mm 不可入场(部署区在角平台上,诊断)。
+- **公平性(全部公开)**:
+  - hardFails:**空**。
+  - 对称缺席(诊断):`centre`/`centre_watch` 对 ground_size3plus 双方均不可达(中心被密林/岩簇环绕,地图特性,双方一致)。
+  - ground_size2:双方可达,costRatio 0.75、**turnDelta 2.4(advisory 越界,p2 侧绕行北线多 2.4 回合)**、exposureDelta 0.196;容量比 size2=0.974(advisory 内),size3plus 双方为零(null)。
+  - advisory 评估:entryCapacity ✓、pathCost ✓、**traversalTurnDelta ✗**、exposure ✓。
+- 测量修正记录:树带谓词与水塘暗色近色,东塘缘 comp#7 重叠排除、comp#12 排除;rocks 谓词 0 组件弃用。
+- 未解决项:size2 回合差 advisory 越界(真实几何:北线走廊较长,诊断保留);八边形近似容差;图缘平台截断。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/whirlwind/`;门禁 PASS 5/5(reportHash `328a17c6…`)、0 浏览器错误。
+
 (后续图按完成顺序追加。)
