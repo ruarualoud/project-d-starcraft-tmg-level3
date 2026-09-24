@@ -45,6 +45,20 @@ lost-temple 的 tabletop-adjusted 提案仍 `proposal_pending_user_review`,
 art-true 绑定现为 preview_passed_with_advisories(容量 advisory 越界
 0.583/0.403 记录)。
 
+**逐图真实几何复核(同日,修正量具下)**:六张隔离图全部经阻塞前沿+
+原图全分辨率裁片复核为**真实美术缺陷**,非量具/绑定误读:
+- whirlwind:p2 地面部署口袋(平台南下车道)唯一西出口在两台之间实测
+  1.8-1.9in 且缝隙中有礁石(裁片 art (1400-1774,220-380) 证实),<3in;
+- destination:p2 北侧部署口袋出口实测 1.0-2.2in(峡谷白岩壁裁片
+  art (440-840,10-250) 证实);
+- fighting-spirit:p1 西南角草地带宽 1.4-2.1in(河岸与图缘夹持,裁片
+  art (10-390,844-1024) 证实);
+- cloud-kingdom:p2 侧桥面实宽 2-2.5in(前日裁片已证实);
+- ohana:p1 部署台唯一门坡 ~1.8in(全分辨率复查无第二门,已排除漏判);
+- frost:西南口袋 8 出口 2.04-2.47in(解析,前日)。
+六图均保持 `isolated_hard_fail`,等美术重做或任务绑定裁决;不改美术、
+不降门槛、不出未经审阅的调整变体。
+
 报告:`build/ticket-24-slice-254r8-acceptance-v1/acceptance-status-v1.json`
 (修正量具后 reportHash `047996c1…26ca46c1`)。
 

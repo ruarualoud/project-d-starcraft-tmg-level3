@@ -240,7 +240,8 @@
 base-aware 拓扑模型的纯膨胀栅格把恰 3.0in 的合法间隙(官方 4.6)中线误读
 为封死。经 LT 美术真实几何复核证实(对角通道解析脊 3.1-3.8in 被判不可达)
 后修正为"原始障碍外 + 解析走廊宽度 ≥ clearance"。判别证据:LT art-true
-硬失败清零、Frost 硬失败保持。影响:LT/AR/Antiga/Shakuras 原硬失败=量具
+硬失败清零、Frost 硬失败保持。R8-2 证据包重算 + PoC 门禁复跑一次:
+13/13、0 浏览器错误,LT art-true 与调整版硬失败均清零。影响:LT/AR/Antiga/Shakuras 原硬失败=量具
 误读,清除;Whirlwind 由对称缺席转为单侧不可达(复核中,保持隔离);
 Frost 保持隔离。逐图门禁内嵌的旧量具公平小节由验收登记取代,浏览器门
 不重跑(地图内容未变)。详见 `docs/ticket-24-slice-254r8-acceptance-status-v1-2026-09-25.md`。
