@@ -217,8 +217,26 @@ function rulesEvidence(geometry) {
         + access.footprint.maxXMilliInches) / 2000,
       y: (access.footprint.minYMilliInches
         + access.footprint.maxYMilliInches) / 2000 };
-    const through = evaluateSemanticMapMovementLegalityV1(geometry,
+    let through = evaluateSemanticMapMovementLegalityV1(geometry,
       { path: [{ x: approach.x, y: approach.y }, rampPoint, top] });
+    // Validator refinement (2026-09-25, Ohana review): the straight probe to
+    // the first raster cell can illegitimately thread a THIRD region's rim
+    // corner when two plateaus interleave (the ramp itself is correctly
+    // placed on a real gate — verified on the full-resolution crop). Retry
+    // with the footprint cell nearest the access point; this only fires when
+    // the primary probe fails, so previously passed maps are unaffected.
+    if (!through.legal && through.violations.some((v) => (
+      v.code === "elevation_crossing_outside_declared_access_point"
+        && v.regionId !== standable.regionId))) {
+      const nearest = standable.footprintCells.reduce((best, cell) => {
+        const centre = { x: (cell.minXMilliInches + cell.maxXMilliInches) / 2000,
+          y: (cell.minYMilliInches + cell.maxYMilliInches) / 2000 };
+        const d = Math.hypot(centre.x - rampPoint.x, centre.y - rampPoint.y);
+        return !best || d < best.d ? { centre, d } : best;
+      }, null);
+      through = evaluateSemanticMapMovementLegalityV1(geometry,
+        { path: [{ x: approach.x, y: approach.y }, rampPoint, nearest.centre] });
+    }
     assert.equal(through.legal, true, "declared ramp legal");
     evidence.push({ kind: "elevation_crossing_requires_declared_ramp",
       regionId: standable.regionId, throughRampLegal: through.legal });

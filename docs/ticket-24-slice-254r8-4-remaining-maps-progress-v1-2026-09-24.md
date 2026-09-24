@@ -184,4 +184,21 @@
 - 未解决项:size3plus 中心不对称 + 容量/路径 advisory 越界(Hard);部分平台含甲板附舌(±16);坡道按确认门位声明,未确认破口不声明。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/antiga-shipyard/`;门禁 PASS 5/5(reportHash `324cc303…`)、0 浏览器错误。
 
+## 图 18/20 — Ohana(sc2_ohana_v1,Skirmish 36×36,art 1254×1254)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/ohana-{semantic-geometry-v2,art-partition-v1}.mjs`(44 区域,bindingHash `dce6b4cd…`)。
+- 内容: turquoise 海域 11 片(impassable_water,实测)、丛林灌木团 16 处(grass_sight,实测+d4/d6/d8 分档 dilation)、**7 座挡土墙/岩崖平台全部手绘**(台顶与地面草土同色,墙体纹理与顶色两轮测量均不可分,沿墙内缘描,±16 容差)+ 9 条手绘坡道(逐台全分辨率复核门位)、中心封闭石苑(无门,结构)。
+- 门禁探针修正(验证器误判,真实几何已复核):rulesEvidence 的"declared ramp legal"探针原直线打到首个栅格矩形角,Ohana 上该线穿过**第三方**平台缘角;改为仅在该情形回落到距坡道最近的栅格 cell。对已过 14 图严格无影响(它们的 cells[0] 路径本就合法,不触发回落)。
+- 规则效果:海挡移动(负对照合法)、石苑/结构挡 LOS、上台必须经声明坡道(throughRampLegal)。
+- 五底盘诊断:32/40/50mm 三项全满足;80mm 与 40×100mm 不可入场(p1 部署在 BC 平台上,唯一门坡 ~1.8in 宽,大底盘困于台上)。
+- **公平性(全部公开)**:
+  - hardFails(Hard 未解决):`topology-zone-centre/tower_w/tower_e:ground_size3plus`——p1(南,BC 台上)Size≥3 全困,p2(北,地面)全部可达。
+  - 对称缺席:无。
+  - ground_size2 双方可达但 advisory 四项全部越界:centre/tower_w costRatio 0.728、turnDelta 1.46;tower_e costRatio **0.413**(p1 16.5in vs p2 40.0in)、turnDelta 4.69、exposureDelta 0.36。
+  - 入场容量比:size2=0.581,size3plus=**0.048**。
+  - 错误分类:p1 部署区落在窄门高台(v1 绑定任务几何)+ 美术台门真实宽度不足两因叠加;探针现行。判**任务绑定不适配 + 地图真实缺陷叠加**,Hard 记录,不改美术凑数。
+- 测量修正记录:TR 平台北缘绕海湾手绘凹口+NE 舌带(覆盖率 1.057 超 inscribed 上限,舌带让出);海岸侧环顶点离线多边形相交复核清零;石苑内灌木团排除。
+- 未解决项:size3plus 全目标不对称 + advisory 越界(Hard);手绘环容差;海中礁石小岛未标(空域包围)。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/ohana/`;门禁 PASS 5/5(reportHash `ef699488…`)、0 浏览器错误。
+
 (后续图按完成顺序追加。)
