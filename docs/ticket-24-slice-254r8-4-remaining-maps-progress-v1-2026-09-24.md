@@ -38,4 +38,13 @@
 - 未解决项:中央台西门/东台门为镜像估计(叠加图标记 pending review);中央暗色电纹 visual_only。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/circuit-breakers/`;门禁 PASS 5/5、0 浏览器错误。
 
+## 图 6/20 — Python(sc1_python_1_3_v1,Standard 54×36)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/python-{semantic-geometry-v2,art-partition-v1}.mjs`(26 区域,bindingHash `8f8213ce…`)。
+- 内容:6 处实测海军蓝水体(含岛洞)、6 块岩缘丛林台地(高台+崖线+坡道)、中央丛林环(grass_sight 含实测孔洞)、中央卵石带(ordinary_cover)。
+- 关键审校判断:中央卵石带无连续岩壁阴影、走向为穿越性碎石带,按可通行 cover;岩缘台地的高程依据灰裙边+白岩缘+阴影(crop 复核)。
+- 五底盘诊断:见 gate 报告;base-aware 公平:hardFails 与对称缺席如上所列(见 r8-4-gate-report.json)。
+- 未解决项:暗夜色板水域边界容差 ±16;卵石带若复核改判岩壁需升级结构并重审包含关系(34/55 顶点已在丛林大孔洞内的实测记录);高台台面若实为平丛林应整体降级 grass_sight(备择已记)。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/python/`;门禁 PASS 5/5、0 浏览器错误。
+
 (后续图按完成顺序追加。)

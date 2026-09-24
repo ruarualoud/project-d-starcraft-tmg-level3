@@ -177,12 +177,13 @@ function rulesEvidence(geometry) {
       v.code === "elevation_crossing_outside_declared_access_point")));
     const access = (standable.accessPoints || [])[0];
     assert.ok(access, "declared ramp present");
+    const approach = access.groundApproachPath[0];
     const rampPoint = { x: (access.footprint.minXMilliInches
         + access.footprint.maxXMilliInches) / 2000,
       y: (access.footprint.minYMilliInches
         + access.footprint.maxYMilliInches) / 2000 };
     const through = evaluateSemanticMapMovementLegalityV1(geometry,
-      { path: [below, rampPoint, top] });
+      { path: [{ x: approach.x, y: approach.y }, rampPoint, top] });
     assert.equal(through.legal, true, "declared ramp legal");
     evidence.push({ kind: "elevation_crossing_requires_declared_ramp",
       regionId: standable.regionId, throughRampLegal: through.legal });

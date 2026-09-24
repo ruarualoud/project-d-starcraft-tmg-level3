@@ -157,14 +157,25 @@ export function buildMapRegions(spec, measures) {
   for (const step of spec.regions) {
     if (step.kind === "measured") {
       const measure = measures[step.measureKey];
-      for (const { name, component } of measure.picked) {
+      const picked = step.only
+        ? measure.picked.filter((entry) => step.only.includes(entry.name))
+        : measure.picked;
+      for (const { name, component } of picked) {
         const targetName = step.namePrefix ? `${step.namePrefix}${name}` : name;
         const rings = step.dilateNorm
           ? [dilateRing(component.outer, step.dilateNorm),
             ...component.holes.filter((ring) => ringAreaAbs(ring) >= 25)]
           : ringsOf(component);
         put(polygonRegion(targetName, step.labels?.[name]
-          || targetName.replace(/_/g, " "), step.semanticClass, rings, {
+          || targetName.replace(/_/g, " "), step.semanticClass,
+          step.carveHoles
+            ? [...rings, ...step.carveHoles.map((carve) => {
+              const source = measures[carve.measureKey].picked.find((entry) => (
+                entry.name === carve.name))?.component;
+              if (!source) throw new Error(`R8-4 carveHoles source missing: ${carve.name}`);
+              return dilateRing(source.outer, carve.dilateNorm ?? 6);
+            })]
+            : rings, {
           rulesSemantics: step.rulesSemantics,
           artEvidence: `measured (predicate ${step.measureKey}: ${measure.predicateText}); component #${component.index}, ${component.size} cells${step.dilateNorm ? `, dilated ${step.dilateNorm} norm to a capsule for reliable 0.25in covering rasterization` : ""}`,
           reviewNote: step.reviewNote || "",
