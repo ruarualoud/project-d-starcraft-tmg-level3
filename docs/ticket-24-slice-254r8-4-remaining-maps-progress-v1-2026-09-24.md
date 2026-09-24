@@ -83,4 +83,13 @@
 - 未解决项:石柱手绘包络 ±16 容差;缘顶若判障碍需改设内缘结构(pending review)。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/andromeda/`;门禁 PASS 5/5、0 浏览器错误。
 
+## 图 11/20 — Match Point(sc1_match_point_1_4_v1,Skirmish 36×36)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/match-point-{semantic-geometry-v2,art-partition-v1}.mjs`(19 区域,bindingHash `8b5899fc…`)。
+- 内容:6 座亮金属高台(实测 v≥0.55,亮边+角部扶梯坡道)、中央碎石残环(结构);暗地板为可通行地面不设区;台面暗色镶嵌纹/小碎石 visual_only(裁剪复核);未测得纯黑太空。
+- 关键复核:初判"废墟墙"实为台面装饰镶嵌(裁剪 orig(400-700,430-650));大台角梯实测(orig(350-410,550-600))。
+- 五底盘诊断与公平性见 gate 报告(无硬失败/对称缺席,见 print)。
+- 未解决项:角梯坐标 ±16 容差(pending overlay review)。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/match-point/`;门禁 PASS 5/5、0 浏览器错误。**Brood War 10/10 完成(含 PoC Lost Temple / Blue Storm)。**
+
 (后续图按完成顺序追加。)
