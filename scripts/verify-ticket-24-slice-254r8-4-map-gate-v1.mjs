@@ -394,6 +394,14 @@ async function main() {
     version: "1.0.0", maps: {}, browserErrors: [], providerCalls: 0,
     trainingTruth: false };
   await mkdir(OUT_ROOT, { recursive: true });
+  // Merge, don't clobber: single-map runs preserve other maps' prior results.
+  const reportPath = path.join(OUT_ROOT, "r8-4-gate-report.json");
+  if (existsSync(reportPath)) {
+    try {
+      const prior = JSON.parse(await readFile(reportPath, "utf8"));
+      if (prior && prior.maps) Object.assign(report.maps, prior.maps);
+    } catch { /* corrupt prior report: start fresh */ }
+  }
 
   const server = http.createServer(async (request, response) => {
     const urlPath = decodeURIComponent((request.url || "/").split("?")[0]);
@@ -436,8 +444,7 @@ async function main() {
   report.checkCount = checkCount;
   report.reportHash = createHash("sha256")
     .update(JSON.stringify({ ...report, reportHash: undefined })).digest("hex");
-  await writeFile(path.join(OUT_ROOT, "r8-4-gate-report.json"),
-    JSON.stringify(report, null, 2));
+  await writeFile(reportPath, JSON.stringify(report, null, 2));
   console.log(`PASS ${checkCount} checks for ${slugs.length} map(s), `
     + `0 browser errors`);
   console.log(`report: ${path.relative(ROOT, path.join(OUT_ROOT, "r8-4-gate-report.json"))}`);
