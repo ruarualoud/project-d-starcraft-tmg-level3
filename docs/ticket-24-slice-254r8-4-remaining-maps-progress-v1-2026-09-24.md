@@ -140,4 +140,15 @@
 - 未解决项:外围台轮廓保守(手绘环多次越界,按实测凹口回收);西南缘台待复核;岩丘仅视觉。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/xelnaga-caverns/`;门禁 PASS 5/5、0 浏览器错误。
 
+## 图 15/20 — Daybreak(sc2_daybreak_v1,Standard 54×36)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/daybreak-{semantic-geometry-v2,art-partition-v1}.mjs`(55 区域,918 格,2107 样本,bindingHash `33360880…`)。
+- 内容:暖红岩浆带 9 片(impassable_water,h≤32∨h≥330,s≥0.33,v≥0.22)、12 座灰色砖砌高台(高台+崖线+12 条声明坡道,含 portal 穿行)、7 处暗岩簇(结构挡视线)、2 座白色六边纪念碑(手绘包络,结构);台间深色地面未标。
+- 测量修正记录:comp #9-13 五片细薄岩浆低于覆盖下限显式排除;`pad_northwest_center` 坡道原朝 (220,340) 北向 approach 过冲到邻台,按门禁捕获改置 (220,55)。
+- 规则效果:岩浆阻移动(负对照合法)、岩簇挡 LOS、跨台高差必须经声明坡道(throughRampLegal)。
+- 五底盘诊断:32/40/50/80mm 各方可入场;对侧连通与全部目标可达未满足(坡道 portal 拓扑下为真实几何,诊断非失败);40×100 长底盘入场受限(窄台缘)。
+- 公平性:base-aware 硬失败 0;中心区与东西塔区对 ground_size3plus 对称缺席(尺寸限制,双方一致)。
+- 未解决项:纪念碑手绘包络;细薄岩浆排除后南岸少量纹理像素未标(视觉残留,不入几何)。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/daybreak/`;门禁 PASS 5/5(reportHash `3d7b2222…`)、0 浏览器错误;叠加/桌面/390px 截图随包。
+
 (后续图按完成顺序追加。)
