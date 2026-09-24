@@ -168,4 +168,20 @@
 - 未解决项:上述 size3plus 不对称(Hard);庙台手绘包络 ±16;灰岩缘墙低饱和不可分按视觉缘;图缘浮塔/白浪尖记录。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/cloud-kingdom/`(叠加 A/B、路线叠加、review-viewer、桌面/390px 截图);门禁 PASS 5/5(reportHash `4e0572fe…`)、0 浏览器错误。
 
+## 图 17/20 — Antiga Shipyard(sc2_antiga_shipyard_v1,Standard 54×36)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/antiga-shipyard-{semantic-geometry-v2,art-partition-v1}.mjs`(46 区域,bindingHash `87a024b0…`)。
+- 基础设施:runner 新增 `openingPasses`(形态学开运算)——灰色甲板车道与平台顶面同纹理,3 次开运算切断车道颈,平台成独立组件,车道保持未标地面。
+- 内容:9 座八角金属平台(standable_high_ground,实测)+ 自动崖线 + 14 条坡道(逐平台全分辨率复核亮门/门仓后声明);深空 11 片(impassable_void,含车道下沉检修坑与 TC 平台间暗隙);2 处车道管道基座(手绘结构)。
+- 规则效果:深空挡移动(负对照合法)、管道挡 LOS、跨台高差必须经声明坡道(throughRampLegal)。
+- 五底盘诊断:32/40/50/80mm 三项全满足;40×100 长底盘不可入场(诊断)。
+- **公平性(全部公开)**:
+  - hardFails(Hard 未解决):`topology-zone-centre:ground_size3plus`——p1 可达中心(35.8in/7.2 回合),p2 不可达;p2 部署区落在 TR 平台北缘,大底盘下场容量比 size3plus=0.098。
+  - ground_size2 双方可达但 **advisory 四项全部越界**:pathCostRatio 0.715(p1 36.3in vs p2 50.7in)、turnDelta 2.88、exposureDelta 0.39、容量比 size2=0.608。
+  - 对称缺席:无。
+  - 错误分类复核:部署区继承 v1 拓扑锚点;美术本身点对称位地形不同(p1 落开阔地面,p2 落 TR 平台北缘),判**地图真实缺陷为主、任务绑定不适配叠加**(两因并记);探针为现行 portal 模型,非误判。不改美术凑数。
+- 测量修正记录:平台谓词合并车道→开运算分体;平台 comp #9-19(宽甲板段/短颈残段)排除;深空小碎域 #11-13 排除。
+- 未解决项:size3plus 中心不对称 + 容量/路径 advisory 越界(Hard);部分平台含甲板附舌(±16);坡道按确认门位声明,未确认破口不声明。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/antiga-shipyard/`;门禁 PASS 5/5(reportHash `324cc303…`)、0 浏览器错误。
+
 (后续图按完成顺序追加。)

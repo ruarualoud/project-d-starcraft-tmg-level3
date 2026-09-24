@@ -134,8 +134,46 @@ export function runMapMeasures(spec) {
   const texture = textureMap(png);
   const out = {};
   for (const [key, measure] of Object.entries(spec.measures || {})) {
-    const grid = cleanGridMajority(
+    let grid = cleanGridMajority(
       maskGrid(png, measure.fn, texture), measure.cleanPasses ?? 2);
+    // Optional morphological opening (erode then dilate, N passes each):
+    // severs narrow lane necks so wide platform bodies measure as their own
+    // components while the lane network stays unmarked ground.
+    if (measure.openingPasses) {
+      const passes = measure.openingPasses;
+      for (let p = 0; p < passes; p += 1) {
+        const next = new Uint8Array(40000);
+        for (let gy = 0; gy < 200; gy += 1) for (let gx = 0; gx < 200; gx += 1) {
+          if (!grid[gy * 200 + gx]) continue;
+          let ok = true;
+          for (let dy = -1; dy <= 1 && ok; dy += 1) {
+            for (let dx = -1; dx <= 1; dx += 1) {
+              const x = gx + dx; const y = gy + dy;
+              if (x < 0 || y < 0 || x >= 200 || y >= 200
+                || !grid[y * 200 + x]) { ok = false; break; }
+            }
+          }
+          if (ok) next[gy * 200 + gx] = 1;
+        }
+        grid = next;
+      }
+      for (let p = 0; p < passes; p += 1) {
+        const next = new Uint8Array(grid);
+        for (let gy = 0; gy < 200; gy += 1) for (let gx = 0; gx < 200; gx += 1) {
+          if (grid[gy * 200 + gx]) continue;
+          let hit = false;
+          for (let dy = -1; dy <= 1 && !hit; dy += 1) {
+            for (let dx = -1; dx <= 1; dx += 1) {
+              const x = gx + dx; const y = gy + dy;
+              if (x >= 0 && y >= 0 && x < 200 && y < 200
+                && grid[y * 200 + x]) { hit = true; break; }
+            }
+          }
+          if (hit) next[gy * 200 + gx] = 1;
+        }
+        grid = next;
+      }
+    }
     const components = measureComponents(grid, {
       minCells: measure.minCells ?? 12,
       epsilon: measure.epsilon ?? 6 });
