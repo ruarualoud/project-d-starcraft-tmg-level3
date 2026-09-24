@@ -17,11 +17,21 @@
 
 ## 试点门(verify-ticket-24-slice-254r8-6-python-room-pilot-v1.mjs)
 
-PASS **5/5**、4 截图、0 浏览器错误(reportHash `274f2ecf…`):
+**证据修正(2026-09-25 第二次运行)**:首版报告生成早于后续适配器/拓扑
+代码修改(坡道八向干地搜索、portal 门宽校验、marker carve),且文档中
+`mapRoomFreezeHash=ae2308aa…` 为首版手写陈旧值——与报告 JSON 实测值
+`e8635a57…` 不一致。已在适配器/拓扑最终代码下重跑本门一次(5/5),
+报告以本次实测为准:证书哈希随认证器代码变化(67e4207c… →
+`f6ce8563…`),binding/comp/freeze 哈希不变。同时修正了门的一个可重跑
+性缺陷:D 步的 sqlite 为一次性丢弃库,旧库残留导致复跑时 createRoom
+对重复房间 fail-closed;现门启动时先删除自己的丢弃库(仅 build/ 内
+pilot 自有文件)。
+
+PASS **5/5**、4 截图、0 浏览器错误(reportHash `5db4a3b5…`,含强化接缝声明):
 
 | 检查 | 结果 |
 |---|---|
-| A 真实 Standard-2000 Room 工厂(mapConfiguration python) | 启动成功;`battlefieldMapManifest.mapSeedId=sc1_python_1_3_v1`;`mapCompilationHash=eec3bc93…`;`mapRoomFreezeHash=ae2308aa…`;`formalTaskRoomEligible=true` |
+| A 真实 Standard-2000 Room 工厂(mapConfiguration python) | 启动成功;`battlefieldMapManifest.mapSeedId=sc1_python_1_3_v1`;`mapCompilationHash=eec3bc93…`;`mapRoomFreezeHash=e8635a57…`;`formalTaskRoomEligible=true` |
 | B 语义地形认证(official_task_geometry) | 类间分离清洁、坡道接入拓扑通过、可达性矩阵通过;9.3 任务点不压不可通行(直接核验) |
 | C Web 同绑定渲染(真实 SemanticMapTerrainLayer) | `window.__bindingHash=372a19fb…` 与认证侧一致;桌面 1500×1050 + 390×844 截图,390px 无横向溢出 |
 | D Agent 房间背书空间查询 | 房间持久化(sqlite,一次性开发密钥)后 `STARCRAFT_TMG_RELATIONSHIP_QUERY_KIND` 查询 ok |
@@ -34,13 +44,16 @@ browser-evidence 4 图)。
 - **地图 seed**:`sc1_python_1_3_v1`。
 - Room 侧(现行工厂路径):`mapConfiguration: { seedId: "sc1_python_1_3_v1" }`
   → `mapCompilationHash=eec3bc932976cde22de5ad80f1f447934053b94452512b7289fb48e324999843`、
-  `mapRoomFreezeHash=ae2308aa80f4df336719b90e30a320bae61b2c67c25cd15d07675fc3d1db4102`。
+  `mapRoomFreezeHash=e8635a57854a8c3efebed3037a8534222c8a24eddf536d280297fd1c8e5db960`。
 - 语义绑定侧(Web/Rules-preview):bindingHash `372a19fb521d433cb6d45e5fea23b9fb5c2cf295b947c39e1577448c17c86f3b`,
-  认证 certificateHash 见试点报告。
-- **接缝(如实)**:Room 工厂当前冻结的是同 seed 的**两层矩形编译**(comp/
-  freeze 哈希),art-true 语义绑定是 B/C 侧认证与渲染的对象。让 Room freeze
-  改吃语义几何是 Codex 集成决策;本试点不改主线共同文件,全部在独立工作树
-  可 cherry-pick 的提交内。
+  认证 certificateHash `f6ce8563b31ace8ea656301df3a2ead60e240969828ee2523d7ce6559a2c5702`(随认证器代码版本变化)。
+- **接缝(如实,不得夸大)**:Room 工厂当前冻结的仍是同 seed 的**旧两层
+  矩形编译**(comp/freeze 哈希),**不是**语义美术地形。art-true 语义绑定
+  只在 B(认证)与 C(Web 渲染)两侧同绑定使用;**真实 Room/Rules/Agent
+  运行时此刻并未按语义美术地形结算**——D 的 Agent 查询走的是旧两层几何
+  的 Room 状态。让 Room freeze 改吃语义几何是 Codex 集成决策;在完成该
+  接线前,任何"语义地形已被真实 Room/Rules/Agent 同绑定使用"的说法都不
+  成立。本试点不改主线共同文件,全部在独立工作树可 cherry-pick 的提交内。
 
 ## 未解决项
 

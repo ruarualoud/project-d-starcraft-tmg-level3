@@ -27,7 +27,7 @@
 
 import assert from "node:assert/strict";
 import { createHash, generateKeyPairSync, randomBytes } from "node:crypto";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, rmSync } from "node:fs";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import http from "node:http";
 import os from "node:os";
@@ -296,6 +296,9 @@ async function agentReadProof(source, state) {
 
 async function main() {
   await mkdir(EVIDENCE_ROOT, { recursive: true });
+  // Throwaway store: remove any stale pilot DB so a rerun creates the room
+  // from scratch instead of failing closed on the persisted duplicate.
+  rmSync(DB_PATH, { force: true });
   const { source, factory, state, manifest } = await roomBoot();
   await check("A-room-boot-python-seed", async () => ({
     setupId: state.setupId || "(state)",
@@ -438,7 +441,7 @@ async function main() {
     },
     checks, checkCount: checks.length,
     screenshots, browserErrorCount: browserErrors.length,
-    seamNote: "Room factory today freezes the two-layer compilation for the same seed (mapCompilationHash/mapRoomFreezeHash above); the art-aligned semantic binding (semanticBindingHash/certificateHash) is what B certifies and C renders. Switching the Room freeze to the semantic geometry is the Codex integration decision.",
+    seamNote: "Room factory today freezes the OLD two-layer rectangular compilation for the same seed (mapCompilationHash/mapRoomFreezeHash above) — NOT the semantic art terrain. The art-aligned semantic binding (semanticBindingHash/certificateHash) is only what B certifies and C renders; the real Room/Rules/Agent runtime (including the check-D Agent query) still resolves against the old two-layer geometry. Until the Room freeze consumes the semantic geometry, any claim that semantic art terrain is used by real Room/Rules/Agent under one binding is false. That switch is the Codex integration decision.",
     runtimePixelInferenceUsed: false, providerCalls: 0, trainingTruth: false,
   };
   report.reportHash = createHash("sha256")
