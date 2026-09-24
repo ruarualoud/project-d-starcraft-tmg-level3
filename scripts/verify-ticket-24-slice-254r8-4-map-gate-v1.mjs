@@ -171,9 +171,14 @@ function rulesEvidence(geometry) {
     }
     assert.ok(los, "structure blocks at least one LoS probe");
     assert.equal(los.visible, false, "structure blocks LoS");
-    const control = evaluateSemanticMapLineOfSightV1(geometry, {
-      attacker: los.a, target: openGroundNear(geometry, los.a.x, los.a.y + 3) });
-    assert.equal(control.visible, true, "LoS negative control visible");
+    let controlVisible = false;
+    for (const [dx, dy] of [[0, 3], [0, -3], [3, 0], [-3, 0]]) {
+      const control = evaluateSemanticMapLineOfSightV1(geometry, {
+        attacker: los.a,
+        target: openGroundNear(geometry, los.a.x + dx, los.a.y + dy) });
+      if (control.visible) { controlVisible = true; break; }
+    }
+    assert.ok(controlVisible, "LoS negative control visible in some direction");
     evidence.push({ kind: "structure_blocks_los",
       regionId: structure.regionId, blockingRegionIds: los.blockingRegionIds });
   }

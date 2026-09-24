@@ -92,4 +92,12 @@
 - 未解决项:角梯坐标 ±16 容差(pending overlay review)。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/match-point/`;门禁 PASS 5/5、0 浏览器错误。**Brood War 10/10 完成(含 PoC Lost Temple / Blue Storm)。**
 
+## 图 12/20 — Metalopolis(sc2_metalopolis_v1,Grand Offensive 72×36)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/metalopolis-{semantic-geometry-v2,art-partition-v1}.mjs`(42 区域,bindingHash `c9943e72…`)。
+- 内容:12 座混凝土高台(平滑低饱和测量,崖线+坡道)、2 座蓝光纪念碑(结构);蓝色街灯网为地面装饰(整城一体组件,visual_only);暗蓝街面为普通地面。
+- 五底盘诊断与公平性见 gate 报告(无硬失败/对称缺席,见 print)。
+- 未解决项:纪念碑以蓝光本体为范围(±16);台上绿植低于测量下限排除;Grand Offensive 标注 `scale_exact_preview_not_official_task_geometry`。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/metalopolis/`;门禁 PASS 5/5、0 浏览器错误。
+
 (后续图按完成顺序追加。)
