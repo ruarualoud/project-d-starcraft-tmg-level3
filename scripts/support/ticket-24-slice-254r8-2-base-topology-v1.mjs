@@ -89,6 +89,33 @@ export function buildFreeSpaceModel(geometry) {
   const battlefield = geometry.battlefield;
   const blockers = blockerRects(geometry);
   const soft = softTerrainRects(geometry);
+  // Ramp portals: a standable region may be entered or crossed only through
+  // its declared access points (official 4.6 + access-point semantics).
+  // Each access point's ground-side landing is the footprint centre snapped
+  // to its groundApproachPath[0]; crossing the top costs the footprint-pair
+  // distance plus a small penalty. Landing positions must still physically
+  // fit (checked by the ending-fit predicate).
+  const portals = geometry.regions.filter((region) => (
+    region.semanticClass === "standable_high_ground"
+      && (region.accessPoints || []).length > 0)).map((region) => ({
+    regionId: region.regionId,
+    landings: region.accessPoints.map((accessPoint) => ({
+      rect: { xMin: accessPoint.footprint.minXMilliInches / 1000,
+        xMax: accessPoint.footprint.maxXMilliInches / 1000,
+        yMin: accessPoint.footprint.minYMilliInches / 1000,
+        yMax: accessPoint.footprint.maxYMilliInches / 1000 },
+      x: (accessPoint.footprint.minXMilliInches
+          + accessPoint.footprint.maxXMilliInches) / 2000,
+      y: (accessPoint.footprint.minYMilliInches
+          + accessPoint.footprint.maxYMilliInches) / 2000,
+      // The adapter's ground-side approach (guaranteed on the correct side
+      // of the standable body): the portal's far-side landing.
+      approach: accessPoint.groundApproachPath?.[0]
+        ? { x: accessPoint.groundApproachPath[0].x,
+          y: accessPoint.groundApproachPath[0].y }
+        : null,
+    })),
+  }));
   const xs = []; const ys = [];
   for (let v = GRID_STEP_INCHES; v <= battlefield.widthInches - GRID_STEP_INCHES + 0.001;
     v += GRID_STEP_INCHES) xs.push(fixed(v));
@@ -126,7 +153,7 @@ export function buildFreeSpaceModel(geometry) {
   const endingFits = (point, endingRadiusInches) => blockers.every((rect) => (
     pointRectDistance(point.x, point.y, rect) > endingRadiusInches - 0.001));
   return { battlefield, xs, ys, width, height, blockers, soft, passable,
-    freeWidthAt, losClear, endingFits };
+    freeWidthAt, losClear, endingFits, portals };
 }
 
 // ── Path search (BFS with reconstruction + alternate via edge penalty) ────
@@ -134,7 +161,7 @@ export function buildFreeSpaceModel(geometry) {
 function bfsPath(model, clearance, start, goal) {
   const grid = model.passable(clearance);
   const { width, height, xs, ys } = model;
-  const toIndex = (point) => {
+  const toIndexWithin = (point, maxDist) => {
     let best = -1; let bestD = Infinity;
     for (let iy = 0; iy < height; iy += 1) {
       for (let ix = 0; ix < width; ix += 1) {
@@ -143,41 +170,95 @@ function bfsPath(model, clearance, start, goal) {
         if (d < bestD) { bestD = d; best = iy * width + ix; }
       }
     }
-    return best;
+    return bestD <= maxDist ? best : -1;
   };
+  const toIndex = (point) => toIndexWithin(point, Infinity);
   const startIndex = toIndex(start);
   const goalIndex = toIndex(goal);
   if (startIndex < 0 || goalIndex < 0) return null;
+  // Ramp portals: crossing a standable region between two declared access
+  // landings counts as one edge (the top traverse); reaching a landing from
+  // the grid requires being within 0.76in of it.
+  const portalLinks = (model.portals || []).flatMap((portal) => {
+    if (portal.landings.length < 2) return [];
+    const links = [];
+    for (let a = 0; a < portal.landings.length; a += 1) {
+      for (let b = 0; b < portal.landings.length; b += 1) {
+        if (a === b) continue;
+        links.push({ regionId: portal.regionId,
+          from: portal.landings[a], to: portal.landings[b],
+          cost: Math.hypot(portal.landings[a].x - portal.landings[b].x,
+            portal.landings[a].y - portal.landings[b].y) + 1 });
+      }
+    }
+    return links;
+  });
+  const insidePortalRect = (point, rect, margin) => (
+    point.x >= rect.xMin - margin && point.x <= rect.xMax + margin
+      && point.y >= rect.yMin - margin && point.y <= rect.yMax + margin);
   const previous = new Int32Array(width * height).fill(-1);
+  const previousHop = new Array(width * height).fill(null);
+  const distance = new Float64Array(width * height).fill(Infinity);
+  distance[startIndex] = 0;
   previous[startIndex] = startIndex;
-  const queue = [startIndex];
-  for (let qi = 0; qi < queue.length; qi += 1) {
-    const current = queue[qi];
+  // Dijkstra over grid steps (cost = step length) plus portal hops.
+  const queue = [[0, startIndex]];
+  const point = (cell) => ({ x: xs[cell % width], y: ys[Math.floor(cell / width)] });
+  while (queue.length) {
+    queue.sort((a, b) => a[0] - b[0]);
+    const [cost, current] = queue.shift();
+    if (cost > distance[current] + 0.001) continue;
     if (current === goalIndex) break;
     const cx = current % width; const cy = Math.floor(current / width);
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
       const nx = cx + dx; const ny = cy + dy;
       if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
       const next = ny * width + nx;
-      if (grid[next] && previous[next] === -1) {
+      if (!grid[next]) continue;
+      const stepCost = Math.hypot(xs[nx] - xs[cx], ys[ny] - ys[cy]);
+      if (cost + stepCost < distance[next] - 0.001) {
+        distance[next] = cost + stepCost;
         previous[next] = current;
-        queue.push(next);
+        previousHop[next] = null;
+        queue.push([distance[next], next]);
+      }
+    }
+    for (const link of portalLinks) {
+      const currentPoint = point(current);
+      // The from-side approach zone scales with the profile's clearance:
+      // the ramp mouth's blocked inflation must not swallow the approach.
+      if (!insidePortalRect(currentPoint, link.from.rect,
+        clearance / 2 + 0.55)) continue;
+      const landingTarget = link.to.approach || link.to;
+      const landingIndex = toIndexWithin(landingTarget, clearance / 2 + 1.05);
+      if (landingIndex < 0) continue;
+      if (cost + link.cost < distance[landingIndex] - 0.001) {
+        distance[landingIndex] = cost + link.cost;
+        previous[landingIndex] = current;
+        previousHop[landingIndex] = { regionId: link.regionId, to: link.to };
+        queue.push([distance[landingIndex], landingIndex]);
       }
     }
   }
-  if (previous[goalIndex] === -1) return null;
+  if (!Number.isFinite(distance[goalIndex])) return null;
   const cells = [];
   for (let cursor = goalIndex; ; cursor = previous[cursor]) {
     cells.push(cursor);
     if (cursor === startIndex) break;
   }
   cells.reverse();
-  const path = cells.map((cell) => ({ x: xs[cell % width],
-    y: ys[Math.floor(cell / width)] }));
-  const length = path.slice(1).reduce((sum, point, index) => (
-    sum + Math.hypot(point.x - path[index].x, point.y - path[index].y)), 0);
-  const bottleneck = Math.min(...path.map((point) => (
-    model.freeWidthAt(point.x, point.y))));
+  const path = [];
+  for (let i = 0; i < cells.length; i += 1) {
+    if (i > 0 && previousHop[cells[i]]) {
+      path.push({ x: previousHop[cells[i]].to.x, y: previousHop[cells[i]].to.y,
+        portal: previousHop[cells[i]].regionId });
+    }
+    path.push(point(cells[i]));
+  }
+  const length = path.slice(1).reduce((sum, pt, index) => (
+    sum + Math.hypot(pt.x - path[index].x, pt.y - path[index].y)), 0);
+  const bottleneck = Math.min(...path.filter((pt) => !pt.portal)
+    .map((pt) => model.freeWidthAt(pt.x, pt.y)));
   return { path, lengthInches: fixed(length), bottleneckInches: fixed(bottleneck) };
 }
 

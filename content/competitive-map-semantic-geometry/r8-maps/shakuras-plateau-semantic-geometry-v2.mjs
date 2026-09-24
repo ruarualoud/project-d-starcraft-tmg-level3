@@ -3454,6 +3454,28 @@ export const SHAKURAS_PLATEAU_SEMANTIC_GEOMETRY_V2 = Object.freeze({
         "kind": "polyline",
         "path": [
           [
+            152.5,
+            722.5
+          ],
+          [
+            147.5,
+            697.5
+          ]
+        ]
+      }
+    },
+    {
+      "regionId": "pod_southwest_cliff_2",
+      "label": "pod_southwest cliff 2",
+      "semanticClass": "cliff_edge",
+      "rulesSemantics": "blocks_elevation_crossing_except_at_linked_ramps",
+      "artEvidence": "measured rim minus reviewed ramp gaps",
+      "reviewNote": "",
+      "linkedRegionId": "pod_southwest",
+      "geometry": {
+        "kind": "polyline",
+        "path": [
+          [
             157.5,
             567.5
           ],
@@ -3515,30 +3537,6 @@ export const SHAKURAS_PLATEAU_SEMANTIC_GEOMETRY_V2 = Object.freeze({
           ],
           [
             142.5,
-            697.5
-          ],
-          [
-            122.5,
-            722.5
-          ],
-          [
-            117.5,
-            747.5
-          ],
-          [
-            117.5,
-            747.5
-          ],
-          [
-            132.5,
-            727.5
-          ],
-          [
-            152.5,
-            722.5
-          ],
-          [
-            147.5,
             697.5
           ]
         ]
@@ -3730,35 +3728,21 @@ export const SHAKURAS_PLATEAU_SEMANTIC_GEOMETRY_V2 = Object.freeze({
           [
             172.5,
             172.5
-          ],
-          [
-            177.5,
-            127.5
-          ],
-          [
-            157.5,
-            132.5
-          ],
-          [
-            127.5,
-            177.5
-          ],
-          [
-            122.5,
-            177.5
-          ],
-          [
-            117.5,
-            172.5
-          ],
-          [
-            117.5,
-            152.5
-          ],
-          [
-            92.5,
-            132.5
-          ],
+          ]
+        ]
+      }
+    },
+    {
+      "regionId": "pod_northwest_cliff_2",
+      "label": "pod_northwest cliff 2",
+      "semanticClass": "cliff_edge",
+      "rulesSemantics": "blocks_elevation_crossing_except_at_linked_ramps",
+      "artEvidence": "measured rim minus reviewed ramp gaps",
+      "reviewNote": "",
+      "linkedRegionId": "pod_northwest",
+      "geometry": {
+        "kind": "polyline",
+        "path": [
           [
             87.5,
             167.5
@@ -4053,30 +4037,6 @@ export const SHAKURAS_PLATEAU_SEMANTIC_GEOMETRY_V2 = Object.freeze({
         "path": [
           [
             862.5,
-            612.5
-          ],
-          [
-            862.5,
-            642.5
-          ],
-          [
-            847.5,
-            652.5
-          ],
-          [
-            837.5,
-            687.5
-          ],
-          [
-            857.5,
-            707.5
-          ],
-          [
-            857.5,
-            707.5
-          ],
-          [
-            862.5,
             662.5
           ],
           [
@@ -4086,19 +4046,21 @@ export const SHAKURAS_PLATEAU_SEMANTIC_GEOMETRY_V2 = Object.freeze({
           [
             872.5,
             652.5
-          ],
-          [
-            887.5,
-            662.5
-          ],
-          [
-            907.5,
-            647.5
-          ],
-          [
-            922.5,
-            662.5
-          ],
+          ]
+        ]
+      }
+    },
+    {
+      "regionId": "pod_southeast_cliff_2",
+      "label": "pod_southeast cliff 2",
+      "semanticClass": "cliff_edge",
+      "rulesSemantics": "blocks_elevation_crossing_except_at_linked_ramps",
+      "artEvidence": "measured rim minus reviewed ramp gaps",
+      "reviewNote": "",
+      "linkedRegionId": "pod_southeast",
+      "geometry": {
+        "kind": "polyline",
+        "path": [
           [
             942.5,
             662.5
@@ -4142,6 +4104,36 @@ export const SHAKURAS_PLATEAU_SEMANTIC_GEOMETRY_V2 = Object.freeze({
           [
             872.5,
             512.5
+          ]
+        ]
+      }
+    },
+    {
+      "regionId": "pod_southeast_cliff_3",
+      "label": "pod_southeast cliff 3",
+      "semanticClass": "cliff_edge",
+      "rulesSemantics": "blocks_elevation_crossing_except_at_linked_ramps",
+      "artEvidence": "measured rim minus reviewed ramp gaps",
+      "reviewNote": "",
+      "linkedRegionId": "pod_southeast",
+      "geometry": {
+        "kind": "polyline",
+        "path": [
+          [
+            862.5,
+            612.5
+          ],
+          [
+            862.5,
+            642.5
+          ],
+          [
+            847.5,
+            652.5
+          ],
+          [
+            837.5,
+            687.5
           ]
         ]
       }
@@ -4271,26 +4263,6 @@ export const SHAKURAS_PLATEAU_SEMANTIC_GEOMETRY_V2 = Object.freeze({
       "geometry": {
         "kind": "polyline",
         "path": [
-          [
-            127.5,
-            357.5
-          ],
-          [
-            107.5,
-            367.5
-          ],
-          [
-            97.5,
-            347.5
-          ],
-          [
-            82.5,
-            342.5
-          ],
-          [
-            67.5,
-            352.5
-          ],
           [
             57.5,
             377.5
@@ -4464,48 +4436,6 @@ export const SHAKURAS_PLATEAU_SEMANTIC_GEOMETRY_V2 = Object.freeze({
           [
             932.5,
             352.5
-          ],
-          [
-            927.5,
-            347.5
-          ],
-          [
-            922.5,
-            342.5
-          ],
-          [
-            897.5,
-            367.5
-          ]
-        ]
-      }
-    },
-    {
-      "regionId": "pod_east_mid_cliff_2",
-      "label": "pod_east_mid cliff 2",
-      "semanticClass": "cliff_edge",
-      "rulesSemantics": "blocks_elevation_crossing_except_at_linked_ramps",
-      "artEvidence": "measured rim minus reviewed ramp gaps",
-      "reviewNote": "",
-      "linkedRegionId": "pod_east_mid",
-      "geometry": {
-        "kind": "polyline",
-        "path": [
-          [
-            852.5,
-            357.5
-          ],
-          [
-            872.5,
-            332.5
-          ],
-          [
-            857.5,
-            317.5
-          ],
-          [
-            842.5,
-            347.5
           ]
         ]
       }
@@ -4653,58 +4583,6 @@ export const SHAKURAS_PLATEAU_SEMANTIC_GEOMETRY_V2 = Object.freeze({
       "geometry": {
         "kind": "polyline",
         "path": [
-          [
-            137.5,
-            787.5
-          ],
-          [
-            112.5,
-            792.5
-          ],
-          [
-            137.5,
-            827.5
-          ],
-          [
-            132.5,
-            832.5
-          ],
-          [
-            127.5,
-            832.5
-          ],
-          [
-            112.5,
-            817.5
-          ],
-          [
-            107.5,
-            817.5
-          ],
-          [
-            102.5,
-            822.5
-          ],
-          [
-            102.5,
-            842.5
-          ],
-          [
-            122.5,
-            847.5
-          ],
-          [
-            137.5,
-            837.5
-          ],
-          [
-            142.5,
-            842.5
-          ],
-          [
-            147.5,
-            847.5
-          ],
           [
             152.5,
             872.5
@@ -4890,27 +4768,21 @@ export const SHAKURAS_PLATEAU_SEMANTIC_GEOMETRY_V2 = Object.freeze({
           [
             862.5,
             257.5
-          ],
-          [
-            877.5,
-            217.5
-          ],
-          [
-            897.5,
-            197.5
-          ],
-          [
-            887.5,
-            177.5
-          ],
-          [
-            902.5,
-            157.5
-          ],
-          [
-            917.5,
-            162.5
-          ],
+          ]
+        ]
+      }
+    },
+    {
+      "regionId": "pod_northeast_cliff_2",
+      "label": "pod_northeast cliff 2",
+      "semanticClass": "cliff_edge",
+      "rulesSemantics": "blocks_elevation_crossing_except_at_linked_ramps",
+      "artEvidence": "measured rim minus reviewed ramp gaps",
+      "reviewNote": "",
+      "linkedRegionId": "pod_northeast",
+      "geometry": {
+        "kind": "polyline",
+        "path": [
           [
             917.5,
             142.5
@@ -4918,11 +4790,21 @@ export const SHAKURAS_PLATEAU_SEMANTIC_GEOMETRY_V2 = Object.freeze({
           [
             902.5,
             132.5
-          ],
-          [
-            877.5,
-            177.5
-          ],
+          ]
+        ]
+      }
+    },
+    {
+      "regionId": "pod_northeast_cliff_3",
+      "label": "pod_northeast cliff 3",
+      "semanticClass": "cliff_edge",
+      "rulesSemantics": "blocks_elevation_crossing_except_at_linked_ramps",
+      "artEvidence": "measured rim minus reviewed ramp gaps",
+      "reviewNote": "",
+      "linkedRegionId": "pod_northeast",
+      "geometry": {
+        "kind": "polyline",
+        "path": [
           [
             837.5,
             132.5
@@ -5276,6 +5158,195 @@ export const SHAKURAS_PLATEAU_SEMANTIC_GEOMETRY_V2 = Object.freeze({
           "high"
         ]
       }
+    },
+    {
+      "regionId": "ramp_pse_south",
+      "label": "southeast pod south ramp",
+      "semanticClass": "ramp_access",
+      "rulesSemantics": "ground_to_high_connector",
+      "artEvidence": "second rim break on the south face (opens the p2-side channel)",
+      "reviewNote": "",
+      "linkedRegionId": "pod_southeast",
+      "geometry": {
+        "kind": "connector",
+        "path": [
+          [
+            888,
+            647.5
+          ],
+          [
+            885.5,
+            702.5
+          ]
+        ],
+        "widthNormalized": 50,
+        "connects": [
+          "ground",
+          "high"
+        ]
+      }
+    },
+    {
+      "regionId": "ramp_pem_north",
+      "label": "east-mid pod north ramp",
+      "semanticClass": "ramp_access",
+      "rulesSemantics": "ground_to_high_connector",
+      "artEvidence": "second rim break on the north face",
+      "reviewNote": "",
+      "linkedRegionId": "pod_east_mid",
+      "geometry": {
+        "kind": "connector",
+        "path": [
+          [
+            877.5,
+            346.5
+          ],
+          [
+            859,
+            295
+          ]
+        ],
+        "widthNormalized": 50,
+        "connects": [
+          "ground",
+          "high"
+        ]
+      }
+    },
+    {
+      "regionId": "ramp_psw_south",
+      "label": "southwest pod south ramp",
+      "semanticClass": "ramp_access",
+      "rulesSemantics": "ground_to_high_connector",
+      "artEvidence": "second rim break on the south face",
+      "reviewNote": "",
+      "linkedRegionId": "pod_southwest",
+      "geometry": {
+        "kind": "connector",
+        "path": [
+          [
+            117,
+            732.5
+          ],
+          [
+            118.5,
+            787.5
+          ]
+        ],
+        "widthNormalized": 50,
+        "connects": [
+          "ground",
+          "high"
+        ]
+      }
+    },
+    {
+      "regionId": "ramp_pwm_north",
+      "label": "west-mid pod north ramp",
+      "semanticClass": "ramp_access",
+      "rulesSemantics": "ground_to_high_connector",
+      "artEvidence": "second rim break on the north face",
+      "reviewNote": "",
+      "linkedRegionId": "pod_west_mid",
+      "geometry": {
+        "kind": "connector",
+        "path": [
+          [
+            99.5,
+            362.5
+          ],
+          [
+            91.5,
+            308
+          ]
+        ],
+        "widthNormalized": 50,
+        "connects": [
+          "ground",
+          "high"
+        ]
+      }
+    },
+    {
+      "regionId": "ramp_pnw_north",
+      "label": "northwest pod north ramp",
+      "semanticClass": "ramp_access",
+      "rulesSemantics": "ground_to_high_connector",
+      "artEvidence": "second rim break on the north face",
+      "reviewNote": "",
+      "linkedRegionId": "pod_northwest",
+      "geometry": {
+        "kind": "connector",
+        "path": [
+          [
+            120,
+            167.5
+          ],
+          [
+            111,
+            113
+          ]
+        ],
+        "widthNormalized": 50,
+        "connects": [
+          "ground",
+          "high"
+        ]
+      }
+    },
+    {
+      "regionId": "ramp_pne_east",
+      "label": "northeast pod east ramp",
+      "semanticClass": "ramp_access",
+      "rulesSemantics": "ground_to_high_connector",
+      "artEvidence": "second rim break on the east face",
+      "reviewNote": "",
+      "linkedRegionId": "pod_northeast",
+      "geometry": {
+        "kind": "connector",
+        "path": [
+          [
+            882.5,
+            200
+          ],
+          [
+            937,
+            190
+          ]
+        ],
+        "widthNormalized": 50,
+        "connects": [
+          "ground",
+          "high"
+        ]
+      }
+    },
+    {
+      "regionId": "ramp_pswc_west",
+      "label": "southwest corner pod west ramp",
+      "semanticClass": "ramp_access",
+      "rulesSemantics": "ground_to_high_connector",
+      "artEvidence": "second rim break on the west face",
+      "reviewNote": "",
+      "linkedRegionId": "pod_southwest_corner",
+      "geometry": {
+        "kind": "connector",
+        "path": [
+          [
+            117,
+            826
+          ],
+          [
+            63.5,
+            813
+          ]
+        ],
+        "widthNormalized": 50,
+        "connects": [
+          "ground",
+          "high"
+        ]
+      }
     }
   ],
   "runtimePixelInferenceAllowed": false,
@@ -5292,6 +5363,7 @@ export const SHAKURAS_PLATEAU_SEMANTIC_GEOMETRY_V2 = Object.freeze({
       "青蓝植被实测仅零星小块:仅中心斑入 grass_sight,其余 16 块低于 0.25in 覆盖栅格可靠下限,显式排除并记录。",
       "裂谷深蓝(v<0.22)与暗地面(v 0.22-0.32)边界为软渐变,容差 ±16;星点雾光为装饰。",
       "中央小岩簇手绘包络 ±16;两块中央大台的腰部连接为台面延伸(同组件)。",
+      "各岩台第二破口按全图判读补设:单破口台在审计中为死端(p2 侧口袋被路径叠加证实),第二破口位置 ±16 容差 pending review;若复核认定破口为闭合岩壁,删除并恢复死端诊断。",
       "裂谷片 comp #9(norm x462-537 y267-362)与中心植被斑量化叠合,显式排除该片(植被斑为独立实测特征保留);其裂谷身份由相邻沟系承载。"
     ]
   }

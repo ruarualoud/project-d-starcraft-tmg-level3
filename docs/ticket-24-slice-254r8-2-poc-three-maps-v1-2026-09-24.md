@@ -84,6 +84,16 @@ advisory 区间与校准顺序(官方布局语料先行)全部冻结。
   可达;zone-centre 与 3 处象限探针存在 ground_size3plus 不对称/缺席
   条目,同样按硬失败/诊断入报告待复核。
 
+## 5.1 后续修正(2026-09-24 晚,坡道通行接入拓扑模型)
+
+base-aware 拓扑模型随后补入**声明坡道通行边**(portal:经已声明 access
+point 在台地顶面穿行,落点为适配器 groundApproachPath 的正确侧)。修正后
+三图公平性条目变化(证据已按同一门禁复跑,R8-2 门禁 13/13 复过):
+LT mission-quarters 的 size3plus 不对称条目由 2 处变为 4 处(坡道通行使
+单侧可达的探针增加,更如实);BS 仍无硬失败;AR 条目同口径更新。详见
+`build/ticket-24-slice-254r8-2-poc-v1/r8-2-evidence-report.json` 与
+R8-4 进度文档。
+
 ## 6. 验证收据(本片唯一聚焦门禁,两轮收敛)
 
 命令:`node scripts/verify-ticket-24-slice-254r8-2-poc-v1.mjs`

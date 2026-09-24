@@ -100,6 +100,17 @@
 - 未解决项:纪念碑以蓝光本体为范围(±16);台上绿植低于测量下限排除;Grand Offensive 标注 `scale_exact_preview_not_official_task_geometry`。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/metalopolis/`;门禁 PASS 5/5、0 浏览器错误。
 
+## 基础设施更新 — 坡道通行接入拓扑模型(2026-09-24 晚)
+
+`ticket-24-slice-254r8-2-base-topology-v1.mjs` 的 base-aware 拓扑此前把可站
+高台整体当障碍,坡道仅用于目标访问,**不用于穿行**。已按重订文档"边携带
+许可剖面/坡道"要求补入 portal 机制:经每区域已声明 access point 在台地
+顶面穿行(from 侧为坡道口足迹区(随剖面 clearance 缩放),落点为适配器
+`groundApproachPath[0]` 的正确侧,Dijkstra 计费)。合成对照样例(一堵高台
+墙+双坡道)验证通过。修正后:PoC 三图 R8-2 门禁复跑 13/13 通过;R8-4 十图
+门禁整批复跑 50/50 通过(reportHash `c050bd96…`)。五底盘"转弯圆"审计
+(packages,本片不改)继续作为遗留诊断,不含坡道穿行。
+
 ## 图 13/20 — Shakuras Plateau(sc2_shakuras_plateau_2_0_v1,Grand Offensive 72×36)
 
 - 绑定:`content/competitive-map-semantic-geometry/r8-maps/shakuras-plateau-{semantic-geometry-v2,art-partition-v1}.mjs`(34 区域,bindingHash `b721818c…`)。
@@ -107,6 +118,17 @@
 - 测量修正记录:角落暗岩(v 0.26-0.32)首轮未被台地谓词覆盖,放宽 v≥0.26 后四角归位;裂谷片 comp#9 与植被斑量化叠合显式排除;青蓝植被 16 小块低于覆盖下限排除。
 - 五底盘诊断与公平性见 gate 报告。
 - 未解决项:裂谷/暗地软渐变 ±16;中央岩簇手绘包络;Grand Offensive 标注 scale-exact 预览。
+- **如实保留的未解决发现(非创作缺陷,按矩阵记录待审)**:
+  1. 中心区 (36,18) 实测为 ~4 格(0.5in)封闭微空地(围栏测量:ix 70-71 /
+     iy 35-37,任何剖面下无法放底)——拓扑 contest 区落在物理上不可站立的
+     封闭空地,任务几何冲突,Hard,**未解决**(需任务几何层裁决,不改美术);
+  2. p2 部署区实测陷于东南岩台群与右缘裂谷之间(口袋目击:x847-942 /
+     y487-512);双破口补设+portal 后,口袋可经坡道出入(pod_southeast 南
+     破口落点已实测),但南向/北向走廊对 p2 仍不可达——走廊可达性不对称
+     (`topology-zone-north_corridor/south_corridor:ground_size2` 硬失败,
+     玩家换席对照数据在报告内);
+  3. 中心与两走廊对 ground_size3plus 对称缺席(瓶颈 1.5in < 3in,尺寸限制,
+     诊断非失败)。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/shakuras-plateau/`;门禁 PASS 5/5、0 浏览器错误。
 
 (后续图按完成顺序追加。)

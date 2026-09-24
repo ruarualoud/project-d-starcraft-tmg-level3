@@ -3538,6 +3538,33 @@ export const SHAKURAS_PLATEAU_ART_PARTITION_V1 = Object.freeze({
         "kind": "polyline",
         "path": [
           [
+            152.5,
+            722.5
+          ],
+          [
+            147.5,
+            697.5
+          ]
+        ]
+      },
+      "source": {
+        "kind": "r8-4-measure",
+        "predicateSpec": "v in [0.26,0.42) and s < 0.22 (plateau grey rock incl. darker corner rock)",
+        "componentIndex": 2,
+        "componentCells": 602,
+        "gridHash": "154b65869ef3155ebb67106be38355fcba86364a4b9bd6d521ba134457284cce",
+        "epsilonUsed": 6
+      },
+      "reviewNote": ""
+    },
+    {
+      "partitionId": "pod_southwest_cliff_2",
+      "label": "pod_southwest cliff 2",
+      "visualClass": "cliff_rim",
+      "geometry": {
+        "kind": "polyline",
+        "path": [
+          [
             157.5,
             567.5
           ],
@@ -3599,30 +3626,6 @@ export const SHAKURAS_PLATEAU_ART_PARTITION_V1 = Object.freeze({
           ],
           [
             142.5,
-            697.5
-          ],
-          [
-            122.5,
-            722.5
-          ],
-          [
-            117.5,
-            747.5
-          ],
-          [
-            117.5,
-            747.5
-          ],
-          [
-            132.5,
-            727.5
-          ],
-          [
-            152.5,
-            722.5
-          ],
-          [
-            147.5,
             697.5
           ]
         ]
@@ -3824,35 +3827,26 @@ export const SHAKURAS_PLATEAU_ART_PARTITION_V1 = Object.freeze({
           [
             172.5,
             172.5
-          ],
-          [
-            177.5,
-            127.5
-          ],
-          [
-            157.5,
-            132.5
-          ],
-          [
-            127.5,
-            177.5
-          ],
-          [
-            122.5,
-            177.5
-          ],
-          [
-            117.5,
-            172.5
-          ],
-          [
-            117.5,
-            152.5
-          ],
-          [
-            92.5,
-            132.5
-          ],
+          ]
+        ]
+      },
+      "source": {
+        "kind": "r8-4-measure",
+        "predicateSpec": "v in [0.26,0.42) and s < 0.22 (plateau grey rock incl. darker corner rock)",
+        "componentIndex": 3,
+        "componentCells": 536,
+        "gridHash": "154b65869ef3155ebb67106be38355fcba86364a4b9bd6d521ba134457284cce",
+        "epsilonUsed": 6
+      },
+      "reviewNote": ""
+    },
+    {
+      "partitionId": "pod_northwest_cliff_2",
+      "label": "pod_northwest cliff 2",
+      "visualClass": "cliff_rim",
+      "geometry": {
+        "kind": "polyline",
+        "path": [
           [
             87.5,
             167.5
@@ -4157,30 +4151,6 @@ export const SHAKURAS_PLATEAU_ART_PARTITION_V1 = Object.freeze({
         "path": [
           [
             862.5,
-            612.5
-          ],
-          [
-            862.5,
-            642.5
-          ],
-          [
-            847.5,
-            652.5
-          ],
-          [
-            837.5,
-            687.5
-          ],
-          [
-            857.5,
-            707.5
-          ],
-          [
-            857.5,
-            707.5
-          ],
-          [
-            862.5,
             662.5
           ],
           [
@@ -4190,19 +4160,26 @@ export const SHAKURAS_PLATEAU_ART_PARTITION_V1 = Object.freeze({
           [
             872.5,
             652.5
-          ],
-          [
-            887.5,
-            662.5
-          ],
-          [
-            907.5,
-            647.5
-          ],
-          [
-            922.5,
-            662.5
-          ],
+          ]
+        ]
+      },
+      "source": {
+        "kind": "r8-4-measure",
+        "predicateSpec": "v in [0.26,0.42) and s < 0.22 (plateau grey rock incl. darker corner rock)",
+        "componentIndex": 4,
+        "componentCells": 523,
+        "gridHash": "154b65869ef3155ebb67106be38355fcba86364a4b9bd6d521ba134457284cce",
+        "epsilonUsed": 6
+      },
+      "reviewNote": ""
+    },
+    {
+      "partitionId": "pod_southeast_cliff_2",
+      "label": "pod_southeast cliff 2",
+      "visualClass": "cliff_rim",
+      "geometry": {
+        "kind": "polyline",
+        "path": [
           [
             942.5,
             662.5
@@ -4246,6 +4223,41 @@ export const SHAKURAS_PLATEAU_ART_PARTITION_V1 = Object.freeze({
           [
             872.5,
             512.5
+          ]
+        ]
+      },
+      "source": {
+        "kind": "r8-4-measure",
+        "predicateSpec": "v in [0.26,0.42) and s < 0.22 (plateau grey rock incl. darker corner rock)",
+        "componentIndex": 4,
+        "componentCells": 523,
+        "gridHash": "154b65869ef3155ebb67106be38355fcba86364a4b9bd6d521ba134457284cce",
+        "epsilonUsed": 6
+      },
+      "reviewNote": ""
+    },
+    {
+      "partitionId": "pod_southeast_cliff_3",
+      "label": "pod_southeast cliff 3",
+      "visualClass": "cliff_rim",
+      "geometry": {
+        "kind": "polyline",
+        "path": [
+          [
+            862.5,
+            612.5
+          ],
+          [
+            862.5,
+            642.5
+          ],
+          [
+            847.5,
+            652.5
+          ],
+          [
+            837.5,
+            687.5
           ]
         ]
       },
@@ -4385,26 +4397,6 @@ export const SHAKURAS_PLATEAU_ART_PARTITION_V1 = Object.freeze({
       "geometry": {
         "kind": "polyline",
         "path": [
-          [
-            127.5,
-            357.5
-          ],
-          [
-            107.5,
-            367.5
-          ],
-          [
-            97.5,
-            347.5
-          ],
-          [
-            82.5,
-            342.5
-          ],
-          [
-            67.5,
-            352.5
-          ],
           [
             57.5,
             377.5
@@ -4588,53 +4580,6 @@ export const SHAKURAS_PLATEAU_ART_PARTITION_V1 = Object.freeze({
           [
             932.5,
             352.5
-          ],
-          [
-            927.5,
-            347.5
-          ],
-          [
-            922.5,
-            342.5
-          ],
-          [
-            897.5,
-            367.5
-          ]
-        ]
-      },
-      "source": {
-        "kind": "r8-4-measure",
-        "predicateSpec": "v in [0.26,0.42) and s < 0.22 (plateau grey rock incl. darker corner rock)",
-        "componentIndex": 6,
-        "componentCells": 362,
-        "gridHash": "154b65869ef3155ebb67106be38355fcba86364a4b9bd6d521ba134457284cce",
-        "epsilonUsed": 6
-      },
-      "reviewNote": ""
-    },
-    {
-      "partitionId": "pod_east_mid_cliff_2",
-      "label": "pod_east_mid cliff 2",
-      "visualClass": "cliff_rim",
-      "geometry": {
-        "kind": "polyline",
-        "path": [
-          [
-            852.5,
-            357.5
-          ],
-          [
-            872.5,
-            332.5
-          ],
-          [
-            857.5,
-            317.5
-          ],
-          [
-            842.5,
-            347.5
           ]
         ]
       },
@@ -4792,58 +4737,6 @@ export const SHAKURAS_PLATEAU_ART_PARTITION_V1 = Object.freeze({
       "geometry": {
         "kind": "polyline",
         "path": [
-          [
-            137.5,
-            787.5
-          ],
-          [
-            112.5,
-            792.5
-          ],
-          [
-            137.5,
-            827.5
-          ],
-          [
-            132.5,
-            832.5
-          ],
-          [
-            127.5,
-            832.5
-          ],
-          [
-            112.5,
-            817.5
-          ],
-          [
-            107.5,
-            817.5
-          ],
-          [
-            102.5,
-            822.5
-          ],
-          [
-            102.5,
-            842.5
-          ],
-          [
-            122.5,
-            847.5
-          ],
-          [
-            137.5,
-            837.5
-          ],
-          [
-            142.5,
-            842.5
-          ],
-          [
-            147.5,
-            847.5
-          ],
           [
             152.5,
             872.5
@@ -5039,27 +4932,26 @@ export const SHAKURAS_PLATEAU_ART_PARTITION_V1 = Object.freeze({
           [
             862.5,
             257.5
-          ],
-          [
-            877.5,
-            217.5
-          ],
-          [
-            897.5,
-            197.5
-          ],
-          [
-            887.5,
-            177.5
-          ],
-          [
-            902.5,
-            157.5
-          ],
-          [
-            917.5,
-            162.5
-          ],
+          ]
+        ]
+      },
+      "source": {
+        "kind": "r8-4-measure",
+        "predicateSpec": "v in [0.26,0.42) and s < 0.22 (plateau grey rock incl. darker corner rock)",
+        "componentIndex": 8,
+        "componentCells": 337,
+        "gridHash": "154b65869ef3155ebb67106be38355fcba86364a4b9bd6d521ba134457284cce",
+        "epsilonUsed": 6
+      },
+      "reviewNote": ""
+    },
+    {
+      "partitionId": "pod_northeast_cliff_2",
+      "label": "pod_northeast cliff 2",
+      "visualClass": "cliff_rim",
+      "geometry": {
+        "kind": "polyline",
+        "path": [
           [
             917.5,
             142.5
@@ -5067,11 +4959,26 @@ export const SHAKURAS_PLATEAU_ART_PARTITION_V1 = Object.freeze({
           [
             902.5,
             132.5
-          ],
-          [
-            877.5,
-            177.5
-          ],
+          ]
+        ]
+      },
+      "source": {
+        "kind": "r8-4-measure",
+        "predicateSpec": "v in [0.26,0.42) and s < 0.22 (plateau grey rock incl. darker corner rock)",
+        "componentIndex": 8,
+        "componentCells": 337,
+        "gridHash": "154b65869ef3155ebb67106be38355fcba86364a4b9bd6d521ba134457284cce",
+        "epsilonUsed": 6
+      },
+      "reviewNote": ""
+    },
+    {
+      "partitionId": "pod_northeast_cliff_3",
+      "label": "pod_northeast cliff 3",
+      "visualClass": "cliff_rim",
+      "geometry": {
+        "kind": "polyline",
+        "path": [
           [
             837.5,
             132.5
@@ -5449,6 +5356,202 @@ export const SHAKURAS_PLATEAU_ART_PARTITION_V1 = Object.freeze({
         "note": "hand-fitted against full-resolution crops"
       },
       "reviewNote": ""
+    },
+    {
+      "partitionId": "ramp_pse_south",
+      "label": "southeast pod south ramp",
+      "visualClass": "ramp_opening",
+      "geometry": {
+        "kind": "connector",
+        "path": [
+          [
+            888,
+            647.5
+          ],
+          [
+            885.5,
+            702.5
+          ]
+        ],
+        "widthNormalized": 50,
+        "connects": [
+          "ground",
+          "high"
+        ]
+      },
+      "source": {
+        "kind": "hand-authored",
+        "note": "hand-fitted against full-resolution crops"
+      },
+      "reviewNote": ""
+    },
+    {
+      "partitionId": "ramp_pem_north",
+      "label": "east-mid pod north ramp",
+      "visualClass": "ramp_opening",
+      "geometry": {
+        "kind": "connector",
+        "path": [
+          [
+            877.5,
+            346.5
+          ],
+          [
+            859,
+            295
+          ]
+        ],
+        "widthNormalized": 50,
+        "connects": [
+          "ground",
+          "high"
+        ]
+      },
+      "source": {
+        "kind": "hand-authored",
+        "note": "hand-fitted against full-resolution crops"
+      },
+      "reviewNote": ""
+    },
+    {
+      "partitionId": "ramp_psw_south",
+      "label": "southwest pod south ramp",
+      "visualClass": "ramp_opening",
+      "geometry": {
+        "kind": "connector",
+        "path": [
+          [
+            117,
+            732.5
+          ],
+          [
+            118.5,
+            787.5
+          ]
+        ],
+        "widthNormalized": 50,
+        "connects": [
+          "ground",
+          "high"
+        ]
+      },
+      "source": {
+        "kind": "hand-authored",
+        "note": "hand-fitted against full-resolution crops"
+      },
+      "reviewNote": ""
+    },
+    {
+      "partitionId": "ramp_pwm_north",
+      "label": "west-mid pod north ramp",
+      "visualClass": "ramp_opening",
+      "geometry": {
+        "kind": "connector",
+        "path": [
+          [
+            99.5,
+            362.5
+          ],
+          [
+            91.5,
+            308
+          ]
+        ],
+        "widthNormalized": 50,
+        "connects": [
+          "ground",
+          "high"
+        ]
+      },
+      "source": {
+        "kind": "hand-authored",
+        "note": "hand-fitted against full-resolution crops"
+      },
+      "reviewNote": ""
+    },
+    {
+      "partitionId": "ramp_pnw_north",
+      "label": "northwest pod north ramp",
+      "visualClass": "ramp_opening",
+      "geometry": {
+        "kind": "connector",
+        "path": [
+          [
+            120,
+            167.5
+          ],
+          [
+            111,
+            113
+          ]
+        ],
+        "widthNormalized": 50,
+        "connects": [
+          "ground",
+          "high"
+        ]
+      },
+      "source": {
+        "kind": "hand-authored",
+        "note": "hand-fitted against full-resolution crops"
+      },
+      "reviewNote": ""
+    },
+    {
+      "partitionId": "ramp_pne_east",
+      "label": "northeast pod east ramp",
+      "visualClass": "ramp_opening",
+      "geometry": {
+        "kind": "connector",
+        "path": [
+          [
+            882.5,
+            200
+          ],
+          [
+            937,
+            190
+          ]
+        ],
+        "widthNormalized": 50,
+        "connects": [
+          "ground",
+          "high"
+        ]
+      },
+      "source": {
+        "kind": "hand-authored",
+        "note": "hand-fitted against full-resolution crops"
+      },
+      "reviewNote": ""
+    },
+    {
+      "partitionId": "ramp_pswc_west",
+      "label": "southwest corner pod west ramp",
+      "visualClass": "ramp_opening",
+      "geometry": {
+        "kind": "connector",
+        "path": [
+          [
+            117,
+            826
+          ],
+          [
+            63.5,
+            813
+          ]
+        ],
+        "widthNormalized": 50,
+        "connects": [
+          "ground",
+          "high"
+        ]
+      },
+      "source": {
+        "kind": "hand-authored",
+        "note": "hand-fitted against full-resolution crops"
+      },
+      "reviewNote": ""
     }
   ],
   "review": {
@@ -5461,10 +5564,11 @@ export const SHAKURAS_PLATEAU_ART_PARTITION_V1 = Object.freeze({
       "青蓝植被实测仅零星小块:仅中心斑入 grass_sight,其余 16 块低于 0.25in 覆盖栅格可靠下限,显式排除并记录。",
       "裂谷深蓝(v<0.22)与暗地面(v 0.22-0.32)边界为软渐变,容差 ±16;星点雾光为装饰。",
       "中央小岩簇手绘包络 ±16;两块中央大台的腰部连接为台面延伸(同组件)。",
+      "各岩台第二破口按全图判读补设:单破口台在审计中为死端(p2 侧口袋被路径叠加证实),第二破口位置 ±16 容差 pending review;若复核认定破口为闭合岩壁,删除并恢复死端诊断。",
       "裂谷片 comp #9(norm x462-537 y267-362)与中心植被斑量化叠合,显式排除该片(植被斑为独立实测特征保留);其裂谷身份由相邻沟系承载。"
     ]
   },
   "rulesSemanticsLayer": "separate: see the paired semantic-geometry binding",
   "trainingTruth": false,
-  "artPartitionHash": "c03199223844eba71bbbff3ba29a87a922760a160e02c9745a1ef2616a868bf2"
+  "artPartitionHash": "8cdcd9c344be45db47107ab39ff493cd118266bfa81196b52d94ac2ddf6672f3"
 });
