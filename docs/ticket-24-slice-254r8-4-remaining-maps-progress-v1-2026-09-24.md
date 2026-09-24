@@ -313,3 +313,26 @@ Frost 保持隔离。逐图门禁内嵌的旧量具公平小节由验收登记�
   规则书扫描件不应进 assets/(版权/发行边界);放宽该合同属 Codex 集成
   裁决。布局侧的审图证据包(查看器+路线叠加+双尺寸截图)已完成
   (`70ad3d3`),校准公平 9/9 无硬失败。
+
+### 提案批次(2026-09-25)— 三张隔离图的区域级修复提案
+
+- **Cloud Kingdom**:p2 东北台西桥西落点被手绘庙台基座雾环南带压到 1.3in
+  (解析)。提案:雾环南带东段裁去(仅留庙基西柱)。提案几何硬失败 2→0、
+  分离清洁、**advisory 四项全部回区间**、容量比不变(1.0/0.882)。证据
+  `build/ticket-24-slice-254r8-5-cloud-kingdom-adjusted-v1/`(reportHash
+  `010e51f9…`)。
+- **Ohana**:p1 部署条带在两南台之间收窄 2.3in。提案:BR 台西缘东移 25
+  单位(0.9in)→ 条带 ~3.2in。提案几何硬失败 3→0、分离清洁;容量比
+  0.236→0.375(size3plus);advisory 四项仍越界(p1 路线仍长,如实记录)。
+  证据 `build/ticket-24-slice-254r8-5-ohana-adjusted-v1/`(reportHash
+  `0a9a0b7a…`)。
+- **Whirlwind**:p2 口袋西出口两平台缘间 1.8-1.9in 且缝中有礁石。提案:
+  MR 台北缘南移 35 单位(1.26in)→ 间隙 ~3.2in。提案几何硬失败 2→0、分离
+  清洁;容量比 size2 0.92→0.639 / size3plus 0.286→0.70(p2 口袋变大,
+  容量比移动如实记录);pathCost/turnDelta 越界保留。证据
+  `build/ticket-24-slice-254r8-5-whirlwind-adjusted-v1/`(reportHash
+  `98119b98…`)。
+- 三提案均 `proposal_pending_user_review`:art-true 绑定与验收登记不变,
+  美术不改,不进显示;接受与否待用户审阅。
+- Frost 维持隔离:西南角需象限级重做(8 出口全 <3in),提案机制的局部
+  调整不适用,等用户裁决(重做/改绑定/弃用)。
