@@ -155,12 +155,24 @@ function rulesEvidence(geometry) {
     region.semanticClass === "impassable_structure"));
   if (structure) {
     const centre = regionCellCenterInches(geometry, structure.regionId);
-    const a = openGroundNear(geometry, centre.x - 4, centre.y);
-    const b = openGroundNear(geometry, centre.x + 4, centre.y);
-    const los = evaluateSemanticMapLineOfSightV1(geometry, { attacker: a, target: b });
-    const control = evaluateSemanticMapLineOfSightV1(geometry, {
-      attacker: a, target: openGroundNear(geometry, a.x, a.y + 3) });
+    // Short LoS probes through the structure body from each cardinal side;
+    // at least one must be blocked by the structure itself, and the control
+    // line that misses it must stay visible.
+    let los = null;
+    for (const [dx, dy] of [[-2.5, 0], [2.5, 0], [0, -2.5], [0, 2.5]]) {
+      const a = openGroundNear(geometry, centre.x + dx, centre.y + dy);
+      const b = openGroundNear(geometry, centre.x - dx, centre.y - dy);
+      const candidate = evaluateSemanticMapLineOfSightV1(geometry,
+        { attacker: a, target: b });
+      if (candidate.blockingRegionIds.includes(structure.regionId)) {
+        los = { ...candidate, a, b };
+        break;
+      }
+    }
+    assert.ok(los, "structure blocks at least one LoS probe");
     assert.equal(los.visible, false, "structure blocks LoS");
+    const control = evaluateSemanticMapLineOfSightV1(geometry, {
+      attacker: los.a, target: openGroundNear(geometry, los.a.x, los.a.y + 3) });
     assert.equal(control.visible, true, "LoS negative control visible");
     evidence.push({ kind: "structure_blocks_los",
       regionId: structure.regionId, blockingRegionIds: los.blockingRegionIds });

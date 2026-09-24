@@ -74,4 +74,13 @@
 - 未解决项:脊端若实为闭合岩壁,对应坡道应删除(叠加图 pending review);西南臂内暗色孔洞为实测暗斑保留。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/heartbreak-ridge/`;门禁 PASS 5/5、0 浏览器错误。
 
+## 图 10/20 — Andromeda(sc1_andromeda_1_2_v1,Standard 54×36)
+
+- 绑定:`content/competitive-map-semantic-geometry/r8-maps/andromeda-{semantic-geometry-v2,art-partition-v1}.mjs`(35 区域,bindingHash `458f766b…`)。
+- 内容:左右太空带+顶/底中心口袋(impassable_void,台座为孔洞)、四象限台网+四边台(高台,统一 deck 测量 v≥0.40 s≤0.28)、中央白瓦菱形神庙台(高台+双楼梯坡道)、四根巨石柱(结构)、暗色电路纹/暗云 visual_only。
+- 坡道修正记录:初放坡道朝太空口袋(rules 探针抓出),全部改朝实测暗地面通道;巨石缘按测量并入台面、崖线在外边界(备择已记)。
+- 五底盘诊断与公平性见 gate 报告。
+- 未解决项:石柱手绘包络 ±16 容差;缘顶若判障碍需改设内缘结构(pending review)。
+- 证据:`build/ticket-24-slice-254r8-4-maps-v1/andromeda/`;门禁 PASS 5/5、0 浏览器错误。
+
 (后续图按完成顺序追加。)
