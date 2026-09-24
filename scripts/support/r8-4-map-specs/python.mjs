@@ -59,6 +59,13 @@ export const SPEC = {
       rulesSemantics: "passable_light_cover",
       reviewNote: "中央卵石带按可通行岩石地面处理(其走向为穿越性碎石带而非连续岩壁,叠加图复核);若复核认定为岩壁,需按孔洞包含升级为 impassable_structure——备择已记录。" },
   ],
+  carveHolesInto: [
+    // Marker-5 (centre 27,18in) sits on the cobble band, not on vegetation
+    // (crop orig (680-900,420-620)): carve the exact marker cell out of the
+    // central jungle so its support is unambiguous (ridge band only).
+    { regionId: "central_jungle",
+      holes: [[[490, 490], [510, 490], [510, 510], [490, 510]]] },
+  ],
   ramps: [
     { regionId: "ramp_plateau_nw", label: "NW jungle plateau ramp",
       linked: "plateau_northwest_jungle", measureKey: "jungle",

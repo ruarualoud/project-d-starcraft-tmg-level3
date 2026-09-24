@@ -4094,6 +4094,24 @@ export const PYTHON_ART_PARTITION_V1 = Object.freeze({
               547.5,
               292.5
             ]
+          ],
+          [
+            [
+              490,
+              490
+            ],
+            [
+              510,
+              490
+            ],
+            [
+              510,
+              510
+            ],
+            [
+              490,
+              510
+            ]
           ]
         ]
       },
@@ -4617,5 +4635,5 @@ export const PYTHON_ART_PARTITION_V1 = Object.freeze({
   },
   "rulesSemanticsLayer": "separate: see the paired semantic-geometry binding",
   "trainingTruth": false,
-  "artPartitionHash": "1eecb25fb4455ddec3a90e9f57a69d66b804cf77ebb030db2f0d467ee839d303"
+  "artPartitionHash": "5fe381a5f2d61d3a7e0743e7eb387e6d643e7d5d64e7d9aa2654bb154541b7e5"
 });

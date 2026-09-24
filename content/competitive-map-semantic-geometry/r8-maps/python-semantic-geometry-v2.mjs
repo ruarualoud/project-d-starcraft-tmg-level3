@@ -4010,6 +4010,24 @@ export const PYTHON_SEMANTIC_GEOMETRY_V2 = Object.freeze({
               547.5,
               292.5
             ]
+          ],
+          [
+            [
+              490,
+              490
+            ],
+            [
+              510,
+              490
+            ],
+            [
+              510,
+              510
+            ],
+            [
+              490,
+              510
+            ]
           ]
         ]
       }
