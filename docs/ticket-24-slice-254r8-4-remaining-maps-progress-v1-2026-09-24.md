@@ -28,16 +28,24 @@
   孔洞包含边界、thin 域覆盖率 3 处、负对照探针 1 处——全部实测修复,
   未放宽断言。
 
-### Fighting Spirit 追加(2026-09-25)— 硬失败复核与调整尝试判不足
+### Fighting Spirit 追加(2026-09-25)— 硬失败复核与区域级重绘提案
 
 - 修正量具下 p1(西南)size3plus 仍不可达中心:p1 部署地面口袋(主台南侧
-  条带)东出口在河湾与图缘交汇断头(实测 1.8-2.1in),西/北被主台缘与图缘
-  夹死;主台东坡道豁口实测 2.7in(裁片 orig (300-500,730-890))<3in;
-  台南缘无破口(裁片 orig (40-460,800-1000) 证实连续)。
-- 调整尝试(台账评估后**判不足**,变体未入库):p1 锚点上台面违反 9.3
-  Entry Edge 地面部署语义(入场容量探针读 0)且坡道加宽够不到断头口袋;
-  其余微调均需删除河湾接缘段或推走主台,属区域级重做。
-- 结论:真实美术缺陷,保持 `isolated_hard_fail`,等美术/任务裁决。
+  条带)东出口在河湾与图缘交汇断头(实测 1.8-2.1in);主台东坡道豁口实测
+  2.7in(裁片 orig (300-500,730-890))<3in;台南缘无破口(裁片 orig
+  (40-460,800-1000) 证实连续)——真实美术缺陷。
+- 提案(区域级重绘,`proposal_pending_user_review`,美术不改、不进显示):
+  台账 `fighting-spirit-tabletop-adjustments-v1.mjs` 两条——①河湾接缘段
+  (river_southwest_3)整体东移 90 归一化单位(3.24in),底部条带贯通南侧
+  开阔地面;②主台东南缘凸角西北移(-20,+40),条带-走廊段高 ~1.7→~3.3in。
+  生成器 `scripts/support/ticket-24-slice-254r8-5-fighting-spirit-adjusted-v1.mjs`
+  产出变体。
+- 迭代记录:①锚点上台+坡道加宽组合判不足(9.3 Entry Edge 地面语义+断头,
+  变体删除未入库);②仅移河湾,走廊仍窄(1.67-2in);③加台缘配套后成立。
+- 提案验证(聚焦,离线):类间分离清洁;base-aware 硬失败 1→0;p1 size3plus
+  可达中心;容量比 0.85/0.75;turnDelta advisory 越界保留。
+- 前后对照:`build/ticket-24-slice-254r8-5-fighting-spirit-adjusted-v1/`
+  (4 图,reportHash `1c1ae2cf…`)。art-true 登记不变,提案待审。
 
 ## 图 5/20 — Circuit Breakers(sc1_circuit_breakers_v1,Standard 54×36)
 
