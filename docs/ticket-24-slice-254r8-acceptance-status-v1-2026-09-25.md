@@ -92,6 +92,26 @@
 报告:`build/ticket-24-slice-254r8-acceptance-v1/acceptance-status-v1.json`
 (修正量具后 reportHash `047996c1…26ca46c1`)。
 
+**提案最终量具复验与 LT 裁决(同日,证据一致性收尾)**:
+适配器/拓扑代码在部分提案证据生成后又有修正(坡道八向干地搜索 +
+portal 声明门宽校验),故全部存活提案在最终量具下复验一次:
+- destination:art-true 3 / 提案 0(reportHash `22b8bdd5…`,不变)——维持待审;
+- fighting-spirit:art-true 1 / 提案 0(reportHash `1c1ae2cf…`,不变)——维持待审;
+- cloud-kingdom:art-true 2 / 提案 0(reportHash `010e51f9…`,不变)——维持待审;
+- whirlwind:art-true 0 / 提案 0(reportHash `6781c9e8…`)——**提案失去对象**
+  (art-true 已 preview_passed),建议用户直接驳回归档,无需美术变体;
+- ohana:v1 撤回,v2 三条台账硬失败 2→0(reportHash `609701e7…`)——待审;
+- **lost-temple 裁决**:LT 调整提案(R8-2 时代,针对 40/50mm 走廊)在最终
+  量具下**不覆盖**当前硬失败——art-true 与调整版均为
+  `topology-zone-centre:ground_size3plus`(p1 南方可达、p2 北方不可达)。
+  诊断:p2 侧地面在神庙丘北 y≥19 止步,目标格最近可通过格在丘南
+  (p1 侧),丘体 y17-18 带全封,四条神庙坡道声明宽实测 1.4in(全 <3in),
+  东西侧翼被水系合并 inflation 封死。拓宽神庙坡道门(1.4→3in,切实墙
+  >1.6in)或改写水系均超出局部调整底线(与 LT 台账自述一致)——
+  **不出局部提案**,裁决选项:①神庙坡道美术重做;②任务绑定调整
+  (中心区改绑/接受 size3plus 换席不对称);③整图弃用。
+- frost 维持:西南角需象限级重做(8 出口 2.04-2.47in),不出局部提案。
+
 ## 官方布局
 
 9 张官方规则书布局保持独立命名空间,状态 `calibration_blocked_on_contract`:

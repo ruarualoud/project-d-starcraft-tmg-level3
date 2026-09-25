@@ -351,8 +351,9 @@ Frost 保持隔离。逐图门禁内嵌的旧量具公平小节由验收登记�
   MR 台北缘南移 35 单位(1.26in)→ 间隙 ~3.2in。提案几何硬失败 2→0、分离
   清洁;容量比 size2 0.92→0.639 / size3plus 0.286→0.70(p2 口袋变大,
   容量比移动如实记录);pathCost/turnDelta 越界保留。证据
-  `build/ticket-24-slice-254r8-5-whirlwind-adjusted-v1/`(reportHash
-  `98119b98…`)。
+  `build/ticket-24-slice-254r8-5-whirlwind-adjusted-v1/`。
+  **(最终量具复验)art-true 硬失败已清零(宽门 portal 合法),提案失去
+  对象,建议驳回归档**;复验 reportHash `6781c9e8…`。
 - 三提案(cloud-kingdom/whirlwind/ohana v2)均 `proposal_pending_user_review`:art-true 绑定与验收登记不变,
   美术不改,不进显示;接受与否待用户审阅。
 - Frost 维持隔离:西南角需象限级重做(8 出口全 <3in),提案机制的局部
