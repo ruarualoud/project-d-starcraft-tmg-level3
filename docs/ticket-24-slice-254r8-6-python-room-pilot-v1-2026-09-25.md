@@ -61,5 +61,7 @@ browser-evidence 4 图)。
 - 规则核(rule-atoms)按 cell 计任务点支撑:中心 marker 在 cell 缝上会误报
   双支撑(DEPLOYMENT_GEOMETRY_MISSION_MARKER_SUPPORT_AMBIGUOUS)——主线
   共同文件,Codex 决策;9.3 语义(不压不可通行)已由本片直接核验通过。
-- 六张 isolated_hard_fail 图与五份存活提案(destination/fighting-spirit/
-  cloud-kingdom/whirlwind/LT)均待用户裁决;ohana 提案判不足已撤回。
+- 六张 isolated_hard_fail 图与六份存活提案(destination/fighting-spirit/
+  cloud-kingdom/whirlwind/LT/ohana v2)均待用户裁决;ohana v1 提案判不足
+  已撤回,v2(三条台账,阻塞诊断驱动)硬失败 2→0、advisory 仍越界如实
+  记录,见验收登记文档。frost 需象限级重做,不出局部提案。

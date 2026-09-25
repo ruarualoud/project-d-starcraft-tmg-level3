@@ -241,6 +241,26 @@
 - 未解决项:size3plus 全目标不对称 + advisory 越界(Hard);手绘环容差;海中礁石小岛未标(空域包围)。
 - 证据:`build/ticket-24-slice-254r8-4-maps-v1/ohana/`;门禁 PASS 5/5(reportHash `ef699488…`)、0 浏览器错误。
 
+### Ohana 追加(2026-09-25 第二轮)— v1 撤回与 v2 重提案
+
+- v1(BR 台西缘 y100-240 +25)在最终量具(坡道八向干地搜索+portal 声明
+  门宽校验)下复判不足:口袋南口(y 28-94norm)仍 1.5-1.8in 收口,且
+  tower_e 由对称缺席转为 p1 单侧可达的新硬失败(2→3),提案文件撤回。
+- 阻塞诊断(已提交脚本 + 证据):p1 size3plus 地面口袋仅 17 格(0.5in
+  栅格);唯二地面出口为 bc/br 间隙与 WM 台东缘/grove 西墙走廊
+  (1.0-2.12in);plateau_bc/plateau_west_mid 两门均 1.8in,不符合官方 4.6,
+  不改门宽(门是美术实体墙豁口,加宽超局部调整范围)。
+- v2 提案(`proposal_pending_user_review`,美术不改、不进显示)台账三条:
+  ①BR 西缘 y100-240 +25(v1 保留);②BR 西南缘 (662,43) +27(南口
+  ~3.7in 环宽);③WM 台东缘 (351,426) -30(任务走廊 ~3.4in)。
+- v2 验证(聚焦,离线,最终量具):硬失败 2→0、对称缺席清零(tower_e
+  双方均可达)、绑定构造通过;容量比 size3plus 0.236→0.458、size2
+  0.674→0.793;advisory 四项仍越界(p1 路线仍长/容量仍低,如实记录)。
+- 证据:`build/ticket-24-slice-254r8-5-ohana-choke-diagnosis-v1/`
+  (diagnosis.json + 口袋/阻塞点叠加图)与
+  `build/ticket-24-slice-254r8-5-ohana-adjusted-v1/`(前后对照 4 图,
+  reportHash `609701e7…`)。art-true 登记(bindingHash `dce6b4cd…`)不变。
+
 ## 图 19/20 — Whirlwind(sc2_whirlwind_v1,Grand Offensive 72×36,art 1774×887)
 
 - 绑定:`content/competitive-map-semantic-geometry/r8-maps/whirlwind-{semantic-geometry-v2,art-partition-v1}.mjs`(51 区域,bindingHash `603dec04…`)。
@@ -321,18 +341,19 @@ Frost 保持隔离。逐图门禁内嵌的旧量具公平小节由验收登记�
   分离清洁、**advisory 四项全部回区间**、容量比不变(1.0/0.882)。证据
   `build/ticket-24-slice-254r8-5-cloud-kingdom-adjusted-v1/`(reportHash
   `010e51f9…`)。
-- **Ohana**:p1 部署条带在两南台之间收窄 2.3in。提案:BR 台西缘东移 25
-  单位(0.9in)→ 条带 ~3.2in。提案几何硬失败 3→0、分离清洁;容量比
-  0.236→0.375(size3plus);advisory 四项仍越界(p1 路线仍长,如实记录)。
-  证据 `build/ticket-24-slice-254r8-5-ohana-adjusted-v1/`(reportHash
-  `0a9a0b7a…`)。
+- **Ohana**:v1(BR 台西缘 +25)在最终量具下判不足已撤回;v2(三条台账,
+  阻塞诊断驱动)硬失败 2→0、对称缺席清零、容量比 size3plus 0.236→0.458,
+  advisory 四项仍越界(如实记录)。证据
+  `build/ticket-24-slice-254r8-5-ohana-adjusted-v1/`(reportHash
+  `609701e7…`)与 `build/ticket-24-slice-254r8-5-ohana-choke-diagnosis-v1/`。
+  详见上方"图 18/20 Ohana"追加节。
 - **Whirlwind**:p2 口袋西出口两平台缘间 1.8-1.9in 且缝中有礁石。提案:
   MR 台北缘南移 35 单位(1.26in)→ 间隙 ~3.2in。提案几何硬失败 2→0、分离
   清洁;容量比 size2 0.92→0.639 / size3plus 0.286→0.70(p2 口袋变大,
   容量比移动如实记录);pathCost/turnDelta 越界保留。证据
   `build/ticket-24-slice-254r8-5-whirlwind-adjusted-v1/`(reportHash
   `98119b98…`)。
-- 三提案均 `proposal_pending_user_review`:art-true 绑定与验收登记不变,
+- 三提案(cloud-kingdom/whirlwind/ohana v2)均 `proposal_pending_user_review`:art-true 绑定与验收登记不变,
   美术不改,不进显示;接受与否待用户审阅。
 - Frost 维持隔离:西南角需象限级重做(8 出口全 <3in),提案机制的局部
   调整不适用,等用户裁决(重做/改绑定/弃用)。

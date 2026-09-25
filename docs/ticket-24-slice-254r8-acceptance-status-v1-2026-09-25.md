@@ -38,8 +38,18 @@
 3. 结果:whirlwind 经宽门(3.96in) portal 合法通行,p2 部署口袋硬失败=
    旧验证器湿落点误读,清除;LT 的 PoC 坡道声明宽实测 1.4-1.62in(掩码描边
    复审),全部 <3in——LT art-true 硬失败为**真实几何**(官方 4.6),维持
-   isolated_hard_fail;ohana 提案在严格门宽下判不足(内线多处 <3in 收口),
+   isolated_hard_fail;ohana v1 提案在严格门宽下判不足(内线多处 <3in 收口),
    提案文件撤回,保持隔离。
+   **ohana v2 提案(同日稍晚,阻塞诊断驱动)**:v1 撤回后做了提交的解析级
+   阻塞诊断(`scripts/support/ticket-24-slice-254r8-5-ohana-choke-diagnosis-v1.mjs`
+   → `build/ticket-24-slice-254r8-5-ohana-choke-diagnosis-v1/diagnosis.json`):
+   p1 size3plus 地面口袋仅 17 格,南口三处收口 1.5-1.8in,任务口袋唯一地面
+   走廊(WM 台东缘/grove 西墙)1.0-2.12in,两台门均 1.8in 不符合 4.6。
+   v2 台账三条(BR 西缘 y100-240 +25、BR 西南缘 y19-99 +27、WM 东缘
+   (351,426) -30)——提案几何硬失败 2→0、对称缺席清零、绑定构造通过,
+   容量比 size3plus 0.236→0.458;advisory 四项仍越界(如实记录)。
+   证据 `build/ticket-24-slice-254r8-5-ohana-adjusted-v1/`(reportHash
+   `609701e7…`)。art-true 登记不变,v2 提案 `proposal_pending_user_review`。
 
 ## 当前状态(20/20,最终量具)
 
