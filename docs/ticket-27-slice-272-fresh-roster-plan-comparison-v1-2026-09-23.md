@@ -125,3 +125,54 @@
   redaction 以保留失败轮的消毒后公开输出,使下一轮修复可 fail-first 复现。
 - 与 Codex 主线及既有 T23 房间零接触;未读取/暴露任何 DeepSeek/BYOK 密钥;
   未推送远端。
+
+## 六、2026-09-26 跟进:安全取证合同 + 注册表 1.2.0(0 新付费请求,三轮上限不重置)
+
+项目所有者裁定:只有 API Key 是敏感凭据;失败轮经密钥脱敏的模型原文与完整
+结构错误路径可持久保留在私有 0600 目录供下轮判定,公开报告只放摘要、哈希与
+费用。本轮据此实现并经定向 fail-first 验证,**全程 0 Provider 调用 / ¥0**。
+
+### 交付
+
+1. **安全取证合同**(新模块
+   `packages/roster-strategist/roster-strategist-failure-forensics-v1.mjs`):
+   失败轮的字节级原文(不作任何修改)与**完整不截断**的结构错误路径写入
+   0700 目录 / 0600 文件;命中凭据形态字符串(`sk-…` 绊线,与验收扫描同一
+   模式)时**隔离**——原文不落盘、不做行内脱敏,只留哈希与显式标记;
+   返回带哈希的取证回执供公开证据引用。尝试 3 的 300 字符截断导致
+   H1/H2 不可裁定的问题就此闭合(对未来失败轮)。
+2. **别名注册表 1.2.0**(`public-output-normalization-v1.mjs`):新增第 5 类
+   承认操作 `admitted_redundant_alias_strip` 与上下文
+   `candidate_proposals.proposals[]`(`rationaleTextNote → rationaleText`):
+   - 规范字段**也在** → 只带明确回执剔除(操作记录被剔除值的哈希,
+     合同字段内容字节不变);
+   - 规范字段**缺失** → 绝不改名填入合同槽位、绝不编造策略内容,
+     原样隔离、fail-closed;
+   - 未注册名字/不确定形态 → 不动,fail-closed;
+   - 上下文绑定轮次,不泄漏到其他轮。
+   回执新增 `admittedRedundantAliasStripCount` /
+   `redundantNonContractedFieldsStripped`,verify 强制一致;
+   `keysDroppedOrMerged:false` 语义保持"无未承认的删除/合并"。
+3. **S272 Runner 接线**:失败轮(SCHEMA_INVALID / UNPARSEABLE)先写取证再
+   failRound;红acted 收据新增 `portNormalization` 摘要与
+   `failureForensicHash`(闭合上轮记录的 Medium 取证缺口);公开报告新增
+   `failureForensics` 段(仅哈希/文件名/计数/模式位)。
+4. **聚焦门禁**(269-270 门禁新增 `--s272-redundant-strip-forensics-only`
+   常数时间模式 + 全流程 3 条紧凑检查):**红 → 绿一次通过,9 项检查,
+   0 调用 / ¥0**。红证据:尝试 3 真实付费失败 + fail-first 检查复现
+   `$.proposals[0..3].rationaleTextNote:additional_property_forbidden`
+   (规范化前)。首轮红为测试断言过严(误禁注册字段的合法剔除),产品行为
+   经调试输出确认正确后修正断言。全流程门禁的三处注册表版本断言同步
+   1.1.0 → 1.2.0(由 Codex 集成运行时统一执行,本轮不重跑已过门)。
+
+### 剩余条件(下一轮付费授权前必须满足)
+
+1. 项目所有者**显式再授权第 4 次 bounded paid attempt**(上限 3/3 已用尽,
+   本轮未重置)。
+2. 第 4 次尝试将在注册表 1.2.0 + 取证合同下进行:若模型再次发射
+   `rationaleTextNote` 且规范字段在位,H1 形态自动带回执收口;其它任何
+   新漂移类 fail-closed 且完整原文/错误路径进私有取证目录,下轮可判定。
+3. 成功收口后才补 06–16 命名截图(计划概览/预算合同卡/候选比较/对照臂/
+   重放恢复/导出/移动端)与最终 Web 验收;不以旧回放冒充新鲜生成。
+4. 尝试 2 的未知用量保守预留继续保持;已记录合计维持 5 次物理调用 /
+   97,162 units / ¥0.188326(本轮 0 增量)。

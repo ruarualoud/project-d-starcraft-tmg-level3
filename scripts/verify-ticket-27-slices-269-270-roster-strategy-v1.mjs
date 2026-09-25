@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, rm, stat } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -354,7 +354,7 @@ if (process.argv.includes("--nesting-reassignment-only")) {
     && normalization.output.selectedCandidateId === undefined
     && verifyRosterStrategistOutputNormalizationReceiptV1(
       normalization.receipt) === true
-    && normalization.receipt.registryVersion === "1.1.0"
+    && normalization.receipt.registryVersion === "1.2.0"
     && normalization.receipt.semanticContentModified === false
     && isDeepStrictEqual(comparisonRest, realComparison.comparison)
     && Object.keys(realComparison).every((key) => (
@@ -431,6 +431,210 @@ if (process.argv.includes("--nesting-reassignment-only")) {
     savedFailureDetail: r11Report.failureDetail,
     registryVersion:
       ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_V1.version,
+    providerCalls: 0,
+    paidCostCny: 0,
+    trainingTruth: false,
+  }, null, 2)}\n`);
+  process.exit(0);
+}
+
+// ------------------------------------ --s272-redundant-strip-forensics-only
+// Minimal focused mode for the Slice 272 failure-forensics contract and the
+// registry-1.2.0 redundant-alias strip (the saved fresh-attempt-3 wire
+// failure class: $.proposals[0..3].rationaleTextNote:
+// additional_property_forbidden). 0 Provider calls; never initializes the
+// battlefield, the Rules menu, the strategy pack or any historical replay;
+// the full gate below is unchanged and keeps every existing check.
+if (process.argv.includes("--s272-redundant-strip-forensics-only")) {
+  const mini = { checks: 0 };
+  const miniCheck = (condition, label) => {
+    assert(condition, label);
+    mini.checks += 1;
+  };
+  const proposalsSchema = rosterStrategistRoundOutputContractV1(
+    "candidate_proposals").providerSchema;
+  const proposalsRequest = {
+    roundKind: "candidate_proposals",
+    schemaVersion: ROSTER_STRATEGIST_DELIBERATION_SCHEMA,
+    contractSchema: proposalsSchema,
+  };
+  const miniProposal = (candidateId) => ({
+    candidateId,
+    tacticalCardRecordKeys: [],
+    units: [{ recordKey: "army_units:marine", compositionKind: "small",
+      upgrades: [] }],
+    rationaleText: `contracted rationale for ${candidateId}`,
+  });
+  // The exact attempt-3 shape: every proposal carries the contracted
+  // rationaleText AND the contract-free rationaleTextNote.
+  const attempt3Shape = {
+    schemaVersion: ROSTER_STRATEGIST_DELIBERATION_SCHEMA,
+    roundKind: "candidate_proposals",
+    proposals: [0, 1, 2, 3].map((index) => ({
+      ...miniProposal(`cand-${index}`),
+      rationaleTextNote: `redundant side note ${index}`,
+    })),
+  };
+  // Fail-first reproduction of the saved paid failure.
+  const attempt3Wire = validateStarcraftTmgProviderJsonSchemaValueV1(
+    proposalsSchema, attempt3Shape);
+  miniCheck(attempt3Wire.ok === false && [0, 1, 2, 3].every((index) => (
+    attempt3Wire.issues.some((issue) => (
+      issue.path === `$.proposals[${index}].rationaleTextNote`
+        && issue.code === "additional_property_forbidden")))),
+    "the exact attempt-3 shape must reproduce the wire failure before "
+      + "normalization (fail-first, OFFLINE_REPLAY_CLOSES_S272_ATTEMPT3)");
+  // Registry 1.2.0 integrity and strip invariants.
+  miniCheck(verifyRosterStrategistOutputAliasRegistryV1(
+      ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_V1) === true
+    && ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_V1.version === "1.2.0"
+    && ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_V1.invariants
+      .stripsOnlyRegistryAdmittedRedundantAliases === true
+    && ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_V1.invariants
+      .stripRequiresCanonicalFieldPresent === true
+    && ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_V1.invariants
+      .stripNeverRenamesOrFabricatesWhenCanonicalMissing === true
+    && ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_V1.invariants
+      .stripRecordsExplicitReceiptWithStrippedValueHash === true
+    && ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_V1.invariants
+      .uncertainOrUnregisteredExtraFieldsIsolatedUntouched === true,
+    "registry 1.2.0 must carry the redundant-alias-strip invariants");
+  // Canonical present: the redundant note is stripped ONLY with an explicit
+  // receipt; the contracted content is untouched and the wire validates.
+  const attempt3Normalization = normalizeRosterStrategistPublicOutputV1({
+    output: attempt3Shape, request: proposalsRequest });
+  const stripOps = attempt3Normalization.receipt.operations.filter((op) => (
+    op.kind === "admitted_redundant_alias_strip"));
+  miniCheck(validateStarcraftTmgProviderJsonSchemaValueV1(
+      proposalsSchema, attempt3Normalization.output).ok === true
+    && stripOps.length === 4
+    && stripOps.every((op) => op.strippedField === "rationaleTextNote"
+      && op.canonicalField === "rationaleText"
+      && /^[a-f0-9]{64}$/u.test(String(op.strippedValueHash || "")))
+    && attempt3Normalization.output.proposals.every((proposal, index) => (
+      proposal.rationaleText === `contracted rationale for cand-${index}`
+        && proposal.rationaleTextNote === undefined))
+    && attempt3Normalization.receipt.admittedRedundantAliasStripCount === 4
+    && attempt3Normalization.receipt.redundantNonContractedFieldsStripped
+      === true
+    && verifyRosterStrategistOutputNormalizationReceiptV1(
+      attempt3Normalization.receipt) === true,
+    "canonical present: strip the redundant note only with an explicit "
+      + "receipt (value hash recorded, contracted content byte-identical)");
+  // Canonical missing: never rename into the empty contracted slot and never
+  // fabricate — the shape stays untouched and fails closed (isolation).
+  const canonicalMissingShape = {
+    ...attempt3Shape,
+    proposals: attempt3Shape.proposals.map((proposal) => {
+      const { rationaleText: _dropped, ...rest } = proposal;
+      return rest;
+    }),
+  };
+  const canonicalMissingNormalization = normalizeRosterStrategistPublicOutputV1(
+    { output: canonicalMissingShape, request: proposalsRequest });
+  const canonicalMissingWire = validateStarcraftTmgProviderJsonSchemaValueV1(
+    proposalsSchema, canonicalMissingNormalization.output);
+  miniCheck(canonicalMissingNormalization.output.proposals.every((
+      proposal) => proposal.rationaleText === undefined
+      && proposal.rationaleTextNote !== undefined)
+    && canonicalMissingNormalization.receipt.operations.every((op) => (
+      op.kind !== "admitted_redundant_alias_strip"))
+    && canonicalMissingWire.ok === false
+    && canonicalMissingWire.issues.some((issue) => (
+      issue.path === "$.proposals[0].rationaleText"
+        && issue.code === "required_field_missing"))
+    && verifyRosterStrategistOutputNormalizationReceiptV1(
+      canonicalMissingNormalization.receipt) === true,
+    "canonical missing: never renamed or fabricated; the shape is isolated "
+      + "untouched and fails closed");
+  // Unregistered extra field: never stripped even with the canonical present.
+  const unregisteredShape = {
+    ...attempt3Shape,
+    proposals: attempt3Shape.proposals.map((proposal) => ({
+      ...proposal, plannerSideNote: "unregistered extra",
+    })),
+  };
+  const unregisteredNormalization = normalizeRosterStrategistPublicOutputV1({
+    output: unregisteredShape, request: proposalsRequest });
+  miniCheck(unregisteredNormalization.output.proposals.every((proposal) => (
+      proposal.plannerSideNote === "unregistered extra"))
+    && unregisteredNormalization.receipt.operations.every((op) => (
+      op.strippedField !== "plannerSideNote"))
+    && validateStarcraftTmgProviderJsonSchemaValueV1(proposalsSchema,
+      unregisteredNormalization.output).ok === false,
+    "an unregistered extra field is never stripped; it fails closed");
+  // Round isolation: the same field name in another round is untouched.
+  const wrongRoundNormalization = normalizeRosterStrategistPublicOutputV1({
+    output: attempt3Shape,
+    request: { ...proposalsRequest, roundKind: "comparison_selection" } });
+  miniCheck(wrongRoundNormalization.output.proposals[0].rationaleTextNote
+      !== undefined
+    && wrongRoundNormalization.receipt.operations.every((op) => (
+      op.kind !== "admitted_redundant_alias_strip")),
+    "the strip context is bound to candidate_proposals and never leaks");
+  // Secure failure-forensics contract (private 0700 dir / 0600 files,
+  // byte-exact raw text, FULL untruncated issue paths, credential tripwire
+  // quarantine, hashed receipt).
+  const forensics = await import(
+    "../packages/roster-strategist/roster-strategist-failure-forensics-v1.mjs");
+  const forensicsDir = path.join(ROOT,
+    "build/ticket-27-slices-269-270-roster-strategy-v1/mini-forensics");
+  await rm(forensicsDir, { recursive: true, force: true });
+  const manyIssues = Array.from({ length: 12 }, (_, index) => ({
+    path: `$.proposals[${index}].rationaleTextNote`,
+    code: "additional_property_forbidden" }));
+  const rawText = "{\"schemaVersion\":\"…\",\"proposals\":[原文保留,不做修改]}\n"
+    + "trailing whitespace kept  ";
+  const forensicReceipt = await forensics
+    .writeRosterStrategistFailureForensicsV1({
+      directory: forensicsDir, sessionId: "mini-session",
+      roundKind: "candidate_proposals", roundIndex: 2,
+      failureCode: "ROSTER_STRATEGIST_STRUCTURED_OUTPUT_SCHEMA_INVALID",
+      validationIssues: manyIssues, rawOutputText: rawText,
+      normalizationReceiptHash:
+        attempt3Normalization.receipt.receiptHash });
+  miniCheck(forensics.verifyRosterStrategistFailureForensicsReceiptV1(
+      forensicReceipt) === true
+    && forensicReceipt.directoryMode === 0o700
+    && forensicReceipt.fileMode === 0o600
+    && forensicReceipt.issueCount === 12
+    && forensicReceipt.rawTextQuarantined === false,
+    "the forensics receipt must verify with 0700/0600 modes and the full "
+      + "issue count");
+  const persistedForensic = JSON.parse(await readFile(
+    path.join(forensicsDir, forensicReceipt.fileName), "utf8"));
+  miniCheck(persistedForensic.rawOutputText === rawText
+    && persistedForensic.validationIssues.length === 12
+    && persistedForensic.validationIssues[11].path
+      === "$.proposals[11].rationaleTextNote"
+    && persistedForensic.rawTextPolicy === "byte_exact_unmodified",
+    "the raw text is persisted byte-exact and the structural error paths "
+      + "are never truncated");
+  const quarantineReceipt = await forensics
+    .writeRosterStrategistFailureForensicsV1({
+      directory: forensicsDir, sessionId: "mini-session",
+      roundKind: "candidate_proposals", roundIndex: 3,
+      failureCode: "ROSTER_STRATEGIST_STRUCTURED_OUTPUT_SCHEMA_INVALID",
+      validationIssues: manyIssues,
+      rawOutputText: "prefix sk-abcdefghijklmnop suffix" });
+  const persistedQuarantine = JSON.parse(await readFile(
+    path.join(forensicsDir, quarantineReceipt.fileName), "utf8"));
+  miniCheck(quarantineReceipt.rawTextQuarantined === true
+    && persistedQuarantine.rawOutputText === null
+    && persistedQuarantine.rawTextPolicy
+      === "credential_shaped_string_detected_raw_text_not_persisted"
+    && !JSON.stringify(persistedQuarantine).includes("sk-abcdefghijklmnop")
+    && forensics.verifyRosterStrategistFailureForensicsReceiptV1(
+      quarantineReceipt) === true,
+    "a credential-shaped string quarantines the artifact to hashes — the "
+      + "raw text is never persisted or inline-redacted");
+  process.stdout.write(`${JSON.stringify({
+    schema: "ticket27_s272_redundant_strip_forensics_report_v1",
+    ok: true,
+    checks: mini.checks,
+    registryVersion: ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_V1.version,
+    savedFailureDetail: "$.proposals[0..3].rationaleTextNote:"
+      + "additional_property_forbidden",
     providerCalls: 0,
     paidCostCny: 0,
     trainingTruth: false,
@@ -1251,7 +1455,7 @@ await expectFailure(269, () => strategistA.planRoster(sessionInput, {
 // ROSTER_STRATEGIST_FOUNDATION_INVALID:hypothesis,implication,observable).
 check(269, verifyRosterStrategistOutputAliasRegistryV1(
     ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_V1) === true
-  && ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_V1.version === "1.1.0"
+  && ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_V1.version === "1.2.0"
   && strategistDescriptor.publicOutputNormalization?.aliasRegistryHash
     === ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_V1.registryHash
   && strategistDescriptor.publicOutputNormalization
@@ -1410,7 +1614,7 @@ check(269, verifyRosterStrategistOutputNormalizationReceiptV1(
     verifyRosterStrategistOutputNormalizationReceiptV1(
       entry.outputNormalizationReceipt) === true))
   && aliasSession.sessionReceipt.outputNormalizationAliasRegistryVersion
-    === "1.1.0",
+    === "1.2.0",
   "the provenance receipt must record the unwrap, both constant stamps and "
     + "every admitted rename for the alias-drifted round");
 await expectFailure(269, () => strategistA.planRoster(sessionInput, {
@@ -2454,6 +2658,64 @@ check(269, validateStarcraftTmgProviderJsonSchemaValueV1(
   "the exact attempt-1 combined shape (lifted selectedCandidateId plus a "
     + "full-budget component-purpose list) must be wire-valid after the "
     + "admitted normalization under the repaired bound");
+
+// Slice 272 fresh-attempt-3 wire class (registry 1.2.0, 0 Provider calls;
+// the saved paid failure was $.proposals[0..3].rationaleTextNote:
+// additional_property_forbidden): a registry-admitted redundant note is
+// stripped ONLY when the canonical field is present, with an explicit
+// receipt; a missing canonical or an unregistered extra fails closed.
+const proposalsContractV120 = rosterStrategistRoundOutputContractV1(
+  "candidate_proposals");
+const attempt3Class = proposalsOutput();
+attempt3Class.proposals = attempt3Class.proposals.map((proposal, index) => ({
+  ...proposal, rationaleTextNote: `redundant side note ${index}` }));
+check(269, validateStarcraftTmgProviderJsonSchemaValueV1(
+    proposalsContractV120.providerSchema, attempt3Class).ok === false,
+  "the attempt-3 redundant-note shape must fail wire validation before "
+    + "normalization (fail-first)");
+const attempt3ClassNormalization = normalizeRosterStrategistPublicOutputV1({
+  output: attempt3Class,
+  request: { roundKind: "candidate_proposals",
+    schemaVersion: ROSTER_STRATEGIST_DELIBERATION_SCHEMA,
+    contractSchema: proposalsContractV120.providerSchema },
+});
+check(269, validateStarcraftTmgProviderJsonSchemaValueV1(
+    proposalsContractV120.providerSchema,
+    attempt3ClassNormalization.output).ok === true
+  && attempt3ClassNormalization.receipt.operations.filter((operation) => (
+    operation.kind === "admitted_redundant_alias_strip")).length === 3
+  && attempt3ClassNormalization.receipt.admittedRedundantAliasStripCount === 3
+  && attempt3ClassNormalization.output.proposals.every((proposal) => (
+    proposal.rationaleTextNote === undefined
+      && typeof proposal.rationaleText === "string"))
+  && verifyRosterStrategistOutputNormalizationReceiptV1(
+    attempt3ClassNormalization.receipt) === true,
+  "canonical present: the redundant note is stripped only with an explicit "
+    + "receipt and the round becomes wire-valid "
+    + "(OFFLINE_REPLAY_CLOSES_S272_ATTEMPT3_STRIP)");
+const attempt3MissingCanonical = {
+  ...attempt3Class,
+  proposals: attempt3Class.proposals.map((proposal) => {
+    const { rationaleText: _dropped, ...rest } = proposal;
+    return rest;
+  }),
+};
+const attempt3MissingNormalization = normalizeRosterStrategistPublicOutputV1({
+  output: attempt3MissingCanonical,
+  request: { roundKind: "candidate_proposals",
+    schemaVersion: ROSTER_STRATEGIST_DELIBERATION_SCHEMA,
+    contractSchema: proposalsContractV120.providerSchema },
+});
+check(269, attempt3MissingNormalization.output.proposals.every((proposal) => (
+    proposal.rationaleText === undefined
+      && proposal.rationaleTextNote !== undefined))
+  && attempt3MissingNormalization.receipt.operations.every((operation) => (
+    operation.kind !== "admitted_redundant_alias_strip"))
+  && validateStarcraftTmgProviderJsonSchemaValueV1(
+    proposalsContractV120.providerSchema,
+    attempt3MissingNormalization.output).ok === false,
+  "canonical missing: never renamed into the contracted slot and never "
+    + "fabricated; the shape is isolated untouched and fails closed");
 
 check(269, bundle.bundleHash === bundleHashBefore
   && hashStarcraftTmgContract(authority.state)

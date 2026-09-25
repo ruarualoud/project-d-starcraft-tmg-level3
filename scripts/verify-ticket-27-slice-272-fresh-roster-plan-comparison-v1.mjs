@@ -98,6 +98,9 @@ import {
   normalizeRosterStrategistPublicOutputV1,
 } from "../packages/roster-strategist/public-output-normalization-v1.mjs";
 import {
+  writeRosterStrategistFailureForensicsV1,
+} from "../packages/roster-strategist/roster-strategist-failure-forensics-v1.mjs";
+import {
   ROSTER_STRATEGIST_DELIBERATION_SCHEMA,
   ROSTER_STRATEGIST_PROMPT_PACK_V1,
   ROSTER_STRATEGIST_RUNTIME_VERSION,
@@ -116,6 +119,11 @@ let REPORT_PATH = path.join(BUILD_ROOT,
   "s272-roster-budget-comparison-acceptance-report.json");
 let RECEIPTS_PATH = path.join(BUILD_ROOT, "provider-receipts-redacted.json");
 const LOCK_PATH = path.join(LIVE_BUILD_ROOT, "paid-attempt-lock.json");
+// Slice 272 secure failure forensics (owner-authorized 2026-09-26): a FAILED
+// round's credential-scanned byte-exact raw model text and its FULL
+// untruncated structural error paths persist only here (0700 dir / 0600
+// files); public reports and receipts carry hashes and summaries only.
+const FORENSICS_DIR = path.join(LIVE_BUILD_ROOT, "forensics-private");
 const BASE_COMMIT = "3928d29";
 const MAX_PHYSICAL_CALLS = 4;
 const MANIFEST_ALLOWED_PATHS = [
@@ -496,6 +504,11 @@ function createLiveFlashDeliberationFactory(live) {
                 kind: normalization.kind,
                 changed: normalization.changed,
               } : null,
+              // Slice 272: the admitted port-normalization summary and the
+              // private-forensics hash are part of the redacted receipt
+              // (closes the attempt-3 evidence-completeness Medium).
+              portNormalization: normalization?.portNormalization ?? null,
+              failureForensicHash: normalization?.forensicHash ?? null,
               rawPayloadPersisted: false,
               rawOutputTextPersisted: false,
               trainingTruth: false,
@@ -549,19 +562,46 @@ function createLiveFlashDeliberationFactory(live) {
               null, null, null);
           }
           const normalized = normalizeProviderJsonDocumentV1(extracted.text);
+          let portNormalization = null;
+          // Owner-authorized failure forensics: the byte-exact raw model
+          // text (credential tripwire → quarantine, never inline-redacted)
+          // and the FULL untruncated structural error paths persist into the
+          // private 0700/0600 forensics directory so the next bounded round
+          // can be adjudicated; only hashes enter public evidence.
+          const persistForensics = async (failureCode, validationIssues) => {
+            try {
+              const receipt = await writeRosterStrategistFailureForensicsV1({
+                directory: FORENSICS_DIR,
+                sessionId,
+                roundKind: request.roundKind,
+                roundIndex: request.roundIndex,
+                failureCode,
+                validationIssues: validationIssues || [],
+                rawOutputText: extracted.text,
+                normalizationReceiptHash: portNormalization?.receiptHash
+                  ?? null,
+              });
+              live.forensics.push(receipt);
+              return receipt.forensicHash;
+            } catch {
+              return null;
+            }
+          };
           let output;
           try {
             output = JSON.parse(normalized.text);
           } catch {
+            const forensicHash = await persistForensics(
+              "ROSTER_STRATEGIST_STRUCTURED_OUTPUT_UNPARSEABLE", []);
             await failRound("ROSTER_STRATEGIST_STRUCTURED_OUTPUT_UNPARSEABLE",
               null, null,
               { kind: normalized.kind,
-                changed: normalized.text !== extracted.text });
+                changed: normalized.text !== extracted.text,
+                forensicHash });
           }
           const validationBeforeNormalization =
             validateStarcraftTmgProviderJsonSchemaValueV1(
               contract.providerSchema, output);
-          let portNormalization = null;
           if (!validationBeforeNormalization.ok) {
             // Admitted transport repair BEFORE any rejection (the 269.18
             // normalization boundary's exact admitted rules, invoked at the
@@ -601,12 +641,16 @@ function createLiveFlashDeliberationFactory(live) {
           if (!validation.ok) {
             const detail = validation.issues.slice(0, 8)
               .map((issue) => `${issue.path}:${issue.code}`).join(",");
+            const forensicHash = await persistForensics(
+              "ROSTER_STRATEGIST_STRUCTURED_OUTPUT_SCHEMA_INVALID",
+              validation.issues);
             await failRound(
               `ROSTER_STRATEGIST_STRUCTURED_OUTPUT_SCHEMA_INVALID:${detail}`,
               output, validation, {
                 kind: normalized.kind,
                 changed: normalized.text !== extracted.text,
                 portNormalization,
+                forensicHash,
               });
           }
           recordReceipt(output, validation, {
@@ -1261,6 +1305,7 @@ async function main() {
   const factory = { current: null };
   try {
     const receipts = [];
+    const forensicReceipts = [];
     if (!replayRetained) {
       const keychainIngress = await readStarcraftTmgDeepSeekCredentialFromKeychainV1();
       credentialBytes = keychainIngress.credentialBytes;
@@ -1292,7 +1337,8 @@ async function main() {
       parentCredentialZeroed = true;
       credentialBytes = null;
       factory.current = createLiveFlashDeliberationFactory({
-        workerPort, workerRef: attached.workerRef, egressBinding, receipts });
+        workerPort, workerRef: attached.workerRef, egressBinding, receipts,
+        forensics: forensicReceipts });
     }
 
     // ---- workspace server with the live factory
@@ -1627,6 +1673,29 @@ async function main() {
         unresolvedIssues: [],
       },
       comparison: journeyResult?.comparison ?? null,
+      // Slice 272 secure failure forensics (hashes only; the byte-exact raw
+      // text and full error paths live exclusively in the private 0700/0600
+      // forensics directory).
+      failureForensics: {
+        directory: "forensics-private/ (0700 directory, 0600 files)",
+        policy: "failed rounds persist byte-exact credential-scanned raw "
+          + "model text plus full untruncated structural error paths; a "
+          + "credential-shaped string quarantines the artifact to hashes; "
+          + "public evidence carries hashes and summaries only",
+        receipts: forensicReceipts.map((receipt) => ({
+          forensicHash: receipt.forensicHash,
+          receiptHash: receipt.receiptHash,
+          fileName: receipt.fileName,
+          roundKind: receipt.roundKind,
+          roundIndex: receipt.roundIndex,
+          failureCode: receipt.failureCode,
+          issueCount: receipt.issueCount,
+          rawOutputTextSha256: receipt.rawOutputTextSha256,
+          rawTextQuarantined: receipt.rawTextQuarantined,
+          directoryMode: receipt.directoryMode,
+          fileMode: receipt.fileMode,
+        })),
+      },
       live: replayRetained ? {
         newPhysicalCalls: 0,
         evidenceOrigin: "retained_s272_fresh_paid_session_reused_zero_new_calls",

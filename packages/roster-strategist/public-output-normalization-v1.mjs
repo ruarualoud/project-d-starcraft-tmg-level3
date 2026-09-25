@@ -28,10 +28,24 @@
 //      everything untouched so strict validation fails closed. The move
 //      relocates the field — no strategy content is ever dropped.
 //
+//   5. Strip a registry-admitted REDUNDANT alias field with an explicit
+//      receipt (registry 1.2.0, Slice 272 — the saved fresh-attempt-3 wire
+//      failure carried `rationaleTextNote` next to the contracted
+//      `rationaleText` on every proposal). Admitted ONLY when the canonical
+//      contracted field is present in the same object: the redundant note
+//      is removed and the operation receipt records the stripped value's
+//      hash, while the caller's failure forensics retain the byte-exact
+//      original text. When the canonical field is MISSING the field is
+//      never renamed into the contracted slot and never fabricated — the
+//      output stays untouched so strict validation fails closed, and an
+//      unregistered or ambiguous extra field is likewise isolated
+//      untouched for adjudication.
+//
 // Hard prohibitions: never invent strategy, never fill missing semantic
-// content, never drop or merge keys (an alias/canonical conflict is left
-// untouched so strict validation fails closed; a reassignment relocates one
-// field with its value unchanged), never convert value types,
+// content, never drop or merge keys outside a receipted redundant-alias
+// strip (an alias/canonical conflict is left untouched so strict
+// validation fails closed; a reassignment relocates one field with its
+// value unchanged), never convert value types,
 // never weaken legality, never special-case one candidate or one Provider.
 // Full existing schema/Rules validation always runs after normalization;
 // this boundary never bypasses or replaces it. Every normalization emits a
@@ -44,7 +58,7 @@ export const ROSTER_STRATEGIST_OUTPUT_NORMALIZATION_MODULE =
   "packages/roster-strategist/public-output-normalization-v1.mjs";
 export const ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_SCHEMA =
   "starcraft_tmg_roster_strategist_output_alias_registry_v1";
-export const ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_VERSION = "1.1.0";
+export const ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_VERSION = "1.2.0";
 export const ROSTER_STRATEGIST_OUTPUT_NORMALIZATION_RECEIPT_SCHEMA =
   "starcraft_tmg_roster_strategist_output_normalization_receipt_v1";
 
@@ -54,6 +68,7 @@ const OPERATION_KINDS = new Set([
   "request_owned_constant_stamp",
   "admitted_alias_rename",
   "schema_unique_field_reassignment",
+  "admitted_redundant_alias_strip",
 ]);
 
 function fail(code, detail = "") {
@@ -153,6 +168,29 @@ const ADMITTED_TRANSPORT_ENVELOPES = [
   },
 ];
 
+// ------------------------------------------------ redundant alias strips
+//
+// Registry 1.2.0 (Slice 272). A strip context names REDUNDANT note-style
+// aliases that may be removed only when the canonical contracted field is
+// already present in the same object; the operation receipt records the
+// stripped value's hash and the caller's failure forensics retain the
+// byte-exact original text. When the canonical field is missing, the alias
+// is never renamed into the contracted slot and never fabricated — the
+// output stays untouched so strict validation fails closed. Unregistered
+// names are never touched.
+const REDUNDANT_ALIAS_STRIP_CONTEXTS = [
+  {
+    contextId: "candidate_proposals.proposals[]",
+    roundKind: "candidate_proposals",
+    arrayField: "proposals",
+    strips: {
+      // Saved fresh-attempt-3 wire failure class:
+      // $.proposals[0..3].rationaleTextNote:additional_property_forbidden.
+      rationaleTextNote: "rationaleText",
+    },
+  },
+];
+
 const registryBody = {
   schema: ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_SCHEMA,
   version: ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_VERSION,
@@ -160,6 +198,7 @@ const registryBody = {
   declaredPublicFieldsByRoundKind: DECLARED_PUBLIC_FIELDS_BY_ROUND_KIND,
   admittedTransportEnvelopes: ADMITTED_TRANSPORT_ENVELOPES,
   contexts: ALIAS_CONTEXTS,
+  redundantAliasStripContexts: REDUNDANT_ALIAS_STRIP_CONTEXTS,
   invariants: {
     renamesOnlyAdmittedAliases: true,
     unwrapsOnlyAdmittedTransportEnvelopes: true,
@@ -170,6 +209,12 @@ const registryBody = {
     reassignmentNeverOverwritesPresentTarget: true,
     reassignmentMovesValueUnchanged: true,
     reassignmentNeverInventsMissingStructure: true,
+    // Redundant alias strip (registry 1.2.0).
+    stripsOnlyRegistryAdmittedRedundantAliases: true,
+    stripRequiresCanonicalFieldPresent: true,
+    stripNeverRenamesOrFabricatesWhenCanonicalMissing: true,
+    stripRecordsExplicitReceiptWithStrippedValueHash: true,
+    uncertainOrUnregisteredExtraFieldsIsolatedUntouched: true,
     neverInventsStrategyContent: true,
     neverFillsMissingSemanticContent: true,
     neverDropsOrMergesKeys: true,
@@ -355,6 +400,43 @@ export function normalizeRosterStrategistPublicOutputV1(input = {}) {
     }
   }
 
+  // 4. Admitted redundant alias strips (registry 1.2.0). A strip happens
+  // only when the registry admits the extra field name for this exact round
+  // context AND the canonical contracted field is already present in the
+  // same object; the redundant note is removed and the receipt records the
+  // stripped value's hash (the caller's failure forensics retain the
+  // byte-exact original). A missing canonical, an unregistered name or an
+  // uncertain shape leaves everything untouched so strict validation fails
+  // closed — content is never renamed into an empty contracted slot and
+  // never fabricated.
+  let admittedRedundantAliasStripCount = 0;
+  if (object(output)) {
+    for (const context of REDUNDANT_ALIAS_STRIP_CONTEXTS) {
+      if (context.roundKind !== roundKind) continue;
+      const list = output[context.arrayField];
+      if (!Array.isArray(list)) continue;
+      for (let index = 0; index < list.length; index += 1) {
+        const entry = list[index];
+        if (!object(entry)) continue;
+        for (const [extra, canonical] of Object.entries(context.strips)) {
+          if (entry[extra] !== undefined && entry[canonical] !== undefined) {
+            operations.push(freezeDeep({
+              kind: "admitted_redundant_alias_strip",
+              path: `${context.arrayField}[${index}].${extra}`,
+              contextId: context.contextId,
+              strippedField: extra,
+              canonicalField: canonical,
+              strippedValueHash:
+                hashStarcraftTmgContract(entry[extra] ?? null),
+            }));
+            delete entry[extra];
+            admittedRedundantAliasStripCount += 1;
+          }
+        }
+      }
+    }
+  }
+
   const receiptBody = {
     schema: ROSTER_STRATEGIST_OUTPUT_NORMALIZATION_RECEIPT_SCHEMA,
     registrySchema: ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_SCHEMA,
@@ -365,6 +447,15 @@ export function normalizeRosterStrategistPublicOutputV1(input = {}) {
     outputHash: hashStarcraftTmgContract(output ?? null),
     changed: operations.length > 0,
     operations,
+    // Registry 1.2.0: admitted redundant-alias strips are the ONLY key
+    // removals this boundary may perform; each carries an explicit
+    // operation receipt with the stripped value's hash, so the blanket
+    // keysDroppedOrMerged:false below continues to mean "no unadmitted
+    // drop or merge". The stripped text is non-contracted and redundant
+    // (its canonical field carries the contracted content); the byte-exact
+    // original is retained by the caller's failure forensics.
+    admittedRedundantAliasStripCount,
+    redundantNonContractedFieldsStripped: admittedRedundantAliasStripCount > 0,
     semanticContentModified: false,
     missingSemanticContentFilled: false,
     keysDroppedOrMerged: false,
@@ -398,6 +489,11 @@ export function verifyRosterStrategistOutputNormalizationReceiptV1(value) {
     || value.operations.some((operation) => (
       !object(operation) || !OPERATION_KINDS.has(operation.kind)))
     || value.changed !== (value.operations.length > 0)
+    || value.admittedRedundantAliasStripCount
+      !== value.operations.filter((operation) => (
+        operation.kind === "admitted_redundant_alias_strip")).length
+    || value.redundantNonContractedFieldsStripped
+      !== (value.admittedRedundantAliasStripCount > 0)
     || value.semanticContentModified !== false
     || value.missingSemanticContentFilled !== false
     || value.keysDroppedOrMerged !== false
