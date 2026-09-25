@@ -259,7 +259,7 @@ if (process.argv.includes("--narrative-recovery-only")) {
   // Contract set version and integrity.
   miniCheck(verifyRosterStrategistOutputContractSetV1(
       ROSTER_STRATEGIST_OUTPUT_CONTRACT_SET_V1) === true
-    && ROSTER_STRATEGIST_OUTPUT_CONTRACT_SET_V1.version === "1.5.0"
+    && ROSTER_STRATEGIST_OUTPUT_CONTRACT_SET_V1.version === "1.5.1"
     && ROSTER_STRATEGIST_OUTPUT_CONTRACT_SET_V1.invariants
       .narrativeTransportCeilingIsOverallSafetyBound === true,
     "the contract set must be versioned 1.5.0 with the narrative-capacity "
@@ -777,7 +777,7 @@ function followUpWire(overrides = {}) {
 // schema/Rules validation still run afterwards.
 check(269, verifyRosterStrategistOutputContractSetV1(
     ROSTER_STRATEGIST_OUTPUT_CONTRACT_SET_V1) === true
-  && ROSTER_STRATEGIST_OUTPUT_CONTRACT_SET_V1.version === "1.5.0"
+  && ROSTER_STRATEGIST_OUTPUT_CONTRACT_SET_V1.version === "1.5.1"
   && ROSTER_STRATEGIST_OUTPUT_CONTRACT_SET_V1.invariants
       .bindsOnlyFieldNamesTypesBoundsAndEnums === true
   && ROSTER_STRATEGIST_OUTPUT_CONTRACT_SET_V1.invariants
@@ -2375,6 +2375,85 @@ check(269, presetArmPlan.planStatus === "no_pregame_plan"
   && verifyRosterPlanRoundTripV1(presetArmPlan) === true,
   "the preset comparison arm must keep planStatus no_pregame_plan with a "
     + "null budget acceptance and round-trip losslessly");
+
+// Slice 272 fresh-attempt-1 wire repairs (0 Provider calls; the real paid
+// failure was ROSTER_STRATEGIST_STRUCTURED_OUTPUT_SCHEMA_INVALID:
+// $.comparison.selectedCandidateId:required_field_missing,
+// $.componentPurposes:array_too_long — the round-11 nesting-drift class
+// plus a host-authored purposes cap tighter than the domain):
+// (a) the componentPurposes bound is now domain-derived (1 faction card +
+// 8 tactical cards + 24 units x (unit + composition + 8 upgrades) = 249);
+// (b) the live deliberation port applies the admitted normalization
+// boundary before any wire rejection, so a schema-unique reassignment
+// repairs the lifted selectedCandidateId instead of failing the round.
+const comparisonContractV151 = rosterStrategistRoundOutputContractV1(
+  "comparison_selection");
+const manyPurposes = (count) => ({
+  ...comparisonOutput(),
+  componentPurposes: Array.from({ length: count }, (_, index) => ({
+    componentKind: "unit",
+    recordKey: "army_units:marine",
+    instanceId: `agent-unit-${index + 1}`,
+    publicPurposeText: `purpose ${index + 1}`,
+    scoringRole: "flex",
+  })),
+});
+check(269, validateStarcraftTmgProviderJsonSchemaValueV1(
+    comparisonContractV151.providerSchema, manyPurposes(128)).ok === true
+  && validateStarcraftTmgProviderJsonSchemaValueV1(
+    comparisonContractV151.providerSchema, manyPurposes(129)).ok === false,
+  "the componentPurposes bound must be the domain-derived 249 clipped to "
+    + "the strict subset ceiling 128 (a full-budget roster's 33+ purposes "
+    + "pass; 129 fails closed)");
+const liftedComparison = (() => {
+  const base = comparisonOutput();
+  const { comparison: cmp, ...rest } = base;
+  const { selectedCandidateId, ...cmpRest } = cmp;
+  return { ...rest, comparison: cmpRest, selectedCandidateId };
+})();
+const liftedWire = validateStarcraftTmgProviderJsonSchemaValueV1(
+  comparisonContractV151.providerSchema, liftedComparison);
+check(269, liftedWire.ok === false
+  && liftedWire.issues.some((issue) => (
+    issue.path === "$.comparison.selectedCandidateId"
+      && issue.code === "required_field_missing"))
+  && liftedWire.issues.some((issue) => (
+    issue.path === "$.selectedCandidateId"
+      && issue.code === "additional_property_forbidden")),
+  "the lifted selectedCandidateId shape must reproduce the attempt-1 wire "
+    + "failure before normalization");
+const liftedNormalization = normalizeRosterStrategistPublicOutputV1({
+  output: liftedComparison,
+  request: { roundKind: "comparison_selection",
+    schemaVersion: ROSTER_STRATEGIST_DELIBERATION_SCHEMA,
+    contractSchema: comparisonContractV151.providerSchema },
+});
+check(269, liftedNormalization.output.comparison.selectedCandidateId
+    === "cand-lean"
+  && liftedNormalization.output.selectedCandidateId === undefined
+  && liftedNormalization.receipt.operations.some((operation) => (
+    operation.kind === "schema_unique_field_reassignment"))
+  && liftedNormalization.receipt.semanticContentModified === false
+  && validateStarcraftTmgProviderJsonSchemaValueV1(
+    comparisonContractV151.providerSchema,
+    liftedNormalization.output).ok === true,
+  "the port-level admitted normalization must repair the lifted "
+    + "selectedCandidateId to a wire-valid comparison without touching "
+    + "strategy content (OFFLINE_REPLAY_CLOSES_S272_ATTEMPT1_NESTING)");
+const liftedManyPurposes = { ...liftedComparison,
+  componentPurposes: manyPurposes(40).componentPurposes };
+const liftedManyNormalization = normalizeRosterStrategistPublicOutputV1({
+  output: liftedManyPurposes,
+  request: { roundKind: "comparison_selection",
+    schemaVersion: ROSTER_STRATEGIST_DELIBERATION_SCHEMA,
+    contractSchema: comparisonContractV151.providerSchema },
+});
+check(269, validateStarcraftTmgProviderJsonSchemaValueV1(
+    comparisonContractV151.providerSchema,
+    liftedManyNormalization.output).ok === true,
+  "the exact attempt-1 combined shape (lifted selectedCandidateId plus a "
+    + "full-budget component-purpose list) must be wire-valid after the "
+    + "admitted normalization under the repaired bound");
 
 check(269, bundle.bundleHash === bundleHashBefore
   && hashStarcraftTmgContract(authority.state)

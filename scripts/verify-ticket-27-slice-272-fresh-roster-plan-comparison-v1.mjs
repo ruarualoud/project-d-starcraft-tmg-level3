@@ -79,8 +79,6 @@ import {
 } from "../packages/roster-strategist/roster-strategist-output-schemas-v1.mjs";
 import { ROSTER_FORMAL_BUDGET_CONTRACT_V1 } from
   "../packages/roster-strategist/roster-plan-contracts-v1.mjs";
-import { ROSTER_STRATEGIST_RUNTIME_VERSION } from
-  "../packages/roster-strategist/roster-strategist-runtime-v1.mjs";
 import {
   outputContractRefStarcraftTmgV1,
   validateStarcraftTmgProviderJsonSchemaValueV1,
@@ -96,8 +94,14 @@ import { normalizeProviderJsonDocumentV1 } from
   "../packages/secure-provider-runtime/provider-response-outcome-v1.mjs";
 import { priceStarcraftTmgDeepSeekCurrentUsageV2 } from
   "../packages/secure-provider-runtime/provider-pricing-v2.mjs";
-import { ROSTER_STRATEGIST_PROMPT_PACK_V1 } from
-  "../packages/roster-strategist/roster-strategist-runtime-v1.mjs";
+import {
+  normalizeRosterStrategistPublicOutputV1,
+} from "../packages/roster-strategist/public-output-normalization-v1.mjs";
+import {
+  ROSTER_STRATEGIST_DELIBERATION_SCHEMA,
+  ROSTER_STRATEGIST_PROMPT_PACK_V1,
+  ROSTER_STRATEGIST_RUNTIME_VERSION,
+} from "../packages/roster-strategist/roster-strategist-runtime-v1.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const EXPO_DIR = path.join(ROOT, "apps/starcraft-tmg-expo");
@@ -554,6 +558,44 @@ function createLiveFlashDeliberationFactory(live) {
               { kind: normalized.kind,
                 changed: normalized.text !== extracted.text });
           }
+          const validationBeforeNormalization =
+            validateStarcraftTmgProviderJsonSchemaValueV1(
+              contract.providerSchema, output);
+          let portNormalization = null;
+          if (!validationBeforeNormalization.ok) {
+            // Admitted transport repair BEFORE any rejection (the 269.18
+            // normalization boundary's exact admitted rules, invoked at the
+            // port so the wire guard does not kill a repairable drift —
+            // the saved fresh-attempt-1 failure lifted selectedCandidateId
+            // to the top level, the same class as live round 11): only
+            // envelope unwraps, request-owned constant stamps, admitted
+            // alias renames and schema-unique reassignments; strategy
+            // content is never invented, filled, dropped or merged. If the
+            // output is still invalid after the admitted repair, the round
+            // fails closed exactly as before.
+            const normalization = normalizeRosterStrategistPublicOutputV1({
+              output,
+              request: {
+                roundKind: request.roundKind,
+                schemaVersion: ROSTER_STRATEGIST_DELIBERATION_SCHEMA,
+                contractSchema: contract.providerSchema,
+              },
+            });
+            const revalidation =
+              validateStarcraftTmgProviderJsonSchemaValueV1(
+                contract.providerSchema, normalization.output);
+            portNormalization = {
+              operations: normalization.receipt.operations.map((op) => (
+                op.kind)),
+              receiptHash: normalization.receipt.receiptHash,
+              semanticContentModified:
+                normalization.receipt.semanticContentModified === true,
+              repairedWireValidation: revalidation.ok === true,
+            };
+            if (revalidation.ok) {
+              output = normalization.output;
+            }
+          }
           const validation = validateStarcraftTmgProviderJsonSchemaValueV1(
             contract.providerSchema, output);
           if (!validation.ok) {
@@ -561,11 +603,15 @@ function createLiveFlashDeliberationFactory(live) {
               .map((issue) => `${issue.path}:${issue.code}`).join(",");
             await failRound(
               `ROSTER_STRATEGIST_STRUCTURED_OUTPUT_SCHEMA_INVALID:${detail}`,
-              output, validation, { kind: normalized.kind,
-                changed: normalized.text !== extracted.text });
+              output, validation, {
+                kind: normalized.kind,
+                changed: normalized.text !== extracted.text,
+                portNormalization,
+              });
           }
           recordReceipt(output, validation, {
             kind: normalized.kind, changed: normalized.text !== extracted.text,
+            portNormalization,
           });
           const droppedForbiddenKeyPaths = [];
           const sanitizedOutput = sanitizePublicOutput(

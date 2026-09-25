@@ -94,6 +94,13 @@
 // only — never roster content, candidate identity or strategy — and the
 // runtime's full schema/Rules validation stays the strict enforcement
 // point.
+//
+// Slice 272 follow-up (closing the saved fresh-attempt-1 wire failure
+// $.componentPurposes:array_too_long): the componentPurposes bound is now
+// derived from the proposals-round domain bounds (1 faction card + 8
+// tactical cards + 24 units x (unit + composition + 8 upgrades) = 249)
+// clipped to the strict subset's widest expressible array bound (128),
+// instead of a tighter host-authored 32.
 
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
@@ -106,7 +113,7 @@ import {
 
 export const ROSTER_STRATEGIST_OUTPUT_CONTRACT_SET_SCHEMA =
   "starcraft_tmg_roster_strategist_output_contract_set_v1";
-export const ROSTER_STRATEGIST_OUTPUT_CONTRACT_SET_VERSION = "1.5.0";
+export const ROSTER_STRATEGIST_OUTPUT_CONTRACT_SET_VERSION = "1.5.1";
 
 // General narrative-capacity policy (sub-slice 269.17): one transport-level
 // overall safety ceiling for every free public narrative string — the strict
@@ -423,20 +430,37 @@ const FOUNDATION_SCHEMA = closedObject({
   },
 }, "Round 1 public strategy foundation.");
 
+const PROPOSALS_MAX_TACTICAL_CARDS = 8;
+const PROPOSALS_MAX_UNITS = 24;
+const PROPOSALS_MAX_UPGRADES_PER_UNIT = 8;
+// Domain-derived component-purpose bound (Slice 272, closing the saved
+// fresh-attempt-1 wire failure $.componentPurposes:array_too_long): the
+// runtime's plan contracts accept one purpose per component of any legal
+// roster, and a candidate may legally carry up to 1 faction card + 8
+// tactical cards + 24 units x (1 unit + 1 composition + 8 upgrades) = 249
+// components. The pre-repair host-authored cap of 32 was tighter than the
+// domain — the same defect class as the round-6 integer bound (269.9) and
+// the round-10 narrative cap (269.17). The domain bound is clipped to the
+// strict subset's widest expressible array bound (128), mirroring the
+// 269.9/269.17 ceiling pattern.
+const DOMAIN_MAX_COMPONENT_PURPOSES = 1 + PROPOSALS_MAX_TACTICAL_CARDS
+  + PROPOSALS_MAX_UNITS * (2 + PROPOSALS_MAX_UPGRADES_PER_UNIT);
+const MAX_COMPONENT_PURPOSES = Math.min(DOMAIN_MAX_COMPONENT_PURPOSES, 128);
+
 const PROPOSALS_SCHEMA = closedObject({
   ...envelope("candidate_proposals"),
   proposals: {
     type: "array", minItems: 2, maxItems: 4,
     items: closedObject({
       candidateId: identifier(),
-      tacticalCardRecordKeys: stringList(0, 8),
+      tacticalCardRecordKeys: stringList(0, PROPOSALS_MAX_TACTICAL_CARDS),
       units: {
-        type: "array", minItems: 1, maxItems: 24,
+        type: "array", minItems: 1, maxItems: PROPOSALS_MAX_UNITS,
         items: closedObject({
           recordKey: identifier(),
           compositionKind: identifier(),
           upgrades: {
-            type: "array", minItems: 0, maxItems: 8,
+            type: "array", minItems: 0, maxItems: PROPOSALS_MAX_UPGRADES_PER_UNIT,
             items: closedObject({ upgradeName: identifier() }),
           },
         }),
@@ -454,7 +478,7 @@ const COMPARISON_SCHEMA = closedObject({
     selectedCandidateId: identifier(),
   }),
   componentPurposes: {
-    type: "array", minItems: 1, maxItems: 32,
+    type: "array", minItems: 1, maxItems: MAX_COMPONENT_PURPOSES,
     items: closedObject({
       componentKind: {
         type: "string", minLength: 4, maxLength: 32,
