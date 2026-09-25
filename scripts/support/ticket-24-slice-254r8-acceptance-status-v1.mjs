@@ -47,9 +47,9 @@ const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 async function loadBinding(contentDir, file) {
   const module_ = await import(path.join(contentDir, file));
-  const slug = file.replace(/-semantic-geometry-v2(?:-tabletop-adjusted)?\.mjs$/, "");
+  const slug = file.replace(/-semantic-geometry-v\d+(?:-tabletop-adjusted)?\.mjs$/, "");
   const constName = Object.keys(module_).find((key) => (
-    key.endsWith("_SEMANTIC_GEOMETRY_V2")));
+    /_SEMANTIC_GEOMETRY_V\d+$/u.test(key)));
   return { slug, binding: createOfficialCompetitiveMapSemanticGeometryBindingV1(
     module_[constName]) };
 }
@@ -81,8 +81,18 @@ async function main() {
   const maps = [];
   const dirs = [[CONTENT_POC, "poc"], [CONTENT_R8MAPS, "r8-4"]];
   for (const [dir, corpus] of dirs) {
+    // Highest binding version per slug wins (r8-7 redesigns register v3;
+    // superseded v2 files stay on disk as immutable art-true history).
+    const files = new Map();
     for (const file of readdirSync(dir)) {
-      if (!file.endsWith("-semantic-geometry-v2.mjs")) continue;
+      const match = file.match(/^(.*)-semantic-geometry-v(\d+)\.mjs$/u);
+      if (!match) continue;
+      const prior = files.get(match[1]);
+      if (!prior || Number(match[2]) > prior.version) {
+        files.set(match[1], { file, version: Number(match[2]) });
+      }
+    }
+    for (const { file } of files.values()) {
       const { slug, binding } = await loadBinding(dir, file);
       const adapter = findAdapter(binding.seedId);
       if (!adapter) throw new Error(`no tabletop adapter for ${binding.seedId}`);

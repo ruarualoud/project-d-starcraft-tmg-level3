@@ -51,13 +51,26 @@
    证据 `build/ticket-24-slice-254r8-5-ohana-adjusted-v1/`(reportHash
    `609701e7…`)。art-true 登记不变,v2 提案 `proposal_pending_user_review`。
 
-## 当前状态(20/20,最终量具)
+## 当前状态(20/20,最终量具 + r8-7 改造)
 
 | 状态 | 图 |
 |---|---|
-| isolated_hard_fail(6) | lost-temple、cloud-kingdom、destination、fighting-spirit、frost、ohana |
-| preview_passed_with_advisories(12) | abyssal-reef、blue-storm、andromeda、antiga-shipyard、circuit-breakers、daybreak、heartbreak-ridge、match-point、metalopolis、shakuras-plateau、tau-cross、xelnaga-caverns |
-| preview_passed(2) | python、whirlwind(经 3.96in 宽门 portal 合法通行) |
+| isolated_hard_fail(4) | cloud-kingdom、destination、fighting-spirit、ohana |
+| preview_passed_with_advisories(14) | abyssal-reef、blue-storm、lost-temple(v3)、andromeda、antiga-shipyard、daybreak、frost(v3)、heartbreak-ridge、match-point、metalopolis、shakuras-plateau、tau-cross、whirlwind、xelnaga-caverns |
+| preview_passed(2) | python、circuit-breakers |
+
+**r8-7 改造登记(同日稍后,用户授权修改原图)**:Lost Temple 与 Frost
+完成桌面化美术+语义几何同步改造(v3 绑定+新美术资产+逐条台账,聚焦门
+各一次 5/5),硬失败分别 1→0、3→0,登记由 v2 切到 v3(v2 留档不可变历
+史);登记脚本改为同 slug 取最高版本绑定。其余 18 图状态逐项不变。
+详见 `docs/ticket-24-slice-254r8-7-tabletop-redesign-lt-frost-v1-2026-09-25.md`。
+Ohana v2 提案四项 advisory 经定量评估判**不失真不可改善**(三项路线
+advisory 唯一驱动=tower_e 地图本体性;容量比再扩 ~52% 需抹除部署台轮
+廓),提案维持待审,评估报告
+`build/ticket-24-slice-254r8-7-ohana-advisory-evaluation-v1/`。
+
+报告:`build/ticket-24-slice-254r8-acceptance-v1/acceptance-status-v1.json`
+(r8-7 后 reportHash `df2ae044…`)。
 
 报告:`build/ticket-24-slice-254r8-acceptance-v1/acceptance-status-v1.json`
 (最终量具 reportHash `661f7996…`)。
@@ -110,7 +123,11 @@ portal 声明门宽校验),故全部存活提案在最终量具下复验一次:
   >1.6in)或改写水系均超出局部调整底线(与 LT 台账自述一致)——
   **不出局部提案**,裁决选项:①神庙坡道美术重做;②任务绑定调整
   (中心区改绑/接受 size3plus 换席不对称);③整图弃用。
+  **(同日稍後 r8-7 已按选项①解决:用户授权修改原图,四坡道美术+几
+  何同步拓宽至 3.24in,硬失败清零,登记切 v3;v2 与其调整提案留档。)**
 - frost 维持:西南角需象限级重做(8 出口 2.04-2.47in),不出局部提案。
+  **(同日稍後 r8-7 已解决:西南象限三出口美术+几何同步开到 ≥3.2in,
+  硬失败 3→0,登记切 v3。)**
 
 ## 官方布局
 

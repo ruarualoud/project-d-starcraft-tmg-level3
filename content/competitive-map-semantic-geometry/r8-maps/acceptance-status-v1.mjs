@@ -45,11 +45,9 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
   "lost-temple": {
     "seedId": "sc1_lost_temple_v1",
     "corpus": "poc",
-    "status": "isolated_hard_fail",
-    "bindingHash": "4d8c48cf6afd0a259b12301dde228d819883ba74659af784956e8bab349d17a6",
-    "hardFails": [
-      "topology-zone-centre:ground_size3plus"
-    ],
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "759314e926b0a2adbc749e8c7090db06bccacb77139ca9ba1bc7d92b65e7d853",
+    "hardFails": [],
     "symmetricAbsence": [],
     "advisoryOut": [
       "entryCapacityRatioWithinAdvisory",
@@ -185,20 +183,16 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
   "frost": {
     "seedId": "sc2_frost_le_v1",
     "corpus": "r8-4",
-    "status": "isolated_hard_fail",
-    "bindingHash": "475051d93070e49c03b4c9d1e53ff4619527f52f9021f5612c42bc93136cf5f1",
-    "hardFails": [
-      "topology-zone-centre:ground_size3plus",
-      "topology-zone-tower_n:ground_size3plus",
-      "topology-zone-tower_s:ground_size3plus"
-    ],
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "82f739837a56ecdf48fee27842e44c5c57f4fba6ab83d791f92ff46a849513a9",
+    "hardFails": [],
     "symmetricAbsence": [],
     "advisoryOut": [
       "traversalTurnDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
       "ground_size2": 1,
-      "ground_size3plus": 0.972
+      "ground_size3plus": 0.964
     }
   },
   "heartbreak-ridge": {
