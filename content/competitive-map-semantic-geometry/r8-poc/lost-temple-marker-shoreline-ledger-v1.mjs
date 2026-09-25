@@ -80,499 +80,545 @@ export const LOST_TEMPLE_MARKER_SHORELINE_LEDGER_V1 = Object.freeze({
   "art": {
     "assetV3": "lost-temple-display-v3.png",
     "assetV4": "lost-temple-display-v4.png",
-    "sha256V4": "fd2ee2b513cf3b2be8c07d330281c7da52c68113c4742471f9a8a7ce94d42d40",
+    "sha256V4": "b75cee3c6834f1c13fa39996f8b0eb82410e3659bf0649fee5c440113f19f865",
     "textureTransfer": [
       {
         "regionId": "south_lake_system",
         "pixelsNeeded": 9727,
-        "pixelsFilled": 9470,
-        "speckled": 424,
+        "pixelsFilled": 9569,
+        "speckled": 425,
         "components": [
           {
             "pixels": 9611,
-            "filled": 9359,
+            "filled": 9483,
             "donorOffset": [
-              -96,
-              -276
+              -272,
+              160
             ],
-            "donorGroundShare": 0.976,
-            "donorToneDistance": 3.236,
-            "donorTexture": 23.495
+            "donorGroundShare": 0.988,
+            "donorToneDistance": 5.007,
+            "donorTexture": 18.298,
+            "donorHardEdgeShare": 0
           },
           {
             "pixels": 1,
             "filled": 1,
             "donorOffset": [
-              -32,
-              -236
+              -232,
+              -24
             ],
             "donorGroundShare": 1,
-            "donorToneDistance": 1.302,
-            "donorTexture": 27
+            "donorToneDistance": 3.929,
+            "donorTexture": 3,
+            "donorHardEdgeShare": 0
           },
           {
             "pixels": 1,
             "filled": 1,
             "donorOffset": [
-              -268,
-              -260
+              -156,
+              256
             ],
             "donorGroundShare": 1,
-            "donorToneDistance": 1.577,
-            "donorTexture": 159
+            "donorToneDistance": 4.787,
+            "donorTexture": 2,
+            "donorHardEdgeShare": 0
           },
           {
             "pixels": 1,
             "filled": 1,
             "donorOffset": [
-              -256,
-              -204
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.98,
-            "donorTexture": 36
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              -100,
-              276
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 1.64,
-            "donorTexture": 34
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              -108,
-              276
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.992,
-            "donorTexture": 33
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              72,
-              -32
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 1.577,
-            "donorTexture": 35
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              152,
-              -80
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.681,
-            "donorTexture": 50
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              -68,
-              -4
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.992,
-            "donorTexture": 55
-          },
-          {
-            "pixels": 2,
-            "filled": 2,
-            "donorOffset": [
-              16,
+              -244,
               -64
             ],
             "donorGroundShare": 1,
-            "donorToneDistance": 1.647,
-            "donorTexture": 41
+            "donorToneDistance": 6.386,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
           },
           {
             "pixels": 1,
             "filled": 1,
             "donorOffset": [
-              140,
-              -4
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.681,
-            "donorTexture": 34
-          },
-          {
-            "pixels": 5,
-            "filled": 5,
-            "donorOffset": [
-              68,
-              -8
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.992,
-            "donorTexture": 59
-          },
-          {
-            "pixels": 3,
-            "filled": 3,
-            "donorOffset": [
-              -172,
-              -184
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 2,
-            "donorTexture": 33
-          },
-          {
-            "pixels": 8,
-            "filled": 8,
-            "donorOffset": [
-              164,
-              -108
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 1.562,
-            "donorTexture": 30.5
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              0,
-              -48
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 1.577,
-            "donorTexture": 35
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              140,
-              -16
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.681,
-            "donorTexture": 34
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              60,
-              -16
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.992,
-            "donorTexture": 59
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              56,
-              -52
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 1.302,
-            "donorTexture": 27
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              56,
-              -52
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 1.577,
-            "donorTexture": 35
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              152,
-              -20
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.681,
-            "donorTexture": 34
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              -248,
-              -200
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 2,
-            "donorTexture": 33
-          },
-          {
-            "pixels": 12,
-            "filled": 12,
-            "donorOffset": [
-              140,
-              -88
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.681,
-            "donorTexture": 39.333
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              188,
-              -272
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.681,
-            "donorTexture": 28
-          },
-          {
-            "pixels": 2,
-            "filled": 2,
-            "donorOffset": [
-              88,
-              -116
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.463,
-            "donorTexture": 49
-          },
-          {
-            "pixels": 4,
-            "filled": 4,
-            "donorOffset": [
-              128,
-              -120
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.463,
-            "donorTexture": 49
-          },
-          {
-            "pixels": 2,
-            "filled": 2,
-            "donorOffset": [
-              252,
+              256,
               -132
             ],
             "donorGroundShare": 1,
-            "donorToneDistance": 0.681,
-            "donorTexture": 50
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              240,
-              -132
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.681,
-            "donorTexture": 50
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              -188,
-              -228
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 2,
-            "donorTexture": 33
-          },
-          {
-            "pixels": 11,
-            "filled": 11,
-            "donorOffset": [
-              -136,
-              168
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 1.306,
-            "donorTexture": 26.667
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              -224,
-              272
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.463,
-            "donorTexture": 25
+            "donorToneDistance": 4.603,
+            "donorTexture": 1,
+            "donorHardEdgeShare": 0
           },
           {
             "pixels": 1,
             "filled": 1,
             "donorOffset": [
               -212,
-              -232
+              88
             ],
             "donorGroundShare": 1,
-            "donorToneDistance": 2,
-            "donorTexture": 33
+            "donorToneDistance": 5.067,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              -240,
+              68
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 3.418,
+            "donorTexture": 3,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              -232,
+              244
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 4.006,
+            "donorTexture": 2,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              -280,
+              84
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 5.067,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
           },
           {
             "pixels": 2,
             "filled": 2,
             "donorOffset": [
-              64,
-              -116
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 2.123,
-            "donorTexture": 41
-          },
-          {
-            "pixels": 10,
-            "filled": 10,
-            "donorOffset": [
-              -180,
-              172
-            ],
-            "donorGroundShare": 1,
-            "donorToneDistance": 0.461,
-            "donorTexture": 37.5
-          },
-          {
-            "pixels": 1,
-            "filled": 1,
-            "donorOffset": [
-              -116,
+              268,
               -48
             ],
             "donorGroundShare": 1,
-            "donorToneDistance": 2,
-            "donorTexture": 33
+            "donorToneDistance": 2.116,
+            "donorTexture": 2,
+            "donorHardEdgeShare": 0
           },
           {
             "pixels": 1,
             "filled": 1,
             "donorOffset": [
-              -92,
-              232
+              -156,
+              92
             ],
             "donorGroundShare": 1,
-            "donorToneDistance": 1.41,
-            "donorTexture": 30
+            "donorToneDistance": 5.069,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 5,
+            "filled": 5,
+            "donorOffset": [
+              224,
+              -32
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 7.03,
+            "donorTexture": 2,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 3,
+            "filled": 3,
+            "donorOffset": [
+              -228,
+              220
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 4.055,
+            "donorTexture": 2,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 8,
+            "filled": 8,
+            "donorOffset": [
+              -232,
+              -72
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 4.653,
+            "donorTexture": 3,
+            "donorHardEdgeShare": 0
           },
           {
             "pixels": 1,
             "filled": 1,
             "donorOffset": [
-              212,
-              -168
+              -156,
+              208
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 4.787,
+            "donorTexture": 2,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              -156,
+              80
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 5.069,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              -220,
+              68
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 5.067,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              -248,
+              -264
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 6.437,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              -256,
+              48
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 3.418,
+            "donorTexture": 3,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              -144,
+              76
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 5.069,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              -76,
+              -16
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 4.055,
+            "donorTexture": 2,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 12,
+            "filled": 12,
+            "donorOffset": [
+              176,
+              -152
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 5.358,
+            "donorTexture": 6.5,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              -224,
+              16
             ],
             "donorGroundShare": 1,
             "donorToneDistance": 1.1,
-            "donorTexture": 47
+            "donorTexture": 3,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 2,
+            "filled": 2,
+            "donorOffset": [
+              16,
+              -248
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 6.551,
+            "donorTexture": 1,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 4,
+            "filled": 4,
+            "donorOffset": [
+              56,
+              -252
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 4.467,
+            "donorTexture": 4.5,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 2,
+            "filled": 2,
+            "donorOffset": [
+              -196,
+              44
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 5.069,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
           },
           {
             "pixels": 1,
             "filled": 1,
             "donorOffset": [
-              104,
+              -208,
+              44
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 5.069,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              -16,
+              -44
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 4.055,
+            "donorTexture": 2,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 11,
+            "filled": 3,
+            "donorOffset": [
+              188,
+              280
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 10.517,
+            "donorTexture": 3,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              -208,
               -136
             ],
             "donorGroundShare": 1,
-            "donorToneDistance": 0.463,
-            "donorTexture": 49
+            "donorToneDistance": 3.191,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
           },
           {
             "pixels": 1,
             "filled": 1,
             "donorOffset": [
-              236,
-              -256
+              192,
+              280
             ],
             "donorGroundShare": 1,
-            "donorToneDistance": 1.1,
-            "donorTexture": 46
+            "donorToneDistance": 5.613,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
           },
           {
-            "pixels": 22,
-            "filled": 17,
+            "pixels": 2,
+            "filled": 2,
             "donorOffset": [
-              -188,
-              268
+              148,
+              280
             ],
             "donorGroundShare": 1,
-            "donorToneDistance": 0.428,
-            "donorTexture": 33.2
+            "donorToneDistance": 3.93,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 10,
+            "filled": 5,
+            "donorOffset": [
+              128,
+              280
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 4.957,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              116,
+              280
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 5.613,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              -180,
+              140
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 1.647,
+            "donorTexture": 2,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              12,
+              -164
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 7.363,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
           },
           {
             "pixels": 1,
             "filled": 1,
             "donorOffset": [
               32,
-              -104
+              -268
             ],
             "donorGroundShare": 1,
-            "donorToneDistance": 1.577,
-            "donorTexture": 35
+            "donorToneDistance": 6.551,
+            "donorTexture": 1,
+            "donorHardEdgeShare": 0
           },
           {
             "pixels": 1,
             "filled": 1,
             "donorOffset": [
-              56,
-              -128
+              180,
+              276
             ],
             "donorGroundShare": 1,
-            "donorToneDistance": 2.123,
-            "donorTexture": 41
+            "donorToneDistance": 5.491,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 22,
+            "filled": 5,
+            "donorOffset": [
+              136,
+              276
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 5.057,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              -280,
+              -4
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 3.418,
+            "donorTexture": 3,
+            "donorHardEdgeShare": 0
+          },
+          {
+            "pixels": 1,
+            "filled": 1,
+            "donorOffset": [
+              140,
+              268
+            ],
+            "donorGroundShare": 1,
+            "donorToneDistance": 3.93,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
           },
           {
             "pixels": 3,
             "filled": 3,
             "donorOffset": [
-              260,
-              -156
+              -152,
+              264
             ],
             "donorGroundShare": 1,
-            "donorToneDistance": 0.681,
-            "donorTexture": 50
+            "donorToneDistance": 3.926,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
           },
           {
             "pixels": 1,
             "filled": 1,
             "donorOffset": [
-              204,
-              -188
+              4,
+              -184
             ],
             "donorGroundShare": 1,
-            "donorToneDistance": 1.1,
-            "donorTexture": 47
+            "donorToneDistance": 7.363,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
           },
           {
             "pixels": 1,
             "filled": 1,
             "donorOffset": [
-              36,
-              -28
+              -172,
+              -164
             ],
             "donorGroundShare": 1,
-            "donorToneDistance": 0.463,
-            "donorTexture": 66
+            "donorToneDistance": 3.191,
+            "donorTexture": 0,
+            "donorHardEdgeShare": 0
           }
-        ]
+        ],
+        "featherRadius": 14,
+        "pixelsFeathered": 8990
       }
     ]
   },

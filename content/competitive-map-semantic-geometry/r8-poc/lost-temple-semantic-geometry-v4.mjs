@@ -18,7 +18,7 @@ export const LOST_TEMPLE_SEMANTIC_GEOMETRY_V4 = Object.freeze({
     },
     "origin": "top_left",
     "generatedOriginal": true,
-    "sha256": "fd2ee2b513cf3b2be8c07d330281c7da52c68113c4742471f9a8a7ce94d42d40"
+    "sha256": "b75cee3c6834f1c13fa39996f8b0eb82410e3659bf0649fee5c440113f19f865"
   },
   "normalizedSpace": {
     "width": 1000,

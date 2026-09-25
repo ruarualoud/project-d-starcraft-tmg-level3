@@ -63,7 +63,8 @@ const hash2 = (px, py) => (((px * 73856093) ^ (py * 19349663)) >>> 0) & 255;
 export function repaintVacated(art, regionId, oldRingPx, newRingPx, opts, report) {
   const { width, height, data } = art;
   const { isGround, donorRadius = 240, speckle = 0.05,
-    fallback = [128, 128, 128] } = opts;
+    fallback = [128, 128, 128], minShare = 0.75, hardEdgePenalty = 0.5,
+    hardEdgeThreshold = 220, textureSign = 1, donorSampleStride = 5 } = opts;
   let minX = Infinity; let maxX = -Infinity; let minY = Infinity;
   let maxY = -Infinity;
   for (const point of [...oldRingPx, ...newRingPx]) {
@@ -134,7 +135,7 @@ export function repaintVacated(art, regionId, oldRingPx, newRingPx, opts, report
       for (let dx = -donorRadius; dx <= donorRadius; dx += 4) {
         if (Math.abs(dx) < 24 && Math.abs(dy) < 24) continue;
         let ground = 0; let sampled = 0; const sum = [0, 0, 0];
-        for (let i = 0; i < members.length; i += 5) {
+        for (let i = 0; i < members.length; i += donorSampleStride) {
           const [px, py] = members[i];
           const sx = px + dx; const sy = py + dy;
           if (sx < 0 || sy < 0 || sx >= width || sy >= height) continue;
@@ -151,7 +152,7 @@ export function repaintVacated(art, regionId, oldRingPx, newRingPx, opts, report
         const tone = Math.hypot(mean[0] - refMean[0], mean[1] - refMean[1],
           mean[2] - refMean[2]);
         let variance = 0; let varCount = 0;
-        for (let i = 0; i < members.length; i += 5) {
+        for (let i = 0; i < members.length; i += donorSampleStride) {
           const [px, py] = members[i];
           const sx = px + dx; const sy = py + dy;
           if (sx < 1 || sy < 1 || sx >= width - 1 || sy >= height - 1) continue;
@@ -164,13 +165,36 @@ export function repaintVacated(art, regionId, oldRingPx, newRingPx, opts, report
           varCount += 1;
         }
         const texture = varCount ? variance / varCount : 0;
-        const score = share - tone / 128 + Math.min(texture, 24) / 96;
+        // R8-11: penalize donor patches carrying hard internal edges
+        // (e.g. a ripple ring) that would read as a circular splice seam
+        // when pasted into flat ground.
+        let hardEdges = 0; let edgeSamples = 0;
+        for (let i = 0; i < members.length; i += donorSampleStride) {
+          const [px, py] = members[i];
+          const sx = px + dx; const sy = py + dy;
+          if (sx < 1 || sy < 1 || sx >= width - 1 || sy >= height - 1) continue;
+          const idx = (sy * width + sx) * 4;
+          if (!isGround(data[idx], data[idx + 1], data[idx + 2])) continue;
+          const lum = (o) => {
+            const j = o * 4;
+            return 0.2126 * data[j] + 0.7152 * data[j + 1]
+              + 0.0722 * data[j + 2];
+          };
+          const g = Math.abs(lum(idx) - lum(idx + 4))
+            + Math.abs(lum(idx) - lum(idx + width * 4));
+          edgeSamples += 1;
+          if (g > hardEdgeThreshold) hardEdges += 1;
+        }
+        const edgeShare = edgeSamples ? hardEdges / edgeSamples : 0;
+        const score = share - tone / 128
+          + Math.min(texture, 24) / 96 * textureSign
+          - edgeShare * hardEdgePenalty;
         if (!best || score > best.score) {
-          best = { dx, dy, share, tone, texture, score };
+          best = { dx, dy, share, tone, texture, edgeShare, score };
         }
       }
     }
-    if (!best || best.share < 0.75) {
+    if (!best || best.share < minShare) {
       throw new Error(`no clean ground donor for ${regionId} component (${
         members.length}px): ${JSON.stringify(best)}`);
     }
@@ -194,11 +218,41 @@ export function repaintVacated(art, regionId, oldRingPx, newRingPx, opts, report
     filledTotal += filled; speckledTotal += speckled;
     donorReports.push({ pixels: members.length, filled,
       donorOffset: [best.dx, best.dy], donorGroundShare: fixed(best.share),
-      donorToneDistance: fixed(best.tone), donorTexture: fixed(best.texture) });
+      donorToneDistance: fixed(best.tone), donorTexture: fixed(best.texture),
+      donorHardEdgeShare: fixed(best.edgeShare ?? 0) });
   }
   report.push({ regionId, pixelsNeeded: needed.length,
     pixelsFilled: filledTotal, speckled: speckledTotal,
     components: donorReports });
+  // R8-11 visual follow-up: optional seam feather. Filled pixels within
+  // featherRadius px of the fill boundary blend back toward the ORIGINAL art
+  // (wet-shore gradient), so the paste boundary never reads as a hard
+  // circular splice line. featherRadius 0 (default) = off.
+  const featherRadius = Number(opts.featherRadius || 0);
+  if (featherRadius > 0 && filledTotal > 0) {
+    const filledSet = new Set(needed.map(([px, py]) => `${px}:${py}`));
+    let feathered = 0;
+    for (const [px, py] of needed) {
+      let nearest = Infinity;
+      for (let dy = -featherRadius; dy <= featherRadius; dy += 1) {
+        for (let dx = -featherRadius; dx <= featherRadius; dx += 1) {
+          if (!filledSet.has(`${px + dx}:${py + dy}`)) {
+            nearest = Math.min(nearest, Math.hypot(dx, dy));
+          }
+        }
+      }
+      if (!Number.isFinite(nearest) || nearest > featherRadius) continue;
+      const weight = Math.min(1, nearest / featherRadius);
+      const idx = (py * width + px) * 4;
+      for (let channel = 0; channel < 3; channel += 1) {
+        data[idx + channel] = Math.round(weight * data[idx + channel]
+          + (1 - weight) * orig[idx + channel]);
+      }
+      feathered += 1;
+    }
+    report[report.length - 1].featherRadius = featherRadius;
+    report[report.length - 1].pixelsFeathered = feathered;
+  }
 }
 
 /**

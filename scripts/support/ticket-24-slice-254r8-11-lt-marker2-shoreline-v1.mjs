@@ -228,7 +228,13 @@ async function main() {
     ["south_lake_system", southResult]]) {
     repaintVacated(art, regionId, ringPx(result.outer),
       ringPx(result.newOuter), { isGround, donorRadius: 280,
-        fallback: [96, 84, 58], speckle: 0.04 }, artReport);
+        fallback: [96, 84, 58], speckle: 0.04,
+        // R8-11 visual follow-up: the first v4 paste carried a donor ripple
+        // ring that read as a circular splice seam near marker 2; require a
+        // purer ground donor and penalize hard internal donor edges.
+        minShare: 0.9, hardEdgePenalty: 1.2, hardEdgeThreshold: 160,
+        textureSign: -1, donorSampleStride: 3, featherRadius: 14 },
+      artReport);
   }
   const pngV4 = new PNG({ width: art.width, height: art.height });
   art.data.copy(pngV4.data);
