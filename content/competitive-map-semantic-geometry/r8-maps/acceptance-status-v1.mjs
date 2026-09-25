@@ -107,12 +107,9 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
   "cloud-kingdom": {
     "seedId": "sc2_cloud_kingdom_v1",
     "corpus": "r8-4",
-    "status": "isolated_hard_fail",
-    "bindingHash": "a919eb7f26ba7b19ac6d700bc452adbde6f19b30922c1f4481d99aa49d27a743",
-    "hardFails": [
-      "topology-zone-centre:ground_size3plus",
-      "topology-zone-direct_choke:ground_size3plus"
-    ],
+    "status": "preview_passed",
+    "bindingHash": "52e194ca5dba3264aeb59ecd587734656e8e9e8d59b6387ffcc332d654bb279c",
+    "hardFails": [],
     "symmetricAbsence": [],
     "advisoryOut": [],
     "entryCapacityRatio": {
@@ -144,13 +141,9 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
   "destination": {
     "seedId": "sc1_destination_1_1_v1",
     "corpus": "r8-4",
-    "status": "isolated_hard_fail",
-    "bindingHash": "ad7f0d7615f17411168bab0d386dc2a7efd3b66bc06cb3419f1953c53f2d6e75",
-    "hardFails": [
-      "topology-zone-centre:ground_size3plus",
-      "topology-zone-west_bridges:ground_size3plus",
-      "topology-zone-east_bridges:ground_size3plus"
-    ],
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "84e5a257eed91d5864c583d4b4b6962817336c390d1ba779fa4ffa7469b24725",
+    "hardFails": [],
     "symmetricAbsence": [],
     "advisoryOut": [
       "pathCostRatioWithinAdvisory",
@@ -158,26 +151,23 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
       "exposureDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.9,
-      "ground_size3plus": 0.811
+      "ground_size2": 0.8,
+      "ground_size3plus": 0.703
     }
   },
   "fighting-spirit": {
     "seedId": "sc1_fighting_spirit_1_4_v1",
     "corpus": "r8-4",
-    "status": "isolated_hard_fail",
-    "bindingHash": "cefe0c59511c24aca08c8dffcf52797922cacc4d361c46e3b6e46bbdceca4874",
-    "hardFails": [
-      "topology-zone-centre:ground_size3plus"
-    ],
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "d0e3368df100623845b1e3788aeb5bfb5df51aaf61cd6c931c1281132378f517",
+    "hardFails": [],
     "symmetricAbsence": [],
     "advisoryOut": [
-      "entryCapacityRatioWithinAdvisory",
       "traversalTurnDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.725,
-      "ground_size3plus": 0.446
+      "ground_size2": 0.85,
+      "ground_size3plus": 0.75
     }
   },
   "frost": {
@@ -253,15 +243,10 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
   "ohana": {
     "seedId": "sc2_ohana_v1",
     "corpus": "r8-4",
-    "status": "isolated_hard_fail",
-    "bindingHash": "dce6b4cdb043463208b2f6d5b887c8b32c2a394b8e6ad4064b79221713bb66d8",
-    "hardFails": [
-      "topology-zone-centre:ground_size3plus",
-      "topology-zone-tower_w:ground_size3plus"
-    ],
-    "symmetricAbsence": [
-      "topology-zone-tower_e:ground_size3plus"
-    ],
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "f9db286e87be030442f260b5daabe931aa7bcfce186ae589508465778f1d96d2",
+    "hardFails": [],
+    "symmetricAbsence": [],
     "advisoryOut": [
       "entryCapacityRatioWithinAdvisory",
       "pathCostRatioWithinAdvisory",
@@ -269,8 +254,8 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
       "exposureDeltaWithinAdvisory"
     ],
     "entryCapacityRatio": {
-      "ground_size2": 0.674,
-      "ground_size3plus": 0.236
+      "ground_size2": 0.793,
+      "ground_size3plus": 0.458
     }
   },
   "python": {

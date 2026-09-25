@@ -51,26 +51,28 @@
    证据 `build/ticket-24-slice-254r8-5-ohana-adjusted-v1/`(reportHash
    `609701e7…`)。art-true 登记不变,v2 提案 `proposal_pending_user_review`。
 
-## 当前状态(20/20,最终量具 + r8-7 改造)
+## 当前状态(20/20,最终量具 + r8-7/r8-8 改造)
 
 | 状态 | 图 |
 |---|---|
-| isolated_hard_fail(4) | cloud-kingdom、destination、fighting-spirit、ohana |
-| preview_passed_with_advisories(14) | abyssal-reef、blue-storm、lost-temple(v3)、andromeda、antiga-shipyard、daybreak、frost(v3)、heartbreak-ridge、match-point、metalopolis、shakuras-plateau、tau-cross、whirlwind、xelnaga-caverns |
-| preview_passed(2) | python、circuit-breakers |
+| isolated_hard_fail(0) | — |
+| preview_passed(3) | circuit-breakers、cloud-kingdom(v3)、python |
+| preview_passed_with_advisories(17) | abyssal-reef、blue-storm、lost-temple(v3)、andromeda、antiga-shipyard、daybreak、destination(v3)、fighting-spirit(v3)、frost(v3)、heartbreak-ridge、match-point、metalopolis、ohana(v3)、shakuras-plateau、tau-cross、whirlwind、xelnaga-caverns |
 
-**r8-7 改造登记(同日稍后,用户授权修改原图)**:Lost Temple 与 Frost
-完成桌面化美术+语义几何同步改造(v3 绑定+新美术资产+逐条台账,聚焦门
-各一次 5/5),硬失败分别 1→0、3→0,登记由 v2 切到 v3(v2 留档不可变历
-史);登记脚本改为同 slug 取最高版本绑定。其余 18 图状态逐项不变。
-详见 `docs/ticket-24-slice-254r8-7-tabletop-redesign-lt-frost-v1-2026-09-25.md`。
-Ohana v2 提案四项 advisory 经定量评估判**不失真不可改善**(三项路线
-advisory 唯一驱动=tower_e 地图本体性;容量比再扩 ~52% 需抹除部署台轮
-廓),提案维持待审,评估报告
-`build/ticket-24-slice-254r8-7-ohana-advisory-evaluation-v1/`。
+**r8-7/r8-8 改造登记(同日,用户授权修改原图)**:六张隔离图全部完成
+桌面化美术+语义几何同步改造(v3 绑定+新美术资产+逐条台账,聚焦门每图
+一次 5/5):r8-7 完成 lost-temple(1→0)与 frost(3→0);r8-8 完成
+cloud-kingdom(2→0)、destination(3→0)、fighting-spirit(1→0)、
+ohana(2→0)。登记由 v2 切到 v3(v2 留档不可变历史),登记脚本同 slug
+取最高版本绑定。**20/20 经典图预览登记再无换席可达硬失败**;advisory
+越界逐项公开。详见
+`docs/ticket-24-slice-254r8-7-tabletop-redesign-lt-frost-v1-2026-09-25.md`
+与 `docs/ticket-24-slice-254r8-8-four-maps-tabletop-redesign-v1-2026-09-25.md`。
+**这仍不是全图集产品准出**:Room/Rules/Agent 同版接线与正式 Room 认证
+属 Codex,六张 v3 图的旧接线证据已过时,集成时以 v3 重新接线。
 
 报告:`build/ticket-24-slice-254r8-acceptance-v1/acceptance-status-v1.json`
-(r8-7 后 reportHash `df2ae044…`)。
+(r8-8 后 reportHash `b4dbddd0…`)。
 
 报告:`build/ticket-24-slice-254r8-acceptance-v1/acceptance-status-v1.json`
 (最终量具 reportHash `661f7996…`)。
