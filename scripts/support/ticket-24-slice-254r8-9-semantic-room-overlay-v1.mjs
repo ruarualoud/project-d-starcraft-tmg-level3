@@ -31,26 +31,32 @@
  * No Provider calls, no network, no credentials, no Room mutation; the overlay
  * is an integration-candidate layer (trainingTruth: false), not product
  * acceptance.
+ *
+ * R8-11: the overlay builder moved to
+ * packages/product-composition/official-competitive-map-semantic-room-freeze-v1.mjs
+ * (the Room-factory semantic freeze). This module re-exports it under the
+ * original name so the R8-9 gate keeps working, and keeps the room-state
+ * application / marker-layer / evidence-coordinate helpers.
  */
 
-import { hashStarcraftTmgContract } from
-  "../../packages/authoritative-engine/referee-crypto-v1.mjs";
-import { createOfficialTerrainPieceV1 } from
-  "../../packages/rule-atoms/official-terrain-los-rules-kernel-v1.mjs";
-import { createOfficialSpecialTerrainAgreementV1 } from
-  "../../packages/rule-atoms/official-special-terrain-rules-kernel-v1.mjs";
 import { createOfficialTerrainHeightTierLedgerV1,
   finalizeOfficialMissionMarkerPlacementV1 } from
   "../../packages/rule-atoms/official-deployment-geometry-rules-kernel-v1.mjs";
 import { SEMANTIC_RULES_CELL_RESOLUTION_MILLI_INCHES } from
   "../../packages/product-composition/official-competitive-map-semantic-rules-adapter-v1.mjs";
+import { buildOfficialSemanticRoomTerrainOverlayV1,
+  SEMANTIC_ROOM_OVERLAY_V1_SCHEMA,
+  SEMANTIC_ROOM_OVERLAY_V1_VERSION } from
+  "../../packages/product-composition/official-competitive-map-semantic-room-freeze-v1.mjs";
 
-export const SEMANTIC_ROOM_OVERLAY_V1_SCHEMA =
-  "starcraft_tmg_ticket_24_r8_9_semantic_room_overlay_receipt_v1";
-export const SEMANTIC_ROOM_OVERLAY_V1_VERSION = "1.0.0";
+export { SEMANTIC_ROOM_OVERLAY_V1_SCHEMA, SEMANTIC_ROOM_OVERLAY_V1_VERSION };
+
+// R8-11: the builder implementation lives in the packages freeze module;
+// keep the R8-9 gate's import name.
+export const buildSemanticRoomTerrainOverlayV1 =
+  buildOfficialSemanticRoomTerrainOverlayV1;
 
 const CELL = SEMANTIC_RULES_CELL_RESOLUTION_MILLI_INCHES; // 250 milli-inch
-const GATE_MARGIN_MILLI = 1000; // 1in safety margin around the ramp capsule
 
 function fail(code, detail = "") {
   throw new Error(detail ? `${code}:${detail}` : code);
@@ -132,270 +138,6 @@ function rowRunMerge(cells) {
       (row + 1) * CELL));
   }
   return rects;
-}
-
-function boardRow(piece, extra) {
-  return {
-    ...clone(piece),
-    id: piece.id, terrainId: piece.id,
-    terrainKind: piece.terrainKind, size: piece.size,
-    footprint: clone(piece.footprint), originalFootprint: clone(piece.footprint),
-    elevation: extra.heightTier, heightTier: extra.heightTier,
-    standableHorizontalSurface: piece.standableHorizontalSurface,
-    elevationSurface: piece.standableHorizontalSurface,
-    impassable: piece.terrainKind === "impassable",
-    blocksPlacement: extra.blocksPlacement,
-    openings: [],
-    accessPoints: clone(extra.accessPoints || []),
-    adjacentElevationPairs: clone(extra.adjacentElevationPairs || []),
-    semanticRegionId: extra.semanticRegionId,
-    semanticClass: extra.semanticClass,
-    overlayRole: extra.overlayRole,
-    isRemoved: false,
-    rulesTruth: piece.rulesTruth,
-    trainingTruth: false,
-  };
-}
-
-export function buildSemanticRoomTerrainOverlayV1(input = {}) {
-  const binding = input.binding;
-  const geometry = input.geometry;
-  if (!binding || !geometry
-    || geometry.schema
-      !== "starcraft_tmg_official_competitive_map_semantic_rules_geometry_v1"
-    || geometry.bindingHash !== binding.bindingHash) {
-    fail("SEMANTIC_ROOM_OVERLAY_INPUT_INVALID");
-  }
-  const rows = [];
-  const agreementEntries = [];
-  const ledgerRows = [];
-  const gateIndex = [];
-  const pushPiece = (id, { terrainKind, size, heightTier, standable, footprint,
-    blocksPlacement, accessPoints = [], adjacentElevationPairs = [],
-    semanticRegionId, semanticClass, overlayRole }) => {
-    const piece = createOfficialTerrainPieceV1({ id, terrainKind, size,
-      footprint, standableHorizontalSurface: standable, openings: [] });
-    rows.push(boardRow(piece, { heightTier, blocksPlacement, accessPoints,
-      adjacentElevationPairs, semanticRegionId, semanticClass, overlayRole }));
-    agreementEntries.push({ terrainId: id, terrainKind,
-      adjacentElevationPairs,
-      accessPoints: accessPoints.map((entry) => ({
-        accessPointId: entry.accessPointId, role: entry.role,
-        footprint: entry.footprint, connects: [...entry.connects] })) });
-  };
-
-  for (const region of geometry.regions) {
-    const classification = region.rulesClassification;
-    const kind = classification.terrainKind;
-    if (kind === "impassable") {
-      region.footprintCells.forEach((cell, index) => {
-        pushPiece(`${region.regionId}:blk-${index + 1}`, {
-          terrainKind: "impassable", size: Math.max(2, classification.size),
-          heightTier: "ground_level", standable: false, footprint: cell,
-          blocksPlacement: true,
-          // Kernel contract: impassable is DERIVED from an adjacent-elevation
-          // pair without access points (core-11 encoding).
-          adjacentElevationPairs: [["ground", "high"]],
-          semanticRegionId: region.regionId, semanticClass: region.semanticClass,
-          overlayRole: "impassable_cell" });
-        ledgerRows.push({ terrainPieceId: `${region.regionId}:cell-${index + 1}`,
-          heightTier: "ground_level", footprint: inchesRect(cell),
-          impassable: true });
-      });
-      continue;
-    }
-    if (kind === "grass") {
-      region.footprintCells.forEach((cell, index) => {
-        pushPiece(`${region.regionId}:grass-${index + 1}`, {
-          terrainKind: "grass", size: 2, heightTier: "ground_level",
-          standable: false, footprint: cell, blocksPlacement: false,
-          semanticRegionId: region.regionId, semanticClass: region.semanticClass,
-          overlayRole: "grass_cell" });
-      });
-      continue;
-    }
-    if (region.semanticClass === "ordinary_cover") {
-      region.footprintCells.forEach((cell, index) => {
-        pushPiece(`${region.regionId}:cover-${index + 1}`, {
-          terrainKind: "ordinary", size: 1, heightTier: "ground_level",
-          standable: false, footprint: cell, blocksPlacement: false,
-          semanticRegionId: region.regionId, semanticClass: region.semanticClass,
-          overlayRole: "cover_cell" });
-      });
-      continue;
-    }
-    if (region.semanticClass === "standable_high_ground") {
-      const cells = regionGridCells(region);
-      const rim = rimCellsOf(cells);
-      const accessPoints = region.accessPoints || [];
-      if (accessPoints.length === 0) {
-        fail("SEMANTIC_ROOM_OVERLAY_HIGH_GROUND_ACCESS_MISSING", region.regionId);
-      }
-      // Deterministic rim-cell → gate assignment. Compiled access-point
-      // footprints can be large enough that their inflated capsules overlap
-      // (Lost Temple central mound: all four ramp capsules cover the whole
-      // rim), so a greedy first-come assignment starves later gates. Instead:
-      //   pass 1 — rim cells reachable by exactly ONE capsule go to that gate;
-      //   pass 2 — every gate reserves its nearest unassigned candidate cell
-      //     that intersects its OWN access-point footprint (the kernel
-      //     requires piece/access-point overlap), stealing the nearest cell
-      //     from a donor gate only when the donor keeps an intersecting cell;
-      //   pass 3 — remaining candidate cells join their nearest gate;
-      //   pass 4 — rim cells outside every capsule become plain rim pieces.
-      const capsules = accessPoints.map((accessPoint) => inflate(
-        accessPoint.footprint, GATE_MARGIN_MILLI));
-      const candidatesOf = rim.map((cell) => accessPoints
-        .map((accessPoint, ordinal) => (rectsIntersect(cell.rect, capsules[ordinal])
-          ? ordinal : -1))
-        .filter((ordinal) => ordinal >= 0));
-      const assignedGate = new Array(rim.length).fill(-1);
-      rim.forEach((cell, index) => {
-        if (candidatesOf[index].length === 1) {
-          assignedGate[index] = candidatesOf[index][0];
-        }
-      });
-      const gateMembers = (ordinal) => rim.map((cell, index) => index)
-        .filter((index) => assignedGate[index] === ordinal);
-      const centerDistanceTo = (cell, footprint) => {
-        const x = cell.column * CELL + CELL / 2;
-        const y = cell.row * CELL + CELL / 2;
-        return Math.hypot(
-          Math.max(footprint.minXMilliInches - x, 0, x - footprint.maxXMilliInches),
-          Math.max(footprint.minYMilliInches - y, 0, y - footprint.maxYMilliInches));
-      };
-      accessPoints.forEach((accessPoint, ordinal) => {
-        const candidateIndexes = rim.map((cell, index) => index)
-          .filter((index) => candidatesOf[index].includes(ordinal));
-        if (candidateIndexes.length === 0) {
-          fail("SEMANTIC_ROOM_OVERLAY_GATE_UNREACHABLE",
-            `${region.regionId}:${accessPoint.accessPointId}`);
-        }
-        const intersectsOwn = (index) => rectsIntersect(
-          rim[index].rect, accessPoint.footprint);
-        if (gateMembers(ordinal).some(intersectsOwn)) return;
-        const ranked = candidateIndexes.slice().sort((left, right) => (
-          centerDistanceTo(rim[left], accessPoint.footprint)
-            - centerDistanceTo(rim[right], accessPoint.footprint)
-          || rim[left].column - rim[right].column
-          || rim[left].row - rim[right].row));
-        let chosen = ranked.find((index) => assignedGate[index] === -1
-          && intersectsOwn(index));
-        if (chosen === undefined) {
-          // Steal the nearest intersecting cell from a donor gate that keeps
-          // at least one cell intersecting its own access-point footprint.
-          chosen = ranked.find((index) => {
-            if (!intersectsOwn(index)) return false;
-            const donor = assignedGate[index];
-            if (donor === -1 || donor === ordinal) return false;
-            return gateMembers(donor).some((other) => other !== index
-              && rectsIntersect(rim[other].rect, accessPoints[donor].footprint));
-          });
-        }
-        if (chosen === undefined) {
-          fail("SEMANTIC_ROOM_OVERLAY_GATE_UNREACHABLE",
-            `${region.regionId}:${accessPoint.accessPointId}`);
-        }
-        assignedGate[chosen] = ordinal;
-      });
-      rim.forEach((cell, index) => {
-        if (assignedGate[index] !== -1 || candidatesOf[index].length === 0) return;
-        const nearest = candidatesOf[index].slice().sort((left, right) => (
-          centerDistanceTo(cell, accessPoints[left].footprint)
-            - centerDistanceTo(cell, accessPoints[right].footprint)
-          || left - right))[0];
-        assignedGate[index] = nearest;
-      });
-      accessPoints.forEach((accessPoint, gateOrdinal) => {
-        const cellsForGate = gateMembers(gateOrdinal)
-          .map((index) => rim[index])
-          .sort((left, right) => left.row - right.row || left.column - right.column);
-        if (cellsForGate.length === 0) {
-          fail("SEMANTIC_ROOM_OVERLAY_GATE_UNREACHABLE",
-            `${region.regionId}:${accessPoint.accessPointId}`);
-        }
-        const gateFootprint = rectBounds(cellsForGate.map((cell) => cell.rect));
-        const gateId = `${region.regionId}:gate-${gateOrdinal + 1}`;
-        pushPiece(gateId, {
-          terrainKind: "ordinary", size: Math.max(3, classification.size),
-          heightTier: "high_ground", standable: true, footprint: gateFootprint,
-          blocksPlacement: false,
-          accessPoints: [{ accessPointId: accessPoint.accessPointId,
-            role: "ramp", footprint: clone(accessPoint.footprint),
-            connects: [...accessPoint.connects],
-            groundApproachPath: clone(accessPoint.groundApproachPath),
-            groundApproachPathMilli: clone(accessPoint.groundApproachPathMilli),
-            sourceRampRegionId: accessPoint.sourceRampRegionId,
-            gateWidthMilliInches: accessPoint.gateWidthMilliInches }],
-          adjacentElevationPairs: [["ground", "high"]],
-          semanticRegionId: region.regionId, semanticClass: region.semanticClass,
-          overlayRole: "ramp_gate" });
-        gateIndex.push({ gatePieceId: gateId, regionId: region.regionId,
-          accessPointId: accessPoint.accessPointId,
-          sourceRampRegionId: accessPoint.sourceRampRegionId,
-          gateFootprint: inchesRect(gateFootprint),
-          accessPointFootprint: inchesRect(accessPoint.footprint),
-          groundApproachPath: clone(accessPoint.groundApproachPath) });
-      });
-      const remaining = rim.filter((cell, index) => assignedGate[index] === -1);
-      rowRunMerge(remaining).forEach((rect, index) => {
-        pushPiece(`${region.regionId}:rim-${index + 1}`, {
-          terrainKind: "impassable", size: 2, heightTier: "high_ground",
-          standable: false, footprint: rect, blocksPlacement: true,
-          adjacentElevationPairs: [["ground", "high"]],
-          semanticRegionId: region.regionId, semanticClass: region.semanticClass,
-          overlayRole: "cliff_rim" });
-      });
-      // The standable interior is not a board piece (kernels forbid endpoints
-      // overlapping non-grass/ramp pieces); the ledger carries the surface.
-      region.footprintCells.forEach((cell, index) => {
-        ledgerRows.push({ terrainPieceId: `${region.regionId}:cell-${index + 1}`,
-          heightTier: "high_ground", footprint: inchesRect(cell),
-          impassable: false });
-      });
-      continue;
-    }
-    fail("SEMANTIC_ROOM_OVERLAY_CLASS_UNSUPPORTED", region.semanticClass);
-  }
-
-  const agreement = createOfficialSpecialTerrainAgreementV1({
-    terrainEntries: agreementEntries });
-  const pieceCounts = rows.reduce((acc, row) => {
-    acc[row.overlayRole] = (acc[row.overlayRole] || 0) + 1;
-    return acc;
-  }, {});
-  const receiptBody = {
-    schema: SEMANTIC_ROOM_OVERLAY_V1_SCHEMA,
-    version: SEMANTIC_ROOM_OVERLAY_V1_VERSION,
-    seedId: binding.seedId,
-    bindingHash: binding.bindingHash,
-    bindingGeometryHash: binding.geometryHash,
-    semanticRulesGeometryHash: geometry.semanticRulesGeometryHash,
-    artAssetPath: binding.art?.assetPath || null,
-    cellResolutionMilliInches: CELL,
-    gateMarginMilliInches: GATE_MARGIN_MILLI,
-    pieceCounts, boardTerrainPieceCount: rows.length,
-    accessPointCount: gateIndex.length,
-    gateIndex,
-    specialTerrainAgreementHash: agreement.agreementHash,
-    roomStateFieldsReplaced: ["board.terrain", "board.specialTerrainAgreement",
-      "board.accessPoints"],
-    roomStateFieldsStaleAfterOverlay: [
-      "officialBalancedTerrainSetupCertificate (old two-layer rectangular terrain)",
-      "officialTerrainHeightTierLedger (unless marker layer recomputed)",
-      "officialMissionMarkerPlacement (unless marker layer recomputed)",
-      "board.battlefieldMapManifest.mapCompilationHash/mapRoomFreezeHash (old two-layer freeze)"],
-    highGroundInteriorRepresentation:
-      "height_tier_ledger_plus_model_elevation_not_board_pieces",
-    impassableDerivationEncoding:
-      "kernel_contract_adjacent_elevation_pair_without_access_point",
-    integrationCandidateNotProductAcceptance: true,
-    runtimePixelInferenceUsed: false,
-    rulesTruth: "semantic_map_room_overlay_integration_candidate",
-    trainingTruth: false,
-  };
-  const receipt = Object.freeze({ ...receiptBody,
-    overlayHash: hashStarcraftTmgContract(receiptBody) });
-  return { rows, agreement, ledgerRows, gateIndex, receipt };
 }
 
 // Replace the board terrain layers of a real room-factory state with the

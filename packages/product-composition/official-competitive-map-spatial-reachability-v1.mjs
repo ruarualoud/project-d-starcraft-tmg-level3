@@ -112,16 +112,66 @@ function gridFor(battlefield, blockers, radius) {
   const inflated = blockers.map((entry) => ({ ...entry,
     footprint: expanded(entry.footprint, radius) }));
   const valid = new Set();
+  // Ticket 24 / Slice 254-R8-11 (opt-in elevation portals): standable
+  // high-ground surfaces are walkable once reached through a portal, so the
+  // audit tracks them as a separate per-region high layer. Ground validity
+  // is unchanged: high-layer cells are still excluded from `valid`.
+  const highByKey = new Map();
   for (let y = 0; y < ys.length; y += 1) {
     for (let x = 0; x < xs.length; x += 1) {
       const value = { x: xs[x], y: ys[y] };
-      if (!inflated.some((entry) => pointRectangleDistance(value,
-        entry.footprint) <= TOLERANCE)) valid.add(`${x}:${y}`);
+      const key = `${x}:${y}`;
+      let blocked = false;
+      for (const entry of inflated) {
+        if (pointRectangleDistance(value, entry.footprint) > TOLERANCE) continue;
+        blocked = true;
+        if (entry.standableHorizontalSurface
+          && pointRectangleDistance(value, entry.footprint) <= TOLERANCE) {
+          highByKey.set(key, entry.terrainPieceId.split(":")[0]);
+        }
+        break;
+      }
+      if (!blocked) valid.add(key);
     }
   }
-  return { xs, ys, valid, inflated };
+  return { xs, ys, valid, inflated, highByKey };
 }
-function entrySeeds(segment, grid, radius, battlefield) {
+// Elevation portals connect the ground layer to a region's high layer at the
+// certified ramp gate (Rules truth: elevation changes only through access
+// points). Resolved per base-profile grid; an unresolvable portal is simply
+// unusable and recorded, never invented.
+function resolveElevationPortals(portals, grid) {
+  const nearest = (coordinate, keys) => {
+    let best = null;
+    for (const key of keys) {
+      const [x, y] = key.split(":").map(Number);
+      const d = Math.hypot(grid.xs[x] - coordinate.x, grid.ys[y] - coordinate.y);
+      if (!best || d < best.distance) best = { key, distance: d };
+    }
+    return best;
+  };
+  return portals.map((portal) => {
+    const radius = Math.max(0, Number(portal.widthInches || 0)) / 2
+      + GRID_STEP_INCHES + TOLERANCE;
+    const regionHighKeys = [...grid.highByKey.entries()]
+      .filter(([, regionId]) => regionId === portal.regionId)
+      .map(([key]) => key);
+    // The ramp approach may itself start on ANOTHER region's high layer
+    // (stacked decks, e.g. Andromeda temple ramps), so the ground end is
+    // resolved against both layers.
+    const ground = nearest(portal.groundCoordinate,
+      [...grid.valid, ...grid.highByKey.keys()]);
+    const high = nearest(portal.highCoordinate, regionHighKeys);
+    const usable = Boolean(ground && high
+      && ground.distance <= radius && high.distance <= radius);
+    return { portalId: portal.portalId, regionId: portal.regionId,
+      usable, groundKey: usable ? ground.key : null,
+      highKey: usable ? high.key : null,
+      groundSnapInches: ground ? fixed(ground.distance) : null,
+      highSnapInches: high ? fixed(high.distance) : null };
+  });
+}
+function entrySeeds(segment, grid, radius, battlefield, includeHigh = false) {
   const side = String(segment?.side || "");
   const start = Number(segment?.startInches);
   const end = Number(segment?.endInches);
@@ -129,23 +179,25 @@ function entrySeeds(segment, grid, radius, battlefield) {
     || !Number.isFinite(start) || !Number.isFinite(end) || start >= end) {
     fail("COMPETITIVE_MAP_REACHABILITY_ENTRY_SEGMENT_INVALID");
   }
+  // R8-11 elevation mode (only when portals are declared): deployment entry
+  // may land on either layer at the table edge — a deck that reaches the
+  // edge is a legal entry surface.
+  const seedLayers = includeHigh
+    ? [...grid.valid, ...grid.highByKey.keys()] : [...grid.valid];
   const seeds = [];
-  for (let y = 0; y < grid.ys.length; y += 1) {
-    for (let x = 0; x < grid.xs.length; x += 1) {
-      const key = `${x}:${y}`;
-      if (!grid.valid.has(key)) continue;
-      const value = { x: grid.xs[x], y: grid.ys[y] };
-      const boundaryMatch = side === "bottom" ? Math.abs(value.y - radius) < TOLERANCE
-        : side === "top"
-          ? Math.abs(value.y - (battlefield.heightInches - radius))
-            < GRID_STEP_INCHES + TOLERANCE
-          : side === "left" ? Math.abs(value.x - radius) < TOLERANCE
-            : Math.abs(value.x - (battlefield.widthInches - radius))
-              < GRID_STEP_INCHES + TOLERANCE;
-      const along = ["top", "bottom"].includes(side) ? value.x : value.y;
-      if (boundaryMatch && along >= start + radius - TOLERANCE
-        && along <= end - radius + TOLERANCE) seeds.push(key);
-    }
+  for (const key of seedLayers) {
+    const [x, y] = key.split(":").map(Number);
+    const value = { x: grid.xs[x], y: grid.ys[y] };
+    const boundaryMatch = side === "bottom" ? Math.abs(value.y - radius) < TOLERANCE
+      : side === "top"
+        ? Math.abs(value.y - (battlefield.heightInches - radius))
+          < GRID_STEP_INCHES + TOLERANCE
+        : side === "left" ? Math.abs(value.x - radius) < TOLERANCE
+          : Math.abs(value.x - (battlefield.widthInches - radius))
+            < GRID_STEP_INCHES + TOLERANCE;
+    const along = ["top", "bottom"].includes(side) ? value.x : value.y;
+    if (boundaryMatch && along >= start + radius - TOLERANCE
+      && along <= end - radius + TOLERANCE) seeds.push(key);
   }
   return seeds;
 }
@@ -157,18 +209,37 @@ function anchorSeeds(anchor, grid, radiusInches = CONTROL_DISTANCE_INCHES) {
       <= radiusInches + TOLERANCE;
   });
 }
-function traverse(grid, seedKeys) {
+function traverse(grid, seedKeys, portalEdges = []) {
+  const portalFrom = new Map();
+  for (const edge of portalEdges) {
+    if (!portalFrom.has(edge.groundKey)) portalFrom.set(edge.groundKey, []);
+    if (!portalFrom.has(edge.highKey)) portalFrom.set(edge.highKey, []);
+    portalFrom.get(edge.groundKey).push(edge.highKey);
+    portalFrom.get(edge.highKey).push(edge.groundKey);
+  }
+  const walkable = (key) => grid.valid.has(key) || grid.highByKey?.has(key);
   const distanceByKey = new Map();
   const queue = [];
-  for (const key of seedKeys) if (grid.valid.has(key) && !distanceByKey.has(key)) {
+  for (const key of seedKeys) if (walkable(key) && !distanceByKey.has(key)) {
     distanceByKey.set(key, 0); queue.push(key);
   }
   for (let cursor = 0; cursor < queue.length; cursor += 1) {
     const key = queue[cursor];
     const [x, y] = key.split(":").map(Number);
+    const neighbours = [];
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
       const next = `${x + dx}:${y + dy}`;
-      if (grid.valid.has(next) && !distanceByKey.has(next)) {
+      // Same-layer step: ground↔ground, or high↔high within ONE region
+      // (adjacent regions still meet at a cliff).
+      if (grid.valid.has(key) && grid.valid.has(next)) neighbours.push(next);
+      else if (grid.highByKey?.has(key) && grid.highByKey?.has(next)
+        && grid.highByKey.get(key) === grid.highByKey.get(next)) {
+        neighbours.push(next);
+      }
+    }
+    for (const other of portalFrom.get(key) || []) neighbours.push(other);
+    for (const next of neighbours) {
+      if (walkable(next) && !distanceByKey.has(next)) {
         distanceByKey.set(next, distanceByKey.get(key) + 1); queue.push(next);
       }
     }
@@ -315,8 +386,31 @@ export function auditOfficialCompetitiveMapSpatialReachabilityV1(input = {}) {
   if (sideIds.length !== 2 || (edgeEntries.length > 0 && anchorEntries.length > 0)) {
     fail("COMPETITIVE_MAP_REACHABILITY_SIDE_DENOMINATOR_INVALID", seedId);
   }
+  // Ticket 24 / Slice 254-R8-11 (opt-in; absent = byte-identical behaviour):
+  // elevation portals connect the ground layer to a standable region's high
+  // layer at certified ramp gates, mirroring the Rules truth that elevation
+  // changes only through access points.
+  const portals = (input.elevationPortals || []).map((portal) => {
+    const portalId = String(portal?.portalId || "").trim();
+    const regionId = String(portal?.regionId || "").trim();
+    const groundCoordinate = point(portal?.groundCoordinate,
+      "COMPETITIVE_MAP_REACHABILITY_PORTAL_INVALID");
+    const highCoordinate = point(portal?.highCoordinate,
+      "COMPETITIVE_MAP_REACHABILITY_PORTAL_INVALID");
+    const widthInches = Number(portal?.widthInches);
+    if (!portalId || !regionId || !Number.isFinite(widthInches)
+      || widthInches <= 0) {
+      fail("COMPETITIVE_MAP_REACHABILITY_PORTAL_INVALID", portalId);
+    }
+    return { portalId, regionId, groundCoordinate, highCoordinate,
+      widthInches };
+  });
   const baseProfileAudits = profiles.map((profile) => {
     const grid = gridFor(battlefield, blockers, profile.clearanceRadiusInches);
+    const portalAudits = portals.length
+      ? resolveElevationPortals(portals, grid) : [];
+    const portalEdges = portalAudits.filter((entry) => entry.usable)
+      .map((entry) => ({ groundKey: entry.groundKey, highKey: entry.highKey }));
     const seedsBySide = {};
     const segmentAuditsBySide = {};
     for (const sideId of sideIds) {
@@ -324,7 +418,7 @@ export function auditOfficialCompetitiveMapSpatialReachabilityV1(input = {}) {
       if (edge) {
         const rows = (edge.segments || []).map((segment) => {
           const seeds = entrySeeds(segment, grid, profile.clearanceRadiusInches,
-            battlefield);
+            battlefield, portals.length > 0);
           return { segmentId: String(segment.segmentId || ""), side: segment.side,
             legalEntryWitnessCount: seeds.length, usable: seeds.length > 0, seeds };
         });
@@ -337,7 +431,7 @@ export function auditOfficialCompetitiveMapSpatialReachabilityV1(input = {}) {
       }
     }
     const traversalBySide = Object.fromEntries(sideIds.map((sideId) => (
-      [sideId, traverse(grid, seedsBySide[sideId])]
+      [sideId, traverse(grid, seedsBySide[sideId], portalEdges)]
     )));
     const sideAudits = sideIds.map((sideId) => {
       const opponentId = sideIds.find((entry) => entry !== sideId);
@@ -360,6 +454,7 @@ export function auditOfficialCompetitiveMapSpatialReachabilityV1(input = {}) {
       clearanceRadiusInches: profile.clearanceRadiusInches,
       turningDiameterInches: profile.turningDiameterInches,
       sideAudits,
+      ...(portals.length ? { elevationPortalAudits: portalAudits } : {}),
       allSidesCanEnter: sideAudits.every((entry) => entry.everyEntrySegmentUsable),
       opposingSidesConnected: sideAudits.every((entry) => entry.opponentEntryReachable),
       allRequiredTargetsReachable: sideAudits.every((entry) => (
@@ -388,6 +483,10 @@ export function auditOfficialCompetitiveMapSpatialReachabilityV1(input = {}) {
     blockingTerrainPieceIds: blockers.map((entry) => entry.terrainPieceId).sort(),
     sideIds, targetIds: targets.map((entry) => entry.targetId),
     baseProfileAudits, targetReachabilityBySide,
+    ...(portals.length ? { elevationPortalCount: portals.length,
+      elevationPortalsUsableForEveryBase: baseProfileAudits.every((entry) => (
+        (entry.elevationPortalAudits || []).every((portal) => portal.usable))) }
+      : {}),
     everyEntrySegmentUsable: baseProfileAudits.every((entry) => (
       entry.allSidesCanEnter)),
     opposingSidesConnectedForEveryCurrentBase: baseProfileAudits.every((entry) => (

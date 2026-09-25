@@ -767,7 +767,17 @@ export function certifyOfficialCompetitiveMapSemanticTerrainV1(input = {}) {
     seedId: binding.seedId,
     auditAuthority,
     battlefield: clone(binding.battlefield),
-    terrainPieces: reachabilityBlockerRows(geometry),
+    // Ticket 24 / Slice 254-R8-11 (opt-in, default byte-identical): the room
+    // freeze passes a marker-support-unique terrain view (rectangular
+    // plateaus merged to one standable piece so a marker on a cell corner of
+    // the 0.25in raster keeps exactly ONE support — the plateau is one
+    // physical surface). Default remains the per-cell rows.
+    terrainPieces: input.reachabilityTerrainPieces
+      || reachabilityBlockerRows(geometry),
+    // Opt-in ramp portals (elevation changes only through access points) so
+    // platform-dominant maps (e.g. Andromeda decks) audit their true
+    // connectivity. Absent = ground-layer-only audit, unchanged.
+    elevationPortals: input.elevationPortals,
     baseProfiles: input.baseProfiles,
     entryEdgesBySide: input.entryEdgesBySide,
     entryAnchorsBySide: input.entryAnchorsBySide || preview?.entryAnchorsBySide,
