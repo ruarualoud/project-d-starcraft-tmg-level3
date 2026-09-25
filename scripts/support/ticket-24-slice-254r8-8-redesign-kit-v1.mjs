@@ -202,6 +202,101 @@ export function repaintVacated(art, regionId, oldRingPx, newRingPx, opts, report
 }
 
 /**
+ * Multi-ring variant of repaintVacated: repaints pixels inside oldRingPx
+ * that are outside EVERY ring in newRingPxList (used by the Tau Cross
+ * centre-pool split, where the vacated strip is old-minus-two-lobes).
+ */
+export function repaintVacatedMulti(art, regionId, oldRingPx, newRingPxList,
+  opts, report) {
+  const insideNew = (px, py) => newRingPxList.some((ring) => pip(px, py, ring));
+  const { width, height, data } = art;
+  const { isGround, donorRadius = 240, speckle = 0.05,
+    fallback = [128, 128, 128] } = opts;
+  let minX = Infinity; let maxX = -Infinity; let minY = Infinity;
+  let maxY = -Infinity;
+  for (const point of oldRingPx) {
+    minX = Math.min(minX, point[0]); maxX = Math.max(maxX, point[0]);
+    minY = Math.min(minY, point[1]); maxY = Math.max(maxY, point[1]);
+  }
+  const x0 = Math.max(0, Math.floor(minX));
+  const x1 = Math.min(width - 1, Math.ceil(maxX));
+  const y0 = Math.max(0, Math.floor(minY));
+  const y1 = Math.min(height - 1, Math.ceil(maxY));
+  const needed = [];
+  for (let py = y0; py <= y1; py += 1) {
+    for (let px = x0; px <= x1; px += 1) {
+      if (!pip(px, py, oldRingPx) || insideNew(px, py)) continue;
+      const idx = (py * width + px) * 4;
+      if (isGround(data[idx], data[idx + 1], data[idx + 2])) continue;
+      needed.push([px, py]);
+    }
+  }
+  if (!needed.length) { report.push({ regionId, pixelsFilled: 0 }); return; }
+  let refCount = 0; const refSum = [0, 0, 0];
+  for (let py = y0; py <= y1; py += 3) {
+    for (let px = x0; px <= x1; px += 3) {
+      if (pip(px, py, oldRingPx)) continue;
+      const idx = (py * width + px) * 4;
+      if (isGround(data[idx], data[idx + 1], data[idx + 2])) {
+        refSum[0] += data[idx]; refSum[1] += data[idx + 1];
+        refSum[2] += data[idx + 2]; refCount += 1;
+      }
+    }
+  }
+  const refMean = refCount ? refSum.map((v) => v / refCount) : fallback;
+  let best = null;
+  for (let dy = -donorRadius; dy <= donorRadius; dy += 4) {
+    for (let dx = -donorRadius; dx <= donorRadius; dx += 4) {
+      if (Math.abs(dx) < 24 && Math.abs(dy) < 24) continue;
+      let ground = 0; let sampled = 0; const sum = [0, 0, 0];
+      for (let i = 0; i < needed.length; i += 5) {
+        const [px, py] = needed[i];
+        const sx = px + dx; const sy = py + dy;
+        if (sx < 0 || sy < 0 || sx >= width || sy >= height) continue;
+        sampled += 1;
+        const idx = (sy * width + sx) * 4;
+        if (isGround(data[idx], data[idx + 1], data[idx + 2])) {
+          ground += 1; sum[0] += data[idx]; sum[1] += data[idx + 1];
+          sum[2] += data[idx + 2];
+        }
+      }
+      if (!sampled || !ground) continue;
+      const share = ground / sampled;
+      const mean = sum.map((v) => v / ground);
+      const tone = Math.hypot(mean[0] - refMean[0], mean[1] - refMean[1],
+        mean[2] - refMean[2]);
+      const score = share - tone / 128;
+      if (!best || score > best.score) best = { dx, dy, share, tone, score };
+    }
+  }
+  if (!best || best.share < 0.75) {
+    throw new Error(`no clean ground donor for ${regionId} `
+      + `(${needed.length}px): ${JSON.stringify(best)}`);
+  }
+  let filled = 0; let speckled = 0;
+  const orig = Buffer.from(data);
+  for (const [px, py] of needed) {
+    const sx = px + best.dx; const sy = py + best.dy;
+    if (sx < 0 || sy < 0 || sx >= width || sy >= height) continue;
+    const sIdx = (sy * width + sx) * 4;
+    if (!isGround(data[sIdx], data[sIdx + 1], data[sIdx + 2])) continue;
+    const idx = (py * width + px) * 4;
+    data[idx] = data[sIdx]; data[idx + 1] = data[sIdx + 1];
+    data[idx + 2] = data[sIdx + 2];
+    filled += 1;
+    if (speckle > 0 && hash2(px, py) < speckle * 256
+      && !isGround(orig[idx], orig[idx + 1], orig[idx + 2])) {
+      data[idx] = orig[idx]; data[idx + 1] = orig[idx + 1];
+      data[idx + 2] = orig[idx + 2];
+      speckled += 1;
+    }
+  }
+  report.push({ regionId, pixelsNeeded: needed.length, pixelsFilled: filled,
+    speckled, donorOffset: [best.dx, best.dy], donorGroundShare: fixed(best.share),
+    donorToneDistance: fixed(best.tone) });
+}
+
+/**
  * Translate a whole art piece (everything inside oldRingPx) by [dx, dy] px,
  * then repaint the leftover hole (old-minus-new) with ground texture.
  * Used by the Fighting Spirit river-junction move.
