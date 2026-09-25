@@ -679,13 +679,28 @@ export function certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1(input = {})
   // generic quarter probes are certification-harness targets snapped to the
   // nearest open ground (recorded, bounded by the 3in control distance —
   // beyond that the quarter is genuinely unreachable and we fail closed).
+  // Ticket 24 / Slice 254-R8-12 (additive opt-in, default byte-identical):
+  // small-board maps whose nominal quarter point legitimately lands inside a
+  // large authored impassable feature (e.g. Blue Storm's space void) may pin
+  // a bounded `quarterProbeSnapLimitInches` (hard ceiling 6). The snap is
+  // still recorded in `quarterProbeAdjustments`; official marker/entry audits
+  // are unaffected.
+  const quarterProbeSnapLimit = input.quarterProbeSnapLimitInches === undefined
+    ? null
+    : Number(input.quarterProbeSnapLimitInches);
+  if (quarterProbeSnapLimit !== null
+    && (!Number.isFinite(quarterProbeSnapLimit) || quarterProbeSnapLimit > 6)) {
+    fail("SEMANTIC_ROOM_FREEZE_QUARTER_PROBE_SNAP_LIMIT_INVALID",
+      String(input.quarterProbeSnapLimitInches));
+  }
   const quarterProbes = missionQuarterTargets(geometryBinding.battlefield)
     .map((target) => {
       const snapped = snapSemanticMapPreviewCoordinateV1(geometry,
         target.coordinate, { openRadiusInches: 0 }).coordinate;
       const snapDistanceInches = fixed(Math.hypot(
         snapped.x - target.coordinate.x, snapped.y - target.coordinate.y));
-      if (snapDistanceInches > target.accessDistanceInches) {
+      const snapLimit = quarterProbeSnapLimit ?? target.accessDistanceInches;
+      if (snapDistanceInches > snapLimit) {
         fail("SEMANTIC_ROOM_FREEZE_QUARTER_PROBE_UNREACHABLE",
           `${compilation.seedId}:${target.targetId}:${snapDistanceInches}`);
       }
