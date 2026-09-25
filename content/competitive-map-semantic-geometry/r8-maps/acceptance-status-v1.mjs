@@ -46,7 +46,7 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
     "seedId": "sc1_lost_temple_v1",
     "corpus": "poc",
     "status": "preview_passed_with_advisories",
-    "bindingHash": "759314e926b0a2adbc749e8c7090db06bccacb77139ca9ba1bc7d92b65e7d853",
+    "bindingHash": "46210227ed5774ca7d2f870bfe362a0d73a48fc9d2de254e50a44c3758bcc1cc",
     "hardFails": [],
     "symmetricAbsence": [],
     "advisoryOut": [
@@ -296,14 +296,11 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
     "seedId": "sc1_tau_cross_1_1_v1",
     "corpus": "r8-4",
     "status": "preview_passed_with_advisories",
-    "bindingHash": "0a3ec8a7c15134e2ba09ceca78f8133da147be13fcaaacc7bb2701a9c7adc55b",
+    "bindingHash": "087a997dfd83f787e97e5fd5c4cfe84fddb0c332d5df29dbdec86d93629b541e",
     "hardFails": [],
-    "symmetricAbsence": [
-      "topology-zone-centre:ground_size2"
-    ],
+    "symmetricAbsence": [],
     "advisoryOut": [
-      "entryCapacityRatioWithinAdvisory",
-      "traversalTurnDeltaWithinAdvisory"
+      "entryCapacityRatioWithinAdvisory"
     ],
     "entryCapacityRatio": {
       "ground_size2": 0.655,
