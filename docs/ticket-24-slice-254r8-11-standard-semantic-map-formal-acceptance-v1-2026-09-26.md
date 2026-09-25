@@ -91,3 +91,101 @@ Room/Rules/Agent 执行证据 + 逐图截图与报告)。
 
 不变量:0 Provider、0 网络、0 凭据、0 Rules 原子/官方数据修改、trainingTruth
 全 false;预存脏文件原样保留;历史已通过门禁不重跑。
+
+## 结果(2026-09-26 收口)
+
+### A. 任务点合法化修订(WS1,完成)
+
+- **LT v4**(`095953b`):南湖东汊北岸绕双测量岛成半岛,任务点 2 落在陆地,
+  净余 31.8 归一单位(≈1.7in);镜像点(任务点 1)实测已在陆上(距西北岸 30.5),
+  西北湖不动 — 修订后点对称性反而更好。美术 `lost-temple-display-v4.png`
+  仅重绘腾空水面(确定性纹理转移)。任务点坐标/任务规则零改动。公平签名与
+  v3 完全一致(0 硬失败、相同 advisory),5/5 任务点多边形+格级双清。
+- **Tau Cross v3**(`1e0436c`):中心水池以点对称陆地条带(y 482–518 归一,
+  两侧净余 18 ≈ 0.65in > 32mm 半径)分为南/北两潭,任务点 5 落条带中央;
+  条带即中央通道,保留 X 汇合口识别度;美术 `tau-cross-display-v3.png`
+  同步。0 硬失败,`traversalTurnDelta` advisory 反而进区间;5/5 清。
+- 登记重算(`e9e38a1`):LT→v4、TC→v3,20/20 硬失败为 0。
+
+### B. 语义房间冻结 + 工厂接线(WS2,完成,`64851fa`)
+
+新增 `packages/product-composition/official-competitive-map-semantic-room-freeze-v1.mjs`:
+overlay 构建器迁入(闸口分配修复随迁),任务点缝上重分段打包(每点恰好一个支撑行,
+解决 python 中心点缝双支撑),官方台账/任务点放置 fail-closed,可达性走**同一个**
+官方审计(cell 级精确视图:不可通行逐格、高地极大矩形精确合并、任务点支撑缝合并)。
+工厂 `mapConfiguration.semanticTerrain` opt-in 分支;authority 校验器按冻结 schema
+分支,**默认路径逐字节不变**(门禁对照实证,见 D)。
+
+认证政策(适配器既有文件化合同):每个底盘可入场两侧、每个任务点+分区至少一个
+现行底盘可达、至少一个底盘连通对家;严格全连通**如实报告不强迫**(底盘矩阵)。
+两处对官方审计的 additive opt-in 扩展(缺省逐字节不变):`reachabilityTerrainPieces`
+视图覆盖与 `elevationPortals`(地面↔高地经认证坡道闸口;同区域高层漫游;多层
+deck 入口可由高层承担)——Andromeda 类平台图由此获得真实连通性审计。
+
+### C. 9 图准出门(首轮 11/11,保留证据,`9656c21`)
+
+报告 `build/ticket-24-slice-254r8-11-standard-semantic-room-acceptance-v1/acceptance-report.json`,
+reportHash `f1a78c8a…`。每图:真实工厂 semanticTerrain 启动、冻结验证、核上下文验收
+(协议+全件)、任务点全合法、持久化 + Agent 房间背书查询、公平签名 0 硬失败、3 张
+命名截图(共 27)bindingHash 双侧一致。对照:LT 旧路由以 R8-9 同一 roomId 重放,
+manifest hash 逐位一致(默认路径不变)。
+
+| 图 | 件数 | 任务点 | 严格全连通 | 连通底盘数/5 | 坡道执行器 | 旧路由失败码(已记录 superseded) |
+| --- | --- | --- | --- | --- | --- | --- |
+| andromeda | 989 | 5(2 高地) | ✓ | 5 | applied ramp_deck_sw_east | BALANCED_TERRAIN_LARGE_ACCESS_POINT_UNREACHABLE |
+| antiga-shipyard | 697 | 5(2 高地) | ✗(如实) | 2 | 首轮 failed→D 修复 applied | BALANCED_TERRAIN_QUADRANT_DISTRIBUTION_FAILED |
+| circuit-breakers | 477 | 5(3 高地) | ✓ | 5 | applied ramp_sw_inner | 同 QUADRANT |
+| cloud-kingdom | 426 | 5 | ✗(如实) | 4 | skipped_no_ramp(无语义高地,如实) | 同 QUADRANT |
+| daybreak | 1241 | 5(1 高地) | ✗(如实) | 4 | applied ramp_pnc_south | —(旧路由本可启动) |
+| fighting-spirit | 734 | 5 | ✓ | 5 | 首轮 failed→D 修复 applied | BALANCED_TERRAIN_CENTRE_SIGNIFICANT_MISSING |
+| lost-temple | 1241 | 5(点5高地) | ✗(如实) | 3 | applied north_plateau_ramp | — |
+| python | 986 | 5 | ✓ | 5 | applied ramp_plateau_nw | — |
+| tau-cross | 795 | 5(点4高地) | ✓ | 5 | applied ramp_ne_south | — |
+
+### D. 两处坡道探针聚焦修复(完成,`c963e85`)
+
+首轮朴素探针(直线打向最远内点,且有 milli/英寸双重换算 bug)扫到邻近不可通行件:
+antiga `pipe_pad_west`(距编译接近路径起点仅 0.18in)、fighting-spirit `river_west_north`。
+聚焦门 `verify-ticket-24-slice-254r8-11-ramp-probe-repair-v1.mjs`(2/2,报告
+`ramp-probe-repair-report.json`,reportHash `00bef20b…`):确定性合法起点搜索
+(净空排序)+ 落点角度/深度扇形,两图坡道均经真实核认证并**真实执行器 Apply**
+(地面→高地,模型 elevation high)。未软化:只接受核认证路径。
+
+### E. LT v4 美术接缝聚焦修复(完成,`389f21d`)
+
+主进程目视发现 v4 南湖东汊任务点 2 附近有显眼圆形拼贴边界(px 窗
+x1050–1210 y700–830)。实测:首版粘贴窗内亮度梯度峰值 266,v3 天然峰值 205。
+修复:redesign-kit 增 minShare/hardEdgePenalty/textureSign/donorSampleStride/
+featherRadius 选项(缺省保持旧行为),LT 生成器改用更纯的平滑岸泥供体 +
+硬边惩罚 + 14px 羽化。修复后窗内峰值 205/197 == v3 天然水平,粘贴色调与岸泥一致。
+**几何、bindingHash(46210227)、任务点 2 合法性逐字节不变**(art sha 不入
+bindingHash,聚焦门实证)。聚焦门 `verify-ticket-24-slice-254r8-11-lt-v4-art-seam-v1.mjs`
+4/4:登记钉定、任务点 2 像素判为地面、9.3 格级 5/5、接缝指标入天然区间、
+桌面叠加/关界/390px 截图 bindingHash 一致(供目视复查,
+`build/ticket-24-slice-254r8-11-lt-v4-art-seam-v1/browser-evidence/`)。
+
+### F. 验证回执
+
+| 命令 | 退出码 | 覆盖 |
+| --- | --- | --- |
+| `node scripts/support/ticket-24-slice-254r8-11-lt-marker2-shoreline-v1.mjs` | 0(含视觉迭代 3 轮) | LT v4 几何+美术+公平+任务点 |
+| `node scripts/support/ticket-24-slice-254r8-11-tau-cross-marker5-pool-v1.mjs` | 0(一次) | TC v3 同上 |
+| `node scripts/support/ticket-24-slice-254r8-acceptance-status-v1.mjs` | 0 | 登记重算(生成器) |
+| `node scripts/verify-ticket-24-slice-254r8-11-standard-semantic-room-acceptance-v1.mjs` | 0(首轮 11/11;第二轮被主进程主动中止 — 已通过门禁不重跑) | 9 图全链路 + 对照 |
+| `node scripts/verify-ticket-24-slice-254r8-11-ramp-probe-repair-v1.mjs` | 0(一次) | 两图坡道真实 Apply |
+| `node scripts/verify-ticket-24-slice-254r8-11-lt-v4-art-seam-v1.mjs` | 0(修复 playwright 闭包后第二次运行) | LT 视觉+marker2+截图 |
+
+### G. 剩余工作(不冒充准出)
+
+- **11 张非 Standard 图(Skirmish 6 / Grand Offensive 5)另列下一片**:需要
+  非 Standard 房间工厂路由(现行 Standard 工厂不接其 mapConfiguration,
+  Grand Offensive 任务卡几何不在现行卡束)——本片明确未准出它们。
+- advisory 层面(非阻塞):antiga/cloud-kingdom/daybreak/lost-temple 严格全连通
+  为 false(物理窄道,底盘矩阵如实记录,政策级通过);各图残余
+  `entryCapacityRatio` 等 advisory 与登记一致;cloud-kingdom 无语义高地
+  (skipped_no_ramp)。
+- LT v4 美术接缝经两轮修复达天然纹理水平,最终目视确认以用户复查聚焦截图为
+  准(Medium 残余风险)。
+- 集成缝:无语义地图的房间行为零变化(对照实证);Codex 评审后可把
+  `semanticTerrain` 路由设为已登记图的默认。
+- 费用:Kimi CLI 不暴露 token/货币遥测 — unknown;Provider 调用 0、¥0。
