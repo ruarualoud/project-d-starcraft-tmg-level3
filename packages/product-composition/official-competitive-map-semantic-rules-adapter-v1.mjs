@@ -831,7 +831,18 @@ export function certifyOfficialCompetitiveMapSemanticTerrainV1(input = {}) {
   if (!previewPolicy.everySideEnterableByAtLeastOneCurrentBase
     || !previewPolicy.everyRequiredTargetReachableByAtLeastOneCurrentBase
     || !previewPolicy.opposingSidesConnectedByAtLeastOneCurrentBase) {
-    fail("SEMANTIC_RULES_REACHABILITY_FAILED", binding.seedId);
+    const failedLegs = [
+      ...(!previewPolicy.everySideEnterableByAtLeastOneCurrentBase
+        ? ["entry_side"] : []),
+      ...(!previewPolicy.opposingSidesConnectedByAtLeastOneCurrentBase
+        ? ["opposing_sides"] : []),
+      ...reachabilityAudit.targetReachabilityBySide.flatMap((side) => (
+        side.targets.filter((target) => (
+          !target.reachableByAtLeastOneCurrentBase)).map((target) => (
+          `target_${side.sideId}_${target.targetId}`)))),
+    ];
+    fail("SEMANTIC_RULES_REACHABILITY_FAILED",
+      `${binding.seedId}:${failedLegs.join(",")}`);
   }
   const boardRows = createOfficialSemanticTerrainBoardRowsV1(geometry);
   const ledgerRows = createOfficialSemanticHeightTierLedgerRowsV1(geometry);

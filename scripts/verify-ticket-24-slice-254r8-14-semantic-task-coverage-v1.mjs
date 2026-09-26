@@ -6,7 +6,7 @@
 
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -39,6 +39,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE_ROOT = path.resolve(process.argv[2] || ROOT);
 const OUTPUT = path.join(ROOT,
   "build/ticket-24-slice-254r8-14-semantic-task-coverage-v1/report.json");
+const REACHABILITY_ONLY = process.argv.includes("--reachability-failures-only");
+const DIAGNOSTIC_OUTPUT = path.join(ROOT,
+  "build/ticket-24-slice-254r8-14-semantic-task-coverage-v1/reachability-diagnostic.json");
 const CONTENT_DIRS = { poc: "content/competitive-map-semantic-geometry/r8-poc",
   "r8-4": "content/competitive-map-semantic-geometry/r8-maps" };
 const SNAP_LIMIT = { "blue-storm": 4.5 };
@@ -54,6 +57,18 @@ function bindingModulePath(corpus, slug) {
 }
 
 async function main() {
+  let reachabilityFailures = null;
+  if (REACHABILITY_ONLY) {
+    const baseline = JSON.parse(await readFile(OUTPUT, "utf8"));
+    const { reportHash, ...body } = baseline;
+    assert.equal(reportHash, hashStarcraftTmgContract(body),
+      "previous all-deployment audit must be intact");
+    reachabilityFailures = new Set(baseline.deploymentRows.filter((row) => (
+      row.error?.startsWith("SEMANTIC_RULES_REACHABILITY_FAILED:")))
+      .map((row) => `${row.slug}:${row.deploymentRecordKey}`));
+    assert.equal(reachabilityFailures.size, 7,
+      "frozen reachability failure denominator");
+  }
   const source = await loadOfficialDevelopmentTrancheSourceLockFixtureV1({
     root: SOURCE_ROOT });
   const draftBundle = createOfficialMissionDeploymentDraftDataBundleV1({
@@ -96,6 +111,8 @@ async function main() {
       adapterCatalogue: catalogue, seedId: entry.seedId });
 
     for (const deployment of deployments) {
+      if (reachabilityFailures && !reachabilityFailures.has(
+        `${slug}:${deployment.recordKey}`)) continue;
       const row = { slug, scale, seedId: entry.seedId,
         semanticBindingHash: binding.bindingHash,
         deploymentRecordKey: deployment.recordKey,
@@ -169,19 +186,24 @@ async function main() {
   assert.equal(counts.maps, 20);
   assert.equal(counts.officialScaleMaps, 15);
   assert.equal(counts.grandPreviewOnlyMaps, 5);
-  assert.equal(counts.deploymentGeometryAudits, 75);
-  assert.equal(counts.missionDeploymentRows, 375);
-  const body = { schema: "ticket24_slice254r8_14_semantic_task_coverage_v1",
+  assert.equal(counts.deploymentGeometryAudits, REACHABILITY_ONLY ? 7 : 75);
+  assert.equal(counts.missionDeploymentRows, REACHABILITY_ONLY ? 35 : 375);
+  const body = { schema: REACHABILITY_ONLY
+      ? "ticket24_slice254r8_14_reachability_diagnostic_v1"
+      : "ticket24_slice254r8_14_semantic_task_coverage_v1",
     sourceRefreshPerformed: false, trainingTruth: false,
-    scope: "current_semantic_binding_vs_frozen_official_task_geometry",
+    scope: REACHABILITY_ONLY
+      ? "frozen_prior_reachability_failures_only"
+      : "current_semantic_binding_vs_frozen_official_task_geometry",
     warning: "Geometry certification is not all-mission Room execution or visual acceptance.",
     sourceHashes: { draftBundleHash: draftBundle.bundleHash,
       geometryBundleHash: geometryBundle.bundleHash },
     maps, deploymentRows, missionRows, counts };
   const report = { ...body, reportHash: hashStarcraftTmgContract(body) };
-  await mkdir(path.dirname(OUTPUT), { recursive: true });
-  await writeFile(OUTPUT, `${JSON.stringify(report, null, 2)}\n`);
-  console.log(JSON.stringify({ output: OUTPUT, counts,
+  const output = REACHABILITY_ONLY ? DIAGNOSTIC_OUTPUT : OUTPUT;
+  await mkdir(path.dirname(output), { recursive: true });
+  await writeFile(output, `${JSON.stringify(report, null, 2)}\n`);
+  console.log(JSON.stringify({ output, counts,
     reportHash: report.reportHash }));
   if (counts.geometryRejected > 0) process.exitCode = 1;
 }
