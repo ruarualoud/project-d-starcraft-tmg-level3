@@ -322,12 +322,29 @@ function findCanonicalParameters(action, fallback) {
 export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
   const state = input.state;
   const dataset = input.dataset;
-  if (!object(state) || !object(dataset)
-    || state.engagementScale !== "Standard"
-    || state.board?.widthInches !== 54 || state.board?.heightInches !== 36
-    || state.pieces?.length !== 15) {
+  // Standard-2000 (54x36, 15 pieces) and Skirmish-500 (36x36, 5 pieces) room
+  // states share this executable runtime; every scale-specific input is
+  // state-driven (mission marker denominator, supply, roster runtimes).
+  // Ticket 24 / Slice 254-R8-12 (additive): the Skirmish shape is admitted
+  // so semantic-map Skirmish rooms persist and answer Agent room-backed
+  // queries; the Standard path is byte-identical.
+  const scale = state?.engagementScale;
+  const shapeValid = scale === "Standard"
+    ? state.board?.widthInches === 54 && state.board?.heightInches === 36
+      && state.pieces?.length === 15
+    : scale === "Skirmish"
+      ? state.board?.widthInches === 36 && state.board?.heightInches === 36
+        && state.pieces?.length === 5
+      : false;
+  if (!object(state) || !object(dataset) || !shapeValid) {
     fail("CURRENT_PRODUCT_MATCH_RUNTIME_INPUT_INVALID");
   }
+  const rulesVersion = scale === "Skirmish"
+    ? "official-current-product-skirmish-500-match-v1"
+    : "official-current-product-standard-2000-match-v1";
+  const rulesTruth = scale === "Skirmish"
+    ? "official_current_product_skirmish_500_complete_match_runtime"
+    : "official_current_product_standard_2000_complete_match_runtime";
   const composition = composeOfficialCurrentProductActionRuntimeV1({ dataset, state });
   verifyOfficialCurrentProductActionRuntimeCompositionV1(
     composition.state,
@@ -370,7 +387,7 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
     runtimeId: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_ID,
     runtimeVersion: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION,
     gameId: "starcraft-tmg",
-    rulesVersion: "official-current-product-standard-2000-match-v1",
+    rulesVersion,
     catalogueHash,
     dataWiringAuditSchema: dataWiringAudit.schema,
     dataWiringAuditHash,
@@ -396,7 +413,7 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
     rulesOwnDicePoolsChanceResultsScoringAndTerminal: true,
     agentOnlySelectsLegalActionsTargetsAndAllocations: true,
     sourceRefreshPerformed: false,
-    rulesTruth: "official_current_product_standard_2000_complete_match_runtime",
+    rulesTruth,
     trainingTruth: false,
   };
   const descriptor = freezeDeep({ ...descriptorBody,
@@ -814,7 +831,7 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
       state: stateAfter,
       action: clone(action),
       events,
-      rulesTruth: "official_current_product_standard_2000_complete_match_runtime",
+      rulesTruth,
       trainingTruth: false,
     });
   }

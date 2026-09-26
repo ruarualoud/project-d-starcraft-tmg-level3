@@ -94,6 +94,11 @@ import {
   compileOfficialCompetitiveMapTwoLayerV1,
   verifyOfficialCompetitiveMapRoomFreezeV1,
 } from "./official-competitive-map-two-layer-compiler-v1.mjs";
+import {
+  certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1,
+  OFFICIAL_COMPETITIVE_MAP_SEMANTIC_ROOM_FREEZE_V1_SCHEMA,
+  verifyOfficialCompetitiveMapSemanticRoomFreezeV1,
+} from "./official-competitive-map-semantic-room-freeze-v1.mjs";
 import { createOfficialCompetitiveMapTabletopAdapterCatalogueV1 } from
   "./official-competitive-map-tabletop-adapter-v1.mjs";
 import { createOfficialCompetitiveMapSeedCatalogueV1 } from
@@ -647,6 +652,7 @@ export function createOfficialStandardRoomInitialStateAuthorityV1(input = {}) {
   let competitiveMapCompilation = null;
   let competitiveMapRoomFreeze = null;
   let competitiveMapMetadata = null;
+  let semanticRoomFreezeResult = null;
   if (mapConfiguration) {
     const roomId = String(input.roomId || "").trim();
     if (!roomId) fail("STANDARD_ROOM_COMPETITIVE_MAP_ROOM_ID_REQUIRED");
@@ -677,33 +683,67 @@ export function createOfficialStandardRoomInitialStateAuthorityV1(input = {}) {
       gameEra: seedEntry.gameEra,
       artAssetPath: artAsset.path,
     };
-    competitiveMapRoomFreeze =
-      certifyAndFreezeOfficialCompetitiveMapForRoomV1({
-        adapterCatalogue,
-        compilation: competitiveMapCompilation,
-        roomId,
-        deploymentGeometryBinding: geometryBinding,
-        deploymentGeometryDataBundle: geometryBundle,
-        balancedTerrainRulesDataBundle,
-      });
+    // Ticket 24 / Slice 254-R8-11: opt-in semantic-map terrain route. When
+    // the caller pins a registered semantic binding, the room freeze
+    // certifies the SAME-version semantic map terrain (authored art-true
+    // geometry) instead of the generic premade balanced-terrain layout,
+    // whose quadrant/centre/fire-lane invariants are category-specific to
+    // rectangular premade arrangements. The default path is byte-identical
+    // when `semanticTerrain` is absent.
+    const semanticTerrain = object(mapConfiguration.semanticTerrain)
+      ? mapConfiguration.semanticTerrain : null;
+    if (semanticTerrain) {
+      semanticRoomFreezeResult =
+        certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1({
+          adapterCatalogue,
+          compilation: competitiveMapCompilation,
+          roomId,
+          semanticTerrain,
+          participantIds: [...SIDE_KEYS],
+          deploymentGeometryBinding: geometryBinding,
+          deploymentGeometryDataBundle: geometryBundle,
+          supersededTwoLayerFreezeCode: mapConfiguration
+            .supersededTwoLayerFreezeCode,
+        });
+      competitiveMapRoomFreeze = semanticRoomFreezeResult.freeze;
+    } else {
+      competitiveMapRoomFreeze =
+        certifyAndFreezeOfficialCompetitiveMapForRoomV1({
+          adapterCatalogue,
+          compilation: competitiveMapCompilation,
+          roomId,
+          deploymentGeometryBinding: geometryBinding,
+          deploymentGeometryDataBundle: geometryBundle,
+          balancedTerrainRulesDataBundle,
+        });
+    }
   }
   const terrainPlan = clone(competitiveMapRoomFreeze?.setupPlan
     || input.terrainPlan || createOfficialStandard2000BalancedTerrainPlanV1());
-  const terrainArtifacts = certifyOfficialBalancedTerrainSetupV1({
-    deploymentGeometryBinding: geometryBinding,
-    deploymentGeometryDataBundle: geometryBundle,
-    balancedTerrainRulesDataBundle,
-    setupPlan: terrainPlan,
-  });
-  verifyOfficialBalancedTerrainArtifactsV1({ ...terrainArtifacts,
-    deploymentGeometryBinding: geometryBinding,
-    balancedTerrainRulesDataBundle,
-  });
-  if (competitiveMapRoomFreeze) {
-    verifyOfficialCompetitiveMapRoomFreezeV1(competitiveMapRoomFreeze, {
+  const terrainArtifacts = semanticRoomFreezeResult?.terrainArtifacts
+    || certifyOfficialBalancedTerrainSetupV1({
+      deploymentGeometryBinding: geometryBinding,
+      deploymentGeometryDataBundle: geometryBundle,
+      balancedTerrainRulesDataBundle,
+      setupPlan: terrainPlan,
+    });
+  if (semanticRoomFreezeResult) {
+    verifyOfficialCompetitiveMapSemanticRoomFreezeV1(
+      semanticRoomFreezeResult.freeze, {
+        deploymentGeometryBinding: geometryBinding,
+        deploymentGeometryDataBundle: geometryBundle,
+      });
+  } else {
+    verifyOfficialBalancedTerrainArtifactsV1({ ...terrainArtifacts,
       deploymentGeometryBinding: geometryBinding,
       balancedTerrainRulesDataBundle,
     });
+    if (competitiveMapRoomFreeze) {
+      verifyOfficialCompetitiveMapRoomFreezeV1(competitiveMapRoomFreeze, {
+        deploymentGeometryBinding: geometryBinding,
+        balancedTerrainRulesDataBundle,
+      });
+    }
   }
   const battlefieldMapManifest = createOfficialBattlefieldMapManifestV1({
     mapSeedId: competitiveMapCompilation?.seedId,
@@ -1049,6 +1089,20 @@ export function verifyOfficialStandardRoomInitialStateAuthorityV1(authority) {
   const auditedUnits = SIDE_KEYS.flatMap((sideKey) => audits?.[sideKey]?.units || []);
   const auditedUnitIds = auditedUnits.map((unit) => unit.unitInstanceId);
   const pieceIds = state?.pieces?.map((piece) => piece.id);
+  // Ticket 24 / Slice 254-R8-11: semantic-map rooms carry authored map
+  // terrain (hundreds of cells) instead of the generic nine-piece balanced
+  // layout; the fixed nine-piece expectations apply only to the default
+  // route. The branch is keyed on the freeze schema; the default route is
+  // byte-identical.
+  const semanticRoomFreeze = state?.officialCompetitiveMapRoomFreeze?.schema
+    === OFFICIAL_COMPETITIVE_MAP_SEMANTIC_ROOM_FREEZE_V1_SCHEMA;
+  const expectedTerrainPieceCount = semanticRoomFreeze
+    ? state?.board?.terrain?.length : 9;
+  const terrainCertificateOk = semanticRoomFreeze
+    ? state?.officialBalancedTerrainSetupCertificate?.semanticTerrainCertified
+      === true
+    : state?.officialBalancedTerrainSetupCertificate?.balancedTerrainCertified
+      === true;
   if (!object(authority)
     || authority.schema !== OFFICIAL_STANDARD_ROOM_FACTORY_SCHEMA
     || (!unspentLost && authority.version !== OFFICIAL_STANDARD_ROOM_FACTORY_VERSION)
@@ -1066,8 +1120,8 @@ export function verifyOfficialStandardRoomInitialStateAuthorityV1(authority) {
       : state?.pieces?.length !== 15 || evidence?.armySpendPolicy !== undefined)
     || state.pieces.some((piece) => (
       piece.isOnField !== false || piece.isInReserves !== true))
-    || state?.officialBalancedTerrainSetupCertificate?.balancedTerrainCertified !== true
-    || state?.board?.terrain?.length !== 9
+    || !terrainCertificateOk
+    || state?.board?.terrain?.length !== expectedTerrainPieceCount
     || SIDE_KEYS.some((sideKey) => {
       const budget = state?.armyResourceBudgetsBySide?.[sideKey];
       const spent = evidence?.mineralSpentBySide?.[sideKey];
@@ -1093,7 +1147,7 @@ export function verifyOfficialStandardRoomInitialStateAuthorityV1(authority) {
       !== state?.officialBalancedTerrainSetupCertificate?.certificateHash
     || evidence?.battlefieldMapManifestHash
       !== state?.board?.battlefieldMapManifest?.manifestHash
-    || evidence?.balancedTerrainPieceCount !== 9
+    || evidence?.balancedTerrainPieceCount !== expectedTerrainPieceCount
     || evidence?.currentProductAbilityExactCount !== 252
     || evidence?.currentProductAbilityPendingCount !== 0
     || evidence?.currentProductUnitRecordCount !== 26
@@ -1118,12 +1172,21 @@ export function verifyOfficialStandardRoomInitialStateAuthorityV1(authority) {
       state.board.battlefieldMapManifest,
       state.officialCompetitiveMapRoomFreeze.setupPlan,
     );
-    verifyOfficialCompetitiveMapRoomFreezeV1(
-      state.officialCompetitiveMapRoomFreeze,
-      { deploymentGeometryBinding: state.officialDeploymentGeometryBinding,
-        balancedTerrainRulesDataBundle:
-          state.officialBalancedTerrainRulesDataBundle },
-    );
+    if (semanticRoomFreeze) {
+      verifyOfficialCompetitiveMapSemanticRoomFreezeV1(
+        state.officialCompetitiveMapRoomFreeze,
+        { deploymentGeometryBinding: state.officialDeploymentGeometryBinding,
+          deploymentGeometryDataBundle:
+            state.officialDeploymentGeometryDataBundle },
+      );
+    } else {
+      verifyOfficialCompetitiveMapRoomFreezeV1(
+        state.officialCompetitiveMapRoomFreeze,
+        { deploymentGeometryBinding: state.officialDeploymentGeometryBinding,
+          balancedTerrainRulesDataBundle:
+            state.officialBalancedTerrainRulesDataBundle },
+      );
+    }
   }
   verifyOfficialCurrentProductActionRuntimeCompositionV1(
     state, evidence.currentProductActionRuntimeComposition,

@@ -1,0 +1,348 @@
+// Ticket 24 / Slice 254-R8 — machine-readable acceptance status (generated).
+// Fail-closed: maps with asymmetric access hard failures are ISOLATED from
+// formal play until an art/mission ruling lands. Preview/wiring gates passing
+// is NOT product acceptance. Official rulebook layouts live in a separate
+// namespace (calibration, blocked on the binding contract — Codex decision).
+// Source: scripts/support/ticket-24-slice-254r8-acceptance-status-v1.mjs
+// Status report: build/ticket-24-slice-254r8-acceptance-v1/acceptance-status-v1.json
+
+export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
+  "abyssal-reef": {
+    "seedId": "sc2_abyssal_reef_le_v1",
+    "corpus": "poc",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "18da1d6ab5a9d99326215af7e67229b177bc73790c445ce86f53fc5af5e875ac",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [
+      "pathCostRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory",
+      "exposureDeltaWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 0.8,
+      "ground_size3plus": 0.724
+    }
+  },
+  "blue-storm": {
+    "seedId": "sc1_blue_storm_1_2_v1",
+    "corpus": "poc",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "fb609c110e9e1c8069d6a22e2a859c2b233201070804bef372eb1997aa65419d",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [
+      "entryCapacityRatioWithinAdvisory",
+      "pathCostRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory",
+      "exposureDeltaWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 0.821,
+      "ground_size3plus": 0.571
+    }
+  },
+  "lost-temple": {
+    "seedId": "sc1_lost_temple_v1",
+    "corpus": "poc",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "46210227ed5774ca7d2f870bfe362a0d73a48fc9d2de254e50a44c3758bcc1cc",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [
+      "entryCapacityRatioWithinAdvisory",
+      "pathCostRatioWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 0.583,
+      "ground_size3plus": 0.403
+    }
+  },
+  "andromeda": {
+    "seedId": "sc1_andromeda_1_2_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "5976d1c5086c727949e3fcd7d39cdcd47881dbf59714eae7162a285d53afaa62",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [
+      "pathCostRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory",
+      "exposureDeltaWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 0.902,
+      "ground_size3plus": 0.867
+    }
+  },
+  "antiga-shipyard": {
+    "seedId": "sc2_antiga_shipyard_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "87a024b0cb45f1eb1eb64fcc21c52f093d2131d8f60ec644ecfd1652d47e3277",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [
+      "entryCapacityRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 0.705,
+      "ground_size3plus": 0.269
+    }
+  },
+  "circuit-breakers": {
+    "seedId": "sc1_circuit_breakers_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed",
+    "bindingHash": "216ee35b5bed649eb711432121acf6e5d75a98dc017c5db7bbc84fd26207d869",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [],
+    "entryCapacityRatio": {
+      "ground_size2": 1,
+      "ground_size3plus": 1
+    }
+  },
+  "cloud-kingdom": {
+    "seedId": "sc2_cloud_kingdom_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed",
+    "bindingHash": "52e194ca5dba3264aeb59ecd587734656e8e9e8d59b6387ffcc332d654bb279c",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [],
+    "entryCapacityRatio": {
+      "ground_size2": 1,
+      "ground_size3plus": 0.882
+    }
+  },
+  "daybreak": {
+    "seedId": "sc2_daybreak_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "333608807ff3888f3bee29664dc1ab261f30e96baa128155216119610d81bdce",
+    "hardFails": [],
+    "symmetricAbsence": [
+      "topology-zone-centre:ground_size3plus",
+      "topology-zone-tower_w:ground_size3plus",
+      "topology-zone-tower_e:ground_size3plus"
+    ],
+    "advisoryOut": [
+      "entryCapacityRatioWithinAdvisory",
+      "pathCostRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 0.617,
+      "ground_size3plus": 0.371
+    }
+  },
+  "destination": {
+    "seedId": "sc1_destination_1_1_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "e17223ecd853a5ec140c7045327e12262a297d38b6b9b0ea4d21f3685441d725",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [
+      "pathCostRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory",
+      "exposureDeltaWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 0.8,
+      "ground_size3plus": 0.703
+    }
+  },
+  "fighting-spirit": {
+    "seedId": "sc1_fighting_spirit_1_4_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "d0e3368df100623845b1e3788aeb5bfb5df51aaf61cd6c931c1281132378f517",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [
+      "traversalTurnDeltaWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 0.85,
+      "ground_size3plus": 0.75
+    }
+  },
+  "frost": {
+    "seedId": "sc2_frost_le_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "82f739837a56ecdf48fee27842e44c5c57f4fba6ab83d791f92ff46a849513a9",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [
+      "traversalTurnDeltaWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 1,
+      "ground_size3plus": 0.964
+    }
+  },
+  "heartbreak-ridge": {
+    "seedId": "sc1_heartbreak_ridge_2_2_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "53edff7f96fade76839f5089a23ebb5805bc5c0e150dec0b45f6acf36308ebdd",
+    "hardFails": [],
+    "symmetricAbsence": [
+      "topology-zone-centre:ground_size3plus"
+    ],
+    "advisoryOut": [
+      "entryCapacityRatioWithinAdvisory",
+      "pathCostRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 0.579,
+      "ground_size3plus": 0.235
+    }
+  },
+  "match-point": {
+    "seedId": "sc1_match_point_1_4_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "8b5899fccae1acef389f387ffcfe1e9079a7c9148a617fae50c9462b7c6ab08f",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [
+      "pathCostRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 1,
+      "ground_size3plus": 1
+    }
+  },
+  "metalopolis": {
+    "seedId": "sc2_metalopolis_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "c9943e721df6d7da71ee919ce5bd22229336bbdbae1c868d7453e21d127079a9",
+    "hardFails": [],
+    "symmetricAbsence": [
+      "topology-zone-centre:ground_size2",
+      "topology-zone-north_watch:ground_size3plus",
+      "topology-zone-south_watch:ground_size3plus"
+    ],
+    "advisoryOut": [
+      "pathCostRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 0.985,
+      "ground_size3plus": 0.974
+    }
+  },
+  "ohana": {
+    "seedId": "sc2_ohana_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "f9db286e87be030442f260b5daabe931aa7bcfce186ae589508465778f1d96d2",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [
+      "entryCapacityRatioWithinAdvisory",
+      "pathCostRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory",
+      "exposureDeltaWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 0.793,
+      "ground_size3plus": 0.458
+    }
+  },
+  "python": {
+    "seedId": "sc1_python_1_3_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed",
+    "bindingHash": "372a19fb521d433cb6d45e5fea23b9fb5c2cf295b947c39e1577448c17c86f3b",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [],
+    "entryCapacityRatio": {
+      "ground_size2": 0.944,
+      "ground_size3plus": 0.808
+    }
+  },
+  "shakuras-plateau": {
+    "seedId": "sc2_shakuras_plateau_2_0_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "0b95553672493920645c24e58fe8d8df73253b78274a9fe62cb42fdb1744d32d",
+    "hardFails": [],
+    "symmetricAbsence": [
+      "topology-zone-centre:ground_size2",
+      "topology-zone-centre:ground_size3plus",
+      "topology-zone-north_corridor:ground_size3plus",
+      "topology-zone-south_corridor:ground_size3plus"
+    ],
+    "advisoryOut": [
+      "entryCapacityRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 0.5,
+      "ground_size3plus": null
+    }
+  },
+  "tau-cross": {
+    "seedId": "sc1_tau_cross_1_1_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "087a997dfd83f787e97e5fd5c4cfe84fddb0c332d5df29dbdec86d93629b541e",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [
+      "entryCapacityRatioWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 0.655,
+      "ground_size3plus": 0.425
+    }
+  },
+  "whirlwind": {
+    "seedId": "sc2_whirlwind_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "603dec040e57b962b09b9ddcdc27af4f50974421f0312d91acb953904838713b",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [
+      "entryCapacityRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory",
+      "exposureDeltaWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 0.92,
+      "ground_size3plus": 0.286
+    }
+  },
+  "xelnaga-caverns": {
+    "seedId": "sc2_xelnaga_caverns_v1",
+    "corpus": "r8-4",
+    "status": "preview_passed_with_advisories",
+    "bindingHash": "737628f53b76476d76d5072055674d8f2182618b53ff044bc58dbd94f73655dc",
+    "hardFails": [],
+    "symmetricAbsence": [],
+    "advisoryOut": [
+      "entryCapacityRatioWithinAdvisory",
+      "pathCostRatioWithinAdvisory",
+      "traversalTurnDeltaWithinAdvisory",
+      "exposureDeltaWithinAdvisory"
+    ],
+    "entryCapacityRatio": {
+      "ground_size2": 0.83,
+      "ground_size3plus": 0.699
+    }
+  }
+});
+
+export const R8_MAP_ACCEPTANCE_VERSION_V1 = "1.0.0";
+export const R8_MAP_ACCEPTANCE_FAIL_CLOSED_V1 = true;

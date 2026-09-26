@@ -1,0 +1,639 @@
+// Ticket 24 / Slice 254-R3 — semantic-map geometry contract.
+//
+// One small interface pairing a reviewed normalized multipolygon/ring geometry
+// to a specific art asset and coordinate transform. Contours are authored and
+// reviewed build assets (content/competitive-map-semantic-geometry/); runtime
+// pixel inference is forbidden. This module is browser-safe: it uses the pure
+// RFC 8785 + sha256 client-domain hash and imports no node builtins, no Rules
+// kernels and no compiler. Nothing here is Rules authority; Codex integrates
+// the adapter seam after review.
+
+import { hashStarcraftTmgClientContract } from
+  "../client-domain/portable-contract-hash-v1.mjs";
+import { COMPETITIVE_MAP_SEMANTIC_GEOMETRY_BINDINGS_V1 } from
+  "../../content/competitive-map-semantic-geometry/index-v1.mjs";
+
+export const OFFICIAL_COMPETITIVE_MAP_SEMANTIC_GEOMETRY_V1_SCHEMA =
+  "starcraft_tmg_official_competitive_map_semantic_geometry_v1";
+export const OFFICIAL_COMPETITIVE_MAP_SEMANTIC_GEOMETRY_CATALOGUE_V1_SCHEMA =
+  "starcraft_tmg_official_competitive_map_semantic_geometry_catalogue_v1";
+export const OFFICIAL_COMPETITIVE_MAP_SEMANTIC_ALIGNMENT_RECEIPT_V1_SCHEMA =
+  "starcraft_tmg_official_competitive_map_semantic_alignment_receipt_v1";
+
+export const SEMANTIC_TERRAIN_CLASSES_V1 = Object.freeze([
+  "impassable_water",
+  "impassable_void",
+  "impassable_structure",
+  "standable_high_ground",
+  "cliff_edge",
+  "ramp_access",
+  "grass_sight",
+  "ordinary_cover",
+]);
+
+const POLYGON_CLASSES = new Set([
+  "impassable_water", "impassable_void", "impassable_structure",
+  "standable_high_ground", "grass_sight", "ordinary_cover",
+]);
+const BINDING_SCHEMA =
+  "starcraft_tmg_competitive_map_semantic_geometry_binding_v1";
+const TOLERANCE = 0.001;
+
+function fail(code, detail = "") {
+  throw new Error(detail ? `${code}:${detail}` : code);
+}
+function object(value) {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+function clone(value) { return structuredClone(value); }
+function without(value, keys) {
+  return Object.fromEntries(Object.entries(value).filter(
+    ([key]) => !keys.includes(key)));
+}
+function deepFreeze(value) {
+  if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
+  for (const child of Object.values(value)) deepFreeze(child);
+  return Object.freeze(value);
+}
+function fixed(value) { return Number(Number(value).toFixed(3)); }
+
+// ── Geometry primitives (normalized space) ────────────────────────────────
+
+function normalizePoint(raw, code, detail) {
+  const x = Number(raw?.[0] ?? raw?.x);
+  const y = Number(raw?.[1] ?? raw?.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)
+    || x < 0 || x > 1000 || y < 0 || y > 1000) {
+    fail(code, detail);
+  }
+  return { x: fixed(x), y: fixed(y) };
+}
+
+function ringAreaNormalized(ring) {
+  let sum = 0;
+  for (let index = 0; index < ring.length; index += 1) {
+    const current = ring[index];
+    const next = ring[(index + 1) % ring.length];
+    sum += current.x * next.y - next.x * current.y;
+  }
+  return sum / 2;
+}
+
+function ringBounds(ring) {
+  return {
+    xMin: Math.min(...ring.map((point) => point.x)),
+    xMax: Math.max(...ring.map((point) => point.x)),
+    yMin: Math.min(...ring.map((point) => point.y)),
+    yMax: Math.max(...ring.map((point) => point.y)),
+  };
+}
+
+function pointInRing(point, ring) {
+  let inside = false;
+  for (let a = 0, b = ring.length - 1; a < ring.length; b = a, a += 1) {
+    const pa = ring[a];
+    const pb = ring[b];
+    if ((pa.y > point.y) !== (pb.y > point.y)
+      && point.x < (pb.x - pa.x) * (point.y - pa.y) / (pb.y - pa.y) + pa.x) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function segmentsIntersect(p1, p2, p3, p4) {
+  const direction = (a, b, c) => (b.x - a.x) * (c.y - a.y)
+    - (b.y - a.y) * (c.x - a.x);
+  const d1 = direction(p3, p4, p1);
+  const d2 = direction(p3, p4, p2);
+  const d3 = direction(p1, p2, p3);
+  const d4 = direction(p1, p2, p4);
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0))
+    && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+}
+
+function ringsIntersect(left, right) {
+  for (let a = 0; a < left.length; a += 1) {
+    const la = left[a];
+    const lb = left[(a + 1) % left.length];
+    for (let b = 0; b < right.length; b += 1) {
+      if (segmentsIntersect(la, lb, right[b], right[(b + 1) % right.length])) {
+        return true;
+      }
+    }
+  }
+  return pointInRing(left[0], right) || pointInRing(right[0], left);
+}
+
+// Segment crossings only — for hole-vs-outer validation, where containment
+// of the hole inside the outer ring is REQUIRED, not a violation.
+function ringsCross(left, right) {
+  for (let a = 0; a < left.length; a += 1) {
+    const la = left[a];
+    const lb = left[(a + 1) % left.length];
+    for (let b = 0; b < right.length; b += 1) {
+      if (segmentsIntersect(la, lb, right[b], right[(b + 1) % right.length])) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function normalizeRegion(raw) {
+  const regionId = String(raw?.regionId || "").trim();
+  const semanticClass = String(raw?.semanticClass || "").trim();
+  if (!regionId || !SEMANTIC_TERRAIN_CLASSES_V1.includes(semanticClass)) {
+    fail("SEMANTIC_GEOMETRY_REGION_INVALID", regionId || semanticClass);
+  }
+  const geometry = raw.geometry;
+  const regionByIdNote = String(raw?.reviewNote || "");
+  const normalized = { regionId, label: String(raw?.label || regionId),
+    semanticClass, rulesSemantics: String(raw?.rulesSemantics || ""),
+    artEvidence: String(raw?.artEvidence || ""), reviewNote: regionByIdNote,
+    linkedRegionId: raw?.linkedRegionId ? String(raw.linkedRegionId) : null };
+  if (geometry?.kind === "polygon") {
+    if (!POLYGON_CLASSES.has(semanticClass)) {
+      fail("SEMANTIC_GEOMETRY_CLASS_SHAPE_MISMATCH", regionId);
+    }
+    const rings = (geometry.rings || []).map((ring, index) => {
+      const points = (ring || []).map((point) => normalizePoint(point,
+        "SEMANTIC_GEOMETRY_RING_POINT_INVALID", `${regionId}:${index}`));
+      if (points.length < 3) fail("SEMANTIC_GEOMETRY_RING_TOO_SMALL", regionId);
+      if (Math.abs(ringAreaNormalized(points)) < 1) {
+        fail("SEMANTIC_GEOMETRY_RING_DEGENERATE", regionId);
+      }
+      return points;
+    });
+    if (rings.length < 1) fail("SEMANTIC_GEOMETRY_POLYGON_RING_MISSING", regionId);
+    for (let hole = 1; hole < rings.length; hole += 1) {
+      if (!pointInRing(rings[hole][0], rings[0])
+        || ringsCross(rings[hole], rings[0])) {
+        fail("SEMANTIC_GEOMETRY_HOLE_OUTSIDE_OUTER", regionId);
+      }
+    }
+    return { ...normalized, geometry: { kind: "polygon", rings } };
+  }
+  if (geometry?.kind === "polyline") {
+    if (semanticClass !== "cliff_edge") {
+      fail("SEMANTIC_GEOMETRY_CLASS_SHAPE_MISMATCH", regionId);
+    }
+    const path = (geometry.path || []).map((point) => normalizePoint(point,
+      "SEMANTIC_GEOMETRY_PATH_POINT_INVALID", regionId));
+    if (path.length < 2) fail("SEMANTIC_GEOMETRY_POLYLINE_TOO_SMALL", regionId);
+    return { ...normalized, geometry: { kind: "polyline", path } };
+  }
+  if (geometry?.kind === "connector") {
+    if (semanticClass !== "ramp_access") {
+      fail("SEMANTIC_GEOMETRY_CLASS_SHAPE_MISMATCH", regionId);
+    }
+    const path = (geometry.path || []).map((point) => normalizePoint(point,
+      "SEMANTIC_GEOMETRY_PATH_POINT_INVALID", regionId));
+    const widthNormalized = Number(geometry.widthNormalized);
+    const connects = geometry.connects;
+    if (path.length < 2 || !Number.isFinite(widthNormalized)
+      || widthNormalized <= 0 || widthNormalized > 200
+      || JSON.stringify(connects) !== JSON.stringify(["ground", "high"])) {
+      fail("SEMANTIC_GEOMETRY_CONNECTOR_INVALID", regionId);
+    }
+    return { ...normalized,
+      geometry: { kind: "connector", path, widthNormalized: fixed(widthNormalized),
+        connects: ["ground", "high"] } };
+  }
+  fail("SEMANTIC_GEOMETRY_KIND_UNKNOWN", `${regionId}:${geometry?.kind}`);
+}
+
+// ── Coordinate transform ──────────────────────────────────────────────────
+
+export function semanticGeometryTransformV1(binding) {
+  return {
+    normalizedSpace: clone(binding.normalizedSpace),
+    artPixelSize: clone(binding.art.pixelSize),
+    artOrigin: binding.art.origin,
+    battlefieldInches: clone(binding.battlefield),
+    mapping: "normalized[x,y] bottom-left origin -> artPixel[x * artWidth / 1000, (1000 - y) * artHeight / 1000] top-left origin -> inches[x * boardWidth / 1000, y * boardHeight / 1000] bottom-left origin",
+  };
+}
+
+export function normalizedToArtPixelV1(point, binding) {
+  return {
+    x: fixed(point.x * binding.art.pixelSize.width
+      / binding.normalizedSpace.width),
+    y: fixed((binding.normalizedSpace.height - point.y)
+      * binding.art.pixelSize.height / binding.normalizedSpace.height),
+  };
+}
+
+export function artPixelToNormalizedV1(point, binding) {
+  return {
+    x: fixed(point.x * binding.normalizedSpace.width
+      / binding.art.pixelSize.width),
+    y: fixed(binding.normalizedSpace.height - point.y
+      * binding.normalizedSpace.height / binding.art.pixelSize.height),
+  };
+}
+
+export function normalizedToInchesV1(point, binding) {
+  return {
+    x: fixed(point.x * binding.battlefield.widthInches
+      / binding.normalizedSpace.width),
+    y: fixed(point.y * binding.battlefield.heightInches
+      / binding.normalizedSpace.height),
+  };
+}
+
+export function inchesToNormalizedV1(point, binding) {
+  return {
+    x: fixed(point.x * binding.normalizedSpace.width
+      / binding.battlefield.widthInches),
+    y: fixed(point.y * binding.normalizedSpace.height
+      / binding.battlefield.heightInches),
+  };
+}
+
+export function projectSemanticGeometryRegionV1(region, binding,
+  target = "inches") {
+  const project = target === "inches"
+    ? (point) => normalizedToInchesV1(point, binding)
+    : target === "artPixel"
+      ? (point) => normalizedToArtPixelV1(point, binding)
+      : (point) => ({ x: point.x, y: point.y });
+  if (region.geometry.kind === "polygon") {
+    return { regionId: region.regionId, semanticClass: region.semanticClass,
+      kind: "polygon",
+      rings: region.geometry.rings.map((ring) => ring.map(project)) };
+  }
+  if (region.geometry.kind === "connector") {
+    return { regionId: region.regionId, semanticClass: region.semanticClass,
+      kind: "connector", path: region.geometry.path.map(project),
+      width: fixed(region.geometry.widthNormalized
+        * (target === "inches"
+          ? binding.battlefield.widthInches / binding.normalizedSpace.width
+          : target === "artPixel"
+            ? binding.art.pixelSize.width / binding.normalizedSpace.width
+            : 1)),
+      connects: [...region.geometry.connects] };
+  }
+  return { regionId: region.regionId, semanticClass: region.semanticClass,
+    kind: "polyline", path: region.geometry.path.map(project) };
+}
+
+export function semanticRegionAreaSquareInchesV1(region, binding) {
+  if (region.geometry.kind !== "polygon") return 0;
+  const scale = (binding.battlefield.widthInches / binding.normalizedSpace.width)
+    * (binding.battlefield.heightInches / binding.normalizedSpace.height);
+  const outer = Math.abs(ringAreaNormalized(region.geometry.rings[0]));
+  const holes = region.geometry.rings.slice(1)
+    .reduce((sum, ring) => sum + Math.abs(ringAreaNormalized(ring)), 0);
+  return fixed((outer - holes) * scale);
+}
+
+// ── Binding factory / verifier ────────────────────────────────────────────
+
+export function createOfficialCompetitiveMapSemanticGeometryBindingV1(raw) {
+  if (!object(raw) || raw.schema !== BINDING_SCHEMA) {
+    fail("SEMANTIC_GEOMETRY_BINDING_SCHEMA_INVALID");
+  }
+  const seedId = String(raw.seedId || "").trim();
+  if (!seedId) fail("SEMANTIC_GEOMETRY_SEED_REQUIRED");
+  if (raw.runtimePixelInferenceAllowed !== false
+    || raw.rulesAuthorityBeforeIntegration !== false
+    || raw.trainingTruth !== false) {
+    fail("SEMANTIC_GEOMETRY_BINDING_AUTHORITY_FLAGS_INVALID", seedId);
+  }
+  const art = raw.art;
+  if (!object(art) || !String(art.assetPath || "").startsWith(
+    "/assets/client/battlefield/maps/")
+    || !Number.isSafeInteger(art.pixelSize?.width)
+    || !Number.isSafeInteger(art.pixelSize?.height)
+    || art.pixelSize.width <= 0 || art.pixelSize.height <= 0
+    || art.origin !== "top_left") {
+    fail("SEMANTIC_GEOMETRY_ART_BINDING_INVALID", seedId);
+  }
+  if (raw.normalizedSpace?.width !== 1000 || raw.normalizedSpace?.height !== 1000
+    || raw.normalizedSpace?.origin !== "bottom_left"
+    || !(raw.battlefield?.widthInches > 0) || !(raw.battlefield?.heightInches > 0)
+    || raw.battlefield?.origin !== "bottom_left") {
+    fail("SEMANTIC_GEOMETRY_COORDINATE_SPACE_INVALID", seedId);
+  }
+  const regions = (raw.regions || []).map(normalizeRegion);
+  if (regions.length < 1
+    || new Set(regions.map((entry) => entry.regionId)).size !== regions.length) {
+    fail("SEMANTIC_GEOMETRY_REGION_DENOMINATOR_INVALID", seedId);
+  }
+  const polygonIds = new Set(regions.filter((entry) => (
+    entry.geometry.kind === "polygon")).map((entry) => entry.regionId));
+  for (const region of regions) {
+    if (region.linkedRegionId && !polygonIds.has(region.linkedRegionId)) {
+      fail("SEMANTIC_GEOMETRY_LINK_TARGET_INVALID",
+        `${seedId}:${region.regionId}`);
+    }
+    if (region.geometry.kind === "connector" && !region.linkedRegionId) {
+      fail("SEMANTIC_GEOMETRY_CONNECTOR_UNLINKED", `${seedId}:${region.regionId}`);
+    }
+  }
+  const review = raw.review;
+  if (!object(review) || review.runtimePixelInference !== false
+    || !(Number(review.contourToleranceNormalized) > 0)
+    || !Array.isArray(review.ambiguities)) {
+    fail("SEMANTIC_GEOMETRY_REVIEW_BLOCK_INVALID", seedId);
+  }
+  const body = {
+    schema: OFFICIAL_COMPETITIVE_MAP_SEMANTIC_GEOMETRY_V1_SCHEMA,
+    version: "1.0.0",
+    seedId,
+    displayName: String(raw.displayName || seedId),
+    gameEra: String(raw.gameEra || ""),
+    art: { assetPath: art.assetPath,
+      pixelSize: { width: art.pixelSize.width, height: art.pixelSize.height },
+      origin: "top_left", generatedOriginal: art.generatedOriginal === true },
+    normalizedSpace: { width: 1000, height: 1000, origin: "bottom_left" },
+    battlefield: { widthInches: Number(raw.battlefield.widthInches),
+      heightInches: Number(raw.battlefield.heightInches), origin: "bottom_left" },
+    transform: semanticGeometryTransformV1({ ...raw, art,
+      normalizedSpace: raw.normalizedSpace, battlefield: raw.battlefield }),
+    regions,
+    review: { authoredAt: String(review.authoredAt || ""),
+      author: String(review.author || ""),
+      method: String(review.method || ""),
+      runtimePixelInference: false,
+      contourToleranceNormalized: Number(review.contourToleranceNormalized),
+      sourceTopologyAnchors: [...(review.sourceTopologyAnchors || [])],
+      ambiguities: [...review.ambiguities] },
+    counts: {
+      regions: regions.length,
+      byClass: Object.fromEntries(SEMANTIC_TERRAIN_CLASSES_V1.map((klass) => [
+        klass, regions.filter((entry) => entry.semanticClass === klass).length,
+      ])),
+    },
+    runtimePixelInferenceAllowed: false,
+    rulesAuthorityBeforeIntegration: false,
+    rulesTruth: "authored_semantic_geometry_pending_rules_integration",
+    trainingTruth: false,
+  };
+  const withGeometry = { ...body,
+    geometryHash: hashStarcraftTmgClientContract({
+      seedId: body.seedId, art: body.art, normalizedSpace: body.normalizedSpace,
+      battlefield: body.battlefield, regions: body.regions }) };
+  return deepFreeze({ ...withGeometry,
+    bindingHash: hashStarcraftTmgClientContract(withGeometry) });
+}
+
+export function verifyOfficialCompetitiveMapSemanticGeometryBindingV1(binding) {
+  if (!object(binding)
+    || binding.schema !== OFFICIAL_COMPETITIVE_MAP_SEMANTIC_GEOMETRY_V1_SCHEMA
+    || binding.runtimePixelInferenceAllowed !== false
+    || binding.rulesAuthorityBeforeIntegration !== false
+    || binding.trainingTruth !== false) {
+    fail("SEMANTIC_GEOMETRY_BINDING_INVALID");
+  }
+  const rebuilt = createOfficialCompetitiveMapSemanticGeometryBindingV1({
+    ...binding, schema: BINDING_SCHEMA });
+  if (rebuilt.bindingHash !== binding.bindingHash
+    || rebuilt.geometryHash !== binding.geometryHash) {
+    fail("SEMANTIC_GEOMETRY_BINDING_HASH_INVALID", binding.seedId);
+  }
+  return true;
+}
+
+// Class separation review: impassable polygon area may not overlap any
+// standable/cover/grass polygon. Cliff edges and ramp connectors are linear
+// and intentionally touch their linked high-ground region. Containment inside
+// a reviewed HOLE of the other polygon is legal (e.g. a temple wall standing
+// in the jungle ring's measured clearing, or an island inside a lake).
+function polygonsOverlap(outerA, holesA, outerB, holesB) {
+  for (let a = 0; a < outerA.length; a += 1) {
+    const la = outerA[a];
+    const lb = outerA[(a + 1) % outerA.length];
+    for (let b = 0; b < outerB.length; b += 1) {
+      if (segmentsIntersect(la, lb, outerB[b],
+        outerB[(b + 1) % outerB.length])) {
+        return true;
+      }
+    }
+  }
+  const insideRealArea = (point, outer, holes) => pointInRing(point, outer)
+    && !holes.some((hole) => pointInRing(point, hole));
+  return insideRealArea(outerA[0], outerB, holesB)
+    || insideRealArea(outerB[0], outerA, holesA);
+}
+
+export function auditSemanticGeometryClassSeparationV1(binding) {
+  verifyOfficialCompetitiveMapSemanticGeometryBindingV1(binding);
+  const impassable = binding.regions.filter((entry) => (
+    entry.semanticClass === "impassable_water"
+      || entry.semanticClass === "impassable_void"
+      || entry.semanticClass === "impassable_structure"));
+  const others = binding.regions.filter((entry) => (
+    entry.geometry.kind === "polygon"
+      && entry.semanticClass !== "impassable_water"
+      && entry.semanticClass !== "impassable_void"
+      && entry.semanticClass !== "impassable_structure"));
+  const violations = [];
+  for (const left of impassable) {
+    for (const right of others) {
+      if (polygonsOverlap(left.geometry.rings[0], left.geometry.rings.slice(1),
+        right.geometry.rings[0], right.geometry.rings.slice(1))) {
+        violations.push(`${left.regionId} x ${right.regionId}`);
+      }
+    }
+  }
+  for (let a = 0; a < impassable.length; a += 1) {
+    for (let b = a + 1; b < impassable.length; b += 1) {
+      if (polygonsOverlap(impassable[a].geometry.rings[0],
+        impassable[a].geometry.rings.slice(1),
+        impassable[b].geometry.rings[0],
+        impassable[b].geometry.rings.slice(1))) {
+        violations.push(`${impassable[a].regionId} x ${impassable[b].regionId}`);
+      }
+    }
+  }
+  return { overlapFree: violations.length === 0, violations };
+}
+
+// ── Catalogue across the twenty-map programme ─────────────────────────────
+
+export function createOfficialCompetitiveMapSemanticGeometryCatalogueV1(
+  input = {}) {
+  const bindings = (input.bindings || COMPETITIVE_MAP_SEMANTIC_GEOMETRY_BINDINGS_V1)
+    .map((binding) => binding.schema === BINDING_SCHEMA
+      ? createOfficialCompetitiveMapSemanticGeometryBindingV1(binding)
+      : binding);
+  for (const binding of bindings) {
+    verifyOfficialCompetitiveMapSemanticGeometryBindingV1(binding);
+  }
+  if (new Set(bindings.map((entry) => entry.seedId)).size !== bindings.length) {
+    fail("SEMANTIC_GEOMETRY_CATALOGUE_DUPLICATE_SEED");
+  }
+  let seedIds;
+  if (input.seedCatalogue) {
+    seedIds = input.seedCatalogue.seeds.map((seed) => seed.seedId);
+  } else {
+    seedIds = bindings.map((entry) => entry.seedId);
+  }
+  for (const binding of bindings) {
+    if (!seedIds.includes(binding.seedId)) {
+      fail("SEMANTIC_GEOMETRY_BINDING_NOT_IN_CATALOGUE", binding.seedId);
+    }
+  }
+  const entries = seedIds.map((seedId) => {
+    const binding = bindings.find((entry) => entry.seedId === seedId) || null;
+    return { seedId,
+      status: binding
+        ? "authored_reviewed_pending_rules_integration"
+        : "pending_semantic_authoring",
+      bindingHash: binding?.bindingHash || null,
+      regionCount: binding?.regions.length || 0,
+      binding };
+  });
+  const body = {
+    schema: OFFICIAL_COMPETITIVE_MAP_SEMANTIC_GEOMETRY_CATALOGUE_V1_SCHEMA,
+    version: "1.0.0",
+    entries,
+    counts: { maps: entries.length,
+      authored: entries.filter((entry) => entry.binding).length,
+      pending: entries.filter((entry) => !entry.binding).length,
+      regions: entries.reduce((sum, entry) => sum + entry.regionCount, 0) },
+    contoursAreAuthoredReviewedBuildAssets: true,
+    runtimePixelInferenceAllowed: false,
+    artAndRulesProjectionShareCoordinateSystem: true,
+    rulesAuthorityBeforeIntegration: false,
+    rulesTruth: "semantic_map_geometry_catalogue_pending_rules_integration",
+    trainingTruth: false,
+  };
+  return deepFreeze({ ...body,
+    catalogueHash: hashStarcraftTmgClientContract(body) });
+}
+
+export function verifyOfficialCompetitiveMapSemanticGeometryCatalogueV1(
+  catalogue) {
+  if (!object(catalogue)
+    || catalogue.schema
+      !== OFFICIAL_COMPETITIVE_MAP_SEMANTIC_GEOMETRY_CATALOGUE_V1_SCHEMA
+    || catalogue.contoursAreAuthoredReviewedBuildAssets !== true
+    || catalogue.runtimePixelInferenceAllowed !== false
+    || catalogue.artAndRulesProjectionShareCoordinateSystem !== true
+    || catalogue.rulesAuthorityBeforeIntegration !== false
+    || catalogue.trainingTruth !== false) {
+    fail("SEMANTIC_GEOMETRY_CATALOGUE_INVALID");
+  }
+  const { catalogueHash, ...body } = catalogue;
+  if (catalogueHash !== hashStarcraftTmgClientContract(body)) {
+    fail("SEMANTIC_GEOMETRY_CATALOGUE_HASH_INVALID");
+  }
+  for (const entry of catalogue.entries) {
+    if (entry.binding) {
+      verifyOfficialCompetitiveMapSemanticGeometryBindingV1(entry.binding);
+      if (entry.bindingHash !== entry.binding.bindingHash
+        || entry.regionCount !== entry.binding.regions.length
+        || entry.status !== "authored_reviewed_pending_rules_integration") {
+        fail("SEMANTIC_GEOMETRY_CATALOGUE_ENTRY_INVALID", entry.seedId);
+      }
+    } else if (entry.status !== "pending_semantic_authoring"
+      || entry.bindingHash !== null || entry.regionCount !== 0) {
+      fail("SEMANTIC_GEOMETRY_CATALOGUE_ENTRY_INVALID", entry.seedId);
+    }
+  }
+  return true;
+}
+
+export function getOfficialCompetitiveMapSemanticGeometryV1(catalogue, seedId) {
+  const entry = catalogue?.entries?.find((value) => value.seedId === seedId);
+  if (!entry?.binding) {
+    fail("SEMANTIC_GEOMETRY_BINDING_UNKNOWN", String(seedId || ""));
+  }
+  return entry.binding;
+}
+
+// ── Alignment receipt: claim-to-pixel evidence ────────────────────────────
+
+export function createSemanticGeometryAlignmentReceiptV1(binding, input = {}) {
+  verifyOfficialCompetitiveMapSemanticGeometryBindingV1(binding);
+  const includeMidpoints = input.includeEdgeMidpoints !== false;
+  const samples = [];
+  const push = (region, sampleKind, ordinal, point) => {
+    const artPixel = normalizedToArtPixelV1(point, binding);
+    const inches = normalizedToInchesV1(point, binding);
+    const roundtripPixel = artPixelToNormalizedV1(artPixel, binding);
+    const roundtripInches = inchesToNormalizedV1(inches, binding);
+    samples.push({ regionId: region.regionId, semanticClass: region.semanticClass,
+      sampleKind, ordinal, normalized: { x: point.x, y: point.y },
+      artPixel, inches,
+      roundtripErrorNormalized: fixed(Math.max(
+        Math.abs(roundtripPixel.x - point.x), Math.abs(roundtripPixel.y - point.y),
+        Math.abs(roundtripInches.x - point.x),
+        Math.abs(roundtripInches.y - point.y))) });
+  };
+  const regionSummaries = binding.regions.map((region) => {
+    let ordinal = 0;
+    const paths = region.geometry.kind === "polygon"
+      ? region.geometry.rings : [region.geometry.path];
+    for (const path of paths) {
+      const edgeCount = region.geometry.kind === "polygon"
+        ? path.length : path.length - 1;
+      for (let index = 0; index < path.length; index += 1) {
+        ordinal += 1;
+        push(region, "vertex", ordinal, path[index]);
+        if (includeMidpoints && index < edgeCount) {
+          const next = path[(index + 1) % path.length];
+          ordinal += 1;
+          push(region, "edge_midpoint", ordinal,
+            { x: fixed((path[index].x + next.x) / 2),
+              y: fixed((path[index].y + next.y) / 2) });
+        }
+      }
+    }
+    const outer = region.geometry.kind === "polygon"
+      ? region.geometry.rings[0] : region.geometry.path;
+    return { regionId: region.regionId, semanticClass: region.semanticClass,
+      kind: region.geometry.kind,
+      vertexCount: region.geometry.kind === "polygon"
+        ? region.geometry.rings.reduce((sum, ring) => sum + ring.length, 0)
+        : region.geometry.path.length,
+      ringCount: region.geometry.kind === "polygon"
+        ? region.geometry.rings.length : 0,
+      boundsNormalized: ringBounds(outer),
+      areaSquareInches: semanticRegionAreaSquareInchesV1(region, binding),
+      sampleCount: samples.filter((entry) => (
+        entry.regionId === region.regionId)).length };
+  });
+  const pixelOutOfBounds = samples.filter((entry) => (
+    entry.artPixel.x < -TOLERANCE
+      || entry.artPixel.x > binding.art.pixelSize.width + TOLERANCE
+      || entry.artPixel.y < -TOLERANCE
+      || entry.artPixel.y > binding.art.pixelSize.height + TOLERANCE));
+  const maxRoundtrip = Math.max(...samples.map((entry) => (
+    entry.roundtripErrorNormalized)));
+  const body = {
+    schema: OFFICIAL_COMPETITIVE_MAP_SEMANTIC_ALIGNMENT_RECEIPT_V1_SCHEMA,
+    version: "1.0.0",
+    seedId: binding.seedId,
+    bindingHash: binding.bindingHash,
+    geometryHash: binding.geometryHash,
+    transform: clone(binding.transform),
+    artAssetPath: binding.art.assetPath,
+    artPixelSize: clone(binding.art.pixelSize),
+    contourToleranceNormalized: binding.review.contourToleranceNormalized,
+    sampleCount: samples.length,
+    samples,
+    regionSummaries,
+    totalsByClass: Object.fromEntries(SEMANTIC_TERRAIN_CLASSES_V1.map((klass) => [
+      klass, {
+        regions: regionSummaries.filter((entry) => entry.semanticClass === klass).length,
+        areaSquareInches: fixed(regionSummaries.filter((entry) => (
+          entry.semanticClass === klass)).reduce((sum, entry) => (
+          sum + entry.areaSquareInches), 0)),
+      },
+    ])),
+    maxRoundtripErrorNormalized: maxRoundtrip,
+    allSamplePixelsInsideArt: pixelOutOfBounds.length === 0,
+    demonstratesNormalizedPixelInchMapping: pixelOutOfBounds.length === 0
+      && maxRoundtrip <= 0.01,
+    ambiguities: [...binding.review.ambiguities],
+    runtimePixelInferenceUsed: false,
+    rulesAuthority: false,
+    trainingTruth: false,
+  };
+  return deepFreeze({ ...body,
+    receiptHash: hashStarcraftTmgClientContract(body) });
+}
