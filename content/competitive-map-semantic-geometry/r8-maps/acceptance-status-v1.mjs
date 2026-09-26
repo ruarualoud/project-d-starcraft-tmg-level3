@@ -208,7 +208,7 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
     "seedId": "sc1_match_point_1_4_v1",
     "corpus": "r8-4",
     "status": "preview_passed_with_advisories",
-    "bindingHash": "8b5899fccae1acef389f387ffcfe1e9079a7c9148a617fae50c9462b7c6ab08f",
+    "bindingHash": "1a37d504aef46482b24d69830d228a187516265ff50096d004d5fc4d50eba073",
     "hardFails": [],
     "symmetricAbsence": [],
     "advisoryOut": [

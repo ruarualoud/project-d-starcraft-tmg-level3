@@ -49,6 +49,18 @@ const DIAGNOSTIC_OUTPUT = path.join(ROOT,
   "build/ticket-24-slice-254r8-14-semantic-task-coverage-v1/reachability-diagnostic.json");
 const MARKER_DIAGNOSTIC_OUTPUT = path.join(ROOT,
   "build/ticket-24-slice-254r8-14-semantic-task-coverage-v1/marker-diagnostic.json");
+const CANDIDATE_MAP = process.argv.find((argument) => (
+  argument.startsWith("--candidate-map=")))?.slice("--candidate-map=".length)
+  || null;
+const CHECK_REGISTERED_BINDING = process.argv.includes(
+  "--check-registered-binding");
+const CANDIDATE_OUTPUT = CANDIDATE_MAP ? path.join(ROOT,
+  `build/ticket-24-slice-254r8-14-semantic-task-coverage-v1/${CANDIDATE_MAP}-candidate-retest.json`)
+  : null;
+assert.ok(!CANDIDATE_MAP || /^[a-z0-9-]+$/u.test(CANDIDATE_MAP),
+  "candidate map slug invalid");
+assert.ok(!CANDIDATE_MAP || !(REACHABILITY_ONLY || MARKER_ONLY),
+  "candidate retest and prior-failure filters are mutually exclusive");
 const CONTENT_DIRS = { poc: "content/competitive-map-semantic-geometry/r8-poc",
   "r8-4": "content/competitive-map-semantic-geometry/r8-maps" };
 const SNAP_LIMIT = { "blue-storm": 4.5 };
@@ -100,6 +112,7 @@ async function main() {
   const missionRows = [];
 
   for (const [slug, entry] of Object.entries(R8_MAP_ACCEPTANCE_STATUS_V1)) {
+    if (CANDIDATE_MAP && slug !== CANDIDATE_MAP) continue;
     const scale = seedById.get(entry.seedId)?.recommendedEngagementScale;
     assert.ok(scale, `${slug}: recommended scale`);
     const module_ = await import(bindingModulePath(entry.corpus, slug));
@@ -108,8 +121,10 @@ async function main() {
     assert.ok(exportKey, `${slug}: binding export`);
     const binding = createOfficialCompetitiveMapSemanticGeometryBindingV1(
       module_[exportKey]);
-    assert.equal(binding.bindingHash, entry.bindingHash,
-      `${slug}: current registry binding`);
+    if (!CANDIDATE_MAP || CHECK_REGISTERED_BINDING) {
+      assert.equal(binding.bindingHash, entry.bindingHash,
+        `${slug}: current registry binding`);
+    }
     const map = { slug, seedId: entry.seedId, scale,
       semanticBindingHash: binding.bindingHash,
       deploymentCount: 0, geometryPassed: 0, geometryFailed: 0 };
@@ -270,23 +285,29 @@ async function main() {
     geometryRejected: deploymentRows.filter((row) => (
       row.status === "semantic_geometry_rejected")).length,
     missionDeploymentRows: missionRows.length };
-  assert.equal(counts.maps, 20);
-  assert.equal(counts.officialScaleMaps, 15);
-  assert.equal(counts.grandPreviewOnlyMaps, 5);
-  assert.equal(counts.deploymentGeometryAudits, REACHABILITY_ONLY ? 7
+  assert.equal(counts.maps, CANDIDATE_MAP ? 1 : 20);
+  assert.equal(counts.officialScaleMaps, CANDIDATE_MAP ? 1 : 15);
+  assert.equal(counts.grandPreviewOnlyMaps, CANDIDATE_MAP ? 0 : 5);
+  assert.equal(counts.deploymentGeometryAudits, CANDIDATE_MAP ? 5
+    : REACHABILITY_ONLY ? 7
     : MARKER_ONLY ? 21 : 75);
-  assert.equal(counts.missionDeploymentRows, REACHABILITY_ONLY ? 35
+  assert.equal(counts.missionDeploymentRows, CANDIDATE_MAP ? 25
+    : REACHABILITY_ONLY ? 35
     : MARKER_ONLY ? 105 : 375);
   const body = { schema: REACHABILITY_ONLY
       ? "ticket24_slice254r8_14_reachability_diagnostic_v1"
       : MARKER_ONLY
         ? "ticket24_slice254r8_14_marker_diagnostic_v1"
+      : CANDIDATE_MAP
+        ? "ticket24_slice254r8_14_single_map_candidate_retest_v1"
       : "ticket24_slice254r8_14_semantic_task_coverage_v1",
     sourceRefreshPerformed: false, trainingTruth: false,
     scope: REACHABILITY_ONLY
       ? "frozen_prior_reachability_failures_only"
       : MARKER_ONLY
         ? "frozen_prior_marker_overlap_failures_only"
+      : CANDIDATE_MAP
+        ? "unpromoted_single_map_candidate_vs_frozen_official_task_geometry"
       : "current_semantic_binding_vs_frozen_official_task_geometry",
     warning: "Geometry certification is not all-mission Room execution or visual acceptance.",
     sourceHashes: { draftBundleHash: draftBundle.bundleHash,
@@ -294,7 +315,8 @@ async function main() {
     maps, deploymentRows, missionRows, counts };
   const report = { ...body, reportHash: hashStarcraftTmgContract(body) };
   const output = REACHABILITY_ONLY ? DIAGNOSTIC_OUTPUT
-    : MARKER_ONLY ? MARKER_DIAGNOSTIC_OUTPUT : OUTPUT;
+    : MARKER_ONLY ? MARKER_DIAGNOSTIC_OUTPUT
+      : CANDIDATE_MAP ? CANDIDATE_OUTPUT : OUTPUT;
   await mkdir(path.dirname(output), { recursive: true });
   await writeFile(output, `${JSON.stringify(report, null, 2)}\n`);
   console.log(JSON.stringify({ output, counts,
