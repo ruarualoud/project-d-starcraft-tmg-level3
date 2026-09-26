@@ -22,6 +22,8 @@ import { compileOfficialCompetitiveMapTwoLayerV1 } from
   "../packages/product-composition/official-competitive-map-two-layer-compiler-v1.mjs";
 import { createOfficialCompetitiveMapSemanticGeometryBindingV1 } from
   "../packages/product-composition/official-competitive-map-semantic-geometry-v1.mjs";
+import { compileOfficialCompetitiveMapSemanticRulesGeometryV1 } from
+  "../packages/product-composition/official-competitive-map-semantic-rules-adapter-v1.mjs";
 import { certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1 } from
   "../packages/product-composition/official-competitive-map-semantic-room-freeze-v1.mjs";
 import { createOfficialMissionDeploymentDraftDataBundleV1 } from
@@ -40,8 +42,13 @@ const SOURCE_ROOT = path.resolve(process.argv[2] || ROOT);
 const OUTPUT = path.join(ROOT,
   "build/ticket-24-slice-254r8-14-semantic-task-coverage-v1/report.json");
 const REACHABILITY_ONLY = process.argv.includes("--reachability-failures-only");
+const MARKER_ONLY = process.argv.includes("--marker-failures-only");
+assert.ok(!(REACHABILITY_ONLY && MARKER_ONLY),
+  "diagnostic filters are mutually exclusive");
 const DIAGNOSTIC_OUTPUT = path.join(ROOT,
   "build/ticket-24-slice-254r8-14-semantic-task-coverage-v1/reachability-diagnostic.json");
+const MARKER_DIAGNOSTIC_OUTPUT = path.join(ROOT,
+  "build/ticket-24-slice-254r8-14-semantic-task-coverage-v1/marker-diagnostic.json");
 const CONTENT_DIRS = { poc: "content/competitive-map-semantic-geometry/r8-poc",
   "r8-4": "content/competitive-map-semantic-geometry/r8-maps" };
 const SNAP_LIMIT = { "blue-storm": 4.5 };
@@ -58,16 +65,26 @@ function bindingModulePath(corpus, slug) {
 
 async function main() {
   let reachabilityFailures = null;
-  if (REACHABILITY_ONLY) {
+  let markerFailures = null;
+  if (REACHABILITY_ONLY || MARKER_ONLY) {
     const baseline = JSON.parse(await readFile(OUTPUT, "utf8"));
     const { reportHash, ...body } = baseline;
     assert.equal(reportHash, hashStarcraftTmgContract(body),
       "previous all-deployment audit must be intact");
-    reachabilityFailures = new Set(baseline.deploymentRows.filter((row) => (
-      row.error?.startsWith("SEMANTIC_RULES_REACHABILITY_FAILED:")))
-      .map((row) => `${row.slug}:${row.deploymentRecordKey}`));
-    assert.equal(reachabilityFailures.size, 7,
-      "frozen reachability failure denominator");
+    if (REACHABILITY_ONLY) {
+      reachabilityFailures = new Set(baseline.deploymentRows.filter((row) => (
+        row.error?.startsWith("SEMANTIC_RULES_REACHABILITY_FAILED:")))
+        .map((row) => `${row.slug}:${row.deploymentRecordKey}`));
+      assert.equal(reachabilityFailures.size, 7,
+        "frozen reachability failure denominator");
+    } else {
+      markerFailures = new Set(baseline.deploymentRows.filter((row) => (
+        row.error?.startsWith(
+          "DEPLOYMENT_GEOMETRY_MISSION_MARKER_IMPASSABLE_OVERLAP:")))
+        .map((row) => `${row.slug}:${row.deploymentRecordKey}`));
+      assert.equal(markerFailures.size, 21,
+        "frozen marker failure denominator");
+    }
   }
   const source = await loadOfficialDevelopmentTrancheSourceLockFixtureV1({
     root: SOURCE_ROOT });
@@ -109,9 +126,12 @@ async function main() {
     assert.equal(missions.length, 5, `${scale}: mission denominator`);
     const compilation = compileOfficialCompetitiveMapTwoLayerV1({
       adapterCatalogue: catalogue, seedId: entry.seedId });
+    let diagnosticGeometry = null;
 
     for (const deployment of deployments) {
       if (reachabilityFailures && !reachabilityFailures.has(
+        `${slug}:${deployment.recordKey}`)) continue;
+      if (markerFailures && !markerFailures.has(
         `${slug}:${deployment.recordKey}`)) continue;
       const row = { slug, scale, seedId: entry.seedId,
         semanticBindingHash: binding.bindingHash,
@@ -119,13 +139,14 @@ async function main() {
         deploymentName: deployment.name, status: "unverified" };
       map.deploymentCount += 1;
       const portalDiagnostics = [];
+      let geometryBinding = null;
       try {
         // The official mission card changes scoring, not deployment marker
         // geometry. Pick one frozen mission to derive the Rules binding,
         // then bind all five mission cards to this explicit geometry result.
         const draft = completeOfficialRoomDraftV1(draftBundle,
           missions[0].recordKey, deployment.recordKey, scale);
-        const geometryBinding = createOfficialDeploymentGeometryBindingV1({
+        geometryBinding = createOfficialDeploymentGeometryBindingV1({
           deploymentGeometryDataBundle: geometryBundle,
           missionDeploymentDraftDataBundle: draftBundle,
           missionDeploymentDraftState: draft });
@@ -161,6 +182,40 @@ async function main() {
       } catch (error) {
         row.status = "semantic_geometry_rejected";
         row.error = String(error?.message || error);
+        if (MARKER_ONLY && geometryBinding
+          && row.error.startsWith(
+            "DEPLOYMENT_GEOMETRY_MISSION_MARKER_IMPASSABLE_OVERLAP:")) {
+          diagnosticGeometry ||= compileOfficialCompetitiveMapSemanticRulesGeometryV1({
+            binding });
+          const number = Number(row.error.split(":")[1]);
+          const marker = geometryBinding.markerTargets.find((target) => (
+            Number(target.number) === number));
+          assert.ok(marker, "failed official marker must exist");
+          const { x, y } = marker.coordinate;
+          const xMilli = Math.round(x * 1000);
+          const yMilli = Math.round(y * 1000);
+          const supports = diagnosticGeometry.regions.flatMap((region) => (
+            region.footprintCells.filter((cell) => (
+              xMilli >= cell.minXMilliInches
+              && xMilli <= cell.maxXMilliInches
+              && yMilli >= cell.minYMilliInches
+              && yMilli <= cell.maxYMilliInches)).map((cell) => ({
+                regionId: region.regionId,
+                semanticClass: region.semanticClass,
+                terrainKind: region.rulesClassification.terrainKind,
+                cell,
+              }))));
+          row.failureDiagnostics = { markerNumber: number,
+            officialCoordinateInches: { x, y },
+            normalizedCoordinate: { x: x / binding.battlefield.widthInches * 1000,
+              y: y / binding.battlefield.heightInches * 1000 },
+            artPixel: { x: x / binding.battlefield.widthInches
+              * binding.art.pixelSize.width,
+            y: (1 - y / binding.battlefield.heightInches)
+              * binding.art.pixelSize.height },
+            overlappingSemanticCells: supports,
+            artAssetPath: binding.art.assetPath };
+        }
         if (REACHABILITY_ONLY && error?.reachabilityAudit) {
           const audit = error.reachabilityAudit;
           row.failureDiagnostics = {
@@ -218,21 +273,28 @@ async function main() {
   assert.equal(counts.maps, 20);
   assert.equal(counts.officialScaleMaps, 15);
   assert.equal(counts.grandPreviewOnlyMaps, 5);
-  assert.equal(counts.deploymentGeometryAudits, REACHABILITY_ONLY ? 7 : 75);
-  assert.equal(counts.missionDeploymentRows, REACHABILITY_ONLY ? 35 : 375);
+  assert.equal(counts.deploymentGeometryAudits, REACHABILITY_ONLY ? 7
+    : MARKER_ONLY ? 21 : 75);
+  assert.equal(counts.missionDeploymentRows, REACHABILITY_ONLY ? 35
+    : MARKER_ONLY ? 105 : 375);
   const body = { schema: REACHABILITY_ONLY
       ? "ticket24_slice254r8_14_reachability_diagnostic_v1"
+      : MARKER_ONLY
+        ? "ticket24_slice254r8_14_marker_diagnostic_v1"
       : "ticket24_slice254r8_14_semantic_task_coverage_v1",
     sourceRefreshPerformed: false, trainingTruth: false,
     scope: REACHABILITY_ONLY
       ? "frozen_prior_reachability_failures_only"
+      : MARKER_ONLY
+        ? "frozen_prior_marker_overlap_failures_only"
       : "current_semantic_binding_vs_frozen_official_task_geometry",
     warning: "Geometry certification is not all-mission Room execution or visual acceptance.",
     sourceHashes: { draftBundleHash: draftBundle.bundleHash,
       geometryBundleHash: geometryBundle.bundleHash },
     maps, deploymentRows, missionRows, counts };
   const report = { ...body, reportHash: hashStarcraftTmgContract(body) };
-  const output = REACHABILITY_ONLY ? DIAGNOSTIC_OUTPUT : OUTPUT;
+  const output = REACHABILITY_ONLY ? DIAGNOSTIC_OUTPUT
+    : MARKER_ONLY ? MARKER_DIAGNOSTIC_OUTPUT : OUTPUT;
   await mkdir(path.dirname(output), { recursive: true });
   await writeFile(output, `${JSON.stringify(report, null, 2)}\n`);
   console.log(JSON.stringify({ output, counts,
