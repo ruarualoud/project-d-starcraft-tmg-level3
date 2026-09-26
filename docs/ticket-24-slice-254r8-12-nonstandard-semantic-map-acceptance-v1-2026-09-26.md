@@ -123,6 +123,59 @@
 预存脏文件原样保留;历史已通过门禁不重跑;只让 Critical/High 阻塞,
 Medium 记录;三轮不收敛即停止报告。
 
-## 结果(收口时补全)
+## 结果(收口,2026-09-26)
 
-(待实施)
+**合同修正(用户裁定 2026-09-26)**:旧"五底盘外接圆/原地转弯全入场"矩阵
+(`everyBaseEntersBothSides`)只是逐底盘**诊断**,不是所有地图硬门。真正硬门:
+规则 Size 4.6 通行、**选定阵容**真实底盘合法入场两侧并可达全部官方任务点、
+公平性 0 非对称硬失败;用户明确不要求所有底盘全连通。已落地:语义地形证书
+政策 v2(硬腿 = 每侧至少一种现役底盘可入场 + 每个必需目标至少一种底盘可达 +
+至少一种底盘连通两侧;五底盘矩阵如实记录为诊断,永不强迫);v1 证书保留其更
+严格记录并可继续验证。提交 `81de9f1`。
+
+**XelNaga Caverns(art-true v2,登记 737628f5)**:SE 水岸拓水支**三轮不收敛,
+用户裁定停止**;生成器脚本原样保留为失败证据,不得再为该诊断指标修图或扩大
+水岸。修正后硬门诊断(`build/ticket-24-slice-254r8-12-xelnaga-hard-gate-diagnostic-v1/`):
+旧合同 fail-closed `SEMANTIC_RULES_REACHABILITY_FAILED` 留证;选定
+Skirmish-500 阵容真实底盘(round_32mm,从真实启动房间实测)两侧入场 + 3 个
+官方任务点全可达;任务点不在 impassable;公平 0 硬失败 →
+**无真实硬失败,矩阵记 Medium**(round_80mm / rectangle_40x100mm 红方入场
+见证 0,如实诊断)。
+
+**S2 — Skirmish 6 图正式准出:6/6 通过**(提交 `ac9ed9d`,门禁 8/8,
+reportHash `9f250d98…9e02297`)。每图:真实 Skirmish-500 工厂 semanticTerrain
+启动(政策 v2 冻结)→ 3/3 官方 CHAR PLAINS 任务点官方坐标零迁移放置 → 修正
+政策硬腿全 true → 选定阵容 round_32mm 两侧入场 + 全目标可达 → 核上下文验收
+(真实启动状态全件)→ 房间持久化(一次性 sqlite)+ Agent 房间背书空间查询
+ok → 执行器闭环地面→高地真实 Apply(destination 爬的正是 v4 迁位的
+ramp_mesa_sw)→ 公平 0 硬失败 → 3 张命名截图 ×6(18 张,bindingHash 双侧
+一致,390 无溢出)。回归对照:默认启动 receiptHash 钉定 `55d2e5136e4f…`
+逐位一致。五底盘矩阵诊断:xelnaga false(其余 5 图 true);严格全连通如实
+记录不强迫。过程中三处接线缺陷各修复一次即收敛:match runtime 增量接纳
+Skirmish 房间形态(Standard 路径逐字节不变)、数据接线审计接受 Skirmish 工厂
+的 `officialGameplayDataBundle` 键、坡道探针移植 R8-11 修复版算法(旧探针
+milli/inch 双重换算使全部落点出界;有界全闸门搜索一次通过)。
+
+**Destination v4**(提交 `653834b`):ramp_mesa_sw 迁位至美术可见的东北角
+走道臂,美术像素零改动;登记钉定 v4(e17223ec);生成器修复 binding 哈希与
+成稿一致性;工厂启动政策三元组 true、任务点零迁移、公平 0 硬失败。
+
+**S3 — Grand Offensive 5 图:官方数据阻塞核实完成**(提交 `ca7701b`,门禁
+7/7,reportHash `1a283c8b…973833d7b`)。现行官方卡束复核:
+`unsupportedCurrentDraftEngagementScales` 含 Grand Offensive(0 任务卡、
+0 部署卡),兼容矩阵 `grandFormalTaskRoomsBlockedUntilOfficialGeometry: true`
+(grandPreviewOnlyMaps = 5)。每图:登记钉定 + 编译 + overlay +
+map_topology_preview 官方可达性审计(现行官方数据对该尺度唯一适用层级,修正
+政策腿 true;shakuras-plateau / whirlwind 五底盘诊断如实 false)+ 公平 0 硬
+失败 + 3 张命名截图 ×5(15 张,bindingHash 一致)。与 Skirmish 相同工厂入参
+实测启动,5/5 fail-closed `SKIRMISH_500_ROOM_COMPETITIVE_MAP_SCALE_MISMATCH`
+——阻塞在官方数据层而非接线缺陷。**High 阻塞(外部条件)**:Grand Offensive
+正式任务房间须待官方 Grand Offensive 任务/部署卡进入数据束,需用户明示的官方
+源刷新指令;本片未伪造任务点、未硬套其他尺度任务、未新建卡数据。
+
+**通用不变量**:0 Provider、0 网络、0 凭据、0 Rules 原子/官方数据修改;
+trainingTruth 全 false;预存脏文件
+`scripts/verify-ticket-24-slice-254r7-map-gallery-browser-v1.mjs` 原样保留未
+入库;历史已通过门禁(R8-11 及之前)未重跑;仅 Critical/High 阻塞(GO 官方
+数据阻塞为唯一 High,外部条件),Medium 均记录;三轮不收敛即停(XelNaga 拓水
+支已按此停止)。

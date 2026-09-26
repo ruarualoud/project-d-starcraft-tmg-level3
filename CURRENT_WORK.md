@@ -499,3 +499,41 @@ synthesis indexes later evidence without rerunning unrelated passed gates.
   produce a real Chinese companion BYOK acceptance and visual/report evidence;
   Ticket 27 / Slices 269–270 must produce a real 2000-point model-generated
   RosterPlan, Rules legality receipt and immutable pregame laboratory report.
+# 2026-09-26 — Ticket 24 / Slice 254-R8-12 closure (11 non-Standard maps)
+
+- Contract correction (user ruling): the legacy five-chassis
+  circumscribed-circle entry matrix is a per-chassis diagnostic, not a map
+  hard gate. Semantic terrain certificate policy v2 hard legs: every side
+  enterable by at least one current base, every required target reachable by
+  at least one current base, opposing sides connected by at least one current
+  base; roster-level entry/marker checks run in the acceptance gate. Legacy
+  v1 certificates keep their stricter truth. Commit `81de9f1`.
+- XelNaga Caverns SE-shoreline water-recession branch STOPPED after three
+  non-converging rounds (user ruling); the generator is preserved unrun as
+  failure evidence. Under the corrected contract the registered art-true v2
+  has NO real hard failure: the selected Skirmish-500 roster's round_32mm
+  chassis enters both CHAR PLAINS edges and reaches all three official
+  markers; fairness 0 hard fails; the five-chassis matrix is recorded
+  Medium (round_80mm / rectangle_40x100mm red-entry witnesses 0).
+- S2: 6/6 Skirmish maps formally accepted (gate 8/8, commit `ac9ed9d`) —
+  real Skirmish-500 semantic-room boots (policy v2), 3/3 official markers
+  zero-migration, kernel context acceptance, room persistence + Agent
+  room-backed query, executor closed-loop ramp climbs (destination via its
+  relocated ramp_mesa_sw), fairness 0 hard fails, 18 screenshots with
+  bindingHash parity; default-route receiptHash regression pinned
+  (`55d2e5136e4f…`). Enablers fixed once each: match runtime admits the
+  Skirmish room shape additively (Standard path byte-identical), the
+  data-wiring audit accepts the Skirmish gameplay-bundle key, and the ramp
+  probe uses the proven R8-11 repair algorithm (the naive probe's
+  milli/inch double-conversion had put every landing off-board).
+- Destination v4 ramp relocation registered and factory-validated; the
+  generator now hashes the exact written artifact. Commit `653834b`.
+- S3: Grand Offensive 5 maps — official-data blocker verified (gate 7/7,
+  commit `ca7701b`): 0 Grand Offensive mission/deployment cards in the
+  current official bundles; preview-authority audits, fairness 0 hard fails
+  and 15 screenshots certified; every formal boot fails closed
+  `SKIRMISH_500_ROOM_COMPETITIVE_MAP_SCALE_MISMATCH`. The High blocker is
+  external: formal Grand Offensive task rooms wait for official cards via
+  an explicit user source-refresh command. No task geometry was fabricated.
+- 0 Provider calls, no network, no credentials; pre-existing r7 gallery
+  dirty file preserved unstaged; R8-11 and earlier passed gates not rerun.
