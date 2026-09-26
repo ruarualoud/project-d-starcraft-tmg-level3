@@ -1,9 +1,11 @@
-# Ticket 27 / Slice 272 — 新鲜写表验收:线缆修复已证绿,付费通道三次尝试用尽,High 阻塞报告
+# Ticket 27 / Slice 272 — 新鲜写表验收:第 4 次付费尝试全线缆绿但草稿欠花费收口,runtime 1.4.1 预算反馈已证绿,待第 5 次授权
 
 日期:2026-09-26(文件名沿用 manifest 允许清单中的 2026-09-23 路径,保证范围审计
 `scope.*` 检查持续通过)。状态:**High 阻塞 —— 新鲜 2000/2000 正式预算达标生成
-尚未达成;三次 bounded 付费尝试(上限 3/3)已全部用尽,第 4 次需要项目所有者
-显式再授权。** trainingTruth:false 贯穿全部证据。
+尚未达成;第 4 次 bounded 付费尝试(所有者显式再授权)三轮线缆全绿但模型算术
+欠花费(1,100/2,000)诚实 draft 收口;runtime 1.4.1 类型化预算下限反馈迭代已
+离线红→绿修复并经真实候选形状复现佐证,第 5 次尝试需再次显式授权。**
+trainingTruth:false 贯穿全部证据。
 
 ## 一、断点恢复:遗留门禁 PID 33753 的判定(只读,未重复启动)
 
@@ -176,3 +178,93 @@
    重放恢复/导出/移动端)与最终 Web 验收;不以旧回放冒充新鲜生成。
 4. 尝试 2 的未知用量保守预留继续保持;已记录合计维持 5 次物理调用 /
    97,162 units / ¥0.188326(本轮 0 增量)。
+
+## 七、2026-09-26 所有者指示恢复:第 4 次 bounded 付费尝试(全线缆绿)+ runtime 1.4.1 预算反馈修复
+
+项目所有者显式指示诊断并完成阻塞工作,授权**一次**新的 bounded DeepSeek
+Flash 生产尝试(在已报 3/3 之后的新一轮所有者指示恢复,不重置历史账目;
+无自动重试、无未知 POST 盲重发)。
+
+### 尝试 4 全账(本轮唯一付费尝试)
+
+- 付费前:无密钥连通性探测 `POST /responses`(空体)401 / 1.86s(TCP
+  0.95s)端点可达;显式删除 paid-attempt-lock 作为本轮再授权。
+- **三轮全部 200 且直接线缆有效**:合同集 v1.5.1 + 注册表 1.2.0 下
+  `portNormalization: null`、`responseNormalization.kind: none` × 3 ——
+  尝试 3 的 `rationaleTextNote` 漂移类**未再出现**(本轮同时在
+  LIVE_INSTRUCTIONS 加入了文档建议 (b) 的 *Note 后缀禁发澄清)。
+- 用量:3 次物理调用 / **54,230 reported units** / **¥0.116242**
+  (pricing-v2 快照估算;round 1: 28,620 / round 2: 8,428(缓存命中 512)/
+  round 3: 17,182(缓存命中 512));无未知用量;物理上限 4 未触及。
+- 累计已记录:**8 次物理调用 / 151,392 units / ¥0.304568**,外加尝试 2 的
+  一笔未知用量保守预留;未触及任何 ¥100 阈值。
+- 凭证卫生:Keychain→隔离 Worker,父进程字节归零验证,finally detach,
+  `detached:true`;原始凭证从未打印/落盘/入参。
+
+### 失败形态(非线缆、非传输):真实预算欠花费草稿收口
+
+计划新鲜生成完成,但按正式预算合同**诚实收口为 draft**:
+`unmet_severe_underspend`,mineralSpent **1,100/2,000**(55%,下限 90%),
+瓦斯 185/200 合规。三个提案命名为 `…-2000` 且模型在 rationale 中自称"贴近
+上限",实际 Rules 端口核定 A=1,100、B=1,190(均合法但严重欠花费)、
+C=ARMY_VESPENE_BUDGET_EXCEEDED(210>200,非法);比较轮诚实回显
+`budgetFloorCandidateAvailable:false` 并明文承认 900 矿物残留是草稿收口级
+欠花费(S272.2 合同按设计 fail-closed,未把草稿谎报为成功)。
+
+### 离线诊断
+
+- 请求已携带 Rules 菜单的完整价格(`mineralCost` /
+  `mineralCostByComposition`),属**模型侧成本算术失败**,非缺数据、非
+  schema、非传输。
+- 工程缺口:提案循环只在"零合法提案"时重试;全部合法但严重欠花费时直接
+  进入比较轮,没有把 Rules 核定的利用率反馈给模型改一遍的机制。
+
+### 修复(runtime 1.4.1,离线红→绿,0 调用 / ¥0)
+
+1. `roster-strategist-runtime-v1.mjs` 1.4.0 → **1.4.1**:提案循环在"无合法
+   提案"之外新增**类型化预算下限反馈迭代** —— 当所有合法候选均严重欠花费
+   且仍有提案轮次(default maxProposalRounds=2,恰在物理上限 4 = 1 基础 +
+   2 提案 + 1 比较之内),把本轮每个欠花费合法候选的 Rules 核定数字
+   (mineralSpent/mineralBudget/utilizationBasisPoints/9000bp 下限/贴近上限
+   豁免阈值/lost 处置)作为 `budget_floor_unmet_severe_underspend` 反馈随
+   既有 proposal-feedback 密封节点返回,请模型修订;宿主永不发明/填补/填充
+   阵容内容。仍欠花费则照旧 draft 收口(有界,fail-closed)。
+2. 同循环修复**重复候选去重**(byte-identical 重提沿用既有 Rules 核定行,
+   记入 trace 但不重复入列),闭合反馈/重试轮重复提案导致的比较构造
+   `at_least_two_distinct_candidates_required` 崩溃类(红→绿途中实测暴露)。
+3. 提案轮 formal-budget-contract 节点新增 `utilizationFloorMinerals`
+   (2,000→1,800)并要求模型按菜单价逐项算出总额写入 rationaleText;
+   descriptor 公布 `severeUnderspendProposalsReturnedWithTypedBudgetFloor
+   Feedback` 能力位。
+4. **聚焦门禁** `--s272-budget-floor-feedback-only`(7 项检查,真实 Rules
+   菜单/端口/实验室,0 调用):场景 1 用尝试 4 真实付费候选形状(1,100 /
+   1,190 / 瓦斯超限)复现 —— **红**(1.4.0 只跑 1 轮提案,
+   `ROSTER_STRATEGIST_SELECTION_UNKNOWN:cand-full`,日志
+   `s272-budget-feedback-gate-red.log`)→ **绿**(反馈轮携带两个
+   预算反馈条目 + 瓦斯拒绝,修订轮 2,000/2,000 贴近上限豁免收口 active);
+   场景 2 持续欠花费恰好迭代一次仍 draft(有界 fail-closed,无第三轮);
+   场景 3 首轮合规则三轮序列不变(无回归)。
+   绿日志 `s272-budget-feedback-gate-green.log`。
+5. 全流程 269-270 门禁在 runtime 1.4.1 下重跑一次(回归面:提案循环与既有
+   940/2000 重放),**run7 通过**:`ok:true`,slice269 策略家检查 **88**
+   (= run6 的 85 + 0eaaed5 交付但延迟到本次才首次在全流程执行的 3 条注册表
+   1.2.0 断言),slice270 实验室检查 21,Provider 调用 0 / ¥0;既有
+   940/2000 欠花费重放在新循环下仍 draft 收口,衰退为零。日志
+   `s272-full-gate-run7-post-budget-feedback.log`。
+
+### 证据保全(全部保留,旧尝试未动)
+
+- 尝试 4 归档:`attempt-4-budget-underspend/`(失败报告、3 张红acted 收据、
+  draft rws-e51c5835 副本、detach 状态、01–05 截图、运行日志);live-v1
+  原始目录保持原位。
+- 尝试 3 的 01–05 截图已归入 `attempt-3-wire-drift-failure/browser-evidence/`
+  (原 live-v1 文件被尝试 4 覆盖前完成归档,哈希一致)。
+- paid-attempt-lock 已随尝试 4 重建并**保持存在**:第 5 次 bounded 尝试需
+  项目所有者再次显式再授权。
+
+### 剩余条件
+
+1. 新鲜 2000/2000 正式预算达标(active/met)生成**仍未达成**。下一轮(第 5
+   次)在 runtime 1.4.1 下进行:欠花费类将自动获得一次带 Rules 核定数字的
+   反馈修订机会;成功后才补 06–16 命名截图与最终 Web 验收。
+2. 第 5 次尝试仍需所有者显式再授权(删除锁);无自动重试纪律不变。

@@ -15,14 +15,16 @@
 //     persisted, placed in an argument/env/file, or shown to the agent. The
 //     parent-side bytes are verified zeroed after attach; detachCredential
 //     runs in a finally path.
-//   - Hard maximum 4 physical Provider calls (one 3-round plan plus one
-//     spare), enforced locally BEFORE any byte is sent. No Pro fallback, no
-//     automatic retry. Stop immediately on 401/402/403, ambiguous dispatch
-//     or a missing secure attachment. One exclusive-create paid-attempt
-//     lock; a further bounded attempt (max 3 total by the convergence rule)
+//   - Hard maximum 4 physical Provider calls (foundation + up to two
+//     proposals rounds — the second is the runtime-1.4.1 typed budget-floor
+//     feedback iteration — plus comparison), enforced locally BEFORE any
+//     byte is sent. No Pro fallback, no automatic retry. Stop immediately on
+//     401/402/403, ambiguous dispatch or a missing secure attachment. One
+//     exclusive-create paid-attempt lock; a further bounded attempt (max 3
+//     total by the convergence rule)
 //     requires consciously deleting the lock as re-authorization.
-//   - The FRESH paid generation runs under runtime 1.4.0 / contract set
-//     v1.5.0 with ROSTER_FORMAL_BUDGET_CONTRACT_V1 enforced: the final plan
+//   - The FRESH paid generation runs under runtime 1.4.1 / contract set
+//     v1.5.1 with ROSTER_FORMAL_BUDGET_CONTRACT_V1 enforced: the final plan
 //     must close planStatus active with budgetAcceptance met (9/10 floor or
 //     the menu-derived near-cap exemption), Rules-legal through the Builder
 //     port and vespene within the formal cap. A 940/2000-class draft closure
@@ -346,6 +348,10 @@ const LIVE_INSTRUCTIONS = [
     + "attached schema declares: a field named in these instructions belongs "
     + "exclusively to the round whose schema declares it, and any additional "
     + "property is a hard failure.",
+  "Never attach side-band note fields: a field whose name ends in \"Note\" "
+    + "(or carries any other suffix the attached schema does not declare) is "
+    + "an additional property and a hard failure; every remark belongs inside "
+    + "the declared text fields themselves.",
   "All output is public strategy. Never emit hidden chain-of-thought, "
     + "scratchpads or private reasoning fields; the schema forbids them.",
   "Strategy must come from the supplied Skills and your own deliberation. "

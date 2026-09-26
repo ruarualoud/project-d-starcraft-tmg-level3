@@ -42,7 +42,7 @@ import {
 
 export const ROSTER_STRATEGIST_RUNTIME_MODULE =
   "packages/roster-strategist/roster-strategist-runtime-v1.mjs";
-export const ROSTER_STRATEGIST_RUNTIME_VERSION = "1.4.0";
+export const ROSTER_STRATEGIST_RUNTIME_VERSION = "1.4.1";
 export const ROSTER_STRATEGIST_DELIBERATION_SCHEMA =
   "starcraft_tmg_roster_strategist_deliberation_v1";
 export const ROSTER_STRATEGIST_DESCRIPTOR_SCHEMA =
@@ -384,6 +384,7 @@ export function createRosterStrategistRuntimeV1(input = {}) {
       vespeneWithinFormalCapRequired: true,
       activeRequiresBudgetContractMet: true,
       severeUnderspendClosesAsDraftNeverActive: true,
+      severeUnderspendProposalsReturnedWithTypedBudgetFloorFeedback: true,
       decliningCompliantCandidateFailsClosed: true,
       floorEchoesRecomputedFromRulesVerdicts: true,
       exactBudgetEqualityNeverForced: true,
@@ -1596,7 +1597,30 @@ export function createRosterStrategistRuntimeV1(input = {}) {
     let legalProposals = [];
     let proposalRound = 0;
     const proposalFeedback = [];
-    while (legalProposals.length === 0 && proposalRound < maxProposalRounds) {
+    // Formal budget floor arithmetic (runtime 1.4.1): mirrors the sealed
+    // per-candidate meetsFormalBudgetFloor recomputation exactly — Rules
+    // verdict numbers and the menu-derived near-cap threshold only, never
+    // model claims.
+    const floorNumerator =
+      ROSTER_FORMAL_BUDGET_CONTRACT_V1.mineralUtilizationFloor.numerator;
+    const floorDenominator =
+      ROSTER_FORMAL_BUDGET_CONTRACT_V1.mineralUtilizationFloor.denominator;
+    const meetsFormalFloor = (row) => (
+      row.candidate.legalityStatus === "legal"
+      && ((mineralBudget - row.verdictOrRejection.summary.mineralSpent)
+          < nearCapThresholdMinerals
+        || row.verdictOrRejection.summary.mineralSpent * floorDenominator
+          >= mineralBudget * floorNumerator));
+    // A proposals round with no Rules-legal candidate iterates with typed
+    // rejection feedback. A round whose legal candidates ALL severely
+    // underspend (the saved fresh-attempt-4 class: 1,100/2,000 and
+    // 1,190/2,000 Rules-legal candidates while the model believed them
+    // near-cap) also iterates with typed budget-floor feedback — the host
+    // returns Rules-verdict numbers only and never invents or pads roster
+    // content; the model decides the revised candidates. Bounded by
+    // maxProposalRounds; a still-underspent final set closes as draft.
+    while (!legalProposals.some(meetsFormalFloor)
+      && proposalRound < maxProposalRounds) {
       proposalRound += 1;
       const roundIndex = 1 + proposalRound;
       const proposalNodes = [
@@ -1617,6 +1641,8 @@ export function createRosterStrategistRuntimeV1(input = {}) {
           mineralBudget,
           mineralUtilizationFloor:
             ROSTER_FORMAL_BUDGET_CONTRACT_V1.mineralUtilizationFloor,
+          utilizationFloorMinerals: Math.ceil(
+            (mineralBudget * floorNumerator) / floorDenominator),
           nearCapExemptionThresholdMinerals: nearCapThresholdMinerals,
           vespeneFormalCap: Math.floor(
             (menu.vespeneLimitForBudget?.numerator ?? 0)
@@ -1625,7 +1651,13 @@ export function createRosterStrategistRuntimeV1(input = {}) {
           proposalGuidance: "propose candidates that use the budget: at "
             + "least one candidate should meet the mineral-utilization "
             + "floor or the near-cap exemption; a severe-underspend final "
-            + "selection closes as draft, never as a formal success",
+            + "selection closes as draft, never as a formal success; "
+            + "compute every candidate's exact mineral total from the "
+            + "menu's mineralCost and mineralCostByComposition values and "
+            + "state that total in its rationaleText — a legal candidate "
+            + "below utilizationFloorMinerals that is not within the "
+            + "near-cap exemption is returned with typed budget-floor "
+            + "feedback",
           toleranceDisplayTextZh:
             ROSTER_FORMAL_BUDGET_CONTRACT_V1.toleranceDisplayTextZh,
           toleranceDisplayTextEn:
@@ -1642,6 +1674,10 @@ export function createRosterStrategistRuntimeV1(input = {}) {
             referenceId: receipt.referenceId, receiptKind: receipt.receiptKind,
             status: receipt.status, receiptHash: receipt.receiptHash })),
         }),
+        // Typed feedback from the previous proposals round: Rules rejections
+        // AND (runtime 1.4.1) budget-floor entries for legal but severely
+        // underspent candidates (rejectionKind
+        // budget_floor_unmet_severe_underspend, Rules-verdict numbers only).
         sealNode("proposal-feedback", "rules_owned_army_builder_port", {
           priorRejections: clone(proposalFeedback),
         }),
@@ -1701,6 +1737,7 @@ export function createRosterStrategistRuntimeV1(input = {}) {
       proposalTrace.narrativeDisplayWarnings = proposalWarnings;
       proposalTrace.outputHash = hashStarcraftTmgContract(proposalOutput);
       proposalFeedback.length = 0;
+      const roundLegalRows = [];
       for (const proposal of proposals) {
         const candidateInput = {
           sideKey, scaleId: engagementScale, mineralBudget, factionRecordKey,
@@ -1746,9 +1783,23 @@ export function createRosterStrategistRuntimeV1(input = {}) {
           verdictOrRejection: verdict,
           proposalOrder: evaluated.length,
         });
+        // A re-proposed byte-identical candidate carries no new information:
+        // the Rules verdict is deterministic, so the earlier evaluated row
+        // stands and the duplicate is recorded in the trace but never
+        // re-listed. This preserves the comparison's distinct-candidate
+        // invariant when a retry/feedback round repeats a candidate
+        // unchanged.
+        if (evaluated.some((entry) => (
+          entry.candidate.candidateHash === row.candidate.candidateHash))) {
+          proposalTrace.duplicateCandidateHashesSkipped = [
+            ...(proposalTrace.duplicateCandidateHashesSkipped || []),
+            row.candidate.candidateHash];
+          continue;
+        }
         evaluated.push(row);
         if (legal) {
           legalProposals.push(row);
+          roundLegalRows.push(row);
         } else {
           rejections.push(verdict);
           proposalFeedback.push({
@@ -1756,6 +1807,42 @@ export function createRosterStrategistRuntimeV1(input = {}) {
             rulesErrorCode: verdict.rulesErrorCode || null,
             portErrorCode: verdict.portErrorCode || null,
             rejectionKind: verdict.rejectionKind,
+            silentRepairAttempted: false,
+          });
+        }
+      }
+      // Budget-floor feedback for the next proposals round (runtime 1.4.1):
+      // typed Rules-verdict utilization for each of THIS round's legal but
+      // severely underspent candidates, so the model revises with exact
+      // numbers in view. Emitted only when no candidate evaluated so far
+      // meets the formal floor and a proposals round remains; otherwise the
+      // loop exits and the plan closes on the evaluated set (draft when the
+      // contract is unmet). Numbers come from the Rules verdict and the
+      // sealed contract/menu — content is never invented or padded.
+      if (!legalProposals.some(meetsFormalFloor)
+        && proposalRound < maxProposalRounds) {
+        for (const row of roundLegalRows) {
+          proposalFeedback.push({
+            candidateId: row.proposal.candidateId,
+            rulesErrorCode: null,
+            portErrorCode: null,
+            rejectionKind: "budget_floor_unmet_severe_underspend",
+            mineralSpent: row.verdictOrRejection.summary.mineralSpent,
+            mineralBudget,
+            utilizationBasisPoints: Math.round(
+              (row.verdictOrRejection.summary.mineralSpent * 10_000)
+                / mineralBudget),
+            utilizationFloorBasisPoints: Math.round(
+              (floorNumerator * 10_000) / floorDenominator),
+            nearCapExemptionThresholdMinerals: nearCapThresholdMinerals,
+            unspentResourceDisposition: "lost",
+            guidance: "Rules-legal but severely underspent: unspent "
+              + "minerals are lost, so raise this candidate's mineral "
+              + "spend to the utilization floor (or within the near-cap "
+              + "exemption of the budget) using menu-listed units, "
+              + "compositions and upgrades; recompute the exact total "
+              + "from the menu's mineralCost and mineralCostByComposition "
+              + "values before proposing",
             silentRepairAttempted: false,
           });
         }

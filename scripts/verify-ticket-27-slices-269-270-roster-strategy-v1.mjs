@@ -41,6 +41,7 @@ import {
   createRosterStrategistRuntimeV1,
   createScriptedRosterDeliberationPortV1,
   ROSTER_STRATEGIST_DELIBERATION_SCHEMA,
+  ROSTER_STRATEGIST_RUNTIME_VERSION,
   verifyRosterStrategistDescriptorV1,
   verifyRosterStrategistSessionReceiptV1,
 } from "../packages/roster-strategist/roster-strategist-runtime-v1.mjs";
@@ -635,6 +636,430 @@ if (process.argv.includes("--s272-redundant-strip-forensics-only")) {
     registryVersion: ROSTER_STRATEGIST_OUTPUT_ALIAS_REGISTRY_V1.version,
     savedFailureDetail: "$.proposals[0..3].rationaleTextNote:"
       + "additional_property_forbidden",
+    providerCalls: 0,
+    paidCostCny: 0,
+    trainingTruth: false,
+  }, null, 2)}\n`);
+  process.exit(0);
+}
+
+// ----------------------------------- --s272-budget-floor-feedback-only
+// Minimal focused mode for the runtime-1.4.1 typed budget-floor feedback
+// iteration (the saved fresh-attempt-4 paid failure class: all Rules-legal
+// candidates severely underspent — 1,100/2,000 and 1,190/2,000 minerals —
+// while the model believed them near-cap, so the plan honestly closed as
+// draft/unmet_severe_underspend). 0 Provider calls. Uses the real
+// Rules-owned menu/port and laboratory (same loaders as the full gate) but
+// no battlefield replay; the full gate below is unchanged and keeps every
+// existing check. Fail-first: against the pre-1.4.1 runtime the first
+// scenario below closes draft after ONE proposals round (no feedback
+// iteration is ever requested).
+if (process.argv.includes("--s272-budget-floor-feedback-only")) {
+  const mini = { checks: 0 };
+  const miniCheck = (condition, label) => {
+    assert(condition, label);
+    mini.checks += 1;
+  };
+  const miniSource = await loadOfficialDevelopmentTrancheSourceLockFixtureV1({
+    root: FIXTURE_ROOT });
+  const miniBundle = createOfficialUnitCompositionUpgradeDataBundleV1({
+    dataset: miniSource.dataset });
+  const miniPort = createOfficialArmyBuilderQueryPortV1({
+    unitCompositionUpgradeDataBundle: miniBundle });
+  const miniAuthority = createOfficialStandardRoomInitialStateAuthorityV1({
+    dataset: miniSource.dataset, snapshot: miniSource.snapshot,
+    serverSeatPlan: [
+      { label: "player1", seatKey: "player1", roleMode: "supervisor",
+        principalType: "human" },
+      { label: "player2", seatKey: "player2", roleMode: "supervisor",
+        principalType: "human" }],
+    roomId: "ticket27-s272-budget-feedback-mini-room" });
+  const miniRulesRuntime = createOfficialCurrentProductMatchRuntimeV1({
+    dataset: miniSource.dataset,
+    state: structuredClone(miniAuthority.state) });
+  const miniMapTopologyHash = hashStarcraftTmgContract({
+    widthInches: miniAuthority.state.board.widthInches,
+    heightInches: miniAuthority.state.board.heightInches,
+    terrain: miniAuthority.state.board.terrain,
+    accessPoints: miniAuthority.state.board.accessPoints,
+    battlefieldMapManifestHash:
+      miniAuthority.compositionEvidence.battlefieldMapManifestHash });
+  const miniPack = await loadPortableFoundationalStrategyPackV2({
+    root: ROOT, manifest: packManifest });
+  const miniLab = createPregameSceneLaboratoryV1({
+    laboratoryId: "ticket27-s272-budget-feedback-mini-lab",
+    sourceState: miniAuthority.state,
+    sourceRoomRef: { roomId: "ticket27-s272-budget-feedback-mini-room",
+      stateRevision: 0 },
+    rulesRuntime: miniRulesRuntime,
+    armyBuilderPort: miniPort,
+    matchBinding: miniAuthority.matchBinding });
+  const miniStrategist = createRosterStrategistRuntimeV1({
+    armyBuilderPort: miniPort, laboratory: miniLab, strategyPack: miniPack });
+  const miniRecipe = OFFICIAL_STANDARD_2000_ROOM_RECIPES_V1.player1;
+  const miniUnitsFrom = (units) => units.map((unit) => ({
+    recordKey: unit.recordKey, compositionKind: unit.compositionKind,
+    upgrades: unit.upgradeNames.map((upgradeName) => ({ upgradeName })) }));
+  const miniSessionInput = {
+    sessionId: "ticket27-s272-budget-feedback-mini",
+    sideKey: "player1",
+    factionRecordKey: "tactical_cards:terran_armed_forces",
+    opponentFactionRecordKey: "tactical_cards:kerrigan_s_swarm",
+    engagementScale: "Standard",
+    mineralBudget: 2000,
+    missionBinding: {
+      missionRecordKey:
+        miniAuthority.compositionEvidence.selectedMissionRecordKey,
+      deploymentRecordKey:
+        miniAuthority.compositionEvidence.selectedDeploymentRecordKey,
+      mapTopologyHash: miniMapTopologyHash,
+    },
+    opponentInformationBoundary: "open_roster",
+    versionPins: {
+      sourceLockHash: miniBundle.sourceLockHash,
+      sourceSnapshotHash: miniBundle.sourceSnapshotHash,
+      normalizedDatasetHash: miniBundle.normalizedDatasetHash,
+      officialRulesVersion: miniBundle.officialRulesVersion,
+      officialUnitsVersion: miniBundle.officialUnitsVersion,
+      officialCardsVersion: miniBundle.officialCardsVersion,
+    },
+  };
+  const miniFoundation = () => ({
+    schemaVersion: ROSTER_STRATEGIST_DELIBERATION_SCHEMA,
+    roundKind: "strategy_foundation",
+    scoreRoute: {
+      routeKind: "mission_marker_control",
+      routeText: "hold own-affinity markers from round 2",
+      scheduleStatus: "declared",
+      targetVpSchedule: [{ window: "round:2", plannedCumulativeVp: 2 }],
+      fallbackRouteText: "attrition trades" },
+    scoreRouteAuthority: {
+      status: "mission_grounded",
+      authorityText: "sealed Hold Position mission-scoring authority" },
+    opponentHypotheses: [{
+      hypothesisId: "hyp-1", archetypeLabel: "zerg_early_pressure",
+      hypothesisText: "cheap units race central markers",
+      confidence: "medium",
+      expectedCounterTexts: ["swarmling marker races"],
+      ownCounterResponseIds: ["rsp-1"],
+      falsificationText: "no cheap runner deployed by round 2" }],
+    counterResponses: [{
+      responseId: "rsp-1", triggerText: "early marker pressure",
+      responseText: "hold center with Marine blocks",
+      linkedHypothesisIds: ["hyp-1"] }],
+    invalidationTriggers: [{
+      triggerId: "trg-1", observationKind: "vp_deficit",
+      triggerText: "two VP behind schedule after round 2",
+      revisionRequiredText: "re-route to attrition" }],
+    informationNeeds: [{
+      needId: "need-budget", kind: "math",
+      questionText: "exact budget fit of a 2000-mineral build",
+      toolRequest: {
+        branchIdRef: "", attackerUnitId: "", targetUnitId: "", seatKey: "",
+        intent: "", subjectUnitIds: [], targetIds: [], sampleBudget: 0,
+        mathKind: "budget_fit",
+        inputs: { mineralBudget: 2000, mineralSpent: 2000, vespeneSpent: 115,
+          vespeneLimitNumerator: 1, vespeneLimitDenominator: 10,
+          planned: [], projected: [], values: [] },
+        spec: { kind: "", lifecycleSteps: 0, phase: "", activeSideKey: "",
+          isolateToPlacedPieces: false, clearTerrain: false, placements: [] },
+        followUps: [] } }],
+  });
+  // The exact saved fresh-attempt-4 candidate shapes (public output of the
+  // paid run, draft rws-e51c5835): two Rules-legal severe underspends
+  // (1,100/2,000 and 1,190/2,000) and one Rules-illegal vespene overflow
+  // (ARMY_VESPENE_BUDGET_EXCEEDED, 210 > 200).
+  const attempt4Proposals = () => ({
+    schemaVersion: ROSTER_STRATEGIST_DELIBERATION_SCHEMA,
+    roundKind: "candidate_proposals",
+    proposals: [
+      { candidateId: "cand-a-marker-anvil",
+        tacticalCardRecordKeys: ["tactical_cards:barracks__tech_lab_",
+          "tactical_cards:factory", "tactical_cards:armory",
+          "tactical_cards:academy", "tactical_cards:supply_depot"],
+        units: [
+          { recordKey: "army_units:marine", compositionKind: "large",
+            upgrades: [{ upgradeName: "Combat Shield" },
+              { upgradeName: "Grenades - Frag" },
+              { upgradeName: "Slugthrower" }] },
+          { recordKey: "army_units:marauder", compositionKind: "large",
+            upgrades: [{ upgradeName: "Kinetic Foam" },
+              { upgradeName: "Laser Targeting Systems" },
+              { upgradeName: "Veteran of Tarsonis" }] },
+          { recordKey: "army_units:goliath", compositionKind: "small",
+            upgrades: [{ upgradeName: "Ares-Class Targeting System" },
+              { upgradeName: "Haywire Missiles" },
+              { upgradeName: "Scatter Missiles" }] },
+          { recordKey: "army_units:medic", compositionKind: "small",
+            upgrades: [{ upgradeName: "Stabilizer Medpacks" },
+              { upgradeName: "A-13 Flash Grenade Launcher" }] }],
+        rationaleText: "saved attempt-4 candidate A shape; computed mineral "
+          + "total 1100/2000 (55%) — severe underspend" },
+      { candidateId: "cand-b-marker-hammer",
+        tacticalCardRecordKeys: ["tactical_cards:barracks__proxy_",
+          "tactical_cards:barracks__tech_lab_", "tactical_cards:factory",
+          "tactical_cards:armory", "tactical_cards:academy"],
+        units: [
+          { recordKey: "army_units:marine", compositionKind: "large",
+            upgrades: [{ upgradeName: "Combat Shield" },
+              { upgradeName: "Bayonet" },
+              { upgradeName: "Grenades - Frag" },
+              { upgradeName: "Slugthrower" }] },
+          { recordKey: "army_units:marauder", compositionKind: "large",
+            upgrades: [{ upgradeName: "Kinetic Foam" },
+              { upgradeName: "Laser Targeting Systems" },
+              { upgradeName: "Veteran of Tarsonis" }] },
+          { recordKey: "army_units:goliath", compositionKind: "small",
+            upgrades: [{ upgradeName: "Ares-Class Targeting System" },
+              { upgradeName: "Haywire Missiles" },
+              { upgradeName: "Scatter Missiles" }] },
+          { recordKey: "army_units:medic", compositionKind: "small",
+            upgrades: [{ upgradeName: "Advanced Medic Facilities" },
+              { upgradeName: "Stabilizer Medpacks" },
+              { upgradeName: "A-13 Flash Grenade Launcher" }] }],
+        rationaleText: "saved attempt-4 candidate B shape; computed mineral "
+          + "total 1190/2000 (59.5%) — severe underspend" },
+      { candidateId: "cand-c-marker-command",
+        tacticalCardRecordKeys: ["tactical_cards:orbital_command",
+          "tactical_cards:barracks__tech_lab_", "tactical_cards:factory",
+          "tactical_cards:armory", "tactical_cards:academy",
+          "tactical_cards:supply_depot"],
+        units: [
+          { recordKey: "army_units:marine", compositionKind: "large",
+            upgrades: [{ upgradeName: "Combat Shield" },
+              { upgradeName: "Grenades - Frag" },
+              { upgradeName: "Slugthrower" }, { upgradeName: "AGG-12" }] },
+          { recordKey: "army_units:marauder", compositionKind: "large",
+            upgrades: [{ upgradeName: "Kinetic Foam" },
+              { upgradeName: "Laser Targeting Systems" },
+              { upgradeName: "Veteran of Tarsonis" }] },
+          { recordKey: "army_units:goliath", compositionKind: "small",
+            upgrades: [{ upgradeName: "Ares-Class Targeting System" },
+              { upgradeName: "Haywire Missiles" },
+              { upgradeName: "Scatter Missiles" }] },
+          { recordKey: "army_units:medic", compositionKind: "small",
+            upgrades: [{ upgradeName: "Stabilizer Medpacks" },
+              { upgradeName: "A-13 Flash Grenade Launcher" }] },
+          { recordKey: "army_units:jim_raynor", compositionKind: "small",
+            upgrades: [{ upgradeName: "C-14 rifle" }] }],
+        rationaleText: "saved attempt-4 candidate C shape; vespene 210 "
+          + "exceeds the formal 200 cap — Rules-illegal" }],
+  });
+  const recoveredProposals = () => ({
+    schemaVersion: ROSTER_STRATEGIST_DELIBERATION_SCHEMA,
+    roundKind: "candidate_proposals",
+    proposals: [
+      { candidateId: "cand-full",
+        tacticalCardRecordKeys: [...miniRecipe.tacticalCardRecordKeys],
+        units: miniUnitsFrom(miniRecipe.units),
+        rationaleText: "revised after budget-floor feedback: full marker "
+          + "build at exactly 2000 minerals" },
+      { candidateId: "cand-cheap-core",
+        tacticalCardRecordKeys: [...miniRecipe.tacticalCardRecordKeys],
+        units: [{ recordKey: "army_units:marine", compositionKind: "small",
+          upgrades: [] }],
+        rationaleText: "minimal alternative (160/2000)" }],
+  });
+  const recoveredComparison = () => ({
+    schemaVersion: ROSTER_STRATEGIST_DELIBERATION_SCHEMA,
+    roundKind: "comparison_selection",
+    comparison: {
+      basisTexts: ["Rules legality is mandatory",
+        "cand-full meets the formal budget contract at exactly 2000"],
+      tradeoffTexts: ["cand-a/cand-b were returned as severe underspends",
+        "cand-c is Rules-illegal (vespene cap) and discarded"],
+      selectedCandidateId: "cand-full" },
+    componentPurposes: [
+      { componentKind: "faction_card",
+        recordKey: "tactical_cards:terran_armed_forces",
+        instanceId: "player1-faction",
+        publicPurposeText: "faction anchor", scoringRole: "support" },
+      { componentKind: "unit", recordKey: "army_units:marine",
+        instanceId: "agent-unit-1",
+        publicPurposeText: "central marker holder",
+        scoringRole: "primary_scorer" },
+      { componentKind: "upgrade", recordKey: "army_units:marine",
+        instanceId: "agent-unit-1-upgrade-1",
+        publicPurposeText: "first Marine upgrade extends the block",
+        scoringRole: "counter" }],
+    deploymentConcept: {
+      deploymentConceptText: "Marines central, Goliaths flank",
+      activationOrderStatus: "declared",
+      activationOrder: [
+        { ordinal: 1, unitInstanceId: "agent-unit-1", phase: "movement" }],
+      reinforcementPolicyText: "reserve units enter round 2 at own edge",
+      threatTradeText: "trade Marine models for marker control time",
+      objectiveControlText: "hold two central markers through round 4" },
+    resourceUtilization: {
+      nearCapCandidateAvailable: true,
+      selectedCandidateNearCap: true,
+      unspentBudgetAcknowledgedLost: true,
+      budgetFloorCandidateAvailable: true,
+      selectedCandidateMeetsBudgetFloor: true,
+      retainedResourceJustificationStatus: "not_applicable",
+      retainedResourceJustificationText: "" },
+    lossResourceBudget: {
+      lossBudgetStatus: "declared",
+      plannedLossBudget: [{ resourceKind: "supply", window: "round:2",
+        plannedMaximumLoss: 4 }] },
+    publicSummaryText: "budget-compliant marker-control roster at 2000/2000",
+  });
+  const miniMock = (overrides, recorded) => createScriptedRosterDeliberationPortV1({
+    modelVersion: "scripted-mock-deepseek-flash-standin-v1",
+    promptVersion: "ticket27.roster_strategist.multi_round.v1",
+    handler: (request) => {
+      recorded?.push(JSON.parse(JSON.stringify(request)));
+      if (overrides[request.roundKind]) return overrides[request.roundKind](request);
+      if (request.roundKind === "strategy_foundation") return miniFoundation();
+      throw new Error(`unexpected round ${request.roundKind}`);
+    },
+  });
+  const feedbackNodeOf = (request) => (request.promptNodes || []).find(
+    (node) => node.nodeType === "proposal-feedback");
+
+  // Scenario 1 (the saved attempt-4 class): an all-underspend legal
+  // candidate set must trigger ONE typed budget-floor feedback iteration;
+  // the revised round then closes active with a met budget contract.
+  const scenario1Requests = [];
+  let scenario1ProposalsCalls = 0;
+  let scenario1 = null;
+  let scenario1Error = null;
+  try {
+    scenario1 = await miniStrategist.planRoster(miniSessionInput, {
+      deliberation: miniMock({
+        candidate_proposals: () => {
+          scenario1ProposalsCalls += 1;
+          return scenario1ProposalsCalls === 1
+            ? attempt4Proposals() : recoveredProposals();
+        },
+        comparison_selection: () => recoveredComparison(),
+      }, scenario1Requests) });
+  } catch (error) {
+    scenario1Error = error;
+  }
+  const scenario1RoundKinds = scenario1Requests.map((entry) => entry.roundKind);
+  miniCheck(scenario1Error === null && scenario1ProposalsCalls === 2
+    && scenario1RoundKinds.join(">") === "strategy_foundation>"
+      + "candidate_proposals>candidate_proposals>comparison_selection",
+    "the all-underspend legal candidate set must request exactly ONE "
+      + "budget-floor feedback proposals round (fail-first: the pre-1.4.1 "
+      + "runtime closes after a single proposals round — got "
+      + `${scenario1ProposalsCalls} proposals round(s), error `
+      + `${scenario1Error?.message ?? "none"})`);
+  const firstFeedback = feedbackNodeOf(scenario1Requests[1]);
+  const secondFeedback = feedbackNodeOf(scenario1Requests[2]);
+  miniCheck(firstFeedback && Array.isArray(firstFeedback.content.priorRejections)
+    && firstFeedback.content.priorRejections.length === 0
+    && secondFeedback
+    && Array.isArray(secondFeedback.content.priorRejections),
+    "the first proposals round carries empty feedback; the second carries "
+      + "the typed feedback");
+  const budgetEntries = secondFeedback.content.priorRejections.filter(
+    (entry) => entry.rejectionKind === "budget_floor_unmet_severe_underspend");
+  const vespeneRejection = secondFeedback.content.priorRejections.find(
+    (entry) => entry.candidateId === "cand-c-marker-command");
+  const budgetByCandidate = new Map(budgetEntries.map((entry) => [
+    entry.candidateId, entry]));
+  miniCheck(budgetEntries.length === 2
+    && budgetByCandidate.get("cand-a-marker-anvil")?.mineralSpent === 1100
+    && budgetByCandidate.get("cand-a-marker-anvil")?.mineralBudget === 2000
+    && budgetByCandidate.get("cand-a-marker-anvil")?.utilizationBasisPoints
+      === 5500
+    && budgetByCandidate.get("cand-b-marker-hammer")?.mineralSpent === 1190
+    && budgetByCandidate.get("cand-b-marker-hammer")?.utilizationBasisPoints
+      === 5950
+    && budgetEntries.every((entry) => (
+      entry.rulesErrorCode === null && entry.portErrorCode === null
+      && entry.utilizationFloorBasisPoints === 9000
+      && entry.nearCapExemptionThresholdMinerals === 10
+      && entry.unspentResourceDisposition === "lost"
+      && typeof entry.guidance === "string" && entry.guidance.length > 0
+      && entry.silentRepairAttempted === false))
+    && vespeneRejection?.rulesErrorCode === "ARMY_VESPENE_BUDGET_EXCEEDED"
+    && vespeneRejection?.rejectionKind === "resource_budget",
+    "the feedback must carry typed Rules-verdict budget numbers for every "
+      + "underspent legal candidate (1100/1190 of 2000, floor 9000bp, "
+      + "near-cap threshold 10) plus the unchanged vespene rejection — "
+      + "never invented or padded content");
+  miniCheck(scenario1.plan.planStatus === "active"
+    && scenario1.plan.budgetAcceptance?.status === "met_near_cap_exemption"
+    && scenario1.plan.budgetAcceptance?.mineralSpent === 2000
+    && scenario1.plan.budgetAcceptance?.mineralBudget === 2000
+    && scenario1.plan.rosterCandidate?.legalityStatus === "legal"
+    && scenario1.sessionReceipt?.budgetFloorCandidateAvailable === true
+    && scenario1.sessionReceipt?.selectedCandidateMeetsFormalBudgetFloor
+      === true
+    && scenario1.sessionReceipt?.budgetAcceptanceStatus
+      === "met_near_cap_exemption"
+    && verifyRosterStrategistSessionReceiptV1(scenario1.sessionReceipt)
+      === true
+    && verifyRosterPlanRoundTripV1(scenario1.plan) === true,
+    "after the feedback iteration the revised compliant selection must "
+      + "close active with the budget contract met (OFFLINE_REPLAY_CLOSES_"
+      + "S272_ATTEMPT4_UNDERSPEND_CLASS)");
+
+  // Scenario 2 (bounded fail-closed): a persistently underspending
+  // deliberation exhausts the single feedback iteration and still closes
+  // draft — never active, and never a third proposals round.
+  const scenario2Requests = [];
+  const scenario2Comparison = () => {
+    const base = recoveredComparison();
+    return { ...base,
+      comparison: { ...base.comparison,
+        selectedCandidateId: "cand-b-marker-hammer" },
+      resourceUtilization: { ...base.resourceUtilization,
+        nearCapCandidateAvailable: false,
+        selectedCandidateNearCap: false,
+        budgetFloorCandidateAvailable: false,
+        selectedCandidateMeetsBudgetFloor: false } };
+  };
+  const scenario2 = await miniStrategist.planRoster(
+    { ...miniSessionInput, sessionId: "ticket27-s272-budget-feedback-mini-2" },
+    { deliberation: miniMock({
+      candidate_proposals: () => attempt4Proposals(),
+      comparison_selection: scenario2Comparison,
+    }, scenario2Requests) });
+  miniCheck(scenario2Requests.map((entry) => entry.roundKind).join(">")
+      === "strategy_foundation>candidate_proposals>candidate_proposals>"
+        + "comparison_selection"
+    && scenario2.plan.planStatus === "draft"
+    && scenario2.plan.budgetAcceptance?.status === "unmet_severe_underspend"
+    && scenario2.plan.budgetAcceptance?.mineralSpent === 1190
+    && scenario2.sessionReceipt?.budgetFloorCandidateAvailable === false
+    && verifyRosterStrategistSessionReceiptV1(scenario2.sessionReceipt)
+      === true
+    && verifyRosterPlanRoundTripV1(scenario2.plan) === true,
+    "a persistently underspending deliberation gets exactly one feedback "
+      + "iteration and still closes draft — bounded and fail-closed");
+
+  // Scenario 3 (no regression): a compliant first proposals round never
+  // triggers the feedback iteration — the round sequence is unchanged.
+  const scenario3Requests = [];
+  const scenario3 = await miniStrategist.planRoster(
+    { ...miniSessionInput, sessionId: "ticket27-s272-budget-feedback-mini-3" },
+    { deliberation: miniMock({
+      candidate_proposals: () => recoveredProposals(),
+      comparison_selection: () => recoveredComparison(),
+    }, scenario3Requests) });
+  miniCheck(scenario3Requests.map((entry) => entry.roundKind).join(">")
+      === "strategy_foundation>candidate_proposals>comparison_selection"
+    && scenario3.plan.planStatus === "active"
+    && scenario3.plan.budgetAcceptance?.status === "met_near_cap_exemption"
+    && feedbackNodeOf(scenario3Requests[2]) === undefined
+    && verifyRosterPlanRoundTripV1(scenario3.plan) === true,
+    "a compliant first proposals round keeps the exact three-round sequence "
+      + "with no feedback iteration");
+  miniCheck(miniStrategist.runtimeDescriptor().formalBudgetAcceptanceContract
+      ?.severeUnderspendProposalsReturnedWithTypedBudgetFloorFeedback === true,
+    "the descriptor must publish the typed budget-floor feedback capability");
+  process.stdout.write(`${JSON.stringify({
+    schema: "ticket27_s272_budget_floor_feedback_report_v1",
+    ok: true,
+    checks: mini.checks,
+    runtimeVersion: ROSTER_STRATEGIST_RUNTIME_VERSION,
+    savedFailureClass: "fresh-attempt-4: legal candidates 1100/2000 and "
+      + "1190/2000 (utilization 55%/59.5%, floor 90%) closed draft/"
+      + "unmet_severe_underspend",
     providerCalls: 0,
     paidCostCny: 0,
     trainingTruth: false,
