@@ -433,6 +433,23 @@ export function auditOfficialCompetitiveMapSpatialReachabilityV1(input = {}) {
     const traversalBySide = Object.fromEntries(sideIds.map((sideId) => (
       [sideId, traverse(grid, seedsBySide[sideId], portalEdges)]
     )));
+    if (typeof input.diagnosticSink === "function") {
+      input.diagnosticSink({
+        baseId: profile.baseId,
+        sides: sideIds.map((sideId) => ({ sideId,
+          portals: portalAudits.map((portal) => ({
+            portalId: portal.portalId, regionId: portal.regionId,
+            usable: portal.usable,
+            groundSnapInches: portal.groundSnapInches,
+            highSnapInches: portal.highSnapInches,
+            groundReached: portal.groundKey
+              ? traversalBySide[sideId].has(portal.groundKey) : false,
+            highReached: portal.highKey
+              ? traversalBySide[sideId].has(portal.highKey) : false,
+          })),
+        })),
+      });
+    }
     const sideAudits = sideIds.map((sideId) => {
       const opponentId = sideIds.find((entry) => entry !== sideId);
       const traversal = traversalBySide[sideId];

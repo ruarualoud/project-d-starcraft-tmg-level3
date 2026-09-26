@@ -118,6 +118,7 @@ async function main() {
         deploymentRecordKey: deployment.recordKey,
         deploymentName: deployment.name, status: "unverified" };
       map.deploymentCount += 1;
+      const portalDiagnostics = [];
       try {
         // The official mission card changes scoring, not deployment marker
         // geometry. Pick one frozen mission to derive the Rules binding,
@@ -138,6 +139,9 @@ async function main() {
           deploymentGeometryDataBundle: geometryBundle,
           ...(SNAP_LIMIT[slug] === undefined ? {} : {
             quarterProbeSnapLimitInches: SNAP_LIMIT[slug] }),
+          ...(REACHABILITY_ONLY ? { reachabilityDiagnosticSink: (entry) => {
+            portalDiagnostics.push(entry);
+          } } : {}),
         });
         row.status = "semantic_geometry_certified";
         row.deploymentGeometryBindingHash = geometryBinding.bindingHash;
@@ -157,6 +161,34 @@ async function main() {
       } catch (error) {
         row.status = "semantic_geometry_rejected";
         row.error = String(error?.message || error);
+        if (REACHABILITY_ONLY && error?.reachabilityAudit) {
+          const audit = error.reachabilityAudit;
+          row.failureDiagnostics = {
+            auditHash: audit.auditHash,
+            portalTraversal: portalDiagnostics,
+            perBase: audit.baseProfileAudits.map((base) => ({
+              baseId: base.baseId,
+              clearanceRadiusInches: base.clearanceRadiusInches,
+              turningDiameterInches: base.turningDiameterInches,
+              portals: (base.elevationPortalAudits || []).map((portal) => ({
+                portalId: portal.portalId, regionId: portal.regionId,
+                usable: portal.usable, failureCode: portal.failureCode || null,
+              })),
+              sides: base.sideAudits.map((side) => ({
+                sideId: side.sideId,
+                legalEntryWitnessCount: side.legalEntryWitnessCount,
+                opponentEntryReachable: side.opponentEntryReachable,
+                failedTargets: side.targetAudits.filter((target) => (
+                  !target.reachable)).map((target) => ({
+                    targetId: target.targetId,
+                    failureCode: target.failureCode,
+                    blockingTerrainPieceIds:
+                      target.blockingTerrainPieceIds,
+                  })),
+              })),
+            })),
+          };
+        }
         map.geometryFailed += 1;
       }
       deploymentRows.push(row);

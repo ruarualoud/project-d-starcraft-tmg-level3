@@ -740,6 +740,7 @@ export function certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1(input = {})
       accessDistanceInches })),
     reachabilityTerrainPieces: terrainView.pieces,
     elevationPortals,
+    reachabilityDiagnosticSink: input.reachabilityDiagnosticSink,
   }).certificate;
   verifyOfficialCompetitiveMapSemanticTerrainCertificateV1(
     semanticTerrainCertificate);

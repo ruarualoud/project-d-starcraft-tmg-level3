@@ -778,6 +778,7 @@ export function certifyOfficialCompetitiveMapSemanticTerrainV1(input = {}) {
     // platform-dominant maps (e.g. Andromeda decks) audit their true
     // connectivity. Absent = ground-layer-only audit, unchanged.
     elevationPortals: input.elevationPortals,
+    diagnosticSink: input.reachabilityDiagnosticSink,
     baseProfiles: input.baseProfiles,
     entryEdgesBySide: input.entryEdgesBySide,
     entryAnchorsBySide: input.entryAnchorsBySide || preview?.entryAnchorsBySide,
@@ -841,8 +842,14 @@ export function certifyOfficialCompetitiveMapSemanticTerrainV1(input = {}) {
           !target.reachableByAtLeastOneCurrentBase)).map((target) => (
           `target_${side.sideId}_${target.targetId}`)))),
     ];
-    fail("SEMANTIC_RULES_REACHABILITY_FAILED",
-      `${binding.seedId}:${failedLegs.join(",")}`);
+    const error = new Error(`SEMANTIC_RULES_REACHABILITY_FAILED:${
+      binding.seedId}:${failedLegs.join(",")}`);
+    // The certificate still rejects exactly the same geometry. Preserve the
+    // already-computed per-chassis audit for an offline failure report so an
+    // author can repair the contour/portal instead of guessing at a marker.
+    Object.defineProperty(error, "reachabilityAudit", {
+      value: reachabilityAudit, enumerable: false });
+    throw error;
   }
   const boardRows = createOfficialSemanticTerrainBoardRowsV1(geometry);
   const ledgerRows = createOfficialSemanticHeightTierLedgerRowsV1(geometry);
