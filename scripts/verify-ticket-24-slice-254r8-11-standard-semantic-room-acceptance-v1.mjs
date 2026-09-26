@@ -495,6 +495,13 @@ async function main() {
         rampProbe = { status: "failed", attempts,
           accessPointId: gate.accessPointId };
       }
+      // A persisted room and an Agent query do not prove that authored ramp
+      // movement executes. Earlier reports recorded failed probes for Antiga
+      // Shipyard and Fighting Spirit yet still marked the map check passed.
+      // Keep that evidence visible and fail this acceptance until the probe
+      // or the semantic route is repaired and a climb actually applies.
+      assert.equal(rampProbe.status, "applied",
+        `${slug}: authored ramp must apply through the Rules executor`);
     }
 
     // 4. Persistence + Agent room-backed query.
