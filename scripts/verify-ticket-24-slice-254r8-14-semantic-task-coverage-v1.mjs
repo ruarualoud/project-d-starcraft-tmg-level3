@@ -1,0 +1,189 @@
+#!/usr/bin/env node
+
+// Audit every frozen official deployment against the CURRENT semantic map
+// binding. This is geometry coverage, not a claim that every mission has a
+// playable Room factory or that a human has accepted the artwork.
+
+import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { hashStarcraftTmgContract } from
+  "../packages/authoritative-engine/referee-crypto-v1.mjs";
+import { R8_MAP_ACCEPTANCE_STATUS_V1 } from
+  "../content/competitive-map-semantic-geometry/r8-maps/acceptance-status-v1.mjs";
+import { createOfficialCompetitiveMapSeedCatalogueV1 } from
+  "../packages/product-composition/official-competitive-map-seed-catalogue-v1.mjs";
+import { createOfficialCompetitiveMapTabletopAdapterCatalogueV1 } from
+  "../packages/product-composition/official-competitive-map-tabletop-adapter-v1.mjs";
+import { compileOfficialCompetitiveMapTwoLayerV1 } from
+  "../packages/product-composition/official-competitive-map-two-layer-compiler-v1.mjs";
+import { createOfficialCompetitiveMapSemanticGeometryBindingV1 } from
+  "../packages/product-composition/official-competitive-map-semantic-geometry-v1.mjs";
+import { certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1 } from
+  "../packages/product-composition/official-competitive-map-semantic-room-freeze-v1.mjs";
+import { createOfficialMissionDeploymentDraftDataBundleV1 } from
+  "../packages/source-data/official-mission-deployment-draft-data-bundle-v1.mjs";
+import { createOfficialDeploymentGeometryDataBundleV1 } from
+  "../packages/source-data/official-deployment-geometry-data-bundle-v1.mjs";
+import { createOfficialDeploymentGeometryBindingV1 } from
+  "../packages/rule-atoms/official-deployment-geometry-rules-kernel-v1.mjs";
+import { completeOfficialRoomDraftV1 } from
+  "../packages/product-composition/official-standard-room-factory-v1.mjs";
+import { loadOfficialDevelopmentTrancheSourceLockFixtureV1 } from
+  "./support/official-development-tranche-source-lock-fixture-v1.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SOURCE_ROOT = path.resolve(process.argv[2] || ROOT);
+const OUTPUT = path.join(ROOT,
+  "build/ticket-24-slice-254r8-14-semantic-task-coverage-v1/report.json");
+const CONTENT_DIRS = { poc: "content/competitive-map-semantic-geometry/r8-poc",
+  "r8-4": "content/competitive-map-semantic-geometry/r8-maps" };
+const SNAP_LIMIT = { "blue-storm": 4.5 };
+
+function bindingModulePath(corpus, slug) {
+  const dir = path.join(ROOT, CONTENT_DIRS[corpus]);
+  const candidates = readdirSync(dir).map((name) => ({ name,
+    match: name.match(/^(.*)-semantic-geometry-v(\d+)\.mjs$/u) }))
+    .filter(({ match }) => match?.[1] === slug)
+    .sort((a, b) => Number(b.match[2]) - Number(a.match[2]));
+  assert.ok(candidates.length, `${slug}: semantic binding module`);
+  return path.join(dir, candidates[0].name);
+}
+
+async function main() {
+  const source = await loadOfficialDevelopmentTrancheSourceLockFixtureV1({
+    root: SOURCE_ROOT });
+  const draftBundle = createOfficialMissionDeploymentDraftDataBundleV1({
+    dataset: source.dataset });
+  const geometryBundle = createOfficialDeploymentGeometryDataBundleV1({
+    dataset: source.dataset, missionDeploymentDraftDataBundle: draftBundle });
+  const seedById = new Map(createOfficialCompetitiveMapSeedCatalogueV1()
+    .seeds.map((seed) => [seed.seedId, seed]));
+  const catalogue = createOfficialCompetitiveMapTabletopAdapterCatalogueV1();
+  const maps = [];
+  const deploymentRows = [];
+  const missionRows = [];
+
+  for (const [slug, entry] of Object.entries(R8_MAP_ACCEPTANCE_STATUS_V1)) {
+    const scale = seedById.get(entry.seedId)?.recommendedEngagementScale;
+    assert.ok(scale, `${slug}: recommended scale`);
+    const module_ = await import(bindingModulePath(entry.corpus, slug));
+    const exportKey = Object.keys(module_).find((key) => (
+      /_SEMANTIC_GEOMETRY_V\d+$/u.test(key)));
+    assert.ok(exportKey, `${slug}: binding export`);
+    const binding = createOfficialCompetitiveMapSemanticGeometryBindingV1(
+      module_[exportKey]);
+    assert.equal(binding.bindingHash, entry.bindingHash,
+      `${slug}: current registry binding`);
+    const map = { slug, seedId: entry.seedId, scale,
+      semanticBindingHash: binding.bindingHash,
+      deploymentCount: 0, geometryPassed: 0, geometryFailed: 0 };
+    maps.push(map);
+    if (scale === "Grand Offensive") {
+      map.status = "no_frozen_official_mission_or_deployment_cards";
+      continue;
+    }
+    const deployments = geometryBundle.geometryProfiles.filter((profile) => (
+      profile.engagementScale === scale));
+    const missions = draftBundle.missionProfiles.filter((profile) => (
+      profile.engagementScale === scale));
+    assert.equal(deployments.length, 5, `${scale}: deployment denominator`);
+    assert.equal(missions.length, 5, `${scale}: mission denominator`);
+    const compilation = compileOfficialCompetitiveMapTwoLayerV1({
+      adapterCatalogue: catalogue, seedId: entry.seedId });
+
+    for (const deployment of deployments) {
+      const row = { slug, scale, seedId: entry.seedId,
+        semanticBindingHash: binding.bindingHash,
+        deploymentRecordKey: deployment.recordKey,
+        deploymentName: deployment.name, status: "unverified" };
+      map.deploymentCount += 1;
+      try {
+        // The official mission card changes scoring, not deployment marker
+        // geometry. Pick one frozen mission to derive the Rules binding,
+        // then bind all five mission cards to this explicit geometry result.
+        const draft = completeOfficialRoomDraftV1(draftBundle,
+          missions[0].recordKey, deployment.recordKey, scale);
+        const geometryBinding = createOfficialDeploymentGeometryBindingV1({
+          deploymentGeometryDataBundle: geometryBundle,
+          missionDeploymentDraftDataBundle: draftBundle,
+          missionDeploymentDraftState: draft });
+        const { freeze } = certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1({
+          adapterCatalogue: catalogue, compilation,
+          roomId: `ticket24-r8-14-${slug}-${deployment.name.toLowerCase().replace(/[^a-z0-9]+/gu, "-")}`,
+          semanticTerrain: { binding: module_[exportKey],
+            bindingHash: binding.bindingHash },
+          participantIds: ["player1", "player2"],
+          deploymentGeometryBinding: geometryBinding,
+          deploymentGeometryDataBundle: geometryBundle,
+          ...(SNAP_LIMIT[slug] === undefined ? {} : {
+            quarterProbeSnapLimitInches: SNAP_LIMIT[slug] }),
+        });
+        row.status = "semantic_geometry_certified";
+        row.deploymentGeometryBindingHash = geometryBinding.bindingHash;
+        row.roomFreezeHash = freeze.roomFreezeHash;
+        row.officialMarkerPlacementHash = freeze.missionMarkerPlacementHash;
+        row.officialReachabilityAuditHash =
+          freeze.missionSpatialReachabilityAuditHash;
+        row.semanticTerrainCertificateHash =
+          freeze.semanticTerrainCertificateHash;
+        row.everySideEnterable =
+          freeze.everySideEnterableByAtLeastOneCurrentBase;
+        row.everyTargetReachable =
+          freeze.everyMarkerAndQuarterReachableByAtLeastOneCurrentBase;
+        row.opposingSidesConnected =
+          freeze.opposingSidesConnectedByAtLeastOneCurrentBase;
+        map.geometryPassed += 1;
+      } catch (error) {
+        row.status = "semantic_geometry_rejected";
+        row.error = String(error?.message || error);
+        map.geometryFailed += 1;
+      }
+      deploymentRows.push(row);
+      for (const mission of missions) missionRows.push({
+        slug, scale, missionRecordKey: mission.recordKey,
+        missionName: mission.name,
+        deploymentRecordKey: deployment.recordKey,
+        deploymentName: deployment.name,
+        geometryStatus: row.status,
+        geometryEvidenceHash: row.roomFreezeHash || null,
+        playableRoomStatus: /^Hold Position/iu.test(mission.name)
+          ? "factory_support_requires_separate_room_sample"
+          : "mission_room_factory_not_implemented",
+      });
+      console.log(`${slug} / ${deployment.name}: ${row.status}`);
+    }
+  }
+  const counts = { maps: maps.length,
+    officialScaleMaps: maps.filter((map) => map.scale !== "Grand Offensive").length,
+    grandPreviewOnlyMaps: maps.filter((map) => map.scale === "Grand Offensive").length,
+    deploymentGeometryAudits: deploymentRows.length,
+    geometryCertified: deploymentRows.filter((row) => (
+      row.status === "semantic_geometry_certified")).length,
+    geometryRejected: deploymentRows.filter((row) => (
+      row.status === "semantic_geometry_rejected")).length,
+    missionDeploymentRows: missionRows.length };
+  assert.equal(counts.maps, 20);
+  assert.equal(counts.officialScaleMaps, 15);
+  assert.equal(counts.grandPreviewOnlyMaps, 5);
+  assert.equal(counts.deploymentGeometryAudits, 75);
+  assert.equal(counts.missionDeploymentRows, 375);
+  const body = { schema: "ticket24_slice254r8_14_semantic_task_coverage_v1",
+    sourceRefreshPerformed: false, trainingTruth: false,
+    scope: "current_semantic_binding_vs_frozen_official_task_geometry",
+    warning: "Geometry certification is not all-mission Room execution or visual acceptance.",
+    sourceHashes: { draftBundleHash: draftBundle.bundleHash,
+      geometryBundleHash: geometryBundle.bundleHash },
+    maps, deploymentRows, missionRows, counts };
+  const report = { ...body, reportHash: hashStarcraftTmgContract(body) };
+  await mkdir(path.dirname(OUTPUT), { recursive: true });
+  await writeFile(OUTPUT, `${JSON.stringify(report, null, 2)}\n`);
+  console.log(JSON.stringify({ output: OUTPUT, counts,
+    reportHash: report.reportHash }));
+  if (counts.geometryRejected > 0) process.exitCode = 1;
+}
+
+main().catch((error) => { console.error(error); process.exitCode = 1; });
