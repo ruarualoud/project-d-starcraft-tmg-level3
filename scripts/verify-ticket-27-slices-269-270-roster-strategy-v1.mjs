@@ -648,12 +648,19 @@ if (process.argv.includes("--s272-redundant-strip-forensics-only")) {
 // iteration (the saved fresh-attempt-4 paid failure class: all Rules-legal
 // candidates severely underspent — 1,100/2,000 and 1,190/2,000 minerals —
 // while the model believed them near-cap, so the plan honestly closed as
-// draft/unmet_severe_underspend). 0 Provider calls. Uses the real
+// draft/unmet_severe_underspend) and the runtime-1.4.2 typed rejection-
+// detail echo plus comparison required-subfield enumeration (the saved
+// fresh-attempt-5 paid failure classes: four slot-overflow "near-cap"
+// proposals against bare ARMY_SLOT_CAPACITY_EXCEEDED codes, and a
+// comparison output omitting the schema-required selectedCandidateId).
+// 0 Provider calls. Uses the real
 // Rules-owned menu/port and laboratory (same loaders as the full gate) but
 // no battlefield replay; the full gate below is unchanged and keeps every
 // existing check. Fail-first: against the pre-1.4.1 runtime the first
 // scenario below closes draft after ONE proposals round (no feedback
-// iteration is ever requested).
+// iteration is ever requested); against the pre-1.4.2 runtime scenario 4's
+// rejection entries carry no rulesErrorDetail key and the comparison
+// response-schema node no comparisonRequiredFields.
 if (process.argv.includes("--s272-budget-floor-feedback-only")) {
   const mini = { checks: 0 };
   const miniCheck = (condition, label) => {
@@ -976,11 +983,16 @@ if (process.argv.includes("--s272-budget-floor-feedback-only")) {
       && typeof entry.guidance === "string" && entry.guidance.length > 0
       && entry.silentRepairAttempted === false))
     && vespeneRejection?.rulesErrorCode === "ARMY_VESPENE_BUDGET_EXCEEDED"
-    && vespeneRejection?.rejectionKind === "resource_budget",
+    && vespeneRejection?.rejectionKind === "resource_budget"
+    && Object.hasOwn(vespeneRejection, "rulesErrorDetail")
+    && Object.hasOwn(vespeneRejection, "portErrorDetail")
+    && vespeneRejection.rulesErrorDetail === null
+    && vespeneRejection.portErrorDetail === null,
     "the feedback must carry typed Rules-verdict budget numbers for every "
       + "underspent legal candidate (1100/1190 of 2000, floor 9000bp, "
       + "near-cap threshold 10) plus the unchanged vespene rejection — "
-      + "never invented or padded content");
+      + "never invented or padded content; runtime 1.4.2 rejection entries "
+      + "also carry the verbatim (here empty) Rules/port detail fields");
   miniCheck(scenario1.plan.planStatus === "active"
     && scenario1.plan.budgetAcceptance?.status === "met_near_cap_exemption"
     && scenario1.plan.budgetAcceptance?.mineralSpent === 2000
@@ -1052,6 +1064,92 @@ if (process.argv.includes("--s272-budget-floor-feedback-only")) {
   miniCheck(miniStrategist.runtimeDescriptor().formalBudgetAcceptanceContract
       ?.severeUnderspendProposalsReturnedWithTypedBudgetFloorFeedback === true,
     "the descriptor must publish the typed budget-floor feedback capability");
+  miniCheck(miniStrategist.runtimeDescriptor().typedProposalFeedbackContract
+      ?.rulesRejectionDetailEchoedVerbatim === true
+    && miniStrategist.runtimeDescriptor().typedProposalFeedbackContract
+      ?.slotCapacityRejectionNamesOverflowingSlotKind === true
+    && miniStrategist.runtimeDescriptor().typedProposalFeedbackContract
+      ?.comparisonRequiredSubfieldsEnumeratedInResponseSchemaNode === true,
+    "the descriptor must publish the runtime-1.4.2 typed rejection-detail "
+      + "echo and comparison required-subfield enumeration capabilities");
+
+  // Scenario 4 (the saved fresh-attempt-5 classes): a slot-capacity Rules
+  // rejection must echo the receipt's verbatim rulesErrorDetail naming the
+  // overflowing slot kind (the paid attempt proposed four slot-overflow
+  // "near-cap" candidates against bare ARMY_SLOT_CAPACITY_EXCEEDED codes),
+  // and the comparison round's sealed response-schema node must enumerate
+  // the required comparison subfields (the paid attempt omitted the
+  // schema-required selectedCandidateId). Fail-first: the pre-1.4.2
+  // runtime's rejection entries carry no rulesErrorDetail key and the
+  // comparison response-schema node no comparisonRequiredFields.
+  const slotOverflowProposals = () => {
+    const base = attempt4Proposals();
+    const goliath = { recordKey: "army_units:goliath",
+      compositionKind: "small",
+      upgrades: [{ upgradeName: "Ares-Class Targeting System" },
+        { upgradeName: "Haywire Missiles" },
+        { upgradeName: "Scatter Missiles" }] };
+    base.proposals.push({
+      candidateId: "cand-d-slot-overflow",
+      tacticalCardRecordKeys: ["tactical_cards:barracks__tech_lab_",
+        "tactical_cards:factory", "tactical_cards:armory",
+        "tactical_cards:academy", "tactical_cards:supply_depot"],
+      units: [goliath, goliath, goliath, goliath].map((unit) => ({
+        recordKey: unit.recordKey, compositionKind: unit.compositionKind,
+        upgrades: unit.upgrades.map((upgrade) => ({ ...upgrade })) })),
+      rationaleText: "saved attempt-5 slot-overflow shape: four small "
+        + "Goliaths occupy 8 Elite slots against a 6-slot capacity "
+        + "(probe-verified) — Rules-illegal ARMY_SLOT_CAPACITY_EXCEEDED" });
+    return base;
+  };
+  const scenario4Requests = [];
+  const scenario4 = await miniStrategist.planRoster(
+    { ...miniSessionInput, sessionId: "ticket27-s272-budget-feedback-mini-4" },
+    { deliberation: miniMock({
+      candidate_proposals: (() => {
+        let calls = 0;
+        return () => {
+          calls += 1;
+          return calls === 1 ? slotOverflowProposals() : recoveredProposals();
+        };
+      })(),
+      comparison_selection: () => recoveredComparison(),
+    }, scenario4Requests) });
+  const scenario4RoundKinds = scenario4Requests.map((entry) => entry.roundKind);
+  const scenario4Feedback = feedbackNodeOf(scenario4Requests[2]);
+  const slotRejection = scenario4Feedback?.content.priorRejections.find(
+    (entry) => entry.candidateId === "cand-d-slot-overflow");
+  miniCheck(scenario4RoundKinds.join(">") === "strategy_foundation>"
+      + "candidate_proposals>candidate_proposals>comparison_selection"
+    && slotRejection?.rulesErrorCode === "ARMY_SLOT_CAPACITY_EXCEEDED"
+    && slotRejection?.rejectionKind === "army_slot_capacity"
+    && slotRejection?.rulesErrorDetail === "Elite"
+    && slotRejection?.portErrorCode === null
+    && slotRejection?.portErrorDetail === null
+    && typeof slotRejection?.guidance === "string"
+    && slotRejection.guidance.includes("rulesErrorDetail")
+    && slotRejection?.silentRepairAttempted === false
+    && scenario4.plan.planStatus === "active"
+    && verifyRosterPlanRoundTripV1(scenario4.plan) === true,
+    "the slot-capacity rejection feedback must echo the verbatim Rules "
+      + "detail naming the overflowing Elite slot kind (fail-first: "
+      + "pre-1.4.2 entries carry no rulesErrorDetail key — got "
+      + `${JSON.stringify(slotRejection ?? null)})`);
+  const comparisonSchemaNode = (scenario4Requests[3].promptNodes || []).find(
+    (node) => node.nodeType === "response-schema");
+  miniCheck(comparisonSchemaNode
+    && JSON.stringify(comparisonSchemaNode.content.comparisonRequiredFields)
+      === JSON.stringify(["basisTexts", "tradeoffTexts",
+        "selectedCandidateId"])
+    && typeof comparisonSchemaNode.content.selectedCandidateIdRule === "string"
+    && comparisonSchemaNode.content.selectedCandidateIdRule
+      .includes("required")
+    && scenario4Requests[3].userMessage.includes(
+      "comparison.selectedCandidateId is REQUIRED"),
+    "the comparison round must enumerate the required comparison subfields "
+      + "and the selectedCandidateId copy rule in the sealed "
+      + "response-schema node and the user message (fail-first: pre-1.4.2 "
+      + "nodes carry neither)");
   process.stdout.write(`${JSON.stringify({
     schema: "ticket27_s272_budget_floor_feedback_report_v1",
     ok: true,
@@ -1059,7 +1157,10 @@ if (process.argv.includes("--s272-budget-floor-feedback-only")) {
     runtimeVersion: ROSTER_STRATEGIST_RUNTIME_VERSION,
     savedFailureClass: "fresh-attempt-4: legal candidates 1100/2000 and "
       + "1190/2000 (utilization 55%/59.5%, floor 90%) closed draft/"
-      + "unmet_severe_underspend",
+      + "unmet_severe_underspend; fresh-attempt-5: four slot-overflow "
+      + "near-cap proposals against bare ARMY_SLOT_CAPACITY_EXCEEDED codes "
+      + "and a comparison output omitting the required "
+      + "selectedCandidateId",
     providerCalls: 0,
     paidCostCny: 0,
     trainingTruth: false,

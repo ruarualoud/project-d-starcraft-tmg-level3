@@ -268,3 +268,97 @@ C=ARMY_VESPENE_BUDGET_EXCEEDED(210>200,非法);比较轮诚实回显
    次)在 runtime 1.4.1 下进行:欠花费类将自动获得一次带 Rules 核定数字的
    反馈修订机会;成功后才补 06–16 命名截图与最终 Web 验收。
 2. 第 5 次尝试仍需所有者显式再授权(删除锁);无自动重试纪律不变。
+
+## 八、2026-09-26 所有者再授权:第 5 次 bounded 付费尝试(4/4 物理上限)+ runtime 1.4.2 拒绝明细反馈修复
+
+项目所有者再次显式授权**一次**新的 bounded DeepSeek Flash 真实生成尝试
+(最多 4 次物理模型调用,不得未知 POST 盲重发;此前 4 次账目保留不重置),
+并要求失败时主动离线诊断+通用最小修法而不是停等。已删
+paid-attempt-lock 作为本轮再授权,run 启动时按既有纪律重建并保持。
+
+### 尝试 5 全账(本轮唯一付费尝试)
+
+- 会话 `rws-1db18338-6855-437f-b342-f6572251b1a1`,runtime 1.4.1 / 合同集
+  v1.5.1 / 注册表 1.2.0;**4 次物理调用全部 200**,物理上限 4 触及,
+  自动重试 0,无未知用量,凭证卫生同前(父进程字节归零、finally
+  detach、`detached:true`)。
+- 轮次:round 1 基础(28,103 units,线缆零规范化)→ round 2 提案
+  (9,218)→ round 3 提案(9,904;1.4.1 预算下限反馈迭代如期触发)→
+  round 4 比较(24,543)。前三轮 `localSchemaValidation.ok:true` 且
+  `responseNormalization.kind:none`、`portNormalization:null` × 3。
+- **失败收口**:`S272_PLANNING_FAILED` ←
+  `ROSTER_STRATEGIST_STRUCTURED_OUTPUT_SCHEMA_INVALID:
+  $.comparison.selectedCandidateId:required_field_missing`(2026-09-26T
+  05:56:37Z)。byte-exact 原文+完整错误路径入私有取证
+  (`forensics-private/failure-…-round-4-db9588925736.json`,0600/0700,
+  `rawTextQuarantined:false` 即凭证绊线未触发),公开证据仅哈希
+  `failureForensicHash:db958892…`。
+- 用量:4 次物理调用 / **71,768 reported units** / **¥0.118047**
+  (pricing-v2 快照 $0.014755878 × 8.0,与尝试 4 同一口径,off_peak)。
+- 累计已记录:**12 次物理调用 / 223,160 units / ¥0.422615**,外加尝试 2
+  的一笔未知用量保守预留;未触及任何 ¥100 阈值。
+
+### 失败形态:两层叠加(线缆 + 语义)
+
+1. **线缆层(新漂移类)**:比较输出 JSON 合法、其余字段齐全,但**完全缺失**
+   schema 必填的 `comparison.selectedCandidateId`——尽管其
+   publicSummaryText 明文"Selected candidate: cand-marker-goliath-elite-
+   near-cap"。承认规范化端口 0 操作(字段不是错位而是整体缺席;从散文
+   反推填槽 = 语义发明,违反不发明/不填补纪律,**不做**)。服务端
+   json_schema 已含 required,模型仍漏发——Provider 侧强制不可依赖。
+2. **语义层(主类,连续第二次)**:即便字段在位也只会 draft 收口——
+   模型诚实回显 `budgetFloorCandidateAvailable:false`,全部合法候选最高
+   1,660/2,000(83%,下限 90%);四个自称"near-cap"的提案全部
+   `ARMY_SLOT_CAPACITY_EXCEEDED` 非法。**工程缺口**:拒绝反馈只带裸
+   错误码,不含 Rules 收据里的明细(哪个槽种溢出),模型无法修正槽位
+   算术,同一非法形状重复四次。
+
+### 修复(runtime 1.4.2,离线红→绿,0 调用 / ¥0)
+
+1. `roster-strategist-runtime-v1.mjs` 1.4.1 → **1.4.2**:提案反馈的 Rules/
+   端口拒绝条目新增**逐字** `rulesErrorDetail` / `portErrorDetail`(如
+   `ARMY_SLOT_CAPACITY_EXCEEDED` → `Elite`),slot 类附通用修正指引
+   (减少占用该槽种的单位或选用菜单列明补助该槽种的战术卡,再按菜单价
+   重算总额);明细字符串全部 Rules/端口自有,宿主永不发明/填补阵容内容。
+2. 比较轮密封 response-schema 节点显式枚举必填子字段
+   (`comparisonRequiredFields:[basisTexts,tradeoffTexts,selectedCandidateId]`
+   + `selectedCandidateIdRule` 逐字拷贝规则),userMessage 明示
+   `comparison.selectedCandidateId is REQUIRED`。不改冻结 provider
+   profile、不改合同集 v1.5.1 schema 哈希、不增加物理调用上限。
+3. descriptor 新增 `typedProposalFeedbackContract` 能力位。
+4. **聚焦门禁** `--s272-budget-floor-feedback-only`(同一聚焦门,不重跑
+   全流程):场景 1–3(尝试 4 类)保持绿;新增**场景 4**(尝试 5 双类)——
+   探针实证 4×小 Goliath = Elite 8>6 触发
+   `ARMY_SLOT_CAPACITY_EXCEEDED:Elite`(3 个仍合法 980/2,000,首轮红系
+   夹具形状过保守,修正夹具而非产品,与历轮纪律一致);断言拒绝反馈携带
+   逐字明细+slot 指引、比较轮节点枚举必填子字段、修订轮收口 active。
+   **run2 绿:10 项检查(7+3),0 调用 / ¥0**,日志
+   `s272-budget-feedback-gate-142-run2.log`(run1 夹具修正日志
+   `s272-budget-feedback-gate-142-run1.log` 保留)。红证据 = 尝试 5 真实
+   付费回执/取证 + fail-first 断言设计(pre-1.4.2 无
+   rulesErrorDetail/comparisonRequiredFields 键)。
+5. 全流程 269-270 门禁**未重跑**(既有 run7 绿,本节改动为纯增量字段,
+   其断言均为字段级不含精确形状;版本断言走常量导入自动跟随 1.4.2);
+   集成回归由 Codex 集成运行时统一执行。
+
+### 证据保全(全部保留,旧尝试未动)
+
+- 尝试 5 归档:`attempt-5-slot-overflow-and-comparison-wire/`(失败报告、
+  4 张红acted 收据、draft rws-1db18338 副本、detach 状态、01–05 截图、
+  运行日志、私有取证副本 0600/0700);live-v1 原始目录保持原位,锁保持
+  存在。
+- 离线诊断探针 `s272-slot-probe-v1.mjs` 与两次定价核算脚本
+  (`s272-attempt5-pricing-v1.mjs` / `s272-attempt4-pricing-check.mjs`)
+  随证据保留(0 调用)。
+
+### 剩余条件
+
+1. 新鲜 2000/2000 正式预算达标(active/met)生成**仍未达成**。下一轮
+   (第 6 次)在 runtime 1.4.2 下进行:slot 溢出类将获得带槽种明细的
+   反馈,比较轮缺字段类有显式必填枚举约束;预算语义层(模型在合法槽
+   框架内组装 ≥1,800 列表的能力)仍是开放风险,若第 6 次仍收敛于
+   欠花费 draft,应评估是否在菜单/提案上下文公开 Rules 核定的槽位占用
+   余量(需端口侧新能力,本轮未做,保持最小改动)。
+2. 第 6 次尝试仍需所有者显式再授权(删除锁);无自动重试纪律不变;
+   本轮未追加第 6 次付费调用。成功后仍须补 06–16 命名截图与最终 Web
+   验收,不以旧回放冒充新鲜生成。

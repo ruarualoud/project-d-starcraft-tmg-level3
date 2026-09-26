@@ -42,7 +42,7 @@ import {
 
 export const ROSTER_STRATEGIST_RUNTIME_MODULE =
   "packages/roster-strategist/roster-strategist-runtime-v1.mjs";
-export const ROSTER_STRATEGIST_RUNTIME_VERSION = "1.4.1";
+export const ROSTER_STRATEGIST_RUNTIME_VERSION = "1.4.2";
 export const ROSTER_STRATEGIST_DELIBERATION_SCHEMA =
   "starcraft_tmg_roster_strategist_deliberation_v1";
 export const ROSTER_STRATEGIST_DESCRIPTOR_SCHEMA =
@@ -394,6 +394,24 @@ export function createRosterStrategistRuntimeV1(input = {}) {
       toleranceDisplayTextEn:
         ROSTER_FORMAL_BUDGET_CONTRACT_V1.toleranceDisplayTextEn,
       runtimeNeverRanksCandidates: true,
+    },
+    // Typed rejection-detail echo (runtime 1.4.2, closing the saved
+    // fresh-attempt-5 paid failure class): proposal feedback for a Rules or
+    // port rejection now carries the receipt's verbatim rulesErrorDetail /
+    // portErrorDetail (e.g. WHICH slot kind overflowed under
+    // ARMY_SLOT_CAPACITY_EXCEEDED), so the model can correct its slot and
+    // resource arithmetic instead of repeating the same illegal shape. The
+    // detail strings are Rules/port-owned, never invented or padded. The
+    // comparison round's sealed response-schema node also enumerates the
+    // required comparison subfields explicitly (the saved attempt-5 wire
+    // class omitted the schema-required selectedCandidateId while its prose
+    // named the selection).
+    typedProposalFeedbackContract: {
+      rulesRejectionDetailEchoedVerbatim: true,
+      portRejectionDetailEchoedVerbatim: true,
+      slotCapacityRejectionNamesOverflowingSlotKind: true,
+      hostNeverInventsOrPadsRosterContent: true,
+      comparisonRequiredSubfieldsEnumeratedInResponseSchemaNode: true,
     },
     // Narrative-capacity policy (sub-slice 269.17, closing the saved live
     // round-10 window-bound blocker): free public narrative is bounded only
@@ -1802,11 +1820,29 @@ export function createRosterStrategistRuntimeV1(input = {}) {
           roundLegalRows.push(row);
         } else {
           rejections.push(verdict);
+          // Runtime 1.4.2: echo the Rules/port rejection receipt's verbatim
+          // detail (e.g. the overflowing slot kind under
+          // ARMY_SLOT_CAPACITY_EXCEEDED) so the model can correct its
+          // arithmetic instead of repeating the same illegal shape — the
+          // saved fresh-attempt-5 class proposed four slot-overflow
+          // "near-cap" candidates because the feedback carried only the
+          // bare error code. Detail strings are Rules/port-owned; the host
+          // never invents roster content.
           proposalFeedback.push({
             candidateId: proposal.candidateId,
             rulesErrorCode: verdict.rulesErrorCode || null,
             portErrorCode: verdict.portErrorCode || null,
+            rulesErrorDetail: verdict.rulesErrorDetail ?? null,
+            portErrorDetail: verdict.portErrorDetail ?? null,
             rejectionKind: verdict.rejectionKind,
+            ...(verdict.rejectionKind === "army_slot_capacity" ? {
+              guidance: "Rules slot-capacity rejection: the slot kind named "
+                + "in rulesErrorDetail is over capacity — reduce the units "
+                + "occupying that slot kind or choose tactical cards whose "
+                + "menu-listed slot grants raise it, then recompute the "
+                + "exact mineral total from the menu's mineralCost and "
+                + "mineralCostByComposition values before re-proposing",
+            } : {}),
             silentRepairAttempted: false,
           });
         }
@@ -2003,6 +2039,16 @@ export function createRosterStrategistRuntimeV1(input = {}) {
         roundKind: "comparison_selection",
         fields: ["comparison", "componentPurposes", "deploymentConcept",
           "resourceUtilization", "lossResourceBudget", "publicSummaryText"],
+        // Runtime 1.4.2 (the saved fresh-attempt-5 wire class): enumerate
+        // the required comparison subfields explicitly — a paid comparison
+        // output omitted the schema-required selectedCandidateId while its
+        // own prose named the selection, failing the round closed.
+        comparisonRequiredFields: ["basisTexts", "tradeoffTexts",
+          "selectedCandidateId"],
+        selectedCandidateIdRule: "required: copy the exact candidateId of "
+          + "the single selected Rules-legal candidate verbatim from the "
+          + "sealed evaluated-candidates list; never omit it and never "
+          + "invent an id",
         selectedCandidateMustBeRulesLegal: true,
         publicFieldsOnly: true,
         envelopeAtTopLevelNoChannelsWrapper: true,
@@ -2028,6 +2074,8 @@ export function createRosterStrategistRuntimeV1(input = {}) {
           + "(score route, hypotheses, tool receipts, Rules verdicts), select "
           + "exactly one Rules-legal candidate, and declare public component "
           + "purposes, deployment concept, loss budget and a public summary. "
+          + "comparison.selectedCandidateId is REQUIRED: copy the selected "
+          + "candidateId verbatim from the evaluated-candidates list. "
           + "Public fields only; never emit hidden chain-of-thought.",
         contextSeed: { sessionId, roundKind: "comparison_selection",
           provenanceHash: provenance.provenanceHash,
