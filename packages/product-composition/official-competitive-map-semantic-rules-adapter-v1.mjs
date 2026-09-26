@@ -785,16 +785,21 @@ export function certifyOfficialCompetitiveMapSemanticTerrainV1(input = {}) {
     areaTargets: input.areaTargets || preview?.areaTargets
       || semanticMissionQuarterTargetsV1(binding.battlefield),
   });
-  // Semantic-map preview certification policy (documented contract): the
-  // full official audit is embedded verbatim, including its strict
-  // universal-connectivity derivation. This certificate fails closed unless
-  // every current base can ENTER both sides, every required target is
+  // Semantic-map preview certification policy v2 (user ruling 2026-09-26,
+  // contract correction): the five-chassis circumscribed-circle entry matrix
+  // (`everyBaseEntersBothSides`) is a per-chassis DIAGNOSTIC, honestly
+  // reported and never forced — universal chassis connectivity is explicitly
+  // not required. The certificate fails closed unless every SIDE is
+  // enterable by at least one current base, every required target is
   // reachable by at least one current base, and at least one current base
-  // connects opposing sides. Art-accurate contours never get widened to
-  // force universal large-base transit: when a measured passage is
-  // physically narrower than a chassis, that base's connectivity is reported
-  // false in the chassis matrix instead of invented away (Lost Temple's
-  // mask-traced southwest pinch is the concrete exemplar).
+  // connects opposing sides. Roster-level acceptance (the selected army's
+  // real bases entering both sides and reaching the mission markers) is
+  // verified by the room acceptance gate against this audit's per-chassis
+  // matrix. Art-accurate contours never get widened to force universal
+  // large-base transit: when a measured passage is physically narrower than
+  // a chassis, that base's connectivity is reported false in the chassis
+  // matrix instead of invented away (Lost Temple's mask-traced southwest
+  // pinch and Xel'naga Caverns' SE lake channel are the concrete exemplars).
   const chassisMatrix = reachabilityAudit.baseProfileAudits.map((entry) => ({
     baseId: entry.baseId,
     clearanceRadiusInches: entry.clearanceRadiusInches,
@@ -805,9 +810,15 @@ export function certifyOfficialCompetitiveMapSemanticTerrainV1(input = {}) {
   }));
   const connectedBaseIds = chassisMatrix.filter((entry) => (
     entry.opposingSidesConnected)).map((entry) => entry.baseId);
+  const everySideEnterableByAtLeastOneCurrentBase = reachabilityAudit.sideIds
+    .every((sideId) => reachabilityAudit.baseProfileAudits.some((base) => (
+      base.sideAudits.find((side) => side.sideId === sideId)
+        ?.legalEntryWitnessCount > 0)));
   const previewPolicy = {
-    policyId: "semantic_map_preview_certification_v1",
+    policyId: "semantic_map_preview_certification_v2",
+    // Diagnostic (Medium): legacy v1 hard leg, now reported only.
     everyBaseEntersBothSides: reachabilityAudit.everyEntrySegmentUsable,
+    everySideEnterableByAtLeastOneCurrentBase,
     everyRequiredTargetReachableByAtLeastOneCurrentBase:
       reachabilityAudit.everyRequiredTargetReachableByAtLeastOneCurrentBase,
     opposingSidesConnectedBaseIds: connectedBaseIds,
@@ -817,7 +828,7 @@ export function certifyOfficialCompetitiveMapSemanticTerrainV1(input = {}) {
     strictAuditSpatialReachabilityCertified:
       reachabilityAudit.spatialReachabilityCertified,
   };
-  if (!previewPolicy.everyBaseEntersBothSides
+  if (!previewPolicy.everySideEnterableByAtLeastOneCurrentBase
     || !previewPolicy.everyRequiredTargetReachableByAtLeastOneCurrentBase
     || !previewPolicy.opposingSidesConnectedByAtLeastOneCurrentBase) {
     fail("SEMANTIC_RULES_REACHABILITY_FAILED", binding.seedId);
@@ -889,6 +900,23 @@ export function certifyOfficialCompetitiveMapSemanticTerrainV1(input = {}) {
 
 export function verifyOfficialCompetitiveMapSemanticTerrainCertificateV1(
   certificate) {
+  const policy = certificate?.previewCertificationPolicy;
+  // v1 (legacy, pre-2026-09-26): every base entering both sides was a hard
+  // leg. v2 (user ruling 2026-09-26): that five-chassis matrix is diagnostic;
+  // the hard legs are per-side entry by at least one current base, target
+  // reachability by at least one current base, and opposing-side connection
+  // by at least one current base. Both shapes verify; v1 certificates keep
+  // their stricter recorded truth.
+  const policyValid = policy?.policyId === "semantic_map_preview_certification_v1"
+    ? policy.everyBaseEntersBothSides === true
+      && policy.everyRequiredTargetReachableByAtLeastOneCurrentBase === true
+      && policy.opposingSidesConnectedByAtLeastOneCurrentBase === true
+    : policy?.policyId === "semantic_map_preview_certification_v2"
+      ? typeof policy.everyBaseEntersBothSides === "boolean"
+        && policy.everySideEnterableByAtLeastOneCurrentBase === true
+        && policy.everyRequiredTargetReachableByAtLeastOneCurrentBase === true
+        && policy.opposingSidesConnectedByAtLeastOneCurrentBase === true
+      : false;
   if (!object(certificate)
     || certificate.schema
       !== OFFICIAL_COMPETITIVE_MAP_SEMANTIC_TERRAIN_CERTIFICATE_V1_SCHEMA
@@ -896,13 +924,7 @@ export function verifyOfficialCompetitiveMapSemanticTerrainCertificateV1(
       without(certificate, ["certificateHash"]))
     || certificate.spatialReachabilityAuditHash
       !== certificate.spatialReachabilityAudit?.auditHash
-    || certificate.previewCertificationPolicy?.policyId
-      !== "semantic_map_preview_certification_v1"
-    || certificate.previewCertificationPolicy.everyBaseEntersBothSides !== true
-    || certificate.previewCertificationPolicy
-      .everyRequiredTargetReachableByAtLeastOneCurrentBase !== true
-    || certificate.previewCertificationPolicy
-      .opposingSidesConnectedByAtLeastOneCurrentBase !== true
+    || !policyValid
     || certificate.previewCertificationPolicy
       .strictAuditSpatialReachabilityCertified
       !== certificate.spatialReachabilityAudit.spatialReachabilityCertified

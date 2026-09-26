@@ -343,8 +343,11 @@ function auditOfficialBundleLineage(state, blockingFindings) {
 
   const edges = [{
     edge: "current_product_gameplay_to_combat",
-    actual: state?.officialCurrentProductGameplayDataBundle
-      ?.combatProfileBundle?.bundleHash,
+    // The Skirmish-500 room factory stores the same official gameplay
+    // bundle under `officialGameplayDataBundle` (Ticket 24 / 254-R8-12:
+    // either key satisfies the edge; the Standard key wins when present).
+    actual: (state?.officialCurrentProductGameplayDataBundle
+      ?? state?.officialGameplayDataBundle)?.combatProfileBundle?.bundleHash,
     expected: state?.officialCombatProfileBundle?.bundleHash,
   }, {
     edge: "attack_catalogue_v2_to_v1",

@@ -840,12 +840,16 @@ export function certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1(input = {})
     terrainHeightTierLedgerHash: terrainHeightTierLedger.ledgerHash,
     missionMarkerPlacementHash: missionMarkerPlacement.placementHash,
     // Certification policy (documented semantic-map contract, same as the
-    // adapter certificate): every base enters both sides, every marker and
-    // quarter is reachable by at least one current base, and at least one
-    // current base connects opposing sides. Strict universal connectivity is
-    // REPORTED, never forced: physically narrower passages stay false in the
-    // chassis matrix instead of being widened.
+    // adapter certificate; v2 user ruling 2026-09-26): the five-chassis
+    // entry matrix (`everyEntrySegmentUsable`) is a per-chassis DIAGNOSTIC,
+    // honestly reported and never forced — physically narrower passages
+    // stay false in the chassis matrix instead of being widened. The hard
+    // legs are: every side enterable by at least one current base, every
+    // marker and quarter reachable by at least one current base, and at
+    // least one current base connecting opposing sides.
     everyEntrySegmentUsable: previewPolicy.everyBaseEntersBothSides,
+    everySideEnterableByAtLeastOneCurrentBase:
+      previewPolicy.everySideEnterableByAtLeastOneCurrentBase,
     everyMarkerAndQuarterReachableByAtLeastOneCurrentBase:
       previewPolicy.everyRequiredTargetReachableByAtLeastOneCurrentBase,
     opposingSidesConnectedByAtLeastOneCurrentBase:
@@ -893,10 +897,15 @@ export function verifyOfficialCompetitiveMapSemanticRoomFreezeV1(freeze,
     || freeze.trainingTruth !== false
     || freeze.missionSpatialReachabilityAuditHash
       !== freeze.missionSpatialReachabilityAudit?.auditHash
-    // Semantic-map certification policy (identical to the embedded adapter
-    // certificate's documented policy); strict universal connectivity is a
-    // reported field, not a requirement.
-    || freeze.everyEntrySegmentUsable !== true
+    // Semantic-map certification policy (v2, user ruling 2026-09-26):
+    // legacy freezes carry everyEntrySegmentUsable === true (the old hard
+    // leg); new freezes record it as the five-chassis diagnostic and prove
+    // the corrected hard leg everySideEnterableByAtLeastOneCurrentBase.
+    // Strict universal connectivity stays a reported field, never a
+    // requirement.
+    || !(freeze.everyEntrySegmentUsable === true
+      || (typeof freeze.everyEntrySegmentUsable === "boolean"
+        && freeze.everySideEnterableByAtLeastOneCurrentBase === true))
     || freeze.everyMarkerAndQuarterReachableByAtLeastOneCurrentBase !== true
     || freeze.opposingSidesConnectedByAtLeastOneCurrentBase !== true
     || freeze.strictAuditSpatialReachabilityCertified
