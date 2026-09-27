@@ -310,6 +310,29 @@ export function createOfficialCompetitiveMapSemanticGeometryBindingV1(raw) {
     || art.origin !== "top_left") {
     fail("SEMANTIC_GEOMETRY_ART_BINDING_INVALID", seedId);
   }
+  const artOverlays = Array.isArray(art.overlays) ? art.overlays.map((entry) => {
+    const rect = entry?.rectangleNormalized;
+    if (!String(entry?.overlayId || "").trim()
+      || !String(entry?.assetPath || "").startsWith(
+        "/assets/client/battlefield/maps/")
+      || !/^[a-f0-9]{64}$/u.test(String(entry?.sha256 || ""))
+      || ![rect?.xMin, rect?.xMax, rect?.yMin, rect?.yMax].every(
+        (value) => Number.isFinite(value) && value >= 0 && value <= 1000)
+      || rect.xMin >= rect.xMax || rect.yMin >= rect.yMax) {
+      fail("SEMANTIC_GEOMETRY_ART_OVERLAY_INVALID", seedId);
+    }
+    return { overlayId: String(entry.overlayId),
+      assetPath: String(entry.assetPath), sha256: String(entry.sha256),
+      rectangleNormalized: { xMin: fixed(rect.xMin),
+        xMax: fixed(rect.xMax), yMin: fixed(rect.yMin),
+        yMax: fixed(rect.yMax) } };
+  }) : [];
+  if (artOverlays.length > 0 && (!/^[a-f0-9]{64}$/u.test(
+    String(art.sha256 || ""))
+    || new Set(artOverlays.map((entry) => entry.overlayId)).size
+      !== artOverlays.length)) {
+    fail("SEMANTIC_GEOMETRY_ART_OVERLAY_PROVENANCE_INVALID", seedId);
+  }
   if (raw.normalizedSpace?.width !== 1000 || raw.normalizedSpace?.height !== 1000
     || raw.normalizedSpace?.origin !== "bottom_left"
     || !(raw.battlefield?.widthInches > 0) || !(raw.battlefield?.heightInches > 0)
@@ -346,7 +369,9 @@ export function createOfficialCompetitiveMapSemanticGeometryBindingV1(raw) {
     gameEra: String(raw.gameEra || ""),
     art: { assetPath: art.assetPath,
       pixelSize: { width: art.pixelSize.width, height: art.pixelSize.height },
-      origin: "top_left", generatedOriginal: art.generatedOriginal === true },
+      origin: "top_left", generatedOriginal: art.generatedOriginal === true,
+      ...(artOverlays.length > 0 ? { sha256: art.sha256,
+        overlays: artOverlays } : {}) },
     normalizedSpace: { width: 1000, height: 1000, origin: "bottom_left" },
     battlefield: { widthInches: Number(raw.battlefield.widthInches),
       heightInches: Number(raw.battlefield.heightInches), origin: "bottom_left" },

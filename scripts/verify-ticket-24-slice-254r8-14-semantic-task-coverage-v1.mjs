@@ -52,6 +52,9 @@ const MARKER_DIAGNOSTIC_OUTPUT = path.join(ROOT,
 const CANDIDATE_MAP = process.argv.find((argument) => (
   argument.startsWith("--candidate-map=")))?.slice("--candidate-map=".length)
   || null;
+const CANDIDATE_BINDING = process.argv.find((argument) => (
+  argument.startsWith("--candidate-binding=")))?.slice("--candidate-binding=".length)
+  || null;
 const CHECK_REGISTERED_BINDING = process.argv.includes(
   "--check-registered-binding");
 const CANDIDATE_OUTPUT = CANDIDATE_MAP ? path.join(ROOT,
@@ -59,6 +62,11 @@ const CANDIDATE_OUTPUT = CANDIDATE_MAP ? path.join(ROOT,
   : null;
 assert.ok(!CANDIDATE_MAP || /^[a-z0-9-]+$/u.test(CANDIDATE_MAP),
   "candidate map slug invalid");
+assert.ok(!CANDIDATE_BINDING || CANDIDATE_MAP,
+  "an explicit candidate binding requires one candidate map");
+assert.ok(!CANDIDATE_BINDING || path.resolve(CANDIDATE_BINDING).startsWith(
+  path.join(ROOT, "build") + path.sep),
+"candidate binding must be quarantined under this worktree build directory");
 assert.ok(!CANDIDATE_MAP || !(REACHABILITY_ONLY || MARKER_ONLY),
   "candidate retest and prior-failure filters are mutually exclusive");
 const CONTENT_DIRS = { poc: "content/competitive-map-semantic-geometry/r8-poc",
@@ -66,6 +74,7 @@ const CONTENT_DIRS = { poc: "content/competitive-map-semantic-geometry/r8-poc",
 const SNAP_LIMIT = { "blue-storm": 4.5 };
 
 function bindingModulePath(corpus, slug) {
+  if (CANDIDATE_BINDING) return path.resolve(CANDIDATE_BINDING);
   const dir = path.join(ROOT, CONTENT_DIRS[corpus]);
   const candidates = readdirSync(dir).map((name) => ({ name,
     match: name.match(/^(.*)-semantic-geometry-v(\d+)\.mjs$/u) }))
@@ -87,15 +96,15 @@ async function main() {
       reachabilityFailures = new Set(baseline.deploymentRows.filter((row) => (
         row.error?.startsWith("SEMANTIC_RULES_REACHABILITY_FAILED:")))
         .map((row) => `${row.slug}:${row.deploymentRecordKey}`));
-      assert.equal(reachabilityFailures.size, 7,
-        "frozen reachability failure denominator");
+      assert.ok(reachabilityFailures.size > 0,
+        "current full audit has no reachability failures to diagnose");
     } else {
       markerFailures = new Set(baseline.deploymentRows.filter((row) => (
         row.error?.startsWith(
           "DEPLOYMENT_GEOMETRY_MISSION_MARKER_IMPASSABLE_OVERLAP:")))
         .map((row) => `${row.slug}:${row.deploymentRecordKey}`));
-      assert.equal(markerFailures.size, 21,
-        "frozen marker failure denominator");
+      assert.ok(markerFailures.size > 0,
+        "current full audit has no marker failures to diagnose");
     }
   }
   const source = await loadOfficialDevelopmentTrancheSourceLockFixtureV1({
@@ -209,18 +218,21 @@ async function main() {
           const { x, y } = marker.coordinate;
           const xMilli = Math.round(x * 1000);
           const yMilli = Math.round(y * 1000);
+          const radiusMilli = Number(marker.diameterInches) * 500;
           const supports = diagnosticGeometry.regions.flatMap((region) => (
             region.footprintCells.filter((cell) => (
-              xMilli >= cell.minXMilliInches
-              && xMilli <= cell.maxXMilliInches
-              && yMilli >= cell.minYMilliInches
-              && yMilli <= cell.maxYMilliInches)).map((cell) => ({
+              Math.max(cell.minXMilliInches - xMilli, 0,
+                xMilli - cell.maxXMilliInches) ** 2
+              + Math.max(cell.minYMilliInches - yMilli, 0,
+                yMilli - cell.maxYMilliInches) ** 2
+                < radiusMilli ** 2)).map((cell) => ({
                 regionId: region.regionId,
                 semanticClass: region.semanticClass,
                 terrainKind: region.rulesClassification.terrainKind,
                 cell,
               }))));
           row.failureDiagnostics = { markerNumber: number,
+            markerDiameterMillimeters: marker.diameterMm,
             officialCoordinateInches: { x, y },
             normalizedCoordinate: { x: x / binding.battlefield.widthInches * 1000,
               y: y / binding.battlefield.heightInches * 1000 },
@@ -289,11 +301,11 @@ async function main() {
   assert.equal(counts.officialScaleMaps, CANDIDATE_MAP ? 1 : 15);
   assert.equal(counts.grandPreviewOnlyMaps, CANDIDATE_MAP ? 0 : 5);
   assert.equal(counts.deploymentGeometryAudits, CANDIDATE_MAP ? 5
-    : REACHABILITY_ONLY ? 7
-    : MARKER_ONLY ? 21 : 75);
+    : REACHABILITY_ONLY ? reachabilityFailures.size
+    : MARKER_ONLY ? markerFailures.size : 75);
   assert.equal(counts.missionDeploymentRows, CANDIDATE_MAP ? 25
-    : REACHABILITY_ONLY ? 35
-    : MARKER_ONLY ? 105 : 375);
+    : REACHABILITY_ONLY ? reachabilityFailures.size * 5
+    : MARKER_ONLY ? markerFailures.size * 5 : 375);
   const body = { schema: REACHABILITY_ONLY
       ? "ticket24_slice254r8_14_reachability_diagnostic_v1"
       : MARKER_ONLY

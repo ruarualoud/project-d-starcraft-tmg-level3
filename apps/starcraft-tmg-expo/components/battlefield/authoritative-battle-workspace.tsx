@@ -40,6 +40,7 @@ import {
 import {
   STARCRAFT_TMG_BATTLEFIELD_MAP_SOURCE,
   randomStarcraftTmgPresentationMediaEntryV1,
+  starcraftTmgBattlefieldMapOverlaySourceV1,
   starcraftTmgBattlefieldMapSourceV2,
   starcraftTmgBattlefieldUnitMediaAssetsV1,
 } from "@/lib/level3/battlefield-media-assets-v1";
@@ -1324,6 +1325,24 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                   opacity={0.82}
                 />
               )}
+              {showBattlefieldBackground && scene.board.mapArtOverlays.map((overlay) => {
+                const source = starcraftTmgBattlefieldMapOverlaySourceV1(
+                  overlay.assetPath);
+                const rect = overlay.rectangleNormalized;
+                return source ? (
+                  <SvgImage
+                    key={overlay.overlayId}
+                    id={`battlefield-display-overlay-${overlay.overlayId}`}
+                    href={source}
+                    x={scene.widthMilliInches * rect.xMin / 1000}
+                    y={scene.heightMilliInches * (1000 - rect.yMax) / 1000}
+                    width={scene.widthMilliInches * (rect.xMax - rect.xMin) / 1000}
+                    height={scene.heightMilliInches * (rect.yMax - rect.yMin) / 1000}
+                    preserveAspectRatio="none"
+                    opacity={0.82}
+                  />
+                ) : null;
+              })}
               <G transform={`translate(0 ${scene.heightMilliInches}) scale(1 -1)`}>
                 <Rect x={0} y={0} width={scene.widthMilliInches} height={scene.heightMilliInches} fill="#07111f99" stroke="#38bdf8" strokeWidth={140} />
                 {Array.from({ length: Math.floor(scene.widthMilliInches / 6000) + 1 }, (_, index) => (

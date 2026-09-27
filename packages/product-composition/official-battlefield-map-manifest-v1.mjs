@@ -66,6 +66,8 @@ export function createOfficialBattlefieldMapManifestV1(input = {}) {
     mapDisplayName: optionalText(input.mapDisplayName),
     mapGameEra: optionalText(input.mapGameEra),
     mapArtAssetPath: optionalText(input.mapArtAssetPath),
+    ...(Array.isArray(input.mapArtOverlays) && input.mapArtOverlays.length > 0
+      ? { mapArtOverlays: clone(input.mapArtOverlays) } : {}),
     engagementScale: optionalText(input.engagementScale),
     visualPresetId,
     terrainPresetId,
@@ -107,6 +109,21 @@ export function createOfficialBattlefieldMapManifestV1(input = {}) {
     || body.formalTaskRoomEligible !== true)) {
     fail("BATTLEFIELD_MAP_COMPETITIVE_BINDING_INVALID", body.mapSeedId);
   }
+  if (body.mapArtOverlays && (!body.mapSeedId
+    || body.mapArtOverlays.some((entry) => (
+      !String(entry?.overlayId || "").trim()
+      || !String(entry?.assetPath || "").startsWith(
+        "/assets/client/battlefield/maps/")
+      || !HASH_PATTERN.test(String(entry?.sha256 || ""))
+      || !["xMin", "xMax", "yMin", "yMax"].every((key) => (
+        Number.isFinite(entry?.rectangleNormalized?.[key])
+          && entry.rectangleNormalized[key] >= 0
+          && entry.rectangleNormalized[key] <= 1000))
+      || entry.rectangleNormalized.xMin >= entry.rectangleNormalized.xMax
+      || entry.rectangleNormalized.yMin >= entry.rectangleNormalized.yMax
+    )))) {
+    fail("BATTLEFIELD_MAP_ART_OVERLAY_INVALID", body.mapSeedId || "");
+  }
   return Object.freeze({ ...body,
     manifestHash: hashStarcraftTmgContract(body) });
 }
@@ -124,6 +141,7 @@ export function verifyOfficialBattlefieldMapManifestV1(value, terrainPlan) {
     mapDisplayName: value.mapDisplayName,
     mapGameEra: value.mapGameEra,
     mapArtAssetPath: value.mapArtAssetPath,
+    mapArtOverlays: value.mapArtOverlays,
     engagementScale: value.engagementScale,
     visualPresetId: value.visualPresetId,
     terrainPresetId: value.terrainPresetId,

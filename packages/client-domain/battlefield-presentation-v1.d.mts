@@ -72,6 +72,10 @@ export interface BattlefieldSceneV1 {
     scenarioMapId: string | null; scenarioMapName: string | null;
     mapSeedId: string | null; mapDisplayName: string | null;
     mapGameEra: string | null; mapArtAssetPath: string | null;
+    mapArtOverlays: readonly { overlayId: string; assetPath: string;
+      sha256: string;
+      rectangleNormalized: { xMin: number; xMax: number;
+        yMin: number; yMax: number } }[];
     engagementScale: string | null; visualPresetId: string | null;
     visualPresetName: string | null;
     displayMapAssetKey: string | null;

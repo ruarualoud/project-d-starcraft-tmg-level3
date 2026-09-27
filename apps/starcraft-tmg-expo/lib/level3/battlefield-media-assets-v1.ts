@@ -64,7 +64,7 @@ const BATTLEFIELD_MAP_SOURCES: Partial<
   sc1_blue_storm_1_2_v1:
     require("../../../../assets/client/battlefield/maps/brood-war/blue-storm-display-v3.png") as number,
   sc1_tau_cross_1_1_v1:
-    require("../../../../assets/client/battlefield/maps/brood-war/tau-cross-display-v2.png") as number,
+    require("../../../../assets/client/battlefield/maps/brood-war/tau-cross-display-v3.png") as number,
   sc1_destination_1_1_v1:
     require("../../../../assets/client/battlefield/maps/brood-war/destination-display-v2.png") as number,
   sc1_heartbreak_ridge_2_2_v1:
@@ -98,6 +98,8 @@ const BATTLEFIELD_MAP_SOURCES: Partial<
 const BATTLEFIELD_MAP_VARIANT_SOURCES: Record<string, number> = {
   "/assets/client/battlefield/maps/brood-war/blue-storm-display-classic-v2.png":
     require("../../../../assets/client/battlefield/maps/brood-war/blue-storm-display-classic-v2.png") as number,
+  "/assets/client/battlefield/maps/brood-war/tau-cross-display-v3.png":
+    require("../../../../assets/client/battlefield/maps/brood-war/tau-cross-display-v3.png") as number,
 };
 
 export const STARCRAFT_TMG_BATTLEFIELD_MAP_OPTIONS =
@@ -137,6 +139,17 @@ export function starcraftTmgBattlefieldMapSourceV2(
   ))?.source || (assetPath && mediaUri(assetPath)
     ? { uri: mediaUri(assetPath) as string }
     : STARCRAFT_TMG_BATTLEFIELD_MAP_SOURCE);
+}
+
+const BATTLEFIELD_MAP_OVERLAY_SOURCES: Record<string, number> = {
+  "/assets/client/battlefield/maps/brood-war/tau-cross-north-bridge-overlay-v1.png":
+    require("../../../../assets/client/battlefield/maps/brood-war/tau-cross-north-bridge-overlay-v1.png") as number,
+};
+
+export function starcraftTmgBattlefieldMapOverlaySourceV1(
+  assetPath: string,
+): MapSource | null {
+  return BATTLEFIELD_MAP_OVERLAY_SOURCES[assetPath] || null;
 }
 
 function releaseChannel(): StarcraftTmgBattlefieldMediaReleaseChannelV1 {

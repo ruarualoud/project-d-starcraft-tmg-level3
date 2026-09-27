@@ -524,6 +524,8 @@ export function createOfficialSkirmish500RoomInitialStateAuthorityV1(input = {})
           .supersededTwoLayerFreezeCode,
       });
     competitiveMapRoomFreeze = semanticRoomFreezeResult.freeze;
+    // Keep the visible board on the art revision certified with the terrain.
+    competitiveMapMetadata.artAssetPath = semanticTerrain.binding.art.assetPath;
   }
   const terrainPlan = clone(competitiveMapRoomFreeze?.setupPlan
     || input.terrainPlan
@@ -553,6 +555,7 @@ export function createOfficialSkirmish500RoomInitialStateAuthorityV1(input = {})
       mapDisplayName: competitiveMapMetadata?.displayName,
       mapGameEra: competitiveMapMetadata?.gameEra,
       mapArtAssetPath: competitiveMapMetadata?.artAssetPath,
+      mapArtOverlays: semanticTerrain?.binding?.art?.overlays,
       engagementScale: competitiveMapCompilation?.engagementScale,
       visualPresetId: competitiveMapCompilation?.artLayer.visualPresetId
         || input.visualPresetId,

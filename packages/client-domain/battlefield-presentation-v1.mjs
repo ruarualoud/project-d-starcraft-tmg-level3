@@ -559,6 +559,11 @@ export function projectStarcraftTmgBattlefieldPresentationV1(input) {
             mapGameEra: text(mapManifest?.mapGameEra) || mapMedia?.era || null,
             mapArtAssetPath: text(mapManifest?.mapArtAssetPath)
                 || mapMedia?.path || null,
+            mapArtOverlays: Object.freeze(rows(mapManifest?.mapArtOverlays)
+                .filter((entry) => typeof entry?.assetPath === "string")
+                .map((entry) => ({ overlayId: text(entry.overlayId),
+                    assetPath: entry.assetPath, sha256: text(entry.sha256),
+                    rectangleNormalized: { ...entry.rectangleNormalized } }))),
             engagementScale: text(mapManifest?.engagementScale)
                 || mapMedia?.engagementScale || null,
             visualPresetId: mapMedia?.visualPresetId || null,

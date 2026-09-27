@@ -706,6 +706,9 @@ export function createOfficialStandardRoomInitialStateAuthorityV1(input = {}) {
             .supersededTwoLayerFreezeCode,
         });
       competitiveMapRoomFreeze = semanticRoomFreezeResult.freeze;
+      // The semantic Rules geometry is authored against this exact art
+      // revision, which may be newer than the seed gallery preview.
+      competitiveMapMetadata.artAssetPath = semanticTerrain.binding.art.assetPath;
     } else {
       competitiveMapRoomFreeze =
         certifyAndFreezeOfficialCompetitiveMapForRoomV1({
@@ -750,6 +753,7 @@ export function createOfficialStandardRoomInitialStateAuthorityV1(input = {}) {
     mapDisplayName: competitiveMapMetadata?.displayName,
     mapGameEra: competitiveMapMetadata?.gameEra,
     mapArtAssetPath: competitiveMapMetadata?.artAssetPath,
+    mapArtOverlays: mapConfiguration?.semanticTerrain?.binding?.art?.overlays,
     engagementScale: competitiveMapCompilation?.engagementScale,
     visualPresetId: competitiveMapCompilation?.artLayer.visualPresetId
       || input.visualPresetId,

@@ -84,6 +84,24 @@ function segmentIntersectsRect(a, b, rect) {
   }
   return maximum >= 0 && minimum <= 1;
 }
+function pointSegmentDistance(point, a, b) {
+  const dx = b.x - a.x; const dy = b.y - a.y;
+  const denominator = dx * dx + dy * dy;
+  const t = denominator === 0 ? 0 : Math.max(0, Math.min(1,
+    ((point.x - a.x) * dx + (point.y - a.y) * dy) / denominator));
+  return Math.hypot(point.x - (a.x + t * dx),
+    point.y - (a.y + t * dy));
+}
+function segmentRectDistance(a, b, rect) {
+  if (segmentIntersectsRect(a, b, rect)) return 0;
+  const corners = [
+    { x: rect.xMin, y: rect.yMin }, { x: rect.xMax, y: rect.yMin },
+    { x: rect.xMax, y: rect.yMax }, { x: rect.xMin, y: rect.yMax },
+  ];
+  return Math.min(pointRectDistance(a.x, a.y, rect),
+    pointRectDistance(b.x, b.y, rect),
+    ...corners.map((corner) => pointSegmentDistance(corner, a, b)));
+}
 
 export function buildFreeSpaceModel(geometry) {
   const battlefield = geometry.battlefield;
@@ -170,12 +188,30 @@ export function buildFreeSpaceModel(geometry) {
     }
     return fixed(2 * best);
   };
+  const edgeCache = new Map();
+  const edgePassable = (clearance, a, b) => {
+    const left = `${a.x},${a.y}`; const right = `${b.x},${b.y}`;
+    const key = `${clearance}:${left < right ? `${left}:${right}`
+      : `${right}:${left}`}`;
+    if (edgeCache.has(key)) return edgeCache.get(key);
+    const radius = clearance / 2;
+    const minX = Math.min(a.x, b.x) - radius;
+    const maxX = Math.max(a.x, b.x) + radius;
+    const minY = Math.min(a.y, b.y) - radius;
+    const maxY = Math.max(a.y, b.y) + radius;
+    const allowed = blockers.every((rect) => (
+      rect.xMax < minX || rect.xMin > maxX
+      || rect.yMax < minY || rect.yMin > maxY
+      || segmentRectDistance(a, b, rect) >= radius - 0.0005));
+    edgeCache.set(key, allowed);
+    return allowed;
+  };
   const losClear = (a, b) => !blockers.some((rect) => (
     segmentIntersectsRect(a, b, rect)));
   const endingFits = (point, endingRadiusInches) => blockers.every((rect) => (
     pointRectDistance(point.x, point.y, rect) > endingRadiusInches - 0.001));
   return { battlefield, xs, ys, width, height, blockers, soft, passable,
-    freeWidthAt, losClear, endingFits, portals };
+    freeWidthAt, edgePassable, losClear, endingFits, portals };
 }
 
 // ── Path search (BFS with reconstruction + alternate via edge penalty) ────
@@ -232,11 +268,14 @@ function bfsPath(model, clearance, start, goal) {
     if (cost > distance[current] + 0.001) continue;
     if (current === goalIndex) break;
     const cx = current % width; const cy = Math.floor(current / width);
-    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1],
+      [-1, -1], [-1, 1], [1, -1], [1, 1]]) {
       const nx = cx + dx; const ny = cy + dy;
       if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
       const next = ny * width + nx;
       if (!grid[next]) continue;
+      if (!model.edgePassable(clearance, { x: xs[cx], y: ys[cy] },
+        { x: xs[nx], y: ys[ny] })) continue;
       const stepCost = Math.hypot(xs[nx] - xs[cx], ys[ny] - ys[cy]);
       if (cost + stepCost < distance[next] - 0.001) {
         distance[next] = cost + stepCost;
