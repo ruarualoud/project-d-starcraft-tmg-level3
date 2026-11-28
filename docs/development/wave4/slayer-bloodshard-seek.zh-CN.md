@@ -17,4 +17,6 @@ Seek Bloodshed 以实际 Autocannon 命中造成友军 Supply 由 2 降至 1 来
 
 新版 Seek Bloodshed 用实际供给下降打开反应。一间房的两个模型完成直接 Move，领队沿轴线走 3.621 英寸至友军底座，随队最接近位置由底座与连线切线共同约束。另一间房的单模型沿 18 个路径点绕过挡路模型，原生路径为 7.999 英寸，达到当前 8 英寸速度在原生精度下的下界。两间房各实际支付 1 PE，并核对签名、恢复原行动方及独立冷重放。并列路线由规则器提供签名选择。[多模型和绕障回执](evidence/slayer-seek-v2.public.json)
 
-后续仍需覆盖多模型绕障时的领队路线比较、现有数学下界不可达时的队形、其他可作用于 Slayer 的 PLACE 宿主，以及两条能力的浏览器实战。两条定义的当前消费者和未验范围登记在[逐 ID 接线表](../../../coordination/wave4/ability-wiring-progress.json)。
+核对冻结卡表中的 PLACE 来源后，当前 Tal’darim Slayer 可合法使用自身 Blink 和通用 Protoss 战术卡 Warp Prism 的 Phase。其余单位来源只作用于各自单位，Ready for Pickup? 由 Terran 的 Raynor’s Raiders 持有。Phase Prism 则让 Artanis 从预备队入场并让友方单位退入预备队。
+
+后续仍需覆盖多模型绕障时的领队路线比较、现有数学下界不可达时的队形，以及两条能力的浏览器实战。两条定义的当前消费者和未验范围登记在[逐 ID 接线表](../../../coordination/wave4/ability-wiring-progress.json)。

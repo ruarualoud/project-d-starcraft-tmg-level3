@@ -150,7 +150,8 @@
         "docs/development/wave4/evidence/pvp-engineering-ability-openings.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-match.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-abilities.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-directed-openings.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-directed-openings.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-directed.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -241,5 +242,5 @@
     "新能力配置两规模 Web 开局、部署、双席重连及重放已验；继续新能力专项浏览器实战。",
     "继续正式几何、Firebat 模板与媒体准入。"
   ],
-  "updatedAt": "2026-11-28T18:19:25.803Z"
+  "updatedAt": "2026-11-28T18:26:14.676Z"
 }

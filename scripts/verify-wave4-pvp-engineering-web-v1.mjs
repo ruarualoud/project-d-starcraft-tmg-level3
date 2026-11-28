@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
-import {wave4PvpEntryWitness} from './support/wave4-pvp-scoped-table-v1.mjs';
+import {wave4PvpEntryWitness,WAVE4_DIRECTED_ABILITY_SCOPE} from './support/wave4-pvp-scoped-table-v1.mjs';
 import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 import {instantiateOfficialSelectedRosterSpatialActionV1} from '../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
 import {readOfficialFactionUnitConversionV1} from '../packages/rule-atoms/official-faction-unit-conversion-v1.mjs';
@@ -33,7 +33,7 @@ const browser=combatCheckpoint?null:await chromium.launch({
   headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{}),
 });
 const abilityScope=originalRooms?undefined:service.newRoomAbilityScope;
-const evidenceBase='pvp-engineering-web'+(abilityScope?'-abilities':'');
+const evidenceBase='pvp-engineering-web'+(abilityScope===WAVE4_DIRECTED_ABILITY_SCOPE?'-directed':abilityScope?'-abilities':'');
 const evidenceDirectory=path.join(root,'docs/development/wave4/evidence');
 const openingEvidence=path.join(evidenceDirectory,evidenceBase+'.public.json');
 const roundEvidence=path.join(evidenceDirectory,evidenceBase+'-round.public.json');

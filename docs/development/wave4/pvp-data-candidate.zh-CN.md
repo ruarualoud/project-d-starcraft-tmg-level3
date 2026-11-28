@@ -50,3 +50,5 @@
 新配置也通过两种规模的浏览器建军、提交、建房、双边部署和双席地图重连。每场验证预览无状态写入，完成 5 个签名动作并核对两席重放。Web 房实际安装的定义 ID 与原生开局证据逐条一致。新能力的浏览器内使用和完整对局仍待验。[新配置 Web 开局回执](evidence/pvp-engineering-web-abilities.public.json)
 
 使用 `--directed-abilities` 创建采用新版 Slayer 方向规则的工程房。500 分安装双模型 Bloodshard Blink、Warp Prism Phase 与新版 Seek Bloodshed，2000 分继承三种 Scarab 的召唤及两类触发。两规模各 5 个原生签名开局动作已通过独立冷重放。[方向规则配置的原生开局](evidence/pvp-engineering-directed-openings.public.json)
+
+两规模的方向规则配置随后各完成 5 个 Web 签名开局动作。桌面与手机席位完成建军、建房、实际部署、地图重连与开局重放，房间的能力定义逐条与原生开局一致。专项能力实战和终局从这两条开局哈希续验。[方向规则配置的 Web 开局](evidence/pvp-engineering-web-directed.public.json)

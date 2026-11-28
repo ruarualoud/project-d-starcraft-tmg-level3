@@ -275,7 +275,7 @@
     }
   ],
   "next": [
-    "Slayer 双模型直达和单模型绕障已验，继续组合绕障、其余 PLACE 宿主与完整 Web 对局。",
+    "Slayer 已验当前合法 PLACE 宿主。多模型绕障及最近合法队形通用证明待续。",
     "新能力配置两规模 Web 开局、部署、双席重连及重放已验；继续新能力专项浏览器实战。",
     "继续正式几何、Firebat 模板与媒体准入。"
   ],
@@ -5641,7 +5641,6 @@
         "docs/development/wave4/evidence/slayer-placement-v2.public.json"
       ],
       "remaining": [
-        "other_place_hosts",
         "formations_where_the_closest_distance_lower_bound_is_unreachable",
         "web_browser_click_preview_confirm"
       ],
@@ -5652,7 +5651,11 @@
       "fullAtomAdmission": false,
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
-      "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase"
+      "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase",
+      "frozenCurrentPlaceHosts": [
+        "unit:slayer__stalker_/blink-movement-phase@1",
+        "card:warp_prism/phase-any@1"
+      ]
     },
     {
       "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
