@@ -9,7 +9,7 @@
     "records": 38,
     "requiredNewAtoms": 18,
     "withdrawnOnlyCandidateAtoms": 3,
-    "implementedNewGameAtoms": 10
+    "implementedNewGameAtoms": 11
   },
   "sourceCompilation": {
     "exactReactionRevisions": 11,
@@ -309,11 +309,11 @@
     "perIdAnalysisComplete": true,
     "oldCardTimingNativeDefinitions": 11,
     "newUnitAndFactionEndToEnd": false,
-    "builderAndLobbyReleaseSelection": "unified_engineering_data_native_builder_and_factory_openings_verified_lobby_pending",
+    "builderAndLobbyReleaseSelection": "unified_engineering_data_and_signed_native_deployment_verified_web_lobby_pending",
     "stagedPvpDataCandidateRecords": 115,
     "stagedPvpDataCandidateEvidenceRef": "docs/development/wave4/evidence/pvp-data-candidate.public.json",
     "requiredNewGameAtoms": 18,
-    "implementedNewGameAtoms": 10,
+    "implementedNewGameAtoms": 11,
     "sourceHeldDefinitions": 39,
     "fullWave4MatchAdmission": false,
     "creepBuilderDefinitions": 3,
@@ -326,7 +326,8 @@
     "turretNativeCompleteRounds": 2,
     "turretWebSuccessorFlows": 3,
     "virusRestrictionDefinitions": 2,
-    "stagedEngineeringOpeningsEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-openings.public.json"
+    "stagedEngineeringOpeningsEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-openings.public.json",
+    "stagedEngineeringSignedRoomsEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-signed.public.json"
   },
   "runtimeVerificationByDefinition": [
     {
@@ -3672,9 +3673,35 @@
       ],
       "fullMatchAdmission": false,
       "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:reaver/shuttle-movement-phase@1",
+      "sourceFeatureHash": "72bb942a9fd800a04e4d67751d7daf2374d1c4aee6f0de7dd535293fb849135c",
+      "classification": "new_semantics",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-shuttle.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-battlefield-asset-family-adapter-v1.mjs",
+          "exportName": "createOfficialBattlefieldAssetFamilySourceBundleV2"
+        },
+        {
+          "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+          "exportName": "prepareOfficialReserveBeaconPlacementV1"
+        },
+        {
+          "file": "packages/product-composition/official-current-product-match-runtime-v1.mjs",
+          "exportName": "createOfficialEngineeringScopedRoundRuntimeV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": [
+        "rule-atom:wave4/round-end-reserve-deploy@1"
+      ]
     }
   ],
-  "executionStatus": "tal_darim_pylon_warp_conduit_and_overwatch_web_scarab_nimble_native_full_release_pending",
+  "executionStatus": "reaver_shuttle_scoped_native_verified_full_release_pending",
   "creepBuilderGate": {
     "verifiedDefinitions": 3,
     "legalCreepChoices": 5,
@@ -4155,6 +4182,32 @@
         "docs/development/wave4/evidence/reaver-siege-triangulation.public.json",
         "docs/development/wave4/evidence/reaver-siege-triangulation-web.public.json",
         "docs/development/wave4/evidence/reaver-siege-triangulation-cold.public.json"
+      ],
+      "fullMatchAdmission": false
+    },
+    {
+      "atomId": "rule-atom:wave4/round-end-reserve-deploy@1",
+      "status": "implemented_scoped_native_verified",
+      "definitionIds": [
+        "unit:reaver/shuttle-movement-phase@1"
+      ],
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-battlefield-asset-family-adapter-v1.mjs",
+          "exportName": "createOfficialBattlefieldAssetFamilySourceBundleV2"
+        },
+        {
+          "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+          "exportName": "prepareOfficialReserveBeaconPlacementV1"
+        },
+        {
+          "file": "packages/product-composition/official-current-product-match-runtime-v1.mjs",
+          "exportName": "createOfficialEngineeringScopedRoundRuntimeV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/reaver-shuttle.public.json",
+        "docs/development/wave4/evidence/reaver-shuttle-decline.public.json"
       ],
       "fullMatchAdmission": false
     }

@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import {prepareOfficialCurrentProductFirstRoundV1} from '../../packages/product-composition/official-first-round-setup-v1.mjs';
+import {createOfficialReleaseRosterStateV2} from '../../packages/product-composition/official-release-roster-state-v2.mjs';
+import {OFFICIAL_PHYSICAL_GAP_TRANSIT_POLICY_V13} from '../../packages/rule-atoms/official-movement-clearance-contract-v13.mjs';
+import {OFFICIAL_PROXY_PYLON_DEFINITION_ID} from '../../packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs';
+import {OFFICIAL_FIREBAT_STIMPACK_ID} from '../../packages/source-data/official-firebat-source-v1.mjs';
+import {wave3EntryPlacement} from './wave3-two-scale-entries.mjs';
+
+export function createWave4PvpScopedTableV1({inputs,opening,candidates}){
+  const skirmish=opening.engagementScale==='Skirmish';
+  assert.ok(skirmish||opening.engagementScale==='Standard');
+  const characteristicDefinitionIds=skirmish?['unit:slayer__stalker_/squadron-any-phase@1',OFFICIAL_FIREBAT_STIMPACK_ID]
+    :['unit:reaver/large-any-phase@1','unit:reaver/indomitable-assault-phase@1'];
+  const sets=skirmish?{
+    unitLifecycleDefinitionIds:[OFFICIAL_PROXY_PYLON_DEFINITION_ID],structureDefinitionIds:['unit:tal_darim_pylon/structure-any-phase@1'],
+    relocationDefinitionIds:['unit:slayer__stalker_/blink-movement-phase@1'],
+  }:{};
+  const sourceDefinitionIds=[...characteristicDefinitionIds,...Object.values(sets).flat()];
+  const scoped=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds,characteristicDefinitionIds,...sets,
+    candidatesBySide:Object.fromEntries(candidates.map(candidate=>[candidate.sideKey,candidate])),
+    includeMelee:true,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true});
+  const roster=state=>state.pieces.map(({id,sideKey,officialUnitRecordKey,selectedUpgradeNames,models})=>({
+    id,sideKey,officialUnitRecordKey,selectedUpgradeNames:[...selectedUpgradeNames].sort(),
+    models:models.map(model=>({id:model.id,baseWidthInches:model.baseWidthInches,baseDepthInches:model.baseDepthInches})),
+  })).sort((left,right)=>left.id.localeCompare(right.id));
+  assert.deepEqual(roster(scoped.state),roster(opening),'WAVE4_SCOPED_TABLE_ROSTER_SOURCE_MISMATCH');
+  const state=prepareOfficialCurrentProductFirstRoundV1({...opening,...scoped.state,
+    officialModelGapTransitPolicy:OFFICIAL_PHYSICAL_GAP_TRANSIT_POLICY_V13});
+  return {state,sourceDefinitionIds,characteristicRuntimeDefinitionIds:characteristicDefinitionIds,roundControl:true,
+    roundDefinitionIds:sourceDefinitionIds,runtimeOptions:{includeRanged:true,includeMelee:true,includeArmourChoices:true,
+      includePrecisionChoices:true,includeReleasePhaseControl:true},
+    scenario:{kind:'wave4_pvp_scoped_factory_opening',scale:opening.engagementScale,fullMatchAdmission:false}};
+}
+
+export function wave4PvpEntryWitness(domain,check){
+  let raw=domain;
+  while(raw.sourceDomain)raw=raw.sourceDomain;
+  const rejected=new Set();
+  for(const edge of raw.constraints.entrySegments.filter(row=>row.kind!=='unit_base_perimeter')){
+    for(const fraction of [0.3,0.5,0.7,0.15,0.85]){
+      const option=wave3EntryPlacement(raw,edge,fraction);
+      for(const adjustment of [0,500,850,1200,-500]){
+        const dx=edge.side==='left'?-adjustment:edge.side==='right'?adjustment:0;
+        const dy=edge.side==='bottom'?-adjustment:edge.side==='top'?adjustment:0;
+        const adjust=point=>({...point,xMilliInches:point.xMilliInches+dx,yMilliInches:point.yMilliInches+dy});
+        const attempt={...option,path:option.path.map(adjust),placements:option.placements.map(adjust)};
+        try{check(raw,attempt);return {edge,parameters:attempt};}
+        catch(error){rejected.add(error.message.split(':')[0]);}
+      }
+    }
+  }
+  throw Error('WAVE4_SCOPED_ENTRY_WITNESS_REQUIRED:'+domain.pieceId+':'+[...rejected].join(','));
+}

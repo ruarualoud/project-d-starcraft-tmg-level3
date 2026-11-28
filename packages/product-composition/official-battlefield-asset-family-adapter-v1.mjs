@@ -236,6 +236,8 @@ function routeBase(definition, spec) {
 export const OFFICIAL_VENTRAL_SACS_DEFINITION_ID = 'card:overlord/ventral-sacs-any@1';
 export const OFFICIAL_WARP_PRISM_WARP_CONDUIT_DEFINITION_ID = 'card:warp_prism/warp-conduit-any@1';
 export const OFFICIAL_DROPSHIP_DUST_OFF_DEFINITION_ID = 'card:dropship/ready-for-dust-off-any@1';
+export const OFFICIAL_REAVER_SHUTTLE_DEFINITION_ID = 'unit:reaver/shuttle-movement-phase@1';
+export const OFFICIAL_REAVER_SHUTTLE_ATOM_ID = 'rule-atom:wave4/round-end-reserve-deploy@1';
 export const OFFICIAL_PYLON_WARP_CONDUIT_DEFINITION_ID = 'unit:pylon/warp-conduit-movement-phase@1';
 export const OFFICIAL_TAL_DARIM_PYLON_WARP_CONDUIT_DEFINITION_ID = 'unit:tal_darim_pylon/warp-conduit-any-phase@1';
 export const OFFICIAL_PYLON_INGENUITY_DEFINITION_ID = 'unit:pylon/khalai-ingenuity-any-phase@1';
@@ -249,6 +251,7 @@ const pylonIngenuityText = 'Once per Round, when a Friendly Unit Within 4" of th
 const reserveBeaconLandingKind = 'reserve_beacon_landing';
 const ventralLandingKind = 'ventral_sacs_reserve_landing';
 const ventralSacsText = 'Ventral Sacs <Active> <Movement Phase>: Set a Faction Indicator anywhere on the battlefield more than 10" away from any Enemy model. At the End of the Round, the controlling player may Deploy one Ground Unit from Reserves in base-to-base contact with this Faction Indicator.';
+const shuttleText = "Once per Game.This ability can be used while this Unit is in Reserves. Set a Faction Indicator anywhere on the battlefield more than 10\" away from any Enemy model. At the End of the Round, the controlling player may Deploy this Unit in base-to-base contact with this Faction Indicator. This Unit's Activation ends.";
 const currentReserveBeaconSources = Object.freeze({
   [OFFICIAL_WARP_PRISM_WARP_CONDUIT_DEFINITION_ID]: { recordKey: 'tactical_cards:warp_prism', name: 'Warp Conduit' },
   [OFFICIAL_DROPSHIP_DUST_OFF_DEFINITION_ID]: { recordKey: 'tactical_cards:dropship', name: 'Ready For Dust-off' },
@@ -297,6 +300,11 @@ function compileRoute(definition, { explicitSource = false } = {}) {
       ...(explicitSource && definition.definitionId === OFFICIAL_DROPSHIP_DUST_OFF_DEFINITION_ID
         ? { reserveBeaconLanding: true } : {}),
       ...(explicitSource && definition.definitionId === OFFICIAL_VENTRAL_SACS_DEFINITION_ID ? { ventralSacsLanding: true } : {}) };
+  } else if (explicitSource && definition.definitionId === OFFICIAL_REAVER_SHUTTLE_DEFINITION_ID) {
+    spec = { effectKind: 'reserve_deploy_indicator', actionKind: 'active_ability',
+      markerRole: 'reserve_deploy_beacon', minimumEnemyGapInches: 10, lifecycleEvent: 'round_end',
+      reserveUnitTag: 'ground', reserveBeaconLanding: true, landingTarget: 'source_unit_only',
+      usableInReserves: true, oncePerGame: true, ruleAtomId: OFFICIAL_REAVER_SHUTTLE_ATOM_ID };
   } else if (name === "Stukov's Creep" && ['healing_pathogen','weighted_pustule','hungering_infestation'].some(card=>
     definition.recordKey==='tactical_cards:'+card&&definition.definitionId==='card:'+card+'/stukov-s-creep-any@1')
     && definition.activationKind==='passive'&&definition.phase==='any'&&text==="Stukov's Creep <Passive> <Any Phase>: If an Enemy Unit ends a Move, Deploy, Run, Charge or Disengage action Within 1\" of a Friendly Creep Tumor token, remove that token from the battlefield. Creep Tumor tokens have STAY IN PLAY and DISPLACEMENT.") {
@@ -457,6 +465,10 @@ function reviewedBattlefieldModifierSource(row) {
   if (row.definitionId === OFFICIAL_VENTRAL_SACS_DEFINITION_ID && row.recordKey === 'tactical_cards:overlord'
     && row.sourceKind === 'card_feature' && row.activationKind === 'active' && row.phase === 'movement'
     && row.abilityName === 'Ventral Sacs' && row.sourceText === ventralSacsText) return 'reserve_deploy_indicator';
+  if (row.definitionId === OFFICIAL_REAVER_SHUTTLE_DEFINITION_ID && row.recordKey === 'army_units:reaver'
+    && row.sourceKind === 'unit_feature' && row.activationKind === 'active' && row.phase === 'movement'
+    && row.abilityName === 'Shuttle' && row.activationText === '<Active>\n(0 Psionic Energy)' && row.sourceText === shuttleText
+    && row.sourceFeatureHash === '72bb942a9fd800a04e4d67751d7daf2374d1c4aee6f0de7dd535293fb849135c') return 'reserve_deploy_indicator';
   const beacon = currentReserveBeaconSources[row.definitionId];
   if (beacon && row.recordKey === beacon.recordKey && row.sourceKind === 'card_feature'
     && row.activationKind === 'active' && row.phase === 'movement' && row.abilityName === beacon.name
@@ -556,7 +568,11 @@ function matchesReviewedBattlefieldComponent(row) {
       && row.resourceTypeAffected === 'PE' && row.resourceCostReduction === 1 && row.oncePerRound === true;
   }
   if (row.effectKind === 'reserve_deploy_indicator') {
-    const sourceMatches = row.definitionId === OFFICIAL_VENTRAL_SACS_DEFINITION_ID
+    const sourceMatches = row.definitionId === OFFICIAL_REAVER_SHUTTLE_DEFINITION_ID
+      ? row.reserveBeaconLanding === true && row.ventralSacsLanding === undefined && row.landingTarget === 'source_unit_only'
+        && row.oncePerGame === true && row.usableInReserves === true && row.resourceType === 'PE' && row.resourceCost === 0
+        && row.ruleAtomId === OFFICIAL_REAVER_SHUTTLE_ATOM_ID
+      : row.definitionId === OFFICIAL_VENTRAL_SACS_DEFINITION_ID
       ? row.ventralSacsLanding === true && row.reserveBeaconLanding === undefined
       : Object.hasOwn(currentReserveBeaconSources, row.definitionId)
         && row.reserveBeaconLanding === true && row.ventralSacsLanding === undefined;
@@ -707,10 +723,14 @@ function paymentSelections(state, sideKey, resourceType, resourceCost) {
   }
   return rows.sort((left, right) => left.join("|").localeCompare(right.join("|")));
 }
+function isReserveAbilitySource(piece, route) {
+  return route.usableInReserves === true && piece.isInReserves === true && !piece.isOnField
+    && piece.isDestroyed !== true && Number(piece.currentModels) > 0;
+}
 function routeInstances(state, route) {
   if (route.sourceKind === "unit_feature") {
     return (state.pieces || []).filter((piece) => piece.officialUnitRecordKey === route.recordKey
-      && activePiece(piece) && fieldedFeature(piece, route)
+      && (activePiece(piece) || isReserveAbilitySource(piece, route)) && fieldedFeature(piece, route)
       && allowsOfficialSpawnRoundSpecialAbilityV1(state, piece, route.abilityName)
       && (piece.specialAbilitiesSuppressedUntilRoundEnd !== true
         || piece.officialSpawnRoundAbilityLock
@@ -754,10 +774,10 @@ function tokenProfile(state, kind) {
     profileId: `${kind}:${component.authority}`,
     agreementHash: component.evidenceHash, sourceUrl: component.sourceUrl };
 }
-function usedThisRound(state, route, sourceInstanceId) {
+function usedInScope(state, route, sourceInstanceId) {
   if (route.repeatable === true) return false;
   return (state.battlefieldAssetUseHistory || []).some((entry) => (
-    Number(entry.round) === Number(state.round)
+    (route.oncePerGame === true || Number(entry.round) === Number(state.round))
       && entry.definitionId === route.definitionId
       && entry.sourceInstanceId === sourceInstanceId));
 }
@@ -781,7 +801,7 @@ export function resolveOfficialBattlefieldAssetAbilityResourceCostV1(
     ? routeInstances(state, pylonRoute).find((instance) => (
       instance.sideKey === request.sideKey
         && activePiece(instance.sourcePiece)
-        && !usedThisRound(state, pylonRoute, instance.sourceInstanceId)
+        && !usedInScope(state, pylonRoute, instance.sourceInstanceId)
         && within(instance.sourcePiece)))
     : null;
   const reduction = pylon ? Number(pylonRoute.resourceCostReduction) : 0;
@@ -810,14 +830,18 @@ function ownsReviewedMovementActivation(state, route) {
 }
 
 function available(state, route, instance, actor) {
+  const fromReserves = isReserveAbilitySource(actor, route);
   if (!SIDE_KEYS.has(instance.sideKey) || state.activeSideKey !== instance.sideKey
     || (route.phase !== "any" && route.phase !== state.phase)
-    || !activePiece(actor) || actor.sideKey !== instance.sideKey
-    || actor.isStructure === true || usedThisRound(state, route, instance.sourceInstanceId)) {
+    || !(activePiece(actor) || fromReserves) || actor.sideKey !== instance.sideKey
+    || actor.isStructure === true || usedInScope(state, route, instance.sourceInstanceId)) {
     fail("BATTLEFIELD_ASSET_ROUTE_UNAVAILABLE", route.definitionId);
   }
   if (ownsReviewedMovementActivation(state, route)) {
-    assertOfficialSelectedRosterSpecialAbilityWindowV1(state, actor.sideKey, actor.id, 'movement', route.definitionId);
+    if (fromReserves) {
+      if (state.selectedRosterActivationWindow || state.players?.[actor.sideKey]?.passedPhases?.movement === true
+        || actor.activatedPhases?.movement === true) fail('BATTLEFIELD_ASSET_RESERVE_SOURCE_TIMING_REQUIRED', actor.id);
+    } else assertOfficialSelectedRosterSpecialAbilityWindowV1(state, actor.sideKey, actor.id, 'movement', route.definitionId);
   }
   if (instance.card && instance.card.readiness !== "ready") {
     fail("BATTLEFIELD_ASSET_SOURCE_CARD_NOT_READY", instance.sourceInstanceId);
@@ -928,7 +952,9 @@ function reserveBeaconRouteDomains(state, sideKey, route) {
     && row.sideKey === sideKey && row.sourceDefinitionId === route.definitionId
     && row.expiresAt === 'cleanup_and_refresh').flatMap(opportunity => {
     const marker = resolveReserveBeacon(state, route, opportunity.assetId, sideKey);
-    return targets.flatMap(piece => {
+    const asset = route.landingTarget === 'source_unit_only'
+      ? state.officialBattlefieldAssetBindings.find(row => row.assetId === marker.markerId) : null;
+    return targets.filter(piece => !asset || piece.id === asset.sourcePieceId).flatMap(piece => {
       const supply = projectOfficialDeploymentSupplyV1(state, sideKey, piece.id);
       if (!supply.poolRequirementSatisfied) return [];
       return [seal({ schemaVersion: 'starcraft_tmg_official_parameter_domain_v1', semanticVersion: '1.0.0',
@@ -1466,7 +1492,7 @@ function apply(bundle, stateInput, request = {}) {
   const events = [];
   pay(state, route, action, events);
   applyEffect(state, route, action, actor, events);
-  if (ownsReviewedMovementActivation(state, route)) {
+  if (ownsReviewedMovementActivation(state, route) && !isReserveAbilitySource(actor, route)) {
     openOfficialSelectedRosterSpecialAbilityWindowV1(state, actor.sideKey, actor.id, 'movement');
   }
   state.battlefieldAssetUseHistory = state.battlefieldAssetUseHistory || [];
@@ -1629,7 +1655,7 @@ export function projectOfficialBattlefieldAssetFamilyModifiersV1(
       route.effectKind === "pylon_pe_discount"
         && routeInstances(state, route).some((instance) => instance.sideKey === piece.sideKey
           && activePiece(instance.sourcePiece)
-          && !usedThisRound(state, route, instance.sourceInstanceId)
+          && !usedInScope(state, route, instance.sourceInstanceId)
           && unitWithin(instance.sourcePiece, piece, route.rangeInches)))) ? 1 : 0,
     shadeTokenIds: shades.map((entry) => entry.id).sort(),
     creepSpeedEvaluationTiming: "action_start_snapshot",

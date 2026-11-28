@@ -11,6 +11,8 @@
 
 本次新增原子 0。实际消费者为发布解析器 `createOfficialReleaseResolverV2`、军表校验 `createOfficialArmyBuilderQueryPortV1` 和底座绑定 `getOfficialReleaseModelBaseGeometryBundleV2`。候选发布类型为 `candidate`，常规战斗解析会拒绝它。主 Builder 继续使用已有发布选择和 102 条记录。
 
-两种规模现已通过实际开局工厂预检。500 分双方恰好花满 500 分，使用 36×36 英寸地图。2000 分按 Wave3 的合法军表允许未花完的预算失效，使用 54×36 英寸地图。两场都选择冻结数据里的 Hold Position，沿用 Wave3 对应规模的地图种子和部署卡。开局编译只读取候选纳入的 56 条单位记录来生成攻击档案。正式工厂对同一请求继续拒绝工程几何。当前验收范围到 `setup`，签名建房及 Web 双席继续推进。[开局预检回执](evidence/pvp-engineering-openings.public.json)
+两种规模通过实际开局工厂预检。500 分双方恰好花满 500 分，使用 36×36 英寸地图。2000 分按 Wave3 的合法军表允许未花完的预算失效，使用 54×36 英寸地图。两场都选择冻结数据里的 Hold Position，沿用 Wave3 对应规模的地图种子和部署卡。开局编译只读取候选纳入的 56 条单位记录来生成攻击档案。正式工厂对同一请求拒绝工程几何。[开局预检回执](evidence/pvp-engineering-openings.public.json)
+
+签名工程房由这两种开局直接生成。两房各签名 5 个动作，依次开始首轮、选择首位行动方、部署玩家一单位、结束激活、部署玩家二单位。500 分实际部署 Slayer 和 Firebat，2000 分实际部署 Reaver 和 Infested Marine。两房独立只读恢复通过。工程规则行的显式选择记录在回执，Web 大厅和浏览器整场验收继续推进。[签名部署回执](evidence/pvp-engineering-signed.public.json)
 
 仓库内运行 `node scripts/compile-wave4-pvp-data-candidate.mjs` 和 `node scripts/verify-wave4-pvp-engineering-openings.mjs` 可复核。[公开数据证据](evidence/pvp-data-candidate.public.json)

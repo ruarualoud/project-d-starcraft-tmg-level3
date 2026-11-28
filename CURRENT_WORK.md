@@ -4,15 +4,15 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-28T15:23:35.654Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-28T15:37:51.613Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-Wave4 人人对战继续。统一工程候选 115/119，500／2000 分已通过实际开局工厂预检，签名建房和 Web 双席待验。累计 87 条原生定义、10/18 原子。
+Wave4 人人对战继续。Shuttle 两房共 40 个签名动作，累计 88 条原生定义、11/18 原子。500／2000 分原生签名部署各 5 个动作并冷验通过，Web 大厅及双席继续。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
 | 工作 | 实现 | 产品交接 | 真实产出 | 策略效果 |
 |---|---|---|---|---|
-| Wave4 人人更新：10/18 原子，Reaver 子单位移动与塔达林先导接线已验 | 部分完成 | 部分完成 | 不适用 | 不适用 |
+| Wave4 人人更新：11/18 原子，Shuttle 已通过原生部署和放弃 | 部分完成 | 部分完成 | 不适用 | 不适用 |
 | Wave4 W4-01 候选与旧版兼容 | 已实现 | 已通过 | 已产出 | 不适用 |
 | 开发环境六项改进 | 已实现 | 已通过 | 不适用 | 不适用 |
 | WikiSkill | 已实现 | 部分完成 | 已产出 | 未能证明 |
@@ -23,12 +23,13 @@ Wave4 人人对战继续。统一工程候选 115/119，500／2000 分已通过�
 | T27/S272 军表与 Plan／Teach，P0–P6 验收 3/7 | 部分完成 | 部分完成 | 部分完成 | 未测效果 |
 
 下一步：
-1. 完成 Shuttle 及 Scarab 的 Proximity Detonation／Explosive Charge。
+1. 接 Scarab 的 Proximity Detonation／Explosive Charge 及原生近战后继。
 2. 接 Slayer 武器与剩余能力、Pylon Bloodshard Monument、Firebat 模板与其他实际消费者。
-3. 把 500／2000 分已预检的 Wave4 工程开局接入签名房间与 Web 双席。
+3. 完成 500／2000 分 Web 大厅、军表导入、两席部署与重连验收。
 
 ## Navigation
 
+- 查看 Reaver Shuttle 的施放、专属轮末部署、放弃及清理：[Reaver Shuttle 接线](docs/development/wave4/reaver-shuttle.zh-CN.md)
 - 查看三种 Scarab 远程、近战与 HITS 闪避结算：[Scarab Nimble 接线](docs/development/wave4/scarab-nimble.zh-CN.md)
 - 查看 Wave4 统一工程候选、隔离来源及四张军表：[统一工程数据候选](docs/development/wave4/pvp-data-candidate.zh-CN.md)
 - 查看塔达林变体工程底座、建军、Blink 和炮台反应：[塔达林变体接线](docs/development/wave4/tal-darim-variant-bases.zh-CN.md)

@@ -501,8 +501,13 @@ export function createOfficialEngineeringScopedRoundRuntimeV1({ context, state, 
   }
   const beaconRoundEnd=state.officialEngineeringBeaconRoundEnd;
   if(beaconRoundEnd){
+    const shuttle=state.officialBattlefieldAssetFamilySourceBundle?.routes.find(route=>route.reserveBeaconLanding===true
+      && route.landingTarget==='source_unit_only');
+    const shuttleReady=shuttle&&definitionIds.includes(shuttle.definitionId)
+      && nativeActions.descriptor.shuttleBeaconSourceHash===shuttle.routeHash
+      && nativeActions.descriptor.executorManifest.some(executor=>executor.actionTypes.includes('resolve_unit_lifecycle_consumer'));
     if(beaconRoundEnd!==state.officialBattlefieldAssetFamilySourceBundle?.bundleHash
-      ||nativeActions.descriptor.externalBeaconEntryObservation!=='source_bound_native_beacon_transition_v1'
+      ||!shuttleReady&&nativeActions.descriptor.externalBeaconEntryObservation!=='source_bound_native_beacon_transition_v1'
       ||!nativeActions.router?.descriptor?.adapterIds.includes('official-battlefield-asset-family-adapter-v1'))
       fail('ENGINEERING_ROUND_BEACON_CONSUMER_REQUIRED');
     Object.assign(coverage,{contractVersion:'1.3.0',beaconRoundEndSourceBundleHash:beaconRoundEnd});
@@ -515,9 +520,12 @@ export function createOfficialEngineeringScopedRoundRuntimeV1({ context, state, 
     }
     Object.assign(coverage,{contractVersion:'1.4.0',unitRoundEndSourceBundleHash:unitRoundEnd.bundleHash});
   }
+  const scale = state.engagementScale === 'Skirmish'
+    ? skirmishRuntimeScale(state, getOfficialEngagementScaleV1(state.officialFactionArmyEligibilityDataBundle, state.engagementScale))
+    : { scaleId: 'Standard', widthInches: 54, heightInches: 36 };
   return createCurrentProductMatchRuntime({ state, dataset: context.dataset, wave3MissionSourceContext: context,
     releaseMatchVersion: '2.2.0', engineeringRoundScope: coverage, engineeringSourceDefinitionCount: sourceDefinitionCount },
-  { scaleId: 'Standard', widthInches: 54, heightInches: 36 },
+  scale,
   { nativeActions, openingRosterCoverage: coverage, pendingNativeDefinitionIds: [], abilityRuntime: {
     ...(beaconRoundEnd?{descriptor:nativeActions.router.descriptor}:{}),
     dispatch(args) {
@@ -546,18 +554,22 @@ export function createOfficialCurrentProductScaledMatchRuntimeV1(input = {}) {
     state.officialFactionArmyEligibilityDataBundle, state.engagementScale);
   if (profile.scaleId === 'Standard') return createOfficialCurrentProductMatchRuntimeV1(input);
   if (profile.scaleId !== 'Skirmish') fail('CURRENT_PRODUCT_MATCH_SCALE_NOT_ADMITTED', profile.scaleId);
+  return createCurrentProductMatchRuntime(input, skirmishRuntimeScale(state, profile));
+}
+
+function skirmishRuntimeScale(state, profile) {
   const agreement = state.armyBuildingEngagementScale;
   if (agreement?.rulesOwnedScaleProfile !== true
     || !isDeepStrictEqual(agreement.scale, profile)) {
     fail('CURRENT_PRODUCT_MATCH_SCALE_AGREEMENT_REQUIRED');
   }
-  return createCurrentProductMatchRuntime(input, {
+  return {
     scaleId: profile.scaleId,
     widthInches: profile.battlefield.lengthMilliInches / 1000,
     heightInches: profile.battlefield.widthMilliInches / 1000,
     binding: { profile: clone(profile),
       eligibilityDataBundleHash: state.officialFactionArmyEligibilityDataBundle.bundleHash },
-  });
+  };
 }
 
 function verifyReleaseMatchDeploymentGeometry(context, state) {
