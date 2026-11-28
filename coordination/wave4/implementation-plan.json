@@ -120,7 +120,9 @@
         "docs/development/wave4/evidence/scarab-nimble.public.json",
         "docs/development/wave4/reaver-shuttle.zh-CN.md",
         "docs/development/wave4/evidence/reaver-shuttle.public.json",
-        "docs/development/wave4/evidence/reaver-shuttle-decline.public.json"
+        "docs/development/wave4/evidence/reaver-shuttle-decline.public.json",
+        "docs/development/wave4/variant-weapons.zh-CN.md",
+        "docs/development/wave4/evidence/variant-weapons.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit."
     },

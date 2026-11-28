@@ -6,13 +6,13 @@
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
 状态日期：2026-11-28T15:37:51.613Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-Wave4 人人对战继续。Shuttle 两房共 40 个签名动作，累计 88 条原生定义、11/18 原子。500／2000 分原生签名部署各 5 个动作并冷验通过，Web 大厅及双席继续。
+Wave4 人人对战继续。五把 Scarab／Slayer 武器完成签名攻击与冷恢复，累计 93 条原生定义、11/18 原子。两规模已完成签名原生部署，Web 大厅及双席继续。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
 | 工作 | 实现 | 产品交接 | 真实产出 | 策略效果 |
 |---|---|---|---|---|
-| Wave4 人人更新：11/18 原子，Shuttle 已通过原生部署和放弃 | 部分完成 | 部分完成 | 不适用 | 不适用 |
+| Wave4 人人更新：11/18 原子，Scarab／Slayer 五把武器已验 | 部分完成 | 部分完成 | 不适用 | 不适用 |
 | Wave4 W4-01 候选与旧版兼容 | 已实现 | 已通过 | 已产出 | 不适用 |
 | 开发环境六项改进 | 已实现 | 已通过 | 不适用 | 不适用 |
 | WikiSkill | 已实现 | 部分完成 | 已产出 | 未能证明 |
@@ -24,7 +24,7 @@ Wave4 人人对战继续。Shuttle 两房共 40 个签名动作，累计 88 条�
 
 下一步：
 1. 接 Scarab 的 Proximity Detonation／Explosive Charge 及原生近战后继。
-2. 接 Slayer 武器与剩余能力、Pylon Bloodshard Monument、Firebat 模板与其他实际消费者。
+2. 接 Slayer 的 Bloodshard Blink／Seek Bloodshed、Pylon Bloodshard Monument、Firebat 模板与其他实际消费者。
 3. 完成 500／2000 分 Web 大厅、军表导入、两席部署与重连验收。
 
 ## Navigation

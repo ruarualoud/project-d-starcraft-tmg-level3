@@ -1,0 +1,81 @@
+{
+  "schema": "starcraft_tmg_wave4_variant_weapons_v1",
+  "status": "passed_scoped",
+  "results": [
+    {
+      "id": "scarab",
+      "definitionId": "unit:scarab/scarab-detonation-combat-phase@1",
+      "weaponName": "Scarab Detonation",
+      "rateOfAttack": 12,
+      "damagePerDieAgainstArmoured": 1,
+      "armouredTarget": true,
+      "nativeAttackResolved": true,
+      "roomId": "wave4-variant-weapon-scarab",
+      "directoryRef": "build/wave4-web/reaver/variant-weapons-pMiWhZ/scarab",
+      "signedActions": 4,
+      "stateHash": "34f00e1c4ec6de55a0c6e13a22e5296a5fdad3b223f429409286f6f3f4089402",
+      "readOnlyColdReplay": true
+    },
+    {
+      "id": "solarite",
+      "definitionId": "unit:solarite_scarab/solarite-blast-combat-phase@1",
+      "weaponName": "Solarite Blast",
+      "rateOfAttack": 5,
+      "damagePerDieAgainstArmoured": 2,
+      "armouredTarget": true,
+      "nativeAttackResolved": true,
+      "roomId": "wave4-variant-weapon-solarite",
+      "directoryRef": "build/wave4-web/reaver/variant-weapons-pMiWhZ/solarite",
+      "signedActions": 4,
+      "stateHash": "d93e67e916751fd685388652db0429731a436dd8f353ec08982d7b8e597cb542",
+      "readOnlyColdReplay": true
+    },
+    {
+      "id": "phasing",
+      "definitionId": "unit:phasing_scarab/phase-blast-combat-phase@1",
+      "weaponName": "Phase Blast",
+      "rateOfAttack": 6,
+      "damagePerDieAgainstArmoured": 2,
+      "armouredTarget": true,
+      "nativeAttackResolved": true,
+      "roomId": "wave4-variant-weapon-phasing",
+      "directoryRef": "build/wave4-web/reaver/variant-weapons-pMiWhZ/phasing",
+      "signedActions": 4,
+      "stateHash": "1daea17ab8c5b57574dc6cf2e31a1b0cd4211b11a85d7a17951a7cabfc49714b",
+      "readOnlyColdReplay": true
+    },
+    {
+      "id": "slayer-ranged",
+      "definitionId": "unit:slayer__stalker_/particle-disruptors-assault-phase@1",
+      "weaponName": "Particle Disruptors",
+      "rateOfAttack": 4,
+      "damagePerDieAgainstArmoured": 2,
+      "armouredTarget": true,
+      "nativeAttackResolved": true,
+      "roomId": "wave4-variant-weapon-slayer-ranged",
+      "directoryRef": "build/wave4-web/reaver/variant-weapons-pMiWhZ/slayer-ranged",
+      "signedActions": 1,
+      "stateHash": "de919332ef932136beed1c5bcdeed8a3993ad4eaec0ec9a27db549c95bef6aea",
+      "readOnlyColdReplay": true
+    },
+    {
+      "id": "slayer-melee",
+      "definitionId": "unit:slayer__stalker_/stomp-combat-phase@1",
+      "weaponName": "Stomp",
+      "rateOfAttack": 2,
+      "damagePerDieAgainstArmoured": 1,
+      "armouredTarget": true,
+      "nativeAttackResolved": true,
+      "roomId": "wave4-variant-weapon-slayer-melee",
+      "directoryRef": "build/wave4-web/reaver/variant-weapons-pMiWhZ/slayer-melee",
+      "signedActions": 3,
+      "stateHash": "660599f9fdb34aee9e43c9cc6c60532b3fee856f2dd6e03386be083d112f3d92",
+      "readOnlyColdReplay": true
+    }
+  ],
+  "newCompleteAtoms": 0,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

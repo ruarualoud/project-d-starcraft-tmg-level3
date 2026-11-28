@@ -275,8 +275,8 @@
     }
   ],
   "next": [
-    "完成 Shuttle、Scarab 攻击触发和防御后继。",
-    "接 Slayer 剩余能力、Pylon Warp Conduit／Bloodshard Monument、Firebat 模板与其他实际消费者。",
+    "完成 Scarab 的 Proximity Detonation／Explosive Charge 攻击触发与原生后继。",
+    "接 Slayer 的 Bloodshard Blink／Seek Bloodshed、Pylon Bloodshard Monument、Firebat 模板与其他实际消费者。",
     "汇总候选源记录后，按 Wave3 流程验整版发布选择、Builder、房间、媒体与 500／2000 分 Web 双席。"
   ],
   "modelCalls": 0,
@@ -3699,9 +3699,104 @@
       "newAtomIds": [
         "rule-atom:wave4/round-end-reserve-deploy@1"
       ]
+    },
+    {
+      "definitionId": "unit:scarab/scarab-detonation-combat-phase@1",
+      "classification": "data_change",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/variant-weapons.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-attack-profile-catalogue-v2.mjs",
+          "exportName": "createOfficialAttackProfileCatalogueV2"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterMeleeActionV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:solarite_scarab/solarite-blast-combat-phase@1",
+      "classification": "data_change",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/variant-weapons.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-attack-profile-catalogue-v2.mjs",
+          "exportName": "createOfficialAttackProfileCatalogueV2"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterMeleeActionV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:phasing_scarab/phase-blast-combat-phase@1",
+      "classification": "data_change",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/variant-weapons.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-attack-profile-catalogue-v2.mjs",
+          "exportName": "createOfficialAttackProfileCatalogueV2"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterMeleeActionV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:slayer__stalker_/particle-disruptors-assault-phase@1",
+      "classification": "data_change",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/variant-weapons.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-attack-profile-catalogue-v2.mjs",
+          "exportName": "createOfficialAttackProfileCatalogueV2"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterRangedActionV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:slayer__stalker_/stomp-combat-phase@1",
+      "classification": "data_change",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/variant-weapons.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-attack-profile-catalogue-v2.mjs",
+          "exportName": "createOfficialAttackProfileCatalogueV2"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterMeleeActionV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
     }
   ],
-  "executionStatus": "reaver_shuttle_scoped_native_verified_full_release_pending",
+  "executionStatus": "variant_weapons_native_verified_full_release_pending",
   "creepBuilderGate": {
     "verifiedDefinitions": 3,
     "legalCreepChoices": 5,

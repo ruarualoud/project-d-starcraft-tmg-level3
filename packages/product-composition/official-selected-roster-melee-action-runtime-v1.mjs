@@ -1363,15 +1363,17 @@ function fightChancePlan(state, attacker, profile, allocations, surgeTargetUnitI
         armour: allocation.dice,
         evade: evadeEligible ? allocation.dice : 0 } };
   });
-  // SIDEARM controls batch eligibility, not Critical Hit dice transfer. Keep
-  // the full source hash in the outer fight plan and project only the effect
-  // owned by this kernel; its strict single-effect contract stays unchanged.
+  // The outer plan binds the original weapon. Critical Hit receives only the
+  // effect it owns when another consumer handles part of the weapon profile.
   const sidearmCritical = Boolean(critical && isOfficialMeleeSidearmCarrierV1(state, attacker)
     && profile.profileKey === state.officialMeleeSidearmPolicy.sidearmProfileKey);
-  const criticalProfile = critical && (critical !== printedCritical || sidearmCritical) ? (() => {
+  const compoundScarabCritical = critical === printedCritical && (profile.profileKey === 'army_units:solarite_scarab::combat::Solarite Blast'
+    || profile.profileKey === 'army_units:phasing_scarab::combat::Phase Blast');
+  const criticalProfile = critical && (critical !== printedCritical || sidearmCritical || compoundScarabCritical) ? (() => {
+    const projection = sidearmCritical ? 'sidearm-critical' : compoundScarabCritical ? 'printed-critical' : 'orders-critical';
     const body = { ...without(profile, ["profileHash"]),
-      profileKey: `${profile.profileKey}:${sidearmCritical ? 'sidearm-critical' : 'orders-critical'}`, effects: [critical],
-      ...(sidearmCritical ? { sourceProfileHash: profile.profileHash } : {}) };
+      profileKey: `${profile.profileKey}:${projection}`, effects: [critical],
+      ...(sidearmCritical || compoundScarabCritical ? { sourceProfileHash: profile.profileHash } : {}) };
     return { ...body, profileHash: hashStarcraftTmgContract(body) };
   })() : profile;
   const criticalPlan = critical ? CRITICAL_HIT.plan({ profile: criticalProfile,
