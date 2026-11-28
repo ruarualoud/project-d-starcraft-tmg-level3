@@ -1,0 +1,140 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {compileWave4PvpDataCandidate} from './compile-wave4-pvp-data-candidate.mjs';
+import {createRosterWorkspaceServerV1} from './serve-ticket-27-slice-271-roster-workspace-v1.mjs';
+import {manualArmyRecipeV1,PRODUCT_PREFIX} from './support/starcraft-product-room-host-v1.mjs';
+import {createHumanRosterLobby} from './support/human-roster-lobby-v1.mjs';
+import {bindWave4TurretRoom} from './support/wave4-turret-room-v1.mjs';
+import {createWave4PvpScopedTableV1} from './support/wave4-pvp-scoped-table-v1.mjs';
+import {loadWave3HumanMatchSetupsV1,wave3HumanMapConfiguration} from '../packages/product-composition/wave3-human-match-v1.mjs';
+import {buildOfficialRoomArmyAuditV1,prepareOfficialStandardEngineeringOpeningV1,OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY}
+  from '../packages/product-composition/official-standard-room-factory-v1.mjs';
+import {prepareOfficialSkirmish500EngineeringOpeningV1} from '../packages/product-composition/official-skirmish-500-room-factory-v1.mjs';
+import {projectOfficialProductCatalogueV1} from '../packages/source-data/official-product-catalogue-projection-v1.mjs';
+import {createStarcraftTmgLevel3HttpAdapter} from '../packages/http-adapter/handler-v1.mjs';
+import {atomicWrite} from './lib/development-context.mjs';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const engineeringRoot=path.join(root,'build/wave4-web')+path.sep;
+const directory=path.resolve(process.argv[2]),webRoot=path.resolve(process.argv[3]);
+assert.ok(directory.startsWith(engineeringRoot)&&webRoot.startsWith(engineeringRoot));
+const [inputs,wave3]=await Promise.all([compileWave4PvpDataCandidate(root),loadWave3HumanMatchSetupsV1(root)]);
+const {context,dataset,snapshot}=inputs;
+const armyBuilder=context.resources.armyBuilder;
+const scope=new Set(armyBuilder.catalogueSelection.selectedRecordKeys);
+const sourceHash=context.manifest.manifestHash,officialDatasetHash=dataset.datasetHash;
+const catalog=projectOfficialProductCatalogueV1({dataset,snapshot,sourceBinding:{releaseSourceHash:sourceHash}});
+catalog.units=catalog.units.filter(row=>scope.has('army_units:'+row.id));
+catalog.cards=catalog.cards.filter(row=>scope.has('tactical_cards:'+row.id));
+catalog.source.recordCounts={units:catalog.units.length,cards:catalog.cards.length,gameCards:catalog.gameCards.length};
+const {eligibilityMatrix}=armyBuilder.armyResourceBudgetDataBundle.factionArmyEligibilityDataBundle;
+catalog.eligibleUnitIdsByFactionCard=Object.fromEntries(catalog.cards.filter(row=>row.isFactionCard).map(card=>[
+  card.id,eligibilityMatrix.filter(row=>row.factionRecordKey==='tactical_cards:'+card.id&&row.eligible
+    &&row.candidateKind==='unit'&&scope.has(row.candidateRecordKey)).map(row=>row.candidateRecordKey.split(':')[1]),
+]));
+const setups=['Skirmish','Standard'].map(scale=>{
+  const base=wave3.find(row=>row.scale===scale);
+  const missionRecordKey=scale==='Skirmish'?'faction_cards:mission_hold_position__skirmish_':'faction_cards:mission_hold_position';
+  const mapBinding={missionRecordKey,deploymentRecordKey:base.deploymentRecordKey,seedId:base.seedId};
+  return {id:'wave4-engineering-'+scale.toLowerCase(),scale,minerals:base.minerals,seedId:base.seedId,
+    mission:'Wave4 工程 · Hold Position',deployment:base.deployment,
+    deploymentRecordKey:base.deploymentRecordKey,missionRecordKey,mapBinding,
+    version:'engineering-v1',sourceHash,officialDatasetHash,presets:[]};
+});
+const setupFor=id=>setups.find(row=>row.id===id);
+const read=async file=>JSON.parse(await fs.readFile(file,'utf8'));
+const entryId=lineupId=>'product-wave4-pvp-'+lineupId;
+const roomDirectory=id=>path.join(directory,'rooms',id);
+const rooms=new Map();
+function verifyStoredSetup(record){
+  if(!setupFor(record.setupId)||record.sourceHash!==sourceHash)throw Error('WAVE4_ENGINEERING_ROOM_RELEASE_CHANGED');
+}
+async function reopen(roomId,newRecord){
+  if(rooms.has(roomId))return rooms.get(roomId);
+  const job=(async()=>{
+    const target=roomDirectory(roomId),file=path.join(target,'lineup-source.json');
+    const first=newRecord||await read(file);
+    verifyStoredSetup(first);
+    const {setupId,recipes}=first,setup=setupFor(setupId),standard=setup.scale==='Standard';
+    const prepare=standard?prepareOfficialStandardEngineeringOpeningV1:prepareOfficialSkirmish500EngineeringOpeningV1;
+    const opening=prepare({releaseContext:context,dataset,snapshot,roomId,recipes,
+      mapConfiguration:wave3HumanMapConfiguration(setup),missionRecordKey:setup.missionRecordKey,deploymentRecordKey:setup.deploymentRecordKey,
+      ...(standard?{armySpendPolicy:OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY}:{})});
+    const candidates=Object.entries(recipes).map(([sideKey,recipe])=>({...recipe,sideKey,scaleId:setup.scale,mineralBudget:setup.minerals,
+      units:recipe.units.map(({upgradeNames,...unit})=>({...unit,upgrades:upgradeNames.map(upgradeName=>({upgradeName}))}))}));
+    const scene=createWave4PvpScopedTableV1({inputs,opening,candidates});
+    const bound=await bindWave4TurretRoom({inputs,directory:target,...scene,humanConfirmed:true});
+    const native=bound.open();
+    try{
+      const seats=await native.create(roomId,bound.authority);
+      if(newRecord)await atomicWrite(file,JSON.stringify(newRecord,null,2)+'\n');
+      return {native,seats,http:createStarcraftTmgLevel3HttpAdapter({roomRuntime:native.room,assetRoot:root})};
+    }catch(error){native.close();throw error;}
+  })().catch(error=>{rooms.delete(roomId);throw error;});
+  rooms.set(roomId,job);
+  return job;
+}
+const lobby=createHumanRosterLobby({directory:path.join(directory,'lineups'),prefix:PRODUCT_PREFIX,setupFor,
+  async compile(id,side,{army}){
+    const setup=setupFor(id);
+    if(army?.officialDatasetHash!==officialDatasetHash)throw Error('PRODUCT_ROSTER_SELECTION_SOURCE_MISMATCH');
+    const recipe=manualArmyRecipeV1(army,catalog,side,setup.minerals,{savedUpgradeNames:true});
+    buildOfficialRoomArmyAuditV1(armyBuilder,side,recipe,{dataset,releaseContext:context,scaleId:setup.scale,mineralBudget:setup.minerals,
+      ...(setup.scale==='Standard'?{armySpendPolicy:OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY}:{})});
+    return recipe;
+  },
+  async start(lineup){
+    const roomId=entryId(lineup.id);
+    await reopen(roomId,{setupId:lineup.setupId,sourceHash,recipes:{player1:lineup.player1.recipe,player2:lineup.player2.recipe}});
+    return {roomId};
+  },
+  async findRoom(lineupId){
+    const roomId=entryId(lineupId);
+    try {await fs.access(path.join(roomDirectory(roomId),'lineup-source.json'));return roomId;}
+    catch(error){if(error.code!=='ENOENT')throw error;return null;}
+  },
+  async enter(roomId,side){
+    const {native,seats}=await reopen(roomId);
+    const recovered=await native.room.issueSeatRecovery({roomId,seatToken:seats[side].seatToken});
+    assert.equal(recovered.ok,true);
+    return server.origin+'/room/'+roomId+'#recovery='+encodeURIComponent(recovered.recovery.recoveryToken);
+  },
+});
+const json=(response,status=200)=>({status,headers:{'content-type':'application/json'},response});
+const server=await createRosterWorkspaceServerV1({root,webRoot,dataDirectory:directory,lazyWorkspace:true,liveEnabled:false,port:5484,
+  async productHandler(request){
+    const {pathname,method}=request;
+    if(pathname===PRODUCT_PREFIX+'/catalogue')return json({ok:true,presets:[],setups,modes:['human_vs_human'],map:{}});
+    if(pathname===PRODUCT_PREFIX+'/rooms'&&method==='GET')return json({ok:true,rooms:[]});
+    if(pathname.startsWith(PRODUCT_PREFIX+'/lineups')){
+      try{return await lobby(request);}catch(error){
+        if(/^(PRODUCT_ROSTER_SELECTION_|STANDARD_ROOM_|SKIRMISH_500_ROOM_|军表|请选择|请先添加|单位或规模|升级选择)/u.test(error.message)){
+          return json({ok:false,reason:error.message},422);
+        }
+        throw error;
+      }
+    }
+    if(pathname==='/starcraft-tmg-level3/roster-planning/v1/match-setup'&&method==='GET'){
+      const setup=setupFor(request.headers['x-starcraft-match-setup']);
+      return setup?json({ok:true,catalogue:catalog,setup}):json({ok:false,reason:'PRODUCT_SETUP_UNKNOWN'},422);
+    }
+    const found=pathname.match(/\/rooms\/(product-wave4-pvp-[0-9a-f-]{36})(?:\/|$)/u);
+    if(found&&pathname.endsWith('/provider-key'))return json({ok:true,provider:{configured:false,usedFor:[],liveEnabled:false}});
+    if(found&&pathname.startsWith('/starcraft-tmg-level3/api/v1/')){
+      try{return (await reopen(found[1])).http.handle(request);}
+      catch(error){if(error.code==='ENOENT')return json({ok:false,reason:'ROOM_UNKNOWN'},404);throw error;}
+    }
+    if(pathname.startsWith('/starcraft-tmg-level3/'))return json({ok:false,reason:'WAVE4_ENGINEERING_SCOPE_ONLY'},404);
+    return null;
+  }});
+const service={origin:server.origin,liveEnabled:false,setups:setups.map(row=>({id:row.id,scale:row.scale,minerals:row.minerals})),sourceHash};
+await atomicWrite(path.join(directory,'service.json'),JSON.stringify(service,null,2)+'\n');
+console.log(JSON.stringify({...service,status:'ready'}));
+async function stop(){
+  for(const result of await Promise.allSettled(rooms.values()))if(result.status==='fulfilled')result.value.native.close();
+  await server.close();
+}
+process.on('SIGTERM',()=>void stop());
+process.on('SIGINT',()=>void stop());

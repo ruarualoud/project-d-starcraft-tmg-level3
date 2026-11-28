@@ -1,0 +1,283 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
+import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
+import {wave4PvpEntryWitness} from './support/wave4-pvp-scoped-table-v1.mjs';
+import {instantiateOfficialSelectedRosterSpatialActionV1} from '../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
+import {readOfficialFactionUnitConversionV1} from '../packages/rule-atoms/official-faction-unit-conversion-v1.mjs';
+import {atomicWrite} from './lib/development-context.mjs';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const directory=path.resolve(process.argv[2]);
+assert.ok(directory.startsWith(path.join(root,'build/wave4-web')+path.sep));
+const service=JSON.parse(await fs.readFile(path.join(directory,'service.json'),'utf8'));
+const origin=service.origin;
+assert.equal(origin,'http://127.0.0.1:5484');
+assert.equal(service.liveEnabled,false);
+const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
+const armyKey='@project-d/starcraft-tmg/product/v1/army-lists';
+const results=[];
+const manualOnly=process.argv.includes('--manual-only');
+const candidates=createWave4PvpRosterCandidates();
+const domainButton=(page,domain)=>page.getByTestId('native-domain-'+domain.domainId);
+
+async function verifyManualBuilder(page,setup){
+  await page.goto(origin+'/army?matchSetupId='+encodeURIComponent(setup.id));
+  await page.getByTestId('army-new-Zerg').click();
+  await page.getByText("Stukov's Forces",{exact:true}).click();
+  await page.getByText(/^(Roster|编队) \(0\)$/u).click();
+  await page.getByText(/^\+ (Add Unit|添加单位)$/u).click();
+  const search=page.getByPlaceholder(/^(Search units\.\.\.|搜索单位\.\.\.)$/u);
+  await search.fill('Raven');
+  await page.getByText(/^(No matching units|无匹配单位)$/u).waitFor();
+  await search.fill('Goliath');
+  await page.getByText('Goliath',{exact:true}).waitFor();
+  await page.getByText(/^(Small|小队) /u).click();
+  await page.getByText(/^(Roster|编队) \(1\)$/u).waitFor();
+  await page.getByText(/^(Save|保存)$/u).click();
+  await page.getByTestId('army-new-Zerg').waitFor();
+  const army=await page.evaluate(key=>JSON.parse(localStorage.getItem(key))[0],armyKey);
+  assert.equal(army.factionCardId,'stukov_s_forces');
+  assert.equal(army.mineralsLimit,setup.minerals);
+  assert.equal(army.officialDatasetHash,setup.officialDatasetHash);
+  assert.ok(army.missionId&&army.deploymentId);
+  assert.deepEqual(army.roster.map(row=>[row.unitId,row.size]),[['goliath','small']]);
+  return {scale:setup.scale,mineralBudget:setup.minerals,factionCardId:army.factionCardId,unitId:'goliath',
+    manualBuilderSaved:true,illegalRavenUnavailable:true,fullMatchAdmission:false};
+}
+
+async function importRoster(page,setup,side){
+  const candidate=candidates.find(row=>row.sideKey===side&&row.scaleId===setup.scale);
+  const wait=page.waitForResponse(row=>row.url().endsWith('/match-setup'));
+  await page.getByTestId('lineup-edit').click();
+  const response=await wait;
+  assert.equal(response.ok(),true,await response.text());
+  const {catalogue}=await response.json();
+  assert.equal(catalogue.source.releaseSourceHash,service.sourceHash);
+  assert.ok(!catalogue.units.some(row=>['alarak','archon','infested_goliath','infested_siege_tank'].includes(row.id)));
+  const faction=catalogue.cards.find(row=>'tactical_cards:'+row.id===candidate.factionRecordKey);
+  if(faction.id==='stukov_s_forces'){
+    const eligible=catalogue.eligibleUnitIdsByFactionCard[faction.id];
+    assert.ok(eligible.includes('goliath')&&!eligible.includes('raven'));
+  }
+  const name='Wave4 '+setup.minerals+' '+side;
+  const lines=['=== '+name+' ===','Faction: '+faction.faction,'Minerals: '+setup.minerals,'[FC] '+faction.name];
+  for(const key of candidate.tacticalCardRecordKeys){
+    const card=catalogue.cards.find(row=>'tactical_cards:'+row.id===key);
+    lines.push('[TC] '+card.name+' ('+card.cost+'gas)');
+  }
+  candidate.units.forEach((entry,index)=>{
+    const unit=catalogue.units.find(row=>'army_units:'+row.id===entry.recordKey);
+    const profile=entry.compositionKind==='large'?unit.largeProfile:unit.smallProfile;
+    lines.push((index+1)+'. '+unit.name+' ['+unit.unitType+'/'+entry.compositionKind+'] '+profile.cost+'M'
+      +(entry.upgrades.length?' +upg: '+entry.upgrades.map(row=>row.upgradeName).join(', '):''));
+  });
+  const importButton=page.getByText(/^(Import Army|导入军表)$/iu);
+  await importButton.click();
+  await page.locator('textarea').fill([...lines,'=== END ==='].join('\n'));
+  await importButton.last().click();
+  await page.waitForFunction(({key,name})=>JSON.parse(localStorage.getItem(key)||'[]').some(army=>army.name===name),{key:armyKey,name});
+  const army=await page.evaluate(({key,name})=>JSON.parse(localStorage.getItem(key)).find(row=>row.name===name),{key:armyKey,name});
+  assert.equal(army.officialDatasetHash,catalogue.source.officialDatasetHash);
+  assert.equal(army.mineralsLimit,setup.minerals);
+  assert.deepEqual(army.roster.map(row=>[row.unitId,row.size,row.activeUpgrades.map(index=>row.availableUpgrades[index].name).sort()]),
+    candidate.units.map(row=>[row.recordKey.split(':')[1],row.compositionKind,row.upgrades.map(upgrade=>upgrade.upgradeName).sort()]));
+  await page.getByTestId('army-return-to-lineup').click();
+  await page.getByTestId('lineup-army-'+army.id).click();
+}
+
+async function enter(page,side){
+  const entering=page.waitForResponse(row=>row.url().endsWith('/enter')&&row.request().method()==='POST');
+  const exchange=page.waitForResponse(row=>row.url().endsWith('/recovery-exchange')&&row.request().method()==='POST',{timeout:240000});
+  await page.getByTestId('lineup-enter').click();
+  const {joinUrl}=await (await entering).json();
+  const roomId=new URL(joinUrl).pathname.split('/').at(-1);
+  const {result}=await (await exchange).json();
+  assert.equal(result.credential.seatKey,side);
+  await page.getByTestId('battlefield-map-contract-v1').waitFor();
+  return {...result.credential,roomId};
+}
+async function roomApi(page,credential,roomId,op,body){
+  const url=origin+'/starcraft-tmg-level3/api/v1/rooms/'+roomId+(op?'/'+op:'');
+  const response=await page.request.fetch(url,{method:body===undefined?'GET':'POST',timeout:180000,
+    headers:{authorization:'Bearer '+credential.seatToken},...(body===undefined?{}:{data:body})});
+  const result=await response.json();
+  assert.equal(response.ok()&&result.result?.ok!==false,true,result.reason||result.result?.reason||op);
+  return result.result||result;
+}
+async function reenter(page,seat,roomId){
+  const {recovery}=await roomApi(page,seat,roomId,'recovery-tickets',{});
+  const exchange=page.waitForResponse(row=>row.url().endsWith('/recovery-exchange')&&row.request().method()==='POST');
+  await page.goto(origin+'/room/'+roomId+'#recovery='+encodeURIComponent(recovery.recoveryToken));
+  const {result}=await (await exchange).json();
+  assert.equal(result.credential.seatKey,seat.seatKey);
+  await page.getByTestId('battlefield-map-contract-v1').waitFor();
+  return {...result.credential,roomId};
+}
+function current(roomId){
+  const store=openWave3EngineeringStoreV1({directory:path.join(directory,'rooms',roomId),filename:'room.sqlite',readOnly:true});
+  return store.loadRoom(roomId).finally(()=>store.close());
+}
+async function applyThroughMenu(page,roomId,domain,deploy){
+  const before=await current(roomId);
+  await page.getByRole('button',{name:/^(行动|Actions)$/u}).click();
+  const loaded=page.waitForResponse(row=>row.url().endsWith('/legal-space')&&row.request().method()==='POST');
+  await page.getByRole('button',{name:'Load LegalSpace',exact:true}).click();
+  assert.equal((await loaded).ok(),true);
+  const card=domainButton(page,domain);
+  if(deploy){
+    const {edge,parameters}=deploy;
+    await card.getByRole('button',{name:'编辑参数',exact:true}).click();
+    await page.getByRole('button',{name:parameters.leadingModelId,exact:true}).click();
+    const labels={top:'上边',bottom:'下边',left:'左边',right:'右边'};
+    await page.getByRole('button',{name:labels[edge.side]+' · '+edge.startInches+'–'+edge.endInches+' in',exact:true}).click();
+    await page.getByLabel('进场位置，英寸',{exact:true}).fill(String(parameters.entryAlongEdgeMilliInches/1000));
+    const point=async(entry,label)=>{
+      await page.getByLabel('战场 X 坐标，英寸',{exact:true}).fill(String(entry.xMilliInches/1000));
+      await page.getByLabel('战场 Y 坐标，英寸',{exact:true}).fill(String(entry.yMilliInches/1000));
+      await page.getByRole('button',{name:label,exact:true}).click();
+    };
+    for(const step of parameters.path)await point(step,'添加路径点');
+    if(parameters.placements.length){
+      await page.getByRole('button',{name:'放置模式',exact:true}).click();
+      for(const placement of parameters.placements)await point(placement,'放置下一模型');
+    }
+  }
+  const preview=page.waitForResponse(row=>row.url().endsWith('/preview')&&row.request().method()==='POST');
+  await (deploy?page.getByRole('button',{name:'提交权威 Preview',exact:true})
+    :card.getByRole('button',{name:'生成 Preview',exact:true})).click();
+  const sealed=(await (await preview).json()).result;
+  assert.equal(sealed.ok,true,sealed.reason||sealed.message);
+  assert.equal(sealed.preview.core.confirmationPolicy.requiresExplicitHuman,true);
+  assert.equal((await current(roomId)).envelope.stateHash,before.envelope.stateHash);
+  const applied=page.waitForResponse(row=>row.url().endsWith('/apply')&&row.request().method()==='POST');
+  await page.getByRole('button',{name:'确认并应用',exact:true}).click();
+  assert.equal((await (await applied).json()).result.ok,true);
+  const after=await current(roomId);
+  assert.equal(after.stateRevision,before.stateRevision+1);
+  return after;
+}
+async function applyFinite(page,credential,id,row,revision){
+  return applyProposal(page,credential,id,{kind:'finite',actionKey:row.actionKey},revision);
+}
+async function applyProposal(page,credential,id,proposal,revision){
+  const api=(op,body)=>roomApi(page,credential,id,op,body);
+  const before=(await current(id)).envelope.stateHash;
+  const {preview}=await api('preview',{proposal});
+  assert.equal(preview.core.confirmationPolicy.requiresExplicitHuman,true);
+  assert.equal((await current(id)).envelope.stateHash,before);
+  const {confirmation}=await api('confirm',{previewId:preview.previewId,previewToken:preview.previewToken,previewContentHash:preview.previewSeal.contentHash});
+  const {controlLease}=await api('control-lease',{sessionId:'wave4-engineering-pvp-'+credential.seatKey});
+  await api('apply',{previewId:preview.previewId,confirmationId:confirmation.confirmationId,leaseId:controlLease.leaseId,
+    leaseFence:controlLease.leaseFence,expectedStateRevision:revision,idempotencyKey:'wave4-engineering-'+revision});
+}
+
+try{
+  for(const setup of service.setups){
+    if(manualOnly&&setup.scale!=='Standard')continue;
+    const contexts=await Promise.all([browser.newContext({viewport:{width:1500,height:950}}),browser.newContext({viewport:{width:390,height:844}})]);
+    for(const context of contexts)await context.route('**/*',route=>{
+      const u=new URL(route.request().url());return u.origin===origin||['data:','blob:'].includes(u.protocol)?route.continue():route.abort();
+    });
+    const pages={player1:await contexts[0].newPage(),player2:await contexts[1].newPage()};
+    const sides=Object.keys(pages),head=pages.player1,guest=pages.player2;
+    try{
+      for(const page of Object.values(pages))page.setDefaultTimeout(120000);
+      if(manualOnly){
+        const {catalogue}=await (await guest.request.get(origin+'/starcraft-tmg-level3/roster-planning/v1/match-setup',{
+          headers:{'x-starcraft-match-setup':setup.id},
+        })).json();
+        const proof=await verifyManualBuilder(guest,{...setup,officialDatasetHash:catalogue.source.officialDatasetHash});
+        results.push(proof);
+        console.log(JSON.stringify(proof));
+        continue;
+      }
+      await head.goto(origin+'/match');
+      await head.getByTestId('product-setup-'+setup.id).click();
+      await head.getByTestId('product-create-lineup').click();
+      const invite=head.getByTestId('lineup-invite-link');
+      await invite.waitFor();
+      await guest.goto(await invite.innerText());
+      for(const side of sides){
+        const page=pages[side];
+        await importRoster(page,setup,side);
+        const submitted=page.waitForResponse(row=>row.url().endsWith('/submit')&&row.request().method()==='POST',{timeout:240000});
+        await page.getByTestId('lineup-submit').click();
+        const response=await submitted,body=await response.json();
+        assert.equal(response.ok()&&body.ok,true,body.reason);
+      }
+      console.log(JSON.stringify({scale:setup.scale,stage:'both_browser_rosters_submitted'}));
+      await head.getByTestId('lineup-refresh').click();
+      const seats={};
+      for(const side of sides)seats[side]=await enter(pages[side],side);
+      console.log(JSON.stringify({scale:setup.scale,stage:'both_browser_seats_entered'}));
+      const id=seats.player1.roomId;
+      assert.ok(id&&id===seats.player2.roomId);
+      const units=setup.scale==='Skirmish'?{player1:'army_units:slayer__stalker_',player2:'army_units:firebat'}
+        :{player1:'army_units:reaver',player2:'army_units:infested_marine'};
+      const deployments=[],actions=[];
+      for(let step=0;step<11;step++){
+        const {envelope}=await current(id),s=envelope.state;
+        if(deployments.length===2)break;
+        const side=s.activeSideKey||s.firstPlayerSideKey,other=side==='player1'?'player2':'player1';
+        const page=pages[side];
+        const {legalSpace}=await roomApi(page,seats[side],id,'legal-space',{});
+        const target=s.pieces.find(row=>row.officialUnitRecordKey===units[side]&&row.sideKey===side);
+        const domain=legalSpace.parameterDomains.find(row=>row.pieceId===target?.id&&row.actionType==='deploy');
+        const finish=legalSpace.parameterDomains.find(row=>row.actionType==='finish_activation');
+        const choice=domain||finish;
+        if(choice){
+          const witness=domain?wave4PvpEntryWitness(domain,(raw,intent)=>instantiateOfficialSelectedRosterSpatialActionV1(s,raw,intent)):null;
+          seats[side]=await reenter(page,seats[side],id);
+          await applyThroughMenu(page,id,choice,witness);
+          if(domain){
+            const after=(await current(id)).envelope.state;
+            assert.ok(after.pieces.find(row=>row.id===target.id).isOnField);
+            deployments.push({side,recordKey:units[side],modelCount:target.models.length,viewportWidth:page.viewportSize().width});
+          }
+          actions.push(choice.actionType);
+        }else{
+          const finite=legalSpace.finiteActions.find(row=>row.action.actionType==='choose_first_actor'
+            &&(row.action.chosenFirstActorSideKey??row.action.sourceAction?.chosenFirstActorSideKey)==='player1')||legalSpace.finiteActions[0];
+          assert.ok(finite,'WAVE4_WEB_OPENING_SUCCESSOR_UNAVAILABLE:'+s.phase+':'+other);
+          await applyFinite(page,seats[side],id,finite,envelope.stateRevision);
+          actions.push(finite.action.actionType);
+        }
+      }
+      assert.deepEqual(deployments.map(row=>row.side).sort(),sides);
+      const final=await current(id);
+      const imported=final.envelope.state.pieces.find(row=>row.sideKey==='player2'
+        &&row.officialUnitRecordKey==='army_units:goliath');
+      if(setup.scale==='Standard'){
+        const {policy:conversion}=readOfficialFactionUnitConversionV1(imported);
+        assert.equal(conversion.effectiveResourceType,'BM');
+        assert.equal(conversion.cannotGainBurrowed,true);
+        assert.equal(conversion.addedCombatTag,'infested');
+      }
+      for(const side of sides){
+        const {projection}=await roomApi(pages[side],seats[side],id,'',undefined);
+        assert.equal(projection.viewer.seatKey,side);
+        assert.equal(projection.room.stateHash,final.envelope.stateHash);
+        const replay=await roomApi(pages[side],seats[side],id,'replay',undefined);
+        assert.equal(replay.matchesCurrent,true);
+        seats[side]=await reenter(pages[side],seats[side],id);
+        await pages[side].screenshot({path:path.join(directory,setup.scale.toLowerCase()+'-'+side+'.png')});
+      }
+      results.push({scale:setup.scale,mineralBudget:setup.minerals,roomId:id,deployments,actions,signedActions:final.stateRevision,
+        stateHash:final.envelope.stateHash,nativePreviewReadOnly:true,twoWebSeatsVerified:true,localBuilderImports:2,
+        ...(imported?{stukovImportedGoliathConversion:true}:{}),
+        mapReentryVerified:true,fullMatchAdmission:false});
+      console.log(JSON.stringify(results.at(-1)));
+    }finally{await Promise.all(contexts.map(context=>context.close()));}
+  }
+}finally{await browser.close();}
+const suffix=manualOnly?'-manual':'',
+  report=path.join(root,'docs/development/wave4/evidence/pvp-engineering-web'+suffix+'.public.json');
+await atomicWrite(report,JSON.stringify({
+  schema:'starcraft_tmg_wave4_pvp_engineering_web'+suffix.replace('-','_')+'_v1',
+  status:'passed_scoped_web',sourceHash:service.sourceHash,
+  directoryRef:path.relative(root,directory),results,sourceHeldDefinitions:39,fullMatchAdmission:false,wave3PlayerRoomsTouched:false,modelCalls:0,
+},null,2)+'\n');

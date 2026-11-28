@@ -13,6 +13,14 @@
 
 两种规模通过实际开局工厂预检。500 分双方恰好花满 500 分，使用 36×36 英寸地图。2000 分按 Wave3 的合法军表允许未花完的预算失效，使用 54×36 英寸地图。两场都选择冻结数据里的 Hold Position，沿用 Wave3 对应规模的地图种子和部署卡。开局编译只读取候选纳入的 56 条单位记录来生成攻击档案。正式工厂对同一请求拒绝工程几何。[开局预检回执](evidence/pvp-engineering-openings.public.json)
 
-签名工程房由这两种开局直接生成。两房各签名 5 个动作，依次开始首轮、选择首位行动方、部署玩家一单位、结束激活、部署玩家二单位。500 分实际部署 Slayer 和 Firebat，2000 分实际部署 Reaver 和 Infested Marine。两房独立只读恢复通过。工程规则行的显式选择记录在回执，Web 大厅和浏览器整场验收继续推进。[签名部署回执](evidence/pvp-engineering-signed.public.json)
+签名工程房由这两种开局直接生成。两房各签名 5 个动作，依次开始首轮、选择首位行动方、部署玩家一单位、结束激活、部署玩家二单位。500 分实际部署 Slayer 和 Firebat，2000 分实际部署 Reaver 和 Infested Marine。两房独立只读恢复通过。工程规则行的显式选择记录在回执。[签名部署回执](evidence/pvp-engineering-signed.public.json)
 
 仓库内运行 `node scripts/compile-wave4-pvp-data-candidate.mjs` 和 `node scripts/verify-wave4-pvp-engineering-openings.mjs` 可复核。[公开数据证据](evidence/pvp-data-candidate.public.json)
+
+## 工程 Web 双席
+
+两种规模通过 Web 工程大厅、四份军表导入、双边实际部署及双席重连。桌面 1500 px、手机 390 px，500 分分别部署 Slayer／Firebat，2000 分分别部署 Reaver／Infested Marine。两房各五个签名动作，Preview 不写入状态，两席读取同一状态哈希并可重新进入地图。2000 分示例实际花费 410／340 分，并满足 Wave3 未用预算失效政策。
+
+网页导入此前按同阵营匹配单位，会悄悄漏掉 Stukov 合法购买的 Goliath。导入与手动选择共享候选包的原生建军资格表。2000 分房验证 Goliath 的原正规记录保留，进入 Stukov 阵营后加 Infested 标签、单位技能 CP 转 BM、禁止获得 Burrowed。手机手动选兵录入并保存 Goliath，搜索 Raven 无可选项。[手动 Builder 回执](evidence/pvp-engineering-web-manual.public.json)
+
+工程大厅与库位只监听本机 5484。运行 `node scripts/serve-wave4-pvp-engineering-v1.mjs <工程数据目录> <本地 Web 导出目录>`，再运行 `node scripts/verify-wave4-pvp-engineering-web-v1.mjs <同一工程数据目录>` 复核。两套目录均位于 `build/wave4-web`。正式发布选择、未支持的能力和媒体仍需独立准入。[双席开局回执](evidence/pvp-engineering-web.public.json)

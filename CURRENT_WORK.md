@@ -4,9 +4,9 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-28T15:37:51.613Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-28T16:03:33.621Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-Wave4 人人对战继续。五把 Scarab／Slayer 武器完成签名攻击与冷恢复，累计 93 个已有验证证据的定义映射、11/18 原子。两规模已完成签名原生部署，Web 大厅及双席继续。
+Wave4 人人对战继续。两种规模通过 Web 工程大厅、四份军表导入、双边实际部署及双席重连。逐 ID 已有 93 个验证映射，累计 11/18 个新增原子。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
@@ -25,7 +25,7 @@ Wave4 人人对战继续。五把 Scarab／Slayer 武器完成签名攻击与冷
 下一步：
 1. 接 Scarab 的 Proximity Detonation／Explosive Charge 及原生近战后继。
 2. 接 Slayer 的 Bloodshard Blink／Seek Bloodshed、Pylon Bloodshard Monument、Firebat 模板与其他实际消费者。
-3. 完成 500／2000 分 Web 大厅、军表导入、两席部署与重连验收。
+3. 继续两规模已签名工程实房的首轮、正式媒体和整版发布准入验收。
 
 ## Navigation
 

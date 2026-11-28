@@ -226,7 +226,8 @@ export function armyToText(army: ArmyList, cards: TacticalCard[], units: UnitCar
   return lines.join('\n');
 }
 
-export function textToArmy(text: string, cards: TacticalCard[], units: UnitCard[]): ArmyList | null {
+export function textToArmy(text: string, cards: TacticalCard[], units: UnitCard[],
+  eligibleUnitIdsByFactionCard?: Record<string, string[]>): ArmyList | null {
   try {
     const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
 
@@ -270,8 +271,10 @@ export function textToArmy(text: string, cards: TacticalCard[], units: UnitCard[
       // Parse roster unit (supports both old Chinese and new English format)
       const unitMatch = line.match(/^\d+\.\s*(.+?)\s*\[(\w+)\/(\w+)\]\s*(\d+)(?:M|矿)/);
       if (unitMatch) {
-        const [, unitName, unitType, size] = unitMatch;
-        const unit = units.find(u => u.name === unitName && u.faction === faction);
+        const [, unitName, , size] = unitMatch;
+        const eligible = factionCardId ? eligibleUnitIdsByFactionCard?.[factionCardId] : undefined;
+        const unit = units.find(u => u.name === unitName && (eligible ? eligible.includes(u.id) : u.faction === faction));
+        if (!unit && eligible) return null;
         if (unit) {
           const ru = createRosterUnit(unit, size as 'small' | 'large');
 

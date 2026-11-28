@@ -277,7 +277,7 @@
   "next": [
     "完成 Scarab 的 Proximity Detonation／Explosive Charge 攻击触发与原生后继。",
     "接 Slayer 的 Bloodshard Blink／Seek Bloodshed、Pylon Bloodshard Monument、Firebat 模板与其他实际消费者。",
-    "汇总候选源记录后，按 Wave3 流程验整版发布选择、Builder、房间、媒体与 500／2000 分 Web 双席。"
+    "继续两规模已签名工程实房的首轮、正式媒体和整版发布准入验收。"
   ],
   "modelCalls": 0,
   "trainingTruth": false,
@@ -309,7 +309,7 @@
     "perIdAnalysisComplete": true,
     "oldCardTimingNativeDefinitions": 11,
     "newUnitAndFactionEndToEnd": false,
-    "builderAndLobbyReleaseSelection": "unified_engineering_data_and_signed_native_deployment_verified_web_lobby_pending",
+    "builderAndLobbyReleaseSelection": "unified_engineering_data_builder_native_factory_and_two_scale_web_openings_verified",
     "stagedPvpDataCandidateRecords": 115,
     "stagedPvpDataCandidateEvidenceRef": "docs/development/wave4/evidence/pvp-data-candidate.public.json",
     "requiredNewGameAtoms": 18,
@@ -327,7 +327,9 @@
     "turretWebSuccessorFlows": 3,
     "virusRestrictionDefinitions": 2,
     "stagedEngineeringOpeningsEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-openings.public.json",
-    "stagedEngineeringSignedRoomsEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-signed.public.json"
+    "stagedEngineeringSignedRoomsEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-signed.public.json",
+    "stagedEngineeringWebOpeningsEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web.public.json",
+    "stagedEngineeringWebManualEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-manual.public.json"
   },
   "runtimeVerificationByDefinition": [
     {

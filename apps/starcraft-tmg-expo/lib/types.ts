@@ -335,6 +335,7 @@ export interface DataPackage {
   units: UnitCard[];
   cards: TacticalCard[];
   gameCards: GameCard[];
+  eligibleUnitIdsByFactionCard?: Record<string, string[]>;
 }
 
 // --- Resource Meta ---

@@ -1,0 +1,21 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_manual_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/pvp-data-candidate-v1/web-lobby-v2",
+  "results": [
+    {
+      "scale": "Standard",
+      "mineralBudget": 2000,
+      "factionCardId": "stukov_s_forces",
+      "unitId": "goliath",
+      "manualBuilderSaved": true,
+      "illegalRavenUnavailable": true,
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

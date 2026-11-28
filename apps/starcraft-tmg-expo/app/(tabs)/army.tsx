@@ -385,7 +385,7 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
             </Pressable>
             <Pressable
               onPress={() => {
-                const army = textToArmy(importText, cards, units);
+                const army = textToArmy(importText, cards, units, source?.eligibleUnitIdsByFactionCard);
                 if (army) {
                   saveArmy(army);
                   setStep('list');
@@ -406,7 +406,9 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
 
   // --- Add Unit View ---
   if (step === 'addUnit' && currentArmy) {
-    return <AddUnitView army={currentArmy} units={units} allCards={cards} onAdd={(ru) => {
+    return <AddUnitView army={currentArmy} units={units} allCards={cards}
+      eligibleUnitIds={currentArmy.factionCardId ? source?.eligibleUnitIdsByFactionCard?.[currentArmy.factionCardId] : undefined}
+      onAdd={(ru) => {
       const updated = { ...currentArmy, roster: [...currentArmy.roster, ru], updatedAt: Date.now() };
       setCurrentArmy(updated);
       setEditTab('roster');
@@ -1186,10 +1188,11 @@ function ResItem({ label, value, error }: { label: string; value: string; error?
 }
 
 // --- Add Unit View ---
-function AddUnitView({ army, units, allCards, onAdd, onBack }: {
+function AddUnitView({ army, units, allCards, eligibleUnitIds, onAdd, onBack }: {
   army: ArmyList;
   units: UnitCard[];
   allCards: TacticalCard[];
+  eligibleUnitIds?: string[];
   onAdd: (ru: RosterUnit) => void;
   onBack: () => void;
 }) {
@@ -1203,8 +1206,9 @@ function AddUnitView({ army, units, allCards, onAdd, onBack }: {
   const factionUnits = useMemo(() => {
     const q = search.toLowerCase();
     return units.filter(u => {
-      if (u.faction !== army.faction) return false;
       if (q && !u.name.toLowerCase().includes(q)) return false;
+      if (eligibleUnitIds) return eligibleUnitIds.includes(u.id);
+      if (u.faction !== army.faction) return false;
       if (u.keywords) {
         const unitKeywords = u.keywords.split(',').map(k => k.trim());
         if (factionTags.length > 0) {
@@ -1214,7 +1218,7 @@ function AddUnitView({ army, units, allCards, onAdd, onBack }: {
       }
       return true;
     });
-  }, [units, army.faction, search, factionTags]);
+  }, [units, army.faction, search, factionTags, eligibleUnitIds]);
 
   const fColor = FACTION_COLORS[army.faction];
   const resMeta = RESOURCE_META[army.faction];
