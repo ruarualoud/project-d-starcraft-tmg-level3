@@ -3,6 +3,12 @@ import { hashStarcraftTmgContract as hash } from '../authoritative-engine/refere
 import { assertOfficialReleaseSourceV2 } from './official-release-context-v2.mjs';
 import { verifyOfficialAbilityEffectIrCatalogueV1 } from './official-ability-effect-ir-v1.mjs';
 
+const scarabTimedLifeRoutes = Object.fromEntries(['scarab', 'solarite_scarab', 'phasing_scarab'].map(unit => [
+  'unit:' + unit + '/timed-life-any-phase@1',
+  { recordKey: 'army_units:' + unit, name: 'Timed Life', kind: 'remove_source', optional: false,
+    text: 'Remove this Unit at the End of the Round.' },
+]));
+export const OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS = Object.freeze(Object.keys(scarabTimedLifeRoutes));
 const routes = {
   'unit:holo_decoy/timed-life-any-phase@1': { recordKey: 'army_units:holo_decoy', name: 'Timed Life', kind: 'remove_source', optional: false,
     text: 'Remove this Unit at the End of the Round.' },
@@ -10,7 +16,9 @@ const routes = {
     text: 'At the End of the Round, you can set a Friendly Nova Stealth Mode or Nova Assault Mode in Coherency with this Unit.' },
   'unit:auto_turret/timed-life-any-phase@1': { recordKey: 'army_units:auto_turret', name: 'Timed Life', kind: 'remove_source', optional: false,
     text: 'Remove this Unit at the End of the Round.' },
+  ...scarabTimedLifeRoutes,
 };
+const isUnitRoundEnd = row => row.recordKey === 'army_units:auto_turret' || Object.hasOwn(scarabTimedLifeRoutes, row.definitionId);
 const novaRecords = ['army_units:nova_assault_mode', 'army_units:nova_stealth_mode'];
 const ruleAtomIds = ['rule-atom:holo-round-end-controller-order-v1', 'rule-atom:holo-timed-life-removal-v1',
   'rule-atom:holo-surprise-source-relative-coherency-v1'];
@@ -52,7 +60,7 @@ export function createOfficialHoloRoundEndSourceV1({ context, catalogue, definit
   if (!reserves?.content?.length) throw Error('HOLO_ROUND_END_RESERVES_SOURCE_MISSING');
   ruleSources.push({ recordKey: reservesRecord.recordKey, sourceRecordHash: reservesRecord.sourceRecordHash,
     payloadHash: reservesRecord.payloadHash, section: 'RESERVES', textHash: hash(reserves.content) });
-  const generalized = definitions.some(row => row.recordKey === 'army_units:auto_turret');
+  const generalized = definitions.some(isUnitRoundEnd);
   const hasSurprise = definitions.some(row => row.effectKind === 'set_nova');
   const selectedNovaRecords = generalized && !hasSurprise ? [] : novaRecords;
   const selectedAtomIds = generalized && !hasSurprise ? ruleAtomIds.slice(0, 2) : ruleAtomIds;
@@ -76,7 +84,7 @@ export function createOfficialHoloRoundEndSourceV1({ context, catalogue, definit
 }
 
 export function verifyOfficialHoloRoundEndSourceV1(source) {
-  const generalized = source?.definitions?.some(row => row.recordKey === 'army_units:auto_turret') === true;
+  const generalized = source?.definitions?.some(isUnitRoundEnd) === true;
   const hasSurprise = source?.definitions?.some(row => row.effectKind === 'set_nova') === true;
   if (source?.schema !== 'starcraft_tmg_holo_round_end_source_v1' || source.version !== (generalized ? '1.1.0' : '1.0.0')
     || !Array.isArray(source.definitions) || !source.definitions.length

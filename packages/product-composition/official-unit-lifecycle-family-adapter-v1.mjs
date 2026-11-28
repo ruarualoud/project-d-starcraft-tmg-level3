@@ -50,7 +50,9 @@ import { getOfficialUnitCardSupplyProfileV1 } from '../source-data/official-unit
 import { assertOfficialReserveArrivalOutsideOpponentZoneV1, assertOfficialParentScopedSummonCapacityV1,
   resolveOfficialSummonSupplyV1, resolveOfficialSummonDeploymentV1 }
   from '../rule-atoms/official-summon-rules-kernel-v1.mjs';
-import {OFFICIAL_REAVER_SUMMON_IDS,OFFICIAL_REAVER_SUMMON_SCOPE,readOfficialReaverSummonSpecV1}
+import {OFFICIAL_REAVER_SUMMON_IDS,OFFICIAL_REAVER_SUMMON_SCOPE,OFFICIAL_REAVER_SCARAB_DEFINITION_ID,
+  OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID,OFFICIAL_REAVER_ROUND_OVERRIDE_ATOM,
+  readOfficialReaverSummonSpecV1,isOfficialReaverMicrofactorySourceV1}
   from '../source-data/official-reaver-summon-source-v1.mjs';
 import { projectOfficialDeploymentSupplyV1 } from '../rule-atoms/official-deployment-supply-projection-v1.mjs';
 import { OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID, OFFICIAL_ROACHLING_INFESTATION_DESCRIPTION }
@@ -84,6 +86,7 @@ const ACTIVE_EFFECTS = new Set([
   "mass_recall", "phase_prism_swap", "respawn_models",
   "return_active_ground_to_reserves", "set_special_unit",
   "spawn_creep_tumor", "summon_roachling", "morph_model", "summon_unit",
+  "grant_named_round_once_game_override",
 ]);
 const EXPECTED_ARCHETYPE_COUNTS = Object.freeze({
   mass_recall: 1,
@@ -186,6 +189,9 @@ function compileRoute(definition) {
       oncePerGame: true, parentBaseContactRequired: true, opponentZoneOfInfluenceExcluded: true,
       immediateOptionalMove: true, completeSummonPlacement: true, parentScopedSummonCapacity: 1,
     };
+  } else if (isOfficialReaverMicrofactorySourceV1(definition)) {
+    spec = {effectKind:'grant_named_round_once_game_override',actionKind:'active_ability',
+      overriddenDefinitionId:OFFICIAL_REAVER_SCARAB_DEFINITION_ID,ruleAtomId:OFFICIAL_REAVER_ROUND_OVERRIDE_ATOM};
   } else if (name === "Phase Prism"
     && /nominated to deploy from Reserves.+PLACE \(0\).+returned to Reserves/isu.test(text)) {
     spec = { effectKind: "phase_prism_swap", actionKind: "optional_deploy_replacement",
@@ -402,6 +408,10 @@ function isCurrentRoachlingSummonSource(row) {
 }
 
 function sharedLifecycleProfile(definitionIds) {
+  if (definitionIds.includes(OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID)) {
+    if (!definitionIds.includes(OFFICIAL_REAVER_SCARAB_DEFINITION_ID)) fail('UNIT_LIFECYCLE_MICROFACTORY_SCARAB_SOURCE_REQUIRED');
+    return {scope: OFFICIAL_REAVER_SUMMON_SCOPE, version: '2.24.0', limit: 24};
+  }
   if (definitionIds.some(id => OFFICIAL_REAVER_SUMMON_IDS.includes(id))) {
     return {scope: OFFICIAL_REAVER_SUMMON_SCOPE, version: '2.23.0', limit: 23};
   }
@@ -481,6 +491,7 @@ function isTunnelNetworkSource(row) {
 
 function isSharedLifecycleSource(row) {
   if (OFFICIAL_REAVER_SUMMON_IDS.includes(row?.definitionId)) return Boolean(readOfficialReaverSummonSpecV1(row));
+  if (isOfficialReaverMicrofactorySourceV1(row)) return true;
   if (strategicRecallIds.includes(row?.definitionId)) return row.recordKey === 'tactical_cards:' + row.definitionId.split('/')[0].slice(5)
     && row.sourceKind === 'card_feature' && row.phase === 'movement' && row.activationKind === 'active'
     && row.sourceText === 'Strategic Recall <Active> <Movement Phase>: The active, Unengaged Ground Unit is returned to Reserves instead of performing an action.';
@@ -922,6 +933,11 @@ function used(state, route, sourceInstanceId, scope) {
       && entry.sourceInstanceId === sourceInstanceId
       && (scope === "game" || Number(entry.round) === Number(state.round))));
 }
+export function hasOfficialRoundOnceGameOverrideV1(state, route, sourceInstanceId, bundle) {
+  const grant = bundle?.routes.find(row => row.ruleAtomId === OFFICIAL_REAVER_ROUND_OVERRIDE_ATOM
+    && row.overriddenDefinitionId === route.definitionId);
+  return Boolean(grant && used(state,grant,sourceInstanceId,'round'));
+}
 function repeatableNamedActive(route) {
   return /\bREPEATABLE\b/iu.test(`${route.activationText || ""}\n${route.sourceText || ""}`);
 }
@@ -959,7 +975,8 @@ function available(state, route, instance, actor, bundle, isEngaged) {
     if (!initiative || initiative.round !== Number(state.round) || initiative.phase !== state.phase
       || !SIDE_KEYS.has(initiative.chosenFirstActorSideKey)) fail('UNIT_LIFECYCLE_PHASE_INITIATIVE_UNRESOLVED');
   }
-  if (route.oncePerGame && used(state, route, instance.sourceInstanceId, "game")) {
+  if (route.oncePerGame && used(state, route, instance.sourceInstanceId, "game")
+    && !hasOfficialRoundOnceGameOverrideV1(state,route,instance.sourceInstanceId,bundle)) {
     fail("UNIT_LIFECYCLE_ONCE_PER_GAME_USED", route.definitionId);
   }
   if (route.actionKind === "active_ability" && !repeatableNamedActive(route)
@@ -1681,9 +1698,12 @@ function canonicalize(bundle, state, domain, parameters) {
     result.placementPlan.currentlyEngagedEnemyUnitIds = [];
     const definition = state.officialSummonDataBundle.currentDeploymentDefinitions.find(row => row.sourceDefinitionId === route.definitionId);
     if (!definition) fail('UNIT_LIFECYCLE_SUMMON_SOURCE_REQUIRED');
+    const reused = route.oncePerGame && used(state,route,actor.id,'game')
+      && hasOfficialRoundOnceGameOverrideV1(state,route,actor.id,bundle);
     result.triggerEvent = { type: 'special_ability_resolved', sideKey: actor.sideKey, pieceId: actor.id,
       abilityName: route.abilityName, abilityDefinitionHash: definition.definitionHash,
-      sourceDefinitionId: route.definitionId, summonedUnitRecordKey: route.createdUnitRecordKey, trainingTruth: false };
+      sourceDefinitionId: route.definitionId, summonedUnitRecordKey: route.createdUnitRecordKey,
+      ...(reused ? {summonedPieceId:prepared.piece.id,summonRound:Number(state.round)} : {}), trainingTruth: false };
     result.triggerEventHash = hashStarcraftTmgContract(result.triggerEvent);
     prepared.state.log = [...(prepared.state.log || []), { events: [result.triggerEvent] }];
     result.summonResolution = resolveOfficialSummonDeploymentV1({ state: prepared.state,
@@ -1952,7 +1972,11 @@ function applyPrimary(state, route, action, events) {
   const plan = action.unitLifecyclePlan;
   const parameters = plan.canonicalParameters;
   const actor = state.pieces.find((entry) => entry.id === action.pieceId);
-  if (route.effectKind === "set_special_unit") {
+  if (route.effectKind === 'grant_named_round_once_game_override') {
+    events.push({type:'named_round_once_game_override_granted',pieceId:actor.id,sideKey:actor.sideKey,
+      definitionId:route.definitionId,overriddenDefinitionId:route.overriddenDefinitionId,expiresAfterRound:Number(state.round),
+      ruleAtomId:route.ruleAtomId,trainingTruth:false});
+  } else if (route.effectKind === "set_special_unit") {
     const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey,
       parameters.createdPieceId);
     const placed = addPlacedPiece(state, piece, parameters.placementPlan, setPlacementOptions(route, actor), events);

@@ -17,8 +17,25 @@ const activation = '<Active>\n(0 Psionic Energy)';
 const passiveHash = '1d96a46dd76f0e0c4b57e2b874d764836cdf32c04ec6380a5f42ac5ca2c31055';
 
 export const OFFICIAL_REAVER_SUMMON_IDS = Object.freeze(Object.keys(specs));
+export const OFFICIAL_REAVER_SCARAB_DEFINITION_ID = 'unit:reaver/scarab-movement-phase@1';
+export const OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID = 'unit:reaver/microfactory-movement-phase@1';
 export const OFFICIAL_REAVER_SUMMON_SCOPE = 'current_release_reaver_summon_subset';
 export const OFFICIAL_REAVER_PARENT_CAPACITY_ATOM = 'rule-atom:wave4/parent-scoped-summon-capacity@1';
+export const OFFICIAL_REAVER_ROUND_OVERRIDE_ATOM = 'rule-atom:wave4/round-once-game-override@1';
+
+export function isOfficialReaverMicrofactorySourceV1(definition) {
+  if (definition?.definitionId !== OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID) return false;
+  if (definition.recordKey !== OFFICIAL_REAVER_RECORD_KEY || definition.sourceKind !== 'unit_feature' ||
+    definition.sourceFeatureHash !== 'f450c82cfa6db7958a9cbb2f2ddcde3129adcd2b0613bcbae09fe31ae4afd5ec' ||
+    (definition.definitionName ?? definition.abilityName) !== 'Microfactory' ||
+    definition.phase !== 'movement' || definition.activationKind !== 'active' ||
+    definition.activationText !== '<Active>\n(2 Psionic Energy)' ||
+    definition.costByComposition?.small !== 0 || definition.costByComposition?.large !== 0 ||
+    definition.sourceText !== "This Unit's Scarab Special Ability can be used this Round even if it was already used.") {
+    throw Error('OFFICIAL_REAVER_MICROFACTORY_DEFINITION_DRIFT');
+  }
+  return true;
+}
 
 export function readOfficialReaverSummonSpecV1(definition) {
   if (!Object.hasOwn(specs, definition?.definitionId)) return null;

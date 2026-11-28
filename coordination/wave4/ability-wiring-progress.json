@@ -9,7 +9,7 @@
     "records": 38,
     "requiredNewAtoms": 18,
     "withdrawnOnlyCandidateAtoms": 3,
-    "implementedNewGameAtoms": 8
+    "implementedNewGameAtoms": 9
   },
   "sourceCompilation": {
     "exactReactionRevisions": 11,
@@ -275,7 +275,7 @@
     }
   ],
   "next": [
-    "接 Scarab 的 Timed Life、近战触发自移除，以及 Reaver 的 Microfactory、Siege Triangulation 和 Shuttle。",
+    "完成 Scarab 回合末 Web 验收，接 Siege Triangulation、Shuttle、近战触发自移除及其余攻击消费者。",
     "接 Slayer、Tal’darim Pylon、Firebat 模板与其余实际消费者。",
     "按 Wave3 流程验整版发布选择、Builder、房间、媒体和 500／2000 分 Web 双席。"
   ],
@@ -311,7 +311,7 @@
     "newUnitAndFactionEndToEnd": false,
     "builderAndLobbyReleaseSelection": "scoped_stukov_hostile_and_turret_combat_verified_full_release_and_lobby_pending",
     "requiredNewGameAtoms": 18,
-    "implementedNewGameAtoms": 8,
+    "implementedNewGameAtoms": 9,
     "sourceHeldDefinitions": 39,
     "fullWave4MatchAdmission": false,
     "creepBuilderDefinitions": 3,
@@ -3286,9 +3286,111 @@
       "newAtomIds": [
         "rule-atom:wave4/summoned-child-action-continuation@1"
       ]
+    },
+    {
+      "definitionId": "unit:scarab/timed-life-any-phase@1",
+      "sourceFeatureHash": "18afa6b2b9f4f6d31e14791538f8b43469da801b4637828360882b71420b2c1d",
+      "classification": "existing_atom",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-timed-life.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-holo-round-end-source-v1.mjs",
+          "exportName": "createOfficialHoloRoundEndSourceV1"
+        },
+        {
+          "file": "packages/product-composition/official-holo-round-end-runtime-v1.mjs",
+          "exportName": "createOfficialHoloRoundEndRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-current-product-match-runtime-v1.mjs",
+          "exportName": "createOfficialEngineeringScopedRoundRuntimeV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:solarite_scarab/timed-life-any-phase@1",
+      "sourceFeatureHash": "27769495e7d7e1df6f21ef0d59ec5981d56fc7cc465150952fbf8e2d5f15c5f6",
+      "classification": "existing_atom",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-timed-life.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-holo-round-end-source-v1.mjs",
+          "exportName": "createOfficialHoloRoundEndSourceV1"
+        },
+        {
+          "file": "packages/product-composition/official-holo-round-end-runtime-v1.mjs",
+          "exportName": "createOfficialHoloRoundEndRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-current-product-match-runtime-v1.mjs",
+          "exportName": "createOfficialEngineeringScopedRoundRuntimeV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:phasing_scarab/timed-life-any-phase@1",
+      "sourceFeatureHash": "594df47db0a2edcaa04d0699a9f1b7f8ca7b5bcef857e8d4ce4205f4e579503d",
+      "classification": "existing_atom",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-timed-life.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-holo-round-end-source-v1.mjs",
+          "exportName": "createOfficialHoloRoundEndSourceV1"
+        },
+        {
+          "file": "packages/product-composition/official-holo-round-end-runtime-v1.mjs",
+          "exportName": "createOfficialHoloRoundEndRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-current-product-match-runtime-v1.mjs",
+          "exportName": "createOfficialEngineeringScopedRoundRuntimeV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:reaver/microfactory-movement-phase@1",
+      "sourceFeatureHash": "f450c82cfa6db7958a9cbb2f2ddcde3129adcd2b0613bcbae09fe31ae4afd5ec",
+      "classification": "new_semantics",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-microfactory.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-reaver-summon-source-v1.mjs",
+          "exportName": "isOfficialReaverMicrofactorySourceV1"
+        },
+        {
+          "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+          "exportName": "createOfficialUnitLifecycleFamilyAdapterV1"
+        },
+        {
+          "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+          "exportName": "hasOfficialRoundOnceGameOverrideV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-summon-rules-kernel-v1.mjs",
+          "exportName": "resolveOfficialSummonDeploymentV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": [
+        "rule-atom:wave4/round-once-game-override@1"
+      ]
     }
   ],
-  "executionStatus": "added_card_status_reactions_Native_Web_scoped_passed_Terran_Charge_units_complete_release_pending",
+  "executionStatus": "reaver_summon_and_round_end_native_microfactory_verified_full_release_pending",
   "creepBuilderGate": {
     "verifiedDefinitions": 3,
     "legalCreepChoices": 5,
@@ -3708,6 +3810,36 @@
       "evidenceRefs": [
         "docs/development/wave4/evidence/reaver-summon.public.json",
         "docs/development/wave4/evidence/reaver-summon-cold.public.json"
+      ],
+      "fullMatchAdmission": false
+    },
+    {
+      "atomId": "rule-atom:wave4/round-once-game-override@1",
+      "status": "implemented_scoped_native_verified",
+      "definitionIds": [
+        "unit:reaver/microfactory-movement-phase@1"
+      ],
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-reaver-summon-source-v1.mjs",
+          "exportName": "isOfficialReaverMicrofactorySourceV1"
+        },
+        {
+          "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+          "exportName": "createOfficialUnitLifecycleFamilyAdapterV1"
+        },
+        {
+          "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+          "exportName": "hasOfficialRoundOnceGameOverrideV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-summon-rules-kernel-v1.mjs",
+          "exportName": "resolveOfficialSummonDeploymentV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/reaver-microfactory.public.json",
+        "docs/development/wave4/evidence/reaver-microfactory-cold.public.json"
       ],
       "fullMatchAdmission": false
     }
@@ -4814,8 +4946,8 @@
     "requiredAtoms": 18,
     "requiredByNonHeldRecords": 16,
     "heldRecordOnlyAtoms": 2,
-    "implementedCumulativeAtoms": 8,
-    "remainingNonHeldAtoms": 8,
+    "implementedCumulativeAtoms": 9,
+    "remainingNonHeldAtoms": 7,
     "sourceHeldDefinitions": 39,
     "thresholdEvidenceRef": "docs/development/wave4/evidence/tal-darim-threshold-consumers.public.json"
   },
@@ -5869,6 +6001,60 @@
         "exportName": "NativeActionForm"
       }
     ],
+    "fullMatchAdmission": false
+  },
+  "reaverRoundEndGate": {
+    "status": "passed_scoped_native",
+    "definitionIds": [
+      "unit:scarab/timed-life-any-phase@1",
+      "unit:solarite_scarab/timed-life-any-phase@1",
+      "unit:phasing_scarab/timed-life-any-phase@1",
+      "unit:reaver/microfactory-movement-phase@1"
+    ],
+    "newCompleteAtoms": 1,
+    "implementedCumulativeAtoms": 9,
+    "timedLifeSignedActions": 64,
+    "fullNativeRounds": 3,
+    "microfactorySignedActions": 25,
+    "microfactoryRootRuntimeVersion": "3.253.0",
+    "nativeEvidenceRefs": [
+      "docs/development/wave4/evidence/scarab-timed-life.public.json",
+      "docs/development/wave4/evidence/reaver-microfactory.public.json"
+    ],
+    "microfactoryColdEvidenceRef": "docs/development/wave4/evidence/reaver-microfactory-cold.public.json",
+    "reportRef": "docs/development/wave4/reaver-round-end-wiring.zh-CN.md",
+    "consumerRefs": [
+      {
+        "file": "packages/source-data/official-holo-round-end-source-v1.mjs",
+        "exportName": "createOfficialHoloRoundEndSourceV1"
+      },
+      {
+        "file": "packages/product-composition/official-holo-round-end-runtime-v1.mjs",
+        "exportName": "createOfficialHoloRoundEndRuntimeV1"
+      },
+      {
+        "file": "packages/product-composition/official-current-product-match-runtime-v1.mjs",
+        "exportName": "createOfficialEngineeringScopedRoundRuntimeV1"
+      },
+      {
+        "file": "packages/source-data/official-reaver-summon-source-v1.mjs",
+        "exportName": "isOfficialReaverMicrofactorySourceV1"
+      },
+      {
+        "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+        "exportName": "createOfficialUnitLifecycleFamilyAdapterV1"
+      },
+      {
+        "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+        "exportName": "hasOfficialRoundOnceGameOverrideV1"
+      },
+      {
+        "file": "packages/rule-atoms/official-summon-rules-kernel-v1.mjs",
+        "exportName": "resolveOfficialSummonDeploymentV1"
+      }
+    ],
+    "engineeringScarabRoundDiameterMillimetres": 50,
+    "mainBuilderRecordCount": 102,
     "fullMatchAdmission": false
   }
 }

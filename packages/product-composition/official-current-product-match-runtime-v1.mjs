@@ -12,6 +12,7 @@ import { prepareOfficialReleaseRoomNativeActionsV2,
   officialReleaseRosterIncrementOptionsV2 } from './official-release-room-native-actions-v2.mjs';
 import { verifyOfficialReleaseManifestV2 } from '../source-data/official-release-context-v2.mjs';
 import { createOfficialDeploymentGeometryDataBundleV1 } from '../source-data/official-deployment-geometry-data-bundle-v1.mjs';
+import { OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS } from '../source-data/official-holo-round-end-source-v1.mjs';
 import { createOfficialDeploymentGeometryBindingV1 } from '../rule-atoms/official-deployment-geometry-rules-kernel-v1.mjs';
 import { completeOfficialCurrentProductCleanupStateV1, resolveOfficialCurrentProductInitiativeV1 } from './official-match-cleanup-successor-v1.mjs';
 import { officialAbilityReferenceConstraintsV13 } from '../rule-atoms/official-ability-reference-policy-v13.mjs';
@@ -506,6 +507,14 @@ export function createOfficialEngineeringScopedRoundRuntimeV1({ context, state, 
       fail('ENGINEERING_ROUND_BEACON_CONSUMER_REQUIRED');
     Object.assign(coverage,{contractVersion:'1.3.0',beaconRoundEndSourceBundleHash:beaconRoundEnd});
   }
+  const unitRoundEnd = state.officialUnitRoundEndSourceBundle;
+  if (unitRoundEnd?.definitionIds.some(id => OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS.includes(id))) {
+    if (nativeActions.unitRoundEndSource?.bundleHash !== unitRoundEnd.bundleHash || !nativeActions.unitRoundEnd
+      || unitRoundEnd.definitions.some(row => row.effectKind !== 'remove_source' || !definitionIds.includes(row.definitionId))) {
+      fail('ENGINEERING_ROUND_SCARAB_TIMED_LIFE_CONSUMER_REQUIRED');
+    }
+    Object.assign(coverage,{contractVersion:'1.4.0',unitRoundEndSourceBundleHash:unitRoundEnd.bundleHash});
+  }
   return createCurrentProductMatchRuntime({ state, dataset: context.dataset, wave3MissionSourceContext: context,
     releaseMatchVersion: '2.2.0', engineeringRoundScope: coverage, engineeringSourceDefinitionCount: sourceDefinitionCount },
   { scaleId: 'Standard', widthInches: 54, heightInches: 36 },
@@ -657,7 +666,9 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
   }
   const native = releaseOpening?.nativeActions;
   const rosterIncrement = officialReleaseRosterIncrementOptionsV2(input.releaseMatchVersion);
-  const timedLife = rosterIncrement.includeRaven ? (native?.unitRoundEnd ?? (rosterIncrement.includeNovaHolo ? native?.holoRoundEnd : null)) : null;
+  const engineeringUnitRoundEnd = Boolean(input.engineeringRoundScope?.unitRoundEndSourceBundleHash);
+  const timedLife = rosterIncrement.includeRaven || engineeringUnitRoundEnd
+    ? (native?.unitRoundEnd ?? (rosterIncrement.includeNovaHolo ? native?.holoRoundEnd : null)) : null;
   const tokenRoundEnd = rosterIncrement.includeRavagerTunnel ? native?.tokenRoundEnd : null;
   const sharedHoloEnd = rosterIncrement.includeNovaHolo && Boolean(state.officialDecoySourceBundle) && timedLife;
   const releaseCocoonMorph = rosterIncrement.includeCocoonMorph;
@@ -681,7 +692,7 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
       qualifyMorphRemoval: releaseCocoonMorph, tokenLeadingPlace: Boolean(tokenRoundEnd) })
     : null;
   const coreActionTypes = [...ACTION_TYPES,
-    ...(rosterIncrement.includeScheduledRemovalAction && timedLife ? ['resolve_unit_timed_life'] : []),
+    ...((rosterIncrement.includeScheduledRemovalAction || engineeringUnitRoundEnd) && timedLife ? ['resolve_unit_timed_life'] : []),
     ...(artefactDrop ? [OFFICIAL_ARTEFACT_DROP_ACTION_TYPE,
       OFFICIAL_ARTEFACT_CLAIM_ACTION_TYPE, OFFICIAL_ARTEFACT_FINISH_CLAIMS_ACTION_TYPE] : []),
     ...(missionRoundPolicy ? [OFFICIAL_MISSION_MARKER_ROLL_ACTION_V1] : []),
@@ -999,12 +1010,14 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
             ...timedLifeSourceAction(currentState, effect), isEnabled: true, disabledReason: "", score: 0,
           }, "product_lifecycle"));
         }
-        const ids = new Set(opportunities.map(entry => entry.opportunityId));
-        const sources = native ? new Set(opportunities.map(entry => entry.sourceDefinitionId)) : null;
-        const ability = abilityEnumerations(runtimes.ability,
-          currentState, sideKey, includeDisabled, sources);
-        output.parameterDomains.push(...ability.parameterDomains.filter(domain =>
-          ids.has(domain.sourceDomain?.constraints?.opportunityId)));
+        if (opportunities.length) {
+          const ids = new Set(opportunities.map(entry => entry.opportunityId));
+          const sources = native ? new Set(opportunities.map(entry => entry.sourceDefinitionId)) : null;
+          const ability = abilityEnumerations(runtimes.ability,
+            currentState, sideKey, includeDisabled, sources);
+          output.parameterDomains.push(...ability.parameterDomains.filter(domain =>
+            ids.has(domain.sourceDomain?.constraints?.opportunityId)));
+        }
         output.candidates.push(...opportunities.map(opportunity => wrapCandidate({
           ...declineRoundEndSourceAction(currentState, opportunity),
           isEnabled: true, disabledReason: "", score: 0,

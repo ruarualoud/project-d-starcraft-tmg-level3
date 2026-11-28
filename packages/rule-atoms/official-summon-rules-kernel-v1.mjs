@@ -312,6 +312,8 @@ export function resolveOfficialSummonDeploymentV1(input = {}) {
     || trigger.pieceId !== parent.id || trigger.abilityName !== definition.definitionName
     || trigger.abilityDefinitionHash !== definition.definitionHash
     || trigger.summonedUnitRecordKey !== summoned.officialUnitRecordKey
+    || definition.parentScopedCapacity === 1 && trigger.summonRound !== undefined
+      && (trigger.summonedPieceId !== summoned.id || trigger.summonRound !== Number(state.round))
     || currentBundle(bundle) && trigger.sourceDefinitionId !== definition.sourceDefinitionId) {
     fail("SUMMON_SPECIAL_ABILITY_TRIGGER_INVALID");
   }

@@ -4,15 +4,15 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-28T13:45:18.015Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-28T14:03:18.334Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-Wave4 人人对战继续。三种 Scarab 召唤与父单位容量已接，原生 3 房 12 动作、Web 双席 2 房 6 确认，7 房只读冷验。累计原子 8/18，主 Builder 102/119。继续回合末、攻击后继及整版 500／2000 分出口。
+Wave4 人人对战继续。三种 Scarab 完成 Timed Life 原生完整回合，Microfactory 实付 2 PE 后再召唤基础 Scarab。累计 9/18 原子，主 Builder 102/119。继续攻击后继和整版 500／2000 分出口。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
 | 工作 | 实现 | 产品交接 | 真实产出 | 策略效果 |
 |---|---|---|---|---|
-| Wave4 人人更新：8/18 原子，Scarab 召唤与 Web 双席已验 | 部分完成 | 部分完成 | 不适用 | 不适用 |
+| Wave4 人人更新：9/18 原子，Scarab 回合末与 Microfactory 已验 | 部分完成 | 部分完成 | 不适用 | 不适用 |
 | Wave4 W4-01 候选与旧版兼容 | 已实现 | 已通过 | 已产出 | 不适用 |
 | 开发环境六项改进 | 已实现 | 已通过 | 不适用 | 不适用 |
 | WikiSkill | 已实现 | 部分完成 | 已产出 | 未能证明 |
@@ -23,12 +23,13 @@ Wave4 人人对战继续。三种 Scarab 召唤与父单位容量已接，原生
 | T27/S272 军表与 Plan／Teach，P0–P6 验收 3/7 | 部分完成 | 部分完成 | 部分完成 | 未测效果 |
 
 下一步：
-1. 接 Scarab 的 Timed Life、近战触发自移除，以及 Reaver 的 Microfactory、Siege Triangulation 和 Shuttle。
+1. 完成 Scarab 回合末 Web 验收，接 Siege Triangulation、Shuttle、近战触发自移除及其余攻击消费者。
 2. 接 Slayer、Tal’darim Pylon、Firebat 模板与其余实际消费者。
 3. 按 Wave3 流程验整版发布选择、Builder、房间、媒体和 500／2000 分 Web 双席。
 
 ## Navigation
 
+- 查看 Scarab 轮末移除和 Microfactory 再召唤：[Reaver 轮末接线](docs/development/wave4/reaver-round-end-wiring.zh-CN.md)
 - 查看三种 Scarab 召唤、父单位容量和 Web 双席：[Reaver 召唤接线](docs/development/wave4/reaver-summon-wiring.zh-CN.md)
 - 查看 Reaver 官方底座、候选军表与原生 Large 移动：[Reaver 底座与移动](docs/development/wave4/reaver-foundation.zh-CN.md)
 - 查看成功冲锋反应、Nova 双 IMPACT、Web 预览与冷验：[Terran Charge 接线](docs/development/wave4/terran-charge-wiring.zh-CN.md)
