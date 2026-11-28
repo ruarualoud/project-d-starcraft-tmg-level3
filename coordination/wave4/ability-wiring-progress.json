@@ -275,7 +275,7 @@
     }
   ],
   "next": [
-    "完成 Scarab 回合末 Web 验收，接 Siege Triangulation、Shuttle、近战触发自移除及其余攻击消费者。",
+    "完成 Siege Triangulation，接 Shuttle、Scarab 攻击触发和防御后继。",
     "接 Slayer、Tal’darim Pylon、Firebat 模板与其余实际消费者。",
     "按 Wave3 流程验整版发布选择、Builder、房间、媒体和 500／2000 分 Web 双席。"
   ],
@@ -3292,7 +3292,7 @@
       "sourceFeatureHash": "18afa6b2b9f4f6d31e14791538f8b43469da801b4637828360882b71420b2c1d",
       "classification": "existing_atom",
       "nativeSuccessorsVerified": true,
-      "webVerified": false,
+      "webVerified": true,
       "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-timed-life.public.json",
       "consumerRefs": [
         {
@@ -3309,14 +3309,15 @@
         }
       ],
       "fullMatchAdmission": false,
-      "newAtomIds": []
+      "newAtomIds": [],
+      "webEvidenceRef": "docs/development/wave4/evidence/scarab-timed-life-web.public.json"
     },
     {
       "definitionId": "unit:solarite_scarab/timed-life-any-phase@1",
       "sourceFeatureHash": "27769495e7d7e1df6f21ef0d59ec5981d56fc7cc465150952fbf8e2d5f15c5f6",
       "classification": "existing_atom",
       "nativeSuccessorsVerified": true,
-      "webVerified": false,
+      "webVerified": true,
       "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-timed-life.public.json",
       "consumerRefs": [
         {
@@ -3333,14 +3334,15 @@
         }
       ],
       "fullMatchAdmission": false,
-      "newAtomIds": []
+      "newAtomIds": [],
+      "webEvidenceRef": "docs/development/wave4/evidence/scarab-timed-life-web.public.json"
     },
     {
       "definitionId": "unit:phasing_scarab/timed-life-any-phase@1",
       "sourceFeatureHash": "594df47db0a2edcaa04d0699a9f1b7f8ca7b5bcef857e8d4ce4205f4e579503d",
       "classification": "existing_atom",
       "nativeSuccessorsVerified": true,
-      "webVerified": false,
+      "webVerified": true,
       "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-timed-life.public.json",
       "consumerRefs": [
         {
@@ -3357,7 +3359,8 @@
         }
       ],
       "fullMatchAdmission": false,
-      "newAtomIds": []
+      "newAtomIds": [],
+      "webEvidenceRef": "docs/development/wave4/evidence/scarab-timed-life-web.public.json"
     },
     {
       "definitionId": "unit:reaver/microfactory-movement-phase@1",
@@ -3388,9 +3391,49 @@
       "newAtomIds": [
         "rule-atom:wave4/round-once-game-override@1"
       ]
+    },
+    {
+      "definitionId": "unit:reaver/indomitable-assault-phase@1",
+      "sourceFeatureHash": "8375ef7b01fc3095c84d37af892176727a82d58200411f2fe2542086b8bc9fa4",
+      "classification": "existing_atom",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-combat.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+          "exportName": "projectOfficialCharacteristicStatusFamilyModifiersV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs",
+          "exportName": "createOfficialSelectedRosterRangedActionRuntimeV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:reaver/crawl-over-combat-phase@1",
+      "sourceFeatureHash": "678c32b9ae526487b91c7db7af34cf7ef1de789abbc4aaae22a3f4dd1038cae1",
+      "classification": "data_change",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-combat.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-attack-profile-catalogue-v2.mjs",
+          "exportName": "createOfficialAttackProfileCatalogueV2"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "createOfficialSelectedRosterMeleeActionRuntimeV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
     }
   ],
-  "executionStatus": "reaver_summon_and_round_end_native_microfactory_verified_full_release_pending",
+  "executionStatus": "reaver_native_attacks_and_timed_life_web_verified_full_release_pending",
   "creepBuilderGate": {
     "verifiedDefinitions": 3,
     "legalCreepChoices": 5,
@@ -6004,7 +6047,7 @@
     "fullMatchAdmission": false
   },
   "reaverRoundEndGate": {
-    "status": "passed_scoped_native",
+    "status": "passed_scoped_native_and_timed_life_web",
     "definitionIds": [
       "unit:scarab/timed-life-any-phase@1",
       "unit:solarite_scarab/timed-life-any-phase@1",
@@ -6055,6 +6098,43 @@
     ],
     "engineeringScarabRoundDiameterMillimetres": 50,
     "mainBuilderRecordCount": 102,
+    "fullMatchAdmission": false,
+    "webRooms": 3,
+    "webSignedActions": 12,
+    "webEvidenceRef": "docs/development/wave4/evidence/scarab-timed-life-web.public.json",
+    "timedLifeColdEvidenceRef": "docs/development/wave4/evidence/scarab-timed-life-cold.public.json",
+    "timedLifeColdRooms": 8,
+    "timedLifeColdActions": 129
+  },
+  "reaverCombatGate": {
+    "status": "passed_scoped_native",
+    "definitionIds": [
+      "unit:reaver/indomitable-assault-phase@1",
+      "unit:reaver/crawl-over-combat-phase@1"
+    ],
+    "nativeSignedActions": 27,
+    "fullNativeRounds": 1,
+    "readOnlyColdReplay": true,
+    "newCompleteAtoms": 0,
+    "consumerRefs": [
+      {
+        "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+        "exportName": "projectOfficialCharacteristicStatusFamilyModifiersV1"
+      },
+      {
+        "file": "packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs",
+        "exportName": "createOfficialSelectedRosterRangedActionRuntimeV1"
+      },
+      {
+        "file": "packages/source-data/official-attack-profile-catalogue-v2.mjs",
+        "exportName": "createOfficialAttackProfileCatalogueV2"
+      },
+      {
+        "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+        "exportName": "createOfficialSelectedRosterMeleeActionRuntimeV1"
+      }
+    ],
+    "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-combat.public.json",
     "fullMatchAdmission": false
   }
 }

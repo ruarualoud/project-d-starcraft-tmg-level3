@@ -100,7 +100,10 @@
         "docs/development/wave4/reaver-round-end-wiring.zh-CN.md",
         "docs/development/wave4/evidence/scarab-timed-life.public.json",
         "docs/development/wave4/evidence/reaver-microfactory.public.json",
-        "docs/development/wave4/evidence/reaver-microfactory-cold.public.json"
+        "docs/development/wave4/evidence/reaver-microfactory-cold.public.json",
+        "docs/development/wave4/evidence/scarab-timed-life-web.public.json",
+        "docs/development/wave4/evidence/scarab-timed-life-cold.public.json",
+        "docs/development/wave4/evidence/reaver-combat.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit."
     },
@@ -193,9 +196,9 @@
     "productionPublish": false
   },
   "next": [
-    "完成 Scarab 回合末 Web 验收，接 Siege Triangulation、Shuttle、近战触发自移除及其余攻击消费者。",
+    "完成 Siege Triangulation，接 Shuttle、Scarab 攻击触发和防御后继。",
     "接 Slayer、Tal’darim Pylon、Firebat 模板与其余实际消费者。",
     "按 Wave3 流程验整版发布选择、Builder、房间、媒体和 500／2000 分 Web 双席。"
   ],
-  "updatedAt": "2026-11-28T14:03:18.334Z"
+  "updatedAt": "2026-11-28T14:17:40.850Z"
 }

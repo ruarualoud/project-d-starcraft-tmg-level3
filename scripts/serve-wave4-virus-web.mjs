@@ -30,15 +30,20 @@ const consumeSource=sourceResult.schema==='starcraft_tmg_wave4_consume_web_sourc
 const talDarimSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_threshold_v1';
 const terranChargeSource=sourceResult.schema==='starcraft_tmg_wave4_terran_charge_v1';
 const reaverSummonSource=sourceResult.schema==='starcraft_tmg_wave4_reaver_summon_v1';
+const scarabTimedLifeSource=sourceResult.schema==='starcraft_tmg_wave4_scarab_timed_life_v1';
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
-const baseInputs=reaverSummonSource?await loadWave4ReaverInputs(root,{includeScarabGeometry:true}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
+const baseInputs=reaverSummonSource||scarabTimedLifeSource?await loadWave4ReaverInputs(root,{includeScarabGeometry:true}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
    'starcraft_tmg_wave4_infested_infantry_base_wiring_v1','starcraft_tmg_wave4_detonation_ranged_host_v1','starcraft_tmg_wave4_detonation_nested_host_v1',
    'starcraft_tmg_wave4_bio_kill_switch_v1','starcraft_tmg_wave4_corrode_web_source_v1','starcraft_tmg_wave4_detonation_template_v1','starcraft_tmg_wave4_detonation_outside_v1','starcraft_tmg_wave4_detonation_overwatch_v1','starcraft_tmg_wave4_overwatch_coexistence_v1','starcraft_tmg_wave4_detonation_khassar_web_source_v1','starcraft_tmg_wave4_detonation_declaration_v1'].includes(sourceResult.schema)?await loadWave4StukovUnitInputs(root)
   :sourceResult.schema==='starcraft_tmg_wave4_virus_creep_native_v1'?await loadWave4VirusEffectsInputs(root):await loadWave4TurretInputs(root);
 const rooms=new Map();
 let droneInputs;
 const service={liveEnabled:false,scope:'Wave4 source-bound Native successors; scoped local Web acceptance',rooms:[]};
-const specs=process.argv[5]?await read(path.resolve(process.argv[5])):reaverSummonSource?[
+const specs=process.argv[5]?await read(path.resolve(process.argv[5])):scarabTimedLifeSource?sourceResult.results.map((proof,index)=>({
+  id:'timed-life-'+proof.variant,sourceCaseId:proof.variant,definitionId:proof.roundEnd.definitionId,
+  flow:'scarab-timed-life',phoneSide:index%2===0?'player1':'player2',
+  minimumSourceRevision:proof.actions.indexOf('resolve_unit_timed_life'),
+})):reaverSummonSource?[
   {id:'scarab-move',sourceCaseId:'scarab',definitionId:'unit:reaver/scarab-movement-phase@1',
     flow:'reaver-summon',phoneSide:'player1',minimumSourceRevision:2},
   {id:'scarab-decline',sourceCaseId:'solarite-scarab',definitionId:'unit:reaver/solarite-scarab-movement-phase@1',
@@ -51,7 +56,7 @@ const specs=process.argv[5]?await read(path.resolve(process.argv[5])):reaverSumm
 ];
 assert.ok(Array.isArray(specs)&&specs.length&&specs.every(spec=>typeof spec.id==='string'&&(spec.initial||typeof spec.definitionId==='string')));
 for(const spec of specs) {  const proof=sourceResult.results.find(row=>(row.id||row.variant)===(spec.sourceCaseId||spec.id)||row.definitionId==='card:'+spec.id+'/stukov-s-creep-any@1');
-  assert.ok(proof?.coldReplay||reaverSummonSource&&proof?.readOnlyColdReplay);
+  assert.ok(proof?.coldReplay||(reaverSummonSource||scarabTimedLifeSource)&&proof?.readOnlyColdReplay);
   const inputs=delayedSource&&proof.kind==='drone'
     ?(droneInputs ||= await loadWave4StukovUnitInputsV3(root)):baseInputs;
   const sourceDirectory=path.join(root,proof.directoryRef||proof.runRef);
@@ -90,9 +95,12 @@ for(const spec of specs) {  const proof=sourceResult.results.find(row=>(row.id||
     for(let count=Number.isSafeInteger(hintedPrefix)?hintedPrefix:0;count<=journal.length;count++) {
       const replay=nativeSource.engine.replay({initialEnvelope:bundle.initialEnvelope,journal:journal.slice(0,count)});
       assert.equal(replay.ok,true);
+      const menu = () => source.runtime.enumerate(replay.envelope.state,{matchBinding:replay.envelope.matchBinding});
       if((!spec.minimumContinuationDepth||(replay.envelope.state.officialBeforeCasualtyContinuations?.length||0)>=spec.minimumContinuationDepth)
        &&(spec.initial || (spec.requiredPendingKey?Boolean(replay.envelope.state[spec.requiredPendingKey]):
-        source.runtime.enumerate(replay.envelope.state,{matchBinding:replay.envelope.matchBinding}).parameterDomains.some(row=>row.definitionId===spec.definitionId)))) {
+        scarabTimedLifeSource ? menu().candidates.some(row=>row.actionType==='resolve_unit_timed_life'
+          &&row.sourceAction.definitionId===spec.definitionId&&row.sourceAction.pieceId===proof.childId)
+          : menu().parameterDomains.some(row=>row.definitionId===spec.definitionId)))) {
         prefix=replay.envelope;prefixReceipts=count;break;
       }
     }
@@ -101,9 +109,10 @@ for(const spec of specs) {  const proof=sourceResult.results.find(row=>(row.id||
   const roomDirectory=path.join(directory,'rooms',spec.id);
   const generatedPrefix=scope.roundControl&&prefix.state.pieces.some(p=>!sourceAuthority.state.pieces.some(prior=>prior.id===p.id));
   const bound=await bindWave4TurretRoom({inputs,state:prefix.state,...scope,directory:roomDirectory,humanConfirmed:true,
-    ...(consumeSource||addedCardSource||terranChargeSource||reaverSummonSource?{humanParameterConstraints:true}:{}),
+    ...(consumeSource||addedCardSource||terranChargeSource||reaverSummonSource||scarabTimedLifeSource?{humanParameterConstraints:true}:{}),
     ...(generatedPrefix?{runtimeInitialState:sourceAuthority.state,expectedNativeRuntimeHash:source.runtime.descriptor.runtimeHash}:{}),
     scenario:{...scope.scenario,kind:'web_from_signed_native_virus_prefix',sourceRoomId:proof.roomId,
+      ...(scarabTimedLifeSource ? {verifiedScarabTimedLifePrefix:true} : {}),
       sourceStateHash:prefix.stateHash,sourceBindingHash:prefix.matchBindingHash,sourcePrefixReceipts:prefixReceipts}});
   const native=bound.open();
   const roomId='product-wave4-web-'+spec.id;
@@ -117,6 +126,7 @@ for(const spec of specs) {  const proof=sourceResult.results.find(row=>(row.id||
   }
   const originalResolutionHash=proof.originalResolutionHash||(['detonation-overwatch','detonation-khassar','detonation-declaration','detonation-template','detonation-target','detonation-delayed','detonation-storm-photon'].includes(spec.flow)?proof.frames?.[0]?.rows?.[0]?.attackResolutionHash:null);
   service.rooms.push({...spec,kind:spec.id,roomId,links,sourcePrefixReceipts:prefixReceipts,
+    ...(scarabTimedLifeSource ? {expectedChildId:proof.childId} : {}),
     ...((addedCardSource||terranChargeSource||reaverSummonSource)?{sourceParameters,...(sourceStandardMoveParameters?{sourceStandardMoveParameters}:{})}:{}),
     ...(sourceConsumeParameters?{expectedConsumeParameters:sourceConsumeParameters,expectedCasterId:'defiler',expectedAttackTargetId:'victim',
       expectedCastTargetId:spec.flow==='consume-plague-initiation'?'target':null}:{}),

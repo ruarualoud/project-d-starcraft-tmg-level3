@@ -127,13 +127,18 @@ export async function bindWave4TurretRoom({ inputs, state, sourceDefinitionIds, 
   characteristicRuntimeDefinitionIds=['unit:infested_missile_turret/detection-any-phase@1'],runtimeInitialState=state,expectedNativeRuntimeHash }) {
   const restoredInitial=runtimeInitialState!==state;
   if(restoredInitial){
+    const scarabTimedLife = scenario?.verifiedScarabTimedLifePrefix === true;
     const immutable=['officialReactionFamilySourceBundle','officialCharacteristicStatusFamilySourceBundle','officialGeneratedUnitDataBundle',
-      'officialUnitLifecycleFamilySourceBundle','officialModelBaseGeometryDataBundle'];
+      'officialUnitLifecycleFamilySourceBundle','officialModelBaseGeometryDataBundle',
+      ...(scarabTimedLife ? ['officialSummonDataBundle','officialUnitRoundEndSourceBundle'] : [])];
     if(!humanConfirmed||!roundControl||scenario?.kind!=='web_from_signed_native_virus_prefix'
       ||!scenario.sourceRoomId||!Number.isSafeInteger(scenario.sourcePrefixReceipts)||scenario.sourcePrefixReceipts<0
       ||scenario.sourceStateHash!==hash(state)||!/^[a-f0-9]{64}$/.test(scenario.sourceBindingHash||'')
       ||!/^[a-f0-9]{64}$/.test(expectedNativeRuntimeHash||'')
-      ||immutable.some(key=>!state[key]?.bundleHash||state[key].bundleHash!==runtimeInitialState[key]?.bundleHash)
+      ||immutable.some(key=>{
+        if(scarabTimedLife&&key==='officialReactionFamilySourceBundle'&&!state[key]&&!runtimeInitialState[key])return false;
+        return !state[key]?.bundleHash||state[key].bundleHash!==runtimeInitialState[key]?.bundleHash;
+      })
       ||hash(state.armyCompositionUpgradeAuditsBySide)!==hash(runtimeInitialState.armyCompositionUpgradeAuditsBySide))
       throw Error('WAVE4_SIGNED_GENERATED_PREFIX_RUNTIME_INITIAL_REQUIRED');
   }
