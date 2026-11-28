@@ -13,6 +13,7 @@ import { allowsOfficialSpawnRoundSpecialAbilityV1 } from '../rule-atoms/official
 import { projectOfficialDeploymentSupplyV1 } from '../rule-atoms/official-deployment-supply-projection-v1.mjs';
 import { listOfficialExhaustedTacticalCardIdsV1 } from './official-ranged-card-refresh-runtime-v1.mjs';
 import { listOfficialPhaseActivationUnitIdsV1 } from '../rule-atoms/official-phase-activation-availability-v1.mjs';
+import { compileOfficialScarabDetonationSpecV1 } from './official-scarab-detonation-v1.mjs';
 import { OFFICIAL_KHALAS_GIFT_DEFINITION_ID, grantOfficialKhalasGiftV1, expireOfficialKhalasGiftV1 } from './official-khalas-gift-v1.mjs';
 import { quoteOfficialUnitAbilityModifiersV1, consumeOfficialUnitAbilityModifiersV1 } from './official-unit-ability-payment-modifiers-v1.mjs';
 import { OFFICIAL_OUR_MINDS_AS_ONE_DEFINITION_ID, expireOfficialOurMindsFirstAbilityV1 } from './official-our-minds-as-one-v1.mjs';
@@ -162,6 +163,7 @@ const QUERY_EFFECTS = new Set([
   'hidden_after_action',
   'ranged_card_refresh',
   'supply_loss_card_refresh',
+  'scarab_triggered_melee',
   "cannot_gain_burrowed", "charge_roll_advantage", "coherency_projection", "raptor_terrain_permission",
   "detection_aura", "evade_eligibility", "first_armour_tough",
   "hit_points_modifier", "indomitable", "passive_weapon_keyword",
@@ -336,7 +338,7 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
   const text = definition.sourceText;
   const restrictionSpec = compileOfficialInfestationRestrictionSpecV1(definition) || compileOfficialUniversalCarrierSpecV1(definition)
     || compileOfficialStukovInfestationSpecV1(definition) || compileOfficialInfestedInfantrySpecV1(definition)
-    || compileOfficialTalDarimThresholdSpecV1(definition);
+    || compileOfficialTalDarimThresholdSpecV1(definition) || compileOfficialScarabDetonationSpecV1(definition);
   if (restrictionSpec) return seal(baseSpec(definition, restrictionSpec), 'routeHash');
   let spec = null;
   if (definition.definitionId === OFFICIAL_RAVEN_ANTI_ARMOUR_MISSILE_DEFINITION_ID

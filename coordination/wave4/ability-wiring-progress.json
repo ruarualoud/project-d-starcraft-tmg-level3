@@ -9,7 +9,7 @@
     "records": 38,
     "requiredNewAtoms": 18,
     "withdrawnOnlyCandidateAtoms": 3,
-    "implementedNewGameAtoms": 11
+    "implementedNewGameAtoms": 12
   },
   "sourceCompilation": {
     "exactReactionRevisions": 11,
@@ -275,9 +275,9 @@
     }
   ],
   "next": [
-    "完成 Scarab 的 Proximity Detonation／Explosive Charge 攻击触发与原生后继。",
-    "接 Slayer 的 Bloodshard Blink／Seek Bloodshed、Firebat 模板与其他实际消费者。",
-    "在工程首轮验收的基础上补齐正式几何、媒体、能力整合和整场验收。"
+    "接 Slayer 的 Bloodshard Blink／Seek Bloodshed。",
+    "把 Scarab 两种强制触发接入工程房，并推进两规模 Web 双席实战整局。",
+    "继续正式几何、Firebat 模板与媒体准入。"
   ],
   "modelCalls": 0,
   "trainingTruth": false,
@@ -313,7 +313,7 @@
     "stagedPvpDataCandidateRecords": 115,
     "stagedPvpDataCandidateEvidenceRef": "docs/development/wave4/evidence/pvp-data-candidate.public.json",
     "requiredNewGameAtoms": 18,
-    "implementedNewGameAtoms": 11,
+    "implementedNewGameAtoms": 12,
     "sourceHeldDefinitions": 39,
     "fullWave4MatchAdmission": false,
     "creepBuilderDefinitions": 3,
@@ -3892,9 +3892,165 @@
       ],
       "fullMatchAdmission": false,
       "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:scarab/proximity-detonation-assault-phase@1",
+      "sourceFeatureHash": "00192ea6814576537e32750b407672562ddf9e9ea4f5ccc8ad74492f5cb989f0",
+      "classification": "new_semantics",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-detonation.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-scarab-detonation-v1.mjs",
+          "exportName": "createOfficialScarabDetonationRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterMeleeActionV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
+          "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": [
+        "rule-atom:wave4/triggered-melee-self-removal@1"
+      ]
+    },
+    {
+      "definitionId": "unit:scarab/explosive-charge-assault-phase@1",
+      "sourceFeatureHash": "60507879f8d6b4d0dab31cc5bea09ee28a43ce85d510eb746716115b0215585c",
+      "classification": "new_semantics",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-detonation.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-scarab-detonation-v1.mjs",
+          "exportName": "createOfficialScarabDetonationRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterMeleeActionV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
+          "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": [
+        "rule-atom:wave4/triggered-melee-self-removal@1"
+      ]
+    },
+    {
+      "definitionId": "unit:solarite_scarab/proximity-detonation-assault-phase@1",
+      "sourceFeatureHash": "4997cd7129b4cb5bb4391d8a4886f9eeff397cb41cf8c1445afa5f9809089c04",
+      "classification": "new_semantics",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-detonation.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-scarab-detonation-v1.mjs",
+          "exportName": "createOfficialScarabDetonationRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterMeleeActionV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
+          "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": [
+        "rule-atom:wave4/triggered-melee-self-removal@1"
+      ]
+    },
+    {
+      "definitionId": "unit:solarite_scarab/explosive-charge-assault-phase@1",
+      "sourceFeatureHash": "0406ae129173bc9fcb0bf1210ba85ff8280c3fd372030acc4f4312d45cc6db40",
+      "classification": "new_semantics",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-detonation.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-scarab-detonation-v1.mjs",
+          "exportName": "createOfficialScarabDetonationRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterMeleeActionV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
+          "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": [
+        "rule-atom:wave4/triggered-melee-self-removal@1"
+      ]
+    },
+    {
+      "definitionId": "unit:phasing_scarab/proximity-detonation-assault-phase@1",
+      "sourceFeatureHash": "ea5b08624ffe27af21eff0da730ad1b1868f75bf035cb1c1fe2f6447a589e316",
+      "classification": "new_semantics",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-detonation.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-scarab-detonation-v1.mjs",
+          "exportName": "createOfficialScarabDetonationRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterMeleeActionV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
+          "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": [
+        "rule-atom:wave4/triggered-melee-self-removal@1"
+      ]
+    },
+    {
+      "definitionId": "unit:phasing_scarab/explosive-charge-assault-phase@1",
+      "sourceFeatureHash": "5355e6325a47cbd903fb0594ad712ec242453bd459f27b82e78b001725ffbab5",
+      "classification": "new_semantics",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-detonation.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-scarab-detonation-v1.mjs",
+          "exportName": "createOfficialScarabDetonationRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterMeleeActionV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
+          "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": [
+        "rule-atom:wave4/triggered-melee-self-removal@1"
+      ]
     }
   ],
-  "executionStatus": "bloodshard_monument_and_two_scale_web_openings_scoped_verified_full_release_pending",
+  "executionStatus": "scarab_detonation_scoped_native_verified_full_release_pending",
   "creepBuilderGate": {
     "verifiedDefinitions": 3,
     "legalCreepChoices": 5,
@@ -4401,6 +4557,36 @@
       "evidenceRefs": [
         "docs/development/wave4/evidence/reaver-shuttle.public.json",
         "docs/development/wave4/evidence/reaver-shuttle-decline.public.json"
+      ],
+      "fullMatchAdmission": false
+    },
+    {
+      "atomId": "rule-atom:wave4/triggered-melee-self-removal@1",
+      "status": "implemented_scoped_native_verified",
+      "definitionIds": [
+        "unit:scarab/proximity-detonation-assault-phase@1",
+        "unit:scarab/explosive-charge-assault-phase@1",
+        "unit:solarite_scarab/proximity-detonation-assault-phase@1",
+        "unit:solarite_scarab/explosive-charge-assault-phase@1",
+        "unit:phasing_scarab/proximity-detonation-assault-phase@1",
+        "unit:phasing_scarab/explosive-charge-assault-phase@1"
+      ],
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-scarab-detonation-v1.mjs",
+          "exportName": "createOfficialScarabDetonationRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterMeleeActionV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
+          "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/scarab-detonation.public.json"
       ],
       "fullMatchAdmission": false
     }

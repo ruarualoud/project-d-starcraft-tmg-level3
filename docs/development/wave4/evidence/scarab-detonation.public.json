@@ -1,0 +1,98 @@
+{
+  "schema": "starcraft_tmg_wave4_scarab_detonation_v1",
+  "status": "passed_scoped",
+  "results": [
+    {
+      "id": "scarab-proximity-detonation",
+      "definitionId": "unit:scarab/proximity-detonation-assault-phase@1",
+      "roomId": "wave4-scarab-proximity-detonation",
+      "directoryRef": "build/wave4-web/reaver/scarab-detonation-fyFZCW/scarab-proximity-detonation",
+      "signedActions": 5,
+      "actualAttack": true,
+      "removedAfterSettlement": true,
+      "stateHash": "5920d08abbd8790bb3212aa685ee81fd2ba198c6244e161d61252a5cd9663373",
+      "readOnlyColdReplay": true
+    },
+    {
+      "id": "scarab-explosive-charge",
+      "definitionId": "unit:scarab/explosive-charge-assault-phase@1",
+      "roomId": "wave4-scarab-explosive-charge",
+      "directoryRef": "build/wave4-web/reaver/scarab-detonation-fyFZCW/scarab-explosive-charge",
+      "signedActions": 5,
+      "actualAttack": true,
+      "removedAfterSettlement": true,
+      "stateHash": "d21bddf21d6e0e62f0b6a335652bf195a20c4dc81775b793632f86e66b9c9a3f",
+      "readOnlyColdReplay": true
+    },
+    {
+      "id": "solarite_scarab-proximity-detonation",
+      "definitionId": "unit:solarite_scarab/proximity-detonation-assault-phase@1",
+      "roomId": "wave4-solarite_scarab-proximity-detonation",
+      "directoryRef": "build/wave4-web/reaver/scarab-detonation-fyFZCW/solarite_scarab-proximity-detonation",
+      "signedActions": 5,
+      "actualAttack": true,
+      "removedAfterSettlement": true,
+      "stateHash": "f3358f9734fc14cfdbea489115016d30d6d67bf2c3fa86f5b513e7ae11fbd1c8",
+      "readOnlyColdReplay": true
+    },
+    {
+      "id": "solarite_scarab-explosive-charge",
+      "definitionId": "unit:solarite_scarab/explosive-charge-assault-phase@1",
+      "roomId": "wave4-solarite_scarab-explosive-charge",
+      "directoryRef": "build/wave4-web/reaver/scarab-detonation-fyFZCW/solarite_scarab-explosive-charge",
+      "signedActions": 5,
+      "actualAttack": true,
+      "removedAfterSettlement": true,
+      "stateHash": "87ad4fdb93c7755e5a649058ff1d07b2f2b59ddd548000c0766812539da2769e",
+      "readOnlyColdReplay": true
+    },
+    {
+      "id": "phasing_scarab-proximity-detonation",
+      "definitionId": "unit:phasing_scarab/proximity-detonation-assault-phase@1",
+      "roomId": "wave4-phasing_scarab-proximity-detonation",
+      "directoryRef": "build/wave4-web/reaver/scarab-detonation-fyFZCW/phasing_scarab-proximity-detonation",
+      "signedActions": 5,
+      "actualAttack": true,
+      "removedAfterSettlement": true,
+      "stateHash": "88bb39b81cfdfee8e9071e031c978e4927bd7f6cdb24dfe1c161d9a1fc5460fe",
+      "readOnlyColdReplay": true
+    },
+    {
+      "id": "phasing_scarab-explosive-charge",
+      "definitionId": "unit:phasing_scarab/explosive-charge-assault-phase@1",
+      "roomId": "wave4-phasing_scarab-explosive-charge",
+      "directoryRef": "build/wave4-web/reaver/scarab-detonation-fyFZCW/phasing_scarab-explosive-charge",
+      "signedActions": 5,
+      "actualAttack": true,
+      "removedAfterSettlement": true,
+      "stateHash": "ecc2cb8ee3a0f37a577db138baf470a42c5b56273b875a3b70193b58a77e9c6d",
+      "readOnlyColdReplay": true
+    },
+    {
+      "id": "scarab-proximity-detonation-out-of-range",
+      "definitionId": "unit:scarab/proximity-detonation-assault-phase@1",
+      "roomId": "wave4-scarab-proximity-detonation-out-of-range",
+      "directoryRef": "build/wave4-web/reaver/scarab-detonation-fyFZCW/scarab-proximity-detonation-out-of-range",
+      "signedActions": 1,
+      "actualAttack": false,
+      "removedAfterSettlement": false,
+      "stateHash": "7a4c3a6823e0b98a891ac7a4a91dacdce3f6e13352333ff68b1600ec694a7558",
+      "readOnlyColdReplay": true
+    },
+    {
+      "id": "scarab-explosive-charge-failed",
+      "definitionId": "unit:scarab/explosive-charge-assault-phase@1",
+      "roomId": "wave4-scarab-explosive-charge-failed",
+      "directoryRef": "build/wave4-web/reaver/scarab-detonation-fyFZCW/scarab-explosive-charge-failed",
+      "signedActions": 2,
+      "actualAttack": false,
+      "removedAfterSettlement": false,
+      "stateHash": "52adb26c26bbd72885807de5ed95574ad381d6d2afb2064da3da4b70cc7d8602",
+      "readOnlyColdReplay": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

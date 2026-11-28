@@ -3,6 +3,7 @@ import {stageOfficialBeforeCasualtyContinuationV1} from './official-before-casua
 import {hasOfficialExtendedBeforeCasualtyPolicyV1} from '../rule-atoms/official-before-casualty-batch-v1.mjs';
 import { officialSecondChargeGrantV1, isOfficialSecondChargeResolutionV1 } from './official-artanis-second-charge-v1.mjs';
 import { alternateOfficialPhaseActivationV1 } from '../rule-atoms/official-phase-activation-availability-v1.mjs';
+import { OFFICIAL_SCARAB_DETONATION_ATOM_ID, readOfficialScarabDetonationV1 } from './official-scarab-detonation-v1.mjs';
 import { readOfficialBeforeEvadeReactionModifierV1 } from './official-reaction-family-adapter-v1.mjs';
 import { consumeOfficialForceWallCrossingsV1 } from './official-force-wall-v1.mjs';
 import { canOfficialUnitChargeV1, canOfficialUnitsEngageV1 } from '../rule-atoms/official-decoy-rules-v1.mjs';
@@ -1114,20 +1115,23 @@ function closeRanksProjection(state, piece, graph, parameters) {
   return { state: projected, graph: postGraph, geometry };
 }
 function fightContext(state, sideKey, piece, catalogueV2, profileKey) {
-  phaseReady(state, sideKey, "combat");
+  const parent = readOfficialScarabDetonationV1(state);
+  const triggered = parent?.stage === 'attack' ? parent.opportunities.find(option =>
+    option.sideKey === sideKey && option.sourcePieceId === piece?.id && option.profileKey === profileKey) : null;
+  if (!triggered) phaseReady(state, sideKey, 'combat');
+  else if (state.activeSideKey !== sideKey) fail('SCARAB_DETONATION_WRONG_CONTROLLER');
   if (!activePiece(piece) || piece.sideKey !== sideKey
     || piece.isStructure === true || piece.combatTag !== "ground"
     || piece.combatTags?.includes("flying")) {
     fail("SELECTED_MELEE_FIGHT_UNIT_UNAVAILABLE", String(piece?.id || ""));
   }
-  if (piece.activatedPhases?.combat === true) {
+  if (!triggered && piece.activatedPhases?.combat === true) {
     fail("SELECTED_MELEE_FIGHT_ALREADY_ACTIVATED", piece.id);
   }
   if (!isOfficialMeleeSidearmProfileAllowedV1(state, piece, profileKey)) fail('MELEE_SIDEARM_PROFILE_ALREADY_USED_OR_NOT_OWNER');
-  assertOfficialSelectedRosterCoreActionWindowV1(
-    state, sideKey, piece.id, "combat");
+  if (!triggered) assertOfficialSelectedRosterCoreActionWindowV1(state, sideKey, piece.id, "combat");
   const graph = deriveOfficialEngagementGraphV2(state);
-  const targetUnitIds = graphEnemyUnitIds(graph, piece.id);
+  const targetUnitIds = triggered?.targetUnitIds || graphEnemyUnitIds(graph, piece.id);
   if (targetUnitIds.length === 0) fail("SELECTED_MELEE_FIGHT_REQUIRES_ENGAGEMENT");
   const profile = combatProfiles(state, piece, catalogueV2).find((entry) => (
     entry.profileKey === profileKey));
@@ -1144,11 +1148,18 @@ function fightContext(state, sideKey, piece, catalogueV2, profileKey) {
   if (eligibleTargetUnitIds.length === 0) {
     fail("SELECTED_MELEE_FIGHT_TARGET_TAG_PROHIBITED", piece.id);
   }
-  return { graph, targetUnitIds: eligibleTargetUnitIds, profile };
+  return { graph, targetUnitIds: eligibleTargetUnitIds, profile, triggered };
+}
+function fightRanks(state, piece, graph, triggered) {
+  if (!triggered) return fightingRanks(state, piece, graph);
+  const modelIds = activeModels(piece).map(model => model.id);
+  if (modelIds.length !== 1) fail('SCARAB_DETONATION_SINGLE_MODEL_REQUIRED');
+  return { fightingModelIds: modelIds, supportingModelIds: [], contributingModelIds: modelIds };
 }
 function fightDomain(state, sideKey, piece, catalogueV2, profileKey) {
   const context = fightContext(state, sideKey, piece, catalogueV2, profileKey);
-  const ranks = fightingRanks(state, piece, context.graph);
+  const { triggered } = context;
+  const ranks = fightRanks(state, piece, context.graph, triggered);
   const characteristic = state.officialCharacteristicStatusFamilySourceBundle
     ? projectOfficialCharacteristicStatusFamilyModifiersV1(
       state.officialCharacteristicStatusFamilySourceBundle, state,
@@ -1162,11 +1173,11 @@ function fightDomain(state, sideKey, piece, catalogueV2, profileKey) {
     schemaVersion: "starcraft_tmg_official_parameter_domain_v1",
     semanticVersion: "1.0.0",
     parameterKind: OFFICIAL_SELECTED_ROSTER_FIGHT_PARAMETER_KIND,
-    actionType: "fight", sideKey, phase: "combat", pieceId: piece.id,
+    actionType: "fight", sideKey, phase: state.phase, pieceId: piece.id,
     profileKey: context.profile.profileKey, weaponName: context.profile.weaponName,
     executorId: OFFICIAL_SELECTED_ROSTER_MELEE_ACTION_RUNTIME_ID,
     executorVersion: OFFICIAL_SELECTED_ROSTER_MELEE_ACTION_RUNTIME_VERSION,
-    ruleAtomIds: fightAtoms(state),
+    ruleAtomIds: triggered ? [...fightAtoms(state), OFFICIAL_SCARAB_DETONATION_ATOM_ID].sort() : fightAtoms(state),
     parameterSchema: createOfficialSelectedRosterFightParameterSchemaV1({
       ...officialGapInputContractV1(state),
       targetUnitIds: context.targetUnitIds,
@@ -1202,11 +1213,15 @@ function fightDomain(state, sideKey, piece, catalogueV2, profileKey) {
     trainingTruth: false,
   };
   const sequence = readOfficialMeleeSidearmSequenceV1(state);
-  if (sequence) {
+  if (triggered || sequence) {
     body.parameterSchema.closeRanksMode = ['decline'];
     body.parameterSchema.properties.closeRanksMode.enum = ['decline'];
     body.parameterSchema.conditionalRequiredFields = [];
-    body.constraints.meleeSidearmSequenceHash = sequence.sequenceHash;
+    if (triggered) {
+      body.constraints.optionalCloseRanksDistanceMilliInches = 0;
+      body.constraints.scarabDetonation = triggered;
+      body.constraints.singleAllocationTargetRequired = true;
+    } else body.constraints.meleeSidearmSequenceHash = sequence.sequenceHash;
   } else if (requiresOfficialBurrowedCloseRanksV1(state, piece)) {
     body.parameterSchema.closeRanksMode = ["move"];
     body.parameterSchema.properties.closeRanksMode.enum = ["move"];
@@ -1426,13 +1441,19 @@ function instantiateFight(state, domain, parameters, catalogueV2) {
   const piece = state.pieces.find((entry) => entry.id === domain.pieceId);
   const initial = fightContext(
     state, domain.sideKey, piece, catalogueV2, domain.profileKey);
-  const projection = closeRanksProjection(state, piece, initial.graph, parameters);
-  const ranks = fightingRanks(projection.state,
-    projection.state.pieces.find((entry) => entry.id === piece.id), projection.graph);
+  const { triggered } = initial;
+  if (triggered && (parameters.closeRanksMode !== 'decline' || Object.keys(parameters).some(key =>
+    !['closeRanksMode', 'allocations', 'surgeTargetUnitId', 'criticalTargetUnitId'].includes(key)))) {
+    fail('SCARAB_DETONATION_DIRECT_ATTACK_REQUIRED');
+  }
+  const projection = triggered ? { state, graph: initial.graph, geometry: null }
+    : closeRanksProjection(state, piece, initial.graph, parameters);
+  const ranks = fightRanks(projection.state,
+    projection.state.pieces.find((entry) => entry.id === piece.id), projection.graph, triggered);
   if (ranks.contributingModelIds.length === 0) {
     fail("SELECTED_MELEE_FIGHT_RANK_EMPTY");
   }
-  const targetUnitIds = graphEnemyUnitIds(projection.graph, piece.id)
+  const targetUnitIds = triggered ? initial.targetUnitIds : graphEnemyUnitIds(projection.graph, piece.id)
     .filter((unitId) => initial.targetUnitIds.includes(unitId));
   const characteristic = state.officialCharacteristicStatusFamilySourceBundle
     ? projectOfficialCharacteristicStatusFamilyModifiersV1(
@@ -1445,6 +1466,7 @@ function instantiateFight(state, domain, parameters, catalogueV2) {
   const attackDice = ranks.contributingModelIds.length * effectiveRateOfAttack;
   const allocations = canonicalAllocations(parameters.allocations,
     targetUnitIds, attackDice, "SELECTED_MELEE_FIGHT_ALLOCATION_INVALID");
+  if (triggered && allocations.length !== 1) fail('SCARAB_DETONATION_ONE_TARGET_REQUIRED');
   const surgeTargetUnitId = String(parameters.surgeTargetUnitId || "");
   const emerged = requiresOfficialBurrowedCloseRanksV1(state, piece);
   const attackState = emerged ? projection.state : state;
@@ -1489,13 +1511,14 @@ function instantiateFight(state, domain, parameters, catalogueV2) {
     effectiveRateOfAttack,
     attackDice, allocations,
     fightChancePlan: chancePlan,
-    fullFightingAndSupportingRankDenominator: true,
+    fullFightingAndSupportingRankDenominator: !triggered,
+    ...(triggered ? { scarabDetonation: triggered } : {}),
     sourceRefreshPerformed: false,
     rulesTruth: "official_selected_roster_fight_plan",
     trainingTruth: false }, "fightPlanHash");
   const action = freezeDeep({ actionType: "fight", sideKey: domain.sideKey,
-    phase: "combat", pieceId: piece.id, weaponName: initial.profile.weaponName,
-    meleePlan: plan, chance: clone(chancePlan.chance), ruleAtomIds: fightAtoms(state),
+    phase: state.phase, pieceId: piece.id, weaponName: initial.profile.weaponName,
+    meleePlan: plan, chance: clone(chancePlan.chance), ruleAtomIds: domain.ruleAtomIds,
     executorId: OFFICIAL_SELECTED_ROSTER_MELEE_ACTION_RUNTIME_ID,
     executorVersion: OFFICIAL_SELECTED_ROSTER_MELEE_ACTION_RUNTIME_VERSION });
   return freezeDeep({ schemaVersion: "starcraft_tmg_official_parameter_instantiation_v1",
@@ -1536,6 +1559,14 @@ export function enumerateOfficialSelectedRosterMeleeActionsV1(state, options = {
     runtimeVersion: OFFICIAL_SELECTED_ROSTER_MELEE_ACTION_RUNTIME_VERSION,
     candidates, parameterDomains, pendingActionOnly: true,
     searchAndStrategyExcludedFromAuthority: true, trainingTruth: false });
+  }
+  const scarab = readOfficialScarabDetonationV1(state);
+  if (scarab?.stage === 'attack') {
+    for (const option of scarab.opportunities.filter(row => row.sideKey === sideKey && state.activeSideKey === sideKey)) {
+      parameterDomains.push(fightDomain(state, sideKey, state.pieces.find(row => row.id === option.sourcePieceId),
+        catalogueV2, option.profileKey));
+    }
+    return freezeDeep({ candidates, parameterDomains, pendingActionOnly: true, trainingTruth: false });
   }
   if (sequence) {
     if (sideKey !== sequence.sideKey) return freezeDeep({ candidates, parameterDomains, pendingOwnedBySideKey: sequence.sideKey, trainingTruth: false });
@@ -2332,8 +2363,9 @@ function settleDamageAction(stateInput, baseState, action, options, kind, resolv
   }
   const piece = state.pieces.find((entry) => entry.id === action.pieceId);
   const sidearmBatch = kind === 'fight' && isOfficialMeleeSidearmCarrierV1(state, piece);
+  const detonation = kind === 'fight' && action.meleePlan.scarabDetonation;
   if (kind === "fight") {
-    if (!sidearmBatch) piece.activatedPhases = { movement: false, assault: false, combat: false,
+    if (!sidearmBatch && !detonation) piece.activatedPhases = { movement: false, assault: false, combat: false,
       ...(piece.activatedPhases || {}), combat: true };
     consumeOfficialSelectedRosterFirstWeaponModifierV1(state, piece.id, action.weaponName);
     if (state.officialCharacteristicStatusFamilySourceBundle) {
@@ -2381,7 +2413,23 @@ function settleDamageAction(stateInput, baseState, action, options, kind, resolv
     }
   }
   const reactionImpact=kind==='impact'&&readOfficialTerranChargeImpactGrantV1(state);
-  if (!continuingSidearm&&!reactionImpact) {
+  if (detonation) {
+    const parent = readOfficialScarabDetonationV1(state);
+    if (parent?.stage !== 'attack' || !parent.opportunities.some(row => row.triggerHash === detonation.triggerHash)) {
+      fail('SCARAB_DETONATION_SETTLEMENT_WITNESS_MISSING');
+    }
+    Object.assign(piece, { isOnField: false, isInReserves: false, isDestroyed: true, isRemoved: true,
+      currentModels: 0, currentSupply: 0, destroyedModelIds: piece.models.map(model => model.id).sort() });
+    for (const model of piece.models) Object.assign(model, { isOnField: false, isDestroyed: true, remainingWounds: 0 });
+    state.activeSideKey = parent.resumeSideKey;
+    if (detonation.trigger === 'charge_succeeded' && state.selectedRosterActivationWindow?.pieceId === piece.id) {
+      delete state.selectedRosterActivationWindow;
+      alternate(state, action.sideKey, 'assault');
+    }
+    events.push({ type: 'scarab_detonation_source_removed', pieceId: piece.id, definitionId: detonation.definitionId,
+      triggerHash: detonation.triggerHash, attackResolutionHashes: resolved.rows.map(row => row.resolution.resolutionHash),
+      resumeSideKey: state.activeSideKey, opponentKillAttribution: false, trainingTruth: false });
+  } else if (!continuingSidearm&&!reactionImpact) {
     if (!activePiece(piece)||!openOfficialSelectedRosterAfterActionWindowV1(
       state, action.sideKey, piece.id, activationPhase)) {
       if(!activePiece(piece)&&state.selectedRosterActivationWindow?.pieceId===piece.id)delete state.selectedRosterActivationWindow;

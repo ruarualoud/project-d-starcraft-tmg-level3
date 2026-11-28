@@ -1,0 +1,7 @@
+# Scarab Proximity Detonation 与 Explosive Charge
+
+三种 Scarab 分别绑定六条冻结身份。Proximity Detonation 从突击阶段敌方 Ground 单位结束激活的原生事件触发，2 英寸以模型底座判定。Explosive Charge 读取同一次成功冲锋冻结的目标集合，所有攻击骰只可分给其中一队。两条均在 Assault 用自身近战武器直接攻击。关闭 Close Ranks，保留模型站位。
+
+既有近战消费者承担暴击、Surge、Pierce、INSTANT、防御骰池和伤亡。完整攻击回执落账后移除攻击者，清掉已移除单位的冲锋激活窗口并交回原有行动次序。移除不计作敌方击杀。
+
+六房实际攻击与移除及两房拒绝边界共 33 个签名动作，全部独立只读恢复。边界覆盖敌方终点超 2 英寸、距离不足造成的失败冲锋、禁止带入无关目标或 Close Ranks。该批实现新增原子 1，39 条来源继续隔离。Web 整局集成待验。[原生回执](evidence/scarab-detonation.public.json)
