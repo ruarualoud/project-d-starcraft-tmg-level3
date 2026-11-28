@@ -4,9 +4,9 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-28T17:02:38.022Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-28T17:15:22.976Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-Wave4 人人对战继续。Slayer 的 Bloodshard Blink 与 Seek Bloodshed 完成单模型原生验收，40 个签名动作通过冷恢复。累计 100 个定义与 12/18 个完整新增原子。
+Wave4 500／2000 分 Web 工程房已进入第三轮，均有实际攻击；Scarab 六条触发与 Slayer 两条单模型原生能力已验。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 

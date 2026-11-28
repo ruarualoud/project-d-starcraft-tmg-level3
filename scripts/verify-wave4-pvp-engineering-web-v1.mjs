@@ -6,6 +6,7 @@ import {chromium} from 'playwright';
 import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {wave4PvpEntryWitness} from './support/wave4-pvp-scoped-table-v1.mjs';
+import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 import {instantiateOfficialSelectedRosterSpatialActionV1} from '../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
 import {readOfficialFactionUnitConversionV1} from '../packages/rule-atoms/official-faction-unit-conversion-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
@@ -17,13 +18,20 @@ const service=JSON.parse(await fs.readFile(path.join(directory,'service.json'),'
 const origin=service.origin;
 assert.equal(origin,'http://127.0.0.1:5484');
 assert.equal(service.liveEnabled,false);
-const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
 const armyKey='@project-d/starcraft-tmg/product/v1/army-lists';
 const results=[];
 const continueRound=process.argv.includes('--continue-round');
 const manualOnly=process.argv.includes('--manual-only');
-assert.ok(!continueRound||!manualOnly);
+const continueMatch=process.argv.includes('--continue-match');
+const combatCheckpoint=process.argv.includes('--combat-checkpoint');
+const onlyScale=process.argv.find(arg=>arg.startsWith('--scale='))?.slice(8);
+assert.ok([continueRound,manualOnly,continueMatch,combatCheckpoint].filter(Boolean).length<=1);
+assert.ok(!onlyScale||continueMatch&&service.setups.some(row=>row.scale===onlyScale));
+const browser=combatCheckpoint?null:await chromium.launch({
+  headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{}),
+});
 const openingEvidence=path.join(root,'docs/development/wave4/evidence/pvp-engineering-web.public.json');
+const roundEvidence=path.join(root,'docs/development/wave4/evidence/pvp-engineering-web-round.public.json');
 const candidates=createWave4PvpRosterCandidates();
 const domainButton=(page,domain)=>page.getByTestId('native-domain-'+domain.domainId);
 
@@ -105,8 +113,15 @@ async function enter(page,side){
 }
 async function roomApi(page,credential,roomId,op,body){
   const url=origin+'/starcraft-tmg-level3/api/v1/rooms/'+roomId+(op?'/'+op:'');
-  const response=await page.request.fetch(url,{method:body===undefined?'GET':'POST',timeout:180000,
-    headers:{authorization:'Bearer '+credential.seatToken},...(body===undefined?{}:{data:body})});
+  let response;
+  try{
+    response=await page.request.fetch(url,{method:body===undefined?'GET':'POST',timeout:180000,
+      maxRetries:body===undefined||['legal-space','apply'].includes(op)?3:0,
+      headers:{authorization:'Bearer '+credential.seatToken,connection:'close'},...(body===undefined?{}:{data:body})});
+  }catch(error){
+    const diagnostic=String(error.message).split('\n')[0].match(/ECONNRESET|ECONNREFUSED|ETIMEDOUT|Timeout/u)?.[0];
+    throw Error('WAVE4_WEB_REQUEST_FAILED:'+(op||'projection')+':'+(diagnostic||'transport'));
+  }
   const result=await response.json();
   assert.equal(response.ok()&&result.result?.ok!==false,true,result.reason||result.result?.reason||op);
   return result.result||result;
@@ -173,14 +188,18 @@ async function applyThroughMenu(page,roomId,domain,deploy){
 async function applyFinite(page,credential,id,row,revision){
   return applyProposal(page,credential,id,{kind:'finite',actionKey:row.actionKey},revision);
 }
-async function applyProposal(page,credential,id,proposal,revision){
+async function applyProposal(page,credential,id,proposal,revision,sessionLeases){
   const api=(op,body)=>roomApi(page,credential,id,op,body);
   const before=(await current(id)).envelope.stateHash;
   const {preview}=await api('preview',{proposal});
   assert.equal(preview.core.confirmationPolicy.requiresExplicitHuman,true);
   assert.equal((await current(id)).envelope.stateHash,before);
   const {confirmation}=await api('confirm',{previewId:preview.previewId,previewToken:preview.previewToken,previewContentHash:preview.previewSeal.contentHash});
-  const {controlLease}=await api('control-lease',{sessionId:'wave4-engineering-pvp-'+credential.seatKey});
+  let controlLease=sessionLeases?.get(credential.seatKey);
+  if(!controlLease){
+    ({controlLease}=await api('control-lease',{sessionId:'wave4-engineering-pvp-'+credential.seatKey}));
+    sessionLeases?.set(credential.seatKey,controlLease);
+  }
   await api('apply',{previewId:preview.previewId,confirmationId:confirmation.confirmationId,leaseId:controlLease.leaseId,
     leaseFence:controlLease.leaseFence,expectedStateRevision:revision,idempotencyKey:'wave4-engineering-'+revision});
 }
@@ -189,6 +208,7 @@ async function advanceRound(pages,prior){
   const stored=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,id+'.seats.private.json'),'utf8'));
   const seats={};
   for(const side of Object.keys(pages))seats[side]=await reenter(pages[side],stored[side],id);
+  const sessionLeases=new Map();
   const checkpoint=(await signedTransitions(id)).find(row=>row.postStateRevision===prior.signedActions);
   assert.equal(checkpoint?.postStateHash,prior.stateHash,'Expected the verified opening state');
   for(let step=0;step<36;step++){
@@ -220,17 +240,140 @@ async function advanceRound(pages,prior){
     const type=finish?.actionType||finite?.action.actionType;
     assert.ok(type,'WAVE4_WEB_ROUND_SUCCESSOR_UNAVAILABLE:'+s.phase+':'+side);
     const proposal=finish?{kind:'parameterized',domainId:finish.domainId,parameters:{}}:{kind:'finite',actionKey:finite.actionKey};
-    await applyProposal(pages[side],seats[side],id,proposal,head.stateRevision);
+    await applyProposal(pages[side],seats[side],id,proposal,head.stateRevision,sessionLeases);
     console.log(JSON.stringify({scale:prior.scale,revision:head.stateRevision+1,phase:s.phase,side,actionType:type}));
   }
   throw Error('WAVE4_WEB_ROUND_NOT_COMPLETED:'+prior.scale);
 }
 
+function sourceDomain(domain){
+  while(domain.sourceDomain)domain=domain.sourceDomain;
+  return domain;
+}
+const onTable=piece=>piece.isOnField&&!piece.isDestroyed;
+const liveModels=piece=>piece.models.filter(model=>model.isOnField!==false&&!model.isDestroyed);
+function forwardMove(state,domain,actor,enemy){
+  if(!actor||!enemy)return null;
+  const raw=sourceDomain(domain), delta=raw.constraints.maxDistanceMilliInches;
+  if(!Number.isSafeInteger(delta)||delta<=0)return null;
+  const own=liveModels(actor), opposing=liveModels(enemy);
+  for(const leading of own){
+    const target=[...opposing].sort((a,b)=>Math.hypot(a.xInches-leading.xInches,a.yInches-leading.yInches)
+      -Math.hypot(b.xInches-leading.xInches,b.yInches-leading.yInches))[0];
+    const direction=Math.atan2(target.yInches-leading.yInches,target.xInches-leading.xInches);
+    for(const offset of [0,-0.2,0.2,-0.5,0.5,-0.85,0.85]){
+      for(const fraction of [1,0.75,0.5,0.25]){
+        const x=Math.round(Math.cos(direction+offset)*delta*fraction), y=Math.round(Math.sin(direction+offset)*delta*fraction);
+        const point=model=>({xMilliInches:Math.round(model.xInches*1000)+x,yMilliInches:Math.round(model.yInches*1000)+y,
+          elevation:'ground',supportTerrainIds:[]});
+        const parameters={leadingModelId:leading.id,path:[point(leading)],
+          placements:own.filter(model=>model.id!==leading.id).map(model=>({modelId:model.id,...point(model),
+            rotationDegrees:model.baseRotationDegrees||0}))};
+        try{instantiateOfficialSelectedRosterSpatialActionV1(state,raw,parameters);return parameters;}
+        catch(error){if(!/^(SELECTED_SPATIAL_|MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_|FORCE_WALL_)/u.test(error.message))throw error;}
+      }
+    }
+  }
+  return null;
+}
+
+async function advanceMatch(pages,prior){
+  const id=prior.roomId;
+  const checkpoint=(await signedTransitions(id)).find(row=>row.postStateHash===prior.stateHash);
+  assert.ok(checkpoint,'Expected the signed second-round opening state');
+  const stored=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,id+'.seats.private.json'),'utf8'));
+  const seats={};
+  for(const side of Object.keys(pages))seats[side]=await reenter(pages[side],stored[side],id);
+  const sessionLeases=new Map();
+  for(let step=0;step<110;step++){
+    const head=await current(id),s=head.envelope.state;
+    if(s.gameOver||s.terminal){
+      const proof=await combatProgress(prior,head);
+      for(const side of Object.keys(pages)){
+        seats[side]=await reenter(pages[side],seats[side],id);
+        const {projection}=await roomApi(pages[side],seats[side],id,'',undefined);
+        assert.equal(projection.room.stateHash,head.envelope.stateHash);
+        assert.equal((await roomApi(pages[side],seats[side],id,'replay',undefined)).matchesCurrent,true);
+      }
+      return {...proof,finalRound:s.round,winnerSideKey:s.winner??null,terminalReason:s.terminalReason,recoveredBothSeats:true};
+    }
+    const side=s.activeSideKey||s.firstPlayerSideKey;
+    const {legalSpace}=await roomApi(pages[side],seats[side],id,'legal-space',{});
+    const domains=legalSpace.parameterDomains, choices=legalSpace.finiteActions;
+    const finiteType=type=>choices.find(row=>row.action.actionType===type);
+    const actor=s.pieces.find(row=>row.sideKey===side&&onTable(row));
+    const enemy=s.pieces.find(row=>row.sideKey!==side&&onTable(row));
+    let domain=domains.find(row=>row.actionType==='finish_activation'), parameters, finite;
+    if(domain)parameters={};
+    if(!domain&&s.phase==='assault'){
+      domain=domains.find(row=>row.actionType==='ranged_attack'&&sourceDomain(row).parameterSchema.targetUnitId?.enum?.length);
+      if(domain)parameters={targetUnitId:sourceDomain(domain).parameterSchema.targetUnitId.enum[0]};
+      if(!domain){
+        domain=domains.find(row=>row.actionType==='fight');
+        if(domain){
+          const raw=sourceDomain(domain),targetUnitId=raw.constraints.targetUnitIds[0];
+          const choose=key=>{
+            const ids=raw.parameterSchema.properties[key].enum;
+            return ids.includes(targetUnitId)?targetUnitId:ids[0];
+          };
+          parameters={closeRanksMode:'decline',allocations:[{targetUnitId,dice:raw.constraints.declineCloseRanksAttackDice}],
+            surgeTargetUnitId:choose('surgeTargetUnitId'),criticalTargetUnitId:choose('criticalTargetUnitId')};
+        }
+      }
+    }
+    if(!domain&&['movement','assault'].includes(s.phase)&&enemy){
+      const move=domains.find(row=>row.actionType===(s.phase==='movement'?'move':'run')&&row.pieceId===actor?.id);
+      if(move){parameters=forwardMove(s,move,actor,enemy);if(parameters)domain=move;}
+    }
+    if(!domain)domain=domains.find(row=>row.parameterKind?.includes('pool_choice')||row.parameterKind?.includes('casualty'));
+    if(!domain)finite=finiteType('finish_ranged_attack_sequence')||finiteType('pass')
+      ||choices.find(row=>row.action.actionType==='choose_first_actor'
+        &&(row.action.chosenFirstActorSideKey??row.action.sourceAction?.chosenFirstActorSideKey)==='player1')
+      ||(choices.length===1?choices[0]:null);
+    if(!domain&&!finite&&domains.length===1)domain=domains[0];
+    const type=domain?.actionType||finite?.action.actionType;
+    assert.ok(type,'WAVE4_WEB_MATCH_SUCCESSOR_UNAVAILABLE:'+s.phase+':'+side);
+    if(domain&&!parameters)parameters=timingParameters(domain);
+    const proposal=domain?{kind:'parameterized',domainId:domain.domainId,parameters}:{kind:'finite',actionKey:finite.actionKey};
+    await applyProposal(pages[side],seats[side],id,proposal,head.stateRevision,sessionLeases);
+    console.log(JSON.stringify({scale:prior.scale,revision:head.stateRevision+1,round:s.round,phase:s.phase,side,actionType:type}));
+  }
+  throw Error('WAVE4_WEB_MATCH_NOT_COMPLETED:'+prior.scale);
+}
+
+async function combatProgress(prior,head){
+  const s=head.envelope.state;
+  const receipts=await signedTransitions(prior.roomId);
+  const checkpoint=receipts.find(row=>row.postStateHash===prior.stateHash);
+  assert.ok(checkpoint,'Expected the signed second-round opening state');
+  const signed=receipts.filter(row=>row.postStateRevision>checkpoint.postStateRevision&&row.postStateRevision<=head.stateRevision);
+  const attacks=signed.flatMap(receipt=>receipt.events.filter(event=>['ranged_attack','close_combat_attack'].includes(event.type))
+    .map(event=>({revision:receipt.postStateRevision,attackerSideKey:s.pieces.find(piece=>piece.id===event.pieceId)?.sideKey,
+      attackerPieceId:event.pieceId,weaponName:event.weaponName,targetPieceId:event.targetId,
+      casualtyCount:event.casualtyModelIds?.length||0})));
+  assert.ok(attacks.length,'A real attack must resolve before reporting combat progress');
+  assert.equal(signed.at(-1).postStateHash,head.envelope.stateHash);
+  assert.ok(signed.every(row=>row.confirmationProofHash&&row.refereeSignature));
+  return {scale:prior.scale,roomId:prior.roomId,checkpointRevision:checkpoint.postStateRevision,openingStateHash:prior.stateHash,
+    revision:head.stateRevision,stateHash:head.envelope.stateHash,round:s.round,phase:s.phase,scores:s.scores,
+    terminal:s.gameOver===true||s.terminal===true,signedActions:signed.length,actualAttacks:attacks,fullMatchAdmission:false};
+}
+
 try{
   const openings=continueRound?JSON.parse(await fs.readFile(openingEvidence,'utf8')):null;
+  const rounds=continueMatch||combatCheckpoint?JSON.parse(await fs.readFile(roundEvidence,'utf8')):null;
   if(openings)assert.equal(openings.directoryRef,path.relative(root,directory));
+  if(rounds)assert.equal(rounds.directoryRef,path.relative(root,directory));
   for(const setup of service.setups){
     if(manualOnly&&setup.scale!=='Standard')continue;
+    if(onlyScale&&setup.scale!==onlyScale)continue;
+    if(combatCheckpoint){
+      const prior=rounds.results.find(row=>row.scale===setup.scale);
+      const proof=await combatProgress(prior,await current(prior.roomId));
+      results.push(proof);
+      console.log(JSON.stringify(proof));
+      continue;
+    }
     const contexts=await Promise.all([browser.newContext({viewport:{width:1500,height:950}}),browser.newContext({viewport:{width:390,height:844}})]);
     for(const context of contexts)await context.route('**/*',route=>{
       const u=new URL(route.request().url());return u.origin===origin||['data:','blob:'].includes(u.protocol)?route.continue():route.abort();
@@ -250,6 +393,12 @@ try{
       }
       if(continueRound){
         const proof=await advanceRound(pages,openings.results.find(row=>row.scale===setup.scale));
+        results.push(proof);
+        console.log(JSON.stringify(proof));
+        continue;
+      }
+      if(continueMatch){
+        const proof=await advanceMatch(pages,rounds.results.find(row=>row.scale===setup.scale));
         results.push(proof);
         console.log(JSON.stringify(proof));
         continue;
@@ -332,11 +481,12 @@ try{
       console.log(JSON.stringify(results.at(-1)));
     }finally{await Promise.all(contexts.map(context=>context.close()));}
   }
-}finally{await browser.close();}
-const suffix=continueRound?'-round':manualOnly?'-manual':'',
-  report=path.join(root,'docs/development/wave4/evidence/pvp-engineering-web'+suffix+'.public.json');
+}finally{await browser?.close();}
+const suffix=continueMatch?'-match':combatCheckpoint?'-combat':continueRound?'-round':manualOnly?'-manual':'',
+  report=onlyScale?path.join(directory,'pvp-engineering-web-match-'+onlyScale.toLowerCase()+'.public.json')
+    :path.join(root,'docs/development/wave4/evidence/pvp-engineering-web'+suffix+'.public.json');
 await atomicWrite(report,JSON.stringify({
   schema:'starcraft_tmg_wave4_pvp_engineering_web'+suffix.replace('-','_')+'_v1',
-  status:'passed_scoped_web',sourceHash:service.sourceHash,
+  status:combatCheckpoint?'verified_signed_combat_checkpoint':'passed_scoped_web',sourceHash:service.sourceHash,
   directoryRef:path.relative(root,directory),results,sourceHeldDefinitions:39,fullMatchAdmission:false,wave3PlayerRoomsTouched:false,modelCalls:0,
 },null,2)+'\n');

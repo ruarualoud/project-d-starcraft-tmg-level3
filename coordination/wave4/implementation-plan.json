@@ -143,7 +143,8 @@
         "docs/development/wave4/evidence/pvp-engineering-signed.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-manual.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-round.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-round.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-combat.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -234,5 +235,5 @@
     "把 Scarab 两种强制触发接入工程房，并推进两规模 Web 双席实战整局。",
     "继续正式几何、Firebat 模板与媒体准入。"
   ],
-  "updatedAt": "2026-11-28T17:02:38.022Z"
+  "updatedAt": "2026-11-28T17:15:22.976Z"
 }

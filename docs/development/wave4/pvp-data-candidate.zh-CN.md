@@ -27,4 +27,10 @@
 
 工程服务重启后，同两间房恢复原签名开局和两席。继续完成 Movement、Assault、Combat、任务计分、清理和下一轮开始，各房追加 16 个明确确认的签名动作，进到第 2 轮 Movement。移动、突击与战斗阶段用合法结束激活或 Pass 测回合控制。完成后两席重新进入并核对同一状态哈希。
 
-在原工程数据目录和两房开局记录运行 `node scripts/verify-wave4-pvp-engineering-web-v1.mjs <同一工程数据目录> --continue-round`。从原始五动作检查点续验，已完成的房间可以重跑恢复判定。[双席首轮回执](evidence/pvp-engineering-web-round.public.json)
+在原工程数据目录和两房开局记录运行 `node scripts/verify-wave4-pvp-engineering-web-v1.mjs <同一工程数据目录> --continue-round`。该步骤从原始五动作检查点验至第二轮开始。进入后续回合后，保留该轮已签名的状态哈希，用实战脚本接续。[双席首轮回执](evidence/pvp-engineering-web-round.public.json)
+
+## 实战检查点
+
+两间工程房已继续完成 Move、真实攻击与第二轮任务计分，进入第三轮。500 分 Slayer 的 Particle Disruptors 移除一个 Firebat 模型，Firebat 随后完成 Perdition Flamethrower 攻击。2000 分 Infested Marine 的 Infested C-14 Rifle 完成攻击结算。检查点分别在第 52 和 54 个签名动作，两房当时的比分均为 0–0。结算沿用各房首次开局时冻结的能力配置。
+
+两席在桌面和手机布局恢复各自身份。后续动作由浏览器测试经对应席位的 Web API 提交，每步走预览、显式确认、控制租约和签名结算。运行 `--combat-checkpoint` 可只读核对已签名攻击，运行 `--continue-match` 可从原签名进度推至终局。当前检查点未到终局，Firebat 的模板估算与正式几何继续待核。[双席实战检查点](evidence/pvp-engineering-web-combat.public.json)
