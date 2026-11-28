@@ -4,9 +4,9 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-28T22:19:58.564Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-28T22:32:28.728Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-火墙接入 Deploy 和 Disengage。三间原生房共 21 签并冷重放，验证预备队承伤后入场或在场外阵亡，以及先承伤再脱离。旧 Move／Charge 房 20 条原签名只读重放一致。 两间 390 px Web 房从路线提交走到伤害与位移结算，共 6 签并通过双席恢复和重放。
+火墙接入 Close Ranks。两间原生房共 29 签并冷重放，验证承伤后位移并完成原武器近战，以及阵亡时取消位移和攻击。旧 Deploy／Disengage 的 14 条原签名只读重放一致。 390 px Web 房 6 签，验证先承伤再提交 Close Ranks，随后单独确认 Fight，双席恢复及重放通过。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
@@ -24,7 +24,7 @@ Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
 
 下一步：
 1. 继续 Slayer 任意地形与未达已证下界的队形，补齐剩余几何证明。
-2. 接 Fire Wall 的 Close Ranks、Set 与多墙触发，验证多模型部署／冲锋伤亡重排和 Terran Charge 组合。
+2. 接 Fire Wall 的 Set 与多墙触发，验证部署、冲锋和 Close Ranks 的多模型伤亡重排及组合后继。
 3. 继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。
 
 ## Navigation

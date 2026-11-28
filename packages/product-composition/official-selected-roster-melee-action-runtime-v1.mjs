@@ -1057,7 +1057,7 @@ function applyCloseRanksGeometry(stateInput, pieceId, geometry, events = []) {
   return state;
 }
 
-function closeRanksProjection(state, piece, graph, parameters) {
+function closeRanksProjection(state, piece, graph, parameters, events) {
   const mode = String(parameters.closeRanksMode || "decline");
   if (readOfficialMeleeSidearmSequenceV1(state) && (mode !== 'decline'
     || ['leadingModelId', 'path', 'placements', 'elevationTransitions', 'gapMouths', 'coherencyGapMouths']
@@ -1087,7 +1087,7 @@ function closeRanksProjection(state, piece, graph, parameters) {
     currentlyEngagedEnemyUnitIds: startEnemyUnitIds,
     parameters: relocationParameters(state, parameters),
   });
-  const projected = applyCloseRanksGeometry(state, piece.id, geometry);
+  const projected = applyCloseRanksGeometry(state, piece.id, geometry, events);
   const projectedPiece = projected.pieces.find((entry) => entry.id === piece.id);
   assertNoOverlap(projected, projectedPiece);
   for (const modelId of pinned) {
@@ -2640,6 +2640,15 @@ export function projectOfficialSelectedRosterCloseRanksMovementV1(state, action)
     fail('SELECTED_MELEE_CLOSE_RANKS_GEOMETRY_REQUIRED');
   }
   return applyCloseRanksGeometry(state, action.pieceId, action.meleePlan.closeRanksGeometry);
+}
+
+export function revalidateOfficialSelectedRosterCloseRanksMovementV1(state, domain, parameters) {
+  const catalogue = verifyRuntimeState(state);
+  const piece = state.pieces.find(row => row.id === domain.pieceId);
+  const initial = fightContext(state, domain.sideKey, piece, catalogue, domain.profileKey);
+  if (initial.triggered || parameters.closeRanksMode !== 'move') fail('SELECTED_MELEE_CLOSE_RANKS_GEOMETRY_REQUIRED');
+  const events = [];
+  return { ...closeRanksProjection(state, piece, initial.graph, parameters, events), events };
 }
 
 // A read-only chance query owns ONE immutable Native action/geometry. Reuse the

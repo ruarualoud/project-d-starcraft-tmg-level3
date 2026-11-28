@@ -49,20 +49,27 @@ function triggeredWalls(state, actor, plan, route) {
 }
 
 export function createOfficialFireWallMovementRuntimeV1(route, {
-  includeCharge = false, includeDeployAndDisengage = false,
+  includeCharge = false, includeDeployAndDisengage = false, includeCloseRanks = false,
 } = {}) {
   const spatialMotionTypes = includeDeployAndDisengage ? [...motionTypes, 'deploy', 'disengage'] : motionTypes;
   const descriptor = { sourceRouteHash: route.routeHash,
-    motionTypes: includeCharge ? [...spatialMotionTypes, 'resolve_charge'] : spatialMotionTypes,
+    motionTypes: [...spatialMotionTypes, ...(includeCharge ? ['resolve_charge'] : []),
+      ...(includeCloseRanks ? ['close_ranks'] : [])],
     damageBeforeMovement: true, endpointRangeMilliInches: route.endpointRangeMilliInches,
     ...(includeDeployAndDisengage ? { damageAgainstPendingReserveDeployment: true } : {}),
-    ...(includeCharge ? { suppressChargeImpact: route.suppressChargeImpact } : {}) };
+    ...(includeCharge ? { suppressChargeImpact: route.suppressChargeImpact } : {}),
+    ...(includeCloseRanks ? { closeRanksBeforeFightChance: true } : {}) };
   const chargeMotion = (action, kind) => includeCharge && kind === 'melee' && action.actionType === 'resolve_charge';
+  const closeRanksMotion = (action, kind) => includeCloseRanks && kind === 'melee'
+    && action.actionType === 'fight' && Boolean(action.meleePlan?.closeRanksGeometry);
   function pending(state) {
     const parent = state[pendingKey];
     if (parent && (parent.movementHash !== hash(without(parent, 'movementHash'))
       || parent.round !== Number(state.round) || parent.phase !== state.phase || parent.routeHash !== route.routeHash
-      || !['damage', 'replan'].includes(parent.stage))) throw Error('FIRE_WALL_MOVEMENT_PARENT_INVALID');
+      || !['damage', 'replan', ...(includeCloseRanks ? ['fight'] : [])].includes(parent.stage)
+      || parent.stage === 'fight' && !closeRanksMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind))) {
+      throw Error('FIRE_WALL_MOVEMENT_PARENT_INVALID');
+    }
     return parent;
   }
   function matchesMovement(action, parent) {
@@ -73,7 +80,8 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     return parent?.stage === 'replan' && matchesMovement(action, parent);
   }
   function inspectMotion(state, action, kind) {
-    if (!(kind === 'spatial' && spatialMotionTypes.includes(action.actionType)) && !chargeMotion(action, kind)) return null;
+    if (!(kind === 'spatial' && spatialMotionTypes.includes(action.actionType))
+      && !chargeMotion(action, kind) && !closeRanksMotion(action, kind)) return null;
     const geometry = getOfficialDisplacementMovementGeometryV1(action);
     if (!geometry || (action.actionType === 'disengage' && geometry.removal?.leadingFailure)) return null;
     const actor = state.pieces.find(piece => piece.id === action.pieceId);
@@ -89,7 +97,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     const threat = inspectMotion(state, action.sourceAction, action.sourceRuntimeKind);
     if (!isDeepStrictEqual(threat ?? undefined, action.fireWallThreat)) throw Error('FIRE_WALL_MOVEMENT_THREAT_STALE');
     if (!threat) return null;
-    const { spatialPlan, chargeResolutionPlan } = action.sourceAction;
+    const { spatialPlan, chargeResolutionPlan, meleePlan } = action.sourceAction;
     const next = structuredClone(state);
     removeOfficialBattlefieldAssetV1(next, threat.tokenId);
     const parent = seal({ round: Number(state.round), phase: state.phase, stage: 'damage',
@@ -105,6 +113,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     const events = [{ type: 'fire_wall_triggered_before_movement', tokenId: threat.tokenId, pieceId: action.pieceId,
       movementHash: parent.movementHash,
       ...(chargeResolutionPlan ? { chargeResolutionPlanHash: chargeResolutionPlan.chargeResolutionPlanHash }
+        : meleePlan ? { fightPlanHash: meleePlan.fightPlanHash }
         : { spatialPlanHash: spatialPlan.spatialPlanHash }),
       leadingPathSegment: threat.leadingPathSegment, endpointModelIds: threat.endpointModelIds, trainingTruth: false }];
     next.log.push({ id: 'log-' + (next.log.length + 1), round: state.round, phase: state.phase, action, events });
@@ -139,7 +148,11 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     delete next[pendingKey];
     return next;
   }
-  function afterHits(result, resume, finishDestroyed) {
+  function holdFight(state, parent, closeRanksCommitted) {
+    return { ...state, [pendingKey]: seal({ ...without(parent, 'movementHash'), stage: 'fight',
+      closeRanksCommitted }, 'movementHash') };
+  }
+  function afterHits(result, resume, finishDestroyed, resumeCloseRanks) {
     const parent = pending(result.state);
     if (parent?.stage !== 'damage' || !result.events.some(event =>
       event.type === 'automatic_hits_complete' && event.sourcePlanHash === parent.movementHash)) return result;
@@ -149,6 +162,9 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     const survivors = new Set(actor.models
       .filter(model => deploying ? model.isDestroyed !== true : activeModel(model)).map(model => model.id));
     if (actor.isDestroyed || !survivors.size) return finishDestroyed(result, state, parent, actor);
+    if (closeRanksMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind)) {
+      return resumeCloseRanks(result, state, parent, actor, survivors);
+    }
     const { chargeResolutionPlan, spatialPlan } = parent.action.sourceAction;
     const original = (chargeResolutionPlan || spatialPlan).canonicalParameters;
     const leaderId = chargeResolutionPlan?.geometry.leadingModelId ?? original.leadingModelId;
@@ -178,5 +194,5 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
       ? parent.movementHash : undefined;
   }
   return Object.freeze({ descriptor, pending, sourceAuthority, inspectMotion, open, afterHits, acceptsReplan, release,
-    chargeImpactSuppression });
+    chargeImpactSuppression, closeRanksMotion, holdFight });
 }

@@ -9,7 +9,7 @@
 | `flame-strike-combat-phase@1` | 数值／武器数据 | 实际近战、敌方反击、伤亡及激活收尾；有／无 Stimpack 两房 |
 | `fire-it-up-assault-phase@1` | 新语义，未完整接线 | 精确来源与逐模型选择组件；尚无 FT 攻击消费者证明 |
 | `need-a-light-combat-phase@1` | 同一新语义的第二消费者 | Builder 真正购买／未购买的选择边界；尚无 FT 近战后继证明 |
-| `incinerator-gauntlets-movement-phase@1` | 新语义，部分接线 | 已验付费摆放、Move／Run／Charge／Deploy／Disengage 前 HITS 与行动恢复，穿墙冲锋关闭 IMPACT |
+| `incinerator-gauntlets-movement-phase@1` | 新语义，部分接线 | 已验付费摆放、Move／Run／Charge／Deploy／Disengage／Close Ranks 前 HITS 与行动恢复，穿墙冲锋关闭 IMPACT |
 
 `Stimpack` 原通用编译器会把 Firebat 的远程武器误归为 C-14 Rifle。本批按精确 ID、正文、时点和 CP 费用单独绑定 Perdition Flamethrower，仍复用既有付款、非致命伤害、武器修正和清理消费者。没有新增完整游戏原子。
 
@@ -57,4 +57,12 @@ Web 专项从冲锋已掷骰的八个原生签名动作启动。390 px 手机席
 
 两个纯本地 Web 专项房分别从四个原生签名动作起步。390 px 手机席用战桌编辑器提交 Deploy 或 Disengage，再依次确认护甲与伤害结算。两房共新增六个签名动作，预览期间状态保持，签名暂停时模型仍在原位或预备队。桌面与手机分别恢复席位并重放。[Web 路径、结算及双席回执](evidence/fire-wall-deploy-disengage-web.public.json)
 
-Close Ranks、Set 和同一动作多枚火墙仍待接入。多模型部署和冲锋的伤亡后重排及 Terran Charge 的组合房仍待验收。
+## Close Ranks 先承伤再完成近战
+
+3.266.0 工程配置检查 Fight 内嵌的 Close Ranks 路线及随队终点。签名触发先移除火墙并打开 HITS 窗口，单位仍留在原位。伤亡后使用原生 Close Ranks 重新校验幸存棋子的路径。路径仍合法时提交位移，并只向原席开放原武器的后续 Fight。该步根据新位置计算参战模型和骰池，已完成的 Close Ranks 不会重复执行。若单位阵亡，则结束该单位行动，未发生位移或攻击。
+
+两间原生房共 29 个签名动作并冷重放。幸存对照承受 4 点伤害，先完成位移，再实际结算近战。低血量对照承受 1 点伤害，在位移及掷攻击骰前阵亡。3.265.0 的 Deploy 和 Disengage 两房已用当前代码只读重放，14 条原签名和末态哈希一致。[原生 Close Ranks 与近战回执](evidence/fire-wall-close-ranks.public.json)
+
+390 px 手机 Web 房从十签原生前缀进入，分别填报含路线的首次 Fight 和只含攻击分配的接续 Fight，再结算攻击。专项房新增六签，两个表单无横向溢出，桌面与手机均恢复席位并重放。[Web Close Ranks 回执](evidence/fire-wall-close-ranks-web.public.json)
+
+Set 和同一动作多枚火墙仍待接入。多模型部署、冲锋及 Close Ranks 的伤亡后重排，以及 Terran Charge 或位移 token 的同动作组合，仍待验收。

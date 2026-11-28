@@ -5726,11 +5726,11 @@
       "sourceFeatureHash": "0d611b3cb9d3daa62e71b4143a3de00c82ae73be6d2d59691b2acea9e4095ebb",
       "classification": "new_semantics",
       "requiredAtomId": "rule-atom:wave4/pre-movement-fire-wall@1",
-      "verifiedScope": "paid_fire_wall_set_and_pre_move_run_charge_deploy_disengage_hits_with_resume_and_impact_suppression",
+      "verifiedScope": "paid_fire_wall_set_and_pre_move_run_charge_deploy_disengage_close_ranks_hits_with_resume_and_impact_suppression",
       "sourceCompiled": true,
       "nativeChoiceAndSettlementVerified": true,
       "readOnlyColdReplay": true,
-      "webVerificationScope": "390px_set_defender_casualty_charge_deploy_and_disengage_forms_dual_seat_recovery_and_replay",
+      "webVerificationScope": "390px_set_defender_casualty_charge_deploy_disengage_and_close_ranks_fight_forms_dual_seat_recovery_and_replay",
       "consumerRefs": [
         {
           "file": "packages/product-composition/official-firebat-fire-wall-v1.mjs",
@@ -5777,6 +5777,10 @@
           "exportName": "applyOfficialSelectedRosterChargeResolutionTransitionV1"
         },
         {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "revalidateOfficialSelectedRosterCloseRanksMovementV1"
+        },
+        {
           "file": "packages/product-composition/official-terran-charge-impact-runtime-v1.mjs",
           "exportName": "createOfficialTerranChargeImpactRuntimeV1"
         }
@@ -5789,10 +5793,13 @@
         "docs/development/wave4/evidence/fire-wall-charge.public.json",
         "docs/development/wave4/evidence/fire-wall-charge-web.public.json",
         "docs/development/wave4/evidence/fire-wall-deploy-disengage.public.json",
-        "docs/development/wave4/evidence/fire-wall-deploy-disengage-web.public.json"
+        "docs/development/wave4/evidence/fire-wall-deploy-disengage-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-close-ranks.public.json",
+        "docs/development/wave4/evidence/fire-wall-close-ranks-web.public.json"
       ],
       "remaining": [
-        "close_ranks_and_set_triggers",
+        "set_triggers",
+        "multimodel_close_ranks_casualty_replan_and_token_displacement_combination_verification",
         "multimodel_deployment_casualty_replan_verification",
         "multimodel_charge_casualty_replan_and_terran_charge_combination_verification",
         "simultaneous_fire_walls"

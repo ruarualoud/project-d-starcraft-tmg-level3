@@ -18,8 +18,12 @@ const resumeConfirmed=process.argv.includes('--resume-confirmed');
 const reenterCompleted=process.argv.includes('--reenter-completed');
 const isFireWallMotion=item=>item.flow==='fire-wall-deploy-disengage';
 const isFireWallMotionEntry=(item,choice)=>isFireWallMotion(item)&&choice.actionType===item.motionActionType;
+const isFireWallCloseRanks=item=>item.flow==='fire-wall-close-ranks';
+const isFireWallMovementProposal=(item,choice)=>isFireWallMotionEntry(item,choice)||isFireWallCloseRanks(item)&&choice.actionType==='fight';
+const isFireWallProducerDomain=(item,choice)=>isFireWallMovementProposal(item,choice)&&choice.pieceId===item.fireWallMovingUnitId
+  &&(!isFireWallCloseRanks(item)||choice.profileKey===item.fireWallFightProfileKey);
 const scopedWitnessRooms=service.rooms.length>0&&service.rooms.every(item=>
-  isFireWallMotion(item)||['slayer-seek','slayer-placement','scarab-proximity','scarab-explosive-charge','fire-wall-placement','fire-wall-movement','fire-wall-charge'].includes(item.flow));
+  isFireWallMotion(item)||isFireWallCloseRanks(item)||['slayer-seek','slayer-placement','scarab-proximity','scarab-explosive-charge','fire-wall-placement','fire-wall-movement','fire-wall-charge'].includes(item.flow));
 if(scopedWitnessRooms)assert.match(service.origin,/^http:\/\/127\.0\.0\.1:\d+$/u);
 else assert.equal(service.origin,'http://127.0.0.1:5484');
 assert.equal(service.liveEnabled,false);
@@ -97,11 +101,12 @@ async function operate(page,item,choice,parameterized) {
     const form=page.getByTestId('native-action-form');
     const parameterSchema=choice.sourceDomain?.parameterSchema||choice.parameterSchema;
     if(item.flow==='fire-wall-movement')await fillWave4NativeFormUiV1(form,choice,item.sourceParameters,before.envelope.state);
-    if(item.flow==='fire-wall-charge'){
-      const parameters=choice.actionType==='resolve_charge'?item.sourceParameters:timingParameters(choice.sourceDomain||choice);
+    if(item.flow==='fire-wall-charge'||isFireWallCloseRanks(item)&&choice.actionType==='fight'){
+      const parameters=choice.fireWallFightParentHash?item.fireWallFightParameters
+        :choice.actionType==='resolve_charge'||choice.actionType==='fight'?item.sourceParameters:timingParameters(choice.sourceDomain||choice);
       const fields=await fillWave4NativeFormUiV1(form,choice,parameters,before.envelope.state);
       const size=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));
-      assert.ok(size.scrollWidth<=size.clientWidth+1,'FIRE_WALL_CHARGE_FORM_HORIZONTAL_OVERFLOW');
+      assert.ok(size.scrollWidth<=size.clientWidth+1,'FIRE_WALL_FORM_HORIZONTAL_OVERFLOW');
       producerFormChecks.push({kind:item.kind,actionType:choice.actionType,viewportWidth:page.viewportSize().width,...size,...fields,nativeIntentOnly:true});
     }
     if(isScarabDetonationFight(item,choice)
@@ -295,7 +300,7 @@ try {
         await pages[owner].getByText(/LegalSpace hash:\s*[a-f0-9]{64}/).waitFor({timeout:15000});
       }
       let primaryUsed=trace.some(t=>t.definitionId===item.definitionId
-        ||isFireWallMotionEntry(item,t)
+        ||isFireWallMovementProposal(item,t)
         ||item.flow==='fire-wall-charge'&&t.actionType==='resolve_charge'
         ||item.flow==='fire-wall-movement'&&t.actionType==='choose_automatic_hits_casualties'),
         producerUsed=trace.some(t=>t.actionType==='disengage'),shotUsed=false,restorationUsed=false;
@@ -310,6 +315,7 @@ try {
           &&!state.pendingOfficialAttackTargetReaction&&!state.pendingOfficialRangedAttackDeclaration
           &&!state.pendingCurrentProductRangedSequence&&!state.pendingAction&&!state.pendingOfficialSummonedAction
           &&!state.pendingOfficialScarabDetonation&&!state.pendingOfficialFireWallMovement
+          &&(!isFireWallCloseRanks(item)||!state.pendingOfficialMeleePoolChoice)
           &&(item.flow!=='scarab-timed-life'||state.round===2&&state.phase==='movement')
           &&(!['added-card','added-status-reaction','terran-charge','reaver-summon','detonation-khassar','detonation-declaration','detonation-target','detonation-delayed','detonation-storm-photon','detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)&&!item.declarationDefinitionId||!state.selectedRosterActivationWindow))break;
         const owner=state.activeSideKey||(item.flow==='scarab-timed-life'&&state.currentProductMatchLifecycle?.step==='determine_initiative'
@@ -326,8 +332,8 @@ try {
             row.definitionId===item.definitionId||isScarabDetonationFight(item,row)));
           if(item.flow==='tal-darim-warp-conduit')assert.ok(!forbidden.result.ok||!forbidden.result.legalSpace.parameterDomains
             .some(row=>row.actionType==='deploy'&&row.pieceId==='reserve'));
-          if(isFireWallMotion(item))assert.ok(!forbidden.result.ok||!forbidden.result.legalSpace.parameterDomains
-            .some(row=>isFireWallMotionEntry(item,row)&&row.pieceId===item.fireWallMovingUnitId));
+          if(isFireWallMotion(item)||isFireWallCloseRanks(item))assert.ok(!forbidden.result.ok||!forbidden.result.legalSpace.parameterDomains
+            .some(row=>isFireWallProducerDomain(item,row)));
           if (item.flow==='scarab-timed-life') assert.ok(!forbidden.result.ok||!forbidden.result.legalSpace.finiteActions
             .some(row=>row.action.actionType==='resolve_unit_timed_life'&&definitionOf(row.action)===item.definitionId));
         }
@@ -335,9 +341,11 @@ try {
         if(item.flow==='fire-wall-charge'&&!primaryUsed){
           choice=menu.parameterDomains.find(row=>row.actionType==='resolve_charge');
           assert.ok(choice,'FIRE_WALL_WEB_CHARGE_REQUIRED');
-        }else if(isFireWallMotion(item)&&!primaryUsed){
-          choice=menu.parameterDomains.find(row=>isFireWallMotionEntry(item,row)&&row.pieceId===item.fireWallMovingUnitId);
+        }else if(isFireWallMotion(item)&&!primaryUsed||isFireWallCloseRanks(item)&&
+          (!primaryUsed||state.pendingOfficialFireWallMovement?.stage==='fight')){
+          choice=menu.parameterDomains.find(row=>isFireWallProducerDomain(item,row));
           assert.ok(choice,'FIRE_WALL_WEB_PRODUCER_REQUIRED');
+          if(primaryUsed)assert.deepEqual(choice.parameterSchema.properties.closeRanksMode.enum,['decline']);
         }else if(item.flow==='fire-wall-movement'&&!primaryUsed){
           choice=menu.parameterDomains.find(row=>row.actionType==='choose_automatic_hits_casualties');
           assert.ok(choice,'FIRE_WALL_WEB_DEFENDER_CHOICE_REQUIRED');
@@ -390,7 +398,7 @@ try {
         assert.ok(choice,'WEB_TURRET_SUCCESSOR_MISSING:'+JSON.stringify(menu));
         const accepted=await operate(pages[owner],item,choice,parameterized);
         trace.push(accepted);
-        if(isFireWallMotionEntry(item,choice)){
+        if(!primaryUsed&&isFireWallMovementProposal(item,choice)){
           const held=(await current(item)).envelope.state,actor=held.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
           const original=state.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
           assert.equal(held.pendingOfficialFireWallMovement.stage,'damage');
@@ -399,7 +407,7 @@ try {
         }
         if(choice.actionType==='disengage')producerUsed=true;
         if(accepted.definitionId===item.definitionId||isScarabDetonationFight(item,choice)||item.flow==='tal-darim-warp-conduit'&&choice.actionType==='deploy'
-          ||isFireWallMotionEntry(item,choice)
+          ||isFireWallMovementProposal(item,choice)
           ||item.flow==='fire-wall-charge'&&choice.actionType==='resolve_charge'
           ||item.flow==='fire-wall-movement'&&choice.actionType==='choose_automatic_hits_casualties'
           ||['infected-ordinary-move','clean-blink','clean-recall'].includes(item.id))primaryUsed=true;
@@ -420,6 +428,18 @@ try {
         assert.equal(suppressed.chargeResolutionPlanHash,events[charge].chargeResolutionPlanHash);
         assert.equal(state.pendingAction,undefined);
         assert.equal(state.pendingOfficialFireWallMovement,undefined);
+        assert.ok(!state.board.tokens.some(token=>token.tokenKind==='fire_wall'));
+      }else if(isFireWallCloseRanks(item)){
+        const state=final.envelope.state,events=await signedEvents(item);
+        const trigger=events.findIndex(event=>event.type==='fire_wall_triggered_before_movement');
+        const damage=events.findIndex(event=>event.type==='automatic_hits_damage');
+        const move=events.findIndex(event=>event.type==='close_ranks_movement_committed');
+        const attack=events.findIndex(event=>event.type==='close_combat_attack'&&event.pieceId===item.fireWallMovingUnitId);
+        assert.ok(trigger>=0&&damage>trigger&&move>damage&&attack>move);
+        assert.equal(events[damage].stages.armourRolls.length,5);
+        assert.equal(events[move].attackDiceRolled,false);
+        assert.equal(state.pendingOfficialFireWallMovement,undefined);
+        assert.equal(state.pendingOfficialMeleePoolChoice,undefined);
         assert.ok(!state.board.tokens.some(token=>token.tokenKind==='fire_wall'));
       }else if(isFireWallMotion(item)){
         const state=final.envelope.state,events=await signedEvents(item);
@@ -720,7 +740,7 @@ try {
           assert.ok(bounds?.width>0&&bounds.height>0);
           await pages[side].screenshot({path:path.join(directory,item.kind+'-board-'+side+'.png')});
         }
-        if(isFireWallMotion(item)||['fire-wall-placement','fire-wall-movement','fire-wall-charge'].includes(item.flow)){
+        if(isFireWallMotion(item)||isFireWallCloseRanks(item)||['fire-wall-placement','fire-wall-movement','fire-wall-charge'].includes(item.flow)){
           const replay=await fetch(api+item.roomId+'/replay',{headers:{authorization:auth[side]}}).then(r=>r.json());
           assert.equal(replay.result.matchesCurrent,true);
         }
@@ -759,6 +779,8 @@ try {
           chargeResumedAfterDamage:true,mandatoryImpactSuppressed:true}:{}),
         ...(isFireWallMotion(item)?{motionActionType:item.motionActionType,nativeMotionFormVerified:true,
           movementResumedAfterDamage:true,disengageRestrictionApplied:item.motionActionType==='disengage'}:{}),
+        ...(isFireWallCloseRanks(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
+          damageBeforeMovementAndFight:true,actualFightResolved:true}:{}),
         ...(['added-card','added-status-reaction','terran-charge','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),fullWeaponSequenceAndActivationVerified:true}:{}),
         ...(process.argv.includes('--readable-casualties')?{readableCasualtyChecks:readableCasualtyChecks.filter(r=>r.kind===item.kind)}:{})});
       await atomicWrite(completedRef,JSON.stringify(results.at(-1),null,2));

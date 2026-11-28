@@ -1,0 +1,44 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_close_ranks_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+  "results": [
+    {
+      "id": "survives",
+      "roomId": "wave4-fire-wall-close-ranks-survives-fire-wall-close-ranks-ofiOYX",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-close-ranks-ofiOYX/survives",
+      "boundaryRevision": 11,
+      "movementRevision": 13,
+      "endPoint": {
+        "xMilliInches": 15297,
+        "yMilliInches": 10328,
+        "elevation": "ground",
+        "supportTerrainIds": []
+      },
+      "tokenId": "fire-wall:1:firebat",
+      "signedActions": 16,
+      "actualDamage": 4,
+      "destroyedBeforeMovement": false,
+      "actualFightResolved": true,
+      "coldReplay": true,
+      "stateHash": "e15f715d1fd96dbff4f99fcde775654c334b0faec154fb838d18d5c0477ae153"
+    },
+    {
+      "id": "destroyed",
+      "roomId": "wave4-fire-wall-close-ranks-destroyed-fire-wall-close-ranks-ofiOYX",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-close-ranks-ofiOYX/destroyed",
+      "boundaryRevision": 11,
+      "tokenId": "fire-wall:1:firebat",
+      "signedActions": 13,
+      "actualDamage": 1,
+      "destroyedBeforeMovement": true,
+      "actualFightResolved": false,
+      "coldReplay": true,
+      "stateHash": "682f76266cd5e760d69592dc8a049fc32b5f1736a094c952ecac5008093ea037"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}
