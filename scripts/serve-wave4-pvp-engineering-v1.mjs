@@ -7,7 +7,8 @@ import {createRosterWorkspaceServerV1} from './serve-ticket-27-slice-271-roster-
 import {manualArmyRecipeV1,PRODUCT_PREFIX} from './support/starcraft-product-room-host-v1.mjs';
 import {createHumanRosterLobby} from './support/human-roster-lobby-v1.mjs';
 import {bindWave4TurretRoom} from './support/wave4-turret-room-v1.mjs';
-import {createWave4PvpScopedTableV1,WAVE4_VERIFIED_ABILITY_SCOPE,WAVE4_DIRECTED_ABILITY_SCOPE} from './support/wave4-pvp-scoped-table-v1.mjs';
+import {createWave4PvpScopedTableV1,WAVE4_VERIFIED_ABILITY_SCOPE,WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_CERTIFIED_ABILITY_SCOPE}
+  from './support/wave4-pvp-scoped-table-v1.mjs';
 import {loadWave3HumanMatchSetupsV1,wave3HumanMapConfiguration} from '../packages/product-composition/wave3-human-match-v1.mjs';
 import {buildOfficialRoomArmyAuditV1,prepareOfficialStandardEngineeringOpeningV1,OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY}
   from '../packages/product-composition/official-standard-room-factory-v1.mjs';
@@ -20,7 +21,8 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const engineeringRoot=path.join(root,'build/wave4-web')+path.sep;
 const directory=path.resolve(process.argv[2]),webRoot=path.resolve(process.argv[3]);
 assert.ok(directory.startsWith(engineeringRoot)&&webRoot.startsWith(engineeringRoot));
-const newRoomAbilityScope=process.argv.includes('--directed-abilities')?WAVE4_DIRECTED_ABILITY_SCOPE
+const newRoomAbilityScope=process.argv.includes('--certified-abilities')?WAVE4_CERTIFIED_ABILITY_SCOPE
+  :process.argv.includes('--directed-abilities')?WAVE4_DIRECTED_ABILITY_SCOPE
   :process.argv.includes('--verified-abilities')?WAVE4_VERIFIED_ABILITY_SCOPE:undefined;
 const [inputs,wave3]=await Promise.all([compileWave4PvpDataCandidate(root),loadWave3HumanMatchSetupsV1(root)]);
 const {context,dataset,snapshot}=inputs;
@@ -106,7 +108,8 @@ const lobby=createHumanRosterLobby({directory:path.join(directory,'lineups'),pre
   },
 });
 const json=(response,status=200)=>({status,headers:{'content-type':'application/json'},response});
-const server=await createRosterWorkspaceServerV1({root,webRoot,dataDirectory:directory,lazyWorkspace:true,liveEnabled:false,port:5484,
+const server=await createRosterWorkspaceServerV1({root,webRoot,dataDirectory:directory,lazyWorkspace:true,
+  liveEnabled:false,port:process.argv.includes('--ephemeral-port')?0:5484,
   async productHandler(request){
     const {pathname,method}=request;
     if(pathname===PRODUCT_PREFIX+'/catalogue')return json({ok:true,presets:[],setups,modes:['human_vs_human'],map:{}});

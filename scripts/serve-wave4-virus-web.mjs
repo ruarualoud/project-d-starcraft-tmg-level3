@@ -36,16 +36,16 @@ const reaverSiegeSource=sourceResult.schema==='starcraft_tmg_wave4_reaver_siege_
 const talDarimVariantSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_variants_v1';
 const talDarimOverwatchSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_pylon_overwatch_v1';
 const talDarimConduitSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_warp_conduit_v1';
-const slayerSeekSource=sourceResult.schema==='starcraft_tmg_wave4_slayer_seek_v2';
-const slayerPlacementSource=sourceResult.schema==='starcraft_tmg_wave4_slayer_placement_v2';
-const scarabProximitySource=sourceResult.schema==='starcraft_tmg_wave4_scarab_detonation_v1';
+const slayerSeekSource=['starcraft_tmg_wave4_slayer_seek_v2','starcraft_tmg_wave4_slayer_seek_v3'].includes(sourceResult.schema);
+const slayerPlacementSource=['starcraft_tmg_wave4_slayer_placement_v2','starcraft_tmg_wave4_slayer_placement_v3'].includes(sourceResult.schema);
+const scarabDetonationSource=sourceResult.schema==='starcraft_tmg_wave4_scarab_detonation_v1';
 const fireWallPlacementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_placement_v1';
 const fireWallMovementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_movement_v1';
 const fireWallWitness=fireWallPlacementSource||fireWallMovementSource;
 const talDarimGeometrySource=talDarimVariantSource||talDarimOverwatchSource||talDarimConduitSource;
 const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
-const directedWitness=slayerSeekSource||slayerPlacementSource||scarabProximitySource;
+const directedWitness=slayerSeekSource||slayerPlacementSource||scarabDetonationSource;
 const baseInputs=fireWallWitness?await loadWave4FirebatInputs(root)
   :reaverSource||talDarimGeometrySource||directedWitness?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,
   includeTalDarimVariantGeometry:talDarimGeometrySource||directedWitness}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
@@ -62,9 +62,9 @@ const specs=process.argv[5]?await read(path.resolve(process.argv[5])):fireWallMo
   {id:'fire-wall-placement',definitionId:sourceResult.definitionId,flow:'fire-wall-placement',phoneSide:'player1',
     minimumSourceRevision:2},
 ]:slayerPlacementSource?sourceResult.results.map((proof,index)=>({
-  id:proof.roomId.replace('wave4-slayer-multi-','slayer-place-'),definitionId:proof.definitionId,
+  id:proof.roomId.replace('wave4-slayer-multi-','slayer-place-'),sourceCaseId:proof.roomId,definitionId:proof.definitionId,
   flow:'slayer-placement',phoneSide:index===0?'player1':'player2',
-})):scarabProximitySource?[
+})):scarabDetonationSource?[
   {id:'phasing-scarab-proximity',sourceCaseId:'phasing_scarab-proximity-detonation',
     definitionId:'unit:phasing_scarab/proximity-detonation-assault-phase@1',flow:'scarab-proximity',phoneSide:'player1'},
 ]:slayerSeekSource?sourceResult.results.map((proof,index)=>({
@@ -100,7 +100,7 @@ for(const spec of specs) {
   const proof=talDarimGeometrySource?sourceResult:sourceResult.results.find(row=>fireWallMovementSource
     ?row.originalPathAutoResumed&&row.casualtyModelCount>0:fireWallPlacementSource
     ?row.purchased&&row.actualPaidPlacement:slayerPlacementSource
-    ?row.definitionId===spec.definitionId:(row.id||row.variant)===(spec.sourceCaseId||spec.id)||row.definitionId==='card:'+spec.id+'/stukov-s-creep-any@1');
+    ?(spec.sourceCaseId?row.roomId===spec.sourceCaseId:row.definitionId===spec.definitionId):(row.id||row.variant)===(spec.sourceCaseId||spec.id)||row.definitionId==='card:'+spec.id+'/stukov-s-creep-any@1');
   assert.ok(proof?.coldReplay||(reaverSource||talDarimGeometrySource||directedWitness)&&proof?.readOnlyColdReplay);
   const inputs=delayedSource&&proof.kind==='drone'
     ?(droneInputs ||= await loadWave4StukovUnitInputsV3(root)):baseInputs;
@@ -112,7 +112,7 @@ for(const spec of specs) {
     ...(slayerPlacementSource?{humanConfirmed:true}:{}),
     directory:path.join(directory,'source-bindings',spec.id)});
   const nativeSource=source.open({readOnly:true,directory:sourceDirectory});
-  let prefix,prefixReceipts,sourceDisengagePlan,sourceConsumeParameters,sourceParameters,sourceStandardMoveParameters,fireWallCasualtyIndex;
+  let prefix,prefixReceipts,sourceDisengagePlan,sourceConsumeParameters,sourceParameters,sourceStandardMoveParameters,fireWallCasualtyIndex,scarabAttackName;
   try {
     await nativeSource.restoreDependencies(proof.roomId,sourceAuthority);
     const bundle=await nativeSource.store.loadReplayBundle(proof.roomId);
@@ -176,17 +176,21 @@ for(const spec of specs) {
       sourceParameters=action?.reactionPlan?.canonicalParameters;
       assert.ok(sourceParameters?.seekBloodshedMoveHash,'SLAYER_SEEK_SIGNED_INTENT_REQUIRED');
     }
-    const proximityRow=scarabProximitySource?journal.findIndex(receipt=>receipt.events.some(event=>
+    const scarabTriggerRow=scarabDetonationSource?journal.findIndex(receipt=>receipt.events.some(event=>
       event.type==='scarab_detonation_attack_required'&&event.opportunities.some(option=>option.definitionId===spec.definitionId))):-1;
-    if(scarabProximitySource){
-      assert.ok(proximityRow>=0&&journal[proximityRow].events.some(event=>event.type==='unit_activation_finished'),
-        'SCARAB_PROXIMITY_SIGNED_ACTIVATION_REQUIRED');
-      let action=journal[proximityRow+1]?.action;
+    if(scarabDetonationSource){
+      const trigger=spec.definitionId.includes('/explosive-charge-')?'charge_succeeded':'unit_activation_finished';
+      assert.ok(scarabTriggerRow>=0&&journal[scarabTriggerRow].events.some(event=>event.type===trigger),
+        'SCARAB_SIGNED_TRIGGER_REQUIRED');
+      scarabAttackName=journal.slice(scarabTriggerRow+1).flatMap(receipt=>receipt.events)
+        .find(event=>event.type==='close_combat_attack')?.weaponName;
+      assert.ok(scarabAttackName);
+      let action=journal[scarabTriggerRow+1]?.action;
       while(action&&!action.meleePlan)action=action.sourceAction||action.attackAction;
       assert.equal(action?.meleePlan?.scarabDetonation?.definitionId,spec.definitionId);
       sourceParameters=action.meleePlan.canonicalParameters;
     }
-    const hintedPrefix=fireWallMovementSource?fireWallCasualtyIndex:scarabProximitySource?proximityRow+1:slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
+    const hintedPrefix=fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+1:slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
       :spec.minimumSourceRevision??(spec.minimumContinuationDepth?proof.trace?.find(row=>row.stackDepth>=spec.minimumContinuationDepth)?.revision-1:0);
     if(talDarimOverwatchSource)assert.ok(hintedPrefix>=0,'TAL_DARIM_OVERWATCH_SIGNED_USE_REQUIRED');
     for(let count=Number.isSafeInteger(hintedPrefix)?hintedPrefix:0;count<=journal.length;count++) {
@@ -199,7 +203,7 @@ for(const spec of specs) {
           &&row.sourceAction.definitionId===spec.definitionId&&row.sourceAction.pieceId===proof.childId)
           : talDarimConduitSource ? menu().parameterDomains.some(row=>row.actionType==='deploy'&&row.pieceId==='reserve')
           : menu().parameterDomains.some(row=>row.definitionId===spec.definitionId
-            ||scarabProximitySource&&row.constraints.scarabDetonation?.definitionId===spec.definitionId)))) {
+            ||scarabDetonationSource&&row.constraints.scarabDetonation?.definitionId===spec.definitionId)))) {
         prefix=replay.envelope;prefixReceipts=count;break;
       }
     }
@@ -231,7 +235,7 @@ for(const spec of specs) {
   service.rooms.push({...spec,kind:spec.id,roomId,links,sourcePrefixReceipts:prefixReceipts,
     ...(talDarimConduitSource ? {sourceParameters,entrySource:proof.entrySource} : {}),
     ...(slayerSeekSource ? {sourceParameters,modelsMoved:proof.modelsMoved,distanceMilliInches:proof.distanceMilliInches} : {}),
-    ...(scarabProximitySource ? {sourceParameters} : {}),
+    ...(scarabDetonationSource ? {sourceParameters,scarabAttackName} : {}),
     ...(slayerPlacementSource ? {sourceParameters} : {}),
     ...(fireWallWitness ? {sourceParameters} : {}),
     ...(fireWallMovementSource ? {movementActionType:proof.actionType,declaredMotionRevision:proof.boundaryRevision} : {}),

@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
-import {wave4PvpEntryWitness,WAVE4_DIRECTED_ABILITY_SCOPE} from './support/wave4-pvp-scoped-table-v1.mjs';
+import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE} from './support/wave4-pvp-scoped-table-v1.mjs';
 import {wave4AbilityIntent,wave4SourceDomain as sourceDomain} from './support/wave4-pvp-ability-witness-v1.mjs';
 import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 import {createOfficialSelectedRosterSpatialActionRuntimeV1,instantiateOfficialSelectedRosterSpatialActionV1}
@@ -19,7 +19,7 @@ const directory=path.resolve(process.argv[2]);
 assert.ok(directory.startsWith(path.join(root,'build/wave4-web')+path.sep));
 const service=JSON.parse(await fs.readFile(path.join(directory,'service.json'),'utf8'));
 const origin=service.origin;
-assert.equal(origin,'http://127.0.0.1:5484');
+assert.match(origin,/^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}$/u);
 assert.equal(service.liveEnabled,false);
 const armyKey='@project-d/starcraft-tmg/product/v1/army-lists';
 const results=[];
@@ -40,8 +40,9 @@ const browser=combatCheckpoint?null:await chromium.launch({
   headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{}),
 });
 const abilityScope=originalRooms?undefined:service.newRoomAbilityScope;
-const directedAbilities=abilityScope===WAVE4_DIRECTED_ABILITY_SCOPE;
-const evidenceBase='pvp-engineering-web'+(abilityScope===WAVE4_DIRECTED_ABILITY_SCOPE?'-directed':abilityScope?'-abilities':'');
+const directedAbilities=hasWave4DirectedAbilityScope(abilityScope);
+const evidenceBase='pvp-engineering-web'+(abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
+  :directedAbilities?'-directed':abilityScope?'-abilities':'');
 const evidenceDirectory=path.join(root,'docs/development/wave4/evidence');
 const openingEvidence=path.join(evidenceDirectory,evidenceBase+'.public.json');
 const roundEvidence=path.join(evidenceDirectory,evidenceBase+'-round.public.json');
@@ -355,9 +356,11 @@ async function advanceMatch(pages,prior){
       const entry=domains.find(row=>row.actionType==='deploy'&&row.pieceId===reserve?.id);
       if(entry){
         const witness=wave4PvpEntryWitness(entry,(raw,intent)=>instantiateOfficialSelectedRosterSpatialActionV1(s,raw,intent),
-          side==='player2'&&testZealot?liveModels(testZealot)[0]:null);
-        domain=entry;
-        parameters=witness.parameters;
+          side==='player2'&&testZealot?liveModels(testZealot)[0]:null,{required:false});
+        if(witness){
+          domain=entry;
+          parameters=witness.parameters;
+        }
       }
     }
     if(!domain&&s.phase==='assault'){

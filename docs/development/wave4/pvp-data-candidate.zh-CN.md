@@ -59,4 +59,6 @@
 
 两个方向规则工程房均已完成五轮终局。500 分 131 个签名动作，玩家一 1–0。2000 分 117 个签名动作，玩家二 2–1。两席各自重连并核对终局状态和重放。500 分主局验 Bloodshard Blink 实战，2000 分主局验 Explosive Charge。Seek Bloodshed 与 Proximity Detonation 在已签名原生前缀的独立 Web 专项房验收。汇总记录每房开局和终局哈希以及专项回执入口。[双规模终局与专项能力](evidence/pvp-engineering-web-directed-match.public.json)
 
+使用 `--certified-abilities` 创建新版 Slayer 工程房，两种分值的建房记录均绑定 `scoped_native_abilities_v4`。新版 500／2000 分房通过同一工程大厅和桌面／390 px 双席建军、部署、恢复和开局重放，各有 5 个签名动作。[新版双规模开局回执](evidence/pvp-engineering-web-certified.public.json)
+
 Firebat 喷火模板 190 × 60 mm 仅供工程估算，正式轮廓与尺寸待核。39 条来源继续隔离。[模板量测说明](firebat-template-geometry.zh-CN.md)

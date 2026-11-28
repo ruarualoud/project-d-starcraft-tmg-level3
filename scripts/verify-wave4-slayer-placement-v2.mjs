@@ -7,8 +7,11 @@ import { createWave4TurretRoundScene } from './support/wave4-turret-round-v1.mjs
 import { bindWave4TurretRoom } from './support/wave4-turret-room-v1.mjs';
 import { declareWave3EngineeringCoherencyV1 } from './support/wave3-room-boundary-fixture-v1.mjs';
 import { createOfficialReleaseRosterStateV2 } from '../packages/product-composition/official-release-roster-state-v2.mjs';
-import { OFFICIAL_BLOODSHARD_BLINK_ID, OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY, projectOfficialBloodshardBlinkRateV1 }
+import { OFFICIAL_BLOODSHARD_BLINK_ID, OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY, OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY,
+  projectOfficialBloodshardBlinkRateV1 }
   from '../packages/product-composition/official-slayer-bloodshard-v1.mjs';
+import { createOfficialModelBaseFootprintV1 } from '../packages/rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
+import { measureOfficialRoundFormationBoundV1 } from '../packages/rule-atoms/official-round-formation-bound-v1.mjs';
 import { atomicWrite } from './lib/development-context.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -24,25 +27,36 @@ const side=(sideKey,faction,cards,id,key,compositionKind)=>({sideKey,scaleId:'St
   factionRecordKey:'tactical_cards:'+faction,tacticalCardRecordKeys:cards.map(card=>'tactical_cards:'+card),
   units:[{unitInstanceId:id,recordKey:'army_units:'+key,compositionKind,upgrades:[]}]});
 const rows=[];
-for(const definitionId of [blink,phase]){
-  const caseName=definitionId===blink?'blink':'warp-prism';
+const certified=process.argv.includes('--certified-directions');
+const cases=[{definitionId:blink,caseName:'blink'},{definitionId:phase,caseName:'warp-prism'}];
+if(certified)cases.push({definitionId:blink,caseName:'blink-constrained',constrained:true});
+const only=process.argv.find(arg=>arg.startsWith('--case='))?.slice(7);
+const selected=cases.filter(row=>!only||row.caseName===only);
+assert.ok(selected.length);
+for(const {definitionId,caseName,constrained} of selected){
   const roomId='wave4-slayer-multi-'+caseName;
   const dir=path.join(directory,caseName);
+  const friendly=side('player1','tal_darim',constrained?['forge','forge','forge','warp_prism']:['forge','warp_prism'],
+    'slayer','slayer__stalker_','large');
+  if(constrained)for(const unitInstanceId of ['north','south']){
+    friendly.units.push({unitInstanceId,recordKey:'army_units:slayer__stalker_',compositionKind:'small',upgrades:[]});
+  }
   const {state:roster}=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds:ids,
     characteristicDefinitionIds,relocationDefinitionIds:[blink,phase],
     includeAbilitySourcePhases:true,includeMelee:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true,
-    candidatesBySide:{player1:side('player1','tal_darim',['forge','warp_prism'],'slayer','slayer__stalker_','large'),
+    candidatesBySide:{player1:friendly,
       player2:side('player2','terran_armed_forces',['armory'],'target','goliath','small')}});
   const state={...roster,board:structuredClone(base.board),engagementScale:base.engagementScale,
     armyBuildingEngagementScale:base.armyBuildingEngagementScale,officialModelGapTransitPolicy:base.officialModelGapTransitPolicy,
     officialMissionRuntimeDescriptor:base.officialMissionRuntimeDescriptor,supplyLossLedger:base.supplyLossLedger,
-    officialSlayerDirectedActionsPolicy:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY,
+    officialSlayerDirectedActionsPolicy:certified?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY,
     round:1,phase:'movement',stage:'activation_phases',activeSideKey:'player1',firstPlayerSideKey:'player1',
     phaseFirstActorByRound:{'1:movement':{round:1,phase:'movement',chosenFirstActorSideKey:'player1'}},log:[]};
   for(const piece of state.pieces){
     Object.assign(piece,{isOnField:true,isInReserves:false,deploymentStatus:'deployed',leadingModelId:piece.models[0].id});
     for(const [index,model] of piece.models.entries())Object.assign(model,{isOnField:true,elevation:'ground_level',
-      xInches:piece.id==='slayer'?11:16.7,yInches:12+index*3.27});
+      xInches:piece.id==='slayer'?11:piece.id==='target'?16.7:14.2,
+      yInches:piece.id==='north'?15.5:piece.id==='south'?8.5:12+index*3.27});
   }
   declareWave3EngineeringCoherencyV1(state,{planIdPrefix:roomId,coherencyRangeForPiece:piece=>piece.id==='slayer'?4000:3000});
   const bound=await bindWave4TurretRoom({inputs,state,directory:dir,sourceDefinitionIds:ids,
@@ -51,6 +65,7 @@ for(const definitionId of [blink,phase]){
     scenario:{kind:'wave4_slayer_direct_place_multimodel',declaredInitialPositions:true,fullMatchAdmission:false}});
   const {runtime}=bound,native=bound.open();
   let final;
+  let formationLowerBoundMilliInches;
   try{
     const seats=await native.create(roomId,bound.authority);
     const head=await native.store.loadRoom(roomId);
@@ -69,10 +84,32 @@ for(const definitionId of [blink,phase]){
       ...(raw.parameterSchema.paymentCardInstanceIds?{paymentCardInstanceIds:raw.parameterSchema.paymentCardInstanceIds.enum[0]}:{})};
     const leadPoint=point(leader.id,12200,12000);
     const accepts=(parameters)=>runtime.instantiate(head.envelope.state,domain,parameters);
-    let witness;
-    for(let degrees=135;degrees<=165;degrees+=0.2){
+    const candidates=[];
+    for(let degrees=135;degrees<=165&&!constrained;degrees+=0.2){
       const angle=degrees*Math.PI/180;
-      const trailing=point(follower.id,Math.round(16700+radius*Math.cos(angle)),Math.round(12000+radius*Math.sin(angle)));
+      candidates.push(point(follower.id,Math.round(16700+radius*Math.cos(angle)),Math.round(12000+radius*Math.sin(angle))));
+    }
+    if(constrained){
+      const footprint=(piece,model,position)=>createOfficialModelBaseFootprintV1({
+        piece,model,position,dataBundle:state.officialModelBaseGeometryDataBundle,
+      });
+      const targetBase=footprint(state.pieces.find(row=>row.id==='target'),target);
+      const certificate=measureOfficialRoundFormationBoundV1({leader:footprint(slayer,leader,leadPoint),
+        follower:footprint(slayer,follower),targets:[targetBase],coherencyRangeMilliInches:4000,
+        blockers:state.pieces.filter(row=>row.id!=='slayer').map(piece=>({
+          footprint:footprint(piece,piece.models[0]),minimumGapMilliInches:piece.id==='target'?1002:0,
+        }))});
+      assert.ok(certificate?.lowerBoundMilliInches>1003);
+      formationLowerBoundMilliInches=certificate.lowerBoundMilliInches;
+      candidates.push(point(follower.id,11098,14950));
+      for(const candidate of certificate.closestPoints){
+        for(const dx of [-1,0,1])for(const dy of [-1,0,1]){
+          candidates.push(point(follower.id,candidate.xMilliInches+dx,candidate.yMilliInches+dy));
+        }
+      }
+    }
+    let witness;
+    for(const trailing of candidates){
       const parameters={...fixed,placements:[leadPoint,trailing]};
       try{accepts(parameters);witness=parameters;break;}
       catch(error){
@@ -81,7 +118,7 @@ for(const definitionId of [blink,phase]){
     }
     assert.ok(witness,'SLAYER_PLACE_FORMATION_WITNESS_REQUIRED:'+caseName);
     assert.throws(()=>accepts({...witness,placements:[{...leadPoint,yMilliInches:12300},witness.placements[1]]}),/DIRECTLY_TOWARDS_REQUIRED/u);
-    assert.throws(()=>accepts({...witness,placements:[leadPoint,{...witness.placements[1],yMilliInches:witness.placements[1].yMilliInches+250}]}),
+    assert.throws(()=>accepts({...witness,placements:[leadPoint,{...witness.placements[1],xMilliInches:witness.placements[1].xMilliInches-250}]}),
       /CLOSEST_FORMATION_REQUIRED/u);
     await native.commit({roomId,credential:seats.player1,operationKey:caseName,
       select:row=>row.domainId===domain.domainId,parameters:()=>witness});
@@ -104,10 +141,13 @@ for(const definitionId of [blink,phase]){
     assert.deepEqual(replay.envelope,final.envelope);
     assert.ok(journal[0].events.some(row=>row.type==='bloodshard_blink_target_marked'));
     rows.push({definitionId,roomId,modelsPlaced:2,signedActions:journal.length,stateHash:final.envelope.stateHash,
-      directoryRef:path.relative(root,dir),readOnlyColdReplay:true});
+      directoryRef:path.relative(root,dir),readOnlyColdReplay:true,
+      ...(constrained?{formationLowerBoundMilliInches}:{})});
     console.log(JSON.stringify(rows.at(-1)));
   }finally{cold.close();}
 }
-await atomicWrite(path.join(root,'docs/development/wave4/evidence/slayer-placement-v2.public.json'),JSON.stringify({
-  schema:'starcraft_tmg_wave4_slayer_placement_v2',status:'passed_scoped',results:rows,fullMatchAdmission:false,modelCalls:0,
+const version=certified?'v3':'v2';
+await atomicWrite(only?path.join(directory,'result.public.json')
+  :path.join(root,'docs/development/wave4/evidence/slayer-placement-'+version+'.public.json'),JSON.stringify({
+  schema:'starcraft_tmg_wave4_slayer_placement_'+version,status:'passed_scoped',results:rows,fullMatchAdmission:false,modelCalls:0,
 },null,2)+'\n');

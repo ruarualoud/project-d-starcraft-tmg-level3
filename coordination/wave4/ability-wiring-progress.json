@@ -5650,11 +5650,12 @@
       "evidenceRefs": [
         "docs/development/wave4/evidence/slayer-bloodshard.public.json",
         "docs/development/wave4/evidence/slayer-placement-v2.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v3.public.json",
         "docs/development/wave4/evidence/slayer-placement-web-v2.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json"
       ],
       "remaining": [
-        "formations_where_the_closest_distance_lower_bound_is_unreachable"
+        "arbitrary_terrain_and_formations_beyond_the_proven_round_base_bound"
       ],
       "sourceCompiled": true,
       "nativeChoiceAndSettlementVerified": true,
@@ -5663,7 +5664,7 @@
       "fullAtomAdmission": false,
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
-      "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase",
+      "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase_with_round_blocker_bound",
       "webVerificationScope": "native_form_blink_and_warp_prism_phase_plus_skirmish_marked_attack",
       "frozenCurrentPlaceHosts": [
         "unit:slayer__stalker_/blink-movement-phase@1",
@@ -5700,12 +5701,13 @@
       "evidenceRefs": [
         "docs/development/wave4/evidence/slayer-seek.public.json",
         "docs/development/wave4/evidence/slayer-seek-v2.public.json",
-        "docs/development/wave4/evidence/slayer-seek-web-v2.public.json"
+        "docs/development/wave4/evidence/slayer-seek-web-v2.public.json",
+        "docs/development/wave4/evidence/slayer-seek-v3.public.json",
+        "docs/development/wave4/evidence/slayer-seek-web-v3.public.json"
       ],
       "remaining": [
-        "multi_model_detour_with_shortest_leader_comparison",
-        "formation_when_current_proven_lower_bound_is_unreachable",
-        "last_friendly_model_removed"
+        "arbitrary_terrain_detours_and_unattained_formation_bounds",
+        "new_v4_full_match_and_terminal_replay"
       ],
       "sourceCompiled": true,
       "nativeChoiceAndSettlementVerified": true,
@@ -5714,8 +5716,8 @@
       "fullAtomAdmission": false,
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
-      "webVerificationScope": "two_signed_supply_loss_prefix_rooms_native_form_settlement_recovery_replay",
-      "additionalNativeVerifiedScope": "two_model_direct_contact_and_single_model_certified_ground_detour"
+      "webVerificationScope": "signed_supply_loss_prefix_rooms_for_direct_detour_and_last_model_native_form_settlement_recovery_replay",
+      "additionalNativeVerifiedScope": "one_and_two_model_certified_ground_detours_and_last_friendly_model_position"
     },
     {
       "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",

@@ -1,10 +1,15 @@
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { createOfficialModelBaseFootprintV1, evaluateOfficialPhysicalFootprintRelationV1 }
   from '../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
+import { measureOfficialRoundFormationBoundV1 } from '../rule-atoms/official-round-formation-bound-v1.mjs';
 
 export const OFFICIAL_BLOODSHARD_BLINK_ID = 'unit:slayer__stalker_/bloodshard-blink-any-phase@1';
 export const OFFICIAL_SEEK_BLOODSHED_ID = 'unit:slayer__stalker_/seek-bloodshed-any-phase@1';
 export const OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY = 'official_slayer_directed_actions_v2';
+export const OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY = 'official_slayer_directed_actions_v3';
+export const hasOfficialSlayerDirectedActionsV1 = state => [
+  OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY, OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY,
+].includes(state.officialSlayerDirectedActionsPolicy);
 const recordKey = 'army_units:slayer__stalker_';
 const sourceFeatureHash = '72fbd6fbe984ccbb68a59b2cb2f23ad6d34c41b647f9929a9f0611562f74e3c8';
 const effectKind = 'bloodshard_blink_target';
@@ -28,8 +33,7 @@ export function compileOfficialBloodshardBlinkSpecV1(definition) {
 export function listOfficialBloodshardBlinkTargetsV1(state, actor) {
   if (!source(state, actor) || !actor.isOnField || actor.isDestroyed) return [];
   const models = activeModels(actor);
-  if (!models.length || (models.length !== 1
-    && state.officialSlayerDirectedActionsPolicy !== OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY)) return [];
+  if (!models.length || (models.length !== 1 && !hasOfficialSlayerDirectedActionsV1(state))) return [];
   return state.pieces.filter(unit => unit.sideKey !== actor.sideKey && unit.isOnField && !unit.isDestroyed
     && activeModels(unit).length).map(unit => unit.id).sort();
 }
@@ -74,14 +78,26 @@ function assertBloodshardFormation(state, actor, target, leader, initialBase, de
   if (!formation?.placements || !Number.isSafeInteger(formation.coherencyRangeMilliInches)) {
     throw Error('BLOODSHARD_BLINK_FORMATION_REQUIRED');
   }
-  const leaderGap = distanceToTarget(footprint(leader, destination));
+  const leaderBase = footprint(leader, destination);
+  const leaderGap = distanceToTarget(leaderBase);
   const closestBound = Math.max(formation.minimumEnemyGapMilliInches,
     leaderGap - formation.coherencyRangeMilliInches);
   for (const model of others) {
     const move = formation.placements.find(row => row.modelId === model.id);
-    if (!move || distanceToTarget(footprint(model, move)) > closestBound + 1) {
-      throw Error('BLOODSHARD_BLINK_CLOSEST_FORMATION_REQUIRED');
+    if (move && distanceToTarget(footprint(model, move)) <= closestBound + 1) continue;
+    if (move && others.length === 1 && state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY) {
+      const blockers = state.pieces.filter(unit => unit.id !== actor.id && unit.isOnField && !unit.isDestroyed)
+        .flatMap(unit => activeModels(unit).map(member => ({
+          footprint: createOfficialModelBaseFootprintV1({ piece: unit, model: member, dataBundle }),
+          minimumGapMilliInches: unit.sideKey === actor.sideKey ? 0 : formation.minimumEnemyGapMilliInches,
+        })));
+      const certificate = measureOfficialRoundFormationBoundV1({
+        leader: leaderBase, follower: footprint(model, move), targets: targetBases, blockers,
+        coherencyRangeMilliInches: formation.coherencyRangeMilliInches,
+      });
+      if (certificate && distanceToTarget(footprint(model, move)) <= certificate.lowerBoundMilliInches + 1) continue;
     }
+    throw Error('BLOODSHARD_BLINK_CLOSEST_FORMATION_REQUIRED');
   }
 }
 

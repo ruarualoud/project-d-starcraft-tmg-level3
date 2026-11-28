@@ -166,7 +166,8 @@ export function measureOfficialRoundObstacleUnionPathBoundV1(from, to, blockers)
 /** Relax the endpoint to the whole forward plane after the obstruction.
  * With one disc, either side consists of an initial tangent, an exposed
  * arc to the parallel tangent, and a straight segment to that plane. */
-export function measureOfficialRoundObstacleForwardPathBoundV1(from, direction, progress, blocker) {
+export function measureOfficialRoundObstacleForwardPathBoundV1(from, direction, progress, blocker,
+  { allowCentrePlane = false } = {}) {
   const start = point(from), disc = point(blocker.center), radius = blocker.forbiddenRadiusMilliInches;
   const directionLength = Math.hypot(direction.x, direction.y);
   if (!Number.isFinite(directionLength) || directionLength <= EPSILON
@@ -176,7 +177,11 @@ export function measureOfficialRoundObstacleForwardPathBoundV1(from, direction, 
   const centerX = disc.x - start.x, centerY = disc.y - start.y;
   const along = centerX * axis.x + centerY * axis.y;
   const across = centerX * lateral.x + centerY * lateral.y;
-  if (along <= radius || progress < along + radius || Math.abs(across) >= radius - EPSILON) return null;
+  // A path that passes the centre plane must first clear one of its two
+  // tangent points. From that plane onward the forward displacement alone
+  // is a lower bound, attained by continuing parallel to the original ray.
+  if (along <= radius || progress < along + (allowCentrePlane ? 0 : radius)
+    || Math.abs(across) >= radius - EPSILON) return null;
   const tangentLength = Math.sqrt(along ** 2 + across ** 2 - radius ** 2);
   const branches = normals(disc, start, radius / distance(disc, start)).map(normal => {
     const tangentSide = normal.x * lateral.x + normal.y * lateral.y;

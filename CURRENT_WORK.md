@@ -4,9 +4,9 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-28T20:27:31.127Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-28T21:00:26.932Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-Firebat 火墙已通过 Move／Run 的移动前伤害、伤亡选择及原行动恢复。冲锋和其余触发入口继续。
+Slayer 的双模型绕障、末模型定位和受阻 PLACE 队形已通过原生签名。两种 Scarab 触发、Seek 新场景已通过 Web 专项验收，继续两种分值的新版整局与终局重放。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
@@ -23,9 +23,9 @@ Firebat 火墙已通过 Move／Run 的移动前伤害、伤亡选择及原行动
 | T27/S272 军表与 Plan／Teach，P0–P6 验收 3/7 | 部分完成 | 部分完成 | 部分完成 | 未测效果 |
 
 下一步：
-1. 接 Fire Wall 的 Charge、Deploy、Disengage、Close Ranks、Set 与多墙触发，实证冲锋完成后不开放 IMPACT。
-2. 继续 Slayer 多模型绕障时的领队路线比较、距离下界不可达的队形与友军最后一个模型移除后的定位。
-3. 在已验 500／2000 分工程双席终局基础上，继续 Wave4 剩余准入定义、完整发布选择与新军表覆盖。
+1. 继续 scoped_native_abilities_v4 两规模 Web 实战与终局重放，核对两种 Scarab 触发及 Slayer 两条能力的专项房。
+2. 继续 Slayer 任意地形与队形中的最短路线和实际落点证明。
+3. 接 Fire Wall 的 Charge、Deploy、Disengage、Close Ranks、Set 与多墙触发，实证冲锋完成后不开放 IMPACT。
 
 ## Navigation
 

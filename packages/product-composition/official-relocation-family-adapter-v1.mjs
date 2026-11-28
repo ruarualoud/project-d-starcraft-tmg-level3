@@ -1,5 +1,5 @@
 import { grantOfficialBloodshardBlinkV1, listOfficialBloodshardBlinkTargetsV1, prepareOfficialBloodshardBlinkV1,
-  OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY }
+  hasOfficialSlayerDirectedActionsV1 }
   from './official-slayer-bloodshard-v1.mjs';
 import { assertOfficialInfestationPlacementV1 } from '../rule-atoms/official-infestation-restrictions-v1.mjs';
 import { officialSpatialRuleErrorV1 } from '../rule-atoms/official-spatial-proposal-error-v1.mjs';
@@ -1577,7 +1577,7 @@ function instantiate(bundle, state, domain, parameters = {}) {
         fail("RELOCATION_PLACE_DISTANCE_EXCEEDED");
       }
       if (parameters.bloodshardTargetUnitId !== undefined) {
-        const formation = state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY
+        const formation = hasOfficialSlayerDirectedActionsV1(state)
           ? { placements, coherencyRangeMilliInches: domain.constraints.coherencyRangeMilliInches,
             minimumEnemyGapMilliInches: domain.constraints.minimumEnemyGapMilliInchesExclusive
               ? domain.constraints.minimumEnemyGapMilliInchesExclusive + TOLERANCE + 1 : 0 }

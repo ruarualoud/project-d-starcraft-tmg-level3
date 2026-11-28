@@ -16,7 +16,7 @@ const service=JSON.parse(await fs.readFile(path.join(directory,'service.private.
 const resumeConfirmed=process.argv.includes('--resume-confirmed');
 const reenterCompleted=process.argv.includes('--reenter-completed');
 const scopedWitnessRooms=service.rooms.length>0&&service.rooms.every(item=>
-  ['slayer-seek','slayer-placement','scarab-proximity','fire-wall-placement','fire-wall-movement'].includes(item.flow));
+  ['slayer-seek','slayer-placement','scarab-proximity','scarab-explosive-charge','fire-wall-placement','fire-wall-movement'].includes(item.flow));
 if(scopedWitnessRooms)assert.match(service.origin,/^http:\/\/127\.0\.0\.1:\d+$/u);
 else assert.equal(service.origin,'http://127.0.0.1:5484');
 assert.equal(service.liveEnabled,false);
@@ -24,7 +24,8 @@ const api=service.origin+'/starcraft-tmg-level3/api/v1/rooms/';
 const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
 const results=[],readableCasualtyChecks=[],producerFormChecks=[];
 const definitionOf=action=>action&&(action.definitionId||definitionOf(action.sourceAction));
-const isScarabProximityFight=(item,row)=>item.flow==='scarab-proximity'&&row?.actionType==='fight'
+const isScarabFlow=item=>['scarab-proximity','scarab-explosive-charge'].includes(item.flow);
+const isScarabDetonationFight=(item,row)=>isScarabFlow(item)&&row?.actionType==='fight'
   &&row.constraints?.scarabDetonation?.definitionId===item.definitionId;
 const escape=text=>text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 async function current(item) {
@@ -81,7 +82,7 @@ async function operate(page,item,choice,parameterized) {
     const form=page.getByTestId('native-action-form');
     const parameterSchema=choice.sourceDomain?.parameterSchema||choice.parameterSchema;
     if(item.flow==='fire-wall-movement')await fillWave4NativeFormUiV1(form,choice,item.sourceParameters,before.envelope.state);
-    if(isScarabProximityFight(item,choice)
+    if(isScarabDetonationFight(item,choice)
       ||['added-card','added-status-reaction','terran-charge','reaver-siege','tal-darim-variant','slayer-seek','slayer-placement','fire-wall-placement'].includes(item.flow)&&choice.definitionId===item.definitionId){
       const options=item.flow==='slayer-placement'?{optionalFields:['bloodshardTargetUnitId']}:{},
         fields=await fillWave4NativeFormUiV1(form,choice,item.sourceParameters,before.envelope.state,options),
@@ -298,7 +299,7 @@ try {
           const forbidden=await fetch(api+item.roomId+'/legal-space',{method:'POST',
             headers:{authorization:'Bearer '+credentials[other].seatToken,'content-type':'application/json'},body:'{}'}).then(r=>r.json());
           assert.ok(!forbidden.result.ok||!forbidden.result.legalSpace.parameterDomains.some(row=>
-            row.definitionId===item.definitionId||isScarabProximityFight(item,row)));
+            row.definitionId===item.definitionId||isScarabDetonationFight(item,row)));
           if(item.flow==='tal-darim-warp-conduit')assert.ok(!forbidden.result.ok||!forbidden.result.legalSpace.parameterDomains
             .some(row=>row.actionType==='deploy'&&row.pieceId==='reserve'));
           if (item.flow==='scarab-timed-life') assert.ok(!forbidden.result.ok||!forbidden.result.legalSpace.finiteActions
@@ -308,9 +309,9 @@ try {
         if(item.flow==='fire-wall-movement'&&!primaryUsed){
           choice=menu.parameterDomains.find(row=>row.actionType==='choose_automatic_hits_casualties');
           assert.ok(choice,'FIRE_WALL_WEB_DEFENDER_CHOICE_REQUIRED');
-        }else if(item.flow==='scarab-proximity'&&!primaryUsed){
-          choice=menu.parameterDomains.find(row=>isScarabProximityFight(item,row));
-          assert.ok(choice,'SCARAB_PROXIMITY_WEB_ATTACK_REQUIRED');
+        }else if(isScarabFlow(item)&&!primaryUsed){
+          choice=menu.parameterDomains.find(row=>isScarabDetonationFight(item,row));
+          assert.ok(choice,'SCARAB_WEB_ATTACK_REQUIRED');
         }else if(item.flow==='slayer-seek'&&!primaryUsed){
           choice=menu.parameterDomains.find(row=>{
             const schema=row.parameterSchema,p=item.sourceParameters;
@@ -358,7 +359,7 @@ try {
         const accepted=await operate(pages[owner],item,choice,parameterized);
         trace.push(accepted);
         if(choice.actionType==='disengage')producerUsed=true;
-        if(accepted.definitionId===item.definitionId||isScarabProximityFight(item,choice)||item.flow==='tal-darim-warp-conduit'&&choice.actionType==='deploy'
+        if(accepted.definitionId===item.definitionId||isScarabDetonationFight(item,choice)||item.flow==='tal-darim-warp-conduit'&&choice.actionType==='deploy'
           ||item.flow==='fire-wall-movement'&&choice.actionType==='choose_automatic_hits_casualties'
           ||['infected-ordinary-move','clean-blink','clean-recall'].includes(item.id))primaryUsed=true;
         if(['Firefly Missiles','Overcharged Pylon'].includes(choice.weaponName))shotUsed=true;
@@ -395,16 +396,18 @@ try {
           assert.equal(Math.round(model.xInches*1000),placement.xMilliInches);
           assert.equal(Math.round(model.yInches*1000),placement.yMilliInches);
         }
-      }else if(item.flow==='scarab-proximity'){
+      }else if(isScarabFlow(item)){
         const state=final.envelope.state,events=await signedEvents(item);
         const attacks=events.filter(event=>event.type==='close_combat_attack');
         const removals=events.filter(event=>event.type==='scarab_detonation_source_removed');
         assert.equal(attacks.length,1);
         assert.equal(removals.length,1);
-        assert.equal(attacks[0].weaponName,'Phase Blast');
+        assert.equal(attacks[0].weaponName,item.scarabAttackName||'Phase Blast');
         assert.equal(attacks[0].targetId,item.sourceParameters.allocations[0].targetUnitId);
         assert.equal(removals[0].pieceId,attacks[0].pieceId);
         assert.equal(removals[0].definitionId,item.definitionId);
+        assert.equal(removals[0].opponentKillAttribution,false);
+        assert.ok(events.indexOf(attacks[0])<events.indexOf(removals[0]));
         assert.equal(state.pieces.find(piece=>piece.id===attacks[0].pieceId).isOnField,false);
         assert.equal(state.pendingOfficialScarabDetonation,undefined);
       }else if(item.flow==='slayer-seek'){
@@ -669,8 +672,9 @@ try {
         ...(item.flow==='slayer-seek'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           friendlySupplyLossPrefixVerified:true,modelsMoved:item.modelsMoved,distanceMilliInches:item.distanceMilliInches,
           psionicEnergyPaid:1,ordinaryPhaseActivationPreserved:true}:{}),
-        ...(item.flow==='scarab-proximity'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
-          enemyGroundActivationPrefixVerified:true,attackName:'Phase Blast',sourceRemovedAfterAttack:true}:{}),
+        ...(isScarabFlow(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
+          ...(item.flow==='scarab-proximity'?{enemyGroundActivationPrefixVerified:true}:{successfulChargePrefixVerified:true}),
+          attackName:item.scarabAttackName||'Phase Blast',sourceRemovedAfterAttack:true}:{}),
         ...(item.flow==='slayer-placement'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           modelsPlaced:item.sourceParameters.placements.length,bloodshardTargetMarked:true}:{}),
         ...(item.flow==='fire-wall-placement'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),

@@ -7,12 +7,15 @@ import {OFFICIAL_FIREBAT_STIMPACK_ID} from '../../packages/source-data/official-
 import {OFFICIAL_REAVER_SUMMON_IDS} from '../../packages/source-data/official-reaver-summon-source-v1.mjs';
 import {OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS} from '../../packages/source-data/official-holo-round-end-source-v1.mjs';
 import {createOfficialMissionSupplyProfileV2} from '../../packages/source-data/official-mission-supply-profile-v2.mjs';
-import {OFFICIAL_BLOODSHARD_BLINK_ID,OFFICIAL_SEEK_BLOODSHED_ID,OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY}
+import {OFFICIAL_BLOODSHARD_BLINK_ID,OFFICIAL_SEEK_BLOODSHED_ID,OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY,
+  OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY}
   from '../../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import {wave3EntryPlacement} from './wave3-two-scale-entries.mjs';
 
 export const WAVE4_VERIFIED_ABILITY_SCOPE='scoped_native_abilities_v2';
 export const WAVE4_DIRECTED_ABILITY_SCOPE='scoped_native_abilities_v3';
+export const WAVE4_CERTIFIED_ABILITY_SCOPE='scoped_native_abilities_v4';
+export const hasWave4DirectedAbilityScope=scope=>[WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_CERTIFIED_ABILITY_SCOPE].includes(scope);
 const scarabTriggerIds=['scarab','solarite_scarab','phasing_scarab'].flatMap(name=>
   ['proximity-detonation','explosive-charge'].map(trigger=>'unit:'+name+'/'+trigger+'-assault-phase@1'));
 const scarabWeaponIds=['unit:scarab/scarab-detonation-combat-phase@1',
@@ -21,8 +24,9 @@ const scarabWeaponIds=['unit:scarab/scarab-detonation-combat-phase@1',
 export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilityScope}){
   const skirmish=opening.engagementScale==='Skirmish';
   assert.ok(skirmish||opening.engagementScale==='Standard');
-  assert.ok(abilityScope===undefined||[WAVE4_VERIFIED_ABILITY_SCOPE,WAVE4_DIRECTED_ABILITY_SCOPE].includes(abilityScope));
-  const expanded=Boolean(abilityScope),directed=abilityScope===WAVE4_DIRECTED_ABILITY_SCOPE;
+  const directed=hasWave4DirectedAbilityScope(abilityScope);
+  assert.ok(abilityScope===undefined||abilityScope===WAVE4_VERIFIED_ABILITY_SCOPE||directed);
+  const expanded=Boolean(abilityScope),certified=abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE;
   const characteristicDefinitionIds=skirmish?['unit:slayer__stalker_/squadron-any-phase@1',OFFICIAL_FIREBAT_STIMPACK_ID]
     :['unit:reaver/large-any-phase@1','unit:reaver/indomitable-assault-phase@1'];
   if(expanded)characteristicDefinitionIds.push(...(skirmish?[OFFICIAL_BLOODSHARD_BLINK_ID]:scarabTriggerIds));
@@ -42,7 +46,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   })).sort((left,right)=>left.id.localeCompare(right.id));
   assert.deepEqual(roster(scoped.state),roster(opening),'WAVE4_SCOPED_TABLE_ROSTER_SOURCE_MISMATCH');
   const state=prepareOfficialCurrentProductFirstRoundV1({...opening,...scoped.state,
-    ...(directed&&skirmish?{officialSlayerDirectedActionsPolicy:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY}:{}),
+    ...(directed&&skirmish?{officialSlayerDirectedActionsPolicy:certified
+      ?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY}:{}),
     ...(expanded&&!skirmish?{officialMissionSupplyProfile:createOfficialMissionSupplyProfileV2({
       context:inputs.context,missionRecordKey:opening.mission.recordKey,
     })}:{}),
@@ -55,7 +60,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
       ...(expanded?{abilityScope}:{}),fullMatchAdmission:false}};
 }
 
-export function wave4PvpEntryWitness(domain,check,toward=null){
+export function wave4PvpEntryWitness(domain,check,toward=null,{required=true}={}){
   let raw=domain;
   while(raw.sourceDomain)raw=raw.sourceDomain;
   const rejected=new Set();
@@ -81,7 +86,11 @@ export function wave4PvpEntryWitness(domain,check,toward=null){
   }
   for(const row of candidates){
     try{check(raw,row.parameters);return row;}
-    catch(error){rejected.add(error.message.split(':')[0]);}
+    catch(error){
+      if(!/^(SELECTED_SPATIAL_|MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_|FORCE_WALL_)/u.test(error.message))throw error;
+      rejected.add(error.message.split(':')[0]);
+    }
   }
+  if(!required)return null;
   throw Error('WAVE4_SCOPED_ENTRY_WITNESS_REQUIRED:'+domain.pieceId+':'+[...rejected].join(','));
 }

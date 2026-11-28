@@ -23,4 +23,12 @@ Seek Bloodshed 以实际 Autocannon 命中造成友军 Supply 由 2 降至 1 来
 
 两间 Seek Bloodshed Web 专项房各从三个独立冷重放的原生签名动作起步，前缀包含实际攻击、供给下降和反应窗口。桌面与 390 px 手机席位通过原生表单选择友军和对应支付，预览、确认并提交签名动作。各房从 1 PE 支付走到实际移动、保留普通阶段行动权、两席恢复与一致重放。[Seek Bloodshed 双席 Web 回执](evidence/slayer-seek-web-v2.public.json)
 
-后续仍需覆盖多模型绕障时的领队路线比较、现有数学下界不可达时的队形和友军最后一个模型移除时的目标定位。两条定义的当前消费者和未验范围登记在[逐 ID 接线表](../../../coordination/wave4/ability-wiring-progress.json)。
+工程房 `scoped_native_abilities_v4` 启用规则版本 3.263.0。Seek 为每个可用领队比较到友军的合法路线与其他领队的路线下界。已证明的绕行按原生速度提交，确认时重新校验队形。友军失去末模型后，用该次供给台账对应的最后在场坐标作方向参考。该坐标仍绑定到已签名的反应，亡者从棋盘碰撞与接战中移除。
+
+四间原生房共 15 个签名动作，各有独立冷重放。双模型绕障房在 11 个路径点内完成 4 英寸移动，只开放路线比较通过的领队。末模型移除房从实际 Supply 1→0 开启反应，朝最后在场位置移动 5.851 英寸。两房均实际支付 1 PE，保留 Slayer 常规激活，并把行动权交还原席。新增规则原子 0。消费者仍为原生 Supply 损失反应、空间 Move、两条 PLACE 路由和目标 RoA 投影。[新版 Seek 原生回执](evidence/slayer-seek-v3.public.json)
+
+双模型绕障和末模型移除的原生前缀各进入一个 Web 专项房。两席使用原生表单选择友军、路线与支付牌，各新增两个签名动作，付款、落点、激活资格、重连及双席重放一致。[新版 Seek 双席回执](evidence/slayer-seek-web-v3.public.json)
+
+新版 Bloodshard Blink 在三个原生房签名，覆盖自身 Blink、Warp Prism Phase 和两个友军底座挤压落点的 Blink。受限房的随队落点距离下界为 3.180 英寸，规则器接受达到下界的队形，并拒绝额外后退的落点。最终仍由原生棋盘占位及连线校验决定是否合法。三房分别通过冷重放。[新版 PLACE 原生回执](evidence/slayer-placement-v3.public.json)
+
+任意地形、领队路线下界不能区分结果或绕障队形无法达到已证距离时，仍需更完整的几何证明。两条定义的消费者和验证范围见[逐 ID 接线表](../../../coordination/wave4/ability-wiring-progress.json)。

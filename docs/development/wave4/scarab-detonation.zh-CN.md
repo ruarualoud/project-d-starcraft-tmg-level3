@@ -1,5 +1,7 @@
 # Scarab Proximity Detonation 与 Explosive Charge
 
+独立 Web 专项房各从已校验的原生触发签名开始。Phasing Scarab 从敌军结束激活接 Phase Blast，Solarite Scarab 从成功冲锋接 Solarite Blast。两房新增 4／3 个 Web 签名动作，分别完成攻击、防御结算、自身移除与双席恢复重放。两次移除均发生于攻击结算后，且击杀归属不计给对手。[两种 Scarab 触发双席回执](evidence/scarab-trigger-pair-web.public.json)
+
 三种 Scarab 分别绑定六条冻结身份。Proximity Detonation 从突击阶段敌方 Ground 单位结束激活的原生事件触发，2 英寸以模型底座判定。Explosive Charge 读取同一次成功冲锋冻结的目标集合，所有攻击骰只可分给其中一队。两条均在 Assault 用自身近战武器直接攻击。关闭 Close Ranks，保留模型站位。
 
 既有近战消费者承担暴击、Surge、Pierce、INSTANT、防御骰池和伤亡。完整攻击回执落账后移除攻击者，清掉已移除单位的冲锋激活窗口并交回原有行动次序。移除不计作敌方击杀。

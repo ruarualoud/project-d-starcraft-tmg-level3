@@ -9,7 +9,8 @@ import { commitWave3RangedBatchV1, declareWave3EngineeringCoherencyV1 } from './
 import { timingParameters } from './support/wave4-timing-room-v1.mjs';
 import { createOfficialReleaseRosterStateV2 } from '../packages/product-composition/official-release-roster-state-v2.mjs';
 import { projectOfficialHorizontalCoherencyV1 } from '../packages/product-composition/official-characteristic-status-family-adapter-v1.mjs';
-import { OFFICIAL_SEEK_BLOODSHED_ID as definitionId, OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY }
+import { OFFICIAL_SEEK_BLOODSHED_ID as definitionId, OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY,
+  OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY }
   from '../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import { atomicWrite } from './lib/development-context.mjs';
 import { compileNativeActionFormValuesV1, describeNativeActionFormV1 } from '../packages/client-domain/native-action-form-v1.mjs';
@@ -25,39 +26,45 @@ const side=(sideKey,faction,cards,units)=>({sideKey,scaleId:'Standard',mineralBu
   tacticalCardRecordKeys:cards.map(card=>'tactical_cards:'+card),units});
 const results=[];
 const noLossRooms=[];
-const directed=process.argv.includes('--directed-actions');
+const certified=process.argv.includes('--certified-directions');
+const directed=certified||process.argv.includes('--directed-actions');
 const only=process.argv.find(arg=>arg.startsWith('--case='))?.slice(7);
 const unwrap=domain=>{
   while(domain.sourceDomain)domain=domain.sourceDomain;
   return domain;
 };
-const scenarios=directed?[{id:'multi-contact',use:true,multiple:true},{id:'detour',use:true,detour:true}]
+const scenarios=certified?[{id:'multi-contact',use:true,multiple:true},{id:'detour',use:true,detour:true},
+  {id:'multi-detour',use:true,multiple:true,detour:true},{id:'last-model',use:true,lastModel:true}]
+  :directed?[{id:'multi-contact',use:true,multiple:true},{id:'detour',use:true,detour:true}]
   :[{id:'use',use:true},{id:'decline',use:false}];
 const selectedScenarios=scenarios.filter(row=>!only||row.id===only);
 assert.ok(selectedScenarios.length);
-for(const [{id,use,multiple,detour},attempt] of selectedScenarios.flatMap(spec=>[1,2,3,4].map(attempt=>[spec,attempt]))){
+for(const [{id,use,multiple,detour,lastModel},attempt] of selectedScenarios.flatMap(spec=>[1,2,3,4].map(attempt=>[spec,attempt]))){
   if(results.some(row=>row.id===id))continue;
   const {state:roster}=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds:ids,
     reactionDefinitionIds:[definitionId],rangedWeaponDefinitionIds:[weapon],characteristicDefinitionIds:[squadron],
     includeAbilitySourcePhases:true,canonicalResourceTypes:true,
     candidatesBySide:{player1:side('player1','tal_darim',multiple?['forge','forge','forge']:['forge','forge'],
       [unit('slayer','slayer__stalker_',multiple?'large':'small'),
-      unit('friendly','slayer__stalker_','large'),...(detour?[unit('blocker','zealot')]:[])]),
+      unit('friendly','slayer__stalker_',lastModel?'small':'large'),...(detour?[unit('blocker','zealot')]:[])]),
       player2:side('player2','terran_armed_forces',['armory'],[unit('attacker','goliath')])}});
   const state={...roster,board:structuredClone(base.board),engagementScale:base.engagementScale,
     armyBuildingEngagementScale:base.armyBuildingEngagementScale,officialModelGapTransitPolicy:base.officialModelGapTransitPolicy,
     officialMissionRuntimeDescriptor:base.officialMissionRuntimeDescriptor,supplyLossLedger:base.supplyLossLedger,
-    ...(directed?{officialSlayerDirectedActionsPolicy:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY}:{}),
+    ...(directed?{officialSlayerDirectedActionsPolicy:certified
+      ?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY}:{}),
     round:1,phase:'assault',stage:'activation_phases',activeSideKey:'player2',firstPlayerSideKey:'player2',
     phaseFirstActorByRound:{'1:assault':{round:1,phase:'assault',chosenFirstActorSideKey:'player2'}},log:[]};
-  const xs={slayer:10,friendly:multiple?13.5:19,attacker:27,blocker:14};
+  const xs={slayer:10,friendly:multiple&&!detour?13.5:19,attacker:27,blocker:multiple?13:14};
   for(const piece of state.pieces){
     Object.assign(piece,{isOnField:true,isInReserves:false,deploymentStatus:'deployed',leadingModelId:piece.models[0].id});
     for(const [index,model] of piece.models.entries()){
       const across=piece.id==='slayer'||piece.id==='blocker';
+      const inline=multiple&&detour&&piece.id==='slayer';
       Object.assign(model,{isOnField:true,elevation:'ground_level',
-        xInches:xs[piece.id]+(across?0:index*(model.baseWidthInches+0.12)),
-        yInches:12+(across?index*(model.baseWidthInches+0.12):0)});
+        xInches:xs[piece.id]+(inline?-index*(model.baseWidthInches+0.12):across?0:index*(model.baseWidthInches+0.12)),
+        yInches:12+(multiple&&detour&&piece.id==='blocker'?1.4:0)
+          +(across&&!inline?index*(model.baseWidthInches+0.12):0)});
       if(piece.id==='blocker'&&index){
         Object.assign(model,{isOnField:false,isDestroyed:true,remainingWounds:0});
         piece.currentModels=1;
@@ -87,7 +94,8 @@ for(const [{id,use,multiple,detour},attempt] of selectedScenarios.flatMap(spec=>
       noLossRooms.push(roomId);
       continue;
     }
-    assert.deepEqual([shot.event.currentSupplyBefore,shot.event.currentSupplyAfter],[2,1]);
+    assert.deepEqual([shot.event.currentSupplyBefore,shot.event.currentSupplyAfter],lastModel?[1,0]:[2,1]);
+    if(lastModel)assert.equal(shot.after.envelope.state.pieces.find(row=>row.id==='friendly').isDestroyed,true);
     let offered=false;
     for(let step=0;step<4;step++){
       const head=await native.store.loadRoom(roomId),world=head.envelope.state;
@@ -107,6 +115,11 @@ for(const [{id,use,multiple,detour},attempt] of selectedScenarios.flatMap(spec=>
         const loss=raw.constraints.friendlySupplyLosses.find(row=>row.unitId==='friendly');
         chosenMove=directed?loss.seekMoves.find(move=>move.detour===Boolean(detour)):loss.seekMove;
         assert.ok(chosenMove,'SEEK_SELECTED_GEOMETRY_REQUIRED:'+id);
+        if(multiple&&detour){
+          const leaderId=state.pieces.find(row=>row.id==='slayer').models[0].id;
+          assert.ok(loss.seekMoves.every(move=>move.canonicalParameters.leadingModelId===leaderId));
+        }
+        if(lastModel)assert.deepEqual(chosenMove.lastOnFieldModels.map(({xInches,yInches})=>({xInches,yInches})),[{xInches:19,yInches:12}]);
         const compiled=compileNativeActionFormValuesV1(form,{targetUnitId:'friendly',
           ...(directed?{seekBloodshedMoveHash:chosenMove.spatialPlanHash}:{})});
         assert.equal(compiled.complete,true);
@@ -127,8 +140,10 @@ for(const [{id,use,multiple,detour},attempt] of selectedScenarios.flatMap(spec=>
       assert.equal(Math.round(leader.yInches*1000),last.yMilliInches);
       assert.equal(chosenMove.detour,Boolean(detour));
       assert.equal(chosenMove.canonicalParameters.placements.length,multiple?1:0);
-      assert.ok(detour?chosenMove.canonicalParameters.path.length>2:leader.xInches<14);
-      assert.ok(detour?Math.abs(chosenMove.distanceMilliInches-8000)<=1:chosenMove.distanceMilliInches<4000);
+      assert.ok(detour?chosenMove.canonicalParameters.path.length>2:lastModel||leader.xInches<14);
+      if(multiple&&detour)assert.ok(Math.abs(chosenMove.distanceMilliInches-4000)<=1);
+      else if(lastModel)assert.ok(leader.xInches>15&&leader.xInches<19);
+      else assert.ok(detour?Math.abs(chosenMove.distanceMilliInches-8000)<=1:chosenMove.distanceMilliInches<4000);
     }
     assert.equal(slayer.activatedPhases.movement,false);
     assert.equal(slayer.activatedPhases.assault,false);
@@ -157,15 +172,16 @@ for(const [{id,use,multiple,detour},attempt] of selectedScenarios.flatMap(spec=>
     }
     results.push({id,roomId,directoryRef:path.relative(root,caseDirectory),signedActions:journal.length,
       nativeSupplyLoss:true,...(directed?{detour:Boolean(detour),modelsMoved:multiple?2:1,waypoints:chosenMove.canonicalParameters.path.length,
-        distanceMilliInches:chosenMove.distanceMilliInches}
+        distanceMilliInches:chosenMove.distanceMilliInches,
+        ...(lastModel?{destroyedFriendlyReference:{xInches:19,yInches:12}}:{})}
         :{movedInches:use?8:0}),
       psionicEnergyPaid:use?1:0,readOnlyColdReplay:true,stateHash:final.envelope.stateHash});
     console.log(JSON.stringify(results.at(-1)));
   }finally{cold.close();}
 }
 assert.deepEqual(results.map(row=>row.id),selectedScenarios.map(row=>row.id),'Actual supply loss fixtures must settle');
-if(!only)await atomicWrite(path.join(root,'docs/development/wave4/evidence/slayer-seek'+(directed?'-v2':'')+'.public.json'),JSON.stringify({
-  schema:directed?'starcraft_tmg_wave4_slayer_seek_v2':'starcraft_tmg_wave4_slayer_seek_v1',
+if(!only)await atomicWrite(path.join(root,'docs/development/wave4/evidence/slayer-seek'+(certified?'-v3':directed?'-v2':'')+'.public.json'),JSON.stringify({
+  schema:certified?'starcraft_tmg_wave4_slayer_seek_v3':directed?'starcraft_tmg_wave4_slayer_seek_v2':'starcraft_tmg_wave4_slayer_seek_v1',
   status:'passed_scoped',definitionId,results,noLossRooms,...(directed?{}:{singleModelStraightFullSpeedOnly:true}),
   clientFormChoiceVerified:true,fullMatchAdmission:false,modelCalls:0,trainingTruth:false,
 },null,2)+'\n');
