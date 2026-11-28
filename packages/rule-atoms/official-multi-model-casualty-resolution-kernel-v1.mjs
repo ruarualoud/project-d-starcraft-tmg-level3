@@ -75,7 +75,7 @@ function verifyEngagementGraph(graph) {
   return graph;
 }
 
-function targetLedger(piece) {
+function targetLedger(piece, reservePendingDeployment = false) {
   if (!object(piece)
     || !String(piece.id || "")
     || !Array.isArray(piece.models)
@@ -86,7 +86,9 @@ function targetLedger(piece) {
     || Number(piece.currentModels) < 1
     || Number(piece.currentModels) > Number(piece.maxModels)
     || piece.models.length !== Number(piece.maxModels)
-    || piece.isOnField !== true
+    || (reservePendingDeployment
+      ? piece.isOnField !== false || piece.isInReserves !== true || piece.models.some(model => model?.isOnField !== false)
+      : piece.isOnField !== true)
     || piece.isDestroyed === true) {
     fail("MULTI_MODEL_CASUALTY_TARGET_LEDGER_INVALID");
   }
@@ -95,7 +97,7 @@ function targetLedger(piece) {
     "MULTI_MODEL_CASUALTY_TARGET_LEDGER_INVALID",
   );
   const activeModelIds = uniqueSortedStrings(piece.models.filter((model) => (
-    model?.isOnField !== false && model?.isDestroyed !== true
+    (reservePendingDeployment || model?.isOnField !== false) && model?.isDestroyed !== true
   )).map((model) => model.id), "MULTI_MODEL_CASUALTY_TARGET_LEDGER_INVALID");
   const destroyedModelIds = uniqueSortedStrings(
     piece.destroyedModelIds,
@@ -113,6 +115,7 @@ function targetLedger(piece) {
   const body = {
     schema: "starcraft_tmg_official_casualty_target_ledger_v1",
     targetPieceId: piece.id,
+    ...(reservePendingDeployment ? { reservePendingDeployment: true } : {}),
     targetSideKey: String(piece.sideKey || ""),
     maxModels: Number(piece.maxModels),
     currentModels: Number(piece.currentModels),
@@ -294,7 +297,7 @@ function verifyDomain(domain) {
 }
 
 function createDomain(input = {}) {
-  const ledger = targetLedger(input.targetPiece);
+  const ledger = targetLedger(input.targetPiece, input.reservePendingDeployment === true);
   const graph = verifyEngagementGraph(input.engagementGraph);
   const hitPoints = Number(input.targetHitPoints);
   const priorDamageMarker = Number(input.priorDamageMarker);

@@ -121,10 +121,20 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
     }
     return parent;
   }
+  function isReserveTarget(current, parent, target) {
+    return sourceAuthority?.owns(parent) === true
+      && sourceAuthority.reserveTargetUnitIdFor?.(current, parent) === target.id
+      && target.isInReserves === true && target.isOnField === false && !target.isDestroyed;
+  }
+  function targetModels(current, parent, target) {
+    return isReserveTarget(current, parent, target)
+      ? target.models.filter(model => model.isDestroyed !== true)
+      : liveModels(target);
+  }
   function targetContext(current, parent, targetUnitId) {
     const target = current.pieces.find(piece => piece.id === targetUnitId);
     const external = sourceAuthority?.owns(parent) === true;
-    if (!target || !liveModels(target).length || target.sideKey === parent.sideKey && !external) fail('AUTOMATIC_HITS_TARGET_INVALID');
+    if (!target || !targetModels(current, parent, target).length || target.sideKey === parent.sideKey && !external) fail('AUTOMATIC_HITS_TARGET_INVALID');
     const damageSide = (external && sourceAuthority.damageSourceSideKeyFor?.(parent)) || parent.sideKey;
     const damageKind = target.sideKey === damageSide ? 'friendly_special_ability' : 'enemy_special_ability';
     const profile = resolveOfficialEffectiveCombatProfileV1(current, target);
@@ -276,7 +286,13 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
     for (const [index,row] of parent.rows.entries()) {
       const target = current.pieces.find(piece => piece.id === row.targetUnitId);
       const casualty = resumedCasualties?.[index]||casualties[index];
-      applyOfficialSelectedRosterResolvedDamageV1(current, target, row.targetProfile, casualty);
+      const reservePendingDeployment = isReserveTarget(current, parent, target);
+      applyOfficialSelectedRosterResolvedDamageV1(current, target, row.targetProfile, casualty, { reservePendingDeployment });
+      if (reservePendingDeployment && casualty.targetDestroyed) {
+        target.deploymentStatus = 'destroyed';
+        const manifest = current.reserveManifestBySide?.[target.sideKey]?.find(row => row.pieceId === target.id);
+        if (manifest) manifest.deploymentStatus = 'destroyed';
+      }
       const sourceSideKey = parent.sourceSideKey ?? parent.sideKey;
       events.push({ type: parent.directDamage ? 'ability_direct_damage' : 'automatic_hits_damage',
         sideKey: sourceSideKey, pieceId: parent.pieceId,
@@ -373,7 +389,9 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
     row.casualtyDomain = createOfficialCurrentProductCasualtyDomainV1({ state:current,targetPiece: target, targetProfile: row.targetProfile,
       nonLethalStandardDamagePolicy: current.officialNonLethalStandardDamagePolicy,
       incomingDamage: rolled.totalDamage, damagePoolReduction: damagePool,
-      visibleModelIds: liveModels(target).map(model => model.id), engagementGraph: deriveOfficialEngagementGraphV2(current),
+      reservePendingDeployment: isReserveTarget(current, parent, target),
+      visibleModelIds: targetModels(current, parent, target).map(model => model.id),
+      engagementGraph: deriveOfficialEngagementGraphV2(current),
       attackResolutionHash: row.resolution.resolutionHash, rulesRuntimeHash: current.officialMissionRuntimeDescriptor.runtimeHash });
     const ready = { ...parent, stage: 'ready' };
     const result = openNextDamageReaction(current, ready, action, rows, damageTargetIndex + 1)
@@ -454,7 +472,8 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
       return { targetUnitId: target.id, targetProfile, resolution,
         casualtyDomain: createOfficialCurrentProductCasualtyDomainV1({ state:currentInput,targetPiece: target, targetProfile,
           nonLethalStandardDamagePolicy: currentInput.officialNonLethalStandardDamagePolicy,
-          incomingDamage: totalDamage, visibleModelIds: liveModels(target).map(model => model.id),
+          incomingDamage: totalDamage, reservePendingDeployment: isReserveTarget(currentInput, parent, target),
+          visibleModelIds: targetModels(currentInput, parent, target).map(model => model.id),
           engagementGraph: graph, attackResolutionHash: resolution.resolutionHash,
           rulesRuntimeHash: currentInput.officialMissionRuntimeDescriptor.runtimeHash }) };
     });

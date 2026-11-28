@@ -1,0 +1,62 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_deploy_disengage_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+  "results": [
+    {
+      "id": "deploy-survivor",
+      "actionType": "deploy",
+      "roomId": "wave4-fire-wall-deploy-survivor-fire-wall-deploy-disengage-i7ghqT",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-deploy-disengage-i7ghqT/deploy-survivor",
+      "boundaryRevision": 5,
+      "signedActions": 7,
+      "actualDamage": 4,
+      "reservesRetainedDuringDamage": true,
+      "leadingPathCrossing": true,
+      "nonTriggerPreviewVerified": true,
+      "movementResumed": true,
+      "destroyedBeforeDeployment": false,
+      "disengageRestrictionApplied": false,
+      "coldReplay": true,
+      "stateHash": "26051799fb74979e058b96742a578c1312a2aef5b564c8649f4b05465b20b891"
+    },
+    {
+      "id": "deploy-destroyed",
+      "actionType": "deploy",
+      "roomId": "wave4-fire-wall-deploy-destroyed-fire-wall-deploy-disengage-i7ghqT",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-deploy-disengage-i7ghqT/deploy-destroyed",
+      "boundaryRevision": 5,
+      "signedActions": 7,
+      "actualDamage": 3,
+      "reservesRetainedDuringDamage": true,
+      "leadingPathCrossing": true,
+      "nonTriggerPreviewVerified": true,
+      "movementResumed": false,
+      "destroyedBeforeDeployment": true,
+      "disengageRestrictionApplied": false,
+      "coldReplay": true,
+      "stateHash": "833ce026bc5b29ebe7d6ef745d38144dcfba696038c441801d3a8346f2847732"
+    },
+    {
+      "id": "disengage",
+      "actionType": "disengage",
+      "roomId": "wave4-fire-wall-disengage-fire-wall-deploy-disengage-i7ghqT",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-deploy-disengage-i7ghqT/disengage",
+      "boundaryRevision": 5,
+      "signedActions": 7,
+      "actualDamage": 3,
+      "reservesRetainedDuringDamage": false,
+      "leadingPathCrossing": true,
+      "nonTriggerPreviewVerified": true,
+      "movementResumed": true,
+      "destroyedBeforeDeployment": false,
+      "disengageRestrictionApplied": true,
+      "coldReplay": true,
+      "stateHash": "b3a25843ec3737c689c3612539c6cca3a323606406493ebcae704bfa596929e2"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

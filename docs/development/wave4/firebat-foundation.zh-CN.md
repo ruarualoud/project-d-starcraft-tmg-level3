@@ -9,7 +9,7 @@
 | `flame-strike-combat-phase@1` | 数值／武器数据 | 实际近战、敌方反击、伤亡及激活收尾；有／无 Stimpack 两房 |
 | `fire-it-up-assault-phase@1` | 新语义，未完整接线 | 精确来源与逐模型选择组件；尚无 FT 攻击消费者证明 |
 | `need-a-light-combat-phase@1` | 同一新语义的第二消费者 | Builder 真正购买／未购买的选择边界；尚无 FT 近战后继证明 |
-| `incinerator-gauntlets-movement-phase@1` | 新语义，部分接线 | 已验付费摆放、Move／Run 前 HITS 与行动恢复，其他触发入口和冲锋 IMPACT 待接 |
+| `incinerator-gauntlets-movement-phase@1` | 新语义，部分接线 | 已验付费摆放、Move／Run／Charge／Deploy／Disengage 前 HITS 与行动恢复，穿墙冲锋关闭 IMPACT |
 
 `Stimpack` 原通用编译器会把 Firebat 的远程武器误归为 C-14 Rifle。本批按精确 ID、正文、时点和 CP 费用单独绑定 Perdition Flamethrower，仍复用既有付款、非致命伤害、武器修正和清理消费者。没有新增完整游戏原子。
 
@@ -49,4 +49,12 @@ Web 专项从冲锋已掷骰的八个原生签名动作启动。390 px 手机席
 
 独立进程以当前代码只读重放旧火墙摆放和 Move 房，原有 3／9 个签名及末态哈希一致。
 
-Deploy、Disengage、Close Ranks、Set 和同一动作多枚火墙仍待接入。多模型伤亡后的冲锋路径重排及 Terran Charge 的具体组合房仍待验收。
+## Deploy 和 Disengage 的火墙结算
+
+3.265.0 工程配置用同一火墙后继拦截已校验的部署和脱离路径。部署单位在预备队状态下结算 HITS 5 (1)，幸存时再由原生部署写入棋子位置及预备队清单，阵亡时只登记毁损并结束行动。脱离单位留在原位承伤，幸存后由原生脱离完成位移并设置后续攻击限制。
+
+三个原生房共 21 个签名动作并冷重放。Goliath 在部署前分别承受 4 点伤害并入场，或承受 3 点伤害并在场外阵亡。脱离对照承受 3 点伤害后完成原路径。三个房均核对了合法的绕墙路径和非行动席权限。以 3.265.0 代码只读重建旧 Move／Charge 房，20 条原签名及末态哈希一致。[原生路径、结算及重放](evidence/fire-wall-deploy-disengage.public.json)
+
+两个纯本地 Web 专项房分别从四个原生签名动作起步。390 px 手机席用战桌编辑器提交 Deploy 或 Disengage，再依次确认护甲与伤害结算。两房共新增六个签名动作，预览期间状态保持，签名暂停时模型仍在原位或预备队。桌面与手机分别恢复席位并重放。[Web 路径、结算及双席回执](evidence/fire-wall-deploy-disengage-web.public.json)
+
+Close Ranks、Set 和同一动作多枚火墙仍待接入。多模型部署和冲锋的伤亡后重排及 Terran Charge 的组合房仍待验收。

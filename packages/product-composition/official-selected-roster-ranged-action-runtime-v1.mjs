@@ -2967,6 +2967,7 @@ export function createOfficialCurrentProductCasualtyDomainV1(input) {
     engagementGraph: input.engagementGraph,
     attackResolutionHash: input.attackResolutionHash,
     rulesRuntimeHash: input.rulesRuntimeHash,
+    ...(input.reservePendingDeployment === true ? { reservePendingDeployment: true } : {}),
     ...(alreadyAllocatedModelIds.length?{alreadyAllocatedModelIds}:{}),
     ...(input.maximumCasualties !== undefined ? { maximumCasualties: input.maximumCasualties } : {}),
   });
@@ -3600,7 +3601,9 @@ function applyVerifiedRangedChance(stateInput, actionInput, chance, options) {
   return settleOfficialSelectedRosterRangedResolvedChanceV1(state,actionInput,chance,options);
 }
 
-export function applyOfficialSelectedRosterResolvedDamageV1(state, target, targetProfile, casualty) {
+export function applyOfficialSelectedRosterResolvedDamageV1(state, target, targetProfile, casualty, {
+  reservePendingDeployment = false,
+} = {}) {
   const shieldedLifecycle = hasOfficialShieldedLifecyclePolicyV1(state);
   for (const modelId of casualty.casualtyModelIds) {
     const model = target.models.find((entry) => entry.id === modelId);
@@ -3636,7 +3639,7 @@ export function applyOfficialSelectedRosterResolvedDamageV1(state, target, targe
     }
   }
   target.isDestroyed = casualty.targetDestroyed;
-  target.isOnField = !casualty.targetDestroyed;
+  target.isOnField = !casualty.targetDestroyed && !reservePendingDeployment;
   if (casualty.targetDestroyed) target.isInReserves = false;
   const firstRemainingModel = target.models.find((model) => (
     casualty.remainingModelIds.includes(model.id)));

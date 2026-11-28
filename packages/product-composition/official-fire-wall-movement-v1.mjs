@@ -48,10 +48,14 @@ function triggeredWalls(state, actor, plan, route) {
   });
 }
 
-export function createOfficialFireWallMovementRuntimeV1(route, { includeCharge = false } = {}) {
+export function createOfficialFireWallMovementRuntimeV1(route, {
+  includeCharge = false, includeDeployAndDisengage = false,
+} = {}) {
+  const spatialMotionTypes = includeDeployAndDisengage ? [...motionTypes, 'deploy', 'disengage'] : motionTypes;
   const descriptor = { sourceRouteHash: route.routeHash,
-    motionTypes: includeCharge ? [...motionTypes, 'resolve_charge'] : motionTypes,
+    motionTypes: includeCharge ? [...spatialMotionTypes, 'resolve_charge'] : spatialMotionTypes,
     damageBeforeMovement: true, endpointRangeMilliInches: route.endpointRangeMilliInches,
+    ...(includeDeployAndDisengage ? { damageAgainstPendingReserveDeployment: true } : {}),
     ...(includeCharge ? { suppressChargeImpact: route.suppressChargeImpact } : {}) };
   const chargeMotion = (action, kind) => includeCharge && kind === 'melee' && action.actionType === 'resolve_charge';
   function pending(state) {
@@ -69,9 +73,9 @@ export function createOfficialFireWallMovementRuntimeV1(route, { includeCharge =
     return parent?.stage === 'replan' && matchesMovement(action, parent);
   }
   function inspectMotion(state, action, kind) {
-    if (!(kind === 'spatial' && motionTypes.includes(action.actionType)) && !chargeMotion(action, kind)) return null;
+    if (!(kind === 'spatial' && spatialMotionTypes.includes(action.actionType)) && !chargeMotion(action, kind)) return null;
     const geometry = getOfficialDisplacementMovementGeometryV1(action);
-    if (!geometry) return null;
+    if (!geometry || (action.actionType === 'disengage' && geometry.removal?.leadingFailure)) return null;
     const actor = state.pieces.find(piece => piece.id === action.pieceId);
     const triggers = triggeredWalls(state, actor, geometry, route);
     if (!triggers.length) return null;
@@ -111,6 +115,13 @@ export function createOfficialFireWallMovementRuntimeV1(route, { includeCharge =
     sourceBundleHash: route.routeHash, reactionTiming: 'in_activation',
     owns: parent => parent?.definitionId === route.definitionId,
     damageSourceSideKeyFor: parent => parent.sourceSideKey,
+    ...(includeDeployAndDisengage ? {
+      reserveTargetUnitIdFor(state, hits) {
+        const parent = pending(state);
+        return parent?.stage === 'damage' && parent.action.actionType === 'deploy' && parent.movementHash === hits.sourcePlanHash
+          ? parent.action.pieceId : undefined;
+      },
+    } : {}),
     validate(state, hits) {
       const parent = pending(state);
       return parent?.stage === 'damage' && hits.sourcePlanHash === parent.movementHash
@@ -134,7 +145,9 @@ export function createOfficialFireWallMovementRuntimeV1(route, { includeCharge =
       event.type === 'automatic_hits_complete' && event.sourcePlanHash === parent.movementHash)) return result;
     const state = release(result.state);
     const actor = state.pieces.find(piece => piece.id === parent.action.pieceId);
-    const survivors = new Set(actor.models.filter(activeModel).map(model => model.id));
+    const deploying = parent.action.actionType === 'deploy';
+    const survivors = new Set(actor.models
+      .filter(model => deploying ? model.isDestroyed !== true : activeModel(model)).map(model => model.id));
     if (actor.isDestroyed || !survivors.size) return finishDestroyed(result, state, parent, actor);
     const { chargeResolutionPlan, spatialPlan } = parent.action.sourceAction;
     const original = (chargeResolutionPlan || spatialPlan).canonicalParameters;
