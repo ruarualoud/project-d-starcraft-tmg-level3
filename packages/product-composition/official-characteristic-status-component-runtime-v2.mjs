@@ -1,3 +1,5 @@
+import {hasOfficialTerranChargeImpactPolicyV1} from '../rule-atoms/official-terran-charge-impact-grant-v1.mjs';
+import {createOfficialTerranChargeImpactRuntimeV1} from './official-terran-charge-impact-runtime-v1.mjs';
 import {hasOfficialSourceGrantedBurrowPolicyV1} from '../rule-atoms/official-source-granted-burrow-policy-v1.mjs';
 import {createOfficialAddedCardStatusReactionRuntimeV1} from './official-added-card-status-reaction-runtime-v1.mjs';
 import {resumeOfficialConsumePaymentV1} from './official-consume-continuation-v1.mjs';
@@ -540,6 +542,9 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   const sourceGrantedBurrow=hasOfficialSourceGrantedBurrowPolicyV1(spatialState);
   if(sourceGrantedBurrow&&(!addedCardStatusReaction||!spatialState.officialCharacteristicConsumerPolicy?.burrowedCoreActions
     ||!hasOfficialCharacteristicConsumerPolicyV1(spatialState)))throw Error('SOURCE_GRANTED_BURROW_REACTION_CONSUMER_REQUIRED');
+  const terranChargePolicy=hasOfficialTerranChargeImpactPolicyV1(spatialState);
+  const terranChargeRoute=reactionBundle?.routes.find(r=>r.nativeChargeImpactOwner);
+  if(terranChargeRoute&&(!includeMelee||!hasOfficialFaqReactionPolicyV13(spatialState)))throw Error('TERRAN_CHARGE_NATIVE_MELEE_AND_FAQ_REQUIRED');
   const afterChargeRoll = reactionBundle?.routes.some(route => route.nativeChargeDie || route.nativeChargeDistance) === true;
   if (afterChargeRoll && (!includeMelee || !includeReleaseOverseerChargeReaction || !hasOfficialFaqReactionPolicyV13(spatialState))) {
     throw Error('AFTER_CHARGE_ROLL_CONSUMER_REQUIRED');
@@ -675,7 +680,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   const ownsMeleeDamageContinuation = supportDamage || khassarMeleeDamageContinuation || Boolean(releaseZergTargets && instinctiveReaction && zagaraTransfusion);
   const ownsRangedDamageContinuation = supportDamage || khassarRangedDamageContinuation || inheritedRangedHitDebuff
     || Boolean(releaseZergTargets && darkSwarmReaction && zagaraTransfusion);
-  const hasIndependentReleaseOwner = route => Boolean(addedCardStatusReaction&&route.addedCardStatusOwner)
+  const hasIndependentReleaseOwner = route => Boolean(terranChargeRoute&&route.nativeChargeImpactOwner)
+    || Boolean(addedCardStatusReaction&&route.addedCardStatusOwner)
     || hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)&&route.effectKind==='before_casualty_detonation' || releaseZergTargets && (
     route.definitionId === zagaraTransfusion?.definitionId
     || headShotSource && route.effectKind === 'ranged_declaration_keywords'
@@ -1163,7 +1169,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     includeEvadeEligibility: Boolean(farsight) || includeBeforeHitsEvadeReaction,
     includeBeforeEvadeReaction: includeBeforeHitsEvadeReaction,
     consumeDefenceBeforeFollowUp: includeAutomaticHitsDefenceContinuation,
-    independentlyOwnedReactionTriggers: [...(addedCardStatusReaction?['unit_action_ended','unit_activation_ended']:[]),...(beforeCasualty?['before_casualty_batch']:[]),...(photonEntry ? ['reserve_entered_non_entry'] : []), ...(afterChargeRoll ? ['after_charge_roll'] : []), ...(spatialState?.officialReleaseDroneAssaultTiming
+    independentlyOwnedReactionTriggers: [...(terranChargeRoute?['after_successful_charge']:[]),...(addedCardStatusReaction?['unit_action_ended','unit_activation_ended']:[]),...(beforeCasualty?['before_casualty_batch']:[]),...(photonEntry ? ['reserve_entered_non_entry'] : []), ...(afterChargeRoll ? ['after_charge_roll'] : []), ...(spatialState?.officialReleaseDroneAssaultTiming
       && reactionBundle?.routes.some(route => route.chargeDeclarationOwner === 'current_source_v1') ? ['charge_declared'] : []),
       ...((standRoute || rangedDeclaration && (headShotSource||hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)) || includeReleaseBileAssaultOrder && inheritedRangedHitDebuff && targetReactions) ? ['ranged_attack_declared'] : []),
       ...(overwatchSource && (multipleOverwatchSources||hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState)||spatialState.officialTurretActivationEndOwner === 'overwatch_v1'
@@ -1384,6 +1390,12 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
       || precisionChoices?.hasPending(current) || pointDefenseChoices?.pending(current)
       || meleeChoices?.hasPending(current) || hitsChoices?.hasPending(current) || cardRefresh?.pending(current)),
   }) : null;
+  const terranChargeImpact=terranChargeRoute?createOfficialTerranChargeImpactRuntimeV1({reactionBundle,reactionAdapter,
+    hasUnsettledAction:current=>Boolean(current.pendingAction||current.pendingOfficialReactionWindow
+      ||current.pendingOfficialMeleeDamageReaction||current.officialBeforeCasualtyContinuations?.length
+      ||current.pendingCurrentProductRangedSequence||current.pendingCurrentProductRangedCasualtyChoice
+      ||meleeChoices?.hasPending(current)||hitsChoices?.hasPending(current)||precisionChoices?.hasPending(current)
+      ||targetReactions?.pending(current)||overwatch?.pending(current)||cardRefresh?.pending(current))}):null;
   if (spatialState.pendingOfficialAutoTurretOverwatch && !overwatch) throw Error('OVERWATCH_SOURCE_REQUIRED');
   const ravenDeployTurret = unitLifecycleBundle?.routes.find(row => row.definitionId === OFFICIAL_RAVEN_DEPLOY_AUTO_TURRET_DEFINITION_ID);
   if (ravenDeployTurret && (!overwatch || !generatedUnits?.profiles.some(profile => profile.recordKey === 'army_units:auto_turret')
@@ -1600,7 +1612,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   }) : null;
   if(hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState)&&((targetReactions||rangedDeclaration)&&!hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)||overwatch&&!hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState)||(khassarAttacks.length||khassarCharge)&&!hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)))
     throw Error('BEFORE_CASUALTY_DELEGATED_ATTACK_OWNER_NOT_ADMITTED');
-  const version = sourceGrantedBurrow?'3.248.0':addedCardStatusReaction?'3.247.0':indicatorDetectionHiddenLoss?'3.246.0':wave4AddedActiveCards?'3.245.0':talDarimThresholds?'3.244.0':firebatStimpack?'3.243.0':hasOfficialConsumeBeforeCasualtyPolicyV1(spatialState)?'3.242.0':hasOfficialDirectRemovalBeforeCasualtyPolicyV1(spatialState)?'3.241.0':hasOfficialSourceOwnedArmourContextPolicyV1(spatialState)?'3.240.0':includeExternalBeaconEntryObservation?'3.239.0':hasOfficialStormPhotonBeforeCasualtyPolicyV1(spatialState)?'3.238.0':hasOfficialDelayedHitsBeforeCasualtyPolicyV1(spatialState)?'3.237.0':hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)?'3.236.0':hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)?'3.235.0':overwatch?.descriptor.runtimeVersion === '1.2.0' ? '3.234.0' : hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState) ? '3.233.0' : hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState) ? '3.232.0' : includeCorrodeRoundCleanup ? '3.231.0' : corrodeArmour ? '3.230.0' : infestationDamage ? '3.229.0' : hasOfficialExtendedBeforeCasualtyPolicyV1(spatialState) ? '3.228.0' : beforeCasualty ? '3.227.0' : plaguedMunitions ? '3.226.0' : repeatedActivationIdentity ? '3.225.0' : infantryPrecision ? '3.224.0' : stukovInfestation ? '3.223.0' : universalCarrier ? '3.222.0' : includeReleaseMoundAssaultOrder ? '3.221.0' : includeBilePhysicalPlacement && bile ? '3.220.0' : psionicRoundEnd?.scheduledEffects ? '3.219.0' : includeReleaseBileAssaultOrder ? '3.218.0' : releaseZergTargets ? '3.217.0' : includePsionicStormAssaultSameName ? '3.216.0'
+  if(terranChargePolicy&&(!terranChargeImpact||!hasOfficialImpactAllocationPolicyV13(spatialState)))throw Error('TERRAN_CHARGE_IMPACT_ALLOCATION_POLICY_REQUIRED');
+  const version = terranChargePolicy?'3.250.0':terranChargeImpact?'3.249.0':sourceGrantedBurrow?'3.248.0':addedCardStatusReaction?'3.247.0':indicatorDetectionHiddenLoss?'3.246.0':wave4AddedActiveCards?'3.245.0':talDarimThresholds?'3.244.0':firebatStimpack?'3.243.0':hasOfficialConsumeBeforeCasualtyPolicyV1(spatialState)?'3.242.0':hasOfficialDirectRemovalBeforeCasualtyPolicyV1(spatialState)?'3.241.0':hasOfficialSourceOwnedArmourContextPolicyV1(spatialState)?'3.240.0':includeExternalBeaconEntryObservation?'3.239.0':hasOfficialStormPhotonBeforeCasualtyPolicyV1(spatialState)?'3.238.0':hasOfficialDelayedHitsBeforeCasualtyPolicyV1(spatialState)?'3.237.0':hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)?'3.236.0':hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)?'3.235.0':overwatch?.descriptor.runtimeVersion === '1.2.0' ? '3.234.0' : hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState) ? '3.233.0' : hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState) ? '3.232.0' : includeCorrodeRoundCleanup ? '3.231.0' : corrodeArmour ? '3.230.0' : infestationDamage ? '3.229.0' : hasOfficialExtendedBeforeCasualtyPolicyV1(spatialState) ? '3.228.0' : beforeCasualty ? '3.227.0' : plaguedMunitions ? '3.226.0' : repeatedActivationIdentity ? '3.225.0' : infantryPrecision ? '3.224.0' : stukovInfestation ? '3.223.0' : universalCarrier ? '3.222.0' : includeReleaseMoundAssaultOrder ? '3.221.0' : includeBilePhysicalPlacement && bile ? '3.220.0' : psionicRoundEnd?.scheduledEffects ? '3.219.0' : includeReleaseBileAssaultOrder ? '3.218.0' : releaseZergTargets ? '3.217.0' : includePsionicStormAssaultSameName ? '3.216.0'
     : includePsionicStormTokenCleanup ? '3.215.0'
     : includePsionicStormNamedOverlapChoices ? '3.214.0'
     : stormCast ? '3.213.0'
@@ -1692,6 +1705,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
       meleeSidearmConsumerScope: 'source_bound_single_model_defiler_melee_batches' } : {}),
     ...(plagueCoverage ? { plagueCoverageQuery: plagueCoverage.descriptor } : {}),
     rulesVersion: 'official-release-characteristic-status-component-v2', catalogueHash: catalogue.catalogueHash,
+    ...(terranChargePolicy?{terranChargeImpactPolicy:spatialState.officialTerranChargeImpactPolicy}:{}),
+    ...(terranChargeImpact?{terranChargeImpact:terranChargeImpact.descriptor}:{}),
     ...(sourceGrantedBurrow?{sourceGrantedBurrowLifecycle:spatialState.officialSourceGrantedBurrowPolicy}:{}),
     ...(addedCardStatusReaction?{addedCardStatusReaction:addedCardStatusReaction.descriptor}:{}),
     ...(wave4AddedActiveCards?{wave4AddedActiveCardDefinitionIds:wave4AddedCardDefinitionIds}:{}),
@@ -1955,6 +1970,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     return null;
   }
   function enumerate(state, options = {}) {
+    if(terranChargeImpact?.ownsReaction(state))return {...meleeEnumeration(state,reactionAdapter.legalSpace(state,options),'reaction'),releasePhaseControl:'blocked'};
     if(addedCardStatusReaction?.pending(state))return {...meleeEnumeration(state,reactionAdapter.legalSpace(state,options),'reaction'),releasePhaseControl:'blocked'};
     if(corrodeRestoration?.pending(state))return {...meleeEnumeration(state,reactionAdapter.legalSpace(state,options),'reaction'),releasePhaseControl:'blocked'};
     if(beforeCasualty?.pending(state)?.stage==='reaction')return {...meleeEnumeration(state,reactionAdapter.legalSpace(state,options),'reaction'),releasePhaseControl:'blocked'};
@@ -2622,6 +2638,11 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
         ...((spatial || poisonousEssence || seekerPhaseEnd || stormPhaseEnd) ? { sourceRuntimeKind } : {}) };
   }
   function applySource(state, action, options) {
+    if(terranChargeImpact?.ownsReaction(state)){
+      if(action.executorId!==runtimeId||action.executorVersion!==version||action.sourceActionHash!==hash(action.sourceAction)
+        ||action.sourceRuntimeKind!=='reaction')throw Error('TERRAN_CHARGE_REACTION_CHOICE_REQUIRED');
+      return terranChargeImpact.completeReaction(router.dispatch({operation:'apply',adapterId:reactionAdapter.descriptor.adapterId,state,request:{action:action.sourceAction,options}}));
+    }
     if(addedCardStatusReaction?.pending(state)){
       if(action.executorId!==runtimeId||action.executorVersion!==version||action.sourceActionHash!==hash(action.sourceAction)
         ||action.sourceRuntimeKind!=='reaction')throw Error('ADDED_CARD_STATUS_REACTION_CHOICE_REQUIRED');
@@ -3099,7 +3120,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     const completed=photonEntry ? photonEntry.afterTransition(state,dash,action) : dash;
     const withMunitions=plaguedMunitions?plaguedMunitions.afterTransition(state,completed,action):completed;
     const carried=universalCarrier ? universalCarrier.afterTransition(state,withMunitions,action) : withMunitions;
-    return addedCardStatusReaction?addedCardStatusReaction.afterTransition(state,carried,action):carried;
+    const statusCompleted=addedCardStatusReaction?addedCardStatusReaction.afterTransition(state,carried,action):carried;
+    return terranChargeImpact?terranChargeImpact.afterTransition(state,statusCompleted,action):statusCompleted;
   }
   function applyNative(state, action, options) {
     assertRangedContinuationOwner(state, action);
@@ -3552,6 +3574,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     return queryRuntime.query(state, request);
   }
   function lifecycle(state, request) {
+    if(terranChargeImpact?.pending(state))throw Error('TERRAN_CHARGE_CONTINUATION_REQUIRED');
     if (lunge?.pending(state) || lunge?.hasDeferredTrigger(state)) throw Error('LUNGE_REACTION_CHOICE_REQUIRED');
     if (seekerPhaseEnd && (seekerPhaseEnd.pending(state) || seekerPhaseEnd.canStart(state))) {
       throw Error('RAVEN_SEEKER_PHASE_END_CONTINUATION_REQUIRED');
@@ -3591,7 +3614,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     if (rangedDeclaration?.pending(state)) throw Error('RANGED_DECLARATION_ATTACK_CONTINUATION_REQUIRED');
     if (hiddenLossReactions?.pending(state)) throw Error('HIDDEN_LOSS_REACTION_CONTINUATION_REQUIRED');
     if (closeRanksReactions && displacement.pending(state)) throw Error('PSIONIC_DISPLACEMENT_CLOSE_RANKS_CONTINUATION_REQUIRED');
-    if (!addedCardStatusReaction && !wave4AddedActiveCards && !talDarimThresholds && !firebatStimpack && !hasOfficialTemplateBeforeCasualtyPolicyV1(state) && !(corrodeArmour&&includeCorrodeRoundCleanup) && !infantryPrecision && !stukovInfestation && !battlefieldModifierBundle?.routes.some(route=>route.effectKind==='stukov_creep') && !guardianShield && !ourMindsAsOne && !khalasGift && !executorsWill && !forceWallTraversal && !feedback && !farsight && !scourgeQueen && !zagaraBroodmother && !poisonousEssence && !overwatch && !sabotageDronePhaseEnd && !holoRoundEnd && !unitLifecycleAdapter && !bileUpgrades && !psionicRoundEnd && !hiddenLossReactions && !targetedMeleeCritical && !markedTargetFirstWeapon && !vilelingFoundation && !defilerMeleeFoundation && !markerAreas && !coordinatedStrike && !stationaryFirstRanged && !plasmaArmourSource && !alloyArmourSource && !superStimpack && !commandoStimpack && !chargeDeclaration) throw Error('CHARACTERISTIC_UNIT_LIFECYCLE_CONSUMER_REQUIRED');
+    if (!terranChargeImpact && !addedCardStatusReaction && !wave4AddedActiveCards && !talDarimThresholds && !firebatStimpack && !hasOfficialTemplateBeforeCasualtyPolicyV1(state) && !(corrodeArmour&&includeCorrodeRoundCleanup) && !infantryPrecision && !stukovInfestation && !battlefieldModifierBundle?.routes.some(route=>route.effectKind==='stukov_creep') && !guardianShield && !ourMindsAsOne && !khalasGift && !executorsWill && !forceWallTraversal && !feedback && !farsight && !scourgeQueen && !zagaraBroodmother && !poisonousEssence && !overwatch && !sabotageDronePhaseEnd && !holoRoundEnd && !unitLifecycleAdapter && !bileUpgrades && !psionicRoundEnd && !hiddenLossReactions && !targetedMeleeCritical && !markedTargetFirstWeapon && !vilelingFoundation && !defilerMeleeFoundation && !markerAreas && !coordinatedStrike && !stationaryFirstRanged && !plasmaArmourSource && !alloyArmourSource && !superStimpack && !commandoStimpack && !chargeDeclaration) throw Error('CHARACTERISTIC_UNIT_LIFECYCLE_CONSUMER_REQUIRED');
     if (psionicRoundEnd && request.eventKind === 'round_end'
       && (psionicRoundEnd.pending(state) || psionicRoundEnd.hasOutstanding(state))) throw Error('PSIONIC_TRANSFER_ROUND_END_CHOICES_REQUIRED');
     const prepared = psionicRoundEnd && request.eventKind === 'cleanup_and_refresh' ? psionicRoundEnd.cleanup(state) : state;
@@ -3633,7 +3656,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     ...(chargeDeclaration ? { chargeDeclaration } : {}),
     ...(cardRefresh ? { cardRefresh } : {}),
     ...(unitLifecycleAdapter ? { unitLifecycleBundle, unitLifecycleAdapter } : {}),
-    ...(addedCardStatusReaction || wave4AddedActiveCards || talDarimThresholds || firebatStimpack || hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState) || corrodeArmour&&includeCorrodeRoundCleanup || infantryPrecision || stukovInfestation || battlefieldModifierBundle?.routes.some(route=>route.effectKind==='stukov_creep') || releaseZergTargets && darkSwarmLifecycle || guardianShield || ourMindsAsOne || khalasGift || executorsWill || forceWallTraversal || feedback || farsight || scourgeQueen || zagaraBroodmother || poisonousEssence || overwatch || sabotageDronePhaseEnd || holoRoundEnd || unitLifecycleAdapter || bileUpgrades || psionicRoundEnd || hiddenLossReactions || targetedMeleeCritical || markedTargetFirstWeapon || vilelingFoundation || defilerMeleeFoundation || markerAreas || coordinatedStrike || stationaryFirstRanged || plasmaArmourSource || alloyArmourSource || superStimpack || commandoStimpack || chargeDeclaration ? { lifecycle } : {}),
+    ...(terranChargeImpact || addedCardStatusReaction || wave4AddedActiveCards || talDarimThresholds || firebatStimpack || hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState) || corrodeArmour&&includeCorrodeRoundCleanup || infantryPrecision || stukovInfestation || battlefieldModifierBundle?.routes.some(route=>route.effectKind==='stukov_creep') || releaseZergTargets && darkSwarmLifecycle || guardianShield || ourMindsAsOne || khalasGift || executorsWill || forceWallTraversal || feedback || farsight || scourgeQueen || zagaraBroodmother || poisonousEssence || overwatch || sabotageDronePhaseEnd || holoRoundEnd || unitLifecycleAdapter || bileUpgrades || psionicRoundEnd || hiddenLossReactions || targetedMeleeCritical || markedTargetFirstWeapon || vilelingFoundation || defilerMeleeFoundation || markerAreas || coordinatedStrike || stationaryFirstRanged || plasmaArmourSource || alloyArmourSource || superStimpack || commandoStimpack || chargeDeclaration ? { lifecycle } : {}),
     ...(relocationAdapter ? { relocationBundle, relocationAdapter, postPlaceReactions } : {}),
     ...(reactionAdapter ? { reactionBundle, reactionAdapter, router } : {}),
     ...(registeredStorm ? { router, registeredStorm } : {}),

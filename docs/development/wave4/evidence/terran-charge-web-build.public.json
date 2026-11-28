@@ -1,0 +1,37 @@
+{
+  "schema": "starcraft_tmg_wave4_terran_charge_web_build_v1",
+  "status": "passed_local_build",
+  "bundleRef": "build/wave4-web/terran-charge/web-bundle-v3",
+  "entryRef": "build/wave4-web/terran-charge/web-bundle-v3/_expo/static/js/web/entry-8a241d1c95f4a092e6007f72c18a5bf9.js",
+  "byteHash": "77eea3a07e0a4450922c2bcd112632f0101def61906d0b61cba8bcf23c658e26",
+  "bytes": 3833579,
+  "sourceFiles": [
+    {
+      "file": "packages/client-domain/native-action-form-v1.mjs",
+      "byteHash": "02c266cdbba60406885e5472211e3e927dfc84e5d20e10537f9f5e6975122ac7"
+    },
+    {
+      "file": "packages/product-composition/official-selected-roster-attack-allocation-contract-v1.mjs",
+      "byteHash": "55c198939f79136df7536c21743ee5b6904f001e3c600246237bbc28ec6b1888"
+    },
+    {
+      "file": "apps/starcraft-tmg-expo/components/battlefield/native-action-form.tsx",
+      "byteHash": "e128c95e3b2c92b8e58739aac2649020f4af5a44370b10e5f13a4854d7fc1699"
+    },
+    {
+      "file": "packages/client-domain/staged-ranged-preview-v1.mjs",
+      "byteHash": "58e628e13b4e3dfca36241f0fb8727e450069a85dcb3957456584bed77bb5e53"
+    },
+    {
+      "file": "packages/client-domain/staged-melee-preview-v1.mjs",
+      "byteHash": "86a380bca965108b30bd295142109dd2ca8ba7f047861ca676ed44c14b9e54e9"
+    }
+  ],
+  "localExport": true,
+  "offlineBuild": true,
+  "nativeAuthorityChangedByClientProjection": false,
+  "productionPublished": false,
+  "modelCalls": 0,
+  "trainingTruth": false,
+  "roomHtmlReferencesEntry": true
+}

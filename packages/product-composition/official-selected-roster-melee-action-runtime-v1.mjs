@@ -1,3 +1,4 @@
+import {readOfficialTerranChargeImpactGrantV1,hasOfficialTerranChargeImpactPolicyV1} from '../rule-atoms/official-terran-charge-impact-grant-v1.mjs';
 import {stageOfficialBeforeCasualtyContinuationV1} from './official-before-casualty-runtime-v1.mjs';
 import {hasOfficialExtendedBeforeCasualtyPolicyV1} from '../rule-atoms/official-before-casualty-batch-v1.mjs';
 import { officialSecondChargeGrantV1, isOfficialSecondChargeResolutionV1 } from './official-artanis-second-charge-v1.mjs';
@@ -2076,9 +2077,10 @@ export function finishOfficialChargeRollReactionV1(before, transition, adapter, 
   return { ...transition, state, events };
 }
 
-function impactEligibility(state, piece, declaredTargetUnitIds) {
-  const modifiers = projectOfficialMeleeFamilyModifiersV1(
+function impactEligibility(state, piece, declaredTargetUnitIds, grantedProfile = null) {
+  const originalModifiers = projectOfficialMeleeFamilyModifiersV1(
     state.officialMeleeFamilySourceBundle, state, { pieceId: piece.id });
+  const modifiers=grantedProfile?{...originalModifiers,devastatingCharge:grantedProfile}:originalModifiers;
   if (!modifiers.devastatingCharge) return null;
   const allowedTargets = new Set(declaredTargetUnitIds.filter((unitId) => {
     const target = state.pieces.find((entry) => entry.id === unitId);
@@ -2121,6 +2123,53 @@ function impactEligibility(state, piece, declaredTargetUnitIds) {
     targetUnitIds: [...new Set(eligibleImpactModels.flatMap((entry) => (
       entry.eligibleTargetUnitIds)))].sort() };
 }
+function openSharedMandatoryImpact(state,impact,{sideKey,pieceId,chargeResolutionPlanHash,impactHitModifier},events){
+    const profile = impact.modifiers.devastatingCharge;
+    const impactDice = impact.eligibleImpactModels.reduce((sum, entry) => (
+      sum + entry.impactDice), 0);
+    const pendingBody = { schema: OFFICIAL_SELECTED_ROSTER_MELEE_PENDING_SCHEMA,
+      stage: "resolve_mandatory_impact", round: Number(state.round),
+      phase: "assault", sideKey: sideKey, pieceId: pieceId,
+      targetUnitIds: impact.targetUnitIds,
+      eligibleImpactModels: clone(impact.eligibleImpactModels),
+      impactEligibilityGraphHash: impact.graphHash,
+      abilityName: profile.abilityName, impactDice,
+      impactDicePerEligibleModel: profile.impactDicePerEligibleModel,
+      additionalImpactDicePerEligibleModel:
+        impact.modifiers.additionalImpactDicePerEligibleModel,
+      sourceDefinitionId: profile.definitionId,
+      sourceFeatureHash: profile.sourceFeatureHash,
+      baseHitThreshold: profile.hitThreshold,
+      hitRollModifier: impactHitModifier,
+      effectiveHitThreshold: Math.max(2, profile.hitThreshold
+        - impactHitModifier),
+      chargeResolutionPlanHash: chargeResolutionPlanHash,
+      activeChargeModifiersApplied: true,
+      sourceRefreshPerformed: false, trainingTruth: false };
+    state.pendingAction = { ...pendingBody,
+      pendingHash: hashStarcraftTmgContract(pendingBody) };
+    events.push({ type: "impact_triggered_after_successful_charge",
+      sideKey: sideKey, pieceId: pieceId,
+      targetUnitIds: impact.targetUnitIds, impactDice,
+      eligibleImpactModels: clone(impact.eligibleImpactModels),
+      hitThreshold: profile.hitThreshold,
+      pendingHash: state.pendingAction.pendingHash, trainingTruth: false });
+}
+
+export function openOfficialSelectedRosterReactionImpactV1(stateInput){
+  const grant=readOfficialTerranChargeImpactGrantV1(stateInput);
+  if(!grant||stateInput.pendingAction)fail('TERRAN_CHARGE_IMPACT_GRANT_REQUIRED');
+  const state=clone(stateInput),actor=state.pieces.find(p=>p.id===grant.actorPieceId),events=[];
+  const impact=impactEligibility(state,actor,grant.declaredTargetUnitIds,{abilityName:grant.abilityName,
+    definitionId:grant.definitionId,sourceFeatureHash:grant.sourceFeatureHash,
+    impactDicePerEligibleModel:grant.impactDicePerEligibleModel,hitThreshold:grant.hitThreshold});
+  if(impact?.eligibleImpactModels.length){state.activeSideKey=grant.sideKey;
+    openSharedMandatoryImpact(state,impact,{sideKey:grant.sideKey,pieceId:actor.id,
+      chargeResolutionPlanHash:grant.chargeResolutionPlanHash,impactHitModifier:grant.impactHitModifier},events);
+  }else events.push({type:'terran_charge_no_eligible_impact_models',pieceId:actor.id,triggerHash:grant.triggerHash,trainingTruth:false});
+  return{state,events};
+}
+
 // The v2 match runtime reuses this already-established failed-Charge settlement
 // only after its own versioned domain has recomputed and sealed the proof.
 export function applyOfficialSelectedRosterChargeResolutionTransitionV1(
@@ -2145,37 +2194,8 @@ export function applyOfficialSelectedRosterChargeResolutionTransitionV1(
   const impact = plan.outcome === "success" && !isOfficialSecondChargeResolutionV1(stateInput,piece.id)
     ? impactEligibility(state, piece, plan.declaredTargetUnitIds) : null;
   if (impact?.eligibleImpactModels.length > 0) {
-    const profile = impact.modifiers.devastatingCharge;
-    const impactHitModifier = Number(current.chargePlan.impactHitModifier || 0);
-    const impactDice = impact.eligibleImpactModels.reduce((sum, entry) => (
-      sum + entry.impactDice), 0);
-    const pendingBody = { schema: OFFICIAL_SELECTED_ROSTER_MELEE_PENDING_SCHEMA,
-      stage: "resolve_mandatory_impact", round: Number(state.round),
-      phase: "assault", sideKey: action.sideKey, pieceId: action.pieceId,
-      targetUnitIds: impact.targetUnitIds,
-      eligibleImpactModels: clone(impact.eligibleImpactModels),
-      impactEligibilityGraphHash: impact.graphHash,
-      abilityName: profile.abilityName, impactDice,
-      impactDicePerEligibleModel: profile.impactDicePerEligibleModel,
-      additionalImpactDicePerEligibleModel:
-        impact.modifiers.additionalImpactDicePerEligibleModel,
-      sourceDefinitionId: profile.definitionId,
-      sourceFeatureHash: profile.sourceFeatureHash,
-      baseHitThreshold: profile.hitThreshold,
-      hitRollModifier: impactHitModifier,
-      effectiveHitThreshold: Math.max(2, profile.hitThreshold
-        - impactHitModifier),
-      chargeResolutionPlanHash: plan.chargeResolutionPlanHash,
-      activeChargeModifiersApplied: true,
-      sourceRefreshPerformed: false, trainingTruth: false };
-    state.pendingAction = { ...pendingBody,
-      pendingHash: hashStarcraftTmgContract(pendingBody) };
-    events.push({ type: "impact_triggered_after_successful_charge",
-      sideKey: action.sideKey, pieceId: action.pieceId,
-      targetUnitIds: impact.targetUnitIds, impactDice,
-      eligibleImpactModels: clone(impact.eligibleImpactModels),
-      hitThreshold: profile.hitThreshold,
-      pendingHash: state.pendingAction.pendingHash, trainingTruth: false });
+    openSharedMandatoryImpact(state,impact,{sideKey:action.sideKey,pieceId:action.pieceId,
+      chargeResolutionPlanHash:plan.chargeResolutionPlanHash,impactHitModifier:Number(current.chargePlan.impactHitModifier||0)},events);
   } else {
     delete state.pendingAction;
     if (!openOfficialSelectedRosterAfterActionWindowV1(
@@ -2358,7 +2378,8 @@ function settleDamageAction(stateInput, baseState, action, options, kind, resolv
       piece.activatedPhases = { movement: false, assault: false, ...(piece.activatedPhases || {}), combat: true };
     }
   }
-  if (!continuingSidearm) {
+  const reactionImpact=kind==='impact'&&readOfficialTerranChargeImpactGrantV1(state);
+  if (!continuingSidearm&&!reactionImpact) {
     if (!activePiece(piece)||!openOfficialSelectedRosterAfterActionWindowV1(
       state, action.sideKey, piece.id, activationPhase)) {
       if(!activePiece(piece)&&state.selectedRosterActivationWindow?.pieceId===piece.id)delete state.selectedRosterActivationWindow;
@@ -2618,6 +2639,7 @@ export function queryOfficialSelectedRosterMeleeActionV1(input = {}) {
 
 export function createOfficialSelectedRosterMeleeActionRuntimeV1(state, { includeDamageReceivedReaction = false } = {}) {
   const catalogueV2 = verifyRuntimeState(state);
+  const conditionalTerranImpact=hasOfficialTerranChargeImpactPolicyV1(state);
   const routes = state.pieces.flatMap((piece) => {
     const profiles = combatProfiles(state, piece, catalogueV2);
     const tags = new Set([piece.combatTag, ...(piece.combatTags || [])]
@@ -2626,6 +2648,8 @@ export function createOfficialSelectedRosterMeleeActionRuntimeV1(state, { includ
     const impact = projectOfficialMeleeFamilyModifiersV1(
       state.officialMeleeFamilySourceBundle, state, { pieceId: piece.id })
       .devastatingCharge;
+    const cardImpact=conditionalTerranImpact&&tags.has('biological')
+      &&state.cardResources?.[piece.sideKey]?.some(c=>c.officialCardRecordKey==='tactical_cards:barracks__reactor_');
     return [
       ...(ground ? [{ routeId: `${piece.id}:charge`, pieceId: piece.id,
         officialUnitRecordKey: piece.officialUnitRecordKey,
@@ -2642,6 +2666,12 @@ export function createOfficialSelectedRosterMeleeActionRuntimeV1(state, { includ
         executorId: OFFICIAL_SELECTED_ROSTER_MELEE_ACTION_RUNTIME_ID,
         executorVersion: OFFICIAL_SELECTED_ROSTER_MELEE_ACTION_RUNTIME_VERSION,
         ruleAtomIds: fightAtoms(state) })),
+      ...(!impact&&cardImpact?[{routeId:`${piece.id}:impact:terran-charge`,pieceId:piece.id,
+        officialUnitRecordKey:piece.officialUnitRecordKey,actionType:'resolve_impact',phase:'assault',
+        conditionalSourceDefinitionId:state.officialTerranChargeImpactPolicy.definitionId,
+        conditionalGrantRequired:true,routeStatus:'executable_exact',
+        executorId:OFFICIAL_SELECTED_ROSTER_MELEE_ACTION_RUNTIME_ID,executorVersion:OFFICIAL_SELECTED_ROSTER_MELEE_ACTION_RUNTIME_VERSION,
+        ruleAtomIds:[...IMPACT_ATOMS]}]:[]),
       ...(impact ? [{
         routeId: `${piece.id}:impact:devastating-charge`, pieceId: piece.id,
         officialUnitRecordKey: piece.officialUnitRecordKey,

@@ -1,6 +1,6 @@
 // Browser-safe projection of Native submission contracts. No Rules arithmetic,
 // target selection, payment selection, or geometry certification happens here.
-import { describeOfficialSelectedRosterFightParameterFieldsV1 } from '../product-composition/official-selected-roster-attack-allocation-contract-v1.mjs';
+import { describeOfficialSelectedRosterFightParameterFieldsV1,describeOfficialSelectedRosterImpactParameterFieldsV1 } from '../product-composition/official-selected-roster-attack-allocation-contract-v1.mjs';
 import { describeOfficialSelectedRosterChargeParameterFieldsV1, describeOfficialChargeResolutionFieldsV1 } from '../product-composition/official-selected-roster-charge-parameter-contract-v1.mjs';
 import { describeOfficialRelocationParameterFieldsV1 } from '../product-composition/official-relocation-parameter-contract-v1.mjs';
 import { describeOfficialSelectedRosterSpatialParameterFieldsV1 } from '../product-composition/official-selected-roster-spatial-parameter-contract-v1.mjs';
@@ -36,6 +36,7 @@ export function describeNativeActionFormV1(outer, {modelIds = [], tokenIds = []}
     ...(schema.properties || Object.fromEntries(Object.entries(schema)
       .filter(([, value]) => object(value) && (value.type || value.enum || Object.hasOwn(value, 'const'))))),
     ...describeOfficialSelectedRosterFightParameterFieldsV1(domain),
+    ...describeOfficialSelectedRosterImpactParameterFieldsV1(domain),
     ...describeOfficialSelectedRosterChargeParameterFieldsV1(domain),
     ...describeOfficialRelocationParameterFieldsV1(domain),
     ...describeOfficialSelectedRosterSpatialParameterFieldsV1(domain),

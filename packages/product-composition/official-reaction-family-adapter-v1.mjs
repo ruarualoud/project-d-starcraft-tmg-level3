@@ -1,3 +1,5 @@
+import {OFFICIAL_TERRAN_CHARGE_COMPONENTS_V1} from '../source-data/official-terran-charge-source-v1.mjs';
+import {inspectOfficialTerranChargeWitnessV1} from '../rule-atoms/official-terran-charge-impact-grant-v1.mjs';
 import { allowsOfficialInfestationReactionV1 } from '../rule-atoms/official-infestation-restrictions-v1.mjs';
 import {OFFICIAL_CORRODE_ARMOUR_ID,OFFICIAL_CORRODE_ARMOUR_REACTION_COMPONENTS_V1} from '../source-data/official-corrode-armour-source-v1.mjs';
 import {applyOfficialCorrodeArmourDebuffV1,applyOfficialBurrowStatusV1} from './official-characteristic-status-family-adapter-v1.mjs';
@@ -678,6 +680,7 @@ const LEGACY_REVIEWED_REACTION_COMPONENTS_V2 = Object.freeze({
 const REVIEWED_REACTION_COMPONENTS_V2 = Object.freeze({
   ...LEGACY_REVIEWED_REACTION_COMPONENTS_V2,
   ...OFFICIAL_ADDED_STATUS_REACTIONS_V1,
+  ...OFFICIAL_TERRAN_CHARGE_COMPONENTS_V1,
   ...OFFICIAL_DETONATION_REACTION_COMPONENTS_V1,
   ...OFFICIAL_CORRODE_ARMOUR_REACTION_COMPONENTS_V1,
   ...Object.fromEntries(WAVE4_REACTION_REVISIONS.map(({ previousDefinitionId, definitionId, sourceText }) =>
@@ -868,6 +871,7 @@ const REACTION_RECIPIENT_ROLES = Object.freeze({
   infestation_transfer: "source_unit",
   before_casualty_detonation: "source_unit",
   after_ranged_armour_debuff: "trigger_unit",
+  successful_charge_impact:'trigger_unit',
   selected_unit_burrow_toggle:'selected_unit', action_end_infestation_debuff:'selected_unit',
 });
 function reactionRecipient(state, window, route, instance) {
@@ -903,6 +907,12 @@ function routeEligible(state, window, route, instance) {
   const target = targetFor(window, state);
   const attacker = attackerFor(window, state);
   const source = instance.sourcePiece;
+  if(route.nativeChargeImpactOwner){
+    const witness=inspectOfficialTerranChargeWitnessV1(state,window.context.terranChargeWitness);
+    return Boolean(witness&&target?.id===witness.actorPieceId&&target.sideKey===instance.sideKey
+      &&activePiece(target)&&tags(target).has('biological')&&allowsOfficialAbilityUnitRecipientV13(state,target)
+      &&allowsOfficialInfestationReactionV1(state,{sideKey:instance.sideKey,recipientPieceId:target.id,abilityName:route.abilityName}));
+  }
   if(route.addedCardStatusOwner)return resolveOfficialAddedCardReactionTargetsV1(state,window,route,instance.sideKey).length>0;
   const { role: virusRecipientRole, recipient: virusRecipient } = reactionRecipient(state, window, route, instance);
   if (!allowsOfficialInfestationReactionV1(state, { sideKey: instance.sideKey, sourcePieceId: source?.id,
@@ -1652,6 +1662,9 @@ function reactionEffect(route, state, window, action) {
     effect.statusEffectHash = status.statusEffectHash;
     effect.fallenUnitId = window.context.infestationWitness.fallenPiece.id;
     effect.triggerWitnessHash = window.context.infestationWitness.witnessHash;
+  } else if(route.nativeChargeImpactOwner){
+    const witness=inspectOfficialTerranChargeWitnessV1(state,window.context.terranChargeWitness);
+    effect.chargeResolutionPlanHash=witness.chargeResolutionPlanHash;effect.triggerWitnessHash=witness.witnessHash;
   } else if(route.addedCardStatusOwner){
     const selected=piece(state,action.reactionPlan.canonicalParameters.targetUnitId),
       actor=piece(state,window.context.addedCardTrigger.pieceId);

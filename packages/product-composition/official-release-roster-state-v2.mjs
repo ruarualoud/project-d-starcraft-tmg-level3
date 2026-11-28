@@ -1,3 +1,4 @@
+import {OFFICIAL_TERRAN_CHARGE_IMPACT_POLICY_V1} from '../rule-atoms/official-terran-charge-impact-grant-v1.mjs';
 import {OFFICIAL_CHARACTERISTIC_CONSUMER_POLICY_V6} from './official-characteristic-status-family-adapter-v1.mjs';
 import {OFFICIAL_SOURCE_GRANTED_BURROW_POLICY_V1} from '../rule-atoms/official-source-granted-burrow-policy-v1.mjs';
 import { OFFICIAL_ANCESTRAL_WISDOM_DEFINITION_ID } from './official-ancestral-wisdom-payment-v1.mjs';
@@ -435,6 +436,8 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
   if (reactionDefinitionIds !== undefined) {
     state.officialReactionFamilySourceBundle = createOfficialReactionFamilySourceBundleV2({
       catalogue: abilityCatalogue(), definitionIds: reactionDefinitionIds });
+    if(state.officialReactionFamilySourceBundle.definitionIds.includes(OFFICIAL_TERRAN_CHARGE_IMPACT_POLICY_V1.definitionId))
+      state.officialTerranChargeImpactPolicy=structuredClone(OFFICIAL_TERRAN_CHARGE_IMPACT_POLICY_V1);
     if(state.officialReactionFamilySourceBundle.definitionIds.includes(OFFICIAL_SOURCE_GRANTED_BURROW_POLICY_V1.definitionId)){
       if(!includeCharacteristicConsumers||!includeHiddenRangedAndEvade)throw Error('RELEASE_ROSTER_CARD_BURROW_CHARACTERISTIC_CONSUMERS_REQUIRED');
       state.officialSourceGrantedBurrowPolicy=structuredClone(OFFICIAL_SOURCE_GRANTED_BURROW_POLICY_V1);
@@ -447,6 +450,7 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
     }
     if (state.officialReactionFamilySourceBundle.routes.some(route => route.definitionId === OFFICIAL_ANCESTRAL_WISDOM_DEFINITION_ID
       || ['hidden_loss_might', 'fixed_evade_characteristic', 'ranged_declaration_keywords', 'refresh_after_friendly_supply_loss'].includes(route.effectKind)
+      || route.nativeChargeImpactOwner === true || route.addedCardStatusOwner === true
       || route.requiresSharedFriendlyDarkSwarmToken === true
       || route.chargeDeclarationOwner === 'current_source_v1' || route.activationEndOwner === 'current_source_v1')) {
       state.officialFaqReactionPolicy = structuredClone(OFFICIAL_FAQ_REACTION_POLICY_V13);

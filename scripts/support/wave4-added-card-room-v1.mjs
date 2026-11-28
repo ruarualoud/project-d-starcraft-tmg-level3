@@ -13,24 +13,25 @@ export const WAVE4_ADDED_ACTIVE_CARD_SCENES={
   scanner:{definitionId:'card:infested_command_center/scanner-sweep-any@1',card:'infested_command_center',faction:'stukov_s_forces',unit:'hydralisk',family:'battlefield'},
 };
 export const NERAZIM_MIGHT_ID='card:nerazim/might-of-the-nerazim-any@1';
-export function createWave4AddedCardScene(inputs,{kind='heal',actorUnit,indicatorDetection=false,nerazimReaction=false,sceneSpec,enemyUnit,extraReactionIds=[],extraCharacteristicIds=[],companionRelocation,hiddenConsumers=false}={}){
+export function createWave4AddedCardScene(inputs,{kind='heal',actorUnit,indicatorDetection=false,nerazimReaction=false,sceneSpec,enemyUnit,extraReactionIds=[],extraCharacteristicIds=[],companionRelocation,extraTacticalCards=[],extraMeleeModifierIds=[],enemyComposition='small',enemyTacticalCards,includeImpactAllocation=false,hiddenConsumers=false}={}){
   const spec=sceneSpec||WAVE4_ADDED_ACTIVE_CARD_SCENES[kind];if(!spec)throw Error('ADDED_CARD_SCENE_KIND_INVALID');
-  const template=createWave4TurretRoundScene(inputs),ids=[...TAL_DARIM_THRESHOLD_IDS,spec.definitionId,...(nerazimReaction?[NERAZIM_MIGHT_ID]:[]),...extraReactionIds,...extraCharacteristicIds,...(companionRelocation?[companionRelocation.definitionId]:[])],
+  const template=createWave4TurretRoundScene(inputs),ids=[...TAL_DARIM_THRESHOLD_IDS,spec.definitionId,...(nerazimReaction?[NERAZIM_MIGHT_ID]:[]),...extraReactionIds,...extraCharacteristicIds,...extraMeleeModifierIds,...(companionRelocation?[companionRelocation.definitionId]:[])],
     characteristicIds=[...TAL_DARIM_THRESHOLD_IDS,...(spec.family==='characteristic'?[spec.definitionId]:[]),...extraCharacteristicIds],
     unit=(id,key)=>({unitInstanceId:id,recordKey:'army_units:'+key,compositionKind:'small',upgrades:[]}),
     built=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds:ids,characteristicDefinitionIds:characteristicIds,
-      includeTalDarimThresholds:true,includeCharacteristicConsumers:true,includeAbilitySourcePhases:true,canonicalResourceTypes:true,includeMelee:true,
+      includeTalDarimThresholds:true,includeCharacteristicConsumers:true,includeAbilitySourcePhases:true,canonicalResourceTypes:true,includeMelee:true,includeImpactAllocation,
       includeHiddenRangedAndEvade:kind==='scanner'||hiddenConsumers,
       includeIndicatorDetectionHiddenLoss:kind==='scanner'&&indicatorDetection,
       ...((nerazimReaction||spec.family==='reaction'||extraReactionIds.length)?{reactionDefinitionIds:[...(nerazimReaction?[NERAZIM_MIGHT_ID]:[]),...(spec.family==='reaction'?[spec.definitionId]:[]),...extraReactionIds]}:{}),
       ...((spec.family==='relocation'||companionRelocation)?{relocationDefinitionIds:[...(spec.family==='relocation'?[spec.definitionId]:[]),...(companionRelocation?[companionRelocation.definitionId]:[])]}:{}),
       ...(spec.family==='battlefield'?{battlefieldModifierDefinitionIds:[spec.definitionId]}:{}),
+      ...(extraMeleeModifierIds.length?{meleeModifierDefinitionIds:extraMeleeModifierIds}:{}),
       candidatesBySide:{player1:{sideKey:'player1',scaleId:'Standard',mineralBudget:2000,factionRecordKey:'tactical_cards:'+spec.faction,
-        tacticalCardRecordKeys:['tactical_cards:'+spec.card,...(companionRelocation?['tactical_cards:'+companionRelocation.card]:[]),
+        tacticalCardRecordKeys:['tactical_cards:'+spec.card,...extraTacticalCards,...(companionRelocation?['tactical_cards:'+companionRelocation.card]:[]),
           ...(spec.faction==='zerg_swarm'?['tactical_cards:accelerating_creep']:[]),
           ...(spec.faction==='stukov_s_forces'?['tactical_cards:healing_pathogen']:[])],units:[unit('actor',actorUnit||spec.unit)]},
         player2:{sideKey:'player2',scaleId:'Standard',mineralBudget:2000,factionRecordKey:'tactical_cards:'+(nerazimReaction?'nerazim':'terran_armed_forces'),
-          tacticalCardRecordKeys:nerazimReaction?[]:['tactical_cards:armory'],units:[unit('enemy',enemyUnit||(nerazimReaction?'stalker':'goliath'))]}}}),
+          tacticalCardRecordKeys:enemyTacticalCards||(nerazimReaction?[]:['tactical_cards:armory']),units:[{...unit('enemy',enemyUnit||(nerazimReaction?'stalker':'goliath')),compositionKind:enemyComposition}]}}}),
     keys=['round','firstPassSideByPhase','scores','gameOver','terminal','engagementScale','armyBuildingEngagementScale',
       'board','officialModelGapTransitPolicy','officialMissionRuntimeDescriptor','officialMissionSupplyProfile','supplyLossLedger',
       'officialMissionRuntimeState','officialMissionDeploymentDraftDataBundle','officialMissionEffectCatalogue'],
@@ -56,7 +57,7 @@ export function createWave4AddedCardScene(inputs,{kind='heal',actorUnit,indicato
       :{xMilliInches:horizontal?27000:edge==='left'?2000:52000,yMilliInches:horizontal?(edge==='bottom'?2000:34000):18000};
   declareWave3EngineeringCoherencyV1(state,{planIdPrefix:'wave4-added-card-'+kind});
   return{state,kind,coordinate,indicatorDetection,nerazimReaction,definitionId:spec.definitionId,sourceDefinitionIds:ids,characteristicRuntimeDefinitionIds:characteristicIds,
-    roundControl:true,roundDefinitionIds:ids,runtimeOptions:{includeRanged:true,includeMelee:true,includePrecisionChoices:true,
+    roundControl:true,roundDefinitionIds:ids,runtimeOptions:{...(extraMeleeModifierIds.length?{meleeModifierDefinitionIds:extraMeleeModifierIds}:{}),includeRanged:true,includeMelee:true,includePrecisionChoices:true,
       includeArmourChoices:true,includeReleasePhaseControl:true},
     scenario:{kind:'wave4_added_card_'+kind,declaredEngineeringPositions:true,declaredPriorDamage:kind==='heal',declaredPriorHidden:kind==='scanner',
       borrowedGlobalThresholdSourcesWithoutOwningCard:true,fullMatchAdmission:false}};

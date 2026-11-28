@@ -1,0 +1,35 @@
+{
+  "schema": "starcraft_tmg_wave4_terran_charge_cold_v1",
+  "status": "passed_read_only",
+  "results": [
+    {
+      "id": "terran-use",
+      "roomId": "product-wave4-web-terran-use",
+      "stateHash": "c50d0b9ff0f6719d329cdcb9f2066fa73d11851b9d68ca803276f3771b9cc7a5",
+      "originalSignedActions": 6,
+      "newActions": 0,
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": true
+    },
+    {
+      "id": "terran-nova",
+      "roomId": "product-wave4-web-terran-nova",
+      "stateHash": "31fc66b8125452307fffab081c580a933822172f9f5beb3c749baba81aee433b",
+      "originalSignedActions": 10,
+      "newActions": 0,
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": true
+    }
+  ],
+  "newActions": 0,
+  "sourceHeldDefinitions": 39,
+  "newCompleteAtoms": 0,
+  "implementedCumulativeAtoms": 7,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}
