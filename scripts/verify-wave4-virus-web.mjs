@@ -119,9 +119,12 @@ async function operate(page,item,choice,parameterized) {
       ||['added-card','added-status-reaction','terran-charge','reaver-siege','tal-darim-variant','slayer-seek','slayer-placement','fire-wall-placement'].includes(item.flow)&&choice.definitionId===item.definitionId){
       const options=item.flow==='slayer-placement'?{optionalFields:['bloodshardTargetUnitId']}:{},
         freshPlacement=choice.constraints?.placementCostCommitted
-          ?item.sourceParameters.placements.filter(row=>choice.parameterSchema.placements.exactModelIds.includes(row.modelId)):null,
-        parameters=freshPlacement?{...item.sourceParameters,leadingModelId:freshPlacement[0].modelId,placements:freshPlacement}:item.sourceParameters,
-        fields=await fillWave4NativeFormUiV1(form,choice,parameters,before.envelope.state,options),
+          ?item.sourceParameters.placements.filter(row=>(choice.parameterSchema.placements.exactModelIds??choice.parameterSchema.placements.modelIds).includes(row.modelId)):null,
+        parameters=freshPlacement?{...item.sourceParameters,leadingModelId:freshPlacement[0].modelId,placements:freshPlacement}:item.sourceParameters;
+      if(freshPlacement&&(item.nonEntryEdge||item.anchorPieceId)&&!freshPlacement.some(row=>row.modelId===item.sourceParameters.leadingModelId)){
+        freshPlacement[0]={...item.sourceParameters.placements.find(row=>row.modelId===item.sourceParameters.leadingModelId),modelId:parameters.leadingModelId};
+      }
+      const fields=await fillWave4NativeFormUiV1(form,choice,parameters,before.envelope.state,options),
         size=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));
       assert.ok(size.scrollWidth<=size.clientWidth+1,'ADDED_CARD_FORM_HORIZONTAL_OVERFLOW');
       producerFormChecks.push({kind:item.kind,actionType:choice.actionType,viewportWidth:page.viewportSize().width,...size,...fields,nativeIntentOnly:true});
@@ -194,7 +197,11 @@ async function operate(page,item,choice,parameterized) {
       const contract=pending.casualtyDomain.selectionContract,ids=[];
       while(ids.length<contract.casualtyCount){
         const guidance=inspectOfficialMultiModelCasualtySelectionV1({targetPieceId:pending.targetPieceId,selectionContract:contract,casualtyModelIds:ids,complete:false});
-        assert.equal(guidance.valid,true);assert.ok(guidance.legalNextModelIds.length);ids.push(guidance.legalNextModelIds[0]);
+        assert.equal(guidance.valid,true);
+        assert.ok(guidance.legalNextModelIds.length);
+        const desiredCasualty=item.entryFromReserves&&guidance.legalNextModelIds.find(id=>
+          (id===item.sourceParameters.leadingModelId)===Boolean(item.reserveSetReplan));
+        ids.push(desiredCasualty||guidance.legalNextModelIds[0]);
       }
       for(const [index,id]of ids.entries()){
         await form.getByRole('button',{name:'添加移除模型（按顺序）',exact:true}).click();
@@ -433,7 +440,7 @@ try {
             assert.ok(actor.isInReserves);
             assert.equal(held.reserveManifestBySide[actor.sideKey].find(row=>row.pieceId===actor.id).deploymentStatus,
               'in_reserves_awaiting_legal_deploy');
-            assert.equal(held.officialRoundSupplyState.onTableSupplyBySide[actor.sideKey],0);
+            assert.equal(held.officialRoundSupplyState.onTableSupplyBySide[actor.sideKey],state.officialRoundSupplyState.onTableSupplyBySide[actor.sideKey]);
           }
         }
         if(choice.actionType==='disengage')producerUsed=true;
@@ -481,14 +488,16 @@ try {
         }
       }else if(isFireWallSet(item)){
         const state=final.envelope.state,events=await signedEvents(item);
-        const paymentEvents=events.filter(event=>['relocation_resource_paid','ability_source_card_exhausted'].includes(event.type));
+        const sourcePayment=item.protossWarpGate?'tactical_card_exhausted':'ability_source_card_exhausted';
+        const paymentEvents=events.filter(event=>['relocation_resource_paid',sourcePayment].includes(event.type));
         const trigger=events.findIndex(event=>event.type==='fire_wall_triggered_before_movement');
         const damage=events.findIndex(event=>event.type==='automatic_hits_damage'&&event.sourceDefinitionId===item.definitionId);
-        const place=events.findIndex(event=>event.type==='relocation_ability_resolved'&&event.definitionId===item.placementDefinitionId);
+        const placeType=item.protossWarpGate?'non_entry_edge_ground_deployed':'relocation_ability_resolved';
+        const place=events.findIndex(event=>event.type===placeType&&event.definitionId===item.placementDefinitionId);
         assert.ok(trigger>=0&&damage>trigger&&place>damage);
         assert.equal(paymentEvents.length,item.paidWith==='none'?0:1);
         if(paymentEvents.length){
-          assert.equal(paymentEvents[0].type,item.paidWith==='PE'?'relocation_resource_paid':'ability_source_card_exhausted');
+          assert.equal(paymentEvents[0].type,item.paidWith==='PE'?'relocation_resource_paid':sourcePayment);
           assert.ok(events.indexOf(paymentEvents[0])<trigger);
         }
         assert.equal(events[trigger].leadingPathSegment,null);
@@ -499,7 +508,8 @@ try {
           assert.equal(events[place].deploymentResolved,true);
           assert.ok(unit.isOnField&&!unit.isInReserves&&unit.activatedPhases.movement);
           assert.equal(state.reserveManifestBySide[unit.sideKey].find(row=>row.pieceId===unit.id).deploymentStatus,'deployed');
-          assert.equal(state.officialRoundSupplyState.onTableSupplyBySide[unit.sideKey],unit.currentSupply);
+          const allySupply=item.anchorPieceId?state.pieces.find(row=>row.id===item.anchorPieceId).currentSupply:0;
+          assert.equal(state.officialRoundSupplyState.onTableSupplyBySide[unit.sideKey],unit.currentSupply+allySupply);
           assert.equal(state.officialRoundSupplyState.reserveSupplyBySide[unit.sideKey],0);
         }
         if(item.reserveSetReplan){
@@ -866,7 +876,9 @@ try {
         ...(isFireWallSet(item)&&!isFireWallSummon(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           placementDefinitionId:item.placementDefinitionId,paidWith:item.paidWith,paymentCount:item.paidWith==='none'?0:1,
           damageBeforePlacement:true,...(item.entryFromReserves?{reserveManifestAndSupplyVerified:true}: {}),
-          ...(item.reserveSetReplan?{reserveCasualtyReplanVerified:true}: {})}:{}),
+          ...(item.reserveSetReplan?{reserveCasualtyReplanVerified:true}: {}),
+          ...(item.anchorPieceId?{anchorPieceId:item.anchorPieceId,anchorModelId:item.anchorModelId}:{}),
+          ...(item.nonEntryEdge?{nonEntryEdge:item.nonEntryEdge}:{}),...(item.protossWarpGate?{protossWarpGate:true}:{})}:{}),
         ...(['added-card','added-status-reaction','terran-charge','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),fullWeaponSequenceAndActivationVerified:true}:{}),
         ...(process.argv.includes('--readable-casualties')?{readableCasualtyChecks:readableCasualtyChecks.filter(r=>r.kind===item.kind)}:{})});
       await atomicWrite(completedRef,JSON.stringify(results.at(-1),null,2));

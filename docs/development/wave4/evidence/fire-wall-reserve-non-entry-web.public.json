@@ -1,0 +1,209 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-entry-core-web-jzZjJ5",
+  "results": [
+    {
+      "kind": "fire-wall-set-armed-and-ready",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-reserve-set-armed-and-ready-fire-wall-reserve-set-sWiufJ",
+      "sourceStateHash": "66a02328233b5d4f4fe0db8ccd5cbfc31138000d929563467b5de0885d7b67ff",
+      "sourcePrefixReceipts": 5,
+      "trace": [
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "card:barracks__proxy_/armed-and-ready-any@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "94b38a95a15cdf4276de09463489cd9f3a75f5f4305991188312ce906e1cb730"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "5d04cfbd6950efd4d18848584a0d4f287d075b02d3692786e5cd559331268f11"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "90dd69b29c8df127dfc8106d1e62c8e4838abc21926e52d24fb0386e129ade32"
+        },
+        {
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "d416ae23264e0b28dd607c0f7ff6bae8fd9d8096d2a2b7b505399ebbea85e31c"
+        },
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "card:barracks__proxy_/armed-and-ready-any@1",
+          "sideKey": "player2",
+          "stateRevision": 5,
+          "stateHash": "296f6f01c43431ab4aede2dd36966a21cfcad8a979eafaad8c6c0de3461fa9d6"
+        }
+      ],
+      "signedActions": 5,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-set-armed-and-ready",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "leadingModelId",
+            "placements",
+            "edgeSide"
+          ],
+          "modelCount": 6,
+          "nativeIntentOnly": true
+        },
+        {
+          "kind": "fire-wall-set-armed-and-ready",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "leadingModelId",
+            "placements",
+            "edgeSide"
+          ],
+          "modelCount": 4,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "card:barracks__proxy_/armed-and-ready-any@1",
+      "paidWith": "source_card",
+      "paymentCount": 1,
+      "damageBeforePlacement": true,
+      "reserveManifestAndSupplyVerified": true,
+      "nonEntryEdge": "bottom"
+    },
+    {
+      "kind": "fire-wall-set-warp-gate",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-reserve-set-warp-gate-fire-wall-reserve-set-1zOweC",
+      "sourceStateHash": "5467eced3ecbd42648b69791f3a98284447c241f90d10a317c3c3c42756f3518",
+      "sourcePrefixReceipts": 5,
+      "trace": [
+        {
+          "actionType": "resolve_protoss_unique_ability",
+          "definitionId": "card:warp_gate/warp-in-any@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "9782d4878139e8ce24949063f59bcca5483339cfd12dba2f217c5adc03ada77b"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "bb5486ad0023b459e6d7d3ec16e9125ffe696c9800d6c2b1b389f4b0dae18503"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "34c7310161d60449e9c363dcc54cb80c2d69f8d5900c55d70653c9ab1e2fc8b8"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-set-warp-gate",
+          "actionType": "resolve_protoss_unique_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "leadingModelId",
+            "placements",
+            "edgeSide"
+          ],
+          "modelCount": 3,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "card:warp_gate/warp-in-any@1",
+      "paidWith": "source_card",
+      "paymentCount": 1,
+      "damageBeforePlacement": true,
+      "reserveManifestAndSupplyVerified": true,
+      "nonEntryEdge": "bottom",
+      "protossWarpGate": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-set-armed-and-ready",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "leadingModelId",
+        "placements",
+        "edgeSide"
+      ],
+      "modelCount": 6,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "fire-wall-set-armed-and-ready",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "leadingModelId",
+        "placements",
+        "edgeSide"
+      ],
+      "modelCount": 4,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "fire-wall-set-warp-gate",
+      "actionType": "resolve_protoss_unique_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "leadingModelId",
+        "placements",
+        "edgeSide"
+      ],
+      "modelCount": 3,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 8,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

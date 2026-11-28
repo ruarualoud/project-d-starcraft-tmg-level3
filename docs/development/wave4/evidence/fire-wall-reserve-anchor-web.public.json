@@ -1,0 +1,138 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-entry-anchor-web-VoxGZy",
+  "results": [
+    {
+      "kind": "fire-wall-set-friendly-anchor",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-reserve-set-friendly-anchor-fire-wall-reserve-set-Knl4FB",
+      "sourceStateHash": "1057258ec6dce34943097f9764aa0bb4d21f8354ba69ee4e9a3d971b0c2c74bf",
+      "sourcePrefixReceipts": 5,
+      "trace": [
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "unit:raynor_s_raider__marine_/rapid-reinforcements-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "b368576757e3fbce4859102d0d761af3332802e3fe2edfe8066f0b0049f9763e"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "801a0bb94e7dcd7eb16920b35f79368bec886c4c5d85bba335a5961f1e8f8dcc"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "c9511683e98a33386e6cb2fe777f28fab23eaf9c52d609b30160f73f5e8f94e6"
+        },
+        {
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "71cc056fe5f0863ff54d1ea6a263a2d30e2d0e088239b37be99b386b760a1ff9"
+        },
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "unit:raynor_s_raider__marine_/rapid-reinforcements-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 5,
+          "stateHash": "f2db7dcadbcbb44133708cc30b02f49d625800937a03955407a4159d8a9c8461"
+        }
+      ],
+      "signedActions": 5,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-set-friendly-anchor",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "leadingModelId",
+            "placements",
+            "anchorPieceId",
+            "anchorModelId"
+          ],
+          "modelCount": 6,
+          "nativeIntentOnly": true
+        },
+        {
+          "kind": "fire-wall-set-friendly-anchor",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "leadingModelId",
+            "placements",
+            "anchorPieceId",
+            "anchorModelId"
+          ],
+          "modelCount": 5,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "unit:raynor_s_raider__marine_/rapid-reinforcements-movement-phase@1",
+      "paidWith": "none",
+      "paymentCount": 0,
+      "damageBeforePlacement": true,
+      "reserveManifestAndSupplyVerified": true,
+      "anchorPieceId": "anchor",
+      "anchorModelId": "anchor-model-1"
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-set-friendly-anchor",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "leadingModelId",
+        "placements",
+        "anchorPieceId",
+        "anchorModelId"
+      ],
+      "modelCount": 6,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "fire-wall-set-friendly-anchor",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "leadingModelId",
+        "placements",
+        "anchorPieceId",
+        "anchorModelId"
+      ],
+      "modelCount": 5,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 5,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

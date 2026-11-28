@@ -159,7 +159,12 @@
         "docs/development/wave4/evidence/fire-wall-reserve-set-web.public.json",
         "docs/development/wave4/evidence/fire-wall-reserve-replan-web.public.json",
         "docs/development/wave4/evidence/fire-wall-summon.public.json",
-        "docs/development/wave4/evidence/fire-wall-summon-web.public.json"
+        "docs/development/wave4/evidence/fire-wall-summon-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-reserve-entry-variants.public.json",
+        "docs/development/wave4/evidence/fire-wall-reserve-anchor-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-reserve-non-entry-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-reserve-timing-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-reserve-warp-replan-web.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit."
     },
@@ -284,7 +289,7 @@
   },
   "next": [
     "继续 Slayer 任意地形与未达已证下界的队形，补齐剩余几何证明。",
-    "补 Fire Wall 的 RESTORE、友军锚点、非入口边与其余生成单位的 Set，再验多墙触发和多模型伤亡重排。",
+    "补 Fire Wall 的 RESTORE、其他生成单位与多墙触发，再验桌面和部署位移中其余多模型伤亡重排。",
     "继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],

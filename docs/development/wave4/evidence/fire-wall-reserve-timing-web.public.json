@@ -1,0 +1,98 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-entry-timing-web-IBbVGp",
+  "results": [
+    {
+      "kind": "fire-wall-set-timing-push",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-reserve-set-timing-push-fire-wall-reserve-set-O87ehw",
+      "sourceStateHash": "afce783fdf6877d25365438c44e385ca2a088a547b929a74007a8ae53735d7da",
+      "sourcePrefixReceipts": 5,
+      "trace": [
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "card:spawning_pool__six_pool_/timing-push-any@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "25e00fe3bb18dbec1874f9e5e4d9a584652e2802362871364b24e9abc7053dcf"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "54b181029725e9c2a6ca5ee66fbe32e381531d11d494d6474ca82a5813a8896a"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "59b0e11d5c643d9e4909def50cc286c3ed586b7c58eff53052993a5c67b53c26"
+        },
+        {
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "b3395ba830781764db0c7051275c4eb7e5d9e0bf36694342cfaf58c550e526a1"
+        }
+      ],
+      "signedActions": 4,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-set-timing-push",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "leadingModelId",
+            "placements",
+            "edgeSide"
+          ],
+          "modelCount": 12,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "card:spawning_pool__six_pool_/timing-push-any@1",
+      "paidWith": "source_card",
+      "paymentCount": 1,
+      "damageBeforePlacement": true,
+      "reserveManifestAndSupplyVerified": true,
+      "nonEntryEdge": "bottom"
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-set-timing-push",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "leadingModelId",
+        "placements",
+        "edgeSide"
+      ],
+      "modelCount": 12,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 4,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

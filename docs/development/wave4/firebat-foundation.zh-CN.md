@@ -89,4 +89,12 @@ Firebat 付费摆墙后沿原生 Move 离开，Burrow Ambush 继续检查与全�
 
 三间由原生签名前缀生成的 Web 工程房共 12 签。390 px 的召唤表单完成只读预览和明确确认。三种 Scarab 均承伤后落位，并由玩家明确放弃即时 Move。每个房间两席恢复并重放一致。[Web 回执](evidence/fire-wall-summon-web.public.json)
 
-友军锚点、非入口边、RESTORE、其他生成单位的 Set 宿主及多墙触发继续待验收。桌面多模型 Set、普通 Deploy／Charge／Close Ranks 的伤亡重排及 Terran Charge 或位移 token 的组合亦待验收。
+## 己方锚点和非入场边部署
+
+Rapid Reinforcements 的手机表单使用规则器公布的己方锚点单位和存活模型。非入场边包含 Barracks (Proxy) 的 Armed and Ready、Spawning Pool (Six Pool) 的 Timing Push 和 Warp Gate 的 Warp In。Warp Gate 由原生适配器先耗竭来源卡，保留预备队位置，结算火墙后按非入场边和人口限制核对幸存阵形。原领队阵亡时，幸存者换领队并复用同一次卡牌付款。Armed and Ready 与 Timing Push 复用已有的 relocation 部署接线。
+
+六个原生工程房共 51 签并冷重放。验证了 8／10 英寸敌距、预备队清单和桌面人口，并实签正常避开火墙的 Warp Gate 对照。旧 Burrow Ambush 重排和 Phasing Scarab 召唤的 17 条签名冷重放一致。[原生回执](evidence/fire-wall-reserve-entry-variants.public.json)
+
+五间 390 px Web 房共 22 签，覆盖锚点单位与模型选择、非入场边、Timing Push 逐模型伤亡、Warp Gate 换领队和一次用卡。各房两席均恢复、重放一致。[锚点](evidence/fire-wall-reserve-anchor-web.public.json) · [Armed and Ready／Warp Gate](evidence/fire-wall-reserve-non-entry-web.public.json) · [Timing Push](evidence/fire-wall-reserve-timing-web.public.json) · [Warp Gate 换领队](evidence/fire-wall-reserve-warp-replan-web.public.json)
+
+RESTORE、其他生成单位的 Set 宿主及多墙触发继续待验收。桌面多模型 Set、普通 Deploy／Charge／Close Ranks 的伤亡重排及 Terran Charge 或位移 token 的组合亦待验收。

@@ -66,11 +66,13 @@ const specs=process.argv[5]?await read(path.resolve(process.argv[5])):fireWallSu
     id:'fire-wall-summon-'+proof.id,sourceCaseId:proof.id,definitionId:sourceResult.definitionId,
     placementDefinitionId:proof.definitionId,flow:'fire-wall-summon',phoneSide:'player2',expectedChildId:proof.childId,
   })):fireWallSetSource
-  ?sourceResult.results.filter(proof=>proof.placementResumed).map(proof=>({
+  ?sourceResult.results.filter(proof=>proof.placementResumed&&proof.withWall!==false).map(proof=>({
     id:'fire-wall-set-'+proof.id,sourceCaseId:proof.id,definitionId:sourceResult.definitionId,
     placementDefinitionId:proof.definitionId,paidWith:proof.paidWith,flow:'fire-wall-set',phoneSide:'player2',
     ...(proof.entryFromReserves?{entryFromReserves:true}:{}),
     ...(proof.replacementLeaderId?{reserveSetReplan:true}:{}),
+    ...(proof.anchorPieceId?{anchorPieceId:proof.anchorPieceId,anchorModelId:proof.anchorModelId}:{}),
+    ...(proof.nonEntryEdge?{nonEntryEdge:proof.nonEntryEdge}:{}),...(proof.protossWarpGate?{protossWarpGate:true}:{}),
   })):fireWallCloseRanksSource?[
   {id:'fire-wall-close-ranks',sourceCaseId:'survives',definitionId:sourceResult.definitionId,
     flow:'fire-wall-close-ranks',phoneSide:'player2'},
@@ -180,11 +182,11 @@ for(const spec of specs) {
     }else if(fireWallSetSource){
       const receipt=journal[proof.boundaryRevision-1];
       assert.ok(receipt.events.some(event=>event.type==='fire_wall_triggered_before_movement'
-        &&event.relocationDefinitionId===spec.placementDefinitionId));
+        &&(event.relocationDefinitionId??event.protossDefinitionId)===spec.placementDefinitionId));
       let action=receipt.action;
-      while(action&&!action.relocationPlan)action=action.sourceAction;
+      while(action&&!action.relocationPlan&&!action.protossUniquePlan)action=action.sourceAction;
       assert.equal(action?.definitionId,spec.placementDefinitionId);
-      sourceParameters=action.relocationPlan.canonicalParameters;
+      sourceParameters=(action.relocationPlan??action.protossUniquePlan).canonicalParameters;
       fireWallMovingUnitId=action.pieceId;
     }else if(fireWallSummonSource){
       const receipt=journal[proof.boundaryRevision-1];
