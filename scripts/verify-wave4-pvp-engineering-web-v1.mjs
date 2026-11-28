@@ -261,7 +261,7 @@ async function advanceRound(pages,prior){
 
 const onTable=piece=>piece.isOnField&&!piece.isDestroyed;
 const liveModels=piece=>piece.models.filter(model=>model.isOnField!==false&&!model.isDestroyed);
-function forwardMove(state,domain,actor,enemy){
+function forwardMove(state,domain,actor,enemy,{proximity=false}={}){
   if(!actor||!enemy)return null;
   const raw=sourceDomain(domain), delta=raw.constraints.maxDistanceMilliInches;
   if(!Number.isSafeInteger(delta)||delta<=0)return null;
@@ -279,8 +279,14 @@ function forwardMove(state,domain,actor,enemy){
     const target=[...opposing].sort((a,b)=>Math.hypot(a.xInches-leading.xInches,a.yInches-leading.yInches)
       -Math.hypot(b.xInches-leading.xInches,b.yInches-leading.yInches))[0];
     const direction=Math.atan2(target.yInches-leading.yInches,target.xInches-leading.xInches);
-    for(const offset of [0,-0.2,0.2,-0.5,0.5,-0.85,0.85]){
-      for(const fraction of [1,0.75,0.5,0.25]){
+    const offsets=directedAbilities?[0,-0.2,0.2,-0.5,0.5,-0.85,0.85,-1.3,1.3,-1.57,1.57,-2.25,2.25,Math.PI]
+      :[0,-0.2,0.2,-0.5,0.5,-0.85,0.85];
+    const gap=Math.hypot(target.xInches-leading.xInches,target.yInches-leading.yInches)
+      -(target.baseWidthInches+leading.baseWidthInches)/2;
+    const towardsProximity=Math.max(-1,Math.min(1,(gap-1.45)*1000/delta));
+    const fractions=directedAbilities?[1,0.75,0.5,0.25,0.15]:[1,0.75,0.5,0.25];
+    for(const offset of offsets){
+      for(const fraction of proximity&&Math.abs(towardsProximity*delta)>=1?[towardsProximity,...fractions]:fractions){
         const x=Math.round(Math.cos(direction+offset)*delta*fraction), y=Math.round(Math.sin(direction+offset)*delta*fraction);
         const point=model=>({xMilliInches:Math.round(model.xInches*1000)+x,yMilliInches:Math.round(model.yInches*1000)+y,
           elevation:'ground',supportTerrainIds:[]});
@@ -319,7 +325,8 @@ async function advanceMatch(pages,prior){
       }
       return {...proof,finalRound:s.round,winnerSideKey:s.winner??null,terminalReason:s.terminalReason,recoveredBothSeats:true};
     }
-    const side=s.activeSideKey||s.firstPlayerSideKey;
+    const side=s.pendingOfficialScarabDetonation?.stage==='attack'&&s.pendingAction?.stage==='defender_casualty_selection'
+      ?s.pendingAction.defenderSideKey:s.activeSideKey||s.firstPlayerSideKey;
     const {legalSpace}=await roomApi(pages[side],seats[side],id,'legal-space',{});
     const domains=legalSpace.parameterDomains, choices=legalSpace.finiteActions;
     const finiteType=type=>choices.find(row=>row.action.actionType===type);
@@ -337,6 +344,7 @@ async function advanceMatch(pages,prior){
       ||friendly[0];
     const special=directedAbilities?wave4AbilityIntent(s,domains,enemy):null;
     let domain=special?.domain, parameters=special?.parameters, finite;
+    if(!domain)domain=domains.find(row=>row.parameterKind?.includes('pool_choice')||row.parameterKind?.includes('casualty'));
     if(!domain){
       domain=domains.find(row=>row.actionType==='finish_activation');
       if(domain)parameters={};
@@ -354,7 +362,7 @@ async function advanceMatch(pages,prior){
     }
     if(!domain&&s.phase==='assault'){
       const shots=domains.filter(row=>row.actionType==='ranged_attack'&&sourceDomain(row).parameterSchema.targetUnitId?.enum?.length);
-      const shouldWait=directedAbilities&&prior.scale==='Skirmish'&&side==='player1'&&!seekCompleted&&s.round<4;
+      const shouldWait=directedAbilities&&prior.scale==='Skirmish'&&side==='player1'&&!seekCompleted;
       const bloodshardShot=directedAbilities&&side==='player1'&&shots.find(row=>{
         const piece=live.find(unit=>unit.id===row.pieceId);
         return piece?.officialAbilityEffects?.some(effect=>effect.effectKind==='bloodshard_blink_target'
@@ -386,9 +394,13 @@ async function advanceMatch(pages,prior){
     if(!domain&&['movement','assault'].includes(s.phase)&&enemy){
       const kind=s.pendingOfficialSummonedAction||s.phase==='movement'?'move':'run';
       const move=domains.find(row=>row.actionType===kind&&row.pieceId===actor?.id);
-      if(move){parameters=forwardMove(s,move,actor,enemy);if(parameters)domain=move;}
+      if(move){
+        const proximity=directedAbilities&&!!actor?.summonParentPieceId&&(s.log||[]).some(row=>row.events?.some(event=>
+          event.type==='scarab_detonation_source_removed'&&event.definitionId.includes('/explosive-charge-')));
+        parameters=forwardMove(s,move,actor,enemy,{proximity});
+        if(parameters)domain=move;
+      }
     }
-    if(!domain)domain=domains.find(row=>row.parameterKind?.includes('pool_choice')||row.parameterKind?.includes('casualty'));
     if(!domain)finite=finiteType('finish_ranged_attack_sequence')||finiteType('decline_summoned_move')||finiteType('pass')
       ||(directedAbilities?finiteType('pass_reaction_family_window'):null)
       ||choices.find(row=>row.action.actionType==='choose_first_actor'

@@ -3976,9 +3976,14 @@
       "sourceFeatureHash": "0406ae129173bc9fcb0bf1210ba85ff8280c3fd372030acc4f4312d45cc6db40",
       "classification": "new_semantics",
       "nativeSuccessorsVerified": true,
-      "webVerified": false,
+      "webVerified": true,
       "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-detonation.public.json",
+      "webEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json",
       "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-summoned-action-runtime-v1.mjs",
+          "exportName": "createOfficialSummonedActionRuntimeV1"
+        },
         {
           "file": "packages/product-composition/official-scarab-detonation-v1.mjs",
           "exportName": "createOfficialScarabDetonationRuntimeV1"

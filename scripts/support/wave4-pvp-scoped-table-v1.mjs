@@ -49,7 +49,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     officialModelGapTransitPolicy:OFFICIAL_PHYSICAL_GAP_TRANSIT_POLICY_V13});
   return {state,sourceDefinitionIds,characteristicRuntimeDefinitionIds:characteristicDefinitionIds,roundControl:true,
     roundDefinitionIds:sourceDefinitionIds,runtimeOptions:{includeRanged:true,includeMelee:true,includeArmourChoices:true,
-      includePrecisionChoices:true,includeReleasePhaseControl:true},
+      includePrecisionChoices:true,includeReleasePhaseControl:true,
+      ...(directed&&!skirmish?{includeScarabLinkedDefender:true}:{})},
     scenario:{kind:'wave4_pvp_scoped_factory_opening',scale:opening.engagementScale,
       ...(expanded?{abilityScope}:{}),fullMatchAdmission:false}};
 }

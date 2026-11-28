@@ -54,3 +54,5 @@
 两规模的方向规则配置随后各完成 5 个 Web 签名开局动作。桌面与手机席位完成建军、建房、实际部署、地图重连与开局重放，房间的能力定义逐条与原生开局一致。专项能力实战和终局从这两条开局哈希续验。[方向规则配置的 Web 开局](evidence/pvp-engineering-web-directed.public.json)
 
 运行 `--continue-match --from-opening` 可沿方向规则的开局签名进入后续回合。验证脚本经两个浏览器席位的 Web API 使用规则器公布的合法候选、预览和确认。检查点记录 500 分第四轮的双模型 Bloodshard Blink（第 76 个动作，指定 Firebat），以及 2000 分的基础 Scarab／Solarite Scarab 召唤（第 28／52 个动作）。两场都已有实际攻击。该检查点之后继续余下专项操作和终局。[方向规则配置的实战检查点](evidence/pvp-engineering-web-directed-combat.public.json)
+
+500 分房走到第 5 轮终局，比分 1–0，获胜者为玩家一。全房有 131 个签名动作，其中第 84 个动作结算对标记 Firebat 的 Particle Disruptors 攻击并移除三个模型。桌面与手机双席均恢复终局并重放一致。2000 分房的 Explosive Charge 在第 67 个签名动作完成防守方伤亡选择、攻击和 Scarab 自身移除，同一签名序列已独立冷重放至该结算。[500 分终局与 2000 分结算](evidence/pvp-engineering-web-scarab-settlement.public.json)

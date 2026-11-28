@@ -416,7 +416,8 @@
           "docs/development/wave4/evidence/pvp-engineering-web-abilities.public.json",
           "docs/development/wave4/evidence/pvp-engineering-directed-openings.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-directed.public.json",
-          "docs/development/wave4/evidence/pvp-engineering-web-directed-combat.public.json"
+          "docs/development/wave4/evidence/pvp-engineering-web-directed-combat.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json"
         ]
       },
       "liveOutput": {

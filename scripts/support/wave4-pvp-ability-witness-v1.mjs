@@ -109,12 +109,15 @@ function summonPlacement(state,domain,opponent){
   const heading=Math.atan2(toward.yMilliInches-origin.yMilliInches,toward.xMilliInches-origin.xMilliInches);
   const modelId=placement.modelIds[0];
   const adapter=createOfficialUnitLifecycleFamilyAdapterV1(state.officialUnitLifecycleFamilySourceBundle);
-  for(const offset of [0,0.18,-0.18,0.4,-0.4,0.8,-0.8,1.3,-1.3]){
-    const angle=heading+offset;
-    const location={modelId,rotationDegrees:0,...coords(origin.xMilliInches+baseRadius*Math.cos(angle),origin.yMilliInches+baseRadius*Math.sin(angle))};
-    const parameters={activeUnitId:actor.id,paymentCardInstanceIds:raw.parameterSchema.paymentCardInstanceIds.enum[0],
-      parentContactModelId:model.id,placementPlan:{leadingModelId:modelId,placements:[location]}};
-    if(accepts(params=>adapter.preview(state,{domain:raw,parameters:params}),parameters))return parameters;
+  for(let index=0;index<72;index++){
+    const angle=heading+(index%2?1:-1)*Math.ceil(index/2)*Math.PI/36;
+    for(const correction of [0,1,-1]){
+      const radius=baseRadius+correction;
+      const location={modelId,rotationDegrees:0,...coords(origin.xMilliInches+radius*Math.cos(angle),origin.yMilliInches+radius*Math.sin(angle))};
+      const parameters={activeUnitId:actor.id,paymentCardInstanceIds:raw.parameterSchema.paymentCardInstanceIds.enum[0],
+        parentContactModelId:model.id,placementPlan:{leadingModelId:modelId,placements:[location]}};
+      if(accepts(params=>adapter.preview(state,{domain:raw,parameters:params}),parameters))return parameters;
+    }
   }
   return null;
 }
@@ -155,7 +158,7 @@ export function wave4AbilityIntent(state,domains,opponent){
     if(parameters)return {domain:blink,parameters};
   }
   const attackMode=events.some(event=>event.type==='scarab_detonation_source_removed'
-    &&event.definitionId.includes('/proximity-detonation-'))?'charge':'proximity';
+    &&event.definitionId.includes('/explosive-charge-'))?'proximity':'charge';
   const prefer=attackMode==='proximity'?[0,1,2]:[1,2,0];
   const summon=prefer.map(index=>domains.find(domain=>domain.definitionId===OFFICIAL_REAVER_SUMMON_IDS[index])).find(Boolean);
   if(summon&&opponent&&closest(state,live(state,summon.pieceId),opponent)[0].gap<11000){

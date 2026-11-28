@@ -210,6 +210,7 @@ const seal = (body, field) => Object.freeze({ ...body, [field]: hash(body) });
 export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, definitionIds, spatialState, sourceDefinitionIds,
   exclusiveRangedContinuation = false, includeRanged = false, includeTemplateAttacks = false, includePrecisionChoices = false,
   includePointDefenseChoices = false, includeArmourChoices = false, includeMelee = false, includeHits = false,
+  includeScarabLinkedDefender = false,
   includeArmourOrdinals = false, includeArmourReactions = false, includeTargetReactions = false,
   includeTemplateBatchOrder = false, weaponDefinitionIds: requestedWeaponDefinitionIds = [], includeZagaraCommander = false,
   includeTransfusionTemplateOwner = true, includeTransfusionMeleeOwner = true, includeKhassarEligibility = false,
@@ -917,6 +918,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   const spatial = spatialState ? createOfficialSelectedRosterSpatialActionRuntimeV1(spatialState) : null;
   const summonedActions = summonSource ? createOfficialSummonedActionRuntimeV1({ summonDataBundle: summonSource,
     spatialRuntime: spatial, combatEligibilityPolicy: summonedCombatEligibility,
+    continueLinkedScarabResolution: includeScarabLinkedDefender,
     refreshState: next => refreshOfficialReleaseRosterDerivedStateV2({ context, state: next }) }) : null;
   if (spatialState?.officialPsionicDisplacementQueryPolicy && !psionic) throw Error('CHARACTERISTIC_PSIONIC_TRANSFER_PRODUCER_REQUIRED');
   const battlefieldDisplacementSource = spatialState?.officialBattlefieldDisplacementSourceBundle
@@ -965,6 +967,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     && !['3.126.0', '3.127.0', '3.128.0'].includes(context.resources.rulesRuntime?.runtimeVersion));
   const melee = includeMelee ? createOfficialSelectedRosterMeleeActionRuntimeV1(spatialState, {
     includeDamageReceivedReaction: transfusionMelee,
+    ...(includeScarabLinkedDefender && summonedActions ? { casualtyState: summonedActions.meleeCasualtyState } : {}),
   }) : null;
   const meleeSidearm = spatialState ? hasOfficialMeleeSidearmPolicyV1(spatialState) : false;
   if (meleeSidearm && !melee) throw Error('CHARACTERISTIC_MELEE_SIDEARM_CONSUMER_REQUIRED');

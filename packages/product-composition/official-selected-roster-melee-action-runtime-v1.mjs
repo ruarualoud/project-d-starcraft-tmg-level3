@@ -2700,7 +2700,9 @@ export function queryOfficialSelectedRosterMeleeActionV1(input = {}) {
     sourceRefreshPerformed: false, trainingTruth: false }, "queryReceiptHash");
 }
 
-export function createOfficialSelectedRosterMeleeActionRuntimeV1(state, { includeDamageReceivedReaction = false } = {}) {
+export function createOfficialSelectedRosterMeleeActionRuntimeV1(state, {
+  includeDamageReceivedReaction = false, casualtyState = current => current,
+} = {}) {
   const catalogueV2 = verifyRuntimeState(state);
   const conditionalTerranImpact=hasOfficialTerranChargeImpactPolicyV1(state);
   const routes = state.pieces.flatMap((piece) => {
@@ -2799,10 +2801,12 @@ export function createOfficialSelectedRosterMeleeActionRuntimeV1(state, { includ
     }
   }
   return freezeDeep({ descriptor, supportsProfile: key => supportedProfiles.has(key),
-    enumerate: enumerateOfficialSelectedRosterMeleeActionsV1,
-    instantiate: instantiateOfficialSelectedRosterMeleeActionV1,
-    preview: previewOfficialSelectedRosterMeleeActionV1,
-    apply: (current, action, options) => applyOfficialSelectedRosterMeleeActionV1(current, action, options,
+    enumerate: (current, options) => enumerateOfficialSelectedRosterMeleeActionsV1(casualtyState(current), options),
+    instantiate: (current, domain, parameters) =>
+      instantiateOfficialSelectedRosterMeleeActionV1(casualtyState(current), domain, parameters),
+    preview: (current, domain, parameters) =>
+      previewOfficialSelectedRosterMeleeActionV1(casualtyState(current), domain, parameters),
+    apply: (current, action, options) => applyOfficialSelectedRosterMeleeActionV1(casualtyState(current), action, options,
       includeDamageReceivedReaction),
     ...(includeDamageReceivedReaction ? { resumeDamageReaction: resumeMeleeDamageReaction } : {}),
     inspectContext: inspectOfficialSelectedRosterMeleeActionContextV1,
