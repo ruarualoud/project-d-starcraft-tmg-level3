@@ -1,6 +1,6 @@
 # Slayer 的 Bloodshard Blink 与 Seek Bloodshed
 
-两条冻结来源都接到了原生 Room 的选择、预览、确认、结算和冷恢复。两条接线当前均覆盖仅剩一名模型的 Slayer。候选工程底座沿用已记录的 Ø80 mm 估算。
+两条冻结来源都接到了原生 Room 的选择、预览、确认、结算和冷恢复。首轮验收覆盖仅剩一名模型的 Slayer，后续多模型验收记录于下文。候选工程底座沿用已记录的 Ø80 mm 估算。
 
 | 定义 | 复用或新增 | 实际消费者 |
 | --- | --- | --- |
@@ -13,4 +13,6 @@ Seek Bloodshed 以实际 Autocannon 命中造成友军 Supply 由 2 降至 1 来
 
 客户端表单已用原生候选验证。Bloodshard Blink 允许选择敌方目标或留空，两种表单结果都可进入实际 PLACE 实例化。Seek Bloodshed 由表单提交友方目标和规则器给出的支付卡牌，并继续完成签名原生结算。
 
-余项包括多模型最短路线和队形、绕障及不足全速的 Seek Bloodshed、其他 PLACE 宿主，以及浏览器内点击、预览和确认。新增语义仅部分通过，本次计入的完整新增原子数为 0。两条定义的当前消费者和未验范围登记在[逐 ID 接线表](../../../coordination/wave4/ability-wiring-progress.json)。
+新规则版本下，两模型 Slayer 已分别以自己的 Blink 和 Warp Prism 的 Phase 完成实际 PLACE。领队按最近物理底座距离选择，领队落点沿目标方向，随队模型达到与队形及敌军间距相容的距离下界。原生预览拒绝横向领队落点和未靠到下界的随队位置。两间房各签名一次并冷重放。[多模型 PLACE 回执](evidence/slayer-placement-v2.public.json)
+
+余项包括 Seek Bloodshed 的多模型、绕障与不足全速，以及其他可作用于 Slayer 的 PLACE 宿主与浏览器内操作。本次计入的完整新增原子数为 0。两条定义的当前消费者和未验范围登记在[逐 ID 接线表](../../../coordination/wave4/ability-wiring-progress.json)。
