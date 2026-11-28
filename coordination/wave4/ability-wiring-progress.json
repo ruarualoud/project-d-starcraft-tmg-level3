@@ -5630,6 +5630,10 @@
         {
           "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
           "exportName": "instantiateOfficialSelectedRosterMeleeActionV1"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "describeNativeActionFormV1"
         }
       ],
       "evidenceRefs": [
@@ -5638,14 +5642,15 @@
       "remaining": [
         "multi_model_formation",
         "other_place_hosts",
-        "web_player_choice"
+        "web_browser_click_preview_confirm"
       ],
       "sourceCompiled": true,
       "nativeChoiceAndSettlementVerified": true,
       "readOnlyColdReplay": true,
       "allConsumersVerified": false,
       "fullAtomAdmission": false,
-      "fullMatchAdmission": false
+      "fullMatchAdmission": false,
+      "clientFormContractVerified": true
     },
     {
       "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
@@ -5664,6 +5669,10 @@
         {
           "file": "packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs",
           "exportName": "applyOfficialSeekBloodshedMoveV1"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "describeNativeActionFormV1"
         }
       ],
       "evidenceRefs": [
@@ -5673,14 +5682,15 @@
         "multi_model_formation",
         "shortest_detour_or_partial_distance",
         "last_friendly_model_removed",
-        "web_player_choice"
+        "web_browser_click_preview_confirm"
       ],
       "sourceCompiled": true,
       "nativeChoiceAndSettlementVerified": true,
       "readOnlyColdReplay": true,
       "allConsumersVerified": false,
       "fullAtomAdmission": false,
-      "fullMatchAdmission": false
+      "fullMatchAdmission": false,
+      "clientFormContractVerified": true
     }
   ],
   "stukovCombatGate": {

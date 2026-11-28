@@ -11,6 +11,8 @@ import { createOfficialReleaseRosterStateV2 } from '../packages/product-composit
 import { OFFICIAL_BLOODSHARD_BLINK_ID as definitionId, projectOfficialBloodshardBlinkRateV1 }
   from '../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import { atomicWrite } from './lib/development-context.mjs';
+import { createOfficialHumanConfirmedRuntimeV1 } from '../packages/product-composition/official-human-confirmed-runtime-v1.mjs';
+import { compileNativeActionFormValuesV1, describeNativeActionFormV1 } from '../packages/client-domain/native-action-form-v1.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const inputs=await loadWave4ReaverInputs(root,{includeScarabGeometry:true,includeTalDarimVariantGeometry:true});
@@ -152,10 +154,30 @@ try{
   const events=journal.flatMap(row=>row.events), attack=events.find(row=>row.type==='ranged_attack'&&row.pieceId==='slayer');
   assert.equal(attack.stages.hit.thresholdByDieIndex.length,5);
   assert.ok(events.some(row=>row.type==='close_combat_attack'&&row.pieceId==='slayer'&&row.targetId==='marked'));
+  const placementIndex=journal.findIndex(row=>row.events.some(event=>event.type==='bloodshard_blink_target_marked'));
+  assert.ok(placementIndex>=0);
+  const beforePlace=cold.engine.replay({initialEnvelope:saved.initialEnvelope,journal:journal.slice(0,placementIndex)});
+  assert.equal(beforePlace.ok,true);
+  const human=createOfficialHumanConfirmedRuntimeV1(runtime);
+  const placeDomain=human.enumerate(beforePlace.envelope.state,{matchBinding:beforePlace.envelope.matchBinding})
+    .parameterDomains.find(row=>row.definitionId===blink);
+  const form=describeNativeActionFormV1(placeDomain);
+  assert.equal(form.supported,true);
+  assert.deepEqual(form.fields.bloodshardTargetUnitId.enum,['marked','other']);
+  assert.ok(!form.required.includes('bloodshardTargetUnitId'));
+  const modelId=beforePlace.envelope.state.pieces.find(row=>row.id==='slayer').models[0].id;
+  const placement={leadingModelId:modelId,placements:[{modelId,xMilliInches:17000,yMilliInches:12000,rotationDegrees:0}],
+    paymentCardInstanceIds:deepest(placeDomain).parameterSchema.paymentCardInstanceIds.enum[0]};
+  for(const choice of [{}, {bloodshardTargetUnitId:'marked'}]){
+    const compiled=compileNativeActionFormValuesV1(form,{...placement,...choice});
+    assert.equal(compiled.complete,true);
+    assert.equal(compiled.parameters.bloodshardTargetUnitId,choice.bloodshardTargetUnitId);
+    assert.ok(human.instantiate(beforePlace.envelope.state,placeDomain,compiled.parameters).action);
+  }
   const proof={schema:'starcraft_tmg_wave4_slayer_bloodshard_v1',status:'passed_scoped',definitionId,roomId,
     directoryRef:path.relative(root,directory),signedActions:journal.length,stateHash:final.envelope.stateHash,
     exactDirectionAndDeclineVerified:true,markedRangedDice:5,markedMeleeDice:3,unmarkedBonus:0,roundCleanupVerified:true,
-    readOnlyColdReplay:true,singleSurvivingModelOnly:true,fullMatchAdmission:false,modelCalls:0,trainingTruth:false};
+    readOnlyColdReplay:true,clientFormChoiceVerified:true,singleSurvivingModelOnly:true,fullMatchAdmission:false,modelCalls:0,trainingTruth:false};
   await atomicWrite(path.join(root,'docs/development/wave4/evidence/slayer-bloodshard.public.json'),JSON.stringify(proof,null,2)+'\n');
   console.log(JSON.stringify(proof));
 }finally{cold.close();}

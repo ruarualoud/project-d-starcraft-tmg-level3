@@ -11,6 +11,7 @@ import { createOfficialReleaseRosterStateV2 } from '../packages/product-composit
 import { projectOfficialHorizontalCoherencyV1 } from '../packages/product-composition/official-characteristic-status-family-adapter-v1.mjs';
 import { OFFICIAL_SEEK_BLOODSHED_ID as definitionId } from '../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import { atomicWrite } from './lib/development-context.mjs';
+import { compileNativeActionFormValuesV1, describeNativeActionFormV1 } from '../packages/client-domain/native-action-form-v1.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const inputs=await loadWave4ReaverInputs(root,{includeScarabGeometry:true,includeTalDarimVariantGeometry:true});
@@ -80,7 +81,16 @@ for(const [use,attempt] of [true,false].flatMap(use=>[1,2,3,4].map(attempt=>[use
       const selected=use&&seek||menu.parameterDomains.find(row=>row.actionType==='pass_reaction_family_window');
       assert.ok(selected);
       const raw=unwrap(selected);
-      const parameters=selected===seek?{targetUnitId:'friendly',paymentCardInstanceIds:raw.parameterSchema.paymentCardInstanceIds.const}:{};
+      let parameters={};
+      if(selected===seek){
+        const form=describeNativeActionFormV1(selected);
+        assert.equal(form.supported,true);
+        assert.deepEqual(form.fields.targetUnitId.enum,['friendly']);
+        const compiled=compileNativeActionFormValuesV1(form,{targetUnitId:'friendly'});
+        assert.equal(compiled.complete,true);
+        assert.deepEqual(compiled.parameters.paymentCardInstanceIds,raw.parameterSchema.paymentCardInstanceIds.const);
+        parameters=compiled.parameters;
+      }
       await native.commit({roomId,credential:credentials[selected.sideKey],operationKey:'reaction-'+step,
         select:row=>row.domainId===selected.domainId,parameters:()=>parameters});
     }
@@ -121,5 +131,5 @@ for(const [use,attempt] of [true,false].flatMap(use=>[1,2,3,4].map(attempt=>[use
 assert.deepEqual(results.map(row=>row.id),['use','decline'],'Both actual supply loss fixtures must settle');
 await atomicWrite(path.join(root,'docs/development/wave4/evidence/slayer-seek.public.json'),JSON.stringify({
   schema:'starcraft_tmg_wave4_slayer_seek_v1',status:'passed_scoped',definitionId,results,noLossRooms,
-  singleModelStraightFullSpeedOnly:true,fullMatchAdmission:false,modelCalls:0,trainingTruth:false,
+  singleModelStraightFullSpeedOnly:true,clientFormChoiceVerified:true,fullMatchAdmission:false,modelCalls:0,trainingTruth:false,
 },null,2)+'\n');

@@ -12,6 +12,7 @@
   "unmarkedBonus": 0,
   "roundCleanupVerified": true,
   "readOnlyColdReplay": true,
+  "clientFormChoiceVerified": true,
   "singleSurvivingModelOnly": true,
   "fullMatchAdmission": false,
   "modelCalls": 0,
