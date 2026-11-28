@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { verifyOfficialSummonDataBundleV1 } from '../source-data/official-summon-data-bundle-v1.mjs';
+import {OFFICIAL_REAVER_PARENT_CAPACITY_ATOM} from '../source-data/official-reaver-summon-source-v1.mjs';
 import { verifyOfficialSummonedCombatEligibilityPolicyV1 } from '../source-data/official-summoned-combat-eligibility-policy-v1.mjs';
 import { deriveOfficialEngagementGraphV2 } from '../rule-atoms/official-engagement-graph-v2.mjs';
 
@@ -18,7 +19,8 @@ export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatia
     || !spatialRuntime || typeof refreshState !== 'function') fail('SUMMONED_ACTION_CURRENT_CONSUMERS_REQUIRED');
   const definitions = summonDataBundle.currentDeploymentDefinitions;
   if (combatEligibilityPolicy) verifyOfficialSummonedCombatEligibilityPolicyV1(combatEligibilityPolicy);
-  const ruleAtomIds = [...summonDataBundle.ruleClauses.map(row => row.atomId), 'rule-atom:source-authorized-summoned-move-v1'];
+  const ruleAtomIds = [...summonDataBundle.ruleClauses.map(row => row.atomId), 'rule-atom:source-authorized-summoned-move-v1',
+    ...(definitions.some(row => row.parentScopedCapacity === 1) ? [OFFICIAL_REAVER_PARENT_CAPACITY_ATOM] : [])];
   const descriptor = { runtimeId, runtimeVersion: '1.0.0', sourceBundleHash: summonDataBundle.bundleHash,
     ruleAtomIds, immediateMoveOptional: true, linkedActivationAfterParent: true,
     ...(combatEligibilityPolicy ? { combatEligibilityPolicyHash: combatEligibilityPolicy.policyHash,

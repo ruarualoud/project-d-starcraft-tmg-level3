@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {describeNativeActionFormV1} from '../../packages/client-domain/native-action-form-v1.mjs';
 const labels={activeUnitId:'行动单位',targetUnitId:'目标单位',targetPieceId:'目标单位',leadingModelId:'领队模型',modelId:'模型',
+  parentContactModelId:'接触的父单位模型',placementPlan:'召唤落点',
   paymentCardInstanceIds:'支付卡牌',choice:'能力选项',placements:'模型最终站位',path:'领队路径',coordinate:'位置',
   xMilliInches:'横向位置（英寸）',yMilliInches:'纵向位置（英寸）',rotationDegrees:'朝向（度）',elevation:'高度层',supportTerrainIds:'支撑地形',
   allocations:'攻击骰分配',dice:'骰子数量',

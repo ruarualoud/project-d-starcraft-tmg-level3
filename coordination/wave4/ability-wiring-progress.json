@@ -9,7 +9,7 @@
     "records": 38,
     "requiredNewAtoms": 18,
     "withdrawnOnlyCandidateAtoms": 3,
-    "implementedNewGameAtoms": 7
+    "implementedNewGameAtoms": 8
   },
   "sourceCompilation": {
     "exactReactionRevisions": 11,
@@ -275,7 +275,7 @@
     }
   ],
   "next": [
-    "继续 Reaver／Scarab 的父子容量、使用记录、可选移动和触发后继，核对生成单位底座来源。",
+    "接 Scarab 的 Timed Life、近战触发自移除，以及 Reaver 的 Microfactory、Siege Triangulation 和 Shuttle。",
     "接 Slayer、Tal’darim Pylon、Firebat 模板与其余实际消费者。",
     "按 Wave3 流程验整版发布选择、Builder、房间、媒体和 500／2000 分 Web 双席。"
   ],
@@ -311,7 +311,7 @@
     "newUnitAndFactionEndToEnd": false,
     "builderAndLobbyReleaseSelection": "scoped_stukov_hostile_and_turret_combat_verified_full_release_and_lobby_pending",
     "requiredNewGameAtoms": 18,
-    "implementedNewGameAtoms": 7,
+    "implementedNewGameAtoms": 8,
     "sourceHeldDefinitions": 39,
     "fullWave4MatchAdmission": false,
     "creepBuilderDefinitions": 3,
@@ -3092,6 +3092,200 @@
       ],
       "fullMatchAdmission": false,
       "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:reaver/limited-artificial-intelligence-any-phase@1",
+      "sourceFeatureHash": "a845e7e4371ef3c2078515093e5eb181846f9f4d0960b5f2976e51a8ff5e0be8",
+      "classification": "new_semantics",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-summon.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-reaver-summon-source-v1.mjs",
+          "exportName": "compileOfficialReaverSummonDeploymentV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-summon-rules-kernel-v1.mjs",
+          "exportName": "assertOfficialParentScopedSummonCapacityV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-summon-rules-kernel-v1.mjs",
+          "exportName": "resolveOfficialSummonDeploymentV1"
+        },
+        {
+          "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+          "exportName": "createOfficialUnitLifecycleFamilyAdapterV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": [
+        "rule-atom:wave4/parent-scoped-summon-capacity@1"
+      ]
+    },
+    {
+      "definitionId": "unit:reaver/scarab-movement-phase@1",
+      "sourceFeatureHash": "c137873ccd827a745734816a3095602167308f7de110842899727140be87939f",
+      "classification": "new_semantics",
+      "nativeSuccessorsVerified": true,
+      "webVerified": true,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-summon.public.json",
+      "webEvidenceRef": "docs/development/wave4/evidence/reaver-summon-web.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-reaver-summon-source-v1.mjs",
+          "exportName": "compileOfficialReaverSummonDeploymentV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-summon-rules-kernel-v1.mjs",
+          "exportName": "assertOfficialParentScopedSummonCapacityV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-summon-rules-kernel-v1.mjs",
+          "exportName": "resolveOfficialSummonDeploymentV1"
+        },
+        {
+          "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+          "exportName": "createOfficialUnitLifecycleFamilyAdapterV1"
+        },
+        {
+          "file": "packages/product-composition/official-release-roster-state-v2.mjs",
+          "exportName": "createOfficialReleaseRosterStateV2"
+        },
+        {
+          "file": "packages/product-composition/official-summoned-action-runtime-v1.mjs",
+          "exportName": "createOfficialSummonedActionRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-summon-placement-parameter-contract-v1.mjs",
+          "exportName": "describeOfficialSummonPlacementParameterFieldsV1"
+        },
+        {
+          "file": "packages/product-composition/official-summon-placement-parameter-contract-v1.mjs",
+          "exportName": "describeOfficialSummonedMoveParameterFieldsV1"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "describeNativeActionFormV1"
+        },
+        {
+          "file": "apps/starcraft-tmg-expo/components/battlefield/native-action-form.tsx",
+          "exportName": "NativeActionForm"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": [
+        "rule-atom:wave4/summoned-child-action-continuation@1"
+      ]
+    },
+    {
+      "definitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+      "sourceFeatureHash": "ab42ffe53dc2af65cee14c6259f7a5a1078112244154e75b57ff1abde146298d",
+      "classification": "new_semantics",
+      "nativeSuccessorsVerified": true,
+      "webVerified": true,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-summon.public.json",
+      "webEvidenceRef": "docs/development/wave4/evidence/reaver-summon-web.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-reaver-summon-source-v1.mjs",
+          "exportName": "compileOfficialReaverSummonDeploymentV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-summon-rules-kernel-v1.mjs",
+          "exportName": "assertOfficialParentScopedSummonCapacityV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-summon-rules-kernel-v1.mjs",
+          "exportName": "resolveOfficialSummonDeploymentV1"
+        },
+        {
+          "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+          "exportName": "createOfficialUnitLifecycleFamilyAdapterV1"
+        },
+        {
+          "file": "packages/product-composition/official-release-roster-state-v2.mjs",
+          "exportName": "createOfficialReleaseRosterStateV2"
+        },
+        {
+          "file": "packages/product-composition/official-summoned-action-runtime-v1.mjs",
+          "exportName": "createOfficialSummonedActionRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-summon-placement-parameter-contract-v1.mjs",
+          "exportName": "describeOfficialSummonPlacementParameterFieldsV1"
+        },
+        {
+          "file": "packages/product-composition/official-summon-placement-parameter-contract-v1.mjs",
+          "exportName": "describeOfficialSummonedMoveParameterFieldsV1"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "describeNativeActionFormV1"
+        },
+        {
+          "file": "apps/starcraft-tmg-expo/components/battlefield/native-action-form.tsx",
+          "exportName": "NativeActionForm"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": [
+        "rule-atom:wave4/summoned-child-action-continuation@1"
+      ]
+    },
+    {
+      "definitionId": "unit:reaver/phasing-scarab-movement-phase@1",
+      "sourceFeatureHash": "209aa4a4b86fcff7be4591df3eb9c84da70e25711f3a51d74484f99f3b411d3a",
+      "classification": "new_semantics",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-summon.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-reaver-summon-source-v1.mjs",
+          "exportName": "compileOfficialReaverSummonDeploymentV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-summon-rules-kernel-v1.mjs",
+          "exportName": "assertOfficialParentScopedSummonCapacityV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-summon-rules-kernel-v1.mjs",
+          "exportName": "resolveOfficialSummonDeploymentV1"
+        },
+        {
+          "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+          "exportName": "createOfficialUnitLifecycleFamilyAdapterV1"
+        },
+        {
+          "file": "packages/product-composition/official-release-roster-state-v2.mjs",
+          "exportName": "createOfficialReleaseRosterStateV2"
+        },
+        {
+          "file": "packages/product-composition/official-summoned-action-runtime-v1.mjs",
+          "exportName": "createOfficialSummonedActionRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-summon-placement-parameter-contract-v1.mjs",
+          "exportName": "describeOfficialSummonPlacementParameterFieldsV1"
+        },
+        {
+          "file": "packages/product-composition/official-summon-placement-parameter-contract-v1.mjs",
+          "exportName": "describeOfficialSummonedMoveParameterFieldsV1"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "describeNativeActionFormV1"
+        },
+        {
+          "file": "apps/starcraft-tmg-expo/components/battlefield/native-action-form.tsx",
+          "exportName": "NativeActionForm"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": [
+        "rule-atom:wave4/summoned-child-action-continuation@1"
+      ]
     }
   ],
   "executionStatus": "added_card_status_reactions_Native_Web_scoped_passed_Terran_Charge_units_complete_release_pending",
@@ -3484,6 +3678,36 @@
         "docs/development/wave4/evidence/tal-darim-threshold-native-cold.public.json",
         "docs/development/wave4/evidence/tal-darim-threshold-consumers.public.json",
         "docs/development/wave4/evidence/tal-darim-threshold-harness.public.json"
+      ],
+      "fullMatchAdmission": false
+    },
+    {
+      "atomId": "rule-atom:wave4/parent-scoped-summon-capacity@1",
+      "status": "implemented_scoped_native_verified",
+      "definitionIds": [
+        "unit:reaver/limited-artificial-intelligence-any-phase@1"
+      ],
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-reaver-summon-source-v1.mjs",
+          "exportName": "compileOfficialReaverSummonDeploymentV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-summon-rules-kernel-v1.mjs",
+          "exportName": "assertOfficialParentScopedSummonCapacityV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-summon-rules-kernel-v1.mjs",
+          "exportName": "resolveOfficialSummonDeploymentV1"
+        },
+        {
+          "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+          "exportName": "createOfficialUnitLifecycleFamilyAdapterV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/reaver-summon.public.json",
+        "docs/development/wave4/evidence/reaver-summon-cold.public.json"
       ],
       "fullMatchAdmission": false
     }
@@ -4590,8 +4814,8 @@
     "requiredAtoms": 18,
     "requiredByNonHeldRecords": 16,
     "heldRecordOnlyAtoms": 2,
-    "implementedCumulativeAtoms": 7,
-    "remainingNonHeldAtoms": 9,
+    "implementedCumulativeAtoms": 8,
+    "remainingNonHeldAtoms": 8,
     "sourceHeldDefinitions": 39,
     "thresholdEvidenceRef": "docs/development/wave4/evidence/tal-darim-threshold-consumers.public.json"
   },
@@ -5559,6 +5783,90 @@
       {
         "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
         "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
+      }
+    ],
+    "fullMatchAdmission": false
+  },
+  "reaverSummonGate": {
+    "status": "passed_scoped",
+    "definitionIds": [
+      "unit:reaver/limited-artificial-intelligence-any-phase@1",
+      "unit:reaver/scarab-movement-phase@1",
+      "unit:reaver/solarite-scarab-movement-phase@1",
+      "unit:reaver/phasing-scarab-movement-phase@1"
+    ],
+    "newCompleteAtoms": 1,
+    "implementedCumulativeAtoms": 8,
+    "partialAtom": {
+      "atomId": "rule-atom:wave4/summoned-child-action-continuation@1",
+      "verifiedDefinitionIds": [
+        "unit:reaver/scarab-movement-phase@1",
+        "unit:reaver/solarite-scarab-movement-phase@1",
+        "unit:reaver/phasing-scarab-movement-phase@1"
+      ],
+      "pendingDefinitionIds": [
+        "unit:reaver/siege-triangulation-assault-phase@1"
+      ]
+    },
+    "nativeSignedActions": 12,
+    "webSignedActions": 6,
+    "nativeRooms": 3,
+    "webRooms": 2,
+    "coldRooms": 7,
+    "coldActions": 71,
+    "rootRuntimeVersion": "3.252.0",
+    "mainBuilderRecordCount": 102,
+    "engineeringCandidateSourceRecordCount": 106,
+    "engineeringScarabRoundDiameterMillimetres": 50,
+    "generatedOnlyRecordKeys": [
+      "army_units:phasing_scarab",
+      "army_units:scarab",
+      "army_units:solarite_scarab"
+    ],
+    "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-summon.public.json",
+    "webEvidenceRef": "docs/development/wave4/evidence/reaver-summon-web.public.json",
+    "coldEvidenceRef": "docs/development/wave4/evidence/reaver-summon-cold.public.json",
+    "reportRef": "docs/development/wave4/reaver-summon-wiring.zh-CN.md",
+    "consumerRefs": [
+      {
+        "file": "packages/source-data/official-reaver-summon-source-v1.mjs",
+        "exportName": "compileOfficialReaverSummonDeploymentV1"
+      },
+      {
+        "file": "packages/rule-atoms/official-summon-rules-kernel-v1.mjs",
+        "exportName": "assertOfficialParentScopedSummonCapacityV1"
+      },
+      {
+        "file": "packages/rule-atoms/official-summon-rules-kernel-v1.mjs",
+        "exportName": "resolveOfficialSummonDeploymentV1"
+      },
+      {
+        "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+        "exportName": "createOfficialUnitLifecycleFamilyAdapterV1"
+      },
+      {
+        "file": "packages/product-composition/official-release-roster-state-v2.mjs",
+        "exportName": "createOfficialReleaseRosterStateV2"
+      },
+      {
+        "file": "packages/product-composition/official-summoned-action-runtime-v1.mjs",
+        "exportName": "createOfficialSummonedActionRuntimeV1"
+      },
+      {
+        "file": "packages/product-composition/official-summon-placement-parameter-contract-v1.mjs",
+        "exportName": "describeOfficialSummonPlacementParameterFieldsV1"
+      },
+      {
+        "file": "packages/product-composition/official-summon-placement-parameter-contract-v1.mjs",
+        "exportName": "describeOfficialSummonedMoveParameterFieldsV1"
+      },
+      {
+        "file": "packages/client-domain/native-action-form-v1.mjs",
+        "exportName": "describeNativeActionFormV1"
+      },
+      {
+        "file": "apps/starcraft-tmg-expo/components/battlefield/native-action-form.tsx",
+        "exportName": "NativeActionForm"
       }
     ],
     "fullMatchAdmission": false

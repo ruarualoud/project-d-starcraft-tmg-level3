@@ -1,6 +1,8 @@
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
+import {OFFICIAL_SCARAB_RECORD_KEYS,verifyOfficialScarabEngineeringEstimateV1} from './official-scarab-engineering-source-v1.mjs';
 
 export function verifyOfficialEngineeringImageBaseEstimateV1(estimate) {
+  if (OFFICIAL_SCARAB_RECORD_KEYS.includes(estimate?.recordKey)) return verifyOfficialScarabEngineeringEstimateV1(estimate);
   const { estimateHash, ...body } = estimate || {};
   if (estimate?.schema !== 'starcraft_tmg_engineering_image_base_estimate_v1'
     || estimateHash !== hash(body) || !['army_units:infested_missile_turret','army_units:stukov',

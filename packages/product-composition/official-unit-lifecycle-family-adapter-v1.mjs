@@ -47,8 +47,11 @@ import {
 } from "../source-data/official-summon-data-bundle-v1.mjs";
 import { getOfficialGeneratedUnitProfileV2 } from '../source-data/official-generated-unit-data-bundle-v2.mjs';
 import { getOfficialUnitCardSupplyProfileV1 } from '../source-data/official-unit-card-supply-data-bundle-v1.mjs';
-import { assertOfficialReserveArrivalOutsideOpponentZoneV1, resolveOfficialSummonSupplyV1, resolveOfficialSummonDeploymentV1 }
+import { assertOfficialReserveArrivalOutsideOpponentZoneV1, assertOfficialParentScopedSummonCapacityV1,
+  resolveOfficialSummonSupplyV1, resolveOfficialSummonDeploymentV1 }
   from '../rule-atoms/official-summon-rules-kernel-v1.mjs';
+import {OFFICIAL_REAVER_SUMMON_IDS,OFFICIAL_REAVER_SUMMON_SCOPE,readOfficialReaverSummonSpecV1}
+  from '../source-data/official-reaver-summon-source-v1.mjs';
 import { projectOfficialDeploymentSupplyV1 } from '../rule-atoms/official-deployment-supply-projection-v1.mjs';
 import { OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID, OFFICIAL_ROACHLING_INFESTATION_DESCRIPTION }
   from '../source-data/official-summon-data-bundle-v1.mjs';
@@ -175,8 +178,15 @@ function routeBase(definition, spec) {
 function compileRoute(definition) {
   const name = definition.definitionName;
   const text = definition.sourceText;
+  const reaverSummon = readOfficialReaverSummonSpecV1(definition);
   let spec = null;
-  if (name === "Phase Prism"
+  if (reaverSummon) {
+    spec = {
+      effectKind: 'summon_unit', actionKind: 'active_ability', createdUnitRecordKey: reaverSummon.childRecordKey,
+      oncePerGame: true, parentBaseContactRequired: true, opponentZoneOfInfluenceExcluded: true,
+      immediateOptionalMove: true, completeSummonPlacement: true, parentScopedSummonCapacity: 1,
+    };
+  } else if (name === "Phase Prism"
     && /nominated to deploy from Reserves.+PLACE \(0\).+returned to Reserves/isu.test(text)) {
     spec = { effectKind: "phase_prism_swap", actionKind: "optional_deploy_replacement",
       placementDistanceMilliInches: 0, activationEnds: true };
@@ -380,7 +390,7 @@ const artanisPrismId = 'unit:artanis/phase-prism-movement-phase@1';
 const artanisScope = 'current_release_artanis_phase_prism';
 const strategicRecallScope = 'current_release_strategic_recall_subset';
 const strategicRecallIds = ['card:nexus/strategic-recall-any@1','card:overcharged_nexus/strategic-recall-any@1'];
-const sharedLifecycleScopes = [strategicRecallScope, artanisScope, moundLifecycleScope, novaLifecycleScope, raidersLifecycleScope, cocoonSharedLifecycleScope, omegaNetworkScope, roachlingLifecycleScope, massRecallLifecycleScope,
+const sharedLifecycleScopes = [OFFICIAL_REAVER_SUMMON_SCOPE, strategicRecallScope, artanisScope, moundLifecycleScope, novaLifecycleScope, raidersLifecycleScope, cocoonSharedLifecycleScope, omegaNetworkScope, roachlingLifecycleScope, massRecallLifecycleScope,
   swarmlingLifecycleScope, dropshipLifecycleScope, pylonLifecycleScope, vilelingLifecycleScope];
 const massRecallId = 'card:daelaam/mass-recall-any@1';
 
@@ -392,6 +402,9 @@ function isCurrentRoachlingSummonSource(row) {
 }
 
 function sharedLifecycleProfile(definitionIds) {
+  if (definitionIds.some(id => OFFICIAL_REAVER_SUMMON_IDS.includes(id))) {
+    return {scope: OFFICIAL_REAVER_SUMMON_SCOPE, version: '2.23.0', limit: 23};
+  }
   if (definitionIds.some(id => strategicRecallIds.includes(id))) return { scope: strategicRecallScope, version: '2.22.0', limit: 20 };
   if (definitionIds.includes(artanisPrismId)) return { scope: artanisScope, version: '2.21.0', limit: 18 };
   if (definitionIds.length > 1 && definitionIds.includes(OFFICIAL_DEFILER_TUNNEL_NETWORK_ID)) {
@@ -467,6 +480,7 @@ function isTunnelNetworkSource(row) {
 }
 
 function isSharedLifecycleSource(row) {
+  if (OFFICIAL_REAVER_SUMMON_IDS.includes(row?.definitionId)) return Boolean(readOfficialReaverSummonSpecV1(row));
   if (strategicRecallIds.includes(row?.definitionId)) return row.recordKey === 'tactical_cards:' + row.definitionId.split('/')[0].slice(5)
     && row.sourceKind === 'card_feature' && row.phase === 'movement' && row.activationKind === 'active'
     && row.sourceText === 'Strategic Recall <Active> <Movement Phase>: The active, Unengaged Ground Unit is returned to Reserves instead of performing an action.';
@@ -502,6 +516,7 @@ function sharedLifecycleArchetypeCounts(routes) {
 
 function sharedLifecycleGeneratedKeys(routes) {
   return [...new Set(routes.flatMap(route => [
+    ...(OFFICIAL_REAVER_SUMMON_IDS.includes(route.definitionId) ? [route.createdUnitRecordKey] : []),
     ...(isCurrentHoloSummonSource(route) ? [route.createdUnitRecordKey] : []),
     ...(isCurrentOmegaNetworkSource(route) ? ['army_units:omega_worm'] : []),
     ...(isCurrentRoachlingSummonSource(route) ? [route.createdUnitRecordKey] : []),
@@ -989,6 +1004,12 @@ function available(state, route, instance, actor, bundle, isEngaged) {
     && !(actor.destroyedModelIds || []).length) fail("UNIT_LIFECYCLE_NO_MODELS_TO_RESPAWN");
   let summon;
   if (route.effectKind === 'summon_unit') {
+    if (route.parentScopedSummonCapacity === 1) {
+      const definition = state.officialSummonDataBundle?.currentDeploymentDefinitions
+        .find(row => row.sourceDefinitionId === route.definitionId);
+      if (definition?.parentScopedCapacity !== 1) fail('UNIT_LIFECYCLE_SUMMON_SOURCE_REQUIRED', route.definitionId);
+      assertOfficialParentScopedSummonCapacityV1(state, actor, definition);
+    }
     const prepared = prepareCurrentSummon(state, actor.sideKey, route);
     const supply = resolveOfficialSummonSupplyV1({ state: prepared.state, summonDataBundle: state.officialSummonDataBundle,
       sideKey: actor.sideKey, summonedPieceId: prepared.piece.id, rulesOwnedSupplyRequested: true });

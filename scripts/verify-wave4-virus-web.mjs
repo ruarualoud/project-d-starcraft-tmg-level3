@@ -47,7 +47,7 @@ async function operate(page,item,choice,parameterized) {
     }
   }
   const card=exactCard&&await exactCard.count()?exactCard:page.getByText(new RegExp(escape(title))).first().locator('..');
-  const standardMove=choice.actionType==='move';
+  const standardMove=choice.actionType==='move'&&item.flow!=='reaver-summon';
   if(standardMove) {
     await card.getByRole('button',{name:'编辑参数',exact:true}).click();
     await page.getByRole('button',{name:'enemy-model-1',exact:true}).click();
@@ -63,6 +63,14 @@ async function operate(page,item,choice,parameterized) {
         size=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));
       assert.ok(size.scrollWidth<=size.clientWidth+1,'ADDED_CARD_FORM_HORIZONTAL_OVERFLOW');
       producerFormChecks.push({kind:item.kind,actionType:choice.actionType,viewportWidth:page.viewportSize().width,...size,...fields,nativeIntentOnly:true});
+    }
+    if(item.flow==='reaver-summon'&&(choice.definitionId===item.definitionId||choice.actionType==='move')){
+      const parameters=choice.actionType==='move'?item.sourceStandardMoveParameters:item.sourceParameters;
+      const fields=await fillWave4NativeFormUiV1(form,choice,parameters,before.envelope.state);
+      const size=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));
+      assert.ok(size.scrollWidth<=size.clientWidth+1,'SCARAB_FORM_HORIZONTAL_OVERFLOW');
+      producerFormChecks.push({kind:item.kind,actionType:choice.actionType,viewportWidth:page.viewportSize().width,
+        ...size,...fields,nativeIntentOnly:true});
     }
     if(item.flow==='terran-charge'&&choice.actionType==='resolve_impact'&&parameterSchema.required?.includes('allocations')){
       let raw=choice;while(raw.sourceDomain)raw=raw.sourceDomain;
@@ -163,7 +171,7 @@ async function operate(page,item,choice,parameterized) {
     }
     if(choice.effectKind==='infestation_transfer')await form.getByRole('button',{name:'recipient',exact:true}).click();
   }
-  if(['added-card','added-status-reaction','terran-charge'].includes(item.flow)&&choice.definitionId===item.definitionId)await page.getByTestId('native-action-form').getByText('设置行动',{exact:true}).scrollIntoViewIfNeeded();
+  if(['added-card','added-status-reaction','terran-charge','reaver-summon'].includes(item.flow)&&choice.definitionId===item.definitionId)await page.getByTestId('native-action-form').getByText('设置行动',{exact:true}).scrollIntoViewIfNeeded();
   await page.screenshot({path:path.join(directory,item.kind+'-r'+before.stateRevision+'-form.png')});
   const [response]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/preview')&&r.request().method()==='POST'),
     standardMove?page.getByRole('button',{name:'提交权威 Preview',exact:true}).click():parameterized?page.getByTestId('native-action-form').getByRole('button',{name:'预览此行动',exact:true}).click()
@@ -172,7 +180,7 @@ async function operate(page,item,choice,parameterized) {
   assert.equal(value.result.preview.core.confirmationPolicy.requiresExplicitHuman,true);
   assert.equal((await current(item)).envelope.stateHash,before.envelope.stateHash);
   await page.getByText('密封 Preview，等待真人确认',{exact:true}).waitFor();
-  if(['added-card','added-status-reaction','terran-charge'].includes(item.flow))await page.getByText('密封 Preview，等待真人确认',{exact:true}).scrollIntoViewIfNeeded();
+  if(['added-card','added-status-reaction','terran-charge','reaver-summon'].includes(item.flow))await page.getByText('密封 Preview，等待真人确认',{exact:true}).scrollIntoViewIfNeeded();
   await page.screenshot({path:path.join(directory,item.kind+'-r'+before.stateRevision+'-preview.png')});
   const [apply,replay]=await Promise.all([
     page.waitForResponse(r=>r.url().endsWith('/apply')&&r.request().method()==='POST'),
@@ -243,8 +251,8 @@ try {
           &&!state.pendingCorrosiveBileResolution&&!state.pendingSabotageDronePhaseEnd
           &&!state.pendingOfficialPsionicStormAssaultOrder&&!state.pendingOfficialPsionicStormMovementEnd&&!state.pendingOfficialPhotonOvercharge
           &&!state.pendingOfficialAttackTargetReaction&&!state.pendingOfficialRangedAttackDeclaration
-          &&!state.pendingCurrentProductRangedSequence&&!state.pendingAction
-          &&(!['added-card','added-status-reaction','terran-charge','detonation-khassar','detonation-declaration','detonation-target','detonation-delayed','detonation-storm-photon','detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)&&!item.declarationDefinitionId||!state.selectedRosterActivationWindow))break;
+          &&!state.pendingCurrentProductRangedSequence&&!state.pendingAction&&!state.pendingOfficialSummonedAction
+          &&(!['added-card','added-status-reaction','terran-charge','reaver-summon','detonation-khassar','detonation-declaration','detonation-target','detonation-delayed','detonation-storm-photon','detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)&&!item.declarationDefinitionId||!state.selectedRosterActivationWindow))break;
         const owner=state.activeSideKey;assert.ok(pages[owner]);
         const menu=await legal(pages[owner]);
         if(!primaryUsed&&item.id==='infected-ordinary-move'){assert.ok(!menu.parameterDomains.some(row=>['unit:stalker/blink-movement-phase@1','card:nexus/strategic-recall-any@1'].includes(row.definitionId)));}
@@ -263,6 +271,11 @@ try {
             &&JSON.stringify(schema.paymentCardInstanceIds.const)===JSON.stringify(p.paymentCardInstanceIds);});
         else if(item.flow==='detonation-disengage-initiation'&&!producerUsed)choice=menu.parameterDomains.find(row=>row.actionType==='disengage'&&row.pieceId==='actor');
         else if(!primaryUsed)choice=menu.parameterDomains.find(row=>item.id==='infected-ordinary-move'?row.actionType==='move'&&row.pieceId==='enemy':item.id==='clean-blink'?row.definitionId==='unit:stalker/blink-movement-phase@1':item.id==='clean-recall'?row.definitionId==='card:nexus/strategic-recall-any@1':row.definitionId===item.definitionId);
+        else if(item.flow==='reaver-summon'&&state.pendingOfficialSummonedAction?.purpose==='immediate_move'){
+          choice=item.declineChildMove?menu.finiteActions.find(row=>row.action.actionType==='decline_summoned_move')?.action
+            :menu.parameterDomains.find(row=>row.actionType==='move'&&state.pendingOfficialSummonedAction.childPieceIds.includes(row.pieceId));
+          assert.ok(choice,'SCARAB_NATIVE_MOVE_OR_DECLINE_REQUIRED');
+        }
         else if(item.flow==='consume-plague-initiation')choice=menu.parameterDomains.find(row=>row.effectKind==='before_casualty_detonation');
         else if(['detonation-nested','bio-kill-switch','detonation-template','detonation-outside','detonation-overwatch','detonation-khassar','detonation-declaration','detonation-target','detonation-delayed','detonation-storm-photon','detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow))choice=menu.parameterDomains.find(row=>row.effectKind==='before_casualty_detonation');
         else if((item.flow==='corrode-restoration'||item.flow==='added-status-reaction'&&item.id==='parasite-restoration')&&!restorationUsed)choice=menu.parameterDomains.find(row=>row.definitionId==='unit:medic/restoration-any-phase@1');
@@ -286,7 +299,15 @@ try {
       }
       const final=await current(item);assert.ok(primaryUsed);
       if(reenterCompleted)assert.equal(final.envelope.stateHash,head.envelope.stateHash);
-      if(item.flow==='terran-charge'){
+      if(item.flow==='reaver-summon'){
+        const state=final.envelope.state,child=state.pieces.find(p=>p.summonSourceDefinitionId===item.definitionId);
+        assert.ok(child?.isSummoned&&child.isOnField);
+        assert.equal(child.currentSupply,0);
+        assert.equal(child.summonParentPieceId,'parent');
+        assert.equal(state.summonedActionHistory.at(-1).declined,!!item.declineChildMove);
+        assert.equal(child.models[0].xInches,item.declineChildMove?15.938:16.938);
+        assert.ok(!state.pendingOfficialSummonedAction&&!state.selectedRosterActivationWindow);
+      }else if(item.flow==='terran-charge'){
         const state=final.envelope.state;assert.ok(!state.pendingOfficialTerranChargeImpact&&!state.pendingAction&&!state.selectedRosterActivationWindow);
         assert.equal(state.impactActionHistory.length,item.id==='terran-nova'?2:1);
         assert.equal(state.cardResources.player1.find(c=>c.officialCardRecordKey==='tactical_cards:barracks__reactor_').readiness,'exhausted');
@@ -461,6 +482,7 @@ try {
       results.push({kind:item.kind,definitionId:item.definitionId,sourceRoomId:item.sourceRoomId,sourceStateHash:item.sourceStateHash,
         sourcePrefixReceipts:item.sourcePrefixReceipts,...(['detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)?{originalRemovalVerified,disengageKind:item.disengageKind}:{}),...(['detonation-delayed','detonation-storm-photon','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)?{originalSourceDeathVerified}:{}),trace,signedActions:trace.length,twoSeatsVerified:true,
         explicitHumanConfirmation:true,previewReadOnly:true,replayMatchesCurrent:true,seatRecoveryReentryVerified:true,pageErrors:errors,
+        ...(item.flow==='reaver-summon'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),summonAndOriginalActivationVerified:true}:{}),
         ...(['added-card','added-status-reaction','terran-charge','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),fullWeaponSequenceAndActivationVerified:true}:{}),
         ...(process.argv.includes('--readable-casualties')?{readableCasualtyChecks:readableCasualtyChecks.filter(r=>r.kind===item.kind)}:{})});
       await atomicWrite(completedRef,JSON.stringify(results.at(-1),null,2));
@@ -473,7 +495,7 @@ const result={schema:'starcraft_tmg_wave4_virus_web_verification_v1',status:'pas
   ...(reenterCompleted?{latestBundleReadOnlyReentry:true,newSignedActions:0}:{}),
   runRef:path.relative(root,directory),results,...(producerFormChecks.length?{producerFormChecks}:{}),...(process.argv.includes('--readable-casualties')?{readableCasualtyChecks}:{}),signedActions:results.reduce((sum,row)=>sum+row.signedActions,0),
   conditionalTurretGeometryInRestorationCaseOnly:service.rooms.some(item=>item.id==='growing-restoration-exception'||item.flow==='carrier-restoration'),sourceHeldDefinitions:39,
-   engineeringEstimatedUnitGeometry:service.rooms.some(item=>['admiral-exchange','trooper-restoration','stukov-spread','munitions-support','infantry-burrow','detonation-ranged','detonation-nested','bio-kill-switch','corrode-armour','corrode-restoration','detonation-template','detonation-outside','detonation-overwatch','coexisting-ocular','detonation-khassar','detonation-declaration','detonation-target','detonation-delayed','detonation-storm-photon','detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)),
+   engineeringEstimatedUnitGeometry:service.rooms.some(item=>['reaver-summon','admiral-exchange','trooper-restoration','stukov-spread','munitions-support','infantry-burrow','detonation-ranged','detonation-nested','bio-kill-switch','corrode-armour','corrode-restoration','detonation-template','detonation-outside','detonation-overwatch','coexisting-ocular','detonation-khassar','detonation-declaration','detonation-target','detonation-delayed','detonation-storm-photon','detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)),
   fullWave4LobbyBuilderAdmission:false,fullMatchAdmission:false,wave3PlayerRoomsTouched:false,modelCalls:0,trainingTruth:false};
 await atomicWrite(path.join(directory,'web-result.public.json'),JSON.stringify(result,null,2)+'\n');
 await atomicWrite(path.join(root,'docs/development/wave4/evidence/'+(process.argv[3]||'virus-web.public.json')),JSON.stringify(result,null,2)+'\n');

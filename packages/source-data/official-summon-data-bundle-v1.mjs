@@ -11,6 +11,8 @@ import { isDeepStrictEqual } from 'node:util';
 import { assertOfficialReleaseSourceV2 } from './official-release-context-v2.mjs';
 import { createOfficialGeneratedUnitDataBundleV2, verifyOfficialGeneratedUnitDataBundleV2 } from './official-generated-unit-data-bundle-v2.mjs';
 import { getOfficialReleaseModelBaseGeometryBundleV2 } from './official-model-base-geometry-data-bundle-v1.mjs';
+import {OFFICIAL_REAVER_SUMMON_IDS,OFFICIAL_REAVER_SUMMON_SCOPE,compileOfficialReaverSummonDeploymentV1,
+  verifyOfficialReaverSummonDeploymentV1} from './official-reaver-summon-source-v1.mjs';
 import {
   createOfficialModelBaseGeometryDataBundleV1,
   verifyOfficialModelBaseGeometryDataBundleV1,
@@ -301,6 +303,10 @@ export const OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID = 'unit:corpser__roach
 export const OFFICIAL_ROACHLING_INFESTATION_DESCRIPTION = 'Once per Game. Resolve the SUMMON (Roachling) effect.';
 const ROACHLING_SUMMON_SCOPE = 'current_release_parent_linked_summon_subset';
 const HOLO_SUMMON_SCOPE = 'current_release_holo_decoy_summon_subset';
+function currentSummonScope(ids) {
+  if (ids.some(id => OFFICIAL_REAVER_SUMMON_IDS.includes(id))) return OFFICIAL_REAVER_SUMMON_SCOPE;
+  return ids.includes(OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID) ? ROACHLING_SUMMON_SCOPE : HOLO_SUMMON_SCOPE;
+}
 const holoSource = {
   definitionName: 'Holo Decoy', description: HOLO_SUMMON_DESCRIPTION, activation: '<Active>\n(1 Command Point)',
   summonedUnitRecordKey: 'army_units:holo_decoy', immediateMoveAuthorized: true,
@@ -319,11 +325,14 @@ export function createOfficialSummonDataBundleV2({ context, definitionIds } = {}
   assertOfficialReleaseSourceV2(context, context || {});
   if (!Array.isArray(definitionIds) || !definitionIds.length
     || new Set(definitionIds).size !== definitionIds.length
-    || definitionIds.some(id => !Object.hasOwn(CURRENT_SUMMON_SOURCES, id))) {
+    || definitionIds.some(id => !Object.hasOwn(CURRENT_SUMMON_SOURCES, id) && !OFFICIAL_REAVER_SUMMON_IDS.includes(id))) {
     fail('SUMMON_CURRENT_EXPLICIT_SUBSET_REQUIRED');
   }
   const ruleSectionRecords = exactRuleRecords(context.dataset);
   const currentDeploymentDefinitions = [...definitionIds].sort().map(id => {
+    if (OFFICIAL_REAVER_SUMMON_IDS.includes(id)) {
+      return compileOfficialReaverSummonDeploymentV1(context.dataset.recordsByKey['army_units:reaver'], id);
+    }
     const source = CURRENT_SUMMON_SOURCES[id];
     const record = context.dataset.recordsByKey[source.recordKey];
     const feature = record?.payload.upgrades.find(row => row.name === source.definitionName);
@@ -346,7 +355,7 @@ export function createOfficialSummonDataBundleV2({ context, definitionIds } = {}
     ruleConstants: { engagementRangeMilliInches: 1000, coherencyRangeMilliInches: 3000 },
     sourcePolicy: { refreshDuringDevelopment: false, repositoryFallbackAllowed: false,
       geometryAuthority: 'assigned_deployment_entry_edge_zone_rectangles', supplyAuthority: 'shared_contextual_supply_and_bound_round_supply' },
-    compilerScope: definitionIds.includes(OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID) ? ROACHLING_SUMMON_SCOPE : HOLO_SUMMON_SCOPE,
+    compilerScope: currentSummonScope(definitionIds),
     productionRoomEligible: false, trainingTruth: false };
   const bundle = freezeDeep({ ...body, bundleHash: hashStarcraftTmgContract(body) });
   verifyCurrentSummonBundle(bundle);
@@ -358,11 +367,12 @@ function verifyCurrentSummonBundle(bundle) {
   const profiles = bundle.summonedUnitProfiles;
   if (!Array.isArray(definitions) || !definitions.length || !Array.isArray(profiles)) fail('SUMMON_DATA_BUNDLE_INVALID');
   const ids = definitions.map(row => row.sourceDefinitionId);
-  const expectedScope = ids.includes(OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID) ? ROACHLING_SUMMON_SCOPE : HOLO_SUMMON_SCOPE;
+  const expectedScope = currentSummonScope(ids);
   const recordKeys = [...new Set(definitions.map(row => row.summonedUnitRecordKey))].sort();
   if (bundle.semanticVersion !== '2.0.0' || bundle.compilerScope !== expectedScope
     || new Set(ids).size !== definitions.length
     || definitions.some(row => {
+      if (OFFICIAL_REAVER_SUMMON_IDS.includes(row.sourceDefinitionId)) return !verifyOfficialReaverSummonDeploymentV1(row);
       if (!Object.hasOwn(CURRENT_SUMMON_SOURCES, row.sourceDefinitionId)) return true;
       const source = CURRENT_SUMMON_SOURCES[row.sourceDefinitionId];
       return row.recordKey !== source.recordKey || row.definitionName !== source.definitionName

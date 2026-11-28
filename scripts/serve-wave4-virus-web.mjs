@@ -12,6 +12,7 @@ import { loadWave4StukovUnitInputsV2 } from './compile-wave4-stukov-units-v2.mjs
 import { loadWave4StukovUnitInputsV3 } from './compile-wave4-stukov-units-v3.mjs';
 import { loadWave4TalDarimThresholdInputs } from './compile-wave4-tal-darim-threshold.mjs';
 import { loadWave4AddedCardInputs } from './compile-wave4-added-cards.mjs';
+import { loadWave4ReaverInputs } from './compile-wave4-reaver.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=async file=>JSON.parse(await fs.readFile(file,'utf8'));
@@ -28,23 +29,29 @@ const disengageSource=sourceResult.schema==='starcraft_tmg_wave4_detonation_dise
 const consumeSource=sourceResult.schema==='starcraft_tmg_wave4_consume_web_source_v1';
 const talDarimSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_threshold_v1';
 const terranChargeSource=sourceResult.schema==='starcraft_tmg_wave4_terran_charge_v1';
+const reaverSummonSource=sourceResult.schema==='starcraft_tmg_wave4_reaver_summon_v1';
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
-const baseInputs=addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
+const baseInputs=reaverSummonSource?await loadWave4ReaverInputs(root,{includeScarabGeometry:true}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
    'starcraft_tmg_wave4_infested_infantry_base_wiring_v1','starcraft_tmg_wave4_detonation_ranged_host_v1','starcraft_tmg_wave4_detonation_nested_host_v1',
    'starcraft_tmg_wave4_bio_kill_switch_v1','starcraft_tmg_wave4_corrode_web_source_v1','starcraft_tmg_wave4_detonation_template_v1','starcraft_tmg_wave4_detonation_outside_v1','starcraft_tmg_wave4_detonation_overwatch_v1','starcraft_tmg_wave4_overwatch_coexistence_v1','starcraft_tmg_wave4_detonation_khassar_web_source_v1','starcraft_tmg_wave4_detonation_declaration_v1'].includes(sourceResult.schema)?await loadWave4StukovUnitInputs(root)
   :sourceResult.schema==='starcraft_tmg_wave4_virus_creep_native_v1'?await loadWave4VirusEffectsInputs(root):await loadWave4TurretInputs(root);
 const rooms=new Map();
 let droneInputs;
 const service={liveEnabled:false,scope:'Wave4 source-bound Native successors; scoped local Web acceptance',rooms:[]};
-const specs=process.argv[5]?await read(path.resolve(process.argv[5])):[
+const specs=process.argv[5]?await read(path.resolve(process.argv[5])):reaverSummonSource?[
+  {id:'scarab-move',sourceCaseId:'scarab',definitionId:'unit:reaver/scarab-movement-phase@1',
+    flow:'reaver-summon',phoneSide:'player1',minimumSourceRevision:2},
+  {id:'scarab-decline',sourceCaseId:'solarite-scarab',definitionId:'unit:reaver/solarite-scarab-movement-phase@1',
+    flow:'reaver-summon',phoneSide:'player2',minimumSourceRevision:2,declineChildMove:true},
+]:[
   {id:'infected-ordinary-move',initial:true},
   {id:'clean-blink',initial:true},
   {id:'clean-recall',initial:true},
   {id:'growing-restoration-exception',definitionId:'unit:infested_missile_turret/infestation-any-phase@1'},
 ];
 assert.ok(Array.isArray(specs)&&specs.length&&specs.every(spec=>typeof spec.id==='string'&&(spec.initial||typeof spec.definitionId==='string')));
-for(const spec of specs) {  const proof=sourceResult.results.find(row=>row.id===(spec.sourceCaseId||spec.id)||row.definitionId==='card:'+spec.id+'/stukov-s-creep-any@1');
-  assert.ok(proof?.coldReplay);
+for(const spec of specs) {  const proof=sourceResult.results.find(row=>(row.id||row.variant)===(spec.sourceCaseId||spec.id)||row.definitionId==='card:'+spec.id+'/stukov-s-creep-any@1');
+  assert.ok(proof?.coldReplay||reaverSummonSource&&proof?.readOnlyColdReplay);
   const inputs=delayedSource&&proof.kind==='drone'
     ?(droneInputs ||= await loadWave4StukovUnitInputsV3(root)):baseInputs;
   const sourceDirectory=path.join(root,proof.directoryRef||proof.runRef);
@@ -59,7 +66,13 @@ for(const spec of specs) {  const proof=sourceResult.results.find(row=>row.id===
     await nativeSource.restoreDependencies(proof.roomId,sourceAuthority);
     const bundle=await nativeSource.store.loadReplayBundle(proof.roomId);
     const journal=bundle.privateJournal.filter(row=>row.payload.type==='accepted_transition').map(row=>row.payload.payload.receipt);
-    if(addedCardSource||terranChargeSource){
+    if(reaverSummonSource){
+      const unwrap=action=>{while(action.sourceAction)action=action.sourceAction;return action;};
+      const actions=journal.map(row=>unwrap(row.action));
+      sourceParameters=actions.find(action=>action.definitionId===spec.definitionId)?.unitLifecyclePlan?.canonicalParameters;
+      sourceStandardMoveParameters=actions.find(action=>action.actionType==='move'&&action.pieceId===proof.childId)?.parameters;
+      assert.ok(sourceParameters?.placementPlan&&(proof.declined||sourceStandardMoveParameters?.path),'REAVER_SIGNED_SUMMON_INTENT_REQUIRED');
+    }else if(addedCardSource||terranChargeSource){
       const unwrap=action=>{while(action.sourceAction||action.attackAction)action=action.sourceAction||action.attackAction;return action;},
         actions=journal.map(r=>unwrap(r.action)),producer=actions.find(a=>a.definitionId===spec.definitionId);
       sourceParameters=producer?.characteristicStatusPlan?.canonicalParameters||producer?.relocationPlan?.canonicalParameters||producer?.battlefieldAssetPlan?.canonicalParameters||producer?.reactionPlan?.canonicalParameters;
@@ -88,7 +101,7 @@ for(const spec of specs) {  const proof=sourceResult.results.find(row=>row.id===
   const roomDirectory=path.join(directory,'rooms',spec.id);
   const generatedPrefix=scope.roundControl&&prefix.state.pieces.some(p=>!sourceAuthority.state.pieces.some(prior=>prior.id===p.id));
   const bound=await bindWave4TurretRoom({inputs,state:prefix.state,...scope,directory:roomDirectory,humanConfirmed:true,
-    ...(consumeSource||addedCardSource||terranChargeSource?{humanParameterConstraints:true}:{}),
+    ...(consumeSource||addedCardSource||terranChargeSource||reaverSummonSource?{humanParameterConstraints:true}:{}),
     ...(generatedPrefix?{runtimeInitialState:sourceAuthority.state,expectedNativeRuntimeHash:source.runtime.descriptor.runtimeHash}:{}),
     scenario:{...scope.scenario,kind:'web_from_signed_native_virus_prefix',sourceRoomId:proof.roomId,
       sourceStateHash:prefix.stateHash,sourceBindingHash:prefix.matchBindingHash,sourcePrefixReceipts:prefixReceipts}});
@@ -104,7 +117,7 @@ for(const spec of specs) {  const proof=sourceResult.results.find(row=>row.id===
   }
   const originalResolutionHash=proof.originalResolutionHash||(['detonation-overwatch','detonation-khassar','detonation-declaration','detonation-template','detonation-target','detonation-delayed','detonation-storm-photon'].includes(spec.flow)?proof.frames?.[0]?.rows?.[0]?.attackResolutionHash:null);
   service.rooms.push({...spec,kind:spec.id,roomId,links,sourcePrefixReceipts:prefixReceipts,
-    ...((addedCardSource||terranChargeSource)?{sourceParameters,...(sourceStandardMoveParameters?{sourceStandardMoveParameters}:{})}:{}),
+    ...((addedCardSource||terranChargeSource||reaverSummonSource)?{sourceParameters,...(sourceStandardMoveParameters?{sourceStandardMoveParameters}:{})}:{}),
     ...(sourceConsumeParameters?{expectedConsumeParameters:sourceConsumeParameters,expectedCasterId:'defiler',expectedAttackTargetId:'victim',
       expectedCastTargetId:spec.flow==='consume-plague-initiation'?'target':null}:{}),
     ...(spec.flow==='detonation-delayed'?{delayedKind:proof.kind,originalSourceId:proof.sourceId}:{}),

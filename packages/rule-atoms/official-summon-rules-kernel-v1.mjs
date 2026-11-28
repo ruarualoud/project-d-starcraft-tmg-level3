@@ -282,6 +282,17 @@ export function resolveOfficialSummonPlacementV1(input = {}) {
     clientSuppliedPlacementResultAccepted: false, trainingTruth: false });
 }
 
+export function assertOfficialParentScopedSummonCapacityV1(state, parent, definition) {
+  if (definition?.parentScopedCapacity === undefined) return;
+  if (definition.parentScopedCapacity !== 1 || parent.officialUnitRecordKey !== definition.recordKey ||
+    parent.sourceRecordHash !== definition.sourceRecordHash || parent.officialPayloadHash !== definition.payloadHash) {
+    fail('SUMMON_PARENT_CAPACITY_SOURCE_MISMATCH', parent.id);
+  }
+  const livingChild = (state.pieces || []).some(piece =>
+    piece.isSummoned === true && piece.summonParentPieceId === parent.id && live(piece));
+  if (livingChild) fail('SUMMON_PARENT_CAPACITY_EXHAUSTED', parent.id);
+}
+
 export function resolveOfficialSummonDeploymentV1(input = {}) {
   const bundle = bundleFor(input); const state = input.state;
   const sideKey = nonEmpty(input.sideKey, "SUMMON_SIDE_REQUIRED");
@@ -294,6 +305,7 @@ export function resolveOfficialSummonDeploymentV1(input = {}) {
     || currentBundle(bundle) && (parent.sourceRecordHash !== definition.sourceRecordHash || parent.officialPayloadHash !== definition.payloadHash)) {
     fail("SUMMON_KEYWORD_CURRENT_CARRIER_MISMATCH");
   }
+  assertOfficialParentScopedSummonCapacityV1(state, parent, definition);
   const trigger = eventForHash(state, input.triggerEventHash,
     "SUMMON_SPECIAL_ABILITY_TRIGGER_REQUIRED");
   if (trigger.type !== "special_ability_resolved" || trigger.sideKey !== sideKey

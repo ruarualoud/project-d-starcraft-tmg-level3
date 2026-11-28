@@ -4,6 +4,7 @@ import { describeOfficialSelectedRosterFightParameterFieldsV1,describeOfficialSe
 import { describeOfficialSelectedRosterChargeParameterFieldsV1, describeOfficialChargeResolutionFieldsV1 } from '../product-composition/official-selected-roster-charge-parameter-contract-v1.mjs';
 import { describeOfficialRelocationParameterFieldsV1 } from '../product-composition/official-relocation-parameter-contract-v1.mjs';
 import { describeOfficialSelectedRosterSpatialParameterFieldsV1 } from '../product-composition/official-selected-roster-spatial-parameter-contract-v1.mjs';
+import { describeOfficialSummonedMoveParameterFieldsV1,describeOfficialSummonPlacementParameterFieldsV1 } from '../product-composition/official-summon-placement-parameter-contract-v1.mjs';
 
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
 const point = { type: 'object', required: ['xMilliInches', 'yMilliInches'], properties: {
@@ -40,6 +41,8 @@ export function describeNativeActionFormV1(outer, {modelIds = [], tokenIds = []}
     ...describeOfficialSelectedRosterChargeParameterFieldsV1(domain),
     ...describeOfficialRelocationParameterFieldsV1(domain),
     ...describeOfficialSelectedRosterSpatialParameterFieldsV1(domain),
+    ...describeOfficialSummonPlacementParameterFieldsV1(domain),
+    ...describeOfficialSummonedMoveParameterFieldsV1(domain),
     ...resolution,
   };
   const tokens = schema.tokenDisplacements;
