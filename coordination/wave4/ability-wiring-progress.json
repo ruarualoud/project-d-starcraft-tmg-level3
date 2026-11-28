@@ -309,7 +309,7 @@
     "perIdAnalysisComplete": true,
     "oldCardTimingNativeDefinitions": 11,
     "newUnitAndFactionEndToEnd": false,
-    "builderAndLobbyReleaseSelection": "unified_engineering_data_and_native_builder_verified_full_release_and_lobby_pending",
+    "builderAndLobbyReleaseSelection": "unified_engineering_data_native_builder_and_factory_openings_verified_lobby_pending",
     "stagedPvpDataCandidateRecords": 115,
     "stagedPvpDataCandidateEvidenceRef": "docs/development/wave4/evidence/pvp-data-candidate.public.json",
     "requiredNewGameAtoms": 18,
@@ -325,7 +325,8 @@
     "turretBoundDefinitions": 7,
     "turretNativeCompleteRounds": 2,
     "turretWebSuccessorFlows": 3,
-    "virusRestrictionDefinitions": 2
+    "virusRestrictionDefinitions": 2,
+    "stagedEngineeringOpeningsEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-openings.public.json"
   },
   "runtimeVerificationByDefinition": [
     {

@@ -40,7 +40,7 @@
         "army_units:slayer__stalker_",
         "army_units:zealot"
       ],
-      "candidateHash": "331602d15d72b82db430cd35804689566efdaf76b522e5edcc6c01c6f576fc81",
+      "candidateHash": "e5692efc74c6e7b975d3e13b8e3b13ca95ce6e9f23c77e709ef6e2ffb0cf8b06",
       "legal": true
     },
     {
@@ -53,9 +53,10 @@
       ],
       "unitRecordKeys": [
         "army_units:firebat",
-        "army_units:marine"
+        "army_units:marine",
+        "army_units:marauder"
       ],
-      "candidateHash": "389ef97b6d498baaa3e4beb6eb050f592d099208dd810bb3d87f6f2115b2841f",
+      "candidateHash": "f35458f2fe810a9a06b61851117d7beb6c0e1fcde490987cdeff8a83da658f5c",
       "legal": true
     },
     {

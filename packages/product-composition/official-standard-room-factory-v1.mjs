@@ -653,8 +653,17 @@ export function inspectOfficialStandardReleaseOpeningCoverageV2(input = {}) {
   }));
 }
 
-function buildOfficialStandardRoom(input, prepareReleaseOpening) {
-  if (input.releaseContext?.allowEngineeringEstimatedGeometry === true) fail('STANDARD_ROOM_ESTIMATED_GEOMETRY_FORBIDDEN');
+export function prepareOfficialStandardEngineeringOpeningV1(input = {}) {
+  const context = input.releaseContext;
+  if (context?.manifest?.status !== 'candidate' || context.allowEngineeringEstimatedGeometry !== true
+    || context.resources?.armyBuilder?.catalogueSelection?.scope !== 'explicit_record_subset') {
+    fail('STANDARD_ROOM_ENGINEERING_CANDIDATE_REQUIRED');
+  }
+  return buildOfficialStandardRoom(input, opening => opening.state, true);
+}
+
+function buildOfficialStandardRoom(input, prepareReleaseOpening, engineeringOpening = false) {
+  if (!engineeringOpening && input.releaseContext?.allowEngineeringEstimatedGeometry === true) fail('STANDARD_ROOM_ESTIMATED_GEOMETRY_FORBIDDEN');
   if (input.prepareFirstRound !== undefined && typeof input.prepareFirstRound !== "boolean") {
     fail("STANDARD_ROOM_FIRST_ROUND_PREPARATION_INVALID");
   }
@@ -913,9 +922,11 @@ function buildOfficialStandardRoom(input, prepareReleaseOpening) {
   verifyOfficialBattlefieldMapManifestV1(battlefieldMapManifest, terrainPlan);
   const terrainLedger = terrainArtifacts.terrainHeightTierLedger;
   const markerPlacement = terrainArtifacts.missionMarkerPlacement;
+  const engineeringRecords = engineeringOpening ? new Set(compositionBundle.catalogueSelection.selectedRecordKeys) : null;
   const currentProductUnitRecordKeys = dataset.recordIndex.filter((entry) => (
     entry.recordType === "unit"
       && entry.authorityDisposition === "official_current_product_candidate"
+      && (!engineeringRecords || engineeringRecords.has(entry.recordKey))
   )).map((entry) => entry.recordKey).sort((left, right) => left.localeCompare(right));
   const currentProductGameplayBundle = createOfficialMatchGameplayDataBundleV2({
     snapshot, dataset, missionDeploymentDraftDataBundle: draftBundle,

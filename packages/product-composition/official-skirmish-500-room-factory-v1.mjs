@@ -421,8 +421,17 @@ export function inspectOfficialSkirmish500ReleaseOpeningCoverageV2(input = {}) {
   }));
 }
 
-function buildOfficialSkirmish500Room(input, prepareReleaseOpening) {
-  if (input.releaseContext?.allowEngineeringEstimatedGeometry === true) fail('SKIRMISH_ROOM_ESTIMATED_GEOMETRY_FORBIDDEN');
+export function prepareOfficialSkirmish500EngineeringOpeningV1(input = {}) {
+  const context = input.releaseContext;
+  if (context?.manifest?.status !== 'candidate' || context.allowEngineeringEstimatedGeometry !== true
+    || context.resources?.armyBuilder?.catalogueSelection?.scope !== 'explicit_record_subset') {
+    fail('SKIRMISH_ROOM_ENGINEERING_CANDIDATE_REQUIRED');
+  }
+  return buildOfficialSkirmish500Room(input, opening => opening.state, true);
+}
+
+function buildOfficialSkirmish500Room(input, prepareReleaseOpening, engineeringOpening = false) {
+  if (!engineeringOpening && input.releaseContext?.allowEngineeringEstimatedGeometry === true) fail('SKIRMISH_ROOM_ESTIMATED_GEOMETRY_FORBIDDEN');
   if (input.prepareFirstRound !== undefined && typeof input.prepareFirstRound !== "boolean") {
     fail("SKIRMISH_FIRST_ROUND_PREPARATION_INVALID");
   }
@@ -670,9 +679,11 @@ function buildOfficialSkirmish500Room(input, prepareReleaseOpening) {
   if (battlefieldMapManifest) {
     verifyOfficialBattlefieldMapManifestV1(battlefieldMapManifest, terrainPlan);
   }
+  const engineeringRecords = engineeringOpening ? new Set(compositionBundle.catalogueSelection.selectedRecordKeys) : null;
   const unitRecordKeys = dataset.recordIndex.filter((entry) => (
     entry.recordType === "unit"
       && entry.authorityDisposition === "official_current_product_candidate"
+      && (!engineeringRecords || engineeringRecords.has(entry.recordKey))
   )).map((entry) => entry.recordKey).sort((left, right) => left.localeCompare(right));
   const gameplayBundle = createOfficialMatchGameplayDataBundleV2({
     snapshot, dataset, missionDeploymentDraftDataBundle: draftBundle,

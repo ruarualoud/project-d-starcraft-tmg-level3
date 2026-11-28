@@ -4,11 +4,13 @@
 
 | 建军上限 | 玩家一 | 玩家二 |
 | --- | --- | --- |
-| 500 | Tal’darim，双模型 Slayer 与 Zealot | Terran Armed Forces，Firebat 与 Marine |
+| 500 | Tal’darim，双模型 Slayer 与升级后的 Zealot | Terran Armed Forces，Firebat、Marine 与 Marauder |
 | 2000 | Nerazim，Reaver 双变体升级、Zealot 与 Robotics Support Bay | Stukov’s Forces，Infested Marine、进口 Goliath 与合法战术卡组 |
 
 四张军表经同一候选清单解析，再由原生 Builder 返回合法结果与军表哈希。三种 Scarab 与 Tal’darim Pylon 只可生成。Firebat Ø40 mm、Reaver Ø150 mm 有直接底座依据。Scarab Ø50 mm 和此前 Infested Missile Turret Ø80 mm 为工程估算。Slayer 与 Tal’darim Pylon 各按用户确认引用 Ø80 mm 卡莱底座。正式几何读取会拒绝含工程几何的候选。
 
-本次新增原子 0，累计 10／18。实际消费者为发布解析器 `createOfficialReleaseResolverV2`、军表校验 `createOfficialArmyBuilderQueryPortV1` 和底座绑定 `getOfficialReleaseModelBaseGeometryBundleV2`。候选发布类型为 `candidate`，常规战斗解析会拒绝它。主 Builder 继续使用已有发布选择和 102 条记录。房间工厂与 500／2000 分真实 Web 双席是后续验收项。
+本次新增原子 0。实际消费者为发布解析器 `createOfficialReleaseResolverV2`、军表校验 `createOfficialArmyBuilderQueryPortV1` 和底座绑定 `getOfficialReleaseModelBaseGeometryBundleV2`。候选发布类型为 `candidate`，常规战斗解析会拒绝它。主 Builder 继续使用已有发布选择和 102 条记录。
 
-仓库内运行 `node scripts/compile-wave4-pvp-data-candidate.mjs` 可复核。[公开证据](evidence/pvp-data-candidate.public.json)
+两种规模现已通过实际开局工厂预检。500 分双方恰好花满 500 分，使用 36×36 英寸地图。2000 分按 Wave3 的合法军表允许未花完的预算失效，使用 54×36 英寸地图。两场都选择冻结数据里的 Hold Position，沿用 Wave3 对应规模的地图种子和部署卡。开局编译只读取候选纳入的 56 条单位记录来生成攻击档案。正式工厂对同一请求继续拒绝工程几何。当前验收范围到 `setup`，签名建房及 Web 双席继续推进。[开局预检回执](evidence/pvp-engineering-openings.public.json)
+
+仓库内运行 `node scripts/compile-wave4-pvp-data-candidate.mjs` 和 `node scripts/verify-wave4-pvp-engineering-openings.mjs` 可复核。[公开数据证据](evidence/pvp-data-candidate.public.json)
