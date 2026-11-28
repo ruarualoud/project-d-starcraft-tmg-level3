@@ -1,0 +1,61 @@
+{
+  "schema": "starcraft_tmg_wave4_bloodshard_monument_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:tal_darim_pylon/bloodshard-monument-any-phase@1",
+  "results": [
+    {
+      "id": "enemy-in-range",
+      "roomId": "wave4-bloodshard-monument-enemy-in-range",
+      "directoryRef": "build/wave4-web/reaver/bloodshard-monument-RitLDn/enemy-in-range",
+      "nativeSupplyLoss": true,
+      "refreshed": true,
+      "signedActions": 2,
+      "readOnlyColdReplay": true,
+      "stateHash": "d283dfbfeb6a92fe9386dd157a4832594f2fae47f8e04d20105638dc0ce58ed7"
+    },
+    {
+      "id": "friendly-in-range",
+      "roomId": "wave4-bloodshard-monument-friendly-in-range",
+      "directoryRef": "build/wave4-web/reaver/bloodshard-monument-RitLDn/friendly-in-range",
+      "nativeSupplyLoss": true,
+      "refreshed": true,
+      "signedActions": 2,
+      "readOnlyColdReplay": true,
+      "stateHash": "73ba3b0f824e3b20711535172daf7458e74531a1bf922dee5f607375c950ba94"
+    },
+    {
+      "id": "out-of-range",
+      "roomId": "wave4-bloodshard-monument-out-of-range",
+      "directoryRef": "build/wave4-web/reaver/bloodshard-monument-RitLDn/out-of-range",
+      "nativeSupplyLoss": true,
+      "refreshed": false,
+      "signedActions": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "816ca012bc395d3d7635488022b16924427284adb3e2af7068f3b96448066758"
+    },
+    {
+      "id": "spawn-locked",
+      "roomId": "wave4-bloodshard-monument-spawn-locked",
+      "directoryRef": "build/wave4-web/reaver/bloodshard-monument-RitLDn/spawn-locked",
+      "nativeSupplyLoss": true,
+      "refreshed": false,
+      "signedActions": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "b745ce4fcb3d70e8d68e416cf1be2b84771cf62e67cb0fb47d9fc59df3f2ecf4"
+    },
+    {
+      "id": "no-supply-loss",
+      "roomId": "wave4-bloodshard-monument-no-supply-loss",
+      "directoryRef": "build/wave4-web/reaver/bloodshard-monument-RitLDn/no-supply-loss",
+      "nativeSupplyLoss": false,
+      "refreshed": false,
+      "signedActions": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "4a505da5e0879201e9d6f65c70f89a4742763870384216e6de749ca282ad3281"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "newCompleteAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

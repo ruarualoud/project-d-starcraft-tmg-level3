@@ -122,7 +122,8 @@
         "docs/development/wave4/evidence/reaver-shuttle.public.json",
         "docs/development/wave4/evidence/reaver-shuttle-decline.public.json",
         "docs/development/wave4/variant-weapons.zh-CN.md",
-        "docs/development/wave4/evidence/variant-weapons.public.json"
+        "docs/development/wave4/evidence/variant-weapons.public.json",
+        "docs/development/wave4/evidence/bloodshard-monument.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit."
     },
@@ -224,8 +225,8 @@
   },
   "next": [
     "完成 Scarab 的 Proximity Detonation／Explosive Charge 攻击触发与原生后继。",
-    "接 Slayer 的 Bloodshard Blink／Seek Bloodshed、Pylon Bloodshard Monument、Firebat 模板与其他实际消费者。",
+    "接 Slayer 的 Bloodshard Blink／Seek Bloodshed、Firebat 模板与其他实际消费者。",
     "继续两规模已签名工程实房的首轮、正式媒体和整版发布准入验收。"
   ],
-  "updatedAt": "2026-11-28T16:03:33.621Z"
+  "updatedAt": "2026-11-28T16:17:17.402Z"
 }

@@ -23,3 +23,9 @@ Overwatch Web 从 32 个签名动作后的原生状态开始，手机端确认�
 Warp Conduit 原生两轮共 36 个签名动作。Proxy Pylon 首轮受锁，第二轮允许指定地面预备队沿 Ø80 mm 底座周界部署。源周界、投入 Supply 和结束激活写入同一回执，部署后的下一次入口查询排除已耗用的水晶塔。手机 Web 使用标准部署表单选入口、录路径及放齐三模型。一次确认后交换行动方，双方恢复通过。[原生回执](evidence/tal-darim-warp-conduit.public.json) · [部署 Web 回执](evidence/tal-darim-warp-conduit-web.public.json)
 
 上述范围增加 0 个原子。Slayer 的 Bloodshard Blink、Seek Bloodshed 和武器，以及 Pylon 的 Bloodshard Monument 仍待接线。整版 500／2000 分 Web 建房和双席对战继续推进。
+
+## Bloodshard Monument
+
+塔达林 Pylon 复用签名 Supply 损失账和非 Unique 已耗竭战术卡刷新。8 英寸用实际模型底座测量，整队被移除时使用最后在场的底座。近距友军或敌军有 Supply 损失时，Pylon 控制者选择一张合格卡并恢复 Ready。Unique 卡、无 Supply 损失、超距以及生成当轮锁定的 Pylon 都不会给出相应选择。
+
+五间具名工程房完成 7 个签名动作并逐房独立只读恢复，新增原子 0。原生攻击后继已验，独立网页卡牌选择和同房混合条件待补。[原生回执](evidence/bloodshard-monument.public.json)

@@ -161,6 +161,7 @@ const QUERY_EFFECTS = new Set([
   'first_game_weapon_pierce',
   'hidden_after_action',
   'ranged_card_refresh',
+  'supply_loss_card_refresh',
   "cannot_gain_burrowed", "charge_roll_advantage", "coherency_projection", "raptor_terrain_permission",
   "detection_aura", "evade_eligibility", "first_armour_tough",
   "hit_points_modifier", "indomitable", "passive_weapon_keyword",
@@ -391,6 +392,12 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
     && text === 'After this Unit fully resolves a Ranged Attack with its C-20A Canister Rifle, if the target Enemy Unit was Destroyed or its Current Supply Value was reduced, the active player may return one of their Exhausted non-Unique Tactical Cards to its Ready state.') {
     spec = { effectKind: 'ranged_card_refresh', actionKind: 'system_lifecycle',
       weaponName: 'C-20A Canister Rifle', trigger: 'after_ranged_attack_resolved', optional: true };
+  } else if (definition.definitionId === 'unit:tal_darim_pylon/bloodshard-monument-any-phase@1'
+    && definition.recordKey === 'army_units:tal_darim_pylon' && definition.activationKind === 'passive'
+    && definition.phase === 'any' && definition.sourceFeatureHash === '429e9a46ce87856d96104613e27bbc71e32cf9c2ef7a2b1380f522e50093f7b2'
+    && text === 'When the Current Supply Value of a Unit Within 8" is reduced. Return one non-Unique Exhausted Tactical Card to the Ready state.') {
+    spec = { effectKind: 'supply_loss_card_refresh', actionKind: 'system_lifecycle',
+      rangeMilliInches: 8000, trigger: 'after_current_supply_reduced', optional: false };
   } else if ((name === 'One With the Shadows' && definition.recordKey === 'army_units:zeratul'
     || name === 'Tactical Stealth Suit' && definition.recordKey === 'army_units:nova_stealth_mode')
     && definition.activationKind === 'passive'

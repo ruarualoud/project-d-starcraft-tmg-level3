@@ -276,7 +276,7 @@
   ],
   "next": [
     "完成 Scarab 的 Proximity Detonation／Explosive Charge 攻击触发与原生后继。",
-    "接 Slayer 的 Bloodshard Blink／Seek Bloodshed、Pylon Bloodshard Monument、Firebat 模板与其他实际消费者。",
+    "接 Slayer 的 Bloodshard Blink／Seek Bloodshed、Firebat 模板与其他实际消费者。",
     "继续两规模已签名工程实房的首轮、正式媒体和整版发布准入验收。"
   ],
   "modelCalls": 0,
@@ -3863,9 +3863,37 @@
       "fullMatchAdmission": false,
       "newAtomIds": [],
       "sourceFeatureHash": "0b3ea0171a8a24ba5b0c6a32ad7a9cf2bdef51e5b15f233d13b473404ca83240"
+    },
+    {
+      "definitionId": "unit:tal_darim_pylon/bloodshard-monument-any-phase@1",
+      "sourceFeatureHash": "429e9a46ce87856d96104613e27bbc71e32cf9c2ef7a2b1380f522e50093f7b2",
+      "classification": "existing_atoms_new_combination",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/bloodshard-monument.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+          "exportName": "createOfficialCharacteristicStatusFamilySourceBundleV2"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
+          "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
+        },
+        {
+          "file": "packages/product-composition/official-ranged-card-refresh-runtime-v1.mjs",
+          "exportName": "createOfficialRangedCardRefreshRuntimeV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-supply-loss-ledger-v1.mjs",
+          "exportName": "recordOfficialSupplyLossesV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
     }
   ],
-  "executionStatus": "variant_weapons_native_verified_full_release_pending",
+  "executionStatus": "bloodshard_monument_and_two_scale_web_openings_scoped_verified_full_release_pending",
   "creepBuilderGate": {
     "verifiedDefinitions": 3,
     "legalCreepChoices": 5,

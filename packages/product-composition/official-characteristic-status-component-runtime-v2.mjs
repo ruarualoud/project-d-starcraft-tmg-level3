@@ -1208,16 +1208,22 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     throw Error('HEAD_SHOT_WEAPON_AND_STATUS_CONSUMERS_REQUIRED');
   }
   const cardRefreshSource = characteristicRoutes.some(route => route.effectKind === 'ranged_card_refresh');
+  const supplyLossRefreshSource = characteristicRoutes.some(route => route.effectKind === 'supply_loss_card_refresh');
   if (cardRefreshSource && (!ranged || !isDeepStrictEqual(bundle, spatialState.officialCharacteristicStatusFamilySourceBundle)
     || !weaponBundle?.definitionIds.includes('unit:nova_stealth_mode/c-20a-canister-rifle-assault-phase@1'))) {
     throw Error('RANGED_CARD_REFRESH_NATIVE_CONSUMERS_REQUIRED');
   }
-  const cardRefresh = cardRefreshSource ? createOfficialRangedCardRefreshRuntimeV1({ context, bundle, state: spatialState,
+  if (supplyLossRefreshSource && ((!ranged && !melee && !hits)
+    || !isDeepStrictEqual(bundle, spatialState.officialCharacteristicStatusFamilySourceBundle))) {
+    throw Error('SUPPLY_LOSS_CARD_REFRESH_NATIVE_CONSUMERS_REQUIRED');
+  }
+  const cardRefresh = cardRefreshSource || supplyLossRefreshSource ? createOfficialRangedCardRefreshRuntimeV1({ context, bundle, state: spatialState,
     hasUnsettledAction: current => Boolean(current.pendingAction || current.pendingCurrentProductRangedCasualtyChoice
       || current.pendingOfficialReactionWindow || precisionChoices?.hasPending(current)
       || targetReactions?.pending(current) || pointDefenseChoices?.hasPending(current)
       || hiddenLossReactions?.pending(current) || rangedDeclaration?.pending(current)
-      || summonedActions?.pending(current)) }) : null;
+      || summonedActions?.pending(current) || supplyLossRefreshSource && (current.pendingOfficialAutomaticHits
+        || current.pendingOfficialHitsPoolChoice || current.pendingOfficialMeleePoolChoice)) }) : null;
   const bombardReplacement = spatialState?.officialBombardReplacementPolicy ? createOfficialBombardReplacementRuntimeV1({ context,
     state: spatialState, hasUnsettledAttack: current => Boolean(current.pendingAction || current.pendingCurrentProductRangedCasualtyChoice
       || current.pendingOfficialReactionWindow || precisionChoices?.hasPending(current) || targetReactions?.pending(current)
@@ -3208,7 +3214,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     const advanced = cleanupContinuation ? cleanupContinuation.afterTransition(completed) : completed;
     const completedTransition = rangedDeclaration ? rangedDeclaration.afterTransition(advanced,{sealedFrame,priorState:state}) : advanced;
     const summoned = summonedActions ? summonedActions.afterTransition(state, completedTransition) : completedTransition;
-    const refreshed = cardRefresh ? cardRefresh.afterTransition(summoned) : summoned;
+    const refreshed = cardRefresh ? cardRefresh.afterTransition(summoned, state) : summoned;
     const watched = overwatch ? overwatch.afterTransition(state, refreshed, action) : refreshed;
     const bombardCompleted = bombardReplacement ? bombardReplacement.afterTransition(watched, state) : watched;
     const finalized = darkSwarmLifecycle ? darkSwarmLifecycle.afterTransition(bombardCompleted, state) : bombardCompleted;
