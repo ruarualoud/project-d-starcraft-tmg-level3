@@ -1,0 +1,135 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_openings_v1",
+  "status": "passed_scoped_openings",
+  "manifestHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v1",
+  "sourceHeldDefinitions": 39,
+  "selectedRecordCount": 115,
+  "results": [
+    {
+      "scale": "Skirmish",
+      "mineralBudget": 500,
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "deploymentRecordKey": "faction_cards:EyCV5SmTPXTrpqS6iy3e",
+      "mapSeedId": "skirmish-d3-1",
+      "board": {
+        "widthInches": 36,
+        "heightInches": 36
+      },
+      "phase": "setup",
+      "sides": {
+        "player1": {
+          "mineralSpent": 500,
+          "mineralUnspent": 0,
+          "unitRecordKeys": [
+            "army_units:slayer__stalker_",
+            "army_units:zealot"
+          ]
+        },
+        "player2": {
+          "mineralSpent": 500,
+          "mineralUnspent": 0,
+          "unitRecordKeys": [
+            "army_units:firebat",
+            "army_units:marauder",
+            "army_units:marine"
+          ]
+        }
+      },
+      "stateHash": "350e0522bf58a5890ec537126f461bf85bb8eeba3fc03430e6f956795f0fe53b",
+      "attackProfileUnitRecordCount": 56,
+      "exactFactoryOpeningVerified": true,
+      "formalFactoryRejectedEngineeringGeometry": true,
+      "signedRoom": {
+        "roomId": "wave4-pvp-skirmish",
+        "directoryRef": "build/wave4-web/pvp-data-candidate-v1/skirmish-nCZr6H",
+        "signedActions": 5,
+        "readOnlyColdReplay": true,
+        "sourceDefinitionIds": [
+          "unit:slayer__stalker_/squadron-any-phase@1",
+          "unit:firebat/stimpack-movement-phase@1",
+          "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
+          "card:tal_darim/proxy-pylon-any@1",
+          "unit:tal_darim_pylon/structure-any-phase@1",
+          "unit:slayer__stalker_/blink-movement-phase@1",
+          "card:warp_prism/phase-any@1",
+          "unit:slayer__stalker_/seek-bloodshed-any-phase@1"
+        ],
+        "deployedBySide": {
+          "player1": "slayer",
+          "player2": "firebat"
+        },
+        "stateHash": "2e554a7134a65b832115cbb7275b9d4b5e24c398e92971fa654023f1f7906bf5"
+      }
+    },
+    {
+      "scale": "Standard",
+      "mineralBudget": 2000,
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+      "mapSeedId": "standard-d6-1",
+      "board": {
+        "widthInches": 54,
+        "heightInches": 36
+      },
+      "phase": "setup",
+      "sides": {
+        "player1": {
+          "mineralSpent": 410,
+          "mineralUnspent": 1590,
+          "unitRecordKeys": [
+            "army_units:reaver",
+            "army_units:zealot"
+          ]
+        },
+        "player2": {
+          "mineralSpent": 340,
+          "mineralUnspent": 1660,
+          "unitRecordKeys": [
+            "army_units:goliath",
+            "army_units:infested_marine"
+          ]
+        }
+      },
+      "stateHash": "c7c2d9d15625d7369d2e06e80c5a0c746e63d03ace624ca3706d831c1663012c",
+      "attackProfileUnitRecordCount": 56,
+      "exactFactoryOpeningVerified": true,
+      "formalFactoryRejectedEngineeringGeometry": true,
+      "signedRoom": {
+        "roomId": "wave4-pvp-standard",
+        "directoryRef": "build/wave4-web/pvp-data-candidate-v1/standard-IhRc88",
+        "signedActions": 5,
+        "readOnlyColdReplay": true,
+        "sourceDefinitionIds": [
+          "unit:reaver/large-any-phase@1",
+          "unit:reaver/indomitable-assault-phase@1",
+          "unit:scarab/proximity-detonation-assault-phase@1",
+          "unit:scarab/explosive-charge-assault-phase@1",
+          "unit:solarite_scarab/proximity-detonation-assault-phase@1",
+          "unit:solarite_scarab/explosive-charge-assault-phase@1",
+          "unit:phasing_scarab/proximity-detonation-assault-phase@1",
+          "unit:phasing_scarab/explosive-charge-assault-phase@1",
+          "unit:reaver/scarab-movement-phase@1",
+          "unit:reaver/solarite-scarab-movement-phase@1",
+          "unit:reaver/phasing-scarab-movement-phase@1",
+          "unit:scarab/timed-life-any-phase@1",
+          "unit:solarite_scarab/timed-life-any-phase@1",
+          "unit:phasing_scarab/timed-life-any-phase@1",
+          "unit:reaver/limited-artificial-intelligence-any-phase@1",
+          "unit:scarab/scarab-detonation-combat-phase@1",
+          "unit:solarite_scarab/solarite-blast-combat-phase@1",
+          "unit:phasing_scarab/phase-blast-combat-phase@1"
+        ],
+        "deployedBySide": {
+          "player1": "reaver",
+          "player2": "infested_marine"
+        },
+        "stateHash": "031f5415211d4a27953505ec67adb6bcb1f6f6611affa7405ea0d89f2f5bb0da"
+      }
+    }
+  ],
+  "signedRoomCreationVerified": true,
+  "abilityScope": "scoped_native_abilities_v3",
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

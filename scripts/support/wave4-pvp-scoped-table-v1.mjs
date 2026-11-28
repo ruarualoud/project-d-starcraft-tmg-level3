@@ -7,10 +7,12 @@ import {OFFICIAL_FIREBAT_STIMPACK_ID} from '../../packages/source-data/official-
 import {OFFICIAL_REAVER_SUMMON_IDS} from '../../packages/source-data/official-reaver-summon-source-v1.mjs';
 import {OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS} from '../../packages/source-data/official-holo-round-end-source-v1.mjs';
 import {createOfficialMissionSupplyProfileV2} from '../../packages/source-data/official-mission-supply-profile-v2.mjs';
-import {OFFICIAL_BLOODSHARD_BLINK_ID,OFFICIAL_SEEK_BLOODSHED_ID} from '../../packages/product-composition/official-slayer-bloodshard-v1.mjs';
+import {OFFICIAL_BLOODSHARD_BLINK_ID,OFFICIAL_SEEK_BLOODSHED_ID,OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY}
+  from '../../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import {wave3EntryPlacement} from './wave3-two-scale-entries.mjs';
 
 export const WAVE4_VERIFIED_ABILITY_SCOPE='scoped_native_abilities_v2';
+export const WAVE4_DIRECTED_ABILITY_SCOPE='scoped_native_abilities_v3';
 const scarabTriggerIds=['scarab','solarite_scarab','phasing_scarab'].flatMap(name=>
   ['proximity-detonation','explosive-charge'].map(trigger=>'unit:'+name+'/'+trigger+'-assault-phase@1'));
 const scarabWeaponIds=['unit:scarab/scarab-detonation-combat-phase@1',
@@ -19,14 +21,14 @@ const scarabWeaponIds=['unit:scarab/scarab-detonation-combat-phase@1',
 export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilityScope}){
   const skirmish=opening.engagementScale==='Skirmish';
   assert.ok(skirmish||opening.engagementScale==='Standard');
-  assert.ok(abilityScope===undefined||abilityScope===WAVE4_VERIFIED_ABILITY_SCOPE);
-  const expanded=abilityScope===WAVE4_VERIFIED_ABILITY_SCOPE;
+  assert.ok(abilityScope===undefined||[WAVE4_VERIFIED_ABILITY_SCOPE,WAVE4_DIRECTED_ABILITY_SCOPE].includes(abilityScope));
+  const expanded=Boolean(abilityScope),directed=abilityScope===WAVE4_DIRECTED_ABILITY_SCOPE;
   const characteristicDefinitionIds=skirmish?['unit:slayer__stalker_/squadron-any-phase@1',OFFICIAL_FIREBAT_STIMPACK_ID]
     :['unit:reaver/large-any-phase@1','unit:reaver/indomitable-assault-phase@1'];
   if(expanded)characteristicDefinitionIds.push(...(skirmish?[OFFICIAL_BLOODSHARD_BLINK_ID]:scarabTriggerIds));
   const sets=skirmish?{
     unitLifecycleDefinitionIds:[OFFICIAL_PROXY_PYLON_DEFINITION_ID],structureDefinitionIds:['unit:tal_darim_pylon/structure-any-phase@1'],
-    relocationDefinitionIds:['unit:slayer__stalker_/blink-movement-phase@1'],
+    relocationDefinitionIds:['unit:slayer__stalker_/blink-movement-phase@1',...(directed?['card:warp_prism/phase-any@1']:[])],
     ...(expanded?{reactionDefinitionIds:[OFFICIAL_SEEK_BLOODSHED_ID]}:{}),
   }:expanded?{unitLifecycleDefinitionIds:OFFICIAL_REAVER_SUMMON_IDS,unitRoundEndDefinitionIds:OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS}:{};
   const dependencies=expanded&&!skirmish?['unit:reaver/limited-artificial-intelligence-any-phase@1',...scarabWeaponIds]:[];
@@ -40,6 +42,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   })).sort((left,right)=>left.id.localeCompare(right.id));
   assert.deepEqual(roster(scoped.state),roster(opening),'WAVE4_SCOPED_TABLE_ROSTER_SOURCE_MISMATCH');
   const state=prepareOfficialCurrentProductFirstRoundV1({...opening,...scoped.state,
+    ...(directed&&skirmish?{officialSlayerDirectedActionsPolicy:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY}:{}),
     ...(expanded&&!skirmish?{officialMissionSupplyProfile:createOfficialMissionSupplyProfileV2({
       context:inputs.context,missionRecordKey:opening.mission.recordKey,
     })}:{}),

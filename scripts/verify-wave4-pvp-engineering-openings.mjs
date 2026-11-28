@@ -10,7 +10,8 @@ import {prepareOfficialSkirmish500EngineeringOpeningV1,prepareOfficialSkirmish50
   from '../packages/product-composition/official-skirmish-500-room-factory-v1.mjs';
 import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
-import {createWave4PvpScopedTableV1,wave4PvpEntryWitness,WAVE4_VERIFIED_ABILITY_SCOPE} from './support/wave4-pvp-scoped-table-v1.mjs';
+import {createWave4PvpScopedTableV1,wave4PvpEntryWitness,WAVE4_VERIFIED_ABILITY_SCOPE,WAVE4_DIRECTED_ABILITY_SCOPE}
+  from './support/wave4-pvp-scoped-table-v1.mjs';
 import {bindWave4TurretRoom} from './support/wave4-turret-room-v1.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -20,7 +21,8 @@ const candidates=createWave4PvpRosterCandidates();
 const partition=context.resources.armyBuilder.catalogueSelection;
 const results=[];
 const signed=process.argv.includes('--signed');
-const abilityScope=process.argv.includes('--verified-abilities')?WAVE4_VERIFIED_ABILITY_SCOPE:undefined;
+const abilityScope=process.argv.includes('--directed-abilities')?WAVE4_DIRECTED_ABILITY_SCOPE
+  :process.argv.includes('--verified-abilities')?WAVE4_VERIFIED_ABILITY_SCOPE:undefined;
 assert.ok(!abilityScope||signed);
 for(const scale of ['Skirmish','Standard']){
   const setup=setups.find(row=>row.scale===scale);
@@ -59,7 +61,8 @@ for(const scale of ['Skirmish','Standard']){
     exactFactoryOpeningVerified:true,formalFactoryRejectedEngineeringGeometry:true,...(signedRoom?{signedRoom}:{})});
   console.log(JSON.stringify(results.at(-1)));
 }
-const proofName=abilityScope?'pvp-engineering-ability-openings':signed?'pvp-engineering-signed':'pvp-engineering-openings';
+const proofName=abilityScope===WAVE4_DIRECTED_ABILITY_SCOPE?'pvp-engineering-directed-openings'
+  :abilityScope?'pvp-engineering-ability-openings':signed?'pvp-engineering-signed':'pvp-engineering-openings';
 await atomicWrite(path.join(root,'docs/development/wave4/evidence/'+proofName+'.public.json'),JSON.stringify({
   schema:'starcraft_tmg_wave4_pvp_engineering_openings_v1',status:'passed_scoped_openings',
   manifestHash:context.manifest.manifestHash,releaseId:context.manifest.releaseId,sourceHeldDefinitions:39,
