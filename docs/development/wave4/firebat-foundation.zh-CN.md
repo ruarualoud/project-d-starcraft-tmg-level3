@@ -73,4 +73,12 @@ Web 专项从冲锋已掷骰的八个原生签名动作启动。390 px 手机席
 
 两个 390 px 手机专项房从各自的四签开局进入，并分别提交 Blink、Warp Prism Phase 的原生落点表单。六个新签名动作覆盖确认、付款、护甲及伤害结算和最终落位，桌面与手机均完成席位恢复及重放。[Blink Web 回执](evidence/fire-wall-set-blink-web.public.json) · [Warp Prism Phase Web 回执](evidence/fire-wall-set-phase-web.public.json)
 
-预备队特殊入场、SUMMON、RESTORE 的 Set 入口和多墙同动作触发继续待验收。多模型部署、冲锋、Close Ranks 和 Set 的伤亡后重排，以及 Terran Charge 或位移 token 的同动作组合亦待验收。
+## 预备队 Burrow Ambush
+
+Firebat 付费摆墙后沿原生 Move 离开，Burrow Ambush 继续检查与全部敌军底座之间的 10 英寸限制。合法接近火墙的落点先冻结入场，直到真实护甲与伤亡结算结束。预备模型承伤时坐标仍为空，也未占用桌面人口。
+
+三个原生房共 26 签并通过冷重放。Defiler 分别在承伤后入场或在场外阵亡。三模型 Infested Trooper 由防守席移除原领队，受伤后仍在预备队，随后由拥有该席位的玩家选出新领队，余下两模型完成入场。三个案例均核对预备队清单、桌面人口和无费用的被动触发。Trooper 的 32 mm 参照仍为工程口径。[原生入场、伤亡及变更回执](evidence/fire-wall-reserve-set.public.json)
+
+两个 390 px 手机专项房分别走完 Defiler 的三签直接入场，以及 Trooper 的五签伤亡重排。Trooper 房从可读伤亡表单选择移除原领队，再用新领队和幸存模型的落点确认入场。两房均核对伤害先于落位、预备清单和桌面人口，桌面与手机分别恢复及重放。[Defiler Web 回执](evidence/fire-wall-reserve-set-web.public.json) · [Trooper 重排 Web 回执](evidence/fire-wall-reserve-replan-web.public.json)
+
+友军锚点、非入口边、SUMMON 和 RESTORE 的 Set 入口与多墙触发继续待验收。桌面多模型 Set、普通 Deploy／Charge／Close Ranks 的伤亡重排及 Terran Charge 或位移 token 的组合亦待验收。

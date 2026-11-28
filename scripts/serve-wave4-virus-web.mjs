@@ -63,6 +63,8 @@ const specs=process.argv[5]?await read(path.resolve(process.argv[5])):fireWallSe
   ?sourceResult.results.filter(proof=>proof.placementResumed).map(proof=>({
     id:'fire-wall-set-'+proof.id,sourceCaseId:proof.id,definitionId:sourceResult.definitionId,
     placementDefinitionId:proof.definitionId,paidWith:proof.paidWith,flow:'fire-wall-set',phoneSide:'player2',
+    ...(proof.entryFromReserves?{entryFromReserves:true}:{}),
+    ...(proof.replacementLeaderId?{reserveSetReplan:true}:{}),
   })):fireWallCloseRanksSource?[
   {id:'fire-wall-close-ranks',sourceCaseId:'survives',definitionId:sourceResult.definitionId,
     flow:'fire-wall-close-ranks',phoneSide:'player2'},

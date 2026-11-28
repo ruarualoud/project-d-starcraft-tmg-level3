@@ -4,9 +4,9 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-28T22:49:11.036Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-28T23:02:10.848Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-火墙接入原生直接 PLACE 的 Set 落点。Blink 和 Warp Prism Phase 的三间原生房共 21 签，通过承伤前付款、费用仅扣一次、幸存落位、阵亡取消与冷重放。旧 Close Ranks 和两条 Slayer PLACE 共 18 条原签名只读一致。 两个 390 px Web 房共 6 签，验证一次付款、伤害先于落位以及双席恢复和重放。
+火墙验收预备队 Burrow Ambush。三间原生房 26 签，覆盖 Defiler 幸存与场外阵亡、Infested Trooper 改选领队入场，以及预备队清单和桌面人口。两个手机 Web 房 8 签，含 Trooper 原领队伤亡、新领队落点与双席重放。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
@@ -24,7 +24,7 @@ Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
 
 下一步：
 1. 继续 Slayer 任意地形与未达已证下界的队形，补齐剩余几何证明。
-2. 补 Fire Wall 的特殊入场、SUMMON、RESTORE 等 Set 入口与多墙触发，再验多模型伤亡重排与组合后继。
+2. 补 Fire Wall 的 SUMMON、RESTORE、友军锚点与非入口边 Set，再验多墙触发及其余多模型伤亡重排。
 3. 继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。
 
 ## Navigation

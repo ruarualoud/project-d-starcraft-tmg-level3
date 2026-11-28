@@ -4,14 +4,14 @@ import {declareWave3EngineeringCoherencyV1} from './wave3-room-boundary-fixture-
 import {OFFICIAL_FIREBAT_STIMPACK_ID,OFFICIAL_INCINERATOR_GAUNTLETS_ID} from '../../packages/source-data/official-firebat-source-v1.mjs';
 import {bindWave4TokenBoard} from './wave4-token-board-v1.mjs';
 export function createWave4FirebatScene(inputs,{kind='ranged',stimpack=true,compositionKind='small',upgrades=[],fireWallPlacement=false,
-  opponentRecordKey='marine',opponentFaction='terran_armed_forces',opponentCards=['armory'],
+  opponentRecordKey='marine',opponentFaction='terran_armed_forces',opponentCards=['armory'],opponentUpgrades=[],
   relocationDefinitionIds,meleeModifierDefinitionIds}={}){
   if(!['ranged','melee'].includes(kind))throw Error('FIREBAT_SCENE_KIND_INVALID');
   const template=createWave4TurretRoundScene(inputs),ids=[OFFICIAL_FIREBAT_STIMPACK_ID];
   if(fireWallPlacement)ids.push(OFFICIAL_INCINERATOR_GAUNTLETS_ID);
   const sourceDefinitionIds=[...ids,...(meleeModifierDefinitionIds||[]),...(relocationDefinitionIds||[])];
   const unit=(id,key)=>({unitInstanceId:id,recordKey:'army_units:'+key,
-    compositionKind:key==='firebat'?compositionKind:'small',upgrades:key==='firebat'?upgrades:[]});
+    compositionKind:key==='firebat'?compositionKind:'small',upgrades:key==='firebat'?upgrades:opponentUpgrades});
   const built=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds,meleeModifierDefinitionIds,
     characteristicDefinitionIds:ids,relocationDefinitionIds,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true,
     includeMelee:true,candidatesBySide:{player1:{sideKey:'player1',scaleId:'Standard',mineralBudget:2000,
