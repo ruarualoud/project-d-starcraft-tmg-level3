@@ -52,3 +52,5 @@
 使用 `--directed-abilities` 创建采用新版 Slayer 方向规则的工程房。500 分安装双模型 Bloodshard Blink、Warp Prism Phase 与新版 Seek Bloodshed，2000 分继承三种 Scarab 的召唤及两类触发。两规模各 5 个原生签名开局动作已通过独立冷重放。[方向规则配置的原生开局](evidence/pvp-engineering-directed-openings.public.json)
 
 两规模的方向规则配置随后各完成 5 个 Web 签名开局动作。桌面与手机席位完成建军、建房、实际部署、地图重连与开局重放，房间的能力定义逐条与原生开局一致。专项能力实战和终局从这两条开局哈希续验。[方向规则配置的 Web 开局](evidence/pvp-engineering-web-directed.public.json)
+
+运行 `--continue-match --from-opening` 可沿方向规则的开局签名进入后续回合。验证脚本经两个浏览器席位的 Web API 使用规则器公布的合法候选、预览和确认。检查点记录 500 分第四轮的双模型 Bloodshard Blink（第 76 个动作，指定 Firebat），以及 2000 分的基础 Scarab／Solarite Scarab 召唤（第 28／52 个动作）。两场都已有实际攻击。该检查点之后继续余下专项操作和终局。[方向规则配置的实战检查点](evidence/pvp-engineering-web-directed-combat.public.json)

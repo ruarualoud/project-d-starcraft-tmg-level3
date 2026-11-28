@@ -54,10 +54,11 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
       ...(expanded?{abilityScope}:{}),fullMatchAdmission:false}};
 }
 
-export function wave4PvpEntryWitness(domain,check){
+export function wave4PvpEntryWitness(domain,check,toward=null){
   let raw=domain;
   while(raw.sourceDomain)raw=raw.sourceDomain;
   const rejected=new Set();
+  const candidates=[];
   for(const edge of raw.constraints.entrySegments.filter(row=>row.kind!=='unit_base_perimeter')){
     for(const fraction of [0.3,0.5,0.7,0.15,0.85]){
       const option=wave3EntryPlacement(raw,edge,fraction);
@@ -66,10 +67,20 @@ export function wave4PvpEntryWitness(domain,check){
         const dy=edge.side==='bottom'?-adjustment:edge.side==='top'?adjustment:0;
         const adjust=point=>({...point,xMilliInches:point.xMilliInches+dx,yMilliInches:point.yMilliInches+dy});
         const attempt={...option,path:option.path.map(adjust),placements:option.placements.map(adjust)};
-        try{check(raw,attempt);return {edge,parameters:attempt};}
-        catch(error){rejected.add(error.message.split(':')[0]);}
+        candidates.push({edge,parameters:attempt});
       }
     }
+  }
+  if(toward){
+    const distance=({parameters})=>{
+      const point=parameters.path.at(-1);
+      return Math.hypot(point.xMilliInches-toward.xInches*1000,point.yMilliInches-toward.yInches*1000);
+    };
+    candidates.sort((a,b)=>distance(a)-distance(b));
+  }
+  for(const row of candidates){
+    try{check(raw,row.parameters);return row;}
+    catch(error){rejected.add(error.message.split(':')[0]);}
   }
   throw Error('WAVE4_SCOPED_ENTRY_WITNESS_REQUIRED:'+domain.pieceId+':'+[...rejected].join(','));
 }

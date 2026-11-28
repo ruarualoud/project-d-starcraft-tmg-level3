@@ -1,0 +1,98 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_combat_v1",
+  "status": "verified_signed_combat_checkpoint",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/pvp-data-candidate-v1/web-lobby-v2",
+  "abilityScope": "scoped_native_abilities_v3",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "roomId": "product-wave4-pvp-47453f31-99a4-4a1c-984d-8a953f6b32a5",
+      "checkpointRevision": 5,
+      "openingStateHash": "05a55b55f6e4d531fb7ae7e5f2051f2992774fc03da66ab8f7bff7287ffb0717",
+      "revision": 77,
+      "stateHash": "06c99c1dbe37bcbf72d8c27546b602133bc3f2b470043855d2e4877a18dcb665",
+      "round": 4,
+      "phase": "movement",
+      "scores": {
+        "player1": 0,
+        "player2": 0
+      },
+      "terminal": false,
+      "signedActions": 72,
+      "actualAttacks": [
+        {
+          "revision": 12,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 37,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 76,
+          "type": "bloodshard_blink_target_marked",
+          "definitionId": "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
+          "pieceId": "player1-unit-1",
+          "targetPieceId": "player2-unit-1"
+        }
+      ],
+      "fullMatchAdmission": false
+    },
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-1f52546e-f418-453c-be2c-1c8acf8c48ab",
+      "checkpointRevision": 5,
+      "openingStateHash": "3140a33394ae6aa2df02aa3d2b28e075045e9e8c27b1b0b290fa955890ea434c",
+      "revision": 52,
+      "stateHash": "6994b4b860dfa16314e2d539a65bcb19951eae79a904085998d8e8e39aaf0a76",
+      "round": 3,
+      "phase": "movement",
+      "scores": {
+        "player1": 0,
+        "player2": 0
+      },
+      "terminal": false,
+      "signedActions": 47,
+      "actualAttacks": [
+        {
+          "revision": 37,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Infested C-14 Rifle",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 28,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:reaver/scarab-movement-phase@1",
+          "pieceId": "summoned:2:scarab"
+        },
+        {
+          "revision": 52,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+          "pieceId": "summoned:3:solarite_scarab"
+        }
+      ],
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}
