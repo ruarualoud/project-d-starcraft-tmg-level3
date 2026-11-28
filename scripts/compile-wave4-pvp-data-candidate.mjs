@@ -1,0 +1,134 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {compileWave4Firebat} from './compile-wave4-firebat.mjs';
+import {compileWave4Reaver} from './compile-wave4-reaver.mjs';
+import {WAVE4_ADDED_CARD_RECORD_KEYS} from './compile-wave4-added-cards.mjs';
+import {createOfficialReleaseManifestV2,createOfficialReleaseResolverV2} from '../packages/source-data/official-release-context-v2.mjs';
+import {createSqliteOfficialReleaseStoreV1} from '../packages/source-data/sqlite-official-release-store-v1.mjs';
+import {createOfficialArmyBuilderCatalogueV2} from '../packages/source-data/official-army-builder-catalogue-v2.mjs';
+import {createOfficialUnitCardSupplyDataBundleV2} from '../packages/source-data/official-unit-card-supply-data-bundle-v1.mjs';
+import {compileOfficialAbilityIdentityCatalogueV2} from '../packages/source-data/official-ability-identity-v2.mjs';
+import {reviewOfficialTalDarimThresholdIdentityV1} from '../packages/source-data/official-tal-darim-threshold-source-v1.mjs';
+import {getOfficialReleaseModelBaseGeometryBundleV2} from '../packages/source-data/official-model-base-geometry-data-bundle-v1.mjs';
+import {createOfficialArmyBuilderQueryPortV1} from '../packages/roster-strategist/army-builder-query-port-v1.mjs';
+import {atomicWrite} from './lib/development-context.mjs';
+
+export const WAVE4_PVP_DATA_CANDIDATE_DIRECTORY='build/wave4-web/pvp-data-candidate-v1';
+
+export async function compileWave4PvpDataCandidate(root){
+  const directory=WAVE4_PVP_DATA_CANDIDATE_DIRECTORY;
+  const releaseId='wave4-u98-c88-r50-pvp-data-engineering-v1';
+  const baseInputs=await compileWave4Firebat(root,{releaseId,directory});
+  const inputs=await compileWave4Reaver(root,{baseInputs,includeScarabGeometry:true,includeTalDarimVariantGeometry:true});
+  const {dataset,snapshot,read}=inputs;
+  const registry=reviewOfficialTalDarimThresholdIdentityV1(inputs);
+  const historical=await read('content/source-releases/wave4-20261127/compatibility/wave3-dataset.json');
+  const identities=compileOfficialAbilityIdentityCatalogueV2({dataset,registry,historicalDatasets:[historical]});
+  const previous=inputs.context.manifest;
+  const revision=await read(previous.source.sourceRevisionRef);
+  const manifestFor=components=>createOfficialReleaseManifestV2({
+    releaseId,dataset,snapshot,sourceRevision:revision,sourceRevisionRef:previous.source.sourceRevisionRef,
+    datasetRef:previous.source.datasetRef,snapshotRef:previous.source.snapshotRef,
+    sourcePolicy:previous.source.policy,referenceSources:previous.source.references,components,
+  });
+  const artifacts={...inputs.artifacts,abilityIdentities:identities};
+  const components={...previous.components,abilityIdentities:{
+    ref:directory+'/abilityIdentities.json',version:'2',
+    integrity:{field:'identityCatalogueHash',value:identities.identityCatalogueHash},
+  }};
+  const context={...inputs.context,manifest:manifestFor(components),resources:artifacts};
+  const sourceRecordKeys=[...new Set([...artifacts.armyBuilder.catalogueSelection.selectedRecordKeys,...WAVE4_ADDED_CARD_RECORD_KEYS])].sort();
+  artifacts.armyBuilder=createOfficialArmyBuilderCatalogueV2({
+    dataset,snapshot,releaseContext:context,
+    legacyPolicyBundle:await read('content/source-releases/wave3-20261112-army-builder-v2.json'),sourceRecordKeys,
+  });
+  artifacts.unitCharacteristics=createOfficialUnitCardSupplyDataBundleV2({
+    dataset,snapshot,releaseContext:context,modelBaseGeometryDataBundle:artifacts.geometry,
+    armyBuilderUnitDataBundle:artifacts.armyBuilder.armyResourceBudgetDataBundle.factionArmyEligibilityDataBundle.unitDataBundle,
+  });
+  const rebuiltComponents=Object.fromEntries(['armyBuilder','unitCharacteristics'].map(name=>[name,{
+    ref:directory+'/'+name+'.json',version:'2.0.0',integrity:{field:'bundleHash',value:artifacts[name].bundleHash},
+  }]));
+  context.manifest=manifestFor({...components,...rebuiltComponents});
+  return {...inputs,registry,identities,artifacts,context,fullMatchAdmission:false};
+}
+
+const unit=(unitInstanceId,key,compositionKind='small',upgradeNames=[])=>({
+  unitInstanceId,recordKey:'army_units:'+key,compositionKind,upgrades:upgradeNames.map(upgradeName=>({upgradeName})),
+});
+function roster(sideKey,scaleId,mineralBudget,faction,cards,units){
+  return {sideKey,scaleId,mineralBudget,factionRecordKey:'tactical_cards:'+faction,
+    tacticalCardRecordKeys:cards.map(card=>'tactical_cards:'+card),units};
+}
+
+async function verifyCandidate(root,inputs){
+  const {context,artifacts,inventory,directory,read}=inputs;
+  const builder=artifacts.armyBuilder;
+  const recordSelection=builder.catalogueSelection;
+  const held=inventory.definitions.filter(row=>row.sourceHolds.length);
+  const heldRecords=[...new Set(held.map(row=>row.recordKey))].sort();
+  assert.equal(held.length,39);
+  assert.equal(recordSelection.sourceRecordCount,119);
+  assert.equal(recordSelection.selectedRecordKeys.length,115);
+  assert.deepEqual(recordSelection.excludedRecordKeys,heldRecords);
+  assert.equal(recordSelection.fullReleaseAdmission,false);
+  assert.equal(context.manifest.status,'candidate');
+  assert.throws(()=>getOfficialReleaseModelBaseGeometryBundleV2({...context,allowEngineeringEstimatedGeometry:false}),
+    /ENGINEERING_IMAGE_GEOMETRY_NOT_ADMITTED/);
+  const geometry=getOfficialReleaseModelBaseGeometryBundleV2(context);
+  const dimensions=Object.fromEntries(['firebat','reaver','scarab','solarite_scarab','phasing_scarab','slayer__stalker_','tal_darim_pylon']
+    .map(key=>[key,geometry.profiles.find(profile=>profile.recordKey==='army_units:'+key).baseWidthMillimetres]));
+  assert.deepEqual(dimensions,{firebat:40,reaver:150,scarab:50,solarite_scarab:50,phasing_scarab:50,slayer__stalker_:80,tal_darim_pylon:80});
+  const eligibility=builder.armyResourceBudgetDataBundle.factionArmyEligibilityDataBundle;
+  const generated=['scarab','solarite_scarab','phasing_scarab','tal_darim_pylon'].map(key=>'army_units:'+key);
+  assert.ok(generated.every(key=>eligibility.nonArmyBuildingUnitProfiles.some(profile=>profile.recordKey===key)
+    &&!eligibility.armyCandidateProfiles.some(profile=>profile.recordKey===key)));
+  for(const [key,value] of Object.entries({...artifacts,'feature-registry':inputs.registry})){
+    await atomicWrite(path.join(root,directory,key+'.json'),JSON.stringify(value,null,2)+'\n');
+  }
+  const store=createSqliteOfficialReleaseStoreV1({filename:':memory:'});
+  let resolved;
+  try {
+    const resolver=createOfficialReleaseResolverV2({store,loadArtifact:read});
+    resolver.register(context.manifest);
+    const releaseId=context.manifest.releaseId;
+    resolved=await resolver.resolve({releaseId,purpose:'army_building'});
+    assert.equal(resolved.manifest.manifestHash,context.manifest.manifestHash);
+    assert.equal(resolved.resources.armyBuilder.bundleHash,builder.bundleHash);
+    await assert.rejects(resolver.resolve({releaseId,purpose:'unit_characteristics'}),/ENGINEERING_IMAGE_GEOMETRY_NOT_ADMITTED/);
+    await assert.rejects(resolver.resolve({releaseId,purpose:'battle'}),/OFFICIAL_RELEASE_COMPONENTS_MISSING/);
+  } finally {store.close();}
+  const builderPort=createOfficialArmyBuilderQueryPortV1({unitCompositionUpgradeDataBundle:resolved.resources.armyBuilder,
+    releaseContext:resolved});
+  const candidates=[
+    roster('player1','Skirmish',500,'tal_darim',['forge'],[unit('slayer','slayer__stalker_','large'),unit('zealot','zealot')]),
+    roster('player2','Skirmish',500,'terran_armed_forces',['barracks__reactor_'],[unit('firebat','firebat'),unit('marine','marine')]),
+    roster('player1','Standard',2000,'nerazim',['gateway','robotics_support_bay'],
+      [unit('reaver','reaver','small',['Solarite Scarab','Phasing Scarab']),unit('zealot','zealot')]),
+    roster('player2','Standard',2000,'stukov_s_forces',['infested_barracks','infested_command_center','healing_pathogen'],
+      [unit('infested_marine','infested_marine'),unit('goliath','goliath')]),
+  ];
+  const rosterChecks=candidates.map(candidate=>{
+    const result=builderPort.evaluateRosterCandidate(candidate);
+    assert.equal(result.status,'legal',JSON.stringify({candidate,error:result.rulesErrorCode,detail:result.rulesErrorDetail}));
+    return {sideKey:candidate.sideKey,scaleId:candidate.scaleId,mineralBudget:candidate.mineralBudget,
+      factionRecordKey:candidate.factionRecordKey,tacticalCardRecordKeys:candidate.tacticalCardRecordKeys,
+      unitRecordKeys:candidate.units.map(row=>row.recordKey),candidateHash:result.candidateHash,legal:true};
+  });
+  await atomicWrite(path.join(root,directory,'release-manifest.json'),JSON.stringify(context.manifest,null,2)+'\n');
+  const proof={
+    schema:'starcraft_tmg_wave4_pvp_data_candidate_v1',status:'passed_scoped_data',releaseId:context.manifest.releaseId,
+    manifestHash:context.manifest.manifestHash,sourceRecordCount:119,selectedRecords:115,sourceHeldDefinitions:39,
+    excludedHeldRecords:heldRecords,geometryDimensionsMillimetres:dimensions,generatedOnlyRecordKeys:generated,rosterChecks,
+    artifactResolverVerified:true,formalGeometryRequiresDirectAuthority:true,fullMatchAdmission:false,
+    webRoomFactoryVerified:false,modelCalls:0,trainingTruth:false,
+  };
+  await atomicWrite(path.join(root,'docs/development/wave4/evidence/pvp-data-candidate.public.json'),JSON.stringify(proof,null,2)+'\n');
+  console.log(JSON.stringify({status:proof.status,releaseId:proof.releaseId,selectedRecords:proof.selectedRecords,verifiedRosters:rosterChecks.length}));
+}
+
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+  await verifyCandidate(root,await compileWave4PvpDataCandidate(root));
+}

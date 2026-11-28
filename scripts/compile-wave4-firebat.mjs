@@ -10,13 +10,13 @@ import {createOfficialUnitCardSupplyDataBundleV2} from '../packages/source-data/
 import {verifyOfficialProductBaseSourceV1} from '../packages/source-data/official-product-base-source-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 export const FIREBAT_DIRECTORY='build/wave4-web/firebat/candidate-v1';
-export async function compileWave4Firebat(root){
+export async function compileWave4Firebat(root,{directory=FIREBAT_DIRECTORY,
+  releaseId='wave4-u98-c88-r50-firebat-engineering-v1'}={}){
   const read=async ref=>JSON.parse(await fs.readFile(path.join(root,ref),'utf8'));
   const prior=await read('content/source-releases/wave3-20261116-deep-tunnel-geometry-release-v2.json'),faq=prior.source.references.faq;
   if(faq?.version!=='1.3'||faq.byteHash!=='65cb2399c44e29b45d65faddbade7c72a46726e7b9c812e2c4af57c1704cc213')
     throw Error('FIREBAT_FROZEN_FAQ_REQUIRED');
-  const inputs=await compileWave4StukovUnitsV2(root,{releaseId:'wave4-u98-c88-r50-firebat-engineering-v1',
-    directory:FIREBAT_DIRECTORY,additionalReferenceSources:{faq}}),parent=inputs.context.manifest,
+  const inputs=await compileWave4StukovUnitsV2(root,{releaseId,directory,additionalReferenceSources:{faq}}),parent=inputs.context.manifest,
     source=await read('content/source-releases/wave4-20261127/firebat-product-20261128/unit-base-source.json');
   verifyOfficialProductBaseSourceV1(source);
   for(const row of [source.productPage,source.productImage]){
@@ -30,7 +30,7 @@ export async function compileWave4Firebat(root){
     releaseId:parent.releaseId,dataset:inputs.dataset,snapshot:inputs.snapshot,sourceRevision:revision,
     sourceRevisionRef:parent.source.sourceRevisionRef,datasetRef:parent.source.datasetRef,snapshotRef:parent.source.snapshotRef,
     sourcePolicy:parent.source.policy,referenceSources:parent.source.references,components});
-  const binding=(name,value,version='2.0.0')=>({ref:FIREBAT_DIRECTORY+'/'+name+'.json',version,integrity:{field:'bundleHash',value:value.bundleHash}});
+  const binding=(name,value,version='2.0.0')=>({ref:directory+'/'+name+'.json',version,integrity:{field:'bundleHash',value:value.bundleHash}});
   context={...context,manifest:manifestFor({...parent.components,geometry:binding('geometry',artifacts.geometry,artifacts.geometry.version)}),resources:artifacts};
   const selected=[...artifacts.armyBuilder.catalogueSelection.selectedRecordKeys,'army_units:firebat'].sort();
   artifacts.armyBuilder=createOfficialArmyBuilderCatalogueV2({dataset:inputs.dataset,snapshot:inputs.snapshot,releaseContext:context,
@@ -40,7 +40,7 @@ export async function compileWave4Firebat(root){
     armyBuilderUnitDataBundle:artifacts.armyBuilder.armyResourceBudgetDataBundle.factionArmyEligibilityDataBundle.unitDataBundle});
   context={...context,manifest:manifestFor({...context.manifest.components,
     armyBuilder:binding('armyBuilder',artifacts.armyBuilder),unitCharacteristics:binding('unitCharacteristics',artifacts.unitCharacteristics)}),resources:artifacts};
-  return{...inputs,directory:FIREBAT_DIRECTORY,artifacts,context,firebatBaseSource:source,
+  return{...inputs,directory,artifacts,context,firebatBaseSource:source,
     admissionScope:'Firebat consumer development only; main Builder remains 102/119 pending complete unit',fullMatchAdmission:false};
 }
 export async function loadWave4FirebatInputs(root){

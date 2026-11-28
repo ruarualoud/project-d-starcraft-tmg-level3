@@ -120,6 +120,10 @@
       "id": "T28-W4-03",
       "title": "完整发布、建军、房间与媒体",
       "status": "partial",
+      "engineeringDataEvidence": [
+        "docs/development/wave4/pvp-data-candidate.zh-CN.md",
+        "docs/development/wave4/evidence/pvp-data-candidate.public.json"
+      ],
       "dependsOn": [
         "T28-W4-02"
       ],

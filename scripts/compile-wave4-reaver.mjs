@@ -13,13 +13,13 @@ import {atomicWrite} from './lib/development-context.mjs';
 
 export const WAVE4_REAVER_DIRECTORY = 'build/wave4-web/reaver/candidate-v1';
 
-export async function compileWave4Reaver(root,{includeScarabGeometry=false,includeTalDarimVariantGeometry=false}={}) {
-  const directory = includeTalDarimVariantGeometry
+export async function compileWave4Reaver(root,{includeScarabGeometry=false,includeTalDarimVariantGeometry=false,baseInputs}={}) {
+  const directory = baseInputs?.directory ?? (includeTalDarimVariantGeometry
     ? 'build/wave4-web/tal-darim-variants/'+(includeScarabGeometry?'with-scarabs-v1':'candidate-v1')
-    : includeScarabGeometry ? 'build/wave4-web/reaver/scarab-candidate-v1' : WAVE4_REAVER_DIRECTORY;
+    : includeScarabGeometry ? 'build/wave4-web/reaver/scarab-candidate-v1' : WAVE4_REAVER_DIRECTORY);
   const releaseId = 'wave4-u98-c88-r50-reaver'+(includeScarabGeometry?'-scarab':'')
     +(includeTalDarimVariantGeometry?'-tal-darim':'')+'-engineering-v1';
-  const inputs = await compileWave4StukovUnitsV2(root, {
+  const inputs = baseInputs ?? await compileWave4StukovUnitsV2(root, {
     releaseId,directory,
   });
   const original = inputs.context.manifest;
