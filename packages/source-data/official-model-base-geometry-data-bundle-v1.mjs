@@ -238,6 +238,34 @@ const ravenShapeByVersion = {
   '2.3.0': 'measured_contour',
   '2.4.0': 'measured_contour',
 };
+const wave4EngineeringBaseReferences = Object.freeze({
+  'army_units:slayer__stalker_': {
+    recordHash:'afbc9737b522dcd8135881f07e53cc75a51505518d63a34ecc121cf433dfdc0c',
+    payloadHash:'53525dede0b50bccd300850b8da3ce0b9c269a4f3c666dface82f0f56582931c',
+    referenceKey:'army_units:stalker', diameter:80, referencePage:6,
+  },
+  'army_units:tal_darim_pylon': {
+    recordHash:'b6efcaf311cb95622e4911f94db9d430d78eeaabdc7a83a07fbf5c9c1ee829cd',
+    payloadHash:'8da76fba4f8a4dea15990e2dc4c06147c9f81ca0b99011e4c550e3aae08aa37b',
+    referenceKey:'army_units:pylon', diameter:80, referencePage:4,
+  },
+});
+export const OFFICIAL_WAVE4_ENGINEERING_BASE_REFERENCE_KEYS = Object.freeze(Object.keys(wave4EngineeringBaseReferences));
+
+function engineeringReferenceSource(bundle, recordKey, sourceRecordHash, payloadHash) {
+  const spec = wave4EngineeringBaseReferences[recordKey];
+  const reference = bundle.profiles.find(row=>row.recordKey===spec?.referenceKey);
+  if (!spec || sourceRecordHash!==spec.recordHash || payloadHash!==spec.payloadHash
+    || reference?.baseShape!=='round' || reference.baseWidthMillimetres!==spec.diameter
+    || reference.baseDepthMillimetres!==spec.diameter || reference.p2pSource?.sourceId!=='protoss_p2p'
+    || reference.p2pSource.sourceContentHash!==OFFICIAL_MODEL_BASE_GEOMETRY_P2P_HASHES.protoss_p2p
+    || reference.p2pSource.pdfPage!==spec.referencePage) fail('ENGINEERING_REFERENCE_BASE_SOURCE_INVALID',recordKey);
+  return {schema:'starcraft_tmg_engineering_reference_base_source_v1',recordKey,sourceRecordHash,payloadHash,
+    referenceRecordKey:reference.recordKey,referenceProfileHash:hashStarcraftTmgContract(reference),
+    referenceP2pHash:reference.p2pSource.sourceContentHash,referencePage:spec.referencePage,
+    shape:'round',diameterMillimetres:spec.diameter,decisionRef:'docs/development/wave4/tal-darim-variant-bases.zh-CN.md',
+    officialPhysicalAuthority:false,usageScope:'conditional_engineering',productionRoomEligible:false,trainingTruth:false};
+}
 const ravenExtentDocument = 'projects/starcrafttmgbeta/databases/starcrafttmgbeta/documents/system_changelogs/uCBa37ipCfRcBLkdfyId';
 const ravenExtentSourceHash = 'c5fe1cf4b776d445a392c0a9b09f81c137f018913dcf87c9609f18741044a5cb';
 
@@ -458,6 +486,7 @@ export function verifyOfficialModelBaseGeometryDataBundleV2(bundle) {
   for (const profile of bundle.profiles) {
     const ravenOutline = profile.baseShape === ravenShape && ravenShape !== undefined;
     const estimate = profile.engineeringImageEstimate;
+    const reference = profile.engineeringReferenceBaseSource;
     const product = profile.officialProductBaseSource;
     const publisher = profile.officialPublisherBaseSource;
     if(product){
@@ -482,6 +511,14 @@ export function verifyOfficialModelBaseGeometryDataBundleV2(bundle) {
         || profile.baseShape !== estimate.shape || profile.baseWidthMillimetres !== estimate.diameterMillimetres
         || profile.baseDepthMillimetres !== estimate.diameterMillimetres) fail('ENGINEERING_IMAGE_GEOMETRY_PROFILE_INVALID');
     }
+    if (reference) {
+      const expected=engineeringReferenceSource(bundle,profile.recordKey,profile.sourceRecordHash,profile.payloadHash);
+      if (bundle.sourcePolicy.engineeringOnly!==true || estimate || product || publisher || profile.p2pSource
+        || !isDeepStrictEqual(reference,expected) || profile.baseShape!==reference.shape
+        || profile.baseWidthMillimetres!==reference.diameterMillimetres || profile.baseDepthMillimetres!==reference.diameterMillimetres) {
+        fail('ENGINEERING_REFERENCE_GEOMETRY_PROFILE_INVALID',profile.recordKey);
+      }
+    }
     const p2p = profile.p2pSource;
     if (keys.has(profile.recordKey) || !hashPattern.test(profile.sourceRecordHash)
       || !hashPattern.test(profile.payloadHash) || (!ravenOutline && !['round', 'rectangle'].includes(profile.baseShape))
@@ -492,7 +529,7 @@ export function verifyOfficialModelBaseGeometryDataBundleV2(bundle) {
       || profile.baseWidthMilliInches !== milliInches(profile.baseWidthMillimetres)
       || profile.baseDepthMilliInches !== milliInches(profile.baseDepthMillimetres)
       || (profile.baseShape === 'round' && profile.baseWidthMilliInches !== profile.baseDepthMilliInches)
-      || (estimate || product || publisher ? false : ravenOutline ? !(ravenShape === 'measured_contour'
+      || (estimate || reference || product || publisher ? false : ravenOutline ? !(ravenShape === 'measured_contour'
         ? validRavenContourProfile(profile) : validRavenCrossProfile(profile))
         : !Number.isSafeInteger(p2p?.pdfPage) || p2p.pdfPage < 1 || !hashPattern.test(p2p.sourceContentHash)
           || p2p.sourceContentHash !== bundle.p2pSourceHashes[p2p.sourceId]
@@ -576,6 +613,28 @@ export function createOfficialEngineeringImageGeometryV1({ context, baseGeometry
     missingProfiles, profileDenominatorComplete: missingProfiles.length === 0,
     sourcePolicy: { ...baseGeometry.sourcePolicy, engineeringOnly: true, captureMode: 'conditional_official_image_estimate' } };
   const bundle = freezeDeep({ ...body, bundleHash: hashStarcraftTmgContract(body) });
+  verifyOfficialModelBaseGeometryDataBundleV2(bundle);
+  return bundle;
+}
+
+export function createOfficialEngineeringReferenceModelGeometryV1({context,baseGeometry,recordKey}) {
+  assertOfficialReleaseSourceV2(context,context||{});
+  verifyOfficialModelBaseGeometryDataBundleV2(baseGeometry);
+  const record = getOfficialCurrentProductRecord(context.dataset,recordKey);
+  if (context.allowEngineeringEstimatedGeometry!==true || baseGeometry.normalizedDatasetHash!==context.dataset.datasetHash
+    || !baseGeometry.missingProfiles.some(row=>row.recordKey===recordKey)) fail('ENGINEERING_REFERENCE_GEOMETRY_SOURCE_INVALID');
+  const source=engineeringReferenceSource(baseGeometry,recordKey,record.sourceRecordHash,record.payloadHash);
+  const millimetres=source.diameterMillimetres;
+  const profile={recordKey,unitName:record.payload.name,sourceRecordHash:record.sourceRecordHash,payloadHash:record.payloadHash,
+    baseShape:source.shape,baseWidthMillimetres:millimetres,baseDepthMillimetres:millimetres,
+    baseWidthMilliInches:milliInches(millimetres),baseDepthMilliInches:milliInches(millimetres),
+    printedBase:`ENGINEERING REFERENCE: round ${millimetres}mm`,engineeringReferenceBaseSource:source};
+  const missingProfiles=baseGeometry.missingProfiles.filter(row=>row.recordKey!==recordKey);
+  const body={...without(baseGeometry,['bundleHash']),
+    profiles:[...baseGeometry.profiles,profile].sort((a,b)=>a.recordKey.localeCompare(b.recordKey)),
+    missingProfiles,profileDenominatorComplete:missingProfiles.length===0,
+    sourcePolicy:{...baseGeometry.sourcePolicy,engineeringOnly:true,captureMode:'conditional_engineering_with_variant_reference_bases'}};
+  const bundle=freezeDeep({...body,bundleHash:hashStarcraftTmgContract(body)});
   verifyOfficialModelBaseGeometryDataBundleV2(bundle);
   return bundle;
 }

@@ -7,6 +7,8 @@ export const OFFICIAL_OVERWATCH_PARENT_KEY = 'pendingOfficialAutoTurretOverwatch
 export const OFFICIAL_OVERWATCH_ATOM_ID = 'rule-atom:source-bound-overwatch-outside-activation-attack-v1';
 export const OFFICIAL_OVERWATCH_PROFILE_KEY = 'army_units:auto_turret::assault::Gauss Cannon';
 export const OFFICIAL_OCULAR_OVERWATCH_DEFINITION_ID = 'unit:infested_missile_turret/ocular-overwatch-assault-phase@1';
+export const OFFICIAL_TAL_DARIM_PYLON_OVERWATCH_ID = 'unit:tal_darim_pylon/overwatch-assault-phase@1';
+export const OFFICIAL_TAL_DARIM_PYLON_WEAPON_ID = 'unit:tal_darim_pylon/overcharged-pylon-assault-phase@1';
 export const OFFICIAL_FIREFLY_PROFILE_KEY = 'army_units:infested_missile_turret::assault::Firefly Missiles';
 const sources = Object.freeze({
   [OFFICIAL_AUTO_TURRET_OVERWATCH_DEFINITION_ID]: Object.freeze({ definitionId: OFFICIAL_AUTO_TURRET_OVERWATCH_DEFINITION_ID,
@@ -16,6 +18,10 @@ const sources = Object.freeze({
     recordKey: 'army_units:infested_missile_turret', abilityName: 'Ocular Overwatch', profileKey: OFFICIAL_FIREFLY_PROFILE_KEY,
     structureDefinitionId: 'unit:infested_missile_turret/structure-any-phase@1',
     weaponDefinitionId: 'unit:infested_missile_turret/firefly-missiles-assault-phase@1' }),
+  [OFFICIAL_TAL_DARIM_PYLON_OVERWATCH_ID]: Object.freeze({definitionId:OFFICIAL_TAL_DARIM_PYLON_OVERWATCH_ID,
+    recordKey:'army_units:tal_darim_pylon',abilityName:'Overwatch',profileKey:'army_units:tal_darim_pylon::assault::Overcharged Pylon',
+    structureDefinitionId:'unit:tal_darim_pylon/structure-any-phase@1',weaponDefinitionId:OFFICIAL_TAL_DARIM_PYLON_WEAPON_ID,
+    completionEventType:'tal_darim_pylon_overwatch_completed',historyKey:'officialTalDarimPylonOverwatchHistory'}),
 });
 export function getOfficialOverwatchSourceSpecV1(definitionId) { return sources[definitionId] || null; }
 const withoutHash = value => Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'parentHash'));

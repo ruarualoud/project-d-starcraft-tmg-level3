@@ -12,8 +12,10 @@ import {atomicWrite} from './lib/development-context.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidence = 'docs/development/wave4/evidence/';
 const read = async ref => JSON.parse(await fs.readFile(path.join(root,ref),'utf8'));
-const mode = process.argv.includes('--microfactory') ? 'reaver-microfactory'
-  : process.argv.includes('--timed-life') ? 'scarab-timed-life' : 'reaver-summon';
+const talDarimVariants = process.argv.includes('--tal-darim-variants');
+const mode = talDarimVariants ? 'tal-darim-variants' : process.argv.includes('--microfactory') ? 'reaver-microfactory'
+  : process.argv.includes('--siege-triangulation') ? 'reaver-siege-triangulation'
+    : process.argv.includes('--timed-life') ? 'scarab-timed-life' : 'reaver-summon';
 const [nativeProof, webProof, foundation, terran] = await Promise.all([
   read(evidence + mode + '.public.json'),
   mode === 'reaver-microfactory' ? {status:'passed_scoped',results:[]} : read(evidence + mode + '-web.public.json'),
@@ -21,11 +23,12 @@ const [nativeProof, webProof, foundation, terran] = await Promise.all([
   read(evidence + 'terran-charge-native.public.json'),
 ]);
 for (const proof of [nativeProof,webProof,foundation,terran]) assert.equal(proof.status,'passed_scoped');
-const inputs = await loadWave4ReaverInputs(root,{includeScarabGeometry:true});
+const inputs = await loadWave4ReaverInputs(root,{includeScarabGeometry:true,includeTalDarimVariantGeometry:talDarimVariants});
 const foundationInputs = await loadWave4ReaverInputs(root);
 const terranInputs = await loadWave4AddedCardInputs(root);
 const rows = [
-  ...nativeProof.results.map(row => ({...row,id:row.variant,inputs})),
+  ...(talDarimVariants ? [{...nativeProof,id:mode,inputs}]
+    : nativeProof.results.map(row => ({...row,id:row.variant,inputs}))),
   ...webProof.results.map(row => ({...row,id:row.kind,inputs,humanConfirmed:true,
     roomId:'product-wave4-web-'+row.kind,stateHash:row.trace.at(-1).stateHash,
     directoryRef:webProof.runRef+'/rooms/'+row.kind})),
@@ -58,6 +61,11 @@ for (const row of rows) {
     assert.deepEqual(replay.envelope,head.envelope);
     assert.equal(head.envelope.stateHash,row.stateHash);
     assert.equal(journal.length,row.signedActions);
+    if(talDarimVariants&&row.id===mode){
+      const payment=journal.flatMap(receipt=>receipt.events).find(event=>event.type==='relocation_resource_paid');
+      assert.equal(payment.resourceType,'PE');
+      assert.equal(payment.resourceCost,1);
+    }
     if (row.variant && mode === 'reaver-summon') {
       const state = head.envelope.state;
       const parent = state.pieces.find(piece => piece.id === 'parent');

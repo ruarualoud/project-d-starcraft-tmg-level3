@@ -253,6 +253,7 @@ function compileProfiles(dataset, baseBundle, options = {}) {
           localVerticesMilliInches: base.localVerticesMilliInches,
           ravenOutlineSource: base.ravenOutlineSource,
         } : base.engineeringImageEstimate ? { engineeringImageEstimate: base.engineeringImageEstimate }
+          : base.engineeringReferenceBaseSource ? { engineeringReferenceBaseSource:base.engineeringReferenceBaseSource }
           : base.officialProductBaseSource ? { officialProductBaseSourceHash: base.officialProductBaseSource.sourceHash,
             dimensionAuthority: base.officialProductBaseSource.dimensionAuthority }
           : base.officialPublisherBaseSource ? { officialPublisherBaseSourceHash: base.officialPublisherBaseSource.sourceHash,
@@ -262,7 +263,10 @@ function compileProfiles(dataset, baseBundle, options = {}) {
         ? { status: "source_missing", reason: missingGeometry.reason,
           sourceRefs: structuredClone(missingGeometry.sourceRefs) }
         : base.engineeringImageEstimate ? { status: 'engineering_image_estimate', officialPhysicalAuthority: false,
-          estimateHash: base.engineeringImageEstimate.estimateHash } : { status: "source_bound" } } : {}),
+          estimateHash: base.engineeringImageEstimate.estimateHash }
+          : base.engineeringReferenceBaseSource ? {status:'engineering_variant_reference',officialPhysicalAuthority:false,
+            referenceProfileHash:base.engineeringReferenceBaseSource.referenceProfileHash}
+          : { status: "source_bound" } } : {}),
       upgradeSide: { present: true, definitionCount: payload.upgrades.length,
         definitionsHash: hashStarcraftTmgContract(payload.upgrades) },
       rulesOwnedLayoutFields: ["faction_tag", "army_slot", "phase_boxes", "speed",
@@ -459,6 +463,7 @@ export function verifyOfficialUnitCardSupplyDataBundleV2(bundle) {
   const keys = new Set();
   for (const profile of bundle.unitProfiles) {
     const source = bundle.unitSourceIndex.find(row => row.recordKey === profile.recordKey);
+    const engineeringReference=profile.base?.engineeringReferenceBaseSource;
     if (keys.has(profile.recordKey) || !source || !FACTIONS.has(profile.factionTag)
       || ![...ARMY_SLOT_TYPES, null].includes(profile.armySlotType)
       || source.sourceRecordHash !== profile.sourceRecordHash || source.payloadHash !== profile.payloadHash
@@ -471,6 +476,13 @@ export function verifyOfficialUnitCardSupplyDataBundleV2(bundle) {
         : profile.base.engineeringImageEstimate ? profile.geometryStatus?.status !== 'engineering_image_estimate'
           || profile.geometryStatus.officialPhysicalAuthority !== false
           || profile.geometryStatus.estimateHash !== profile.base.engineeringImageEstimate.estimateHash
+          : engineeringReference ? profile.geometryStatus?.status!=='engineering_variant_reference'
+            || profile.geometryStatus.officialPhysicalAuthority!==false || engineeringReference.officialPhysicalAuthority!==false
+            || engineeringReference.recordKey!==profile.recordKey || engineeringReference.sourceRecordHash!==profile.sourceRecordHash
+            || engineeringReference.payloadHash!==profile.payloadHash || profile.base.shape!==engineeringReference.shape
+            || profile.base.widthMillimetres!==engineeringReference.diameterMillimetres
+            || profile.base.depthMillimetres!==engineeringReference.diameterMillimetres
+            || profile.geometryStatus.referenceProfileHash!==engineeringReference.referenceProfileHash
           : profile.geometryStatus?.status !== "source_bound")) {
       fail("UNIT_CARD_SUPPLY_PROFILE_V2_INVALID", String(profile?.recordKey || ""));
     }

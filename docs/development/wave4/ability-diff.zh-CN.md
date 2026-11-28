@@ -13,7 +13,7 @@
 | 已有原子新组合 | 34 | 已有合同的触发、目标、作用域或顺序新组合 |
 | 新增语义 | 41 | 至少依赖一个Wave3缺少的执行合同 |
 
-**新增原子需求为 18 个，当前已实现并经具名消费者验收 9 个。** 同一执行合同跨多个来源 ID 只计一次。3 个只属于 Archon 撤下记录的候选合同单独保留。最新通过的是 Microfactory 按轮开放基础 Scarab 的再召唤。[召唤接线](reaver-summon-wiring.zh-CN.md) · [再召唤接线](reaver-round-end-wiring.zh-CN.md)
+**新增原子需求为 18 个，当前已实现并经具名消费者验收 10 个。** 同一执行合同跨多个来源 ID 只计一次。3 个只属于 Archon 撤下记录的候选合同单独保留。最新通过的原子覆盖三种召唤的立即移动和 Siege Triangulation。[召唤接线](reaver-summon-wiring.zh-CN.md) · [突击阶段子单位移动](reaver-siege-triangulation.zh-CN.md)
 
 逐定义原件、源字段哈希、触发、选择权、结算、清除、消费者函数和未覆盖项见 [完整机器清单](../../../content/source-releases/wave4-20261127/abilities/ability-diff.json)；[身份登记表](../../../content/source-releases/wave4-20261127/abilities/feature-registry.json) 与 [来源别名目录](../../../content/source-releases/wave4-20261127/abilities/identity-catalogue.json) 可离线重建。
 
@@ -74,7 +74,7 @@
 | `rule-atom:wave4/before-casualty-batch-detonation@1` | Retain the pending casualty batch and its pre-removal geometry; optional paid reaction deals HITS per model about to die, then removes those models exactly once. | 需求已拆分，尚未实现 |
 | `rule-atom:wave4/parent-scoped-summon-capacity@1` | Reject another summon while any living summoned child of this parent exists, independent of child type and of other parents. | 三种召唤的原生枚举与结算、源绑定和容量边界已验 |
 | `rule-atom:wave4/round-once-game-override@1` | Grant a round-scoped permission to reuse an already-used summon without erasing the original once-per-game record or granting other summon types. | Microfactory 实付 2 PE、按轮再用基础 Scarab 与原记录保留已验 |
-| `rule-atom:wave4/summoned-child-action-continuation@1` | After summon, or a parent ability targeting its own child, let the controller perform the specified child movement and return to the suspended parent ownership. | 召唤后移动／放弃及父激活恢复已验，Siege Triangulation 待接 |
+| `rule-atom:wave4/summoned-child-action-continuation@1` | After summon, or a parent ability targeting its own child, let the controller perform the specified child movement and return to the suspended parent ownership. | 三种召唤后移动／放弃及 Siege Triangulation 的 5 英寸子单位移动、父激活恢复已验 |
 | `rule-atom:wave4/round-end-reserve-deploy@1` | Store a marker while the parent is in reserves; at round end offer optional base-contact deployment with current legality, then consume the once-game scheduled effect. | 需求已拆分，尚未实现 |
 | `rule-atom:wave4/triggered-melee-self-removal@1` | On enemy activation end or successful charge, resolve a mandatory melee attack against the qualifying enemy, including defence/casualty choices, then remove the source and restore the parent continuation. | 需求已拆分，尚未实现 |
 | `rule-atom:wave4/before-place-direction-and-target-buff@1` | Before each PLACE, optionally choose an enemy; constrain that placement directly towards it and bind the RoA bonus exclusively to attacks against that target. | 需求已拆分，尚未实现 |

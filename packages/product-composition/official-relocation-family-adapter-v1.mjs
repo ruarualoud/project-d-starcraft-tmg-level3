@@ -12,6 +12,7 @@ import { resolveOfficialMatchLifecycleAbilityResourceCostV1 } from './official-m
 import { assertOfficialSelectedRosterSpecialAbilityWindowV1, openOfficialSelectedRosterSpecialAbilityWindowV1 }
   from './official-selected-roster-ability-runtime-v1.mjs';
 import { deriveOfficialEngagementGraphV2 } from '../rule-atoms/official-engagement-graph-v2.mjs';
+import { OFFICIAL_REAVER_SUMMON_IDS } from '../source-data/official-reaver-summon-source-v1.mjs';
 import {inspectOfficialRelocationPlacementIdsV1} from './official-relocation-parameter-contract-v1.mjs';
 import { hasOfficialAbilityReferencePolicyV13, isOfficialAbilityModelPresenceV13,
   officialAbilityReferenceConstraintsV13 } from '../rule-atoms/official-ability-reference-policy-v13.mjs';
@@ -46,6 +47,8 @@ export const OFFICIAL_RELOCATION_FAMILY_ADAPTER_ID =
   "official-relocation-family-adapter-v1";
 export const OFFICIAL_RELOCATION_FAMILY_ADAPTER_VERSION = "1.2.0";
 export const OFFICIAL_LEAPING_STRIKE_DEFINITION_ID = 'unit:kerrigan/leaping-strike-assault-phase@1';
+export const OFFICIAL_REAVER_SIEGE_TRIANGULATION_DEFINITION_ID = 'unit:reaver/siege-triangulation-assault-phase@1';
+export const OFFICIAL_REAVER_CHILD_CONTINUATION_ATOM = 'rule-atom:wave4/summoned-child-action-continuation@1';
 export const OFFICIAL_RELOCATION_FAMILY_BUNDLE_SCHEMA =
   "starcraft_tmg_official_relocation_family_source_bundle_v1";
 export const OFFICIAL_RELOCATION_FAMILY_PARAMETER_KIND =
@@ -203,6 +206,10 @@ function compileRoute(definition) {
     spec = { effectKind: "friendly_anchor_place", actionKind: "deploy_from_reserves",
       maxDistanceMilliInches: 10000, minimumEnemyGapMilliInchesExclusive: 8000,
       activationEnds: true, reserveExplicit: true };
+  } else if (definition.definitionId === OFFICIAL_REAVER_SIEGE_TRIANGULATION_DEFINITION_ID) {
+    spec = {effectKind:'extra_move',actionKind:'active_ability',maxDistanceMilliInches:5000,
+      minimumEnemyGapMilliInchesExclusive:1000,actionLimitConsumed:false,opensAfterActionWindow:false,
+      reserveExplicit:false,movesOwnScarab:true};
   } else if (name === "Leg Enhancements"
     && /performs a 2.+Move action.+does not count towards its action limit/iu.test(text)) {
     spec = { effectKind: "extra_move", actionKind: "active_ability",
@@ -350,6 +357,15 @@ const legEnhancementsProfile = Object.freeze({
     "opensAfterActionWindow": true
 });
 const reviewedPlacements = Object.freeze({
+  [OFFICIAL_REAVER_SIEGE_TRIANGULATION_DEFINITION_ID]: {
+    recordKey:'army_units:reaver',abilityName:'Siege Triangulation',phase:'assault',activationKind:'active',
+    activationText:'<Active>\n(1 Psionic Energy)',resourceType:'PE',resourceCost:1,
+    sourceText:'Move a Scarab, Solarite Scarab or Phasing Scarab created by this Unit up to 5".',
+    sourceFeatureHash:'e4e736ca21f65fb51588fc039394f2273e25eefcaa6c9fcc9ee06db66f7975ff',
+    effectKind:'extra_move',actionKind:'active_ability',maxDistanceMilliInches:5000,
+    minimumEnemyGapMilliInchesExclusive:1000,actionLimitConsumed:false,opensAfterActionWindow:false,
+    reserveExplicit:false,movesOwnScarab:true,
+  },
   'unit:point_defense_drone/gliding-any-phase@1': {
     recordKey: 'army_units:point_defense_drone', abilityName: 'Gliding', phase: 'any',
     sourceText: 'This model has DISPLACEMENT.', activationKind: 'passive', activationText: '<Passive>',
@@ -464,6 +480,14 @@ const reviewedPlacements = Object.freeze({
     activationKind: 'active', activationText: '<Active>\n(1 Psionic Energy)',
     resourceType: 'PE', resourceCost: 1, effectKind: 'direct_place', maxDistanceMilliInches: 6000,
   },
+  'unit:slayer__stalker_/blink-movement-phase@1': {
+    recordKey:'army_units:slayer__stalker_',abilityName:'Blink',phase:'movement',
+    sourceFeatureHash:'c69dcd5b5055384484ec017fce8246d61d72ed62faca4f2ee36c1e9032c3c40b',
+    sourceText:'Resolve the PLACE (6) effect. Models set by this effect cannot be set up Within the Engagement Range of any Enemy Unit.',
+    activationKind:'active',activationText:'<Active>\n(1 Psionic Energy)',
+    resourceType:'PE',resourceCost:1,effectKind:'direct_place',maxDistanceMilliInches:6000,
+    minimumEnemyGapMilliInchesExclusive:1000,
+  },
   [OFFICIAL_LEAPING_STRIKE_DEFINITION_ID]: {
     recordKey: 'army_units:kerrigan', abilityName: 'Leaping Strike', phase: 'assault',
     sourceText: 'If Unengaged, resolve the PLACE (6) effect.',
@@ -524,6 +548,7 @@ export function createOfficialRelocationFamilySourceBundleV2({ catalogue, defini
     const definition = catalogue.definitions.find(row => row.definitionId === id);
     if (!reviewed || !definition || definition.recordKey !== reviewed.recordKey
       || definition.definitionName !== reviewed.abilityName || definition.phase !== reviewed.phase
+      || (reviewed.sourceFeatureHash && definition.sourceFeatureHash !== reviewed.sourceFeatureHash)
       || definition.sourceText !== reviewed.sourceText || definition.sourceKind !== (reviewed.sourceKind ?? 'unit_feature')
       || definition.activationKind !== reviewed.activationKind || definition.activationText !== reviewed.activationText) {
       fail('RELOCATION_COMPONENT_SOURCE_UNSUPPORTED', id);
@@ -556,12 +581,14 @@ export function verifyOfficialRelocationFamilySourceBundleV1(bundle) {
         .map(kind => [kind, routes.filter(route => route.effectKind === kind).length])))
       || routes.some(route => { const reviewed = reviewedPlacements[route.definitionId];
         return !reviewed || route.recordKey !== reviewed.recordKey || route.abilityName !== reviewed.abilityName
+          || (reviewed.sourceFeatureHash && route.sourceFeatureHash !== reviewed.sourceFeatureHash)
           || route.phase !== reviewed.phase || route.sourceText !== reviewed.sourceText || route.resourceType !== reviewed.resourceType
           || route.activationKind !== reviewed.activationKind
           || route.resourceCost !== reviewed.resourceCost || route.effectKind !== reviewed.effectKind
           || ['activationEnds', 'reserveExplicit', 'resourceCostReduction', 'minimumResourceCost', 'actionLimitConsumed'].some(
             field => Object.hasOwn(reviewed, field) && reviewed[field] !== route[field])
           || route.useScope !== reviewed.useScope || route.oncePerGame !== reviewed.oncePerGame
+          || route.movesOwnScarab !== reviewed.movesOwnScarab
           || route.replacesStandardAction !== reviewed.replacesStandardAction
           || route.maxDistanceMilliInches !== reviewed.maxDistanceMilliInches
           || route.requiresUnengaged !== reviewed.requiresUnengaged
@@ -805,14 +832,14 @@ function currentPaymentChoices(state, route, actor) {
 function currentPaidRoute(bundle, route) {
   return bundle.schema === currentBundleSchema && Number(route.resourceCost) > 0;
 }
-function domainFor(bundle, state, route, instance, actor) {
+function domainFor(bundle, state, route, instance, actor, movingPiece = actor) {
   const profile = route.effectKind === "non_entry_edge_deploy"
     ? movementProfile(state, actor) : null;
   const maxDistanceMilliInches = route.effectKind === "non_entry_edge_deploy"
     ? milli(profile.currentDeploySpeedInches) : route.maxDistanceMilliInches || null;
   const paid = currentPaidRoute(bundle, route);
-  const schema = parameterSchema(state, route, actor);
-  const coherencyRangeMilliInches = horizontalCoherency(state, actor, actor.isOnField !== true);
+  const schema = parameterSchema(state, route, movingPiece);
+  const coherencyRangeMilliInches = horizontalCoherency(state, movingPiece, movingPiece.isOnField !== true);
   if (paid) {
     schema.required.push('paymentCardInstanceIds');
     schema.paymentCardInstanceIds = { enum: currentPaymentChoices(state, route, actor) };
@@ -852,6 +879,7 @@ function domainFor(bundle, state, route, instance, actor) {
       fullBaseBoundaryRequired: true,
       completeFormationCoherencyRequired: true,
       sourceRouteHash: route.routeHash,
+      ...(route.movesOwnScarab ? { movingChildPieceId: movingPiece.id, parentScopedChildMove:true } : {}),
       ...(paid ? { resourceCost: currentResourceCost(state, route, actor),
         coherencySource: state.officialCharacteristicStatusFamilySourceBundle
           ? 'characteristic_projection' : 'source_bound_standard_action_catalogue' } : {}),
@@ -861,6 +889,17 @@ function domainFor(bundle, state, route, instance, actor) {
     trainingTruth: false,
   };
   return seal(body, "domainId");
+}
+
+function moveSubjects(state, route, actor) {
+  if (!route.movesOwnScarab) return [actor];
+  const engaged = new Set(deriveOfficialEngagementGraphV2(state).engagedUnitIds);
+  const definitions = state.officialSummonDataBundle?.currentDeploymentDefinitions || [];
+  return state.pieces.filter(piece => activePiece(piece) && piece.isSummoned === true && piece.sideKey === actor.sideKey
+    && piece.summonParentPieceId === actor.id && !engaged.has(piece.id)
+    && OFFICIAL_REAVER_SUMMON_IDS.includes(piece.summonSourceDefinitionId)
+    && definitions.some(row=>row.sourceDefinitionId===piece.summonSourceDefinitionId
+      &&row.summonedUnitRecordKey===piece.officialUnitRecordKey&&row.parentScopedCapacity===1));
 }
 
 function enumerate(bundle, state, options = {}) {
@@ -892,12 +931,16 @@ function enumerate(bundle, state, options = {}) {
           if (!routeAvailable(state, route, instance, actor)) {
             fail("RELOCATION_ROUTE_UNAVAILABLE");
           }
-          const domain = domainFor(bundle, state, route, instance, actor);
-          if (Object.values(domain.parameterSchema).some((entry) => (
-            object(entry) && Array.isArray(entry.enum) && entry.enum.length === 0))) {
-            fail("RELOCATION_PARAMETER_CHOICE_EMPTY");
+          const subjects = moveSubjects(state,route,actor);
+          if (!subjects.length) fail('RELOCATION_SCARAB_CHILD_UNAVAILABLE');
+          for (const subject of subjects) {
+            const domain = domainFor(bundle,state,route,instance,actor,subject);
+            if (Object.values(domain.parameterSchema).some((entry) => (
+              object(entry) && Array.isArray(entry.enum) && entry.enum.length === 0))) {
+              fail("RELOCATION_PARAMETER_CHOICE_EMPTY");
+            }
+            parameterDomains.push(domain);
           }
-          parameterDomains.push(domain);
         } catch (error) {
           if (options.includeDisabled === true) candidates.push({
             actionType: "resolve_relocation_ability",
@@ -1474,8 +1517,9 @@ function instantiate(bundle, state, domain, parameters = {}) {
     fail("RELOCATION_PARAMETER_DOMAIN_STALE");
   }
   const route = bundle.routes.find((entry) => entry.definitionId === domain.definitionId);
-  const actor = state.pieces.find((entry) => entry.id === domain.pieceId);
-  if (!route || !actor || !object(parameters)) fail("RELOCATION_ACTION_INPUT_INVALID");
+  const sourceActor = state.pieces.find((entry) => entry.id === domain.pieceId);
+  const actor = route?.movesOwnScarab ? state.pieces.find(piece=>piece.id===domain.constraints.movingChildPieceId) : sourceActor;
+  if (!route || !sourceActor || !actor || !object(parameters)) fail("RELOCATION_ACTION_INPUT_INVALID");
   let paymentCardInstanceIds;
   if (bundle.schema === currentBundleSchema) {
     const allowed = [...domain.parameterSchema.required, ...(domain.parameterSchema.optional || [])];
@@ -1610,7 +1654,7 @@ function instantiate(bundle, state, domain, parameters = {}) {
     sourceKind: route.sourceKind,
     sideKey: domain.sideKey,
     phase: domain.phase,
-    pieceId: actor.id,
+    pieceId: sourceActor.id,
     abilityName: route.abilityName,
     effectKind: route.effectKind,
     canonicalParameters,
@@ -1623,7 +1667,7 @@ function instantiate(bundle, state, domain, parameters = {}) {
     actionType: "resolve_relocation_ability",
     sideKey: domain.sideKey,
     phase: domain.phase,
-    pieceId: actor.id,
+    pieceId: sourceActor.id,
     definitionId: route.definitionId,
     abilityName: route.abilityName,
     relocationPlan: plan,
@@ -1751,7 +1795,9 @@ function apply(bundle, stateInput, request = {}) {
     events.push({ type: "enemy_deployment_edge_locked", edgeSide,
       expiresAt: "round_end", trainingTruth: false });
   } else {
-    placeActor(state, actor, action.relocationPlan);
+    const movedPiece = route.movesOwnScarab
+      ? state.pieces.find(piece=>piece.id===action.relocationPlan.geometryPlan.pieceId) : actor;
+    placeActor(state, movedPiece, action.relocationPlan);
     const deploymentResolved = ["deploy_from_reserves", "special_deploy"]
       .includes(route.actionKind);
     if (deploymentResolved) {
@@ -1774,7 +1820,8 @@ function apply(bundle, stateInput, request = {}) {
     }
     events.push({ type: "relocation_ability_resolved",
       definitionId: route.definitionId, abilityName: route.abilityName,
-      effectKind: route.effectKind, pieceId: actor.id,
+      effectKind: route.effectKind, pieceId: movedPiece.id,
+      ...(route.movesOwnScarab ? {parentPieceId:actor.id,ruleAtomId:OFFICIAL_REAVER_CHILD_CONTINUATION_ATOM} : {}),
       leadingModelId: action.relocationPlan.geometryPlan.leadingModelId,
       geometryPlanHash: action.relocationPlan.geometryPlan.geometryPlanHash,
       deploymentResolved, actionLimitConsumed: route.actionLimitConsumed ?? null,

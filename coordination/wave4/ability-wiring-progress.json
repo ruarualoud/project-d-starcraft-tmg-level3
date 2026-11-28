@@ -9,7 +9,7 @@
     "records": 38,
     "requiredNewAtoms": 18,
     "withdrawnOnlyCandidateAtoms": 3,
-    "implementedNewGameAtoms": 9
+    "implementedNewGameAtoms": 10
   },
   "sourceCompilation": {
     "exactReactionRevisions": 11,
@@ -275,9 +275,9 @@
     }
   ],
   "next": [
-    "完成 Siege Triangulation，接 Shuttle、Scarab 攻击触发和防御后继。",
-    "接 Slayer、Tal’darim Pylon、Firebat 模板与其余实际消费者。",
-    "按 Wave3 流程验整版发布选择、Builder、房间、媒体和 500／2000 分 Web 双席。"
+    "完成 Shuttle、Scarab 攻击触发和防御后继。",
+    "接 Slayer 剩余能力、Pylon Warp Conduit／Bloodshard Monument、Firebat 模板与其他实际消费者。",
+    "汇总候选源记录后，按 Wave3 流程验整版发布选择、Builder、房间、媒体与 500／2000 分 Web 双席。"
   ],
   "modelCalls": 0,
   "trainingTruth": false,
@@ -311,7 +311,7 @@
     "newUnitAndFactionEndToEnd": false,
     "builderAndLobbyReleaseSelection": "scoped_stukov_hostile_and_turret_combat_verified_full_release_and_lobby_pending",
     "requiredNewGameAtoms": 18,
-    "implementedNewGameAtoms": 9,
+    "implementedNewGameAtoms": 10,
     "sourceHeldDefinitions": 39,
     "fullWave4MatchAdmission": false,
     "creepBuilderDefinitions": 3,
@@ -3431,9 +3431,160 @@
       ],
       "fullMatchAdmission": false,
       "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
+      "sourceFeatureHash": "e4e736ca21f65fb51588fc039394f2273e25eefcaa6c9fcc9ee06db66f7975ff",
+      "classification": "new_semantics",
+      "nativeSuccessorsVerified": true,
+      "webVerified": true,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-siege-triangulation.public.json",
+      "webEvidenceRef": "docs/development/wave4/evidence/reaver-siege-triangulation-web.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-relocation-family-adapter-v1.mjs",
+          "exportName": "createOfficialRelocationFamilyAdapterV1"
+        },
+        {
+          "file": "packages/product-composition/official-summoned-action-runtime-v1.mjs",
+          "exportName": "createOfficialSummonedActionRuntimeV1"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "describeNativeActionFormV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": [
+        "rule-atom:wave4/summoned-child-action-continuation@1"
+      ]
+    },
+    {
+      "definitionId": "unit:slayer__stalker_/squadron-any-phase@1",
+      "sourceFeatureHash": "a31211164c6ef3cb73913f0744a7651c1f96334c7746db487a617a4e1e1d740c",
+      "classification": "existing_atom",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/tal-darim-variants.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+          "exportName": "projectOfficialHorizontalCoherencyV1"
+        },
+        {
+          "file": "packages/product-composition/official-relocation-family-adapter-v1.mjs",
+          "exportName": "createOfficialRelocationFamilyAdapterV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:slayer__stalker_/blink-movement-phase@1",
+      "sourceFeatureHash": "c69dcd5b5055384484ec017fce8246d61d72ed62faca4f2ee36c1e9032c3c40b",
+      "classification": "existing_atom",
+      "nativeSuccessorsVerified": true,
+      "webVerified": true,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/tal-darim-variants.public.json",
+      "webEvidenceRef": "docs/development/wave4/evidence/tal-darim-variants-web.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-relocation-family-adapter-v1.mjs",
+          "exportName": "createOfficialRelocationFamilyAdapterV1"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "describeNativeActionFormV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:tal_darim_pylon/structure-any-phase@1",
+      "sourceFeatureHash": "f568461ad0bcb53fb4a5c5e218197976f985a5ba540a84449f4f4b5fc2b1900c",
+      "classification": "existing_atom",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/tal-darim-variants.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-structure-source-v1.mjs",
+          "exportName": "createOfficialStructureSourceV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
+    },
+    {
+      "definitionId": "card:tal_darim/proxy-pylon-any@1",
+      "sourceFeatureHash": "f4ddd70eb24a84f1ba10a699cf7a47e4e5a9308351afed2d259ddedad2af9f72",
+      "classification": "new_semantics",
+      "nativeSuccessorsVerified": true,
+      "webVerified": true,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/tal-darim-variants.public.json",
+      "webEvidenceRef": "docs/development/wave4/evidence/tal-darim-variants-web.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+          "exportName": "createOfficialUnitLifecycleFamilyAdapterV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs",
+          "exportName": "bindOfficialSpawnRoundAbilityLockV1"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "describeNativeActionFormV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": [
+        "rule-atom:wave4/spawn-round-ability-lock@1"
+      ]
+    },
+    {
+      "definitionId": "unit:tal_darim_pylon/overwatch-assault-phase@1",
+      "sourceFeatureHash": "76816bb6fd4196c032f67e5c5a68e530574ad64f6a420e84f10ec6b46a9ff8b9",
+      "classification": "existing_atoms_new_combination",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/tal-darim-pylon-overwatch.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-auto-turret-overwatch-runtime-v1.mjs",
+          "exportName": "createOfficialAutoTurretOverwatchRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-reaction-family-adapter-v1.mjs",
+          "exportName": "createOfficialReactionFamilySourceBundleV2"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:tal_darim_pylon/overcharged-pylon-assault-phase@1",
+      "sourceFeatureHash": "870a05bcc934f1b56ef2d6c795117dcc1df2cbb16aad1c5e4a7c6d3473d21261",
+      "classification": "data_change",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/tal-darim-pylon-overwatch.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs",
+          "exportName": "inspectOfficialAutoTurretOverwatchShotV1"
+        },
+        {
+          "file": "packages/product-composition/official-auto-turret-overwatch-runtime-v1.mjs",
+          "exportName": "createOfficialAutoTurretOverwatchRuntimeV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
     }
   ],
-  "executionStatus": "reaver_native_attacks_and_timed_life_web_verified_full_release_pending",
+  "executionStatus": "reaver_siege_and_tal_darim_variants_scoped_verified_full_release_pending",
   "creepBuilderGate": {
     "verifiedDefinitions": 3,
     "legalCreepChoices": 5,
@@ -3883,6 +4034,37 @@
       "evidenceRefs": [
         "docs/development/wave4/evidence/reaver-microfactory.public.json",
         "docs/development/wave4/evidence/reaver-microfactory-cold.public.json"
+      ],
+      "fullMatchAdmission": false
+    },
+    {
+      "atomId": "rule-atom:wave4/summoned-child-action-continuation@1",
+      "status": "implemented_scoped_native_and_web_verified",
+      "definitionIds": [
+        "unit:reaver/scarab-movement-phase@1",
+        "unit:reaver/solarite-scarab-movement-phase@1",
+        "unit:reaver/phasing-scarab-movement-phase@1",
+        "unit:reaver/siege-triangulation-assault-phase@1"
+      ],
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-relocation-family-adapter-v1.mjs",
+          "exportName": "createOfficialRelocationFamilyAdapterV1"
+        },
+        {
+          "file": "packages/product-composition/official-summoned-action-runtime-v1.mjs",
+          "exportName": "createOfficialSummonedActionRuntimeV1"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "describeNativeActionFormV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/reaver-summon.public.json",
+        "docs/development/wave4/evidence/reaver-siege-triangulation.public.json",
+        "docs/development/wave4/evidence/reaver-siege-triangulation-web.public.json",
+        "docs/development/wave4/evidence/reaver-siege-triangulation-cold.public.json"
       ],
       "fullMatchAdmission": false
     }
@@ -4989,8 +5171,8 @@
     "requiredAtoms": 18,
     "requiredByNonHeldRecords": 16,
     "heldRecordOnlyAtoms": 2,
-    "implementedCumulativeAtoms": 9,
-    "remainingNonHeldAtoms": 7,
+    "implementedCumulativeAtoms": 10,
+    "remainingNonHeldAtoms": 6,
     "sourceHeldDefinitions": 39,
     "thresholdEvidenceRef": "docs/development/wave4/evidence/tal-darim-threshold-consumers.public.json"
   },
@@ -5974,14 +6156,14 @@
     "implementedCumulativeAtoms": 8,
     "partialAtom": {
       "atomId": "rule-atom:wave4/summoned-child-action-continuation@1",
+      "status": "verified_in_siege_gate",
       "verifiedDefinitionIds": [
         "unit:reaver/scarab-movement-phase@1",
         "unit:reaver/solarite-scarab-movement-phase@1",
-        "unit:reaver/phasing-scarab-movement-phase@1"
-      ],
-      "pendingDefinitionIds": [
+        "unit:reaver/phasing-scarab-movement-phase@1",
         "unit:reaver/siege-triangulation-assault-phase@1"
-      ]
+      ],
+      "pendingDefinitionIds": []
     },
     "nativeSignedActions": 12,
     "webSignedActions": 6,
@@ -6135,6 +6317,121 @@
       }
     ],
     "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-combat.public.json",
+    "fullMatchAdmission": false
+  },
+  "reaverSiegeGate": {
+    "status": "passed_scoped_native_and_web",
+    "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
+    "newCompleteAtoms": 1,
+    "implementedCumulativeAtoms": 10,
+    "nativeSignedActions": 76,
+    "webSignedActions": 2,
+    "nativeRooms": 3,
+    "webRooms": 2,
+    "coldRooms": 7,
+    "coldActions": 131,
+    "fullNativeRounds": 3,
+    "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-siege-triangulation.public.json",
+    "webEvidenceRef": "docs/development/wave4/evidence/reaver-siege-triangulation-web.public.json",
+    "coldEvidenceRef": "docs/development/wave4/evidence/reaver-siege-triangulation-cold.public.json",
+    "reportRef": "docs/development/wave4/reaver-siege-triangulation.zh-CN.md",
+    "consumerRefs": [
+      {
+        "file": "packages/product-composition/official-relocation-family-adapter-v1.mjs",
+        "exportName": "createOfficialRelocationFamilyAdapterV1"
+      },
+      {
+        "file": "packages/product-composition/official-summoned-action-runtime-v1.mjs",
+        "exportName": "createOfficialSummonedActionRuntimeV1"
+      },
+      {
+        "file": "packages/client-domain/native-action-form-v1.mjs",
+        "exportName": "describeNativeActionFormV1"
+      }
+    ],
+    "fullMatchAdmission": false
+  },
+  "talDarimVariantsGate": {
+    "status": "passed_scoped_native_and_web",
+    "definitionIds": [
+      "unit:slayer__stalker_/squadron-any-phase@1",
+      "unit:slayer__stalker_/blink-movement-phase@1",
+      "unit:tal_darim_pylon/structure-any-phase@1",
+      "card:tal_darim/proxy-pylon-any@1",
+      "unit:tal_darim_pylon/overwatch-assault-phase@1",
+      "unit:tal_darim_pylon/overcharged-pylon-assault-phase@1"
+    ],
+    "nativeSignedActions": 66,
+    "webSignedActions": 2,
+    "nativeRooms": 2,
+    "webRooms": 2,
+    "fullNativeRounds": 3,
+    "coldRooms": 5,
+    "coldActions": 76,
+    "engineeringCandidateSourceRecords": 109,
+    "mainBuilderRecordCount": 102,
+    "engineeringRosterBudgets": [
+      500,
+      2000
+    ],
+    "nativeEvidenceRefs": [
+      "docs/development/wave4/evidence/tal-darim-variants.public.json",
+      "docs/development/wave4/evidence/tal-darim-pylon-overwatch.public.json"
+    ],
+    "webEvidenceRef": "docs/development/wave4/evidence/tal-darim-variants-web.public.json",
+    "coldEvidenceRef": "docs/development/wave4/evidence/tal-darim-variants-cold.public.json",
+    "reportRef": "docs/development/wave4/tal-darim-variant-bases.zh-CN.md",
+    "consumerRefs": [
+      {
+        "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+        "exportName": "projectOfficialHorizontalCoherencyV1"
+      },
+      {
+        "file": "packages/product-composition/official-relocation-family-adapter-v1.mjs",
+        "exportName": "createOfficialRelocationFamilyAdapterV1"
+      },
+      {
+        "file": "packages/product-composition/official-relocation-family-adapter-v1.mjs",
+        "exportName": "createOfficialRelocationFamilyAdapterV1"
+      },
+      {
+        "file": "packages/client-domain/native-action-form-v1.mjs",
+        "exportName": "describeNativeActionFormV1"
+      },
+      {
+        "file": "packages/source-data/official-structure-source-v1.mjs",
+        "exportName": "createOfficialStructureSourceV1"
+      },
+      {
+        "file": "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+        "exportName": "createOfficialUnitLifecycleFamilyAdapterV1"
+      },
+      {
+        "file": "packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs",
+        "exportName": "bindOfficialSpawnRoundAbilityLockV1"
+      },
+      {
+        "file": "packages/client-domain/native-action-form-v1.mjs",
+        "exportName": "describeNativeActionFormV1"
+      },
+      {
+        "file": "packages/product-composition/official-auto-turret-overwatch-runtime-v1.mjs",
+        "exportName": "createOfficialAutoTurretOverwatchRuntimeV1"
+      },
+      {
+        "file": "packages/product-composition/official-reaction-family-adapter-v1.mjs",
+        "exportName": "createOfficialReactionFamilySourceBundleV2"
+      },
+      {
+        "file": "packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs",
+        "exportName": "inspectOfficialAutoTurretOverwatchShotV1"
+      },
+      {
+        "file": "packages/product-composition/official-auto-turret-overwatch-runtime-v1.mjs",
+        "exportName": "createOfficialAutoTurretOverwatchRuntimeV1"
+      }
+    ],
+    "newCompleteAtoms": 0,
     "fullMatchAdmission": false
   }
 }

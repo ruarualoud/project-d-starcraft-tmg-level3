@@ -1,5 +1,5 @@
 import { assertOfficialInfestationPlacementV1 } from '../rule-atoms/official-infestation-restrictions-v1.mjs';
-import { OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID, createOfficialSpawnRoundAbilityLockPolicyV1,
+import { OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID, OFFICIAL_PROXY_PYLON_DEFINITION_ID, createOfficialSpawnRoundAbilityLockPolicyV1,
   bindOfficialSpawnRoundAbilityLockV1, allowsOfficialSpawnRoundSpecialAbilityV1 }
   from '../rule-atoms/official-spawn-round-ability-lock-v1.mjs';
 import { quoteOfficialUnitAbilityModifiersV1, consumeOfficialUnitAbilityModifiersV1 } from './official-unit-ability-payment-modifiers-v1.mjs';
@@ -202,7 +202,7 @@ function compileRoute(definition) {
       createdUnitRecordKey: "army_units:pylon", minimumEnemyGapMilliInchesExclusive: 10000,
       groundLevelRequired: true, suppressSpecialAbilitiesThisRound: true,
       removeAtRoundEnd: false };
-  } else if (definition.definitionId === OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID) {
+  } else if ([OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID,OFFICIAL_PROXY_PYLON_DEFINITION_ID].includes(definition.definitionId)) {
     const spawnRoundAbilityLockPolicy = createOfficialSpawnRoundAbilityLockPolicyV1(definition);
     spec = { effectKind: 'set_special_unit', actionKind: 'active_ability',
       createdUnitRecordKey: spawnRoundAbilityLockPolicy.createdUnitRecordKey,
@@ -491,6 +491,7 @@ function isTunnelNetworkSource(row) {
 
 function isSharedLifecycleSource(row) {
   if (OFFICIAL_REAVER_SUMMON_IDS.includes(row?.definitionId)) return Boolean(readOfficialReaverSummonSpecV1(row));
+  if (row?.definitionId===OFFICIAL_PROXY_PYLON_DEFINITION_ID) return Boolean(createOfficialSpawnRoundAbilityLockPolicyV1(row));
   if (isOfficialReaverMicrofactorySourceV1(row)) return true;
   if (strategicRecallIds.includes(row?.definitionId)) return row.recordKey === 'tactical_cards:' + row.definitionId.split('/')[0].slice(5)
     && row.sourceKind === 'card_feature' && row.phase === 'movement' && row.activationKind === 'active'
@@ -532,6 +533,7 @@ function sharedLifecycleGeneratedKeys(routes) {
     ...(isCurrentOmegaNetworkSource(route) ? ['army_units:omega_worm'] : []),
     ...(isCurrentRoachlingSummonSource(route) ? [route.createdUnitRecordKey] : []),
     ...(isCurrentPylonWarpInSource(route) ? ['army_units:pylon'] : []),
+    ...(route.definitionId===OFFICIAL_PROXY_PYLON_DEFINITION_ID ? [route.createdUnitRecordKey] : []),
     ...(route.definitionId === OFFICIAL_GRIFFIN_SUPPORT_DEFINITION_ID ? ['army_units:sabotage_drone'] : []),
     ...(route.definitionId === OFFICIAL_RAPID_INGRESS_DEFINITION_ID ? ['army_units:point_defense_drone'] : []),
     ...(route.definitionId === OFFICIAL_RAVEN_DEPLOY_AUTO_TURRET_DEFINITION_ID ? ['army_units:auto_turret'] : []),
@@ -554,6 +556,8 @@ function isQueenSpawnCreepSource(row) {
 }
 
 const singleUnitLifecycleSources = Object.freeze({
+  [OFFICIAL_PROXY_PYLON_DEFINITION_ID]: {version:'2.25.0',scope:'current_release_proxy_pylon_subset',
+    unit:'army_units:tal_darim_pylon',verifySource:row=>Boolean(createOfficialSpawnRoundAbilityLockPolicyV1(row))},
   [OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID]: { version: '2.8.0',
     scope: 'current_release_hostile_incubation_subset', unit: 'army_units:infested_missile_turret',
     verifySource: row => { createOfficialSpawnRoundAbilityLockPolicyV1({ ...row, definitionName: row.definitionName || row.abilityName }); return true; } },

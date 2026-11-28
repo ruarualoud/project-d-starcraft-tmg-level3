@@ -5,7 +5,8 @@ import {OFFICIAL_CORRODE_ARMOUR_ID,OFFICIAL_CORRODE_ARMOUR_REACTION_COMPONENTS_V
 import {applyOfficialCorrodeArmourDebuffV1,applyOfficialBurrowStatusV1} from './official-characteristic-status-family-adapter-v1.mjs';
 import {OFFICIAL_ADDED_STATUS_REACTIONS_V1,resolveOfficialAddedCardReactionTargetsV1} from './official-added-card-reaction-facts-v1.mjs';
 import { allowsOfficialSpawnRoundSpecialAbilityV1 } from '../rule-atoms/official-spawn-round-ability-lock-v1.mjs';
-import { OFFICIAL_OCULAR_OVERWATCH_DEFINITION_ID } from '../rule-atoms/official-overwatch-attack-policy-v1.mjs';
+import { OFFICIAL_OCULAR_OVERWATCH_DEFINITION_ID, OFFICIAL_TAL_DARIM_PYLON_OVERWATCH_ID }
+  from '../rule-atoms/official-overwatch-attack-policy-v1.mjs';
 import { OFFICIAL_INFESTATION_TRANSFER_DEFINITION_ID, resolveOfficialInfestationTransferTargetsV1,
   applyOfficialInfestationTransferStatusV1,applyOfficialInfestationDebuffV1 } from './official-infestation-transfer-facts-v1.mjs';
 import { WAVE4_REACTION_REVISIONS } from '../../content/source-releases/wave4-20261127/ability-review-v1.mjs';
@@ -535,6 +536,13 @@ const LEGACY_REVIEWED_REACTION_COMPONENTS_V2 = Object.freeze({
       rangeInches: 14, weaponName: 'Firefly Missiles', requiredTargetTag: 'flying', effectDuration: 'this_attack',
       activationEndOwner: 'current_source_v1', explicitStructureSource: true }),
   }),
+  [OFFICIAL_TAL_DARIM_PYLON_OVERWATCH_ID]: Object.freeze({
+    recordKey:'army_units:tal_darim_pylon',sourceKind:'unit_feature',resourceType:'PE',phase:'assault',
+    abilityName:'Overwatch',resourceCost:1,sourceFeatureHash:'76816bb6fd4196c032f67e5c5a68e530574ad64f6a420e84f10ec6b46a9ff8b9',
+    sourceText:'When an Enemy Unit ends its Activation Within 8". This Unit immediately performs a Ranged Attack against that Enemy Unit.',
+    spec:Object.freeze({effectKind:'overwatch_ranged_attack',triggerKind:'unit_activation_ended',
+      rangeInches:8,weaponName:'Overcharged Pylon',effectDuration:'this_attack',activationEndOwner:'current_source_v1',explicitStructureSource:true}),
+  }),
   [OFFICIAL_INFESTATION_TRANSFER_DEFINITION_ID]: Object.freeze({
     recordKey: 'army_units:infested_missile_turret', sourceKind: 'unit_feature', resourceType: 'BM',
     abilityName: 'Infestation', resourceCost: 0,
@@ -690,6 +698,7 @@ const REVIEWED_REACTION_COMPONENTS_V2 = Object.freeze({
 function compileReviewedReactionRouteV2(definition) {
   const reviewed = REVIEWED_REACTION_COMPONENTS_V2[definition?.definitionId];
   if (!reviewed || definition.recordKey !== reviewed.recordKey
+    || (reviewed.sourceFeatureHash && definition.sourceFeatureHash !== reviewed.sourceFeatureHash)
     || definition.definitionName !== reviewed.abilityName
     || definition.activationKind !== 'reaction' || definition.phase !== (reviewed.phase || 'any')
     || definition.sourceKind !== reviewed.sourceKind || definition.runtimeRole !== 'reaction'
@@ -709,6 +718,7 @@ function reviewedReactionCountsV2(routes) {
 function reviewedReactionRouteValidV2(route) {
   const reviewed = REVIEWED_REACTION_COMPONENTS_V2[route?.definitionId];
   return Boolean(reviewed && route.recordKey === reviewed.recordKey
+    && (!reviewed.sourceFeatureHash || route.sourceFeatureHash === reviewed.sourceFeatureHash)
     && route.abilityName === reviewed.abilityName && route.sourceText === reviewed.sourceText
     && route.sourceKind === reviewed.sourceKind && route.runtimeRole === 'reaction'
     && route.activationKind === 'reaction' && route.phase === (reviewed.phase || 'any')

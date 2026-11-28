@@ -1,0 +1,9 @@
+# W4-02 Siege Triangulation 与子单位移动
+
+`unit:reaver/siege-triangulation-assault-phase@1` 在突击阶段由 Reaver 支付 1 PE，移动此 Reaver 创建且仍在场的 Scarab，最远 5 英寸。原生域保留付费的父单位，模型选择、路径、底座和最终站位指向对应的子单位。`createOfficialRelocationFamilySourceBundleV2` 核对具名来源，`createOfficialRelocationFamilyAdapterV1` 复用扫掠路径和完整底座验证并保留父激活。其他 Reaver 的 Scarab 不出现在该域中。
+
+三变体各完成一轮，累计 76 个签名动作。每房拒绝 5.002 英寸路径，实际执行 5 英寸，保持子单位阶段标记并回到 Reaver。子单位随后通过原有联动激活执行正常 Run，回合末 Timed Life 移除一次。三个签名房均以只读方式恢复。[原生回执](evidence/reaver-siege-triangulation.public.json)
+
+基础和 Solarite 两个工程房从已签名的突击阶段继续，通过 390 px 手机席和 1500 px 桌面席提交实际路径和底座坐标。各确认一次，完成双席重新进房并验证 Reaver 仍持有原激活。独立冷验涵盖三原生、两 Web 以及旧 Reaver 和 Terran 房，共 131 个原动作。[Web 回执](evidence/reaver-siege-triangulation-web.public.json) · [冷验回执](evidence/reaver-siege-triangulation-cold.public.json)
+
+这补齐了 `summoned-child-action-continuation` 的第四个具名消费者，前三个为基础、Solarite 和 Phasing 的召唤后立即 Move。累计已验原子 10/18。Scarab Ø50 mm 仍用于工程房，39 条来源隔离。

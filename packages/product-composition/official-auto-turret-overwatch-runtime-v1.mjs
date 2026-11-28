@@ -2,7 +2,8 @@ import { isDeepStrictEqual } from 'node:util';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { hasOfficialFaqReactionPolicyV13 } from '../rule-atoms/official-faq-reaction-policy-v13.mjs';
 import { OFFICIAL_AUTO_TURRET_OVERWATCH_DEFINITION_ID, OFFICIAL_OVERWATCH_PARENT_KEY,
-  OFFICIAL_OVERWATCH_ATOM_ID, readOfficialOverwatchAttackGrantV1, getOfficialOverwatchSourceSpecV1 }
+  OFFICIAL_OVERWATCH_ATOM_ID, OFFICIAL_TAL_DARIM_PYLON_OVERWATCH_ID,
+  readOfficialOverwatchAttackGrantV1, getOfficialOverwatchSourceSpecV1 }
   from '../rule-atoms/official-overwatch-attack-policy-v1.mjs';
 import { inspectOfficialAutoTurretOverwatchShotV1, OFFICIAL_SELECTED_ROSTER_RANGED_CASUALTY_ACTION_TYPE }
   from './official-selected-roster-ranged-action-runtime-v1.mjs';
@@ -25,7 +26,8 @@ export function createOfficialAutoTurretOverwatchRuntimeV1({ state: initial, rea
     throw Error('OVERWATCH_REACTION_CONSUMERS_REQUIRED');
   }
   const ocular = spec.definitionId !== OFFICIAL_AUTO_TURRET_OVERWATCH_DEFINITION_ID;
-  const descriptor = { runtimeId, runtimeVersion: multiple ? '1.2.0' : ocular ? '1.1.0' : '1.0.0', sourceBundleHash: bundle.bundleHash,
+  const includesPylon=specs.some(row=>row.definitionId===OFFICIAL_TAL_DARIM_PYLON_OVERWATCH_ID);
+  const descriptor = { runtimeId, runtimeVersion: includesPylon ? '1.3.0' : multiple ? '1.2.0' : ocular ? '1.1.0' : '1.0.0', sourceBundleHash: bundle.bundleHash,
     ...(multiple ? { sourceDefinitionIds: specs.map(row => row.definitionId).sort() } : { sourceDefinitionId: spec.definitionId }),
     actions: [], ruleAtomIds: [OFFICIAL_OVERWATCH_ATOM_ID, 'rule-atom:faq-v1.3-outside-activation-per-phase'],
     triggerKind: 'unit_activation_ended', outsideActivation: true, attackSource: 'shared_numeric_ranged',
@@ -68,10 +70,10 @@ export function createOfficialAutoTurretOverwatchRuntimeV1({ state: initial, rea
     delete next[parentKey];
     const selectedSpec = multiple ? getOfficialOverwatchSourceSpecV1(parent.sourceDefinitionId) : spec;
     const sourceKind = !selectedSpec ? 'multi_source' : selectedSpec.definitionId === OFFICIAL_AUTO_TURRET_OVERWATCH_DEFINITION_ID ? 'auto_turret' : 'ocular';
-    const event = { type: sourceKind === 'multi_source' ? 'overwatch_completed' : sourceKind + '_overwatch_completed', triggerHash: parent.triggerHash,
+    const event = { type: selectedSpec?.completionEventType || (sourceKind === 'multi_source' ? 'overwatch_completed' : sourceKind + '_overwatch_completed'), triggerHash: parent.triggerHash,
       targetPieceId: parent.targetPieceId, sourcePieceId: parent.sourcePieceId || null,
       outcome, resumedSideKey: parent.resumeSideKey, trainingTruth: false };
-    const historyKey = sourceKind === 'multi_source' ? 'officialMultiSourceOverwatchHistory' : sourceKind === 'ocular' ? 'officialOcularOverwatchHistory' : 'officialAutoTurretOverwatchHistory';
+    const historyKey = selectedSpec?.historyKey || (sourceKind === 'multi_source' ? 'officialMultiSourceOverwatchHistory' : sourceKind === 'ocular' ? 'officialOcularOverwatchHistory' : 'officialAutoTurretOverwatchHistory');
     next[historyKey] = [...(next[historyKey] || []), event];
     next.log.push({ round: Number(next.round), phase: next.phase,
       action: { actionType: 'complete_auto_turret_overwatch' }, events: [clone(event)] });

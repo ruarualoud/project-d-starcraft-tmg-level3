@@ -14,7 +14,7 @@ import { evaluateOfficialHypotheticalCoherencySnapshotV1 }
 import { atomicWrite } from '../lib/development-context.mjs';
 import { productBoundaryError } from '../lib/product-boundary-check.mjs';
 
-export function declareWave3EngineeringCoherencyV1(state, { planIdPrefix } = {}) {
+export function declareWave3EngineeringCoherencyV1(state, { planIdPrefix, coherencyRangeForPiece } = {}) {
   if (!planIdPrefix) throw Error('ENGINEERING_COHERENCY_PLAN_PREFIX_REQUIRED');
   for (const piece of state.pieces.filter(row => row.isOnField && !row.isDestroyed)) {
     const models = piece.models.filter(model => model.isOnField !== false && !model.isDestroyed);
@@ -22,8 +22,10 @@ export function declareWave3EngineeringCoherencyV1(state, { planIdPrefix } = {})
       xMilliInches: Math.round(model.xInches * 1000), yMilliInches: Math.round(model.yInches * 1000), rotationDegrees: model.baseRotationDegrees ?? 0 }));
     let result;
     try {
+      const range = coherencyRangeForPiece?.(piece);
       result = evaluateOfficialHypotheticalCoherencySnapshotV1({ state, actor: piece,
         dataBundle: state.officialModelBaseGeometryDataBundle,
+        ...(range === undefined ? {} : { coherencyRangeMilliInches:range }),
         plan: { planId: planIdPrefix + piece.id, leadingModelId: models[0]?.id, placements } });
     } catch (cause) {
       throw productBoundaryError('Declared scene geometry rejected for ' + piece.id, {

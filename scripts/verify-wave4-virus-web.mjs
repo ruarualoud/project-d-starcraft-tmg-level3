@@ -59,7 +59,7 @@ async function operate(page,item,choice,parameterized) {
     await card.getByRole('button',{name:'设置行动',exact:true}).click();
     const form=page.getByTestId('native-action-form');
     const parameterSchema=choice.sourceDomain?.parameterSchema||choice.parameterSchema;
-    if(['added-card','added-status-reaction','terran-charge'].includes(item.flow)&&choice.definitionId===item.definitionId){
+    if(['added-card','added-status-reaction','terran-charge','reaver-siege','tal-darim-variant'].includes(item.flow)&&choice.definitionId===item.definitionId){
       const fields=await fillWave4NativeFormUiV1(form,choice,item.sourceParameters,before.envelope.state),
         size=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));
       assert.ok(size.scrollWidth<=size.clientWidth+1,'ADDED_CARD_FORM_HORIZONTAL_OVERFLOW');
@@ -172,7 +172,7 @@ async function operate(page,item,choice,parameterized) {
     }
     if(choice.effectKind==='infestation_transfer')await form.getByRole('button',{name:'recipient',exact:true}).click();
   }
-  if(['added-card','added-status-reaction','terran-charge','reaver-summon'].includes(item.flow)&&choice.definitionId===item.definitionId)await page.getByTestId('native-action-form').getByText('设置行动',{exact:true}).scrollIntoViewIfNeeded();
+  if(['added-card','added-status-reaction','terran-charge','reaver-summon','reaver-siege','tal-darim-variant'].includes(item.flow)&&choice.definitionId===item.definitionId)await page.getByTestId('native-action-form').getByText('设置行动',{exact:true}).scrollIntoViewIfNeeded();
   await page.screenshot({path:path.join(directory,item.kind+'-r'+before.stateRevision+'-form.png')});
   const [response]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/preview')&&r.request().method()==='POST'),
     standardMove?page.getByRole('button',{name:'提交权威 Preview',exact:true}).click():parameterized?page.getByTestId('native-action-form').getByRole('button',{name:'预览此行动',exact:true}).click()
@@ -310,7 +310,29 @@ try {
       }
       const final=await current(item);assert.ok(primaryUsed);
       if(reenterCompleted)assert.equal(final.envelope.stateHash,head.envelope.stateHash);
-      if(item.flow==='scarab-timed-life'){
+      if(item.flow==='tal-darim-variant'){
+        const state=final.envelope.state,pylon=state.pieces.find(piece=>piece.officialUnitRecordKey==='army_units:tal_darim_pylon');
+        assert.ok(pylon?.isStructure&&pylon.isOnField&&!pylon.isSummoned);
+        assert.equal(pylon.currentSupply,0);
+        assert.equal(pylon.models[0].baseWidthInches,3.15);
+        if(item.id==='slayer-blink'){
+          assert.deepEqual(state.pieces.find(piece=>piece.id==='slayer').models.map(model=>model.xInches),[14,17.75]);
+        }else{
+          assert.equal(pylon.officialSpawnRoundAbilityLock.spawnRound,state.round);
+          assert.equal(pylon.officialSpawnRoundAbilityLock.policy.definitionId,item.definitionId);
+          assert.equal(pylon.xInches,item.sourceParameters.coordinate.xMilliInches/1000);
+        }
+      }else if(item.flow==='reaver-siege'){
+        const state=final.envelope.state,child=state.pieces.find(p=>p.id===item.expectedChildId);
+        assert.ok(child?.isSummoned&&child.isOnField&&child.summonParentPieceId==='parent');
+        assert.equal(child.models[0].xInches,item.sourceParameters.placements[0].xMilliInches/1000);
+        assert.equal(child.activatedPhases.assault,false);
+        assert.equal(state.selectedRosterActivationWindow.pieceId,'parent');
+        const events=await signedEvents(item);
+        assert.ok(events.some(event=>event.type==='relocation_resource_paid'&&event.resourceType==='PE'&&event.resourceCost===1));
+        assert.ok(events.some(event=>event.type==='relocation_ability_resolved'&&event.definitionId===item.definitionId
+          &&event.pieceId===child.id&&event.parentPieceId==='parent'&&event.actionLimitConsumed===false));
+      }else if(item.flow==='scarab-timed-life'){
         const state=final.envelope.state,child=state.pieces.find(p=>p.id===item.expectedChildId);
         assert.ok(child?.isSummoned&&child.isDestroyed&&child.isRemoved&&!child.isOnField);
         assert.equal(child.currentSupply,0);
@@ -504,6 +526,10 @@ try {
         explicitHumanConfirmation:true,previewReadOnly:true,replayMatchesCurrent:true,seatRecoveryReentryVerified:true,pageErrors:errors,
         ...(item.flow==='reaver-summon'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),summonAndOriginalActivationVerified:true}:{}),
         ...(item.flow==='scarab-timed-life'?{timedLifeAndNextRoundVerified:true}:{}),
+        ...(item.flow==='reaver-siege'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
+          childMoveAndParentActivationVerified:true}:{}),
+        ...(item.flow==='tal-darim-variant'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
+          engineeringVariantGeometryVerified:true}:{}),
         ...(['added-card','added-status-reaction','terran-charge','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),fullWeaponSequenceAndActivationVerified:true}:{}),
         ...(process.argv.includes('--readable-casualties')?{readableCasualtyChecks:readableCasualtyChecks.filter(r=>r.kind===item.kind)}:{})});
       await atomicWrite(completedRef,JSON.stringify(results.at(-1),null,2));
@@ -516,7 +542,7 @@ const result={schema:'starcraft_tmg_wave4_virus_web_verification_v1',status:'pas
   ...(reenterCompleted?{latestBundleReadOnlyReentry:true,newSignedActions:0}:{}),
   runRef:path.relative(root,directory),results,...(producerFormChecks.length?{producerFormChecks}:{}),...(process.argv.includes('--readable-casualties')?{readableCasualtyChecks}:{}),signedActions:results.reduce((sum,row)=>sum+row.signedActions,0),
   conditionalTurretGeometryInRestorationCaseOnly:service.rooms.some(item=>item.id==='growing-restoration-exception'||item.flow==='carrier-restoration'),sourceHeldDefinitions:39,
-   engineeringEstimatedUnitGeometry:service.rooms.some(item=>['scarab-timed-life','reaver-summon','admiral-exchange','trooper-restoration','stukov-spread','munitions-support','infantry-burrow','detonation-ranged','detonation-nested','bio-kill-switch','corrode-armour','corrode-restoration','detonation-template','detonation-outside','detonation-overwatch','coexisting-ocular','detonation-khassar','detonation-declaration','detonation-target','detonation-delayed','detonation-storm-photon','detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)),
+   engineeringEstimatedUnitGeometry:service.rooms.some(item=>['tal-darim-variant','reaver-siege','scarab-timed-life','reaver-summon','admiral-exchange','trooper-restoration','stukov-spread','munitions-support','infantry-burrow','detonation-ranged','detonation-nested','bio-kill-switch','corrode-armour','corrode-restoration','detonation-template','detonation-outside','detonation-overwatch','coexisting-ocular','detonation-khassar','detonation-declaration','detonation-target','detonation-delayed','detonation-storm-photon','detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)),
   fullWave4LobbyBuilderAdmission:false,fullMatchAdmission:false,wave3PlayerRoomsTouched:false,modelCalls:0,trainingTruth:false};
 await atomicWrite(path.join(directory,'web-result.public.json'),JSON.stringify(result,null,2)+'\n');
 await atomicWrite(path.join(root,'docs/development/wave4/evidence/'+(process.argv[3]||'virus-web.public.json')),JSON.stringify(result,null,2)+'\n');

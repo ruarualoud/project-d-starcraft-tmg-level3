@@ -103,7 +103,16 @@
         "docs/development/wave4/evidence/reaver-microfactory-cold.public.json",
         "docs/development/wave4/evidence/scarab-timed-life-web.public.json",
         "docs/development/wave4/evidence/scarab-timed-life-cold.public.json",
-        "docs/development/wave4/evidence/reaver-combat.public.json"
+        "docs/development/wave4/evidence/reaver-combat.public.json",
+        "docs/development/wave4/reaver-siege-triangulation.zh-CN.md",
+        "docs/development/wave4/evidence/reaver-siege-triangulation.public.json",
+        "docs/development/wave4/evidence/reaver-siege-triangulation-web.public.json",
+        "docs/development/wave4/evidence/reaver-siege-triangulation-cold.public.json",
+        "docs/development/wave4/tal-darim-variant-bases.zh-CN.md",
+        "docs/development/wave4/evidence/tal-darim-variants.public.json",
+        "docs/development/wave4/evidence/tal-darim-variants-web.public.json",
+        "docs/development/wave4/evidence/tal-darim-variants-cold.public.json",
+        "docs/development/wave4/evidence/tal-darim-pylon-overwatch.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit."
     },
@@ -196,9 +205,9 @@
     "productionPublish": false
   },
   "next": [
-    "完成 Siege Triangulation，接 Shuttle、Scarab 攻击触发和防御后继。",
-    "接 Slayer、Tal’darim Pylon、Firebat 模板与其余实际消费者。",
-    "按 Wave3 流程验整版发布选择、Builder、房间、媒体和 500／2000 分 Web 双席。"
+    "完成 Shuttle、Scarab 攻击触发和防御后继。",
+    "接 Slayer 剩余能力、Pylon Warp Conduit／Bloodshard Monument、Firebat 模板与其他实际消费者。",
+    "汇总候选源记录后，按 Wave3 流程验整版发布选择、Builder、房间、媒体与 500／2000 分 Web 双席。"
   ],
-  "updatedAt": "2026-11-28T14:17:40.850Z"
+  "updatedAt": "2026-11-28T14:42:38.767Z"
 }

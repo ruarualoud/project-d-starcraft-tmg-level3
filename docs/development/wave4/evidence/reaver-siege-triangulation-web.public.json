@@ -1,0 +1,130 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/reaver/siege-web-v1",
+  "results": [
+    {
+      "kind": "siege-scarab",
+      "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
+      "sourceRoomId": "wave4-reaver-siege-scarab",
+      "sourceStateHash": "f785cc72c78eb0787ee77c95c390ae5c286cc2847019f8db72b247f055f4b11f",
+      "sourcePrefixReceipts": 8,
+      "trace": [
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "f4dd8e7f68e81cf0831f612e069b1557a4e4b91c3e0668411f13be138fe063e1"
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "siege-scarab",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "leadingModelId",
+            "placements",
+            "path",
+            "paymentCardInstanceIds"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "childMoveAndParentActivationVerified": true
+    },
+    {
+      "kind": "siege-solarite-scarab",
+      "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
+      "sourceRoomId": "wave4-reaver-siege-solarite-scarab",
+      "sourceStateHash": "f6a909d9e48b161f0d44e62ec54c79fd723321fa52ddfbed51d10c3b6069ea7e",
+      "sourcePrefixReceipts": 8,
+      "trace": [
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "8243a03ba00d9ca4463bebefcbb013dc0ff2b5da34887e5ba015bbb41a2d770a"
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "siege-solarite-scarab",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 1500,
+          "clientWidth": 334,
+          "scrollWidth": 334,
+          "requiredFields": [
+            "leadingModelId",
+            "placements",
+            "path",
+            "paymentCardInstanceIds"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "childMoveAndParentActivationVerified": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "siege-scarab",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "leadingModelId",
+        "placements",
+        "path",
+        "paymentCardInstanceIds"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "siege-solarite-scarab",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 1500,
+      "clientWidth": 334,
+      "scrollWidth": 334,
+      "requiredFields": [
+        "leadingModelId",
+        "placements",
+        "path",
+        "paymentCardInstanceIds"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 2,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

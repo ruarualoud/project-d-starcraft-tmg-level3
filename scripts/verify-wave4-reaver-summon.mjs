@@ -14,6 +14,8 @@ import {OFFICIAL_REAVER_PARENT_CAPACITY_ATOM,OFFICIAL_REAVER_SUMMON_IDS,OFFICIAL
 import {OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS} from '../packages/source-data/official-holo-round-end-source-v1.mjs';
 import {assertOfficialParentScopedSummonCapacityV1} from '../packages/rule-atoms/official-summon-rules-kernel-v1.mjs';
 import {hasOfficialRoundOnceGameOverrideV1} from '../packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs';
+import {createOfficialRelocationFamilyAdapterV1, OFFICIAL_REAVER_SIEGE_TRIANGULATION_DEFINITION_ID,
+  OFFICIAL_REAVER_CHILD_CONTINUATION_ATOM} from '../packages/product-composition/official-relocation-family-adapter-v1.mjs';
 import {describeNativeActionFormV1,compileNativeActionFormValuesV1} from '../packages/client-domain/native-action-form-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 
@@ -25,11 +27,14 @@ assert.throws(() => getOfficialReleaseModelBaseGeometryBundleV2({...inputs.conte
 const largeId = 'unit:reaver/large-any-phase@1';
 const capacityId = 'unit:reaver/limited-artificial-intelligence-any-phase@1';
 const microfactory = process.argv.includes('--microfactory');
-const timedLife = microfactory || process.argv.includes('--timed-life');
+const siegeTriangulation = process.argv.includes('--siege-triangulation');
+assert.ok(!microfactory || !siegeTriangulation);
+const timedLife = microfactory || siegeTriangulation || process.argv.includes('--timed-life');
+const siegeId = OFFICIAL_REAVER_SIEGE_TRIANGULATION_DEFINITION_ID;
 const roundEndIds = timedLife ? OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS : [];
 const lifecycleIds = microfactory
   ? [...OFFICIAL_REAVER_SUMMON_IDS,OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID] : OFFICIAL_REAVER_SUMMON_IDS;
-const ids = [largeId, capacityId, ...lifecycleIds, ...roundEndIds];
+const ids = [largeId, capacityId, ...lifecycleIds, ...roundEndIds, ...(siegeTriangulation ? [siegeId] : [])];
 const unit = (id, key, upgradeNames = []) => ({
   unitInstanceId: id, recordKey: 'army_units:' + key, compositionKind: 'small',
   upgrades: upgradeNames.map(upgradeName => ({upgradeName})),
@@ -38,6 +43,7 @@ const built = createOfficialReleaseRosterStateV2({
   context: inputs.context, sourceDefinitionIds: ids, characteristicDefinitionIds: [largeId],
   unitLifecycleDefinitionIds: lifecycleIds, includeMelee: true, includeAbilitySourcePhases: true,
   ...(timedLife ? {unitRoundEndDefinitionIds:roundEndIds} : {}),
+  ...(siegeTriangulation ? {relocationDefinitionIds:[siegeId]} : {}),
   canonicalResourceTypes: true,
   candidatesBySide: {
     player1: {sideKey: 'player1', scaleId: 'Standard', mineralBudget: 2000,
@@ -79,7 +85,7 @@ for (const piece of state.pieces) {
 }
 declareWave3EngineeringCoherencyV1(state,{planIdPrefix:'wave4-reaver-summon'});
 const resume = process.argv.find(arg => arg.startsWith('--resume='))?.slice(9);
-const mode = microfactory ? 'microfactory' : timedLife ? 'timed-life' : 'summon';
+const mode = microfactory ? 'microfactory' : siegeTriangulation ? 'siege' : timedLife ? 'timed-life' : 'summon';
 const runPrefix = path.join(root, 'build/wave4-web/reaver', mode + '-');
 const base = resume ? path.resolve(root,resume) : await fs.mkdtemp(runPrefix);
 assert.ok(base.startsWith(runPrefix));
@@ -98,7 +104,8 @@ for (const definitionId of variants) {
     inputs, state, directory, sourceDefinitionIds: ids, characteristicRuntimeDefinitionIds:[largeId],
     roundDefinitionIds: ids, roundControl: true,
     runtimeOptions: {includeRanged:true,includeMelee:true,includeReleasePhaseControl:true},
-    scenario: {kind:microfactory ? 'wave4_reaver_microfactory' : timedLife ? 'wave4_reaver_timed_life_round' : 'wave4_reaver_summon_engineering_pose',
+    scenario: {kind:microfactory ? 'wave4_reaver_microfactory' : siegeTriangulation ? 'wave4_reaver_siege_triangulation'
+      : timedLife ? 'wave4_reaver_timed_life_round' : 'wave4_reaver_summon_engineering_pose',
       variant,estimatedScarabDiameterMillimetres:50,fullMatchAdmission:false},
   });
   assert.ok(bound.runtime.descriptor.executableRuleAtomIds.includes(OFFICIAL_REAVER_PARENT_CAPACITY_ATOM));
@@ -117,7 +124,7 @@ for (const definitionId of variants) {
     continue;
   }
   const declined = variant === 'solarite-scarab';
-  let native = bound.open(), final, childId, roundEnd, override;
+  let native = bound.open(), final, childId, roundEnd, override, siege;
   const actions = [];
   try {
     const seats = await native.create(roomId,bound.authority);
@@ -211,9 +218,46 @@ for (const definitionId of variants) {
         const world = head.envelope.state;
         if (world.round === 2 && world.phase === 'movement') break;
         const menu = getMenu(head);
+        if (siegeTriangulation && world.phase==='assault' && world.activeSideKey==='player1'
+          && !world.activeAbilityUseHistory?.some(row=>row.routeId===siegeId&&row.pieceId==='parent')) {
+          const domain = menu.parameterDomains.find(row=>row.definitionId===siegeId&&row.pieceId==='parent');
+          if (domain) {
+            assert.ok(bound.runtime.descriptor.executableRuleAtomIds.includes(OFFICIAL_REAVER_CHILD_CONTINUATION_ATOM));
+            let raw = domain;
+            while (raw.sourceDomain) raw=raw.sourceDomain;
+            const moving = world.pieces.find(row=>row.id===childId);
+            assert.equal(raw.constraints.movingChildPieceId,childId);
+            assert.equal(raw.constraints.maxDistanceMilliInches,5000);
+            const resolution = createOfficialRelocationFamilyAdapterV1(world.officialRelocationFamilySourceBundle);
+            const unrelated = {...world,pieces:world.pieces.map(row=>row.id===childId?{...row,summonParentPieceId:'other-reaver'}:row)};
+            assert.ok(!resolution.legalSpace(unrelated).parameterDomains.some(row=>row.definitionId===siegeId));
+            const model = moving.models[0], start = Math.round(model.xInches*1000);
+            const move = distance => {
+              const end={xMilliInches:start+distance,yMilliInches:12000,elevation:'ground',supportTerrainIds:[]};
+              return {leadingModelId:model.id,path:[end],placements:[{modelId:model.id,...end,rotationDegrees:0}],
+                paymentCardInstanceIds:raw.parameterSchema.paymentCardInstanceIds.enum[0]};
+            };
+            assert.throws(()=>bound.runtime.instantiate(world,domain,move(5002)),/RELOCATION_PATH_EXCEEDS_DISTANCE/);
+            head=await commit({domain,parameters:move(5000)});
+            const moved=head.envelope.state.pieces.find(row=>row.id===childId);
+            assert.equal(Math.round(moved.models[0].xInches*1000)-start,5000);
+            assert.deepEqual(moved.activatedPhases,moving.activatedPhases);
+            assert.equal(head.envelope.state.selectedRosterActivationWindow.pieceId,'parent');
+            assert.ok(!getMenu(head).parameterDomains.some(row=>row.definitionId===siegeId));
+            continue;
+          }
+        }
         const finish = menu.parameterDomains.find(row => row.actionType === 'finish_activation');
         if (finish) {
           head = await commit({domain:finish,parameters:timingParameters(finish)});
+          continue;
+        }
+        if (siegeTriangulation && world.pendingOfficialSummonedAction?.purpose==='linked_activation') {
+          const run=menu.parameterDomains.find(row=>row.actionType==='run'&&row.pieceId===childId);
+          assert.ok(run,'WAVE4_SCARAB_LINKED_RUN_REQUIRED');
+          const model=world.pieces.find(row=>row.id===childId).models[0];
+          head=await commit({domain:run,parameters:{leadingModelId:model.id,placements:[],
+            path:[{xMilliInches:Math.round(model.xInches*1000)+1000,yMilliInches:12000,elevation:'ground',supportTerrainIds:[]}]}});
           continue;
         }
         const finite = menu.candidates.find(row=>row.actionType==='choose_first_actor' &&
@@ -324,17 +368,33 @@ for (const definitionId of variants) {
         .map(event=>event.pieceId)).size,2);
       override.actualPaidPsionicEnergy = paid.resourceCost;
     }
+    if(siegeTriangulation) {
+      const moves=journal.filter(receipt=>receipt.events.some(event=>event.definitionId===siegeId&&event.type==='relocation_ability_resolved'));
+      assert.equal(moves.length,1);
+      const moved=moves[0].events.find(event=>event.type==='relocation_ability_resolved'&&event.definitionId===siegeId);
+      assert.equal(moved.pieceId,childId);
+      assert.equal(moved.parentPieceId,'parent');
+      assert.equal(moved.actionLimitConsumed,false);
+      const payment=moves[0].events.find(event=>event.type==='relocation_resource_paid');
+      assert.equal(payment.resourceType,'PE');
+      assert.equal(payment.resourceCost,1);
+      siege={definitionId:siegeId,childPieceId:childId,actualPaidPsionicEnergy:1,actualDistanceMilliInches:5000,
+        otherParentExcluded:true,parentActivationRestored:true,childActionLimitPreserved:true};
+    }
   } finally { native.close(); }
   results.push({variant,definitionId,roomId,childId,directoryRef:path.relative(root,directory),
     signedActions:final.stateRevision,stateHash:final.envelope.stateHash,actions,declined,
     capacityConsumerVerified:true,formFromNativeDomainVerified:true,
-    zeroSupplyAndSummonPhaseLockPreserved:true,readOnlyColdReplay:true,...(roundEnd ? {roundEnd} : {}),...(override ? {override} : {})});
+    zeroSupplyAndSummonPhaseLockPreserved:true,readOnlyColdReplay:true,...(roundEnd ? {roundEnd} : {}),
+    ...(override ? {override} : {}),...(siege ? {siege} : {})});
   console.log(JSON.stringify({variant,signedActions:final.stateRevision,declined}));
 }
 const proof = {schema:microfactory ? 'starcraft_tmg_wave4_reaver_microfactory_v1'
-  : timedLife ? 'starcraft_tmg_wave4_scarab_timed_life_v1' : 'starcraft_tmg_wave4_reaver_summon_v1',
+  : siegeTriangulation ? 'starcraft_tmg_wave4_reaver_siege_triangulation_v1'
+    : timedLife ? 'starcraft_tmg_wave4_scarab_timed_life_v1' : 'starcraft_tmg_wave4_reaver_summon_v1',
   status:'passed_scoped',results,sourceHeldDefinitions:39,
   engineeringScarabGeometry:inputs.scarabGeometryEstimates,fullMatchAdmission:false,modelCalls:0,trainingTruth:false};
 const file = selection ? path.join(base,'selected-case.public.json') : path.join(root,'docs/development/wave4/evidence',
-  microfactory ? 'reaver-microfactory.public.json' : timedLife ? 'scarab-timed-life.public.json' : 'reaver-summon.public.json');
+  microfactory ? 'reaver-microfactory.public.json' : siegeTriangulation ? 'reaver-siege-triangulation.public.json'
+    : timedLife ? 'scarab-timed-life.public.json' : 'reaver-summon.public.json');
 await atomicWrite(file,JSON.stringify(proof,null,2)+'\n');
