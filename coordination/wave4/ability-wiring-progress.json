@@ -5686,13 +5686,13 @@
       ],
       "evidenceRefs": [
         "docs/development/wave4/evidence/slayer-seek.public.json",
-        "docs/development/wave4/evidence/slayer-seek-v2.public.json"
+        "docs/development/wave4/evidence/slayer-seek-v2.public.json",
+        "docs/development/wave4/evidence/slayer-seek-web-v2.public.json"
       ],
       "remaining": [
         "multi_model_detour_with_shortest_leader_comparison",
         "formation_when_current_proven_lower_bound_is_unreachable",
-        "last_friendly_model_removed",
-        "web_browser_click_preview_confirm"
+        "last_friendly_model_removed"
       ],
       "sourceCompiled": true,
       "nativeChoiceAndSettlementVerified": true,
@@ -5701,6 +5701,7 @@
       "fullAtomAdmission": false,
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
+      "webVerificationScope": "two_signed_supply_loss_prefix_rooms_native_form_settlement_recovery_replay",
       "additionalNativeVerifiedScope": "two_model_direct_contact_and_single_model_certified_ground_detour"
     }
   ],

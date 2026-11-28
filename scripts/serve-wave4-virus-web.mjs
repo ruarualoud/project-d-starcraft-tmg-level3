@@ -35,18 +35,22 @@ const reaverSiegeSource=sourceResult.schema==='starcraft_tmg_wave4_reaver_siege_
 const talDarimVariantSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_variants_v1';
 const talDarimOverwatchSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_pylon_overwatch_v1';
 const talDarimConduitSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_warp_conduit_v1';
+const slayerSeekSource=sourceResult.schema==='starcraft_tmg_wave4_slayer_seek_v2';
 const talDarimGeometrySource=talDarimVariantSource||talDarimOverwatchSource||talDarimConduitSource;
 const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
-const baseInputs=reaverSource||talDarimGeometrySource?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,
-  includeTalDarimVariantGeometry:talDarimGeometrySource}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
+const baseInputs=reaverSource||talDarimGeometrySource||slayerSeekSource?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,
+  includeTalDarimVariantGeometry:talDarimGeometrySource||slayerSeekSource}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
    'starcraft_tmg_wave4_infested_infantry_base_wiring_v1','starcraft_tmg_wave4_detonation_ranged_host_v1','starcraft_tmg_wave4_detonation_nested_host_v1',
    'starcraft_tmg_wave4_bio_kill_switch_v1','starcraft_tmg_wave4_corrode_web_source_v1','starcraft_tmg_wave4_detonation_template_v1','starcraft_tmg_wave4_detonation_outside_v1','starcraft_tmg_wave4_detonation_overwatch_v1','starcraft_tmg_wave4_overwatch_coexistence_v1','starcraft_tmg_wave4_detonation_khassar_web_source_v1','starcraft_tmg_wave4_detonation_declaration_v1'].includes(sourceResult.schema)?await loadWave4StukovUnitInputs(root)
   :sourceResult.schema==='starcraft_tmg_wave4_virus_creep_native_v1'?await loadWave4VirusEffectsInputs(root):await loadWave4TurretInputs(root);
 const rooms=new Map();
 let droneInputs;
 const service={liveEnabled:false,scope:'Wave4 source-bound Native successors; scoped local Web acceptance',rooms:[]};
-const specs=process.argv[5]?await read(path.resolve(process.argv[5])):talDarimVariantSource?[
+const specs=process.argv[5]?await read(path.resolve(process.argv[5])):slayerSeekSource?sourceResult.results.map((proof,index)=>({
+  id:'slayer-seek-'+proof.id,sourceCaseId:proof.id,definitionId:sourceResult.definitionId,
+  flow:'slayer-seek',phoneSide:index===0?'player1':'player2',
+})):talDarimVariantSource?[
   {id:'proxy-pylon',definitionId:'card:tal_darim/proxy-pylon-any@1',flow:'tal-darim-variant',phoneSide:'player1',minimumSourceRevision:2},
   {id:'slayer-blink',definitionId:'unit:slayer__stalker_/blink-movement-phase@1',flow:'tal-darim-variant',phoneSide:'player2',minimumSourceRevision:3},
 ]:talDarimOverwatchSource?[
@@ -74,7 +78,7 @@ const specs=process.argv[5]?await read(path.resolve(process.argv[5])):talDarimVa
 assert.ok(Array.isArray(specs)&&specs.length&&specs.every(spec=>typeof spec.id==='string'&&(spec.initial||typeof spec.definitionId==='string')));
 for(const spec of specs) {
   const proof=talDarimGeometrySource?sourceResult:sourceResult.results.find(row=>(row.id||row.variant)===(spec.sourceCaseId||spec.id)||row.definitionId==='card:'+spec.id+'/stukov-s-creep-any@1');
-  assert.ok(proof?.coldReplay||(reaverSource||talDarimGeometrySource)&&proof?.readOnlyColdReplay);
+  assert.ok(proof?.coldReplay||(reaverSource||talDarimGeometrySource||slayerSeekSource)&&proof?.readOnlyColdReplay);
   const inputs=delayedSource&&proof.kind==='drone'
     ?(droneInputs ||= await loadWave4StukovUnitInputsV3(root)):baseInputs;
   const sourceDirectory=path.join(root,proof.directoryRef||proof.runRef);
@@ -120,7 +124,15 @@ for(const spec of specs) {
       assert.equal(action?.spatialPlan?.entrySource?.definitionId,spec.definitionId);
       sourceParameters=action.spatialPlan.canonicalParameters;
     }
-    const hintedPrefix=talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
+    const seekRow=slayerSeekSource?journal.findIndex(receipt=>receipt.events.some(event=>event.seekBloodshedAuthorization)):-1;
+    if(slayerSeekSource){
+      assert.ok(seekRow>0,'SLAYER_SEEK_SIGNED_MOVEMENT_REQUIRED');
+      let action=journal[seekRow].action;
+      while(action&&!action.reactionPlan)action=action.sourceAction;
+      sourceParameters=action?.reactionPlan?.canonicalParameters;
+      assert.ok(sourceParameters?.seekBloodshedMoveHash,'SLAYER_SEEK_SIGNED_INTENT_REQUIRED');
+    }
+    const hintedPrefix=slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
       :spec.minimumSourceRevision??(spec.minimumContinuationDepth?proof.trace?.find(row=>row.stackDepth>=spec.minimumContinuationDepth)?.revision-1:0);
     if(talDarimOverwatchSource)assert.ok(hintedPrefix>=0,'TAL_DARIM_OVERWATCH_SIGNED_USE_REQUIRED');
     for(let count=Number.isSafeInteger(hintedPrefix)?hintedPrefix:0;count<=journal.length;count++) {
@@ -163,6 +175,7 @@ for(const spec of specs) {
   const originalResolutionHash=proof.originalResolutionHash||(['detonation-overwatch','detonation-khassar','detonation-declaration','detonation-template','detonation-target','detonation-delayed','detonation-storm-photon'].includes(spec.flow)?proof.frames?.[0]?.rows?.[0]?.attackResolutionHash:null);
   service.rooms.push({...spec,kind:spec.id,roomId,links,sourcePrefixReceipts:prefixReceipts,
     ...(talDarimConduitSource ? {sourceParameters,entrySource:proof.entrySource} : {}),
+    ...(slayerSeekSource ? {sourceParameters,modelsMoved:proof.modelsMoved,distanceMilliInches:proof.distanceMilliInches} : {}),
     ...(scarabTimedLifeSource||reaverSiegeSource ? {expectedChildId:proof.childId} : {}),
     ...((addedCardSource||terranChargeSource||reaverSummonSource||reaverSiegeSource||talDarimVariantSource)?{sourceParameters,...(sourceStandardMoveParameters?{sourceStandardMoveParameters}:{})}:{}),
     ...(sourceConsumeParameters?{expectedConsumeParameters:sourceConsumeParameters,expectedCasterId:'defiler',expectedAttackTargetId:'victim',
@@ -178,7 +191,7 @@ for(const spec of specs) {
 }
 const reply=(response,status=200)=>({status,headers:{'content-type':'application/json'},response});
 const server=await createRosterWorkspaceServerV1({root,webRoot,
-  dataDirectory:directory,lazyWorkspace:true,liveEnabled:false,port:5484,
+  dataDirectory:directory,lazyWorkspace:true,liveEnabled:false,port:slayerSeekSource?0:5484,
   productHandler:async request=>{
     const roomId=request.pathname.match(/\/rooms\/([^/]+)/)?.[1];
     const item=rooms.get(roomId);

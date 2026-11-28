@@ -15,7 +15,10 @@ assert.ok(directory.startsWith(path.join(root,'build/wave4-web')+path.sep));
 const service=JSON.parse(await fs.readFile(path.join(directory,'service.private.json'),'utf8'));
 const resumeConfirmed=process.argv.includes('--resume-confirmed');
 const reenterCompleted=process.argv.includes('--reenter-completed');
-assert.equal(service.origin,'http://127.0.0.1:5484');assert.equal(service.liveEnabled,false);
+const slayerSeekRooms=service.rooms.length>0&&service.rooms.every(item=>item.flow==='slayer-seek');
+if(slayerSeekRooms)assert.match(service.origin,/^http:\/\/127\.0\.0\.1:\d+$/u);
+else assert.equal(service.origin,'http://127.0.0.1:5484');
+assert.equal(service.liveEnabled,false);
 const api=service.origin+'/starcraft-tmg-level3/api/v1/rooms/';
 const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
 const results=[],readableCasualtyChecks=[],producerFormChecks=[];
@@ -74,7 +77,7 @@ async function operate(page,item,choice,parameterized) {
     await card.getByRole('button',{name:'设置行动',exact:true}).click();
     const form=page.getByTestId('native-action-form');
     const parameterSchema=choice.sourceDomain?.parameterSchema||choice.parameterSchema;
-    if(['added-card','added-status-reaction','terran-charge','reaver-siege','tal-darim-variant'].includes(item.flow)&&choice.definitionId===item.definitionId){
+    if(['added-card','added-status-reaction','terran-charge','reaver-siege','tal-darim-variant','slayer-seek'].includes(item.flow)&&choice.definitionId===item.definitionId){
       const fields=await fillWave4NativeFormUiV1(form,choice,item.sourceParameters,before.envelope.state),
         size=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));
       assert.ok(size.scrollWidth<=size.clientWidth+1,'ADDED_CARD_FORM_HORIZONTAL_OVERFLOW');
@@ -170,7 +173,7 @@ async function operate(page,item,choice,parameterized) {
         await form.getByLabel('纵向位置（英寸）',{exact:true}).nth(index).fill(String(27+Math.floor(index/3)*1.31));
       }
     }
-    if(await form.getByText('支付卡牌',{exact:true}).count()){
+    if(item.flow!=='slayer-seek'&&await form.getByText('支付卡牌',{exact:true}).count()){
       const payments=form.getByText('支付卡牌',{exact:true}).locator('..');
       if(item.flow==='admiral-exchange')await payments.getByRole('button',{name:'player1-tactical-2',exact:true}).click();
       else await payments.getByRole('button').first().click();
@@ -288,7 +291,17 @@ try {
             .some(row=>row.action.actionType==='resolve_unit_timed_life'&&definitionOf(row.action)===item.definitionId));
         }
         let choice;
-        if(['consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)&&!primaryUsed)choice=menu.parameterDomains.find(row=>{
+        if(item.flow==='slayer-seek'&&!primaryUsed){
+          choice=menu.parameterDomains.find(row=>{
+            const schema=row.parameterSchema,p=item.sourceParameters;
+            return row.definitionId===item.definitionId
+              &&JSON.stringify(schema.paymentCardInstanceIds.const)===JSON.stringify(p.paymentCardInstanceIds)
+              &&schema.targetUnitId.enum.includes(p.targetUnitId)
+              &&(schema.seekBloodshedMoveHash.const===p.seekBloodshedMoveHash
+                ||schema.seekBloodshedMoveHash.enum?.includes(p.seekBloodshedMoveHash));
+          });
+          assert.ok(choice,'SLAYER_SEEK_SIGNED_PARAMETER_DOMAIN_REQUIRED');
+        }else if(['consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)&&!primaryUsed)choice=menu.parameterDomains.find(row=>{
           const schema=row.sourceDomain?.parameterSchema||row.parameterSchema,p=item.expectedConsumeParameters;
           return row.definitionId===item.definitionId&&schema.sacrificePieceId?.const===p.sacrificePieceId
             &&(!p.biomassToSpend||schema.biomassToSpend?.const===p.biomassToSpend)
@@ -332,7 +345,22 @@ try {
       }
       const final=await current(item);assert.ok(primaryUsed);
       if(reenterCompleted)assert.equal(final.envelope.stateHash,head.envelope.stateHash);
-      if(item.flow==='tal-darim-variant'){
+      if(item.flow==='slayer-seek'){
+        const state=final.envelope.state, events=await signedEvents(item);
+        const moves=events.filter(event=>event.seekBloodshedAuthorization);
+        const payments=events.filter(event=>event.type==='reaction_resource_paid');
+        assert.equal(moves.length,1);
+        assert.equal(moves[0].seekBloodshedAuthorization.targetPieceId,item.sourceParameters.targetUnitId);
+        assert.equal(moves[0].modelPositionCount,item.modelsMoved);
+        assert.equal(Math.round(moves[0].distanceTravelledInches*1000),item.distanceMilliInches);
+        assert.equal(moves[0].movementActivated,false);
+        assert.equal(moves[0].assaultActivated,false);
+        assert.equal(payments.length,1);
+        assert.equal(payments[0].resourceType,'PE');
+        assert.equal(payments[0].resourceCost,1);
+        assert.equal(state.activeSideKey,'player2');
+        assert.equal(state.pendingOfficialReactionWindow,undefined);
+      }else if(item.flow==='tal-darim-variant'){
         const state=final.envelope.state,pylon=state.pieces.find(piece=>piece.officialUnitRecordKey==='army_units:tal_darim_pylon');
         assert.ok(pylon?.isStructure&&pylon.isOnField&&!pylon.isSummoned);
         assert.equal(pylon.currentSupply,0);
@@ -564,6 +592,9 @@ try {
           childMoveAndParentActivationVerified:true}:{}),
         ...(item.flow==='tal-darim-variant'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           engineeringVariantGeometryVerified:true}:{}),
+        ...(item.flow==='slayer-seek'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
+          friendlySupplyLossPrefixVerified:true,modelsMoved:item.modelsMoved,distanceMilliInches:item.distanceMilliInches,
+          psionicEnergyPaid:1,ordinaryPhaseActivationPreserved:true}:{}),
         ...(['added-card','added-status-reaction','terran-charge','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),fullWeaponSequenceAndActivationVerified:true}:{}),
         ...(process.argv.includes('--readable-casualties')?{readableCasualtyChecks:readableCasualtyChecks.filter(r=>r.kind===item.kind)}:{})});
       await atomicWrite(completedRef,JSON.stringify(results.at(-1),null,2));
