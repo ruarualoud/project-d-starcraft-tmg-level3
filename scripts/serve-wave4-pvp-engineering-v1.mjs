@@ -7,7 +7,7 @@ import {createRosterWorkspaceServerV1} from './serve-ticket-27-slice-271-roster-
 import {manualArmyRecipeV1,PRODUCT_PREFIX} from './support/starcraft-product-room-host-v1.mjs';
 import {createHumanRosterLobby} from './support/human-roster-lobby-v1.mjs';
 import {bindWave4TurretRoom} from './support/wave4-turret-room-v1.mjs';
-import {createWave4PvpScopedTableV1} from './support/wave4-pvp-scoped-table-v1.mjs';
+import {createWave4PvpScopedTableV1,WAVE4_VERIFIED_ABILITY_SCOPE} from './support/wave4-pvp-scoped-table-v1.mjs';
 import {loadWave3HumanMatchSetupsV1,wave3HumanMapConfiguration} from '../packages/product-composition/wave3-human-match-v1.mjs';
 import {buildOfficialRoomArmyAuditV1,prepareOfficialStandardEngineeringOpeningV1,OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY}
   from '../packages/product-composition/official-standard-room-factory-v1.mjs';
@@ -20,6 +20,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const engineeringRoot=path.join(root,'build/wave4-web')+path.sep;
 const directory=path.resolve(process.argv[2]),webRoot=path.resolve(process.argv[3]);
 assert.ok(directory.startsWith(engineeringRoot)&&webRoot.startsWith(engineeringRoot));
+const newRoomAbilityScope=process.argv.includes('--verified-abilities')?WAVE4_VERIFIED_ABILITY_SCOPE:undefined;
 const [inputs,wave3]=await Promise.all([compileWave4PvpDataCandidate(root),loadWave3HumanMatchSetupsV1(root)]);
 const {context,dataset,snapshot}=inputs;
 const armyBuilder=context.resources.armyBuilder;
@@ -64,7 +65,7 @@ async function reopen(roomId,newRecord){
       ...(standard?{armySpendPolicy:OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY}:{})});
     const candidates=Object.entries(recipes).map(([sideKey,recipe])=>({...recipe,sideKey,scaleId:setup.scale,mineralBudget:setup.minerals,
       units:recipe.units.map(({upgradeNames,...unit})=>({...unit,upgrades:upgradeNames.map(upgradeName=>({upgradeName}))}))}));
-    const scene=createWave4PvpScopedTableV1({inputs,opening,candidates});
+    const scene=createWave4PvpScopedTableV1({inputs,opening,candidates,abilityScope:first.abilityScope});
     const bound=await bindWave4TurretRoom({inputs,directory:target,...scene,humanConfirmed:true});
     const native=bound.open();
     try{
@@ -87,7 +88,8 @@ const lobby=createHumanRosterLobby({directory:path.join(directory,'lineups'),pre
   },
   async start(lineup){
     const roomId=entryId(lineup.id);
-    await reopen(roomId,{setupId:lineup.setupId,sourceHash,recipes:{player1:lineup.player1.recipe,player2:lineup.player2.recipe}});
+    await reopen(roomId,{setupId:lineup.setupId,sourceHash,recipes:{player1:lineup.player1.recipe,player2:lineup.player2.recipe},
+      ...(newRoomAbilityScope?{abilityScope:newRoomAbilityScope}:{})});
     return {roomId};
   },
   async findRoom(lineupId){
@@ -129,7 +131,8 @@ const server=await createRosterWorkspaceServerV1({root,webRoot,dataDirectory:dir
     if(pathname.startsWith('/starcraft-tmg-level3/'))return json({ok:false,reason:'WAVE4_ENGINEERING_SCOPE_ONLY'},404);
     return null;
   }});
-const service={origin:server.origin,liveEnabled:false,setups:setups.map(row=>({id:row.id,scale:row.scale,minerals:row.minerals})),sourceHash};
+const service={origin:server.origin,liveEnabled:false,setups:setups.map(row=>({id:row.id,scale:row.scale,minerals:row.minerals})),sourceHash,
+  ...(newRoomAbilityScope?{newRoomAbilityScope}:{})};
 await atomicWrite(path.join(directory,'service.json'),JSON.stringify(service,null,2)+'\n');
 console.log(JSON.stringify({...service,status:'ready'}));
 async function stop(){

@@ -30,8 +30,10 @@ assert.ok(!onlyScale||continueMatch&&service.setups.some(row=>row.scale===onlySc
 const browser=combatCheckpoint?null:await chromium.launch({
   headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{}),
 });
-const openingEvidence=path.join(root,'docs/development/wave4/evidence/pvp-engineering-web.public.json');
-const roundEvidence=path.join(root,'docs/development/wave4/evidence/pvp-engineering-web-round.public.json');
+const evidenceBase='pvp-engineering-web'+(service.newRoomAbilityScope?'-abilities':'');
+const evidenceDirectory=path.join(root,'docs/development/wave4/evidence');
+const openingEvidence=path.join(evidenceDirectory,evidenceBase+'.public.json');
+const roundEvidence=path.join(evidenceDirectory,evidenceBase+'-round.public.json');
 const candidates=createWave4PvpRosterCandidates();
 const domainButton=(page,domain)=>page.getByTestId('native-domain-'+domain.domainId);
 
@@ -457,6 +459,8 @@ try{
       }
       assert.deepEqual(deployments.map(row=>row.side).sort(),sides);
       const final=await current(id);
+      const lineupSource=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'lineup-source.json'),'utf8'));
+      assert.equal(lineupSource.abilityScope,service.newRoomAbilityScope);
       const imported=final.envelope.state.pieces.find(row=>row.sideKey==='player2'
         &&row.officialUnitRecordKey==='army_units:goliath');
       if(setup.scale==='Standard'){
@@ -483,10 +487,11 @@ try{
   }
 }finally{await browser?.close();}
 const suffix=continueMatch?'-match':combatCheckpoint?'-combat':continueRound?'-round':manualOnly?'-manual':'',
-  report=onlyScale?path.join(directory,'pvp-engineering-web-match-'+onlyScale.toLowerCase()+'.public.json')
-    :path.join(root,'docs/development/wave4/evidence/pvp-engineering-web'+suffix+'.public.json');
+  report=onlyScale?path.join(directory,evidenceBase+'-match-'+onlyScale.toLowerCase()+'.public.json')
+    :path.join(evidenceDirectory,evidenceBase+suffix+'.public.json');
 await atomicWrite(report,JSON.stringify({
   schema:'starcraft_tmg_wave4_pvp_engineering_web'+suffix.replace('-','_')+'_v1',
   status:combatCheckpoint?'verified_signed_combat_checkpoint':'passed_scoped_web',sourceHash:service.sourceHash,
-  directoryRef:path.relative(root,directory),results,sourceHeldDefinitions:39,fullMatchAdmission:false,wave3PlayerRoomsTouched:false,modelCalls:0,
+  directoryRef:path.relative(root,directory),...(service.newRoomAbilityScope?{abilityScope:service.newRoomAbilityScope}:{}),
+  results,sourceHeldDefinitions:39,fullMatchAdmission:false,wave3PlayerRoomsTouched:false,modelCalls:0,
 },null,2)+'\n');
