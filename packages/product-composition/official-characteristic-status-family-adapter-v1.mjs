@@ -737,7 +737,8 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
     spec = { effectKind: "slugthrower", actionKind: "query_modifier",
       weaponScope: ["c-14 rifle"], rangeMilliInches: 8000,
       keyword: "anti_evade", value: 1 };
-  } else if (name === 'Large' && definition.recordKey === 'army_units:siege_tank'
+  } else if (name === 'Large' && (definition.recordKey === 'army_units:siege_tank'
+    || definition.definitionId === 'unit:reaver/large-any-phase@1' && definition.recordKey === 'army_units:reaver')
     && definition.activationKind === 'passive'
     && text === 'When this Unit\'s Leading Model moves, it cannot pass through physical gaps smaller than 3" wide, regardless of its size. If the Leading Model\'s path of travel passes through, or any model in this Unit ends its movement on a Size 0 or Size 1 Impassible Terrain piece (excluding Tokens) during any movement action, that terrain piece is immediately removed from the game.') {
     spec = { effectKind: 'large_movement', actionKind: 'query_modifier', phase: 'any', minimumGapMilliInches: 3000,

@@ -4,15 +4,15 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-28T12:51:17.807Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-28T13:23:46.769Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-Wave4 人人对战继续。Terran Charge 通过 4 个原生完整回合 139 动作、Web 双席 2 房 16 确认、9 房 176 个原动作独立冷验。复用现有 IMPACT，完整原子 7/18，主 Builder 102/119。接续新单位、整版选择与 500／2000 分出口。
+Wave4 人人对战继续。Reaver 官方 Ø150 mm 已接候选军表和原生战桌，Large 移动通过 19 个签名动作的完整回合与冷恢复。累计原子 7/18，主 Builder 102/119。继续 Scarab、其余新单位与整版 500／2000 分出口。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
 | 工作 | 实现 | 产品交接 | 真实产出 | 策略效果 |
 |---|---|---|---|---|
-| Wave4 人人更新：7/18 原子，Terran Charge 具名接线通过 | 部分完成 | 部分完成 | 不适用 | 不适用 |
+| Wave4 人人更新：7/18 原子，Reaver 底座与 Large 已验 | 部分完成 | 部分完成 | 不适用 | 不适用 |
 | Wave4 W4-01 候选与旧版兼容 | 已实现 | 已通过 | 已产出 | 不适用 |
 | 开发环境六项改进 | 已实现 | 已通过 | 不适用 | 不适用 |
 | WikiSkill | 已实现 | 部分完成 | 已产出 | 未能证明 |
@@ -23,12 +23,13 @@ Wave4 人人对战继续。Terran Charge 通过 4 个原生完整回合 139 动�
 | T27/S272 军表与 Plan／Teach，P0–P6 验收 3/7 | 部分完成 | 部分完成 | 部分完成 | 未测效果 |
 
 下一步：
-1. 继续 Reaver／Scarab 与 Slayer／Tal’darim Pylon 的来源、几何及实际消费者。
-2. 完成 Firebat FT／Fire Wall 及其余原子和完整记录准入。
+1. 继续 Reaver／Scarab 的父子容量、使用记录、可选移动和触发后继，核对生成单位底座来源。
+2. 接 Slayer、Tal’darim Pylon、Firebat 模板与其余实际消费者。
 3. 按 Wave3 流程验整版发布选择、Builder、房间、媒体和 500／2000 分 Web 双席。
 
 ## Navigation
 
+- 查看 Reaver 官方底座、候选军表与原生 Large 移动：[Reaver 底座与移动](docs/development/wave4/reaver-foundation.zh-CN.md)
 - 查看成功冲锋反应、Nova 双 IMPACT、Web 预览与冷验：[Terran Charge 接线](docs/development/wave4/terran-charge-wiring.zh-CN.md)
 - 查看Brutal、Parasitic、额外Move、Restoration与原生／Web范围：[新增状态反应接线](docs/development/wave4/added-status-reaction-wiring.zh-CN.md)
 - 查看新增主动卡牌、扫描HIDDEN与Nerazim后继：[新增主动卡牌接线](docs/development/wave4/added-card-active-wiring.zh-CN.md)

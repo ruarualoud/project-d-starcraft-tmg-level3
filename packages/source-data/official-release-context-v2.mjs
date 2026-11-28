@@ -114,7 +114,7 @@ export function createOfficialReleaseResolverV2({ store, loadArtifact }) {
     // separate identities. Supply both to a room when the release binds them.
     const hasRoomMissionSource = (purpose === 'planning' || purpose === 'battle') && manifest.components.missionSource;
     const hasRavenGeometry = resourceNames.includes('geometry')
-      && ['2.1.0', '2.2.0'].includes(manifest.components.geometry.version);
+      && ['2.1.0', '2.2.0', '2.4.0'].includes(manifest.components.geometry.version);
     const areaAbility = purpose === 'area_ability_component' || purpose === 'area_ability_inputs';
     const hasCommunityGeometry = hasRavenGeometry
       || (areaAbility && manifest.components.wave3CommunityGeometry);

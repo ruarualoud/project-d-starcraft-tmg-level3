@@ -275,8 +275,8 @@
     }
   ],
   "next": [
-    "继续 Reaver／Scarab 与 Slayer／Tal’darim Pylon 的来源、几何及实际消费者。",
-    "完成 Firebat FT／Fire Wall 及其余原子和完整记录准入。",
+    "继续 Reaver／Scarab 的父子容量、使用记录、可选移动和触发后继，核对生成单位底座来源。",
+    "接 Slayer、Tal’darim Pylon、Firebat 模板与其余实际消费者。",
     "按 Wave3 流程验整版发布选择、Builder、房间、媒体和 500／2000 分 Web 双席。"
   ],
   "modelCalls": 0,
@@ -3056,6 +3056,42 @@
         "docs/development/wave4/evidence/terran-charge-web-cold.public.json"
       ],
       "fullMatchAdmission": false
+    },
+    {
+      "definitionId": "unit:reaver/large-any-phase@1",
+      "sourceFeatureHash": "e685723d892eb585a978dfef092b52067d12c3f8041a295ed4ae92d5f6df53aa",
+      "classification": "existing_atom",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-foundation.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/source-data/official-reaver-base-source-v1.mjs",
+          "exportName": "createOfficialReaverBaseSourceV1"
+        },
+        {
+          "file": "packages/source-data/official-model-base-geometry-data-bundle-v1.mjs",
+          "exportName": "createOfficialReviewedReaverModelGeometryV1"
+        },
+        {
+          "file": "packages/product-composition/official-release-roster-state-v2.mjs",
+          "exportName": "createOfficialReleaseRosterStateV2"
+        },
+        {
+          "file": "packages/rule-atoms/official-movement-clearance-contract-v13.mjs",
+          "exportName": "inspectOfficialLargeMovementSourceV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs",
+          "exportName": "createOfficialSelectedRosterSpatialActionRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
+          "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
     }
   ],
   "executionStatus": "added_card_status_reactions_Native_Web_scoped_passed_Terran_Charge_units_complete_release_pending",
@@ -5478,5 +5514,53 @@
       "signedActions": 9
     },
     "reportRef": "docs/development/wave4/terran-charge-wiring.zh-CN.md"
+  },
+  "reaverFoundationGate": {
+    "status": "passed_scoped",
+    "definitionId": "unit:reaver/large-any-phase@1",
+    "newCompleteAtoms": 0,
+    "implementedCumulativeAtoms": 7,
+    "signedActions": 19,
+    "fullNativeRounds": 1,
+    "coldReplay": true,
+    "officialRoundDiameterMillimetres": 150,
+    "geometryVersion": "2.4.0",
+    "rootRuntimeVersion": "3.251.0",
+    "mainBuilderRecordCount": 102,
+    "scopedBuilderRecordCount": 103,
+    "missingGeneratedGeometryRecordKeys": [
+      "army_units:scarab",
+      "army_units:solarite_scarab",
+      "army_units:phasing_scarab"
+    ],
+    "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-foundation.public.json",
+    "reportRef": "docs/development/wave4/reaver-foundation.zh-CN.md",
+    "consumerRefs": [
+      {
+        "file": "packages/source-data/official-reaver-base-source-v1.mjs",
+        "exportName": "createOfficialReaverBaseSourceV1"
+      },
+      {
+        "file": "packages/source-data/official-model-base-geometry-data-bundle-v1.mjs",
+        "exportName": "createOfficialReviewedReaverModelGeometryV1"
+      },
+      {
+        "file": "packages/product-composition/official-release-roster-state-v2.mjs",
+        "exportName": "createOfficialReleaseRosterStateV2"
+      },
+      {
+        "file": "packages/rule-atoms/official-movement-clearance-contract-v13.mjs",
+        "exportName": "inspectOfficialLargeMovementSourceV1"
+      },
+      {
+        "file": "packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs",
+        "exportName": "createOfficialSelectedRosterSpatialActionRuntimeV1"
+      },
+      {
+        "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
+        "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
+      }
+    ],
+    "fullMatchAdmission": false
   }
 }

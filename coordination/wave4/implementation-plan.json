@@ -90,7 +90,9 @@
         "docs/development/wave4/evidence/terran-charge-typecheck.public.json",
         "docs/development/wave4/evidence/terran-charge-native-cold.public.json",
         "docs/development/wave4/evidence/terran-charge-legacy-cold.public.json",
-        "docs/development/wave4/evidence/terran-charge-web-cold.public.json"
+        "docs/development/wave4/evidence/terran-charge-web-cold.public.json",
+        "docs/development/wave4/reaver-foundation.zh-CN.md",
+        "docs/development/wave4/evidence/reaver-foundation.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit."
     },
@@ -183,9 +185,9 @@
     "productionPublish": false
   },
   "next": [
-    "继续 Reaver／Scarab 与 Slayer／Tal’darim Pylon 的来源、几何及实际消费者。",
-    "完成 Firebat FT／Fire Wall 及其余原子和完整记录准入。",
+    "继续 Reaver／Scarab 的父子容量、使用记录、可选移动和触发后继，核对生成单位底座来源。",
+    "接 Slayer、Tal’darim Pylon、Firebat 模板与其余实际消费者。",
     "按 Wave3 流程验整版发布选择、Builder、房间、媒体和 500／2000 分 Web 双席。"
   ],
-  "updatedAt": "2026-11-28T12:51:17.807Z"
+  "updatedAt": "2026-11-28T13:23:46.769Z"
 }

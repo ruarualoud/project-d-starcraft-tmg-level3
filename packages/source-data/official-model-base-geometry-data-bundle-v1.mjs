@@ -1,5 +1,6 @@
 import { verifyOfficialEngineeringImageBaseEstimateV1 } from './official-engineering-image-base-estimate-v1.mjs';
 import {verifyOfficialProductBaseSourceV1} from './official-product-base-source-v1.mjs';
+import {verifyOfficialReaverBaseSourceV1} from './official-reaver-base-source-v1.mjs';
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual, types } from 'node:util';
 import { hashStarcraftTmgContract } from
@@ -235,6 +236,7 @@ const ravenShapeByVersion = {
   [OFFICIAL_RAVEN_GEOMETRY_BUNDLE_VERSION]: 'orthogonal_cross',
   [OFFICIAL_RAVEN_CONTOUR_GEOMETRY_BUNDLE_VERSION]: 'measured_contour',
   '2.3.0': 'measured_contour',
+  '2.4.0': 'measured_contour',
 };
 const ravenExtentDocument = 'projects/starcrafttmgbeta/databases/starcrafttmgbeta/documents/system_changelogs/uCBa37ipCfRcBLkdfyId';
 const ravenExtentSourceHash = 'c5fe1cf4b776d445a392c0a9b09f81c137f018913dcf87c9609f18741044a5cb';
@@ -449,17 +451,29 @@ export function verifyOfficialModelBaseGeometryDataBundleV2(bundle) {
   if (ravenShape && !bundle.profiles.some(profile => profile.baseShape === ravenShape)) {
     fail('RAVEN_CROSS_PROFILE_REQUIRED');
   }
+  if (bundle.version === '2.4.0' && !bundle.profiles.some(profile => profile.officialPublisherBaseSource)) {
+    fail('OFFICIAL_PUBLISHER_GEOMETRY_PROFILE_REQUIRED');
+  }
   const keys = new Set();
   for (const profile of bundle.profiles) {
     const ravenOutline = profile.baseShape === ravenShape && ravenShape !== undefined;
     const estimate = profile.engineeringImageEstimate;
     const product = profile.officialProductBaseSource;
+    const publisher = profile.officialPublisherBaseSource;
     if(product){
       verifyOfficialProductBaseSourceV1(product);
-      if(bundle.version!=='2.3.0'||estimate||profile.recordKey!==product.recordKey
+      if(!['2.3.0','2.4.0'].includes(bundle.version)||estimate||publisher||profile.recordKey!==product.recordKey
         ||profile.sourceRecordHash!==product.sourceRecordHash||profile.payloadHash!==product.payloadHash
         ||profile.baseShape!==product.shape||profile.baseWidthMillimetres!==product.widthMillimetres
         ||profile.baseDepthMillimetres!==product.depthMillimetres)fail('OFFICIAL_PRODUCT_GEOMETRY_PROFILE_INVALID');
+    }
+    if (publisher) {
+      verifyOfficialReaverBaseSourceV1(publisher);
+      if (bundle.version !== '2.4.0' || estimate || product || profile.p2pSource
+        || profile.recordKey !== publisher.recordKey || profile.sourceRecordHash !== publisher.sourceRecordHash
+        || profile.payloadHash !== publisher.payloadHash || profile.baseShape !== publisher.shape
+        || profile.baseWidthMillimetres !== publisher.widthMillimetres || profile.baseDepthMillimetres !== publisher.depthMillimetres
+        || profile.printedBase !== publisher.printedBase) fail('OFFICIAL_PUBLISHER_GEOMETRY_PROFILE_INVALID');
     }
     if (estimate) {
       verifyOfficialEngineeringImageBaseEstimateV1(estimate);
@@ -478,7 +492,7 @@ export function verifyOfficialModelBaseGeometryDataBundleV2(bundle) {
       || profile.baseWidthMilliInches !== milliInches(profile.baseWidthMillimetres)
       || profile.baseDepthMilliInches !== milliInches(profile.baseDepthMillimetres)
       || (profile.baseShape === 'round' && profile.baseWidthMilliInches !== profile.baseDepthMilliInches)
-      || (estimate || product ? false : ravenOutline ? !(ravenShape === 'measured_contour'
+      || (estimate || product || publisher ? false : ravenOutline ? !(ravenShape === 'measured_contour'
         ? validRavenContourProfile(profile) : validRavenCrossProfile(profile))
         : !Number.isSafeInteger(p2p?.pdfPage) || p2p.pdfPage < 1 || !hashPattern.test(p2p.sourceContentHash)
           || p2p.sourceContentHash !== bundle.p2pSourceHashes[p2p.sourceId]
@@ -584,6 +598,37 @@ export function createOfficialReviewedProductModelGeometryV1({context,baseGeomet
     missingProfiles,profileDenominatorComplete:missingProfiles.length===0};
   const bundle=freezeDeep({...body,bundleHash:hashStarcraftTmgContract(body)});
   verifyOfficialModelBaseGeometryDataBundleV2(bundle);return bundle;
+}
+
+export function createOfficialReviewedReaverModelGeometryV1({context, baseGeometry, source}) {
+  assertOfficialReleaseSourceV2(context, context || {});
+  verifyOfficialModelBaseGeometryDataBundleV2(baseGeometry);
+  verifyOfficialReaverBaseSourceV1(source);
+  const record = context.dataset.recordsByKey[source.recordKey];
+  if (!['2.2.0', '2.3.0'].includes(baseGeometry.version) ||
+    record?.sourceRecordHash !== source.sourceRecordHash || record.payloadHash !== source.payloadHash ||
+    baseGeometry.normalizedDatasetHash !== context.dataset.datasetHash ||
+    !baseGeometry.missingProfiles.some(row => row.recordKey === source.recordKey)) {
+    fail('OFFICIAL_REAVER_GEOMETRY_SOURCE_INVALID');
+  }
+  const profile = {
+    recordKey: record.recordKey, unitName: record.payload.name,
+    sourceRecordHash: record.sourceRecordHash, payloadHash: record.payloadHash,
+    baseShape: source.shape, baseWidthMillimetres: source.widthMillimetres,
+    baseDepthMillimetres: source.depthMillimetres,
+    baseWidthMilliInches: milliInches(source.widthMillimetres),
+    baseDepthMilliInches: milliInches(source.depthMillimetres),
+    printedBase: source.printedBase, officialPublisherBaseSource: structuredClone(source),
+  };
+  const missingProfiles = baseGeometry.missingProfiles.filter(row => row.recordKey !== record.recordKey);
+  const body = {
+    ...without(baseGeometry, ['bundleHash']), version: '2.4.0',
+    profiles: [...baseGeometry.profiles, profile].sort((a, b) => a.recordKey.localeCompare(b.recordKey)),
+    missingProfiles, profileDenominatorComplete: missingProfiles.length === 0,
+  };
+  const bundle = freezeDeep({...body, bundleHash: hashStarcraftTmgContract(body)});
+  verifyOfficialModelBaseGeometryDataBundleV2(bundle);
+  return bundle;
 }
 
 export function getOfficialReleaseModelBaseGeometryBundleV2(context) {

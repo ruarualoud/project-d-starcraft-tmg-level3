@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-28T12:51:17.807Z",
+  "updatedAt": "2026-11-28T13:23:46.769Z",
   "ticket": 23,
   "slice": 249,
   "completion": "33/36",
@@ -9,15 +9,15 @@
     249,
     250
   ],
-  "summary": "Wave4 人人对战继续。Terran Charge 通过 4 个原生完整回合 139 动作、Web 双席 2 房 16 确认、9 房 176 个原动作独立冷验。复用现有 IMPACT，完整原子 7/18，主 Builder 102/119。接续新单位、整版选择与 500／2000 分出口。",
+  "summary": "Wave4 人人对战继续。Reaver 官方 Ø150 mm 已接候选军表和原生战桌，Large 移动通过 19 个签名动作的完整回合与冷恢复。累计原子 7/18，主 Builder 102/119。继续 Scarab、其余新单位与整版 500／2000 分出口。",
   "runPolicy": "本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。",
   "items": [
     {
       "id": "wave4-ability-diff",
-      "title": "Wave4 人人更新：7/18 原子，Terran Charge 具名接线通过",
+      "title": "Wave4 人人更新：7/18 原子，Reaver 底座与 Large 已验",
       "implementation": {
         "status": "partial",
-        "note": "Terran Charge 来源与目录条件入口、实际反应及共享 IMPACT 已接。Nova 先声明再分别结算自带 4 骰和卡牌 1 骰。已完成 65 条定义的具名原生验证。",
+        "note": "Reaver Ø150 mm 绑定官方标注，Geometry 2.4 与 Root 3.251 覆盖候选军表和原生 Large。具名原生验证 66 条。",
         "evidence": [
           "content/source-releases/wave4-20261127/abilities/ability-diff.json",
           "docs/development/wave4/evidence/ability-diff.public.json",
@@ -179,12 +179,14 @@
           "docs/development/wave4/evidence/terran-charge-typecheck.public.json",
           "docs/development/wave4/evidence/terran-charge-native-cold.public.json",
           "docs/development/wave4/evidence/terran-charge-legacy-cold.public.json",
-          "docs/development/wave4/evidence/terran-charge-web-cold.public.json"
+          "docs/development/wave4/evidence/terran-charge-web-cold.public.json",
+          "docs/development/wave4/reaver-foundation.zh-CN.md",
+          "docs/development/wave4/evidence/reaver-foundation.public.json"
         ]
       },
       "productHandoff": {
         "status": "partial",
-        "note": "Terran Charge 4 原生完整回合、2 Web 双席和 9 房独立冷验通过。390px 六模型表单通过。整版准入、Builder 与房间出口仍在推进。",
+        "note": "Reaver 基础通过 19 动作的签名完整回合和冷恢复。Scarab 召唤和整版建军、建房及 Web 出口继续。",
         "evidence": [
           "docs/development/wave4/evidence/native-armour-timing.public.json",
           "docs/development/wave4/evidence/native-other-timing.public.json",
@@ -337,7 +339,9 @@
           "docs/development/wave4/evidence/terran-charge-typecheck.public.json",
           "docs/development/wave4/evidence/terran-charge-native-cold.public.json",
           "docs/development/wave4/evidence/terran-charge-legacy-cold.public.json",
-          "docs/development/wave4/evidence/terran-charge-web-cold.public.json"
+          "docs/development/wave4/evidence/terran-charge-web-cold.public.json",
+          "docs/development/wave4/reaver-foundation.zh-CN.md",
+          "docs/development/wave4/evidence/reaver-foundation.public.json"
         ]
       },
       "liveOutput": {
@@ -951,11 +955,16 @@
     }
   ],
   "next": [
-    "继续 Reaver／Scarab 与 Slayer／Tal’darim Pylon 的来源、几何及实际消费者。",
-    "完成 Firebat FT／Fire Wall 及其余原子和完整记录准入。",
+    "继续 Reaver／Scarab 的父子容量、使用记录、可选移动和触发后继，核对生成单位底座来源。",
+    "接 Slayer、Tal’darim Pylon、Firebat 模板与其余实际消费者。",
     "按 Wave3 流程验整版发布选择、Builder、房间、媒体和 500／2000 分 Web 双席。"
   ],
   "navigation": [
+    {
+      "when": "查看 Reaver 官方底座、候选军表与原生 Large 移动",
+      "title": "Reaver 底座与移动",
+      "path": "docs/development/wave4/reaver-foundation.zh-CN.md"
+    },
     {
       "when": "查看成功冲锋反应、Nova 双 IMPACT、Web 预览与冷验",
       "title": "Terran Charge 接线",

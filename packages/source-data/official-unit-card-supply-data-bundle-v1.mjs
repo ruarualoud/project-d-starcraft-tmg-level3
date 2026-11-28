@@ -255,6 +255,8 @@ function compileProfiles(dataset, baseBundle, options = {}) {
         } : base.engineeringImageEstimate ? { engineeringImageEstimate: base.engineeringImageEstimate }
           : base.officialProductBaseSource ? { officialProductBaseSourceHash: base.officialProductBaseSource.sourceHash,
             dimensionAuthority: base.officialProductBaseSource.dimensionAuthority }
+          : base.officialPublisherBaseSource ? { officialPublisherBaseSourceHash: base.officialPublisherBaseSource.sourceHash,
+            dimensionAuthority: base.officialPublisherBaseSource.authority }
           : { p2pSourceId: base.p2pSource.sourceId, p2pSourceContentHash: base.p2pSource.sourceContentHash }) } : null,
       ...(options.releaseBound === true ? { geometryStatus: missingGeometry
         ? { status: "source_missing", reason: missingGeometry.reason,
