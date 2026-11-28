@@ -3550,7 +3550,7 @@
       "sourceFeatureHash": "76816bb6fd4196c032f67e5c5a68e530574ad64f6a420e84f10ec6b46a9ff8b9",
       "classification": "existing_atoms_new_combination",
       "nativeSuccessorsVerified": true,
-      "webVerified": false,
+      "webVerified": true,
       "nativeEvidenceRef": "docs/development/wave4/evidence/tal-darim-pylon-overwatch.public.json",
       "consumerRefs": [
         {
@@ -3563,14 +3563,15 @@
         }
       ],
       "fullMatchAdmission": false,
-      "newAtomIds": []
+      "newAtomIds": [],
+      "webEvidenceRef": "docs/development/wave4/evidence/tal-darim-pylon-overwatch-web.public.json"
     },
     {
       "definitionId": "unit:tal_darim_pylon/overcharged-pylon-assault-phase@1",
       "sourceFeatureHash": "870a05bcc934f1b56ef2d6c795117dcc1df2cbb16aad1c5e4a7c6d3473d21261",
       "classification": "data_change",
       "nativeSuccessorsVerified": true,
-      "webVerified": false,
+      "webVerified": true,
       "nativeEvidenceRef": "docs/development/wave4/evidence/tal-darim-pylon-overwatch.public.json",
       "consumerRefs": [
         {
@@ -3583,10 +3584,96 @@
         }
       ],
       "fullMatchAdmission": false,
+      "newAtomIds": [],
+      "webEvidenceRef": "docs/development/wave4/evidence/tal-darim-pylon-overwatch-web.public.json"
+    },
+    {
+      "definitionId": "unit:tal_darim_pylon/warp-conduit-any-phase@1",
+      "sourceFeatureHash": "cc8be9d38012b735b8d0a6eeb42efad819ebb263d4b6b844838d1d93fb6047f6",
+      "classification": "existing_atoms_new_combination",
+      "nativeSuccessorsVerified": true,
+      "webVerified": true,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/tal-darim-warp-conduit.public.json",
+      "webEvidenceRef": "docs/development/wave4/evidence/tal-darim-warp-conduit-web.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-battlefield-asset-family-adapter-v1.mjs",
+          "exportName": "resolveOfficialCurrentPylonEntrySourcesV1"
+        },
+        {
+          "file": "packages/product-composition/official-unit-entry-perimeters-v1.mjs",
+          "exportName": "unitEntryPerimeters"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterSpatialActionV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:scarab/nimble-any-phase@1",
+      "sourceFeatureHash": "25cf2b1580e6e1418815290990aa5bec1e300760d7c9c009b906ae509b94f74e",
+      "classification": "existing_atoms_new_combination",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-nimble.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+          "exportName": "projectOfficialCharacteristicStatusFamilyModifiersV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs",
+          "exportName": "createOfficialSelectedRosterRangedActionRuntimeV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:solarite_scarab/nimble-any-phase@1",
+      "sourceFeatureHash": "cfa0dfbcea77d6a29ad56bb4a8e2030963febbbd1047fedf27985c72bb71f7ba",
+      "classification": "existing_atoms_new_combination",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-nimble.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+          "exportName": "projectOfficialCharacteristicStatusFamilyModifiersV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "createOfficialSelectedRosterMeleeActionRuntimeV1"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "newAtomIds": []
+    },
+    {
+      "definitionId": "unit:phasing_scarab/nimble-any-phase@1",
+      "sourceFeatureHash": "554627c1c750f2298462e461b7c81dc5eb4561e664f39c72a7964a2c8d86cd7f",
+      "classification": "existing_atoms_new_combination",
+      "nativeSuccessorsVerified": true,
+      "webVerified": false,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-nimble.public.json",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+          "exportName": "projectOfficialCharacteristicStatusFamilyModifiersV1"
+        },
+        {
+          "file": "packages/product-composition/official-automatic-hits-runtime-v1.mjs",
+          "exportName": "createOfficialAutomaticHitsRuntimeV1"
+        }
+      ],
+      "fullMatchAdmission": false,
       "newAtomIds": []
     }
   ],
-  "executionStatus": "reaver_siege_and_tal_darim_variants_scoped_verified_full_release_pending",
+  "executionStatus": "tal_darim_pylon_warp_conduit_and_overwatch_web_scarab_nimble_native_full_release_pending",
   "creepBuilderGate": {
     "verifiedDefinitions": 3,
     "legalCreepChoices": 5,

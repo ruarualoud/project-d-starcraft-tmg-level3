@@ -1,0 +1,39 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/tal-darim-variants/warp-conduit-web-v1",
+  "results": [
+    {
+      "kind": "tal-darim-warp-conduit",
+      "definitionId": "unit:tal_darim_pylon/warp-conduit-any-phase@1",
+      "sourceRoomId": "wave4-tal-darim-warp-conduit",
+      "sourceStateHash": "e8727c25dabbc4d481c5c2d5d20d1b7d5b03767a68d5271dc8692b6ac9024494",
+      "sourcePrefixReceipts": 20,
+      "trace": [
+        {
+          "actionType": "deploy",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "08de0e7166a4276c96bb80e2aeb20c67c8ea3caa5158549f545490d211084464"
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": []
+    }
+  ],
+  "signedActions": 1,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

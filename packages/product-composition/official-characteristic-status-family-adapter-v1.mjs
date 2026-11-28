@@ -324,6 +324,12 @@ function weaponKeyword(effectKind, weaponScope, keyword, value, extra = {}) {
     ? "active_ability" : "query_modifier", weaponScope, keyword, value, ...extra };
 }
 
+const scarabNimbleSourceHashes = new Map([
+  ['scarab', '25cf2b1580e6e1418815290990aa5bec1e300760d7c9c009b906ae509b94f74e'],
+  ['phasing_scarab', '554627c1c750f2298462e461b7c81dc5eb4561e664f39c72a7964a2c8d86cd7f'],
+  ['solarite_scarab', 'cfa0dfbcea77d6a29ad56bb4a8e2030963febbbd1047fedf27985c72bb71f7ba'],
+]);
+
 function compileRoute(definition, { explicitRelease = false } = {}) {
   const name = definition.definitionName;
   const text = definition.sourceText;
@@ -721,6 +727,12 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
   } else if (name === "Kinetic Foam" && /Hit Points characteristic by 1/iu.test(text)) {
     spec = { effectKind: "hit_points_modifier", actionKind: "query_modifier",
       hitPointsModifier: 1 };
+  } else if (explicitRelease && name === 'Nimble' && definition.sourceKind === 'unit_feature'
+    && definition.activationKind === 'passive' && definition.phase === 'any'
+    && text === 'This Unit is always eligible to use Evade Rolls against Attacks or Special Abilities.'
+    && [...scarabNimbleSourceHashes].some(([unit, sourceFeatureHash]) => definition.recordKey === `army_units:${unit}`
+      && definition.definitionId === `unit:${unit}/nimble-any-phase@1` && definition.sourceFeatureHash === sourceFeatureHash)) {
+    spec = { effectKind: 'evade_eligibility', actionKind: 'query_modifier', allAttacks: true, allSpecialAbilities: true };
   } else if (name === "Precognition" && /eligible to make an Evade roll against all attacks/iu.test(text)) {
     spec = { effectKind: "evade_eligibility", actionKind: "query_modifier",
       allAttacks: true };

@@ -49,7 +49,22 @@ async function operate(page,item,choice,parameterized) {
   }
   const card=exactCard&&await exactCard.count()?exactCard:page.getByText(new RegExp(escape(title))).first().locator('..');
   const standardMove=choice.actionType==='move'&&item.flow!=='reaver-summon';
-  if(standardMove) {
+  const conduitDeploy=choice.actionType==='deploy'&&item.flow==='tal-darim-warp-conduit';
+  if(conduitDeploy){
+    const plan=item.sourceParameters;
+    await card.getByRole('button',{name:'编辑参数',exact:true}).click();
+    await page.getByRole('button',{name:plan.leadingModelId,exact:true}).click();
+    await page.getByRole('button',{name:/底盘周界/}).click();
+    await page.getByLabel('进场位置，英寸',{exact:true}).fill(String(plan.entryAlongEdgeMilliInches/1000));
+    const enter=async(point,label)=>{
+      await page.getByLabel('战场 X 坐标，英寸',{exact:true}).fill(String(point.xMilliInches/1000));
+      await page.getByLabel('战场 Y 坐标，英寸',{exact:true}).fill(String(point.yMilliInches/1000));
+      await page.getByRole('button',{name:label,exact:true}).click();
+    };
+    for(const point of plan.path)await enter(point,'添加路径点');
+    await page.getByRole('button',{name:'放置模式',exact:true}).click();
+    for(const point of plan.placements)await enter(point,'放置下一模型');
+  } else if(standardMove) {
     await card.getByRole('button',{name:'编辑参数',exact:true}).click();
     await page.getByRole('button',{name:'enemy-model-1',exact:true}).click();
     await page.getByLabel('战场 X 坐标，英寸',{exact:true}).fill('25');
@@ -113,6 +128,8 @@ async function operate(page,item,choice,parameterized) {
     }
     if(item.flow==='coexisting-ocular'&&choice.weaponName==='Firefly Missiles')
       await form.getByText('目标单位',{exact:true}).locator('..').getByRole('button',{name:'creator',exact:true}).click();
+    if(item.flow==='tal-darim-overwatch'&&choice.weaponName==='Overcharged Pylon')
+      await fillWave4NativeFormUiV1(form,choice,{targetUnitId:'enemy'},before.envelope.state);
     if(parameterSchema?.required.includes('casualtySelectionHash')){
       const readable=form.getByTestId('native-choice-casualtySelectionHash-0');
       if(process.argv.includes('--readable-casualties')){assert.ok(await readable.count());const label=await readable.innerText();assert.match(label,/方案 1.*剩余/);assert.ok(!label.includes(parameterSchema.casualtySelectionHash.enum[0]));
@@ -175,7 +192,7 @@ async function operate(page,item,choice,parameterized) {
   if(['added-card','added-status-reaction','terran-charge','reaver-summon','reaver-siege','tal-darim-variant'].includes(item.flow)&&choice.definitionId===item.definitionId)await page.getByTestId('native-action-form').getByText('设置行动',{exact:true}).scrollIntoViewIfNeeded();
   await page.screenshot({path:path.join(directory,item.kind+'-r'+before.stateRevision+'-form.png')});
   const [response]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/preview')&&r.request().method()==='POST'),
-    standardMove?page.getByRole('button',{name:'提交权威 Preview',exact:true}).click():parameterized?page.getByTestId('native-action-form').getByRole('button',{name:'预览此行动',exact:true}).click()
+    standardMove||conduitDeploy?page.getByRole('button',{name:'提交权威 Preview',exact:true}).click():parameterized?page.getByTestId('native-action-form').getByRole('button',{name:'预览此行动',exact:true}).click()
       :card.getByRole('button',{name:'生成 Preview',exact:true}).click()]);
   const value=await response.json();assert.equal(value.result.ok,true,JSON.stringify(value));
   assert.equal(value.result.preview.core.confirmationPolicy.requiresExplicitHuman,true);
@@ -265,6 +282,8 @@ try {
           const forbidden=await fetch(api+item.roomId+'/legal-space',{method:'POST',
             headers:{authorization:'Bearer '+credentials[other].seatToken,'content-type':'application/json'},body:'{}'}).then(r=>r.json());
           assert.ok(!forbidden.result.ok||!forbidden.result.legalSpace.parameterDomains.some(row=>row.definitionId===item.definitionId));
+          if(item.flow==='tal-darim-warp-conduit')assert.ok(!forbidden.result.ok||!forbidden.result.legalSpace.parameterDomains
+            .some(row=>row.actionType==='deploy'&&row.pieceId==='reserve'));
           if (item.flow==='scarab-timed-life') assert.ok(!forbidden.result.ok||!forbidden.result.legalSpace.finiteActions
             .some(row=>row.action.actionType==='resolve_unit_timed_life'&&definitionOf(row.action)===item.definitionId));
         }
@@ -275,6 +294,7 @@ try {
             &&(!p.biomassToSpend||schema.biomassToSpend?.const===p.biomassToSpend)
             &&JSON.stringify(schema.paymentCardInstanceIds.const)===JSON.stringify(p.paymentCardInstanceIds);});
         else if(item.flow==='detonation-disengage-initiation'&&!producerUsed)choice=menu.parameterDomains.find(row=>row.actionType==='disengage'&&row.pieceId==='actor');
+        else if(item.flow==='tal-darim-warp-conduit'&&!primaryUsed)choice=menu.parameterDomains.find(row=>row.actionType==='deploy'&&row.pieceId==='reserve');
         else if(item.flow==='scarab-timed-life'&&!primaryUsed) {
           choice=menu.finiteActions.find(row=>row.action.actionType==='resolve_unit_timed_life'
             &&definitionOf(row.action)===item.definitionId)?.action;
@@ -290,6 +310,7 @@ try {
         else if(['detonation-nested','bio-kill-switch','detonation-template','detonation-outside','detonation-overwatch','detonation-khassar','detonation-declaration','detonation-target','detonation-delayed','detonation-storm-photon','detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow))choice=menu.parameterDomains.find(row=>row.effectKind==='before_casualty_detonation');
         else if((item.flow==='corrode-restoration'||item.flow==='added-status-reaction'&&item.id==='parasite-restoration')&&!restorationUsed)choice=menu.parameterDomains.find(row=>row.definitionId==='unit:medic/restoration-any-phase@1');
         else if((item.kind==='ocular-use'||item.flow==='coexisting-ocular')&&!shotUsed)choice=menu.parameterDomains.find(row=>row.weaponName==='Firefly Missiles');
+        else if(item.flow==='tal-darim-overwatch'&&!shotUsed)choice=menu.parameterDomains.find(row=>row.weaponName==='Overcharged Pylon');
         else if((item.kind==='growing-restoration-exception'||item.flow==='carrier-restoration'||item.flow==='trooper-restoration')&&!restorationUsed)choice=menu.parameterDomains.find(row=>row.definitionId==='unit:medic/restoration-any-phase@1'||item.flow==='carrier-restoration'&&row.effectKind==='infestation_transfer');
         if(!choice&&state.pendingCurrentProductRangedSequence){
           choice=menu.finiteActions.find(row=>row.action.actionType==='finish_ranged_attack_sequence')?.action;
@@ -304,8 +325,9 @@ try {
         const accepted=await operate(pages[owner],item,choice,parameterized);
         trace.push(accepted);
         if(choice.actionType==='disengage')producerUsed=true;
-        if(accepted.definitionId===item.definitionId||['infected-ordinary-move','clean-blink','clean-recall'].includes(item.id))primaryUsed=true;
-        if(choice.weaponName==='Firefly Missiles')shotUsed=true;
+        if(accepted.definitionId===item.definitionId||item.flow==='tal-darim-warp-conduit'&&choice.actionType==='deploy'
+          ||['infected-ordinary-move','clean-blink','clean-recall'].includes(item.id))primaryUsed=true;
+        if(['Firefly Missiles','Overcharged Pylon'].includes(choice.weaponName))shotUsed=true;
         if(choice.definitionId==='unit:medic/restoration-any-phase@1')restorationUsed=true;
       }
       const final=await current(item);assert.ok(primaryUsed);
@@ -450,6 +472,18 @@ try {
         assert.equal(events.filter(e=>e.type==='ranged_attack'&&e.attackResolutionHash===item.expectedOriginalResolutionHash).length,1);
         if(item.flow==='detonation-target')assert.equal(events.filter(e=>e.type==='attack_target_reaction_consumed').length,1);
         else assert.equal(events.filter(e=>e.type==='ranged_declaration_completed').length,1);
+      } else if(item.flow==='tal-darim-warp-conduit'){
+        const state=final.envelope.state,events=await signedEvents(item);
+        const deployment=events.find(e=>e.type==='unit_deploy_resolved'&&e.pieceId==='reserve');
+        assert.deepEqual(deployment?.entrySource,item.entrySource);
+        assert.ok(events.some(e=>e.type==='unit_activation_finished'&&e.reason==='pylon_warp_conduit'&&e.pieceId==='reserve'));
+        assert.equal(state.activeSideKey,'player2');
+      } else if(item.flow==='tal-darim-overwatch'){
+        const state=final.envelope.state,events=await signedEvents(item);
+        assert.equal(state.officialTalDarimPylonOverwatchHistory.length,1);
+        assert.equal(state.officialTalDarimPylonOverwatchHistory[0].outcome,'ranged_attack_completed');
+        assert.equal(events.filter(event=>event.type==='ranged_attack'&&event.weaponName==='Overcharged Pylon'&&event.targetId==='enemy').length,1);
+        assert.ok(!state.pendingOfficialAutoTurretOverwatch);
       } else if(item.flow==='coexisting-ocular'){
         const state=final.envelope.state;assert.ok(!state.pendingOfficialAutoTurretOverwatch&&!state.pendingOfficialReactionWindow);
         assert.equal(state.officialOcularOverwatchHistory.length,1);assert.equal(state.officialOcularOverwatchHistory[0].outcome,'ranged_attack_completed');
@@ -542,7 +576,7 @@ const result={schema:'starcraft_tmg_wave4_virus_web_verification_v1',status:'pas
   ...(reenterCompleted?{latestBundleReadOnlyReentry:true,newSignedActions:0}:{}),
   runRef:path.relative(root,directory),results,...(producerFormChecks.length?{producerFormChecks}:{}),...(process.argv.includes('--readable-casualties')?{readableCasualtyChecks}:{}),signedActions:results.reduce((sum,row)=>sum+row.signedActions,0),
   conditionalTurretGeometryInRestorationCaseOnly:service.rooms.some(item=>item.id==='growing-restoration-exception'||item.flow==='carrier-restoration'),sourceHeldDefinitions:39,
-   engineeringEstimatedUnitGeometry:service.rooms.some(item=>['tal-darim-variant','reaver-siege','scarab-timed-life','reaver-summon','admiral-exchange','trooper-restoration','stukov-spread','munitions-support','infantry-burrow','detonation-ranged','detonation-nested','bio-kill-switch','corrode-armour','corrode-restoration','detonation-template','detonation-outside','detonation-overwatch','coexisting-ocular','detonation-khassar','detonation-declaration','detonation-target','detonation-delayed','detonation-storm-photon','detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)),
+   engineeringEstimatedUnitGeometry:service.rooms.some(item=>['tal-darim-variant','tal-darim-overwatch','tal-darim-warp-conduit','reaver-siege','scarab-timed-life','reaver-summon','admiral-exchange','trooper-restoration','stukov-spread','munitions-support','infantry-burrow','detonation-ranged','detonation-nested','bio-kill-switch','corrode-armour','corrode-restoration','detonation-template','detonation-outside','detonation-overwatch','coexisting-ocular','detonation-khassar','detonation-declaration','detonation-target','detonation-delayed','detonation-storm-photon','detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)),
   fullWave4LobbyBuilderAdmission:false,fullMatchAdmission:false,wave3PlayerRoomsTouched:false,modelCalls:0,trainingTruth:false};
 await atomicWrite(path.join(directory,'web-result.public.json'),JSON.stringify(result,null,2)+'\n');
 await atomicWrite(path.join(root,'docs/development/wave4/evidence/'+(process.argv[3]||'virus-web.public.json')),JSON.stringify(result,null,2)+'\n');

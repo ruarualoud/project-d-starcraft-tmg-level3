@@ -14,7 +14,12 @@ Slayer 的冻结单位记录名为 `Slayer (Stalker)`，官方说明将其描述
 | `unit:tal_darim_pylon/structure-any-phase@1` | `createOfficialStructureSourceV1` 绑定 Structure，原生战桌核对不可普通激活、Supply 为 0 |
 | `unit:tal_darim_pylon/overwatch-assault-phase@1` | `createOfficialAutoTurretOverwatchRuntimeV1` 复用激活结束时点和父流程恢复，首轮受锁、次轮实际接窗 |
 | `unit:tal_darim_pylon/overcharged-pylon-assault-phase@1` | `inspectOfficialAutoTurretOverwatchShotV1` 将反应授权绑定到具名数值武器并完成射击 |
+| `unit:tal_darim_pylon/warp-conduit-any-phase@1` | `resolveOfficialCurrentPylonEntrySourcesV1` 按底座来源提供预备队入口，`applyOfficialSelectedRosterSpatialActionV1` 按签名入场计划结束部署单位的激活 |
 
 Proxy Pylon 和双模型 Blink 各在 Web 双席工程房完成一次确认，手机和桌面均用原生参数表单。独立冷验共核对五房、76 个原动作。Overwatch 在另一个房间通过两轮 45 个签名动作，验证本轮锁生效，下一轮由 Overcharged Pylon 实际射击并恢复原流程。[Web 回执](evidence/tal-darim-variants-web.public.json) · [冷验回执](evidence/tal-darim-variants-cold.public.json) · [Overwatch 回执](evidence/tal-darim-pylon-overwatch.public.json)
 
-上述范围增加 0 个原子。Slayer 的 Bloodshard Blink、Seek Bloodshed 和武器，以及 Pylon 的 Warp Conduit、Bloodshard Monument 仍待接线。整版 500／2000 分 Web 建房和双席对战继续推进。
+Overwatch Web 从 32 个签名动作后的原生状态开始，手机端确认支付与射击，两席都恢复到同一终局修订。[Overwatch Web 回执](evidence/tal-darim-pylon-overwatch-web.public.json)
+
+Warp Conduit 原生两轮共 36 个签名动作。Proxy Pylon 首轮受锁，第二轮允许指定地面预备队沿 Ø80 mm 底座周界部署。源周界、投入 Supply 和结束激活写入同一回执，部署后的下一次入口查询排除已耗用的水晶塔。手机 Web 使用标准部署表单选入口、录路径及放齐三模型。一次确认后交换行动方，双方恢复通过。[原生回执](evidence/tal-darim-warp-conduit.public.json) · [部署 Web 回执](evidence/tal-darim-warp-conduit-web.public.json)
+
+上述范围增加 0 个原子。Slayer 的 Bloodshard Blink、Seek Bloodshed 和武器，以及 Pylon 的 Bloodshard Monument 仍待接线。整版 500／2000 分 Web 建房和双席对战继续推进。

@@ -1,0 +1,47 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/tal-darim-variants/overwatch-web-v1",
+  "results": [
+    {
+      "kind": "tal-darim-overwatch",
+      "definitionId": "unit:tal_darim_pylon/overwatch-assault-phase@1",
+      "sourceRoomId": "wave4-tal-darim-pylon-overwatch",
+      "sourceStateHash": "d27ceeb27c48dd66c275af31bc6490523e679094afcf3f684e632edfcf82e928",
+      "sourcePrefixReceipts": 32,
+      "trace": [
+        {
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:tal_darim_pylon/overwatch-assault-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "4453b4575167c265e1ac6114866c99560d07ff195a04121f195a1c64310915b4",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "actionType": "ranged_attack",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "85ad96eb01e33dda9725df457ebcf603695e670b2cf3b47296258d2fd2fc6ed3"
+        }
+      ],
+      "signedActions": 2,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": []
+    }
+  ],
+  "signedActions": 2,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

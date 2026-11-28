@@ -1177,7 +1177,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   const hits = includeHits || psiLightning || includePsionicStormAssaultDamage ? createOfficialAutomaticHitsRuntimeV1({ sourceBundle: bundle, state: spatialState, includeArmourReactions,
     includeDamageReceivedReaction: Boolean(medicLifeSupport || supportDamage) || inheritedHitsDamage || transfusionHits || Boolean((psiLightning || includePsionicStormAssaultDamage) && zagaraTransfusion)
       || includeBeforeHitsEvadeReaction && reactionBundle.routes.some(route => route.triggerKind === 'damage_received'),
-    includeEvadeEligibility: Boolean(farsight) || includeBeforeHitsEvadeReaction,
+    includeEvadeEligibility: Boolean(farsight) || includeBeforeHitsEvadeReaction
+      || characteristicRoutes.some(route => route.effectKind === 'evade_eligibility' && route.allSpecialAbilities),
     includeBeforeEvadeReaction: includeBeforeHitsEvadeReaction,
     consumeDefenceBeforeFollowUp: includeAutomaticHitsDefenceContinuation,
     independentlyOwnedReactionTriggers: [...(terranChargeRoute?['after_successful_charge']:[]),...(addedCardStatusReaction?['unit_action_ended','unit_activation_ended']:[]),...(beforeCasualty?['before_casualty_batch']:[]),...(photonEntry ? ['reserve_entered_non_entry'] : []), ...(afterChargeRoll ? ['after_charge_roll'] : []), ...(spatialState?.officialReleaseDroneAssaultTiming

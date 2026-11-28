@@ -112,7 +112,12 @@
         "docs/development/wave4/evidence/tal-darim-variants.public.json",
         "docs/development/wave4/evidence/tal-darim-variants-web.public.json",
         "docs/development/wave4/evidence/tal-darim-variants-cold.public.json",
-        "docs/development/wave4/evidence/tal-darim-pylon-overwatch.public.json"
+        "docs/development/wave4/evidence/tal-darim-pylon-overwatch.public.json",
+        "docs/development/wave4/scarab-nimble.zh-CN.md",
+        "docs/development/wave4/evidence/tal-darim-warp-conduit.public.json",
+        "docs/development/wave4/evidence/tal-darim-warp-conduit-web.public.json",
+        "docs/development/wave4/evidence/tal-darim-pylon-overwatch-web.public.json",
+        "docs/development/wave4/evidence/scarab-nimble.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit."
     },

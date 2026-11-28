@@ -85,7 +85,7 @@ import {
   openOfficialSelectedRosterAfterActionWindowV1,
   resolveOfficialSelectedRosterAbilityModifiersV1,
 } from "./official-selected-roster-ability-runtime-v1.mjs";
-import { OFFICIAL_PYLON_WARP_CONDUIT_DEFINITION_ID, projectOfficialBattlefieldAssetFamilyModifiersV1 } from
+import { projectOfficialBattlefieldAssetFamilyModifiersV1 } from
   "./official-battlefield-asset-family-adapter-v1.mjs";
 import { resolveOfficialLogicalGrassRemovalV1, resolveOfficialLogicalLargeTerrainRemovalV1 } from
   "./official-logical-terrain-groups-v1.mjs";
@@ -3028,7 +3028,7 @@ function commitSpatialMovement(stateInput, actionInput, options, lungeAuthorizat
     if (row && actionInput.actionType === "deploy") row.deploymentStatus = "deployed";
   }
   const entryDefinitionId = actionInput.spatialPlan.entrySource?.definitionId;
-  const pylonDeploy = entryDefinitionId === OFFICIAL_PYLON_WARP_CONDUIT_DEFINITION_ID;
+  const pylonDeploy = actionInput.spatialPlan.entrySource?.endsActivation === true;
   const refreshBoundDeploymentSupply = contourRelease(state) && actionInput.actionType === "deploy";
   if (state.officialRoundSupplyState && (refreshBoundDeploymentSupply || pylonDeploy
     || entryDefinitionId === OFFICIAL_OMEGA_WORM_NETWORK_DEFINITION_ID)) {

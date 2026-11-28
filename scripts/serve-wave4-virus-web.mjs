@@ -33,10 +33,13 @@ const reaverSummonSource=sourceResult.schema==='starcraft_tmg_wave4_reaver_summo
 const scarabTimedLifeSource=sourceResult.schema==='starcraft_tmg_wave4_scarab_timed_life_v1';
 const reaverSiegeSource=sourceResult.schema==='starcraft_tmg_wave4_reaver_siege_triangulation_v1';
 const talDarimVariantSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_variants_v1';
+const talDarimOverwatchSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_pylon_overwatch_v1';
+const talDarimConduitSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_warp_conduit_v1';
+const talDarimGeometrySource=talDarimVariantSource||talDarimOverwatchSource||talDarimConduitSource;
 const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
-const baseInputs=reaverSource||talDarimVariantSource?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,
-  includeTalDarimVariantGeometry:talDarimVariantSource}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
+const baseInputs=reaverSource||talDarimGeometrySource?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,
+  includeTalDarimVariantGeometry:talDarimGeometrySource}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
    'starcraft_tmg_wave4_infested_infantry_base_wiring_v1','starcraft_tmg_wave4_detonation_ranged_host_v1','starcraft_tmg_wave4_detonation_nested_host_v1',
    'starcraft_tmg_wave4_bio_kill_switch_v1','starcraft_tmg_wave4_corrode_web_source_v1','starcraft_tmg_wave4_detonation_template_v1','starcraft_tmg_wave4_detonation_outside_v1','starcraft_tmg_wave4_detonation_overwatch_v1','starcraft_tmg_wave4_overwatch_coexistence_v1','starcraft_tmg_wave4_detonation_khassar_web_source_v1','starcraft_tmg_wave4_detonation_declaration_v1'].includes(sourceResult.schema)?await loadWave4StukovUnitInputs(root)
   :sourceResult.schema==='starcraft_tmg_wave4_virus_creep_native_v1'?await loadWave4VirusEffectsInputs(root):await loadWave4TurretInputs(root);
@@ -46,6 +49,10 @@ const service={liveEnabled:false,scope:'Wave4 source-bound Native successors; sc
 const specs=process.argv[5]?await read(path.resolve(process.argv[5])):talDarimVariantSource?[
   {id:'proxy-pylon',definitionId:'card:tal_darim/proxy-pylon-any@1',flow:'tal-darim-variant',phoneSide:'player1',minimumSourceRevision:2},
   {id:'slayer-blink',definitionId:'unit:slayer__stalker_/blink-movement-phase@1',flow:'tal-darim-variant',phoneSide:'player2',minimumSourceRevision:3},
+]:talDarimOverwatchSource?[
+  {id:'tal-darim-overwatch',definitionId:'unit:tal_darim_pylon/overwatch-assault-phase@1',flow:'tal-darim-overwatch',phoneSide:'player1'},
+]:talDarimConduitSource?[
+  {id:'tal-darim-warp-conduit',definitionId:sourceResult.definitionId,flow:'tal-darim-warp-conduit',phoneSide:'player1'},
 ]:reaverSiegeSource?sourceResult.results.slice(0,2).map((proof,index)=>({
   id:'siege-'+proof.variant,sourceCaseId:proof.variant,definitionId:proof.siege.definitionId,
   flow:'reaver-siege',phoneSide:index===0?'player1':'player2',minimumSourceRevision:proof.actions.indexOf('resolve_relocation_ability'),
@@ -66,8 +73,8 @@ const specs=process.argv[5]?await read(path.resolve(process.argv[5])):talDarimVa
 ];
 assert.ok(Array.isArray(specs)&&specs.length&&specs.every(spec=>typeof spec.id==='string'&&(spec.initial||typeof spec.definitionId==='string')));
 for(const spec of specs) {
-  const proof=talDarimVariantSource?sourceResult:sourceResult.results.find(row=>(row.id||row.variant)===(spec.sourceCaseId||spec.id)||row.definitionId==='card:'+spec.id+'/stukov-s-creep-any@1');
-  assert.ok(proof?.coldReplay||(reaverSource||talDarimVariantSource)&&proof?.readOnlyColdReplay);
+  const proof=talDarimGeometrySource?sourceResult:sourceResult.results.find(row=>(row.id||row.variant)===(spec.sourceCaseId||spec.id)||row.definitionId==='card:'+spec.id+'/stukov-s-creep-any@1');
+  assert.ok(proof?.coldReplay||(reaverSource||talDarimGeometrySource)&&proof?.readOnlyColdReplay);
   const inputs=delayedSource&&proof.kind==='drone'
     ?(droneInputs ||= await loadWave4StukovUnitInputsV3(root)):baseInputs;
   const sourceDirectory=path.join(root,proof.directoryRef||proof.runRef);
@@ -103,7 +110,19 @@ for(const spec of specs) {
       while(a&&!a.plaguePlan&&!a.reactionPlan)a=a.sourceAction;
       sourceConsumeParameters=a?.plaguePlan?.canonicalParameters||a?.reactionPlan?.canonicalParameters;assert.ok(sourceConsumeParameters?.sacrificeModelId);
     }
-    const hintedPrefix=spec.minimumSourceRevision??(spec.minimumContinuationDepth?proof.trace?.find(row=>row.stackDepth>=spec.minimumContinuationDepth)?.revision-1:0);
+    const actionHasDefinition=(action,definitionId)=>Boolean(action&&(action.definitionId===definitionId
+      ||actionHasDefinition(action.sourceAction,definitionId)));
+    const conduitDeployRow=talDarimConduitSource?journal.findIndex(receipt=>receipt.events.some(event=>event.entrySource?.definitionId===spec.definitionId)):-1;
+    if(talDarimConduitSource){
+      assert.ok(conduitDeployRow>=0,'TAL_DARIM_CONDUIT_SIGNED_USE_REQUIRED');
+      let action=journal[conduitDeployRow].action;
+      while(action&&!action.spatialPlan)action=action.sourceAction;
+      assert.equal(action?.spatialPlan?.entrySource?.definitionId,spec.definitionId);
+      sourceParameters=action.spatialPlan.canonicalParameters;
+    }
+    const hintedPrefix=talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
+      :spec.minimumSourceRevision??(spec.minimumContinuationDepth?proof.trace?.find(row=>row.stackDepth>=spec.minimumContinuationDepth)?.revision-1:0);
+    if(talDarimOverwatchSource)assert.ok(hintedPrefix>=0,'TAL_DARIM_OVERWATCH_SIGNED_USE_REQUIRED');
     for(let count=Number.isSafeInteger(hintedPrefix)?hintedPrefix:0;count<=journal.length;count++) {
       const replay=nativeSource.engine.replay({initialEnvelope:bundle.initialEnvelope,journal:journal.slice(0,count)});
       assert.equal(replay.ok,true);
@@ -112,6 +131,7 @@ for(const spec of specs) {
        &&(spec.initial || (spec.requiredPendingKey?Boolean(replay.envelope.state[spec.requiredPendingKey]):
         scarabTimedLifeSource ? menu().candidates.some(row=>row.actionType==='resolve_unit_timed_life'
           &&row.sourceAction.definitionId===spec.definitionId&&row.sourceAction.pieceId===proof.childId)
+          : talDarimConduitSource ? menu().parameterDomains.some(row=>row.actionType==='deploy'&&row.pieceId==='reserve')
           : menu().parameterDomains.some(row=>row.definitionId===spec.definitionId)))) {
         prefix=replay.envelope;prefixReceipts=count;break;
       }
@@ -127,6 +147,8 @@ for(const spec of specs) {
       ...(scarabTimedLifeSource ? {verifiedScarabTimedLifePrefix:true} : {}),
       ...(reaverSiegeSource ? {verifiedReaverSiegePrefix:true} : {}),
       ...(talDarimVariantSource ? {verifiedTalDarimVariantPrefix:true} : {}),
+      ...(talDarimOverwatchSource ? {verifiedTalDarimOverwatchPrefix:true} : {}),
+      ...(talDarimConduitSource ? {verifiedTalDarimConduitPrefix:true} : {}),
       sourceStateHash:prefix.stateHash,sourceBindingHash:prefix.matchBindingHash,sourcePrefixReceipts:prefixReceipts}});
   const native=bound.open();
   const roomId='product-wave4-web-'+spec.id;
@@ -140,6 +162,7 @@ for(const spec of specs) {
   }
   const originalResolutionHash=proof.originalResolutionHash||(['detonation-overwatch','detonation-khassar','detonation-declaration','detonation-template','detonation-target','detonation-delayed','detonation-storm-photon'].includes(spec.flow)?proof.frames?.[0]?.rows?.[0]?.attackResolutionHash:null);
   service.rooms.push({...spec,kind:spec.id,roomId,links,sourcePrefixReceipts:prefixReceipts,
+    ...(talDarimConduitSource ? {sourceParameters,entrySource:proof.entrySource} : {}),
     ...(scarabTimedLifeSource||reaverSiegeSource ? {expectedChildId:proof.childId} : {}),
     ...((addedCardSource||terranChargeSource||reaverSummonSource||reaverSiegeSource||talDarimVariantSource)?{sourceParameters,...(sourceStandardMoveParameters?{sourceStandardMoveParameters}:{})}:{}),
     ...(sourceConsumeParameters?{expectedConsumeParameters:sourceConsumeParameters,expectedCasterId:'defiler',expectedAttackTargetId:'victim',

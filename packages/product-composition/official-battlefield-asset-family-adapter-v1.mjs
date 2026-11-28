@@ -237,6 +237,7 @@ export const OFFICIAL_VENTRAL_SACS_DEFINITION_ID = 'card:overlord/ventral-sacs-a
 export const OFFICIAL_WARP_PRISM_WARP_CONDUIT_DEFINITION_ID = 'card:warp_prism/warp-conduit-any@1';
 export const OFFICIAL_DROPSHIP_DUST_OFF_DEFINITION_ID = 'card:dropship/ready-for-dust-off-any@1';
 export const OFFICIAL_PYLON_WARP_CONDUIT_DEFINITION_ID = 'unit:pylon/warp-conduit-movement-phase@1';
+export const OFFICIAL_TAL_DARIM_PYLON_WARP_CONDUIT_DEFINITION_ID = 'unit:tal_darim_pylon/warp-conduit-any-phase@1';
 export const OFFICIAL_PYLON_INGENUITY_DEFINITION_ID = 'unit:pylon/khalai-ingenuity-any-phase@1';
 export const OFFICIAL_SENTRY_FORCE_FIELD_DEFINITIONS = Object.freeze({
   'unit:sentry/force-field-movement-phase@1': 'Force Field',
@@ -442,9 +443,14 @@ function reviewedBattlefieldModifierSource(row) {
     && row.abilityName === OFFICIAL_SENTRY_FORCE_FIELD_DEFINITIONS[row.definitionId]
     && row.activationKind === 'active' && row.phase === 'movement'
     && row.activationText === '<Active>\n(1 Psionic Energy)' && row.sourceText === sentryForceFieldText) return 'force_field_place';
-  if (row.definitionId === OFFICIAL_PYLON_WARP_CONDUIT_DEFINITION_ID && row.recordKey === 'army_units:pylon'
-    && row.sourceKind === 'unit_feature' && row.activationKind === 'passive' && row.phase === 'movement'
-    && row.abilityName === 'Warp Conduit' && row.sourceText === pylonWarpConduitText) return 'pylon_reserve_deploy';
+  if (row.sourceKind === 'unit_feature' && row.activationKind === 'passive'
+    && row.abilityName === 'Warp Conduit'
+    && ((row.definitionId === OFFICIAL_PYLON_WARP_CONDUIT_DEFINITION_ID && row.recordKey === 'army_units:pylon'
+      && row.phase === 'movement' && row.sourceText === pylonWarpConduitText)
+      || (row.definitionId === OFFICIAL_TAL_DARIM_PYLON_WARP_CONDUIT_DEFINITION_ID
+      && row.recordKey === 'army_units:tal_darim_pylon' && row.phase === 'any'
+      && row.sourceText === pylonWarpConduitText.replace('from Reserves', 'from the Reserves')
+      && row.sourceFeatureHash === 'cc8be9d38012b735b8d0a6eeb42efad819ebb263d4b6b844838d1d93fb6047f6'))) return 'pylon_reserve_deploy';
   if (row.definitionId === OFFICIAL_PYLON_INGENUITY_DEFINITION_ID && row.recordKey === 'army_units:pylon'
     && row.sourceKind === 'unit_feature' && row.activationKind === 'passive' && row.phase === 'any'
     && row.abilityName === 'Khalai Ingenuity' && row.sourceText === pylonIngenuityText) return 'pylon_pe_discount';
@@ -722,15 +728,17 @@ export function resolveOfficialCurrentPylonEntrySourcesV1(state, sideKey) {
   const bundle = state.officialBattlefieldAssetFamilySourceBundle;
   if (bundle?.scope !== 'explicit_source_definition_set' || state.phase !== 'movement'
     || state.activeSideKey !== sideKey) return [];
-  const route = bundle.routes.find(row => row.definitionId === OFFICIAL_PYLON_WARP_CONDUIT_DEFINITION_ID);
-  if (!route) return [];
-  const spentSourceIds = new Set((state.spatialActionHistory || [])
-    .filter(row => row.round === Number(state.round) && row.actionType === 'deploy'
-      && row.event?.entrySource?.definitionId === route.definitionId)
-    .map(row => row.event.entrySource.sourcePieceId));
-  return routeInstances(state, route).filter(instance => instance.sideKey === sideKey
-    && instance.sourcePiece.isStructure === true && !spentSourceIds.has(instance.sourcePiece.id))
-    .map(instance => ({ piece: instance.sourcePiece, route }));
+  const deployments = (state.spatialActionHistory || [])
+    .filter(row => row.round === Number(state.round) && row.actionType === 'deploy');
+  const pylonRoutes = bundle.routes.filter(row => row.definitionId === OFFICIAL_PYLON_WARP_CONDUIT_DEFINITION_ID
+    || row.definitionId === OFFICIAL_TAL_DARIM_PYLON_WARP_CONDUIT_DEFINITION_ID);
+  return pylonRoutes.flatMap(route => {
+    const spentSourceIds = new Set(deployments.filter(row => row.event?.entrySource?.definitionId === route.definitionId)
+      .map(row => row.event.entrySource.sourcePieceId));
+    return routeInstances(state, route).filter(instance => instance.sideKey === sideKey
+      && instance.sourcePiece.isStructure === true && !spentSourceIds.has(instance.sourcePiece.id))
+      .map(instance => ({ piece: instance.sourcePiece, route }));
+  });
 }
 function actionActors(state, route, instance) {
   if (route.sourceKind === "unit_feature") return [instance.sourcePiece];

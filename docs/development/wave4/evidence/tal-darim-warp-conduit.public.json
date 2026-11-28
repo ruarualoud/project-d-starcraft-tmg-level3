@@ -1,0 +1,28 @@
+{
+  "schema": "starcraft_tmg_wave4_tal_darim_warp_conduit_v1",
+  "status": "passed_scoped",
+  "roomId": "wave4-tal-darim-warp-conduit",
+  "directoryRef": "build/wave4-web/tal-darim-variants/warp-conduit-4LV1OP",
+  "definitionId": "unit:tal_darim_pylon/warp-conduit-any-phase@1",
+  "signedActions": 36,
+  "readOnlyColdReplay": true,
+  "stateHash": "ca525e954ef03bb9e5bf1712026f4e46ea5faa79f3742ed287530a46f0fc0ebe",
+  "spawnRoundSuppressionVerified": true,
+  "entrySource": {
+    "definitionId": "unit:tal_darim_pylon/warp-conduit-any-phase@1",
+    "sourcePieceId": "special:1:tal_darim_pylon:1",
+    "sourceModelId": "special:1:tal_darim_pylon:1-model-1",
+    "sourceRouteHash": "9adb7a177285e688c1d9e432358085a8d372a7b0c9432972581e554944b0aa2e",
+    "sourceFootprintHash": "10f27bd7f183a901910f66cd4dce696dcb67e9afe3ce73ca67b921176da06fdb",
+    "committedSupply": 2,
+    "remainingSupplyBefore": null,
+    "endsActivation": true
+  },
+  "spentSourceRejected": true,
+  "fullNativeRounds": 2,
+  "newCompleteAtoms": 0,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

@@ -131,17 +131,20 @@ export async function bindWave4TurretRoom({ inputs, state, sourceDefinitionIds, 
     const reaverSiege = scenario?.verifiedReaverSiegePrefix === true;
     const reaverSummonPrefix = scarabTimedLife || reaverSiege;
     const talDarimVariant = scenario?.verifiedTalDarimVariantPrefix === true;
+    const talDarimOverwatch = scenario?.verifiedTalDarimOverwatchPrefix === true;
+    const talDarimConduit = scenario?.verifiedTalDarimConduitPrefix === true;
     const immutable=['officialReactionFamilySourceBundle','officialCharacteristicStatusFamilySourceBundle','officialGeneratedUnitDataBundle',
       'officialUnitLifecycleFamilySourceBundle','officialModelBaseGeometryDataBundle',
       ...(reaverSummonPrefix ? ['officialSummonDataBundle','officialUnitRoundEndSourceBundle'] : []),
       ...(reaverSiege||talDarimVariant ? ['officialRelocationFamilySourceBundle'] : []),
-      ...(talDarimVariant ? ['officialStructureSourceBundle'] : [])];
+      ...(talDarimVariant||talDarimOverwatch||talDarimConduit ? ['officialStructureSourceBundle'] : []),
+      ...(talDarimConduit ? ['officialBattlefieldAssetFamilySourceBundle'] : [])];
     if(!humanConfirmed||!roundControl||scenario?.kind!=='web_from_signed_native_virus_prefix'
       ||!scenario.sourceRoomId||!Number.isSafeInteger(scenario.sourcePrefixReceipts)||scenario.sourcePrefixReceipts<0
       ||scenario.sourceStateHash!==hash(state)||!/^[a-f0-9]{64}$/.test(scenario.sourceBindingHash||'')
       ||!/^[a-f0-9]{64}$/.test(expectedNativeRuntimeHash||'')
       ||immutable.some(key=>{
-        if((reaverSummonPrefix||talDarimVariant)&&key==='officialReactionFamilySourceBundle'&&!state[key]&&!runtimeInitialState[key])return false;
+        if((reaverSummonPrefix||talDarimVariant||talDarimConduit)&&key==='officialReactionFamilySourceBundle'&&!state[key]&&!runtimeInitialState[key])return false;
         return !state[key]?.bundleHash||state[key].bundleHash!==runtimeInitialState[key]?.bundleHash;
       })
       ||hash(state.armyCompositionUpgradeAuditsBySide)!==hash(runtimeInitialState.armyCompositionUpgradeAuditsBySide))
