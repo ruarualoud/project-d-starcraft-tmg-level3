@@ -115,10 +115,29 @@ for (const revision of WAVE4_REACTION_REVISIONS) {
   assert.throws(() => createOfficialReactionFamilySourceBundleV2({ catalogue: bad, definitionIds: [revision.definitionId] }),
     /REACTION_COMPONENT_SOURCE_UNRECOGNIZED/);
 }
+const progressRef = 'coordination/wave4/ability-wiring-progress.json';
+const progress = await read(progressRef);
+const frozenDefinitions = new Map(inventory.definitions.map(row => [row.definitionId, row]));
+const mapped = progress.runtimeVerificationByDefinition;
+assert.equal(new Set(mapped.map(row => row.definitionId)).size, mapped.length);
+const actualConsumers = new Map();
+for (const row of mapped) {
+  const definition = frozenDefinitions.get(row.definitionId);
+  assert.ok(definition && definition.sourceHolds.length === 0, row.definitionId);
+  assert.equal(row.sourceFeatureHash, definition.sourceRef.sourceFeatureHash, row.definitionId);
+  const consumers = [...(row.consumerRefs || []), ...(row.nativeConsumerRefs || []), ...(row.webConsumerRefs || [])];
+  assert.ok(consumers.length, row.definitionId);
+  for (const ref of consumers) actualConsumers.set(ref.file + '#' + ref.exportName, ref);
+}
+const modules = new Map(await Promise.all([...new Set([...actualConsumers.values()].map(ref => ref.file))]
+  .map(async file => [file, await fs.readFile(path.join(root, file), 'utf8')])));
+for (const [id, ref] of actualConsumers) {
+  assert.match(modules.get(ref.file), new RegExp('export\\s+(?:(?:async\\s+)?function|const|let|class)\\s+' + ref.exportName + '\\b'), id);
+}
 const report = { schema: 'starcraft_tmg_wave4_ability_diff_verification_v1', status: 'passed',
   inventoryRole: 'frozen_initial_analysis; current implementation is recorded separately in executionProgress',
-  executionProgress: { ref: 'coordination/wave4/ability-wiring-progress.json',
-    implementedNewGameAtoms: (await read('coordination/wave4/ability-wiring-progress.json')).analysis.implementedNewGameAtoms },
+  executionProgress: { ref: progressRef, implementedNewGameAtoms: progress.analysis.implementedNewGameAtoms,
+    sourceBoundVerifiedMappings: mapped.length, actualConsumerExportsVerified: actualConsumers.size },
   inventoryHash: inventory.inventoryHash, denominator: inventory.denominator,
   fullIdentityCount: identities.definitions.length, stableUnderSourceArrayReordering: true,
   allConsumerExportsExist: true, previousChangedIdentitiesNotAliased: true,
