@@ -220,7 +220,8 @@
           "docs/development/wave4/evidence/slayer-seek.public.json",
           "docs/development/wave4/evidence/slayer-placement-v2.public.json",
           "docs/development/wave4/evidence/slayer-seek-v2.public.json",
-          "docs/development/wave4/evidence/slayer-seek-web-v2.public.json"
+          "docs/development/wave4/evidence/slayer-seek-web-v2.public.json",
+          "docs/development/wave4/evidence/scarab-proximity-web.public.json"
         ]
       },
       "productHandoff": {

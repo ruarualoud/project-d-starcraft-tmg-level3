@@ -4007,8 +4007,9 @@
       "sourceFeatureHash": "ea5b08624ffe27af21eff0da730ad1b1868f75bf035cb1c1fe2f6447a589e316",
       "classification": "new_semantics",
       "nativeSuccessorsVerified": true,
-      "webVerified": false,
+      "webVerified": true,
       "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-detonation.public.json",
+      "webEvidenceRef": "docs/development/wave4/evidence/scarab-proximity-web.public.json",
       "consumerRefs": [
         {
           "file": "packages/product-composition/official-scarab-detonation-v1.mjs",

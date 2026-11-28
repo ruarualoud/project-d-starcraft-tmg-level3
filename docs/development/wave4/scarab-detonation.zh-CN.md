@@ -7,3 +7,5 @@
 六房实际攻击与移除及两房拒绝边界共 33 个签名动作，全部独立只读恢复。边界覆盖敌方终点超 2 英寸、距离不足造成的失败冲锋、禁止带入无关目标或 Close Ranks。该批实现新增原子 1，39 条来源继续隔离。[原生回执](evidence/scarab-detonation.public.json)
 
 2000 分方向规则房的 Solarite Scarab 在 Reaver 联动激活中成功冲锋。命中、护甲与闪避后，防守席从原第 66 个签名状态提交伤亡选择。第 67 个动作结算 Solarite Blast、移除三个目标模型与攻击者，收束两个继续状态，并将行动交回防守席。完整原生签名序列至该结算通过独立冷重放。[新配置房结算](evidence/pvp-engineering-web-scarab-settlement.public.json)
+
+Phasing Scarab 的 Web 专项房从敌方 Ground 单位在 1.8 英寸结束激活的原生签名前缀起步。手机席位使用近战表单选择 Phase Blast 分配，完整攻击回执和攻击者移除后，两席均恢复并核对重放。专项房新增 4 个签名动作。[Proximity Detonation Web 回执](evidence/scarab-proximity-web.public.json)
