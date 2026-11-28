@@ -1,0 +1,203 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_certified_match_v1",
+  "status": "passed_scoped_web",
+  "abilityScope": "scoped_native_abilities_v4",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "openingVerificationRef": "docs/development/wave4/evidence/pvp-engineering-web-certified.public.json",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "roomId": "product-wave4-pvp-4855bcf0-d3bb-4f67-8413-6c4a8b7c378f",
+      "checkpointRevision": 5,
+      "openingStateHash": "442e3389e3886442d09c0d674194b8e56a4a02414ade6508d050b4a77745e798",
+      "revision": 137,
+      "stateHash": "8e70883cc881db00f7115d53c7d44521c02f87eaab31f9fa2d5b91d5ac0e94a5",
+      "round": 5,
+      "phase": "cleanup",
+      "scores": {
+        "player1": 1,
+        "player2": 1
+      },
+      "terminal": true,
+      "signedActions": 132,
+      "actualAttacks": [
+        {
+          "revision": 12,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 72,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Particle Disruptors",
+          "targetPieceId": "player2-unit-1",
+          "casualtyCount": 4
+        },
+        {
+          "revision": 74,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-3",
+          "weaponName": "Quad K12",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 103,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-3",
+          "weaponName": "Quad K12",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 1
+        },
+        {
+          "revision": 127,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-3",
+          "weaponName": "Quad K12",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 1
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 60,
+          "type": "bloodshard_blink_target_marked",
+          "definitionId": "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
+          "pieceId": "player1-unit-1",
+          "targetPieceId": "player2-unit-1"
+        },
+        {
+          "revision": 129,
+          "type": "seek_bloodshed_moved",
+          "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+          "pieceId": "player1-unit-1",
+          "targetPieceId": "player1-unit-2"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "finalRound": 5,
+      "winnerSideKey": null,
+      "terminalReason": "mission_scheduled_round_limit",
+      "recoveredBothSeats": true,
+      "mineralBudget": 500,
+      "terminalReceiptCount": 137,
+      "bothSeatsTerminalReplay": true
+    },
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-759ac70f-941c-4845-8da8-fec454b4f872",
+      "checkpointRevision": 5,
+      "openingStateHash": "2ff960acfc5250c91c34d1f90961627cfaa28977658690ba5c92e72d0effb135",
+      "revision": 120,
+      "stateHash": "2b98158c206fb780b09524998184304c8d0426665699efbe14cc074d99da644d",
+      "round": 5,
+      "phase": "cleanup",
+      "scores": {
+        "player1": 1,
+        "player2": 2
+      },
+      "terminal": true,
+      "signedActions": 115,
+      "actualAttacks": [
+        {
+          "revision": 36,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Infested C-14 Rifle",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 66,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "summoned:3:solarite_scarab",
+          "weaponName": "Solarite Blast",
+          "targetPieceId": "player2-unit-1",
+          "casualtyCount": 3
+        },
+        {
+          "revision": 67,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Infested C-14 Rifle",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 94,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Infested C-14 Rifle",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 1
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 51,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+          "pieceId": "summoned:3:solarite_scarab"
+        },
+        {
+          "revision": 66,
+          "type": "scarab_detonation_source_removed",
+          "definitionId": "unit:solarite_scarab/explosive-charge-assault-phase@1",
+          "pieceId": "summoned:3:solarite_scarab"
+        },
+        {
+          "revision": 82,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:reaver/scarab-movement-phase@1",
+          "pieceId": "summoned:4:scarab"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "finalRound": 5,
+      "winnerSideKey": "player2",
+      "terminalReason": "mission_scheduled_round_limit",
+      "recoveredBothSeats": true,
+      "mineralBudget": 2000,
+      "terminalReceiptCount": 120,
+      "bothSeatsTerminalReplay": true
+    }
+  ],
+  "abilityRevisionsInMainMatches": [
+    {
+      "definitionId": "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
+      "scale": "Skirmish",
+      "kind": "mark",
+      "revision": 60
+    },
+    {
+      "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+      "scale": "Skirmish",
+      "kind": "reactive_move",
+      "revision": 129
+    },
+    {
+      "definitionId": "unit:solarite_scarab/explosive-charge-assault-phase@1",
+      "scale": "Standard",
+      "kind": "attack_and_source_removal",
+      "revision": 66
+    }
+  ],
+  "independentWebVerificationRefs": [
+    "docs/development/wave4/evidence/slayer-placement-web-v3.public.json",
+    "docs/development/wave4/evidence/slayer-seek-web-v3.public.json",
+    "docs/development/wave4/evidence/scarab-trigger-pair-web.public.json"
+  ],
+  "sourceHeldDefinitions": 39,
+  "firebatTemplateEngineeringEstimateMillimetres": [
+    190,
+    60
+  ],
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

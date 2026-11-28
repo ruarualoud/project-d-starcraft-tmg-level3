@@ -243,14 +243,15 @@
       "exit": "Two independent browsers create/import distinct rosters, join and start one actual match per scale, execute new mechanics across rounds, score affected branches, recover and replay.",
       "engineeringAcceptance": {
         "status": "passed_scoped_web",
-        "abilityScope": "scoped_native_abilities_v3",
+        "abilityScope": "scoped_native_abilities_v4",
         "signedActionsByScale": {
-          "Skirmish": 131,
-          "Standard": 117
+          "Skirmish": 137,
+          "Standard": 120
         },
         "bothSeatsTerminalReplay": true,
         "evidenceRefs": [
-          "docs/development/wave4/evidence/pvp-engineering-web-directed-match.public.json"
+          "docs/development/wave4/evidence/pvp-engineering-web-directed-match.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json"
         ],
         "fullMatchAdmission": false
       }
@@ -268,10 +269,10 @@
     "productionPublish": false
   },
   "next": [
-    "沿 scoped_native_abilities_v4 两规模 Web 房已签动作继续实战、终局与双席重放。",
-    "继续 Slayer 几何中尚无严格最短路线或合法落点证明的通用地形与队形。",
+    "继续 Slayer 任意地形与未达已证下界的队形，补齐剩余几何证明。",
     "接 Fire Wall 的 Charge、Deploy、Disengage、Close Ranks、Set 与多墙触发，实证冲锋完成后不开放 IMPACT。",
-    "继续正式几何、Firebat 模板和媒体准入。Firebat 190 × 60 mm 为工程估算。"
+    "继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。",
+    "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-28T20:27:31.127Z"
+  "updatedAt": "2026-11-28T21:53:47.623Z"
 }

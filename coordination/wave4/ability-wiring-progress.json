@@ -5653,6 +5653,7 @@
         "docs/development/wave4/evidence/slayer-placement-v3.public.json",
         "docs/development/wave4/evidence/slayer-placement-web-v2.public.json",
         "docs/development/wave4/evidence/slayer-placement-web-v3.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json"
       ],
       "remaining": [
@@ -5704,11 +5705,11 @@
         "docs/development/wave4/evidence/slayer-seek-v2.public.json",
         "docs/development/wave4/evidence/slayer-seek-web-v2.public.json",
         "docs/development/wave4/evidence/slayer-seek-v3.public.json",
-        "docs/development/wave4/evidence/slayer-seek-web-v3.public.json"
+        "docs/development/wave4/evidence/slayer-seek-web-v3.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json"
       ],
       "remaining": [
-        "arbitrary_terrain_detours_and_unattained_formation_bounds",
-        "new_v4_full_match_and_terminal_replay"
+        "arbitrary_terrain_detours_and_unattained_formation_bounds"
       ],
       "sourceCompiled": true,
       "nativeChoiceAndSettlementVerified": true,

@@ -395,8 +395,10 @@ async function advanceMatch(pages,prior){
       }
     }
     if(!domain&&['movement','assault'].includes(s.phase)&&enemy){
-      const kind=s.pendingOfficialSummonedAction||s.phase==='movement'?'move':'run';
-      const move=domains.find(row=>row.actionType===kind&&row.pieceId===actor?.id);
+      const kind=s.phase==='movement'?'move':'run';
+      const moves=domains.filter(row=>row.pieceId===actor?.id);
+      const move=moves.find(row=>row.actionType===kind)
+        ||(s.pendingOfficialSummonedAction&&moves.find(row=>row.actionType==='move'));
       if(move){
         const proximity=directedAbilities&&!!actor?.summonParentPieceId&&(s.log||[]).some(row=>row.events?.some(event=>
           event.type==='scarab_detonation_source_removed'&&event.definitionId.includes('/explosive-charge-')));
