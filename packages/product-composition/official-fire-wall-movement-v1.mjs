@@ -24,7 +24,7 @@ function triggeredWalls(state, actor, plan, route) {
     piece: actor, model: modelById.get(modelId), position, dataBundle: state.officialModelBaseGeometryDataBundle,
   });
   const destinations = plan.finalModelPositions.map(footprintAt);
-  const leadingPath = plan.canonicalPath.points.map(point =>
+  const leadingPath = (plan.pathIgnoredForPlaceEffects ? [] : plan.canonicalPath.points).map(point =>
     footprintAt({ modelId: plan.leadingModelId, ...point }));
   return tokens.flatMap(token => {
     verifyOfficialBattlefieldTokenV1(token, state.officialBattlefieldTokenMarkerRegistry);
@@ -49,25 +49,31 @@ function triggeredWalls(state, actor, plan, route) {
 }
 
 export function createOfficialFireWallMovementRuntimeV1(route, {
-  includeCharge = false, includeDeployAndDisengage = false, includeCloseRanks = false,
+  includeCharge = false, includeDeployAndDisengage = false, includeCloseRanks = false, includeRelocationSet = false,
 } = {}) {
   const spatialMotionTypes = includeDeployAndDisengage ? [...motionTypes, 'deploy', 'disengage'] : motionTypes;
   const descriptor = { sourceRouteHash: route.routeHash,
     motionTypes: [...spatialMotionTypes, ...(includeCharge ? ['resolve_charge'] : []),
-      ...(includeCloseRanks ? ['close_ranks'] : [])],
+      ...(includeCloseRanks ? ['close_ranks'] : []), ...(includeRelocationSet ? ['resolve_relocation_ability'] : [])],
     damageBeforeMovement: true, endpointRangeMilliInches: route.endpointRangeMilliInches,
     ...(includeDeployAndDisengage ? { damageAgainstPendingReserveDeployment: true } : {}),
     ...(includeCharge ? { suppressChargeImpact: route.suppressChargeImpact } : {}),
-    ...(includeCloseRanks ? { closeRanksBeforeFightChance: true } : {}) };
+    ...(includeCloseRanks ? { closeRanksBeforeFightChance: true } : {}),
+    ...(includeRelocationSet ? { placementEndpointsOnly: true, placementPaymentBeforeHits: true } : {}) };
   const chargeMotion = (action, kind) => includeCharge && kind === 'melee' && action.actionType === 'resolve_charge';
   const closeRanksMotion = (action, kind) => includeCloseRanks && kind === 'melee'
     && action.actionType === 'fight' && Boolean(action.meleePlan?.closeRanksGeometry);
+  const setMotion = (action, kind) => includeRelocationSet && kind === 'relocation'
+    && action.actionType === 'resolve_relocation_ability'
+    && action.relocationPlan?.geometryPlan?.pathIgnoredForPlaceEffects === true
+    && action.relocationPlan.geometryPlan.pieceId === action.pieceId;
   function pending(state) {
     const parent = state[pendingKey];
     if (parent && (parent.movementHash !== hash(without(parent, 'movementHash'))
       || parent.round !== Number(state.round) || parent.phase !== state.phase || parent.routeHash !== route.routeHash
-      || !['damage', 'replan', ...(includeCloseRanks ? ['fight'] : [])].includes(parent.stage)
-      || parent.stage === 'fight' && !closeRanksMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind))) {
+      || !['damage', 'replan', ...(includeCloseRanks ? ['fight'] : []), ...(includeRelocationSet ? ['set'] : [])].includes(parent.stage)
+      || parent.stage === 'fight' && !closeRanksMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind)
+      || parent.stage === 'set' && !setMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind))) {
       throw Error('FIRE_WALL_MOVEMENT_PARENT_INVALID');
     }
     return parent;
@@ -81,7 +87,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
   }
   function inspectMotion(state, action, kind) {
     if (!(kind === 'spatial' && spatialMotionTypes.includes(action.actionType))
-      && !chargeMotion(action, kind) && !closeRanksMotion(action, kind)) return null;
+      && !chargeMotion(action, kind) && !closeRanksMotion(action, kind) && !setMotion(action, kind)) return null;
     const geometry = getOfficialDisplacementMovementGeometryV1(action);
     if (!geometry || (action.actionType === 'disengage' && geometry.removal?.leadingFailure)) return null;
     const actor = state.pieces.find(piece => piece.id === action.pieceId);
@@ -93,12 +99,14 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
       leadingPathSegment: segment < 0 ? null : segment, endpointModelIds,
       hits: route.automaticHits, damagePerHit: route.damagePerHit };
   }
-  function open(state, action) {
+  function open(state, action, commitSet) {
     const threat = inspectMotion(state, action.sourceAction, action.sourceRuntimeKind);
     if (!isDeepStrictEqual(threat ?? undefined, action.fireWallThreat)) throw Error('FIRE_WALL_MOVEMENT_THREAT_STALE');
     if (!threat) return null;
-    const { spatialPlan, chargeResolutionPlan, meleePlan } = action.sourceAction;
-    const next = structuredClone(state);
+    const { spatialPlan, chargeResolutionPlan, meleePlan, relocationPlan } = action.sourceAction;
+    const committedSet = setMotion(action.sourceAction, action.sourceRuntimeKind)
+      ? commitSet(state, action.sourceAction) : null;
+    const next = committedSet?.state ?? structuredClone(state);
     removeOfficialBattlefieldAssetV1(next, threat.tokenId);
     const parent = seal({ round: Number(state.round), phase: state.phase, stage: 'damage',
       routeHash: route.routeHash, action: structuredClone(action), tokenId: threat.tokenId,
@@ -110,10 +118,11 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
       sourceRouteHash: route.routeHash, sourcePlanHash: parent.movementHash, abilityName: 'Fire Wall',
       automaticHits: { targetUnitIds: [action.pieceId], hits: route.automaticHits, damagePerHit: route.damagePerHit },
       stage: 'ready', trainingTruth: false }, 'parentHash');
-    const events = [{ type: 'fire_wall_triggered_before_movement', tokenId: threat.tokenId, pieceId: action.pieceId,
+    const events = [...(committedSet?.events || []), { type: 'fire_wall_triggered_before_movement', tokenId: threat.tokenId, pieceId: action.pieceId,
       movementHash: parent.movementHash,
       ...(chargeResolutionPlan ? { chargeResolutionPlanHash: chargeResolutionPlan.chargeResolutionPlanHash }
         : meleePlan ? { fightPlanHash: meleePlan.fightPlanHash }
+        : relocationPlan ? { relocationPlanHash: relocationPlan.planHash, relocationDefinitionId: relocationPlan.definitionId }
         : { spatialPlanHash: spatialPlan.spatialPlanHash }),
       leadingPathSegment: threat.leadingPathSegment, endpointModelIds: threat.endpointModelIds, trainingTruth: false }];
     next.log.push({ id: 'log-' + (next.log.length + 1), round: state.round, phase: state.phase, action, events });
@@ -124,10 +133,11 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     sourceBundleHash: route.routeHash, reactionTiming: 'in_activation',
     owns: parent => parent?.definitionId === route.definitionId,
     damageSourceSideKeyFor: parent => parent.sourceSideKey,
-    ...(includeDeployAndDisengage ? {
+    ...(includeDeployAndDisengage || includeRelocationSet ? {
       reserveTargetUnitIdFor(state, hits) {
         const parent = pending(state);
-        return parent?.stage === 'damage' && parent.action.actionType === 'deploy' && parent.movementHash === hits.sourcePlanHash
+        return parent?.stage === 'damage' && parent.movementHash === hits.sourcePlanHash
+          && (parent.action.actionType === 'deploy' || setMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind))
           ? parent.action.pieceId : undefined;
       },
     } : {}),
@@ -152,16 +162,21 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     return { ...state, [pendingKey]: seal({ ...without(parent, 'movementHash'), stage: 'fight',
       closeRanksCommitted }, 'movementHash') };
   }
-  function afterHits(result, resume, finishDestroyed, resumeCloseRanks) {
+  function holdSet(state, parent) {
+    return { ...state, [pendingKey]: seal({ ...without(parent, 'movementHash'), stage: 'set' }, 'movementHash') };
+  }
+  function afterHits(result, resume, finishDestroyed, resumeCloseRanks, resumeSet) {
     const parent = pending(result.state);
     if (parent?.stage !== 'damage' || !result.events.some(event =>
       event.type === 'automatic_hits_complete' && event.sourcePlanHash === parent.movementHash)) return result;
     const state = release(result.state);
     const actor = state.pieces.find(piece => piece.id === parent.action.pieceId);
-    const deploying = parent.action.actionType === 'deploy';
+    const setting = setMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind);
+    const deploying = parent.action.actionType === 'deploy' || setting && actor.isInReserves;
     const survivors = new Set(actor.models
       .filter(model => deploying ? model.isDestroyed !== true : activeModel(model)).map(model => model.id));
     if (actor.isDestroyed || !survivors.size) return finishDestroyed(result, state, parent, actor);
+    if (setting) return resumeSet(result, state, parent, actor, survivors);
     if (closeRanksMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind)) {
       return resumeCloseRanks(result, state, parent, actor, survivors);
     }
@@ -194,5 +209,5 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
       ? parent.movementHash : undefined;
   }
   return Object.freeze({ descriptor, pending, sourceAuthority, inspectMotion, open, afterHits, acceptsReplan, release,
-    chargeImpactSuppression, closeRanksMotion, holdFight });
+    chargeImpactSuppression, closeRanksMotion, holdFight, setMotion, holdSet });
 }

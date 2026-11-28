@@ -151,7 +151,10 @@
         "docs/development/wave4/evidence/fire-wall-deploy-disengage.public.json",
         "docs/development/wave4/evidence/fire-wall-deploy-disengage-web.public.json",
         "docs/development/wave4/evidence/fire-wall-close-ranks.public.json",
-        "docs/development/wave4/evidence/fire-wall-close-ranks-web.public.json"
+        "docs/development/wave4/evidence/fire-wall-close-ranks-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-set.public.json",
+        "docs/development/wave4/evidence/fire-wall-set-blink-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-set-phase-web.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit."
     },
@@ -276,7 +279,7 @@
   },
   "next": [
     "继续 Slayer 任意地形与未达已证下界的队形，补齐剩余几何证明。",
-    "接 Fire Wall 的 Set 与多墙触发，验证部署、冲锋和 Close Ranks 的多模型伤亡重排及组合后继。",
+    "补 Fire Wall 的特殊入场、SUMMON、RESTORE 等 Set 入口与多墙触发，再验多模型伤亡重排与组合后继。",
     "继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],

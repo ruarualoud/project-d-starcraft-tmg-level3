@@ -835,14 +835,17 @@ function currentPaymentChoices(state, route, actor) {
 function currentPaidRoute(bundle, route) {
   return bundle.schema === currentBundleSchema && Number(route.resourceCost) > 0;
 }
-function domainFor(bundle, state, route, instance, actor, movingPiece = actor) {
+function domainFor(bundle, state, route, instance, actor, movingPiece = actor, committedPlan) {
   const profile = route.effectKind === "non_entry_edge_deploy"
     ? movementProfile(state, actor) : null;
   const maxDistanceMilliInches = route.effectKind === "non_entry_edge_deploy"
     ? milli(profile.currentDeploySpeedInches) : route.maxDistanceMilliInches || null;
-  const paid = currentPaidRoute(bundle, route);
+  const paid = !committedPlan && currentPaidRoute(bundle, route);
   const schema = parameterSchema(state, route, movingPiece);
-  if (route.effectKind === 'direct_place') {
+  if (committedPlan?.canonicalParameters.bloodshardTargetUnitId) {
+    schema.required.push('bloodshardTargetUnitId');
+    schema.bloodshardTargetUnitId = { enum: [committedPlan.canonicalParameters.bloodshardTargetUnitId] };
+  } else if (!committedPlan && route.effectKind === 'direct_place') {
     const targets = listOfficialBloodshardBlinkTargetsV1(state, movingPiece);
     if (targets.length) {
       schema.optional = [...(schema.optional || []), 'bloodshardTargetUnitId'];
@@ -889,6 +892,7 @@ function domainFor(bundle, state, route, instance, actor, movingPiece = actor) {
       fullBaseBoundaryRequired: true,
       completeFormationCoherencyRequired: true,
       sourceRouteHash: route.routeHash,
+      ...(committedPlan ? { placementCostCommitted: true } : {}),
       ...(route.movesOwnScarab ? { movingChildPieceId: movingPiece.id, parentScopedChildMove:true } : {}),
       ...(paid ? { resourceCost: currentResourceCost(state, route, actor),
         coherencySource: state.officialCharacteristicStatusFamilySourceBundle
@@ -1519,8 +1523,8 @@ export function applyOfficialNonEntryEdgeDeployPlanV1(input = {}) {
   return freezeDeep(state);
 }
 
-function instantiate(bundle, state, domain, parameters = {}) {
-  const current = enumerate(bundle, state, { sideKey: domain?.sideKey,
+function instantiate(bundle, state, domain, parameters = {}, committedSet = false) {
+  const current = committedSet ? domain : enumerate(bundle, state, { sideKey: domain?.sideKey,
     includeDisabled: true }).parameterDomains.find((entry) => (
     entry.domainId === domain?.domainId));
   if (!current || !isDeepStrictEqual(current, domain)) {
@@ -1537,7 +1541,7 @@ function instantiate(bundle, state, domain, parameters = {}) {
       fail('RELOCATION_SEMANTIC_PARAMETERS_REQUIRED');
     }
   }
-  if (currentPaidRoute(bundle, route)) {
+  if (!committedSet && currentPaidRoute(bundle, route)) {
     paymentCardInstanceIds = parameters.paymentCardInstanceIds;
     if (!Array.isArray(paymentCardInstanceIds) || new Set(paymentCardInstanceIds).size !== paymentCardInstanceIds.length) {
       fail('RELOCATION_PAYMENT_SELECTION_INVALID');
@@ -1761,8 +1765,7 @@ function openAfterActionWindow(state, actor) {
 function alternateAfterEndedActivation(state, sideKey) {
   alternateOfficialPhaseActivationV1(state, sideKey, state.phase);
 }
-function apply(bundle, stateInput, request = {}) {
-  const action = request.action;
+function verifyAction(bundle, stateInput, action) {
   if (!object(action) || action.executorId !== OFFICIAL_RELOCATION_FAMILY_ADAPTER_ID
     || action.executorVersion !== OFFICIAL_RELOCATION_FAMILY_ADAPTER_VERSION
     || action.actionType !== "resolve_relocation_ability") {
@@ -1775,8 +1778,9 @@ function apply(bundle, stateInput, request = {}) {
   const expected = instantiate(bundle, stateInput, domain,
     action.relocationPlan.canonicalParameters);
   if (!isDeepStrictEqual(expected.action, action)) fail("RELOCATION_ACTION_STALE");
-  const state = clone(stateInput);
-  const route = bundle.routes.find((entry) => entry.definitionId === action.definitionId);
+  return bundle.routes.find((entry) => entry.definitionId === action.definitionId);
+}
+function commitPayment(bundle, state, action, route) {
   const actor = state.pieces.find((entry) => entry.id === action.pieceId);
   const events = [];
   if (currentPaidRoute(bundle, route)) {
@@ -1801,6 +1805,22 @@ function apply(bundle, stateInput, request = {}) {
     events.push({ type: "ability_source_card_exhausted",
       cardInstanceId: card.cardInstanceId, trainingTruth: false });
   }
+  return events;
+}
+function recordActiveUse(state, action, route) {
+  if (route.activationKind !== "active") return;
+  state.activeAbilityUseHistory = state.activeAbilityUseHistory || [];
+  state.activeAbilityUseHistory.push({
+    useKey: `${state.round}:${route.abilityName}:${action.pieceId}`,
+    round: Number(state.round), phase: state.phase, sideKey: action.sideKey,
+    pieceId: action.pieceId, routeId: route.definitionId,
+    ...(route.useScope === 'source_card' ? { sourceInstanceId: action.relocationPlan.sourceInstanceId } : {}),
+    abilityName: route.abilityName, planHash: action.relocationPlan.planHash,
+    trainingTruth: false,
+  });
+}
+function settleRelocation(bundle, state, action, route, events, options, committedSet = false) {
+  const actor = state.pieces.find((entry) => entry.id === action.pieceId);
   if (route.effectKind === "deployment_edge_lock") {
     state.board.deploymentEdgeLocks = state.board.deploymentEdgeLocks || [];
     const edgeSide = action.relocationPlan.canonicalParameters.edgeSide;
@@ -1852,17 +1872,7 @@ function apply(bundle, stateInput, request = {}) {
       deploymentResolved, actionLimitConsumed: route.actionLimitConsumed ?? null,
       trainingTruth: false });
   }
-  if (route.activationKind === "active") {
-    state.activeAbilityUseHistory = state.activeAbilityUseHistory || [];
-    state.activeAbilityUseHistory.push({
-      useKey: `${state.round}:${route.abilityName}:${actor.id}`,
-      round: Number(state.round), phase: state.phase, sideKey: action.sideKey,
-      pieceId: actor.id, routeId: route.definitionId,
-      ...(route.useScope === 'source_card' ? { sourceInstanceId: action.relocationPlan.sourceInstanceId } : {}),
-      abilityName: route.abilityName, planHash: action.relocationPlan.planHash,
-      trainingTruth: false,
-    });
-  }
+  if (!committedSet) recordActiveUse(state, action, route);
   if (bundle.schema === currentBundleSchema && route.activationKind === 'active') {
     openOfficialSelectedRosterSpecialAbilityWindowV1(state, action.sideKey, actor.id, state.phase);
   }
@@ -1884,10 +1894,44 @@ function apply(bundle, stateInput, request = {}) {
     schema: "starcraft_tmg_official_relocation_transition_v1",
     runtimeId: OFFICIAL_RELOCATION_FAMILY_ADAPTER_ID,
     runtimeVersion: OFFICIAL_RELOCATION_FAMILY_ADAPTER_VERSION,
-    postRevision: Number(request.options?.postRevision || 0),
+    postRevision: Number(options?.postRevision || 0),
     state: freezeDeep(state), action: clone(action), events,
     rulesTruth: "official_current_product_relocation_transition",
     trainingTruth: false });
+}
+function apply(bundle, stateInput, { action, options } = {}) {
+  const route = verifyAction(bundle, stateInput, action);
+  const state = clone(stateInput);
+  return settleRelocation(bundle, state, action, route, commitPayment(bundle, state, action, route), options);
+}
+
+function committedSetDomain(bundle, state, original) {
+  const plan = original.relocationPlan;
+  const route = bundle.routes.find(row => row.definitionId === original.definitionId);
+  const actor = state.pieces.find(row => row.id === original.pieceId);
+  if (!route || route.routeHash !== plan.sourceRouteHash || !PLACEMENT_EFFECTS.has(route.effectKind)
+    || route.movesOwnScarab || plan.geometryPlan?.pieceId !== original.pieceId || !livePiece(actor)
+    || state.activeSideKey !== original.sideKey || state.phase !== original.phase) {
+    fail("RELOCATION_COMMITTED_SET_INVALID");
+  }
+  const fromReserves = ["deploy_from_reserves", "special_deploy"].includes(route.actionKind);
+  if (fromReserves ? !deployTimingAvailable(state, route, original.sideKey, actor)
+    || !projectOfficialDeploymentSupplyV1(state, actor.sideKey, actor.id).poolRequirementSatisfied
+    : !activePiece(actor)) fail("RELOCATION_COMMITTED_SET_ACTOR_UNAVAILABLE");
+  if (route.requiresUnengaged && deriveOfficialEngagementGraphV2(state).engagedUnitIds.includes(actor.id)) {
+    fail("RELOCATION_COMMITTED_SET_ACTOR_UNAVAILABLE");
+  }
+  if (route.effectKind !== "non_entry_edge_deploy") assertOfficialInfestationPlacementV1(state, actor.id, 'place');
+  if (plan.canonicalParameters.bloodshardTargetUnitId !== undefined
+    && !listOfficialBloodshardBlinkTargetsV1(state, actor).includes(plan.canonicalParameters.bloodshardTargetUnitId)) {
+    fail("RELOCATION_COMMITTED_SET_TARGET_LOST");
+  }
+  return domainFor(bundle, state, route, { sourceInstanceId: plan.sourceInstanceId }, actor, actor, plan);
+}
+function prepareCommittedSet(bundle, state, original, parameters) {
+  const targetId = original.relocationPlan.canonicalParameters.bloodshardTargetUnitId;
+  if (parameters?.bloodshardTargetUnitId !== targetId) fail("RELOCATION_COMMITTED_SET_TARGET_CHANGED");
+  return instantiate(bundle, state, committedSetDomain(bundle, state, original), parameters, true);
 }
 
 function applicableRelocationModifierRoutes(bundle, piece) {
@@ -2009,6 +2053,22 @@ export function createOfficialRelocationFamilyAdapterV1(bundle) {
     legalSpace: (state, options = {}) => enumerate(bundle, state, options),
     preview: (state, request = {}) => preview(bundle, state, request),
     apply: (state, request = {}) => apply(bundle, state, request),
+    commitSet(stateInput, action) {
+      const route = verifyAction(bundle, stateInput, action);
+      if (!PLACEMENT_EFFECTS.has(route.effectKind) || route.movesOwnScarab
+        || action.relocationPlan.geometryPlan?.pieceId !== action.pieceId) fail("RELOCATION_COMMITTED_SET_INVALID");
+      const state = clone(stateInput);
+      const events = commitPayment(bundle, state, action, route);
+      recordActiveUse(state, action, route);
+      return { state, events };
+    },
+    committedSetDomain: (state, original) => committedSetDomain(bundle, state, original),
+    prepareCommittedSet: (state, original, parameters) => prepareCommittedSet(bundle, state, original, parameters),
+    settleCommittedSet(stateInput, original, parameters, options) {
+      const { action } = prepareCommittedSet(bundle, stateInput, original, parameters);
+      const route = bundle.routes.find(row => row.definitionId === action.definitionId);
+      return settleRelocation(bundle, clone(stateInput), action, route, [], options, true);
+    },
     query: (state, request = {}) => query(bundle, state, request),
     lifecycle: (state, request = {}) => lifecycle(state, request),
   });

@@ -9,7 +9,7 @@
 | `flame-strike-combat-phase@1` | 数值／武器数据 | 实际近战、敌方反击、伤亡及激活收尾；有／无 Stimpack 两房 |
 | `fire-it-up-assault-phase@1` | 新语义，未完整接线 | 精确来源与逐模型选择组件；尚无 FT 攻击消费者证明 |
 | `need-a-light-combat-phase@1` | 同一新语义的第二消费者 | Builder 真正购买／未购买的选择边界；尚无 FT 近战后继证明 |
-| `incinerator-gauntlets-movement-phase@1` | 新语义，部分接线 | 已验付费摆放、Move／Run／Charge／Deploy／Disengage／Close Ranks 前 HITS 与行动恢复，穿墙冲锋关闭 IMPACT |
+| `incinerator-gauntlets-movement-phase@1` | 新语义，部分接线 | 已验付费摆放、Move／Run／Charge／Deploy／Disengage／Close Ranks 与直接 PLACE 前 HITS，穿墙冲锋关闭 IMPACT |
 
 `Stimpack` 原通用编译器会把 Firebat 的远程武器误归为 C-14 Rifle。本批按精确 ID、正文、时点和 CP 费用单独绑定 Perdition Flamethrower，仍复用既有付款、非致命伤害、武器修正和清理消费者。没有新增完整游戏原子。
 
@@ -65,4 +65,12 @@ Web 专项从冲锋已掷骰的八个原生签名动作启动。390 px 手机席
 
 390 px 手机 Web 房从十签原生前缀进入，分别填报含路线的首次 Fight 和只含攻击分配的接续 Fight，再结算攻击。专项房新增六签，两个表单无横向溢出，桌面与手机均恢复席位并重放。[Web Close Ranks 回执](evidence/fire-wall-close-ranks-web.public.json)
 
-Set 和同一动作多枚火墙仍待接入。多模型部署、冲锋及 Close Ranks 的伤亡后重排，以及 Terran Charge 或位移 token 的同动作组合，仍待验收。
+## Set 的直接 PLACE 结算
+
+3.267.0 工程配置接入原生 relocation 的 Set 落点。火墙检验各模型落点与底座的距离。Blink 的原地到落点连线穿过火墙而落点超出 1 英寸时，原生预览没有火墙触发。实际触发后，先扣 Blink 的 PE 或耗尽 Warp Prism 的源卡，再移除火墙和结算 HITS。幸存者的落点由同一原生规则器重新校验。费用和能力使用次数只提交一次，发生阵亡时取消落点。
+
+三个原生房共 21 个签名动作并冷重放。Blink 幸存对照承受 4 点伤害后完成 Set，低血量无盾对照承受 3 点伤害后阵亡。Warp Prism Phase 耗尽源卡，承受 2 点伤害后完成 Set。旧 Close Ranks、Slayer Blink 和 Warp Prism Phase 三房已只读重放，18 条原签名和末态哈希一致。[原生 Set 回执](evidence/fire-wall-set.public.json)
+
+两个 390 px 手机专项房从各自的四签开局进入，并分别提交 Blink、Warp Prism Phase 的原生落点表单。六个新签名动作覆盖确认、付款、护甲及伤害结算和最终落位，桌面与手机均完成席位恢复及重放。[Blink Web 回执](evidence/fire-wall-set-blink-web.public.json) · [Warp Prism Phase Web 回执](evidence/fire-wall-set-phase-web.public.json)
+
+预备队特殊入场、SUMMON、RESTORE 的 Set 入口和多墙同动作触发继续待验收。多模型部署、冲锋、Close Ranks 和 Set 的伤亡后重排，以及 Terran Charge 或位移 token 的同动作组合亦待验收。

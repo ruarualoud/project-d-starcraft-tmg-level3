@@ -44,7 +44,8 @@ const fireWallMovementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wal
 const fireWallChargeSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_charge_v1';
 const fireWallDeployDisengageSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_deploy_disengage_v1';
 const fireWallCloseRanksSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_close_ranks_v1';
-const fireWallWitness=fireWallPlacementSource||fireWallMovementSource||fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource;
+const fireWallSetSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_set_v1';
+const fireWallWitness=fireWallPlacementSource||fireWallMovementSource||fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource;
 const talDarimGeometrySource=talDarimVariantSource||talDarimOverwatchSource||talDarimConduitSource;
 const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
@@ -58,7 +59,11 @@ const baseInputs=fireWallWitness?await loadWave4FirebatInputs(root)
 const rooms=new Map();
 let droneInputs;
 const service={liveEnabled:false,scope:'Wave4 source-bound Native successors; scoped local Web acceptance',rooms:[]};
-const specs=process.argv[5]?await read(path.resolve(process.argv[5])):fireWallCloseRanksSource?[
+const specs=process.argv[5]?await read(path.resolve(process.argv[5])):fireWallSetSource
+  ?sourceResult.results.filter(proof=>proof.placementResumed).map(proof=>({
+    id:'fire-wall-set-'+proof.id,sourceCaseId:proof.id,definitionId:sourceResult.definitionId,
+    placementDefinitionId:proof.definitionId,paidWith:proof.paidWith,flow:'fire-wall-set',phoneSide:'player2',
+  })):fireWallCloseRanksSource?[
   {id:'fire-wall-close-ranks',sourceCaseId:'survives',definitionId:sourceResult.definitionId,
     flow:'fire-wall-close-ranks',phoneSide:'player2'},
 ]:fireWallDeployDisengageSource
@@ -164,6 +169,15 @@ for(const spec of specs) {
       while(followup&&!followup.fireWallFightContinuation)followup=followup.sourceAction;
       fireWallFightParameters=followup?.fireWallFightContinuation?.parameters;
       assert.equal(fireWallFightParameters?.closeRanksMode,'decline');
+    }else if(fireWallSetSource){
+      const receipt=journal[proof.boundaryRevision-1];
+      assert.ok(receipt.events.some(event=>event.type==='fire_wall_triggered_before_movement'
+        &&event.relocationDefinitionId===spec.placementDefinitionId));
+      let action=receipt.action;
+      while(action&&!action.relocationPlan)action=action.sourceAction;
+      assert.equal(action?.definitionId,spec.placementDefinitionId);
+      sourceParameters=action.relocationPlan.canonicalParameters;
+      fireWallMovingUnitId=action.pieceId;
     }else if(fireWallMovementSource){
       fireWallCasualtyIndex=journal.findIndex(receipt=>receipt.events.some(event=>event.type==='fire_wall_movement_resumed'));
       assert.ok(fireWallCasualtyIndex>0);
@@ -231,7 +245,7 @@ for(const spec of specs) {
       assert.equal(action?.meleePlan?.scarabDetonation?.definitionId,spec.definitionId);
       sourceParameters=action.meleePlan.canonicalParameters;
     }
-    const hintedPrefix=(fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource)?proof.boundaryRevision-1:fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+1:slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
+    const hintedPrefix=(fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource)?proof.boundaryRevision-1:fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+1:slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
       :spec.minimumSourceRevision??(spec.minimumContinuationDepth?proof.trace?.find(row=>row.stackDepth>=spec.minimumContinuationDepth)?.revision-1:0);
     if(talDarimOverwatchSource)assert.ok(hintedPrefix>=0,'TAL_DARIM_OVERWATCH_SIGNED_USE_REQUIRED');
     for(let count=Number.isSafeInteger(hintedPrefix)?hintedPrefix:0;count<=journal.length;count++) {
@@ -246,6 +260,8 @@ for(const spec of specs) {
           : fireWallDeployDisengageSource ? menu().parameterDomains.some(row=>row.actionType===spec.motionActionType&&row.pieceId===fireWallMovingUnitId)
           : fireWallCloseRanksSource ? menu().parameterDomains.some(row=>row.actionType==='fight'
             &&row.pieceId===fireWallMovingUnitId&&row.profileKey===fireWallFightProfileKey)
+          : fireWallSetSource ? menu().parameterDomains.some(row=>row.definitionId===spec.placementDefinitionId
+            &&row.pieceId===fireWallMovingUnitId)
           : menu().parameterDomains.some(row=>(fireWallChargeSource&&row.actionType==='resolve_charge')||row.definitionId===spec.definitionId
             ||scarabDetonationSource&&row.constraints.scarabDetonation?.definitionId===spec.definitionId)))) {
         prefix=replay.envelope;prefixReceipts=count;break;
@@ -282,7 +298,7 @@ for(const spec of specs) {
     ...(scarabDetonationSource ? {sourceParameters,scarabAttackName} : {}),
     ...(slayerPlacementSource ? {sourceParameters} : {}),
     ...(fireWallWitness ? {sourceParameters} : {}),
-    ...(fireWallDeployDisengageSource||fireWallCloseRanksSource ? {fireWallMovingUnitId} : {}),
+    ...(fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource ? {fireWallMovingUnitId} : {}),
     ...(fireWallCloseRanksSource ? {fireWallFightParameters,fireWallFightProfileKey} : {}),
     ...(fireWallMovementSource ? {movementActionType:proof.actionType,declaredMotionRevision:proof.boundaryRevision} : {}),
     ...(scarabTimedLifeSource||reaverSiegeSource ? {expectedChildId:proof.childId} : {}),
