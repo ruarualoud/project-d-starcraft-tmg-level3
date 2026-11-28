@@ -81,4 +81,12 @@ Firebat 付费摆墙后沿原生 Move 离开，Burrow Ambush 继续检查与全�
 
 两个 390 px 手机专项房分别走完 Defiler 的三签直接入场，以及 Trooper 的五签伤亡重排。Trooper 房从可读伤亡表单选择移除原领队，再用新领队和幸存模型的落点确认入场。两房均核对伤害先于落位、预备清单和桌面人口，桌面与手机分别恢复及重放。[Defiler Web 回执](evidence/fire-wall-reserve-set-web.public.json) · [Trooper 重排 Web 回执](evidence/fire-wall-reserve-replan-web.public.json)
 
-友军锚点、非入口边、SUMMON 和 RESTORE 的 Set 入口与多墙触发继续待验收。桌面多模型 Set、普通 Deploy／Charge／Close Ranks 的伤亡重排及 Terran Charge 或位移 token 的组合亦待验收。
+## Reaver 召唤的 Set 落点
+
+3.268.0 在 Native 校验召唤、接触位置与能力用途后，允许火墙对尚未落位的单模型召唤承伤。该模型保持在场外，且未列为预备队。护甲和 Nimble 的闪避均由 HITS 流程结算。子单位阵亡时取消入场，不开放即时 Move，Reaver 仍处于原激活。子单位幸存时重新核对原生召唤几何，入场后才开放即时 Move。
+
+四个原生工程房共 29 签并冷重放。Scarab 和 Solarite Scarab 各承受 2 点伤害后入场并实际移动。Phasing Scarab 承受 4 点伤害，在场外阵亡。Solarite 的远端落点对照直接入场并移动。旧 Burrow Ambush 重排和旧 Reaver 召唤的 14 条签名只读重放一致。[原生回执](evidence/fire-wall-summon.public.json)
+
+三间由原生签名前缀生成的 Web 工程房共 12 签。390 px 的召唤表单完成只读预览和明确确认。三种 Scarab 均承伤后落位，并由玩家明确放弃即时 Move。每个房间两席恢复并重放一致。[Web 回执](evidence/fire-wall-summon-web.public.json)
+
+友军锚点、非入口边、RESTORE、其他生成单位的 Set 宿主及多墙触发继续待验收。桌面多模型 Set、普通 Deploy／Charge／Close Ranks 的伤亡重排及 Terran Charge 或位移 token 的组合亦待验收。

@@ -980,6 +980,15 @@ function passiveRoutesForPiece(bundle, state, piece) {
 export function resolveOfficialPassiveCharacteristicRoutesForPieceV1(bundle,state,piece){
   return passiveRoutesForPiece(bundle,state,piece);
 }
+export function hasOfficialPendingSummonEvadeV1(bundle, state, piece) {
+  return piece.deploymentStatus === 'special_ability_pending_placement'
+    && piece.isOnField === false && piece.isInReserves === false && livePiece(piece)
+    && Boolean(piece.officialGeneratedUnitProfileBinding)
+    && bundle.routes.some(route => route.recordKey === piece.officialUnitRecordKey
+      && route.actionKind !== 'active_ability' && route.effectKind === 'evade_eligibility'
+      && route.allSpecialAbilities === true && fieldedFeature(piece, route)
+      && allowsOfficialSpawnRoundSpecialAbilityV1(state, piece, route.abilityName));
+}
 
 export function resolveOfficialInfestedDropSourcesV1(state, sideKey) {
   const bundle = state.officialCharacteristicStatusFamilySourceBundle;

@@ -2968,6 +2968,7 @@ export function createOfficialCurrentProductCasualtyDomainV1(input) {
     attackResolutionHash: input.attackResolutionHash,
     rulesRuntimeHash: input.rulesRuntimeHash,
     ...(input.reservePendingDeployment === true ? { reservePendingDeployment: true } : {}),
+    ...(input.generatedPendingPlacement === true ? { generatedPendingPlacement: true } : {}),
     ...(alreadyAllocatedModelIds.length?{alreadyAllocatedModelIds}:{}),
     ...(input.maximumCasualties !== undefined ? { maximumCasualties: input.maximumCasualties } : {}),
   });
@@ -3603,6 +3604,7 @@ function applyVerifiedRangedChance(stateInput, actionInput, chance, options) {
 
 export function applyOfficialSelectedRosterResolvedDamageV1(state, target, targetProfile, casualty, {
   reservePendingDeployment = false,
+  generatedPendingPlacement = false,
 } = {}) {
   const shieldedLifecycle = hasOfficialShieldedLifecyclePolicyV1(state);
   for (const modelId of casualty.casualtyModelIds) {
@@ -3639,7 +3641,7 @@ export function applyOfficialSelectedRosterResolvedDamageV1(state, target, targe
     }
   }
   target.isDestroyed = casualty.targetDestroyed;
-  target.isOnField = !casualty.targetDestroyed && !reservePendingDeployment;
+  target.isOnField = !casualty.targetDestroyed && !reservePendingDeployment && !generatedPendingPlacement;
   if (casualty.targetDestroyed) target.isInReserves = false;
   const firstRemainingModel = target.models.find((model) => (
     casualty.remainingModelIds.includes(model.id)));

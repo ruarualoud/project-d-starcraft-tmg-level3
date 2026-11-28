@@ -11,7 +11,7 @@ import { recordOfficialSupplyLossesV1 } from '../rule-atoms/official-supply-loss
 import { resolveOfficialTotalDamagePoolReductionV1 } from '../rule-atoms/official-total-damage-reaction-kernel-v1.mjs';
 import { consumeOfficialReactionFamilyResolutionV1, readOfficialBeforeEvadeReactionModifierV1 }
   from './official-reaction-family-adapter-v1.mjs';
-import { projectOfficialCharacteristicStatusFamilyModifiersV1, resolveOfficialEffectiveCombatProfileV1 }
+import { hasOfficialPendingSummonEvadeV1, projectOfficialCharacteristicStatusFamilyModifiersV1, resolveOfficialEffectiveCombatProfileV1 }
   from './official-characteristic-status-family-adapter-v1.mjs';
 import { applyOfficialSelectedRosterResolvedDamageV1, createOfficialCurrentProductCasualtyDomainV1,
   resolveOfficialCurrentProductCasualtyDomainV1, createOfficialSelectedRosterCasualtyChoiceContextV1,
@@ -121,13 +121,18 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
     }
     return parent;
   }
-  function isReserveTarget(current, parent, target) {
-    return sourceAuthority?.owns(parent) === true
-      && sourceAuthority.reserveTargetUnitIdFor?.(current, parent) === target.id
-      && target.isInReserves === true && target.isOnField === false && !target.isDestroyed;
+  function offBoardDamageOptions(current, parent, target) {
+    if (target.isOnField !== false || target.isDestroyed || sourceAuthority?.owns(parent) !== true) return {};
+    if (target.isInReserves === true && sourceAuthority.reserveTargetUnitIdFor?.(current, parent) === target.id) {
+      return { reservePendingDeployment: true };
+    }
+    if (target.isInReserves === false && target.deploymentStatus === 'special_ability_pending_placement'
+      && sourceAuthority.generatedTargetUnitIdFor?.(current, parent) === target.id) return { generatedPendingPlacement: true };
+    return {};
   }
   function targetModels(current, parent, target) {
-    return isReserveTarget(current, parent, target)
+    const { reservePendingDeployment, generatedPendingPlacement } = offBoardDamageOptions(current, parent, target);
+    return reservePendingDeployment || generatedPendingPlacement
       ? target.models.filter(model => model.isDestroyed !== true)
       : liveModels(target);
   }
@@ -147,7 +152,10 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
           damageKind, attackKind: 'automatic_hits' } }) : {};
     const sourceGrantsEvade = external && externalEvadeGrant
       && externalEvadeGrant.applies(current, parent, targetUnitId) === true;
-    const evadeEligible = (includeEvadeEligibility && profile.evadeThreshold !== null && modifiers.eligibleEvadeAgainstAllAttacks)
+    const generatedEvade = offBoardDamageOptions(current, parent, target).generatedPendingPlacement
+      && hasOfficialPendingSummonEvadeV1(sourceBundle, current, target);
+    const evadeEligible = (includeEvadeEligibility && profile.evadeThreshold !== null
+      && (modifiers.eligibleEvadeAgainstAllAttacks || generatedEvade))
       || (sourceGrantsEvade === true && Number.isSafeInteger(profile.evadeThreshold));
     return { targetUnitId, sideKey: target.sideKey,
       armourThreshold: planOfficialArmourThresholdV1(current, profile.armourThreshold, battlefield.armourModifier || 0),
@@ -286,8 +294,10 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
     for (const [index,row] of parent.rows.entries()) {
       const target = current.pieces.find(piece => piece.id === row.targetUnitId);
       const casualty = resumedCasualties?.[index]||casualties[index];
-      const reservePendingDeployment = isReserveTarget(current, parent, target);
-      applyOfficialSelectedRosterResolvedDamageV1(current, target, row.targetProfile, casualty, { reservePendingDeployment });
+      const placement = offBoardDamageOptions(current, parent, target);
+      const { reservePendingDeployment, generatedPendingPlacement } = placement;
+      applyOfficialSelectedRosterResolvedDamageV1(current, target, row.targetProfile, casualty, placement);
+      if (generatedPendingPlacement && casualty.targetDestroyed) target.deploymentStatus = 'destroyed';
       if (reservePendingDeployment && casualty.targetDestroyed) {
         target.deploymentStatus = 'destroyed';
         const manifest = current.reserveManifestBySide?.[target.sideKey]?.find(row => row.pieceId === target.id);
@@ -389,7 +399,7 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
     row.casualtyDomain = createOfficialCurrentProductCasualtyDomainV1({ state:current,targetPiece: target, targetProfile: row.targetProfile,
       nonLethalStandardDamagePolicy: current.officialNonLethalStandardDamagePolicy,
       incomingDamage: rolled.totalDamage, damagePoolReduction: damagePool,
-      reservePendingDeployment: isReserveTarget(current, parent, target),
+      ...offBoardDamageOptions(current, parent, target),
       visibleModelIds: targetModels(current, parent, target).map(model => model.id),
       engagementGraph: deriveOfficialEngagementGraphV2(current),
       attackResolutionHash: row.resolution.resolutionHash, rulesRuntimeHash: current.officialMissionRuntimeDescriptor.runtimeHash });
@@ -472,7 +482,7 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
       return { targetUnitId: target.id, targetProfile, resolution,
         casualtyDomain: createOfficialCurrentProductCasualtyDomainV1({ state:currentInput,targetPiece: target, targetProfile,
           nonLethalStandardDamagePolicy: currentInput.officialNonLethalStandardDamagePolicy,
-          incomingDamage: totalDamage, reservePendingDeployment: isReserveTarget(currentInput, parent, target),
+          incomingDamage: totalDamage, ...offBoardDamageOptions(currentInput, parent, target),
           visibleModelIds: targetModels(currentInput, parent, target).map(model => model.id),
           engagementGraph: graph, attackResolutionHash: resolution.resolutionHash,
           rulesRuntimeHash: currentInput.officialMissionRuntimeDescriptor.runtimeHash }) };

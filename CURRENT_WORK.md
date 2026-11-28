@@ -4,9 +4,9 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-28T23:02:10.848Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-28T23:26:13.086Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-火墙验收预备队 Burrow Ambush。三间原生房 26 签，覆盖 Defiler 幸存与场外阵亡、Infested Trooper 改选领队入场，以及预备队清单和桌面人口。两个手机 Web 房 8 签，含 Trooper 原领队伤亡、新领队落点与双席重放。
+火墙新增 Reaver 召唤落点。三种 Scarab 先在场外结算护甲和 Nimble，再按结果取消入场或入场并开放即时 Move。四个原生工程房共 29 签并冷重放，Reaver 保留原激活。三个 390 px Web 房共 12 签，双方恢复并重放一致。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
@@ -24,7 +24,7 @@ Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
 
 下一步：
 1. 继续 Slayer 任意地形与未达已证下界的队形，补齐剩余几何证明。
-2. 补 Fire Wall 的 SUMMON、RESTORE、友军锚点与非入口边 Set，再验多墙触发及其余多模型伤亡重排。
+2. 补 Fire Wall 的 RESTORE、其他生成单位、友军锚点与非入口边 Set，再验多墙触发及其余多模型伤亡重排。
 3. 继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。
 
 ## Navigation

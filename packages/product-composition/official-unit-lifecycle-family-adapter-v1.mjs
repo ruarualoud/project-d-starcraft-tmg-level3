@@ -1972,6 +1972,25 @@ function addPlacedPiece(state, pieceInput, placementPlan, options, events) {
 function setPlacementOptions(route, actor) {
   return route.friendlyAnchorCasterOnly ? { ...route, friendlyAnchorPieceId: actor.id } : route;
 }
+function deploySummonedPiece(state, route, action, parameters, piece, events) {
+  const patch = parameters.summonResolution.mutation.piecePatches[0];
+  if (hashStarcraftTmgContract(piece) !== patch.expectedBeforePieceHash) fail('UNIT_LIFECYCLE_SUMMON_PRECONDITION_DRIFT');
+  Object.assign(piece, clone(patch.set));
+  piece.summonSourceDefinitionId = route.definitionId;
+  piece.lastLeadingModelId = parameters.placementPlan.leadingModelId;
+  const leadingModel = piece.models.find(model => model.id === piece.lastLeadingModelId);
+  piece.xInches = leadingModel.xInches;
+  piece.yInches = leadingModel.yInches;
+  piece.inCoherency = true;
+  piece.coherencyStatus = { schemaVersion: 'starcraft_tmg_unit_coherency_status_v1',
+    status: 'in_coherency', isOutOfCoherency: false, derivedFromSummon: true };
+  if (!state.pieces.includes(piece)) state.pieces.push(piece);
+  state.officialRoundSupplyState = refreshOfficialRoundSupplyOccupancyV1({ state });
+  events.push({ type: 'summoned_unit_deployed', sideKey: action.sideKey,
+    pieceId: piece.id, parentPieceId: action.pieceId, sourceDefinitionId: route.definitionId,
+    summonResolutionHash: parameters.summonResolution.resultHash, immediateOptionalMove: route.immediateOptionalMove,
+    trainingTruth: false });
+}
 function applyPrimary(state, route, action, events) {
   const plan = action.unitLifecyclePlan;
   const parameters = plan.canonicalParameters;
@@ -1997,23 +2016,8 @@ function applyPrimary(state, route, action, events) {
     }
   } else if (route.effectKind === 'summon_unit') {
     const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey, parameters.createdPieceId);
-    const patch = parameters.summonResolution.mutation.piecePatches[0];
-    if (hashStarcraftTmgContract(piece) !== patch.expectedBeforePieceHash) fail('UNIT_LIFECYCLE_SUMMON_PRECONDITION_DRIFT');
-    Object.assign(piece, clone(patch.set));
-    piece.summonSourceDefinitionId = route.definitionId;
-    piece.lastLeadingModelId = parameters.placementPlan.leadingModelId;
-    const leadingModel = piece.models.find(model => model.id === piece.lastLeadingModelId);
-    piece.xInches = leadingModel.xInches;
-    piece.yInches = leadingModel.yInches;
-    piece.inCoherency = true;
-    piece.coherencyStatus = { schemaVersion: 'starcraft_tmg_unit_coherency_status_v1',
-      status: 'in_coherency', isOutOfCoherency: false, derivedFromSummon: true };
-    state.pieces.push(piece);
-    state.officialRoundSupplyState = refreshOfficialRoundSupplyOccupancyV1({ state });
-    events.push(parameters.triggerEvent, { type: 'summoned_unit_deployed', sideKey: action.sideKey,
-      pieceId: piece.id, parentPieceId: actor.id, sourceDefinitionId: route.definitionId,
-      summonResolutionHash: parameters.summonResolution.resultHash, immediateOptionalMove: route.immediateOptionalMove,
-      trainingTruth: false });
+    events.push(parameters.triggerEvent);
+    deploySummonedPiece(state, route, action, parameters, piece, events);
   } else if (route.effectKind === "summon_roachling") {
     const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey,
       parameters.createdPieceId);
@@ -2161,7 +2165,7 @@ function applyConsumer(state, action, events) {
     effectKind: action.effectKind,
     currentSupply: Number(target.currentSupply), trainingTruth: false });
 }
-function apply(bundle, stateInput, request = {}) {
+function apply(bundle, stateInput, request = {}, deferSummon = false) {
   const action = request.action;
   const domain = enumerate(bundle, stateInput, { sideKey: action?.sideKey,
     includeDisabled: true }).parameterDomains.find((entry) => (
@@ -2173,7 +2177,11 @@ function apply(bundle, stateInput, request = {}) {
   const route = bundle.routes.find((entry) => entry.definitionId === action.definitionId);
   const state = clone(stateInput); const events = [];
   pay(state, route, action.unitLifecyclePlan, events);
-  if (route && ACTIVE_EFFECTS.has(route.effectKind)) applyPrimary(state, route, action, events);
+  if (deferSummon) {
+    const { piece } = singleModelSummonSubject(bundle, state, action, route);
+    state.pieces.push(piece);
+    events.push(action.unitLifecyclePlan.canonicalParameters.triggerEvent);
+  } else if (route && ACTIVE_EFFECTS.has(route.effectKind)) applyPrimary(state, route, action, events);
   else applyConsumer(state, action, events);
   if (bundle.schema === 'starcraft_tmg_official_unit_lifecycle_family_source_bundle_v2') {
     const actor = state.pieces.find(row => row.id === action.pieceId);
@@ -2212,6 +2220,37 @@ function apply(bundle, stateInput, request = {}) {
     state: freezeDeep(state), action: clone(action), events,
     rulesTruth: "official_current_product_unit_lifecycle_transition",
     trainingTruth: false });
+}
+function singleModelSummonSubject(bundle, state, action, route = bundle.routes.find(row => row.definitionId === action.definitionId)) {
+  const parameters = action.unitLifecyclePlan?.canonicalParameters;
+  const patch = parameters?.summonResolution?.mutation.piecePatches[0];
+  if (route?.effectKind !== 'summon_unit' || patch?.set.models.length !== 1
+    || patch.pieceId !== parameters.createdPieceId || state.pieces.some(piece => piece.id === patch.pieceId)) {
+    fail('UNIT_LIFECYCLE_SINGLE_MODEL_SUMMON_CONTINUATION_REQUIRED');
+  }
+  const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey, parameters.createdPieceId);
+  if (hashStarcraftTmgContract(piece) !== patch.expectedBeforePieceHash) fail('UNIT_LIFECYCLE_SUMMON_PRECONDITION_DRIFT');
+  return { piece, geometry: { pathIgnoredForPlaceEffects: true, finalModelPositions: parameters.placementPlan.placements } };
+}
+function settleDeferredSummon(bundle, stateInput, action) {
+  const state = clone(stateInput);
+  const route = bundle.routes.find(row => row.definitionId === action.definitionId);
+  const parameters = action.unitLifecyclePlan.canonicalParameters;
+  const piece = state.pieces.find(row => row.id === parameters.createdPieceId);
+  if (route?.effectKind !== 'summon_unit' || piece?.officialUnitRecordKey !== route.createdUnitRecordKey
+    || piece.isOnField || piece.isInReserves || piece.sideKey !== action.sideKey) fail('UNIT_LIFECYCLE_SUMMON_CONTINUATION_INVALID');
+  const events = [];
+  if (piece.isDestroyed) {
+    events.push({ type: 'summoned_unit_destroyed_before_deployment', pieceId: piece.id,
+      parentPieceId: action.pieceId, sourceDefinitionId: route.definitionId, trainingTruth: false });
+  } else {
+    const summonResolution = resolveOfficialSummonDeploymentV1({ state, summonDataBundle: state.officialSummonDataBundle,
+      sideKey: action.sideKey, parentPieceId: action.pieceId, summonedPieceId: piece.id,
+      sourceDefinitionId: route.definitionId, triggerEventHash: parameters.triggerEventHash,
+      parentContactModelId: parameters.parentContactModelId, placementPlan: parameters.placementPlan });
+    deploySummonedPiece(state, route, action, { ...parameters, summonResolution }, piece, events);
+  }
+  return { ok: true, state, action, events };
 }
 function lifecycle(bundle, stateInput, request = {}) {
   const eventKind = String(request.eventKind || "");
@@ -2303,6 +2342,9 @@ export function createOfficialUnitLifecycleFamilyAdapterV1(bundle) {
     legalSpace: (state, options = {}) => enumerate(bundle, state, options),
     preview: (state, request = {}) => preview(bundle, state, request),
     apply: (state, request = {}) => apply(bundle, state, request),
+    singleModelSummonSubject: (state, action) => singleModelSummonSubject(bundle, state, action),
+    commitDeferredSummon: (state, action, options) => apply(bundle, state, { action, options }, true),
+    settleDeferredSummon: (state, action) => settleDeferredSummon(bundle, state, action),
     query: (state, request = {}) => query(bundle, state, request),
     lifecycle: (state, request = {}) => lifecycle(bundle, state, request),
   });

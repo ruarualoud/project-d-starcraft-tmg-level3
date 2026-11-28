@@ -50,16 +50,19 @@ function triggeredWalls(state, actor, plan, route) {
 
 export function createOfficialFireWallMovementRuntimeV1(route, {
   includeCharge = false, includeDeployAndDisengage = false, includeCloseRanks = false, includeRelocationSet = false,
+  summonSet = null,
 } = {}) {
   const spatialMotionTypes = includeDeployAndDisengage ? [...motionTypes, 'deploy', 'disengage'] : motionTypes;
   const descriptor = { sourceRouteHash: route.routeHash,
     motionTypes: [...spatialMotionTypes, ...(includeCharge ? ['resolve_charge'] : []),
-      ...(includeCloseRanks ? ['close_ranks'] : []), ...(includeRelocationSet ? ['resolve_relocation_ability'] : [])],
+      ...(includeCloseRanks ? ['close_ranks'] : []), ...(includeRelocationSet ? ['resolve_relocation_ability'] : []),
+      ...(summonSet ? ['summon_single_model'] : [])],
     damageBeforeMovement: true, endpointRangeMilliInches: route.endpointRangeMilliInches,
     ...(includeDeployAndDisengage ? { damageAgainstPendingReserveDeployment: true } : {}),
     ...(includeCharge ? { suppressChargeImpact: route.suppressChargeImpact } : {}),
     ...(includeCloseRanks ? { closeRanksBeforeFightChance: true } : {}),
-    ...(includeRelocationSet ? { placementEndpointsOnly: true, placementPaymentBeforeHits: true } : {}) };
+    ...(includeRelocationSet ? { placementEndpointsOnly: true, placementPaymentBeforeHits: true } : {}),
+    ...(summonSet ? { summonedModelOffBoardAndOutsideReservesDuringHits: true } : {}) };
   const chargeMotion = (action, kind) => includeCharge && kind === 'melee' && action.actionType === 'resolve_charge';
   const closeRanksMotion = (action, kind) => includeCloseRanks && kind === 'melee'
     && action.actionType === 'fight' && Boolean(action.meleePlan?.closeRanksGeometry);
@@ -67,6 +70,9 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     && action.actionType === 'resolve_relocation_ability'
     && action.relocationPlan?.geometryPlan?.pathIgnoredForPlaceEffects === true
     && action.relocationPlan.geometryPlan.pieceId === action.pieceId;
+  const summonMotion = (action, kind) => Boolean(summonSet && kind === 'unit_lifecycle' && action.effectKind === 'summon_unit'
+    && action.unitLifecyclePlan?.canonicalParameters.summonResolution?.mutation.piecePatches[0]?.set.models.length === 1);
+  const targetId = parent => parent.summonedPieceId ?? parent.action.pieceId;
   function pending(state) {
     const parent = state[pendingKey];
     if (parent && (parent.movementHash !== hash(without(parent, 'movementHash'))
@@ -86,46 +92,54 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     return parent?.stage === 'replan' && matchesMovement(action, parent);
   }
   function inspectMotion(state, action, kind) {
+    const summoning = summonMotion(action, kind);
     if (!(kind === 'spatial' && spatialMotionTypes.includes(action.actionType))
-      && !chargeMotion(action, kind) && !closeRanksMotion(action, kind) && !setMotion(action, kind)) return null;
-    const geometry = getOfficialDisplacementMovementGeometryV1(action);
+      && !chargeMotion(action, kind) && !closeRanksMotion(action, kind) && !setMotion(action, kind) && !summoning) return null;
+    const subject = summoning ? summonSet.subject(state, action) : null;
+    const geometry = subject?.geometry || getOfficialDisplacementMovementGeometryV1(action);
     if (!geometry || (action.actionType === 'disengage' && geometry.removal?.leadingFailure)) return null;
-    const actor = state.pieces.find(piece => piece.id === action.pieceId);
+    const actor = subject?.piece || state.pieces.find(piece => piece.id === action.pieceId);
     const triggers = triggeredWalls(state, actor, geometry, route);
     if (!triggers.length) return null;
     if (triggers.length !== 1) throw Error('FIRE_WALL_SIMULTANEOUS_ORDER_NOT_ADMITTED');
     const [{ token, binding, segment, endpointModelIds }] = triggers;
     return { tokenId: token.tokenId, sourcePieceId: binding.sourcePieceId, sourceSideKey: binding.sideKey,
       leadingPathSegment: segment < 0 ? null : segment, endpointModelIds,
-      hits: route.automaticHits, damagePerHit: route.damagePerHit };
+      hits: route.automaticHits, damagePerHit: route.damagePerHit,
+      ...(summoning ? { summonedPieceId: actor.id } : {}) };
   }
   function open(state, action, commitSet) {
     const threat = inspectMotion(state, action.sourceAction, action.sourceRuntimeKind);
     if (!isDeepStrictEqual(threat ?? undefined, action.fireWallThreat)) throw Error('FIRE_WALL_MOVEMENT_THREAT_STALE');
     if (!threat) return null;
-    const { spatialPlan, chargeResolutionPlan, meleePlan, relocationPlan } = action.sourceAction;
+    const { spatialPlan, chargeResolutionPlan, meleePlan, relocationPlan, unitLifecyclePlan } = action.sourceAction;
+    const committedSummon = threat.summonedPieceId ? summonSet.commit(state, action.sourceAction) : null;
     const committedSet = setMotion(action.sourceAction, action.sourceRuntimeKind)
       ? commitSet(state, action.sourceAction) : null;
-    const next = committedSet?.state ?? structuredClone(state);
+    const next = committedSummon ? structuredClone(committedSummon.state) : committedSet?.state ?? structuredClone(state);
     removeOfficialBattlefieldAssetV1(next, threat.tokenId);
     const parent = seal({ round: Number(state.round), phase: state.phase, stage: 'damage',
       routeHash: route.routeHash, action: structuredClone(action), tokenId: threat.tokenId,
+      ...(threat.summonedPieceId ? { summonedPieceId: threat.summonedPieceId } : {}),
       sourcePieceId: threat.sourcePieceId, sourceSideKey: threat.sourceSideKey, trainingTruth: false }, 'movementHash');
     next[pendingKey] = parent;
     next.pendingOfficialAutomaticHits = seal({ schema: 'starcraft_tmg_automatic_hits_source_checkpoint_v1',
       round: parent.round, phase: parent.phase, sideKey: action.sideKey, sourceSideKey: threat.sourceSideKey,
       pieceId: threat.sourcePieceId, definitionId: route.definitionId, sourceFeatureHash: route.sourceFeatureHash,
       sourceRouteHash: route.routeHash, sourcePlanHash: parent.movementHash, abilityName: 'Fire Wall',
-      automaticHits: { targetUnitIds: [action.pieceId], hits: route.automaticHits, damagePerHit: route.damagePerHit },
+      automaticHits: { targetUnitIds: [targetId(parent)], hits: route.automaticHits, damagePerHit: route.damagePerHit },
       stage: 'ready', trainingTruth: false }, 'parentHash');
-    const events = [...(committedSet?.events || []), { type: 'fire_wall_triggered_before_movement', tokenId: threat.tokenId, pieceId: action.pieceId,
+    const events = [...(committedSummon?.events || committedSet?.events || []),
+      { type: 'fire_wall_triggered_before_movement', tokenId: threat.tokenId, pieceId: targetId(parent),
       movementHash: parent.movementHash,
       ...(chargeResolutionPlan ? { chargeResolutionPlanHash: chargeResolutionPlan.chargeResolutionPlanHash }
         : meleePlan ? { fightPlanHash: meleePlan.fightPlanHash }
         : relocationPlan ? { relocationPlanHash: relocationPlan.planHash, relocationDefinitionId: relocationPlan.definitionId }
+        : unitLifecyclePlan ? { summonPlanHash: unitLifecyclePlan.planHash, summonDefinitionId: unitLifecyclePlan.definitionId }
         : { spatialPlanHash: spatialPlan.spatialPlanHash }),
       leadingPathSegment: threat.leadingPathSegment, endpointModelIds: threat.endpointModelIds, trainingTruth: false }];
-    next.log.push({ id: 'log-' + (next.log.length + 1), round: state.round, phase: state.phase, action, events });
+    if (committedSummon) Object.assign(next.log.at(-1), { action, events });
+    else next.log.push({ id: 'log-' + (next.log.length + 1), round: state.round, phase: state.phase, action, events });
     return { ok: true, state: next, action, events };
   }
   const sourceAuthority = Object.freeze({
@@ -141,6 +155,13 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
           ? parent.action.pieceId : undefined;
       },
     } : {}),
+    ...(summonSet ? {
+      generatedTargetUnitIdFor(state, hits) {
+        const parent = pending(state);
+        return parent?.stage === 'damage' && parent.movementHash === hits.sourcePlanHash
+          ? parent.summonedPieceId : undefined;
+      },
+    } : {}),
     validate(state, hits) {
       const parent = pending(state);
       return parent?.stage === 'damage' && hits.sourcePlanHash === parent.movementHash
@@ -148,7 +169,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
         && hits.pieceId === parent.sourcePieceId && hits.sourceSideKey === parent.sourceSideKey
         && hits.sideKey === parent.action.sideKey && hits.automaticHits?.hits === route.automaticHits
         && hits.automaticHits?.damagePerHit === route.damagePerHit && hits.automaticHits?.targetUnitIds?.length === 1
-        && hits.automaticHits.targetUnitIds[0] === parent.action.pieceId
+        && hits.automaticHits.targetUnitIds[0] === targetId(parent)
         && !state.board.tokens.some(token => token.tokenId === parent.tokenId)
         && state.officialBattlefieldAssetBindings.some(binding => binding.assetId === parent.tokenId && binding.consumed);
     },
@@ -165,11 +186,12 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
   function holdSet(state, parent) {
     return { ...state, [pendingKey]: seal({ ...without(parent, 'movementHash'), stage: 'set' }, 'movementHash') };
   }
-  function afterHits(result, resume, finishDestroyed, resumeCloseRanks, resumeSet) {
+  function afterHits(result, resume, finishDestroyed, resumeCloseRanks, resumeSet, resumeSummon) {
     const parent = pending(result.state);
     if (parent?.stage !== 'damage' || !result.events.some(event =>
       event.type === 'automatic_hits_complete' && event.sourcePlanHash === parent.movementHash)) return result;
     const state = release(result.state);
+    if (parent.summonedPieceId) return resumeSummon(result, state, parent);
     const actor = state.pieces.find(piece => piece.id === parent.action.pieceId);
     const setting = setMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind);
     const deploying = parent.action.actionType === 'deploy' || setting && actor.isInReserves;

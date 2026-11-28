@@ -19,7 +19,8 @@ const reenterCompleted=process.argv.includes('--reenter-completed');
 const isFireWallMotion=item=>item.flow==='fire-wall-deploy-disengage';
 const isFireWallMotionEntry=(item,choice)=>isFireWallMotion(item)&&choice.actionType===item.motionActionType;
 const isFireWallCloseRanks=item=>item.flow==='fire-wall-close-ranks';
-const isFireWallSet=item=>item.flow==='fire-wall-set';
+const isFireWallSummon=item=>item.flow==='fire-wall-summon';
+const isFireWallSet=item=>item.flow==='fire-wall-set'||isFireWallSummon(item);
 const isFireWallMovementProposal=(item,choice)=>isFireWallMotionEntry(item,choice)
   ||isFireWallCloseRanks(item)&&choice.actionType==='fight'||isFireWallSet(item)&&choice.definitionId===item.placementDefinitionId;
 const isFireWallProducerDomain=(item,choice)=>isFireWallMovementProposal(item,choice)&&choice.pieceId===item.fireWallMovingUnitId
@@ -51,7 +52,10 @@ async function legal(page) {
   await page.getByRole('button',{name:'行动',exact:true}).click();
   const [response]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/legal-space')&&r.request().method()==='POST'),
     page.getByRole('button',{name:'Load LegalSpace',exact:true}).click()]);
-  const value=await response.json();assert.equal(value.result.ok,true);return value.result.legalSpace;
+  const value=await response.json();assert.equal(value.result.ok,true);
+  const space=value.result.legalSpace;
+  await page.getByText('LegalSpace hash: '+space.legalSpaceHash,{exact:true}).waitFor();
+  return space;
 }
 async function operate(page,item,choice,parameterized) {
   const before=await current(item);
@@ -217,7 +221,7 @@ async function operate(page,item,choice,parameterized) {
         await form.getByLabel('纵向位置（英寸）',{exact:true}).nth(index).fill(String(27+Math.floor(index/3)*1.31));
       }
     }
-    if(!['slayer-seek','slayer-placement','fire-wall-placement','fire-wall-set'].includes(item.flow)&&await form.getByText('支付卡牌',{exact:true}).count()){
+    if(!isFireWallSet(item)&&!['slayer-seek','slayer-placement','fire-wall-placement'].includes(item.flow)&&await form.getByText('支付卡牌',{exact:true}).count()){
       const payments=form.getByText('支付卡牌',{exact:true}).locator('..');
       if(item.flow==='admiral-exchange')await payments.getByRole('button',{name:'player1-tactical-2',exact:true}).click();
       else await payments.getByRole('button').first().click();
@@ -240,6 +244,7 @@ async function operate(page,item,choice,parameterized) {
   await page.screenshot({path:path.join(directory,item.kind+'-r'+before.stateRevision+'-form.png')});
   const [response]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/preview')&&r.request().method()==='POST'),
     standardMove||spatialEditor?page.getByRole('button',{name:'提交权威 Preview',exact:true}).click():parameterized?page.getByTestId('native-action-form').getByRole('button',{name:'预览此行动',exact:true}).click()
+      :choice.actionType==='decline_summoned_move'?page.getByRole('button',{name:'生成 Preview',exact:true}).click()
       :card.getByRole('button',{name:'生成 Preview',exact:true}).click()]);
   const value=await response.json();assert.equal(value.result.ok,true,JSON.stringify(value));
   assert.equal(value.result.preview.core.confirmationPolicy.requiresExplicitHuman,true);
@@ -387,8 +392,8 @@ try {
           assert.ok(choice,'SCARAB_TIMED_LIFE_WEB_ACTION_REQUIRED');
         }
         else if(!primaryUsed)choice=menu.parameterDomains.find(row=>item.id==='infected-ordinary-move'?row.actionType==='move'&&row.pieceId==='enemy':item.id==='clean-blink'?row.definitionId==='unit:stalker/blink-movement-phase@1':item.id==='clean-recall'?row.definitionId==='card:nexus/strategic-recall-any@1':row.definitionId===item.definitionId);
-        else if(item.flow==='reaver-summon'&&state.pendingOfficialSummonedAction?.purpose==='immediate_move'){
-          choice=item.declineChildMove?menu.finiteActions.find(row=>row.action.actionType==='decline_summoned_move')?.action
+        else if((item.flow==='reaver-summon'||isFireWallSummon(item))&&state.pendingOfficialSummonedAction?.purpose==='immediate_move'){
+          choice=item.declineChildMove||isFireWallSummon(item)?menu.finiteActions.find(row=>row.action.actionType==='decline_summoned_move')?.action
             :menu.parameterDomains.find(row=>row.actionType==='move'&&state.pendingOfficialSummonedAction.childPieceIds.includes(row.pieceId));
           assert.ok(choice,'SCARAB_NATIVE_MOVE_OR_DECLINE_REQUIRED');
         }
@@ -416,6 +421,13 @@ try {
           assert.equal(held.pendingOfficialFireWallMovement.stage,'damage');
           assert.deepEqual(actor.models,original.models);
           assert.equal(actor.isInReserves,original.isInReserves);
+          if(isFireWallSummon(item)){
+            const child=held.pieces.find(piece=>piece.id===item.expectedChildId);
+            assert.ok(child&&!child.isOnField&&!child.isInReserves);
+            assert.ok(child.models.every(model=>!model.isOnField&&model.xInches===undefined&&model.yInches===undefined));
+            assert.equal(held.pendingOfficialSummonedAction,undefined);
+            assert.equal(held.selectedRosterActivationWindow.pieceId,item.fireWallMovingUnitId);
+          }
           if(item.entryFromReserves){
             assert.equal(actor.isOnField,false);
             assert.ok(actor.isInReserves);
@@ -448,6 +460,25 @@ try {
         assert.equal(state.pendingAction,undefined);
         assert.equal(state.pendingOfficialFireWallMovement,undefined);
         assert.ok(!state.board.tokens.some(token=>token.tokenKind==='fire_wall'));
+      }else if(isFireWallSummon(item)){
+        const state=final.envelope.state,events=await signedEvents(item),child=state.pieces.find(piece=>piece.id===item.expectedChildId);
+        const trigger=events.findIndex(event=>event.type==='fire_wall_triggered_before_movement');
+        const damage=events.findIndex(event=>event.type==='automatic_hits_damage'&&event.targetId===child.id);
+        const place=events.findIndex(event=>event.type==='summoned_unit_deployed'&&event.pieceId===child.id);
+        assert.ok(trigger>=0&&damage>trigger);
+        assert.equal(events[trigger].summonDefinitionId,item.placementDefinitionId);
+        assert.equal(events[damage].stages.armourRolls.length,5);
+        assert.equal(events[damage].stages.evadeEligible,true);
+        assert.ok(!child.isInReserves&&!state.pendingOfficialFireWallMovement&&!state.pendingOfficialSummonedAction);
+        assert.equal(state.selectedRosterActivationWindow.pieceId,item.fireWallMovingUnitId);
+        if(child.isDestroyed){
+          assert.ok(place===-1&&!child.isOnField);
+          assert.ok(events.some(event=>event.type==='summoned_unit_destroyed_before_deployment'&&event.pieceId===child.id));
+        }else{
+          assert.ok(place>damage&&child.isOnField&&child.isSummoned);
+          assert.equal(child.damageMarker,events[damage].postDamageMarker);
+          assert.ok(trace.some(row=>row.actionType==='decline_summoned_move'));
+        }
       }else if(isFireWallSet(item)){
         const state=final.envelope.state,events=await signedEvents(item);
         const paymentEvents=events.filter(event=>['relocation_resource_paid','ability_source_card_exhausted'].includes(event.type));
@@ -829,7 +860,10 @@ try {
           movementResumedAfterDamage:true,disengageRestrictionApplied:item.motionActionType==='disengage'}:{}),
         ...(isFireWallCloseRanks(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           damageBeforeMovementAndFight:true,actualFightResolved:true}:{}),
-        ...(isFireWallSet(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
+        ...(isFireWallSummon(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
+          placementDefinitionId:item.placementDefinitionId,offBoardSummonDamageVerified:true,nimbleEvadeVerified:true,parentActivationRetained:true,
+          destroyedBeforeDeployment:final.envelope.state.pieces.find(piece=>piece.id===item.expectedChildId).isDestroyed}:{}),
+        ...(isFireWallSet(item)&&!isFireWallSummon(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           placementDefinitionId:item.placementDefinitionId,paidWith:item.paidWith,paymentCount:item.paidWith==='none'?0:1,
           damageBeforePlacement:true,...(item.entryFromReserves?{reserveManifestAndSupplyVerified:true}: {}),
           ...(item.reserveSetReplan?{reserveCasualtyReplanVerified:true}: {})}:{}),

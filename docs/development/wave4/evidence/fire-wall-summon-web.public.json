@@ -1,0 +1,261 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-summon-web-fixed-cygY3c",
+  "results": [
+    {
+      "kind": "fire-wall-summon-scarab-wall",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-scarab-wall-fire-wall-summon-vAifhC",
+      "sourceStateHash": "96bd7392da65220fb2e9ae90f26fe1a4badd4e0f5026f7891fec96c6e150d617",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "unit:reaver/scarab-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "90e41a79a2c129b824e03af6bc5aa1b4a351ca350d282979213b542d70cb645c"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "d4c3882368c362acf23aa4daa55869bf355e516483ee6439d1c53dec51556c9d"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "88656cf572b74865d0d8b269260933ed701b1ec3c038075a579be4f62b626ccc"
+        },
+        {
+          "actionType": "decline_summoned_move",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "6958513ecf8290f40fb29cfb53b963d9717a1bbe5a6b6bc13cf619b84d69cea5"
+        }
+      ],
+      "signedActions": 4,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-summon-scarab-wall",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "placementPlan",
+            "parentContactModelId"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "unit:reaver/scarab-movement-phase@1",
+      "offBoardSummonDamageVerified": true,
+      "nimbleEvadeVerified": true,
+      "parentActivationRetained": true,
+      "destroyedBeforeDeployment": false
+    },
+    {
+      "kind": "fire-wall-summon-phasing-scarab-wall",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-phasing-scarab-wall-fire-wall-summon-vAifhC",
+      "sourceStateHash": "96bd7392da65220fb2e9ae90f26fe1a4badd4e0f5026f7891fec96c6e150d617",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "unit:reaver/phasing-scarab-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "68ee561b12a61a5f139d866b81d70601873221177aeb16c4cf20c849572b16e4"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "cbb8a11d13ba6e8c51dfb614bab5cb4fe90113844dd1bf8e596786fef4864c64"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "fc112f7db4a4cfb5acaf32837bb639bc795ca240977360c670a4c28f6aa35343"
+        },
+        {
+          "actionType": "decline_summoned_move",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "7560861694db390d3fd2543ae23aca0218c435b4eb14dabc2fb82e76e71e62c8"
+        }
+      ],
+      "signedActions": 4,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-summon-phasing-scarab-wall",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "placementPlan",
+            "parentContactModelId"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "unit:reaver/phasing-scarab-movement-phase@1",
+      "offBoardSummonDamageVerified": true,
+      "nimbleEvadeVerified": true,
+      "parentActivationRetained": true,
+      "destroyedBeforeDeployment": false
+    },
+    {
+      "kind": "fire-wall-summon-solarite-scarab-wall",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-solarite-scarab-wall-fire-wall-summon-vAifhC",
+      "sourceStateHash": "96bd7392da65220fb2e9ae90f26fe1a4badd4e0f5026f7891fec96c6e150d617",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "7e11054bac3892d058b4e17a496fe37e99753581d0a59c45f63c0654afd5891e"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "94772d72b297d24017d6abea87474e28239e6a4788ff2e294dfaf7ff092f2657"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "113c4962641a9fc7706a92ca4a1494f539783667a7bad00e971960a2e4a2535e"
+        },
+        {
+          "actionType": "decline_summoned_move",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "9f084df7da3ebbc9331eccf2d745a39d247b32af956aed1725ef04392af06032"
+        }
+      ],
+      "signedActions": 4,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-summon-solarite-scarab-wall",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "placementPlan",
+            "parentContactModelId"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+      "offBoardSummonDamageVerified": true,
+      "nimbleEvadeVerified": true,
+      "parentActivationRetained": true,
+      "destroyedBeforeDeployment": false
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-summon-scarab-wall",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "placementPlan",
+        "parentContactModelId"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "fire-wall-summon-phasing-scarab-wall",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "placementPlan",
+        "parentContactModelId"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "fire-wall-summon-solarite-scarab-wall",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "placementPlan",
+        "parentContactModelId"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 12,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}
