@@ -45,4 +45,6 @@
 
 服务开启新房配置后，可用 `--continue-match --original-rooms` 续验已签名的原配置房间。上文两间房均已在第四轮重启后恢复，继续签名原生动作。
 
-原生工厂测试 `node scripts/verify-wave4-pvp-engineering-openings.mjs --signed --verified-abilities` 已通过两种规模。两房各 5 个签名动作并独立冷重放。新配置的浏览器实战仍待验。[新配置开局回执](evidence/pvp-engineering-ability-openings.public.json)
+原生工厂测试 `node scripts/verify-wave4-pvp-engineering-openings.mjs --signed --verified-abilities` 已通过两种规模。两房各 5 个签名动作并独立冷重放。[新配置原生开局回执](evidence/pvp-engineering-ability-openings.public.json)
+
+新配置也通过两种规模的浏览器建军、提交、建房、双边部署和双席地图重连。每场验证预览无状态写入，完成 5 个签名动作并核对两席重放。Web 房实际安装的定义 ID 与原生开局证据逐条一致。新能力的浏览器内使用和完整对局仍待验。[新配置 Web 开局回执](evidence/pvp-engineering-web-abilities.public.json)

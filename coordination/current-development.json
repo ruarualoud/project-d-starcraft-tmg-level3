@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-28T17:53:57.547Z",
+  "updatedAt": "2026-11-28T17:56:12.695Z",
   "ticket": 23,
   "slice": 249,
   "completion": "33/36",
@@ -9,7 +9,7 @@
     249,
     250
   ],
-  "summary": "Wave4 原配置 500／2000 分 Web 实战均已签名至第五轮终局，双席重连与重放一致。新工程能力开局已通过原生验收。",
+  "summary": "Wave4 原配置 500／2000 分 Web 双席通过五轮终局。Scarabs 和 Slayer 新能力配置通过两规模浏览器建军、部署和双席恢复。",
   "runPolicy": "本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。",
   "items": [
     {
@@ -222,7 +222,7 @@
       },
       "productHandoff": {
         "status": "partial",
-        "note": "原工程配置 500／2000 分 Web 实战均完成五轮，各 97 个签名动作、3 次实际攻击、终局双席重连与重放。新配置已过两规模原生签名开局，浏览器能力操作待续。",
+        "note": "原工程 500／2000 分完成五轮，各 97 个签名动作、3 次实际攻击，终局双席重连与重放。新配置两规模已过 Web 建军、部署、重连和开局重放，各 5 个签名动作。新能力的浏览器实战继续。",
         "evidence": [
           "docs/development/wave4/evidence/native-armour-timing.public.json",
           "docs/development/wave4/evidence/native-other-timing.public.json",
@@ -409,7 +409,8 @@
           "docs/development/wave4/evidence/pvp-engineering-web-round.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-combat.public.json",
           "docs/development/wave4/evidence/pvp-engineering-ability-openings.public.json",
-          "docs/development/wave4/evidence/pvp-engineering-web-match.public.json"
+          "docs/development/wave4/evidence/pvp-engineering-web-match.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-abilities.public.json"
         ]
       },
       "liveOutput": {
