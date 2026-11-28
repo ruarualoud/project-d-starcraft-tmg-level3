@@ -19,6 +19,8 @@ Seek Bloodshed 以实际 Autocannon 命中造成友军 Supply 由 2 降至 1 来
 
 核对冻结卡表中的 PLACE 来源后，当前 Tal’darim Slayer 可合法使用自身 Blink 和通用 Protoss 战术卡 Warp Prism 的 Phase。其余单位来源只作用于各自单位，Ready for Pickup? 由 Terran 的 Raynor’s Raiders 持有。Phase Prism 则让 Artanis 从预备队入场并让友方单位退入预备队。
 
+两间 Web 专项房分别从自身 Blink 和 Warp Prism Phase 操作。手机与桌面实际打开可选标记，提交两模型的领队和全部落点，核对签名后的两处坐标与指定敌军标记。两席各自重连，重放一致。500 分主局另外验证了标记进入 Particle Disruptors 的实战结算。[双入口 Web 表单回执](evidence/slayer-placement-web-v2.public.json) [500 分实战回执](evidence/pvp-engineering-web-scarab-settlement.public.json)
+
 两间 Seek Bloodshed Web 专项房各从三个独立冷重放的原生签名动作起步，前缀包含实际攻击、供给下降和反应窗口。桌面与 390 px 手机席位通过原生表单选择友军和对应支付，预览、确认并提交签名动作。各房从 1 PE 支付走到实际移动、保留普通阶段行动权、两席恢复与一致重放。[Seek Bloodshed 双席 Web 回执](evidence/slayer-seek-web-v2.public.json)
 
 后续仍需覆盖多模型绕障时的领队路线比较、现有数学下界不可达时的队形和友军最后一个模型移除时的目标定位。两条定义的当前消费者和未验范围登记在[逐 ID 接线表](../../../coordination/wave4/ability-wiring-progress.json)。

@@ -36,19 +36,24 @@ const talDarimVariantSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim
 const talDarimOverwatchSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_pylon_overwatch_v1';
 const talDarimConduitSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_warp_conduit_v1';
 const slayerSeekSource=sourceResult.schema==='starcraft_tmg_wave4_slayer_seek_v2';
+const slayerPlacementSource=sourceResult.schema==='starcraft_tmg_wave4_slayer_placement_v2';
 const scarabProximitySource=sourceResult.schema==='starcraft_tmg_wave4_scarab_detonation_v1';
 const talDarimGeometrySource=talDarimVariantSource||talDarimOverwatchSource||talDarimConduitSource;
 const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
-const baseInputs=reaverSource||talDarimGeometrySource||slayerSeekSource||scarabProximitySource?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,
-  includeTalDarimVariantGeometry:talDarimGeometrySource||slayerSeekSource||scarabProximitySource}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
+const directedWitness=slayerSeekSource||slayerPlacementSource||scarabProximitySource;
+const baseInputs=reaverSource||talDarimGeometrySource||directedWitness?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,
+  includeTalDarimVariantGeometry:talDarimGeometrySource||directedWitness}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
    'starcraft_tmg_wave4_infested_infantry_base_wiring_v1','starcraft_tmg_wave4_detonation_ranged_host_v1','starcraft_tmg_wave4_detonation_nested_host_v1',
    'starcraft_tmg_wave4_bio_kill_switch_v1','starcraft_tmg_wave4_corrode_web_source_v1','starcraft_tmg_wave4_detonation_template_v1','starcraft_tmg_wave4_detonation_outside_v1','starcraft_tmg_wave4_detonation_overwatch_v1','starcraft_tmg_wave4_overwatch_coexistence_v1','starcraft_tmg_wave4_detonation_khassar_web_source_v1','starcraft_tmg_wave4_detonation_declaration_v1'].includes(sourceResult.schema)?await loadWave4StukovUnitInputs(root)
   :sourceResult.schema==='starcraft_tmg_wave4_virus_creep_native_v1'?await loadWave4VirusEffectsInputs(root):await loadWave4TurretInputs(root);
 const rooms=new Map();
 let droneInputs;
 const service={liveEnabled:false,scope:'Wave4 source-bound Native successors; scoped local Web acceptance',rooms:[]};
-const specs=process.argv[5]?await read(path.resolve(process.argv[5])):scarabProximitySource?[
+const specs=process.argv[5]?await read(path.resolve(process.argv[5])):slayerPlacementSource?sourceResult.results.map((proof,index)=>({
+  id:proof.roomId.replace('wave4-slayer-multi-','slayer-place-'),definitionId:proof.definitionId,
+  flow:'slayer-placement',phoneSide:index===0?'player1':'player2',
+})):scarabProximitySource?[
   {id:'phasing-scarab-proximity',sourceCaseId:'phasing_scarab-proximity-detonation',
     definitionId:'unit:phasing_scarab/proximity-detonation-assault-phase@1',flow:'scarab-proximity',phoneSide:'player1'},
 ]:slayerSeekSource?sourceResult.results.map((proof,index)=>({
@@ -81,8 +86,9 @@ const specs=process.argv[5]?await read(path.resolve(process.argv[5])):scarabProx
 ];
 assert.ok(Array.isArray(specs)&&specs.length&&specs.every(spec=>typeof spec.id==='string'&&(spec.initial||typeof spec.definitionId==='string')));
 for(const spec of specs) {
-  const proof=talDarimGeometrySource?sourceResult:sourceResult.results.find(row=>(row.id||row.variant)===(spec.sourceCaseId||spec.id)||row.definitionId==='card:'+spec.id+'/stukov-s-creep-any@1');
-  assert.ok(proof?.coldReplay||(reaverSource||talDarimGeometrySource||slayerSeekSource||scarabProximitySource)&&proof?.readOnlyColdReplay);
+  const proof=talDarimGeometrySource?sourceResult:sourceResult.results.find(row=>slayerPlacementSource
+    ?row.definitionId===spec.definitionId:(row.id||row.variant)===(spec.sourceCaseId||spec.id)||row.definitionId==='card:'+spec.id+'/stukov-s-creep-any@1');
+  assert.ok(proof?.coldReplay||(reaverSource||talDarimGeometrySource||directedWitness)&&proof?.readOnlyColdReplay);
   const inputs=delayedSource&&proof.kind==='drone'
     ?(droneInputs ||= await loadWave4StukovUnitInputsV3(root)):baseInputs;
   const sourceDirectory=path.join(root,proof.directoryRef||proof.runRef);
@@ -90,6 +96,7 @@ for(const spec of specs) {
   const sourceAuthority=await read(path.join(sourceDirectory,'authority.json'));
   const scope=await read(path.join(sourceDirectory,'scope.json'));
   const source=await bindWave4TurretRoom({inputs,state:sourceAuthority.state,...scope,
+    ...(slayerPlacementSource?{humanConfirmed:true}:{}),
     directory:path.join(directory,'source-bindings',spec.id)});
   const nativeSource=source.open({readOnly:true,directory:sourceDirectory});
   let prefix,prefixReceipts,sourceDisengagePlan,sourceConsumeParameters,sourceParameters,sourceStandardMoveParameters;
@@ -103,6 +110,12 @@ for(const spec of specs) {
       sourceParameters=actions.find(action=>action.definitionId===spec.definitionId)?.unitLifecyclePlan?.canonicalParameters;
       sourceStandardMoveParameters=actions.find(action=>action.actionType==='move'&&action.pieceId===proof.childId)?.parameters;
       assert.ok(sourceParameters?.placementPlan&&(proof.declined||sourceStandardMoveParameters?.path),'REAVER_SIGNED_SUMMON_INTENT_REQUIRED');
+    }else if(slayerPlacementSource){
+      let action=journal.find(row=>row.events.some(event=>event.type==='bloodshard_blink_target_marked'))?.action;
+      while(action&&!action.relocationPlan)action=action.sourceAction;
+      assert.equal(action?.definitionId,spec.definitionId);
+      sourceParameters=action.relocationPlan.canonicalParameters;
+      assert.ok(sourceParameters.bloodshardTargetUnitId&&sourceParameters.placements.length===2,'SLAYER_SIGNED_PLACEMENT_REQUIRED');
     }else if(addedCardSource||terranChargeSource||reaverSiegeSource||talDarimVariantSource){
       const unwrap=action=>{while(action.sourceAction||action.attackAction)action=action.sourceAction||action.attackAction;return action;},
         actions=journal.map(r=>unwrap(r.action)),producer=actions.find(a=>a.definitionId===spec.definitionId);
@@ -192,6 +205,7 @@ for(const spec of specs) {
     ...(talDarimConduitSource ? {sourceParameters,entrySource:proof.entrySource} : {}),
     ...(slayerSeekSource ? {sourceParameters,modelsMoved:proof.modelsMoved,distanceMilliInches:proof.distanceMilliInches} : {}),
     ...(scarabProximitySource ? {sourceParameters} : {}),
+    ...(slayerPlacementSource ? {sourceParameters} : {}),
     ...(scarabTimedLifeSource||reaverSiegeSource ? {expectedChildId:proof.childId} : {}),
     ...((addedCardSource||terranChargeSource||reaverSummonSource||reaverSiegeSource||talDarimVariantSource)?{sourceParameters,...(sourceStandardMoveParameters?{sourceStandardMoveParameters}:{})}:{}),
     ...(sourceConsumeParameters?{expectedConsumeParameters:sourceConsumeParameters,expectedCasterId:'defiler',expectedAttackTargetId:'victim',
@@ -207,7 +221,7 @@ for(const spec of specs) {
 }
 const reply=(response,status=200)=>({status,headers:{'content-type':'application/json'},response});
 const server=await createRosterWorkspaceServerV1({root,webRoot,
-  dataDirectory:directory,lazyWorkspace:true,liveEnabled:false,port:slayerSeekSource||scarabProximitySource?0:5484,
+  dataDirectory:directory,lazyWorkspace:true,liveEnabled:false,port:directedWitness?0:5484,
   productHandler:async request=>{
     const roomId=request.pathname.match(/\/rooms\/([^/]+)/)?.[1];
     const item=rooms.get(roomId);

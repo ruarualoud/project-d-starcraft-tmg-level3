@@ -5644,11 +5644,12 @@
       ],
       "evidenceRefs": [
         "docs/development/wave4/evidence/slayer-bloodshard.public.json",
-        "docs/development/wave4/evidence/slayer-placement-v2.public.json"
+        "docs/development/wave4/evidence/slayer-placement-v2.public.json",
+        "docs/development/wave4/evidence/slayer-placement-web-v2.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json"
       ],
       "remaining": [
-        "formations_where_the_closest_distance_lower_bound_is_unreachable",
-        "web_browser_click_preview_confirm"
+        "formations_where_the_closest_distance_lower_bound_is_unreachable"
       ],
       "sourceCompiled": true,
       "nativeChoiceAndSettlementVerified": true,
@@ -5658,6 +5659,7 @@
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
       "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase",
+      "webVerificationScope": "native_form_blink_and_warp_prism_phase_plus_skirmish_marked_attack",
       "frozenCurrentPlaceHosts": [
         "unit:slayer__stalker_/blink-movement-phase@1",
         "card:warp_prism/phase-any@1"

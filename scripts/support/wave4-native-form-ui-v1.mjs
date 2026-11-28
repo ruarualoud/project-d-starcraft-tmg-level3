@@ -10,7 +10,7 @@ const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
 // Populate the existing UI from Native intent parameters and the public form
 // descriptor. No coordinate, payment, target or Rules choice is inferred here.
-export async function fillWave4NativeFormUiV1(form,domain,parameters,state){
+export async function fillWave4NativeFormUiV1(form,domain,parameters,state,{optionalFields=[]}={}){
   const actor=state.pieces.find(p=>p.id===domain.pieceId),modelIds=actor?.models.filter(m=>!m.isDestroyed&&m.isOnField!==false).map(m=>m.id)||[],
     description=describeNativeActionFormV1(domain,{modelIds,tokenIds:(state.board.tokens||[]).map(t=>t.tokenId)});
   assert.equal(description.supported,true,JSON.stringify(description.missing));
@@ -34,10 +34,11 @@ export async function fillWave4NativeFormUiV1(form,domain,parameters,state){
     if(descriptor.type==='boolean'){await scope.getByRole('button',{name:value?'是':'否',exact:true}).click();return;}
     await scope.getByLabel(title,{exact:true}).fill(String(name.endsWith('MilliInches')?value/1000:value));
   }
-  for(const name of description.required){
+  for(const name of [...description.required,...optionalFields]){
     const value=parameters[name];assert.notEqual(value,undefined,'NATIVE_UI_REQUIRED_INTENT_MISSING:'+name);
     let descriptor=description.fields[name];
     if(name==='paymentCardInstanceIds'&&description.paymentsByChoice)descriptor={enum:description.paymentsByChoice[parameters.choice??'default']||[]};
+    if(optionalFields.includes(name))await form.getByRole('button',{name:`设置${labels[name]||name}（可选）`,exact:true}).click();
     await fill(form,name,descriptor,value);
   }
   return{requiredFields:description.required,modelCount:modelIds.length};
