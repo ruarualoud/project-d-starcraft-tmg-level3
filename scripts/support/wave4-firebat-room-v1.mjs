@@ -1,10 +1,12 @@
 import {createWave4TurretRoundScene} from './wave4-turret-round-v1.mjs';
 import {createOfficialReleaseRosterStateV2} from '../../packages/product-composition/official-release-roster-state-v2.mjs';
 import {declareWave3EngineeringCoherencyV1} from './wave3-room-boundary-fixture-v1.mjs';
-import {OFFICIAL_FIREBAT_STIMPACK_ID} from '../../packages/source-data/official-firebat-source-v1.mjs';
-export function createWave4FirebatScene(inputs,{kind='ranged',stimpack=true,compositionKind='small',upgrades=[]}={}){
+import {OFFICIAL_FIREBAT_STIMPACK_ID,OFFICIAL_INCINERATOR_GAUNTLETS_ID} from '../../packages/source-data/official-firebat-source-v1.mjs';
+import {bindWave4TokenBoard} from './wave4-token-board-v1.mjs';
+export function createWave4FirebatScene(inputs,{kind='ranged',stimpack=true,compositionKind='small',upgrades=[],fireWallPlacement=false}={}){
   if(!['ranged','melee'].includes(kind))throw Error('FIREBAT_SCENE_KIND_INVALID');
   const template=createWave4TurretRoundScene(inputs),ids=[OFFICIAL_FIREBAT_STIMPACK_ID];
+  if(fireWallPlacement)ids.push(OFFICIAL_INCINERATOR_GAUNTLETS_ID);
   const unit=(id,key)=>({unitInstanceId:id,recordKey:'army_units:'+key,
     compositionKind:key==='firebat'?compositionKind:'small',upgrades:key==='firebat'?upgrades:[]});
   const built=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds:ids,
@@ -26,8 +28,10 @@ export function createWave4FirebatScene(inputs,{kind='ranged',stimpack=true,comp
         xInches:x+(slot%columns)*(m.baseWidthInches+0.05),yInches:12+Math.floor(slot/columns)*(m.baseDepthInches+0.05)});});
   }
   declareWave3EngineeringCoherencyV1(state,{planIdPrefix:'wave4-firebat-'+kind});
+  if(fireWallPlacement)bindWave4TokenBoard(inputs,state);
   return{state,sourceDefinitionIds:ids,characteristicRuntimeDefinitionIds:ids,roundControl:true,roundDefinitionIds:ids,
-    runtimeOptions:{includeRanged:true,includeMelee:true,includePrecisionChoices:true,includeArmourChoices:true,includeReleasePhaseControl:true},
+    runtimeOptions:{includeRanged:true,includeMelee:true,includePrecisionChoices:true,includeArmourChoices:true,includeReleasePhaseControl:true,
+      ...(fireWallPlacement?{includeFireWallPlacementOnly:true}:{})},
     scenario:{kind:'wave4_firebat_'+kind,stimpack,declaredEngineeringPositions:true,officialFirebatRoundBaseMm:40,
-      flamerSubstitutionIncluded:false,fireWallIncluded:false,fullMatchAdmission:false}};
+      flamerSubstitutionIncluded:false,fireWallIncluded:false,...(fireWallPlacement?{fireWallPlacementOnly:true}:{}),fullMatchAdmission:false}};
 }

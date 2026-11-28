@@ -15,7 +15,8 @@ assert.ok(directory.startsWith(path.join(root,'build/wave4-web')+path.sep));
 const service=JSON.parse(await fs.readFile(path.join(directory,'service.private.json'),'utf8'));
 const resumeConfirmed=process.argv.includes('--resume-confirmed');
 const reenterCompleted=process.argv.includes('--reenter-completed');
-const scopedWitnessRooms=service.rooms.length>0&&service.rooms.every(item=>['slayer-seek','slayer-placement','scarab-proximity'].includes(item.flow));
+const scopedWitnessRooms=service.rooms.length>0&&service.rooms.every(item=>
+  ['slayer-seek','slayer-placement','scarab-proximity','fire-wall-placement'].includes(item.flow));
 if(scopedWitnessRooms)assert.match(service.origin,/^http:\/\/127\.0\.0\.1:\d+$/u);
 else assert.equal(service.origin,'http://127.0.0.1:5484');
 assert.equal(service.liveEnabled,false);
@@ -80,7 +81,7 @@ async function operate(page,item,choice,parameterized) {
     const form=page.getByTestId('native-action-form');
     const parameterSchema=choice.sourceDomain?.parameterSchema||choice.parameterSchema;
     if(isScarabProximityFight(item,choice)
-      ||['added-card','added-status-reaction','terran-charge','reaver-siege','tal-darim-variant','slayer-seek','slayer-placement'].includes(item.flow)&&choice.definitionId===item.definitionId){
+      ||['added-card','added-status-reaction','terran-charge','reaver-siege','tal-darim-variant','slayer-seek','slayer-placement','fire-wall-placement'].includes(item.flow)&&choice.definitionId===item.definitionId){
       const options=item.flow==='slayer-placement'?{optionalFields:['bloodshardTargetUnitId']}:{},
         fields=await fillWave4NativeFormUiV1(form,choice,item.sourceParameters,before.envelope.state,options),
         size=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));
@@ -177,7 +178,7 @@ async function operate(page,item,choice,parameterized) {
         await form.getByLabel('纵向位置（英寸）',{exact:true}).nth(index).fill(String(27+Math.floor(index/3)*1.31));
       }
     }
-    if(!['slayer-seek','slayer-placement'].includes(item.flow)&&await form.getByText('支付卡牌',{exact:true}).count()){
+    if(!['slayer-seek','slayer-placement','fire-wall-placement'].includes(item.flow)&&await form.getByText('支付卡牌',{exact:true}).count()){
       const payments=form.getByText('支付卡牌',{exact:true}).locator('..');
       if(item.flow==='admiral-exchange')await payments.getByRole('button',{name:'player1-tactical-2',exact:true}).click();
       else await payments.getByRole('button').first().click();
@@ -354,7 +355,16 @@ try {
       }
       const final=await current(item);assert.ok(primaryUsed);
       if(reenterCompleted)assert.equal(final.envelope.stateHash,head.envelope.stateHash);
-      if(item.flow==='slayer-placement'){
+      if(item.flow==='fire-wall-placement'){
+        const state=final.envelope.state,events=await signedEvents(item);
+        const walls=state.board.tokens.filter(token=>token.tokenKind==='fire_wall');
+        assert.equal(walls.length,1);
+        assert.equal(events.filter(event=>event.type==='battlefield_asset_created'&&event.assetKind==='fire_wall').length,1);
+        assert.deepEqual([walls[0].baseWidthMm,walls[0].baseDepthMm,walls[0].baseRotationDegrees],[100,40,30]);
+        assert.equal(walls[0].createdByPieceId,'firebat');
+        assert.ok(item.sourceParameters.paymentCardInstanceIds.every(id=>
+          state.cardResources.player1.find(card=>card.cardInstanceId===id)?.readiness==='exhausted'));
+      }else if(item.flow==='slayer-placement'){
         const state=final.envelope.state,events=await signedEvents(item);
         const marks=events.filter(event=>event.type==='bloodshard_blink_target_marked');
         assert.equal(marks.length,1);
@@ -611,6 +621,16 @@ try {
         await pages[side].goto('about:blank');
         await pages[side].goto(service.origin+'/room/'+item.roomId+'#recovery='+encodeURIComponent(ticket.result.recovery.recoveryToken));
         await pages[side].getByTestId('battlefield-map-contract-v1').waitFor({timeout:60000});
+        if(item.flow==='fire-wall-placement'){
+          const token=final.envelope.state.board.tokens.find(row=>row.tokenKind==='fire_wall');
+          const glyph=pages[side].locator('[id="battlefield-token-'+token.tokenId+'"]');
+          await glyph.scrollIntoViewIfNeeded();
+          const bounds=await glyph.boundingBox();
+          assert.ok(bounds?.width>0&&bounds.height>0);
+          const replay=await fetch(api+item.roomId+'/replay',{headers:{authorization:auth[side]}}).then(r=>r.json());
+          assert.equal(replay.result.matchesCurrent,true);
+          await pages[side].screenshot({path:path.join(directory,item.kind+'-board-'+side+'.png')});
+        }
         const projected=await fetch(api+item.roomId,{headers:{authorization:auth[side]}}).then(r=>r.json());
         assert.equal(projected.result.projection.viewer.seatKey,side);
       }
@@ -631,6 +651,8 @@ try {
           enemyGroundActivationPrefixVerified:true,attackName:'Phase Blast',sourceRemovedAfterAttack:true}:{}),
         ...(item.flow==='slayer-placement'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           modelsPlaced:item.sourceParameters.placements.length,bloodshardTargetMarked:true}:{}),
+        ...(item.flow==='fire-wall-placement'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
+          paidPlacementVerified:true,fireWallRenderedBothSeats:true,contourAuthority:'engineering_ellipse_from_product_photo'}:{}),
         ...(['added-card','added-status-reaction','terran-charge','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),fullWeaponSequenceAndActivationVerified:true}:{}),
         ...(process.argv.includes('--readable-casualties')?{readableCasualtyChecks:readableCasualtyChecks.filter(r=>r.kind===item.kind)}:{})});
       await atomicWrite(completedRef,JSON.stringify(results.at(-1),null,2));

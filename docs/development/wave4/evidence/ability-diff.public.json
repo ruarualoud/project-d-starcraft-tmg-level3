@@ -6,7 +6,9 @@
     "ref": "coordination/wave4/ability-wiring-progress.json",
     "implementedNewGameAtoms": 12,
     "sourceBoundVerifiedMappings": 100,
-    "actualConsumerExportsVerified": 132
+    "actualConsumerExportsVerified": 132,
+    "partialRuntimeMappings": 5,
+    "partialConsumerExportsVerified": 48
   },
   "inventoryHash": "c922fc85ecafdbe88597dae454b3263727f9732d12f639d297fbabdec87a7543",
   "denominator": {

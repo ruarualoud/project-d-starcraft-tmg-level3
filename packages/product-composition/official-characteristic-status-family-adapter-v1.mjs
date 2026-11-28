@@ -3,7 +3,10 @@ import { compileOfficialUniversalCarrierSpecV1 } from '../source-data/official-u
 import {OFFICIAL_CORRODE_ARMOUR_ID} from '../source-data/official-corrode-armour-source-v1.mjs';
 import {compileOfficialStukovInfestationSpecV1} from '../source-data/official-stukov-infestation-source-v1.mjs';
 import {compileOfficialInfestedInfantrySpecV1} from '../source-data/official-infested-infantry-source-v1.mjs';
-import {compileOfficialFirebatSpecV1,OFFICIAL_FIREBAT_STIMPACK_ID} from '../source-data/official-firebat-source-v1.mjs';
+import {compileOfficialFirebatSpecV1,OFFICIAL_FIREBAT_STIMPACK_ID,OFFICIAL_INCINERATOR_GAUNTLETS_ID}
+  from '../source-data/official-firebat-source-v1.mjs';
+import {applyOfficialFireWallPlacementV1,createOfficialFireWallPlacementProfileV1,prepareOfficialFireWallPlacementV1}
+  from './official-firebat-fire-wall-v1.mjs';
 import {compileOfficialTalDarimThresholdSpecV1} from '../source-data/official-tal-darim-threshold-source-v1.mjs';
 import {projectOfficialTalDarimThresholdWeaponsV1,recordOfficialTalDarimFirstWeaponV1} from './official-tal-darim-threshold-v1.mjs';
 import {inspectOfficialUnitCreepProximityV1} from './official-current-product-state-facts-v1.mjs';
@@ -639,6 +642,10 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
       expiresAt: 'cleanup_and_refresh' };
   } else if (definition.definitionId === OFFICIAL_FIREBAT_STIMPACK_ID) {
     spec = compileOfficialFirebatSpecV1(definition);
+  } else if (definition.definitionId === OFFICIAL_INCINERATOR_GAUNTLETS_ID) {
+    spec = { ...compileOfficialFirebatSpecV1(definition), actionKind: 'active_ability',
+      tokenKind: 'fire_wall', resourceType: 'CP', sourceRecordHash: definition.sourceRecordHash,
+      payloadHash: definition.payloadHash };
   } else if (name === "Stimpack"
     && /NON-LETHAL DAMAGE \(2\).+BUFF Speed \(3\).+PRECISION \((2|3)\)/iu.test(text)) {
     const precision = Number(text.match(/PRECISION \((2|3)\)/iu)[1]);
@@ -1465,6 +1472,7 @@ function routeAvailable(state, route, instance, actor, authorizeSeekerCast) {
     fail("CHARACTERISTIC_STATUS_TARGET_UNAVAILABLE", route.abilityName);
   }
   if (route.effectKind === 'force_wall_pair') getOfficialForceWallFootprintV1(state);
+  if (route.effectKind === 'pre_movement_fire_wall') createOfficialFireWallPlacementProfileV1(state, route);
   if (route.effectKind === 'force_wall_push' && !readOfficialFriendlyForceWallsV1(state, actor.sideKey).length) {
     fail('FORCE_WALL_PUSH_NO_FRIENDLY_WALLS');
   }
@@ -1540,8 +1548,9 @@ function domainFor(state, route, instance, actor, available) {
   if (broodmotherChoices) required.push('broodmotherEffect');
   if (route.effectKind === 'marker_speed_debuff') required.push('coordinate');
   const forceWall = route.effectKind === 'force_wall_pair';
+  const fireWall = route.effectKind === 'pre_movement_fire_wall';
   const pushWalls = route.effectKind === 'force_wall_push' ? readOfficialFriendlyForceWallsV1(state, actor.sideKey) : null;
-  const wallCount = forceWall ? OFFICIAL_FORCE_WALL_TOKEN_COUNT : pushWalls?.length;
+  const wallCount = forceWall ? OFFICIAL_FORCE_WALL_TOKEN_COUNT : fireWall ? 1 : pushWalls?.length;
   if (wallCount) required.push('positions');
   const executorsWill = route.effectKind === 'executors_will';
   if (executorsWill) required.push("targetUnitIds");
@@ -1617,6 +1626,8 @@ function domainFor(state, route, instance, actor, available) {
       ...(forceWall ? { forceWall: { ...getOfficialForceWallFootprintV1(state), count: OFFICIAL_FORCE_WALL_TOKEN_COUNT,
         whollyWithinMilliInches: route.rangeMilliInches, mutuallyUnoccupied: true,
         expiresAt: route.expiresAt } } : {}),
+      ...(fireWall ? { fireWall: { ...createOfficialFireWallPlacementProfileV1(state, route),
+        unoccupiedSpaceRequired: true } } : {}),
       ...(pushWalls ? { forceWallPush: { whollyWithinMilliInches: route.rangeMilliInches, source: 'each_current_wall_base',
         mutuallyUnoccupied: true, originByTokenId: Object.fromEntries(pushWalls.map(({ token }) => [token.tokenId, {
           coordinate: token.coordinate, baseRotationDegrees: token.baseRotationDegrees, tokenHash: token.tokenHash,
@@ -1767,16 +1778,21 @@ function instantiate(bundle, state, domain, parameters = {}, authorizeSeekerCast
     ? inspectOfficialCharacteristicAreaPlacementV1({ state, route, actor, coordinate: parameters.coordinate }) : null;
   const forceWall = route.effectKind === 'force_wall_pair';
   const forceWallPush = route.effectKind === 'force_wall_push';
+  const fireWall = route.effectKind === 'pre_movement_fire_wall';
   if (route.effectKind === 'force_wall_lightning'
     && Object.keys(parameters).some(key => !['activeUnitId', 'paymentCardInstanceIds'].includes(key))) {
     fail('PSI_LIGHTNING_SEMANTIC_PARAMETERS_ONLY');
   }
-  if ((forceWall || forceWallPush)
+  if ((forceWall || forceWallPush || fireWall)
     && Object.keys(parameters).some(key => !['activeUnitId', 'paymentCardInstanceIds', 'positions'].includes(key))) {
     fail('FORCE_WALL_SEMANTIC_PARAMETERS_ONLY');
   }
   const forceWallPlacement = forceWall ? prepareOfficialForceWallPairV1(state, route, actor, parameters.positions)
     : forceWallPush ? prepareOfficialForceWallPushV1(state, route, actor, parameters.positions) : null;
+  if (fireWall && (!Array.isArray(parameters.positions) || parameters.positions.length !== 1)) {
+    fail('FIRE_WALL_SINGLE_POSITION_REQUIRED');
+  }
+  const fireWallPlacement = fireWall ? prepareOfficialFireWallPlacementV1(state, route, actor, parameters.positions[0]) : null;
   if (route.effectKind === "automatic_hits_engaged") {
     const targets = engagedEnemyIds(state, actor);
     const order = targets.length > 1 ? parameters.targetOrder : targets;
@@ -1795,6 +1811,7 @@ function instantiate(bundle, state, domain, parameters = {}, authorizeSeekerCast
     ...(domain.parameterSchema.broodmotherEffect ? { broodmotherEffect } : {}),
     ...(areaPlacement ? { coordinate: areaPlacement.coordinate } : {}),
     ...(forceWallPlacement ? { positions: forceWallPlacement.positions } : {}),
+    ...(fireWallPlacement ? { positions: fireWallPlacement.positions } : {}),
     ...(automaticHits && automaticHits.targetUnitIds.length > 1 ? { targetOrder: clone(automaticHits.targetUnitIds) } : {}) };
   const plan = seal({
     schema: "starcraft_tmg_official_characteristic_status_ability_plan_v1",
@@ -2110,6 +2127,8 @@ function applyEffect(state, route, actor, action, events) {
     events.push(markOfficialExecutorsWillTargetsV1(state, route, action, actor));
   } else if (route.effectKind === 'force_wall_pair') {
     applyOfficialForceWallPairV1(state, route, action, actor, events);
+  } else if (route.effectKind === 'pre_movement_fire_wall') {
+    applyOfficialFireWallPlacementV1(state, route, action, actor, events);
   } else if (route.effectKind === 'force_wall_push') {
     applyOfficialForceWallPushV1(state, route, action, actor, events);
   } else if (route.effectKind === 'force_wall_lightning') {

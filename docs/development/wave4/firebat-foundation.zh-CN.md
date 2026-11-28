@@ -9,7 +9,7 @@
 | `flame-strike-combat-phase@1` | 数值／武器数据 | 实际近战、敌方反击、伤亡及激活收尾；有／无 Stimpack 两房 |
 | `fire-it-up-assault-phase@1` | 新语义，未完整接线 | 精确来源与逐模型选择组件；尚无 FT 攻击消费者证明 |
 | `need-a-light-combat-phase@1` | 同一新语义的第二消费者 | Builder 真正购买／未购买的选择边界；尚无 FT 近战后继证明 |
-| `incinerator-gauntlets-movement-phase@1` | 新语义，未接线 | 只精确编译来源；尚无 Fire Wall 设置、移动前 HITS 与原移动恢复证明 |
+| `incinerator-gauntlets-movement-phase@1` | 新语义，部分接线 | Fire Wall 的付费摆放已签名，移动前 HITS 与原行动恢复待接 |
 
 `Stimpack` 原通用编译器会把 Firebat 的远程武器误归为 C-14 Rifle。本批按精确 ID、正文、时点和 CP 费用单独绑定 Perdition Flamethrower，仍复用既有付款、非致命伤害、武器修正和清理消费者。没有新增完整游戏原子。
 
@@ -21,4 +21,12 @@
 
 [逐模型选择组件](evidence/firebat-model-selection.public.json)使用真实 Builder 的小／大军组及付费 Need A Light?：远程 Supply 1 最多选 1 模型、Supply 2 最多 2，近战最多 1；所选模型不再出现在普通池，零选择保留全部普通模型。重复、超额和未购买升级拒绝。此项是四个组件用例、零签名动作，不证明覆盖、混合攻击池或完整后继。
 
-[独立当前五房／122 原动作](evidence/firebat-current-cold.public.json)冷重建及实际棋子的 Stimpack 清理验证通过；旧 Consume／Plague 四房 14 原动作已再次只读验证，合计九房／136 原动作，描述器与原状态一致、0 新动作。[实际消费者映射](evidence/firebat-foundation-consumers.public.json)区分原生消费者、组件选择和仅编译来源。FT 的形状／尺寸尚待确认，正式资料未补齐；可选工程估算问题保持待答。两类模板组合和移动前 Fire Wall 继续接线，完成前不把 Firebat 放入整版 Builder 或宣称 Web 准出。39 条既有来源阻断保持隔离；80 mm 炮塔仍仅工程估算。付费模型、K3、AI 对局、复盘和生产发布继续暂停，模型调用 0。
+[独立当前五房／122 原动作](evidence/firebat-current-cold.public.json)冷重建及实际棋子的 Stimpack 清理验证通过。旧 Consume／Plague 四房 14 原动作已再次只读验证，合计九房／136 原动作，描述器与原状态一致、0 新动作。[实际消费者映射](evidence/firebat-foundation-consumers.public.json)记录这批的原生消费者、组件选择和仅编译来源。Firebat 已进入工程 Builder，整版准出仍需两类模板攻击与火墙后继。39 条既有来源阻断保持隔离，80 mm 炮塔仍仅作工程估算。付费模型、K3、AI 对局、复盘和生产发布继续暂停，模型调用 0。
+
+## Incinerator Gauntlets 火墙摆放
+
+购买升级的 Firebat 在 Movement 支付 1 CP，于底座边缘 4 英寸内的空位设置一枚 Fire Wall。原生预览拒绝占位、超距、越界和无付款，错误席位与未购买升级的军表均无该动作。同回合不能重复设置。两个工程房共五个签名动作，通过独立冷重放。40 × 100 mm 来自冻结商品资料，工程轮廓采用商品图支持的椭圆近似。[原生摆放回执](evidence/fire-wall-placement.public.json)
+
+手机席位从两条签名开局进入 Web 专项房，填写费用、坐标和朝向，再预览、确认并应用。桌面与手机分别重连，原生火墙轮廓可见，双方重放一致。验收包含一笔 Web 摆放签名和一次只读复验。触发前移除火墙、HITS 5 (1)、原行动恢复及冲锋禁止 IMPACT 仍待接线。喷火模板的 190 × 60 mm 另为工程估算。[Web 摆放回执](evidence/fire-wall-placement-web.public.json) [喷火模板量测](firebat-template-geometry.zh-CN.md)
+
+旧版 Firebat Stimpack 移动房在单独进程中读取原描述器和 22 条签名动作，重建绑定与末态哈希一致。

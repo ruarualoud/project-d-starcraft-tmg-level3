@@ -5716,6 +5716,51 @@
       "clientFormContractVerified": true,
       "webVerificationScope": "two_signed_supply_loss_prefix_rooms_native_form_settlement_recovery_replay",
       "additionalNativeVerifiedScope": "two_model_direct_contact_and_single_model_certified_ground_detour"
+    },
+    {
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceFeatureHash": "0d611b3cb9d3daa62e71b4143a3de00c82ae73be6d2d59691b2acea9e4095ebb",
+      "classification": "new_semantics",
+      "requiredAtomId": "rule-atom:wave4/pre-movement-fire-wall@1",
+      "verifiedScope": "paid_fire_wall_set_and_public_token_shape",
+      "sourceCompiled": true,
+      "nativeChoiceAndSettlementVerified": true,
+      "readOnlyColdReplay": true,
+      "webVerificationScope": "390px_native_form_and_two_seat_token_recovery_replay",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-firebat-fire-wall-v1.mjs",
+          "exportName": "prepareOfficialFireWallPlacementV1"
+        },
+        {
+          "file": "packages/product-composition/official-firebat-fire-wall-v1.mjs",
+          "exportName": "applyOfficialFireWallPlacementV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+          "exportName": "createOfficialCharacteristicStatusFamilyAdapterV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
+          "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
+        },
+        {
+          "file": "packages/rule-atoms/official-battlefield-token-marker-rules-kernel-v1.mjs",
+          "exportName": "createOfficialBattlefieldTokenV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/fire-wall-placement.public.json",
+        "docs/development/wave4/evidence/fire-wall-placement-web.public.json"
+      ],
+      "remaining": [
+        "trigger_matching_and_pre_action_token_removal",
+        "automatic_hits_and_movement_resume",
+        "charge_impact_suppression"
+      ],
+      "allConsumersVerified": false,
+      "fullAtomAdmission": false,
+      "fullMatchAdmission": false
     }
   ],
   "stukovCombatGate": {

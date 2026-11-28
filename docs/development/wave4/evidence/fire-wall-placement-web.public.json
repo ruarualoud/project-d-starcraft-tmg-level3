@@ -1,0 +1,77 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "latestBundleReadOnlyReentry": true,
+  "newSignedActions": 0,
+  "runRef": "build/wave4-web/firebat/web-fire-wall-placement",
+  "results": [
+    {
+      "kind": "fire-wall-placement",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-purchased-fire-wall-placement-mMHRGG",
+      "sourceStateHash": "963f334e54607cab7ebd4b42059df56fccdd35d5a1d6a1f4b4fbb4b436bbb61d",
+      "sourcePrefixReceipts": 2,
+      "trace": [
+        {
+          "actionType": "resolve_characteristic_status_ability",
+          "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "cd450e3d22d0de07da742b8d30aae0277107d31d8bda0f2547aa55e675c34998",
+          "restoredFromSignedJournal": true
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-placement",
+          "actionType": "resolve_characteristic_status_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "positions"
+          ],
+          "modelCount": 4,
+          "nativeIntentOnly": true
+        }
+      ],
+      "paidPlacementVerified": true,
+      "fireWallRenderedBothSeats": true,
+      "contourAuthority": "engineering_ellipse_from_product_photo"
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-placement",
+      "actionType": "resolve_characteristic_status_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "positions"
+      ],
+      "modelCount": 4,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 1,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

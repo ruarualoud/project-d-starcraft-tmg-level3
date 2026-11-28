@@ -194,6 +194,7 @@ import { createOfficialBattlefieldDisplacementSourceV1, createOfficialBattlefiel
   from './official-battlefield-displacement-source-v1.mjs';
 import { consumeOfficialBattlefieldAssetMovementLifecycleV1 } from './official-battlefield-asset-family-adapter-v1.mjs';
 import { verifyOfficialBattlefieldTokenMarkerRegistryV1 } from '../rule-atoms/official-battlefield-token-marker-rules-kernel-v1.mjs';
+import { createOfficialFireWallPlacementProfileV1 } from './official-firebat-fire-wall-v1.mjs';
 import { OFFICIAL_PHYSICAL_GAP_TRANSIT_POLICY_V13, OFFICIAL_LARGE_TERRAIN_REMOVAL_POLICY_V1,
   hasOfficialLargeTerrainRemovalPolicyV1, inspectOfficialLargeMovementSourceV1 } from '../rule-atoms/official-movement-clearance-contract-v13.mjs';
 import { hasOfficialImpactAllocationPolicyV13, OFFICIAL_IMPACT_ALLOCATION_POLICY_V13 }
@@ -211,6 +212,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   exclusiveRangedContinuation = false, includeRanged = false, includeTemplateAttacks = false, includePrecisionChoices = false,
   includePointDefenseChoices = false, includeArmourChoices = false, includeMelee = false, includeHits = false,
   includeScarabLinkedDefender = false,
+  includeFireWallPlacementOnly = false,
   includeArmourOrdinals = false, includeArmourReactions = false, includeTargetReactions = false,
   includeTemplateBatchOrder = false, weaponDefinitionIds: requestedWeaponDefinitionIds = [], includeZagaraCommander = false,
   includeTransfusionTemplateOwner = true, includeTransfusionMeleeOwner = true, includeKhassarEligibility = false,
@@ -1387,6 +1389,12 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   const wave4AddedCardDefinitionIds=[...new Set([...characteristicRoutes,...(relocationBundle?.routes||[]),...(battlefieldModifierBundle?.routes||[])]
     .map(r=>r.definitionId).filter(id=>addedCardIds.has(id)))].sort(),wave4AddedActiveCards=wave4AddedCardDefinitionIds.length>0;
   const firebatStimpack = characteristicRoutes.some(route => route.definitionId === 'unit:firebat/stimpack-movement-phase@1');
+  const fireWall = characteristicRoutes.find(route => route.effectKind === 'pre_movement_fire_wall');
+  if (Boolean(fireWall) !== includeFireWallPlacementOnly
+    || fireWall && (context.allowEngineeringEstimatedGeometry !== true || !spatialState?.officialBattlefieldTokenMarkerRegistry)) {
+    throw Error('FIRE_WALL_ENGINEERING_PLACEMENT_SCOPE_REQUIRED');
+  }
+  const fireWallPlacementProfile = fireWall ? createOfficialFireWallPlacementProfileV1(spatialState, fireWall) : null;
   const superStimpack = characteristicRoutes.some(route => route.abilityName === 'Super Stimpack');
   const griffinSupport = unitLifecycleBundle?.definitionIds.includes('card:nova_covert_ops/griffin-support-any@1');
   if (griffinSupport && !generatedUnits?.profiles.some(profile => profile.recordKey === 'army_units:sabotage_drone')) {
@@ -1660,7 +1668,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   if(hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState)&&((targetReactions||rangedDeclaration)&&!hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)||overwatch&&!hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState)||(khassarAttacks.length||khassarCharge)&&!hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)))
     throw Error('BEFORE_CASUALTY_DELEGATED_ATTACK_OWNER_NOT_ADMITTED');
   if(terranChargePolicy&&(!terranChargeImpact||!hasOfficialImpactAllocationPolicyV13(spatialState)))throw Error('TERRAN_CHARGE_IMPACT_ALLOCATION_POLICY_REQUIRED');
-  const version = slayerDirectedActions?'3.260.0':friendlySupplyLossReaction?.descriptor.seekBloodshedScope?'3.259.0':bloodshardBlink?'3.258.0':scarabDetonation?'3.257.0':shuttleBeacon?'3.256.0':proxyPylon?'3.255.0':siegeTriangulation?'3.254.0':reaverMicrofactory?'3.253.0':summonSource?.compilerScope===OFFICIAL_REAVER_SUMMON_SCOPE?'3.252.0':reaverLargeMovement?'3.251.0':terranChargePolicy?'3.250.0':terranChargeImpact?'3.249.0':sourceGrantedBurrow?'3.248.0':addedCardStatusReaction?'3.247.0':indicatorDetectionHiddenLoss?'3.246.0':wave4AddedActiveCards?'3.245.0':talDarimThresholds?'3.244.0':firebatStimpack?'3.243.0':hasOfficialConsumeBeforeCasualtyPolicyV1(spatialState)?'3.242.0':hasOfficialDirectRemovalBeforeCasualtyPolicyV1(spatialState)?'3.241.0':hasOfficialSourceOwnedArmourContextPolicyV1(spatialState)?'3.240.0':includeExternalBeaconEntryObservation?'3.239.0':hasOfficialStormPhotonBeforeCasualtyPolicyV1(spatialState)?'3.238.0':hasOfficialDelayedHitsBeforeCasualtyPolicyV1(spatialState)?'3.237.0':hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)?'3.236.0':hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)?'3.235.0':overwatch?.descriptor.runtimeVersion === '1.2.0' ? '3.234.0' : hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState) ? '3.233.0' : hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState) ? '3.232.0' : includeCorrodeRoundCleanup ? '3.231.0' : corrodeArmour ? '3.230.0' : infestationDamage ? '3.229.0' : hasOfficialExtendedBeforeCasualtyPolicyV1(spatialState) ? '3.228.0' : beforeCasualty ? '3.227.0' : plaguedMunitions ? '3.226.0' : repeatedActivationIdentity ? '3.225.0' : infantryPrecision ? '3.224.0' : stukovInfestation ? '3.223.0' : universalCarrier ? '3.222.0' : includeReleaseMoundAssaultOrder ? '3.221.0' : includeBilePhysicalPlacement && bile ? '3.220.0' : psionicRoundEnd?.scheduledEffects ? '3.219.0' : includeReleaseBileAssaultOrder ? '3.218.0' : releaseZergTargets ? '3.217.0' : includePsionicStormAssaultSameName ? '3.216.0'
+  const version = fireWall ? '3.261.0' : slayerDirectedActions?'3.260.0':friendlySupplyLossReaction?.descriptor.seekBloodshedScope?'3.259.0':bloodshardBlink?'3.258.0':scarabDetonation?'3.257.0':shuttleBeacon?'3.256.0':proxyPylon?'3.255.0':siegeTriangulation?'3.254.0':reaverMicrofactory?'3.253.0':summonSource?.compilerScope===OFFICIAL_REAVER_SUMMON_SCOPE?'3.252.0':reaverLargeMovement?'3.251.0':terranChargePolicy?'3.250.0':terranChargeImpact?'3.249.0':sourceGrantedBurrow?'3.248.0':addedCardStatusReaction?'3.247.0':indicatorDetectionHiddenLoss?'3.246.0':wave4AddedActiveCards?'3.245.0':talDarimThresholds?'3.244.0':firebatStimpack?'3.243.0':hasOfficialConsumeBeforeCasualtyPolicyV1(spatialState)?'3.242.0':hasOfficialDirectRemovalBeforeCasualtyPolicyV1(spatialState)?'3.241.0':hasOfficialSourceOwnedArmourContextPolicyV1(spatialState)?'3.240.0':includeExternalBeaconEntryObservation?'3.239.0':hasOfficialStormPhotonBeforeCasualtyPolicyV1(spatialState)?'3.238.0':hasOfficialDelayedHitsBeforeCasualtyPolicyV1(spatialState)?'3.237.0':hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)?'3.236.0':hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)?'3.235.0':overwatch?.descriptor.runtimeVersion === '1.2.0' ? '3.234.0' : hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState) ? '3.233.0' : hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState) ? '3.232.0' : includeCorrodeRoundCleanup ? '3.231.0' : corrodeArmour ? '3.230.0' : infestationDamage ? '3.229.0' : hasOfficialExtendedBeforeCasualtyPolicyV1(spatialState) ? '3.228.0' : beforeCasualty ? '3.227.0' : plaguedMunitions ? '3.226.0' : repeatedActivationIdentity ? '3.225.0' : infantryPrecision ? '3.224.0' : stukovInfestation ? '3.223.0' : universalCarrier ? '3.222.0' : includeReleaseMoundAssaultOrder ? '3.221.0' : includeBilePhysicalPlacement && bile ? '3.220.0' : psionicRoundEnd?.scheduledEffects ? '3.219.0' : includeReleaseBileAssaultOrder ? '3.218.0' : releaseZergTargets ? '3.217.0' : includePsionicStormAssaultSameName ? '3.216.0'
     : includePsionicStormTokenCleanup ? '3.215.0'
     : includePsionicStormNamedOverlapChoices ? '3.214.0'
     : stormCast ? '3.213.0'
@@ -1908,6 +1916,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     ...(forceWall ? { forceWallSourceHash: forceWall.routeHash, forceWallComponentProfileHash: forceWallProfile.profileHash,
       forceWallScope: forceWallTraversal ? 'pair_placement_swept_crossing_and_cleanup' : 'pair_placement_only',
       ...(forceWallTraversal ? { forceWallTraversalPolicyHash: forceWallTraversal.policyHash } : {}) } : {}),
+    ...(fireWall ? { fireWallPlacement: { sourceRouteHash: fireWall.routeHash, ...fireWallPlacementProfile,
+      scope: 'paid_set_only' } } : {}),
     ...(telekineticPush ? { telekineticPushSourceHash: telekineticPush.routeHash } : {}),
     ...(infestationDamageCleanup?{infestationDamageCleanup:infestationDamageCleanup.descriptor}:{}),
     ...(corrodeArmour?{corrodeArmourSourceHash:corrodeArmour.routeHash,sharedAfterRangedReactionOwner:true,...(includeCorrodeRoundCleanup?{corrodeArmourRoundCleanup:true}:{})}:{}),
@@ -2515,7 +2525,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
          ...(domain.sourceDomain?.effectKind === 'infestation_activation_exchange' ? ['friendlyUnitId'] : []),
         ...(domain.sourceDomain?.effectKind === 'our_duty_is_unending' ? ['refreshCardInstanceIds'] : []),
         ...(domain.sourceDomain?.effectKind === 'broodmother_army_buff' ? ['broodmotherEffect'] : []),
-        ...(['force_wall_pair', 'force_wall_push'].includes(domain.sourceDomain?.effectKind) ? ['positions'] : []),
+        ...(['force_wall_pair', 'force_wall_push', 'pre_movement_fire_wall'].includes(domain.sourceDomain?.effectKind) ? ['positions'] : []),
         ...(domain.sourceDomain?.effectKind === 'marker_speed_debuff' ? ['coordinate'] : [])].includes(key)))) {
       throw Error('CHARACTERISTIC_COMPONENT_SEMANTIC_PARAMETERS_REQUIRED');
     }

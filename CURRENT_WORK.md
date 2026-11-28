@@ -4,9 +4,9 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-28T19:02:38.946Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-28T20:09:39.756Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-方向规则配置 Web 已签名双模型 Bloodshard Blink 及两次 Scarab 召唤，两规模实战和终局继续。
+方向规则工程配置两规模已完成双席终局。Firebat 火墙的付费摆放与双席地图已验，移动前结算待接。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
@@ -23,9 +23,9 @@ Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
 | T27/S272 军表与 Plan／Teach，P0–P6 验收 3/7 | 部分完成 | 部分完成 | 部分完成 | 未测效果 |
 
 下一步：
-1. 接 Slayer 的 Bloodshard Blink／Seek Bloodshed。
-2. 把 Scarab 两种强制触发接入工程房，并推进两规模 Web 双席实战整局。
-3. 继续正式几何、Firebat 模板与媒体准入。
+1. 接 Fire Wall 的动作触发、移除与原生 HITS，再恢复原行动并处理冲锋 IMPACT。
+2. 继续 Slayer 多模型绕障时的领队路线比较、距离下界不可达的队形与友军最后一个模型移除后的定位。
+3. 在已验 500／2000 分工程双席终局基础上，继续 Wave4 剩余准入定义、完整发布选择与新军表覆盖。
 
 ## Navigation
 

@@ -3,6 +3,7 @@ import {verifyOfficialAbilityEffectIrCatalogueV1} from './official-ability-effec
 import {isDeepStrictEqual} from 'node:util';
 
 export const OFFICIAL_FIREBAT_STIMPACK_ID='unit:firebat/stimpack-movement-phase@1';
+export const OFFICIAL_INCINERATOR_GAUNTLETS_ID='unit:firebat/incinerator-gauntlets-movement-phase@1';
 const source={
   'stimpack-movement-phase':{name:'Stimpack',phase:'movement',activation:'active',cost:1,resource:'CP',
     text:'This Unit suffers NON-LETHAL DAMAGE (2). This Unit gains BUFF Speed (3), its Perdition Flamethrower and all Close Combat Weapons gain PRECISION (3).',
