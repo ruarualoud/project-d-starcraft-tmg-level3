@@ -275,7 +275,7 @@
     }
   ],
   "next": [
-    "接 Slayer 的 Bloodshard Blink／Seek Bloodshed。",
+    "补 Slayer 多模型、绕障、其余 PLACE 宿主与 Web 表单。",
     "把 Scarab 两种强制触发接入工程房，并推进两规模 Web 双席实战整局。",
     "继续正式几何、Firebat 模板与媒体准入。"
   ],
@@ -4050,7 +4050,7 @@
       ]
     }
   ],
-  "executionStatus": "scarab_detonation_scoped_native_verified_full_release_pending",
+  "executionStatus": "slayer_scoped_native_verified_full_release_pending",
   "creepBuilderGate": {
     "verifiedDefinitions": 3,
     "legalCreepChoices": 5,
@@ -5608,6 +5608,79 @@
       "consumeWebActualProducerVerified": false,
       "webPlagueSourceDeathVerified": false,
       "webDarkSwarmSourceDeathVerified": false
+    },
+    {
+      "definitionId": "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
+      "classification": "new_semantics",
+      "requiredAtomId": "rule-atom:wave4/before-place-direction-and-target-buff@1",
+      "verifiedScope": "single_surviving_model_direct_place_targeted_ranged_and_melee_turn_cleanup",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-relocation-family-adapter-v1.mjs",
+          "exportName": "createOfficialRelocationFamilyAdapterV1"
+        },
+        {
+          "file": "packages/product-composition/official-slayer-bloodshard-v1.mjs",
+          "exportName": "prepareOfficialBloodshardBlinkV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+          "exportName": "projectOfficialCharacteristicStatusFamilyModifiersV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "instantiateOfficialSelectedRosterMeleeActionV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/slayer-bloodshard.public.json"
+      ],
+      "remaining": [
+        "multi_model_formation",
+        "other_place_hosts",
+        "web_player_choice"
+      ],
+      "sourceCompiled": true,
+      "nativeChoiceAndSettlementVerified": true,
+      "readOnlyColdReplay": true,
+      "allConsumersVerified": false,
+      "fullAtomAdmission": false,
+      "fullMatchAdmission": false
+    },
+    {
+      "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+      "classification": "existing_atoms_new_combination",
+      "requiredAtomId": null,
+      "verifiedScope": "single_model_straight_full_speed_after_signed_friendly_supply_loss",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-friendly-supply-loss-reaction-v1.mjs",
+          "exportName": "createOfficialFriendlySupplyLossReactionRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs",
+          "exportName": "prepareOfficialSeekBloodshedMoveV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSeekBloodshedMoveV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/slayer-seek.public.json"
+      ],
+      "remaining": [
+        "multi_model_formation",
+        "shortest_detour_or_partial_distance",
+        "last_friendly_model_removed",
+        "web_player_choice"
+      ],
+      "sourceCompiled": true,
+      "nativeChoiceAndSettlementVerified": true,
+      "readOnlyColdReplay": true,
+      "allConsumersVerified": false,
+      "fullAtomAdmission": false,
+      "fullMatchAdmission": false
     }
   ],
   "stukovCombatGate": {

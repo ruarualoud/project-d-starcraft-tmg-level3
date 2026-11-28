@@ -451,7 +451,8 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
         ? OFFICIAL_RANGED_DECLARATION_POLICY_V2 : OFFICIAL_RANGED_DECLARATION_POLICY_V1);
     }
     if (state.officialReactionFamilySourceBundle.routes.some(route => route.definitionId === OFFICIAL_ANCESTRAL_WISDOM_DEFINITION_ID
-      || ['hidden_loss_might', 'fixed_evade_characteristic', 'ranged_declaration_keywords', 'refresh_after_friendly_supply_loss'].includes(route.effectKind)
+      || ['hidden_loss_might', 'fixed_evade_characteristic', 'ranged_declaration_keywords', 'refresh_after_friendly_supply_loss',
+        'move_after_friendly_supply_loss'].includes(route.effectKind)
       || route.nativeChargeImpactOwner === true || route.addedCardStatusOwner === true
       || route.requiresSharedFriendlyDarkSwarmToken === true
       || route.chargeDeclarationOwner === 'current_source_v1' || route.activationEndOwner === 'current_source_v1')) {

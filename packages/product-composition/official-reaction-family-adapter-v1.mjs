@@ -653,6 +653,14 @@ const LEGACY_REVIEWED_REACTION_COMPONENTS_V2 = Object.freeze({
     spec: Object.freeze({ effectKind: 'refresh_after_friendly_supply_loss', triggerKind: 'friendly_supply_reduced',
       friendlySupplyLossRangeMilliInches: 8000, effectDuration: 'immediate' }),
   }),
+  'unit:slayer__stalker_/seek-bloodshed-any-phase@1': Object.freeze({
+    recordKey: 'army_units:slayer__stalker_', sourceKind: 'unit_feature', resourceType: 'PE',
+    abilityName: 'Seek Bloodshed', resourceCost: 1,
+    sourceFeatureHash: 'd60b8d9f4855ed7a81e1ade7384cdc8659121274a81117d5e02e35e78a4335e3',
+    sourceText: 'When the Current Supply Value of another Friendly Unit Within 12" of this Unit is reduced, this Unit, if Unengaged, may perform a Move action Directly Towards that Friendly Unit.',
+    spec: Object.freeze({ effectKind: 'move_after_friendly_supply_loss', triggerKind: 'friendly_supply_reduced',
+      friendlySupplyLossRangeMilliInches: 12000, effectDuration: 'immediate' }),
+  }),
   [OFFICIAL_ANCESTRAL_WISDOM_DEFINITION_ID]: Object.freeze({
     recordKey: 'tactical_cards:templar_archives', sourceKind: 'card_feature', resourceType: null,
     abilityName: 'Ancestral Wisdom', resourceCost: 0,
@@ -878,6 +886,7 @@ const REACTION_RECIPIENT_ROLES = Object.freeze({
   followup_move_towards_attacker: "source_unit", resource_cost_discount: "payment_reference",
   overwatch_ranged_attack: "source_unit",
   refresh_after_friendly_supply_loss: "source_unit",
+  move_after_friendly_supply_loss: "source_unit",
   infestation_transfer: "source_unit",
   before_casualty_detonation: "source_unit",
   after_ranged_armour_debuff: "trigger_unit",
@@ -940,6 +949,10 @@ function routeEligible(state, window, route, instance) {
     return Boolean(source && window.context.eligibleSources?.some(row => row.sourcePieceId === source.id)
       && Number(source.structureRules?.specialAbilitiesDisabledThroughRound ?? -1) < Number(state.round)
       && khalaRefreshChoices(state, instance.sideKey).length);
+  }
+  if (route.effectKind === 'move_after_friendly_supply_loss') {
+    return Boolean(window.context.eligibleSources?.some(row => row.sourcePieceId === source?.id
+      && row.losses.some(loss => loss.seekMove)));
   }
   if (route.requiresSharedFriendlyDarkSwarmToken
     && !projectOfficialDarkSwarmReactionFactsV1(state, source, target).length) return false;
@@ -1206,6 +1219,12 @@ function domainFor(state, window, route, instance, paymentCardInstanceIds,
     body.constraints.friendlySupplyLosses = clone(window.context.eligibleSources.find(row =>
       row.sourcePieceId === instance.sourceInstanceId).losses);
   }
+  if (route.effectKind === 'move_after_friendly_supply_loss') {
+    const losses = window.context.eligibleSources.find(row => row.sourcePieceId === instance.sourceInstanceId).losses;
+    body.parameterSchema.required.push('targetUnitId');
+    body.parameterSchema.targetUnitId = { enum: [...new Set(losses.filter(row => row.seekMove).map(row => row.unitId))].sort() };
+    body.constraints.friendlySupplyLosses = clone(losses);
+  }
   if (route.effectKind === 'infestation_transfer') {
     body.parameterSchema.required.push('targetUnitId');
     body.parameterSchema.targetUnitId = { enum: resolveOfficialInfestationTransferTargetsV1(state, window.context, instance.sourcePiece) };
@@ -1315,7 +1334,7 @@ function instantiate(bundle, state, domain, parameters = {}) {
   }
   const canonicalParameters = pass ? {} : { paymentCardInstanceIds,
     ...(followupTargetUnitId ? { followupTargetUnitId } : {}) };
-  if (!pass && (route.effectKind === 'infestation_transfer'||route.addedCardStatusOwner)) {
+  if (!pass && (route.effectKind === 'infestation_transfer'||route.addedCardStatusOwner||route.effectKind==='move_after_friendly_supply_loss')) {
     if (!domain.parameterSchema.targetUnitId.enum.includes(parameters.targetUnitId)
       || Object.keys(parameters).some(key => !domain.parameterSchema.required.includes(key))) fail('INFESTATION_TRANSFER_TARGET_INVALID');
     canonicalParameters.targetUnitId = parameters.targetUnitId;
@@ -1663,6 +1682,11 @@ function reactionEffect(route, state, window, action) {
     }
   } else if (route.effectKind === 'refresh_after_friendly_supply_loss') {
     effect.refreshedCardInstanceId = action.reactionPlan.canonicalParameters.cardInstanceId;
+  } else if (route.effectKind === 'move_after_friendly_supply_loss') {
+    const loss = window.context.eligibleSources.find(row => row.sourcePieceId === source.id).losses.find(row =>
+      row.unitId === action.reactionPlan.canonicalParameters.targetUnitId && row.seekMove);
+    effect.seekBloodshedMove = clone(loss.seekMove);
+    effect.supplyLossEntryHash = loss.entryHash;
   } else if (route.effectKind === 'overwatch_ranged_attack') {
     effect.weaponProfileKey = route.recordKey + '::assault::' + route.weaponName;
   } else if (route.effectKind === 'infestation_transfer') {

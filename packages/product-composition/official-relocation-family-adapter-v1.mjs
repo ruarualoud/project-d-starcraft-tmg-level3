@@ -1,3 +1,5 @@
+import { grantOfficialBloodshardBlinkV1, listOfficialBloodshardBlinkTargetsV1, prepareOfficialBloodshardBlinkV1 }
+  from './official-slayer-bloodshard-v1.mjs';
 import { assertOfficialInfestationPlacementV1 } from '../rule-atoms/official-infestation-restrictions-v1.mjs';
 import { officialSpatialRuleErrorV1 } from '../rule-atoms/official-spatial-proposal-error-v1.mjs';
 import { quoteOfficialUnitAbilityModifiersV1, consumeOfficialUnitAbilityModifiersV1 } from './official-unit-ability-payment-modifiers-v1.mjs';
@@ -839,6 +841,13 @@ function domainFor(bundle, state, route, instance, actor, movingPiece = actor) {
     ? milli(profile.currentDeploySpeedInches) : route.maxDistanceMilliInches || null;
   const paid = currentPaidRoute(bundle, route);
   const schema = parameterSchema(state, route, movingPiece);
+  if (route.effectKind === 'direct_place') {
+    const targets = listOfficialBloodshardBlinkTargetsV1(state, movingPiece);
+    if (targets.length) {
+      schema.optional = [...(schema.optional || []), 'bloodshardTargetUnitId'];
+      schema.bloodshardTargetUnitId = { enum: targets };
+    }
+  }
   const coherencyRangeMilliInches = horizontalCoherency(state, movingPiece, movingPiece.isOnField !== true);
   if (paid) {
     schema.required.push('paymentCardInstanceIds');
@@ -1539,6 +1548,7 @@ function instantiate(bundle, state, domain, parameters = {}) {
   }
   let canonicalParameters;
   let geometryPlan = null;
+  let bloodshardBlink;
   if (route.effectKind === "deployment_edge_lock") {
     const edgeSide = String(parameters.edgeSide || "");
     if (!domain.parameterSchema.edgeSide.enum.includes(edgeSide)
@@ -1564,6 +1574,9 @@ function instantiate(bundle, state, domain, parameters = {}) {
       if (distance(start, leadingPlacement)
         > domain.constraints.maxDistanceMilliInches + TOLERANCE) {
         fail("RELOCATION_PLACE_DISTANCE_EXCEEDED");
+      }
+      if (parameters.bloodshardTargetUnitId !== undefined) {
+        bloodshardBlink = prepareOfficialBloodshardBlinkV1(state, actor, leadingModel, leadingPlacement, parameters.bloodshardTargetUnitId);
       }
     } else if (route.effectKind === "entry_edge_place") {
       const segmentId = String(parameters.entrySegmentId || "");
@@ -1609,6 +1622,7 @@ function instantiate(bundle, state, domain, parameters = {}) {
     enemyGapCheck(projected.state, projected.actor,
       domain.constraints.minimumEnemyGapMilliInchesExclusive);
     canonicalParameters = { leadingModelId, placements,
+      ...(bloodshardBlink ? { bloodshardTargetUnitId: bloodshardBlink.targetUnitId } : {}),
       ...(paymentCardInstanceIds ? { paymentCardInstanceIds } : {}),
       ...(pathResult ? { path: pathResult.points,
         elevationTransitions: clone(parameters.elevationTransitions || []) } : {}),
@@ -1659,6 +1673,7 @@ function instantiate(bundle, state, domain, parameters = {}) {
     effectKind: route.effectKind,
     canonicalParameters,
     geometryPlan,
+    ...(bloodshardBlink ? { bloodshardBlink } : {}),
     sourceRouteHash: route.routeHash,
     rulesTruth: "official_current_product_relocation_ability_plan",
     trainingTruth: false,
@@ -1798,6 +1813,9 @@ function apply(bundle, stateInput, request = {}) {
     const movedPiece = route.movesOwnScarab
       ? state.pieces.find(piece=>piece.id===action.relocationPlan.geometryPlan.pieceId) : actor;
     placeActor(state, movedPiece, action.relocationPlan);
+    if (action.relocationPlan.bloodshardBlink) {
+      events.push(grantOfficialBloodshardBlinkV1(state, movedPiece, action.relocationPlan.bloodshardBlink));
+    }
     const deploymentResolved = ["deploy_from_reserves", "special_deploy"]
       .includes(route.actionKind);
     if (deploymentResolved) {

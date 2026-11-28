@@ -1,0 +1,19 @@
+{
+  "schema": "starcraft_tmg_wave4_slayer_bloodshard_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
+  "roomId": "wave4-slayer-bloodshard",
+  "directoryRef": "build/wave4-web/reaver/slayer-bloodshard-A9MFpG",
+  "signedActions": 32,
+  "stateHash": "bb67d19c623b48632cbb6835ab2bf925931b870d5b03a2d5b7348f59f5ef74bf",
+  "exactDirectionAndDeclineVerified": true,
+  "markedRangedDice": 5,
+  "markedMeleeDice": 3,
+  "unmarkedBonus": 0,
+  "roundCleanupVerified": true,
+  "readOnlyColdReplay": true,
+  "singleSurvivingModelOnly": true,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

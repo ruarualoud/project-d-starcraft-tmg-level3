@@ -4,6 +4,7 @@ import {hasOfficialExtendedBeforeCasualtyPolicyV1} from '../rule-atoms/official-
 import { officialSecondChargeGrantV1, isOfficialSecondChargeResolutionV1 } from './official-artanis-second-charge-v1.mjs';
 import { alternateOfficialPhaseActivationV1 } from '../rule-atoms/official-phase-activation-availability-v1.mjs';
 import { OFFICIAL_SCARAB_DETONATION_ATOM_ID, readOfficialScarabDetonationV1 } from './official-scarab-detonation-v1.mjs';
+import { projectOfficialBloodshardBlinkRateV1 } from './official-slayer-bloodshard-v1.mjs';
 import { readOfficialBeforeEvadeReactionModifierV1 } from './official-reaction-family-adapter-v1.mjs';
 import { consumeOfficialForceWallCrossingsV1 } from './official-force-wall-v1.mjs';
 import { canOfficialUnitChargeV1, canOfficialUnitsEngageV1 } from '../rule-atoms/official-decoy-rules-v1.mjs';
@@ -1168,6 +1169,9 @@ function fightDomain(state, sideKey, piece, catalogueV2, profileKey) {
     ) : {};
   const effectiveRateOfAttack = Math.max(0, Number(context.profile.rateOfAttack)
     + Number(characteristic.rateOfAttackModifier || 0));
+  const bloodshardTargets = context.targetUnitIds.filter(id => projectOfficialBloodshardBlinkRateV1(state, piece, id)
+    > Number(characteristic.rateOfAttackModifier || 0));
+  const printedDomainRate = effectiveRateOfAttack + (context.targetUnitIds.length === 1 && bloodshardTargets.length ? 1 : 0);
   const effects = fightEffectContext(state, piece, context.profile);
   const body = {
     schemaVersion: "starcraft_tmg_official_parameter_domain_v1",
@@ -1194,9 +1198,11 @@ function fightDomain(state, sideKey, piece, catalogueV2, profileKey) {
       declineCloseRanksFightingModelIds: ranks.fightingModelIds,
       declineCloseRanksSupportingModelIds: ranks.supportingModelIds,
       declineCloseRanksContributingModelIds: ranks.contributingModelIds,
-      declineCloseRanksEffectiveRateOfAttack: effectiveRateOfAttack,
+      declineCloseRanksEffectiveRateOfAttack: printedDomainRate,
       declineCloseRanksAttackDice:
-        ranks.contributingModelIds.length * effectiveRateOfAttack,
+        ranks.contributingModelIds.length * printedDomainRate,
+      ...(bloodshardTargets.length ? { bloodshardTargetUnitIds: bloodshardTargets,
+        bloodshardBonusPerContributingModel: 1 } : {}),
       sourceProfileHash: context.profile.profileHash,
       ...(characteristic.weaponHitPenalty ? { printedHitThreshold: context.profile.hitThreshold,
         weaponHitPenalty: characteristic.weaponHitPenalty,
@@ -1461,8 +1467,14 @@ function instantiateFight(state, domain, parameters, catalogueV2) {
       { pieceId: piece.id, context: { weaponName: initial.profile.weaponName,
         attackKind: "close_combat", damageKind: "close_combat" } },
     ) : {};
+  const bloodshardTargets = targetUnitIds.filter(id => projectOfficialBloodshardBlinkRateV1(state, piece, id)
+    > Number(characteristic.rateOfAttackModifier || 0));
+  const markedAllocation = Array.isArray(parameters.allocations)
+    ? parameters.allocations.find(row => bloodshardTargets.includes(row?.targetUnitId)) : null;
+  const bloodshardBonusDice = markedAllocation ? ranks.contributingModelIds.length : 0;
+  if (bloodshardBonusDice && Number(markedAllocation.dice) < bloodshardBonusDice) fail('BLOODSHARD_BLINK_DICE_REQUIRE_MARKED_TARGET');
   const effectiveRateOfAttack = Math.max(0, Number(initial.profile.rateOfAttack)
-    + Number(characteristic.rateOfAttackModifier || 0));
+    + Number(characteristic.rateOfAttackModifier || 0) + (bloodshardBonusDice ? 1 : 0));
   const attackDice = ranks.contributingModelIds.length * effectiveRateOfAttack;
   const allocations = canonicalAllocations(parameters.allocations,
     targetUnitIds, attackDice, "SELECTED_MELEE_FIGHT_ALLOCATION_INVALID");
@@ -1510,6 +1522,7 @@ function instantiateFight(state, domain, parameters, catalogueV2) {
     printedRateOfAttack: initial.profile.rateOfAttack,
     effectiveRateOfAttack,
     attackDice, allocations,
+    ...(bloodshardBonusDice ? { bloodshardBonusDice, bloodshardTargetUnitId: markedAllocation.targetUnitId } : {}),
     fightChancePlan: chancePlan,
     fullFightingAndSupportingRankDenominator: !triggered,
     ...(triggered ? { scarabDetonation: triggered } : {}),

@@ -1,3 +1,4 @@
+import { OFFICIAL_SEEK_BLOODSHED_ID } from './official-slayer-bloodshard-v1.mjs';
 import {supportsOfficialDisengageRemovalV1,instantiateOfficialDisengageRemovalV1,applyOfficialDisengageRemovalV1} from './official-disengage-removal-v1.mjs';
 import { officialSpatialRuleErrorV1 } from '../rule-atoms/official-spatial-proposal-error-v1.mjs';
 import { OFFICIAL_BURROWED_ENGAGEMENT_RANGE_MILLI_INCHES_V1 } from "../source-data/official-hidden-burrowed-data-bundle-v1.mjs";
@@ -2930,6 +2931,64 @@ export function applyOfficialLungeMoveActionV1(state, action, options = {}, proo
   return commitSpatialMovement(state, current, options, current.lungeAuthorization);
 }
 
+export function prepareOfficialSeekBloodshedMoveV1(state, actor, target) {
+  if (actor?.officialUnitRecordKey !== 'army_units:slayer__stalker_' || !activePiece(actor) || !activePiece(target)
+    || actor.id === target.id || actor.sideKey !== target.sideKey
+    || activeModels(actor).length !== 1 || actor.isStructure) return null;
+  const engagement = engagementSnapshot(state, actor);
+  if (engagement.enemyUnitIds.length) return null;
+  const profile = routeProfile(state, actor);
+  if (profile.coreMovementProhibitedByNullSpeed) return null;
+  const domain = domainFor(state, actor.sideKey, actor, 'move', { profile, engagement });
+  const model = activeModels(actor)[0];
+  const footprint = createOfficialModelBaseFootprintV1({ piece: actor, model, dataBundle: state.officialModelBaseGeometryDataBundle });
+  const { nearest } = lungeDistancesToTarget(footprint, lungeTargetBases(state, target));
+  const start = footprint.center, max = domain.constraints.maxDistanceMilliInches;
+  for (const reference of nearest) {
+    const end = reference.footprint.center, length = distance(start,end);
+    if (length <= max) continue;
+    const point = { xMilliInches: Math.round(start.xMilliInches+(end.xMilliInches-start.xMilliInches)*max/length),
+      yMilliInches: Math.round(start.yMilliInches+(end.yMilliInches-start.yMilliInches)*max/length),
+      elevation: 'ground', supportTerrainIds: [] };
+    if (['mid_ground','high_ground'].includes(model.elevation)) continue;
+    try {
+      const { spatialPlan } = instantiateSpatialGeometry(state, domain, {
+        leadingModelId: model.id, path: [point], placements: [],
+      }, true).action;
+      if (Math.abs(spatialPlan.canonicalPath.distanceMilliInches-max) > TOLERANCE) continue;
+      return { sourcePieceId: actor.id, targetPieceId: target.id, referenceModelId: reference.modelId,
+        canonicalParameters: spatialPlan.canonicalParameters, spatialPlanHash: spatialPlan.spatialPlanHash };
+    } catch (error) {
+      if (!/^(SELECTED_SPATIAL_|MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_|FORCE_WALL_)/u.test(error.message)) throw error;
+    }
+  }
+  return null;
+}
+
+export function applyOfficialSeekBloodshedMoveV1(state, resolution, effect) {
+  const route = state.officialReactionFamilySourceBundle?.routes.find(row => row.definitionId === OFFICIAL_SEEK_BLOODSHED_ID);
+  if (!route || effect.definitionId !== route.definitionId || effect.sourceFeatureHash !== route.sourceFeatureHash
+    || resolution.consumedByHost !== true || resolution.triggerKind !== route.triggerKind
+    || resolution.resolutionHash !== hashStarcraftTmgContract(without(resolution, ['resolutionHash']))
+    || !resolution.effects.some(row => isDeepStrictEqual(row,effect))) fail('SEEK_BLOODSHED_RESOLUTION_REQUIRED');
+  const move = effect.seekBloodshedMove;
+  const actor = state.pieces.find(row => row.id === move.sourcePieceId);
+  const target = state.pieces.find(row => row.id === move.targetPieceId);
+  const loss = state.supplyLossLedger?.entries.find(row => row.entryHash === effect.supplyLossEntryHash);
+  if (!loss || loss.unitId !== target?.id || loss.ownerSideKey !== actor?.sideKey || loss.currentSupplyAfter !== target.currentSupply) {
+    fail('SEEK_BLOODSHED_SUPPLY_LOSS_STALE');
+  }
+  const current = prepareOfficialSeekBloodshedMoveV1(state, actor, target);
+  if (!current || !isDeepStrictEqual(current,move)) fail('SEEK_BLOODSHED_MOVE_STALE');
+  const domain = domainFor(state, actor.sideKey, actor, 'move', {
+    profile: routeProfile(state,actor), engagement: engagementSnapshot(state,actor),
+  });
+  const action = instantiateSpatialGeometry(state, domain, current.canonicalParameters, true).action;
+  const authorization = { triggerHash: resolution.triggerHash, sourceDefinitionId: route.definitionId,
+    supplyLossEntryHash: effect.supplyLossEntryHash, referenceModelId: move.referenceModelId, targetPieceId: target.id };
+  return commitSpatialMovement(state, action, {}, null, authorization);
+}
+
 export function applyOfficialSelectedRosterSpatialActionV1(
   stateInput, actionInput, options = {},
 ) {
@@ -2955,11 +3014,12 @@ export function applyOfficialSelectedRosterSpatialActionV1(
     ?applyOfficialDisengageRemovalV1(stateInput,actionInput,options):commitSpatialMovement(stateInput, actionInput, options);
 }
 
-function commitSpatialMovement(stateInput, actionInput, options, lungeAuthorization = null) {
+function commitSpatialMovement(stateInput, actionInput, options, lungeAuthorization = null, seekBloodshedAuthorization = null) {
   const state = clone(stateInput);
   const piece = state.pieces.find((entry) => entry.id === actionInput.pieceId);
   const events = [];
-  if (!lungeAuthorization) consumeOfficialCharacteristicActivationStartV1(state, piece, events);
+  const reactionMove = lungeAuthorization || seekBloodshedAuthorization;
+  if (!reactionMove) consumeOfficialCharacteristicActivationStartV1(state, piece, events);
   const positions = new Map(actionInput.spatialPlan.finalModelPositions.map((entry) => (
     [entry.modelId, entry]
   )));
@@ -2982,7 +3042,7 @@ function commitSpatialMovement(stateInput, actionInput, options, lungeAuthorizat
   if (actionInput.actionType === "deploy") piece.deploymentStatus = "deployed";
   piece.statuses = (piece.statuses || []).filter((status) => status !== "stationary");
   const activationPhase = actionInput.actionType === "run" ? "assault" : "movement";
-  if (!lungeAuthorization) {
+  if (!reactionMove) {
     piece.activatedPhases = { movement: false, assault: false, combat: false,
       ...(piece.activatedPhases || {}), [activationPhase]: true };
   }
@@ -3053,6 +3113,7 @@ function commitSpatialMovement(stateInput, actionInput, options, lungeAuthorizat
     movementActivated: piece.activatedPhases.movement === true,
     assaultActivated: piece.activatedPhases.assault === true,
     ...(lungeAuthorization ? { lungeAuthorization } : {}),
+    ...(seekBloodshedAuthorization ? { seekBloodshedAuthorization } : {}),
     rulesTruth: "official_selected_roster_spatial_transition",
     trainingTruth: false,
   };
@@ -3069,8 +3130,8 @@ function commitSpatialMovement(stateInput, actionInput, options, lungeAuthorizat
   state.log = Array.isArray(state.log) ? state.log : [];
   state.log.push({ id: `log-${state.log.length + 1}`, round: Number(state.round),
     phase: state.phase, action: clone(actionInput), events: clone(events) });
-  if (lungeAuthorization) {
-    consumeOfficialActionPerformedStatusesV1(state, piece.id, 'lunge_move_completed');
+  if (reactionMove) {
+    consumeOfficialActionPerformedStatusesV1(state, piece.id, lungeAuthorization ? 'lunge_move_completed' : 'seek_bloodshed_move_completed');
     applyOfficialAfterActionCharacteristicPassivesV1(state, piece.id);
   } else if (pylonDeploy) {
     if (state.officialUnitLifecycleFamilySourceBundle?.definitionIds.includes(OFFICIAL_PYLON_WARP_IN_DEFINITION_ID)) {

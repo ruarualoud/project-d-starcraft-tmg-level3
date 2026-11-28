@@ -14,6 +14,8 @@ import { projectOfficialDeploymentSupplyV1 } from '../rule-atoms/official-deploy
 import { listOfficialExhaustedTacticalCardIdsV1 } from './official-ranged-card-refresh-runtime-v1.mjs';
 import { listOfficialPhaseActivationUnitIdsV1 } from '../rule-atoms/official-phase-activation-availability-v1.mjs';
 import { compileOfficialScarabDetonationSpecV1 } from './official-scarab-detonation-v1.mjs';
+import { compileOfficialBloodshardBlinkSpecV1, expireOfficialBloodshardBlinkV1, projectOfficialBloodshardBlinkRateV1 }
+  from './official-slayer-bloodshard-v1.mjs';
 import { OFFICIAL_KHALAS_GIFT_DEFINITION_ID, grantOfficialKhalasGiftV1, expireOfficialKhalasGiftV1 } from './official-khalas-gift-v1.mjs';
 import { quoteOfficialUnitAbilityModifiersV1, consumeOfficialUnitAbilityModifiersV1 } from './official-unit-ability-payment-modifiers-v1.mjs';
 import { OFFICIAL_OUR_MINDS_AS_ONE_DEFINITION_ID, expireOfficialOurMindsFirstAbilityV1 } from './official-our-minds-as-one-v1.mjs';
@@ -164,6 +166,7 @@ const QUERY_EFFECTS = new Set([
   'ranged_card_refresh',
   'supply_loss_card_refresh',
   'scarab_triggered_melee',
+  'bloodshard_blink_target',
   "cannot_gain_burrowed", "charge_roll_advantage", "coherency_projection", "raptor_terrain_permission",
   "detection_aura", "evade_eligibility", "first_armour_tough",
   "hit_points_modifier", "indomitable", "passive_weapon_keyword",
@@ -338,7 +341,8 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
   const text = definition.sourceText;
   const restrictionSpec = compileOfficialInfestationRestrictionSpecV1(definition) || compileOfficialUniversalCarrierSpecV1(definition)
     || compileOfficialStukovInfestationSpecV1(definition) || compileOfficialInfestedInfantrySpecV1(definition)
-    || compileOfficialTalDarimThresholdSpecV1(definition) || compileOfficialScarabDetonationSpecV1(definition);
+    || compileOfficialTalDarimThresholdSpecV1(definition) || compileOfficialScarabDetonationSpecV1(definition)
+    || compileOfficialBloodshardBlinkSpecV1(definition);
   if (restrictionSpec) return seal(baseSpec(definition, restrictionSpec), 'routeHash');
   let spec = null;
   if (definition.definitionId === OFFICIAL_RAVEN_ANTI_ARMOUR_MISSILE_DEFINITION_ID
@@ -2840,7 +2844,7 @@ export function projectOfficialCharacteristicStatusFamilyModifiersV1(
     rangeModifier: Math.min(0, ...optical.map((entry) => Number(entry.modifier || 0)))
       + Math.max(0, ...firstWeapon.filter((entry) => entry.keyword === "buff_range")
         .map((entry) => Number(entry.value || 0))),
-    rateOfAttackModifier: Math.max(0, ...effects.filter((entry) => (
+    rateOfAttackModifier: Math.max(projectOfficialBloodshardBlinkRateV1(state, piece, context.targetPieceId), ...effects.filter((entry) => (
       entry.effectKind === "weapon_characteristic_buff"
         && weaponMatches(entry.weaponScope, weaponName))).map((entry) => Number(entry.modifier || 0))),
     hitPointsModifier: Math.max(0, ...hitPointRoutesForPiece(bundle, state, piece)
@@ -2997,7 +3001,7 @@ function lifecycle(bundle, stateInput, request = {}) {
   const state = clone(stateInput);
   const events = [...cleanupOfficialCharacteristicAreaEffectsV1(bundle, state, eventKind),
     ...expireOfficialForceWallsV1(state, eventKind), ...expireOfficialExecutorsWillV1(state, eventKind),
-    ...expireOfficialKhalasGiftV1(state, eventKind)];
+    ...expireOfficialKhalasGiftV1(state, eventKind), ...expireOfficialBloodshardBlinkV1(state, eventKind)];
   expireOfficialOurMindsFirstAbilityV1(state, eventKind);
   if (eventKind === "activation_start") {
     const piece = state.pieces.find(entry => entry.id === request.pieceId);

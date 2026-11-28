@@ -3,6 +3,7 @@ import { resolveOfficialArmourRollActivationIdV1 } from '../rule-atoms/official-
 import { evaluateOfficialWithinWhollyWithinV1 } from '../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
 import { consumeOfficialReactionFamilyResolutionV1, createOfficialReactionWindowOpportunityBatchV1,
   openOfficialReactionFamilyWindowV1 } from './official-reaction-family-adapter-v1.mjs';
+import { applyOfficialSeekBloodshedMoveV1, prepareOfficialSeekBloodshedMoveV1 } from './official-selected-roster-spatial-action-runtime-v1.mjs';
 
 const key = 'officialFriendlySupplyLossReactions';
 const triggerKind = 'friendly_supply_reduced';
@@ -28,8 +29,10 @@ function activationContext(before, after, action) {
 
 export function createOfficialFriendlySupplyLossReactionRuntimeV1({ reactionBundle }) {
   const sources = reactionBundle.routes.filter(route => route.triggerKind === triggerKind);
-  if (sources.length !== 1) throw Error('FRIENDLY_SUPPLY_LOSS_REACTION_SOURCE_REQUIRED');
+  if (!sources.length) throw Error('FRIENDLY_SUPPLY_LOSS_REACTION_SOURCE_REQUIRED');
   const [route] = sources;
+  const sourceRouteHash = sources.length === 1 ? route.routeHash : hash(sources.map(row => row.routeHash));
+  const seek = sources.some(row => row.effectKind === 'move_after_friendly_supply_loss');
 
   function pending(state) {
     const saved = state[key];
@@ -40,7 +43,7 @@ export function createOfficialFriendlySupplyLossReactionRuntimeV1({ reactionBund
     }
     const { parentHash, ...body } = saved;
     if (saved.round !== Number(state.round) || saved.phase !== state.phase
-      || saved.sourceRouteHash !== route.routeHash || hash(body) !== parentHash
+      || saved.sourceRouteHash !== sourceRouteHash || hash(body) !== parentHash
       || (window?.triggerKind === triggerKind && saved.triggerHash !== window.triggerHash)) {
       throw Error('FRIENDLY_SUPPLY_LOSS_REACTION_PARENT_INVALID');
     }
@@ -50,8 +53,10 @@ export function createOfficialFriendlySupplyLossReactionRuntimeV1({ reactionBund
   function collectWitnesses(before, after, entries) {
     const byId = new Map(before.pieces.map(piece => [piece.id, piece]));
     const settled = new Map(after.pieces.map(piece => [piece.id, piece]));
-    const responders = after.pieces.filter(piece => activeUnit(piece) && piece.officialUnitRecordKey === route.recordKey);
+    const responders = after.pieces.filter(piece => activeUnit(piece)
+      && sources.some(row => row.recordKey === piece.officialUnitRecordKey));
     return responders.flatMap(source => {
+      const definition = sources.find(row => row.recordKey === source.officialUnitRecordKey);
       const losses = entries.flatMap(entry => {
         if (entry.ownerSideKey !== source.sideKey || entry.unitId === source.id) return [];
         const was = byId.get(entry.unitId);
@@ -65,7 +70,12 @@ export function createOfficialFriendlySupplyLossReactionRuntimeV1({ reactionBund
           .some(model => evaluateOfficialWithinWhollyWithinV1({ state: measurementState,
             dataBundle: after.officialModelBaseGeometryDataBundle,
             source: { kind: 'model', unitId: source.id, modelId: model.id }, targetUnitId: now.id,
-            rangeMilliInches: route.friendlySupplyLossRangeMilliInches }).unitWithin);
+            rangeMilliInches: definition.friendlySupplyLossRangeMilliInches }).unitWithin);
+        if (inRange && definition.effectKind === 'move_after_friendly_supply_loss') {
+          const move = prepareOfficialSeekBloodshedMoveV1(after, source, now);
+          return move ? [{ unitId: now.id, currentSupplyBefore: entry.currentSupplyBefore,
+            currentSupplyAfter: entry.currentSupplyAfter, entryHash: entry.entryHash, seekMove: move }] : [];
+        }
         return inRange ? [{ unitId: now.id, currentSupplyBefore: entry.currentSupplyBefore,
           currentSupplyAfter: entry.currentSupplyAfter, entryHash: entry.entryHash }] : [];
       });
@@ -82,12 +92,13 @@ export function createOfficialFriendlySupplyLossReactionRuntimeV1({ reactionBund
     if (!saved || saved.triggerHash || result.state.pendingOfficialReactionWindow) return result;
     const state = structuredClone(result.state);
     const [input, ...rest] = saved.queued;
-    const restParent = { round: saved.round, phase: saved.phase, sourceRouteHash: route.routeHash,
+    const restParent = { round: saved.round, phase: saved.phase, sourceRouteHash,
       triggerHash: null, resumeSideKey: null, queued: rest };
     if (rest.length) storeParent(state, restParent);
     else delete state[key];
     const { activeLegal, defenderLegal } = createOfficialReactionWindowOpportunityBatchV1({ state, bundle: reactionBundle }).projectWindow(input);
-    if (![activeLegal, defenderLegal].some(menu => menu.parameterDomains.some(domain => domain.definitionId === route.definitionId))) {
+    if (![activeLegal, defenderLegal].some(menu => menu.parameterDomains.some(domain =>
+      sources.some(row => row.definitionId === domain.definitionId)))) {
       return offerQueued({ ...result, state });
     }
     const opened = openOfficialReactionFamilyWindowV1(reactionBundle, state, input);
@@ -110,7 +121,7 @@ export function createOfficialFriendlySupplyLossReactionRuntimeV1({ reactionBund
     const state = structuredClone(after);
     const input = { triggerKind, ...activationContext(before, after, action), phase: state.phase,
       sourceActionHash: action.sourceActionHash, context: { eligibleSources } };
-    storeParent(state, { round: Number(state.round), phase: state.phase, sourceRouteHash: route.routeHash,
+    storeParent(state, { round: Number(state.round), phase: state.phase, sourceRouteHash,
       triggerHash: saved?.triggerHash || null, resumeSideKey: saved?.resumeSideKey || null,
       queued: [...(saved?.queued || []), input] });
     return offerQueued({ ...result, state });
@@ -126,18 +137,28 @@ export function createOfficialFriendlySupplyLossReactionRuntimeV1({ reactionBund
       return { ...result, state };
     }
     const consumed = consumeOfficialReactionFamilyResolutionV1(result.state, saved.triggerHash);
-    const state = structuredClone(consumed.state);
+    let state = structuredClone(consumed.state);
     state.activeSideKey = saved.resumeSideKey;
+    const events = [...result.events];
+    if (seek) {
+      const resolution = state.officialReactionResolutionHistory.find(row => row.triggerHash === saved.triggerHash);
+      for (const effect of resolution.effects.filter(row => row.seekBloodshedMove)) {
+        const moved = applyOfficialSeekBloodshedMoveV1(state, resolution, effect);
+        state = structuredClone(moved.state);
+        events.push(...moved.events);
+      }
+    }
     if (!saved.queued.length) delete state[key];
-    else storeParent(state, { round: saved.round, phase: saved.phase, sourceRouteHash: route.routeHash,
+    else storeParent(state, { round: saved.round, phase: saved.phase, sourceRouteHash,
       triggerHash: null, resumeSideKey: null, queued: saved.queued });
-    return offerQueued({ ...result, state });
+    return offerQueued({ ...result, state, events });
   }
 
   return Object.freeze({ pending, afterTransition, complete,
     ownsWindow: state => Boolean(pending(state)?.triggerHash),
-    descriptor: Object.freeze({ runtimeId: 'starcraft-tmg-friendly-supply-loss-reaction-v1', runtimeVersion: '1.0.0',
-      ruleAtomId: atomId, definitionId: route.definitionId, sourceRouteHash: route.routeHash,
+    descriptor: Object.freeze({ runtimeId: 'starcraft-tmg-friendly-supply-loss-reaction-v1', runtimeVersion: seek ? '1.1.0' : '1.0.0',
+      ruleAtomId: atomId, definitionId: route.definitionId, sourceRouteHash,
+      ...(seek ? { definitionIds: sources.map(row => row.definitionId), seekBloodshedScope: 'single_model_straight_full_speed' } : {}),
       triggerKind, triggerAuthority: 'committed_current_supply_loss_ledger',
       trainingTruth: false }) });
 }

@@ -1,0 +1,34 @@
+{
+  "schema": "starcraft_tmg_wave4_slayer_seek_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+  "results": [
+    {
+      "id": "use",
+      "roomId": "wave4-slayer-seek-use",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-Ju75Pg/use",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "movedInches": 8,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "d01da7f714fd70effaf93b5fb898cd0eeec7c3c6f7f26ec45d9f48af46662de8"
+    },
+    {
+      "id": "decline",
+      "roomId": "wave4-slayer-seek-decline",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-Ju75Pg/decline",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "movedInches": 0,
+      "psionicEnergyPaid": 0,
+      "readOnlyColdReplay": true,
+      "stateHash": "ec82b6b479a5d9209d5021ba4a7d1ee323b85784556f0b9716d4492e2eb507e8"
+    }
+  ],
+  "noLossRooms": [],
+  "singleModelStraightFullSpeedOnly": true,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}
