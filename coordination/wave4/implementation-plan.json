@@ -145,7 +145,8 @@
         "docs/development/wave4/evidence/pvp-engineering-web-manual.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-round.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-combat.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-ability-openings.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-ability-openings.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-match.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -233,8 +234,8 @@
   },
   "next": [
     "补 Slayer 多模型、绕障、其余 PLACE 宿主与 Web 表单。",
-    "新工程房已组合 Scarab 和 Slayer 的原生已验配置，继续两规模 Web 终局与新能力浏览器操作。",
+    "原规则配置两规模 Web 实战及终局双席恢复已验；继续新工程配置实际能力的浏览器验收。",
     "继续正式几何、Firebat 模板与媒体准入。"
   ],
-  "updatedAt": "2026-11-28T17:17:56.986Z"
+  "updatedAt": "2026-11-28T17:53:57.547Z"
 }

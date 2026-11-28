@@ -33,10 +33,16 @@
 
 两间工程房已继续完成 Move、真实攻击与第二轮任务计分，进入第三轮。500 分 Slayer 的 Particle Disruptors 移除一个 Firebat 模型，Firebat 随后完成 Perdition Flamethrower 攻击。2000 分 Infested Marine 的 Infested C-14 Rifle 完成攻击结算。检查点分别在第 52 和 54 个签名动作，两房当时的比分均为 0–0。结算沿用各房首次开局时冻结的能力配置。
 
-两席在桌面和手机布局恢复各自身份。后续动作由浏览器测试经对应席位的 Web API 提交，每步走预览、显式确认、控制租约和签名结算。运行 `--combat-checkpoint` 可只读核对已签名攻击，运行 `--continue-match` 可从原签名进度推至终局。当前检查点未到终局，Firebat 的模板估算与正式几何继续待核。[双席实战检查点](evidence/pvp-engineering-web-combat.public.json)
+两席在桌面和手机布局恢复各自身份。后续动作由浏览器测试经对应席位的 Web API 提交，每步走预览、显式确认、控制租约和签名结算。运行 `--combat-checkpoint` 可只读核对已签名攻击，运行 `--continue-match` 可从原签名进度推至终局。第三轮检查点保留用于复核。Firebat 的模板估算与正式几何继续待核。[双席实战检查点](evidence/pvp-engineering-web-combat.public.json)
+
+## 原配置两场终局
+
+两间工程房均从第四轮服务重启后恢复，按原冻结配置继续执行到第五轮任务终局。每场共 97 个签名动作，包含 3 次实际攻击。500 分玩家一以 1–0 获胜，实际移除 4 个 Firebat 模型。2000 分玩家二以 2–0 获胜，Infested Marine 最后一次攻击实际移除 Reaver。两席分别重连，并通过终局状态哈希和原生重放核对。该回执对应各房首次开局时冻结的能力配置。[双席终局回执](evidence/pvp-engineering-web-match.public.json)
 
 ## 新工程房的能力配置
 
 工程服务可用 `--verified-abilities` 创建带已验能力的新房。500 分从同一候选读取 Slayer 的 Bloodshard Blink 和 Seek Bloodshed，适用范围仍是单模型。2000 分绑定三种 Scarab 的召唤、武器、两类强制触发和 Timed Life，并使用所选任务的 Supply 原始记录。已有房间按各自的建房记录恢复规则配置。
+
+服务开启新房配置后，可用 `--continue-match --original-rooms` 续验已签名的原配置房间。上文两间房均已在第四轮重启后恢复，继续签名原生动作。
 
 原生工厂测试 `node scripts/verify-wave4-pvp-engineering-openings.mjs --signed --verified-abilities` 已通过两种规模。两房各 5 个签名动作并独立冷重放。新配置的浏览器实战仍待验。[新配置开局回执](evidence/pvp-engineering-ability-openings.public.json)

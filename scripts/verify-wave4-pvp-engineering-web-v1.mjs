@@ -24,13 +24,16 @@ const continueRound=process.argv.includes('--continue-round');
 const manualOnly=process.argv.includes('--manual-only');
 const continueMatch=process.argv.includes('--continue-match');
 const combatCheckpoint=process.argv.includes('--combat-checkpoint');
+const originalRooms=process.argv.includes('--original-rooms');
 const onlyScale=process.argv.find(arg=>arg.startsWith('--scale='))?.slice(8);
 assert.ok([continueRound,manualOnly,continueMatch,combatCheckpoint].filter(Boolean).length<=1);
 assert.ok(!onlyScale||continueMatch&&service.setups.some(row=>row.scale===onlyScale));
+assert.ok(!originalRooms||continueMatch||continueRound||combatCheckpoint);
 const browser=combatCheckpoint?null:await chromium.launch({
   headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{}),
 });
-const evidenceBase='pvp-engineering-web'+(service.newRoomAbilityScope?'-abilities':'');
+const abilityScope=originalRooms?undefined:service.newRoomAbilityScope;
+const evidenceBase='pvp-engineering-web'+(abilityScope?'-abilities':'');
 const evidenceDirectory=path.join(root,'docs/development/wave4/evidence');
 const openingEvidence=path.join(evidenceDirectory,evidenceBase+'.public.json');
 const roundEvidence=path.join(evidenceDirectory,evidenceBase+'-round.public.json');
@@ -476,7 +479,7 @@ try{
         const replay=await roomApi(pages[side],seats[side],id,'replay',undefined);
         assert.equal(replay.matchesCurrent,true);
         seats[side]=await reenter(pages[side],seats[side],id);
-        await pages[side].screenshot({path:path.join(directory,setup.scale.toLowerCase()+'-'+side+'.png')});
+        await pages[side].screenshot({path:path.join(directory,'rooms',id,'web-opening-'+side+'.png')});
       }
       results.push({scale:setup.scale,mineralBudget:setup.minerals,roomId:id,deployments,actions,signedActions:final.stateRevision,
         stateHash:final.envelope.stateHash,nativePreviewReadOnly:true,twoWebSeatsVerified:true,localBuilderImports:2,
@@ -492,6 +495,6 @@ const suffix=continueMatch?'-match':combatCheckpoint?'-combat':continueRound?'-r
 await atomicWrite(report,JSON.stringify({
   schema:'starcraft_tmg_wave4_pvp_engineering_web'+suffix.replace('-','_')+'_v1',
   status:combatCheckpoint?'verified_signed_combat_checkpoint':'passed_scoped_web',sourceHash:service.sourceHash,
-  directoryRef:path.relative(root,directory),...(service.newRoomAbilityScope?{abilityScope:service.newRoomAbilityScope}:{}),
+  directoryRef:path.relative(root,directory),...(abilityScope?{abilityScope}:{}),
   results,sourceHeldDefinitions:39,fullMatchAdmission:false,wave3PlayerRoomsTouched:false,modelCalls:0,
 },null,2)+'\n');
