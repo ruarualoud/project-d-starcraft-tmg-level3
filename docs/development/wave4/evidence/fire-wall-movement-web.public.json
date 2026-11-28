@@ -1,0 +1,46 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "latestBundleReadOnlyReentry": true,
+  "newSignedActions": 0,
+  "runRef": "build/wave4-web/firebat/web-fire-wall-movement",
+  "results": [
+    {
+      "kind": "fire-wall-movement",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-endpoint-fire-wall-movement-POg6k2",
+      "sourceStateHash": "f05b5c475768cbadf94f78dfbe358260f4eb695becb2a706927864aaa46426dc",
+      "sourcePrefixReceipts": 7,
+      "trace": [
+        {
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "39a39ae1b745d35105e1924655ec1829d2ff6e091753678a23feeeee259f4478",
+          "restoredFromSignedJournal": true
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "defenderCasualtyFormVerified": true,
+      "movementResumedAfterDamage": true,
+      "declaredMotionRevision": 5,
+      "movementActionType": "move"
+    }
+  ],
+  "signedActions": 1,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

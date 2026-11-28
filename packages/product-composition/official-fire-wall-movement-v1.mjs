@@ -1,0 +1,151 @@
+import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
+import { isDeepStrictEqual } from 'node:util';
+import { verifyOfficialBattlefieldTokenV1 } from '../rule-atoms/official-battlefield-token-marker-rules-kernel-v1.mjs';
+import {
+  createOfficialBattlefieldTokenPhysicalFootprintV1, createOfficialModelBaseFootprintV1,
+  evaluateOfficialPhysicalFootprintRelationV1, evaluateOfficialSweptPhysicalFootprintCollisionV1,
+} from '../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
+import { removeOfficialBattlefieldAssetV1 } from './official-battlefield-asset-family-adapter-v1.mjs';
+import { createOfficialFireWallPlacementProfileV1 } from './official-firebat-fire-wall-v1.mjs';
+
+const pendingKey = 'pendingOfficialFireWallMovement';
+const seal = (body, key) => ({ ...body, [key]: hash(body) });
+const without = (value, key) => Object.fromEntries(Object.entries(value).filter(([field]) => field !== key));
+const motionTypes = ['move', 'run'];
+const activeModel = model => model.isOnField !== false && !model.isDestroyed;
+
+function triggeredWalls(state, actor, plan, route) {
+  const tokens = (state.board.tokens || []).filter(token => token.tokenKind === route.tokenKind);
+  if (!tokens.length) return [];
+  const profile = createOfficialFireWallPlacementProfileV1(state, route);
+  const modelById = new Map(actor.models.map(model => [model.id, model]));
+  const footprintAt = ({ modelId, ...position }) => createOfficialModelBaseFootprintV1({
+    piece: actor, model: modelById.get(modelId), position, dataBundle: state.officialModelBaseGeometryDataBundle,
+  });
+  const destinations = plan.finalModelPositions.map(footprintAt);
+  const leadingPath = plan.canonicalPath.points.map(point =>
+    footprintAt({ modelId: plan.leadingModelId, ...point }));
+  return tokens.flatMap(token => {
+    verifyOfficialBattlefieldTokenV1(token, state.officialBattlefieldTokenMarkerRegistry);
+    const binding = state.officialBattlefieldAssetBindings?.find(row => row.assetId === token.tokenId);
+    if (!binding || binding.consumed !== false || binding.bindingHash !== hash(without(binding, 'bindingHash'))
+      || binding.assetHash !== token.tokenHash || binding.sourceDefinitionId !== route.definitionId
+      || binding.sourceFeatureHash !== route.sourceFeatureHash || binding.sourcePieceId !== token.createdByPieceId
+      || binding.assetKind !== route.tokenKind || token.baseShape !== profile.baseShape
+      || token.baseWidthMm !== profile.baseWidthMm || token.baseDepthMm !== profile.baseDepthMm) {
+      throw Error('FIRE_WALL_MOVEMENT_TOKEN_BINDING_INVALID');
+    }
+    const blocker = createOfficialBattlefieldTokenPhysicalFootprintV1(token);
+    const segment = leadingPath.findIndex((from, index) => leadingPath[index + 1]
+      && evaluateOfficialSweptPhysicalFootprintCollisionV1({ movingStart: from,
+        movingEnd: leadingPath[index + 1], blocker }).collides);
+    const endpointModelIds = destinations.filter(left =>
+      evaluateOfficialPhysicalFootprintRelationV1({ left, right: blocker }).minimumSeparationMilliInches
+        <= route.endpointRangeMilliInches).map(base => base.objectId);
+    if (segment < 0 && !endpointModelIds.length) return [];
+    return [{ token, binding, segment, endpointModelIds }];
+  });
+}
+
+export function createOfficialFireWallMovementRuntimeV1(route) {
+  const descriptor = { sourceRouteHash: route.routeHash, motionTypes,
+    damageBeforeMovement: true, endpointRangeMilliInches: route.endpointRangeMilliInches };
+  function pending(state) {
+    const parent = state[pendingKey];
+    if (parent && (parent.movementHash !== hash(without(parent, 'movementHash'))
+      || parent.round !== Number(state.round) || parent.phase !== state.phase || parent.routeHash !== route.routeHash
+      || !['damage', 'replan'].includes(parent.stage))) throw Error('FIRE_WALL_MOVEMENT_PARENT_INVALID');
+    return parent;
+  }
+  function matchesMovement(action, parent) {
+    return action.sourceRuntimeKind === 'spatial' && action.actionType === parent.action.actionType
+      && action.pieceId === parent.action.pieceId && action.sideKey === parent.action.sideKey;
+  }
+  function acceptsReplan(action, parent) {
+    return parent?.stage === 'replan' && matchesMovement(action, parent);
+  }
+  function inspectMotion(state, action, kind) {
+    if (kind !== 'spatial' || !motionTypes.includes(action.actionType)) return null;
+    const actor = state.pieces.find(piece => piece.id === action.pieceId);
+    const triggers = triggeredWalls(state, actor, action.spatialPlan, route);
+    if (!triggers.length) return null;
+    if (triggers.length !== 1) throw Error('FIRE_WALL_SIMULTANEOUS_ORDER_NOT_ADMITTED');
+    const [{ token, binding, segment, endpointModelIds }] = triggers;
+    return { tokenId: token.tokenId, sourcePieceId: binding.sourcePieceId, sourceSideKey: binding.sideKey,
+      leadingPathSegment: segment < 0 ? null : segment, endpointModelIds,
+      hits: route.automaticHits, damagePerHit: route.damagePerHit };
+  }
+  function open(state, action) {
+    const threat = inspectMotion(state, action.sourceAction, action.sourceRuntimeKind);
+    if (!isDeepStrictEqual(threat ?? undefined, action.fireWallThreat)) throw Error('FIRE_WALL_MOVEMENT_THREAT_STALE');
+    if (!threat) return null;
+    const movement = action.sourceAction.spatialPlan;
+    const next = structuredClone(state);
+    removeOfficialBattlefieldAssetV1(next, threat.tokenId);
+    const parent = seal({ round: Number(state.round), phase: state.phase, stage: 'damage',
+      routeHash: route.routeHash, action: structuredClone(action), tokenId: threat.tokenId,
+      sourcePieceId: threat.sourcePieceId, sourceSideKey: threat.sourceSideKey, trainingTruth: false }, 'movementHash');
+    next[pendingKey] = parent;
+    next.pendingOfficialAutomaticHits = seal({ schema: 'starcraft_tmg_automatic_hits_source_checkpoint_v1',
+      round: parent.round, phase: parent.phase, sideKey: action.sideKey, sourceSideKey: threat.sourceSideKey,
+      pieceId: threat.sourcePieceId, definitionId: route.definitionId, sourceFeatureHash: route.sourceFeatureHash,
+      sourceRouteHash: route.routeHash, sourcePlanHash: parent.movementHash, abilityName: 'Fire Wall',
+      automaticHits: { targetUnitIds: [action.pieceId], hits: route.automaticHits, damagePerHit: route.damagePerHit },
+      stage: 'ready', trainingTruth: false }, 'parentHash');
+    const events = [{ type: 'fire_wall_triggered_before_movement', tokenId: threat.tokenId, pieceId: action.pieceId,
+      movementHash: parent.movementHash, spatialPlanHash: movement.spatialPlanHash,
+      leadingPathSegment: threat.leadingPathSegment, endpointModelIds: threat.endpointModelIds, trainingTruth: false }];
+    next.log.push({ id: 'log-' + (next.log.length + 1), round: state.round, phase: state.phase, action, events });
+    return { ok: true, state: next, action, events };
+  }
+  const sourceAuthority = Object.freeze({
+    schema: 'starcraft_tmg_automatic_hits_source_authority_v1',
+    sourceBundleHash: route.routeHash, reactionTiming: 'in_activation',
+    owns: parent => parent?.definitionId === route.definitionId,
+    damageSourceSideKeyFor: parent => parent.sourceSideKey,
+    validate(state, hits) {
+      const parent = pending(state);
+      return parent?.stage === 'damage' && hits.sourcePlanHash === parent.movementHash
+        && hits.sourceRouteHash === route.routeHash && hits.sourceFeatureHash === route.sourceFeatureHash
+        && hits.pieceId === parent.sourcePieceId && hits.sourceSideKey === parent.sourceSideKey
+        && hits.sideKey === parent.action.sideKey && hits.automaticHits?.hits === route.automaticHits
+        && hits.automaticHits?.damagePerHit === route.damagePerHit && hits.automaticHits?.targetUnitIds?.length === 1
+        && hits.automaticHits.targetUnitIds[0] === parent.action.pieceId
+        && !state.board.tokens.some(token => token.tokenId === parent.tokenId)
+        && state.officialBattlefieldAssetBindings.some(binding => binding.assetId === parent.tokenId && binding.consumed);
+    },
+  });
+  function release(state) {
+    const next = { ...state };
+    delete next[pendingKey];
+    return next;
+  }
+  function afterHits(result, resume, finishDestroyed) {
+    const parent = pending(result.state);
+    if (parent?.stage !== 'damage' || !result.events.some(event =>
+      event.type === 'automatic_hits_complete' && event.sourcePlanHash === parent.movementHash)) return result;
+    const state = release(result.state);
+    const actor = state.pieces.find(piece => piece.id === parent.action.pieceId);
+    const survivors = new Set(actor.models.filter(activeModel).map(model => model.id));
+    if (actor.isDestroyed || !survivors.size) return finishDestroyed(result, state, parent, actor);
+    const original = parent.action.sourceAction.spatialPlan.canonicalParameters;
+    if (survivors.has(original.leadingModelId)) {
+      const resumed = resume(state, parent.action, { ...original,
+        placements: original.placements.filter(position => survivors.has(position.modelId)) });
+      if (resumed) {
+        const event = { type: 'fire_wall_movement_resumed', movementHash: parent.movementHash,
+          pieceId: actor.id, trainingTruth: false };
+        const next = structuredClone(resumed.state);
+        next.log.at(-1).events.push(event);
+        return { ...result, state: next, events: [...result.events, ...resumed.events, event] };
+      }
+    }
+    state[pendingKey] = seal({ ...without(parent, 'movementHash'), stage: 'replan' }, 'movementHash');
+    const event = { type: 'fire_wall_movement_replan_required', movementHash: state[pendingKey].movementHash,
+      pieceId: actor.id, trainingTruth: false };
+    state.log = structuredClone(state.log);
+    state.log.at(-1).events.push(event);
+    return { ...result, state, events: [...result.events, event] };
+  }
+  return Object.freeze({ descriptor, pending, sourceAuthority, inspectMotion, open, afterHits, acceptsReplan, release });
+}

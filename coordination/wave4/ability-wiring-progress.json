@@ -5722,11 +5722,11 @@
       "sourceFeatureHash": "0d611b3cb9d3daa62e71b4143a3de00c82ae73be6d2d59691b2acea9e4095ebb",
       "classification": "new_semantics",
       "requiredAtomId": "rule-atom:wave4/pre-movement-fire-wall@1",
-      "verifiedScope": "paid_fire_wall_set_and_public_token_shape",
+      "verifiedScope": "paid_fire_wall_set_and_pre_move_run_hits_with_movement_resume",
       "sourceCompiled": true,
       "nativeChoiceAndSettlementVerified": true,
       "readOnlyColdReplay": true,
-      "webVerificationScope": "390px_native_form_and_two_seat_token_recovery_replay",
+      "webVerificationScope": "390px_set_and_defender_casualty_forms_dual_seat_map_recovery_replay",
       "consumerRefs": [
         {
           "file": "packages/product-composition/official-firebat-fire-wall-v1.mjs",
@@ -5747,16 +5747,26 @@
         {
           "file": "packages/rule-atoms/official-battlefield-token-marker-rules-kernel-v1.mjs",
           "exportName": "createOfficialBattlefieldTokenV1"
+        },
+        {
+          "file": "packages/product-composition/official-fire-wall-movement-v1.mjs",
+          "exportName": "createOfficialFireWallMovementRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-automatic-hits-runtime-v1.mjs",
+          "exportName": "createOfficialAutomaticHitsRuntimeV1"
         }
       ],
       "evidenceRefs": [
         "docs/development/wave4/evidence/fire-wall-placement.public.json",
-        "docs/development/wave4/evidence/fire-wall-placement-web.public.json"
+        "docs/development/wave4/evidence/fire-wall-placement-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-movement.public.json",
+        "docs/development/wave4/evidence/fire-wall-movement-web.public.json"
       ],
       "remaining": [
-        "trigger_matching_and_pre_action_token_removal",
-        "automatic_hits_and_movement_resume",
-        "charge_impact_suppression"
+        "deploy_charge_disengage_close_ranks_set_triggers",
+        "charge_impact_suppression",
+        "simultaneous_fire_walls"
       ],
       "allConsumersVerified": false,
       "fullAtomAdmission": false,

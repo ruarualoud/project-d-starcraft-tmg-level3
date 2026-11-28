@@ -9,7 +9,7 @@
 | `flame-strike-combat-phase@1` | 数值／武器数据 | 实际近战、敌方反击、伤亡及激活收尾；有／无 Stimpack 两房 |
 | `fire-it-up-assault-phase@1` | 新语义，未完整接线 | 精确来源与逐模型选择组件；尚无 FT 攻击消费者证明 |
 | `need-a-light-combat-phase@1` | 同一新语义的第二消费者 | Builder 真正购买／未购买的选择边界；尚无 FT 近战后继证明 |
-| `incinerator-gauntlets-movement-phase@1` | 新语义，部分接线 | Fire Wall 的付费摆放已签名，移动前 HITS 与原行动恢复待接 |
+| `incinerator-gauntlets-movement-phase@1` | 新语义，部分接线 | 已验付费摆放、Move／Run 前 HITS 与行动恢复，其他触发入口和冲锋 IMPACT 待接 |
 
 `Stimpack` 原通用编译器会把 Firebat 的远程武器误归为 C-14 Rifle。本批按精确 ID、正文、时点和 CP 费用单独绑定 Perdition Flamethrower，仍复用既有付款、非致命伤害、武器修正和清理消费者。没有新增完整游戏原子。
 
@@ -27,6 +27,16 @@
 
 购买升级的 Firebat 在 Movement 支付 1 CP，于底座边缘 4 英寸内的空位设置一枚 Fire Wall。原生预览拒绝占位、超距、越界和无付款，错误席位与未购买升级的军表均无该动作。同回合不能重复设置。两个工程房共五个签名动作，通过独立冷重放。40 × 100 mm 来自冻结商品资料，工程轮廓采用商品图支持的椭圆近似。[原生摆放回执](evidence/fire-wall-placement.public.json)
 
-手机席位从两条签名开局进入 Web 专项房，填写费用、坐标和朝向，再预览、确认并应用。桌面与手机分别重连，原生火墙轮廓可见，双方重放一致。验收包含一笔 Web 摆放签名和一次只读复验。触发前移除火墙、HITS 5 (1)、原行动恢复及冲锋禁止 IMPACT 仍待接线。喷火模板的 190 × 60 mm 另为工程估算。[Web 摆放回执](evidence/fire-wall-placement-web.public.json) [喷火模板量测](firebat-template-geometry.zh-CN.md)
+手机席位从两条签名开局进入 Web 专项房，填写费用、坐标和朝向，再预览、确认并应用。桌面与手机分别重连，原生火墙轮廓可见，双方重放一致。验收包含一笔 Web 摆放签名和一次只读复验。喷火模板的 190 × 60 mm 另为工程估算。[Web 摆放回执](evidence/fire-wall-placement-web.public.json) [喷火模板量测](firebat-template-geometry.zh-CN.md)
 
 旧版 Firebat Stimpack 移动房在单独进程中读取原描述器和 22 条签名动作，重建绑定与末态哈希一致。
+
+## Move 和 Run 的火墙结算
+
+3.262.0 专项配置用原生路径检查领队穿越，以及任何模型的终点与火墙底座的最近距离。当提案触发火墙时，签名状态先移除 token，保留单位原坐标与已选路径，再进入 HITS 5 (1) 护甲和防守方伤亡选择。攻击归属火墙制造方，当前行动席保留后继控制。领队幸存且路径未失效时，原规则器重新校验幸存模型并继续。领队阵亡时，原席位重新选择同单位、同类移动的路径。
+
+三间工程房共 28 个签名动作并冷重放。穿越 Move 造成 4 点伤害并移除领队，由防守方重新规划。仅随队模型到达 1 英寸内的 Move／Run 分别造成 3／4 点伤害，领队幸存并沿原路径继续。原生预览也核对了不触发的合法路径。[原生移动及伤亡回执](evidence/fire-wall-movement.public.json)
+
+Web 专项从七个原生签名动作起步，其中已完成火墙移除、移动暂停和护甲骰。390 px 手机防守席提交一笔有签名的伤亡选择，实际结算伤害并继续原 Move。两席重连和重放一致，之后又在同一个已签名状态完成只读复验。[Web 伤亡与移动恢复回执](evidence/fire-wall-movement-web.public.json)
+
+Deploy、Charge、Disengage、Close Ranks、Set 和同一动作多枚火墙仍待接入。Charge 的伤害前行动保留与禁止 IMPACT 需要在实际成功冲锋上验收。

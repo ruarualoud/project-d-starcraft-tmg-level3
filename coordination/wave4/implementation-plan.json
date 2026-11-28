@@ -137,7 +137,9 @@
         "docs/development/wave4/evidence/scarab-proximity-linked-native.public.json",
         "docs/development/wave4/evidence/scarab-proximity-linked-web.public.json",
         "docs/development/wave4/evidence/fire-wall-placement.public.json",
-        "docs/development/wave4/evidence/fire-wall-placement-web.public.json"
+        "docs/development/wave4/evidence/fire-wall-placement-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-movement.public.json",
+        "docs/development/wave4/evidence/fire-wall-movement-web.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit."
     },
@@ -260,10 +262,10 @@
     "productionPublish": false
   },
   "next": [
-    "接 Fire Wall 的动作触发、移除与原生 HITS，再恢复原行动并处理冲锋 IMPACT。",
+    "接 Fire Wall 的 Charge、Deploy、Disengage、Close Ranks、Set 与多墙触发，实证冲锋完成后不开放 IMPACT。",
     "继续 Slayer 多模型绕障时的领队路线比较、距离下界不可达的队形与友军最后一个模型移除后的定位。",
     "在已验 500／2000 分工程双席终局基础上，继续 Wave4 剩余准入定义、完整发布选择与新军表覆盖。",
     "继续正式几何、Firebat 模板和媒体准入。Firebat 190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-28T20:09:39.756Z"
+  "updatedAt": "2026-11-28T20:27:31.127Z"
 }

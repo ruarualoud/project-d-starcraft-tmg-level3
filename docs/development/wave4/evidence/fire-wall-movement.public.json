@@ -1,0 +1,72 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_movement_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+  "sourceHeldDefinitions": 39,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "results": [
+    {
+      "id": "crossing",
+      "actionType": "move",
+      "roomId": "wave4-fire-wall-crossing-fire-wall-movement-POg6k2",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-movement-POg6k2/crossing",
+      "signedActions": 9,
+      "boundaryRevision": 5,
+      "leadingPathCrossing": true,
+      "endpointModelIds": [
+        "enemy-model-1",
+        "enemy-model-3",
+        "enemy-model-5"
+      ],
+      "nonTriggerPreviewVerified": true,
+      "actualDamage": 4,
+      "movementResumed": true,
+      "originalPathAutoResumed": false,
+      "ownerReplannedAfterCasualties": true,
+      "casualtyModelCount": 2,
+      "coldReplay": true,
+      "stateHash": "7f0df76b46372ff791898f6bc53bd0abb7f1d0067795f8c7942d2318f941ed34"
+    },
+    {
+      "id": "endpoint",
+      "actionType": "move",
+      "roomId": "wave4-fire-wall-endpoint-fire-wall-movement-POg6k2",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-movement-POg6k2/endpoint",
+      "signedActions": 8,
+      "boundaryRevision": 5,
+      "leadingPathCrossing": false,
+      "endpointModelIds": [
+        "enemy-model-5"
+      ],
+      "nonTriggerPreviewVerified": true,
+      "actualDamage": 3,
+      "movementResumed": true,
+      "originalPathAutoResumed": true,
+      "ownerReplannedAfterCasualties": false,
+      "casualtyModelCount": 1,
+      "coldReplay": true,
+      "stateHash": "115c419719d440ecbd2764830b4c5c955508b5be26de829050c6907bfa9081a0"
+    },
+    {
+      "id": "endpoint-run",
+      "actionType": "run",
+      "roomId": "wave4-fire-wall-endpoint-run-fire-wall-movement-POg6k2",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-movement-POg6k2/endpoint-run",
+      "signedActions": 11,
+      "boundaryRevision": 8,
+      "leadingPathCrossing": false,
+      "endpointModelIds": [
+        "enemy-model-5"
+      ],
+      "nonTriggerPreviewVerified": true,
+      "actualDamage": 4,
+      "movementResumed": true,
+      "originalPathAutoResumed": true,
+      "ownerReplannedAfterCasualties": false,
+      "casualtyModelCount": 2,
+      "coldReplay": true,
+      "stateHash": "af2126d4a49594b8bebca64f6ab68fe2cc866f3a1909b63bce2d2b084ec55fa4"
+    }
+  ]
+}

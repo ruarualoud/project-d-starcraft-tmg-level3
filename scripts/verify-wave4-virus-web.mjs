@@ -16,7 +16,7 @@ const service=JSON.parse(await fs.readFile(path.join(directory,'service.private.
 const resumeConfirmed=process.argv.includes('--resume-confirmed');
 const reenterCompleted=process.argv.includes('--reenter-completed');
 const scopedWitnessRooms=service.rooms.length>0&&service.rooms.every(item=>
-  ['slayer-seek','slayer-placement','scarab-proximity','fire-wall-placement'].includes(item.flow));
+  ['slayer-seek','slayer-placement','scarab-proximity','fire-wall-placement','fire-wall-movement'].includes(item.flow));
 if(scopedWitnessRooms)assert.match(service.origin,/^http:\/\/127\.0\.0\.1:\d+$/u);
 else assert.equal(service.origin,'http://127.0.0.1:5484');
 assert.equal(service.liveEnabled,false);
@@ -80,6 +80,7 @@ async function operate(page,item,choice,parameterized) {
     await card.getByRole('button',{name:'设置行动',exact:true}).click();
     const form=page.getByTestId('native-action-form');
     const parameterSchema=choice.sourceDomain?.parameterSchema||choice.parameterSchema;
+    if(item.flow==='fire-wall-movement')await fillWave4NativeFormUiV1(form,choice,item.sourceParameters,before.envelope.state);
     if(isScarabProximityFight(item,choice)
       ||['added-card','added-status-reaction','terran-charge','reaver-siege','tal-darim-variant','slayer-seek','slayer-placement','fire-wall-placement'].includes(item.flow)&&choice.definitionId===item.definitionId){
       const options=item.flow==='slayer-placement'?{optionalFields:['bloodshardTargetUnitId']}:{},
@@ -138,14 +139,14 @@ async function operate(page,item,choice,parameterized) {
       await form.getByText('目标单位',{exact:true}).locator('..').getByRole('button',{name:'creator',exact:true}).click();
     if(item.flow==='tal-darim-overwatch'&&choice.weaponName==='Overcharged Pylon')
       await fillWave4NativeFormUiV1(form,choice,{targetUnitId:'enemy'},before.envelope.state);
-    if(parameterSchema?.required.includes('casualtySelectionHash')){
+    if(item.flow!=='fire-wall-movement'&&parameterSchema?.required.includes('casualtySelectionHash')){
       const readable=form.getByTestId('native-choice-casualtySelectionHash-0');
       if(process.argv.includes('--readable-casualties')){assert.ok(await readable.count());const label=await readable.innerText();assert.match(label,/方案 1.*剩余/);assert.ok(!label.includes(parameterSchema.casualtySelectionHash.enum[0]));
         const dimensions=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));assert.ok(dimensions.scrollWidth<=dimensions.clientWidth+1,'CASUALTY_FORM_HORIZONTAL_OVERFLOW');
         readableCasualtyChecks.push({kind:item.kind,revision:before.stateRevision,selectionHash:parameterSchema.casualtySelectionHash.enum[0],label,viewportWidth:page.viewportSize().width,...dimensions});}
       if(await readable.count())await readable.click();else await form.getByRole('button',{name:parameterSchema.casualtySelectionHash.enum[0],exact:true}).click();
     }
-    if(parameterSchema?.required.includes('casualtyModelIds')){
+    if(item.flow!=='fire-wall-movement'&&parameterSchema?.required.includes('casualtyModelIds')){
       const s=before.envelope.state,pending=s.pendingAction?.casualtyDomain?s.pendingAction:s.pendingOfficialAutomaticHits
        ||{targetPieceId:s.pendingOfficialBlastTemplateAttack?.currentAction.targetId,casualtyDomain:s.pendingOfficialBlastTemplateAttack?.currentChance.casualtyDomain};
       const contract=pending.casualtyDomain.selectionContract,ids=[];
@@ -241,6 +242,10 @@ try {
     const errors=[];const trace=[];const auth={};let originalSourceDeathVerified,originalRemovalVerified;
     try {
       const head=await current(item);
+      if(item.flow==='fire-wall-movement'&&head.stateRevision===0){
+        assert.equal(head.envelope.state.pendingOfficialFireWallMovement.stage,'damage');
+        assert.equal(head.envelope.state.pendingOfficialAutomaticHits.stage,'casualty');
+      }
       if(resumeConfirmed&&head.stateRevision>0){
         const store=openWave3EngineeringStoreV1({directory:path.join(directory,'rooms',item.kind),filename:'room.sqlite',readOnly:true});
         try{const bundle=await store.loadReplayBundle(item.roomId),receipts=bundle.privateJournal.filter(r=>r.payload.type==='accepted_transition').map(r=>r.payload.payload.receipt);
@@ -266,7 +271,9 @@ try {
         await legal(pages[owner]);
         await pages[owner].getByText(/LegalSpace hash:\s*[a-f0-9]{64}/).waitFor({timeout:15000});
       }
-      let primaryUsed=trace.some(t=>t.definitionId===item.definitionId),producerUsed=trace.some(t=>t.actionType==='disengage'),shotUsed=false,restorationUsed=false;
+      let primaryUsed=trace.some(t=>t.definitionId===item.definitionId
+        ||item.flow==='fire-wall-movement'&&t.actionType==='choose_automatic_hits_casualties'),
+        producerUsed=trace.some(t=>t.actionType==='disengage'),shotUsed=false,restorationUsed=false;
        for(let step=0;step<32;step++) {
         const aggregate=await current(item);const state=aggregate.envelope.state;
         if(primaryUsed&&!state.pendingOfficialPlaguedMunitions&&!state.pendingOfficialUniversalCarrier&&!state.pendingOfficialReactionWindow&&!state.pendingOfficialAutoTurretOverwatch
@@ -277,7 +284,7 @@ try {
           &&!state.pendingOfficialPsionicStormAssaultOrder&&!state.pendingOfficialPsionicStormMovementEnd&&!state.pendingOfficialPhotonOvercharge
           &&!state.pendingOfficialAttackTargetReaction&&!state.pendingOfficialRangedAttackDeclaration
           &&!state.pendingCurrentProductRangedSequence&&!state.pendingAction&&!state.pendingOfficialSummonedAction
-          &&!state.pendingOfficialScarabDetonation
+          &&!state.pendingOfficialScarabDetonation&&!state.pendingOfficialFireWallMovement
           &&(item.flow!=='scarab-timed-life'||state.round===2&&state.phase==='movement')
           &&(!['added-card','added-status-reaction','terran-charge','reaver-summon','detonation-khassar','detonation-declaration','detonation-target','detonation-delayed','detonation-storm-photon','detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)&&!item.declarationDefinitionId||!state.selectedRosterActivationWindow))break;
         const owner=state.activeSideKey||(item.flow==='scarab-timed-life'&&state.currentProductMatchLifecycle?.step==='determine_initiative'
@@ -298,7 +305,10 @@ try {
             .some(row=>row.action.actionType==='resolve_unit_timed_life'&&definitionOf(row.action)===item.definitionId));
         }
         let choice;
-        if(item.flow==='scarab-proximity'&&!primaryUsed){
+        if(item.flow==='fire-wall-movement'&&!primaryUsed){
+          choice=menu.parameterDomains.find(row=>row.actionType==='choose_automatic_hits_casualties');
+          assert.ok(choice,'FIRE_WALL_WEB_DEFENDER_CHOICE_REQUIRED');
+        }else if(item.flow==='scarab-proximity'&&!primaryUsed){
           choice=menu.parameterDomains.find(row=>isScarabProximityFight(item,row));
           assert.ok(choice,'SCARAB_PROXIMITY_WEB_ATTACK_REQUIRED');
         }else if(item.flow==='slayer-seek'&&!primaryUsed){
@@ -349,13 +359,23 @@ try {
         trace.push(accepted);
         if(choice.actionType==='disengage')producerUsed=true;
         if(accepted.definitionId===item.definitionId||isScarabProximityFight(item,choice)||item.flow==='tal-darim-warp-conduit'&&choice.actionType==='deploy'
+          ||item.flow==='fire-wall-movement'&&choice.actionType==='choose_automatic_hits_casualties'
           ||['infected-ordinary-move','clean-blink','clean-recall'].includes(item.id))primaryUsed=true;
         if(['Firefly Missiles','Overcharged Pylon'].includes(choice.weaponName))shotUsed=true;
         if(choice.definitionId==='unit:medic/restoration-any-phase@1')restorationUsed=true;
       }
       const final=await current(item);assert.ok(primaryUsed);
       if(reenterCompleted)assert.equal(final.envelope.stateHash,head.envelope.stateHash);
-      if(item.flow==='fire-wall-placement'){
+      if(item.flow==='fire-wall-movement'){
+        const state=final.envelope.state,events=await signedEvents(item);
+        const damage=events.findIndex(event=>event.type==='automatic_hits_damage'&&event.sourceDefinitionId===item.definitionId);
+        assert.ok(damage>=0);
+        assert.equal(events[damage].stages.armourRolls.length,5);
+        assert.ok(events.findIndex(event=>event.type==='unit_'+item.movementActionType+'_resolved')>damage);
+        assert.ok(events.some(event=>event.type==='fire_wall_movement_resumed'));
+        assert.equal(state.pendingOfficialFireWallMovement,undefined);
+        assert.ok(!state.board.tokens.some(token=>token.tokenKind==='fire_wall'));
+      }else if(item.flow==='fire-wall-placement'){
         const state=final.envelope.state,events=await signedEvents(item);
         const walls=state.board.tokens.filter(token=>token.tokenKind==='fire_wall');
         assert.equal(walls.length,1);
@@ -627,9 +647,11 @@ try {
           await glyph.scrollIntoViewIfNeeded();
           const bounds=await glyph.boundingBox();
           assert.ok(bounds?.width>0&&bounds.height>0);
+          await pages[side].screenshot({path:path.join(directory,item.kind+'-board-'+side+'.png')});
+        }
+        if(['fire-wall-placement','fire-wall-movement'].includes(item.flow)){
           const replay=await fetch(api+item.roomId+'/replay',{headers:{authorization:auth[side]}}).then(r=>r.json());
           assert.equal(replay.result.matchesCurrent,true);
-          await pages[side].screenshot({path:path.join(directory,item.kind+'-board-'+side+'.png')});
         }
         const projected=await fetch(api+item.roomId,{headers:{authorization:auth[side]}}).then(r=>r.json());
         assert.equal(projected.result.projection.viewer.seatKey,side);
@@ -653,6 +675,8 @@ try {
           modelsPlaced:item.sourceParameters.placements.length,bloodshardTargetMarked:true}:{}),
         ...(item.flow==='fire-wall-placement'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           paidPlacementVerified:true,fireWallRenderedBothSeats:true,contourAuthority:'engineering_ellipse_from_product_photo'}:{}),
+        ...(item.flow==='fire-wall-movement'?{defenderCasualtyFormVerified:true,movementResumedAfterDamage:true,
+          declaredMotionRevision:item.declaredMotionRevision,movementActionType:item.movementActionType}:{}),
         ...(['added-card','added-status-reaction','terran-charge','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),fullWeaponSequenceAndActivationVerified:true}:{}),
         ...(process.argv.includes('--readable-casualties')?{readableCasualtyChecks:readableCasualtyChecks.filter(r=>r.kind===item.kind)}:{})});
       await atomicWrite(completedRef,JSON.stringify(results.at(-1),null,2));

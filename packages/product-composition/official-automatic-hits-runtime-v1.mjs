@@ -125,7 +125,8 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
     const target = current.pieces.find(piece => piece.id === targetUnitId);
     const external = sourceAuthority?.owns(parent) === true;
     if (!target || !liveModels(target).length || target.sideKey === parent.sideKey && !external) fail('AUTOMATIC_HITS_TARGET_INVALID');
-    const damageKind = target.sideKey === parent.sideKey ? 'friendly_special_ability' : 'enemy_special_ability';
+    const damageSide = (external && sourceAuthority.damageSourceSideKeyFor?.(parent)) || parent.sideKey;
+    const damageKind = target.sideKey === damageSide ? 'friendly_special_ability' : 'enemy_special_ability';
     const profile = resolveOfficialEffectiveCombatProfileV1(current, target);
     const modifiers = projectOfficialCharacteristicStatusFamilyModifiersV1(sourceBundle, current, {
       pieceId: targetUnitId, context: { attackerPieceId: parent.pieceId, targetPieceId: targetUnitId,
