@@ -275,7 +275,7 @@
     }
   ],
   "next": [
-    "Seek Bloodshed 多模型、绕障、正式几何与 Bloodshard 余下 PLACE 边界继续。",
+    "Slayer 双模型直达和单模型绕障已验，继续组合绕障、其余 PLACE 宿主与完整 Web 对局。",
     "新能力配置两规模 Web 开局、部署、双席重连及重放已验；继续新能力专项浏览器实战。",
     "继续正式几何、Firebat 模板与媒体准入。"
   ],
@@ -5675,14 +5675,19 @@
         {
           "file": "packages/client-domain/native-action-form-v1.mjs",
           "exportName": "describeNativeActionFormV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs",
+          "exportName": "enumerateOfficialSeekBloodshedMovesV2"
         }
       ],
       "evidenceRefs": [
-        "docs/development/wave4/evidence/slayer-seek.public.json"
+        "docs/development/wave4/evidence/slayer-seek.public.json",
+        "docs/development/wave4/evidence/slayer-seek-v2.public.json"
       ],
       "remaining": [
-        "multi_model_formation",
-        "shortest_detour_or_partial_distance",
+        "multi_model_detour_with_shortest_leader_comparison",
+        "formation_when_current_proven_lower_bound_is_unreachable",
         "last_friendly_model_removed",
         "web_browser_click_preview_confirm"
       ],
@@ -5692,7 +5697,8 @@
       "allConsumersVerified": false,
       "fullAtomAdmission": false,
       "fullMatchAdmission": false,
-      "clientFormContractVerified": true
+      "clientFormContractVerified": true,
+      "additionalNativeVerifiedScope": "two_model_direct_contact_and_single_model_certified_ground_detour"
     }
   ],
   "stukovCombatGate": {

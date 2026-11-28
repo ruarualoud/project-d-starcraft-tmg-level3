@@ -1,0 +1,40 @@
+{
+  "schema": "starcraft_tmg_wave4_slayer_seek_v2",
+  "status": "passed_scoped",
+  "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+  "results": [
+    {
+      "id": "multi-contact",
+      "roomId": "wave4-slayer-seek-multi-contact",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-2o4hC8/multi-contact",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "detour": false,
+      "modelsMoved": 2,
+      "waypoints": 1,
+      "distanceMilliInches": 3621,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "eb3f4a2f9b34643e51d20aafb8b3f15148d84c71447bf0faadb83e194595f36a"
+    },
+    {
+      "id": "detour",
+      "roomId": "wave4-slayer-seek-detour",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-2o4hC8/detour",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "detour": true,
+      "modelsMoved": 1,
+      "waypoints": 18,
+      "distanceMilliInches": 7999,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "3e15d10b45d494ef852f29a15069cc0ec1720b2a40f4dac6f6ebb7c8d7447847"
+    }
+  ],
+  "noLossRooms": [],
+  "clientFormChoiceVerified": true,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

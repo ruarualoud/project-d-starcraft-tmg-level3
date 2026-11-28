@@ -3,7 +3,9 @@ import { resolveOfficialArmourRollActivationIdV1 } from '../rule-atoms/official-
 import { evaluateOfficialWithinWhollyWithinV1 } from '../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
 import { consumeOfficialReactionFamilyResolutionV1, createOfficialReactionWindowOpportunityBatchV1,
   openOfficialReactionFamilyWindowV1 } from './official-reaction-family-adapter-v1.mjs';
-import { applyOfficialSeekBloodshedMoveV1, prepareOfficialSeekBloodshedMoveV1 } from './official-selected-roster-spatial-action-runtime-v1.mjs';
+import { applyOfficialSeekBloodshedMoveV1, enumerateOfficialSeekBloodshedMovesV2, prepareOfficialSeekBloodshedMoveV1 }
+  from './official-selected-roster-spatial-action-runtime-v1.mjs';
+import { OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY } from './official-slayer-bloodshard-v1.mjs';
 
 const key = 'officialFriendlySupplyLossReactions';
 const triggerKind = 'friendly_supply_reduced';
@@ -27,7 +29,7 @@ function activationContext(before, after, action) {
     : { activeSideKey: before.activeSideKey, activationId: null };
 }
 
-export function createOfficialFriendlySupplyLossReactionRuntimeV1({ reactionBundle }) {
+export function createOfficialFriendlySupplyLossReactionRuntimeV1({ reactionBundle, slayerDirectedActions = false }) {
   const sources = reactionBundle.routes.filter(route => route.triggerKind === triggerKind);
   if (!sources.length) throw Error('FRIENDLY_SUPPLY_LOSS_REACTION_SOURCE_REQUIRED');
   const [route] = sources;
@@ -72,6 +74,11 @@ export function createOfficialFriendlySupplyLossReactionRuntimeV1({ reactionBund
             source: { kind: 'model', unitId: source.id, modelId: model.id }, targetUnitId: now.id,
             rangeMilliInches: definition.friendlySupplyLossRangeMilliInches }).unitWithin);
         if (inRange && definition.effectKind === 'move_after_friendly_supply_loss') {
+          if (slayerDirectedActions) {
+            const seekMoves = enumerateOfficialSeekBloodshedMovesV2(after, source, now);
+            return seekMoves.length ? [{ unitId: now.id, currentSupplyBefore: entry.currentSupplyBefore,
+              currentSupplyAfter: entry.currentSupplyAfter, entryHash: entry.entryHash, seekMoves }] : [];
+          }
           const move = prepareOfficialSeekBloodshedMoveV1(after, source, now);
           return move ? [{ unitId: now.id, currentSupplyBefore: entry.currentSupplyBefore,
             currentSupplyAfter: entry.currentSupplyAfter, entryHash: entry.entryHash, seekMove: move }] : [];
@@ -156,9 +163,11 @@ export function createOfficialFriendlySupplyLossReactionRuntimeV1({ reactionBund
 
   return Object.freeze({ pending, afterTransition, complete,
     ownsWindow: state => Boolean(pending(state)?.triggerHash),
-    descriptor: Object.freeze({ runtimeId: 'starcraft-tmg-friendly-supply-loss-reaction-v1', runtimeVersion: seek ? '1.1.0' : '1.0.0',
+    descriptor: Object.freeze({ runtimeId: 'starcraft-tmg-friendly-supply-loss-reaction-v1',
+      runtimeVersion: seek ? slayerDirectedActions ? '1.2.0' : '1.1.0' : '1.0.0',
       ruleAtomId: atomId, definitionId: route.definitionId, sourceRouteHash,
-      ...(seek ? { definitionIds: sources.map(row => row.definitionId), seekBloodshedScope: 'single_model_straight_full_speed' } : {}),
+      ...(seek ? { definitionIds: sources.map(row => row.definitionId),
+        seekBloodshedScope: slayerDirectedActions ? OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY : 'single_model_straight_full_speed' } : {}),
       triggerKind, triggerAuthority: 'committed_current_supply_loss_ledger',
       trainingTruth: false }) });
 }

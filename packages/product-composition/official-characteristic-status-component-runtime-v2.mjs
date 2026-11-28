@@ -604,8 +604,9 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   const ancestralWisdom = reactionBundle?.definitionIds.some(id => id === 'card:templar_archives/ancestral-wisdom-any@1' || id === 'card:academy/advanced-training-any@1')
     ? createOfficialAncestralWisdomRuntimeV1({ reactionBundle }) : null;
   if (ancestralWisdom && !hasOfficialFaqReactionPolicyV13(spatialState)) throw Error('ANCESTRAL_WISDOM_FAQ_REACTION_POLICY_REQUIRED');
+  const slayerDirectedActions = spatialState.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
   const friendlySupplyLossReaction = reactionBundle?.routes.some(route => route.triggerKind === 'friendly_supply_reduced')
-    ? createOfficialFriendlySupplyLossReactionRuntimeV1({ reactionBundle }) : null;
+    ? createOfficialFriendlySupplyLossReactionRuntimeV1({ reactionBundle, slayerDirectedActions }) : null;
   const infestationTransfer = reactionBundle?.routes.some(route => route.effectKind === 'infestation_transfer')
     ? createOfficialInfestationTransferRuntimeV1({ reactionBundle }) : null;
   if (infestationTransfer && (!hasOfficialFaqReactionPolicyV13(spatialState) || !includeRanged && !includeMelee && !includeHits)) {
@@ -1421,8 +1422,9 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
       ||targetReactions?.pending(current)||overwatch?.pending(current)||cardRefresh?.pending(current))}):null;
   const scarabRoutes = characteristicRoutes.filter(route => route.effectKind === 'scarab_triggered_melee');
   const bloodshardBlink = characteristicRoutes.find(route => route.definitionId === OFFICIAL_BLOODSHARD_BLINK_ID);
-  const slayerDirectedActions = spatialState.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
-  if (slayerDirectedActions && !bloodshardBlink) throw Error('SLAYER_DIRECTED_ACTIONS_SOURCE_REQUIRED');
+  if (slayerDirectedActions && !bloodshardBlink && !friendlySupplyLossReaction?.descriptor.seekBloodshedScope) {
+    throw Error('SLAYER_DIRECTED_ACTIONS_SOURCE_REQUIRED');
+  }
   if (bloodshardBlink && (!ranged || !melee || !relocationBundle?.definitionIds.includes('unit:slayer__stalker_/blink-movement-phase@1')
     || !isDeepStrictEqual(bundle, spatialState.officialCharacteristicStatusFamilySourceBundle))) {
     throw Error('BLOODSHARD_BLINK_NATIVE_CONSUMERS_REQUIRED');

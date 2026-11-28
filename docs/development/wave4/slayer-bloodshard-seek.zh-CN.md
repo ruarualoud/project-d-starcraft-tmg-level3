@@ -15,4 +15,6 @@ Seek Bloodshed 以实际 Autocannon 命中造成友军 Supply 由 2 降至 1 来
 
 新规则版本下，两模型 Slayer 已分别以自己的 Blink 和 Warp Prism 的 Phase 完成实际 PLACE。领队按最近物理底座距离选择，领队落点沿目标方向，随队模型达到与队形及敌军间距相容的距离下界。原生预览拒绝横向领队落点和未靠到下界的随队位置。两间房各签名一次并冷重放。[多模型 PLACE 回执](evidence/slayer-placement-v2.public.json)
 
-余项包括 Seek Bloodshed 的多模型、绕障与不足全速，以及其他可作用于 Slayer 的 PLACE 宿主与浏览器内操作。本次计入的完整新增原子数为 0。两条定义的当前消费者和未验范围登记在[逐 ID 接线表](../../../coordination/wave4/ability-wiring-progress.json)。
+新版 Seek Bloodshed 用实际供给下降打开反应。一间房的两个模型完成直接 Move，领队沿轴线走 3.621 英寸至友军底座，随队最接近位置由底座与连线切线共同约束。另一间房的单模型沿 18 个路径点绕过挡路模型，原生路径为 7.999 英寸，达到当前 8 英寸速度在原生精度下的下界。两间房各实际支付 1 PE，并核对签名、恢复原行动方及独立冷重放。并列路线由规则器提供签名选择。[多模型和绕障回执](evidence/slayer-seek-v2.public.json)
+
+后续仍需覆盖多模型绕障时的领队路线比较、现有数学下界不可达时的队形、其他可作用于 Slayer 的 PLACE 宿主，以及两条能力的浏览器实战。两条定义的当前消费者和未验范围登记在[逐 ID 接线表](../../../coordination/wave4/ability-wiring-progress.json)。

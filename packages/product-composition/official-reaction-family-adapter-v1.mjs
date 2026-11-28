@@ -915,6 +915,10 @@ function suppressionSubjects(state, window, route, source) {
       dataBundle: state.officialTerrainLosDataBundle,
     }).visible)))).map(target => target.id).sort();
 }
+function seekBloodshedMoves(loss) {
+  return loss.seekMoves || (loss.seekMove ? [loss.seekMove] : []);
+}
+
 function routeEligible(state, window, route, instance) {
   if (instance.sourcePiece && !allowsOfficialSpawnRoundSpecialAbilityV1(state, instance.sourcePiece, route.abilityName)) return false;
   if (route.triggerKind !== window.triggerKind
@@ -952,7 +956,7 @@ function routeEligible(state, window, route, instance) {
   }
   if (route.effectKind === 'move_after_friendly_supply_loss') {
     return Boolean(window.context.eligibleSources?.some(row => row.sourcePieceId === source?.id
-      && row.losses.some(loss => loss.seekMove)));
+      && row.losses.some(loss => seekBloodshedMoves(loss).length)));
   }
   if (route.requiresSharedFriendlyDarkSwarmToken
     && !projectOfficialDarkSwarmReactionFactsV1(state, source, target).length) return false;
@@ -1222,7 +1226,12 @@ function domainFor(state, window, route, instance, paymentCardInstanceIds,
   if (route.effectKind === 'move_after_friendly_supply_loss') {
     const losses = window.context.eligibleSources.find(row => row.sourcePieceId === instance.sourceInstanceId).losses;
     body.parameterSchema.required.push('targetUnitId');
-    body.parameterSchema.targetUnitId = { enum: [...new Set(losses.filter(row => row.seekMove).map(row => row.unitId))].sort() };
+    body.parameterSchema.targetUnitId = { enum: [...new Set(losses.filter(row => seekBloodshedMoves(row).length).map(row => row.unitId))].sort() };
+    const moveHashes = losses.flatMap(row => (row.seekMoves || []).map(move => move.spatialPlanHash));
+    if (moveHashes.length) {
+      body.parameterSchema.required.push('seekBloodshedMoveHash');
+      body.parameterSchema.seekBloodshedMoveHash = moveHashes.length === 1 ? { const: moveHashes[0] } : { enum: moveHashes };
+    }
     body.constraints.friendlySupplyLosses = clone(losses);
   }
   if (route.effectKind === 'infestation_transfer') {
@@ -1334,7 +1343,18 @@ function instantiate(bundle, state, domain, parameters = {}) {
   }
   const canonicalParameters = pass ? {} : { paymentCardInstanceIds,
     ...(followupTargetUnitId ? { followupTargetUnitId } : {}) };
-  if (!pass && (route.effectKind === 'infestation_transfer'||route.addedCardStatusOwner||route.effectKind==='move_after_friendly_supply_loss')) {
+  if (!pass && route.effectKind === 'move_after_friendly_supply_loss') {
+    const loss = domain.constraints.friendlySupplyLosses.find(row => row.unitId === parameters.targetUnitId);
+    const moveHash = domain.parameterSchema.seekBloodshedMoveHash;
+    if (!loss || !domain.parameterSchema.targetUnitId.enum.includes(parameters.targetUnitId)
+      || Object.keys(parameters).some(key => !domain.parameterSchema.required.includes(key))
+      || (moveHash && !loss.seekMoves?.some(move => move.spatialPlanHash === parameters.seekBloodshedMoveHash))) {
+      fail('SEEK_BLOODSHED_SELECTION_INVALID');
+    }
+    canonicalParameters.targetUnitId = parameters.targetUnitId;
+    if (moveHash) canonicalParameters.seekBloodshedMoveHash = parameters.seekBloodshedMoveHash;
+  }
+  if (!pass && (route.effectKind === 'infestation_transfer'||route.addedCardStatusOwner)) {
     if (!domain.parameterSchema.targetUnitId.enum.includes(parameters.targetUnitId)
       || Object.keys(parameters).some(key => !domain.parameterSchema.required.includes(key))) fail('INFESTATION_TRANSFER_TARGET_INVALID');
     canonicalParameters.targetUnitId = parameters.targetUnitId;
@@ -1684,8 +1704,9 @@ function reactionEffect(route, state, window, action) {
     effect.refreshedCardInstanceId = action.reactionPlan.canonicalParameters.cardInstanceId;
   } else if (route.effectKind === 'move_after_friendly_supply_loss') {
     const loss = window.context.eligibleSources.find(row => row.sourcePieceId === source.id).losses.find(row =>
-      row.unitId === action.reactionPlan.canonicalParameters.targetUnitId && row.seekMove);
-    effect.seekBloodshedMove = clone(loss.seekMove);
+      row.unitId === action.reactionPlan.canonicalParameters.targetUnitId && seekBloodshedMoves(row).length);
+    effect.seekBloodshedMove = clone(loss.seekMove || loss.seekMoves.find(move =>
+      move.spatialPlanHash === action.reactionPlan.canonicalParameters.seekBloodshedMoveHash));
     effect.supplyLossEntryHash = loss.entryHash;
   } else if (route.effectKind === 'overwatch_ranged_attack') {
     effect.weaponProfileKey = route.recordKey + '::assault::' + route.weaponName;

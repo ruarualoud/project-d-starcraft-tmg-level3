@@ -4,15 +4,15 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-28T18:07:23.615Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-28T18:15:28.505Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-W4-02 Bloodshard Blink 在新版规则下已验双模型及 Blink／Warp Prism Phase 两个实际 PLACE 入口。Seek Bloodshed 空间扩展待续。
+W4-02 已验 Slayer 双模型 PLACE、Seek Bloodshed 双模型接触及单模型绕障。新配置真实 Web 对局进行中。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
 | 工作 | 实现 | 产品交接 | 真实产出 | 策略效果 |
 |---|---|---|---|---|
-| Wave4 人人更新：12/18 原子，Slayer 双模型 PLACE 原生通过 | 部分完成 | 部分完成 | 不适用 | 不适用 |
+| Wave4 人人更新：12/18 原子，Slayer 多模型和绕障已有原生证据 | 部分完成 | 部分完成 | 不适用 | 不适用 |
 | Wave4 W4-01 候选与旧版兼容 | 已实现 | 已通过 | 已产出 | 不适用 |
 | 开发环境六项改进 | 已实现 | 已通过 | 不适用 | 不适用 |
 | WikiSkill | 已实现 | 部分完成 | 已产出 | 未能证明 |
