@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-28T21:00:26.932Z",
+  "updatedAt": "2026-11-28T21:05:25.534Z",
   "ticket": 23,
   "slice": 249,
   "completion": "33/36",
@@ -9,7 +9,7 @@
     249,
     250
   ],
-  "summary": "Slayer 的双模型绕障、末模型定位和受阻 PLACE 队形已通过原生签名。两种 Scarab 触发、Seek 新场景已通过 Web 专项验收，继续两种分值的新版整局与终局重放。",
+  "summary": "Scarab 两种触发与 Slayer 两条能力的独立 Web 专项已完成。500／2000 分新版房沿已签动作继续整局与终局重放。",
   "runPolicy": "本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。",
   "items": [
     {
@@ -229,7 +229,8 @@
           "docs/development/wave4/evidence/pvp-engineering-web-certified.public.json",
           "docs/development/wave4/evidence/slayer-placement-v3.public.json",
           "docs/development/wave4/evidence/slayer-seek-web-v3.public.json",
-          "docs/development/wave4/evidence/scarab-trigger-pair-web.public.json"
+          "docs/development/wave4/evidence/scarab-trigger-pair-web.public.json",
+          "docs/development/wave4/evidence/slayer-placement-web-v3.public.json"
         ]
       },
       "productHandoff": {
@@ -1045,7 +1046,7 @@
     }
   ],
   "next": [
-    "继续 scoped_native_abilities_v4 两规模 Web 实战与终局重放，核对两种 Scarab 触发及 Slayer 两条能力的专项房。",
+    "沿 scoped_native_abilities_v4 两规模 Web 房已签动作继续实战、终局与双席重放。",
     "继续 Slayer 任意地形与队形中的最短路线和实际落点证明。",
     "接 Fire Wall 的 Charge、Deploy、Disengage、Close Ranks、Set 与多墙触发，实证冲锋完成后不开放 IMPACT。"
   ],

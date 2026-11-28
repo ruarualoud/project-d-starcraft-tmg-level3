@@ -5652,6 +5652,7 @@
         "docs/development/wave4/evidence/slayer-placement-v2.public.json",
         "docs/development/wave4/evidence/slayer-placement-v3.public.json",
         "docs/development/wave4/evidence/slayer-placement-web-v2.public.json",
+        "docs/development/wave4/evidence/slayer-placement-web-v3.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json"
       ],
       "remaining": [
@@ -5665,7 +5666,7 @@
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
       "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase_with_round_blocker_bound",
-      "webVerificationScope": "native_form_blink_and_warp_prism_phase_plus_skirmish_marked_attack",
+      "webVerificationScope": "native_form_blink_and_warp_prism_phase_and_constrained_formation_plus_skirmish_marked_attack",
       "frozenCurrentPlaceHosts": [
         "unit:slayer__stalker_/blink-movement-phase@1",
         "card:warp_prism/phase-any@1"

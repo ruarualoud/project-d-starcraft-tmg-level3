@@ -31,4 +31,6 @@ Seek Bloodshed 以实际 Autocannon 命中造成友军 Supply 由 2 降至 1 来
 
 新版 Bloodshard Blink 在三个原生房签名，覆盖自身 Blink、Warp Prism Phase 和两个友军底座挤压落点的 Blink。受限房的随队落点距离下界为 3.180 英寸，规则器接受达到下界的队形，并拒绝额外后退的落点。最终仍由原生棋盘占位及连线校验决定是否合法。三房分别通过冷重放。[新版 PLACE 原生回执](evidence/slayer-placement-v3.public.json)
 
+新版三个场景分别通过桌面或 390 px 手机原生表单提交敌军标记与两模型落点。每房新增一个签名动作，落点、目标标记、双方重连和重放均一致。[新版 PLACE 双席回执](evidence/slayer-placement-web-v3.public.json)
+
 任意地形、领队路线下界不能区分结果或绕障队形无法达到已证距离时，仍需更完整的几何证明。两条定义的消费者和验证范围见[逐 ID 接线表](../../../coordination/wave4/ability-wiring-progress.json)。
