@@ -20,7 +20,10 @@ assert.equal(service.liveEnabled,false);
 const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
 const armyKey='@project-d/starcraft-tmg/product/v1/army-lists';
 const results=[];
+const continueRound=process.argv.includes('--continue-round');
 const manualOnly=process.argv.includes('--manual-only');
+assert.ok(!continueRound||!manualOnly);
+const openingEvidence=path.join(root,'docs/development/wave4/evidence/pvp-engineering-web.public.json');
 const candidates=createWave4PvpRosterCandidates();
 const domainButton=(page,domain)=>page.getByTestId('native-domain-'+domain.domainId);
 
@@ -121,6 +124,13 @@ function current(roomId){
   const store=openWave3EngineeringStoreV1({directory:path.join(directory,'rooms',roomId),filename:'room.sqlite',readOnly:true});
   return store.loadRoom(roomId).finally(()=>store.close());
 }
+async function signedTransitions(roomId){
+  const store=openWave3EngineeringStoreV1({directory:path.join(directory,'rooms',roomId),filename:'room.sqlite',readOnly:true});
+  try{
+    const replay=await store.loadReplayBundle(roomId);
+    return replay.privateJournal.filter(row=>row.payload.type==='accepted_transition').map(row=>row.payload.payload.receipt);
+  }finally{await store.close();}
+}
 async function applyThroughMenu(page,roomId,domain,deploy){
   const before=await current(roomId);
   await page.getByRole('button',{name:/^(行动|Actions)$/u}).click();
@@ -174,8 +184,51 @@ async function applyProposal(page,credential,id,proposal,revision){
   await api('apply',{previewId:preview.previewId,confirmationId:confirmation.confirmationId,leaseId:controlLease.leaseId,
     leaseFence:controlLease.leaseFence,expectedStateRevision:revision,idempotencyKey:'wave4-engineering-'+revision});
 }
+async function advanceRound(pages,prior){
+  const id=prior.roomId;
+  const stored=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,id+'.seats.private.json'),'utf8'));
+  const seats={};
+  for(const side of Object.keys(pages))seats[side]=await reenter(pages[side],stored[side],id);
+  const checkpoint=(await signedTransitions(id)).find(row=>row.postStateRevision===prior.signedActions);
+  assert.equal(checkpoint?.postStateHash,prior.stateHash,'Expected the verified opening state');
+  for(let step=0;step<36;step++){
+    const head=await current(id),s=head.envelope.state;
+    if(s.round===2&&s.phase==='movement'){
+      for(const side of Object.keys(pages)){
+        seats[side]=await reenter(pages[side],seats[side],id);
+        const {projection}=await roomApi(pages[side],seats[side],id,'',undefined);
+        assert.equal(projection.room.stateHash,head.envelope.stateHash);
+        const replay=await roomApi(pages[side],seats[side],id,'replay',undefined);
+        assert.equal(replay.matchesCurrent,true);
+      }
+      const signed=(await signedTransitions(id)).filter(row=>row.postStateRevision>prior.signedActions);
+      assert.equal(signed.at(-1)?.postStateHash,head.envelope.stateHash);
+      assert.ok(signed.every(row=>row.confirmationProofHash&&row.refereeSignature));
+      const actions=signed.map(row=>({phase:row.action.phase,side:row.applyingSeatKey,actionType:row.action.actionType}));
+      return {scale:prior.scale,roomId:id,openingStateHash:prior.stateHash,stateHash:head.envelope.stateHash,
+        startRound:1,endingRound:s.round,signedActions:signed.length,actions,
+        recoveredBothSeats:true,fullMatchAdmission:false};
+    }
+    assert.equal(s.round,1,'Expected the first engineering round');
+    const side=s.activeSideKey||s.firstPlayerSideKey;
+    const {legalSpace}=await roomApi(pages[side],seats[side],id,'legal-space',{});
+    const finish=legalSpace.parameterDomains.find(row=>row.actionType==='finish_activation');
+    const finite=legalSpace.finiteActions.find(row=>row.action.actionType==='pass')
+      ||legalSpace.finiteActions.find(row=>row.action.actionType==='choose_first_actor'
+        &&(row.action.chosenFirstActorSideKey??row.action.sourceAction?.chosenFirstActorSideKey)==='player1')
+      ||(legalSpace.finiteActions.length===1?legalSpace.finiteActions[0]:null);
+    const type=finish?.actionType||finite?.action.actionType;
+    assert.ok(type,'WAVE4_WEB_ROUND_SUCCESSOR_UNAVAILABLE:'+s.phase+':'+side);
+    const proposal=finish?{kind:'parameterized',domainId:finish.domainId,parameters:{}}:{kind:'finite',actionKey:finite.actionKey};
+    await applyProposal(pages[side],seats[side],id,proposal,head.stateRevision);
+    console.log(JSON.stringify({scale:prior.scale,revision:head.stateRevision+1,phase:s.phase,side,actionType:type}));
+  }
+  throw Error('WAVE4_WEB_ROUND_NOT_COMPLETED:'+prior.scale);
+}
 
 try{
+  const openings=continueRound?JSON.parse(await fs.readFile(openingEvidence,'utf8')):null;
+  if(openings)assert.equal(openings.directoryRef,path.relative(root,directory));
   for(const setup of service.setups){
     if(manualOnly&&setup.scale!=='Standard')continue;
     const contexts=await Promise.all([browser.newContext({viewport:{width:1500,height:950}}),browser.newContext({viewport:{width:390,height:844}})]);
@@ -191,6 +244,12 @@ try{
           headers:{'x-starcraft-match-setup':setup.id},
         })).json();
         const proof=await verifyManualBuilder(guest,{...setup,officialDatasetHash:catalogue.source.officialDatasetHash});
+        results.push(proof);
+        console.log(JSON.stringify(proof));
+        continue;
+      }
+      if(continueRound){
+        const proof=await advanceRound(pages,openings.results.find(row=>row.scale===setup.scale));
         results.push(proof);
         console.log(JSON.stringify(proof));
         continue;
@@ -274,7 +333,7 @@ try{
     }finally{await Promise.all(contexts.map(context=>context.close()));}
   }
 }finally{await browser.close();}
-const suffix=manualOnly?'-manual':'',
+const suffix=continueRound?'-round':manualOnly?'-manual':'',
   report=path.join(root,'docs/development/wave4/evidence/pvp-engineering-web'+suffix+'.public.json');
 await atomicWrite(report,JSON.stringify({
   schema:'starcraft_tmg_wave4_pvp_engineering_web'+suffix.replace('-','_')+'_v1',

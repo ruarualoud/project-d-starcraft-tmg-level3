@@ -24,3 +24,7 @@
 网页导入此前按同阵营匹配单位，会悄悄漏掉 Stukov 合法购买的 Goliath。导入与手动选择共享候选包的原生建军资格表。2000 分房验证 Goliath 的原正规记录保留，进入 Stukov 阵营后加 Infested 标签、单位技能 CP 转 BM、禁止获得 Burrowed。手机手动选兵录入并保存 Goliath，搜索 Raven 无可选项。[手动 Builder 回执](evidence/pvp-engineering-web-manual.public.json)
 
 工程大厅与库位只监听本机 5484。运行 `node scripts/serve-wave4-pvp-engineering-v1.mjs <工程数据目录> <本地 Web 导出目录>`，再运行 `node scripts/verify-wave4-pvp-engineering-web-v1.mjs <同一工程数据目录>` 复核。两套目录均位于 `build/wave4-web`。正式发布选择、未支持的能力和媒体仍需独立准入。[双席开局回执](evidence/pvp-engineering-web.public.json)
+
+工程服务重启后，同两间房恢复原签名开局和两席。继续完成 Movement、Assault、Combat、任务计分、清理和下一轮开始，各房追加 16 个明确确认的签名动作，进到第 2 轮 Movement。移动、突击与战斗阶段用合法结束激活或 Pass 测回合控制。完成后两席重新进入并核对同一状态哈希。
+
+在原工程数据目录和两房开局记录运行 `node scripts/verify-wave4-pvp-engineering-web-v1.mjs <同一工程数据目录> --continue-round`。从原始五动作检查点续验，已完成的房间可以重跑恢复判定。[双席首轮回执](evidence/pvp-engineering-web-round.public.json)

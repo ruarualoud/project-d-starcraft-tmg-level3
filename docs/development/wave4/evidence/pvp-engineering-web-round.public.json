@@ -1,0 +1,198 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_round_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/pvp-data-candidate-v1/web-lobby-v2",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "roomId": "product-wave4-pvp-95be54b4-65f3-467a-9a40-df07e3c5804b",
+      "openingStateHash": "4e2eab8a1bbf24dc860cb5b1a489d57eae9963078a0fe0e91134f4e1f644848b",
+      "stateHash": "e9477b112fb304222d974bb27db6b336b7477765869b6ce0880e50513260f8bb",
+      "startRound": 1,
+      "endingRound": 2,
+      "signedActions": 16,
+      "actions": [
+        {
+          "phase": "movement",
+          "side": "player2",
+          "actionType": "finish_activation"
+        },
+        {
+          "phase": "movement",
+          "side": "player1",
+          "actionType": "pass"
+        },
+        {
+          "phase": "movement",
+          "side": "player2",
+          "actionType": "pass"
+        },
+        {
+          "phase": "assault",
+          "side": "player1",
+          "actionType": "choose_first_actor"
+        },
+        {
+          "phase": "assault",
+          "side": "player1",
+          "actionType": "pass"
+        },
+        {
+          "phase": "assault",
+          "side": "player2",
+          "actionType": "pass"
+        },
+        {
+          "phase": "combat",
+          "side": "player1",
+          "actionType": "choose_first_actor"
+        },
+        {
+          "phase": "combat",
+          "side": "player1",
+          "actionType": "pass"
+        },
+        {
+          "phase": "combat",
+          "side": "player2",
+          "actionType": "pass"
+        },
+        {
+          "phase": "cleanup",
+          "side": "player1",
+          "actionType": "determine_current_product_mission_marker_control"
+        },
+        {
+          "phase": "cleanup",
+          "side": "player1",
+          "actionType": "score_mission"
+        },
+        {
+          "phase": "cleanup",
+          "side": "player1",
+          "actionType": "check_mission_end_game"
+        },
+        {
+          "phase": "cleanup",
+          "side": "player1",
+          "actionType": "resolve_current_product_end_of_round_effects"
+        },
+        {
+          "phase": "cleanup",
+          "side": "player1",
+          "actionType": "resolve_current_product_cleanup_refresh"
+        },
+        {
+          "phase": "cleanup",
+          "side": "player1",
+          "actionType": "resolve_current_product_next_round_initiative"
+        },
+        {
+          "phase": "start_of_round",
+          "side": "player2",
+          "actionType": "resolve_mission_start_of_round"
+        }
+      ],
+      "recoveredBothSeats": true,
+      "fullMatchAdmission": false
+    },
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-82af2c66-0d60-43e2-a29f-f17b6a25d1ea",
+      "openingStateHash": "05b4a7ebda8ac7a44918a5ea1ced501ec5151a00877917e522fa18f23f549b8f",
+      "stateHash": "7f6b5262ebc3de776e2dc3082c58fe8def87e0863a922a1afb5c3039c146cadc",
+      "startRound": 1,
+      "endingRound": 2,
+      "signedActions": 16,
+      "actions": [
+        {
+          "phase": "movement",
+          "side": "player2",
+          "actionType": "finish_activation"
+        },
+        {
+          "phase": "movement",
+          "side": "player1",
+          "actionType": "pass"
+        },
+        {
+          "phase": "movement",
+          "side": "player2",
+          "actionType": "pass"
+        },
+        {
+          "phase": "assault",
+          "side": "player1",
+          "actionType": "choose_first_actor"
+        },
+        {
+          "phase": "assault",
+          "side": "player1",
+          "actionType": "pass"
+        },
+        {
+          "phase": "assault",
+          "side": "player2",
+          "actionType": "pass"
+        },
+        {
+          "phase": "combat",
+          "side": "player1",
+          "actionType": "choose_first_actor"
+        },
+        {
+          "phase": "combat",
+          "side": "player1",
+          "actionType": "pass"
+        },
+        {
+          "phase": "combat",
+          "side": "player2",
+          "actionType": "pass"
+        },
+        {
+          "phase": "cleanup",
+          "side": "player1",
+          "actionType": "determine_current_product_mission_marker_control"
+        },
+        {
+          "phase": "cleanup",
+          "side": "player1",
+          "actionType": "score_mission"
+        },
+        {
+          "phase": "cleanup",
+          "side": "player1",
+          "actionType": "check_mission_end_game"
+        },
+        {
+          "phase": "cleanup",
+          "side": "player1",
+          "actionType": "resolve_current_product_end_of_round_effects"
+        },
+        {
+          "phase": "cleanup",
+          "side": "player1",
+          "actionType": "resolve_current_product_cleanup_refresh"
+        },
+        {
+          "phase": "cleanup",
+          "side": "player1",
+          "actionType": "resolve_current_product_next_round_initiative"
+        },
+        {
+          "phase": "start_of_round",
+          "side": "player1",
+          "actionType": "resolve_mission_start_of_round"
+        }
+      ],
+      "recoveredBothSeats": true,
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

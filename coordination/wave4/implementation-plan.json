@@ -137,7 +137,8 @@
         "docs/development/wave4/evidence/pvp-engineering-openings.public.json",
         "docs/development/wave4/evidence/pvp-engineering-signed.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-manual.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-manual.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-round.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -226,7 +227,7 @@
   "next": [
     "完成 Scarab 的 Proximity Detonation／Explosive Charge 攻击触发与原生后继。",
     "接 Slayer 的 Bloodshard Blink／Seek Bloodshed、Firebat 模板与其他实际消费者。",
-    "继续两规模已签名工程实房的首轮、正式媒体和整版发布准入验收。"
+    "在工程首轮验收的基础上补齐正式几何、媒体、能力整合和整场验收。"
   ],
-  "updatedAt": "2026-11-28T16:17:17.402Z"
+  "updatedAt": "2026-11-28T16:19:37.219Z"
 }
