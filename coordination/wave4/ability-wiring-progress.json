@@ -4009,8 +4009,13 @@
       "nativeSuccessorsVerified": true,
       "webVerified": true,
       "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-detonation.public.json",
-      "webEvidenceRef": "docs/development/wave4/evidence/scarab-proximity-web.public.json",
+      "webEvidenceRef": "docs/development/wave4/evidence/scarab-proximity-linked-web.public.json",
+      "linkedParentNativeEvidenceRef": "docs/development/wave4/evidence/scarab-proximity-linked-native.public.json",
       "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-summoned-action-runtime-v1.mjs",
+          "exportName": "createOfficialSummonedActionRuntimeV1"
+        },
         {
           "file": "packages/product-composition/official-scarab-detonation-v1.mjs",
           "exportName": "createOfficialScarabDetonationRuntimeV1"

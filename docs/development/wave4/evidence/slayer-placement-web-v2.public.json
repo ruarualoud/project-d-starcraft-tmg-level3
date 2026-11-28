@@ -117,7 +117,7 @@
   "signedActions": 2,
   "conditionalTurretGeometryInRestorationCaseOnly": false,
   "sourceHeldDefinitions": 39,
-  "engineeringEstimatedUnitGeometry": false,
+  "engineeringEstimatedUnitGeometry": true,
   "fullWave4LobbyBuilderAdmission": false,
   "fullMatchAdmission": false,
   "wave3PlayerRoomsTouched": false,

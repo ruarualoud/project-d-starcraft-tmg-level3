@@ -419,12 +419,15 @@
           "docs/development/wave4/evidence/pvp-engineering-directed-openings.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-directed.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-directed-combat.public.json",
-          "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json"
+          "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-directed-match.public.json",
+          "docs/development/wave4/evidence/scarab-proximity-linked-native.public.json",
+          "docs/development/wave4/evidence/scarab-proximity-linked-web.public.json"
         ]
       },
       "liveOutput": {
         "status": "not_applicable",
-        "note": "仅离线工程棋位；尚未进行Wave4新军表全流程或AI对局。",
+        "note": "两规模方向规则工程房均完成五轮双席终局和重放。完整 Wave4 发布、AI 对局等另行跟踪。",
         "evidence": []
       },
       "strategyEffect": {

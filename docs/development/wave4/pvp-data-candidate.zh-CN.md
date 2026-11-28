@@ -56,3 +56,7 @@
 运行 `--continue-match --from-opening` 可沿方向规则的开局签名进入后续回合。验证脚本经两个浏览器席位的 Web API 使用规则器公布的合法候选、预览和确认。检查点记录 500 分第四轮的双模型 Bloodshard Blink（第 76 个动作，指定 Firebat），以及 2000 分的基础 Scarab／Solarite Scarab 召唤（第 28／52 个动作）。两场都已有实际攻击。该检查点之后继续余下专项操作和终局。[方向规则配置的实战检查点](evidence/pvp-engineering-web-directed-combat.public.json)
 
 500 分房走到第 5 轮终局，比分 1–0，获胜者为玩家一。全房有 131 个签名动作，其中第 84 个动作结算对标记 Firebat 的 Particle Disruptors 攻击并移除三个模型。桌面与手机双席均恢复终局并重放一致。2000 分房的 Explosive Charge 在第 67 个签名动作完成防守方伤亡选择、攻击和 Scarab 自身移除，同一签名序列已独立冷重放至该结算。[500 分终局与 2000 分结算](evidence/pvp-engineering-web-scarab-settlement.public.json)
+
+两个方向规则工程房均已完成五轮终局。500 分 131 个签名动作，玩家一 1–0。2000 分 117 个签名动作，玩家二 2–1。两席各自重连并核对终局状态和重放。500 分主局验 Bloodshard Blink 实战，2000 分主局验 Explosive Charge。Seek Bloodshed 与 Proximity Detonation 在已签名原生前缀的独立 Web 专项房验收。汇总记录每房开局和终局哈希以及专项回执入口。[双规模终局与专项能力](evidence/pvp-engineering-web-directed-match.public.json)
+
+Firebat 喷火模板 190 × 60 mm 仅供工程估算，正式轮廓与尺寸待核。39 条来源继续隔离。[模板量测说明](firebat-template-geometry.zh-CN.md)

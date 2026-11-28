@@ -25,6 +25,15 @@ function linkedScarabDefender(state, parent) {
     row.sourcePieceId === choice.attackerPieceId && row.targetUnitIds.includes(choice.targetPieceId)) ? choice : null;
 }
 
+function ownsScarabAttackStep(state, row) {
+  const detonation = readOfficialScarabDetonationV1(state);
+  if (detonation?.stage !== 'attack') return false;
+  const source = row.sourceAction || row.sourceDomain;
+  const attack = row.sourceRuntimeKind === 'melee_choice'
+    ? (source?.attackAction || state.pendingOfficialMeleePoolChoice?.attackAction)?.meleePlan?.scarabDetonation
+    : row.sourceRuntimeKind === 'melee' ? source?.meleePlan?.scarabDetonation || source?.constraints?.scarabDetonation : null;
+  return Boolean(attack && detonation.opportunities.some(option => option.triggerHash === attack.triggerHash));
+}
 
 export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatialRuntime, refreshState,
   combatEligibilityPolicy = null, continueLinkedScarabResolution = false } = {}) {
@@ -144,8 +153,8 @@ export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatia
     if (defender) return { ...menu, candidates: [], parameterDomains: menu.parameterDomains.filter(row =>
       row.parameterKind === 'official_selected_roster_melee_casualty_selection_v1'
       && row.sideKey === defender.defenderSideKey && row.pieceId === defender.targetPieceId) };
-    const allowed = row => parent?.purpose === 'linked_activation'
-      ? parent.childPieceIds.includes(row.pieceId) : !blocked(state, row.pieceId);
+    const allowed = row => (continueLinkedScarabResolution && ownsScarabAttackStep(state, row))
+      || (parent?.purpose === 'linked_activation' ? parent.childPieceIds.includes(row.pieceId) : !blocked(state, row.pieceId));
     return { ...menu, candidates: menu.candidates.filter(allowed), parameterDomains: menu.parameterDomains.filter(allowed) };
   }
   function assertAction(state, action) {
@@ -156,6 +165,7 @@ export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatia
       && action.sourceAction?.resolutionStage === 'defender_casualty_selection'
       && action.sourceAction.pendingHash === defender.pendingHash
       && action.sideKey === defender.defenderSideKey && action.pieceId === defender.targetPieceId) return;
+    if (continueLinkedScarabResolution && ownsScarabAttackStep(state, action)) return;
     if (parent?.purpose === 'immediate_move' && action.sourceRuntimeKind !== 'summoned_action'
       || parent?.purpose === 'linked_activation' && !parent.childPieceIds.includes(action.pieceId)
       || !parent && blocked(state, action.pieceId)) fail('SUMMONED_ACTION_CONTINUATION_REQUIRED');

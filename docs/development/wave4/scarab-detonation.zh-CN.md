@@ -9,3 +9,5 @@
 2000 分方向规则房的 Solarite Scarab 在 Reaver 联动激活中成功冲锋。命中、护甲与闪避后，防守席从原第 66 个签名状态提交伤亡选择。第 67 个动作结算 Solarite Blast、移除三个目标模型与攻击者，收束两个继续状态，并将行动交回防守席。完整原生签名序列至该结算通过独立冷重放。[新配置房结算](evidence/pvp-engineering-web-scarab-settlement.public.json)
 
 Phasing Scarab 的 Web 专项房从敌方 Ground 单位在 1.8 英寸结束激活的原生签名前缀起步。手机席位使用近战表单选择 Phase Blast 分配，完整攻击回执和攻击者移除后，两席均恢复并核对重放。专项房新增 4 个签名动作。[Proximity Detonation Web 回执](evidence/scarab-proximity-web.public.json)
+
+补验 Phasing Scarab 仍归属在场 Reaver、且当前没有联动激活的状态。召唤限制允许同一强制攻击触发及其近战继续步骤。该状态的五个原生动作通过独立冷重放，Web 专项房从敌方结束激活的签名进入并新增四个实际动作完成攻击、自身移除及双席重放。[存活 Reaver 原生回执](evidence/scarab-proximity-linked-native.public.json) [存活 Reaver Web 回执](evidence/scarab-proximity-linked-web.public.json)
