@@ -41,7 +41,8 @@ const slayerPlacementSource=['starcraft_tmg_wave4_slayer_placement_v2','starcraf
 const scarabDetonationSource=sourceResult.schema==='starcraft_tmg_wave4_scarab_detonation_v1';
 const fireWallPlacementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_placement_v1';
 const fireWallMovementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_movement_v1';
-const fireWallWitness=fireWallPlacementSource||fireWallMovementSource;
+const fireWallChargeSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_charge_v1';
+const fireWallWitness=fireWallPlacementSource||fireWallMovementSource||fireWallChargeSource;
 const talDarimGeometrySource=talDarimVariantSource||talDarimOverwatchSource||talDarimConduitSource;
 const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
@@ -55,7 +56,9 @@ const baseInputs=fireWallWitness?await loadWave4FirebatInputs(root)
 const rooms=new Map();
 let droneInputs;
 const service={liveEnabled:false,scope:'Wave4 source-bound Native successors; scoped local Web acceptance',rooms:[]};
-const specs=process.argv[5]?await read(path.resolve(process.argv[5])):fireWallMovementSource?[
+const specs=process.argv[5]?await read(path.resolve(process.argv[5])):fireWallChargeSource?[
+  {id:'fire-wall-charge',sourceCaseId:'survivor',definitionId:sourceResult.definitionId,flow:'fire-wall-charge',phoneSide:'player2'},
+]:fireWallMovementSource?[
   {id:'fire-wall-movement',definitionId:sourceResult.definitionId,flow:'fire-wall-movement',phoneSide:'player2',
     requiredPendingKey:'pendingOfficialFireWallMovement'},
 ]:fireWallPlacementSource?[
@@ -123,6 +126,13 @@ for(const spec of specs) {
       sourceParameters=actions.find(action=>action.definitionId===spec.definitionId)?.unitLifecyclePlan?.canonicalParameters;
       sourceStandardMoveParameters=actions.find(action=>action.actionType==='move'&&action.pieceId===proof.childId)?.parameters;
       assert.ok(sourceParameters?.placementPlan&&(proof.declined||sourceStandardMoveParameters?.path),'REAVER_SIGNED_SUMMON_INTENT_REQUIRED');
+    }else if(fireWallChargeSource){
+      const receipt=journal[proof.boundaryRevision-1];
+      assert.ok(receipt.events.some(event=>event.type==='fire_wall_triggered_before_movement'&&event.chargeResolutionPlanHash));
+      let action=receipt.action;
+      while(action&&!action.chargeResolutionPlan)action=action.sourceAction;
+      sourceParameters=action?.chargeResolutionPlan?.canonicalParameters;
+      assert.equal(sourceParameters?.outcome,'success');
     }else if(fireWallMovementSource){
       fireWallCasualtyIndex=journal.findIndex(receipt=>receipt.events.some(event=>event.type==='fire_wall_movement_resumed'));
       assert.ok(fireWallCasualtyIndex>0);
@@ -190,7 +200,7 @@ for(const spec of specs) {
       assert.equal(action?.meleePlan?.scarabDetonation?.definitionId,spec.definitionId);
       sourceParameters=action.meleePlan.canonicalParameters;
     }
-    const hintedPrefix=fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+1:slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
+    const hintedPrefix=fireWallChargeSource?proof.boundaryRevision-1:fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+1:slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
       :spec.minimumSourceRevision??(spec.minimumContinuationDepth?proof.trace?.find(row=>row.stackDepth>=spec.minimumContinuationDepth)?.revision-1:0);
     if(talDarimOverwatchSource)assert.ok(hintedPrefix>=0,'TAL_DARIM_OVERWATCH_SIGNED_USE_REQUIRED');
     for(let count=Number.isSafeInteger(hintedPrefix)?hintedPrefix:0;count<=journal.length;count++) {
@@ -202,7 +212,7 @@ for(const spec of specs) {
         scarabTimedLifeSource ? menu().candidates.some(row=>row.actionType==='resolve_unit_timed_life'
           &&row.sourceAction.definitionId===spec.definitionId&&row.sourceAction.pieceId===proof.childId)
           : talDarimConduitSource ? menu().parameterDomains.some(row=>row.actionType==='deploy'&&row.pieceId==='reserve')
-          : menu().parameterDomains.some(row=>row.definitionId===spec.definitionId
+          : menu().parameterDomains.some(row=>(fireWallChargeSource&&row.actionType==='resolve_charge')||row.definitionId===spec.definitionId
             ||scarabDetonationSource&&row.constraints.scarabDetonation?.definitionId===spec.definitionId)))) {
         prefix=replay.envelope;prefixReceipts=count;break;
       }

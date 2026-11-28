@@ -5726,11 +5726,11 @@
       "sourceFeatureHash": "0d611b3cb9d3daa62e71b4143a3de00c82ae73be6d2d59691b2acea9e4095ebb",
       "classification": "new_semantics",
       "requiredAtomId": "rule-atom:wave4/pre-movement-fire-wall@1",
-      "verifiedScope": "paid_fire_wall_set_and_pre_move_run_hits_with_movement_resume",
+      "verifiedScope": "paid_fire_wall_set_and_pre_move_run_charge_hits_with_resume_and_impact_suppression",
       "sourceCompiled": true,
       "nativeChoiceAndSettlementVerified": true,
       "readOnlyColdReplay": true,
-      "webVerificationScope": "390px_set_and_defender_casualty_forms_dual_seat_map_recovery_replay",
+      "webVerificationScope": "390px_set_defender_casualty_and_charge_forms_dual_seat_recovery_and_replay",
       "consumerRefs": [
         {
           "file": "packages/product-composition/official-firebat-fire-wall-v1.mjs",
@@ -5759,17 +5759,27 @@
         {
           "file": "packages/product-composition/official-automatic-hits-runtime-v1.mjs",
           "exportName": "createOfficialAutomaticHitsRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterChargeResolutionTransitionV1"
+        },
+        {
+          "file": "packages/product-composition/official-terran-charge-impact-runtime-v1.mjs",
+          "exportName": "createOfficialTerranChargeImpactRuntimeV1"
         }
       ],
       "evidenceRefs": [
         "docs/development/wave4/evidence/fire-wall-placement.public.json",
         "docs/development/wave4/evidence/fire-wall-placement-web.public.json",
         "docs/development/wave4/evidence/fire-wall-movement.public.json",
-        "docs/development/wave4/evidence/fire-wall-movement-web.public.json"
+        "docs/development/wave4/evidence/fire-wall-movement-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-charge.public.json",
+        "docs/development/wave4/evidence/fire-wall-charge-web.public.json"
       ],
       "remaining": [
-        "deploy_charge_disengage_close_ranks_set_triggers",
-        "charge_impact_suppression",
+        "deploy_disengage_close_ranks_set_triggers",
+        "multimodel_charge_casualty_replan_and_terran_charge_combination_verification",
         "simultaneous_fire_walls"
       ],
       "allConsumersVerified": false,

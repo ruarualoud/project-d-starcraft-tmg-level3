@@ -7,6 +7,7 @@ import {
 } from '../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
 import { removeOfficialBattlefieldAssetV1 } from './official-battlefield-asset-family-adapter-v1.mjs';
 import { createOfficialFireWallPlacementProfileV1 } from './official-firebat-fire-wall-v1.mjs';
+import { getOfficialDisplacementMovementGeometryV1 } from '../rule-atoms/official-displacement-movement-geometry-v1.mjs';
 
 const pendingKey = 'pendingOfficialFireWallMovement';
 const seal = (body, key) => ({ ...body, [key]: hash(body) });
@@ -47,9 +48,12 @@ function triggeredWalls(state, actor, plan, route) {
   });
 }
 
-export function createOfficialFireWallMovementRuntimeV1(route) {
-  const descriptor = { sourceRouteHash: route.routeHash, motionTypes,
-    damageBeforeMovement: true, endpointRangeMilliInches: route.endpointRangeMilliInches };
+export function createOfficialFireWallMovementRuntimeV1(route, { includeCharge = false } = {}) {
+  const descriptor = { sourceRouteHash: route.routeHash,
+    motionTypes: includeCharge ? [...motionTypes, 'resolve_charge'] : motionTypes,
+    damageBeforeMovement: true, endpointRangeMilliInches: route.endpointRangeMilliInches,
+    ...(includeCharge ? { suppressChargeImpact: route.suppressChargeImpact } : {}) };
+  const chargeMotion = (action, kind) => includeCharge && kind === 'melee' && action.actionType === 'resolve_charge';
   function pending(state) {
     const parent = state[pendingKey];
     if (parent && (parent.movementHash !== hash(without(parent, 'movementHash'))
@@ -58,16 +62,18 @@ export function createOfficialFireWallMovementRuntimeV1(route) {
     return parent;
   }
   function matchesMovement(action, parent) {
-    return action.sourceRuntimeKind === 'spatial' && action.actionType === parent.action.actionType
+    return action.sourceRuntimeKind === parent.action.sourceRuntimeKind && action.actionType === parent.action.actionType
       && action.pieceId === parent.action.pieceId && action.sideKey === parent.action.sideKey;
   }
   function acceptsReplan(action, parent) {
     return parent?.stage === 'replan' && matchesMovement(action, parent);
   }
   function inspectMotion(state, action, kind) {
-    if (kind !== 'spatial' || !motionTypes.includes(action.actionType)) return null;
+    if (!(kind === 'spatial' && motionTypes.includes(action.actionType)) && !chargeMotion(action, kind)) return null;
+    const geometry = getOfficialDisplacementMovementGeometryV1(action);
+    if (!geometry) return null;
     const actor = state.pieces.find(piece => piece.id === action.pieceId);
-    const triggers = triggeredWalls(state, actor, action.spatialPlan, route);
+    const triggers = triggeredWalls(state, actor, geometry, route);
     if (!triggers.length) return null;
     if (triggers.length !== 1) throw Error('FIRE_WALL_SIMULTANEOUS_ORDER_NOT_ADMITTED');
     const [{ token, binding, segment, endpointModelIds }] = triggers;
@@ -79,7 +85,7 @@ export function createOfficialFireWallMovementRuntimeV1(route) {
     const threat = inspectMotion(state, action.sourceAction, action.sourceRuntimeKind);
     if (!isDeepStrictEqual(threat ?? undefined, action.fireWallThreat)) throw Error('FIRE_WALL_MOVEMENT_THREAT_STALE');
     if (!threat) return null;
-    const movement = action.sourceAction.spatialPlan;
+    const { spatialPlan, chargeResolutionPlan } = action.sourceAction;
     const next = structuredClone(state);
     removeOfficialBattlefieldAssetV1(next, threat.tokenId);
     const parent = seal({ round: Number(state.round), phase: state.phase, stage: 'damage',
@@ -93,7 +99,9 @@ export function createOfficialFireWallMovementRuntimeV1(route) {
       automaticHits: { targetUnitIds: [action.pieceId], hits: route.automaticHits, damagePerHit: route.damagePerHit },
       stage: 'ready', trainingTruth: false }, 'parentHash');
     const events = [{ type: 'fire_wall_triggered_before_movement', tokenId: threat.tokenId, pieceId: action.pieceId,
-      movementHash: parent.movementHash, spatialPlanHash: movement.spatialPlanHash,
+      movementHash: parent.movementHash,
+      ...(chargeResolutionPlan ? { chargeResolutionPlanHash: chargeResolutionPlan.chargeResolutionPlanHash }
+        : { spatialPlanHash: spatialPlan.spatialPlanHash }),
       leadingPathSegment: threat.leadingPathSegment, endpointModelIds: threat.endpointModelIds, trainingTruth: false }];
     next.log.push({ id: 'log-' + (next.log.length + 1), round: state.round, phase: state.phase, action, events });
     return { ok: true, state: next, action, events };
@@ -128,9 +136,14 @@ export function createOfficialFireWallMovementRuntimeV1(route) {
     const actor = state.pieces.find(piece => piece.id === parent.action.pieceId);
     const survivors = new Set(actor.models.filter(activeModel).map(model => model.id));
     if (actor.isDestroyed || !survivors.size) return finishDestroyed(result, state, parent, actor);
-    const original = parent.action.sourceAction.spatialPlan.canonicalParameters;
-    if (survivors.has(original.leadingModelId)) {
-      const resumed = resume(state, parent.action, { ...original,
+    const { chargeResolutionPlan, spatialPlan } = parent.action.sourceAction;
+    const original = (chargeResolutionPlan || spatialPlan).canonicalParameters;
+    const leaderId = chargeResolutionPlan?.geometry.leadingModelId ?? original.leadingModelId;
+    if (chargeResolutionPlan && !survivors.has(leaderId)) {
+      return finishDestroyed(result, state, parent, actor, 'fire_wall_declared_charge_leader_destroyed');
+    }
+    if (survivors.has(leaderId)) {
+      const resumed = resume(state, parent, { ...original,
         placements: original.placements.filter(position => survivors.has(position.modelId)) });
       if (resumed) {
         const event = { type: 'fire_wall_movement_resumed', movementHash: parent.movementHash,
@@ -147,5 +160,10 @@ export function createOfficialFireWallMovementRuntimeV1(route) {
     state.log.at(-1).events.push(event);
     return { ...result, state, events: [...result.events, event] };
   }
-  return Object.freeze({ descriptor, pending, sourceAuthority, inspectMotion, open, afterHits, acceptsReplan, release });
+  function chargeImpactSuppression(parent) {
+    return parent && route.suppressChargeImpact && chargeMotion(parent.action, parent.action.sourceRuntimeKind)
+      ? parent.movementHash : undefined;
+  }
+  return Object.freeze({ descriptor, pending, sourceAuthority, inspectMotion, open, afterHits, acceptsReplan, release,
+    chargeImpactSuppression });
 }

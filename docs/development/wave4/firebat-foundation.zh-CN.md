@@ -39,4 +39,14 @@
 
 Web 专项从七个原生签名动作起步，其中已完成火墙移除、移动暂停和护甲骰。390 px 手机防守席提交一笔有签名的伤亡选择，实际结算伤害并继续原 Move。两席重连和重放一致，之后又在同一个已签名状态完成只读复验。[Web 伤亡与移动恢复回执](evidence/fire-wall-movement-web.public.json)
 
-Deploy、Charge、Disengage、Close Ranks、Set 和同一动作多枚火墙仍待接入。Charge 的伤害前行动保留与禁止 IMPACT 需要在实际成功冲锋上验收。
+## 冲锋前火墙与 IMPACT
+
+3.264.0 工程配置让已掷骰的冲锋在写入位移前检查火墙。触发时，原生签名先移除火墙，保留冲锋骰值、声明目标和原位置，再由冲锋方处理 HITS 5 (1)。原路线仍合法时由原生规则器重新校验并完成冲锋。火墙抑制字段只由已绑定的服务器后继传入，普通 IMPACT 入口及 Terran Charge 的追加 IMPACT 入口均读取该签名结算。
+
+三个原生对照房共 29 个签名动作，分别冷重放。无火墙的 Goliath 成功冲锋并开放强制 IMPACT。穿墙的 Goliath 承受 2 点伤害，按原骰值完成冲锋，两席均无 IMPACT。低血量对照中 Goliath 阵亡，冲锋行动结束且未发生位移。[原生冲锋与对照回执](evidence/fire-wall-charge.public.json)
+
+Web 专项从冲锋已掷骰的八个原生签名动作启动。390 px 手机席填写原生冲锋落点，确认签名后继续护甲和伤害结算。新增三个签名动作，双方重新进入、分别重放，并通过 LegalSpace 核对 IMPACT 入口关闭。[Web 冲锋、结算及双席回执](evidence/fire-wall-charge-web.public.json)
+
+独立进程以当前代码只读重放旧火墙摆放和 Move 房，原有 3／9 个签名及末态哈希一致。
+
+Deploy、Disengage、Close Ranks、Set 和同一动作多枚火墙仍待接入。多模型伤亡后的冲锋路径重排及 Terran Charge 的具体组合房仍待验收。

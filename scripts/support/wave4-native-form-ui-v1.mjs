@@ -34,12 +34,14 @@ export async function fillWave4NativeFormUiV1(form,domain,parameters,state,{opti
     if(descriptor.type==='boolean'){await scope.getByRole('button',{name:value?'是':'否',exact:true}).click();return;}
     await scope.getByLabel(title,{exact:true}).fill(String(name.endsWith('MilliInches')?value/1000:value));
   }
-  for(const name of [...description.required,...optionalFields]){
+  const required=[...new Set([...description.required,...description.conditional
+    .filter(row=>parameters[row.when.field]===row.when.value).flatMap(row=>row.required)])];
+  for(const name of [...required,...optionalFields]){
     const value=parameters[name];assert.notEqual(value,undefined,'NATIVE_UI_REQUIRED_INTENT_MISSING:'+name);
     let descriptor=description.fields[name];
     if(name==='paymentCardInstanceIds'&&description.paymentsByChoice)descriptor={enum:description.paymentsByChoice[parameters.choice??'default']||[]};
     if(optionalFields.includes(name))await form.getByRole('button',{name:`设置${labels[name]||name}（可选）`,exact:true}).click();
     await fill(form,name,descriptor,value);
   }
-  return{requiredFields:description.required,modelCount:modelIds.length};
+  return{requiredFields:required,modelCount:modelIds.length};
 }

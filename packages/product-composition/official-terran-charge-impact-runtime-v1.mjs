@@ -77,6 +77,8 @@ export function createOfficialTerranChargeImpactRuntimeV1({reactionBundle,reacti
     }
     if(parent?.stage==='reaction')return result;
     if(!parent){const event=result.events.find(e=>e.type==='charge_succeeded');if(!event)return result;
+      if(result.events.some(e=>e.type==='fire_wall_charge_impact_suppressed'
+        &&e.chargeResolutionPlanHash===event.chargeResolutionPlanHash))return result;
       let native=action;while(native.sourceAction)native=native.sourceAction;
       const chargePlan=before.pendingAction?.chargePlan;
       if(!chargePlan||native.chargeResolutionPlan?.chargeResolutionPlanHash!==event.chargeResolutionPlanHash)

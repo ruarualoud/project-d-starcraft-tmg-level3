@@ -2219,7 +2219,7 @@ export function openOfficialSelectedRosterReactionImpactV1(stateInput){
 // The v2 match runtime reuses this already-established failed-Charge settlement
 // only after its own versioned domain has recomputed and sealed the proof.
 export function applyOfficialSelectedRosterChargeResolutionTransitionV1(
-  stateInput, action,
+  stateInput, action, fireWallMovementHash,
 ) {
   const current = pending(stateInput, "resolve_charge_after_roll");
   const plan = action.chargeResolutionPlan;
@@ -2237,7 +2237,11 @@ export function applyOfficialSelectedRosterChargeResolutionTransitionV1(
   ...(plan.geometry?.crossedForceWallTokenIds ? { removedForceWallTokenIds: plan.geometry.crossedForceWallTokenIds } : {}),
   failureProof: plan.failureProof, trainingTruth: false }];
   if (restrictionEvent) events.push(restrictionEvent);
-  const impact = plan.outcome === "success" && !isOfficialSecondChargeResolutionV1(stateInput,piece.id)
+  if (plan.outcome === "success" && fireWallMovementHash) {
+    events.push({ type: 'fire_wall_charge_impact_suppressed', pieceId: piece.id,
+      chargeResolutionPlanHash: plan.chargeResolutionPlanHash, movementHash: fireWallMovementHash, trainingTruth: false });
+  }
+  const impact = plan.outcome === "success" && !fireWallMovementHash && !isOfficialSecondChargeResolutionV1(stateInput,piece.id)
     ? impactEligibility(state, piece, plan.declaredTargetUnitIds) : null;
   if (impact?.eligibleImpactModels.length > 0) {
     openSharedMandatoryImpact(state,impact,{sideKey:action.sideKey,pieceId:action.pieceId,
@@ -2600,7 +2604,7 @@ function finishSidearmSequence(stateInput, action) {
   return { state, events };
 }
 export function applyOfficialSelectedRosterMeleeActionV1(stateInput, actionInput, options = {},
-  includeDamageReceivedReaction = false) {
+  includeDamageReceivedReaction = false, fireWallMovementHash) {
   const finishing = actionInput?.actionType === OFFICIAL_MELEE_SIDEARM_FINISH_ACTION;
   if (!finishing) verifyMeleeAction(stateInput, actionInput);
   let result;
@@ -2612,7 +2616,7 @@ export function applyOfficialSelectedRosterMeleeActionV1(stateInput, actionInput
     result = applyChargeDeclaration(stateInput, actionInput, options);
   } else if (actionInput.actionType === "resolve_charge") {
     result = applyOfficialSelectedRosterChargeResolutionTransitionV1(
-      stateInput, actionInput);
+      stateInput, actionInput, fireWallMovementHash);
   } else if (actionInput.actionType === "resolve_impact") {
     result = applyDamageAction(stateInput, actionInput, options, "impact", includeDamageReceivedReaction);
   } else if (actionInput.actionType === "fight") {
@@ -2808,6 +2812,10 @@ export function createOfficialSelectedRosterMeleeActionRuntimeV1(state, {
       previewOfficialSelectedRosterMeleeActionV1(casualtyState(current), domain, parameters),
     apply: (current, action, options) => applyOfficialSelectedRosterMeleeActionV1(casualtyState(current), action, options,
       includeDamageReceivedReaction),
+    applyFireWallCharge: (current, action, options, fireWallMovementHash) => {
+      if (action.actionType !== 'resolve_charge' || !fireWallMovementHash) fail('SELECTED_MELEE_FIRE_WALL_CHARGE_REQUIRED');
+      return applyOfficialSelectedRosterMeleeActionV1(current, action, options, includeDamageReceivedReaction, fireWallMovementHash);
+    },
     ...(includeDamageReceivedReaction ? { resumeDamageReaction: resumeMeleeDamageReaction } : {}),
     inspectContext: inspectOfficialSelectedRosterMeleeActionContextV1,
     inspectArmour: inspectOfficialSelectedRosterMeleeArmourChoiceV1,

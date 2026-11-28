@@ -4,9 +4,9 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-28T21:53:47.623Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-28T22:06:06.609Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-Wave4 新版工程房完成 500／2000 分五轮整局，两组比分 1–1／1–2，均双席恢复及终局重放。Slayer 两条能力进入 500 分主局，Scarab Explosive Charge 进入 2000 分主局，Proximity Detonation 通过独立 Web 房。
+火墙已接入 Charge。三房 29 个原生签名验证无墙 IMPACT、穿墙先结算伤害并完成原冲锋，以及冲锋者阵亡时终止。390 px Web 新增 3 签，双席重放和 IMPACT 菜单通过。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
@@ -24,7 +24,7 @@ Wave4 新版工程房完成 500／2000 分五轮整局，两组比分 1–1／1�
 
 下一步：
 1. 继续 Slayer 任意地形与未达已证下界的队形，补齐剩余几何证明。
-2. 接 Fire Wall 的 Charge、Deploy、Disengage、Close Ranks、Set 与多墙触发，实证冲锋完成后不开放 IMPACT。
+2. 接 Fire Wall 的 Deploy、Disengage、Close Ranks、Set 与多墙触发，验证多模型伤亡冲锋和 Terran Charge 组合。
 3. 继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。
 
 ## Navigation

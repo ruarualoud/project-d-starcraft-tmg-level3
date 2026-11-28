@@ -8,6 +8,7 @@ import { atomicWrite } from './lib/development-context.mjs';
 import {inspectOfficialMultiModelCasualtySelectionV1} from '../packages/rule-atoms/official-multi-model-casualty-resolution-kernel-v1.mjs';
 import {resolveOfficialEffectiveCombatProfileV1} from '../packages/product-composition/official-characteristic-status-family-adapter-v1.mjs';
 import {fillWave4NativeFormUiV1} from './support/wave4-native-form-ui-v1.mjs';
+import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const directory=path.resolve(process.argv[2]);
@@ -16,7 +17,7 @@ const service=JSON.parse(await fs.readFile(path.join(directory,'service.private.
 const resumeConfirmed=process.argv.includes('--resume-confirmed');
 const reenterCompleted=process.argv.includes('--reenter-completed');
 const scopedWitnessRooms=service.rooms.length>0&&service.rooms.every(item=>
-  ['slayer-seek','slayer-placement','scarab-proximity','scarab-explosive-charge','fire-wall-placement','fire-wall-movement'].includes(item.flow));
+  ['slayer-seek','slayer-placement','scarab-proximity','scarab-explosive-charge','fire-wall-placement','fire-wall-movement','fire-wall-charge'].includes(item.flow));
 if(scopedWitnessRooms)assert.match(service.origin,/^http:\/\/127\.0\.0\.1:\d+$/u);
 else assert.equal(service.origin,'http://127.0.0.1:5484');
 assert.equal(service.liveEnabled,false);
@@ -82,6 +83,13 @@ async function operate(page,item,choice,parameterized) {
     const form=page.getByTestId('native-action-form');
     const parameterSchema=choice.sourceDomain?.parameterSchema||choice.parameterSchema;
     if(item.flow==='fire-wall-movement')await fillWave4NativeFormUiV1(form,choice,item.sourceParameters,before.envelope.state);
+    if(item.flow==='fire-wall-charge'){
+      const parameters=choice.actionType==='resolve_charge'?item.sourceParameters:timingParameters(choice.sourceDomain||choice);
+      const fields=await fillWave4NativeFormUiV1(form,choice,parameters,before.envelope.state);
+      const size=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));
+      assert.ok(size.scrollWidth<=size.clientWidth+1,'FIRE_WALL_CHARGE_FORM_HORIZONTAL_OVERFLOW');
+      producerFormChecks.push({kind:item.kind,actionType:choice.actionType,viewportWidth:page.viewportSize().width,...size,...fields,nativeIntentOnly:true});
+    }
     if(isScarabDetonationFight(item,choice)
       ||['added-card','added-status-reaction','terran-charge','reaver-siege','tal-darim-variant','slayer-seek','slayer-placement','fire-wall-placement'].includes(item.flow)&&choice.definitionId===item.definitionId){
       const options=item.flow==='slayer-placement'?{optionalFields:['bloodshardTargetUnitId']}:{},
@@ -140,14 +148,14 @@ async function operate(page,item,choice,parameterized) {
       await form.getByText('目标单位',{exact:true}).locator('..').getByRole('button',{name:'creator',exact:true}).click();
     if(item.flow==='tal-darim-overwatch'&&choice.weaponName==='Overcharged Pylon')
       await fillWave4NativeFormUiV1(form,choice,{targetUnitId:'enemy'},before.envelope.state);
-    if(item.flow!=='fire-wall-movement'&&parameterSchema?.required.includes('casualtySelectionHash')){
+    if(!['fire-wall-movement','fire-wall-charge'].includes(item.flow)&&parameterSchema?.required.includes('casualtySelectionHash')){
       const readable=form.getByTestId('native-choice-casualtySelectionHash-0');
       if(process.argv.includes('--readable-casualties')){assert.ok(await readable.count());const label=await readable.innerText();assert.match(label,/方案 1.*剩余/);assert.ok(!label.includes(parameterSchema.casualtySelectionHash.enum[0]));
         const dimensions=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));assert.ok(dimensions.scrollWidth<=dimensions.clientWidth+1,'CASUALTY_FORM_HORIZONTAL_OVERFLOW');
         readableCasualtyChecks.push({kind:item.kind,revision:before.stateRevision,selectionHash:parameterSchema.casualtySelectionHash.enum[0],label,viewportWidth:page.viewportSize().width,...dimensions});}
       if(await readable.count())await readable.click();else await form.getByRole('button',{name:parameterSchema.casualtySelectionHash.enum[0],exact:true}).click();
     }
-    if(item.flow!=='fire-wall-movement'&&parameterSchema?.required.includes('casualtyModelIds')){
+    if(!['fire-wall-movement','fire-wall-charge'].includes(item.flow)&&parameterSchema?.required.includes('casualtyModelIds')){
       const s=before.envelope.state,pending=s.pendingAction?.casualtyDomain?s.pendingAction:s.pendingOfficialAutomaticHits
        ||{targetPieceId:s.pendingOfficialBlastTemplateAttack?.currentAction.targetId,casualtyDomain:s.pendingOfficialBlastTemplateAttack?.currentChance.casualtyDomain};
       const contract=pending.casualtyDomain.selectionContract,ids=[];
@@ -273,6 +281,7 @@ try {
         await pages[owner].getByText(/LegalSpace hash:\s*[a-f0-9]{64}/).waitFor({timeout:15000});
       }
       let primaryUsed=trace.some(t=>t.definitionId===item.definitionId
+        ||item.flow==='fire-wall-charge'&&t.actionType==='resolve_charge'
         ||item.flow==='fire-wall-movement'&&t.actionType==='choose_automatic_hits_casualties'),
         producerUsed=trace.some(t=>t.actionType==='disengage'),shotUsed=false,restorationUsed=false;
        for(let step=0;step<32;step++) {
@@ -306,7 +315,10 @@ try {
             .some(row=>row.action.actionType==='resolve_unit_timed_life'&&definitionOf(row.action)===item.definitionId));
         }
         let choice;
-        if(item.flow==='fire-wall-movement'&&!primaryUsed){
+        if(item.flow==='fire-wall-charge'&&!primaryUsed){
+          choice=menu.parameterDomains.find(row=>row.actionType==='resolve_charge');
+          assert.ok(choice,'FIRE_WALL_WEB_CHARGE_REQUIRED');
+        }else if(item.flow==='fire-wall-movement'&&!primaryUsed){
           choice=menu.parameterDomains.find(row=>row.actionType==='choose_automatic_hits_casualties');
           assert.ok(choice,'FIRE_WALL_WEB_DEFENDER_CHOICE_REQUIRED');
         }else if(isScarabFlow(item)&&!primaryUsed){
@@ -360,6 +372,7 @@ try {
         trace.push(accepted);
         if(choice.actionType==='disengage')producerUsed=true;
         if(accepted.definitionId===item.definitionId||isScarabDetonationFight(item,choice)||item.flow==='tal-darim-warp-conduit'&&choice.actionType==='deploy'
+          ||item.flow==='fire-wall-charge'&&choice.actionType==='resolve_charge'
           ||item.flow==='fire-wall-movement'&&choice.actionType==='choose_automatic_hits_casualties'
           ||['infected-ordinary-move','clean-blink','clean-recall'].includes(item.id))primaryUsed=true;
         if(['Firefly Missiles','Overcharged Pylon'].includes(choice.weaponName))shotUsed=true;
@@ -367,7 +380,20 @@ try {
       }
       const final=await current(item);assert.ok(primaryUsed);
       if(reenterCompleted)assert.equal(final.envelope.stateHash,head.envelope.stateHash);
-      if(item.flow==='fire-wall-movement'){
+      if(item.flow==='fire-wall-charge'){
+        const state=final.envelope.state,events=await signedEvents(item);
+        const trigger=events.findIndex(event=>event.type==='fire_wall_triggered_before_movement');
+        const damage=events.findIndex(event=>event.type==='automatic_hits_damage'&&event.sourceDefinitionId===item.definitionId);
+        const charge=events.findIndex(event=>event.type==='charge_succeeded');
+        const suppressed=events.find(event=>event.type==='fire_wall_charge_impact_suppressed');
+        assert.ok(trigger>=0&&damage>trigger&&charge>damage&&suppressed);
+        assert.equal(events[damage].stages.armourRolls.length,5);
+        assert.equal(suppressed.movementHash,events[trigger].movementHash);
+        assert.equal(suppressed.chargeResolutionPlanHash,events[charge].chargeResolutionPlanHash);
+        assert.equal(state.pendingAction,undefined);
+        assert.equal(state.pendingOfficialFireWallMovement,undefined);
+        assert.ok(!state.board.tokens.some(token=>token.tokenKind==='fire_wall'));
+      }else if(item.flow==='fire-wall-movement'){
         const state=final.envelope.state,events=await signedEvents(item);
         const damage=events.findIndex(event=>event.type==='automatic_hits_damage'&&event.sourceDefinitionId===item.definitionId);
         assert.ok(damage>=0);
@@ -652,9 +678,15 @@ try {
           assert.ok(bounds?.width>0&&bounds.height>0);
           await pages[side].screenshot({path:path.join(directory,item.kind+'-board-'+side+'.png')});
         }
-        if(['fire-wall-placement','fire-wall-movement'].includes(item.flow)){
+        if(['fire-wall-placement','fire-wall-movement','fire-wall-charge'].includes(item.flow)){
           const replay=await fetch(api+item.roomId+'/replay',{headers:{authorization:auth[side]}}).then(r=>r.json());
           assert.equal(replay.result.matchesCurrent,true);
+        }
+        if(item.flow==='fire-wall-charge'){
+          const {result}=await fetch(api+item.roomId+'/legal-space',{method:'POST',
+            headers:{authorization:auth[side],'content-type':'application/json'},body:'{}'}).then(r=>r.json());
+          assert.equal(result.ok,true);
+          assert.ok(!result.legalSpace.parameterDomains.some(row=>row.actionType==='resolve_impact'));
         }
         const projected=await fetch(api+item.roomId,{headers:{authorization:auth[side]}}).then(r=>r.json());
         assert.equal(projected.result.projection.viewer.seatKey,side);
@@ -681,6 +713,8 @@ try {
           paidPlacementVerified:true,fireWallRenderedBothSeats:true,contourAuthority:'engineering_ellipse_from_product_photo'}:{}),
         ...(item.flow==='fire-wall-movement'?{defenderCasualtyFormVerified:true,movementResumedAfterDamage:true,
           declaredMotionRevision:item.declaredMotionRevision,movementActionType:item.movementActionType}:{}),
+        ...(item.flow==='fire-wall-charge'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
+          chargeResumedAfterDamage:true,mandatoryImpactSuppressed:true}:{}),
         ...(['added-card','added-status-reaction','terran-charge','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),fullWeaponSequenceAndActivationVerified:true}:{}),
         ...(process.argv.includes('--readable-casualties')?{readableCasualtyChecks:readableCasualtyChecks.filter(r=>r.kind===item.kind)}:{})});
       await atomicWrite(completedRef,JSON.stringify(results.at(-1),null,2));
