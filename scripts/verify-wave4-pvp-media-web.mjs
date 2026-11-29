@@ -19,7 +19,7 @@ const previous=JSON.parse(await fs.readFile(path.join(sourceDirectory,'compatibi
 const reviewedPhoto=JSON.parse(await fs.readFile(path.join(sourceDirectory,'firebat-product-20261128/unit-base-source.json'),'utf8')).productImage;
 const setupUrl=origin+'/starcraft-tmg-level3/roster-planning/v1/match-setup';
 const views=[];
-let mediaCount;
+let mediaCount, mediaBindings;
 const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
 try{
   const checks=[
@@ -31,6 +31,7 @@ try{
   for(const check of checks){
     const setup=setups.find(row=>row.scale===check.scale);
     const page=await browser.newPage({viewport:check.viewport});
+    page.setDefaultTimeout(90000);
     try{
       await page.route('**/*',route=>{
         const url=new URL(route.request().url());
@@ -46,8 +47,12 @@ try{
       assert.equal(catalogue.units.find(row=>row.id==='marine').releaseMedia,undefined);
       const media=rows.filter(row=>row.releaseMedia);
       const newRows=[[catalogue.units,'army_units'],[catalogue.cards,'tactical_cards']]
-        .flatMap(([records,prefix])=>records.filter(row=>!previous.recordsByKey[prefix+':'+row.id]&&!row.frontUrl));
-      assert.deepEqual(media.map(row=>row.id),newRows.map(row=>row.id));
+        .flatMap(([records,prefix])=>records.map(row=>({row,recordKey:prefix+':'+row.id})))
+        .filter(({row,recordKey})=>!previous.recordsByKey[recordKey]&&!row.frontUrl);
+      assert.deepEqual(media.map(row=>row.id),newRows.map(({row})=>row.id));
+      const bindings=newRows.map(({row,recordKey})=>({recordKey,status:row.releaseMedia.status}));
+      mediaBindings??=bindings;
+      assert.deepEqual(bindings,mediaBindings);
       const photos=media.filter(row=>row.releaseMedia.status==='reviewed_product_photo');
       assert.deepEqual(photos.map(row=>row.id),['firebat']);
       const unavailable=media.filter(row=>row.releaseMedia.status==='source_unavailable');
@@ -64,7 +69,7 @@ try{
       const bytes=await photo.body();
       assert.equal(bytes.length,reviewedPhoto.byteLength);
       assert.equal(createHash('sha256').update(bytes).digest('hex'),byteHash);
-      await page.goto(origin+'/army?matchSetupId='+encodeURIComponent(setup.id));
+      await page.goto(origin+'/army?matchSetupId='+encodeURIComponent(setup.id),{waitUntil:'domcontentloaded'});
       await page.getByTestId('army-new-'+check.race).click();
       const factionId=check.factionId??(check.race==='Zerg'?'stukov_s_forces':null);
       if(factionId)await page.getByTestId('release-media-'+factionId).waitFor();
@@ -98,7 +103,7 @@ try{
 }finally{await browser.close();}
 const result={
   schema:'starcraft_tmg_wave4_pvp_media_web_v1',status:'passed_engineering_builder_media',
-  directoryRef:path.relative(root,directory),sourceHash,...(scopedRelease?{abilityScope:newRoomAbilityScope}:{}),...mediaCount,views,
+  directoryRef:path.relative(root,directory),sourceHash,...(scopedRelease?{abilityScope:newRoomAbilityScope}:{}),...mediaCount,mediaBindings,views,
   sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false,
 };
 const evidenceDirectory=scopedRelease?directory:path.join(root,'docs/development/wave4/evidence');

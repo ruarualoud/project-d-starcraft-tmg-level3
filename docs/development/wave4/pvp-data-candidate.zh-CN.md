@@ -91,6 +91,8 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 
 离线构建的桌面 Web 实际展开 Firebat 图像并核对本地字节。390 px Web 实际查看 Infested Marine、Stukov’s Forces 和 Healing Pathogen 的卡图来源提示。[Builder 媒体 Web 回执](evidence/pvp-builder-media-web.public.json)
 
+独立 v19 服务的 500／2000 分 Builder 返回同一份媒体来源清单，回执逐条登记 11 个单位和 10 张卡牌。桌面实际展开 Firebat 商品照并核对冻结字节。390 px 浏览器查看 Slayer、感染步兵及对应卡牌的未提供提示。隔离记录保持在发布清单之外。[v19 Builder 逐 ID 媒体回执](evidence/pvp-builder-media-web-v19.public.json)
+
 战场选中单位面板按签名房间固定的 release ID 和标准化数据哈希读取同一来源。工程房提供 11 个新增单位的媒体状态。数据哈希不匹配时查询拒绝。新建 v8 500 分工程房经真实导表、部署和五签开局，1280 px 和 390 px 两个席位各自恢复后均可查看 Firebat 商品照与 Slayer 的卡图来源提示。查看前后的修订与签名状态哈希一致，两席重放匹配。v8 整局验收继续。[战场媒体 Web 回执](evidence/pvp-battlefield-media-web.public.json)
 
 ### 建军与建房的发布选择

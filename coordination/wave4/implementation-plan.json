@@ -547,7 +547,16 @@
           1280,
           390
         ],
-        "evidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web.public.json"
+        "evidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web.public.json",
+        "tacticsScope": {
+          "abilityScope": "scoped_native_abilities_v19",
+          "reviewedProductPhotos": 1,
+          "unavailableCardImages": 21,
+          "unitMediaBindings": 11,
+          "cardMediaBindings": 10,
+          "sameBindingsBothScales": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web-v19.public.json"
+        }
       },
       "engineeringBattlefieldMedia": {
         "status": "passed_engineering_battlefield_media",
