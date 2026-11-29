@@ -1233,6 +1233,13 @@
             "effectBindingHash": "f7eda09a634f3d3234defa8c43fda4fcdb5639e0e79f71db709e321550482518",
             "phoneViewportWidth": 390,
             "evidenceRef": "docs/development/wave4/evidence/pvp-added-tactics-standard-scanner-web.public.json"
+          },
+          "hostileIncubation": {
+            "revision": 34,
+            "sourceCardExhausted": true,
+            "spawnRoundLocksVerified": true,
+            "engineeringBaseMillimetres": 80,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-added-tactics-standard-turret-web.public.json"
           }
         },
         "tacticsSkirmishCombat": {

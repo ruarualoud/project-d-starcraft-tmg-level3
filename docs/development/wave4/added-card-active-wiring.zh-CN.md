@@ -39,3 +39,5 @@ v19 的 500 分原房由两席实际导入军表并部署 Slayer 与 Firebat。�
 满额标准 Web 原房第二轮第 27 签设置 Proxy Pylon，第 28 签执行 Bloodshard Blink。第 29 签异方激活结束打开反应，Stukov 方第 30 签实际消耗 Hive 使用 Brutal Instinct，Stukov 获得 BURROWED。对席第 31 签放行并恢复 Stukov 方行动，第 32 签由同席部署进口 Siege Tank。浏览器验收器此后从 Native 提供的反应选项续接。[第 32 签原房检查点](evidence/pvp-added-tactics-standard-brutal-instinct.public.json)
 
 紧接第 32 签的棋面，Stukov 方使用 390 px 原生表单，在第 33 签实付 Scanner Sweep。表单提交行动单位、卡牌和坐标，宽 298 px，无横向溢出。Preview 只读，真人确认后创建 Detection 指示器并耗竭 Infested Command Center，指示器绑定到该卡实例。[原房第 33 签](evidence/pvp-added-tactics-standard-scanner-web.public.json)
+
+同一原房从该棋面继续，第 34 签实付 Hostile Incubation 并设置感染炮塔。同时核对当轮 Detection 和 Ocular Overwatch 受锁、Structure 有效。该实际落点仍用 Ø80 mm 工程轮廓。[原房第 34 签](evidence/pvp-added-tactics-standard-turret-web.public.json)
