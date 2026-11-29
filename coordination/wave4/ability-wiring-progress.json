@@ -47,15 +47,33 @@
       ]
     },
     "latestEngineeringOpeningEvidence": {
-      "abilityScope": "scoped_native_abilities_v11",
-      "evidenceRefs": [
-        "docs/development/wave4/evidence/pvp-engineering-web-infested-turret-skirmish.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-infested-turret-standard.public.json"
-      ],
+      "abilityScope": "scoped_native_abilities_v12",
       "signedActionsByScale": {
         "Skirmish": 5,
         "Standard": 6
-      }
+      },
+      "additionalDefinitionCountByScale": {
+        "Skirmish": 14,
+        "Standard": 26
+      },
+      "activeDefinitionCountByScale": {
+        "Skirmish": 44,
+        "Standard": 68
+      },
+      "v11DefinitionSelectionRetained": true,
+      "wildMutationPurchasedRouteOnly": true,
+      "standardDeployments": [
+        "army_units:raven",
+        "army_units:stukov"
+      ],
+      "standardFirstRoundTurretSetRevision": 6,
+      "newGameAtoms": 0,
+      "sourceHeldDefinitions": 39,
+      "fullMatchAdmission": false,
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/pvp-engineering-web-stukov-combat-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-stukov-combat-standard.public.json"
+      ]
     }
   },
   "sourceHeldDefinitions": [

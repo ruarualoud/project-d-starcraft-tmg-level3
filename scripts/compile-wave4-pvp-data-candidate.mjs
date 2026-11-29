@@ -78,7 +78,7 @@ function roster(sideKey,scaleId,mineralBudget,faction,cards,units){
     tacticalCardRecordKeys:cards.map(card=>'tactical_cards:'+card),units};
 }
 
-export function createWave4PvpRosterCandidates({firebatFlamerUpgrade=false,siegeTemplateDemo=false}={}){
+export function createWave4PvpRosterCandidates({firebatFlamerUpgrade=false,siegeTemplateDemo=false,stukovCombatDemo=false}={}){
   return [
     roster('player1','Skirmish',500,'tal_darim',['forge'],[unit('slayer','slayer__stalker_','large'),
       unit('zealot','zealot','small',['My Life for Aiur','Leg Enhancements','We Stand as One'])]),
@@ -90,10 +90,13 @@ export function createWave4PvpRosterCandidates({firebatFlamerUpgrade=false,siege
     siegeTemplateDemo?roster('player1','Standard',2000,'terran_armed_forces',['armory'],[
       unit('siege','siege_tank','small',['Mode Transformation','Shaped Blast','Smart Shells']),
       unit('firebat','firebat','small',['Need A Light?']),
+      ...(stukovCombatDemo?[unit('raven','raven')]:[]),
     ]):roster('player1','Standard',2000,'nerazim',['gateway','robotics_support_bay'],
       [unit('reaver','reaver','small',['Solarite Scarab','Phasing Scarab']),unit('zealot','zealot')]),
     roster('player2','Standard',2000,'stukov_s_forces',['infested_barracks','infested_command_center','healing_pathogen'],
-      [unit('infested_marine','infested_marine'),unit('goliath','goliath'),
+      [unit('infested_marine','infested_marine','small',stukovCombatDemo?['Wild Mutation','Plagued Munitions','Burrow Ambush']:[]),
+        unit('goliath','goliath'),
+        ...(stukovCombatDemo?[unit('stukov','stukov')]:[]),
         ...(siegeTemplateDemo?[unit('infested_trooper','infested_trooper')]:[])]),
   ];
 }

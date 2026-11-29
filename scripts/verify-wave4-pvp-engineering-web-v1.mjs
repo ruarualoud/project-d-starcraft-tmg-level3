@@ -7,7 +7,8 @@ import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
-  WAVE4_INFESTED_TURRET_ABILITY_SCOPE,WAVE4_PVP_TURRET_DEFINITIONS,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
+  WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,
+  hasWave4InfestedTurretScope,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {wave4AbilityIntent,wave4SourceDomain as sourceDomain} from './support/wave4-pvp-ability-witness-v1.mjs';
 import {timingParameters} from './support/wave4-timing-room-v1.mjs';
@@ -58,10 +59,11 @@ const abilityScope=originalRooms?undefined:service.newRoomAbilityScope;
 const directedAbilities=hasWave4DirectedAbilityScope(abilityScope);
 const siege=hasWave4SiegeTemplateScope(abilityScope);
 const detonation=hasWave4SiegeDetonationScope(abilityScope);
-const turretScope=abilityScope===WAVE4_INFESTED_TURRET_ABILITY_SCOPE;
+const turretScope=hasWave4InfestedTurretScope(abilityScope);
+const stukovScope=abilityScope===WAVE4_STUKOV_COMBAT_ABILITY_SCOPE;
 assert.ok(!reuseSiegeLineup||abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE);
 const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
-const evidenceBase='pvp-engineering-web'+(turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
+const evidenceBase='pvp-engineering-web'+(stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
   :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?'-formation-terrain'
   :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?'-terrain'
   :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
@@ -69,7 +71,7 @@ const evidenceBase='pvp-engineering-web'+(turretScope?'-infested-turret':detonat
 const evidenceDirectory=path.join(root,'docs/development/wave4/evidence');
 const openingEvidence=path.join(evidenceDirectory,evidenceBase+'.public.json');
 const roundEvidence=path.join(evidenceDirectory,evidenceBase+'-round.public.json');
-const candidates=createWave4PvpRosterCandidates({firebatFlamerUpgrade:flamer,siegeTemplateDemo:siege});
+const candidates=createWave4PvpRosterCandidates({firebatFlamerUpgrade:flamer,siegeTemplateDemo:siege,stukovCombatDemo:stukovScope});
 const domainButton=(page,domain)=>page.getByTestId('native-domain-'+domain.domainId);
 
 async function verifyManualBuilder(page,setup){
@@ -250,9 +252,17 @@ function turretSetIntent(state,domains){
   const defaults=timingParameters({parameterSchema:{...schema,required:schema.required.filter(key=>key!=='coordinate')}});
   const adapter=createOfficialUnitLifecycleFamilyAdapterV1(state.officialUnitLifecycleFamilySourceBundle);
   const fractions=[0.15,0.3,0.5,0.7,0.85];
-  for(const x of fractions)for(const y of fractions){
-    const coordinate={xMilliInches:Math.round(state.board.widthInches*x*1000),
-      yMilliInches:Math.round(state.board.heightInches*y*1000)};
+  const points=fractions.flatMap(x=>fractions.map(y=>({xMilliInches:Math.round(state.board.widthInches*x*1000),
+    yMilliInches:Math.round(state.board.heightInches*y*1000)})));
+  if(stukovScope){
+    const raven=state.pieces.find(piece=>onTable(piece)&&piece.sideKey!==domain.sideKey&&piece.officialUnitRecordKey==='army_units:raven');
+    const model=raven&&liveModels(raven)[0];
+    if(model){
+      const gap=point=>Math.hypot(point.xMilliInches-model.xInches*1000,point.yMilliInches-model.yInches*1000);
+      points.sort((a,b)=>gap(a)-gap(b));
+    }
+  }
+  for(const coordinate of points){
     const parameters={...defaults,coordinate};
     try{
       adapter.preview(state,{domain:raw,parameters});
@@ -274,6 +284,11 @@ function turretMatchIntent(state,domains){
   const firefly=domains.find(row=>row.actionType==='ranged_attack'&&row.weaponName==='Firefly Missiles'
     &&sourceDomain(row).parameterSchema.targetUnitId?.enum?.length);
   return firefly?{domain:firefly,parameters:{targetUnitId:sourceDomain(firefly).parameterSchema.targetUnitId.enum[0]}}:null;
+}
+function stukovMatchIntent(domains){
+  const domain=domains.find(row=>['infestation_activation_exchange','infestation_spread','infestation_damage_cleanup','after_ranged_armour_debuff']
+    .includes(row.effectKind));
+  return domain?{domain,parameters:timingParameters(sourceDomain(domain))}:null;
 }
 async function deployOpeningTurret(pages,seats,id){
   const sessions=new Map();
@@ -517,7 +532,7 @@ async function advanceMatch(pages,prior){
       ||(directedAbilities&&side==='player1'&&!seekCompleted&&s.round>=4&&testZealot&&canMove(testZealot)?testZealot:null)
       ||(directedAbilities&&friendly.find(canMove))
       ||friendly[0];
-    const special=(turretScope?turretMatchIntent(s,domains):null)||(siege?siegeMatchIntent(s,domains):null)
+    const special=(turretScope?turretMatchIntent(s,domains):null)||(stukovScope?stukovMatchIntent(domains):null)||(siege?siegeMatchIntent(s,domains):null)
       ||(directedAbilities?wave4AbilityIntent(s,domains,enemy):null)
       ||(flamer?firebatMatchIntent(s,domains):null);
     let domain=special?.domain, parameters=special?.parameters, finite;
@@ -638,10 +653,13 @@ async function combatProgress(prior,head){
     ||(turretScope&&event.type==='reaction_ability_resolved'
       &&[WAVE4_PVP_TURRET_DEFINITIONS.overwatch,WAVE4_PVP_TURRET_DEFINITIONS.infestation].includes(event.definitionId))
     ||(turretScope&&event.type==='spawn_round_ability_lock_bound'&&event.sourceDefinitionId===WAVE4_PVP_TURRET_DEFINITIONS.set)
+    ||(stukovScope&&['infestation_status_applied','infestation_activation_exchanged','infestation_damage_cleanup_completed'].includes(event.type))
+    ||(stukovScope&&event.type==='reaction_ability_resolved'&&WAVE4_PVP_STUKOV_DEFINITIONS.reactions.includes(event.definitionId))
     ||(event.type==='summoned_unit_deployed'&&event.sourceDefinitionId?.startsWith('unit:reaver/')))
     .map(event=>({revision:receipt.postStateRevision,type:event.seekBloodshedAuthorization?'seek_bloodshed_moved':event.type,
       definitionId:event.sourceDefinitionId||event.definitionId||event.seekBloodshedAuthorization?.sourceDefinitionId,
-      pieceId:event.pieceId||event.sourceInstanceId,targetPieceId:event.targetPieceId||event.seekBloodshedAuthorization?.targetPieceId}))) : [];
+      pieceId:event.pieceId||event.sourceInstanceId||(stukovScope?event.sourcePieceId:undefined),
+      targetPieceId:event.targetPieceId||event.seekBloodshedAuthorization?.targetPieceId}))) : [];
   const firebatActions=flamer?signed.flatMap(receipt=>receipt.events.flatMap(event=>{
     const type=event.type;
     const pieceId=type==='stimpack_resolved'?event.targetPieceId:event.pieceId;
@@ -763,6 +781,7 @@ try{
       const id=seats.player1.roomId;
       assert.ok(id&&id===seats.player2.roomId);
       const units=setup.scale==='Skirmish'?{player1:'army_units:slayer__stalker_',player2:'army_units:firebat'}
+        :stukovScope?{player1:'army_units:raven',player2:'army_units:stukov'}
         :{player1:siege?'army_units:siege_tank':'army_units:reaver',player2:'army_units:infested_marine'};
       const deployments=[];
       const actions=openingPrefix.map(row=>row.action.actionType);
@@ -810,6 +829,7 @@ try{
       const final=await current(id);
       const lineupSource=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'lineup-source.json'),'utf8'));
       assert.equal(lineupSource.abilityScope,service.newRoomAbilityScope);
+      let stukovNativeDefinitionsBound;
       if(flamer){
         const runtime=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'runtime.json'),'utf8'));
         const actions=runtime.executorManifest.flatMap(executor=>executor.actionTypes);
@@ -823,6 +843,12 @@ try{
           assert.ok(actions.includes('resolve_unit_lifecycle_ability'));
           assert.ok(state.officialStructureSourceBundle.definitionIds.includes(WAVE4_PVP_TURRET_DEFINITIONS.structure));
           assert.ok(state.officialAttackProfileCatalogueV2.profiles.some(row=>row.weaponName==='Firefly Missiles'));
+          if(stukovScope){
+            const definitions=Object.values(WAVE4_PVP_STUKOV_DEFINITIONS).flat();
+            stukovNativeDefinitionsBound=definitions.filter(id=>bindings.sourceDefinitionIds.includes(id));
+            if(setup.scale==='Standard')assert.deepEqual(stukovNativeDefinitionsBound,definitions);
+            assert.ok(state.officialRepeatedActivationIdentityPolicy);
+          }
         }
         if(setup.scale==='Skirmish'){
           const state=final.envelope.state;
@@ -857,6 +883,7 @@ try{
         ...(siege?{siegeTemplateRuntimeBound:true}:{}),
         ...(detonation?{detonationRuntimeBound:true}:{}),
         ...(turretScope?{turretNativeDefinitionsBound:Object.values(WAVE4_PVP_TURRET_DEFINITIONS),...(turretPlacement?{turretPlacement}:{})}:{}),
+        ...(stukovScope?{stukovNativeDefinitionsBound}:{}),
         ...(imported?{stukovImportedGoliathConversion:true}:{}),
         mapReentryVerified:true,fullMatchAdmission:false});
       console.log(JSON.stringify(results.at(-1)));

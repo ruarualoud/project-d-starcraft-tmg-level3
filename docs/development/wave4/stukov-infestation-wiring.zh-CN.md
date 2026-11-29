@@ -32,6 +32,12 @@ Admiral 先使已感染敌军在本 Movement Phase 计为激活并消耗感染�
 
 五条能力的原生接线不代表三个单位全部能力或整版发布完成。Stukov 的其余能力、感染步兵的 Precision／Plagued Munitions／Burrow Ambush／Detonation 与武器后继仍在后续范围。完整发布、Builder／大厅、媒体和 500／2000 分 Web 人人验收继续推进。
 
+## v12 人人房
+
+`--stukov-combat-abilities` 把已有的 Stukov、Infested Marine 和 Infested Trooper 消费者接入两种规模的 Web 工程房。Stukov 的任务 Supply 和激活交换走 contextual supply 与阶段激活标记。Bio-Kill Switch 经原生伤害及清理，Corrode Armor 和 Medic Restoration 走射击后反应与 DEBUFF 处理。步兵的 Burrow Ambush 走原生重定位，武器和冲锋经各自的远程、近战与 IMPACT 消费者。未购 Wild Mutation 的军表通过了独立编译对照，保留资料目录条目和 Strike 执行路由。
+
+新配置沿用 v11 的全部来源，新增原子 0。500 分房的来源选择从 30 增至 44，双席实签 5 步并恢复。2000 分房从 42 增至 68，增加的 26 条包括 Medic Restoration。双方通过 Builder 实际导表，Raven 与 Stukov 分别部署，Stukov 席第 6 签设置工程炮塔。1500 px 桌面和 390 px 手机分别恢复并核对签名状态。该标准房已从原开局继续，Firefly、Ocular Overwatch 与 Stukov 主动能力的整局实签仍待验。39 条来源保持隔离。[500 分双席回执](evidence/pvp-engineering-web-stukov-combat-skirmish.public.json) · [2000 分双席回执](evidence/pvp-engineering-web-stukov-combat-standard.public.json)
+
 ```sh
 node scripts/verify-wave4-stukov-infestation.mjs
 node scripts/verify-wave4-stukov-marker-proof.mjs

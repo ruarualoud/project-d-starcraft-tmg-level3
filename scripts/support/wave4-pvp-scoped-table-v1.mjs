@@ -10,6 +10,8 @@ import {OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID,OFFICIAL_PROXY_PYLON_DEFINITIO
 import {OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS,OFFICIAL_FIREBAT_STIMPACK_ID} from '../../packages/source-data/official-firebat-source-v1.mjs';
 import {OFFICIAL_REAVER_SUMMON_IDS} from '../../packages/source-data/official-reaver-summon-source-v1.mjs';
 import {OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS} from '../../packages/source-data/official-holo-round-end-source-v1.mjs';
+import {OFFICIAL_ADMIRAL_ACTIVATION_EXCHANGE_ID} from '../../packages/source-data/official-stukov-infestation-source-v1.mjs';
+import {OFFICIAL_CORRODE_ARMOUR_ID} from '../../packages/source-data/official-corrode-armour-source-v1.mjs';
 import {createOfficialMissionSupplyProfileV2} from '../../packages/source-data/official-mission-supply-profile-v2.mjs';
 import {OFFICIAL_BLOODSHARD_BLINK_ID,OFFICIAL_SEEK_BLOODSHED_ID,OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY,
   OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY,OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY,OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY,
@@ -27,12 +29,14 @@ export const WAVE4_FIREBAT_ABILITY_SCOPE='scoped_native_abilities_v8';
 export const WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE='scoped_native_abilities_v9';
 export const WAVE4_SIEGE_DETONATION_ABILITY_SCOPE='scoped_native_abilities_v10';
 export const WAVE4_INFESTED_TURRET_ABILITY_SCOPE='scoped_native_abilities_v11';
-export const hasWave4SiegeDetonationScope=scope=>scope===WAVE4_SIEGE_DETONATION_ABILITY_SCOPE||scope===WAVE4_INFESTED_TURRET_ABILITY_SCOPE;
+export const WAVE4_STUKOV_COMBAT_ABILITY_SCOPE='scoped_native_abilities_v12';
+export const hasWave4InfestedTurretScope=scope=>scope===WAVE4_INFESTED_TURRET_ABILITY_SCOPE||scope===WAVE4_STUKOV_COMBAT_ABILITY_SCOPE;
+export const hasWave4SiegeDetonationScope=scope=>scope===WAVE4_SIEGE_DETONATION_ABILITY_SCOPE||hasWave4InfestedTurretScope(scope);
 export const hasWave4SiegeTemplateScope=scope=>scope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE||hasWave4SiegeDetonationScope(scope);
 export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,
-  WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,
+  WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,
 ].includes(scope);
 export const WAVE4_PVP_TURRET_DEFINITIONS=Object.freeze({
   set:OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID,
@@ -42,6 +46,26 @@ export const WAVE4_PVP_TURRET_DEFINITIONS=Object.freeze({
   weapon:'unit:infested_missile_turret/firefly-missiles-assault-phase@1',
   infestation:'unit:infested_missile_turret/infestation-any-phase@1',
   overwatch:'unit:infested_missile_turret/ocular-overwatch-assault-phase@1',
+});
+const infantryUnits=['infested_marine','infested_trooper'];
+const infantryIds=name=>infantryUnits.map(unit=>'unit:'+unit+'/'+name+'@1');
+const restorationId='unit:medic/restoration-any-phase@1';
+const wildMutation='unit:infested_marine/wild-mutation-combat-phase@1';
+export const WAVE4_PVP_STUKOV_DEFINITIONS=Object.freeze({
+  characteristics:[
+    'unit:stukov/commander-any-phase@1','unit:stukov/plague-warden-any-phase@1',
+    OFFICIAL_ADMIRAL_ACTIVATION_EXCHANGE_ID,'unit:stukov/spread-infestation-movement-phase@1',
+    'unit:infested_trooper/spread-infestation-any-phase@1','unit:stukov/bio-kill-switch-assault-phase@1',
+    ...infantryIds('live-for-the-swarm-any-phase'),...infantryIds('plagued-munitions-assault-phase'),
+  ],
+  reactions:[OFFICIAL_CORRODE_ARMOUR_ID,restorationId],
+  relocation:infantryIds('burrow-ambush-movement-phase'),
+  ranged:['unit:stukov/corrosive-blast-assault-phase@1',...infantryIds('infested-c-14-rifle-assault-phase'),
+    'unit:infested_marine/infested-missile-launcher-acid-blast-assault-phase@1',
+    'unit:infested_marine/infested-missile-launcher-scourgeshot-assault-phase@1'],
+  melee:['unit:stukov/infested-arm-combat-phase@1','unit:infested_marine/strike-combat-phase@1',
+    wildMutation,'unit:infested_trooper/bayonet-combat-phase@1'],
+  charge:['unit:stukov/devastating-charge-assault-phase@1',...infantryIds('devastating-charge-assault-phase')],
 });
 const siegeDefinitionIds=['large-any-phase','heavy-plating-any-phase','mode-transformation-movement-phase',
   'coordinated-strike-movement-phase','indomitable-assault-phase','point-blank-assault-phase',
@@ -61,7 +85,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const expanded=Boolean(abilityScope);
   const siege=hasWave4SiegeTemplateScope(abilityScope);
   const detonation=hasWave4SiegeDetonationScope(abilityScope);
-  const turret=abilityScope===WAVE4_INFESTED_TURRET_ABILITY_SCOPE;
+  const turret=hasWave4InfestedTurretScope(abilityScope);
+  const stukov=abilityScope===WAVE4_STUKOV_COMBAT_ABILITY_SCOPE;
   const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
   const slayerPolicy=flamer||abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
     :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
@@ -89,6 +114,22 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     // Standard already stages Timed Life through the shared cleanup continuation.
     if(!skirmish)sets.reactionDefinitionIds.push('card:nerazim/might-of-the-nerazim-any@1');
   }
+  if(stukov){
+    const ids=WAVE4_PVP_STUKOV_DEFINITIONS;
+    const units=new Set(candidates.flatMap(candidate=>candidate.units.map(unit=>unit.recordKey)));
+    const forRoster=ids=>ids.filter(id=>units.has('army_units:'+id.slice(5,id.indexOf('/'))));
+    const marineHasWildMutation=opening.pieces.some(piece=>piece.officialUnitRecordKey==='army_units:infested_marine'
+      &&piece.selectedUpgradeNames.includes('Wild Mutation'));
+    characteristicDefinitionIds.push(...ids.characteristics);
+    sets.reactionDefinitionIds.push(...ids.reactions);
+    sets.relocationDefinitionIds=[...(sets.relocationDefinitionIds||[]),...ids.relocation];
+    const ranged=forRoster(ids.ranged);
+    const melee=forRoster(ids.melee).filter(id=>id!==wildMutation||marineHasWildMutation);
+    const charge=forRoster(ids.charge);
+    if(ranged.length)sets.rangedWeaponDefinitionIds=ranged;
+    if(melee.length)sets.meleeWeaponDefinitionIds=melee;
+    if(charge.length)sets.meleeModifierDefinitionIds=charge;
+  }
   const dependencies=expanded&&!skirmish?['unit:reaver/limited-artificial-intelligence-any-phase@1',...scarabWeaponIds]:[];
   const sourceDefinitionIds=[...characteristicDefinitionIds,...Object.values(sets).flat(),...dependencies,
     ...(flamer?OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS:[]),...(siege?siegeWeaponIds:[]),
@@ -103,6 +144,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
       templateBatchOrderPolicy:OFFICIAL_TEMPLATE_ADAPTIVE_BATCH_ORDER_POLICY_V13,includeIndomitableTemplateBatches:true}:{}),
     ...(detonation?{includeBeforeCasualtyBatch:true,beforeCasualtyPolicyVersion:'1.5.0'}:{}),
     ...(turret?{includeHiddenRangedAndEvade:true,includeDetectionHiddenLoss:true}:{}),
+    ...(stukov?{includeRepeatedActivationIdentity:true,includeImpactAllocation:Boolean(sets.meleeModifierDefinitionIds)}:{}),
     includeMelee:true,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true});
   const roster=state=>state.pieces.map(({id,sideKey,officialUnitRecordKey,selectedUpgradeNames,models})=>({
     id,sideKey,officialUnitRecordKey,selectedUpgradeNames:[...selectedUpgradeNames].sort(),
@@ -123,6 +165,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
       ...(siege?{includeTemplateAttacks:true,includeTemplateBatchOrder:true}:{}),
       ...(detonation?{includeHits:true}:{}),
       ...(turret?{weaponDefinitionIds:[WAVE4_PVP_TURRET_DEFINITIONS.weapon]}:{}),
+      ...(stukov?{includeIndependentSupportReactions:true,includeReleaseOpticalFlareRestoration:true,
+        includeLungeDirectContinuation:true,includeLungeDeferredReaction:true,includeCorrodeRoundCleanup:true}:{}),
       ...(directed&&!skirmish?{includeScarabLinkedDefender:true}:{})},
     scenario:{kind:'wave4_pvp_scoped_factory_opening',scale:opening.engagementScale,
       ...(flamer?{firebatTemplateEngineeringMillimetres:[190,60]}:{}),
