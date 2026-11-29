@@ -16,11 +16,39 @@ function circleIntersections(a, b) {
   return [-1, 1].map(side => offset(a, along * x - side * across * y, along * y + side * across * x));
 }
 
+function rectangleBoundaries(rectangle) {
+  const { minX, maxX, minY, maxY } = rectangle;
+  return [
+    { axis: 'x', fixed: minX, min: minY, max: maxY },
+    { axis: 'x', fixed: maxX, min: minY, max: maxY },
+    { axis: 'y', fixed: minY, min: minX, max: maxX },
+    { axis: 'y', fixed: maxY, min: minX, max: maxX },
+  ];
+}
+
+const includes = (edge, value) => value >= edge.min - epsilon && value <= edge.max + epsilon;
+const edgePoint = (edge, value) => edge.axis === 'x'
+  ? { x: edge.fixed, y: value } : { x: value, y: edge.fixed };
+
+function edgeIntersections(edge, circles, otherEdges) {
+  const parallel = edge.axis === 'x' ? 'y' : 'x';
+  const circleCuts = circles.flatMap(circle => {
+    const span = circle.radius ** 2 - (circle[edge.axis] - edge.fixed) ** 2;
+    if (span < -epsilon) return [];
+    const delta = Math.sqrt(Math.max(0, span));
+    return [circle[parallel] - delta, circle[parallel] + delta];
+  });
+  const edgeCuts = otherEdges.filter(other => other.axis !== edge.axis
+    && includes(other, edge.fixed)).map(other => other.fixed);
+  return [edge.min, edge.max, ...circleCuts, ...edgeCuts]
+    .filter(value => includes(edge, value)).map(value => edgePoint(edge, value));
+}
+
 // This continuous region is a relaxation of the native formation. Closest
-// points are an interior target, a radial extremum, or a circle intersection.
-// Non-round blockers, terrain and coherency links still go through Native.
+// points are an interior target, a boundary extremum, or an intersection.
+// Coherency links and final placement still go through the native validator.
 export function measureOfficialRoundFormationBoundV1({
-  leader, follower, targets, blockers, coherencyRangeMilliInches,
+  leader, follower, targets, blockers, coherencyRangeMilliInches, terrainRectangles = [],
 }) {
   if (leader.shape !== 'round' || follower.shape !== 'round'
     || targets.some(target => target.shape !== 'round')) return null;
@@ -33,11 +61,32 @@ export function measureOfficialRoundFormationBoundV1({
     const circle = { ...point(footprint), radius: footprint.radiusMilliInches + radius + gap };
     return distance(circle, within) < circle.radius + within.radius ? [circle] : [];
   });
+  const outsideRectangles = [];
+  const expansion = radius - tolerance;
+  for (const { minX, maxX, minY, maxY } of terrainRectangles) {
+    if (Math.hypot(Math.max(0, minX - within.x, within.x - maxX),
+      Math.max(0, minY - within.y, within.y - maxY)) >= within.radius + expansion) continue;
+    // The forbidden region of a round base against an axis-aligned cell is
+    // the union of these strips and four corner discs.
+    outsideRectangles.push(
+      { minX: minX - expansion, maxX: maxX + expansion, minY, maxY },
+      { minX, maxX, minY: minY - expansion, maxY: maxY + expansion },
+    );
+    for (const x of [minX, maxX]) {
+      for (const y of [minY, maxY]) outside.push({ x, y, radius: expansion });
+    }
+  }
+  const edges = outsideRectangles.flatMap(rectangleBoundaries);
   const boundaries = [within, ...outside];
   const intersections = boundaries.flatMap((circle, index) =>
     boundaries.slice(index + 1).flatMap(other => circleIntersections(circle, other)));
+  intersections.push(...edges.flatMap((edge, index) =>
+    edgeIntersections(edge, boundaries, edges.slice(index + 1))));
   const feasible = position => distance(position, within) <= within.radius + epsilon
-    && outside.every(circle => distance(position, circle) >= circle.radius - epsilon);
+    && outside.every(circle => distance(position, circle) >= circle.radius - epsilon)
+    && outsideRectangles.every(({ minX, maxX, minY, maxY }) =>
+      position.x <= minX + epsilon || position.x >= maxX - epsilon
+      || position.y <= minY + epsilon || position.y >= maxY - epsilon);
   let minimum = Infinity;
   let positions = [];
   for (const target of targets) {
@@ -51,7 +100,9 @@ export function measureOfficialRoundFormationBoundV1({
       const scale = circle.radius / length;
       return [-1, 1].map(side => offset(circle, side * scale * (center.x - circle.x), side * scale * (center.y - circle.y)));
     });
-    for (const position of [center, ...extrema, ...intersections]) {
+    const edgeProjections = edges.map(edge => edgePoint(edge,
+      Math.max(edge.min, Math.min(edge.max, center[edge.axis === 'x' ? 'y' : 'x']))));
+    for (const position of [center, ...extrema, ...edgeProjections, ...intersections]) {
       if (!feasible(position)) continue;
       const separation = Math.max(0, distance(position, center) - radius - target.radiusMilliInches);
       if (separation < minimum - epsilon) positions = [];

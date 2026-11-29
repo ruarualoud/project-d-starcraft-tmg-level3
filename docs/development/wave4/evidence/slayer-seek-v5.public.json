@@ -1,0 +1,56 @@
+{
+  "schema": "starcraft_tmg_wave4_slayer_seek_v5",
+  "status": "passed_scoped",
+  "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+  "results": [
+    {
+      "id": "terrain-detour",
+      "roomId": "wave4-slayer-seek-terrain-detour",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-3QChqC/terrain-detour",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "terrainId": "seek-wall",
+      "terrainFootprint": {
+        "shape": "axis_aligned_rectangle",
+        "minXMilliInches": 13500,
+        "maxXMilliInches": 14300,
+        "minYMilliInches": 11600,
+        "maxYMilliInches": 12400
+      },
+      "detour": true,
+      "modelsMoved": 1,
+      "waypoints": 24,
+      "distanceMilliInches": 8000,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "b67e77d88161e3e897c5383a4832fff4ce0fa35b379d924612a3a59a3f76c3fe"
+    },
+    {
+      "id": "multi-terrain-detour",
+      "roomId": "wave4-slayer-seek-multi-terrain-detour",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-3QChqC/multi-terrain-detour",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "terrainId": "seek-wall",
+      "terrainFootprint": {
+        "shape": "axis_aligned_rectangle",
+        "minXMilliInches": 12100,
+        "maxXMilliInches": 12220,
+        "minYMilliInches": 10700,
+        "maxYMilliInches": 11000
+      },
+      "detour": true,
+      "modelsMoved": 2,
+      "waypoints": 9,
+      "distanceMilliInches": 4000,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "b4229c303a24f2fc5dbe2273975aebf012bb9cecbe8c0b0977192d693bddba9e"
+    }
+  ],
+  "noLossRooms": [],
+  "clientFormChoiceVerified": true,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

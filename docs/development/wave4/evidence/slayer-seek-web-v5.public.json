@@ -1,0 +1,150 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/reaver/slayer-seek-formation-web-4fTFPr",
+  "results": [
+    {
+      "kind": "slayer-seek-terrain-detour",
+      "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+      "sourceRoomId": "wave4-slayer-seek-terrain-detour",
+      "sourceStateHash": "d99731206d7b2350bbf22f38b49bd5bcf3c9106772b727966d9ee4da1bada90c",
+      "sourcePrefixReceipts": 3,
+      "trace": [
+        {
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "a41f7f185bf6ed604fff561a20a85579a1237d680913f3f7bad7dcc1df2f99fb"
+        },
+        {
+          "actionType": "finish_ranged_attack_sequence",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "5a5bf671383d4eb8cc70b7582e02e1aad79606cc3f5e3fc8161f3b60a3d7406c"
+        }
+      ],
+      "signedActions": 2,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "slayer-seek-terrain-detour",
+          "actionType": "resolve_reaction_family_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "paymentCardInstanceIds",
+            "targetUnitId",
+            "seekBloodshedMoveHash"
+          ],
+          "modelCount": 0,
+          "nativeIntentOnly": true
+        }
+      ],
+      "friendlySupplyLossPrefixVerified": true,
+      "modelsMoved": 1,
+      "distanceMilliInches": 8000,
+      "psionicEnergyPaid": 1,
+      "ordinaryPhaseActivationPreserved": true
+    },
+    {
+      "kind": "slayer-seek-multi-terrain-detour",
+      "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+      "sourceRoomId": "wave4-slayer-seek-multi-terrain-detour",
+      "sourceStateHash": "32d29c296c92a57682eea57d1f53055af93fe728c62658360e897fd735e3ab55",
+      "sourcePrefixReceipts": 3,
+      "trace": [
+        {
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "cd9df1eeed27aae30a892ec4b4aff823ebf5a9cd7a275569c3d4dbe41dbdee96"
+        },
+        {
+          "actionType": "finish_ranged_attack_sequence",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "79cd5599037f34563188046b4877503dd1cf06ac3f24bdaf48dca1d495c15d1c"
+        }
+      ],
+      "signedActions": 2,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "slayer-seek-multi-terrain-detour",
+          "actionType": "resolve_reaction_family_ability",
+          "viewportWidth": 1500,
+          "clientWidth": 334,
+          "scrollWidth": 334,
+          "requiredFields": [
+            "paymentCardInstanceIds",
+            "targetUnitId",
+            "seekBloodshedMoveHash"
+          ],
+          "modelCount": 0,
+          "nativeIntentOnly": true
+        }
+      ],
+      "friendlySupplyLossPrefixVerified": true,
+      "modelsMoved": 2,
+      "distanceMilliInches": 4000,
+      "psionicEnergyPaid": 1,
+      "ordinaryPhaseActivationPreserved": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "slayer-seek-terrain-detour",
+      "actionType": "resolve_reaction_family_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "paymentCardInstanceIds",
+        "targetUnitId",
+        "seekBloodshedMoveHash"
+      ],
+      "modelCount": 0,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "slayer-seek-multi-terrain-detour",
+      "actionType": "resolve_reaction_family_ability",
+      "viewportWidth": 1500,
+      "clientWidth": 334,
+      "scrollWidth": 334,
+      "requiredFields": [
+        "paymentCardInstanceIds",
+        "targetUnitId",
+        "seekBloodshedMoveHash"
+      ],
+      "modelCount": 0,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 4,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

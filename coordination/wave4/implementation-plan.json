@@ -185,7 +185,11 @@
         "docs/development/wave4/evidence/fire-wall-special-set-web.public.json",
         "docs/development/wave4/evidence/fire-wall-pylon-web.public.json",
         "docs/development/wave4/evidence/fire-wall-spawn-variants.public.json",
-        "docs/development/wave4/evidence/fire-wall-spawn-variants-web.public.json"
+        "docs/development/wave4/evidence/fire-wall-spawn-variants-web.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v5.public.json",
+        "docs/development/wave4/evidence/slayer-placement-terrain-formation-web.public.json",
+        "docs/development/wave4/evidence/slayer-seek-v5.public.json",
+        "docs/development/wave4/evidence/slayer-seek-web-v5.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit."
     },
@@ -318,10 +322,10 @@
     "productionPublish": false
   },
   "next": [
-    "补 Slayer 复杂地形与未达到几何下界的队形。",
-    "继续火墙与其余生成 Set／召唤入口，以及桌面、部署与近战位移中的多模型伤亡重排。",
+    "完成新版 500／2000 分工程房的双席终局与重放，继续 Slayer 多障碍及跨高程证明。",
+    "继续火墙的其他召唤、变形与桌面、部署及近战位移中的多模型伤亡重排。",
     "继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T02:04:30.540Z"
+  "updatedAt": "2026-11-29T02:25:00.093Z"
 }

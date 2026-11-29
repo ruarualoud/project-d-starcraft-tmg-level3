@@ -10,7 +10,8 @@ import { timingParameters } from './support/wave4-timing-room-v1.mjs';
 import { createOfficialReleaseRosterStateV2 } from '../packages/product-composition/official-release-roster-state-v2.mjs';
 import { projectOfficialHorizontalCoherencyV1 } from '../packages/product-composition/official-characteristic-status-family-adapter-v1.mjs';
 import { OFFICIAL_SEEK_BLOODSHED_ID as definitionId, OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY,
-  OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY, OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY }
+  OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY, OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY,
+  OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY }
   from '../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import { createOfficialTerrainPieceV1 } from '../packages/rule-atoms/official-terrain-los-rules-kernel-v1.mjs';
 import { atomicWrite } from './lib/development-context.mjs';
@@ -27,10 +28,12 @@ const side=(sideKey,faction,cards,units)=>({sideKey,scaleId:'Standard',mineralBu
   tacticalCardRecordKeys:cards.map(card=>'tactical_cards:'+card),units});
 const results=[];
 const noLossRooms=[];
-const terrainDirections=process.argv.includes('--terrain-directions');
+const formationTerrain=process.argv.includes('--formation-terrain');
+const terrainDirections=formationTerrain||process.argv.includes('--terrain-directions');
 const certified=terrainDirections||process.argv.includes('--certified-directions');
 const directed=certified||process.argv.includes('--directed-actions');
-const policy=terrainDirections?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
+const policy=formationTerrain?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
+  :terrainDirections?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
   :certified?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
 const only=process.argv.find(arg=>arg.startsWith('--case='))?.slice(7);
 const unwrap=domain=>{
@@ -199,8 +202,9 @@ for(const [{id,use,multiple,detour,lastModel,terrain},attempt] of selectedScenar
   }finally{cold.close();}
 }
 assert.deepEqual(results.map(row=>row.id),selectedScenarios.map(row=>row.id),'Actual supply loss fixtures must settle');
-if(!only)await atomicWrite(path.join(root,'docs/development/wave4/evidence/slayer-seek'+(terrainDirections?'-v4':certified?'-v3':directed?'-v2':'')+'.public.json'),JSON.stringify({
-  schema:terrainDirections?'starcraft_tmg_wave4_slayer_seek_v4':certified?'starcraft_tmg_wave4_slayer_seek_v3':directed?'starcraft_tmg_wave4_slayer_seek_v2':'starcraft_tmg_wave4_slayer_seek_v1',
+const version=formationTerrain?'v5':terrainDirections?'v4':certified?'v3':directed?'v2':'v1';
+if(!only)await atomicWrite(path.join(root,'docs/development/wave4/evidence/slayer-seek'+(directed?'-'+version:'')+'.public.json'),JSON.stringify({
+  schema:'starcraft_tmg_wave4_slayer_seek_'+version,
   status:'passed_scoped',definitionId,results,noLossRooms,...(directed?{}:{singleModelStraightFullSpeedOnly:true}),
   clientFormChoiceVerified:true,fullMatchAdmission:false,modelCalls:0,trainingTruth:false,
 },null,2)+'\n');

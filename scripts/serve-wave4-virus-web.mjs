@@ -37,8 +37,8 @@ const reaverSiegeSource=sourceResult.schema==='starcraft_tmg_wave4_reaver_siege_
 const talDarimVariantSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_variants_v1';
 const talDarimOverwatchSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_pylon_overwatch_v1';
 const talDarimConduitSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_warp_conduit_v1';
-const slayerSeekSource=['starcraft_tmg_wave4_slayer_seek_v2','starcraft_tmg_wave4_slayer_seek_v3','starcraft_tmg_wave4_slayer_seek_v4'].includes(sourceResult.schema);
-const slayerPlacementSource=['starcraft_tmg_wave4_slayer_placement_v2','starcraft_tmg_wave4_slayer_placement_v3','starcraft_tmg_wave4_slayer_placement_v4'].includes(sourceResult.schema);
+const slayerSeekSource=['starcraft_tmg_wave4_slayer_seek_v2','starcraft_tmg_wave4_slayer_seek_v3','starcraft_tmg_wave4_slayer_seek_v4','starcraft_tmg_wave4_slayer_seek_v5'].includes(sourceResult.schema);
+const slayerPlacementSource=['starcraft_tmg_wave4_slayer_placement_v2','starcraft_tmg_wave4_slayer_placement_v3','starcraft_tmg_wave4_slayer_placement_v4','starcraft_tmg_wave4_slayer_placement_v5'].includes(sourceResult.schema);
 const scarabDetonationSource=sourceResult.schema==='starcraft_tmg_wave4_scarab_detonation_v1';
 const fireWallPlacementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_placement_v1';
 const fireWallMovementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_movement_v1';

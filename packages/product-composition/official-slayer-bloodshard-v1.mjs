@@ -1,5 +1,6 @@
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
-import { createOfficialModelBaseFootprintV1, evaluateOfficialPhysicalFootprintRelationV1 }
+import { createOfficialModelBaseFootprintV1, createOfficialTerrainCellFootprintsV1,
+  evaluateOfficialPhysicalFootprintRelationV1, officialTerrainBlocksModelPlacementV1 }
   from '../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
 import { measureOfficialRoundFormationBoundV1 } from '../rule-atoms/official-round-formation-bound-v1.mjs';
 
@@ -8,12 +9,33 @@ export const OFFICIAL_SEEK_BLOODSHED_ID = 'unit:slayer__stalker_/seek-bloodshed-
 export const OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY = 'official_slayer_directed_actions_v2';
 export const OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY = 'official_slayer_directed_actions_v3';
 export const OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY = 'official_slayer_directed_actions_v4';
-export const hasOfficialSlayerCertifiedDirectionsV1 = state => [
-  OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY, OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY,
+export const OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY = 'official_slayer_directed_actions_v5';
+export const hasOfficialSlayerFormationTerrainV1 = state =>
+  state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY;
+export const hasOfficialSlayerTerrainDirectionsV1 = state => [
+  OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY, OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY,
 ].includes(state.officialSlayerDirectedActionsPolicy);
-export const hasOfficialSlayerDirectedActionsV1 = state => [
-  OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY, OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY, OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY,
-].includes(state.officialSlayerDirectedActionsPolicy);
+export const hasOfficialSlayerCertifiedDirectionsV1 = state =>
+  state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY
+  || hasOfficialSlayerTerrainDirectionsV1(state);
+export const hasOfficialSlayerDirectedActionsV1 = state =>
+  state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY
+  || hasOfficialSlayerCertifiedDirectionsV1(state);
+
+export function officialSlayerFormationTerrainV1(state, mode) {
+  if (!hasOfficialSlayerFormationTerrainV1(state)) return [];
+  return state.board.terrain.filter(terrain => !terrain.isRemoved && !terrain.isDestroyed
+    && (mode === 'place' ? officialTerrainBlocksModelPlacementV1(terrain)
+      : terrain.terrainKind === 'impassable' && terrain.standableHorizontalSurface !== true))
+    .flatMap(createOfficialTerrainCellFootprintsV1)
+    .filter(footprint => footprint.shape === 'rectangle' && footprint.rotationDegrees === 0)
+    .map(({ vertices }) => ({
+      minX: Math.min(...vertices.map(point => point.xMilliInches)),
+      maxX: Math.max(...vertices.map(point => point.xMilliInches)),
+      minY: Math.min(...vertices.map(point => point.yMilliInches)),
+      maxY: Math.max(...vertices.map(point => point.yMilliInches)),
+    }));
+}
 const recordKey = 'army_units:slayer__stalker_';
 const sourceFeatureHash = '72fbd6fbe984ccbb68a59b2cb2f23ad6d34c41b647f9929a9f0611562f74e3c8';
 const effectKind = 'bloodshard_blink_target';
@@ -98,6 +120,7 @@ function assertBloodshardFormation(state, actor, target, leader, initialBase, de
       const certificate = measureOfficialRoundFormationBoundV1({
         leader: leaderBase, follower: footprint(model, move), targets: targetBases, blockers,
         coherencyRangeMilliInches: formation.coherencyRangeMilliInches,
+        terrainRectangles: officialSlayerFormationTerrainV1(state, 'place'),
       });
       if (certificate && distanceToTarget(footprint(model, move)) <= certificate.lowerBoundMilliInches + 1) continue;
     }

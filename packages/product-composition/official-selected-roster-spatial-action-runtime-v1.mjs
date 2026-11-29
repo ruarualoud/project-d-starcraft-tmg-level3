@@ -1,4 +1,5 @@
-import { OFFICIAL_SEEK_BLOODSHED_ID, OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY, hasOfficialSlayerCertifiedDirectionsV1, hasOfficialSlayerDirectedActionsV1 }
+import { OFFICIAL_SEEK_BLOODSHED_ID, hasOfficialSlayerTerrainDirectionsV1, hasOfficialSlayerCertifiedDirectionsV1,
+  hasOfficialSlayerDirectedActionsV1, officialSlayerFormationTerrainV1 }
   from './official-slayer-bloodshard-v1.mjs';
 import {supportsOfficialDisengageRemovalV1,instantiateOfficialDisengageRemovalV1,applyOfficialDisengageRemovalV1} from './official-disengage-removal-v1.mjs';
 import { officialSpatialRuleErrorV1 } from '../rule-atoms/official-spatial-proposal-error-v1.mjs';
@@ -2853,6 +2854,7 @@ function* searchDirectedFormationCandidates(state, { actor, target, domain }, mo
       ? measureOfficialRoundFormationBoundV1({
         leader: leaderBase, follower: modelFootprintAt(state, actor, model, end),
         targets: targets.map(row => row.footprint), coherencyRangeMilliInches: range,
+        terrainRectangles: officialSlayerFormationTerrainV1(state, 'move'),
         blockers: [...blockers.map(footprint => ({ footprint })), ...enemies.map(row => ({
           footprint: row.footprint, minimumGapMilliInches: separation,
         }))],
@@ -3162,7 +3164,7 @@ export function enumerateOfficialSeekBloodshedMovesV2(state, actor, target, last
   const speed = domain.constraints.maxDistanceMilliInches;
   const models = activeModels(actor);
   const targetBases = lungeTargetBases(state, target);
-  const includeTerrainCorners = state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY;
+  const includeTerrainCorners = hasOfficialSlayerTerrainDirectionsV1(state);
   const compareLeaders = models.length > 1
     && hasOfficialSlayerCertifiedDirectionsV1(state);
   const useJointObstacleBound = compareLeaders || includeTerrainCorners;

@@ -1,0 +1,46 @@
+{
+  "schema": "starcraft_tmg_wave4_slayer_placement_v5",
+  "status": "passed_scoped",
+  "results": [
+    {
+      "definitionId": "unit:slayer__stalker_/blink-movement-phase@1",
+      "roomId": "wave4-slayer-multi-blink",
+      "modelsPlaced": 2,
+      "signedActions": 1,
+      "stateHash": "361d5046582744ea814640241d688e4b08c9566a9c7b0f0bd5da15545f993d65",
+      "directoryRef": "build/wave4-web/reaver/slayer-placement-YYPM1J/blink",
+      "readOnlyColdReplay": true
+    },
+    {
+      "definitionId": "card:warp_prism/phase-any@1",
+      "roomId": "wave4-slayer-multi-warp-prism",
+      "modelsPlaced": 2,
+      "signedActions": 1,
+      "stateHash": "337c05018ab4e7c2bb8f93b82d0d838cce578ce025b90c40993b7f25957e6b6d",
+      "directoryRef": "build/wave4-web/reaver/slayer-placement-YYPM1J/warp-prism",
+      "readOnlyColdReplay": true
+    },
+    {
+      "definitionId": "unit:slayer__stalker_/blink-movement-phase@1",
+      "roomId": "wave4-slayer-multi-blink-constrained",
+      "modelsPlaced": 2,
+      "signedActions": 1,
+      "stateHash": "ea35ba7728337659715abb19b970d832fc1c874fd6197efb92faa9424b2f4d3e",
+      "directoryRef": "build/wave4-web/reaver/slayer-placement-YYPM1J/blink-constrained",
+      "readOnlyColdReplay": true,
+      "formationLowerBoundMilliInches": 3180
+    },
+    {
+      "definitionId": "card:warp_prism/phase-any@1",
+      "roomId": "wave4-slayer-multi-warp-prism-terrain-formation",
+      "modelsPlaced": 2,
+      "signedActions": 1,
+      "stateHash": "ef72e6e970dd18423fdc1fdecad8a904b383ed2fad95a411dc97339408507e65",
+      "directoryRef": "build/wave4-web/reaver/slayer-placement-YYPM1J/warp-prism-terrain-formation",
+      "readOnlyColdReplay": true,
+      "formationLowerBoundMilliInches": 2154
+    }
+  ],
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

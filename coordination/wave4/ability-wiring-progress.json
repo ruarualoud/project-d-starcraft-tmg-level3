@@ -5648,6 +5648,10 @@
         {
           "file": "packages/client-domain/native-action-form-v1.mjs",
           "exportName": "describeNativeActionFormV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-round-formation-bound-v1.mjs",
+          "exportName": "measureOfficialRoundFormationBoundV1"
         }
       ],
       "evidenceRefs": [
@@ -5660,7 +5664,9 @@
         "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json",
         "docs/development/wave4/evidence/slayer-placement-v4.public.json",
         "docs/development/wave4/evidence/slayer-placement-web-v4.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-terrain-match.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-terrain-match.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v5.public.json",
+        "docs/development/wave4/evidence/slayer-placement-terrain-formation-web.public.json"
       ],
       "remaining": [
         "arbitrary_terrain_and_formations_beyond_the_proven_round_base_bound"
@@ -5672,8 +5678,8 @@
       "fullAtomAdmission": false,
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
-      "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase_with_round_blocker_bound",
-      "webVerificationScope": "native_form_blink_and_warp_prism_phase_and_constrained_formation_plus_skirmish_marked_attack plus_v4_configuration_both_seat_replay",
+      "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase_with_round_blocker_bound plus_warp_prism_two_model_formation_bounded_by_impassable_rectangle",
+      "webVerificationScope": "native_form_blink_and_warp_prism_phase_and_constrained_formation_plus_skirmish_marked_attack plus_v4_configuration_both_seat_replay plus_v6_impassable_rectangle_formation_and_both_seat_replay",
       "frozenCurrentPlaceHosts": [
         "unit:slayer__stalker_/blink-movement-phase@1",
         "card:warp_prism/phase-any@1"
@@ -5704,6 +5710,10 @@
         {
           "file": "packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs",
           "exportName": "enumerateOfficialSeekBloodshedMovesV2"
+        },
+        {
+          "file": "packages/rule-atoms/official-round-formation-bound-v1.mjs",
+          "exportName": "measureOfficialRoundFormationBoundV1"
         }
       ],
       "evidenceRefs": [
@@ -5714,7 +5724,9 @@
         "docs/development/wave4/evidence/slayer-seek-web-v3.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json",
         "docs/development/wave4/evidence/slayer-seek-v4.public.json",
-        "docs/development/wave4/evidence/slayer-seek-web-v4.public.json"
+        "docs/development/wave4/evidence/slayer-seek-web-v4.public.json",
+        "docs/development/wave4/evidence/slayer-seek-v5.public.json",
+        "docs/development/wave4/evidence/slayer-seek-web-v5.public.json"
       ],
       "remaining": [
         "terrain_and_formation_cases_without_a_certified_shortest_route_or_attainable_bound"
@@ -5726,7 +5738,7 @@
       "fullAtomAdmission": false,
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
-      "webVerificationScope": "signed_supply_loss_prefix_rooms_for_direct_detour_and_last_model_native_form_settlement_recovery_replay plus_single_and_two_model_rectangle_detour_native_form_and_both_seat_replay",
+      "webVerificationScope": "signed_supply_loss_prefix_rooms_for_direct_detour_and_last_model_native_form_settlement_recovery_replay plus_single_and_two_model_rectangle_detour_native_form_and_both_seat_replay plus_v6_single_and_two_model_rectangle_regression",
       "additionalNativeVerifiedScope": "one_and_two_model_certified_ground_detours_and_last_friendly_model_position plus_single_and_two_model_impassable_rectangle_detours_at_native_precision"
     },
     {
