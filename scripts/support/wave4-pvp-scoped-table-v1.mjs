@@ -42,7 +42,9 @@ export const WAVE4_REAVER_ABILITY_SCOPE='scoped_native_abilities_v14';
 export const WAVE4_ROSTER_ABILITY_SCOPE='scoped_native_abilities_v15';
 export const WAVE4_PYLON_ABILITY_SCOPE='scoped_native_abilities_v16';
 export const WAVE4_RESERVE_AURA_ABILITY_SCOPE='scoped_native_abilities_v17';
-export const hasWave4PylonAbilityScope=scope=>scope===WAVE4_PYLON_ABILITY_SCOPE||scope===WAVE4_RESERVE_AURA_ABILITY_SCOPE;
+export const WAVE4_TIMING_ABILITY_SCOPE='scoped_native_abilities_v18';
+export const hasWave4ReserveAuraScope=scope=>scope===WAVE4_RESERVE_AURA_ABILITY_SCOPE||scope===WAVE4_TIMING_ABILITY_SCOPE;
+export const hasWave4PylonAbilityScope=scope=>scope===WAVE4_PYLON_ABILITY_SCOPE||hasWave4ReserveAuraScope(scope);
 export const hasWave4RosterAbilityScope=scope=>scope===WAVE4_ROSTER_ABILITY_SCOPE||hasWave4PylonAbilityScope(scope);
 export const hasWave4ReaverScope=scope=>scope===WAVE4_REAVER_ABILITY_SCOPE||hasWave4RosterAbilityScope(scope);
 export const hasWave4FireWallScope=scope=>scope===WAVE4_FIRE_WALL_ABILITY_SCOPE||hasWave4ReaverScope(scope);
@@ -55,7 +57,7 @@ export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,
   WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,
   WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,
-  WAVE4_RESERVE_AURA_ABILITY_SCOPE,
+  WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,
 ].includes(scope);
 export const WAVE4_PVP_REAVER_DEFINITIONS=Object.freeze({
   microfactory:OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID,
@@ -138,6 +140,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const stukov=hasWave4StukovCombatScope(abilityScope);
   const fireWall=hasWave4FireWallScope(abilityScope);
   const rosterBound=hasWave4RosterAbilityScope(abilityScope);
+  const timing=abilityScope===WAVE4_TIMING_ABILITY_SCOPE;
   const ownsUnit=id=>opening.pieces.some(piece=>piece.officialUnitRecordKey==='army_units:'+id);
   const ownsCard=id=>candidates.some(candidate=>candidate.tacticalCardRecordKeys.includes('tactical_cards:'+id));
   const reaver=hasWave4ReaverScope(abilityScope)&&ownsUnit('reaver');
@@ -174,6 +177,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   }:expanded?{unitLifecycleDefinitionIds:OFFICIAL_REAVER_SUMMON_IDS,unitRoundEndDefinitionIds:OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS}:{};
   if(siege)sets.reactionDefinitionIds=[...(sets.reactionDefinitionIds||[]),...siegeReactionIds];
   if(detonation)sets.reactionDefinitionIds.push(...OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1.sourceDefinitionIds);
+  if(timing)sets.reactionDefinitionIds.push(...inputs.inventory.timingReactionDefinitionIds);
   if(turret){
     const ids=WAVE4_PVP_TURRET_DEFINITIONS;
     characteristicDefinitionIds.push(ids.detection);
@@ -244,7 +248,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const state=prepareOfficialCurrentProductFirstRoundV1({...opening,...scoped.state,
     ...(reaver?{officialEngineeringBeaconRoundEnd:scoped.state.officialBattlefieldAssetFamilySourceBundle.bundleHash}:{}),
     ...(directed&&slayer?{officialSlayerDirectedActionsPolicy:slayerPolicy}:{}),
-    ...(abilityScope===WAVE4_RESERVE_AURA_ABILITY_SCOPE?{officialSpatialAuraScope:'battlefield_only_v1'}:{}),
+    ...(hasWave4ReserveAuraScope(abilityScope)?{officialSpatialAuraScope:'battlefield_only_v1'}:{}),
     ...(detonation?{officialFaqReactionPolicy:structuredClone(OFFICIAL_FAQ_REACTION_POLICY_V13)}:{}),
     ...(scarabScope?{officialMissionSupplyProfile:createOfficialMissionSupplyProfileV2({
       context:inputs.context,missionRecordKey:opening.mission.recordKey,
@@ -253,6 +257,9 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   return {state,sourceDefinitionIds,characteristicRuntimeDefinitionIds:characteristicDefinitionIds,roundControl:true,
     roundDefinitionIds:sourceDefinitionIds,runtimeOptions:{includeRanged:true,includeMelee:true,includeArmourChoices:true,
       includePrecisionChoices:true,includeReleasePhaseControl:true,
+      ...(timing?{includeArmourReactions:true,includeReleaseOverseerChargeReaction:true,
+        includeBeforeRangedEvadeReaction:true,includeBeforeMeleeEvadeReaction:true,includeBeforeTemplateEvadeReaction:true,
+        includeBeforeHitsEvadeReaction:true}:{}),
       ...(flamer?{includeFirebatFlamerAttack:true,includeFirebatFlamerFight:true}:{}),
       ...(siege?{includeTemplateAttacks:true,includeTemplateBatchOrder:true}:{}),
       ...(detonation?{includeHits:true}:{}),

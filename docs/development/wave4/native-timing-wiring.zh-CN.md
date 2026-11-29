@@ -79,3 +79,7 @@ node scripts/verify-wave4-human-confirmation-policy.mjs build/wave4-web/timing-w
 ```
 
 服务不会注册生产 setup，也不提供模型服务。公开证据不含席位令牌、恢复链接或私有日志。任何来源哈希、确认策略、回执或恢复门失败，撤下本轮局部绑定，保留旧版发布和玩家房。
+
+## v18 统一工程房
+
+标准房从实际 Builder 军表生成。v18 在原配置上加载 11 个 @2 身份，运行时注册七条掷护甲前、两条掷冲锋后、一条 PLACE 后和一条掷闪避前的反应。闪避消费者同时覆盖普通远程、近战、盖板和 HITS 的各自合法闪避池。程序仍由房间实际单位和卡牌判定触发。新增游戏原子 0。桌面和 390 px 通过导入、建房及双席恢复。服务默认切换 v17 后，原房保留 v18 来源和战桌哈希。实战触发逐项续验。[v18 发布选择](evidence/pvp-timing-release-selection-web.public.json)

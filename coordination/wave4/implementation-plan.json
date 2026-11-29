@@ -220,7 +220,8 @@
         "docs/development/wave4/evidence/pvp-tal-darim-pylon-release-selection-web.public.json",
         "docs/development/wave4/evidence/pvp-reserve-aura-regression.public.json",
         "docs/development/wave4/evidence/pvp-tal-darim-reserve-aura-release-selection-web.public.json",
-        "docs/development/wave4/evidence/pvp-pylon-native-v17.public.json"
+        "docs/development/wave4/evidence/pvp-pylon-native-v17.public.json",
+        "docs/development/wave4/evidence/pvp-timing-release-selection-web.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit.",
       "engineeringSiegeTemplate": {
@@ -285,6 +286,33 @@
         "sourceHeldDefinitions": 39,
         "fullMatchAdmission": false,
         "evidenceRef": "docs/development/wave4/evidence/pvp-reaver-lifecycle-composition.public.json"
+      },
+      "unifiedTimingAssembly": {
+        "abilityScope": "scoped_native_abilities_v18",
+        "definitionIds": [
+          "card:armory/vehicle-plating-any@2",
+          "card:engineering_bay/infantry-armor-any@2",
+          "card:evolution_chamber/carapace-any@2",
+          "card:forge/ground-armor-any@2",
+          "card:observer/gravitic-boosters-any@2",
+          "card:overseer/pneumatized-carapace-any@2",
+          "card:power_field/guardian-shell-any@2",
+          "card:robotics_facility/plasma-shields-any@2",
+          "card:twilight_council/veil-of-shadows-any@2",
+          "card:vanadium_plating/crystalline-alloy-any@2",
+          "card:zerg_swarm/brood-instinct-any@2"
+        ],
+        "triggers": {
+          "before_armour_roll": 7,
+          "after_charge_roll": 2,
+          "after_place": 1,
+          "before_evade_roll": 1
+        },
+        "reactionOwnerInUnifiedRoomVerified": true,
+        "sourceHeldDefinitions": 39,
+        "newGameAtoms": 0,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-timing-release-selection-web.public.json",
+        "fullMatchAdmission": false
       }
     },
     {
@@ -330,7 +358,8 @@
         "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-standard.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-skirmish.public.json",
         "docs/development/wave4/evidence/pvp-builder-media-web-v17.public.json",
-        "docs/development/wave4/evidence/pvp-battlefield-media-web-v17.public.json"
+        "docs/development/wave4/evidence/pvp-battlefield-media-web-v17.public.json",
+        "docs/development/wave4/evidence/pvp-timing-release-selection-web.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
