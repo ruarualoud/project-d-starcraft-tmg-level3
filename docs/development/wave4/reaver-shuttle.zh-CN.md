@@ -23,3 +23,5 @@ Microfactory 和 Hostile Incubation 使用单位生命周期 2.27.0 的共同来
 2000 分 Builder 导出并回读带 v14 标记的军表，并拒绝不同配置的导入。将服务默认切换为 v13 后，另一席加入时仍沿用 v14，重启后双席恢复相同战桌哈希。三项已购升级、七条定义与 Shuttle 轮末执行器均保留。[发布选择回执](evidence/pvp-reaver-release-selection-web.public.json)
 
 2000 分原房第 8 签设置 Shuttle 标记。第 25 签由同一席在 Web 表单选择自己的预备队 Reaver 模型、填写落点、预览并确认落位。Native 将落点规范化为 `outcome: placed`，底座与标记点接触误差 0。房间已进入第二轮。回执以原房签名复核，表单提交只在 1500 px 桌面验收。[原房落点回执](evidence/pvp-engineering-web-reaver-shuttle-landing.public.json)
+
+500 分原房在第五轮第 156 签以 0–0 结束。Particle Disruptors 的实际攻击于第 82 签移除两名 Firebat。独立 Web 服务由桌面和手机分别恢复席位，终态哈希、计分和攻击记录逐字段一致，新增签名 0。[整局回执](evidence/pvp-engineering-web-reaver-match-skirmish.public.json) · [独立冷重放](evidence/pvp-engineering-web-reaver-terminal-replay-skirmish.public.json)

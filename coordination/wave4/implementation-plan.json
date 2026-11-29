@@ -853,6 +853,27 @@
               "newSignedActionsOnColdReplay": 0
             }
           ]
+        },
+        "reaverConfigurationTerminals": {
+          "abilityScope": "scoped_native_abilities_v14",
+          "results": [
+            {
+              "scale": "Skirmish",
+              "roomId": "product-wave4-pvp-19962b7a-45bc-4430-8933-b0e8d1365035",
+              "finalRevision": 156,
+              "finalRound": 5,
+              "scores": {
+                "player1": 0,
+                "player2": 0
+              },
+              "stateHash": "00645ef1d50d669fa4ccf75d4ec65c9f65058e08fb2ab299541752967790fcf0",
+              "bothSeatsTerminalReplay": true,
+              "newSignedActionsOnColdReplay": 0,
+              "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-reaver-match-skirmish.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-reaver-terminal-replay-skirmish.public.json"
+            }
+          ],
+          "fullMatchAdmission": false
         }
       }
     }
