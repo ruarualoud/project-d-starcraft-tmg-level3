@@ -1,0 +1,39 @@
+{
+  "schema": "starcraft_tmg_wave4_original_skirmish_fire_wall_replan_v1",
+  "status": "verified_signed_combat_checkpoint",
+  "openingEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-slayer-elevated-skirmish.public.json",
+  "directoryRef": "build/wave4-web/slayer-elevated-v23-release-1emIF8",
+  "roomId": "product-wave4-pvp-a7cbc670-7ad3-4782-8a7d-c1a86ec1f926",
+  "abilityScope": "scoped_native_abilities_v23",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "firstRevision": 43,
+  "lastRevision": 49,
+  "firstPreStateHash": "6d13b80dd30a293bedbe947aa5b69d39379785a90f14deb25cba0adbc78817f7",
+  "finalStateHash": "fb15ec694d932b2546b0663fbeefc715855138c60d94413c5136ccc08344bfc4",
+  "actingSeatKey": "player2",
+  "chosenTokenId": "fire-wall:1:player2-unit-1",
+  "retainedTokenIds": [
+    "fire-wall:2:player2-unit-1"
+  ],
+  "armourRolls": [
+    3,
+    4,
+    4,
+    4,
+    5
+  ],
+  "totalDamage": 4,
+  "casualtyModelIds": [
+    "player2-unit-1-model-1",
+    "player2-unit-1-model-2"
+  ],
+  "supplyLost": 1,
+  "supplyScoreable": false,
+  "originalLeaderId": "player2-unit-1-model-1",
+  "replacementLeaderId": "player2-unit-1-model-3",
+  "remainingModelsPlaced": 2,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

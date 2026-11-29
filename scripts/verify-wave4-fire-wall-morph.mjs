@@ -7,13 +7,17 @@ import { atomicWrite } from './lib/development-context.mjs';
 import { createWave4FirebatScene } from './support/wave4-firebat-room-v1.mjs';
 import { bindWave4TurretRoom } from './support/wave4-turret-room-v1.mjs';
 import { timingParameters } from './support/wave4-timing-room-v1.mjs';
+import { declareWave3EngineeringCoherencyV1 } from './support/wave3-room-boundary-fixture-v1.mjs';
 import { OFFICIAL_INCINERATOR_GAUNTLETS_ID } from '../packages/source-data/official-firebat-source-v1.mjs';
 import { OFFICIAL_COCOON_MORPH_DEFINITION_ID } from '../packages/source-data/official-respawn-morph-data-bundle-v1.mjs';
+import { resolveOfficialCurrentSupplyValueV1 } from '../packages/rule-atoms/official-unit-card-supply-rules-kernel-v1.mjs';
+import { OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1 } from '../packages/rule-atoms/official-phase-activation-availability-v1.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const inputs = await loadWave4FirebatInputs(root);
 const output = await fs.mkdtemp(path.join(root, 'build/wave4-web/firebat/fire-wall-morph-'));
 const definitionId = OFFICIAL_COCOON_MORPH_DEFINITION_ID;
+const lastSourceModel = process.argv.includes('--last-source-model');
 const cases = ['wall', 'clear'];
 console.log(JSON.stringify({ directoryRef: path.relative(root, output), cases }));
 const results = [];
@@ -24,6 +28,7 @@ for (const id of cases) {
   const directory = path.join(output, id);
   const scene = createWave4FirebatScene(inputs, { fireWallPlacement: true,
     opponentRecordKey: 'roach', opponentFaction: 'zerg_swarm', opponentCards: ['accelerating_creep', 'cocoon', 'hatchery'],
+    ...(lastSourceModel ? { alliedRecordKey: 'goliath' } : {}),
     upgrades: [{ upgradeName: 'Incinerator Gauntlets' }], unitLifecycleDefinitionIds: [definitionId] });
   Object.assign(scene.runtimeOptions, { includeFireWallPlacementOnly: false, includeFireWallMovement: true,
     includeFireWallMorphSet: true, includeHits: true });
@@ -32,6 +37,20 @@ for (const id of cases) {
   const source = scene.state.pieces.find(row => row.id === actorId);
   const [sourceModel] = source.models;
   assert.equal(source.models.length, 3);
+  if (lastSourceModel) {
+    scene.state.officialPhasePassHandoff = OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1;
+    const { hitPoints } = scene.state.officialCombatProfileBundle.profiles.find(row => row.recordKey === source.officialUnitRecordKey);
+    for (const model of source.models.slice(1)) Object.assign(model, { isDestroyed: true, isOnField: false,
+      xInches: null, yInches: null, damage: hitPoints, remainingWounds: 0 });
+    source.destroyedModelIds = source.models.slice(1).map(model => model.id);
+    source.currentModels = 1;
+    source.currentSupply = resolveOfficialCurrentSupplyValueV1({
+      unitCardSupplyDataBundle: scene.state.officialUnitCardSupplyDataBundle, recordKey: source.officialUnitRecordKey,
+      currentModels: source.currentModels, isDestroyed: false, rulesOwnedCurrentModelCountRequested: true,
+    }).currentSupplyValue;
+    declareWave3EngineeringCoherencyV1(scene.state, { planIdPrefix: 'wave4-fire-wall-last-source-morph' });
+    scene.scenario.declaredPriorCasualties = [...source.destroyedModelIds];
+  }
   const ravager = scene.state.officialModelBaseGeometryDataBundle.profiles.find(row => row.recordKey === 'army_units:ravager');
   const distance = Math.round((sourceModel.baseWidthInches * 1000 + ravager.baseWidthMilliInches) / 2);
   const origin = { xMilliInches: Math.round(sourceModel.xInches * 1000), yMilliInches: Math.round(sourceModel.yInches * 1000) };
@@ -114,13 +133,24 @@ for (const id of cases) {
     assert.deepEqual(placed.activatedPhases, { movement: true, assault: true, combat: true });
     assert.deepEqual([placed.models[0].xInches, placed.models[0].yInches],
       [destination.xMilliInches / 1000, destination.yMilliInches / 1000]);
-    assert.equal(remaining.currentModels, 2);
+    assert.equal(remaining.currentModels, lastSourceModel ? 0 : 2);
     assert.deepEqual(remaining.morphedModelIds, [sourceModel.id]);
     assert.deepEqual(remaining.models.filter(row => row.id !== sourceModel.id), source.models.slice(1));
     assert.equal(state.pendingOfficialFireWallMovement, undefined);
     assert.equal(state.pendingOfficialAutomaticHits, undefined);
     assert.equal(state.unitLifecycleUseHistory.filter(row => row.definitionId === definitionId).length, 1);
     assert.ok(!menu(final).parameterDomains.some(row => row.definitionId === definitionId));
+    if (lastSourceModel) {
+      assert.equal(remaining.isDestroyed, true);
+      assert.equal(remaining.isOnField, false);
+      assert.equal(remaining.currentSupply, 0);
+      assert.deepEqual(remaining.destroyedModelIds, source.destroyedModelIds);
+      assert.equal(state.selectedRosterActivationWindow, undefined);
+      assert.ok(remaining.activatedPhases.movement);
+      assert.equal(state.activeSideKey, 'player1');
+      const next = menu(final);
+      assert.ok(next.parameterDomains.some(row => row.actionType === 'move' && row.pieceId === 'ally'));
+    }
   } finally { native.close(); }
 
   const cold = bound.open({ readOnly: true });
@@ -144,6 +174,20 @@ for (const id of cases) {
       assert.equal(child.models[0].remainingWounds, 9 - events[damage].stages.totalDamage);
     } else assert.equal(trigger, -1);
     assert.equal(journal[morphRevision - 1].applyingSeatKey, 'player2');
+    let lastModelWitness;
+    if (lastSourceModel) {
+      const afterMorph = events.filter(event => event.type === 'unit_activation_finished'
+        && event.pieceId === actorId);
+      assert.equal(afterMorph.length, 1);
+      assert.equal(afterMorph[0].reason, 'source_fully_morphed');
+      assert.ok(events.indexOf(afterMorph[0]) > events.indexOf(morphed[0]));
+      assert.ok(!events.some(event => event.type === 'supply_loss_recorded' && event.unitId === actorId));
+      assert.equal(morphed[0].sourceSupplyBefore, source.currentSupply);
+      assert.equal(morphed[0].sourceSupplyAfter, 0);
+      lastModelWitness = { priorCasualtyModelIds: source.destroyedModelIds, sourceSupplyBefore: source.currentSupply,
+        sourceSupplyAfter: 0, sourceActivationFinishedOnce: true, nextSideKey: 'player1',
+        nextLegalSpaceVerified: true, noSupplyLossCredited: true };
+    }
     assert.ok(journal.every(row => row.refereeSignature));
     assert.ok(journal.filter(row => row.action.actionType !== 'finish_activation').every(row => row.confirmationProofHash));
     const replay = cold.engine.replay({ initialEnvelope: bundle.initialEnvelope, journal });
@@ -151,12 +195,14 @@ for (const id of cases) {
     assert.deepEqual(replay.envelope, final.envelope);
     results.push({ id, roomId, directoryRef: path.relative(root, directory), childId, morphRevision,
       signedActions: journal.length, damage: damage >= 0 ? events[damage].stages.totalDamage : 0,
-      damageBeforePlacementAndSourceRemoval: withWall, sourceModelId: sourceModel.id, survivingSourceModels: 2,
+      damageBeforePlacementAndSourceRemoval: withWall, sourceModelId: sourceModel.id, survivingSourceModels: lastSourceModel ? 0 : 2,
+      ...(lastModelWitness ? { lastModelWitness } : {}),
       noEnemyCreditForSourceRemoval: true, coldReplay: true, stateHash: final.envelope.stateHash });
     console.log(JSON.stringify(results.at(-1)));
   } finally { cold.close(); }
 }
-await atomicWrite(path.join(root, 'docs/development/wave4/evidence/fire-wall-morph-native.public.json'), JSON.stringify({
+const reportName = lastSourceModel ? 'fire-wall-morph-last-source-native.public.json' : 'fire-wall-morph-native.public.json';
+await atomicWrite(path.join(root, 'docs/development/wave4/evidence', reportName), JSON.stringify({
   schema: 'starcraft_tmg_wave4_fire_wall_morph_v1', status: 'passed_scoped', definitionId, results,
   sourceHeldDefinitions: 39, newGameAtoms: 0, fullAtomAdmission: false, fullMatchAdmission: false, modelCalls: 0,
 }, null, 2) + '\n');

@@ -96,6 +96,7 @@ const specs=specsPath?await read(path.resolve(specsPath)):firebatMeleeSource
   ?sourceResult.results.filter(row=>row.damageBeforePlacementAndSourceRemoval).map(proof=>({
     id:'fire-wall-morph',sourceCaseId:proof.id,definitionId:sourceResult.definitionId,placementDefinitionId:sourceResult.definitionId,
     flow:'fire-wall-morph',phoneSide:'player2',expectedChildId:proof.childId,sourceModelId:proof.sourceModelId,
+    ...(proof.lastModelWitness?{lastMorphSource:proof.lastModelWitness}:{}),
   }))
   :fireWallGeneratedSetSource
   ?sourceResult.results.filter(proof=>proof.withWall).map(proof=>({

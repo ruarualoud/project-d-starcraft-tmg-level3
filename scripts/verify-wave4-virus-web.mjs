@@ -609,12 +609,28 @@ try {
         assert.equal(events[morph].sourceModelId,item.sourceModelId);
         assert.equal(events[morph].enemyKillCredit,0);
         assert.deepEqual(source.morphedModelIds,[item.sourceModelId]);
-        assert.equal(source.currentModels,2);
+        assert.equal(source.currentModels,item.lastMorphSource?0:2);
         assert.ok(child.isMorphed&&child.isOnField&&!child.isInReserves);
         assert.equal(child.damageMarker,events[damage].postDamageMarker);
         assert.equal(child.officialMorphActivationLock.round,state.round);
         assert.equal(state.unitLifecycleUseHistory.filter(row=>row.definitionId===item.placementDefinitionId).length,1);
         assert.equal(state.pendingOfficialFireWallMovement,undefined);
+        if(item.lastMorphSource){
+          const expected=item.lastMorphSource;
+          const finished=events.filter(event=>event.type==='unit_activation_finished'&&event.pieceId===source.id);
+          assert.equal(finished.length,1);
+          assert.equal(finished[0].reason,'source_fully_morphed');
+          assert.ok(events.indexOf(finished[0])>morph);
+          assert.ok(source.isDestroyed&&!source.isOnField);
+          assert.deepEqual(source.destroyedModelIds,expected.priorCasualtyModelIds);
+          assert.equal(events[morph].sourceSupplyBefore,expected.sourceSupplyBefore);
+          assert.equal(events[morph].sourceSupplyAfter,0);
+          assert.ok(!events.some(event=>event.type==='supply_loss_recorded'&&event.unitId===source.id));
+          assert.equal(state.selectedRosterActivationWindow,undefined);
+          assert.equal(state.activeSideKey,expected.nextSideKey);
+          const next=await legal(pages[state.activeSideKey]);
+          assert.ok(next.parameterDomains.some(row=>row.actionType==='move'&&row.pieceId==='ally'));
+        }
       }else if(isFireWallSpecialSet(item)){
         const state=final.envelope.state,events=await signedEvents(item),child=state.pieces.find(piece=>piece.id===item.expectedChildId);
         const trigger=events.findIndex(event=>event.type==='fire_wall_triggered_before_movement'
@@ -1317,7 +1333,9 @@ try {
           destroyedBeforeDeployment:final.envelope.state.pieces.find(piece=>piece.id===item.expectedChildId).isDestroyed}:{}),
         ...(isFireWallMorph(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           placementDefinitionId:item.placementDefinitionId,damageBeforePlacementAndSourceRemoval:true,
-          sourceModelId:item.sourceModelId,survivingSourceModels:2,newUnitActivationLocked:true}:{}),
+          sourceModelId:item.sourceModelId,survivingSourceModels:item.lastMorphSource?0:2,newUnitActivationLocked:true,
+          ...(item.lastMorphSource?{sourceActivationFinishedOnce:true,nextSideKey:item.lastMorphSource.nextSideKey,
+            nextLegalSpaceVerified:true,noSupplyLossCredited:true}:{})}:{}),
         ...(isFireWallRoachling(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           survivingRoachlingPlaced:true,sourcePaymentReused:true,noNewDamageRolls:true}:{}),
         ...(isFireWallSet(item)&&!isFireWallGeneratedSet(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),

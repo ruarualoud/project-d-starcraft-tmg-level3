@@ -173,6 +173,12 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 两间原生工程房共 12 签，以火墙覆盖和无覆盖落点作对照。火墙房 Ravager 实际承受 4 点伤害，两房均独立冷重放。390 px 手机席从火墙房原第 4 签接手，确认变形和两个 HITS 后继，共 3 签，两席恢复和重放一致。只读重进复核三签的状态哈希，新增签名 0。[原生回执](evidence/fire-wall-morph-native.public.json) · [双席 Web 回执](evidence/fire-wall-morph-web.public.json) · [只读重进回执](evidence/fire-wall-morph-web-reentry.public.json)
 
+另两间原生房用 Roach 已损失两名模型的声明棋位验证最后一名变形。专项启用共享的显式 Pass 移交策略。有墙房先对待摆放 Ravager 结算 3 点伤害，无墙对照直接变形。此前两名伤亡与本次变形分别入账。原 Roach 出场后只结束一次激活，对席 Goliath 获得合法 Move，变形不记敌方击杀。两房共 12 签并独立冷重放。手机席从有墙房原第 4 签恢复，续签变形和 HITS 共 3 次。对席实际读取下一步 Move，随后双席重放一致。新增规则原子 0。[原生对照](evidence/fire-wall-morph-last-source-native.public.json) · [双席回执](evidence/fire-wall-morph-last-source-web.public.json)
+
+v23 签名开局的状态未绑定这项显式 Pass 策略。下一发布范围需接入 Wave3 已有策略，并验证对席无可激活单位时仍由该席亲自 Pass。
+
+v23 满额 500 分原房第 43 签提出 Run，第 44 签由所属席在两道火墙中选择其一。第 46 签的五颗护甲骰用于第 48 签的 4 点伤害和两名伤亡，友方效果导致的 1 Supply 损失不计分。第 49 签按新领队完成剩余两名 Firebat 的 Run。七次签名和状态哈希连续，另一道火墙按签名保留。[500 分原房回执](evidence/pvp-engineering-web-slayer-elevated-fire-wall-replan-skirmish.public.json)
+
 ## Corpser 的三模型 Roachling 召唤
 
 `unit:corpser__roach_/roachling-infestation-movement-phase@1` 由生命周期适配器锁定生成单位、三体队形和 2 BM 付款。火墙位移后继按声明落点触发，自动 HITS 与逐模型伤亡在场外结算。领队幸存时按原坐标安置剩余模型，领队阵亡时由所属席选择新领队与落点，全灭时取消落位。重排复用原召唤结算器、生成单位、付款和骰值。幸存队形保留伤亡记录、0 Supply 和召唤当阶段的激活锁。新增完整规则原子 0。
