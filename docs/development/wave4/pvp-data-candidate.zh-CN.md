@@ -104,3 +104,9 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 2000 分房的 Builder 导入购买 Mode Transformation、Shaped Blast 和 Smart Shells 的 Siege Tank，并完成军表导出回读、建房与桌面／390 px 双席冷恢复。该房同时有 Shock Cannon 的声明、批次和伤亡后继，以及 Firebat 两条模板攻击执行器。[2000 分 Web 建房回执](evidence/pvp-siege-template-web-room.public.json)
 
 同版原生专项在开阔棋位签入 Mode Transformation 和 Shock Cannon。先结算溅射的 Infested Trooper，1 颗攻击骰、1 颗护甲骰。主目标 Infested Marine 覆盖 6 个模型，投 10 颗攻击骰，固定 Surge 6，防守方选择并移除 5 个模型。整把武器只完成一次，10 个签名动作冷重放一致。这个棋位使用基础 Shock Cannon，声明升级另有既存专项证据。竞技图下的武器结算和整局仍待复验。[v9 原生结算回执](evidence/pvp-siege-template-printed-native.public.json) · [声明升级专项](evidence/detonation-declaration.public.json)
+
+### 500 分实战终局与新版部署
+
+v8 的 500 分房打完第五轮，140 签，玩家一以 1–0 获胜。实际攻击 5 次。已购升级的 Firebat 实签三次 Stimpack，第一轮以普通 Perdition Flamethrower 开火，第三轮被标记后的 Particle Disruptors 移除四个模型。另起服务后桌面与手机两席各自恢复，终局哈希相同，新增签名 0。本局只登记实际出现的攻击和能力。[v8 整局](evidence/pvp-engineering-web-firebat-match-skirmish.public.json) · [v8 独立冷重放](evidence/pvp-engineering-web-firebat-terminal-replay-skirmish.public.json)
+
+v9 的 500 分新房沿同一候选发布完成双席导表、五签开局及部署，1500 px 桌面与 390 px 手机席位均复验恢复，签名部署 2 模型 Slayer 和 4 模型 Firebat。房间执行器同时绑定 BT 和 FT。[v9 双席部署](evidence/pvp-engineering-web-siege-template-skirmish.public.json)

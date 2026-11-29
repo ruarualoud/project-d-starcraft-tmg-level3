@@ -375,7 +375,10 @@
           "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-skirmish.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-standard.public.json",
-          "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-standard.public.json"
+          "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-standard.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-firebat-match-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-firebat-terminal-replay-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-siege-template-skirmish.public.json"
         ],
         "fullMatchAdmission": false,
         "latestConfigurationOpenings": {
@@ -426,6 +429,34 @@
             "Skirmish": 99,
             "Standard": 70
           }
+        },
+        "firebatConfigurationTerminals": {
+          "abilityScope": "scoped_native_abilities_v8",
+          "results": [
+            {
+              "scale": "Skirmish",
+              "signedActions": 140,
+              "scores": {
+                "player1": 1,
+                "player2": 0
+              },
+              "bothSeatsTerminalReplay": true,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-firebat-match-skirmish.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-firebat-terminal-replay-skirmish.public.json"
+            }
+          ],
+          "fullMatchAdmission": false
+        },
+        "siegeConfigurationOpenings": {
+          "abilityScope": "scoped_native_abilities_v9",
+          "results": [
+            {
+              "scale": "Skirmish",
+              "signedActions": 5,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-template-skirmish.public.json"
+            }
+          ],
+          "fullMatchAdmission": false
         }
       }
     }
