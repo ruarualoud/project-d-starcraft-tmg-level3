@@ -706,6 +706,63 @@
         "completedRevision": 48
       },
       "tamperedDamageRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-tactics-full-budget-siege-spillover-standard.public.json",
+      "roomId": "product-wave4-pvp-029a7df3-2f78-4d49-839b-9a5be1a222fd",
+      "signedActions": 85,
+      "stateHash": "25ad020380ff3b9197e599b9a89e3e9dec0eb347992b5394cc56c424035458fd",
+      "webCheckpoint": true,
+      "attackerDestroyed": false,
+      "settlement": {
+        "pieceId": "player2-unit-9",
+        "attackRevision": 76,
+        "primaryTargetUnitId": "player1-unit-5",
+        "primaryTargetModelId": "player1-unit-5-model-1",
+        "templateCenter": {
+          "xInches": 13.5,
+          "yInches": 23.663
+        },
+        "templateDeclarationHash": "b5548b8167e5a1bdb33882ce0a38e10509fc36c7cd5ffa6ee15a581e8544adae",
+        "batchOrderUnitIds": [
+          "special:2:tal_darim_pylon:1",
+          "player1-unit-5"
+        ],
+        "batches": [
+          {
+            "revision": 76,
+            "targetId": "special:2:tal_darim_pylon:1",
+            "mainTarget": false,
+            "coveredModels": 1,
+            "attackDice": 1,
+            "armourDice": 0,
+            "surgeResults": [],
+            "bypassedArmourHits": 0,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "15a01517887bd7103b7e3b6d7d6aadd4d0c7e4b53e7155556c352098d37e04ca"
+          },
+          {
+            "revision": 79,
+            "targetId": "player1-unit-5",
+            "mainTarget": true,
+            "coveredModels": 3,
+            "attackDice": 7,
+            "armourDice": 0,
+            "surgeResults": [
+              3
+            ],
+            "bypassedArmourHits": 2,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "2e1b3c3b3dbf8f2cba0f56c324df96a012a40a124c012a911f489b175eeb64c0"
+          }
+        ],
+        "completedRevision": 79
+      },
+      "unauthorizedSpilloverSurgeRejected": true,
+      "unauthorizedSpilloverLockedInRejected": true,
+      "tamperedDamageRejected": true
     }
   ],
   "sourceHeldDefinitions": 39,

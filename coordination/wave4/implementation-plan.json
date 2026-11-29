@@ -1285,7 +1285,17 @@
             "coveredModels": 2,
             "attackDice": 6,
             "fixedSurge": 2,
-            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-full-budget-combat-standard.public.json"
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-full-budget-combat-standard.public.json",
+            "spilloverShot": {
+              "attackRevision": 76,
+              "completionRevision": 79,
+              "verifiedThroughRevision": 85,
+              "spilloverAttackDice": 1,
+              "spilloverHasSurge": false,
+              "mainAttackDice": 7,
+              "mainFixedSurge": 3,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-full-budget-siege-spillover-standard.public.json"
+            }
           }
         },
         "tacticsSkirmishCombat": {

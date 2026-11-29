@@ -1,0 +1,253 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_combat_v1",
+  "status": "verified_signed_combat_checkpoint",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/tactics-v19-release-fDaU4r",
+  "abilityScope": "scoped_native_abilities_v19",
+  "results": [
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-029a7df3-2f78-4d49-839b-9a5be1a222fd",
+      "checkpointRevision": 5,
+      "openingStateHash": "61579f81f16610f0a2f70373a67dcc387a498de93f7878978455bc262b231b34",
+      "revision": 85,
+      "stateHash": "25ad020380ff3b9197e599b9a89e3e9dec0eb347992b5394cc56c424035458fd",
+      "round": 3,
+      "phase": "combat",
+      "scores": {
+        "player1": 0,
+        "player2": 0
+      },
+      "terminal": false,
+      "signedActions": 80,
+      "actualAttacks": [
+        {
+          "revision": 43,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Particle Disruptors",
+          "targetPieceId": "player2-unit-9",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 48,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-9",
+          "weaponName": "Shock Cannon",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 73,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Particle Disruptors",
+          "targetPieceId": "player2-unit-10",
+          "casualtyCount": 1
+        },
+        {
+          "revision": 76,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-9",
+          "weaponName": "Shock Cannon",
+          "targetPieceId": "special:2:tal_darim_pylon:1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 79,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-9",
+          "weaponName": "Shock Cannon",
+          "targetPieceId": "player1-unit-5",
+          "casualtyCount": 0
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 12,
+          "type": "infestation_damage_cleanup_completed",
+          "definitionId": "unit:stukov/bio-kill-switch-assault-phase@1",
+          "pieceId": "player2-unit-10"
+        },
+        {
+          "revision": 27,
+          "type": "spawn_round_ability_lock_bound",
+          "definitionId": "card:tal_darim/proxy-pylon-any@1",
+          "pieceId": "special:2:tal_darim_pylon:1"
+        },
+        {
+          "revision": 28,
+          "type": "bloodshard_blink_target_marked",
+          "definitionId": "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
+          "pieceId": "player1-unit-1",
+          "targetPieceId": "player2-unit-10"
+        },
+        {
+          "revision": 30,
+          "type": "reaction_ability_resolved",
+          "definitionId": "card:hive/brutal-instinct-any@1",
+          "pieceId": "player2-tactical-4"
+        },
+        {
+          "revision": 34,
+          "type": "spawn_round_ability_lock_bound",
+          "definitionId": "card:stukov_s_forces/hostile-incubation-any@1",
+          "pieceId": "special:2:infested_missile_turret:2"
+        },
+        {
+          "revision": 38,
+          "type": "infestation_status_applied",
+          "definitionId": "unit:stukov/spread-infestation-movement-phase@1",
+          "pieceId": "player2-unit-10",
+          "targetPieceId": "player1-unit-1"
+        },
+        {
+          "revision": 39,
+          "type": "infestation_activation_exchanged",
+          "definitionId": "unit:stukov/admiral-of-the-infested-movement-phase@1",
+          "pieceId": "player2-unit-10"
+        },
+        {
+          "revision": 45,
+          "type": "infestation_damage_cleanup_completed",
+          "definitionId": "unit:stukov/bio-kill-switch-assault-phase@1",
+          "pieceId": "player2-unit-10"
+        },
+        {
+          "revision": 64,
+          "type": "reaction_ability_resolved",
+          "definitionId": "card:hive/brutal-instinct-any@1",
+          "pieceId": "player2-tactical-4"
+        },
+        {
+          "revision": 67,
+          "type": "infestation_status_applied",
+          "definitionId": "unit:stukov/spread-infestation-movement-phase@1",
+          "pieceId": "player2-unit-10",
+          "targetPieceId": "player1-unit-1"
+        },
+        {
+          "revision": 68,
+          "type": "infestation_activation_exchanged",
+          "definitionId": "unit:stukov/admiral-of-the-infested-movement-phase@1",
+          "pieceId": "player2-unit-10"
+        }
+      ],
+      "firebatActions": [],
+      "firebatSettlements": {
+        "completed": []
+      },
+      "fireWallActions": [],
+      "siegeModeTransforms": [
+        {
+          "revision": 35,
+          "pieceId": "player2-unit-9",
+          "active": true,
+          "effectiveSize": 3,
+          "sideKey": "player2",
+          "resourceType": "BM",
+          "resourceCost": 1
+        }
+      ],
+      "siegeSettlements": {
+        "completed": [
+          {
+            "pieceId": "player2-unit-9",
+            "attackRevision": 48,
+            "primaryTargetUnitId": "player1-unit-1",
+            "primaryTargetModelId": "player1-unit-1-model-1",
+            "templateCenter": {
+              "xInches": 17.808,
+              "yInches": 33.357
+            },
+            "templateDeclarationHash": "1f88b99477ba0daaf4697049537ffec4dd61f3d7dfd64c9926a240434acd7a7a",
+            "batchOrderUnitIds": [
+              "player1-unit-1"
+            ],
+            "batches": [
+              {
+                "revision": 48,
+                "targetId": "player1-unit-1",
+                "mainTarget": true,
+                "coveredModels": 2,
+                "attackDice": 6,
+                "armourDice": 2,
+                "surgeResults": [
+                  2
+                ],
+                "bypassedArmourHits": 2,
+                "supplyLost": 0,
+                "casualtyModelIds": [],
+                "attackResolutionHash": "ef9e20d8479931871f46f36b2e8600eefaf972f78ea33b4a4c8de3ef5e39cac7"
+              }
+            ],
+            "completedRevision": 48
+          },
+          {
+            "pieceId": "player2-unit-9",
+            "attackRevision": 76,
+            "primaryTargetUnitId": "player1-unit-5",
+            "primaryTargetModelId": "player1-unit-5-model-1",
+            "templateCenter": {
+              "xInches": 13.5,
+              "yInches": 23.663
+            },
+            "templateDeclarationHash": "b5548b8167e5a1bdb33882ce0a38e10509fc36c7cd5ffa6ee15a581e8544adae",
+            "batchOrderUnitIds": [
+              "special:2:tal_darim_pylon:1",
+              "player1-unit-5"
+            ],
+            "batches": [
+              {
+                "revision": 76,
+                "targetId": "special:2:tal_darim_pylon:1",
+                "mainTarget": false,
+                "coveredModels": 1,
+                "attackDice": 1,
+                "armourDice": 0,
+                "surgeResults": [],
+                "bypassedArmourHits": 0,
+                "supplyLost": 0,
+                "casualtyModelIds": [],
+                "attackResolutionHash": "15a01517887bd7103b7e3b6d7d6aadd4d0c7e4b53e7155556c352098d37e04ca"
+              },
+              {
+                "revision": 79,
+                "targetId": "player1-unit-5",
+                "mainTarget": true,
+                "coveredModels": 3,
+                "attackDice": 7,
+                "armourDice": 0,
+                "surgeResults": [
+                  3
+                ],
+                "bypassedArmourHits": 2,
+                "supplyLost": 0,
+                "casualtyModelIds": [],
+                "attackResolutionHash": "2e1b3c3b3dbf8f2cba0f56c324df96a012a40a124c012a911f489b175eeb64c0"
+              }
+            ],
+            "completedRevision": 79
+          }
+        ]
+      },
+      "budgetBySide": {
+        "player1": {
+          "mineralSpent": 2000,
+          "mineralUnspent": 0,
+          "vespeneSpent": 185
+        },
+        "player2": {
+          "mineralSpent": 2000,
+          "mineralUnspent": 0,
+          "vespeneSpent": 200
+        }
+      },
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

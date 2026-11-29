@@ -125,7 +125,9 @@ v19 独立媒体专项从同版 Builder 双席导表和六签开局进入。桌�
 
 独立 Web 服务冷启动后，两席再恢复同一原房第 113 签。终态哈希、比分、获胜方及第 50 签 Shock Cannon 的声明和结算逐字段一致，新增签名 0。[独立双席终局冷重放](evidence/pvp-engineering-web-tal-darim-full-budget-terminal-replay-standard.public.json)
 
-v19 满额 2000 分 Web 原房第二轮第 35 签由 Stukov 方支付 1 BM，进口坦克切入 Siege Mode。第 48 签的 Shock Cannon 主批覆盖两名 Slayer，6 颗攻击骰，固定 Surge 2，两次命中绕过护甲。另投两颗护甲骰，最终未移除模型，武器只收尾一次。回执核对至第 49 签。Shock Cannon 原签逐批审计现有十发。[v19 原房实射](evidence/pvp-engineering-web-tactics-full-budget-combat-standard.public.json) · [逐批审计](evidence/pvp-siege-template-settlement-audit.public.json)
+v19 满额 2000 分 Web 原房第二轮第 35 签由 Stukov 方支付 1 BM，进口坦克切入 Siege Mode。第 48 签的 Shock Cannon 主批覆盖两名 Slayer，6 颗攻击骰，固定 Surge 2，两次命中绕过护甲。另投两颗护甲骰，最终未移除模型，武器只收尾一次。回执核对至第 49 签。[v19 原房实射](evidence/pvp-engineering-web-tactics-full-budget-combat-standard.public.json)
+
+同一 v19 原房第三轮第 76 签先结算 Tal’darim Pylon 溅射。单模型覆盖投一颗攻击骰，无 Surge。第 79 签主批覆盖三个模型，投七颗攻击骰，固定 Surge 3。两批均未移除模型，整把武器结清一次。回执核对至第 85 签，逐批审计共十一发。[v19 两批实射](evidence/pvp-engineering-web-tactics-full-budget-siege-spillover-standard.public.json) · [逐批审计](evidence/pvp-siege-template-settlement-audit.public.json)
 
 Web 原生表单支持输入盖板中心，也可在战桌点选坐标。规则器负责校验主目标覆盖和推导受影响单位。390 px 手机专项从已验证的七签原生棋位创建，实际输入 (24.32, 31.50) 英寸，较默认盖板中心偏移 0.01 英寸。Preview 保持原状态，玩家确认后的签名保留精确坐标及 Trooper、Marine、Goliath 的结算顺序。表单宽 298 px，无横向溢出，双席重进通过。该专项覆盖声明入口。[手动盖板中心 Web 签名](evidence/pvp-siege-template-center-web.public.json)
 

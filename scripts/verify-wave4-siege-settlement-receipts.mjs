@@ -20,9 +20,10 @@ const sources = [
   { name: 'pvp-engineering-web-tal-darim-full-budget-match-standard', web: true,
     coldReplayRef: 'pvp-engineering-web-tal-darim-full-budget-terminal-replay-standard.public.json' },
   { name: 'pvp-engineering-web-tactics-full-budget-combat-standard', web: true, checkpoint: true },
+  { name: 'pvp-engineering-web-tactics-full-budget-siege-spillover-standard', web: true, checkpoint: true, attackRevision: 76 },
 ];
 const results = [];
-for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCasualties, coldReplayRef, checkpoint } of sources) {
+for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCasualties, coldReplayRef, checkpoint, attackRevision } of sources) {
   const evidenceRef = name + '.public.json';
   const evidence = JSON.parse(await fs.readFile(path.join(evidenceDirectory, evidenceRef), 'utf8'));
   const cases = (evidence.results ?? [evidence]).filter(row => row.declarationAbility !== 'Head Shot');
@@ -48,15 +49,17 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
       if (web) assert.ok(receipts.every(receipt => receipt.confirmationProofHash));
       const options = { adaptiveBatchOrder: allowsOfficialTemplateAdaptiveBatchOrderV13(head.envelope.state) };
       const { completed, pending } = verifyWave4SiegeSettlements(receipts, options);
-      assert.equal(completed.length, 1);
+      if (attackRevision === undefined) assert.equal(completed.length, 1);
       assert.equal(pending, undefined);
-      const settlement = completed[0];
-      assert.ok(settlement.batches.some(batch => batch.mainTarget));
-      const findShockCannon = (entries, where = () => true) => entries.flatMap(receipt => receipt.events)
+      const settlement = attackRevision === undefined ? completed[0] : completed.find(shot => shot.attackRevision === attackRevision);
+      assert.ok(settlement?.batches.some(batch => batch.mainTarget));
+      const findShockCannon = (entries, where = () => true) => entries
+        .filter(receipt => receipt.postStateRevision >= settlement.attackRevision && receipt.postStateRevision <= settlement.completedRevision)
+        .flatMap(receipt => receipt.events)
         .find(event => event.type === 'ranged_attack' && event.weaponName === 'Shock Cannon' && where(event));
       const tamperedSpillover = structuredClone(receipts);
       const spillover = findShockCannon(tamperedSpillover, event => !event.templateBatch.mainTarget);
-      assert.ok(web || spillover);
+      assert.ok(web && attackRevision === undefined || spillover);
       if (spillover) {
         spillover.stages.effects.surgeResults = [1];
         assert.throws(() => verifyWave4SiegeSettlements(tamperedSpillover, options), { name: 'AssertionError' });
@@ -124,7 +127,7 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
     }
   }
 }
-assert.equal(results.length, 10);
+assert.equal(results.length, 11);
 const report = { schema: 'starcraft_tmg_wave4_siege_settlement_receipts_v1', status: 'verified_existing_scope_receipts',
   results, sourceHeldDefinitions: 39, fullMatchAdmission: false, newGameAtoms: 0 };
 const output = path.join(evidenceDirectory, 'pvp-siege-template-settlement-audit.public.json');
