@@ -1,0 +1,33 @@
+{
+  "schema": "starcraft_tmg_wave4_battlefield_media_web_v1",
+  "status": "passed_engineering_battlefield_media",
+  "directoryRef": "build/wave4-web/creep-builder-v20-Or5rWb",
+  "roomId": "product-wave4-pvp-c87168e6-f0ae-43e3-9290-4139e5626fe5",
+  "signedActions": 6,
+  "stateHash": "8d13f5da19e55d50cd41e0c79954c124cf7ee929a5076994f90836d770ef5021",
+  "views": [
+    {
+      "seatKey": "player1",
+      "viewportWidth": 1280,
+      "firebatPhotoLoaded": true,
+      "slayerSourceLabelVisible": true,
+      "stateHashUnchanged": true,
+      "replayMatchesCurrent": true
+    },
+    {
+      "seatKey": "player2",
+      "viewportWidth": 390,
+      "firebatPhotoLoaded": true,
+      "slayerSourceLabelVisible": true,
+      "stateHashUnchanged": true,
+      "replayMatchesCurrent": true
+    }
+  ],
+  "abilityScope": "scoped_native_abilities_v20",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "newUnitMediaSources": 11,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

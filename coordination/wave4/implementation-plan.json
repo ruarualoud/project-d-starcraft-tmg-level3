@@ -583,6 +583,14 @@
           "bothSeatsReplayMatchesCurrent": true,
           "openingEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-media-opening-skirmish.public.json",
           "evidenceRef": "docs/development/wave4/evidence/pvp-battlefield-media-web-v19.public.json"
+        },
+        "creepDisplacementScope": {
+          "abilityScope": "scoped_native_abilities_v20",
+          "openingSignedActions": 6,
+          "sameReleaseAndDatasetAsRoom": true,
+          "bothSeatsReplayMatchesCurrent": true,
+          "openingEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-skirmish.public.json",
+          "evidenceRef": "docs/development/wave4/evidence/pvp-battlefield-media-web-v20.public.json"
         }
       },
       "engineeringReleaseSelection": {
@@ -916,6 +924,7 @@
         "abilityScope": "scoped_native_abilities_v20",
         "roomId": "product-wave4-pvp-c87168e6-f0ae-43e3-9290-4139e5626fe5",
         "revision": 6,
+        "mineralSpentBySide": { "player1": 500, "player2": 500 },
         "bothSeatsReplayVerified": true,
         "fireWallSetupRevision": 6,
         "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-skirmish.public.json",
