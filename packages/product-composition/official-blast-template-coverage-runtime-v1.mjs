@@ -2,7 +2,7 @@ import { hasOfficialRangedDeclarationPolicyV1, OFFICIAL_RANGED_DECLARATION_POLIC
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { createOfficialModelBaseFootprintV1, createOfficialPhysicalFootprintV1,
   evaluateOfficialPhysicalFootprintRelationV1 } from '../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
-import { evaluateOfficialElevatedLineOfSightV1 } from '../rule-atoms/official-elevation-effective-size-rules-kernel-v1.mjs';
+import { createOfficialElevatedLineOfSightBatchV1 } from '../rule-atoms/official-elevation-effective-size-rules-kernel-v1.mjs';
 import { normalizeOfficialElevationV1 } from '../rule-atoms/official-elevation-contract-v1.mjs';
 import { inspectOfficialSelectedRosterRangedTargetGeometryV1 } from './official-selected-roster-ranged-action-runtime-v1.mjs';
 import { projectOfficialRangedTerrainForLosV1 } from './official-ranged-terrain-projection-v1.mjs';
@@ -137,6 +137,7 @@ export function createOfficialBlastTemplateCoverageRuntimeV1({ state, unitTarget
     const targetElevation = elevation(primary, primaryModel);
     const projected = projectOfficialRangedTerrainForLosV1(state).projected;
     const assessments = [];
+    const traces = [];
     for (const unit of state.pieces.filter(livePiece)) {
       if (liveModels(unit).length !== Number(unit.currentModels)) fail('BLAST_TEMPLATE_MODEL_DENOMINATOR_INVALID');
       for (const model of liveModels(unit)) {
@@ -149,20 +150,29 @@ export function createOfficialBlastTemplateCoverageRuntimeV1({ state, unitTarget
         if (!profile.targetTags.includes('all') && !profile.targetTags.includes(unit.combatTag)) {
           reasons.push('weapon_target_tag');
         }
-        let blockingTerrainIds = [];
-        let traceResultHash = null;
-        if (!reasons.length && model.id !== primaryModel.id) {
-          const trace = evaluateOfficialElevatedLineOfSightV1({ state: projected, attacker: primary,
-            attackerModelId: primaryModel.id, target: unit, targetModelId: model.id,
-            dataBundle: state.officialTerrainLosDataBundle });
-          blockingTerrainIds = trace.assessments.filter(row =>
-            row.terrainEffectiveSize >= 2 && row.blockingTerrainTrace === true).map(row => row.terrainId).sort();
-          traceResultHash = trace.resultHash;
-          if (blockingTerrainIds.length) reasons.push('size_two_plus_terrain');
-        }
-        assessments.push({ unitId: unit.id, modelId: model.id, sideKey: unit.sideKey,
+        const assessment = { unitId: unit.id, modelId: model.id, sideKey: unit.sideKey,
           affected: !reasons.length, reasons, baseRelationHash: relation.relationHash,
-          blockingTerrainIds, traceResultHash });
+          blockingTerrainIds: [], traceResultHash: null };
+        assessments.push(assessment);
+        if (!reasons.length && model.id !== primaryModel.id) {
+          traces.push({ assessment, query: { attacker: primary, attackerModelId: primaryModel.id,
+            target: unit, targetModelId: model.id } });
+        }
+      }
+    }
+    if (traces.length) {
+      const geometry = createOfficialElevatedLineOfSightBatchV1({ state: projected, dataBundle: state.officialTerrainLosDataBundle });
+      const results = geometry.project(traces.map(row => row.query), trace => ({
+        traceResultHash: trace.resultHash,
+        blockingTerrainIds: trace.assessments.filter(row =>
+          row.terrainEffectiveSize >= 2 && row.blockingTerrainTrace === true).map(row => row.terrainId).sort(),
+      }));
+      for (const [index, { assessment }] of traces.entries()) {
+        Object.assign(assessment, results[index]);
+        if (assessment.blockingTerrainIds.length) {
+          assessment.reasons.push('size_two_plus_terrain');
+          assessment.affected = false;
+        }
       }
     }
     const batches = state.pieces.filter(unit => assessments.some(row => row.unitId === unit.id && row.affected))

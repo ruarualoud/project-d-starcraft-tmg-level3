@@ -213,7 +213,8 @@
         "docs/development/wave4/evidence/firebat-flamer-melee-close-ranks.public.json",
         "docs/development/wave4/evidence/firebat-flamer-melee-web.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json",
-        "docs/development/wave4/evidence/firebat-stimpack-flamer.public.json"
+        "docs/development/wave4/evidence/firebat-stimpack-flamer.public.json",
+        "docs/development/wave4/evidence/pvp-siege-template-coverage-timing.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit.",
       "engineeringSiegeTemplate": {
@@ -224,7 +225,8 @@
         "status": "web_room_and_scoped_native_settlement_verified",
         "nativeEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-printed-native.public.json",
         "nativeScope": "printed Shock Cannon, declared open positions, Mode Transformation and out-of-order batches",
-        "competitiveMapAttackVerified": false
+        "competitiveMapAttackVerified": false,
+        "coverageTimingEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-coverage-timing.public.json"
       }
     },
     {
