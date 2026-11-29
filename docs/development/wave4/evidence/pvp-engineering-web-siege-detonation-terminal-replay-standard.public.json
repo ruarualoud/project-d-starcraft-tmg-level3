@@ -39,6 +39,9 @@
         }
       ],
       "firebatActions": [],
+      "firebatSettlements": {
+        "completed": []
+      },
       "siegeSettlements": {
         "completed": [
           {

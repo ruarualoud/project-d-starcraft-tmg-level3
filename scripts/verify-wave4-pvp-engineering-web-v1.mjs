@@ -170,7 +170,7 @@ async function roomApi(page,credential,roomId,op,body){
   const url=origin+'/starcraft-tmg-level3/api/v1/rooms/'+roomId+(op?'/'+op:'');
   let response;
   try{
-    response=await page.request.fetch(url,{method:body===undefined?'GET':'POST',timeout:180000,
+    response=await page.request.fetch(url,{method:body===undefined?'GET':'POST',timeout:op==='replay'?600000:180000,
       maxRetries:body===undefined||['legal-space','apply'].includes(op)?3:0,
       headers:{authorization:'Bearer '+credential.seatToken,connection:'close'},...(body===undefined?{}:{data:body})});
   }catch(error){

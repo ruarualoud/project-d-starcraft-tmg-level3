@@ -184,3 +184,5 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 整局 Web 验收也逐批复核 Fire it Up 的远程盖板。v10 的 500 分原房第 72 签声明，第 75 签结算普通射击池，第 77 签结算盖板主批并完成整把武器。主批 1 个覆盖模型提供固定 Surge 1。这一局无溅射，溅射、友军选席与原骰续接另有上面的专项房回执。合计 8 间 Firebat 房、29 批攻击，其中 21 批为盖板命中。Flame Strike 近战盖板继续使用原生和双席专项验收。[逐批回执](evidence/firebat-settlement-audit.public.json)
 
 同一 v10 原房从独立 Web 服务由桌面和手机冷恢复。两席核对第 154 签的终态哈希，主批和普通池与逐批专项审计一致，新增签名 0。[终局冷重放](evidence/pvp-engineering-web-siege-detonation-terminal-replay-skirmish.public.json)
+
+同批的 v10 2000 分原房也在独立 Web 服务重验。Shock Cannon 第 35 签声明，第 38 签经 Detonation 反应后完成主批。6 个覆盖模型加坦克的 BT+4 得 10 个攻击骰，采用固定 Surge 6；目标席选择伤亡并沿用原骰。桌面与手机均恢复第 95 签，2–0，新增签名 0。重放校验的请求时限单独延长，覆盖并行验收时出现的慢重放。[2000 分终局冷重放](evidence/pvp-engineering-web-siege-detonation-terminal-replay-standard.public.json)
