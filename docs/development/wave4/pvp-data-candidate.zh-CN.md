@@ -125,10 +125,12 @@ v9 的 500 分新房沿同一候选发布完成双席导表、五签开局及部
 
 ### v10 Siege 与 Detonation 同房
 
-`--siege-detonation-abilities` 固定新版工程房配置，引入 Infested Marine 和 Infested Trooper 两个已准入的 Detonation 定义。沿用伤亡前分批策略 1.5.0，Shock Cannon 由声明升级和 BT 批次执行器处理，Detonation 由反应适配器、伤亡前续接和自动 HITS 投骰执行器处理。新增原子 0。新配置 500／2000 分均完成真实双席导表、建房、五签部署、恢复和重放。500 分部署 Slayer／Firebat，2000 分部署 Siege Tank／Infested Marine。两规模 v10 整局验收继续。[500 分开局](evidence/pvp-engineering-web-siege-detonation-skirmish.public.json) · [2000 分开局](evidence/pvp-engineering-web-siege-detonation-standard.public.json)
+`--siege-detonation-abilities` 固定 v10 工程房配置，引入 Infested Marine 和 Infested Trooper 两个已准入的 Detonation 定义。沿用伤亡前分批策略 1.5.0，Shock Cannon 由声明升级和 BT 批次执行器处理，Detonation 由反应适配器、伤亡前续接和自动 HITS 投骰执行器处理。新增原子 0。新配置 500／2000 分均完成真实双席导表、建房、五签部署、恢复和重放。500 分部署 Slayer／Firebat，2000 分部署 Siege Tank／Infested Marine。[500 分开局](evidence/pvp-engineering-web-siege-detonation-skirmish.public.json) · [2000 分开局](evidence/pvp-engineering-web-siege-detonation-standard.public.json)
 
 同一配置的原生专项在预设棋位对预先受伤的 Siege Tank 实签 Mode Transformation 和 Shaped Blast。Shock Cannon 主批覆盖 6 个模型，投 10 骰，固定 Surge 6，防守席分配伤亡。Infested Marine 中断结算并以 Detonation 移除坦克，主批沿用原骰和伤亡，Infested Trooper 溅射接续并投 1 骰，武器和声明各完成一次。第 15 签独立冷重放一致。[v10 原生结算](evidence/pvp-siege-template-detonation-native.public.json)
 
 v10 的 2000 分 Web 房从实际部署继续到第二轮 Assault。第 35 签落盖板，防守席第 36 签按规则器的逐模型约束直接提交伤亡名单。第 38 签由防守席触发 Detonation，Shock Cannon 使用原骰结算，主批固定 Surge 6，移除 6 个 Marine 并记录 2 Supply。第 40 签回执核对双方确认、签名和当时的状态哈希。[v10 实战结算检查点](evidence/pvp-engineering-web-siege-detonation-combat-standard.public.json)
 
 原 2000 分房在第 5 轮结束，第 95 签玩家一以 2–0 获胜。桌面和 390 px 手机两席在独立服务恢复，终局回执逐字段一致，新增签名 0。[2000 分整局](evidence/pvp-engineering-web-siege-detonation-match-standard.public.json) · [2000 分独立冷重放](evidence/pvp-engineering-web-siege-detonation-terminal-replay-standard.public.json)
+
+原 500 分房第 154 签在第 5 轮以 1–1 结束，实际使用了 Slayer 的 Bloodshard Blink、Seek Bloodshed 和 Firebat 的 Fire it Up。第 75 签完成普通射手的 2 骰结算，第 77 签完成同次 FT 主目标批次，覆盖一个目标模型，投 1 骰、固定 Surge 1，武器收尾一次。桌面和 390 px 手机两席在独立服务恢复，终局回执逐字段一致，新增签名 0。[500 分整局](evidence/pvp-engineering-web-siege-detonation-match-skirmish.public.json) · [500 分独立冷重放](evidence/pvp-engineering-web-siege-detonation-terminal-replay-skirmish.public.json)

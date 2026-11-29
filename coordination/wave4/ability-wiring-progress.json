@@ -38,23 +38,23 @@
     "webAcceptance": "old_timing_turret_virus_stukov_infantry_scoped_passed",
     "fullWave4Admission": false,
     "latestEngineeringWebEvidence": {
-      "abilityScope": "scoped_native_abilities_v8",
+      "abilityScope": "scoped_native_abilities_v10",
       "evidenceRefs": [
-        "docs/development/wave4/evidence/pvp-engineering-web-firebat-match-skirmish.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-firebat-terminal-replay-skirmish.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-firebat-match-standard.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-firebat-terminal-replay-standard.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-match-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-terminal-replay-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-match-standard.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-terminal-replay-standard.public.json"
       ]
     },
     "latestEngineeringOpeningEvidence": {
-      "abilityScope": "scoped_native_abilities_v10",
+      "abilityScope": "scoped_native_abilities_v11",
       "evidenceRefs": [
-        "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-skirmish.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-standard.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-infested-turret-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-infested-turret-standard.public.json"
       ],
       "signedActionsByScale": {
         "Skirmish": 5,
-        "Standard": 5
+        "Standard": 6
       }
     }
   },
