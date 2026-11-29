@@ -4131,6 +4131,182 @@
       "newAtomIds": [
         "rule-atom:wave4/triggered-melee-self-removal@1"
       ]
+    },
+    {
+      "definitionId": "unit:firebat/stimpack-movement-phase@1",
+      "sourceFeatureHash": "f7b9f12380c985974864e16b8465db0c1a8ffe10846a95da7780b00c34c30982",
+      "classification": "existing_atoms_new_combination",
+      "newAtomIds": [],
+      "sourceCompiled": true,
+      "executionBound": true,
+      "nativeSuccessorsVerified": true,
+      "webVerified": true,
+      "verifiedScope": "signed_web_stimpack_in_v22_skirmish_and_native_speed_precision_self_damage_and_round_cleanup",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+          "exportName": "createOfficialCharacteristicStatusFamilyAdapterV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+          "exportName": "projectOfficialCharacteristicStatusFamilyModifiersV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+          "exportName": "resolveOfficialMovementSpeedV1"
+        },
+        {
+          "file": "packages/product-composition/official-current-product-match-runtime-v1.mjs",
+          "exportName": "createOfficialEngineeringScopedRoundRuntimeV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/firebat-foundation.public.json",
+        "docs/development/wave4/evidence/firebat-foundation-consumers.public.json",
+        "docs/development/wave4/evidence/firebat-stimpack-flamer.public.json",
+        "docs/development/wave4/evidence/firebat-stimpack-flamer-melee.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-roachling-match-skirmish.public.json"
+      ],
+      "allConsumersVerified": false,
+      "fullMatchAdmission": false
+    },
+    {
+      "definitionId": "unit:firebat/perdition-flamethrower-assault-phase@1",
+      "sourceFeatureHash": "63d474b9560d18f1048e011be8062ba2114285a5f44c1ae345fc673b39ce274f",
+      "classification": "data_change",
+      "newAtomIds": [],
+      "sourceCompiled": true,
+      "executionBound": true,
+      "nativeSuccessorsVerified": true,
+      "webVerified": true,
+      "verifiedScope": "native_numeric_and_mixed_template_damage_plus_web_ordinary_ranged_and_mixed_template_settlement",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs",
+          "exportName": "instantiateOfficialSelectedRosterRangedActionV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs",
+          "exportName": "createOfficialSelectedRosterTemplateBatchContextV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/firebat-foundation.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-attack-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-tactics-match-skirmish.public.json"
+      ],
+      "allConsumersVerified": false,
+      "fullMatchAdmission": false
+    },
+    {
+      "definitionId": "unit:firebat/flame-strike-combat-phase@1",
+      "sourceFeatureHash": "b8302dd49a394d529dbcbb8c941e93cab3b764596ab11e6535533a135b7ffe7d",
+      "classification": "data_change",
+      "newAtomIds": [],
+      "sourceCompiled": true,
+      "executionBound": true,
+      "nativeSuccessorsVerified": true,
+      "webVerified": true,
+      "verifiedScope": "native_numeric_and_close_ranks_melee_plus_web_numeric_batch_in_mixed_template_fight",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "instantiateOfficialSelectedRosterMeleeActionV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "createOfficialFirebatMeleeBatchActionV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/firebat-foundation.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-melee-close-ranks.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-melee-web.public.json"
+      ],
+      "allConsumersVerified": false,
+      "fullMatchAdmission": false
+    },
+    {
+      "definitionId": "unit:firebat/fire-it-up-assault-phase@1",
+      "sourceFeatureHash": "c7a884de4c5d7c0acceb548e456b97510f76be752b529d6e0ee361bbc576d734",
+      "classification": "new_semantics",
+      "newAtomIds": [
+        "rule-atom:wave4/per-model-flamer-substitution@1"
+      ],
+      "sourceCompiled": true,
+      "executionBound": true,
+      "nativeSuccessorsVerified": true,
+      "webVerified": true,
+      "verifiedScope": "signed_native_and_web_per_model_ranged_batches_and_terminal_replay_with_engineering_template",
+      "consumerRefs": [
+        {
+          "file": "packages/rule-atoms/official-firebat-model-substitution-v1.mjs",
+          "exportName": "prepareOfficialFirebatModelSubstitutionV1"
+        },
+        {
+          "file": "packages/product-composition/official-firebat-flamer-coverage-v1.mjs",
+          "exportName": "createOfficialFirebatFlamerCoverageV1"
+        },
+        {
+          "file": "packages/product-composition/official-blast-template-attack-runtime-v1.mjs",
+          "exportName": "createOfficialBlastTemplateAttackRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs",
+          "exportName": "createOfficialSelectedRosterTemplateBatchContextV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/firebat-flamer-attack.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-attack-web.public.json",
+        "docs/development/wave4/evidence/firebat-stimpack-flamer.public.json",
+        "docs/development/wave4/evidence/firebat-siege-template-coexistence.public.json",
+        "docs/development/wave4/evidence/firebat-settlement-audit.public.json"
+      ],
+      "engineeringEstimatedTemplateGeometry": true,
+      "allConsumersVerified": false,
+      "fullMatchAdmission": false
+    },
+    {
+      "definitionId": "unit:firebat/need-a-light-combat-phase@1",
+      "sourceFeatureHash": "18b168d0c7502c4ebb1159bd42959cca32e918e6ee7f881fd03920cab787ecb0",
+      "classification": "new_semantics",
+      "newAtomIds": [
+        "rule-atom:wave4/per-model-flamer-substitution@1"
+      ],
+      "sourceCompiled": true,
+      "executionBound": true,
+      "nativeSuccessorsVerified": true,
+      "webVerified": true,
+      "verifiedScope": "native_close_ranks_and_in_place_mixed_fight_plus_web_in_place_mixed_fight_replay_with_engineering_template",
+      "consumerRefs": [
+        {
+          "file": "packages/rule-atoms/official-firebat-model-substitution-v1.mjs",
+          "exportName": "prepareOfficialFirebatModelSubstitutionV1"
+        },
+        {
+          "file": "packages/product-composition/official-firebat-flamer-coverage-v1.mjs",
+          "exportName": "createOfficialFirebatFlamerCoverageV1"
+        },
+        {
+          "file": "packages/product-composition/official-firebat-melee-attack-runtime-v1.mjs",
+          "exportName": "createOfficialFirebatMeleeAttackRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "createOfficialFirebatMeleeBatchActionV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/firebat-flamer-melee.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-melee-close-ranks.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-melee-web.public.json",
+        "docs/development/wave4/evidence/firebat-stimpack-flamer-melee.public.json",
+        "docs/development/wave4/evidence/firebat-settlement-audit.public.json"
+      ],
+      "engineeringEstimatedTemplateGeometry": true,
+      "allConsumersVerified": false,
+      "fullMatchAdmission": false
     }
   ],
   "executionStatus": "slayer_scoped_native_verified_full_release_pending",
