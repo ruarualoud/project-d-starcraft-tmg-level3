@@ -448,6 +448,8 @@
           },
           "standardReaverExtraMoveBoundary": {
             "prefixRevision": 77,
+            "webSignedMoveRevision": 78,
+            "webSignedParentFinishRevision": 79,
             "descriptorUnchanged": true,
             "nativeExtraMoveVerified": true,
             "evidenceRef": "docs/development/wave4/evidence/reaver-extra-move-place-boundary.public.json"

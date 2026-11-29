@@ -31,7 +31,15 @@
     "oldServiceRejection": "POST_PLACE_NATIVE_SOURCE_REQUIRED",
     "descriptorUnchanged": true,
     "openedAfterPlace": false,
-    "newSignedActions": 0
+    "newSignedActions": 0,
+    "webSignedSuccessor": {
+      "revision": 78,
+      "stateHash": "c240491b92743efceef32fcd70f5a5757e0d1251944b18df57cd82743c513715",
+      "linkedParentFinishRevision": 79,
+      "applyingSeatKey": "player1",
+      "explicitConfirmation": true,
+      "continuousStateHashesVerified": true
+    }
   },
   "newGameAtoms": 0,
   "fullMatchAdmission": false,

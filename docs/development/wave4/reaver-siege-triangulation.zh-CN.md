@@ -13,3 +13,5 @@ v21 满额原房第 68 签的组合回归中，通用位移完成器曾把 Siege
 工程服务续接原房第 68 签。玩家一通过 Web 明确确认第 69 签，Solarite Scarab 完成额外 Move。第 70 签由同一席结束 Reaver 激活。两步状态哈希逐签相接，第 69 签未开启 PLACE 反应。第 68 签前缀独立只读重放后，原生再次实例化和求值，移动事件与第 69 签 Web 回执逐字段一致。[原房签名回执](evidence/reaver-extra-move-place-boundary.public.json)
 
 v22 满额房在旧工程服务上于第 77 签遇到同一 PLACE 拒绝。当前规则用原房第 77 签复验，Solarite Scarab 实际通过额外 Move 求值，保留 Reaver 激活，也保留房间描述符。该检查为原生只读验收。可用 `node scripts/verify-wave4-extra-move-place-boundary.mjs --v22-standard` 复核。[v22 原房第 77 签回执](evidence/reaver-extra-move-place-boundary.public.json)
+
+同一 v22 原房由玩家一续签第 78／79 签。Web 先明确确认 Solarite Scarab 的额外 Move，再结束 Reaver 激活。两步从原第 77 签核对连续哈希，第 78 签没有开启 PLACE 反应。[v22 Web 续签](evidence/reaver-extra-move-place-boundary.public.json)
