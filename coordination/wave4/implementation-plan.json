@@ -322,7 +322,8 @@
         "docs/development/wave4/evidence/pvp-pylon-entry-native-witness.public.json",
         "docs/development/wave4/evidence/pvp-reserve-aura-regression.public.json",
         "docs/development/wave4/evidence/pvp-tal-darim-reserve-aura-release-selection-web.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-pylon-standard.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-pylon-standard.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-standard.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -603,7 +604,13 @@
           "regressionEvidenceRef": "docs/development/wave4/evidence/pvp-reserve-aura-regression.public.json",
           "webReleaseEvidenceRef": "docs/development/wave4/evidence/pvp-tal-darim-reserve-aura-release-selection-web.public.json",
           "newGameAtoms": 0,
-          "fullMatchAdmission": false
+          "fullMatchAdmission": false,
+          "standardOpening": {
+            "roomId": "product-wave4-pvp-3fe5550a-9d82-4a5e-bf46-d978a40a367f",
+            "signedActions": 6,
+            "stateHash": "8e31bdc20aeda9086bed601a3d2d2589aabe49bae1404202ff320fda68a1f178",
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-standard.public.json"
+          }
         }
       }
     },

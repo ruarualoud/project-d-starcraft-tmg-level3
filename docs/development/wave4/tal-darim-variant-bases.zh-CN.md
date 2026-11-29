@@ -53,3 +53,5 @@ v16 在实际 Tal’darim 军表上追加 Overwatch、Overcharged Pylon 和 Warp
 ## 感染炮塔与预备队部署
 
 v16 的 2000 分原 Web 房六签开局及双席重放通过。原生同房专项第 26 签复现部署菜单缺失：感染炮塔的 Detection 尝试测量尚无战场位置的 Zealot，规则器报 `MODEL_BASE_GEOMETRY_TARGET_UNIT_INVALID`。v17 接入正式规则已有的 `battlefield_only_v1` 光环范围。在同一签名棋面的只读对照中，原生重新列出 Zealot 的 Warp Conduit 周界入口。新房在服务以 v16 为默认重启后，两席仍恢复同一 v17 配置。新增游戏原子 0，同房实签继续验收。[v16 开局](evidence/pvp-engineering-web-tal-darim-pylon-standard.public.json) · [第 26 签对照](evidence/pvp-reserve-aura-regression.public.json) · [v17 发布选择](evidence/pvp-tal-darim-reserve-aura-release-selection-web.public.json)
+
+v17 标准原房签入 Slayer、Stukov 和工程炮塔。桌面与 390 px 手机分别核对第 6 签后状态哈希及开局重放。炮塔出场当轮 Detection 与 Ocular Overwatch 锁定，Structure 可用。[v17 双席开局](evidence/pvp-engineering-web-tal-darim-reserve-aura-standard.public.json)
