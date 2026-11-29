@@ -183,6 +183,8 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 同一满额房部署 Reaver 和 Corpser。390 px 手机席第 6 签实付 2 BM，提交贴靠 Corpser 的领队和三体队形。三只 Roachling 落位，合计 0 Supply，本阶段受召唤激活锁约束，Corpser 保留当前激活。桌面和手机各恢复并重放至同一状态，原房继续实战。[v22 满额 2000 分原房召唤](evidence/pvp-engineering-web-roachling-full-budget-standard.public.json)
 
+同一 Corpser 在第 7 签继续使用 Cocoon，将一个自身模型变形成 Ravager。这次移除的敌方击杀计分为 0。两签来自同一席，前后棋面哈希连续。[同激活的召唤与变形原签](evidence/pvp-roachling-cocoon-full-budget-standard.public.json)
+
 500 分 v22 房由 Firebat 对 Corpser、Zergling 和 Defiler，双方各花满 500 矿。Corpser 席用 Zerg Swarm 与 Hatchery 提供 Biomass。该房按所选 Skirmish Hold Position 来源绑定任务 Supply，通过跨默认版本导表和双席冷恢复。Cocoon 在满额 2000 分组合中验收。[v22 500 分建房回执](evidence/pvp-roachling-skirmish-release-selection-web.public.json)
 
 同一 500 分房实际部署 Firebat 和 Corpser。手机席第 6 签实付 2 BM 并安置三只 0 Supply 的 Roachling。双席重进和重放一致，继续使用原房进入后续回合。[v22 满额 500 分原房召唤](evidence/pvp-engineering-web-roachling-skirmish.public.json)
