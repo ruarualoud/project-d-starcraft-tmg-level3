@@ -421,6 +421,7 @@
       "mandatoryWebPassSeats": ["player1", "player2"],
       "webNextPhase": "assault",
       "bothSeatsReplayVerified": true,
+      "skirmishOpeningEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-explicit-phase-pass-skirmish.public.json",
       "newGameAtoms": 0,
       "evidenceRefs": [
         "docs/development/wave4/evidence/fire-wall-morph-explicit-pass-native.public.json",
