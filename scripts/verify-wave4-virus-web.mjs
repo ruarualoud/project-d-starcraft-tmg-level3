@@ -1111,5 +1111,7 @@ const result={schema:'starcraft_tmg_wave4_virus_web_verification_v1',status:'pas
    engineeringEstimatedUnitGeometry:scopedWitnessRooms||service.rooms.some(item=>['tal-darim-variant','tal-darim-overwatch','tal-darim-warp-conduit','reaver-siege','scarab-timed-life','reaver-summon','admiral-exchange','trooper-restoration','stukov-spread','munitions-support','infantry-burrow','detonation-ranged','detonation-nested','bio-kill-switch','corrode-armour','corrode-restoration','detonation-template','detonation-outside','detonation-overwatch','coexisting-ocular','detonation-khassar','detonation-declaration','detonation-target','detonation-delayed','detonation-storm-photon','detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)),
   fullWave4LobbyBuilderAdmission:false,fullMatchAdmission:false,wave3PlayerRoomsTouched:false,modelCalls:0,trainingTruth:false};
 await atomicWrite(path.join(directory,'web-result.public.json'),JSON.stringify(result,null,2)+'\n');
-await atomicWrite(path.join(root,'docs/development/wave4/evidence/'+(process.argv[3]||'virus-web.public.json')),JSON.stringify(result,null,2)+'\n');
+const reportName=process.argv.slice(3).find(arg=>!arg.startsWith('--'))
+  ??(process.argv.length===3?'virus-web.public.json':null);
+if(reportName)await atomicWrite(path.join(root,'docs/development/wave4/evidence',reportName),JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify({status:result.status,signedActions:result.signedActions,rooms:results.length}));
