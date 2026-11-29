@@ -459,6 +459,13 @@
             "firebatFlamerCompletionRevision": 73,
             "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-combat-skirmish.public.json"
           },
+          "skirmishLinkedMovementFireWallBoundary": {
+            "revision": 97,
+            "armourChoiceOwner": "player2",
+            "linkedSurvivalAndDestructionVerified": true,
+            "newGameAtoms": 0,
+            "evidenceRef": "docs/development/wave4/evidence/fire-wall-linked-summon.public.json"
+          },
           "builderMediaEvidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web-v22.public.json",
           "battlefieldMedia": {
             "revision": 6,

@@ -2180,6 +2180,14 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     ];
     return domains.length ? { ...menu, parameterDomains: [...menu.parameterDomains, ...domains] } : menu;
   }
+  function linkedFireWallDamageChild(state, linked = summonedActions?.pending(state)) {
+    const hitsParent = state.pendingOfficialAutomaticHits;
+    if (linked?.purpose !== 'linked_activation' || !hitsParent) return undefined;
+    const wall = fireWallMovement?.pending(state);
+    if (wall?.stage !== 'damage' || !linked.childPieceIds.includes(wall.action.pieceId)
+      || !fireWallMovement.sourceAuthority.validate(state, hitsParent)) return undefined;
+    return wall.action.pieceId;
+  }
   function enumerateNative(state, options = {}) {
     if (photonEntry && state.pendingOfficialReactionWindow?.triggerKind==='reserve_entered_non_entry') {
       return {...meleeEnumeration(state,reactionAdapter.legalSpace(state,options),'reaction'),releasePhaseControl:'blocked'};
@@ -2206,7 +2214,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     const coreMenu = enumerateCore(state, options);
     const menu = overwatch ? overwatch.filterEnumeration(state, coreMenu) : coreMenu;
     if (holoRoundEnd && (holoRoundEnd.pending(state) || holoRoundEnd.canStart(state))) return menu;
-    const filtered = summonedActions ? summonedActions.filterEnumeration(state, menu) : menu;
+    const filtered = summonedActions && !linkedFireWallDamageChild(state, parent)
+      ? summonedActions.filterEnumeration(state, menu) : menu;
     if (includeReleasePhaseControl && (parent || overwatch?.pending(state))) {
       return { ...filtered, releasePhaseControl: 'blocked' };
     }
@@ -3541,6 +3550,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     }
     const event = { ...finishOfficialSelectedRosterActivationV1(next, actor, next.phase), reason,
       movementHash: parent.movementHash };
+    const linked = summonedActions?.pending(next);
+    if (linked?.purpose === 'linked_activation') next.activeSideKey = linked.sideKey;
     next.log.at(-1).events.push(event);
     return { ...result, state: next, events: [...result.events, event] };
   }
@@ -3579,7 +3590,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     overwatch?.assertContinuation(state, action);
     const roundEndOwned = action.sourceRuntimeKind === 'holo_round_end'
       && (holoRoundEnd?.pending(state) || holoRoundEnd?.canStart(state));
-    if (!roundEndOwned) summonedActions?.assertAction(state, action);
+    const linkedWallDamage = ['hits', 'hits_choice'].includes(action.sourceRuntimeKind) && linkedFireWallDamageChild(state);
+    if (!roundEndOwned && !linkedWallDamage) summonedActions?.assertAction(state, action);
     assertRoundEndReactionParent(state);
     if (action.deferredTokenDisplacements) {
       if (!fireWallCloseRanksDisplacement || !action.fireWallThreat
@@ -3686,7 +3698,11 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     const completed = hiddenLossReactions ? hiddenLossReactions.afterTransition(state, projected, action) : projected;
     const advanced = cleanupContinuation ? cleanupContinuation.afterTransition(completed) : completed;
     const completedTransition = rangedDeclaration ? rangedDeclaration.afterTransition(advanced,{sealedFrame,priorState:state}) : advanced;
-    const summoned = summonedActions ? summonedActions.afterTransition(state, completedTransition) : completedTransition;
+    const wallChild = linkedFireWallDamageChild(state);
+    const destroyedChildId = wallChild && completedTransition.events.some(event => event.type === 'automatic_hits_complete'
+      && event.sourcePlanHash === state.pendingOfficialAutomaticHits.sourcePlanHash)
+      && completedTransition.state.pieces.some(piece => piece.id === wallChild && piece.isDestroyed) ? wallChild : undefined;
+    const summoned = summonedActions ? summonedActions.afterTransition(state, completedTransition, { destroyedChildId }) : completedTransition;
     const refreshed = cardRefresh ? cardRefresh.afterTransition(summoned, state) : summoned;
     const watched = overwatch ? overwatch.afterTransition(state, refreshed, action) : refreshed;
     const bombardCompleted = bombardReplacement ? bombardReplacement.afterTransition(watched, state) : watched;

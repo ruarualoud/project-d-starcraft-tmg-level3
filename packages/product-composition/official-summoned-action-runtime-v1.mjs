@@ -170,7 +170,7 @@ export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatia
       || parent?.purpose === 'linked_activation' && !parent.childPieceIds.includes(action.pieceId)
       || !parent && blocked(state, action.pieceId)) fail('SUMMONED_ACTION_CONTINUATION_REQUIRED');
   }
-  function afterTransition(before, transition) {
+  function afterTransition(before, transition, { destroyedChildId } = {}) {
     const next = clone(transition.state);
     const events = [...transition.events];
     const previous = pending(before);
@@ -192,7 +192,7 @@ export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatia
     } else if (previous?.purpose === 'linked_activation') {
       const finished = events.filter(row => row.type === 'unit_activation_finished'
         || (continueLinkedScarabResolution && row.type === 'scarab_detonation_source_removed')).map(row => row.pieceId);
-      const remaining = previous.childPieceIds.filter(id => !finished.includes(id));
+      const remaining = previous.childPieceIds.filter(id => !finished.includes(id) && id !== destroyedChildId);
       if (remaining.length) {
         next[pendingKey] = seal({ ...withoutHash(previous), childPieceIds: remaining }, 'parentHash');
         if (!next.pendingOfficialReactionWindow) next.activeSideKey = previous.sideKey;
