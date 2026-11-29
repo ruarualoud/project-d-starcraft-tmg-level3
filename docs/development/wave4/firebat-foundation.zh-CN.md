@@ -181,6 +181,8 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 满额 2000 分工程房 v22 从军表中实际购买的 Corpser 绑定该入口。生命周期版本 2.29.0 共八条来源路由，含 Cocoon、Reaver 和炮塔。服务默认切回 v19 后，来宾仍用冻结的 v22 Builder 导表，双方各花满 2000 矿并冷恢复原房。[v22 建房与回读](evidence/pvp-roachling-full-budget-standard-release-selection-web.public.json)
 
+500 分 v22 房由 Firebat 对 Corpser、Zergling 和 Defiler，双方各花满 500 矿。Corpser 席用 Zerg Swarm 与 Hatchery 提供 Biomass。该房按所选 Skirmish Hold Position 来源绑定任务 Supply，通过跨默认版本导表和双席冷恢复。Cocoon 在满额 2000 分组合中验收。[v22 500 分建房回执](evidence/pvp-roachling-skirmish-release-selection-web.public.json)
+
 v22 的 Builder 在 500／2000 分配置逐 ID 比对 21 条媒体来源。桌面验证 Firebat 商品照可打开，手机验证感染步兵与 Slayer 的来源提示。共 21 个正式卡图待补，其中 Firebat 已有核实商品照。[v22 Builder 媒体](evidence/pvp-builder-media-web-v22.public.json)
 
 ## 远程与近战的逐模型模板覆盖

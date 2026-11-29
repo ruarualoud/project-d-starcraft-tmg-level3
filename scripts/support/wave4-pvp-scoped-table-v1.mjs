@@ -326,7 +326,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     ...(directed&&slayer?{officialSlayerDirectedActionsPolicy:slayerPolicy}:{}),
     ...(hasWave4ReserveAuraScope(abilityScope)?{officialSpatialAuraScope:'battlefield_only_v1'}:{}),
     ...(detonation?{officialFaqReactionPolicy:structuredClone(OFFICIAL_FAQ_REACTION_POLICY_V13)}:{}),
-    ...(scarabScope?{officialMissionSupplyProfile:createOfficialMissionSupplyProfileV2({
+    ...(scarabScope||roachling?{officialMissionSupplyProfile:createOfficialMissionSupplyProfileV2({
       context:inputs.context,missionRecordKey:opening.mission.recordKey,
     })}:{}),
     officialModelGapTransitPolicy:OFFICIAL_PHYSICAL_GAP_TRANSIT_POLICY_V13});

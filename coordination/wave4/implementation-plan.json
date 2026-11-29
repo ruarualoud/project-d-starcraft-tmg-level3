@@ -397,6 +397,11 @@
           "standardRoom": "product-wave4-pvp-f4b90cde-ae86-4960-b6e6-de89192967bc",
           "standardGuestPinnedBuilderAndColdRecoveryVerified": true,
           "standardWebEvidenceRef": "docs/development/wave4/evidence/pvp-roachling-full-budget-standard-release-selection-web.public.json",
+          "skirmishMineralSpentBySide": { "player1": 500, "player2": 500 },
+          "skirmishRoom": "product-wave4-pvp-2d1c5775-439f-4a08-9a77-2f67470ec6b2",
+          "skirmishMissionSupplyRecordKey": "faction_cards:mission_hold_position__skirmish_",
+          "skirmishGuestPinnedBuilderAndColdRecoveryVerified": true,
+          "skirmishWebEvidenceRef": "docs/development/wave4/evidence/pvp-roachling-skirmish-release-selection-web.public.json",
           "builderMediaEvidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web-v22.public.json",
           "fullMatchAdmission": false
         }

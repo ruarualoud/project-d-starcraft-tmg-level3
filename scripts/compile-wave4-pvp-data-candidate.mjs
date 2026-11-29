@@ -153,6 +153,14 @@ export function createWave4PvpCocoonSkirmishRosters(){
   ];
 }
 
+export function createWave4PvpRoachlingSkirmishRosters(){
+  const [firebat]=createWave4PvpCocoonSkirmishRosters();
+  return [firebat,roster('player2','Skirmish',500,'zerg_swarm',
+    ['accelerating_creep','hatchery'],[
+      unit('corpser','corpser__roach_'),unit('zergling','zergling'),unit('defiler','defiler'),
+    ])];
+}
+
 export function createWave4PvpCocoonStandardRosters(){
   return [
     roster('player1','Standard',2000,'nerazim',['gateway','robotics_support_bay','nexus','warp_gate','templar_archives'],[
