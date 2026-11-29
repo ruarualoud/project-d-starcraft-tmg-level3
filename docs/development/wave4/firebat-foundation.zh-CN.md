@@ -193,6 +193,8 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 v22 的 Builder 在 500／2000 分配置逐 ID 比对 21 条媒体来源。桌面验证 Firebat 商品照可打开，手机验证感染步兵与 Slayer 的来源提示。共 21 个正式卡图待补，其中 Firebat 已有核实商品照。[v22 Builder 媒体](evidence/pvp-builder-media-web-v22.public.json)
 
+另建的 v22 500 分媒体工程房经双席导表、实际部署和手机席召唤六签。1280 px 桌面和 390 px 手机均按房间冻结的发布 ID 与数据哈希读取媒体，11 条新增单位媒体状态与 v22 Builder 一致。两席加载 Firebat 商品照，验证 Corpser 和三只已生成的 Roachling 引用各自棋盘图并共用 Roach 通讯头像。两席还实际播放 Roachling 的选中语音，并播放、循环配置和暂停用户本地选择的 BGM。查看和播放前后均保留同一第 6 签状态，两席重放一致。[媒体专项六签开局](evidence/pvp-engineering-web-roachling-media-opening-skirmish.public.json) · [v22 战桌媒体回执](evidence/pvp-battlefield-media-web-v22.public.json)
+
 ## 远程与近战的逐模型模板覆盖
 
 原生工程查询 `firebat_flamer_coverage` 复用当前合法攻击的资格。在突击阶段，Supply 2 的 Fire it Up 从六个可攻击模型中选出两个，分别计算主目标及友军溅射，另外四个仍使用数值武器。在近战阶段，已购买 Need A Light? 的模型组从两个实际 Fight 贡献模型中选出一个，另一个仍使用数值武器。两个房均拒绝重复和外部模型，主目标按受影响模型计原始攻击骰和固定 Surge，溅射按单位建批且无 Surge 或射速修正。重载房间后查询回执一致，签名状态保持原修订。

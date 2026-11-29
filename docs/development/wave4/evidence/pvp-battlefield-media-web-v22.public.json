@@ -1,0 +1,65 @@
+{
+  "schema": "starcraft_tmg_wave4_battlefield_media_web_v1",
+  "status": "passed_engineering_battlefield_media",
+  "directoryRef": "build/wave4-web/roachling-media-kA2VGF",
+  "roomId": "product-wave4-pvp-0c27add7-c70f-4a51-bd4d-2ef1d2b34cca",
+  "signedActions": 6,
+  "stateHash": "7ea6ca63052e34f39ed61151dbea8e1af24f64f93492a402a1aee0e048ebf59a",
+  "views": [
+    {
+      "seatKey": "player1",
+      "viewportWidth": 1280,
+      "firebatPhotoLoaded": true,
+      "inheritedUnitMedia": [
+        {
+          "recordKey": "army_units:corpser__roach_",
+          "boardIdentityPath": "/assets/client/battlefield/wave3/units/corpser__roach_.webp",
+          "models": 1,
+          "communicationChannel": "roach"
+        },
+        {
+          "recordKey": "army_units:roachling",
+          "boardIdentityPath": "/assets/client/battlefield/wave3/units/roachling.webp",
+          "models": 3,
+          "communicationChannel": "roach"
+        }
+      ],
+      "selectionVoicePlayed": true,
+      "localBgmLoopAndPauseVerified": true,
+      "stateHashUnchanged": true,
+      "replayMatchesCurrent": true
+    },
+    {
+      "seatKey": "player2",
+      "viewportWidth": 390,
+      "firebatPhotoLoaded": true,
+      "inheritedUnitMedia": [
+        {
+          "recordKey": "army_units:corpser__roach_",
+          "boardIdentityPath": "/assets/client/battlefield/wave3/units/corpser__roach_.webp",
+          "models": 1,
+          "communicationChannel": "roach"
+        },
+        {
+          "recordKey": "army_units:roachling",
+          "boardIdentityPath": "/assets/client/battlefield/wave3/units/roachling.webp",
+          "models": 3,
+          "communicationChannel": "roach"
+        }
+      ],
+      "selectionVoicePlayed": true,
+      "localBgmLoopAndPauseVerified": true,
+      "stateHashUnchanged": true,
+      "replayMatchesCurrent": true
+    }
+  ],
+  "abilityScope": "scoped_native_abilities_v22",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "summonedPieceId": "summoned:1:roachling",
+  "builderUnitMediaStatusMatched": true,
+  "newUnitMediaSources": 11,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}
