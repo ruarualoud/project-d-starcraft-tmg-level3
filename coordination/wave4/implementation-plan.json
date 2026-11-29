@@ -470,6 +470,11 @@
             "revision": 97,
             "armourChoiceOwner": "player2",
             "linkedSurvivalAndDestructionVerified": true,
+            "webSignedSettlementRevision": 101,
+            "webSignedHandoffRevision": 102,
+            "webSignedDamage": 5,
+            "webSignedCasualties": 2,
+            "webSignedSupplyLost": 0,
             "newGameAtoms": 0,
             "evidenceRef": "docs/development/wave4/evidence/fire-wall-linked-summon.public.json"
           },

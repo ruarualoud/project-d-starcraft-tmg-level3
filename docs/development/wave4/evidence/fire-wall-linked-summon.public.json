@@ -17,5 +17,25 @@
   "descriptorUnchanged": true,
   "newSignedActions": 0,
   "newGameAtoms": 0,
-  "fullMatchAdmission": false
+  "fullMatchAdmission": false,
+  "webSignedContinuation": {
+    "startRevision": 97,
+    "preparationRevision": 98,
+    "armourRollRevision": 99,
+    "evadeAndCasualtyOfferRevision": 100,
+    "settlementRevision": 101,
+    "settlementStateHash": "856d4fa597036618c59f7e7d1314b5d833fda919ca6cb2306d74111926e4b5de",
+    "ownerSeat": "player2",
+    "damage": 5,
+    "casualtyModelIds": [
+      "summoned:1:roachling-model-1",
+      "summoned:1:roachling-model-3"
+    ],
+    "supplyLost": 0,
+    "signedArmourDiceReused": true,
+    "closedLinkedActivation": true,
+    "handoffSeat": "player1",
+    "handoffRevision": 102,
+    "continuousStateHashesVerified": true
+  }
 }

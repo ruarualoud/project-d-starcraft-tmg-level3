@@ -195,6 +195,8 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 同一原房第四轮第 97 签，联动激活中的 Roachling 移动触发火墙。签名回归复现了联动筛选按来源单位过滤掉护甲准备动作的问题。规则器现在用火墙签名和受影响的联动子单位共同验证伤害续接，护甲准备归 Roachling 席。存活时接续移动，仍可结束激活。全灭时结清子单位激活并清除联动。两条原生对照从同一签名棋面以固定攻防结果验证，各结算一次、Supply 下降 0，原房描述符一致。新增规则原子 0。[联动移动火墙回归](evidence/fire-wall-linked-summon.public.json)
 
+修复后同一原房由玩家二续签第 98–101 签。第 101 签沿用第 99 签原护甲骰，经玩家二选择移除剩余两只 Roachling，结算 5 点伤害、Supply 下降 0，联动激活结束一次。第 102 签玩家一实际获得行动权并选择 Pass。两席签名和状态哈希由原第 97 签连续核对。[原房续签回执](evidence/fire-wall-linked-summon.public.json)
+
 v22 的 Builder 在 500／2000 分配置逐 ID 比对 21 条媒体来源。桌面验证 Firebat 商品照可打开，手机验证感染步兵与 Slayer 的来源提示。共 21 个正式卡图待补，其中 Firebat 已有核实商品照。[v22 Builder 媒体](evidence/pvp-builder-media-web-v22.public.json)
 
 另建的 v22 500 分媒体工程房经双席导表、实际部署和手机席召唤六签。1280 px 桌面和 390 px 手机均按房间冻结的发布 ID 与数据哈希读取媒体，11 条新增单位媒体状态与 v22 Builder 一致。两席加载 Firebat 商品照，验证 Corpser 和三只已生成的 Roachling 引用各自棋盘图并共用 Roach 通讯头像。两席还实际播放 Roachling 的选中语音，并播放、循环配置和暂停用户本地选择的 BGM。查看和播放前后均保留同一第 6 签状态，两席重放一致。[媒体专项六签开局](evidence/pvp-engineering-web-roachling-media-opening-skirmish.public.json) · [v22 战桌媒体回执](evidence/pvp-battlefield-media-web-v22.public.json)
