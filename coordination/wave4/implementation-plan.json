@@ -980,6 +980,28 @@
             }
           ],
           "fullMatchAdmission": false
+        },
+        "fullBudgetStandardCombat": {
+          "abilityScope": "scoped_native_abilities_v17",
+          "roomId": "product-wave4-pvp-af199289-9821-43d2-857c-444bad57f0bd",
+          "revision": 21,
+          "tankAttackRevision": 21,
+          "slayerAttackRevision": 16,
+          "bioKillSwitchRevision": 18,
+          "budgetBySide": {
+            "player1": {
+              "mineralSpent": 2000,
+              "mineralUnspent": 0,
+              "vespeneSpent": 185
+            },
+            "player2": {
+              "mineralSpent": 2000,
+              "mineralUnspent": 0,
+              "vespeneSpent": 200
+            }
+          },
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-combat-standard.public.json",
+          "fullMatchAdmission": false
         }
       }
     }
