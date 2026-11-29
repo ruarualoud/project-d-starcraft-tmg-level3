@@ -349,7 +349,22 @@
       "fullMatchAdmission": false,
       "roomId": "product-wave4-pvp-a650819a-fe94-468b-b4ec-113162eb45a2",
       "bothSeatsColdRecovered": true,
-      "defaultAfterRestart": "scoped_native_abilities_v17"
+      "defaultAfterRestart": "scoped_native_abilities_v17",
+      "nativeGroundArmourSettlement": {
+        "definitionId": "card:forge/ground-armor-any@2",
+        "ordinaryWeapon": "Quad K12",
+        "ordinaryReactionRevision": 8,
+        "ordinarySettlementRevision": 11,
+        "armourDiceConvertedByTough": 1,
+        "instantWeapon": "Perdition Flamethrower",
+        "instantSettlementRevision": 6,
+        "instantEnemyReactionSuppressed": true,
+        "readOnlyColdReplay": true,
+        "evidenceRefs": [
+          "docs/development/wave4/evidence/pvp-timing-native.public.json",
+          "docs/development/wave4/evidence/pvp-timing-native-instant-control.public.json"
+        ]
+      }
     }
   },
   "webTimingGate": {
