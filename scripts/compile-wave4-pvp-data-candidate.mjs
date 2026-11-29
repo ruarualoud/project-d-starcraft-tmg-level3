@@ -12,6 +12,8 @@ import {compileOfficialAbilityIdentityCatalogueV2} from '../packages/source-data
 import {reviewOfficialTalDarimThresholdIdentityV1} from '../packages/source-data/official-tal-darim-threshold-source-v1.mjs';
 import {getOfficialReleaseModelBaseGeometryBundleV2} from '../packages/source-data/official-model-base-geometry-data-bundle-v1.mjs';
 import {createOfficialArmyBuilderQueryPortV1} from '../packages/roster-strategist/army-builder-query-port-v1.mjs';
+import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
+import {verifyOfficialBlastTemplateGeometryAssetV1} from '../packages/product-composition/official-blast-template-coverage-runtime-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 
 export const WAVE4_PVP_DATA_CANDIDATE_DIRECTORY='build/wave4-web/pvp-data-candidate-v1';
@@ -24,6 +26,20 @@ export async function compileWave4PvpDataCandidate(root){
   const {dataset,snapshot,read}=inputs;
   const registry=reviewOfficialTalDarimThresholdIdentityV1(inputs);
   const historical=await read('content/source-releases/wave4-20261127/compatibility/wave3-dataset.json');
+  const blastTemplate=await read('content/source-releases/wave3-20261113-blast-template-v1.json');
+  verifyOfficialBlastTemplateGeometryAssetV1(blastTemplate,{
+    sourceSnapshotHash:historical.sourceSnapshotHash,normalizedDatasetHash:historical.datasetHash,
+  });
+  for(const key of [blastTemplate.scope.recordKey,'rules_sections:iuUyObNTQ2M8xK4IUqzC']){
+    const previousRecord=historical.recordsByKey[key],currentRecord=dataset.recordsByKey[key];
+    assert.ok(previousRecord&&currentRecord,'WAVE4_BLAST_TEMPLATE_RECORD_MISSING:'+key);
+    assert.equal(currentRecord.sourceRecordHash,previousRecord.sourceRecordHash,'WAVE4_BLAST_TEMPLATE_SOURCE_CHANGED:'+key);
+    assert.equal(currentRecord.payloadHash,previousRecord.payloadHash,'WAVE4_BLAST_TEMPLATE_RULE_CHANGED:'+key);
+  }
+  const {assetHash,...historicalTemplateBody}=blastTemplate;
+  const blastTemplateBody={...historicalTemplateBody,
+    sourceSnapshotHash:dataset.sourceSnapshotHash,normalizedDatasetHash:dataset.datasetHash};
+  const pvpBlastTemplateGeometryAsset={...blastTemplateBody,assetHash:hash(blastTemplateBody)};
   const identities=compileOfficialAbilityIdentityCatalogueV2({dataset,registry,historicalDatasets:[historical]});
   const previous=inputs.context.manifest;
   const revision=await read(previous.source.sourceRevisionRef);
@@ -51,7 +67,7 @@ export async function compileWave4PvpDataCandidate(root){
     ref:directory+'/'+name+'.json',version:'2.0.0',integrity:{field:'bundleHash',value:artifacts[name].bundleHash},
   }]));
   context.manifest=manifestFor({...components,...rebuiltComponents});
-  return {...inputs,historicalDataset:historical,registry,identities,artifacts,context,fullMatchAdmission:false};
+  return {...inputs,historicalDataset:historical,registry,identities,artifacts,context,pvpBlastTemplateGeometryAsset,fullMatchAdmission:false};
 }
 
 const unit=(unitInstanceId,key,compositionKind='small',upgradeNames=[])=>({
@@ -62,7 +78,7 @@ function roster(sideKey,scaleId,mineralBudget,faction,cards,units){
     tacticalCardRecordKeys:cards.map(card=>'tactical_cards:'+card),units};
 }
 
-export function createWave4PvpRosterCandidates({firebatFlamerUpgrade=false}={}){
+export function createWave4PvpRosterCandidates({firebatFlamerUpgrade=false,siegeTemplateDemo=false}={}){
   return [
     roster('player1','Skirmish',500,'tal_darim',['forge'],[unit('slayer','slayer__stalker_','large'),
       unit('zealot','zealot','small',['My Life for Aiur','Leg Enhancements','We Stand as One'])]),
@@ -71,10 +87,14 @@ export function createWave4PvpRosterCandidates({firebatFlamerUpgrade=false}={}){
         ?[unit('firebat','firebat','small',['Need A Light?']),unit('firebat-support','firebat')]
         :[unit('firebat','firebat'),unit('marine','marine','small',['Grenades - Frag'])]),
       unit('marauder','marauder')]),
-    roster('player1','Standard',2000,'nerazim',['gateway','robotics_support_bay'],
+    siegeTemplateDemo?roster('player1','Standard',2000,'terran_armed_forces',['armory'],[
+      unit('siege','siege_tank','small',['Mode Transformation','Shaped Blast','Smart Shells']),
+      unit('firebat','firebat','small',['Need A Light?']),
+    ]):roster('player1','Standard',2000,'nerazim',['gateway','robotics_support_bay'],
       [unit('reaver','reaver','small',['Solarite Scarab','Phasing Scarab']),unit('zealot','zealot')]),
     roster('player2','Standard',2000,'stukov_s_forces',['infested_barracks','infested_command_center','healing_pathogen'],
-      [unit('infested_marine','infested_marine'),unit('goliath','goliath')]),
+      [unit('infested_marine','infested_marine'),unit('goliath','goliath'),
+        ...(siegeTemplateDemo?[unit('infested_trooper','infested_trooper')]:[])]),
   ];
 }
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {prepareOfficialCurrentProductFirstRoundV1} from '../../packages/product-composition/official-first-round-setup-v1.mjs';
 import {createOfficialReleaseRosterStateV2} from '../../packages/product-composition/official-release-roster-state-v2.mjs';
 import {OFFICIAL_PHYSICAL_GAP_TRANSIT_POLICY_V13} from '../../packages/rule-atoms/official-movement-clearance-contract-v13.mjs';
+import {OFFICIAL_TEMPLATE_ADAPTIVE_BATCH_ORDER_POLICY_V13} from '../../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
 import {OFFICIAL_PROXY_PYLON_DEFINITION_ID} from '../../packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs';
 import {OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS,OFFICIAL_FIREBAT_STIMPACK_ID} from '../../packages/source-data/official-firebat-source-v1.mjs';
 import {OFFICIAL_REAVER_SUMMON_IDS} from '../../packages/source-data/official-reaver-summon-source-v1.mjs';
@@ -20,10 +21,17 @@ export const WAVE4_TERRAIN_ABILITY_SCOPE='scoped_native_abilities_v5';
 export const WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE='scoped_native_abilities_v6';
 export const WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE='scoped_native_abilities_v7';
 export const WAVE4_FIREBAT_ABILITY_SCOPE='scoped_native_abilities_v8';
+export const WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE='scoped_native_abilities_v9';
 export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,
+  WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
 ].includes(scope);
+const siegeDefinitionIds=['large-any-phase','heavy-plating-any-phase','mode-transformation-movement-phase',
+  'coordinated-strike-movement-phase','indomitable-assault-phase','point-blank-assault-phase',
+  'aftershock-rounds-assault-phase'].map(name=>'unit:siege_tank/'+name+'@1');
+const siegeReactionIds=['shaped-blast','smart-shells'].map(name=>'unit:siege_tank/'+name+'-assault-phase@1');
+const siegeWeaponIds=['twin-cannon','shock-cannon'].map(name=>'unit:siege_tank/'+name+'-assault-phase@1');
 const scarabTriggerIds=['scarab','solarite_scarab','phasing_scarab'].flatMap(name=>
   ['proximity-detonation','explosive-charge'].map(trigger=>'unit:'+name+'/'+trigger+'-assault-phase@1'));
 const scarabWeaponIds=['unit:scarab/scarab-detonation-combat-phase@1',
@@ -35,7 +43,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const directed=hasWave4DirectedAbilityScope(abilityScope);
   assert.ok(abilityScope===undefined||abilityScope===WAVE4_VERIFIED_ABILITY_SCOPE||directed);
   const expanded=Boolean(abilityScope);
-  const flamer=abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
+  const siege=abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE;
+  const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
   const slayerPolicy=flamer||abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
     :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
     :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
@@ -43,21 +52,25 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const characteristicDefinitionIds=skirmish?['unit:slayer__stalker_/squadron-any-phase@1',OFFICIAL_FIREBAT_STIMPACK_ID]
     :['unit:reaver/large-any-phase@1','unit:reaver/indomitable-assault-phase@1'];
   if(flamer&&!skirmish)characteristicDefinitionIds.push(OFFICIAL_FIREBAT_STIMPACK_ID);
+  if(siege)characteristicDefinitionIds.push(...siegeDefinitionIds);
   if(expanded)characteristicDefinitionIds.push(...(skirmish?[OFFICIAL_BLOODSHARD_BLINK_ID]:scarabTriggerIds));
   const sets=skirmish?{
     unitLifecycleDefinitionIds:[OFFICIAL_PROXY_PYLON_DEFINITION_ID],structureDefinitionIds:['unit:tal_darim_pylon/structure-any-phase@1'],
     relocationDefinitionIds:['unit:slayer__stalker_/blink-movement-phase@1',...(directed?['card:warp_prism/phase-any@1']:[])],
     ...(expanded?{reactionDefinitionIds:[OFFICIAL_SEEK_BLOODSHED_ID]}:{}),
   }:expanded?{unitLifecycleDefinitionIds:OFFICIAL_REAVER_SUMMON_IDS,unitRoundEndDefinitionIds:OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS}:{};
+  if(siege)sets.reactionDefinitionIds=[...(sets.reactionDefinitionIds||[]),...siegeReactionIds];
   const dependencies=expanded&&!skirmish?['unit:reaver/limited-artificial-intelligence-any-phase@1',...scarabWeaponIds]:[];
   const sourceDefinitionIds=[...characteristicDefinitionIds,...Object.values(sets).flat(),...dependencies,
-    ...(flamer?OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS:[])];
+    ...(flamer?OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS:[]),...(siege?siegeWeaponIds:[])];
   if(flamer){
     const holds=new Set(inputs.inventory.definitions.filter(row=>row.sourceHolds.length).map(row=>row.definitionId));
     assert.ok(sourceDefinitionIds.every(id=>!holds.has(id)),'WAVE4_SCOPED_TABLE_SOURCE_HELD');
   }
   const scoped=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds,characteristicDefinitionIds,...sets,
     candidatesBySide:Object.fromEntries(candidates.map(candidate=>[candidate.sideKey,candidate])),
+    ...(siege?{blastTemplateGeometryAsset:inputs.pvpBlastTemplateGeometryAsset,includeTemplateBatchOrder:true,
+      templateBatchOrderPolicy:OFFICIAL_TEMPLATE_ADAPTIVE_BATCH_ORDER_POLICY_V13,includeIndomitableTemplateBatches:true}:{}),
     includeMelee:true,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true});
   const roster=state=>state.pieces.map(({id,sideKey,officialUnitRecordKey,selectedUpgradeNames,models})=>({
     id,sideKey,officialUnitRecordKey,selectedUpgradeNames:[...selectedUpgradeNames].sort(),
@@ -74,9 +87,11 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     roundDefinitionIds:sourceDefinitionIds,runtimeOptions:{includeRanged:true,includeMelee:true,includeArmourChoices:true,
       includePrecisionChoices:true,includeReleasePhaseControl:true,
       ...(flamer?{includeFirebatFlamerAttack:true,includeFirebatFlamerFight:true}:{}),
+      ...(siege?{includeTemplateAttacks:true,includeTemplateBatchOrder:true}:{}),
       ...(directed&&!skirmish?{includeScarabLinkedDefender:true}:{})},
     scenario:{kind:'wave4_pvp_scoped_factory_opening',scale:opening.engagementScale,
       ...(flamer?{firebatTemplateEngineeringMillimetres:[190,60]}:{}),
+      ...(siege?{shockCannonTemplateDiameterMillimetres:inputs.pvpBlastTemplateGeometryAsset.geometry.diameterMm}:{}),
       ...(expanded?{abilityScope}:{}),fullMatchAdmission:false}};
 }
 

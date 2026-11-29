@@ -214,7 +214,14 @@
         "docs/development/wave4/evidence/firebat-flamer-melee-web.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json"
       ],
-      "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit."
+      "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit.",
+      "engineeringSiegeTemplate": {
+        "abilityScope": "scoped_native_abilities_v9",
+        "newGameAtoms": 0,
+        "existingConsumer": "createOfficialBlastTemplateAttackRuntimeV1",
+        "webRoomEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-web-room.public.json",
+        "status": "web_room_binding_verified"
+      }
     },
     {
       "id": "T28-W4-03",
@@ -240,7 +247,8 @@
         "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json",
         "docs/development/wave4/evidence/pvp-builder-media-web.public.json",
         "docs/development/wave4/evidence/pvp-battlefield-media-web.public.json",
-        "docs/development/wave4/evidence/pvp-release-selection-web.public.json"
+        "docs/development/wave4/evidence/pvp-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-siege-template-web-room.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"

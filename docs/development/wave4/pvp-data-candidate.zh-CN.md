@@ -96,3 +96,9 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 ### 建军与建房的发布选择
 
 500 分工程准备房创建时固定候选发布和 v8 规则配置。桌面端从 Builder 导出含发布、来源哈希和规模标记的军表并回读，核对单位、升级、卡组、任务和部署。手机席使用旧格式导表，另验证错误规模标记会被拒绝。服务以 v7 默认配置重启后，原准备房仍以 v8 建房。再次重启后，桌面与 390 px 浏览器各自恢复，发布、地图种子和状态哈希一致。[发布选择回执](evidence/pvp-release-selection-web.public.json)
+
+### Siege Tank 模板接线
+
+使用 `--siege-template-abilities` 创建 v9 工程房。冻结 Siege Tank 单位及模板规则记录的来源哈希和内容哈希均与 Wave3 一致，沿用已确认的 Ø127 mm 圆形 BT。实际消费者为 `createOfficialBlastTemplateCoverageRuntimeV1` 和 `createOfficialBlastTemplateAttackRuntimeV1`，武器批次复用原生远程攻击骰、护甲、闪避、伤亡与 Supply。Mode Transformation 和声明升级分别经已有码面特征和声明反应消费者。新增原子 0。
+
+2000 分房的 Builder 导入购买 Mode Transformation、Shaped Blast 和 Smart Shells 的 Siege Tank，并完成军表导出回读、建房与桌面／390 px 双席冷恢复。该房同时有 Shock Cannon 的声明、批次和伤亡后继，以及 Firebat 两条模板攻击执行器。[2000 分 Web 建房回执](evidence/pvp-siege-template-web-room.public.json)
