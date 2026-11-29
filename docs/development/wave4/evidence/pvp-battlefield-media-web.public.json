@@ -1,0 +1,31 @@
+{
+  "schema": "starcraft_tmg_wave4_battlefield_media_web_v1",
+  "status": "passed_engineering_battlefield_media",
+  "directoryRef": "build/wave4-web/media-review/export-3UqWpv/battlefield-serve-nm2sXH",
+  "roomId": "product-wave4-pvp-c32c5b84-9560-4d3b-987f-e272c859b5fd",
+  "signedActions": 5,
+  "stateHash": "532e145e295955b53c6d9cdfde2e902cf48b3287c3262861f4d22c8b8e1ef803",
+  "views": [
+    {
+      "seatKey": "player1",
+      "viewportWidth": 1280,
+      "firebatPhotoLoaded": true,
+      "slayerSourceLabelVisible": true,
+      "stateHashUnchanged": true,
+      "replayMatchesCurrent": true
+    },
+    {
+      "seatKey": "player2",
+      "viewportWidth": 390,
+      "firebatPhotoLoaded": true,
+      "slayerSourceLabelVisible": true,
+      "stateHashUnchanged": true,
+      "replayMatchesCurrent": true
+    }
+  ],
+  "newUnitMediaSources": 11,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

@@ -89,4 +89,6 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 
 工程大厅的 Builder 以同一冻结发布比较 Wave3 与 Wave4 的记录。获准的 21 个新增单位和卡牌在冻结数据中缺少官方卡图，界面逐条显示来源状态。Firebat 可展开已审查的 Archon 商品照，工程服务只提供与冻结 SHA-256 一致的图像。照片标为官方商品照，卡图仍标为未提供。[Firebat 冻结来源](../../../content/source-releases/wave4-20261127/firebat-product-20261128/unit-base-source.json)
 
-离线构建的桌面 Web 实际展开 Firebat 图像并核对本地字节。390 px Web 实际查看 Infested Marine、Stukov’s Forces 和 Healing Pathogen 的卡图来源提示。此回执覆盖工程 Builder 的媒体，正式发布选择与战场媒体仍需整版验收。[媒体 Web 回执](evidence/pvp-builder-media-web.public.json)
+离线构建的桌面 Web 实际展开 Firebat 图像并核对本地字节。390 px Web 实际查看 Infested Marine、Stukov’s Forces 和 Healing Pathogen 的卡图来源提示。[Builder 媒体 Web 回执](evidence/pvp-builder-media-web.public.json)
+
+战场选中单位面板按签名房间固定的 release ID 和标准化数据哈希读取同一来源。工程房提供 11 个新增单位的媒体状态。数据哈希不匹配时查询拒绝。新建 v8 500 分工程房经真实导表、部署和五签开局，1280 px 和 390 px 两个席位各自恢复后均可查看 Firebat 商品照与 Slayer 的卡图来源提示。查看前后的修订与签名状态哈希一致，两席重放匹配。正式发布选择与 v8 整局验收仍在推进。[战场媒体 Web 回执](evidence/pvp-battlefield-media-web.public.json)

@@ -53,6 +53,8 @@ for(const [records,prefix] of [[catalog.units,'army_units'],[catalog.cards,'tact
     }:{status:'source_unavailable'};
   }
 }
+const roomUnitMedia=Object.fromEntries(catalog.units.filter(row=>row.releaseMedia)
+  .map(row=>['army_units:'+row.id,row.releaseMedia]));
 catalog.source.recordCounts={units:catalog.units.length,cards:catalog.cards.length,gameCards:catalog.gameCards.length};
 const {eligibilityMatrix}=armyBuilder.armyResourceBudgetDataBundle.factionArmyEligibilityDataBundle;
 catalog.eligibleUnitIdsByFactionCard=Object.fromEntries(catalog.cards.filter(row=>row.isFactionCard).map(card=>[
@@ -133,6 +135,13 @@ const server=await createRosterWorkspaceServerV1({root,webRoot,dataDirectory:dir
   liveEnabled:false,port:process.argv.includes('--ephemeral-port')?0:5484,
   async productHandler(request){
     const {pathname,method}=request;
+    if(pathname==='/starcraft-tmg-level3/media/v1/release-units'&&method==='GET'){
+      const releaseId=request.query.get('releaseId'),datasetHash=request.query.get('datasetHash');
+      if(releaseId!==context.manifest.releaseId||datasetHash!==officialDatasetHash){
+        return json({ok:false,reason:'WAVE4_MEDIA_RELEASE_MISMATCH'},404);
+      }
+      return json({ok:true,releaseId,datasetHash,units:roomUnitMedia});
+    }
     if(pathname===firebatPhotoPath&&method==='GET')return {
       status:200,headers:{'content-type':'image/png','content-length':firebatPhoto.length,
         'cache-control':'public, max-age=31536000, immutable'},rawBody:firebatPhoto,

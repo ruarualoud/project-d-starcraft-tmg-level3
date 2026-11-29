@@ -48,6 +48,7 @@ import {
   STARCRAFT_TMG_BATTLEFIELD_MAP_SOURCE,
   mediaUri,
   randomStarcraftTmgPresentationMediaEntryV1,
+  readStarcraftTmgReleaseUnitMediaV1,
   starcraftTmgBattlefieldMapOverlaySourceV1,
   starcraftTmgBattlefieldMapSourceV2,
   starcraftTmgBattlefieldUnitMediaAssetsV1,
@@ -554,6 +555,9 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
   const { width: windowWidth } = useWindowDimensions();
   const { view, connection, dispatch } = useLevel3ClientDomain();
   const [selectedModelId, setSelectedModelId] = useState<string | null>(null);
+  const [releaseUnitMedia, setReleaseUnitMedia] = useState<{
+    key: string; units: Awaited<ReturnType<typeof readStarcraftTmgReleaseUnitMediaV1>>;
+  } | null>(null);
   const [selectedDomainId, setSelectedDomainId] = useState<string | null>(null);
   const [nativeDomainId, setNativeDomainId] = useState<string | null>(null);
   const nativePointPicker = useRef<((point: BattlefieldPointV1) => void) | null>(null);
@@ -600,6 +604,21 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     selectedModelId,
   }), [view.roomProjection, view.legalSpace, view.pendingPreview, selectedModelId]);
   const projection = view.roomProjection || {};
+  const releaseId = projection.matchBinding?.releaseBinding?.releaseId;
+  const releaseDatasetHash = projection.matchBinding?.releaseBinding?.normalizedDatasetHash;
+  const mediaBindingKey = projection.room?.roomId?.startsWith("product-wave4-pvp-")
+    && typeof releaseId === "string" && typeof releaseDatasetHash === "string"
+    ? `${releaseId}:${releaseDatasetHash}` : null;
+  useEffect(() => {
+    if (!mediaBindingKey || !connection.online) return;
+    const controller = new AbortController();
+    void readStarcraftTmgReleaseUnitMediaV1(releaseId, releaseDatasetHash, controller.signal)
+      .then(units => {
+        if (!controller.signal.aborted) setReleaseUnitMedia({ key: mediaBindingKey, units });
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [connection.online, mediaBindingKey, releaseId, releaseDatasetHash]);
   useEffect(() => {
     // A compiler-backed map can contain thousands of exact collision cells.
     // Keep its art legible at first view; the Rules terrain button still
@@ -674,6 +693,10 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
   const selectedModel = selectedModelId ? modelsById.get(selectedModelId) || null : null;
   const selectedMedia = selectedModel
     ? starcraftTmgBattlefieldUnitMediaAssetsV1(selectedModel.officialUnitRecordKey ?? selectedModel.unitId) : null;
+  const selectedReleaseMedia = mediaBindingKey && releaseUnitMedia?.key === mediaBindingKey && selectedModel?.officialUnitRecordKey
+    ? releaseUnitMedia.units[selectedModel.officialUnitRecordKey] : null;
+  const selectedProductPhoto = selectedReleaseMedia?.status === "reviewed_product_photo"
+    ? mediaUri(selectedReleaseMedia.path) : null;
   const selectedPieceId = selectedModel?.pieceId || selectedModelId;
   const selectedUnitThreat = view.battleWorkbench?.threat?.perUnit?.find((entry: any) => (
     entry.unitId === selectedPieceId
@@ -1343,8 +1366,23 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
             accessibilityLabel={`${selectedModel.label} communication portrait`}
           />
         )}
+        {selectedModel && selectedProductPhoto && (
+          <ExpoImage
+            source={{ uri: selectedProductPhoto }}
+            contentFit="contain"
+            style={styles.commPortrait}
+            accessibilityLabel={zh ? `${selectedModel.label} 官方商品照` : `${selectedModel.label} official product photo`}
+          />
+        )}
         <View style={styles.mediaCopy}>
           <Text style={styles.panelTitle}>{selectedModel?.label || (zh ? "未选择单位" : "No unit selected")}</Text>
+          {selectedReleaseMedia && (
+            <Text style={styles.metaText} testID="battlefield-release-unit-media">
+              {selectedReleaseMedia.status === "reviewed_product_photo"
+                ? (zh ? "官方商品照 · 卡图未提供" : "Official product photo · card image unavailable")
+                : (zh ? "官方卡图未提供" : "Official card image unavailable")}
+            </Text>
+          )}
           {selectedMedia?.sharedCommunication && (
             <Text style={styles.metaText}>{zh ? "共用通讯形象" : "Shared comms"} · {selectedMedia.communicationChannel?.replace(/_/g, " ")}</Text>
           )}
