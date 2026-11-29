@@ -566,7 +566,15 @@
           390
         ],
         "bothSeatsReplayMatchesCurrent": true,
-        "evidenceRef": "docs/development/wave4/evidence/pvp-battlefield-media-web.public.json"
+        "evidenceRef": "docs/development/wave4/evidence/pvp-battlefield-media-web.public.json",
+        "tacticsScope": {
+          "abilityScope": "scoped_native_abilities_v19",
+          "openingSignedActions": 6,
+          "sameReleaseAndDatasetAsRoom": true,
+          "bothSeatsReplayMatchesCurrent": true,
+          "openingEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-media-opening-skirmish.public.json",
+          "evidenceRef": "docs/development/wave4/evidence/pvp-battlefield-media-web-v19.public.json"
+        }
       },
       "engineeringReleaseSelection": {
         "status": "passed_scoped_skirmish",
