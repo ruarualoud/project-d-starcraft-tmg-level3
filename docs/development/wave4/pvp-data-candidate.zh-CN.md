@@ -15,7 +15,7 @@
 
 签名工程房由这两种开局直接生成。两房各签名 5 个动作，依次开始首轮、选择首位行动方、部署玩家一单位、结束激活、部署玩家二单位。500 分实际部署 Slayer 和 Firebat，2000 分实际部署 Reaver 和 Infested Marine。两房独立只读恢复通过。工程规则行的显式选择记录在回执。[签名部署回执](evidence/pvp-engineering-signed.public.json)
 
-仓库内运行 `node scripts/compile-wave4-pvp-data-candidate.mjs` 和 `node scripts/verify-wave4-pvp-engineering-openings.mjs` 可复核。[公开数据证据](evidence/pvp-data-candidate.public.json)
+仓库内运行 `node scripts/compile-wave4-pvp-data-candidate.mjs` 和 `node scripts/verify-wave4-pvp-engineering-openings.mjs` 可复核。编译命令带 `--creep-displacement` 时产出 v20 清单与组件，复核 115 条记录及 Ø28 mm Creep Tumor 的最终几何绑定。[v1 数据](evidence/pvp-data-candidate.public.json) · [v20 数据](evidence/pvp-data-candidate-creep.public.json)
 
 ## 工程 Web 双席
 

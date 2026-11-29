@@ -73,6 +73,8 @@ Web 专项从原生第 14 签的伤亡棋面开始。390 px 所属席提交幸�
 
 390 px 专项从原生第 14 签继续。所属席用表单提交 Close Ranks 及 Creep Tumor 标记落点。首签完成移动和标记位移，后续三签结算近战，未重复结算火墙。桌面和手机重放一致，再次只读重进新增签名 0。[火墙与标记位移 Web 回执](evidence/fire-wall-close-ranks-displacement-web.public.json)
 
+v20 统一候选从实际 Terran 与 Stukov 军表装配 Firebat、进口 Goliath、Hatchery 和 Healing Pathogen。 2000 分工程专项使用声明棋位。第 12 签触发火墙，第 15 签结清 2 点伤害，第 16 签由移动方确认 Close Ranks 和 Ø28 mm Creep Tumor 位移，第 19 签完成近战。原生冷重放逐字段一致。沿用现有火墙、位移和近战执行器，新增原子 0。[v20 实签](evidence/pvp-fire-wall-close-ranks-displacement-native.public.json)
+
 ## Set 的直接 PLACE 结算
 
 3.267.0 工程配置接入原生 relocation 的 Set 落点。火墙检验各模型落点与底座的距离。Blink 的原地到落点连线穿过火墙而落点超出 1 英寸时，原生预览没有火墙触发。实际触发后，先扣 Blink 的 PE 或耗尽 Warp Prism 的源卡，再移除火墙和结算 HITS。幸存者的落点由同一原生规则器重新校验。费用和能力使用次数只提交一次，发生阵亡时取消落点。

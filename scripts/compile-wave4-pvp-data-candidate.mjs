@@ -14,7 +14,8 @@ import {getOfficialReleaseModelBaseGeometryBundleV2} from '../packages/source-da
 import {createOfficialArmyBuilderQueryPortV1} from '../packages/roster-strategist/army-builder-query-port-v1.mjs';
 import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
 import {verifyOfficialBlastTemplateGeometryAssetV1} from '../packages/product-composition/official-blast-template-coverage-runtime-v1.mjs';
-import {createOfficialBattlefieldAssetComponentProfileV1,createOfficialBattlefieldAssetComponentProfileV2}
+import {createOfficialBattlefieldAssetComponentProfileV1,createOfficialBattlefieldAssetComponentProfileV2,
+  getOfficialReleaseBattlefieldAssetComponentProfileV2}
   from '../packages/source-data/official-battlefield-asset-component-profile-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 
@@ -140,7 +141,7 @@ export function createWave4PvpFullBudgetStandardRosters(){
   ];
 }
 
-async function verifyCandidate(root,inputs){
+async function verifyCandidate(root,inputs,{includeBattlefieldAssets=false}={}){
   const {context,artifacts,inventory,directory,read}=inputs;
   const builder=artifacts.armyBuilder;
   const recordSelection=builder.catalogueSelection;
@@ -155,6 +156,13 @@ async function verifyCandidate(root,inputs){
   assert.throws(()=>getOfficialReleaseModelBaseGeometryBundleV2({...context,allowEngineeringEstimatedGeometry:false}),
     /ENGINEERING_IMAGE_GEOMETRY_NOT_ADMITTED/);
   const geometry=getOfficialReleaseModelBaseGeometryBundleV2(context);
+  let battlefieldAssetGeometry;
+  if(includeBattlefieldAssets){
+    const profile=getOfficialReleaseBattlefieldAssetComponentProfileV2(context);
+    assert.equal(profile.componentEvidence.creep_tumor.baseDiameterMm,28);
+    battlefieldAssetGeometry={profileHash:profile.profileHash,modelBaseGeometryBundleHash:geometry.bundleHash,
+      creepTumorDiameterMillimetres:profile.componentEvidence.creep_tumor.baseDiameterMm};
+  }
   const dimensions=Object.fromEntries(['firebat','reaver','scarab','solarite_scarab','phasing_scarab','slayer__stalker_','tal_darim_pylon']
     .map(key=>[key,geometry.profiles.find(profile=>profile.recordKey==='army_units:'+key).baseWidthMillimetres]));
   assert.deepEqual(dimensions,{firebat:40,reaver:150,scarab:50,solarite_scarab:50,phasing_scarab:50,slayer__stalker_:80,tal_darim_pylon:80});
@@ -192,14 +200,17 @@ async function verifyCandidate(root,inputs){
     schema:'starcraft_tmg_wave4_pvp_data_candidate_v1',status:'passed_scoped_data',releaseId:context.manifest.releaseId,
     manifestHash:context.manifest.manifestHash,sourceRecordCount:119,selectedRecords:115,sourceHeldDefinitions:39,
     excludedHeldRecords:heldRecords,geometryDimensionsMillimetres:dimensions,generatedOnlyRecordKeys:generated,rosterChecks,
+    ...(battlefieldAssetGeometry?{battlefieldAssetGeometry}:{}),
     artifactResolverVerified:true,formalGeometryRequiresDirectAuthority:true,fullMatchAdmission:false,
     webRoomFactoryVerified:false,modelCalls:0,trainingTruth:false,
   };
-  await atomicWrite(path.join(root,'docs/development/wave4/evidence/pvp-data-candidate.public.json'),JSON.stringify(proof,null,2)+'\n');
+  const evidenceFile=includeBattlefieldAssets?'pvp-data-candidate-creep.public.json':'pvp-data-candidate.public.json';
+  await atomicWrite(path.join(root,'docs/development/wave4/evidence',evidenceFile),JSON.stringify(proof,null,2)+'\n');
   console.log(JSON.stringify({status:proof.status,releaseId:proof.releaseId,selectedRecords:proof.selectedRecords,verifiedRosters:rosterChecks.length}));
 }
 
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-  await verifyCandidate(root,await compileWave4PvpDataCandidate(root));
+  const options={includeBattlefieldAssets:process.argv.includes('--creep-displacement')};
+  await verifyCandidate(root,await compileWave4PvpDataCandidate(root,options),options);
 }

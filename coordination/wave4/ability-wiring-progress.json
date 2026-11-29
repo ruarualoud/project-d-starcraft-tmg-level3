@@ -5987,11 +5987,12 @@
         "docs/development/wave4/evidence/fire-wall-close-ranks-replan-native.public.json",
         "docs/development/wave4/evidence/fire-wall-close-ranks-replan-web.public.json",
         "docs/development/wave4/evidence/fire-wall-close-ranks-displacement-native.public.json",
-        "docs/development/wave4/evidence/fire-wall-close-ranks-displacement-web.public.json"
+        "docs/development/wave4/evidence/fire-wall-close-ranks-displacement-web.public.json",
+        "docs/development/wave4/evidence/pvp-fire-wall-close-ranks-displacement-native.public.json",
+        "docs/development/wave4/evidence/pvp-creep-displacement-release-selection-web.public.json"
       ],
       "remaining": [
         "remaining_multi_model_summon_and_morph_hosts",
-        "close_ranks_fire_wall_token_displacement_combination_room_assembly",
         "multimodel_charge_casualty_replan_and_terran_charge_combination_verification"
       ],
       "allConsumersVerified": false,
@@ -6059,6 +6060,17 @@
         "phoneViewportWidth": 390,
         "bothSeatsReplayVerified": true,
         "newSignedActionsOnReadOnlyReentry": 0
+      },
+      "closeRanksTokenDisplacementCandidateRoom": {
+        "abilityScope": "scoped_native_abilities_v20",
+        "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v2",
+        "signedActions": 19,
+        "fireWallRevision": 12,
+        "damageRevision": 15,
+        "displacementRevision": 16,
+        "fightRevision": 19,
+        "readOnlyColdReplay": true,
+        "fullMatchAdmission": false
       }
     }
   ],

@@ -13,10 +13,21 @@ import { createOfficialBattlefieldDisplacementSourceV1 } from '../packages/produ
 import { createOfficialBattlefieldDisplacementQueryPolicyV1 } from '../packages/product-composition/official-psionic-displacement-query-v1.mjs';
 import { createOfficialBattlefieldDisplacementPolicyV1 } from '../packages/product-composition/official-psionic-displacement-runtime-v1.mjs';
 import { getOfficialReleaseBattlefieldAssetComponentProfileV2 } from '../packages/source-data/official-battlefield-asset-component-profile-v1.mjs';
+import { compileWave4PvpDataCandidate } from './compile-wave4-pvp-data-candidate.mjs';
+import { createWave4PvpScopedTableV1, WAVE4_CREEP_ABILITY_SCOPE } from './support/wave4-pvp-scoped-table-v1.mjs';
+import { loadWave3HumanMatchSetupsV1, wave3HumanMapConfiguration } from '../packages/product-composition/wave3-human-match-v1.mjs';
+import { prepareOfficialStandardEngineeringOpeningV1, OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY }
+  from '../packages/product-composition/official-standard-room-factory-v1.mjs';
+import { refreshOfficialReleaseRosterDerivedStateV2 } from '../packages/product-composition/official-release-roster-state-v2.mjs';
+import { createOfficialSpecialTerrainAgreementV1 } from '../packages/rule-atoms/official-special-terrain-rules-kernel-v1.mjs';
+import { createOfficialTerrainElevationAgreementV1 } from '../packages/rule-atoms/official-elevation-effective-size-rules-kernel-v1.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const selected = process.argv.find(arg => arg.startsWith('--case='))?.slice(7);
-const inputs = await loadWave4FirebatInputs(root, selected === 'displacement' ? FIREBAT_CREEP_COMPILATION : undefined);
+const pvpCandidate = process.argv.includes('--pvp-candidate');
+assert.ok(!pvpCandidate || selected === 'displacement');
+const inputs = pvpCandidate ? await compileWave4PvpDataCandidate(root, { includeBattlefieldAssets: true })
+  : await loadWave4FirebatInputs(root, selected === 'displacement' ? FIREBAT_CREEP_COMPILATION : undefined);
 const resume = process.argv.find(arg => arg.startsWith('--resume='))?.slice(9);
 const directoryPrefix = path.join(root, 'build/wave4-web/firebat/fire-wall-close-ranks-');
 const output = resume ? path.resolve(root, resume) : await fs.mkdtemp(directoryPrefix);
@@ -27,6 +38,51 @@ assert.ok(cases.length);
 const actor = state => state.pieces.find(piece => piece.id === 'enemy');
 const point = (xMilliInches, yMilliInches) => ({ xMilliInches, yMilliInches, elevation: 'ground', supportTerrainIds: [] });
 const creepSpread = 'card:hatchery/creep-spread-any@1';
+
+async function createPvpCandidateScene(roomId) {
+  const candidates = [
+    { sideKey: 'player1', factionRecordKey: 'tactical_cards:terran_armed_forces',
+      tacticalCardRecordKeys: ['tactical_cards:armory'], unitInstanceId: 'firebat', recordKey: 'army_units:firebat',
+      upgradeNames: ['Incinerator Gauntlets'] },
+    { sideKey: 'player2', factionRecordKey: 'tactical_cards:stukov_s_forces',
+      tacticalCardRecordKeys: ['tactical_cards:hatchery', 'tactical_cards:healing_pathogen'],
+      unitInstanceId: 'enemy', recordKey: 'army_units:goliath', upgradeNames: [] },
+  ].map(({ sideKey, factionRecordKey, tacticalCardRecordKeys, unitInstanceId, recordKey, upgradeNames }) => ({
+    sideKey, factionRecordKey, tacticalCardRecordKeys, scaleId: 'Standard', mineralBudget: 2000,
+    units: [{ unitInstanceId, recordKey, compositionKind: 'small', upgrades: upgradeNames.map(upgradeName => ({ upgradeName })) }],
+  }));
+  const recipes = Object.fromEntries(candidates.map(({ sideKey, factionRecordKey, tacticalCardRecordKeys, units }) => [
+    sideKey, { factionRecordKey, tacticalCardRecordKeys, units: units.map(({ upgrades, ...unit }) =>
+      ({ ...unit, upgradeNames: upgrades.map(row => row.upgradeName) })) },
+  ]));
+  const setup = (await loadWave3HumanMatchSetupsV1(root)).find(row => row.scale === 'Standard');
+  const { context, dataset, snapshot } = inputs;
+  const opening = prepareOfficialStandardEngineeringOpeningV1({ releaseContext: context, dataset, snapshot, recipes, roomId,
+    mapConfiguration: wave3HumanMapConfiguration(setup), deploymentRecordKey: setup.deploymentRecordKey,
+    armySpendPolicy: OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY });
+  const scope = createWave4PvpScopedTableV1({ inputs, opening, candidates, abilityScope: WAVE4_CREEP_ABILITY_SCOPE });
+  const state = structuredClone(scope.state);
+  delete state.officialCompetitiveMapRoomFreeze;
+  const terrain = state.board.terrain.find(row => row.footprint?.minXMilliInches > 30000);
+  assert.ok(terrain);
+  state.board.terrain = [terrain];
+  state.board.accessPoints = [];
+  state.board.specialTerrainAgreement = createOfficialSpecialTerrainAgreementV1({ terrainEntries:
+    state.board.specialTerrainAgreement.terrainEntries.filter(row => row.terrainId === terrain.id) });
+  state.board.terrainElevationAgreement = createOfficialTerrainElevationAgreementV1({ supportRelations: [] });
+  for (const piece of state.pieces) {
+    Object.assign(piece, { isOnField: true, isInReserves: false, deploymentStatus: 'deployed', leadingModelId: piece.models[0].id });
+    piece.models.forEach((model, index) => {
+      const x = piece.id === 'firebat' ? 12 + index % 2 * (model.baseWidthInches + 0.05) : 16.6;
+      const y = 30 - Math.floor(index / 2) * (model.baseDepthInches + 0.05);
+      Object.assign(model, { isOnField: true, elevation: 'ground_level', xInches: x, yInches: y });
+    });
+  }
+  assert.equal(state.officialBattlefieldDisplacementSourceBundle.version, '1.1.0');
+  assert.ok(scope.sourceDefinitionIds.includes(creepSpread));
+  return { ...scope, state: refreshOfficialReleaseRosterDerivedStateV2({ context, state }),
+    scenario: { ...scope.scenario, declaredInitialPositions: true, declaredInitialTerrain: true } };
+}
 
 function displacedIntent(runtime, state, domain, parameters, tokenId) {
   const proof = runtime.queryBattlefieldTokenDisplacement(state, domain, { parameters, tokenId });
@@ -87,7 +143,7 @@ for (const id of cases) {
   const displacement = id === 'displacement';
   const roomId = 'wave4-fire-wall-close-ranks-' + id + '-' + path.basename(output);
   const directory = path.join(output, id);
-  const scene = createWave4FirebatScene(inputs, { fireWallPlacement: true,
+  const scene = pvpCandidate ? await createPvpCandidateScene(roomId) : createWave4FirebatScene(inputs, { fireWallPlacement: true,
     opponentRecordKey: replan ? 'marauder' : 'goliath', upgrades: [{ upgradeName: 'Incinerator Gauntlets' }],
     ...(displacement ? { opponentFaction: 'stukov_s_forces', opponentCards: ['hatchery', 'healing_pathogen'],
       battlefieldModifierDefinitionIds: [creepSpread, 'card:healing_pathogen/stukov-s-creep-any@1'] } : {}) });
@@ -98,7 +154,7 @@ for (const id of cases) {
   const [leader, follower] = actor(scene.state).models;
   const firebats = scene.state.pieces.find(piece => piece.id === 'firebat').models;
   const firstTarget = firebats[1], secondTarget = firebats[3];
-  if (displacement) {
+  if (displacement && !pvpCandidate) {
     for (const piece of scene.state.pieces) for (const model of piece.models) model.yInches = 42 - model.yInches;
     const source = createOfficialBattlefieldDisplacementSourceV1({ state: scene.state, includeNativeCreep: true });
     Object.assign(scene.state, { officialBattlefieldAssetComponentProfile: getOfficialReleaseBattlefieldAssetComponentProfileV2(inputs.context),
@@ -320,6 +376,8 @@ for (const id of cases) {
     assert.equal(replay.ok, true);
     assert.deepEqual(replay.envelope, head.envelope);
     const proof = { id, roomId, directoryRef: path.relative(root, directory), boundaryRevision,
+      ...(pvpCandidate ? { abilityScope: WAVE4_CREEP_ABILITY_SCOPE, releaseId: inputs.context.manifest.releaseId,
+        geometryProfileHash: scene.state.officialBattlefieldAssetComponentProfile.profileHash } : {}),
       ...(movementRevision ? { movementRevision, endPoint } : {}), tokenId: events[trigger].tokenId,
       ...(replan ? { replanRevision, originalLeaderId: leader.id, replacementLeaderId: follower.id,
         replacementPosition: replacement } : {}),
@@ -333,5 +391,6 @@ for (const id of cases) {
 const proof = { schema: 'starcraft_tmg_wave4_fire_wall_close_ranks_v1', status: 'passed_scoped',
   definitionId: OFFICIAL_INCINERATOR_GAUNTLETS_ID, results, sourceHeldDefinitions: 39,
   fullAtomAdmission: false, fullMatchAdmission: false, modelCalls: 0 };
-await atomicWrite(selected ? path.join(output, 'result.public.json')
+await atomicWrite(pvpCandidate ? path.join(root, 'docs/development/wave4/evidence/pvp-fire-wall-close-ranks-displacement-native.public.json')
+  : selected ? path.join(output, 'result.public.json')
   : path.join(root, 'docs/development/wave4/evidence/fire-wall-close-ranks.public.json'), JSON.stringify(proof, null, 2) + '\n');
