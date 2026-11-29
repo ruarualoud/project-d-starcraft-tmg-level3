@@ -108,6 +108,28 @@ export function createWave4PvpRosterCandidates({firebatFlamerUpgrade=false,siege
   ];
 }
 
+export function createWave4PvpFullBudgetStandardRosters(){
+  const fullZealotUpgrades=['My Life for Aiur','Leg Enhancements','We Stand as One'];
+  const marineUpgrades=['Burrow Ambush','Plagued Munitions'];
+  return [
+    roster('player1','Standard',2000,'tal_darim',['forge','templar_archives','warp_prism','nexus','warp_gate'],[
+      unit('slayer','slayer__stalker_','large'),
+      ...[1,2,3].map(i=>unit('zealot-'+i,'zealot','small',fullZealotUpgrades)),
+      unit('zealot-4','zealot','small',fullZealotUpgrades.slice(1)),
+      unit('adept-1','adept'),unit('adept-2','adept'),unit('sentry-1','sentry'),unit('sentry-2','sentry'),unit('artanis','artanis'),
+    ]),
+    roster('player2','Standard',2000,'stukov_s_forces',['infested_barracks','infested_command_center','healing_pathogen','hive','lair','overlord','spawning_pool__six_pool_'],[
+      unit('infested-marine-1','infested_marine','small',[...marineUpgrades,'Infested Missile Launcher - Acid Blast']),
+      unit('infested-marine-2','infested_marine','small',marineUpgrades),
+      ...[3,4,5].map(i=>unit('infested-marine-'+i,'infested_marine')),
+      unit('goliath','goliath','small',['Ares-Class Targeting System']),
+      unit('infested-trooper-1','infested_trooper'),unit('infested-trooper-2','infested_trooper'),
+      unit('siege-tank','siege_tank','small',['Mode Transformation','Shaped Blast','Smart Shells']),
+      unit('stukov','stukov'),
+    ]),
+  ];
+}
+
 async function verifyCandidate(root,inputs){
   const {context,artifacts,inventory,directory,read}=inputs;
   const builder=artifacts.armyBuilder;

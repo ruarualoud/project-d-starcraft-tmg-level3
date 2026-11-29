@@ -117,6 +117,15 @@ const pylonStructureId='unit:tal_darim_pylon/structure-any-phase@1';
 const scarabWeaponIds=['unit:scarab/scarab-detonation-combat-phase@1',
   'unit:solarite_scarab/solarite-blast-combat-phase@1','unit:phasing_scarab/phase-blast-combat-phase@1'];
 
+export function readWave4FullStandardBudgetBySide(state){
+  return Object.fromEntries(['player1','player2'].map(sideKey=>{
+    const {mineralSpent,mineralUnspent,vespeneSpent}=state.armyCompositionUpgradeAuditsBySide[sideKey].armyResourceBudgetResult;
+    assert.equal(mineralSpent,2000);
+    assert.equal(mineralUnspent,0);
+    return [sideKey,{mineralSpent,mineralUnspent,vespeneSpent}];
+  }));
+}
+
 export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilityScope}){
   const skirmish=opening.engagementScale==='Skirmish';
   assert.ok(skirmish||opening.engagementScale==='Standard');

@@ -6,8 +6,8 @@ import path from 'node:path';
 import {createInterface} from 'node:readline';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
-import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
-import {WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
+import {createWave4PvpFullBudgetStandardRosters,createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
+import {readWave4FullStandardBudgetBySide,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
   WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_PVP_REAVER_DEFINITIONS,
   WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
   WAVE4_PVP_TURRET_DEFINITIONS}
@@ -23,7 +23,8 @@ const armyKey='@project-d/starcraft-tmg/product/v1/army-lists';
 const read=async ref=>JSON.parse(await fs.readFile(ref,'utf8'));
 const siege=process.argv.includes('--siege-template');
 const reaver=process.argv.includes('--reaver');
-const reserveAura=process.argv.includes('--reserve-aura');
+const fullBudgetStandard=process.argv.includes('--full-budget-standard');
+const reserveAura=fullBudgetStandard||process.argv.includes('--reserve-aura');
 const pylon=reserveAura||process.argv.includes('--tal-darim-pylon');
 const talDarim=pylon||process.argv.includes('--tal-darim');
 assert.ok([siege,reaver,talDarim].filter(Boolean).length<=1);
@@ -33,7 +34,7 @@ const mineralBudget=standard?2000:500;
 const selectedScope=reserveAura?WAVE4_RESERVE_AURA_ABILITY_SCOPE:pylon?WAVE4_PYLON_ABILITY_SCOPE:talDarim?WAVE4_ROSTER_ABILITY_SCOPE:reaver?WAVE4_REAVER_ABILITY_SCOPE:siege?WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE:WAVE4_FIREBAT_ABILITY_SCOPE;
 const restartedDefaultScope=reserveAura?WAVE4_PYLON_ABILITY_SCOPE:pylon?WAVE4_ROSTER_ABILITY_SCOPE:talDarim?WAVE4_REAVER_ABILITY_SCOPE:reaver?WAVE4_FIRE_WALL_ABILITY_SCOPE:WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE;
 const restartedFlag=reserveAura?'--pylon-abilities':pylon?'--roster-abilities':talDarim?'--reaver-abilities':reaver?'--fire-wall-abilities':'--compound-terrain-abilities';
-const candidates=createWave4PvpRosterCandidates({firebatFlamerUpgrade:true,siegeTemplateDemo:standard,
+const candidates=fullBudgetStandard?createWave4PvpFullBudgetStandardRosters():createWave4PvpRosterCandidates({firebatFlamerUpgrade:true,siegeTemplateDemo:standard,
   reaverDemo:reaver,stukovCombatDemo:reaver||talDarim,fireWallDemo:reaver||talDarim,talDarimStandard:talDarim})
   .filter(row=>row.scaleId===scale);
 let child;
@@ -70,9 +71,8 @@ async function stop(){
 async function product(page,service,subpath,data){
   const url=service.origin+prefix+subpath;
   const response=data===undefined?await page.request.get(url,{timeout:180000}):await page.request.post(url,{data,timeout:180000});
-  assert.ok(response.ok(),subpath+':'+response.status());
   const body=await response.json();
-  assert.equal(body.ok,true,body.reason||body.error);
+  assert.ok(response.ok()&&body.ok,subpath+':'+response.status()+':'+(body.reason??body.error??'REQUEST_FAILED'));
   return body;
 }
 function rosterText(candidate,catalogue,name){
@@ -146,7 +146,14 @@ try{
       await page.getByTestId('army-import-release-error').waitFor();
       assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'[]').length,armyKey),0);
     }
-    armies.push(await importRoster(page,text,name));
+    const imported=await importRoster(page,text,name);
+    if(fullBudgetStandard){
+      assert.deepEqual(imported.tacticalCardIds.map(id=>'tactical_cards:'+id),candidates[index].tacticalCardRecordKeys);
+      assert.deepEqual(imported.roster.map(row=>['army_units:'+row.unitId,row.size,
+        row.activeUpgrades.map(index=>row.availableUpgrades[index].name)]),
+      candidates[index].units.map(unit=>[unit.recordKey,unit.compositionKind,unit.upgrades.map(upgrade=>upgrade.upgradeName)]));
+    }
+    armies.push(imported);
   }
   await host.getByText(armies[0].name,{exact:true}).last().click();
   const setupLabel=await host.getByTestId('army-pinned-setup').innerText();
@@ -191,6 +198,9 @@ try{
     assert.equal(authority.state.officialBlastTemplateGeometryAsset.geometry.diameterMm,127);
     assert.equal(authority.state.officialTemplateBatchOrderPolicy.version,'1.1.0');
   }
+  const budgetBySide=fullBudgetStandard?readWave4FullStandardBudgetBySide(authority.state):null;
+  if(fullBudgetStandard)assert.ok(authority.state.pieces.some(piece=>piece.sideKey==='player2'
+    &&piece.officialUnitRecordKey==='army_units:siege_tank'));
   const runtime=await read(path.join(roomDir,'runtime.json'));
   const actions=runtime.executorManifest.flatMap(row=>row.actionTypes);
   assert.ok(actions.includes('firebat_flamer_attack')&&actions.includes('firebat_flamer_fight'));
@@ -262,9 +272,10 @@ try{
     ...(reaver?{reaverDefinitionIds,shuttleRoundEndExecutorBound:true}:{}),
     ...(talDarim?{talDarimDefinitionIds,slayerMovementAndReactionBound:true,warpPrismPhaseBound:true,proxyPylonBound:true}:{}),
     ...(reserveAura?{spatialAuraScope:authority.state.officialSpatialAuraScope}:{}),
+    ...(budgetBySide?{budgetBySide}:{}),
     ...(pylon?{pylonDefinitionIds:WAVE4_PVP_PYLON_DEFINITIONS,overwatchSharesActivationEndConsumer:true}:{}),
     sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false};
 }finally{await browser.close();await stop();}
-const evidenceFile=reserveAura?'pvp-tal-darim-reserve-aura-release-selection-web.public.json':pylon?'pvp-tal-darim-pylon-release-selection-web.public.json':talDarim?'pvp-tal-darim-release-selection-web.public.json':reaver?'pvp-reaver-release-selection-web.public.json':siege?'pvp-siege-template-web-room.public.json':'pvp-release-selection-web.public.json';
+const evidenceFile=fullBudgetStandard?'pvp-tal-darim-full-budget-release-selection-web.public.json':reserveAura?'pvp-tal-darim-reserve-aura-release-selection-web.public.json':pylon?'pvp-tal-darim-pylon-release-selection-web.public.json':talDarim?'pvp-tal-darim-release-selection-web.public.json':reaver?'pvp-reaver-release-selection-web.public.json':siege?'pvp-siege-template-web-room.public.json':'pvp-release-selection-web.public.json';
 await atomicWrite(path.join(root,'docs/development/wave4/evidence',evidenceFile),JSON.stringify(proof,null,2)+'\n');
 console.log(JSON.stringify(proof));

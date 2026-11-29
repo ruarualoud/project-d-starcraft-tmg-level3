@@ -270,7 +270,7 @@ export function textToArmy(text: string, cards: TacticalCard[], units: UnitCard[
       }
 
       // Parse tactical card (supports multiplier like "x2")
-      const tcMatch = line.match(/^\[(?:TC|战术卡)\]\s*(.+?)(?:\s*x(\d+))?\s*\(/);
+      const tcMatch = line.match(/^\[(?:TC|战术卡)\]\s*(.+?)(?:\s*x(\d+))?\s*\([^()]*\)$/);
       if (tcMatch) {
         const tc = cards.find(c => !c.isFactionCard && c.name === tcMatch[1] && c.faction === faction);
         const count = tcMatch[2] ? parseInt(tcMatch[2]) : 1;
