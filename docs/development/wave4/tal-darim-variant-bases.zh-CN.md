@@ -37,3 +37,5 @@ v15 工程房从实际军表读取 Slayer、Tal’darim 势力、Warp Prism 和 
 2000 分 Web 大厅接受 Tal’darim 对 Stukov 的军表，导出回读及错版拒绝通过。服务默认切回 v14 后，原选房以 v15 创建并在再次重启后由两席恢复到同一初始哈希。对照重建两个 v14 原房的初始状态与定义列表，状态哈希、定义顺序逐项相同。Proxy Pylon 的 Overwatch 和 Warp Conduit 在具名专项已验，仍待合入此房间配置。
 
 [2000 分发布选择回执](evidence/pvp-tal-darim-release-selection-web.public.json)
+
+同一 v15 配置在 500／2000 分各签五次开局动作，双模型 Slayer 在两局均实际部署，并逐房通过独立只读冷重放。500 分双方各实花 500，2000 分房依允许未用资源作废的建军政策，双方实花 500／821。此回执覆盖开局及配置绑定，2000 分的完整军表对局继续验收。[两分值原生开局](evidence/pvp-engineering-tal-darim-openings.public.json)
