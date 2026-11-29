@@ -18,6 +18,8 @@ import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 import {verifyWave4SiegeSettlements} from './support/wave4-siege-settlement-witness-v1.mjs';
 import {verifyWave4FirebatSettlements} from './support/wave4-firebat-settlement-witness-v1.mjs';
 import {allowsOfficialTemplateAdaptiveBatchOrderV13} from '../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
+import {OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1,hasOfficialPhaseActivationAvailableV1}
+  from '../packages/rule-atoms/official-phase-activation-availability-v1.mjs';
 import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1,hasOfficialFireWallBeforeCasualtyPolicyV1}
   from '../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
 import {allowsOfficialSpawnRoundSpecialAbilityV1,OFFICIAL_PROXY_PYLON_DEFINITION_ID} from '../packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs';
@@ -348,12 +350,24 @@ async function applyPylonEntry(page,roomId,domain,witness){
   const unit=state.pieces.find(row=>row.id===domain.pieceId);
   assert.equal(unit.isOnField,true);
   assert.equal(unit.activatedPhases.movement,true);
-  assert.notEqual(state.activeSideKey,domain.sideKey);
+  assert.notEqual(state.selectedRosterActivationWindow?.pieceId,unit.id);
+  const opponent=domain.sideKey==='player1'?'player2':'player1';
+  const opponentCanReceive=state.officialPhasePassHandoff===OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1
+    ?state.players[opponent].passedPhases?.movement!==true
+    :hasOfficialPhaseActivationAvailableV1(state,opponent,'movement');
+  const window=state.pendingOfficialReactionWindow;
+  const handoffSide=window?.resumeActiveSideKey??state.pendingOfficialPhotonOvercharge?.resumeSide??state.activeSideKey;
+  if(window){
+    const opened=signed.events.find(event=>event.type==='reaction_window_opened'&&event.triggerHash===window.triggerHash);
+    assert.equal(opened?.prioritySideKey,state.activeSideKey);
+    assert.equal(state.activeSideKey,window.prioritySideKeys[window.priorityIndex]);
+  }
+  assert.equal(handoffSide,opponentCanReceive?opponent:domain.sideKey);
   await atomicWrite(path.join(directory,evidenceBase+'-entry.public.json'),JSON.stringify({
     schema:'starcraft_tmg_wave4_warp_conduit_web_v1',roomId,abilityScope,round:state.round,revision:after.stateRevision,
     stateHash:after.envelope.stateHash,preStateHash:signed.preStateHash,entrySource:deployed.entrySource,pieceId:unit.id,
     sideKey:domain.sideKey,viewportWidth:page.viewportSize().width,previewReadOnly:true,explicitConfirmation:true,
-    handedOffTo:state.activeSideKey,sourceHeldDefinitions:39,modelCalls:0,fullMatchAdmission:false,trainingTruth:false,
+    handedOffTo:handoffSide,sourceHeldDefinitions:39,modelCalls:0,fullMatchAdmission:false,trainingTruth:false,
   },null,2)+'\n');
 }
 function specialUnitSetIntent(state,domains,definitionId=WAVE4_PVP_TURRET_DEFINITIONS.set){

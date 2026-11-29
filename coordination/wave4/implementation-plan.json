@@ -1044,6 +1044,13 @@
           "fixedSurge": 1,
           "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-siege-standard.public.json"
         },
+        "conduitReactionHandoff": {
+          "entryRevision": 72,
+          "reactionRevision": 74,
+          "definitionId": "card:hive/brutal-instinct-any@1",
+          "resumedSideKey": "player2",
+          "evidenceRef": "docs/development/wave4/evidence/pvp-creep-v20-standard-conduit-reaction-handoff.public.json"
+        },
         "fullMatchAdmission": false
       }
     },
