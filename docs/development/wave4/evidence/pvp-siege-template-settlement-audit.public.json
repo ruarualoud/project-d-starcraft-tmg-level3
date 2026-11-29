@@ -1,7 +1,7 @@
 {
   "schema": "starcraft_tmg_wave4_siege_settlement_receipts_v1",
   "status": "verified_existing_scope_receipts",
-  "verifiedDistinctShots": 16,
+  "verifiedDistinctShots": 17,
   "results": [
     {
       "evidenceRef": "pvp-siege-template-printed-native.public.json",
@@ -1073,6 +1073,94 @@
           }
         ],
         "completedRevision": 139
+      },
+      "unmodifiedMainAndSplashPoolsVerified": true,
+      "unauthorizedSpilloverSurgeRejected": true,
+      "unauthorizedSpilloverLockedInRejected": true,
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-creep-displacement-full-budget-siege-fifth-round-standard.public.json",
+      "roomId": "product-wave4-pvp-88d09f10-2f86-4374-a2e9-57d70687a1ec",
+      "signedActions": 185,
+      "stateHash": "ae9214f342ea6bb38e851ddeae3b20b9f15c8086c7b0f843f713360c0e371d50",
+      "webCheckpoint": true,
+      "armourReaction": {
+        "declarationRevision": 173,
+        "hitRevision": 178,
+        "reactionRevision": 180,
+        "armourRevision": 181,
+        "toughRevision": 182,
+        "reactionDefinitionId": "card:forge/ground-armor-any@2",
+        "savedHitDiceReused": true,
+        "tamperedStagedDeclarationRejected": true,
+        "tamperedStagedBatchRejected": true
+      },
+      "completedShotsInRoom": 4,
+      "attackerDestroyed": false,
+      "settlement": {
+        "pieceId": "player2-unit-9",
+        "attackRevision": 174,
+        "primaryTargetUnitId": "player1-unit-10",
+        "primaryTargetModelId": "player1-unit-10-model-1",
+        "templateCenter": {
+          "xInches": 16.162,
+          "yInches": 22.831
+        },
+        "templateDeclarationHash": "dbd06b442c2d8de367e237f28b1aa91726c9ebb487286f1f6423a10718934fe4",
+        "batchOrderUnitIds": [
+          "player1-unit-9",
+          "special:2:tal_darim_pylon:2",
+          "player1-unit-10"
+        ],
+        "batches": [
+          {
+            "revision": 176,
+            "targetId": "player1-unit-9",
+            "mainTarget": false,
+            "coveredModels": 1,
+            "attackDice": 1,
+            "armourDice": 0,
+            "surgeResults": [],
+            "bypassedArmourHits": 0,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "5072114ee503fe492fe9c92cc05c5ed0e5665157afece9f4db9f4088d48f5f7c"
+          },
+          {
+            "revision": 177,
+            "targetId": "special:2:tal_darim_pylon:2",
+            "mainTarget": false,
+            "coveredModels": 1,
+            "attackDice": 1,
+            "armourDice": 1,
+            "surgeResults": [],
+            "bypassedArmourHits": 0,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "76ab6f084cbb59ce6278ccff85f06391495f52c863b54948ac5bfb528d011cac"
+          },
+          {
+            "revision": 183,
+            "targetId": "player1-unit-10",
+            "mainTarget": true,
+            "coveredModels": 1,
+            "attackDice": 5,
+            "armourDice": 2,
+            "surgeResults": [
+              1
+            ],
+            "bypassedArmourHits": 0,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "95934532a57f4505ddde8620bb7f6329f622cd67e2c8fa080ffb448ada2ebac8"
+          }
+        ],
+        "completedRevision": 183
       },
       "unmodifiedMainAndSplashPoolsVerified": true,
       "unauthorizedSpilloverSurgeRejected": true,

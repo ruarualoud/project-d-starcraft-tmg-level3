@@ -65,6 +65,8 @@ v20 的 500 分原房至第二轮第 55 签，Firebat 遇到两道火墙，所�
 
 同一 v20 满额房第四轮实签两批 Shock Cannon。防守席第 135／137 签对首批溅射签入 Ground Armor 和 TOUGH。第 138 签按原命中骰、护甲骰和所选转换结清溅射，投 1 骰、无 Surge。第 139 签结清主批，投 5 骰、固定 Surge 1，武器和声明各收尾一次。两批均无伤亡，原房已核对至第 142 签。统一审计另复核两批和封存落点的篡改对照。[第三发 Shock Cannon 两批原签](evidence/pvp-engineering-web-creep-displacement-full-budget-siege-spillover-standard.public.json)
 
+第五轮第四发 Shock Cannon 有三个批次。第 176／177 签分别结算两个溅射批，各投 1 骰、无 Surge。第 178 签保留主批命中骰，防守席第 180／182 签签入 Ground Armor 与 TOUGH，第 183 签按原骰结清主批，投 5 骰、固定 Surge 1，武器和声明各收尾一次。三批均无伤亡。审计拒绝篡改后续签名批次选定的单位。[第五轮原房回执](evidence/pvp-engineering-web-creep-displacement-full-budget-siege-fifth-round-standard.public.json)
+
 两间工程房已继续完成 Move、真实攻击与第二轮任务计分，进入第三轮。500 分 Slayer 的 Particle Disruptors 移除一个 Firebat 模型，Firebat 随后完成 Perdition Flamethrower 攻击。2000 分 Infested Marine 的 Infested C-14 Rifle 完成攻击结算。检查点分别在第 52 和 54 个签名动作，两房当时的比分均为 0–0。结算沿用各房首次开局时冻结的能力配置。
 
 两席在桌面和手机布局恢复各自身份。后续动作由浏览器测试经对应席位的 Web API 提交，每步走预览、显式确认、控制租约和签名结算。运行 `--combat-checkpoint` 可只读核对已签名攻击，运行 `--continue-match` 可从原签名进度推至终局。第三轮检查点保留用于复核。Firebat 的模板估算与正式几何继续待核。[双席实战检查点](evidence/pvp-engineering-web-combat.public.json)
@@ -145,7 +147,7 @@ v19 独立媒体专项从同版 Builder 双席导表和六签开局进入。桌�
 
 原生和 Web 实战验收共用 Shock Cannon 回执检查。逐批核对主目标 BT+4、固定 Surge 的命中旁路、溅射覆盖数、护甲、闪避、最终伤害、Supply 和一次武器收尾。五间原生房覆盖基础武器、溅射先结算触发 Detonation、Shaped Blast、Smart Shells 和混合 Size。三个反应房的坦克被移除后，已声明的批次仍继续，失去全部覆盖模型的批次跳过。另核对 v10／v11 两间 2000 分整局的 Shock Cannon 原签。七房共十次伤亡选择，签名席位与目标所属席一致，结算沿用逐颗相同的原骰。对照拒绝改变续接骰值、伪造溅射 Surge 和改写最终伤害。v9 Web 配置绑定 Siege 声明升级，至 v10 将 Infested Marine／Trooper 的 Detonation 接入同房。[逐批回执核对](evidence/pvp-siege-template-settlement-audit.public.json)
 
-11 间原房的 16 发 Shock Cannon 已将逐批结算骰与各阶段签名行动的掷骰序列核对。Detonation 独立掷骰，暂停批次沿用原签命中、护甲与闪避序列。只改签名掷骰、保留最终事件的对照被拒绝。满额 Web 整局和终局重放共用该检查。新增规则原子 0。[逐骰审计](evidence/pvp-siege-template-settlement-audit.public.json)
+11 间原房的 17 发 Shock Cannon 已将逐批结算骰与各阶段签名行动的掷骰序列核对。Detonation 独立掷骰，暂停批次沿用原签命中、护甲与闪避序列。只改签名掷骰、保留最终事件的对照被拒绝。满额 Web 整局和终局重放共用该检查。新增规则原子 0。[逐骰审计](evidence/pvp-siege-template-settlement-audit.public.json)
 
 新原生工程棋位在同一次 Shock Cannon 中覆盖 Size 2 的 Infested Marine 主目标和 Size 3 的 Goliath 溅射。购买 Mode Transformation 后实签 SIEGE MODE，Aftershock Rounds 分别以每骰 2 点和 3 点伤害结算。Marine 承受 8 点，Goliath 承受 3 点。Goliath 的单模型溅射投 1 攻击骰且无 Surge。整个声明的第 11 签独立冷重放一致。[同次盖板的 Size 对照回执](evidence/pvp-siege-template-aftershock-sizes-native.public.json)
 

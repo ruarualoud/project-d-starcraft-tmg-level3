@@ -20,13 +20,14 @@ function shockCannonDeclaration(action) {
   if (action.weaponName !== weaponName) return undefined;
   if (action.actionType === 'blast_template_attack') return action;
   if (action.actionType !== 'roll_ranged_attack_hit_pool' || action.delegateKind !== 'template'
-    || action.attackAction?.actionType !== 'blast_template_attack') return undefined;
+    || !['blast_template_attack', 'resolve_blast_template_batch'].includes(action.attackAction?.actionType)) return undefined;
   assert.equal(action.attackActionHash, hashStarcraftTmgContract(action.attackAction),
     'Shock Cannon hit stage must seal the signed template declaration');
   assert.equal(action.pieceId, action.attackAction.pieceId);
   assert.equal(action.weaponName, action.attackAction.weaponName);
   assert.equal(action.sideKey, action.attackAction.sideKey);
-  return action.attackAction;
+  assert.equal(action.targetId, action.attackAction.targetId);
+  return action.attackAction.actionType === 'blast_template_attack' ? action.attackAction : undefined;
 }
 
 function succeeds(roll, threshold) {
