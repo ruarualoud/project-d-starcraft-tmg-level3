@@ -10,6 +10,8 @@ function sourceAction(action) {
 export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = false, requireComplete = true } = {}) {
   const completed = [];
   let shot;
+  let pendingCasualtyRolls;
+  let signedCasualtyChoice;
   for (const receipt of receipts) {
     const action = sourceAction(receipt.action);
     const revision = receipt.postStateRevision;
@@ -20,6 +22,12 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
       assert.ok(batchOrderUnitIds.includes(primaryTargetUnitId) && action.templateDeclarationHash);
       shot = { pieceId: action.pieceId, attackRevision: revision, primaryTargetUnitId, primaryTargetModelId,
         templateCenter, templateDeclarationHash: action.templateDeclarationHash, batchOrderUnitIds, batches: [] };
+    }
+    if (shot && action.actionType === 'choose_blast_template_casualties') {
+      assert.ok(shot.pendingCasualty, 'Shock Cannon casualties require a pending batch');
+      assert.equal(signedCasualtyChoice, undefined);
+      assert.equal(receipt.action.sideKey, shot.pendingCasualty.ownerSideKey);
+      signedCasualtyChoice = action.canonicalParameters;
     }
     let casualtyChoice;
     for (const event of receipt.events) {
@@ -51,11 +59,18 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
         let defenderChoice;
         if (shot.pendingCasualty) {
           assert.deepEqual(shot.pendingCasualty, { targetId, ownerSideKey: batch.sideKey, resolutionHash: attackResolutionHash });
+          assert.ok(signedCasualtyChoice, 'Shock Cannon casualties require the target owner’s signature');
           assert.equal(casualtyChoice?.sideKey, batch.sideKey);
           assert.equal(casualtyChoice.chanceReusedWithoutReroll, true);
+          assert.deepEqual(event.chanceReveals, pendingCasualtyRolls, 'Shock Cannon resumed with different chance reveals');
+          if (signedCasualtyChoice.casualtyModelIds) {
+            assert.deepEqual(casualtyModelIds, signedCasualtyChoice.casualtyModelIds);
+          }
           const { sideKey, chanceReusedWithoutReroll } = casualtyChoice;
           defenderChoice = { sideKey, chanceReusedWithoutReroll };
           delete shot.pendingCasualty;
+          pendingCasualtyRolls = undefined;
+          signedCasualtyChoice = undefined;
         }
         const supplyLost = event.currentSupplyBefore - event.currentSupplyAfter;
         const supply = receipt.events.filter(row => row.type === 'supply_loss_recorded' && row.unitId === targetId);
@@ -70,8 +85,10 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
       if (!shot) continue;
       if (event.type === 'blast_template_casualties_pending') {
         assert.equal(shot.pendingCasualty, undefined);
-        const { targetId, ownerSideKey, resolutionHash } = event;
+        const { targetId, ownerSideKey, resolutionHash, chanceReveals } = event;
+        assert.ok(Array.isArray(chanceReveals) && chanceReveals.length);
         shot.pendingCasualty = { targetId, ownerSideKey, resolutionHash };
+        pendingCasualtyRolls = chanceReveals;
       }
       if (event.type === 'blast_template_defender_casualties_chosen') casualtyChoice = event;
       if (event.type === 'blast_template_batch_skipped') {

@@ -9,22 +9,32 @@ import { verifyWave4SiegeSettlements } from './support/wave4-siege-settlement-wi
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidenceDirectory = path.join(root, 'docs/development/wave4/evidence');
-const sources = ['pvp-siege-template-printed-native', 'firebat-siege-template-coexistence', 'detonation-declaration'];
+const sources = [
+  { name: 'pvp-siege-template-printed-native' },
+  { name: 'firebat-siege-template-coexistence' },
+  { name: 'detonation-declaration' },
+  { name: 'pvp-siege-template-aftershock-sizes-native', verifyTargetSize: true },
+  { name: 'pvp-engineering-web-siege-detonation-match-standard', web: true },
+  { name: 'pvp-engineering-web-infested-turret-match-standard', web: true },
+];
 const results = [];
-for (const source of sources) {
-  const evidenceRef = source + '.public.json';
+for (const { name, web, verifyTargetSize } of sources) {
+  const evidenceRef = name + '.public.json';
   const evidence = JSON.parse(await fs.readFile(path.join(evidenceDirectory, evidenceRef), 'utf8'));
   const cases = (evidence.results ?? [evidence]).filter(row => row.declarationAbility !== 'Head Shot');
   for (const entry of cases) {
-    const { directoryRef, roomId, stateHash, signedActions } = entry;
-    const store = openWave3EngineeringStoreV1({ directory: path.join(root, directoryRef), filename: 'room.sqlite', readOnly: true });
+    const { roomId, stateHash } = entry;
+    const revision = web ? entry.revision : entry.signedActions;
+    const evidenceRoom = path.join(root, entry.directoryRef ?? evidence.directoryRef);
+    const directory = web ? path.join(evidenceRoom, 'rooms', roomId) : evidenceRoom;
+    const store = openWave3EngineeringStoreV1({ directory, filename: 'room.sqlite', readOnly: true });
     try {
       const head = await store.loadRoom(roomId);
       assert.equal(head.envelope.stateHash, stateHash);
-      assert.equal(head.stateRevision, signedActions);
+      assert.equal(head.stateRevision, revision);
       const bundle = await store.loadReplayBundle(roomId);
       const receipts = bundle.privateJournal.filter(row => row.payload.type === 'accepted_transition').map(row => row.payload.payload.receipt);
-      assert.equal(receipts.length, signedActions);
+      assert.equal(receipts.length, revision);
       assert.equal(receipts.at(-1).postStateHash, stateHash);
       const options = { adaptiveBatchOrder: allowsOfficialTemplateAdaptiveBatchOrderV13(head.envelope.state) };
       const { completed, pending } = verifyWave4SiegeSettlements(receipts, options);
@@ -32,27 +42,54 @@ for (const source of sources) {
       assert.equal(pending, undefined);
       const settlement = completed[0];
       assert.ok(settlement.batches.some(batch => batch.mainTarget));
-      const changed = structuredClone(receipts);
-      const spillover = changed.flatMap(receipt => receipt.events).find(event =>
-        event.type === 'ranged_attack' && event.weaponName === 'Shock Cannon' && !event.templateBatch.mainTarget);
-      assert.ok(spillover);
-      spillover.stages.effects.surgeResults = [1];
-      assert.throws(() => verifyWave4SiegeSettlements(changed, options), { name: 'AssertionError' });
+      const findShockCannon = (entries, where = () => true) => entries.flatMap(receipt => receipt.events)
+        .find(event => event.type === 'ranged_attack' && event.weaponName === 'Shock Cannon' && where(event));
+      const changedSurge = structuredClone(receipts);
+      const spillover = findShockCannon(changedSurge, event => !event.templateBatch.mainTarget);
+      assert.ok(web || spillover);
+      if (spillover) {
+        spillover.stages.effects.surgeResults = [1];
+        assert.throws(() => verifyWave4SiegeSettlements(changedSurge, options), { name: 'AssertionError' });
+      }
       const changedDamage = structuredClone(receipts);
-      const attack = changedDamage.flatMap(receipt => receipt.events).find(event =>
-        event.type === 'ranged_attack' && event.weaponName === 'Shock Cannon');
+      const attack = findShockCannon(changedDamage);
       attack.stages.damage.totalDamage += 1;
       assert.throws(() => verifyWave4SiegeSettlements(changedDamage, options), { name: 'AssertionError' });
-      results.push({ evidenceRef, roomId, signedActions, stateHash,
+      const selectedBatches = settlement.batches.filter(batch => batch.defenderChoice);
+      if (selectedBatches.length) {
+        const changedRoll = structuredClone(receipts);
+        const resumed = findShockCannon(changedRoll, event =>
+          event.attackResolutionHash === selectedBatches[0].attackResolutionHash);
+        resumed.chanceReveals[0] = resumed.chanceReveals[0] % 6 + 1;
+        assert.throws(() => verifyWave4SiegeSettlements(changedRoll, options), /different chance reveals/);
+      }
+      const aftershockTargets = verifyTargetSize ? settlement.batches.map(batch => {
+        const target = head.envelope.state.pieces.find(piece => piece.id === batch.targetId);
+        const resolved = findShockCannon(receipts, event => event.attackResolutionHash === batch.attackResolutionHash);
+        const { damagePerDie, totalDamage } = resolved.stages.damage;
+        assert.equal(damagePerDie, Math.max(1, target.sizeCharacteristic));
+        return { targetId: target.id, mainTarget: batch.mainTarget, size: target.sizeCharacteristic, damagePerDie, totalDamage };
+      }) : [];
+      if (verifyTargetSize) assert.equal(new Set(aftershockTargets.map(target => target.size)).size, 2);
+      if (web) {
+        assert.ok(entry.terminal && entry.recoveredBothSeats);
+        assert.deepEqual(completed, entry.siegeSettlements.completed);
+        assert.ok(selectedBatches.length > 0);
+      }
+      results.push({ evidenceRef, roomId, signedActions: revision, stateHash,
         ...(entry.declarationAbility ? { declarationAbility: entry.declarationAbility } : {}),
+        ...(web ? { webTerminal: true } : {}),
+        ...(verifyTargetSize ? { aftershockTargets } : {}),
         attackerDestroyed: head.envelope.state.pieces.find(piece => piece.id === settlement.pieceId).isDestroyed === true,
-        settlement, unauthorizedSpilloverSurgeRejected: true, tamperedDamageRejected: true });
+        settlement, ...(spillover ? { unauthorizedSpilloverSurgeRejected: true } : {}),
+        ...(selectedBatches.length ? { signedCasualtyBatches: selectedBatches.length, tamperedResumeRollRejected: true } : {}),
+        tamperedDamageRejected: true });
     } finally {
       store.close();
     }
   }
 }
-assert.equal(results.length, 4);
+assert.equal(results.length, 7);
 const report = { schema: 'starcraft_tmg_wave4_siege_settlement_receipts_v1', status: 'verified_existing_scope_receipts',
   results, sourceHeldDefinitions: 39, fullMatchAdmission: false, newGameAtoms: 0 };
 const output = path.join(evidenceDirectory, 'pvp-siege-template-settlement-audit.public.json');

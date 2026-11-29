@@ -229,6 +229,9 @@
         "competitiveMapAttackVerified": true,
         "competitiveMapAttackEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-competitive-native.public.json",
         "settlementAuditEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-settlement-audit.public.json",
+        "settlementAuditRooms": 7,
+        "settlementAuditWebTerminals": 2,
+        "settlementAuditSignedCasualtyBatches": 10,
         "detonationInV9WebScope": false,
         "detonationConfiguration": {
           "abilityScope": "scoped_native_abilities_v10",

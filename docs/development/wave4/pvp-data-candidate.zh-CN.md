@@ -105,7 +105,7 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 
 同版原生专项在开阔棋位签入 Mode Transformation 和 Shock Cannon。先结算溅射的 Infested Trooper，1 颗攻击骰、1 颗护甲骰。主目标 Infested Marine 覆盖 6 个模型，投 10 颗攻击骰，固定 Surge 6，防守方选择并移除 5 个模型。整把武器只完成一次，10 个签名动作冷重放一致。这个棋位使用基础 Shock Cannon，声明升级另有既存专项证据。[v9 原生结算回执](evidence/pvp-siege-template-printed-native.public.json) · [声明升级专项](evidence/detonation-declaration.public.json)
 
-原生和 Web 实战验收共用 Shock Cannon 回执检查。逐批核对主目标 BT+4、固定 Surge 的命中旁路、溅射覆盖数、护甲、闪避、最终伤害、伤亡选择、Supply 和一次武器收尾。四个已有签名房覆盖基础武器、溅射先结算触发 Detonation、Shaped Blast 和 Smart Shells。三个反应房的坦克被移除后，已声明的批次继续，已无在场覆盖模型的批次按规则跳过。四房分别验证伪造的溅射 Surge 和最终伤害会被拒绝。v9 Web 配置绑定 Siege 声明升级，Infested Marine／Trooper 的 Detonation 来自专项房。[逐批回执核对](evidence/pvp-siege-template-settlement-audit.public.json)
+原生和 Web 实战验收共用 Shock Cannon 回执检查。逐批核对主目标 BT+4、固定 Surge 的命中旁路、溅射覆盖数、护甲、闪避、最终伤害、Supply 和一次武器收尾。五间原生房覆盖基础武器、溅射先结算触发 Detonation、Shaped Blast、Smart Shells 和混合 Size。三个反应房的坦克被移除后，已声明的批次仍继续，失去全部覆盖模型的批次跳过。另核对 v10／v11 两间 2000 分整局的 Shock Cannon 原签。七房共十次伤亡选择，签名席位与目标所属席一致，结算沿用逐颗相同的原骰。对照拒绝改变续接骰值、伪造溅射 Surge 和改写最终伤害。v9 Web 配置绑定 Siege 声明升级，至 v10 将 Infested Marine／Trooper 的 Detonation 接入同房。[逐批回执核对](evidence/pvp-siege-template-settlement-audit.public.json)
 
 新原生工程棋位在同一次 Shock Cannon 中覆盖 Size 2 的 Infested Marine 主目标和 Size 3 的 Goliath 溅射。购买 Mode Transformation 后实签 SIEGE MODE，Aftershock Rounds 分别以每骰 2 点和 3 点伤害结算。Marine 承受 8 点，Goliath 承受 3 点。Goliath 的单模型溅射投 1 攻击骰且无 Surge。整个声明的第 11 签独立冷重放一致。[同次盖板的 Size 对照回执](evidence/pvp-siege-template-aftershock-sizes-native.public.json)
 

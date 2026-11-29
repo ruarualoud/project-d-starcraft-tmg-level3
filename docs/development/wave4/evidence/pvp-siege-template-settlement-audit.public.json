@@ -65,6 +65,8 @@
         "completedRevision": 10
       },
       "unauthorizedSpilloverSurgeRejected": true,
+      "signedCasualtyBatches": 1,
+      "tamperedResumeRollRejected": true,
       "tamperedDamageRejected": true
     },
     {
@@ -144,6 +146,8 @@
         "completedRevision": 9
       },
       "unauthorizedSpilloverSurgeRejected": true,
+      "signedCasualtyBatches": 2,
+      "tamperedResumeRollRejected": true,
       "tamperedDamageRejected": true
     },
     {
@@ -224,6 +228,8 @@
         "completedRevision": 10
       },
       "unauthorizedSpilloverSurgeRejected": true,
+      "signedCasualtyBatches": 2,
+      "tamperedResumeRollRejected": true,
       "tamperedDamageRejected": true
     },
     {
@@ -304,6 +310,219 @@
         "completedRevision": 10
       },
       "unauthorizedSpilloverSurgeRejected": true,
+      "signedCasualtyBatches": 2,
+      "tamperedResumeRollRejected": true,
+      "tamperedDamageRejected": true
+    },
+    {
+      "evidenceRef": "pvp-siege-template-aftershock-sizes-native.public.json",
+      "roomId": "wave4-pvp-siege-template-a8LtbQ",
+      "signedActions": 11,
+      "stateHash": "d1595dc1cf22b1a951e67010cef6964179a97d6449cc8eb49b809a76698f1d60",
+      "aftershockTargets": [
+        {
+          "targetId": "infested_trooper",
+          "mainTarget": false,
+          "size": 2,
+          "damagePerDie": 2,
+          "totalDamage": 0
+        },
+        {
+          "targetId": "infested_marine",
+          "mainTarget": true,
+          "size": 2,
+          "damagePerDie": 2,
+          "totalDamage": 8
+        },
+        {
+          "targetId": "goliath",
+          "mainTarget": false,
+          "size": 3,
+          "damagePerDie": 3,
+          "totalDamage": 3
+        }
+      ],
+      "attackerDestroyed": false,
+      "settlement": {
+        "pieceId": "siege",
+        "attackRevision": 8,
+        "primaryTargetUnitId": "infested_marine",
+        "primaryTargetModelId": "infested_marine-model-1",
+        "templateCenter": {
+          "xInches": 24.31,
+          "yInches": 31.5
+        },
+        "templateDeclarationHash": "61bb8c830236216bbe27b22bd1c31e33a9ea74d1638b0dcf4f5d70c5331be0b0",
+        "batchOrderUnitIds": [
+          "infested_trooper",
+          "infested_marine",
+          "goliath"
+        ],
+        "batches": [
+          {
+            "revision": 8,
+            "targetId": "infested_trooper",
+            "mainTarget": false,
+            "coveredModels": 1,
+            "attackDice": 1,
+            "armourDice": 1,
+            "surgeResults": [],
+            "bypassedArmourHits": 0,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "f56e261672c99f73a839d3599a691414f3ac2184344ed9387b08626deb0eaba1"
+          },
+          {
+            "revision": 10,
+            "targetId": "infested_marine",
+            "mainTarget": true,
+            "coveredModels": 6,
+            "attackDice": 10,
+            "armourDice": 0,
+            "surgeResults": [
+              6
+            ],
+            "bypassedArmourHits": 4,
+            "supplyLost": 1,
+            "casualtyModelIds": [
+              "infested_marine-model-1",
+              "infested_marine-model-2",
+              "infested_marine-model-3",
+              "infested_marine-model-4"
+            ],
+            "attackResolutionHash": "ec9b4782ae0e330a457095a33c4cbb588777d362d6894786ff761dd14bbbeed5",
+            "defenderChoice": {
+              "sideKey": "player2",
+              "chanceReusedWithoutReroll": true
+            }
+          },
+          {
+            "revision": 11,
+            "targetId": "goliath",
+            "mainTarget": false,
+            "coveredModels": 1,
+            "attackDice": 1,
+            "armourDice": 1,
+            "surgeResults": [],
+            "bypassedArmourHits": 0,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "4b9c4c7e698c2abe4bd1fa339794de4067cf518f81f789e998177db07c1c2572"
+          }
+        ],
+        "completedRevision": 11
+      },
+      "unauthorizedSpilloverSurgeRejected": true,
+      "signedCasualtyBatches": 1,
+      "tamperedResumeRollRejected": true,
+      "tamperedDamageRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-siege-detonation-match-standard.public.json",
+      "roomId": "product-wave4-pvp-054e8db1-b5ad-4f53-bd2f-0feb909d77a6",
+      "signedActions": 95,
+      "stateHash": "3a351cff3614e047e7fff23c2453a2cc9d0f028ef7dc8ff7577e6924ae60cce6",
+      "webTerminal": true,
+      "attackerDestroyed": false,
+      "settlement": {
+        "pieceId": "player1-unit-1",
+        "attackRevision": 35,
+        "primaryTargetUnitId": "player2-unit-1",
+        "primaryTargetModelId": "player2-unit-1-model-1",
+        "templateCenter": {
+          "xInches": 14.098,
+          "yInches": 33.662
+        },
+        "templateDeclarationHash": "a6ba711a094f690414ee858fad5dc2cb5ea3a6ac51e604edd26344d081e2ecd6",
+        "batchOrderUnitIds": [
+          "player2-unit-1"
+        ],
+        "batches": [
+          {
+            "revision": 38,
+            "targetId": "player2-unit-1",
+            "mainTarget": true,
+            "coveredModels": 6,
+            "attackDice": 10,
+            "armourDice": 1,
+            "surgeResults": [
+              6
+            ],
+            "bypassedArmourHits": 6,
+            "supplyLost": 2,
+            "casualtyModelIds": [
+              "player2-unit-1-model-1",
+              "player2-unit-1-model-2",
+              "player2-unit-1-model-3",
+              "player2-unit-1-model-4",
+              "player2-unit-1-model-5",
+              "player2-unit-1-model-6"
+            ],
+            "attackResolutionHash": "b4ca524b12471ea3afefde03c1a1c4bbae3613bc328392ce609e98328774d04c",
+            "defenderChoice": {
+              "sideKey": "player2",
+              "chanceReusedWithoutReroll": true
+            }
+          }
+        ],
+        "completedRevision": 38
+      },
+      "signedCasualtyBatches": 1,
+      "tamperedResumeRollRejected": true,
+      "tamperedDamageRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-infested-turret-match-standard.public.json",
+      "roomId": "product-wave4-pvp-bbd36b37-dd25-4eb5-893c-49a2297233cd",
+      "signedActions": 96,
+      "stateHash": "a8c37dc66161fb9065145fb22ddfd3ada388153c9f12858fbfa43fa9c0e9cf69",
+      "webTerminal": true,
+      "attackerDestroyed": false,
+      "settlement": {
+        "pieceId": "player1-unit-1",
+        "attackRevision": 36,
+        "primaryTargetUnitId": "player2-unit-1",
+        "primaryTargetModelId": "player2-unit-1-model-1",
+        "templateCenter": {
+          "xInches": 14.098,
+          "yInches": 33.662
+        },
+        "templateDeclarationHash": "f667c563730fe61cc06d4bc2192baf985cf0eb1bf9835b1631e240b667271429",
+        "batchOrderUnitIds": [
+          "player2-unit-1"
+        ],
+        "batches": [
+          {
+            "revision": 39,
+            "targetId": "player2-unit-1",
+            "mainTarget": true,
+            "coveredModels": 6,
+            "attackDice": 10,
+            "armourDice": 0,
+            "surgeResults": [
+              6
+            ],
+            "bypassedArmourHits": 6,
+            "supplyLost": 2,
+            "casualtyModelIds": [
+              "player2-unit-1-model-1",
+              "player2-unit-1-model-2",
+              "player2-unit-1-model-3",
+              "player2-unit-1-model-4",
+              "player2-unit-1-model-5",
+              "player2-unit-1-model-6"
+            ],
+            "attackResolutionHash": "5d039a48e5a5b79e6d55fee5a1d2cf5c74e5aeb50a67c302a6237a1314ce2b12",
+            "defenderChoice": {
+              "sideKey": "player2",
+              "chanceReusedWithoutReroll": true
+            }
+          }
+        ],
+        "completedRevision": 39
+      },
+      "signedCasualtyBatches": 1,
+      "tamperedResumeRollRejected": true,
       "tamperedDamageRejected": true
     }
   ],
