@@ -117,12 +117,14 @@ async function operate(page,item,choice,parameterized) {
       producerFormChecks.push({kind:item.kind,actionType:choice.actionType,viewportWidth:page.viewportSize().width,
         ...size,...fields,nativeIntentOnly:true});
     }
-    if(item.flow==='fire-wall-charge'||isFireWallCloseRanks(item)&&choice.actionType==='fight'){
+    if(item.flow==='fire-wall-charge'||isFireWallCloseRanks(item)&&choice.actionType==='fight'
+      ||item.scarabTriggerActionType==='resolve_charge'&&choice.actionType==='resolve_charge'){
       const parameters=choice.fireWallFightParentHash?item.fireWallFightParameters
+        :item.scarabTriggerParameters&&choice.actionType==='resolve_charge'?item.scarabTriggerParameters
         :choice.actionType==='resolve_charge'||choice.actionType==='fight'?item.sourceParameters:timingParameters(choice.sourceDomain||choice);
       const fields=await fillWave4NativeFormUiV1(form,choice,parameters,before.envelope.state);
       const size=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));
-      assert.ok(size.scrollWidth<=size.clientWidth+1,'FIRE_WALL_FORM_HORIZONTAL_OVERFLOW');
+      assert.ok(size.scrollWidth<=size.clientWidth+1,'CHARGE_OR_FIGHT_FORM_HORIZONTAL_OVERFLOW');
       producerFormChecks.push({kind:item.kind,actionType:choice.actionType,viewportWidth:page.viewportSize().width,...size,...fields,nativeIntentOnly:true});
     }
     if(isScarabDetonationFight(item,choice)||isFireWallSet(item)&&isFireWallMovementProposal(item,choice)
@@ -403,8 +405,10 @@ try {
           choice=menu.parameterDomains.find(row=>row.actionType==='choose_automatic_hits_casualties');
           assert.ok(choice,'FIRE_WALL_WEB_DEFENDER_CHOICE_REQUIRED');
         }else if(isScarabFlow(item)&&!primaryUsed){
-          choice=menu.parameterDomains.find(row=>isScarabDetonationFight(item,row));
-          assert.ok(choice,'SCARAB_WEB_ATTACK_REQUIRED');
+          choice=item.scarabTriggerActionType&&!state.pendingOfficialScarabDetonation
+            ?menu.parameterDomains.find(row=>row.actionType===item.scarabTriggerActionType)
+            :menu.parameterDomains.find(row=>isScarabDetonationFight(item,row));
+          assert.ok(choice,'SCARAB_WEB_TRIGGER_OR_ATTACK_REQUIRED');
         }else if(item.flow==='slayer-seek'&&!primaryUsed){
           choice=menu.parameterDomains.find(row=>{
             const schema=row.parameterSchema,p=item.sourceParameters;
@@ -702,6 +706,13 @@ try {
         assert.equal(removals[0].definitionId,item.definitionId);
         assert.equal(removals[0].opponentKillAttribution,false);
         assert.ok(events.indexOf(attacks[0])<events.indexOf(removals[0]));
+        if(item.scarabTriggerActionType){
+          const triggerCause=item.flow==='scarab-proximity'?'unit_activation_finished':'charge_succeeded';
+          const cause=events.findIndex(event=>event.type===triggerCause);
+          const trigger=events.findIndex(event=>event.type==='scarab_detonation_attack_required'
+            &&event.opportunities.some(option=>option.definitionId===item.definitionId));
+          assert.ok(cause>=0&&trigger>cause&&events.indexOf(attacks[0])>trigger);
+        }
         assert.equal(state.pieces.find(piece=>piece.id===attacks[0].pieceId).isOnField,false);
         assert.equal(state.pendingOfficialScarabDetonation,undefined);
       }else if(item.flow==='slayer-seek'){
@@ -976,7 +987,8 @@ try {
           friendlySupplyLossPrefixVerified:true,modelsMoved:item.modelsMoved,distanceMilliInches:item.distanceMilliInches,
           psionicEnergyPaid:1,ordinaryPhaseActivationPreserved:true}:{}),
         ...(isScarabFlow(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
-          ...(item.flow==='scarab-proximity'?{enemyGroundActivationPrefixVerified:true}:{successfulChargePrefixVerified:true}),
+          ...(item.scarabTriggerActionType?{triggerSignedInWeb:true,triggerActionType:item.scarabTriggerActionType}
+            :item.flow==='scarab-proximity'?{enemyGroundActivationPrefixVerified:true}:{successfulChargePrefixVerified:true}),
           attackName:item.scarabAttackName||'Phase Blast',sourceRemovedAfterAttack:true}:{}),
         ...(item.flow==='slayer-placement'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           modelsPlaced:item.sourceParameters.placements.length,bloodshardTargetMarked:true}:{}),

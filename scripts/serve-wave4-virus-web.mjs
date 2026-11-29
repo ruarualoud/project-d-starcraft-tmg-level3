@@ -40,6 +40,7 @@ const talDarimConduitSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim
 const slayerSeekSource=['starcraft_tmg_wave4_slayer_seek_v2','starcraft_tmg_wave4_slayer_seek_v3','starcraft_tmg_wave4_slayer_seek_v4','starcraft_tmg_wave4_slayer_seek_v5'].includes(sourceResult.schema);
 const slayerPlacementSource=['starcraft_tmg_wave4_slayer_placement_v2','starcraft_tmg_wave4_slayer_placement_v3','starcraft_tmg_wave4_slayer_placement_v4','starcraft_tmg_wave4_slayer_placement_v5'].includes(sourceResult.schema);
 const scarabDetonationSource=sourceResult.schema==='starcraft_tmg_wave4_scarab_detonation_v1';
+const scarabWebTrigger=scarabDetonationSource&&process.argv.includes('--scarab-web-trigger');
 const fireWallPlacementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_placement_v1';
 const fireWallMovementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_movement_v1';
 const fireWallChargeSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_charge_v1';
@@ -64,7 +65,8 @@ const baseInputs=fireWallGeneratedSetSource?await loadWave4FireWallSummonInputs(
 const rooms=new Map();
 let droneInputs;
 const service={liveEnabled:false,scope:'Wave4 source-bound Native successors; scoped local Web acceptance',rooms:[]};
-const specs=process.argv[5]?await read(path.resolve(process.argv[5])):fireWallGeneratedSetSource
+const specsPath=process.argv.slice(5).find(arg=>!arg.startsWith('--'));
+const specs=specsPath?await read(path.resolve(specsPath)):fireWallGeneratedSetSource
   ?sourceResult.results.filter(proof=>proof.withWall).map(proof=>({
     id:(fireWallSpecialSetSource?'fire-wall-special-set-':'fire-wall-summon-')+proof.id,
     sourceCaseId:proof.id,definitionId:sourceResult.definitionId,placementDefinitionId:proof.definitionId,
@@ -110,7 +112,9 @@ const specs=process.argv[5]?await read(path.resolve(process.argv[5])):fireWallGe
 })):scarabDetonationSource&&sourceResult.linkedTriggerPair?sourceResult.results.map(proof=>{
   const charge=proof.definitionId.includes('/explosive-charge-');
   return {id:charge?'solarite-scarab-explosive-charge':'phasing-scarab-proximity',sourceCaseId:proof.id,definitionId:proof.definitionId,
-    flow:charge?'scarab-explosive-charge':'scarab-proximity',phoneSide:charge?'player2':'player1'};
+    flow:charge?'scarab-explosive-charge':'scarab-proximity',
+    phoneSide:scarabWebTrigger?(charge?'player1':'player2'):(charge?'player2':'player1'),
+    ...(scarabWebTrigger?{scarabTriggerActionType:charge?'resolve_charge':'finish_activation'}:{})};
 }):scarabDetonationSource?[
   {id:'phasing-scarab-proximity',sourceCaseId:'phasing_scarab-proximity-detonation',
     definitionId:'unit:phasing_scarab/proximity-detonation-assault-phase@1',flow:'scarab-proximity',phoneSide:'player1'},
@@ -160,6 +164,7 @@ for(const spec of specs) {
     directory:path.join(directory,'source-bindings',spec.id)});
   const nativeSource=source.open({readOnly:true,directory:sourceDirectory});
   let prefix,prefixReceipts,sourceDisengagePlan,sourceConsumeParameters,sourceParameters,sourceStandardMoveParameters,fireWallCasualtyIndex,fireWallMovingUnitId,fireWallFightParameters,fireWallFightProfileKey,scarabAttackName,sourceRespawnReplanParameters;
+  let scarabTriggerParameters;
   try {
     await nativeSource.restoreDependencies(proof.roomId,sourceAuthority);
     const bundle=await nativeSource.store.loadReplayBundle(proof.roomId);
@@ -289,6 +294,12 @@ for(const spec of specs) {
       const trigger=spec.definitionId.includes('/explosive-charge-')?'charge_succeeded':'unit_activation_finished';
       assert.ok(scarabTriggerRow>=0&&journal[scarabTriggerRow].events.some(event=>event.type===trigger),
         'SCARAB_SIGNED_TRIGGER_REQUIRED');
+      if(spec.scarabTriggerActionType==='resolve_charge'){
+        let resolution=journal[scarabTriggerRow].action;
+        while(resolution&&!resolution.chargeResolutionPlan)resolution=resolution.sourceAction;
+        scarabTriggerParameters=resolution?.chargeResolutionPlan?.canonicalParameters;
+        assert.equal(scarabTriggerParameters?.outcome,'success');
+      }
       scarabAttackName=journal.slice(scarabTriggerRow+1).flatMap(receipt=>receipt.events)
         .find(event=>event.type==='close_combat_attack')?.weaponName;
       assert.ok(scarabAttackName);
@@ -297,10 +308,11 @@ for(const spec of specs) {
       assert.equal(action?.meleePlan?.scarabDetonation?.definitionId,spec.definitionId);
       sourceParameters=action.meleePlan.canonicalParameters;
     }
-    const hintedPrefix=(fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallGeneratedSetSource||fireWallOverlapSource)?proof.boundaryRevision-1:fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+1:slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
+    const hintedPrefix=(fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallGeneratedSetSource||fireWallOverlapSource)?proof.boundaryRevision-1:fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+(spec.scarabTriggerActionType?0:1):slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
       :spec.minimumSourceRevision??(spec.minimumContinuationDepth?proof.trace?.find(row=>row.stackDepth>=spec.minimumContinuationDepth)?.revision-1:0);
     if(talDarimOverwatchSource)assert.ok(hintedPrefix>=0,'TAL_DARIM_OVERWATCH_SIGNED_USE_REQUIRED');
-    for(let count=Number.isSafeInteger(hintedPrefix)?hintedPrefix:0;count<=journal.length;count++) {
+    const lastPrefix=spec.scarabTriggerActionType?hintedPrefix:journal.length;
+    for(let count=Number.isSafeInteger(hintedPrefix)?hintedPrefix:0;count<=lastPrefix;count++) {
       const replay=nativeSource.engine.replay({initialEnvelope:bundle.initialEnvelope,journal:journal.slice(0,count)});
       assert.equal(replay.ok,true);
       const menu = () => source.runtime.enumerate(replay.envelope.state,{matchBinding:replay.envelope.matchBinding});
@@ -315,6 +327,7 @@ for(const spec of specs) {
             &&row.pieceId===fireWallMovingUnitId&&row.profileKey===fireWallFightProfileKey)
           : (fireWallSetSource||fireWallGeneratedSetSource) ? menu().parameterDomains.some(row=>row.definitionId===spec.placementDefinitionId
             &&row.pieceId===fireWallMovingUnitId)
+          : spec.scarabTriggerActionType ? menu().parameterDomains.some(row=>row.actionType===spec.scarabTriggerActionType)
           : menu().parameterDomains.some(row=>(fireWallChargeSource&&row.actionType==='resolve_charge')||row.definitionId===spec.definitionId
             ||scarabDetonationSource&&row.constraints.scarabDetonation?.definitionId===spec.definitionId)))) {
         prefix=replay.envelope;prefixReceipts=count;break;
@@ -349,6 +362,7 @@ for(const spec of specs) {
     ...(talDarimConduitSource ? {sourceParameters,entrySource:proof.entrySource} : {}),
     ...(slayerSeekSource ? {sourceParameters,modelsMoved:proof.modelsMoved,distanceMilliInches:proof.distanceMilliInches} : {}),
     ...(scarabDetonationSource ? {sourceParameters,scarabAttackName} : {}),
+    ...(scarabTriggerParameters ? {scarabTriggerParameters} : {}),
     ...(slayerPlacementSource ? {sourceParameters} : {}),
     ...(fireWallWitness ? {sourceParameters} : {}),
     ...(sourceRespawnReplanParameters?{sourceRespawnReplanParameters}:{}),

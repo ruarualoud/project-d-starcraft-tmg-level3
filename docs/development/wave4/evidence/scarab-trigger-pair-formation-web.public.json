@@ -1,0 +1,213 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/reaver/scarab-live-trigger-web-HGmZbN",
+  "results": [
+    {
+      "kind": "solarite-scarab-explosive-charge",
+      "definitionId": "unit:solarite_scarab/explosive-charge-assault-phase@1",
+      "sourceRoomId": "wave4-solarite_scarab-explosive-charge",
+      "sourceStateHash": "9fd36588acb3923590032ec84cdf532a784bc5793eb31ff260cd68f3781986aa",
+      "sourcePrefixReceipts": 2,
+      "trace": [
+        {
+          "actionType": "resolve_charge",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "149d12d61963eabc7c88492adab25c77906698d67d9ee99a331514236d33c6e9"
+        },
+        {
+          "actionType": "fight",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "7ef281fdb25d456673821cf615e72f0322f83774001dad916d2236bb00092ef9"
+        },
+        {
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 3,
+          "stateHash": "dd8f439f0e466d1d6f9d1efd0433739687e1a6d907c068973999f87739d393ae"
+        },
+        {
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 4,
+          "stateHash": "0e79b93d544ce1e20dff24f143e93776e56c7675a80cd82b85d59458e7b413cf"
+        }
+      ],
+      "signedActions": 4,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "solarite-scarab-explosive-charge",
+          "actionType": "resolve_charge",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "outcome",
+            "path",
+            "placements"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        },
+        {
+          "kind": "solarite-scarab-explosive-charge",
+          "actionType": "fight",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "closeRanksMode",
+            "allocations",
+            "criticalTargetUnitId"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "triggerSignedInWeb": true,
+      "triggerActionType": "resolve_charge",
+      "attackName": "Solarite Blast",
+      "sourceRemovedAfterAttack": true
+    },
+    {
+      "kind": "phasing-scarab-proximity",
+      "definitionId": "unit:phasing_scarab/proximity-detonation-assault-phase@1",
+      "sourceRoomId": "wave4-phasing_scarab-proximity-detonation",
+      "sourceStateHash": "24eaa16f10307be4aa4c75e9514354b14c0b2cff482f7eede0847b786e71f00b",
+      "sourcePrefixReceipts": 0,
+      "trace": [
+        {
+          "actionType": "finish_activation",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "4922b55cbad3e57ce193d577650546da48be68d963a30e1d67bed1c1d4224bf5"
+        },
+        {
+          "actionType": "fight",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "8781e30a94ae25bc11b55ac0340e8010c9391a0db617105a9fcdcaf0fa1060fb"
+        },
+        {
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 3,
+          "stateHash": "7a77e6693310c902f3cd2115b7c35a58761a3bcdb8f153452b4541fee428ed76"
+        },
+        {
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 4,
+          "stateHash": "9e579113933d035fcc705759a8a7aaa83c94403cc3c57e68a08f50bb1a33133e"
+        },
+        {
+          "actionType": "fight",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 5,
+          "stateHash": "7f4dd528aa9fac91bd87b787c8a69f6752a4a986bfdc9713ac9de8c93e8cafce"
+        }
+      ],
+      "signedActions": 5,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "phasing-scarab-proximity",
+          "actionType": "fight",
+          "viewportWidth": 1500,
+          "clientWidth": 334,
+          "scrollWidth": 334,
+          "requiredFields": [
+            "closeRanksMode",
+            "allocations",
+            "surgeTargetUnitId",
+            "criticalTargetUnitId"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "triggerSignedInWeb": true,
+      "triggerActionType": "finish_activation",
+      "attackName": "Phase Blast",
+      "sourceRemovedAfterAttack": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "solarite-scarab-explosive-charge",
+      "actionType": "resolve_charge",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "outcome",
+        "path",
+        "placements"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "solarite-scarab-explosive-charge",
+      "actionType": "fight",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "closeRanksMode",
+        "allocations",
+        "criticalTargetUnitId"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "phasing-scarab-proximity",
+      "actionType": "fight",
+      "viewportWidth": 1500,
+      "clientWidth": 334,
+      "scrollWidth": 334,
+      "requiredFields": [
+        "closeRanksMode",
+        "allocations",
+        "surgeTargetUnitId",
+        "criticalTargetUnitId"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 9,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}
