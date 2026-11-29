@@ -15,3 +15,5 @@ Phasing Scarab 的 Web 专项房从敌方 Ground 单位在 1.8 英寸结束激�
 补验 Phasing Scarab 仍归属在场 Reaver、且当前没有联动激活的状态。召唤限制允许同一强制攻击触发及其近战继续步骤。该状态的五个原生动作通过独立冷重放，Web 专项房从敌方结束激活的签名进入并新增四个实际动作完成攻击、自身移除及双席重放。[存活 Reaver 原生回执](evidence/scarab-proximity-linked-native.public.json) [存活 Reaver Web 回执](evidence/scarab-proximity-linked-web.public.json)
 
 新版专项复验两种触发与存活 Reaver 的联动关系。Solarite Scarab 在 Reaver 结束激活后取得联动席，签出成功冲锋、Solarite Blast 和攻击后移除，共六签。Phasing Scarab 在敌方 Ground 单位结束激活后发起 Phase Blast 并移除，共五签。两房均从声明的工程摆位开始，原生冷重放一致。[有 Reaver 的双触发原生回执](evidence/scarab-trigger-pair-linked-native.public.json)
+
+两间新版 Web 专项房各实签 3 个动作。Solarite 房从成功冲锋与联动激活的签名前缀进入，Phasing 房从敌方结束激活进入。两种武器实际完成攻击，随后移除自身。两席分别恢复，独立请求重放并核对最终哈希。[两种触发的新版双席回执](evidence/scarab-trigger-pair-linked-web.public.json)

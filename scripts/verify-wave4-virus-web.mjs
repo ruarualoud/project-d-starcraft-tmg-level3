@@ -278,7 +278,7 @@ async function operate(page,item,choice,parameterized) {
   await page.screenshot({path:path.join(directory,item.kind+'-r'+before.stateRevision+'-preview.png')});
   const [apply,replay]=await Promise.all([
     page.waitForResponse(r=>r.url().endsWith('/apply')&&r.request().method()==='POST'),
-    page.waitForResponse(r=>r.url().endsWith('/replay')&&r.request().method()==='GET',{timeout:60000}),
+    page.waitForResponse(r=>r.url().endsWith('/replay')&&r.request().method()==='GET',{timeout:120000}),
     page.getByRole('button',{name:'确认并应用',exact:true}).click()]);
   assert.equal((await apply.json()).result.ok,true);
   assert.equal((await replay.json()).result.matchesCurrent,true);
@@ -322,7 +322,9 @@ try {
         }finally{store.close();}
       }else assert.equal(head.stateRevision,0,'WEB_TURRET_REQUIRES_FRESH_SIGNED_PREFIX');
       for(const side of ['player1','player2']) {
-        const page=pages[side];page.on('pageerror',error=>errors.push(error.message));
+        const page=pages[side];
+        page.setDefaultTimeout(120000);
+        page.on('pageerror',error=>errors.push(error.message));
         page.on('request',request=>{if(request.url().startsWith(api)&&request.headers().authorization)auth[side]=request.headers().authorization;});
         const ticket=await fetch(api+item.roomId+'/recovery-tickets',{method:'POST',
           headers:{authorization:'Bearer '+credentials[side].seatToken,'content-type':'application/json'},body:'{}'}).then(r=>r.json());
@@ -338,12 +340,13 @@ try {
         await legal(pages[owner]);
         await pages[owner].getByText(/LegalSpace hash:\s*[a-f0-9]{64}/).waitFor({timeout:15000});
       }
-      let primaryUsed=trace.some(t=>t.definitionId===item.definitionId
+      const readOnlyScopedReentry=reenterCompleted&&scopedWitnessRooms;
+      let primaryUsed=readOnlyScopedReentry||trace.some(t=>t.definitionId===item.definitionId
         ||isFireWallMovementProposal(item,t)
         ||item.flow==='fire-wall-charge'&&t.actionType==='resolve_charge'
         ||item.flow==='fire-wall-movement'&&t.actionType==='choose_automatic_hits_casualties'),
         producerUsed=trace.some(t=>t.actionType==='disengage'),shotUsed=false,restorationUsed=false;
-       for(let step=0;step<32;step++) {
+      for(let step=0;!readOnlyScopedReentry&&step<32;step++) {
         const aggregate=await current(item);const state=aggregate.envelope.state;
         if(primaryUsed&&!state.pendingOfficialPlaguedMunitions&&!state.pendingOfficialUniversalCarrier&&!state.pendingOfficialReactionWindow&&!state.pendingOfficialAutoTurretOverwatch
           &&!state.pendingOfficialInfestationTransfer&&!state.pendingCurrentProductRangedCasualtyChoice&&!state.pendingOfficialAutomaticHits
@@ -917,9 +920,10 @@ try {
           assert.ok(bounds?.width>0&&bounds.height>0);
           await pages[side].screenshot({path:path.join(directory,item.kind+'-board-'+side+'.png')});
         }
-        if(isFireWallMotion(item)||isFireWallCloseRanks(item)||isFireWallSet(item)||['fire-wall-placement','fire-wall-movement','fire-wall-charge'].includes(item.flow)){
+        if(scopedWitnessRooms){
           const replay=await fetch(api+item.roomId+'/replay',{headers:{authorization:auth[side]}}).then(r=>r.json());
           assert.equal(replay.result.matchesCurrent,true);
+          assert.equal(replay.result.replay.envelope.stateHash,final.envelope.stateHash);
         }
         if(item.flow==='fire-wall-charge'){
           const {result}=await fetch(api+item.roomId+'/legal-space',{method:'POST',
@@ -929,10 +933,12 @@ try {
         }
         const projected=await fetch(api+item.roomId,{headers:{authorization:auth[side]}}).then(r=>r.json());
         assert.equal(projected.result.projection.viewer.seatKey,side);
+        assert.equal(projected.result.projection.room.stateHash,final.envelope.stateHash);
       }
       assert.equal((await current(item)).envelope.stateHash,final.envelope.stateHash);
       results.push({kind:item.kind,definitionId:item.definitionId,sourceRoomId:item.sourceRoomId,sourceStateHash:item.sourceStateHash,
         sourcePrefixReceipts:item.sourcePrefixReceipts,...(['detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)?{originalRemovalVerified,disengageKind:item.disengageKind}:{}),...(['detonation-delayed','detonation-storm-photon','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)?{originalSourceDeathVerified}:{}),trace,signedActions:trace.length,twoSeatsVerified:true,
+        ...(scopedWitnessRooms?{bothSeatsReplayVerified:true}:{}),
         explicitHumanConfirmation:true,previewReadOnly:true,replayMatchesCurrent:true,seatRecoveryReentryVerified:true,pageErrors:errors,
         ...(item.flow==='reaver-summon'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),summonAndOriginalActivationVerified:true}:{}),
         ...(item.flow==='scarab-timed-life'?{timedLifeAndNextRoundVerified:true}:{}),

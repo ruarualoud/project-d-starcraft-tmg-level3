@@ -64,3 +64,5 @@
 两间新版工程房都打完五轮。500 分房共 137 签，1–1 平局。第 60 签标记敌方 Firebat，第 72 签结算 Particle Disruptors，第 129 签完成两个模型的 Seek Bloodshed。2000 分房共 120 签，玩家二 2–1。第 66 签完成 Solarite Blast，移除三个目标模型并在结算后移除 Scarab。联动 Scarab 在第四轮突击阶段使用规则器的 Run 候选后继续原局。每间房的两席都重新进入，并各自核对终局重放。Proximity Detonation 由单独的已签触发前缀房验证，完成 Phase Blast、防御结算和自身移除。[新版双规模终局与专项回执](evidence/pvp-engineering-web-certified-match.public.json)
 
 Firebat 喷火模板 190 × 60 mm 仅供工程估算，正式轮廓与尺寸待核。39 条来源继续隔离。[模板量测说明](firebat-template-geometry.zh-CN.md)
+
+使用 `--terrain-abilities` 创建 `scoped_native_abilities_v5` 新房。500／2000 分各完成 5 个正式签名的工程开局动作，核对四张军表、首轮部署和桌面／390 px 双席开局重放。新版专项另覆盖 Seek 绕地形、Blink／Warp Prism Phase 及两条 Scarab 触发。[新版双规模开局](evidence/pvp-engineering-web-terrain.public.json)

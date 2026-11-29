@@ -4597,7 +4597,9 @@
         }
       ],
       "evidenceRefs": [
-        "docs/development/wave4/evidence/scarab-detonation.public.json"
+        "docs/development/wave4/evidence/scarab-detonation.public.json",
+        "docs/development/wave4/evidence/scarab-trigger-pair-linked-native.public.json",
+        "docs/development/wave4/evidence/scarab-trigger-pair-linked-web.public.json"
       ],
       "fullMatchAdmission": false
     }
@@ -5655,7 +5657,8 @@
         "docs/development/wave4/evidence/slayer-placement-web-v3.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json",
-        "docs/development/wave4/evidence/slayer-placement-v4.public.json"
+        "docs/development/wave4/evidence/slayer-placement-v4.public.json",
+        "docs/development/wave4/evidence/slayer-placement-web-v4.public.json"
       ],
       "remaining": [
         "arbitrary_terrain_and_formations_beyond_the_proven_round_base_bound"
@@ -5668,7 +5671,7 @@
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
       "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase_with_round_blocker_bound",
-      "webVerificationScope": "native_form_blink_and_warp_prism_phase_and_constrained_formation_plus_skirmish_marked_attack",
+      "webVerificationScope": "native_form_blink_and_warp_prism_phase_and_constrained_formation_plus_skirmish_marked_attack plus_v4_configuration_both_seat_replay",
       "frozenCurrentPlaceHosts": [
         "unit:slayer__stalker_/blink-movement-phase@1",
         "card:warp_prism/phase-any@1"
@@ -5708,7 +5711,8 @@
         "docs/development/wave4/evidence/slayer-seek-v3.public.json",
         "docs/development/wave4/evidence/slayer-seek-web-v3.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json",
-        "docs/development/wave4/evidence/slayer-seek-v4.public.json"
+        "docs/development/wave4/evidence/slayer-seek-v4.public.json",
+        "docs/development/wave4/evidence/slayer-seek-web-v4.public.json"
       ],
       "remaining": [
         "terrain_and_formation_cases_without_a_certified_shortest_route_or_attainable_bound"
@@ -5720,7 +5724,7 @@
       "fullAtomAdmission": false,
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
-      "webVerificationScope": "signed_supply_loss_prefix_rooms_for_direct_detour_and_last_model_native_form_settlement_recovery_replay",
+      "webVerificationScope": "signed_supply_loss_prefix_rooms_for_direct_detour_and_last_model_native_form_settlement_recovery_replay plus_single_and_two_model_rectangle_detour_native_form_and_both_seat_replay",
       "additionalNativeVerifiedScope": "one_and_two_model_certified_ground_detours_and_last_friendly_model_position plus_single_and_two_model_impassable_rectangle_detours_at_native_precision"
     },
     {

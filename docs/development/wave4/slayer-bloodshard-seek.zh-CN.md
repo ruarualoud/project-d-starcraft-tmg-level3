@@ -38,3 +38,5 @@ Seek Bloodshed 以实际 Autocannon 命中造成友军 Supply 由 2 降至 1 来
 ## 矩形地形绕行
 
 新版规则 3.272.0 以不可通行矩形的角点构造路线长度下界，获准路线仍由原生空间规则校验地形完整边缘、速度、接战和随队落点。直线被阻挡时，只公开达到原生距离下界的路线。单模型房保留绕两侧的等长选择并走满 8 英寸，双模型房走满 4 英寸并完成随队模型落位。两房各消耗 1 PE，各四个原生签名，攻击前缀及结果均经冷重放。新版配置也复验双模型 Blink 与 Warp Prism Phase，三间原生房各一签。复杂地形、跨高程和未达到队形下界的情况仍待验。新增完整原子 0。[Seek 矩形地形回执](evidence/slayer-seek-v4.public.json) · [两条 PLACE 原生回执](evidence/slayer-placement-v4.public.json)
+
+新版 390 px Web 专项实签单模型和双模型的矩形绕行各 2 个动作，Blink 与 Warp Prism Phase 的三间双模型房各 1 个动作。两席分别恢复后，房间投影与原生重放均核对同一最终哈希。[Seek 双席回执](evidence/slayer-seek-web-v4.public.json) · [PLACE 双席回执](evidence/slayer-placement-web-v4.public.json)

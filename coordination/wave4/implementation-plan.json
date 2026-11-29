@@ -177,7 +177,10 @@
         "docs/development/wave4/evidence/fire-wall-overlap-blink-web.public.json",
         "docs/development/wave4/evidence/slayer-seek-v4.public.json",
         "docs/development/wave4/evidence/slayer-placement-v4.public.json",
-        "docs/development/wave4/evidence/scarab-trigger-pair-linked-native.public.json"
+        "docs/development/wave4/evidence/scarab-trigger-pair-linked-native.public.json",
+        "docs/development/wave4/evidence/slayer-seek-web-v4.public.json",
+        "docs/development/wave4/evidence/slayer-placement-web-v4.public.json",
+        "docs/development/wave4/evidence/scarab-trigger-pair-linked-web.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit."
     },
@@ -285,7 +288,15 @@
           "docs/development/wave4/evidence/pvp-engineering-web-directed-match.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json"
         ],
-        "fullMatchAdmission": false
+        "fullMatchAdmission": false,
+        "latestConfigurationOpenings": {
+          "abilityScope": "scoped_native_abilities_v5",
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-terrain.public.json",
+          "signedActionsByScale": {
+            "Skirmish": 5,
+            "Standard": 5
+          }
+        }
       }
     }
   ],
@@ -301,10 +312,10 @@
     "productionPublish": false
   },
   "next": [
-    "继续 Slayer 复杂地形与未达到几何下界的队形，完成新版双席终局及专项核对。",
+    "继续新版 500／2000 分双席终局，补 Slayer 复杂地形与未达到几何下界的队形。",
     "补 Fire Wall 的其他生成单位入口，再验桌面、部署与近战位移中的其余多模型伤亡重排。",
     "继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T00:32:59.835Z"
+  "updatedAt": "2026-11-29T00:42:28.180Z"
 }
