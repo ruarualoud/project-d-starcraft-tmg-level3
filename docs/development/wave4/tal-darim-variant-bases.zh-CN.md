@@ -29,3 +29,11 @@ Warp Conduit 原生两轮共 36 个签名动作。Proxy Pylon 首轮受锁，第
 塔达林 Pylon 复用签名 Supply 损失账和非 Unique 已耗竭战术卡刷新。8 英寸用实际模型底座测量，整队被移除时使用最后在场的底座。近距友军或敌军有 Supply 损失时，Pylon 控制者选择一张合格卡并恢复 Ready。Unique 卡、无 Supply 损失、超距以及生成当轮锁定的 Pylon 都不会给出相应选择。
 
 五间具名工程房完成 7 个签名动作并逐房独立只读恢复，新增原子 0。原生攻击后继已验，独立网页卡牌选择和同房混合条件待补。[原生回执](evidence/bloodshard-monument.public.json)
+
+## 两种分值的军表接线
+
+v15 工程房从实际军表读取 Slayer、Tal’darim 势力、Warp Prism 和 Reaver。Slayer 接入移动、PLACE 和反应，Tal’darim 绑定 Proxy Pylon、Bloodshard Monument 与三条 Chain of Ascension，实际购入 Warp Prism 时绑定 Phase。Reaver 军表按实际出现绑定 Scarab、Shuttle 和轮末后继。复用现有原生消费者，新增游戏原子 0。
+
+2000 分 Web 大厅接受 Tal’darim 对 Stukov 的军表，导出回读及错版拒绝通过。服务默认切回 v14 后，原选房以 v15 创建并在再次重启后由两席恢复到同一初始哈希。对照重建两个 v14 原房的初始状态与定义列表，状态哈希、定义顺序逐项相同。Proxy Pylon 的 Overwatch 和 Warp Conduit 在具名专项已验，仍待合入此房间配置。
+
+[2000 分发布选择回执](evidence/pvp-tal-darim-release-selection-web.public.json)

@@ -79,7 +79,7 @@ function roster(sideKey,scaleId,mineralBudget,faction,cards,units){
 }
 
 export function createWave4PvpRosterCandidates({firebatFlamerUpgrade=false,siegeTemplateDemo=false,stukovCombatDemo=false,
-  fireWallDemo=false,reaverDemo=false}={}){
+  fireWallDemo=false,reaverDemo=false,talDarimStandard=false}={}){
   return [
     roster('player1','Skirmish',500,'tal_darim',['forge'],[unit('slayer','slayer__stalker_','large'),
       unit('zealot','zealot','small',['My Life for Aiur','Leg Enhancements','We Stand as One'])]),
@@ -90,7 +90,9 @@ export function createWave4PvpRosterCandidates({firebatFlamerUpgrade=false,siege
         ?[unit('firebat','firebat','small',['Need A Light?']),unit('firebat-support','firebat')]
         :[unit('firebat','firebat'),unit('marine','marine','small',['Grenades - Frag'])]),
       ...(!fireWallDemo?[unit('marauder','marauder')]:[])]),
-    reaverDemo?roster('player1','Standard',2000,'nerazim',['gateway','robotics_support_bay','nexus'],[
+    talDarimStandard?roster('player1','Standard',2000,'tal_darim',['forge','templar_archives','warp_prism'],[
+      unit('slayer','slayer__stalker_','large'),unit('zealot','zealot','small',['My Life for Aiur','Leg Enhancements','We Stand as One']),
+    ]):reaverDemo?roster('player1','Standard',2000,'nerazim',['gateway','robotics_support_bay','nexus'],[
       unit('reaver','reaver','small',['Solarite Scarab','Phasing Scarab','Shuttle']),unit('zealot','zealot'),
     ]):siegeTemplateDemo?roster('player1','Standard',2000,'terran_armed_forces',['armory'],[
       unit('siege','siege_tank','small',['Mode Transformation','Shaped Blast','Smart Shells']),

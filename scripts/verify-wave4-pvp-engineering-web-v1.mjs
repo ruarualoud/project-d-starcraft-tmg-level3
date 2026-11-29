@@ -7,7 +7,8 @@ import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
-  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_PVP_REAVER_DEFINITIONS,WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,
+  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,hasWave4ReaverScope,WAVE4_PVP_REAVER_DEFINITIONS,
+  WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,WAVE4_PVP_TAL_DARIM_DEFINITIONS,
   hasWave4FireWallScope,hasWave4StukovCombatScope,hasWave4InfestedTurretScope,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {wave4AbilityIntent,wave4ReaverMatchIntent,wave4SourceDomain as sourceDomain} from './support/wave4-pvp-ability-witness-v1.mjs';
@@ -17,7 +18,7 @@ import {verifyWave4SiegeSettlements} from './support/wave4-siege-settlement-witn
 import {allowsOfficialTemplateAdaptiveBatchOrderV13} from '../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
 import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1,hasOfficialFireWallBeforeCasualtyPolicyV1}
   from '../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
-import {allowsOfficialSpawnRoundSpecialAbilityV1} from '../packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs';
+import {allowsOfficialSpawnRoundSpecialAbilityV1,OFFICIAL_PROXY_PYLON_DEFINITION_ID} from '../packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs';
 import {inspectOfficialMultiModelCasualtySelectionV1} from '../packages/rule-atoms/official-multi-model-casualty-resolution-kernel-v1.mjs';
 import {createOfficialSelectedRosterSpatialActionRuntimeV1,instantiateOfficialSelectedRosterSpatialActionV1}
   from '../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
@@ -69,9 +70,10 @@ const turretScope=hasWave4InfestedTurretScope(abilityScope);
 const stukovScope=hasWave4StukovCombatScope(abilityScope);
 const fireWallScope=hasWave4FireWallScope(abilityScope);
 const reaverScope=abilityScope===WAVE4_REAVER_ABILITY_SCOPE;
+const talDarimScope=abilityScope===WAVE4_ROSTER_ABILITY_SCOPE;
 assert.ok(!reuseSiegeLineup||abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE);
 const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
-const evidenceBase='pvp-engineering-web'+(reaverScope?'-reaver':fireWallScope?'-fire-wall':stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
+const evidenceBase='pvp-engineering-web'+(talDarimScope?'-tal-darim':reaverScope?'-reaver':fireWallScope?'-fire-wall':stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
   :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?'-formation-terrain'
   :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?'-terrain'
   :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
@@ -80,7 +82,7 @@ const evidenceDirectory=path.join(root,'docs/development/wave4/evidence');
 const openingEvidence=path.join(evidenceDirectory,evidenceBase+'.public.json');
 const roundEvidence=path.join(evidenceDirectory,evidenceBase+'-round.public.json');
 const candidates=createWave4PvpRosterCandidates({firebatFlamerUpgrade:flamer,siegeTemplateDemo:siege,
-  stukovCombatDemo:stukovScope,fireWallDemo:fireWallScope,reaverDemo:reaverScope});
+  stukovCombatDemo:stukovScope,fireWallDemo:fireWallScope,reaverDemo:reaverScope,talDarimStandard:talDarimScope});
 const domainButton=(page,domain)=>page.getByTestId('native-domain-'+domain.domainId);
 
 async function verifyManualBuilder(page,setup){
@@ -292,8 +294,8 @@ async function applyShuttleLanding(page,id,domain,parameters){
     sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false};
   await atomicWrite(path.join(directory,'pvp-engineering-web-reaver-shuttle-landing.public.json'),JSON.stringify(evidence,null,2)+'\n');
 }
-function turretSetIntent(state,domains){
-  const domain=domains.find(row=>row.definitionId===WAVE4_PVP_TURRET_DEFINITIONS.set);
+function specialUnitSetIntent(state,domains,definitionId=WAVE4_PVP_TURRET_DEFINITIONS.set){
+  const domain=domains.find(row=>row.definitionId===definitionId);
   if(!domain)return null;
   const raw=sourceDomain(domain),schema=raw.parameterSchema;
   const defaults=timingParameters({parameterSchema:{...schema,required:schema.required.filter(key=>key!=='coordinate')}});
@@ -301,7 +303,7 @@ function turretSetIntent(state,domains){
   const fractions=[0.15,0.3,0.5,0.7,0.85];
   const points=fractions.flatMap(x=>fractions.map(y=>({xMilliInches:Math.round(state.board.widthInches*x*1000),
     yMilliInches:Math.round(state.board.heightInches*y*1000)})));
-  if(stukovScope){
+  if(stukovScope&&definitionId===WAVE4_PVP_TURRET_DEFINITIONS.set){
     const raven=state.pieces.find(piece=>onTable(piece)&&piece.sideKey!==domain.sideKey&&piece.officialUnitRecordKey==='army_units:raven');
     const model=raven&&liveModels(raven)[0];
     if(model){
@@ -323,7 +325,7 @@ function turretSetIntent(state,domains){
   return null;
 }
 function turretMatchIntent(state,domains){
-  const set=turretSetIntent(state,domains);
+  const set=specialUnitSetIntent(state,domains);
   if(set)return set;
   const {infestation,overwatch}=WAVE4_PVP_TURRET_DEFINITIONS;
   const reaction=domains.find(row=>row.definitionId===infestation||row.definitionId===overwatch);
@@ -421,7 +423,7 @@ async function deployOpeningTurret(pages,seats,id){
     const head=await current(id),state=head.envelope.state,side=state.activeSideKey;
     assert.equal(state.phase,'movement');
     const {legalSpace}=await roomApi(pages[side],seats[side],id,'legal-space',{});
-    const set=turretSetIntent(state,legalSpace.parameterDomains);
+    const set=specialUnitSetIntent(state,legalSpace.parameterDomains);
     const finish=legalSpace.parameterDomains.find(row=>row.actionType==='finish_activation');
     const pass=legalSpace.finiteActions.find(row=>row.action.actionType==='pass');
     const domain=set?.domain||finish;
@@ -641,7 +643,8 @@ async function advanceMatch(pages,prior){
       ||(directedAbilities&&side==='player1'&&!seekCompleted&&s.round>=4&&testZealot&&canMove(testZealot)?testZealot:null)
       ||(directedAbilities&&friendly.find(canMove))
       ||friendly[0];
-    const special=(reaverScope?wave4ReaverMatchIntent(s,domains,enemy):null)
+    const special=(hasWave4ReaverScope(abilityScope)?wave4ReaverMatchIntent(s,domains,enemy):null)
+      ||(talDarimScope?specialUnitSetIntent(s,domains,OFFICIAL_PROXY_PYLON_DEFINITION_ID):null)
       ||(fireWallScope?fireWallPlacementIntent(s,domains):null)||(turretScope?turretMatchIntent(s,domains):null)
       ||(stukovScope?stukovMatchIntent(domains):null)||(siege?siegeMatchIntent(s,domains):null)
       ||(directedAbilities?wave4AbilityIntent(s,domains,enemy,{preferBasicScarab:reaverScope}):null)
@@ -739,7 +742,7 @@ async function advanceMatch(pages,prior){
       }else parameters=timingParameters(raw);
     }
     const proposal=domain?{kind:'parameterized',domainId:domain.domainId,parameters}:{kind:'finite',actionKey:finite.actionKey};
-    if(reaverScope&&domain?.definitionId===WAVE4_PVP_REAVER_DEFINITIONS.shuttle
+    if(hasWave4ReaverScope(abilityScope)&&domain?.definitionId===WAVE4_PVP_REAVER_DEFINITIONS.shuttle
       &&domain.actionType==='resolve_unit_lifecycle_consumer'){
       seats[side]=await reenter(pages[side],seats[side],id);
       await applyShuttleLanding(pages[side],id,domain,parameters);
@@ -768,16 +771,18 @@ async function combatProgress(prior,head){
       && OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1.sourceDefinitionIds.includes(event.definitionId))
     ||(turretScope&&event.type==='reaction_ability_resolved'
       &&[WAVE4_PVP_TURRET_DEFINITIONS.overwatch,WAVE4_PVP_TURRET_DEFINITIONS.infestation].includes(event.definitionId))
-    ||(turretScope&&event.type==='spawn_round_ability_lock_bound'&&event.sourceDefinitionId===WAVE4_PVP_TURRET_DEFINITIONS.set)
+    ||(event.type==='spawn_round_ability_lock_bound'
+      &&(turretScope&&event.sourceDefinitionId===WAVE4_PVP_TURRET_DEFINITIONS.set
+        ||talDarimScope&&event.sourceDefinitionId===OFFICIAL_PROXY_PYLON_DEFINITION_ID))
     ||(stukovScope&&['infestation_status_applied','infestation_activation_exchanged','infestation_damage_cleanup_completed'].includes(event.type))
     ||(stukovScope&&event.type==='reaction_ability_resolved'&&WAVE4_PVP_STUKOV_DEFINITIONS.reactions.includes(event.definitionId))
     ||(event.type==='summoned_unit_deployed'&&event.sourceDefinitionId?.startsWith('unit:reaver/'))
-    ||(reaverScope&&(event.type==='named_round_once_game_override_granted'&&event.definitionId===WAVE4_PVP_REAVER_DEFINITIONS.microfactory
+    ||(hasWave4ReaverScope(abilityScope)&&(event.type==='named_round_once_game_override_granted'&&event.definitionId===WAVE4_PVP_REAVER_DEFINITIONS.microfactory
       ||event.type==='relocation_ability_resolved'&&event.definitionId===WAVE4_PVP_REAVER_DEFINITIONS.triangulation
       ||event.type==='reserve_deployed_via_special_entry'&&event.effectKind==='reserve_beacon_landing')))
     .map(event=>({revision:receipt.postStateRevision,type:event.seekBloodshedAuthorization?'seek_bloodshed_moved':event.type,
       definitionId:event.sourceDefinitionId||event.definitionId||event.seekBloodshedAuthorization?.sourceDefinitionId
-        ||(reaverScope&&event.effectKind==='reserve_beacon_landing'?WAVE4_PVP_REAVER_DEFINITIONS.shuttle:undefined),
+        ||(hasWave4ReaverScope(abilityScope)&&event.effectKind==='reserve_beacon_landing'?WAVE4_PVP_REAVER_DEFINITIONS.shuttle:undefined),
       pieceId:event.pieceId||event.sourceInstanceId||(stukovScope?event.sourcePieceId:undefined),
       targetPieceId:event.targetPieceId||event.seekBloodshedAuthorization?.targetPieceId}))) : [];
   const firebatActions=flamer?signed.flatMap(receipt=>receipt.events.flatMap(event=>{
@@ -920,7 +925,7 @@ try{
       const id=seats.player1.roomId;
       assert.ok(id&&id===seats.player2.roomId);
       const units=setup.scale==='Skirmish'?{player1:'army_units:slayer__stalker_',player2:'army_units:firebat'}
-        :stukovScope?{player1:reaverScope?'army_units:zealot':'army_units:raven',player2:'army_units:stukov'}
+        :stukovScope?{player1:talDarimScope?'army_units:slayer__stalker_':reaverScope?'army_units:zealot':'army_units:raven',player2:'army_units:stukov'}
         :{player1:siege?'army_units:siege_tank':'army_units:reaver',player2:'army_units:infested_marine'};
       const deployments=[];
       const actions=openingPrefix.map(row=>row.action.actionType);
@@ -973,7 +978,7 @@ try{
       const final=await current(id);
       const lineupSource=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'lineup-source.json'),'utf8'));
       assert.equal(lineupSource.abilityScope,service.newRoomAbilityScope);
-      let stukovNativeDefinitionsBound,reaverNativeDefinitionsBound;
+      let stukovNativeDefinitionsBound,reaverNativeDefinitionsBound,talDarimNativeDefinitionsBound;
       if(flamer){
         const runtime=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'runtime.json'),'utf8'));
         const actions=runtime.executorManifest.flatMap(executor=>executor.actionTypes);
@@ -996,6 +1001,11 @@ try{
             stukovNativeDefinitionsBound=definitions.filter(id=>bindings.sourceDefinitionIds.includes(id));
             if(setup.scale==='Standard')assert.deepEqual(stukovNativeDefinitionsBound,definitions);
             assert.ok(state.officialRepeatedActivationIdentityPolicy);
+          }
+          if(talDarimScope){
+            talDarimNativeDefinitionsBound=Object.values(WAVE4_PVP_TAL_DARIM_DEFINITIONS).flat();
+            assert.ok(talDarimNativeDefinitionsBound.every(id=>bindings.sourceDefinitionIds.includes(id)));
+            assert.ok(state.officialTalDarimThresholdPolicy&&state.officialSlayerDirectedActionsPolicy);
           }
           if(reaverScope&&setup.scale==='Standard'){
             const reaver=state.pieces.find(piece=>piece.officialUnitRecordKey==='army_units:reaver');
@@ -1050,6 +1060,7 @@ try{
         ...(turretScope?{turretNativeDefinitionsBound:Object.values(WAVE4_PVP_TURRET_DEFINITIONS),...(turretPlacement?{turretPlacement}:{})}:{}),
         ...(stukovScope?{stukovNativeDefinitionsBound}:{}),
         ...(reaverNativeDefinitionsBound?{reaverNativeDefinitionsBound}:{}),
+        ...(talDarimNativeDefinitionsBound?{talDarimNativeDefinitionsBound}:{}),
         ...(fireWallScope?{fireWallRuntimeBound:true,...(fireWallPlacement?{fireWallPlacement}:{})}:{}),
         ...(setup.scale==='Standard'?{stukovImportedGoliathConversion:true}:{}),
         ...(omittedScreenshots.length?{screenshotsOmittedForDiskSpace:omittedScreenshots}:{}),

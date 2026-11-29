@@ -8,7 +8,8 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
 import {WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
-  WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_PVP_REAVER_DEFINITIONS}
+  WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_PVP_REAVER_DEFINITIONS,
+  WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PVP_TAL_DARIM_DEFINITIONS}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 
@@ -21,15 +22,16 @@ const armyKey='@project-d/starcraft-tmg/product/v1/army-lists';
 const read=async ref=>JSON.parse(await fs.readFile(ref,'utf8'));
 const siege=process.argv.includes('--siege-template');
 const reaver=process.argv.includes('--reaver');
-assert.ok(!(siege&&reaver));
-const standard=siege||reaver;
+const talDarim=process.argv.includes('--tal-darim');
+assert.ok([siege,reaver,talDarim].filter(Boolean).length<=1);
+const standard=siege||reaver||talDarim;
 const scale=standard?'Standard':'Skirmish';
 const mineralBudget=standard?2000:500;
-const selectedScope=reaver?WAVE4_REAVER_ABILITY_SCOPE:siege?WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE:WAVE4_FIREBAT_ABILITY_SCOPE;
-const restartedDefaultScope=reaver?WAVE4_FIRE_WALL_ABILITY_SCOPE:WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE;
-const restartedFlag=reaver?'--fire-wall-abilities':'--compound-terrain-abilities';
+const selectedScope=talDarim?WAVE4_ROSTER_ABILITY_SCOPE:reaver?WAVE4_REAVER_ABILITY_SCOPE:siege?WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE:WAVE4_FIREBAT_ABILITY_SCOPE;
+const restartedDefaultScope=talDarim?WAVE4_REAVER_ABILITY_SCOPE:reaver?WAVE4_FIRE_WALL_ABILITY_SCOPE:WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE;
+const restartedFlag=talDarim?'--reaver-abilities':reaver?'--fire-wall-abilities':'--compound-terrain-abilities';
 const candidates=createWave4PvpRosterCandidates({firebatFlamerUpgrade:true,siegeTemplateDemo:standard,
-  reaverDemo:reaver,stukovCombatDemo:reaver,fireWallDemo:reaver})
+  reaverDemo:reaver,stukovCombatDemo:reaver||talDarim,fireWallDemo:reaver||talDarim,talDarimStandard:talDarim})
   .filter(row=>row.scaleId===scale);
 let child;
 
@@ -96,7 +98,7 @@ async function importRoster(page,text,name){
 const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
 let proof;
 try{
-  const initial=await start(reaver?'--reaver-abilities':siege?'--siege-template-abilities':'--firebat-abilities');
+  const initial=await start(talDarim?'--roster-abilities':reaver?'--reaver-abilities':siege?'--siege-template-abilities':'--firebat-abilities');
   assert.equal(initial.newRoomAbilityScope,selectedScope);
   const desktop=await browser.newContext({viewport:{width:1280,height:900},permissions:['clipboard-read','clipboard-write']});
   const phone=await browser.newContext({viewport:{width:390,height:844}});
@@ -201,6 +203,18 @@ try{
     assert.ok(reaverDefinitionIds.every(id=>scope.sourceDefinitionIds.includes(id)));
     assert.ok(actions.includes('resolve_unit_lifecycle_consumer'));
   }
+  const talDarimDefinitionIds=talDarim?Object.values(WAVE4_PVP_TAL_DARIM_DEFINITIONS).flat():[];
+  if(talDarim){
+    assert.equal(selected.recipes.player1.factionRecordKey,'tactical_cards:tal_darim');
+    assert.ok(authority.state.pieces.some(piece=>piece.officialUnitRecordKey==='army_units:slayer__stalker_'));
+    assert.ok(authority.state.officialTalDarimThresholdPolicy&&authority.state.officialSlayerDirectedActionsPolicy);
+    const scope=await read(path.join(roomDir,'scope.json'));
+    assert.ok([...talDarimDefinitionIds,'card:tal_darim/proxy-pylon-any@1',
+      'unit:slayer__stalker_/seek-bloodshed-any-phase@1','card:warp_prism/phase-any@1']
+      .every(id=>scope.sourceDefinitionIds.includes(id)));
+    assert.ok(!scope.sourceDefinitionIds.some(id=>/^unit:(reaver|[a-z_]*scarab)\//u.test(id)));
+    assert.ok(actions.includes('resolve_unit_lifecycle_ability')&&actions.includes('resolve_relocation_ability'));
+  }
   await stop();
 
   restarted=await start(restartedFlag);
@@ -231,8 +245,9 @@ try{
     rosterExportImportRoundTrip:true,mismatchedSetupImportRejected:true,legacyTextImportVerified:true,
     ...(siege?{siegeTemplateRoomExecutorBound:true,geometryDiameterMillimetres:127}:{}),
     ...(reaver?{reaverDefinitionIds,shuttleRoundEndExecutorBound:true}:{}),
+    ...(talDarim?{talDarimDefinitionIds,slayerMovementAndReactionBound:true,warpPrismPhaseBound:true,proxyPylonBound:true}:{}),
     sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false};
 }finally{await browser.close();await stop();}
-const evidenceFile=reaver?'pvp-reaver-release-selection-web.public.json':siege?'pvp-siege-template-web-room.public.json':'pvp-release-selection-web.public.json';
+const evidenceFile=talDarim?'pvp-tal-darim-release-selection-web.public.json':reaver?'pvp-reaver-release-selection-web.public.json':siege?'pvp-siege-template-web-room.public.json':'pvp-release-selection-web.public.json';
 await atomicWrite(path.join(root,'docs/development/wave4/evidence',evidenceFile),JSON.stringify(proof,null,2)+'\n');
 console.log(JSON.stringify(proof));

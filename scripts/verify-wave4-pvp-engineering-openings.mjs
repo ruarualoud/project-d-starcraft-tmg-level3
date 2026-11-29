@@ -10,7 +10,8 @@ import {prepareOfficialSkirmish500EngineeringOpeningV1,prepareOfficialSkirmish50
   from '../packages/product-composition/official-skirmish-500-room-factory-v1.mjs';
 import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
-import {createWave4PvpScopedTableV1,wave4PvpEntryWitness,WAVE4_VERIFIED_ABILITY_SCOPE,WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE}
+import {createWave4PvpScopedTableV1,wave4PvpEntryWitness,WAVE4_VERIFIED_ABILITY_SCOPE,WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,
+  WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PVP_TAL_DARIM_DEFINITIONS}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {bindWave4TurretRoom} from './support/wave4-turret-room-v1.mjs';
 
@@ -20,12 +21,15 @@ const {context,dataset,snapshot}=inputs;
 const partition=context.resources.armyBuilder.catalogueSelection;
 const results=[];
 const signed=process.argv.includes('--signed');
-const abilityScope=process.argv.includes('--reaver-abilities')?WAVE4_REAVER_ABILITY_SCOPE
+const abilityScope=process.argv.includes('--roster-abilities')?WAVE4_ROSTER_ABILITY_SCOPE
+  :process.argv.includes('--reaver-abilities')?WAVE4_REAVER_ABILITY_SCOPE
   :process.argv.includes('--directed-abilities')?WAVE4_DIRECTED_ABILITY_SCOPE
   :process.argv.includes('--verified-abilities')?WAVE4_VERIFIED_ABILITY_SCOPE:undefined;
 const reaver=abilityScope===WAVE4_REAVER_ABILITY_SCOPE;
-const candidates=createWave4PvpRosterCandidates(reaver
-  ?{reaverDemo:true,firebatFlamerUpgrade:true,siegeTemplateDemo:true,stukovCombatDemo:true,fireWallDemo:true}:{});
+const rosterBound=abilityScope===WAVE4_ROSTER_ABILITY_SCOPE;
+const candidates=createWave4PvpRosterCandidates(reaver||rosterBound
+  ?{reaverDemo:reaver,firebatFlamerUpgrade:true,siegeTemplateDemo:true,stukovCombatDemo:true,fireWallDemo:true,
+    talDarimStandard:rosterBound}:{});
 if(reaver){
   const small=candidates.find(row=>row.scaleId==='Skirmish'&&row.sideKey==='player1');
   const standard=candidates.find(row=>row.scaleId==='Standard'&&row.sideKey==='player1');
@@ -72,7 +76,7 @@ for(const scale of ['Skirmish','Standard']){
     exactFactoryOpeningVerified:true,formalFactoryRejectedEngineeringGeometry:true,...(signedRoom?{signedRoom}:{})});
   console.log(JSON.stringify(results.at(-1)));
 }
-const proofName=reaver?'pvp-engineering-reaver-openings':abilityScope===WAVE4_DIRECTED_ABILITY_SCOPE?'pvp-engineering-directed-openings'
+const proofName=rosterBound?'pvp-engineering-tal-darim-openings':reaver?'pvp-engineering-reaver-openings':abilityScope===WAVE4_DIRECTED_ABILITY_SCOPE?'pvp-engineering-directed-openings'
   :abilityScope?'pvp-engineering-ability-openings':signed?'pvp-engineering-signed':'pvp-engineering-openings';
 await atomicWrite(path.join(root,'docs/development/wave4/evidence/'+proofName+'.public.json'),JSON.stringify({
   schema:'starcraft_tmg_wave4_pvp_engineering_openings_v1',status:'passed_scoped_openings',
@@ -86,10 +90,17 @@ async function verifySigned(scale,opening,selected){
   await fs.mkdir(path.join(root,inputs.directory),{recursive:true});
   const directory=await fs.mkdtemp(path.join(root,inputs.directory,scale.toLowerCase()+'-'));
   const scene=createWave4PvpScopedTableV1({inputs,opening,candidates:selected,abilityScope});
+  if(rosterBound){
+    const expected=Object.values(WAVE4_PVP_TAL_DARIM_DEFINITIONS).flat();
+    assert.ok(expected.every(id=>scene.sourceDefinitionIds.includes(id)));
+    assert.ok(scene.state.officialTalDarimThresholdPolicy&&scene.state.officialSlayerDirectedActionsPolicy);
+    assert.ok(!scene.sourceDefinitionIds.some(id=>/^unit:(reaver|[a-z_]*scarab)\//u.test(id)));
+    assert.equal(scene.sourceDefinitionIds.includes('card:warp_prism/phase-any@1'),scale==='Standard');
+  }
   const bound=await bindWave4TurretRoom({inputs,directory,...scene});
   const native=bound.open();
   const entries=scale==='Skirmish'?{player1:reaver?'reaver':'slayer',player2:'firebat'}
-    :{player1:'reaver',player2:'infested_marine'};
+    :{player1:rosterBound?'slayer':'reaver',player2:'infested_marine'};
   let head;
   try{
     const seats=await native.create(roomId,bound.authority);

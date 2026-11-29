@@ -37,7 +37,9 @@ export const WAVE4_INFESTED_TURRET_ABILITY_SCOPE='scoped_native_abilities_v11';
 export const WAVE4_STUKOV_COMBAT_ABILITY_SCOPE='scoped_native_abilities_v12';
 export const WAVE4_FIRE_WALL_ABILITY_SCOPE='scoped_native_abilities_v13';
 export const WAVE4_REAVER_ABILITY_SCOPE='scoped_native_abilities_v14';
-export const hasWave4FireWallScope=scope=>scope===WAVE4_FIRE_WALL_ABILITY_SCOPE||scope===WAVE4_REAVER_ABILITY_SCOPE;
+export const WAVE4_ROSTER_ABILITY_SCOPE='scoped_native_abilities_v15';
+export const hasWave4ReaverScope=scope=>scope===WAVE4_REAVER_ABILITY_SCOPE||scope===WAVE4_ROSTER_ABILITY_SCOPE;
+export const hasWave4FireWallScope=scope=>scope===WAVE4_FIRE_WALL_ABILITY_SCOPE||hasWave4ReaverScope(scope);
 export const hasWave4StukovCombatScope=scope=>scope===WAVE4_STUKOV_COMBAT_ABILITY_SCOPE||hasWave4FireWallScope(scope);
 export const hasWave4InfestedTurretScope=scope=>scope===WAVE4_INFESTED_TURRET_ABILITY_SCOPE||hasWave4StukovCombatScope(scope);
 export const hasWave4SiegeDetonationScope=scope=>scope===WAVE4_SIEGE_DETONATION_ABILITY_SCOPE||hasWave4InfestedTurretScope(scope);
@@ -46,7 +48,7 @@ export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,
   WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,
-  WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,
+  WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,
 ].includes(scope);
 export const WAVE4_PVP_REAVER_DEFINITIONS=Object.freeze({
   microfactory:OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID,
@@ -91,6 +93,15 @@ const siegeReactionIds=['shaped-blast','smart-shells'].map(name=>'unit:siege_tan
 const siegeWeaponIds=['twin-cannon','shock-cannon'].map(name=>'unit:siege_tank/'+name+'-assault-phase@1');
 const scarabTriggerIds=['scarab','solarite_scarab','phasing_scarab'].flatMap(name=>
   ['proximity-detonation','explosive-charge'].map(trigger=>'unit:'+name+'/'+trigger+'-assault-phase@1'));
+export const WAVE4_PVP_TAL_DARIM_DEFINITIONS=Object.freeze({
+  thresholds:Object.freeze(['chain-of-ascension','4-or-more','6-or-more'].map(name=>'card:tal_darim/'+name+'-any@1')),
+  monument:'unit:tal_darim_pylon/bloodshard-monument-any-phase@1',
+});
+const slayerCharacteristics=['unit:slayer__stalker_/squadron-any-phase@1'];
+const reaverCharacteristics=['unit:reaver/large-any-phase@1','unit:reaver/indomitable-assault-phase@1'];
+const slayerBlinkId='unit:slayer__stalker_/blink-movement-phase@1';
+const warpPrismPhaseId='card:warp_prism/phase-any@1';
+const pylonStructureId='unit:tal_darim_pylon/structure-any-phase@1';
 const scarabWeaponIds=['unit:scarab/scarab-detonation-combat-phase@1',
   'unit:solarite_scarab/solarite-blast-combat-phase@1','unit:phasing_scarab/phase-blast-combat-phase@1'];
 
@@ -105,23 +116,38 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const turret=hasWave4InfestedTurretScope(abilityScope);
   const stukov=hasWave4StukovCombatScope(abilityScope);
   const fireWall=hasWave4FireWallScope(abilityScope);
-  const reaver=abilityScope===WAVE4_REAVER_ABILITY_SCOPE
-    &&opening.pieces.some(piece=>piece.officialUnitRecordKey==='army_units:reaver');
-  const scarabScope=reaver||expanded&&!skirmish;
+  const rosterBound=abilityScope===WAVE4_ROSTER_ABILITY_SCOPE;
+  const ownsUnit=id=>opening.pieces.some(piece=>piece.officialUnitRecordKey==='army_units:'+id);
+  const ownsCard=id=>candidates.some(candidate=>candidate.tacticalCardRecordKeys.includes('tactical_cards:'+id));
+  const reaver=hasWave4ReaverScope(abilityScope)&&ownsUnit('reaver');
+  const slayer=rosterBound?ownsUnit('slayer__stalker_'):skirmish;
+  const talDarim=rosterBound&&candidates.some(candidate=>candidate.factionRecordKey==='tactical_cards:tal_darim');
+  const scarabScope=reaver||!rosterBound&&expanded&&!skirmish;
   const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
   const slayerPolicy=flamer||abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
     :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
     :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
     :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
-  const characteristicDefinitionIds=skirmish?['unit:slayer__stalker_/squadron-any-phase@1',OFFICIAL_FIREBAT_STIMPACK_ID]
-    :['unit:reaver/large-any-phase@1','unit:reaver/indomitable-assault-phase@1'];
-  if(flamer&&!skirmish)characteristicDefinitionIds.push(OFFICIAL_FIREBAT_STIMPACK_ID);
+  const characteristicDefinitionIds=rosterBound?[
+    ...(slayer?slayerCharacteristics:[]),...(reaver?reaverCharacteristics:[]),
+  ]:skirmish?[...slayerCharacteristics,OFFICIAL_FIREBAT_STIMPACK_ID]:[...reaverCharacteristics];
+  if(flamer&&(rosterBound||!skirmish))characteristicDefinitionIds.push(OFFICIAL_FIREBAT_STIMPACK_ID);
   if(fireWall)characteristicDefinitionIds.push(OFFICIAL_INCINERATOR_GAUNTLETS_ID);
   if(siege)characteristicDefinitionIds.push(...siegeDefinitionIds);
-  if(expanded)characteristicDefinitionIds.push(...(skirmish?[OFFICIAL_BLOODSHARD_BLINK_ID]:scarabTriggerIds));
-  const sets=skirmish?{
-    unitLifecycleDefinitionIds:[OFFICIAL_PROXY_PYLON_DEFINITION_ID],structureDefinitionIds:['unit:tal_darim_pylon/structure-any-phase@1'],
-    relocationDefinitionIds:['unit:slayer__stalker_/blink-movement-phase@1',...(directed?['card:warp_prism/phase-any@1']:[])],
+  if(rosterBound){
+    if(slayer)characteristicDefinitionIds.push(OFFICIAL_BLOODSHARD_BLINK_ID);
+    if(scarabScope)characteristicDefinitionIds.push(...scarabTriggerIds);
+    if(talDarim)characteristicDefinitionIds.push(...WAVE4_PVP_TAL_DARIM_DEFINITIONS.thresholds,WAVE4_PVP_TAL_DARIM_DEFINITIONS.monument);
+  }else if(expanded)characteristicDefinitionIds.push(...(skirmish?[OFFICIAL_BLOODSHARD_BLINK_ID]:scarabTriggerIds));
+  const sets=rosterBound?{
+    unitLifecycleDefinitionIds:[...(talDarim?[OFFICIAL_PROXY_PYLON_DEFINITION_ID]:[]),...(reaver?OFFICIAL_REAVER_SUMMON_IDS:[])],
+    ...(talDarim?{structureDefinitionIds:[pylonStructureId]}:{}),
+    relocationDefinitionIds:[...(slayer?[slayerBlinkId]:[]),...(ownsCard('warp_prism')?[warpPrismPhaseId]:[])],
+    ...(slayer?{reactionDefinitionIds:[OFFICIAL_SEEK_BLOODSHED_ID]}:{}),
+    ...(reaver?{unitRoundEndDefinitionIds:OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS}:{}),
+  }:skirmish?{
+    unitLifecycleDefinitionIds:[OFFICIAL_PROXY_PYLON_DEFINITION_ID],structureDefinitionIds:[pylonStructureId],
+    relocationDefinitionIds:[slayerBlinkId,...(directed?[warpPrismPhaseId]:[])],
     ...(expanded?{reactionDefinitionIds:[OFFICIAL_SEEK_BLOODSHED_ID]}:{}),
   }:expanded?{unitLifecycleDefinitionIds:OFFICIAL_REAVER_SUMMON_IDS,unitRoundEndDefinitionIds:OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS}:{};
   if(siege)sets.reactionDefinitionIds=[...(sets.reactionDefinitionIds||[]),...siegeReactionIds];
@@ -153,8 +179,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   }
   if(reaver){
     const ids=WAVE4_PVP_REAVER_DEFINITIONS;
-    if(skirmish){
-      characteristicDefinitionIds.push('unit:reaver/large-any-phase@1','unit:reaver/indomitable-assault-phase@1',...scarabTriggerIds);
+    if(skirmish&&!rosterBound){
+      characteristicDefinitionIds.push(...reaverCharacteristics,...scarabTriggerIds);
       sets.unitLifecycleDefinitionIds.push(...OFFICIAL_REAVER_SUMMON_IDS);
       sets.unitRoundEndDefinitionIds=OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS;
     }
@@ -180,6 +206,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
       beforeCasualtyPolicyVersion:fireWall?OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1.version:'1.5.0'}:{}),
     ...(turret?{includeHiddenRangedAndEvade:true,includeDetectionHiddenLoss:true}:{}),
     ...(stukov?{includeRepeatedActivationIdentity:true,includeImpactAllocation:Boolean(sets.meleeModifierDefinitionIds)}:{}),
+    ...(talDarim?{includeTalDarimThresholds:true}:{}),
     includeMelee:true,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true});
   const roster=state=>state.pieces.map(({id,sideKey,officialUnitRecordKey,selectedUpgradeNames,models})=>({
     id,sideKey,officialUnitRecordKey,selectedUpgradeNames:[...selectedUpgradeNames].sort(),
@@ -188,7 +215,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   assert.deepEqual(roster(scoped.state),roster(opening),'WAVE4_SCOPED_TABLE_ROSTER_SOURCE_MISMATCH');
   const state=prepareOfficialCurrentProductFirstRoundV1({...opening,...scoped.state,
     ...(reaver?{officialEngineeringBeaconRoundEnd:scoped.state.officialBattlefieldAssetFamilySourceBundle.bundleHash}:{}),
-    ...(directed&&skirmish?{officialSlayerDirectedActionsPolicy:slayerPolicy}:{}),
+    ...(directed&&slayer?{officialSlayerDirectedActionsPolicy:slayerPolicy}:{}),
     ...(detonation?{officialFaqReactionPolicy:structuredClone(OFFICIAL_FAQ_REACTION_POLICY_V13)}:{}),
     ...(scarabScope?{officialMissionSupplyProfile:createOfficialMissionSupplyProfileV2({
       context:inputs.context,missionRecordKey:opening.mission.recordKey,
