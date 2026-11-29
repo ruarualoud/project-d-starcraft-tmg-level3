@@ -48,6 +48,12 @@ export function describeNativeActionFormV1(outer, {modelIds = [], tokenIds = [],
     ...describeOfficialSummonedMoveParameterFieldsV1(domain),
     ...resolution,
   };
+  const center = schema.templateCenter;
+  if (domain.parameterKind === 'official_blast_template_declaration_v1'
+    && center?.xInches?.type === 'number' && center?.yInches?.type === 'number') {
+    fields.templateCenter = { type: 'object', required: ['xInches', 'yInches'],
+      properties: { xInches: center.xInches, yInches: center.yInches } };
+  }
   const tokens = schema.tokenDisplacements;
   if (tokens?.type === 'array' && tokens.items?.tokenId?.type === 'current_source_token_handle'
     && tokens.items?.coordinate?.coordinateUnit === 'milli-inch') {

@@ -267,7 +267,16 @@
           "webTerminalVerifier": "verifyWave4FirebatSettlements (ranged)"
         },
         "settlementAuditDefenderSignatureCases": 7,
-        "settlementAuditUnmodifiedDicePoolCases": 2
+        "settlementAuditUnmodifiedDicePoolCases": 2,
+        "manualTemplateCenterWeb": {
+          "signedRevision": 1,
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "bothSeatsRecovered": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-siege-template-center-web.public.json",
+          "fullMatchAdmission": false
+        }
       },
       "engineeringFireWallDetonation": {
         "policyVersion": "1.10.0",

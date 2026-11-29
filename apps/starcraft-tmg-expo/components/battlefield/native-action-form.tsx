@@ -10,6 +10,9 @@ type Descriptor = { type?: string; const?: unknown; enum?: unknown[];
 type Point = { xMilliInches: number; yMilliInches: number };
 const labels: Record<string, string> = {
   activeUnitId: '行动单位', targetUnitId: '目标单位', targetPieceId: '目标单位',
+  primaryTargetUnitId: '主目标单位', primaryTargetModelId: '主目标模型', spotterModelId: '观察员模型',
+  templateCenter: '盖板中心', batchOrderUnitIds: '结算顺序',
+  xInches: '横向位置（英寸）', yInches: '纵向位置（英寸）',
   friendlyUnitId: '友方单位（可跳过）',
   leadingModelId: '领队模型', leadingOutcome: '领队结果', modelId: '模型', unitId: '单位',
   paymentCardInstanceIds: '支付卡牌', choice: '能力选项', edgeSide: '进入边',
@@ -73,9 +76,13 @@ function Field({ name, descriptor: d, value, onChange, names, pickPoint }: {
   if (d.type === 'object') {
     const visible=(key: string)=>!(d.conditionalRequiredFields || []).some(row=>
       row.required.includes(key) && value?.[row.when.field] !== row.when.value);
+    const templateCenter = name === 'templateCenter' && d.properties?.xInches && d.properties.yInches;
     return <View style={styles.nested}>
     {d.properties?.xMilliInches && d.properties?.yMilliInches && visible('xMilliInches') && visible('yMilliInches') &&
       <Button text="在战桌上选位置" onPress={() => pickPoint(point => onChange({ ...value, ...point }))} />}
+    {templateCenter && <Button text="在战桌上选择盖板中心" onPress={() => pickPoint(point => onChange({
+      xInches: point.xMilliInches / 1000, yInches: point.yMilliInches / 1000,
+    }))} />}
     {Object.entries(d.properties || {}).filter(([key])=>visible(key)).map(([key, child]) => <Field key={key} name={key}
       descriptor={child} value={value?.[key]} names={names} pickPoint={pickPoint}
       onChange={next => onChange({ ...value, [key]: next })} />)}</View>;

@@ -111,7 +111,9 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 
 七发原签已重验伤亡签名席位。对照仅改签名席位而保留行动侧，检查仍拒绝该记录。基础武器与 Aftershock 对照分别核对主批实际投出的 BT+4 及溅射骰数，溅射无 LOCKED IN，无剩余覆盖模型才跳过该批。双方各满 2000 矿的 v17 Web 原房第 38 签实际由 Stukov 方支付 1 BM 切换坦克至 Siege Mode，Size 由 2 改为 3。第 21 签的 Twin Cannon 单独计为普通炮击。满额房的终局检查要求至少一发在 Siege Mode 声明的 Shock Cannon 完成主批和武器收尾。[七发逐批回执](evidence/pvp-siege-template-settlement-audit.public.json) · [满额原房检查点](evidence/pvp-engineering-web-tal-darim-full-budget-combat-standard.public.json)
 
-该满额原房第 50 签实付炮击已结清。Shock Cannon 盖板主批覆盖 1 名 Slayer，投 5 颗攻击骰，固定 Surge 1，其中 1 个命中绕过护甲，另投 1 颗护甲骰。Slayer 模型移除，损失 1 Supply，武器完成一次。该落点只形成一个批次，溅射继续由多单位专项见证。[满额原房第 50 签](evidence/pvp-engineering-web-tal-darim-full-budget-combat-standard.public.json)
+该满额原房第 50 签实射已结清。Shock Cannon 盖板主批覆盖 1 名 Slayer，投 5 颗攻击骰，固定 Surge 1，其中 1 个命中绕过护甲，另投 1 颗护甲骰。Slayer 模型移除，损失 1 Supply，武器完成一次。该落点只形成一个批次，溅射继续由多单位专项见证。[满额原房第 50 签](evidence/pvp-engineering-web-tal-darim-full-budget-combat-standard.public.json)
+
+Web 原生表单支持输入盖板中心，也可在战桌点选坐标。规则器负责校验主目标覆盖和推导受影响单位。390 px 手机专项从已验证的七签原生棋位创建，实际输入 (24.32, 31.50) 英寸，较默认盖板中心偏移 0.01 英寸。Preview 保持原状态，玩家确认后的签名保留精确坐标及 Trooper、Marine、Goliath 的结算顺序。表单宽 298 px，无横向溢出，双席重进通过。该专项覆盖声明入口。[手动盖板中心 Web 签名](evidence/pvp-siege-template-center-web.public.json)
 
 竞技图中，声明菜单曾在 v9 的 2000 分实战超时。Shock Cannon 的同一候选范围复用目标单位几何、地形视线和棋面哈希。预览、确认和应用在完全相同的棋面上共用声明菜单。1804 个地形单元的第 7 签验收中，原菜单的三种声明各保留 10 个落点，整份菜单逐字段相同。首次计算从 184.8 秒 CPU 降到 65.8 秒，相同棋面复查为 0.535 秒。覆盖回执和 v10 已有 15 签冷重放一致。[竞技图声明耗时与等价性回执](evidence/pvp-siege-template-declaration-timing.public.json)
 
