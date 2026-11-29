@@ -1,0 +1,133 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_match_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "directoryRef": "build/wave4-web/cocoon-v21-release-gffhYf",
+  "abilityScope": "scoped_native_abilities_v21",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "roomId": "product-wave4-pvp-5285c3c6-8ff3-4ee3-b8ae-e88beb068313",
+      "checkpointRevision": 5,
+      "openingStateHash": "ef62fd0e5689bdaedc67198901aa3a2f2bc55fdd96af1b89a6e346b60ca7c80d",
+      "revision": 114,
+      "stateHash": "60e2db7038fb3020c10655926f0221ef42a11c03ffdb5b4908d5343453e749dc",
+      "round": 5,
+      "phase": "cleanup",
+      "scores": {
+        "player1": 0,
+        "player2": 1
+      },
+      "terminal": true,
+      "signedActions": 109,
+      "actualAttacks": [
+        {
+          "revision": 56,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "morphed:player2:1:ravager:1",
+          "weaponName": "Plasma Discharge",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 2
+        },
+        {
+          "revision": 80,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "morphed:player2:1:ravager:1",
+          "weaponName": "Plasma Discharge",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 1
+        },
+        {
+          "revision": 82,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Acid Saliva",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 6,
+          "type": "model_morphed",
+          "definitionId": "card:cocoon/ravager-morph-any@1",
+          "pieceId": "player2-unit-1",
+          "createdPieceId": "morphed:player2:1:ravager:1"
+        }
+      ],
+      "firebatActions": [
+        {
+          "revision": 27,
+          "type": "stimpack_resolved",
+          "pieceId": "player1-unit-1"
+        },
+        {
+          "revision": 48,
+          "type": "stimpack_resolved",
+          "pieceId": "player1-unit-1"
+        },
+        {
+          "revision": 72,
+          "type": "stimpack_resolved",
+          "pieceId": "player1-unit-1"
+        },
+        {
+          "revision": 98,
+          "type": "stimpack_resolved",
+          "pieceId": "player1-unit-1"
+        }
+      ],
+      "firebatSettlements": {
+        "completed": []
+      },
+      "fireWallActions": [
+        {
+          "revision": 26,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:2:player1-unit-1"
+        },
+        {
+          "revision": 47,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:3:player1-unit-1"
+        },
+        {
+          "revision": 71,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:4:player1-unit-1"
+        },
+        {
+          "revision": 97,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:5:player1-unit-1"
+        },
+        {
+          "revision": 103,
+          "type": "fire_wall_triggered_before_movement",
+          "tokenId": "fire-wall:5:player1-unit-1",
+          "pieceId": "player1-unit-1"
+        },
+        {
+          "revision": 106,
+          "type": "automatic_hits_damage",
+          "pieceId": "player1-unit-1",
+          "damage": 2,
+          "casualtyCount": 1
+        }
+      ],
+      "siegeModeTransforms": [],
+      "siegeSettlements": {
+        "completed": []
+      },
+      "fullMatchAdmission": false,
+      "finalRound": 5,
+      "winnerSideKey": "player2",
+      "terminalReason": "mission_scheduled_round_limit",
+      "recoveredBothSeats": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

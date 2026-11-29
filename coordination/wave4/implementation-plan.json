@@ -345,6 +345,15 @@
             "bothWebSeatsReplayVerified": true,
             "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-cocoon-skirmish.public.json"
           },
+          "skirmishTerminal": {
+            "revision": 114,
+            "round": 5,
+            "scores": { "player1": 0, "player2": 1 },
+            "bothWebSeatsRecovered": true,
+            "newSignedActionsOnIndependentReplay": 0,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-cocoon-match-skirmish.public.json",
+            "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-cocoon-terminal-replay-skirmish.public.json"
+          },
           "standardReaverLifecycleRoutesRetained": 5,
           "standardUnselectedStateAndOptionsMatchV20": true,
           "standardMineralSpentBySide": { "player1": 2000, "player2": 2000 },
