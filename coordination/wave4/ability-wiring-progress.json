@@ -4599,7 +4599,8 @@
       "evidenceRefs": [
         "docs/development/wave4/evidence/scarab-detonation.public.json",
         "docs/development/wave4/evidence/scarab-trigger-pair-linked-native.public.json",
-        "docs/development/wave4/evidence/scarab-trigger-pair-linked-web.public.json"
+        "docs/development/wave4/evidence/scarab-trigger-pair-linked-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-terrain-match.public.json"
       ],
       "fullMatchAdmission": false
     }
@@ -5658,7 +5659,8 @@
         "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json",
         "docs/development/wave4/evidence/slayer-placement-v4.public.json",
-        "docs/development/wave4/evidence/slayer-placement-web-v4.public.json"
+        "docs/development/wave4/evidence/slayer-placement-web-v4.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-terrain-match.public.json"
       ],
       "remaining": [
         "arbitrary_terrain_and_formations_beyond_the_proven_round_base_bound"

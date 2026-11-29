@@ -278,15 +278,16 @@
       "exit": "Two independent browsers create/import distinct rosters, join and start one actual match per scale, execute new mechanics across rounds, score affected branches, recover and replay.",
       "engineeringAcceptance": {
         "status": "passed_scoped_web",
-        "abilityScope": "scoped_native_abilities_v4",
+        "abilityScope": "scoped_native_abilities_v5",
         "signedActionsByScale": {
-          "Skirmish": 137,
-          "Standard": 120
+          "Skirmish": 144,
+          "Standard": 135
         },
         "bothSeatsTerminalReplay": true,
         "evidenceRefs": [
           "docs/development/wave4/evidence/pvp-engineering-web-directed-match.public.json",
-          "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json"
+          "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-terrain-match.public.json"
         ],
         "fullMatchAdmission": false,
         "latestConfigurationOpenings": {
@@ -312,10 +313,10 @@
     "productionPublish": false
   },
   "next": [
-    "继续新版 500／2000 分双席终局，补 Slayer 复杂地形与未达到几何下界的队形。",
+    "补 Slayer 复杂地形与未达到几何下界的队形。",
     "补 Fire Wall 的其他生成单位入口，再验桌面、部署与近战位移中的其余多模型伤亡重排。",
     "继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T00:42:28.180Z"
+  "updatedAt": "2026-11-29T01:44:31.078Z"
 }

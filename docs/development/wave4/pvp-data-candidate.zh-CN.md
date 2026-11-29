@@ -66,3 +66,5 @@
 Firebat 喷火模板 190 × 60 mm 仅供工程估算，正式轮廓与尺寸待核。39 条来源继续隔离。[模板量测说明](firebat-template-geometry.zh-CN.md)
 
 使用 `--terrain-abilities` 创建 `scoped_native_abilities_v5` 新房。500／2000 分各完成 5 个正式签名的工程开局动作，核对四张军表、首轮部署和桌面／390 px 双席开局重放。新版专项另覆盖 Seek 绕地形、Blink／Warp Prism Phase 及两条 Scarab 触发。[新版双规模开局](evidence/pvp-engineering-web-terrain.public.json)
+
+两个 `scoped_native_abilities_v5` 工程房均完成第五轮任务终局，桌面与 390 px 席位各自恢复并核对最终状态和重放。500 分房 144 签，1–1，完成 Bloodshard Blink 与标记目标的 Particle Disruptors。Seek Bloodshed 的单／双模型绕地形由同版专项房验收。2000 分房 135 签，玩家二 2–1，实签三种 Scarab 召唤。第 66 签结算 Explosive Charge，Solarite Blast 移除 3 个目标模型。第 127 签结算 Proximity Detonation，Phase Blast 移除 2 个目标模型。两次攻击都先结算再移除 Scarab。[两规模终局与专项回执](evidence/pvp-engineering-web-terrain-match.public.json)
