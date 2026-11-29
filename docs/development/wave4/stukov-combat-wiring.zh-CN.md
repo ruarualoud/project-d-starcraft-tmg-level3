@@ -34,3 +34,7 @@ Web 一房从初始签名状态操作 Bio-Kill Switch，实际选择6个伤亡�
 复验脚本：`verify-wave4-bio-kill-switch.mjs`、其 `--reduction-only` 模式、`verify-wave4-stukov-combat.mjs`、`verify-wave4-bio-compat.mjs`。实际消费者与证据索引见 `evidence/stukov-combat-consumers.public.json`。
 
 接下来补 Corrode Armor 的攻击后反应、实际 Armour 后继与清除；继续 Detonation 的委托/激活外和直接移除入口，再推进其他新单位、整版发布/Builder/大厅/媒体及500/2000分Web双席。39条来源阻断继续隔离，所有估算与暂停项保持，模型调用0。
+
+## v12 的 500 分终局
+
+同一 Web 原房在第五轮第 140 签以 1–0 结束。两个浏览器从另一服务各自恢复，原局开局哈希、终局哈希、得分和签名动作逐字段相同。冷重放新增签名 0。[独立双席冷重放回执](evidence/pvp-engineering-web-stukov-combat-terminal-replay-skirmish.public.json)

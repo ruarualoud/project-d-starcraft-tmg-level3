@@ -737,7 +737,9 @@
               "scale": "Skirmish",
               "finalRevision": 140,
               "finalRound": 5,
-              "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-stukov-combat-match-skirmish.public.json"
+              "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-stukov-combat-match-skirmish.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-stukov-combat-terminal-replay-skirmish.public.json",
+              "newSignedActionsOnColdReplay": 0
             }
           ]
         }
@@ -762,5 +764,5 @@
     "续验 v12、v13 和 v14 的两规模原签房、复合能力实战及终局冷重放。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T11:55:29.585Z"
+  "updatedAt": "2026-11-29T12:01:18.536Z"
 }
