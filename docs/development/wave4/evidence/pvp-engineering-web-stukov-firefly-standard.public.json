@@ -1,0 +1,35 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_stukov_raven_combat_v1",
+  "status": "verified_signed_web_combat_checkpoint",
+  "abilityScope": "scoped_native_abilities_v12",
+  "directoryRef": "build/wave4-web/stukov-combat-room-9u6XqJ/rooms/product-wave4-pvp-91816543-0df2-44ac-96e0-4c1c95830315",
+  "roomId": "product-wave4-pvp-91816543-0df2-44ac-96e0-4c1c95830315",
+  "revision": 40,
+  "stateHash": "ff670ca1961c36d228872dcdea400c41c37f98c63de3d7a90ed2e7ea3201342d",
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "turretSetRevision": 6,
+  "stukov": {
+    "spreadRevision": 31,
+    "exchangeRevision": 32,
+    "targetPieceId": "player1-unit-3",
+    "infestationConsumed": true,
+    "friendlySelectionSkipped": true
+  },
+  "firefly": {
+    "reactionRevision": 39,
+    "attackRevision": 40,
+    "sourcePieceId": "special:1:infested_missile_turret:1",
+    "targetPieceId": "player1-unit-3",
+    "targetRecordKey": "army_units:raven",
+    "distanceInches": 12.714,
+    "attackDice": 8,
+    "hits": 4,
+    "surge": 1,
+    "armourDice": 3,
+    "damage": 4,
+    "attackResolutionHash": "ea0fc11215afd7c98cb1e1a37f92b6a90e089a559930124bd2f63a86d93c420a",
+    "resumedSideKey": "player2"
+  }
+}
