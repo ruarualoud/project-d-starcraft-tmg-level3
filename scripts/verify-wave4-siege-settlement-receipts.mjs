@@ -22,16 +22,22 @@ const sources = [
   { name: 'pvp-engineering-web-tactics-full-budget-combat-standard', web: true, checkpoint: true },
   { name: 'pvp-engineering-web-tactics-full-budget-siege-spillover-standard', web: true, checkpoint: true, attackRevision: 76 },
   { name: 'pvp-engineering-web-tactics-full-budget-match-standard', web: true, attackRevision: 109,
-    stagedArmour: true, coldReplayRef: 'pvp-engineering-web-tactics-full-budget-terminal-replay-standard.public.json' },
+    stagedArmour: { declaration: 108, reaction: 111, armour: 112, tough: 113,
+      shots: [[48, 48], [76, 79], [109, 116], [150, 153]],
+      batches: [[114, false, 1, []], [115, false, 1, []], [116, true, 6, [2]]] },
+    coldReplayRef: 'pvp-engineering-web-tactics-full-budget-terminal-replay-standard.public.json' },
   { name: 'pvp-engineering-web-creep-displacement-full-budget-siege-standard', web: true, checkpoint: true,
     verifyUnmodifiedPool: true, siegeModeRevision: 45 },
+  { name: 'pvp-engineering-web-creep-displacement-full-budget-siege-reaction-standard', web: true,
+    checkpoint: true, attackRevision: 93, verifyUnmodifiedPool: true,
+    stagedArmour: { declaration: 92, reaction: 95, armour: 96, tough: 97,
+      shots: [[57, 57], [93, 98]], batches: [[98, true, 5, [1]]] } },
 ];
 
-function verifyStagedArmour(receipts, completed, settlement, options) {
-  assert.deepEqual(completed.map(shot => [shot.attackRevision, shot.completedRevision]),
-    [[48, 48], [76, 79], [109, 116], [150, 153]]);
+function verifyStagedArmour(receipts, completed, settlement, options, expected) {
+  assert.deepEqual(completed.map(shot => [shot.attackRevision, shot.completedRevision]), expected.shots);
   assert.deepEqual(settlement.batches.map(batch => [batch.revision, batch.mainTarget, batch.attackDice, batch.surgeResults]),
-    [[114, false, 1, []], [115, false, 1, []], [116, true, 6, [2]]]);
+    expected.batches);
   function eventAt(revision, type, seat) {
     const receipt = receipts.find(row => row.postStateRevision === revision);
     assert.equal(receipt.applyingSeatKey, seat);
@@ -39,38 +45,41 @@ function verifyStagedArmour(receipts, completed, settlement, options) {
     assert.equal(events.length, 1);
     return events[0];
   }
-  const declared = eventAt(108, 'ranged_attack_declared', 'player2');
-  const hit = eventAt(109, 'ranged_precision_hit_pool_rolled', 'player2');
-  const reaction = eventAt(111, 'reaction_ability_resolved', 'player1');
-  const armour = eventAt(112, 'ranged_armour_pool_rolled_pending_tough', 'player2');
-  const tough = eventAt(113, 'ranged_tough_choice_committed', 'player1');
-  const splash = eventAt(114, 'ranged_attack', 'player2');
-  const consumed = eventAt(114, 'ranged_armour_reaction_consumed', 'player2');
-  const completion = eventAt(116, 'ranged_declaration_completed', 'player2');
+  const { attackRevision, completedRevision } = settlement;
+  const batchRevision = settlement.batches[0].revision;
+  const declared = eventAt(expected.declaration, 'ranged_attack_declared', 'player2');
+  const hit = eventAt(attackRevision, 'ranged_precision_hit_pool_rolled', 'player2');
+  const reaction = eventAt(expected.reaction, 'reaction_ability_resolved', 'player1');
+  const armour = eventAt(expected.armour, 'ranged_armour_pool_rolled_pending_tough', 'player2');
+  const tough = eventAt(expected.tough, 'ranged_tough_choice_committed', 'player1');
+  const batch = eventAt(batchRevision, 'ranged_attack', 'player2');
+  const consumed = eventAt(batchRevision, 'ranged_armour_reaction_consumed', 'player2');
+  const completion = eventAt(completedRevision, 'ranged_declaration_completed', 'player2');
   assert.ok(declared.profileKey.endsWith('::Shock Cannon'));
   assert.equal(declared.targetNotYetSelected, true);
   assert.equal(declared.pieceId, settlement.pieceId);
   assert.equal(completion.pieceId, settlement.pieceId);
   assert.ok(completion.declarationHash);
-  assert.equal(receipts.filter(row => row.postStateRevision >= 108 && row.postStateRevision <= 116)
+  assert.equal(receipts.filter(row => row.postStateRevision >= expected.declaration && row.postStateRevision <= completedRevision)
     .flatMap(row => row.events).filter(event => event.type === 'ranged_declaration_completed').length, 1);
   assert.equal(reaction.definitionId, 'card:forge/ground-armor-any@2');
   assert.equal(reaction.triggerHash, consumed.triggerHash);
   assert.equal(consumed.savedHitDiceReused, true);
   assert.equal(hit.defenceDiceRolled, false);
   assert.equal(tough.evadeDiceRolled, false);
-  assert.equal(armour.targetId, splash.targetId);
-  assert.equal(tough.targetId, splash.targetId);
-  assert.deepEqual(hit.hitRolls, splash.stages.hit.rolls);
-  assert.deepEqual(armour.armourFacts.armour.rolls, splash.stages.armour.rolls);
-  assert.deepEqual(tough.convertedFailedArmourDieIndices, splash.stages.armour.convertedFailedDieIndices);
+  assert.equal(armour.targetId, batch.targetId);
+  assert.equal(tough.targetId, batch.targetId);
+  assert.deepEqual(hit.hitRolls, batch.stages.hit.rolls);
+  assert.deepEqual(armour.armourFacts.armour.rolls, batch.stages.armour.rolls);
+  assert.deepEqual(tough.convertedFailedArmourDieIndices, batch.stages.armour.convertedFailedDieIndices);
 
   const changedDeclaration = structuredClone(receipts);
-  let hitAction = changedDeclaration.find(row => row.postStateRevision === 109).action;
+  let hitAction = changedDeclaration.find(row => row.postStateRevision === attackRevision).action;
   while (hitAction.sourceAction) hitAction = hitAction.sourceAction;
   hitAction.attackAction.canonicalParameters.templateCenter.xInches += 1;
   assert.throws(() => verifyWave4SiegeSettlements(changedDeclaration, options), /must seal the signed template declaration/);
-  return { declarationRevision: 108, hitRevision: 109, reactionRevision: 111, armourRevision: 112, toughRevision: 113,
+  return { declarationRevision: expected.declaration, hitRevision: attackRevision, reactionRevision: expected.reaction,
+    armourRevision: expected.armour, toughRevision: expected.tough,
     reactionDefinitionId: reaction.definitionId, savedHitDiceReused: true, tamperedStagedDeclarationRejected: true };
 }
 
@@ -108,7 +117,7 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
       assert.equal(pending, undefined);
       const settlement = attackRevision === undefined ? completed[0] : completed.find(shot => shot.attackRevision === attackRevision);
       assert.ok(settlement?.batches.some(batch => batch.mainTarget));
-      const armourReaction = stagedArmour ? verifyStagedArmour(receipts, completed, settlement, options) : undefined;
+      const armourReaction = stagedArmour ? verifyStagedArmour(receipts, completed, settlement, options, stagedArmour) : undefined;
       let siegeMode;
       if (siegeModeRevision) {
         const transforms = receipts.filter(receipt => receipt.postStateRevision < settlement.attackRevision)
@@ -139,7 +148,9 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
         .find(event => event.type === 'ranged_attack' && event.weaponName === 'Shock Cannon' && where(event));
       const tamperedSpillover = structuredClone(receipts);
       const spillover = findShockCannon(tamperedSpillover, event => !event.templateBatch.mainTarget);
-      assert.ok(web && attackRevision === undefined || spillover);
+      const expectsSpillover = !web || attackRevision !== undefined
+        && (stagedArmour?.batches.some(([, mainTarget]) => !mainTarget) ?? true);
+      if (expectsSpillover) assert.ok(spillover);
       if (spillover) {
         spillover.stages.effects.surgeResults = [1];
         assert.throws(() => verifyWave4SiegeSettlements(tamperedSpillover, options), { name: 'AssertionError' });
@@ -226,8 +237,8 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
     }
   }
 }
-assert.equal(results.length, 13);
-assert.equal(verifiedShots.size, 14);
+assert.equal(results.length, 14);
+assert.equal(verifiedShots.size, 15);
 const report = { schema: 'starcraft_tmg_wave4_siege_settlement_receipts_v1', status: 'verified_existing_scope_receipts',
   verifiedDistinctShots: verifiedShots.size, results, sourceHeldDefinitions: 39, fullMatchAdmission: false, newGameAtoms: 0 };
 const output = path.join(evidenceDirectory, 'pvp-siege-template-settlement-audit.public.json');

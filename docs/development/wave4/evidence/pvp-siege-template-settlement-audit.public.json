@@ -1,7 +1,7 @@
 {
   "schema": "starcraft_tmg_wave4_siege_settlement_receipts_v1",
   "status": "verified_existing_scope_receipts",
-  "verifiedDistinctShots": 14,
+  "verifiedDistinctShots": 15,
   "results": [
     {
       "evidenceRef": "pvp-siege-template-printed-native.public.json",
@@ -919,6 +919,63 @@
           }
         ],
         "completedRevision": 57
+      },
+      "unmodifiedMainAndSplashPoolsVerified": true,
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-creep-displacement-full-budget-siege-reaction-standard.public.json",
+      "roomId": "product-wave4-pvp-88d09f10-2f86-4374-a2e9-57d70687a1ec",
+      "signedActions": 108,
+      "stateHash": "b0308cc201e99d9c2285357342bd1b616ab0e006c6ba7ec8b39dad610fbb3e51",
+      "webCheckpoint": true,
+      "armourReaction": {
+        "declarationRevision": 92,
+        "hitRevision": 93,
+        "reactionRevision": 95,
+        "armourRevision": 96,
+        "toughRevision": 97,
+        "reactionDefinitionId": "card:forge/ground-armor-any@2",
+        "savedHitDiceReused": true,
+        "tamperedStagedDeclarationRejected": true
+      },
+      "completedShotsInRoom": 2,
+      "attackerDestroyed": false,
+      "settlement": {
+        "pieceId": "player2-unit-9",
+        "attackRevision": 93,
+        "primaryTargetUnitId": "player1-unit-1",
+        "primaryTargetModelId": "player1-unit-1-model-2",
+        "templateCenter": {
+          "xInches": 27.871,
+          "yInches": 29.852
+        },
+        "templateDeclarationHash": "9d70a6631b5807ccc18006e8a9600838e660686805da38b0bb5ad772a5a30c7d",
+        "batchOrderUnitIds": [
+          "player1-unit-1"
+        ],
+        "batches": [
+          {
+            "revision": 98,
+            "targetId": "player1-unit-1",
+            "mainTarget": true,
+            "coveredModels": 1,
+            "attackDice": 5,
+            "armourDice": 2,
+            "surgeResults": [
+              1
+            ],
+            "bypassedArmourHits": 1,
+            "supplyLost": 1,
+            "casualtyModelIds": [
+              "player1-unit-1-model-2"
+            ],
+            "attackResolutionHash": "9e8005a01cc6cba58f0c7dc0e753728d319874afd4da70e1a5052e92723df63d"
+          }
+        ],
+        "completedRevision": 98
       },
       "unmodifiedMainAndSplashPoolsVerified": true,
       "tamperedDamageRejected": true,

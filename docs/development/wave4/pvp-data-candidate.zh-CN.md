@@ -51,11 +51,11 @@ v21 的 500 分原房部署 Firebat 和 Roach 后，390 px 手机席在第 6 签
 
 v20 的 500 分原房至第二轮第 55 签，Firebat 遇到两道火墙，所属席第 44 签选择来源，第 48 签结算 4 点伤害并移除两个模型，第 49 签重排后完成 Run。满额 2000 分原房至首轮第 36 签。Siege Tank 的普通攻击 Twin Cannon 在第 23 签经防守席 Ground Armor 后，第 26 签由防守席分配并移除一名 Slayer。两份检查点均从原开局的签名延续。[500 分实战回执](evidence/pvp-engineering-web-creep-displacement-combat-skirmish.public.json) · [2000 分实战回执](evidence/pvp-engineering-web-creep-displacement-full-budget-combat-standard.public.json)
 
-同一 v20 满额原房第 45 签由 Stukov 席实付 1 BM 切入 Siege Mode。第 57 签结清 Shock Cannon，盖板覆盖主目标的一名 Slayer，按 BT+4 投 5 骰，固定 Surge 1，1 个命中绕过护甲，另投 1 颗护甲骰。该落点形成一批，第 57 签武器收尾，验签到第三轮第 72 签。逐批审计从同一房间的签名验证炮手、变形和原骰，累计覆盖 11 间原房的 14 发 Shock Cannon。[v20 实签 Siege 检查点](evidence/pvp-engineering-web-creep-displacement-full-budget-siege-standard.public.json) · [逐批审计](evidence/pvp-siege-template-settlement-audit.public.json)
+同一 v20 满额原房第 45 签由 Stukov 席实付 1 BM 切入 Siege Mode。第 57 签结清 Shock Cannon，盖板覆盖主目标的一名 Slayer，按 BT+4 投 5 骰，固定 Surge 1，1 个命中绕过护甲，另投 1 颗护甲骰。该落点形成一批，第 57 签武器收尾，验签到第三轮第 72 签。逐批审计从同一房间的签名验证炮手、变形和原骰，累计覆盖 11 间原房的 15 发 Shock Cannon。[v20 实签 Siege 检查点](evidence/pvp-engineering-web-creep-displacement-full-budget-siege-standard.public.json) · [逐批审计](evidence/pvp-siege-template-settlement-audit.public.json)
 
 第 72 签 Warp Conduit 结束该单位的移动激活，玩家一先取得激活结束反应的优先权。第 73 签玩家一放弃，第 74 签玩家二结清 Brutal Instinct，反应关闭并恢复玩家二的移动行动权。整局验收分别核对窗口优先席和窗口关闭后的行动席。[交接原签](evidence/pvp-creep-v20-standard-conduit-reaction-handoff.public.json)
 
-同一 v20 满额房第三轮再次使用 Shock Cannon。第 93 签封存 5 颗命中骰，防守席第 95 签使用 Ground Armor，第 97 签选择 TOUGH 的护甲转换。第 98 签按原命中骰、护甲骰及所选转换完成结算。主批固定 Surge 1，移除一名 Slayer 并扣 1 Supply，武器收尾一次。原房核对至第 108 签。[第二发 Shock Cannon 与护甲反应原签](evidence/pvp-engineering-web-creep-displacement-full-budget-siege-reaction-standard.public.json)
+同一 v20 满额房第三轮再次使用 Shock Cannon。第 93 签封存 5 颗命中骰，防守席第 95 签使用 Ground Armor，第 97 签选择 TOUGH 的护甲转换。第 98 签按原命中骰、护甲骰及所选转换完成结算。主批固定 Surge 1，移除一名 Slayer 并扣 1 Supply，武器收尾一次。原房核对至第 108 签。统一审计同时复核这次主批和 v19 溅射批的护甲续接，两房的对照均拒绝篡改已封存的盖板落点。[第二发 Shock Cannon 与护甲反应原签](evidence/pvp-engineering-web-creep-displacement-full-budget-siege-reaction-standard.public.json) · [逐批审计](evidence/pvp-siege-template-settlement-audit.public.json)
 
 两间工程房已继续完成 Move、真实攻击与第二轮任务计分，进入第三轮。500 分 Slayer 的 Particle Disruptors 移除一个 Firebat 模型，Firebat 随后完成 Perdition Flamethrower 攻击。2000 分 Infested Marine 的 Infested C-14 Rifle 完成攻击结算。检查点分别在第 52 和 54 个签名动作，两房当时的比分均为 0–0。结算沿用各房首次开局时冻结的能力配置。
 

@@ -245,7 +245,7 @@
         "competitiveMapAttackEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-competitive-native.public.json",
         "settlementAuditEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-settlement-audit.public.json",
         "settlementAuditRooms": 11,
-        "settlementAuditShots": 14,
+        "settlementAuditShots": 15,
         "settlementAuditWebTerminals": 4,
         "settlementAuditSignedCasualtyBatches": 11,
         "fullBudgetStandardV20SiegeModeRevision": 45,
