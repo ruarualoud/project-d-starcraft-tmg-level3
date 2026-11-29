@@ -666,6 +666,16 @@
           "infestationExchangeVerified": true,
           "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-stukov-firefly-standard.public.json",
           "fullMatchAdmission": false
+        },
+        "fireWallConfigurationCombat": {
+          "abilityScope": "scoped_native_abilities_v13",
+          "scale": "Standard",
+          "checkpointRevision": 21,
+          "wallTriggeredRevision": 15,
+          "casualtyAndReplanRevision": 18,
+          "runCompletedRevision": 19,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-fire-wall-combat-standard.public.json",
+          "fullMatchAdmission": false
         }
       }
     }
@@ -688,5 +698,5 @@
     "续验 v8 的 500／2000 分实战、Stimpack 与 Firebat 模板的组合、终局冷重放，以及工程大厅的复合反应。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T11:17:06.099Z"
+  "updatedAt": "2026-11-29T11:22:48.885Z"
 }

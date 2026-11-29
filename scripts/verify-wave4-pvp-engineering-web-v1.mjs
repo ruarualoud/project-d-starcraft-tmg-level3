@@ -703,8 +703,7 @@ async function combatProgress(prior,head){
     .map(event=>({revision:receipt.postStateRevision,attackerSideKey:s.pieces.find(piece=>piece.id===event.pieceId)?.sideKey,
       attackerPieceId:event.pieceId,weaponName:event.weaponName,targetPieceId:event.targetId,
       casualtyCount:event.casualtyModelIds?.length||0})));
-  assert.ok(attacks.length,'A real attack must resolve before reporting combat progress');
-  assert.equal(signed.at(-1).postStateHash,head.envelope.stateHash);
+  assert.equal(signed.at(-1)?.postStateHash,head.envelope.stateHash);
   assert.ok(signed.every(row=>row.confirmationProofHash&&row.refereeSignature));
   const abilities=directedAbilities?signed.flatMap(receipt=>receipt.events.filter(event=>
     event.type==='bloodshard_blink_target_marked'||event.seekBloodshedAuthorization||event.type==='scarab_detonation_source_removed'
@@ -739,6 +738,8 @@ async function combatProgress(prior,head){
     }
     return [];
   })):[];
+  assert.ok(attacks.length||fireWallActions.some(event=>event.type==='automatic_hits_damage'),
+    'A signed attack or Fire Wall HITS must resolve before reporting combat progress');
   const terminal=s.gameOver===true||s.terminal===true;
   const siegeSettlements=siege?verifyWave4SiegeSettlements(signed,{
     adaptiveBatchOrder:allowsOfficialTemplateAdaptiveBatchOrderV13(s),requireComplete:terminal,

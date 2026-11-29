@@ -121,7 +121,9 @@ Cocoon 的 Spawn Larva、Vileling 和 Swarmling 的 Zergling Reconstitution 先�
 
 ### v13 人人房
 
-`--fire-wall-abilities` 在 v12 上只增加 Incinerator Gauntlets 的来源绑定。两种分值均编译已有棋面 token 注册表及火墙位移后继，2000 分另绑定单模型召唤时的拦截。500 分军表购买 Incinerator Gauntlets 和 Need A Light?，总计恰好 500。两席从大厅导表并部署，验收程序从原五签恢复后，第 6 签实付 1 CP，放置 100 × 40 mm 工程轮廓的 Fire Wall。2000 分两席完成六签开局，原桌同房绑定火墙、Shock Cannon、Detonation 和 Firefly。两房均通过双席恢复及开局重放，已从原签名房开始整局。火墙实战位移后继仍在验收。[500 分摆墙回执](evidence/pvp-engineering-web-fire-wall-skirmish.public.json) · [2000 分开局回执](evidence/pvp-engineering-web-fire-wall-standard.public.json)
+`--fire-wall-abilities` 在 v12 上只增加 Incinerator Gauntlets 的来源绑定。两种分值均编译已有棋面 token 注册表及火墙位移后继，2000 分另绑定单模型召唤时的拦截。500 分军表购买 Incinerator Gauntlets 和 Need A Light?，总计恰好 500。两席从大厅导表并部署，验收程序从原五签恢复后，第 6 签实付 1 CP，放置 100 × 40 mm 工程轮廓的 Fire Wall。2000 分两席完成六签开局，原桌同房绑定火墙、Shock Cannon、Detonation 和 Firefly。两房均通过双席恢复及开局重放，已从原签名房开始整局。[500 分摆墙回执](evidence/pvp-engineering-web-fire-wall-skirmish.public.json) · [2000 分开局回执](evidence/pvp-engineering-web-fire-wall-standard.public.json)
+
+原 2000 分房第 9 签支付 1 CP 摆墙。第 15 签 Firebat 的 Run 碰到自己的墙，先结算 HITS 5 (1)。第 18 签沿用原五颗护甲骰，造成 4 点伤害，由该单位所属席选出两名伤亡。幸存模型换领队，第 19 签完成 3.5 英寸 Run。签名链核对至第 21 签，整局继续。[实战签名回执](evidence/pvp-engineering-web-fire-wall-combat-standard.public.json)
 
 桌面多模型 Set、普通 Deploy／Charge／Close Ranks 的其他伤亡重排及 Terran Charge 或位移 token 的组合继续验收。
 
