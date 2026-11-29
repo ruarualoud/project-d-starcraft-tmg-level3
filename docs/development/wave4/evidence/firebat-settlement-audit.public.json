@@ -692,6 +692,40 @@
       "coverageReceiptHash": "e21d8d5cfeea1f4cf62f0c122df70ea3d7ba4542ed4391bba5a5df53eaca20db",
       "coldReplayRef": "pvp-engineering-web-tactics-terminal-replay-skirmish.public.json",
       "tamperedStageDieRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-roachling-match-skirmish.public.json",
+      "roomId": "product-wave4-pvp-2d1c5775-439f-4a08-9a77-2f67470ec6b2",
+      "signedActions": 133,
+      "stateHash": "1b1e632cbca854aa02544b4f85632ee853f9c7732d99e69c58d5ac92e499006d",
+      "melee": false,
+      "web": true,
+      "completionRevision": 73,
+      "resolved": [
+        {
+          "revision": 72,
+          "batchId": "numeric",
+          "targetId": "summoned:1:roachling",
+          "targetKind": "numeric",
+          "attackDice": 2,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "totalDamage": 2,
+          "casualtyModelIds": [
+            "summoned:1:roachling-model-2"
+          ],
+          "supplyLost": 0
+        }
+      ],
+      "skipped": [
+        "player1-unit-1-model-1::summoned:1:roachling"
+      ],
+      "webTerminal": true,
+      "declarationRevision": 70,
+      "coverageReceiptHash": "b3c8a096812d1aa6543dec43152de4a89d196a43b035164bf120e5c6ef0fcf6f",
+      "coldReplayRef": "pvp-engineering-web-roachling-terminal-replay-skirmish.public.json",
+      "signedSkipVerified": true,
+      "tamperedSkippedTargetRejected": true
     }
   ],
   "geometryMillimetres": [

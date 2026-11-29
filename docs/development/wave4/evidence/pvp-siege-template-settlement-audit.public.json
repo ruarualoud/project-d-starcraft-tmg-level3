@@ -74,6 +74,9 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     },
@@ -161,6 +164,11 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
+      "signedSkipVerified": true,
+      "tamperedSkippedTargetRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     },
@@ -249,6 +257,11 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
+      "signedSkipVerified": true,
+      "tamperedSkippedTargetRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     },
@@ -337,6 +350,11 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
+      "signedSkipVerified": true,
+      "tamperedSkippedTargetRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     },
@@ -447,6 +465,9 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     },
@@ -534,6 +555,9 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     },
@@ -593,6 +617,9 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     },
@@ -652,6 +679,9 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     },
@@ -700,6 +730,9 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     },
@@ -745,6 +778,9 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     },
@@ -806,6 +842,9 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     },
@@ -893,6 +932,9 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     },
@@ -948,6 +990,9 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     },
@@ -1007,6 +1052,9 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     },
@@ -1080,6 +1128,9 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     },
@@ -1168,6 +1219,88 @@
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-creep-displacement-full-budget-match-standard.public.json",
+      "roomId": "product-wave4-pvp-88d09f10-2f86-4374-a2e9-57d70687a1ec",
+      "signedActions": 194,
+      "stateHash": "33fc4b1b8ff98b08d13a0a4ffd0360035a346371e368caf13d9be27e33fd8719",
+      "webTerminal": true,
+      "coldReplayRef": "pvp-engineering-web-creep-displacement-full-budget-terminal-replay-standard.public.json",
+      "attackerDestroyed": false,
+      "settlement": {
+        "pieceId": "player2-unit-9",
+        "attackRevision": 174,
+        "primaryTargetUnitId": "player1-unit-10",
+        "primaryTargetModelId": "player1-unit-10-model-1",
+        "templateCenter": {
+          "xInches": 16.162,
+          "yInches": 22.831
+        },
+        "templateDeclarationHash": "dbd06b442c2d8de367e237f28b1aa91726c9ebb487286f1f6423a10718934fe4",
+        "batchOrderUnitIds": [
+          "player1-unit-9",
+          "special:2:tal_darim_pylon:2",
+          "player1-unit-10"
+        ],
+        "batches": [
+          {
+            "revision": 176,
+            "targetId": "player1-unit-9",
+            "mainTarget": false,
+            "coveredModels": 1,
+            "attackDice": 1,
+            "armourDice": 0,
+            "surgeResults": [],
+            "bypassedArmourHits": 0,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "5072114ee503fe492fe9c92cc05c5ed0e5665157afece9f4db9f4088d48f5f7c"
+          },
+          {
+            "revision": 177,
+            "targetId": "special:2:tal_darim_pylon:2",
+            "mainTarget": false,
+            "coveredModels": 1,
+            "attackDice": 1,
+            "armourDice": 1,
+            "surgeResults": [],
+            "bypassedArmourHits": 0,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "76ab6f084cbb59ce6278ccff85f06391495f52c863b54948ac5bfb528d011cac"
+          },
+          {
+            "revision": 183,
+            "targetId": "player1-unit-10",
+            "mainTarget": true,
+            "coveredModels": 1,
+            "attackDice": 5,
+            "armourDice": 2,
+            "surgeResults": [
+              1
+            ],
+            "bypassedArmourHits": 0,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "95934532a57f4505ddde8620bb7f6329f622cd67e2c8fa080ffb448ada2ebac8"
+          }
+        ],
+        "completedRevision": 183
+      },
+      "unauthorizedSpilloverSurgeRejected": true,
+      "unauthorizedSpilloverLockedInRejected": true,
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
       "batchDiceMatchSignedActionReveals": true,
       "tamperedSignedRollRejected": true
     }

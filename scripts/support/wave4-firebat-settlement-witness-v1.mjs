@@ -58,6 +58,10 @@ export function verifyWave4FirebatSettlements(receipts, { requireComplete = true
       }
       if (event.type === 'blast_template_batch_skipped' && !melee && source.pieceId === pieceId) {
         assert.equal(event.reason, 'no_remaining_declared_affected_model');
+        assert.ok(source.actionType === 'resolve_blast_template_batch' && source.targetId === event.targetId
+          && source.skipReason === event.reason && !source.rangedPlan,
+        'Fire it Up skipped batch must match the signed no-coverage action');
+        assert.equal(receipt.chanceReveal?.reveals.length ?? 0, 0, 'Skipped Fire it Up batches must not roll');
         skipped.push(source.selectedBatchId);
       }
       if (event.type === damageType && event.pieceId === pieceId && event.firebatBatchId) {

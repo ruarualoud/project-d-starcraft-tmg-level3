@@ -41,6 +41,8 @@ const sources = [
     stagedArmour: { declaration: 173, hit: 178, reaction: 180, armour: 181, tough: 182, batchRevision: 183,
       shots: [[57, 57], [93, 98], [133, 139], [174, 183]],
       batches: [[176, false, 1, []], [177, false, 1, []], [183, true, 5, [1]]] } },
+  { name: 'pvp-engineering-web-creep-displacement-full-budget-match-standard', web: true, attackRevision: 174,
+    coldReplayRef: 'pvp-engineering-web-creep-displacement-full-budget-terminal-replay-standard.public.json' },
 ];
 
 function verifyStagedArmour(receipts, completed, settlement, options, expected) {
@@ -180,6 +182,25 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
       const attack = findShockCannon(changedDamage);
       attack.stages.damage.totalDamage += 1;
       assert.throws(() => verifyWave4SiegeSettlements(changedDamage, options), { name: 'AssertionError' });
+      const changedCoveredModel = structuredClone(receipts);
+      const changedCoverage = findShockCannon(changedCoveredModel).templateBatch;
+      changedCoverage.affectedModelIds[0] += ':unsigned-substitute';
+      assert.throws(() => verifyWave4SiegeSettlements(changedCoveredModel, options), /settled coverage must match/);
+      const changedSignedBatch = structuredClone(receipts);
+      let declaredBatch = changedSignedBatch[settlement.attackRevision - 1].action;
+      while (declaredBatch.sourceAction) declaredBatch = declaredBatch.sourceAction;
+      if (declaredBatch.delegateKind === 'template') declaredBatch = declaredBatch.attackAction;
+      declaredBatch.rangedPlan.rangedPlanHash += ':tampered';
+      assert.throws(() => verifyWave4SiegeSettlements(changedSignedBatch, options),
+        /must seal the signed (template declaration|batch coverage)/);
+      const skippedBatch = settlement.batches.find(batch => batch.skipped);
+      if (skippedBatch) {
+        const changedSkip = structuredClone(receipts);
+        const skip = changedSkip[skippedBatch.revision - 1].events.find(event =>
+          event.type === 'blast_template_batch_skipped' && event.targetId === skippedBatch.targetId);
+        skip.targetId += ':unsigned-substitute';
+        assert.throws(() => verifyWave4SiegeSettlements(changedSkip, options), /skipped batch must match the signed no-coverage action/);
+      }
       const changedStageDie = structuredClone(receipts);
       const changedDice = findShockCannon(changedStageDie).stages.hit.rolls;
       changedDice[0] = changedDice[0] % 6 + 1;
@@ -255,13 +276,15 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
         ...(selectedBatches.length ? { signedCasualtyBatches: selectedBatches.length, tamperedResumeRollRejected: true,
           wrongDefenderSignerRejected: true } : {}),
         tamperedDamageRejected: true, tamperedStageDieRejected: true, tamperedHitIndexRejected: true,
+        signedBatchCoverageVerified: true, tamperedCoveredModelRejected: true, tamperedSignedBatchSealRejected: true,
+        ...(skippedBatch ? { signedSkipVerified: true, tamperedSkippedTargetRejected: true } : {}),
         batchDiceMatchSignedActionReveals: true, tamperedSignedRollRejected: true });
     } finally {
       store.close();
     }
   }
 }
-assert.equal(results.length, 16);
+assert.equal(results.length, 17);
 assert.equal(verifiedShots.size, 17);
 const report = { schema: 'starcraft_tmg_wave4_siege_settlement_receipts_v1', status: 'verified_existing_scope_receipts',
   verifiedDistinctShots: verifiedShots.size, results, sourceHeldDefinitions: 39, fullMatchAdmission: false, newGameAtoms: 0 };

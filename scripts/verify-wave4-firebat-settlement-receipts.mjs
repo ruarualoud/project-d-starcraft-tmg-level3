@@ -20,6 +20,8 @@ const cases = [
   { ref: 'pvp-engineering-web-tal-darim-reserve-aura-match-skirmish', fullMatch: true },
   { ref: 'pvp-engineering-web-tactics-match-skirmish', fullMatch: true,
     coldReplayRef: 'pvp-engineering-web-tactics-terminal-replay-skirmish.public.json' },
+  { ref: 'pvp-engineering-web-roachling-match-skirmish', fullMatch: true,
+    coldReplayRef: 'pvp-engineering-web-roachling-terminal-replay-skirmish.public.json', noRemainingCoverage: true },
 ];
 
 const results = [];
@@ -72,7 +74,7 @@ for (const spec of cases) {
     const changedDice = structuredClone(receipts);
     const rangedTemplate = changedDice.flatMap(row => row.events)
       .find(event => event.type === 'ranged_attack' && event.pieceId === pieceId && event.firebatBatchId && event.templateBatch);
-    if (!spec.melee) assert.ok(rangedTemplate);
+    if (!spec.melee && !spec.noRemainingCoverage) assert.ok(rangedTemplate);
     if (rangedTemplate) {
       const rolls = rangedTemplate.stages.hit.rolls;
       rolls[0] = rolls[0] % 6 + 1;
@@ -94,6 +96,20 @@ for (const spec of cases) {
       assert.equal(declaration?.revision, declarationRevision);
       assert.equal(declaration?.coverageReceiptHash, coverageReceiptHash);
     }
+    if (spec.noRemainingCoverage) {
+      const [batch] = resolved;
+      assert.equal(resolved.length, 1);
+      assert.equal(skipped.length, 1);
+      assert.equal(batch.targetKind, 'numeric');
+      assert.equal(batch.casualtyModelIds.length, 1);
+      assert.equal(batch.supplyLost, 0);
+      assert.ok(!rangedTemplate && skipped[0].endsWith('::' + batch.targetId));
+      assert.ok(declarationRevision < batch.revision && batch.revision < completionRevision);
+      const wrongSkippedTarget = structuredClone(receipts);
+      const skip = wrongSkippedTarget[completionRevision - 1].events.find(event => event.type === 'blast_template_batch_skipped');
+      skip.targetId += ':unsigned-substitute';
+      assert.throws(() => verifyWave4FirebatSettlements(wrongSkippedTarget), /skipped batch must match/);
+    }
     if (spec.coldReplayRef) {
       const cold = JSON.parse(await fs.readFile(path.join(evidenceDirectory, spec.coldReplayRef), 'utf8')).results[0];
       const { newSignedActions, ...replayed } = cold;
@@ -106,6 +122,7 @@ for (const spec of cases) {
       melee: Boolean(spec.melee), web: Boolean(spec.web || spec.fullMatch), completionRevision, resolved, skipped,
       ...(spec.fullMatch ? { webTerminal: true, declarationRevision, coverageReceiptHash } : {}),
       ...(spec.coldReplayRef ? { coldReplayRef: spec.coldReplayRef } : {}),
+      ...(spec.noRemainingCoverage ? { signedSkipVerified: true, tamperedSkippedTargetRejected: true } : {}),
       ...(splash ? { invalidSpilloverSurgeRejected: true } : {}),
       ...(splash && !spec.melee ? { invalidSpilloverLockedInRejected: true } : {}),
       ...(rangedTemplate ? { tamperedStageDieRejected: true } : {}),

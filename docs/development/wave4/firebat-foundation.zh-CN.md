@@ -243,6 +243,8 @@ v22 的 Builder 在 500／2000 分配置逐 ID 比对 21 条媒体来源。桌�
 
 Fire it Up 与 Flame Strike 的伤亡复核同时读取签名回执的实际提交席位。七个有手选伤亡的原房各用一条对照，只改提交席位、保留行动的所属方，检查均拒绝。远程 FT 和 Shock Cannon 共用溅射射速检查。两者溅射均不带 Burst Fire 或 Locked In，仍按各单位实际覆盖模型、护甲与闪避结算。[Firebat 原签回执](evidence/firebat-settlement-audit.public.json) · [Shock Cannon 原签回执](evidence/pvp-siege-template-settlement-audit.public.json)
 
+Firebat 审计增至 11 间原房、34 个结算批次，其中 23 个是盖板批。v22 的 500 分原房第 72 签先由普通池移除本次 FT 唯一覆盖的 Roachling，Supply 损失 0。第 73 签以同一目标签入跳过，未掷 FT 骰，武器收尾一次。独立终局冷重放逐字段一致，改动跳过目标的对照被拒绝。[Firebat 原签审计](evidence/firebat-settlement-audit.public.json)
+
 v17 的 500 分原房曾在第 80 签后因漏导入射击几何查询而拒绝合法的 Fire it Up。补齐原生模板执行器的导入后，从同一签名房恢复。第 81 签声明，第 84 签结清普通批，第 87 签结清覆盖两名 Slayer 的 FT 主批，固定 Surge 2，武器完成一次。本次盖板为单目标批次。v19 的 500 分原房第 16 签结清普通 Perdition Flamethrower，第 32 签设置 Proxy Pylon。[v17 实战盖板](evidence/pvp-engineering-web-tal-darim-reserve-aura-combat-skirmish.public.json) · [v19 实战检查点](evidence/pvp-engineering-web-tactics-combat-skirmish.public.json)
 
 v19 的 500 分原房第三轮第 81 签对火墙实签 Ground Armor，第 85 签结清伤害并继续移动。该房从第 86 签改由加载射击几何修复的同版服务恢复。第 87 签签入 Fire it Up，第 90 签结清普通批，第 93 签结清覆盖两名 Slayer 的 FT 主批，固定 Surge 2。两批均完成攻防，整把武器只完成一次。签名核对至第 97 签。[v19 原房续打](evidence/pvp-engineering-web-tactics-fire-it-up-skirmish.public.json)

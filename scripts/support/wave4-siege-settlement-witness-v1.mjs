@@ -93,6 +93,7 @@ export function verifyWave4RangedTemplatePools(event, { mainRateModifier = 0 } =
 export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = false, requireComplete = true } = {}) {
   const completed = [];
   let shot;
+  let signedBatchAction;
   let batchRolls = [];
   let pendingCasualtyRolls;
   let signedCasualtyChoice;
@@ -111,6 +112,19 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
       assert.ok(batchOrderUnitIds.includes(primaryTargetUnitId) && declaration.templateDeclarationHash);
       shot = { pieceId: declaration.pieceId, attackRevision: revision, primaryTargetUnitId, primaryTargetModelId,
         templateCenter, templateDeclarationHash: declaration.templateDeclarationHash, batchOrderUnitIds, batches: [] };
+    }
+    const batchAction = action.actionType === 'roll_ranged_attack_hit_pool' && action.delegateKind === 'template'
+      ? action.attackAction : action;
+    if (shot && batchAction?.pieceId === shot.pieceId
+      && ['blast_template_attack', 'resolve_blast_template_batch'].includes(batchAction.actionType)) {
+      assert.equal(signedBatchAction, undefined, 'Shock Cannon must settle the current signed batch before selecting another');
+      assert.ok(shot.batchOrderUnitIds.includes(batchAction.targetId));
+      if (batchAction.rangedPlan) {
+        const { rangedPlanHash, ...plan } = batchAction.rangedPlan;
+        assert.equal(rangedPlanHash, hashStarcraftTmgContract(plan), 'Shock Cannon must seal the signed batch coverage');
+        assert.equal(plan.templateBatch.unitId, batchAction.targetId);
+      }
+      signedBatchAction = batchAction;
     }
     // Reactions can generate independent dice while a template batch is paused.
     if (shot && action.pieceId === shot.pieceId && batchRollActions.has(action.actionType)) {
@@ -131,6 +145,10 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
         assert.equal(event.pieceId, shot?.pieceId, 'Shock Cannon needs a signed template declaration');
         const { targetId, templateBatch: batch, stages, attackResolutionHash, casualtyModelIds } = event;
         const covered = batch.affectedModelIds.length;
+        assert.equal(targetId, signedBatchAction?.targetId, 'Shock Cannon must settle the signed batch target');
+        assert.deepEqual(batch, signedBatchAction.rangedPlan?.templateBatch,
+          'Shock Cannon settled coverage must match the signed batch coverage');
+        assert.equal(event.sourceProfileHash, signedBatchAction.rangedPlan.sourceProfileHash);
         assert.equal(batch.unitId, targetId);
         assert.equal(batch.mainTarget, targetId === shot.primaryTargetUnitId);
         assert.equal(batch.sourceRateOfAttackModifier, batch.mainTarget ? 4 : 0);
@@ -162,6 +180,7 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
           attackDice: stages.hit.dice, armourDice: stages.armour.dice, surgeResults: stages.effects.surgeResults,
           bypassedArmourHits: stages.effects.bypassedArmourHits, supplyLost, casualtyModelIds, attackResolutionHash,
           ...(defenderChoice ? { defenderChoice } : {}) });
+        signedBatchAction = undefined;
         continue;
       }
       if (!shot) continue;
@@ -176,12 +195,17 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
       if (event.type === 'blast_template_defender_casualties_chosen') casualtyChoice = event;
       if (event.type === 'blast_template_batch_skipped') {
         assert.equal(event.reason, 'no_remaining_declared_affected_model');
+        assert.ok(signedBatchAction?.targetId === event.targetId
+          && signedBatchAction.skipReason === event.reason && !signedBatchAction.rangedPlan,
+        'Shock Cannon skipped batch must match the signed no-coverage action');
         assert.equal(batchRolls.length, 0, 'Skipped Shock Cannon batches must not roll');
         shot.batches.push({ revision, targetId: event.targetId, skipped: event.reason });
+        signedBatchAction = undefined;
       }
       if (event.type === 'ranged_weapon_completed' && event.pieceId === shot.pieceId) {
         assert.equal(receipt.events.filter(row => row.type === event.type && row.pieceId === shot.pieceId).length, 1);
         assert.equal(shot.pendingCasualty, undefined);
+        assert.equal(signedBatchAction, undefined);
         assert.equal(batchRolls.length, 0);
         const order = shot.batches.map(batch => batch.targetId);
         assert.equal(order[0], shot.batchOrderUnitIds[0]);
