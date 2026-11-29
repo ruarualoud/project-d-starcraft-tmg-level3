@@ -21,3 +21,9 @@ Phasing Scarab 的 Web 专项房从敌方 Ground 单位在 1.8 英寸结束激�
 新建两间 Web 专项房并把起点提前到触发前。Solarite 房从冲锋声明后的签名状态起步，390 px 席位确认成功落点，再结算 Solarite Blast 并移除攻击者，新增 4 签。Phasing 房从敌军仍在激活的状态起步，390 px 敌方席位确认结束激活，继而触发 Phase Blast、攻击结算与自身移除，新增 5 签。两房均核对触发、攻击、移除的签名顺序和双方重放，新增完整原子 0。[Web 触发到移除回执](evidence/scarab-trigger-pair-formation-web.public.json)
 
 用包含高台重定位表单修复的本地 Web 包复验两条触发。两间新 Web 专项由手机席实际确认冲锋落点或结束敌方激活，分别新增 4／5 签。攻击分别为 Solarite Blast 与 Phase Blast，均先签结算再移除 Scarab。桌面与手机两席恢复并重放相同状态。v7 的 2000 分主局另在第三轮第 68 签由防守席确认伤亡，完成 Solarite Blast 与攻击者移除。[新 Web 包两种触发](evidence/scarab-trigger-pair-relocation-web.public.json) · [v7 主局战斗回执](evidence/pvp-engineering-web-compound-terrain-combat.public.json)
+
+## Infested Marine 的伤亡前 Detonation
+
+专项使用当前 Wave4 发布、伤亡前策略 1.10.0 和声明的初始站位与损耗。Infested Marine 结束激活后触发 Solarite Blast。防守席封存原骰和六个待结算伤亡模型，再付 1 BM 发动 Detonation。HITS 先移除 Scarab，原 Solarite Blast 继续按同一结算哈希移除这六个模型，扣 2 Supply，强制攻击只收尾一次。九签独立冷重放。该组合复用伤亡保留、近战恢复和 Scarab 强制攻击消费者，新增规则原子 0。[原生签名回执](evidence/scarab-infested-detonation-native.public.json)
+
+Web 从上述六签前缀开始，由 390 px 防守席付款并结清 HITS，共续签三次。Scarab 先被反应移除，原攻击哈希、封存伤亡名单及 Supply 与原生回执相符。桌面和手机分别恢复并重放成功。[双席 Web 回执](evidence/scarab-infested-detonation-web.public.json)

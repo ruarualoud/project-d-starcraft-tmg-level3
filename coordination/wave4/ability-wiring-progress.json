@@ -4063,8 +4063,13 @@
       "sourceFeatureHash": "4997cd7129b4cb5bb4391d8a4886f9eeff397cb41cf8c1445afa5f9809089c04",
       "classification": "new_semantics",
       "nativeSuccessorsVerified": true,
-      "webVerified": false,
+      "webVerified": true,
       "nativeEvidenceRef": "docs/development/wave4/evidence/scarab-detonation.public.json",
+      "webEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-full-budget-match-standard.public.json",
+      "infestedDetonationEvidenceRefs": [
+        "docs/development/wave4/evidence/scarab-infested-detonation-native.public.json",
+        "docs/development/wave4/evidence/scarab-infested-detonation-web.public.json"
+      ],
       "consumerRefs": [
         {
           "file": "packages/product-composition/official-scarab-detonation-v1.mjs",
@@ -5622,7 +5627,13 @@
       "consumeSourceDeathNativeVerified": true,
       "consumeWebActualProducerVerified": true,
       "webPlagueSourceDeathVerified": false,
-      "webDarkSwarmSourceDeathVerified": true
+      "webDarkSwarmSourceDeathVerified": true,
+      "scarabProximityNativeVerified": true,
+      "scarabProximityWebSuccessorVerified": true,
+      "scarabProximityEvidenceRefs": [
+        "docs/development/wave4/evidence/scarab-infested-detonation-native.public.json",
+        "docs/development/wave4/evidence/scarab-infested-detonation-web.public.json"
+      ]
     },
     {
       "definitionId": "unit:infested_trooper/detonation-any-phase@1",

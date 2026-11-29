@@ -47,6 +47,8 @@ const slayerSeekSource=['starcraft_tmg_wave4_slayer_seek_v2','starcraft_tmg_wave
   'starcraft_tmg_wave4_slayer_seek_v5','starcraft_tmg_wave4_slayer_seek_v6','starcraft_tmg_wave4_slayer_seek_v7'].includes(sourceResult.schema);
 const slayerPlacementSource=['starcraft_tmg_wave4_slayer_placement_v2','starcraft_tmg_wave4_slayer_placement_v3','starcraft_tmg_wave4_slayer_placement_v4','starcraft_tmg_wave4_slayer_placement_v5','starcraft_tmg_wave4_slayer_placement_v6'].includes(sourceResult.schema);
 const scarabDetonationSource=sourceResult.schema==='starcraft_tmg_wave4_scarab_detonation_v1';
+const scarabInfestedDetonationSource=scarabDetonationSource&&sourceResult.infestedDetonation===true;
+const scarabDirectAttackSource=scarabDetonationSource&&!scarabInfestedDetonationSource;
 const scarabWebTrigger=scarabDetonationSource&&process.argv.includes('--scarab-web-trigger');
 const fireWallPlacementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_placement_v1';
 const fireWallMovementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_movement_v1';
@@ -69,7 +71,8 @@ const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
 const directedWitness=slayerSeekSource||slayerPlacementSource||scarabDetonationSource;
 const baseInputs=fireWallMorphSource||fireWallRoachlingSource?await loadWave4FirebatInputs(root)
-  :fireWallChargeReplanSource||slayerSeekSource&&sourceResult.premadeRamp===true?await compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true})
+  :fireWallChargeReplanSource||slayerSeekSource&&sourceResult.premadeRamp===true||scarabInfestedDetonationSource
+  ?await compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true})
   :fireWallGeneratedSetSource?await loadWave4FireWallSummonInputs(root,{spawnVariants:sourceResult.spawnVariants===true}):fireWallWitness||firebatAttackSource?await loadWave4FirebatInputs(root,fireWallCloseRanksDisplacement?FIREBAT_CREEP_COMPILATION:undefined)
   :reaverSource||talDarimGeometrySource||directedWitness?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,
   includeTalDarimVariantGeometry:talDarimGeometrySource||directedWitness}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
@@ -149,6 +152,10 @@ const specs=specsPath?await read(path.resolve(specsPath)):firebatMeleeSource
 ]:slayerPlacementSource?sourceResult.results.map((proof,index)=>({
   id:proof.roomId.replace('wave4-slayer-multi-','slayer-place-'),sourceCaseId:proof.roomId,definitionId:proof.definitionId,
   flow:'slayer-placement',phoneSide:index===0?'player1':'player2',
+})):scarabInfestedDetonationSource?sourceResult.results.map(proof=>({
+  id:'scarab-infested-detonation',sourceCaseId:proof.id,definitionId:proof.infestedDetonationWitness.definitionId,
+  flow:'scarab-infested-detonation',phoneSide:'player2',minimumSourceRevision:proof.infestedDetonationWitness.reactionRevision-1,
+  originalScarabDetonation:proof.infestedDetonationWitness,
 })):scarabDetonationSource&&sourceResult.linkedTriggerPair?sourceResult.results.map(proof=>{
   const charge=proof.definitionId.includes('/explosive-charge-');
   return {id:charge?'solarite-scarab-explosive-charge':'phasing-scarab-proximity',sourceCaseId:proof.id,definitionId:proof.definitionId,
@@ -394,9 +401,9 @@ for(const spec of specs) {
       sourceParameters=action?.reactionPlan?.canonicalParameters;
       assert.ok(sourceParameters?.seekBloodshedMoveHash,'SLAYER_SEEK_SIGNED_INTENT_REQUIRED');
     }
-    const scarabTriggerRow=scarabDetonationSource?journal.findIndex(receipt=>receipt.events.some(event=>
+    const scarabTriggerRow=scarabDirectAttackSource?journal.findIndex(receipt=>receipt.events.some(event=>
       event.type==='scarab_detonation_attack_required'&&event.opportunities.some(option=>option.definitionId===spec.definitionId))):-1;
-    if(scarabDetonationSource){
+    if(scarabDirectAttackSource){
       const trigger=spec.definitionId.includes('/explosive-charge-')?'charge_succeeded':'unit_activation_finished';
       assert.ok(scarabTriggerRow>=0&&journal[scarabTriggerRow].events.some(event=>event.type===trigger),
         'SCARAB_SIGNED_TRIGGER_REQUIRED');
@@ -416,10 +423,10 @@ for(const spec of specs) {
     }
     const waitingRevision=spec.fireWallChargeReplan?.waitingRevision??spec.fireWallMotionReplan?.waitingRevision??spec.onTableSetReplan?.waitingRevision
       ??spec.fireWallCloseRanksReplan?.waitingRevision??spec.fireWallCloseRanksDisplacement?.waitingRevision??spec.summonSetWaitingRevision;
-    const hintedPrefix=waitingRevision??((fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallGeneratedSetSource||fireWallOverlapSource)?(proof.morphRevision??proof.boundaryRevision)-1:fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+(spec.scarabTriggerActionType?0:1):slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
+    const hintedPrefix=waitingRevision??((fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallGeneratedSetSource||fireWallOverlapSource)?(proof.morphRevision??proof.boundaryRevision)-1:fireWallMovementSource?fireWallCasualtyIndex:scarabTriggerRow>=0?scarabTriggerRow+(spec.scarabTriggerActionType?0:1):slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
       :spec.minimumSourceRevision??(spec.minimumContinuationDepth?proof.trace?.find(row=>row.stackDepth>=spec.minimumContinuationDepth)?.revision-1:0));
     if(talDarimOverwatchSource)assert.ok(hintedPrefix>=0,'TAL_DARIM_OVERWATCH_SIGNED_USE_REQUIRED');
-    const lastPrefix=spec.scarabTriggerActionType||waitingRevision!==undefined?hintedPrefix:journal.length;
+    const lastPrefix=spec.scarabTriggerActionType||scarabInfestedDetonationSource||waitingRevision!==undefined?hintedPrefix:journal.length;
     for(let count=Number.isSafeInteger(hintedPrefix)?hintedPrefix:0;count<=lastPrefix;count++) {
       const replay=nativeSource.engine.replay({initialEnvelope:bundle.initialEnvelope,journal:journal.slice(0,count)});
       assert.equal(replay.ok,true);
@@ -477,7 +484,7 @@ for(const spec of specs) {
     ...(slayerSeekSource&&proof.position ? {seekSurface:{position:proof.position,accessPointIds:proof.accessPointIds,
       placements:proof.placements,...(proof.premadeSeedId?{premadeSeedId:proof.premadeSeedId,
         roomFreezeHash:proof.roomFreezeHash,rangedSightProjection:proof.rangedSightProjection}:{})}} : {}),
-    ...(scarabDetonationSource ? {sourceParameters,scarabAttackName} : {}),
+    ...(scarabDirectAttackSource ? {sourceParameters,scarabAttackName} : {}),
     ...(scarabTriggerParameters ? {scarabTriggerParameters} : {}),
     ...(slayerPlacementSource||firebatAttackSource ? {sourceParameters} : {}),
     ...(fireWallWitness ? {sourceParameters} : {}),

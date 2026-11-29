@@ -1,0 +1,44 @@
+{
+  "schema": "starcraft_tmg_wave4_scarab_detonation_v1",
+  "status": "passed_scoped",
+  "infestedDetonation": true,
+  "results": [
+    {
+      "id": "solarite_scarab-proximity-detonation",
+      "definitionId": "unit:solarite_scarab/proximity-detonation-assault-phase@1",
+      "roomId": "wave4-solarite_scarab-proximity-detonation",
+      "directoryRef": "build/wave4-web/reaver/scarab-detonation-ebYQTh/solarite_scarab-proximity-detonation",
+      "signedActions": 9,
+      "infestedDetonationWitness": {
+        "definitionId": "unit:infested_marine/detonation-any-phase@1",
+        "originalCasualtySelectionRetained": true,
+        "originalDiceRetained": true,
+        "scarabRemovedByReaction": true,
+        "completionAfterOriginalAttack": true,
+        "reactionRevision": 7,
+        "biomassPaid": 1,
+        "scarabPieceId": "scarab",
+        "scarabModelId": "scarab-model-1",
+        "weaponName": "Solarite Blast",
+        "targetPieceId": "enemy",
+        "originalCasualtyModelIds": [
+          "enemy-model-1",
+          "enemy-model-2",
+          "enemy-model-3",
+          "enemy-model-4",
+          "enemy-model-5",
+          "enemy-model-6"
+        ],
+        "originalResolutionHash": "e81765b02da8658e44ef14dc6b9a5fa17f3ca1037a602e045c5e6d8ca63f351a",
+        "targetSupplyLost": 2
+      },
+      "actualAttack": true,
+      "stateHash": "797cd4b4dde71216ef30a2190ac42a772bfa5bdd70fdf5025b4c9dd39987e3fc",
+      "readOnlyColdReplay": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

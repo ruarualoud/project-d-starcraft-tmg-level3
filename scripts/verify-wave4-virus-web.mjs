@@ -34,7 +34,9 @@ const isFireWallProducerDomain=(item,choice)=>isFireWallMovementProposal(item,ch
 const firebatDeclarationType=item=>item.flow==='firebat-flamer-melee'?'firebat_flamer_fight'
   :item.flow==='firebat-flamer'?'firebat_flamer_attack':null;
 const scopedWitnessRooms=service.rooms.length>0&&service.rooms.every(item=>
-  isFireWallMotion(item)||isFireWallCloseRanks(item)||isFireWallSet(item)||['slayer-seek','slayer-placement','scarab-proximity','scarab-explosive-charge','firebat-flamer','firebat-flamer-melee','fire-wall-placement','fire-wall-movement','fire-wall-charge'].includes(item.flow));
+  isFireWallMotion(item)||isFireWallCloseRanks(item)||isFireWallSet(item)
+  ||['slayer-seek','slayer-placement','scarab-proximity','scarab-explosive-charge','scarab-infested-detonation',
+    'firebat-flamer','firebat-flamer-melee','fire-wall-placement','fire-wall-movement','fire-wall-charge'].includes(item.flow));
 if(scopedWitnessRooms)assert.match(service.origin,/^http:\/\/127\.0\.0\.1:\d+$/u);
 else assert.equal(service.origin,'http://127.0.0.1:5484');
 assert.equal(service.liveEnabled,false);
@@ -342,7 +344,7 @@ try {
       browser.newContext({viewport:item.phoneSide==='player1'?{width:1500,height:1000}:{width:390,height:844}})]);
     const pages={player1:await contexts[0].newPage(),player2:await contexts[1].newPage()};
     const credentials=JSON.parse(await fs.readFile(path.join(directory,'rooms',item.kind,item.roomId+'.seats.private.json'),'utf8'));
-    const errors=[];const trace=[];const auth={};let originalSourceDeathVerified,originalRemovalVerified;
+    const errors=[];const trace=[];const auth={};let originalSourceDeathVerified,originalRemovalVerified,scarabInfestedDetonationResult;
     try {
       const head=await current(item);
       let sourceState=head.envelope.state;
@@ -922,6 +924,40 @@ try {
         assert.ok(attacks.some(row=>row.casualtyModelIds.length||row.postDamageMarker>0));
         assert.equal(events.filter(event=>event.type==='firebat_melee_weapon_completed').length,1);
         assert.ok(!state.pendingOfficialFirebatMeleeAttack&&state.pieces.find(row=>row.id==='firebat').activatedPhases.combat);
+      }else if(item.flow==='scarab-infested-detonation'){
+        const expected=item.originalScarabDetonation;
+        const receipts=await signedReceipts(item);
+        const events=receipts.flatMap(receipt=>receipt.events);
+        const reactionReceipt=receipts.find(receipt=>receipt.events.some(event=>
+          event.type==='reaction_ability_resolved'&&event.definitionId===expected.definitionId));
+        assert.equal(reactionReceipt?.applyingSeatKey,'player2');
+        assert.ok(reactionReceipt.refereeSignature&&reactionReceipt.confirmationProofHash);
+        assert.equal(pages.player2.viewportSize().width,390);
+        const payments=events.filter(event=>event.type==='reaction_resource_paid');
+        assert.equal(payments.length,1);
+        assert.deepEqual([payments[0].resourceType,payments[0].resourceCost],['BM',expected.biomassPaid]);
+        const hits=events.findIndex(event=>event.type==='automatic_hits_damage'&&event.targetId===expected.scarabPieceId
+          &&event.sourceDefinitionId===expected.definitionId);
+        const attacks=events.filter(event=>event.type==='close_combat_attack');
+        const completions=events.filter(event=>event.type==='scarab_detonation_source_removed');
+        assert.equal(attacks.length,1);
+        assert.equal(completions.length,1);
+        const [attack]=attacks,[completion]=completions;
+        assert.ok(hits>=0&&events.indexOf(attack)>hits&&events.indexOf(completion)>events.indexOf(attack));
+        assert.deepEqual([attack.pieceId,attack.weaponName,attack.targetId,attack.resolutionHash],
+          [expected.scarabPieceId,expected.weaponName,expected.targetPieceId,expected.originalResolutionHash]);
+        assert.deepEqual(attack.casualtyModelIds,expected.originalCasualtyModelIds);
+        assert.deepEqual(events.filter(event=>event.type==='supply_loss_recorded').map(event=>[event.unitId,event.supplyDelta]),
+          [[expected.targetPieceId,expected.targetSupplyLost]]);
+        assert.deepEqual(completion.attackResolutionHashes,[attack.resolutionHash]);
+        assert.equal(completion.opponentKillAttribution,false);
+        const state=final.envelope.state;
+        assert.equal(state.pieces.find(piece=>piece.id===expected.scarabPieceId).isOnField,false);
+        assert.ok(!state.pendingOfficialScarabDetonation&&!state.officialBeforeCasualtyContinuations?.length);
+        scarabInfestedDetonationResult={biomassPaid:payments[0].resourceCost,reactionSeat:'player2',
+          originalResolutionHash:attack.resolutionHash,casualtyModelIds:attack.casualtyModelIds,
+          targetSupplyLost:expected.targetSupplyLost,completionRecordedOnce:true,
+          scarabRemovedByReaction:events[hits].casualtyModelIds.includes(expected.scarabModelId)};
       }else if(isScarabFlow(item)){
         const state=final.envelope.state,events=await signedEvents(item);
         const attacks=events.filter(event=>event.type==='close_combat_attack');
@@ -1238,6 +1274,7 @@ try {
           ...(item.scarabTriggerActionType?{triggerSignedInWeb:true,triggerActionType:item.scarabTriggerActionType}
             :item.flow==='scarab-proximity'?{enemyGroundActivationPrefixVerified:true}:{successfulChargePrefixVerified:true}),
           attackName:item.scarabAttackName||'Phase Blast',sourceRemovedAfterAttack:true}:{}),
+        ...(scarabInfestedDetonationResult?{scarabInfestedDetonation:scarabInfestedDetonationResult}:{}),
         ...(item.flow==='slayer-placement'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           modelsPlaced:item.sourceParameters.placements.length,bloodshardTargetMarked:true,
           settledElevation:item.sourceParameters.placements.map(({modelId,elevation,supportTerrainIds})=>
