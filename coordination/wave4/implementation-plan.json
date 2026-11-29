@@ -359,6 +359,13 @@
             "deployedUnits": ["army_units:reaver", "army_units:roach"],
             "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-cocoon-full-budget-standard.public.json"
           },
+          "standardReaverCombatCheckpoint": {
+            "revision": 60,
+            "summonRevision": 57,
+            "immediateMoveRevision": 58,
+            "definitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-cocoon-full-budget-reaver-standard.public.json"
+          },
           "skirmishWebEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-release-selection-web.public.json",
           "standardCompositionEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-composition-standard.public.json",
           "standardWebEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-full-budget-standard-release-selection-web.public.json",
