@@ -105,14 +105,20 @@ export function createOfficialRangedDeclarationReactionRuntimeV1({ state: initia
     next.activeSideKey = piece.sideKey;
     return { state: next, events, parent: next[parentKey] };
   }
+  let lastEnumeration;
   function enumerate(state, options = {}) {
     readOfficialRangedDeclarationV1(state);
     const result = { candidates: [], parameterDomains: [] };
     if (state[parentKey] || state.phase !== 'assault') return result;
     const sideKey = options.sideKey || state.activeSideKey;
     if (sideKey !== state.activeSideKey) return result;
-    for (const piece of state.pieces.filter(row => row.sideKey === sideKey && row.isOnField
-      && !row.isDestroyed && !row.activatedPhases?.assault && ownsUnit(state, row))) {
+    const pieces = state.pieces.filter(row => row.sideKey === sideKey && row.isOnField
+      && !row.isDestroyed && !row.activatedPhases?.assault && ownsUnit(state, row));
+    if (!pieces.length) return result;
+    // Preview, confirmation and apply can all enumerate the same authoritative state.
+    const stateHash = hash(state);
+    if (lastEnumeration?.stateHash === stateHash) return clone(lastEnumeration.result);
+    for (const piece of pieces) {
       try { assertOfficialSelectedRosterCoreActionWindowV1(state, sideKey, piece.id, state.phase); }
       catch (error) { if (error.message.startsWith('SELECTED_ABILITY_CORE_ACTION_WINDOW_INVALID')) continue; throw error; }
       const choices = [];
@@ -145,8 +151,9 @@ export function createOfficialRangedDeclarationReactionRuntimeV1({ state: initia
           ...(numeric ? { paymentCardInstanceIds: { enum: [...new Map(choices.map(choice =>
             [JSON.stringify(choice.paymentCardInstanceIds), choice.paymentCardInstanceIds])).values()] } } : {}) },
         constraints: { choices, targetSelectedInSuccessor: true, attackDiceRolledAtDeclaration: false,
-          sourceOncePerGame: true, stateHash: hash(state) }, trainingTruth: false }, 'domainId'));
+          sourceOncePerGame: true, stateHash }, trainingTruth: false }, 'domainId'));
     }
+    lastEnumeration = { stateHash, result: clone(result) };
     return result;
   }
   function instantiate(state, domain, parameters) {

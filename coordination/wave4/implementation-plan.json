@@ -236,7 +236,8 @@
           "nativeEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-detonation-native.public.json",
           "nativeScope": "conditional positions and wounds, Shaped Blast, Marine Detonation, surviving splash, cold replay"
         },
-        "coverageTimingEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-coverage-timing.public.json"
+        "coverageTimingEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-coverage-timing.public.json",
+        "declarationTimingEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-declaration-timing.public.json"
       }
     },
     {

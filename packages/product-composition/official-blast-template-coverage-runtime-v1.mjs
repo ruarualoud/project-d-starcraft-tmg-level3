@@ -98,7 +98,7 @@ export function createOfficialBlastTemplateCoverageRuntimeV1({ state, unitTarget
     exactCircleGeometry: true, maximumPrimaryBaseCoverageRequired: true,
     mutationAuthority: false, completeAttackResolution: false, trainingTruth: false }, 'runtimeHash'));
 
-  function query(state, request) {
+  function inspect(state, request, batch = {}) {
     if (!request || request.queryKind !== queryKind || Object.keys(request).some(key =>
       !['queryKind', 'pieceId', 'weaponName', 'primaryTargetUnitId', 'primaryTargetModelId', 'templateCenter', ...(coordinatedStrike ? ['spotterModelId'] : [])].includes(key))) {
       fail('BLAST_TEMPLATE_SEMANTIC_REQUEST_REQUIRED');
@@ -113,9 +113,15 @@ export function createOfficialBlastTemplateCoverageRuntimeV1({ state, unitTarget
       || liveModels(piece).length !== 1) fail('BLAST_TEMPLATE_CARRIER_OR_PRIMARY_INVALID');
     const primaryModel = liveModels(primary).find(row => row.id === request.primaryTargetModelId);
     if (!primaryModel) fail('BLAST_TEMPLATE_PRIMARY_MODEL_INVALID');
-    const source = inspectOfficialSelectedRosterRangedTargetGeometryV1({ state, pieceId: piece.id,
-      targetUnitId: primary.id, profileKey: piece.officialUnitRecordKey + '::assault::' + request.weaponName,
-      ...(request.spotterModelId === undefined ? {} : { spotterModelId: request.spotterModelId }) });
+    const sourceKey = batch.sources && JSON.stringify([piece.id, primary.id,
+      request.spotterModelId !== undefined, request.spotterModelId]);
+    let source = batch.sources?.get(sourceKey);
+    if (!source) {
+      source = inspectOfficialSelectedRosterRangedTargetGeometryV1({ state, pieceId: piece.id,
+        targetUnitId: primary.id, profileKey: piece.officialUnitRecordKey + '::assault::' + request.weaponName,
+        ...(request.spotterModelId === undefined ? {} : { spotterModelId: request.spotterModelId }) });
+      batch.sources?.set(sourceKey, source);
+    }
     const profile = source.profile;
     if (profile.templateWeapon?.templateType !== 'blast' || profile.surge?.diceExpression !== 'BT') {
       fail('BLAST_TEMPLATE_PROFILE_UNSUPPORTED');
@@ -135,7 +141,6 @@ export function createOfficialBlastTemplateCoverageRuntimeV1({ state, unitTarget
       shape: 'round', center, widthMilliInches: asset.geometry.diameterMilliInches,
       depthMilliInches: asset.geometry.diameterMilliInches });
     const targetElevation = elevation(primary, primaryModel);
-    const projected = projectOfficialRangedTerrainForLosV1(state).projected;
     const assessments = [];
     const traces = [];
     for (const unit of state.pieces.filter(livePiece)) {
@@ -161,7 +166,9 @@ export function createOfficialBlastTemplateCoverageRuntimeV1({ state, unitTarget
       }
     }
     if (traces.length) {
-      const geometry = createOfficialElevatedLineOfSightBatchV1({ state: projected, dataBundle: state.officialTerrainLosDataBundle });
+      const geometry = batch.geometry ??= createOfficialElevatedLineOfSightBatchV1({
+        state: projectOfficialRangedTerrainForLosV1(state).projected, dataBundle: state.officialTerrainLosDataBundle,
+      });
       const results = geometry.project(traces.map(row => row.query), trace => ({
         traceResultHash: trace.resultHash,
         blockingTerrainIds: trace.assessments.filter(row =>
@@ -187,14 +194,22 @@ export function createOfficialBlastTemplateCoverageRuntimeV1({ state, unitTarget
           surgeMatched: mainTarget && profile.surge.targetTags.some(tag => (unit.combatTags || []).includes(tag)) };
       }).sort((left, right) => Number(right.mainTarget) - Number(left.mainTarget)
         || left.unitId.localeCompare(right.unitId));
-    return seal({ schemaVersion: 'starcraft_tmg_blast_template_coverage_query_v1', ok: true, queryKind,
+    const coverage = seal({ schemaVersion: 'starcraft_tmg_blast_template_coverage_query_v1', ok: true, queryKind,
       result: { targetPoint: primaryFootprint.center, targetElevation, templateFootprint: footprint,
         maximumPrimaryCoverage: true, primaryModelId: primaryModel.id, primaryPairs,
         ...(source.geometry.coordinatedStrikeOrigin ? { coordinatedStrikeOrigin: source.geometry.coordinatedStrikeOrigin } : {}),
         batches, assessments, sourceProfileHash: profile.profileHash, geometryAssetHash: asset.assetHash,
         activeModifiersAndDamageResolved: false, completeAttackResolution: false },
-      stateHash: hash(state), source: runtimeId, rulesAuthority: true, mutationAuthority: false,
+      stateHash: batch.stateHash ??= hash(state), source: runtimeId, rulesAuthority: true, mutationAuthority: false,
       trainingTruth: false }, 'queryReceiptHash');
+    return { coverage, source };
   }
-  return Object.freeze({ descriptor, query });
+
+  function createQueryBatch(state) {
+    const snapshot = structuredClone(state);
+    const batch = { sources: new Map() };
+    return request => inspect(snapshot, request, batch);
+  }
+  return Object.freeze({ descriptor, query: (state, request) => inspect(state, request).coverage,
+    inspect: (state, request) => inspect(state, request), createQueryBatch });
 }

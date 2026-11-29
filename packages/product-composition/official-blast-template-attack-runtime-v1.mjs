@@ -17,14 +17,13 @@ import { OFFICIAL_RANGED_ATTACK_V6_ACTION_ATOM_IDS } from '../rule-atoms/officia
 import { recordOfficialSupplyLossesV1 } from '../rule-atoms/official-supply-loss-ledger-v1.mjs';
 import { createOfficialModelBaseFootprintV1, evaluateOfficialPhysicalFootprintRelationV1 }
   from '../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
-import { evaluateOfficialElevatedLineOfSightV1 }
+import { createOfficialElevatedLineOfSightBatchV1 }
   from '../rule-atoms/official-elevation-effective-size-rules-kernel-v1.mjs';
 import { projectOfficialRangedTerrainForLosV1 } from './official-ranged-terrain-projection-v1.mjs';
 import { createOfficialReactionFamilyAdapterV1, consumeOfficialReactionFamilyResolutionV1,
   OFFICIAL_HYDRALISK_LUNGE_DEFINITION_ID, projectOfficialLungeRangedTargetDesignationV1 }
   from './official-reaction-family-adapter-v1.mjs';
-import { inspectOfficialSelectedRosterRangedTargetGeometryV1,
-  createOfficialSelectedRosterTemplateBatchContextV1, resolveOfficialSelectedRosterBatchChanceV1,
+import { createOfficialSelectedRosterTemplateBatchContextV1, resolveOfficialSelectedRosterBatchChanceV1,
   inspectOfficialSelectedRosterArmourChoiceV1, inspectOfficialSelectedRosterArmourDemandV1, inspectOfficialSelectedRosterEvadeDemandV1,
   projectOfficialSelectedRosterArmourReactionContextV1,
   createOfficialSelectedRosterCasualtyChoiceContextV1, createOfficialSelectedRosterCasualtyChoiceDomainV1,
@@ -202,11 +201,17 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
     const affected = liveModels(target).filter(model => batch.affectedModelIds.includes(model.id));
     const projected = projectOfficialRangedTerrainForLosV1(state).projected;
     projected.pieces = projected.pieces.map(row => row.id === measuringPiece.id ? measuringPiece : row);
-    const pairs = affected.map(model => {
-      const los = evaluateOfficialElevatedLineOfSightV1({ state: projected, attacker: measuringPiece,
-        attackerModelId: measuringModel.id, target, targetModelId: model.id, dataBundle: state.officialTerrainLosDataBundle });
+    const sight = createOfficialElevatedLineOfSightBatchV1({ state: projected, dataBundle: state.officialTerrainLosDataBundle });
+    const traces = sight.project(affected.map(model => ({
+      attacker: measuringPiece, attackerModelId: measuringModel.id, target, targetModelId: model.id,
+    })), ({ visible, highGroundEvadeEligible }) => ({ visible, highGroundEvadeEligible }));
+    const originFootprint = createOfficialModelBaseFootprintV1({
+      piece: measuringPiece, model: measuringModel, dataBundle: state.officialModelBaseGeometryDataBundle,
+    });
+    const pairs = affected.map((model, index) => {
+      const los = traces[index];
       const relation = evaluateOfficialPhysicalFootprintRelationV1({
-        left: createOfficialModelBaseFootprintV1({ piece: measuringPiece, model: measuringModel, dataBundle: state.officialModelBaseGeometryDataBundle }),
+        left: originFootprint,
         right: createOfficialModelBaseFootprintV1({ piece: target, model, dataBundle: state.officialModelBaseGeometryDataBundle }) });
       return { attackerModelId: attacker.id, targetModelId: model.id,
         distanceInches: relation.minimumSeparationMilliInches / 1000,
@@ -270,7 +275,7 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
     return { action, context };
   }
 
-  function declarationWork(state, pieceId, parameters) {
+  function declarationWork(state, pieceId, parameters, inspectCoverage = request => coverageRuntime.inspect(state, request)) {
     if (!parameters || Object.keys(parameters).some(key =>
       !['primaryTargetUnitId', 'primaryTargetModelId', 'templateCenter', ...(batchOrderChoice ? ['batchOrderUnitIds'] : []), ...(coordinatedStrike ? ['spotterModelId'] : [])].includes(key))) {
       fail('BLAST_TEMPLATE_DECLARATION_PARAMETERS_INVALID');
@@ -279,13 +284,10 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
       primaryTargetUnitId: parameters.primaryTargetUnitId, primaryTargetModelId: parameters.primaryTargetModelId,
       ...(parameters.templateCenter === undefined ? {} : { templateCenter: parameters.templateCenter }),
       ...(parameters.spotterModelId === undefined ? {} : { spotterModelId: parameters.spotterModelId }) };
-    const coverage = coverageRuntime.query(state, declaration);
+    const { coverage, source } = inspectCoverage(declaration);
     const batches = batchOrderChoice ? resolveOfficialTemplateBatchOrderV13({ state, batches: coverage.result.batches,
       batchOrderUnitIds: parameters.batchOrderUnitIds }) : coverage.result.batches;
     const profileKey = asset.scope.recordKey + '::assault::' + asset.scope.weaponName;
-    const source = inspectOfficialSelectedRosterRangedTargetGeometryV1({ state, pieceId,
-      targetUnitId: parameters.primaryTargetUnitId, profileKey,
-      ...(parameters.spotterModelId === undefined ? {} : { spotterModelId: parameters.spotterModelId }) });
     const parent = { schema: 'starcraft_tmg_blast_template_attack_checkpoint_v1',
       round: Number(state.round), phase: state.phase, sideKey: state.activeSideKey, pieceId, profileKey,
       sourceProfileHash: source.profile.profileHash, geometryAssetHash: asset.assetHash,
@@ -404,6 +406,7 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
           confirmationClass: 'human_confirmed_action', trainingTruth: false }, 'domainId'));
       }
     }
+    let inspectCoverage;
     for (const route of routes.filter(route => state.pieces.some(piece =>
       piece.id === route.pieceId && piece.sideKey === sideKey && piece.isOnField && !piece.isDestroyed))) {
       const targets = [];
@@ -412,9 +415,10 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
         for (const model of liveModels(unit)) {
           for (const spotterModelId of [undefined, ...origins.map(origin => origin.modelId)]) {
             try {
+              inspectCoverage ??= coverageRuntime.createQueryBatch(state);
               const work = declarationWork(state, route.pieceId,
                 { primaryTargetUnitId: unit.id, primaryTargetModelId: model.id,
-                  ...(spotterModelId === undefined ? {} : { spotterModelId }) });
+                  ...(spotterModelId === undefined ? {} : { spotterModelId }) }, inspectCoverage);
               targets.push({ unitId: unit.id, modelId: model.id, targetPoint: work.parent.coverage.targetPoint,
                 ...(spotterModelId === undefined ? {} : { spotterModelId }),
                 ...(batchOrderChoice ? { defaultBatchOrderUnitIds: work.parent.batches.map(batch => batch.unitId),

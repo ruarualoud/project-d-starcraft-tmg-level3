@@ -1,0 +1,29 @@
+{
+  "schema": "starcraft_tmg_wave4_siege_template_declaration_timing_v1",
+  "status": "passed_competitive_checkpoint_equivalence",
+  "baselineCommit": "93357f5b3d5a1e9cfdbebf4f34e40e82058b5a6f",
+  "checkpointRef": "build/wave4-web/siege-template-PWgxWZ/coverage-checkpoint.json.gz",
+  "baselineMenuRef": "build/wave4-web/siege-template-PWgxWZ/baseline-declarations-93357f5.json",
+  "stateRevision": 7,
+  "stateHash": "ad69dd27ad41a7e2e1431571df7b6032a29d791f57e0244a31ae0c9afc591332",
+  "terrainCount": 1804,
+  "menuHash": "05db1c53a01f3ec2775121126ed4201550e410f6e666052d4517022f94b916c5",
+  "baselineCpuMs": 184838,
+  "firstEnumerationCpuMs": 65801,
+  "repeatedEnumerationCpuMs": 535,
+  "coveredSelections": [
+    { "ability": "pass", "targets": 10 },
+    { "ability": "Shaped Blast", "targets": 10 },
+    { "ability": "Smart Shells", "targets": 10 }
+  ],
+  "deepEqualMenu": true,
+  "returnedMenuMutationIsolated": true,
+  "mutatedStateCacheMiss": true,
+  "coverageReceiptHash": "98552010452d5d6c3d297dc52cb70d75172473ca97167d51f5ffdcdf13103443",
+  "compatibilityReplayRef": "docs/development/wave4/evidence/pvp-siege-template-detonation-native.public.json",
+  "compatibilityReplaySignedActions": 15,
+  "compatibilityReplayStateHash": "a1a6d6da9d07617e5ea30861f1db9ec02105e35880a3a192f42e90f5de08415c",
+  "fullCompetitiveMatchAdmission": false,
+  "newGameAtoms": 0,
+  "sourceHeldDefinitions": 39
+}
