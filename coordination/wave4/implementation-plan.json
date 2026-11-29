@@ -1330,6 +1330,19 @@
           },
           "fullMatchAdmission": false
         },
+        "tacticsSkirmishTerminal": {
+          "abilityScope": "scoped_native_abilities_v19",
+          "roomId": "product-wave4-pvp-257973f2-7c9f-437d-8a6a-7d721e720527",
+          "revision": 175,
+          "round": 5,
+          "scores": { "player1": 0, "player2": 0 },
+          "stateHash": "13300922d9730faf2c6925a4d5b8014313b1caa84020a304773d446a1fe67ea9",
+          "fireWallDamageRevisions": [49, 85, 115, 157],
+          "fireItUpCompletionRevision": 93,
+          "recoveredBothSeatsInOriginalService": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-match-skirmish.public.json",
+          "fullMatchAdmission": false
+        },
         "fullBudgetStandardTerminal": {
           "abilityScope": "scoped_native_abilities_v17",
           "roomId": "product-wave4-pvp-af199289-9821-43d2-857c-444bad57f0bd",
