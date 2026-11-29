@@ -69,7 +69,7 @@ const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
 const directedWitness=slayerSeekSource||slayerPlacementSource||scarabDetonationSource;
 const baseInputs=fireWallMorphSource||fireWallRoachlingSource?await loadWave4FirebatInputs(root)
-  :fireWallChargeReplanSource?await compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true})
+  :fireWallChargeReplanSource||slayerSeekSource&&sourceResult.premadeRamp===true?await compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true})
   :fireWallGeneratedSetSource?await loadWave4FireWallSummonInputs(root,{spawnVariants:sourceResult.spawnVariants===true}):fireWallWitness||firebatAttackSource?await loadWave4FirebatInputs(root,fireWallCloseRanksDisplacement?FIREBAT_CREEP_COMPILATION:undefined)
   :reaverSource||talDarimGeometrySource||directedWitness?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,
   includeTalDarimVariantGeometry:talDarimGeometrySource||directedWitness}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
@@ -475,7 +475,8 @@ for(const spec of specs) {
     ...(talDarimConduitSource ? {sourceParameters,entrySource:proof.entrySource} : {}),
     ...(slayerSeekSource ? {sourceParameters,modelsMoved:proof.modelsMoved,distanceMilliInches:proof.distanceMilliInches} : {}),
     ...(slayerSeekSource&&proof.position ? {seekSurface:{position:proof.position,accessPointIds:proof.accessPointIds,
-      placements:proof.placements}} : {}),
+      placements:proof.placements,...(proof.premadeSeedId?{premadeSeedId:proof.premadeSeedId,
+        roomFreezeHash:proof.roomFreezeHash,rangedSightProjection:proof.rangedSightProjection}:{})}} : {}),
     ...(scarabDetonationSource ? {sourceParameters,scarabAttackName} : {}),
     ...(scarabTriggerParameters ? {scarabTriggerParameters} : {}),
     ...(slayerPlacementSource||firebatAttackSource ? {sourceParameters} : {}),

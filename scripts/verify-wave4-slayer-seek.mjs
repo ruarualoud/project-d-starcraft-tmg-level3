@@ -3,10 +3,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadWave4ReaverInputs } from './compile-wave4-reaver.mjs';
+import { compileWave4PvpDataCandidate, createWave4PvpFullBudgetStandardRosters } from './compile-wave4-pvp-data-candidate.mjs';
 import { createWave4TurretRoundScene } from './support/wave4-turret-round-v1.mjs';
 import { bindWave4TurretRoom } from './support/wave4-turret-room-v1.mjs';
 import { commitWave3RangedBatchV1, declareWave3EngineeringCoherencyV1 } from './support/wave3-room-boundary-fixture-v1.mjs';
 import { timingParameters } from './support/wave4-timing-room-v1.mjs';
+import { createWave4PvpScopedTableV1, wave4SlayerElevatedTerrainPolicy, WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE }
+  from './support/wave4-pvp-scoped-table-v1.mjs';
 import { createOfficialReleaseRosterStateV2 } from '../packages/product-composition/official-release-roster-state-v2.mjs';
 import { projectOfficialHorizontalCoherencyV1 } from '../packages/product-composition/official-characteristic-status-family-adapter-v1.mjs';
 import { OFFICIAL_SEEK_BLOODSHED_ID as definitionId, OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY,
@@ -14,6 +17,10 @@ import { OFFICIAL_SEEK_BLOODSHED_ID as definitionId, OFFICIAL_SLAYER_DIRECTED_AC
   OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY, OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY, OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY }
   from '../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import { enumerateOfficialSeekBloodshedMovesV2 } from '../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
+import { loadWave3HumanMatchSetupsV1, wave3HumanMapConfiguration } from '../packages/product-composition/wave3-human-match-v1.mjs';
+import { prepareOfficialStandardEngineeringOpeningV1, OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY }
+  from '../packages/product-composition/official-standard-room-factory-v1.mjs';
+import { deriveOfficialModelSurfacePlacementV2 } from '../packages/rule-atoms/official-engagement-graph-v2.mjs';
 import { createOfficialTerrainPieceV1 } from '../packages/rule-atoms/official-terrain-los-rules-kernel-v1.mjs';
 import { createOfficialSpecialTerrainAgreementV1 } from '../packages/rule-atoms/official-special-terrain-rules-kernel-v1.mjs';
 import { OFFICIAL_HIGH_GROUND_FINAL_PLACEMENT_POLICY_V13 } from '../packages/rule-atoms/official-high-ground-final-placement-policy-v13.mjs';
@@ -21,7 +28,9 @@ import { atomicWrite } from './lib/development-context.mjs';
 import { compileNativeActionFormValuesV1, describeNativeActionFormV1 } from '../packages/client-domain/native-action-form-v1.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const inputs=await loadWave4ReaverInputs(root,{includeScarabGeometry:true,includeTalDarimVariantGeometry:true});
+const premade=process.argv.includes('--premade-ramp');
+const inputs=premade?await compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true})
+  :await loadWave4ReaverInputs(root,{includeScarabGeometry:true,includeTalDarimVariantGeometry:true});
 const {state:base}=createWave4TurretRoundScene(inputs);
 const directory=await fs.mkdtemp(path.join(root,'build/wave4-web/reaver/slayer-seek-'));
 const weapon='unit:goliath/autocannon-assault-phase@1',squadron='unit:slayer__stalker_/squadron-any-phase@1';
@@ -31,7 +40,7 @@ const side=(sideKey,faction,cards,units)=>({sideKey,scaleId:'Standard',mineralBu
   tacticalCardRecordKeys:cards.map(card=>'tactical_cards:'+card),units});
 const results=[];
 const noLossRooms=[];
-const elevated=process.argv.includes('--elevated-directions');
+const elevated=premade||process.argv.includes('--elevated-directions');
 const compoundTerrain=elevated||process.argv.includes('--compound-terrain');
 const formationTerrain=compoundTerrain||process.argv.includes('--formation-terrain');
 const terrainDirections=formationTerrain||process.argv.includes('--terrain-directions');
@@ -46,7 +55,7 @@ const unwrap=domain=>{
   while(domain.sourceDomain)domain=domain.sourceDomain;
   return domain;
 };
-const scenarios=elevated?[
+const scenarios=premade?[{id:'standard6-east-top',use:true,surface:'premade'}]:elevated?[
   {id:'ascending',use:true,surface:'ascending'},
   {id:'descending',use:true,surface:'descending'},
   {id:'ascending-two-ports',use:true,surface:'ascending',mid:true},
@@ -60,6 +69,29 @@ const scenarios=elevated?[
 if(compoundTerrain&&!elevated)scenarios.push({id:'compound-terrain-detour',use:true,detour:true,terrain:true,compound:true});
 const selectedScenarios=scenarios.filter(row=>!only||row.id===only);
 assert.ok(selectedScenarios.length);
+let frozenMap;
+if(premade){
+  const {context,dataset,snapshot}=inputs;
+  const setup=(await loadWave3HumanMatchSetupsV1(root)).find(row=>row.scale==='Standard');
+  const seedId='standard-d6-6';
+  const candidates=createWave4PvpFullBudgetStandardRosters();
+  const recipes=Object.fromEntries(candidates.map(({sideKey,factionRecordKey,tacticalCardRecordKeys,units})=>[
+    sideKey,{factionRecordKey,tacticalCardRecordKeys,
+      units:units.map(({upgrades,...unit})=>({...unit,upgradeNames:upgrades.map(row=>row.upgradeName)}))},
+  ]));
+  const opening=prepareOfficialStandardEngineeringOpeningV1({releaseContext:context,dataset,snapshot,recipes,
+    roomId:'wave4-seek-standard6-board',mapConfiguration:wave3HumanMapConfiguration({seedId}),
+    missionRecordKey:'faction_cards:mission_hold_position',deploymentRecordKey:setup.deploymentRecordKey,
+    armySpendPolicy:OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY});
+  assert.equal(opening.officialCompetitiveMapRoomFreeze.seedId,seedId);
+  assert.equal(opening.board.accessPoints.length,4);
+  const scoped=createWave4PvpScopedTableV1({inputs,opening,candidates,abilityScope:WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE});
+  assert.equal(scoped.state.officialReleaseRangedSightProjection,'signed_compound_ramp_v1');
+  assert.equal(scoped.state.officialSlayerDirectedActionsPolicy,policy);
+  assert.ok(scoped.sourceDefinitionIds.includes(definitionId));
+  frozenMap=Object.fromEntries(['board','officialCompetitiveMapRoomFreeze','officialDeploymentGeometryBinding',
+    'officialTerrainHeightTierLedger'].filter(key=>opening[key]!==undefined).map(key=>[key,opening[key]]));
+}
 for(const [{id,use,multiple,detour,lastModel,terrain,compound,surface,mid},attempt] of selectedScenarios.flatMap(spec=>[1,2,3,4].map(attempt=>[spec,attempt]))){
   if(results.some(row=>row.id===id))continue;
   const {state:roster}=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds:ids,
@@ -101,7 +133,19 @@ for(const [{id,use,multiple,detour,lastModel,terrain,compound,surface,mid},attem
     }
   }
   const ports=[];
-  if(surface){
+  if(premade){
+    Object.assign(state,structuredClone(frozenMap),wave4SlayerElevatedTerrainPolicy(frozenMap.board));
+    assert.equal(state.officialReleaseRangedSightProjection,'signed_compound_ramp_v1');
+    ports.push('ramp-east:incline:top');
+    const locations={slayer:[45.3],friendly:[40.77,37.5],attacker:[50.3]};
+    for(const piece of state.pieces)for(const [index,model] of piece.models.entries()){
+      Object.assign(model,{xInches:locations[piece.id][index],yInches:19.967});
+      const {elevation,supportTerrainIds,adjacentAccessPointIds}=deriveOfficialModelSurfacePlacementV2(state,
+        {pieceId:piece.id,modelId:model.id});
+      assert.equal(elevation,piece.id==='friendly'?'high':'mid');
+      Object.assign(model,{elevation,supportTerrainIds,adjacentAccessPointIds});
+    }
+  }else if(surface){
     const down=surface==='descending';
     const through=surface==='through';
     const rect=(minXMilliInches,maxXMilliInches,minYMilliInches,maxYMilliInches)=>({
@@ -206,9 +250,11 @@ for(const [{id,use,multiple,detour,lastModel,terrain,compound,surface,mid},attem
         }
         if(surface){
           assert.deepEqual(chosenMove.canonicalParameters.elevationTransitions.map(row=>row.accessPointId),ports);
+          if(premade)assert.equal(world.pieces.find(row=>row.id==='friendly').models[1].isOnField,true);
           const actor=world.pieces.find(row=>row.id==='slayer');
           const reference=world.pieces.find(row=>row.id==='friendly');
-          const noAccess={...world,board:{...world.board,
+          const noAccess={...world,pieces:world.pieces.map(piece=>({...piece,
+            models:piece.models.map(model=>({...model,adjacentAccessPointIds:[]}))})),board:{...world.board,
             accessPoints:[],
             specialTerrainAgreement:createOfficialSpecialTerrainAgreementV1({terrainEntries:
               world.board.specialTerrainAgreement.terrainEntries.map(row=>({...row,accessPoints:[]}))})}};
@@ -237,7 +283,13 @@ for(const [{id,use,multiple,detour,lastModel,terrain,compound,surface,mid},attem
       assert.equal(Math.round(leader.yInches*1000),last.yMilliInches);
       assert.equal(chosenMove.detour,Boolean(detour));
       assert.equal(chosenMove.canonicalParameters.placements.length,multiple?1:0);
-      if(surface){
+      if(premade){
+        assert.equal(chosenMove.distanceMilliInches,4651);
+        assert.equal(leader.elevation,'high');
+        assert.ok(leader.supportTerrainIds.length&&leader.supportTerrainIds.every(id=>id.startsWith('ramp-east::platform:')));
+        assert.deepEqual(settled.officialCompetitiveMapRoomFreeze,
+          JSON.parse(JSON.stringify(state.officialCompetitiveMapRoomFreeze)));
+      }else if(surface){
         assert.equal(chosenMove.distanceMilliInches,surface==='descending'?8000:multiple?4000:8000);
         assert.equal(leader.elevation,surface==='ascending'?'high':'ground');
         assert.deepEqual(leader.supportTerrainIds,surface==='ascending'?['seek-high']:[]);
@@ -280,6 +332,9 @@ for(const [{id,use,multiple,detour,lastModel,terrain,compound,surface,mid},attem
       ...(surface?{position:chosenMove.canonicalParameters.path.at(-1),accessPointIds:ports,
         placements:chosenMove.canonicalParameters.placements,noAccessRejected:true,previousPolicyPreserved:true,
         nextLegalSpaceVerified:true}:{}),
+      ...(premade?{premadeSeedId:frozenMap.officialCompetitiveMapRoomFreeze.seedId,
+        roomFreezeHash:frozenMap.officialCompetitiveMapRoomFreeze.roomFreezeHash,
+        rangedSightProjection:state.officialReleaseRangedSightProjection,fullRosterScopeBound:true}:{}),
       ...(directed?{detour:Boolean(detour),modelsMoved:multiple?2:1,waypoints:chosenMove.canonicalParameters.path.length,
         distanceMilliInches:chosenMove.distanceMilliInches,
         ...(lastModel?{destroyedFriendlyReference:{xInches:19,yInches:12}}:{})}
@@ -291,8 +346,9 @@ for(const [{id,use,multiple,detour,lastModel,terrain,compound,surface,mid},attem
 assert.deepEqual(results.map(row=>row.id),selectedScenarios.map(row=>row.id),'Actual supply loss fixtures must settle');
 const version=elevated?'v7':compoundTerrain?'v6':formationTerrain?'v5':terrainDirections?'v4':certified?'v3':directed?'v2':'v1';
 await atomicWrite(only?path.join(directory,'result.public.json')
-  :path.join(root,'docs/development/wave4/evidence/slayer-seek'+(directed?'-'+version:'')+'.public.json'),JSON.stringify({
+  :path.join(root,'docs/development/wave4/evidence/slayer-seek'+(premade?'-standard6':directed?'-'+version:'')+'.public.json'),JSON.stringify({
   schema:'starcraft_tmg_wave4_slayer_seek_'+version,
-  status:'passed_scoped',definitionId,results,noLossRooms,...(directed?{}:{singleModelStraightFullSpeedOnly:true}),
+  status:'passed_scoped',definitionId,results,noLossRooms,...(premade?{premadeRamp:true}:{}),
+  ...(directed?{}:{singleModelStraightFullSpeedOnly:true}),
   clientFormChoiceVerified:true,fullMatchAdmission:false,modelCalls:0,trainingTruth:false,
 },null,2)+'\n');

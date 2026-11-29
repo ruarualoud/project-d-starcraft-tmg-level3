@@ -960,6 +960,11 @@ try {
         assert.equal(state.pendingOfficialReactionWindow,undefined);
         if(item.seekSurface){
           assert.equal(moves[0].spatialPlanHash,item.sourceParameters.seekBloodshedMoveHash);
+          if(item.seekSurface.premadeSeedId){
+            assert.equal(state.officialCompetitiveMapRoomFreeze.seedId,item.seekSurface.premadeSeedId);
+            assert.equal(state.officialCompetitiveMapRoomFreeze.roomFreezeHash,item.seekSurface.roomFreezeHash);
+            assert.equal(state.officialReleaseRangedSightProjection,item.seekSurface.rangedSightProjection);
+          }
           const slayer=state.pieces.find(piece=>piece.id===moves[0].pieceId);
           for(const expected of [{...item.seekSurface.position,modelId:moves[0].leadingModelId},...item.seekSurface.placements]){
             const model=slayer.models.find(row=>row.id===expected.modelId);
@@ -1226,7 +1231,9 @@ try {
           friendlySupplyLossPrefixVerified:true,modelsMoved:item.modelsMoved,distanceMilliInches:item.distanceMilliInches,
           psionicEnergyPaid:1,ordinaryPhaseActivationPreserved:true,
           ...(item.seekSurface?{accessPointIds:item.seekSurface.accessPointIds,
-            signedNativeRouteAndElevationVerified:true}:{})}:{}),
+            signedNativeRouteAndElevationVerified:true,
+            ...(item.seekSurface.premadeSeedId?{premadeSeedId:item.seekSurface.premadeSeedId,
+              roomFreezeHash:item.seekSurface.roomFreezeHash,rangedSightProjection:item.seekSurface.rangedSightProjection}:{})}:{})}:{}),
         ...(isScarabFlow(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           ...(item.scarabTriggerActionType?{triggerSignedInWeb:true,triggerActionType:item.scarabTriggerActionType}
             :item.flow==='scarab-proximity'?{enemyGroundActivationPrefixVerified:true}:{successfulChargePrefixVerified:true}),

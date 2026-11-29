@@ -5827,6 +5827,8 @@
         "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json",
         "docs/development/wave4/evidence/slayer-seek-v7.public.json",
         "docs/development/wave4/evidence/slayer-seek-web-v7.public.json",
+        "docs/development/wave4/evidence/slayer-seek-standard6.public.json",
+        "docs/development/wave4/evidence/slayer-seek-standard6-web.public.json",
         "docs/development/wave4/evidence/pvp-slayer-elevated-full-budget-standard-release-selection-web.public.json"
       ],
       "remaining": [
@@ -5839,8 +5841,8 @@
       "fullAtomAdmission": false,
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
-      "webVerificationScope": "signed_supply_loss_prefix_rooms_for_direct_detour_and_last_model_native_form_settlement_recovery_replay plus_single_and_two_model_rectangle_detour_native_form_and_both_seat_replay plus_v6_single_and_two_model_rectangle_regression plus_two_disjoint_rectangle_detour plus_v7_actual_skirmish_and_terminal_cold_replay plus_five_elevated_route_native_forms_and_both_seat_replay",
-      "additionalNativeVerifiedScope": "one_and_two_model_certified_ground_detours_and_last_friendly_model_position plus_single_and_two_model_impassable_rectangle_detours_at_native_precision plus_two_disjoint_rectangle_detour plus_straight_ascents_descents_ordered_ports_and_two_model_supported_formation"
+      "webVerificationScope": "signed_supply_loss_prefix_rooms_for_direct_detour_and_last_model_native_form_settlement_recovery_replay plus_single_and_two_model_rectangle_detour_native_form_and_both_seat_replay plus_v6_single_and_two_model_rectangle_regression plus_two_disjoint_rectangle_detour plus_v7_actual_skirmish_and_terminal_cold_replay plus_five_elevated_route_native_forms_and_both_seat_replay plus_frozen_standard6_ramp_form_and_both_seat_replay",
+      "additionalNativeVerifiedScope": "one_and_two_model_certified_ground_detours_and_last_friendly_model_position plus_single_and_two_model_impassable_rectangle_detours_at_native_precision plus_two_disjoint_rectangle_detour plus_straight_ascents_descents_ordered_ports_and_two_model_supported_formation plus_frozen_standard6_ramp_autocannon_supply_loss_and_top_port"
     },
     {
       "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",

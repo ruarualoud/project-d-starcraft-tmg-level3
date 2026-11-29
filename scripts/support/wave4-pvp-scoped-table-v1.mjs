@@ -175,6 +175,14 @@ export function readWave4FullStandardBudgetBySide(state){
   }));
 }
 
+export function wave4SlayerElevatedTerrainPolicy(board){
+  return {
+    officialHighGroundFinalPlacementPolicy:structuredClone(OFFICIAL_HIGH_GROUND_FINAL_PLACEMENT_POLICY_V13),
+    ...(board.terrain.some(row=>row.terrainKind==='ramp'&&row.footprintCells)
+      ?{officialReleaseRangedSightProjection:'signed_compound_ramp_v1'}:{}),
+  };
+}
+
 export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilityScope}){
   const skirmish=opening.engagementScale==='Skirmish';
   assert.ok(skirmish||opening.engagementScale==='Standard');
@@ -329,7 +337,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     }:{}),
     ...(reaver?{officialEngineeringBeaconRoundEnd:scoped.state.officialBattlefieldAssetFamilySourceBundle.bundleHash}:{}),
     ...(directed&&slayer?{officialSlayerDirectedActionsPolicy:slayerPolicy}:{}),
-    ...(slayerElevated?{officialHighGroundFinalPlacementPolicy:structuredClone(OFFICIAL_HIGH_GROUND_FINAL_PLACEMENT_POLICY_V13)}:{}),
+    ...(slayerElevated?wave4SlayerElevatedTerrainPolicy(opening.board):{}),
     ...(hasWave4ReserveAuraScope(abilityScope)?{officialSpatialAuraScope:'battlefield_only_v1'}:{}),
     ...(detonation?{officialFaqReactionPolicy:structuredClone(OFFICIAL_FAQ_REACTION_POLICY_V13)}:{}),
     ...(scarabScope||roachling?{officialMissionSupplyProfile:createOfficialMissionSupplyProfileV2({
