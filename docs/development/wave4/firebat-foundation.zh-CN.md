@@ -187,6 +187,8 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 同一 v22 满额 2000 分原房进入第三轮。玩家一第 64 签召唤 Solarite Scarab，第 65 签以同一继续键实际完成子单位的立即 Move，保留召唤阶段锁，第 66 签结束 Reaver 激活。三签的席位、父子身份及连续状态哈希均已核对，原房复核至第 69 签。[Reaver 与 Scarab 实战原签](evidence/pvp-engineering-web-roachling-full-budget-combat-standard.public.json)
 
+同一 2000 分原房第五轮第 165 签以 2–0 结束。第 89 签 Solarite Blast 移除三只 Roachling，第 123 签 Phase Blast、第 157 签 Scarab Detonation 各完成实际伤亡及 Scarab 自身移除。桌面和 390 px 手机在独立服务恢复，终态、胜方和实际攻击逐字段一致，新增签名 0。[2000 分终局](evidence/pvp-engineering-web-roachling-full-budget-match-standard.public.json) · [双席独立冷重放](evidence/pvp-engineering-web-roachling-full-budget-terminal-replay-standard.public.json)
+
 500 分 v22 房由 Firebat 对 Corpser、Zergling 和 Defiler，双方各花满 500 矿。Corpser 席用 Zerg Swarm 与 Hatchery 提供 Biomass。该房按所选 Skirmish Hold Position 来源绑定任务 Supply，通过跨默认版本导表和双席冷恢复。Cocoon 在满额 2000 分组合中验收。[v22 500 分建房回执](evidence/pvp-roachling-skirmish-release-selection-web.public.json)
 
 同一 500 分房实际部署 Firebat 和 Corpser。手机席第 6 签实付 2 BM 并安置三只 0 Supply 的 Roachling。双席重进和重放一致，继续使用原房进入后续回合。[v22 满额 500 分原房召唤](evidence/pvp-engineering-web-roachling-skirmish.public.json)
