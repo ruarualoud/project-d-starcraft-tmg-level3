@@ -74,3 +74,5 @@ Warp Prism Phase 的双模型房给出 2.154 英寸的随队距敌下界，实�
 五间原生房分别实签上台、下台、两段通行口、双模型上台，以及穿过高台后回到地面。每房由 Goliath 实射造成友军 Supply 损失，支付 1 PE，移动后保留普通阶段行动权。五房共 20 签并独立冷重放，对照移去通行口后拒绝该路线。复用供给损失反应、原生 Move、高地支撑与圆底队形消费者，新增规则原子 0。[原生回执](evidence/slayer-seek-v7.public.json)
 
 新配置在双方各实际花满 2000 分的 Web 原房完成 Builder 导表、建房与双席恢复。服务默认切回 v19 后，两席仍读取原房冻结的 v23 策略和同一个棋面哈希。[发布选择和双席恢复](evidence/pvp-slayer-elevated-full-budget-standard-release-selection-web.public.json)
+
+恢复同一 v23 原房并走完第 6 签开局。桌面席部署两名 Slayer，390 px 手机席部署 Stukov 并设置感染炮塔。双席恢复与开局重放通过。炮塔 Ø80 mm 继续用于工程估算。[满额原房开局](evidence/pvp-engineering-web-slayer-elevated-full-budget-standard.public.json)
