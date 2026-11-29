@@ -5979,18 +5979,26 @@
         "docs/development/wave4/evidence/fire-wall-spawn-variants.public.json",
         "docs/development/wave4/evidence/fire-wall-spawn-variants-web.public.json",
         "docs/development/wave4/evidence/fire-wall-holo-decoy.public.json",
-        "docs/development/wave4/evidence/fire-wall-holo-decoy-web.public.json"
+        "docs/development/wave4/evidence/fire-wall-holo-decoy-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-deploy-multimodel-native.public.json"
       ],
       "remaining": [
         "remaining_multi_model_summon_and_morph_hosts",
         "on_table_multimodel_set_casualty_replan_verification",
         "multimodel_close_ranks_casualty_replan_and_token_displacement_combination_verification",
-        "multimodel_deployment_casualty_replan_verification",
+        "multimodel_deployment_casualty_replan_web_verification",
         "multimodel_charge_casualty_replan_and_terran_charge_combination_verification"
       ],
       "allConsumersVerified": false,
       "fullAtomAdmission": false,
-      "fullMatchAdmission": false
+      "fullMatchAdmission": false,
+      "multiModelReserveEntryNative": {
+        "signedActions": 9,
+        "replanRevision": 9,
+        "survivedModels": 5,
+        "onTableSupplyAfter": 1,
+        "readOnlyColdReplay": true
+      }
     }
   ],
   "stukovCombatGate": {
