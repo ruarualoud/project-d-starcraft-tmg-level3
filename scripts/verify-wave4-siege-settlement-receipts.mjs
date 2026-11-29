@@ -48,6 +48,8 @@ const sources = [
   { name: 'pvp-engineering-web-slayer-elevated-full-budget-siege-defender-standard', web: true, checkpoint: true,
     attackRevision: 85, siegeModeRevision: 48, verifyUnmodifiedPool: true,
     requiresManualCasualties: true, requiresSpillover: false },
+  { name: 'pvp-engineering-web-slayer-elevated-full-budget-siege-spillover-standard', web: true, checkpoint: true,
+    attackRevision: 120, siegeModeRevision: 48, verifyUnmodifiedPool: true },
 ];
 
 function verifyStagedArmour(receipts, completed, settlement, options, expected) {
@@ -309,8 +311,8 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
     }
   }
 }
-assert.equal(results.length, 19);
-assert.equal(verifiedShots.size, 19);
+assert.equal(results.length, 20);
+assert.equal(verifiedShots.size, 20);
 const report = { schema: 'starcraft_tmg_wave4_siege_settlement_receipts_v1', status: 'verified_existing_scope_receipts',
   verifiedDistinctShots: verifiedShots.size, results, sourceHeldDefinitions: 39, fullMatchAdmission: false, newGameAtoms: 0 };
 const output = path.join(evidenceDirectory, 'pvp-siege-template-settlement-audit.public.json');

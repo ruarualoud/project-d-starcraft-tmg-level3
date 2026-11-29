@@ -82,14 +82,15 @@
       "abilityScope": "scoped_native_abilities_v23",
       "revisionByScale": {
         "Skirmish": 100,
-        "Standard": 118
+        "Standard": 131
       },
-      "standardShockCannonRevisions": [57, 88],
+      "standardShockCannonRevisions": [57, 88, 123],
       "sourceHeldDefinitions": 39,
       "fullMatchAdmission": false,
       "evidenceRefs": [
         "docs/development/wave4/evidence/pvp-engineering-web-slayer-elevated-fire-it-up-skirmish.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-slayer-elevated-full-budget-siege-defender-standard.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-slayer-elevated-full-budget-siege-spillover-standard.public.json",
         "docs/development/wave4/evidence/pvp-siege-template-settlement-audit.public.json"
       ]
     }
