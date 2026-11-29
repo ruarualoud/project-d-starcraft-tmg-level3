@@ -6896,7 +6896,55 @@
     "fullMatchAdmission": false,
     "modelCalls": 0,
     "trainingTruth": false,
-    "reportRef": "docs/development/wave4/added-card-active-wiring.zh-CN.md"
+    "reportRef": "docs/development/wave4/added-card-active-wiring.zh-CN.md",
+    "unifiedRoomAssembly": {
+      "abilityScope": "scoped_native_abilities_v19",
+      "definitionIds": [
+        "card:barracks__reactor_/go-go-go-any@1",
+        "card:barracks__reactor_/terran-charge-any@1",
+        "card:hive/brutal-instinct-any@1",
+        "card:hive/creep-spread-any@1",
+        "card:infested_barracks/for-the-swarm-any@1",
+        "card:infested_command_center/parasitic-bio-toxins-any@1",
+        "card:infested_command_center/scanner-sweep-any@1",
+        "card:robotics_support_bay/master-of-robotics-any@1"
+      ],
+      "sourceHeldDefinitions": 39,
+      "newGameAtoms": 0,
+      "nativeSignedOpenings": [
+        {
+          "scale": "Skirmish",
+          "signedActions": 5,
+          "readOnlyColdReplay": true
+        },
+        {
+          "scale": "Standard",
+          "signedActions": 5,
+          "readOnlyColdReplay": true
+        }
+      ],
+      "webRoomId": "product-wave4-pvp-029a7df3-2f78-4d49-839b-9a5be1a222fd",
+      "webBothSeatsColdRecovered": true,
+      "webOwnedDefinitionIds": [
+        "card:infested_barracks/for-the-swarm-any@1",
+        "card:hive/creep-spread-any@1",
+        "card:infested_command_center/scanner-sweep-any@1",
+        "card:hive/brutal-instinct-any@1",
+        "card:infested_command_center/parasitic-bio-toxins-any@1"
+      ],
+      "scannerNative": {
+        "revision": 3,
+        "sourceCardExhausted": true,
+        "hiddenRemovedFrom": "zealot",
+        "readOnlyColdReplay": true
+      },
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/pvp-added-tactics-native-openings.public.json",
+        "docs/development/wave4/evidence/pvp-added-tactics-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-added-tactics-scanner-native.public.json"
+      ],
+      "fullMatchAdmission": false
+    }
   },
   "addedStatusReactionGate": {
     "schema": "starcraft_tmg_wave4_added_status_reaction_consumers_v1",

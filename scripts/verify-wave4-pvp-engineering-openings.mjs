@@ -11,7 +11,7 @@ import {prepareOfficialSkirmish500EngineeringOpeningV1,prepareOfficialSkirmish50
 import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 import {createWave4PvpScopedTableV1,wave4PvpEntryWitness,WAVE4_VERIFIED_ABILITY_SCOPE,WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,
-  WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PVP_TAL_DARIM_DEFINITIONS}
+  WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_ADDED_TACTICS,readWave4PvpBoundTactics}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {bindWave4TurretRoom} from './support/wave4-turret-room-v1.mjs';
 
@@ -21,14 +21,16 @@ const {context,dataset,snapshot}=inputs;
 const partition=context.resources.armyBuilder.catalogueSelection;
 const results=[];
 const signed=process.argv.includes('--signed');
-const abilityScope=process.argv.includes('--roster-abilities')?WAVE4_ROSTER_ABILITY_SCOPE
+const abilityScope=process.argv.includes('--tactics-abilities')?WAVE4_TACTICS_ABILITY_SCOPE
+  :process.argv.includes('--roster-abilities')?WAVE4_ROSTER_ABILITY_SCOPE
   :process.argv.includes('--reaver-abilities')?WAVE4_REAVER_ABILITY_SCOPE
   :process.argv.includes('--directed-abilities')?WAVE4_DIRECTED_ABILITY_SCOPE
   :process.argv.includes('--verified-abilities')?WAVE4_VERIFIED_ABILITY_SCOPE:undefined;
 const reaver=abilityScope===WAVE4_REAVER_ABILITY_SCOPE;
 const rosterBound=abilityScope===WAVE4_ROSTER_ABILITY_SCOPE;
-const candidates=createWave4PvpRosterCandidates(reaver||rosterBound
-  ?{reaverDemo:reaver,firebatFlamerUpgrade:true,siegeTemplateDemo:true,stukovCombatDemo:true,fireWallDemo:true,
+const tactics=abilityScope===WAVE4_TACTICS_ABILITY_SCOPE;
+const candidates=createWave4PvpRosterCandidates(reaver||rosterBound||tactics
+  ?{reaverDemo:reaver||tactics,firebatFlamerUpgrade:true,siegeTemplateDemo:true,stukovCombatDemo:true,fireWallDemo:true,
     talDarimStandard:rosterBound}:{});
 if(reaver){
   const small=candidates.find(row=>row.scaleId==='Skirmish'&&row.sideKey==='player1');
@@ -76,7 +78,7 @@ for(const scale of ['Skirmish','Standard']){
     exactFactoryOpeningVerified:true,formalFactoryRejectedEngineeringGeometry:true,...(signedRoom?{signedRoom}:{})});
   console.log(JSON.stringify(results.at(-1)));
 }
-const proofName=rosterBound?'pvp-engineering-tal-darim-openings':reaver?'pvp-engineering-reaver-openings':abilityScope===WAVE4_DIRECTED_ABILITY_SCOPE?'pvp-engineering-directed-openings'
+const proofName=tactics?'pvp-added-tactics-native-openings':rosterBound?'pvp-engineering-tal-darim-openings':reaver?'pvp-engineering-reaver-openings':abilityScope===WAVE4_DIRECTED_ABILITY_SCOPE?'pvp-engineering-directed-openings'
   :abilityScope?'pvp-engineering-ability-openings':signed?'pvp-engineering-signed':'pvp-engineering-openings';
 await atomicWrite(path.join(root,'docs/development/wave4/evidence/'+proofName+'.public.json'),JSON.stringify({
   schema:'starcraft_tmg_wave4_pvp_engineering_openings_v1',status:'passed_scoped_openings',
@@ -96,6 +98,18 @@ async function verifySigned(scale,opening,selected){
     assert.ok(scene.state.officialTalDarimThresholdPolicy&&scene.state.officialSlayerDirectedActionsPolicy);
     assert.ok(!scene.sourceDefinitionIds.some(id=>/^unit:(reaver|[a-z_]*scarab)\//u.test(id)));
     assert.equal(scene.sourceDefinitionIds.includes('card:warp_prism/phase-any@1'),scale==='Standard');
+  }
+  let addedTactics;
+  if(tactics){
+    const ids=Object.values(WAVE4_PVP_ADDED_TACTICS).flat();
+    const keys=Object.values(scene.state.cardResources).flat().map(card=>card.officialCardRecordKey);
+    const expected=ids.filter(id=>keys.includes('tactical_cards:'+id.slice('card:'.length,id.indexOf('/'))));
+    addedTactics=ids.filter(id=>scene.sourceDefinitionIds.includes(id));
+    assert.deepEqual(addedTactics,expected);
+    assert.equal(addedTactics.length,scale==='Skirmish'?2:4);
+    assert.deepEqual(readWave4PvpBoundTactics(scene.state),addedTactics);
+    assert.equal(Boolean(scene.state.officialTerranChargeImpactPolicy),scale==='Skirmish');
+    assert.equal(Boolean(scene.state.officialDetectionHiddenLossPolicy.includeBattlefieldDetectionIndicators),scale==='Standard');
   }
   const bound=await bindWave4TurretRoom({inputs,directory,...scene});
   const native=bound.open();
@@ -139,6 +153,6 @@ async function verifySigned(scale,opening,selected){
     assert.equal(replay.ok,true);
     assert.deepEqual(replay.envelope,head.envelope);
     return {roomId,directoryRef:path.relative(root,directory),signedActions:journal.length,readOnlyColdReplay:true,
-      sourceDefinitionIds:scene.sourceDefinitionIds,deployedBySide:entries,stateHash:head.envelope.stateHash};
+      sourceDefinitionIds:scene.sourceDefinitionIds,deployedBySide:entries,stateHash:head.envelope.stateHash,...(addedTactics?{addedTactics}:{})};
   }finally{cold.close();}
 }

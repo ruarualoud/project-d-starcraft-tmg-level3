@@ -25,6 +25,9 @@ import {OFFICIAL_BLOODSHARD_BLINK_ID,OFFICIAL_SEEK_BLOODSHED_ID,OFFICIAL_SLAYER_
   from '../../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import {resolveOfficialSelectedRosterDeployStartV1} from '../../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
 import {wave3EntryPlacement} from './wave3-two-scale-entries.mjs';
+import {OFFICIAL_TERRAN_CHARGE_ID} from '../../packages/source-data/official-terran-charge-source-v1.mjs';
+import {OFFICIAL_BRUTAL_INSTINCT_ID,OFFICIAL_PARASITIC_BIO_TOXINS_ID}
+  from '../../packages/product-composition/official-added-card-reaction-facts-v1.mjs';
 
 export const WAVE4_VERIFIED_ABILITY_SCOPE='scoped_native_abilities_v2';
 export const WAVE4_DIRECTED_ABILITY_SCOPE='scoped_native_abilities_v3';
@@ -43,7 +46,9 @@ export const WAVE4_ROSTER_ABILITY_SCOPE='scoped_native_abilities_v15';
 export const WAVE4_PYLON_ABILITY_SCOPE='scoped_native_abilities_v16';
 export const WAVE4_RESERVE_AURA_ABILITY_SCOPE='scoped_native_abilities_v17';
 export const WAVE4_TIMING_ABILITY_SCOPE='scoped_native_abilities_v18';
-export const hasWave4ReserveAuraScope=scope=>scope===WAVE4_RESERVE_AURA_ABILITY_SCOPE||scope===WAVE4_TIMING_ABILITY_SCOPE;
+export const WAVE4_TACTICS_ABILITY_SCOPE='scoped_native_abilities_v19';
+export const hasWave4TimingScope=scope=>scope===WAVE4_TIMING_ABILITY_SCOPE||scope===WAVE4_TACTICS_ABILITY_SCOPE;
+export const hasWave4ReserveAuraScope=scope=>scope===WAVE4_RESERVE_AURA_ABILITY_SCOPE||hasWave4TimingScope(scope);
 export const hasWave4PylonAbilityScope=scope=>scope===WAVE4_PYLON_ABILITY_SCOPE||hasWave4ReserveAuraScope(scope);
 export const hasWave4RosterAbilityScope=scope=>scope===WAVE4_ROSTER_ABILITY_SCOPE||hasWave4PylonAbilityScope(scope);
 export const hasWave4ReaverScope=scope=>scope===WAVE4_REAVER_ABILITY_SCOPE||hasWave4RosterAbilityScope(scope);
@@ -57,8 +62,26 @@ export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,
   WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,
   WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,
-  WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,
+  WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,
 ].includes(scope);
+export const WAVE4_PVP_SCANNER_SWEEP_ID='card:infested_command_center/scanner-sweep-any@1';
+export const WAVE4_PVP_ADDED_TACTICS=Object.freeze({
+  characteristicDefinitionIds: ['card:robotics_support_bay/master-of-robotics-any@1'],
+  relocationDefinitionIds: ['card:barracks__reactor_/go-go-go-any@1','card:infested_barracks/for-the-swarm-any@1'],
+  battlefieldModifierDefinitionIds: ['card:hive/creep-spread-any@1',WAVE4_PVP_SCANNER_SWEEP_ID],
+  reactionDefinitionIds: [OFFICIAL_BRUTAL_INSTINCT_ID,OFFICIAL_PARASITIC_BIO_TOXINS_ID,OFFICIAL_TERRAN_CHARGE_ID],
+});
+const tacticBundleByRole={
+  characteristicDefinitionIds:'officialCharacteristicStatusFamilySourceBundle',
+  relocationDefinitionIds:'officialRelocationFamilySourceBundle',
+  battlefieldModifierDefinitionIds:'officialBattlefieldAssetFamilySourceBundle',
+  reactionDefinitionIds:'officialReactionFamilySourceBundle',
+};
+export function readWave4PvpBoundTactics(state){
+  return Object.entries(WAVE4_PVP_ADDED_TACTICS).flatMap(([role,ids])=>
+    ids.filter(id=>state[tacticBundleByRole[role]]?.definitionIds.includes(id)));
+}
+
 export const WAVE4_PVP_REAVER_DEFINITIONS=Object.freeze({
   microfactory:OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID,
   shuttle:OFFICIAL_REAVER_SHUTTLE_DEFINITION_ID,
@@ -140,7 +163,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const stukov=hasWave4StukovCombatScope(abilityScope);
   const fireWall=hasWave4FireWallScope(abilityScope);
   const rosterBound=hasWave4RosterAbilityScope(abilityScope);
-  const timing=abilityScope===WAVE4_TIMING_ABILITY_SCOPE;
+  const timing=hasWave4TimingScope(abilityScope);
+  const addedTactics=abilityScope===WAVE4_TACTICS_ABILITY_SCOPE;
   const ownsUnit=id=>opening.pieces.some(piece=>piece.officialUnitRecordKey==='army_units:'+id);
   const ownsCard=id=>candidates.some(candidate=>candidate.tacticalCardRecordKeys.includes('tactical_cards:'+id));
   const reaver=hasWave4ReaverScope(abilityScope)&&ownsUnit('reaver');
@@ -220,6 +244,16 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     sets.relocationDefinitionIds.push(ids.triangulation);
     sets.meleeWeaponDefinitionIds=[...(sets.meleeWeaponDefinitionIds||[]),ids.melee];
   }
+  const ownsTactic=id=>ownsCard(id.slice('card:'.length,id.indexOf('/')));
+  if(addedTactics){
+    characteristicDefinitionIds.push(...WAVE4_PVP_ADDED_TACTICS.characteristicDefinitionIds.filter(ownsTactic));
+    for(const key of ['relocationDefinitionIds','battlefieldModifierDefinitionIds','reactionDefinitionIds']){
+      const selected=WAVE4_PVP_ADDED_TACTICS[key].filter(ownsTactic);
+      if(selected.length)sets[key]=[...(sets[key]||[]),...selected];
+    }
+  }
+  const scanner=addedTactics&&sets.battlefieldModifierDefinitionIds?.includes(WAVE4_PVP_SCANNER_SWEEP_ID);
+  const terranCharge=addedTactics&&sets.reactionDefinitionIds?.includes(OFFICIAL_TERRAN_CHARGE_ID);
   const dependencies=scarabScope?['unit:reaver/limited-artificial-intelligence-any-phase@1',...scarabWeaponIds]:[];
   const weaponDefinitionIds=turret?[WAVE4_PVP_TURRET_DEFINITIONS.weapon]:[];
   if(pylon)weaponDefinitionIds.push(WAVE4_PVP_PYLON_DEFINITIONS.weapon);
@@ -237,7 +271,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     ...(detonation?{includeBeforeCasualtyBatch:true,
       beforeCasualtyPolicyVersion:fireWall?OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1.version:'1.5.0'}:{}),
     ...(turret?{includeHiddenRangedAndEvade:true,includeDetectionHiddenLoss:true}:{}),
-    ...(stukov?{includeRepeatedActivationIdentity:true,includeImpactAllocation:Boolean(sets.meleeModifierDefinitionIds)}:{}),
+    ...(scanner?{includeIndicatorDetectionHiddenLoss:true}:{}),
+    ...(stukov?{includeRepeatedActivationIdentity:true,includeImpactAllocation:Boolean(sets.meleeModifierDefinitionIds||terranCharge)}:{}),
     ...(talDarim?{includeTalDarimThresholds:true}:{}),
     includeMelee:true,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true});
   const roster=state=>state.pieces.map(({id,sideKey,officialUnitRecordKey,selectedUpgradeNames,models})=>({

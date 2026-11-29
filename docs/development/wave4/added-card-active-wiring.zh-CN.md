@@ -25,3 +25,9 @@ For the Swarm!不能只检查Biological；Reactor的Go! Go! Go!又不能误加Gr
 [当前／旧版／原对照八房](evidence/added-card-native-cold.public.json)、[Web五房](evidence/added-card-web-cold.public.json)及[Nerazim一房](evidence/added-card-nerazim-cold.public.json)合计14房203原动作重建一致，0新动作。实际页面沿用已冻结验过的本地Tal’darim Web V2包；本批没有修改产品前端，也没有宣称全应用类型检查通过。[本批闭环](evidence/added-card-harness.public.json)保留工程消费者范围。
 
 Robotics Support Bay和Infested Barracks的全部卡面定义已具名验过；整版Builder／房间选择尚未改变。Reactor仍待Terran Charge，Hive仍待Brutal Instinct，Infested Command Center仍待Parasitic Bio-Toxins。随后继续Firebat模板／Fire Wall、Reaver／Scarabs／Slayer与Tal’darim Pylon、完整发布和500／2000分人人出口。39条来源阻断保持隔离，80mm炮塔仅工程估算，FT尺寸问题待答；付费模型、K3、AI对局、复盘及生产发布继续暂停，模型调用0。
+
+## v19 统一房间接线
+
+房间工厂按两份军表实际选入的卡牌加载八条定义，复用特征、位移、战场资产和反应消费者。已核对两间原生签名开局及一间双方各花满 2000 矿的 Web 房间。Reactor 房绑定 Go! Go! Go! 和 Terran Charge。Nerazim 对 Stukov 的房间绑定 Master of Robotics、For the Swarm!、Scanner Sweep 和 Parasitic Bio-Toxins。满额 Tal’darim 对 Stukov 的 Web 房间按军表另绑定 Creep Spread 和 Brutal Instinct，桌面和手机在默认版本回切至 v18 后仍恢复原 v19。三房合计覆盖八条绑定，新增原子 0。[原生开局](evidence/pvp-added-tactics-native-openings.public.json) · [Web 发布选择](evidence/pvp-added-tactics-release-selection-web.public.json)
+
+同一配置的原生棋位实签 Scanner Sweep。第 3 签消耗 Infested Command Center，以该卡实例创建 Detection 指示器，从敌方 Zealot 移除既有 HIDDEN，并打开反应窗口。初始棋位和 HIDDEN 为该专项的声明前提，整份记录通过独立只读冷重放。满额 Web 原房的实战能力结算继续验收。[原生扫描回执](evidence/pvp-added-tactics-scanner-native.public.json)
