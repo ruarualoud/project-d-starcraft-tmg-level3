@@ -137,7 +137,7 @@ try{
   assert.match(lineupId,/^[a-f0-9-]{36}$/u);
   const lineup='/lineups/'+lineupId;
   const armies=[];
-  for(const [index,page] of [host,guest].entries()){
+  async function importForLineup(page,index){
     await page.getByTestId('lineup-edit').click();
     await page.getByText(/^(Import Army|导入军表)$/u).click();
     const name='Wave4 selection '+index;
@@ -157,8 +157,10 @@ try{
         row.activeUpgrades.map(index=>row.availableUpgrades[index].name)]),
       candidates[index].units.map(unit=>[unit.recordKey,unit.compositionKind,unit.upgrades.map(upgrade=>upgrade.upgradeName)]));
     }
-    armies.push(imported);
+    return imported;
   }
+  armies[0]=await importForLineup(host,0);
+  if(!creep)armies[1]=await importForLineup(guest,1);
   await host.getByText(armies[0].name,{exact:true}).last().click();
   const setupLabel=await host.getByTestId('army-pinned-setup').innerText();
   for(const value of [setup.minerals,setup.mapBinding.seedId])assert.ok(setupLabel.includes(String(value)));
@@ -185,6 +187,21 @@ try{
   if(creep)assert.notEqual(restarted.sourceHash,initial.sourceHash);
   const resumed=await product(guest,restarted,lineup);
   assert.equal(resumed.lineup.releaseSelection.abilityScope,selectedScope);
+  if(creep){
+    const outsiderContext=await browser.newContext();
+    try{
+      const denied=await outsiderContext.request.get(restarted.origin+prefix+lineup+'/setup');
+      assert.equal(denied.status(),401);
+    }finally{await outsiderContext.close();}
+    await guest.goto(restarted.origin+'/prepare?lineup='+lineupId);
+    await guest.getByTestId('lineup-release-selection').waitFor();
+    const readPinnedSetup=guest.waitForResponse(row=>row.url().endsWith(prefix+lineup+'/setup'));
+    armies[1]=await importForLineup(guest,1);
+    const pinned=await (await readPinnedSetup).json();
+    assert.equal(pinned.setup.releaseSelection.releaseId,releaseId);
+    assert.equal(pinned.setup.sourceHash,initial.sourceHash);
+    assert.equal(pinned.catalogue.source.releaseSourceHash,initial.sourceHash);
+  }
   const ready=await product(guest,restarted,lineup+'/submit',{army:armies[1]});
   assert.equal(ready.lineup.ready,true);
   assert.equal(ready.lineup.releaseSelection.abilityScope,selectedScope);
@@ -332,7 +349,7 @@ try{
     ...(budgetBySide?{budgetBySide}:{}),
     ...(timingBindings?{timingBindings}:{}),
     ...(addedTacticsBindings?{addedTacticsBindings}:{}),
-    ...(creepBindings?{creepBindings}:{}),
+    ...(creepBindings?{creepBindings,guestFirstBuilderOpenAfterDefaultChange:true,frozenBuilderRequiresSeat:true}:{}),
     ...(pylon?{pylonDefinitionIds:WAVE4_PVP_PYLON_DEFINITIONS,overwatchSharesActivationEndConsumer:true}:{}),
     sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false};
 }finally{await browser.close();await stop();}

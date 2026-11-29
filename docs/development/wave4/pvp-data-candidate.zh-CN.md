@@ -19,7 +19,7 @@
 
 ## 工程 Web 双席
 
-v20 工程房使用 `wave4-u98-c88-r50-pvp-data-engineering-v2`。候选用最终模型几何重绑战场组件，沿用已有 Ø28 mm Creep Tumor。双方实际军表决定 Creep 标记的生成来源和 Stukov’s Creep 被动；同一席拥有两者时，接入移动查询、位移与 Close Ranks 执行器。新增原子 0。双席各使用满额 2000 分军表建房，切换回 v19 服务默认后，房间保持原 v20 清单与原生执行器，双席恢复的棋面哈希一致。[v20 发布选择](evidence/pvp-creep-displacement-release-selection-web.public.json)
+v20 工程房使用 `wave4-u98-c88-r50-pvp-data-engineering-v2`。候选用最终模型几何重绑战场组件，沿用已有 Ø28 mm Creep Tumor。双方实际军表决定 Creep 标记的生成来源和 Stukov’s Creep 被动。同一席拥有两者时，接入移动查询、位移与 Close Ranks 执行器。新增原子 0。桌面席先交军表，服务默认切回 v19 后，390 px 受邀席才首次打开 Builder，仍读取准备房保存的 v20 清单。双方各花满 2000 分。再次重启后，两席按相同清单与原生执行器恢复，棋面哈希一致。[v20 发布选择](evidence/pvp-creep-displacement-release-selection-web.public.json)
 
 两种规模通过 Web 工程大厅、四份军表导入、双边实际部署及双席重连。桌面 1500 px、手机 390 px，500 分分别部署 Slayer／Firebat，2000 分分别部署 Reaver／Infested Marine。两房各五个签名动作，Preview 不写入状态，两席读取同一状态哈希并可重新进入地图。2000 分示例实际花费 410／340 分，并满足 Wave3 未用预算失效政策。
 

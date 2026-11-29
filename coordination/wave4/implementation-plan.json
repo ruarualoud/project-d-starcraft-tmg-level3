@@ -867,6 +867,17 @@
         "evidenceRef": "docs/development/wave4/evidence/pvp-added-tactics-release-selection-web.public.json",
         "fullMatchAdmission": false
       },
+      "engineeringCreepDisplacementReleaseSelection": {
+        "abilityScope": "scoped_native_abilities_v20",
+        "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v2",
+        "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+        "roomId": "product-wave4-pvp-88d09f10-2f86-4374-a2e9-57d70687a1ec",
+        "mineralSpentBySide": { "player1": 2000, "player2": 2000 },
+        "guestFirstBuilderOpenAfterDefaultChange": true,
+        "bothSeatsColdRecovered": true,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-creep-displacement-release-selection-web.public.json",
+        "fullMatchAdmission": false
+      },
       "timingSkirmishOpening": {
         "roomId": "product-wave4-pvp-d10737bb-b293-4b47-a967-6c41d7a248ae",
         "abilityScope": "scoped_native_abilities_v18",

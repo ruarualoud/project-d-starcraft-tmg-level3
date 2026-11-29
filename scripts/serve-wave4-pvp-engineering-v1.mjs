@@ -47,6 +47,8 @@ const newRoomAbilityScope=process.argv.includes('--creep-displacement-abilities'
   :process.argv.includes('--verified-abilities')?WAVE4_VERIFIED_ABILITY_SCOPE:undefined;
 const [legacyInputs,creepInputs,wave3]=await Promise.all([compileWave4PvpDataCandidate(root),
   compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true}),loadWave3HumanMatchSetupsV1(root)]);
+assert.equal(legacyInputs.dataset.datasetHash,creepInputs.dataset.datasetHash);
+assert.deepEqual(legacyInputs.artifacts.armyBuilder.catalogueSelection,creepInputs.artifacts.armyBuilder.catalogueSelection);
 const inputsForScope=scope=>scope===WAVE4_CREEP_ABILITY_SCOPE?creepInputs:legacyInputs;
 const inputs=inputsForScope(newRoomAbilityScope);
 const {context,dataset,snapshot}=inputs;
@@ -131,6 +133,7 @@ async function reopen(roomId,newRecord){
   return job;
 }
 const lobby=createHumanRosterLobby({directory:path.join(directory,'lineups'),prefix:PRODUCT_PREFIX,setupFor,
+  setupPayload:setup=>({setup,catalogue:{...catalog,source:{...catalog.source,releaseSourceHash:setup.sourceHash}}}),
   async compile(_id,side,{army},setup){
     const {context}=inputsForScope(setup.releaseSelection.abilityScope);
     const armyBuilder=context.resources.armyBuilder;

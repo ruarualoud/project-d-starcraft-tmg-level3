@@ -66,7 +66,9 @@ export default function PrepareMatch(){
         {button(zh?'复制邀请':'Copy invitation',()=>void perform(()=>Clipboard.setStringAsync(share)),'lineup-copy')}</>}
       <Text style={s.text} testID="lineup-status">{zh?'我的军表':'My roster'} · {state.submitted?state.label:(zh?'待提交':'Pending')}　{zh?'对方':'Opponent'} · {state.otherSubmitted?(zh?'已提交':'Submitted'):(zh?'待提交':'Pending')}</Text>
       {!state.ready&&<>
-        {button(zh?'编写／导入我的军表':'Build / import my roster',()=>router.push({pathname:'/army',params:{lineupId:id,...(setup.id==='legacy-standard'?{}:{matchSetupId:setup.id})}}),'lineup-edit')}
+        {button(zh?'编写／导入我的军表':'Build / import my roster',()=>router.push({pathname:'/army',params:{lineupId:id,
+          ...(setup.id==='legacy-standard'?{}:{matchSetupId:setup.id}),
+          ...(state.releaseSelection?{frozenLineupSetup:'1'}:{})}}),'lineup-edit')}
         <Text style={s.text}>{zh?'我保存的同版军表':'My saved rosters for this setup'}</Text>
         {own.length===0&&<Text style={s.text}>{zh?'此设备还没有符合本场版本和分数的军表。':'No saved roster matches this release and points limit on this device.'}</Text>}
         {own.map(a=>button(a.name,()=>setChoice(a.id),'lineup-army-'+a.id,false,choice===a.id))}

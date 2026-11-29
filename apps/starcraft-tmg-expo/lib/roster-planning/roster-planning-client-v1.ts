@@ -35,11 +35,14 @@ function baseUrl(): string {
   return process.env.EXPO_PUBLIC_STARCRAFT_TMG_API_ORIGIN || '';
 }
 
-async function send<T>(method: string, subpath: string, body?: unknown, setupId?: string): Promise<T> {
+async function send<T>(method: string, subpath: string, body?: unknown, setupId?: string, lineupId?: string): Promise<T> {
+  const lineupSetup = subpath === 'match-setup' && lineupId
+    ? '/starcraft-tmg-level3/product/v1/lineups/' + encodeURIComponent(lineupId) + '/setup' : undefined;
   let response: Response;
   try {
-    response = await globalThis.fetch(`${baseUrl()}${ROSTER_PLANNING_API_PREFIX}/${subpath}`, {
+    response = await globalThis.fetch(baseUrl() + (lineupSetup ?? `${ROSTER_PLANNING_API_PREFIX}/${subpath}`), {
       method,
+      ...(lineupSetup ? { credentials: 'include' as const } : {}),
       headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
         ...(setupId ? { 'x-starcraft-match-setup':setupId } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -176,8 +179,8 @@ function clientOperations(request: <T>(method:string, subpath:string, body?:unkn
   };
 }
 
-export function createRosterPlanningClient(setupId?: string) {
+export function createRosterPlanningClient(setupId?: string, lineupId?: string) {
   return clientOperations(<T>(method: string, subpath: string, body?: unknown) =>
-    send<T>(method,subpath,body,setupId));
+    send<T>(method,subpath,body,setupId,lineupId));
 }
 export const rosterPlanningClient = createRosterPlanningClient();

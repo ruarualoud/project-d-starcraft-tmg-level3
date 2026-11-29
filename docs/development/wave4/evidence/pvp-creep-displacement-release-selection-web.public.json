@@ -1,7 +1,7 @@
 {
   "schema": "starcraft_tmg_wave4_pvp_release_selection_web_v1",
   "status": "passed_engineering_release_selection",
-  "directoryRef": "build/wave4-web/creep-v20-release-RXqaGo",
+  "directoryRef": "build/wave4-web/creep-builder-v20-Or5rWb",
   "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v2",
   "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
   "mapBinding": {
@@ -11,8 +11,8 @@
   },
   "chosenAbilityScope": "scoped_native_abilities_v20",
   "restartedDefaultScope": "scoped_native_abilities_v19",
-  "roomId": "product-wave4-pvp-ec121b81-50c4-4fae-a6df-5d0010a730b9",
-  "stateHash": "5978c9bcf82dd154acedc7b1d23c67967ad022fb53c9cb2f37574ad1d8fb20e0",
+  "roomId": "product-wave4-pvp-88d09f10-2f86-4374-a2e9-57d70687a1ec",
+  "stateHash": "8f26c0b249fe2e09cfa8fc8edd4f354f8c417cdaa5ff4acdb33968bbd7470cd3",
   "sameScopeAfterServerRestart": true,
   "roomColdRecoveryBothSeats": true,
   "rosterExportImportRoundTrip": true,
@@ -106,6 +106,8 @@
     "geometryProfileHash": "6737d981eb0737e5b742a36a7c4f525861f09ee4a03df3a964fb738688d6faf6",
     "displacementSourceHash": "2f93c47c1fe7f70e91a120cbc7cb6be74903bf1f8b1633da1a5a201d35297308"
   },
+  "guestFirstBuilderOpenAfterDefaultChange": true,
+  "frozenBuilderRequiresSeat": true,
   "pylonDefinitionIds": {
     "overwatch": "unit:tal_darim_pylon/overwatch-assault-phase@1",
     "weapon": "unit:tal_darim_pylon/overcharged-pylon-assault-phase@1",

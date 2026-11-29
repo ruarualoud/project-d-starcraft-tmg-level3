@@ -11,13 +11,17 @@ export type SetupCatalogue = Awaited<ReturnType<Client['matchSetup']>>;
 type Content = (data: SetupCatalogue | undefined, client: Client) => React.ReactNode;
 
 export function MatchSetupCatalogue({children}: {children: Content}) {
-  const {matchSetupId} = useLocalSearchParams<{matchSetupId?: string}>();
-  return <SelectedCatalogue key={matchSetupId || 'legacy'} setupId={matchSetupId}>{children}</SelectedCatalogue>;
+  const {matchSetupId,lineupId,frozenLineupSetup} = useLocalSearchParams<{
+    matchSetupId?: string; lineupId?: string; frozenLineupSetup?: string;
+  }>();
+  const boundLineup = frozenLineupSetup === '1' ? lineupId : undefined;
+  return <SelectedCatalogue key={(matchSetupId || 'legacy') + '/' + (boundLineup || '')}
+    setupId={matchSetupId} lineupId={boundLineup}>{children}</SelectedCatalogue>;
 }
 
-function SelectedCatalogue({setupId,children}: {setupId?: string; children: Content}) {
+function SelectedCatalogue({setupId,lineupId,children}: {setupId?: string; lineupId?: string; children: Content}) {
   const {lang} = useI18n();
-  const client = useMemo(() => createRosterPlanningClient(setupId), [setupId]);
+  const client = useMemo(() => createRosterPlanningClient(setupId,lineupId), [setupId,lineupId]);
   const [data,setData] = useState<SetupCatalogue>();
   const [failure,setFailure] = useState('');
   const [attempt,retry] = useState(0);
