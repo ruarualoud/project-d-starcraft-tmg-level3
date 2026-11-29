@@ -6261,11 +6261,12 @@
           "CP payment and NON-LETHAL DAMAGE (2)",
           "6.5 inch Native move with +3 Speed",
           "numeric ranged and melee PRECISION (3)",
+          "shared Precision 3 across numeric, primary FT and friendly spillover in signed ranged and melee attacks",
           "round cleanup"
         ],
         "allConsumersVerified": false,
         "pendingConsumers": [
-          "FT attack integration"
+          "a complete engineering Web match with Stimpack and FT in the same attack"
         ]
       },
       {
@@ -6274,11 +6275,12 @@
         "actualConsumers": [
           "numeric ranged attack",
           "native defence/casualties and activation completion",
-          "committed partial-FT ranged attack across numeric, primary and friendly spillover batches"
+          "committed per-model FT ranged attack across numeric, primary and friendly spillover batches",
+          "Stimpack in the same signed ranged attack and through round cleanup"
         ],
         "allConsumersVerified": false,
         "pendingConsumers": [
-          "mixed attack with active Stimpack and the complete engineering lobby"
+          "coexistence with attack-target reactions and a complete engineering Web match containing FT"
         ]
       },
       {
@@ -6286,11 +6288,13 @@
         "classification": "data_change",
         "actualConsumers": [
           "numeric melee attack",
-          "native defence/casualties and activation completion"
+          "native defence/casualties and activation completion",
+          "committed Need A Light? mixed melee attack with actual Close Ranks",
+          "shared Stimpack Precision across mixed melee batches in an in-place Fight"
         ],
         "allConsumersVerified": false,
         "pendingConsumers": [
-          "per-model FT combination"
+          "Close Ranks with Fire Wall interception and a complete engineering Web match containing melee FT"
         ]
       }
     ],
@@ -6334,13 +6338,15 @@
       {
         "file": "packages/source-data/official-model-base-geometry-data-bundle-v1.mjs",
         "exportName": "createOfficialReviewedProductModelGeometryV1"
-      }
-    ],
-    "componentOnlyConsumerRefs": [
+      },
       {
         "file": "packages/rule-atoms/official-firebat-model-substitution-v1.mjs",
         "exportName": "prepareOfficialFirebatModelSubstitutionV1",
-        "actualAttackConsumerVerified": false
+        "actualAttackConsumerVerified": true
+      },
+      {
+        "file": "packages/product-composition/official-firebat-flamer-coverage-v1.mjs",
+        "exportName": "createOfficialFirebatFlamerCoverageV1"
       }
     ],
     "evidenceRefs": [
@@ -6356,7 +6362,9 @@
       "docs/development/wave4/evidence/firebat-siege-template-coexistence.public.json",
       "docs/development/wave4/evidence/firebat-flamer-melee.public.json",
       "docs/development/wave4/evidence/firebat-flamer-melee-close-ranks.public.json",
-      "docs/development/wave4/evidence/firebat-flamer-melee-web.public.json"
+      "docs/development/wave4/evidence/firebat-flamer-melee-web.public.json",
+      "docs/development/wave4/evidence/firebat-stimpack-flamer.public.json",
+      "docs/development/wave4/evidence/firebat-stimpack-flamer-melee.public.json"
     ],
     "newCompleteAtoms": 0,
     "implementedCumulativeAtoms": 6,

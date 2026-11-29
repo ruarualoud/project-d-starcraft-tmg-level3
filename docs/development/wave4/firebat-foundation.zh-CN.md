@@ -157,7 +157,7 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 原地攻击的 390 px Web 房签入 12 个动作。两席各自提交所控单位的伤亡选择，分别恢复后重放到同一终态。[双席近战回执](evidence/firebat-flamer-melee-web.public.json)
 
-新增完整原子 0，累计仍为 12／18。Stimpack 混合攻击、与攻击目标反应或火墙等位移拦截的组合，以及工程大厅整局仍待验收。190 × 60 mm 仅用作工程估算。
+新增完整原子 0，累计仍为 12／18。与攻击目标反应或火墙位移拦截的组合，以及实际打出 FT 的工程大厅整局仍待验收。190 × 60 mm 仅用作工程估算。
 
 ## Stimpack 与远程模板同轮结算
 
