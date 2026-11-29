@@ -6024,10 +6024,16 @@
     "requiredAtoms": 18,
     "requiredByNonHeldRecords": 16,
     "heldRecordOnlyAtoms": 2,
-    "implementedCumulativeAtoms": 10,
-    "remainingNonHeldAtoms": 6,
+    "implementedCumulativeAtoms": 12,
+    "remainingNonHeldAtoms": 4,
     "sourceHeldDefinitions": 39,
-    "thresholdEvidenceRef": "docs/development/wave4/evidence/tal-darim-threshold-consumers.public.json"
+    "thresholdEvidenceRef": "docs/development/wave4/evidence/tal-darim-threshold-consumers.public.json",
+    "remainingNonHeldAtomIds": [
+      "rule-atom:wave4/pre-movement-fire-wall@1",
+      "rule-atom:wave4/per-model-flamer-substitution@1",
+      "rule-atom:wave4/before-casualty-batch-detonation@1",
+      "rule-atom:wave4/before-place-direction-and-target-buff@1"
+    ]
   },
   "declaredTargetGate": {
     "status": "passed_scoped",

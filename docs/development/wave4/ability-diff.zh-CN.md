@@ -13,7 +13,7 @@
 | 已有原子新组合 | 34 | 已有合同的触发、目标、作用域或顺序新组合 |
 | 新增语义 | 41 | 至少依赖一个Wave3缺少的执行合同 |
 
-**新增原子需求为 18 个，当前已实现并经具名消费者验收 10 个。** 同一执行合同跨多个来源 ID 只计一次。3 个只属于 Archon 撤下记录的候选合同单独保留。最新通过的原子覆盖三种召唤的立即移动和 Siege Triangulation。[召唤接线](reaver-summon-wiring.zh-CN.md) · [突击阶段子单位移动](reaver-siege-triangulation.zh-CN.md)
+**新增原子需求为 18 个，当前已有 12 个通过具名消费者验收。** 其中 16 个由未隔离的记录需要，四个仍待补齐消费者覆盖。另有两个只由隔离的 Alarak 记录需要。三个 Archon 撤回来源的候选合同另行登记。同一执行合同跨多个来源 ID 只计一次。[准入范围审计](evidence/atom-admission-scope.public.json)
 
 逐定义原件、源字段哈希、触发、选择权、结算、清除、消费者函数和未覆盖项见 [完整机器清单](../../../content/source-releases/wave4-20261127/abilities/ability-diff.json)；[身份登记表](../../../content/source-releases/wave4-20261127/abilities/feature-registry.json) 与 [来源别名目录](../../../content/source-releases/wave4-20261127/abilities/identity-catalogue.json) 可离线重建。
 
@@ -66,19 +66,19 @@
 
 | 原子 ID | 缺失的执行合同 | 状态 |
 |---|---|---|
-| `rule-atom:wave4/friendly-lost-supply-threshold@1` | Project sum(initial-current Supply) across all friendly army units, including reserves and destroyed units; evaluate cumulative thresholds without conflating mission Supply or kill credit. | 需求已拆分，尚未实现 |
-| `rule-atom:wave4/friendly-damage-payment@1` | Choose another visible friendly Biological unit and resolve its actual 2 Damage before the promised Run/HITS/BUFF continuation; retain paid-cost lineage. | 需求已拆分，尚未实现 |
-| `rule-atom:wave4/incoming-damage-sacrifice@1` | Interrupt pending incoming Damage, resolve damage to a different friendly recipient, then reduce the original batch by the normal or empowered amount before allocation. | 需求已拆分，尚未实现 |
-| `rule-atom:wave4/pre-movement-fire-wall@1` | Before movement commits, test leading path and all final model positions against a Fire Wall; remove the token, resolve HITS, suppress charge IMPACT, then resume or terminate the same movement. | 需求已拆分，尚未实现 |
-| `rule-atom:wave4/per-model-flamer-substitution@1` | Player selects permitted individual models to replace numeric weapon attacks with FT coverage, including the melee variant; do not duplicate those models in numeric pools. | 需求已拆分，尚未实现 |
-| `rule-atom:wave4/before-casualty-batch-detonation@1` | Retain the pending casualty batch and its pre-removal geometry; optional paid reaction deals HITS per model about to die, then removes those models exactly once. | 需求已拆分，尚未实现 |
+| `rule-atom:wave4/friendly-lost-supply-threshold@1` | Project sum(initial-current Supply) across all friendly army units, including reserves and destroyed units; evaluate cumulative thresholds without conflating mission Supply or kill credit. | [原生与 Web 阈值已验](tal-darim-threshold-wiring.zh-CN.md) |
+| `rule-atom:wave4/friendly-damage-payment@1` | Choose another visible friendly Biological unit and resolve its actual 2 Damage before the promised Run/HITS/BUFF continuation; retain paid-cost lineage. | Alarak 记录隔离 |
+| `rule-atom:wave4/incoming-damage-sacrifice@1` | Interrupt pending incoming Damage, resolve damage to a different friendly recipient, then reduce the original batch by the normal or empowered amount before allocation. | Alarak 记录隔离 |
+| `rule-atom:wave4/pre-movement-fire-wall@1` | Before movement commits, test leading path and all final model positions against a Fire Wall; remove the token, resolve HITS, suppress charge IMPACT, then resume or terminate the same movement. | [多类宿主已实签](firebat-foundation.zh-CN.md)，仍待补齐召唤、变形与伤亡重排 |
+| `rule-atom:wave4/per-model-flamer-substitution@1` | Player selects permitted individual models to replace numeric weapon attacks with FT coverage, including the melee variant; do not duplicate those models in numeric pools. | [远程与近战专项已实签](firebat-foundation.zh-CN.md)，工程模板仍待正式尺寸与完整准入 |
+| `rule-atom:wave4/before-casualty-batch-detonation@1` | Retain the pending casualty batch and its pre-removal geometry; optional paid reaction deals HITS per model about to die, then removes those models exactly once. | [多类原生后继与 Web 已实签](detonation-continuation-workbench.zh-CN.md)，当前准入账仍列部分覆盖 |
 | `rule-atom:wave4/parent-scoped-summon-capacity@1` | Reject another summon while any living summoned child of this parent exists, independent of child type and of other parents. | 三种召唤的原生枚举与结算、源绑定和容量边界已验 |
 | `rule-atom:wave4/round-once-game-override@1` | Grant a round-scoped permission to reuse an already-used summon without erasing the original once-per-game record or granting other summon types. | Microfactory 实付 2 PE、按轮再用基础 Scarab 与原记录保留已验 |
 | `rule-atom:wave4/summoned-child-action-continuation@1` | After summon, or a parent ability targeting its own child, let the controller perform the specified child movement and return to the suspended parent ownership. | 三种召唤后移动／放弃及 Siege Triangulation 的 5 英寸子单位移动、父激活恢复已验 |
-| `rule-atom:wave4/round-end-reserve-deploy@1` | Store a marker while the parent is in reserves; at round end offer optional base-contact deployment with current legality, then consume the once-game scheduled effect. | 需求已拆分，尚未实现 |
-| `rule-atom:wave4/triggered-melee-self-removal@1` | On enemy activation end or successful charge, resolve a mandatory melee attack against the qualifying enemy, including defence/casualty choices, then remove the source and restore the parent continuation. | 需求已拆分，尚未实现 |
-| `rule-atom:wave4/before-place-direction-and-target-buff@1` | Before each PLACE, optionally choose an enemy; constrain that placement directly towards it and bind the RoA bonus exclusively to attacks against that target. | 需求已拆分，尚未实现 |
-| `rule-atom:wave4/infestation-activation-exchange@1` | Consume the enemy INFESTATION after marking that enemy activated; optionally select a nearby non-Unique friendly Infested unit and remove its activation marker, preserving phase ownership. | 需求已拆分，尚未实现 |
+| `rule-atom:wave4/round-end-reserve-deploy@1` | Store a marker while the parent is in reserves; at round end offer optional base-contact deployment with current legality, then consume the once-game scheduled effect. | [Reaver Shuttle 的部署与放弃已验](reaver-shuttle.zh-CN.md) |
+| `rule-atom:wave4/triggered-melee-self-removal@1` | On enemy activation end or successful charge, resolve a mandatory melee attack against the qualifying enemy, including defence/casualty choices, then remove the source and restore the parent continuation. | [Scarab 两种触发、伤亡与自移除已验](scarab-detonation.zh-CN.md) |
+| `rule-atom:wave4/before-place-direction-and-target-buff@1` | Before each PLACE, optionally choose an enemy; constrain that placement directly towards it and bind the RoA bonus exclusively to attacks against that target. | [现有 PLACE 宿主已验](slayer-bloodshard-seek.zh-CN.md)，最近合法队形通用证明待补 |
+| `rule-atom:wave4/infestation-activation-exchange@1` | Consume the enemy INFESTATION after marking that enemy activated; optionally select a nearby non-Unique friendly Infested unit and remove its activation marker, preserving phase ownership. | [原生与 Web 激活交换已验](stukov-infestation-wiring.zh-CN.md) |
 | `rule-atom:wave4/infestation-reaction-lock@1` | For an infected enemy, block its own enemy reactions and enemy reactions targeting it, while retaining the explicit Restoration exception and controller-relative allegiance. | 原生／Web范围已验；完整组合准入待 |
 | `rule-atom:wave4/infestation-placement-reserve-lock@1` | For an infected enemy, reject PLACE, set effects and return-to-reserves across all movement/lifecycle entry points; ordinary legal movement remains available. | 原生／Web范围已验；完整组合准入待 |
 | `rule-atom:wave4/foreign-faction-army-eligibility@1` | Permit Terran Ground Mechanical purchases only under the Stukov faction while applying costs, slots, uniqueness and upgrade rules to the original source identity. | 组件接线通过，正式对局未准入 |
