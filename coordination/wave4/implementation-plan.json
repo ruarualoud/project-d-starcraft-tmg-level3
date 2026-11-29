@@ -201,7 +201,11 @@
         "docs/development/wave4/evidence/slayer-placement-elevated.public.json",
         "docs/development/wave4/evidence/slayer-placement-elevated-web.public.json",
         "docs/development/wave4/evidence/scarab-trigger-pair-relocation-web.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-combat.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-combat.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-standard.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-standard.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit."
     },
@@ -300,10 +304,10 @@
       "exit": "Two independent browsers create/import distinct rosters, join and start one actual match per scale, execute new mechanics across rounds, score affected branches, recover and replay.",
       "engineeringAcceptance": {
         "status": "passed_scoped_web",
-        "abilityScope": "scoped_native_abilities_v6",
+        "abilityScope": "scoped_native_abilities_v7",
         "signedActionsByScale": {
           "Skirmish": 147,
-          "Standard": 131
+          "Standard": 137
         },
         "bothSeatsTerminalReplay": true,
         "evidenceRefs": [
@@ -314,7 +318,11 @@
           "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-standard.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-terminal-replay.public.json",
           "docs/development/wave4/evidence/scarab-trigger-pair-relocation-web.public.json",
-          "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-combat.public.json"
+          "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-combat.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-standard.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-standard.public.json"
         ],
         "fullMatchAdmission": false,
         "latestConfigurationOpenings": {
@@ -326,25 +334,35 @@
           }
         },
         "latestConfigurationTerminals": {
-          "abilityScope": "scoped_native_abilities_v6",
+          "abilityScope": "scoped_native_abilities_v7",
           "results": [
             {
               "scale": "Skirmish",
-              "roomId": "product-wave4-pvp-ba3fd3ea-89df-497f-9087-e9da3d127508",
+              "roomId": "product-wave4-pvp-a2ec63c7-1ea8-4559-be64-931fe6612937",
               "signedActions": 147,
+              "scores": {
+                "player1": 1,
+                "player2": 1
+              },
               "bothSeatsTerminalReplay": true,
-              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json"
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-skirmish.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json"
             },
             {
               "scale": "Standard",
-              "roomId": "product-wave4-pvp-62cd47d7-64b5-4689-900d-0a6d6467005b",
-              "signedActions": 131,
+              "roomId": "product-wave4-pvp-3f955277-9e2f-44f3-afc3-bf312350e343",
+              "signedActions": 137,
+              "scores": {
+                "player1": 1,
+                "player2": 2
+              },
               "bothSeatsTerminalReplay": true,
-              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-standard.public.json"
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-standard.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-standard.public.json"
             }
           ],
           "coldServerReplay": {
-            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-terminal-replay.public.json",
+            "webBundleRef": "build/wave4-web/slayer-elevated/web-bundle-v1",
             "newSignedActions": 0
           }
         },
@@ -374,8 +392,8 @@
     "继续 Seek Bloodshed 跨高程、更多障碍及连线约束的路线与队形证明。",
     "继续火墙的多模型召唤、变形与桌面、部署及近战位移中的多模型伤亡重排。",
     "继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。",
-    "接入 Firebat 混合攻击骰、模版各批次伤亡与 Web；190 × 60 mm 继续只作工程估算。",
+    "接入 Firebat 混合攻击骰、模板各批次伤亡与 Web。190 × 60 mm 继续只作工程估算。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T05:07:44.435Z"
+  "updatedAt": "2026-11-29T05:42:41.646Z"
 }

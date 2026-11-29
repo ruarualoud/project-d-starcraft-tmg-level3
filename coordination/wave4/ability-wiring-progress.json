@@ -36,7 +36,16 @@
   "formalMatchGate": {
     "passedDefinitions": 0,
     "webAcceptance": "old_timing_turret_virus_stukov_infantry_scoped_passed",
-    "fullWave4Admission": false
+    "fullWave4Admission": false,
+    "latestEngineeringWebEvidence": {
+      "abilityScope": "scoped_native_abilities_v7",
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-standard.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-standard.public.json"
+      ]
+    }
   },
   "sourceHeldDefinitions": [
     {
@@ -4604,7 +4613,9 @@
         "docs/development/wave4/evidence/scarab-trigger-pair-formation-web.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-standard.public.json",
         "docs/development/wave4/evidence/scarab-trigger-pair-relocation-web.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-combat.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-combat.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-standard.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-standard.public.json"
       ],
       "fullMatchAdmission": false
     }
@@ -5679,7 +5690,9 @@
         "docs/development/wave4/evidence/slayer-placement-v6.public.json",
         "docs/development/wave4/evidence/slayer-placement-compound-web.public.json",
         "docs/development/wave4/evidence/slayer-placement-elevated.public.json",
-        "docs/development/wave4/evidence/slayer-placement-elevated-web.public.json"
+        "docs/development/wave4/evidence/slayer-placement-elevated-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json"
       ],
       "remaining": [
         "arbitrary_terrain_and_formations_beyond_the_proven_round_base_bound"
@@ -5692,7 +5705,7 @@
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
       "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase_with_round_blocker_bound plus_warp_prism_two_model_formation_bounded_by_impassable_rectangle plus_four_compound_policy_placement_rooms_and_cold_replay plus_two_model_ground_to_high_blink_and_wrong_elevation_rejection",
-      "webVerificationScope": "native_form_blink_and_warp_prism_phase_and_constrained_formation_plus_skirmish_marked_attack plus_v4_configuration_both_seat_replay plus_v6_impassable_rectangle_formation_and_both_seat_replay plus_v7_both_place_hosts_and_both_constrained_formations_replayed_from_both_web_seats plus_mobile_ground_to_high_blink_with_native_terrain_support_fields_and_both_seat_replay",
+      "webVerificationScope": "native_form_blink_and_warp_prism_phase_and_constrained_formation_plus_skirmish_marked_attack plus_v4_configuration_both_seat_replay plus_v6_impassable_rectangle_formation_and_both_seat_replay plus_v7_both_place_hosts_and_both_constrained_formations_replayed_from_both_web_seats plus_mobile_ground_to_high_blink_with_native_terrain_support_fields_and_both_seat_replay plus_v7_actual_skirmish_and_terminal_cold_replay",
       "frozenCurrentPlaceHosts": [
         "unit:slayer__stalker_/blink-movement-phase@1",
         "card:warp_prism/phase-any@1"
@@ -5746,7 +5759,9 @@
         "docs/development/wave4/evidence/slayer-seek-web-v5.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json",
         "docs/development/wave4/evidence/slayer-seek-v6.public.json",
-        "docs/development/wave4/evidence/slayer-seek-compound-web.public.json"
+        "docs/development/wave4/evidence/slayer-seek-compound-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json"
       ],
       "remaining": [
         "terrain_and_formation_cases_without_a_certified_shortest_route_or_attainable_bound"
@@ -5758,7 +5773,7 @@
       "fullAtomAdmission": false,
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
-      "webVerificationScope": "signed_supply_loss_prefix_rooms_for_direct_detour_and_last_model_native_form_settlement_recovery_replay plus_single_and_two_model_rectangle_detour_native_form_and_both_seat_replay plus_v6_single_and_two_model_rectangle_regression plus_two_disjoint_rectangle_detour",
+      "webVerificationScope": "signed_supply_loss_prefix_rooms_for_direct_detour_and_last_model_native_form_settlement_recovery_replay plus_single_and_two_model_rectangle_detour_native_form_and_both_seat_replay plus_v6_single_and_two_model_rectangle_regression plus_two_disjoint_rectangle_detour plus_v7_actual_skirmish_and_terminal_cold_replay",
       "additionalNativeVerifiedScope": "one_and_two_model_certified_ground_detours_and_last_friendly_model_position plus_single_and_two_model_impassable_rectangle_detours_at_native_precision plus_two_disjoint_rectangle_detour"
     },
     {

@@ -75,6 +75,10 @@ Firebat 喷火模板 190 × 60 mm 仅供工程估算，正式轮廓与尺寸待�
 
 新版 2000 分房经五轮以 4–2 终局，共 131 个签名动作。Reaver 分别召唤 Solarite Scarab、Scarab 和 Phasing Scarab。Solarite 的 Explosive Charge 实签 Solarite Blast，攻击结算后自身移除。两席分别恢复并重放，终态哈希一致。新 Web 专项另签入 Proximity Detonation 的敌军结束激活、Phase Blast 结算和自身移除。[2000 分终局回执](evidence/pvp-engineering-web-formation-terrain-match-standard.public.json) · [Scarab 两种 Web 触发回执](evidence/scarab-trigger-pair-formation-web.public.json)
 
-工程配置 `scoped_native_abilities_v7` 延用同一份候选清单。500／2000 分各自新建房，由桌面与 390 px 手机两席完成导表、入场、双方部署、恢复和开局重放，每房各五签。500 分房的签名起始状态绑定新版 Slayer 障碍证明，2000 分房核对 Stukov 进口 Goliath 转换。五轮终局回执对应上一配置 v6。[v7 双席开局回执](evidence/pvp-engineering-web-compound-terrain.public.json)
+工程配置 `scoped_native_abilities_v7` 延用同一份候选清单。500／2000 分各自新建房，由桌面与 390 px 手机两席完成导表、入场、双方部署、恢复和开局重放，每房各五签。500 分房的签名起始状态绑定新版 Slayer 障碍证明，2000 分房核对 Stukov 进口 Goliath 转换。[v7 双席开局回执](evidence/pvp-engineering-web-compound-terrain.public.json)
 
 v6 终局在独立重启的工程服务再次由桌面和 390 px 席位核对。500 分 147 签、2000 分 131 签的开局哈希、终局哈希和实际攻击记录均与原回执一致，新增签名动作 0。可用 `--continue-match --from-opening --replay-terminal` 复核已结束的房间。[双规模冷启动终局回执](evidence/pvp-engineering-web-formation-terrain-terminal-replay.public.json)
+
+v7 两间工程房均在原五签开局后继续实战并完成第五轮计分。500 分房 147 签，1–1。第 60 签完成 Bloodshard Blink 标记，第 72 签用 Particle Disruptors 攻击标记目标，第 137 签在真实友军 Supply 损失后完成 Seek Bloodshed。2000 分房 137 签，玩家二以 2–1 获胜。Reaver 实际召唤三种 Scarab。第 64 签成功冲锋触发 Explosive Charge，第 68 签结算 Solarite Blast 并移除攻击者。第 125 签结束敌军激活触发 Proximity Detonation，第 129 签结算 Phase Blast 并移除攻击者。[500 分整局](evidence/pvp-engineering-web-compound-terrain-match-skirmish.public.json) · [2000 分整局](evidence/pvp-engineering-web-compound-terrain-match-standard.public.json)
+
+另从新启动的服务加载新版 Web 包。桌面与 390 px 两席各自重新入场，两个房间的终局状态、动作数与攻击记录均与原回执一致，新增签名 0。39 条来源继续隔离。[500 分冷重放](evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json) · [2000 分冷重放](evidence/pvp-engineering-web-compound-terrain-terminal-replay-standard.public.json)
