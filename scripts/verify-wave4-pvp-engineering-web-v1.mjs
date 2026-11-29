@@ -164,7 +164,8 @@ async function roomApi(page,credential,roomId,op,body){
     throw Error('WAVE4_WEB_REQUEST_FAILED:'+(op||'projection')+':'+(diagnostic||'transport'));
   }
   const result=await response.json();
-  assert.equal(response.ok()&&result.result?.ok!==false,true,result.reason||result.result?.reason||op);
+  assert.equal(response.ok()&&result.result?.ok!==false,true,
+    [result.reason||result.result?.reason||op,result.result?.message||result.message].filter(Boolean).join(': '));
   return result.result||result;
 }
 async function reenter(page,seat,roomId){

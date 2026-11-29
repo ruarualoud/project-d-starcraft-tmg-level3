@@ -38,6 +38,8 @@ Admiral 先使已感染敌军在本 Movement Phase 计为激活并消耗感染�
 
 新配置沿用 v11 的全部来源，新增原子 0。500 分房的来源选择从 30 增至 44，双席实签 5 步并恢复。2000 分房从 42 增至 68，增加的 26 条包括 Medic Restoration。双方通过 Builder 实际导表，Raven 与 Stukov 分别部署，Stukov 席第 6 签设置工程炮塔。1500 px 桌面和 390 px 手机分别恢复并核对签名状态。该标准房已从原开局继续，Firefly、Ocular Overwatch 与 Stukov 主动能力的整局实签仍待验。39 条来源保持隔离。[500 分双席回执](evidence/pvp-engineering-web-stukov-combat-skirmish.public.json) · [2000 分双席回执](evidence/pvp-engineering-web-stukov-combat-standard.public.json)
 
+标准房进入第一轮 Assault 后，远程视线投影只保留 2.2.0 版底座束，导致实际承载 2.4.0 版的 Raven 无法查询合法行动。视线投影现随测量轮廓保留房间已绑定的几何束，供不同形状共用的视线批次读取。在原第 10 签对照圆底座与 Raven 轮廓，换序、单次求值、批次求值逐字段一致。移除几何束仍被拒绝。两席在独立服务恢复原房，Raven 实签第 11 步 Run。[视线对照与续签回执](evidence/pvp-stukov-raven-los-regression.public.json)
+
 ```sh
 node scripts/verify-wave4-stukov-infestation.mjs
 node scripts/verify-wave4-stukov-marker-proof.mjs

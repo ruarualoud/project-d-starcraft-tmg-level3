@@ -3,6 +3,8 @@ import { createOfficialTerrainElevationAgreementV1 } from '../rule-atoms/officia
 
 export function projectOfficialRangedTerrainForLosV1(state) {
   const { terrain, grassTerrainIds } = projectOfficialTerrainForSightV1(state, 'SELECTED_RANGED_SPECIAL_TERRAIN_SCOPE_UNSUPPORTED');
+  const geometry = state.officialModelBaseGeometryDataBundle;
+  const needsMeasuredProfile = state.pieces?.some(piece => piece.models?.some(model => model.baseShape === 'measured_contour'));
   const projected = {
     board: {
       terrain,
@@ -10,8 +12,8 @@ export function projectOfficialRangedTerrainForLosV1(state) {
         || createOfficialTerrainElevationAgreementV1({ supportRelations: [] }),
     },
     pieces: state.pieces,
-    ...(state.officialModelBaseGeometryDataBundle?.version === "2.2.0" ? {
-      officialModelBaseGeometryDataBundle: state.officialModelBaseGeometryDataBundle,
+    ...(geometry && (geometry.version === '2.2.0' || needsMeasuredProfile) ? {
+      officialModelBaseGeometryDataBundle: geometry,
     } : {}),
   };
   return { projected, grassTerrainIds };
