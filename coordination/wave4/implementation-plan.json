@@ -226,7 +226,8 @@
         "status": "web_room_and_scoped_native_settlement_verified",
         "nativeEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-printed-native.public.json",
         "nativeScope": "printed Shock Cannon, declared open positions, Mode Transformation and out-of-order batches",
-        "competitiveMapAttackVerified": false,
+        "competitiveMapAttackVerified": true,
+        "competitiveMapAttackEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-competitive-native.public.json",
         "settlementAuditEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-settlement-audit.public.json",
         "detonationInV9WebScope": false,
         "detonationConfiguration": {
@@ -505,6 +506,14 @@
               "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-standard.public.json"
             }
           ],
+          "fullMatchAdmission": false
+        },
+        "siegeDetonationConfigurationCombat": {
+          "abilityScope": "scoped_native_abilities_v10",
+          "scale": "Standard",
+          "checkpointRevision": 40,
+          "weaponCompletedRevision": 38,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-combat-standard.public.json",
           "fullMatchAdmission": false
         },
         "firebatConfigurationOpenings": {

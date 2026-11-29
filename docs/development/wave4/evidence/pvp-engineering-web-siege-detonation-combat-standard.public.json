@@ -1,0 +1,96 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_combat_v1",
+  "status": "verified_signed_combat_checkpoint",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/siege-detonation-optimized-standard-sZbFWi",
+  "abilityScope": "scoped_native_abilities_v10",
+  "results": [
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-054e8db1-b5ad-4f53-bd2f-0feb909d77a6",
+      "checkpointRevision": 5,
+      "openingStateHash": "6eb1d8adafe76282245b85de6ffb9053fdbfe083a1d45eae7e9b60c1d033e89b",
+      "revision": 40,
+      "stateHash": "397edec7a0bd49e67507edef5505c90af9561968e23a1aa379fc1a5d0ff7a642",
+      "round": 2,
+      "phase": "assault",
+      "scores": {
+        "player1": 0,
+        "player2": 0
+      },
+      "terminal": false,
+      "signedActions": 35,
+      "actualAttacks": [
+        {
+          "revision": 38,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Shock Cannon",
+          "targetPieceId": "player2-unit-1",
+          "casualtyCount": 6
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 38,
+          "type": "reaction_ability_resolved",
+          "definitionId": "unit:infested_marine/detonation-any-phase@1",
+          "pieceId": "player2-unit-1"
+        }
+      ],
+      "firebatActions": [],
+      "siegeSettlements": {
+        "completed": [
+          {
+            "pieceId": "player1-unit-1",
+            "attackRevision": 35,
+            "primaryTargetUnitId": "player2-unit-1",
+            "primaryTargetModelId": "player2-unit-1-model-1",
+            "templateCenter": {
+              "xInches": 14.098,
+              "yInches": 33.662
+            },
+            "templateDeclarationHash": "a6ba711a094f690414ee858fad5dc2cb5ea3a6ac51e604edd26344d081e2ecd6",
+            "batchOrderUnitIds": [
+              "player2-unit-1"
+            ],
+            "batches": [
+              {
+                "revision": 38,
+                "targetId": "player2-unit-1",
+                "mainTarget": true,
+                "coveredModels": 6,
+                "attackDice": 10,
+                "armourDice": 1,
+                "surgeResults": [
+                  6
+                ],
+                "bypassedArmourHits": 6,
+                "supplyLost": 2,
+                "casualtyModelIds": [
+                  "player2-unit-1-model-1",
+                  "player2-unit-1-model-2",
+                  "player2-unit-1-model-3",
+                  "player2-unit-1-model-4",
+                  "player2-unit-1-model-5",
+                  "player2-unit-1-model-6"
+                ],
+                "attackResolutionHash": "b4ca524b12471ea3afefde03c1a1c4bbae3613bc328392ce609e98328774d04c",
+                "defenderChoice": {
+                  "sideKey": "player2",
+                  "chanceReusedWithoutReroll": true
+                }
+              }
+            ],
+            "completedRevision": 38
+          }
+        ]
+      },
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

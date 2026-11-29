@@ -103,11 +103,13 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 
 2000 分房的 Builder 导入购买 Mode Transformation、Shaped Blast 和 Smart Shells 的 Siege Tank，并完成军表导出回读、建房与桌面／390 px 双席冷恢复。该房同时有 Shock Cannon 的声明、批次和伤亡后继，以及 Firebat 两条模板攻击执行器。[2000 分 Web 建房回执](evidence/pvp-siege-template-web-room.public.json)
 
-同版原生专项在开阔棋位签入 Mode Transformation 和 Shock Cannon。先结算溅射的 Infested Trooper，1 颗攻击骰、1 颗护甲骰。主目标 Infested Marine 覆盖 6 个模型，投 10 颗攻击骰，固定 Surge 6，防守方选择并移除 5 个模型。整把武器只完成一次，10 个签名动作冷重放一致。这个棋位使用基础 Shock Cannon，声明升级另有既存专项证据。竞技图下的武器结算和整局仍待复验。[v9 原生结算回执](evidence/pvp-siege-template-printed-native.public.json) · [声明升级专项](evidence/detonation-declaration.public.json)
+同版原生专项在开阔棋位签入 Mode Transformation 和 Shock Cannon。先结算溅射的 Infested Trooper，1 颗攻击骰、1 颗护甲骰。主目标 Infested Marine 覆盖 6 个模型，投 10 颗攻击骰，固定 Surge 6，防守方选择并移除 5 个模型。整把武器只完成一次，10 个签名动作冷重放一致。这个棋位使用基础 Shock Cannon，声明升级另有既存专项证据。[v9 原生结算回执](evidence/pvp-siege-template-printed-native.public.json) · [声明升级专项](evidence/detonation-declaration.public.json)
 
 原生和 Web 实战验收共用 Shock Cannon 回执检查。逐批核对主目标 BT+4、固定 Surge 的命中旁路、溅射覆盖数、护甲、闪避、伤亡选择、Supply 和一次武器收尾。用四个已有签名房的原始回执复核了基础武器、溅射先结算触发 Detonation、Shaped Blast 和 Smart Shells。三个反应房的坦克被移除后，已经声明的批次继续，已无在场覆盖模型的批次按规则跳过。四房分别验证伪造的溅射 Surge 会被拒绝。v9 Web 配置当前只绑定 Siege 声明升级，Infested Marine／Trooper 的 Detonation 来自专项房。[逐批回执核对](evidence/pvp-siege-template-settlement-audit.public.json)
 
 竞技图中，声明菜单曾在 v9 的 2000 分实战超时。Shock Cannon 的同一候选范围复用目标单位几何、地形视线和棋面哈希。预览、确认和应用在完全相同的棋面上共用声明菜单。1804 个地形单元的第 7 签验收中，原菜单的三种声明各保留 10 个落点，整份菜单逐字段相同。首次计算从 184.8 秒 CPU 降到 65.8 秒，相同棋面复查为 0.535 秒。覆盖回执和 v10 已有 15 签冷重放一致。[竞技图声明耗时与等价性回执](evidence/pvp-siege-template-declaration-timing.public.json)
+
+竞技图原生专项从上面的第 7 签继续。预设棋位保留 1804 个地形单元，第 8 签确认基本声明，第 9 签先按 1 攻击骰结算 Trooper 溅射。主目标批次投 10 攻击骰，固定 Surge 6，2 颗护甲骰。防守席在第 11 签移除 6 个 Marine 模型，记录 2 Supply，武器和声明各收尾一次，随后冷重放与终态一致。[竞技图逐批结算](evidence/pvp-siege-template-competitive-native.public.json)
 
 ### v8 双规模实战终局与新版部署
 
@@ -124,3 +126,5 @@ v9 的 500 分新房沿同一候选发布完成双席导表、五签开局及部
 `--siege-detonation-abilities` 固定新版工程房配置，引入 Infested Marine 和 Infested Trooper 两个已准入的 Detonation 定义。沿用伤亡前分批策略 1.5.0，Shock Cannon 由声明升级和 BT 批次执行器处理，Detonation 由反应适配器、伤亡前续接和自动 HITS 投骰执行器处理。新增原子 0。新配置 500／2000 分均完成真实双席导表、建房、五签部署、恢复和重放。500 分部署 Slayer／Firebat，2000 分部署 Siege Tank／Infested Marine。两规模 v10 整局验收继续。[500 分开局](evidence/pvp-engineering-web-siege-detonation-skirmish.public.json) · [2000 分开局](evidence/pvp-engineering-web-siege-detonation-standard.public.json)
 
 同一配置的原生专项在预设棋位对预先受伤的 Siege Tank 实签 Mode Transformation 和 Shaped Blast。Shock Cannon 主批覆盖 6 个模型，投 10 骰，固定 Surge 6，防守席分配伤亡。Infested Marine 中断结算并以 Detonation 移除坦克，主批沿用原骰和伤亡，Infested Trooper 溅射接续并投 1 骰，武器和声明各完成一次。第 15 签独立冷重放一致。[v10 原生结算](evidence/pvp-siege-template-detonation-native.public.json)
+
+v10 的 2000 分 Web 房从实际部署继续到第二轮 Assault。第 35 签落盖板，防守席第 36 签按规则器的逐模型约束直接提交伤亡名单。第 38 签由防守席触发 Detonation，Shock Cannon 使用原骰结算，主批固定 Surge 6，移除 6 个 Marine 并记录 2 Supply。第 40 签回执核对双方确认、签名和终态哈希。该房继续实战。[v10 实战结算检查点](evidence/pvp-engineering-web-siege-detonation-combat-standard.public.json)

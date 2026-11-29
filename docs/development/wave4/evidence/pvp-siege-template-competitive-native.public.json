@@ -1,0 +1,166 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_siege_template_v1",
+  "status": "passed_scoped_native_composition",
+  "directoryRef": "build/wave4-web/siege-template-PWgxWZ",
+  "roomId": "wave4-pvp-siege-template-PWgxWZ",
+  "abilityScope": "scoped_native_abilities_v9",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v1",
+  "geometryDiameterMillimetres": 127,
+  "conditionalInitialPositions": true,
+  "competitiveMap": true,
+  "printedWeaponOnly": false,
+  "modeDefinitionId": "unit:siege_tank/mode-transformation-movement-phase@1",
+  "firebatExecutorsBound": true,
+  "signedActions": 11,
+  "stateHash": "34ab09dba8295bb9ace5d741ce6fa1a788796e95b9e1862f883b06827f724caf",
+  "batches": [
+    {
+      "targetId": "infested_trooper",
+      "mainTarget": false,
+      "coveredModels": 1,
+      "attackDice": 1,
+      "surgeResults": [],
+      "armourDice": 1,
+      "casualtyModelIds": [],
+      "attackResolutionHash": "ec290a8b8148023ef56476add628585030e918a2d79afdadc67571d06f0d56f7"
+    },
+    {
+      "targetId": "infested_marine",
+      "mainTarget": true,
+      "coveredModels": 6,
+      "attackDice": 10,
+      "surgeResults": [
+        6
+      ],
+      "armourDice": 2,
+      "casualtyModelIds": [
+        "infested_marine-model-1",
+        "infested_marine-model-2",
+        "infested_marine-model-3",
+        "infested_marine-model-4",
+        "infested_marine-model-5",
+        "infested_marine-model-6"
+      ],
+      "attackResolutionHash": "cbd246356189f322d4cc3e2a8712afcf9608a1abd50eeaf5e0339299bfcb0cfd"
+    }
+  ],
+  "settlement": {
+    "pieceId": "siege",
+    "attackRevision": 9,
+    "primaryTargetUnitId": "infested_marine",
+    "primaryTargetModelId": "infested_marine-model-1",
+    "templateCenter": {
+      "xInches": 24.31,
+      "yInches": 31.5
+    },
+    "templateDeclarationHash": "100e25433b8c0d88118065f1f4f33313222985fead1432a36af0141c0cbda1e9",
+    "batchOrderUnitIds": [
+      "infested_trooper",
+      "infested_marine"
+    ],
+    "batches": [
+      {
+        "revision": 9,
+        "targetId": "infested_trooper",
+        "mainTarget": false,
+        "coveredModels": 1,
+        "attackDice": 1,
+        "armourDice": 1,
+        "surgeResults": [],
+        "bypassedArmourHits": 0,
+        "supplyLost": 0,
+        "casualtyModelIds": [],
+        "attackResolutionHash": "ec290a8b8148023ef56476add628585030e918a2d79afdadc67571d06f0d56f7"
+      },
+      {
+        "revision": 11,
+        "targetId": "infested_marine",
+        "mainTarget": true,
+        "coveredModels": 6,
+        "attackDice": 10,
+        "armourDice": 2,
+        "surgeResults": [
+          6
+        ],
+        "bypassedArmourHits": 6,
+        "supplyLost": 2,
+        "casualtyModelIds": [
+          "infested_marine-model-1",
+          "infested_marine-model-2",
+          "infested_marine-model-3",
+          "infested_marine-model-4",
+          "infested_marine-model-5",
+          "infested_marine-model-6"
+        ],
+        "attackResolutionHash": "cbd246356189f322d4cc3e2a8712afcf9608a1abd50eeaf5e0339299bfcb0cfd",
+        "defenderChoice": {
+          "sideKey": "player2",
+          "chanceReusedWithoutReroll": true
+        }
+      }
+    ],
+    "completedRevision": 11
+  },
+  "trace": [
+    {
+      "revision": 1,
+      "actionType": "resolve_mission_start_of_round",
+      "sideKey": "player1"
+    },
+    {
+      "revision": 2,
+      "actionType": "choose_first_actor",
+      "sideKey": "player1"
+    },
+    {
+      "revision": 3,
+      "actionType": "resolve_characteristic_status_ability",
+      "sideKey": "player1"
+    },
+    {
+      "revision": 4,
+      "actionType": "finish_activation",
+      "sideKey": "player1"
+    },
+    {
+      "revision": 5,
+      "actionType": "pass",
+      "sideKey": "player2"
+    },
+    {
+      "revision": 6,
+      "actionType": "pass",
+      "sideKey": "player1"
+    },
+    {
+      "revision": 7,
+      "actionType": "choose_first_actor",
+      "sideKey": "player2"
+    },
+    {
+      "revision": 8,
+      "actionType": "declare_ranged_attack",
+      "sideKey": "player1"
+    },
+    {
+      "revision": 9,
+      "actionType": "blast_template_attack",
+      "sideKey": "player1"
+    },
+    {
+      "revision": 10,
+      "actionType": "resolve_blast_template_batch",
+      "sideKey": "player1"
+    },
+    {
+      "revision": 11,
+      "actionType": "choose_blast_template_casualties",
+      "sideKey": "player2"
+    }
+  ],
+  "coldReplay": true,
+  "newGameAtoms": 0,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "trainingTruth": false
+}

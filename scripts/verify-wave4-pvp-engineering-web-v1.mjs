@@ -14,6 +14,7 @@ import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 import {verifyWave4SiegeSettlements} from './support/wave4-siege-settlement-witness-v1.mjs';
 import {allowsOfficialTemplateAdaptiveBatchOrderV13} from '../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
 import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1} from '../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
+import {inspectOfficialMultiModelCasualtySelectionV1} from '../packages/rule-atoms/official-multi-model-casualty-resolution-kernel-v1.mjs';
 import {createOfficialSelectedRosterSpatialActionRuntimeV1,instantiateOfficialSelectedRosterSpatialActionV1}
   from '../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
 import {createOfficialSummonedActionRuntimeV1} from '../packages/product-composition/official-summoned-action-runtime-v1.mjs';
@@ -42,12 +43,12 @@ const originalRooms=process.argv.includes('--original-rooms');
 const onlyScale=process.argv.find(arg=>arg.startsWith('--scale='))?.slice(8);
 const openingRoom=process.argv.find(arg=>arg.startsWith('--room='))?.slice(7);
 assert.ok([continueRound,manualOnly,continueMatch,combatCheckpoint].filter(Boolean).length<=1);
-assert.ok(!onlyScale||!continueRound&&!manualOnly&&!combatCheckpoint&&service.setups.some(row=>row.scale===onlyScale));
+assert.ok(!onlyScale||!continueRound&&!manualOnly&&service.setups.some(row=>row.scale===onlyScale));
 assert.ok(!originalRooms||continueMatch||continueRound||combatCheckpoint);
 assert.ok(!fromOpening||continueMatch||combatCheckpoint);
 assert.ok(!replayTerminal||continueMatch&&fromOpening);
 assert.ok(!reuseSiegeLineup||onlyScale==='Standard'&&!continueRound&&!manualOnly&&!continueMatch&&!combatCheckpoint);
-assert.ok(!openingRoom||fromOpening&&continueMatch&&onlyScale&&/^product-wave4-pvp-[a-f0-9-]{36}$/u.test(openingRoom));
+assert.ok(!openingRoom||fromOpening&&(continueMatch||combatCheckpoint)&&onlyScale&&/^product-wave4-pvp-[a-f0-9-]{36}$/u.test(openingRoom));
 const browser=combatCheckpoint?null:await chromium.launch({
   headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{}),
 });
@@ -522,14 +523,21 @@ async function advanceMatch(pages,prior){
     if(!domain&&!finite&&domains.length===1)domain=domains[0];
     const type=domain?.actionType||finite?.action.actionType;
     assert.ok(type,'WAVE4_WEB_MATCH_SUCCESSOR_UNAVAILABLE:'+s.phase+':'+side);
-    if(domain&&!parameters&&flamer&&domain.actionType==='choose_blast_template_casualties'){
+    if(domain&&!parameters){
       const raw=sourceDomain(domain);
-      const selection=raw.constraints.legalSelections[0];
-      assert.ok(selection,'WAVE4_WEB_FLAMER_CASUALTY_SELECTION_REQUIRED');
-      parameters=raw.parameterSchema.required.includes('casualtyModelIds')
-        ?{casualtyModelIds:selection.casualtyModelIds}:{casualtySelectionHash:selection.selectionHash};
+      const selectionContract=raw.constraints?.selectionContract;
+      if(selectionContract&&raw.parameterSchema.required?.includes('casualtyModelIds')){
+        const casualtyModelIds=[];
+        while(casualtyModelIds.length<selectionContract.casualtyCount){
+          const guidance=inspectOfficialMultiModelCasualtySelectionV1({
+            targetPieceId:raw.constraints.targetPieceId,selectionContract,casualtyModelIds,complete:false,
+          });
+          assert.ok(guidance.valid&&guidance.legalNextModelIds.length,'WAVE4_WEB_CASUALTY_MODEL_REQUIRED');
+          casualtyModelIds.push(guidance.legalNextModelIds[0]);
+        }
+        parameters={casualtyModelIds};
+      }else parameters=timingParameters(raw);
     }
-    if(domain&&!parameters)parameters=timingParameters(sourceDomain(domain));
     const proposal=domain?{kind:'parameterized',domainId:domain.domainId,parameters}:{kind:'finite',actionKey:finite.actionKey};
     await applyProposal(pages[side],seats[side],id,proposal,head.stateRevision,sessionLeases);
     console.log(JSON.stringify({scale:prior.scale,revision:head.stateRevision+1,round:s.round,phase:s.phase,side,actionType:type}));
