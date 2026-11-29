@@ -1,0 +1,69 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_combat_v1",
+  "status": "verified_signed_combat_checkpoint",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/tactics-v19-release-fDaU4r",
+  "abilityScope": "scoped_native_abilities_v19",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "roomId": "product-wave4-pvp-257973f2-7c9f-437d-8a6a-7d721e720527",
+      "checkpointRevision": 5,
+      "openingStateHash": "3029abc00a4ab42f3b03a1b95beee35ccf53c7565a9d4ccc894abcfa3242e4b5",
+      "revision": 33,
+      "stateHash": "0ca96b4de2ad6a9172445b7c232e60a1010ecd329fcc4dbe1b91b19a6c298617",
+      "round": 2,
+      "phase": "movement",
+      "scores": {
+        "player1": 0,
+        "player2": 0
+      },
+      "terminal": false,
+      "signedActions": 28,
+      "actualAttacks": [
+        {
+          "revision": 16,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 32,
+          "type": "spawn_round_ability_lock_bound",
+          "definitionId": "card:tal_darim/proxy-pylon-any@1",
+          "pieceId": "special:2:tal_darim_pylon:1"
+        }
+      ],
+      "firebatActions": [
+        {
+          "revision": 7,
+          "type": "stimpack_resolved",
+          "pieceId": "player2-unit-1"
+        }
+      ],
+      "firebatSettlements": {
+        "completed": []
+      },
+      "fireWallActions": [
+        {
+          "revision": 6,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:1:player2-unit-1"
+        }
+      ],
+      "siegeModeTransforms": [],
+      "siegeSettlements": {
+        "completed": []
+      },
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

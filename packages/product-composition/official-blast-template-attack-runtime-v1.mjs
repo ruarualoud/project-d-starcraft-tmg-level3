@@ -25,6 +25,7 @@ import { createOfficialReactionFamilyAdapterV1, consumeOfficialReactionFamilyRes
   from './official-reaction-family-adapter-v1.mjs';
 import { createOfficialSelectedRosterTemplateBatchContextV1, resolveOfficialSelectedRosterBatchChanceV1,
   inspectOfficialSelectedRosterArmourChoiceV1, inspectOfficialSelectedRosterArmourDemandV1, inspectOfficialSelectedRosterEvadeDemandV1,
+  inspectOfficialSelectedRosterRangedTargetGeometryV1,
   projectOfficialSelectedRosterArmourReactionContextV1,
   createOfficialSelectedRosterCasualtyChoiceContextV1, createOfficialSelectedRosterCasualtyChoiceDomainV1,
   resolveOfficialCurrentProductCasualtyDomainV1, applyOfficialSelectedRosterResolvedDamageV1,
