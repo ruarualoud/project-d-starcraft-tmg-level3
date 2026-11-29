@@ -71,7 +71,7 @@ Warp Prism Phase 的双模型房给出 2.154 英寸的随队距敌下界，实�
 
 `--slayer-elevated-abilities` 为实际带 Slayer 的新工程房绑定 3.282.0 和 `official_slayer_directed_actions_v7`。在可直达的棋位，Seek 沿朝向轴使用棋盘已登记的通行口，并由原生 Move 校验完整扫掠、限速、落点和队形。随队模型的高程和支撑按各自底座求值。已有房间继续使用封存策略。跨高程且需要绕障时仍需证明最短合法路线。
 
-五间原生房分别实签上台、下台、两段通行口、双模型上台，以及穿过高台后回到地面。每房由 Goliath 实射造成友军 Supply 损失，支付 1 PE，移动后保留普通阶段行动权。五房共 20 签并独立冷重放，对照移去通行口后拒绝该路线。复用供给损失反应、原生 Move、高地支撑与圆底队形消费者，新增规则原子 0。[原生回执](evidence/slayer-seek-v7.public.json)
+五间原生房分别实签上台、下台、两段通行口、双模型上台，以及穿过高台后回到地面。每房由 Goliath 实射造成友军 Supply 损失，支付 1 PE，移动后保留普通阶段行动权。五房共 20 签并独立冷重放。Move 和后继接战查询使用同一组通行口，五房均能继续请求原生合法行动。对照移去通行口后拒绝该路线。复用供给损失反应、原生 Move、高地支撑与圆底队形消费者，新增规则原子 0。[原生回执](evidence/slayer-seek-v7.public.json)
 
 新配置在双方各实际花满 2000 分的 Web 原房完成 Builder 导表、建房与双席恢复。服务默认切回 v19 后，两席仍读取原房冻结的 v23 策略和同一个棋面哈希。[发布选择和双席恢复](evidence/pvp-slayer-elevated-full-budget-standard-release-selection-web.public.json)
 

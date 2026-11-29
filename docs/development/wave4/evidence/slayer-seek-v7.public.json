@@ -6,7 +6,7 @@
     {
       "id": "ascending",
       "roomId": "wave4-slayer-seek-ascending",
-      "directoryRef": "build/wave4-web/reaver/slayer-seek-EBnCRc/ascending",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-nycHOn/ascending",
       "signedActions": 4,
       "nativeSupplyLoss": true,
       "position": {
@@ -24,18 +24,19 @@
       "placements": [],
       "noAccessRejected": true,
       "previousPolicyPreserved": true,
+      "nextLegalSpaceVerified": true,
       "detour": false,
       "modelsMoved": 1,
       "waypoints": 1,
       "distanceMilliInches": 8000,
       "psionicEnergyPaid": 1,
       "readOnlyColdReplay": true,
-      "stateHash": "b9fbfbd18169891c9205cb0f53e7b0f6d48df91c196e877b2884d3b8822087c5"
+      "stateHash": "307a85a8b747cf6a2fdf50a63b06ccc00a70e8c5d2dd9dbb3fe79dfc12a21917"
     },
     {
       "id": "descending",
       "roomId": "wave4-slayer-seek-descending",
-      "directoryRef": "build/wave4-web/reaver/slayer-seek-EBnCRc/descending",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-nycHOn/descending",
       "signedActions": 4,
       "nativeSupplyLoss": true,
       "position": {
@@ -51,18 +52,19 @@
       "placements": [],
       "noAccessRejected": true,
       "previousPolicyPreserved": true,
+      "nextLegalSpaceVerified": true,
       "detour": false,
       "modelsMoved": 1,
       "waypoints": 1,
       "distanceMilliInches": 8000,
       "psionicEnergyPaid": 1,
       "readOnlyColdReplay": true,
-      "stateHash": "d6939391a2d3346702f2035523d0cbf42c12901a8860de6eec8805e45bdbaa9b"
+      "stateHash": "1d73e536fe6b13ad028f5538b5c42a4a7e276b132cdc0f619e444ac599197d32"
     },
     {
       "id": "ascending-two-ports",
       "roomId": "wave4-slayer-seek-ascending-two-ports",
-      "directoryRef": "build/wave4-web/reaver/slayer-seek-EBnCRc/ascending-two-ports",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-nycHOn/ascending-two-ports",
       "signedActions": 4,
       "nativeSupplyLoss": true,
       "position": {
@@ -81,18 +83,19 @@
       "placements": [],
       "noAccessRejected": true,
       "previousPolicyPreserved": true,
+      "nextLegalSpaceVerified": true,
       "detour": false,
       "modelsMoved": 1,
       "waypoints": 2,
       "distanceMilliInches": 8000,
       "psionicEnergyPaid": 1,
       "readOnlyColdReplay": true,
-      "stateHash": "337936fc4ba928bda8eb89323e18d506f628431d45dd00a5bc8a6227e10afa5f"
+      "stateHash": "c9c04ccfff98da49c9edeb6a3dd04136c04d28721ad32b7258899a31a64557f7"
     },
     {
       "id": "ascending-two-models",
       "roomId": "wave4-slayer-seek-ascending-two-models",
-      "directoryRef": "build/wave4-web/reaver/slayer-seek-EBnCRc/ascending-two-models",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-nycHOn/ascending-two-models",
       "signedActions": 4,
       "nativeSupplyLoss": true,
       "position": {
@@ -121,18 +124,19 @@
       ],
       "noAccessRejected": true,
       "previousPolicyPreserved": true,
+      "nextLegalSpaceVerified": true,
       "detour": false,
       "modelsMoved": 2,
       "waypoints": 1,
       "distanceMilliInches": 4000,
       "psionicEnergyPaid": 1,
       "readOnlyColdReplay": true,
-      "stateHash": "e233427fd2cd5d963ad1ddc598131f32d0da79d68541e60322ac62f488ff390b"
+      "stateHash": "65ac702dc42f0013b999919ae19216e1a1178bebe1be3c5256f596d7bb9bb4c1"
     },
     {
       "id": "ground-through-high",
       "roomId": "wave4-slayer-seek-ground-through-high-2",
-      "directoryRef": "build/wave4-web/reaver/slayer-seek-EBnCRc/ground-through-high-2",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-nycHOn/ground-through-high-2",
       "signedActions": 4,
       "nativeSupplyLoss": true,
       "position": {
@@ -149,13 +153,14 @@
       "placements": [],
       "noAccessRejected": true,
       "previousPolicyPreserved": true,
+      "nextLegalSpaceVerified": true,
       "detour": false,
       "modelsMoved": 1,
       "waypoints": 2,
       "distanceMilliInches": 8000,
       "psionicEnergyPaid": 1,
       "readOnlyColdReplay": true,
-      "stateHash": "6ebdab122623850acb4ea427541483e63348821b5a6c3bb08af01f6bc35bf65b"
+      "stateHash": "e9e5fa711fa03c1075d524f31e306f916c8ebc8004f46212fe3b59f18f8d8782"
     }
   ],
   "noLossRooms": [

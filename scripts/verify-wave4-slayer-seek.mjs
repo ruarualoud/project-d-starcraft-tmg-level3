@@ -133,6 +133,10 @@ for(const [{id,use,multiple,detour,lastModel,terrain,compound,surface,mid},attem
       ports.push(exit.accessPointId);
     }
     state.board.specialTerrainAgreement=createOfficialSpecialTerrainAgreementV1({terrainEntries:entries});
+    // Follow the room factory's shared gate projection for Move and engagement.
+    state.board.accessPoints=state.board.specialTerrainAgreement.terrainEntries.flatMap(row=>
+      row.accessPoints.map(access=>({...access,id:access.accessPointId,terrainId:row.terrainId,
+        connectsElevations:access.connects,trainingTruth:false})));
     state.officialHighGroundFinalPlacementPolicy=OFFICIAL_HIGH_GROUND_FINAL_PLACEMENT_POLICY_V13;
     for(const piece of state.pieces){
       const actor=piece.id==='slayer';
@@ -205,6 +209,7 @@ for(const [{id,use,multiple,detour,lastModel,terrain,compound,surface,mid},attem
           const actor=world.pieces.find(row=>row.id==='slayer');
           const reference=world.pieces.find(row=>row.id==='friendly');
           const noAccess={...world,board:{...world.board,
+            accessPoints:[],
             specialTerrainAgreement:createOfficialSpecialTerrainAgreementV1({terrainEntries:
               world.board.specialTerrainAgreement.terrainEntries.map(row=>({...row,accessPoints:[]}))})}};
           assert.deepEqual(enumerateOfficialSeekBloodshedMovesV2(noAccess,actor,reference),[]);
@@ -248,6 +253,7 @@ for(const [{id,use,multiple,detour,lastModel,terrain,compound,surface,mid},attem
     assert.equal(settled.activeSideKey,'player2');
     assert.equal(settled.pendingOfficialReactionWindow,undefined);
     assert.equal(settled.officialFriendlySupplyLossReactions,undefined);
+    if(surface)assert.doesNotThrow(()=>runtime.enumerate(settled,{matchBinding:final.envelope.matchBinding}));
   }finally{native.close();}
   const cold=bound.open({readOnly:true});
   try{
@@ -272,7 +278,8 @@ for(const [{id,use,multiple,detour,lastModel,terrain,compound,surface,mid},attem
       nativeSupplyLoss:true,...(terrain?{terrainId:'seek-wall',terrainFootprint:state.board.terrain.find(row=>row.id==='seek-wall').footprint}:{}),
       ...(compound?{secondaryTerrainFootprint:state.board.terrain.at(-1).footprint}:{}),
       ...(surface?{position:chosenMove.canonicalParameters.path.at(-1),accessPointIds:ports,
-        placements:chosenMove.canonicalParameters.placements,noAccessRejected:true,previousPolicyPreserved:true}:{}),
+        placements:chosenMove.canonicalParameters.placements,noAccessRejected:true,previousPolicyPreserved:true,
+        nextLegalSpaceVerified:true}:{}),
       ...(directed?{detour:Boolean(detour),modelsMoved:multiple?2:1,waypoints:chosenMove.canonicalParameters.path.length,
         distanceMilliInches:chosenMove.distanceMilliInches,
         ...(lastModel?{destroyedFriendlyReference:{xInches:19,yInches:12}}:{})}
