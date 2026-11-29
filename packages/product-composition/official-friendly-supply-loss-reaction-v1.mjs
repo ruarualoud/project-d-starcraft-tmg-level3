@@ -6,7 +6,7 @@ import { consumeOfficialReactionFamilyResolutionV1, createOfficialReactionWindow
 import { applyOfficialSeekBloodshedMoveV1, enumerateOfficialSeekBloodshedMovesV2, prepareOfficialSeekBloodshedMoveV1 }
   from './official-selected-roster-spatial-action-runtime-v1.mjs';
 import { OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY, OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY, OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY,
-  OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY, OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY }
+  OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY, OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY, OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY }
   from './official-slayer-bloodshard-v1.mjs';
 
 const key = 'officialFriendlySupplyLossReactions';
@@ -32,7 +32,8 @@ function activationContext(before, after, action) {
 }
 
 export function createOfficialFriendlySupplyLossReactionRuntimeV1({ reactionBundle, slayerDirectedActions = false,
-  slayerCertifiedDirections = false, slayerTerrainDirections = false, slayerFormationTerrain = false, slayerCompoundTerrain = false }) {
+  slayerCertifiedDirections = false, slayerTerrainDirections = false, slayerFormationTerrain = false,
+  slayerCompoundTerrain = false, slayerElevatedDirections = false }) {
   const sources = reactionBundle.routes.filter(route => route.triggerKind === triggerKind);
   if (!sources.length) throw Error('FRIENDLY_SUPPLY_LOSS_REACTION_SOURCE_REQUIRED');
   const [route] = sources;
@@ -173,10 +174,12 @@ export function createOfficialFriendlySupplyLossReactionRuntimeV1({ reactionBund
   return Object.freeze({ pending, afterTransition, complete,
     ownsWindow: state => Boolean(pending(state)?.triggerHash),
     descriptor: Object.freeze({ runtimeId: 'starcraft-tmg-friendly-supply-loss-reaction-v1',
-      runtimeVersion: seek ? slayerCompoundTerrain ? '1.6.0' : slayerFormationTerrain ? '1.5.0' : slayerTerrainDirections ? '1.4.0' : slayerCertifiedDirections ? '1.3.0' : slayerDirectedActions ? '1.2.0' : '1.1.0' : '1.0.0',
+      runtimeVersion: seek ? slayerElevatedDirections ? '1.7.0'
+        : slayerCompoundTerrain ? '1.6.0' : slayerFormationTerrain ? '1.5.0' : slayerTerrainDirections ? '1.4.0' : slayerCertifiedDirections ? '1.3.0' : slayerDirectedActions ? '1.2.0' : '1.1.0' : '1.0.0',
       ruleAtomId: atomId, definitionId: route.definitionId, sourceRouteHash,
       ...(seek ? { definitionIds: sources.map(row => row.definitionId),
-        seekBloodshedScope: slayerCompoundTerrain ? OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
+        seekBloodshedScope: slayerElevatedDirections ? OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY
+          : slayerCompoundTerrain ? OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
           : slayerFormationTerrain ? OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
           : slayerTerrainDirections ? OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
           : slayerCertifiedDirections ? OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY

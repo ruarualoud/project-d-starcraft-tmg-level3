@@ -3,6 +3,7 @@ import {prepareOfficialCurrentProductFirstRoundV1} from '../../packages/product-
 import {createOfficialReleaseRosterStateV2} from '../../packages/product-composition/official-release-roster-state-v2.mjs';
 import {OFFICIAL_TAL_DARIM_PYLON_OVERWATCH_ID,OFFICIAL_TAL_DARIM_PYLON_WEAPON_ID} from '../../packages/rule-atoms/official-overwatch-attack-policy-v1.mjs';
 import {OFFICIAL_PHYSICAL_GAP_TRANSIT_POLICY_V13} from '../../packages/rule-atoms/official-movement-clearance-contract-v13.mjs';
+import {OFFICIAL_HIGH_GROUND_FINAL_PLACEMENT_POLICY_V13} from '../../packages/rule-atoms/official-high-ground-final-placement-policy-v13.mjs';
 import {OFFICIAL_TEMPLATE_ADAPTIVE_BATCH_ORDER_POLICY_V13} from '../../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
 import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1,OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1}
   from '../../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
@@ -21,7 +22,7 @@ import {OFFICIAL_CORRODE_ARMOUR_ID} from '../../packages/source-data/official-co
 import {createOfficialMissionSupplyProfileV2} from '../../packages/source-data/official-mission-supply-profile-v2.mjs';
 import {OFFICIAL_BLOODSHARD_BLINK_ID,OFFICIAL_SEEK_BLOODSHED_ID,OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY,
   OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY,OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY,OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY,
-  OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY}
+  OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY,OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY}
   from '../../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import {resolveOfficialSelectedRosterDeployStartV1} from '../../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
 import {wave3EntryPlacement} from './wave3-two-scale-entries.mjs';
@@ -55,7 +56,9 @@ export const WAVE4_TACTICS_ABILITY_SCOPE='scoped_native_abilities_v19';
 export const WAVE4_CREEP_ABILITY_SCOPE='scoped_native_abilities_v20';
 export const WAVE4_COCOON_ABILITY_SCOPE='scoped_native_abilities_v21';
 export const WAVE4_ROACHLING_ABILITY_SCOPE='scoped_native_abilities_v22';
-export const hasWave4CocoonScope=scope=>scope===WAVE4_COCOON_ABILITY_SCOPE||scope===WAVE4_ROACHLING_ABILITY_SCOPE;
+export const WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE='scoped_native_abilities_v23';
+export const hasWave4RoachlingScope=scope=>scope===WAVE4_ROACHLING_ABILITY_SCOPE||scope===WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE;
+export const hasWave4CocoonScope=scope=>scope===WAVE4_COCOON_ABILITY_SCOPE||hasWave4RoachlingScope(scope);
 export const hasWave4CreepScope=scope=>scope===WAVE4_CREEP_ABILITY_SCOPE||hasWave4CocoonScope(scope);
 export const hasWave4TacticsScope=scope=>scope===WAVE4_TACTICS_ABILITY_SCOPE||hasWave4CreepScope(scope);
 export const hasWave4TimingScope=scope=>scope===WAVE4_TIMING_ABILITY_SCOPE||hasWave4TacticsScope(scope);
@@ -74,7 +77,7 @@ export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,
   WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,
   WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_CREEP_ABILITY_SCOPE,
-  WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,
+  WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE,
 ].includes(scope);
 export const WAVE4_PVP_COCOON_DEFINITION_IDS=Object.freeze([
   OFFICIAL_COCOON_MORPH_DEFINITION_ID,OFFICIAL_COCOON_RESPAWN_DEFINITION_ID,
@@ -190,14 +193,16 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const ownsUnit=id=>opening.pieces.some(piece=>piece.officialUnitRecordKey==='army_units:'+id);
   const ownsCard=id=>candidates.some(candidate=>candidate.tacticalCardRecordKeys.includes('tactical_cards:'+id));
   const cocoon=hasWave4CocoonScope(abilityScope)&&ownsCard('cocoon');
-  const roachling=abilityScope===WAVE4_ROACHLING_ABILITY_SCOPE&&ownsUnit('corpser__roach_');
+  const roachling=hasWave4RoachlingScope(abilityScope)&&ownsUnit('corpser__roach_');
   const reaver=hasWave4ReaverScope(abilityScope)&&ownsUnit('reaver');
   const slayer=rosterBound?ownsUnit('slayer__stalker_'):skirmish;
   const talDarim=rosterBound&&candidates.some(candidate=>candidate.factionRecordKey==='tactical_cards:tal_darim');
   const pylon=talDarim&&hasWave4PylonAbilityScope(abilityScope);
   const scarabScope=reaver||!rosterBound&&expanded&&!skirmish;
   const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
-  const slayerPolicy=flamer||abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
+  const slayerElevated=abilityScope===WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE;
+  const slayerPolicy=slayerElevated?OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY
+    :flamer||abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
     :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
     :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
     :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
@@ -324,6 +329,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     }:{}),
     ...(reaver?{officialEngineeringBeaconRoundEnd:scoped.state.officialBattlefieldAssetFamilySourceBundle.bundleHash}:{}),
     ...(directed&&slayer?{officialSlayerDirectedActionsPolicy:slayerPolicy}:{}),
+    ...(slayerElevated?{officialHighGroundFinalPlacementPolicy:structuredClone(OFFICIAL_HIGH_GROUND_FINAL_PLACEMENT_POLICY_V13)}:{}),
     ...(hasWave4ReserveAuraScope(abilityScope)?{officialSpatialAuraScope:'battlefield_only_v1'}:{}),
     ...(detonation?{officialFaqReactionPolicy:structuredClone(OFFICIAL_FAQ_REACTION_POLICY_V13)}:{}),
     ...(scarabScope||roachling?{officialMissionSupplyProfile:createOfficialMissionSupplyProfileV2({

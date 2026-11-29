@@ -11,9 +11,12 @@ import { createOfficialReleaseRosterStateV2 } from '../packages/product-composit
 import { projectOfficialHorizontalCoherencyV1 } from '../packages/product-composition/official-characteristic-status-family-adapter-v1.mjs';
 import { OFFICIAL_SEEK_BLOODSHED_ID as definitionId, OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY,
   OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY, OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY,
-  OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY, OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY }
+  OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY, OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY, OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY }
   from '../packages/product-composition/official-slayer-bloodshard-v1.mjs';
+import { enumerateOfficialSeekBloodshedMovesV2 } from '../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
 import { createOfficialTerrainPieceV1 } from '../packages/rule-atoms/official-terrain-los-rules-kernel-v1.mjs';
+import { createOfficialSpecialTerrainAgreementV1 } from '../packages/rule-atoms/official-special-terrain-rules-kernel-v1.mjs';
+import { OFFICIAL_HIGH_GROUND_FINAL_PLACEMENT_POLICY_V13 } from '../packages/rule-atoms/official-high-ground-final-placement-policy-v13.mjs';
 import { atomicWrite } from './lib/development-context.mjs';
 import { compileNativeActionFormValuesV1, describeNativeActionFormV1 } from '../packages/client-domain/native-action-form-v1.mjs';
 
@@ -28,12 +31,14 @@ const side=(sideKey,faction,cards,units)=>({sideKey,scaleId:'Standard',mineralBu
   tacticalCardRecordKeys:cards.map(card=>'tactical_cards:'+card),units});
 const results=[];
 const noLossRooms=[];
-const compoundTerrain=process.argv.includes('--compound-terrain');
+const elevated=process.argv.includes('--elevated-directions');
+const compoundTerrain=elevated||process.argv.includes('--compound-terrain');
 const formationTerrain=compoundTerrain||process.argv.includes('--formation-terrain');
 const terrainDirections=formationTerrain||process.argv.includes('--terrain-directions');
 const certified=terrainDirections||process.argv.includes('--certified-directions');
 const directed=certified||process.argv.includes('--directed-actions');
-const policy=compoundTerrain?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY:formationTerrain?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
+const policy=elevated?OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY
+  :compoundTerrain?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY:formationTerrain?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
   :terrainDirections?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
   :certified?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
 const only=process.argv.find(arg=>arg.startsWith('--case='))?.slice(7);
@@ -41,15 +46,21 @@ const unwrap=domain=>{
   while(domain.sourceDomain)domain=domain.sourceDomain;
   return domain;
 };
-const scenarios=terrainDirections?[{id:'terrain-detour',use:true,detour:true,terrain:true},
+const scenarios=elevated?[
+  {id:'ascending',use:true,surface:'ascending'},
+  {id:'descending',use:true,surface:'descending'},
+  {id:'ascending-two-ports',use:true,surface:'ascending',mid:true},
+  {id:'ascending-two-models',use:true,surface:'ascending',multiple:true},
+  {id:'ground-through-high',use:true,surface:'through'},
+]:terrainDirections?[{id:'terrain-detour',use:true,detour:true,terrain:true},
   {id:'multi-terrain-detour',use:true,multiple:true,detour:true,terrain:true}]:certified?[{id:'multi-contact',use:true,multiple:true},{id:'detour',use:true,detour:true},
   {id:'multi-detour',use:true,multiple:true,detour:true},{id:'last-model',use:true,lastModel:true}]
   :directed?[{id:'multi-contact',use:true,multiple:true},{id:'detour',use:true,detour:true}]
   :[{id:'use',use:true},{id:'decline',use:false}];
-if(compoundTerrain)scenarios.push({id:'compound-terrain-detour',use:true,detour:true,terrain:true,compound:true});
+if(compoundTerrain&&!elevated)scenarios.push({id:'compound-terrain-detour',use:true,detour:true,terrain:true,compound:true});
 const selectedScenarios=scenarios.filter(row=>!only||row.id===only);
 assert.ok(selectedScenarios.length);
-for(const [{id,use,multiple,detour,lastModel,terrain,compound},attempt] of selectedScenarios.flatMap(spec=>[1,2,3,4].map(attempt=>[spec,attempt]))){
+for(const [{id,use,multiple,detour,lastModel,terrain,compound,surface,mid},attempt] of selectedScenarios.flatMap(spec=>[1,2,3,4].map(attempt=>[spec,attempt]))){
   if(results.some(row=>row.id===id))continue;
   const {state:roster}=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds:ids,
     reactionDefinitionIds:[definitionId],rangedWeaponDefinitionIds:[weapon],characteristicDefinitionIds:[squadron],
@@ -87,6 +98,51 @@ for(const [{id,use,multiple,detour,lastModel,terrain,compound},attempt] of selec
       const wall=createOfficialTerrainPieceV1({id:index?'seek-wall-secondary':'seek-wall',terrainKind:'impassable',size:4,
         footprint:{shape:'axis_aligned_rectangle',minXMilliInches,maxXMilliInches,minYMilliInches,maxYMilliInches}});
       state.board.terrain.push({...wall,elevationSurface:wall.standableHorizontalSurface});
+    }
+  }
+  const ports=[];
+  if(surface){
+    const down=surface==='descending';
+    const through=surface==='through';
+    const rect=(minXMilliInches,maxXMilliInches,minYMilliInches,maxYMilliInches)=>({
+      shape:'axis_aligned_rectangle',minXMilliInches,maxXMilliInches,minYMilliInches,maxYMilliInches,
+    });
+    const tier=(id,size,footprint)=>({...createOfficialTerrainPieceV1({
+      id,size,footprint,terrainKind:'ordinary',standableHorizontalSurface:true,
+    }),elevationSurface:true});
+    const platform=tier('seek-high',3,through?rect(11750,16250,8000,25000):rect(mid?16000:13000,33500,8000,25000));
+    state.board.terrain=[platform];
+    const port=(accessPointId,footprint,connects)=>({accessPointId,footprint,connects});
+    const top=port('seek-high-port',through?rect(11750,12500,11000,13000)
+      :mid?rect(15800,16200,11000,13000):rect(13000,14000,11000,13000),
+      [mid?'mid':'ground','high']);
+    const entry=(terrain,access)=>({terrainId:terrain.id,terrainKind:terrain.terrainKind,
+      adjacentElevationPairs:[access.connects],accessPoints:[access]});
+    const entries=[entry(platform,top)];
+    if(mid){
+      const middle=tier('seek-mid',1,rect(13000,15999,8000,25000));
+      const bottom=port('seek-mid-port',rect(13000,14000,11000,13000),['ground','mid']);
+      state.board.terrain.unshift(middle);
+      entries.unshift(entry(middle,bottom));
+      ports.push(bottom.accessPointId);
+    }
+    ports.push(top.accessPointId);
+    if(through){
+      const exit=port('seek-high-exit',rect(15600,16250,11000,13000),['ground','high']);
+      entries[0].accessPoints.push(exit);
+      ports.push(exit.accessPointId);
+    }
+    state.board.specialTerrainAgreement=createOfficialSpecialTerrainAgreementV1({terrainEntries:entries});
+    state.officialHighGroundFinalPlacementPolicy=OFFICIAL_HIGH_GROUND_FINAL_PLACEMENT_POLICY_V13;
+    for(const piece of state.pieces){
+      const actor=piece.id==='slayer';
+      const onHigh=!through&&actor===down;
+      const x=actor?(down?18:10):(down?6.5:21);
+      for(const [index,model] of piece.models.entries())Object.assign(model,{
+        xInches:x+(actor||down?-1:1)*index*(model.baseWidthInches+0.12),
+        yInches:piece.id==='attacker'?20:12,
+        elevation:onHigh?'high':'ground',supportTerrainIds:onHigh?[platform.id]:[],
+      });
     }
   }
   const friendly=state.pieces.find(row=>row.id==='friendly');
@@ -144,6 +200,17 @@ for(const [{id,use,multiple,detour,lastModel,terrain,compound},attempt] of selec
           assert.equal(new Set(ends.map(point=>point.xMilliInches)).size,1);
           assert.equal(new Set(ends.map(point=>Math.sign(point.yMilliInches-12000))).size,multiple?1:2);
         }
+        if(surface){
+          assert.deepEqual(chosenMove.canonicalParameters.elevationTransitions.map(row=>row.accessPointId),ports);
+          const actor=world.pieces.find(row=>row.id==='slayer');
+          const reference=world.pieces.find(row=>row.id==='friendly');
+          const noAccess={...world,board:{...world.board,
+            specialTerrainAgreement:createOfficialSpecialTerrainAgreementV1({terrainEntries:
+              world.board.specialTerrainAgreement.terrainEntries.map(row=>({...row,accessPoints:[]}))})}};
+          assert.deepEqual(enumerateOfficialSeekBloodshedMovesV2(noAccess,actor,reference),[]);
+          assert.deepEqual(enumerateOfficialSeekBloodshedMovesV2({...world,
+            officialSlayerDirectedActionsPolicy:OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY},actor,reference),[]);
+        }
         if(lastModel)assert.deepEqual(chosenMove.lastOnFieldModels.map(({xInches,yInches})=>({xInches,yInches})),[{xInches:19,yInches:12}]);
         const compiled=compileNativeActionFormValuesV1(form,{targetUnitId:'friendly',
           ...(directed?{seekBloodshedMoveHash:chosenMove.spatialPlanHash}:{})});
@@ -165,11 +232,16 @@ for(const [{id,use,multiple,detour,lastModel,terrain,compound},attempt] of selec
       assert.equal(Math.round(leader.yInches*1000),last.yMilliInches);
       assert.equal(chosenMove.detour,Boolean(detour));
       assert.equal(chosenMove.canonicalParameters.placements.length,multiple?1:0);
-      assert.ok(detour?chosenMove.canonicalParameters.path.length>2:lastModel||leader.xInches<14);
+      if(surface){
+        assert.equal(chosenMove.distanceMilliInches,surface==='descending'?8000:multiple?4000:8000);
+        assert.equal(leader.elevation,surface==='ascending'?'high':'ground');
+        assert.deepEqual(leader.supportTerrainIds,surface==='ascending'?['seek-high']:[]);
+        if(multiple)assert.ok(slayer.models.every(row=>row.elevation==='high'&&row.supportTerrainIds.includes('seek-high')));
+      }else assert.ok(detour?chosenMove.canonicalParameters.path.length>2:lastModel||leader.xInches<14);
       if(terrain)assert.ok(chosenMove.canonicalParameters.path.some(point=>Math.abs(point.yMilliInches-12000)>400));
       if(multiple&&detour)assert.ok(Math.abs(chosenMove.distanceMilliInches-4000)<=1);
       else if(lastModel)assert.ok(leader.xInches>15&&leader.xInches<19);
-      else assert.ok(detour?Math.abs(chosenMove.distanceMilliInches-8000)<=1:chosenMove.distanceMilliInches<4000);
+      else if(!surface)assert.ok(detour?Math.abs(chosenMove.distanceMilliInches-8000)<=1:chosenMove.distanceMilliInches<4000);
     }
     assert.equal(slayer.activatedPhases.movement,false);
     assert.equal(slayer.activatedPhases.assault,false);
@@ -199,6 +271,8 @@ for(const [{id,use,multiple,detour,lastModel,terrain,compound},attempt] of selec
     results.push({id,roomId,directoryRef:path.relative(root,caseDirectory),signedActions:journal.length,
       nativeSupplyLoss:true,...(terrain?{terrainId:'seek-wall',terrainFootprint:state.board.terrain.find(row=>row.id==='seek-wall').footprint}:{}),
       ...(compound?{secondaryTerrainFootprint:state.board.terrain.at(-1).footprint}:{}),
+      ...(surface?{position:chosenMove.canonicalParameters.path.at(-1),accessPointIds:ports,
+        placements:chosenMove.canonicalParameters.placements,noAccessRejected:true,previousPolicyPreserved:true}:{}),
       ...(directed?{detour:Boolean(detour),modelsMoved:multiple?2:1,waypoints:chosenMove.canonicalParameters.path.length,
         distanceMilliInches:chosenMove.distanceMilliInches,
         ...(lastModel?{destroyedFriendlyReference:{xInches:19,yInches:12}}:{})}
@@ -208,7 +282,7 @@ for(const [{id,use,multiple,detour,lastModel,terrain,compound},attempt] of selec
   }finally{cold.close();}
 }
 assert.deepEqual(results.map(row=>row.id),selectedScenarios.map(row=>row.id),'Actual supply loss fixtures must settle');
-const version=compoundTerrain?'v6':formationTerrain?'v5':terrainDirections?'v4':certified?'v3':directed?'v2':'v1';
+const version=elevated?'v7':compoundTerrain?'v6':formationTerrain?'v5':terrainDirections?'v4':certified?'v3':directed?'v2':'v1';
 await atomicWrite(only?path.join(directory,'result.public.json')
   :path.join(root,'docs/development/wave4/evidence/slayer-seek'+(directed?'-'+version:'')+'.public.json'),JSON.stringify({
   schema:'starcraft_tmg_wave4_slayer_seek_'+version,

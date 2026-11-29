@@ -1,5 +1,5 @@
 import { OFFICIAL_SEEK_BLOODSHED_ID, hasOfficialSlayerTerrainDirectionsV1, hasOfficialSlayerCertifiedDirectionsV1, hasOfficialSlayerCompoundTerrainV1,
-  hasOfficialSlayerDirectedActionsV1, officialSlayerFormationTerrainV1 }
+  hasOfficialSlayerDirectedActionsV1, hasOfficialSlayerElevatedDirectionsV1, officialSlayerFormationTerrainV1 }
   from './official-slayer-bloodshard-v1.mjs';
 import {supportsOfficialDisengageRemovalV1,instantiateOfficialDisengageRemovalV1,applyOfficialDisengageRemovalV1} from './official-disengage-removal-v1.mjs';
 import { officialSpatialRuleErrorV1 } from '../rule-atoms/official-spatial-proposal-error-v1.mjs';
@@ -452,7 +452,7 @@ function footprintWhollyInsideRectangle(footprint, rectangle) {
       && entry.yMilliInches <= rectangle.maxY + TOLERANCE
   ));
 }
-function segmentIntersectsRectangle(start, end, rectangle, expansion = 0) {
+function segmentRectangleInterval(start, end, rectangle, expansion) {
   const minX = rectangle.minX - expansion;
   const maxX = rectangle.maxX + expansion;
   const minY = rectangle.minY - expansion;
@@ -468,15 +468,18 @@ function segmentIntersectsRectangle(start, end, rectangle, expansion = 0) {
     [dy, maxY - start.yMilliInches],
   ]) {
     if (direction === 0) {
-      if (offset < 0) return false;
+      if (offset < 0) return null;
       continue;
     }
     const ratio = offset / direction;
     if (direction < 0) from = Math.max(from, ratio);
     else to = Math.min(to, ratio);
-    if (from > to) return false;
+    if (from > to) return null;
   }
-  return to >= 0 && from <= 1;
+  return { from, to };
+}
+function segmentIntersectsRectangle(start, end, rectangle, expansion = 0) {
+  return segmentRectangleInterval(start, end, rectangle, expansion) !== null;
 }
 function segmentBlockedByTerrain(start, end, terrain) {
   return (terrain.footprintCells || [terrain.footprint]).some(footprint =>
@@ -2812,15 +2815,16 @@ function friendlyFormationTangents(state, actor, follower, leader, targetBases, 
   return { bound, points };
 }
 
-function* searchDirectedFormationCandidates(state, { actor, target, domain }, move, friendlyTarget = false) {
+function* searchDirectedFormationCandidates(state, { actor, target, domain, elevated = false }, move, friendlyTarget = false) {
   const models = activeModels(actor);
   const leader = models.find(model => model.id === move.leadingModelId);
   if (!leader) fail('SELECTED_SPATIAL_LEADING_MODEL_INVALID', move.leadingModelId);
-  const path = canonicalPath(modelPoint(leader), move.path, domain, 'move');
+  const start = elevated ? { ...modelPoint(leader), elevation: elevation(leader.elevation) } : modelPoint(leader);
+  const path = canonicalPath(start, move.path, domain, 'move');
   const end = path.points.at(-1);
-  if (move.elevationTransitions?.length || path.points.some(step => step.elevation !== 'ground')
+  if ((!elevated && (move.elevationTransitions?.length || path.points.some(step => step.elevation !== 'ground')))
     || models.some(model => !['round', 'rectangle'].includes(model.baseShape)
-      || elevation(model.elevation) !== 'ground')) return;
+      || (!elevated && elevation(model.elevation) !== 'ground'))) return;
   const followers = models.filter(model => model.id !== leader.id);
   if (!followers.length) { yield []; return; }
 
@@ -2833,7 +2837,7 @@ function* searchDirectedFormationCandidates(state, { actor, target, domain }, mo
   const baseBound = friendlyTarget ? Math.max(0, nearest.distanceToUnit - range - OFFICIAL_PHYSICAL_GEOMETRY_TOLERANCE_MILLI_INCHES_V1)
     : enemyBound;
   const field = state.pieces.filter(piece => activePiece(piece) && piece.id !== actor.id);
-  const modelBases = piece => activeModels(piece).filter(model => elevation(model.elevation) === 'ground')
+  const modelBases = piece => activeModels(piece).filter(model => elevated || elevation(model.elevation) === 'ground')
     .map(model => createOfficialModelBaseFootprintV1({ piece, model,
       dataBundle: state.officialModelBaseGeometryDataBundle }));
   const blockers = field.flatMap(modelBases);
@@ -2846,7 +2850,7 @@ function* searchDirectedFormationCandidates(state, { actor, target, domain }, mo
     const rotations = model.baseShape === 'round' ? [model.baseRotationDegrees ?? 0]
       : [...new Set([model.baseRotationDegrees ?? 0, 0, 45, 90, 135])];
     const rows = new Map();
-    const tangents = friendlyTarget && activePiece(target)
+    const tangents = !elevated && friendlyTarget && activePiece(target)
       && activeModels(target).every(row => elevation(row.elevation) === 'ground')
       ? friendlyFormationTangents(state, actor, model, leaderBase, targets, path) : null;
     const circular = friendlyTarget && followers.length === 1
@@ -2869,7 +2873,8 @@ function* searchDirectedFormationCandidates(state, { actor, target, domain }, mo
         || gap < lowerBound || gap > lowerBound + (tangents || circular ? TOLERANCE : 0)
         || lungeDistancesToTarget(footprint, enemies).distanceToUnit < separation) return;
       const key = [candidate.xMilliInches, candidate.yMilliInches, candidate.rotationDegrees].join(',');
-      rows.set(key, { placement: { modelId: model.id, ...candidate }, footprint });
+      const position = elevated ? seekBloodshedSurfacePosition(state, actor, model, candidate) : candidate;
+      rows.set(key, { placement: { modelId: model.id, ...position }, footprint });
     };
     for (const candidate of tangents?.points ?? []) addCandidate(candidate);
     for (const point of circular?.closestPoints ?? []) {
@@ -3059,6 +3064,60 @@ function seekBloodshedDirectLimit(state, actor, model, start, direction, length,
   return { progress: low, pointAt };
 }
 
+function seekBloodshedSurfacePosition(state, actor, model, point) {
+  const { elevation: tier, supportTerrainIds } =
+    deriveOfficialFinalPlacementSurfaceSupportV13(state, modelFootprintAt(state, actor, model, point));
+  return { ...point, elevation: tier, supportTerrainIds, rotationDegrees: model.baseRotationDegrees ?? 0 };
+}
+
+function* seekBloodshedDirectPaths(state, actor, model, point, elevated) {
+  if (!elevated) {
+    yield { path: [point] };
+    return;
+  }
+  const start = { ...modelPoint(model), elevation: elevation(model.elevation) };
+  const finish = seekBloodshedSurfacePosition(state, actor, model, point);
+  const length = distance(start, finish);
+  if (start.elevation === finish.elevation) yield { path: [finish] };
+  if (length <= TOLERANCE) return;
+  const terrain = new Set(state.board.terrain.filter(row => !row.isRemoved && !row.isDestroyed).map(row => row.id));
+  const ports = state.board.specialTerrainAgreement.terrainEntries.filter(row => terrain.has(row.terrainId))
+    .flatMap(row => row.accessPoints).flatMap(port => {
+      const rectangle = terrainRectangle({ id: port.accessPointId, footprint: port.footprint });
+      const interval = segmentRectangleInterval(start, finish, rectangle, 0);
+      return interval ? [{ port, rectangle, ...interval }] : [];
+    });
+  const advance = (TOLERANCE + 1) / length;
+  // Test waypoints on the same ray between successive ports. Native Move
+  // checks the full swept base, ramp connections and every final footprint.
+  function* through(from, progress, points, transitions) {
+    if (points.length + 2 > MAX_CANONICAL_PATH_POINTS) return;
+    for (const { port, rectangle, from: entry, to: exit } of ports) {
+      const nextTier = port.connects.find(tier => tier !== from.elevation);
+      if (exit < progress || !port.connects.includes(from.elevation) || !nextTier
+        || transitions.some(row => row.accessPointId === port.accessPointId)) continue;
+      const nextTransitions = [...transitions, { segmentIndex: points.length, accessPointId: port.accessPointId }];
+      if (nextTier === finish.elevation && segmentIntersectsRectangle(from, finish, rectangle)) {
+        yield { path: [...points, finish], elevationTransitions: nextTransitions };
+      }
+      const earliest = Math.max(entry, progress + advance);
+      for (const next of ports.filter(row => row.port.accessPointId !== port.accessPointId
+        && row.port.connects.includes(nextTier) && row.to > earliest + advance)) {
+        const latest = Math.min(next.to, 1 - advance);
+        for (const ratio of new Set([earliest, (earliest + latest) / 2, latest])) {
+          if (ratio < earliest || ratio > latest) continue;
+          const position = { xMilliInches: Math.round(start.xMilliInches + (finish.xMilliInches - start.xMilliInches) * ratio),
+            yMilliInches: Math.round(start.yMilliInches + (finish.yMilliInches - start.yMilliInches) * ratio),
+            elevation: nextTier, rotationDegrees: model.baseRotationDegrees ?? 0 };
+          if (!segmentIntersectsRectangle(from, position, rectangle)) continue;
+          yield* through(position, ratio, [...points, position], nextTransitions);
+        }
+      }
+    }
+  }
+  yield* through(start, 0, [], []);
+}
+
 function* seekBloodshedDetours(state, actor, model, start, direction, limit, speed, pointAt, certified, includeTerrainCorners) {
   const clearance = groundLungeRoundClearance(state, actor,
     { points: [{ ...start, elevation: 'ground' }, pointAt(limit)] }, speed, includeTerrainCorners);
@@ -3173,7 +3232,12 @@ export function enumerateOfficialSeekBloodshedMovesV2(state, actor, target, last
   const compareLeaders = models.length > 1
     && hasOfficialSlayerCertifiedDirectionsV1(state);
   const useJointObstacleBound = compareLeaders || includeTerrainCorners;
-  if (models.some(model => elevation(model.elevation) !== 'ground')) return [];
+  const elevated = hasOfficialSlayerElevatedDirectionsV1(state) && hasOfficialHighGroundFinalPlacementPolicyV13(state)
+    && ([...models, ...activeModels(target)].some(model => elevation(model.elevation) !== 'ground')
+      || state.board.specialTerrainAgreement.terrainEntries.some(entry => entry.accessPoints.some(port =>
+        port.connects.includes('ground') && models.some(model => pointRectangleDistance(modelPoint(model),
+          terrainRectangle({ id: port.accessPointId, footprint: port.footprint })) <= speed + TOLERANCE))));
+  if (!elevated && models.some(model => elevation(model.elevation) !== 'ground')) return [];
   if (compareLeaders && models.some(model => model.baseShape !== 'round')) return [];
   const entries = models.map(model => {
     const base = createOfficialModelBaseFootprintV1({ piece: actor, model, dataBundle: state.officialModelBaseGeometryDataBundle });
@@ -3181,13 +3245,15 @@ export function enumerateOfficialSeekBloodshedMovesV2(state, actor, target, last
   });
   const minGap = Math.min(...entries.map(row => row.distanceToUnit));
   const leaderBounds = compareLeaders
-    ? entries.map(entry => ({ id: entry.model.id, distance: seekBloodshedLeaderBound(state, actor, entry, targetBases, includeTerrainCorners) }))
+    ? entries.map(entry => ({ id: entry.model.id, distance: elevated ? entry.distanceToUnit - TOLERANCE
+      : seekBloodshedLeaderBound(state, actor, entry, targetBases, includeTerrainCorners) }))
     : [];
   const plans = new Map();
   function checkPath(model, reference, candidate, initialGap, proofDomain = domain) {
-    const move = { leadingModelId: model.id, path: candidate.path };
+    const move = { leadingModelId: model.id, path: candidate.path,
+      ...(candidate.elevationTransitions ? { elevationTransitions: candidate.elevationTransitions } : {}) };
     const packs = models.length > 1
-      ? searchDirectedFormationCandidates(state, { actor, target, domain: proofDomain }, move, true) : [[]];
+      ? searchDirectedFormationCandidates(state, { actor, target, domain: proofDomain, elevated }, move, true) : [[]];
     for (const placements of packs) {
       try {
         const { spatialPlan } = instantiateSpatialGeometry(state, proofDomain, { ...move, placements }, true).action;
@@ -3224,8 +3290,11 @@ export function enumerateOfficialSeekBloodshedMovesV2(state, actor, target, last
         const proofDomain = { ...domain, constraints: { ...domain.constraints,
           maxDistanceMilliInches: lower, speedAllowanceInches: inches(lower) } };
         const finish = contact.pointAt(contact.progress);
-        const straight = checkPath(model, reference, { path: [finish] }, distanceToUnit, proofDomain);
-        const detourBound = !straight && groundLungeRoundLowerBound(state, actor,
+        let straight = false;
+        for (const candidate of seekBloodshedDirectPaths(state, actor, model, finish, elevated)) {
+          if (checkPath(model, reference, candidate, distanceToUnit, proofDomain)) { straight = true; break; }
+        }
+        const detourBound = !straight && !elevated && groundLungeRoundLowerBound(state, actor,
           { points: [{ ...start, elevation: 'ground' }, finish] }, lower, includeTerrainCorners);
         const proof = straight || detourBound && lungeRoundedDetourCandidates(start, finish, direction, detourBound, lower)
           .some(path => checkPath(model, reference, { path: path.map(row => ({
@@ -3235,8 +3304,14 @@ export function enumerateOfficialSeekBloodshedMovesV2(state, actor, target, last
       }
       const { progress, pointAt } = seekBloodshedDirectLimit(state, actor, model, start, direction, length, targetBases, speed);
       if (progress <= 0) continue;
-      const direct = checkPath(model, reference, { path: [pointAt(progress)], length: progress, detour: false }, distanceToUnit);
-      if (direct || (models.length !== 1 && !compareLeaders)) continue;
+      let direct = false;
+      for (const candidate of seekBloodshedDirectPaths(state, actor, model, pointAt(progress), elevated)) {
+        if (checkPath(model, reference, { ...candidate, length: progress, detour: false }, distanceToUnit)) {
+          direct = true;
+          break;
+        }
+      }
+      if (direct || elevated || (models.length !== 1 && !compareLeaders)) continue;
       let acceptedProgress = 0;
       for (const candidate of seekBloodshedDetours(state, actor, model, start, direction, progress, speed, pointAt,
         useJointObstacleBound, includeTerrainCorners)) {

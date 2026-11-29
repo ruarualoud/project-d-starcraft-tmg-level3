@@ -11,11 +11,15 @@ export const OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY = 'official_slayer_dire
 export const OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY = 'official_slayer_directed_actions_v4';
 export const OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY = 'official_slayer_directed_actions_v5';
 export const OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY = 'official_slayer_directed_actions_v6';
+export const OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY = 'official_slayer_directed_actions_v7';
+export const hasOfficialSlayerElevatedDirectionsV1 = state =>
+  state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY;
 export const hasOfficialSlayerCompoundTerrainV1 = state =>
-  state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY;
-export const hasOfficialSlayerFormationTerrainV1 = state => [
-  OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY, OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY,
-].includes(state.officialSlayerDirectedActionsPolicy);
+  state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
+  || hasOfficialSlayerElevatedDirectionsV1(state);
+export const hasOfficialSlayerFormationTerrainV1 = state =>
+  state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
+  || hasOfficialSlayerCompoundTerrainV1(state);
 export const hasOfficialSlayerTerrainDirectionsV1 = state =>
   state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
   || hasOfficialSlayerFormationTerrainV1(state);

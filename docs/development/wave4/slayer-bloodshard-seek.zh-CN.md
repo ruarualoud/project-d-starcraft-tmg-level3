@@ -66,3 +66,11 @@ Warp Prism Phase 的双模型房给出 2.154 英寸的随队距敌下界，实�
 原生 MOVE／PLACE 的地形判定继续由规则器执行。原生双模型 Blink 从地面实际落上高台，规则器拒绝坐标相同、错误声明为地面的提案。旧 Web 表单漏交高度和支撑地形，第一个模型的预览被拒，在该房尚无签名动作时更换工程 Web 包复验。原生重定位的位置字段现在接收高度、支撑地形和模型朝向。
 
 390 px 席位通过表单提交两个高台落点。两名模型分别保留 `high` 与地形支撑 ID，随后两席各自恢复并重放，回执共一签。工程包使用本地 Expo 离线导出，位于 `build/wave4-web/slayer-elevated/web-bundle-v1`。运行时验证范围为已验场景。Seek 跨高程路径仍待验。[原生高台回执](evidence/slayer-placement-elevated.public.json) · [高台 Blink 双席回执](evidence/slayer-placement-elevated-web.public.json)
+
+### v23 Seek Bloodshed 跨高程
+
+`--slayer-elevated-abilities` 为实际带 Slayer 的新工程房绑定 3.282.0 和 `official_slayer_directed_actions_v7`。在可直达的棋位，Seek 沿朝向轴使用棋盘已登记的通行口，并由原生 Move 校验完整扫掠、限速、落点和队形。随队模型的高程和支撑按各自底座求值。已有房间继续使用封存策略。跨高程且需要绕障时仍需证明最短合法路线。
+
+五间原生房分别实签上台、下台、两段通行口、双模型上台，以及穿过高台后回到地面。每房由 Goliath 实射造成友军 Supply 损失，支付 1 PE，移动后保留普通阶段行动权。五房共 20 签并独立冷重放，对照移去通行口后拒绝该路线。复用供给损失反应、原生 Move、高地支撑与圆底队形消费者，新增规则原子 0。[原生回执](evidence/slayer-seek-v7.public.json)
+
+新配置在双方各实际花满 2000 分的 Web 原房完成 Builder 导表、建房与双席恢复。服务默认切回 v19 后，两席仍读取原房冻结的 v23 策略和同一个棋面哈希。[发布选择和双席恢复](evidence/pvp-slayer-elevated-full-budget-standard-release-selection-web.public.json)
