@@ -62,12 +62,15 @@ function roster(sideKey,scaleId,mineralBudget,faction,cards,units){
     tacticalCardRecordKeys:cards.map(card=>'tactical_cards:'+card),units};
 }
 
-export function createWave4PvpRosterCandidates(){
+export function createWave4PvpRosterCandidates({firebatFlamerUpgrade=false}={}){
   return [
     roster('player1','Skirmish',500,'tal_darim',['forge'],[unit('slayer','slayer__stalker_','large'),
       unit('zealot','zealot','small',['My Life for Aiur','Leg Enhancements','We Stand as One'])]),
-    roster('player2','Skirmish',500,'terran_armed_forces',['barracks__reactor_'],[unit('firebat','firebat'),
-      unit('marine','marine','small',['Grenades - Frag']),unit('marauder','marauder')]),
+    roster('player2','Skirmish',500,'terran_armed_forces',['barracks__reactor_'],[
+      ...(firebatFlamerUpgrade
+        ?[unit('firebat','firebat','small',['Need A Light?']),unit('firebat-support','firebat')]
+        :[unit('firebat','firebat'),unit('marine','marine','small',['Grenades - Frag'])]),
+      unit('marauder','marauder')]),
     roster('player1','Standard',2000,'nerazim',['gateway','robotics_support_bay'],
       [unit('reaver','reaver','small',['Solarite Scarab','Phasing Scarab']),unit('zealot','zealot')]),
     roster('player2','Standard',2000,'stukov_s_forces',['infested_barracks','infested_command_center','healing_pathogen'],

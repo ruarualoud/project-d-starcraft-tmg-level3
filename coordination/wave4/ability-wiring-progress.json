@@ -45,6 +45,14 @@
         "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-standard.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-standard.public.json"
       ]
+    },
+    "latestEngineeringOpeningEvidence": {
+      "abilityScope": "scoped_native_abilities_v8",
+      "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json",
+      "signedActionsByScale": {
+        "Skirmish": 5,
+        "Standard": 5
+      }
     }
   },
   "sourceHeldDefinitions": [

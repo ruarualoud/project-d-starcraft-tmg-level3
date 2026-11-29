@@ -82,3 +82,5 @@ v6 终局在独立重启的工程服务再次由桌面和 390 px 席位核对。
 v7 两间工程房均在原五签开局后继续实战并完成第五轮计分。500 分房 147 签，1–1。第 60 签完成 Bloodshard Blink 标记，第 72 签用 Particle Disruptors 攻击标记目标，第 137 签在真实友军 Supply 损失后完成 Seek Bloodshed。2000 分房 137 签，玩家二以 2–1 获胜。Reaver 实际召唤三种 Scarab。第 64 签成功冲锋触发 Explosive Charge，第 68 签结算 Solarite Blast 并移除攻击者。第 125 签结束敌军激活触发 Proximity Detonation，第 129 签结算 Phase Blast 并移除攻击者。[500 分整局](evidence/pvp-engineering-web-compound-terrain-match-skirmish.public.json) · [2000 分整局](evidence/pvp-engineering-web-compound-terrain-match-standard.public.json)
 
 另从新启动的服务加载新版 Web 包。桌面与 390 px 两席各自重新入场，两个房间的终局状态、动作数与攻击记录均与原回执一致，新增签名 0。39 条来源继续隔离。[500 分冷重放](evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json) · [2000 分冷重放](evidence/pvp-engineering-web-compound-terrain-terminal-replay-standard.public.json)
+
+工程大厅使用 `--firebat-abilities` 创建 v8。建房时从同一份候选清单绑定 Fire it Up、Need A Light? 和 Stimpack，同时校验房间选用的定义未落入 39 条来源隔离。500 分 Terran 军表用一队购买 Need A Light? 的 Firebat、一队未升级的 Firebat 和 Marauder，精确花费 500。两种分值均通过桌面与 390 px 双席导表、部署、恢复及开局重放，各五签。2000 分房核对 Stukov 的 Goliath 转换。Firebat 模板 190 × 60 mm 仅用于工程房。v8 整局与终局重放正在验收。[v8 双席开局回执](evidence/pvp-engineering-web-firebat.public.json)

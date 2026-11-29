@@ -3,7 +3,7 @@ import {prepareOfficialCurrentProductFirstRoundV1} from '../../packages/product-
 import {createOfficialReleaseRosterStateV2} from '../../packages/product-composition/official-release-roster-state-v2.mjs';
 import {OFFICIAL_PHYSICAL_GAP_TRANSIT_POLICY_V13} from '../../packages/rule-atoms/official-movement-clearance-contract-v13.mjs';
 import {OFFICIAL_PROXY_PYLON_DEFINITION_ID} from '../../packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs';
-import {OFFICIAL_FIREBAT_STIMPACK_ID} from '../../packages/source-data/official-firebat-source-v1.mjs';
+import {OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS,OFFICIAL_FIREBAT_STIMPACK_ID} from '../../packages/source-data/official-firebat-source-v1.mjs';
 import {OFFICIAL_REAVER_SUMMON_IDS} from '../../packages/source-data/official-reaver-summon-source-v1.mjs';
 import {OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS} from '../../packages/source-data/official-holo-round-end-source-v1.mjs';
 import {createOfficialMissionSupplyProfileV2} from '../../packages/source-data/official-mission-supply-profile-v2.mjs';
@@ -19,9 +19,10 @@ export const WAVE4_CERTIFIED_ABILITY_SCOPE='scoped_native_abilities_v4';
 export const WAVE4_TERRAIN_ABILITY_SCOPE='scoped_native_abilities_v5';
 export const WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE='scoped_native_abilities_v6';
 export const WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE='scoped_native_abilities_v7';
+export const WAVE4_FIREBAT_ABILITY_SCOPE='scoped_native_abilities_v8';
 export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
-  WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,
+  WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,
 ].includes(scope);
 const scarabTriggerIds=['scarab','solarite_scarab','phasing_scarab'].flatMap(name=>
   ['proximity-detonation','explosive-charge'].map(trigger=>'unit:'+name+'/'+trigger+'-assault-phase@1'));
@@ -34,12 +35,14 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const directed=hasWave4DirectedAbilityScope(abilityScope);
   assert.ok(abilityScope===undefined||abilityScope===WAVE4_VERIFIED_ABILITY_SCOPE||directed);
   const expanded=Boolean(abilityScope);
-  const slayerPolicy=abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
+  const flamer=abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
+  const slayerPolicy=flamer||abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
     :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
     :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
     :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
   const characteristicDefinitionIds=skirmish?['unit:slayer__stalker_/squadron-any-phase@1',OFFICIAL_FIREBAT_STIMPACK_ID]
     :['unit:reaver/large-any-phase@1','unit:reaver/indomitable-assault-phase@1'];
+  if(flamer&&!skirmish)characteristicDefinitionIds.push(OFFICIAL_FIREBAT_STIMPACK_ID);
   if(expanded)characteristicDefinitionIds.push(...(skirmish?[OFFICIAL_BLOODSHARD_BLINK_ID]:scarabTriggerIds));
   const sets=skirmish?{
     unitLifecycleDefinitionIds:[OFFICIAL_PROXY_PYLON_DEFINITION_ID],structureDefinitionIds:['unit:tal_darim_pylon/structure-any-phase@1'],
@@ -47,7 +50,12 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     ...(expanded?{reactionDefinitionIds:[OFFICIAL_SEEK_BLOODSHED_ID]}:{}),
   }:expanded?{unitLifecycleDefinitionIds:OFFICIAL_REAVER_SUMMON_IDS,unitRoundEndDefinitionIds:OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS}:{};
   const dependencies=expanded&&!skirmish?['unit:reaver/limited-artificial-intelligence-any-phase@1',...scarabWeaponIds]:[];
-  const sourceDefinitionIds=[...characteristicDefinitionIds,...Object.values(sets).flat(),...dependencies];
+  const sourceDefinitionIds=[...characteristicDefinitionIds,...Object.values(sets).flat(),...dependencies,
+    ...(flamer?OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS:[])];
+  if(flamer){
+    const holds=new Set(inputs.inventory.definitions.filter(row=>row.sourceHolds.length).map(row=>row.definitionId));
+    assert.ok(sourceDefinitionIds.every(id=>!holds.has(id)),'WAVE4_SCOPED_TABLE_SOURCE_HELD');
+  }
   const scoped=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds,characteristicDefinitionIds,...sets,
     candidatesBySide:Object.fromEntries(candidates.map(candidate=>[candidate.sideKey,candidate])),
     includeMelee:true,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true});
@@ -65,8 +73,10 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   return {state,sourceDefinitionIds,characteristicRuntimeDefinitionIds:characteristicDefinitionIds,roundControl:true,
     roundDefinitionIds:sourceDefinitionIds,runtimeOptions:{includeRanged:true,includeMelee:true,includeArmourChoices:true,
       includePrecisionChoices:true,includeReleasePhaseControl:true,
+      ...(flamer?{includeFirebatFlamerAttack:true,includeFirebatFlamerFight:true}:{}),
       ...(directed&&!skirmish?{includeScarabLinkedDefender:true}:{})},
     scenario:{kind:'wave4_pvp_scoped_factory_opening',scale:opening.engagementScale,
+      ...(flamer?{firebatTemplateEngineeringMillimetres:[190,60]}:{}),
       ...(expanded?{abilityScope}:{}),fullMatchAdmission:false}};
 }
 

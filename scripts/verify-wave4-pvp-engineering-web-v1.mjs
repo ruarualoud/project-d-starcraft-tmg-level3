@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
-import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE} from './support/wave4-pvp-scoped-table-v1.mjs';
+import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE} from './support/wave4-pvp-scoped-table-v1.mjs';
 import {wave4AbilityIntent,wave4SourceDomain as sourceDomain} from './support/wave4-pvp-ability-witness-v1.mjs';
 import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 import {createOfficialSelectedRosterSpatialActionRuntimeV1,instantiateOfficialSelectedRosterSpatialActionV1}
@@ -43,7 +43,8 @@ const browser=combatCheckpoint?null:await chromium.launch({
 });
 const abilityScope=originalRooms?undefined:service.newRoomAbilityScope;
 const directedAbilities=hasWave4DirectedAbilityScope(abilityScope);
-const evidenceBase='pvp-engineering-web'+(abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
+const flamer=abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
+const evidenceBase='pvp-engineering-web'+(flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
   :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?'-formation-terrain'
   :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?'-terrain'
   :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
@@ -51,7 +52,7 @@ const evidenceBase='pvp-engineering-web'+(abilityScope===WAVE4_COMPOUND_TERRAIN_
 const evidenceDirectory=path.join(root,'docs/development/wave4/evidence');
 const openingEvidence=path.join(evidenceDirectory,evidenceBase+'.public.json');
 const roundEvidence=path.join(evidenceDirectory,evidenceBase+'-round.public.json');
-const candidates=createWave4PvpRosterCandidates();
+const candidates=createWave4PvpRosterCandidates({firebatFlamerUpgrade:flamer});
 const domainButton=(page,domain)=>page.getByTestId('native-domain-'+domain.domainId);
 
 async function verifyManualBuilder(page,setup){
@@ -534,7 +535,7 @@ try{
         const submitted=page.waitForResponse(row=>row.url().endsWith('/submit')&&row.request().method()==='POST',{timeout:240000});
         await page.getByTestId('lineup-submit').click();
         const response=await submitted,body=await response.json();
-        assert.equal(response.ok()&&body.ok,true,body.reason);
+        assert.equal(response.ok()&&body.ok,true,body.reason||body.error);
       }
       console.log(JSON.stringify({scale:setup.scale,stage:'both_browser_rosters_submitted'}));
       await head.getByTestId('lineup-refresh').click();
@@ -578,6 +579,19 @@ try{
       const final=await current(id);
       const lineupSource=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'lineup-source.json'),'utf8'));
       assert.equal(lineupSource.abilityScope,service.newRoomAbilityScope);
+      if(flamer){
+        const runtime=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'runtime.json'),'utf8'));
+        const actions=runtime.executorManifest.flatMap(executor=>executor.actionTypes);
+        assert.ok(actions.includes('firebat_flamer_attack')&&actions.includes('firebat_flamer_fight'));
+        if(setup.scale==='Skirmish'){
+          const state=final.envelope.state;
+          const firebats=state.pieces.filter(row=>row.sideKey==='player2'&&row.officialUnitRecordKey==='army_units:firebat');
+          assert.equal(firebats.length,2);
+          assert.deepEqual(firebats.find(row=>row.isOnField).selectedUpgradeNames,['Need A Light?']);
+          assert.deepEqual(firebats.find(row=>row.isInReserves).selectedUpgradeNames,[]);
+          assert.equal(state.armyCompositionUpgradeAuditsBySide.player2.armyResourceBudgetResult.mineralSpent,500);
+        }
+      }
       const imported=final.envelope.state.pieces.find(row=>row.sideKey==='player2'
         &&row.officialUnitRecordKey==='army_units:goliath');
       if(setup.scale==='Standard'){
@@ -597,6 +611,7 @@ try{
       }
       results.push({scale:setup.scale,mineralBudget:setup.minerals,roomId:id,deployments,actions,signedActions:final.stateRevision,
         stateHash:final.envelope.stateHash,nativePreviewReadOnly:true,twoWebSeatsVerified:true,localBuilderImports:2,
+        ...(flamer?{firebatFlamerRuntimeBound:true,firebatUpgradeVerified:setup.scale==='Skirmish'}:{}),
         ...(imported?{stukovImportedGoliathConversion:true}:{}),
         mapReentryVerified:true,fullMatchAdmission:false});
       console.log(JSON.stringify(results.at(-1)));
