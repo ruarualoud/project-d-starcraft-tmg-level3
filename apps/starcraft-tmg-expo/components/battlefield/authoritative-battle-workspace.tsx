@@ -645,6 +645,14 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     return `${sideKey === "player1" ? "P1" : "P2"} ${actionText(budget.mineralSpent)} Minerals / ${actionText(budget.vespeneSpent)} Vespene`;
   };
   const viewer = projection.viewer || {};
+  const publicPaymentCards = Object.values(productState.publicRosterDisclosureBySide || {})
+    .flatMap((roster: any) => Array.isArray(roster?.publicCards) ? roster.publicCards : []);
+  const ownPaymentCards = productState.cardResources?.[viewer.seatKey];
+  const paymentCardNames = [...publicPaymentCards, ...(Array.isArray(ownPaymentCards) ? ownPaymentCards : [])]
+    .flatMap(card => {
+      const id = card?.cardInstanceId ?? card?.id;
+      return typeof id === "string" && typeof card?.cardName === "string" && card.cardName ? [[id, card.cardName]] : [];
+    });
   const capabilities = new Set<string>(
     Array.isArray(viewer.capabilities) ? viewer.capabilities.map(String) : [],
   );
@@ -1761,7 +1769,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                       names={Object.fromEntries([...scene.models.flatMap(model =>
                         [[model.id, model.label || model.id], [model.pieceId, unitNames[model.pieceId] || model.pieceId]]),
                         ...scene.tokens.flatMap(token => token.sourceTokenId
-                          ? [[token.sourceTokenId, token.label + " (" + token.xMilliInches / 1000 + ", " + token.yMilliInches / 1000 + ")"]] : [])])}
+                          ? [[token.sourceTokenId, token.label + " (" + token.xMilliInches / 1000 + ", " + token.yMilliInches / 1000 + ")"]] : []),
+                        ...paymentCardNames])}
                       disabled={!canPreview || Boolean(visiblePreview)}
                       onPickPoint={callback => { nativePointPicker.current = callback;
                         setNotice(zh ? '请在战桌上点选位置。' : 'Choose a position on the table.'); }}

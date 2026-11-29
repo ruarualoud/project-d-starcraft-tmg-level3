@@ -30,6 +30,8 @@ Plague 初始选择不提前取未来骰。费用与祭献模型由 Native 参�
 
 功能浏览使用 V6 导出。之后仅加 JSDoc 修正表单 API 类型；V7 重新导出成功，并对原两房、四席做[最新包只读重入](evidence/consume-latest-bundle-reentry.public.json)，保留原 17 次动作、零新动作。两份 bundle 字节不同，分别记录于[构建来源](evidence/consume-web-build.public.json)。[类型检查差分](evidence/consume-typecheck.public.json)修复 7 项相关错误、无新增错误；全应用仍有 37 项既存其他模块错误，不能声称全应用 typecheck 通过。
 
+最新 Web 表单用公开军表和当前席位的卡牌投影显示支付卡名。390 px 实测 Plague 显示 Defiler Mound，Dark Swarm 完全由 Consume 支付时显示「无需支付 / 空选择」。两份实际 Preview 请求的实例 ID 数组与原生域一致。两房共 16 签完成结算并通过双席恢复和重放，表单内容宽 298 px，无横向溢出。[支付卡名 Web 回执](evidence/consume-payment-labels-web.public.json)
+
 付款卡目前显示只读卡 ID；公开投影已有卡名，列入 W4-03 可读名称补齐，不属于缺失规则数据。截图：[Plague](evidence/consume-plague-producer-390.png)、[Dark Swarm](evidence/consume-dark-swarm-producer-390.png)。总收口：[harness](evidence/consume-harness.public.json)。
 
 累计 Detonation 主线为 62 原生用例、1150 签名动作，24 个 Web 房、121 次确认；不含重复 UI 回归和自然结果对照。39 条来源阻断仍隔离；Builder 102/119、完整原子 6/18 均未增加。80 mm 炮塔仍只作工程估算。下一步接 Firebat 与其余新单位，再汇入整版发布、Builder/大厅、媒体及 500/2000 分双席验收。付费模型、K3、AI 对局、复盘和生产发布保持暂停，模型调用 0。

@@ -65,6 +65,8 @@ async function legal(page) {
 }
 async function operate(page,item,choice,parameterized) {
   const before=await current(item);
+  const namedConsumePayment=process.argv.includes('--named-payment-cards')&&choice.definitionId===item.definitionId
+    &&['consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow);
   const title=choice.abilityName||choice.weaponName||(choice.actionType==='move'?'move · Stalker':choice.actionType==='resolve_paid_plague'?'结算瘟疫':choice.actionType);
   const exactCard=parameterized&&choice.domainId?page.getByTestId('native-domain-'+choice.domainId):null;
   if(exactCard&&['consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)){
@@ -179,8 +181,15 @@ async function operate(page,item,choice,parameterized) {
       await form.getByTestId('native-choice-sacrificeModelId-'+index).click();
       const dimensions=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));
       assert.ok(dimensions.scrollWidth<=dimensions.clientWidth+1,'CONSUME_PRODUCER_FORM_HORIZONTAL_OVERFLOW');
+      const paymentCardNames=namedConsumePayment?params.paymentCardInstanceIds.map(id=>
+        before.envelope.state.cardResources[choice.sideKey].find(card=>card.cardInstanceId===id)?.cardName):null;
+      if(paymentCardNames){
+        assert.ok(paymentCardNames.every(Boolean));
+        const label=paymentCardNames.length?paymentCardNames.join(' + '):'无需支付 / 空选择';
+        await form.getByText('支付卡牌：'+label,{exact:true}).waitFor();
+      }
       producerFormChecks.push({kind:item.kind,actionType:choice.actionType,viewportWidth:page.viewportSize().width,...dimensions,
-        nativeCostAndCardConstants:true,modelChoiceFromNativeEnum:true});
+        nativeCostAndCardConstants:true,modelChoiceFromNativeEnum:true,...(paymentCardNames?{paymentCardNames}:{})});
     }
     if(item.flow==='detonation-disengage-initiation'&&choice.actionType==='disengage'){
       const params=item.expectedDisengageParameters;let raw=choice;while(raw.sourceDomain)raw=raw.sourceDomain;
@@ -261,7 +270,12 @@ async function operate(page,item,choice,parameterized) {
     }
     if(!isFireWallSet(item)&&!['slayer-seek','slayer-placement','fire-wall-placement'].includes(item.flow)&&await form.getByText('支付卡牌',{exact:true}).count()){
       const payments=form.getByText('支付卡牌',{exact:true}).locator('..');
-      if(item.flow==='admiral-exchange')await payments.getByRole('button',{name:'player1-tactical-2',exact:true}).click();
+      if(item.flow==='admiral-exchange'){
+        const id='player1-tactical-2';
+        const name=before.envelope.state.cardResources[choice.sideKey].find(card=>card.cardInstanceId===id)?.cardName;
+        const legacyLabel=payments.getByRole('button',{name:id,exact:true});
+        await (name?legacyLabel.or(payments.getByRole('button',{name,exact:true})):legacyLabel).click();
+      }
       else await payments.getByRole('button').first().click();
     }
     if(choice.actionType==='choose_universal_carrier_heal')await form.getByRole('button',{name:item.healTarget,exact:true}).click();
@@ -284,6 +298,8 @@ async function operate(page,item,choice,parameterized) {
     standardMove||spatialEditor?page.getByRole('button',{name:'提交权威 Preview',exact:true}).click():parameterized?page.getByTestId('native-action-form').getByRole('button',{name:'预览此行动',exact:true}).click()
       :choice.actionType==='decline_summoned_move'?page.getByRole('button',{name:'生成 Preview',exact:true}).click()
       :card.getByRole('button',{name:'生成 Preview',exact:true}).click()]);
+  if(namedConsumePayment)assert.deepEqual(response.request().postDataJSON().proposal.parameters.paymentCardInstanceIds,
+    item.expectedConsumeParameters.paymentCardInstanceIds);
   const value=await response.json();assert.equal(value.result.ok,true,JSON.stringify(value));
   assert.equal(value.result.preview.core.confirmationPolicy.requiresExplicitHuman,true);
   assert.equal((await current(item)).envelope.stateHash,before.envelope.stateHash);

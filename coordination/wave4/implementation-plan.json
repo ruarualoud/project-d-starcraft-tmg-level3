@@ -272,14 +272,14 @@
         "T28-W4-02"
       ],
       "exit": "Same release selected by manual Builder/import/export, lobby/room factory, map/mission/player query; new IDs have reviewed media and clear unavailable-source labels.",
-      "usabilityPending": [
-        {
-          "criterion": "Display public payment card names instead of raw immutable IDs; public card projection already contains names",
-          "source": "Consume phone form",
-          "status": "pending"
-        }
-      ],
+      "usabilityPending": [],
       "usabilityVerified": [
+        {
+          "criterion": "Visible payment card names and explicit empty payment in the 390px Consume form, with exact Native IDs in signed submissions",
+          "evidenceRefs": [
+            "docs/development/wave4/evidence/consume-payment-labels-web.public.json"
+          ]
+        },
         {
           "criterion": "Readable enumerated casualty choices with original hash submission and no 390px form overflow",
           "evidenceRefs": [
