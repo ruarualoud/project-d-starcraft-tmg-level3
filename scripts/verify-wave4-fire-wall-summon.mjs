@@ -3,25 +3,33 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atomicWrite } from './lib/development-context.mjs';
-import { createWave4FireWallSummonScene, loadWave4FireWallSummonInputs } from './support/wave4-fire-wall-summon-room-v1.mjs';
+import { createWave4FireWallSummonScene, loadWave4FireWallSummonInputs,
+  wave4FireWallHoloModes } from './support/wave4-fire-wall-summon-room-v1.mjs';
 import { bindWave4TurretRoom } from './support/wave4-turret-room-v1.mjs';
 import { timingParameters } from './support/wave4-timing-room-v1.mjs';
 import { OFFICIAL_INCINERATOR_GAUNTLETS_ID } from '../packages/source-data/official-firebat-source-v1.mjs';
+import { canOfficialUnitBeAbilityTargetV1 } from '../packages/rule-atoms/official-decoy-rules-v1.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const inputs = await loadWave4FireWallSummonInputs(root);
 const output = await fs.mkdtemp(path.join(root, 'build/wave4-web/firebat/fire-wall-summon-'));
 const selected = process.argv.find(arg => arg.startsWith('--case='))?.slice(7);
-const cases = ['scarab-wall', 'phasing-scarab-wall', 'solarite-scarab-wall', 'solarite-scarab-clear'].filter(id => !selected || selected === id);
+const holo = process.argv.includes('--holo');
+const cases = (holo ? wave4FireWallHoloModes.flatMap(mode => [mode + '-wall', mode + '-clear'])
+  : ['scarab-wall', 'phasing-scarab-wall', 'solarite-scarab-wall', 'solarite-scarab-clear'])
+  .filter(id => !selected || selected === id);
 assert.ok(cases.length);
 const wallThreat = action => action && (action.fireWallThreat || wallThreat(action.sourceAction));
+const lifecyclePlan = action => action && (action.unitLifecyclePlan || lifecyclePlan(action.sourceAction));
 const results = [];
 for (const id of cases) {
   const withWall = id.endsWith('-wall');
-  const definitionId = 'unit:reaver/' + id.replace(/-(wall|clear)$/u, '') + '-movement-phase@1';
+  const variant = id.replace(/-(wall|clear)$/u, '');
+  const definitionId = holo ? 'unit:nova_' + variant + '_mode/holo-decoy-movement-phase@1'
+    : 'unit:reaver/' + variant + '-movement-phase@1';
   const roomId = 'wave4-' + id + '-' + path.basename(output);
   const directory = path.join(output, id);
-  const scene = createWave4FireWallSummonScene(inputs);
+  const scene = createWave4FireWallSummonScene(inputs, holo ? { holoMode: variant } : {});
   Object.assign(scene.scenario, { caseId: id });
   const bound = await bindWave4TurretRoom({ inputs, ...scene, directory });
   const native = bound.open();
@@ -52,20 +60,39 @@ for (const id of cases) {
     const before = await load(), state = before.envelope.state;
     const domains = menu(before).parameterDomains;
     const summon = domains.find(row => row.definitionId === definitionId && row.pieceId === 'parent');
-    assert.ok(summon, 'REAVER_SUMMON_DOMAIN_MISSING:' + definitionId);
-    const offered = summon.constraints.summonPlacement;
-    assert.equal(offered.modelIds.length, 1);
-    childId = offered.createdPieceId;
-    const [modelId] = offered.modelIds;
-    const intent = (x, y) => ({ activeUnitId: 'parent', paymentCardInstanceIds: [],
-      parentContactModelId: offered.parentContactModelIds[0],
-      placementPlan: { leadingModelId: modelId, placements: [{ modelId,
-        xMilliInches: x, yMilliInches: y, rotationDegrees: 0 }] } });
-    const quotedClear = bound.runtime.instantiate(state, summon, intent(12000, 15938)).action;
+    assert.ok(summon, 'SUMMON_DOMAIN_MISSING:' + definitionId);
+    const parentBefore = state.pieces.find(piece => piece.id === 'parent');
+    let clear, throughWall;
+    if (holo) {
+      const profile = state.officialModelBaseGeometryDataBundle.profiles.find(row => row.recordKey === 'army_units:holo_decoy');
+      const [parentModel] = parentBefore.models;
+      const x = Math.round(parentModel.xInches * 1000);
+      const y = Math.round(parentModel.yInches * 1000);
+      const contact = Math.round((parentModel.baseWidthInches * 1000 + profile.baseWidthMilliInches) / 2);
+      const paymentCardInstanceIds = summon.parameterSchema.paymentCardInstanceIds.enum.find(ids => ids.length === 1);
+      assert.ok(paymentCardInstanceIds);
+      const intent = xMilliInches => ({ activeUnitId: 'parent', paymentCardInstanceIds, coordinate: { xMilliInches, yMilliInches: y } });
+      clear = intent(x - contact);
+      throughWall = intent(x + contact);
+    } else {
+      const offered = summon.constraints.summonPlacement;
+      assert.equal(offered.modelIds.length, 1);
+      const [modelId] = offered.modelIds;
+      const intent = (x, y) => ({ activeUnitId: 'parent', paymentCardInstanceIds: [],
+        parentContactModelId: offered.parentContactModelIds[0],
+        placementPlan: { leadingModelId: modelId, placements: [{ modelId,
+          xMilliInches: x, yMilliInches: y, rotationDegrees: 0 }] } });
+      clear = intent(12000, 15938);
+      throughWall = intent(15938, 12000);
+    }
+    const quotedClear = bound.runtime.instantiate(state, summon, clear).action;
     assert.equal(Boolean(wallThreat(quotedClear)), false);
-    const params = withWall ? intent(15938, 12000) : intent(12000, 15938);
+    const params = withWall ? throughWall : clear;
     const quote = bound.runtime.instantiate(state, summon, params).action;
     const threat = wallThreat(quote);
+    const placement = lifecyclePlan(quote).canonicalParameters;
+    childId = placement.createdPieceId;
+    const modelId = placement.placementPlan.leadingModelId;
     assert.equal(Boolean(threat), withWall);
     if (withWall) {
       assert.equal(threat.leadingPathSegment, null);
@@ -73,7 +100,6 @@ for (const id of cases) {
       assert.deepEqual(threat.endpointModelIds, [modelId]);
     }
     assert.ok(!state.pieces.some(piece => piece.id === childId));
-    const reaverBefore = state.pieces.find(piece => piece.id === 'parent');
     await apply(summon, params);
     const held = await load(), waiting = held.envelope.state;
     boundaryRevision = held.stateRevision;
@@ -84,6 +110,7 @@ for (const id of cases) {
       assert.deepEqual(waiting.pendingOfficialAutomaticHits.automaticHits.targetUnitIds, [childId]);
       assert.ok(child(waiting) && !child(waiting).isOnField && !child(waiting).isInReserves);
       assert.ok(child(waiting).models.every(model => !model.isOnField && model.xInches === undefined && model.yInches === undefined));
+      if (holo) assert.equal(canOfficialUnitBeAbilityTargetV1(waiting, child(waiting)), false);
       assert.equal(waiting.pendingOfficialSummonedAction, undefined);
       assert.deepEqual(waiting.officialRoundSupplyState.onTableSupplyBySide, state.officialRoundSupplyState.onTableSupplyBySide);
       assert.deepEqual(waiting.officialRoundSupplyState.reserveSupplyBySide, state.officialRoundSupplyState.reserveSupplyBySide);
@@ -104,7 +131,7 @@ for (const id of cases) {
     destroyed = unit.isDestroyed;
     assert.equal(settled.pendingOfficialFireWallMovement, undefined);
     assert.equal(settled.pendingOfficialAutomaticHits, undefined);
-    assert.deepEqual(settled.pieces.find(piece => piece.id === 'parent').models, reaverBefore.models);
+    assert.deepEqual(settled.pieces.find(piece => piece.id === 'parent').models, parentBefore.models);
     assert.equal(settled.selectedRosterActivationWindow.pieceId, 'parent');
     assert.equal(settled.unitLifecycleUseHistory.filter(row => row.pieceId === 'parent' && row.definitionId === definitionId).length, 1);
     assert.ok(!menu(head).parameterDomains.some(row => row.definitionId === definitionId && row.pieceId === 'parent'));
@@ -116,6 +143,7 @@ for (const id of cases) {
     } else {
       assert.ok(unit.isSummoned && unit.isOnField && !unit.isInReserves);
       assert.equal(unit.summonParentPieceId, 'parent');
+      if (holo) assert.equal(canOfficialUnitBeAbilityTargetV1(settled, unit), false);
       if (withWall) {
         const damage = settled.log.flatMap(row => row.events || [])
           .findLast(row => row.type === 'automatic_hits_damage' && row.targetId === childId);
@@ -153,17 +181,28 @@ for (const id of cases) {
       assert.equal(events[damage].targetId, childId);
       assert.equal(events[damage].sideKey, 'player1');
       assert.equal(events[damage].stages.armourRolls.length, 5);
-      assert.equal(events[damage].stages.evadeEligible, true);
-      assert.ok(Number.isInteger(events[damage].stages.evadeThreshold));
+      if (!holo) {
+        assert.equal(events[damage].stages.evadeEligible, true);
+        assert.ok(Number.isInteger(events[damage].stages.evadeThreshold));
+      }
       assert.ok(destroyed ? deployed === -1 && offered === -1 : deployed > damage && offered > deployed);
     } else assert.ok(trigger === -1 && damage === -1 && deployed >= 0 && offered > deployed);
+    if (holo) {
+      const payments = events.filter(row => row.type === 'ability_resource_paid'
+        && row.exhaustedCardInstanceIds.includes('faction:player2'));
+      assert.equal(payments.length, 1);
+      assert.equal(payments[0].resourceType, 'CP');
+      assert.equal(payments[0].resourceCost, 1);
+      if (withWall) assert.ok(events.indexOf(payments[0]) < trigger);
+    }
     if (destroyed) assert.ok(events.some(row => row.type === 'summoned_unit_destroyed_before_deployment' && row.pieceId === childId));
     const replay = cold.engine.replay({ initialEnvelope: saved.initialEnvelope, journal });
     assert.ok(replay.ok);
     assert.deepEqual(replay.envelope, head.envelope);
     const proof = { id, definitionId, roomId, directoryRef: path.relative(root, directory), boundaryRevision, childId,
-      signedActions: journal.length, withWall, ...(withWall ? { actualDamage: events[damage].stages.totalDamage,
-        nimbleEvadeThreshold: events[damage].stages.evadeThreshold, evadeDice: events[damage].stages.evadeRolls.length } : {}),
+      signedActions: journal.length, withWall, ...(withWall ? { actualDamage: events[damage].stages.totalDamage } : {}),
+      ...(withWall && !holo ? { nimbleEvadeThreshold: events[damage].stages.evadeThreshold, evadeDice: events[damage].stages.evadeRolls.length } : {}),
+      ...(holo ? { decoyAbilityTargetRestrictionVerified: true, cpPayments: 1 } : {}),
       destroyedBeforeDeployment: destroyed, placedAndMoved: !destroyed, ...(childX === undefined ? {} : { childX }),
       offBoardOutsideReservesWhileDamaged: withWall, parentActivationRetained: true, coldReplay: true,
       stateHash: head.envelope.stateHash };
@@ -172,7 +211,9 @@ for (const id of cases) {
   } finally { cold.close(); }
 }
 const proof = { schema: 'starcraft_tmg_wave4_fire_wall_summon_v1', status: 'passed_scoped',
+  ...(holo ? { holoDecoy: true } : {}),
   definitionId: OFFICIAL_INCINERATOR_GAUNTLETS_ID, results, sourceHeldDefinitions: 39,
   fullAtomAdmission: false, fullMatchAdmission: false, modelCalls: 0 };
 await atomicWrite(selected ? path.join(output, 'result.public.json')
-  : path.join(root, 'docs/development/wave4/evidence/fire-wall-summon.public.json'), JSON.stringify(proof, null, 2) + '\n');
+  : path.join(root, 'docs/development/wave4/evidence/fire-wall-' + (holo ? 'holo-decoy' : 'summon') + '.public.json'),
+JSON.stringify(proof, null, 2) + '\n');

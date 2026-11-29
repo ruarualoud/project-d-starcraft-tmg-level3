@@ -7,6 +7,7 @@ import { openWave3EngineeringStoreV1 } from './support/wave3-room-boundary-fixtu
 import { atomicWrite } from './lib/development-context.mjs';
 import {inspectOfficialMultiModelCasualtySelectionV1} from '../packages/rule-atoms/official-multi-model-casualty-resolution-kernel-v1.mjs';
 import {resolveOfficialEffectiveCombatProfileV1} from '../packages/product-composition/official-characteristic-status-family-adapter-v1.mjs';
+import {canOfficialUnitBeAbilityTargetV1} from '../packages/rule-atoms/official-decoy-rules-v1.mjs';
 import {fillWave4NativeFormUiV1} from './support/wave4-native-form-ui-v1.mjs';
 import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 
@@ -542,7 +543,15 @@ try {
         assert.ok(trigger>=0&&damage>trigger);
         assert.equal(events[trigger].summonDefinitionId,item.placementDefinitionId);
         assert.equal(events[damage].stages.armourRolls.length,5);
-        assert.equal(events[damage].stages.evadeEligible,true);
+        if(item.holoDecoy){
+          const payments=events.filter(event=>event.type==='ability_resource_paid'
+            &&event.exhaustedCardInstanceIds.includes('faction:player2'));
+          assert.equal(payments.length,1);
+          assert.equal(payments[0].resourceType,'CP');
+          assert.equal(payments[0].resourceCost,1);
+          assert.ok(events.indexOf(payments[0])<trigger);
+          assert.equal(canOfficialUnitBeAbilityTargetV1(state,child),false);
+        }else assert.equal(events[damage].stages.evadeEligible,true);
         assert.ok(!child.isInReserves&&!state.pendingOfficialFireWallMovement&&!state.pendingOfficialSummonedAction);
         assert.equal(state.selectedRosterActivationWindow.pieceId,item.fireWallMovingUnitId);
         if(child.isDestroyed){
@@ -1006,7 +1015,8 @@ try {
         ...(isFireWallCloseRanks(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           damageBeforeMovementAndFight:true,actualFightResolved:true}:{}),
         ...(isFireWallSummon(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
-          placementDefinitionId:item.placementDefinitionId,offBoardSummonDamageVerified:true,nimbleEvadeVerified:true,parentActivationRetained:true,
+          placementDefinitionId:item.placementDefinitionId,offBoardSummonDamageVerified:true,parentActivationRetained:true,
+          ...(item.holoDecoy?{decoyAbilityTargetRestrictionVerified:true,cpPayments:1}:{nimbleEvadeVerified:true}),
           destroyedBeforeDeployment:final.envelope.state.pieces.find(piece=>piece.id===item.expectedChildId).isDestroyed}:{}),
         ...(isFireWallSpecialSet(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           placementDefinitionId:item.placementDefinitionId,paidWith:item.specialSetPayment,paymentCount:1,

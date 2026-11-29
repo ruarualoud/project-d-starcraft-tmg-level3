@@ -1,0 +1,166 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-holo-web-kVIKhZ",
+  "results": [
+    {
+      "kind": "fire-wall-summon-assault-wall",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-assault-wall-fire-wall-summon-i49bCp",
+      "sourceStateHash": "e88dde67e2e07a398d29b3d9f9d37bd3525e1db727417405c747e953f9ccb898",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "unit:nova_assault_mode/holo-decoy-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "bf69c605afd73871df331ca5da3cab7a978b5966468b917d7880087779a256b1"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "924e56b3d6a79b38ad96df73f71cea3d1a519b85a17f645d434022a8f9e2490c"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "36af41a64a5d44894fa94e594d41bd2bef99e423a7bcdd15e0f2625f9d0f6b20"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-summon-assault-wall",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "coordinate"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "unit:nova_assault_mode/holo-decoy-movement-phase@1",
+      "offBoardSummonDamageVerified": true,
+      "parentActivationRetained": true,
+      "decoyAbilityTargetRestrictionVerified": true,
+      "cpPayments": 1,
+      "destroyedBeforeDeployment": true
+    },
+    {
+      "kind": "fire-wall-summon-stealth-wall",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-stealth-wall-fire-wall-summon-i49bCp",
+      "sourceStateHash": "5e17f46e0c3af8a98628f0ab02919039aa6a2001e2a64185e23b24b3935bec39",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "unit:nova_stealth_mode/holo-decoy-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "13dc7d9848712ae636d209c209748ad67371a5cac76cbb232542d8eb0cb54c54"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "07c150aec53c44e2c543269742270053169a0e107cc11a382167162364524280"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "370cbb6043bc26c3698303299bc0dac0075c223c2a4ce25021499a2de6c3d19c"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-summon-stealth-wall",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "coordinate"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "unit:nova_stealth_mode/holo-decoy-movement-phase@1",
+      "offBoardSummonDamageVerified": true,
+      "parentActivationRetained": true,
+      "decoyAbilityTargetRestrictionVerified": true,
+      "cpPayments": 1,
+      "destroyedBeforeDeployment": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-summon-assault-wall",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "coordinate"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "fire-wall-summon-stealth-wall",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "coordinate"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 6,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

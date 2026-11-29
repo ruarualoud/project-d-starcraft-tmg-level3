@@ -71,6 +71,7 @@ const specs=specsPath?await read(path.resolve(specsPath)):fireWallGeneratedSetSo
     id:(fireWallSpecialSetSource?'fire-wall-special-set-':'fire-wall-summon-')+proof.id,
     sourceCaseId:proof.id,definitionId:sourceResult.definitionId,placementDefinitionId:proof.definitionId,
     flow:fireWallSpecialSetSource?'fire-wall-special-set':'fire-wall-summon',phoneSide:'player2',
+    ...(sourceResult.holoDecoy ? { holoDecoy: true } : {}),
     expectedChildId:proof.childId,...(fireWallSpecialSetSource?{specialSetPayment:proof.paymentType}:{}),
   })):fireWallSetSource
   ?sourceResult.results.filter(proof=>(proof.placementResumed||fireWallRespawnSource)&&proof.withWall!==false).map(proof=>({

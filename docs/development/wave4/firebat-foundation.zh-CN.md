@@ -128,3 +128,9 @@ Khalai Pylon 的 390 px Web 房新增 3 签。施放前 Firebat 已从已签火�
 Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后继。六间工程房共 40 个签名动作并独立冷重放，含三间无触发对照。前两种来源先核对距敌限制，单次耗卡后由 Tal’darim Pylon、Infested Missile Turret 承伤落位。原生能力锁继续限制 Pylon 的 Overwatch 与炮塔的 Detection，并在下一轮解除。Griffin Support 绑定真实己方锚点，Sabotage Drone 在火墙房阵亡取消落位，无墙对照保留轮末移除标记。[原生回执](evidence/fire-wall-spawn-variants.public.json)
 
 三间 390 px Web 专项房共新增 9 签，两席各自恢复，最终哈希与原生重放一致。新增完整原子 0。仍需覆盖其他召唤、变形与桌面多模型伤亡重排。[双席 Web 回执](evidence/fire-wall-spawn-variants-web.public.json)
+
+## Nova 的 Holo Decoy
+
+两种 Nova 形态的 Holo Decoy 复用已有 SUMMON 接线。火墙通过落点自动触发，结算只作用于这次已付费的生成单位。Decoy 禁止成为能力目标的规则继续由原生消费者执行。两次触墙各支付 1 CP，Holo Decoy 留在场外承伤，阵亡后取消落位。两次绕开火墙的对照均实际落位并可立即移动。四间原生房 26 签并冷重放。[原生签名回执](evidence/fire-wall-holo-decoy.public.json)
+
+两间 390 px Web 专项由 Nova 席实际提交落点和付款，新增 6 签并通过双席恢复与重放。新增完整原子 0。多模型召唤和变形入口仍待接线。[双席 Web 回执](evidence/fire-wall-holo-decoy-web.public.json)

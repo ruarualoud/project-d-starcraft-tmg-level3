@@ -18,6 +18,8 @@ import { OFFICIAL_FAQ_REACTION_POLICY_V13 } from '../../packages/rule-atoms/offi
 import { OFFICIAL_SABOTAGE_DRONE_PHASE_END_DEFINITION_ID }
   from '../../packages/product-composition/official-sabotage-drone-phase-end-v1.mjs';
 
+export const wave4FireWallHoloModes = ['assault', 'stealth'];
+const holoSummonId = mode => 'unit:nova_' + mode + '_mode/holo-decoy-movement-phase@1';
 const directSetHosts = {
   [OFFICIAL_RAVEN_DEPLOY_AUTO_TURRET_DEFINITION_ID]: {
     faction: 'terran_armed_forces', card: 'armory', caster: 'raven', structure: 'auto_turret',
@@ -54,28 +56,33 @@ export async function loadWave4FireWallSummonInputs(root, { spawnVariants = fals
   return loadWave4ReaverInputs(root, { baseInputs, includeScarabGeometry: true, includeTalDarimVariantGeometry: spawnVariants });
 }
 
-export function createWave4FireWallSummonScene(inputs, { specialSetDefinitionId } = {}) {
+export function createWave4FireWallSummonScene(inputs, { specialSetDefinitionId, holoMode } = {}) {
   const template = createWave4TurretRoundScene(inputs).state;
   const host = specialSetDefinitionId && directSetHosts[specialSetDefinitionId];
   if (specialSetDefinitionId && !host) throw Error('WAVE4_FIRE_WALL_TEST_SET_HOST_UNKNOWN');
+  if (holoMode && (host || !wave4FireWallHoloModes.includes(holoMode))) throw Error('WAVE4_FIRE_WALL_TEST_HOLO_MODE_INVALID');
   const characteristicRuntimeDefinitionIds = [OFFICIAL_INCINERATOR_GAUNTLETS_ID,
     ...(host?.characteristic ? [host.characteristic] : []),
-    ...(host ? [] : ['unit:reaver/large-any-phase@1',
+    ...(host || holoMode ? [] : ['unit:reaver/large-any-phase@1',
       ...['scarab', 'solarite_scarab', 'phasing_scarab'].map(id => 'unit:' + id + '/nimble-any-phase@1')])];
   const structureDefinitionIds = host?.structure ? ['unit:' + host.structure + '/structure-any-phase@1'] : [];
   const reactionDefinitionIds = host?.watch ? [host.watch] : [];
-  const unitRoundEndDefinitionIds = host?.roundEnd ? [host.roundEnd] : [];
+  const unitRoundEndDefinitionIds = holoMode
+    ? ['unit:holo_decoy/timed-life-any-phase@1', 'unit:holo_decoy/surprise-any-phase@1']
+    : host?.roundEnd ? [host.roundEnd] : [];
   const weaponDefinitionIds = host?.weapon ? [host.weapon] : [];
-  const lifecycleIds = host ? [specialSetDefinitionId] : OFFICIAL_REAVER_SUMMON_IDS;
+  const lifecycleIds = holoMode ? [holoSummonId(holoMode)] : host ? [specialSetDefinitionId] : OFFICIAL_REAVER_SUMMON_IDS;
   const sourceDefinitionIds = [...characteristicRuntimeDefinitionIds, ...structureDefinitionIds, ...reactionDefinitionIds,
     ...unitRoundEndDefinitionIds, ...weaponDefinitionIds,
     ...(host?.battlefieldModifier ? [host.battlefieldModifier] : []),
     ...(host?.pointDefence ? ['unit:point_defense_drone/point-defense-laser-any-phase@1'] : []),
-    ...(host ? [] : ['unit:reaver/limited-artificial-intelligence-any-phase@1']), ...lifecycleIds];
+    ...(holoMode ? ['unit:holo_decoy/decoy-any-phase@1'] : host ? [] : ['unit:reaver/limited-artificial-intelligence-any-phase@1']),
+    ...lifecycleIds];
   const unit = (unitInstanceId, key, upgrades = []) => ({ unitInstanceId, recordKey: 'army_units:' + key,
     compositionKind: 'small', upgrades: upgrades.map(upgradeName => ({ upgradeName })) });
   const built = createOfficialReleaseRosterStateV2({ context: inputs.context, sourceDefinitionIds,
     characteristicDefinitionIds: characteristicRuntimeDefinitionIds, unitLifecycleDefinitionIds: lifecycleIds,
+    ...(holoMode ? { includeHoloDecoyRules: true } : {}),
     ...(structureDefinitionIds.length ? { structureDefinitionIds } : {}),
     ...(reactionDefinitionIds.length ? { reactionDefinitionIds } : {}),
     ...(unitRoundEndDefinitionIds.length ? { unitRoundEndDefinitionIds } : {}),
@@ -86,9 +93,9 @@ export function createWave4FireWallSummonScene(inputs, { specialSetDefinitionId 
         factionRecordKey: 'tactical_cards:terran_armed_forces', tacticalCardRecordKeys: ['tactical_cards:armory'],
         units: [unit('firebat', 'firebat', ['Incinerator Gauntlets'])] },
       player2: { sideKey: 'player2', scaleId: 'Standard', mineralBudget: 2000,
-        factionRecordKey: 'tactical_cards:' + (host?.faction ?? 'nerazim'), tacticalCardRecordKeys:
-          host ? (host.card ? ['tactical_cards:' + host.card] : []) : ['tactical_cards:gateway'],
-        units: host ? [unit('parent', host.caster)]
+        factionRecordKey: 'tactical_cards:' + (holoMode ? 'nova_covert_ops' : host?.faction ?? 'nerazim'), tacticalCardRecordKeys:
+          holoMode ? [] : host ? (host.card ? ['tactical_cards:' + host.card] : []) : ['tactical_cards:gateway'],
+        units: holoMode ? [unit('parent', 'nova_' + holoMode + '_mode')] : host ? [unit('parent', host.caster)]
           : [unit('parent', 'reaver', ['Solarite Scarab', 'Phasing Scarab']), unit('core', 'zealot')] },
     } });
   const keys = ['round', 'firstPassSideByPhase', 'scores', 'gameOver', 'terminal', 'engagementScale',
@@ -99,7 +106,8 @@ export function createWave4FireWallSummonScene(inputs, { specialSetDefinitionId 
     phase: 'start_of_round', stage: 'mission_start_of_round', activeSideKey: 'player1',
     firstPlayerSideKey: 'player1', phaseFirstActorByRound: {}, log: [] };
   for (const piece of state.pieces) {
-    const [x, y] = { firebat: [host?.distant ? 23.9 : 22, 12], parent: [12, host?.distant ? 22 : 12], core: [10, 22] }[piece.id];
+    const [x, y] = { firebat: [host?.distant ? 23.9 : 22, 12], parent: [holoMode ? 12.8 : 12, host?.distant ? 22 : 12],
+      core: [10, 22] }[piece.id];
     Object.assign(piece, { isOnField: true, isInReserves: false, deploymentStatus: 'deployed', leadingModelId: piece.models[0].id });
     for (const [index, model] of piece.models.entries()) {
       const spacing = model.baseWidthInches + 0.05;
