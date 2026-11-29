@@ -85,3 +85,5 @@ node scripts/verify-wave4-human-confirmation-policy.mjs build/wave4-web/timing-w
 标准房从实际 Builder 军表生成。v18 在原配置上加载 11 个 @2 身份，运行时注册七条掷护甲前、两条掷冲锋后、一条 PLACE 后和一条掷闪避前的反应。闪避消费者同时覆盖普通远程、近战、盖板和 HITS 的各自合法闪避池。程序仍由房间实际单位和卡牌判定触发。新增游戏原子 0。桌面和 390 px 通过导入、建房及双席恢复。服务默认切换 v17 后，原房保留 v18 来源和战桌哈希。实战触发逐项续验。[v18 发布选择](evidence/pvp-timing-release-selection-web.public.json)
 
 v18 原生专项用两套合法 500 分军表和声明棋位。普通 Quad K12 的命中先签，防守席第 8 签耗尽 Forge 使用 Ground Armor，第 10 签以 TOUGH (1) 转换一颗失败护甲骰，使豁免由 2 变 3。第 11 签用原命中骰完成伤害。INSTANT 对照由 Perdition Flamethrower 产生 6 个护甲骰，防守席的 Forge 仍可用。两房分别以 11 与 6 签通过独立只读冷重放。[普通射击](evidence/pvp-timing-native.public.json) · [INSTANT 对照](evidence/pvp-timing-native-instant-control.public.json)
+
+同一个 v18 标准原房进入 Web 战桌。双席分别部署 Slayer 和 Stukov，第 6 签设置工程炮塔，核对出场轮能力锁及 11 条 @2 来源。桌面和手机各自重进，开局签名链与重放一致。[双席开局](evidence/pvp-engineering-web-timing-standard.public.json)

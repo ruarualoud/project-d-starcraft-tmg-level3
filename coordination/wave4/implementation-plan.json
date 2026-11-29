@@ -376,7 +376,8 @@
         "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-skirmish.public.json",
         "docs/development/wave4/evidence/pvp-builder-media-web-v17.public.json",
         "docs/development/wave4/evidence/pvp-battlefield-media-web-v17.public.json",
-        "docs/development/wave4/evidence/pvp-timing-release-selection-web.public.json"
+        "docs/development/wave4/evidence/pvp-timing-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-timing-standard.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -726,6 +727,15 @@
             ]
           }
         }
+      },
+      "timingStandardOpening": {
+        "roomId": "product-wave4-pvp-a650819a-fe94-468b-b4ec-113162eb45a2",
+        "abilityScope": "scoped_native_abilities_v18",
+        "revision": 6,
+        "stateHash": "0a51ae537b8e66e7b40293c3a9537353bce1e1f6e02cccaaa37fff9aa8b1a068",
+        "cardTimingDefinitionCount": 11,
+        "bothSeatsReplayVerified": true,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-timing-standard.public.json"
       }
     },
     {

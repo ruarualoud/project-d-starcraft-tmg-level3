@@ -7,7 +7,7 @@ import {createWave4PvpFullBudgetStandardRosters,createWave4PvpRosterCandidates} 
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {readWave4FullStandardBudgetBySide,wave4PvpEntryWitness,wave4PvpPylonEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
-  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_RESERVE_AURA_ABILITY_SCOPE,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
+  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,hasWave4ReserveAuraScope,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
   WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
   hasWave4FireWallScope,hasWave4StukovCombatScope,hasWave4InfestedTurretScope,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
@@ -74,11 +74,14 @@ const fireWallScope=hasWave4FireWallScope(abilityScope);
 const reaverScope=abilityScope===WAVE4_REAVER_ABILITY_SCOPE;
 const talDarimScope=hasWave4RosterAbilityScope(abilityScope);
 const pylonScope=hasWave4PylonAbilityScope(abilityScope);
-const reserveAuraScope=abilityScope===WAVE4_RESERVE_AURA_ABILITY_SCOPE;
+const reserveAuraScope=hasWave4ReserveAuraScope(abilityScope);
+const timingScope=abilityScope===WAVE4_TIMING_ABILITY_SCOPE;
+const timingDefinitionIds=new Set(timingScope?JSON.parse(await fs.readFile(path.join(root,
+  'content/source-releases/wave4-20261127/abilities/ability-diff.json'),'utf8')).timingReactionDefinitionIds:[]);
 assert.ok(!reuseSiegeLineup||abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE);
 assert.ok(!fullBudgetStandard||reserveAuraScope&&onlyScale==='Standard');
 const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
-const evidenceBase='pvp-engineering-web'+(fullBudgetStandard?'-tal-darim-full-budget':reserveAuraScope?'-tal-darim-reserve-aura':pylonScope?'-tal-darim-pylon':talDarimScope?'-tal-darim':reaverScope?'-reaver':fireWallScope?'-fire-wall':stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
+const evidenceBase='pvp-engineering-web'+(timingScope?(fullBudgetStandard?'-timing-full-budget':'-timing'):fullBudgetStandard?'-tal-darim-full-budget':reserveAuraScope?'-tal-darim-reserve-aura':pylonScope?'-tal-darim-pylon':talDarimScope?'-tal-darim':reaverScope?'-reaver':fireWallScope?'-fire-wall':stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
   :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?'-formation-terrain'
   :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?'-terrain'
   :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
@@ -716,6 +719,10 @@ async function advanceMatch(pages,prior){
       ||(directedAbilities?wave4AbilityIntent(s,domains,enemy,{preferBasicScarab:reaverScope}):null)
       ||(flamer?firebatMatchIntent(s,domains):null);
     let domain=special?.domain, parameters=special?.parameters, finite;
+    if(!domain&&timingScope&&s.pendingOfficialReactionWindow){
+      domain=domains.find(row=>row.actionType==='resolve_reaction_family_ability'
+        &&timingDefinitionIds.has(row.definitionId??sourceDomain(row).definitionId));
+    }
     if(!domain&&detonation&&s.officialBeforeCasualtyContinuations?.at(-1)?.stage==='reaction'){
       domain=domains.find(row=>row.effectKind==='before_casualty_detonation')
         ||domains.find(row=>row.actionType==='pass_reaction_family_window');
@@ -837,6 +844,7 @@ async function combatProgress(prior,head){
   assert.ok(signed.every(row=>row.confirmationProofHash&&row.refereeSignature));
   const abilities=directedAbilities?signed.flatMap(receipt=>receipt.events.filter(event=>
     event.type==='bloodshard_blink_target_marked'||event.seekBloodshedAuthorization||event.type==='scarab_detonation_source_removed'
+    ||(timingScope&&event.type==='reaction_ability_resolved'&&timingDefinitionIds.has(event.definitionId))
     ||(detonation&&event.type==='reaction_ability_resolved'
       && OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1.sourceDefinitionIds.includes(event.definitionId))
     ||(turretScope&&event.type==='reaction_ability_resolved'
@@ -1051,7 +1059,7 @@ try{
       const final=await current(id);
       const lineupSource=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'lineup-source.json'),'utf8'));
       assert.equal(lineupSource.abilityScope,service.newRoomAbilityScope);
-      let stukovNativeDefinitionsBound,reaverNativeDefinitionsBound,talDarimNativeDefinitionsBound;
+      let stukovNativeDefinitionsBound,reaverNativeDefinitionsBound,talDarimNativeDefinitionsBound,timingDefinitionsBound;
       if(flamer){
         const runtime=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'runtime.json'),'utf8'));
         const actions=runtime.executorManifest.flatMap(executor=>executor.actionTypes);
@@ -1065,6 +1073,11 @@ try{
           assert.ok(actions.includes('resolve_unit_lifecycle_ability'));
           assert.ok(state.officialStructureSourceBundle.definitionIds.includes(WAVE4_PVP_TURRET_DEFINITIONS.structure));
           assert.ok(state.officialAttackProfileCatalogueV2.profiles.some(row=>row.weaponName==='Firefly Missiles'));
+          if(timingScope){
+            timingDefinitionsBound=[...timingDefinitionIds];
+            const ids=new Set(state.officialReactionFamilySourceBundle.definitionIds);
+            assert.ok(timingDefinitionsBound.every(id=>ids.has(id)&&bindings.sourceDefinitionIds.includes(id)));
+          }
           if(fireWallScope){
             assert.ok(bindings.sourceDefinitionIds.includes(OFFICIAL_INCINERATOR_GAUNTLETS_ID));
             assert.ok(actions.includes('choose_fire_wall_source')&&hasOfficialFireWallBeforeCasualtyPolicyV1(state));
@@ -1137,6 +1150,7 @@ try{
         ...(stukovScope?{stukovNativeDefinitionsBound}:{}),
         ...(reaverNativeDefinitionsBound?{reaverNativeDefinitionsBound}:{}),
         ...(talDarimNativeDefinitionsBound?{talDarimNativeDefinitionsBound}:{}),
+        ...(timingDefinitionsBound?{timingDefinitionsBound}:{}),
         ...(fireWallScope?{fireWallRuntimeBound:true,...(fireWallPlacement?{fireWallPlacement}:{})}:{}),
         ...(setup.scale==='Standard'?{stukovImportedGoliathConversion:true}:{}),
         ...(fullBudgetStandard?{budgetBySide:readWave4FullStandardBudgetBySide(final.envelope.state)}:{}),
