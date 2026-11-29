@@ -1,0 +1,99 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_combat_v1",
+  "status": "verified_signed_combat_checkpoint",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "directoryRef": "build/wave4-web/roachling-v22-standard-OKejEv",
+  "abilityScope": "scoped_native_abilities_v22",
+  "results": [
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-f4b90cde-ae86-4960-b6e6-de89192967bc",
+      "checkpointRevision": 5,
+      "openingStateHash": "18b767fe1485e26fcc82e2463001b39ffdf34a5b3699cf92c81ce04cbce56206",
+      "revision": 69,
+      "stateHash": "75b8b8ad35fc2c9fb44824f3995d9ed766188429a53b8c4c489bcfcee18993ab",
+      "round": 3,
+      "phase": "movement",
+      "scores": {
+        "player1": 0,
+        "player2": 0
+      },
+      "terminal": false,
+      "signedActions": 64,
+      "actualAttacks": [
+        {
+          "revision": 44,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-4",
+          "weaponName": "Acid Saliva",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 6,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+          "pieceId": "summoned:1:roachling"
+        },
+        {
+          "revision": 7,
+          "type": "model_morphed",
+          "definitionId": "card:cocoon/ravager-morph-any@1",
+          "pieceId": "player2-unit-4",
+          "createdPieceId": "morphed:player2:1:ravager:1"
+        },
+        {
+          "revision": 64,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+          "pieceId": "summoned:3:solarite_scarab"
+        },
+        {
+          "revision": 67,
+          "type": "reaction_ability_resolved",
+          "definitionId": "card:hive/brutal-instinct-any@1",
+          "pieceId": "player2-tactical-4"
+        }
+      ],
+      "firebatActions": [],
+      "firebatSettlements": {
+        "completed": []
+      },
+      "fireWallActions": [],
+      "siegeModeTransforms": [],
+      "siegeSettlements": {
+        "completed": []
+      },
+      "budgetBySide": {
+        "player1": {
+          "mineralSpent": 2000,
+          "mineralUnspent": 0,
+          "vespeneSpent": 180
+        },
+        "player2": {
+          "mineralSpent": 2000,
+          "mineralUnspent": 0,
+          "vespeneSpent": 190
+        }
+      },
+      "fullMatchAdmission": false,
+      "reaverImmediateMove": {
+        "definitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+        "summonRevision": 64,
+        "moveRevision": 65,
+        "finishParentRevision": 66,
+        "childPieceId": "summoned:3:solarite_scarab",
+        "parentPieceId": "player1-unit-1",
+        "summonPhaseLockPreserved": true,
+        "continuationHashVerified": true,
+        "oneSeatAndContinuousHashesVerified": true
+      }
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

@@ -432,6 +432,13 @@
             "morphEnemyKillCredit": 0,
             "evidenceRef": "docs/development/wave4/evidence/pvp-roachling-cocoon-full-budget-standard.public.json"
           },
+          "standardReaverCombatCheckpoint": {
+            "revision": 69,
+            "solariteSummonRevision": 64,
+            "immediateMoveRevision": 65,
+            "finishParentActivationRevision": 66,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-full-budget-combat-standard.public.json"
+          },
           "skirmishMineralSpentBySide": { "player1": 500, "player2": 500 },
           "skirmishRoom": "product-wave4-pvp-2d1c5775-439f-4a08-9a77-2f67470ec6b2",
           "skirmishMissionSupplyRecordKey": "faction_cards:mission_hold_position__skirmish_",
