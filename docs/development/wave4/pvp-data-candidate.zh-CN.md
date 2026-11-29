@@ -91,4 +91,8 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 
 离线构建的桌面 Web 实际展开 Firebat 图像并核对本地字节。390 px Web 实际查看 Infested Marine、Stukov’s Forces 和 Healing Pathogen 的卡图来源提示。[Builder 媒体 Web 回执](evidence/pvp-builder-media-web.public.json)
 
-战场选中单位面板按签名房间固定的 release ID 和标准化数据哈希读取同一来源。工程房提供 11 个新增单位的媒体状态。数据哈希不匹配时查询拒绝。新建 v8 500 分工程房经真实导表、部署和五签开局，1280 px 和 390 px 两个席位各自恢复后均可查看 Firebat 商品照与 Slayer 的卡图来源提示。查看前后的修订与签名状态哈希一致，两席重放匹配。正式发布选择与 v8 整局验收仍在推进。[战场媒体 Web 回执](evidence/pvp-battlefield-media-web.public.json)
+战场选中单位面板按签名房间固定的 release ID 和标准化数据哈希读取同一来源。工程房提供 11 个新增单位的媒体状态。数据哈希不匹配时查询拒绝。新建 v8 500 分工程房经真实导表、部署和五签开局，1280 px 和 390 px 两个席位各自恢复后均可查看 Firebat 商品照与 Slayer 的卡图来源提示。查看前后的修订与签名状态哈希一致，两席重放匹配。v8 整局验收继续。[战场媒体 Web 回执](evidence/pvp-battlefield-media-web.public.json)
+
+### 建军与建房的发布选择
+
+500 分工程准备房创建时固定候选发布和 v8 规则配置。桌面端从 Builder 导出含发布、来源哈希和规模标记的军表并回读，核对单位、升级、卡组、任务和部署。手机席使用旧格式导表，另验证错误规模标记会被拒绝。服务以 v7 默认配置重启后，原准备房仍以 v8 建房。再次重启后，桌面与 390 px 浏览器各自恢复，发布、地图种子和状态哈希一致。[发布选择回执](evidence/pvp-release-selection-web.public.json)

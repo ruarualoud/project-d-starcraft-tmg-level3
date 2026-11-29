@@ -6,9 +6,11 @@ import {useData} from '@/lib/data-context';
 import {useLevel3ClientDomain} from '@/lib/level3/client-domain-provider';
 import {useI18n} from '@/lib/i18n';
 import {ScreenContainer} from '@/components/screen-container';
+import type {EngineeringReleaseSelection} from '@/lib/types';
 
 const prefix='/starcraft-tmg-level3/product/v1';
-type Lineup = {id:string;setupId:string;side:string;ready:boolean;submitted:boolean;otherSubmitted:boolean;label:string|null;invite?:string};
+type Lineup = {id:string;setupId:string;side:string;ready:boolean;submitted:boolean;otherSubmitted:boolean;label:string|null;invite?:string;
+  releaseSelection?:EngineeringReleaseSelection};
 type Preset = {id:string;label:string};
 type Setup = {id:string;minerals:number;scale:string;mission:string;officialDatasetHash:string;presets:Preset[]};
 async function api(route:string,body?:unknown){
@@ -55,6 +57,10 @@ export default function PrepareMatch(){
     <Text style={s.heading}>{zh?'赛前提交军表':'Submit your roster'}</Text>
     {state&&setup&&<>
       <Text style={s.text}>{setup.scale} · {setup.minerals} · {setup.mission} · {state.side==='player1'?(zh?'玩家一':'Player 1'):(zh?'玩家二':'Player 2')}</Text>
+      {state.releaseSelection&&<Text style={s.text} testID="lineup-release-selection">
+        {state.releaseSelection.releaseId}
+        {state.releaseSelection.abilityScope?' · '+state.releaseSelection.abilityScope.replace('scoped_native_abilities_',''):''}
+      </Text>}
       {share&&<><Text style={s.text}>{zh?'让另一位玩家打开此链接，提交自己的军表。':'Invite the other player to submit their roster.'}</Text>
         <Text selectable testID="lineup-invite-link" style={s.link}>{share}</Text>
         {button(zh?'复制邀请':'Copy invitation',()=>void perform(()=>Clipboard.setStringAsync(share)),'lineup-copy')}</>}

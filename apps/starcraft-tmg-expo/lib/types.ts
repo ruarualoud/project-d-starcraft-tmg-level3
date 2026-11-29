@@ -62,6 +62,11 @@ export type ReleaseMedia =
   | { status: 'reviewed_product_photo'; path: string; byteHash: string }
   | { status: 'source_unavailable' };
 
+export type EngineeringReleaseSelection = {
+  releaseId: string;
+  abilityScope: string | null;
+};
+
 export interface UnitCard {
   id: string;
   name: string;

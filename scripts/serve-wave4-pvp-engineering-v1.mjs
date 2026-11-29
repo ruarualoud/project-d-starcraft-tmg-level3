@@ -68,7 +68,8 @@ const setups=['Skirmish','Standard'].map(scale=>{
   return {id:'wave4-engineering-'+scale.toLowerCase(),scale,minerals:base.minerals,seedId:base.seedId,
     mission:'Wave4 工程 · Hold Position',deployment:base.deployment,
     deploymentRecordKey:base.deploymentRecordKey,missionRecordKey,mapBinding,
-    version:'engineering-v1',sourceHash,officialDatasetHash,presets:[]};
+    version:'engineering-v1',sourceHash,officialDatasetHash,presets:[],
+    releaseSelection:{releaseId:context.manifest.releaseId,abilityScope:newRoomAbilityScope??null}};
 });
 const setupFor=id=>setups.find(row=>row.id===id);
 const read=async file=>JSON.parse(await fs.readFile(file,'utf8'));
@@ -114,8 +115,9 @@ const lobby=createHumanRosterLobby({directory:path.join(directory,'lineups'),pre
   },
   async start(lineup){
     const roomId=entryId(lineup.id);
+    const abilityScope=lineup.releaseSelection?lineup.releaseSelection.abilityScope:newRoomAbilityScope;
     await reopen(roomId,{setupId:lineup.setupId,sourceHash,recipes:{player1:lineup.player1.recipe,player2:lineup.player2.recipe},
-      ...(newRoomAbilityScope?{abilityScope:newRoomAbilityScope}:{})});
+      ...(abilityScope?{abilityScope}:{})});
     return {roomId};
   },
   async findRoom(lineupId){
@@ -146,7 +148,7 @@ const server=await createRosterWorkspaceServerV1({root,webRoot,dataDirectory:dir
       status:200,headers:{'content-type':'image/png','content-length':firebatPhoto.length,
         'cache-control':'public, max-age=31536000, immutable'},rawBody:firebatPhoto,
     };
-    if(pathname===PRODUCT_PREFIX+'/catalogue')return json({ok:true,presets:[],setups,modes:['human_vs_human'],map:{}});
+    if(pathname===PRODUCT_PREFIX+'/catalogue')return json({ok:true,presets:[],setups,modes:['human_vs_human'],supportsLegacySetup:false,map:{}});
     if(pathname===PRODUCT_PREFIX+'/rooms'&&method==='GET')return json({ok:true,rooms:[]});
     if(pathname.startsWith(PRODUCT_PREFIX+'/lineups')){
       try{return await lobby(request);}catch(error){

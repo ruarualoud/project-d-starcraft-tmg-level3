@@ -260,7 +260,7 @@
       },
       "productHandoff": {
         "status": "partial",
-        "note": "v8 两种分值均通过双席导表、部署、恢复与开局重放。500 分房的已购 Need A Light? 由 Builder 写入原生单位，2000 分房核对 Stukov 进口 Goliath 转换。v7 另有五轮终局与冷重放。 Builder 工程候选已有 21 条新单位和卡牌的卡图来源提示，并核对 Firebat 官方商品照。 战场两席按房间固定发布读取媒体，查看前后签名状态一致并通过重放。",
+        "note": "v8 两种分值均通过双席导表、部署、恢复与开局重放。500 分房的已购 Need A Light? 由 Builder 写入原生单位，2000 分房核对 Stukov 进口 Goliath 转换。v7 另有五轮终局与冷重放。 Builder 工程候选已有 21 条新单位和卡牌的卡图来源提示，并核对 Firebat 官方商品照。 战场两席按房间固定发布读取媒体，查看前后签名状态一致并通过重放。 500 分准备房已验证军表导出回读和发布、规则配置及地图绑定。服务切换默认配置后仍按原选择建房，两席均冷恢复。",
         "evidence": [
           "docs/development/wave4/evidence/native-armour-timing.public.json",
           "docs/development/wave4/evidence/native-other-timing.public.json",
@@ -509,7 +509,8 @@
           "docs/development/wave4/evidence/firebat-flamer-melee-web.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json",
           "docs/development/wave4/evidence/pvp-builder-media-web.public.json",
-          "docs/development/wave4/evidence/pvp-battlefield-media-web.public.json"
+          "docs/development/wave4/evidence/pvp-battlefield-media-web.public.json",
+          "docs/development/wave4/evidence/pvp-release-selection-web.public.json"
         ]
       },
       "liveOutput": {

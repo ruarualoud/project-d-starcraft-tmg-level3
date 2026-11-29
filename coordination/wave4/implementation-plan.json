@@ -239,7 +239,8 @@
         "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json",
         "docs/development/wave4/evidence/pvp-builder-media-web.public.json",
-        "docs/development/wave4/evidence/pvp-battlefield-media-web.public.json"
+        "docs/development/wave4/evidence/pvp-battlefield-media-web.public.json",
+        "docs/development/wave4/evidence/pvp-release-selection-web.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -322,6 +323,15 @@
         ],
         "bothSeatsReplayMatchesCurrent": true,
         "evidenceRef": "docs/development/wave4/evidence/pvp-battlefield-media-web.public.json"
+      },
+      "engineeringReleaseSelection": {
+        "status": "passed_scoped_skirmish",
+        "evidenceRef": "docs/development/wave4/evidence/pvp-release-selection-web.public.json",
+        "chosenAbilityScope": "scoped_native_abilities_v8",
+        "restartedDefaultScope": "scoped_native_abilities_v7",
+        "rosterExportImportRoundTrip": true,
+        "roomColdRecoveryBothSeats": true,
+        "fullReleaseAdmission": false
       }
     },
     {

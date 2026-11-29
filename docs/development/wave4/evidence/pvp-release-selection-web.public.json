@@ -1,0 +1,25 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_release_selection_web_v1",
+  "status": "passed_engineering_release_selection",
+  "directoryRef": "build/wave4-web/media-review/export-3UqWpv/release-serve-6RvjcF",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v1",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "mapBinding": {
+    "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+    "deploymentRecordKey": "faction_cards:EyCV5SmTPXTrpqS6iy3e",
+    "seedId": "skirmish-d3-1"
+  },
+  "chosenAbilityScope": "scoped_native_abilities_v8",
+  "restartedDefaultScope": "scoped_native_abilities_v7",
+  "roomId": "product-wave4-pvp-904eef2c-d390-41f5-b2d5-fc7d469b9cbd",
+  "stateHash": "c63052f12501c3d5c42534b2b309a0b7f35796dc173ab3431de3697b9224f68a",
+  "sameScopeAfterServerRestart": true,
+  "roomColdRecoveryBothSeats": true,
+  "rosterExportImportRoundTrip": true,
+  "mismatchedSetupImportRejected": true,
+  "legacyTextImportVerified": true,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

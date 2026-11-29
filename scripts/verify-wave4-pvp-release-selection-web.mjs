@@ -1,0 +1,202 @@
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {createInterface} from 'node:readline';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
+import {WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE} from './support/wave4-pvp-scoped-table-v1.mjs';
+import {atomicWrite} from './lib/development-context.mjs';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const directory=path.resolve(process.argv[2]),webRoot=path.resolve(process.argv[3]);
+const localPath=path.join(root,'build/wave4-web')+path.sep;
+assert.ok(directory.startsWith(localPath)&&webRoot.startsWith(localPath));
+const prefix='/starcraft-tmg-level3/product/v1';
+const armyKey='@project-d/starcraft-tmg/product/v1/army-lists';
+const read=async ref=>JSON.parse(await fs.readFile(ref,'utf8'));
+const candidates=createWave4PvpRosterCandidates({firebatFlamerUpgrade:true}).filter(row=>row.scaleId==='Skirmish');
+let child;
+
+async function start(flag){
+  assert.equal(child,undefined);
+  child=spawn(process.execPath,['scripts/serve-wave4-pvp-engineering-v1.mjs',directory,webRoot,flag,'--ephemeral-port'],
+    {cwd:root,stdio:['ignore','pipe','inherit']});
+  const lines=createInterface({input:child.stdout});
+  try{
+    const service=await new Promise((resolve,reject)=>{
+      const timeout=setTimeout(()=>reject(new Error('WAVE4_RELEASE_SELECTION_SERVER_TIMEOUT')),90000);
+      child.once('exit',code=>{clearTimeout(timeout);reject(new Error('WAVE4_RELEASE_SELECTION_SERVER_EXIT:'+code));});
+      child.once('error',error=>{clearTimeout(timeout);reject(error);});
+      lines.on('line',line=>{
+        if(!line.includes('"status":"ready"'))return;
+        clearTimeout(timeout);
+        resolve(JSON.parse(line));
+      });
+    });
+    assert.equal(service.liveEnabled,false);
+    return service;
+  }finally{lines.close();}
+}
+async function stop(){
+  if(!child)return;
+  if(child.exitCode===null&&child.signalCode===null){
+    const ended=once(child,'exit');
+    child.kill('SIGTERM');
+    await ended;
+  }
+  child=undefined;
+}
+async function product(page,service,subpath,data){
+  const url=service.origin+prefix+subpath;
+  const response=data===undefined?await page.request.get(url):await page.request.post(url,{data});
+  assert.ok(response.ok(),subpath+':'+response.status());
+  const body=await response.json();
+  assert.equal(body.ok,true,body.reason||body.error);
+  return body;
+}
+function rosterText(candidate,catalogue,name){
+  const faction=catalogue.cards.find(card=>'tactical_cards:'+card.id===candidate.factionRecordKey);
+  const lines=[`=== ${name} ===`,'Faction: '+faction.faction,'Minerals: 500','[FC] '+faction.name];
+  for(const key of candidate.tacticalCardRecordKeys){
+    const card=catalogue.cards.find(row=>'tactical_cards:'+row.id===key);
+    lines.push('[TC] '+card.name+' ('+card.cost+'gas)');
+  }
+  for(const [index,entry] of candidate.units.entries()){
+    const unit=catalogue.units.find(row=>'army_units:'+row.id===entry.recordKey);
+    const profile=entry.compositionKind==='large'?unit.largeProfile:unit.smallProfile;
+    lines.push((index+1)+'. '+unit.name+' ['+unit.unitType+'/'+entry.compositionKind+'] '+profile.cost+'M'
+      +(entry.upgrades.length?' +upg: '+entry.upgrades.map(row=>row.upgradeName).join(', '):''));
+  }
+  return [...lines,'=== END ==='].join('\n');
+}
+const importButton=page=>page.getByText(/^(Import Army|导入军表)$/u).last();
+async function importRoster(page,text,name){
+  await page.locator('textarea').fill(text);
+  await importButton(page).click();
+  await page.waitForFunction(({key,name})=>JSON.parse(localStorage.getItem(key)||'[]').some(row=>row.name===name),{key:armyKey,name});
+  return page.evaluate(({key,name})=>JSON.parse(localStorage.getItem(key)).find(row=>row.name===name),{key:armyKey,name});
+}
+
+const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
+let proof;
+try{
+  const initial=await start('--firebat-abilities');
+  assert.equal(initial.newRoomAbilityScope,WAVE4_FIREBAT_ABILITY_SCOPE);
+  const desktop=await browser.newContext({viewport:{width:1280,height:900},permissions:['clipboard-read','clipboard-write']});
+  const phone=await browser.newContext({viewport:{width:390,height:844}});
+  for(const context of [desktop,phone])await context.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    return /^(127\.0\.0\.1)$/u.test(url.hostname)||['blob:','data:'].includes(url.protocol)?route.continue():route.abort();
+  });
+  const host=await desktop.newPage(),guest=await phone.newPage();
+  for(const page of [host,guest])page.setDefaultTimeout(90000);
+  await host.goto(initial.origin+'/match');
+  const setupId='wave4-engineering-skirmish';
+  await host.getByTestId('product-setup-'+setupId).click();
+  assert.equal(await host.getByTestId('product-setup-legacy-standard').count(),0);
+  assert.equal(await host.getByTestId('product-mode-user_vs_agent').count(),0);
+  const setupResponse=await host.request.get(initial.origin+'/starcraft-tmg-level3/roster-planning/v1/match-setup',
+    {headers:{'x-starcraft-match-setup':setupId}});
+  assert.ok(setupResponse.ok());
+  const {setup,catalogue}=await setupResponse.json();
+  const releaseId=setup.releaseSelection.releaseId;
+  const stamp=`[Release] ${releaseId} ${setup.sourceHash} ${setup.id}`;
+  assert.equal(setup.sourceHash,initial.sourceHash);
+  assert.equal(setup.sourceHash,catalogue.source.releaseSourceHash);
+  await host.getByTestId('product-create-lineup').click();
+  const invite=host.getByTestId('lineup-invite-link');
+  await invite.waitFor();
+  await guest.goto(await invite.innerText());
+  await guest.getByTestId('lineup-release-selection').waitFor();
+  const lineupId=new URL(host.url()).searchParams.get('lineup');
+  assert.match(lineupId,/^[a-f0-9-]{36}$/u);
+  const lineup='/lineups/'+lineupId;
+  const armies=[];
+  for(const [index,page] of [host,guest].entries()){
+    await page.getByTestId('lineup-edit').click();
+    await page.getByText(/^(Import Army|导入军表)$/u).click();
+    const name='Wave4 selection '+index;
+    const text=rosterText(candidates[index],catalogue,name);
+    if(index===0){
+      await page.locator('textarea').fill(text.replace('Minerals: 500','Minerals: 500\n'+stamp.replace(setupId,'wave4-engineering-standard')));
+      await importButton(page).click();
+      await page.getByTestId('army-import-release-error').waitFor();
+      assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'[]').length,armyKey),0);
+    }
+    armies.push(await importRoster(page,text,name));
+  }
+  await host.getByText(armies[0].name,{exact:true}).last().click();
+  const setupLabel=await host.getByTestId('army-pinned-setup').innerText();
+  for(const value of [setup.minerals,setup.mapBinding.seedId])assert.ok(setupLabel.includes(String(value)));
+  await host.getByText(/^(Share|分享)$/u).click();
+  await host.waitForFunction(async expected=>(await navigator.clipboard.readText()).includes(expected),stamp);
+  const exported=await host.evaluate(()=>navigator.clipboard.readText());
+  assert.ok(exported.includes(stamp));
+  assert.match(exported,/\[Mission\] Hold Position/u);
+  await host.goto(initial.origin+'/army?matchSetupId='+setupId);
+  await host.getByText(/^(Import Army|导入军表)$/u).click();
+  const roundTripName='Wave4 round-trip';
+  const roundTrip=await importRoster(host,exported.replace(armies[0].name,roundTripName),roundTripName);
+  for(const field of ['officialDatasetHash','mineralsLimit','missionId','deploymentId','factionCardId','tacticalCardIds']){
+    assert.deepEqual(roundTrip[field],armies[0][field]);
+  }
+  const units=army=>army.roster.map(row=>[row.unitId,row.size,row.activeUpgrades]);
+  assert.deepEqual(units(roundTrip),units(armies[0]));
+  const submitted=await product(host,initial,lineup+'/submit',{army:roundTrip});
+  assert.equal(submitted.lineup.ready,false);
+  await stop();
+
+  let restarted=await start('--compound-terrain-abilities');
+  assert.equal(restarted.newRoomAbilityScope,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE);
+  const resumed=await product(guest,restarted,lineup);
+  assert.equal(resumed.lineup.releaseSelection.abilityScope,WAVE4_FIREBAT_ABILITY_SCOPE);
+  const ready=await product(guest,restarted,lineup+'/submit',{army:armies[1]});
+  assert.equal(ready.lineup.ready,true);
+  assert.equal(ready.lineup.releaseSelection.abilityScope,WAVE4_FIREBAT_ABILITY_SCOPE);
+  const roomId='product-wave4-pvp-'+lineupId;
+  const roomDir=path.join(directory,'rooms',roomId);
+  const selected=await read(path.join(roomDir,'lineup-source.json'));
+  assert.equal(selected.abilityScope,WAVE4_FIREBAT_ABILITY_SCOPE);
+  assert.equal(selected.sourceHash,setup.sourceHash);
+  const authority=await read(path.join(roomDir,'authority.json'));
+  assert.equal(authority.state.mission.recordKey,setup.mapBinding.missionRecordKey);
+  assert.equal(authority.state.officialMissionDeploymentDraftBinding.deploymentRecordKey,setup.mapBinding.deploymentRecordKey);
+  assert.equal(authority.state.officialCompetitiveMapRoomFreeze.seedId,setup.mapBinding.seedId);
+  const runtime=await read(path.join(roomDir,'runtime.json'));
+  const actions=runtime.executorManifest.flatMap(row=>row.actionTypes);
+  assert.ok(actions.includes('firebat_flamer_attack')&&actions.includes('firebat_flamer_fight'));
+  await stop();
+
+  restarted=await start('--compound-terrain-abilities');
+  const hashes=[];
+  for(const [index,page] of [host,guest].entries()){
+    const {joinUrl}=await product(page,restarted,lineup+'/enter',{});
+    const exchange=page.waitForResponse(row=>row.url().endsWith('/recovery-exchange')&&row.request().method()==='POST');
+    await page.goto(joinUrl);
+    const {result:{credential}}=await (await exchange).json();
+    assert.equal(credential.seatKey,'player'+(index+1));
+    await page.getByTestId('battlefield-map-contract-v1').waitFor();
+    const roomResponse=await page.request.get(restarted.origin+'/starcraft-tmg-level3/api/v1/rooms/'+roomId,
+      {headers:{authorization:'Bearer '+credential.seatToken}});
+    assert.ok(roomResponse.ok());
+    const {result:{projection}}=await roomResponse.json();
+    assert.equal(projection.matchBinding.releaseBinding.releaseId,releaseId);
+    assert.equal(projection.matchBinding.releaseBinding.normalizedDatasetHash,setup.officialDatasetHash);
+    assert.equal(projection.state.mission.name,authority.state.mission.name);
+    assert.equal(projection.state.board.competitiveMapRoomFreezeSummary.seedId,setup.mapBinding.seedId);
+    hashes.push(projection.room.stateHash);
+  }
+  assert.equal(hashes[0],hashes[1]);
+  assert.deepEqual(await read(path.join(roomDir,'runtime.json')),runtime);
+  proof={schema:'starcraft_tmg_wave4_pvp_release_selection_web_v1',status:'passed_engineering_release_selection',
+    directoryRef:path.relative(root,directory),releaseId,sourceHash:setup.sourceHash,mapBinding:setup.mapBinding,
+    chosenAbilityScope:WAVE4_FIREBAT_ABILITY_SCOPE,restartedDefaultScope:WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,
+    roomId,stateHash:hashes[0],sameScopeAfterServerRestart:true,roomColdRecoveryBothSeats:true,
+    rosterExportImportRoundTrip:true,mismatchedSetupImportRejected:true,legacyTextImportVerified:true,
+    sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false};
+}finally{await browser.close();await stop();}
+await atomicWrite(path.join(root,'docs/development/wave4/evidence/pvp-release-selection-web.public.json'),JSON.stringify(proof,null,2)+'\n');
+console.log(JSON.stringify(proof));

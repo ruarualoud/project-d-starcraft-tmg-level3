@@ -162,11 +162,22 @@ export function calculateCombat(
 }
 
 // --- Army Text Export/Import ---
-export function armyToText(army: ArmyList, cards: TacticalCard[], units: UnitCard[], gameCards?: GameCard[]): string {
+export type ArmyTextRelease = { releaseId: string; sourceHash: string; setupId: string };
+const releaseLine = (release: ArmyTextRelease) => `[Release] ${release.releaseId} ${release.sourceHash} ${release.setupId}`;
+
+export function armyTextMatchesRelease(text: string, release?: ArmyTextRelease): boolean {
+  const declarations = text.split('\n').map(line => line.trim()).filter(line => line.startsWith('[Release]'));
+  if (!declarations.length) return true;
+  return Boolean(release && declarations.length === 1 && declarations[0] === releaseLine(release));
+}
+
+export function armyToText(army: ArmyList, cards: TacticalCard[], units: UnitCard[], gameCards?: GameCard[],
+  release?: ArmyTextRelease): string {
   const lines: string[] = [];
   lines.push(`=== ${army.name} ===`);
   lines.push(`Faction: ${army.faction}`);
   lines.push(`Minerals: ${army.mineralsLimit}`);
+  if (release) lines.push(releaseLine(release));
   lines.push('');
 
   // Faction card

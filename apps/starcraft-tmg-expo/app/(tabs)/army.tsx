@@ -10,7 +10,7 @@ import { ScreenContainer } from '@/components/screen-container';
 import { SectionDisclosure } from '@/components/ui/command-primitives';
 import { useData } from '@/lib/data-context';
 import { useI18n } from '@/lib/i18n';
-import { computeArmyState, createRosterUnit, createEmptyArmy, repriceArmyCopy, armyToText, textToArmy } from '@/lib/army-calc';
+import { computeArmyState, createRosterUnit, createEmptyArmy, repriceArmyCopy, armyTextMatchesRelease, armyToText, textToArmy } from '@/lib/army-calc';
 import { RosterPlanningWorkspacePanel } from '@/components/roster-planning/roster-planning-workspace-panel';
 import type { Faction, ArmyList, UnitCard, TacticalCard, RosterUnit, UnitType, Upgrade, GameCard } from '@/lib/types';
 import { FACTION_COLORS, RESOURCE_META } from '@/lib/types';
@@ -179,9 +179,20 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
   const units = source?.units ?? legacyUnits, cards = source?.cards ?? legacyCards;
   const gameCards = source?.gameCards ?? legacyGameCards;
   const catalogueSource = source?.source ?? legacySource;
+  const pinnedSetup = setupData?.setup.releaseSelection && setupData.setup.sourceHash ? setupData.setup : undefined;
+  const textRelease = pinnedSetup?.releaseSelection && pinnedSetup.sourceHash ? {
+    releaseId:pinnedSetup.releaseSelection.releaseId,sourceHash:pinnedSetup.sourceHash,setupId:pinnedSetup.id,
+  } : undefined;
+  const applyPinnedSetup = (army:ArmyList):ArmyList => pinnedSetup ? {...army,
+    mineralsLimit:pinnedSetup.minerals,gasLimit:Math.floor(pinnedSetup.minerals*0.1),
+    missionId:pinnedSetup.mapBinding.missionRecordKey.split(':')[1],
+    deploymentId:pinnedSetup.mapBinding.deploymentRecordKey.split(':')[1],
+  } : army;
   const armyLists = storedArmies.filter(army => source ? army.officialDatasetHash === source.source.officialDatasetHash
+    && (!pinnedSetup || army.mineralsLimit === pinnedSetup.minerals)
     : !army.officialDatasetHash || army.officialDatasetHash === legacySource.officialDatasetHash);
-  const saveArmy = (army:ArmyList) => persistArmy(source ? {...army,officialDatasetHash:source.source.officialDatasetHash} : army);
+  const saveArmy = (army:ArmyList) => persistArmy(source
+    ? {...applyPinnedSetup(army),officialDatasetHash:source.source.officialDatasetHash} : army);
   const planningClient=useMatchPlanningClient();
   const [refreshText,setRefreshText]=useState('');
   const [refreshing,setRefreshing]=useState(false);
@@ -191,6 +202,7 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
   const [step, setStep] = useState<BuilderStep>('list');
   const [currentArmy, setCurrentArmy] = useState<ArmyList | null>(null);
   const [importText, setImportText] = useState('');
+  const [importFailure, setImportFailure] = useState('');
   // Track which tab to show in edit view (persists across addUnit navigation)
   const [editTab, setEditTab] = useState<'command' | 'roster'>('command');
 
@@ -282,7 +294,7 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
             <Text style={[s.newBtnText, { color: '#22d3ee' }]}>{uiText(lang, 'AI Planning', '智能规划')}</Text>
           </Pressable>
           <Pressable
-            onPress={() => { setImportText(''); setStep('import'); }}
+            onPress={() => { setImportText(''); setImportFailure(''); setStep('import'); }}
             style={({ pressed }) => [s.newBtn, { backgroundColor: '#22c55e20', borderColor: '#22c55e' }, pressed && { opacity: 0.7 }]}
           >
             <Text style={[s.newBtnText, { color: '#22c55e' }]}>{t('importArmy')}</Text>
@@ -369,7 +381,7 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
             style={s.importInput}
             multiline
             value={importText}
-            onChangeText={setImportText}
+            onChangeText={value => {setImportText(value);setImportFailure('');}}
             placeholder={t('importPlaceholder')}
             placeholderTextColor="#64748b"
           />
@@ -378,16 +390,25 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
               onPress={async () => {
                 const text = await Clipboard.getStringAsync();
                 setImportText(text);
+                setImportFailure('');
               }}
               style={({ pressed }) => [s.actionBtn, { backgroundColor: '#1e293b' }, pressed && { opacity: 0.7 }]}
             >
               <Text style={s.actionBtnText}>{t('pasteFromClipboard')}</Text>
             </Pressable>
             <Pressable
-              onPress={() => {
+              onPress={async () => {
+                if (!armyTextMatchesRelease(importText,textRelease)) {
+                  setImportFailure(uiText(lang,'This roster belongs to a different match release or setup.','这份军表的发布或配置与当前对战不符。'));
+                  return;
+                }
                 const army = textToArmy(importText, cards, units, source?.eligibleUnitIdsByFactionCard);
                 if (army) {
-                  saveArmy(army);
+                  if (pinnedSetup && army.mineralsLimit !== pinnedSetup.minerals) {
+                    setImportFailure(uiText(lang,'The roster points limit differs from this setup.','军表分值与当前对战配置不符。'));
+                    return;
+                  }
+                  await saveArmy(army);
                   setStep('list');
                   Alert.alert(t('importSuccess'), t('armyImported'));
                 } else {
@@ -399,6 +420,7 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
               <Text style={[s.actionBtnText, { color: '#22c55e' }]}>{t('importArmy')}</Text>
             </Pressable>
           </View>
+          {importFailure ? <Text accessibilityRole="alert" testID="army-import-release-error" style={s.emptyText}>{importFailure}</Text> : null}
         </View>
       </ScreenContainer>
     );
@@ -418,8 +440,10 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
 
   // --- Edit View ---
   if (step === 'edit' && currentArmy) {
+    const editedArmy=applyPinnedSetup(currentArmy);
     return <ArmyEditView
-      army={currentArmy}
+      army={editedArmy}
+      pinnedSetup={pinnedSetup}
       cards={cards}
       units={units}
       allCards={cards}
@@ -430,10 +454,10 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
       onSave={async (forceOverride?: boolean) => {
         if (!forceOverride) {
           // Compute legality issues
-          const st = computeArmyState(currentArmy, cards);
-          const gLimit = Math.floor(currentArmy.mineralsLimit * 0.1);
+          const st = computeArmyState(editedArmy, cards);
+          const gLimit = Math.floor(editedArmy.mineralsLimit * 0.1);
           const issues: string[] = [];
-          if (st.mineralsUsed > currentArmy.mineralsLimit) issues.push(`${t('mineralsOverDetail')}: ${st.mineralsUsed}/${currentArmy.mineralsLimit}`);
+          if (st.mineralsUsed > editedArmy.mineralsLimit) issues.push(`${t('mineralsOverDetail')}: ${st.mineralsUsed}/${editedArmy.mineralsLimit}`);
           if (st.gasUsed > gLimit) issues.push(`${t('gasOverDetail')}: ${st.gasUsed}/${gLimit}`);
           const hasSlotBudget = Boolean(currentArmy.factionCardId || currentArmy.tacticalCardIds.length);
           const slotTypes = ['Core', 'Elite', 'Support', 'Hero', 'Air'] as const;
@@ -451,7 +475,7 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
                 { text: t('saveAnyway'), style: 'destructive', onPress: () => {
                   // Re-call with force override
                   (async () => {
-                    await saveArmy({ ...currentArmy, updatedAt: Date.now() });
+                    await saveArmy({ ...editedArmy, updatedAt: Date.now() });
                     setStep('list');
                   })();
                 }},
@@ -460,7 +484,7 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
             return;
           }
         }
-        await saveArmy({ ...currentArmy, updatedAt: Date.now() });
+        await saveArmy({ ...editedArmy, updatedAt: Date.now() });
         setStep('list');
       }}
       onBack={() => setStep('list')}
@@ -469,7 +493,7 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
         setStep('addUnit');
       }}
       onShare={async () => {
-        const text = armyToText(currentArmy, cards, units, gameCards);
+        const text = armyToText(editedArmy, cards, units, gameCards, textRelease);
         await Clipboard.setStringAsync(text);
         Alert.alert(t('copied'), t('armyCopied'));
       }}
@@ -519,13 +543,14 @@ function MineralsInput({ value, onChange }: { value: number; onChange: (v: numbe
 }
 
 // --- Army Edit View ---
-function ArmyEditView({ army, cards, units, allCards, gameCards, tab, onTabChange, onUpdate, onSave, onBack, onAddUnit, onShare }: {
+function ArmyEditView({ army, cards, units, allCards, gameCards, tab, pinnedSetup, onTabChange, onUpdate, onSave, onBack, onAddUnit, onShare }: {
   army: ArmyList;
   cards: TacticalCard[];
   units: UnitCard[];
   allCards: TacticalCard[];
   gameCards: GameCard[];
   tab: 'command' | 'roster';
+  pinnedSetup?: SetupData['setup'];
   onTabChange: (t: 'command' | 'roster') => void;
   onUpdate: (a: ArmyList) => void;
   onSave: () => void;
@@ -695,10 +720,12 @@ function ArmyEditView({ army, cards, units, allCards, gameCards, tab, onTabChang
       )}
 
       {/* Minerals Input */}
-      <MineralsInput
+      {pinnedSetup ? <Text testID="army-pinned-setup" style={s.resourceSourceLine}>
+        {pinnedSetup.scale} · {pinnedSetup.minerals} · {pinnedSetup.mission} · {pinnedSetup.deployment} · {pinnedSetup.mapBinding.seedId}
+      </Text> : <MineralsInput
         value={army.mineralsLimit}
         onChange={(v) => onUpdate({ ...army, mineralsLimit: v })}
-      />
+      />}
 
       {/* Tabs */}
       <View style={s.tabBar}>
@@ -895,6 +922,7 @@ function ArmyEditView({ army, cards, units, allCards, gameCards, tab, onTabChang
             )}
             </SectionDisclosure>
 
+            {!pinnedSetup && <>
             {/* ── 3. Mission Card Selection ── */}
             <SectionDisclosure
               title={t('selectMission')}
@@ -1042,6 +1070,7 @@ function ArmyEditView({ army, cards, units, allCards, gameCards, tab, onTabChang
               )
             )}
             </SectionDisclosure>
+            </>}
           </View>
         ) : (
           <View style={{ padding: 12 }}>

@@ -25,6 +25,7 @@ export function createHumanRosterLobby({directory, prefix, setupFor, compile, st
   function projection(s, side) {
     return {id:s.id, setupId:s.setupId, side, ready:Boolean(s.roomId),
       submitted:Boolean(s[side]), otherSubmitted:Boolean(s[side==='player1'?'player2':'player1']),
+      ...(s.releaseSelection?{releaseSelection:s.releaseSelection}:{}),
       label:s[side]?.label || null, ...(side==='player1' && !s.guestKey ? {invite:s.invite}: {})};
   }
   async function act({method,pathname,headers={},body={}}) {
@@ -37,6 +38,7 @@ export function createHumanRosterLobby({directory, prefix, setupFor, compile, st
       if(!binding) return error(422,'PRODUCT_SETUP_UNKNOWN');
       const id=randomUUID(), host=token();
       const state={id, setupId:binding.id, version:binding.version, sourceHash:binding.sourceHash,
+        ...(binding.releaseSelection?{releaseSelection:binding.releaseSelection}:{}),
         hostKey:hash(host), invite:token(), guestKey:null, player1:null, player2:null,roomId:null};
       await mkdir(directory,{recursive:true,mode:0o700});
       await save(state);
@@ -67,7 +69,8 @@ export function createHumanRosterLobby({directory, prefix, setupFor, compile, st
       if(Object.keys(body).some(k=>!['army','preset'].includes(k)) || Boolean(body.army)===Boolean(body.preset)) return error(422,'SUBMIT_ONE_OWN_ROSTER');
       if(s.roomId) return reply(200,{ok:true,lineup:projection(s,side)});
       const binding=setupFor(s.setupId);
-      if(!binding || binding.version!==s.version || binding.sourceHash!==s.sourceHash) return error(409,'LINEUP_RELEASE_CHANGED');
+      if(!binding || binding.version!==s.version || binding.sourceHash!==s.sourceHash
+        || (s.releaseSelection&&binding.releaseSelection?.releaseId!==s.releaseSelection.releaseId)) return error(409,'LINEUP_RELEASE_CHANGED');
       const recipe=await compile(s.setupId,side,body);
       s[side]={recipe,label:String(body.army?.name || body.preset).slice(0,120)};
       if(s.player1 && s.player2){

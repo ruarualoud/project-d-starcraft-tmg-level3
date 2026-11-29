@@ -7,7 +7,7 @@
 // error/unavailable states. No credential, seat token or Room mutation ever
 // passes through this client.
 
-import type { DataPackage } from '../types';
+import type { DataPackage, EngineeringReleaseSelection } from '../types';
 
 export const ROSTER_PLANNING_API_PREFIX = '/starcraft-tmg-level3/roster-planning/v1';
 
@@ -71,6 +71,7 @@ export interface WorkspaceSessionSetup {
 
 export type RosterMatchSetup = {
   id:string; mission:string; deployment:string; scale:string; minerals:number;
+  sourceHash?:string; officialDatasetHash?:string; releaseSelection?:EngineeringReleaseSelection;
   mapBinding:{missionRecordKey:string;deploymentRecordKey:string;seedId:string};
   missionMarkers:{targetId:string}[];
 };
@@ -80,7 +81,7 @@ function clientOperations(request: <T>(method:string, subpath:string, body?:unkn
   previewSkillRefresh: () => request<{previewHash:string;existingSkills:number;sectionCount:number;affected:number;
     unrepresentedFactions:string[]}>('POST','skill-refresh-preview',{}),
   matchSetup: () => request<{setup:RosterMatchSetup; catalogue:DataPackage & {
-    source:{officialDatasetHash:string;dataVersions:{unitsVersion:string;cardsVersion:string;rulesVersion:string}}
+    source:{officialDatasetHash:string;releaseSourceHash?:string;dataVersions:{unitsVersion:string;cardsVersion:string;rulesVersion:string}}
   }}>('GET','match-setup'),
   launchWorkflowRoom: (id: string, matchMode: 'user_vs_agent' | 'human_vs_human' | 'agent_vs_agent') =>
     request<{ match: { roomId: string; joinUrl: string } }>('POST',

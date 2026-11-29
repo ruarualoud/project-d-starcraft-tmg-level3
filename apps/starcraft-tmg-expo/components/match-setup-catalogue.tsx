@@ -25,7 +25,11 @@ function SelectedCatalogue({setupId,children}: {setupId?: string; children: Cont
     if (!setupId) return;
     let active = true;
     client.matchSetup().then(result => {
-      if (result.setup.id !== setupId) throw Error('PRODUCT_SETUP_PLAN_BINDING_MISMATCH');
+      if (result.setup.id !== setupId || (result.setup.releaseSelection &&
+        (!result.setup.sourceHash || result.setup.sourceHash !== result.catalogue.source.releaseSourceHash ||
+          result.setup.officialDatasetHash !== result.catalogue.source.officialDatasetHash))) {
+        throw Error('PRODUCT_SETUP_PLAN_BINDING_MISMATCH');
+      }
       if (active) setData({...result,catalogue:{...result.catalogue,...normalizeDataPackage(result.catalogue)}});
     }).catch(error => {if (active) setFailure(String(error.message || error));});
     return () => {active = false;};
