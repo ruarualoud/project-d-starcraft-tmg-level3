@@ -145,6 +145,8 @@ v19 独立媒体专项从同版 Builder 双席导表和六签开局进入。桌�
 
 原生和 Web 实战验收共用 Shock Cannon 回执检查。逐批核对主目标 BT+4、固定 Surge 的命中旁路、溅射覆盖数、护甲、闪避、最终伤害、Supply 和一次武器收尾。五间原生房覆盖基础武器、溅射先结算触发 Detonation、Shaped Blast、Smart Shells 和混合 Size。三个反应房的坦克被移除后，已声明的批次仍继续，失去全部覆盖模型的批次跳过。另核对 v10／v11 两间 2000 分整局的 Shock Cannon 原签。七房共十次伤亡选择，签名席位与目标所属席一致，结算沿用逐颗相同的原骰。对照拒绝改变续接骰值、伪造溅射 Surge 和改写最终伤害。v9 Web 配置绑定 Siege 声明升级，至 v10 将 Infested Marine／Trooper 的 Detonation 接入同房。[逐批回执核对](evidence/pvp-siege-template-settlement-audit.public.json)
 
+11 间原房的 16 发 Shock Cannon 已将逐批结算骰与各阶段签名行动的掷骰序列核对。Detonation 独立掷骰，暂停批次沿用原签命中、护甲与闪避序列。只改签名掷骰、保留最终事件的对照被拒绝。满额 Web 整局和终局重放共用该检查。新增规则原子 0。[逐骰审计](evidence/pvp-siege-template-settlement-audit.public.json)
+
 新原生工程棋位在同一次 Shock Cannon 中覆盖 Size 2 的 Infested Marine 主目标和 Size 3 的 Goliath 溅射。购买 Mode Transformation 后实签 SIEGE MODE，Aftershock Rounds 分别以每骰 2 点和 3 点伤害结算。Marine 承受 8 点，Goliath 承受 3 点。Goliath 的单模型溅射投 1 攻击骰且无 Surge。整个声明的第 11 签独立冷重放一致。[同次盖板的 Size 对照回执](evidence/pvp-siege-template-aftershock-sizes-native.public.json)
 
 友军溅射专项在同一次 Shock Cannon 中先结算友方 Firebat。覆盖两模型，投两骰，无 Surge，目标的护甲阈值为 5+，本批没有命中。敌方 Infested Marine 主批采用 4+ 护甲阈值，四次命中均绕过护甲，由敌方席位签名移除四个模型。最后独立结算 Infested Trooper 溅射，武器在第 11 签收尾。冷重放一致，对照审计拒绝为溅射添加 Locked In 或 Surge。[友军溅射原签](evidence/pvp-siege-template-friendly-splash-native.public.json) · [对照审计](evidence/pvp-siege-template-settlement-audit.public.json)

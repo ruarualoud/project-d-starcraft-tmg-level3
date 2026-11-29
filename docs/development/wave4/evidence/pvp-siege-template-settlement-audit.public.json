@@ -73,7 +73,9 @@
       "wrongDefenderSignerRejected": true,
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
-      "tamperedHitIndexRejected": true
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
     },
     {
       "evidenceRef": "firebat-siege-template-coexistence.public.json",
@@ -158,7 +160,9 @@
       "wrongDefenderSignerRejected": true,
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
-      "tamperedHitIndexRejected": true
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
     },
     {
       "evidenceRef": "detonation-declaration.public.json",
@@ -244,7 +248,9 @@
       "wrongDefenderSignerRejected": true,
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
-      "tamperedHitIndexRejected": true
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
     },
     {
       "evidenceRef": "detonation-declaration.public.json",
@@ -330,7 +336,9 @@
       "wrongDefenderSignerRejected": true,
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
-      "tamperedHitIndexRejected": true
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
     },
     {
       "evidenceRef": "pvp-siege-template-aftershock-sizes-native.public.json",
@@ -438,7 +446,9 @@
       "wrongDefenderSignerRejected": true,
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
-      "tamperedHitIndexRejected": true
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
     },
     {
       "evidenceRef": "pvp-siege-template-friendly-splash-native.public.json",
@@ -523,7 +533,9 @@
       "wrongDefenderSignerRejected": true,
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
-      "tamperedHitIndexRejected": true
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
     },
     {
       "evidenceRef": "pvp-engineering-web-siege-detonation-match-standard.public.json",
@@ -580,7 +592,9 @@
       "wrongDefenderSignerRejected": true,
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
-      "tamperedHitIndexRejected": true
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
     },
     {
       "evidenceRef": "pvp-engineering-web-infested-turret-match-standard.public.json",
@@ -637,7 +651,9 @@
       "wrongDefenderSignerRejected": true,
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
-      "tamperedHitIndexRejected": true
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
     },
     {
       "evidenceRef": "pvp-engineering-web-tal-darim-full-budget-match-standard.public.json",
@@ -683,7 +699,9 @@
       },
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
-      "tamperedHitIndexRejected": true
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
     },
     {
       "evidenceRef": "pvp-engineering-web-tactics-full-budget-combat-standard.public.json",
@@ -726,7 +744,9 @@
       },
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
-      "tamperedHitIndexRejected": true
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
     },
     {
       "evidenceRef": "pvp-engineering-web-tactics-full-budget-siege-spillover-standard.public.json",
@@ -785,7 +805,9 @@
       "unauthorizedSpilloverLockedInRejected": true,
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
-      "tamperedHitIndexRejected": true
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
     },
     {
       "evidenceRef": "pvp-engineering-web-tactics-full-budget-match-standard.public.json",
@@ -870,7 +892,9 @@
       "unauthorizedSpilloverLockedInRejected": true,
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
-      "tamperedHitIndexRejected": true
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
     },
     {
       "evidenceRef": "pvp-engineering-web-creep-displacement-full-budget-siege-standard.public.json",
@@ -923,7 +947,9 @@
       "unmodifiedMainAndSplashPoolsVerified": true,
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
-      "tamperedHitIndexRejected": true
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
     },
     {
       "evidenceRef": "pvp-engineering-web-creep-displacement-full-budget-siege-reaction-standard.public.json",
@@ -980,7 +1006,9 @@
       "unmodifiedMainAndSplashPoolsVerified": true,
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
-      "tamperedHitIndexRejected": true
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
     },
     {
       "evidenceRef": "pvp-engineering-web-creep-displacement-full-budget-siege-spillover-standard.public.json",
@@ -1051,7 +1079,9 @@
       "unauthorizedSpilloverLockedInRejected": true,
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
-      "tamperedHitIndexRejected": true
+      "tamperedHitIndexRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
     }
   ],
   "sourceHeldDefinitions": 39,

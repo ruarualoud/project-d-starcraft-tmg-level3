@@ -3,6 +3,13 @@ import { hashStarcraftTmgContract } from '../../packages/authoritative-engine/re
 import { resolveOfficialArmourChoiceV1 } from '../../packages/rule-atoms/official-armour-choice-kernel-v1.mjs';
 
 const weaponName = 'Shock Cannon';
+const batchRollActions = new Set([
+  'blast_template_attack',
+  'resolve_blast_template_batch',
+  'roll_ranged_attack_hit_pool',
+  'resolve_ranged_attack_defence_pool',
+  'resolve_ranged_attack_evade_pool',
+]);
 
 function sourceAction(action) {
   while (action.sourceAction) action = action.sourceAction;
@@ -85,8 +92,13 @@ export function verifyWave4RangedTemplatePools(event, { mainRateModifier = 0 } =
 export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = false, requireComplete = true } = {}) {
   const completed = [];
   let shot;
+  let batchRolls = [];
   let pendingCasualtyRolls;
   let signedCasualtyChoice;
+  function consumeBatchRolls(reveals) {
+    assert.deepEqual(reveals, batchRolls, 'Shock Cannon batch dice must match the signed action reveals');
+    batchRolls = [];
+  }
   for (const receipt of receipts) {
     const action = sourceAction(receipt.action);
     const revision = receipt.postStateRevision;
@@ -98,6 +110,10 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
       assert.ok(batchOrderUnitIds.includes(primaryTargetUnitId) && declaration.templateDeclarationHash);
       shot = { pieceId: declaration.pieceId, attackRevision: revision, primaryTargetUnitId, primaryTargetModelId,
         templateCenter, templateDeclarationHash: declaration.templateDeclarationHash, batchOrderUnitIds, batches: [] };
+    }
+    // Reactions can generate independent dice while a template batch is paused.
+    if (shot && action.pieceId === shot.pieceId && batchRollActions.has(action.actionType)) {
+      batchRolls.push(...(receipt.chanceReveal?.reveals ?? []).map(reveal => reveal.outcome));
     }
     if (shot && action.actionType === 'choose_blast_template_casualties') {
       assert.ok(shot.pendingCasualty, 'Shock Cannon casualties require a pending batch');
@@ -136,6 +152,7 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
           signedCasualtyChoice = undefined;
         }
         verifyWave4RangedTemplatePools(event, { mainRateModifier: 4 });
+        if (!defenderChoice) consumeBatchRolls(event.chanceReveals);
         const supplyLost = event.currentSupplyBefore - event.currentSupplyAfter;
         const supply = receipt.events.filter(row => row.type === 'supply_loss_recorded' && row.unitId === targetId);
         assert.equal(supply.reduce((total, row) => total + row.supplyDelta, 0), supplyLost);
@@ -151,17 +168,20 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
         assert.equal(shot.pendingCasualty, undefined);
         const { targetId, ownerSideKey, resolutionHash, chanceReveals } = event;
         assert.ok(Array.isArray(chanceReveals) && chanceReveals.length);
+        consumeBatchRolls(chanceReveals);
         shot.pendingCasualty = { targetId, ownerSideKey, resolutionHash };
         pendingCasualtyRolls = chanceReveals;
       }
       if (event.type === 'blast_template_defender_casualties_chosen') casualtyChoice = event;
       if (event.type === 'blast_template_batch_skipped') {
         assert.equal(event.reason, 'no_remaining_declared_affected_model');
+        assert.equal(batchRolls.length, 0, 'Skipped Shock Cannon batches must not roll');
         shot.batches.push({ revision, targetId: event.targetId, skipped: event.reason });
       }
       if (event.type === 'ranged_weapon_completed' && event.pieceId === shot.pieceId) {
         assert.equal(receipt.events.filter(row => row.type === event.type && row.pieceId === shot.pieceId).length, 1);
         assert.equal(shot.pendingCasualty, undefined);
+        assert.equal(batchRolls.length, 0);
         const order = shot.batches.map(batch => batch.targetId);
         assert.equal(order[0], shot.batchOrderUnitIds[0]);
         assert.deepEqual(adaptiveBatchOrder ? [...order].sort() : order,

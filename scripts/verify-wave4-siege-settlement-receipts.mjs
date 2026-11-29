@@ -173,6 +173,11 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
       const changedHitIndex = structuredClone(receipts);
       findShockCannon(changedHitIndex).stages.hit.successfulHitDieIndices.push(-1);
       assert.throws(() => verifyWave4SiegeSettlements(changedHitIndex, options), { name: 'AssertionError' });
+      const changedSignedReveal = structuredClone(receipts);
+      const firstSignedRoll = changedSignedReveal[settlement.attackRevision - 1].chanceReveal?.reveals[0];
+      assert.ok(firstSignedRoll, 'The selected Shock Cannon declaration needs a signed roll to verify');
+      firstSignedRoll.outcome = firstSignedRoll.outcome % 6 + 1;
+      assert.throws(() => verifyWave4SiegeSettlements(changedSignedReveal, options), /must match the signed action reveals/);
       if (verifyUnmodifiedPool) for (const batch of settlement.batches.filter(batch => !batch.skipped)) {
         assert.equal(batch.attackDice, batch.coveredModels + (batch.mainTarget ? 4 : 0));
       }
@@ -235,7 +240,8 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
         ...(spillover ? { unauthorizedSpilloverSurgeRejected: true, unauthorizedSpilloverLockedInRejected: true } : {}),
         ...(selectedBatches.length ? { signedCasualtyBatches: selectedBatches.length, tamperedResumeRollRejected: true,
           wrongDefenderSignerRejected: true } : {}),
-        tamperedDamageRejected: true, tamperedStageDieRejected: true, tamperedHitIndexRejected: true });
+        tamperedDamageRejected: true, tamperedStageDieRejected: true, tamperedHitIndexRejected: true,
+        batchDiceMatchSignedActionReveals: true, tamperedSignedRollRejected: true });
     } finally {
       store.close();
     }
