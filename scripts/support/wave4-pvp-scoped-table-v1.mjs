@@ -23,6 +23,7 @@ import {OFFICIAL_BLOODSHARD_BLINK_ID,OFFICIAL_SEEK_BLOODSHED_ID,OFFICIAL_SLAYER_
   OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY,OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY,OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY,
   OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY}
   from '../../packages/product-composition/official-slayer-bloodshard-v1.mjs';
+import {resolveOfficialSelectedRosterDeployStartV1} from '../../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
 import {wave3EntryPlacement} from './wave3-two-scale-entries.mjs';
 
 export const WAVE4_VERIFIED_ABILITY_SCOPE='scoped_native_abilities_v2';
@@ -290,4 +291,36 @@ export function wave4PvpEntryWitness(domain,check,toward=null,{required=true}={}
   }
   if(!required)return null;
   throw Error('WAVE4_SCOPED_ENTRY_WITNESS_REQUIRED:'+domain.pieceId+':'+[...rejected].join(','));
+}
+
+export function wave4PvpPylonEntryWitness(domain, check) {
+  let raw=domain;
+  while(raw.sourceDomain)raw=raw.sourceDomain;
+  const [leader,...followers]=raw.constraints.modelProfiles;
+  const slots=[[1,0],[-1,0],[0,1],[1,1],[-1,1],[2,0],[-2,0],[0,2]];
+  if(!leader||followers.length>slots.length)return null;
+  const step=Math.ceil(Math.max(...raw.constraints.modelProfiles.flatMap(model=>
+    [model.baseWidthMilliInches,model.baseDepthMilliInches])))+100;
+  for(const edge of raw.constraints.entrySegments.filter(row=>row.definitionId===WAVE4_PVP_PYLON_DEFINITIONS.conduit)){
+    for(const fraction of [0,0.25,0.5,0.75,0.125,0.375,0.625,0.875]){
+      const along=Math.floor(edge.maximumAlongEdgeMilliInches*fraction);
+      const start=resolveOfficialSelectedRosterDeployStartV1(raw,edge,along,leader);
+      const angle=along/edge.radiusMilliInches, outwardX=Math.cos(angle), outwardY=Math.sin(angle);
+      const point=(forward,lateral)=>({...start,
+        xMilliInches:Math.round(start.xMilliInches+forward*outwardX-lateral*outwardY),
+        yMilliInches:Math.round(start.yMilliInches+forward*outwardY+lateral*outwardX)});
+      for(const distance of [1500,2250,1000]){
+        const parameters={leadingModelId:leader.modelId,entrySegmentId:edge.segmentId,entryAlongEdgeMilliInches:along,
+          path:[point(distance,0)],placements:followers.map((model,index)=>{
+            const [lateral,forward]=slots[index];
+            return {modelId:model.modelId,...point(distance+forward*step,lateral*step),rotationDegrees:0};
+          })};
+        try{check(raw,parameters);return {edge,parameters};}
+        catch(error){
+          if(!/^(SELECTED_SPATIAL_|MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_|FORCE_WALL_)/u.test(error.message))throw error;
+        }
+      }
+    }
+  }
+  return null;
 }

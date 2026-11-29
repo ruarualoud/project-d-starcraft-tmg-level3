@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
-import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
+import {wave4PvpEntryWitness,wave4PvpPylonEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
   WAVE4_REAVER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
   WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
@@ -214,7 +214,12 @@ async function applyThroughMenu(page,roomId,domain,{deploy,nativeParameters}={})
     await card.getByRole('button',{name:'编辑参数',exact:true}).click();
     await page.getByRole('button',{name:parameters.leadingModelId,exact:true}).click();
     const labels={top:'上边',bottom:'下边',left:'左边',right:'右边'};
-    await page.getByRole('button',{name:labels[edge.side]+' · '+edge.startInches+'–'+edge.endInches+' in',exact:true}).click();
+    const choice=edge.kind==='unit_base_perimeter'
+      ?page.getByRole('button',{name:/底盘周界/u}).filter({
+        hasText:'（'+edge.center.xMilliInches/1000+', '+edge.center.yMilliInches/1000+'）',
+      })
+      :page.getByRole('button',{name:labels[edge.side]+' · '+edge.startInches+'–'+edge.endInches+' in',exact:true});
+    await choice.click();
     await page.getByLabel('进场位置，英寸',{exact:true}).fill(String(parameters.entryAlongEdgeMilliInches/1000));
     const point=async(entry,label)=>{
       await page.getByLabel('战场 X 坐标，英寸',{exact:true}).fill(String(entry.xMilliInches/1000));
@@ -241,6 +246,11 @@ async function applyThroughMenu(page,roomId,domain,{deploy,nativeParameters}={})
     :card.getByRole('button',{name:'生成 Preview',exact:true})).click();
   const response=await preview;
   if(nativeParameters)assert.deepEqual(response.request().postDataJSON().proposal.parameters,nativeParameters);
+  if(deploy?.edge.kind==='unit_base_perimeter'){
+    const proposed=response.request().postDataJSON().proposal.parameters;
+    assert.equal(proposed.entrySegmentId,deploy.parameters.entrySegmentId);
+    assert.equal(proposed.entryAlongEdgeMilliInches,deploy.parameters.entryAlongEdgeMilliInches);
+  }
   const sealed=(await response.json()).result;
   assert.equal(sealed.ok,true,sealed.reason||sealed.message);
   assert.equal(sealed.preview.core.confirmationPolicy.requiresExplicitHuman,true);
@@ -295,16 +305,53 @@ async function applyShuttleLanding(page,id,domain,parameters){
     sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false};
   await atomicWrite(path.join(directory,'pvp-engineering-web-reaver-shuttle-landing.public.json'),JSON.stringify(evidence,null,2)+'\n');
 }
+function pylonEntryIntent(state,domains){
+  for(const domain of domains.filter(row=>row.actionType==='deploy')){
+    const witness=wave4PvpPylonEntryWitness(domain,(raw,parameters)=>
+      instantiateOfficialSelectedRosterSpatialActionV1(state,raw,parameters));
+    if(witness)return {domain,parameters:witness.parameters,pylonEntry:witness};
+  }
+  return null;
+}
+async function applyPylonEntry(page,roomId,domain,witness){
+  const {after}=await applyThroughMenu(page,roomId,domain,{deploy:witness});
+  const signed=(await signedTransitions(roomId)).find(row=>row.postStateRevision===after.stateRevision);
+  assert.ok(signed?.confirmationProofHash&&signed.refereeSignature);
+  assert.equal(signed.postStateHash,after.envelope.stateHash);
+  const deployed=signed.events.find(row=>row.entrySource?.definitionId===WAVE4_PVP_PYLON_DEFINITIONS.conduit);
+  assert.equal(deployed?.entrySource.sourcePieceId,witness.edge.sourcePieceId);
+  assert.equal(deployed.pieceId,domain.pieceId);
+  assert.equal(deployed.entrySource.endsActivation,true);
+  const ended=signed.events.find(row=>row.type==='unit_activation_finished'&&row.reason==='pylon_warp_conduit');
+  assert.equal(ended?.pieceId,domain.pieceId);
+  const state=after.envelope.state;
+  const unit=state.pieces.find(row=>row.id===domain.pieceId);
+  assert.equal(unit.isOnField,true);
+  assert.equal(unit.activatedPhases.movement,true);
+  assert.notEqual(state.activeSideKey,domain.sideKey);
+  await atomicWrite(path.join(directory,'pvp-engineering-web-tal-darim-pylon-entry.public.json'),JSON.stringify({
+    schema:'starcraft_tmg_wave4_warp_conduit_web_v1',roomId,abilityScope,round:state.round,revision:after.stateRevision,
+    stateHash:after.envelope.stateHash,preStateHash:signed.preStateHash,entrySource:deployed.entrySource,pieceId:unit.id,
+    sideKey:domain.sideKey,viewportWidth:page.viewportSize().width,previewReadOnly:true,explicitConfirmation:true,
+    handedOffTo:state.activeSideKey,sourceHeldDefinitions:39,modelCalls:0,fullMatchAdmission:false,trainingTruth:false,
+  },null,2)+'\n');
+}
 function specialUnitSetIntent(state,domains,definitionId=WAVE4_PVP_TURRET_DEFINITIONS.set){
   const domain=domains.find(row=>row.definitionId===definitionId);
   if(!domain)return null;
   const raw=sourceDomain(domain),schema=raw.parameterSchema;
   const defaults=timingParameters({parameterSchema:{...schema,required:schema.required.filter(key=>key!=='coordinate')}});
   const adapter=createOfficialUnitLifecycleFamilyAdapterV1(state.officialUnitLifecycleFamilySourceBundle);
-  const fractions=[0.15,0.3,0.5,0.7,0.85];
+  const pylon=definitionId===OFFICIAL_PROXY_PYLON_DEFINITION_ID;
+  const fractions=pylon?[0.15,0.25,0.35,0.45,0.55,0.65,0.75,0.85]:[0.15,0.3,0.5,0.7,0.85];
   const points=fractions.flatMap(x=>fractions.map(y=>({xMilliInches:Math.round(state.board.widthInches*x*1000),
     yMilliInches:Math.round(state.board.heightInches*y*1000)})));
-  if(stukovScope&&definitionId===WAVE4_PVP_TURRET_DEFINITIONS.set){
+  if(pylon){
+    const enemies=state.pieces.filter(piece=>onTable(piece)&&piece.sideKey!==domain.sideKey).flatMap(liveModels);
+    const gap=point=>Math.min(...enemies.map(model=>Math.hypot(point.xMilliInches-model.xInches*1000,
+      point.yMilliInches-model.yInches*1000)));
+    if(enemies.length)points.sort((a,b)=>Math.abs(gap(a)-13500)-Math.abs(gap(b)-13500));
+  }else if(stukovScope&&definitionId===WAVE4_PVP_TURRET_DEFINITIONS.set){
     const raven=state.pieces.find(piece=>onTable(piece)&&piece.sideKey!==domain.sideKey&&piece.officialUnitRecordKey==='army_units:raven');
     const model=raven&&liveModels(raven)[0];
     if(model){
@@ -647,6 +694,7 @@ async function advanceMatch(pages,prior){
       ||friendly[0];
     const special=(hasWave4ReaverScope(abilityScope)?wave4ReaverMatchIntent(s,domains,enemy):null)
       ||(talDarimScope?specialUnitSetIntent(s,domains,OFFICIAL_PROXY_PYLON_DEFINITION_ID):null)
+      ||(pylonScope?pylonEntryIntent(s,domains):null)
       ||(fireWallScope?fireWallPlacementIntent(s,domains):null)||(turretScope?turretMatchIntent(s,domains):null)
       ||(stukovScope?stukovMatchIntent(domains):null)||(siege?siegeMatchIntent(s,domains):null)
       ||(directedAbilities?wave4AbilityIntent(s,domains,enemy,{preferBasicScarab:reaverScope}):null)
@@ -748,6 +796,10 @@ async function advanceMatch(pages,prior){
       &&domain.actionType==='resolve_unit_lifecycle_consumer'){
       seats[side]=await reenter(pages[side],seats[side],id);
       await applyShuttleLanding(pages[side],id,domain,parameters);
+      sessionLeases.delete(side);
+    }else if(special?.pylonEntry){
+      seats[side]=await reenter(pages[side],seats[side],id);
+      await applyPylonEntry(pages[side],id,domain,special.pylonEntry);
       sessionLeases.delete(side);
     }else await applyProposal(pages[side],seats[side],id,proposal,head.stateRevision,sessionLeases);
     console.log(JSON.stringify({scale:prior.scale,revision:head.stateRevision+1,round:s.round,phase:s.phase,side,actionType:type}));
