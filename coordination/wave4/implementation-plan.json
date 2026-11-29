@@ -1091,6 +1091,17 @@
           "fixedSurge": 1,
           "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-siege-standard.public.json"
         },
+        "siegeArmourReactionCheckpoint": {
+          "revision": 108,
+          "hitRevision": 93,
+          "groundArmorRevision": 95,
+          "toughRevision": 97,
+          "completedRevision": 98,
+          "savedHitDiceReused": true,
+          "originalArmourDiceAndConversionVerified": true,
+          "supplyLost": 1,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-siege-reaction-standard.public.json"
+        },
         "conduitReactionHandoff": {
           "entryRevision": 72,
           "reactionRevision": 74,
