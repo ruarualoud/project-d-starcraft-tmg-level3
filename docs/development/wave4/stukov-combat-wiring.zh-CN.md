@@ -38,3 +38,7 @@ Web 一房从初始签名状态操作 Bio-Kill Switch，实际选择6个伤亡�
 ## v12 的 500 分终局
 
 同一 Web 原房在第五轮第 140 签以 1–0 结束。两个浏览器从另一服务各自恢复，原局开局哈希、终局哈希、得分和签名动作逐字段相同。冷重放新增签名 0。[独立双席冷重放回执](evidence/pvp-engineering-web-stukov-combat-terminal-replay-skirmish.public.json)
+
+## v12 的 2000 分终局
+
+2000 分原房在第五轮第 113 签结束，玩家二以 1–0 获胜。Firefly Missiles 两次通过实签结算，第二次移除 Raven。桌面与 390 px 两席由独立服务恢复，整局结果逐字段一致，新增签名 0。[整局回执](evidence/pvp-engineering-web-stukov-combat-match-standard.public.json) · [冷重放回执](evidence/pvp-engineering-web-stukov-combat-terminal-replay-standard.public.json)
