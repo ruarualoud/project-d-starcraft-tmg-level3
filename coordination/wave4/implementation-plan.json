@@ -959,6 +959,14 @@
         "bothSeatsReplayVerified": true,
         "fireWallSetupRevision": 6,
         "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-skirmish.public.json",
+        "combatCheckpoint": {
+          "revision": 55,
+          "round": 2,
+          "fireWallSourceChoiceRevision": 44,
+          "casualtyAndRunReplanRequiredRevision": 48,
+          "runReplannedRevision": 49,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-combat-skirmish.public.json"
+        },
         "fullMatchAdmission": false
       },
       "engineeringCreepDisplacementStandardOpening": {
@@ -969,6 +977,13 @@
         "bothSeatsReplayVerified": true,
         "turretSetupRevision": 6,
         "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-standard.public.json",
+        "combatCheckpoint": {
+          "revision": 36,
+          "round": 1,
+          "groundArmorRevision": 23,
+          "twinCannonDefenderCasualtyRevision": 26,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-combat-standard.public.json"
+        },
         "fullMatchAdmission": false
       }
     },

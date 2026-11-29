@@ -41,6 +41,8 @@ v21 沿用 v20 的数据清单。实际军表选用 Cocoon 时，房间以生命
 
 ## 实战检查点
 
+v20 的 500 分原房至第二轮第 55 签，Firebat 遇到两道火墙，所属席第 44 签选择来源，第 48 签结算 4 点伤害并移除两个模型，第 49 签重排后完成 Run。满额 2000 分原房至首轮第 36 签。Siege Tank 的普通攻击 Twin Cannon 在第 23 签经防守席 Ground Armor 后，第 26 签由防守席分配并移除一名 Slayer。两份检查点均从原开局的签名延续。[500 分实战回执](evidence/pvp-engineering-web-creep-displacement-combat-skirmish.public.json) · [2000 分实战回执](evidence/pvp-engineering-web-creep-displacement-full-budget-combat-standard.public.json)
+
 两间工程房已继续完成 Move、真实攻击与第二轮任务计分，进入第三轮。500 分 Slayer 的 Particle Disruptors 移除一个 Firebat 模型，Firebat 随后完成 Perdition Flamethrower 攻击。2000 分 Infested Marine 的 Infested C-14 Rifle 完成攻击结算。检查点分别在第 52 和 54 个签名动作，两房当时的比分均为 0–0。结算沿用各房首次开局时冻结的能力配置。
 
 两席在桌面和手机布局恢复各自身份。后续动作由浏览器测试经对应席位的 Web API 提交，每步走预览、显式确认、控制租约和签名结算。运行 `--combat-checkpoint` 可只读核对已签名攻击，运行 `--continue-match` 可从原签名进度推至终局。第三轮检查点保留用于复核。Firebat 的模板估算与正式几何继续待核。[双席实战检查点](evidence/pvp-engineering-web-combat.public.json)
