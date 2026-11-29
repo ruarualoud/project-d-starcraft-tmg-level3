@@ -38,7 +38,10 @@ try {
   const { envelope, stateRevision } = await database.store.loadRoom(roomId);
   const revision = 68;
   assert.ok(stateRevision >= revision);
-  const prefix = stateRevision === revision ? envelope : await replayPrefix(revision);
+  const replay = stateRevision === revision ? null : await database.store.loadReplayBundle(roomId);
+  const journal = replay ? replay.privateJournal.filter(row => row.payload.type === 'accepted_transition')
+    .map(row => row.payload.payload.receipt) : [];
+  const prefix = replay ? replayPrefix(replay.initialEnvelope, journal.slice(0, revision)) : envelope;
   const state = prefix.state;
   assert.equal(state.phase, 'assault');
   assert.ok(nativeActions.postPlaceReactions);
@@ -60,16 +63,24 @@ try {
   assert.equal(result.state.selectedRosterActivationWindow?.pieceId, movement.pieceId);
   assert.ok(!result.state.pendingOfficialPostPlaceReaction);
   assert.ok(result.events.every(event => event.triggerKind !== 'after_place'));
+  const receipt = journal[revision];
+  if (replay) {
+    assert.ok(receipt);
+    assert.equal(receipt.postStateRevision, revision + 1);
+    assert.equal(receipt.preStateHash, prefix.stateHash);
+    assert.ok(receipt.refereeSignature && receipt.confirmationProofHash);
+    assert.deepEqual(receipt.events.find(event => event.type === 'relocation_ability_resolved'), resolved);
+    assert.ok(receipt.events.every(event => event.triggerKind !== 'after_place'));
+  }
   console.log(JSON.stringify({ roomId, revision, prefixStateHash: prefix.stateHash, definitionId: triangulation,
-    parentPieceId: movement.pieceId, childPieceId: childId, descriptorUnchanged: true, openedAfterPlace: false }));
+    parentPieceId: movement.pieceId, childPieceId: childId, descriptorUnchanged: true, openedAfterPlace: false,
+    ...(receipt ? { signedSuccessor: { revision: receipt.postStateRevision, stateHash: receipt.postStateHash,
+      explicitConfirmation: true, sealedPrefixVerified: true, resolvedEventMatched: true } } : {}) }));
 } finally {
   database.close();
 }
 
-async function replayPrefix(revision) {
-  const { initialEnvelope, privateJournal } = await database.store.loadReplayBundle(roomId);
-  const journal = privateJournal.filter(row => row.payload.type === 'accepted_transition')
-    .map(row => row.payload.payload.receipt).slice(0, revision);
+function replayPrefix(initialEnvelope, journal) {
   const result = database.engine.replay({ initialEnvelope, journal });
   assert.equal(result.ok, true, result.reason);
   assert.equal(result.envelope.stateHash, journal.at(-1).postStateHash);

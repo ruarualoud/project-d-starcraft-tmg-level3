@@ -29,6 +29,8 @@
     "applyingSeatKey": "player1",
     "explicitConfirmation": true,
     "linkedParentFinishRevision": 70,
+    "nativeColdPrefixVerified": true,
+    "nativeResolvedEventMatched": true,
     "openedAfterPlace": false
   }
 }
