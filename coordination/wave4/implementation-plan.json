@@ -713,6 +713,18 @@
           "runCompletedRevision": 19,
           "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-fire-wall-combat-standard.public.json",
           "fullMatchAdmission": false
+        },
+        "stukovCombatConfigurationTerminals": {
+          "abilityScope": "scoped_native_abilities_v12",
+          "fullMatchAdmission": false,
+          "results": [
+            {
+              "scale": "Skirmish",
+              "finalRevision": 140,
+              "finalRound": 5,
+              "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-stukov-combat-match-skirmish.public.json"
+            }
+          ]
         }
       }
     }
@@ -735,5 +747,5 @@
     "续验 v8 的 500／2000 分实战、Stimpack 与 Firebat 模板的组合、终局冷重放，以及工程大厅的复合反应。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T11:47:26.081Z"
+  "updatedAt": "2026-11-29T11:51:32.918Z"
 }
