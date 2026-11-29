@@ -420,6 +420,15 @@
           "skirmishMissionSupplyRecordKey": "faction_cards:mission_hold_position__skirmish_",
           "skirmishGuestPinnedBuilderAndColdRecoveryVerified": true,
           "skirmishWebEvidenceRef": "docs/development/wave4/evidence/pvp-roachling-skirmish-release-selection-web.public.json",
+          "skirmishSummonOpening": {
+            "revision": 6,
+            "phoneViewportWidth": 390,
+            "modelsPlaced": 3,
+            "biomassPaid": 2,
+            "childSupply": 0,
+            "bothWebSeatsReplayVerified": true,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-skirmish.public.json"
+          },
           "builderMediaEvidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web-v22.public.json",
           "fullMatchAdmission": false
         }

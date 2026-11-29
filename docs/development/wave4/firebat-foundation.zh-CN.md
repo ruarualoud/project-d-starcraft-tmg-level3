@@ -185,6 +185,8 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 500 分 v22 房由 Firebat 对 Corpser、Zergling 和 Defiler，双方各花满 500 矿。Corpser 席用 Zerg Swarm 与 Hatchery 提供 Biomass。该房按所选 Skirmish Hold Position 来源绑定任务 Supply，通过跨默认版本导表和双席冷恢复。Cocoon 在满额 2000 分组合中验收。[v22 500 分建房回执](evidence/pvp-roachling-skirmish-release-selection-web.public.json)
 
+同一 500 分房实际部署 Firebat 和 Corpser。手机席第 6 签实付 2 BM 并安置三只 0 Supply 的 Roachling。双席重进和重放一致，继续使用原房进入后续回合。[v22 满额 500 分原房召唤](evidence/pvp-engineering-web-roachling-skirmish.public.json)
+
 v22 的 Builder 在 500／2000 分配置逐 ID 比对 21 条媒体来源。桌面验证 Firebat 商品照可打开，手机验证感染步兵与 Slayer 的来源提示。共 21 个正式卡图待补，其中 Firebat 已有核实商品照。[v22 Builder 媒体](evidence/pvp-builder-media-web-v22.public.json)
 
 ## 远程与近战的逐模型模板覆盖
