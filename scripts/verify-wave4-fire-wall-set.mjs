@@ -12,16 +12,18 @@ import { declareWave3EngineeringCoherencyV1 } from './support/wave3-room-boundar
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const blink = 'unit:stalker/blink-movement-phase@1';
+const squadron = 'unit:stalker/squadron-any-phase@1';
 const phase = 'card:warp_prism/phase-any@1';
 const inputs = await loadWave4FirebatInputs(root);
 const output = await fs.mkdtemp(path.join(root, 'build/wave4-web/firebat/fire-wall-set-'));
 const selected = process.argv.find(arg => arg.startsWith('--case='))?.slice(7);
-const cases = ['blink-survives', 'blink-destroyed', 'warp-prism'].filter(id => !selected || selected === id);
+const cases = selected === 'blink-replan' ? [selected]
+  : ['blink-survives', 'blink-destroyed', 'warp-prism'].filter(id => !selected || selected === id);
 assert.ok(cases.length);
 const actor = state => state.pieces.find(piece => piece.id === 'enemy');
 const cards = state => state.cardResources.player2;
-const location = (modelId, xMilliInches) => ({
-  modelId, xMilliInches, yMilliInches: 17350, elevation: 'ground', supportTerrainIds: [],
+const location = (modelId, xMilliInches, yMilliInches = 17350) => ({
+  modelId, xMilliInches, yMilliInches, elevation: 'ground', supportTerrainIds: [],
 });
 function wallThreat(action) {
   for (let row = action; row; row = row.sourceAction) if (row.fireWallThreat) return row.fireWallThreat;
@@ -33,19 +35,23 @@ for (const id of cases) {
   const isBlink = id !== 'warp-prism';
   const definitionId = isBlink ? blink : phase;
   const destroyed = id === 'blink-destroyed';
+  const replan = id === 'blink-replan';
   const roomId = 'wave4-fire-wall-' + id + '-' + path.basename(output);
   const directory = path.join(output, id);
   const scene = createWave4FirebatScene(inputs, { fireWallPlacement: true, opponentRecordKey: 'stalker',
+    opponentCompositionKind: replan ? 'large' : 'small',
+    ...(replan ? { opponentCharacteristicDefinitionIds: [squadron], opponentCoherencyRangeMilliInches: 4000 } : {}),
     opponentFaction: 'daelaam', opponentCards: ['forge', 'warp_prism'],
     relocationDefinitionIds: [blink, phase], upgrades: [{ upgradeName: 'Incinerator Gauntlets' }] });
   Object.assign(scene.runtimeOptions, { includeFireWallPlacementOnly: false, includeFireWallMovement: true,
     includeFireWallCharge: true, includeFireWallDeployAndDisengage: true, includeFireWallCloseRanks: true,
     includeFireWallRelocationSet: true, includeHits: true });
   Object.assign(scene.scenario, { kind: 'wave4_fire_wall_set', caseId: id, fireWallPlacementOnly: false });
-  const [leader] = actor(scene.state).models;
-  assert.equal(actor(scene.state).models.length, 1);
+  const [leader, follower] = actor(scene.state).models;
+  assert.equal(actor(scene.state).models.length, replan ? 2 : 1);
   Object.assign(leader, { xInches: 20, yInches: 17.35 });
-  if (destroyed) {
+  if (replan) Object.assign(follower, { xInches: 20, yInches: 20.60 });
+  if (destroyed || replan) {
     const wounded = actor(scene.state);
     wounded.statuses = wounded.statuses.filter(status => status !== 'Shielded');
     wounded.firstModelShieldCapacityApplied = false;
@@ -53,10 +59,11 @@ for (const id of cases) {
     leader.damage = wounded.damageMarker;
     leader.remainingWounds = 1;
   }
-  declareWave3EngineeringCoherencyV1(scene.state, { planIdPrefix: roomId });
+  declareWave3EngineeringCoherencyV1(scene.state, { planIdPrefix: roomId,
+    coherencyRangeForPiece: piece => replan && piece.id === 'enemy' ? 4000 : undefined });
   const bound = await bindWave4TurretRoom({ inputs, ...scene, directory });
   const native = bound.open();
-  let head, boundaryRevision, tokenId;
+  let head, boundaryRevision, tokenId, replanRevision;
   try {
     const seats = await native.create(roomId, bound.authority);
     const load = () => native.store.loadRoom(roomId);
@@ -83,14 +90,16 @@ for (const id of cases) {
     const domain = menu(before).parameterDomains.find(row => row.definitionId === definitionId && row.pieceId === 'enemy');
     assert.ok(domain, 'FIRE_WALL_SET_SOURCE_REQUIRED:' + JSON.stringify(menu(before).unsupportedDiagnostics));
     const ids = isBlink ? domain.parameterSchema.paymentCardInstanceIds.enum.find(row => row.length === 1) : null;
-    const proposal = { leadingModelId: leader.id, placements: [location(leader.id, 19350)],
+    const proposal = { leadingModelId: leader.id,
+      placements: [location(leader.id, 19350), ...(replan ? [location(follower.id, 19350, 20600)] : [])],
       ...(ids ? { paymentCardInstanceIds: ids } : {}) };
     const threat = wallThreat(bound.runtime.instantiate(state, domain, proposal).action);
     assert.ok(threat);
     assert.equal(threat.leadingPathSegment, null);
-    assert.deepEqual(threat.endpointModelIds, [leader.id]);
+    if (replan) assert.ok(threat.endpointModelIds.includes(leader.id));
+    else assert.deepEqual(threat.endpointModelIds, [leader.id]);
     tokenId = threat.tokenId;
-    if (isBlink) {
+    if (isBlink && !replan) {
       const beyond = { ...proposal, placements: [location(leader.id, 14100)] };
       assert.equal(wallThreat(bound.runtime.instantiate(state, domain, beyond).action), null);
       const token = state.board.tokens.find(row => row.tokenId === tokenId);
@@ -115,14 +124,34 @@ for (const id of cases) {
       const options = menu(snapshot);
       assert.equal(options.parameterDomains.length + options.candidates.length, 1);
       const stepDomain = options.parameterDomains[0];
-      if (stepDomain) await apply(stepDomain, timingParameters(stepDomain.sourceDomain || stepDomain));
+      if (replan && snapshot.envelope.state.pendingOfficialFireWallMovement.stage === 'set') {
+        const current = actor(snapshot.envelope.state);
+        assert.ok(current.isOnField && !current.isInReserves);
+        assert.ok(current.models.find(row => row.id === leader.id).isDestroyed);
+        assert.ok(stepDomain.constraints.placementCostCommitted);
+        assert.deepEqual(current.models.filter(row => !row.isDestroyed).map(row => row.id), [follower.id]);
+        assert.deepEqual(cards(snapshot.envelope.state), cards(waiting));
+        await apply(stepDomain, { leadingModelId: follower.id, placements: [location(follower.id, 19750, 20600)] });
+        replanRevision = snapshot.stateRevision + 1;
+        break;
+      }
+      if (replan && stepDomain?.actionType === 'choose_automatic_hits_casualties') {
+        const casualty = snapshot.envelope.state.pendingOfficialAutomaticHits.casualtyDomain;
+        const chosen = casualty.legalSelections.find(row => row.casualtyModelIds.includes(leader.id));
+        assert.ok(chosen);
+        await apply(stepDomain, { casualtySelectionHash: chosen.selectionHash });
+      } else if (stepDomain) await apply(stepDomain, timingParameters(stepDomain.sourceDomain || stepDomain));
       else await finite(options.candidates[0].actionType);
     }
     head = await load();
     const final = head.envelope.state;
     assert.equal(final.pendingOfficialFireWallMovement, undefined);
     assert.equal(actor(final).isDestroyed, destroyed);
-    assert.equal(actor(final).models[0].xInches, destroyed ? leader.xInches : 19.35);
+    if (replan) {
+      assert.ok(replanRevision);
+      assert.deepEqual(actor(final).models.filter(row => !row.isDestroyed).map(({ id, xInches, yInches }) =>
+        [id, xInches, yInches]), [[follower.id, 19.75, 20.60]]);
+    } else assert.equal(actor(final).models[0].xInches, destroyed ? leader.xInches : 19.35);
     assert.deepEqual(cards(final), cards(waiting));
     assert.equal(final.activeAbilityUseHistory.filter(row => row.pieceId === 'enemy' && row.routeId === definitionId).length, 1);
     assert.ok(!menu(head).parameterDomains.some(row => row.definitionId === definitionId && row.pieceId === 'enemy'));
@@ -142,13 +171,20 @@ for (const id of cases) {
     assert.equal(events[damage].stages.armourRolls.length, 5);
     assert.equal(events.filter(row => row.type === events[committed].type).length, 1);
     assert.ok(destroyed ? relocated === -1 : relocated > damage);
+    if (replan) {
+      assert.deepEqual(events[damage].casualtyModelIds, [leader.id]);
+      assert.ok(events.some(row => row.type === 'fire_wall_set_replan_required'));
+      assert.equal(journal.find(row => row.postStateRevision === replanRevision).applyingSeatKey, 'player2');
+    }
     const replay = cold.engine.replay({ initialEnvelope: saved.initialEnvelope, journal });
     assert.ok(replay.ok);
     assert.deepEqual(replay.envelope, head.envelope);
     const proof = { id, definitionId, roomId, directoryRef: path.relative(root, directory),
       boundaryRevision, tokenId, signedActions: journal.length, actualDamage: events[damage].stages.totalDamage,
       paymentCount: 1, paidWith: isBlink ? 'PE' : 'source_card',
-      pathIgnored: true, crossesWithoutEndpointControlVerified: isBlink,
+      pathIgnored: true, crossesWithoutEndpointControlVerified: isBlink && !replan,
+      ...(replan ? { replanRevision, casualtyModelIds: events[damage].casualtyModelIds, replacementLeaderId: follower.id,
+        replacementPosition: { xMilliInches: 19750, yMilliInches: 20600 }, onTableReplanVerified: true } : {}),
       placementResumed: !destroyed, destroyedBeforePlacement: destroyed, coldReplay: true, stateHash: head.envelope.stateHash };
     results.push(proof);
     console.log(JSON.stringify(proof));

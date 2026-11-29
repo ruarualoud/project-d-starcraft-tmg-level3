@@ -5981,11 +5981,12 @@
         "docs/development/wave4/evidence/fire-wall-holo-decoy.public.json",
         "docs/development/wave4/evidence/fire-wall-holo-decoy-web.public.json",
         "docs/development/wave4/evidence/fire-wall-deploy-multimodel-native.public.json",
-        "docs/development/wave4/evidence/fire-wall-deploy-multimodel-web.public.json"
+        "docs/development/wave4/evidence/fire-wall-deploy-multimodel-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-set-blink-replan-native.public.json"
       ],
       "remaining": [
         "remaining_multi_model_summon_and_morph_hosts",
-        "on_table_multimodel_set_casualty_replan_verification",
+        "on_table_multimodel_set_casualty_replan_web_verification",
         "multimodel_close_ranks_casualty_replan_and_token_displacement_combination_verification",
         "multimodel_charge_casualty_replan_and_terran_charge_combination_verification"
       ],
@@ -6005,6 +6006,14 @@
         "ownerReplanned": true,
         "phoneViewportWidth": 390,
         "bothSeatsReplayVerified": true
+      },
+      "multiModelOnTableBlinkNative": {
+        "signedActions": 9,
+        "replanRevision": 9,
+        "ownerReplanned": true,
+        "paidPeOnce": true,
+        "survivedModels": 1,
+        "readOnlyColdReplay": true
       }
     }
   ],
