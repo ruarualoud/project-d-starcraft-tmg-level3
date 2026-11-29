@@ -1,10 +1,43 @@
 import assert from 'node:assert/strict';
+import { resolveOfficialArmourChoiceV1 } from '../../packages/rule-atoms/official-armour-choice-kernel-v1.mjs';
 
 const weaponName = 'Shock Cannon';
 
 function sourceAction(action) {
   while (action.sourceAction) action = action.sourceAction;
   return action;
+}
+
+function succeeds(roll, threshold) {
+  return roll === 6 || (roll !== 1 && roll >= threshold);
+}
+
+function verifySignedTemplateDice(event) {
+  const { hit, effects, armour, evade } = event.stages;
+  assert.ok(event.chanceReveals.every(roll => Number.isInteger(roll) && roll >= 1 && roll <= 6));
+  assert.deepEqual(event.chanceReveals, [
+    ...hit.rolls, ...effects.surgeRolls,
+    ...armour.rolls, ...armour.unusedPreallocatedRolls,
+    ...evade.rolls, ...evade.unusedPreallocatedRolls,
+  ], 'Template stage dice must match the signed chance reveals');
+  assert.equal(hit.rolls.length, hit.dice);
+  assert.equal(hit.thresholdByDieIndex.length, hit.dice);
+  const successfulHitIndices = hit.rolls.flatMap((roll, index) =>
+    succeeds(roll, hit.thresholdByDieIndex[index]) ? [index] : []);
+  assert.deepEqual(hit.successfulHitDieIndices, successfulHitIndices);
+  const failedHitIndices = hit.rolls.flatMap((_, index) => successfulHitIndices.includes(index) ? [] : [index]);
+  assert.deepEqual(hit.failedHitDieIndices, failedHitIndices);
+  const convertedHitIndices = new Set(hit.convertedFailedHitDieIndices);
+  assert.equal(convertedHitIndices.size, hit.convertedFailedHitDieIndices.length);
+  assert.ok([...convertedHitIndices].every(index => failedHitIndices.includes(index)));
+  assert.equal(hit.hits, successfulHitIndices.length + convertedHitIndices.size);
+
+  assert.equal(armour.rolls.length, armour.dice);
+  const { saves } = resolveOfficialArmourChoiceV1({ rolls: armour.rolls, threshold: armour.threshold,
+    tough: armour.toughValue ?? 0, convertedFailedDieIndices: armour.convertedFailedDieIndices ?? [] });
+  assert.equal(armour.saves, saves);
+  assert.equal(evade.rolls.length, evade.dice);
+  assert.equal(evade.saves, evade.rolls.filter(roll => succeeds(roll, evade.effectiveThreshold)).length);
 }
 
 export function verifyWave4RangedTemplatePools(event, { mainRateModifier = 0 } = {}) {
@@ -32,6 +65,7 @@ export function verifyWave4RangedTemplatePools(event, { mainRateModifier = 0 } =
   assert.equal(evade.confirmedDamageDice, evade.damagePoolBeforeEvade - evade.saves);
   assert.equal(damage.damagePoolDice, evade.confirmedDamageDice);
   assert.equal(damage.totalDamage, damage.damagePoolDice * damage.damagePerDie);
+  verifySignedTemplateDice(event);
 }
 
 export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = false, requireComplete = true } = {}) {
@@ -68,7 +102,6 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
         assert.equal(batch.unitId, targetId);
         assert.equal(batch.mainTarget, targetId === shot.primaryTargetUnitId);
         assert.equal(batch.sourceRateOfAttackModifier, batch.mainTarget ? 4 : 0);
-        verifyWave4RangedTemplatePools(event, { mainRateModifier: 4 });
         assert.ok(attackResolutionHash);
         assert.ok(casualtyModelIds.every(id => batch.affectedModelIds.includes(id)));
         let defenderChoice;
@@ -87,6 +120,7 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
           pendingCasualtyRolls = undefined;
           signedCasualtyChoice = undefined;
         }
+        verifyWave4RangedTemplatePools(event, { mainRateModifier: 4 });
         const supplyLost = event.currentSupplyBefore - event.currentSupplyAfter;
         const supply = receipt.events.filter(row => row.type === 'supply_loss_recorded' && row.unitId === targetId);
         assert.equal(supply.reduce((total, row) => total + row.supplyDelta, 0), supplyLost);

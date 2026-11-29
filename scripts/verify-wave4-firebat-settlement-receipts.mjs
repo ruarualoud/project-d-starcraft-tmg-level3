@@ -18,6 +18,7 @@ const cases = [
   { ref: 'firebat-flamer-melee-web', melee: true, web: true },
   { ref: 'pvp-engineering-web-siege-detonation-match-skirmish', fullMatch: true },
   { ref: 'pvp-engineering-web-tal-darim-reserve-aura-match-skirmish', fullMatch: true },
+  { ref: 'pvp-engineering-web-tactics-fire-it-up-skirmish', checkpoint: true },
 ];
 
 const results = [];
@@ -26,18 +27,23 @@ for (const spec of cases) {
   const evidence = JSON.parse(await fs.readFile(path.join(evidenceDirectory, evidenceRef), 'utf8'));
   const entry = evidence.results?.[0] ?? evidence;
   const roomId = spec.web ? 'product-wave4-web-' + entry.kind : entry.roomId;
-  const directoryRef = spec.fullMatch ? path.join(evidence.directoryRef, 'rooms', roomId)
+  const joinedWeb = spec.fullMatch || spec.checkpoint;
+  const directoryRef = joinedWeb ? path.join(evidence.directoryRef, 'rooms', roomId)
     : spec.web ? path.join(evidence.runRef, 'rooms', entry.kind) : entry.directoryRef;
-  const expectedRevision = spec.fullMatch ? entry.revision : entry.attack?.signedActions ?? entry.signedActions;
+  const expectedRevision = joinedWeb ? entry.revision : entry.attack?.signedActions ?? entry.signedActions;
   const expectedHash = spec.web ? entry.trace.at(-1).stateHash
     : entry.attack?.terminalStateHash ?? entry.finalStateHash ?? entry.stateHash;
   const store = openWave3EngineeringStoreV1({ directory: path.join(root, directoryRef), filename: 'room.sqlite', readOnly: true });
   try {
     const head = await store.loadRoom(roomId);
-    assert.equal(head.stateRevision, expectedRevision);
-    assert.equal(head.envelope.stateHash, expectedHash);
+    if (spec.checkpoint) assert.ok(head.stateRevision >= expectedRevision);
+    else {
+      assert.equal(head.stateRevision, expectedRevision);
+      assert.equal(head.envelope.stateHash, expectedHash);
+    }
     const bundle = await store.loadReplayBundle(roomId);
-    const receipts = bundle.privateJournal.filter(row => row.payload.type === 'accepted_transition').map(row => row.payload.payload.receipt);
+    const receipts = bundle.privateJournal.filter(row => row.payload.type === 'accepted_transition')
+      .map(row => row.payload.payload.receipt).slice(0, expectedRevision);
     assert.equal(receipts.length, expectedRevision);
     assert.equal(receipts.at(-1).postStateHash, expectedHash);
     for (const [index, receipt] of receipts.entries()) {
@@ -50,12 +56,12 @@ for (const spec of cases) {
     assert.equal(completed.length, 1);
     const { pieceId, resolved, skipped, declarationRevision, completionRevision, coverageReceiptHash } = completed[0];
     assert.equal(completed[0].melee, Boolean(spec.melee));
-    if (!spec.fullMatch) {
+    if (!joinedWeb) {
       for (const kind of ['primary', 'spillover', 'numeric']) assert.ok(resolved.some(row => row.targetKind === kind));
     }
     const tampered = structuredClone(receipts);
     const splash = tampered.flatMap(row => row.events).find(event => event.pieceId === pieceId && event.templateBatch?.mainTarget === false);
-    if (!spec.fullMatch) assert.ok(splash);
+    if (!joinedWeb) assert.ok(splash);
     if (splash) {
       if (spec.melee) splash.stages.surgeResult = 1;
       else splash.stages.effects.surgeResults = [1];
@@ -66,28 +72,44 @@ for (const spec of cases) {
       splash.stages.effects.lockedInApplied = true;
       assert.throws(() => verifyWave4FirebatSettlements(tampered), { name: 'AssertionError' });
     }
+    const changedDice = structuredClone(receipts);
+    const rangedTemplate = changedDice.flatMap(row => row.events)
+      .find(event => event.type === 'ranged_attack' && event.pieceId === pieceId && event.firebatBatchId && event.templateBatch);
+    if (!spec.melee) assert.ok(rangedTemplate);
+    if (rangedTemplate) {
+      const rolls = rangedTemplate.stages.hit.rolls;
+      rolls[0] = rolls[0] % 6 + 1;
+      assert.throws(() => verifyWave4FirebatSettlements(changedDice), /stage dice must match the signed chance reveals/);
+    }
     const casualtyRevision = resolved.find(row => row.targetKind === 'spillover' && row.casualtyOwner)?.revision
       ?? resolved.find(row => row.casualtyOwner)?.revision;
-    if (!spec.fullMatch) assert.ok(casualtyRevision);
+    if (!joinedWeb) assert.ok(casualtyRevision);
     if (casualtyRevision) {
       const wrongSigner = structuredClone(receipts);
       const chosen = wrongSigner.find(row => row.postStateRevision === casualtyRevision);
       chosen.applyingSeatKey = chosen.applyingSeatKey === 'player1' ? 'player2' : 'player1';
       assert.throws(() => verifyWave4FirebatSettlements(wrongSigner), /signed by the affected unit owner/);
     }
-    if (spec.fullMatch) {
-      assert.equal(entry.terminal, true);
-      assert.equal(entry.recoveredBothSeats, true);
+    if (joinedWeb) {
+      if (spec.fullMatch) {
+        assert.equal(entry.terminal, true);
+        assert.equal(entry.recoveredBothSeats, true);
+      } else {
+        assert.equal(evidence.status, 'verified_signed_combat_checkpoint');
+        assert.deepEqual(verifyWave4FirebatSettlements(receipts, { rangedOnly: true }), entry.firebatSettlements);
+      }
       const declaration = entry.firebatActions.find(event => event.type === 'firebat_flamer_declared');
       assert.equal(declaration?.revision, declarationRevision);
       assert.equal(declaration?.coverageReceiptHash, coverageReceiptHash);
     }
     if (spec.web) assert.ok(entry.twoSeatsVerified && entry.bothSeatsReplayVerified);
     results.push({ evidenceRef, roomId, signedActions: expectedRevision, stateHash: expectedHash,
-      melee: Boolean(spec.melee), web: Boolean(spec.web || spec.fullMatch), completionRevision, resolved, skipped,
+      melee: Boolean(spec.melee), web: Boolean(spec.web || joinedWeb), completionRevision, resolved, skipped,
       ...(spec.fullMatch ? { webTerminal: true, declarationRevision, coverageReceiptHash } : {}),
+      ...(spec.checkpoint ? { webCheckpoint: true, declarationRevision, coverageReceiptHash } : {}),
       ...(splash ? { invalidSpilloverSurgeRejected: true } : {}),
       ...(splash && !spec.melee ? { invalidSpilloverLockedInRejected: true } : {}),
+      ...(rangedTemplate ? { tamperedStageDieRejected: true } : {}),
       ...(casualtyRevision ? { wrongCasualtySeatRejected: true } : {}) });
   } finally { store.close(); }
 }

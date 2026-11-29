@@ -71,6 +71,13 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
       const attack = findShockCannon(changedDamage);
       attack.stages.damage.totalDamage += 1;
       assert.throws(() => verifyWave4SiegeSettlements(changedDamage, options), { name: 'AssertionError' });
+      const changedStageDie = structuredClone(receipts);
+      const changedDice = findShockCannon(changedStageDie).stages.hit.rolls;
+      changedDice[0] = changedDice[0] % 6 + 1;
+      assert.throws(() => verifyWave4SiegeSettlements(changedStageDie, options), /stage dice must match the signed chance reveals/);
+      const changedHitIndex = structuredClone(receipts);
+      findShockCannon(changedHitIndex).stages.hit.successfulHitDieIndices.push(-1);
+      assert.throws(() => verifyWave4SiegeSettlements(changedHitIndex, options), { name: 'AssertionError' });
       if (verifyUnmodifiedPool) for (const batch of settlement.batches.filter(batch => !batch.skipped)) {
         assert.equal(batch.attackDice, batch.coveredModels + (batch.mainTarget ? 4 : 0));
       }
@@ -121,7 +128,7 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
         ...(spillover ? { unauthorizedSpilloverSurgeRejected: true, unauthorizedSpilloverLockedInRejected: true } : {}),
         ...(selectedBatches.length ? { signedCasualtyBatches: selectedBatches.length, tamperedResumeRollRejected: true,
           wrongDefenderSignerRejected: true } : {}),
-        tamperedDamageRejected: true });
+        tamperedDamageRejected: true, tamperedStageDieRejected: true, tamperedHitIndexRejected: true });
     } finally {
       store.close();
     }

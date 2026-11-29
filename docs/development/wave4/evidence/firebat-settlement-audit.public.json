@@ -119,6 +119,7 @@
       "skipped": [],
       "invalidSpilloverSurgeRejected": true,
       "invalidSpilloverLockedInRejected": true,
+      "tamperedStageDieRejected": true,
       "wrongCasualtySeatRejected": true
     },
     {
@@ -191,6 +192,7 @@
       "skipped": [],
       "invalidSpilloverSurgeRejected": true,
       "invalidSpilloverLockedInRejected": true,
+      "tamperedStageDieRejected": true,
       "wrongCasualtySeatRejected": true
     },
     {
@@ -305,6 +307,7 @@
       "skipped": [],
       "invalidSpilloverSurgeRejected": true,
       "invalidSpilloverLockedInRejected": true,
+      "tamperedStageDieRejected": true,
       "wrongCasualtySeatRejected": true
     },
     {
@@ -600,7 +603,8 @@
       "skipped": [],
       "webTerminal": true,
       "declarationRevision": 72,
-      "coverageReceiptHash": "c095d4bd457d0409098aaf7f747f6756edee2ba9ee9a681a68b910b6b7521d5f"
+      "coverageReceiptHash": "c095d4bd457d0409098aaf7f747f6756edee2ba9ee9a681a68b910b6b7521d5f",
+      "tamperedStageDieRejected": true
     },
     {
       "evidenceRef": "pvp-engineering-web-tal-darim-reserve-aura-match-skirmish.public.json",
@@ -642,7 +646,51 @@
       "skipped": [],
       "webTerminal": true,
       "declarationRevision": 81,
-      "coverageReceiptHash": "455d3cbf6305cdfec21215eb76b24d2bf7fdae225a0a59f2b3aac0cbbf69d600"
+      "coverageReceiptHash": "455d3cbf6305cdfec21215eb76b24d2bf7fdae225a0a59f2b3aac0cbbf69d600",
+      "tamperedStageDieRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-tactics-fire-it-up-skirmish.public.json",
+      "roomId": "product-wave4-pvp-257973f2-7c9f-437d-8a6a-7d721e720527",
+      "signedActions": 97,
+      "stateHash": "e334d02e131f69769f598f140e37c868be126f8cd3a28f336cd1ece5fe4cbd3b",
+      "melee": false,
+      "web": true,
+      "completionRevision": 93,
+      "resolved": [
+        {
+          "revision": 90,
+          "batchId": "numeric",
+          "targetId": "player1-unit-1",
+          "targetKind": "numeric",
+          "attackDice": 2,
+          "armourDice": 2,
+          "evadeDice": 0,
+          "totalDamage": 1,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 93,
+          "batchId": "player2-unit-1-model-3::player1-unit-1",
+          "targetId": "player1-unit-1",
+          "targetKind": "primary",
+          "coveredModels": 2,
+          "targetOwner": "player1",
+          "attackDice": 2,
+          "armourDice": 2,
+          "evadeDice": 0,
+          "fixedSurge": 2,
+          "totalDamage": 1,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        }
+      ],
+      "skipped": [],
+      "webCheckpoint": true,
+      "declarationRevision": 87,
+      "coverageReceiptHash": "e21d8d5cfeea1f4cf62f0c122df70ea3d7ba4542ed4391bba5a5df53eaca20db",
+      "tamperedStageDieRejected": true
     }
   ],
   "geometryMillimetres": [

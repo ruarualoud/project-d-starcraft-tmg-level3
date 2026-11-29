@@ -70,7 +70,9 @@
       "signedCasualtyBatches": 1,
       "tamperedResumeRollRejected": true,
       "wrongDefenderSignerRejected": true,
-      "tamperedDamageRejected": true
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true
     },
     {
       "evidenceRef": "firebat-siege-template-coexistence.public.json",
@@ -153,7 +155,9 @@
       "signedCasualtyBatches": 2,
       "tamperedResumeRollRejected": true,
       "wrongDefenderSignerRejected": true,
-      "tamperedDamageRejected": true
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true
     },
     {
       "evidenceRef": "detonation-declaration.public.json",
@@ -237,7 +241,9 @@
       "signedCasualtyBatches": 2,
       "tamperedResumeRollRejected": true,
       "wrongDefenderSignerRejected": true,
-      "tamperedDamageRejected": true
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true
     },
     {
       "evidenceRef": "detonation-declaration.public.json",
@@ -321,7 +327,9 @@
       "signedCasualtyBatches": 2,
       "tamperedResumeRollRejected": true,
       "wrongDefenderSignerRejected": true,
-      "tamperedDamageRejected": true
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true
     },
     {
       "evidenceRef": "pvp-siege-template-aftershock-sizes-native.public.json",
@@ -427,7 +435,9 @@
       "signedCasualtyBatches": 1,
       "tamperedResumeRollRejected": true,
       "wrongDefenderSignerRejected": true,
-      "tamperedDamageRejected": true
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true
     },
     {
       "evidenceRef": "pvp-siege-template-friendly-splash-native.public.json",
@@ -510,7 +520,9 @@
       "signedCasualtyBatches": 1,
       "tamperedResumeRollRejected": true,
       "wrongDefenderSignerRejected": true,
-      "tamperedDamageRejected": true
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true
     },
     {
       "evidenceRef": "pvp-engineering-web-siege-detonation-match-standard.public.json",
@@ -565,7 +577,9 @@
       "signedCasualtyBatches": 1,
       "tamperedResumeRollRejected": true,
       "wrongDefenderSignerRejected": true,
-      "tamperedDamageRejected": true
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true
     },
     {
       "evidenceRef": "pvp-engineering-web-infested-turret-match-standard.public.json",
@@ -620,7 +634,9 @@
       "signedCasualtyBatches": 1,
       "tamperedResumeRollRejected": true,
       "wrongDefenderSignerRejected": true,
-      "tamperedDamageRejected": true
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true
     },
     {
       "evidenceRef": "pvp-engineering-web-tal-darim-full-budget-match-standard.public.json",
@@ -664,7 +680,9 @@
         ],
         "completedRevision": 50
       },
-      "tamperedDamageRejected": true
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true
     },
     {
       "evidenceRef": "pvp-engineering-web-tactics-full-budget-combat-standard.public.json",
@@ -705,7 +723,9 @@
         ],
         "completedRevision": 48
       },
-      "tamperedDamageRejected": true
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true
     },
     {
       "evidenceRef": "pvp-engineering-web-tactics-full-budget-siege-spillover-standard.public.json",
@@ -762,7 +782,9 @@
       },
       "unauthorizedSpilloverSurgeRejected": true,
       "unauthorizedSpilloverLockedInRejected": true,
-      "tamperedDamageRejected": true
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true
     }
   ],
   "sourceHeldDefinitions": 39,
