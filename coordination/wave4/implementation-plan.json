@@ -326,7 +326,20 @@
         "fullMatchAdmission": false,
         "nativeEvidenceRef": "docs/development/wave4/evidence/fire-wall-morph-native.public.json",
         "webEvidenceRef": "docs/development/wave4/evidence/fire-wall-morph-web.public.json",
-        "webReentryEvidenceRef": "docs/development/wave4/evidence/fire-wall-morph-web-reentry.public.json"
+        "webReentryEvidenceRef": "docs/development/wave4/evidence/fire-wall-morph-web-reentry.public.json",
+        "candidateComposition": {
+          "abilityScope": "scoped_native_abilities_v21",
+          "lifecycleSourceVersion": "2.28.0",
+          "definitionIds": ["card:cocoon/ravager-morph-any@1", "card:cocoon/spawn-larva-any@1"],
+          "skirmishMineralSpentBySide": { "player1": 500, "player2": 500 },
+          "skirmishRoom": "product-wave4-pvp-5285c3c6-8ff3-4ee3-b8ae-e88beb068313",
+          "skirmishGuestPinnedBuilderAndColdRecoveryVerified": true,
+          "standardReaverLifecycleRoutesRetained": 5,
+          "standardUnselectedStateAndOptionsMatchV20": true,
+          "skirmishWebEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-release-selection-web.public.json",
+          "standardCompositionEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-composition-standard.public.json",
+          "fullMatchAdmission": false
+        }
       },
       "engineeringReaverSourceComposition": {
         "abilityScope": "scoped_native_abilities_v14",
@@ -1467,7 +1480,7 @@
   },
   "next": [
     "继续 Seek Bloodshed 跨高程、更多障碍及连线约束的路线与队形证明。",
-    "继续火墙的多模型召唤及多模型伤亡重排，合并已验的 Cocoon 变形专项。",
+    "继续火墙的多模型召唤及多模型伤亡重排，续验 v21 Cocoon 房的实际部署和回合。",
     "继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。",
     "续验 v12、v13 和 v14 的两规模原签房、复合能力实战及终局冷重放。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"

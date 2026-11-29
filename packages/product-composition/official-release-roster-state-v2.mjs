@@ -62,7 +62,7 @@ import { createOfficialAttackProfileCatalogueV2 } from '../source-data/official-
 import { createOfficialAbilityEffectIrCatalogueV1, createOfficialAbilitySourcePhasePolicyV1 } from '../source-data/official-ability-effect-ir-v1.mjs';
 import { createOfficialMeleeFamilySourceBundleV2 } from './official-melee-family-adapter-v1.mjs';
 import { createOfficialPsionicSourceLifecyclePolicyV1 } from '../source-data/official-psionic-source-lifecycle-policy-v1.mjs';
-import { createOfficialRespawnMorphDataBundleV2, OFFICIAL_SWARMLING_RECONSTITUTION_DEFINITION_ID,
+import { createOfficialRespawnMorphDataBundleV2, OFFICIAL_COCOON_MORPH_DEFINITION_ID, OFFICIAL_SWARMLING_RECONSTITUTION_DEFINITION_ID,
   OFFICIAL_VILELING_RECONSTITUTION_DEFINITION_ID } from '../source-data/official-respawn-morph-data-bundle-v1.mjs';
 import { createOfficialUnitLifecycleFamilySourceBundleV2 } from './official-unit-lifecycle-family-adapter-v1.mjs';
 import { createOfficialRangedFamilySourceBundleV2 } from './official-ranged-family-adapter-v1.mjs';
@@ -294,14 +294,16 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
   }
   const unitRespawnIds = (lifecycle?.definitionIds ?? []).filter(id =>
     id === OFFICIAL_SWARMLING_RECONSTITUTION_DEFINITION_ID || id === OFFICIAL_VILELING_RECONSTITUTION_DEFINITION_ID);
-  if (unitRespawnIds.includes(OFFICIAL_VILELING_RECONSTITUTION_DEFINITION_ID)
+  const cocoonMorph = lifecycle?.definitionIds.includes(OFFICIAL_COCOON_MORPH_DEFINITION_ID);
+  if (cocoonMorph) {
+    state.officialRespawnMorphDataBundle = createOfficialRespawnMorphDataBundleV2({ context, includeMorph: true,
+      ...(unitRespawnIds.length ? { respawnDefinitionIds: unitRespawnIds } : {}) });
+  } else if (unitRespawnIds.includes(OFFICIAL_VILELING_RECONSTITUTION_DEFINITION_ID)
     && lifecycle.compilerScope !== 'current_release_vileling_reconstitution_subset') {
     state.officialRespawnMorphDataBundle = createOfficialRespawnMorphDataBundleV2({ context,
       respawnDefinitionIds: unitRespawnIds });
-  } else if (unitRespawnIds.length || ['current_release_cocoon_spawn_larva_subset',
-    'current_release_cocoon_morph_subset'].includes(lifecycle?.compilerScope)) {
+  } else if (unitRespawnIds.length || lifecycle?.compilerScope === 'current_release_cocoon_spawn_larva_subset') {
     state.officialRespawnMorphDataBundle = createOfficialRespawnMorphDataBundleV2({ context,
-      includeMorph: lifecycle.compilerScope === 'current_release_cocoon_morph_subset',
       ...(unitRespawnIds.length ? { respawnDefinitionId: unitRespawnIds[0] } : {}) });
   }
   if (characteristicDefinitionIds !== undefined) {

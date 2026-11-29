@@ -6,11 +6,12 @@ import path from 'node:path';
 import {createInterface} from 'node:readline';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
-import {createWave4PvpFullBudgetStandardRosters,createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
+import {createWave4PvpCocoonSkirmishRosters,createWave4PvpFullBudgetStandardRosters,createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
 import {readWave4FullStandardBudgetBySide,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
   WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_PVP_REAVER_DEFINITIONS,
   WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_PVP_ADDED_TACTICS,readWave4PvpBoundTactics,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
   WAVE4_CREEP_ABILITY_SCOPE,WAVE4_PVP_CREEP_PLACEMENT_IDS,WAVE4_PVP_STUKOV_CREEP_IDS,
+  WAVE4_COCOON_ABILITY_SCOPE,WAVE4_PVP_COCOON_DEFINITION_IDS,
   WAVE4_PVP_TURRET_DEFINITIONS}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
@@ -25,20 +26,21 @@ const read=async ref=>JSON.parse(await fs.readFile(ref,'utf8'));
 const siege=process.argv.includes('--siege-template');
 const reaver=process.argv.includes('--reaver');
 const creep=process.argv.includes('--creep-displacement');
+const cocoon=process.argv.includes('--cocoon-fire-wall');
 const tactics=creep||process.argv.includes('--tactics');
 const fullBudgetStandard=tactics||process.argv.includes('--full-budget-standard');
 const timing=tactics||process.argv.includes('--timing');
 const reserveAura=timing||fullBudgetStandard||process.argv.includes('--reserve-aura');
 const pylon=reserveAura||process.argv.includes('--tal-darim-pylon');
 const talDarim=pylon||process.argv.includes('--tal-darim');
-assert.ok([siege,reaver,talDarim].filter(Boolean).length<=1);
+assert.ok([siege,reaver,talDarim,cocoon].filter(Boolean).length<=1);
 const standard=siege||reaver||talDarim;
 const scale=standard?'Standard':'Skirmish';
 const mineralBudget=standard?2000:500;
-const selectedScope=creep?WAVE4_CREEP_ABILITY_SCOPE:tactics?WAVE4_TACTICS_ABILITY_SCOPE:timing?WAVE4_TIMING_ABILITY_SCOPE:reserveAura?WAVE4_RESERVE_AURA_ABILITY_SCOPE:pylon?WAVE4_PYLON_ABILITY_SCOPE:talDarim?WAVE4_ROSTER_ABILITY_SCOPE:reaver?WAVE4_REAVER_ABILITY_SCOPE:siege?WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE:WAVE4_FIREBAT_ABILITY_SCOPE;
-const restartedDefaultScope=creep?WAVE4_TACTICS_ABILITY_SCOPE:tactics?WAVE4_TIMING_ABILITY_SCOPE:timing?WAVE4_RESERVE_AURA_ABILITY_SCOPE:reserveAura?WAVE4_PYLON_ABILITY_SCOPE:pylon?WAVE4_ROSTER_ABILITY_SCOPE:talDarim?WAVE4_REAVER_ABILITY_SCOPE:reaver?WAVE4_FIRE_WALL_ABILITY_SCOPE:WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE;
-const restartedFlag=creep?'--tactics-abilities':tactics?'--timing-abilities':timing?'--reserve-aura-abilities':reserveAura?'--pylon-abilities':pylon?'--roster-abilities':talDarim?'--reaver-abilities':reaver?'--fire-wall-abilities':'--compound-terrain-abilities';
-const candidates=fullBudgetStandard?createWave4PvpFullBudgetStandardRosters():createWave4PvpRosterCandidates({firebatFlamerUpgrade:true,siegeTemplateDemo:standard,
+const selectedScope=cocoon?WAVE4_COCOON_ABILITY_SCOPE:creep?WAVE4_CREEP_ABILITY_SCOPE:tactics?WAVE4_TACTICS_ABILITY_SCOPE:timing?WAVE4_TIMING_ABILITY_SCOPE:reserveAura?WAVE4_RESERVE_AURA_ABILITY_SCOPE:pylon?WAVE4_PYLON_ABILITY_SCOPE:talDarim?WAVE4_ROSTER_ABILITY_SCOPE:reaver?WAVE4_REAVER_ABILITY_SCOPE:siege?WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE:WAVE4_FIREBAT_ABILITY_SCOPE;
+const restartedDefaultScope=creep||cocoon?WAVE4_TACTICS_ABILITY_SCOPE:tactics?WAVE4_TIMING_ABILITY_SCOPE:timing?WAVE4_RESERVE_AURA_ABILITY_SCOPE:reserveAura?WAVE4_PYLON_ABILITY_SCOPE:pylon?WAVE4_ROSTER_ABILITY_SCOPE:talDarim?WAVE4_REAVER_ABILITY_SCOPE:reaver?WAVE4_FIRE_WALL_ABILITY_SCOPE:WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE;
+const restartedFlag=creep||cocoon?'--tactics-abilities':tactics?'--timing-abilities':timing?'--reserve-aura-abilities':reserveAura?'--pylon-abilities':pylon?'--roster-abilities':talDarim?'--reaver-abilities':reaver?'--fire-wall-abilities':'--compound-terrain-abilities';
+const candidates=cocoon?createWave4PvpCocoonSkirmishRosters():fullBudgetStandard?createWave4PvpFullBudgetStandardRosters():createWave4PvpRosterCandidates({firebatFlamerUpgrade:true,siegeTemplateDemo:standard,
   reaverDemo:reaver,stukovCombatDemo:reaver||talDarim,fireWallDemo:reaver||talDarim,talDarimStandard:talDarim})
   .filter(row=>row.scaleId===scale);
 let child;
@@ -105,7 +107,7 @@ async function importRoster(page,text,name){
 const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
 let proof;
 try{
-  const initial=await start(creep?'--creep-displacement-abilities':tactics?'--tactics-abilities':timing?'--timing-abilities':reserveAura?'--reserve-aura-abilities':pylon?'--pylon-abilities':talDarim?'--roster-abilities':reaver?'--reaver-abilities':siege?'--siege-template-abilities':'--firebat-abilities');
+  const initial=await start(cocoon?'--cocoon-abilities':creep?'--creep-displacement-abilities':tactics?'--tactics-abilities':timing?'--timing-abilities':reserveAura?'--reserve-aura-abilities':pylon?'--pylon-abilities':talDarim?'--roster-abilities':reaver?'--reaver-abilities':siege?'--siege-template-abilities':'--firebat-abilities');
   assert.equal(initial.newRoomAbilityScope,selectedScope);
   const desktop=await browser.newContext({viewport:{width:1280,height:900},permissions:['clipboard-read','clipboard-write']});
   const phone=await browser.newContext({viewport:{width:390,height:844}});
@@ -151,7 +153,7 @@ try{
       assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'[]').length,armyKey),0);
     }
     const imported=await importRoster(page,text,name);
-    if(fullBudgetStandard){
+    if(fullBudgetStandard||cocoon){
       assert.deepEqual(imported.tacticalCardIds.map(id=>'tactical_cards:'+id),candidates[index].tacticalCardRecordKeys);
       assert.deepEqual(imported.roster.map(row=>['army_units:'+row.unitId,row.size,
         row.activeUpgrades.map(index=>row.availableUpgrades[index].name)]),
@@ -160,7 +162,7 @@ try{
     return imported;
   }
   armies[0]=await importForLineup(host,0);
-  if(!creep)armies[1]=await importForLineup(guest,1);
+  if(!creep&&!cocoon)armies[1]=await importForLineup(guest,1);
   await host.getByText(armies[0].name,{exact:true}).last().click();
   const setupLabel=await host.getByTestId('army-pinned-setup').innerText();
   for(const value of [setup.minerals,setup.mapBinding.seedId])assert.ok(setupLabel.includes(String(value)));
@@ -184,10 +186,10 @@ try{
 
   let restarted=await start(restartedFlag);
   assert.equal(restarted.newRoomAbilityScope,restartedDefaultScope);
-  if(creep)assert.notEqual(restarted.sourceHash,initial.sourceHash);
+  if(creep||cocoon)assert.notEqual(restarted.sourceHash,initial.sourceHash);
   const resumed=await product(guest,restarted,lineup);
   assert.equal(resumed.lineup.releaseSelection.abilityScope,selectedScope);
-  if(creep){
+  if(creep||cocoon){
     const outsiderContext=await browser.newContext();
     try{
       const denied=await outsiderContext.request.get(restarted.origin+prefix+lineup+'/setup');
@@ -277,6 +279,32 @@ try{
   }
   const runtime=await read(path.join(roomDir,'runtime.json'));
   const actions=runtime.executorManifest.flatMap(row=>row.actionTypes);
+  let cocoonBindings;
+  if(cocoon){
+    const {state}=authority;
+    const scope=await read(path.join(roomDir,'scope.json'));
+    const lifecycle=state.officialUnitLifecycleFamilySourceBundle;
+    const respawnMorph=state.officialRespawnMorphDataBundle;
+    const inventory=await read(path.join(root,'content/source-releases/wave4-20261127/abilities/ability-diff.json'));
+    const held=new Set(inventory.definitions.filter(row=>row.sourceHolds.length).map(row=>row.definitionId));
+    const mineralSpentBySide=Object.fromEntries(Object.entries(state.armyCompositionUpgradeAuditsBySide)
+      .map(([side,audit])=>[side,audit.armyResourceBudgetResult.mineralSpent]));
+    assert.deepEqual(mineralSpentBySide,{player1:500,player2:500});
+    assert.equal(held.size,39);
+    assert.ok(scope.sourceDefinitionIds.every(id=>!held.has(id)));
+    assert.ok(selected.recipes.player2.tacticalCardRecordKeys.includes('tactical_cards:cocoon'));
+    assert.ok(state.pieces.some(piece=>piece.sideKey==='player2'&&piece.officialUnitRecordKey==='army_units:roach'));
+    assert.equal(lifecycle.semanticVersion,'2.28.0');
+    const definitionIds=[...WAVE4_PVP_COCOON_DEFINITION_IDS,WAVE4_PVP_TURRET_DEFINITIONS.set];
+    assert.deepEqual(lifecycle.definitionIds,[...definitionIds].sort());
+    assert.ok(definitionIds.every(id=>scope.sourceDefinitionIds.includes(id)));
+    assert.ok(scope.runtimeOptions.includeFireWallMovement&&scope.runtimeOptions.includeFireWallMorphSet
+      &&scope.runtimeOptions.includeFireWallRespawnSet);
+    assert.equal(respawnMorph.currentMorphCarriers[0].createdUnitProfile.recordKey,'army_units:ravager');
+    assert.deepEqual(actions.filter(type=>type==='resolve_unit_lifecycle_ability'),['resolve_unit_lifecycle_ability']);
+    cocoonBindings={definitionIds,lifecycleVersion:lifecycle.semanticVersion,mineralSpentBySide,
+      retainedCocoonOptionsAcrossDefaultChange:true,guestFirstBuilderOpenAfterDefaultChange:true,frozenBuilderRequiresSeat:true};
+  }
   assert.ok(actions.includes('firebat_flamer_attack')&&actions.includes('firebat_flamer_fight'));
   if(siege)assert.ok(actions.includes('blast_template_attack')&&actions.includes('resolve_blast_template_batch')
     &&actions.includes('choose_blast_template_casualties'));
@@ -350,9 +378,10 @@ try{
     ...(timingBindings?{timingBindings}:{}),
     ...(addedTacticsBindings?{addedTacticsBindings}:{}),
     ...(creepBindings?{creepBindings,guestFirstBuilderOpenAfterDefaultChange:true,frozenBuilderRequiresSeat:true}:{}),
+    ...(cocoonBindings?{cocoonBindings}:{}),
     ...(pylon?{pylonDefinitionIds:WAVE4_PVP_PYLON_DEFINITIONS,overwatchSharesActivationEndConsumer:true}:{}),
     sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false};
 }finally{await browser.close();await stop();}
-const evidenceFile=creep?'pvp-creep-displacement-release-selection-web.public.json':tactics?'pvp-added-tactics-release-selection-web.public.json':timing?(fullBudgetStandard?'pvp-timing-full-budget-release-selection-web.public.json':'pvp-timing-release-selection-web.public.json'):fullBudgetStandard?'pvp-tal-darim-full-budget-release-selection-web.public.json':reserveAura?'pvp-tal-darim-reserve-aura-release-selection-web.public.json':pylon?'pvp-tal-darim-pylon-release-selection-web.public.json':talDarim?'pvp-tal-darim-release-selection-web.public.json':reaver?'pvp-reaver-release-selection-web.public.json':siege?'pvp-siege-template-web-room.public.json':'pvp-release-selection-web.public.json';
+const evidenceFile=cocoon?'pvp-cocoon-release-selection-web.public.json':creep?'pvp-creep-displacement-release-selection-web.public.json':tactics?'pvp-added-tactics-release-selection-web.public.json':timing?(fullBudgetStandard?'pvp-timing-full-budget-release-selection-web.public.json':'pvp-timing-release-selection-web.public.json'):fullBudgetStandard?'pvp-tal-darim-full-budget-release-selection-web.public.json':reserveAura?'pvp-tal-darim-reserve-aura-release-selection-web.public.json':pylon?'pvp-tal-darim-pylon-release-selection-web.public.json':talDarim?'pvp-tal-darim-release-selection-web.public.json':reaver?'pvp-reaver-release-selection-web.public.json':siege?'pvp-siege-template-web-room.public.json':'pvp-release-selection-web.public.json';
 await atomicWrite(path.join(root,'docs/development/wave4/evidence',evidenceFile),JSON.stringify(proof,null,2)+'\n');
 console.log(JSON.stringify(proof));

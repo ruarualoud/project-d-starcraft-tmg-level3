@@ -396,9 +396,11 @@ const artanisPrismId = 'unit:artanis/phase-prism-movement-phase@1';
 const artanisScope = 'current_release_artanis_phase_prism';
 const strategicRecallScope = 'current_release_strategic_recall_subset';
 const wave4HostileIncubationScope = 'current_release_wave4_hostile_incubation_shared_subset';
+const wave4CocoonLifecycleScope = 'current_release_wave4_cocoon_shared_subset';
 const strategicRecallIds = ['card:nexus/strategic-recall-any@1','card:overcharged_nexus/strategic-recall-any@1'];
 const sharedLifecycleScopes = [OFFICIAL_REAVER_SUMMON_SCOPE, strategicRecallScope, artanisScope, moundLifecycleScope, novaLifecycleScope, raidersLifecycleScope, cocoonSharedLifecycleScope, omegaNetworkScope, roachlingLifecycleScope, massRecallLifecycleScope,
-  swarmlingLifecycleScope, dropshipLifecycleScope, pylonLifecycleScope, vilelingLifecycleScope, wave4HostileIncubationScope];
+  swarmlingLifecycleScope, dropshipLifecycleScope, pylonLifecycleScope, vilelingLifecycleScope,
+  wave4HostileIncubationScope, wave4CocoonLifecycleScope];
 const massRecallId = 'card:daelaam/mass-recall-any@1';
 
 function isCurrentRoachlingSummonSource(row) {
@@ -414,6 +416,12 @@ function sharedLifecycleProfile(definitionIds) {
   const hasMicrofactory = definitionIds.includes(OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID);
   if (hasMicrofactory && !definitionIds.includes(OFFICIAL_REAVER_SCARAB_DEFINITION_ID)) {
     fail('UNIT_LIFECYCLE_MICROFACTORY_SCARAB_SOURCE_REQUIRED');
+  }
+  const wave4CocoonIds = [...wave4HostileIncubationIds, OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID,
+    cocoonMorphId, cocoonRespawnId];
+  if ([OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID, cocoonMorphId, cocoonRespawnId].every(id => definitionIds.includes(id))
+    && definitionIds.every(id => wave4CocoonIds.includes(id))) {
+    return { scope: wave4CocoonLifecycleScope, version: '2.28.0', limit: wave4CocoonIds.length };
   }
   if (hasMicrofactory && definitionIds.includes(OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID)
     && definitionIds.every(id => wave4HostileIncubationIds.includes(id) || id === OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID)) {
@@ -507,7 +515,8 @@ function isSharedLifecycleSource(row, scope) {
   if (OFFICIAL_REAVER_SUMMON_IDS.includes(row?.definitionId)) return Boolean(readOfficialReaverSummonSpecV1(row));
   if (row?.definitionId===OFFICIAL_PROXY_PYLON_DEFINITION_ID) return Boolean(createOfficialSpawnRoundAbilityLockPolicyV1(row));
   if (row?.definitionId===OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID) {
-    return scope===wave4HostileIncubationScope&&Boolean(createOfficialSpawnRoundAbilityLockPolicyV1(row));
+    return (scope === wave4HostileIncubationScope || scope === wave4CocoonLifecycleScope)
+      && Boolean(createOfficialSpawnRoundAbilityLockPolicyV1(row));
   }
   if (isOfficialReaverMicrofactorySourceV1(row)) return true;
   if (strategicRecallIds.includes(row?.definitionId)) return row.recordKey === 'tactical_cards:' + row.definitionId.split('/')[0].slice(5)

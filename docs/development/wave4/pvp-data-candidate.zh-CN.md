@@ -25,6 +25,10 @@ v20 500 分新房双席分别导入满额军表。桌面部署双模型 Slayer�
 
 v20 的 2000 分原准备房继续签入双模型 Slayer 和 Stukov。手机席第 6 签设置感染炮塔，保留结构能力及出场轮的 Detection／Ocular 锁。炮塔 Ø80 mm 仍为工程估算。两席核对开局重放，Stukov 方进口 Goliath 的资源转换与 Creep 位移来源均随同一房间清单绑定。[v20 2000 分开局](evidence/pvp-engineering-web-creep-displacement-full-budget-standard.public.json)
 
+v21 沿用 v20 的数据清单。实际军表选用 Cocoon 时，房间以生命周期来源 2.28.0 同时绑定 `card:cocoon/ravager-morph-any@1`、`card:cocoon/spawn-larva-any@1` 和已有的 Hostile Incubation。两条 Cocoon 定义复用原生变形／复生与火墙 SET 后继，新增规则原子 0。500 分房双方各花满 500 矿。桌面席先交军表，默认改回 v19 后手机席首次从受邀房打开 Builder，仍使用冻结的 v21 清单。成房后再次重启，两席恢复同一棋面和执行器。[v21 双席 Builder 与建房回执](evidence/pvp-cocoon-release-selection-web.public.json)
+
+2000 分工厂对照使用 Reaver 对 Cocoon 的合规军表。选入 Cocoon 时逐字段保留五条旧生命周期路由与 Reaver／Scarab 的其他已接定义。移去 Cocoon 后，候选棋面和执行选项与 v20 一致。此对照验证工厂和执行器组合。v21 的实际部署、回合和整局验收待续。[v21 标准规模组合回执](evidence/pvp-cocoon-composition-standard.public.json)
+
 两种规模通过 Web 工程大厅、四份军表导入、双边实际部署及双席重连。桌面 1500 px、手机 390 px，500 分分别部署 Slayer／Firebat，2000 分分别部署 Reaver／Infested Marine。两房各五个签名动作，Preview 不写入状态，两席读取同一状态哈希并可重新进入地图。2000 分示例实际花费 410／340 分，并满足 Wave3 未用预算失效政策。
 
 网页导入此前按同阵营匹配单位，会悄悄漏掉 Stukov 合法购买的 Goliath。导入与手动选择共享候选包的原生建军资格表。2000 分房验证 Goliath 的原正规记录保留，进入 Stukov 阵营后加 Infested 标签、单位技能 CP 转 BM、禁止获得 Burrowed。手机手动选兵录入并保存 Goliath，搜索 Raven 无可选项。[手动 Builder 回执](evidence/pvp-engineering-web-manual.public.json)

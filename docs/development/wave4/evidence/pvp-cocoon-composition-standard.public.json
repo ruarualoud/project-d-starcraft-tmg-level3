@@ -1,0 +1,63 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_cocoon_composition_v1",
+  "status": "passed_scoped_composition",
+  "directoryRef": "build/wave4-web/cocoon-v21-composition-NWwH3O",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v2",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "abilityScope": "scoped_native_abilities_v21",
+  "sourceHeldDefinitions": 39,
+  "results": [
+    {
+      "ownsCocoon": true,
+      "addedDefinitionIds": [
+        "card:cocoon/ravager-morph-any@1",
+        "card:cocoon/spawn-larva-any@1"
+      ],
+      "retainedLifecycleRoutes": [
+        "card:stukov_s_forces/hostile-incubation-any@1",
+        "unit:reaver/microfactory-movement-phase@1",
+        "unit:reaver/phasing-scarab-movement-phase@1",
+        "unit:reaver/scarab-movement-phase@1",
+        "unit:reaver/solarite-scarab-movement-phase@1"
+      ],
+      "lifecycleVersion": "2.28.0",
+      "stateAndOptionsMatchV20WhenUnselected": false,
+      "retainedReaverDefinitions": [
+        "unit:reaver/microfactory-movement-phase@1",
+        "unit:reaver/shuttle-movement-phase@1",
+        "unit:reaver/siege-triangulation-assault-phase@1",
+        "unit:reaver/crawl-over-combat-phase@1",
+        "unit:scarab/nimble-any-phase@1",
+        "unit:solarite_scarab/nimble-any-phase@1",
+        "unit:phasing_scarab/nimble-any-phase@1"
+      ]
+    },
+    {
+      "ownsCocoon": false,
+      "addedDefinitionIds": [],
+      "retainedLifecycleRoutes": [
+        "card:stukov_s_forces/hostile-incubation-any@1",
+        "unit:reaver/microfactory-movement-phase@1",
+        "unit:reaver/phasing-scarab-movement-phase@1",
+        "unit:reaver/scarab-movement-phase@1",
+        "unit:reaver/solarite-scarab-movement-phase@1"
+      ],
+      "lifecycleVersion": "2.27.0",
+      "stateAndOptionsMatchV20WhenUnselected": true,
+      "retainedReaverDefinitions": [
+        "unit:reaver/microfactory-movement-phase@1",
+        "unit:reaver/shuttle-movement-phase@1",
+        "unit:reaver/siege-triangulation-assault-phase@1",
+        "unit:reaver/crawl-over-combat-phase@1",
+        "unit:scarab/nimble-any-phase@1",
+        "unit:solarite_scarab/nimble-any-phase@1",
+        "unit:phasing_scarab/nimble-any-phase@1"
+      ]
+    }
+  ],
+  "newGameAtoms": 0,
+  "signedActions": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

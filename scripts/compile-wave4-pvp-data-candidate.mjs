@@ -141,6 +141,18 @@ export function createWave4PvpFullBudgetStandardRosters(){
   ];
 }
 
+export function createWave4PvpCocoonSkirmishRosters(){
+  const firebat=createWave4PvpRosterCandidates({fireWallDemo:true})
+    .find(row=>row.sideKey==='player2'&&row.scaleId==='Skirmish');
+  return [
+    {...firebat,sideKey:'player1'},
+    roster('player2','Skirmish',500,'zerg_swarm',['accelerating_creep','cocoon'],[
+      unit('roach','roach'),unit('hydralisk','hydralisk','small',['Ancillary Carapace']),
+      unit('zergling','zergling','small',['Adrenal Glands']),
+    ]),
+  ];
+}
+
 async function verifyCandidate(root,inputs,{includeBattlefieldAssets=false}={}){
   const {context,artifacts,inventory,directory,read}=inputs;
   const builder=artifacts.armyBuilder;
