@@ -133,7 +133,7 @@ v19 满额 2000 分 Web 原房第二轮第 35 签由 Stukov 方支付 1 BM，进
 
 远程盖板验收还逐颗核对签名骰序，按各骰阈值重算命中、护甲和闪避，并验 Precision 与 Tough 的转换。Shock Cannon 主批使用覆盖数 +4 与固定 Surge，溅射只使用实覆盖数，无 Surge。Fire it Up 远程盖板复用逐骰检查并保留自己的骰池规则。改动单颗阶段骰值而保留签名骰序的对照在两种武器的审计中均被拒绝。当前共复核 11 发 Shock Cannon 和 Firebat 十间房的 33 个结算批次，含 v19 500 分原房第 90／93 签的普通与 FT 两批。[Shock Cannon 签名审计](evidence/pvp-siege-template-settlement-audit.public.json) · [Firebat 签名审计](evidence/firebat-settlement-audit.public.json)
 
-v19 500 分原房在第五轮第 175 签按任务轮数以 0–0 结束。同一服务的桌面与 390 px 两席重新进入，终态和重放一致。回执保留四次火墙伤害、第 81 签 Ground Armor 和第 93 签 Fire it Up 收尾。[v19 500 分终局](evidence/pvp-engineering-web-tactics-match-skirmish.public.json)
+v19 500 分原房在第五轮第 175 签按任务轮数以 0–0 结束。原服务与独立 Web 服务分别核对桌面、390 px 两席的终态和重放。两份回执逐字段一致，独立重放新增签名 0。回执保留四次火墙伤害、两次 Ground Armor 和第 93 签 Fire it Up 收尾。[v19 500 分终局](evidence/pvp-engineering-web-tactics-match-skirmish.public.json) · [独立双席冷重放](evidence/pvp-engineering-web-tactics-terminal-replay-skirmish.public.json)
 
 Web 原生表单支持输入盖板中心，也可在战桌点选坐标。规则器负责校验主目标覆盖和推导受影响单位。390 px 手机专项从已验证的七签原生棋位创建，实际输入 (24.32, 31.50) 英寸，较默认盖板中心偏移 0.01 英寸。Preview 保持原状态，玩家确认后的签名保留精确坐标及 Trooper、Marine、Goliath 的结算顺序。表单宽 298 px，无横向溢出，双席重进通过。该专项覆盖声明入口。[手动盖板中心 Web 签名](evidence/pvp-siege-template-center-web.public.json)
 

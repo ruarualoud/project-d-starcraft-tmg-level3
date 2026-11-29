@@ -267,7 +267,7 @@
           "evidenceRef": "docs/development/wave4/evidence/firebat-settlement-audit.public.json",
           "newGameAtoms": 0,
           "fullMatchAdmission": false,
-          "webTerminalRooms": 2,
+          "webTerminalRooms": 3,
           "webTerminalVerifier": "verifyWave4FirebatSettlements (ranged)"
         },
         "settlementAuditDefenderSignatureCases": 7,
@@ -1341,6 +1341,9 @@
           "fireItUpCompletionRevision": 93,
           "recoveredBothSeatsInOriginalService": true,
           "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-match-skirmish.public.json",
+          "recoveredBothSeatsInIndependentService": true,
+          "coldReplayNewSignedActions": 0,
+          "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-terminal-replay-skirmish.public.json",
           "fullMatchAdmission": false
         },
         "fullBudgetStandardTerminal": {

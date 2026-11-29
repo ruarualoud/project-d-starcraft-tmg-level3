@@ -18,7 +18,8 @@ const cases = [
   { ref: 'firebat-flamer-melee-web', melee: true, web: true },
   { ref: 'pvp-engineering-web-siege-detonation-match-skirmish', fullMatch: true },
   { ref: 'pvp-engineering-web-tal-darim-reserve-aura-match-skirmish', fullMatch: true },
-  { ref: 'pvp-engineering-web-tactics-fire-it-up-skirmish', checkpoint: true },
+  { ref: 'pvp-engineering-web-tactics-match-skirmish', fullMatch: true,
+    coldReplayRef: 'pvp-engineering-web-tactics-terminal-replay-skirmish.public.json' },
 ];
 
 const results = [];
@@ -27,23 +28,19 @@ for (const spec of cases) {
   const evidence = JSON.parse(await fs.readFile(path.join(evidenceDirectory, evidenceRef), 'utf8'));
   const entry = evidence.results?.[0] ?? evidence;
   const roomId = spec.web ? 'product-wave4-web-' + entry.kind : entry.roomId;
-  const joinedWeb = spec.fullMatch || spec.checkpoint;
-  const directoryRef = joinedWeb ? path.join(evidence.directoryRef, 'rooms', roomId)
+  const directoryRef = spec.fullMatch ? path.join(evidence.directoryRef, 'rooms', roomId)
     : spec.web ? path.join(evidence.runRef, 'rooms', entry.kind) : entry.directoryRef;
-  const expectedRevision = joinedWeb ? entry.revision : entry.attack?.signedActions ?? entry.signedActions;
+  const expectedRevision = spec.fullMatch ? entry.revision : entry.attack?.signedActions ?? entry.signedActions;
   const expectedHash = spec.web ? entry.trace.at(-1).stateHash
     : entry.attack?.terminalStateHash ?? entry.finalStateHash ?? entry.stateHash;
   const store = openWave3EngineeringStoreV1({ directory: path.join(root, directoryRef), filename: 'room.sqlite', readOnly: true });
   try {
     const head = await store.loadRoom(roomId);
-    if (spec.checkpoint) assert.ok(head.stateRevision >= expectedRevision);
-    else {
-      assert.equal(head.stateRevision, expectedRevision);
-      assert.equal(head.envelope.stateHash, expectedHash);
-    }
+    assert.equal(head.stateRevision, expectedRevision);
+    assert.equal(head.envelope.stateHash, expectedHash);
     const bundle = await store.loadReplayBundle(roomId);
     const receipts = bundle.privateJournal.filter(row => row.payload.type === 'accepted_transition')
-      .map(row => row.payload.payload.receipt).slice(0, expectedRevision);
+      .map(row => row.payload.payload.receipt);
     assert.equal(receipts.length, expectedRevision);
     assert.equal(receipts.at(-1).postStateHash, expectedHash);
     for (const [index, receipt] of receipts.entries()) {
@@ -56,12 +53,12 @@ for (const spec of cases) {
     assert.equal(completed.length, 1);
     const { pieceId, resolved, skipped, declarationRevision, completionRevision, coverageReceiptHash } = completed[0];
     assert.equal(completed[0].melee, Boolean(spec.melee));
-    if (!joinedWeb) {
+    if (!spec.fullMatch) {
       for (const kind of ['primary', 'spillover', 'numeric']) assert.ok(resolved.some(row => row.targetKind === kind));
     }
     const tampered = structuredClone(receipts);
     const splash = tampered.flatMap(row => row.events).find(event => event.pieceId === pieceId && event.templateBatch?.mainTarget === false);
-    if (!joinedWeb) assert.ok(splash);
+    if (!spec.fullMatch) assert.ok(splash);
     if (splash) {
       if (spec.melee) splash.stages.surgeResult = 1;
       else splash.stages.effects.surgeResults = [1];
@@ -83,30 +80,32 @@ for (const spec of cases) {
     }
     const casualtyRevision = resolved.find(row => row.targetKind === 'spillover' && row.casualtyOwner)?.revision
       ?? resolved.find(row => row.casualtyOwner)?.revision;
-    if (!joinedWeb) assert.ok(casualtyRevision);
+    if (!spec.fullMatch) assert.ok(casualtyRevision);
     if (casualtyRevision) {
       const wrongSigner = structuredClone(receipts);
       const chosen = wrongSigner.find(row => row.postStateRevision === casualtyRevision);
       chosen.applyingSeatKey = chosen.applyingSeatKey === 'player1' ? 'player2' : 'player1';
       assert.throws(() => verifyWave4FirebatSettlements(wrongSigner), /signed by the affected unit owner/);
     }
-    if (joinedWeb) {
-      if (spec.fullMatch) {
-        assert.equal(entry.terminal, true);
-        assert.equal(entry.recoveredBothSeats, true);
-      } else {
-        assert.equal(evidence.status, 'verified_signed_combat_checkpoint');
-        assert.deepEqual(verifyWave4FirebatSettlements(receipts, { rangedOnly: true }), entry.firebatSettlements);
-      }
+    if (spec.fullMatch) {
+      assert.equal(entry.terminal, true);
+      assert.equal(entry.recoveredBothSeats, true);
       const declaration = entry.firebatActions.find(event => event.type === 'firebat_flamer_declared');
       assert.equal(declaration?.revision, declarationRevision);
       assert.equal(declaration?.coverageReceiptHash, coverageReceiptHash);
     }
+    if (spec.coldReplayRef) {
+      const cold = JSON.parse(await fs.readFile(path.join(evidenceDirectory, spec.coldReplayRef), 'utf8')).results[0];
+      const { newSignedActions, ...replayed } = cold;
+      assert.equal(newSignedActions, 0);
+      assert.deepEqual(replayed, entry);
+      assert.deepEqual(verifyWave4FirebatSettlements(receipts, { rangedOnly: true }), entry.firebatSettlements);
+    }
     if (spec.web) assert.ok(entry.twoSeatsVerified && entry.bothSeatsReplayVerified);
     results.push({ evidenceRef, roomId, signedActions: expectedRevision, stateHash: expectedHash,
-      melee: Boolean(spec.melee), web: Boolean(spec.web || joinedWeb), completionRevision, resolved, skipped,
+      melee: Boolean(spec.melee), web: Boolean(spec.web || spec.fullMatch), completionRevision, resolved, skipped,
       ...(spec.fullMatch ? { webTerminal: true, declarationRevision, coverageReceiptHash } : {}),
-      ...(spec.checkpoint ? { webCheckpoint: true, declarationRevision, coverageReceiptHash } : {}),
+      ...(spec.coldReplayRef ? { coldReplayRef: spec.coldReplayRef } : {}),
       ...(splash ? { invalidSpilloverSurgeRejected: true } : {}),
       ...(splash && !spec.melee ? { invalidSpilloverLockedInRejected: true } : {}),
       ...(rangedTemplate ? { tamperedStageDieRejected: true } : {}),

@@ -650,10 +650,10 @@
       "tamperedStageDieRejected": true
     },
     {
-      "evidenceRef": "pvp-engineering-web-tactics-fire-it-up-skirmish.public.json",
+      "evidenceRef": "pvp-engineering-web-tactics-match-skirmish.public.json",
       "roomId": "product-wave4-pvp-257973f2-7c9f-437d-8a6a-7d721e720527",
-      "signedActions": 97,
-      "stateHash": "e334d02e131f69769f598f140e37c868be126f8cd3a28f336cd1ece5fe4cbd3b",
+      "signedActions": 175,
+      "stateHash": "13300922d9730faf2c6925a4d5b8014313b1caa84020a304773d446a1fe67ea9",
       "melee": false,
       "web": true,
       "completionRevision": 93,
@@ -687,9 +687,10 @@
         }
       ],
       "skipped": [],
-      "webCheckpoint": true,
+      "webTerminal": true,
       "declarationRevision": 87,
       "coverageReceiptHash": "e21d8d5cfeea1f4cf62f0c122df70ea3d7ba4542ed4391bba5a5df53eaca20db",
+      "coldReplayRef": "pvp-engineering-web-tactics-terminal-replay-skirmish.public.json",
       "tamperedStageDieRejected": true
     }
   ],
