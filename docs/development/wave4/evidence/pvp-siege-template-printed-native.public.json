@@ -43,6 +43,58 @@
       "attackResolutionHash": "2f66ce1edca3be0844859d4721e4058ff3e30f74b3239fdd3d994b9c49dfa8bd"
     }
   ],
+  "settlement": {
+    "pieceId": "siege",
+    "attackRevision": 8,
+    "primaryTargetUnitId": "infested_marine",
+    "primaryTargetModelId": "infested_marine-model-1",
+    "templateCenter": {
+      "xInches": 24.31,
+      "yInches": 31.5
+    },
+    "templateDeclarationHash": "04e1fe185c7a7f449fd2f418eab7bf0f038ef1403b4dfc44c44bbc302a401727",
+    "batchOrderUnitIds": [
+      "infested_trooper",
+      "infested_marine"
+    ],
+    "batches": [
+      {
+        "revision": 8,
+        "targetId": "infested_trooper",
+        "mainTarget": false,
+        "coveredModels": 1,
+        "attackDice": 1,
+        "armourDice": 1,
+        "surgeResults": [],
+        "bypassedArmourHits": 0,
+        "supplyLost": 0,
+        "casualtyModelIds": [],
+        "attackResolutionHash": "be8e813a14fff46fb844fa86081efdf3f3ac3bfb9a8cfba31f28acf15da4308e"
+      },
+      {
+        "revision": 10,
+        "targetId": "infested_marine",
+        "mainTarget": true,
+        "coveredModels": 6,
+        "attackDice": 10,
+        "armourDice": 0,
+        "surgeResults": [
+          6
+        ],
+        "bypassedArmourHits": 5,
+        "supplyLost": 1,
+        "casualtyModelIds": [
+          "infested_marine-model-1",
+          "infested_marine-model-2",
+          "infested_marine-model-3",
+          "infested_marine-model-4",
+          "infested_marine-model-5"
+        ],
+        "attackResolutionHash": "2f66ce1edca3be0844859d4721e4058ff3e30f74b3239fdd3d994b9c49dfa8bd"
+      }
+    ],
+    "completedRevision": 10
+  },
   "trace": [
     {
       "revision": 1,

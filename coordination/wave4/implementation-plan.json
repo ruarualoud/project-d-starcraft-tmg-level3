@@ -227,6 +227,8 @@
         "nativeEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-printed-native.public.json",
         "nativeScope": "printed Shock Cannon, declared open positions, Mode Transformation and out-of-order batches",
         "competitiveMapAttackVerified": false,
+        "settlementAuditEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-settlement-audit.public.json",
+        "detonationInV9WebScope": false,
         "coverageTimingEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-coverage-timing.public.json"
       }
     },

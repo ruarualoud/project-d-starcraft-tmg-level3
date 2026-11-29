@@ -11,6 +11,7 @@ import {createWave4PvpScopedTableV1,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMP
 import {declareWave3EngineeringCoherencyV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {bindWave4TurretRoom} from './support/wave4-turret-room-v1.mjs';
 import {timingParameters} from './support/wave4-timing-room-v1.mjs';
+import {verifyWave4SiegeSettlements} from './support/wave4-siege-settlement-witness-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 import {createOfficialSpecialTerrainAgreementV1} from '../packages/rule-atoms/official-special-terrain-rules-kernel-v1.mjs';
 
@@ -120,6 +121,8 @@ try{
   journal=saved.privateJournal.filter(row=>row.payload.type==='accepted_transition').map(row=>row.payload.payload.receipt);
 }finally{native.close();}
 const events=journal.flatMap(row=>row.events);
+const {completed:settlements}=verifyWave4SiegeSettlements(journal);
+assert.equal(settlements.length,1);
 assert.ok(journal.some(row=>unwrap(row.action,'sourceAction').definitionId===modeId));
 assert.ok(head.envelope.state.pieces.find(piece=>piece.id==='siege').statuses.some(row=>row.statusName==='siege_mode'));
 assert.equal(events.filter(row=>row.type==='ranged_weapon_completed'&&row.pieceId==='siege').length,1);
@@ -152,7 +155,7 @@ const proof={schema:'starcraft_tmg_wave4_pvp_siege_template_v1',status:'passed_s
   competitiveMap,printedWeaponOnly,
   modeDefinitionId:modeId,firebatExecutorsBound:bound.runtime.descriptor.executorManifest.some(row=>
     row.actionTypes.includes('firebat_flamer_attack')),signedActions:head.stateRevision,stateHash:head.envelope.stateHash,
-  batches,trace:journal.map(row=>({revision:row.postStateRevision,actionType:row.action.actionType,sideKey:row.action.sideKey})),
+  batches,settlement:settlements[0],trace:journal.map(row=>({revision:row.postStateRevision,actionType:row.action.actionType,sideKey:row.action.sideKey})),
   coldReplay:true,newGameAtoms:0,sourceHeldDefinitions:39,fullMatchAdmission:false,trainingTruth:false};
 assert.ok(proof.firebatExecutorsBound);
 const reportName='pvp-siege-template-'+(competitiveMap?'competitive-':'')+(printedWeaponOnly?'printed-':'')+'native.public.json';

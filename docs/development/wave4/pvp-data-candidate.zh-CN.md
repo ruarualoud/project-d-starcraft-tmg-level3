@@ -105,6 +105,8 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 
 同版原生专项在开阔棋位签入 Mode Transformation 和 Shock Cannon。先结算溅射的 Infested Trooper，1 颗攻击骰、1 颗护甲骰。主目标 Infested Marine 覆盖 6 个模型，投 10 颗攻击骰，固定 Surge 6，防守方选择并移除 5 个模型。整把武器只完成一次，10 个签名动作冷重放一致。这个棋位使用基础 Shock Cannon，声明升级另有既存专项证据。竞技图下的武器结算和整局仍待复验。[v9 原生结算回执](evidence/pvp-siege-template-printed-native.public.json) · [声明升级专项](evidence/detonation-declaration.public.json)
 
+原生和 Web 实战验收共用 Shock Cannon 回执检查。逐批核对主目标 BT+4、固定 Surge 的命中旁路、溅射覆盖数、护甲、闪避、伤亡选择、Supply 和一次武器收尾。用四个已有签名房的原始回执复核了基础武器、溅射先结算触发 Detonation、Shaped Blast 和 Smart Shells。三个反应房的坦克被移除后，已经声明的批次继续，已无在场覆盖模型的批次按规则跳过。四房分别验证伪造的溅射 Surge 会被拒绝。v9 Web 配置当前只绑定 Siege 声明升级，Infested Marine／Trooper 的 Detonation 来自专项房。[逐批回执核对](evidence/pvp-siege-template-settlement-audit.public.json)
+
 ### 500 分实战终局与新版部署
 
 v8 的 500 分房打完第五轮，140 签，玩家一以 1–0 获胜。实际攻击 5 次。已购升级的 Firebat 实签三次 Stimpack，第一轮以普通 Perdition Flamethrower 开火，第三轮被标记后的 Particle Disruptors 移除四个模型。另起服务后桌面与手机两席各自恢复，终局哈希相同，新增签名 0。本局只登记实际出现的攻击和能力。[v8 整局](evidence/pvp-engineering-web-firebat-match-skirmish.public.json) · [v8 独立冷重放](evidence/pvp-engineering-web-firebat-terminal-replay-skirmish.public.json)

@@ -10,6 +10,8 @@ import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILIT
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {wave4AbilityIntent,wave4SourceDomain as sourceDomain} from './support/wave4-pvp-ability-witness-v1.mjs';
 import {timingParameters} from './support/wave4-timing-room-v1.mjs';
+import {verifyWave4SiegeSettlements} from './support/wave4-siege-settlement-witness-v1.mjs';
+import {allowsOfficialTemplateAdaptiveBatchOrderV13} from '../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
 import {createOfficialSelectedRosterSpatialActionRuntimeV1,instantiateOfficialSelectedRosterSpatialActionV1}
   from '../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
 import {createOfficialSummonedActionRuntimeV1} from '../packages/product-composition/official-summoned-action-runtime-v1.mjs';
@@ -556,10 +558,15 @@ async function combatProgress(prior,head){
       ...(event.numericModelIds?{numericModelCount:event.numericModelIds.length}:{}),
       ...(event.coverageReceiptHash?{coverageReceiptHash:event.coverageReceiptHash}:{})}];
   })):[];
+  const terminal=s.gameOver===true||s.terminal===true;
+  const siegeSettlements=siege?verifyWave4SiegeSettlements(signed,{
+    adaptiveBatchOrder:allowsOfficialTemplateAdaptiveBatchOrderV13(s),requireComplete:terminal,
+  }):null;
   return {scale:prior.scale,roomId:prior.roomId,checkpointRevision:checkpoint.postStateRevision,openingStateHash:prior.stateHash,
     revision:head.stateRevision,stateHash:head.envelope.stateHash,round:s.round,phase:s.phase,scores:s.scores,
-    terminal:s.gameOver===true||s.terminal===true,signedActions:signed.length,actualAttacks:attacks,
-    ...(directedAbilities?{abilities}:{}),...(flamer?{firebatActions}:{}),fullMatchAdmission:false};
+    terminal,signedActions:signed.length,actualAttacks:attacks,
+    ...(directedAbilities?{abilities}:{}),...(flamer?{firebatActions}:{}),
+    ...(siege?{siegeSettlements}:{}),fullMatchAdmission:false};
 }
 
 async function signedBrowserOpening(roomId,scale){

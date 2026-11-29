@@ -1,0 +1,309 @@
+{
+  "schema": "starcraft_tmg_wave4_siege_settlement_receipts_v1",
+  "status": "verified_existing_scope_receipts",
+  "results": [
+    {
+      "evidenceRef": "pvp-siege-template-printed-native.public.json",
+      "roomId": "wave4-pvp-siege-template-oNQNF3",
+      "signedActions": 10,
+      "stateHash": "e0637f08fb863c46162e2244a035493248847aa024ba8e39beba92e93d7b2975",
+      "attackerDestroyed": false,
+      "settlement": {
+        "pieceId": "siege",
+        "attackRevision": 8,
+        "primaryTargetUnitId": "infested_marine",
+        "primaryTargetModelId": "infested_marine-model-1",
+        "templateCenter": {
+          "xInches": 24.31,
+          "yInches": 31.5
+        },
+        "templateDeclarationHash": "04e1fe185c7a7f449fd2f418eab7bf0f038ef1403b4dfc44c44bbc302a401727",
+        "batchOrderUnitIds": [
+          "infested_trooper",
+          "infested_marine"
+        ],
+        "batches": [
+          {
+            "revision": 8,
+            "targetId": "infested_trooper",
+            "mainTarget": false,
+            "coveredModels": 1,
+            "attackDice": 1,
+            "armourDice": 1,
+            "surgeResults": [],
+            "bypassedArmourHits": 0,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "be8e813a14fff46fb844fa86081efdf3f3ac3bfb9a8cfba31f28acf15da4308e"
+          },
+          {
+            "revision": 10,
+            "targetId": "infested_marine",
+            "mainTarget": true,
+            "coveredModels": 6,
+            "attackDice": 10,
+            "armourDice": 0,
+            "surgeResults": [
+              6
+            ],
+            "bypassedArmourHits": 5,
+            "supplyLost": 1,
+            "casualtyModelIds": [
+              "infested_marine-model-1",
+              "infested_marine-model-2",
+              "infested_marine-model-3",
+              "infested_marine-model-4",
+              "infested_marine-model-5"
+            ],
+            "attackResolutionHash": "2f66ce1edca3be0844859d4721e4058ff3e30f74b3239fdd3d994b9c49dfa8bd",
+            "defenderChoice": {
+              "sideKey": "player2",
+              "chanceReusedWithoutReroll": true
+            }
+          }
+        ],
+        "completedRevision": 10
+      },
+      "unauthorizedSpilloverSurgeRejected": true
+    },
+    {
+      "evidenceRef": "firebat-siege-template-coexistence.public.json",
+      "roomId": "wave4-detonation-template-spillover-first-use-0",
+      "signedActions": 9,
+      "stateHash": "8eb924c0e0453bf92536f60465cec32c015bce7a8e81db74c11171518530caec",
+      "attackerDestroyed": true,
+      "settlement": {
+        "pieceId": "attacker",
+        "attackRevision": 1,
+        "primaryTargetUnitId": "defender",
+        "primaryTargetModelId": "defender-model-1",
+        "templateCenter": {
+          "xInches": 16.683,
+          "yInches": 11
+        },
+        "templateDeclarationHash": "07bbf5f8ec496b9b32ff0b6dee47eaeb674bf9e838e6f1fccffe18cb9e09cb9e",
+        "batchOrderUnitIds": [
+          "spillover",
+          "defender",
+          "attacker"
+        ],
+        "batches": [
+          {
+            "revision": 6,
+            "targetId": "spillover",
+            "mainTarget": false,
+            "coveredModels": 3,
+            "attackDice": 3,
+            "armourDice": 2,
+            "surgeResults": [],
+            "bypassedArmourHits": 0,
+            "supplyLost": 1,
+            "casualtyModelIds": [
+              "spillover-model-1",
+              "spillover-model-2"
+            ],
+            "attackResolutionHash": "fa5f1e3e67b8ad9a0a8fc2e49ee6c61a4bc5a09e8a19dd1b6c0bc8093a459e70",
+            "defenderChoice": {
+              "sideKey": "player2",
+              "chanceReusedWithoutReroll": true
+            }
+          },
+          {
+            "revision": 8,
+            "targetId": "defender",
+            "mainTarget": true,
+            "coveredModels": 6,
+            "attackDice": 10,
+            "armourDice": 1,
+            "surgeResults": [
+              6
+            ],
+            "bypassedArmourHits": 6,
+            "supplyLost": 2,
+            "casualtyModelIds": [
+              "defender-model-1",
+              "defender-model-2",
+              "defender-model-3",
+              "defender-model-4",
+              "defender-model-5",
+              "defender-model-6"
+            ],
+            "attackResolutionHash": "583970280279f4c194ca689712a01de1668e12173b825c8abdc2f3548eb2912f",
+            "defenderChoice": {
+              "sideKey": "player2",
+              "chanceReusedWithoutReroll": true
+            }
+          },
+          {
+            "revision": 9,
+            "targetId": "attacker",
+            "skipped": "no_remaining_declared_affected_model"
+          }
+        ],
+        "completedRevision": 9
+      },
+      "unauthorizedSpilloverSurgeRejected": true
+    },
+    {
+      "evidenceRef": "detonation-declaration.public.json",
+      "roomId": "wave4-detonation-declaration-shaped-blast-0",
+      "signedActions": 10,
+      "stateHash": "9262e25169f2442a93d3f89565e4584483bd194461562d439104854f5c89999f",
+      "declarationAbility": "Shaped Blast",
+      "attackerDestroyed": true,
+      "settlement": {
+        "pieceId": "attacker",
+        "attackRevision": 2,
+        "primaryTargetUnitId": "defender",
+        "primaryTargetModelId": "defender-model-1",
+        "templateCenter": {
+          "xInches": 16.683,
+          "yInches": 11
+        },
+        "templateDeclarationHash": "1251246d9313ace8ad156ff331e3cd168c3c984dfdb329e27b79ffece22b5c0d",
+        "batchOrderUnitIds": [
+          "defender",
+          "attacker",
+          "spillover"
+        ],
+        "batches": [
+          {
+            "revision": 7,
+            "targetId": "defender",
+            "mainTarget": true,
+            "coveredModels": 6,
+            "attackDice": 10,
+            "armourDice": 0,
+            "surgeResults": [
+              6
+            ],
+            "bypassedArmourHits": 4,
+            "supplyLost": 2,
+            "casualtyModelIds": [
+              "defender-model-1",
+              "defender-model-2",
+              "defender-model-3",
+              "defender-model-4",
+              "defender-model-5",
+              "defender-model-6"
+            ],
+            "attackResolutionHash": "35a3f146d723ac13bc8da72a88d466be320df676e5ed2ca0ae21cad9ca7297e0",
+            "defenderChoice": {
+              "sideKey": "player2",
+              "chanceReusedWithoutReroll": true
+            }
+          },
+          {
+            "revision": 8,
+            "targetId": "attacker",
+            "skipped": "no_remaining_declared_affected_model"
+          },
+          {
+            "revision": 10,
+            "targetId": "spillover",
+            "mainTarget": false,
+            "coveredModels": 3,
+            "attackDice": 3,
+            "armourDice": 3,
+            "surgeResults": [],
+            "bypassedArmourHits": 0,
+            "supplyLost": 1,
+            "casualtyModelIds": [
+              "spillover-model-1",
+              "spillover-model-2"
+            ],
+            "attackResolutionHash": "d780941f52188d0cce42cbb70c65e43d76f841c22634601940604fa737d55982",
+            "defenderChoice": {
+              "sideKey": "player2",
+              "chanceReusedWithoutReroll": true
+            }
+          }
+        ],
+        "completedRevision": 10
+      },
+      "unauthorizedSpilloverSurgeRejected": true
+    },
+    {
+      "evidenceRef": "detonation-declaration.public.json",
+      "roomId": "wave4-detonation-declaration-smart-shells-0",
+      "signedActions": 10,
+      "stateHash": "40d66a104da6804de7ae643a187206a3ad384277d1dc69ae481691629b438b75",
+      "declarationAbility": "Smart Shells",
+      "attackerDestroyed": true,
+      "settlement": {
+        "pieceId": "attacker",
+        "attackRevision": 2,
+        "primaryTargetUnitId": "defender",
+        "primaryTargetModelId": "defender-model-1",
+        "templateCenter": {
+          "xInches": 16.683,
+          "yInches": 11
+        },
+        "templateDeclarationHash": "f719325fde44a2f84b48a00ad604c554ec2e2e74fc51a3b8786e89581b609154",
+        "batchOrderUnitIds": [
+          "defender",
+          "attacker",
+          "spillover"
+        ],
+        "batches": [
+          {
+            "revision": 7,
+            "targetId": "defender",
+            "mainTarget": true,
+            "coveredModels": 6,
+            "attackDice": 10,
+            "armourDice": 0,
+            "surgeResults": [
+              6
+            ],
+            "bypassedArmourHits": 3,
+            "supplyLost": 2,
+            "casualtyModelIds": [
+              "defender-model-1",
+              "defender-model-2",
+              "defender-model-3",
+              "defender-model-4",
+              "defender-model-5",
+              "defender-model-6"
+            ],
+            "attackResolutionHash": "29379310027b264dc306f033f305efd71ea4f354e9b94d4c2192708d7cba051c",
+            "defenderChoice": {
+              "sideKey": "player2",
+              "chanceReusedWithoutReroll": true
+            }
+          },
+          {
+            "revision": 8,
+            "targetId": "attacker",
+            "skipped": "no_remaining_declared_affected_model"
+          },
+          {
+            "revision": 10,
+            "targetId": "spillover",
+            "mainTarget": false,
+            "coveredModels": 3,
+            "attackDice": 3,
+            "armourDice": 3,
+            "surgeResults": [],
+            "bypassedArmourHits": 0,
+            "supplyLost": 1,
+            "casualtyModelIds": [
+              "spillover-model-1",
+              "spillover-model-2"
+            ],
+            "attackResolutionHash": "e0c8dcf88518dcd3f9f24cd8db3ee1bb22ced96c2b1d0adace89a62326ecb2f6",
+            "defenderChoice": {
+              "sideKey": "player2",
+              "chanceReusedWithoutReroll": true
+            }
+          }
+        ],
+        "completedRevision": 10
+      },
+      "unauthorizedSpilloverSurgeRejected": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "newGameAtoms": 0
+}
