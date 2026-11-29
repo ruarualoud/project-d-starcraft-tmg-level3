@@ -5986,11 +5986,12 @@
         "docs/development/wave4/evidence/fire-wall-set-blink-replan-web.public.json",
         "docs/development/wave4/evidence/fire-wall-close-ranks-replan-native.public.json",
         "docs/development/wave4/evidence/fire-wall-close-ranks-replan-web.public.json",
-        "docs/development/wave4/evidence/fire-wall-close-ranks-displacement-native.public.json"
+        "docs/development/wave4/evidence/fire-wall-close-ranks-displacement-native.public.json",
+        "docs/development/wave4/evidence/fire-wall-close-ranks-displacement-web.public.json"
       ],
       "remaining": [
         "remaining_multi_model_summon_and_morph_hosts",
-        "close_ranks_fire_wall_token_displacement_combination_web_and_room_assembly",
+        "close_ranks_fire_wall_token_displacement_combination_room_assembly",
         "multimodel_charge_casualty_replan_and_terran_charge_combination_verification"
       ],
       "allConsumersVerified": false,
@@ -6050,6 +6051,14 @@
         "damageBeforeDisplacement": true,
         "displacementBeforeAttackDice": true,
         "readOnlyColdReplay": true
+      },
+      "closeRanksTokenDisplacementWeb": {
+        "sourcePrefixReceipts": 14,
+        "signedActions": 4,
+        "additionalWallDamageSettlements": 0,
+        "phoneViewportWidth": 390,
+        "bothSeatsReplayVerified": true,
+        "newSignedActionsOnReadOnlyReentry": 0
       }
     }
   ],

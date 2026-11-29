@@ -4,7 +4,7 @@ const labels={activeUnitId:'行动单位',targetUnitId:'目标单位',targetPiec
   parentContactModelId:'接触的父单位模型',placementPlan:'召唤落点',
   paymentCardInstanceIds:'支付卡牌',choice:'能力选项',placements:'模型最终站位',path:'领队路径',coordinate:'位置',
   xMilliInches:'横向位置（英寸）',yMilliInches:'纵向位置（英寸）',rotationDegrees:'朝向（度）',elevation:'高度层',supportTerrainIds:'支撑地形',
-  allocations:'攻击骰分配',dice:'骰子数量',
+  allocations:'攻击骰分配',dice:'骰子数量',tokenDisplacements:'标记落点',
   casualtyModelIds:'移除模型（按顺序）',casualtySelectionHash:'伤亡方案',convertedFailedHitDieIndices:'用 PRECISION 转为命中的骰'};
 const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 

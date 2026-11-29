@@ -71,6 +71,8 @@ Web 专项从原生第 14 签的伤亡棋面开始。390 px 所属席提交幸�
 
 3.279.0 组合工程房接入 Fire Wall 与战场标记位移。初次 Close Ranks 确认验证标记落点，火墙触发时仅结算 HITS。伤亡结清后，移动方根据当前棋面确认路线和标记落点，提交位移才开放近战骰池。专项由 Stukov 侧 Goliath 实签设置 Creep Tumor，第 12 签触发火墙并保留原标记，第 15 签完成 Close Ranks 和一次标记位移，后续才掷攻击骰。18 签独立冷重放一致。组合工程配置重绑了 Creep Tumor 的组件来源与更新后的模型几何。[火墙与标记位移原签](evidence/fire-wall-close-ranks-displacement-native.public.json)
 
+390 px 专项从原生第 14 签继续。所属席用表单提交 Close Ranks 及 Creep Tumor 标记落点。首签完成移动和标记位移，后续三签结算近战，未重复结算火墙。桌面和手机重放一致，再次只读重进新增签名 0。[火墙与标记位移 Web 回执](evidence/fire-wall-close-ranks-displacement-web.public.json)
+
 ## Set 的直接 PLACE 结算
 
 3.267.0 工程配置接入原生 relocation 的 Set 落点。火墙检验各模型落点与底座的距离。Blink 的原地到落点连线穿过火墙而落点超出 1 英寸时，原生预览没有火墙触发。实际触发后，先扣 Blink 的 PE 或耗尽 Warp Prism 的源卡，再移除火墙和结算 HITS。幸存者的落点由同一原生规则器重新校验。费用和能力使用次数只提交一次，发生阵亡时取消落点。

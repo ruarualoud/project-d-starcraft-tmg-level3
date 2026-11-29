@@ -1,0 +1,115 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "latestBundleReadOnlyReentry": true,
+  "newSignedActions": 0,
+  "runRef": "build/wave4-web/firebat/fire-wall-close-ranks-displacement-web-ftRHs4",
+  "results": [
+    {
+      "kind": "fire-wall-close-ranks-displacement",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-close-ranks-displacement-fire-wall-close-ranks-LEQMmu",
+      "sourceStateHash": "1b950a66743367e69a5594c3a8c6a71446ef1bd4d8205ced78fd8a93ad8afb81",
+      "sourcePrefixReceipts": 14,
+      "trace": [
+        {
+          "actionType": "fight",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "a524d58fa35fb06b01ac51b7562adbaa349ac7d19e931584014044f80cbc6554",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "actionType": "fight",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "090a9ed0b77e69c5bd947955686b55e9f8add0d4eef324cf57442a7892ec4a57",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "9bf2ed658ed8ff67996c490fcf310221cc5ad17d322766726aaa46df3915a6a6",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "af6d57dff2c21b63ad0316573a00fca5d39d58d6c49823fd86b57e92b3c2c07f",
+          "restoredFromSignedJournal": true
+        }
+      ],
+      "signedActions": 4,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-close-ranks-displacement",
+          "actionType": "fight",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "closeRanksMode",
+            "allocations",
+            "leadingModelId",
+            "path",
+            "placements"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "damageBeforeMovementAndFight": true,
+      "actualFightResolved": true,
+      "displacedAfterWallBeforeFight": true,
+      "additionalWallSettlements": 0,
+      "phoneViewportWidth": 390,
+      "tokenDisplacement": {
+        "tokenId": "asset:1:creep_token_place:1",
+        "coordinate": {
+          "xMilliInches": 17423,
+          "yMilliInches": 31672
+        }
+      }
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-close-ranks-displacement",
+      "actionType": "fight",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "closeRanksMode",
+        "allocations",
+        "leadingModelId",
+        "path",
+        "placements"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 4,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

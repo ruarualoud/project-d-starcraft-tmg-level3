@@ -137,7 +137,8 @@ async function operate(page,item,choice,parameterized) {
       const parameters=choice.fireWallFightParentHash?item.fireWallFightParameters
         :item.scarabTriggerParameters&&choice.actionType==='resolve_charge'?item.scarabTriggerParameters
         :choice.actionType==='resolve_charge'||choice.actionType==='fight'?item.sourceParameters:timingParameters(choice.sourceDomain||choice);
-      const fields=await fillWave4NativeFormUiV1(form,choice,parameters,before.envelope.state);
+      const fields=await fillWave4NativeFormUiV1(form,choice,parameters,before.envelope.state,{optionalFields:
+        item.fireWallCloseRanksDisplacement&&parameters.tokenDisplacements?.length?['tokenDisplacements']:[]});
       const size=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));
       assert.ok(size.scrollWidth<=size.clientWidth+1,'CHARGE_OR_FIGHT_FORM_HORIZONTAL_OVERFLOW');
       producerFormChecks.push({kind:item.kind,actionType:choice.actionType,viewportWidth:page.viewportSize().width,...size,...fields,nativeIntentOnly:true});
@@ -355,7 +356,7 @@ try {
             assert.ok(receipts.every(receipt=>receipt.applyingSeatKey==='player2'&&receipt.confirmationProofHash&&receipt.refereeSignature));
             sourceState=bundle.initialEnvelope.state;
           }
-          if(item.fireWallCloseRanksReplan)sourceState=bundle.initialEnvelope.state;
+          if(item.fireWallCloseRanksReplan||item.fireWallCloseRanksDisplacement)sourceState=bundle.initialEnvelope.state;
           trace.push(...receipts.map(r=>({actionType:r.action.actionType,definitionId:definitionOf(r.action)||null,sideKey:r.action.sideKey,
             stateRevision:r.postStateRevision,stateHash:r.postStateHash,restoredFromSignedJournal:true})));
         }finally{store.close();}
@@ -380,7 +381,8 @@ try {
         await pages[owner].getByText(/LegalSpace hash:\s*[a-f0-9]{64}/).waitFor({timeout:15000});
       }
       const readOnlyScopedReentry=reenterCompleted&&scopedWitnessRooms;
-      let primaryUsed=readOnlyScopedReentry||Boolean(item.fireWallCloseRanksReplan&&trace.length)||trace.some(t=>item.definitionId&&t.definitionId===item.definitionId
+      const afterWallPrefix=item.fireWallCloseRanksReplan||item.fireWallCloseRanksDisplacement;
+      let primaryUsed=readOnlyScopedReentry||Boolean(afterWallPrefix&&trace.length)||trace.some(t=>item.definitionId&&t.definitionId===item.definitionId
         ||t.actionType===firebatDeclarationType(item)
         ||isFireWallMovementProposal(item,t)
         ||item.flow==='fire-wall-charge'&&t.actionType==='resolve_charge'
@@ -398,7 +400,7 @@ try {
           &&!state.pendingCurrentProductRangedSequence&&!state.pendingAction&&!state.pendingOfficialSummonedAction
           &&!state.pendingOfficialScarabDetonation&&!state.pendingOfficialFireWallMovement
           &&(!isFireWallCloseRanks(item)||!state.pendingOfficialMeleePoolChoice)
-          &&!state.pendingOfficialFirebatMeleeAttack
+          &&!state.pendingOfficialFirebatMeleeAttack&&!state.pendingOfficialDisplacedCloseRanksFight
           &&(item.flow!=='scarab-timed-life'||state.round===2&&state.phase==='movement')
           &&(!['added-card','added-status-reaction','terran-charge','reaver-summon','detonation-khassar','detonation-declaration','detonation-target','detonation-delayed','detonation-storm-photon','detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)&&!item.declarationDefinitionId||!state.selectedRosterActivationWindow))break;
         const owner=state.activeSideKey||(item.flow==='scarab-timed-life'&&state.currentProductMatchLifecycle?.step==='determine_initiative'
@@ -498,7 +500,7 @@ try {
         assert.ok(choice,'WEB_TURRET_SUCCESSOR_MISSING:'+JSON.stringify(menu));
         const accepted=await operate(pages[owner],item,choice,parameterized);
         trace.push(accepted);
-        if(!primaryUsed&&isFireWallMovementProposal(item,choice)&&!item.fireWallMotionReplan&&!item.onTableSetReplan&&!item.fireWallCloseRanksReplan){
+        if(!primaryUsed&&isFireWallMovementProposal(item,choice)&&!item.fireWallMotionReplan&&!item.onTableSetReplan&&!afterWallPrefix){
           const held=(await current(item)).envelope.state,actor=held.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
           const original=state.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
           assert.equal(held.pendingOfficialFireWallMovement.stage,isFireWallOverlap(item)?'choose':'damage');
@@ -692,7 +694,27 @@ try {
         }
       }else if(isFireWallCloseRanks(item)){
         const state=final.envelope.state,events=await signedEvents(item);
-        if(item.fireWallCloseRanksReplan){
+        if(item.fireWallCloseRanksDisplacement){
+          const {tokenId}=item.fireWallCloseRanksDisplacement;
+          const original=sourceState.board.tokens.find(token=>token.tokenId===tokenId);
+          const placed=state.board.tokens.find(token=>token.tokenId===tokenId);
+          const move=events.findIndex(event=>event.type==='close_ranks_movement_committed');
+          const displaced=events.findIndex(event=>event.type==='battlefield_token_displaced'&&event.tokenId===tokenId);
+          const attack=events.findIndex(event=>event.type==='close_combat_attack'&&event.pieceId===item.fireWallMovingUnitId);
+          const [{coordinate:{xMilliInches,yMilliInches}}]=item.fireWallFightParameters.tokenDisplacements;
+          assert.equal(sourceState.pendingOfficialFireWallMovement.stage,'fight');
+          assert.equal(sourceState.pendingOfficialFireWallMovement.closeRanksCommitted,false);
+          assert.ok(original&&placed&&placed.tokenHash!==original.tokenHash);
+          assert.deepEqual(placed.coordinate,{x:xMilliInches/1000,y:yMilliInches/1000});
+          assert.ok(move>=0&&displaced>move&&attack>displaced);
+          assert.equal(events.filter(event=>event.type==='battlefield_token_displaced').length,1);
+          assert.ok(!events.some(event=>event.type==='automatic_hits_damage'||event.type==='fire_wall_triggered_before_movement'));
+          const receipts=await signedReceipts(item);
+          assert.equal(receipts[0].applyingSeatKey,item.phoneSide);
+          assert.equal(receipts[0].action.chance,undefined);
+          assert.ok(receipts.every(receipt=>receipt.refereeSignature&&receipt.confirmationProofHash));
+          assert.equal(state.pendingOfficialDisplacedCloseRanksFight,undefined);
+        }else if(item.fireWallCloseRanksReplan){
           const {oldLeaderId,newLeaderId}=item.fireWallCloseRanksReplan;
           const original=sourceState.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
           const mover=state.pieces.find(piece=>piece.id===original.id);
@@ -1166,6 +1188,9 @@ try {
           phoneViewportWidth:pages[item.phoneSide].viewportSize().width,
           replacementLeaderId:item.fireWallCloseRanksReplan.newLeaderId,
           replacementPosition:item.fireWallFightParameters.path[0]}:{}),
+        ...(item.fireWallCloseRanksDisplacement?{displacedAfterWallBeforeFight:true,additionalWallSettlements:0,
+          phoneViewportWidth:pages[item.phoneSide].viewportSize().width,
+          tokenDisplacement:item.fireWallFightParameters.tokenDisplacements[0]}:{}),
         ...(isFireWallSummon(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           placementDefinitionId:item.placementDefinitionId,offBoardSummonDamageVerified:true,parentActivationRetained:true,
           ...(item.holoDecoy?{decoyAbilityTargetRestrictionVerified:true,cpPayments:1}:{nimbleEvadeVerified:true}),

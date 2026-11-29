@@ -13,7 +13,7 @@ import { loadWave4StukovUnitInputsV3 } from './compile-wave4-stukov-units-v3.mjs
 import { loadWave4TalDarimThresholdInputs } from './compile-wave4-tal-darim-threshold.mjs';
 import { loadWave4AddedCardInputs } from './compile-wave4-added-cards.mjs';
 import { loadWave4ReaverInputs } from './compile-wave4-reaver.mjs';
-import { loadWave4FirebatInputs } from './compile-wave4-firebat.mjs';
+import { FIREBAT_CREEP_COMPILATION, loadWave4FirebatInputs } from './compile-wave4-firebat.mjs';
 import { loadWave4FireWallSummonInputs } from './support/wave4-fire-wall-summon-room-v1.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -52,6 +52,7 @@ const fireWallChargeSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_
 const fireWallOverlapSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_overlap_v1';
 const fireWallDeployDisengageSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_deploy_disengage_v1';
 const fireWallCloseRanksSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_close_ranks_v1';
+const fireWallCloseRanksDisplacement=fireWallCloseRanksSource&&sourceResult.results.some(row=>row.displacedAfterWallBeforeFight);
 const fireWallRespawnSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_respawn_v1';
 const fireWallSetSource=fireWallRespawnSource||sourceResult.schema==='starcraft_tmg_wave4_fire_wall_set_v1';
 const fireWallSpecialSetSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_special_set_v1';
@@ -61,7 +62,7 @@ const talDarimGeometrySource=talDarimVariantSource||talDarimOverwatchSource||tal
 const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
 const directedWitness=slayerSeekSource||slayerPlacementSource||scarabDetonationSource;
-const baseInputs=fireWallGeneratedSetSource?await loadWave4FireWallSummonInputs(root,{spawnVariants:sourceResult.spawnVariants===true}):fireWallWitness||firebatAttackSource?await loadWave4FirebatInputs(root)
+const baseInputs=fireWallGeneratedSetSource?await loadWave4FireWallSummonInputs(root,{spawnVariants:sourceResult.spawnVariants===true}):fireWallWitness||firebatAttackSource?await loadWave4FirebatInputs(root,fireWallCloseRanksDisplacement?FIREBAT_CREEP_COMPILATION:undefined)
   :reaverSource||talDarimGeometrySource||directedWitness?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,
   includeTalDarimVariantGeometry:talDarimGeometrySource||directedWitness}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
    'starcraft_tmg_wave4_infested_infantry_base_wiring_v1','starcraft_tmg_wave4_detonation_ranged_host_v1','starcraft_tmg_wave4_detonation_nested_host_v1',
@@ -97,10 +98,12 @@ const specs=specsPath?await read(path.resolve(specsPath)):firebatMeleeSource
     ...(proof.nonEntryEdge?{nonEntryEdge:proof.nonEntryEdge}:{}),...(proof.protossWarpGate?{protossWarpGate:true}:{}),
   })):fireWallCloseRanksSource
   ?sourceResult.results.filter(proof=>proof.actualFightResolved).map(proof=>({
-    id:proof.replanRevision?'fire-wall-close-ranks-replan':'fire-wall-close-ranks',
+    id:proof.displacedAfterWallBeforeFight?'fire-wall-close-ranks-displacement':proof.replanRevision?'fire-wall-close-ranks-replan':'fire-wall-close-ranks',
     sourceCaseId:proof.id,definitionId:sourceResult.definitionId,flow:'fire-wall-close-ranks',phoneSide:'player2',
     ...(proof.replanRevision?{fireWallCloseRanksReplan:{waitingRevision:proof.replanRevision-1,
       oldLeaderId:proof.originalLeaderId,newLeaderId:proof.replacementLeaderId}}:{}),
+    ...(proof.displacedAfterWallBeforeFight?{fireWallCloseRanksDisplacement:{waitingRevision:proof.movementRevision-1,
+      tokenId:proof.displacedTokenId}}:{}),
   })):fireWallOverlapSource
   ?sourceResult.results.map(proof=>({
     id:'fire-wall-overlap-'+proof.id,sourceCaseId:proof.id,definitionId:sourceResult.definitionId,
@@ -234,11 +237,12 @@ for(const spec of specs) {
       fireWallMovingUnitId=action.pieceId;
       fireWallFightProfileKey=action.meleePlan.profileKey;
       const replan=spec.fireWallCloseRanksReplan;
-      const continuation=journal[replan?.waitingRevision??proof.movementRevision];
+      const displacement=spec.fireWallCloseRanksDisplacement;
+      const continuation=journal[replan?.waitingRevision??displacement?.waitingRevision??proof.movementRevision];
       let followup=continuation?.action;
       while(followup&&!followup.fireWallFightContinuation)followup=followup.sourceAction;
       fireWallFightParameters=followup?.fireWallFightContinuation?.parameters;
-      assert.equal(fireWallFightParameters?.closeRanksMode,replan?'move':'decline');
+      assert.equal(fireWallFightParameters?.closeRanksMode,replan||displacement?'move':'decline');
       if(replan){
         assert.equal(continuation.applyingSeatKey,spec.phoneSide);
         assert.ok(continuation.refereeSignature);
@@ -246,6 +250,12 @@ for(const spec of specs) {
         assert.equal(fireWallFightParameters.leadingModelId,replan.newLeaderId);
         assert.deepEqual(fireWallFightParameters.path,[proof.replacementPosition]);
         assert.ok(journal[replan.waitingRevision-1].events.some(event=>event.type==='fire_wall_movement_replan_required'));
+      }
+      if(displacement){
+        assert.equal(continuation.applyingSeatKey,spec.phoneSide);
+        assert.ok(continuation.refereeSignature);
+        assert.deepEqual(fireWallFightParameters.tokenDisplacements.map(row=>row.tokenId),[displacement.tokenId]);
+        assert.ok(continuation.events.some(row=>row.type==='battlefield_token_displaced'&&row.tokenId===displacement.tokenId));
       }
     }else if(fireWallSetSource){
       const receipt=journal[proof.boundaryRevision-1];
@@ -362,7 +372,7 @@ for(const spec of specs) {
       sourceParameters=action.meleePlan.canonicalParameters;
     }
     const waitingRevision=spec.fireWallMotionReplan?.waitingRevision??spec.onTableSetReplan?.waitingRevision
-      ??spec.fireWallCloseRanksReplan?.waitingRevision;
+      ??spec.fireWallCloseRanksReplan?.waitingRevision??spec.fireWallCloseRanksDisplacement?.waitingRevision;
     const hintedPrefix=waitingRevision??((fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallGeneratedSetSource||fireWallOverlapSource)?proof.boundaryRevision-1:fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+(spec.scarabTriggerActionType?0:1):slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
       :spec.minimumSourceRevision??(spec.minimumContinuationDepth?proof.trace?.find(row=>row.stackDepth>=spec.minimumContinuationDepth)?.revision-1:0));
     if(talDarimOverwatchSource)assert.ok(hintedPrefix>=0,'TAL_DARIM_OVERWATCH_SIGNED_USE_REQUIRED');
@@ -374,7 +384,7 @@ for(const spec of specs) {
       if((!spec.minimumContinuationDepth||(replay.envelope.state.officialBeforeCasualtyContinuations?.length||0)>=spec.minimumContinuationDepth)
        &&(!spec.fireWallMotionReplan||replay.envelope.state.pendingOfficialFireWallMovement?.stage==='replan')
        &&(!spec.onTableSetReplan||replay.envelope.state.pendingOfficialFireWallMovement?.stage==='set')
-       &&(!spec.fireWallCloseRanksReplan||replay.envelope.state.pendingOfficialFireWallMovement?.stage==='fight'
+       &&(!(spec.fireWallCloseRanksReplan||spec.fireWallCloseRanksDisplacement)||replay.envelope.state.pendingOfficialFireWallMovement?.stage==='fight'
          &&replay.envelope.state.pendingOfficialFireWallMovement.closeRanksCommitted===false)
        &&(spec.initial || (spec.requiredPendingKey?Boolean(replay.envelope.state[spec.requiredPendingKey]):
         scarabTimedLifeSource ? menu().candidates.some(row=>row.actionType==='resolve_unit_timed_life'
