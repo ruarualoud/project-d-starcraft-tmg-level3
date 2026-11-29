@@ -1,0 +1,112 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/tal-darim-pylon-release-ZATpZX",
+  "abilityScope": "scoped_native_abilities_v16",
+  "results": [
+    {
+      "scale": "Standard",
+      "mineralBudget": 2000,
+      "roomId": "product-wave4-pvp-b4bac591-7ea3-4e31-ba8b-50f5da2456b0",
+      "deployments": [
+        {
+          "side": "player1",
+          "recordKey": "army_units:slayer__stalker_",
+          "modelCount": 2,
+          "viewportWidth": 1500
+        },
+        {
+          "side": "player2",
+          "recordKey": "army_units:stukov",
+          "modelCount": 1,
+          "viewportWidth": 390
+        }
+      ],
+      "actions": [
+        "resolve_mission_start_of_round",
+        "choose_first_actor",
+        "deploy",
+        "finish_activation",
+        "deploy",
+        "resolve_unit_lifecycle_ability"
+      ],
+      "signedActions": 6,
+      "stateHash": "e03549f04ef9155565d695bf6fadc3f67f1259537ae380beb1c00e23b37b24d8",
+      "nativePreviewReadOnly": true,
+      "twoWebSeatsVerified": true,
+      "resumedSignedOpening": true,
+      "firebatFlamerRuntimeBound": true,
+      "firebatUpgradeVerified": false,
+      "siegeTemplateRuntimeBound": true,
+      "detonationRuntimeBound": true,
+      "turretNativeDefinitionsBound": [
+        "card:stukov_s_forces/hostile-incubation-any@1",
+        "unit:infested_missile_turret/detection-any-phase@1",
+        "unit:infested_missile_turret/source-of-creep-any-phase@1",
+        "unit:infested_missile_turret/structure-any-phase@1",
+        "unit:infested_missile_turret/firefly-missiles-assault-phase@1",
+        "unit:infested_missile_turret/infestation-any-phase@1",
+        "unit:infested_missile_turret/ocular-overwatch-assault-phase@1"
+      ],
+      "turretPlacement": {
+        "actions": [
+          "resolve_unit_lifecycle_ability"
+        ],
+        "revision": 6,
+        "sideKey": "player2",
+        "unitId": "special:1:infested_missile_turret:1",
+        "coordinate": {
+          "xMilliInches": 8100,
+          "yMilliInches": 5400
+        },
+        "spawnRound": 1,
+        "detectionAndOcularLocked": true,
+        "structureAllowed": true,
+        "geometryEngineeringMillimetres": 80
+      },
+      "stukovNativeDefinitionsBound": [
+        "unit:stukov/commander-any-phase@1",
+        "unit:stukov/plague-warden-any-phase@1",
+        "unit:stukov/admiral-of-the-infested-movement-phase@1",
+        "unit:stukov/spread-infestation-movement-phase@1",
+        "unit:infested_trooper/spread-infestation-any-phase@1",
+        "unit:stukov/bio-kill-switch-assault-phase@1",
+        "unit:infested_marine/live-for-the-swarm-any-phase@1",
+        "unit:infested_trooper/live-for-the-swarm-any-phase@1",
+        "unit:infested_marine/plagued-munitions-assault-phase@1",
+        "unit:infested_trooper/plagued-munitions-assault-phase@1",
+        "unit:stukov/corrode-armor-assault-phase@1",
+        "unit:medic/restoration-any-phase@1",
+        "unit:infested_marine/burrow-ambush-movement-phase@1",
+        "unit:infested_trooper/burrow-ambush-movement-phase@1",
+        "unit:stukov/corrosive-blast-assault-phase@1",
+        "unit:infested_marine/infested-c-14-rifle-assault-phase@1",
+        "unit:infested_trooper/infested-c-14-rifle-assault-phase@1",
+        "unit:infested_marine/infested-missile-launcher-acid-blast-assault-phase@1",
+        "unit:infested_marine/infested-missile-launcher-scourgeshot-assault-phase@1",
+        "unit:stukov/infested-arm-combat-phase@1",
+        "unit:infested_marine/strike-combat-phase@1",
+        "unit:infested_marine/wild-mutation-combat-phase@1",
+        "unit:infested_trooper/bayonet-combat-phase@1",
+        "unit:stukov/devastating-charge-assault-phase@1",
+        "unit:infested_marine/devastating-charge-assault-phase@1",
+        "unit:infested_trooper/devastating-charge-assault-phase@1"
+      ],
+      "talDarimNativeDefinitionsBound": [
+        "card:tal_darim/chain-of-ascension-any@1",
+        "card:tal_darim/4-or-more-any@1",
+        "card:tal_darim/6-or-more-any@1",
+        "unit:tal_darim_pylon/bloodshard-monument-any-phase@1"
+      ],
+      "fireWallRuntimeBound": true,
+      "stukovImportedGoliathConversion": true,
+      "mapReentryVerified": true,
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

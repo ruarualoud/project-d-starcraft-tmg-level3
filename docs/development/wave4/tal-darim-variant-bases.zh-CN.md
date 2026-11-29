@@ -49,3 +49,7 @@ v16 在实际 Tal’darim 军表上追加 Overwatch、Overcharged Pylon 和 Warp
 同一 v15 的 500／2000 分 Web 原房各完成六签，桌面与 390 px 席位均独立提交、恢复并校验开局重放。两局实签部署双模型 Slayer，分别对 Firebat 和 Stukov。500 分房另实签设置 Fire Wall，2000 分房另实签设置受首轮锁约束的感染炮塔。两房从各自开局继续。[500 分 Web 开局](evidence/pvp-engineering-web-tal-darim-skirmish.public.json) · [2000 分 Web 开局](evidence/pvp-engineering-web-tal-darim-standard.public.json)
 
 整局验收器从原生菜单读取 Warp Conduit 的周界和模型底座，以原生路径与队形校验筛选落点，再通过现有 Web 部署表单确认。用独立专项第 20 签回放检验三模型候选，投入 Supply、来源模型与结束激活的授权完全一致。超出周界弧长的对照被原生拒绝，专项原房维持第 36 签。v16 原 Web 房的周界实签仍在推进。[周界候选回执](evidence/pvp-pylon-entry-native-witness.public.json)
+
+## 感染炮塔与预备队部署
+
+v16 的 2000 分原 Web 房六签开局及双席重放通过。原生同房专项第 26 签复现部署菜单缺失：感染炮塔的 Detection 尝试测量尚无战场位置的 Zealot，规则器报 `MODEL_BASE_GEOMETRY_TARGET_UNIT_INVALID`。v17 接入正式规则已有的 `battlefield_only_v1` 光环范围。在同一签名棋面的只读对照中，原生重新列出 Zealot 的 Warp Conduit 周界入口。新房在服务以 v16 为默认重启后，两席仍恢复同一 v17 配置。新增游戏原子 0，同房实签继续验收。[v16 开局](evidence/pvp-engineering-web-tal-darim-pylon-standard.public.json) · [第 26 签对照](evidence/pvp-reserve-aura-regression.public.json) · [v17 发布选择](evidence/pvp-tal-darim-reserve-aura-release-selection-web.public.json)

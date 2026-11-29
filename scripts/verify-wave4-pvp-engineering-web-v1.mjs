@@ -7,7 +7,7 @@ import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {wave4PvpEntryWitness,wave4PvpPylonEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
-  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
+  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_RESERVE_AURA_ABILITY_SCOPE,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
   WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
   hasWave4FireWallScope,hasWave4StukovCombatScope,hasWave4InfestedTurretScope,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
@@ -71,10 +71,11 @@ const stukovScope=hasWave4StukovCombatScope(abilityScope);
 const fireWallScope=hasWave4FireWallScope(abilityScope);
 const reaverScope=abilityScope===WAVE4_REAVER_ABILITY_SCOPE;
 const talDarimScope=hasWave4RosterAbilityScope(abilityScope);
-const pylonScope=abilityScope===WAVE4_PYLON_ABILITY_SCOPE;
+const pylonScope=hasWave4PylonAbilityScope(abilityScope);
+const reserveAuraScope=abilityScope===WAVE4_RESERVE_AURA_ABILITY_SCOPE;
 assert.ok(!reuseSiegeLineup||abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE);
 const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
-const evidenceBase='pvp-engineering-web'+(pylonScope?'-tal-darim-pylon':talDarimScope?'-tal-darim':reaverScope?'-reaver':fireWallScope?'-fire-wall':stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
+const evidenceBase='pvp-engineering-web'+(reserveAuraScope?'-tal-darim-reserve-aura':pylonScope?'-tal-darim-pylon':talDarimScope?'-tal-darim':reaverScope?'-reaver':fireWallScope?'-fire-wall':stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
   :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?'-formation-terrain'
   :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?'-terrain'
   :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
@@ -329,7 +330,7 @@ async function applyPylonEntry(page,roomId,domain,witness){
   assert.equal(unit.isOnField,true);
   assert.equal(unit.activatedPhases.movement,true);
   assert.notEqual(state.activeSideKey,domain.sideKey);
-  await atomicWrite(path.join(directory,'pvp-engineering-web-tal-darim-pylon-entry.public.json'),JSON.stringify({
+  await atomicWrite(path.join(directory,evidenceBase+'-entry.public.json'),JSON.stringify({
     schema:'starcraft_tmg_wave4_warp_conduit_web_v1',roomId,abilityScope,round:state.round,revision:after.stateRevision,
     stateHash:after.envelope.stateHash,preStateHash:signed.preStateHash,entrySource:deployed.entrySource,pieceId:unit.id,
     sideKey:domain.sideKey,viewportWidth:page.viewportSize().width,previewReadOnly:true,explicitConfirmation:true,

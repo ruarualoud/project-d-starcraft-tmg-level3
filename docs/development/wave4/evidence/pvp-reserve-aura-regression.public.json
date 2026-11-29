@@ -1,0 +1,17 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_reserve_aura_regression_v1",
+  "status": "verified_against_signed_v16_checkpoint",
+  "abilityScope": "scoped_native_abilities_v17",
+  "spatialAuraScope": "battlefield_only_v1",
+  "incident": {
+    "roomId": "wave4-pvp-pylon-native-v16",
+    "directoryRef": "build/wave4-web/tal-darim-variants/pylon-pvp-v16-dcjjVw",
+    "revision": 26,
+    "stateHash": "f0b95516194cd6d3e0f66bdc2a2e9a82665e0f222622d8a48facf9c9e7a48279",
+    "legacyRuleCode": "MODEL_BASE_GEOMETRY_TARGET_UNIT_INVALID",
+    "pylonDeploymentRestored": true
+  },
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

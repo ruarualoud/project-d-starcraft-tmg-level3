@@ -41,7 +41,9 @@ export const WAVE4_FIRE_WALL_ABILITY_SCOPE='scoped_native_abilities_v13';
 export const WAVE4_REAVER_ABILITY_SCOPE='scoped_native_abilities_v14';
 export const WAVE4_ROSTER_ABILITY_SCOPE='scoped_native_abilities_v15';
 export const WAVE4_PYLON_ABILITY_SCOPE='scoped_native_abilities_v16';
-export const hasWave4RosterAbilityScope=scope=>scope===WAVE4_ROSTER_ABILITY_SCOPE||scope===WAVE4_PYLON_ABILITY_SCOPE;
+export const WAVE4_RESERVE_AURA_ABILITY_SCOPE='scoped_native_abilities_v17';
+export const hasWave4PylonAbilityScope=scope=>scope===WAVE4_PYLON_ABILITY_SCOPE||scope===WAVE4_RESERVE_AURA_ABILITY_SCOPE;
+export const hasWave4RosterAbilityScope=scope=>scope===WAVE4_ROSTER_ABILITY_SCOPE||hasWave4PylonAbilityScope(scope);
 export const hasWave4ReaverScope=scope=>scope===WAVE4_REAVER_ABILITY_SCOPE||hasWave4RosterAbilityScope(scope);
 export const hasWave4FireWallScope=scope=>scope===WAVE4_FIRE_WALL_ABILITY_SCOPE||hasWave4ReaverScope(scope);
 export const hasWave4StukovCombatScope=scope=>scope===WAVE4_STUKOV_COMBAT_ABILITY_SCOPE||hasWave4FireWallScope(scope);
@@ -53,6 +55,7 @@ export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,
   WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,
   WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,
+  WAVE4_RESERVE_AURA_ABILITY_SCOPE,
 ].includes(scope);
 export const WAVE4_PVP_REAVER_DEFINITIONS=Object.freeze({
   microfactory:OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID,
@@ -131,7 +134,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const reaver=hasWave4ReaverScope(abilityScope)&&ownsUnit('reaver');
   const slayer=rosterBound?ownsUnit('slayer__stalker_'):skirmish;
   const talDarim=rosterBound&&candidates.some(candidate=>candidate.factionRecordKey==='tactical_cards:tal_darim');
-  const pylon=talDarim&&abilityScope===WAVE4_PYLON_ABILITY_SCOPE;
+  const pylon=talDarim&&hasWave4PylonAbilityScope(abilityScope);
   const scarabScope=reaver||!rosterBound&&expanded&&!skirmish;
   const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
   const slayerPolicy=flamer||abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
@@ -232,6 +235,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const state=prepareOfficialCurrentProductFirstRoundV1({...opening,...scoped.state,
     ...(reaver?{officialEngineeringBeaconRoundEnd:scoped.state.officialBattlefieldAssetFamilySourceBundle.bundleHash}:{}),
     ...(directed&&slayer?{officialSlayerDirectedActionsPolicy:slayerPolicy}:{}),
+    ...(abilityScope===WAVE4_RESERVE_AURA_ABILITY_SCOPE?{officialSpatialAuraScope:'battlefield_only_v1'}:{}),
     ...(detonation?{officialFaqReactionPolicy:structuredClone(OFFICIAL_FAQ_REACTION_POLICY_V13)}:{}),
     ...(scarabScope?{officialMissionSupplyProfile:createOfficialMissionSupplyProfileV2({
       context:inputs.context,missionRecordKey:opening.mission.recordKey,
