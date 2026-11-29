@@ -558,6 +558,13 @@
           "cardMediaBindings": 10,
           "sameBindingsBothScales": true,
           "evidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web-v19.public.json"
+        },
+        "creepDisplacementScope": {
+          "abilityScope": "scoped_native_abilities_v20",
+          "unitMediaBindings": 11,
+          "cardMediaBindings": 10,
+          "sameBindingsBothScales": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web-v20.public.json"
         }
       },
       "engineeringBattlefieldMedia": {
@@ -903,6 +910,15 @@
         "bothSeatsReplayVerified": true,
         "fireWallSetupRevision": 6,
         "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-skirmish.public.json",
+        "fullMatchAdmission": false
+      },
+      "engineeringCreepDisplacementSkirmishOpening": {
+        "abilityScope": "scoped_native_abilities_v20",
+        "roomId": "product-wave4-pvp-c87168e6-f0ae-43e3-9290-4139e5626fe5",
+        "revision": 6,
+        "bothSeatsReplayVerified": true,
+        "fireWallSetupRevision": 6,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-skirmish.public.json",
         "fullMatchAdmission": false
       }
     },

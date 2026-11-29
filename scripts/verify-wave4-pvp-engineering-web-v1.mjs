@@ -7,7 +7,7 @@ import {createWave4PvpFullBudgetStandardRosters,createWave4PvpRosterCandidates} 
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {readWave4FullStandardBudgetBySide,wave4PvpEntryWitness,wave4PvpPylonEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
-  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_PVP_SCANNER_SWEEP_ID,WAVE4_PVP_ADDED_TACTICS,readWave4PvpBoundTactics,hasWave4TimingScope,hasWave4ReserveAuraScope,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
+  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_CREEP_ABILITY_SCOPE,hasWave4TacticsScope,WAVE4_PVP_SCANNER_SWEEP_ID,WAVE4_PVP_ADDED_TACTICS,readWave4PvpBoundTactics,hasWave4TimingScope,hasWave4ReserveAuraScope,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
   WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
   hasWave4FireWallScope,hasWave4StukovCombatScope,hasWave4InfestedTurretScope,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
@@ -77,13 +77,15 @@ const talDarimScope=hasWave4RosterAbilityScope(abilityScope);
 const pylonScope=hasWave4PylonAbilityScope(abilityScope);
 const reserveAuraScope=hasWave4ReserveAuraScope(abilityScope);
 const timingScope=hasWave4TimingScope(abilityScope);
-const tacticsScope=abilityScope===WAVE4_TACTICS_ABILITY_SCOPE;
+const tacticsScope=hasWave4TacticsScope(abilityScope);
+const creepScope=abilityScope===WAVE4_CREEP_ABILITY_SCOPE;
+const tacticsLabel=creepScope?'-creep-displacement':'-tactics';
 const timingDefinitionIds=new Set(timingScope?JSON.parse(await fs.readFile(path.join(root,
   'content/source-releases/wave4-20261127/abilities/ability-diff.json'),'utf8')).timingReactionDefinitionIds:[]);
 assert.ok(!reuseSiegeLineup||abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE);
 assert.ok(!fullBudgetStandard||reserveAuraScope&&onlyScale==='Standard');
 const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
-const evidenceBase='pvp-engineering-web'+(tacticsScope?(fullBudgetStandard?'-tactics-full-budget':'-tactics'):timingScope?(fullBudgetStandard?'-timing-full-budget':'-timing'):fullBudgetStandard?'-tal-darim-full-budget':reserveAuraScope?'-tal-darim-reserve-aura':pylonScope?'-tal-darim-pylon':talDarimScope?'-tal-darim':reaverScope?'-reaver':fireWallScope?'-fire-wall':stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
+const evidenceBase='pvp-engineering-web'+(tacticsScope?(fullBudgetStandard?tacticsLabel+'-full-budget':tacticsLabel):timingScope?(fullBudgetStandard?'-timing-full-budget':'-timing'):fullBudgetStandard?'-tal-darim-full-budget':reserveAuraScope?'-tal-darim-reserve-aura':pylonScope?'-tal-darim-pylon':talDarimScope?'-tal-darim':reaverScope?'-reaver':fireWallScope?'-fire-wall':stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
   :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?'-formation-terrain'
   :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?'-terrain'
   :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
@@ -123,11 +125,14 @@ async function verifyManualBuilder(page,setup){
 
 async function importRoster(page,setup,side){
   const candidate=candidates.find(row=>row.sideKey===side&&row.scaleId===setup.scale);
-  const wait=page.waitForResponse(row=>row.url().endsWith('/match-setup'));
+  const wait=page.waitForResponse(row=>row.request().method()==='GET'
+    &&/(?:\/roster-planning\/v1\/match-setup|\/product\/v1\/lineups\/[a-f0-9-]{36}\/setup)$/u.test(new URL(row.url()).pathname));
   await page.getByTestId('lineup-edit').click();
   const response=await wait;
   assert.equal(response.ok(),true,await response.text());
-  const {catalogue}=await response.json();
+  const {catalogue,setup:builderSetup}=await response.json();
+  assert.equal(builderSetup.id,setup.id);
+  assert.equal(builderSetup.releaseSelection?.abilityScope,abilityScope??null);
   assert.equal(catalogue.source.releaseSourceHash,service.sourceHash);
   assert.ok(!catalogue.units.some(row=>['alarak','archon','infested_goliath','infested_siege_tank'].includes(row.id)));
   const faction=catalogue.cards.find(row=>'tactical_cards:'+row.id===candidate.factionRecordKey);
@@ -715,7 +720,7 @@ async function advanceMatch(pages,prior){
   const seats={};
   for(const side of Object.keys(pages))seats[side]=await reenter(pages[side],stored[side],id);
   const sessionLeases=new Map();
-  const actionLimit=fullBudgetStandard?600:150;
+  const actionLimit=fullBudgetStandard?600:300;
   for(let step=0;step<actionLimit;step++){
     const head=await current(id),s=head.envelope.state;
     if(s.gameOver||s.terminal){
@@ -1134,6 +1139,11 @@ try{
       const final=await current(id);
       const lineupSource=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'lineup-source.json'),'utf8'));
       assert.equal(lineupSource.abilityScope,service.newRoomAbilityScope);
+      const creepDisplacementSource=creepScope?final.envelope.state.officialBattlefieldDisplacementSourceBundle:null;
+      if(creepScope&&fullBudgetStandard){
+        assert.equal(creepDisplacementSource.version,'1.1.0');
+        assert.equal(final.envelope.state.officialBattlefieldAssetComponentProfile.componentEvidence.creep_tumor.baseDiameterMm,28);
+      }
       let stukovNativeDefinitionsBound,reaverNativeDefinitionsBound,talDarimNativeDefinitionsBound,timingDefinitionsBound;
       if(flamer){
         const runtime=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'runtime.json'),'utf8'));
@@ -1227,6 +1237,7 @@ try{
         ...(talDarimNativeDefinitionsBound?{talDarimNativeDefinitionsBound}:{}),
         ...(timingDefinitionsBound?{timingDefinitionsBound}:{}),
         ...(tacticsScope?{addedTacticsBindings:readWave4PvpBoundTactics(final.envelope.state)}:{}),
+        ...(creepScope?{creepDisplacementSourceHash:creepDisplacementSource?.bundleHash??null}:{}),
         ...(fireWallScope?{fireWallRuntimeBound:true,...(fireWallPlacement?{fireWallPlacement}:{})}:{}),
         ...(setup.scale==='Standard'?{stukovImportedGoliathConversion:true}:{}),
         ...(fullBudgetStandard?{budgetBySide:readWave4FullStandardBudgetBySide(final.envelope.state)}:{}),
