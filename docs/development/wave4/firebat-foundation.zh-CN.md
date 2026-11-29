@@ -129,6 +129,8 @@ Cocoon 的 Spawn Larva、Vileling 和 Swarmling 的 Zergling Reconstitution 先�
 
 普通 Deploy 新增六模型 Marine 专项。单位从预备队通过左侧进场边，第 5 签拦截后在场外结算火墙的 5 个 HITS。原领队被移除，场上占用保持为 0。第 9 签由 Marine 所属席位另选领队和进场点，五个幸存模型按新落点一次完成部署，最终计入 1 Supply。九签只读冷重放一致。[多模型部署重排原签](evidence/fire-wall-deploy-multimodel-native.public.json)
 
+同一伤亡棋面从原生第 8 签引入独立 Web 专项。390 px 手机席打开部署编辑器，选择幸存领队与进场边并提交五个落点。Preview 保持棋面一致，确认后只签一次部署。两席重新入房，重放核对原领队仍已移除、五个坐标及 1 Supply 一致。[手机部署重排回执](evidence/fire-wall-deploy-multimodel-web.public.json)
+
 ## 直接设置单位时进入火墙
 
 3.273.0 接入 Raven 的 Deploy Auto-Turret、Raynor’s Raiders 的 Rapid Ingress 和 Khalai 的 Pylon Warp-In。支付与原生设置意图先签名，生成单位留在场外且不占预备队。命中按目标本身的数据结算。阵亡则取消落位，存活则保留伤害，按原生规则复验原坐标并设置单位。施放单位保留原激活。

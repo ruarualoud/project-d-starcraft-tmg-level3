@@ -1,0 +1,55 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-formation-web-EjR0Al",
+  "results": [
+    {
+      "kind": "fire-wall-deploy-multimodel",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-deploy-multimodel-fire-wall-deploy-disengage-OUxSdh",
+      "sourceStateHash": "a0eb6ea0f651669a9a2581bebfe8da8f67424eda51a5059f984c4f5f54c4ec18",
+      "sourcePrefixReceipts": 8,
+      "trace": [
+        {
+          "actionType": "deploy",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "4ecad654cc722623c67398671734e567139b389aa43544efa3ea7f181a208ade",
+          "restoredFromSignedJournal": true
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "motionActionType": "deploy",
+      "nativeMotionFormVerified": true,
+      "movementResumedAfterDamage": true,
+      "disengageRestrictionApplied": false,
+      "reserveDeploymentReplan": true,
+      "originalLeaderId": "enemy-model-1",
+      "replacementLeaderId": "enemy-model-2",
+      "survivingModelIds": [
+        "enemy-model-2",
+        "enemy-model-3",
+        "enemy-model-4",
+        "enemy-model-5",
+        "enemy-model-6"
+      ]
+    }
+  ],
+  "signedActions": 1,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

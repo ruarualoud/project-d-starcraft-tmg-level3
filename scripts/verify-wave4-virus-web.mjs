@@ -339,6 +339,7 @@ try {
     const errors=[];const trace=[];const auth={};let originalSourceDeathVerified,originalRemovalVerified;
     try {
       const head=await current(item);
+      let sourceState=head.envelope.state;
       if(item.flow==='fire-wall-movement'&&head.stateRevision===0){
         assert.equal(head.envelope.state.pendingOfficialFireWallMovement.stage,'damage');
         assert.equal(head.envelope.state.pendingOfficialAutomaticHits.stage,'casualty');
@@ -347,6 +348,10 @@ try {
         const store=openWave3EngineeringStoreV1({directory:path.join(directory,'rooms',item.kind),filename:'room.sqlite',readOnly:true});
         try{const bundle=await store.loadReplayBundle(item.roomId),receipts=bundle.privateJournal.filter(r=>r.payload.type==='accepted_transition').map(r=>r.payload.payload.receipt);
           assert.equal(receipts.length,head.stateRevision);
+          if(item.fireWallMotionReplan){
+            assert.ok(receipts.every(receipt=>receipt.applyingSeatKey==='player2'&&receipt.confirmationProofHash&&receipt.refereeSignature));
+            sourceState=bundle.initialEnvelope.state;
+          }
           trace.push(...receipts.map(r=>({actionType:r.action.actionType,definitionId:definitionOf(r.action)||null,sideKey:r.action.sideKey,
             stateRevision:r.postStateRevision,stateHash:r.postStateHash,restoredFromSignedJournal:true})));
         }finally{store.close();}
@@ -487,7 +492,7 @@ try {
         assert.ok(choice,'WEB_TURRET_SUCCESSOR_MISSING:'+JSON.stringify(menu));
         const accepted=await operate(pages[owner],item,choice,parameterized);
         trace.push(accepted);
-        if(!primaryUsed&&isFireWallMovementProposal(item,choice)){
+        if(!primaryUsed&&isFireWallMovementProposal(item,choice)&&!item.fireWallMotionReplan){
           const held=(await current(item)).envelope.state,actor=held.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
           const original=state.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
           assert.equal(held.pendingOfficialFireWallMovement.stage,isFireWallOverlap(item)?'choose':'damage');
@@ -694,13 +699,30 @@ try {
         }
       }else if(isFireWallMotion(item)){
         const state=final.envelope.state,events=await signedEvents(item);
-        const trigger=events.findIndex(event=>event.type==='fire_wall_triggered_before_movement');
-        const damage=events.findIndex(event=>event.type==='automatic_hits_damage'&&event.sourceDefinitionId===item.definitionId);
         const motion=events.findIndex(event=>event.type==='unit_'+item.motionActionType+'_resolved');
         const unit=state.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
-        assert.ok(trigger>=0&&damage>trigger&&motion>damage);
-        assert.equal(events[damage].stages.armourRolls.length,5);
-        assert.ok(events.some(event=>event.type==='fire_wall_movement_resumed'));
+        if(item.fireWallMotionReplan){
+          const replan=item.fireWallMotionReplan;
+          assert.equal(sourceState.pendingOfficialFireWallMovement.stage,'replan');
+          assert.equal(sourceState.officialRoundSupplyState.onTableSupplyBySide.player2,0);
+          assert.equal(trace.length,1);
+          assert.equal(trace[0].sideKey,'player2');
+          assert.ok(motion>=0);
+          assert.equal(unit.models.find(model=>model.id===replan.oldLeaderId).isDestroyed,true);
+          const placements=[{modelId:replan.newLeaderId,...item.sourceParameters.path.at(-1)},...item.sourceParameters.placements];
+          assert.deepEqual(unit.models.filter(model=>model.isOnField&&!model.isDestroyed).map(model=>model.id).sort(),replan.survivedModelIds);
+          for(const {modelId,xMilliInches,yMilliInches} of placements){
+            const model=unit.models.find(row=>row.id===modelId);
+            assert.deepEqual([model.xInches,model.yInches],[xMilliInches/1000,yMilliInches/1000]);
+          }
+          assert.equal(state.officialRoundSupplyState.onTableSupplyBySide.player2,unit.currentSupply);
+        }else{
+          const trigger=events.findIndex(event=>event.type==='fire_wall_triggered_before_movement');
+          const damage=events.findIndex(event=>event.type==='automatic_hits_damage'&&event.sourceDefinitionId===item.definitionId);
+          assert.ok(trigger>=0&&damage>trigger&&motion>damage);
+          assert.equal(events[damage].stages.armourRolls.length,5);
+          assert.ok(events.some(event=>event.type==='fire_wall_movement_resumed'));
+        }
         assert.equal(state.pendingOfficialFireWallMovement,undefined);
         assert.ok(!state.board.tokens.some(token=>token.tokenKind==='fire_wall'));
         assert.equal(unit.isOnField,true);
@@ -1077,6 +1099,8 @@ try {
           producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind)}: {}),
         ...(isFireWallMotion(item)&&!isFireWallOverlap(item)?{motionActionType:item.motionActionType,nativeMotionFormVerified:true,
           movementResumedAfterDamage:true,disengageRestrictionApplied:item.motionActionType==='disengage'}:{}),
+        ...(item.fireWallMotionReplan?{reserveDeploymentReplan:true,originalLeaderId:item.fireWallMotionReplan.oldLeaderId,
+          replacementLeaderId:item.fireWallMotionReplan.newLeaderId,survivingModelIds:item.fireWallMotionReplan.survivedModelIds}:{}),
         ...(isFireWallCloseRanks(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           damageBeforeMovementAndFight:true,actualFightResolved:true}:{}),
         ...(isFireWallSummon(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
