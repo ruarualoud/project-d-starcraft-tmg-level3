@@ -97,6 +97,7 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
   let batchRolls = [];
   let pendingCasualtyRolls;
   let signedCasualtyChoice;
+  let declaredPieceId;
   function consumeBatchRolls(reveals) {
     assert.deepEqual(reveals, batchRolls, 'Shock Cannon batch dice must match the signed action reveals');
     batchRolls = [];
@@ -141,6 +142,12 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
     }
     let casualtyChoice;
     for (const event of receipt.events) {
+      if (event.type === 'ranged_attack_declared' && event.profileKey?.endsWith('::' + weaponName)) {
+        declaredPieceId = event.pieceId;
+      }
+      if (event.type === 'ranged_declaration_completed' && event.pieceId === declaredPieceId) {
+        assert.fail('Shock Cannon declaration must close after its weapon completion');
+      }
       if (event.type === 'ranged_attack' && event.weaponName === weaponName) {
         assert.equal(event.pieceId, shot?.pieceId, 'Shock Cannon needs a signed template declaration');
         const { targetId, templateBatch: batch, stages, attackResolutionHash, casualtyModelIds } = event;
@@ -149,6 +156,8 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
         assert.deepEqual(batch, signedBatchAction.rangedPlan?.templateBatch,
           'Shock Cannon settled coverage must match the signed batch coverage');
         assert.equal(event.sourceProfileHash, signedBatchAction.rangedPlan.sourceProfileHash);
+        assert.equal(stages.hit.dice, signedBatchAction.rangedPlan.chance.layout.hit,
+          'Shock Cannon attack dice must match the signed batch plan');
         assert.equal(batch.unitId, targetId);
         assert.equal(batch.mainTarget, targetId === shot.primaryTargetUnitId);
         assert.equal(batch.sourceRateOfAttackModifier, batch.mainTarget ? 4 : 0);
@@ -211,6 +220,14 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
         assert.equal(order[0], shot.batchOrderUnitIds[0]);
         assert.deepEqual(adaptiveBatchOrder ? [...order].sort() : order,
           adaptiveBatchOrder ? [...shot.batchOrderUnitIds].sort() : shot.batchOrderUnitIds);
+        if (event.pieceId === declaredPieceId) {
+          const completions = receipt.events.filter(row => row.type === 'ranged_declaration_completed'
+            && row.pieceId === shot.pieceId);
+          assert.equal(completions.length, 1, 'Shock Cannon declaration must close once with the weapon');
+          assert.ok(receipt.events.indexOf(completions[0]) > receipt.events.indexOf(event),
+            'Shock Cannon declaration must close after its weapon completion');
+          declaredPieceId = undefined;
+        }
         completed.push({ ...shot, completedRevision: revision });
         shot = undefined;
       }

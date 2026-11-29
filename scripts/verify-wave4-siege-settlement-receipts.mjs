@@ -45,6 +45,9 @@ const sources = [
     coldReplayRef: 'pvp-engineering-web-creep-displacement-full-budget-terminal-replay-standard.public.json' },
   { name: 'pvp-engineering-web-slayer-elevated-full-budget-combat-standard', web: true, checkpoint: true,
     siegeModeRevision: 48, verifyUnmodifiedPool: true },
+  { name: 'pvp-engineering-web-slayer-elevated-full-budget-siege-defender-standard', web: true, checkpoint: true,
+    attackRevision: 85, siegeModeRevision: 48, verifyUnmodifiedPool: true,
+    requiresManualCasualties: true, requiresSpillover: false },
 ];
 
 function verifyStagedArmour(receipts, completed, settlement, options, expected) {
@@ -108,7 +111,7 @@ function verifyStagedArmour(receipts, completed, settlement, options, expected) 
 const results = [];
 const verifiedShots = new Set();
 for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCasualties, coldReplayRef,
-  checkpoint, attackRevision, stagedArmour, siegeModeRevision } of sources) {
+  checkpoint, attackRevision, stagedArmour, siegeModeRevision, requiresSpillover } of sources) {
   const evidenceRef = name + '.public.json';
   const evidence = JSON.parse(await fs.readFile(path.join(evidenceDirectory, evidenceRef), 'utf8'));
   const cases = (evidence.results ?? [evidence]).filter(row => row.declarationAbility !== 'Head Shot');
@@ -168,10 +171,15 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
         .filter(receipt => receipt.postStateRevision >= settlement.attackRevision && receipt.postStateRevision <= settlement.completedRevision)
         .flatMap(receipt => receipt.events)
         .find(event => event.type === 'ranged_attack' && event.weaponName === 'Shock Cannon' && where(event));
+      const resolvedDamage = settlement.batches.filter(batch => !batch.skipped).map(batch => ({
+        revision: batch.revision,
+        targetId: batch.targetId,
+        ...findShockCannon(receipts, event => event.attackResolutionHash === batch.attackResolutionHash).stages.damage,
+      }));
       const tamperedSpillover = structuredClone(receipts);
       const spillover = findShockCannon(tamperedSpillover, event => !event.templateBatch.mainTarget);
-      const expectsSpillover = !web || attackRevision !== undefined
-        && (stagedArmour?.batches.some(([, mainTarget]) => !mainTarget) ?? true);
+      const expectsSpillover = requiresSpillover ?? (!web || attackRevision !== undefined
+        && (stagedArmour?.batches.some(([, mainTarget]) => !mainTarget) ?? true));
       if (expectsSpillover) assert.ok(spillover);
       if (spillover) {
         spillover.stages.effects.surgeResults = [1];
@@ -184,6 +192,19 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
       const attack = findShockCannon(changedDamage);
       attack.stages.damage.totalDamage += 1;
       assert.throws(() => verifyWave4SiegeSettlements(changedDamage, options), { name: 'AssertionError' });
+      const changedHitPool = structuredClone(receipts);
+      findShockCannon(changedHitPool).stages.hit.dice += 1;
+      assert.throws(() => verifyWave4SiegeSettlements(changedHitPool, options), /match the signed batch plan/);
+      const completionEvents = receipts[settlement.completedRevision - 1].events;
+      const declarationCompletion = completionEvents.findIndex(event =>
+        event.type === 'ranged_declaration_completed' && event.pieceId === settlement.pieceId);
+      if (declarationCompletion !== -1) {
+        const earlyClose = structuredClone(receipts);
+        const events = earlyClose[settlement.completedRevision - 1].events;
+        const [completion] = events.splice(declarationCompletion, 1);
+        events.unshift(completion);
+        assert.throws(() => verifyWave4SiegeSettlements(earlyClose, options), /close after its weapon completion/);
+      }
       const changedCoveredModel = structuredClone(receipts);
       const changedCoverage = findShockCannon(changedCoveredModel).templateBatch;
       changedCoverage.affectedModelIds[0] += ':unsigned-substitute';
@@ -273,11 +294,13 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
         ...(siegeMode ? { siegeMode } : {}),
         ...(verifyTargetSize ? { aftershockTargets } : {}),
         attackerDestroyed: head.envelope.state.pieces.find(piece => piece.id === settlement.pieceId).isDestroyed === true,
-        settlement, ...(verifyUnmodifiedPool ? { unmodifiedMainAndSplashPoolsVerified: true } : {}),
+        settlement, resolvedDamage, ...(verifyUnmodifiedPool ? { unmodifiedMainAndSplashPoolsVerified: true } : {}),
         ...(spillover ? { unauthorizedSpilloverSurgeRejected: true, unauthorizedSpilloverLockedInRejected: true } : {}),
         ...(selectedBatches.length ? { signedCasualtyBatches: selectedBatches.length, tamperedResumeRollRejected: true,
           wrongDefenderSignerRejected: true } : {}),
         tamperedDamageRejected: true, tamperedStageDieRejected: true, tamperedHitIndexRejected: true,
+        tamperedHitPoolSizeRejected: true,
+        ...(declarationCompletion !== -1 ? { prematureDeclarationClosureRejected: true } : {}),
         signedBatchCoverageVerified: true, tamperedCoveredModelRejected: true, tamperedSignedBatchSealRejected: true,
         ...(skippedBatch ? { signedSkipVerified: true, tamperedSkippedTargetRejected: true } : {}),
         batchDiceMatchSignedActionReveals: true, tamperedSignedRollRejected: true });
@@ -286,8 +309,8 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
     }
   }
 }
-assert.equal(results.length, 18);
-assert.equal(verifiedShots.size, 18);
+assert.equal(results.length, 19);
+assert.equal(verifiedShots.size, 19);
 const report = { schema: 'starcraft_tmg_wave4_siege_settlement_receipts_v1', status: 'verified_existing_scope_receipts',
   verifiedDistinctShots: verifiedShots.size, results, sourceHeldDefinitions: 39, fullMatchAdmission: false, newGameAtoms: 0 };
 const output = path.join(evidenceDirectory, 'pvp-siege-template-settlement-audit.public.json');

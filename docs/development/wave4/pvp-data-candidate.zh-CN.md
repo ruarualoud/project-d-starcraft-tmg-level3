@@ -71,9 +71,13 @@ v20 的 500 分原房至第二轮第 55 签，Firebat 遇到两道火墙，所�
 
 v20 的 2000 分原房在第五轮第 194 签以 2–2 结束。原服务与独立服务均恢复桌面、390 px 手机两席。终态、比分和四发 Shock Cannon 的全部批次回执逐字段一致，独立服务新增签名 0。[2000 分原房终局](evidence/pvp-engineering-web-creep-displacement-full-budget-match-standard.public.json) · [独立双席冷重放](evidence/pvp-engineering-web-creep-displacement-full-budget-terminal-replay-standard.public.json)
 
-统一审计现覆盖 12 间原房、18 发 Shock Cannon。每个主批和溅射批均将实际模型 ID 对回该批签名封存的覆盖与目标，核对签名掷骰、伤亡席位和武器收尾。对照拒绝模型数量相同但换了受击模型、改动批次封存哈希、改动已签跳过目标。首批触发 Detonation 摧毁坦克的用例中，已声明的后续主批继续结算，覆盖已空的批次按原签跳过且不掷骰。v20 四发的整局回执也与独立终局冷重放一致。[Shock Cannon 原签审计](evidence/pvp-siege-template-settlement-audit.public.json)
+统一审计现覆盖 12 间原房、19 发 Shock Cannon。每个主批和溅射批均将实际模型 ID 对回该批签名封存的覆盖与目标，核对签名骰池、掷骰、伤亡席位和武器收尾。对照拒绝替换受击模型、改动骰池或批次封存哈希、改动已签跳过目标和提前结束声明。首批触发 Detonation 摧毁坦克的用例中，已声明的后续主批继续结算，覆盖已空的批次按原签跳过且不掷骰。v20 四发的整局回执也与独立终局冷重放一致。[Shock Cannon 原签审计](evidence/pvp-siege-template-settlement-audit.public.json)
 
 v23 满额 2000 分原房第 48 签实付 1 BM 切入 Siege Mode，第 57 签结清首发 Shock Cannon。主批覆盖一个 Slayer 模型，投 5 骰，固定 Surge 1，另投 1 颗护甲骰。移除受覆盖的模型、扣 1 Supply，并完成武器。检查点核对至第二轮第 58 签，原房继续实战。[v23 原房 Siege 回执](evidence/pvp-engineering-web-slayer-elevated-full-budget-combat-standard.public.json)
+
+同一 2000 分原房第三轮第 85–88 签结清第二发 Shock Cannon。主批覆盖四个模型，按 BT+4 投 8 骰。固定 Surge 4 使四个命中绕过护甲，造成 8 点伤害。防守席沿用原骰，手选移除两个受覆盖模型并扣 1 Supply，随后武器和攻击声明各收尾一次。检查点核对至第 118 签。[2000 分防守方伤亡签名](evidence/pvp-engineering-web-slayer-elevated-full-budget-siege-defender-standard.public.json)
+
+v23 500 分原房第 86–91 签完成 Fire it Up。先结算普通射击的 2 点伤害，再结算覆盖两个模型的 FT 主批。FT 主批投 2 骰，固定 Surge 2，最终 0 伤害，武器收尾一次。检查点核对至第 100 签。[500 分两类射击回执](evidence/pvp-engineering-web-slayer-elevated-fire-it-up-skirmish.public.json)
 
 v24 在新工程房冻结显式 Pass 移交。500／2000 分均完成桌面导出与重导，服务换回 v19 默认值后，390 px 手机来宾仍从冻结的 v24 Builder 提交同版军表。两席冷恢复同一签名棋面，实际选用的来源定义分别为 64／82 条。正式整版准入仍待完成。[500 分发布选择](evidence/pvp-explicit-phase-pass-skirmish-release-selection-web.public.json) · [2000 分发布选择](evidence/pvp-explicit-phase-pass-standard-release-selection-web.public.json)
 
