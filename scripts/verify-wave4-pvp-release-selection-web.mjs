@@ -10,6 +10,7 @@ import {createWave4PvpFullBudgetStandardRosters,createWave4PvpRosterCandidates} 
 import {readWave4FullStandardBudgetBySide,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
   WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_PVP_REAVER_DEFINITIONS,
   WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_PVP_ADDED_TACTICS,readWave4PvpBoundTactics,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
+  WAVE4_CREEP_ABILITY_SCOPE,WAVE4_PVP_CREEP_PLACEMENT_IDS,WAVE4_PVP_STUKOV_CREEP_IDS,
   WAVE4_PVP_TURRET_DEFINITIONS}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
@@ -23,7 +24,8 @@ const armyKey='@project-d/starcraft-tmg/product/v1/army-lists';
 const read=async ref=>JSON.parse(await fs.readFile(ref,'utf8'));
 const siege=process.argv.includes('--siege-template');
 const reaver=process.argv.includes('--reaver');
-const tactics=process.argv.includes('--tactics');
+const creep=process.argv.includes('--creep-displacement');
+const tactics=creep||process.argv.includes('--tactics');
 const fullBudgetStandard=tactics||process.argv.includes('--full-budget-standard');
 const timing=tactics||process.argv.includes('--timing');
 const reserveAura=timing||fullBudgetStandard||process.argv.includes('--reserve-aura');
@@ -33,9 +35,9 @@ assert.ok([siege,reaver,talDarim].filter(Boolean).length<=1);
 const standard=siege||reaver||talDarim;
 const scale=standard?'Standard':'Skirmish';
 const mineralBudget=standard?2000:500;
-const selectedScope=tactics?WAVE4_TACTICS_ABILITY_SCOPE:timing?WAVE4_TIMING_ABILITY_SCOPE:reserveAura?WAVE4_RESERVE_AURA_ABILITY_SCOPE:pylon?WAVE4_PYLON_ABILITY_SCOPE:talDarim?WAVE4_ROSTER_ABILITY_SCOPE:reaver?WAVE4_REAVER_ABILITY_SCOPE:siege?WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE:WAVE4_FIREBAT_ABILITY_SCOPE;
-const restartedDefaultScope=tactics?WAVE4_TIMING_ABILITY_SCOPE:timing?WAVE4_RESERVE_AURA_ABILITY_SCOPE:reserveAura?WAVE4_PYLON_ABILITY_SCOPE:pylon?WAVE4_ROSTER_ABILITY_SCOPE:talDarim?WAVE4_REAVER_ABILITY_SCOPE:reaver?WAVE4_FIRE_WALL_ABILITY_SCOPE:WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE;
-const restartedFlag=tactics?'--timing-abilities':timing?'--reserve-aura-abilities':reserveAura?'--pylon-abilities':pylon?'--roster-abilities':talDarim?'--reaver-abilities':reaver?'--fire-wall-abilities':'--compound-terrain-abilities';
+const selectedScope=creep?WAVE4_CREEP_ABILITY_SCOPE:tactics?WAVE4_TACTICS_ABILITY_SCOPE:timing?WAVE4_TIMING_ABILITY_SCOPE:reserveAura?WAVE4_RESERVE_AURA_ABILITY_SCOPE:pylon?WAVE4_PYLON_ABILITY_SCOPE:talDarim?WAVE4_ROSTER_ABILITY_SCOPE:reaver?WAVE4_REAVER_ABILITY_SCOPE:siege?WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE:WAVE4_FIREBAT_ABILITY_SCOPE;
+const restartedDefaultScope=creep?WAVE4_TACTICS_ABILITY_SCOPE:tactics?WAVE4_TIMING_ABILITY_SCOPE:timing?WAVE4_RESERVE_AURA_ABILITY_SCOPE:reserveAura?WAVE4_PYLON_ABILITY_SCOPE:pylon?WAVE4_ROSTER_ABILITY_SCOPE:talDarim?WAVE4_REAVER_ABILITY_SCOPE:reaver?WAVE4_FIRE_WALL_ABILITY_SCOPE:WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE;
+const restartedFlag=creep?'--tactics-abilities':tactics?'--timing-abilities':timing?'--reserve-aura-abilities':reserveAura?'--pylon-abilities':pylon?'--roster-abilities':talDarim?'--reaver-abilities':reaver?'--fire-wall-abilities':'--compound-terrain-abilities';
 const candidates=fullBudgetStandard?createWave4PvpFullBudgetStandardRosters():createWave4PvpRosterCandidates({firebatFlamerUpgrade:true,siegeTemplateDemo:standard,
   reaverDemo:reaver,stukovCombatDemo:reaver||talDarim,fireWallDemo:reaver||talDarim,talDarimStandard:talDarim})
   .filter(row=>row.scaleId===scale);
@@ -103,7 +105,7 @@ async function importRoster(page,text,name){
 const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
 let proof;
 try{
-  const initial=await start(tactics?'--tactics-abilities':timing?'--timing-abilities':reserveAura?'--reserve-aura-abilities':pylon?'--pylon-abilities':talDarim?'--roster-abilities':reaver?'--reaver-abilities':siege?'--siege-template-abilities':'--firebat-abilities');
+  const initial=await start(creep?'--creep-displacement-abilities':tactics?'--tactics-abilities':timing?'--timing-abilities':reserveAura?'--reserve-aura-abilities':pylon?'--pylon-abilities':talDarim?'--roster-abilities':reaver?'--reaver-abilities':siege?'--siege-template-abilities':'--firebat-abilities');
   assert.equal(initial.newRoomAbilityScope,selectedScope);
   const desktop=await browser.newContext({viewport:{width:1280,height:900},permissions:['clipboard-read','clipboard-write']});
   const phone=await browser.newContext({viewport:{width:390,height:844}});
@@ -180,6 +182,7 @@ try{
 
   let restarted=await start(restartedFlag);
   assert.equal(restarted.newRoomAbilityScope,restartedDefaultScope);
+  if(creep)assert.notEqual(restarted.sourceHash,initial.sourceHash);
   const resumed=await product(guest,restarted,lineup);
   assert.equal(resumed.lineup.releaseSelection.abilityScope,selectedScope);
   const ready=await product(guest,restarted,lineup+'/submit',{army:armies[1]});
@@ -231,6 +234,29 @@ try{
     assert.ok(addedTacticsBindings.every(id=>scope.sourceDefinitionIds.includes(id)));
     assert.equal(authority.state.officialDetectionHiddenLossPolicy.includeBattlefieldDetectionIndicators,true);
     assert.ok(authority.state.officialSourceGrantedBurrowPolicy);
+  }
+  let creepBindings;
+  if(creep){
+    const ownedCards=new Set(selected.recipes.player2.tacticalCardRecordKeys);
+    const selectedIds=ids=>ids.filter(id=>ownedCards.has('tactical_cards:'+id.slice('card:'.length,id.indexOf('/')))).sort();
+    const source=authority.state.officialBattlefieldDisplacementSourceBundle;
+    const producerIds=source.sources.flatMap(row=>row.routes.map(route=>route.definitionId)).sort();
+    const passiveIds=selectedIds(WAVE4_PVP_STUKOV_CREEP_IDS);
+    assert.deepEqual(producerIds,selectedIds(WAVE4_PVP_CREEP_PLACEMENT_IDS));
+    assert.equal(producerIds.length,3);
+    assert.equal(passiveIds.length,1);
+    const scope=await read(path.join(roomDir,'scope.json'));
+    assert.ok([...producerIds,...passiveIds].every(id=>scope.sourceDefinitionIds.includes(id)));
+    const inventory=await read(path.join(root,'content/source-releases/wave4-20261127/abilities/ability-diff.json'));
+    const held=new Set(inventory.definitions.filter(row=>row.sourceHolds.length).map(row=>row.definitionId));
+    assert.equal(held.size,39);
+    assert.ok(scope.sourceDefinitionIds.every(id=>!held.has(id)));
+    const geometry=authority.state.officialBattlefieldAssetComponentProfile;
+    assert.equal(geometry.modelBaseGeometryBundleHash,authority.state.officialModelBaseGeometryDataBundle.bundleHash);
+    const diameterMillimetres=geometry.componentEvidence.creep_tumor.baseDiameterMm;
+    assert.equal(diameterMillimetres,28);
+    creepBindings={producerIds,passiveIds,diameterMillimetres,geometryProfileHash:geometry.profileHash,
+      displacementSourceHash:source.bundleHash};
   }
   const runtime=await read(path.join(roomDir,'runtime.json'));
   const actions=runtime.executorManifest.flatMap(row=>row.actionTypes);
@@ -306,9 +332,10 @@ try{
     ...(budgetBySide?{budgetBySide}:{}),
     ...(timingBindings?{timingBindings}:{}),
     ...(addedTacticsBindings?{addedTacticsBindings}:{}),
+    ...(creepBindings?{creepBindings}:{}),
     ...(pylon?{pylonDefinitionIds:WAVE4_PVP_PYLON_DEFINITIONS,overwatchSharesActivationEndConsumer:true}:{}),
     sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false};
 }finally{await browser.close();await stop();}
-const evidenceFile=tactics?'pvp-added-tactics-release-selection-web.public.json':timing?(fullBudgetStandard?'pvp-timing-full-budget-release-selection-web.public.json':'pvp-timing-release-selection-web.public.json'):fullBudgetStandard?'pvp-tal-darim-full-budget-release-selection-web.public.json':reserveAura?'pvp-tal-darim-reserve-aura-release-selection-web.public.json':pylon?'pvp-tal-darim-pylon-release-selection-web.public.json':talDarim?'pvp-tal-darim-release-selection-web.public.json':reaver?'pvp-reaver-release-selection-web.public.json':siege?'pvp-siege-template-web-room.public.json':'pvp-release-selection-web.public.json';
+const evidenceFile=creep?'pvp-creep-displacement-release-selection-web.public.json':tactics?'pvp-added-tactics-release-selection-web.public.json':timing?(fullBudgetStandard?'pvp-timing-full-budget-release-selection-web.public.json':'pvp-timing-release-selection-web.public.json'):fullBudgetStandard?'pvp-tal-darim-full-budget-release-selection-web.public.json':reserveAura?'pvp-tal-darim-reserve-aura-release-selection-web.public.json':pylon?'pvp-tal-darim-pylon-release-selection-web.public.json':talDarim?'pvp-tal-darim-release-selection-web.public.json':reaver?'pvp-reaver-release-selection-web.public.json':siege?'pvp-siege-template-web-room.public.json':'pvp-release-selection-web.public.json';
 await atomicWrite(path.join(root,'docs/development/wave4/evidence',evidenceFile),JSON.stringify(proof,null,2)+'\n');
 console.log(JSON.stringify(proof));

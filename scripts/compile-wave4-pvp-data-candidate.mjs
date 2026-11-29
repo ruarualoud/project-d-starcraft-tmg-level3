@@ -14,13 +14,16 @@ import {getOfficialReleaseModelBaseGeometryBundleV2} from '../packages/source-da
 import {createOfficialArmyBuilderQueryPortV1} from '../packages/roster-strategist/army-builder-query-port-v1.mjs';
 import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
 import {verifyOfficialBlastTemplateGeometryAssetV1} from '../packages/product-composition/official-blast-template-coverage-runtime-v1.mjs';
+import {createOfficialBattlefieldAssetComponentProfileV1,createOfficialBattlefieldAssetComponentProfileV2}
+  from '../packages/source-data/official-battlefield-asset-component-profile-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 
 export const WAVE4_PVP_DATA_CANDIDATE_DIRECTORY='build/wave4-web/pvp-data-candidate-v1';
 
-export async function compileWave4PvpDataCandidate(root){
-  const directory=WAVE4_PVP_DATA_CANDIDATE_DIRECTORY;
-  const releaseId='wave4-u98-c88-r50-pvp-data-engineering-v1';
+export async function compileWave4PvpDataCandidate(root,{includeBattlefieldAssets=false}={}){
+  const version=includeBattlefieldAssets?'v2':'v1';
+  const directory=includeBattlefieldAssets?'build/wave4-web/pvp-data-candidate-v2':WAVE4_PVP_DATA_CANDIDATE_DIRECTORY;
+  const releaseId='wave4-u98-c88-r50-pvp-data-engineering-'+version;
   const baseInputs=await compileWave4Firebat(root,{releaseId,directory});
   const inputs=await compileWave4Reaver(root,{baseInputs,includeScarabGeometry:true,includeTalDarimVariantGeometry:true});
   const {dataset,snapshot,read}=inputs;
@@ -66,6 +69,13 @@ export async function compileWave4PvpDataCandidate(root){
   const rebuiltComponents=Object.fromEntries(['armyBuilder','unitCharacteristics'].map(name=>[name,{
     ref:directory+'/'+name+'.json',version:'2.0.0',integrity:{field:'bundleHash',value:artifacts[name].bundleHash},
   }]));
+  if(includeBattlefieldAssets){
+    artifacts.battlefieldAssets=createOfficialBattlefieldAssetComponentProfileV2({context,
+      legacyProfile:createOfficialBattlefieldAssetComponentProfileV1(),references:inputs.componentReferences});
+    rebuiltComponents.battlefieldAssets={ref:directory+'/battlefieldAssets.json',
+      version:artifacts.battlefieldAssets.semanticVersion,
+      integrity:{field:'profileHash',value:artifacts.battlefieldAssets.profileHash}};
+  }
   context.manifest=manifestFor({...components,...rebuiltComponents});
   return {...inputs,historicalDataset:historical,registry,identities,artifacts,context,pvpBlastTemplateGeometryAsset,fullMatchAdmission:false};
 }

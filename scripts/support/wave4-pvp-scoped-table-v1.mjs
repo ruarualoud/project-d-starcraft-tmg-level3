@@ -28,6 +28,8 @@ import {wave3EntryPlacement} from './wave3-two-scale-entries.mjs';
 import {OFFICIAL_TERRAN_CHARGE_ID} from '../../packages/source-data/official-terran-charge-source-v1.mjs';
 import {OFFICIAL_BRUTAL_INSTINCT_ID,OFFICIAL_PARASITIC_BIO_TOXINS_ID}
   from '../../packages/product-composition/official-added-card-reaction-facts-v1.mjs';
+import {getOfficialReleaseBattlefieldAssetComponentProfileV2}
+  from '../../packages/source-data/official-battlefield-asset-component-profile-v1.mjs';
 
 export const WAVE4_VERIFIED_ABILITY_SCOPE='scoped_native_abilities_v2';
 export const WAVE4_DIRECTED_ABILITY_SCOPE='scoped_native_abilities_v3';
@@ -47,7 +49,9 @@ export const WAVE4_PYLON_ABILITY_SCOPE='scoped_native_abilities_v16';
 export const WAVE4_RESERVE_AURA_ABILITY_SCOPE='scoped_native_abilities_v17';
 export const WAVE4_TIMING_ABILITY_SCOPE='scoped_native_abilities_v18';
 export const WAVE4_TACTICS_ABILITY_SCOPE='scoped_native_abilities_v19';
-export const hasWave4TimingScope=scope=>scope===WAVE4_TIMING_ABILITY_SCOPE||scope===WAVE4_TACTICS_ABILITY_SCOPE;
+export const WAVE4_CREEP_ABILITY_SCOPE='scoped_native_abilities_v20';
+export const hasWave4TacticsScope=scope=>scope===WAVE4_TACTICS_ABILITY_SCOPE||scope===WAVE4_CREEP_ABILITY_SCOPE;
+export const hasWave4TimingScope=scope=>scope===WAVE4_TIMING_ABILITY_SCOPE||hasWave4TacticsScope(scope);
 export const hasWave4ReserveAuraScope=scope=>scope===WAVE4_RESERVE_AURA_ABILITY_SCOPE||hasWave4TimingScope(scope);
 export const hasWave4PylonAbilityScope=scope=>scope===WAVE4_PYLON_ABILITY_SCOPE||hasWave4ReserveAuraScope(scope);
 export const hasWave4RosterAbilityScope=scope=>scope===WAVE4_ROSTER_ABILITY_SCOPE||hasWave4PylonAbilityScope(scope);
@@ -62,8 +66,14 @@ export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,
   WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,
   WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,
-  WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,
+  WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_CREEP_ABILITY_SCOPE,
 ].includes(scope);
+export const WAVE4_PVP_CREEP_PLACEMENT_IDS=Object.freeze([
+  ...['hatchery','lair','hive'].map(card=>'card:'+card+'/creep-spread-any@1'),
+  'card:overlord/excrete-creep-any@1',
+]);
+export const WAVE4_PVP_STUKOV_CREEP_IDS=Object.freeze(
+  ['healing_pathogen','weighted_pustule','hungering_infestation'].map(card=>'card:'+card+'/stukov-s-creep-any@1'));
 export const WAVE4_PVP_SCANNER_SWEEP_ID='card:infested_command_center/scanner-sweep-any@1';
 export const WAVE4_PVP_ADDED_TACTICS=Object.freeze({
   characteristicDefinitionIds: ['card:robotics_support_bay/master-of-robotics-any@1'],
@@ -164,7 +174,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const fireWall=hasWave4FireWallScope(abilityScope);
   const rosterBound=hasWave4RosterAbilityScope(abilityScope);
   const timing=hasWave4TimingScope(abilityScope);
-  const addedTactics=abilityScope===WAVE4_TACTICS_ABILITY_SCOPE;
+  const addedTactics=hasWave4TacticsScope(abilityScope);
+  const creep=abilityScope===WAVE4_CREEP_ABILITY_SCOPE;
   const ownsUnit=id=>opening.pieces.some(piece=>piece.officialUnitRecordKey==='army_units:'+id);
   const ownsCard=id=>candidates.some(candidate=>candidate.tacticalCardRecordKeys.includes('tactical_cards:'+id));
   const reaver=hasWave4ReaverScope(abilityScope)&&ownsUnit('reaver');
@@ -244,7 +255,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     sets.relocationDefinitionIds.push(ids.triangulation);
     sets.meleeWeaponDefinitionIds=[...(sets.meleeWeaponDefinitionIds||[]),ids.melee];
   }
-  const ownsTactic=id=>ownsCard(id.slice('card:'.length,id.indexOf('/')));
+  const tacticCardKey=id=>'tactical_cards:'+id.slice('card:'.length,id.indexOf('/'));
+  const ownsTactic=id=>ownsCard(tacticCardKey(id).slice('tactical_cards:'.length));
   if(addedTactics){
     characteristicDefinitionIds.push(...WAVE4_PVP_ADDED_TACTICS.characteristicDefinitionIds.filter(ownsTactic));
     for(const key of ['relocationDefinitionIds','battlefieldModifierDefinitionIds','reactionDefinitionIds']){
@@ -252,6 +264,16 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
       if(selected.length)sets[key]=[...(sets[key]||[]),...selected];
     }
   }
+  const creepPlacement=creep?WAVE4_PVP_CREEP_PLACEMENT_IDS.filter(ownsTactic):[];
+  const creepPassive=creep?WAVE4_PVP_STUKOV_CREEP_IDS.filter(ownsTactic):[];
+  if(creepPlacement.length||creepPassive.length){
+    sets.battlefieldModifierDefinitionIds=[...new Set([
+      ...sets.battlefieldModifierDefinitionIds,...creepPlacement,...creepPassive,
+    ])];
+  }
+  const includeNativeCreepDisplacement=candidates.some(candidate=>
+    creepPlacement.some(id=>candidate.tacticalCardRecordKeys.includes(tacticCardKey(id)))
+    &&creepPassive.some(id=>candidate.tacticalCardRecordKeys.includes(tacticCardKey(id))));
   const scanner=addedTactics&&sets.battlefieldModifierDefinitionIds?.includes(WAVE4_PVP_SCANNER_SWEEP_ID);
   const terranCharge=addedTactics&&sets.reactionDefinitionIds?.includes(OFFICIAL_TERRAN_CHARGE_ID);
   const dependencies=scarabScope?['unit:reaver/limited-artificial-intelligence-any-phase@1',...scarabWeaponIds]:[];
@@ -272,6 +294,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
       beforeCasualtyPolicyVersion:fireWall?OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1.version:'1.5.0'}:{}),
     ...(turret?{includeHiddenRangedAndEvade:true,includeDetectionHiddenLoss:true}:{}),
     ...(scanner?{includeIndicatorDetectionHiddenLoss:true}:{}),
+    ...(includeNativeCreepDisplacement?{includeNativeCreepDisplacement:true}:{}),
     ...(stukov?{includeRepeatedActivationIdentity:true,includeImpactAllocation:Boolean(sets.meleeModifierDefinitionIds||terranCharge)}:{}),
     ...(talDarim?{includeTalDarimThresholds:true}:{}),
     includeMelee:true,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true});
@@ -281,6 +304,9 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   })).sort((left,right)=>left.id.localeCompare(right.id));
   assert.deepEqual(roster(scoped.state),roster(opening),'WAVE4_SCOPED_TABLE_ROSTER_SOURCE_MISMATCH');
   const state=prepareOfficialCurrentProductFirstRoundV1({...opening,...scoped.state,
+    ...(creepPlacement.length&&!includeNativeCreepDisplacement?{
+      officialBattlefieldAssetComponentProfile:getOfficialReleaseBattlefieldAssetComponentProfileV2(inputs.context),
+    }:{}),
     ...(reaver?{officialEngineeringBeaconRoundEnd:scoped.state.officialBattlefieldAssetFamilySourceBundle.bundleHash}:{}),
     ...(directed&&slayer?{officialSlayerDirectedActionsPolicy:slayerPolicy}:{}),
     ...(hasWave4ReserveAuraScope(abilityScope)?{officialSpatialAuraScope:'battlefield_only_v1'}:{}),

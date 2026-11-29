@@ -134,7 +134,8 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
   unitRoundEndDefinitionIds, structureDefinitionIds, includeAbilitySourcePhases = unitRoundEndDefinitionIds !== undefined,
   includeImpactAllocation = false, includePinpointEngagementOverride = false, includeBombardPlacement = false,
   includeBombardTargeting = false, includeBombardReplacement = false, includeBombardRemovalLifecycle = false,
-  includeBattlefieldDisplacement = false, includeGestateDarkSwarm = false, includeDarkSwarmLifecycle = false,
+  includeBattlefieldDisplacement = false, includeNativeCreepDisplacement = false,
+  includeGestateDarkSwarm = false, includeDarkSwarmLifecycle = false,
   includeConsumePaymentQuotes = false, includeConsumePayment = false, includePlagueCoverage = false, includePlague = false,
   includeKhassarMovement = false,
   includeNonLethalStandardDamage = includePlague || includeKhassarMovement || includePsionicStormAssaultDamage
@@ -629,8 +630,13 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
   state.officialSelectedRosterAbilitySourceBundle = createOfficialSelectedRosterAbilitySourceBundleV1({
     dataset: context.dataset, state });
   state.officialSelectedRosterAbilityRuntimeDescriptor = createOfficialSelectedRosterAbilityRuntimeV1(state).descriptor;
-  if (includeBattlefieldDisplacement) {
-    state.officialBattlefieldDisplacementSourceBundle = createOfficialBattlefieldDisplacementSourceV1({ state });
+  if (includeBattlefieldDisplacement || includeNativeCreepDisplacement) {
+    if (includeNativeCreepDisplacement) {
+      state.officialBattlefieldAssetComponentProfile = getOfficialReleaseBattlefieldAssetComponentProfileV2(context);
+    }
+    state.officialBattlefieldDisplacementSourceBundle = createOfficialBattlefieldDisplacementSourceV1({
+      state, ...(includeNativeCreepDisplacement ? { includeNativeCreep: true } : {}),
+    });
     state.officialBattlefieldDisplacementQueryPolicy = createOfficialBattlefieldDisplacementQueryPolicyV1({ context,
       source: state.officialBattlefieldDisplacementSourceBundle });
     state.officialBattlefieldDisplacementPolicy = createOfficialBattlefieldDisplacementPolicyV1({ context,

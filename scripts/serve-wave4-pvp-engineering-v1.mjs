@@ -11,7 +11,8 @@ import {bindWave4TurretRoom} from './support/wave4-turret-room-v1.mjs';
 import {createWave4PvpScopedTableV1,WAVE4_VERIFIED_ABILITY_SCOPE,WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
   WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,
-  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,hasWave4RosterAbilityScope}
+  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,
+  WAVE4_CREEP_ABILITY_SCOPE,hasWave4RosterAbilityScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {loadWave3HumanMatchSetupsV1,wave3HumanMapConfiguration} from '../packages/product-composition/wave3-human-match-v1.mjs';
 import {buildOfficialRoomArmyAuditV1,prepareOfficialStandardEngineeringOpeningV1,OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY}
@@ -25,7 +26,8 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const engineeringRoot=path.join(root,'build/wave4-web')+path.sep;
 const directory=path.resolve(process.argv[2]),webRoot=path.resolve(process.argv[3]);
 assert.ok(directory.startsWith(engineeringRoot)&&webRoot.startsWith(engineeringRoot));
-const newRoomAbilityScope=process.argv.includes('--tactics-abilities')?WAVE4_TACTICS_ABILITY_SCOPE
+const newRoomAbilityScope=process.argv.includes('--creep-displacement-abilities')?WAVE4_CREEP_ABILITY_SCOPE
+  :process.argv.includes('--tactics-abilities')?WAVE4_TACTICS_ABILITY_SCOPE
   :process.argv.includes('--timing-abilities')?WAVE4_TIMING_ABILITY_SCOPE
   :process.argv.includes('--reserve-aura-abilities')?WAVE4_RESERVE_AURA_ABILITY_SCOPE
   :process.argv.includes('--pylon-abilities')?WAVE4_PYLON_ABILITY_SCOPE
@@ -43,7 +45,10 @@ const newRoomAbilityScope=process.argv.includes('--tactics-abilities')?WAVE4_TAC
   :process.argv.includes('--certified-abilities')?WAVE4_CERTIFIED_ABILITY_SCOPE
   :process.argv.includes('--directed-abilities')?WAVE4_DIRECTED_ABILITY_SCOPE
   :process.argv.includes('--verified-abilities')?WAVE4_VERIFIED_ABILITY_SCOPE:undefined;
-const [inputs,wave3]=await Promise.all([compileWave4PvpDataCandidate(root),loadWave3HumanMatchSetupsV1(root)]);
+const [legacyInputs,creepInputs,wave3]=await Promise.all([compileWave4PvpDataCandidate(root),
+  compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true}),loadWave3HumanMatchSetupsV1(root)]);
+const inputsForScope=scope=>scope===WAVE4_CREEP_ABILITY_SCOPE?creepInputs:legacyInputs;
+const inputs=inputsForScope(newRoomAbilityScope);
 const {context,dataset,snapshot}=inputs;
 const armyBuilder=context.resources.armyBuilder;
 const scope=new Set(armyBuilder.catalogueSelection.selectedRecordKeys);
@@ -84,21 +89,28 @@ const setups=['Skirmish','Standard'].map(scale=>{
     version:'engineering-v1',sourceHash,officialDatasetHash,presets:[],
     releaseSelection:{releaseId:context.manifest.releaseId,abilityScope:newRoomAbilityScope??null}};
 });
-const setupFor=id=>setups.find(row=>row.id===id);
+function setupFor(id,lineup){
+  const setup=setups.find(row=>row.id===id);
+  if(!setup||!lineup)return setup;
+  const abilityScope=lineup.releaseSelection?.abilityScope??undefined;
+  const manifest=inputsForScope(abilityScope).context.manifest;
+  return {...setup,sourceHash:manifest.manifestHash,
+    releaseSelection:{releaseId:manifest.releaseId,abilityScope:abilityScope??null}};
+}
 const read=async file=>JSON.parse(await fs.readFile(file,'utf8'));
 const entryId=lineupId=>'product-wave4-pvp-'+lineupId;
 const roomDirectory=id=>path.join(directory,'rooms',id);
 const rooms=new Map();
-function verifyStoredSetup(record){
-  if(!setupFor(record.setupId)||record.sourceHash!==sourceHash)throw Error('WAVE4_ENGINEERING_ROOM_RELEASE_CHANGED');
-}
 async function reopen(roomId,newRecord){
   if(rooms.has(roomId))return rooms.get(roomId);
   const job=(async()=>{
     const target=roomDirectory(roomId),file=path.join(target,'lineup-source.json');
     const first=newRecord||await read(file);
-    verifyStoredSetup(first);
-    const {setupId,recipes}=first,setup=setupFor(setupId),standard=setup.scale==='Standard';
+    const inputs=inputsForScope(first.abilityScope);
+    const {context,dataset,snapshot}=inputs;
+    const {setupId,recipes}=first,setup=setupFor(setupId);
+    if(!setup||first.sourceHash!==context.manifest.manifestHash)throw Error('WAVE4_ENGINEERING_ROOM_RELEASE_CHANGED');
+    const standard=setup.scale==='Standard';
     const prepare=standard?prepareOfficialStandardEngineeringOpeningV1:prepareOfficialSkirmish500EngineeringOpeningV1;
     const opening=prepare({releaseContext:context,dataset,snapshot,roomId,recipes,
       mapConfiguration:wave3HumanMapConfiguration(setup),missionRecordKey:setup.missionRecordKey,deploymentRecordKey:setup.deploymentRecordKey,
@@ -119,8 +131,9 @@ async function reopen(roomId,newRecord){
   return job;
 }
 const lobby=createHumanRosterLobby({directory:path.join(directory,'lineups'),prefix:PRODUCT_PREFIX,setupFor,
-  async compile(id,side,{army}){
-    const setup=setupFor(id);
+  async compile(_id,side,{army},setup){
+    const {context}=inputsForScope(setup.releaseSelection.abilityScope);
+    const armyBuilder=context.resources.armyBuilder;
     if(army?.officialDatasetHash!==officialDatasetHash)throw Error('PRODUCT_ROSTER_SELECTION_SOURCE_MISMATCH');
     const recipe=manualArmyRecipeV1(army,catalog,side,setup.minerals,{savedUpgradeNames:true});
     buildOfficialRoomArmyAuditV1(armyBuilder,side,recipe,{dataset,releaseContext:context,scaleId:setup.scale,mineralBudget:setup.minerals,
@@ -129,8 +142,8 @@ const lobby=createHumanRosterLobby({directory:path.join(directory,'lineups'),pre
   },
   async start(lineup){
     const roomId=entryId(lineup.id);
-    const abilityScope=lineup.releaseSelection?lineup.releaseSelection.abilityScope:newRoomAbilityScope;
-    await reopen(roomId,{setupId:lineup.setupId,sourceHash,recipes:{player1:lineup.player1.recipe,player2:lineup.player2.recipe},
+    const abilityScope=lineup.releaseSelection?.abilityScope??undefined;
+    await reopen(roomId,{setupId:lineup.setupId,sourceHash:lineup.sourceHash,recipes:{player1:lineup.player1.recipe,player2:lineup.player2.recipe},
       ...(abilityScope?{abilityScope}:{})});
     return {roomId};
   },
@@ -153,7 +166,8 @@ const server=await createRosterWorkspaceServerV1({root,webRoot,dataDirectory:dir
     const {pathname,method}=request;
     if(pathname==='/starcraft-tmg-level3/media/v1/release-units'&&method==='GET'){
       const releaseId=request.query.get('releaseId'),datasetHash=request.query.get('datasetHash');
-      if(releaseId!==context.manifest.releaseId||datasetHash!==officialDatasetHash){
+      if(![legacyInputs,creepInputs].some(candidate=>candidate.context.manifest.releaseId===releaseId
+        &&candidate.dataset.datasetHash===datasetHash)){
         return json({ok:false,reason:'WAVE4_MEDIA_RELEASE_MISMATCH'},404);
       }
       return json({ok:true,releaseId,datasetHash,units:roomUnitMedia});
