@@ -1277,6 +1277,9 @@
           "shockCannonCompletionRevision": 50,
           "recoveredBothSeatsInOriginalService": true,
           "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-match-standard.public.json",
+          "recoveredBothSeatsInIndependentService": true,
+          "coldReplayNewSignedActions": 0,
+          "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-terminal-replay-standard.public.json",
           "fullMatchAdmission": false
         }
       }

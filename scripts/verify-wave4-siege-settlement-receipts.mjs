@@ -14,11 +14,13 @@ const sources = [
   { name: 'firebat-siege-template-coexistence' },
   { name: 'detonation-declaration' },
   { name: 'pvp-siege-template-aftershock-sizes-native', verifyTargetSize: true, verifyUnmodifiedPool: true },
-  { name: 'pvp-engineering-web-siege-detonation-match-standard', web: true },
-  { name: 'pvp-engineering-web-infested-turret-match-standard', web: true },
+  { name: 'pvp-engineering-web-siege-detonation-match-standard', web: true, requiresManualCasualties: true },
+  { name: 'pvp-engineering-web-infested-turret-match-standard', web: true, requiresManualCasualties: true },
+  { name: 'pvp-engineering-web-tal-darim-full-budget-match-standard', web: true,
+    coldReplayRef: 'pvp-engineering-web-tal-darim-full-budget-terminal-replay-standard.public.json' },
 ];
 const results = [];
-for (const { name, web, verifyTargetSize, verifyUnmodifiedPool } of sources) {
+for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCasualties, coldReplayRef } of sources) {
   const evidenceRef = name + '.public.json';
   const evidence = JSON.parse(await fs.readFile(path.join(evidenceDirectory, evidenceRef), 'utf8'));
   const cases = (evidence.results ?? [evidence]).filter(row => row.declarationAbility !== 'Head Shot');
@@ -86,11 +88,20 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool } of sources) {
       if (web) {
         assert.ok(entry.terminal && entry.recoveredBothSeats);
         assert.deepEqual(completed, entry.siegeSettlements.completed);
-        assert.ok(selectedBatches.length > 0);
+      }
+      if (requiresManualCasualties) assert.ok(selectedBatches.length > 0);
+      if (coldReplayRef) {
+        const cold = JSON.parse(await fs.readFile(path.join(evidenceDirectory, coldReplayRef), 'utf8')).results[0];
+        assert.equal(cold.newSignedActions, 0);
+        assert.ok(cold.recoveredBothSeats);
+        for (const key of ['roomId', 'revision', 'stateHash', 'round', 'scores', 'winnerSideKey', 'terminal', 'siegeSettlements']) {
+          assert.deepEqual(cold[key], entry[key], key);
+        }
       }
       results.push({ evidenceRef, roomId, signedActions: revision, stateHash,
         ...(entry.declarationAbility ? { declarationAbility: entry.declarationAbility } : {}),
         ...(web ? { webTerminal: true } : {}),
+        ...(coldReplayRef ? { coldReplayRef } : {}),
         ...(verifyTargetSize ? { aftershockTargets } : {}),
         attackerDestroyed: head.envelope.state.pieces.find(piece => piece.id === settlement.pieceId).isDestroyed === true,
         settlement, ...(verifyUnmodifiedPool ? { unmodifiedMainAndSplashPoolsVerified: true } : {}),
@@ -103,7 +114,7 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool } of sources) {
     }
   }
 }
-assert.equal(results.length, 7);
+assert.equal(results.length, 8);
 const report = { schema: 'starcraft_tmg_wave4_siege_settlement_receipts_v1', status: 'verified_existing_scope_receipts',
   results, sourceHeldDefinitions: 39, fullMatchAdmission: false, newGameAtoms: 0 };
 const output = path.join(evidenceDirectory, 'pvp-siege-template-settlement-audit.public.json');

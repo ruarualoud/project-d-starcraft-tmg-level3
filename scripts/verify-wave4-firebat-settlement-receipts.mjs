@@ -64,10 +64,10 @@ for (const spec of cases) {
       ?? resolved.find(row => row.casualtyOwner)?.revision;
     if (!spec.fullMatch) assert.ok(casualtyRevision);
     if (casualtyRevision) {
-      const wrongSeat = structuredClone(receipts);
-      const chosen = wrongSeat.find(row => row.postStateRevision === casualtyRevision);
-      chosen.action.sideKey = chosen.action.sideKey === 'player1' ? 'player2' : 'player1';
-      assert.throws(() => verifyWave4FirebatSettlements(wrongSeat), { name: 'AssertionError' });
+      const wrongSigner = structuredClone(receipts);
+      const chosen = wrongSigner.find(row => row.postStateRevision === casualtyRevision);
+      chosen.applyingSeatKey = chosen.applyingSeatKey === 'player1' ? 'player2' : 'player1';
+      assert.throws(() => verifyWave4FirebatSettlements(wrongSigner), /signed by the affected unit owner/);
     }
     if (spec.fullMatch) {
       assert.equal(entry.terminal, true);

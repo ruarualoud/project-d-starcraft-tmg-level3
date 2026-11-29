@@ -20,6 +20,9 @@ export function verifyWave4RangedTemplatePools(event, { mainRateModifier = 0 } =
     Math.min(stages.hit.hits, stages.effects.surgeCapacity + stages.effects.criticalHitCapacity));
 
   const { guardianShieldDice, pointDefenseDice } = stages.effects.attackPoolRemoval;
+  assert.equal(stages.effects.printedRateOfAttack, null);
+  assert.equal(stages.effects.burstFireApplied, false);
+  if (!batch.mainTarget) assert.equal(stages.effects.lockedInApplied, false);
   if (!batch.mainTarget) assert.equal(stages.hit.dice, covered - guardianShieldDice - pointDefenseDice);
   assert.equal(stages.hit.dice, stages.effects.effectiveRateOfAttack);
   const { armour, evade, damage } = stages;
@@ -65,9 +68,6 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
         assert.equal(batch.unitId, targetId);
         assert.equal(batch.mainTarget, targetId === shot.primaryTargetUnitId);
         assert.equal(batch.sourceRateOfAttackModifier, batch.mainTarget ? 4 : 0);
-        assert.equal(stages.effects.printedRateOfAttack, null);
-        assert.equal(stages.effects.burstFireApplied, false);
-        if (!batch.mainTarget) assert.equal(stages.effects.lockedInApplied, false);
         verifyWave4RangedTemplatePools(event, { mainRateModifier: 4 });
         assert.ok(attackResolutionHash);
         assert.ok(casualtyModelIds.every(id => batch.affectedModelIds.includes(id)));

@@ -187,6 +187,8 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 整局 Web 验收也逐批复核 Fire it Up 的远程盖板。v10 的 500 分原房第 72 签声明，第 75 签结算普通射击池，第 77 签结算盖板主批并完成整把武器。主批 1 个覆盖模型提供固定 Surge 1。这一局无溅射，溅射、友军选席与原骰续接另有上面的专项房回执。合计 8 间 Firebat 房、29 批攻击，其中 21 批为盖板命中。Flame Strike 近战盖板继续使用原生和双席专项验收。[逐批回执](evidence/firebat-settlement-audit.public.json)
 
+Fire it Up 与 Flame Strike 的伤亡复核同时读取签名回执的实际提交席位。七个有手选伤亡的原房各用一条对照，只改提交席位、保留行动的所属方，检查均拒绝。远程 FT 和 Shock Cannon 共用溅射射速检查。两者溅射均不带 Burst Fire 或 Locked In，仍按各单位实际覆盖模型、护甲与闪避结算。[Firebat 原签回执](evidence/firebat-settlement-audit.public.json) · [Shock Cannon 原签回执](evidence/pvp-siege-template-settlement-audit.public.json)
+
 v17 的 500 分原房曾在第 80 签后因漏导入射击几何查询而拒绝合法的 Fire it Up。补齐原生模板执行器的导入后，从同一签名房恢复。第 81 签声明，第 84 签结清普通批，第 87 签结清覆盖两名 Slayer 的 FT 主批，固定 Surge 2，武器完成一次。本次盖板为单目标批次。v19 的 500 分原房第 16 签结清普通 Perdition Flamethrower，第 32 签设置 Proxy Pylon。[v17 实战盖板](evidence/pvp-engineering-web-tal-darim-reserve-aura-combat-skirmish.public.json) · [v19 实战检查点](evidence/pvp-engineering-web-tactics-combat-skirmish.public.json)
 
 同一 v10 原房从独立 Web 服务由桌面和手机冷恢复。两席核对第 154 签的终态哈希，主批和普通池与逐批专项审计一致，新增签名 0。[终局冷重放](evidence/pvp-engineering-web-siege-detonation-terminal-replay-skirmish.public.json)

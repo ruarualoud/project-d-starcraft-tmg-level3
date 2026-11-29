@@ -21,11 +21,14 @@ export function verifyWave4FirebatSettlements(receipts, { requireComplete = true
   const completed = [];
   let shot;
 
-  for (const { action, events, postStateRevision: revision } of receipts) {
+  for (const receipt of receipts) {
+    const { action, events, postStateRevision: revision } = receipt;
     const source = sourceAction(action);
     if (shot?.pending && !shot.melee && source.actionType === 'choose_blast_template_casualties'
       && source.pieceId === shot.pending.targetId) {
       assert.equal(action.sideKey, shot.pending.ownerSideKey);
+      assert.equal(receipt.applyingSeatKey, shot.pending.ownerSideKey,
+        'Fire it Up casualties must be signed by the affected unit owner');
       assert.equal(shot.casualtySelectionRevision, undefined);
       shot.casualtySelectionRevision = revision;
     }
@@ -78,6 +81,8 @@ export function verifyWave4FirebatSettlements(receipts, { requireComplete = true
               && row.pendingHash === casualty.pendingHash);
             assert.ok(choice);
             assert.equal(action.sideKey, casualtyOwner);
+            assert.equal(receipt.applyingSeatKey, casualtyOwner,
+              'Flame Strike casualties must be signed by the affected unit owner');
             assert.equal(choice.targetPieceId, targetId);
             assert.equal(choice.defenderSideKey, casualtyOwner);
             assert.deepEqual(choice.casualtyModelIds, casualtyModelIds);
