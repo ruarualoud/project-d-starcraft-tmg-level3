@@ -22,6 +22,8 @@ const setup=setups.find(row=>row.scale==='Standard');
 const candidates=createWave4PvpRosterCandidates({siegeTemplateDemo:true}).filter(row=>row.scaleId==='Standard');
 const printedWeaponOnly=process.argv.includes('--printed-weapon');
 const detonation=process.argv.includes('--detonation');
+const aftershockSizes=process.argv.includes('--aftershock-sizes');
+assert.ok(!aftershockSizes||printedWeaponOnly&&!detonation);
 const abilityScope=detonation?WAVE4_SIEGE_DETONATION_ABILITY_SCOPE:WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE;
 if(printedWeaponOnly){
   const tank=candidates[0].units.find(row=>row.recordKey==='army_units:siege_tank');
@@ -34,6 +36,7 @@ const recipes=Object.fromEntries(candidates.map(row=>[row.sideKey,{
 const directoryPrefix=path.join(root,'build/wave4-web/siege-template-');
 const resume=process.argv.find(arg=>arg.startsWith('--resume='))?.slice(9);
 const competitiveMap=process.argv.includes('--competitive-map');
+assert.ok(!aftershockSizes||!competitiveMap);
 const directory=resume?path.resolve(root,resume):await fs.mkdtemp(directoryPrefix);
 assert.ok(directory.startsWith(directoryPrefix)&&/^siege-template-[a-z0-9]{6}$/iu.test(path.basename(directory)));
 const roomId='wave4-pvp-'+path.basename(directory);
@@ -49,6 +52,7 @@ assert.equal(legacy.runtimeOptions.includeTemplateAttacks,undefined);
 const scene=createWave4PvpScopedTableV1({...common,abilityScope});
 scene.scenario={...scene.scenario,kind:'wave4_pvp_siege_template_conditional_positions',competitiveMap,printedWeaponOnly};
 if(detonation)scene.scenario.conditionalWoundedSiegeTank=true;
+if(aftershockSizes)scene.scenario.aftershockDifferentTargetSizes=true;
 const {state}=scene;
 if(!competitiveMap){
   // This scoped room isolates template settlement with an open board.
@@ -60,6 +64,7 @@ if(!competitiveMap){
   delete state.officialCompetitiveMapRoomFreeze;
 }
 const positions={siege:[17.8,31.9],firebat:[4,13],infested_marine:[23,31.5],infested_trooper:[23,34.4],goliath:[29,23]};
+if(aftershockSizes)positions.goliath=[23,28.3];
 for(const piece of state.pieces){
   const [x,y]=positions[piece.id];
   const columns=piece.models.length===3||piece.models.length>4?3:2;
@@ -99,7 +104,8 @@ try{
     }else if(blast){
       const {targets}=unwrap(blast,'sourceDomain').constraints;
       const target=targets.find(row=>row.unitId==='infested_marine'
-        &&row.affectedBatches?.some(batch=>batch.unitId==='infested_trooper'));
+        &&row.affectedBatches?.some(batch=>batch.unitId==='infested_trooper')
+        &&(!aftershockSizes||row.affectedBatches?.some(batch=>batch.unitId==='goliath')));
       assert.ok(target,'SIEGE_MAIN_AND_SPILLOVER_REQUIRED');
       domain=blast;
       parameters={primaryTargetUnitId:target.unitId,primaryTargetModelId:target.modelId,
@@ -156,6 +162,11 @@ assert.ok(!head.envelope.state.pendingOfficialBlastTemplateAttack&&!head.envelop
 const attacks=events.filter(row=>row.type==='ranged_attack'&&row.weaponName==='Shock Cannon');
 assert.equal(attacks[0]?.targetId,detonation?'infested_marine':'infested_trooper');
 assert.ok(attacks.some(row=>row.targetId==='infested_marine'&&row.templateBatch.mainTarget));
+if(aftershockSizes){
+  assert.equal(state.pieces.find(piece=>piece.id==='infested_marine').sizeCharacteristic,2);
+  assert.equal(state.pieces.find(piece=>piece.id==='goliath').sizeCharacteristic,3);
+  assert.ok(attacks.some(row=>row.targetId==='goliath'&&!row.templateBatch.mainTarget));
+}
 const batches=attacks.map(({targetId,templateBatch,stages,casualtyModelIds,attackResolutionHash})=>{
   const covered=templateBatch.affectedModelIds.length;
   if(!detonation)assert.equal(stages.hit.dice,covered+(templateBatch.mainTarget?4:0));
@@ -163,8 +174,12 @@ const batches=attacks.map(({targetId,templateBatch,stages,casualtyModelIds,attac
   assert.deepEqual(stages.effects.surgeResults,templateBatch.mainTarget?[covered]:[]);
   assert.ok(stages.armour&&stages.damage);
   assert.ok(casualtyModelIds.every(id=>templateBatch.affectedModelIds.includes(id)));
-  return {targetId,mainTarget:templateBatch.mainTarget,coveredModels:covered,attackDice:stages.hit.dice,
+  const batch={targetId,mainTarget:templateBatch.mainTarget,coveredModels:covered,attackDice:stages.hit.dice,
     surgeResults:stages.effects.surgeResults,armourDice:stages.armour.dice,casualtyModelIds,attackResolutionHash};
+  if(!aftershockSizes)return batch;
+  const targetSize=state.pieces.find(piece=>piece.id===targetId).sizeCharacteristic;
+  assert.equal(stages.damage.damagePerDie,Math.max(1,targetSize));
+  return {...batch,targetSize,damage:stages.damage};
 });
 const cold=bound.open({readOnly:true});
 try{
@@ -178,12 +193,13 @@ const proof={schema:'starcraft_tmg_wave4_pvp_siege_template_v1',status:'passed_s
   directoryRef:path.relative(root,directory),roomId,abilityScope,
   releaseId:inputs.context.manifest.releaseId,geometryDiameterMillimetres:127,conditionalInitialPositions:true,
   competitiveMap,printedWeaponOnly,...(detonation?{declarationAbility,detonationResolved:true,conditionalWoundedSiegeTank:true,tankDestroyed:true}:{}),
+  ...(aftershockSizes?{aftershockDifferentTargetSizes:true}:{}),
   modeDefinitionId:modeId,firebatExecutorsBound:bound.runtime.descriptor.executorManifest.some(row=>
     row.actionTypes.includes('firebat_flamer_attack')),signedActions:head.stateRevision,stateHash:head.envelope.stateHash,
   batches,settlement:settlements[0],trace:journal.map(row=>({revision:row.postStateRevision,actionType:row.action.actionType,sideKey:row.action.sideKey})),
   coldReplay:true,newGameAtoms:0,sourceHeldDefinitions:39,fullMatchAdmission:false,trainingTruth:false};
 assert.ok(proof.firebatExecutorsBound);
 const reportName='pvp-siege-template-'+(competitiveMap?'competitive-':'')+(detonation?'detonation-':'')
-  +(printedWeaponOnly?'printed-':'')+'native.public.json';
+  +(aftershockSizes?'aftershock-sizes-':printedWeaponOnly?'printed-':'')+'native.public.json';
 await atomicWrite(path.join(root,'docs/development/wave4/evidence',reportName),JSON.stringify(proof,null,2)+'\n');
 console.log(JSON.stringify(proof));

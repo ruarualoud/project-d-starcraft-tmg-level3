@@ -64,7 +64,8 @@
         ],
         "completedRevision": 10
       },
-      "unauthorizedSpilloverSurgeRejected": true
+      "unauthorizedSpilloverSurgeRejected": true,
+      "tamperedDamageRejected": true
     },
     {
       "evidenceRef": "firebat-siege-template-coexistence.public.json",
@@ -142,7 +143,8 @@
         ],
         "completedRevision": 9
       },
-      "unauthorizedSpilloverSurgeRejected": true
+      "unauthorizedSpilloverSurgeRejected": true,
+      "tamperedDamageRejected": true
     },
     {
       "evidenceRef": "detonation-declaration.public.json",
@@ -221,7 +223,8 @@
         ],
         "completedRevision": 10
       },
-      "unauthorizedSpilloverSurgeRejected": true
+      "unauthorizedSpilloverSurgeRejected": true,
+      "tamperedDamageRejected": true
     },
     {
       "evidenceRef": "detonation-declaration.public.json",
@@ -300,7 +303,8 @@
         ],
         "completedRevision": 10
       },
-      "unauthorizedSpilloverSurgeRejected": true
+      "unauthorizedSpilloverSurgeRejected": true,
+      "tamperedDamageRejected": true
     }
   ],
   "sourceHeldDefinitions": 39,

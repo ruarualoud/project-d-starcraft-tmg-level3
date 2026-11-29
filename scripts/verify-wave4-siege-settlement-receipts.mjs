@@ -38,10 +38,15 @@ for (const source of sources) {
       assert.ok(spillover);
       spillover.stages.effects.surgeResults = [1];
       assert.throws(() => verifyWave4SiegeSettlements(changed, options), { name: 'AssertionError' });
+      const changedDamage = structuredClone(receipts);
+      const attack = changedDamage.flatMap(receipt => receipt.events).find(event =>
+        event.type === 'ranged_attack' && event.weaponName === 'Shock Cannon');
+      attack.stages.damage.totalDamage += 1;
+      assert.throws(() => verifyWave4SiegeSettlements(changedDamage, options), { name: 'AssertionError' });
       results.push({ evidenceRef, roomId, signedActions, stateHash,
         ...(entry.declarationAbility ? { declarationAbility: entry.declarationAbility } : {}),
         attackerDestroyed: head.envelope.state.pieces.find(piece => piece.id === settlement.pieceId).isDestroyed === true,
-        settlement, unauthorizedSpilloverSurgeRejected: true });
+        settlement, unauthorizedSpilloverSurgeRejected: true, tamperedDamageRejected: true });
     } finally {
       store.close();
     }

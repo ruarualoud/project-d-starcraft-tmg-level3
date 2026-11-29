@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-29T10:06:42.469Z",
+  "updatedAt": "2026-11-29T10:09:17.422Z",
   "ticket": 23,
   "slice": 249,
   "completion": "33/36",
@@ -9,7 +9,7 @@
     249,
     250
   ],
-  "summary": "v8 的 500／2000 分已完成 Web 双席整局与独立冷重放。v10 工程房接入 Shock Cannon 及伤亡前 Detonation，两种分值均通过双席导表、部署和恢复。 竞技图原生 Shock Cannon 结算至第 11 签并通过冷重放。 v10 2000 分 Web 房已实签 Shock Cannon、显式伤亡和 Detonation。 v11 500／2000 分通过 Web 双席导表、部署和恢复，2000 分第 6 签实际设置 80 mm 工程炮塔。",
+  "summary": "v8 两种分值已通过 Web 双席终局及冷重放。v10 的 2000 分房在第 95 签终局，两席独立冷重放一致。原生 Siege 实签同一发主目标和溅射按不同 Size 计伤。v11 两种分值完成双席建房和恢复，2000 分房第 6 签设置 80 mm 工程炮塔。",
   "runPolicy": "本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。",
   "items": [
     {
@@ -17,7 +17,7 @@
       "title": "Wave4 人人更新：12/18 原子，Slayer 随队落点与绕障",
       "implementation": {
         "status": "partial",
-        "note": "Slayer 的两条 PLACE 与 Seek 绕障已通过原生签名。Firebat 已购 Need A Light? 的普通骰、FT 主伤和友军溅射通过原生结算，覆盖原地攻击和先 Close Ranks 再攻击。Shock Cannon 的旧签名重放一致。 v10 同房组合复用伤亡前分批、声明升级、BT 和自动 HITS，新增原子 0。 v10 原生 Shaped Blast 第 15 签冷重放一致，反应移除坦克后 Trooper 溅射续完。 竞技图预设棋位的 Shock Cannon 第 11 签结算和冷重放通过。",
+        "note": "Slayer 的两条 PLACE 与 Seek 绕障已通过原生签名。Firebat 已购 Need A Light? 的普通骰、FT 主伤和友军溅射通过原生结算，覆盖原地攻击和先 Close Ranks 再攻击。Shock Cannon 的旧签名重放一致。 v10 同房组合复用伤亡前分批、声明升级、BT 和自动 HITS，新增原子 0。 v10 原生 Shaped Blast 第 15 签冷重放一致，反应移除坦克后 Trooper 溅射续完。 竞技图预设棋位的 Shock Cannon 第 11 签结算和冷重放通过。 同一次 Shock Cannon 的 Marine 主批和 Goliath 溅射批证实 Aftershock Rounds 按各目标 Size 计算伤害。",
         "evidence": [
           "content/source-releases/wave4-20261127/abilities/ability-diff.json",
           "docs/development/wave4/evidence/ability-diff.public.json",
@@ -259,12 +259,13 @@
           "docs/development/wave4/evidence/pvp-siege-template-settlement-audit.public.json",
           "docs/development/wave4/evidence/pvp-siege-template-detonation-native.public.json",
           "docs/development/wave4/evidence/pvp-siege-template-competitive-native.public.json",
-          "docs/development/wave4/evidence/pvp-siege-template-declaration-timing.public.json"
+          "docs/development/wave4/evidence/pvp-siege-template-declaration-timing.public.json",
+          "docs/development/wave4/evidence/pvp-siege-template-aftershock-sizes-native.public.json"
         ]
       },
       "productHandoff": {
         "status": "partial",
-        "note": "v8 两种分值均通过双席导表、部署、恢复与开局重放。500 分房的已购 Need A Light? 由 Builder 写入原生单位，2000 分房核对 Stukov 进口 Goliath 转换。v7 另有五轮终局与冷重放。 Builder 工程候选已有 21 条新单位和卡牌的卡图来源提示，并核对 Firebat 官方商品照。 战场两席按房间固定发布读取媒体，查看前后签名状态一致并通过重放。 500 分准备房已验证军表导出回读和发布、规则配置及地图绑定。服务切换默认配置后仍按原选择建房，两席均冷恢复。 v9 2000 分双席实测导表、建房、冷恢复，原生房同时绑定 Shock Cannon 和 Firebat 盖板执行器。 v9 开阔棋位另签 Mode Transformation、Shock Cannon 溅射先结算、主目标实际伤亡及冷重放。竞技图武器结算和新版双席终局待验。 Firebat 实付 Stimpack 后在同一签名房完成远程模板、普通骰和友军溅射，计分并清理至第二轮。 v8 原 500 分房第 5 轮 140 签以 1–0 结束，两席热重放、独立冷恢复与重放一致。v9 500 分首轮双席实际部署通过。 已购 Need A Light? 的 Firebat 同房实付 Stimpack 并完成近战普通骰、模板主目标、友军溅射和首轮清理。 v9 2000 分沿原双席准备房完成 Siege Tank／Infested Marine 五签部署，核对 Stukov 进口 Goliath 和地图恢复。 v8 2000 分第 5 轮 136 签结束，独立服务双席冷重放一致。v10 的 500／2000 分在含 Shock Cannon 与 Detonation 的配置上完成五签部署。 v10 标准实战房第 38 签完成 Shock Cannon 与 Marine Detonation 交错结算，第 40 签验收回执。 v11 双规模实际建房与设置炮塔验收通过，炮塔专项技能的整局结算继续。",
+        "note": "v8 两种分值均通过双席导表、部署、恢复与开局重放。500 分房的已购 Need A Light? 由 Builder 写入原生单位，2000 分房核对 Stukov 进口 Goliath 转换。v7 另有五轮终局与冷重放。 Builder 工程候选已有 21 条新单位和卡牌的卡图来源提示，并核对 Firebat 官方商品照。 战场两席按房间固定发布读取媒体，查看前后签名状态一致并通过重放。 500 分准备房已验证军表导出回读和发布、规则配置及地图绑定。服务切换默认配置后仍按原选择建房，两席均冷恢复。 v9 2000 分双席实测导表、建房、冷恢复，原生房同时绑定 Shock Cannon 和 Firebat 盖板执行器。 v9 开阔棋位另签 Mode Transformation、Shock Cannon 溅射先结算、主目标实际伤亡及冷重放。竞技图武器结算和新版双席终局待验。 Firebat 实付 Stimpack 后在同一签名房完成远程模板、普通骰和友军溅射，计分并清理至第二轮。 v8 原 500 分房第 5 轮 140 签以 1–0 结束，两席热重放、独立冷恢复与重放一致。v9 500 分首轮双席实际部署通过。 已购 Need A Light? 的 Firebat 同房实付 Stimpack 并完成近战普通骰、模板主目标、友军溅射和首轮清理。 v9 2000 分沿原双席准备房完成 Siege Tank／Infested Marine 五签部署，核对 Stukov 进口 Goliath 和地图恢复。 v8 2000 分第 5 轮 136 签结束，独立服务双席冷重放一致。v10 的 500／2000 分在含 Shock Cannon 与 Detonation 的配置上完成五签部署。 v10 标准实战房第 38 签完成 Shock Cannon 与 Marine Detonation 交错结算，第 40 签验收回执。 v11 双规模实际建房与设置炮塔验收通过，炮塔专项技能的整局结算继续。 v10 原 2000 分房第五轮第 95 签结束，独立双席冷重放与原终局逐字段一致。",
         "evidence": [
           "docs/development/wave4/evidence/native-armour-timing.public.json",
           "docs/development/wave4/evidence/native-other-timing.public.json",
@@ -529,7 +530,9 @@
           "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-standard.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-combat-standard.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-infested-turret-skirmish.public.json",
-          "docs/development/wave4/evidence/pvp-engineering-web-infested-turret-standard.public.json"
+          "docs/development/wave4/evidence/pvp-engineering-web-infested-turret-standard.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-match-standard.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-terminal-replay-standard.public.json"
         ]
       },
       "liveOutput": {
@@ -1156,7 +1159,7 @@
     "继续 Seek Bloodshed 跨高程、更多障碍及连线约束的路线与队形证明。",
     "继续火墙的多模型召唤、变形与桌面、部署及近战位移中的多模型伤亡重排。",
     "继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。",
-    "从 v10 两规模实战的活动签名房续打，并完成整局与独立终局冷重放。"
+    "完成原 v10 500 分房终局冷重放，继续 v11 已有签名房的完整实战。"
   ],
   "navigation": [
     {

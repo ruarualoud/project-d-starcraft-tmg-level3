@@ -40,7 +40,13 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
         if (!batch.mainTarget) assert.equal(stages.hit.dice, covered - guardianShieldDice - pointDefenseDice);
         assert.equal(stages.hit.dice, stages.effects.effectiveRateOfAttack);
         assert.equal(stages.armour.dice, stages.hit.hits - stages.effects.bypassedArmourHits);
-        assert.ok(stages.evade && stages.damage && attackResolutionHash);
+        const { armour, evade, damage } = stages;
+        assert.equal(evade.damagePoolBeforeEvade, stages.hit.hits - armour.saves);
+        assert.equal(evade.dice, evade.eligible ? evade.damagePoolBeforeEvade : 0);
+        assert.equal(evade.confirmedDamageDice, evade.damagePoolBeforeEvade - evade.saves);
+        assert.equal(damage.damagePoolDice, evade.confirmedDamageDice);
+        assert.equal(damage.totalDamage, damage.damagePoolDice * damage.damagePerDie);
+        assert.ok(attackResolutionHash);
         assert.ok(casualtyModelIds.every(id => batch.affectedModelIds.includes(id)));
         let defenderChoice;
         if (shot.pendingCasualty) {
