@@ -60,3 +60,9 @@ Warp Prism Phase 的双模型房给出 2.154 英寸的随队距敌下界，实�
 新版证明目前适用于验收的地面路线。跨高程和连线约束导致下界无法达到的情况仍需专门证明。
 
 同一规则配置复验 Slayer Blink 与 Warp Prism Phase，并覆盖友军底座挤压和矩形墙挤压两种随队落点。四间原生房各一签并独立冷重放，四间 Web 专项各从实际双模型表单签入一次，两席分别恢复并重放。现有规则原子和来源准入数保持原计数。[v7 原生 PLACE 回执](evidence/slayer-placement-v6.public.json) · [v7 双席 PLACE 回执](evidence/slayer-placement-compound-web.public.json)
+
+## 双模型落上高台
+
+原生 MOVE／PLACE 的地形判定继续由规则器执行。原生双模型 Blink 从地面实际落上高台，规则器拒绝坐标相同、错误声明为地面的提案。旧 Web 表单漏交高度和支撑地形，第一个模型的预览被拒，在该房尚无签名动作时更换工程 Web 包复验。原生重定位的位置字段现在接收高度、支撑地形和模型朝向。
+
+390 px 席位通过表单提交两个高台落点。两名模型分别保留 `high` 与地形支撑 ID，随后两席各自恢复并重放，回执共一签。工程包使用本地 Expo 离线导出，位于 `build/wave4-web/slayer-elevated/web-bundle-v1`。运行时验证范围为已验场景。Seek 跨高程路径仍待验。[原生高台回执](evidence/slayer-placement-elevated.public.json) · [高台 Blink 双席回执](evidence/slayer-placement-elevated-web.public.json)

@@ -31,6 +31,8 @@ const side=(sideKey,faction,cards,id,key,compositionKind)=>({sideKey,scaleId:'St
   units:[{unitInstanceId:id,recordKey:'army_units:'+key,compositionKind,upgrades:[]}]});
 const rows=[];
 const compoundTerrain=process.argv.includes('--compound-terrain');
+const elevated=process.argv.includes('--elevated');
+if(elevated)assert.equal(compoundTerrain,true);
 const formationTerrain=compoundTerrain||process.argv.includes('--formation-terrain');
 const terrainDirections=formationTerrain||process.argv.includes('--terrain-directions');
 const certified=terrainDirections||process.argv.includes('--certified-directions');
@@ -38,9 +40,11 @@ const policy=compoundTerrain?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
   :formationTerrain?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
   :terrainDirections?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
   :certified?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
-const cases=[{definitionId:blink,caseName:'blink'},{definitionId:phase,caseName:'warp-prism'}];
-if(certified)cases.push({definitionId:blink,caseName:'blink-constrained',constrained:true});
-if(formationTerrain)cases.push({definitionId:phase,caseName:'warp-prism-terrain-formation',terrainFormation:true});
+const cases=elevated
+  ?[{definitionId:blink,caseName:'blink-elevated'}]
+  :[{definitionId:blink,caseName:'blink'},{definitionId:phase,caseName:'warp-prism'}];
+if(certified&&!elevated)cases.push({definitionId:blink,caseName:'blink-constrained',constrained:true});
+if(formationTerrain&&!elevated)cases.push({definitionId:phase,caseName:'warp-prism-terrain-formation',terrainFormation:true});
 const only=process.argv.find(arg=>arg.startsWith('--case='))?.slice(7);
 const selected=cases.filter(row=>!only||row.caseName===only);
 assert.ok(selected.length);
@@ -66,7 +70,7 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
   for(const piece of state.pieces){
     Object.assign(piece,{isOnField:true,isInReserves:false,deploymentStatus:'deployed',leadingModelId:piece.models[0].id});
     for(const [index,model] of piece.models.entries())Object.assign(model,{isOnField:true,elevation:'ground_level',
-      xInches:piece.id==='slayer'?11:piece.id==='target'?16.7:14.2,
+      xInches:piece.id==='slayer'?(elevated?8:11):piece.id==='target'?16.7:14.2,
       yInches:piece.id==='north'?15.5:piece.id==='south'?8.5:12+index*3.27});
   }
   if(terrainFormation){
@@ -74,6 +78,12 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
       footprint:{shape:'axis_aligned_rectangle',
         minXMilliInches:14000,maxXMilliInches:14100,minYMilliInches:8000,maxYMilliInches:20000}});
     state.board.terrain.push({...wall,elevationSurface:wall.standableHorizontalSurface});
+  }
+  if(elevated){
+    const platform=createOfficialTerrainPieceV1({id:'formation-platform',terrainKind:'ordinary',size:3,
+      standableHorizontalSurface:true,footprint:{shape:'axis_aligned_rectangle',
+        minXMilliInches:10000,maxXMilliInches:15100,minYMilliInches:8000,maxYMilliInches:20000}});
+    state.board.terrain.push({...platform,elevationSurface:true});
   }
   declareWave3EngineeringCoherencyV1(state,{planIdPrefix:roomId,coherencyRangeForPiece:piece=>piece.id==='slayer'?4000:3000});
   const bound=await bindWave4TurretRoom({inputs,state,directory:dir,sourceDefinitionIds:ids,
@@ -96,10 +106,11 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
     const target=state.pieces.find(row=>row.id==='target').models[0];
     assert.equal(target.baseShape,'round');
     const radius=(follower.baseWidthInches+target.baseWidthInches)*500+1002;
-    const point=(modelId,xMilliInches,yMilliInches)=>({modelId,xMilliInches,yMilliInches,rotationDegrees:0});
+    const point=(modelId,xMilliInches,yMilliInches)=>({modelId,xMilliInches,yMilliInches,rotationDegrees:0,
+      ...(elevated?{elevation:'high',supportTerrainIds:['formation-platform']}:{})});
     const fixed={leadingModelId:leader.id,bloodshardTargetUnitId:'target',
       ...(raw.parameterSchema.paymentCardInstanceIds?{paymentCardInstanceIds:raw.parameterSchema.paymentCardInstanceIds.enum[0]}:{})};
-    const leadPoint=point(leader.id,12200,12000);
+    const leadPoint=point(leader.id,elevated?11700:12200,12000);
     const accepts=(parameters)=>runtime.instantiate(head.envelope.state,domain,parameters);
     const candidates=[];
     for(let degrees=135;degrees<=165&&!constrained&&!terrainFormation;degrees+=0.2){
@@ -134,13 +145,16 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
       const parameters={...fixed,placements:[leadPoint,trailing]};
       try{accepts(parameters);witness=parameters;break;}
       catch(error){
+        if(elevated&&/^RELOCATION_TERRAIN_(SUPPORT_MISMATCH|ENDPOINT_UNSUPPORTED)/u.test(error.message))continue;
         if(!/COHERENCY|GEOMETRY|BLOODSHARD|RELOCATION_ENEMY_GAP_REQUIRED/u.test(error.message))throw error;
       }
     }
     assert.ok(witness,'SLAYER_PLACE_FORMATION_WITNESS_REQUIRED:'+caseName);
     assert.throws(()=>accepts({...witness,placements:[{...leadPoint,yMilliInches:12300},witness.placements[1]]}),/DIRECTLY_TOWARDS_REQUIRED/u);
-    assert.throws(()=>accepts({...witness,placements:[leadPoint,{...witness.placements[1],xMilliInches:witness.placements[1].xMilliInches-250}]}),
+    if(!elevated)assert.throws(()=>accepts({...witness,placements:[leadPoint,{...witness.placements[1],xMilliInches:witness.placements[1].xMilliInches-250}]}),
       /CLOSEST_FORMATION_REQUIRED/u);
+    if(elevated)assert.throws(()=>accepts({...witness,placements:[{...leadPoint,elevation:'ground'},witness.placements[1]]}),
+      /RELOCATION_TERRAIN_ELEVATION_MISMATCH/u);
     await native.commit({roomId,credential:seats.player1,operationKey:caseName,
       select:row=>row.domainId===domain.domainId,parameters:()=>witness});
     final=await native.store.loadRoom(roomId);
@@ -150,6 +164,10 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
       const placed=witness.placements.find(row=>row.modelId===model.id);
       assert.equal(Math.round(model.xInches*1000),placed.xMilliInches);
       assert.equal(Math.round(model.yInches*1000),placed.yMilliInches);
+      if(elevated){
+        assert.equal(model.elevation,'high');
+        assert.deepEqual(model.supportTerrainIds,['formation-platform']);
+      }
     }
   }finally{native.close();}
   const cold=bound.open({readOnly:true});
@@ -163,12 +181,13 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
     assert.ok(journal[0].events.some(row=>row.type==='bloodshard_blink_target_marked'));
     rows.push({definitionId,roomId,modelsPlaced:2,signedActions:journal.length,stateHash:final.envelope.stateHash,
       directoryRef:path.relative(root,dir),readOnlyColdReplay:true,
+      ...(elevated?{elevationTransition:['ground','high'],supportTerrainIds:['formation-platform']}:{}),
       ...(constrained||terrainFormation?{formationLowerBoundMilliInches}:{})});
     console.log(JSON.stringify(rows.at(-1)));
   }finally{cold.close();}
 }
 const version=compoundTerrain?'v6':formationTerrain?'v5':terrainDirections?'v4':certified?'v3':'v2';
 await atomicWrite(only?path.join(directory,'result.public.json')
-  :path.join(root,'docs/development/wave4/evidence/slayer-placement-'+version+'.public.json'),JSON.stringify({
+  :path.join(root,'docs/development/wave4/evidence/slayer-placement-'+(elevated?'elevated':version)+'.public.json'),JSON.stringify({
   schema:'starcraft_tmg_wave4_slayer_placement_'+version,status:'passed_scoped',results:rows,fullMatchAdmission:false,modelCalls:0,
 },null,2)+'\n');

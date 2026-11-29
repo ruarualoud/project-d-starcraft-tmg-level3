@@ -5654,6 +5654,10 @@
         {
           "file": "packages/rule-atoms/official-round-formation-bound-v1.mjs",
           "exportName": "measureOfficialRoundFormationBoundV1"
+        },
+        {
+          "file": "packages/product-composition/official-relocation-parameter-contract-v1.mjs",
+          "exportName": "describeOfficialRelocationParameterFieldsV1"
         }
       ],
       "evidenceRefs": [
@@ -5671,7 +5675,9 @@
         "docs/development/wave4/evidence/slayer-placement-terrain-formation-web.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json",
         "docs/development/wave4/evidence/slayer-placement-v6.public.json",
-        "docs/development/wave4/evidence/slayer-placement-compound-web.public.json"
+        "docs/development/wave4/evidence/slayer-placement-compound-web.public.json",
+        "docs/development/wave4/evidence/slayer-placement-elevated.public.json",
+        "docs/development/wave4/evidence/slayer-placement-elevated-web.public.json"
       ],
       "remaining": [
         "arbitrary_terrain_and_formations_beyond_the_proven_round_base_bound"
@@ -5683,8 +5689,8 @@
       "fullAtomAdmission": false,
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
-      "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase_with_round_blocker_bound plus_warp_prism_two_model_formation_bounded_by_impassable_rectangle plus_four_compound_policy_placement_rooms_and_cold_replay",
-      "webVerificationScope": "native_form_blink_and_warp_prism_phase_and_constrained_formation_plus_skirmish_marked_attack plus_v4_configuration_both_seat_replay plus_v6_impassable_rectangle_formation_and_both_seat_replay plus_v7_both_place_hosts_and_both_constrained_formations_replayed_from_both_web_seats",
+      "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase_with_round_blocker_bound plus_warp_prism_two_model_formation_bounded_by_impassable_rectangle plus_four_compound_policy_placement_rooms_and_cold_replay plus_two_model_ground_to_high_blink_and_wrong_elevation_rejection",
+      "webVerificationScope": "native_form_blink_and_warp_prism_phase_and_constrained_formation_plus_skirmish_marked_attack plus_v4_configuration_both_seat_replay plus_v6_impassable_rectangle_formation_and_both_seat_replay plus_v7_both_place_hosts_and_both_constrained_formations_replayed_from_both_web_seats plus_mobile_ground_to_high_blink_with_native_terrain_support_fields_and_both_seat_replay",
       "frozenCurrentPlaceHosts": [
         "unit:slayer__stalker_/blink-movement-phase@1",
         "card:warp_prism/phase-any@1"

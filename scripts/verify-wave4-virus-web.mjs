@@ -702,6 +702,8 @@ try {
           const model=actor.models.find(row=>row.id===placement.modelId);
           assert.equal(Math.round(model.xInches*1000),placement.xMilliInches);
           assert.equal(Math.round(model.yInches*1000),placement.yMilliInches);
+          assert.equal(model.elevation,placement.elevation);
+          assert.deepEqual(model.supportTerrainIds,placement.supportTerrainIds);
         }
       }else if(isScarabFlow(item)){
         const state=final.envelope.state,events=await signedEvents(item);
@@ -1000,7 +1002,9 @@ try {
             :item.flow==='scarab-proximity'?{enemyGroundActivationPrefixVerified:true}:{successfulChargePrefixVerified:true}),
           attackName:item.scarabAttackName||'Phase Blast',sourceRemovedAfterAttack:true}:{}),
         ...(item.flow==='slayer-placement'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
-          modelsPlaced:item.sourceParameters.placements.length,bloodshardTargetMarked:true}:{}),
+          modelsPlaced:item.sourceParameters.placements.length,bloodshardTargetMarked:true,
+          settledElevation:item.sourceParameters.placements.map(({modelId,elevation,supportTerrainIds})=>
+            ({modelId,elevation,supportTerrainIds}))}:{}),
         ...(item.flow==='fire-wall-placement'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           paidPlacementVerified:true,fireWallRenderedBothSeats:true,contourAuthority:'engineering_ellipse_from_product_photo'}:{}),
         ...(item.flow==='fire-wall-movement'?{defenderCasualtyFormVerified:true,movementResumedAfterDamage:true,
