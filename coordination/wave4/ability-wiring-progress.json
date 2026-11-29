@@ -5982,11 +5982,11 @@
         "docs/development/wave4/evidence/fire-wall-holo-decoy-web.public.json",
         "docs/development/wave4/evidence/fire-wall-deploy-multimodel-native.public.json",
         "docs/development/wave4/evidence/fire-wall-deploy-multimodel-web.public.json",
-        "docs/development/wave4/evidence/fire-wall-set-blink-replan-native.public.json"
+        "docs/development/wave4/evidence/fire-wall-set-blink-replan-native.public.json",
+        "docs/development/wave4/evidence/fire-wall-set-blink-replan-web.public.json"
       ],
       "remaining": [
         "remaining_multi_model_summon_and_morph_hosts",
-        "on_table_multimodel_set_casualty_replan_web_verification",
         "multimodel_close_ranks_casualty_replan_and_token_displacement_combination_verification",
         "multimodel_charge_casualty_replan_and_terran_charge_combination_verification"
       ],
@@ -6014,6 +6014,14 @@
         "paidPeOnce": true,
         "survivedModels": 1,
         "readOnlyColdReplay": true
+      },
+      "multiModelOnTableBlinkWeb": {
+        "sourcePrefixReceipts": 8,
+        "signedActions": 1,
+        "newPayments": 0,
+        "phoneViewportWidth": 390,
+        "bothSeatsReplayVerified": true,
+        "newSignedActionsOnReadOnlyReentry": 0
       }
     }
   ],

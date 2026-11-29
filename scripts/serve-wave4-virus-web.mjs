@@ -87,7 +87,9 @@ const specs=specsPath?await read(path.resolve(specsPath)):firebatMeleeSource
     id:'fire-wall-set-'+proof.id,sourceCaseId:proof.id,definitionId:sourceResult.definitionId,
     placementDefinitionId:proof.definitionId,paidWith:proof.paidWith,flow:'fire-wall-set',phoneSide:'player2',
     ...(proof.entryFromReserves?{entryFromReserves:true}:{}),
-    ...(proof.replacementLeaderId?{reserveSetReplan:true}:{}),
+    ...(proof.onTableReplanVerified?{onTableSetReplan:{waitingRevision:proof.replanRevision-1,
+      oldLeaderId:proof.casualtyModelIds[0],newLeaderId:proof.replacementLeaderId}}
+      :proof.replacementLeaderId?{reserveSetReplan:true}:{}),
     ...(fireWallRespawnSource?{respawnSet:true,originalContactModelId:proof.originalContactModelId,
       expectedRespawnedModelId:proof.returnedId,expectedRespawnUnitDestroyed:proof.destroyedBeforePlacement,
       ...(proof.replacementContactModelId?{replacementContactModelId:proof.replacementContactModelId}:{})}:{}),
@@ -236,11 +238,26 @@ for(const spec of specs) {
       const receipt=journal[proof.boundaryRevision-1];
       assert.ok(receipt.events.some(event=>event.type==='fire_wall_triggered_before_movement'
         &&(event.relocationDefinitionId??event.protossDefinitionId??event.respawnDefinitionId)===spec.placementDefinitionId));
-      let action=receipt.action;
+      const replan=spec.onTableSetReplan;
+      const intentReceipt=replan?journal[replan.waitingRevision]:receipt;
+      if(replan){
+        assert.equal(intentReceipt.applyingSeatKey,spec.phoneSide);
+        assert.ok(intentReceipt.refereeSignature);
+        const priorEvents=journal.slice(0,replan.waitingRevision).flatMap(row=>row.events);
+        assert.equal(priorEvents.filter(event=>event.type==='relocation_resource_paid').length,1);
+        assert.ok(priorEvents.some(event=>event.type==='automatic_hits_damage'&&event.casualtyModelIds.includes(replan.oldLeaderId)));
+        assert.ok(priorEvents.some(event=>event.type==='fire_wall_set_replan_required'));
+      }
+      let action=intentReceipt.action;
       while(action&&!action.relocationPlan&&!action.protossUniquePlan&&!action.unitLifecyclePlan)action=action.sourceAction;
       assert.equal(action?.definitionId,spec.placementDefinitionId);
       sourceParameters=(action.relocationPlan??action.protossUniquePlan??action.unitLifecyclePlan).canonicalParameters;
       fireWallMovingUnitId=action.pieceId;
+      if(replan){
+        assert.equal(sourceParameters.leadingModelId,replan.newLeaderId);
+        assert.deepEqual(sourceParameters.placements.map(row=>row.modelId),[replan.newLeaderId]);
+        assert.equal(sourceParameters.paymentCardInstanceIds,undefined);
+      }
       if(spec.replacementContactModelId){
         let followup=journal.find(row=>row.events.some(event=>event.type==='fire_wall_set_resumed'
           &&event.originalRespawnPlanHash===action.unitLifecyclePlan.planHash))?.action;
@@ -331,16 +348,17 @@ for(const spec of specs) {
       assert.equal(action?.meleePlan?.scarabDetonation?.definitionId,spec.definitionId);
       sourceParameters=action.meleePlan.canonicalParameters;
     }
-    const hintedPrefix=spec.fireWallMotionReplan?.waitingRevision??((fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallGeneratedSetSource||fireWallOverlapSource)?proof.boundaryRevision-1:fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+(spec.scarabTriggerActionType?0:1):slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
+    const hintedPrefix=spec.fireWallMotionReplan?.waitingRevision??spec.onTableSetReplan?.waitingRevision??((fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallGeneratedSetSource||fireWallOverlapSource)?proof.boundaryRevision-1:fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+(spec.scarabTriggerActionType?0:1):slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
       :spec.minimumSourceRevision??(spec.minimumContinuationDepth?proof.trace?.find(row=>row.stackDepth>=spec.minimumContinuationDepth)?.revision-1:0));
     if(talDarimOverwatchSource)assert.ok(hintedPrefix>=0,'TAL_DARIM_OVERWATCH_SIGNED_USE_REQUIRED');
-    const lastPrefix=spec.scarabTriggerActionType||spec.fireWallMotionReplan?hintedPrefix:journal.length;
+    const lastPrefix=spec.scarabTriggerActionType||spec.fireWallMotionReplan||spec.onTableSetReplan?hintedPrefix:journal.length;
     for(let count=Number.isSafeInteger(hintedPrefix)?hintedPrefix:0;count<=lastPrefix;count++) {
       const replay=nativeSource.engine.replay({initialEnvelope:bundle.initialEnvelope,journal:journal.slice(0,count)});
       assert.equal(replay.ok,true);
       const menu = () => source.runtime.enumerate(replay.envelope.state,{matchBinding:replay.envelope.matchBinding});
       if((!spec.minimumContinuationDepth||(replay.envelope.state.officialBeforeCasualtyContinuations?.length||0)>=spec.minimumContinuationDepth)
        &&(!spec.fireWallMotionReplan||replay.envelope.state.pendingOfficialFireWallMovement?.stage==='replan')
+       &&(!spec.onTableSetReplan||replay.envelope.state.pendingOfficialFireWallMovement?.stage==='set')
        &&(spec.initial || (spec.requiredPendingKey?Boolean(replay.envelope.state[spec.requiredPendingKey]):
         scarabTimedLifeSource ? menu().candidates.some(row=>row.actionType==='resolve_unit_timed_life'
           &&row.sourceAction.definitionId===spec.definitionId&&row.sourceAction.pieceId===proof.childId)

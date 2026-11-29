@@ -1,0 +1,61 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "latestBundleReadOnlyReentry": true,
+  "newSignedActions": 0,
+  "runRef": "build/wave4-web/firebat/fire-wall-set-blink-replan-web-x4IH8w",
+  "results": [
+    {
+      "kind": "fire-wall-set-blink-replan",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-blink-replan-fire-wall-set-4nJGoM",
+      "sourceStateHash": "4f22fb20ab46d8708cec03f32068056c991550e2ae9b75f6b17f302bfbc6027e",
+      "sourcePrefixReceipts": 8,
+      "trace": [
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "unit:stalker/blink-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "30ef66c0e73a110f9ffd6acf925d7c6b98028291bd7cdbfb3b78e1ea49b4f104",
+          "restoredFromSignedJournal": true
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [],
+      "placementDefinitionId": "unit:stalker/blink-movement-phase@1",
+      "paidWith": "PE",
+      "paymentCount": 1,
+      "damageBeforePlacement": true,
+      "onTableCasualtyReplanVerified": true,
+      "newPayments": 0,
+      "phoneViewportWidth": 390,
+      "originalLeaderId": "enemy-model-1",
+      "replacementLeaderId": "enemy-model-2",
+      "replacementPosition": {
+        "modelId": "enemy-model-2",
+        "xMilliInches": 19750,
+        "yMilliInches": 20600,
+        "rotationDegrees": 0,
+        "elevation": "ground",
+        "supportTerrainIds": []
+      }
+    }
+  ],
+  "signedActions": 1,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

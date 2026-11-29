@@ -48,11 +48,14 @@ async function current(item) {
   const store=openWave3EngineeringStoreV1({directory:path.join(directory,'rooms',item.kind),filename:'room.sqlite',readOnly:true});
   try{return await store.loadRoom(item.roomId);}finally{store.close();}
 }
-async function signedEvents(item) {
+async function signedReceipts(item) {
   const store=openWave3EngineeringStoreV1({directory:path.join(directory,'rooms',item.kind),filename:'room.sqlite',readOnly:true});
   try {const bundle=await store.loadReplayBundle(item.roomId);
-    return bundle.privateJournal.filter(r=>r.payload.type==='accepted_transition').flatMap(r=>r.payload.payload.receipt.events);
+    return bundle.privateJournal.filter(r=>r.payload.type==='accepted_transition').map(r=>r.payload.payload.receipt);
   } finally {store.close();}
+}
+async function signedEvents(item) {
+  return (await signedReceipts(item)).flatMap(receipt=>receipt.events);
 }
 async function legal(page) {
   await page.getByRole('button',{name:'行动',exact:true}).click();
@@ -142,7 +145,7 @@ async function operate(page,item,choice,parameterized) {
     if(isScarabDetonationFight(item,choice)||isFireWallSet(item)&&isFireWallMovementProposal(item,choice)
       ||['added-card','added-status-reaction','terran-charge','reaver-siege','tal-darim-variant','slayer-seek','slayer-placement','fire-wall-placement'].includes(item.flow)&&choice.definitionId===item.definitionId){
       const options=item.flow==='slayer-placement'?{optionalFields:['bloodshardTargetUnitId']}:{},
-        freshPlacement=!item.respawnSet&&choice.constraints?.placementCostCommitted
+        freshPlacement=!item.respawnSet&&!item.onTableSetReplan&&choice.constraints?.placementCostCommitted
           ?item.sourceParameters.placements.filter(row=>(choice.parameterSchema.placements.exactModelIds??choice.parameterSchema.placements.modelIds).includes(row.modelId)):null,
         parameters=item.respawnSet&&choice.constraints?.placementCostCommitted?item.sourceRespawnReplanParameters:
           freshPlacement?{...item.sourceParameters,leadingModelId:freshPlacement[0].modelId,placements:freshPlacement}:item.sourceParameters;
@@ -348,7 +351,7 @@ try {
         const store=openWave3EngineeringStoreV1({directory:path.join(directory,'rooms',item.kind),filename:'room.sqlite',readOnly:true});
         try{const bundle=await store.loadReplayBundle(item.roomId),receipts=bundle.privateJournal.filter(r=>r.payload.type==='accepted_transition').map(r=>r.payload.payload.receipt);
           assert.equal(receipts.length,head.stateRevision);
-          if(item.fireWallMotionReplan){
+          if(item.fireWallMotionReplan||item.onTableSetReplan){
             assert.ok(receipts.every(receipt=>receipt.applyingSeatKey==='player2'&&receipt.confirmationProofHash&&receipt.refereeSignature));
             sourceState=bundle.initialEnvelope.state;
           }
@@ -433,7 +436,9 @@ try {
           choice=menu.parameterDomains.find(row=>isFireWallProducerDomain(item,row));
           assert.ok(choice,'FIRE_WALL_WEB_PRODUCER_REQUIRED');
           if(primaryUsed&&isFireWallCloseRanks(item))assert.deepEqual(choice.parameterSchema.properties.closeRanksMode.enum,['decline']);
-          if(primaryUsed&&(item.reserveSetReplan||item.respawnSet))assert.equal(choice.constraints.placementCostCommitted,true);
+          if(item.onTableSetReplan||primaryUsed&&(item.reserveSetReplan||item.respawnSet)){
+            assert.equal(choice.constraints.placementCostCommitted,true);
+          }
         }else if(item.flow==='fire-wall-movement'&&!primaryUsed){
           choice=menu.parameterDomains.find(row=>row.actionType==='choose_automatic_hits_casualties');
           assert.ok(choice,'FIRE_WALL_WEB_DEFENDER_CHOICE_REQUIRED');
@@ -492,7 +497,7 @@ try {
         assert.ok(choice,'WEB_TURRET_SUCCESSOR_MISSING:'+JSON.stringify(menu));
         const accepted=await operate(pages[owner],item,choice,parameterized);
         trace.push(accepted);
-        if(!primaryUsed&&isFireWallMovementProposal(item,choice)&&!item.fireWallMotionReplan){
+        if(!primaryUsed&&isFireWallMovementProposal(item,choice)&&!item.fireWallMotionReplan&&!item.onTableSetReplan){
           const held=(await current(item)).envelope.state,actor=held.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
           const original=state.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
           assert.equal(held.pendingOfficialFireWallMovement.stage,isFireWallOverlap(item)?'choose':'damage');
@@ -626,6 +631,32 @@ try {
           assert.equal(placementLog.action.unitLifecyclePlan.canonicalParameters.placementPlan.placements[0].contactModelId,
             item.replacementContactModelId);
         }
+      }else if(item.onTableSetReplan){
+        const {oldLeaderId,newLeaderId}=item.onTableSetReplan;
+        const state=final.envelope.state;
+        const unit=state.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
+        const original=sourceState.pieces.find(piece=>piece.id===unit.id);
+        assert.equal(sourceState.pendingOfficialFireWallMovement.stage,'set');
+        assert.ok(original.isOnField&&!original.isInReserves);
+        assert.ok(original.models.find(model=>model.id===oldLeaderId).isDestroyed);
+        const receipts=await signedReceipts(item);
+        assert.equal(receipts.length,1);
+        const [receipt]=receipts;
+        assert.equal(receipt.applyingSeatKey,unit.sideKey);
+        assert.equal(unit.sideKey,item.phoneSide);
+        assert.ok(receipt.confirmationProofHash&&receipt.refereeSignature);
+        assert.deepEqual(receipt.events.map(event=>event.type),['relocation_ability_resolved','fire_wall_set_resumed']);
+        assert.equal(receipt.events[0].leadingModelId,newLeaderId);
+        assert.equal(unit.lastLeadingModelId,newLeaderId);
+        assert.ok(unit.isOnField&&!unit.isInReserves);
+        assert.deepEqual(unit.models.filter(model=>model.isOnField&&!model.isDestroyed).map(model=>model.id),[newLeaderId]);
+        const survivor=unit.models.find(model=>model.id===newLeaderId);
+        const [{xMilliInches,yMilliInches}]=item.sourceParameters.placements;
+        assert.deepEqual([survivor.xInches,survivor.yInches],[xMilliInches/1000,yMilliInches/1000]);
+        assert.deepEqual(state.cardResources[unit.sideKey],sourceState.cardResources[unit.sideKey]);
+        assert.equal(state.officialRoundSupplyState.onTableSupplyBySide[unit.sideKey],
+          sourceState.officialRoundSupplyState.onTableSupplyBySide[unit.sideKey]);
+        assert.equal(state.pendingOfficialFireWallMovement,undefined);
       }else if(isFireWallSet(item)&&!isFireWallOverlap(item)){
         const state=final.envelope.state,events=await signedEvents(item);
         const sourcePayment=item.protossWarpGate?'tactical_card_exhausted':'ability_source_card_exhausted';
@@ -1115,6 +1146,10 @@ try {
           placementDefinitionId:item.placementDefinitionId,paidWith:item.paidWith,paymentCount:item.paidWith==='none'?0:1,
           damageBeforePlacement:true,...(item.entryFromReserves?{reserveManifestAndSupplyVerified:true}: {}),
           ...(item.reserveSetReplan?{reserveCasualtyReplanVerified:true}: {}),
+          ...(item.onTableSetReplan?{onTableCasualtyReplanVerified:true,newPayments:0,
+            phoneViewportWidth:pages[item.phoneSide].viewportSize().width,
+            originalLeaderId:item.onTableSetReplan.oldLeaderId,replacementLeaderId:item.onTableSetReplan.newLeaderId,
+            replacementPosition:item.sourceParameters.placements[0]}:{}),
           ...(item.anchorPieceId?{anchorPieceId:item.anchorPieceId,anchorModelId:item.anchorModelId}:{}),
           ...(item.nonEntryEdge?{nonEntryEdge:item.nonEntryEdge}:{}),...(item.protossWarpGate?{protossWarpGate:true}:{}),
           ...(item.respawnSet?{respawnSet:true,originalContactModelId:item.originalContactModelId,

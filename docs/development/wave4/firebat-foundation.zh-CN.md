@@ -73,7 +73,9 @@ Web 专项从冲锋已掷骰的八个原生签名动作启动。390 px 手机席
 
 两个 390 px 手机专项房从各自的四签开局进入，并分别提交 Blink、Warp Prism Phase 的原生落点表单。六个新签名动作覆盖确认、付款、护甲及伤害结算和最终落位，桌面与手机均完成席位恢复及重放。[Blink Web 回执](evidence/fire-wall-set-blink-web.public.json) · [Warp Prism Phase Web 回执](evidence/fire-wall-set-phase-web.public.json)
 
-双模型 Stalker 的在场 Blink 按 Squadron 的 4 英寸队形提交。第 5 签支付 1 PE，火墙造成 4 点伤害并移除原领队。第 9 签由 Stalker 所属席用幸存模型重选领队和落点，费用及能力使用只记录一次。九签冷重放与原房一致。此棋位的手机重排仍待验收。[在场 Set 重排原签](evidence/fire-wall-set-blink-replan-native.public.json)
+双模型 Stalker 的在场 Blink 按 Squadron 的 4 英寸队形提交。第 5 签支付 1 PE，火墙造成 4 点伤害并移除原领队。第 9 签由 Stalker 所属席用幸存模型重选领队和落点，费用及能力使用只记录一次。九签冷重放与原房一致。[在场 Set 重排原签](evidence/fire-wall-set-blink-replan-native.public.json)
+
+Web 专项从同一原生第 8 签的伤亡棋面开始。390 px 手机席在原生 Blink 表单重选领队和落点，确认后签一次，新增费用为 0。双席重进与重放保留幸存模型位置及 Supply。再次只读重进新增签名 0。[手机重排回执](evidence/fire-wall-set-blink-replan-web.public.json)
 
 ## 预备队 Burrow Ambush
 
@@ -127,7 +129,7 @@ Cocoon 的 Spawn Larva、Vileling 和 Swarmling 的 Zergling Reconstitution 先�
 
 原 2000 分房第 9 签支付 1 CP 摆墙。第 15 签 Firebat 的 Run 碰到自己的墙，先结算 HITS 5 (1)。第 18 签沿用原五颗护甲骰，造成 4 点伤害，由该单位所属席选出两名伤亡。幸存模型换领队，第 19 签完成 3.5 英寸 Run。签名链核对至第 21 签，整局继续。[实战签名回执](evidence/pvp-engineering-web-fire-wall-combat-standard.public.json)
 
-在场多模型 Set 的手机重排，以及普通 Deploy／Charge／Close Ranks 的其他伤亡重排及 Terran Charge 或位移 token 的组合继续验收。
+普通 Deploy／Charge／Close Ranks 的其他伤亡重排，以及 Terran Charge 或位移 token 的组合继续验收。
 
 普通 Deploy 新增六模型 Marine 专项。单位从预备队通过左侧进场边，第 5 签拦截后在场外结算火墙的 5 个 HITS。原领队被移除，场上占用保持为 0。第 9 签由 Marine 所属席位另选领队和进场点，五个幸存模型按新落点一次完成部署，最终计入 1 Supply。九签只读冷重放一致。[多模型部署重排原签](evidence/fire-wall-deploy-multimodel-native.public.json)
 
