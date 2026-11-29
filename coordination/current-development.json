@@ -260,7 +260,7 @@
       },
       "productHandoff": {
         "status": "partial",
-        "note": "v8 两种分值均通过双席导表、部署、恢复与开局重放。500 分房的已购 Need A Light? 由 Builder 写入原生单位，2000 分房核对 Stukov 进口 Goliath 转换。v7 另有五轮终局与冷重放。 Builder 工程候选已有 21 条新单位和卡牌的卡图来源提示，并核对 Firebat 官方商品照。 战场两席按房间固定发布读取媒体，查看前后签名状态一致并通过重放。 500 分准备房已验证军表导出回读和发布、规则配置及地图绑定。服务切换默认配置后仍按原选择建房，两席均冷恢复。 v9 2000 分双席实测导表、建房、冷恢复，原生房同时绑定 Shock Cannon 和 Firebat 盖板执行器。 v9 开阔棋位另签 Mode Transformation、Shock Cannon 溅射先结算、主目标实际伤亡及冷重放。竞技图武器结算和新版双席终局待验。",
+        "note": "v8 两种分值均通过双席导表、部署、恢复与开局重放。500 分房的已购 Need A Light? 由 Builder 写入原生单位，2000 分房核对 Stukov 进口 Goliath 转换。v7 另有五轮终局与冷重放。 Builder 工程候选已有 21 条新单位和卡牌的卡图来源提示，并核对 Firebat 官方商品照。 战场两席按房间固定发布读取媒体，查看前后签名状态一致并通过重放。 500 分准备房已验证军表导出回读和发布、规则配置及地图绑定。服务切换默认配置后仍按原选择建房，两席均冷恢复。 v9 2000 分双席实测导表、建房、冷恢复，原生房同时绑定 Shock Cannon 和 Firebat 盖板执行器。 v9 开阔棋位另签 Mode Transformation、Shock Cannon 溅射先结算、主目标实际伤亡及冷重放。竞技图武器结算和新版双席终局待验。 Firebat 实付 Stimpack 后在同一签名房完成远程模板、普通骰和友军溅射，计分并清理至第二轮。",
         "evidence": [
           "docs/development/wave4/evidence/native-armour-timing.public.json",
           "docs/development/wave4/evidence/native-other-timing.public.json",
@@ -512,7 +512,8 @@
           "docs/development/wave4/evidence/pvp-battlefield-media-web.public.json",
           "docs/development/wave4/evidence/pvp-release-selection-web.public.json",
           "docs/development/wave4/evidence/pvp-siege-template-web-room.public.json",
-          "docs/development/wave4/evidence/pvp-siege-template-printed-native.public.json"
+          "docs/development/wave4/evidence/pvp-siege-template-printed-native.public.json",
+          "docs/development/wave4/evidence/firebat-stimpack-flamer.public.json"
         ]
       },
       "liveOutput": {

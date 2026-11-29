@@ -6425,14 +6425,16 @@
       "nativeAndWebDamageResolved": true,
       "siegeBatchCoexistenceVerified": true,
       "remainingConsumers": [
-        "mixed attack with active Stimpack and the complete engineering lobby"
+        "mixed attack in a complete Web match"
       ],
       "evidenceRefs": [
         "docs/development/wave4/evidence/firebat-flamer-attack.public.json",
         "docs/development/wave4/evidence/firebat-flamer-attack-web.public.json",
         "docs/development/wave4/evidence/firebat-siege-template-coexistence.public.json"
       ],
-      "fullMatchAdmission": false
+      "fullMatchAdmission": false,
+      "activeStimpackEvidenceRef": "docs/development/wave4/evidence/firebat-stimpack-flamer.public.json",
+      "nativeSignedFullRoundActions": 33
     },
     "meleeFlamerAttack": {
       "status": "passed_scoped_native_and_web",

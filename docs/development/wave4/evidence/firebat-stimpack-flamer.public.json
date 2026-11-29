@@ -1,0 +1,89 @@
+{
+  "schema": "starcraft_tmg_wave4_firebat_stimpack_flamer_v1",
+  "status": "passed_scoped_full_round",
+  "directoryRef": "build/wave4-web/firebat/stimpack-flamer-jpvNvS",
+  "roomId": "wave4-firebat-stimpack-flamer-jpvNvS",
+  "signedActions": 33,
+  "stateHash": "65489937e43ae7d8b509afebf07b85888febe331e55398870f28199ad0c75da9",
+  "round": 2,
+  "phase": "movement",
+  "stimpackNonLethalDamage": 2,
+  "precisionUsedBeforeDefence": true,
+  "precisionPools": [
+    {
+      "revision": 9,
+      "precision": 3,
+      "batchId": "firebat-model-3::ally"
+    },
+    {
+      "revision": 13,
+      "precision": 3,
+      "batchId": "numeric"
+    },
+    {
+      "revision": 17,
+      "precision": 3,
+      "batchId": "firebat-model-3::enemy"
+    }
+  ],
+  "batches": [
+    {
+      "targetId": "ally",
+      "kind": "flamer",
+      "batchId": "firebat-model-3::ally",
+      "attackDice": 4,
+      "armourDice": 4,
+      "surgeRolls": [],
+      "surgeResults": [],
+      "casualtyModelIds": [
+        "ally-model-1",
+        "ally-model-2"
+      ]
+    },
+    {
+      "targetId": "enemy",
+      "kind": "numeric",
+      "batchId": "numeric",
+      "attackDice": 10,
+      "armourDice": 6,
+      "surgeRolls": [
+        1
+      ],
+      "surgeResults": [
+        1
+      ],
+      "casualtyModelIds": [
+        "enemy-model-1",
+        "enemy-model-2"
+      ]
+    },
+    {
+      "targetId": "enemy",
+      "kind": "flamer",
+      "batchId": "firebat-model-3::enemy",
+      "attackDice": 3,
+      "armourDice": 0,
+      "surgeRolls": [],
+      "surgeResults": [
+        3
+      ],
+      "casualtyModelIds": [
+        "enemy-model-3",
+        "enemy-model-4"
+      ]
+    }
+  ],
+  "weaponCompletions": 1,
+  "cleanupRemovedStimpack": true,
+  "coldReplay": true,
+  "geometryMillimetres": [
+    190,
+    60
+  ],
+  "engineeringOnly": true,
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

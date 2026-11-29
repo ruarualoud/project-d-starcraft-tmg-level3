@@ -212,7 +212,8 @@
         "docs/development/wave4/evidence/firebat-flamer-melee.public.json",
         "docs/development/wave4/evidence/firebat-flamer-melee-close-ranks.public.json",
         "docs/development/wave4/evidence/firebat-flamer-melee-web.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json",
+        "docs/development/wave4/evidence/firebat-stimpack-flamer.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit.",
       "engineeringSiegeTemplate": {
