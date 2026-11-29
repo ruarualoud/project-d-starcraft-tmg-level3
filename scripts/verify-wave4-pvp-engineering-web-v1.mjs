@@ -5,13 +5,17 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
-import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE} from './support/wave4-pvp-scoped-table-v1.mjs';
+import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
+  WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE}
+  from './support/wave4-pvp-scoped-table-v1.mjs';
 import {wave4AbilityIntent,wave4SourceDomain as sourceDomain} from './support/wave4-pvp-ability-witness-v1.mjs';
 import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 import {createOfficialSelectedRosterSpatialActionRuntimeV1,instantiateOfficialSelectedRosterSpatialActionV1}
   from '../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
 import {createOfficialSummonedActionRuntimeV1} from '../packages/product-composition/official-summoned-action-runtime-v1.mjs';
+import {inspectOfficialSelectedRosterRangedTargetGeometryV1} from '../packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs';
 import {readOfficialFactionUnitConversionV1} from '../packages/rule-atoms/official-faction-unit-conversion-v1.mjs';
+import {OFFICIAL_FIREBAT_STIMPACK_ID} from '../packages/source-data/official-firebat-source-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -28,6 +32,7 @@ const manualOnly=process.argv.includes('--manual-only');
 const continueMatch=process.argv.includes('--continue-match');
 const replayTerminal=process.argv.includes('--replay-terminal');
 const combatCheckpoint=process.argv.includes('--combat-checkpoint');
+const reuseSiegeLineup=process.argv.includes('--reuse-siege-lineup');
 const fromOpening=process.argv.includes('--from-opening');
 const originalRooms=process.argv.includes('--original-rooms');
 const onlyScale=process.argv.find(arg=>arg.startsWith('--scale='))?.slice(8);
@@ -37,14 +42,17 @@ assert.ok(!onlyScale||!continueRound&&!manualOnly&&!combatCheckpoint&&service.se
 assert.ok(!originalRooms||continueMatch||continueRound||combatCheckpoint);
 assert.ok(!fromOpening||continueMatch||combatCheckpoint);
 assert.ok(!replayTerminal||continueMatch&&fromOpening);
+assert.ok(!reuseSiegeLineup||onlyScale==='Standard'&&!continueRound&&!manualOnly&&!continueMatch&&!combatCheckpoint);
 assert.ok(!openingRoom||fromOpening&&continueMatch&&onlyScale&&/^product-wave4-pvp-[a-f0-9-]{36}$/u.test(openingRoom));
 const browser=combatCheckpoint?null:await chromium.launch({
   headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{}),
 });
 const abilityScope=originalRooms?undefined:service.newRoomAbilityScope;
 const directedAbilities=hasWave4DirectedAbilityScope(abilityScope);
-const flamer=abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
-const evidenceBase='pvp-engineering-web'+(flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
+const siege=abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE;
+assert.ok(!reuseSiegeLineup||siege);
+const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
+const evidenceBase='pvp-engineering-web'+(siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
   :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?'-formation-terrain'
   :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?'-terrain'
   :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
@@ -52,7 +60,7 @@ const evidenceBase='pvp-engineering-web'+(flamer?'-firebat':abilityScope===WAVE4
 const evidenceDirectory=path.join(root,'docs/development/wave4/evidence');
 const openingEvidence=path.join(evidenceDirectory,evidenceBase+'.public.json');
 const roundEvidence=path.join(evidenceDirectory,evidenceBase+'-round.public.json');
-const candidates=createWave4PvpRosterCandidates({firebatFlamerUpgrade:flamer});
+const candidates=createWave4PvpRosterCandidates({firebatFlamerUpgrade:flamer,siegeTemplateDemo:siege});
 const domainButton=(page,domain)=>page.getByTestId('native-domain-'+domain.domainId);
 
 async function verifyManualBuilder(page,setup){
@@ -155,7 +163,7 @@ async function reenter(page,seat,roomId){
   await page.goto(origin+'/room/'+roomId+'#recovery='+encodeURIComponent(recovery.recoveryToken));
   const {result}=await (await exchange).json();
   assert.equal(result.credential.seatKey,seat.seatKey);
-  await page.getByTestId('battlefield-map-contract-v1').waitFor();
+  await page.getByTestId('battlefield-map-contract-v1').waitFor({timeout:240000});
   return {...result.credential,roomId};
 }
 function current(roomId){
@@ -271,6 +279,75 @@ async function advanceRound(pages,prior){
 
 const onTable=piece=>piece.isOnField&&!piece.isDestroyed;
 const liveModels=piece=>piece.models.filter(model=>model.isOnField!==false&&!model.isDestroyed);
+function firebatMatchIntent(state,domains) {
+  const firebat=state.pieces.find(row=>onTable(row)&&row.sideKey===state.activeSideKey
+    &&row.officialUnitRecordKey==='army_units:firebat'&&row.selectedUpgradeNames.includes('Need A Light?'));
+  if(!firebat)return null;
+  const ofType=type=>domains.find(row=>row.pieceId===firebat.id&&row.actionType===type);
+  const events=(state.log||[]).flatMap(row=>row.events||[]);
+  const declared=type=>events.some(event=>event.type===type&&event.pieceId===firebat.id);
+  const usedAssaultTemplate=declared('firebat_flamer_declared');
+  const usedCombatTemplate=declared('firebat_flamer_fight_declared');
+  const hasStimpack=firebat.officialAbilityEffects?.some(effect=>effect.sourceDefinitionId===OFFICIAL_FIREBAT_STIMPACK_ID);
+  if(!hasStimpack&&state.phase==='movement'&&(!usedAssaultTemplate||!usedCombatTemplate)){
+    const domain=domains.find(row=>row.pieceId===firebat.id&&row.definitionId===OFFICIAL_FIREBAT_STIMPACK_ID);
+    if(domain)return {domain,parameters:timingParameters(domain)};
+  }
+  if(!hasStimpack)return null;
+  const ranged=state.phase==='assault';
+  if(ranged?usedAssaultTemplate:usedCombatTemplate)return null;
+  const domain=ofType(ranged?'firebat_flamer_attack':'firebat_flamer_fight');
+  if(!domain)return null;
+  const raw=sourceDomain(domain),schema=raw.parameterSchema;
+  const targets=state.pieces.filter(row=>onTable(row)&&row.combatTag==='ground'
+    &&(schema.primaryTargetUnitId??schema.properties.primaryTargetUnitId).enum.includes(row.id));
+  for(const target of targets){
+    if(ranged){
+      const {geometry}=inspectOfficialSelectedRosterRangedTargetGeometryV1({
+        state,pieceId:firebat.id,targetUnitId:target.id,profileKey:'army_units:firebat::assault::Perdition Flamethrower',
+      });
+      const pair=geometry.pairs.filter(row=>row.visible&&row.withinMaximumRange&&row.distanceInches<7)
+        .sort((a,b)=>a.distanceInches-b.distanceInches)[0];
+      if(pair&&geometry.eligibleAttackerModelIds.length>1)return {domain,parameters:{primaryTargetUnitId:target.id,
+        shots:[{attackerModelId:pair.attackerModelId,targetModelId:pair.targetModelId}]}};
+    }else{
+      const contributors=raw.constraints.declineCloseRanksContributingModelIds;
+      const fighters=raw.constraints.declineCloseRanksFightingModelIds;
+      if(contributors.length<2||!fighters.length)continue;
+      const pairs=liveModels(firebat).filter(model=>fighters.includes(model.id)).flatMap(model=>liveModels(target).map(aim=>({
+        attackerModelId:model.id,targetModelId:aim.id,distance:Math.hypot(model.xInches-aim.xInches,model.yInches-aim.yInches),
+      })));
+      const pair=pairs.sort((a,b)=>a.distance-b.distance)[0];
+      if(pair)return {domain,parameters:{primaryTargetUnitId:target.id,closeRanksMode:'decline',
+        attackerModelId:pair.attackerModelId,targetModelId:pair.targetModelId,
+        allocations:[{targetUnitId:target.id,dice:(contributors.length-1)*raw.constraints.declineCloseRanksEffectiveRateOfAttack}]}};
+    }
+  }
+  return null;
+}
+function siegeMatchIntent(state,domains){
+  const tank=state.pieces.find(piece=>piece.officialUnitRecordKey==='army_units:siege_tank'
+    &&piece.sideKey===state.activeSideKey&&onTable(piece));
+  if(!tank)return null;
+  const fromTank=domains.filter(domain=>domain.pieceId===tank.id);
+  const alreadyInSiege=tank.statuses?.some(status=>status.statusName==='siege_mode');
+  const mode=fromTank.find(domain=>domain.definitionId==='unit:siege_tank/mode-transformation-movement-phase@1');
+  if(mode&&!alreadyInSiege&&state.round>=2)return {domain:mode,parameters:timingParameters(sourceDomain(mode))};
+  const declaration=fromTank.find(domain=>domain.actionType==='declare_ranged_attack');
+  if(declaration){
+    const choices=sourceDomain(declaration).constraints.choices;
+    const selected=choices.find(row=>row.reactionAbilityName==='Smart Shells')
+      ||choices.find(row=>row.reactionAbilityName==='Shaped Blast')||choices[0];
+    return {domain:declaration,parameters:{reactionAbilityName:selected.reactionAbilityName}};
+  }
+  const blast=fromTank.find(domain=>domain.actionType==='blast_template_attack');
+  if(!blast)return null;
+  const targets=sourceDomain(blast).constraints.targets;
+  const [target]=[...targets].sort((left,right)=>right.affectedBatches.length-left.affectedBatches.length);
+  return {domain:blast,parameters:{primaryTargetUnitId:target.unitId,primaryTargetModelId:target.modelId,
+    ...(target.spotterModelId?{spotterModelId:target.spotterModelId}:{}),
+    batchOrderUnitIds:[...target.affectedBatches.filter(batch=>!batch.mainTarget).map(batch=>batch.unitId),target.unitId]}};
+}
 function forwardMove(state,domain,actor,enemy,{proximity=false}={}){
   if(!actor||!enemy)return null;
   const raw=sourceDomain(domain), delta=raw.constraints.maxDistanceMilliInches;
@@ -361,7 +438,9 @@ async function advanceMatch(pages,prior){
       ||(directedAbilities&&side==='player1'&&!seekCompleted&&s.round>=4&&testZealot&&canMove(testZealot)?testZealot:null)
       ||(directedAbilities&&friendly.find(canMove))
       ||friendly[0];
-    const special=directedAbilities?wave4AbilityIntent(s,domains,enemy):null;
+    const special=(siege?siegeMatchIntent(s,domains):null)
+      ||(directedAbilities?wave4AbilityIntent(s,domains,enemy):null)
+      ||(flamer?firebatMatchIntent(s,domains):null);
     let domain=special?.domain, parameters=special?.parameters, finite;
     if(!domain)domain=domains.find(row=>row.parameterKind?.includes('pool_choice')||row.parameterKind?.includes('casualty'));
     if(!domain){
@@ -425,6 +504,7 @@ async function advanceMatch(pages,prior){
       }
     }
     if(!domain)finite=finiteType('finish_ranged_attack_sequence')||finiteType('decline_summoned_move')||finiteType('pass')
+      ||(flamer?finiteType('resolve_blast_template_batch')||finiteType('roll_ranged_attack_hit_pool')||finiteType('roll_melee_attack_hit_pool'):null)
       ||(directedAbilities?finiteType('pass_reaction_family_window'):null)
       ||choices.find(row=>row.action.actionType==='choose_first_actor'
         &&(row.action.chosenFirstActorSideKey??row.action.sourceAction?.chosenFirstActorSideKey)==='player1')
@@ -432,7 +512,14 @@ async function advanceMatch(pages,prior){
     if(!domain&&!finite&&domains.length===1)domain=domains[0];
     const type=domain?.actionType||finite?.action.actionType;
     assert.ok(type,'WAVE4_WEB_MATCH_SUCCESSOR_UNAVAILABLE:'+s.phase+':'+side);
-    if(domain&&!parameters)parameters=timingParameters(domain);
+    if(domain&&!parameters&&flamer&&domain.actionType==='choose_blast_template_casualties'){
+      const raw=sourceDomain(domain);
+      const selection=raw.constraints.legalSelections[0];
+      assert.ok(selection,'WAVE4_WEB_FLAMER_CASUALTY_SELECTION_REQUIRED');
+      parameters=raw.parameterSchema.required.includes('casualtyModelIds')
+        ?{casualtyModelIds:selection.casualtyModelIds}:{casualtySelectionHash:selection.selectionHash};
+    }
+    if(domain&&!parameters)parameters=timingParameters(sourceDomain(domain));
     const proposal=domain?{kind:'parameterized',domainId:domain.domainId,parameters}:{kind:'finite',actionKey:finite.actionKey};
     await applyProposal(pages[side],seats[side],id,proposal,head.stateRevision,sessionLeases);
     console.log(JSON.stringify({scale:prior.scale,revision:head.stateRevision+1,round:s.round,phase:s.phase,side,actionType:type}));
@@ -459,10 +546,20 @@ async function combatProgress(prior,head){
     .map(event=>({revision:receipt.postStateRevision,type:event.seekBloodshedAuthorization?'seek_bloodshed_moved':event.type,
       definitionId:event.sourceDefinitionId||event.definitionId||event.seekBloodshedAuthorization?.sourceDefinitionId,
       pieceId:event.pieceId,targetPieceId:event.targetPieceId||event.seekBloodshedAuthorization?.targetPieceId}))) : [];
+  const firebatActions=flamer?signed.flatMap(receipt=>receipt.events.flatMap(event=>{
+    const type=event.type;
+    const pieceId=type==='stimpack_resolved'?event.targetPieceId:event.pieceId;
+    if(!s.pieces.some(piece=>piece.id===pieceId&&piece.officialUnitRecordKey==='army_units:firebat'))return [];
+    if(!['stimpack_resolved','firebat_flamer_declared','firebat_flamer_fight_declared',
+      'ranged_weapon_completed','firebat_melee_weapon_completed'].includes(type))return [];
+    return [{revision:receipt.postStateRevision,type,pieceId,
+      ...(event.numericModelIds?{numericModelCount:event.numericModelIds.length}:{}),
+      ...(event.coverageReceiptHash?{coverageReceiptHash:event.coverageReceiptHash}:{})}];
+  })):[];
   return {scale:prior.scale,roomId:prior.roomId,checkpointRevision:checkpoint.postStateRevision,openingStateHash:prior.stateHash,
     revision:head.stateRevision,stateHash:head.envelope.stateHash,round:s.round,phase:s.phase,scores:s.scores,
     terminal:s.gameOver===true||s.terminal===true,signedActions:signed.length,actualAttacks:attacks,
-    ...(directedAbilities?{abilities}:{}),fullMatchAdmission:false};
+    ...(directedAbilities?{abilities}:{}),...(flamer?{firebatActions}:{}),fullMatchAdmission:false};
 }
 
 async function signedBrowserOpening(roomId,scale){
@@ -523,30 +620,61 @@ try{
         console.log(JSON.stringify(proof));
         continue;
       }
-      await head.goto(origin+'/match');
-      await head.getByTestId('product-setup-'+setup.id).click();
-      await head.getByTestId('product-create-lineup').click();
-      const invite=head.getByTestId('lineup-invite-link');
-      await invite.waitFor();
-      await guest.goto(await invite.innerText());
-      for(const side of sides){
-        const page=pages[side];
-        await importRoster(page,setup,side);
-        const submitted=page.waitForResponse(row=>row.url().endsWith('/submit')&&row.request().method()==='POST',{timeout:240000});
-        await page.getByTestId('lineup-submit').click();
-        const response=await submitted,body=await response.json();
-        assert.equal(response.ok()&&body.ok,true,body.reason||body.error);
-      }
-      console.log(JSON.stringify({scale:setup.scale,stage:'both_browser_rosters_submitted'}));
-      await head.getByTestId('lineup-refresh').click();
       const seats={};
-      for(const side of sides)seats[side]=await enter(pages[side],side);
+      let openingPrefix=[];
+      if(reuseSiegeLineup){
+        const receipt=JSON.parse(await fs.readFile(path.join(evidenceDirectory,'pvp-siege-template-web-room.public.json'),'utf8'));
+        assert.equal(receipt.directoryRef,path.relative(root,directory));
+        assert.equal(receipt.sourceHash,service.sourceHash);
+        assert.equal(receipt.chosenAbilityScope,abilityScope);
+        assert.equal(receipt.rosterExportImportRoundTrip,true);
+        const id=receipt.roomId;
+        const currentRoom=await current(id);
+        openingPrefix=await signedTransitions(id);
+        assert.equal(openingPrefix.length,currentRoom.stateRevision);
+        assert.ok(openingPrefix.length<=5&&openingPrefix.every(row=>row.refereeSignature&&row.confirmationProofHash));
+        assert.equal(openingPrefix[0]?.preStateHash??currentRoom.envelope.stateHash,receipt.stateHash);
+        assert.equal(openingPrefix.at(-1)?.postStateHash??receipt.stateHash,currentRoom.envelope.stateHash);
+        assert.deepEqual(openingPrefix.map(row=>row.action.actionType),
+          ['resolve_mission_start_of_round','choose_first_actor','deploy','finish_activation','deploy'].slice(0,openingPrefix.length));
+        const credentials=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,id+'.seats.private.json'),'utf8'));
+        for(const side of sides)seats[side]=await reenter(pages[side],credentials[side],id);
+      }else{
+        await head.goto(origin+'/match');
+        await head.getByTestId('product-setup-'+setup.id).click();
+        await head.getByTestId('product-create-lineup').click();
+        const invite=head.getByTestId('lineup-invite-link');
+        await invite.waitFor();
+        await guest.goto(await invite.innerText());
+        for(const side of sides){
+          const page=pages[side];
+          await importRoster(page,setup,side);
+          const submitted=page.waitForResponse(row=>row.url().endsWith('/submit')&&row.request().method()==='POST',{timeout:240000});
+          await page.getByTestId('lineup-submit').click();
+          const response=await submitted,body=await response.json();
+          assert.equal(response.ok()&&body.ok,true,body.reason||body.error);
+        }
+        console.log(JSON.stringify({scale:setup.scale,stage:'both_browser_rosters_submitted'}));
+        await head.getByTestId('lineup-refresh').click();
+        for(const side of sides)seats[side]=await enter(pages[side],side);
+      }
       console.log(JSON.stringify({scale:setup.scale,stage:'both_browser_seats_entered'}));
       const id=seats.player1.roomId;
       assert.ok(id&&id===seats.player2.roomId);
       const units=setup.scale==='Skirmish'?{player1:'army_units:slayer__stalker_',player2:'army_units:firebat'}
-        :{player1:'army_units:reaver',player2:'army_units:infested_marine'};
-      const deployments=[],actions=[];
+        :{player1:siege?'army_units:siege_tank':'army_units:reaver',player2:'army_units:infested_marine'};
+      const deployments=[];
+      const actions=openingPrefix.map(row=>row.action.actionType);
+      if(openingPrefix.length){
+        const {envelope:{state}}=await current(id);
+        for(const row of openingPrefix.filter(entry=>entry.action.actionType==='deploy')){
+          const piece=state.pieces.find(piece=>piece.id===row.action.pieceId);
+          assert.equal(piece.officialUnitRecordKey,units[piece.sideKey]);
+          assert.equal(piece.isOnField,true);
+          deployments.push({side:piece.sideKey,recordKey:piece.officialUnitRecordKey,
+            modelCount:piece.currentModels,viewportWidth:pages[piece.sideKey].viewportSize().width});
+        }
+      }
       for(let step=0;step<11;step++){
         const {envelope}=await current(id),s=envelope.state;
         if(deployments.length===2)break;
@@ -583,6 +711,7 @@ try{
         const runtime=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'runtime.json'),'utf8'));
         const actions=runtime.executorManifest.flatMap(executor=>executor.actionTypes);
         assert.ok(actions.includes('firebat_flamer_attack')&&actions.includes('firebat_flamer_fight'));
+        if(siege)assert.ok(actions.includes('blast_template_attack')&&actions.includes('choose_blast_template_casualties'));
         if(setup.scale==='Skirmish'){
           const state=final.envelope.state;
           const firebats=state.pieces.filter(row=>row.sideKey==='player2'&&row.officialUnitRecordKey==='army_units:firebat');
@@ -610,8 +739,10 @@ try{
         await pages[side].screenshot({path:path.join(directory,'rooms',id,'web-opening-'+side+'.png')});
       }
       results.push({scale:setup.scale,mineralBudget:setup.minerals,roomId:id,deployments,actions,signedActions:final.stateRevision,
-        stateHash:final.envelope.stateHash,nativePreviewReadOnly:true,twoWebSeatsVerified:true,localBuilderImports:2,
+        stateHash:final.envelope.stateHash,nativePreviewReadOnly:true,twoWebSeatsVerified:true,
+        ...(reuseSiegeLineup?{preverifiedBuilderLineup:true}:{localBuilderImports:2}),
         ...(flamer?{firebatFlamerRuntimeBound:true,firebatUpgradeVerified:setup.scale==='Skirmish'}:{}),
+        ...(siege?{siegeTemplateRuntimeBound:true}:{}),
         ...(imported?{stukovImportedGoliathConversion:true}:{}),
         mapReentryVerified:true,fullMatchAdmission:false});
       console.log(JSON.stringify(results.at(-1)));

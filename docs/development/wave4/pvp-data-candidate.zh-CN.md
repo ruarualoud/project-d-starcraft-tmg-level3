@@ -110,3 +110,5 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 v8 的 500 分房打完第五轮，140 签，玩家一以 1–0 获胜。实际攻击 5 次。已购升级的 Firebat 实签三次 Stimpack，第一轮以普通 Perdition Flamethrower 开火，第三轮被标记后的 Particle Disruptors 移除四个模型。另起服务后桌面与手机两席各自恢复，终局哈希相同，新增签名 0。本局只登记实际出现的攻击和能力。[v8 整局](evidence/pvp-engineering-web-firebat-match-skirmish.public.json) · [v8 独立冷重放](evidence/pvp-engineering-web-firebat-terminal-replay-skirmish.public.json)
 
 v9 的 500 分新房沿同一候选发布完成双席导表、五签开局及部署，1500 px 桌面与 390 px 手机席位均复验恢复，签名部署 2 模型 Slayer 和 4 模型 Firebat。房间执行器同时绑定 BT 和 FT。[v9 双席部署](evidence/pvp-engineering-web-siege-template-skirmish.public.json)
+
+同版 2000 分工程房沿已经双席导表并冷恢复的准备房完成五签开局。实际部署 Siege Tank 和六模型 Infested Marine，并核对 Stukov 进口 Goliath 的资源转换。1500 px 与 390 px 两席均重放并重新进入战桌。验收器可按原签名继续 v9 实战。[v9 2000 分双席部署](evidence/pvp-engineering-web-siege-template-standard.public.json)

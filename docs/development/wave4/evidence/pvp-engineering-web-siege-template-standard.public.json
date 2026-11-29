@@ -1,0 +1,50 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/siege-web-Q5GT28",
+  "abilityScope": "scoped_native_abilities_v9",
+  "results": [
+    {
+      "scale": "Standard",
+      "mineralBudget": 2000,
+      "roomId": "product-wave4-pvp-4d6fbc9c-9e64-4591-b7bd-36998e58a567",
+      "deployments": [
+        {
+          "side": "player1",
+          "recordKey": "army_units:siege_tank",
+          "modelCount": 1,
+          "viewportWidth": 1500
+        },
+        {
+          "side": "player2",
+          "recordKey": "army_units:infested_marine",
+          "modelCount": 6,
+          "viewportWidth": 390
+        }
+      ],
+      "actions": [
+        "resolve_mission_start_of_round",
+        "choose_first_actor",
+        "deploy",
+        "finish_activation",
+        "deploy"
+      ],
+      "signedActions": 5,
+      "stateHash": "f7c63d741fe71cbfc0589aecf0ead79e9618f4badef1e27e7f14657698194c54",
+      "nativePreviewReadOnly": true,
+      "twoWebSeatsVerified": true,
+      "preverifiedBuilderLineup": true,
+      "firebatFlamerRuntimeBound": true,
+      "firebatUpgradeVerified": false,
+      "siegeTemplateRuntimeBound": true,
+      "stukovImportedGoliathConversion": true,
+      "mapReentryVerified": true,
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

@@ -381,12 +381,16 @@
           "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-standard.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-firebat-match-skirmish.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-firebat-terminal-replay-skirmish.public.json",
-          "docs/development/wave4/evidence/pvp-engineering-web-siege-template-skirmish.public.json"
+          "docs/development/wave4/evidence/pvp-engineering-web-siege-template-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-siege-template-standard.public.json"
         ],
         "fullMatchAdmission": false,
         "latestConfigurationOpenings": {
-          "abilityScope": "scoped_native_abilities_v8",
-          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json",
+          "abilityScope": "scoped_native_abilities_v9",
+          "evidenceRefs": [
+            "docs/development/wave4/evidence/pvp-engineering-web-siege-template-skirmish.public.json",
+            "docs/development/wave4/evidence/pvp-engineering-web-siege-template-standard.public.json"
+          ],
           "signedActionsByScale": {
             "Skirmish": 5,
             "Standard": 5
@@ -457,9 +461,22 @@
               "scale": "Skirmish",
               "signedActions": 5,
               "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-template-skirmish.public.json"
+            },
+            {
+              "scale": "Standard",
+              "signedActions": 5,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-template-standard.public.json"
             }
           ],
           "fullMatchAdmission": false
+        },
+        "firebatConfigurationOpenings": {
+          "abilityScope": "scoped_native_abilities_v8",
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json",
+          "signedActionsByScale": {
+            "Skirmish": 5,
+            "Standard": 5
+          }
         }
       }
     }
