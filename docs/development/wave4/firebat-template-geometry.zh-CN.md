@@ -22,4 +22,4 @@
 | 视频 | 核对了 Archon 11 月 AMA 的公开链接及报道，以及 Photon Tactics 的 Firebat 章节与来源说明。两个 Photon 章节使用商品摄影或 Discord 卡照。浏览器中 Firebat 价格视频只加载出封面，未取得可独立量测的实物视频帧。[Archon AMA](https://www.youtube.com/watch?v=ufj0nX1qV6c) · [AMA 报道](https://www.dailyquest.it/starcraft-2/starcraft-tabletop-miniatures-game-ama/) · [商品图章节 03:35](https://www.youtube.com/watch?v=1bS9RQaASZE&t=215s) · [Discord 卡照章节 00:33](https://www.youtube.com/watch?v=HNIaQOtxyC4&t=33s) |
 | Infinity 与旧版 Warhammer | Infinity 官方 N5 标注小泪滴长 212 mm、大泪滴长 260 mm。合作配件商标注的长宽分别为 213 × 61 mm、260 × 106 mm。旧版《Warhammer 40,000》第 7 版规则描述约 8 英寸长的泪滴火焰模板。两者用于比较轮廓和尺寸量级，工程估算取自 StarCraft 商品图。[Corvus Belli 官方 N5](https://downloads.corvusbelli.com/infinity/rules/infinity-rules-n5-en-v5.1.1.pdf) · [Infinity 合作配件](https://www.customeeple.com/product/infinity-3d-tear-drop-template/) · [Warhammer 40,000 第 7 版规则书镜像](https://rpg.loremaster.dk/files/warhammer/7thed_rules.pdf) |
 
-正式核定需要等比例官方图纸，或一张在同一平面放置量尺并完整显示实件俯视轮廓的照片。工程占位只记录在本文，未写入发布数据或修改 FT 的命中范围。
+正式核定需要等比例官方图纸，或一张在同一平面放置量尺并完整显示实件俯视轮廓的照片。190 × 60 mm 估算用于显式开启的原生工程预览。正式发布几何与 FT 实际攻击结算仍待核定。[原生工程范围回执](evidence/firebat-flamer-coverage.public.json)

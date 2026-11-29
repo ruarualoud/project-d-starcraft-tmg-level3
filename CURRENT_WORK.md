@@ -4,9 +4,9 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-29T04:07:26.506Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-29T04:17:55.133Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-Slayer 两块独立地形绕障走满 8 英寸并通过双席 Web。Nova 两形态 Holo Decoy 原生 26 签、Web 6 签。v7 两规模新房各五签通过双席导表、部署和开局重放。五轮终局证据来自 v6。
+Slayer 两块独立地形绕障走满 8 英寸并通过双席 Web。Nova 两形态 Holo Decoy 原生 26 签、Web 6 签。v7 两规模新房各五签通过双席导表、部署和开局重放。五轮终局证据来自 v6。 Firebat 工程预览已验证远程和近战的逐模型模板覆盖。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
@@ -26,6 +26,7 @@ Slayer 两块独立地形绕障走满 8 英寸并通过双席 Web。Nova 两形�
 1. 继续 Slayer 跨高程、更多障碍及连线约束的路线与队形证明。
 2. 继续火墙的多模型召唤、变形与桌面、部署及近战位移中的多模型伤亡重排。
 3. 继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。
+4. 接入 Firebat 混合攻击骰、模版各批次伤亡与 Web；190 × 60 mm 继续只作工程估算。
 
 ## Navigation
 
@@ -41,7 +42,7 @@ Slayer 两块独立地形绕障走满 8 英寸并通过双席 Web。Nova 两形�
 - 查看Brutal、Parasitic、额外Move、Restoration与原生／Web范围：[新增状态反应接线](docs/development/wave4/added-status-reaction-wiring.zh-CN.md)
 - 查看新增主动卡牌、扫描HIDDEN与Nerazim后继：[新增主动卡牌接线](docs/development/wave4/added-card-active-wiring.zh-CN.md)
 - 查看Tal’darim损失门槛、首武器、手机手选与冷验：[Tal’darim阈值接线](docs/development/wave4/tal-darim-threshold-wiring.zh-CN.md)
-- 查看Firebat官方底座、Stimpack/两武器实际原生消费者与模板待办：[Firebat基础接线](docs/development/wave4/firebat-foundation.zh-CN.md)
+- 查看 Firebat 底座、Stimpack 与远近战模板覆盖：[Firebat基础接线](docs/development/wave4/firebat-foundation.zh-CN.md)
 - 查看Consume付款、原来源死亡、Dark Swarm及实际Web发起：[Detonation Consume接线](docs/development/wave4/detonation-consume-wiring.zh-CN.md)
 - 查看Disengage证明、末模型销毁与Web实际发起：[Detonation直接移除接线](docs/development/wave4/detonation-disengage-wiring.zh-CN.md)
 - 查看390px伤亡顺序、原哈希提交及双席回归：[Web伤亡方案摘要](docs/development/wave4/casualty-summary-web.zh-CN.md)

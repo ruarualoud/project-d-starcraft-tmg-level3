@@ -131,6 +131,8 @@ import { createOfficialZagaraPsionicLinkSourceV1, createOfficialZagaraPsionicLin
   createOfficialQueenPsionicLinkSourceV1, createOfficialQueenPsionicLinkAdapterV1 }
   from './official-match-lifecycle-family-adapter-v1.mjs';
 import { createOfficialRosterWeaponComponentAdapterV1 } from './official-roster-weapon-component-adapter-v1.mjs';
+import { createOfficialFirebatFlamerCoverageV1 } from './official-firebat-flamer-coverage-v1.mjs';
+import { createOfficialFirebatSourceBundleV1, OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS } from '../source-data/official-firebat-source-v1.mjs';
 import { createOfficialBlastTemplateCoverageRuntimeV1 } from './official-blast-template-coverage-runtime-v1.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { hasOfficialMeleeSidearmPolicyV1, readOfficialMeleeSidearmSequenceV1 }
@@ -216,6 +218,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   exclusiveRangedContinuation = false, includeRanged = false, includeTemplateAttacks = false, includePrecisionChoices = false,
   includePointDefenseChoices = false, includeArmourChoices = false, includeMelee = false, includeHits = false,
   includeScarabLinkedDefender = false,
+  includeFirebatFlamerCoverage = false,
   includeFireWallPlacementOnly = false,
   includeFireWallMovement = false,
   includeFireWallCharge = false,
@@ -269,6 +272,12 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     ...(sourcePhasePolicy ? { sourcePhasePolicy } : {}) };
   const actionStatusLifecycle = spatialState ? hasOfficialActionStatusLifecyclePolicyV1(spatialState) : false;
   const source = createOfficialAbilityEffectIrCatalogueV1(args);
+  if (includeFirebatFlamerCoverage && (!includeRanged || !includeMelee)) throw Error('FIREBAT_FLAMER_NATIVE_ATTACKS_REQUIRED');
+  const firebatFlamerCoverage = includeFirebatFlamerCoverage ? createOfficialFirebatFlamerCoverageV1({
+    context, sourceBundle: createOfficialFirebatSourceBundleV1({
+      catalogue: source, definitionIds: OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS,
+    }),
+  }) : null;
   if (includeRavenSeekerPaidImpact && !includeRavenSeekerMissileRules) throw Error('RAVEN_SEEKER_MISSILE_SOURCE_RULES_REQUIRED');
   const ravenSeekerRules = includeRavenSeekerMissileRules
     ? createOfficialRavenSeekerMissileRulesV1({ context, catalogue: source, includePaidImpact: includeRavenSeekerPaidImpact }) : null;
@@ -1715,7 +1724,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   if(hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState)&&((targetReactions||rangedDeclaration)&&!hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)||overwatch&&!hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState)||(khassarAttacks.length||khassarCharge)&&!hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)))
     throw Error('BEFORE_CASUALTY_DELEGATED_ATTACK_OWNER_NOT_ADMITTED');
   if(terranChargePolicy&&(!terranChargeImpact||!hasOfficialImpactAllocationPolicyV13(spatialState)))throw Error('TERRAN_CHARGE_IMPACT_ALLOCATION_POLICY_REQUIRED');
-  const version = slayerCompoundTerrain ? '3.275.0' : slayerFormationTerrain ? '3.274.0' : includeFireWallSpecialUnitSet ? '3.273.0' : slayerTerrainDirections ? '3.272.0' : includeFireWallOverlap ? '3.271.0' : includeFireWallRespawnSet ? '3.270.0' : includeFireWallWarpGateSet || includeFireWallAnchorForm ? '3.269.0' : includeFireWallSummonSet ? '3.268.0' : includeFireWallRelocationSet ? '3.267.0' : includeFireWallCloseRanks ? '3.266.0' : includeFireWallDeployAndDisengage ? '3.265.0' : includeFireWallCharge ? '3.264.0' : slayerCertifiedDirections ? '3.263.0' : fireWallMovement ? '3.262.0' : fireWall ? '3.261.0' : slayerDirectedActions?'3.260.0':friendlySupplyLossReaction?.descriptor.seekBloodshedScope?'3.259.0':bloodshardBlink?'3.258.0':scarabDetonation?'3.257.0':shuttleBeacon?'3.256.0':proxyPylon?'3.255.0':siegeTriangulation?'3.254.0':reaverMicrofactory?'3.253.0':summonSource?.compilerScope===OFFICIAL_REAVER_SUMMON_SCOPE?'3.252.0':reaverLargeMovement?'3.251.0':terranChargePolicy?'3.250.0':terranChargeImpact?'3.249.0':sourceGrantedBurrow?'3.248.0':addedCardStatusReaction?'3.247.0':indicatorDetectionHiddenLoss?'3.246.0':wave4AddedActiveCards?'3.245.0':talDarimThresholds?'3.244.0':firebatStimpack?'3.243.0':hasOfficialConsumeBeforeCasualtyPolicyV1(spatialState)?'3.242.0':hasOfficialDirectRemovalBeforeCasualtyPolicyV1(spatialState)?'3.241.0':hasOfficialSourceOwnedArmourContextPolicyV1(spatialState)?'3.240.0':includeExternalBeaconEntryObservation?'3.239.0':hasOfficialStormPhotonBeforeCasualtyPolicyV1(spatialState)?'3.238.0':hasOfficialDelayedHitsBeforeCasualtyPolicyV1(spatialState)?'3.237.0':hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)?'3.236.0':hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)?'3.235.0':overwatch?.descriptor.runtimeVersion === '1.2.0' ? '3.234.0' : hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState) ? '3.233.0' : hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState) ? '3.232.0' : includeCorrodeRoundCleanup ? '3.231.0' : corrodeArmour ? '3.230.0' : infestationDamage ? '3.229.0' : hasOfficialExtendedBeforeCasualtyPolicyV1(spatialState) ? '3.228.0' : beforeCasualty ? '3.227.0' : plaguedMunitions ? '3.226.0' : repeatedActivationIdentity ? '3.225.0' : infantryPrecision ? '3.224.0' : stukovInfestation ? '3.223.0' : universalCarrier ? '3.222.0' : includeReleaseMoundAssaultOrder ? '3.221.0' : includeBilePhysicalPlacement && bile ? '3.220.0' : psionicRoundEnd?.scheduledEffects ? '3.219.0' : includeReleaseBileAssaultOrder ? '3.218.0' : releaseZergTargets ? '3.217.0' : includePsionicStormAssaultSameName ? '3.216.0'
+  const version = firebatFlamerCoverage ? '3.276.0' : slayerCompoundTerrain ? '3.275.0' : slayerFormationTerrain ? '3.274.0' : includeFireWallSpecialUnitSet ? '3.273.0' : slayerTerrainDirections ? '3.272.0' : includeFireWallOverlap ? '3.271.0' : includeFireWallRespawnSet ? '3.270.0' : includeFireWallWarpGateSet || includeFireWallAnchorForm ? '3.269.0' : includeFireWallSummonSet ? '3.268.0' : includeFireWallRelocationSet ? '3.267.0' : includeFireWallCloseRanks ? '3.266.0' : includeFireWallDeployAndDisengage ? '3.265.0' : includeFireWallCharge ? '3.264.0' : slayerCertifiedDirections ? '3.263.0' : fireWallMovement ? '3.262.0' : fireWall ? '3.261.0' : slayerDirectedActions?'3.260.0':friendlySupplyLossReaction?.descriptor.seekBloodshedScope?'3.259.0':bloodshardBlink?'3.258.0':scarabDetonation?'3.257.0':shuttleBeacon?'3.256.0':proxyPylon?'3.255.0':siegeTriangulation?'3.254.0':reaverMicrofactory?'3.253.0':summonSource?.compilerScope===OFFICIAL_REAVER_SUMMON_SCOPE?'3.252.0':reaverLargeMovement?'3.251.0':terranChargePolicy?'3.250.0':terranChargeImpact?'3.249.0':sourceGrantedBurrow?'3.248.0':addedCardStatusReaction?'3.247.0':indicatorDetectionHiddenLoss?'3.246.0':wave4AddedActiveCards?'3.245.0':talDarimThresholds?'3.244.0':firebatStimpack?'3.243.0':hasOfficialConsumeBeforeCasualtyPolicyV1(spatialState)?'3.242.0':hasOfficialDirectRemovalBeforeCasualtyPolicyV1(spatialState)?'3.241.0':hasOfficialSourceOwnedArmourContextPolicyV1(spatialState)?'3.240.0':includeExternalBeaconEntryObservation?'3.239.0':hasOfficialStormPhotonBeforeCasualtyPolicyV1(spatialState)?'3.238.0':hasOfficialDelayedHitsBeforeCasualtyPolicyV1(spatialState)?'3.237.0':hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)?'3.236.0':hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)?'3.235.0':overwatch?.descriptor.runtimeVersion === '1.2.0' ? '3.234.0' : hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState) ? '3.233.0' : hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState) ? '3.232.0' : includeCorrodeRoundCleanup ? '3.231.0' : corrodeArmour ? '3.230.0' : infestationDamage ? '3.229.0' : hasOfficialExtendedBeforeCasualtyPolicyV1(spatialState) ? '3.228.0' : beforeCasualty ? '3.227.0' : plaguedMunitions ? '3.226.0' : repeatedActivationIdentity ? '3.225.0' : infantryPrecision ? '3.224.0' : stukovInfestation ? '3.223.0' : universalCarrier ? '3.222.0' : includeReleaseMoundAssaultOrder ? '3.221.0' : includeBilePhysicalPlacement && bile ? '3.220.0' : psionicRoundEnd?.scheduledEffects ? '3.219.0' : includeReleaseBileAssaultOrder ? '3.218.0' : releaseZergTargets ? '3.217.0' : includePsionicStormAssaultSameName ? '3.216.0'
     : includePsionicStormTokenCleanup ? '3.215.0'
     : includePsionicStormNamedOverlapChoices ? '3.214.0'
     : stormCast ? '3.213.0'
@@ -2024,6 +2033,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     ...(melee ? { meleeRuntimeHash: melee.descriptor.runtimeHash, meleeChoiceRuntimeHash: meleeChoices.descriptor.runtimeHash } : {}),
     ...(meleeModifierAdapter ? { meleeModifierSourceBundleHash: meleeModifierBundle.bundleHash,
       meleeModifierDefinitionIds: meleeModifierBundle.definitionIds, abilityRouterHash: router.descriptor.runtimeHash } : {}),
+    ...(firebatFlamerCoverage ? { firebatFlamerCoverageRuntimeHash: firebatFlamerCoverage.descriptor.runtimeHash } : {}),
     ...(templateCoverage ? { templateCoverageRuntimeHash: templateCoverage.descriptor.runtimeHash,
       templateDamageResolutionPending: !templateAttack } : {}),
     ...(templateAttack ? { templateAttackRuntimeHash: templateAttack.descriptor.runtimeHash,
@@ -3631,6 +3641,14 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
       return ravenSeekerRules.query(state, request);
     }
     assertTargetedAbilityPolicy(state);
+    if (firebatFlamerCoverage && request?.queryKind === firebatFlamerCoverage.descriptor.queryKind) {
+      const weaponName = state.phase === 'assault' ? 'Perdition Flamethrower' : 'Flame Strike';
+      if (!enumerate(state).parameterDomains.some(row => row.pieceId === request.pieceId && row.weaponName === weaponName
+        && ['ranged_attack', 'declare_ranged_attack', 'fight'].includes(row.actionType))) {
+        throw Error('FIREBAT_FLAMER_NATIVE_ATTACK_UNAVAILABLE');
+      }
+      return firebatFlamerCoverage.query(state, request);
+    }
     if (stormCast && request?.queryKind === stormCast.descriptor.queryKind) {
       if (Object.keys(request).some(key => !['queryKind', 'pieceId', 'parameters'].includes(key))) throw Error('PSIONIC_STORM_CAST_QUERY_INVALID');
       if (stormCast.descriptor.awaitingCenterMeasurement) throw Error('WAVE3_COMMUNITY_STORM_MARKER_DIAMETER_REQUIRED');

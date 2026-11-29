@@ -7,8 +7,8 @@
 | `stimpack-movement-phase@1` | 已有原子的新组合 | CP 付款、NON-LETHAL DAMAGE (2)、Speed +3、Perdition Flamethrower 和全部近战 PRECISION (3)，回合清理 |
 | `perdition-flamethrower-assault-phase@1` | 数值／武器数据 | 实际远程攻击与防御、伤亡及激活收尾；有／无 Stimpack 两房 |
 | `flame-strike-combat-phase@1` | 数值／武器数据 | 实际近战、敌方反击、伤亡及激活收尾；有／无 Stimpack 两房 |
-| `fire-it-up-assault-phase@1` | 新语义，未完整接线 | 精确来源与逐模型选择组件；尚无 FT 攻击消费者证明 |
-| `need-a-light-combat-phase@1` | 同一新语义的第二消费者 | Builder 真正购买／未购买的选择边界；尚无 FT 近战后继证明 |
+| `fire-it-up-assault-phase@1` | 新语义，未完整接线 | 原生远程攻击在投骰前核对可替换模型、主目标与单位溅射批次 |
+| `need-a-light-combat-phase@1` | 同一新语义的第二消费者 | 已购升级接入原生 Fight 的投骰前查询，按实际出战模型核对模板覆盖 |
 | `incinerator-gauntlets-movement-phase@1` | 新语义，部分接线 | 已验付费摆放、Move／Run／Charge／Deploy／Disengage／Close Ranks 与直接 PLACE 前 HITS，穿墙冲锋关闭 IMPACT |
 
 `Stimpack` 原通用编译器会把 Firebat 的远程武器误归为 C-14 Rifle。本批按精确 ID、正文、时点和 CP 费用单独绑定 Perdition Flamethrower，仍复用既有付款、非致命伤害、武器修正和清理消费者。没有新增完整游戏原子。
@@ -134,3 +134,9 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 两种 Nova 形态的 Holo Decoy 复用已有 SUMMON 接线。火墙通过落点自动触发，结算只作用于这次已付费的生成单位。Decoy 禁止成为能力目标的规则继续由原生消费者执行。两次触墙各支付 1 CP，Holo Decoy 留在场外承伤，阵亡后取消落位。两次绕开火墙的对照均实际落位并可立即移动。四间原生房 26 签并冷重放。[原生签名回执](evidence/fire-wall-holo-decoy.public.json)
 
 两间 390 px Web 专项由 Nova 席实际提交落点和付款，新增 6 签并通过双席恢复与重放。新增完整原子 0。多模型召唤和变形入口仍待接线。[双席 Web 回执](evidence/fire-wall-holo-decoy-web.public.json)
+
+## 远程与近战的逐模型模板覆盖
+
+原生工程查询 `firebat_flamer_coverage` 复用当前合法攻击的资格。在突击阶段，Supply 2 的 Fire it Up 从六个可攻击模型中选出两个，分别计算主目标及友军溅射，另外四个仍使用数值武器。在近战阶段，已购买 Need A Light? 的模型组从两个实际 Fight 贡献模型中选出一个，另一个仍使用数值武器。两个房均拒绝重复和外部模型，主目标按受影响模型计原始攻击骰和固定 Surge，溅射按单位建批且无 Surge 或射速修正。重载房间后查询回执一致，签名状态保持原修订。
+
+190 × 60 mm 轮廓只用于显式开启的工程查询。混合掷骰、伤亡、Web 入口与正式模板尺寸仍待验收。本批新增完整原子 0。[原生查询回执](evidence/firebat-flamer-coverage.public.json)

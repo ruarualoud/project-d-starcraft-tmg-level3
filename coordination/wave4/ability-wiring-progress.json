@@ -6257,10 +6257,7 @@
         ]
       }
     ],
-    "componentOnlyDefinitions": [
-      "unit:firebat/fire-it-up-assault-phase@1",
-      "unit:firebat/need-a-light-combat-phase@1"
-    ],
+    "componentOnlyDefinitions": [],
     "sourceCompiledOnlyDefinitions": [
       "unit:firebat/incinerator-gauntlets-movement-phase@1"
     ],
@@ -6315,7 +6312,8 @@
       "docs/development/wave4/evidence/firebat-model-selection.public.json",
       "docs/development/wave4/evidence/firebat-current-cold.public.json",
       "docs/development/wave4/evidence/consume-legacy-cold.public.json",
-      "docs/development/wave4/evidence/firebat-foundation-consumers.public.json"
+      "docs/development/wave4/evidence/firebat-foundation-consumers.public.json",
+      "docs/development/wave4/evidence/firebat-flamer-coverage.public.json"
     ],
     "newCompleteAtoms": 0,
     "implementedCumulativeAtoms": 6,
@@ -6327,7 +6325,36 @@
     "fullFirebatAdmission": false,
     "fullMatchAdmission": false,
     "modelCalls": 0,
-    "trainingTruth": false
+    "trainingTruth": false,
+    "partialFlamerCoverage": {
+      "status": "passed_scoped_native_query",
+      "rootRuntimeVersion": "3.276.0",
+      "definitionConsumers": [
+        {
+          "definitionId": "unit:firebat/fire-it-up-assault-phase@1",
+          "consumer": "Fire it Up assault per-model eligibility and pre-roll template batches"
+        },
+        {
+          "definitionId": "unit:firebat/need-a-light-combat-phase@1",
+          "consumer": "Need A Light? purchased Fight contributor eligibility and pre-roll template batches"
+        }
+      ],
+      "consumerRef": {
+        "file": "packages/product-composition/official-firebat-flamer-coverage-v1.mjs",
+        "exportName": "createOfficialFirebatFlamerCoverageV1",
+        "queryKind": "firebat_flamer_coverage"
+      },
+      "geometryMillimetres": [
+        190,
+        60
+      ],
+      "engineeringOnly": true,
+      "sourceHeldDefinitions": 39,
+      "newCompleteAtoms": 0,
+      "damageAndCasualtiesVerified": false,
+      "webVerified": false,
+      "evidenceRef": "docs/development/wave4/evidence/firebat-flamer-coverage.public.json"
+    }
   },
   "talDarimThresholdGate": {
     "schema": "starcraft_tmg_wave4_tal_darim_threshold_consumers_v1",
