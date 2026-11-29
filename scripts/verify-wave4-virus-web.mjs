@@ -356,7 +356,8 @@ try {
             assert.ok(receipts.every(receipt=>receipt.applyingSeatKey==='player2'&&receipt.confirmationProofHash&&receipt.refereeSignature));
             sourceState=bundle.initialEnvelope.state;
           }
-          if(item.fireWallCloseRanksReplan||item.fireWallCloseRanksDisplacement)sourceState=bundle.initialEnvelope.state;
+          if(item.fireWallCloseRanksReplan||item.fireWallCloseRanksDisplacement||item.fireWallChargeReplan)
+            sourceState=bundle.initialEnvelope.state;
           trace.push(...receipts.map(r=>({actionType:r.action.actionType,definitionId:definitionOf(r.action)||null,sideKey:r.action.sideKey,
             stateRevision:r.postStateRevision,stateHash:r.postStateHash,restoredFromSignedJournal:true})));
         }finally{store.close();}
@@ -419,6 +420,8 @@ try {
             .some(row=>row.actionType==='deploy'&&row.pieceId==='reserve'));
           if(isFireWallMotion(item)||isFireWallCloseRanks(item)||isFireWallSet(item))assert.ok(!forbidden.result.ok||!forbidden.result.legalSpace.parameterDomains
             .some(row=>isFireWallProducerDomain(item,row)));
+          if(item.fireWallChargeReplan)assert.ok(!forbidden.result.ok||!forbidden.result.legalSpace.parameterDomains
+            .some(row=>row.actionType==='resolve_charge'));
           if (item.flow==='scarab-timed-life') assert.ok(!forbidden.result.ok||!forbidden.result.legalSpace.finiteActions
             .some(row=>row.action.actionType==='resolve_unit_timed_life'&&definitionOf(row.action)===item.definitionId));
         }
@@ -549,9 +552,29 @@ try {
         const damage=events.findIndex(event=>event.type==='automatic_hits_damage'&&event.sourceDefinitionId===item.definitionId);
         const charge=events.findIndex(event=>event.type==='charge_succeeded');
         const suppressed=events.find(event=>event.type==='fire_wall_charge_impact_suppressed');
-        assert.ok(trigger>=0&&damage>trigger&&charge>damage&&suppressed);
-        assert.equal(events[damage].stages.armourRolls.length,5);
-        assert.equal(suppressed.movementHash,events[trigger].movementHash);
+        assert.ok(charge>=0&&suppressed);
+        if(item.fireWallChargeReplan){
+          const original=sourceState.pendingOfficialFireWallMovement;
+          assert.equal(original.stage,'replan');
+          assert.equal(trigger,-1);
+          assert.equal(damage,-1);
+          assert.equal(events[charge].chargeRoll,item.fireWallChargeReplan.chargeRoll);
+          assert.equal(suppressed.movementHash,original.movementHash);
+          assert.equal(state.pendingOfficialTerranChargeImpact,undefined);
+          const ledBy=sourceState.pendingAction.chargePlan.leadingModelId;
+          const actor=state.pieces.find(piece=>piece.id===events[charge].pieceId);
+          const living=actor.models.filter(model=>!model.isDestroyed);
+          const endpoints=[{modelId:ledBy,...item.sourceParameters.path.at(-1)},...item.sourceParameters.placements];
+          assert.deepEqual(living.map(row=>row.id).sort(),endpoints.map(row=>row.modelId).sort());
+          for(const endpoint of endpoints){
+            const model=living.find(row=>row.id===endpoint.modelId);
+            assert.deepEqual([model.xInches,model.yInches],[endpoint.xMilliInches/1000,endpoint.yMilliInches/1000]);
+          }
+        }else{
+          assert.ok(trigger>=0&&damage>trigger&&charge>damage);
+          assert.equal(events[damage].stages.armourRolls.length,5);
+          assert.equal(suppressed.movementHash,events[trigger].movementHash);
+        }
         assert.equal(suppressed.chargeResolutionPlanHash,events[charge].chargeResolutionPlanHash);
         assert.equal(state.pendingAction,undefined);
         assert.equal(state.pendingOfficialFireWallMovement,undefined);
@@ -1175,6 +1198,8 @@ try {
           declaredMotionRevision:item.declaredMotionRevision,movementActionType:item.movementActionType}:{}),
         ...(item.flow==='fire-wall-charge'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           chargeResumedAfterDamage:true,mandatoryImpactSuppressed:true}:{}),
+        ...(item.fireWallChargeReplan?{survivingFormationReplanned:true,originalChargeRollPreserved:true,
+          additionalFireWallDamageSettlements:0,terranChargeSuppressed:true}:{}),
         ...(isFireWallOverlap(item)?{chosenTokenId:item.chosenTokenId,retainedTokenId:item.retainedTokenId,
           sourceSideKey:item.expectedWallSourceSideKey,affectedSideChoiceVerified:true,destroyedBeforeMovement:item.destroyedBeforeMovement,
           producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind)}: {}),

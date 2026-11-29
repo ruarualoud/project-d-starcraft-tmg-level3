@@ -9,7 +9,7 @@ export function createWave4FirebatScene(inputs,{kind='ranged',stimpack=true,comp
   opponentRecordKey='marine',opponentFaction='terran_armed_forces',opponentCards=['armory'],opponentUpgrades=[],opponentCompositionKind='small',opponentAnchorRecordKey,opponentStartsInReserves=false,alliedRecordKey,
   relocationDefinitionIds,meleeModifierDefinitionIds,protossSupportDefinitionIds,unitLifecycleDefinitionIds,
   reactionDefinitionIds,beforeCasualtyPolicyVersion,opponentCharacteristicDefinitionIds=[],opponentCoherencyRangeMilliInches,
-  battlefieldModifierDefinitionIds}={}){
+  battlefieldModifierDefinitionIds,includeImpactAllocation=false,includeBeforeCasualtyBatch=Boolean(reactionDefinitionIds)}={}){
   if(!['ranged','melee'].includes(kind))throw Error('FIREBAT_SCENE_KIND_INVALID');
   const template=createWave4TurretRoundScene(inputs),ids=[OFFICIAL_FIREBAT_STIMPACK_ID,...opponentCharacteristicDefinitionIds];
   if(fireWallPlacement)ids.push(OFFICIAL_INCINERATOR_GAUNTLETS_ID);
@@ -20,8 +20,8 @@ export function createWave4FirebatScene(inputs,{kind='ranged',stimpack=true,comp
   const built=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds,meleeModifierDefinitionIds,
     characteristicDefinitionIds:ids,relocationDefinitionIds,unitLifecycleDefinitionIds,battlefieldModifierDefinitionIds,
     includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true,
-    ...(reactionDefinitionIds?{reactionDefinitionIds,includeBeforeCasualtyBatch:true,beforeCasualtyPolicyVersion}:{}),
-    includeMelee:true,candidatesBySide:{player1:{sideKey:'player1',scaleId:'Standard',mineralBudget:2000,
+    ...(reactionDefinitionIds?{reactionDefinitionIds,includeBeforeCasualtyBatch,beforeCasualtyPolicyVersion}:{}),
+    includeMelee:true,includeImpactAllocation,candidatesBySide:{player1:{sideKey:'player1',scaleId:'Standard',mineralBudget:2000,
       factionRecordKey:'tactical_cards:terran_armed_forces',tacticalCardRecordKeys:['tactical_cards:armory'],units:[unit('firebat','firebat'),...(alliedRecordKey?[unit('ally',alliedRecordKey)]:[])]},
       player2:{sideKey:'player2',scaleId:'Standard',mineralBudget:2000,factionRecordKey:'tactical_cards:'+opponentFaction,
         tacticalCardRecordKeys:opponentCards.map(id=>'tactical_cards:'+id),units:[unit('enemy',opponentRecordKey),...(opponentAnchorRecordKey?[unit('anchor',opponentAnchorRecordKey)]:[])]}}});

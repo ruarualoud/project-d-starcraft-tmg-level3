@@ -1,0 +1,72 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_charge_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+  "results": [
+    {
+      "id": "terran-control",
+      "roomId": "wave4-fire-wall-charge-terran-control-fire-wall-charge-neZRV7",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-charge-neZRV7/terran-control",
+      "boundaryRevision": 7,
+      "signedActions": 7,
+      "chargeRoll": 5,
+      "damage": 0,
+      "pathResumed": false,
+      "impactAvailable": true,
+      "impactSuppressed": false,
+      "terranChargeOffered": true,
+      "cancelledAfterLeaderCasualty": false,
+      "casualtyModelIds": [],
+      "survivorFormationVerified": false,
+      "chargerDestroyed": false,
+      "coldReplay": true,
+      "stateHash": "e631b3990464e2ed330ce95a6bb8284a2906e7444e03a6f3da3f5adf7484516b"
+    },
+    {
+      "id": "terran-follower",
+      "roomId": "wave4-fire-wall-charge-terran-follower-fire-wall-charge-neZRV7",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-charge-neZRV7/terran-follower",
+      "boundaryRevision": 9,
+      "signedActions": 12,
+      "chargeRoll": 2,
+      "damage": 2,
+      "pathResumed": true,
+      "impactAvailable": false,
+      "impactSuppressed": true,
+      "terranChargeOffered": false,
+      "cancelledAfterLeaderCasualty": false,
+      "casualtyModelIds": [
+        "enemy-model-2"
+      ],
+      "survivorFormationVerified": true,
+      "chargerDestroyed": false,
+      "coldReplay": true,
+      "stateHash": "79ea1ec3c4cf92f8016e514f8afccb3ccafedfb3e4a438ed6bc09f819bb0e0f1"
+    },
+    {
+      "id": "terran-leader",
+      "roomId": "wave4-fire-wall-charge-terran-leader-fire-wall-charge-neZRV7",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-charge-neZRV7/terran-leader",
+      "boundaryRevision": 9,
+      "signedActions": 12,
+      "chargeRoll": 2,
+      "damage": 4,
+      "pathResumed": false,
+      "impactAvailable": false,
+      "impactSuppressed": false,
+      "terranChargeOffered": false,
+      "cancelledAfterLeaderCasualty": true,
+      "casualtyModelIds": [
+        "enemy-model-1"
+      ],
+      "survivorFormationVerified": true,
+      "chargerDestroyed": false,
+      "coldReplay": true,
+      "stateHash": "1759d15f491e975ee143c6cfec4ddf5eee8c352272f4d920345993fe7781614c"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

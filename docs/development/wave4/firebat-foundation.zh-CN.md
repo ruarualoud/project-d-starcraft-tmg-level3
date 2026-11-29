@@ -47,6 +47,10 @@ Web 专项从七个原生签名动作起步，其中已完成火墙移除、移�
 
 Web 专项从冲锋已掷骰的八个原生签名动作启动。390 px 手机席填写原生冲锋落点，确认签名后继续护甲和伤害结算。新增三个签名动作，双方重新进入、分别重放，并通过 LegalSpace 核对 IMPACT 入口关闭。[Web 冲锋、结算及双席回执](evidence/fire-wall-charge-web.public.json)
 
+四模型 Marauder 与 Barracks (Reactor) 用同一军表做了三个原生对照。无墙时成功冲锋开放 Terran Charge。火墙移除随队模型后，幸存者沿用原路线与原骰，Reactor 保持就绪且无 IMPACT。声明领队阵亡时，三名幸存者留在原位，该次冲锋结束。[三间签名对照](evidence/fire-wall-charge-terran-native.public.json)
+
+绕障棋位在火墙移除连线中的随队模型后，规则器拒绝已断开连线的原队形，只向控制席开放该次冲锋的重排。第 13 签保留原领队和距离骰，修改幸存模型落点，抑制 Terran Charge 的 IMPACT。原生冷重放一致。390 px 手机从伤亡已结清的第 12 签接手，以表单一签完成重排，双席重放一致且未重复结算火墙。新增原子 0。[绕障原生回执](evidence/fire-wall-charge-terran-replan-native.public.json) · [手机表单与重放](evidence/fire-wall-charge-terran-replan-web.public.json)
+
 独立进程以当前代码只读重放旧火墙摆放和 Move 房，原有 3／9 个签名及末态哈希一致。
 
 ## Deploy 和 Disengage 的火墙结算

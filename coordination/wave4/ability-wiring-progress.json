@@ -5989,11 +5989,13 @@
         "docs/development/wave4/evidence/fire-wall-close-ranks-displacement-native.public.json",
         "docs/development/wave4/evidence/fire-wall-close-ranks-displacement-web.public.json",
         "docs/development/wave4/evidence/pvp-fire-wall-close-ranks-displacement-native.public.json",
-        "docs/development/wave4/evidence/pvp-creep-displacement-release-selection-web.public.json"
+        "docs/development/wave4/evidence/pvp-creep-displacement-release-selection-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-charge-terran-native.public.json",
+        "docs/development/wave4/evidence/fire-wall-charge-terran-replan-native.public.json",
+        "docs/development/wave4/evidence/fire-wall-charge-terran-replan-web.public.json"
       ],
       "remaining": [
-        "remaining_multi_model_summon_and_morph_hosts",
-        "multimodel_charge_casualty_replan_and_terran_charge_combination_verification"
+        "remaining_multi_model_summon_and_morph_hosts"
       ],
       "allConsumersVerified": false,
       "fullAtomAdmission": false,
@@ -6070,6 +6072,21 @@
         "displacementRevision": 16,
         "fightRevision": 19,
         "readOnlyColdReplay": true,
+        "fullMatchAdmission": false
+      },
+      "multiModelChargeTerranReplan": {
+        "nativeComparisonCases": 3,
+        "nativeReplanSignedActions": 13,
+        "nativeReplanRevision": 13,
+        "sourcePrefixReceipts": 12,
+        "webSignedActions": 1,
+        "originalDeclaredLeaderAndRollPreserved": true,
+        "additionalWallDamageSettlements": 0,
+        "terranChargeSuppressed": true,
+        "phoneViewportWidth": 390,
+        "bothSeatsReplayVerified": true,
+        "newSignedActionsOnReadOnlyReentry": 0,
+        "newGameAtoms": 0,
         "fullMatchAdmission": false
       }
     }

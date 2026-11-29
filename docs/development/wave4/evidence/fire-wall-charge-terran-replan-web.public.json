@@ -1,0 +1,81 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "latestBundleReadOnlyReentry": true,
+  "newSignedActions": 0,
+  "runRef": "build/wave4-web/firebat/fire-wall-charge-replan-web-r4EEgv",
+  "results": [
+    {
+      "kind": "fire-wall-charge-terran-replan",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-charge-terran-replan-fire-wall-charge-2nzJPe",
+      "sourceStateHash": "ce1d8c79f231d05b3d07608cf3ea171a182e397e6a7a97e26502a71b29557740",
+      "sourcePrefixReceipts": 12,
+      "trace": [
+        {
+          "actionType": "resolve_charge",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "300b4e84182bbc0a6692bd4ab4bfc3d6a98cfe767e3c0f438ce159cc514020c7",
+          "restoredFromSignedJournal": true
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-charge-terran-replan",
+          "actionType": "resolve_charge",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "outcome",
+            "path",
+            "placements"
+          ],
+          "modelCount": 3,
+          "nativeIntentOnly": true
+        }
+      ],
+      "chargeResumedAfterDamage": true,
+      "mandatoryImpactSuppressed": true,
+      "survivingFormationReplanned": true,
+      "originalChargeRollPreserved": true,
+      "additionalFireWallDamageSettlements": 0,
+      "terranChargeSuppressed": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-charge-terran-replan",
+      "actionType": "resolve_charge",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "outcome",
+        "path",
+        "placements"
+      ],
+      "modelCount": 3,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 1,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}
