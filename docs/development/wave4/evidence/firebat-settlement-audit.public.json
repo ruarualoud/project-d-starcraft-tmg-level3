@@ -556,6 +556,48 @@
       "skipped": [],
       "invalidSpilloverSurgeRejected": true,
       "wrongCasualtySeatRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-siege-detonation-match-skirmish.public.json",
+      "roomId": "product-wave4-pvp-9003294a-a451-4c9d-879b-28c1177be399",
+      "signedActions": 154,
+      "stateHash": "fe705c72b68ff7398285de6e366040313583753162f681ad80df047f1b8849a0",
+      "melee": false,
+      "web": true,
+      "completionRevision": 77,
+      "resolved": [
+        {
+          "revision": 75,
+          "batchId": "numeric",
+          "targetId": "player1-unit-1",
+          "targetKind": "numeric",
+          "attackDice": 2,
+          "armourDice": 2,
+          "evadeDice": 0,
+          "totalDamage": 0,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 77,
+          "batchId": "player2-unit-1-model-3::player1-unit-1",
+          "targetId": "player1-unit-1",
+          "targetKind": "primary",
+          "coveredModels": 1,
+          "targetOwner": "player1",
+          "attackDice": 1,
+          "armourDice": 1,
+          "evadeDice": 0,
+          "fixedSurge": 1,
+          "totalDamage": 0,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        }
+      ],
+      "skipped": [],
+      "webTerminal": true,
+      "declarationRevision": 72,
+      "coverageReceiptHash": "c095d4bd457d0409098aaf7f747f6756edee2ba9ee9a681a68b910b6b7521d5f"
     }
   ],
   "geometryMillimetres": [

@@ -15,6 +15,7 @@ import {wave4AbilityIntent,wave4ReaverMatchIntent,wave4SourceDomain as sourceDom
 import {fillWave4NativeFormUiV1} from './support/wave4-native-form-ui-v1.mjs';
 import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 import {verifyWave4SiegeSettlements} from './support/wave4-siege-settlement-witness-v1.mjs';
+import {verifyWave4FirebatSettlements} from './support/wave4-firebat-settlement-witness-v1.mjs';
 import {allowsOfficialTemplateAdaptiveBatchOrderV13} from '../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
 import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1,hasOfficialFireWallBeforeCasualtyPolicyV1}
   from '../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
@@ -867,10 +868,11 @@ async function combatProgress(prior,head){
   const siegeSettlements=siege?verifyWave4SiegeSettlements(signed,{
     adaptiveBatchOrder:allowsOfficialTemplateAdaptiveBatchOrderV13(s),requireComplete:terminal,
   }):null;
+  const firebatSettlements=flamer?verifyWave4FirebatSettlements(signed,{requireComplete:terminal,rangedOnly:true}):null;
   return {scale:prior.scale,roomId:prior.roomId,checkpointRevision:checkpoint.postStateRevision,openingStateHash:prior.stateHash,
     revision:head.stateRevision,stateHash:head.envelope.stateHash,round:s.round,phase:s.phase,scores:s.scores,
     terminal,signedActions:signed.length,actualAttacks:attacks,
-    ...(directedAbilities?{abilities}:{}),...(flamer?{firebatActions}:{}),...(fireWallScope?{fireWallActions}:{}),
+    ...(directedAbilities?{abilities}:{}),...(flamer?{firebatActions,firebatSettlements}:{}),...(fireWallScope?{fireWallActions}:{}),
     ...(siege?{siegeSettlements}:{}),fullMatchAdmission:false};
 }
 

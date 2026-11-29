@@ -180,3 +180,5 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 ## 对照 Siege 的逐批验收
 
 已从原签名房复核 Shock Cannon 的七次声明，并将远程盖板骰池的回执检查复用于 Firebat。Firebat 五间原生房与两间 Web 双席房共有 27 批结算，其中 20 批为盖板命中，17 次伤亡选择由目标所属席签名并沿用原骰。主批按仍存活的覆盖模型数计算固定 Surge。友军溅射按单位独立结算，无 Surge 和射速修正。每次武器声明仅收尾一次。七房均用篡改溅射 Surge 和签名席位的对照验证检查能拒绝错误回执。Shock Cannon 的 BT+4 继续只加主批。 [Firebat 回执](evidence/firebat-settlement-audit.public.json) · [Siege 回执](evidence/pvp-siege-template-settlement-audit.public.json)
+
+整局 Web 验收也逐批复核 Fire it Up 的远程盖板。v10 的 500 分原房第 72 签声明，第 75 签结算普通射击池，第 77 签结算盖板主批并完成整把武器。主批 1 个覆盖模型提供固定 Surge 1。这一局无溅射，溅射、友军选席与原骰续接另有上面的专项房回执。合计 8 间 Firebat 房、29 批攻击，其中 21 批为盖板命中。Flame Strike 近战盖板继续使用原生和双席专项验收。[逐批回执](evidence/firebat-settlement-audit.public.json)

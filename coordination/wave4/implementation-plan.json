@@ -248,14 +248,16 @@
         "declarationTimingEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-declaration-timing.public.json",
         "aftershockDifferentTargetSizesEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-aftershock-sizes-native.public.json",
         "firebatSettlementParity": {
-          "rooms": 7,
-          "webRooms": 2,
-          "batches": 27,
-          "templateBatches": 20,
+          "rooms": 8,
+          "webRooms": 3,
+          "batches": 29,
+          "templateBatches": 21,
           "casualtyChoices": 17,
           "evidenceRef": "docs/development/wave4/evidence/firebat-settlement-audit.public.json",
           "newGameAtoms": 0,
-          "fullMatchAdmission": false
+          "fullMatchAdmission": false,
+          "webTerminalRooms": 1,
+          "webTerminalVerifier": "verifyWave4FirebatSettlements (ranged)"
         }
       },
       "engineeringFireWallDetonation": {
