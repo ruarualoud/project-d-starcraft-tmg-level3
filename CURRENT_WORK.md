@@ -4,9 +4,9 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-29T03:22:49.335Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-29T03:39:04.439Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-新版 500 分五轮终局 1–1，共 147 签，两席恢复与重放一致，同局实签 Bloodshard Blink、Particle Disruptors 和 Seek Bloodshed。2000 分实签 Solarite Scarab 召唤与 Explosive Charge 结算，继续终局验收。
+新版 500／2000 分均完成五轮终局和双席重放。500 分 147 签，1–1，实签 Slayer 两条能力。2000 分 131 签，4–2，实签三种 Scarab 召唤及 Explosive Charge；两种触发均有 Web 专项签名。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
@@ -23,7 +23,7 @@ Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
 | T27/S272 军表与 Plan／Teach，P0–P6 验收 3/7 | 部分完成 | 部分完成 | 部分完成 | 未测效果 |
 
 下一步：
-1. 完成新版 2000 分工程房双席终局与重放，继续 Slayer 多障碍及跨高程证明。
+1. 继续 Slayer 多障碍、跨高程及连线约束的路线与队形证明。
 2. 继续火墙的其他召唤、变形与桌面、部署及近战位移中的多模型伤亡重排。
 3. 继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。
 

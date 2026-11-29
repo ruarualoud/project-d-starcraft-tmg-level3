@@ -4601,7 +4601,8 @@
         "docs/development/wave4/evidence/scarab-trigger-pair-linked-native.public.json",
         "docs/development/wave4/evidence/scarab-trigger-pair-linked-web.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-terrain-match.public.json",
-        "docs/development/wave4/evidence/scarab-trigger-pair-formation-web.public.json"
+        "docs/development/wave4/evidence/scarab-trigger-pair-formation-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-standard.public.json"
       ],
       "fullMatchAdmission": false
     }
@@ -5667,7 +5668,8 @@
         "docs/development/wave4/evidence/slayer-placement-web-v4.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-terrain-match.public.json",
         "docs/development/wave4/evidence/slayer-placement-v5.public.json",
-        "docs/development/wave4/evidence/slayer-placement-terrain-formation-web.public.json"
+        "docs/development/wave4/evidence/slayer-placement-terrain-formation-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json"
       ],
       "remaining": [
         "arbitrary_terrain_and_formations_beyond_the_proven_round_base_bound"
@@ -5727,7 +5729,8 @@
         "docs/development/wave4/evidence/slayer-seek-v4.public.json",
         "docs/development/wave4/evidence/slayer-seek-web-v4.public.json",
         "docs/development/wave4/evidence/slayer-seek-v5.public.json",
-        "docs/development/wave4/evidence/slayer-seek-web-v5.public.json"
+        "docs/development/wave4/evidence/slayer-seek-web-v5.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json"
       ],
       "remaining": [
         "terrain_and_formation_cases_without_a_certified_shortest_route_or_attainable_bound"

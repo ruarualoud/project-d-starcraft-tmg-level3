@@ -72,3 +72,5 @@ Firebat 喷火模板 190 × 60 mm 仅供工程估算，正式轮廓与尺寸待�
 工程配置 `scoped_native_abilities_v6` 新建 500／2000 分双席房。每房由桌面和 390 px 浏览器各导入一套军表，完成入场、原生预览、双方部署及开局重放，各五个签名动作。500 分部署两模型 Slayer 与四模型 Firebat，2000 分部署 Reaver 与六模型 Infested Marine，并从军表绑定 Stukov 的 Goliath 感染转换。同一份候选清单继续隔离 39 个来源定义。[新版双席开局回执](evidence/pvp-engineering-web-formation-terrain.public.json)
 
 新版 500 分房经五轮以 1–1 终局。147 个确认与裁判签名连续，包含 Bloodshard Blink 标记、对同一目标的 Particle Disruptors 实际攻击和友军 Supply 损失后由 Slayer 实际完成 Seek Bloodshed。两席分别从恢复入口重进并核对终局状态及重放。[500 分终局回执](evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json)
+
+新版 2000 分房经五轮以 4–2 终局，共 131 个签名动作。Reaver 分别召唤 Solarite Scarab、Scarab 和 Phasing Scarab。Solarite 的 Explosive Charge 实签 Solarite Blast，攻击结算后自身移除。两席分别恢复并重放，终态哈希一致。新 Web 专项另签入 Proximity Detonation 的敌军结束激活、Phase Blast 结算和自身移除。[2000 分终局回执](evidence/pvp-engineering-web-formation-terrain-match-standard.public.json) · [Scarab 两种 Web 触发回执](evidence/scarab-trigger-pair-formation-web.public.json)
