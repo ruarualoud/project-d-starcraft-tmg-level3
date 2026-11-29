@@ -389,9 +389,20 @@
         "evidenceRefs": [
           "docs/development/wave4/evidence/pvp-added-tactics-native-openings.public.json",
           "docs/development/wave4/evidence/pvp-added-tactics-release-selection-web.public.json",
-          "docs/development/wave4/evidence/pvp-added-tactics-scanner-native.public.json"
+          "docs/development/wave4/evidence/pvp-added-tactics-scanner-native.public.json",
+          "docs/development/wave4/evidence/pvp-added-tactics-turret-set-native.public.json"
         ],
-        "fullMatchAdmission": false
+        "fullMatchAdmission": false,
+        "sourceBoundTurretPlacement": {
+          "sourceRoomId": "product-wave4-pvp-029a7df3-2f78-4d49-839b-9a5be1a222fd",
+          "sourceOpeningRevision": 5,
+          "scannerRevision": 1,
+          "turretRevision": 2,
+          "spawnRoundLocksVerified": true,
+          "readOnlyColdReplay": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-added-tactics-turret-set-native.public.json",
+          "fullMatchAdmission": false
+        }
       }
     },
     {

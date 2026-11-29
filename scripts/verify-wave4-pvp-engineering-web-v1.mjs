@@ -374,7 +374,8 @@ function specialUnitSetIntent(state,domains,definitionId=WAVE4_PVP_TURRET_DEFINI
       adapter.preview(state,{domain:raw,parameters});
       return {domain,parameters};
     }catch(error){
-      const positionFailure=/^(MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_)/u.test(error.message)
+      const positionFailure=/^MODEL_BASE_GEOMETRY_(PLACEMENT_OUTSIDE_BATTLEFIELD|PLACEMENT_OVERLAP|ENEMY_SEPARATION_REQUIRED|COHERENCY_LINK_INVALID|WHOLLY_WITHIN_REQUIRED)(:|$)/u.test(error.message)
+        ||/^SPECIAL_TERRAIN_/u.test(error.message)
         ||/^(UNIT_LIFECYCLE_(GROUND_LEVEL_REQUIRED|ENEMY_SEPARATION_REQUIRED|FULL_BASE_OUTSIDE_BATTLEFIELD|ALL_MODELS_MUST_BE_PLACED_IN_COHERENCY))/u.test(error.message);
       if(!positionFailure)throw error;
     }

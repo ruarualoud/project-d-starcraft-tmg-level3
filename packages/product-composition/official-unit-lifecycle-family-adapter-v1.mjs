@@ -64,7 +64,7 @@ import {
   resolveOfficialCurrentProductSideCapabilityV1,
 } from "./official-current-product-state-facts-v1.mjs";
 import {
-  projectOfficialCharacteristicStatusFamilyModifiersV1,
+  projectOfficialCharacteristicStatusFamilyModifiersV1, projectOfficialHorizontalCoherencyV1,
 } from "./official-characteristic-status-family-adapter-v1.mjs";
 import { verifyOfficialCurrentProductAbilityDenominatorV1 } from
   "./official-current-product-ability-denominator-v1.mjs";
@@ -1527,8 +1527,10 @@ function placementResolution(state, pieceInput, placementPlan, options = {}) {
     isOnField: model.isDestroyed !== true }));
   const projected = clone(state);
   projected.pieces = projected.pieces.filter((entry) => entry.id !== piece.id).concat(piece);
+  const projectCoherency = state.officialSpatialAuraScope === 'battlefield_only_v1'
+    ? projectOfficialHorizontalCoherencyV1 : projectOfficialCharacteristicStatusFamilyModifiersV1;
   const coherency = state.officialCharacteristicStatusFamilySourceBundle
-    ? projectOfficialCharacteristicStatusFamilyModifiersV1(
+    ? projectCoherency(
       state.officialCharacteristicStatusFamilySourceBundle, projected,
       { pieceId: piece.id }).horizontalCoherencyMilliInches
     : 3000;

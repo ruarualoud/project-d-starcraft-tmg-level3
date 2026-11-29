@@ -33,3 +33,5 @@ Robotics Support Bay和Infested Barracks的全部卡面定义已具名验过；�
 同一配置的原生棋位实签 Scanner Sweep。第 3 签消耗 Infested Command Center，以该卡实例创建 Detection 指示器，从敌方 Zealot 移除既有 HIDDEN，并打开反应窗口。初始棋位和 HIDDEN 为该专项的声明前提，整份记录通过独立只读冷重放。满额 Web 原房的实战能力结算继续验收。[原生扫描回执](evidence/pvp-added-tactics-scanner-native.public.json)
 
 v19 的 500 分原房由两席实际导入军表并部署 Slayer 与 Firebat。开局六签含 Firebat 实付摆墙，桌面及 390 px 手机分别回到原桌并核对开局重放。Reactor 按军表绑定 Go! Go! Go! 与 Terran Charge，该开局验证卡牌绑定和实际 Fire Wall。[500 分双席开局](evidence/pvp-engineering-web-tactics-skirmish.public.json)
+
+满额标准原房第五签后，Scanner Sweep 与 Hostile Incubation 同时出现在原生 LegalSpace。设置炮塔的 Preview 起初在模型取得坐标前查询了战场光环，导致实际合法点报几何输入错误。设置单位的连贯性检查现在复用预备部署的连贯性投影，位置、重叠和敌距继续由原生几何校验。从原房第五签独立重建的专项验证了越界落点被拒、Scanner Sweep 创建指示器后再设置炮塔的两条签名，以及炮塔当轮 Detection／Ocular Overwatch 能力锁。两签只读冷重放一致。炮塔仍取 Ø80 mm 工程轮廓，新增原子 0。[配置兼容回执](evidence/pvp-added-tactics-turret-set-native.public.json)
