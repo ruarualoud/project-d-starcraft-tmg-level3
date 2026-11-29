@@ -3,11 +3,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
-import {createWave4PvpFullBudgetStandardRosters,createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
+import {createWave4PvpCocoonSkirmishRosters,createWave4PvpCocoonStandardRosters,
+  createWave4PvpFullBudgetStandardRosters,createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {readWave4FullStandardBudgetBySide,wave4PvpEntryWitness,wave4PvpPylonEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
-  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_CREEP_ABILITY_SCOPE,hasWave4TacticsScope,WAVE4_PVP_SCANNER_SWEEP_ID,WAVE4_PVP_ADDED_TACTICS,readWave4PvpBoundTactics,hasWave4TimingScope,hasWave4ReserveAuraScope,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
+  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_COCOON_ABILITY_SCOPE,WAVE4_PVP_COCOON_DEFINITION_IDS,hasWave4CreepScope,hasWave4TacticsScope,WAVE4_PVP_SCANNER_SWEEP_ID,WAVE4_PVP_ADDED_TACTICS,readWave4PvpBoundTactics,hasWave4TimingScope,hasWave4ReserveAuraScope,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
   WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
   hasWave4FireWallScope,hasWave4StukovCombatScope,hasWave4InfestedTurretScope,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
@@ -29,6 +30,7 @@ import {createOfficialCreepCardComponentAdapterV2} from '../packages/product-com
 import {inspectOfficialSelectedRosterRangedTargetGeometryV1} from '../packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs';
 import {readOfficialFactionUnitConversionV1} from '../packages/rule-atoms/official-faction-unit-conversion-v1.mjs';
 import {OFFICIAL_FIREBAT_STIMPACK_ID,OFFICIAL_INCINERATOR_GAUNTLETS_ID} from '../packages/source-data/official-firebat-source-v1.mjs';
+import {OFFICIAL_COCOON_MORPH_DEFINITION_ID} from '../packages/source-data/official-respawn-morph-data-bundle-v1.mjs';
 import {prepareOfficialFireWallPlacementV1} from '../packages/product-composition/official-firebat-fire-wall-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 
@@ -78,8 +80,9 @@ const pylonScope=hasWave4PylonAbilityScope(abilityScope);
 const reserveAuraScope=hasWave4ReserveAuraScope(abilityScope);
 const timingScope=hasWave4TimingScope(abilityScope);
 const tacticsScope=hasWave4TacticsScope(abilityScope);
-const creepScope=abilityScope===WAVE4_CREEP_ABILITY_SCOPE;
-const tacticsLabel=creepScope?'-creep-displacement':'-tactics';
+const creepScope=hasWave4CreepScope(abilityScope);
+const cocoonScope=abilityScope===WAVE4_COCOON_ABILITY_SCOPE;
+const tacticsLabel=cocoonScope?'-cocoon':creepScope?'-creep-displacement':'-tactics';
 const timingDefinitionIds=new Set(timingScope?JSON.parse(await fs.readFile(path.join(root,
   'content/source-releases/wave4-20261127/abilities/ability-diff.json'),'utf8')).timingReactionDefinitionIds:[]);
 assert.ok(!reuseSiegeLineup||abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE);
@@ -94,8 +97,9 @@ const evidenceDirectory=path.join(root,'docs/development/wave4/evidence');
 const openingEvidence=onlyScale?path.join(directory,evidenceBase+'-'+onlyScale.toLowerCase()+'.public.json')
   :path.join(evidenceDirectory,evidenceBase+'.public.json');
 const roundEvidence=path.join(evidenceDirectory,evidenceBase+'-round.public.json');
-const candidates=fullBudgetStandard?createWave4PvpFullBudgetStandardRosters():createWave4PvpRosterCandidates({firebatFlamerUpgrade:flamer,siegeTemplateDemo:siege,
+const baseCandidates=fullBudgetStandard?createWave4PvpFullBudgetStandardRosters():createWave4PvpRosterCandidates({firebatFlamerUpgrade:flamer,siegeTemplateDemo:siege,
   stukovCombatDemo:stukovScope,fireWallDemo:fireWallScope,reaverDemo:reaverScope,talDarimStandard:talDarimScope});
+const candidates=cocoonScope?[...createWave4PvpCocoonSkirmishRosters(),...createWave4PvpCocoonStandardRosters()]:baseCandidates;
 const domainButton=(page,domain)=>page.getByTestId('native-domain-'+domain.domainId);
 
 async function verifyManualBuilder(page,setup){
@@ -389,6 +393,69 @@ function specialUnitSetIntent(state,domains,definitionId=WAVE4_PVP_TURRET_DEFINI
   }
   return null;
 }
+function cocoonMorphIntent(state, domain) {
+  const raw=sourceDomain(domain);
+  const source=state.pieces.find(piece=>piece.id===domain.pieceId);
+  const ravager=state.officialModelBaseGeometryDataBundle.profiles.find(profile=>profile.recordKey==='army_units:ravager');
+  const adapter=createOfficialUnitLifecycleFamilyAdapterV1(state.officialUnitLifecycleFamilySourceBundle);
+  const paymentCardInstanceIds=raw.parameterSchema.paymentCardInstanceIds.enum[0];
+  for(const sourceModelId of raw.parameterSchema.sourceModelId.enum){
+    const model=source.models.find(row=>row.id===sourceModelId);
+    const contactDistance=(model.baseWidthInches*1000+ravager.baseWidthMilliInches)/2;
+    for(let angle=0;angle<360;angle+=15){
+      const radians=angle*Math.PI/180;
+      const coordinate={
+        xMilliInches:Math.round(model.xInches*1000+Math.cos(radians)*contactDistance),
+        yMilliInches:Math.round(model.yInches*1000+Math.sin(radians)*contactDistance),
+      };
+      const parameters={activeUnitId:source.id,paymentCardInstanceIds,sourceModelId,coordinate};
+      try{
+        adapter.preview(state,{domain:raw,parameters});
+        return parameters;
+      }catch(error){
+        if(!/^(MODEL_BASE_GEOMETRY_(PLACEMENT|ENEMY_SEPARATION)|SPECIAL_TERRAIN_|UNIT_LIFECYCLE_(PARENT_BASE_CONTACT|ENEMY_SEPARATION|FULL_BASE|GROUND_LEVEL))/u.test(error.message))throw error;
+      }
+    }
+  }
+  throw Error('WAVE4_COCOON_LEGAL_CONTACT_REQUIRED');
+}
+
+function inspectOpeningCocoonMorph(state, receipt, viewportWidth) {
+  assert.equal(receipt.applyingSeatKey,'player2');
+  assert.ok(receipt.refereeSignature&&receipt.confirmationProofHash);
+  const event=receipt.events.find(row=>row.type==='model_morphed');
+  assert.equal(event?.sourceDefinitionId,OFFICIAL_COCOON_MORPH_DEFINITION_ID);
+  assert.equal(event.enemyKillCredit,0);
+  const source=state.pieces.find(piece=>piece.id===event.pieceId);
+  const ravager=state.pieces.find(piece=>piece.id===event.createdPieceId);
+  assert.equal(source.officialUnitRecordKey,'army_units:roach');
+  assert.equal(source.currentModels,2);
+  assert.deepEqual(source.morphedModelIds,[event.sourceModelId]);
+  assert.equal(ravager.officialUnitRecordKey,'army_units:ravager');
+  assert.ok(ravager.isOnField&&!ravager.isInReserves&&ravager.isMorphed);
+  assert.equal(ravager.officialMorphActivationLock.round,state.round);
+  assert.deepEqual(ravager.activatedPhases,{movement:true,assault:true,combat:true});
+  assert.equal(state.unitLifecycleUseHistory.filter(row=>row.definitionId===OFFICIAL_COCOON_MORPH_DEFINITION_ID).length,1);
+  return {definitionId:event.sourceDefinitionId,revision:receipt.postStateRevision,sourceModelId:event.sourceModelId,
+    createdPieceId:ravager.id,survivingRoachModels:source.currentModels,activationLockedRound:state.round,
+    sourceRemovalEnemyKillCredit:event.enemyKillCredit,viewportWidth};
+}
+
+async function placeOpeningCocoonMorph(pages,seats,id){
+  const state=(await current(id)).envelope.state;
+  const side='player2',page=pages[side];
+  assert.equal(state.activeSideKey,side);
+  const {legalSpace}=await roomApi(page,seats[side],id,'legal-space',{});
+  const domain=legalSpace.parameterDomains.find(row=>row.definitionId===OFFICIAL_COCOON_MORPH_DEFINITION_ID);
+  assert.ok(domain,'WAVE4_COCOON_OPENING_DOMAIN_REQUIRED');
+  const nativeParameters=cocoonMorphIntent(state,domain);
+  seats[side]=await reenter(page,seats[side],id);
+  const {after,nativeForm}=await applyThroughMenu(page,id,domain,{nativeParameters});
+  const signed=(await signedTransitions(id)).at(-1);
+  assert.equal(signed.postStateHash,after.envelope.stateHash);
+  return {...inspectOpeningCocoonMorph(after.envelope.state,signed,page.viewportSize().width),nativeForm};
+}
+
 function turretMatchIntent(state,domains){
   const set=specialUnitSetIntent(state,domains);
   if(set)return set;
@@ -903,6 +970,7 @@ async function combatProgress(prior,head){
   assert.ok(signed.every(row=>row.confirmationProofHash&&row.refereeSignature));
   const abilities=directedAbilities?signed.flatMap(receipt=>receipt.events.filter(event=>
     event.type==='bloodshard_blink_target_marked'||event.seekBloodshedAuthorization||event.type==='scarab_detonation_source_removed'
+    ||(cocoonScope&&event.type==='model_morphed'&&event.sourceDefinitionId===OFFICIAL_COCOON_MORPH_DEFINITION_ID)
     ||(timingScope&&event.type==='reaction_ability_resolved'&&timingDefinitionIds.has(event.definitionId))
     ||(tacticsScope&&event.type==='reaction_ability_resolved'&&WAVE4_PVP_ADDED_TACTICS.reactionDefinitionIds.includes(event.definitionId))
     ||(detonation&&event.type==='reaction_ability_resolved'
@@ -924,7 +992,9 @@ async function combatProgress(prior,head){
       definitionId:event.sourceDefinitionId||event.definitionId||event.seekBloodshedAuthorization?.sourceDefinitionId
         ||(hasWave4ReaverScope(abilityScope)&&event.effectKind==='reserve_beacon_landing'?WAVE4_PVP_REAVER_DEFINITIONS.shuttle:undefined),
       pieceId:event.pieceId||event.sourceInstanceId||(stukovScope?event.sourcePieceId:undefined),
-      targetPieceId:event.targetPieceId||event.seekBloodshedAuthorization?.targetPieceId}))) : [];
+      targetPieceId:event.targetPieceId||event.seekBloodshedAuthorization?.targetPieceId,
+      ...(cocoonScope&&event.type==='model_morphed'?{createdPieceId:event.createdPieceId}:{}),
+    }))) : [];
   const firebatActions=flamer?signed.flatMap(receipt=>receipt.events.flatMap(event=>{
     const type=event.type;
     const pieceId=type==='stimpack_resolved'?event.targetPieceId:event.pieceId;
@@ -965,10 +1035,17 @@ async function combatProgress(prior,head){
     return {revision:receipt.postStateRevision,pieceId:event.pieceId,active:event.active,effectiveSize:event.effectiveSize,
       sideKey:receipt.applyingSeatKey,resourceType:payment.resourceType,resourceCost:payment.resourceCost};
   })):[];
-  if(fullBudgetStandard&&terminal){
+  if(fullBudgetStandard&&terminal&&!cocoonScope){
     assert.ok(siegeSettlements?.completed.some(shot=>shot.batches.some(batch=>batch.mainTarget)
       &&siegeModeTransforms.findLast(mode=>mode.pieceId===shot.pieceId&&mode.revision<shot.attackRevision)?.active),
       'Full-budget Standard acceptance requires a settled Shock Cannon after a signed Siege Mode transformation');
+  }
+  if(cocoonScope&&terminal){
+    assert.ok(abilities.some(event=>event.type==='model_morphed'&&event.createdPieceId),
+      'Cocoon acceptance requires the signed Ravager morph');
+    if(prior.scale==='Standard')assert.ok(abilities.some(event=>event.type==='summoned_unit_deployed'
+      &&event.definitionId?.startsWith('unit:reaver/')),
+    'Standard Cocoon acceptance requires a signed Reaver summon');
   }
   const firebatSettlements=flamer?verifyWave4FirebatSettlements(signed,{requireComplete:terminal,rangedOnly:true}):null;
   return {scale:prior.scale,roomId:prior.roomId,checkpointRevision:checkpoint.postStateRevision,openingStateHash:prior.stateHash,
@@ -1056,7 +1133,7 @@ try{
         openingPrefix=await signedTransitions(id);
         assert.equal(openingPrefix.length,currentRoom.stateRevision);
         const openingActions=['resolve_mission_start_of_round','choose_first_actor','deploy','finish_activation','deploy'];
-        if(resumeOpening&&turretScope&&setup.scale==='Standard')openingActions.push('resolve_unit_lifecycle_ability');
+        if(resumeOpening&&(turretScope&&setup.scale==='Standard'||cocoonScope))openingActions.push('resolve_unit_lifecycle_ability');
         assert.ok(openingPrefix.length<=openingActions.length&&openingPrefix.every(row=>row.refereeSignature&&row.confirmationProofHash));
         if(receipt)assert.equal(openingPrefix[0]?.preStateHash??currentRoom.envelope.stateHash,receipt.stateHash);
         if(openingPrefix.length)assert.equal(openingPrefix.at(-1).postStateHash,currentRoom.envelope.stateHash);
@@ -1085,7 +1162,8 @@ try{
       console.log(JSON.stringify({scale:setup.scale,stage:'both_browser_seats_entered'}));
       const id=seats.player1.roomId;
       assert.ok(id&&id===seats.player2.roomId);
-      const units=setup.scale==='Skirmish'?{player1:'army_units:slayer__stalker_',player2:'army_units:firebat'}
+      const units=cocoonScope?{player1:setup.scale==='Skirmish'?'army_units:firebat':'army_units:reaver',player2:'army_units:roach'}
+        :setup.scale==='Skirmish'?{player1:'army_units:slayer__stalker_',player2:'army_units:firebat'}
         :stukovScope?{player1:talDarimScope?'army_units:slayer__stalker_':reaverScope?'army_units:zealot':'army_units:raven',player2:'army_units:stukov'}
         :{player1:siege?'army_units:siege_tank':'army_units:reaver',player2:'army_units:infested_marine'};
       const deployments=[];
@@ -1130,17 +1208,21 @@ try{
       }
       assert.deepEqual(deployments.map(row=>row.side).sort(),sides);
       const turretReceipt=openingPrefix[5];
-      const turretPlacement=turretScope&&setup.scale==='Standard'?(turretReceipt
+      const turretPlacement=turretScope&&!cocoonScope&&setup.scale==='Standard'?(turretReceipt
         ?inspectOpeningTurret(await current(id),turretReceipt,[turretReceipt.action.actionType])
         :await deployOpeningTurret(pages,seats,id)):null;
       if(turretPlacement&&!turretReceipt)actions.push(...turretPlacement.actions);
-      const fireWallPlacement=fireWallScope&&setup.scale==='Skirmish'?await placeOpeningFireWall(pages,seats,id):null;
+      const fireWallPlacement=fireWallScope&&setup.scale==='Skirmish'&&!cocoonScope?await placeOpeningFireWall(pages,seats,id):null;
       if(fireWallPlacement)actions.push(fireWallPlacement.actionType);
+      const cocoonMorph=cocoonScope?(openingPrefix[5]
+        ?inspectOpeningCocoonMorph((await current(id)).envelope.state,openingPrefix[5],pages.player2.viewportSize().width)
+        :await placeOpeningCocoonMorph(pages,seats,id)):null;
+      if(cocoonMorph&&!openingPrefix[5])actions.push('resolve_unit_lifecycle_ability');
       const final=await current(id);
       const lineupSource=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'lineup-source.json'),'utf8'));
       assert.equal(lineupSource.abilityScope,service.newRoomAbilityScope);
       const creepDisplacementSource=creepScope?final.envelope.state.officialBattlefieldDisplacementSourceBundle:null;
-      if(creepScope&&fullBudgetStandard){
+      if(creepScope&&fullBudgetStandard&&!cocoonScope){
         assert.equal(creepDisplacementSource.version,'1.1.0');
         assert.equal(final.envelope.state.officialBattlefieldAssetComponentProfile.componentEvidence.creep_tumor.baseDiameterMm,28);
       }
@@ -1170,20 +1252,20 @@ try{
           if(stukovScope){
             const definitions=Object.values(WAVE4_PVP_STUKOV_DEFINITIONS).flat();
             stukovNativeDefinitionsBound=definitions.filter(id=>bindings.sourceDefinitionIds.includes(id));
-            if(setup.scale==='Standard'){
+            if(setup.scale==='Standard'&&!cocoonScope){
               const expected=fullBudgetStandard?definitions.filter(id=>id!=='unit:infested_marine/wild-mutation-combat-phase@1'):definitions;
               assert.deepEqual(stukovNativeDefinitionsBound,expected);
             }
             assert.ok(state.officialRepeatedActivationIdentityPolicy);
           }
-          if(talDarimScope){
+          if(talDarimScope&&!cocoonScope){
             talDarimNativeDefinitionsBound=Object.values(WAVE4_PVP_TAL_DARIM_DEFINITIONS).flat();
             assert.ok(talDarimNativeDefinitionsBound.every(id=>bindings.sourceDefinitionIds.includes(id)));
             assert.ok(state.officialTalDarimThresholdPolicy&&state.officialSlayerDirectedActionsPolicy);
           }
-          if(reaverScope&&setup.scale==='Standard'){
+          if((reaverScope||cocoonScope)&&setup.scale==='Standard'){
             const reaver=state.pieces.find(piece=>piece.officialUnitRecordKey==='army_units:reaver');
-            assert.equal(reaver.isInReserves,true);
+            assert.equal(reaver.isInReserves,!cocoonScope);
             assert.deepEqual([...reaver.selectedUpgradeNames].sort(),['Phasing Scarab','Shuttle','Solarite Scarab']);
             reaverNativeDefinitionsBound=Object.values(WAVE4_PVP_REAVER_DEFINITIONS).flat();
             assert.ok(reaverNativeDefinitionsBound.every(definitionId=>bindings.sourceDefinitionIds.includes(definitionId)));
@@ -1194,17 +1276,18 @@ try{
         }
         if(setup.scale==='Skirmish'){
           const state=final.envelope.state;
-          const firebats=state.pieces.filter(row=>row.sideKey==='player2'&&row.officialUnitRecordKey==='army_units:firebat');
+          const firebatSide=cocoonScope?'player1':'player2';
+          const firebats=state.pieces.filter(row=>row.sideKey===firebatSide&&row.officialUnitRecordKey==='army_units:firebat');
           assert.equal(firebats.length,fireWallScope?1:2);
           assert.deepEqual(firebats.find(row=>row.isOnField).selectedUpgradeNames,
             fireWallScope?['Incinerator Gauntlets','Need A Light?']:['Need A Light?']);
           if(!fireWallScope)assert.deepEqual(firebats.find(row=>row.isInReserves).selectedUpgradeNames,[]);
-          assert.equal(state.armyCompositionUpgradeAuditsBySide.player2.armyResourceBudgetResult.mineralSpent,500);
+          assert.equal(state.armyCompositionUpgradeAuditsBySide[firebatSide].armyResourceBudgetResult.mineralSpent,500);
         }
       }
       const imported=final.envelope.state.pieces.find(row=>row.sideKey==='player2'
         &&row.officialUnitRecordKey==='army_units:goliath');
-      if(setup.scale==='Standard'){
+      if(setup.scale==='Standard'&&!cocoonScope){
         const {policy:conversion}=readOfficialFactionUnitConversionV1(imported);
         assert.equal(conversion.effectiveResourceType,'BM');
         assert.equal(conversion.cannotGainBurrowed,true);
@@ -1239,7 +1322,8 @@ try{
         ...(tacticsScope?{addedTacticsBindings:readWave4PvpBoundTactics(final.envelope.state)}:{}),
         ...(creepScope?{creepDisplacementSourceHash:creepDisplacementSource?.bundleHash??null}:{}),
         ...(fireWallScope?{fireWallRuntimeBound:true,...(fireWallPlacement?{fireWallPlacement}:{})}:{}),
-        ...(setup.scale==='Standard'?{stukovImportedGoliathConversion:true}:{}),
+        ...(cocoonMorph?{cocoonMorph,cocoonDefinitionIds:WAVE4_PVP_COCOON_DEFINITION_IDS}:{}),
+        ...(setup.scale==='Standard'&&!cocoonScope?{stukovImportedGoliathConversion:true}:{}),
         ...(fullBudgetStandard?{budgetBySide:readWave4FullStandardBudgetBySide(final.envelope.state)}:{}),
         ...(omittedScreenshots.length?{screenshotsOmittedForDiskSpace:omittedScreenshots}:{}),
         mapReentryVerified:true,fullMatchAdmission:false});

@@ -1,0 +1,121 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "directoryRef": "build/wave4-web/cocoon-v21-release-gffhYf",
+  "abilityScope": "scoped_native_abilities_v21",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "mineralBudget": 500,
+      "roomId": "product-wave4-pvp-5285c3c6-8ff3-4ee3-b8ae-e88beb068313",
+      "deployments": [
+        {
+          "side": "player1",
+          "recordKey": "army_units:firebat",
+          "modelCount": 4,
+          "viewportWidth": 1500
+        },
+        {
+          "side": "player2",
+          "recordKey": "army_units:roach",
+          "modelCount": 3,
+          "viewportWidth": 390
+        }
+      ],
+      "actions": [
+        "resolve_mission_start_of_round",
+        "choose_first_actor",
+        "deploy",
+        "finish_activation",
+        "deploy",
+        "resolve_unit_lifecycle_ability"
+      ],
+      "signedActions": 6,
+      "stateHash": "771242ef3e30bf1f207cadbe63f0eb8de08204eb4c8db8f911dac463c7bcd488",
+      "nativePreviewReadOnly": true,
+      "twoWebSeatsVerified": true,
+      "resumedSignedOpening": true,
+      "firebatFlamerRuntimeBound": true,
+      "firebatUpgradeVerified": true,
+      "siegeTemplateRuntimeBound": true,
+      "detonationRuntimeBound": true,
+      "turretNativeDefinitionsBound": [
+        "card:stukov_s_forces/hostile-incubation-any@1",
+        "unit:infested_missile_turret/detection-any-phase@1",
+        "unit:infested_missile_turret/source-of-creep-any-phase@1",
+        "unit:infested_missile_turret/structure-any-phase@1",
+        "unit:infested_missile_turret/firefly-missiles-assault-phase@1",
+        "unit:infested_missile_turret/infestation-any-phase@1",
+        "unit:infested_missile_turret/ocular-overwatch-assault-phase@1"
+      ],
+      "stukovNativeDefinitionsBound": [
+        "unit:stukov/commander-any-phase@1",
+        "unit:stukov/plague-warden-any-phase@1",
+        "unit:stukov/admiral-of-the-infested-movement-phase@1",
+        "unit:stukov/spread-infestation-movement-phase@1",
+        "unit:infested_trooper/spread-infestation-any-phase@1",
+        "unit:stukov/bio-kill-switch-assault-phase@1",
+        "unit:infested_marine/live-for-the-swarm-any-phase@1",
+        "unit:infested_trooper/live-for-the-swarm-any-phase@1",
+        "unit:infested_marine/plagued-munitions-assault-phase@1",
+        "unit:infested_trooper/plagued-munitions-assault-phase@1",
+        "unit:stukov/corrode-armor-assault-phase@1",
+        "unit:medic/restoration-any-phase@1",
+        "unit:infested_marine/burrow-ambush-movement-phase@1",
+        "unit:infested_trooper/burrow-ambush-movement-phase@1"
+      ],
+      "timingDefinitionsBound": [
+        "card:armory/vehicle-plating-any@2",
+        "card:engineering_bay/infantry-armor-any@2",
+        "card:evolution_chamber/carapace-any@2",
+        "card:forge/ground-armor-any@2",
+        "card:observer/gravitic-boosters-any@2",
+        "card:overseer/pneumatized-carapace-any@2",
+        "card:power_field/guardian-shell-any@2",
+        "card:robotics_facility/plasma-shields-any@2",
+        "card:twilight_council/veil-of-shadows-any@2",
+        "card:vanadium_plating/crystalline-alloy-any@2",
+        "card:zerg_swarm/brood-instinct-any@2"
+      ],
+      "addedTacticsBindings": [
+        "card:barracks__reactor_/go-go-go-any@1",
+        "card:barracks__reactor_/terran-charge-any@1"
+      ],
+      "creepDisplacementSourceHash": null,
+      "fireWallRuntimeBound": true,
+      "cocoonMorph": {
+        "definitionId": "card:cocoon/ravager-morph-any@1",
+        "revision": 6,
+        "sourceModelId": "player2-unit-1-model-1",
+        "createdPieceId": "morphed:player2:1:ravager:1",
+        "survivingRoachModels": 2,
+        "activationLockedRound": 1,
+        "sourceRemovalEnemyKillCredit": 0,
+        "viewportWidth": 390,
+        "nativeForm": {
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "sourceModelId",
+            "coordinate"
+          ],
+          "modelCount": 3
+        }
+      },
+      "cocoonDefinitionIds": [
+        "card:cocoon/ravager-morph-any@1",
+        "card:cocoon/spawn-larva-any@1"
+      ],
+      "mapReentryVerified": true,
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

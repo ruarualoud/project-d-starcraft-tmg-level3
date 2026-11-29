@@ -29,6 +29,8 @@ v21 沿用 v20 的数据清单。实际军表选用 Cocoon 时，房间以生命
 
 2000 分工厂对照使用 Reaver 对 Cocoon 的合规军表。选入 Cocoon 时逐字段保留五条旧生命周期路由与 Reaver／Scarab 的其他已接定义。移去 Cocoon 后，候选棋面和执行选项与 v20 一致。满额 2000 分 Web 房进一步由两席实际导入这两类阵容。默认切回 v19 后来宾仍读冻结 v21 清单，双方各花满 2000 矿。冷恢复保留 Cocoon、炮塔、Microfactory 和三种 Scarab 的七条生命周期绑定。[v21 标准规模组合回执](evidence/pvp-cocoon-composition-standard.public.json) · [满额 2000 分双席建房回执](evidence/pvp-cocoon-full-budget-standard-release-selection-web.public.json)
 
+v21 的 500 分原房部署 Firebat 和 Roach 后，390 px 手机席在第 6 签通过原生表单选定 Roach 模型及合法接触落点，完成 Ravager Morph。原编队剩两个 Roach，变形移除不给敌方击杀计分，Ravager 保留本轮激活锁。桌面和手机重进并验证同一签名重放。[500 分原房实签变形](evidence/pvp-engineering-web-cocoon-skirmish.public.json)
+
 两种规模通过 Web 工程大厅、四份军表导入、双边实际部署及双席重连。桌面 1500 px、手机 390 px，500 分分别部署 Slayer／Firebat，2000 分分别部署 Reaver／Infested Marine。两房各五个签名动作，Preview 不写入状态，两席读取同一状态哈希并可重新进入地图。2000 分示例实际花费 410／340 分，并满足 Wave3 未用预算失效政策。
 
 网页导入此前按同阵营匹配单位，会悄悄漏掉 Stukov 合法购买的 Goliath。导入与手动选择共享候选包的原生建军资格表。2000 分房验证 Goliath 的原正规记录保留，进入 Stukov 阵营后加 Infested 标签、单位技能 CP 转 BM、禁止获得 Burrowed。手机手动选兵录入并保存 Goliath，搜索 Raven 无可选项。[手动 Builder 回执](evidence/pvp-engineering-web-manual.public.json)

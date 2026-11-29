@@ -334,6 +334,13 @@
           "skirmishMineralSpentBySide": { "player1": 500, "player2": 500 },
           "skirmishRoom": "product-wave4-pvp-5285c3c6-8ff3-4ee3-b8ae-e88beb068313",
           "skirmishGuestPinnedBuilderAndColdRecoveryVerified": true,
+          "skirmishMorphOpening": {
+            "revision": 6,
+            "morphingSeatViewportWidth": 390,
+            "survivingRoachModels": 2,
+            "bothWebSeatsReplayVerified": true,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-cocoon-skirmish.public.json"
+          },
           "standardReaverLifecycleRoutesRetained": 5,
           "standardUnselectedStateAndOptionsMatchV20": true,
           "standardMineralSpentBySide": { "player1": 2000, "player2": 2000 },
