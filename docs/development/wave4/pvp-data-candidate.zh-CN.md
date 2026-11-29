@@ -31,6 +31,8 @@ v21 沿用 v20 的数据清单。实际军表选用 Cocoon 时，房间以生命
 
 v21 的 500 分原房部署 Firebat 和 Roach 后，390 px 手机席在第 6 签通过原生表单选定 Roach 模型及合法接触落点，完成 Ravager Morph。原编队剩两个 Roach，变形移除不给敌方击杀计分，Ravager 保留本轮激活锁。桌面和手机重进并验证同一签名重放。[500 分原房实签变形](evidence/pvp-engineering-web-cocoon-skirmish.public.json)
 
+满额 2000 分原房继续实签 Reaver 和 Roach 部署，手机席第 6 签支付并结清 Ravager Morph。该房另有一支从军表购买的预备 Ravager，结算按签名指定的生成单位身份核对其落位、原编队两名幸存者与本轮激活锁。两席恢复第 6 签并核对开局重放。[2000 分原房实签变形](evidence/pvp-engineering-web-cocoon-full-budget-standard.public.json)
+
 两种规模通过 Web 工程大厅、四份军表导入、双边实际部署及双席重连。桌面 1500 px、手机 390 px，500 分分别部署 Slayer／Firebat，2000 分分别部署 Reaver／Infested Marine。两房各五个签名动作，Preview 不写入状态，两席读取同一状态哈希并可重新进入地图。2000 分示例实际花费 410／340 分，并满足 Wave3 未用预算失效政策。
 
 网页导入此前按同阵营匹配单位，会悄悄漏掉 Stukov 合法购买的 Goliath。导入与手动选择共享候选包的原生建军资格表。2000 分房验证 Goliath 的原正规记录保留，进入 Stukov 阵营后加 Infested 标签、单位技能 CP 转 BM、禁止获得 Burrowed。手机手动选兵录入并保存 Goliath，搜索 Raven 无可选项。[手动 Builder 回执](evidence/pvp-engineering-web-manual.public.json)
