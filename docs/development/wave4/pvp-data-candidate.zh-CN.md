@@ -135,7 +135,9 @@ v19 满额 2000 分 Web 原房第二轮第 35 签由 Stukov 方支付 1 BM，进
 
 同一 v19 原房第三轮第 76 签先结算 Tal’darim Pylon 溅射。单模型覆盖投一颗攻击骰，无 Surge。第 79 签主批覆盖三个模型，投七颗攻击骰，固定 Surge 3。两批均未移除模型，整把武器结清一次。回执核对至第 85 签，逐批审计共十一发。[v19 两批实射](evidence/pvp-engineering-web-tactics-full-budget-siege-spillover-standard.public.json) · [逐批审计](evidence/pvp-siege-template-settlement-audit.public.json)
 
-远程盖板验收还逐颗核对签名骰序，按各骰阈值重算命中、护甲和闪避，并验 Precision 与 Tough 的转换。Shock Cannon 主批使用覆盖数 +4 与固定 Surge，溅射只使用实覆盖数，无 Surge。Fire it Up 远程盖板复用逐骰检查并保留自己的骰池规则。改动单颗阶段骰值而保留签名骰序的对照在两种武器的审计中均被拒绝。当前共复核 11 发 Shock Cannon 和 Firebat 十间房的 33 个结算批次，含 v19 500 分原房第 90／93 签的普通与 FT 两批。[Shock Cannon 签名审计](evidence/pvp-siege-template-settlement-audit.public.json) · [Firebat 签名审计](evidence/firebat-settlement-audit.public.json)
+远程盖板验收逐颗对照签名骰序，按各骰阈值重算命中、护甲和闪避，并核对 Precision 与 TOUGH 的转换。Shock Cannon 主批按覆盖数 +4 投攻击骰，固定 Surge 为实覆盖数。溅射按各批实覆盖数投骰，无 Surge。Fire it Up 复用逐骰检查并保留自己的骰池规则。两种武器的审计均拒绝改动单颗阶段骰值的对照。Firebat 十间房共复核 33 个批次，含 v19 500 分原房第 90／93 签的普通与 FT 两批。[Shock Cannon 签名审计](evidence/pvp-siege-template-settlement-audit.public.json) · [Firebat 签名审计](evidence/firebat-settlement-audit.public.json)
+
+v19 满额 2000 分房在第五轮第 168 签以 3–0 结束。独立服务恢复桌面和 390 px 手机两席，核对同一终态和四次 Shock Cannon、八个批次，新增签名 0。第四轮第 109 签的首个溅射命中动作封存盖板声明。防守席随后实签 Ground Armor 和 TOUGH，首批沿用已签骰值。两个溅射批各投 1 骰、无 Surge，主批覆盖 2 模型，投 6 骰、固定 Surge 2。第 116 签武器和声明各收尾一次。审计以原签名验证盖板声明的哈希，并拒绝更改封存的落点。[原房终局](evidence/pvp-engineering-web-tactics-full-budget-match-standard.public.json) · [独立双席重放](evidence/pvp-engineering-web-tactics-full-budget-terminal-replay-standard.public.json) · [逐批核对](evidence/pvp-siege-template-settlement-audit.public.json)
 
 v19 500 分原房在第五轮第 175 签按任务轮数以 0–0 结束。原服务与独立 Web 服务分别核对桌面、390 px 两席的终态和重放。两份回执逐字段一致，独立重放新增签名 0。回执保留四次火墙伤害、两次 Ground Armor 和第 93 签 Fire it Up 收尾。[v19 500 分终局](evidence/pvp-engineering-web-tactics-match-skirmish.public.json) · [独立双席冷重放](evidence/pvp-engineering-web-tactics-terminal-replay-skirmish.public.json)
 

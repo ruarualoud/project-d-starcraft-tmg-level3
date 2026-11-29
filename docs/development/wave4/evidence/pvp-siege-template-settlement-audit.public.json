@@ -1,6 +1,7 @@
 {
   "schema": "starcraft_tmg_wave4_siege_settlement_receipts_v1",
   "status": "verified_existing_scope_receipts",
+  "verifiedDistinctShots": 13,
   "results": [
     {
       "evidenceRef": "pvp-siege-template-printed-native.public.json",
@@ -690,7 +691,7 @@
       "signedActions": 49,
       "stateHash": "5ae14544ba88fd4b1f3490cf05fe75cdee80b1caf9824353d77599827c8ba57a",
       "webCheckpoint": true,
-      "attackerDestroyed": false,
+      "attackerDestroyed": true,
       "settlement": {
         "pieceId": "player2-unit-9",
         "attackRevision": 48,
@@ -733,7 +734,7 @@
       "signedActions": 85,
       "stateHash": "25ad020380ff3b9197e599b9a89e3e9dec0eb347992b5394cc56c424035458fd",
       "webCheckpoint": true,
-      "attackerDestroyed": false,
+      "attackerDestroyed": true,
       "settlement": {
         "pieceId": "player2-unit-9",
         "attackRevision": 76,
@@ -779,6 +780,91 @@
           }
         ],
         "completedRevision": 79
+      },
+      "unauthorizedSpilloverSurgeRejected": true,
+      "unauthorizedSpilloverLockedInRejected": true,
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-tactics-full-budget-match-standard.public.json",
+      "roomId": "product-wave4-pvp-029a7df3-2f78-4d49-839b-9a5be1a222fd",
+      "signedActions": 168,
+      "stateHash": "05c015767991cdb8d202cdf0fb759a45d5e43566b6237e3b4608fd7f5b2ac2b9",
+      "webTerminal": true,
+      "coldReplayRef": "pvp-engineering-web-tactics-full-budget-terminal-replay-standard.public.json",
+      "armourReaction": {
+        "declarationRevision": 108,
+        "hitRevision": 109,
+        "reactionRevision": 111,
+        "armourRevision": 112,
+        "toughRevision": 113,
+        "reactionDefinitionId": "card:forge/ground-armor-any@2",
+        "savedHitDiceReused": true,
+        "tamperedStagedDeclarationRejected": true
+      },
+      "completedShotsInRoom": 4,
+      "attackerDestroyed": true,
+      "settlement": {
+        "pieceId": "player2-unit-9",
+        "attackRevision": 109,
+        "primaryTargetUnitId": "player1-unit-8",
+        "primaryTargetModelId": "player1-unit-8-model-1",
+        "templateCenter": {
+          "xInches": 13.5,
+          "yInches": 23.36
+        },
+        "templateDeclarationHash": "936b3a0367ada000285538099d86e341a69847456232a4a7df681523c93c01b0",
+        "batchOrderUnitIds": [
+          "player1-unit-5",
+          "special:2:tal_darim_pylon:1",
+          "player1-unit-8"
+        ],
+        "batches": [
+          {
+            "revision": 114,
+            "targetId": "player1-unit-5",
+            "mainTarget": false,
+            "coveredModels": 1,
+            "attackDice": 1,
+            "armourDice": 1,
+            "surgeResults": [],
+            "bypassedArmourHits": 0,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "7ed847a585f7c3c00cda0825907a3f9330391b88a4643ebecd7b6eba0eb183ab"
+          },
+          {
+            "revision": 115,
+            "targetId": "special:2:tal_darim_pylon:1",
+            "mainTarget": false,
+            "coveredModels": 1,
+            "attackDice": 1,
+            "armourDice": 0,
+            "surgeResults": [],
+            "bypassedArmourHits": 0,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "8297f45624d5e5bf0baf0cdc4fc4b4ea776ac0b30cd9a37ac011c0df8819b07d"
+          },
+          {
+            "revision": 116,
+            "targetId": "player1-unit-8",
+            "mainTarget": true,
+            "coveredModels": 2,
+            "attackDice": 6,
+            "armourDice": 0,
+            "surgeResults": [
+              2
+            ],
+            "bypassedArmourHits": 2,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "3937c481b8acadfeb2ae29e88f8781a5a3991dcfd7c33b43cd1d39de89e262e2"
+          }
+        ],
+        "completedRevision": 116
       },
       "unauthorizedSpilloverSurgeRejected": true,
       "unauthorizedSpilloverLockedInRejected": true,

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { hashStarcraftTmgContract } from '../../packages/authoritative-engine/referee-crypto-v1.mjs';
 import { resolveOfficialArmourChoiceV1 } from '../../packages/rule-atoms/official-armour-choice-kernel-v1.mjs';
 
 const weaponName = 'Shock Cannon';
@@ -6,6 +7,19 @@ const weaponName = 'Shock Cannon';
 function sourceAction(action) {
   while (action.sourceAction) action = action.sourceAction;
   return action;
+}
+
+function shockCannonDeclaration(action) {
+  if (action.weaponName !== weaponName) return undefined;
+  if (action.actionType === 'blast_template_attack') return action;
+  if (action.actionType !== 'roll_ranged_attack_hit_pool' || action.delegateKind !== 'template'
+    || action.attackAction?.actionType !== 'blast_template_attack') return undefined;
+  assert.equal(action.attackActionHash, hashStarcraftTmgContract(action.attackAction),
+    'Shock Cannon hit stage must seal the signed template declaration');
+  assert.equal(action.pieceId, action.attackAction.pieceId);
+  assert.equal(action.weaponName, action.attackAction.weaponName);
+  assert.equal(action.sideKey, action.attackAction.sideKey);
+  return action.attackAction;
 }
 
 function succeeds(roll, threshold) {
@@ -76,13 +90,14 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
   for (const receipt of receipts) {
     const action = sourceAction(receipt.action);
     const revision = receipt.postStateRevision;
-    if (action.actionType === 'blast_template_attack' && action.weaponName === weaponName) {
+    const declaration = shockCannonDeclaration(action);
+    if (declaration) {
       assert.equal(shot, undefined, 'Shock Cannon must finish before another declaration');
-      const { primaryTargetUnitId, primaryTargetModelId, templateCenter, batchOrderUnitIds } = action.canonicalParameters;
+      const { primaryTargetUnitId, primaryTargetModelId, templateCenter, batchOrderUnitIds } = declaration.canonicalParameters;
       assert.ok(primaryTargetModelId && Number.isFinite(templateCenter.xInches) && Number.isFinite(templateCenter.yInches));
-      assert.ok(batchOrderUnitIds.includes(primaryTargetUnitId) && action.templateDeclarationHash);
-      shot = { pieceId: action.pieceId, attackRevision: revision, primaryTargetUnitId, primaryTargetModelId,
-        templateCenter, templateDeclarationHash: action.templateDeclarationHash, batchOrderUnitIds, batches: [] };
+      assert.ok(batchOrderUnitIds.includes(primaryTargetUnitId) && declaration.templateDeclarationHash);
+      shot = { pieceId: declaration.pieceId, attackRevision: revision, primaryTargetUnitId, primaryTargetModelId,
+        templateCenter, templateDeclarationHash: declaration.templateDeclarationHash, batchOrderUnitIds, batches: [] };
     }
     if (shot && action.actionType === 'choose_blast_template_casualties') {
       assert.ok(shot.pendingCasualty, 'Shock Cannon casualties require a pending batch');

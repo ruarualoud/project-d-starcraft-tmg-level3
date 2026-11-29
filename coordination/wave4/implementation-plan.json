@@ -243,8 +243,8 @@
         "competitiveMapAttackEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-competitive-native.public.json",
         "settlementAuditEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-settlement-audit.public.json",
         "settlementAuditRooms": 10,
-        "settlementAuditShots": 11,
-        "settlementAuditWebTerminals": 3,
+        "settlementAuditShots": 13,
+        "settlementAuditWebTerminals": 4,
         "settlementAuditSignedCasualtyBatches": 11,
         "signedStageDiceVerified": true,
         "detonationInV9WebScope": false,
@@ -1343,7 +1343,29 @@
               "mainAttackDice": 7,
               "mainFixedSurge": 3,
               "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-full-budget-siege-spillover-standard.public.json"
+            },
+            "stagedArmourShot": {
+              "declarationRevision": 108,
+              "hitRevision": 109,
+              "groundArmorRevision": 111,
+              "toughRevision": 113,
+              "batchRevisions": [114, 115, 116],
+              "attackDiceByBatch": [1, 1, 6],
+              "fixedSurgeByBatch": [[], [], [2]],
+              "savedHitDiceReused": true
             }
+          },
+          "terminal": {
+            "revision": 168,
+            "round": 5,
+            "scores": { "player1": 3, "player2": 0 },
+            "stateHash": "05c015767991cdb8d202cdf0fb759a45d5e43566b6237e3b4608fd7f5b2ac2b9",
+            "shockCannonShots": 4,
+            "shockCannonBatches": 8,
+            "bothSeatsTerminalReplay": true,
+            "newSignedActionsOnColdReplay": 0,
+            "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-full-budget-match-standard.public.json",
+            "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-full-budget-terminal-replay-standard.public.json"
           }
         },
         "tacticsSkirmishCombat": {
