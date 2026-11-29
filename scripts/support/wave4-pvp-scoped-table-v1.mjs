@@ -35,6 +35,8 @@ import {getOfficialReleaseBattlefieldAssetComponentProfileV2}
 import {OFFICIAL_COCOON_MORPH_DEFINITION_ID,OFFICIAL_COCOON_RESPAWN_DEFINITION_ID}
   from '../../packages/source-data/official-respawn-morph-data-bundle-v1.mjs';
 import {OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID} from '../../packages/source-data/official-summon-data-bundle-v1.mjs';
+import {OFFICIAL_ARTANIS_PHASE_PRISM_DEFINITION_ID,OFFICIAL_PHASE_PRISM_PLACEMENT_POLICY_V1}
+  from '../../packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs';
 
 export const WAVE4_VERIFIED_ABILITY_SCOPE='scoped_native_abilities_v2';
 export const WAVE4_DIRECTED_ABILITY_SCOPE='scoped_native_abilities_v3';
@@ -59,7 +61,9 @@ export const WAVE4_COCOON_ABILITY_SCOPE='scoped_native_abilities_v21';
 export const WAVE4_ROACHLING_ABILITY_SCOPE='scoped_native_abilities_v22';
 export const WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE='scoped_native_abilities_v23';
 export const WAVE4_PHASE_PASS_ABILITY_SCOPE='scoped_native_abilities_v24';
-export const hasWave4SlayerElevatedScope=scope=>scope===WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE||scope===WAVE4_PHASE_PASS_ABILITY_SCOPE;
+export const WAVE4_PHASE_PRISM_ABILITY_SCOPE='scoped_native_abilities_v25';
+export const hasWave4PhasePassScope=scope=>scope===WAVE4_PHASE_PASS_ABILITY_SCOPE||scope===WAVE4_PHASE_PRISM_ABILITY_SCOPE;
+export const hasWave4SlayerElevatedScope=scope=>scope===WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE||hasWave4PhasePassScope(scope);
 export const hasWave4RoachlingScope=scope=>scope===WAVE4_ROACHLING_ABILITY_SCOPE||hasWave4SlayerElevatedScope(scope);
 export const hasWave4CocoonScope=scope=>scope===WAVE4_COCOON_ABILITY_SCOPE||hasWave4RoachlingScope(scope);
 export const hasWave4CreepScope=scope=>scope===WAVE4_CREEP_ABILITY_SCOPE||hasWave4CocoonScope(scope);
@@ -81,6 +85,7 @@ export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,
   WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_CREEP_ABILITY_SCOPE,
   WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE,WAVE4_PHASE_PASS_ABILITY_SCOPE,
+  WAVE4_PHASE_PRISM_ABILITY_SCOPE,
 ].includes(scope);
 export const WAVE4_PVP_COCOON_DEFINITION_IDS=Object.freeze([
   OFFICIAL_COCOON_MORPH_DEFINITION_ID,OFFICIAL_COCOON_RESPAWN_DEFINITION_ID,
@@ -187,7 +192,7 @@ export function wave4SlayerElevatedTerrainPolicy(board){
 }
 
 export function wave4PhasePassHandoffBinding(scope){
-  return scope===WAVE4_PHASE_PASS_ABILITY_SCOPE?{officialPhasePassHandoff:OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1}:{};
+  return hasWave4PhasePassScope(scope)?{officialPhasePassHandoff:OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1}:{};
 }
 
 export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilityScope}){
@@ -210,6 +215,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const cocoon=hasWave4CocoonScope(abilityScope)&&ownsCard('cocoon');
   const roachling=hasWave4RoachlingScope(abilityScope)&&ownsUnit('corpser__roach_');
   const reaver=hasWave4ReaverScope(abilityScope)&&ownsUnit('reaver');
+  const phasePrism=abilityScope===WAVE4_PHASE_PRISM_ABILITY_SCOPE&&ownsUnit('artanis');
   const slayer=rosterBound?ownsUnit('slayer__stalker_'):skirmish;
   const talDarim=rosterBound&&candidates.some(candidate=>candidate.factionRecordKey==='tactical_cards:tal_darim');
   const pylon=talDarim&&hasWave4PylonAbilityScope(abilityScope);
@@ -256,6 +262,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     if(scarabScope)sets.reactionDefinitionIds.push('card:nerazim/might-of-the-nerazim-any@1');
   }
   if(cocoon)sets.unitLifecycleDefinitionIds.push(...WAVE4_PVP_COCOON_DEFINITION_IDS);
+  if(phasePrism)sets.unitLifecycleDefinitionIds.push(OFFICIAL_ARTANIS_PHASE_PRISM_DEFINITION_ID);
   if(roachling)sets.unitLifecycleDefinitionIds.push(OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID);
   if(pylon){
     sets.reactionDefinitionIds.push(WAVE4_PVP_PYLON_DEFINITIONS.overwatch);
@@ -346,6 +353,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     ...(directed&&slayer?{officialSlayerDirectedActionsPolicy:slayerPolicy}:{}),
     ...(slayerElevated?wave4SlayerElevatedTerrainPolicy(opening.board):{}),
     ...wave4PhasePassHandoffBinding(abilityScope),
+    ...(phasePrism?{officialPhasePrismPlacementPolicy:OFFICIAL_PHASE_PRISM_PLACEMENT_POLICY_V1}:{}),
     ...(hasWave4ReserveAuraScope(abilityScope)?{officialSpatialAuraScope:'battlefield_only_v1'}:{}),
     ...(detonation?{officialFaqReactionPolicy:structuredClone(OFFICIAL_FAQ_REACTION_POLICY_V13)}:{}),
     ...(scarabScope||roachling?{officialMissionSupplyProfile:createOfficialMissionSupplyProfileV2({
@@ -368,6 +376,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
         includeFireWallCloseRanks:true,includeFireWallRelocationSet:true,includeFireWallOverlap:true,
         includeFireWallSpecialUnitSet:true,...(scarabScope?{includeFireWallSummonSet:true}:{})}:{}),
       ...(cocoon?{includeFireWallMorphSet:true,includeFireWallRespawnSet:true}:{}),
+      ...(phasePrism?{includeFireWallPhasePrism:true}:{}),
       ...(roachling?{includeFireWallMultiModelSummon:true}:{}),
       ...(reaver?{includeReleaseBeaconLifecycle:true}:{}),
       ...(directed&&scarabScope?{includeScarabLinkedDefender:true}:{})},

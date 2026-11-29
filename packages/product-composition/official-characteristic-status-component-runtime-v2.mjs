@@ -172,7 +172,8 @@ import { createOfficialMeleeFamilySourceBundleV2, createOfficialMeleeModifierCom
 import { createOfficialSelectedRosterAbilityRuntimeV1, createOfficialSelectedRosterAbilitySourceBundleV1,
   TASSADAR_COMMANDER_DEFINITION_ID, ZAGARA_COMMANDER_DEFINITION_ID } from './official-selected-roster-ability-runtime-v1.mjs';
 import { createOfficialUnitLifecycleFamilySourceBundleV2, createOfficialUnitLifecycleFamilyAdapterV1,
-  createOfficialUnitLifecycleFamilyDefinitionBindingsV1, OFFICIAL_RAVEN_DEPLOY_AUTO_TURRET_DEFINITION_ID }
+  createOfficialUnitLifecycleFamilyDefinitionBindingsV1, OFFICIAL_RAVEN_DEPLOY_AUTO_TURRET_DEFINITION_ID,
+  OFFICIAL_PHASE_PRISM_PLACEMENT_POLICY_V1 }
   from './official-unit-lifecycle-family-adapter-v1.mjs';
 import { refreshOfficialReleaseRosterDerivedStateV2 } from './official-release-roster-state-v2.mjs';
 import { createOfficialShieldedLifecyclePolicyV1, hasOfficialShieldedLifecyclePolicyV1 }
@@ -231,6 +232,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   includeFireWallMultiModelSummon = false,
   includeFireWallSpecialUnitSet = false,
   includeFireWallMorphSet = false,
+  includeFireWallPhasePrism = false,
   includeFireWallWarpGateSet = false,
   includeFireWallRespawnSet = false,
   includeFireWallOverlap = false,
@@ -866,6 +868,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     || includeFireWallMultiModelSummon && (!includeFireWallMovement || !roachlingSummon)
     || includeFireWallSpecialUnitSet && (!includeFireWallMovement || !unitLifecycleBundle?.routes.some(route => route.effectKind === 'set_special_unit'))
     || includeFireWallMorphSet && (!includeFireWallMovement || !cocoonMorph)
+    || includeFireWallPhasePrism !== (spatialState?.officialPhasePrismPlacementPolicy === OFFICIAL_PHASE_PRISM_PLACEMENT_POLICY_V1)
+    || includeFireWallPhasePrism && (!includeFireWallMovement || !unitLifecycleBundle?.routes.some(route => route.effectKind === 'phase_prism_swap'))
     || includeFireWallRespawnSet && (!includeFireWallMovement || !unitLifecycleBundle?.routes.some(route => route.effectKind === 'respawn_models'))
     || includeFireWallAnchorForm && !includeFireWallRelocationSet
     || includeFireWallWarpGateSet && (!includeFireWallMovement
@@ -888,6 +892,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
         subject: unitLifecycleAdapter.singleModelSpecialSetSubject, commit: unitLifecycleAdapter.commitDeferredSpecialUnitSet,
       } } : {}), ...(includeFireWallMorphSet ? { morphSet: {
         subject: unitLifecycleAdapter.deferredMorphSubject, commit: unitLifecycleAdapter.commitDeferredMorph,
+      } } : {}), ...(includeFireWallPhasePrism ? { phasePrismSet: {
+        commit: unitLifecycleAdapter.commitDeferredPhasePrism,
       } } : {}) }) : null;
   const forceWallProfile = forceWall ? getOfficialReleaseBattlefieldAssetComponentProfileV2(context) : null;
   if (forceWall && (!forceWallProfile.componentEvidence.force_wall
@@ -1752,7 +1758,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   if(hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState)&&((targetReactions||rangedDeclaration)&&!hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)||overwatch&&!hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState)||(khassarAttacks.length||khassarCharge)&&!hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)))
     throw Error('BEFORE_CASUALTY_DELEGATED_ATTACK_OWNER_NOT_ADMITTED');
   if(terranChargePolicy&&(!terranChargeImpact||!hasOfficialImpactAllocationPolicyV13(spatialState)))throw Error('TERRAN_CHARGE_IMPACT_ALLOCATION_POLICY_REQUIRED');
-  const version = slayerElevatedDirections ? '3.282.0' : includeFireWallMultiModelSummon ? '3.281.0' : includeFireWallMorphSet ? '3.280.0' : fireWallCloseRanksDisplacement ? '3.279.0' : firebatMelee ? '3.278.0' : includeFirebatFlamerAttack ? '3.277.0' : firebatFlamerCoverage ? '3.276.0' : slayerCompoundTerrain ? '3.275.0' : slayerFormationTerrain ? '3.274.0' : includeFireWallSpecialUnitSet ? '3.273.0' : slayerTerrainDirections ? '3.272.0' : includeFireWallOverlap ? '3.271.0' : includeFireWallRespawnSet ? '3.270.0' : includeFireWallWarpGateSet || includeFireWallAnchorForm ? '3.269.0' : includeFireWallSummonSet ? '3.268.0' : includeFireWallRelocationSet ? '3.267.0' : includeFireWallCloseRanks ? '3.266.0' : includeFireWallDeployAndDisengage ? '3.265.0' : includeFireWallCharge ? '3.264.0' : slayerCertifiedDirections ? '3.263.0' : fireWallMovement ? '3.262.0' : fireWall ? '3.261.0' : slayerDirectedActions?'3.260.0':friendlySupplyLossReaction?.descriptor.seekBloodshedScope?'3.259.0':bloodshardBlink?'3.258.0':scarabDetonation?'3.257.0':shuttleBeacon?'3.256.0':proxyPylon?'3.255.0':siegeTriangulation?'3.254.0':reaverMicrofactory?'3.253.0':summonSource?.compilerScope===OFFICIAL_REAVER_SUMMON_SCOPE?'3.252.0':reaverLargeMovement?'3.251.0':terranChargePolicy?'3.250.0':terranChargeImpact?'3.249.0':sourceGrantedBurrow?'3.248.0':addedCardStatusReaction?'3.247.0':indicatorDetectionHiddenLoss?'3.246.0':wave4AddedActiveCards?'3.245.0':talDarimThresholds?'3.244.0':firebatStimpack?'3.243.0':hasOfficialConsumeBeforeCasualtyPolicyV1(spatialState)?'3.242.0':hasOfficialDirectRemovalBeforeCasualtyPolicyV1(spatialState)?'3.241.0':hasOfficialSourceOwnedArmourContextPolicyV1(spatialState)?'3.240.0':includeExternalBeaconEntryObservation?'3.239.0':hasOfficialStormPhotonBeforeCasualtyPolicyV1(spatialState)?'3.238.0':hasOfficialDelayedHitsBeforeCasualtyPolicyV1(spatialState)?'3.237.0':hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)?'3.236.0':hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)?'3.235.0':overwatch?.descriptor.runtimeVersion === '1.2.0' ? '3.234.0' : hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState) ? '3.233.0' : hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState) ? '3.232.0' : includeCorrodeRoundCleanup ? '3.231.0' : corrodeArmour ? '3.230.0' : infestationDamage ? '3.229.0' : hasOfficialExtendedBeforeCasualtyPolicyV1(spatialState) ? '3.228.0' : beforeCasualty ? '3.227.0' : plaguedMunitions ? '3.226.0' : repeatedActivationIdentity ? '3.225.0' : infantryPrecision ? '3.224.0' : stukovInfestation ? '3.223.0' : universalCarrier ? '3.222.0' : includeReleaseMoundAssaultOrder ? '3.221.0' : includeBilePhysicalPlacement && bile ? '3.220.0' : psionicRoundEnd?.scheduledEffects ? '3.219.0' : includeReleaseBileAssaultOrder ? '3.218.0' : releaseZergTargets ? '3.217.0' : includePsionicStormAssaultSameName ? '3.216.0'
+  const version = includeFireWallPhasePrism ? '3.283.0' : slayerElevatedDirections ? '3.282.0' : includeFireWallMultiModelSummon ? '3.281.0' : includeFireWallMorphSet ? '3.280.0' : fireWallCloseRanksDisplacement ? '3.279.0' : firebatMelee ? '3.278.0' : includeFirebatFlamerAttack ? '3.277.0' : firebatFlamerCoverage ? '3.276.0' : slayerCompoundTerrain ? '3.275.0' : slayerFormationTerrain ? '3.274.0' : includeFireWallSpecialUnitSet ? '3.273.0' : slayerTerrainDirections ? '3.272.0' : includeFireWallOverlap ? '3.271.0' : includeFireWallRespawnSet ? '3.270.0' : includeFireWallWarpGateSet || includeFireWallAnchorForm ? '3.269.0' : includeFireWallSummonSet ? '3.268.0' : includeFireWallRelocationSet ? '3.267.0' : includeFireWallCloseRanks ? '3.266.0' : includeFireWallDeployAndDisengage ? '3.265.0' : includeFireWallCharge ? '3.264.0' : slayerCertifiedDirections ? '3.263.0' : fireWallMovement ? '3.262.0' : fireWall ? '3.261.0' : slayerDirectedActions?'3.260.0':friendlySupplyLossReaction?.descriptor.seekBloodshedScope?'3.259.0':bloodshardBlink?'3.258.0':scarabDetonation?'3.257.0':shuttleBeacon?'3.256.0':proxyPylon?'3.255.0':siegeTriangulation?'3.254.0':reaverMicrofactory?'3.253.0':summonSource?.compilerScope===OFFICIAL_REAVER_SUMMON_SCOPE?'3.252.0':reaverLargeMovement?'3.251.0':terranChargePolicy?'3.250.0':terranChargeImpact?'3.249.0':sourceGrantedBurrow?'3.248.0':addedCardStatusReaction?'3.247.0':indicatorDetectionHiddenLoss?'3.246.0':wave4AddedActiveCards?'3.245.0':talDarimThresholds?'3.244.0':firebatStimpack?'3.243.0':hasOfficialConsumeBeforeCasualtyPolicyV1(spatialState)?'3.242.0':hasOfficialDirectRemovalBeforeCasualtyPolicyV1(spatialState)?'3.241.0':hasOfficialSourceOwnedArmourContextPolicyV1(spatialState)?'3.240.0':includeExternalBeaconEntryObservation?'3.239.0':hasOfficialStormPhotonBeforeCasualtyPolicyV1(spatialState)?'3.238.0':hasOfficialDelayedHitsBeforeCasualtyPolicyV1(spatialState)?'3.237.0':hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)?'3.236.0':hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)?'3.235.0':overwatch?.descriptor.runtimeVersion === '1.2.0' ? '3.234.0' : hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState) ? '3.233.0' : hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState) ? '3.232.0' : includeCorrodeRoundCleanup ? '3.231.0' : corrodeArmour ? '3.230.0' : infestationDamage ? '3.229.0' : hasOfficialExtendedBeforeCasualtyPolicyV1(spatialState) ? '3.228.0' : beforeCasualty ? '3.227.0' : plaguedMunitions ? '3.226.0' : repeatedActivationIdentity ? '3.225.0' : infantryPrecision ? '3.224.0' : stukovInfestation ? '3.223.0' : universalCarrier ? '3.222.0' : includeReleaseMoundAssaultOrder ? '3.221.0' : includeBilePhysicalPlacement && bile ? '3.220.0' : psionicRoundEnd?.scheduledEffects ? '3.219.0' : includeReleaseBileAssaultOrder ? '3.218.0' : releaseZergTargets ? '3.217.0' : includePsionicStormAssaultSameName ? '3.216.0'
     : includePsionicStormTokenCleanup ? '3.215.0'
     : includePsionicStormNamedOverlapChoices ? '3.214.0'
     : stormCast ? '3.213.0'
@@ -2745,6 +2751,9 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     if (domain.sourceRuntimeKind === 'unit_lifecycle') {
       const preview = unitLifecycleAdapter.preview(state, { domain: domain.sourceDomain, parameters });
       const canonical = preview.action.unitLifecyclePlan.canonicalParameters;
+      if (includeFireWallPhasePrism && domain.sourceDomain.effectKind === 'phase_prism_swap') {
+        return { canonicalParameters: canonical, action: wrapAction(state, preview.action, 'unit_lifecycle') };
+      }
       if (domain.sourceDomain.definitionId === OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID ||
         domain.sourceDomain.effectKind === 'summon_unit' && domain.sourceDomain.constraints?.summonPlacement) {
         return { canonicalParameters: { activeUnitId: canonical.activeUnitId,
@@ -3274,8 +3283,10 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     }
     if (action.sourceRuntimeKind === 'unit_lifecycle') {
       if (!unitLifecycleAdapter) throw Error('CHARACTERISTIC_UNIT_LIFECYCLE_CONSUMER_REQUIRED');
-      const result = router.dispatch({ operation: 'apply', adapterId: unitLifecycleAdapter.descriptor.adapterId,
-        state, request: { action: action.sourceAction, options } });
+      const result = includeFireWallPhasePrism && action.sourceAction.effectKind === 'phase_prism_swap'
+        ? unitLifecycleAdapter.applyPhasePrism(state, action.sourceAction, options)
+        : router.dispatch({ operation: 'apply', adapterId: unitLifecycleAdapter.descriptor.adapterId,
+          state, request: { action: action.sourceAction, options } });
       return { ...result, state: refreshOfficialReleaseRosterDerivedStateV2({ context, state: result.state }) };
     }
     if (action.sourceRuntimeKind === zergUniqueRuntimeKind) {
@@ -3424,7 +3435,9 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
         return resumeFireWallSet(result, state, parent, child, survivors, options);
       }
     }
-    const settled = includeFireWallMorphSet && original.sourceAction.effectKind === 'morph_model'
+    const settled = includeFireWallPhasePrism && original.sourceAction.effectKind === 'phase_prism_swap'
+      ? unitLifecycleAdapter.settleDeferredPhasePrism(state, original.sourceAction)
+      : includeFireWallMorphSet && original.sourceAction.effectKind === 'morph_model'
       ? unitLifecycleAdapter.settleDeferredMorph(state, original.sourceAction) : parent.generatedSetPieceId
       ? unitLifecycleAdapter.settleDeferredSpecialUnitSet(state, original.sourceAction)
       : unitLifecycleAdapter.settleDeferredSummon(state, original.sourceAction);

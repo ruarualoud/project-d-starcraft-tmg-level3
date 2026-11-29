@@ -85,6 +85,8 @@ v24 在新工程房冻结显式 Pass 移交。500／2000 分均完成桌面导�
 
 同一 v24 500 分原房继续六签开局。桌面与 390 px 手机分别部署两名 Slayer、四名 Firebat，并由 Firebat 席实付一张卡放火墙。满额 2000 分原房也继续六签，由桌面席部署两名 Slayer，390 px 手机席部署 Stukov 并设置 Infested Missile Turret。结构可用，Detection 和 Ocular Overwatch 仍受生成当轮限制。两房均通过双席恢复及开局重放。[500 分开局](evidence/pvp-engineering-web-explicit-phase-pass-skirmish.public.json) · [2000 分开局](evidence/pvp-engineering-web-explicit-phase-pass-full-budget-standard.public.json)
 
+v25 在军表实际购买 Artanis 时绑定 Phase Prism。单位生命周期适配器复用预备队提名、Supply 校验和 PLACE（0）接触摆放。火墙消费者只检查落点，自动命中消费者先结算仍在预备队的 Artanis。Artanis 存活则入场并让友军返回预备队，若入场前被消灭则友军留在原位。两种结果都结束 Artanis 的激活一次。三个原生场景冷重放通过，新增游戏原子 0。满额 2000 分建房在默认配置回到 v19 后通过两席冷恢复，专项浏览器操作继续验收。[原生原签](evidence/phase-prism-fire-wall-native.public.json) · [2000 分发布选择](evidence/pvp-phase-prism-full-budget-standard-release-selection-web.public.json)
+
 两间工程房已继续完成 Move、真实攻击与第二轮任务计分，进入第三轮。500 分 Slayer 的 Particle Disruptors 移除一个 Firebat 模型，Firebat 随后完成 Perdition Flamethrower 攻击。2000 分 Infested Marine 的 Infested C-14 Rifle 完成攻击结算。检查点分别在第 52 和 54 个签名动作，两房当时的比分均为 0–0。结算沿用各房首次开局时冻结的能力配置。
 
 两席在桌面和手机布局恢复各自身份。后续动作由浏览器测试经对应席位的 Web API 提交，每步走预览、显式确认、控制租约和签名结算。运行 `--combat-checkpoint` 可只读核对已签名攻击，运行 `--continue-match` 可从原签名进度推至终局。第三轮检查点保留用于复核。Firebat 的模板估算与正式几何继续待核。[双席实战检查点](evidence/pvp-engineering-web-combat.public.json)

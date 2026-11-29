@@ -69,7 +69,7 @@ function triggeredWalls(state, actor, plan, route, excludedTokenIds) {
 export function createOfficialFireWallMovementRuntimeV1(route, {
   includeCharge = false, includeDeployAndDisengage = false, includeCloseRanks = false, includeRelocationSet = false,
   summonSet = null, multiModelSummonSet = null, specialUnitSet = null, morphSet = null,
-  includeWarpGateSet = false, includeRespawnSet = false, overlapPolicy = null,
+  includeWarpGateSet = false, includeRespawnSet = false, phasePrismSet = null, overlapPolicy = null,
   includeCasualtyReactionContext = false,
 } = {}) {
   const spatialMotionTypes = includeDeployAndDisengage ? [...motionTypes, 'deploy', 'disengage'] : motionTypes;
@@ -79,7 +79,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
       ...(summonSet ? ['summon_single_model'] : []), ...(specialUnitSet ? ['set_special_unit'] : []),
       ...(multiModelSummonSet ? ['summon_formation'] : []),
       ...(morphSet ? ['morph_model'] : []), ...(includeWarpGateSet ? ['resolve_protoss_unique_ability'] : []),
-      ...(includeRespawnSet ? ['respawn_models'] : [])],
+      ...(includeRespawnSet ? ['respawn_models'] : []), ...(phasePrismSet ? ['phase_prism_swap'] : [])],
     damageBeforeMovement: true, endpointRangeMilliInches: route.endpointRangeMilliInches,
     ...(includeDeployAndDisengage ? { damageAgainstPendingReserveDeployment: true } : {}),
     ...(includeCharge ? { suppressChargeImpact: route.suppressChargeImpact } : {}),
@@ -91,6 +91,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     ...(specialUnitSet ? { specialSetInitialCostBeforeHits: true } : {}),
     ...(includeWarpGateSet ? { warpGateDeploymentBeforePlacement: true } : {}),
     ...(includeRespawnSet ? { respawnHitsAgainstExistingModels: true } : {}),
+    ...(phasePrismSet ? { phasePrismSwapAfterReserveDamage: true } : {}),
     ...(overlapPolicy ? { overlapPolicy, choiceAction: sourceChoiceAction } : {}) };
   const chargeMotion = (action, kind) => includeCharge && kind === 'melee' && action.actionType === 'resolve_charge';
   const closeRanksMotion = (action, kind) => includeCloseRanks && kind === 'melee'
@@ -110,6 +111,8 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     && action.unitLifecyclePlan?.canonicalParameters.summonResolution?.mutation.piecePatches[0]?.set.models.length > 1);
   const specialSetMotion = (action, kind) => specialUnitSet && kind === 'unit_lifecycle' && action.effectKind === 'set_special_unit';
   const morphMotion = (action, kind) => morphSet && kind === 'unit_lifecycle' && action.effectKind === 'morph_model';
+  const phasePrismMotion = (action, kind) => Boolean(phasePrismSet && kind === 'unit_lifecycle'
+    && action.effectKind === 'phase_prism_swap');
   const generatedIdentity = value => value.generatedSetPieceId ? { generatedSetPieceId: value.generatedSetPieceId }
     : value.summonedPieceId ? { summonedPieceId: value.summonedPieceId } : {};
   const generatedId = parent => parent.generatedSetPieceId ?? parent.summonedPieceId;
@@ -140,14 +143,15 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     const summoning = multiSummonMotion(action, kind) ? multiModelSummonSet : summonMotion(action, kind) ? summonSet : null;
     const creatingSpecial = specialSetMotion(action, kind);
     const morphing = morphMotion(action, kind);
+    const phasePrism = phasePrismMotion(action, kind);
     if (!(kind === 'spatial' && spatialMotionTypes.includes(action.actionType))
       && !chargeMotion(action, kind) && !closeRanksMotion(action, kind) && !setMotion(action, kind)
-      && !summoning && !creatingSpecial && !morphing) return null;
+      && !summoning && !creatingSpecial && !morphing && !phasePrism) return null;
     const subject = summoning ? summoning.subject(state, action) : creatingSpecial ? specialUnitSet.subject(state, action)
       : morphing ? morphSet.subject(state, action) : null;
     const geometry = warpGateMotion(action, kind)
       ? { ...action.protossUniquePlan.geometryPlan, pathIgnoredForPlaceEffects: true }
-      : respawnMotion(action, kind) ? { pathIgnoredForPlaceEffects: true,
+      : respawnMotion(action, kind) || phasePrism ? { pathIgnoredForPlaceEffects: true,
         finalModelPositions: action.unitLifecyclePlan.canonicalParameters.placementPlan.placements }
         : subject?.geometry || getOfficialDisplacementMovementGeometryV1(action);
     if (!geometry || (action.actionType === 'disengage' && geometry.removal?.leadingFailure)) return null;
@@ -178,9 +182,11 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     const respawning = respawnMotion(action.sourceAction, action.sourceRuntimeKind);
     const committedSet = setMotion(action.sourceAction, action.sourceRuntimeKind)
       ? commitSet(state, action.sourceAction) : null;
-    const priorLifecycle = committedGenerated || (respawning ? committedSet : null);
+    const committedPhasePrism = phasePrismMotion(action.sourceAction, action.sourceRuntimeKind)
+      ? phasePrismSet.commit(state, action.sourceAction) : null;
+    const priorLifecycle = committedGenerated || committedPhasePrism || (respawning ? committedSet : null);
     const next = priorLifecycle ? structuredClone(priorLifecycle.state) : committedSet?.state ?? structuredClone(state);
-    const initialEvents = committedGenerated?.events || committedSet?.events || [];
+    const initialEvents = priorLifecycle?.events || committedSet?.events || [];
     let events;
     if (threat.options) {
       const parent = seal({ round: Number(state.round), phase: state.phase, stage: 'choose',
@@ -225,6 +231,8 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
         : respawning ? { respawnPlanHash: unitLifecyclePlan.planHash, respawnDefinitionId: unitLifecyclePlan.definitionId }
         : morphMotion(action.sourceAction, action.sourceRuntimeKind)
           ? { morphPlanHash: unitLifecyclePlan.planHash, morphDefinitionId: unitLifecyclePlan.definitionId }
+        : phasePrismMotion(action.sourceAction, action.sourceRuntimeKind)
+          ? { phasePrismPlanHash: unitLifecyclePlan.planHash, phasePrismDefinitionId: unitLifecyclePlan.definitionId }
         : threat.generatedSetPieceId ? { specialSetPlanHash: unitLifecyclePlan.planHash, specialSetDefinitionId: unitLifecyclePlan.definitionId }
         : unitLifecyclePlan ? { summonPlanHash: unitLifecyclePlan.planHash, summonDefinitionId: unitLifecyclePlan.definitionId }
         : { spatialPlanHash: spatialPlan.spatialPlanHash }),
@@ -286,11 +294,12 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
         return { activeSideKey: hits.sideKey, activationId: resolveOfficialArmourRollActivationIdV1(state, target) };
       },
     } : {}),
-    ...(includeDeployAndDisengage || includeRelocationSet || includeWarpGateSet ? {
+    ...(includeDeployAndDisengage || includeRelocationSet || includeWarpGateSet || phasePrismSet ? {
       reserveTargetUnitIdFor(state, hits) {
         const parent = pending(state);
         return parent?.stage === 'damage' && parent.movementHash === hits.sourcePlanHash
-          && (parent.action.actionType === 'deploy' || setMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind))
+          && (parent.action.actionType === 'deploy' || setMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind)
+            || phasePrismMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind))
           ? parent.action.pieceId : undefined;
       },
     } : {}),
@@ -330,7 +339,9 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     if (parent?.stage !== 'damage' || !result.events.some(event =>
       event.type === 'automatic_hits_complete' && event.sourcePlanHash === parent.movementHash)) return result;
     const state = release(result.state);
-    if (generatedId(parent)) return resumeGenerated(result, state, parent);
+    if (generatedId(parent) || phasePrismMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind)) {
+      return resumeGenerated(result, state, parent);
+    }
     const actor = state.pieces.find(piece => piece.id === parent.action.pieceId);
     const setting = setMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind);
     const deploying = parent.action.actionType === 'deploy' || setting && actor.isInReserves;

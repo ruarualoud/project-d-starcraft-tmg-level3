@@ -25,7 +25,7 @@ import {
 import { deriveOfficialEngagementGraphV2, deriveOfficialModelSurfacePlacementV2 } from
   "../rule-atoms/official-engagement-graph-v2.mjs";
 import { resolveOfficialCurrentSupplyValueV1 } from "../rule-atoms/official-unit-card-supply-rules-kernel-v1.mjs";
-import { alternateOfficialPhaseActivationV1 } from "../rule-atoms/official-phase-activation-availability-v1.mjs";
+import { alternateOfficialPhaseActivationV1, listOfficialPhaseActivationUnitIdsV1 } from "../rule-atoms/official-phase-activation-availability-v1.mjs";
 import { projectOfficialMorphPrerequisitesV2, resolveOfficialMorphUnitV2, resolveOfficialRespawnModelsV1 } from
   "../rule-atoms/official-respawn-morph-rules-kernel-v1.mjs";
 import { verifyOfficialAbilityEffectIrCatalogueV1 } from
@@ -70,7 +70,7 @@ import { verifyOfficialCurrentProductAbilityDenominatorV1 } from
   "./official-current-product-ability-denominator-v1.mjs";
 import { resolveOfficialMatchLifecycleAbilityResourceCostV1, quoteOfficialSelectedUnitPsionicLinkV1 } from
   "./official-match-lifecycle-family-adapter-v1.mjs";
-import { assertOfficialSelectedRosterSpecialAbilityWindowV1, openOfficialSelectedRosterSpecialAbilityWindowV1 }
+import { assertOfficialSelectedRosterCoreActionWindowV1, assertOfficialSelectedRosterSpecialAbilityWindowV1, openOfficialSelectedRosterSpecialAbilityWindowV1 }
   from './official-selected-roster-ability-runtime-v1.mjs';
 
 export const OFFICIAL_UNIT_LIFECYCLE_FAMILY_ADAPTER_ID =
@@ -392,16 +392,19 @@ function isCurrentHoloSummonSource(row) {
 }
 export const OFFICIAL_DEFILER_TUNNEL_NETWORK_ID = 'card:defiler_mound/tunnel-network-any@1';
 const moundLifecycleScope = 'current_release_defiler_mound_shared_lifecycle_subset';
-const artanisPrismId = 'unit:artanis/phase-prism-movement-phase@1';
+export const OFFICIAL_ARTANIS_PHASE_PRISM_DEFINITION_ID = 'unit:artanis/phase-prism-movement-phase@1';
+export const OFFICIAL_PHASE_PRISM_PLACEMENT_POLICY_V1 = 'fire_wall_reserve_entry_v1';
+const artanisPrismId = OFFICIAL_ARTANIS_PHASE_PRISM_DEFINITION_ID;
 const artanisScope = 'current_release_artanis_phase_prism';
 const strategicRecallScope = 'current_release_strategic_recall_subset';
 const wave4HostileIncubationScope = 'current_release_wave4_hostile_incubation_shared_subset';
 const wave4CocoonLifecycleScope = 'current_release_wave4_cocoon_shared_subset';
 const wave4RoachlingLifecycleScope = 'current_release_wave4_roachling_shared_subset';
+const wave4PhasePrismLifecycleScope = 'current_release_wave4_phase_prism_shared_subset';
 const strategicRecallIds = ['card:nexus/strategic-recall-any@1','card:overcharged_nexus/strategic-recall-any@1'];
 const sharedLifecycleScopes = [OFFICIAL_REAVER_SUMMON_SCOPE, strategicRecallScope, artanisScope, moundLifecycleScope, novaLifecycleScope, raidersLifecycleScope, cocoonSharedLifecycleScope, omegaNetworkScope, roachlingLifecycleScope, massRecallLifecycleScope,
   swarmlingLifecycleScope, dropshipLifecycleScope, pylonLifecycleScope, vilelingLifecycleScope,
-  wave4HostileIncubationScope, wave4CocoonLifecycleScope, wave4RoachlingLifecycleScope];
+  wave4HostileIncubationScope, wave4CocoonLifecycleScope, wave4RoachlingLifecycleScope, wave4PhasePrismLifecycleScope];
 const massRecallId = 'card:daelaam/mass-recall-any@1';
 
 function isCurrentRoachlingSummonSource(row) {
@@ -421,6 +424,11 @@ function sharedLifecycleProfile(definitionIds) {
   const wave4CocoonIds = [...wave4HostileIncubationIds, OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID,
     cocoonMorphId, cocoonRespawnId];
   const wave4RoachlingIds = [...wave4CocoonIds, OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID];
+  const wave4PhasePrismIds = [...wave4RoachlingIds, artanisPrismId];
+  if (definitionIds.includes(artanisPrismId) && definitionIds.includes(OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID)
+    && definitionIds.every(id => wave4PhasePrismIds.includes(id))) {
+    return { scope: wave4PhasePrismLifecycleScope, version: '2.30.0', limit: wave4PhasePrismIds.length };
+  }
   if (definitionIds.includes(OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID)
     && definitionIds.includes(OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID)
     && definitionIds.every(id => wave4RoachlingIds.includes(id))) {
@@ -522,7 +530,7 @@ function isSharedLifecycleSource(row, scope) {
   if (OFFICIAL_REAVER_SUMMON_IDS.includes(row?.definitionId)) return Boolean(readOfficialReaverSummonSpecV1(row));
   if (row?.definitionId===OFFICIAL_PROXY_PYLON_DEFINITION_ID) return Boolean(createOfficialSpawnRoundAbilityLockPolicyV1(row));
   if (row?.definitionId===OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID) {
-    return [wave4HostileIncubationScope, wave4CocoonLifecycleScope, wave4RoachlingLifecycleScope].includes(scope)
+    return [wave4HostileIncubationScope, wave4CocoonLifecycleScope, wave4RoachlingLifecycleScope, wave4PhasePrismLifecycleScope].includes(scope)
       && Boolean(createOfficialSpawnRoundAbilityLockPolicyV1(row));
   }
   if (isOfficialReaverMicrofactorySourceV1(row)) return true;
@@ -996,6 +1004,11 @@ function namedActiveUsedThisRound(state, route, pieceId) {
       && normalized(priorRoute.abilityName) === name;
   });
 }
+function usesPhasePrismPlacementPolicy(state, route) {
+  return route.definitionId === artanisPrismId
+    && state.officialPhasePrismPlacementPolicy === OFFICIAL_PHASE_PRISM_PLACEMENT_POLICY_V1;
+}
+
 function available(state, route, instance, actor, bundle, isEngaged) {
   if (route.sourceKind === 'unit_feature' && !allowsOfficialSpawnRoundSpecialAbilityV1(state, actor, route.abilityName)) {
     fail('UNIT_LIFECYCLE_SPAWN_ROUND_ABILITY_LOCKED');
@@ -1008,7 +1021,15 @@ function available(state, route, instance, actor, bundle, isEngaged) {
     fail("UNIT_LIFECYCLE_SOURCE_CARD_NOT_READY", instance.sourceInstanceId);
   }
   if (bundle?.schema === 'starcraft_tmg_official_unit_lifecycle_family_source_bundle_v2') {
-    assertOfficialSelectedRosterSpecialAbilityWindowV1(state, instance.sideKey, actor.id, state.phase);
+    if (usesPhasePrismPlacementPolicy(state, route)) {
+      if (!reservePiece(actor) || !listOfficialPhaseActivationUnitIdsV1(state, instance.sideKey, state.phase).includes(actor.id)
+        || !projectOfficialDeploymentSupplyV1(state, instance.sideKey, actor.id).poolRequirementSatisfied) {
+        fail('UNIT_LIFECYCLE_PHASE_PRISM_DEPLOY_UNAVAILABLE', actor.id);
+      }
+      assertOfficialSelectedRosterCoreActionWindowV1(state, instance.sideKey, actor.id, state.phase);
+    } else {
+      assertOfficialSelectedRosterSpecialAbilityWindowV1(state, instance.sideKey, actor.id, state.phase);
+    }
     const initiative = state.phaseFirstActorByRound?.[`${state.round}:${state.phase}`];
     if (!initiative || initiative.round !== Number(state.round) || initiative.phase !== state.phase
       || !SIDE_KEYS.has(initiative.chosenFirstActorSideKey)) fail('UNIT_LIFECYCLE_PHASE_INITIATIVE_UNRESOLVED');
@@ -1125,6 +1146,24 @@ function requiredParameters(route) {
   }
   return required;
 }
+function phasePrismPlacementFields(state, actor, targets) {
+  const candidates = state.pieces.filter(piece => targets.includes(piece.id)).flatMap(liveModels);
+  const modelIds = liveModels(actor).map(model => model.id);
+  const model = { type: 'string', enum: modelIds };
+  return {
+    targetContactModelId: { type: 'string', enum: candidates.map(candidate => candidate.id), title: '接触的目标模型' },
+    placementPlan: { type: 'object', title: '放置模型', required: ['leadingModelId', 'placements'], properties: {
+      leadingModelId: model,
+      placements: { type: 'array', minItems: modelIds.length, maxItems: modelIds.length, items: {
+        type: 'object', required: ['modelId', 'xMilliInches', 'yMilliInches'], properties: {
+          modelId: model, xMilliInches: { type: 'integer' }, yMilliInches: { type: 'integer' },
+          rotationDegrees: { type: 'number' },
+        },
+      } },
+    } },
+  };
+}
+
 function domainFor(state, route, instance, actor, context) {
   return seal({
     schemaVersion: "starcraft_tmg_official_parameter_domain_v1",
@@ -1153,6 +1192,7 @@ function domainFor(state, route, instance, actor, context) {
         route.effectKind) ? { type: "world_point_milli_inches" } : null,
       placementPlan: route.completeSummonPlacement || ["phase_prism_swap", "summon_roachling", "respawn_models"].includes(
         route.effectKind) ? { type: "complete_model_placement_plan" } : null,
+      ...(usesPhasePrismPlacementPolicy(state, route) ? phasePrismPlacementFields(state, actor, context.targets) : {}),
       ...(context.summon ? { parentContactModelId: { enum: context.summon.parentContactModelIds } } : {}),
     },
     constraints: {
@@ -1913,7 +1953,8 @@ function preview(bundle, state, request = {}) {
   if (bundle.schema === 'starcraft_tmg_official_unit_lifecycle_family_source_bundle_v2') {
     const parameters = request.parameters || {};
     const route = bundle.routes.find(row => row.definitionId === request.domain?.definitionId);
-    const semanticKeys = route?.completeSummonPlacement ? requiredParameters(route) : ['activeUnitId', 'paymentCardInstanceIds',
+    const semanticKeys = route && (route.completeSummonPlacement || usesPhasePrismPlacementPolicy(state, route))
+      ? requiredParameters(route) : ['activeUnitId', 'paymentCardInstanceIds',
       ...(request.domain?.effectKind === 'respawn_models' ? ['placementPlan']
         : request.domain?.effectKind === 'morph_model' ? ['sourceModelId', 'coordinate'] : ['coordinate'])];
     if (!object(parameters) || Object.keys(parameters).some((key) => !semanticKeys.includes(key))) {
@@ -2108,8 +2149,22 @@ function applyPrimary(state, route, action, events) {
     returnToReserves(state, actor, route.abilityName, events);
   } else if (route.effectKind === "phase_prism_swap") {
     const target = state.pieces.find((entry) => entry.id === parameters.targetUnitId);
-    returnToReserves(state, target, "Phase Prism", events);
-    const placed = addPlacedPiece(state, actor, parameters.placementPlan, {}, events);
+    let placed;
+    if (usesPhasePrismPlacementPolicy(state, route)) {
+      placed = addPlacedPiece(state, actor, parameters.placementPlan, {
+        anchorPieceId: target.id, anchorContactModelId: parameters.targetContactModelId,
+      }, events);
+      returnToReserves(state, target, route.abilityName, events);
+      const manifest = state.reserveManifestBySide?.[actor.sideKey];
+      const arriving = manifest?.find(row => row.pieceId === actor.id);
+      const leaving = manifest?.find(row => row.pieceId === target.id);
+      if (arriving) arriving.deploymentStatus = 'deployed';
+      if (leaving) leaving.deploymentStatus = 'in_reserves';
+      if (state.officialRoundSupplyState) state.officialRoundSupplyState = refreshOfficialRoundSupplyOccupancyV1({ state });
+    } else {
+      returnToReserves(state, target, "Phase Prism", events);
+      placed = addPlacedPiece(state, actor, parameters.placementPlan, {}, events);
+    }
     placed.activatedPhases[state.phase] = true;
   } else if (route.effectKind === "mass_recall") {
     const coordinate = validateMassRecallPoint(state, parameters.coordinate);
@@ -2225,6 +2280,11 @@ function apply(bundle, stateInput, request = {}, deferredEffect) {
     action.unitLifecyclePlan.canonicalParameters);
   if (!isDeepStrictEqual(expected.action, action)) fail("UNIT_LIFECYCLE_ACTION_STALE");
   const route = bundle.routes.find((entry) => entry.definitionId === action.definitionId);
+  const deferredPhasePrism = deferredEffect === 'phase_prism';
+  const directPhasePrism = deferredEffect === 'phase_prism_direct';
+  if ((deferredPhasePrism || directPhasePrism) && (route?.definitionId !== artanisPrismId || route.effectKind !== 'phase_prism_swap')) {
+    fail('UNIT_LIFECYCLE_COMMITTED_PHASE_PRISM_INVALID');
+  }
   const state = clone(stateInput); const events = [];
   pay(state, route, action.unitLifecyclePlan, events);
   if (deferredEffect === 'summon' || deferredEffect === 'multi_model_summon') {
@@ -2238,12 +2298,16 @@ function apply(bundle, stateInput, request = {}, deferredEffect) {
   } else if (deferredEffect === 'respawn') {
     if (route?.effectKind !== 'respawn_models') fail('UNIT_LIFECYCLE_COMMITTED_RESPAWN_INVALID');
     events.push(action.unitLifecyclePlan.canonicalParameters.triggerEvent);
-  } else if (route && ACTIVE_EFFECTS.has(route.effectKind)) applyPrimary(state, route, action, events);
-  else applyConsumer(state, action, events);
+  } else if (!deferredPhasePrism) {
+    if (route && ACTIVE_EFFECTS.has(route.effectKind)) applyPrimary(state, route, action, events);
+    else applyConsumer(state, action, events);
+  }
   if (bundle.schema === 'starcraft_tmg_official_unit_lifecycle_family_source_bundle_v2') {
     const actor = state.pieces.find(row => row.id === action.pieceId);
     const omegaReturn = supportsScopedOmegaNetwork(bundle) && action.effectKind === 'omega_network_return';
-    if (omegaReturn || (['morph_model', 'return_active_ground_to_reserves'].includes(route?.effectKind) && !activePiece(actor))) {
+    if (directPhasePrism) {
+      finishPhasePrismActivation(state, actor, action, events);
+    } else if (omegaReturn || (['morph_model', 'return_active_ground_to_reserves'].includes(route?.effectKind) && !activePiece(actor))) {
       if (omegaReturn || isCurrentDropshipReturn(bundle, route) || isFormalTunnelReturn(state, route)) {
         const reserve = state.reserveManifestBySide?.[action.sideKey]?.find(row => row.pieceId === actor.id);
         if (reserve) reserve.deploymentStatus = 'in_reserves';
@@ -2332,6 +2396,31 @@ function committedUse(state, action) {
     && row.sourceInstanceId === plan.sourceInstanceId && row.definitionId === action.definitionId
     && row.pieceId === action.pieceId && row.sideKey === action.sideKey && row.phase === state.phase
     && row.round === Number(state.round));
+}
+function finishPhasePrismActivation(state, actor, action, events) {
+  actor.activatedPhases[state.phase] = true;
+  actor.officialAbilityEffects = (actor.officialAbilityEffects || []).filter(row => row.expiresAt !== 'activation_end');
+  if (state.selectedRosterActivationWindow?.pieceId === actor.id) delete state.selectedRosterActivationWindow;
+  alternateOfficialPhaseActivationV1(state, action.sideKey, state.phase);
+  events.push({ type: 'unit_activation_finished', sideKey: actor.sideKey, pieceId: actor.id, phase: state.phase,
+    reason: 'phase_prism', trainingTruth: false });
+}
+function settleDeferredPhasePrism(bundle, stateInput, action) {
+  const state = clone(stateInput);
+  const route = bundle.routes.find(row => row.definitionId === action.definitionId);
+  const actor = state.pieces.find(row => row.id === action.pieceId);
+  if (!committedUse(state, action) || route?.definitionId !== artanisPrismId || route.effectKind !== 'phase_prism_swap'
+    || route.routeHash !== action.unitLifecyclePlan.sourceRouteHash || actor?.sideKey !== action.sideKey || actor.isOnField
+    || (!actor.isDestroyed && !reservePiece(actor))) fail('UNIT_LIFECYCLE_COMMITTED_PHASE_PRISM_INVALID');
+  const events = [];
+  if (actor.isDestroyed) {
+    events.push({ type: 'phase_prism_cancelled_before_placement', pieceId: actor.id,
+      targetPieceId: action.unitLifecyclePlan.canonicalParameters.targetUnitId, trainingTruth: false });
+  } else {
+    applyPrimary(state, route, action, events);
+  }
+  finishPhasePrismActivation(state, state.pieces.find(row => row.id === actor.id), action, events);
+  return { ok: true, state, action, events };
 }
 function settleDeferredMorph(bundle, stateInput, action) {
   const state = clone(stateInput);
@@ -2606,6 +2695,9 @@ export function createOfficialUnitLifecycleFamilyAdapterV1(bundle) {
     legalSpace: (state, options = {}) => enumerate(bundle, state, options),
     preview: (state, request = {}) => preview(bundle, state, request),
     apply: (state, request = {}) => apply(bundle, state, request),
+    applyPhasePrism: (state, action, options) => apply(bundle, state, { action, options }, 'phase_prism_direct'),
+    commitDeferredPhasePrism: (state, action, options) => apply(bundle, state, { action, options }, 'phase_prism'),
+    settleDeferredPhasePrism: (state, action) => settleDeferredPhasePrism(bundle, state, action),
     singleModelSummonSubject: (state, action) => deferredSummonSubject(bundle, state, action, false),
     multiModelSummonSubject: (state, action) => deferredSummonSubject(bundle, state, action, true),
     commitDeferredSummon: (state, action, options) => apply(bundle, state, { action, options }, 'summon'),

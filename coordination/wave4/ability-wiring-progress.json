@@ -433,6 +433,19 @@
         "docs/development/wave4/evidence/pvp-explicit-phase-pass-standard-release-selection-web.public.json"
       ]
     },
+    "phasePrism": {
+      "definitionId": "unit:artanis/phase-prism-movement-phase@1",
+      "abilityScope": "scoped_native_abilities_v25",
+      "consumers": [
+        "official-unit-lifecycle-family-adapter-v1",
+        "official-fire-wall-movement-v1",
+        "official-automatic-hits-runtime-v1"
+      ],
+      "newGameAtoms": 0,
+      "fullBudgetStandardReleaseSelectionEvidenceRef": "docs/development/wave4/evidence/pvp-phase-prism-full-budget-standard-release-selection-web.public.json",
+      "nativeEvidenceRef": "docs/development/wave4/evidence/phase-prism-fire-wall-native.public.json",
+      "fullMatchAdmission": false
+    },
     "latestEngineeringMediaEvidence": {
       "abilityScope": "scoped_native_abilities_v23",
       "builderMediaBindings": 21,
@@ -6254,7 +6267,7 @@
         "docs/development/wave4/evidence/pvp-engineering-web-slayer-elevated-fire-wall-replan-skirmish.public.json"
       ],
       "remaining": [
-        "phase_prism_swap_and_round_end_token_leader_set_hosts_not_yet_verified_in_wave4_fire_wall_rooms"
+        "wave4_fire_wall_phase_prism_browser_action_and_round_end_token_leader_set_hosts_still_pending"
       ],
       "allConsumersVerified": false,
       "fullAtomAdmission": false,
