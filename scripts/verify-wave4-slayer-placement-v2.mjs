@@ -8,7 +8,7 @@ import { bindWave4TurretRoom } from './support/wave4-turret-room-v1.mjs';
 import { declareWave3EngineeringCoherencyV1 } from './support/wave3-room-boundary-fixture-v1.mjs';
 import { createOfficialReleaseRosterStateV2 } from '../packages/product-composition/official-release-roster-state-v2.mjs';
 import { OFFICIAL_BLOODSHARD_BLINK_ID, OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY, OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY,
-  projectOfficialBloodshardBlinkRateV1 }
+  OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY, projectOfficialBloodshardBlinkRateV1 }
   from '../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import { createOfficialModelBaseFootprintV1 } from '../packages/rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
 import { measureOfficialRoundFormationBoundV1 } from '../packages/rule-atoms/official-round-formation-bound-v1.mjs';
@@ -27,7 +27,10 @@ const side=(sideKey,faction,cards,id,key,compositionKind)=>({sideKey,scaleId:'St
   factionRecordKey:'tactical_cards:'+faction,tacticalCardRecordKeys:cards.map(card=>'tactical_cards:'+card),
   units:[{unitInstanceId:id,recordKey:'army_units:'+key,compositionKind,upgrades:[]}]});
 const rows=[];
-const certified=process.argv.includes('--certified-directions');
+const terrainDirections=process.argv.includes('--terrain-directions');
+const certified=terrainDirections||process.argv.includes('--certified-directions');
+const policy=terrainDirections?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
+  :certified?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
 const cases=[{definitionId:blink,caseName:'blink'},{definitionId:phase,caseName:'warp-prism'}];
 if(certified)cases.push({definitionId:blink,caseName:'blink-constrained',constrained:true});
 const only=process.argv.find(arg=>arg.startsWith('--case='))?.slice(7);
@@ -49,7 +52,7 @@ for(const {definitionId,caseName,constrained} of selected){
   const state={...roster,board:structuredClone(base.board),engagementScale:base.engagementScale,
     armyBuildingEngagementScale:base.armyBuildingEngagementScale,officialModelGapTransitPolicy:base.officialModelGapTransitPolicy,
     officialMissionRuntimeDescriptor:base.officialMissionRuntimeDescriptor,supplyLossLedger:base.supplyLossLedger,
-    officialSlayerDirectedActionsPolicy:certified?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY,
+    officialSlayerDirectedActionsPolicy:policy,
     round:1,phase:'movement',stage:'activation_phases',activeSideKey:'player1',firstPlayerSideKey:'player1',
     phaseFirstActorByRound:{'1:movement':{round:1,phase:'movement',chosenFirstActorSideKey:'player1'}},log:[]};
   for(const piece of state.pieces){
@@ -146,7 +149,7 @@ for(const {definitionId,caseName,constrained} of selected){
     console.log(JSON.stringify(rows.at(-1)));
   }finally{cold.close();}
 }
-const version=certified?'v3':'v2';
+const version=terrainDirections?'v4':certified?'v3':'v2';
 await atomicWrite(only?path.join(directory,'result.public.json')
   :path.join(root,'docs/development/wave4/evidence/slayer-placement-'+version+'.public.json'),JSON.stringify({
   schema:'starcraft_tmg_wave4_slayer_placement_'+version,status:'passed_scoped',results:rows,fullMatchAdmission:false,modelCalls:0,

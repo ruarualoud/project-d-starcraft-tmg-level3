@@ -17,8 +17,10 @@ const inputs=await loadWave4ReaverInputs(root,{includeScarabGeometry:true,includ
 const {state:base}=createWave4TurretRoundScene(inputs);
 const directory=await fs.mkdtemp(path.join(root,'build/wave4-web/reaver/scarab-detonation-'));
 const only=process.argv.find(arg=>arg.startsWith('--case='))?.slice(7);
-const linkedParent=process.argv.includes('--linked-parent');
-if(linkedParent)assert.equal(only,'phasing_scarab-proximity-detonation');
+const linkedTriggerPair=process.argv.includes('--linked-trigger-pair');
+const linkedParent=linkedTriggerPair||process.argv.includes('--linked-parent');
+if(linkedTriggerPair)assert.equal(only,undefined);
+else if(linkedParent)assert.equal(only,'phasing_scarab-proximity-detonation');
 const variants=[
   {unit:'scarab',weapon:'Scarab Detonation',dice:12},
   {unit:'solarite_scarab',weapon:'Solarite Blast',dice:5,instant:true},
@@ -34,19 +36,20 @@ const results=[];
 for(const spec of cases){
   const id=spec.unit+'-'+spec.trigger+(spec.outOfRange?'-out-of-range':spec.failedCharge?'-failed':'');
   if(only&&id!==only)continue;
+  if(linkedTriggerPair&&!['phasing_scarab-proximity-detonation','solarite_scarab-explosive-charge'].includes(id))continue;
   const charge=spec.trigger==='explosive-charge';
   const triggerExpected=!spec.outOfRange&&!spec.failedCharge;
   const firstSide=charge?'player1':'player2';
   const recordKey='army_units:'+spec.unit;
   const definitionId='unit:'+spec.unit+'/'+spec.trigger+'-assault-phase@1';
   const weaponId='unit:'+spec.unit+'/'+spec.weapon.toLowerCase().replaceAll(' ','-')+'-combat-phase@1';
-  const summonId='unit:reaver/phasing-scarab-movement-phase@1';
+  const summonId='unit:reaver/'+spec.unit.replaceAll('_','-')+'-movement-phase@1';
   const summonIds=linkedParent?[summonId,'unit:reaver/limited-artificial-intelligence-any-phase@1']:[];
   const ids=[definitionId,weaponId,...summonIds], scope=createOfficialReleaseRosterStateV2({context:inputs.context,
     sourceDefinitionIds:ids,characteristicDefinitionIds:[definitionId],meleeWeaponDefinitionIds:[weaponId],
     additionalGeneratedUnitRecordKeys:[recordKey],includeAbilitySourcePhases:true,includeMelee:true,canonicalResourceTypes:true,
     ...(linkedParent?{unitLifecycleDefinitionIds:[summonId]}:{}),
-    candidatesBySide:{player1:roster('player1','nerazim','gateway','reaver','reaver',linkedParent?[{upgradeName:'Phasing Scarab'}]:[]),
+    candidatesBySide:{player1:roster('player1','nerazim','gateway','reaver','reaver',linkedParent?[{upgradeName:spec.unit==='phasing_scarab'?'Phasing Scarab':'Solarite Scarab'}]:[]),
       player2:roster('player2','terran_armed_forces','armory','enemy','marauder')}});
   let state={...scope.state,board:structuredClone(base.board),engagementScale:base.engagementScale,
     armyBuildingEngagementScale:base.armyBuildingEngagementScale,officialModelGapTransitPolicy:base.officialModelGapTransitPolicy,
@@ -70,8 +73,8 @@ for(const spec of cases){
   }
   state=refreshOfficialReleaseRosterDerivedStateV2({context:inputs.context,state});
   declareWave3EngineeringCoherencyV1(state,{planIdPrefix:'wave4-scarab-'+id});
-  if(!charge)state.selectedRosterActivationWindow={schema:'starcraft_tmg_selected_roster_activation_window_v1',
-    round:1,phase:'assault',sideKey:'player2',pieceId:'enemy',stage:'after_action',trainingTruth:false};
+  if(!charge||linkedParent)state.selectedRosterActivationWindow={schema:'starcraft_tmg_selected_roster_activation_window_v1',
+    round:1,phase:'assault',sideKey:firstSide,pieceId:charge?'reaver':'enemy',stage:'after_action',trainingTruth:false};
   const caseDirectory=path.join(directory,id),roomId='wave4-'+id;
   const bound=await bindWave4TurretRoom({inputs,state,directory:caseDirectory,sourceDefinitionIds:ids,
     characteristicRuntimeDefinitionIds:[definitionId],runtimeOptions:{includeMelee:true,
@@ -93,6 +96,10 @@ for(const spec of cases){
         select:row=>row.domainId===domain.domainId,parameters:()=>parameters});
     }
     if(charge){
+      if(linkedParent){
+        await action('finish_activation',{});
+        assert.deepEqual((await current()).envelope.state.pendingOfficialSummonedAction?.childPieceIds,['scarab']);
+      }
       await action('charge',{leadingModelId:scarab.models[0].id,targets:[{unitId:'enemy',modelId:enemy.models[0].id}]});
       await action('resolve_charge',spec.failedCharge?{outcome:'failure',failureProof:{kind:'distance_shortfall'}}
         :{outcome:'success',path:[{xMilliInches:Math.round((x-radii)*1000),
@@ -100,7 +107,8 @@ for(const spec of cases){
     } else await action('finish_activation',{});
     const opened=await current(), world=opened.envelope.state;
     if(linkedParent){
-      assert.equal(world.pendingOfficialSummonedAction,undefined);
+      if(charge)assert.equal(world.pendingOfficialSummonedAction?.purpose,'linked_activation');
+      else assert.equal(world.pendingOfficialSummonedAction,undefined);
       assert.equal(world.pieces.find(row=>row.id==='scarab').summonParentPieceId,'reaver');
       assert.equal(world.pieces.find(row=>row.id==='reaver').isOnField,true);
     }
@@ -130,6 +138,7 @@ for(const spec of cases){
     const settled=final.envelope.state;
     assert.equal(Boolean(settled.pieces.find(row=>row.id==='scarab').isRemoved),triggerExpected);
     assert.equal(settled.pendingOfficialScarabDetonation,undefined);
+    assert.equal(settled.pendingOfficialSummonedAction,undefined);
     if(!spec.failedCharge){
       assert.equal(settled.selectedRosterActivationWindow,undefined);
       assert.equal(settled.activeSideKey,charge?'player2':'player1');
@@ -154,14 +163,15 @@ for(const spec of cases){
     assert.equal(replay.ok,true);
     assert.deepEqual(replay.envelope,final.envelope);
     results.push({id,definitionId,roomId,directoryRef:path.relative(root,caseDirectory),signedActions:journal.length,
-      ...(linkedParent?{livingReaverParent:true,attackOutsideLinkedActivation:true}:{}),
+      ...(linkedParent?{livingReaverParent:true,attackOutsideLinkedActivation:!charge}:{}),
       actualAttack:attack>=0,removedAfterSettlement:removed>attack,stateHash:final.envelope.stateHash,readOnlyColdReplay:true});
     console.log(JSON.stringify(results.at(-1)));
   }finally{cold.close();}
 }
 assert.ok(results.length);
-const report=linkedParent?path.join(root,'docs/development/wave4/evidence/scarab-proximity-linked-native.public.json')
+const report=linkedTriggerPair?path.join(root,'docs/development/wave4/evidence/scarab-trigger-pair-linked-native.public.json')
+  :linkedParent?path.join(root,'docs/development/wave4/evidence/scarab-proximity-linked-native.public.json')
   :only?path.join(directory,'result.public.json'):path.join(root,'docs/development/wave4/evidence/scarab-detonation.public.json');
 await atomicWrite(report,
-  JSON.stringify({schema:'starcraft_tmg_wave4_scarab_detonation_v1',status:'passed_scoped',results,sourceHeldDefinitions:39,
+  JSON.stringify({schema:'starcraft_tmg_wave4_scarab_detonation_v1',status:'passed_scoped',...(linkedTriggerPair?{linkedTriggerPair}:{}),results,sourceHeldDefinitions:39,
     fullMatchAdmission:false,modelCalls:0,trainingTruth:false},null,2)+'\n');

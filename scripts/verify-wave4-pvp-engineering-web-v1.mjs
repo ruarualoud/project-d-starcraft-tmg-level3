@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
-import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE} from './support/wave4-pvp-scoped-table-v1.mjs';
+import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE} from './support/wave4-pvp-scoped-table-v1.mjs';
 import {wave4AbilityIntent,wave4SourceDomain as sourceDomain} from './support/wave4-pvp-ability-witness-v1.mjs';
 import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 import {createOfficialSelectedRosterSpatialActionRuntimeV1,instantiateOfficialSelectedRosterSpatialActionV1}
@@ -32,7 +32,7 @@ const originalRooms=process.argv.includes('--original-rooms');
 const onlyScale=process.argv.find(arg=>arg.startsWith('--scale='))?.slice(8);
 const openingRoom=process.argv.find(arg=>arg.startsWith('--room='))?.slice(7);
 assert.ok([continueRound,manualOnly,continueMatch,combatCheckpoint].filter(Boolean).length<=1);
-assert.ok(!onlyScale||continueMatch&&service.setups.some(row=>row.scale===onlyScale));
+assert.ok(!onlyScale||!continueRound&&!manualOnly&&!combatCheckpoint&&service.setups.some(row=>row.scale===onlyScale));
 assert.ok(!originalRooms||continueMatch||continueRound||combatCheckpoint);
 assert.ok(!fromOpening||continueMatch||combatCheckpoint);
 assert.ok(!openingRoom||fromOpening&&continueMatch&&onlyScale&&/^product-wave4-pvp-[a-f0-9-]{36}$/u.test(openingRoom));
@@ -41,7 +41,8 @@ const browser=combatCheckpoint?null:await chromium.launch({
 });
 const abilityScope=originalRooms?undefined:service.newRoomAbilityScope;
 const directedAbilities=hasWave4DirectedAbilityScope(abilityScope);
-const evidenceBase='pvp-engineering-web'+(abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
+const evidenceBase='pvp-engineering-web'+(abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?'-terrain'
+  :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
   :directedAbilities?'-directed':abilityScope?'-abilities':'');
 const evidenceDirectory=path.join(root,'docs/development/wave4/evidence');
 const openingEvidence=path.join(evidenceDirectory,evidenceBase+'.public.json');
@@ -116,6 +117,7 @@ async function importRoster(page,setup,side){
 
 async function enter(page,side){
   const entering=page.waitForResponse(row=>row.url().endsWith('/enter')&&row.request().method()==='POST');
+  await page.goto('about:blank');
   const exchange=page.waitForResponse(row=>row.url().endsWith('/recovery-exchange')&&row.request().method()==='POST',{timeout:240000});
   await page.getByTestId('lineup-enter').click();
   const {joinUrl}=await (await entering).json();
@@ -142,6 +144,7 @@ async function roomApi(page,credential,roomId,op,body){
 }
 async function reenter(page,seat,roomId){
   const {recovery}=await roomApi(page,seat,roomId,'recovery-tickets',{});
+  await page.goto('about:blank');
   const exchange=page.waitForResponse(row=>row.url().endsWith('/recovery-exchange')&&row.request().method()==='POST');
   await page.goto(origin+'/room/'+roomId+'#recovery='+encodeURIComponent(recovery.recoveryToken));
   const {result}=await (await exchange).json();
@@ -587,7 +590,7 @@ try{
   }
 }finally{await browser?.close();}
 const suffix=continueMatch?'-match':combatCheckpoint?'-combat':continueRound?'-round':manualOnly?'-manual':'',
-  report=onlyScale?path.join(directory,evidenceBase+'-match-'+onlyScale.toLowerCase()+'.public.json')
+  report=onlyScale?path.join(directory,evidenceBase+suffix+'-'+onlyScale.toLowerCase()+'.public.json')
     :path.join(evidenceDirectory,evidenceBase+suffix+'.public.json');
 await atomicWrite(report,JSON.stringify({
   schema:'starcraft_tmg_wave4_pvp_engineering_web'+suffix.replace('-','_')+'_v1',

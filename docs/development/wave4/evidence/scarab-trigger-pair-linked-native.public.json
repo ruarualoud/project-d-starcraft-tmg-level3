@@ -1,0 +1,37 @@
+{
+  "schema": "starcraft_tmg_wave4_scarab_detonation_v1",
+  "status": "passed_scoped",
+  "linkedTriggerPair": true,
+  "results": [
+    {
+      "id": "solarite_scarab-explosive-charge",
+      "definitionId": "unit:solarite_scarab/explosive-charge-assault-phase@1",
+      "roomId": "wave4-solarite_scarab-explosive-charge",
+      "directoryRef": "build/wave4-web/reaver/scarab-detonation-vhFVkM/solarite_scarab-explosive-charge",
+      "signedActions": 6,
+      "livingReaverParent": true,
+      "attackOutsideLinkedActivation": false,
+      "actualAttack": true,
+      "removedAfterSettlement": true,
+      "stateHash": "5f7bfcc1dca854affadefa98d5b5d9df89297a8d07806414b99ee541d29b6582",
+      "readOnlyColdReplay": true
+    },
+    {
+      "id": "phasing_scarab-proximity-detonation",
+      "definitionId": "unit:phasing_scarab/proximity-detonation-assault-phase@1",
+      "roomId": "wave4-phasing_scarab-proximity-detonation",
+      "directoryRef": "build/wave4-web/reaver/scarab-detonation-vhFVkM/phasing_scarab-proximity-detonation",
+      "signedActions": 5,
+      "livingReaverParent": true,
+      "attackOutsideLinkedActivation": true,
+      "actualAttack": true,
+      "removedAfterSettlement": true,
+      "stateHash": "7294ed14cb27c1a98bb71b7509eb1cf295085348c29d9224bf87857ba37ddaa6",
+      "readOnlyColdReplay": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

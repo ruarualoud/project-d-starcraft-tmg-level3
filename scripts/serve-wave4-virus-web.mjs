@@ -37,8 +37,8 @@ const reaverSiegeSource=sourceResult.schema==='starcraft_tmg_wave4_reaver_siege_
 const talDarimVariantSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_variants_v1';
 const talDarimOverwatchSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_pylon_overwatch_v1';
 const talDarimConduitSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_warp_conduit_v1';
-const slayerSeekSource=['starcraft_tmg_wave4_slayer_seek_v2','starcraft_tmg_wave4_slayer_seek_v3'].includes(sourceResult.schema);
-const slayerPlacementSource=['starcraft_tmg_wave4_slayer_placement_v2','starcraft_tmg_wave4_slayer_placement_v3'].includes(sourceResult.schema);
+const slayerSeekSource=['starcraft_tmg_wave4_slayer_seek_v2','starcraft_tmg_wave4_slayer_seek_v3','starcraft_tmg_wave4_slayer_seek_v4'].includes(sourceResult.schema);
+const slayerPlacementSource=['starcraft_tmg_wave4_slayer_placement_v2','starcraft_tmg_wave4_slayer_placement_v3','starcraft_tmg_wave4_slayer_placement_v4'].includes(sourceResult.schema);
 const scarabDetonationSource=sourceResult.schema==='starcraft_tmg_wave4_scarab_detonation_v1';
 const fireWallPlacementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_placement_v1';
 const fireWallMovementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_movement_v1';
@@ -104,7 +104,11 @@ const specs=process.argv[5]?await read(path.resolve(process.argv[5])):fireWallSu
 ]:slayerPlacementSource?sourceResult.results.map((proof,index)=>({
   id:proof.roomId.replace('wave4-slayer-multi-','slayer-place-'),sourceCaseId:proof.roomId,definitionId:proof.definitionId,
   flow:'slayer-placement',phoneSide:index===0?'player1':'player2',
-})):scarabDetonationSource?[
+})):scarabDetonationSource&&sourceResult.linkedTriggerPair?sourceResult.results.map(proof=>{
+  const charge=proof.definitionId.includes('/explosive-charge-');
+  return {id:charge?'solarite-scarab-explosive-charge':'phasing-scarab-proximity',sourceCaseId:proof.id,definitionId:proof.definitionId,
+    flow:charge?'scarab-explosive-charge':'scarab-proximity',phoneSide:charge?'player2':'player1'};
+}):scarabDetonationSource?[
   {id:'phasing-scarab-proximity',sourceCaseId:'phasing_scarab-proximity-detonation',
     definitionId:'unit:phasing_scarab/proximity-detonation-assault-phase@1',flow:'scarab-proximity',phoneSide:'player1'},
 ]:slayerSeekSource?sourceResult.results.map((proof,index)=>({

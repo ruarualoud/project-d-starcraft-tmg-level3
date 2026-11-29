@@ -5654,7 +5654,8 @@
         "docs/development/wave4/evidence/slayer-placement-web-v2.public.json",
         "docs/development/wave4/evidence/slayer-placement-web-v3.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v4.public.json"
       ],
       "remaining": [
         "arbitrary_terrain_and_formations_beyond_the_proven_round_base_bound"
@@ -5706,10 +5707,11 @@
         "docs/development/wave4/evidence/slayer-seek-web-v2.public.json",
         "docs/development/wave4/evidence/slayer-seek-v3.public.json",
         "docs/development/wave4/evidence/slayer-seek-web-v3.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json",
+        "docs/development/wave4/evidence/slayer-seek-v4.public.json"
       ],
       "remaining": [
-        "arbitrary_terrain_detours_and_unattained_formation_bounds"
+        "terrain_and_formation_cases_without_a_certified_shortest_route_or_attainable_bound"
       ],
       "sourceCompiled": true,
       "nativeChoiceAndSettlementVerified": true,
@@ -5719,7 +5721,7 @@
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
       "webVerificationScope": "signed_supply_loss_prefix_rooms_for_direct_detour_and_last_model_native_form_settlement_recovery_replay",
-      "additionalNativeVerifiedScope": "one_and_two_model_certified_ground_detours_and_last_friendly_model_position"
+      "additionalNativeVerifiedScope": "one_and_two_model_certified_ground_detours_and_last_friendly_model_position plus_single_and_two_model_impassable_rectangle_detours_at_native_precision"
     },
     {
       "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",

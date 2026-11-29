@@ -7,8 +7,12 @@ export const OFFICIAL_BLOODSHARD_BLINK_ID = 'unit:slayer__stalker_/bloodshard-bl
 export const OFFICIAL_SEEK_BLOODSHED_ID = 'unit:slayer__stalker_/seek-bloodshed-any-phase@1';
 export const OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY = 'official_slayer_directed_actions_v2';
 export const OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY = 'official_slayer_directed_actions_v3';
+export const OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY = 'official_slayer_directed_actions_v4';
+export const hasOfficialSlayerCertifiedDirectionsV1 = state => [
+  OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY, OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY,
+].includes(state.officialSlayerDirectedActionsPolicy);
 export const hasOfficialSlayerDirectedActionsV1 = state => [
-  OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY, OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY,
+  OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY, OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY, OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY,
 ].includes(state.officialSlayerDirectedActionsPolicy);
 const recordKey = 'army_units:slayer__stalker_';
 const sourceFeatureHash = '72fbd6fbe984ccbb68a59b2cb2f23ad6d34c41b647f9929a9f0611562f74e3c8';
@@ -85,7 +89,7 @@ function assertBloodshardFormation(state, actor, target, leader, initialBase, de
   for (const model of others) {
     const move = formation.placements.find(row => row.modelId === model.id);
     if (move && distanceToTarget(footprint(model, move)) <= closestBound + 1) continue;
-    if (move && others.length === 1 && state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY) {
+    if (move && others.length === 1 && hasOfficialSlayerCertifiedDirectionsV1(state)) {
       const blockers = state.pieces.filter(unit => unit.id !== actor.id && unit.isOnField && !unit.isDestroyed)
         .flatMap(unit => activeModels(unit).map(member => ({
           footprint: createOfficialModelBaseFootprintV1({ piece: unit, model: member, dataBundle }),

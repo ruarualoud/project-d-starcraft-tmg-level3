@@ -10,8 +10,9 @@ import { timingParameters } from './support/wave4-timing-room-v1.mjs';
 import { createOfficialReleaseRosterStateV2 } from '../packages/product-composition/official-release-roster-state-v2.mjs';
 import { projectOfficialHorizontalCoherencyV1 } from '../packages/product-composition/official-characteristic-status-family-adapter-v1.mjs';
 import { OFFICIAL_SEEK_BLOODSHED_ID as definitionId, OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY,
-  OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY }
+  OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY, OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY }
   from '../packages/product-composition/official-slayer-bloodshard-v1.mjs';
+import { createOfficialTerrainPieceV1 } from '../packages/rule-atoms/official-terrain-los-rules-kernel-v1.mjs';
 import { atomicWrite } from './lib/development-context.mjs';
 import { compileNativeActionFormValuesV1, describeNativeActionFormV1 } from '../packages/client-domain/native-action-form-v1.mjs';
 
@@ -26,33 +27,36 @@ const side=(sideKey,faction,cards,units)=>({sideKey,scaleId:'Standard',mineralBu
   tacticalCardRecordKeys:cards.map(card=>'tactical_cards:'+card),units});
 const results=[];
 const noLossRooms=[];
-const certified=process.argv.includes('--certified-directions');
+const terrainDirections=process.argv.includes('--terrain-directions');
+const certified=terrainDirections||process.argv.includes('--certified-directions');
 const directed=certified||process.argv.includes('--directed-actions');
+const policy=terrainDirections?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
+  :certified?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
 const only=process.argv.find(arg=>arg.startsWith('--case='))?.slice(7);
 const unwrap=domain=>{
   while(domain.sourceDomain)domain=domain.sourceDomain;
   return domain;
 };
-const scenarios=certified?[{id:'multi-contact',use:true,multiple:true},{id:'detour',use:true,detour:true},
+const scenarios=terrainDirections?[{id:'terrain-detour',use:true,detour:true,terrain:true},
+  {id:'multi-terrain-detour',use:true,multiple:true,detour:true,terrain:true}]:certified?[{id:'multi-contact',use:true,multiple:true},{id:'detour',use:true,detour:true},
   {id:'multi-detour',use:true,multiple:true,detour:true},{id:'last-model',use:true,lastModel:true}]
   :directed?[{id:'multi-contact',use:true,multiple:true},{id:'detour',use:true,detour:true}]
   :[{id:'use',use:true},{id:'decline',use:false}];
 const selectedScenarios=scenarios.filter(row=>!only||row.id===only);
 assert.ok(selectedScenarios.length);
-for(const [{id,use,multiple,detour,lastModel},attempt] of selectedScenarios.flatMap(spec=>[1,2,3,4].map(attempt=>[spec,attempt]))){
+for(const [{id,use,multiple,detour,lastModel,terrain},attempt] of selectedScenarios.flatMap(spec=>[1,2,3,4].map(attempt=>[spec,attempt]))){
   if(results.some(row=>row.id===id))continue;
   const {state:roster}=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds:ids,
     reactionDefinitionIds:[definitionId],rangedWeaponDefinitionIds:[weapon],characteristicDefinitionIds:[squadron],
     includeAbilitySourcePhases:true,canonicalResourceTypes:true,
     candidatesBySide:{player1:side('player1','tal_darim',multiple?['forge','forge','forge']:['forge','forge'],
       [unit('slayer','slayer__stalker_',multiple?'large':'small'),
-      unit('friendly','slayer__stalker_',lastModel?'small':'large'),...(detour?[unit('blocker','zealot')]:[])]),
+      unit('friendly','slayer__stalker_',lastModel?'small':'large'),...(detour&&!terrain?[unit('blocker','zealot')]:[])]),
       player2:side('player2','terran_armed_forces',['armory'],[unit('attacker','goliath')])}});
   const state={...roster,board:structuredClone(base.board),engagementScale:base.engagementScale,
     armyBuildingEngagementScale:base.armyBuildingEngagementScale,officialModelGapTransitPolicy:base.officialModelGapTransitPolicy,
     officialMissionRuntimeDescriptor:base.officialMissionRuntimeDescriptor,supplyLossLedger:base.supplyLossLedger,
-    ...(directed?{officialSlayerDirectedActionsPolicy:certified
-      ?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY}:{}),
+    ...(directed?{officialSlayerDirectedActionsPolicy:policy}:{}),
     round:1,phase:'assault',stage:'activation_phases',activeSideKey:'player2',firstPlayerSideKey:'player2',
     phaseFirstActorByRound:{'1:assault':{round:1,phase:'assault',chosenFirstActorSideKey:'player2'}},log:[]};
   const xs={slayer:10,friendly:multiple&&!detour?13.5:19,attacker:27,blocker:multiple?13:14};
@@ -70,6 +74,13 @@ for(const [{id,use,multiple,detour,lastModel},attempt] of selectedScenarios.flat
         piece.currentModels=1;
       }
     }
+  }
+  if(terrain){
+    const [minXMilliInches,maxXMilliInches,minYMilliInches,maxYMilliInches]=multiple
+      ?[12100,12220,10700,11000]:[13500,14300,11600,12400];
+    const wall=createOfficialTerrainPieceV1({id:'seek-wall',terrainKind:'impassable',size:4,
+      footprint:{shape:'axis_aligned_rectangle',minXMilliInches,maxXMilliInches,minYMilliInches,maxYMilliInches}});
+    state.board.terrain.push({...wall,elevationSurface:wall.standableHorizontalSurface});
   }
   const friendly=state.pieces.find(row=>row.id==='friendly');
   friendly.damageMarker=8;Object.assign(friendly.models[0],{damage:8,remainingWounds:1});
@@ -119,6 +130,13 @@ for(const [{id,use,multiple,detour,lastModel},attempt] of selectedScenarios.flat
           const leaderId=state.pieces.find(row=>row.id==='slayer').models[0].id;
           assert.ok(loss.seekMoves.every(move=>move.canonicalParameters.leadingModelId===leaderId));
         }
+        if(terrain){
+          const routes=loss.seekMoves;
+          const ends=routes.map(move=>move.canonicalParameters.path.at(-1));
+          assert.ok(routes.every(move=>move.detour));
+          assert.equal(new Set(ends.map(point=>point.xMilliInches)).size,1);
+          assert.equal(new Set(ends.map(point=>Math.sign(point.yMilliInches-12000))).size,multiple?1:2);
+        }
         if(lastModel)assert.deepEqual(chosenMove.lastOnFieldModels.map(({xInches,yInches})=>({xInches,yInches})),[{xInches:19,yInches:12}]);
         const compiled=compileNativeActionFormValuesV1(form,{targetUnitId:'friendly',
           ...(directed?{seekBloodshedMoveHash:chosenMove.spatialPlanHash}:{})});
@@ -141,6 +159,7 @@ for(const [{id,use,multiple,detour,lastModel},attempt] of selectedScenarios.flat
       assert.equal(chosenMove.detour,Boolean(detour));
       assert.equal(chosenMove.canonicalParameters.placements.length,multiple?1:0);
       assert.ok(detour?chosenMove.canonicalParameters.path.length>2:lastModel||leader.xInches<14);
+      if(terrain)assert.ok(chosenMove.canonicalParameters.path.some(point=>Math.abs(point.yMilliInches-12000)>400));
       if(multiple&&detour)assert.ok(Math.abs(chosenMove.distanceMilliInches-4000)<=1);
       else if(lastModel)assert.ok(leader.xInches>15&&leader.xInches<19);
       else assert.ok(detour?Math.abs(chosenMove.distanceMilliInches-8000)<=1:chosenMove.distanceMilliInches<4000);
@@ -171,7 +190,7 @@ for(const [{id,use,multiple,detour,lastModel},attempt] of selectedScenarios.flat
       assert.equal(movements[0].seekBloodshedAuthorization.targetPieceId,'friendly');
     }
     results.push({id,roomId,directoryRef:path.relative(root,caseDirectory),signedActions:journal.length,
-      nativeSupplyLoss:true,...(directed?{detour:Boolean(detour),modelsMoved:multiple?2:1,waypoints:chosenMove.canonicalParameters.path.length,
+      nativeSupplyLoss:true,...(terrain?{terrainId:'seek-wall',terrainFootprint:state.board.terrain.at(-1).footprint}:{}),...(directed?{detour:Boolean(detour),modelsMoved:multiple?2:1,waypoints:chosenMove.canonicalParameters.path.length,
         distanceMilliInches:chosenMove.distanceMilliInches,
         ...(lastModel?{destroyedFriendlyReference:{xInches:19,yInches:12}}:{})}
         :{movedInches:use?8:0}),
@@ -180,8 +199,8 @@ for(const [{id,use,multiple,detour,lastModel},attempt] of selectedScenarios.flat
   }finally{cold.close();}
 }
 assert.deepEqual(results.map(row=>row.id),selectedScenarios.map(row=>row.id),'Actual supply loss fixtures must settle');
-if(!only)await atomicWrite(path.join(root,'docs/development/wave4/evidence/slayer-seek'+(certified?'-v3':directed?'-v2':'')+'.public.json'),JSON.stringify({
-  schema:certified?'starcraft_tmg_wave4_slayer_seek_v3':directed?'starcraft_tmg_wave4_slayer_seek_v2':'starcraft_tmg_wave4_slayer_seek_v1',
+if(!only)await atomicWrite(path.join(root,'docs/development/wave4/evidence/slayer-seek'+(terrainDirections?'-v4':certified?'-v3':directed?'-v2':'')+'.public.json'),JSON.stringify({
+  schema:terrainDirections?'starcraft_tmg_wave4_slayer_seek_v4':certified?'starcraft_tmg_wave4_slayer_seek_v3':directed?'starcraft_tmg_wave4_slayer_seek_v2':'starcraft_tmg_wave4_slayer_seek_v1',
   status:'passed_scoped',definitionId,results,noLossRooms,...(directed?{}:{singleModelStraightFullSpeedOnly:true}),
   clientFormChoiceVerified:true,fullMatchAdmission:false,modelCalls:0,trainingTruth:false,
 },null,2)+'\n');
