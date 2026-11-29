@@ -15,3 +15,5 @@
 Microfactory 和 Hostile Incubation 使用单位生命周期 2.27.0 的共同来源束。已逐字段比对 v13 签名房的 2.26.0 来源束，四条旧路由和生成单位表均一致。组合编译要求基础 Scarab 来源，并拒绝额外未绑定定义。Reaver Ø150 mm 沿用已核定来源，Scarab Ø50 mm 与炮塔 Ø80 mm 用于工程房。[来源组合回执](evidence/pvp-reaver-lifecycle-composition.public.json)
 
 桌面和 390 px 手机双席实际导表并创建两个房间，500／2000 分分别绑定 45／76 条定义。2000 分 Nerazim 军表为 Reaver 购入 Shuttle 和两种 Scarab 变体，已有签名开局。500 分房完成六签，两席恢复及开局重放通过。Shuttle 轮末实战从原 2000 分房继续。[双规模建房回执](evidence/pvp-reaver-lobby-assembly.public.json) · [500 分开局回执](evidence/pvp-engineering-web-reaver-skirmish.public.json)
+
+原 2000 分房第 6 签实际设置 Ø80 mm 工程炮塔。磁盘恢复后按原第 6 签重新入席，沿用同一炮塔坐标、能力锁和状态哈希。桌面与手机双席核对开局重放，两规模继续整局。[2000 分开局回执](evidence/pvp-engineering-web-reaver-standard.public.json)

@@ -47,27 +47,32 @@
       ]
     },
     "latestEngineeringOpeningEvidence": {
-      "abilityScope": "scoped_native_abilities_v13",
-      "beforeCasualtyPolicyVersion": "1.10.0",
+      "abilityScope": "scoped_native_abilities_v14",
+      "lifecycleCompilerVersionInStandard": "2.27.0",
       "signedActionsByScale": {
         "Skirmish": 6,
         "Standard": 6
       },
       "activeDefinitionCountByScale": {
         "Skirmish": 45,
-        "Standard": 69
+        "Standard": 76
       },
-      "additionalDefinitionIds": [
-        "unit:firebat/incinerator-gauntlets-movement-phase@1"
+      "standardAdditionalDefinitionIds": [
+        "unit:scarab/nimble-any-phase@1",
+        "unit:solarite_scarab/nimble-any-phase@1",
+        "unit:phasing_scarab/nimble-any-phase@1",
+        "unit:reaver/microfactory-movement-phase@1",
+        "unit:reaver/shuttle-movement-phase@1",
+        "unit:reaver/siege-triangulation-assault-phase@1",
+        "unit:reaver/crawl-over-combat-phase@1"
       ],
-      "skirmishFireWallPlacementRevision": 6,
-      "standardSingleModelSummonSetBound": true,
+      "standardTurretPlacementRevision": 6,
       "newGameAtoms": 0,
       "sourceHeldDefinitions": 39,
       "fullMatchAdmission": false,
       "evidenceRefs": [
-        "docs/development/wave4/evidence/pvp-engineering-web-fire-wall-skirmish.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-fire-wall-standard.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-reaver-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-reaver-standard.public.json"
       ]
     }
   },

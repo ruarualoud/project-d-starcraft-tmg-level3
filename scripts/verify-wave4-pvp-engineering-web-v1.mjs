@@ -349,6 +349,33 @@ async function placeOpeningFireWall(pages,seats,id){
     coordinate:token.coordinate,footprintMillimetres:[token.baseWidthMm,token.baseDepthMm],
     paidCardCount:intent.parameters.paymentCardInstanceIds.length};
 }
+function inspectOpeningTurret(head,receipt,actions){
+  const state=head.envelope.state;
+  assert.equal(receipt?.postStateRevision,head.stateRevision);
+  assert.equal(receipt.postStateHash,head.envelope.stateHash);
+  assert.ok(receipt.confirmationProofHash&&receipt.refereeSignature);
+  const lock=receipt.events.find(row=>row.type==='spawn_round_ability_lock_bound'
+    &&row.sourceDefinitionId===WAVE4_PVP_TURRET_DEFINITIONS.set);
+  const turret=state.pieces.find(row=>row.id===lock?.pieceId);
+  assert.ok(turret?.isOnField&&turret.officialUnitRecordKey==='army_units:infested_missile_turret');
+  assert.equal(turret.sideKey,'player2');
+  assert.equal(receipt.action.sideKey,turret.sideKey);
+  assert.equal(turret.officialSpawnRoundAbilityLock.policy.definitionId,WAVE4_PVP_TURRET_DEFINITIONS.set);
+  assert.equal(turret.officialSpawnRoundAbilityLock.spawnRound,1);
+  assert.equal(allowsOfficialSpawnRoundSpecialAbilityV1(state,turret,'Ocular Overwatch'),false);
+  assert.equal(allowsOfficialSpawnRoundSpecialAbilityV1(state,turret,'Detection'),false);
+  assert.equal(allowsOfficialSpawnRoundSpecialAbilityV1(state,turret,'Structure'),true);
+  const base=state.officialModelBaseGeometryDataBundle.profiles.find(row=>row.recordKey===turret.officialUnitRecordKey);
+  assert.equal(base.baseShape,'round');
+  assert.equal(base.baseWidthMillimetres,80);
+  assert.equal(base.engineeringImageEstimate.officialPhysicalAuthority,false);
+  assert.equal(Math.round(turret.models[0].baseWidthInches*1000),base.baseWidthMilliInches);
+  const coordinate=receipt.proposal.parameters.coordinate;
+  assert.equal(Math.round(turret.models[0].xInches*1000),coordinate.xMilliInches);
+  assert.equal(Math.round(turret.models[0].yInches*1000),coordinate.yMilliInches);
+  return {actions,revision:head.stateRevision,sideKey:receipt.action.sideKey,unitId:turret.id,coordinate,
+    spawnRound:1,detectionAndOcularLocked:true,structureAllowed:true,geometryEngineeringMillimetres:base.baseWidthMillimetres};
+}
 async function deployOpeningTurret(pages,seats,id){
   const sessions=new Map();
   const actions=[];
@@ -366,24 +393,9 @@ async function deployOpeningTurret(pages,seats,id){
       head.stateRevision,sessions);
     actions.push(domain?.actionType||pass.action.actionType);
     if(!set)continue;
-    const after=await current(id),spawn=after.envelope.state;
-    const turret=spawn.pieces.find(row=>row.officialUnitRecordKey==='army_units:infested_missile_turret'&&row.isOnField);
-    assert.equal(turret?.sideKey,'player2');
-    assert.equal(turret.officialSpawnRoundAbilityLock.policy.definitionId,WAVE4_PVP_TURRET_DEFINITIONS.set);
-    assert.equal(turret.officialSpawnRoundAbilityLock.spawnRound,1);
-    assert.equal(allowsOfficialSpawnRoundSpecialAbilityV1(spawn,turret,'Ocular Overwatch'),false);
-    assert.equal(allowsOfficialSpawnRoundSpecialAbilityV1(spawn,turret,'Detection'),false);
-    assert.equal(allowsOfficialSpawnRoundSpecialAbilityV1(spawn,turret,'Structure'),true);
-    const base=spawn.officialModelBaseGeometryDataBundle.profiles.find(row=>row.recordKey===turret.officialUnitRecordKey);
-    assert.equal(base.baseShape,'round');
-    assert.equal(base.baseWidthMillimetres,80);
-    assert.equal(base.engineeringImageEstimate.officialPhysicalAuthority,false);
-    assert.equal(Math.round(turret.models[0].baseWidthInches*1000),base.baseWidthMilliInches);
+    const after=await current(id);
     const receipt=(await signedTransitions(id)).find(row=>row.postStateRevision===after.stateRevision);
-    assert.ok(receipt?.confirmationProofHash&&receipt.refereeSignature);
-    assert.ok(receipt.events.some(row=>row.type==='spawn_round_ability_lock_bound'&&row.pieceId===turret.id));
-    return {actions,revision:after.stateRevision,sideKey:side,unitId:turret.id,coordinate:set.parameters.coordinate,
-      spawnRound:1,detectionAndOcularLocked:true,structureAllowed:true,geometryEngineeringMillimetres:base.baseWidthMillimetres};
+    return inspectOpeningTurret(after,receipt,actions);
   }
   throw Error('WAVE4_HOSTILE_INCUBATION_OPENING_REQUIRED');
 }
@@ -834,11 +846,12 @@ try{
         const currentRoom=await current(id);
         openingPrefix=await signedTransitions(id);
         assert.equal(openingPrefix.length,currentRoom.stateRevision);
-        assert.ok(openingPrefix.length<=5&&openingPrefix.every(row=>row.refereeSignature&&row.confirmationProofHash));
+        const openingActions=['resolve_mission_start_of_round','choose_first_actor','deploy','finish_activation','deploy'];
+        if(resumeOpening&&turretScope&&setup.scale==='Standard')openingActions.push('resolve_unit_lifecycle_ability');
+        assert.ok(openingPrefix.length<=openingActions.length&&openingPrefix.every(row=>row.refereeSignature&&row.confirmationProofHash));
         if(receipt)assert.equal(openingPrefix[0]?.preStateHash??currentRoom.envelope.stateHash,receipt.stateHash);
         if(openingPrefix.length)assert.equal(openingPrefix.at(-1).postStateHash,currentRoom.envelope.stateHash);
-        assert.deepEqual(openingPrefix.map(row=>row.action.actionType),
-          ['resolve_mission_start_of_round','choose_first_actor','deploy','finish_activation','deploy'].slice(0,openingPrefix.length));
+        assert.deepEqual(openingPrefix.map(row=>row.action.actionType),openingActions.slice(0,openingPrefix.length));
         const credentials=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,id+'.seats.private.json'),'utf8'));
         for(const side of sides)seats[side]=await reenter(pages[side],credentials[side],id);
       }else{
@@ -907,8 +920,11 @@ try{
         }
       }
       assert.deepEqual(deployments.map(row=>row.side).sort(),sides);
-      const turretPlacement=turretScope&&setup.scale==='Standard'?await deployOpeningTurret(pages,seats,id):null;
-      if(turretPlacement)actions.push(...turretPlacement.actions);
+      const turretReceipt=openingPrefix[5];
+      const turretPlacement=turretScope&&setup.scale==='Standard'?(turretReceipt
+        ?inspectOpeningTurret(await current(id),turretReceipt,[turretReceipt.action.actionType])
+        :await deployOpeningTurret(pages,seats,id)):null;
+      if(turretPlacement&&!turretReceipt)actions.push(...turretPlacement.actions);
       const fireWallPlacement=fireWallScope&&setup.scale==='Skirmish'?await placeOpeningFireWall(pages,seats,id):null;
       if(fireWallPlacement)actions.push(fireWallPlacement.actionType);
       const final=await current(id);
@@ -967,6 +983,7 @@ try{
         assert.equal(conversion.cannotGainBurrowed,true);
         assert.equal(conversion.addedCombatTag,'infested');
       }
+      const omittedScreenshots=[];
       for(const side of sides){
         const {projection}=await roomApi(pages[side],seats[side],id,'',undefined);
         assert.equal(projection.viewer.seatKey,side);
@@ -974,7 +991,12 @@ try{
         const replay=await roomApi(pages[side],seats[side],id,'replay',undefined);
         assert.equal(replay.matchesCurrent,true);
         seats[side]=await reenter(pages[side],seats[side],id);
-        await pages[side].screenshot({path:path.join(directory,'rooms',id,'web-opening-'+side+'.png')});
+        try{
+          await pages[side].screenshot({path:path.join(directory,'rooms',id,'web-opening-'+side+'.png')});
+        }catch(error){
+          if(error.code!=='ENOSPC')throw error;
+          omittedScreenshots.push(side);
+        }
       }
       results.push({scale:setup.scale,mineralBudget:setup.minerals,roomId:id,deployments,actions,signedActions:final.stateRevision,
         stateHash:final.envelope.stateHash,nativePreviewReadOnly:true,twoWebSeatsVerified:true,
@@ -987,6 +1009,7 @@ try{
         ...(reaverNativeDefinitionsBound?{reaverNativeDefinitionsBound}:{}),
         ...(fireWallScope?{fireWallRuntimeBound:true,...(fireWallPlacement?{fireWallPlacement}:{})}:{}),
         ...(setup.scale==='Standard'?{stukovImportedGoliathConversion:true}:{}),
+        ...(omittedScreenshots.length?{screenshotsOmittedForDiskSpace:omittedScreenshots}:{}),
         mapReentryVerified:true,fullMatchAdmission:false});
       console.log(JSON.stringify(results.at(-1)));
     }finally{await Promise.all(contexts.map(context=>context.close()));}
