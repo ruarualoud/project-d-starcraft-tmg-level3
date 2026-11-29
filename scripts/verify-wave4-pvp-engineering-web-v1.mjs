@@ -7,17 +7,19 @@ import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
-  WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,hasWave4SiegeTemplateScope}
+  WAVE4_INFESTED_TURRET_ABILITY_SCOPE,WAVE4_PVP_TURRET_DEFINITIONS,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {wave4AbilityIntent,wave4SourceDomain as sourceDomain} from './support/wave4-pvp-ability-witness-v1.mjs';
 import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 import {verifyWave4SiegeSettlements} from './support/wave4-siege-settlement-witness-v1.mjs';
 import {allowsOfficialTemplateAdaptiveBatchOrderV13} from '../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
 import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1} from '../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
+import {allowsOfficialSpawnRoundSpecialAbilityV1} from '../packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs';
 import {inspectOfficialMultiModelCasualtySelectionV1} from '../packages/rule-atoms/official-multi-model-casualty-resolution-kernel-v1.mjs';
 import {createOfficialSelectedRosterSpatialActionRuntimeV1,instantiateOfficialSelectedRosterSpatialActionV1}
   from '../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
 import {createOfficialSummonedActionRuntimeV1} from '../packages/product-composition/official-summoned-action-runtime-v1.mjs';
+import {createOfficialUnitLifecycleFamilyAdapterV1} from '../packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs';
 import {inspectOfficialSelectedRosterRangedTargetGeometryV1} from '../packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs';
 import {readOfficialFactionUnitConversionV1} from '../packages/rule-atoms/official-faction-unit-conversion-v1.mjs';
 import {OFFICIAL_FIREBAT_STIMPACK_ID} from '../packages/source-data/official-firebat-source-v1.mjs';
@@ -55,10 +57,11 @@ const browser=combatCheckpoint?null:await chromium.launch({
 const abilityScope=originalRooms?undefined:service.newRoomAbilityScope;
 const directedAbilities=hasWave4DirectedAbilityScope(abilityScope);
 const siege=hasWave4SiegeTemplateScope(abilityScope);
-const detonation=abilityScope===WAVE4_SIEGE_DETONATION_ABILITY_SCOPE;
+const detonation=hasWave4SiegeDetonationScope(abilityScope);
+const turretScope=abilityScope===WAVE4_INFESTED_TURRET_ABILITY_SCOPE;
 assert.ok(!reuseSiegeLineup||abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE);
 const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
-const evidenceBase='pvp-engineering-web'+(detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
+const evidenceBase='pvp-engineering-web'+(turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
   :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?'-formation-terrain'
   :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?'-terrain'
   :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
@@ -239,6 +242,76 @@ async function applyProposal(page,credential,id,proposal,revision,sessionLeases)
   }
   await api('apply',{previewId:preview.previewId,confirmationId:confirmation.confirmationId,leaseId:controlLease.leaseId,
     leaseFence:controlLease.leaseFence,expectedStateRevision:revision,idempotencyKey:'wave4-engineering-'+revision});
+}
+function turretSetIntent(state,domains){
+  const domain=domains.find(row=>row.definitionId===WAVE4_PVP_TURRET_DEFINITIONS.set);
+  if(!domain)return null;
+  const raw=sourceDomain(domain),schema=raw.parameterSchema;
+  const defaults=timingParameters({parameterSchema:{...schema,required:schema.required.filter(key=>key!=='coordinate')}});
+  const adapter=createOfficialUnitLifecycleFamilyAdapterV1(state.officialUnitLifecycleFamilySourceBundle);
+  const fractions=[0.15,0.3,0.5,0.7,0.85];
+  for(const x of fractions)for(const y of fractions){
+    const coordinate={xMilliInches:Math.round(state.board.widthInches*x*1000),
+      yMilliInches:Math.round(state.board.heightInches*y*1000)};
+    const parameters={...defaults,coordinate};
+    try{
+      adapter.preview(state,{domain:raw,parameters});
+      return {domain,parameters};
+    }catch(error){
+      const positionFailure=/^(MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_)/u.test(error.message)
+        ||/^(UNIT_LIFECYCLE_(GROUND_LEVEL_REQUIRED|ENEMY_SEPARATION_REQUIRED|FULL_BASE_OUTSIDE_BATTLEFIELD|ALL_MODELS_MUST_BE_PLACED_IN_COHERENCY))/u.test(error.message);
+      if(!positionFailure)throw error;
+    }
+  }
+  return null;
+}
+function turretMatchIntent(state,domains){
+  const set=turretSetIntent(state,domains);
+  if(set)return set;
+  const {infestation,overwatch}=WAVE4_PVP_TURRET_DEFINITIONS;
+  const reaction=domains.find(row=>row.definitionId===infestation||row.definitionId===overwatch);
+  if(reaction)return {domain:reaction,parameters:timingParameters(sourceDomain(reaction))};
+  const firefly=domains.find(row=>row.actionType==='ranged_attack'&&row.weaponName==='Firefly Missiles'
+    &&sourceDomain(row).parameterSchema.targetUnitId?.enum?.length);
+  return firefly?{domain:firefly,parameters:{targetUnitId:sourceDomain(firefly).parameterSchema.targetUnitId.enum[0]}}:null;
+}
+async function deployOpeningTurret(pages,seats,id){
+  const sessions=new Map();
+  const actions=[];
+  for(let step=0;step<6;step++){
+    const head=await current(id),state=head.envelope.state,side=state.activeSideKey;
+    assert.equal(state.phase,'movement');
+    const {legalSpace}=await roomApi(pages[side],seats[side],id,'legal-space',{});
+    const set=turretSetIntent(state,legalSpace.parameterDomains);
+    const finish=legalSpace.parameterDomains.find(row=>row.actionType==='finish_activation');
+    const pass=legalSpace.finiteActions.find(row=>row.action.actionType==='pass');
+    const domain=set?.domain||finish;
+    assert.ok(domain||pass,'WAVE4_TURRET_OPENING_NEEDS_LEGAL_SUCCESSOR');
+    await applyProposal(pages[side],seats[side],id,domain?
+      {kind:'parameterized',domainId:domain.domainId,parameters:set?.parameters||{}}:{kind:'finite',actionKey:pass.actionKey},
+      head.stateRevision,sessions);
+    actions.push(domain?.actionType||pass.action.actionType);
+    if(!set)continue;
+    const after=await current(id),spawn=after.envelope.state;
+    const turret=spawn.pieces.find(row=>row.officialUnitRecordKey==='army_units:infested_missile_turret'&&row.isOnField);
+    assert.equal(turret?.sideKey,'player2');
+    assert.equal(turret.officialSpawnRoundAbilityLock.policy.definitionId,WAVE4_PVP_TURRET_DEFINITIONS.set);
+    assert.equal(turret.officialSpawnRoundAbilityLock.spawnRound,1);
+    assert.equal(allowsOfficialSpawnRoundSpecialAbilityV1(spawn,turret,'Ocular Overwatch'),false);
+    assert.equal(allowsOfficialSpawnRoundSpecialAbilityV1(spawn,turret,'Detection'),false);
+    assert.equal(allowsOfficialSpawnRoundSpecialAbilityV1(spawn,turret,'Structure'),true);
+    const base=spawn.officialModelBaseGeometryDataBundle.profiles.find(row=>row.recordKey===turret.officialUnitRecordKey);
+    assert.equal(base.baseShape,'round');
+    assert.equal(base.baseWidthMillimetres,80);
+    assert.equal(base.engineeringImageEstimate.officialPhysicalAuthority,false);
+    assert.equal(Math.round(turret.models[0].baseWidthInches*1000),base.baseWidthMilliInches);
+    const receipt=(await signedTransitions(id)).find(row=>row.postStateRevision===after.stateRevision);
+    assert.ok(receipt?.confirmationProofHash&&receipt.refereeSignature);
+    assert.ok(receipt.events.some(row=>row.type==='spawn_round_ability_lock_bound'&&row.pieceId===turret.id));
+    return {actions,revision:after.stateRevision,sideKey:side,unitId:turret.id,coordinate:set.parameters.coordinate,
+      spawnRound:1,detectionAndOcularLocked:true,structureAllowed:true,geometryEngineeringMillimetres:base.baseWidthMillimetres};
+  }
+  throw Error('WAVE4_HOSTILE_INCUBATION_OPENING_REQUIRED');
 }
 async function advanceRound(pages,prior){
   const id=prior.roomId;
@@ -444,7 +517,7 @@ async function advanceMatch(pages,prior){
       ||(directedAbilities&&side==='player1'&&!seekCompleted&&s.round>=4&&testZealot&&canMove(testZealot)?testZealot:null)
       ||(directedAbilities&&friendly.find(canMove))
       ||friendly[0];
-    const special=(siege?siegeMatchIntent(s,domains):null)
+    const special=(turretScope?turretMatchIntent(s,domains):null)||(siege?siegeMatchIntent(s,domains):null)
       ||(directedAbilities?wave4AbilityIntent(s,domains,enemy):null)
       ||(flamer?firebatMatchIntent(s,domains):null);
     let domain=special?.domain, parameters=special?.parameters, finite;
@@ -562,6 +635,9 @@ async function combatProgress(prior,head){
     event.type==='bloodshard_blink_target_marked'||event.seekBloodshedAuthorization||event.type==='scarab_detonation_source_removed'
     ||(detonation&&event.type==='reaction_ability_resolved'
       && OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1.sourceDefinitionIds.includes(event.definitionId))
+    ||(turretScope&&event.type==='reaction_ability_resolved'
+      &&[WAVE4_PVP_TURRET_DEFINITIONS.overwatch,WAVE4_PVP_TURRET_DEFINITIONS.infestation].includes(event.definitionId))
+    ||(turretScope&&event.type==='spawn_round_ability_lock_bound'&&event.sourceDefinitionId===WAVE4_PVP_TURRET_DEFINITIONS.set)
     ||(event.type==='summoned_unit_deployed'&&event.sourceDefinitionId?.startsWith('unit:reaver/')))
     .map(event=>({revision:receipt.postStateRevision,type:event.seekBloodshedAuthorization?'seek_bloodshed_moved':event.type,
       definitionId:event.sourceDefinitionId||event.definitionId||event.seekBloodshedAuthorization?.sourceDefinitionId,
@@ -729,6 +805,8 @@ try{
         }
       }
       assert.deepEqual(deployments.map(row=>row.side).sort(),sides);
+      const turretPlacement=turretScope&&setup.scale==='Standard'?await deployOpeningTurret(pages,seats,id):null;
+      if(turretPlacement)actions.push(...turretPlacement.actions);
       const final=await current(id);
       const lineupSource=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'lineup-source.json'),'utf8'));
       assert.equal(lineupSource.abilityScope,service.newRoomAbilityScope);
@@ -738,6 +816,14 @@ try{
         assert.ok(actions.includes('firebat_flamer_attack')&&actions.includes('firebat_flamer_fight'));
         if(siege)assert.ok(actions.includes('blast_template_attack')&&actions.includes('choose_blast_template_casualties'));
         if(detonation)assert.ok(actions.includes('roll_automatic_hits_armour_pool')&&actions.includes('resolve_automatic_hits_evade_pool'));
+        if(turretScope){
+          const state=final.envelope.state;
+          const bindings=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'scope.json'),'utf8'));
+          assert.ok(Object.values(WAVE4_PVP_TURRET_DEFINITIONS).every(id=>bindings.sourceDefinitionIds.includes(id)));
+          assert.ok(actions.includes('resolve_unit_lifecycle_ability'));
+          assert.ok(state.officialStructureSourceBundle.definitionIds.includes(WAVE4_PVP_TURRET_DEFINITIONS.structure));
+          assert.ok(state.officialAttackProfileCatalogueV2.profiles.some(row=>row.weaponName==='Firefly Missiles'));
+        }
         if(setup.scale==='Skirmish'){
           const state=final.envelope.state;
           const firebats=state.pieces.filter(row=>row.sideKey==='player2'&&row.officialUnitRecordKey==='army_units:firebat');
@@ -770,6 +856,7 @@ try{
         ...(flamer?{firebatFlamerRuntimeBound:true,firebatUpgradeVerified:setup.scale==='Skirmish'}:{}),
         ...(siege?{siegeTemplateRuntimeBound:true}:{}),
         ...(detonation?{detonationRuntimeBound:true}:{}),
+        ...(turretScope?{turretNativeDefinitionsBound:Object.values(WAVE4_PVP_TURRET_DEFINITIONS),...(turretPlacement?{turretPlacement}:{})}:{}),
         ...(imported?{stukovImportedGoliathConversion:true}:{}),
         mapReentryVerified:true,fullMatchAdmission:false});
       console.log(JSON.stringify(results.at(-1)));

@@ -5,7 +5,8 @@ import {OFFICIAL_PHYSICAL_GAP_TRANSIT_POLICY_V13} from '../../packages/rule-atom
 import {OFFICIAL_TEMPLATE_ADAPTIVE_BATCH_ORDER_POLICY_V13} from '../../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
 import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1} from '../../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
 import {OFFICIAL_FAQ_REACTION_POLICY_V13} from '../../packages/rule-atoms/official-faq-reaction-policy-v13.mjs';
-import {OFFICIAL_PROXY_PYLON_DEFINITION_ID} from '../../packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs';
+import {OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID,OFFICIAL_PROXY_PYLON_DEFINITION_ID}
+  from '../../packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs';
 import {OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS,OFFICIAL_FIREBAT_STIMPACK_ID} from '../../packages/source-data/official-firebat-source-v1.mjs';
 import {OFFICIAL_REAVER_SUMMON_IDS} from '../../packages/source-data/official-reaver-summon-source-v1.mjs';
 import {OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS} from '../../packages/source-data/official-holo-round-end-source-v1.mjs';
@@ -25,12 +26,23 @@ export const WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE='scoped_native_abilities_v7';
 export const WAVE4_FIREBAT_ABILITY_SCOPE='scoped_native_abilities_v8';
 export const WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE='scoped_native_abilities_v9';
 export const WAVE4_SIEGE_DETONATION_ABILITY_SCOPE='scoped_native_abilities_v10';
-export const hasWave4SiegeTemplateScope=scope=>scope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE||scope===WAVE4_SIEGE_DETONATION_ABILITY_SCOPE;
+export const WAVE4_INFESTED_TURRET_ABILITY_SCOPE='scoped_native_abilities_v11';
+export const hasWave4SiegeDetonationScope=scope=>scope===WAVE4_SIEGE_DETONATION_ABILITY_SCOPE||scope===WAVE4_INFESTED_TURRET_ABILITY_SCOPE;
+export const hasWave4SiegeTemplateScope=scope=>scope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE||hasWave4SiegeDetonationScope(scope);
 export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,
-  WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,
+  WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,
 ].includes(scope);
+export const WAVE4_PVP_TURRET_DEFINITIONS=Object.freeze({
+  set:OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID,
+  detection:'unit:infested_missile_turret/detection-any-phase@1',
+  creep:'unit:infested_missile_turret/source-of-creep-any-phase@1',
+  structure:'unit:infested_missile_turret/structure-any-phase@1',
+  weapon:'unit:infested_missile_turret/firefly-missiles-assault-phase@1',
+  infestation:'unit:infested_missile_turret/infestation-any-phase@1',
+  overwatch:'unit:infested_missile_turret/ocular-overwatch-assault-phase@1',
+});
 const siegeDefinitionIds=['large-any-phase','heavy-plating-any-phase','mode-transformation-movement-phase',
   'coordinated-strike-movement-phase','indomitable-assault-phase','point-blank-assault-phase',
   'aftershock-rounds-assault-phase'].map(name=>'unit:siege_tank/'+name+'@1');
@@ -48,7 +60,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   assert.ok(abilityScope===undefined||abilityScope===WAVE4_VERIFIED_ABILITY_SCOPE||directed);
   const expanded=Boolean(abilityScope);
   const siege=hasWave4SiegeTemplateScope(abilityScope);
-  const detonation=abilityScope===WAVE4_SIEGE_DETONATION_ABILITY_SCOPE;
+  const detonation=hasWave4SiegeDetonationScope(abilityScope);
+  const turret=abilityScope===WAVE4_INFESTED_TURRET_ABILITY_SCOPE;
   const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
   const slayerPolicy=flamer||abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
     :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
@@ -66,9 +79,20 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   }:expanded?{unitLifecycleDefinitionIds:OFFICIAL_REAVER_SUMMON_IDS,unitRoundEndDefinitionIds:OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS}:{};
   if(siege)sets.reactionDefinitionIds=[...(sets.reactionDefinitionIds||[]),...siegeReactionIds];
   if(detonation)sets.reactionDefinitionIds.push(...OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1.sourceDefinitionIds);
+  if(turret){
+    const ids=WAVE4_PVP_TURRET_DEFINITIONS;
+    characteristicDefinitionIds.push(ids.detection);
+    sets.unitLifecycleDefinitionIds=[...sets.unitLifecycleDefinitionIds,ids.set];
+    sets.structureDefinitionIds=[...(sets.structureDefinitionIds||[]),ids.structure];
+    sets.battlefieldModifierDefinitionIds=[ids.creep];
+    sets.reactionDefinitionIds.push(ids.infestation,ids.overwatch);
+    // Standard already stages Timed Life through the shared cleanup continuation.
+    if(!skirmish)sets.reactionDefinitionIds.push('card:nerazim/might-of-the-nerazim-any@1');
+  }
   const dependencies=expanded&&!skirmish?['unit:reaver/limited-artificial-intelligence-any-phase@1',...scarabWeaponIds]:[];
   const sourceDefinitionIds=[...characteristicDefinitionIds,...Object.values(sets).flat(),...dependencies,
-    ...(flamer?OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS:[]),...(siege?siegeWeaponIds:[])];
+    ...(flamer?OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS:[]),...(siege?siegeWeaponIds:[]),
+    ...(turret?[WAVE4_PVP_TURRET_DEFINITIONS.weapon]:[])];
   if(flamer){
     const holds=new Set(inputs.inventory.definitions.filter(row=>row.sourceHolds.length).map(row=>row.definitionId));
     assert.ok(sourceDefinitionIds.every(id=>!holds.has(id)),'WAVE4_SCOPED_TABLE_SOURCE_HELD');
@@ -78,6 +102,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     ...(siege?{blastTemplateGeometryAsset:inputs.pvpBlastTemplateGeometryAsset,includeTemplateBatchOrder:true,
       templateBatchOrderPolicy:OFFICIAL_TEMPLATE_ADAPTIVE_BATCH_ORDER_POLICY_V13,includeIndomitableTemplateBatches:true}:{}),
     ...(detonation?{includeBeforeCasualtyBatch:true,beforeCasualtyPolicyVersion:'1.5.0'}:{}),
+    ...(turret?{includeHiddenRangedAndEvade:true,includeDetectionHiddenLoss:true}:{}),
     includeMelee:true,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true});
   const roster=state=>state.pieces.map(({id,sideKey,officialUnitRecordKey,selectedUpgradeNames,models})=>({
     id,sideKey,officialUnitRecordKey,selectedUpgradeNames:[...selectedUpgradeNames].sort(),
@@ -97,10 +122,12 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
       ...(flamer?{includeFirebatFlamerAttack:true,includeFirebatFlamerFight:true}:{}),
       ...(siege?{includeTemplateAttacks:true,includeTemplateBatchOrder:true}:{}),
       ...(detonation?{includeHits:true}:{}),
+      ...(turret?{weaponDefinitionIds:[WAVE4_PVP_TURRET_DEFINITIONS.weapon]}:{}),
       ...(directed&&!skirmish?{includeScarabLinkedDefender:true}:{})},
     scenario:{kind:'wave4_pvp_scoped_factory_opening',scale:opening.engagementScale,
       ...(flamer?{firebatTemplateEngineeringMillimetres:[190,60]}:{}),
       ...(siege?{shockCannonTemplateDiameterMillimetres:inputs.pvpBlastTemplateGeometryAsset.geometry.diameterMm}:{}),
+      ...(turret?{infestedMissileTurretEngineeringMillimetres:80}:{}),
       ...(expanded?{abilityScope}:{}),fullMatchAdmission:false}};
 }
 

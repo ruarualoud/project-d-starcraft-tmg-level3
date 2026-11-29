@@ -395,9 +395,10 @@ const moundLifecycleScope = 'current_release_defiler_mound_shared_lifecycle_subs
 const artanisPrismId = 'unit:artanis/phase-prism-movement-phase@1';
 const artanisScope = 'current_release_artanis_phase_prism';
 const strategicRecallScope = 'current_release_strategic_recall_subset';
+const wave4HostileIncubationScope = 'current_release_wave4_hostile_incubation_shared_subset';
 const strategicRecallIds = ['card:nexus/strategic-recall-any@1','card:overcharged_nexus/strategic-recall-any@1'];
 const sharedLifecycleScopes = [OFFICIAL_REAVER_SUMMON_SCOPE, strategicRecallScope, artanisScope, moundLifecycleScope, novaLifecycleScope, raidersLifecycleScope, cocoonSharedLifecycleScope, omegaNetworkScope, roachlingLifecycleScope, massRecallLifecycleScope,
-  swarmlingLifecycleScope, dropshipLifecycleScope, pylonLifecycleScope, vilelingLifecycleScope];
+  swarmlingLifecycleScope, dropshipLifecycleScope, pylonLifecycleScope, vilelingLifecycleScope, wave4HostileIncubationScope];
 const massRecallId = 'card:daelaam/mass-recall-any@1';
 
 function isCurrentRoachlingSummonSource(row) {
@@ -408,6 +409,12 @@ function isCurrentRoachlingSummonSource(row) {
 }
 
 function sharedLifecycleProfile(definitionIds) {
+  const wave4HostileIncubationIds = [OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID, OFFICIAL_PROXY_PYLON_DEFINITION_ID,
+    ...OFFICIAL_REAVER_SUMMON_IDS];
+  if (definitionIds.length > 1 && definitionIds.includes(OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID)
+    && definitionIds.every(id => wave4HostileIncubationIds.includes(id))) {
+    return { scope: wave4HostileIncubationScope, version: '2.26.0', limit: wave4HostileIncubationIds.length };
+  }
   if (definitionIds.includes(OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID)) {
     if (!definitionIds.includes(OFFICIAL_REAVER_SCARAB_DEFINITION_ID)) fail('UNIT_LIFECYCLE_MICROFACTORY_SCARAB_SOURCE_REQUIRED');
     return {scope: OFFICIAL_REAVER_SUMMON_SCOPE, version: '2.24.0', limit: 24};
@@ -489,9 +496,12 @@ function isTunnelNetworkSource(row) {
     && row.sourceText === 'Tunnel Network <Active> <Movement Phase>: The active, Unengaged Ground Unit is returned to Reserves instead of performing an action.';
 }
 
-function isSharedLifecycleSource(row) {
+function isSharedLifecycleSource(row, scope) {
   if (OFFICIAL_REAVER_SUMMON_IDS.includes(row?.definitionId)) return Boolean(readOfficialReaverSummonSpecV1(row));
   if (row?.definitionId===OFFICIAL_PROXY_PYLON_DEFINITION_ID) return Boolean(createOfficialSpawnRoundAbilityLockPolicyV1(row));
+  if (row?.definitionId===OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID) {
+    return scope===wave4HostileIncubationScope&&Boolean(createOfficialSpawnRoundAbilityLockPolicyV1(row));
+  }
   if (isOfficialReaverMicrofactorySourceV1(row)) return true;
   if (strategicRecallIds.includes(row?.definitionId)) return row.recordKey === 'tactical_cards:' + row.definitionId.split('/')[0].slice(5)
     && row.sourceKind === 'card_feature' && row.phase === 'movement' && row.activationKind === 'active'
@@ -533,7 +543,8 @@ function sharedLifecycleGeneratedKeys(routes) {
     ...(isCurrentOmegaNetworkSource(route) ? ['army_units:omega_worm'] : []),
     ...(isCurrentRoachlingSummonSource(route) ? [route.createdUnitRecordKey] : []),
     ...(isCurrentPylonWarpInSource(route) ? ['army_units:pylon'] : []),
-    ...(route.definitionId===OFFICIAL_PROXY_PYLON_DEFINITION_ID ? [route.createdUnitRecordKey] : []),
+    ...(route.definitionId===OFFICIAL_PROXY_PYLON_DEFINITION_ID || route.definitionId===OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID
+      ? [route.createdUnitRecordKey] : []),
     ...(route.definitionId === OFFICIAL_GRIFFIN_SUPPORT_DEFINITION_ID ? ['army_units:sabotage_drone'] : []),
     ...(route.definitionId === OFFICIAL_RAPID_INGRESS_DEFINITION_ID ? ['army_units:point_defense_drone'] : []),
     ...(route.definitionId === OFFICIAL_RAVEN_DEPLOY_AUTO_TURRET_DEFINITION_ID ? ['army_units:auto_turret'] : []),
@@ -578,7 +589,7 @@ export function createOfficialUnitLifecycleFamilySourceBundleV2({ catalogue, def
   if (shared) {
     const routes = [...definitionIds].sort().map(id => {
       const definition = catalogue.definitions.find(row => row.definitionId === id);
-      if (!isSharedLifecycleSource(definition)) {
+      if (!isSharedLifecycleSource(definition,shared.scope)) {
         fail('UNIT_LIFECYCLE_CURRENT_RELEASE_SOURCE_UNSUPPORTED', id);
       }
       return compileRoute(definition);
@@ -709,7 +720,7 @@ function verifyCurrentReleaseSubset(bundle) {
     if (!shared || bundle.compilerScope !== shared.scope || bundle.semanticVersion !== shared.version
       || !routes.length || routes.length > shared.limit || bundle.routeCount !== routes.length
       || new Set(routes.map(row => row.definitionId)).size !== routes.length
-      || routes.some(row => !isSharedLifecycleSource(row)
+      || routes.some(row => !isSharedLifecycleSource(row,shared.scope)
         || !isDeepStrictEqual(compileRoute({ ...row, definitionName: row.abilityName }), row))
       || !isDeepStrictEqual(bundle.definitionIds, routes.map(row => row.definitionId))
       || !isDeepStrictEqual(bundle.coveredSourceFeatureHashes, routes.map(row => row.sourceFeatureHash))

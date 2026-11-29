@@ -4,9 +4,9 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-29T09:31:36.336Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-29T10:06:42.469Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-v8 的 500／2000 分已完成 Web 双席整局与独立冷重放。v10 工程房接入 Shock Cannon 及伤亡前 Detonation，两种分值均通过双席导表、部署和恢复。 竞技图原生 Shock Cannon 结算至第 11 签并通过冷重放。 v10 2000 分 Web 房已实签 Shock Cannon、显式伤亡和 Detonation。
+v8 的 500／2000 分已完成 Web 双席整局与独立冷重放。v10 工程房接入 Shock Cannon 及伤亡前 Detonation，两种分值均通过双席导表、部署和恢复。 竞技图原生 Shock Cannon 结算至第 11 签并通过冷重放。 v10 2000 分 Web 房已实签 Shock Cannon、显式伤亡和 Detonation。 v11 500／2000 分通过 Web 双席导表、部署和恢复，2000 分第 6 签实际设置 80 mm 工程炮塔。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 

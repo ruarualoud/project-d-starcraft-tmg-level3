@@ -55,6 +55,12 @@ Ocular 继续受共享设置回合锁、反应限次和阶段限制约束。Stru
 
 桌面 Firefly 目标表单与移动端 Restoration 画面分别保留在[桌面截图](evidence/turret-firefly-desktop.png)、[移动端截图](evidence/turret-restoration-mobile.png)；操作链、证据引用和回退条件见[Harness 回执](evidence/turret-harness.public.json)。
 
+## v11 人人房接线
+
+`--infested-turret-abilities` 为新工程房固定上述七个来源，保留 v10 的 Shock Cannon、Detonation 和 FT。SET 复用生命周期 2.26.0，与小规模的 Proxy Pylon 或标准规模的 Reaver 召唤共享来源束。已逐条对照 v10 两份房间原有生命周期路由，两规模的旧路由逐字段一致。标准房回合清理同时绑定已准入的 Nerazim 伤亡继续入口。新增游戏原子 0。
+
+500 和 2000 分均从 Web 大厅完成两席导表、开局部署、恢复与重放。2000 分房由 Stukov 席在第一轮第 6 签实际设置炮塔，80 mm 圆底座参与原生落点校验。Detection 和 Ocular Overwatch 当轮锁定，Structure 可用。Firefly、Infestation 和 Ocular Overwatch 的新房实战结算仍待签名，先前专项房的结算回执见上文。[500 分双席](evidence/pvp-engineering-web-infested-turret-skirmish.public.json) · [2000 分双席与炮塔设置](evidence/pvp-engineering-web-infested-turret-standard.public.json)
+
 ## 复核与边界
 
 ```sh
