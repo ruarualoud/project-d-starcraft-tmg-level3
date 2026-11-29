@@ -8,16 +8,18 @@ import {bindWave4TokenBoard} from './wave4-token-board-v1.mjs';
 export function createWave4FirebatScene(inputs,{kind='ranged',stimpack=true,compositionKind='small',upgrades=[],fireWallPlacement=false,
   opponentRecordKey='marine',opponentFaction='terran_armed_forces',opponentCards=['armory'],opponentUpgrades=[],opponentCompositionKind='small',opponentAnchorRecordKey,opponentStartsInReserves=false,alliedRecordKey,
   relocationDefinitionIds,meleeModifierDefinitionIds,protossSupportDefinitionIds,unitLifecycleDefinitionIds,
-  reactionDefinitionIds,beforeCasualtyPolicyVersion,opponentCharacteristicDefinitionIds=[],opponentCoherencyRangeMilliInches}={}){
+  reactionDefinitionIds,beforeCasualtyPolicyVersion,opponentCharacteristicDefinitionIds=[],opponentCoherencyRangeMilliInches,
+  battlefieldModifierDefinitionIds}={}){
   if(!['ranged','melee'].includes(kind))throw Error('FIREBAT_SCENE_KIND_INVALID');
   const template=createWave4TurretRoundScene(inputs),ids=[OFFICIAL_FIREBAT_STIMPACK_ID,...opponentCharacteristicDefinitionIds];
   if(fireWallPlacement)ids.push(OFFICIAL_INCINERATOR_GAUNTLETS_ID);
   const sourceDefinitionIds=[...ids,...(meleeModifierDefinitionIds||[]),...(relocationDefinitionIds||[]),...(protossSupportDefinitionIds||[]),
-    ...(unitLifecycleDefinitionIds||[]),...(reactionDefinitionIds||[])];
+    ...(unitLifecycleDefinitionIds||[]),...(reactionDefinitionIds||[]),...(battlefieldModifierDefinitionIds||[])];
   const unit=(id,key)=>({unitInstanceId:id,recordKey:'army_units:'+key,
     compositionKind:key==='firebat'?compositionKind:id==='enemy'?opponentCompositionKind:'small',upgrades:key==='firebat'?upgrades:opponentUpgrades});
   const built=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds,meleeModifierDefinitionIds,
-    characteristicDefinitionIds:ids,relocationDefinitionIds,unitLifecycleDefinitionIds,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true,
+    characteristicDefinitionIds:ids,relocationDefinitionIds,unitLifecycleDefinitionIds,battlefieldModifierDefinitionIds,
+    includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true,
     ...(reactionDefinitionIds?{reactionDefinitionIds,includeBeforeCasualtyBatch:true,beforeCasualtyPolicyVersion}:{}),
     includeMelee:true,candidatesBySide:{player1:{sideKey:'player1',scaleId:'Standard',mineralBudget:2000,
       factionRecordKey:'tactical_cards:terran_armed_forces',tacticalCardRecordKeys:['tactical_cards:armory'],units:[unit('firebat','firebat'),...(alliedRecordKey?[unit('ally',alliedRecordKey)]:[])]},
@@ -45,7 +47,7 @@ export function createWave4FirebatScene(inputs,{kind='ranged',stimpack=true,comp
     coherencyRangeForPiece:piece=>piece.id==='enemy'?opponentCoherencyRangeMilliInches:undefined});
   if(fireWallPlacement)bindWave4TokenBoard(inputs,state);
   return{state,sourceDefinitionIds,characteristicRuntimeDefinitionIds:ids,roundControl:true,
-    roundDefinitionIds:reactionDefinitionIds?sourceDefinitionIds:ids,
+    roundDefinitionIds:reactionDefinitionIds||battlefieldModifierDefinitionIds?sourceDefinitionIds:ids,
     runtimeOptions:{includeRanged:true,includeMelee:true,includePrecisionChoices:true,includeArmourChoices:true,includeReleasePhaseControl:true,
       ...(fireWallPlacement?{includeFireWallPlacementOnly:true}:{})},
     scenario:{kind:'wave4_firebat_'+kind,stimpack,declaredEngineeringPositions:true,officialFirebatRoundBaseMm:40,

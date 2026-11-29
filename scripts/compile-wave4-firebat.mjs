@@ -8,10 +8,14 @@ import {createOfficialReleaseManifestV2} from '../packages/source-data/official-
 import {createOfficialArmyBuilderCatalogueV2} from '../packages/source-data/official-army-builder-catalogue-v2.mjs';
 import {createOfficialUnitCardSupplyDataBundleV2} from '../packages/source-data/official-unit-card-supply-data-bundle-v1.mjs';
 import {verifyOfficialProductBaseSourceV1} from '../packages/source-data/official-product-base-source-v1.mjs';
+import {createOfficialBattlefieldAssetComponentProfileV1,createOfficialBattlefieldAssetComponentProfileV2}
+  from '../packages/source-data/official-battlefield-asset-component-profile-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 export const FIREBAT_DIRECTORY='build/wave4-web/firebat/candidate-v1';
+export const FIREBAT_CREEP_COMPILATION=Object.freeze({directory:'build/wave4-web/firebat/candidate-creep-v1',
+  releaseId:'wave4-u98-c88-r50-firebat-creep-engineering-v1',bindBattlefieldAssets:true});
 export async function compileWave4Firebat(root,{directory=FIREBAT_DIRECTORY,
-  releaseId='wave4-u98-c88-r50-firebat-engineering-v1'}={}){
+  releaseId='wave4-u98-c88-r50-firebat-engineering-v1',bindBattlefieldAssets=false}={}){
   const read=async ref=>JSON.parse(await fs.readFile(path.join(root,ref),'utf8'));
   const prior=await read('content/source-releases/wave3-20261116-deep-tunnel-geometry-release-v2.json'),faq=prior.source.references.faq;
   if(faq?.version!=='1.3'||faq.byteHash!=='65cb2399c44e29b45d65faddbade7c72a46726e7b9c812e2c4af57c1704cc213')
@@ -38,13 +42,20 @@ export async function compileWave4Firebat(root,{directory=FIREBAT_DIRECTORY,
   artifacts.unitCharacteristics=createOfficialUnitCardSupplyDataBundleV2({dataset:inputs.dataset,snapshot:inputs.snapshot,
     releaseContext:context,modelBaseGeometryDataBundle:artifacts.geometry,
     armyBuilderUnitDataBundle:artifacts.armyBuilder.armyResourceBudgetDataBundle.factionArmyEligibilityDataBundle.unitDataBundle});
-  context={...context,manifest:manifestFor({...context.manifest.components,
+  const components={...context.manifest.components};
+  if(bindBattlefieldAssets){
+    artifacts.battlefieldAssets=createOfficialBattlefieldAssetComponentProfileV2({context,
+      legacyProfile:createOfficialBattlefieldAssetComponentProfileV1(),references:inputs.componentReferences});
+    components.battlefieldAssets={ref:directory+'/battlefieldAssets.json',version:artifacts.battlefieldAssets.semanticVersion,
+      integrity:{field:'profileHash',value:artifacts.battlefieldAssets.profileHash}};
+  }
+  context={...context,manifest:manifestFor({...components,
     armyBuilder:binding('armyBuilder',artifacts.armyBuilder),unitCharacteristics:binding('unitCharacteristics',artifacts.unitCharacteristics)}),resources:artifacts};
   return{...inputs,directory,artifacts,context,firebatBaseSource:source,
     admissionScope:'Firebat consumer development only; main Builder remains 102/119 pending complete unit',fullMatchAdmission:false};
 }
-export async function loadWave4FirebatInputs(root){
-  const inputs=await compileWave4Firebat(root);
+export async function loadWave4FirebatInputs(root,options){
+  const inputs=await compileWave4Firebat(root,options);
   for(const [key,value]of Object.entries({...inputs.artifacts,'release-manifest':inputs.context.manifest}))
     await atomicWrite(path.join(root,inputs.directory,key+'.json'),JSON.stringify(value,null,2)+'\n');
   return inputs;
