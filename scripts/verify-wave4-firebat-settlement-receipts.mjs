@@ -17,6 +17,7 @@ const cases = [
   { ref: 'firebat-stimpack-flamer-melee', melee: true },
   { ref: 'firebat-flamer-melee-web', melee: true, web: true },
   { ref: 'pvp-engineering-web-siege-detonation-match-skirmish', fullMatch: true },
+  { ref: 'pvp-engineering-web-tal-darim-reserve-aura-match-skirmish', fullMatch: true },
 ];
 
 const results = [];

@@ -1209,6 +1209,22 @@
           "fireItUpDeclaredRevision": 81,
           "fireItUpCompletedRevision": 87
         },
+        "reserveAuraSkirmishTerminal": {
+          "abilityScope": "scoped_native_abilities_v17",
+          "roomId": "product-wave4-pvp-c66d2b1a-1320-48b3-ad4c-22c2069768e1",
+          "revision": 167,
+          "round": 5,
+          "scores": {
+            "player1": 0,
+            "player2": 1
+          },
+          "stateHash": "ed2e6444525e5f56fb5d7e2c4c4ddcabeefb40d01ead42b1fdcd029cefc808e9",
+          "fireItUpCompletedRevision": 87,
+          "fireWallTriggers": 4,
+          "recoveredBothSeatsInOriginalService": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-match-skirmish.public.json",
+          "fullMatchAdmission": false
+        },
         "pylonStandardTerminal": {
           "abilityScope": "scoped_native_abilities_v16",
           "roomId": "product-wave4-pvp-b4bac591-7ea3-4e31-ba8b-50f5da2456b0",

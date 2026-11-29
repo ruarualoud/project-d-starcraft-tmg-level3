@@ -195,6 +195,8 @@ Fire it Up 与 Flame Strike 的伤亡复核同时读取签名回执的实际提�
 
 v17 的 500 分原房曾在第 80 签后因漏导入射击几何查询而拒绝合法的 Fire it Up。补齐原生模板执行器的导入后，从同一签名房恢复。第 81 签声明，第 84 签结清普通批，第 87 签结清覆盖两名 Slayer 的 FT 主批，固定 Surge 2，武器完成一次。本次盖板为单目标批次。v19 的 500 分原房第 16 签结清普通 Perdition Flamethrower，第 32 签设置 Proxy Pylon。[v17 实战盖板](evidence/pvp-engineering-web-tal-darim-reserve-aura-combat-skirmish.public.json) · [v19 实战检查点](evidence/pvp-engineering-web-tactics-combat-skirmish.public.json)
 
+同一 v17 原房第五轮第 167 签终局，Terran 方以 1–0 获胜。整局四次触发火墙，第 147 签移除一名 Slayer 并打开移动重排。桌面与手机席均从原服务恢复并重放到终态。第 84／87 签的 Fire it Up 两批也加入逐批审计，现共九房、31 批。[v17 双席终局](evidence/pvp-engineering-web-tal-darim-reserve-aura-match-skirmish.public.json) · [盖板逐批审计](evidence/firebat-settlement-audit.public.json)
+
 同一 v10 原房从独立 Web 服务由桌面和手机冷恢复。两席核对第 154 签的终态哈希，主批和普通池与逐批专项审计一致，新增签名 0。[终局冷重放](evidence/pvp-engineering-web-siege-detonation-terminal-replay-skirmish.public.json)
 
 同批的 v10 2000 分原房也在独立 Web 服务重验。Shock Cannon 第 35 签声明，第 38 签经 Detonation 反应后完成主批。6 个覆盖模型加坦克的 BT+4 得 10 个攻击骰，采用固定 Surge 6；目标席选择伤亡并沿用原骰。桌面与手机均恢复第 95 签，2–0，新增签名 0。重放校验的请求时限单独延长，覆盖并行验收时出现的慢重放。[2000 分终局冷重放](evidence/pvp-engineering-web-siege-detonation-terminal-replay-standard.public.json)

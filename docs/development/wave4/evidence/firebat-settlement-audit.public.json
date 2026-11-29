@@ -601,6 +601,48 @@
       "webTerminal": true,
       "declarationRevision": 72,
       "coverageReceiptHash": "c095d4bd457d0409098aaf7f747f6756edee2ba9ee9a681a68b910b6b7521d5f"
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-tal-darim-reserve-aura-match-skirmish.public.json",
+      "roomId": "product-wave4-pvp-c66d2b1a-1320-48b3-ad4c-22c2069768e1",
+      "signedActions": 167,
+      "stateHash": "ed2e6444525e5f56fb5d7e2c4c4ddcabeefb40d01ead42b1fdcd029cefc808e9",
+      "melee": false,
+      "web": true,
+      "completionRevision": 87,
+      "resolved": [
+        {
+          "revision": 84,
+          "batchId": "numeric",
+          "targetId": "player1-unit-1",
+          "targetKind": "numeric",
+          "attackDice": 2,
+          "armourDice": 2,
+          "evadeDice": 0,
+          "totalDamage": 1,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 87,
+          "batchId": "player2-unit-1-model-3::player1-unit-1",
+          "targetId": "player1-unit-1",
+          "targetKind": "primary",
+          "coveredModels": 2,
+          "targetOwner": "player1",
+          "attackDice": 2,
+          "armourDice": 2,
+          "evadeDice": 0,
+          "fixedSurge": 2,
+          "totalDamage": 1,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        }
+      ],
+      "skipped": [],
+      "webTerminal": true,
+      "declarationRevision": 81,
+      "coverageReceiptHash": "455d3cbf6305cdfec21215eb76b24d2bf7fdae225a0a59f2b3aac0cbbf69d600"
     }
   ],
   "geometryMillimetres": [
