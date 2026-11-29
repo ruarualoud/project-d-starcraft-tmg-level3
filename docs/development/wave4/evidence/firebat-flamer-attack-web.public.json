@@ -1,0 +1,136 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/flamer-web-3S2r5f",
+  "results": [
+    {
+      "kind": "firebat-flamer",
+      "sourceRoomId": "wave4-firebat-flamer-ranged-flamer-coverage-Un38lo",
+      "sourceStateHash": "9a3be7453d621d2ef89caceb0cffd5d3ea3e64a0b81828939f15fbaaca1e2ff4",
+      "sourcePrefixReceipts": 0,
+      "trace": [
+        {
+          "actionType": "firebat_flamer_attack",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "a952621b22978c459496905106bb80ccaabae30bb055dde2d278cac59fc506c5"
+        },
+        {
+          "actionType": "resolve_blast_template_batch",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "1d23f95e2705e810be40ce5d654558a924681ebe4b3b945106162ec1a105a0d7"
+        },
+        {
+          "actionType": "choose_blast_template_casualties",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "4ad426f964d18ba5815663dff5c829f75e11fce36e9a93faec84a83732205066"
+        },
+        {
+          "actionType": "resolve_blast_template_batch",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 4,
+          "stateHash": "8bad2dcd70e2d6867e727abe0cbb77138c155679de9db0dac47d24d94d88da13"
+        },
+        {
+          "actionType": "choose_blast_template_casualties",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 5,
+          "stateHash": "9a97a6b0446d7bf8632bd35a20be1814b682508f412857bab1b4b552287d8e40"
+        },
+        {
+          "actionType": "resolve_blast_template_batch",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 6,
+          "stateHash": "b484082f99676a6cb8ded0662e29d8732a1eb3b40ecfd4abc0d9836f885a9183"
+        },
+        {
+          "actionType": "resolve_blast_template_batch",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 7,
+          "stateHash": "4b130dc07d85168353050576c943a720b4896f50627b63331b67426c0ab50092"
+        },
+        {
+          "actionType": "resolve_blast_template_batch",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 8,
+          "stateHash": "290a37ea10e7f457fe31cd95c4cb268033f521bd1f4fc0f0f0c84083311d2877"
+        },
+        {
+          "actionType": "resolve_blast_template_batch",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 9,
+          "stateHash": "7bb5239dc1876754cc23d50603ca0dcff5dc6577114af6fb983781501a7ca041"
+        },
+        {
+          "actionType": "choose_blast_template_casualties",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 10,
+          "stateHash": "1127937e097ebda47fb4546a5fba401fce219f8ff82616d876e35a49dc50b480"
+        }
+      ],
+      "signedActions": 10,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "firebat-flamer",
+          "actionType": "firebat_flamer_attack",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "primaryTargetUnitId",
+            "shots"
+          ],
+          "modelCount": 6,
+          "nativeIntentOnly": true
+        }
+      ],
+      "flamerModels": 2,
+      "numericModels": 4,
+      "friendlySpilloverSettled": true,
+      "weaponCompletions": 1
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "firebat-flamer",
+      "actionType": "firebat_flamer_attack",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "primaryTargetUnitId",
+        "shots"
+      ],
+      "modelCount": 6,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 10,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

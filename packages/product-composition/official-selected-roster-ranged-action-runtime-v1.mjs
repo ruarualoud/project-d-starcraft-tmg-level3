@@ -1569,7 +1569,7 @@ function diceValue(expression, outcome) {
 function templateHitDice(profile, geometry, rateOfAttackModifier, lockedBonus = 0, weaponHitPenalty = 0) {
   const batch = geometry.templateBatch;
   const count = Math.max(0, batch.affectedModelIds.length + (batch.mainTarget
-    ? profile.templateWeapon.mainTargetRateModifier + rateOfAttackModifier : 0));
+    ? (profile.templateWeapon?.mainTargetRateModifier ?? 0) + rateOfAttackModifier : 0));
   const row = geometry.modelAttackRows[0];
   return Array.from({ length: count }, (_, ordinal) => ({
     dieId: row.attackerModelId + ':template:' + ordinal,
@@ -1591,7 +1591,9 @@ function batchProfile(profile, geometry, attackerModifiers, rangedModifiers,
     || protossModifiers.firstWeaponInstant === true;
   const targetStationary = statusNamed(target, "stationary");
   const templateBatch = geometry.templateBatch;
-  if (Boolean(profile.templateWeapon) !== Boolean(templateBatch)) fail('SELECTED_RANGED_TEMPLATE_GEOMETRY_REQUIRED');
+  if (Boolean(profile.templateWeapon || geometry.firebatBatchKind === 'flamer') !== Boolean(templateBatch)) {
+    fail('SELECTED_RANGED_TEMPLATE_GEOMETRY_REQUIRED');
+  }
   const printedRateOfAttack = templateBatch ? null : Number(profile.rateOfAttack);
   const rateOfAttackModifier = templateBatch && !templateBatch.mainTarget ? 0
     : Number(attackerModifiers.rateOfAttackModifier || 0);
@@ -1648,7 +1650,8 @@ function batchProfile(profile, geometry, attackerModifiers, rangedModifiers,
   const removedAttackDice = [...guardianRemovedDice, ...pointDefenseRemovedDice];
   const baseSurge = profile.surge ? clone(profile.surge) : null;
   const surge = templateBatch ? (templateBatch.mainTarget && baseSurge
-    ? { ...baseSurge, diceExpression: 'BT', fixedResult: templateBatch.affectedModelIds.length } : null)
+    ? { ...baseSurge, diceExpression: geometry.firebatBatchKind === 'flamer' ? 'FT' : 'BT',
+      fixedResult: templateBatch.affectedModelIds.length } : null)
     : targetModifiers.surgeDice && targetModifiers.surgeTypes?.length > 0
     ? { targetTags: clone(targetModifiers.surgeTypes),
       diceExpression: targetModifiers.surgeDice }
@@ -3662,8 +3665,14 @@ export function createOfficialSelectedRosterTemplateBatchContextV1({ state, piec
   const target = state.pieces.find(row => row.id === targetUnitId);
   const profile = projectOfficialRangedDeclarationProfileV1(state, pieceId,
     getOfficialAttackProfileV3(state.officialAttackProfileCatalogue, profileKey));
-  if (!piece || !target || profile.templateWeapon?.templateType !== 'blast'
-    || profile.recordKey !== piece.officialUnitRecordKey || !geometry.templateBatch
+  const firebat = !profile.templateWeapon && profile.recordKey === 'army_units:firebat'
+    && profile.weaponName === 'Perdition Flamethrower'
+    && ['numeric', 'flamer'].includes(geometry.firebatBatchKind)
+    && Boolean(geometry.templateBatch) === (geometry.firebatBatchKind === 'flamer');
+  const blast = profile.templateWeapon?.templateType === 'blast'
+    && geometry.templateBatch && !geometry.firebatBatchKind;
+  if (!piece || !target || !(blast || firebat)
+    || profile.recordKey !== piece.officialUnitRecordKey
     || profile.sourceRecordHash !== piece.sourceRecordHash || profile.payloadHash !== piece.officialPayloadHash) {
     fail('SELECTED_RANGED_TEMPLATE_SOURCE_INVALID');
   }

@@ -1,0 +1,207 @@
+{
+  "schema": "starcraft_tmg_wave4_detonation_template_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/stukov-units/detonation-template-AfVQUa",
+  "results": [
+    {
+      "id": "spillover-first-use",
+      "use": true,
+      "spilloverFirst": true,
+      "attempt": 0,
+      "roomId": "wave4-detonation-template-spillover-first-use-0",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-template-AfVQUa/spillover-first-use-0",
+      "signedActions": 9,
+      "stateHash": "8eb924c0e0453bf92536f60465cec32c015bce7a8e81db74c11171518530caec",
+      "coverageSatisfied": true,
+      "attackerDestroyed": true,
+      "frames": [
+        {
+          "hostKind": "blast_template",
+          "rows": [
+            {
+              "targetPieceId": "spillover",
+              "targetProfile": {
+                "recordKey": "army_units:infested_trooper",
+                "sourceRecordHash": "ace8c6852b08d71076a2933b5a5835d6805fc0830f60854f904d8a5ffe21631e",
+                "payloadHash": "454bde3489f4a9c9eff6521cf881d1a526ae33318dfdda7b252c1ca5be28821d",
+                "unitId": "infested_trooper",
+                "unitName": "Infested Trooper",
+                "faction": "Zerg",
+                "combatTags": [
+                  "biological",
+                  "ground",
+                  "infested",
+                  "light"
+                ],
+                "armourThreshold": 4,
+                "evadeThreshold": 6,
+                "hitPoints": 4,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": 1,
+                    "maximumModels": 1,
+                    "supply": 0
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 2,
+                    "maximumModels": 3,
+                    "supply": 1
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [
+                  {
+                    "weaponName": "Bayonet",
+                    "linkedTo": "-",
+                    "costSmall": 0,
+                    "costLarge": 0,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 2,
+                    "hitThreshold": 5,
+                    "damage": 1,
+                    "surge": null,
+                    "behaviorText": "",
+                    "sourceTextHash": "9b0f85969b11da20c6d837f23a06335f8572bfd798460de3083ed124cef9205a"
+                  }
+                ],
+                "weaponlessCombatProfileAllowed": false
+              },
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "9cf7a67566c856670b4caf5c7bc3d7acadc9f82a9a4c78ca4f2dd057e47a160c",
+                "selectionHash": "bd47142a20302bc85bff5f6ba3d9e663df6c6378fc9c321d87c8a3e45de05b6c",
+                "targetPieceId": "spillover",
+                "casualtyModelIds": [
+                  "spillover-model-1",
+                  "spillover-model-2"
+                ],
+                "remainingModelIds": [
+                  "spillover-model-3"
+                ],
+                "remainingEngagedEnemyUnitIds": [],
+                "postDamageMarker": 2,
+                "targetDestroyed": false,
+                "discardedOverflowDamage": 0,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "02c1dd7b39b099ad117fff6c3ac071c2ca528af5ae5891c53c7ce7c41fb59620"
+              },
+              "attackResolutionHash": "fa5f1e3e67b8ad9a0a8fc2e49ee6c61a4bc5a09e8a19dd1b6c0bc8093a459e70",
+              "reservationHash": "57e57c1b4de8db54af54564984e2d04bf5cbbaedd58ca3f247861e29c3093657"
+            }
+          ],
+          "activationContext": {
+            "activeSideKey": "player1",
+            "activationId": "1:assault:player1:attacker"
+          }
+        }
+      ],
+      "trace": [
+        {
+          "revision": 2,
+          "actionType": "choose_blast_template_casualties",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 4,
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "stackDepth": 1
+        },
+        {
+          "revision": 5,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 6,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 7,
+          "actionType": "resolve_blast_template_batch",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 8,
+          "actionType": "choose_blast_template_casualties",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 9,
+          "actionType": "resolve_blast_template_batch",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "originalDiceAndCasualtyOrderPreserved": true,
+      "supplyExactlyOnce": true,
+      "templateCompletedOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true,
+      "siegeProfileUnchanged": true,
+      "siegeBatches": [
+        {
+          "targetId": "spillover",
+          "mainTarget": false,
+          "hitDice": 3,
+          "surgeRolls": [],
+          "surgeResults": [],
+          "casualtyModelIds": [
+            "spillover-model-1",
+            "spillover-model-2"
+          ]
+        },
+        {
+          "targetId": "defender",
+          "mainTarget": true,
+          "hitDice": 10,
+          "surgeRolls": [],
+          "surgeResults": [
+            6
+          ],
+          "casualtyModelIds": [
+            "defender-model-1",
+            "defender-model-2",
+            "defender-model-3",
+            "defender-model-4",
+            "defender-model-5",
+            "defender-model-6"
+          ]
+        }
+      ]
+    }
+  ],
+  "noDamageControls": [],
+  "newGameAtomsImplemented": 0,
+  "implementedCumulativeAtoms": 6,
+  "otherRemovalHostsPending": true,
+  "fullMatchAdmission": false,
+  "sourceHeldDefinitions": 39,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

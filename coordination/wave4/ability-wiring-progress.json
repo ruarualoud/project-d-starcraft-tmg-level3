@@ -6262,11 +6262,12 @@
         "classification": "data_change",
         "actualConsumers": [
           "numeric ranged attack",
-          "native defence/casualties and activation completion"
+          "native defence/casualties and activation completion",
+          "committed partial-FT ranged attack across numeric, primary and friendly spillover batches"
         ],
         "allConsumersVerified": false,
         "pendingConsumers": [
-          "per-model FT combination"
+          "mixed attack with active Stimpack and the complete engineering lobby"
         ]
       },
       {
@@ -6338,7 +6339,10 @@
       "docs/development/wave4/evidence/firebat-current-cold.public.json",
       "docs/development/wave4/evidence/consume-legacy-cold.public.json",
       "docs/development/wave4/evidence/firebat-foundation-consumers.public.json",
-      "docs/development/wave4/evidence/firebat-flamer-coverage.public.json"
+      "docs/development/wave4/evidence/firebat-flamer-coverage.public.json",
+      "docs/development/wave4/evidence/firebat-flamer-attack.public.json",
+      "docs/development/wave4/evidence/firebat-flamer-attack-web.public.json",
+      "docs/development/wave4/evidence/firebat-siege-template-coexistence.public.json"
     ],
     "newCompleteAtoms": 0,
     "implementedCumulativeAtoms": 6,
@@ -6379,6 +6383,46 @@
       "damageAndCasualtiesVerified": false,
       "webVerified": false,
       "evidenceRef": "docs/development/wave4/evidence/firebat-flamer-coverage.public.json"
+    },
+    "rangedFlamerAttack": {
+      "status": "passed_scoped_native_and_web",
+      "rootRuntimeVersion": "3.277.0",
+      "newCompleteAtoms": 0,
+      "definitionId": "unit:firebat/fire-it-up-assault-phase@1",
+      "attackWeaponDefinitionId": "unit:firebat/perdition-flamethrower-assault-phase@1",
+      "actualConsumers": [
+        {
+          "file": "packages/product-composition/official-blast-template-attack-runtime-v1.mjs",
+          "exportName": "createOfficialBlastTemplateAttackRuntimeV1",
+          "role": "signed per-model declaration, batch ordering, reaction and defender casualty continuation, one weapon completion"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs",
+          "exportName": "createOfficialSelectedRosterTemplateBatchContextV1",
+          "role": "ordinary contributor dice, fixed-surge main FT and separate no-surge spillover, existing hit and defence pools"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "describeNativeActionFormV1",
+          "role": "mobile model and aim-point choice followed by the room approval and signed settlement"
+        }
+      ],
+      "engineeringGeometryMillimetres": [
+        190,
+        60
+      ],
+      "nativeAndWebDamageResolved": true,
+      "siegeBatchCoexistenceVerified": true,
+      "remainingConsumers": [
+        "Need A Light? actual melee resolution",
+        "mixed attack with active Stimpack and the complete engineering lobby"
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/firebat-flamer-attack.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-attack-web.public.json",
+        "docs/development/wave4/evidence/firebat-siege-template-coexistence.public.json"
+      ],
+      "fullMatchAdmission": false
     }
   },
   "talDarimThresholdGate": {

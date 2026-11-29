@@ -1,0 +1,282 @@
+{
+  "schema": "starcraft_tmg_wave4_firebat_flamer_attack_v1",
+  "status": "passed_scoped_native_ranged",
+  "geometryMillimetres": [
+    190,
+    60
+  ],
+  "engineeringOnly": true,
+  "results": [
+    {
+      "kind": "ranged",
+      "roomId": "wave4-firebat-flamer-ranged-flamer-coverage-Un38lo",
+      "directoryRef": "build/wave4-web/firebat/flamer-coverage-Un38lo/ranged",
+      "stateHash": "9a3be7453d621d2ef89caceb0cffd5d3ea3e64a0b81828939f15fbaaca1e2ff4",
+      "sourceProfileHash": "3d084e910b2aa5eff4708d71531db17ed28ff4bd224fdc763b59c92618c4e2ab",
+      "coverageRuntimeHash": "1cff0d5a78f823a5831c4510e2a4303f13fe0c5563ca1d5950830ce6f762c354",
+      "queryReceiptHash": "0f6dbecb0adb628f593354d555e99b6e17d4e953b53d13d1b744e5baa101654d",
+      "shots": [
+        {
+          "attackerModelId": "firebat-model-1",
+          "batches": [
+            {
+              "unitId": "enemy",
+              "sideKey": "player2",
+              "mainTarget": true,
+              "affectedModelIds": [
+                "enemy-model-1",
+                "enemy-model-2",
+                "enemy-model-3",
+                "enemy-model-4",
+                "enemy-model-5",
+                "enemy-model-6"
+              ],
+              "baseAttackDice": 6,
+              "surgeDice": 0,
+              "fixedSurgeResult": 6,
+              "appliesRateOfAttackModifiers": true
+            },
+            {
+              "unitId": "ally",
+              "sideKey": "player1",
+              "mainTarget": false,
+              "affectedModelIds": [
+                "ally-model-1"
+              ],
+              "baseAttackDice": 1,
+              "surgeDice": 0,
+              "fixedSurgeResult": 0,
+              "appliesRateOfAttackModifiers": false
+            },
+            {
+              "unitId": "firebat",
+              "sideKey": "player1",
+              "mainTarget": false,
+              "affectedModelIds": [
+                "firebat-model-3"
+              ],
+              "baseAttackDice": 1,
+              "surgeDice": 0,
+              "fixedSurgeResult": 0,
+              "appliesRateOfAttackModifiers": false
+            }
+          ]
+        },
+        {
+          "attackerModelId": "firebat-model-3",
+          "batches": [
+            {
+              "unitId": "enemy",
+              "sideKey": "player2",
+              "mainTarget": true,
+              "affectedModelIds": [
+                "enemy-model-1",
+                "enemy-model-3",
+                "enemy-model-4",
+                "enemy-model-6"
+              ],
+              "baseAttackDice": 4,
+              "surgeDice": 0,
+              "fixedSurgeResult": 4,
+              "appliesRateOfAttackModifiers": true
+            },
+            {
+              "unitId": "ally",
+              "sideKey": "player1",
+              "mainTarget": false,
+              "affectedModelIds": [
+                "ally-model-1",
+                "ally-model-2",
+                "ally-model-4",
+                "ally-model-5"
+              ],
+              "baseAttackDice": 4,
+              "surgeDice": 0,
+              "fixedSurgeResult": 0,
+              "appliesRateOfAttackModifiers": false
+            }
+          ]
+        }
+      ],
+      "numericModelIds": [
+        "firebat-model-2",
+        "firebat-model-4",
+        "firebat-model-5",
+        "firebat-model-6"
+      ],
+      "unchangedSignedRevision": 0,
+      "coldCoverageMatches": true,
+      "actualDamageResolved": true,
+      "attack": {
+        "signedActions": 11,
+        "terminalStateHash": "7d15a25b104855e847d8c292d3f97e10876d8c71f85b205962fa4afa168588c9",
+        "batchPlans": [
+          {
+            "batchId": "firebat-model-1::ally",
+            "ownerSide": "player1",
+            "targetId": "ally",
+            "template": true,
+            "mainTarget": false,
+            "dice": {
+              "hit": 1,
+              "surge": 0,
+              "armour": 1,
+              "evade": 0
+            },
+            "fixedSurge": null
+          },
+          {
+            "batchId": "numeric",
+            "ownerSide": "player1",
+            "targetId": "enemy",
+            "template": false,
+            "mainTarget": true,
+            "dice": {
+              "hit": 8,
+              "surge": 1,
+              "armour": 8,
+              "evade": 0
+            },
+            "fixedSurge": null
+          },
+          {
+            "batchId": "firebat-model-1::enemy",
+            "ownerSide": "player1",
+            "targetId": "enemy",
+            "template": true,
+            "mainTarget": true,
+            "dice": {
+              "hit": 4,
+              "surge": 0,
+              "armour": 4,
+              "evade": 0
+            },
+            "fixedSurge": 4
+          },
+          {
+            "batchId": "firebat-model-1::firebat",
+            "ownerSide": "player1",
+            "targetId": "firebat",
+            "template": true,
+            "mainTarget": false,
+            "dice": {
+              "hit": 1,
+              "surge": 0,
+              "armour": 1,
+              "evade": 0
+            },
+            "fixedSurge": null
+          },
+          {
+            "batchId": "firebat-model-3::enemy",
+            "ownerSide": "player1",
+            "targetId": "enemy",
+            "template": true,
+            "mainTarget": true,
+            "dice": {
+              "hit": 2,
+              "surge": 0,
+              "armour": 2,
+              "evade": 0
+            },
+            "fixedSurge": 2
+          },
+          {
+            "batchId": "firebat-model-3::ally",
+            "ownerSide": "player1",
+            "targetId": "ally",
+            "template": true,
+            "mainTarget": false,
+            "dice": {
+              "hit": 4,
+              "surge": 0,
+              "armour": 4,
+              "evade": 0
+            },
+            "fixedSurge": null
+          }
+        ],
+        "settlements": [
+          {
+            "batchId": "firebat-model-1::ally",
+            "targetId": "ally",
+            "hitDice": 1,
+            "surgeRolls": [],
+            "surgeResults": [],
+            "casualtyModelIds": [],
+            "postDamageMarker": 0
+          },
+          {
+            "batchId": "numeric",
+            "targetId": "enemy",
+            "hitDice": 8,
+            "surgeRolls": [
+              4
+            ],
+            "surgeResults": [
+              2
+            ],
+            "casualtyModelIds": [
+              "enemy-model-1",
+              "enemy-model-2"
+            ],
+            "postDamageMarker": 0
+          },
+          {
+            "batchId": "firebat-model-1::enemy",
+            "targetId": "enemy",
+            "hitDice": 4,
+            "surgeRolls": [],
+            "surgeResults": [
+              4
+            ],
+            "casualtyModelIds": [
+              "enemy-model-3"
+            ],
+            "postDamageMarker": 1
+          },
+          {
+            "batchId": "firebat-model-1::firebat",
+            "targetId": "firebat",
+            "hitDice": 1,
+            "surgeRolls": [],
+            "surgeResults": [],
+            "casualtyModelIds": [],
+            "postDamageMarker": 0
+          },
+          {
+            "batchId": "firebat-model-3::enemy",
+            "targetId": "enemy",
+            "hitDice": 2,
+            "surgeRolls": [],
+            "surgeResults": [
+              2
+            ],
+            "casualtyModelIds": [
+              "enemy-model-4"
+            ],
+            "postDamageMarker": 0
+          },
+          {
+            "batchId": "firebat-model-3::ally",
+            "targetId": "ally",
+            "hitDice": 4,
+            "surgeRolls": [],
+            "surgeResults": [],
+            "casualtyModelIds": [
+              "ally-model-1"
+            ],
+            "postDamageMarker": 0
+          }
+        ],
+        "weaponCompletions": 1,
+        "coldReplay": true
+      }
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "newCompleteAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

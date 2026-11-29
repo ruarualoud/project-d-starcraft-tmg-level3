@@ -10,9 +10,11 @@ import {inspectOfficialMultiModelCasualtySelectionV1} from '../packages/rule-ato
 import {atomicWrite} from './lib/development-context.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),inputs=await loadWave4StukovUnitInputs(root);
 const resume=process.argv.find(a=>a.startsWith('--resume='))?.slice(9);
+const firebatCoexist=process.argv.includes('--firebat-coexist');
 const directory=resume?path.resolve(root,resume):await fs.mkdtemp(path.join(root,'build/wave4-web/stukov-units/detonation-template-')),results=[],noDamageControls=[];
 assert.ok(directory.startsWith(path.join(root,'build/wave4-web/stukov-units/detonation-template-')));
-const specs=[{id:'main-first-use',use:true},{id:'main-first-decline',use:false},{id:'spillover-first-use',use:true,spilloverFirst:true}];
+const specs=[{id:'main-first-use',use:true},{id:'main-first-decline',use:false},{id:'spillover-first-use',use:true,spilloverFirst:true}]
+ .filter(spec=>!firebatCoexist||spec.spilloverFirst);
 function parameters(state,d){const schema=d.parameterSchema||d.sourceDomain.parameterSchema;
  if(!schema.required.includes('casualtyModelIds'))return timingParameters(d);
  const p=state.pendingAction?.casualtyDomain?state.pendingAction:state.pendingOfficialAutomaticHits
@@ -25,7 +27,23 @@ for(const spec of specs)for(let attempt=0;attempt<8;attempt++){
  const caseDirectory=path.join(directory,spec.id+'-'+attempt),roomId='wave4-detonation-template-'+spec.id+'-'+attempt;
  if(resume){const saved=await fs.readFile(path.join(caseDirectory,'result.public.json'),'utf8').then(JSON.parse).catch(e=>{if(e.code==='ENOENT')return null;throw e;});
   if(saved){if(saved.coverageSatisfied){results.push(saved);break;}noDamageControls.push(saved);continue;}}
- const scene=await createWave4DetonationTemplateScene(inputs,{root,...spec}),bound=await bindWave4TurretRoom({inputs,...scene,directory:caseDirectory});
+ const scene=await createWave4DetonationTemplateScene(inputs,{root,...spec,firebatCoexist});
+ const bound=await bindWave4TurretRoom({inputs,...scene,directory:caseDirectory});
+ let siegeProfileUnchanged=false;
+ if(firebatCoexist){
+  const legacyScene=await createWave4DetonationTemplateScene(inputs,{root,...spec});
+  const legacy=await bindWave4TurretRoom({inputs,...legacyScene,directory:path.join(caseDirectory,'legacy-binding')});
+  const inspect=(bound,{state,templateParameters})=>{
+   const runtime=bound.runtime.templateAttack;
+   const domain=runtime.enumerate(state).parameterDomains.find(row=>row.actionType==='blast_template_attack');
+   assert.equal(domain?.weaponName,'Shock Cannon');
+   const {action}=runtime.instantiate(state,domain,templateParameters);
+   const {profileForBatch,mechanicalPlan,geometry}=runtime.inspectContext(state,action);
+   return{profileForBatch,mechanicalPlan,geometry};
+  };
+  assert.deepEqual(inspect(bound,scene),inspect(legacy,legacyScene));
+  siegeProfileUnchanged=true;
+ }
  let native=bound.open(),expected;const trace=[],frames=new Map();
  try{const credentials=await native.create(roomId,bound.authority);
   await native.commit({roomId,credential:credentials.player1,operationKey:'template',select:d=>d.actionType==='blast_template_attack',parameters:()=>scene.templateParameters});
@@ -57,11 +75,23 @@ for(const spec of specs)for(let attempt=0;attempt<8;attempt++){
   const replay=native.engine.replay({initialEnvelope:b.initialEnvelope,journal});assert.equal(replay.ok,true);assert.deepEqual(replay.envelope,expected.envelope);
  }finally{native.close();}
  const s=expected.envelope.state,coverageSatisfied=frames.size>0&&(!spec.use||s.pieces.find(p=>p.id==='attacker').isDestroyed);
+ const attacks=s.log.flatMap(row=>row.events).filter(event=>event.type==='ranged_attack'&&event.weaponName==='Shock Cannon');
+ const siegeBatches=attacks.map(({targetId,templateBatch,stages,casualtyModelIds})=>({
+  targetId,mainTarget:templateBatch.mainTarget,hitDice:stages.hit.dice,
+  surgeRolls:stages.effects.surgeRolls,surgeResults:stages.effects.surgeResults,casualtyModelIds}));
+ if(firebatCoexist){
+  assert.equal(siegeBatches[0].targetId,'spillover');
+  assert.ok(siegeBatches.some(row=>row.mainTarget));
+  assert.ok(siegeBatches.every(row=>row.surgeRolls.length===0));
+  assert.ok(siegeBatches.filter(row=>!row.mainTarget).every(row=>row.surgeResults.length===0));
+ }
  const result={...spec,attempt,roomId,directoryRef:path.relative(root,caseDirectory),signedActions:expected.stateRevision,stateHash:expected.envelope.stateHash,
   coverageSatisfied,attackerDestroyed:s.pieces.find(p=>p.id==='attacker').isDestroyed,frames:[...frames.values()].map(f=>({hostKind:f.hostKind,rows:f.rows,activationContext:f.activationContext})),trace,
-  originalDiceAndCasualtyOrderPreserved:true,supplyExactlyOnce:true,templateCompletedOnce:true,coldReplay:true,idempotencyVerified:true};
+  originalDiceAndCasualtyOrderPreserved:true,supplyExactlyOnce:true,templateCompletedOnce:true,coldReplay:true,idempotencyVerified:true,
+  ...(firebatCoexist?{siegeProfileUnchanged,siegeBatches}: {})};
  await atomicWrite(path.join(caseDirectory,'result.public.json'),JSON.stringify(result,null,2));
  if(!coverageSatisfied){noDamageControls.push(result);assert.ok(attempt<7,'NATIVE_TEMPLATE_COVERAGE_NOT_REACHED');continue;}results.push(result);break;
 }
-await atomicWrite(path.join(root,'docs/development/wave4/evidence/detonation-template.public.json'),JSON.stringify({schema:'starcraft_tmg_wave4_detonation_template_v1',status:'passed_scoped',runRef:path.relative(root,directory),results,noDamageControls,
+const evidenceFile=firebatCoexist?'firebat-siege-template-coexistence.public.json':'detonation-template.public.json';
+await atomicWrite(path.join(root,'docs/development/wave4/evidence',evidenceFile),JSON.stringify({schema:'starcraft_tmg_wave4_detonation_template_v1',status:'passed_scoped',runRef:path.relative(root,directory),results,noDamageControls,
  newGameAtomsImplemented:0,implementedCumulativeAtoms:6,otherRemovalHostsPending:true,fullMatchAdmission:false,sourceHeldDefinitions:39,modelCalls:0,trainingTruth:false},null,2));

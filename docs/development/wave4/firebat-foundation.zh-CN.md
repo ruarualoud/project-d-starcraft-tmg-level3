@@ -7,7 +7,7 @@
 | `stimpack-movement-phase@1` | 已有原子的新组合 | CP 付款、NON-LETHAL DAMAGE (2)、Speed +3、Perdition Flamethrower 和全部近战 PRECISION (3)，回合清理 |
 | `perdition-flamethrower-assault-phase@1` | 数值／武器数据 | 实际远程攻击与防御、伤亡及激活收尾；有／无 Stimpack 两房 |
 | `flame-strike-combat-phase@1` | 数值／武器数据 | 实际近战、敌方反击、伤亡及激活收尾；有／无 Stimpack 两房 |
-| `fire-it-up-assault-phase@1` | 新语义，未完整接线 | 原生远程攻击在投骰前核对可替换模型、主目标与单位溅射批次 |
+| `fire-it-up-assault-phase@1` | 新语义，未完整接线 | 实签远程逐模型替换、普通骰、主目标与友军溅射、防守选伤亡和武器收尾 |
 | `need-a-light-combat-phase@1` | 同一新语义的第二消费者 | 已购升级接入原生 Fight 的投骰前查询，按实际出战模型核对模板覆盖 |
 | `incinerator-gauntlets-movement-phase@1` | 新语义，部分接线 | 已验付费摆放、Move／Run／Charge／Deploy／Disengage／Close Ranks 与直接 PLACE 前 HITS，穿墙冲锋关闭 IMPACT |
 
@@ -139,4 +139,14 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 原生工程查询 `firebat_flamer_coverage` 复用当前合法攻击的资格。在突击阶段，Supply 2 的 Fire it Up 从六个可攻击模型中选出两个，分别计算主目标及友军溅射，另外四个仍使用数值武器。在近战阶段，已购买 Need A Light? 的模型组从两个实际 Fight 贡献模型中选出一个，另一个仍使用数值武器。两个房均拒绝重复和外部模型，主目标按受影响模型计原始攻击骰和固定 Surge，溅射按单位建批且无 Surge 或射速修正。重载房间后查询回执一致，签名状态保持原修订。
 
-190 × 60 mm 轮廓只用于显式开启的工程查询。混合掷骰、伤亡、Web 入口与正式模板尺寸仍待验收。本批新增完整原子 0。[原生查询回执](evidence/firebat-flamer-coverage.public.json)
+190 × 60 mm 轮廓只用于显式开启的工程查询。本段回执覆盖投骰前查询。远程签名结算证据见下节，近战实际结算与正式模板尺寸仍待验收。本批新增完整原子 0。[原生查询回执](evidence/firebat-flamer-coverage.public.json)
+
+## Fire it Up 签名远程攻击
+
+工程 Root 3.277.0 在原生普通攻势资格上开放 Fire it Up。Supply 2 的同一次 Perdition Flamethrower 攻击先签名封存两个模板攻击模型、瞄准模型和其余普通出战模型。普通骰成一个独立批次，每张 FT 对每个覆盖单位各成一批。控制者从仍待结算的批次中选择次序。已声明覆盖保留原坐标，前批已移除的目标模型从后批排除。每批沿用原生攻防、伤亡选择及 Supply 台账，武器仅收尾一次。
+
+原生房共 11 签并冷重放，四个普通模型投 8 颗攻击骰及普通 Surge。两张 FT 的主目标分别固定 Surge 4 和 2，友军溅射各自结算且无 Surge。原生房主动选择友军溅射先结算。390 px Web 房共 10 签，两席分别恢复并重放一致。[原生攻击](evidence/firebat-flamer-attack.public.json) · [双席 Web 攻击](evidence/firebat-flamer-attack-web.public.json)
+
+同一工程配置启用 Shock Cannon 的 BT 执行器。开启 FT 前后，Shock Cannon 的原生模板几何和投骰计划一致。9 个签名动作覆盖溅射先投 3 骰、无 Surge，主目标覆盖 6 模型按 BT+4 投 10 骰、固定 Surge 6。第一批触发 Detonation 摧毁坦克后，已声明的主目标仍完成伤亡和一次武器收尾，两房版本各有冷重放证据。[同配置 Siege 回执](evidence/firebat-siege-template-coexistence.public.json)
+
+本批用于工程房，新增完整原子 0。Need A Light? 的近战混合结算、实际使用 Stimpack 的混合攻击和工程大厅整局接线仍待验。190 × 60 mm 按已记录的工程估算使用。
