@@ -17,3 +17,5 @@ Microfactory 和 Hostile Incubation 使用单位生命周期 2.27.0 的共同来
 桌面和 390 px 手机双席实际导表并创建两个房间，500／2000 分分别绑定 45／76 条定义。2000 分 Nerazim 军表为 Reaver 购入 Shuttle 和两种 Scarab 变体，已有签名开局。500 分房完成六签，两席恢复及开局重放通过。Shuttle 轮末实战从原 2000 分房继续。[双规模建房回执](evidence/pvp-reaver-lobby-assembly.public.json) · [500 分开局回执](evidence/pvp-engineering-web-reaver-skirmish.public.json)
 
 原 2000 分房第 6 签实际设置 Ø80 mm 工程炮塔。磁盘恢复后按原第 6 签重新入席，沿用同一炮塔坐标、能力锁和状态哈希。桌面与手机双席核对开局重放，两规模继续整局。[2000 分开局回执](evidence/pvp-engineering-web-reaver-standard.public.json)
+
+另以 Reaver、Zealot 和 Sentry 组成合法的 500 分军表。Templar Archives 提供 Sentry 所需的 Support 位。500／2000 分两套 Reaver 军表各通过五签原生开局和独立只读冷重放，均实签部署 Reaver 并绑定七条定义。[两规模原生回执](evidence/pvp-engineering-reaver-openings.public.json)
