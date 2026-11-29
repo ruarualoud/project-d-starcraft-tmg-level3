@@ -1231,6 +1231,9 @@
           "fireWallTriggers": 4,
           "recoveredBothSeatsInOriginalService": true,
           "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-match-skirmish.public.json",
+          "recoveredBothSeatsInIndependentService": true,
+          "coldReplayNewSignedActions": 0,
+          "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-terminal-replay-skirmish.public.json",
           "fullMatchAdmission": false
         },
         "pylonStandardTerminal": {
