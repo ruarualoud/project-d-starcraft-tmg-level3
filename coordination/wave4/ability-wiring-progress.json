@@ -47,21 +47,21 @@
       ]
     },
     "latestEngineeringOpeningEvidence": {
-      "abilityScope": "scoped_native_abilities_v15",
+      "abilityScope": "scoped_native_abilities_v23",
       "signedActionsByScale": {
         "Skirmish": 6,
         "Standard": 6
       },
       "activeDefinitionCountByScale": {
-        "Skirmish": 48,
-        "Standard": 61
+        "Skirmish": 64,
+        "Standard": 82
       },
       "newGameAtoms": 0,
       "sourceHeldDefinitions": 39,
       "fullMatchAdmission": false,
       "evidenceRefs": [
-        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-skirmish.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-standard.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-slayer-elevated-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-slayer-elevated-full-budget-standard.public.json"
       ]
     }
   },

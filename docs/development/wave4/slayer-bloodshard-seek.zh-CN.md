@@ -78,3 +78,5 @@ Warp Prism Phase 的双模型房给出 2.154 英寸的随队距敌下界，实�
 新配置在双方各实际花满 2000 分的 Web 原房完成 Builder 导表、建房与双席恢复。服务默认切回 v19 后，两席仍读取原房冻结的 v23 策略和同一个棋面哈希。[发布选择和双席恢复](evidence/pvp-slayer-elevated-full-budget-standard-release-selection-web.public.json)
 
 恢复同一 v23 原房并走完第 6 签开局。桌面席部署两名 Slayer，390 px 手机席部署 Stukov 并设置感染炮塔。双席恢复与开局重放通过。炮塔 Ø80 mm 继续用于工程估算。[满额原房开局](evidence/pvp-engineering-web-slayer-elevated-full-budget-standard.public.json)
+
+v23 的 500 分原房双方各实际花满 500 分。桌面与 390 px 两席完成导表、部署两名 Slayer 与四名 Firebat，并在第 6 签由 Firebat 席付卡放置火墙。双席重进与开局重放通过，原房继续实战。[500 分原房开局](evidence/pvp-engineering-web-slayer-elevated-skirmish.public.json)
