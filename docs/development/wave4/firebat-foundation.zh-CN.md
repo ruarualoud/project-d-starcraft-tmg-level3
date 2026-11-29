@@ -175,7 +175,9 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 另两间原生房用 Roach 已损失两名模型的声明棋位验证最后一名变形。专项启用共享的显式 Pass 移交策略。有墙房先对待摆放 Ravager 结算 3 点伤害，无墙对照直接变形。此前两名伤亡与本次变形分别入账。原 Roach 出场后只结束一次激活，对席 Goliath 获得合法 Move，变形不记敌方击杀。两房共 12 签并独立冷重放。手机席从有墙房原第 4 签恢复，续签变形和 HITS 共 3 次。对席实际读取下一步 Move，随后双席重放一致。新增规则原子 0。[原生对照](evidence/fire-wall-morph-last-source-native.public.json) · [双席回执](evidence/fire-wall-morph-last-source-web.public.json)
 
-v23 签名开局的状态未绑定这项显式 Pass 策略。下一发布范围需接入 Wave3 已有策略，并验证对席无可激活单位时仍由该席亲自 Pass。
+v23 签名开局未绑定显式 Pass 策略。v24 新工程房复用 Wave3 的 `offer_turn_until_passed_v1`。在双方都没有可激活单位的有墙和无墙对照中，Cocoon 完成后玩家一亲自签入必需 Pass，玩家二再签入必需 Pass，阶段进入 Assault。两间原生房共 16 签，各自冷重放。[显式 Pass 原生对照](evidence/fire-wall-morph-explicit-pass-native.public.json)
+
+Web 复用同一有墙原生房的第 4 签前缀。390 px 玩家二确认变形及 HITS，桌面玩家一先签必需 Pass，手机玩家二再签必需 Pass，共五签。两席各自恢复并重放进入 Assault 的棋面，核对首个 Pass 归属。[显式 Pass 双席回执](evidence/fire-wall-morph-explicit-pass-web.public.json)
 
 v23 满额 500 分原房第 43 签提出 Run，第 44 签由所属席在两道火墙中选择其一。第 46 签的五颗护甲骰用于第 48 签的 4 点伤害和两名伤亡，友方效果导致的 1 Supply 损失不计分。第 49 签按新领队完成剩余两名 Firebat 的 Run。七次签名和状态哈希连续，另一道火墙按签名保留。[500 分原房回执](evidence/pvp-engineering-web-slayer-elevated-fire-wall-replan-skirmish.public.json)
 

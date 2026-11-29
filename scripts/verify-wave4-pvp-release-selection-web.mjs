@@ -12,11 +12,12 @@ import {OFFICIAL_REAVER_SUMMON_IDS} from '../packages/source-data/official-reave
 import {OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID} from '../packages/source-data/official-summon-data-bundle-v1.mjs';
 import {OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY} from '../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import {hasOfficialHighGroundFinalPlacementPolicyV13} from '../packages/rule-atoms/official-high-ground-final-placement-policy-v13.mjs';
+import {OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1} from '../packages/rule-atoms/official-phase-activation-availability-v1.mjs';
 import {readWave4FullStandardBudgetBySide,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
   WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_PVP_REAVER_DEFINITIONS,
   WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_PVP_ADDED_TACTICS,readWave4PvpBoundTactics,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
   WAVE4_CREEP_ABILITY_SCOPE,WAVE4_PVP_CREEP_PLACEMENT_IDS,WAVE4_PVP_STUKOV_CREEP_IDS,
-  WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE,WAVE4_PVP_COCOON_DEFINITION_IDS,
+  WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE,WAVE4_PHASE_PASS_ABILITY_SCOPE,WAVE4_PVP_COCOON_DEFINITION_IDS,
   WAVE4_PVP_TURRET_DEFINITIONS}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
@@ -30,8 +31,11 @@ const armyKey='@project-d/starcraft-tmg/product/v1/army-lists';
 const read=async ref=>JSON.parse(await fs.readFile(ref,'utf8'));
 const siege=process.argv.includes('--siege-template');
 const reaver=process.argv.includes('--reaver');
-const slayerElevatedStandard=process.argv.includes('--slayer-elevated-standard');
-const slayerElevatedSkirmish=process.argv.includes('--slayer-elevated-skirmish');
+const explicitStandard=process.argv.includes('--explicit-phase-pass-standard');
+const explicitSkirmish=process.argv.includes('--explicit-phase-pass-skirmish');
+const explicitPass=explicitStandard||explicitSkirmish;
+const slayerElevatedStandard=explicitStandard||process.argv.includes('--slayer-elevated-standard');
+const slayerElevatedSkirmish=explicitSkirmish||process.argv.includes('--slayer-elevated-skirmish');
 const slayerElevated=slayerElevatedStandard||slayerElevatedSkirmish;
 const creep=slayerElevatedStandard||process.argv.includes('--creep-displacement');
 const roachlingStandard=process.argv.includes('--roachling-standard');
@@ -50,7 +54,7 @@ assert.ok([siege,reaver,talDarim,cocoonStandard,cocoonSkirmish,slayerElevatedSki
 const standard=siege||reaver||talDarim||cocoonStandard;
 const scale=standard?'Standard':'Skirmish';
 const mineralBudget=standard?2000:500;
-const selectedScope=slayerElevated?WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE:roachling?WAVE4_ROACHLING_ABILITY_SCOPE:cocoon?WAVE4_COCOON_ABILITY_SCOPE:creep?WAVE4_CREEP_ABILITY_SCOPE:tactics?WAVE4_TACTICS_ABILITY_SCOPE:timing?WAVE4_TIMING_ABILITY_SCOPE:reserveAura?WAVE4_RESERVE_AURA_ABILITY_SCOPE:pylon?WAVE4_PYLON_ABILITY_SCOPE:talDarim?WAVE4_ROSTER_ABILITY_SCOPE:reaver?WAVE4_REAVER_ABILITY_SCOPE:siege?WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE:WAVE4_FIREBAT_ABILITY_SCOPE;
+const selectedScope=explicitPass?WAVE4_PHASE_PASS_ABILITY_SCOPE:slayerElevated?WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE:roachling?WAVE4_ROACHLING_ABILITY_SCOPE:cocoon?WAVE4_COCOON_ABILITY_SCOPE:creep?WAVE4_CREEP_ABILITY_SCOPE:tactics?WAVE4_TACTICS_ABILITY_SCOPE:timing?WAVE4_TIMING_ABILITY_SCOPE:reserveAura?WAVE4_RESERVE_AURA_ABILITY_SCOPE:pylon?WAVE4_PYLON_ABILITY_SCOPE:talDarim?WAVE4_ROSTER_ABILITY_SCOPE:reaver?WAVE4_REAVER_ABILITY_SCOPE:siege?WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE:WAVE4_FIREBAT_ABILITY_SCOPE;
 const reopenPinnedBuilder=creep||cocoon||slayerElevatedSkirmish;
 const restartedDefaultScope=reopenPinnedBuilder?WAVE4_TACTICS_ABILITY_SCOPE:tactics?WAVE4_TIMING_ABILITY_SCOPE:timing?WAVE4_RESERVE_AURA_ABILITY_SCOPE:reserveAura?WAVE4_PYLON_ABILITY_SCOPE:pylon?WAVE4_ROSTER_ABILITY_SCOPE:talDarim?WAVE4_REAVER_ABILITY_SCOPE:reaver?WAVE4_FIRE_WALL_ABILITY_SCOPE:WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE;
 const restartedFlag=reopenPinnedBuilder?'--tactics-abilities':tactics?'--timing-abilities':timing?'--reserve-aura-abilities':reserveAura?'--pylon-abilities':pylon?'--roster-abilities':talDarim?'--reaver-abilities':reaver?'--fire-wall-abilities':'--compound-terrain-abilities';
@@ -123,7 +127,7 @@ async function importRoster(page,text,name){
 const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
 let proof;
 try{
-  const initial=await start(slayerElevated?'--slayer-elevated-abilities':roachling?'--roachling-abilities':cocoon?'--cocoon-abilities':creep?'--creep-displacement-abilities':tactics?'--tactics-abilities':timing?'--timing-abilities':reserveAura?'--reserve-aura-abilities':pylon?'--pylon-abilities':talDarim?'--roster-abilities':reaver?'--reaver-abilities':siege?'--siege-template-abilities':'--firebat-abilities');
+  const initial=await start(explicitPass?'--explicit-phase-pass-abilities':slayerElevated?'--slayer-elevated-abilities':roachling?'--roachling-abilities':cocoon?'--cocoon-abilities':creep?'--creep-displacement-abilities':tactics?'--tactics-abilities':timing?'--timing-abilities':reserveAura?'--reserve-aura-abilities':pylon?'--pylon-abilities':talDarim?'--roster-abilities':reaver?'--reaver-abilities':siege?'--siege-template-abilities':'--firebat-abilities');
   assert.equal(initial.newRoomAbilityScope,selectedScope);
   const desktop=await browser.newContext({viewport:{width:1280,height:900},permissions:['clipboard-read','clipboard-write']});
   const phone=await browser.newContext({viewport:{width:390,height:844}});
@@ -411,6 +415,7 @@ try{
     assert.equal(authority.state.officialSlayerDirectedActionsPolicy,OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY);
     assert.ok(hasOfficialHighGroundFinalPlacementPolicyV13(authority.state));
   }
+  if(explicitPass)assert.equal(authority.state.officialPhasePassHandoff,OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1);
   await stop();
 
   restarted=await start(restartedFlag);
@@ -444,6 +449,7 @@ try{
     ...(talDarim?{talDarimDefinitionIds,slayerMovementAndReactionBound:true,warpPrismPhaseBound:true,proxyPylonBound:true}:{}),
     ...(slayerElevated?{slayerDirectedActionsPolicy:authority.state.officialSlayerDirectedActionsPolicy,
       highGroundFinalPlacementPolicy:authority.state.officialHighGroundFinalPlacementPolicy.version}:{}),
+    ...(explicitPass?{phasePassHandoff:authority.state.officialPhasePassHandoff}:{}),
     ...(reserveAura?{spatialAuraScope:authority.state.officialSpatialAuraScope}:{}),
     ...(budgetBySide?{budgetBySide}:{}),
     ...(timingBindings?{timingBindings}:{}),
@@ -455,7 +461,8 @@ try{
     ...(pylon?{pylonDefinitionIds:WAVE4_PVP_PYLON_DEFINITIONS,overwatchSharesActivationEndConsumer:true}:{}),
     sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false};
 }finally{await browser.close();await stop();}
-const evidenceFile=slayerElevatedSkirmish?'pvp-slayer-elevated-skirmish-release-selection-web.public.json'
+const evidenceFile=explicitPass?'pvp-explicit-phase-pass-'+scale.toLowerCase()+'-release-selection-web.public.json'
+  :slayerElevatedSkirmish?'pvp-slayer-elevated-skirmish-release-selection-web.public.json'
   :slayerElevatedStandard?'pvp-slayer-elevated-full-budget-standard-release-selection-web.public.json'
   :roachlingStandard?'pvp-roachling-full-budget-standard-release-selection-web.public.json'
   :roachlingSkirmish?'pvp-roachling-skirmish-release-selection-web.public.json'

@@ -387,6 +387,7 @@ try {
       }
       const readOnlyScopedReentry=reenterCompleted&&scopedWitnessRooms;
       const afterWallPrefix=item.fireWallCloseRanksReplan||item.fireWallCloseRanksDisplacement||isFireWallRoachling(item);
+      const morphPassSeats=item.lastMorphSource?.passSeats;
       let primaryUsed=readOnlyScopedReentry||Boolean(afterWallPrefix&&trace.length)||trace.some(t=>item.definitionId&&t.definitionId===item.definitionId
         ||t.actionType===firebatDeclarationType(item)
         ||isFireWallMovementProposal(item,t)
@@ -404,6 +405,7 @@ try {
           &&!state.pendingOfficialAttackTargetReaction&&!state.pendingOfficialRangedAttackDeclaration
           &&!state.pendingCurrentProductRangedSequence&&!state.pendingAction&&!state.pendingOfficialSummonedAction
           &&!state.pendingOfficialScarabDetonation&&!state.pendingOfficialFireWallMovement
+          &&(!morphPassSeats||trace.filter(row=>row.actionType==='pass').length===morphPassSeats.length)
           &&(!isFireWallCloseRanks(item)||!state.pendingOfficialMeleePoolChoice)
           &&!state.pendingOfficialFirebatMeleeAttack&&!state.pendingOfficialDisplacedCloseRanksFight
           &&(item.flow!=='scarab-timed-life'||state.round===2&&state.phase==='movement')
@@ -452,6 +454,11 @@ try {
         }else if(item.flow==='fire-wall-movement'&&!primaryUsed){
           choice=menu.parameterDomains.find(row=>row.actionType==='choose_automatic_hits_casualties');
           assert.ok(choice,'FIRE_WALL_WEB_DEFENDER_CHOICE_REQUIRED');
+        }else if(morphPassSeats&&primaryUsed&&!state.pendingOfficialFireWallMovement){
+          const passIndex=trace.filter(row=>row.actionType==='pass').length;
+          assert.equal(owner,morphPassSeats[passIndex]);
+          choice=menu.finiteActions.find(row=>row.action.actionType==='pass')?.action;
+          assert.ok(choice,'MORPH_EXPLICIT_PHASE_PASS_REQUIRED');
         }else if(isScarabFlow(item)&&!primaryUsed){
           choice=item.scarabTriggerActionType&&!state.pendingOfficialScarabDetonation
             ?menu.parameterDomains.find(row=>row.actionType===item.scarabTriggerActionType)
@@ -627,9 +634,19 @@ try {
           assert.equal(events[morph].sourceSupplyAfter,0);
           assert.ok(!events.some(event=>event.type==='supply_loss_recorded'&&event.unitId===source.id));
           assert.equal(state.selectedRosterActivationWindow,undefined);
-          assert.equal(state.activeSideKey,expected.nextSideKey);
-          const next=await legal(pages[state.activeSideKey]);
-          assert.ok(next.parameterDomains.some(row=>row.actionType==='move'&&row.pieceId==='ally'));
+          if(expected.passSeats){
+            const passes=(await signedReceipts(item)).filter(row=>row.action.actionType==='pass');
+            assert.deepEqual(passes.map(row=>row.applyingSeatKey),expected.passSeats);
+            assert.ok(passes.every((row,index)=>row.events.some(event=>event.type==='pass'&&event.passKind==='mandatory'
+              &&event.sideKey===expected.passSeats[index]&&event.firstPass===(index===0))));
+            assert.ok(events.indexOf(finished[0])<events.findIndex(row=>row.type==='pass'));
+            assert.equal(state.phase,expected.nextPhase);
+            assert.equal(state.firstPassSideByPhase.movement,expected.passSeats[0]);
+          }else{
+            assert.equal(state.activeSideKey,expected.nextSideKey);
+            const next=await legal(pages[state.activeSideKey]);
+            assert.ok(next.parameterDomains.some(row=>row.actionType==='move'&&row.pieceId==='ally'));
+          }
         }
       }else if(isFireWallSpecialSet(item)){
         const state=final.envelope.state,events=await signedEvents(item),child=state.pieces.find(piece=>piece.id===item.expectedChildId);
@@ -1335,7 +1352,8 @@ try {
           placementDefinitionId:item.placementDefinitionId,damageBeforePlacementAndSourceRemoval:true,
           sourceModelId:item.sourceModelId,survivingSourceModels:item.lastMorphSource?0:2,newUnitActivationLocked:true,
           ...(item.lastMorphSource?{sourceActivationFinishedOnce:true,nextSideKey:item.lastMorphSource.nextSideKey,
-            nextLegalSpaceVerified:true,noSupplyLossCredited:true}:{})}:{}),
+            nextLegalSpaceVerified:true,noSupplyLossCredited:true,
+            ...(morphPassSeats?{mandatoryPassSeats:morphPassSeats,nextPhase:item.lastMorphSource.nextPhase}:{})}:{})}:{}),
         ...(isFireWallRoachling(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           survivingRoachlingPlaced:true,sourcePaymentReused:true,noNewDamageRolls:true}:{}),
         ...(isFireWallSet(item)&&!isFireWallGeneratedSet(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),

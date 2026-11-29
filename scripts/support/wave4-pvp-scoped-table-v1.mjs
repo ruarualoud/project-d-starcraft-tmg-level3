@@ -4,6 +4,7 @@ import {createOfficialReleaseRosterStateV2} from '../../packages/product-composi
 import {OFFICIAL_TAL_DARIM_PYLON_OVERWATCH_ID,OFFICIAL_TAL_DARIM_PYLON_WEAPON_ID} from '../../packages/rule-atoms/official-overwatch-attack-policy-v1.mjs';
 import {OFFICIAL_PHYSICAL_GAP_TRANSIT_POLICY_V13} from '../../packages/rule-atoms/official-movement-clearance-contract-v13.mjs';
 import {OFFICIAL_HIGH_GROUND_FINAL_PLACEMENT_POLICY_V13} from '../../packages/rule-atoms/official-high-ground-final-placement-policy-v13.mjs';
+import {OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1} from '../../packages/rule-atoms/official-phase-activation-availability-v1.mjs';
 import {OFFICIAL_TEMPLATE_ADAPTIVE_BATCH_ORDER_POLICY_V13} from '../../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
 import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1,OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1}
   from '../../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
@@ -57,7 +58,9 @@ export const WAVE4_CREEP_ABILITY_SCOPE='scoped_native_abilities_v20';
 export const WAVE4_COCOON_ABILITY_SCOPE='scoped_native_abilities_v21';
 export const WAVE4_ROACHLING_ABILITY_SCOPE='scoped_native_abilities_v22';
 export const WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE='scoped_native_abilities_v23';
-export const hasWave4RoachlingScope=scope=>scope===WAVE4_ROACHLING_ABILITY_SCOPE||scope===WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE;
+export const WAVE4_PHASE_PASS_ABILITY_SCOPE='scoped_native_abilities_v24';
+export const hasWave4SlayerElevatedScope=scope=>scope===WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE||scope===WAVE4_PHASE_PASS_ABILITY_SCOPE;
+export const hasWave4RoachlingScope=scope=>scope===WAVE4_ROACHLING_ABILITY_SCOPE||hasWave4SlayerElevatedScope(scope);
 export const hasWave4CocoonScope=scope=>scope===WAVE4_COCOON_ABILITY_SCOPE||hasWave4RoachlingScope(scope);
 export const hasWave4CreepScope=scope=>scope===WAVE4_CREEP_ABILITY_SCOPE||hasWave4CocoonScope(scope);
 export const hasWave4TacticsScope=scope=>scope===WAVE4_TACTICS_ABILITY_SCOPE||hasWave4CreepScope(scope);
@@ -77,7 +80,7 @@ export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,
   WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,
   WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_CREEP_ABILITY_SCOPE,
-  WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE,
+  WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE,WAVE4_PHASE_PASS_ABILITY_SCOPE,
 ].includes(scope);
 export const WAVE4_PVP_COCOON_DEFINITION_IDS=Object.freeze([
   OFFICIAL_COCOON_MORPH_DEFINITION_ID,OFFICIAL_COCOON_RESPAWN_DEFINITION_ID,
@@ -183,6 +186,10 @@ export function wave4SlayerElevatedTerrainPolicy(board){
   };
 }
 
+export function wave4PhasePassHandoffBinding(scope){
+  return scope===WAVE4_PHASE_PASS_ABILITY_SCOPE?{officialPhasePassHandoff:OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1}:{};
+}
+
 export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilityScope}){
   const skirmish=opening.engagementScale==='Skirmish';
   assert.ok(skirmish||opening.engagementScale==='Standard');
@@ -208,7 +215,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const pylon=talDarim&&hasWave4PylonAbilityScope(abilityScope);
   const scarabScope=reaver||!rosterBound&&expanded&&!skirmish;
   const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
-  const slayerElevated=abilityScope===WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE;
+  const slayerElevated=hasWave4SlayerElevatedScope(abilityScope);
   const slayerPolicy=slayerElevated?OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY
     :flamer||abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
     :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
@@ -338,6 +345,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     ...(reaver?{officialEngineeringBeaconRoundEnd:scoped.state.officialBattlefieldAssetFamilySourceBundle.bundleHash}:{}),
     ...(directed&&slayer?{officialSlayerDirectedActionsPolicy:slayerPolicy}:{}),
     ...(slayerElevated?wave4SlayerElevatedTerrainPolicy(opening.board):{}),
+    ...wave4PhasePassHandoffBinding(abilityScope),
     ...(hasWave4ReserveAuraScope(abilityScope)?{officialSpatialAuraScope:'battlefield_only_v1'}:{}),
     ...(detonation?{officialFaqReactionPolicy:structuredClone(OFFICIAL_FAQ_REACTION_POLICY_V13)}:{}),
     ...(scarabScope||roachling?{officialMissionSupplyProfile:createOfficialMissionSupplyProfileV2({

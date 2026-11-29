@@ -11,13 +11,15 @@ import { declareWave3EngineeringCoherencyV1 } from './support/wave3-room-boundar
 import { OFFICIAL_INCINERATOR_GAUNTLETS_ID } from '../packages/source-data/official-firebat-source-v1.mjs';
 import { OFFICIAL_COCOON_MORPH_DEFINITION_ID } from '../packages/source-data/official-respawn-morph-data-bundle-v1.mjs';
 import { resolveOfficialCurrentSupplyValueV1 } from '../packages/rule-atoms/official-unit-card-supply-rules-kernel-v1.mjs';
-import { OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1 } from '../packages/rule-atoms/official-phase-activation-availability-v1.mjs';
+import { hasOfficialPhaseActivationAvailableV1 } from '../packages/rule-atoms/official-phase-activation-availability-v1.mjs';
+import { WAVE4_PHASE_PASS_ABILITY_SCOPE, wave4PhasePassHandoffBinding } from './support/wave4-pvp-scoped-table-v1.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const inputs = await loadWave4FirebatInputs(root);
 const output = await fs.mkdtemp(path.join(root, 'build/wave4-web/firebat/fire-wall-morph-'));
 const definitionId = OFFICIAL_COCOON_MORPH_DEFINITION_ID;
-const lastSourceModel = process.argv.includes('--last-source-model');
+const exhaustedOpponent = process.argv.includes('--exhausted-opponent');
+const lastSourceModel = exhaustedOpponent || process.argv.includes('--last-source-model');
 const cases = ['wall', 'clear'];
 console.log(JSON.stringify({ directoryRef: path.relative(root, output), cases }));
 const results = [];
@@ -28,7 +30,7 @@ for (const id of cases) {
   const directory = path.join(output, id);
   const scene = createWave4FirebatScene(inputs, { fireWallPlacement: true,
     opponentRecordKey: 'roach', opponentFaction: 'zerg_swarm', opponentCards: ['accelerating_creep', 'cocoon', 'hatchery'],
-    ...(lastSourceModel ? { alliedRecordKey: 'goliath' } : {}),
+    ...(lastSourceModel && !exhaustedOpponent ? { alliedRecordKey: 'goliath' } : {}),
     upgrades: [{ upgradeName: 'Incinerator Gauntlets' }], unitLifecycleDefinitionIds: [definitionId] });
   Object.assign(scene.runtimeOptions, { includeFireWallPlacementOnly: false, includeFireWallMovement: true,
     includeFireWallMorphSet: true, includeHits: true });
@@ -38,7 +40,7 @@ for (const id of cases) {
   const [sourceModel] = source.models;
   assert.equal(source.models.length, 3);
   if (lastSourceModel) {
-    scene.state.officialPhasePassHandoff = OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1;
+    Object.assign(scene.state, wave4PhasePassHandoffBinding(WAVE4_PHASE_PASS_ABILITY_SCOPE));
     const { hitPoints } = scene.state.officialCombatProfileBundle.profiles.find(row => row.recordKey === source.officialUnitRecordKey);
     for (const model of source.models.slice(1)) Object.assign(model, { isDestroyed: true, isOnField: false,
       xInches: null, yInches: null, damage: hitPoints, remainingWounds: 0 });
@@ -58,7 +60,7 @@ for (const id of cases) {
     yMilliInches: withWall ? origin.yMilliInches : origin.yMilliInches - distance };
   const bound = await bindWave4TurretRoom({ inputs, ...scene, directory });
   const native = bound.open();
-  let final, childId, morphRevision;
+  let final, childId, morphRevision, handoffRevision;
   try {
     const seats = await native.create(roomId, bound.authority);
     const head = () => native.store.loadRoom(roomId);
@@ -148,8 +150,23 @@ for (const id of cases) {
       assert.equal(state.selectedRosterActivationWindow, undefined);
       assert.ok(remaining.activatedPhases.movement);
       assert.equal(state.activeSideKey, 'player1');
-      const next = menu(final);
-      assert.ok(next.parameterDomains.some(row => row.actionType === 'move' && row.pieceId === 'ally'));
+      if (exhaustedOpponent) {
+        handoffRevision = final.stateRevision;
+        for (const side of ['player1', 'player2']) {
+          const waiting = await head();
+          assert.equal(waiting.envelope.state.phase, 'movement');
+          assert.equal(waiting.envelope.state.activeSideKey, side);
+          assert.equal(hasOfficialPhaseActivationAvailableV1(waiting.envelope.state, side), false);
+          assert.ok(menu(waiting).candidates.some(row => row.actionType === 'pass' && row.sideKey === side));
+          await finite('pass');
+        }
+        final = await head();
+        assert.equal(final.envelope.state.phase, 'assault');
+        assert.equal(final.envelope.state.firstPassSideByPhase.movement, 'player1');
+      } else {
+        const next = menu(final);
+        assert.ok(next.parameterDomains.some(row => row.actionType === 'move' && row.pieceId === 'ally'));
+      }
     }
   } finally { native.close(); }
 
@@ -187,6 +204,16 @@ for (const id of cases) {
       lastModelWitness = { priorCasualtyModelIds: source.destroyedModelIds, sourceSupplyBefore: source.currentSupply,
         sourceSupplyAfter: 0, sourceActivationFinishedOnce: true, nextSideKey: 'player1',
         nextLegalSpaceVerified: true, noSupplyLossCredited: true };
+      if (exhaustedOpponent) {
+        const passReceipts = journal.slice(handoffRevision);
+        assert.ok(passReceipts.every(row => row.action.actionType === 'pass'));
+        const passes = passReceipts.map(row => {
+          const pass = row.events.find(event => event.type === 'pass');
+          return [row.applyingSeatKey, pass.sideKey, pass.passKind, pass.firstPass];
+        });
+        assert.deepEqual(passes, [['player1', 'player1', 'mandatory', true], ['player2', 'player2', 'mandatory', false]]);
+        Object.assign(lastModelWitness, { handoffRevision, passSeats: ['player1', 'player2'], nextPhase: 'assault' });
+      }
     }
     assert.ok(journal.every(row => row.refereeSignature));
     assert.ok(journal.filter(row => row.action.actionType !== 'finish_activation').every(row => row.confirmationProofHash));
@@ -201,7 +228,8 @@ for (const id of cases) {
     console.log(JSON.stringify(results.at(-1)));
   } finally { cold.close(); }
 }
-const reportName = lastSourceModel ? 'fire-wall-morph-last-source-native.public.json' : 'fire-wall-morph-native.public.json';
+const reportName = exhaustedOpponent ? 'fire-wall-morph-explicit-pass-native.public.json'
+  : lastSourceModel ? 'fire-wall-morph-last-source-native.public.json' : 'fire-wall-morph-native.public.json';
 await atomicWrite(path.join(root, 'docs/development/wave4/evidence', reportName), JSON.stringify({
   schema: 'starcraft_tmg_wave4_fire_wall_morph_v1', status: 'passed_scoped', definitionId, results,
   sourceHeldDefinitions: 39, newGameAtoms: 0, fullAtomAdmission: false, fullMatchAdmission: false, modelCalls: 0,

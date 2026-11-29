@@ -65,7 +65,7 @@
       ]
     },
     "latestEngineeringReleaseSelectionEvidence": {
-      "abilityScope": "scoped_native_abilities_v23",
+      "abilityScope": "scoped_native_abilities_v24",
       "restartedDefaultScope": "scoped_native_abilities_v19",
       "fullBudgetScales": [
         "Skirmish",
@@ -74,8 +74,8 @@
       "sourceHeldDefinitions": 39,
       "fullMatchAdmission": false,
       "evidenceRefs": [
-        "docs/development/wave4/evidence/pvp-slayer-elevated-skirmish-release-selection-web.public.json",
-        "docs/development/wave4/evidence/pvp-slayer-elevated-full-budget-standard-release-selection-web.public.json"
+        "docs/development/wave4/evidence/pvp-explicit-phase-pass-skirmish-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-explicit-phase-pass-standard-release-selection-web.public.json"
       ]
     },
     "latestEngineeringCombatEvidence": {
@@ -409,12 +409,25 @@
     "perIdAnalysisComplete": true,
     "oldCardTimingNativeDefinitions": 11,
     "newUnitAndFactionEndToEnd": false,
-    "builderAndLobbyReleaseSelection": "v23_frozen_builder_import_export_room_factory_and_two_scale_full_budget_dual_seat_recovery_verified",
+    "builderAndLobbyReleaseSelection": "v24_frozen_builder_import_export_room_factory_and_two_scale_full_budget_dual_seat_recovery_verified",
     "explicitPhasePassHandoff": {
       "wave3Policy": "offer_turn_until_passed_v1",
       "missingFromFrozenScope": "scoped_native_abilities_v23",
       "verifiedAbsentFromScales": ["Skirmish", "Standard"],
-      "nextVerification": "each_seat_explicitly_passes_after_its_last_eligible_activation_with_cold_replay"
+      "boundInScope": "scoped_native_abilities_v24",
+      "verifiedBoundScales": ["Skirmish", "Standard"],
+      "nativeSignedActions": 16,
+      "webSignedActions": 5,
+      "mandatoryWebPassSeats": ["player1", "player2"],
+      "webNextPhase": "assault",
+      "bothSeatsReplayVerified": true,
+      "newGameAtoms": 0,
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/fire-wall-morph-explicit-pass-native.public.json",
+        "docs/development/wave4/evidence/fire-wall-morph-explicit-pass-web.public.json",
+        "docs/development/wave4/evidence/pvp-explicit-phase-pass-skirmish-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-explicit-phase-pass-standard-release-selection-web.public.json"
+      ]
     },
     "latestEngineeringMediaEvidence": {
       "abilityScope": "scoped_native_abilities_v23",
