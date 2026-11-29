@@ -215,7 +215,8 @@
         "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json",
         "docs/development/wave4/evidence/firebat-stimpack-flamer.public.json",
         "docs/development/wave4/evidence/pvp-siege-template-coverage-timing.public.json",
-        "docs/development/wave4/evidence/firebat-stimpack-flamer-melee.public.json"
+        "docs/development/wave4/evidence/firebat-stimpack-flamer-melee.public.json",
+        "docs/development/wave4/evidence/firebat-settlement-audit.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit.",
       "engineeringSiegeTemplate": {
@@ -242,7 +243,17 @@
         },
         "coverageTimingEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-coverage-timing.public.json",
         "declarationTimingEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-declaration-timing.public.json",
-        "aftershockDifferentTargetSizesEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-aftershock-sizes-native.public.json"
+        "aftershockDifferentTargetSizesEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-aftershock-sizes-native.public.json",
+        "firebatSettlementParity": {
+          "rooms": 7,
+          "webRooms": 2,
+          "batches": 27,
+          "templateBatches": 20,
+          "casualtyChoices": 17,
+          "evidenceRef": "docs/development/wave4/evidence/firebat-settlement-audit.public.json",
+          "newGameAtoms": 0,
+          "fullMatchAdmission": false
+        }
       },
       "engineeringFireWallDetonation": {
         "policyVersion": "1.10.0",
@@ -779,5 +790,5 @@
     "续验 v12、v13 和 v14 的两规模原签房、复合能力实战及终局冷重放。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T12:14:09.583Z"
+  "updatedAt": "2026-11-29T12:15:17.984Z"
 }

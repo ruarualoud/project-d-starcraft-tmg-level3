@@ -176,3 +176,7 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 大队 Firebat 在 Movement 使用 Stimpack，自伤 2。Assault 中选一名模型铺 FT，其余模型投普通攻击骰。按友军溅射、普通骰、FT 主目标顺序实签，三个掷骰窗口均获得 Precision 3，防御前实际选择转换失败骰。溅射没有 Surge，FT 主目标按结算时覆盖的 3 个存活模型取得固定 Surge 3。共移除友军 2 个模型和敌军 4 个模型，一次武器完成。第 33 签进入第二轮 Movement，首轮计分、Stimpack 清理和冷重放通过。本专项采用 190 × 60 mm 工程 FT。[同轮签名回执](evidence/firebat-stimpack-flamer.public.json)
 
 同一验证器使用 `--melee` 可核对已购 Need A Light? 的近战组合。普通骰先使用 1 点 Precision，模板主目标与友军溅射从剩下的 2 点继续，整把武器共转换 3 颗失败骰。溅射移除 2 个友军模型，其他模型仍由各自玩家结算。第 39 签进入第二轮 Movement，验证首轮计分、Stimpack 清理和冷重放。该棋位选择原地 Fight。[近战签名回执](evidence/firebat-stimpack-flamer-melee.public.json)
+
+## 对照 Siege 的逐批验收
+
+已从原签名房复核 Shock Cannon 的七次声明，并将远程盖板骰池的回执检查复用于 Firebat。Firebat 五间原生房与两间 Web 双席房共有 27 批结算，其中 20 批为盖板命中，17 次伤亡选择由目标所属席签名并沿用原骰。主批按仍存活的覆盖模型数计算固定 Surge。友军溅射按单位独立结算，无 Surge 和射速修正。每次武器声明仅收尾一次。七房均用篡改溅射 Surge 和签名席位的对照验证检查能拒绝错误回执。Shock Cannon 的 BT+4 继续只加主批。 [Firebat 回执](evidence/firebat-settlement-audit.public.json) · [Siege 回执](evidence/pvp-siege-template-settlement-audit.public.json)

@@ -7,6 +7,30 @@ function sourceAction(action) {
   return action;
 }
 
+export function verifyWave4RangedTemplatePools(event, { mainRateModifier = 0 } = {}) {
+  const { templateBatch: batch, stages } = event;
+  const covered = batch.affectedModelIds.length;
+  const declared = batch.declaredAffectedModelIds ?? batch.affectedModelIds;
+  assert.ok(covered > 0 && batch.affectedModelIds.every(id => declared.includes(id)));
+  assert.equal(batch.baseAttackDice, declared.length + (batch.mainTarget ? mainRateModifier : 0));
+  assert.deepEqual(stages.effects.surgeRolls, []);
+  assert.deepEqual(stages.effects.surgeResults, batch.mainTarget ? [covered] : []);
+  assert.equal(stages.effects.surgeCapacity, stages.effects.surgeMatched ? covered : 0);
+  assert.equal(stages.effects.bypassedArmourHits,
+    Math.min(stages.hit.hits, stages.effects.surgeCapacity + stages.effects.criticalHitCapacity));
+
+  const { guardianShieldDice, pointDefenseDice } = stages.effects.attackPoolRemoval;
+  if (!batch.mainTarget) assert.equal(stages.hit.dice, covered - guardianShieldDice - pointDefenseDice);
+  assert.equal(stages.hit.dice, stages.effects.effectiveRateOfAttack);
+  const { armour, evade, damage } = stages;
+  assert.equal(armour.dice, stages.hit.hits - stages.effects.bypassedArmourHits);
+  assert.equal(evade.damagePoolBeforeEvade, stages.hit.hits - armour.saves);
+  assert.equal(evade.dice, evade.eligible ? evade.damagePoolBeforeEvade : 0);
+  assert.equal(evade.confirmedDamageDice, evade.damagePoolBeforeEvade - evade.saves);
+  assert.equal(damage.damagePoolDice, evade.confirmedDamageDice);
+  assert.equal(damage.totalDamage, damage.damagePoolDice * damage.damagePerDie);
+}
+
 export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = false, requireComplete = true } = {}) {
   const completed = [];
   let shot;
@@ -38,22 +62,7 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
         assert.equal(batch.unitId, targetId);
         assert.equal(batch.mainTarget, targetId === shot.primaryTargetUnitId);
         assert.equal(batch.sourceRateOfAttackModifier, batch.mainTarget ? 4 : 0);
-        if (!batch.declaredAffectedModelIds) assert.equal(batch.baseAttackDice, covered + batch.sourceRateOfAttackModifier);
-        assert.deepEqual(stages.effects.surgeRolls, []);
-        assert.deepEqual(stages.effects.surgeResults, batch.mainTarget ? [covered] : []);
-        assert.equal(stages.effects.surgeCapacity, stages.effects.surgeMatched ? covered : 0);
-        assert.equal(stages.effects.bypassedArmourHits,
-          Math.min(stages.hit.hits, stages.effects.surgeCapacity + stages.effects.criticalHitCapacity));
-        const { guardianShieldDice, pointDefenseDice } = stages.effects.attackPoolRemoval;
-        if (!batch.mainTarget) assert.equal(stages.hit.dice, covered - guardianShieldDice - pointDefenseDice);
-        assert.equal(stages.hit.dice, stages.effects.effectiveRateOfAttack);
-        assert.equal(stages.armour.dice, stages.hit.hits - stages.effects.bypassedArmourHits);
-        const { armour, evade, damage } = stages;
-        assert.equal(evade.damagePoolBeforeEvade, stages.hit.hits - armour.saves);
-        assert.equal(evade.dice, evade.eligible ? evade.damagePoolBeforeEvade : 0);
-        assert.equal(evade.confirmedDamageDice, evade.damagePoolBeforeEvade - evade.saves);
-        assert.equal(damage.damagePoolDice, evade.confirmedDamageDice);
-        assert.equal(damage.totalDamage, damage.damagePoolDice * damage.damagePerDie);
+        verifyWave4RangedTemplatePools(event, { mainRateModifier: 4 });
         assert.ok(attackResolutionHash);
         assert.ok(casualtyModelIds.every(id => batch.affectedModelIds.includes(id)));
         let defenderChoice;

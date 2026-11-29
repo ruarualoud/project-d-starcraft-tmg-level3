@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-29T12:14:09.583Z",
+  "updatedAt": "2026-11-29T12:15:17.984Z",
   "ticket": 23,
   "slice": 249,
   "completion": "33/36",
@@ -17,7 +17,7 @@
       "title": "Wave4 人人更新：12/18 原子，Slayer 随队落点与绕障",
       "implementation": {
         "status": "partial",
-        "note": "Slayer 的两条 PLACE 与 Seek 绕障已通过原生签名。Firebat 已购 Need A Light? 的普通骰、FT 主伤和友军溅射通过原生结算，覆盖原地攻击和先 Close Ranks 再攻击。Shock Cannon 的旧签名重放一致。 v10 同房组合复用伤亡前分批、声明升级、BT 和自动 HITS，新增原子 0。 v10 原生 Shaped Blast 第 15 签冷重放一致，反应移除坦克后 Trooper 溅射续完。 竞技图预设棋位的 Shock Cannon 第 11 签结算和冷重放通过。 同一次 Shock Cannon 的 Marine 主批和 Goliath 溅射批证实 Aftershock Rounds 按各目标 Size 计算伤害。 火墙与伤亡前 Detonation 组合完成原生 13 签，预备队伤亡重排对照 10 签，均冷重放。 v14 绑定 Reaver／Scarab 七个既有定义并补齐 Microfactory 与 Hostile Incubation 的共享编译。",
+        "note": "Slayer 的两条 PLACE 与 Seek 绕障已通过原生签名。Firebat 已购 Need A Light? 的普通骰、FT 主伤和友军溅射通过原生结算，覆盖原地攻击和先 Close Ranks 再攻击。Shock Cannon 的旧签名重放一致。 v10 同房组合复用伤亡前分批、声明升级、BT 和自动 HITS，新增原子 0。 v10 原生 Shaped Blast 第 15 签冷重放一致，反应移除坦克后 Trooper 溅射续完。 竞技图预设棋位的 Shock Cannon 第 11 签结算和冷重放通过。 同一次 Shock Cannon 的 Marine 主批和 Goliath 溅射批证实 Aftershock Rounds 按各目标 Size 计算伤害。 火墙与伤亡前 Detonation 组合完成原生 13 签，预备队伤亡重排对照 10 签，均冷重放。 v14 绑定 Reaver／Scarab 七个既有定义并补齐 Microfactory 与 Hostile Incubation 的共享编译。 Siege 七次声明复验通过，Firebat 两条盖板入口复核七房 27 批与 17 次原骰伤亡签名。",
         "evidence": [
           "content/source-releases/wave4-20261127/abilities/ability-diff.json",
           "docs/development/wave4/evidence/ability-diff.public.json",
@@ -264,7 +264,8 @@
           "docs/development/wave4/evidence/pvp-stukov-raven-los-regression.public.json",
           "docs/development/wave4/evidence/fire-wall-movement-detonation.public.json",
           "docs/development/wave4/evidence/fire-wall-reserve-detonation-control.public.json",
-          "docs/development/wave4/evidence/pvp-reaver-lifecycle-composition.public.json"
+          "docs/development/wave4/evidence/pvp-reaver-lifecycle-composition.public.json",
+          "docs/development/wave4/evidence/firebat-settlement-audit.public.json"
         ]
       },
       "productHandoff": {
