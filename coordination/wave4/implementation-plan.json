@@ -406,6 +406,15 @@
           "standardRoom": "product-wave4-pvp-f4b90cde-ae86-4960-b6e6-de89192967bc",
           "standardGuestPinnedBuilderAndColdRecoveryVerified": true,
           "standardWebEvidenceRef": "docs/development/wave4/evidence/pvp-roachling-full-budget-standard-release-selection-web.public.json",
+          "standardSummonOpening": {
+            "revision": 6,
+            "phoneViewportWidth": 390,
+            "modelsPlaced": 3,
+            "biomassPaid": 2,
+            "childSupply": 0,
+            "bothWebSeatsReplayVerified": true,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-full-budget-standard.public.json"
+          },
           "skirmishMineralSpentBySide": { "player1": 500, "player2": 500 },
           "skirmishRoom": "product-wave4-pvp-2d1c5775-439f-4a08-9a77-2f67470ec6b2",
           "skirmishMissionSupplyRecordKey": "faction_cards:mission_hold_position__skirmish_",
@@ -1584,7 +1593,7 @@
   },
   "next": [
     "继续 Seek Bloodshed 跨高程、更多障碍及连线约束的路线与队形证明。",
-    "继续火墙的多模型召唤及多模型伤亡重排，续验 v21 两规模原房的实战、计分和终局重放。",
+    "续验 v20、v21、v22 两规模原房的实战、计分和终局重放，补齐 v22 的 Corpser、Cocoon 与 Reaver 在局消费证据。",
     "继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。",
     "续验 v12、v13 和 v14 的两规模原签房、复合能力实战及终局冷重放。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
