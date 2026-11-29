@@ -109,6 +109,8 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 
 新原生工程棋位在同一次 Shock Cannon 中覆盖 Size 2 的 Infested Marine 主目标和 Size 3 的 Goliath 溅射。购买 Mode Transformation 后实签 SIEGE MODE，Aftershock Rounds 分别以每骰 2 点和 3 点伤害结算。Marine 承受 8 点，Goliath 承受 3 点。Goliath 的单模型溅射投 1 攻击骰且无 Surge。整个声明的第 11 签独立冷重放一致。[同次盖板的 Size 对照回执](evidence/pvp-siege-template-aftershock-sizes-native.public.json)
 
+友军溅射专项在同一次 Shock Cannon 中先结算友方 Firebat。覆盖两模型，投两骰，无 Surge，目标的护甲阈值为 5+，本批没有命中。敌方 Infested Marine 主批采用 4+ 护甲阈值，四次命中均绕过护甲，由敌方席位签名移除四个模型。最后独立结算 Infested Trooper 溅射，武器在第 11 签收尾。冷重放一致，对照审计拒绝为溅射添加 Locked In 或 Surge。[友军溅射原签](evidence/pvp-siege-template-friendly-splash-native.public.json) · [对照审计](evidence/pvp-siege-template-settlement-audit.public.json)
+
 七发原签已重验伤亡签名席位。对照仅改签名席位而保留行动侧，检查仍拒绝该记录。基础武器与 Aftershock 对照分别核对主批实际投出的 BT+4 及溅射骰数，溅射无 LOCKED IN，无剩余覆盖模型才跳过该批。双方各满 2000 矿的 v17 Web 原房第 38 签实际由 Stukov 方支付 1 BM 切换坦克至 Siege Mode，Size 由 2 改为 3。第 21 签的 Twin Cannon 单独计为普通炮击。满额房的终局检查要求至少一发在 Siege Mode 声明的 Shock Cannon 完成主批和武器收尾。[七发逐批回执](evidence/pvp-siege-template-settlement-audit.public.json) · [满额原房检查点](evidence/pvp-engineering-web-tal-darim-full-budget-combat-standard.public.json)
 
 该满额原房第 50 签实射已结清。Shock Cannon 盖板主批覆盖 1 名 Slayer，投 5 颗攻击骰，固定 Surge 1，其中 1 个命中绕过护甲，另投 1 颗护甲骰。Slayer 模型移除，损失 1 Supply，武器完成一次。该落点只形成一个批次，溅射继续由多单位专项见证。[满额原房第 50 签](evidence/pvp-engineering-web-tal-darim-full-budget-combat-standard.public.json)
@@ -117,7 +119,9 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 
 同一满额原房在第五轮第 113 签按任务轮数结束，Stukov 方以 2–0 获胜。桌面与手机分别从原服务恢复终态，并核对比赛重放。回执保留第 50 签 Shock Cannon 的盖板主批及伤亡结果。[满额原房终局](evidence/pvp-engineering-web-tal-darim-full-budget-match-standard.public.json)
 
-独立 Web 服务冷启动后，两席再恢复同一原房第 113 签。终态哈希、比分、获胜方及第 50 签 Shock Cannon 的声明和结算逐字段一致，新增签名 0。该发加入原签名逐批审计，总数增至八发。[独立双席终局冷重放](evidence/pvp-engineering-web-tal-darim-full-budget-terminal-replay-standard.public.json) · [逐批审计](evidence/pvp-siege-template-settlement-audit.public.json)
+独立 Web 服务冷启动后，两席再恢复同一原房第 113 签。终态哈希、比分、获胜方及第 50 签 Shock Cannon 的声明和结算逐字段一致，新增签名 0。[独立双席终局冷重放](evidence/pvp-engineering-web-tal-darim-full-budget-terminal-replay-standard.public.json)
+
+v19 满额 2000 分 Web 原房第二轮第 35 签由 Stukov 方支付 1 BM，进口坦克切入 Siege Mode。第 48 签的 Shock Cannon 主批覆盖两名 Slayer，6 颗攻击骰，固定 Surge 2，两次命中绕过护甲。另投两颗护甲骰，最终未移除模型，武器只收尾一次。回执核对至第 49 签。Shock Cannon 原签逐批审计现有十发。[v19 原房实射](evidence/pvp-engineering-web-tactics-full-budget-combat-standard.public.json) · [逐批审计](evidence/pvp-siege-template-settlement-audit.public.json)
 
 Web 原生表单支持输入盖板中心，也可在战桌点选坐标。规则器负责校验主目标覆盖和推导受影响单位。390 px 手机专项从已验证的七签原生棋位创建，实际输入 (24.32, 31.50) 英寸，较默认盖板中心偏移 0.01 英寸。Preview 保持原状态，玩家确认后的签名保留精确坐标及 Trooper、Marine、Goliath 的结算顺序。表单宽 298 px，无横向溢出，双席重进通过。该专项覆盖声明入口。[手动盖板中心 Web 签名](evidence/pvp-siege-template-center-web.public.json)
 

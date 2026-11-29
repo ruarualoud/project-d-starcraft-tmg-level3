@@ -60,6 +60,11 @@ for (const spec of cases) {
       else splash.stages.effects.surgeResults = [1];
       assert.throws(() => verifyWave4FirebatSettlements(tampered), { name: 'AssertionError' });
     }
+    if (splash && !spec.melee) {
+      splash.stages.effects.surgeResults = [];
+      splash.stages.effects.lockedInApplied = true;
+      assert.throws(() => verifyWave4FirebatSettlements(tampered), { name: 'AssertionError' });
+    }
     const casualtyRevision = resolved.find(row => row.targetKind === 'spillover' && row.casualtyOwner)?.revision
       ?? resolved.find(row => row.casualtyOwner)?.revision;
     if (!spec.fullMatch) assert.ok(casualtyRevision);
@@ -81,6 +86,7 @@ for (const spec of cases) {
       melee: Boolean(spec.melee), web: Boolean(spec.web || spec.fullMatch), completionRevision, resolved, skipped,
       ...(spec.fullMatch ? { webTerminal: true, declarationRevision, coverageReceiptHash } : {}),
       ...(splash ? { invalidSpilloverSurgeRejected: true } : {}),
+      ...(splash && !spec.melee ? { invalidSpilloverLockedInRejected: true } : {}),
       ...(casualtyRevision ? { wrongCasualtySeatRejected: true } : {}) });
   } finally { store.close(); }
 }

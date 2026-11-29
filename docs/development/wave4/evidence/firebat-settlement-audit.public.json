@@ -118,6 +118,7 @@
       ],
       "skipped": [],
       "invalidSpilloverSurgeRejected": true,
+      "invalidSpilloverLockedInRejected": true,
       "wrongCasualtySeatRejected": true
     },
     {
@@ -189,6 +190,7 @@
       ],
       "skipped": [],
       "invalidSpilloverSurgeRejected": true,
+      "invalidSpilloverLockedInRejected": true,
       "wrongCasualtySeatRejected": true
     },
     {
@@ -302,6 +304,7 @@
       ],
       "skipped": [],
       "invalidSpilloverSurgeRejected": true,
+      "invalidSpilloverLockedInRejected": true,
       "wrongCasualtySeatRejected": true
     },
     {

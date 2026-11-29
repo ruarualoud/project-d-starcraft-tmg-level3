@@ -1240,6 +1240,16 @@
             "spawnRoundLocksVerified": true,
             "engineeringBaseMillimetres": 80,
             "evidenceRef": "docs/development/wave4/evidence/pvp-added-tactics-standard-turret-web.public.json"
+          },
+          "shockCannon": {
+            "siegeModeRevision": 35,
+            "paidResourceType": "BM",
+            "completionRevision": 48,
+            "verifiedThroughRevision": 49,
+            "coveredModels": 2,
+            "attackDice": 6,
+            "fixedSurge": 2,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-full-budget-combat-standard.public.json"
           }
         },
         "tacticsSkirmishCombat": {

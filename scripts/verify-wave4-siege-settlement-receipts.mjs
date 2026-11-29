@@ -14,13 +14,15 @@ const sources = [
   { name: 'firebat-siege-template-coexistence' },
   { name: 'detonation-declaration' },
   { name: 'pvp-siege-template-aftershock-sizes-native', verifyTargetSize: true, verifyUnmodifiedPool: true },
+  { name: 'pvp-siege-template-friendly-splash-native', verifyUnmodifiedPool: true },
   { name: 'pvp-engineering-web-siege-detonation-match-standard', web: true, requiresManualCasualties: true },
   { name: 'pvp-engineering-web-infested-turret-match-standard', web: true, requiresManualCasualties: true },
   { name: 'pvp-engineering-web-tal-darim-full-budget-match-standard', web: true,
     coldReplayRef: 'pvp-engineering-web-tal-darim-full-budget-terminal-replay-standard.public.json' },
+  { name: 'pvp-engineering-web-tactics-full-budget-combat-standard', web: true, checkpoint: true },
 ];
 const results = [];
-for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCasualties, coldReplayRef } of sources) {
+for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCasualties, coldReplayRef, checkpoint } of sources) {
   const evidenceRef = name + '.public.json';
   const evidence = JSON.parse(await fs.readFile(path.join(evidenceDirectory, evidenceRef), 'utf8'));
   const cases = (evidence.results ?? [evidence]).filter(row => row.declarationAbility !== 'Head Shot');
@@ -32,10 +34,14 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
     const store = openWave3EngineeringStoreV1({ directory, filename: 'room.sqlite', readOnly: true });
     try {
       const head = await store.loadRoom(roomId);
-      assert.equal(head.envelope.stateHash, stateHash);
-      assert.equal(head.stateRevision, revision);
+      if (checkpoint) assert.ok(head.stateRevision >= revision);
+      else {
+        assert.equal(head.envelope.stateHash, stateHash);
+        assert.equal(head.stateRevision, revision);
+      }
       const bundle = await store.loadReplayBundle(roomId);
-      const receipts = bundle.privateJournal.filter(row => row.payload.type === 'accepted_transition').map(row => row.payload.payload.receipt);
+      const receipts = bundle.privateJournal.filter(row => row.payload.type === 'accepted_transition')
+        .map(row => row.payload.payload.receipt).slice(0, revision);
       assert.equal(receipts.length, revision);
       assert.equal(receipts.at(-1).postStateHash, stateHash);
       assert.ok(receipts.every(receipt => receipt.refereeSignature));
@@ -48,12 +54,15 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
       assert.ok(settlement.batches.some(batch => batch.mainTarget));
       const findShockCannon = (entries, where = () => true) => entries.flatMap(receipt => receipt.events)
         .find(event => event.type === 'ranged_attack' && event.weaponName === 'Shock Cannon' && where(event));
-      const changedSurge = structuredClone(receipts);
-      const spillover = findShockCannon(changedSurge, event => !event.templateBatch.mainTarget);
+      const tamperedSpillover = structuredClone(receipts);
+      const spillover = findShockCannon(tamperedSpillover, event => !event.templateBatch.mainTarget);
       assert.ok(web || spillover);
       if (spillover) {
         spillover.stages.effects.surgeResults = [1];
-        assert.throws(() => verifyWave4SiegeSettlements(changedSurge, options), { name: 'AssertionError' });
+        assert.throws(() => verifyWave4SiegeSettlements(tamperedSpillover, options), { name: 'AssertionError' });
+        spillover.stages.effects.surgeResults = [];
+        spillover.stages.effects.lockedInApplied = true;
+        assert.throws(() => verifyWave4SiegeSettlements(tamperedSpillover, options), { name: 'AssertionError' });
       }
       const changedDamage = structuredClone(receipts);
       const attack = findShockCannon(changedDamage);
@@ -86,7 +95,8 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
       }) : [];
       if (verifyTargetSize) assert.equal(new Set(aftershockTargets.map(target => target.size)).size, 2);
       if (web) {
-        assert.ok(entry.terminal && entry.recoveredBothSeats);
+        if (checkpoint) assert.equal(evidence.status, 'verified_signed_combat_checkpoint');
+        else assert.ok(entry.terminal && entry.recoveredBothSeats);
         assert.deepEqual(completed, entry.siegeSettlements.completed);
       }
       if (requiresManualCasualties) assert.ok(selectedBatches.length > 0);
@@ -100,12 +110,12 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
       }
       results.push({ evidenceRef, roomId, signedActions: revision, stateHash,
         ...(entry.declarationAbility ? { declarationAbility: entry.declarationAbility } : {}),
-        ...(web ? { webTerminal: true } : {}),
+        ...(web ? (checkpoint ? { webCheckpoint: true } : { webTerminal: true }) : {}),
         ...(coldReplayRef ? { coldReplayRef } : {}),
         ...(verifyTargetSize ? { aftershockTargets } : {}),
         attackerDestroyed: head.envelope.state.pieces.find(piece => piece.id === settlement.pieceId).isDestroyed === true,
         settlement, ...(verifyUnmodifiedPool ? { unmodifiedMainAndSplashPoolsVerified: true } : {}),
-        ...(spillover ? { unauthorizedSpilloverSurgeRejected: true } : {}),
+        ...(spillover ? { unauthorizedSpilloverSurgeRejected: true, unauthorizedSpilloverLockedInRejected: true } : {}),
         ...(selectedBatches.length ? { signedCasualtyBatches: selectedBatches.length, tamperedResumeRollRejected: true,
           wrongDefenderSignerRejected: true } : {}),
         tamperedDamageRejected: true });
@@ -114,7 +124,7 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
     }
   }
 }
-assert.equal(results.length, 8);
+assert.equal(results.length, 10);
 const report = { schema: 'starcraft_tmg_wave4_siege_settlement_receipts_v1', status: 'verified_existing_scope_receipts',
   results, sourceHeldDefinitions: 39, fullMatchAdmission: false, newGameAtoms: 0 };
 const output = path.join(evidenceDirectory, 'pvp-siege-template-settlement-audit.public.json');
