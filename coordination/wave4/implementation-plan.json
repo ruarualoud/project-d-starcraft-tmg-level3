@@ -496,6 +496,16 @@
             "newGameAtoms": 0,
             "evidenceRef": "docs/development/wave4/evidence/fire-wall-linked-summon.public.json"
           },
+          "skirmishTerminalMatch": {
+            "revision": 133,
+            "round": 5,
+            "scores": { "player1": 0, "player2": 1 },
+            "winnerSideKey": "player2",
+            "recoveredBothSeats": true,
+            "independentTerminalReplayNewSignedActions": 0,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-match-skirmish.public.json",
+            "independentTerminalReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-terminal-replay-skirmish.public.json"
+          },
           "builderMediaEvidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web-v22.public.json",
           "battlefieldMedia": {
             "revision": 6,
