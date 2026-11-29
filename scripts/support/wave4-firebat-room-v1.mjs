@@ -7,15 +7,15 @@ import {createOfficialProtossSupportBundleV2} from '../../packages/product-compo
 import {bindWave4TokenBoard} from './wave4-token-board-v1.mjs';
 export function createWave4FirebatScene(inputs,{kind='ranged',stimpack=true,compositionKind='small',upgrades=[],fireWallPlacement=false,
   opponentRecordKey='marine',opponentFaction='terran_armed_forces',opponentCards=['armory'],opponentUpgrades=[],opponentAnchorRecordKey,opponentStartsInReserves=false,
-  relocationDefinitionIds,meleeModifierDefinitionIds,protossSupportDefinitionIds}={}){
+  relocationDefinitionIds,meleeModifierDefinitionIds,protossSupportDefinitionIds,unitLifecycleDefinitionIds}={}){
   if(!['ranged','melee'].includes(kind))throw Error('FIREBAT_SCENE_KIND_INVALID');
   const template=createWave4TurretRoundScene(inputs),ids=[OFFICIAL_FIREBAT_STIMPACK_ID];
   if(fireWallPlacement)ids.push(OFFICIAL_INCINERATOR_GAUNTLETS_ID);
-  const sourceDefinitionIds=[...ids,...(meleeModifierDefinitionIds||[]),...(relocationDefinitionIds||[]),...(protossSupportDefinitionIds||[])];
+  const sourceDefinitionIds=[...ids,...(meleeModifierDefinitionIds||[]),...(relocationDefinitionIds||[]),...(protossSupportDefinitionIds||[]),...(unitLifecycleDefinitionIds||[])];
   const unit=(id,key)=>({unitInstanceId:id,recordKey:'army_units:'+key,
     compositionKind:key==='firebat'?compositionKind:'small',upgrades:key==='firebat'?upgrades:opponentUpgrades});
   const built=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds,meleeModifierDefinitionIds,
-    characteristicDefinitionIds:ids,relocationDefinitionIds,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true,
+    characteristicDefinitionIds:ids,relocationDefinitionIds,unitLifecycleDefinitionIds,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true,
     includeMelee:true,candidatesBySide:{player1:{sideKey:'player1',scaleId:'Standard',mineralBudget:2000,
       factionRecordKey:'tactical_cards:terran_armed_forces',tacticalCardRecordKeys:['tactical_cards:armory'],units:[unit('firebat','firebat')]},
       player2:{sideKey:'player2',scaleId:'Standard',mineralBudget:2000,factionRecordKey:'tactical_cards:'+opponentFaction,

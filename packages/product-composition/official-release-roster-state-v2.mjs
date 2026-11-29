@@ -293,12 +293,11 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
     && lifecycle.compilerScope !== 'current_release_vileling_reconstitution_subset') {
     state.officialRespawnMorphDataBundle = createOfficialRespawnMorphDataBundleV2({ context,
       respawnDefinitionIds: unitRespawnIds });
-  } else if (['current_release_cocoon_spawn_larva_subset', 'current_release_cocoon_morph_subset',
-    'current_release_vileling_reconstitution_subset'].includes(lifecycle?.compilerScope)) {
+  } else if (unitRespawnIds.length || ['current_release_cocoon_spawn_larva_subset',
+    'current_release_cocoon_morph_subset'].includes(lifecycle?.compilerScope)) {
     state.officialRespawnMorphDataBundle = createOfficialRespawnMorphDataBundleV2({ context,
       includeMorph: lifecycle.compilerScope === 'current_release_cocoon_morph_subset',
-      ...(lifecycle.compilerScope === 'current_release_vileling_reconstitution_subset'
-        ? { respawnDefinitionId: lifecycle.definitionIds[0] } : {}) });
+      ...(unitRespawnIds.length ? { respawnDefinitionId: unitRespawnIds[0] } : {}) });
   }
   if (characteristicDefinitionIds !== undefined) {
     state.officialCharacteristicStatusFamilySourceBundle = createOfficialCharacteristicStatusFamilySourceBundleV2({

@@ -97,4 +97,12 @@ Rapid Reinforcements 的手机表单使用规则器公布的己方锚点单位�
 
 五间 390 px Web 房共 22 签，覆盖锚点单位与模型选择、非入场边、Timing Push 逐模型伤亡、Warp Gate 换领队和一次用卡。各房两席均恢复、重放一致。[锚点](evidence/fire-wall-reserve-anchor-web.public.json) · [Armed and Ready／Warp Gate](evidence/fire-wall-reserve-non-entry-web.public.json) · [Timing Push](evidence/fire-wall-reserve-timing-web.public.json) · [Warp Gate 换领队](evidence/fire-wall-reserve-warp-replan-web.public.json)
 
-RESTORE、其他生成单位的 Set 宿主及多墙触发继续待验收。桌面多模型 Set、普通 Deploy／Charge／Close Ranks 的伤亡重排及 Terran Charge 或位移 token 的组合亦待验收。
+## RESPAWN 恢复模型
+
+Cocoon 的 Spawn Larva、Vileling 和 Swarmling 的 Zergling Reconstitution 先由原生 RESPAWN 规则核对落点。落点触发火墙时，原卡或 Biomass 先确认一次，HITS 只作用于尚在场的原单位。恢复中的模型保持阵亡状态，幸存者结算后再校验底座接触、敌距和 Supply 档位。若原接触模型阵亡，玩家从幸存模型中重选接触点，仍使用原计划的待恢复模型。原单位全灭时取消恢复。
+
+五个原生工程房共 37 签并冷重放，覆盖三种来源、无墙对照、整队阵亡和换接触点。旧 Warp Gate 重排与 Scarab 召唤的 18 条原签冷重放一致。[原生回执](evidence/fire-wall-respawn.public.json)
+
+四个 390 px Web 专项房共 16 签。双方均完成恢复、状态核对和原生重放。Vileling 房在场上原接触模型阵亡后开放已付费的恢复表单，实签新的接触模型。[Cocoon 落位](evidence/fire-wall-respawn-cocoon-web.public.json) · [Cocoon 全灭](evidence/fire-wall-respawn-destroyed-web.public.json) · [Vileling 换接触](evidence/fire-wall-respawn-vileling-web.public.json) · [Swarmling 恢复](evidence/fire-wall-respawn-swarmling-web.public.json)
+
+其他生成单位的 Set 宿主及多墙触发继续待验收。桌面多模型 Set、普通 Deploy／Charge／Close Ranks 的伤亡重排及 Terran Charge 或位移 token 的组合亦待验收。

@@ -45,7 +45,8 @@ const fireWallMovementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wal
 const fireWallChargeSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_charge_v1';
 const fireWallDeployDisengageSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_deploy_disengage_v1';
 const fireWallCloseRanksSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_close_ranks_v1';
-const fireWallSetSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_set_v1';
+const fireWallRespawnSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_respawn_v1';
+const fireWallSetSource=fireWallRespawnSource||sourceResult.schema==='starcraft_tmg_wave4_fire_wall_set_v1';
 const fireWallSummonSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_summon_v1';
 const fireWallWitness=fireWallPlacementSource||fireWallMovementSource||fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallSummonSource;
 const talDarimGeometrySource=talDarimVariantSource||talDarimOverwatchSource||talDarimConduitSource;
@@ -66,11 +67,14 @@ const specs=process.argv[5]?await read(path.resolve(process.argv[5])):fireWallSu
     id:'fire-wall-summon-'+proof.id,sourceCaseId:proof.id,definitionId:sourceResult.definitionId,
     placementDefinitionId:proof.definitionId,flow:'fire-wall-summon',phoneSide:'player2',expectedChildId:proof.childId,
   })):fireWallSetSource
-  ?sourceResult.results.filter(proof=>proof.placementResumed&&proof.withWall!==false).map(proof=>({
+  ?sourceResult.results.filter(proof=>(proof.placementResumed||fireWallRespawnSource)&&proof.withWall!==false).map(proof=>({
     id:'fire-wall-set-'+proof.id,sourceCaseId:proof.id,definitionId:sourceResult.definitionId,
     placementDefinitionId:proof.definitionId,paidWith:proof.paidWith,flow:'fire-wall-set',phoneSide:'player2',
     ...(proof.entryFromReserves?{entryFromReserves:true}:{}),
     ...(proof.replacementLeaderId?{reserveSetReplan:true}:{}),
+    ...(fireWallRespawnSource?{respawnSet:true,originalContactModelId:proof.originalContactModelId,
+      expectedRespawnedModelId:proof.returnedId,expectedRespawnUnitDestroyed:proof.destroyedBeforePlacement,
+      ...(proof.replacementContactModelId?{replacementContactModelId:proof.replacementContactModelId}:{})}:{}),
     ...(proof.anchorPieceId?{anchorPieceId:proof.anchorPieceId,anchorModelId:proof.anchorModelId}:{}),
     ...(proof.nonEntryEdge?{nonEntryEdge:proof.nonEntryEdge}:{}),...(proof.protossWarpGate?{protossWarpGate:true}:{}),
   })):fireWallCloseRanksSource?[
@@ -139,7 +143,7 @@ for(const spec of specs) {
     ...(slayerPlacementSource?{humanConfirmed:true}:{}),
     directory:path.join(directory,'source-bindings',spec.id)});
   const nativeSource=source.open({readOnly:true,directory:sourceDirectory});
-  let prefix,prefixReceipts,sourceDisengagePlan,sourceConsumeParameters,sourceParameters,sourceStandardMoveParameters,fireWallCasualtyIndex,fireWallMovingUnitId,fireWallFightParameters,fireWallFightProfileKey,scarabAttackName;
+  let prefix,prefixReceipts,sourceDisengagePlan,sourceConsumeParameters,sourceParameters,sourceStandardMoveParameters,fireWallCasualtyIndex,fireWallMovingUnitId,fireWallFightParameters,fireWallFightProfileKey,scarabAttackName,sourceRespawnReplanParameters;
   try {
     await nativeSource.restoreDependencies(proof.roomId,sourceAuthority);
     const bundle=await nativeSource.store.loadReplayBundle(proof.roomId);
@@ -182,12 +186,19 @@ for(const spec of specs) {
     }else if(fireWallSetSource){
       const receipt=journal[proof.boundaryRevision-1];
       assert.ok(receipt.events.some(event=>event.type==='fire_wall_triggered_before_movement'
-        &&(event.relocationDefinitionId??event.protossDefinitionId)===spec.placementDefinitionId));
+        &&(event.relocationDefinitionId??event.protossDefinitionId??event.respawnDefinitionId)===spec.placementDefinitionId));
       let action=receipt.action;
-      while(action&&!action.relocationPlan&&!action.protossUniquePlan)action=action.sourceAction;
+      while(action&&!action.relocationPlan&&!action.protossUniquePlan&&!action.unitLifecyclePlan)action=action.sourceAction;
       assert.equal(action?.definitionId,spec.placementDefinitionId);
-      sourceParameters=(action.relocationPlan??action.protossUniquePlan).canonicalParameters;
+      sourceParameters=(action.relocationPlan??action.protossUniquePlan??action.unitLifecyclePlan).canonicalParameters;
       fireWallMovingUnitId=action.pieceId;
+      if(spec.replacementContactModelId){
+        let followup=journal.find(row=>row.events.some(event=>event.type==='fire_wall_set_resumed'
+          &&event.originalRespawnPlanHash===action.unitLifecyclePlan.planHash))?.action;
+        while(followup&&!followup.fireWallSetParentHash)followup=followup.sourceAction;
+        sourceRespawnReplanParameters=followup?.sourceAction?.unitLifecyclePlan?.canonicalParameters;
+        assert.equal(sourceRespawnReplanParameters?.placementPlan.placements[0].contactModelId,spec.replacementContactModelId);
+      }
     }else if(fireWallSummonSource){
       const receipt=journal[proof.boundaryRevision-1];
       assert.ok(receipt.events.some(event=>event.type==='fire_wall_triggered_before_movement'
@@ -317,6 +328,7 @@ for(const spec of specs) {
     ...(scarabDetonationSource ? {sourceParameters,scarabAttackName} : {}),
     ...(slayerPlacementSource ? {sourceParameters} : {}),
     ...(fireWallWitness ? {sourceParameters} : {}),
+    ...(sourceRespawnReplanParameters?{sourceRespawnReplanParameters}:{}),
     ...(fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallSummonSource ? {fireWallMovingUnitId} : {}),
     ...(fireWallCloseRanksSource ? {fireWallFightParameters,fireWallFightProfileKey} : {}),
     ...(fireWallMovementSource ? {movementActionType:proof.actionType,declaredMotionRevision:proof.boundaryRevision} : {}),

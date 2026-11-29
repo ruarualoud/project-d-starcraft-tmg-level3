@@ -50,26 +50,30 @@ function triggeredWalls(state, actor, plan, route) {
 
 export function createOfficialFireWallMovementRuntimeV1(route, {
   includeCharge = false, includeDeployAndDisengage = false, includeCloseRanks = false, includeRelocationSet = false,
-  summonSet = null, includeWarpGateSet = false,
+  summonSet = null, includeWarpGateSet = false, includeRespawnSet = false,
 } = {}) {
   const spatialMotionTypes = includeDeployAndDisengage ? [...motionTypes, 'deploy', 'disengage'] : motionTypes;
   const descriptor = { sourceRouteHash: route.routeHash,
     motionTypes: [...spatialMotionTypes, ...(includeCharge ? ['resolve_charge'] : []),
       ...(includeCloseRanks ? ['close_ranks'] : []), ...(includeRelocationSet ? ['resolve_relocation_ability'] : []),
-      ...(summonSet ? ['summon_single_model'] : []), ...(includeWarpGateSet ? ['resolve_protoss_unique_ability'] : [])],
+      ...(summonSet ? ['summon_single_model'] : []), ...(includeWarpGateSet ? ['resolve_protoss_unique_ability'] : []),
+      ...(includeRespawnSet ? ['respawn_models'] : [])],
     damageBeforeMovement: true, endpointRangeMilliInches: route.endpointRangeMilliInches,
     ...(includeDeployAndDisengage ? { damageAgainstPendingReserveDeployment: true } : {}),
     ...(includeCharge ? { suppressChargeImpact: route.suppressChargeImpact } : {}),
     ...(includeCloseRanks ? { closeRanksBeforeFightChance: true } : {}),
     ...(includeRelocationSet ? { placementEndpointsOnly: true, placementPaymentBeforeHits: true } : {}),
     ...(summonSet ? { summonedModelOffBoardAndOutsideReservesDuringHits: true } : {}),
-    ...(includeWarpGateSet ? { warpGateDeploymentBeforePlacement: true } : {}) };
+    ...(includeWarpGateSet ? { warpGateDeploymentBeforePlacement: true } : {}),
+    ...(includeRespawnSet ? { respawnHitsAgainstExistingModels: true } : {}) };
   const chargeMotion = (action, kind) => includeCharge && kind === 'melee' && action.actionType === 'resolve_charge';
   const closeRanksMotion = (action, kind) => includeCloseRanks && kind === 'melee'
     && action.actionType === 'fight' && Boolean(action.meleePlan?.closeRanksGeometry);
   const warpGateMotion = (action, kind) => includeWarpGateSet && kind === 'khalai_activation'
     && action.effectKind === 'non_entry_edge_ground_deploy' && action.protossUniquePlan?.geometryPlan?.pieceId === action.pieceId;
-  const setMotion = (action, kind) => warpGateMotion(action, kind) || includeRelocationSet && kind === 'relocation'
+  const respawnMotion = (action, kind) => Boolean(includeRespawnSet && kind === 'unit_lifecycle'
+    && action.effectKind === 'respawn_models' && action.unitLifecyclePlan?.canonicalParameters.placementPlan?.placements.length);
+  const setMotion = (action, kind) => warpGateMotion(action, kind) || respawnMotion(action, kind) || includeRelocationSet && kind === 'relocation'
     && action.actionType === 'resolve_relocation_ability'
     && action.relocationPlan?.geometryPlan?.pathIgnoredForPlaceEffects === true
     && action.relocationPlan.geometryPlan.pieceId === action.pieceId;
@@ -80,7 +84,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     const parent = state[pendingKey];
     if (parent && (parent.movementHash !== hash(without(parent, 'movementHash'))
       || parent.round !== Number(state.round) || parent.phase !== state.phase || parent.routeHash !== route.routeHash
-      || !['damage', 'replan', ...(includeCloseRanks ? ['fight'] : []), ...(includeRelocationSet || includeWarpGateSet ? ['set'] : [])].includes(parent.stage)
+      || !['damage', 'replan', ...(includeCloseRanks ? ['fight'] : []), ...(includeRelocationSet || includeWarpGateSet || includeRespawnSet ? ['set'] : [])].includes(parent.stage)
       || parent.stage === 'fight' && !closeRanksMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind)
       || parent.stage === 'set' && !setMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind))) {
       throw Error('FIRE_WALL_MOVEMENT_PARENT_INVALID');
@@ -101,7 +105,9 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     const subject = summoning ? summonSet.subject(state, action) : null;
     const geometry = warpGateMotion(action, kind)
       ? { ...action.protossUniquePlan.geometryPlan, pathIgnoredForPlaceEffects: true }
-      : subject?.geometry || getOfficialDisplacementMovementGeometryV1(action);
+      : respawnMotion(action, kind) ? { pathIgnoredForPlaceEffects: true,
+        finalModelPositions: action.unitLifecyclePlan.canonicalParameters.placementPlan.placements }
+        : subject?.geometry || getOfficialDisplacementMovementGeometryV1(action);
     if (!geometry || (action.actionType === 'disengage' && geometry.removal?.leadingFailure)) return null;
     const actor = subject?.piece || state.pieces.find(piece => piece.id === action.pieceId);
     const triggers = triggeredWalls(state, actor, geometry, route);
@@ -119,9 +125,11 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     if (!threat) return null;
     const { spatialPlan, chargeResolutionPlan, meleePlan, relocationPlan, unitLifecyclePlan, protossUniquePlan } = action.sourceAction;
     const committedSummon = threat.summonedPieceId ? summonSet.commit(state, action.sourceAction) : null;
+    const respawning = respawnMotion(action.sourceAction, action.sourceRuntimeKind);
     const committedSet = setMotion(action.sourceAction, action.sourceRuntimeKind)
       ? commitSet(state, action.sourceAction) : null;
-    const next = committedSummon ? structuredClone(committedSummon.state) : committedSet?.state ?? structuredClone(state);
+    const priorLifecycle = committedSummon || (respawning ? committedSet : null);
+    const next = priorLifecycle ? structuredClone(priorLifecycle.state) : committedSet?.state ?? structuredClone(state);
     removeOfficialBattlefieldAssetV1(next, threat.tokenId);
     const parent = seal({ round: Number(state.round), phase: state.phase, stage: 'damage',
       routeHash: route.routeHash, action: structuredClone(action), tokenId: threat.tokenId,
@@ -141,10 +149,11 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
         : meleePlan ? { fightPlanHash: meleePlan.fightPlanHash }
         : relocationPlan ? { relocationPlanHash: relocationPlan.planHash, relocationDefinitionId: relocationPlan.definitionId }
         : protossUniquePlan ? { protossPlanHash: protossUniquePlan.planHash, protossDefinitionId: protossUniquePlan.definitionId }
+        : respawning ? { respawnPlanHash: unitLifecyclePlan.planHash, respawnDefinitionId: unitLifecyclePlan.definitionId }
         : unitLifecyclePlan ? { summonPlanHash: unitLifecyclePlan.planHash, summonDefinitionId: unitLifecyclePlan.definitionId }
         : { spatialPlanHash: spatialPlan.spatialPlanHash }),
       leadingPathSegment: threat.leadingPathSegment, endpointModelIds: threat.endpointModelIds, trainingTruth: false }];
-    if (committedSummon) Object.assign(next.log.at(-1), { action, events });
+    if (priorLifecycle) Object.assign(next.log.at(-1), { action, events });
     else next.log.push({ id: 'log-' + (next.log.length + 1), round: state.round, phase: state.phase, action, events });
     return { ok: true, state: next, action, events };
   }

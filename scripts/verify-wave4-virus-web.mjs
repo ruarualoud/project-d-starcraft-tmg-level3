@@ -118,9 +118,11 @@ async function operate(page,item,choice,parameterized) {
     if(isScarabDetonationFight(item,choice)||isFireWallSet(item)&&isFireWallMovementProposal(item,choice)
       ||['added-card','added-status-reaction','terran-charge','reaver-siege','tal-darim-variant','slayer-seek','slayer-placement','fire-wall-placement'].includes(item.flow)&&choice.definitionId===item.definitionId){
       const options=item.flow==='slayer-placement'?{optionalFields:['bloodshardTargetUnitId']}:{},
-        freshPlacement=choice.constraints?.placementCostCommitted
+        freshPlacement=!item.respawnSet&&choice.constraints?.placementCostCommitted
           ?item.sourceParameters.placements.filter(row=>(choice.parameterSchema.placements.exactModelIds??choice.parameterSchema.placements.modelIds).includes(row.modelId)):null,
-        parameters=freshPlacement?{...item.sourceParameters,leadingModelId:freshPlacement[0].modelId,placements:freshPlacement}:item.sourceParameters;
+        parameters=item.respawnSet&&choice.constraints?.placementCostCommitted?item.sourceRespawnReplanParameters:
+          freshPlacement?{...item.sourceParameters,leadingModelId:freshPlacement[0].modelId,placements:freshPlacement}:item.sourceParameters;
+      assert.ok(parameters,'SIGNED_SET_PLACEMENT_PARAMETERS_REQUIRED');
       if(freshPlacement&&(item.nonEntryEdge||item.anchorPieceId)&&!freshPlacement.some(row=>row.modelId===item.sourceParameters.leadingModelId)){
         freshPlacement[0]={...item.sourceParameters.placements.find(row=>row.modelId===item.sourceParameters.leadingModelId),modelId:parameters.leadingModelId};
       }
@@ -181,8 +183,12 @@ async function operate(page,item,choice,parameterized) {
       await fillWave4NativeFormUiV1(form,choice,{targetUnitId:'enemy'},before.envelope.state);
     if(!['fire-wall-movement','fire-wall-charge'].includes(item.flow)&&parameterSchema?.required.includes('casualtySelectionHash')){
       const casualty=before.envelope.state.pendingOfficialAutomaticHits?.casualtyDomain;
-      const selectionHash=item.reserveSetReplan?casualty.legalSelections.find(row=>row.casualtyModelIds.includes(item.sourceParameters.leadingModelId))?.selectionHash
-        :parameterSchema.casualtySelectionHash.enum[0];
+      let selectionHash=parameterSchema.casualtySelectionHash.enum[0];
+      if(item.reserveSetReplan)selectionHash=casualty.legalSelections.find(row=>
+        row.casualtyModelIds.includes(item.sourceParameters.leadingModelId))?.selectionHash;
+      if(item.respawnSet)selectionHash=casualty.legalSelections.find(row=>
+        row.casualtyModelIds.includes(item.originalContactModelId)===Boolean(item.replacementContactModelId)
+          &&!row.casualtyModelIds.includes(item.replacementContactModelId))?.selectionHash;
       const index=parameterSchema.casualtySelectionHash.enum.indexOf(selectionHash);
       assert.ok(index>=0,'WEB_CASUALTY_SELECTION_REQUIRED');
       const readable=form.getByTestId('native-choice-casualtySelectionHash-'+index);
@@ -199,8 +205,11 @@ async function operate(page,item,choice,parameterized) {
         const guidance=inspectOfficialMultiModelCasualtySelectionV1({targetPieceId:pending.targetPieceId,selectionContract:contract,casualtyModelIds:ids,complete:false});
         assert.equal(guidance.valid,true);
         assert.ok(guidance.legalNextModelIds.length);
-        const desiredCasualty=item.entryFromReserves&&guidance.legalNextModelIds.find(id=>
+        let desiredCasualty=item.entryFromReserves&&guidance.legalNextModelIds.find(id=>
           (id===item.sourceParameters.leadingModelId)===Boolean(item.reserveSetReplan));
+        if(item.respawnSet)desiredCasualty=item.replacementContactModelId&&!ids.length
+          &&guidance.legalNextModelIds.includes(item.originalContactModelId)?item.originalContactModelId:
+          guidance.legalNextModelIds.find(id=>id!==item.originalContactModelId&&id!==item.replacementContactModelId);
         ids.push(desiredCasualty||guidance.legalNextModelIds[0]);
       }
       for(const [index,id]of ids.entries()){
@@ -364,12 +373,12 @@ try {
           choice=menu.parameterDomains.find(row=>row.actionType==='resolve_charge');
           assert.ok(choice,'FIRE_WALL_WEB_CHARGE_REQUIRED');
         }else if((isFireWallMotion(item)||isFireWallSet(item))&&!primaryUsed
-          ||item.reserveSetReplan&&state.pendingOfficialFireWallMovement?.stage==='set'||isFireWallCloseRanks(item)&&
+          ||(item.reserveSetReplan||item.respawnSet)&&state.pendingOfficialFireWallMovement?.stage==='set'||isFireWallCloseRanks(item)&&
           (!primaryUsed||state.pendingOfficialFireWallMovement?.stage==='fight')){
           choice=menu.parameterDomains.find(row=>isFireWallProducerDomain(item,row));
           assert.ok(choice,'FIRE_WALL_WEB_PRODUCER_REQUIRED');
           if(primaryUsed&&isFireWallCloseRanks(item))assert.deepEqual(choice.parameterSchema.properties.closeRanksMode.enum,['decline']);
-          if(primaryUsed&&item.reserveSetReplan)assert.equal(choice.constraints.placementCostCommitted,true);
+          if(primaryUsed&&(item.reserveSetReplan||item.respawnSet))assert.equal(choice.constraints.placementCostCommitted,true);
         }else if(item.flow==='fire-wall-movement'&&!primaryUsed){
           choice=menu.parameterDomains.find(row=>row.actionType==='choose_automatic_hits_casualties');
           assert.ok(choice,'FIRE_WALL_WEB_DEFENDER_CHOICE_REQUIRED');
@@ -435,6 +444,11 @@ try {
             assert.equal(held.pendingOfficialSummonedAction,undefined);
             assert.equal(held.selectedRosterActivationWindow.pieceId,item.fireWallMovingUnitId);
           }
+          if(item.respawnSet){
+            assert.ok(actor.isOnField&&!actor.isInReserves);
+            assert.ok(actor.models.find(model=>model.id===item.expectedRespawnedModelId).isDestroyed);
+            assert.deepEqual(held.pendingOfficialAutomaticHits.automaticHits.targetUnitIds,[actor.id]);
+          }
           if(item.entryFromReserves){
             assert.equal(actor.isOnField,false);
             assert.ok(actor.isInReserves);
@@ -485,6 +499,33 @@ try {
           assert.ok(place>damage&&child.isOnField&&child.isSummoned);
           assert.equal(child.damageMarker,events[damage].postDamageMarker);
           assert.ok(trace.some(row=>row.actionType==='decline_summoned_move'));
+        }
+      }else if(item.respawnSet){
+        const state=final.envelope.state,events=await signedEvents(item);
+        const actor=state.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
+        const sourcePayment=item.paidWith==='BM'?'ability_resource_paid':'tactical_card_exhausted';
+        const trigger=events.findIndex(event=>event.type==='fire_wall_triggered_before_movement'&&event.respawnDefinitionId===item.placementDefinitionId);
+        const damage=events.findIndex(event=>event.type==='automatic_hits_damage'&&event.targetId===actor.id);
+        const place=events.findIndex(event=>event.type==='models_respawned'&&event.pieceId===actor.id);
+        const payment=events.filter(event=>event.type===sourcePayment);
+        assert.equal(payment.length,1);
+        assert.ok(events.indexOf(payment[0])<trigger&&trigger>=0&&damage>trigger);
+        assert.equal(events[damage].stages.armourRolls.length,5);
+        assert.ok(!events[damage].casualtyModelIds.includes(item.expectedRespawnedModelId));
+        assert.equal(actor.isDestroyed,item.expectedRespawnUnitDestroyed);
+        assert.equal(state.pendingOfficialFireWallMovement,undefined);
+        assert.equal(state.unitLifecycleUseHistory.filter(row=>row.definitionId===item.placementDefinitionId).length,1);
+        if(actor.isDestroyed)assert.equal(place,-1);
+        else {
+          assert.ok(place>damage&&actor.models.find(model=>model.id===item.expectedRespawnedModelId).isOnField);
+          assert.deepEqual(events[place].returnedModelIds,[item.expectedRespawnedModelId]);
+        }
+        if(item.replacementContactModelId){
+          const replan=events.findIndex(event=>event.type==='fire_wall_set_replan_required');
+          assert.ok(replan>damage&&place>replan&&events[damage].casualtyModelIds.includes(item.originalContactModelId));
+          const placementLog=state.log.findLast(row=>row.events.some(event=>event.type==='models_respawned'));
+          assert.equal(placementLog.action.unitLifecyclePlan.canonicalParameters.placementPlan.placements[0].contactModelId,
+            item.replacementContactModelId);
         }
       }else if(isFireWallSet(item)){
         const state=final.envelope.state,events=await signedEvents(item);
@@ -878,7 +919,10 @@ try {
           damageBeforePlacement:true,...(item.entryFromReserves?{reserveManifestAndSupplyVerified:true}: {}),
           ...(item.reserveSetReplan?{reserveCasualtyReplanVerified:true}: {}),
           ...(item.anchorPieceId?{anchorPieceId:item.anchorPieceId,anchorModelId:item.anchorModelId}:{}),
-          ...(item.nonEntryEdge?{nonEntryEdge:item.nonEntryEdge}:{}),...(item.protossWarpGate?{protossWarpGate:true}:{})}:{}),
+          ...(item.nonEntryEdge?{nonEntryEdge:item.nonEntryEdge}:{}),...(item.protossWarpGate?{protossWarpGate:true}:{}),
+          ...(item.respawnSet?{respawnSet:true,originalContactModelId:item.originalContactModelId,
+            restoredModelId:item.expectedRespawnedModelId,unitDestroyedBeforeRespawn:item.expectedRespawnUnitDestroyed,
+            ...(item.replacementContactModelId?{replacementContactModelId:item.replacementContactModelId}:{})}: {})}:{}),
         ...(['added-card','added-status-reaction','terran-charge','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),fullWeaponSequenceAndActivationVerified:true}:{}),
         ...(process.argv.includes('--readable-casualties')?{readableCasualtyChecks:readableCasualtyChecks.filter(r=>r.kind===item.kind)}:{})});
       await atomicWrite(completedRef,JSON.stringify(results.at(-1),null,2));

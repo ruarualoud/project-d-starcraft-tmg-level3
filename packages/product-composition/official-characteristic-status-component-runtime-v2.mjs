@@ -224,6 +224,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   includeFireWallRelocationSet = false,
   includeFireWallSummonSet = false,
   includeFireWallWarpGateSet = false,
+  includeFireWallRespawnSet = false,
   includeFireWallAnchorForm = false,
   includeArmourOrdinals = false, includeArmourReactions = false, includeTargetReactions = false,
   includeTemplateBatchOrder = false, weaponDefinitionIds: requestedWeaponDefinitionIds = [], includeZagaraCommander = false,
@@ -839,6 +840,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     || includeFireWallDeployAndDisengage && !includeFireWallMovement
     || includeFireWallRelocationSet && (!includeFireWallMovement || !relocationAdapter)
     || includeFireWallSummonSet && (!includeFireWallMovement || !unitLifecycleAdapter)
+    || includeFireWallRespawnSet && (!includeFireWallMovement || !unitLifecycleBundle?.routes.some(route => route.effectKind === 'respawn_models'))
     || includeFireWallAnchorForm && !includeFireWallRelocationSet
     || includeFireWallWarpGateSet && (!includeFireWallMovement
       || !khalaiBundle?.routes.some(route => route.effectKind === 'non_entry_edge_ground_deploy'))
@@ -849,7 +851,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   const fireWallMovement = includeFireWallMovement
     ? createOfficialFireWallMovementRuntimeV1(fireWall, { includeCharge: includeFireWallCharge,
       includeDeployAndDisengage: includeFireWallDeployAndDisengage, includeCloseRanks: includeFireWallCloseRanks,
-      includeRelocationSet: includeFireWallRelocationSet, includeWarpGateSet: includeFireWallWarpGateSet, ...(includeFireWallSummonSet ? { summonSet: {
+      includeRelocationSet: includeFireWallRelocationSet, includeWarpGateSet: includeFireWallWarpGateSet, includeRespawnSet: includeFireWallRespawnSet, ...(includeFireWallSummonSet ? { summonSet: {
         subject: unitLifecycleAdapter.singleModelSummonSubject, commit: unitLifecycleAdapter.commitDeferredSummon,
       } } : {}) }) : null;
   const forceWallProfile = forceWall ? getOfficialReleaseBattlefieldAssetComponentProfileV2(context) : null;
@@ -1703,7 +1705,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   if(hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState)&&((targetReactions||rangedDeclaration)&&!hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)||overwatch&&!hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState)||(khassarAttacks.length||khassarCharge)&&!hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)))
     throw Error('BEFORE_CASUALTY_DELEGATED_ATTACK_OWNER_NOT_ADMITTED');
   if(terranChargePolicy&&(!terranChargeImpact||!hasOfficialImpactAllocationPolicyV13(spatialState)))throw Error('TERRAN_CHARGE_IMPACT_ALLOCATION_POLICY_REQUIRED');
-  const version = includeFireWallWarpGateSet || includeFireWallAnchorForm ? '3.269.0' : includeFireWallSummonSet ? '3.268.0' : includeFireWallRelocationSet ? '3.267.0' : includeFireWallCloseRanks ? '3.266.0' : includeFireWallDeployAndDisengage ? '3.265.0' : includeFireWallCharge ? '3.264.0' : slayerCertifiedDirections ? '3.263.0' : fireWallMovement ? '3.262.0' : fireWall ? '3.261.0' : slayerDirectedActions?'3.260.0':friendlySupplyLossReaction?.descriptor.seekBloodshedScope?'3.259.0':bloodshardBlink?'3.258.0':scarabDetonation?'3.257.0':shuttleBeacon?'3.256.0':proxyPylon?'3.255.0':siegeTriangulation?'3.254.0':reaverMicrofactory?'3.253.0':summonSource?.compilerScope===OFFICIAL_REAVER_SUMMON_SCOPE?'3.252.0':reaverLargeMovement?'3.251.0':terranChargePolicy?'3.250.0':terranChargeImpact?'3.249.0':sourceGrantedBurrow?'3.248.0':addedCardStatusReaction?'3.247.0':indicatorDetectionHiddenLoss?'3.246.0':wave4AddedActiveCards?'3.245.0':talDarimThresholds?'3.244.0':firebatStimpack?'3.243.0':hasOfficialConsumeBeforeCasualtyPolicyV1(spatialState)?'3.242.0':hasOfficialDirectRemovalBeforeCasualtyPolicyV1(spatialState)?'3.241.0':hasOfficialSourceOwnedArmourContextPolicyV1(spatialState)?'3.240.0':includeExternalBeaconEntryObservation?'3.239.0':hasOfficialStormPhotonBeforeCasualtyPolicyV1(spatialState)?'3.238.0':hasOfficialDelayedHitsBeforeCasualtyPolicyV1(spatialState)?'3.237.0':hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)?'3.236.0':hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)?'3.235.0':overwatch?.descriptor.runtimeVersion === '1.2.0' ? '3.234.0' : hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState) ? '3.233.0' : hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState) ? '3.232.0' : includeCorrodeRoundCleanup ? '3.231.0' : corrodeArmour ? '3.230.0' : infestationDamage ? '3.229.0' : hasOfficialExtendedBeforeCasualtyPolicyV1(spatialState) ? '3.228.0' : beforeCasualty ? '3.227.0' : plaguedMunitions ? '3.226.0' : repeatedActivationIdentity ? '3.225.0' : infantryPrecision ? '3.224.0' : stukovInfestation ? '3.223.0' : universalCarrier ? '3.222.0' : includeReleaseMoundAssaultOrder ? '3.221.0' : includeBilePhysicalPlacement && bile ? '3.220.0' : psionicRoundEnd?.scheduledEffects ? '3.219.0' : includeReleaseBileAssaultOrder ? '3.218.0' : releaseZergTargets ? '3.217.0' : includePsionicStormAssaultSameName ? '3.216.0'
+  const version = includeFireWallRespawnSet ? '3.270.0' : includeFireWallWarpGateSet || includeFireWallAnchorForm ? '3.269.0' : includeFireWallSummonSet ? '3.268.0' : includeFireWallRelocationSet ? '3.267.0' : includeFireWallCloseRanks ? '3.266.0' : includeFireWallDeployAndDisengage ? '3.265.0' : includeFireWallCharge ? '3.264.0' : slayerCertifiedDirections ? '3.263.0' : fireWallMovement ? '3.262.0' : fireWall ? '3.261.0' : slayerDirectedActions?'3.260.0':friendlySupplyLossReaction?.descriptor.seekBloodshedScope?'3.259.0':bloodshardBlink?'3.258.0':scarabDetonation?'3.257.0':shuttleBeacon?'3.256.0':proxyPylon?'3.255.0':siegeTriangulation?'3.254.0':reaverMicrofactory?'3.253.0':summonSource?.compilerScope===OFFICIAL_REAVER_SUMMON_SCOPE?'3.252.0':reaverLargeMovement?'3.251.0':terranChargePolicy?'3.250.0':terranChargeImpact?'3.249.0':sourceGrantedBurrow?'3.248.0':addedCardStatusReaction?'3.247.0':indicatorDetectionHiddenLoss?'3.246.0':wave4AddedActiveCards?'3.245.0':talDarimThresholds?'3.244.0':firebatStimpack?'3.243.0':hasOfficialConsumeBeforeCasualtyPolicyV1(spatialState)?'3.242.0':hasOfficialDirectRemovalBeforeCasualtyPolicyV1(spatialState)?'3.241.0':hasOfficialSourceOwnedArmourContextPolicyV1(spatialState)?'3.240.0':includeExternalBeaconEntryObservation?'3.239.0':hasOfficialStormPhotonBeforeCasualtyPolicyV1(spatialState)?'3.238.0':hasOfficialDelayedHitsBeforeCasualtyPolicyV1(spatialState)?'3.237.0':hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)?'3.236.0':hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)?'3.235.0':overwatch?.descriptor.runtimeVersion === '1.2.0' ? '3.234.0' : hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState) ? '3.233.0' : hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState) ? '3.232.0' : includeCorrodeRoundCleanup ? '3.231.0' : corrodeArmour ? '3.230.0' : infestationDamage ? '3.229.0' : hasOfficialExtendedBeforeCasualtyPolicyV1(spatialState) ? '3.228.0' : beforeCasualty ? '3.227.0' : plaguedMunitions ? '3.226.0' : repeatedActivationIdentity ? '3.225.0' : infantryPrecision ? '3.224.0' : stukovInfestation ? '3.223.0' : universalCarrier ? '3.222.0' : includeReleaseMoundAssaultOrder ? '3.221.0' : includeBilePhysicalPlacement && bile ? '3.220.0' : psionicRoundEnd?.scheduledEffects ? '3.219.0' : includeReleaseBileAssaultOrder ? '3.218.0' : releaseZergTargets ? '3.217.0' : includePsionicStormAssaultSameName ? '3.216.0'
     : includePsionicStormTokenCleanup ? '3.215.0'
     : includePsionicStormNamedOverlapChoices ? '3.214.0'
     : stormCast ? '3.213.0'
@@ -2041,6 +2043,11 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
         items: { type: 'object', required: ['tokenId', 'coordinate'], tokenId: { type: 'current_source_token_handle' },
           coordinate: { coordinateUnit: 'milli-inch', required: ['xMilliInches', 'yMilliInches'] } } } };
     }
+    if (includeFireWallRespawnSet && sourceRuntimeKind === 'unit_lifecycle' && sourceDomain.effectKind === 'respawn_models'
+      && !sourceDomain.constraints.placementCostCommitted) {
+      body.parameterSchema = { ...body.parameterSchema,
+        placementPlan: unitLifecycleAdapter.respawnPlacementFields(state, sourceDomain.pieceId) };
+    }
     if (includeFireWallAnchorForm && sourceRuntimeKind === 'relocation' && sourceDomain.effectKind === 'friendly_anchor_place') {
       const anchorIds = sourceDomain.parameterSchema.anchorPieceId.enum;
       const anchorModelIds = state.pieces.filter(piece => anchorIds.includes(piece.id))
@@ -2350,7 +2357,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
         ...(plagueMenu?.parameterDomains || []).map(row => wrapDomain(row, 'plague')),
         ...(stormCastMenu?.parameterDomains || []).map(row => wrapDomain(row, 'storm_cast')),
         ...(psionicMenu?.parameterDomains || []).map(row => wrapDomain(row, 'psionic_transfer')),
-        ...(life?.parameterDomains || []).map(row => wrapDomain(row, 'unit_lifecycle')),
+        ...(life?.parameterDomains || []).map(row => wrapDomain(row, 'unit_lifecycle', state)),
         ...(terranSupply?.parameterDomains || []).map(row => wrapDomain(row, 'terran_mission_supply')),
         ...(zergUnique?.parameterDomains || []).map(row => wrapDomain(row, zergUniqueRuntimeKind)),
         ...(khalai?.parameterDomains || []).map(row => wrapDomain(row, 'khalai_activation')),
@@ -2399,10 +2406,16 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     return { ...menu, candidates: [], parameterDomains: domains, releasePhaseControl: 'blocked' };
   }
   function fireWallSetAdapter(kind) {
+    if (kind === 'unit_lifecycle') return {
+      commitSet: unitLifecycleAdapter.commitDeferredRespawn,
+      committedSetDomain: unitLifecycleAdapter.committedRespawnDomain,
+      prepareCommittedSet: unitLifecycleAdapter.prepareCommittedRespawn,
+      settleCommittedSet: unitLifecycleAdapter.settleCommittedRespawn,
+    };
     return kind === 'khalai_activation' ? khalaiAdapter : relocationAdapter;
   }
   function fireWallSetPlan(action) {
-    return action.relocationPlan || action.protossUniquePlan;
+    return action.relocationPlan || action.protossUniquePlan || action.unitLifecyclePlan;
   }
   function fireWallSetMenu(state, options, parent) {
     const { sourceAction, sourceRuntimeKind } = parent.action;
@@ -2655,7 +2668,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
         action: wrapAction(state, preview.action, 'unit_lifecycle') };
       return { canonicalParameters: { activeUnitId: canonical.activeUnitId,
         paymentCardInstanceIds: canonical.paymentCardInstanceIds, coordinate: canonical.coordinate,
-        ...((cocoonRespawn || cocoonMorph || vilelingRespawn || swarmlingRespawn) && domain.sourceDomain.effectKind === 'respawn_models' && canonical.placementPlan
+        ...((includeFireWallRespawnSet || cocoonRespawn || cocoonMorph || vilelingRespawn || swarmlingRespawn) && domain.sourceDomain.effectKind === 'respawn_models' && canonical.placementPlan
           ? { placementPlan: canonical.placementPlan } : {}),
         ...(cocoonMorph && canonical.sourceModelId ? { sourceModelId: canonical.sourceModelId } : {}) },
         action: wrapAction(state, preview.action, 'unit_lifecycle') };
@@ -3322,6 +3335,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     const completed = resumingAfterHits ? completeCompositionTail(state, outcome, action) : outcome;
     const event = { type: 'fire_wall_set_resumed', movementHash: parent.movementHash,
       ...(sourceRuntimeKind === 'relocation' ? { originalRelocationPlanHash: sourceAction.relocationPlan.planHash }
+        : sourceRuntimeKind === 'unit_lifecycle' ? { originalRespawnPlanHash: sourceAction.unitLifecyclePlan.planHash }
         : { originalProtossPlanHash: sourceAction.protossUniquePlan.planHash }),
       pieceId: action.pieceId, trainingTruth: false };
     const next = structuredClone(completed.state);
@@ -3330,21 +3344,26 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   }
   function resumeFireWallSet(result, state, parent, actor, survivors, options) {
     const original = parent.action.sourceAction;
-    const { paymentCardInstanceIds, ...parameters } = fireWallSetPlan(original).canonicalParameters;
+    const canonical = fireWallSetPlan(original).canonicalParameters;
+    const respawning = original.effectKind === 'respawn_models';
+    const { paymentCardInstanceIds, ...parameters } = respawning ? { placementPlan: canonical.placementPlan } : canonical;
+    const canReuseGeometry = respawning ? parameters.placementPlan.placements.every(row => survivors.has(row.contactModelId))
+      : survivors.has(parameters.leadingModelId);
     let eventType = 'fire_wall_set_replan_required';
     try {
       fireWallSetAdapter(parent.action.sourceRuntimeKind).committedSetDomain(state, original);
     } catch (error) {
-      if (!/^(RELOCATION_COMMITTED_SET_|INFESTATION_|PROTOSS_UNIQUE_COMMITTED_SET_|NON_ENTRY_EDGE_DEPLOY_DOMAIN_EMPTY)/u.test(error.message)) throw error;
+      if (!/^(RELOCATION_COMMITTED_SET_|INFESTATION_|UNIT_LIFECYCLE_COMMITTED_RESPAWN_|PROTOSS_UNIQUE_COMMITTED_SET_|NON_ENTRY_EDGE_DEPLOY_DOMAIN_EMPTY)/u.test(error.message)) throw error;
       eventType = 'fire_wall_set_cancelled';
     }
-    if (eventType !== 'fire_wall_set_cancelled' && survivors.has(parameters.leadingModelId)) {
+    if (eventType !== 'fire_wall_set_cancelled' && canReuseGeometry) {
       try {
-        const placed = settleFireWallSet(state, parent, { ...parameters,
-          placements: parameters.placements.filter(row => survivors.has(row.modelId)) }, options, true);
+        const intention = respawning ? parameters : { ...parameters,
+          placements: parameters.placements.filter(row => survivors.has(row.modelId)) };
+        const placed = settleFireWallSet(state, parent, intention, options, true);
         return { ...result, state: placed.state, events: [...result.events, ...placed.events] };
       } catch (error) {
-        if (!/^(RELOCATION_|MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_|BLOODSHARD_BLINK_|NON_ENTRY_EDGE_DEPLOY_|FIRE_WALL_COMMITTED_SET_ANOTHER_TOKEN_)/u.test(error.message)) throw error;
+        if (!/^(RELOCATION_|MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_|BLOODSHARD_BLINK_|NON_ENTRY_EDGE_DEPLOY_|RESPAWN_|FIRE_WALL_COMMITTED_SET_ANOTHER_TOKEN_)/u.test(error.message)) throw error;
       }
     }
     const next = eventType === 'fire_wall_set_replan_required' ? fireWallMovement.holdSet(state, parent) : { ...state };

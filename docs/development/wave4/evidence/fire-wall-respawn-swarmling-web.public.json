@@ -1,0 +1,100 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-respawn-swarmling-web-hIBFYB",
+  "results": [
+    {
+      "kind": "fire-wall-set-swarmling-wall",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-swarmling-wall-fire-wall-respawn-A9WNsG",
+      "sourceStateHash": "eb75d809bae0bfd152bffafd45dbd84367d90efb21ac08833065c49beb60780c",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "unit:swarmling__zergling_/zergling-reconstitution-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "fc15c209f1b99d2a51b00ba8d731623487fe443820c155b164905702c3f12f6d"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "094b9ac746a7771bc4163fa09b62b45e03c801f055d5498b95b4f8e29a2ad7a6"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "0d0ce705a694d64a3f8757c89543ecf08d6d44c1b9b561e37fec0bfde3376583"
+        },
+        {
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "7082a863a26b6cbb3b36c23c6facbbd4de1dbe070f6dfb7084cc51e26a277ed6"
+        }
+      ],
+      "signedActions": 4,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-set-swarmling-wall",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "placementPlan"
+          ],
+          "modelCount": 7,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "unit:swarmling__zergling_/zergling-reconstitution-movement-phase@1",
+      "paidWith": "BM",
+      "paymentCount": 1,
+      "damageBeforePlacement": true,
+      "respawnSet": true,
+      "originalContactModelId": "enemy-model-1",
+      "restoredModelId": "enemy-model-16",
+      "unitDestroyedBeforeRespawn": false
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-set-swarmling-wall",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "placementPlan"
+      ],
+      "modelCount": 7,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 4,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

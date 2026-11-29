@@ -1357,6 +1357,19 @@ function respawnKeywords(state, actor, route) {
   return [...new Set([...keywords, ...(onCreep ? ['on_creep'] : [])])];
 }
 
+function resolveRespawnPlacement(state, actor, route, triggerEventHash, placementPlan) {
+  const temp = clone(state);
+  const tempActor = temp.pieces.find(entry => entry.id === actor.id);
+  tempActor.derivedKeywords = respawnKeywords(state, actor, route);
+  const carrier = getOfficialRespawnCarrierV1(state.officialRespawnMorphDataBundle, actor.officialUnitRecordKey, route.definitionId);
+  return resolveOfficialRespawnModelsV1({
+    respawnMorphDataBundle: state.officialRespawnMorphDataBundle, state: temp, pieceId: actor.id,
+    procedureKind: 'respawn_models', ...(carrier.definitionId ? { sourceDefinitionId: carrier.definitionId } : {}),
+    triggerEventHash, rulesOwnedRespawnRequested: true,
+    placementPlan: { returnedModelIds: placementPlan.placements.map(entry => entry.modelId), placements: placementPlan.placements },
+  });
+}
+
 function canonicalPlacement(value) {
   if (!object(value) || !Array.isArray(value.placements)
     || !String(value.leadingModelId || "")) fail("UNIT_LIFECYCLE_PLACEMENT_PLAN_INVALID");
@@ -1774,10 +1787,6 @@ function canonicalize(bundle, state, domain, parameters) {
       anchorPieceId: actor.id, anchorContactModelId: parentContactModelId });
   }
   if (route?.effectKind === "respawn_models") {
-    const returnedModelIds = result.placementPlan.placements.map((entry) => entry.modelId);
-    const temp = clone(state);
-    const tempActor = temp.pieces.find((entry) => entry.id === actor.id);
-    tempActor.derivedKeywords = respawnKeywords(state, actor, route);
     const carrier = getOfficialRespawnCarrierV1(state.officialRespawnMorphDataBundle, actor.officialUnitRecordKey, route.definitionId);
     const event = { type: "special_ability_resolved", sideKey: actor.sideKey,
       pieceId: actor.id, abilityName: route.abilityName,
@@ -1785,18 +1794,10 @@ function canonicalize(bundle, state, domain, parameters) {
       ...(carrier.definitionId ? { sourceDefinitionId: carrier.definitionId } : {}),
       baseRespawnValue: route.baseRespawnValue,
       onCreepRespawnValue: route.onCreepRespawnValue, trainingTruth: false };
-    temp.log = [...(temp.log || []), { id: `preview-trigger:${temp.log?.length || 0}`,
-      events: [event] }];
     const triggerEventHash = hashStarcraftTmgContract(event);
-    const resolution = resolveOfficialRespawnModelsV1({
-      respawnMorphDataBundle: state.officialRespawnMorphDataBundle,
-      state: temp, pieceId: actor.id, procedureKind: "respawn_models",
-      ...(carrier.definitionId ? { sourceDefinitionId: carrier.definitionId } : {}),
-      triggerEventHash, rulesOwnedRespawnRequested: true,
-      placementPlan: { returnedModelIds, placements: result.placementPlan.placements },
-    });
+    const withTrigger = { ...state, log: [...(state.log || []), { id: `preview-trigger:${state.log?.length || 0}`, events: [event] }] };
     result.triggerEvent = event; result.triggerEventHash = triggerEventHash;
-    result.respawnResolution = resolution;
+    result.respawnResolution = resolveRespawnPlacement(withTrigger, actor, route, triggerEventHash, result.placementPlan);
   }
   if (domain.actionType === "resolve_unit_lifecycle_consumer"
     && domain.parameterSchema.placementPlan) {
@@ -1991,6 +1992,16 @@ function deploySummonedPiece(state, route, action, parameters, piece, events) {
     summonResolutionHash: parameters.summonResolution.resultHash, immediateOptionalMove: route.immediateOptionalMove,
     trainingTruth: false });
 }
+function applyRespawnPlacement(state, actor, route, resolution, events) {
+  const patch = resolution.mutation.piecePatches[0];
+  if (hashStarcraftTmgContract(actor) !== patch.expectedBeforePieceHash) {
+    const adjusted = { ...actor, derivedKeywords: respawnKeywords(state, actor, route) };
+    if (hashStarcraftTmgContract(adjusted) !== patch.expectedBeforePieceHash) fail('UNIT_LIFECYCLE_RESPAWN_PRECONDITION_DRIFT');
+  }
+  Object.assign(actor, clone(patch.set));
+  events.push({ type: 'models_respawned', pieceId: actor.id, returnedModelIds: resolution.returnedModelIds,
+    onCreep: resolution.onCreep, resolutionHash: resolution.resultHash, trainingTruth: false });
+}
 function applyPrimary(state, route, action, events) {
   const plan = action.unitLifecyclePlan;
   const parameters = plan.canonicalParameters;
@@ -2040,19 +2051,8 @@ function applyPrimary(state, route, action, events) {
       sourceSupplyAfter: resolution.sourceSupplyAfter, createdSupply: resolution.createdSupply,
       enemyKillCredit: 0, sourceRemovalCause: "morph", resolutionHash: resolution.resultHash, trainingTruth: false });
   } else if (route.effectKind === "respawn_models") {
-    const patch = parameters.respawnResolution.mutation.piecePatches[0];
-    if (hashStarcraftTmgContract(actor) !== patch.expectedBeforePieceHash) {
-      const adjusted = clone(actor);
-      adjusted.derivedKeywords = respawnKeywords(state, actor, route);
-      if (hashStarcraftTmgContract(adjusted) !== patch.expectedBeforePieceHash) {
-        fail("UNIT_LIFECYCLE_RESPAWN_PRECONDITION_DRIFT");
-      }
-    }
-    Object.assign(actor, clone(patch.set));
-    events.push(parameters.triggerEvent, { type: "models_respawned", pieceId: actor.id,
-      returnedModelIds: parameters.respawnResolution.returnedModelIds,
-      onCreep: parameters.respawnResolution.onCreep,
-      resolutionHash: parameters.respawnResolution.resultHash, trainingTruth: false });
+    events.push(parameters.triggerEvent);
+    applyRespawnPlacement(state, actor, route, parameters.respawnResolution, events);
   } else if (route.effectKind === "return_active_ground_to_reserves") {
     actor.activatedPhases[state.phase] = true;
     returnToReserves(state, actor, route.abilityName, events);
@@ -2165,7 +2165,7 @@ function applyConsumer(state, action, events) {
     effectKind: action.effectKind,
     currentSupply: Number(target.currentSupply), trainingTruth: false });
 }
-function apply(bundle, stateInput, request = {}, deferSummon = false) {
+function apply(bundle, stateInput, request = {}, deferredEffect) {
   const action = request.action;
   const domain = enumerate(bundle, stateInput, { sideKey: action?.sideKey,
     includeDisabled: true }).parameterDomains.find((entry) => (
@@ -2177,9 +2177,12 @@ function apply(bundle, stateInput, request = {}, deferSummon = false) {
   const route = bundle.routes.find((entry) => entry.definitionId === action.definitionId);
   const state = clone(stateInput); const events = [];
   pay(state, route, action.unitLifecyclePlan, events);
-  if (deferSummon) {
+  if (deferredEffect === 'summon') {
     const { piece } = singleModelSummonSubject(bundle, state, action, route);
     state.pieces.push(piece);
+    events.push(action.unitLifecyclePlan.canonicalParameters.triggerEvent);
+  } else if (deferredEffect === 'respawn') {
+    if (route?.effectKind !== 'respawn_models') fail('UNIT_LIFECYCLE_COMMITTED_RESPAWN_INVALID');
     events.push(action.unitLifecyclePlan.canonicalParameters.triggerEvent);
   } else if (route && ACTIVE_EFFECTS.has(route.effectKind)) applyPrimary(state, route, action, events);
   else applyConsumer(state, action, events);
@@ -2252,6 +2255,69 @@ function settleDeferredSummon(bundle, stateInput, action) {
   }
   return { ok: true, state, action, events };
 }
+function respawnPlacementFields(state, pieceId, modelIds, maxItems) {
+  const actor = state.pieces.find(row => row.id === pieceId);
+  const restored = { type: 'string', enum: modelIds ?? [...(actor?.destroyedModelIds || [])] };
+  return { type: 'object', title: '恢复模型', required: ['leadingModelId', 'placements'], properties: {
+    leadingModelId: restored,
+    placements: { type: 'array', minItems: 0, maxItems: maxItems ?? restored.enum.length,
+      items: { type: 'object', required: ['modelId', 'contactModelId', 'xMilliInches', 'yMilliInches'], properties: {
+        modelId: restored, contactModelId: { type: 'string', enum: liveModels(actor).map(model => model.id) },
+        xMilliInches: { type: 'integer' }, yMilliInches: { type: 'integer' }, rotationDegrees: { type: 'number' },
+      } } },
+  } };
+}
+function committedRespawnDomain(bundle, state, original) {
+  const { unitLifecyclePlan: plan, definitionId, pieceId, sideKey, phase } = original;
+  const route = bundle.routes.find(row => row.definitionId === definitionId);
+  const actor = state.pieces.find(row => row.id === pieceId);
+  const committed = state.unitLifecycleUseHistory?.some(row => row.planHash === plan.planHash
+    && row.sourceInstanceId === plan.sourceInstanceId && row.definitionId === definitionId
+    && row.pieceId === pieceId && row.sideKey === sideKey && row.phase === phase && row.round === Number(state.round));
+  if (route?.effectKind !== 'respawn_models' || route.routeHash !== plan.sourceRouteHash || !committed
+    || !activePiece(actor) || actor.sideKey !== sideKey || sideKey !== state.activeSideKey || phase !== state.phase) {
+    fail('UNIT_LIFECYCLE_COMMITTED_RESPAWN_INVALID');
+  }
+  const returnedIds = plan.canonicalParameters.respawnResolution.returnedModelIds;
+  const schema = { type: 'object', required: ['placementPlan'],
+    placementPlan: respawnPlacementFields(state, pieceId, returnedIds, returnedIds.length) };
+  return seal({ schemaVersion: 'starcraft_tmg_official_parameter_domain_v1',
+    semanticVersion: '1.0.0', parameterKind: OFFICIAL_UNIT_LIFECYCLE_FAMILY_PARAMETER_KIND,
+    actionType: original.actionType, executorId: OFFICIAL_UNIT_LIFECYCLE_FAMILY_ADAPTER_ID,
+    executorVersion: OFFICIAL_UNIT_LIFECYCLE_FAMILY_ADAPTER_VERSION, definitionId,
+    effectKind: route.effectKind, abilityName: route.abilityName, pieceId, sideKey, phase,
+    parameterSchema: schema, constraints: { ...plan.domainConstraints, placementCostCommitted: true,
+      committedRespawnPlanHash: plan.planHash }, confirmationClass: 'rules_owned_direct_action',
+    trainingTruth: false }, 'domainId');
+}
+function prepareCommittedRespawn(bundle, state, original, parameters) {
+  const domain = committedRespawnDomain(bundle, state, original);
+  if (!object(parameters) || Object.keys(parameters).length !== 1) fail('UNIT_LIFECYCLE_COMMITTED_RESPAWN_PARAMETERS_INVALID');
+  const placementPlan = canonicalPlacement(parameters.placementPlan);
+  const priorPlan = original.unitLifecyclePlan;
+  const originalIds = priorPlan.canonicalParameters.respawnResolution.returnedModelIds;
+  if (!originalIds.includes(placementPlan.leadingModelId)
+    || placementPlan.placements.some(row => !originalIds.includes(row.modelId))) {
+    fail('UNIT_LIFECYCLE_COMMITTED_RESPAWN_MODEL_CHANGED');
+  }
+  const route = bundle.routes.find(row => row.definitionId === original.definitionId);
+  const actor = state.pieces.find(row => row.id === original.pieceId);
+  const canonicalParameters = { placementPlan };
+  const resolution = resolveRespawnPlacement(state, actor, route, priorPlan.canonicalParameters.triggerEventHash, placementPlan);
+  const plan = seal({ ...without(priorPlan, ['planHash']), domainId: domain.domainId,
+    canonicalParameters, domainConstraints: domain.constraints, stateHashBefore: hashStarcraftTmgContract(state) }, 'planHash');
+  return { canonicalParameters, action: { ...original, unitLifecyclePlan: plan }, route, resolution };
+}
+function settleCommittedRespawn(bundle, stateInput, original, parameters, options) {
+  const { action, route, resolution } = prepareCommittedRespawn(bundle, stateInput, original, parameters);
+  const state = clone(stateInput);
+  const actor = state.pieces.find(piece => piece.id === action.pieceId);
+  const events = [];
+  applyRespawnPlacement(state, actor, route, resolution, events);
+  state.log.push({ id: `log-${state.log.length + 1}`, round: state.round, phase: state.phase, action, events: clone(events) });
+  return { ok: true, state, action, events, postRevision: Number(options?.postRevision || 0) };
+}
+
 function lifecycle(bundle, stateInput, request = {}) {
   const eventKind = String(request.eventKind || "");
   if (!["round_end", "cleanup_and_refresh"].includes(eventKind)) return null;
@@ -2343,8 +2409,13 @@ export function createOfficialUnitLifecycleFamilyAdapterV1(bundle) {
     preview: (state, request = {}) => preview(bundle, state, request),
     apply: (state, request = {}) => apply(bundle, state, request),
     singleModelSummonSubject: (state, action) => singleModelSummonSubject(bundle, state, action),
-    commitDeferredSummon: (state, action, options) => apply(bundle, state, { action, options }, true),
+    commitDeferredSummon: (state, action, options) => apply(bundle, state, { action, options }, 'summon'),
     settleDeferredSummon: (state, action) => settleDeferredSummon(bundle, state, action),
+    respawnPlacementFields,
+    commitDeferredRespawn: (state, action, options) => apply(bundle, state, { action, options }, 'respawn'),
+    committedRespawnDomain: (state, original) => committedRespawnDomain(bundle, state, original),
+    prepareCommittedRespawn: (state, original, parameters) => prepareCommittedRespawn(bundle, state, original, parameters),
+    settleCommittedRespawn: (state, original, parameters, options) => settleCommittedRespawn(bundle, state, original, parameters, options),
     query: (state, request = {}) => query(bundle, state, request),
     lifecycle: (state, request = {}) => lifecycle(bundle, state, request),
   });
