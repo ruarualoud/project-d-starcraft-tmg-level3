@@ -220,7 +220,10 @@
         "newGameAtoms": 0,
         "existingConsumer": "createOfficialBlastTemplateAttackRuntimeV1",
         "webRoomEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-web-room.public.json",
-        "status": "web_room_binding_verified"
+        "status": "web_room_and_scoped_native_settlement_verified",
+        "nativeEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-printed-native.public.json",
+        "nativeScope": "printed Shock Cannon, declared open positions, Mode Transformation and out-of-order batches",
+        "competitiveMapAttackVerified": false
       }
     },
     {
