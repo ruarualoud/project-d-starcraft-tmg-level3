@@ -119,6 +119,10 @@ Cocoon 的 Spawn Larva、Vileling 和 Swarmling 的 Zergling Reconstitution 先�
 
 13 签的移动房验证 Infested Marine 的 Detonation 先结算。火墙随后使用原五颗护甲骰，造成 3 点伤害并移除原先选定的两个模型，幸存方重排后完成移动。10 签的预备队 Burrow Ambush 对照中，Infested Trooper 在落位前承受 4 点伤害，原领队阵亡，幸存者换领队并完成落位。两个房间独立冷重放一致。新增完整原子 0。[移动与 Detonation](evidence/fire-wall-movement-detonation.public.json) · [预备队重排对照](evidence/fire-wall-reserve-detonation-control.public.json)
 
+### v13 人人房
+
+`--fire-wall-abilities` 在 v12 上只增加 Incinerator Gauntlets 的来源绑定。两种分值均编译已有棋面 token 注册表及火墙位移后继，2000 分另绑定单模型召唤时的拦截。500 分军表购买 Incinerator Gauntlets 和 Need A Light?，总计恰好 500。两席从大厅导表并部署，验收程序从原五签恢复后，第 6 签实付 1 CP，放置 100 × 40 mm 工程轮廓的 Fire Wall。2000 分两席完成六签开局，原桌同房绑定火墙、Shock Cannon、Detonation 和 Firefly。两房均通过双席恢复及开局重放，已从原签名房开始整局。火墙实战位移后继仍在验收。[500 分摆墙回执](evidence/pvp-engineering-web-fire-wall-skirmish.public.json) · [2000 分开局回执](evidence/pvp-engineering-web-fire-wall-standard.public.json)
+
 桌面多模型 Set、普通 Deploy／Charge／Close Ranks 的其他伤亡重排及 Terran Charge 或位移 token 的组合继续验收。
 
 ## 直接设置单位时进入火墙

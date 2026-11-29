@@ -3,11 +3,13 @@ import {prepareOfficialCurrentProductFirstRoundV1} from '../../packages/product-
 import {createOfficialReleaseRosterStateV2} from '../../packages/product-composition/official-release-roster-state-v2.mjs';
 import {OFFICIAL_PHYSICAL_GAP_TRANSIT_POLICY_V13} from '../../packages/rule-atoms/official-movement-clearance-contract-v13.mjs';
 import {OFFICIAL_TEMPLATE_ADAPTIVE_BATCH_ORDER_POLICY_V13} from '../../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
-import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1} from '../../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
+import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1,OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1}
+  from '../../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
 import {OFFICIAL_FAQ_REACTION_POLICY_V13} from '../../packages/rule-atoms/official-faq-reaction-policy-v13.mjs';
 import {OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID,OFFICIAL_PROXY_PYLON_DEFINITION_ID}
   from '../../packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs';
-import {OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS,OFFICIAL_FIREBAT_STIMPACK_ID} from '../../packages/source-data/official-firebat-source-v1.mjs';
+import {OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS,OFFICIAL_FIREBAT_STIMPACK_ID,OFFICIAL_INCINERATOR_GAUNTLETS_ID}
+  from '../../packages/source-data/official-firebat-source-v1.mjs';
 import {OFFICIAL_REAVER_SUMMON_IDS} from '../../packages/source-data/official-reaver-summon-source-v1.mjs';
 import {OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS} from '../../packages/source-data/official-holo-round-end-source-v1.mjs';
 import {OFFICIAL_ADMIRAL_ACTIVATION_EXCHANGE_ID} from '../../packages/source-data/official-stukov-infestation-source-v1.mjs';
@@ -30,13 +32,16 @@ export const WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE='scoped_native_abilities_v9';
 export const WAVE4_SIEGE_DETONATION_ABILITY_SCOPE='scoped_native_abilities_v10';
 export const WAVE4_INFESTED_TURRET_ABILITY_SCOPE='scoped_native_abilities_v11';
 export const WAVE4_STUKOV_COMBAT_ABILITY_SCOPE='scoped_native_abilities_v12';
-export const hasWave4InfestedTurretScope=scope=>scope===WAVE4_INFESTED_TURRET_ABILITY_SCOPE||scope===WAVE4_STUKOV_COMBAT_ABILITY_SCOPE;
+export const WAVE4_FIRE_WALL_ABILITY_SCOPE='scoped_native_abilities_v13';
+export const hasWave4StukovCombatScope=scope=>scope===WAVE4_STUKOV_COMBAT_ABILITY_SCOPE||scope===WAVE4_FIRE_WALL_ABILITY_SCOPE;
+export const hasWave4InfestedTurretScope=scope=>scope===WAVE4_INFESTED_TURRET_ABILITY_SCOPE||hasWave4StukovCombatScope(scope);
 export const hasWave4SiegeDetonationScope=scope=>scope===WAVE4_SIEGE_DETONATION_ABILITY_SCOPE||hasWave4InfestedTurretScope(scope);
 export const hasWave4SiegeTemplateScope=scope=>scope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE||hasWave4SiegeDetonationScope(scope);
 export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,
-  WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,
+  WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,
+  WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,
 ].includes(scope);
 export const WAVE4_PVP_TURRET_DEFINITIONS=Object.freeze({
   set:OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID,
@@ -86,7 +91,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const siege=hasWave4SiegeTemplateScope(abilityScope);
   const detonation=hasWave4SiegeDetonationScope(abilityScope);
   const turret=hasWave4InfestedTurretScope(abilityScope);
-  const stukov=abilityScope===WAVE4_STUKOV_COMBAT_ABILITY_SCOPE;
+  const stukov=hasWave4StukovCombatScope(abilityScope);
+  const fireWall=abilityScope===WAVE4_FIRE_WALL_ABILITY_SCOPE;
   const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
   const slayerPolicy=flamer||abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
     :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
@@ -95,6 +101,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const characteristicDefinitionIds=skirmish?['unit:slayer__stalker_/squadron-any-phase@1',OFFICIAL_FIREBAT_STIMPACK_ID]
     :['unit:reaver/large-any-phase@1','unit:reaver/indomitable-assault-phase@1'];
   if(flamer&&!skirmish)characteristicDefinitionIds.push(OFFICIAL_FIREBAT_STIMPACK_ID);
+  if(fireWall)characteristicDefinitionIds.push(OFFICIAL_INCINERATOR_GAUNTLETS_ID);
   if(siege)characteristicDefinitionIds.push(...siegeDefinitionIds);
   if(expanded)characteristicDefinitionIds.push(...(skirmish?[OFFICIAL_BLOODSHARD_BLINK_ID]:scarabTriggerIds));
   const sets=skirmish?{
@@ -142,7 +149,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     candidatesBySide:Object.fromEntries(candidates.map(candidate=>[candidate.sideKey,candidate])),
     ...(siege?{blastTemplateGeometryAsset:inputs.pvpBlastTemplateGeometryAsset,includeTemplateBatchOrder:true,
       templateBatchOrderPolicy:OFFICIAL_TEMPLATE_ADAPTIVE_BATCH_ORDER_POLICY_V13,includeIndomitableTemplateBatches:true}:{}),
-    ...(detonation?{includeBeforeCasualtyBatch:true,beforeCasualtyPolicyVersion:'1.5.0'}:{}),
+    ...(detonation?{includeBeforeCasualtyBatch:true,
+      beforeCasualtyPolicyVersion:fireWall?OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1.version:'1.5.0'}:{}),
     ...(turret?{includeHiddenRangedAndEvade:true,includeDetectionHiddenLoss:true}:{}),
     ...(stukov?{includeRepeatedActivationIdentity:true,includeImpactAllocation:Boolean(sets.meleeModifierDefinitionIds)}:{}),
     includeMelee:true,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true});
@@ -167,6 +175,9 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
       ...(turret?{weaponDefinitionIds:[WAVE4_PVP_TURRET_DEFINITIONS.weapon]}:{}),
       ...(stukov?{includeIndependentSupportReactions:true,includeReleaseOpticalFlareRestoration:true,
         includeLungeDirectContinuation:true,includeLungeDeferredReaction:true,includeCorrodeRoundCleanup:true}:{}),
+      ...(fireWall?{includeFireWallMovement:true,includeFireWallDeployAndDisengage:true,includeFireWallCharge:true,
+        includeFireWallCloseRanks:true,includeFireWallRelocationSet:true,includeFireWallOverlap:true,
+        includeFireWallSpecialUnitSet:true,...(!skirmish?{includeFireWallSummonSet:true}:{})}:{}),
       ...(directed&&!skirmish?{includeScarabLinkedDefender:true}:{})},
     scenario:{kind:'wave4_pvp_scoped_factory_opening',scale:opening.engagementScale,
       ...(flamer?{firebatTemplateEngineeringMillimetres:[190,60]}:{}),

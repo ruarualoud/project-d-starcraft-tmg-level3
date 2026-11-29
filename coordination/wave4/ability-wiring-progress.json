@@ -47,32 +47,27 @@
       ]
     },
     "latestEngineeringOpeningEvidence": {
-      "abilityScope": "scoped_native_abilities_v12",
+      "abilityScope": "scoped_native_abilities_v13",
+      "beforeCasualtyPolicyVersion": "1.10.0",
       "signedActionsByScale": {
-        "Skirmish": 5,
+        "Skirmish": 6,
         "Standard": 6
       },
-      "additionalDefinitionCountByScale": {
-        "Skirmish": 14,
-        "Standard": 26
-      },
       "activeDefinitionCountByScale": {
-        "Skirmish": 44,
-        "Standard": 68
+        "Skirmish": 45,
+        "Standard": 69
       },
-      "v11DefinitionSelectionRetained": true,
-      "wildMutationPurchasedRouteOnly": true,
-      "standardDeployments": [
-        "army_units:raven",
-        "army_units:stukov"
+      "additionalDefinitionIds": [
+        "unit:firebat/incinerator-gauntlets-movement-phase@1"
       ],
-      "standardFirstRoundTurretSetRevision": 6,
+      "skirmishFireWallPlacementRevision": 6,
+      "standardSingleModelSummonSetBound": true,
       "newGameAtoms": 0,
       "sourceHeldDefinitions": 39,
       "fullMatchAdmission": false,
       "evidenceRefs": [
-        "docs/development/wave4/evidence/pvp-engineering-web-stukov-combat-skirmish.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-stukov-combat-standard.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-fire-wall-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-fire-wall-standard.public.json"
       ]
     }
   },

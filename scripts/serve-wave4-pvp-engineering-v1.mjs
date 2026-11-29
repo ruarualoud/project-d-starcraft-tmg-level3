@@ -10,7 +10,7 @@ import {createHumanRosterLobby} from './support/human-roster-lobby-v1.mjs';
 import {bindWave4TurretRoom} from './support/wave4-turret-room-v1.mjs';
 import {createWave4PvpScopedTableV1,WAVE4_VERIFIED_ABILITY_SCOPE,WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
-  WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,WAVE4_STUKOV_COMBAT_ABILITY_SCOPE}
+  WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {loadWave3HumanMatchSetupsV1,wave3HumanMapConfiguration} from '../packages/product-composition/wave3-human-match-v1.mjs';
 import {buildOfficialRoomArmyAuditV1,prepareOfficialStandardEngineeringOpeningV1,OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY}
@@ -24,7 +24,8 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const engineeringRoot=path.join(root,'build/wave4-web')+path.sep;
 const directory=path.resolve(process.argv[2]),webRoot=path.resolve(process.argv[3]);
 assert.ok(directory.startsWith(engineeringRoot)&&webRoot.startsWith(engineeringRoot));
-const newRoomAbilityScope=process.argv.includes('--stukov-combat-abilities')?WAVE4_STUKOV_COMBAT_ABILITY_SCOPE
+const newRoomAbilityScope=process.argv.includes('--fire-wall-abilities')?WAVE4_FIRE_WALL_ABILITY_SCOPE
+  :process.argv.includes('--stukov-combat-abilities')?WAVE4_STUKOV_COMBAT_ABILITY_SCOPE
   :process.argv.includes('--infested-turret-abilities')?WAVE4_INFESTED_TURRET_ABILITY_SCOPE
   :process.argv.includes('--siege-detonation-abilities')?WAVE4_SIEGE_DETONATION_ABILITY_SCOPE
   :process.argv.includes('--siege-template-abilities')?WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE

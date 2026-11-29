@@ -78,18 +78,20 @@ function roster(sideKey,scaleId,mineralBudget,faction,cards,units){
     tacticalCardRecordKeys:cards.map(card=>'tactical_cards:'+card),units};
 }
 
-export function createWave4PvpRosterCandidates({firebatFlamerUpgrade=false,siegeTemplateDemo=false,stukovCombatDemo=false}={}){
+export function createWave4PvpRosterCandidates({firebatFlamerUpgrade=false,siegeTemplateDemo=false,stukovCombatDemo=false,fireWallDemo=false}={}){
   return [
     roster('player1','Skirmish',500,'tal_darim',['forge'],[unit('slayer','slayer__stalker_','large'),
       unit('zealot','zealot','small',['My Life for Aiur','Leg Enhancements','We Stand as One'])]),
     roster('player2','Skirmish',500,'terran_armed_forces',['barracks__reactor_'],[
-      ...(firebatFlamerUpgrade
+      ...(fireWallDemo?[unit('firebat','firebat','small',['Need A Light?','Incinerator Gauntlets']),
+        unit('marauder','marauder'),unit('medic','medic','small',['Stabilizer Medpacks'])]
+        :firebatFlamerUpgrade
         ?[unit('firebat','firebat','small',['Need A Light?']),unit('firebat-support','firebat')]
         :[unit('firebat','firebat'),unit('marine','marine','small',['Grenades - Frag'])]),
-      unit('marauder','marauder')]),
+      ...(!fireWallDemo?[unit('marauder','marauder')]:[])]),
     siegeTemplateDemo?roster('player1','Standard',2000,'terran_armed_forces',['armory'],[
       unit('siege','siege_tank','small',['Mode Transformation','Shaped Blast','Smart Shells']),
-      unit('firebat','firebat','small',['Need A Light?']),
+      unit('firebat','firebat','small',fireWallDemo?['Need A Light?','Incinerator Gauntlets']:['Need A Light?']),
       ...(stukovCombatDemo?[unit('raven','raven')]:[]),
     ]):roster('player1','Standard',2000,'nerazim',['gateway','robotics_support_bay'],
       [unit('reaver','reaver','small',['Solarite Scarab','Phasing Scarab']),unit('zealot','zealot')]),

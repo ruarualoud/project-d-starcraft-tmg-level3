@@ -7,14 +7,15 @@ import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
-  WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,
-  hasWave4InfestedTurretScope,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
+  WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,
+  hasWave4StukovCombatScope,hasWave4InfestedTurretScope,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {wave4AbilityIntent,wave4SourceDomain as sourceDomain} from './support/wave4-pvp-ability-witness-v1.mjs';
 import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 import {verifyWave4SiegeSettlements} from './support/wave4-siege-settlement-witness-v1.mjs';
 import {allowsOfficialTemplateAdaptiveBatchOrderV13} from '../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
-import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1} from '../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
+import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1,hasOfficialFireWallBeforeCasualtyPolicyV1}
+  from '../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
 import {allowsOfficialSpawnRoundSpecialAbilityV1} from '../packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs';
 import {inspectOfficialMultiModelCasualtySelectionV1} from '../packages/rule-atoms/official-multi-model-casualty-resolution-kernel-v1.mjs';
 import {createOfficialSelectedRosterSpatialActionRuntimeV1,instantiateOfficialSelectedRosterSpatialActionV1}
@@ -23,7 +24,8 @@ import {createOfficialSummonedActionRuntimeV1} from '../packages/product-composi
 import {createOfficialUnitLifecycleFamilyAdapterV1} from '../packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs';
 import {inspectOfficialSelectedRosterRangedTargetGeometryV1} from '../packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs';
 import {readOfficialFactionUnitConversionV1} from '../packages/rule-atoms/official-faction-unit-conversion-v1.mjs';
-import {OFFICIAL_FIREBAT_STIMPACK_ID} from '../packages/source-data/official-firebat-source-v1.mjs';
+import {OFFICIAL_FIREBAT_STIMPACK_ID,OFFICIAL_INCINERATOR_GAUNTLETS_ID} from '../packages/source-data/official-firebat-source-v1.mjs';
+import {prepareOfficialFireWallPlacementV1} from '../packages/product-composition/official-firebat-fire-wall-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -40,18 +42,21 @@ const manualOnly=process.argv.includes('--manual-only');
 const continueMatch=process.argv.includes('--continue-match');
 const replayTerminal=process.argv.includes('--replay-terminal');
 const combatCheckpoint=process.argv.includes('--combat-checkpoint');
+const resumeOpening=process.argv.includes('--resume-opening');
 const reuseSiegeLineup=process.argv.includes('--reuse-siege-lineup');
 const fromOpening=process.argv.includes('--from-opening');
 const originalRooms=process.argv.includes('--original-rooms');
 const onlyScale=process.argv.find(arg=>arg.startsWith('--scale='))?.slice(8);
 const openingRoom=process.argv.find(arg=>arg.startsWith('--room='))?.slice(7);
-assert.ok([continueRound,manualOnly,continueMatch,combatCheckpoint].filter(Boolean).length<=1);
+assert.ok([continueRound,manualOnly,continueMatch,combatCheckpoint,resumeOpening].filter(Boolean).length<=1);
 assert.ok(!onlyScale||!continueRound&&!manualOnly&&service.setups.some(row=>row.scale===onlyScale));
 assert.ok(!originalRooms||continueMatch||continueRound||combatCheckpoint);
 assert.ok(!fromOpening||continueMatch||combatCheckpoint);
 assert.ok(!replayTerminal||continueMatch&&fromOpening);
-assert.ok(!reuseSiegeLineup||onlyScale==='Standard'&&!continueRound&&!manualOnly&&!continueMatch&&!combatCheckpoint);
-assert.ok(!openingRoom||fromOpening&&(continueMatch||combatCheckpoint)&&onlyScale&&/^product-wave4-pvp-[a-f0-9-]{36}$/u.test(openingRoom));
+assert.ok(!reuseSiegeLineup||onlyScale==='Standard'&&!continueRound&&!manualOnly&&!continueMatch&&!combatCheckpoint&&!resumeOpening);
+assert.ok(!resumeOpening||openingRoom);
+assert.ok(!openingRoom||(resumeOpening||fromOpening&&(continueMatch||combatCheckpoint))
+  &&onlyScale&&/^product-wave4-pvp-[a-f0-9-]{36}$/u.test(openingRoom));
 const browser=combatCheckpoint?null:await chromium.launch({
   headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{}),
 });
@@ -60,10 +65,11 @@ const directedAbilities=hasWave4DirectedAbilityScope(abilityScope);
 const siege=hasWave4SiegeTemplateScope(abilityScope);
 const detonation=hasWave4SiegeDetonationScope(abilityScope);
 const turretScope=hasWave4InfestedTurretScope(abilityScope);
-const stukovScope=abilityScope===WAVE4_STUKOV_COMBAT_ABILITY_SCOPE;
+const stukovScope=hasWave4StukovCombatScope(abilityScope);
+const fireWallScope=abilityScope===WAVE4_FIRE_WALL_ABILITY_SCOPE;
 assert.ok(!reuseSiegeLineup||abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE);
 const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
-const evidenceBase='pvp-engineering-web'+(stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
+const evidenceBase='pvp-engineering-web'+(fireWallScope?'-fire-wall':stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
   :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?'-formation-terrain'
   :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?'-terrain'
   :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
@@ -71,7 +77,8 @@ const evidenceBase='pvp-engineering-web'+(stukovScope?'-stukov-combat':turretSco
 const evidenceDirectory=path.join(root,'docs/development/wave4/evidence');
 const openingEvidence=path.join(evidenceDirectory,evidenceBase+'.public.json');
 const roundEvidence=path.join(evidenceDirectory,evidenceBase+'-round.public.json');
-const candidates=createWave4PvpRosterCandidates({firebatFlamerUpgrade:flamer,siegeTemplateDemo:siege,stukovCombatDemo:stukovScope});
+const candidates=createWave4PvpRosterCandidates({firebatFlamerUpgrade:flamer,siegeTemplateDemo:siege,
+  stukovCombatDemo:stukovScope,fireWallDemo:fireWallScope});
 const domainButton=(page,domain)=>page.getByTestId('native-domain-'+domain.domainId);
 
 async function verifyManualBuilder(page,setup){
@@ -290,6 +297,56 @@ function stukovMatchIntent(domains){
   const domain=domains.find(row=>['infestation_activation_exchange','infestation_spread','infestation_damage_cleanup','after_ranged_armour_debuff']
     .includes(row.effectKind));
   return domain?{domain,parameters:timingParameters(sourceDomain(domain))}:null;
+}
+function fireWallPlacementIntent(state,domains){
+  const domain=domains.find(row=>row.definitionId===OFFICIAL_INCINERATOR_GAUNTLETS_ID);
+  if(!domain)return null;
+  const actor=state.pieces.find(piece=>piece.id===domain.pieceId);
+  const route=state.officialCharacteristicStatusFamilySourceBundle.routes.find(row=>row.definitionId===domain.definitionId);
+  const schema=sourceDomain(domain).parameterSchema;
+  const paymentCardInstanceIds=(schema.paymentCardInstanceIds||schema.properties.paymentCardInstanceIds).enum.find(ids=>ids.length===1);
+  assert.ok(paymentCardInstanceIds);
+  const models=liveModels(actor);
+  const lead=models.find(model=>model.id===actor.leadingModelId)||models[0];
+  assert.ok(lead,'WAVE4_FIRE_WALL_CASTER_NEEDS_LIVE_MODEL');
+  const direction=Math.atan2(state.board.heightInches/2-lead.yInches,state.board.widthInches/2-lead.xInches);
+  for(const offset of [0,0.5,-0.5,1,-1,1.5,-1.5,Math.PI]){
+    const angle=direction+offset;
+    for(const distance of [4,3,5,2.5]){
+      const position={xMilliInches:Math.round((lead.xInches+Math.cos(angle)*distance)*1000),
+        yMilliInches:Math.round((lead.yInches+Math.sin(angle)*distance)*1000),
+        rotationDegrees:Math.round(90+angle*180/Math.PI)};
+      try{
+        const {token}=prepareOfficialFireWallPlacementV1(state,route,actor,position);
+        return {domain,parameters:{activeUnitId:actor.id,paymentCardInstanceIds,positions:[position]},token};
+      }catch(error){
+        if(!/^(FIRE_WALL_POSITION_OCCUPIED|FIRE_WALL_OUT_OF_RANGE|BATTLEFIELD_TOKEN_COORDINATE_|MODEL_BASE_GEOMETRY_)/u.test(error.message))throw error;
+      }
+    }
+  }
+  return null;
+}
+async function placeOpeningFireWall(pages,seats,id){
+  const head=await current(id);
+  const state=head.envelope.state,side=state.activeSideKey;
+  const {legalSpace}=await roomApi(pages[side],seats[side],id,'legal-space',{});
+  const intent=fireWallPlacementIntent(state,legalSpace.parameterDomains);
+  assert.ok(intent,'WAVE4_FIRE_WALL_OPENING_PLACEMENT_REQUIRED');
+  const cardId=intent.parameters.paymentCardInstanceIds[0];
+  const readiness=world=>world.cardResources[side].find(card=>card.cardInstanceId===cardId)?.readiness;
+  assert.equal(readiness(state),'ready');
+  await applyProposal(pages[side],seats[side],id,
+    {kind:'parameterized',domainId:intent.domain.domainId,parameters:intent.parameters},head.stateRevision);
+  const after=await current(id),token=after.envelope.state.board.tokens.find(row=>row.tokenId===intent.token.tokenId);
+  assert.deepEqual(token,intent.token);
+  assert.equal(readiness(after.envelope.state),'exhausted');
+  assert.deepEqual([token.baseWidthMm,token.baseDepthMm],[100,40]);
+  const receipt=(await signedTransitions(id)).find(row=>row.postStateRevision===after.stateRevision);
+  assert.ok(receipt?.refereeSignature&&receipt.confirmationProofHash);
+  assert.ok(receipt.events.some(row=>row.type==='battlefield_asset_created'&&row.assetKind==='fire_wall'&&row.assetId===token.tokenId));
+  return {actionType:intent.domain.actionType,revision:after.stateRevision,sideKey:side,tokenId:token.tokenId,
+    coordinate:token.coordinate,footprintMillimetres:[token.baseWidthMm,token.baseDepthMm],
+    paidCardCount:intent.parameters.paymentCardInstanceIds.length};
 }
 async function deployOpeningTurret(pages,seats,id){
   const sessions=new Map();
@@ -533,7 +590,8 @@ async function advanceMatch(pages,prior){
       ||(directedAbilities&&side==='player1'&&!seekCompleted&&s.round>=4&&testZealot&&canMove(testZealot)?testZealot:null)
       ||(directedAbilities&&friendly.find(canMove))
       ||friendly[0];
-    const special=(turretScope?turretMatchIntent(s,domains):null)||(stukovScope?stukovMatchIntent(domains):null)||(siege?siegeMatchIntent(s,domains):null)
+    const special=(fireWallScope?fireWallPlacementIntent(s,domains):null)||(turretScope?turretMatchIntent(s,domains):null)
+      ||(stukovScope?stukovMatchIntent(domains):null)||(siege?siegeMatchIntent(s,domains):null)
       ||(directedAbilities?wave4AbilityIntent(s,domains,enemy):null)
       ||(flamer?firebatMatchIntent(s,domains):null);
     let domain=special?.domain, parameters=special?.parameters, finite;
@@ -546,8 +604,9 @@ async function advanceMatch(pages,prior){
       domain=domains.find(row=>row.actionType==='finish_activation');
       if(domain)parameters={};
     }
-    if(directedAbilities&&!domain&&prior.scale==='Skirmish'&&s.phase==='movement'){
-      const recordKey=side==='player1'?'army_units:zealot':'army_units:marauder';
+    if(directedAbilities&&!domain&&s.phase==='movement'
+      &&(prior.scale==='Skirmish'||fireWallScope&&side==='player1')){
+      const recordKey=prior.scale==='Standard'?'army_units:firebat':side==='player1'?'army_units:zealot':'army_units:marauder';
       const reserve=s.pieces.find(row=>row.sideKey===side&&row.officialUnitRecordKey===recordKey&&row.isInReserves);
       const entry=domains.find(row=>row.actionType==='deploy'&&row.pieceId===reserve?.id);
       if(entry){
@@ -671,6 +730,15 @@ async function combatProgress(prior,head){
       ...(event.numericModelIds?{numericModelCount:event.numericModelIds.length}:{}),
       ...(event.coverageReceiptHash?{coverageReceiptHash:event.coverageReceiptHash}:{})}];
   })):[];
+  const fireWallActions=fireWallScope?signed.flatMap(receipt=>receipt.events.flatMap(event=>{
+    if(event.type?.startsWith('fire_wall_')
+      ||event.type==='battlefield_asset_created'&&event.assetKind==='fire_wall'
+      ||event.type==='automatic_hits_damage'&&event.sourceDefinitionId===OFFICIAL_INCINERATOR_GAUNTLETS_ID){
+      return [{revision:receipt.postStateRevision,type:event.type,tokenId:event.tokenId||event.assetId,
+        pieceId:event.targetId||event.pieceId,damage:event.stages?.totalDamage,casualtyCount:event.casualtyModelIds?.length}];
+    }
+    return [];
+  })):[];
   const terminal=s.gameOver===true||s.terminal===true;
   const siegeSettlements=siege?verifyWave4SiegeSettlements(signed,{
     adaptiveBatchOrder:allowsOfficialTemplateAdaptiveBatchOrderV13(s),requireComplete:terminal,
@@ -678,7 +746,7 @@ async function combatProgress(prior,head){
   return {scale:prior.scale,roomId:prior.roomId,checkpointRevision:checkpoint.postStateRevision,openingStateHash:prior.stateHash,
     revision:head.stateRevision,stateHash:head.envelope.stateHash,round:s.round,phase:s.phase,scores:s.scores,
     terminal,signedActions:signed.length,actualAttacks:attacks,
-    ...(directedAbilities?{abilities}:{}),...(flamer?{firebatActions}:{}),
+    ...(directedAbilities?{abilities}:{}),...(flamer?{firebatActions}:{}),...(fireWallScope?{fireWallActions}:{}),
     ...(siege?{siegeSettlements}:{}),fullMatchAdmission:false};
 }
 
@@ -697,7 +765,7 @@ async function signedBrowserOpening(roomId,scale){
 
 try{
   const openings=continueRound?JSON.parse(await fs.readFile(openingEvidence,'utf8')):null;
-  const rounds=openingRoom?await signedBrowserOpening(openingRoom,onlyScale)
+  const rounds=openingRoom&&!resumeOpening?await signedBrowserOpening(openingRoom,onlyScale)
     :continueMatch||combatCheckpoint?JSON.parse(await fs.readFile(fromOpening?openingEvidence:roundEvidence,'utf8')):null;
   if(openings)assert.equal(openings.directoryRef,path.relative(root,directory));
   if(rounds)assert.equal(rounds.directoryRef,path.relative(root,directory));
@@ -742,19 +810,26 @@ try{
       }
       const seats={};
       let openingPrefix=[];
-      if(reuseSiegeLineup){
-        const receipt=JSON.parse(await fs.readFile(path.join(evidenceDirectory,'pvp-siege-template-web-room.public.json'),'utf8'));
-        assert.equal(receipt.directoryRef,path.relative(root,directory));
-        assert.equal(receipt.sourceHash,service.sourceHash);
-        assert.equal(receipt.chosenAbilityScope,abilityScope);
-        assert.equal(receipt.rosterExportImportRoundTrip,true);
-        const id=receipt.roomId;
+      if(reuseSiegeLineup||resumeOpening){
+        const receipt=reuseSiegeLineup
+          ?JSON.parse(await fs.readFile(path.join(evidenceDirectory,'pvp-siege-template-web-room.public.json'),'utf8')):null;
+        if(receipt){
+          assert.equal(receipt.directoryRef,path.relative(root,directory));
+          assert.equal(receipt.sourceHash,service.sourceHash);
+          assert.equal(receipt.chosenAbilityScope,abilityScope);
+          assert.equal(receipt.rosterExportImportRoundTrip,true);
+        }
+        const id=receipt?.roomId||openingRoom;
+        const lineupSource=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'lineup-source.json'),'utf8'));
+        assert.equal(lineupSource.setupId,setup.id);
+        assert.equal(lineupSource.sourceHash,service.sourceHash);
+        assert.equal(lineupSource.abilityScope,abilityScope);
         const currentRoom=await current(id);
         openingPrefix=await signedTransitions(id);
         assert.equal(openingPrefix.length,currentRoom.stateRevision);
         assert.ok(openingPrefix.length<=5&&openingPrefix.every(row=>row.refereeSignature&&row.confirmationProofHash));
-        assert.equal(openingPrefix[0]?.preStateHash??currentRoom.envelope.stateHash,receipt.stateHash);
-        assert.equal(openingPrefix.at(-1)?.postStateHash??receipt.stateHash,currentRoom.envelope.stateHash);
+        if(receipt)assert.equal(openingPrefix[0]?.preStateHash??currentRoom.envelope.stateHash,receipt.stateHash);
+        if(openingPrefix.length)assert.equal(openingPrefix.at(-1).postStateHash,currentRoom.envelope.stateHash);
         assert.deepEqual(openingPrefix.map(row=>row.action.actionType),
           ['resolve_mission_start_of_round','choose_first_actor','deploy','finish_activation','deploy'].slice(0,openingPrefix.length));
         const credentials=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,id+'.seats.private.json'),'utf8'));
@@ -827,6 +902,8 @@ try{
       assert.deepEqual(deployments.map(row=>row.side).sort(),sides);
       const turretPlacement=turretScope&&setup.scale==='Standard'?await deployOpeningTurret(pages,seats,id):null;
       if(turretPlacement)actions.push(...turretPlacement.actions);
+      const fireWallPlacement=fireWallScope&&setup.scale==='Skirmish'?await placeOpeningFireWall(pages,seats,id):null;
+      if(fireWallPlacement)actions.push(fireWallPlacement.actionType);
       const final=await current(id);
       const lineupSource=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'lineup-source.json'),'utf8'));
       assert.equal(lineupSource.abilityScope,service.newRoomAbilityScope);
@@ -844,6 +921,10 @@ try{
           assert.ok(actions.includes('resolve_unit_lifecycle_ability'));
           assert.ok(state.officialStructureSourceBundle.definitionIds.includes(WAVE4_PVP_TURRET_DEFINITIONS.structure));
           assert.ok(state.officialAttackProfileCatalogueV2.profiles.some(row=>row.weaponName==='Firefly Missiles'));
+          if(fireWallScope){
+            assert.ok(bindings.sourceDefinitionIds.includes(OFFICIAL_INCINERATOR_GAUNTLETS_ID));
+            assert.ok(actions.includes('choose_fire_wall_source')&&hasOfficialFireWallBeforeCasualtyPolicyV1(state));
+          }
           if(stukovScope){
             const definitions=Object.values(WAVE4_PVP_STUKOV_DEFINITIONS).flat();
             stukovNativeDefinitionsBound=definitions.filter(id=>bindings.sourceDefinitionIds.includes(id));
@@ -854,9 +935,10 @@ try{
         if(setup.scale==='Skirmish'){
           const state=final.envelope.state;
           const firebats=state.pieces.filter(row=>row.sideKey==='player2'&&row.officialUnitRecordKey==='army_units:firebat');
-          assert.equal(firebats.length,2);
-          assert.deepEqual(firebats.find(row=>row.isOnField).selectedUpgradeNames,['Need A Light?']);
-          assert.deepEqual(firebats.find(row=>row.isInReserves).selectedUpgradeNames,[]);
+          assert.equal(firebats.length,fireWallScope?1:2);
+          assert.deepEqual(firebats.find(row=>row.isOnField).selectedUpgradeNames,
+            fireWallScope?['Incinerator Gauntlets','Need A Light?']:['Need A Light?']);
+          if(!fireWallScope)assert.deepEqual(firebats.find(row=>row.isInReserves).selectedUpgradeNames,[]);
           assert.equal(state.armyCompositionUpgradeAuditsBySide.player2.armyResourceBudgetResult.mineralSpent,500);
         }
       }
@@ -879,13 +961,14 @@ try{
       }
       results.push({scale:setup.scale,mineralBudget:setup.minerals,roomId:id,deployments,actions,signedActions:final.stateRevision,
         stateHash:final.envelope.stateHash,nativePreviewReadOnly:true,twoWebSeatsVerified:true,
-        ...(reuseSiegeLineup?{preverifiedBuilderLineup:true}:{localBuilderImports:2}),
+        ...(reuseSiegeLineup?{preverifiedBuilderLineup:true}:resumeOpening?{resumedSignedOpening:true}:{localBuilderImports:2}),
         ...(flamer?{firebatFlamerRuntimeBound:true,firebatUpgradeVerified:setup.scale==='Skirmish'}:{}),
         ...(siege?{siegeTemplateRuntimeBound:true}:{}),
         ...(detonation?{detonationRuntimeBound:true}:{}),
         ...(turretScope?{turretNativeDefinitionsBound:Object.values(WAVE4_PVP_TURRET_DEFINITIONS),...(turretPlacement?{turretPlacement}:{})}:{}),
         ...(stukovScope?{stukovNativeDefinitionsBound}:{}),
-        ...(imported?{stukovImportedGoliathConversion:true}:{}),
+        ...(fireWallScope?{fireWallRuntimeBound:true,...(fireWallPlacement?{fireWallPlacement}:{})}:{}),
+        ...(setup.scale==='Standard'?{stukovImportedGoliathConversion:true}:{}),
         mapReentryVerified:true,fullMatchAdmission:false});
       console.log(JSON.stringify(results.at(-1)));
     }finally{await Promise.all(contexts.map(context=>context.close()));}
