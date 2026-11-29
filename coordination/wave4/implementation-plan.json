@@ -929,6 +929,16 @@
         "fireWallSetupRevision": 6,
         "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-skirmish.public.json",
         "fullMatchAdmission": false
+      },
+      "engineeringCreepDisplacementStandardOpening": {
+        "abilityScope": "scoped_native_abilities_v20",
+        "roomId": "product-wave4-pvp-88d09f10-2f86-4374-a2e9-57d70687a1ec",
+        "revision": 6,
+        "mineralSpentBySide": { "player1": 2000, "player2": 2000 },
+        "bothSeatsReplayVerified": true,
+        "turretSetupRevision": 6,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-standard.public.json",
+        "fullMatchAdmission": false
       }
     },
     {

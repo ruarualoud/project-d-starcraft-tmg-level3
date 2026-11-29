@@ -23,6 +23,8 @@ v20 工程房使用 `wave4-u98-c88-r50-pvp-data-engineering-v2`。候选用最�
 
 v20 500 分新房双席分别导入满额军表。桌面部署双模型 Slayer，390 px 席部署四模型 Firebat，并在第 6 签实付火墙。双席恢复并重放一致。同一清单下，Builder 在两个规模核对 11 条单位和 10 条卡牌的媒体绑定，桌面加载 Firebat 官方商品照，手机核对新势力与单位的缺图提示。两席还在同一第 6 签棋面查看 Firebat 照片及 Slayer 缺图提示，查看前后棋面与重放一致。[v20 500 分开局](evidence/pvp-engineering-web-creep-displacement-skirmish.public.json) · [Builder 媒体](evidence/pvp-builder-media-web-v20.public.json) · [战桌媒体](evidence/pvp-battlefield-media-web-v20.public.json)
 
+v20 的 2000 分原准备房继续签入双模型 Slayer 和 Stukov。手机席第 6 签设置感染炮塔，保留结构能力及出场轮的 Detection／Ocular 锁。炮塔 Ø80 mm 仍为工程估算。两席核对开局重放，Stukov 方进口 Goliath 的资源转换与 Creep 位移来源均随同一房间清单绑定。[v20 2000 分开局](evidence/pvp-engineering-web-creep-displacement-full-budget-standard.public.json)
+
 两种规模通过 Web 工程大厅、四份军表导入、双边实际部署及双席重连。桌面 1500 px、手机 390 px，500 分分别部署 Slayer／Firebat，2000 分分别部署 Reaver／Infested Marine。两房各五个签名动作，Preview 不写入状态，两席读取同一状态哈希并可重新进入地图。2000 分示例实际花费 410／340 分，并满足 Wave3 未用预算失效政策。
 
 网页导入此前按同阵营匹配单位，会悄悄漏掉 Stukov 合法购买的 Goliath。导入与手动选择共享候选包的原生建军资格表。2000 分房验证 Goliath 的原正规记录保留，进入 Stukov 阵营后加 Infested 标签、单位技能 CP 转 BM、禁止获得 Burrowed。手机手动选兵录入并保存 Goliath，搜索 Raven 无可选项。[手动 Builder 回执](evidence/pvp-engineering-web-manual.public.json)
