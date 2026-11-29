@@ -240,6 +240,21 @@
         "coverageTimingEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-coverage-timing.public.json",
         "declarationTimingEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-declaration-timing.public.json",
         "aftershockDifferentTargetSizesEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-aftershock-sizes-native.public.json"
+      },
+      "engineeringFireWallDetonation": {
+        "policyVersion": "1.10.0",
+        "signedActions": 23,
+        "caseCount": 2,
+        "independentColdReplay": true,
+        "replayedOriginalArmourDice": true,
+        "verifiedReserveEntryControl": true,
+        "newGameAtoms": 0,
+        "sourceHeldDefinitions": 39,
+        "fullMatchAdmission": false,
+        "evidenceRefs": [
+          "docs/development/wave4/evidence/fire-wall-movement-detonation.public.json",
+          "docs/development/wave4/evidence/fire-wall-reserve-detonation-control.public.json"
+        ]
       }
     },
     {
@@ -629,5 +644,5 @@
     "续验 v8 的 500／2000 分实战、Stimpack 与 Firebat 模板的组合、终局冷重放，以及工程大厅的复合反应。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T10:52:27.888Z"
+  "updatedAt": "2026-11-29T10:57:58.774Z"
 }

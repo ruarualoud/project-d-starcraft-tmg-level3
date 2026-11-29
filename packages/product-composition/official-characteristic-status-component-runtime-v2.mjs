@@ -8,7 +8,8 @@ import {createOfficialAddedCardStatusReactionRuntimeV1} from './official-added-c
 import {resumeOfficialConsumePaymentV1} from './official-consume-continuation-v1.mjs';
 import {assertOfficialTalDarimThresholdStateV1} from './official-tal-darim-threshold-v1.mjs';
 import {OFFICIAL_FRIENDLY_LOST_SUPPLY_ATOM_ID} from '../rule-atoms/official-friendly-lost-supply-threshold-v1.mjs';
-import {hasOfficialConsumeBeforeCasualtyPolicyV1} from '../rule-atoms/official-before-casualty-batch-v1.mjs';
+import {hasOfficialConsumeBeforeCasualtyPolicyV1,hasOfficialFireWallBeforeCasualtyPolicyV1}
+  from '../rule-atoms/official-before-casualty-batch-v1.mjs';
 import {resumeOfficialDisengageRemovalV1} from './official-disengage-removal-v1.mjs';
 import {hasOfficialRepeatedActivationIdentityPolicyV1} from '../rule-atoms/official-repeated-activation-identity-v1.mjs';
 import {createOfficialInfestationDamageCleanupV1} from './official-infestation-damage-cleanup-v1.mjs';
@@ -849,10 +850,12 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   const executorsWill = executorsWillRoute ? createOfficialExecutorsWillRuntimeV1(executorsWillRoute) : null;
   const forceWall = characteristicRoutes.find(route => route.effectKind === 'force_wall_pair');
   const fireWall = characteristicRoutes.find(route => route.effectKind === 'pre_movement_fire_wall');
+  const fireWallBeforeCasualty=hasOfficialFireWallBeforeCasualtyPolicyV1(spatialState);
   if (Boolean(fireWall) !== (includeFireWallPlacementOnly || includeFireWallMovement)
     || (includeFireWallPlacementOnly && includeFireWallMovement)
     || fireWall && (context.allowEngineeringEstimatedGeometry !== true || !spatialState?.officialBattlefieldTokenMarkerRegistry)
     || includeFireWallMovement && !includeHits
+    || fireWallBeforeCasualty && !includeFireWallMovement
     || includeFireWallOverlap && !includeFireWallMovement
     || includeFireWallDeployAndDisengage && !includeFireWallMovement
     || includeFireWallRelocationSet && (!includeFireWallMovement || !relocationAdapter)
@@ -869,6 +872,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   const fireWallMovement = includeFireWallMovement
     ? createOfficialFireWallMovementRuntimeV1(fireWall, { includeCharge: includeFireWallCharge,
       includeDeployAndDisengage: includeFireWallDeployAndDisengage, includeCloseRanks: includeFireWallCloseRanks,
+      includeCasualtyReactionContext:fireWallBeforeCasualty,
       includeRelocationSet: includeFireWallRelocationSet, includeWarpGateSet: includeFireWallWarpGateSet, includeRespawnSet: includeFireWallRespawnSet,
       overlapPolicy: includeFireWallOverlap ? createOfficialFireWallOverlapPolicyV1(context.dataset) : null, ...(includeFireWallSummonSet ? { summonSet: {
         subject: unitLifecycleAdapter.singleModelSummonSubject, commit: unitLifecycleAdapter.commitDeferredSummon,
@@ -1219,6 +1223,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     fireWallMovement?.sourceAuthority,
     seekerPhaseEnd?.sourceAuthority, stormPhaseEnd?.sourceAuthority].filter(Boolean);
   if(hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState)&&hitOwners.some(owner=>owner!==beforeCasualty?.sourceAuthority&&owner!==seekerPhaseEnd?.sourceAuthority
+    &&!(fireWallBeforeCasualty&&owner===fireWallMovement?.sourceAuthority)
     &&!(hasOfficialDelayedHitsBeforeCasualtyPolicyV1(spatialState)&&[bileResolution?.sourceAuthority,sabotageDronePhaseEnd?.sourceAuthority].includes(owner))
     &&!(hasOfficialStormPhotonBeforeCasualtyPolicyV1(spatialState)&&[stormPhaseEnd?.sourceAuthority,photonEntry?.sourceAuthority].includes(owner))))
     throw Error('BEFORE_CASUALTY_EXTERNAL_HITS_OWNER_NOT_ADMITTED');
@@ -3358,7 +3363,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     const photonCompleted=savedPhoton?photonEntry.afterSealedHits(settled,savedPhoton):settled;
     const native=completeNativeOutcome(resumed.before,photonCompleted,resumed.frame.rootAction,options,
       {attack:sealedAttack||khassarAttackContinuation(resumed.before),chargeParent:sealedCharge||khassarCharge?.pending(resumed.before),resumeSealedDamage:true,sealedFrame:resumed.frame});
-    const completed=completeCompositionTail(resumed.before,native,resumed.frame.rootAction);
+    const tail=completeCompositionTail(resumed.before,native,resumed.frame.rootAction);
+    const completed=resumed.frame.suspendedHostSlots?.pendingOfficialFireWallMovement?finishFireWallHits(tail,options):tail;
     const merged={...result,state:completed.state,events:[...(result.events||[]),...completed.events]};
     return hasOfficialExtendedBeforeCasualtyPolicyV1(merged.state)?resumeBeforeCasualtyIfReady(merged,options):merged;
   }
@@ -3366,12 +3372,14 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     if(universalCarrier?.pending(state)||plaguedMunitions?.pending(state))return applySource(state,action,options);
     artanisDash?.assertAction(state,action);
     const applied=applyNative(state,action,options);
-    const completed=completeCompositionTail(state,applied,action);
-    return fireWallMovement ? fireWallMovement.afterHits(completed,
+    return finishFireWallHits(completeCompositionTail(state,applied,action),options);
+  }
+  function finishFireWallHits(result,options){
+    return fireWallMovement ? fireWallMovement.afterHits(result,
       (current, parent, parameters) => resumeFireWallMovement(current, parent, parameters, options),
       finishFireWallActivation, resumeFireWallCloseRanks,
       (result, current, parent, actor, survivors) => resumeFireWallSet(result, current, parent, actor, survivors, options),
-      (result, current, parent) => resumeFireWallGeneratedSet(result, current, parent, options)) : completed;
+      (result, current, parent) => resumeFireWallGeneratedSet(result, current, parent, options)) : result;
   }
   function resumeFireWallGeneratedSet(result, state, parent, options) {
     const original = parent.action;

@@ -1,0 +1,35 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_movement_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+  "sourceHeldDefinitions": 39,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "results": [
+    {
+      "id": "detonation",
+      "actionType": "move",
+      "roomId": "wave4-fire-wall-detonation-fire-wall-movement-wf9bqa",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-movement-wf9bqa/detonation",
+      "signedActions": 13,
+      "boundaryRevision": 5,
+      "leadingPathCrossing": false,
+      "endpointModelIds": [
+        "enemy-model-3",
+        "enemy-model-4",
+        "enemy-model-5",
+        "enemy-model-6"
+      ],
+      "nonTriggerPreviewVerified": true,
+      "actualDamage": 3,
+      "movementResumed": true,
+      "originalPathAutoResumed": false,
+      "ownerReplannedAfterCasualties": true,
+      "nestedDetonationCompletedBeforeWallDamage": true,
+      "originalWallDiceRetained": true,
+      "casualtyModelCount": 2,
+      "coldReplay": true,
+      "stateHash": "9c2e38071606916236fd49c600a6b8b9a43273351571163052ba3774840d1b57"
+    }
+  ]
+}

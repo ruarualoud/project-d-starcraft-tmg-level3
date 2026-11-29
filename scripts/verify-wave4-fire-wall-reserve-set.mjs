@@ -11,6 +11,7 @@ import { timingParameters } from './support/wave4-timing-room-v1.mjs';
 import { declareWave3EngineeringCoherencyV1 } from './support/wave3-room-boundary-fixture-v1.mjs';
 import { inspectOfficialMultiModelCasualtySelectionV1 } from '../packages/rule-atoms/official-multi-model-casualty-resolution-kernel-v1.mjs';
 import { projectOfficialDeploymentSupplyV1 } from '../packages/rule-atoms/official-deployment-supply-projection-v1.mjs';
+import { OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1 } from '../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ambush = unit => 'unit:' + unit + '/burrow-ambush-movement-phase@1';
@@ -18,6 +19,8 @@ const inputs = await loadWave4FirebatInputs(root);
 const output = await fs.mkdtemp(path.join(root, 'build/wave4-web/firebat/fire-wall-reserve-set-'));
 const selected = process.argv.find(arg => arg.startsWith('--case='))?.slice(7);
 const entryVariants = process.argv.includes('--entry-variants');
+const detonationControl = process.argv.includes('--detonation-control');
+assert.ok(!detonationControl || selected === 'replan' && !entryVariants);
 const variants = {
   'friendly-anchor': { unitKey: 'raynor_s_raider__marine_', faction: 'raynor_s_raiders',
     definitionId: 'unit:raynor_s_raider__marine_/rapid-reinforcements-movement-phase@1',
@@ -66,6 +69,8 @@ for (const id of cases) {
     opponentCards: variant?.cards ?? ['healing_pathogen', 'defiler_mound'],
     opponentAnchorRecordKey: variant?.anchor, opponentStartsInReserves: id === 'timing-push',
     opponentUpgrades: variant || replan ? [] : [{ upgradeName: 'Burrow Ambush' }],
+    ...(detonationControl ? { reactionDefinitionIds: ['unit:infested_trooper/detonation-any-phase@1'],
+      beforeCasualtyPolicyVersion: OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1.version } : {}),
     ...(variant?.protoss ? { protossSupportDefinitionIds: [definitionId] } : { relocationDefinitionIds: [definitionId] }),
     upgrades: [{ upgradeName: 'Incinerator Gauntlets' }] });
   Object.assign(scene.runtimeOptions, { includeFireWallPlacementOnly: false, includeFireWallMovement: true,
@@ -290,6 +295,10 @@ for (const id of cases) {
       if (replan) assert.ok(events[damage].casualtyModelIds.includes(leader.id));
       assert.equal(events[location].leadingModelId, replacementLeaderId);
     }
+    if (detonationControl) {
+      assert.ok(events[damage].casualtyModelIds.length);
+      assert.ok(!events.some(row => row.type === 'before_casualty_batch_interrupted'));
+    }
     assert.ok(!events.some(row => row.type === 'relocation_resource_paid'));
     const sourcePayment = variant?.protoss ? 'tactical_card_exhausted' : 'ability_source_card_exhausted';
     const payment = events.findIndex(row => row.type === sourcePayment);
@@ -303,6 +312,7 @@ for (const id of cases) {
       ...(variant?.clear ? { withWall: false } : { actualDamage: events[damage].stages.totalDamage }), entryFromReserves: true,
       entryManifestVerified: true, occupancyVerified: true, enemyGapGuardVerified: true, noTriggerControlVerified: true,
       ...(replacementLeaderId ? { casualtyModelIds: events[damage].casualtyModelIds, replacementLeaderId } : {}),
+      ...(detonationControl ? { reservesDetonationUnavailable: true } : {}),
       ...(anchor ? { anchorPieceId: anchor.id, anchorModelId: anchor.models[0].id } : {}),
       ...(nonEntryEdge ? { nonEntryEdge } : {}), ...(variant?.protoss ? { protossWarpGate: true } : {}), paidWith: nonEntryEdge ? 'source_card' : 'none', placementResumed: !destroyed, destroyedBeforePlacement: destroyed,
       coldReplay: true, stateHash: head.envelope.stateHash };
@@ -313,5 +323,6 @@ for (const id of cases) {
 const proof = { schema: 'starcraft_tmg_wave4_fire_wall_set_v1', status: 'passed_scoped',
   definitionId: OFFICIAL_INCINERATOR_GAUNTLETS_ID, results, sourceHeldDefinitions: 39,
   fullAtomAdmission: false, fullMatchAdmission: false, modelCalls: 0 };
-await atomicWrite(selected ? path.join(output, 'result.public.json')
+await atomicWrite(detonationControl ? path.join(root, 'docs/development/wave4/evidence/fire-wall-reserve-detonation-control.public.json')
+  : selected ? path.join(output, 'result.public.json')
   : path.join(root, 'docs/development/wave4/evidence', entryVariants ? 'fire-wall-reserve-entry-variants.public.json' : 'fire-wall-reserve-set.public.json'), JSON.stringify(proof, null, 2) + '\n');

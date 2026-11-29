@@ -113,7 +113,13 @@ Cocoon 的 Spawn Larva、Vileling 和 Swarmling 的 Zergling Reconstitution 先�
 
 四个 390 px Web 专项房共 16 签，两席均恢复并与原生重放一致。行动席从原生表单选择火墙，另一席的合法空间无该选择。Blink 手机房也核对了一次付款及伤后落位。[己方墙](evidence/fire-wall-overlap-friendly-web.public.json) · [对方墙](evidence/fire-wall-overlap-enemy-web.public.json) · [阵亡](evidence/fire-wall-overlap-destroyed-web.public.json) · [Blink](evidence/fire-wall-overlap-blink-web.public.json)
 
-其他生成单位的 Set 宿主继续待验收。桌面多模型 Set、普通 Deploy／Charge／Close Ranks 的伤亡重排及 Terran Charge 或位移 token 的组合亦待验收。
+## Fire Wall 与伤亡前 Detonation
+
+伤亡前策略 1.10.0 将 Fire Wall 加入已有 HITS 来源。火墙命中在场感染步兵时，Detonation 暂挂原火墙及位移，保留原伤亡名单和骰池。反应结算后恢复原火墙伤害，再用幸存模型重排原位移。待落位单位可承受火墙伤害，Detonation 仍需要已经在场的模型。
+
+13 签的移动房验证 Infested Marine 的 Detonation 先结算。火墙随后使用原五颗护甲骰，造成 3 点伤害并移除原先选定的两个模型，幸存方重排后完成移动。10 签的预备队 Burrow Ambush 对照中，Infested Trooper 在落位前承受 4 点伤害，原领队阵亡，幸存者换领队并完成落位。两个房间独立冷重放一致。新增完整原子 0。[移动与 Detonation](evidence/fire-wall-movement-detonation.public.json) · [预备队重排对照](evidence/fire-wall-reserve-detonation-control.public.json)
+
+桌面多模型 Set、普通 Deploy／Charge／Close Ranks 的其他伤亡重排及 Terran Charge 或位移 token 的组合继续验收。
 
 ## 直接设置单位时进入火墙
 

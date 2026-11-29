@@ -8,6 +8,7 @@ import {
 import { removeOfficialBattlefieldAssetV1 } from './official-battlefield-asset-family-adapter-v1.mjs';
 import { createOfficialFireWallPlacementProfileV1 } from './official-firebat-fire-wall-v1.mjs';
 import { getOfficialDisplacementMovementGeometryV1 } from '../rule-atoms/official-displacement-movement-geometry-v1.mjs';
+import { resolveOfficialArmourRollActivationIdV1 } from '../rule-atoms/official-armour-roll-ordinal-v1.mjs';
 
 const pendingKey = 'pendingOfficialFireWallMovement';
 const seal = (body, key) => ({ ...body, [key]: hash(body) });
@@ -68,6 +69,7 @@ function triggeredWalls(state, actor, plan, route, excludedTokenIds) {
 export function createOfficialFireWallMovementRuntimeV1(route, {
   includeCharge = false, includeDeployAndDisengage = false, includeCloseRanks = false, includeRelocationSet = false,
   summonSet = null, specialUnitSet = null, includeWarpGateSet = false, includeRespawnSet = false, overlapPolicy = null,
+  includeCasualtyReactionContext = false,
 } = {}) {
   const spatialMotionTypes = includeDeployAndDisengage ? [...motionTypes, 'deploy', 'disengage'] : motionTypes;
   const descriptor = { sourceRouteHash: route.routeHash,
@@ -256,9 +258,15 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
   }
   const sourceAuthority = Object.freeze({
     schema: 'starcraft_tmg_automatic_hits_source_authority_v1',
-    sourceBundleHash: route.routeHash, reactionTiming: 'in_activation',
+    sourceBundleHash: route.routeHash, reactionTiming: includeCasualtyReactionContext ? 'inside_activation' : 'in_activation',
     owns: parent => parent?.definitionId === route.definitionId,
     damageSourceSideKeyFor: parent => parent.sourceSideKey,
+    ...(includeCasualtyReactionContext ? {
+      reactionContextFor(state, hits) {
+        const target = hits.automaticHits.targetUnitIds[0];
+        return { activeSideKey: hits.sideKey, activationId: resolveOfficialArmourRollActivationIdV1(state, target) };
+      },
+    } : {}),
     ...(includeDeployAndDisengage || includeRelocationSet || includeWarpGateSet ? {
       reserveTargetUnitIdFor(state, hits) {
         const parent = pending(state);
