@@ -55,7 +55,7 @@ const talDarimGeometrySource=talDarimVariantSource||talDarimOverwatchSource||tal
 const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
 const directedWitness=slayerSeekSource||slayerPlacementSource||scarabDetonationSource;
-const baseInputs=fireWallGeneratedSetSource?await loadWave4FireWallSummonInputs(root):fireWallWitness?await loadWave4FirebatInputs(root)
+const baseInputs=fireWallGeneratedSetSource?await loadWave4FireWallSummonInputs(root,{spawnVariants:sourceResult.spawnVariants===true}):fireWallWitness?await loadWave4FirebatInputs(root)
   :reaverSource||talDarimGeometrySource||directedWitness?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,
   includeTalDarimVariantGeometry:talDarimGeometrySource||directedWitness}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
    'starcraft_tmg_wave4_infested_infantry_base_wiring_v1','starcraft_tmg_wave4_detonation_ranged_host_v1','starcraft_tmg_wave4_detonation_nested_host_v1',

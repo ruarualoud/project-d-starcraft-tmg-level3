@@ -7,23 +7,30 @@ import { createWave4FireWallSummonScene, loadWave4FireWallSummonInputs } from '.
 import { bindWave4TurretRoom } from './support/wave4-turret-room-v1.mjs';
 import { timingParameters } from './support/wave4-timing-room-v1.mjs';
 import { OFFICIAL_INCINERATOR_GAUNTLETS_ID } from '../packages/source-data/official-firebat-source-v1.mjs';
-import { OFFICIAL_PYLON_WARP_IN_DEFINITION_ID, OFFICIAL_RAPID_INGRESS_DEFINITION_ID, OFFICIAL_RAVEN_DEPLOY_AUTO_TURRET_DEFINITION_ID }
+import { OFFICIAL_GRIFFIN_SUPPORT_DEFINITION_ID, OFFICIAL_PYLON_WARP_IN_DEFINITION_ID, OFFICIAL_RAPID_INGRESS_DEFINITION_ID, OFFICIAL_RAVEN_DEPLOY_AUTO_TURRET_DEFINITION_ID }
   from '../packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs';
+import { OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID, OFFICIAL_PROXY_PYLON_DEFINITION_ID, allowsOfficialSpawnRoundSpecialAbilityV1 }
+  from '../packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const inputs = await loadWave4FireWallSummonInputs(root);
+const spawnVariants = process.argv.includes('--remaining-hosts');
+const inputs = await loadWave4FireWallSummonInputs(root, { spawnVariants });
 const output = await fs.mkdtemp(path.join(root, 'build/wave4-web/firebat/fire-wall-special-set-'));
 const selected = process.argv.find(arg => arg.startsWith('--case='))?.slice(7);
-const cases = [
+const cases = (spawnVariants ? [
+  { key: 'tal_darim_pylon', definitionId: OFFICIAL_PROXY_PYLON_DEFINITION_ID, timed: false, distant: true, lock: true, restricted: 'Overwatch' },
+  { key: 'infested_missile_turret', definitionId: OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID, timed: false, distant: true, lock: true, restricted: 'Detection' },
+  { key: 'sabotage_drone', definitionId: OFFICIAL_GRIFFIN_SUPPORT_DEFINITION_ID, timed: true },
+] : [
   { key: 'auto_turret', definitionId: OFFICIAL_RAVEN_DEPLOY_AUTO_TURRET_DEFINITION_ID, timed: false },
   { key: 'point_defense_drone', definitionId: OFFICIAL_RAPID_INGRESS_DEFINITION_ID, timed: true },
-  { key: 'pylon', definitionId: OFFICIAL_PYLON_WARP_IN_DEFINITION_ID, timed: false },
-].flatMap(spec => [true, false].map(withWall => ({ ...spec, withWall, id: spec.key + (withWall ? '-wall' : '-clear') })))
+  { key: 'pylon', definitionId: OFFICIAL_PYLON_WARP_IN_DEFINITION_ID, timed: false, distant: true },
+]).flatMap(spec => [true, false].map(withWall => ({ ...spec, withWall, id: spec.key + (withWall ? '-wall' : '-clear') })))
   .filter(spec => !selected || selected === spec.id);
 assert.ok(cases.length);
 const results = [];
 const threatOf = action => action && (action.fireWallThreat ?? threatOf(action.sourceAction));
-for (const { id, key, definitionId, timed, withWall } of cases) {
+for (const { id, key, definitionId, timed, withWall, distant, lock, restricted } of cases) {
   const roomId = 'wave4-' + id + '-' + path.basename(output);
   const directory = path.join(output, id);
   const scene = createWave4FireWallSummonScene(inputs, { specialSetDefinitionId: definitionId });
@@ -50,7 +57,7 @@ for (const { id, key, definitionId, timed, withWall } of cases) {
     await apply(wall, { activeUnitId: 'firebat',
       paymentCardInstanceIds: wall.parameterSchema.paymentCardInstanceIds.enum.find(ids => ids.length === 1),
       positions: [{ xMilliInches: 17500, yMilliInches: 12000, rotationDegrees: 0 }] });
-    if (key === 'pylon') {
+    if (distant) {
       const room = await load();
       const firebat = room.envelope.state.pieces.find(piece => piece.id === 'firebat');
       const move = menu(room).parameterDomains.find(row => row.actionType === 'move' && row.pieceId === firebat.id);
@@ -72,7 +79,9 @@ for (const { id, key, definitionId, timed, withWall } of cases) {
       ...(payments ? { paymentCardInstanceIds: payments.enum.find(ids => ids.length === 1) ?? payments.enum[0] } : {}),
       coordinate: { xMilliInches: x, yMilliInches: y } });
     assert.ok(!threatOf(bound.runtime.instantiate(state, setting, intent(14000, 16000)).action));
-    const params = withWall ? intent(key === 'pylon' ? 14800 : 17500, 12000) : intent(14000, 16000);
+    if (distant) assert.throws(() => bound.runtime.instantiate(state, setting, intent(17500, 12000)),
+      /UNIT_LIFECYCLE_ENEMY_SEPARATION_REQUIRED/u);
+    const params = withWall ? intent(distant ? 14800 : 17500, 12000) : intent(14000, 16000);
     const threatened = threatOf(bound.runtime.instantiate(state, setting, params).action);
     assert.equal(Boolean(threatened), withWall);
     if (threatened) assert.equal(threatened.leadingPathSegment, null);
@@ -117,7 +126,13 @@ for (const { id, key, definitionId, timed, withWall } of cases) {
       assert.equal(child.specialDeploymentSourceDefinitionId, definitionId);
       assert.equal(child.removeAtRoundEnd, timed);
       if (key === 'auto_turret') assert.equal(child.specialDeploymentSourcePieceId, 'parent');
-      if (key === 'pylon') assert.equal(child.specialAbilitiesSuppressedUntilRoundEnd, true);
+      if (distant) assert.equal(child.specialAbilitiesSuppressedUntilRoundEnd, true);
+      if (lock) {
+        assert.equal(child.officialSpawnRoundAbilityLock.policy.definitionId, definitionId);
+        assert.equal(allowsOfficialSpawnRoundSpecialAbilityV1(final, child, restricted), false);
+        assert.equal(allowsOfficialSpawnRoundSpecialAbilityV1(final, child, 'Structure'), true);
+        assert.equal(allowsOfficialSpawnRoundSpecialAbilityV1({ ...final, round: final.round + 1 }, child, restricted), true);
+      }
       assert.equal(child.models[0].xInches, params.coordinate.xMilliInches / 1000);
       assert.equal(child.models[0].yInches, params.coordinate.yMilliInches / 1000);
     }
@@ -150,6 +165,13 @@ for (const { id, key, definitionId, timed, withWall } of cases) {
         assert.equal(child.damageMarker, events[damage].postDamageMarker);
       }
     } else assert.ok(trigger === -1 && damage === -1 && placement >= 0);
+    if (lock && !destroyed) {
+      const boundLock = events.findIndex(row => row.type === 'spawn_round_ability_lock_bound' && row.pieceId === childId);
+      assert.ok(boundLock > placement && events[boundLock].sourceDefinitionId === definitionId);
+    }
+    if (key === 'sabotage_drone' && !destroyed) {
+      assert.ok(events[placement].friendlyRangeProof.qualifyingFriendlyUnits.some(row => row.pieceId === 'parent'));
+    }
     const replay = cold.engine.replay({ initialEnvelope: saved.initialEnvelope, journal });
     assert.ok(replay.ok);
     assert.deepEqual(replay.envelope, head.envelope);
@@ -157,12 +179,16 @@ for (const { id, key, definitionId, timed, withWall } of cases) {
       signedActions: journal.length, withWall, destroyedBeforeDeployment: destroyed, placementResumed: !destroyed,
       ...(damage >= 0 ? { actualDamage: events[damage].stages.totalDamage } : {}), paymentType, paidResourceCount: payments.length,
       timedLifePreservedOnSurvival: timed && !destroyed, parentActivationRetained: true,
+      ...(lock && !destroyed ? { spawnRoundLockVerified: true } : {}),
+      ...(key === 'sabotage_drone' && !destroyed ? { friendlyAnchorVerified: true } : {}),
       coldReplay: true, stateHash: head.envelope.stateHash });
     console.log(JSON.stringify(results.at(-1)));
   } finally { cold.close(); }
 }
 const report = { schema: 'starcraft_tmg_wave4_fire_wall_special_set_v1', status: 'passed_scoped',
   definitionId: OFFICIAL_INCINERATOR_GAUNTLETS_ID, sourceHeldDefinitions: 39, results,
+  ...(spawnVariants ? { spawnVariants: true } : {}),
   fullAtomAdmission: false, fullMatchAdmission: false, modelCalls: 0 };
 await atomicWrite(selected ? path.join(output, 'result.public.json')
-  : path.join(root, 'docs/development/wave4/evidence/fire-wall-special-set.public.json'), JSON.stringify(report, null, 2) + '\n');
+  : path.join(root, spawnVariants ? 'docs/development/wave4/evidence/fire-wall-spawn-variants.public.json'
+    : 'docs/development/wave4/evidence/fire-wall-special-set.public.json'), JSON.stringify(report, null, 2) + '\n');

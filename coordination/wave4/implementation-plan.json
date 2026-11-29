@@ -183,7 +183,9 @@
         "docs/development/wave4/evidence/scarab-trigger-pair-linked-web.public.json",
         "docs/development/wave4/evidence/fire-wall-special-set.public.json",
         "docs/development/wave4/evidence/fire-wall-special-set-web.public.json",
-        "docs/development/wave4/evidence/fire-wall-pylon-web.public.json"
+        "docs/development/wave4/evidence/fire-wall-pylon-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-spawn-variants.public.json",
+        "docs/development/wave4/evidence/fire-wall-spawn-variants-web.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit."
     },

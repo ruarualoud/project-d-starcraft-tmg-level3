@@ -124,3 +124,7 @@ Cocoon 的 Spawn Larva、Vileling 和 Swarmling 的 Zergling Reconstitution 先�
 Raven 与 Rapid Ingress 的两个 390 px Web 房共新增 6 签。两席各自重连并核对最终状态与重放，两个生成单位都在落位前阵亡。新增完整原子 0。[两个 Terran 入口的 Web 回执](evidence/fire-wall-special-set-web.public.json)
 
 Khalai Pylon 的 390 px Web 房新增 3 签。施放前 Firebat 已从已签火墙远离，Pylon 经正常敌距校验，承伤后落位并保留当轮能力抑制。两席分别恢复，终态和原生重放一致。[Pylon 双席回执](evidence/fire-wall-pylon-web.public.json)
+
+Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后继。六间工程房共 40 个签名动作并独立冷重放，含三间无触发对照。前两种来源先核对距敌限制，单次耗卡后由 Tal’darim Pylon、Infested Missile Turret 承伤落位。原生能力锁继续限制 Pylon 的 Overwatch 与炮塔的 Detection，并在下一轮解除。Griffin Support 绑定真实己方锚点，Sabotage Drone 在火墙房阵亡取消落位，无墙对照保留轮末移除标记。[原生回执](evidence/fire-wall-spawn-variants.public.json)
+
+三间 390 px Web 专项房共新增 9 签，两席各自恢复，最终哈希与原生重放一致。新增完整原子 0。仍需覆盖其他召唤、变形与桌面多模型伤亡重排。[双席 Web 回执](evidence/fire-wall-spawn-variants-web.public.json)
