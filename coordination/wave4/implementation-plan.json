@@ -1209,6 +1209,17 @@
           "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-pylon-match-standard.public.json",
           "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-pylon-terminal-replay-standard.public.json",
           "fullMatchAdmission": false
+        },
+        "tacticsFullBudgetReactionCheckpoint": {
+          "abilityScope": "scoped_native_abilities_v19",
+          "roomId": "product-wave4-pvp-029a7df3-2f78-4d49-839b-9a5be1a222fd",
+          "revision": 32,
+          "sourceHeldDefinitions": 39,
+          "brutalInstinctRevision": 30,
+          "sourceCardExhausted": true,
+          "continuedThroughImportedSiegeDeployment": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-added-tactics-standard-brutal-instinct.public.json",
+          "fullMatchAdmission": false
         }
       }
     }

@@ -7,7 +7,7 @@ import {createWave4PvpFullBudgetStandardRosters,createWave4PvpRosterCandidates} 
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {readWave4FullStandardBudgetBySide,wave4PvpEntryWitness,wave4PvpPylonEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
-  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,readWave4PvpBoundTactics,hasWave4TimingScope,hasWave4ReserveAuraScope,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
+  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_PVP_ADDED_TACTICS,readWave4PvpBoundTactics,hasWave4TimingScope,hasWave4ReserveAuraScope,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
   WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
   hasWave4FireWallScope,hasWave4StukovCombatScope,hasWave4InfestedTurretScope,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
@@ -730,6 +730,11 @@ async function advanceMatch(pages,prior){
       domain=domains.find(row=>row.effectKind==='before_casualty_detonation')
         ||domains.find(row=>row.actionType==='pass_reaction_family_window');
     }
+    if(!domain&&tacticsScope&&s.pendingOfficialReactionWindow){
+      domain=domains.find(row=>row.actionType==='resolve_reaction_family_ability'
+        &&WAVE4_PVP_ADDED_TACTICS.reactionDefinitionIds.includes(row.definitionId??sourceDomain(row).definitionId))
+        ||domains.find(row=>row.actionType==='pass_reaction_family_window');
+    }
     if(!domain)domain=domains.find(row=>row.parameterKind?.includes('pool_choice')||row.parameterKind?.includes('casualty'));
     if(!domain){
       domain=domains.find(row=>row.actionType==='finish_activation');
@@ -801,7 +806,10 @@ async function advanceMatch(pages,prior){
       ||(choices.length===1?choices[0]:null);
     if(!domain&&!finite&&domains.length===1)domain=domains[0];
     const type=domain?.actionType||finite?.action.actionType;
-    assert.ok(type,'WAVE4_WEB_MATCH_SUCCESSOR_UNAVAILABLE:'+s.phase+':'+side);
+    assert.ok(type,'WAVE4_WEB_MATCH_SUCCESSOR_UNAVAILABLE:'+JSON.stringify({
+      revision:head.stateRevision,round:s.round,phase:s.phase,side,
+      finite:choices.map(row=>row.action.actionType),parameterized:domains.map(row=>row.definitionId||row.actionType),
+    }));
     if(domain&&!parameters){
       const raw=sourceDomain(domain);
       const selectionContract=raw.constraints?.selectionContract;
@@ -848,6 +856,7 @@ async function combatProgress(prior,head){
   const abilities=directedAbilities?signed.flatMap(receipt=>receipt.events.filter(event=>
     event.type==='bloodshard_blink_target_marked'||event.seekBloodshedAuthorization||event.type==='scarab_detonation_source_removed'
     ||(timingScope&&event.type==='reaction_ability_resolved'&&timingDefinitionIds.has(event.definitionId))
+    ||(tacticsScope&&event.type==='reaction_ability_resolved'&&WAVE4_PVP_ADDED_TACTICS.reactionDefinitionIds.includes(event.definitionId))
     ||(detonation&&event.type==='reaction_ability_resolved'
       && OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1.sourceDefinitionIds.includes(event.definitionId))
     ||(turretScope&&event.type==='reaction_ability_resolved'

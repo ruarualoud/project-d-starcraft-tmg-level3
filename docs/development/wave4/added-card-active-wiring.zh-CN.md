@@ -35,3 +35,5 @@ Robotics Support Bay和Infested Barracks的全部卡面定义已具名验过；�
 v19 的 500 分原房由两席实际导入军表并部署 Slayer 与 Firebat。开局六签含 Firebat 实付摆墙，桌面及 390 px 手机分别回到原桌并核对开局重放。Reactor 按军表绑定 Go! Go! Go! 与 Terran Charge，该开局验证卡牌绑定和实际 Fire Wall。[500 分双席开局](evidence/pvp-engineering-web-tactics-skirmish.public.json)
 
 满额标准原房第五签后，Scanner Sweep 与 Hostile Incubation 同时出现在原生 LegalSpace。设置炮塔的 Preview 起初在模型取得坐标前查询了战场光环，导致实际合法点报几何输入错误。设置单位的连贯性检查现在复用预备部署的连贯性投影，位置、重叠和敌距继续由原生几何校验。从原房第五签独立重建的专项验证了越界落点被拒、Scanner Sweep 创建指示器后再设置炮塔的两条签名，以及炮塔当轮 Detection／Ocular Overwatch 能力锁。两签只读冷重放一致。炮塔仍取 Ø80 mm 工程轮廓，新增原子 0。[配置兼容回执](evidence/pvp-added-tactics-turret-set-native.public.json)
+
+满额标准 Web 原房第二轮第 27 签设置 Proxy Pylon，第 28 签执行 Bloodshard Blink。第 29 签异方激活结束打开反应，Stukov 方第 30 签实际消耗 Hive 使用 Brutal Instinct，Stukov 获得 BURROWED。对席第 31 签放行并恢复 Stukov 方行动，第 32 签由同席部署进口 Siege Tank。浏览器验收器此后从 Native 提供的反应选项续接。[第 32 签原房检查点](evidence/pvp-added-tactics-standard-brutal-instinct.public.json)
