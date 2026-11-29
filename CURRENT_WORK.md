@@ -4,9 +4,9 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-29T05:59:31.127Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-29T06:17:05.298Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-Firebat 远程混合攻击已在原生与 Web 工程房完成实际结算，Shock Cannon 同配置实签溅射、主目标与伤亡。v7 的 500／2000 分 Web 双席五轮终局及冷重放已通过。
+Firebat 远近战混合攻击均已在原生与 Web 工程房结算。Shock Cannon 的 Siege 主目标、溅射与伤亡再次通过冷重放。v7 的 500／2000 分 Web 双席五轮终局已有验收。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
@@ -26,7 +26,7 @@ Firebat 远程混合攻击已在原生与 Web 工程房完成实际结算，Shoc
 1. 继续 Seek Bloodshed 跨高程、更多障碍及连线约束的路线与队形证明。
 2. 继续火墙的多模型召唤、变形与桌面、部署及近战位移中的多模型伤亡重排。
 3. 继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。
-4. 接入 Need A Light? 近战混合批次，并验 Firebat 完整工程大厅与 Stimpack 混合攻击。190 × 60 mm 继续只作工程估算。
+4. 验证 Firebat 与 Stimpack 的混合攻击、复合反应及工程大厅整局。190 × 60 mm 继续只作工程估算。
 
 ## Navigation
 

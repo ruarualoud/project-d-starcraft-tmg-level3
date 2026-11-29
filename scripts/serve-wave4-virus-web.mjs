@@ -20,9 +20,12 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=async file=>JSON.parse(await fs.readFile(file,'utf8'));
 const sourceResult=await read(path.resolve(process.argv[2]));
 const firebatFlamerSource=sourceResult.schema==='starcraft_tmg_wave4_firebat_flamer_attack_v1';
+const firebatMeleeSource=sourceResult.schema==='starcraft_tmg_wave4_firebat_flamer_melee_v1';
+const firebatAttackSource=firebatFlamerSource||firebatMeleeSource;
 assert.ok(sourceResult.status==='passed_scoped'||sourceResult.schema==='starcraft_tmg_wave4_detonation_ranged_host_v1'&&sourceResult.status==='passed_scoped_ranged_host_only'
  ||sourceResult.schema==='starcraft_tmg_wave4_detonation_nested_host_v1'&&sourceResult.status==='passed_scoped_melee_hits_nested'
- ||firebatFlamerSource&&sourceResult.status==='passed_scoped_native_ranged');
+ ||firebatFlamerSource&&sourceResult.status==='passed_scoped_native_ranged'
+ ||firebatMeleeSource&&sourceResult.status==='passed_scoped_native_melee');
 const directory=path.resolve(process.argv[3]);
 assert.ok(directory.startsWith(path.join(root,'build/wave4-web')+path.sep));
 const webRoot=process.argv[4]?path.resolve(process.argv[4]):path.join(root,'apps/starcraft-tmg-expo/dist-product');
@@ -58,7 +61,7 @@ const talDarimGeometrySource=talDarimVariantSource||talDarimOverwatchSource||tal
 const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
 const directedWitness=slayerSeekSource||slayerPlacementSource||scarabDetonationSource;
-const baseInputs=fireWallGeneratedSetSource?await loadWave4FireWallSummonInputs(root,{spawnVariants:sourceResult.spawnVariants===true}):fireWallWitness||firebatFlamerSource?await loadWave4FirebatInputs(root)
+const baseInputs=fireWallGeneratedSetSource?await loadWave4FireWallSummonInputs(root,{spawnVariants:sourceResult.spawnVariants===true}):fireWallWitness||firebatAttackSource?await loadWave4FirebatInputs(root)
   :reaverSource||talDarimGeometrySource||directedWitness?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,
   includeTalDarimVariantGeometry:talDarimGeometrySource||directedWitness}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
    'starcraft_tmg_wave4_infested_infantry_base_wiring_v1','starcraft_tmg_wave4_detonation_ranged_host_v1','starcraft_tmg_wave4_detonation_nested_host_v1',
@@ -68,7 +71,9 @@ const rooms=new Map();
 let droneInputs;
 const service={liveEnabled:false,scope:'Wave4 source-bound Native successors; scoped local Web acceptance',rooms:[]};
 const specsPath=process.argv.slice(5).find(arg=>!arg.startsWith('--'));
-const specs=specsPath?await read(path.resolve(specsPath)):firebatFlamerSource
+const specs=specsPath?await read(path.resolve(specsPath)):firebatMeleeSource
+  ?[{id:'firebat-flamer-melee',flow:'firebat-flamer-melee',initial:true,phoneSide:'player1'}]
+  :firebatFlamerSource
   ?[{id:'firebat-flamer',flow:'firebat-flamer',initial:true,phoneSide:'player1'}]
   :fireWallGeneratedSetSource
   ?sourceResult.results.filter(proof=>proof.withWall).map(proof=>({
@@ -153,12 +158,13 @@ const specs=specsPath?await read(path.resolve(specsPath)):firebatFlamerSource
 ];
 assert.ok(Array.isArray(specs)&&specs.length&&specs.every(spec=>typeof spec.id==='string'&&(spec.initial||typeof spec.definitionId==='string')));
 for(const spec of specs) {
-  const proof=talDarimGeometrySource?sourceResult:sourceResult.results.find(row=>firebatFlamerSource
+  const proof=talDarimGeometrySource?sourceResult:sourceResult.results.find(row=>firebatMeleeSource
+    ?row.nativeColdReplay&&!row.closeRanks:firebatFlamerSource
     ?row.kind==='ranged'&&row.attack?.coldReplay:fireWallMovementSource
     ?row.originalPathAutoResumed&&row.casualtyModelCount>0:fireWallPlacementSource
     ?row.purchased&&row.actualPaidPlacement:slayerPlacementSource
     ?(spec.sourceCaseId?row.roomId===spec.sourceCaseId:row.definitionId===spec.definitionId):(row.id||row.variant)===(spec.sourceCaseId||spec.id)||row.definitionId==='card:'+spec.id+'/stukov-s-creep-any@1');
-  assert.ok(proof?.coldReplay||firebatFlamerSource&&proof?.attack?.coldReplay
+  assert.ok(proof?.coldReplay||firebatFlamerSource&&proof?.attack?.coldReplay||firebatMeleeSource&&proof?.nativeColdReplay
     ||(reaverSource||talDarimGeometrySource||directedWitness)&&proof?.readOnlyColdReplay);
   const inputs=delayedSource&&proof.kind==='drone'
     ?(droneInputs ||= await loadWave4StukovUnitInputsV3(root)):baseInputs;
@@ -176,10 +182,11 @@ for(const spec of specs) {
     await nativeSource.restoreDependencies(proof.roomId,sourceAuthority);
     const bundle=await nativeSource.store.loadReplayBundle(proof.roomId);
     const journal=bundle.privateJournal.filter(row=>row.payload.type==='accepted_transition').map(row=>row.payload.payload.receipt);
-    if(firebatFlamerSource){
+    if(firebatAttackSource){
       const declaration=journal[0]?.action?.sourceAction;
-      assert.equal(declaration?.actionType,'firebat_flamer_attack');
-      assert.equal(declaration.coverageReceiptHash,proof.queryReceiptHash);
+      assert.equal(declaration?.actionType,firebatMeleeSource?'firebat_flamer_fight':'firebat_flamer_attack');
+      if(firebatMeleeSource)assert.equal(scope.runtimeOptions.includeFirebatFlamerFight,true);
+      else assert.equal(declaration.coverageReceiptHash,proof.queryReceiptHash);
       sourceParameters=declaration.canonicalParameters;
     }
     if(reaverSummonSource){
@@ -376,7 +383,7 @@ for(const spec of specs) {
     ...(slayerSeekSource ? {sourceParameters,modelsMoved:proof.modelsMoved,distanceMilliInches:proof.distanceMilliInches} : {}),
     ...(scarabDetonationSource ? {sourceParameters,scarabAttackName} : {}),
     ...(scarabTriggerParameters ? {scarabTriggerParameters} : {}),
-    ...(slayerPlacementSource||firebatFlamerSource ? {sourceParameters} : {}),
+    ...(slayerPlacementSource||firebatAttackSource ? {sourceParameters} : {}),
     ...(fireWallWitness ? {sourceParameters} : {}),
     ...(sourceRespawnReplanParameters?{sourceRespawnReplanParameters}:{}),
     ...(fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallGeneratedSetSource||fireWallOverlapSource ? {fireWallMovingUnitId} : {}),
@@ -397,7 +404,7 @@ for(const spec of specs) {
 }
 const reply=(response,status=200)=>({status,headers:{'content-type':'application/json'},response});
 const server=await createRosterWorkspaceServerV1({root,webRoot,
-  dataDirectory:directory,lazyWorkspace:true,liveEnabled:false,port:directedWitness||fireWallWitness||firebatFlamerSource?0:5484,
+  dataDirectory:directory,lazyWorkspace:true,liveEnabled:false,port:directedWitness||fireWallWitness||firebatAttackSource?0:5484,
   productHandler:async request=>{
     const roomId=request.pathname.match(/\/rooms\/([^/]+)/)?.[1];
     const item=rooms.get(roomId);

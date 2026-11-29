@@ -1,0 +1,156 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/flamer-melee-web-Pimhvk",
+  "results": [
+    {
+      "kind": "firebat-flamer-melee",
+      "sourceRoomId": "wave4-firebat-flamer-melee-flamer-melee-arSckY",
+      "sourceStateHash": "85864cbab269c9c040a795e833845057b197b9e5e969bb9efeb2e44883b0ca36",
+      "sourcePrefixReceipts": 0,
+      "trace": [
+        {
+          "actionType": "firebat_flamer_fight",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "c1b0e093afb5ec365a4bf6825fa7fa7aff463cc7c261a933bf1ef7f82f4bc62c"
+        },
+        {
+          "actionType": "roll_melee_attack_hit_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "2e694ef99b32c09be7cd2748696644db49753f1914637970ad332d2d00c91b25"
+        },
+        {
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 3,
+          "stateHash": "0768730d313b5a25fca20a27ee39b309b0dc3ad8005221d2ff1065503ac3db0d"
+        },
+        {
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 4,
+          "stateHash": "9ab9a2f65ccde613ecc70fe2735a6db69824500124bf20322472705777a4bf9b"
+        },
+        {
+          "actionType": "fight",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 5,
+          "stateHash": "e7125e5eb93c602227f1a1ee3461154ed99f3972c0270f431d78354847b25b97"
+        },
+        {
+          "actionType": "roll_melee_attack_hit_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 6,
+          "stateHash": "d5ef641986de3af30dedef0c3c7c67bc34f0d18506b182ae13b1096a5d1820bb"
+        },
+        {
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 7,
+          "stateHash": "2426238409d51fcdddb01a70f3b58786dd1ecaf6922ea56f2e22983b722b744f"
+        },
+        {
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 8,
+          "stateHash": "33843587875c2e2826a90ee23db296120d9fc3fdb3d564a4e60eeba85f5c50fe"
+        },
+        {
+          "actionType": "roll_melee_attack_hit_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 9,
+          "stateHash": "5c3de06b6fc85c3e30f1ad16e6f34716e257c833ffb0739cd1291b36b136c025"
+        },
+        {
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 10,
+          "stateHash": "b0d4cf8fb191970cd0af7f82b101b6416c3a791b68b646cf2f9d4543cfdf072a"
+        },
+        {
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 11,
+          "stateHash": "cb574afcacda2dfa40887e42a3fb72f595072047e505b43e02178e8d631d6493"
+        },
+        {
+          "actionType": "fight",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 12,
+          "stateHash": "84961bfffd3e759cfc38aa46c2628c0f166cd2a4c73391b11b0384401874523d"
+        }
+      ],
+      "signedActions": 12,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "firebat-flamer-melee",
+          "actionType": "firebat_flamer_fight",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "closeRanksMode",
+            "primaryTargetUnitId",
+            "attackerModelId",
+            "targetModelId",
+            "allocations"
+          ],
+          "modelCount": 4,
+          "nativeIntentOnly": true
+        }
+      ],
+      "flamerModels": 1,
+      "numericModels": 1,
+      "friendlySpilloverSettled": true,
+      "weaponCompletions": 1
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "firebat-flamer-melee",
+      "actionType": "firebat_flamer_fight",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "closeRanksMode",
+        "primaryTargetUnitId",
+        "attackerModelId",
+        "targetModelId",
+        "allocations"
+      ],
+      "modelCount": 4,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 12,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

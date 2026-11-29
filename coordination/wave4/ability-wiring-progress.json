@@ -6342,7 +6342,10 @@
       "docs/development/wave4/evidence/firebat-flamer-coverage.public.json",
       "docs/development/wave4/evidence/firebat-flamer-attack.public.json",
       "docs/development/wave4/evidence/firebat-flamer-attack-web.public.json",
-      "docs/development/wave4/evidence/firebat-siege-template-coexistence.public.json"
+      "docs/development/wave4/evidence/firebat-siege-template-coexistence.public.json",
+      "docs/development/wave4/evidence/firebat-flamer-melee.public.json",
+      "docs/development/wave4/evidence/firebat-flamer-melee-close-ranks.public.json",
+      "docs/development/wave4/evidence/firebat-flamer-melee-web.public.json"
     ],
     "newCompleteAtoms": 0,
     "implementedCumulativeAtoms": 6,
@@ -6414,7 +6417,6 @@
       "nativeAndWebDamageResolved": true,
       "siegeBatchCoexistenceVerified": true,
       "remainingConsumers": [
-        "Need A Light? actual melee resolution",
         "mixed attack with active Stimpack and the complete engineering lobby"
       ],
       "evidenceRefs": [
@@ -6423,6 +6425,57 @@
         "docs/development/wave4/evidence/firebat-siege-template-coexistence.public.json"
       ],
       "fullMatchAdmission": false
+    },
+    "meleeFlamerAttack": {
+      "status": "passed_scoped_native_and_web",
+      "rootRuntimeVersion": "3.278.0",
+      "newCompleteAtoms": 0,
+      "definitionId": "unit:firebat/need-a-light-combat-phase@1",
+      "attackWeaponDefinitionId": "unit:firebat/flame-strike-combat-phase@1",
+      "actualConsumers": [
+        {
+          "file": "packages/product-composition/official-firebat-flamer-coverage-v1.mjs",
+          "exportName": "createOfficialFirebatFlamerCoverageV1",
+          "role": "native eligibility, existing per-model substitution atom and FT geometry from the settled Close Ranks positions"
+        },
+        {
+          "file": "packages/product-composition/official-firebat-melee-attack-runtime-v1.mjs",
+          "exportName": "createOfficialFirebatMeleeAttackRuntimeV1",
+          "role": "purchased upgrade declaration, numeric allocation validation and sealed batch ordering"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "createOfficialFirebatMeleeBatchActionV1",
+          "role": "native Fight hit, armour, evade, casualty and Supply resolution with one weapon completion"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "describeNativeActionFormV1",
+          "role": "mobile declaration and separate casualty choices from both seats"
+        }
+      ],
+      "engineeringGeometryMillimetres": [
+        190,
+        60
+      ],
+      "nativeSignedActions": [
+        11,
+        12
+      ],
+      "closeRanksMovementAppliedOnce": true,
+      "friendlyAndEnemyCasualtyChoicesVerified": true,
+      "remainingConsumers": [
+        "mixed attack with active Stimpack and full engineering lobby admission",
+        "Close Ranks interrupted by Fire Wall or hidden-loss reactions, and mixed Fight with attack-target reactions"
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/firebat-flamer-melee.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-melee-close-ranks.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-melee-web.public.json"
+      ],
+      "fullMatchAdmission": false,
+      "webSignedActions": 12,
+      "webBothSeatsReplayVerified": true
     }
   },
   "talDarimThresholdGate": {

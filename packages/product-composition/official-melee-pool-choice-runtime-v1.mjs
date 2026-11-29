@@ -74,6 +74,7 @@ function createPoolChoiceRuntime({ delegate, automaticHits, reactionAdapter = nu
     return action({ actionType: automaticHits && reactionAdapter ? 'prepare_automatic_hits_armour_pool' : types[automaticHits ? 'armour' : 'hit'],
       sideKey: sourceAction.sideKey, phase: sourceAction.phase,
       pieceId: sourceAction.pieceId, targetId: context.targets[0].targetUnitId,
+      ...(sourceAction.meleePlan?.firebatBatchId ? { abilityName: sourceAction.abilityName } : {}),
       attackAction: clone(sourceAction), attackActionHash: hash(sourceAction),
       ...(automaticHits && reactionAdapter ? {} : chance(context.targets[0], automaticHits ? 'armour' : 'hit')) });
   }

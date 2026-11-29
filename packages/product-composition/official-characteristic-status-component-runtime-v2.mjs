@@ -132,6 +132,7 @@ import { createOfficialZagaraPsionicLinkSourceV1, createOfficialZagaraPsionicLin
   from './official-match-lifecycle-family-adapter-v1.mjs';
 import { createOfficialRosterWeaponComponentAdapterV1 } from './official-roster-weapon-component-adapter-v1.mjs';
 import { createOfficialFirebatFlamerCoverageV1 } from './official-firebat-flamer-coverage-v1.mjs';
+import { createOfficialFirebatMeleeAttackRuntimeV1 } from './official-firebat-melee-attack-runtime-v1.mjs';
 import { createOfficialFirebatSourceBundleV1, OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS } from '../source-data/official-firebat-source-v1.mjs';
 import { createOfficialBlastTemplateCoverageRuntimeV1 } from './official-blast-template-coverage-runtime-v1.mjs';
 import { isDeepStrictEqual } from 'node:util';
@@ -218,7 +219,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   exclusiveRangedContinuation = false, includeRanged = false, includeTemplateAttacks = false, includePrecisionChoices = false,
   includePointDefenseChoices = false, includeArmourChoices = false, includeMelee = false, includeHits = false,
   includeScarabLinkedDefender = false,
-  includeFirebatFlamerCoverage = false, includeFirebatFlamerAttack = false,
+  includeFirebatFlamerCoverage = false, includeFirebatFlamerAttack = false, includeFirebatFlamerFight = false,
   includeFireWallPlacementOnly = false,
   includeFireWallMovement = false,
   includeFireWallCharge = false,
@@ -272,7 +273,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     ...(sourcePhasePolicy ? { sourcePhasePolicy } : {}) };
   const actionStatusLifecycle = spatialState ? hasOfficialActionStatusLifecyclePolicyV1(spatialState) : false;
   const source = createOfficialAbilityEffectIrCatalogueV1(args);
-  const firebatFlamerEnabled = includeFirebatFlamerCoverage || includeFirebatFlamerAttack;
+  const firebatFlamerEnabled = includeFirebatFlamerCoverage || includeFirebatFlamerAttack || includeFirebatFlamerFight;
   if (firebatFlamerEnabled && (!includeRanged || !includeMelee)) throw Error('FIREBAT_FLAMER_NATIVE_ATTACKS_REQUIRED');
   const firebatFlamerCoverage = firebatFlamerEnabled ? createOfficialFirebatFlamerCoverageV1({
     context, sourceBundle: createOfficialFirebatSourceBundleV1({
@@ -1027,6 +1028,13 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     includeDamageReceivedReaction: transfusionMelee,
     ...(includeScarabLinkedDefender && summonedActions ? { casualtyState: summonedActions.meleeCasualtyState } : {}),
   }) : null;
+  const firebatMelee = includeFirebatFlamerFight ? createOfficialFirebatMeleeAttackRuntimeV1({
+    coverage: firebatFlamerCoverage, melee,
+    validateMovement(state, action) {
+      if (action.meleePlan.closeRanksGeometry && (fireWallMovement?.inspectMotion(state, action, 'melee')
+        || hiddenLossReactions?.closeRanksParent(state))) throw Error('FIREBAT_CLOSE_RANKS_REACTION_CONTINUATION_REQUIRED');
+    },
+  }) : null;
   const meleeSidearm = spatialState ? hasOfficialMeleeSidearmPolicyV1(spatialState) : false;
   if (meleeSidearm && !melee) throw Error('CHARACTERISTIC_MELEE_SIDEARM_CONSUMER_REQUIRED');
   if (spatialState?.officialMeleeWeaponSourceBundle && !melee) throw Error('CHARACTERISTIC_MELEE_WEAPON_CONSUMER_REQUIRED');
@@ -1727,7 +1735,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   if(hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState)&&((targetReactions||rangedDeclaration)&&!hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)||overwatch&&!hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState)||(khassarAttacks.length||khassarCharge)&&!hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)))
     throw Error('BEFORE_CASUALTY_DELEGATED_ATTACK_OWNER_NOT_ADMITTED');
   if(terranChargePolicy&&(!terranChargeImpact||!hasOfficialImpactAllocationPolicyV13(spatialState)))throw Error('TERRAN_CHARGE_IMPACT_ALLOCATION_POLICY_REQUIRED');
-  const version = includeFirebatFlamerAttack ? '3.277.0' : firebatFlamerCoverage ? '3.276.0' : slayerCompoundTerrain ? '3.275.0' : slayerFormationTerrain ? '3.274.0' : includeFireWallSpecialUnitSet ? '3.273.0' : slayerTerrainDirections ? '3.272.0' : includeFireWallOverlap ? '3.271.0' : includeFireWallRespawnSet ? '3.270.0' : includeFireWallWarpGateSet || includeFireWallAnchorForm ? '3.269.0' : includeFireWallSummonSet ? '3.268.0' : includeFireWallRelocationSet ? '3.267.0' : includeFireWallCloseRanks ? '3.266.0' : includeFireWallDeployAndDisengage ? '3.265.0' : includeFireWallCharge ? '3.264.0' : slayerCertifiedDirections ? '3.263.0' : fireWallMovement ? '3.262.0' : fireWall ? '3.261.0' : slayerDirectedActions?'3.260.0':friendlySupplyLossReaction?.descriptor.seekBloodshedScope?'3.259.0':bloodshardBlink?'3.258.0':scarabDetonation?'3.257.0':shuttleBeacon?'3.256.0':proxyPylon?'3.255.0':siegeTriangulation?'3.254.0':reaverMicrofactory?'3.253.0':summonSource?.compilerScope===OFFICIAL_REAVER_SUMMON_SCOPE?'3.252.0':reaverLargeMovement?'3.251.0':terranChargePolicy?'3.250.0':terranChargeImpact?'3.249.0':sourceGrantedBurrow?'3.248.0':addedCardStatusReaction?'3.247.0':indicatorDetectionHiddenLoss?'3.246.0':wave4AddedActiveCards?'3.245.0':talDarimThresholds?'3.244.0':firebatStimpack?'3.243.0':hasOfficialConsumeBeforeCasualtyPolicyV1(spatialState)?'3.242.0':hasOfficialDirectRemovalBeforeCasualtyPolicyV1(spatialState)?'3.241.0':hasOfficialSourceOwnedArmourContextPolicyV1(spatialState)?'3.240.0':includeExternalBeaconEntryObservation?'3.239.0':hasOfficialStormPhotonBeforeCasualtyPolicyV1(spatialState)?'3.238.0':hasOfficialDelayedHitsBeforeCasualtyPolicyV1(spatialState)?'3.237.0':hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)?'3.236.0':hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)?'3.235.0':overwatch?.descriptor.runtimeVersion === '1.2.0' ? '3.234.0' : hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState) ? '3.233.0' : hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState) ? '3.232.0' : includeCorrodeRoundCleanup ? '3.231.0' : corrodeArmour ? '3.230.0' : infestationDamage ? '3.229.0' : hasOfficialExtendedBeforeCasualtyPolicyV1(spatialState) ? '3.228.0' : beforeCasualty ? '3.227.0' : plaguedMunitions ? '3.226.0' : repeatedActivationIdentity ? '3.225.0' : infantryPrecision ? '3.224.0' : stukovInfestation ? '3.223.0' : universalCarrier ? '3.222.0' : includeReleaseMoundAssaultOrder ? '3.221.0' : includeBilePhysicalPlacement && bile ? '3.220.0' : psionicRoundEnd?.scheduledEffects ? '3.219.0' : includeReleaseBileAssaultOrder ? '3.218.0' : releaseZergTargets ? '3.217.0' : includePsionicStormAssaultSameName ? '3.216.0'
+  const version = firebatMelee ? '3.278.0' : includeFirebatFlamerAttack ? '3.277.0' : firebatFlamerCoverage ? '3.276.0' : slayerCompoundTerrain ? '3.275.0' : slayerFormationTerrain ? '3.274.0' : includeFireWallSpecialUnitSet ? '3.273.0' : slayerTerrainDirections ? '3.272.0' : includeFireWallOverlap ? '3.271.0' : includeFireWallRespawnSet ? '3.270.0' : includeFireWallWarpGateSet || includeFireWallAnchorForm ? '3.269.0' : includeFireWallSummonSet ? '3.268.0' : includeFireWallRelocationSet ? '3.267.0' : includeFireWallCloseRanks ? '3.266.0' : includeFireWallDeployAndDisengage ? '3.265.0' : includeFireWallCharge ? '3.264.0' : slayerCertifiedDirections ? '3.263.0' : fireWallMovement ? '3.262.0' : fireWall ? '3.261.0' : slayerDirectedActions?'3.260.0':friendlySupplyLossReaction?.descriptor.seekBloodshedScope?'3.259.0':bloodshardBlink?'3.258.0':scarabDetonation?'3.257.0':shuttleBeacon?'3.256.0':proxyPylon?'3.255.0':siegeTriangulation?'3.254.0':reaverMicrofactory?'3.253.0':summonSource?.compilerScope===OFFICIAL_REAVER_SUMMON_SCOPE?'3.252.0':reaverLargeMovement?'3.251.0':terranChargePolicy?'3.250.0':terranChargeImpact?'3.249.0':sourceGrantedBurrow?'3.248.0':addedCardStatusReaction?'3.247.0':indicatorDetectionHiddenLoss?'3.246.0':wave4AddedActiveCards?'3.245.0':talDarimThresholds?'3.244.0':firebatStimpack?'3.243.0':hasOfficialConsumeBeforeCasualtyPolicyV1(spatialState)?'3.242.0':hasOfficialDirectRemovalBeforeCasualtyPolicyV1(spatialState)?'3.241.0':hasOfficialSourceOwnedArmourContextPolicyV1(spatialState)?'3.240.0':includeExternalBeaconEntryObservation?'3.239.0':hasOfficialStormPhotonBeforeCasualtyPolicyV1(spatialState)?'3.238.0':hasOfficialDelayedHitsBeforeCasualtyPolicyV1(spatialState)?'3.237.0':hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)?'3.236.0':hasOfficialKhassarBeforeCasualtyPolicyV1(spatialState)?'3.235.0':overwatch?.descriptor.runtimeVersion === '1.2.0' ? '3.234.0' : hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState) ? '3.233.0' : hasOfficialTemplateBeforeCasualtyPolicyV1(spatialState) ? '3.232.0' : includeCorrodeRoundCleanup ? '3.231.0' : corrodeArmour ? '3.230.0' : infestationDamage ? '3.229.0' : hasOfficialExtendedBeforeCasualtyPolicyV1(spatialState) ? '3.228.0' : beforeCasualty ? '3.227.0' : plaguedMunitions ? '3.226.0' : repeatedActivationIdentity ? '3.225.0' : infantryPrecision ? '3.224.0' : stukovInfestation ? '3.223.0' : universalCarrier ? '3.222.0' : includeReleaseMoundAssaultOrder ? '3.221.0' : includeBilePhysicalPlacement && bile ? '3.220.0' : psionicRoundEnd?.scheduledEffects ? '3.219.0' : includeReleaseBileAssaultOrder ? '3.218.0' : releaseZergTargets ? '3.217.0' : includePsionicStormAssaultSameName ? '3.216.0'
     : includePsionicStormTokenCleanup ? '3.215.0'
     : includePsionicStormNamedOverlapChoices ? '3.214.0'
     : stormCast ? '3.213.0'
@@ -1800,7 +1808,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     ...(targetReactions?.descriptor.actions || []),
     ...(spatial ? ['finish_activation'] : []), ...(ranged?.descriptor.actions || []), ...(templateAttack?.descriptor.actions || []),
     ...(precisionChoices?.descriptor.actions || []), ...(pointDefenseChoices?.descriptor.actions || []),
-    ...(melee?.descriptor.actions || []), ...(meleeChoices?.descriptor.actions || []),
+    ...(melee?.descriptor.actions || []), ...(meleeChoices?.descriptor.actions || []), ...(firebatMelee?.descriptor.actions || []),
     ...(hits?.descriptor.actions || []), ...(hitsChoices?.descriptor.actions || [])];
   const sourceBundleHash = bundle?.bundleHash || battlefieldModifierBundle?.bundleHash || reactionBundle?.bundleHash
       || meleeModifierBundle?.bundleHash || weaponBundle?.bundleHash || meleeWeaponBundle?.bundleHash
@@ -2037,6 +2045,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     ...(meleeModifierAdapter ? { meleeModifierSourceBundleHash: meleeModifierBundle.bundleHash,
       meleeModifierDefinitionIds: meleeModifierBundle.definitionIds, abilityRouterHash: router.descriptor.runtimeHash } : {}),
     ...(firebatFlamerCoverage ? { firebatFlamerCoverageRuntimeHash: firebatFlamerCoverage.descriptor.runtimeHash } : {}),
+    ...(firebatMelee ? { firebatMeleeRuntimeHash: firebatMelee.descriptor.runtimeHash } : {}),
     ...(templateCoverage ? { templateCoverageRuntimeHash: templateCoverage.descriptor.runtimeHash,
       templateDamageResolutionPending: !templateAttack } : {}),
     ...(templateAttack ? { templateAttackRuntimeHash: templateAttack.descriptor.runtimeHash,
@@ -2340,6 +2349,9 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     if (melee && state.pendingAction?.schema === OFFICIAL_SELECTED_ROSTER_MELEE_PENDING_SCHEMA) {
       return meleeEnumeration(state, fighting, 'melee');
     }
+    if (firebatMelee?.pending(state)) {
+      return { ...meleeEnumeration(state, firebatMelee.enumerateBatches(state, options), 'melee'), releasePhaseControl: 'blocked' };
+    }
     if (melee && readOfficialMeleeSidearmSequenceV1(state)) return meleeEnumeration(state, fighting, 'melee');
     if (scarabDetonation?.pending(state)?.stage === 'attack') return meleeEnumeration(state, fighting, 'melee');
     const template = templateAttack?.enumerate(state, options);
@@ -2400,6 +2412,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
           .map(row => wrapDomain(row, 'template')),
         ...(fighting?.parameterDomains || []).map(row => wrapDomain(row,
           chargeDeclaration && row.actionType === 'charge' ? 'charge_declaration' : 'melee')),
+        ...(firebatMelee?.declarations(state, options) || []).map(row => wrapDomain(row, 'firebat_flamer_fight')),
         ...(finishing?.parameterDomains || []).filter(row => row.actionType === 'finish_activation'
           || row.actionType === 'use_active_ability' && (selectedAbilityAdapter || plague && row.abilityName === 'Combat Shield'))
           .map(row => wrapDomain(row, 'activation'))],
@@ -2498,6 +2511,12 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
       action: wrapAction(state, value.action, domain.sourceRuntimeKind) };
   }
   function instantiateNative(state, domain, parameters) {
+    if (domain?.sourceRuntimeKind === 'firebat_flamer_fight') {
+      const current = enumerate(state, { sideKey: domain.sideKey }).parameterDomains.find(row => row.domainId === domain.domainId);
+      if (!firebatMelee || !isDeepStrictEqual(current, domain)) throw Error('FIREBAT_MELEE_DOMAIN_STALE');
+      const value = firebatMelee.instantiate(state, domain.sourceDomain, parameters);
+      return { canonicalParameters: value.canonicalParameters, action: wrapAction(state, value.action, 'firebat_flamer_fight') };
+    }
     if (domain?.sourceRuntimeKind === 'fire_wall_choice') {
       const choice = fireWallMovement?.choiceDomain(state, { sideKey: domain.sideKey });
       if (!choice || !isDeepStrictEqual(wrapDomain(choice, 'fire_wall_choice'), domain)) {
@@ -2876,6 +2895,10 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     }
     if (action.executorId !== runtimeId || action.executorVersion !== version
       || action.sourceActionHash !== hash(action.sourceAction)) throw Error('CHARACTERISTIC_COMPONENT_ACTION_INVALID');
+    if (action.sourceRuntimeKind === 'firebat_flamer_fight') {
+      if (!firebatMelee) throw Error('FIREBAT_MELEE_EXECUTOR_REQUIRED');
+      return firebatMelee.apply(state, action.sourceAction, options);
+    }
     if(corrodeRestoration?.pending(state)){
       if(action.sourceRuntimeKind!=='reaction')throw Error('CORRODE_RESTORATION_CHOICE_REQUIRED');
       const result=router.dispatch({operation:'apply',adapterId:reactionAdapter.descriptor.adapterId,state,

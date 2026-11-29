@@ -139,7 +139,7 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 原生工程查询 `firebat_flamer_coverage` 复用当前合法攻击的资格。在突击阶段，Supply 2 的 Fire it Up 从六个可攻击模型中选出两个，分别计算主目标及友军溅射，另外四个仍使用数值武器。在近战阶段，已购买 Need A Light? 的模型组从两个实际 Fight 贡献模型中选出一个，另一个仍使用数值武器。两个房均拒绝重复和外部模型，主目标按受影响模型计原始攻击骰和固定 Surge，溅射按单位建批且无 Surge 或射速修正。重载房间后查询回执一致，签名状态保持原修订。
 
-190 × 60 mm 轮廓只用于显式开启的工程查询。本段回执覆盖投骰前查询。远程签名结算证据见下节，近战实际结算与正式模板尺寸仍待验收。本批新增完整原子 0。[原生查询回执](evidence/firebat-flamer-coverage.public.json)
+190 × 60 mm 轮廓用于显式开启的工程房。本段回执覆盖投骰前查询，远程与近战签名结算分别见下两节。正式模板尺寸仍待核定。[原生查询回执](evidence/firebat-flamer-coverage.public.json)
 
 ## Fire it Up 签名远程攻击
 
@@ -149,4 +149,12 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 同一工程配置启用 Shock Cannon 的 BT 执行器。开启 FT 前后，Shock Cannon 的原生模板几何和投骰计划一致。9 个签名动作覆盖溅射先投 3 骰、无 Surge，主目标覆盖 6 模型按 BT+4 投 10 骰、固定 Surge 6。第一批触发 Detonation 摧毁坦克后，已声明的主目标仍完成伤亡和一次武器收尾，两房版本各有冷重放证据。[同配置 Siege 回执](evidence/firebat-siege-template-coexistence.public.json)
 
-本批用于工程房，新增完整原子 0。Need A Light? 的近战混合结算、实际使用 Stimpack 的混合攻击和工程大厅整局接线仍待验。190 × 60 mm 按已记录的工程估算使用。
+## Need A Light? 签名近战攻击
+
+工程 Root 3.278.0 在购买 Need A Light? 后从原生 Fight 取得实际出战模型。Close Ranks 的合法移动只执行一次，模板攻击模型从普通骰池扣除。普通骰、FT 主目标和逐单位溅射按已签声明独立结算。主目标按仍在场的覆盖模型计算固定 Surge，溅射无 Surge。两类目标都走原生护甲、闪避、伤亡选择和 Supply 台账，友军溅射的伤亡由友军所属席位选择。所有有效批次结束后只收尾一次 Fight。
+
+两间原生工程房分别签入 11 和 12 个动作并独立冷重放。先 Close Ranks 的用例核对最终模型坐标，同时走过受击方及友军所属席位的伤亡选择。[原地攻击](evidence/firebat-flamer-melee.public.json) · [Close Ranks 后攻击](evidence/firebat-flamer-melee-close-ranks.public.json)
+
+原地攻击的 390 px Web 房签入 12 个动作。两席各自提交所控单位的伤亡选择，分别恢复后重放到同一终态。[双席近战回执](evidence/firebat-flamer-melee-web.public.json)
+
+新增完整原子 0，累计仍为 12／18。Stimpack 混合攻击、与攻击目标反应或火墙等位移拦截的组合，以及工程大厅整局仍待验收。190 × 60 mm 仅用作工程估算。

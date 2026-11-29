@@ -1292,14 +1292,14 @@ function fightEffectContext(state, attacker, profile, targetPieceId = null) {
       ? { conditionalCriticalHitValues: characteristicAttacker.conditionalCriticalHitValues } : {}) };
 }
 function fightChancePlan(state, attacker, profile, allocations, surgeTargetUnitId,
-  criticalTargetUnitId) {
+  criticalTargetUnitId, { templateBatch, precisionCap } = {}) {
   const hitModifiers = state.officialCharacteristicStatusFamilySourceBundle
     ? projectOfficialCharacteristicStatusFamilyModifiersV1(state.officialCharacteristicStatusFamilySourceBundle,
       state, { pieceId: attacker.id, context: { weaponName: profile.weaponName, attackKind: 'close_combat' } }) : {};
   const { surge, printedCritical, critical, printedInstant, instant, instantSourceDefinitionIds }
     = fightEffectContext(state, attacker, profile, criticalTargetUnitId || null);
-  if (Boolean(surge) !== Boolean(surgeTargetUnitId)
-    || Boolean(critical) !== Boolean(criticalTargetUnitId)) {
+  if ((precisionCap === undefined && Boolean(surge) !== Boolean(surgeTargetUnitId))
+    || (precisionCap === undefined && Boolean(critical) !== Boolean(criticalTargetUnitId))) {
     fail("SELECTED_MELEE_EFFECT_TARGET_REQUIRED");
   }
   const targets = allocations.map((allocation) => {
@@ -1370,17 +1370,19 @@ function fightChancePlan(state, attacker, profile, allocations, surgeTargetUnitI
       antiEvade: Number(characteristicAttacker.antiEvade || 0),
       evadeThreshold,
       ...(fixedEvade ? { fixedEvade, evadeCharacteristicUnmodifiable: true } : {}),
-      precision: Math.max(Number(selectedAttacker.precision || 0),
+      precision: Math.min(precisionCap ?? Infinity, Math.max(Number(selectedAttacker.precision || 0),
         Number(characteristicAttacker.precision || 0),
-        Number(battlefieldAttackerForTarget.precision || 0)),
+        Number(battlefieldAttackerForTarget.precision || 0))),
       damagePerDie,
       ...(weaponDamageCap ? { weaponDamageCap, uncappedDamagePerDie } : {}),
       damageSetToApplied: characteristicAttacker.damageSetTo || null,
       pierceMatched,
       surge: surgeTargetUnitId === target.id,
+      ...(templateBatch ? { templateBatch, ...(surgeTargetUnitId === target.id
+        ? { fixedSurgeResult: templateBatch.affectedModelIds.length } : {}) } : {}),
       criticalHit: criticalTargetUnitId === target.id,
       layout: { hit: allocation.dice,
-        surge: surgeTargetUnitId === target.id ? 1 : 0,
+        surge: !templateBatch && surgeTargetUnitId === target.id ? 1 : 0,
         armour: allocation.dice,
         evade: evadeEligible ? allocation.dice : 0 } };
   });
@@ -1397,7 +1399,7 @@ function fightChancePlan(state, attacker, profile, allocations, surgeTargetUnitI
       ...(sidearmCritical || compoundScarabCritical ? { sourceProfileHash: profile.profileHash } : {}) };
     return { ...body, profileHash: hashStarcraftTmgContract(body) };
   })() : profile;
-  const criticalPlan = critical ? CRITICAL_HIT.plan({ profile: criticalProfile,
+  const criticalPlan = critical && criticalTargetUnitId ? CRITICAL_HIT.plan({ profile: criticalProfile,
     attackPoolDice: allocations.find((entry) => (
       entry.targetUnitId === criticalTargetUnitId
     )).dice,
@@ -1436,7 +1438,7 @@ function fightChancePlan(state, attacker, profile, allocations, surgeTargetUnitI
     rulesTruth: "official_selected_roster_fight_chance_plan",
     trainingTruth: false }, "fightChancePlanHash");
 }
-function instantiateFight(state, domain, parameters, catalogueV2) {
+function instantiateFight(state, domain, parameters, catalogueV2, templatePrimaryTargetId) {
   const gapInputs = canonicalOfficialGapInputsV1(state, parameters ?? {});
   const allowed = new Set(["closeRanksMode", "allocations", "surgeTargetUnitId",
     "criticalTargetUnitId", "leadingModelId", "path", "placements",
@@ -1476,6 +1478,12 @@ function instantiateFight(state, domain, parameters, catalogueV2) {
   const effectiveRateOfAttack = Math.max(0, Number(initial.profile.rateOfAttack)
     + Number(characteristic.rateOfAttackModifier || 0) + (bloodshardBonusDice ? 1 : 0));
   const attackDice = ranks.contributingModelIds.length * effectiveRateOfAttack;
+  if (templatePrimaryTargetId !== undefined) {
+    const effects = fightEffectContext(state, piece, initial.profile, templatePrimaryTargetId);
+    parameters = { ...parameters, allocations: [{ targetUnitId: templatePrimaryTargetId, dice: attackDice }],
+      surgeTargetUnitId: effects.surge ? templatePrimaryTargetId : null,
+      criticalTargetUnitId: effects.critical ? templatePrimaryTargetId : null };
+  }
   const allocations = canonicalAllocations(parameters.allocations,
     targetUnitIds, attackDice, "SELECTED_MELEE_FIGHT_ALLOCATION_INVALID");
   if (triggered && allocations.length !== 1) fail('SCARAB_DETONATION_ONE_TARGET_REQUIRED');
@@ -1538,6 +1546,79 @@ function instantiateFight(state, domain, parameters, catalogueV2) {
     canonicalParameters, action,
     rulesTruth: "official_selected_roster_fight_instantiation",
     trainingTruth: false });
+}
+
+const firebatMeleeParentKey = 'pendingOfficialFirebatMeleeAttack';
+const firebatFlameStrike = 'army_units:firebat::combat::Flame Strike';
+
+// The declaration uses the native Fight validator to establish ranks and
+// eligible opponents. Its temporary allocation is never rolled.
+export function prepareOfficialFirebatMeleeFightV1(state, domain, movement, primaryTargetUnitId) {
+  if (domain.profileKey !== firebatFlameStrike) fail('FIREBAT_FLAMER_FIGHT_REQUIRED');
+  return instantiateFight(state, domain, movement, verifyRuntimeState(state), primaryTargetUnitId).action;
+}
+
+export function readOfficialFirebatMeleeAttackV1(state) {
+  const parent = state[firebatMeleeParentKey];
+  if (!parent) return null;
+  if (parent.parentHash !== hashStarcraftTmgContract(without(parent, ['parentHash']))
+    || parent.round !== Number(state.round) || state.phase !== 'combat'
+    || parent.action.meleePlan.profileKey !== firebatFlameStrike || !parent.pendingBatches?.length) {
+    fail('FIREBAT_MELEE_PARENT_INVALID');
+  }
+  return parent;
+}
+
+export function stageOfficialFirebatMeleeAttackV1(state, action, batches) {
+  verifyMeleeAction(state, action);
+  if (readOfficialFirebatMeleeAttackV1(state) || action.meleePlan.profileKey !== firebatFlameStrike || !batches.length) {
+    fail('FIREBAT_FLAMER_FIGHT_REQUIRED');
+  }
+  const events = [];
+  const next = action.meleePlan.closeRanksGeometry
+    ? applyCloseRanksGeometry(state, action.pieceId, action.meleePlan.closeRanksGeometry, events) : clone(state);
+  next[firebatMeleeParentKey] = seal({ round: Number(state.round), action: clone(action),
+    pendingBatches: clone(batches), precisionRemaining: action.meleePlan.fightChancePlan.activePrecisionValue }, 'parentHash');
+  return { state: next, events };
+}
+
+function remainingFirebatBatch(state, batch) {
+  if (batch.template) {
+    const piece = state.pieces.find(row => row.id === batch.template.unitId);
+    const remaining = activeModels(piece).filter(row => batch.template.affectedModelIds.includes(row.id));
+    return remaining.length ? { ...batch, template: { ...batch.template, affectedModelIds: remaining.map(row => row.id).sort() } } : null;
+  }
+  const allocations = batch.allocations.filter(row => activePiece(state.pieces.find(piece => piece.id === row.targetUnitId)));
+  return allocations.length ? { ...batch, allocations } : null;
+}
+
+export function createOfficialFirebatMeleeBatchActionV1(state, batchId) {
+  const parent = readOfficialFirebatMeleeAttackV1(state);
+  const batch = parent?.pendingBatches.find(row => row.id === batchId);
+  if (!batch || state.activeSideKey !== parent.action.sideKey) fail('FIREBAT_MELEE_BATCH_UNAVAILABLE');
+  const action = parent.action;
+  const profile = getOfficialAttackProfileV2(state.officialAttackProfileCatalogueV2, firebatFlameStrike);
+  if (profile.profileHash !== action.meleePlan.sourceProfileHash) fail('FIREBAT_MELEE_PROFILE_STALE');
+  const actor = state.pieces.find(row => row.id === action.pieceId);
+  const template = batch.template;
+  const allocations = template ? [{ targetUnitId: template.unitId,
+    dice: Math.max(0, template.affectedModelIds.length + (template.mainTarget
+      ? action.meleePlan.effectiveRateOfAttack - action.meleePlan.printedRateOfAttack : 0)) }] : batch.allocations;
+  const targets = allocations.map(row => row.targetUnitId);
+  const surgeTargetUnitId = template ? template.mainTarget && template.unitId
+    : targets.includes(batch.surgeTargetUnitId) ? batch.surgeTargetUnitId : null;
+  const effects = fightEffectContext(state, actor, profile, targets[0]);
+  const criticalTargetUnitId = effects.critical
+    ? template ? targets[0] : targets.includes(batch.criticalTargetUnitId) ? batch.criticalTargetUnitId : null : null;
+  const fightChance = fightChancePlan(state, actor, profile, allocations, surgeTargetUnitId || null,
+    criticalTargetUnitId, { templateBatch: template, precisionCap: parent.precisionRemaining });
+  const meleePlan = seal({ ...without(action.meleePlan, ['fightPlanHash']),
+    closeRanksMode: 'decline', closeRanksGeometry: null, allocations,
+    attackDice: allocations.reduce((count, row) => count + row.dice, 0),
+    contributingModelIds: template ? [batch.attackerModelId] : batch.contributingModelIds,
+    fightChancePlan: fightChance, firebatBatchId: batchId, firebatParentHash: parent.parentHash }, 'fightPlanHash');
+  return freezeDeep({ ...action, meleePlan, chance: clone(fightChance.chance),
+    abilityName: 'Need A Light? · ' + (template ? 'FT → ' + template.unitId : 'Numeric dice') });
 }
 
 export function enumerateOfficialSelectedRosterMeleeActionsV1(state, options = {}) {
@@ -1778,7 +1859,7 @@ function resolvePools(state, action, plan, options, kind, preparedGraph = null, 
       const matched = surge.parameters.targetTags.some((tag) => (
         targetProfile.combatTags.includes(tag)
       ));
-      surgeResult = matched ? surgeValue(surge.parameters.diceExpression,
+      surgeResult = matched ? targetPlan.fixedSurgeResult ?? surgeValue(surge.parameters.diceExpression,
         surgeRolls[0]) : 0;
       bypassedArmourDice += Math.min(hits - bypassedArmourDice, surgeResult);
     }
@@ -1852,7 +1933,7 @@ function resolvePools(state, action, plan, options, kind, preparedGraph = null, 
     const casualtyDomain = createOfficialCurrentProductCasualtyDomainV1({
       state,targetPiece: target, targetProfile, incomingDamage: totalDamage,
       nonLethalStandardDamagePolicy: state.officialNonLethalStandardDamagePolicy,
-      visibleModelIds: activeModels(target).map((model) => model.id),
+      visibleModelIds: targetPlan.templateBatch?.affectedModelIds ?? activeModels(target).map((model) => model.id),
       engagementGraph: graph, attackResolutionHash: resolution.resolutionHash,
       rulesRuntimeHash: state.officialMissionRuntimeDescriptor.runtimeHash });
     rows.push({ target, targetProfile, resolution, casualtyDomain });
@@ -1939,7 +2020,8 @@ function openMeleeCasualtyChoice(baseState, action, resolved, options, kind) {
   const body = {
     schema: OFFICIAL_SELECTED_ROSTER_MELEE_PENDING_SCHEMA,
     stage: "defender_casualty_selection", round: Number(state.round), phase: state.phase,
-    attackerSideKey: action.sideKey, defenderSideKey: otherSide(action.sideKey),
+    attackerSideKey: action.sideKey, defenderSideKey: action.meleePlan?.firebatBatchId
+      ? missing[0].target.sideKey : otherSide(action.sideKey),
     attackerPieceId: action.pieceId, attackAction: clone(action),
     attackActionHash: hashStarcraftTmgContract(action), kind,
     originalPendingAction: clone(state.pendingAction || null),
@@ -2301,6 +2383,7 @@ function resumeMeleeDamageReaction(stateInput, options) {
   const resolved = clone(saved.resolvedPools);
   const row = resolved.rows[saved.targetIndex];
   const target = state.pieces.find(piece => piece.id === row.target.id);
+  const targetPlan = action.meleePlan?.fightChancePlan?.targets.find(plan => plan.targetUnitId === target.id);
   const damagePool = resolveOfficialTotalDamagePoolReductionV1({
     priorDamageMarker: Number(target.damageMarker || 0),
     incomingDamage: row.resolution.totalDamage,
@@ -2315,7 +2398,7 @@ function resumeMeleeDamageReaction(stateInput, options) {
     state,targetPiece: target, targetProfile: row.targetProfile,
     incomingDamage: row.resolution.totalDamage, damagePoolReduction: damagePool,
     nonLethalStandardDamagePolicy: state.officialNonLethalStandardDamagePolicy,
-    visibleModelIds: activeModels(target).map(model => model.id),
+    visibleModelIds: targetPlan?.templateBatch?.affectedModelIds ?? activeModels(target).map(model => model.id),
     engagementGraph: deriveOfficialEngagementGraphV2(state),
     attackResolutionHash: row.resolution.resolutionHash,
     rulesRuntimeHash: state.officialMissionRuntimeDescriptor.runtimeHash,
@@ -2358,6 +2441,7 @@ function settleDamageAction(stateInput, baseState, action, options, kind, resolv
   }
   const state = clone(baseState);
   const events = [];
+  const firebatBatchId = action.meleePlan?.firebatBatchId;
   for (const [index,row] of resolved.rows.entries()) {
     const casualty = resumedCasualties?.[index]||selectionFor(row, options);
     const target = state.pieces.find((entry) => entry.id === row.target.id);
@@ -2374,14 +2458,33 @@ function settleDamageAction(stateInput, baseState, action, options, kind, resolv
       currentSupplyBefore: beforeSupply,
       currentSupplyAfter: Number(target.currentSupply),
       targetDestroyed: casualty.targetDestroyed,
+      ...(firebatBatchId ? { firebatBatchId,
+        templateBatch: plan.targets.find(targetPlan => targetPlan.targetUnitId === target.id)?.templateBatch ?? null } : {}),
       enemyReactionAllowed: kind === "fight"
         ? plan.enemyReactionDeclarationAllowed : true,
       trainingTruth: false });
   }
   const piece = state.pieces.find((entry) => entry.id === action.pieceId);
+  let firebatContinuing = false;
+  if (firebatBatchId) {
+    const parent = readOfficialFirebatMeleeAttackV1(state);
+    if (parent?.parentHash !== action.meleePlan.firebatParentHash) fail('FIREBAT_MELEE_PARENT_STALE');
+    const pendingBatches = parent.pendingBatches.filter(batch => batch.id !== firebatBatchId)
+      .map(batch => remainingFirebatBatch(state, batch)).filter(Boolean);
+    const used = resolved.rows.reduce((count, row) => count + row.resolution.convertedFailedHitDieIndices.length, 0);
+    firebatContinuing = pendingBatches.length > 0;
+    if (firebatContinuing) {
+      state[firebatMeleeParentKey] = seal({ ...without(parent, ['parentHash']), pendingBatches,
+        precisionRemaining: parent.precisionRemaining - used }, 'parentHash');
+      state.activeSideKey = action.sideKey;
+    } else {
+      delete state[firebatMeleeParentKey];
+      events.push({ type: 'firebat_melee_weapon_completed', pieceId: action.pieceId, weaponName: action.weaponName });
+    }
+  }
   const sidearmBatch = kind === 'fight' && isOfficialMeleeSidearmCarrierV1(state, piece);
   const detonation = kind === 'fight' && action.meleePlan.scarabDetonation;
-  if (kind === "fight") {
+  if (kind === "fight" && !firebatContinuing) {
     if (!sidearmBatch && !detonation) piece.activatedPhases = { movement: false, assault: false, combat: false,
       ...(piece.activatedPhases || {}), combat: true };
     consumeOfficialSelectedRosterFirstWeaponModifierV1(state, piece.id, action.weaponName);
@@ -2400,7 +2503,7 @@ function settleDamageAction(stateInput, baseState, action, options, kind, resolv
           pieceId: piece.id, consumedEffects: consumed, trainingTruth: false });
       }
     }
-  } else {
+  } else if (kind !== 'fight') {
     delete state.pendingAction;
   }
   const recorded = recordOfficialSupplyLossesV1({ stateBefore: stateInput,
@@ -2446,7 +2549,7 @@ function settleDamageAction(stateInput, baseState, action, options, kind, resolv
     events.push({ type: 'scarab_detonation_source_removed', pieceId: piece.id, definitionId: detonation.definitionId,
       triggerHash: detonation.triggerHash, attackResolutionHashes: resolved.rows.map(row => row.resolution.resolutionHash),
       resumeSideKey: state.activeSideKey, opponentKillAttribution: false, trainingTruth: false });
-  } else if (!continuingSidearm&&!reactionImpact) {
+  } else if (!continuingSidearm&&!reactionImpact&&!firebatContinuing) {
     if (!activePiece(piece)||!openOfficialSelectedRosterAfterActionWindowV1(
       state, action.sideKey, piece.id, activationPhase)) {
       if(!activePiece(piece)&&state.selectedRosterActivationWindow?.pieceId===piece.id)delete state.selectedRosterActivationWindow;
@@ -2475,6 +2578,12 @@ function verifyMeleeAction(stateInput, actionInput) {
     || actionInput.executorId !== OFFICIAL_SELECTED_ROSTER_MELEE_ACTION_RUNTIME_ID
     || actionInput.executorVersion !== OFFICIAL_SELECTED_ROSTER_MELEE_ACTION_RUNTIME_VERSION) {
     fail("SELECTED_MELEE_ACTION_INVALID");
+  }
+  if (actionInput.meleePlan?.firebatBatchId) {
+    if (!isDeepStrictEqual(createOfficialFirebatMeleeBatchActionV1(stateInput, actionInput.meleePlan.firebatBatchId), actionInput)) {
+      fail('FIREBAT_MELEE_BATCH_STALE');
+    }
+    return;
   }
   const domain = enumerateOfficialSelectedRosterMeleeActionsV1(stateInput, {
     sideKey: actionInput.sideKey, includeDisabled: true,

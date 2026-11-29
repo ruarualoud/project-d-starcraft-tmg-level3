@@ -29,8 +29,10 @@ const isFireWallMovementProposal=(item,choice)=>isFireWallMotionEntry(item,choic
   ||isFireWallCloseRanks(item)&&choice.actionType==='fight'||isFireWallSet(item)&&choice.definitionId===item.placementDefinitionId;
 const isFireWallProducerDomain=(item,choice)=>isFireWallMovementProposal(item,choice)&&choice.pieceId===item.fireWallMovingUnitId
   &&(!isFireWallCloseRanks(item)||choice.profileKey===item.fireWallFightProfileKey);
+const firebatDeclarationType=item=>item.flow==='firebat-flamer-melee'?'firebat_flamer_fight'
+  :item.flow==='firebat-flamer'?'firebat_flamer_attack':null;
 const scopedWitnessRooms=service.rooms.length>0&&service.rooms.every(item=>
-  isFireWallMotion(item)||isFireWallCloseRanks(item)||isFireWallSet(item)||['slayer-seek','slayer-placement','scarab-proximity','scarab-explosive-charge','firebat-flamer','fire-wall-placement','fire-wall-movement','fire-wall-charge'].includes(item.flow));
+  isFireWallMotion(item)||isFireWallCloseRanks(item)||isFireWallSet(item)||['slayer-seek','slayer-placement','scarab-proximity','scarab-explosive-charge','firebat-flamer','firebat-flamer-melee','fire-wall-placement','fire-wall-movement','fire-wall-charge'].includes(item.flow));
 if(scopedWitnessRooms)assert.match(service.origin,/^http:\/\/127\.0\.0\.1:\d+$/u);
 else assert.equal(service.origin,'http://127.0.0.1:5484');
 assert.equal(service.liveEnabled,false);
@@ -110,7 +112,7 @@ async function operate(page,item,choice,parameterized) {
     await card.getByRole('button',{name:'设置行动',exact:true}).click();
     const form=page.getByTestId('native-action-form');
     const parameterSchema=choice.sourceDomain?.parameterSchema||choice.parameterSchema;
-    if(item.flow==='firebat-flamer'&&choice.actionType==='firebat_flamer_attack'){
+    if(choice.actionType===firebatDeclarationType(item)){
       const fields=await fillWave4NativeFormUiV1(form,choice,item.sourceParameters,before.envelope.state);
       const size=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));
       assert.ok(size.scrollWidth<=size.clientWidth+1,'FIREBAT_FLAMER_FORM_HORIZONTAL_OVERFLOW');
@@ -353,8 +355,8 @@ try {
         await pages[owner].getByText(/LegalSpace hash:\s*[a-f0-9]{64}/).waitFor({timeout:15000});
       }
       const readOnlyScopedReentry=reenterCompleted&&scopedWitnessRooms;
-      let primaryUsed=readOnlyScopedReentry||trace.some(t=>t.definitionId===item.definitionId
-        ||item.flow==='firebat-flamer'&&t.actionType==='firebat_flamer_attack'
+      let primaryUsed=readOnlyScopedReentry||trace.some(t=>item.definitionId&&t.definitionId===item.definitionId
+        ||t.actionType===firebatDeclarationType(item)
         ||isFireWallMovementProposal(item,t)
         ||item.flow==='fire-wall-charge'&&t.actionType==='resolve_charge'
         ||item.flow==='fire-wall-movement'&&t.actionType==='choose_automatic_hits_casualties'),
@@ -371,6 +373,7 @@ try {
           &&!state.pendingCurrentProductRangedSequence&&!state.pendingAction&&!state.pendingOfficialSummonedAction
           &&!state.pendingOfficialScarabDetonation&&!state.pendingOfficialFireWallMovement
           &&(!isFireWallCloseRanks(item)||!state.pendingOfficialMeleePoolChoice)
+          &&!state.pendingOfficialFirebatMeleeAttack
           &&(item.flow!=='scarab-timed-life'||state.round===2&&state.phase==='movement')
           &&(!['added-card','added-status-reaction','terran-charge','reaver-summon','detonation-khassar','detonation-declaration','detonation-target','detonation-delayed','detonation-storm-photon','detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)&&!item.declarationDefinitionId||!state.selectedRosterActivationWindow))break;
         const owner=state.activeSideKey||(item.flow==='scarab-timed-life'&&state.currentProductMatchLifecycle?.step==='determine_initiative'
@@ -452,8 +455,8 @@ try {
         else if((item.kind==='ocular-use'||item.flow==='coexisting-ocular')&&!shotUsed)choice=menu.parameterDomains.find(row=>row.weaponName==='Firefly Missiles');
         else if(item.flow==='tal-darim-overwatch'&&!shotUsed)choice=menu.parameterDomains.find(row=>row.weaponName==='Overcharged Pylon');
         else if((item.kind==='growing-restoration-exception'||item.flow==='carrier-restoration'||item.flow==='trooper-restoration')&&!restorationUsed)choice=menu.parameterDomains.find(row=>row.definitionId==='unit:medic/restoration-any-phase@1'||item.flow==='carrier-restoration'&&row.effectKind==='infestation_transfer');
-        if(item.flow==='firebat-flamer'&&!primaryUsed){
-          choice=menu.parameterDomains.find(row=>row.actionType==='firebat_flamer_attack');
+        if(firebatDeclarationType(item)&&!primaryUsed){
+          choice=menu.parameterDomains.find(row=>row.actionType===firebatDeclarationType(item));
           assert.ok(choice,'WEB_FIREBAT_FLAMER_DECLARATION_REQUIRED');
         }
         if(!choice&&state.pendingCurrentProductRangedSequence){
@@ -500,8 +503,8 @@ try {
           }
         }
         if(choice.actionType==='disengage')producerUsed=true;
-        if(accepted.definitionId===item.definitionId||isScarabDetonationFight(item,choice)||item.flow==='tal-darim-warp-conduit'&&choice.actionType==='deploy'
-          ||item.flow==='firebat-flamer'&&choice.actionType==='firebat_flamer_attack'
+        if(item.definitionId&&accepted.definitionId===item.definitionId||isScarabDetonationFight(item,choice)||item.flow==='tal-darim-warp-conduit'&&choice.actionType==='deploy'
+          ||choice.actionType===firebatDeclarationType(item)
           ||isFireWallMovementProposal(item,choice)
           ||item.flow==='fire-wall-charge'&&choice.actionType==='resolve_charge'
           ||item.flow==='fire-wall-movement'&&choice.actionType==='choose_automatic_hits_casualties'
@@ -730,6 +733,19 @@ try {
         assert.ok(batches.some(row=>row.casualtyModelIds.length||row.postDamageMarker>0));
         assert.equal(events.filter(event=>event.type==='ranged_weapon_completed').length,1);
         assert.ok(!state.pendingOfficialBlastTemplateAttack&&state.pieces.find(row=>row.id==='firebat').activatedPhases.assault);
+      }else if(item.flow==='firebat-flamer-melee'){
+        const state=final.envelope.state,events=await signedEvents(item);
+        const declaration=events.find(event=>event.type==='firebat_flamer_fight_declared');
+        const attacks=events.filter(event=>event.type==='close_combat_attack');
+        assert.equal(declaration.templateModelId,item.sourceParameters.attackerModelId);
+        assert.equal(declaration.numericModelIds.length,1);
+        assert.equal(attacks.length,3);
+        assert.ok(attacks.some(row=>!row.templateBatch&&row.stages.hitRolls.length===2));
+        assert.ok(attacks.some(row=>row.templateBatch?.mainTarget&&row.stages.surgeRolls.length===0));
+        assert.ok(attacks.some(row=>row.targetId==='ally'&&row.templateBatch?.mainTarget===false&&row.stages.surgeResult===0));
+        assert.ok(attacks.some(row=>row.casualtyModelIds.length||row.postDamageMarker>0));
+        assert.equal(events.filter(event=>event.type==='firebat_melee_weapon_completed').length,1);
+        assert.ok(!state.pendingOfficialFirebatMeleeAttack&&state.pieces.find(row=>row.id==='firebat').activatedPhases.combat);
       }else if(isScarabFlow(item)){
         const state=final.envelope.state,events=await signedEvents(item);
         const attacks=events.filter(event=>event.type==='close_combat_attack');
@@ -1032,6 +1048,8 @@ try {
             ({modelId,elevation,supportTerrainIds}))}:{}),
         ...(item.flow==='firebat-flamer'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           flamerModels:2,numericModels:4,friendlySpilloverSettled:true,weaponCompletions:1}:{}),
+        ...(item.flow==='firebat-flamer-melee'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
+          flamerModels:1,numericModels:1,friendlySpilloverSettled:true,weaponCompletions:1}:{}),
         ...(item.flow==='fire-wall-placement'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           paidPlacementVerified:true,fireWallRenderedBothSeats:true,contourAuthority:'engineering_ellipse_from_product_photo'}:{}),
         ...(item.flow==='fire-wall-movement'?{defenderCasualtyFormVerified:true,movementResumedAfterDamage:true,
