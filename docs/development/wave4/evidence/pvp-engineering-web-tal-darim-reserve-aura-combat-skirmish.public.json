@@ -1,0 +1,78 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_combat_v1",
+  "status": "verified_signed_combat_checkpoint",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/tal-darim-v17-skirmish-VDdp0k",
+  "abilityScope": "scoped_native_abilities_v17",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "roomId": "product-wave4-pvp-c66d2b1a-1320-48b3-ad4c-22c2069768e1",
+      "checkpointRevision": 5,
+      "openingStateHash": "e290f788eef5ba3b8df510f94a01e9a9439796eee7bc4fa046a4261f057c9026",
+      "revision": 39,
+      "stateHash": "95698b5bd878a65a899bbb2bcac505cf0b36e33303cc91803138dea4ac717df0",
+      "round": 2,
+      "phase": "assault",
+      "scores": {
+        "player1": 0,
+        "player2": 0
+      },
+      "terminal": false,
+      "signedActions": 34,
+      "actualAttacks": [
+        {
+          "revision": 16,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 31,
+          "type": "spawn_round_ability_lock_bound",
+          "definitionId": "card:tal_darim/proxy-pylon-any@1",
+          "pieceId": "special:2:tal_darim_pylon:1"
+        }
+      ],
+      "firebatActions": [
+        {
+          "revision": 7,
+          "type": "stimpack_resolved",
+          "pieceId": "player2-unit-1"
+        },
+        {
+          "revision": 34,
+          "type": "stimpack_resolved",
+          "pieceId": "player2-unit-1"
+        }
+      ],
+      "firebatSettlements": {
+        "completed": []
+      },
+      "fireWallActions": [
+        {
+          "revision": 6,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:1:player2-unit-1"
+        },
+        {
+          "revision": 33,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:2:player2-unit-1"
+        }
+      ],
+      "siegeSettlements": {
+        "completed": []
+      },
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

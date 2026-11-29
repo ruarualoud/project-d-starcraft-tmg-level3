@@ -63,3 +63,5 @@ v17 标准原房签入 Slayer、Stukov 和工程炮塔。桌面与 390 px 手机
 满额原房完成六个开局签名。桌面 Tal’darim 部署双模型 Slayer，390 px 的 Stukov 席部署 Stukov 并设置工程炮塔。双方重进并与原生重放对上第 6 签的哈希。军表矿物和气体审核与零签发布回执一致。[满额原房开局](evidence/pvp-engineering-web-tal-darim-full-budget-standard.public.json)
 
 双方各 2000 分的原房已实签第一轮交火。第 16 签 Slayer 用 Particle Disruptors 攻击进口 Siege Tank。第 18 签完成 Stukov 的 Bio Kill Switch。第 21 签 Siege Tank 的 Twin Cannon 移除一名 Slayer。该检查点验证普通炮击的实际伤亡，盖板仍在原房后续验收。[实战检查点](evidence/pvp-engineering-web-tal-darim-full-budget-combat-standard.public.json)
+
+v17 500 分双席原房第 16 签完成 Perdition Flamethrower 普通射击。第二轮第 31 签，Tal’darim 席耗竭源卡完成 Proxy Pylon 设置，出场轮能力锁随同一签名记录。Firebat 在第 6、33 签两次放置火墙。该房继续到第 39 签的 Assault。Warp Conduit 与 Overwatch 的完整后继另见同配置原生专项。[500 分双席实战](evidence/pvp-engineering-web-tal-darim-reserve-aura-combat-skirmish.public.json)

@@ -1029,6 +1029,19 @@
           },
           "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-combat-standard.public.json",
           "fullMatchAdmission": false
+        },
+        "reserveAuraSkirmishCombat": {
+          "abilityScope": "scoped_native_abilities_v17",
+          "roomId": "product-wave4-pvp-c66d2b1a-1320-48b3-ad4c-22c2069768e1",
+          "revision": 39,
+          "proxyPylonRevision": 31,
+          "attackRevision": 16,
+          "fireWallRevisions": [
+            6,
+            33
+          ],
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-combat-skirmish.public.json",
+          "fullMatchAdmission": false
         }
       }
     }
