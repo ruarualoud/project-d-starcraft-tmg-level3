@@ -4,9 +4,9 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-29T04:52:39.349Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-29T05:07:44.435Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-v7 Slayer 两条 PLACE 入口、受限队形与双模型高台 Blink 已验双席，Seek 验到两墙绕行。v7 两规模推进至第三轮，500 分已签标记后远程攻击，2000 分已签 Solarite Scarab 召唤。v6 两规模分别冷重放五轮终局。
+v7 双模型落点、两墙 Seek 和高台 Blink 已验双席。新 Web 包通过两种 Scarab 触发共 9 签。v7 主局已签标记后攻击与 Solarite 引爆移除，v6 两规模已冷重放五轮终局。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 

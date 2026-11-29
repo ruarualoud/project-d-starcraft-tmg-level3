@@ -4602,7 +4602,9 @@
         "docs/development/wave4/evidence/scarab-trigger-pair-linked-web.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-terrain-match.public.json",
         "docs/development/wave4/evidence/scarab-trigger-pair-formation-web.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-standard.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-standard.public.json",
+        "docs/development/wave4/evidence/scarab-trigger-pair-relocation-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-combat.public.json"
       ],
       "fullMatchAdmission": false
     }

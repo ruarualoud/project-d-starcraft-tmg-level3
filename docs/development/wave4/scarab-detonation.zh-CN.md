@@ -19,3 +19,5 @@ Phasing Scarab 的 Web 专项房从敌方 Ground 单位在 1.8 英寸结束激�
 两间新版 Web 专项房各实签 3 个动作。Solarite 房从成功冲锋与联动激活的签名前缀进入，Phasing 房从敌方结束激活进入。两种武器实际完成攻击，随后移除自身。两席分别恢复，独立请求重放并核对最终哈希。[两种触发的新版双席回执](evidence/scarab-trigger-pair-linked-web.public.json)
 
 新建两间 Web 专项房并把起点提前到触发前。Solarite 房从冲锋声明后的签名状态起步，390 px 席位确认成功落点，再结算 Solarite Blast 并移除攻击者，新增 4 签。Phasing 房从敌军仍在激活的状态起步，390 px 敌方席位确认结束激活，继而触发 Phase Blast、攻击结算与自身移除，新增 5 签。两房均核对触发、攻击、移除的签名顺序和双方重放，新增完整原子 0。[Web 触发到移除回执](evidence/scarab-trigger-pair-formation-web.public.json)
+
+用包含高台重定位表单修复的本地 Web 包复验两条触发。两间新 Web 专项由手机席实际确认冲锋落点或结束敌方激活，分别新增 4／5 签。攻击分别为 Solarite Blast 与 Phase Blast，均先签结算再移除 Scarab。桌面与手机两席恢复并重放相同状态。v7 的 2000 分主局另在第三轮第 68 签由防守席确认伤亡，完成 Solarite Blast 与攻击者移除。[新 Web 包两种触发](evidence/scarab-trigger-pair-relocation-web.public.json) · [v7 主局战斗回执](evidence/pvp-engineering-web-compound-terrain-combat.public.json)
