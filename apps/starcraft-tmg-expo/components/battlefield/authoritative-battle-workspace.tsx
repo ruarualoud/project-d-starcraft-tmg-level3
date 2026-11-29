@@ -645,6 +645,10 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     return `${sideKey === "player1" ? "P1" : "P2"} ${actionText(budget.mineralSpent)} Minerals / ${actionText(budget.vespeneSpent)} Vespene`;
   };
   const viewer = projection.viewer || {};
+  const ownReserveModelIds = new Map<string, string[]>(roomPieces.flatMap((piece: any) =>
+    piece.sideKey === viewer.seatKey && piece.isInReserves === true && Array.isArray(piece.models)
+      ? [[piece.id, piece.models.filter((model: any) => !model.isDestroyed).map((model: any) => model.id)] as [string, string[]]]
+      : []));
   const publicPaymentCards = Object.values(productState.publicRosterDisclosureBySide || {})
     .flatMap((roster: any) => Array.isArray(roster?.publicCards) ? roster.publicCards : []);
   const ownPaymentCards = productState.cardResources?.[viewer.seatKey];
@@ -1764,6 +1768,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                       onPress={() => { setNativeDomainId(domain.domainId); setSelectedDomainId(null); setDraft(null); }} />
                     {nativeDomainId === domain.domainId && <NativeActionForm key={domain.domainId}
                       domain={domain.raw}
+                      reserveModelIds={domain.pieceId ? ownReserveModelIds.get(domain.pieceId) : undefined}
                       modelIds={scene.models.filter(model => model.pieceId === domain.pieceId && model.kind === "model").map(model => model.id)}
                       tokenIds={scene.tokens.flatMap(token => token.sourceTokenId ? [token.sourceTokenId] : [])}
                       names={Object.fromEntries([...scene.models.flatMap(model =>

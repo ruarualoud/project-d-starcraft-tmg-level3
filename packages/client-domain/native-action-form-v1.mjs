@@ -4,7 +4,8 @@ import { describeOfficialSelectedRosterFightParameterFieldsV1,describeOfficialSe
 import { describeOfficialSelectedRosterChargeParameterFieldsV1, describeOfficialChargeResolutionFieldsV1 } from '../product-composition/official-selected-roster-charge-parameter-contract-v1.mjs';
 import { describeOfficialRelocationParameterFieldsV1 } from '../product-composition/official-relocation-parameter-contract-v1.mjs';
 import { describeOfficialSelectedRosterSpatialParameterFieldsV1 } from '../product-composition/official-selected-roster-spatial-parameter-contract-v1.mjs';
-import { describeOfficialSummonedMoveParameterFieldsV1,describeOfficialSummonPlacementParameterFieldsV1 } from '../product-composition/official-summon-placement-parameter-contract-v1.mjs';
+import { describeOfficialReserveBeaconPlacementParameterFieldsV1, describeOfficialSummonedMoveParameterFieldsV1,
+  describeOfficialSummonPlacementParameterFieldsV1 } from '../product-composition/official-summon-placement-parameter-contract-v1.mjs';
 
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
 const point = { type: 'object', required: ['xMilliInches', 'yMilliInches'], properties: {
@@ -28,11 +29,12 @@ function normalize(field) {
   return ['integer', 'number', 'boolean', 'string'].includes(field.type) ? field : null;
 }
 
-/** @param {any} outer @param {{modelIds?: string[], tokenIds?: string[]}} [options] */
-export function describeNativeActionFormV1(outer, {modelIds = [], tokenIds = []} = {}) {
+/** @param {any} outer @param {{modelIds?: string[], tokenIds?: string[], reserveModelIds?: string[]}} [options] */
+export function describeNativeActionFormV1(outer, {modelIds = [], tokenIds = [], reserveModelIds = []} = {}) {
   const domain = outer?.constraints?.delegateDomain || outer || {};
   const schema = domain.parameterSchema || {};
   const resolution = describeOfficialChargeResolutionFieldsV1(domain, {modelIds});
+  const reservePlacement = describeOfficialReserveBeaconPlacementParameterFieldsV1(domain, reserveModelIds);
   const fields = {
     ...(schema.properties || Object.fromEntries(Object.entries(schema)
       .filter(([, value]) => object(value) && (value.type || value.enum || Object.hasOwn(value, 'const'))))),
@@ -42,6 +44,7 @@ export function describeNativeActionFormV1(outer, {modelIds = [], tokenIds = []}
     ...describeOfficialRelocationParameterFieldsV1(domain),
     ...describeOfficialSelectedRosterSpatialParameterFieldsV1(domain),
     ...describeOfficialSummonPlacementParameterFieldsV1(domain),
+    ...reservePlacement,
     ...describeOfficialSummonedMoveParameterFieldsV1(domain),
     ...resolution,
   };
@@ -70,7 +73,7 @@ export function describeNativeActionFormV1(outer, {modelIds = [], tokenIds = []}
   }
   return {
     domainId: outer?.domainId, required, fields: normalized, conditional, chargeFieldOutcomes,
-    disengageRemoval,
+    disengageRemoval, reserveBeaconPlacement: Boolean(reservePlacement.placementPlan),
     casualtyOptions: Array.isArray(domain.constraints?.legalSelections)
       ? domain.constraints.legalSelections.map(row => ({selectionHash: row.selectionHash,
         casualtyModelIds: [...row.casualtyModelIds], remainingModelIds: [...row.remainingModelIds]})) : [],

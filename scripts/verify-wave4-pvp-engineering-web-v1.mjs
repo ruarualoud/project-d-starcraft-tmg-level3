@@ -11,6 +11,7 @@ import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILIT
   hasWave4FireWallScope,hasWave4StukovCombatScope,hasWave4InfestedTurretScope,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {wave4AbilityIntent,wave4ReaverMatchIntent,wave4SourceDomain as sourceDomain} from './support/wave4-pvp-ability-witness-v1.mjs';
+import {fillWave4NativeFormUiV1} from './support/wave4-native-form-ui-v1.mjs';
 import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 import {verifyWave4SiegeSettlements} from './support/wave4-siege-settlement-witness-v1.mjs';
 import {allowsOfficialTemplateAdaptiveBatchOrderV13} from '../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
@@ -197,13 +198,14 @@ async function signedTransitions(roomId){
     return replay.privateJournal.filter(row=>row.payload.type==='accepted_transition').map(row=>row.payload.payload.receipt);
   }finally{await store.close();}
 }
-async function applyThroughMenu(page,roomId,domain,deploy){
+async function applyThroughMenu(page,roomId,domain,{deploy,nativeParameters}={}){
   const before=await current(roomId);
   await page.getByRole('button',{name:/^(行动|Actions)$/u}).click();
   const loaded=page.waitForResponse(row=>row.url().endsWith('/legal-space')&&row.request().method()==='POST');
   await page.getByRole('button',{name:'Load LegalSpace',exact:true}).click();
   assert.equal((await loaded).ok(),true);
   const card=domainButton(page,domain);
+  let nativeForm;
   if(deploy){
     const {edge,parameters}=deploy;
     await card.getByRole('button',{name:'编辑参数',exact:true}).click();
@@ -221,11 +223,22 @@ async function applyThroughMenu(page,roomId,domain,deploy){
       await page.getByRole('button',{name:'放置模式',exact:true}).click();
       for(const placement of parameters.placements)await point(placement,'放置下一模型');
     }
+  }else if(nativeParameters){
+    await card.getByRole('button',{name:'设置行动',exact:true}).click();
+    const form=page.getByTestId('native-action-form');
+    await form.getByText('预备队模型 1',{exact:true}).first().waitFor();
+    const fields=await fillWave4NativeFormUiV1(form,domain,nativeParameters,before.envelope.state);
+    const dimensions=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));
+    assert.ok(dimensions.scrollWidth<=dimensions.clientWidth+1);
+    nativeForm={viewportWidth:page.viewportSize().width,...dimensions,...fields};
   }
   const preview=page.waitForResponse(row=>row.url().endsWith('/preview')&&row.request().method()==='POST');
   await (deploy?page.getByRole('button',{name:'提交权威 Preview',exact:true})
+    :nativeParameters?page.getByTestId('native-action-form').getByRole('button',{name:'预览此行动',exact:true})
     :card.getByRole('button',{name:'生成 Preview',exact:true})).click();
-  const sealed=(await (await preview).json()).result;
+  const response=await preview;
+  if(nativeParameters)assert.deepEqual(response.request().postDataJSON().proposal.parameters,nativeParameters);
+  const sealed=(await response.json()).result;
   assert.equal(sealed.ok,true,sealed.reason||sealed.message);
   assert.equal(sealed.preview.core.confirmationPolicy.requiresExplicitHuman,true);
   assert.equal((await current(roomId)).envelope.stateHash,before.envelope.stateHash);
@@ -234,7 +247,7 @@ async function applyThroughMenu(page,roomId,domain,deploy){
   assert.equal((await (await applied).json()).result.ok,true);
   const after=await current(roomId);
   assert.equal(after.stateRevision,before.stateRevision+1);
-  return after;
+  return {after,nativeForm};
 }
 async function applyFinite(page,credential,id,row,revision){
   return applyProposal(page,credential,id,{kind:'finite',actionKey:row.actionKey},revision);
@@ -253,6 +266,31 @@ async function applyProposal(page,credential,id,proposal,revision,sessionLeases)
   }
   await api('apply',{previewId:preview.previewId,confirmationId:confirmation.confirmationId,leaseId:controlLease.leaseId,
     leaseFence:controlLease.leaseFence,expectedStateRevision:revision,idempotencyKey:'wave4-engineering-'+revision});
+}
+async function applyShuttleLanding(page,id,domain,parameters){
+  const {after,nativeForm}=await applyThroughMenu(page,id,domain,{nativeParameters:parameters});
+  const signed=(await signedTransitions(id)).find(row=>row.postStateRevision===after.stateRevision);
+  assert.ok(signed?.confirmationProofHash&&signed.refereeSignature);
+  assert.equal(signed.postStateHash,after.envelope.stateHash);
+  const expected = { placementPlan: { ...parameters.placementPlan,
+    placements: parameters.placementPlan.placements.map(placement => ({...placement,outcome:'placed'})) } };
+  assert.deepEqual(signed.proposal.parameters,expected);
+  const landing=signed.events.find(row=>row.type==='reserve_deployed_via_special_entry'&&row.effectKind==='reserve_beacon_landing');
+  assert.equal(landing?.pieceId,domain.pieceId);
+  assert.equal(landing.sourceAssetId,sourceDomain(domain).constraints.markerId);
+  assert.ok(landing.markerReferenceDistanceMilliInches<=1);
+  assert.ok(after.envelope.state.pieces.find(row=>row.id===domain.pieceId)?.isOnField);
+  const evidence={schema:'starcraft_tmg_wave4_shuttle_landing_web_v1',roomId:id,scale:'Standard',
+    abilityScope,revision:after.stateRevision,stateHash:after.envelope.stateHash,preStateHash:signed.preStateHash,
+    definitionId:domain.definitionId,sideKey:landing.sideKey,landing,nativeForm,
+    previewReadOnly:true,explicitConfirmation:true,exactParametersSigned:true,harnessLoopUsed:true,
+    targetGames:['starcraft-tmg'],promptPackRoutes:['harness_optimizer_prompt'],
+    harnessToolsCalled:['read_board_state','list_legal_actions','preview_action','apply_action_after_user_confirmation'],
+    uiTraceEvidence:['NativeActionForm','preview','confirm','apply'],userVisibleChecks:['reserve model options','preview','explicit confirmation'],
+    agentDecisionEvidence:[],memoryTraceEvidence:[],trainingTraceCandidates:[],
+    rollbackOrDemotionRules:['A missing form, incorrect model list, or divergent signed geometry fails this gate.'],
+    sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false};
+  await atomicWrite(path.join(directory,'pvp-engineering-web-reaver-shuttle-landing.public.json'),JSON.stringify(evidence,null,2)+'\n');
 }
 function turretSetIntent(state,domains){
   const domain=domains.find(row=>row.definitionId===WAVE4_PVP_TURRET_DEFINITIONS.set);
@@ -701,7 +739,12 @@ async function advanceMatch(pages,prior){
       }else parameters=timingParameters(raw);
     }
     const proposal=domain?{kind:'parameterized',domainId:domain.domainId,parameters}:{kind:'finite',actionKey:finite.actionKey};
-    await applyProposal(pages[side],seats[side],id,proposal,head.stateRevision,sessionLeases);
+    if(reaverScope&&domain?.definitionId===WAVE4_PVP_REAVER_DEFINITIONS.shuttle
+      &&domain.actionType==='resolve_unit_lifecycle_consumer'){
+      seats[side]=await reenter(pages[side],seats[side],id);
+      await applyShuttleLanding(pages[side],id,domain,parameters);
+      sessionLeases.delete(side);
+    }else await applyProposal(pages[side],seats[side],id,proposal,head.stateRevision,sessionLeases);
     console.log(JSON.stringify({scale:prior.scale,revision:head.stateRevision+1,round:s.round,phase:s.phase,side,actionType:type}));
   }
   throw Error('WAVE4_WEB_MATCH_NOT_COMPLETED:'+prior.scale);
@@ -904,7 +947,7 @@ try{
         if(choice){
           const witness=domain?wave4PvpEntryWitness(domain,(raw,intent)=>instantiateOfficialSelectedRosterSpatialActionV1(s,raw,intent)):null;
           seats[side]=await reenter(page,seats[side],id);
-          await applyThroughMenu(page,id,choice,witness);
+          await applyThroughMenu(page,id,choice,{deploy:witness});
           if(domain){
             const after=(await current(id)).envelope.state;
             assert.ok(after.pieces.find(row=>row.id===target.id).isOnField);

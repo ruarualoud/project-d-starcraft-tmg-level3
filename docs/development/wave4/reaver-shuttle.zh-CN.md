@@ -21,3 +21,5 @@ Microfactory 和 Hostile Incubation 使用单位生命周期 2.27.0 的共同来
 另以 Reaver、Zealot 和 Sentry 组成合法的 500 分军表。Templar Archives 提供 Sentry 所需的 Support 位。500／2000 分两套 Reaver 军表各通过五签原生开局和独立只读冷重放，均实签部署 Reaver 并绑定七条定义。[两规模原生回执](evidence/pvp-engineering-reaver-openings.public.json)
 
 2000 分 Builder 导出并回读带 v14 标记的军表，并拒绝不同配置的导入。将服务默认切换为 v13 后，另一席加入时仍沿用 v14，重启后双席恢复相同战桌哈希。三项已购升级、七条定义与 Shuttle 轮末执行器均保留。[发布选择回执](evidence/pvp-reaver-release-selection-web.public.json)
+
+2000 分原房第 8 签设置 Shuttle 标记。第 25 签由同一席在 Web 表单选择自己的预备队 Reaver 模型、填写落点、预览并确认落位。Native 将落点规范化为 `outcome: placed`，底座与标记点接触误差 0。房间已进入第二轮。回执以原房签名复核，表单提交只在 1500 px 桌面验收。[原房落点回执](evidence/pvp-engineering-web-reaver-shuttle-landing.public.json)

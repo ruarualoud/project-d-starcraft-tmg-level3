@@ -12,7 +12,8 @@ const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // descriptor. No coordinate, payment, target or Rules choice is inferred here.
 export async function fillWave4NativeFormUiV1(form,domain,parameters,state,{optionalFields=[]}={}){
   const actor=state.pieces.find(p=>p.id===domain.pieceId),modelIds=actor?.models.filter(m=>!m.isDestroyed&&(actor.isInReserves||m.isOnField!==false)).map(m=>m.id)||[],
-    description=describeNativeActionFormV1(domain,{modelIds,tokenIds:(state.board.tokens||[]).map(t=>t.tokenId)});
+    description=describeNativeActionFormV1(domain,{modelIds,
+      reserveModelIds:actor?.isInReserves?modelIds:[],tokenIds:(state.board.tokens||[]).map(t=>t.tokenId)});
   assert.equal(description.supported,true,JSON.stringify(description.missing));
   async function fill(scope,name,descriptor,value){
     const title=descriptor.title||labels[name]||name;

@@ -92,15 +92,18 @@ function Field({ name, descriptor: d, value, onChange, names, pickPoint }: {
         ? (milli ? Math.round(Number(text) * 1000) : Number(text)) : text)} /></View>;
 }
 
-export function NativeActionForm({ domain, names, modelIds, tokenIds, disabled, onPreview, onPickPoint }: {
-  domain: Record<string, unknown>; names: Record<string, string>; modelIds?: string[]; tokenIds?: string[]; disabled: boolean;
+export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tokenIds, disabled, onPreview, onPickPoint }: {
+  domain: Record<string, unknown>; names: Record<string, string>; modelIds?: string[]; reserveModelIds?: string[];
+  tokenIds?: string[]; disabled: boolean;
   onPreview: (parameters: Record<string, unknown>) => void;
   onPickPoint: (callback: (point: Point) => void) => void;
 }) {
-  const form = useMemo(() => describeNativeActionFormV1(domain, {modelIds, tokenIds}), [domain, modelIds, tokenIds]);
+  const form = useMemo(() => describeNativeActionFormV1(domain, {modelIds, reserveModelIds, tokenIds}),
+    [domain, modelIds, reserveModelIds, tokenIds]);
   const displayNames = useMemo(() => {
     const summonModels: string[] = form.fields.placementPlan?.properties?.leadingModelId?.enum ?? [];
-    const summonNames = Object.fromEntries(summonModels.map((id, index) => [id, `召唤模型 ${index + 1}`]));
+    const modelLabel = form.reserveBeaconPlacement ? '预备队模型' : '召唤模型';
+    const summonNames = Object.fromEntries(summonModels.map((id, index) => [id, `${modelLabel} ${index + 1}`]));
     return {...names, ...summonNames, ...nativeCasualtyOptionLabelsV1(form, names)};
   }, [form, names]);
   const [values, setValues] = useState<Record<string, any>>(() => nativeActionFormDefaultsV1(form));

@@ -307,7 +307,8 @@
         "docs/development/wave4/evidence/pvp-battlefield-media-web.public.json",
         "docs/development/wave4/evidence/pvp-release-selection-web.public.json",
         "docs/development/wave4/evidence/pvp-siege-template-web-room.public.json",
-        "docs/development/wave4/evidence/pvp-reaver-release-selection-web.public.json"
+        "docs/development/wave4/evidence/pvp-reaver-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-reaver-shuttle-landing.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -367,6 +368,12 @@
             "docs/development/wave4/evidence/terran-charge-web.public.json",
             "docs/development/wave4/evidence/terran-charge-staged-preview.public.json",
             "docs/development/wave4/evidence/terran-charge-consumers.public.json"
+          ]
+        },
+        {
+          "criterion": "Native Shuttle reserve placement form uses the controlling seat’s reserve models and signs the confirmed landing in the original 2000-point browser room",
+          "evidenceRefs": [
+            "docs/development/wave4/evidence/pvp-engineering-web-reaver-shuttle-landing.public.json"
           ]
         }
       ],
@@ -517,6 +524,12 @@
           "nativeDefinitionCount": 7,
           "bothSeatsRecovered": true,
           "evidenceRef": "docs/development/wave4/evidence/pvp-reaver-release-selection-web.public.json"
+        },
+        "shuttleLanding": {
+          "markerRevision": 8,
+          "landingRevision": 25,
+          "markerReferenceDistanceMilliInches": 0,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-reaver-shuttle-landing.public.json"
         }
       }
     },
@@ -790,5 +803,5 @@
     "续验 v12、v13 和 v14 的两规模原签房、复合能力实战及终局冷重放。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T12:15:17.984Z"
+  "updatedAt": "2026-11-29T12:16:37.480Z"
 }
