@@ -890,12 +890,32 @@ async function combatProgress(prior,head){
   const siegeSettlements=siege?verifyWave4SiegeSettlements(signed,{
     adaptiveBatchOrder:allowsOfficialTemplateAdaptiveBatchOrderV13(s),requireComplete:terminal,
   }):null;
+  const siegeModeTransforms=siege?signed.flatMap(receipt=>receipt.events.filter(event=>
+    event.type==='unit_mode_transformed'&&event.modeStatusName==='siege_mode').map(event=>{
+    const payment=receipt.events.find(row=>row.type==='ability_resource_paid');
+    const conversion=receipt.events.find(row=>row.type==='faction_unit_resource_conversion_applied'
+      &&row.paidAbilityDefinitionId===event.sourceDefinitionId);
+    assert.ok(payment);
+    if(conversion){
+      assert.equal(conversion.printedResourceType,'CP');
+      assert.equal(payment.resourceType,'BM');
+      assert.equal(conversion.resourceType,payment.resourceType);
+      assert.equal(conversion.resourceCost,payment.resourceCost);
+    }
+    return {revision:receipt.postStateRevision,pieceId:event.pieceId,active:event.active,effectiveSize:event.effectiveSize,
+      sideKey:receipt.applyingSeatKey,resourceType:payment.resourceType,resourceCost:payment.resourceCost};
+  })):[];
+  if(fullBudgetStandard&&terminal){
+    assert.ok(siegeSettlements?.completed.some(shot=>shot.batches.some(batch=>batch.mainTarget)
+      &&siegeModeTransforms.findLast(mode=>mode.pieceId===shot.pieceId&&mode.revision<shot.attackRevision)?.active),
+      'Full-budget Standard acceptance requires a settled Shock Cannon after a signed Siege Mode transformation');
+  }
   const firebatSettlements=flamer?verifyWave4FirebatSettlements(signed,{requireComplete:terminal,rangedOnly:true}):null;
   return {scale:prior.scale,roomId:prior.roomId,checkpointRevision:checkpoint.postStateRevision,openingStateHash:prior.stateHash,
     revision:head.stateRevision,stateHash:head.envelope.stateHash,round:s.round,phase:s.phase,scores:s.scores,
     terminal,signedActions:signed.length,actualAttacks:attacks,
     ...(directedAbilities?{abilities}:{}),...(flamer?{firebatActions,firebatSettlements}:{}),...(fireWallScope?{fireWallActions}:{}),
-    ...(siege?{siegeSettlements}:{}),...(fullBudgetStandard?{budgetBySide:readWave4FullStandardBudgetBySide(s)}:{}),fullMatchAdmission:false};
+    ...(siege?{siegeModeTransforms,siegeSettlements}:{}),...(fullBudgetStandard?{budgetBySide:readWave4FullStandardBudgetBySide(s)}:{}),fullMatchAdmission:false};
 }
 
 async function signedBrowserOpening(roomId,scale){

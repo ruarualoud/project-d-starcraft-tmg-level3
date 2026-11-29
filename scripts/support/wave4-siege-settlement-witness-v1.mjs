@@ -50,7 +50,10 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
     if (shot && action.actionType === 'choose_blast_template_casualties') {
       assert.ok(shot.pendingCasualty, 'Shock Cannon casualties require a pending batch');
       assert.equal(signedCasualtyChoice, undefined);
+      assert.ok(receipt.refereeSignature && receipt.confirmationProofHash);
       assert.equal(receipt.action.sideKey, shot.pendingCasualty.ownerSideKey);
+      assert.equal(receipt.applyingSeatKey, shot.pendingCasualty.ownerSideKey,
+        'Shock Cannon casualties must be signed by the affected unit owner');
       signedCasualtyChoice = action.canonicalParameters;
     }
     let casualtyChoice;
@@ -62,6 +65,9 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
         assert.equal(batch.unitId, targetId);
         assert.equal(batch.mainTarget, targetId === shot.primaryTargetUnitId);
         assert.equal(batch.sourceRateOfAttackModifier, batch.mainTarget ? 4 : 0);
+        assert.equal(stages.effects.printedRateOfAttack, null);
+        assert.equal(stages.effects.burstFireApplied, false);
+        if (!batch.mainTarget) assert.equal(stages.effects.lockedInApplied, false);
         verifyWave4RangedTemplatePools(event, { mainRateModifier: 4 });
         assert.ok(attackResolutionHash);
         assert.ok(casualtyModelIds.every(id => batch.affectedModelIds.includes(id)));
@@ -101,6 +107,7 @@ export function verifyWave4SiegeSettlements(receipts, { adaptiveBatchOrder = fal
       }
       if (event.type === 'blast_template_defender_casualties_chosen') casualtyChoice = event;
       if (event.type === 'blast_template_batch_skipped') {
+        assert.equal(event.reason, 'no_remaining_declared_affected_model');
         shot.batches.push({ revision, targetId: event.targetId, skipped: event.reason });
       }
       if (event.type === 'ranged_weapon_completed' && event.pieceId === shot.pieceId) {

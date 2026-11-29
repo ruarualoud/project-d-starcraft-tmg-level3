@@ -10,16 +10,16 @@
       "roomId": "product-wave4-pvp-af199289-9821-43d2-857c-444bad57f0bd",
       "checkpointRevision": 5,
       "openingStateHash": "b3080b7f1b1f66fa578b28d5faf7c20f0bbdb57db0a214d086dbd29cc38e57f7",
-      "revision": 21,
-      "stateHash": "521c5810f43af1b63569c20d7428065d9077eb902944ac564ba11ac44759dbcd",
-      "round": 1,
+      "revision": 46,
+      "stateHash": "6cf57904fb39acd368f2f8ace0f2a35094f2dc17b1294a2e2ee8d2cd1c394cc4",
+      "round": 2,
       "phase": "assault",
       "scores": {
         "player1": 0,
-        "player2": 0
+        "player2": 1
       },
       "terminal": false,
-      "signedActions": 16,
+      "signedActions": 41,
       "actualAttacks": [
         {
           "revision": 16,
@@ -36,6 +36,14 @@
           "weaponName": "Twin Cannon",
           "targetPieceId": "player1-unit-1",
           "casualtyCount": 1
+        },
+        {
+          "revision": 45,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Particle Disruptors",
+          "targetPieceId": "player2-unit-10",
+          "casualtyCount": 0
         }
       ],
       "abilities": [
@@ -50,6 +58,13 @@
           "type": "infestation_damage_cleanup_completed",
           "definitionId": "unit:stukov/bio-kill-switch-assault-phase@1",
           "pieceId": "player2-unit-10"
+        },
+        {
+          "revision": 36,
+          "type": "bloodshard_blink_target_marked",
+          "definitionId": "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
+          "pieceId": "player1-unit-1",
+          "targetPieceId": "player2-unit-10"
         }
       ],
       "firebatActions": [],
@@ -57,6 +72,17 @@
         "completed": []
       },
       "fireWallActions": [],
+      "siegeModeTransforms": [
+        {
+          "revision": 38,
+          "pieceId": "player2-unit-9",
+          "active": true,
+          "effectiveSize": 3,
+          "sideKey": "player2",
+          "resourceType": "BM",
+          "resourceCost": 1
+        }
+      ],
       "siegeSettlements": {
         "completed": []
       },

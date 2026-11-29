@@ -10,15 +10,15 @@ import { verifyWave4SiegeSettlements } from './support/wave4-siege-settlement-wi
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidenceDirectory = path.join(root, 'docs/development/wave4/evidence');
 const sources = [
-  { name: 'pvp-siege-template-printed-native' },
+  { name: 'pvp-siege-template-printed-native', verifyUnmodifiedPool: true },
   { name: 'firebat-siege-template-coexistence' },
   { name: 'detonation-declaration' },
-  { name: 'pvp-siege-template-aftershock-sizes-native', verifyTargetSize: true },
+  { name: 'pvp-siege-template-aftershock-sizes-native', verifyTargetSize: true, verifyUnmodifiedPool: true },
   { name: 'pvp-engineering-web-siege-detonation-match-standard', web: true },
   { name: 'pvp-engineering-web-infested-turret-match-standard', web: true },
 ];
 const results = [];
-for (const { name, web, verifyTargetSize } of sources) {
+for (const { name, web, verifyTargetSize, verifyUnmodifiedPool } of sources) {
   const evidenceRef = name + '.public.json';
   const evidence = JSON.parse(await fs.readFile(path.join(evidenceDirectory, evidenceRef), 'utf8'));
   const cases = (evidence.results ?? [evidence]).filter(row => row.declarationAbility !== 'Head Shot');
@@ -36,6 +36,8 @@ for (const { name, web, verifyTargetSize } of sources) {
       const receipts = bundle.privateJournal.filter(row => row.payload.type === 'accepted_transition').map(row => row.payload.payload.receipt);
       assert.equal(receipts.length, revision);
       assert.equal(receipts.at(-1).postStateHash, stateHash);
+      assert.ok(receipts.every(receipt => receipt.refereeSignature));
+      if (web) assert.ok(receipts.every(receipt => receipt.confirmationProofHash));
       const options = { adaptiveBatchOrder: allowsOfficialTemplateAdaptiveBatchOrderV13(head.envelope.state) };
       const { completed, pending } = verifyWave4SiegeSettlements(receipts, options);
       assert.equal(completed.length, 1);
@@ -55,6 +57,9 @@ for (const { name, web, verifyTargetSize } of sources) {
       const attack = findShockCannon(changedDamage);
       attack.stages.damage.totalDamage += 1;
       assert.throws(() => verifyWave4SiegeSettlements(changedDamage, options), { name: 'AssertionError' });
+      if (verifyUnmodifiedPool) for (const batch of settlement.batches.filter(batch => !batch.skipped)) {
+        assert.equal(batch.attackDice, batch.coveredModels + (batch.mainTarget ? 4 : 0));
+      }
       const selectedBatches = settlement.batches.filter(batch => batch.defenderChoice);
       if (selectedBatches.length) {
         const changedRoll = structuredClone(receipts);
@@ -62,6 +67,13 @@ for (const { name, web, verifyTargetSize } of sources) {
           event.attackResolutionHash === selectedBatches[0].attackResolutionHash);
         resumed.chanceReveals[0] = resumed.chanceReveals[0] % 6 + 1;
         assert.throws(() => verifyWave4SiegeSettlements(changedRoll, options), /different chance reveals/);
+        const changedSigner = structuredClone(receipts);
+        const casualty = changedSigner.find(receipt => receipt.postStateRevision > settlement.attackRevision
+          && receipt.postStateRevision <= selectedBatches[0].revision
+          && receipt.action.actionType === 'choose_blast_template_casualties');
+        assert.ok(casualty);
+        casualty.applyingSeatKey = casualty.applyingSeatKey === 'player1' ? 'player2' : 'player1';
+        assert.throws(() => verifyWave4SiegeSettlements(changedSigner, options), /signed by the affected unit owner/);
       }
       const aftershockTargets = verifyTargetSize ? settlement.batches.map(batch => {
         const target = head.envelope.state.pieces.find(piece => piece.id === batch.targetId);
@@ -81,8 +93,10 @@ for (const { name, web, verifyTargetSize } of sources) {
         ...(web ? { webTerminal: true } : {}),
         ...(verifyTargetSize ? { aftershockTargets } : {}),
         attackerDestroyed: head.envelope.state.pieces.find(piece => piece.id === settlement.pieceId).isDestroyed === true,
-        settlement, ...(spillover ? { unauthorizedSpilloverSurgeRejected: true } : {}),
-        ...(selectedBatches.length ? { signedCasualtyBatches: selectedBatches.length, tamperedResumeRollRejected: true } : {}),
+        settlement, ...(verifyUnmodifiedPool ? { unmodifiedMainAndSplashPoolsVerified: true } : {}),
+        ...(spillover ? { unauthorizedSpilloverSurgeRejected: true } : {}),
+        ...(selectedBatches.length ? { signedCasualtyBatches: selectedBatches.length, tamperedResumeRollRejected: true,
+          wrongDefenderSignerRejected: true } : {}),
         tamperedDamageRejected: true });
     } finally {
       store.close();

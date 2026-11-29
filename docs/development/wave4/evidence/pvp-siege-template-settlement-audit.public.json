@@ -64,9 +64,11 @@
         ],
         "completedRevision": 10
       },
+      "unmodifiedMainAndSplashPoolsVerified": true,
       "unauthorizedSpilloverSurgeRejected": true,
       "signedCasualtyBatches": 1,
       "tamperedResumeRollRejected": true,
+      "wrongDefenderSignerRejected": true,
       "tamperedDamageRejected": true
     },
     {
@@ -148,6 +150,7 @@
       "unauthorizedSpilloverSurgeRejected": true,
       "signedCasualtyBatches": 2,
       "tamperedResumeRollRejected": true,
+      "wrongDefenderSignerRejected": true,
       "tamperedDamageRejected": true
     },
     {
@@ -230,6 +233,7 @@
       "unauthorizedSpilloverSurgeRejected": true,
       "signedCasualtyBatches": 2,
       "tamperedResumeRollRejected": true,
+      "wrongDefenderSignerRejected": true,
       "tamperedDamageRejected": true
     },
     {
@@ -312,6 +316,7 @@
       "unauthorizedSpilloverSurgeRejected": true,
       "signedCasualtyBatches": 2,
       "tamperedResumeRollRejected": true,
+      "wrongDefenderSignerRejected": true,
       "tamperedDamageRejected": true
     },
     {
@@ -412,9 +417,11 @@
         ],
         "completedRevision": 11
       },
+      "unmodifiedMainAndSplashPoolsVerified": true,
       "unauthorizedSpilloverSurgeRejected": true,
       "signedCasualtyBatches": 1,
       "tamperedResumeRollRejected": true,
+      "wrongDefenderSignerRejected": true,
       "tamperedDamageRejected": true
     },
     {
@@ -469,6 +476,7 @@
       },
       "signedCasualtyBatches": 1,
       "tamperedResumeRollRejected": true,
+      "wrongDefenderSignerRejected": true,
       "tamperedDamageRejected": true
     },
     {
@@ -523,6 +531,7 @@
       },
       "signedCasualtyBatches": 1,
       "tamperedResumeRollRejected": true,
+      "wrongDefenderSignerRejected": true,
       "tamperedDamageRejected": true
     }
   ],

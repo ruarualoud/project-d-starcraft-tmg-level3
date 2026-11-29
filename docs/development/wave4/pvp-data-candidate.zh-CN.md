@@ -109,6 +109,8 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 
 新原生工程棋位在同一次 Shock Cannon 中覆盖 Size 2 的 Infested Marine 主目标和 Size 3 的 Goliath 溅射。购买 Mode Transformation 后实签 SIEGE MODE，Aftershock Rounds 分别以每骰 2 点和 3 点伤害结算。Marine 承受 8 点，Goliath 承受 3 点。Goliath 的单模型溅射投 1 攻击骰且无 Surge。整个声明的第 11 签独立冷重放一致。[同次盖板的 Size 对照回执](evidence/pvp-siege-template-aftershock-sizes-native.public.json)
 
+七发原签已重验伤亡签名席位。对照仅改签名席位而保留行动侧，检查仍拒绝该记录。基础武器与 Aftershock 对照分别核对主批实际投出的 BT+4 及溅射骰数，溅射无 LOCKED IN，无剩余覆盖模型才跳过该批。双方各满 2000 矿的 v17 Web 原房第 38 签实际由 Stukov 方支付 1 BM 切换坦克至 Siege Mode，Size 由 2 改为 3。第 21 签的 Twin Cannon 单独计为普通炮击。满额房的终局检查要求至少一发在 Siege Mode 声明的 Shock Cannon 完成主批和武器收尾。[七发逐批回执](evidence/pvp-siege-template-settlement-audit.public.json) · [满额原房检查点](evidence/pvp-engineering-web-tal-darim-full-budget-combat-standard.public.json)
+
 竞技图中，声明菜单曾在 v9 的 2000 分实战超时。Shock Cannon 的同一候选范围复用目标单位几何、地形视线和棋面哈希。预览、确认和应用在完全相同的棋面上共用声明菜单。1804 个地形单元的第 7 签验收中，原菜单的三种声明各保留 10 个落点，整份菜单逐字段相同。首次计算从 184.8 秒 CPU 降到 65.8 秒，相同棋面复查为 0.535 秒。覆盖回执和 v10 已有 15 签冷重放一致。[竞技图声明耗时与等价性回执](evidence/pvp-siege-template-declaration-timing.public.json)
 
 竞技图原生专项从上面的第 7 签继续。预设棋位保留 1804 个地形单元，第 8 签确认基本声明，第 9 签先按 1 攻击骰结算 Trooper 溅射。主目标批次投 10 攻击骰，固定 Surge 6，2 颗护甲骰。防守席在第 11 签移除 6 个 Marine 模型，记录 2 Supply，武器和声明各收尾一次，随后冷重放与终态一致。[竞技图逐批结算](evidence/pvp-siege-template-competitive-native.public.json)
