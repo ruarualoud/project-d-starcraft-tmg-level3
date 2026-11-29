@@ -153,6 +153,26 @@ export function createWave4PvpCocoonSkirmishRosters(){
   ];
 }
 
+export function createWave4PvpCocoonStandardRosters(){
+  return [
+    roster('player1','Standard',2000,'nerazim',['gateway','robotics_support_bay','nexus','warp_gate','templar_archives'],[
+      unit('reaver','reaver','small',['Solarite Scarab','Phasing Scarab','Shuttle']),
+      unit('immortal','immortal'),unit('stalker','stalker','small',['Path of Shadows']),
+      ...[1,2,3,4,5].map(i=>unit('adept-'+i,'adept')),
+      unit('zealot','zealot','small',['My Life for Aiur','Leg Enhancements','We Stand as One']),
+      unit('sentry-1','sentry'),unit('sentry-2','sentry'),
+    ]),
+    roster('player2','Standard',2000,'zerg_swarm',['cocoon','accelerating_creep','lair','hive','overlord','hatchery','spawning_pool'],[
+      ...[1,2,3].map(i=>unit('roach-'+i,'roach','small',['Tunneling Claws'])),
+      unit('corpser','corpser__roach_','small',['Burrow Ambush','Glial Reconstitution']),
+      ...[1,2].map(i=>unit('zergling-'+i,'zergling','small',['Adrenal Glands'])),
+      unit('ravager','ravager','small',['Bloated Bile Ducts']),
+      unit('hydralisk-large','hydralisk','large'),unit('hydralisk-small','hydralisk'),
+      unit('queen-1','queen','small',['Creep Speed']),unit('queen-2','queen'),
+    ]),
+  ];
+}
+
 async function verifyCandidate(root,inputs,{includeBattlefieldAssets=false}={}){
   const {context,artifacts,inventory,directory,read}=inputs;
   const builder=artifacts.armyBuilder;

@@ -336,8 +336,13 @@
           "skirmishGuestPinnedBuilderAndColdRecoveryVerified": true,
           "standardReaverLifecycleRoutesRetained": 5,
           "standardUnselectedStateAndOptionsMatchV20": true,
+          "standardMineralSpentBySide": { "player1": 2000, "player2": 2000 },
+          "standardRoom": "product-wave4-pvp-41316d46-caef-41d3-b68b-dee55bf1adcc",
+          "standardGuestPinnedBuilderAndColdRecoveryVerified": true,
+          "standardLifecycleRoutesBound": 7,
           "skirmishWebEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-release-selection-web.public.json",
           "standardCompositionEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-composition-standard.public.json",
+          "standardWebEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-full-budget-standard-release-selection-web.public.json",
           "fullMatchAdmission": false
         }
       },

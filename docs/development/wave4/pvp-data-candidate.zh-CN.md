@@ -27,7 +27,7 @@ v20 的 2000 分原准备房继续签入双模型 Slayer 和 Stukov。手机席�
 
 v21 沿用 v20 的数据清单。实际军表选用 Cocoon 时，房间以生命周期来源 2.28.0 同时绑定 `card:cocoon/ravager-morph-any@1`、`card:cocoon/spawn-larva-any@1` 和已有的 Hostile Incubation。两条 Cocoon 定义复用原生变形／复生与火墙 SET 后继，新增规则原子 0。500 分房双方各花满 500 矿。桌面席先交军表，默认改回 v19 后手机席首次从受邀房打开 Builder，仍使用冻结的 v21 清单。成房后再次重启，两席恢复同一棋面和执行器。[v21 双席 Builder 与建房回执](evidence/pvp-cocoon-release-selection-web.public.json)
 
-2000 分工厂对照使用 Reaver 对 Cocoon 的合规军表。选入 Cocoon 时逐字段保留五条旧生命周期路由与 Reaver／Scarab 的其他已接定义。移去 Cocoon 后，候选棋面和执行选项与 v20 一致。此对照验证工厂和执行器组合。v21 的实际部署、回合和整局验收待续。[v21 标准规模组合回执](evidence/pvp-cocoon-composition-standard.public.json)
+2000 分工厂对照使用 Reaver 对 Cocoon 的合规军表。选入 Cocoon 时逐字段保留五条旧生命周期路由与 Reaver／Scarab 的其他已接定义。移去 Cocoon 后，候选棋面和执行选项与 v20 一致。满额 2000 分 Web 房进一步由两席实际导入这两类阵容。默认切回 v19 后来宾仍读冻结 v21 清单，双方各花满 2000 矿。冷恢复保留 Cocoon、炮塔、Microfactory 和三种 Scarab 的七条生命周期绑定。[v21 标准规模组合回执](evidence/pvp-cocoon-composition-standard.public.json) · [满额 2000 分双席建房回执](evidence/pvp-cocoon-full-budget-standard-release-selection-web.public.json)
 
 两种规模通过 Web 工程大厅、四份军表导入、双边实际部署及双席重连。桌面 1500 px、手机 390 px，500 分分别部署 Slayer／Firebat，2000 分分别部署 Reaver／Infested Marine。两房各五个签名动作，Preview 不写入状态，两席读取同一状态哈希并可重新进入地图。2000 分示例实际花费 410／340 分，并满足 Wave3 未用预算失效政策。
 
