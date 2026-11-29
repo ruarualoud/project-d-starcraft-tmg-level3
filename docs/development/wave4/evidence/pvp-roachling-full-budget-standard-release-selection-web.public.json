@@ -1,0 +1,51 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_release_selection_web_v1",
+  "status": "passed_engineering_release_selection",
+  "directoryRef": "build/wave4-web/roachling-v22-standard-OKejEv",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v2",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "mapBinding": {
+    "missionRecordKey": "faction_cards:mission_hold_position",
+    "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+    "seedId": "standard-d6-1"
+  },
+  "chosenAbilityScope": "scoped_native_abilities_v22",
+  "restartedDefaultScope": "scoped_native_abilities_v19",
+  "roomId": "product-wave4-pvp-f4b90cde-ae86-4960-b6e6-de89192967bc",
+  "stateHash": "f9e06d790431365b2120a321e3576163dab4254ccbb68ca7afb971f5228bc54d",
+  "sameScopeAfterServerRestart": true,
+  "roomColdRecoveryBothSeats": true,
+  "rosterExportImportRoundTrip": true,
+  "mismatchedSetupImportRejected": true,
+  "legacyTextImportVerified": true,
+  "cocoonBindings": {
+    "definitionIds": [
+      "card:cocoon/ravager-morph-any@1",
+      "card:cocoon/spawn-larva-any@1",
+      "card:stukov_s_forces/hostile-incubation-any@1",
+      "unit:reaver/microfactory-movement-phase@1",
+      "unit:reaver/scarab-movement-phase@1",
+      "unit:reaver/solarite-scarab-movement-phase@1",
+      "unit:reaver/phasing-scarab-movement-phase@1",
+      "unit:corpser__roach_/roachling-infestation-movement-phase@1"
+    ],
+    "lifecycleVersion": "2.29.0",
+    "mineralSpentBySide": {
+      "player1": 2000,
+      "player2": 2000
+    },
+    "retainedCocoonOptionsAcrossDefaultChange": true,
+    "guestFirstBuilderOpenAfterDefaultChange": true,
+    "frozenBuilderRequiresSeat": true,
+    "roachling": {
+      "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+      "corpserRecordKey": "army_units:corpser__roach_",
+      "generatedRecordKey": "army_units:roachling",
+      "fireWallFormationSetBound": true
+    }
+  },
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

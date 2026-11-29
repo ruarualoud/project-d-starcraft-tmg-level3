@@ -49,7 +49,6 @@ import { OFFICIAL_STRUCTURE_TARGETING_POLICY_V13 } from '../rule-atoms/official-
 import { createOfficialSabotageDronePhaseEndPolicyV1, OFFICIAL_SABOTAGE_DRONE_PHASE_END_DEFINITION_ID }
   from './official-sabotage-drone-phase-end-v1.mjs';
 import { createOfficialSummonDataBundleV2 } from '../source-data/official-summon-data-bundle-v1.mjs';
-import {OFFICIAL_REAVER_SUMMON_IDS} from '../source-data/official-reaver-summon-source-v1.mjs';
 import { createOfficialDecoySourceV1 } from '../source-data/official-decoy-source-v1.mjs';
 import { createOfficialHoloRoundEndSourceV1 } from '../source-data/official-holo-round-end-source-v1.mjs';
 import { OFFICIAL_AUTO_TURRET_OVERWATCH_DEFINITION_ID } from '../rule-atoms/official-overwatch-attack-policy-v1.mjs';
@@ -247,8 +246,7 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
   }
   if (structureSource) state.officialStructureSourceBundle = structureSource;
   const summons = lifecycle?.routes.filter(row => row.effectKind === 'summon_unit') || [];
-  if (summons.some(row => row.createdUnitRecordKey === 'army_units:holo_decoy' ||
-    OFFICIAL_REAVER_SUMMON_IDS.includes(row.definitionId))) {
+  if (summons.length) {
     state.officialSummonDataBundle = createOfficialSummonDataBundleV2({ context, definitionIds: summons.map(row => row.definitionId) });
   }
   if (includeHoloDecoyRules) {

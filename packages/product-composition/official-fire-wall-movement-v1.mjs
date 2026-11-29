@@ -68,7 +68,8 @@ function triggeredWalls(state, actor, plan, route, excludedTokenIds) {
 
 export function createOfficialFireWallMovementRuntimeV1(route, {
   includeCharge = false, includeDeployAndDisengage = false, includeCloseRanks = false, includeRelocationSet = false,
-  summonSet = null, specialUnitSet = null, morphSet = null, includeWarpGateSet = false, includeRespawnSet = false, overlapPolicy = null,
+  summonSet = null, multiModelSummonSet = null, specialUnitSet = null, morphSet = null,
+  includeWarpGateSet = false, includeRespawnSet = false, overlapPolicy = null,
   includeCasualtyReactionContext = false,
 } = {}) {
   const spatialMotionTypes = includeDeployAndDisengage ? [...motionTypes, 'deploy', 'disengage'] : motionTypes;
@@ -76,6 +77,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     motionTypes: [...spatialMotionTypes, ...(includeCharge ? ['resolve_charge'] : []),
       ...(includeCloseRanks ? ['close_ranks'] : []), ...(includeRelocationSet ? ['resolve_relocation_ability'] : []),
       ...(summonSet ? ['summon_single_model'] : []), ...(specialUnitSet ? ['set_special_unit'] : []),
+      ...(multiModelSummonSet ? ['summon_formation'] : []),
       ...(morphSet ? ['morph_model'] : []), ...(includeWarpGateSet ? ['resolve_protoss_unique_ability'] : []),
       ...(includeRespawnSet ? ['respawn_models'] : [])],
     damageBeforeMovement: true, endpointRangeMilliInches: route.endpointRangeMilliInches,
@@ -84,6 +86,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     ...(includeCloseRanks ? { closeRanksBeforeFightChance: true } : {}),
     ...(includeRelocationSet ? { placementEndpointsOnly: true, placementPaymentBeforeHits: true } : {}),
     ...(summonSet ? { summonedModelOffBoardAndOutsideReservesDuringHits: true } : {}),
+    ...(multiModelSummonSet ? { summonedFormationSetAfterHits: true } : {}),
     ...(morphSet ? { morphedModelPlacedAfterDamageAndBeforeSourceRemoval: true } : {}),
     ...(specialUnitSet ? { specialSetInitialCostBeforeHits: true } : {}),
     ...(includeWarpGateSet ? { warpGateDeploymentBeforePlacement: true } : {}),
@@ -102,6 +105,9 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     && action.relocationPlan.geometryPlan.pieceId === action.pieceId;
   const summonMotion = (action, kind) => Boolean(summonSet && kind === 'unit_lifecycle' && action.effectKind === 'summon_unit'
     && action.unitLifecyclePlan?.canonicalParameters.summonResolution?.mutation.piecePatches[0]?.set.models.length === 1);
+  const multiSummonMotion = (action, kind) => Boolean(multiModelSummonSet && kind === 'unit_lifecycle'
+    && action.effectKind === 'summon_unit' && action.definitionId === multiModelSummonSet.definitionId
+    && action.unitLifecyclePlan?.canonicalParameters.summonResolution?.mutation.piecePatches[0]?.set.models.length > 1);
   const specialSetMotion = (action, kind) => specialUnitSet && kind === 'unit_lifecycle' && action.effectKind === 'set_special_unit';
   const morphMotion = (action, kind) => morphSet && kind === 'unit_lifecycle' && action.effectKind === 'morph_model';
   const generatedIdentity = value => value.generatedSetPieceId ? { generatedSetPieceId: value.generatedSetPieceId }
@@ -112,11 +118,13 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     const parent = state[pendingKey];
     if (parent && (parent.movementHash !== hash(without(parent, 'movementHash'))
       || parent.round !== Number(state.round) || parent.phase !== state.phase || parent.routeHash !== route.routeHash
-      || !['damage', 'replan', ...(includeCloseRanks ? ['fight'] : []), ...(overlapPolicy ? ['choose'] : []), ...(includeRelocationSet || includeWarpGateSet || includeRespawnSet ? ['set'] : [])].includes(parent.stage)
+      || !['damage', 'replan', ...(includeCloseRanks ? ['fight'] : []), ...(overlapPolicy ? ['choose'] : []),
+        ...(includeRelocationSet || includeWarpGateSet || includeRespawnSet || multiModelSummonSet ? ['set'] : [])].includes(parent.stage)
       || parent.stage === 'choose' && (!(parent.action.fireWallThreat?.options?.length >= 2)
         || state.activeSideKey !== parent.action.sideKey || state.pendingOfficialAutomaticHits !== undefined)
       || parent.stage === 'fight' && !closeRanksMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind)
-      || parent.stage === 'set' && !setMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind))) {
+      || parent.stage === 'set' && !(setMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind)
+        || multiSummonMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind)))) {
       throw Error('FIRE_WALL_MOVEMENT_PARENT_INVALID');
     }
     return parent;
@@ -129,13 +137,13 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     return parent?.stage === 'replan' && matchesMovement(action, parent);
   }
   function inspectMotion(state, action, kind, excludedTokenIds = []) {
-    const summoning = summonMotion(action, kind);
+    const summoning = multiSummonMotion(action, kind) ? multiModelSummonSet : summonMotion(action, kind) ? summonSet : null;
     const creatingSpecial = specialSetMotion(action, kind);
     const morphing = morphMotion(action, kind);
     if (!(kind === 'spatial' && spatialMotionTypes.includes(action.actionType))
       && !chargeMotion(action, kind) && !closeRanksMotion(action, kind) && !setMotion(action, kind)
       && !summoning && !creatingSpecial && !morphing) return null;
-    const subject = summoning ? summonSet.subject(state, action) : creatingSpecial ? specialUnitSet.subject(state, action)
+    const subject = summoning ? summoning.subject(state, action) : creatingSpecial ? specialUnitSet.subject(state, action)
       : morphing ? morphSet.subject(state, action) : null;
     const geometry = warpGateMotion(action, kind)
       ? { ...action.protossUniquePlan.geometryPlan, pathIgnoredForPlaceEffects: true }
@@ -164,7 +172,8 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     if (!isDeepStrictEqual(threat ?? undefined, action.fireWallThreat)) throw Error('FIRE_WALL_MOVEMENT_THREAT_STALE');
     if (!threat) return null;
     const generatedSet = morphMotion(action.sourceAction, action.sourceRuntimeKind) ? morphSet : specialUnitSet;
-    const committedGenerated = threat.summonedPieceId ? summonSet.commit(state, action.sourceAction)
+    const summon = multiSummonMotion(action.sourceAction, action.sourceRuntimeKind) ? multiModelSummonSet : summonSet;
+    const committedGenerated = threat.summonedPieceId ? summon.commit(state, action.sourceAction)
       : threat.generatedSetPieceId ? generatedSet.commit(state, action.sourceAction) : null;
     const respawning = respawnMotion(action.sourceAction, action.sourceRuntimeKind);
     const committedSet = setMotion(action.sourceAction, action.sourceRuntimeKind)
@@ -285,7 +294,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
           ? parent.action.pieceId : undefined;
       },
     } : {}),
-    ...(summonSet || specialUnitSet || morphSet ? {
+    ...(summonSet || multiModelSummonSet || specialUnitSet || morphSet ? {
       generatedTargetUnitIdFor(state, hits) {
         const parent = pending(state);
         return parent?.stage === 'damage' && parent.movementHash === hits.sourcePlanHash
@@ -361,5 +370,5 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
       ? parent.movementHash : undefined;
   }
   return Object.freeze({ descriptor, pending, sourceAuthority, inspectMotion, open, choiceDomain, instantiateChoice, applyChoice, afterHits, acceptsReplan, release,
-    chargeImpactSuppression, closeRanksMotion, holdFight, setMotion, holdSet });
+    chargeImpactSuppression, closeRanksMotion, holdFight, setMotion, holdSet, multiSummonMotion });
 }

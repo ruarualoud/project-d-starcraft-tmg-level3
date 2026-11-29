@@ -167,11 +167,19 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 两种 Nova 形态的 Holo Decoy 复用已有 SUMMON 接线。火墙通过落点自动触发，结算只作用于这次已付费的生成单位。Decoy 禁止成为能力目标的规则继续由原生消费者执行。两次触墙各支付 1 CP，Holo Decoy 留在场外承伤，阵亡后取消落位。两次绕开火墙的对照均实际落位并可立即移动。四间原生房 26 签并冷重放。[原生签名回执](evidence/fire-wall-holo-decoy.public.json)
 
-两间 390 px Web 专项由 Nova 席实际提交落点和付款，新增 6 签并通过双席恢复与重放。新增完整原子 0。多模型召唤和变形入口仍待接线。[双席 Web 回执](evidence/fire-wall-holo-decoy-web.public.json)
+两间 390 px Web 专项由 Nova 席实际提交落点和付款，新增 6 签并通过双席恢复与重放。新增完整原子 0。[双席 Web 回执](evidence/fire-wall-holo-decoy-web.public.json)
 
 `card:cocoon/ravager-morph-any@1` 复用生命周期适配器固定原 Roach、待 SET 的 Ravager 和计划落点。火墙位移后继用 Ravager 底座测落点，由自动 HITS 与伤亡执行器先结算待落位单位。原 Roach 在此期间留在场上。结算后先 SET 受伤的 Ravager，再移除选中的 Roach 模型，保留同队两个模型。变形移除没有敌方击杀计分，新单位保留本轮激活锁。新增规则原子 0。
 
-两间原生工程房共 12 签，以火墙覆盖和无覆盖落点作对照。火墙房 Ravager 实际承受 4 点伤害，两房均独立冷重放。390 px 手机席从火墙房原第 4 签接手，确认变形和两个 HITS 后继，共 3 签，两席恢复和重放一致。只读重进复核三签的状态哈希，新增签名 0。该接线已在专项房验证，多模型召唤和合并至两规模候选房仍待验。[原生回执](evidence/fire-wall-morph-native.public.json) · [双席 Web 回执](evidence/fire-wall-morph-web.public.json) · [只读重进回执](evidence/fire-wall-morph-web-reentry.public.json)
+两间原生工程房共 12 签，以火墙覆盖和无覆盖落点作对照。火墙房 Ravager 实际承受 4 点伤害，两房均独立冷重放。390 px 手机席从火墙房原第 4 签接手，确认变形和两个 HITS 后继，共 3 签，两席恢复和重放一致。只读重进复核三签的状态哈希，新增签名 0。[原生回执](evidence/fire-wall-morph-native.public.json) · [双席 Web 回执](evidence/fire-wall-morph-web.public.json) · [只读重进回执](evidence/fire-wall-morph-web-reentry.public.json)
+
+## Corpser 的三模型 Roachling 召唤
+
+`unit:corpser__roach_/roachling-infestation-movement-phase@1` 由生命周期适配器锁定生成单位、三体队形和 2 BM 付款。火墙位移后继按声明落点触发，自动 HITS 与逐模型伤亡在场外结算。领队幸存时按原坐标安置剩余模型，领队阵亡时由所属席选择新领队与落点，全灭时取消落位。重排复用原召唤结算器、生成单位、付款和骰值。幸存队形保留伤亡记录、0 Supply 和召唤当阶段的激活锁。新增完整规则原子 0。
+
+领队幸存、换领队和全灭三个原生房共 25 签，各自冷重放一致。换领队还拒绝以原阵亡模型提交。390 px 手机席从另一间同规则原生房第 8 签的伤亡棋面重选领队，确认后新增 1 签，沿用原 2 BM 和伤害骰。双方分别恢复与重放，另一次只读重进新增签名 0。[原生回执](evidence/fire-wall-roachling-native.public.json) · [双席 Web 回执](evidence/fire-wall-roachling-web.public.json) · [只读重进回执](evidence/fire-wall-roachling-web-reentry.public.json)
+
+满额 2000 分工程房 v22 从军表中实际购买的 Corpser 绑定该入口。生命周期版本 2.29.0 共八条来源路由，含 Cocoon、Reaver 和炮塔。服务默认切回 v19 后，来宾仍用冻结的 v22 Builder 导表，双方各花满 2000 矿并冷恢复原房。[v22 建房与回读](evidence/pvp-roachling-full-budget-standard-release-selection-web.public.json)
 
 ## 远程与近战的逐模型模板覆盖
 

@@ -1,0 +1,76 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "latestBundleReadOnlyReentry": true,
+  "newSignedActions": 0,
+  "runRef": "build/wave4-web/firebat/fire-wall-roachling-web-TuGk1f",
+  "results": [
+    {
+      "kind": "fire-wall-roachling",
+      "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+      "sourceRoomId": "wave4-roachling-replacement-leader-fire-wall-roachling-gyGbAi",
+      "sourceStateHash": "b42a396f09f09dcd6ac96bd55f3dd55f0c4c8814817f50c9eb9134942eff41bf",
+      "sourcePrefixReceipts": 8,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "904ef1c274f6f686db8d132c8b046c9856d376d308d96e26301a05e4b9086cf2",
+          "restoredFromSignedJournal": true
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-roachling",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "parentContactModelId",
+            "placementPlan"
+          ],
+          "modelCount": 3,
+          "nativeIntentOnly": true
+        }
+      ],
+      "survivingRoachlingPlaced": true,
+      "sourcePaymentReused": true,
+      "noNewDamageRolls": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-roachling",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "parentContactModelId",
+        "placementPlan"
+      ],
+      "modelCount": 3,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 1,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

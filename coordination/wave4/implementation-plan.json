@@ -228,7 +228,9 @@
         "docs/development/wave4/evidence/pvp-added-tactics-release-selection-web.public.json",
         "docs/development/wave4/evidence/pvp-added-tactics-scanner-native.public.json",
         "docs/development/wave4/evidence/fire-wall-deploy-multimodel-native.public.json",
-        "docs/development/wave4/evidence/fire-wall-deploy-multimodel-web.public.json"
+        "docs/development/wave4/evidence/fire-wall-deploy-multimodel-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-roachling-native.public.json",
+        "docs/development/wave4/evidence/fire-wall-roachling-web.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit.",
       "engineeringSiegeTemplate": {
@@ -360,6 +362,34 @@
           "skirmishWebEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-release-selection-web.public.json",
           "standardCompositionEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-composition-standard.public.json",
           "standardWebEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-full-budget-standard-release-selection-web.public.json",
+          "fullMatchAdmission": false
+        }
+      },
+      "engineeringFireWallRoachling": {
+        "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+        "runtimeVersion": "3.281.0",
+        "existingConsumers": ["unit_lifecycle", "fire_wall_movement", "automatic_hits", "multi_model_casualties", "summon_placement"],
+        "newGameAtoms": 0,
+        "nativeCases": ["retained-leader", "replacement-leader", "destroyed"],
+        "nativeSignedActions": 25,
+        "nativeColdReplay": true,
+        "webSourcePrefixReceipts": 8,
+        "webSignedActions": 1,
+        "bothWebSeatsReplayVerified": true,
+        "newSignedActionsOnWebReentry": 0,
+        "sourceHeldDefinitions": 39,
+        "fullMatchAdmission": false,
+        "nativeEvidenceRef": "docs/development/wave4/evidence/fire-wall-roachling-native.public.json",
+        "webEvidenceRef": "docs/development/wave4/evidence/fire-wall-roachling-web.public.json",
+        "webReentryEvidenceRef": "docs/development/wave4/evidence/fire-wall-roachling-web-reentry.public.json",
+        "candidateComposition": {
+          "abilityScope": "scoped_native_abilities_v22",
+          "lifecycleSourceVersion": "2.29.0",
+          "standardLifecycleRoutesBound": 8,
+          "standardMineralSpentBySide": { "player1": 2000, "player2": 2000 },
+          "standardRoom": "product-wave4-pvp-f4b90cde-ae86-4960-b6e6-de89192967bc",
+          "standardGuestPinnedBuilderAndColdRecoveryVerified": true,
+          "standardWebEvidenceRef": "docs/development/wave4/evidence/pvp-roachling-full-budget-standard-release-selection-web.public.json",
           "fullMatchAdmission": false
         }
       },

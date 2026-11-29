@@ -32,6 +32,7 @@ import {getOfficialReleaseBattlefieldAssetComponentProfileV2}
   from '../../packages/source-data/official-battlefield-asset-component-profile-v1.mjs';
 import {OFFICIAL_COCOON_MORPH_DEFINITION_ID,OFFICIAL_COCOON_RESPAWN_DEFINITION_ID}
   from '../../packages/source-data/official-respawn-morph-data-bundle-v1.mjs';
+import {OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID} from '../../packages/source-data/official-summon-data-bundle-v1.mjs';
 
 export const WAVE4_VERIFIED_ABILITY_SCOPE='scoped_native_abilities_v2';
 export const WAVE4_DIRECTED_ABILITY_SCOPE='scoped_native_abilities_v3';
@@ -53,7 +54,9 @@ export const WAVE4_TIMING_ABILITY_SCOPE='scoped_native_abilities_v18';
 export const WAVE4_TACTICS_ABILITY_SCOPE='scoped_native_abilities_v19';
 export const WAVE4_CREEP_ABILITY_SCOPE='scoped_native_abilities_v20';
 export const WAVE4_COCOON_ABILITY_SCOPE='scoped_native_abilities_v21';
-export const hasWave4CreepScope=scope=>scope===WAVE4_CREEP_ABILITY_SCOPE||scope===WAVE4_COCOON_ABILITY_SCOPE;
+export const WAVE4_ROACHLING_ABILITY_SCOPE='scoped_native_abilities_v22';
+export const hasWave4CocoonScope=scope=>scope===WAVE4_COCOON_ABILITY_SCOPE||scope===WAVE4_ROACHLING_ABILITY_SCOPE;
+export const hasWave4CreepScope=scope=>scope===WAVE4_CREEP_ABILITY_SCOPE||hasWave4CocoonScope(scope);
 export const hasWave4TacticsScope=scope=>scope===WAVE4_TACTICS_ABILITY_SCOPE||hasWave4CreepScope(scope);
 export const hasWave4TimingScope=scope=>scope===WAVE4_TIMING_ABILITY_SCOPE||hasWave4TacticsScope(scope);
 export const hasWave4ReserveAuraScope=scope=>scope===WAVE4_RESERVE_AURA_ABILITY_SCOPE||hasWave4TimingScope(scope);
@@ -71,7 +74,7 @@ export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,
   WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,
   WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_CREEP_ABILITY_SCOPE,
-  WAVE4_COCOON_ABILITY_SCOPE,
+  WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,
 ].includes(scope);
 export const WAVE4_PVP_COCOON_DEFINITION_IDS=Object.freeze([
   OFFICIAL_COCOON_MORPH_DEFINITION_ID,OFFICIAL_COCOON_RESPAWN_DEFINITION_ID,
@@ -186,7 +189,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const creep=hasWave4CreepScope(abilityScope);
   const ownsUnit=id=>opening.pieces.some(piece=>piece.officialUnitRecordKey==='army_units:'+id);
   const ownsCard=id=>candidates.some(candidate=>candidate.tacticalCardRecordKeys.includes('tactical_cards:'+id));
-  const cocoon=abilityScope===WAVE4_COCOON_ABILITY_SCOPE&&ownsCard('cocoon');
+  const cocoon=hasWave4CocoonScope(abilityScope)&&ownsCard('cocoon');
+  const roachling=abilityScope===WAVE4_ROACHLING_ABILITY_SCOPE&&ownsUnit('corpser__roach_');
   const reaver=hasWave4ReaverScope(abilityScope)&&ownsUnit('reaver');
   const slayer=rosterBound?ownsUnit('slayer__stalker_'):skirmish;
   const talDarim=rosterBound&&candidates.some(candidate=>candidate.factionRecordKey==='tactical_cards:tal_darim');
@@ -232,6 +236,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     if(scarabScope)sets.reactionDefinitionIds.push('card:nerazim/might-of-the-nerazim-any@1');
   }
   if(cocoon)sets.unitLifecycleDefinitionIds.push(...WAVE4_PVP_COCOON_DEFINITION_IDS);
+  if(roachling)sets.unitLifecycleDefinitionIds.push(OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID);
   if(pylon){
     sets.reactionDefinitionIds.push(WAVE4_PVP_PYLON_DEFINITIONS.overwatch);
     sets.battlefieldModifierDefinitionIds.push(WAVE4_PVP_PYLON_DEFINITIONS.conduit);
@@ -341,6 +346,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
         includeFireWallCloseRanks:true,includeFireWallRelocationSet:true,includeFireWallOverlap:true,
         includeFireWallSpecialUnitSet:true,...(scarabScope?{includeFireWallSummonSet:true}:{})}:{}),
       ...(cocoon?{includeFireWallMorphSet:true,includeFireWallRespawnSet:true}:{}),
+      ...(roachling?{includeFireWallMultiModelSummon:true}:{}),
       ...(reaver?{includeReleaseBeaconLifecycle:true}:{}),
       ...(directed&&scarabScope?{includeScarabLinkedDefender:true}:{})},
     scenario:{kind:'wave4_pvp_scoped_factory_opening',scale:opening.engagementScale,

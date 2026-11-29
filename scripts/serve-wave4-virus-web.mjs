@@ -59,13 +59,15 @@ const fireWallRespawnSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall
 const fireWallSetSource=fireWallRespawnSource||sourceResult.schema==='starcraft_tmg_wave4_fire_wall_set_v1';
 const fireWallSpecialSetSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_special_set_v1';
 const fireWallMorphSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_morph_v1';
-const fireWallGeneratedSetSource=fireWallSpecialSetSource||fireWallMorphSource||sourceResult.schema==='starcraft_tmg_wave4_fire_wall_summon_v1';
+const fireWallRoachlingSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_roachling_v1';
+const fireWallGeneratedSetSource=fireWallSpecialSetSource||fireWallMorphSource||fireWallRoachlingSource
+  ||sourceResult.schema==='starcraft_tmg_wave4_fire_wall_summon_v1';
 const fireWallWitness=fireWallPlacementSource||fireWallMovementSource||fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallGeneratedSetSource||fireWallOverlapSource;
 const talDarimGeometrySource=talDarimVariantSource||talDarimOverwatchSource||talDarimConduitSource;
 const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
 const directedWitness=slayerSeekSource||slayerPlacementSource||scarabDetonationSource;
-const baseInputs=fireWallMorphSource?await loadWave4FirebatInputs(root)
+const baseInputs=fireWallMorphSource||fireWallRoachlingSource?await loadWave4FirebatInputs(root)
   :fireWallChargeReplanSource?await compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true})
   :fireWallGeneratedSetSource?await loadWave4FireWallSummonInputs(root,{spawnVariants:sourceResult.spawnVariants===true}):fireWallWitness||firebatAttackSource?await loadWave4FirebatInputs(root,fireWallCloseRanksDisplacement?FIREBAT_CREEP_COMPILATION:undefined)
   :reaverSource||talDarimGeometrySource||directedWitness?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,
@@ -81,6 +83,11 @@ const specs=specsPath?await read(path.resolve(specsPath)):firebatMeleeSource
   ?[{id:'firebat-flamer-melee',flow:'firebat-flamer-melee',initial:true,phoneSide:'player1'}]
   :firebatFlamerSource
   ?[{id:'firebat-flamer',flow:'firebat-flamer',initial:true,phoneSide:'player1'}]
+  :fireWallRoachlingSource
+  ?sourceResult.results.filter(row=>row.replanRevision).map(proof=>({
+    id:'fire-wall-roachling',sourceCaseId:proof.id,definitionId:sourceResult.definitionId,placementDefinitionId:sourceResult.definitionId,
+    flow:'fire-wall-roachling',phoneSide:'player2',expectedChildId:proof.childId,summonSetWaitingRevision:proof.replanRevision-1,
+  }))
   :fireWallMorphSource
   ?sourceResult.results.filter(row=>row.damageBeforePlacementAndSourceRemoval).map(proof=>({
     id:'fire-wall-morph',sourceCaseId:proof.id,definitionId:sourceResult.definitionId,placementDefinitionId:sourceResult.definitionId,
@@ -308,6 +315,21 @@ for(const spec of specs) {
         sourceRespawnReplanParameters=followup?.sourceAction?.unitLifecyclePlan?.canonicalParameters;
         assert.equal(sourceRespawnReplanParameters?.placementPlan.placements[0].contactModelId,spec.replacementContactModelId);
       }
+    }else if(fireWallRoachlingSource){
+      const replan=journal[proof.replanRevision-1],afterHits=journal[proof.replanRevision-2];
+      const trigger=journal[proof.boundaryRevision-1];
+      assert.ok(trigger.events.some(event=>event.type==='fire_wall_triggered_before_movement'
+        &&event.summonDefinitionId===spec.definitionId&&event.pieceId===spec.expectedChildId));
+      assert.ok(afterHits.events.some(event=>event.type==='fire_wall_set_replan_required'&&event.pieceId===spec.expectedChildId));
+      assert.ok(replan.events.some(event=>event.type==='fire_wall_set_resumed'&&event.originalSummonPlanHash));
+      let action=replan.action;
+      while(action&&!action.unitLifecyclePlan)action=action.sourceAction;
+      assert.equal(action?.definitionId,spec.definitionId);
+      const {parentContactModelId,placementPlan}=action.unitLifecyclePlan.canonicalParameters;
+      sourceParameters={parentContactModelId,placementPlan:{leadingModelId:placementPlan.leadingModelId,
+        placements:placementPlan.placements.map(({modelId,xMilliInches,yMilliInches,rotationDegrees})=>
+          ({modelId,xMilliInches,yMilliInches,rotationDegrees}))}};
+      fireWallMovingUnitId=action.pieceId;
     }else if(fireWallGeneratedSetSource){
       const receipt=journal[(proof.morphRevision??proof.boundaryRevision)-1];
       assert.ok(receipt.events.some(event=>event.type==='fire_wall_triggered_before_movement'
@@ -392,7 +414,7 @@ for(const spec of specs) {
       sourceParameters=action.meleePlan.canonicalParameters;
     }
     const waitingRevision=spec.fireWallChargeReplan?.waitingRevision??spec.fireWallMotionReplan?.waitingRevision??spec.onTableSetReplan?.waitingRevision
-      ??spec.fireWallCloseRanksReplan?.waitingRevision??spec.fireWallCloseRanksDisplacement?.waitingRevision;
+      ??spec.fireWallCloseRanksReplan?.waitingRevision??spec.fireWallCloseRanksDisplacement?.waitingRevision??spec.summonSetWaitingRevision;
     const hintedPrefix=waitingRevision??((fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallGeneratedSetSource||fireWallOverlapSource)?(proof.morphRevision??proof.boundaryRevision)-1:fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+(spec.scarabTriggerActionType?0:1):slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
       :spec.minimumSourceRevision??(spec.minimumContinuationDepth?proof.trace?.find(row=>row.stackDepth>=spec.minimumContinuationDepth)?.revision-1:0));
     if(talDarimOverwatchSource)assert.ok(hintedPrefix>=0,'TAL_DARIM_OVERWATCH_SIGNED_USE_REQUIRED');
@@ -403,7 +425,7 @@ for(const spec of specs) {
       const menu = () => source.runtime.enumerate(replay.envelope.state,{matchBinding:replay.envelope.matchBinding});
       if((!spec.minimumContinuationDepth||(replay.envelope.state.officialBeforeCasualtyContinuations?.length||0)>=spec.minimumContinuationDepth)
        &&(!(spec.fireWallMotionReplan||spec.fireWallChargeReplan)||replay.envelope.state.pendingOfficialFireWallMovement?.stage==='replan')
-       &&(!spec.onTableSetReplan||replay.envelope.state.pendingOfficialFireWallMovement?.stage==='set')
+       &&(!(spec.onTableSetReplan||fireWallRoachlingSource)||replay.envelope.state.pendingOfficialFireWallMovement?.stage==='set')
        &&(!(spec.fireWallCloseRanksReplan||spec.fireWallCloseRanksDisplacement)||replay.envelope.state.pendingOfficialFireWallMovement?.stage==='fight'
          &&replay.envelope.state.pendingOfficialFireWallMovement.closeRanksCommitted===false)
        &&(spec.initial || (spec.requiredPendingKey?Boolean(replay.envelope.state[spec.requiredPendingKey]):
@@ -435,6 +457,7 @@ for(const spec of specs) {
       ...(talDarimVariantSource ? {verifiedTalDarimVariantPrefix:true} : {}),
       ...(talDarimOverwatchSource ? {verifiedTalDarimOverwatchPrefix:true} : {}),
       ...(talDarimConduitSource ? {verifiedTalDarimConduitPrefix:true} : {}),
+      ...(fireWallRoachlingSource ? {verifiedRoachlingSummonReplan:true} : {}),
       sourceStateHash:prefix.stateHash,sourceBindingHash:prefix.matchBindingHash,sourcePrefixReceipts:prefixReceipts}});
   const native=bound.open();
   const roomId='product-wave4-web-'+spec.id;

@@ -128,6 +128,7 @@ export async function bindWave4TurretRoom({ inputs, state, sourceDefinitionIds, 
   const restoredInitial=runtimeInitialState!==state;
   if(restoredInitial){
     const scarabTimedLife = scenario?.verifiedScarabTimedLifePrefix === true;
+    const roachlingReplan = scenario?.verifiedRoachlingSummonReplan === true;
     const reaverSiege = scenario?.verifiedReaverSiegePrefix === true;
     const reaverSummonPrefix = scarabTimedLife || reaverSiege;
     const talDarimVariant = scenario?.verifiedTalDarimVariantPrefix === true;
@@ -136,6 +137,7 @@ export async function bindWave4TurretRoom({ inputs, state, sourceDefinitionIds, 
     const immutable=['officialReactionFamilySourceBundle','officialCharacteristicStatusFamilySourceBundle','officialGeneratedUnitDataBundle',
       'officialUnitLifecycleFamilySourceBundle','officialModelBaseGeometryDataBundle',
       ...(reaverSummonPrefix ? ['officialSummonDataBundle','officialUnitRoundEndSourceBundle'] : []),
+      ...(roachlingReplan ? ['officialSummonDataBundle'] : []),
       ...(reaverSiege||talDarimVariant ? ['officialRelocationFamilySourceBundle'] : []),
       ...(talDarimVariant||talDarimOverwatch||talDarimConduit ? ['officialStructureSourceBundle'] : []),
       ...(talDarimConduit ? ['officialBattlefieldAssetFamilySourceBundle'] : [])];
@@ -144,7 +146,8 @@ export async function bindWave4TurretRoom({ inputs, state, sourceDefinitionIds, 
       ||scenario.sourceStateHash!==hash(state)||!/^[a-f0-9]{64}$/.test(scenario.sourceBindingHash||'')
       ||!/^[a-f0-9]{64}$/.test(expectedNativeRuntimeHash||'')
       ||immutable.some(key=>{
-        if((reaverSummonPrefix||talDarimVariant||talDarimConduit)&&key==='officialReactionFamilySourceBundle'&&!state[key]&&!runtimeInitialState[key])return false;
+        if((reaverSummonPrefix||roachlingReplan||talDarimVariant||talDarimConduit)
+          &&key==='officialReactionFamilySourceBundle'&&!state[key]&&!runtimeInitialState[key])return false;
         return !state[key]?.bundleHash||state[key].bundleHash!==runtimeInitialState[key]?.bundleHash;
       })
       ||hash(state.armyCompositionUpgradeAuditsBySide)!==hash(runtimeInitialState.armyCompositionUpgradeAuditsBySide))

@@ -24,7 +24,8 @@ const isFireWallCloseRanks=item=>item.flow==='fire-wall-close-ranks';
 const isFireWallSummon=item=>item.flow==='fire-wall-summon';
 const isFireWallSpecialSet=item=>item.flow==='fire-wall-special-set';
 const isFireWallMorph=item=>item.flow==='fire-wall-morph';
-const isFireWallGeneratedSet=item=>isFireWallSpecialSet(item)||isFireWallSummon(item)||isFireWallMorph(item);
+const isFireWallRoachling=item=>item.flow==='fire-wall-roachling';
+const isFireWallGeneratedSet=item=>isFireWallSpecialSet(item)||isFireWallSummon(item)||isFireWallMorph(item)||isFireWallRoachling(item);
 const isFireWallSet=item=>item.flow==='fire-wall-set'||isFireWallGeneratedSet(item);
 const isFireWallMovementProposal=(item,choice)=>isFireWallMotionEntry(item,choice)
   ||isFireWallCloseRanks(item)&&choice.actionType==='fight'||isFireWallSet(item)&&choice.definitionId===item.placementDefinitionId;
@@ -147,7 +148,7 @@ async function operate(page,item,choice,parameterized) {
     if(isScarabDetonationFight(item,choice)||isFireWallSet(item)&&isFireWallMovementProposal(item,choice)
       ||['added-card','added-status-reaction','terran-charge','reaver-siege','tal-darim-variant','slayer-seek','slayer-placement','fire-wall-placement'].includes(item.flow)&&choice.definitionId===item.definitionId){
       const options=item.flow==='slayer-placement'?{optionalFields:['bloodshardTargetUnitId']}:{},
-        freshPlacement=!item.respawnSet&&!item.onTableSetReplan&&choice.constraints?.placementCostCommitted
+        freshPlacement=!item.respawnSet&&!item.onTableSetReplan&&!isFireWallRoachling(item)&&choice.constraints?.placementCostCommitted
           ?item.sourceParameters.placements.filter(row=>(choice.parameterSchema.placements.exactModelIds??choice.parameterSchema.placements.modelIds).includes(row.modelId)):null,
         parameters=item.respawnSet&&choice.constraints?.placementCostCommitted?item.sourceRespawnReplanParameters:
           freshPlacement?{...item.sourceParameters,leadingModelId:freshPlacement[0].modelId,placements:freshPlacement}:item.sourceParameters;
@@ -353,7 +354,7 @@ try {
         const store=openWave3EngineeringStoreV1({directory:path.join(directory,'rooms',item.kind),filename:'room.sqlite',readOnly:true});
         try{const bundle=await store.loadReplayBundle(item.roomId),receipts=bundle.privateJournal.filter(r=>r.payload.type==='accepted_transition').map(r=>r.payload.payload.receipt);
           assert.equal(receipts.length,head.stateRevision);
-          if(item.fireWallMotionReplan||item.onTableSetReplan){
+          if(item.fireWallMotionReplan||item.onTableSetReplan||isFireWallRoachling(item)){
             assert.ok(receipts.every(receipt=>receipt.applyingSeatKey==='player2'&&receipt.confirmationProofHash&&receipt.refereeSignature));
             sourceState=bundle.initialEnvelope.state;
           }
@@ -383,7 +384,7 @@ try {
         await pages[owner].getByText(/LegalSpace hash:\s*[a-f0-9]{64}/).waitFor({timeout:15000});
       }
       const readOnlyScopedReentry=reenterCompleted&&scopedWitnessRooms;
-      const afterWallPrefix=item.fireWallCloseRanksReplan||item.fireWallCloseRanksDisplacement;
+      const afterWallPrefix=item.fireWallCloseRanksReplan||item.fireWallCloseRanksDisplacement||isFireWallRoachling(item);
       let primaryUsed=readOnlyScopedReentry||Boolean(afterWallPrefix&&trace.length)||trace.some(t=>item.definitionId&&t.definitionId===item.definitionId
         ||t.actionType===firebatDeclarationType(item)
         ||isFireWallMovementProposal(item,t)
@@ -443,7 +444,7 @@ try {
           choice=menu.parameterDomains.find(row=>isFireWallProducerDomain(item,row));
           assert.ok(choice,'FIRE_WALL_WEB_PRODUCER_REQUIRED');
           if(primaryUsed&&isFireWallCloseRanks(item))assert.deepEqual(choice.parameterSchema.properties.closeRanksMode.enum,['decline']);
-          if(item.onTableSetReplan||primaryUsed&&(item.reserveSetReplan||item.respawnSet)){
+          if(item.onTableSetReplan||isFireWallRoachling(item)||primaryUsed&&(item.reserveSetReplan||item.respawnSet)){
             assert.equal(choice.constraints.placementCostCommitted,true);
           }
         }else if(item.flow==='fire-wall-movement'&&!primaryUsed){
@@ -580,6 +581,21 @@ try {
         assert.equal(state.pendingAction,undefined);
         assert.equal(state.pendingOfficialFireWallMovement,undefined);
         assert.ok(!state.board.tokens.some(token=>token.tokenKind==='fire_wall'));
+      }else if(isFireWallRoachling(item)){
+        const state=final.envelope.state,events=await signedEvents(item);
+        const before=sourceState.pieces.find(piece=>piece.id===item.expectedChildId);
+        const child=state.pieces.find(piece=>piece.id===item.expectedChildId);
+        assert.ok(!before.isOnField&&!before.isInReserves&&child.isOnField&&child.isSummoned);
+        assert.equal(before.currentModels,1);
+        assert.equal(child.currentModels,before.currentModels);
+        assert.deepEqual(child.destroyedModelIds,before.destroyedModelIds);
+        assert.equal(child.currentSupply,0);
+        assert.equal(child.lastLeadingModelId,item.sourceParameters.placementPlan.leadingModelId);
+        assert.equal(child.summonParentPieceId,item.fireWallMovingUnitId);
+        assert.equal(events.filter(event=>event.type==='summoned_unit_deployed').length,1);
+        assert.ok(events.some(event=>event.type==='fire_wall_set_resumed'&&event.originalSummonPlanHash));
+        assert.ok(events.every(event=>!['ability_resource_paid','tactical_card_exhausted','automatic_hits_damage','special_ability_resolved'].includes(event.type)));
+        assert.equal(state.pendingOfficialFireWallMovement,undefined);
       }else if(isFireWallMorph(item)){
         const state=final.envelope.state,events=await signedEvents(item);
         const child=state.pieces.find(piece=>piece.id===item.expectedChildId);
@@ -1245,6 +1261,8 @@ try {
         ...(isFireWallMorph(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           placementDefinitionId:item.placementDefinitionId,damageBeforePlacementAndSourceRemoval:true,
           sourceModelId:item.sourceModelId,survivingSourceModels:2,newUnitActivationLocked:true}:{}),
+        ...(isFireWallRoachling(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
+          survivingRoachlingPlaced:true,sourcePaymentReused:true,noNewDamageRolls:true}:{}),
         ...(isFireWallSet(item)&&!isFireWallGeneratedSet(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           placementDefinitionId:item.placementDefinitionId,paidWith:item.paidWith,paymentCount:item.paidWith==='none'?0:1,
           damageBeforePlacement:true,...(item.entryFromReserves?{reserveManifestAndSupplyVerified:true}: {}),

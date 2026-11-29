@@ -1,0 +1,55 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_roachling_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+  "results": [
+    {
+      "id": "retained-leader",
+      "roomId": "wave4-roachling-retained-leader-fire-wall-roachling-cBfMkr",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-roachling-cBfMkr/retained-leader",
+      "childId": "summoned:1:roachling",
+      "boundaryRevision": 5,
+      "signedActions": 8,
+      "survivingModels": 1,
+      "paidBiomass": 2,
+      "paidOnce": true,
+      "armourDiceUnchanged": true,
+      "coldReplay": true,
+      "stateHash": "290618b959a66e0e2202c0c855228fa1c19c6b6285f4365d5d281ed717aa35ff"
+    },
+    {
+      "id": "replacement-leader",
+      "roomId": "wave4-roachling-replacement-leader-fire-wall-roachling-cBfMkr",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-roachling-cBfMkr/replacement-leader",
+      "childId": "summoned:1:roachling",
+      "boundaryRevision": 5,
+      "signedActions": 9,
+      "replanRevision": 9,
+      "survivingModels": 1,
+      "paidBiomass": 2,
+      "paidOnce": true,
+      "armourDiceUnchanged": true,
+      "coldReplay": true,
+      "stateHash": "e05b4832049069841685bb8282f2700863a07e81a7d32c9fe9611e5abe0357a5"
+    },
+    {
+      "id": "destroyed",
+      "roomId": "wave4-roachling-destroyed-fire-wall-roachling-cBfMkr",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-roachling-cBfMkr/destroyed",
+      "childId": "summoned:1:roachling",
+      "boundaryRevision": 5,
+      "signedActions": 8,
+      "survivingModels": 0,
+      "paidBiomass": 2,
+      "paidOnce": true,
+      "armourDiceUnchanged": true,
+      "coldReplay": true,
+      "stateHash": "c81bffbcfd52f1c40dfddff2c9472a0da60c64438914d6e3e28623fdf2b67542"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

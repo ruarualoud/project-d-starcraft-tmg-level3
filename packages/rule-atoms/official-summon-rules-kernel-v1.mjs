@@ -253,7 +253,7 @@ export function resolveOfficialSummonPlacementV1(input = {}) {
     }
   }
   if (currentBundle(bundle)) {
-    for (const model of projected.models) {
+    for (const model of projected.models.filter(model => model.isOnField)) {
       const surface = deriveOfficialModelSurfacePlacementV2(tempState, { pieceId: projected.id, modelId: model.id });
       model.elevation = surface.elevation;
       model.supportTerrainIds = [...surface.supportTerrainIds];
@@ -326,6 +326,7 @@ export function resolveOfficialSummonDeploymentV1(input = {}) {
     placementPlan: input.placementPlan, rulesOwnedPlacementRequested: true });
   const modelPositions = new Map(placement.finalModelPositions.map((entry) => [entry.modelId, entry]));
   const models = summoned.models.map((model) => {
+    if (model.isDestroyed === true) return { ...model, isOnField: false };
     const position = modelPositions.get(model.id);
     if (!position) fail("SUMMON_PLACEMENT_MODEL_INVALID", model.id);
     return { ...model, xInches: position.xMilliInches / 1000,
