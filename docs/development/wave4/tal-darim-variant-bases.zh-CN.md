@@ -22,7 +22,7 @@ Overwatch Web 从 32 个签名动作后的原生状态开始，手机端确认�
 
 Warp Conduit 原生两轮共 36 个签名动作。Proxy Pylon 首轮受锁，第二轮允许指定地面预备队沿 Ø80 mm 底座周界部署。源周界、投入 Supply 和结束激活写入同一回执，部署后的下一次入口查询排除已耗用的水晶塔。手机 Web 使用标准部署表单选入口、录路径及放齐三模型。一次确认后交换行动方，双方恢复通过。[原生回执](evidence/tal-darim-warp-conduit.public.json) · [部署 Web 回执](evidence/tal-darim-warp-conduit-web.public.json)
 
-上述范围增加 0 个原子。Slayer 的 Bloodshard Blink、Seek Bloodshed 和武器，以及 Pylon 的 Bloodshard Monument 仍待接线。整版 500／2000 分 Web 建房和双席对战继续推进。
+上述范围增加 0 个原子。Slayer 的 Bloodshard Blink 与 Seek Bloodshed 见其专项报告，Bloodshard Monument 和同房接线见下文。
 
 ## Bloodshard Monument
 
@@ -34,8 +34,14 @@ Warp Conduit 原生两轮共 36 个签名动作。Proxy Pylon 首轮受锁，第
 
 v15 工程房从实际军表读取 Slayer、Tal’darim 势力、Warp Prism 和 Reaver。Slayer 接入移动、PLACE 和反应，Tal’darim 绑定 Proxy Pylon、Bloodshard Monument 与三条 Chain of Ascension，实际购入 Warp Prism 时绑定 Phase。Reaver 军表按实际出现绑定 Scarab、Shuttle 和轮末后继。复用现有原生消费者，新增游戏原子 0。
 
-2000 分 Web 大厅接受 Tal’darim 对 Stukov 的军表，导出回读及错版拒绝通过。服务默认切回 v14 后，原选房以 v15 创建并在再次重启后由两席恢复到同一初始哈希。对照重建两个 v14 原房的初始状态与定义列表，状态哈希、定义顺序逐项相同。Proxy Pylon 的 Overwatch 和 Warp Conduit 在具名专项已验，仍待合入此房间配置。
+2000 分 Web 大厅接受 Tal’darim 对 Stukov 的军表，导出回读及错版拒绝通过。服务默认切回 v14 后，原选房以 v15 创建并在再次重启后由两席恢复到同一初始哈希。对照重建两个 v14 原房的初始状态与定义列表，状态哈希、定义顺序逐项相同。Proxy Pylon 的 Overwatch 和 Warp Conduit 的同房配置见下文。
 
 [2000 分发布选择回执](evidence/pvp-tal-darim-release-selection-web.public.json)
 
 同一 v15 配置在 500／2000 分各签五次开局动作，双模型 Slayer 在两局均实际部署，并逐房通过独立只读冷重放。500 分双方各实花 500，2000 分房依允许未用资源作废的建军政策，双方实花 500／821。此回执覆盖开局及配置绑定，2000 分的完整军表对局继续验收。[两分值原生开局](evidence/pvp-engineering-tal-darim-openings.public.json)
+
+## v16 的 Pylon 与感染炮塔
+
+v16 在实际 Tal’darim 军表上追加 Overwatch、Overcharged Pylon 和 Warp Conduit 三个来源 ID。Pylon 与感染炮塔共享原生结束激活反应，授权各自的 Overcharged Pylon 和 Firefly Missiles。Warp Conduit 使用已验的原生底座周界入场和激活收尾。新增完整原子 0。
+
+2000 分 Tal’darim 对 Stukov 在同一个 Web 房绑定两套反应来源和各自武器，并保留 Warp Conduit 来源。服务以 v15 为默认重新启动，两席都恢复到固定 v16 的同一初始状态。该轮验证到建房、版本和恢复。两项 Pylon 能力在此房间的实际执行继续验收。[同房发布选择回执](evidence/pvp-tal-darim-pylon-release-selection-web.public.json)

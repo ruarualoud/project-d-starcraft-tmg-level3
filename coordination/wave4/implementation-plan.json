@@ -216,7 +216,8 @@
         "docs/development/wave4/evidence/firebat-stimpack-flamer.public.json",
         "docs/development/wave4/evidence/pvp-siege-template-coverage-timing.public.json",
         "docs/development/wave4/evidence/firebat-stimpack-flamer-melee.public.json",
-        "docs/development/wave4/evidence/firebat-settlement-audit.public.json"
+        "docs/development/wave4/evidence/firebat-settlement-audit.public.json",
+        "docs/development/wave4/evidence/pvp-tal-darim-pylon-release-selection-web.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit.",
       "engineeringSiegeTemplate": {
@@ -310,7 +311,8 @@
         "docs/development/wave4/evidence/pvp-reaver-release-selection-web.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-reaver-shuttle-landing.public.json",
         "docs/development/wave4/evidence/pvp-tal-darim-release-selection-web.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-tal-darim-openings.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-tal-darim-openings.public.json",
+        "docs/development/wave4/evidence/pvp-tal-darim-pylon-release-selection-web.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -551,6 +553,19 @@
         "nativeOpeningSignedActionsByScale": {
           "Skirmish": 5,
           "Standard": 5
+        },
+        "pylonConfiguration": {
+          "abilityScope": "scoped_native_abilities_v16",
+          "sourceDefinitionIds": [
+            "unit:tal_darim_pylon/overwatch-assault-phase@1",
+            "unit:tal_darim_pylon/overcharged-pylon-assault-phase@1",
+            "unit:tal_darim_pylon/warp-conduit-any-phase@1"
+          ],
+          "sameRoomOverwatchSources": true,
+          "bothSeatsRecovered": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-tal-darim-pylon-release-selection-web.public.json",
+          "combatInSameRoomVerified": false,
+          "newGameAtoms": 0
         }
       }
     },
@@ -824,5 +839,5 @@
     "续验 v12、v13 和 v14 的两规模原签房、复合能力实战及终局冷重放。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T12:31:26.069Z"
+  "updatedAt": "2026-11-29T12:33:49.552Z"
 }

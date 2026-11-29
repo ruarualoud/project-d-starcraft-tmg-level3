@@ -7,8 +7,8 @@ import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
-  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,hasWave4ReaverScope,WAVE4_PVP_REAVER_DEFINITIONS,
-  WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,WAVE4_PVP_TAL_DARIM_DEFINITIONS,
+  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
+  WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
   hasWave4FireWallScope,hasWave4StukovCombatScope,hasWave4InfestedTurretScope,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {wave4AbilityIntent,wave4ReaverMatchIntent,wave4SourceDomain as sourceDomain} from './support/wave4-pvp-ability-witness-v1.mjs';
@@ -70,10 +70,11 @@ const turretScope=hasWave4InfestedTurretScope(abilityScope);
 const stukovScope=hasWave4StukovCombatScope(abilityScope);
 const fireWallScope=hasWave4FireWallScope(abilityScope);
 const reaverScope=abilityScope===WAVE4_REAVER_ABILITY_SCOPE;
-const talDarimScope=abilityScope===WAVE4_ROSTER_ABILITY_SCOPE;
+const talDarimScope=hasWave4RosterAbilityScope(abilityScope);
+const pylonScope=abilityScope===WAVE4_PYLON_ABILITY_SCOPE;
 assert.ok(!reuseSiegeLineup||abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE);
 const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
-const evidenceBase='pvp-engineering-web'+(talDarimScope?'-tal-darim':reaverScope?'-reaver':fireWallScope?'-fire-wall':stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
+const evidenceBase='pvp-engineering-web'+(pylonScope?'-tal-darim-pylon':talDarimScope?'-tal-darim':reaverScope?'-reaver':fireWallScope?'-fire-wall':stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
   :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?'-formation-terrain'
   :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?'-terrain'
   :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
@@ -328,9 +329,10 @@ function turretMatchIntent(state,domains){
   const set=specialUnitSetIntent(state,domains);
   if(set)return set;
   const {infestation,overwatch}=WAVE4_PVP_TURRET_DEFINITIONS;
-  const reaction=domains.find(row=>row.definitionId===infestation||row.definitionId===overwatch);
+  const reaction=domains.find(row=>row.definitionId===infestation||row.definitionId===overwatch
+    ||pylonScope&&row.definitionId===WAVE4_PVP_PYLON_DEFINITIONS.overwatch);
   if(reaction)return {domain:reaction,parameters:timingParameters(sourceDomain(reaction))};
-  const firefly=domains.find(row=>row.actionType==='ranged_attack'&&row.weaponName==='Firefly Missiles'
+  const firefly=domains.find(row=>row.actionType==='ranged_attack'&&(row.weaponName==='Firefly Missiles'||pylonScope&&row.weaponName==='Overcharged Pylon')
     &&sourceDomain(row).parameterSchema.targetUnitId?.enum?.length);
   return firefly?{domain:firefly,parameters:{targetUnitId:sourceDomain(firefly).parameterSchema.targetUnitId.enum[0]}}:null;
 }
@@ -775,6 +777,8 @@ async function combatProgress(prior,head){
       &&(turretScope&&event.sourceDefinitionId===WAVE4_PVP_TURRET_DEFINITIONS.set
         ||talDarimScope&&event.sourceDefinitionId===OFFICIAL_PROXY_PYLON_DEFINITION_ID))
     ||(stukovScope&&['infestation_status_applied','infestation_activation_exchanged','infestation_damage_cleanup_completed'].includes(event.type))
+    ||(pylonScope&&(event.type==='tal_darim_pylon_overwatch_completed'
+      ||event.type==='reaction_ability_resolved'&&event.definitionId===WAVE4_PVP_PYLON_DEFINITIONS.overwatch))
     ||(stukovScope&&event.type==='reaction_ability_resolved'&&WAVE4_PVP_STUKOV_DEFINITIONS.reactions.includes(event.definitionId))
     ||(event.type==='summoned_unit_deployed'&&event.sourceDefinitionId?.startsWith('unit:reaver/'))
     ||(hasWave4ReaverScope(abilityScope)&&(event.type==='named_round_once_game_override_granted'&&event.definitionId===WAVE4_PVP_REAVER_DEFINITIONS.microfactory
