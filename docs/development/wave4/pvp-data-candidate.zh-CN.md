@@ -51,6 +51,8 @@ v21 的 500 分原房部署 Firebat 和 Roach 后，390 px 手机席在第 6 签
 
 v20 的 500 分原房至第二轮第 55 签，Firebat 遇到两道火墙，所属席第 44 签选择来源，第 48 签结算 4 点伤害并移除两个模型，第 49 签重排后完成 Run。满额 2000 分原房至首轮第 36 签。Siege Tank 的普通攻击 Twin Cannon 在第 23 签经防守席 Ground Armor 后，第 26 签由防守席分配并移除一名 Slayer。两份检查点均从原开局的签名延续。[500 分实战回执](evidence/pvp-engineering-web-creep-displacement-combat-skirmish.public.json) · [2000 分实战回执](evidence/pvp-engineering-web-creep-displacement-full-budget-combat-standard.public.json)
 
+同一 v20 500 分房沿原签名打完五轮，第 177 签按任务轮数结束，玩家二以 1–0 获胜。原房双席恢复通过。独立服务从同一签名数据库的副本恢复桌面和 390 px 手机两席，终态、比分、胜方及七次攻击的回执逐字段一致，新增签名 0。[500 分终局](evidence/pvp-engineering-web-creep-displacement-match-skirmish.public.json) · [独立双席冷重放](evidence/pvp-engineering-web-creep-displacement-terminal-replay-skirmish.public.json)
+
 同一 v20 满额原房第 45 签由 Stukov 席实付 1 BM 切入 Siege Mode。第 57 签结清 Shock Cannon，盖板覆盖主目标的一名 Slayer，按 BT+4 投 5 骰，固定 Surge 1，1 个命中绕过护甲，另投 1 颗护甲骰。该落点形成一批，第 57 签武器收尾，验签到第三轮第 72 签。逐批审计从同一房间的签名验证炮手、变形和原骰，累计覆盖 11 间原房的 15 发 Shock Cannon。[v20 实签 Siege 检查点](evidence/pvp-engineering-web-creep-displacement-full-budget-siege-standard.public.json) · [逐批审计](evidence/pvp-siege-template-settlement-audit.public.json)
 
 第 72 签 Warp Conduit 结束该单位的移动激活，玩家一先取得激活结束反应的优先权。第 73 签玩家一放弃，第 74 签玩家二结清 Brutal Instinct，反应关闭并恢复玩家二的移动行动权。整局验收分别核对窗口优先席和窗口关闭后的行动席。[交接原签](evidence/pvp-creep-v20-standard-conduit-reaction-handoff.public.json)

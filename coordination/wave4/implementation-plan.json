@@ -1082,6 +1082,16 @@
           "runReplannedRevision": 49,
           "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-combat-skirmish.public.json"
         },
+        "terminalMatch": {
+          "revision": 177,
+          "round": 5,
+          "scores": { "player1": 0, "player2": 1 },
+          "winnerSideKey": "player2",
+          "recoveredBothSeats": true,
+          "independentTerminalReplayNewSignedActions": 0,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-match-skirmish.public.json",
+          "independentTerminalReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-terminal-replay-skirmish.public.json"
+        },
         "fullMatchAdmission": false
       },
       "engineeringCreepDisplacementStandardOpening": {
