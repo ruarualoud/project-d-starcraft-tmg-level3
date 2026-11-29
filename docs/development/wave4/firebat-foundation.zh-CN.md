@@ -201,6 +201,8 @@ Fire it Up 与 Flame Strike 的伤亡复核同时读取签名回执的实际提�
 
 v17 的 500 分原房曾在第 80 签后因漏导入射击几何查询而拒绝合法的 Fire it Up。补齐原生模板执行器的导入后，从同一签名房恢复。第 81 签声明，第 84 签结清普通批，第 87 签结清覆盖两名 Slayer 的 FT 主批，固定 Surge 2，武器完成一次。本次盖板为单目标批次。v19 的 500 分原房第 16 签结清普通 Perdition Flamethrower，第 32 签设置 Proxy Pylon。[v17 实战盖板](evidence/pvp-engineering-web-tal-darim-reserve-aura-combat-skirmish.public.json) · [v19 实战检查点](evidence/pvp-engineering-web-tactics-combat-skirmish.public.json)
 
+v19 的 500 分原房第三轮第 81 签对火墙实签 Ground Armor，第 85 签结清伤害并继续移动。该房从第 86 签改由加载射击几何修复的同版服务恢复。第 87 签签入 Fire it Up，第 90 签结清普通批，第 93 签结清覆盖两名 Slayer 的 FT 主批，固定 Surge 2。两批均完成攻防，整把武器只完成一次。签名核对至第 97 签。[v19 原房续打](evidence/pvp-engineering-web-tactics-fire-it-up-skirmish.public.json)
+
 同一 v17 原房第五轮第 167 签终局，Terran 方以 1–0 获胜。整局四次触发火墙，第 147 签移除一名 Slayer 并打开移动重排。桌面与手机席均从原服务恢复并重放到终态。第 84／87 签的 Fire it Up 两批也加入逐批审计，现共九房、31 批。[v17 双席终局](evidence/pvp-engineering-web-tal-darim-reserve-aura-match-skirmish.public.json) · [盖板逐批审计](evidence/firebat-settlement-audit.public.json)
 
 独立 Web 服务恢复同一 500 分原房。两席冷重放的第 167 签、比分、棋面哈希、火墙和盖板结算均与原房回执一致，新增签名 0。v17 的满额 2000 分原房也有独立双席冷重放回执。[v17 500 分冷重放](evidence/pvp-engineering-web-tal-darim-reserve-aura-terminal-replay-skirmish.public.json) · [v17 2000 分冷重放](evidence/pvp-engineering-web-tal-darim-full-budget-terminal-replay-standard.public.json)

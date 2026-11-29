@@ -1306,6 +1306,15 @@
           "proxyPylonRevision": 32,
           "fireWallSetupRevision": 6,
           "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-combat-skirmish.public.json",
+          "fireItUpAfterServiceRecovery": {
+            "resumedFromRevision": 86,
+            "fireItUpDeclarationRevision": 87,
+            "numericBatchRevision": 90,
+            "flamerBatchCompletionRevision": 93,
+            "verifiedThroughRevision": 97,
+            "groundArmourFireWallReactionRevision": 81,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-fire-it-up-skirmish.public.json"
+          },
           "fullMatchAdmission": false
         },
         "fullBudgetStandardTerminal": {

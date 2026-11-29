@@ -1,0 +1,215 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_combat_v1",
+  "status": "verified_signed_combat_checkpoint",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/tactics-v19-media-pGzFRn",
+  "abilityScope": "scoped_native_abilities_v19",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "roomId": "product-wave4-pvp-257973f2-7c9f-437d-8a6a-7d721e720527",
+      "checkpointRevision": 5,
+      "openingStateHash": "3029abc00a4ab42f3b03a1b95beee35ccf53c7565a9d4ccc894abcfa3242e4b5",
+      "revision": 97,
+      "stateHash": "e334d02e131f69769f598f140e37c868be126f8cd3a28f336cd1ece5fe4cbd3b",
+      "round": 3,
+      "phase": "assault",
+      "scores": {
+        "player1": 0,
+        "player2": 0
+      },
+      "terminal": false,
+      "signedActions": 92,
+      "actualAttacks": [
+        {
+          "revision": 16,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 90,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 93,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 97,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-2",
+          "weaponName": "Quad K12",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 0
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 32,
+          "type": "spawn_round_ability_lock_bound",
+          "definitionId": "card:tal_darim/proxy-pylon-any@1",
+          "pieceId": "special:2:tal_darim_pylon:1"
+        },
+        {
+          "revision": 81,
+          "type": "reaction_ability_resolved",
+          "definitionId": "card:forge/ground-armor-any@2",
+          "pieceId": "player1-tactical-1"
+        }
+      ],
+      "firebatActions": [
+        {
+          "revision": 7,
+          "type": "stimpack_resolved",
+          "pieceId": "player2-unit-1"
+        },
+        {
+          "revision": 35,
+          "type": "stimpack_resolved",
+          "pieceId": "player2-unit-1"
+        },
+        {
+          "revision": 70,
+          "type": "stimpack_resolved",
+          "pieceId": "player2-unit-1"
+        },
+        {
+          "revision": 87,
+          "type": "firebat_flamer_declared",
+          "pieceId": "player2-unit-1",
+          "numericModelCount": 1,
+          "coverageReceiptHash": "e21d8d5cfeea1f4cf62f0c122df70ea3d7ba4542ed4391bba5a5df53eaca20db"
+        },
+        {
+          "revision": 93,
+          "type": "ranged_weapon_completed",
+          "pieceId": "player2-unit-1"
+        }
+      ],
+      "firebatSettlements": {
+        "completed": [
+          {
+            "pieceId": "player2-unit-1",
+            "melee": false,
+            "declarationRevision": 87,
+            "coverageReceiptHash": "e21d8d5cfeea1f4cf62f0c122df70ea3d7ba4542ed4391bba5a5df53eaca20db",
+            "completionRevision": 93,
+            "resolved": [
+              {
+                "revision": 90,
+                "batchId": "numeric",
+                "targetId": "player1-unit-1",
+                "targetKind": "numeric",
+                "attackDice": 2,
+                "armourDice": 2,
+                "evadeDice": 0,
+                "totalDamage": 1,
+                "casualtyModelIds": [],
+                "supplyLost": 0
+              },
+              {
+                "revision": 93,
+                "batchId": "player2-unit-1-model-3::player1-unit-1",
+                "targetId": "player1-unit-1",
+                "targetKind": "primary",
+                "coveredModels": 2,
+                "targetOwner": "player1",
+                "attackDice": 2,
+                "armourDice": 2,
+                "evadeDice": 0,
+                "fixedSurge": 2,
+                "totalDamage": 1,
+                "casualtyModelIds": [],
+                "supplyLost": 0
+              }
+            ],
+            "skipped": []
+          }
+        ]
+      },
+      "fireWallActions": [
+        {
+          "revision": 6,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:1:player2-unit-1"
+        },
+        {
+          "revision": 34,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:2:player2-unit-1"
+        },
+        {
+          "revision": 44,
+          "type": "fire_wall_source_choice_opened",
+          "pieceId": "player2-unit-1"
+        },
+        {
+          "revision": 45,
+          "type": "fire_wall_source_chosen",
+          "pieceId": "player2-unit-1"
+        },
+        {
+          "revision": 45,
+          "type": "fire_wall_triggered_before_movement",
+          "tokenId": "fire-wall:1:player2-unit-1",
+          "pieceId": "player2-unit-1"
+        },
+        {
+          "revision": 49,
+          "type": "automatic_hits_damage",
+          "pieceId": "player2-unit-1",
+          "damage": 3,
+          "casualtyCount": 2
+        },
+        {
+          "revision": 49,
+          "type": "fire_wall_movement_replan_required",
+          "pieceId": "player2-unit-1"
+        },
+        {
+          "revision": 69,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:3:player2-unit-1"
+        },
+        {
+          "revision": 79,
+          "type": "fire_wall_triggered_before_movement",
+          "tokenId": "fire-wall:3:player2-unit-1",
+          "pieceId": "player1-unit-1"
+        },
+        {
+          "revision": 85,
+          "type": "automatic_hits_damage",
+          "pieceId": "player1-unit-1",
+          "damage": 1,
+          "casualtyCount": 0
+        },
+        {
+          "revision": 85,
+          "type": "fire_wall_movement_resumed",
+          "pieceId": "player1-unit-1"
+        }
+      ],
+      "siegeModeTransforms": [],
+      "siegeSettlements": {
+        "completed": []
+      },
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}
