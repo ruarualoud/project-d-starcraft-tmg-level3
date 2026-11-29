@@ -50,3 +50,11 @@ Warp Prism Phase 的双模型房给出 2.154 英寸的随队距敌下界，实�
 新版 390 px Web 专项验证了这次 Phase 的地形落点，以及两间 Seek 单、双模型绕障房。Seek 由实际供给损失进入反应，分别移动 8 英寸和 4 英寸，各支付 1 PE。三间 Web 房共 5 签，各由两席恢复并重放。[Phase 双席回执](evidence/slayer-placement-terrain-formation-web.public.json) · [Seek 原生回执](evidence/slayer-seek-v5.public.json) · [Seek 双席回执](evidence/slayer-seek-web-v5.public.json)
 
 存在多块独立障碍、跨高程或队形连线使当前下界不可达的场景，规则器仍需要相应的路线或队形证明。
+
+## 两块独立地形绕障
+
+3.275.0 的 Seek 联合下界纳入最多八个障碍圆，使两块矩形墙的各角点可以同时进入证明。障碍圆给出保守下界，原生 Move 再核对整张桌面的实际地形、速度和队形。旧房沿用原证明范围，上一配置的双模型路线四个原签冷重放哈希一致。
+
+新规则三间原生房共 12 签。复验单、双模型的 8／4 英寸路线，也在此前没有可签路线的两块独立墙场景走满 8 英寸。受实际友军 Supply 损失触发，付款一次，原行动权恢复。两块墙场景另有 390 px 手机 Web 房实签 2 个动作，两席各自恢复并核对重放。[原生回执](evidence/slayer-seek-v6.public.json) · [双席 Web 回执](evidence/slayer-seek-compound-web.public.json)
+
+新版证明目前适用于验收的地面路线。跨高程和连线约束导致下界无法达到的情况仍需专门证明。

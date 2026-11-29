@@ -1,4 +1,4 @@
-import { OFFICIAL_SEEK_BLOODSHED_ID, hasOfficialSlayerTerrainDirectionsV1, hasOfficialSlayerCertifiedDirectionsV1,
+import { OFFICIAL_SEEK_BLOODSHED_ID, hasOfficialSlayerTerrainDirectionsV1, hasOfficialSlayerCertifiedDirectionsV1, hasOfficialSlayerCompoundTerrainV1,
   hasOfficialSlayerDirectedActionsV1, officialSlayerFormationTerrainV1 }
   from './official-slayer-bloodshard-v1.mjs';
 import {supportsOfficialDisengageRemovalV1,instantiateOfficialDisengageRemovalV1,applyOfficialDisengageRemovalV1} from './official-disengage-removal-v1.mjs';
@@ -2437,7 +2437,7 @@ function lungeReferenceDirection(start, referenceCenter) {
     y: (referenceCenter.yMilliInches - start.yMilliInches) / length };
 }
 
-function strongestLungeForwardBound(start, direction, progress, blockers, certifiedJointObstacles = false, allowCentrePlane = false) {
+function strongestLungeForwardBound(start, direction, progress, blockers, certifiedJointObstacles = false, allowCentrePlane = false, options) {
   const bounds = blockers.map(blocker => measureOfficialRoundObstacleForwardPathBoundV1(start, direction, progress,
     blocker, { allowCentrePlane }))
     .filter(Boolean);
@@ -2445,7 +2445,7 @@ function strongestLungeForwardBound(start, direction, progress, blockers, certif
   const single = bounds.sort((left, right) => right.minimumLengthMilliInches - left.minimumLengthMilliInches
     || left.blockerId.localeCompare(right.blockerId))[0] ?? null;
   if (!certifiedJointObstacles) return single;
-  const joint = measureOfficialRoundObstacleUnionForwardPathBoundV1(start, direction, progress, blockers);
+  const joint = measureOfficialRoundObstacleUnionForwardPathBoundV1(start, direction, progress, blockers, options);
   return joint && (!single || joint.minimumLengthMilliInches > single.minimumLengthMilliInches + 0.0001)
     ? joint : single;
 }
@@ -3063,7 +3063,7 @@ function* seekBloodshedDetours(state, actor, model, start, direction, limit, spe
   const clearance = groundLungeRoundClearance(state, actor,
     { points: [{ ...start, elevation: 'ground' }, pointAt(limit)] }, speed, includeTerrainCorners);
   if (!clearance?.blockers.length) return;
-  const lowerAt = progress => strongestLungeForwardBound(start, direction, progress, clearance.blockers, true, certified);
+  const lowerAt = progress => seekBloodshedForwardBound(state, start, direction, progress, clearance.blockers, certified);
   if (!lowerAt(limit)) return;
   let low = 1, high = limit;
   while (low < high) {
@@ -3101,6 +3101,11 @@ function* seekBloodshedDetours(state, actor, model, start, direction, limit, spe
   }
 }
 
+function seekBloodshedForwardBound(state, start, direction, progress, blockers, allowCentrePlane) {
+  const options = hasOfficialSlayerCompoundTerrainV1(state) ? { maxBlockers: MAX_LUNGE_UNION_BLOCKERS } : undefined;
+  return strongestLungeForwardBound(start, direction, progress, blockers, true, allowCentrePlane, options);
+}
+
 function certifySeekBloodshedDetour(state, actor, path, reference, speed, certified, includeTerrainCorners) {
   const [start, departure] = path.points;
   const [arrival, end] = path.points.slice(-2);
@@ -3114,7 +3119,7 @@ function certifySeekBloodshedDetour(state, actor, path, reference, speed, certif
   const clearance = groundLungeRoundClearance(state, actor, path, speed, includeTerrainCorners);
   const progress = (end.xMilliInches - start.xMilliInches) * direction.x
     + (end.yMilliInches - start.yMilliInches) * direction.y;
-  const lower = clearance && strongestLungeForwardBound(start, direction, progress, clearance.blockers, true, certified);
+  const lower = clearance && seekBloodshedForwardBound(state, start, direction, progress, clearance.blockers, certified);
   return Boolean(lower && Math.round(lower.minimumLengthMilliInches - 0.0001) === path.distanceMilliInches
     && Math.abs(path.distanceMilliInches - speed) <= TOLERANCE);
 }
@@ -3146,7 +3151,7 @@ function seekBloodshedLeaderBound(state, actor, entry, targetBases, includeTerra
     const clearance = groundLungeRoundClearance(state, actor, { points: [
       { ...start, elevation: 'ground' }, { ...footprint.center, elevation: 'ground' },
     ] }, boardSpan, includeTerrainCorners);
-    const lower = clearance && strongestLungeForwardBound(start, direction, progress, clearance.blockers, true, true);
+    const lower = clearance && seekBloodshedForwardBound(state, start, direction, progress, clearance.blockers, true);
     return Math.floor((lower?.minimumLengthMilliInches ?? progress) - 0.5);
   })));
 }

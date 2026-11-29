@@ -1,0 +1,85 @@
+{
+  "schema": "starcraft_tmg_wave4_slayer_seek_v6",
+  "status": "passed_scoped",
+  "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+  "results": [
+    {
+      "id": "terrain-detour",
+      "roomId": "wave4-slayer-seek-terrain-detour",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-7VXgE2/terrain-detour",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "terrainId": "seek-wall",
+      "terrainFootprint": {
+        "shape": "axis_aligned_rectangle",
+        "minXMilliInches": 13500,
+        "maxXMilliInches": 14300,
+        "minYMilliInches": 11600,
+        "maxYMilliInches": 12400
+      },
+      "detour": true,
+      "modelsMoved": 1,
+      "waypoints": 24,
+      "distanceMilliInches": 8000,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "7053993d002b6175c6c10bb95cb02d29fd09c9a6e70f5bd4cc95f40cc2294cfc"
+    },
+    {
+      "id": "multi-terrain-detour",
+      "roomId": "wave4-slayer-seek-multi-terrain-detour",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-7VXgE2/multi-terrain-detour",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "terrainId": "seek-wall",
+      "terrainFootprint": {
+        "shape": "axis_aligned_rectangle",
+        "minXMilliInches": 12100,
+        "maxXMilliInches": 12220,
+        "minYMilliInches": 10700,
+        "maxYMilliInches": 11000
+      },
+      "detour": true,
+      "modelsMoved": 2,
+      "waypoints": 10,
+      "distanceMilliInches": 4000,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "805e50bdced899a5d271811b5ff930de9826c541876962f114ba6499a3a31106"
+    },
+    {
+      "id": "compound-terrain-detour",
+      "roomId": "wave4-slayer-seek-compound-terrain-detour",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-7VXgE2/compound-terrain-detour",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "terrainId": "seek-wall",
+      "terrainFootprint": {
+        "shape": "axis_aligned_rectangle",
+        "minXMilliInches": 13500,
+        "maxXMilliInches": 14300,
+        "minYMilliInches": 11600,
+        "maxYMilliInches": 12400
+      },
+      "secondaryTerrainFootprint": {
+        "shape": "axis_aligned_rectangle",
+        "minXMilliInches": 15500,
+        "maxXMilliInches": 15800,
+        "minYMilliInches": 11600,
+        "maxYMilliInches": 12400
+      },
+      "detour": true,
+      "modelsMoved": 1,
+      "waypoints": 24,
+      "distanceMilliInches": 8000,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "ef59f598e084b9aa647ad2ceeb05632c35671a39f86965e87312d2319d429bd0"
+    }
+  ],
+  "noLossRooms": [],
+  "clientFormChoiceVerified": true,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

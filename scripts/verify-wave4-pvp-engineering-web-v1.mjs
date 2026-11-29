@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
-import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE} from './support/wave4-pvp-scoped-table-v1.mjs';
+import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE} from './support/wave4-pvp-scoped-table-v1.mjs';
 import {wave4AbilityIntent,wave4SourceDomain as sourceDomain} from './support/wave4-pvp-ability-witness-v1.mjs';
 import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 import {createOfficialSelectedRosterSpatialActionRuntimeV1,instantiateOfficialSelectedRosterSpatialActionV1}
@@ -41,7 +41,8 @@ const browser=combatCheckpoint?null:await chromium.launch({
 });
 const abilityScope=originalRooms?undefined:service.newRoomAbilityScope;
 const directedAbilities=hasWave4DirectedAbilityScope(abilityScope);
-const evidenceBase='pvp-engineering-web'+(abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?'-formation-terrain'
+const evidenceBase='pvp-engineering-web'+(abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
+  :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?'-formation-terrain'
   :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?'-terrain'
   :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
   :directedAbilities?'-directed':abilityScope?'-abilities':'');

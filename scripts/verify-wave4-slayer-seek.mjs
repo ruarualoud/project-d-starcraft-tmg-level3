@@ -11,7 +11,7 @@ import { createOfficialReleaseRosterStateV2 } from '../packages/product-composit
 import { projectOfficialHorizontalCoherencyV1 } from '../packages/product-composition/official-characteristic-status-family-adapter-v1.mjs';
 import { OFFICIAL_SEEK_BLOODSHED_ID as definitionId, OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY,
   OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY, OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY,
-  OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY }
+  OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY, OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY }
   from '../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import { createOfficialTerrainPieceV1 } from '../packages/rule-atoms/official-terrain-los-rules-kernel-v1.mjs';
 import { atomicWrite } from './lib/development-context.mjs';
@@ -28,11 +28,12 @@ const side=(sideKey,faction,cards,units)=>({sideKey,scaleId:'Standard',mineralBu
   tacticalCardRecordKeys:cards.map(card=>'tactical_cards:'+card),units});
 const results=[];
 const noLossRooms=[];
-const formationTerrain=process.argv.includes('--formation-terrain');
+const compoundTerrain=process.argv.includes('--compound-terrain');
+const formationTerrain=compoundTerrain||process.argv.includes('--formation-terrain');
 const terrainDirections=formationTerrain||process.argv.includes('--terrain-directions');
 const certified=terrainDirections||process.argv.includes('--certified-directions');
 const directed=certified||process.argv.includes('--directed-actions');
-const policy=formationTerrain?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
+const policy=compoundTerrain?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY:formationTerrain?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
   :terrainDirections?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
   :certified?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
 const only=process.argv.find(arg=>arg.startsWith('--case='))?.slice(7);
@@ -45,9 +46,10 @@ const scenarios=terrainDirections?[{id:'terrain-detour',use:true,detour:true,ter
   {id:'multi-detour',use:true,multiple:true,detour:true},{id:'last-model',use:true,lastModel:true}]
   :directed?[{id:'multi-contact',use:true,multiple:true},{id:'detour',use:true,detour:true}]
   :[{id:'use',use:true},{id:'decline',use:false}];
+if(compoundTerrain)scenarios.push({id:'compound-terrain-detour',use:true,detour:true,terrain:true,compound:true});
 const selectedScenarios=scenarios.filter(row=>!only||row.id===only);
 assert.ok(selectedScenarios.length);
-for(const [{id,use,multiple,detour,lastModel,terrain},attempt] of selectedScenarios.flatMap(spec=>[1,2,3,4].map(attempt=>[spec,attempt]))){
+for(const [{id,use,multiple,detour,lastModel,terrain,compound},attempt] of selectedScenarios.flatMap(spec=>[1,2,3,4].map(attempt=>[spec,attempt]))){
   if(results.some(row=>row.id===id))continue;
   const {state:roster}=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds:ids,
     reactionDefinitionIds:[definitionId],rangedWeaponDefinitionIds:[weapon],characteristicDefinitionIds:[squadron],
@@ -79,11 +81,13 @@ for(const [{id,use,multiple,detour,lastModel,terrain},attempt] of selectedScenar
     }
   }
   if(terrain){
-    const [minXMilliInches,maxXMilliInches,minYMilliInches,maxYMilliInches]=multiple
-      ?[12100,12220,10700,11000]:[13500,14300,11600,12400];
-    const wall=createOfficialTerrainPieceV1({id:'seek-wall',terrainKind:'impassable',size:4,
-      footprint:{shape:'axis_aligned_rectangle',minXMilliInches,maxXMilliInches,minYMilliInches,maxYMilliInches}});
-    state.board.terrain.push({...wall,elevationSurface:wall.standableHorizontalSurface});
+    const cells=multiple?[[12100,12220,10700,11000]]:[[13500,14300,11600,12400]];
+    if(compound)cells.push([15500,15800,11600,12400]);
+    for(const [index,[minXMilliInches,maxXMilliInches,minYMilliInches,maxYMilliInches]] of cells.entries()){
+      const wall=createOfficialTerrainPieceV1({id:index?'seek-wall-secondary':'seek-wall',terrainKind:'impassable',size:4,
+        footprint:{shape:'axis_aligned_rectangle',minXMilliInches,maxXMilliInches,minYMilliInches,maxYMilliInches}});
+      state.board.terrain.push({...wall,elevationSurface:wall.standableHorizontalSurface});
+    }
   }
   const friendly=state.pieces.find(row=>row.id==='friendly');
   friendly.damageMarker=8;Object.assign(friendly.models[0],{damage:8,remainingWounds:1});
@@ -193,7 +197,9 @@ for(const [{id,use,multiple,detour,lastModel,terrain},attempt] of selectedScenar
       assert.equal(movements[0].seekBloodshedAuthorization.targetPieceId,'friendly');
     }
     results.push({id,roomId,directoryRef:path.relative(root,caseDirectory),signedActions:journal.length,
-      nativeSupplyLoss:true,...(terrain?{terrainId:'seek-wall',terrainFootprint:state.board.terrain.at(-1).footprint}:{}),...(directed?{detour:Boolean(detour),modelsMoved:multiple?2:1,waypoints:chosenMove.canonicalParameters.path.length,
+      nativeSupplyLoss:true,...(terrain?{terrainId:'seek-wall',terrainFootprint:state.board.terrain.find(row=>row.id==='seek-wall').footprint}:{}),
+      ...(compound?{secondaryTerrainFootprint:state.board.terrain.at(-1).footprint}:{}),
+      ...(directed?{detour:Boolean(detour),modelsMoved:multiple?2:1,waypoints:chosenMove.canonicalParameters.path.length,
         distanceMilliInches:chosenMove.distanceMilliInches,
         ...(lastModel?{destroyedFriendlyReference:{xInches:19,yInches:12}}:{})}
         :{movedInches:use?8:0}),
@@ -202,8 +208,9 @@ for(const [{id,use,multiple,detour,lastModel,terrain},attempt] of selectedScenar
   }finally{cold.close();}
 }
 assert.deepEqual(results.map(row=>row.id),selectedScenarios.map(row=>row.id),'Actual supply loss fixtures must settle');
-const version=formationTerrain?'v5':terrainDirections?'v4':certified?'v3':directed?'v2':'v1';
-if(!only)await atomicWrite(path.join(root,'docs/development/wave4/evidence/slayer-seek'+(directed?'-'+version:'')+'.public.json'),JSON.stringify({
+const version=compoundTerrain?'v6':formationTerrain?'v5':terrainDirections?'v4':certified?'v3':directed?'v2':'v1';
+await atomicWrite(only?path.join(directory,'result.public.json')
+  :path.join(root,'docs/development/wave4/evidence/slayer-seek'+(directed?'-'+version:'')+'.public.json'),JSON.stringify({
   schema:'starcraft_tmg_wave4_slayer_seek_'+version,
   status:'passed_scoped',definitionId,results,noLossRooms,...(directed?{}:{singleModelStraightFullSpeedOnly:true}),
   clientFormChoiceVerified:true,fullMatchAdmission:false,modelCalls:0,trainingTruth:false,

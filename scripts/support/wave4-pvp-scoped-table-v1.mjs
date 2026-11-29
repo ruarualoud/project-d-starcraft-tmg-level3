@@ -8,7 +8,8 @@ import {OFFICIAL_REAVER_SUMMON_IDS} from '../../packages/source-data/official-re
 import {OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS} from '../../packages/source-data/official-holo-round-end-source-v1.mjs';
 import {createOfficialMissionSupplyProfileV2} from '../../packages/source-data/official-mission-supply-profile-v2.mjs';
 import {OFFICIAL_BLOODSHARD_BLINK_ID,OFFICIAL_SEEK_BLOODSHED_ID,OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY,
-  OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY,OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY,OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY}
+  OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY,OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY,OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY,
+  OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY}
   from '../../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import {wave3EntryPlacement} from './wave3-two-scale-entries.mjs';
 
@@ -17,8 +18,10 @@ export const WAVE4_DIRECTED_ABILITY_SCOPE='scoped_native_abilities_v3';
 export const WAVE4_CERTIFIED_ABILITY_SCOPE='scoped_native_abilities_v4';
 export const WAVE4_TERRAIN_ABILITY_SCOPE='scoped_native_abilities_v5';
 export const WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE='scoped_native_abilities_v6';
+export const WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE='scoped_native_abilities_v7';
 export const hasWave4DirectedAbilityScope=scope=>[
-  WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,
+  WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
+  WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,
 ].includes(scope);
 const scarabTriggerIds=['scarab','solarite_scarab','phasing_scarab'].flatMap(name=>
   ['proximity-detonation','explosive-charge'].map(trigger=>'unit:'+name+'/'+trigger+'-assault-phase@1'));
@@ -31,7 +34,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const directed=hasWave4DirectedAbilityScope(abilityScope);
   assert.ok(abilityScope===undefined||abilityScope===WAVE4_VERIFIED_ABILITY_SCOPE||directed);
   const expanded=Boolean(abilityScope);
-  const slayerPolicy=abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
+  const slayerPolicy=abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
+    :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
     :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
     :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
   const characteristicDefinitionIds=skirmish?['unit:slayer__stalker_/squadron-any-phase@1',OFFICIAL_FIREBAT_STIMPACK_ID]

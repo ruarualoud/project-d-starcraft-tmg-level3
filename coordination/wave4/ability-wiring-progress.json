@@ -5717,6 +5717,10 @@
         {
           "file": "packages/rule-atoms/official-round-formation-bound-v1.mjs",
           "exportName": "measureOfficialRoundFormationBoundV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-round-obstacle-path-bound-v1.mjs",
+          "exportName": "measureOfficialRoundObstacleUnionForwardPathBoundV1"
         }
       ],
       "evidenceRefs": [
@@ -5730,7 +5734,9 @@
         "docs/development/wave4/evidence/slayer-seek-web-v4.public.json",
         "docs/development/wave4/evidence/slayer-seek-v5.public.json",
         "docs/development/wave4/evidence/slayer-seek-web-v5.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json",
+        "docs/development/wave4/evidence/slayer-seek-v6.public.json",
+        "docs/development/wave4/evidence/slayer-seek-compound-web.public.json"
       ],
       "remaining": [
         "terrain_and_formation_cases_without_a_certified_shortest_route_or_attainable_bound"
@@ -5742,8 +5748,8 @@
       "fullAtomAdmission": false,
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
-      "webVerificationScope": "signed_supply_loss_prefix_rooms_for_direct_detour_and_last_model_native_form_settlement_recovery_replay plus_single_and_two_model_rectangle_detour_native_form_and_both_seat_replay plus_v6_single_and_two_model_rectangle_regression",
-      "additionalNativeVerifiedScope": "one_and_two_model_certified_ground_detours_and_last_friendly_model_position plus_single_and_two_model_impassable_rectangle_detours_at_native_precision"
+      "webVerificationScope": "signed_supply_loss_prefix_rooms_for_direct_detour_and_last_model_native_form_settlement_recovery_replay plus_single_and_two_model_rectangle_detour_native_form_and_both_seat_replay plus_v6_single_and_two_model_rectangle_regression plus_two_disjoint_rectangle_detour",
+      "additionalNativeVerifiedScope": "one_and_two_model_certified_ground_detours_and_last_friendly_model_position plus_single_and_two_model_impassable_rectangle_detours_at_native_precision plus_two_disjoint_rectangle_detour"
     },
     {
       "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",

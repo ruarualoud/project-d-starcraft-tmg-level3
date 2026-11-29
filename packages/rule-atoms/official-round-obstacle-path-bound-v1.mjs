@@ -201,7 +201,7 @@ export function measureOfficialRoundObstacleForwardPathBoundV1(from, direction, 
 // On a clear plane beyond every retained disc a shortest route arrives
 // perpendicular to the plane. Its terminal segment comes from the start,
 // an exposed intersection, or an axis-parallel tangent to a disc.
-export function measureOfficialRoundObstacleUnionForwardPathBoundV1(from, direction, progress, blockers) {
+export function measureOfficialRoundObstacleUnionForwardPathBoundV1(from, direction, progress, blockers, { maxBlockers = 4 } = {}) {
   const start = point(from);
   const length = Math.hypot(direction.x, direction.y);
   if (!Number.isFinite(progress) || progress <= 0 || !Number.isFinite(length) || length <= EPSILON) return null;
@@ -211,7 +211,7 @@ export function measureOfficialRoundObstacleUnionForwardPathBoundV1(from, direct
   const usable = blockers.filter(blocker => {
     const radius = blocker.forbiddenRadiusMilliInches;
     return Number.isFinite(radius) && radius > 0 && along(point(blocker.center)) + radius < progress - EPSILON;
-  }).slice(0, 4);
+  }).slice(0, maxBlockers);
   if (usable.length < 2) return null;
   const discs = usable.map(blocker => ({ ...point(blocker.center), radius: blocker.forbiddenRadiusMilliInches }));
   if (!outside(start, discs)) return null;
