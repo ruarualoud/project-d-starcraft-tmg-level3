@@ -443,6 +443,15 @@
             "bothWebSeatsReplayVerified": true,
             "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-skirmish.public.json"
           },
+          "skirmishCombatCheckpoint": {
+            "revision": 45,
+            "round": 2,
+            "fireWallRevision": 31,
+            "stimpackRevision": 32,
+            "corpserAcidSalivaRevision": 43,
+            "firebatCasualties": 1,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-combat-skirmish.public.json"
+          },
           "builderMediaEvidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web-v22.public.json",
           "fullMatchAdmission": false
         }

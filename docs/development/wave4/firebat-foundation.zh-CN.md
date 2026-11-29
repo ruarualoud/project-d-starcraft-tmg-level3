@@ -189,6 +189,8 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 同一 500 分房实际部署 Firebat 和 Corpser。手机席第 6 签实付 2 BM 并安置三只 0 Supply 的 Roachling。双席重进和重放一致，继续使用原房进入后续回合。[v22 满额 500 分原房召唤](evidence/pvp-engineering-web-roachling-skirmish.public.json)
 
+第二轮第 31 签 Firebat 放置火墙，第 32 签使用 Stimpack。第 43 签 Corpser 用 Acid Saliva 实射，移除一名 Firebat。核对至第 45 签，沿原房继续。[v22 满额 500 分实战回执](evidence/pvp-engineering-web-roachling-combat-skirmish.public.json)
+
 v22 的 Builder 在 500／2000 分配置逐 ID 比对 21 条媒体来源。桌面验证 Firebat 商品照可打开，手机验证感染步兵与 Slayer 的来源提示。共 21 个正式卡图待补，其中 Firebat 已有核实商品照。[v22 Builder 媒体](evidence/pvp-builder-media-web-v22.public.json)
 
 ## 远程与近战的逐模型模板覆盖
