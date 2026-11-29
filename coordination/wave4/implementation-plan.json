@@ -397,6 +397,7 @@
           "standardRoom": "product-wave4-pvp-f4b90cde-ae86-4960-b6e6-de89192967bc",
           "standardGuestPinnedBuilderAndColdRecoveryVerified": true,
           "standardWebEvidenceRef": "docs/development/wave4/evidence/pvp-roachling-full-budget-standard-release-selection-web.public.json",
+          "builderMediaEvidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web-v22.public.json",
           "fullMatchAdmission": false
         }
       },

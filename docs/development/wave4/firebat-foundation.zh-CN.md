@@ -181,6 +181,8 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 满额 2000 分工程房 v22 从军表中实际购买的 Corpser 绑定该入口。生命周期版本 2.29.0 共八条来源路由，含 Cocoon、Reaver 和炮塔。服务默认切回 v19 后，来宾仍用冻结的 v22 Builder 导表，双方各花满 2000 矿并冷恢复原房。[v22 建房与回读](evidence/pvp-roachling-full-budget-standard-release-selection-web.public.json)
 
+v22 的 Builder 在 500／2000 分配置逐 ID 比对 21 条媒体来源。桌面验证 Firebat 商品照可打开，手机验证感染步兵与 Slayer 的来源提示。共 21 个正式卡图待补，其中 Firebat 已有核实商品照。[v22 Builder 媒体](evidence/pvp-builder-media-web-v22.public.json)
+
 ## 远程与近战的逐模型模板覆盖
 
 原生工程查询 `firebat_flamer_coverage` 复用当前合法攻击的资格。在突击阶段，Supply 2 的 Fire it Up 从六个可攻击模型中选出两个，分别计算主目标及友军溅射，另外四个仍使用数值武器。在近战阶段，已购买 Need A Light? 的模型组从两个实际 Fight 贡献模型中选出一个，另一个仍使用数值武器。两个房均拒绝重复和外部模型，主目标按受影响模型计原始攻击骰和固定 Surge，溅射按单位建批且无 Surge 或射速修正。重载房间后查询回执一致，签名状态保持原修订。
