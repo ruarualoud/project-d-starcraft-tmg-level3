@@ -1085,7 +1085,7 @@
         "fullBudgetStandardCombat": {
           "abilityScope": "scoped_native_abilities_v17",
           "roomId": "product-wave4-pvp-af199289-9821-43d2-857c-444bad57f0bd",
-          "revision": 46,
+          "revision": 50,
           "tankAttackRevision": 21,
           "slayerAttackRevision": 16,
           "bioKillSwitchRevision": 18,
@@ -1112,7 +1112,8 @@
             "resourceType": "BM",
             "resourceCost": 1
           },
-          "completedShockCannonShots": 0
+          "completedShockCannonShots": 1,
+          "shockCannonCompletionRevision": 50
         },
         "reserveAuraSkirmishCombat": {
           "abilityScope": "scoped_native_abilities_v17",
