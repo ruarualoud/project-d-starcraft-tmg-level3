@@ -1,7 +1,7 @@
 {
   "schema": "starcraft_tmg_wave4_siege_settlement_receipts_v1",
   "status": "verified_existing_scope_receipts",
-  "verifiedDistinctShots": 17,
+  "verifiedDistinctShots": 18,
   "results": [
     {
       "evidenceRef": "pvp-siege-template-printed-native.public.json",
@@ -1295,6 +1295,66 @@
       },
       "unauthorizedSpilloverSurgeRejected": true,
       "unauthorizedSpilloverLockedInRejected": true,
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-slayer-elevated-full-budget-combat-standard.public.json",
+      "roomId": "product-wave4-pvp-70bfb3bd-9e87-416e-8a4f-1efc3accb7fb",
+      "signedActions": 58,
+      "stateHash": "3d843e5f34d99bf038d8e38595c85b77b03b82821d71b29ceeb73fb68612f6b1",
+      "webCheckpoint": true,
+      "siegeMode": {
+        "revision": 48,
+        "pieceId": "player2-unit-9",
+        "active": true,
+        "effectiveSize": 3,
+        "sideKey": "player2",
+        "resourceType": "BM",
+        "resourceCost": 1
+      },
+      "attackerDestroyed": false,
+      "settlement": {
+        "pieceId": "player2-unit-9",
+        "attackRevision": 57,
+        "primaryTargetUnitId": "player1-unit-1",
+        "primaryTargetModelId": "player1-unit-1-model-2",
+        "templateCenter": {
+          "xInches": 28.802,
+          "yInches": 33.742
+        },
+        "templateDeclarationHash": "88e67e826ad6fb9428e5c54e6204d23aac1d2145754117997a7d49ad4a47a269",
+        "batchOrderUnitIds": [
+          "player1-unit-1"
+        ],
+        "batches": [
+          {
+            "revision": 57,
+            "targetId": "player1-unit-1",
+            "mainTarget": true,
+            "coveredModels": 1,
+            "attackDice": 5,
+            "armourDice": 1,
+            "surgeResults": [
+              1
+            ],
+            "bypassedArmourHits": 1,
+            "supplyLost": 1,
+            "casualtyModelIds": [
+              "player1-unit-1-model-2"
+            ],
+            "attackResolutionHash": "506c6313e8ddb2d13d11de521657f639f65c4bc823744788ab96024f008118aa"
+          }
+        ],
+        "completedRevision": 57
+      },
+      "unmodifiedMainAndSplashPoolsVerified": true,
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true,

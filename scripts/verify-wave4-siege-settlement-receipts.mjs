@@ -43,6 +43,8 @@ const sources = [
       batches: [[176, false, 1, []], [177, false, 1, []], [183, true, 5, [1]]] } },
   { name: 'pvp-engineering-web-creep-displacement-full-budget-match-standard', web: true, attackRevision: 174,
     coldReplayRef: 'pvp-engineering-web-creep-displacement-full-budget-terminal-replay-standard.public.json' },
+  { name: 'pvp-engineering-web-slayer-elevated-full-budget-combat-standard', web: true, checkpoint: true,
+    siegeModeRevision: 48, verifyUnmodifiedPool: true },
 ];
 
 function verifyStagedArmour(receipts, completed, settlement, options, expected) {
@@ -253,7 +255,7 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
           assert.deepEqual(cold[key], entry[key], key);
         }
       }
-      if (stagedArmour) {
+      if (stagedArmour || siegeModeRevision) {
         const inventory = JSON.parse(await fs.readFile(
           path.join(root, 'content/source-releases/wave4-20261127/abilities/ability-diff.json'), 'utf8'));
         const sourceHeld = inventory.definitions.filter(definition => definition.sourceHolds.length);
@@ -284,8 +286,8 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
     }
   }
 }
-assert.equal(results.length, 17);
-assert.equal(verifiedShots.size, 17);
+assert.equal(results.length, 18);
+assert.equal(verifiedShots.size, 18);
 const report = { schema: 'starcraft_tmg_wave4_siege_settlement_receipts_v1', status: 'verified_existing_scope_receipts',
   verifiedDistinctShots: verifiedShots.size, results, sourceHeldDefinitions: 39, fullMatchAdmission: false, newGameAtoms: 0 };
 const output = path.join(evidenceDirectory, 'pvp-siege-template-settlement-audit.public.json');

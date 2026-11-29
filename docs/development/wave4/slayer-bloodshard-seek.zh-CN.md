@@ -81,6 +81,8 @@ Warp Prism Phase 的双模型房给出 2.154 英寸的随队距敌下界，实�
 
 v23 的 500 分原房双方各实际花满 500 分。桌面与 390 px 两席完成导表、部署两名 Slayer 与四名 Firebat，并在第 6 签由 Firebat 席付卡放置火墙。双席重进与开局重放通过，原房继续实战。[500 分原房开局](evidence/pvp-engineering-web-slayer-elevated-skirmish.public.json)
 
+同一 500 分原房第 7 签使用 Stimpack，第 16 签结清普通 Perdition Flamethrower，核对至第一轮 Cleanup 第 27 签。2000 分原房第二轮第 57 签的 Shock Cannon 实际移除一名 Slayer，核对至第 58 签。两房继续沿原签名推进。[500 分原房检查点](evidence/pvp-engineering-web-slayer-elevated-combat-skirmish.public.json) · [2000 分原房检查点](evidence/pvp-engineering-web-slayer-elevated-full-budget-combat-standard.public.json)
+
 ### Standard 6 东坡
 
 以 Standard 6 正式棋盘和 Hold Position 任务建立专项，保留原地图冻结哈希并指定测试棋位。v23 工程房工厂在棋盘含复合坡道时接入 Wave3 已有的签名坡道视线投影。Goliath 实签 Autocannon 造成友军损失 1 Supply，Slayer 随后支付 1 PE，从东坡中层穿过顶部通行口，上行 4.651 英寸至高台。四签独立冷重放，核对高程、支撑、原行动权和后继合法行动。桌面与 390 px 手机专项另从射击前缀经原生表单续签 2 次，核对相同的路线哈希及地图冻结哈希，并分别恢复和重放。新增规则原子 0。[原生回执](evidence/slayer-seek-standard6.public.json) · [双席 Web 回执](evidence/slayer-seek-standard6-web.public.json)
