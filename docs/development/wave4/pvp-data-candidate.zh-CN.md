@@ -39,6 +39,8 @@ v21 的 500 分原房部署 Firebat 和 Roach 后，390 px 手机席在第 6 签
 
 修复版本在同一原房继续第 111 签。玩家一用 Phase Blast 移除两只剩余 Roach，扣 1 Supply。Phasing Scarab 在攻击后移除一次。第 6 签变形的模型仍在独立变形账，攻防骰原签和第 110／111 签状态哈希连续。[第 111 签 Web 结算](evidence/cocoon-scarab-casualty-boundary.public.json)
 
+v21 的 2000 分原房在第五轮第 153 签以 2–2 终局。整局包括三种 Scarab 的实射及结算后移除，覆盖 Proximity Detonation 与 Explosive Charge。桌面与 390 px 手机两席在独立服务恢复，比分、签名终态和攻击回执逐字段一致，新增签名 0。[2000 分原房终局](evidence/pvp-engineering-web-cocoon-full-budget-match-standard.public.json) · [双席独立冷重放](evidence/pvp-engineering-web-cocoon-full-budget-terminal-replay-standard.public.json)
+
 满额 2000 分原房继续实签 Reaver 和 Roach 部署，手机席第 6 签支付并结清 Ravager Morph。该房另有一支从军表购买的预备 Ravager，结算按签名指定的生成单位身份核对其落位、原编队两名幸存者与本轮激活锁。两席恢复第 6 签并核对开局重放。[2000 分原房实签变形](evidence/pvp-engineering-web-cocoon-full-budget-standard.public.json)
 
 两种规模通过 Web 工程大厅、四份军表导入、双边实际部署及双席重连。桌面 1500 px、手机 390 px，500 分分别部署 Slayer／Firebat，2000 分分别部署 Reaver／Infested Marine。两房各五个签名动作，Preview 不写入状态，两席读取同一状态哈希并可重新进入地图。2000 分示例实际花费 410／340 分，并满足 Wave3 未用预算失效政策。
