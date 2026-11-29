@@ -61,6 +61,8 @@ Ocular 继续受共享设置回合锁、反应限次和阶段限制约束。Stru
 
 500 和 2000 分均从 Web 大厅完成两席导表、开局部署、恢复与重放。2000 分房由 Stukov 席在第一轮第 6 签实际设置炮塔，80 mm 圆底座参与原生落点校验。Detection 和 Ocular Overwatch 当轮锁定，Structure 可用。Firefly、Infestation 和 Ocular Overwatch 的新房实战结算仍待签名，先前专项房的结算回执见上文。[500 分双席](evidence/pvp-engineering-web-infested-turret-skirmish.public.json) · [2000 分双席与炮塔设置](evidence/pvp-engineering-web-infested-turret-standard.public.json)
 
+2000 分房在第 5 轮第 96 签结束，玩家一以 2–0 获胜。炮塔第二轮解锁，同局实签了 Shock Cannon、逐模型伤亡和 Detonation。桌面及 390 px 手机在独立服务分别恢复，终局报告逐字段一致，新增签名 0。[原房终局](evidence/pvp-engineering-web-infested-turret-match-standard.public.json) · [独立双席冷重放](evidence/pvp-engineering-web-infested-turret-terminal-replay-standard.public.json)
+
 ## 复核与边界
 
 ```sh

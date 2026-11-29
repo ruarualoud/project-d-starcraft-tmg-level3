@@ -593,6 +593,20 @@
             }
           ],
           "fullMatchAdmission": false
+        },
+        "infestedTurretConfigurationTerminals": {
+          "abilityScope": "scoped_native_abilities_v11",
+          "results": [
+            {
+              "scale": "Standard",
+              "finalRevision": 96,
+              "finalRound": 5,
+              "newSignedActionsOnColdReplay": 0,
+              "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-infested-turret-match-standard.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-infested-turret-terminal-replay-standard.public.json"
+            }
+          ],
+          "fullMatchAdmission": false
         }
       }
     }
@@ -615,5 +629,5 @@
     "续验 v8 的 500／2000 分实战、Stimpack 与 Firebat 模板的组合、终局冷重放，以及工程大厅的复合反应。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T10:33:03.386Z"
+  "updatedAt": "2026-11-29T10:52:27.888Z"
 }
