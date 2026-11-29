@@ -17,5 +17,19 @@
   "descriptorUnchanged": true,
   "newSignedActions": 0,
   "newGameAtoms": 0,
-  "fullMatchAdmission": false
+  "fullMatchAdmission": false,
+  "webSignedSuccessor": {
+    "revision": 111,
+    "settlementStateHash": "832b91fbcbc6b09202e121fc426626ad1f35d0fb2f097347d03ad7a11860bda2",
+    "seat": "player1",
+    "weaponName": "Phase Blast",
+    "casualtyModelIds": [
+      "player2-unit-1-model-1",
+      "player2-unit-1-model-3"
+    ],
+    "discardedPhasingScarabId": "summoned:4:phasing_scarab",
+    "continuedSignedPools": true,
+    "supplyLost": 1,
+    "continuousStateHashesVerified": true
+  }
 }

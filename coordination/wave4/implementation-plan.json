@@ -387,6 +387,9 @@
           },
           "standardPostCocoonCasualtyBoundary": {
             "prefixRevision": 110,
+            "webSignedSettlementRevision": 111,
+            "webSignedCasualties": 2,
+            "webSignedSupplyLost": 1,
             "morphedModelExcludedFromCasualties": true,
             "ordinaryCasualtiesRecordedSeparately": true,
             "newGameAtoms": 0,
