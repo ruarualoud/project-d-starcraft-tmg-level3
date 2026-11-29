@@ -245,7 +245,7 @@
         "competitiveMapAttackEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-competitive-native.public.json",
         "settlementAuditEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-settlement-audit.public.json",
         "settlementAuditRooms": 11,
-        "settlementAuditShots": 15,
+        "settlementAuditShots": 16,
         "settlementAuditWebTerminals": 4,
         "settlementAuditSignedCasualtyBatches": 11,
         "fullBudgetStandardV20SiegeModeRevision": 45,
@@ -1160,6 +1160,15 @@
           "originalArmourDiceAndConversionVerified": true,
           "supplyLost": 1,
           "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-siege-reaction-standard.public.json"
+        },
+        "siegeSpilloverCheckpoint": {
+          "revision": 142,
+          "hitRevision": 133,
+          "groundArmorRevision": 135,
+          "toughRevision": 137,
+          "spilloverSettledRevision": 138,
+          "mainBatchAndWeaponCompletedRevision": 139,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-siege-spillover-standard.public.json"
         },
         "conduitReactionHandoff": {
           "entryRevision": 72,

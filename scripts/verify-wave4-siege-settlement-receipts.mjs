@@ -32,6 +32,10 @@ const sources = [
     checkpoint: true, attackRevision: 93, verifyUnmodifiedPool: true,
     stagedArmour: { declaration: 92, reaction: 95, armour: 96, tough: 97,
       shots: [[57, 57], [93, 98]], batches: [[98, true, 5, [1]]] } },
+  { name: 'pvp-engineering-web-creep-displacement-full-budget-siege-spillover-standard', web: true,
+    checkpoint: true, attackRevision: 133, verifyUnmodifiedPool: true,
+    stagedArmour: { declaration: 132, reaction: 135, armour: 136, tough: 137,
+      shots: [[57, 57], [93, 98], [133, 139]], batches: [[138, false, 1, []], [139, true, 5, [1]]] } },
 ];
 
 function verifyStagedArmour(receipts, completed, settlement, options, expected) {
@@ -237,8 +241,8 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
     }
   }
 }
-assert.equal(results.length, 14);
-assert.equal(verifiedShots.size, 15);
+assert.equal(results.length, 15);
+assert.equal(verifiedShots.size, 16);
 const report = { schema: 'starcraft_tmg_wave4_siege_settlement_receipts_v1', status: 'verified_existing_scope_receipts',
   verifiedDistinctShots: verifiedShots.size, results, sourceHeldDefinitions: 39, fullMatchAdmission: false, newGameAtoms: 0 };
 const output = path.join(evidenceDirectory, 'pvp-siege-template-settlement-audit.public.json');
