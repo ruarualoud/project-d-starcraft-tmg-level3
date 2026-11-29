@@ -84,3 +84,9 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 另从新启动的服务加载新版 Web 包。桌面与 390 px 两席各自重新入场，两个房间的终局状态、动作数与攻击记录均与原回执一致，新增签名 0。39 条来源继续隔离。[500 分冷重放](evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json) · [2000 分冷重放](evidence/pvp-engineering-web-compound-terrain-terminal-replay-standard.public.json)
 
 工程大厅使用 `--firebat-abilities` 创建 v8。建房时从同一份候选清单绑定 Fire it Up、Need A Light? 和 Stimpack，同时校验房间选用的定义未落入 39 条来源隔离。500 分 Terran 军表用一队购买 Need A Light? 的 Firebat、一队未升级的 Firebat 和 Marauder，精确花费 500。两种分值均通过桌面与 390 px 双席导表、部署、恢复及开局重放，各五签。2000 分房核对 Stukov 的 Goliath 转换。Firebat 模板 190 × 60 mm 仅用于工程房。v8 整局与终局重放正在验收。[v8 双席开局回执](evidence/pvp-engineering-web-firebat.public.json)
+
+### Builder 媒体来源
+
+工程大厅的 Builder 以同一冻结发布比较 Wave3 与 Wave4 的记录。获准的 21 个新增单位和卡牌在冻结数据中缺少官方卡图，界面逐条显示来源状态。Firebat 可展开已审查的 Archon 商品照，工程服务只提供与冻结 SHA-256 一致的图像。照片标为官方商品照，卡图仍标为未提供。[Firebat 冻结来源](../../../content/source-releases/wave4-20261127/firebat-product-20261128/unit-base-source.json)
+
+离线构建的桌面 Web 实际展开 Firebat 图像并核对本地字节。390 px Web 实际查看 Infested Marine、Stukov’s Forces 和 Healing Pathogen 的卡图来源提示。此回执覆盖工程 Builder 的媒体，正式发布选择与战场媒体仍需整版验收。[媒体 Web 回执](evidence/pvp-builder-media-web.public.json)

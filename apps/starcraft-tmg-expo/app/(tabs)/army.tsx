@@ -1,6 +1,6 @@
 import {useLocalSearchParams, useRouter} from 'expo-router';
 import { Image as ExpoImage } from 'expo-image';
-import { starcraftTmgBattlefieldUnitMediaAssetsV1 } from '@/lib/level3/battlefield-media-assets-v1';
+import { mediaUri, starcraftTmgBattlefieldUnitMediaAssetsV1 } from '@/lib/level3/battlefield-media-assets-v1';
 import React, { useState, useMemo, useCallback } from 'react';
 import { MatchSetupCatalogue, type SetupCatalogue as SetupData } from '@/components/match-setup-catalogue';
 import { MatchPlanningClientContext, useMatchPlanningClient } from '@/lib/roster-planning/match-setup-context';
@@ -757,6 +757,11 @@ function ArmyEditView({ army, cards, units, allCards, gameCards, tab, onTabChang
                   >
                     <View style={{ flex: 1 }}>
                       <Text style={[s.cardName, selected && { color: fColor }]}>{fc.name}</Text>
+                      {fc.releaseMedia?.status === 'source_unavailable' && (
+                        <Text testID={`release-media-${fc.id}`} style={s.cardSub}>
+                          {uiText(lang, 'Official card image unavailable', '官方卡图未提供')}
+                        </Text>
+                      )}
                       <Text style={s.cardSub}>
                         {fc.resource != null ? `${cardResourceProvidedText(fc, resMeta.short, lang)} ` : ''}
                         {fc.slots ? Object.entries(fc.slots).filter(([,v]) => v > 0).map(([k,v]) => `${v}x${k}`).join(' ') : ''}
@@ -836,6 +841,11 @@ function ArmyEditView({ army, cards, units, allCards, gameCards, tab, onTabChang
                             {tc.cost} {t('gasUnit')} {tc.resource != null ? `\u00b7 ${cardResourceProvidedText(tc, resMeta.short, lang)}` : ''}
                             {tc.slots ? ' \u00b7 ' + Object.entries(tc.slots).filter(([,v]) => v > 0).map(([k,v]) => `${v}x${k}`).join(' ') : ''}
                           </Text>
+                          {tc.releaseMedia?.status === 'source_unavailable' && (
+                            <Text testID={`release-media-${tc.id}`} style={s.cardSub}>
+                              {uiText(lang, 'Official card image unavailable', '官方卡图未提供')}
+                            </Text>
+                          )}
                           {/* Boosts display for tactical card */}
                           {showCardDetails && tc.boosts && tc.boosts.length > 0 && (
                             <View style={s.boostsContainer}>
@@ -1252,20 +1262,35 @@ function AddUnitView({ army, units, allCards, eligibleUnitIds, onAdd, onBack }: 
           if (!showSmall && !showLarge) return null;
           const abilityPreview = compactAbilityPreview(item.upgrades || [], lang);
           const media = starcraftTmgBattlefieldUnitMediaAssetsV1(item.id);
+          const photoUri = item.releaseMedia?.status === 'reviewed_product_photo'
+            ? mediaUri(item.releaseMedia.path) : null;
+          const photo = photoUri ? {uri: photoUri} : null;
+          const thumbnail = media?.identityPortrait || photo;
+          const expandedImage = media?.unitCard || photo;
+          const imageLabel = !media?.identityPortrait && photo
+            ? uiText(lang, 'View official product photo', '查看官方商品照')
+            : uiText(lang, 'View unit card', '查看单位卡');
 
           return (
             <View style={s.unitPickCard}>
               <View style={{flexDirection:'row', alignItems:'center', gap:10}}>
-                {media?.identityPortrait && <Pressable accessibilityRole="button"
-                  accessibilityLabel={uiText(lang, 'View unit card', '查看单位卡') + ' · ' + item.name}
+                {thumbnail && <Pressable accessibilityRole="button"
+                  accessibilityLabel={imageLabel + ' · ' + item.name}
                   onPress={() => setExpandedCard(expandedCard === item.id ? null : item.id)}>
-                  <ExpoImage source={media.identityPortrait} contentFit="cover" style={{width:44,height:44,borderRadius:5}} />
+                  <ExpoImage source={thumbnail} contentFit="cover" style={{width:44,height:44,borderRadius:5}} />
                 </Pressable>}
                 <Text style={[s.unitPickName, { color: fColor }]}>{item.name}</Text>
               </View>
-              {expandedCard === item.id && media?.unitCard &&
-                <ExpoImage source={media.unitCard} contentFit="contain" accessibilityLabel={item.name}
-                  style={{width:'100%', maxWidth:640, aspectRatio:914/600}} />}
+              {item.releaseMedia && (
+                <Text testID={`release-media-${item.id}`} style={s.unitPickSub}>
+                  {photo
+                    ? uiText(lang, 'Official product photo · card image unavailable', '官方商品照 · 卡图未提供')
+                    : uiText(lang, 'Official card image unavailable', '官方卡图未提供')}
+                </Text>
+              )}
+              {expandedCard === item.id && expandedImage &&
+                <ExpoImage source={expandedImage} contentFit="contain" accessibilityLabel={item.name}
+                  style={{width:'100%', maxWidth:media?.unitCard ? 640 : 480, aspectRatio:media?.unitCard ? 914/600 : 1}} />}
               <Text style={s.unitPickSub}>{item.unitType} · HP:{item.stats.hp || '?'} {item.keywords || ''}</Text>
               {!!abilityPreview && <Text style={s.unitAbilityPreview}>{abilityPreview}</Text>}
               <View style={s.unitPickActions}>

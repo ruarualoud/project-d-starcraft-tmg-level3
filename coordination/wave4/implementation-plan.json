@@ -237,7 +237,8 @@
         "docs/development/wave4/evidence/pvp-engineering-web-directed-combat.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json",
+        "docs/development/wave4/evidence/pvp-builder-media-web.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -299,7 +300,18 @@
             "docs/development/wave4/evidence/terran-charge-consumers.public.json"
           ]
         }
-      ]
+      ],
+      "engineeringBuilderMedia": {
+        "status": "passed_engineering_builder_media",
+        "releaseSourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+        "reviewedProductPhotos": 1,
+        "unavailableCardImages": 21,
+        "webWidths": [
+          1280,
+          390
+        ],
+        "evidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web.public.json"
+      }
     },
     {
       "id": "T28-W4-04",
@@ -403,5 +415,5 @@
     "续验 v8 的 500／2000 分实战、Stimpack 与 Firebat 模板的组合、终局冷重放，以及工程大厅的复合反应。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T06:41:10.383Z"
+  "updatedAt": "2026-11-29T06:51:53.612Z"
 }

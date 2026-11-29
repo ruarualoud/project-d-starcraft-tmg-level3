@@ -58,6 +58,10 @@ export interface SquadProfile {
   cost: number;
 }
 
+export type ReleaseMedia =
+  | { status: 'reviewed_product_photo'; path: string; byteHash: string }
+  | { status: 'source_unavailable' };
+
 export interface UnitCard {
   id: string;
   name: string;
@@ -72,6 +76,7 @@ export interface UnitCard {
   smallProfile?: SquadProfile;
   largeProfile?: SquadProfile;
   frontUrl?: string;
+  releaseMedia?: ReleaseMedia;
   isUnique?: boolean;
 }
 
@@ -98,6 +103,7 @@ export interface TacticalCard {
   isUnique?: boolean;
   factionTags?: string[];  // faction restriction tags (e.g. ["Khalai"])
   frontUrl?: string;
+  releaseMedia?: ReleaseMedia;
 }
 
 // --- Game Cards (Mission / Deployment / Community) ---

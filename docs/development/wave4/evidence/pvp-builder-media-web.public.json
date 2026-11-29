@@ -1,0 +1,30 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_media_web_v1",
+  "status": "passed_engineering_builder_media",
+  "directoryRef": "build/wave4-web/media-review/export-3UqWpv/serve-fDfaQx",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "reviewedProductPhotos": 1,
+  "unavailableCardImages": 21,
+  "views": [
+    {
+      "scale": "Skirmish",
+      "viewportWidth": 1280,
+      "unitId": "firebat",
+      "sourceLabelVisible": true,
+      "reviewedPhotoExpanded": true
+    },
+    {
+      "scale": "Standard",
+      "viewportWidth": 390,
+      "unitId": "infested_marine",
+      "sourceLabelVisible": true,
+      "reviewedPhotoExpanded": false,
+      "factionSourceLabelVisible": true,
+      "tacticalSourceLabelVisible": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

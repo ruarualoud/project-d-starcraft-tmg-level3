@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -37,6 +38,21 @@ const sourceHash=context.manifest.manifestHash,officialDatasetHash=dataset.datas
 const catalog=projectOfficialProductCatalogueV1({dataset,snapshot,sourceBinding:{releaseSourceHash:sourceHash}});
 catalog.units=catalog.units.filter(row=>scope.has('army_units:'+row.id));
 catalog.cards=catalog.cards.filter(row=>scope.has('tactical_cards:'+row.id));
+const firebatSource=inputs.firebatBaseSource;
+const {ref:firebatPhotoRef,byteLength:firebatPhotoLength,byteHash:firebatPhotoHash}=firebatSource.productImage;
+const firebatPhotoPath='/starcraft-tmg-level3/media/v1/firebat-product-'+firebatPhotoHash+'.png';
+const firebatPhoto=await fs.readFile(path.join(root,firebatPhotoRef));
+assert.equal(firebatPhoto.length,firebatPhotoLength);
+assert.equal(createHash('sha256').update(firebatPhoto).digest('hex'),firebatPhotoHash);
+for(const [records,prefix] of [[catalog.units,'army_units'],[catalog.cards,'tactical_cards']]){
+  for(const row of records){
+    const recordKey=prefix+':'+row.id;
+    if(inputs.historicalDataset.recordsByKey[recordKey]||row.frontUrl)continue;
+    row.releaseMedia=recordKey===firebatSource.recordKey?{
+      status:'reviewed_product_photo',path:firebatPhotoPath,byteHash:firebatPhotoHash,
+    }:{status:'source_unavailable'};
+  }
+}
 catalog.source.recordCounts={units:catalog.units.length,cards:catalog.cards.length,gameCards:catalog.gameCards.length};
 const {eligibilityMatrix}=armyBuilder.armyResourceBudgetDataBundle.factionArmyEligibilityDataBundle;
 catalog.eligibleUnitIdsByFactionCard=Object.fromEntries(catalog.cards.filter(row=>row.isFactionCard).map(card=>[
@@ -117,6 +133,10 @@ const server=await createRosterWorkspaceServerV1({root,webRoot,dataDirectory:dir
   liveEnabled:false,port:process.argv.includes('--ephemeral-port')?0:5484,
   async productHandler(request){
     const {pathname,method}=request;
+    if(pathname===firebatPhotoPath&&method==='GET')return {
+      status:200,headers:{'content-type':'image/png','content-length':firebatPhoto.length,
+        'cache-control':'public, max-age=31536000, immutable'},rawBody:firebatPhoto,
+    };
     if(pathname===PRODUCT_PREFIX+'/catalogue')return json({ok:true,presets:[],setups,modes:['human_vs_human'],map:{}});
     if(pathname===PRODUCT_PREFIX+'/rooms'&&method==='GET')return json({ok:true,rooms:[]});
     if(pathname.startsWith(PRODUCT_PREFIX+'/lineups')){

@@ -51,7 +51,7 @@ export async function compileWave4PvpDataCandidate(root){
     ref:directory+'/'+name+'.json',version:'2.0.0',integrity:{field:'bundleHash',value:artifacts[name].bundleHash},
   }]));
   context.manifest=manifestFor({...components,...rebuiltComponents});
-  return {...inputs,registry,identities,artifacts,context,fullMatchAdmission:false};
+  return {...inputs,historicalDataset:historical,registry,identities,artifacts,context,fullMatchAdmission:false};
 }
 
 const unit=(unitInstanceId,key,compositionKind='small',upgradeNames=[])=>({
