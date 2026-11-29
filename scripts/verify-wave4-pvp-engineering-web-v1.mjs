@@ -6,12 +6,14 @@ import {chromium} from 'playwright';
 import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {wave4PvpEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
-  WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE}
+  WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
+  WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {wave4AbilityIntent,wave4SourceDomain as sourceDomain} from './support/wave4-pvp-ability-witness-v1.mjs';
 import {timingParameters} from './support/wave4-timing-room-v1.mjs';
 import {verifyWave4SiegeSettlements} from './support/wave4-siege-settlement-witness-v1.mjs';
 import {allowsOfficialTemplateAdaptiveBatchOrderV13} from '../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
+import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1} from '../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
 import {createOfficialSelectedRosterSpatialActionRuntimeV1,instantiateOfficialSelectedRosterSpatialActionV1}
   from '../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
 import {createOfficialSummonedActionRuntimeV1} from '../packages/product-composition/official-summoned-action-runtime-v1.mjs';
@@ -51,10 +53,11 @@ const browser=combatCheckpoint?null:await chromium.launch({
 });
 const abilityScope=originalRooms?undefined:service.newRoomAbilityScope;
 const directedAbilities=hasWave4DirectedAbilityScope(abilityScope);
-const siege=abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE;
-assert.ok(!reuseSiegeLineup||siege);
+const siege=hasWave4SiegeTemplateScope(abilityScope);
+const detonation=abilityScope===WAVE4_SIEGE_DETONATION_ABILITY_SCOPE;
+assert.ok(!reuseSiegeLineup||abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE);
 const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
-const evidenceBase='pvp-engineering-web'+(siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
+const evidenceBase='pvp-engineering-web'+(detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
   :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?'-formation-terrain'
   :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?'-terrain'
   :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
@@ -444,6 +447,10 @@ async function advanceMatch(pages,prior){
       ||(directedAbilities?wave4AbilityIntent(s,domains,enemy):null)
       ||(flamer?firebatMatchIntent(s,domains):null);
     let domain=special?.domain, parameters=special?.parameters, finite;
+    if(!domain&&detonation&&s.officialBeforeCasualtyContinuations?.at(-1)?.stage==='reaction'){
+      domain=domains.find(row=>row.effectKind==='before_casualty_detonation')
+        ||domains.find(row=>row.actionType==='pass_reaction_family_window');
+    }
     if(!domain)domain=domains.find(row=>row.parameterKind?.includes('pool_choice')||row.parameterKind?.includes('casualty'));
     if(!domain){
       domain=domains.find(row=>row.actionType==='finish_activation');
@@ -506,6 +513,7 @@ async function advanceMatch(pages,prior){
       }
     }
     if(!domain)finite=finiteType('finish_ranged_attack_sequence')||finiteType('decline_summoned_move')||finiteType('pass')
+      ||(detonation?finiteType('roll_automatic_hits_armour_pool')||finiteType('resolve_automatic_hits_evade_pool'):null)
       ||(flamer?finiteType('resolve_blast_template_batch')||finiteType('roll_ranged_attack_hit_pool')||finiteType('roll_melee_attack_hit_pool'):null)
       ||(directedAbilities?finiteType('pass_reaction_family_window'):null)
       ||choices.find(row=>row.action.actionType==='choose_first_actor'
@@ -544,10 +552,12 @@ async function combatProgress(prior,head){
   assert.ok(signed.every(row=>row.confirmationProofHash&&row.refereeSignature));
   const abilities=directedAbilities?signed.flatMap(receipt=>receipt.events.filter(event=>
     event.type==='bloodshard_blink_target_marked'||event.seekBloodshedAuthorization||event.type==='scarab_detonation_source_removed'
+    ||(detonation&&event.type==='reaction_ability_resolved'
+      && OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1.sourceDefinitionIds.includes(event.definitionId))
     ||(event.type==='summoned_unit_deployed'&&event.sourceDefinitionId?.startsWith('unit:reaver/')))
     .map(event=>({revision:receipt.postStateRevision,type:event.seekBloodshedAuthorization?'seek_bloodshed_moved':event.type,
       definitionId:event.sourceDefinitionId||event.definitionId||event.seekBloodshedAuthorization?.sourceDefinitionId,
-      pieceId:event.pieceId,targetPieceId:event.targetPieceId||event.seekBloodshedAuthorization?.targetPieceId}))) : [];
+      pieceId:event.pieceId||event.sourceInstanceId,targetPieceId:event.targetPieceId||event.seekBloodshedAuthorization?.targetPieceId}))) : [];
   const firebatActions=flamer?signed.flatMap(receipt=>receipt.events.flatMap(event=>{
     const type=event.type;
     const pieceId=type==='stimpack_resolved'?event.targetPieceId:event.pieceId;
@@ -719,6 +729,7 @@ try{
         const actions=runtime.executorManifest.flatMap(executor=>executor.actionTypes);
         assert.ok(actions.includes('firebat_flamer_attack')&&actions.includes('firebat_flamer_fight'));
         if(siege)assert.ok(actions.includes('blast_template_attack')&&actions.includes('choose_blast_template_casualties'));
+        if(detonation)assert.ok(actions.includes('roll_automatic_hits_armour_pool')&&actions.includes('resolve_automatic_hits_evade_pool'));
         if(setup.scale==='Skirmish'){
           const state=final.envelope.state;
           const firebats=state.pieces.filter(row=>row.sideKey==='player2'&&row.officialUnitRecordKey==='army_units:firebat');
@@ -750,6 +761,7 @@ try{
         ...(reuseSiegeLineup?{preverifiedBuilderLineup:true}:{localBuilderImports:2}),
         ...(flamer?{firebatFlamerRuntimeBound:true,firebatUpgradeVerified:setup.scale==='Skirmish'}:{}),
         ...(siege?{siegeTemplateRuntimeBound:true}:{}),
+        ...(detonation?{detonationRuntimeBound:true}:{}),
         ...(imported?{stukovImportedGoliathConversion:true}:{}),
         mapReentryVerified:true,fullMatchAdmission:false});
       console.log(JSON.stringify(results.at(-1)));

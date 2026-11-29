@@ -1,0 +1,117 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_match_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/pvp-firebat-91AKfI",
+  "abilityScope": "scoped_native_abilities_v8",
+  "results": [
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-a0f5651d-0bf5-453d-a4bd-a04e00ed9c88",
+      "checkpointRevision": 5,
+      "openingStateHash": "249fb0cf05a21c884e41d2dacfee9e29648b9288462afbe4034d6d6699038c6c",
+      "revision": 136,
+      "stateHash": "0765cec65cc4ef37c604546a274dc5254960a38613d053edd10442b50396bfd1",
+      "round": 5,
+      "phase": "cleanup",
+      "scores": {
+        "player1": 1,
+        "player2": 2
+      },
+      "terminal": true,
+      "signedActions": 131,
+      "actualAttacks": [
+        {
+          "revision": 36,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Infested C-14 Rifle",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 67,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "summoned:3:solarite_scarab",
+          "weaponName": "Solarite Blast",
+          "targetPieceId": "player2-unit-1",
+          "casualtyCount": 3
+        },
+        {
+          "revision": 68,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Infested C-14 Rifle",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 95,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Infested C-14 Rifle",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 123,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Infested C-14 Rifle",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 1
+        },
+        {
+          "revision": 128,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "summoned:5:phasing_scarab",
+          "weaponName": "Phase Blast",
+          "targetPieceId": "player2-unit-1",
+          "casualtyCount": 1
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 52,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+          "pieceId": "summoned:3:solarite_scarab"
+        },
+        {
+          "revision": 67,
+          "type": "scarab_detonation_source_removed",
+          "definitionId": "unit:solarite_scarab/explosive-charge-assault-phase@1",
+          "pieceId": "summoned:3:solarite_scarab"
+        },
+        {
+          "revision": 83,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:reaver/scarab-movement-phase@1",
+          "pieceId": "summoned:4:scarab"
+        },
+        {
+          "revision": 111,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:reaver/phasing-scarab-movement-phase@1",
+          "pieceId": "summoned:5:phasing_scarab"
+        },
+        {
+          "revision": 128,
+          "type": "scarab_detonation_source_removed",
+          "definitionId": "unit:phasing_scarab/proximity-detonation-assault-phase@1",
+          "pieceId": "summoned:5:phasing_scarab"
+        }
+      ],
+      "firebatActions": [],
+      "fullMatchAdmission": false,
+      "finalRound": 5,
+      "winnerSideKey": "player2",
+      "terminalReason": "mission_scheduled_round_limit",
+      "recoveredBothSeats": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

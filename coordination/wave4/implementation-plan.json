@@ -229,6 +229,13 @@
         "competitiveMapAttackVerified": false,
         "settlementAuditEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-settlement-audit.public.json",
         "detonationInV9WebScope": false,
+        "detonationConfiguration": {
+          "abilityScope": "scoped_native_abilities_v10",
+          "beforeCasualtyPolicyVersion": "1.5.0",
+          "newGameAtoms": 0,
+          "nativeEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-detonation-native.public.json",
+          "nativeScope": "conditional positions and wounds, Shaped Blast, Marine Detonation, surviving splash, cold replay"
+        },
         "coverageTimingEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-coverage-timing.public.json"
       }
     },
@@ -452,6 +459,17 @@
               "bothSeatsTerminalReplay": true,
               "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-firebat-match-skirmish.public.json",
               "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-firebat-terminal-replay-skirmish.public.json"
+            },
+            {
+              "scale": "Standard",
+              "signedActions": 136,
+              "scores": {
+                "player1": 1,
+                "player2": 2
+              },
+              "bothSeatsTerminalReplay": true,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-firebat-match-standard.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-firebat-terminal-replay-standard.public.json"
             }
           ],
           "fullMatchAdmission": false
@@ -468,6 +486,22 @@
               "scale": "Standard",
               "signedActions": 5,
               "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-template-standard.public.json"
+            }
+          ],
+          "fullMatchAdmission": false
+        },
+        "siegeDetonationConfigurationOpenings": {
+          "abilityScope": "scoped_native_abilities_v10",
+          "results": [
+            {
+              "scale": "Skirmish",
+              "signedActions": 5,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-skirmish.public.json"
+            },
+            {
+              "scale": "Standard",
+              "signedActions": 5,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-standard.public.json"
             }
           ],
           "fullMatchAdmission": false

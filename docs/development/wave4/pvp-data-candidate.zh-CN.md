@@ -107,10 +107,18 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 
 原生和 Web 实战验收共用 Shock Cannon 回执检查。逐批核对主目标 BT+4、固定 Surge 的命中旁路、溅射覆盖数、护甲、闪避、伤亡选择、Supply 和一次武器收尾。用四个已有签名房的原始回执复核了基础武器、溅射先结算触发 Detonation、Shaped Blast 和 Smart Shells。三个反应房的坦克被移除后，已经声明的批次继续，已无在场覆盖模型的批次按规则跳过。四房分别验证伪造的溅射 Surge 会被拒绝。v9 Web 配置当前只绑定 Siege 声明升级，Infested Marine／Trooper 的 Detonation 来自专项房。[逐批回执核对](evidence/pvp-siege-template-settlement-audit.public.json)
 
-### 500 分实战终局与新版部署
+### v8 双规模实战终局与新版部署
 
 v8 的 500 分房打完第五轮，140 签，玩家一以 1–0 获胜。实际攻击 5 次。已购升级的 Firebat 实签三次 Stimpack，第一轮以普通 Perdition Flamethrower 开火，第三轮被标记后的 Particle Disruptors 移除四个模型。另起服务后桌面与手机两席各自恢复，终局哈希相同，新增签名 0。本局只登记实际出现的攻击和能力。[v8 整局](evidence/pvp-engineering-web-firebat-match-skirmish.public.json) · [v8 独立冷重放](evidence/pvp-engineering-web-firebat-terminal-replay-skirmish.public.json)
+
+v8 的 2000 分房也在第五轮结束，共 136 签，玩家二以 2–1 获胜。第 67 签的 Solarite Scarab Explosive Charge 移除敌方 3 个模型，第 128 签的 Phasing Scarab Proximity Detonation 移除敌方 1 个模型。两次攻击均记录 Scarab 在结算后移除。桌面与 390 px 手机两席在独立服务恢复，完整终局回执逐字段一致，新增签名 0。[2000 分整局](evidence/pvp-engineering-web-firebat-match-standard.public.json) · [2000 分独立冷重放](evidence/pvp-engineering-web-firebat-terminal-replay-standard.public.json)
 
 v9 的 500 分新房沿同一候选发布完成双席导表、五签开局及部署，1500 px 桌面与 390 px 手机席位均复验恢复，签名部署 2 模型 Slayer 和 4 模型 Firebat。房间执行器同时绑定 BT 和 FT。[v9 双席部署](evidence/pvp-engineering-web-siege-template-skirmish.public.json)
 
 同版 2000 分工程房沿已经双席导表并冷恢复的准备房完成五签开局。实际部署 Siege Tank 和六模型 Infested Marine，并核对 Stukov 进口 Goliath 的资源转换。1500 px 与 390 px 两席均重放并重新进入战桌。验收器可按原签名继续 v9 实战。[v9 2000 分双席部署](evidence/pvp-engineering-web-siege-template-standard.public.json)
+
+### v10 Siege 与 Detonation 同房
+
+`--siege-detonation-abilities` 固定新版工程房配置，引入 Infested Marine 和 Infested Trooper 两个已准入的 Detonation 定义。沿用伤亡前分批策略 1.5.0，Shock Cannon 由声明升级和 BT 批次执行器处理，Detonation 由反应适配器、伤亡前续接和自动 HITS 投骰执行器处理。新增原子 0。新配置 500／2000 分均完成真实双席导表、建房、五签部署、恢复和重放。500 分部署 Slayer／Firebat，2000 分部署 Siege Tank／Infested Marine。两规模 v10 整局验收继续。[500 分开局](evidence/pvp-engineering-web-siege-detonation-skirmish.public.json) · [2000 分开局](evidence/pvp-engineering-web-siege-detonation-standard.public.json)
+
+同一配置的原生专项在预设棋位对预先受伤的 Siege Tank 实签 Mode Transformation 和 Shaped Blast。Shock Cannon 主批覆盖 6 个模型，投 10 骰，固定 Surge 6，防守席分配伤亡。Infested Marine 中断结算并以 Detonation 移除坦克，主批沿用原骰和伤亡，Infested Trooper 溅射接续并投 1 骰，武器和声明各完成一次。第 15 签独立冷重放一致。[v10 原生结算](evidence/pvp-siege-template-detonation-native.public.json)
