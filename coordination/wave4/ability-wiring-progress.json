@@ -47,7 +47,7 @@
       ]
     },
     "latestEngineeringOpeningEvidence": {
-      "abilityScope": "scoped_native_abilities_v23",
+      "abilityScope": "scoped_native_abilities_v24",
       "signedActionsByScale": {
         "Skirmish": 6,
         "Standard": 6
@@ -60,8 +60,8 @@
       "sourceHeldDefinitions": 39,
       "fullMatchAdmission": false,
       "evidenceRefs": [
-        "docs/development/wave4/evidence/pvp-engineering-web-slayer-elevated-skirmish.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-slayer-elevated-full-budget-standard.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-explicit-phase-pass-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-explicit-phase-pass-full-budget-standard.public.json"
       ]
     },
     "latestEngineeringReleaseSelectionEvidence": {
@@ -422,6 +422,7 @@
       "webNextPhase": "assault",
       "bothSeatsReplayVerified": true,
       "skirmishOpeningEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-explicit-phase-pass-skirmish.public.json",
+      "standardOpeningEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-explicit-phase-pass-full-budget-standard.public.json",
       "newGameAtoms": 0,
       "evidenceRefs": [
         "docs/development/wave4/evidence/fire-wall-morph-explicit-pass-native.public.json",

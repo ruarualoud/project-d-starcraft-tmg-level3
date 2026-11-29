@@ -77,7 +77,7 @@ v23 满额 2000 分原房第 48 签实付 1 BM 切入 Siege Mode，第 57 签结
 
 v24 在新工程房冻结显式 Pass 移交。500／2000 分均完成桌面导出与重导，服务换回 v19 默认值后，390 px 手机来宾仍从冻结的 v24 Builder 提交同版军表。两席冷恢复同一签名棋面，实际选用的来源定义分别为 64／82 条。正式整版准入仍待完成。[500 分发布选择](evidence/pvp-explicit-phase-pass-skirmish-release-selection-web.public.json) · [2000 分发布选择](evidence/pvp-explicit-phase-pass-standard-release-selection-web.public.json)
 
-同一 v24 500 分原房继续六签开局。桌面与 390 px 手机分别部署两名 Slayer、四名 Firebat，并由 Firebat 席实付一张卡放火墙。双席恢复及重放通过。[500 分开局](evidence/pvp-engineering-web-explicit-phase-pass-skirmish.public.json)
+同一 v24 500 分原房继续六签开局。桌面与 390 px 手机分别部署两名 Slayer、四名 Firebat，并由 Firebat 席实付一张卡放火墙。满额 2000 分原房也继续六签，由桌面席部署两名 Slayer，390 px 手机席部署 Stukov 并设置 Infested Missile Turret。结构可用，Detection 和 Ocular Overwatch 仍受生成当轮限制。两房均通过双席恢复及开局重放。[500 分开局](evidence/pvp-engineering-web-explicit-phase-pass-skirmish.public.json) · [2000 分开局](evidence/pvp-engineering-web-explicit-phase-pass-full-budget-standard.public.json)
 
 两间工程房已继续完成 Move、真实攻击与第二轮任务计分，进入第三轮。500 分 Slayer 的 Particle Disruptors 移除一个 Firebat 模型，Firebat 随后完成 Perdition Flamethrower 攻击。2000 分 Infested Marine 的 Infested C-14 Rifle 完成攻击结算。检查点分别在第 52 和 54 个签名动作，两房当时的比分均为 0–0。结算沿用各房首次开局时冻结的能力配置。
 
