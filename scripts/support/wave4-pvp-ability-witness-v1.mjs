@@ -1,5 +1,6 @@
 import {createOfficialRelocationFamilyAdapterV1} from '../../packages/product-composition/official-relocation-family-adapter-v1.mjs';
 import {createOfficialUnitLifecycleFamilyAdapterV1} from '../../packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs';
+import {createOfficialCreepCardComponentAdapterV2} from '../../packages/product-composition/official-battlefield-asset-family-adapter-v1.mjs';
 import {instantiateOfficialSelectedRosterMeleeActionV1} from '../../packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs';
 import {getOfficialModelBaseGeometryProfileV1} from '../../packages/source-data/official-model-base-geometry-data-bundle-v1.mjs';
 import {createOfficialModelBaseFootprintV1,evaluateOfficialPhysicalFootprintRelationV1,
@@ -7,6 +8,8 @@ import {createOfficialModelBaseFootprintV1,evaluateOfficialPhysicalFootprintRela
   from '../../packages/rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
 import {OFFICIAL_REAVER_SUMMON_IDS} from '../../packages/source-data/official-reaver-summon-source-v1.mjs';
 import {OFFICIAL_SEEK_BLOODSHED_ID} from '../../packages/product-composition/official-slayer-bloodshard-v1.mjs';
+import {WAVE4_PVP_REAVER_DEFINITIONS} from './wave4-pvp-scoped-table-v1.mjs';
+import {timingParameters} from './wave4-timing-room-v1.mjs';
 
 const blinkId='unit:slayer__stalker_/blink-movement-phase@1';
 const alive=piece=>piece?.isOnField&&!piece.isDestroyed;
@@ -33,7 +36,7 @@ function closest(state,actor,opponent){
 function accepts(check,parameters){
   try{check(parameters);return true;}
   catch(error){
-    if(!/^(RELOCATION_|BLOODSHARD_|UNIT_LIFECYCLE_|SUMMON_|SELECTED_MELEE_|MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_|FORCE_WALL_|OFFICIAL_|PLACEMENT_)/u.test(error.message))throw error;
+    if(!/^(RELOCATION_|BLOODSHARD_|UNIT_LIFECYCLE_|SUMMON_|SELECTED_MELEE_|MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_|FORCE_WALL_|OFFICIAL_|PLACEMENT_|BATTLEFIELD_ASSET_|RESERVE_BEACON_)/u.test(error.message))throw error;
     return false;
   }
 }
@@ -141,7 +144,66 @@ function resolveScarabCharge(state,domain){
   return accepts(test,parameters)?parameters:null;
 }
 
-export function wave4AbilityIntent(state,domains,opponent){
+export function wave4ReaverMatchIntent(state,domains,opponent){
+  const ids=WAVE4_PVP_REAVER_DEFINITIONS;
+  const shuttle=domains.find(domain=>domain.definitionId===ids.shuttle);
+  if(shuttle){
+    const raw=wave4SourceDomain(shuttle);
+    const reaver=state.pieces.find(piece=>piece.id===shuttle.pieceId);
+    const adapter=createOfficialCreepCardComponentAdapterV2(state.officialBattlefieldAssetFamilySourceBundle);
+    const check=parameters=>adapter.preview(state,{domain:raw,parameters});
+    if(shuttle.actionType==='resolve_battlefield_asset_ability'){
+      for(const x of [0.50,0.35,0.65,0.22,0.78]){
+        for(const y of [0.50,0.29,0.71,0.16,0.84]){
+          const parameters={activeUnitId:reaver.id,paymentCardInstanceIds:[],
+            coordinate:{xMilliInches:milli(state.board.widthInches*x),yMilliInches:milli(state.board.heightInches*y)}};
+          if(accepts(check,parameters))return {domain:shuttle,parameters};
+        }
+      }
+    }else{
+      const {x,y}=raw.constraints.markerCoordinate;
+      const model=reaver.models[0];
+      const radius=milli(model.baseWidthInches)/2;
+      for(let index=0;index<24;index++){
+        const angle=index*Math.PI/12;
+        const placement={modelId:model.id,xMilliInches:Math.round(x*1000+radius*Math.cos(angle)),
+          yMilliInches:Math.round(y*1000+radius*Math.sin(angle)),rotationDegrees:0};
+        const parameters={placementPlan:{leadingModelId:model.id,placements:[placement]}};
+        if(accepts(check,parameters))return {domain:shuttle,parameters};
+      }
+    }
+  }
+  const microfactory=domains.find(domain=>domain.definitionId===ids.microfactory);
+  if(microfactory){
+    const uses=(state.unitLifecycleUseHistory||[]).filter(row=>row.pieceId===microfactory.pieceId);
+    if(uses.some(row=>row.definitionId===OFFICIAL_REAVER_SUMMON_IDS[0]&&row.round<state.round)
+      &&!uses.some(row=>row.definitionId===ids.microfactory)){
+      return {domain:microfactory,parameters:timingParameters(wave4SourceDomain(microfactory))};
+    }
+  }
+  const triangulation=domains.find(domain=>domain.definitionId===ids.triangulation);
+  if(triangulation&&opponent){
+    const raw=wave4SourceDomain(triangulation);
+    const child=live(state,raw.constraints.movingChildPieceId);
+    if(!child)return null;
+    const {model,target}=closest(state,child,opponent)[0];
+    const heading=Math.atan2(target.yInches-model.yInches,target.xInches-model.xInches);
+    const adapter=createOfficialRelocationFamilyAdapterV1(state.officialRelocationFamilySourceBundle);
+    const check=parameters=>adapter.preview(state,{domain:raw,parameters});
+    for(const distance of [raw.constraints.maxDistanceMilliInches-1,2500,1000]){
+      for(const offset of [0,0.52,-0.52,1.05,-1.05,1.57,-1.57,Math.PI]){
+        const angle=heading+offset;
+        const end=coords(milli(model.xInches)+distance*Math.cos(angle),milli(model.yInches)+distance*Math.sin(angle));
+        const parameters={leadingModelId:model.id,path:[end],placements:[{modelId:model.id,...end,rotationDegrees:0}],
+          paymentCardInstanceIds:raw.parameterSchema.paymentCardInstanceIds.enum[0]};
+        if(accepts(check,parameters))return {domain:triangulation,parameters};
+      }
+    }
+  }
+  return null;
+}
+
+export function wave4AbilityIntent(state,domains,opponent,{preferBasicScarab=false}={}){
   const events=(state.log||[]).flatMap(row=>row.events||[]);
   const seen=type=>events.some(event=>event.type===type);
   const seek=domains.find(domain=>domain.definitionId===OFFICIAL_SEEK_BLOODSHED_ID);
@@ -159,7 +221,7 @@ export function wave4AbilityIntent(state,domains,opponent){
   }
   const attackMode=events.some(event=>event.type==='scarab_detonation_source_removed'
     &&event.definitionId.includes('/explosive-charge-'))?'proximity':'charge';
-  const prefer=attackMode==='proximity'?[0,1,2]:[1,2,0];
+  const prefer=preferBasicScarab||attackMode==='proximity'?[0,1,2]:[1,2,0];
   const summon=prefer.map(index=>domains.find(domain=>domain.definitionId===OFFICIAL_REAVER_SUMMON_IDS[index])).find(Boolean);
   if(summon&&opponent&&closest(state,live(state,summon.pieceId),opponent)[0].gap<11000){
     const parameters=summonPlacement(state,summon,opponent);

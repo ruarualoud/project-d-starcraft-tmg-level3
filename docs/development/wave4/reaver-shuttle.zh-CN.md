@@ -7,3 +7,11 @@
 新增原子 1 个，`rule-atom:wave4/round-end-reserve-deploy@1`。`createOfficialBattlefieldAssetFamilySourceBundleV2` 核对冻结来源并编译原单位的部署资格，`prepareOfficialReserveBeaconPlacementV1` 验收落点，`createOfficialEngineeringScopedRoundRuntimeV1` 绑定原生轮末队列及恢复。
 
 两房各完成一整轮、20 个签名动作，并独立只读恢复。正常分支实际部署 Reaver 且接触误差为 0。放弃分支保留 Reaver 在预备队，标记随清理移除，两房下一轮都拒绝再用。另一支可用预备队与模拟原来源丢失都无法进入 Shuttle 的部署菜单。[部署回执](evidence/reaver-shuttle.public.json) · [放弃回执](evidence/reaver-shuttle-decline.public.json)
+
+## v14 人人房配置
+
+`--reaver-abilities` 按实际军表绑定 Reaver。Shuttle 由战场资产适配器和共享轮末队列处理，Microfactory 由单位生命周期适配器授予基础 Scarab 的本轮再用，Siege Triangulation 由原生位移适配器移动该 Reaver 的子单位。Crawl Over 进入近战武器来源束，三种 Scarab 的 Nimble 进入各自的特征来源束。新增完整原子 0。
+
+Microfactory 和 Hostile Incubation 使用单位生命周期 2.27.0 的共同来源束。已逐字段比对 v13 签名房的 2.26.0 来源束，四条旧路由和生成单位表均一致。组合编译要求基础 Scarab 来源，并拒绝额外未绑定定义。Reaver Ø150 mm 沿用已核定来源，Scarab Ø50 mm 与炮塔 Ø80 mm 用于工程房。[来源组合回执](evidence/pvp-reaver-lifecycle-composition.public.json)
+
+桌面和 390 px 手机双席实际导表并创建两个房间，500／2000 分分别绑定 45／76 条定义。2000 分 Nerazim 军表为 Reaver 购入 Shuttle 和两种 Scarab 变体，已有签名开局。500 分房完成六签，两席恢复及开局重放通过。Shuttle 轮末实战从原 2000 分房继续。[双规模建房回执](evidence/pvp-reaver-lobby-assembly.public.json) · [500 分开局回执](evidence/pvp-engineering-web-reaver-skirmish.public.json)

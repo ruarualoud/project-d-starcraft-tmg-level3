@@ -10,7 +10,10 @@ import {OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID,OFFICIAL_PROXY_PYLON_DEFINITIO
   from '../../packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs';
 import {OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS,OFFICIAL_FIREBAT_STIMPACK_ID,OFFICIAL_INCINERATOR_GAUNTLETS_ID}
   from '../../packages/source-data/official-firebat-source-v1.mjs';
-import {OFFICIAL_REAVER_SUMMON_IDS} from '../../packages/source-data/official-reaver-summon-source-v1.mjs';
+import {OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID,OFFICIAL_REAVER_SUMMON_IDS}
+  from '../../packages/source-data/official-reaver-summon-source-v1.mjs';
+import {OFFICIAL_REAVER_SHUTTLE_DEFINITION_ID} from '../../packages/product-composition/official-battlefield-asset-family-adapter-v1.mjs';
+import {OFFICIAL_REAVER_SIEGE_TRIANGULATION_DEFINITION_ID} from '../../packages/product-composition/official-relocation-family-adapter-v1.mjs';
 import {OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS} from '../../packages/source-data/official-holo-round-end-source-v1.mjs';
 import {OFFICIAL_ADMIRAL_ACTIVATION_EXCHANGE_ID} from '../../packages/source-data/official-stukov-infestation-source-v1.mjs';
 import {OFFICIAL_CORRODE_ARMOUR_ID} from '../../packages/source-data/official-corrode-armour-source-v1.mjs';
@@ -33,7 +36,9 @@ export const WAVE4_SIEGE_DETONATION_ABILITY_SCOPE='scoped_native_abilities_v10';
 export const WAVE4_INFESTED_TURRET_ABILITY_SCOPE='scoped_native_abilities_v11';
 export const WAVE4_STUKOV_COMBAT_ABILITY_SCOPE='scoped_native_abilities_v12';
 export const WAVE4_FIRE_WALL_ABILITY_SCOPE='scoped_native_abilities_v13';
-export const hasWave4StukovCombatScope=scope=>scope===WAVE4_STUKOV_COMBAT_ABILITY_SCOPE||scope===WAVE4_FIRE_WALL_ABILITY_SCOPE;
+export const WAVE4_REAVER_ABILITY_SCOPE='scoped_native_abilities_v14';
+export const hasWave4FireWallScope=scope=>scope===WAVE4_FIRE_WALL_ABILITY_SCOPE||scope===WAVE4_REAVER_ABILITY_SCOPE;
+export const hasWave4StukovCombatScope=scope=>scope===WAVE4_STUKOV_COMBAT_ABILITY_SCOPE||hasWave4FireWallScope(scope);
 export const hasWave4InfestedTurretScope=scope=>scope===WAVE4_INFESTED_TURRET_ABILITY_SCOPE||hasWave4StukovCombatScope(scope);
 export const hasWave4SiegeDetonationScope=scope=>scope===WAVE4_SIEGE_DETONATION_ABILITY_SCOPE||hasWave4InfestedTurretScope(scope);
 export const hasWave4SiegeTemplateScope=scope=>scope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE||hasWave4SiegeDetonationScope(scope);
@@ -41,8 +46,15 @@ export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_DIRECTED_ABILITY_SCOPE,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,
   WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,
-  WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,
+  WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,
 ].includes(scope);
+export const WAVE4_PVP_REAVER_DEFINITIONS=Object.freeze({
+  microfactory:OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID,
+  shuttle:OFFICIAL_REAVER_SHUTTLE_DEFINITION_ID,
+  triangulation:OFFICIAL_REAVER_SIEGE_TRIANGULATION_DEFINITION_ID,
+  melee:'unit:reaver/crawl-over-combat-phase@1',
+  nimble:Object.freeze(['scarab','solarite_scarab','phasing_scarab'].map(unit=>'unit:'+unit+'/nimble-any-phase@1')),
+});
 export const WAVE4_PVP_TURRET_DEFINITIONS=Object.freeze({
   set:OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID,
   detection:'unit:infested_missile_turret/detection-any-phase@1',
@@ -92,7 +104,10 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const detonation=hasWave4SiegeDetonationScope(abilityScope);
   const turret=hasWave4InfestedTurretScope(abilityScope);
   const stukov=hasWave4StukovCombatScope(abilityScope);
-  const fireWall=abilityScope===WAVE4_FIRE_WALL_ABILITY_SCOPE;
+  const fireWall=hasWave4FireWallScope(abilityScope);
+  const reaver=abilityScope===WAVE4_REAVER_ABILITY_SCOPE
+    &&opening.pieces.some(piece=>piece.officialUnitRecordKey==='army_units:reaver');
+  const scarabScope=reaver||expanded&&!skirmish;
   const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
   const slayerPolicy=flamer||abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
     :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
@@ -118,8 +133,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     sets.structureDefinitionIds=[...(sets.structureDefinitionIds||[]),ids.structure];
     sets.battlefieldModifierDefinitionIds=[ids.creep];
     sets.reactionDefinitionIds.push(ids.infestation,ids.overwatch);
-    // Standard already stages Timed Life through the shared cleanup continuation.
-    if(!skirmish)sets.reactionDefinitionIds.push('card:nerazim/might-of-the-nerazim-any@1');
+    if(scarabScope)sets.reactionDefinitionIds.push('card:nerazim/might-of-the-nerazim-any@1');
   }
   if(stukov){
     const ids=WAVE4_PVP_STUKOV_DEFINITIONS;
@@ -137,7 +151,20 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     if(melee.length)sets.meleeWeaponDefinitionIds=melee;
     if(charge.length)sets.meleeModifierDefinitionIds=charge;
   }
-  const dependencies=expanded&&!skirmish?['unit:reaver/limited-artificial-intelligence-any-phase@1',...scarabWeaponIds]:[];
+  if(reaver){
+    const ids=WAVE4_PVP_REAVER_DEFINITIONS;
+    if(skirmish){
+      characteristicDefinitionIds.push('unit:reaver/large-any-phase@1','unit:reaver/indomitable-assault-phase@1',...scarabTriggerIds);
+      sets.unitLifecycleDefinitionIds.push(...OFFICIAL_REAVER_SUMMON_IDS);
+      sets.unitRoundEndDefinitionIds=OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS;
+    }
+    characteristicDefinitionIds.push(...ids.nimble);
+    sets.unitLifecycleDefinitionIds.push(ids.microfactory);
+    sets.battlefieldModifierDefinitionIds.push(ids.shuttle);
+    sets.relocationDefinitionIds.push(ids.triangulation);
+    sets.meleeWeaponDefinitionIds=[...(sets.meleeWeaponDefinitionIds||[]),ids.melee];
+  }
+  const dependencies=scarabScope?['unit:reaver/limited-artificial-intelligence-any-phase@1',...scarabWeaponIds]:[];
   const sourceDefinitionIds=[...characteristicDefinitionIds,...Object.values(sets).flat(),...dependencies,
     ...(flamer?OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS:[]),...(siege?siegeWeaponIds:[]),
     ...(turret?[WAVE4_PVP_TURRET_DEFINITIONS.weapon]:[])];
@@ -160,9 +187,10 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   })).sort((left,right)=>left.id.localeCompare(right.id));
   assert.deepEqual(roster(scoped.state),roster(opening),'WAVE4_SCOPED_TABLE_ROSTER_SOURCE_MISMATCH');
   const state=prepareOfficialCurrentProductFirstRoundV1({...opening,...scoped.state,
+    ...(reaver?{officialEngineeringBeaconRoundEnd:scoped.state.officialBattlefieldAssetFamilySourceBundle.bundleHash}:{}),
     ...(directed&&skirmish?{officialSlayerDirectedActionsPolicy:slayerPolicy}:{}),
     ...(detonation?{officialFaqReactionPolicy:structuredClone(OFFICIAL_FAQ_REACTION_POLICY_V13)}:{}),
-    ...(expanded&&!skirmish?{officialMissionSupplyProfile:createOfficialMissionSupplyProfileV2({
+    ...(scarabScope?{officialMissionSupplyProfile:createOfficialMissionSupplyProfileV2({
       context:inputs.context,missionRecordKey:opening.mission.recordKey,
     })}:{}),
     officialModelGapTransitPolicy:OFFICIAL_PHYSICAL_GAP_TRANSIT_POLICY_V13});
@@ -177,8 +205,9 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
         includeLungeDirectContinuation:true,includeLungeDeferredReaction:true,includeCorrodeRoundCleanup:true}:{}),
       ...(fireWall?{includeFireWallMovement:true,includeFireWallDeployAndDisengage:true,includeFireWallCharge:true,
         includeFireWallCloseRanks:true,includeFireWallRelocationSet:true,includeFireWallOverlap:true,
-        includeFireWallSpecialUnitSet:true,...(!skirmish?{includeFireWallSummonSet:true}:{})}:{}),
-      ...(directed&&!skirmish?{includeScarabLinkedDefender:true}:{})},
+        includeFireWallSpecialUnitSet:true,...(scarabScope?{includeFireWallSummonSet:true}:{})}:{}),
+      ...(reaver?{includeReleaseBeaconLifecycle:true}:{}),
+      ...(directed&&scarabScope?{includeScarabLinkedDefender:true}:{})},
     scenario:{kind:'wave4_pvp_scoped_factory_opening',scale:opening.engagementScale,
       ...(flamer?{firebatTemplateEngineeringMillimetres:[190,60]}:{}),
       ...(siege?{shockCannonTemplateDiameterMillimetres:inputs.pvpBlastTemplateGeometryAsset.geometry.diameterMm}:{}),

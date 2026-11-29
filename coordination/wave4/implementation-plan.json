@@ -258,6 +258,16 @@
           "docs/development/wave4/evidence/fire-wall-movement-detonation.public.json",
           "docs/development/wave4/evidence/fire-wall-reserve-detonation-control.public.json"
         ]
+      },
+      "engineeringReaverSourceComposition": {
+        "abilityScope": "scoped_native_abilities_v14",
+        "lifecycleCompilerVersion": "2.27.0",
+        "unchangedSignedLegacyRoutes": 4,
+        "additionalConfigurationDefinitionCount": 7,
+        "newGameAtoms": 0,
+        "sourceHeldDefinitions": 39,
+        "fullMatchAdmission": false,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-reaver-lifecycle-composition.public.json"
       }
     },
     {
@@ -447,6 +457,33 @@
         "evidenceRefs": [
           "docs/development/wave4/evidence/pvp-engineering-web-fire-wall-skirmish.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-fire-wall-standard.public.json"
+        ]
+      },
+      "engineeringReaverConfiguration": {
+        "abilityScope": "scoped_native_abilities_v14",
+        "lobbyAssemblyEvidenceRef": "docs/development/wave4/evidence/pvp-reaver-lobby-assembly.public.json",
+        "activeDefinitionCountByScale": {
+          "Skirmish": 45,
+          "Standard": 76
+        },
+        "standardAdditionalDefinitionIds": [
+          "unit:scarab/nimble-any-phase@1",
+          "unit:solarite_scarab/nimble-any-phase@1",
+          "unit:phasing_scarab/nimble-any-phase@1",
+          "unit:reaver/microfactory-movement-phase@1",
+          "unit:reaver/shuttle-movement-phase@1",
+          "unit:reaver/siege-triangulation-assault-phase@1",
+          "unit:reaver/crawl-over-combat-phase@1"
+        ],
+        "newGameAtoms": 0,
+        "sourceHeldDefinitions": 39,
+        "fullMatchAdmission": false,
+        "verifiedOpenings": [
+          {
+            "scale": "Skirmish",
+            "signedActions": 6,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-reaver-skirmish.public.json"
+          }
         ]
       }
     },
@@ -698,5 +735,5 @@
     "续验 v8 的 500／2000 分实战、Stimpack 与 Firebat 模板的组合、终局冷重放，以及工程大厅的复合反应。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T11:22:48.885Z"
+  "updatedAt": "2026-11-29T11:47:26.081Z"
 }
