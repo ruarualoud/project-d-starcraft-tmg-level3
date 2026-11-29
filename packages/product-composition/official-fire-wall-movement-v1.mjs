@@ -67,13 +67,13 @@ function triggeredWalls(state, actor, plan, route, excludedTokenIds) {
 
 export function createOfficialFireWallMovementRuntimeV1(route, {
   includeCharge = false, includeDeployAndDisengage = false, includeCloseRanks = false, includeRelocationSet = false,
-  summonSet = null, includeWarpGateSet = false, includeRespawnSet = false, overlapPolicy = null,
+  summonSet = null, specialUnitSet = null, includeWarpGateSet = false, includeRespawnSet = false, overlapPolicy = null,
 } = {}) {
   const spatialMotionTypes = includeDeployAndDisengage ? [...motionTypes, 'deploy', 'disengage'] : motionTypes;
   const descriptor = { sourceRouteHash: route.routeHash,
     motionTypes: [...spatialMotionTypes, ...(includeCharge ? ['resolve_charge'] : []),
       ...(includeCloseRanks ? ['close_ranks'] : []), ...(includeRelocationSet ? ['resolve_relocation_ability'] : []),
-      ...(summonSet ? ['summon_single_model'] : []), ...(includeWarpGateSet ? ['resolve_protoss_unique_ability'] : []),
+      ...(summonSet ? ['summon_single_model'] : []), ...(specialUnitSet ? ['set_special_unit'] : []), ...(includeWarpGateSet ? ['resolve_protoss_unique_ability'] : []),
       ...(includeRespawnSet ? ['respawn_models'] : [])],
     damageBeforeMovement: true, endpointRangeMilliInches: route.endpointRangeMilliInches,
     ...(includeDeployAndDisengage ? { damageAgainstPendingReserveDeployment: true } : {}),
@@ -81,6 +81,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     ...(includeCloseRanks ? { closeRanksBeforeFightChance: true } : {}),
     ...(includeRelocationSet ? { placementEndpointsOnly: true, placementPaymentBeforeHits: true } : {}),
     ...(summonSet ? { summonedModelOffBoardAndOutsideReservesDuringHits: true } : {}),
+    ...(specialUnitSet ? { specialSetInitialCostBeforeHits: true } : {}),
     ...(includeWarpGateSet ? { warpGateDeploymentBeforePlacement: true } : {}),
     ...(includeRespawnSet ? { respawnHitsAgainstExistingModels: true } : {}),
     ...(overlapPolicy ? { overlapPolicy, choiceAction: sourceChoiceAction } : {}) };
@@ -97,7 +98,11 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     && action.relocationPlan.geometryPlan.pieceId === action.pieceId;
   const summonMotion = (action, kind) => Boolean(summonSet && kind === 'unit_lifecycle' && action.effectKind === 'summon_unit'
     && action.unitLifecyclePlan?.canonicalParameters.summonResolution?.mutation.piecePatches[0]?.set.models.length === 1);
-  const targetId = parent => parent.summonedPieceId ?? parent.action.pieceId;
+  const specialSetMotion = (action, kind) => specialUnitSet && kind === 'unit_lifecycle' && action.effectKind === 'set_special_unit';
+  const generatedIdentity = value => value.generatedSetPieceId ? { generatedSetPieceId: value.generatedSetPieceId }
+    : value.summonedPieceId ? { summonedPieceId: value.summonedPieceId } : {};
+  const generatedId = parent => parent.generatedSetPieceId ?? parent.summonedPieceId;
+  const targetId = parent => generatedId(parent) ?? parent.action.pieceId;
   function pending(state) {
     const parent = state[pendingKey];
     if (parent && (parent.movementHash !== hash(without(parent, 'movementHash'))
@@ -120,9 +125,10 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
   }
   function inspectMotion(state, action, kind, excludedTokenIds = []) {
     const summoning = summonMotion(action, kind);
+    const creatingSpecial = specialSetMotion(action, kind);
     if (!(kind === 'spatial' && spatialMotionTypes.includes(action.actionType))
-      && !chargeMotion(action, kind) && !closeRanksMotion(action, kind) && !setMotion(action, kind) && !summoning) return null;
-    const subject = summoning ? summonSet.subject(state, action) : null;
+      && !chargeMotion(action, kind) && !closeRanksMotion(action, kind) && !setMotion(action, kind) && !summoning && !creatingSpecial) return null;
+    const subject = summoning ? summonSet.subject(state, action) : creatingSpecial ? specialUnitSet.subject(state, action) : null;
     const geometry = warpGateMotion(action, kind)
       ? { ...action.protossUniquePlan.geometryPlan, pathIgnoredForPlaceEffects: true }
       : respawnMotion(action, kind) ? { pathIgnoredForPlaceEffects: true,
@@ -132,34 +138,36 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     const actor = subject?.piece || state.pieces.find(piece => piece.id === action.pieceId);
     const triggers = triggeredWalls(state, actor, geometry, route, excludedTokenIds);
     if (!triggers.length) return null;
+    const identity = summoning ? { summonedPieceId: actor.id } : creatingSpecial ? { generatedSetPieceId: actor.id } : {};
     const options = triggers.map(({ token, binding, segment, endpointModelIds }) => ({
       tokenId: token.tokenId, sourcePieceId: binding.sourcePieceId, sourceSideKey: binding.sideKey,
       leadingPathSegment: segment < 0 ? null : segment, endpointModelIds,
       hits: route.automaticHits, damagePerHit: route.damagePerHit,
-      ...(summoning ? { summonedPieceId: actor.id } : {}),
+      ...identity,
     }));
     if (options.length === 1) return options[0];
     if (!overlapPolicy) throw Error('FIRE_WALL_SIMULTANEOUS_ORDER_NOT_ADMITTED');
     return { options: options.sort((a, b) => a.tokenId.localeCompare(b.tokenId)),
-      ...(summoning ? { summonedPieceId: actor.id } : {}) };
+      ...identity };
   }
   function open(state, action, commitSet, excludedTokenIds = []) {
     const threat = inspectMotion(state, action.sourceAction, action.sourceRuntimeKind, excludedTokenIds);
     if (!isDeepStrictEqual(threat ?? undefined, action.fireWallThreat)) throw Error('FIRE_WALL_MOVEMENT_THREAT_STALE');
     if (!threat) return null;
-    const committedSummon = threat.summonedPieceId ? summonSet.commit(state, action.sourceAction) : null;
+    const committedGenerated = threat.summonedPieceId ? summonSet.commit(state, action.sourceAction)
+      : threat.generatedSetPieceId ? specialUnitSet.commit(state, action.sourceAction) : null;
     const respawning = respawnMotion(action.sourceAction, action.sourceRuntimeKind);
     const committedSet = setMotion(action.sourceAction, action.sourceRuntimeKind)
       ? commitSet(state, action.sourceAction) : null;
-    const priorLifecycle = committedSummon || (respawning ? committedSet : null);
+    const priorLifecycle = committedGenerated || (respawning ? committedSet : null);
     const next = priorLifecycle ? structuredClone(priorLifecycle.state) : committedSet?.state ?? structuredClone(state);
-    const initialEvents = committedSummon?.events || committedSet?.events || [];
+    const initialEvents = committedGenerated?.events || committedSet?.events || [];
     let events;
     if (threat.options) {
       const parent = seal({ round: Number(state.round), phase: state.phase, stage: 'choose',
         routeHash: route.routeHash, action: structuredClone(action),
         ...(excludedTokenIds.length ? { suppressedTokenIds: [...excludedTokenIds] } : {}),
-        ...(threat.summonedPieceId ? { summonedPieceId: threat.summonedPieceId } : {}), trainingTruth: false }, 'movementHash');
+        ...generatedIdentity(threat), trainingTruth: false }, 'movementHash');
       next[pendingKey] = parent;
       events = [...initialEvents, { type: 'fire_wall_source_choice_opened', pieceId: targetId(parent),
         choiceSideKey: action.sideKey, tokenIds: threat.options.map(row => row.tokenId),
@@ -176,7 +184,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     removeOfficialBattlefieldAssetV1(next, threat.tokenId);
     const parent = seal({ round: Number(next.round), phase: next.phase, stage: 'damage',
       routeHash: route.routeHash, action: structuredClone(action), tokenId: threat.tokenId,
-      ...(threat.summonedPieceId ? { summonedPieceId: threat.summonedPieceId } : {}),
+      ...generatedIdentity(threat),
       ...(suppressedTokenIds.length ? { suppressedTokenIds: [...suppressedTokenIds] } : {}),
       ...(choiceParentHash ? { choiceParentHash } : {}),
       sourcePieceId: threat.sourcePieceId, sourceSideKey: threat.sourceSideKey, trainingTruth: false }, 'movementHash');
@@ -196,6 +204,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
         : relocationPlan ? { relocationPlanHash: relocationPlan.planHash, relocationDefinitionId: relocationPlan.definitionId }
         : protossUniquePlan ? { protossPlanHash: protossUniquePlan.planHash, protossDefinitionId: protossUniquePlan.definitionId }
         : respawning ? { respawnPlanHash: unitLifecyclePlan.planHash, respawnDefinitionId: unitLifecyclePlan.definitionId }
+        : threat.generatedSetPieceId ? { specialSetPlanHash: unitLifecyclePlan.planHash, specialSetDefinitionId: unitLifecyclePlan.definitionId }
         : unitLifecyclePlan ? { summonPlanHash: unitLifecyclePlan.planHash, summonDefinitionId: unitLifecyclePlan.definitionId }
         : { spatialPlanHash: spatialPlan.spatialPlanHash }),
       leadingPathSegment: threat.leadingPathSegment, endpointModelIds: threat.endpointModelIds, trainingTruth: false };
@@ -258,11 +267,11 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
           ? parent.action.pieceId : undefined;
       },
     } : {}),
-    ...(summonSet ? {
+    ...(summonSet || specialUnitSet ? {
       generatedTargetUnitIdFor(state, hits) {
         const parent = pending(state);
         return parent?.stage === 'damage' && parent.movementHash === hits.sourcePlanHash
-          ? parent.summonedPieceId : undefined;
+          ? generatedId(parent) : undefined;
       },
     } : {}),
     validate(state, hits) {
@@ -289,12 +298,12 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
   function holdSet(state, parent) {
     return { ...state, [pendingKey]: seal({ ...without(parent, 'movementHash'), stage: 'set' }, 'movementHash') };
   }
-  function afterHits(result, resume, finishDestroyed, resumeCloseRanks, resumeSet, resumeSummon) {
+  function afterHits(result, resume, finishDestroyed, resumeCloseRanks, resumeSet, resumeGenerated) {
     const parent = pending(result.state);
     if (parent?.stage !== 'damage' || !result.events.some(event =>
       event.type === 'automatic_hits_complete' && event.sourcePlanHash === parent.movementHash)) return result;
     const state = release(result.state);
-    if (parent.summonedPieceId) return resumeSummon(result, state, parent);
+    if (generatedId(parent)) return resumeGenerated(result, state, parent);
     const actor = state.pieces.find(piece => piece.id === parent.action.pieceId);
     const setting = setMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind);
     const deploying = parent.action.actionType === 'deploy' || setting && actor.isInReserves;

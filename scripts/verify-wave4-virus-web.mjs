@@ -21,7 +21,9 @@ const isFireWallMotion=item=>item.flow==='fire-wall-overlap'||item.flow==='fire-
 const isFireWallMotionEntry=(item,choice)=>isFireWallMotion(item)&&choice.actionType===item.motionActionType;
 const isFireWallCloseRanks=item=>item.flow==='fire-wall-close-ranks';
 const isFireWallSummon=item=>item.flow==='fire-wall-summon';
-const isFireWallSet=item=>item.flow==='fire-wall-set'||isFireWallSummon(item);
+const isFireWallSpecialSet=item=>item.flow==='fire-wall-special-set';
+const isFireWallGeneratedSet=item=>isFireWallSpecialSet(item)||isFireWallSummon(item);
+const isFireWallSet=item=>item.flow==='fire-wall-set'||isFireWallGeneratedSet(item);
 const isFireWallMovementProposal=(item,choice)=>isFireWallMotionEntry(item,choice)
   ||isFireWallCloseRanks(item)&&choice.actionType==='fight'||isFireWallSet(item)&&choice.definitionId===item.placementDefinitionId;
 const isFireWallProducerDomain=(item,choice)=>isFireWallMovementProposal(item,choice)&&choice.pieceId===item.fireWallMovingUnitId
@@ -460,7 +462,7 @@ try {
           }
           assert.deepEqual(actor.models,original.models);
           assert.equal(actor.isInReserves,original.isInReserves);
-          if(isFireWallSummon(item)){
+          if(isFireWallGeneratedSet(item)){
             const child=held.pieces.find(piece=>piece.id===item.expectedChildId);
             assert.ok(child&&!child.isOnField&&!child.isInReserves);
             assert.ok(child.models.every(model=>!model.isOnField&&model.xInches===undefined&&model.yInches===undefined));
@@ -504,6 +506,30 @@ try {
         assert.equal(state.pendingAction,undefined);
         assert.equal(state.pendingOfficialFireWallMovement,undefined);
         assert.ok(!state.board.tokens.some(token=>token.tokenKind==='fire_wall'));
+      }else if(isFireWallSpecialSet(item)){
+        const state=final.envelope.state,events=await signedEvents(item),child=state.pieces.find(piece=>piece.id===item.expectedChildId);
+        const trigger=events.findIndex(event=>event.type==='fire_wall_triggered_before_movement'
+          &&event.specialSetDefinitionId===item.placementDefinitionId);
+        const damage=events.findIndex(event=>event.type==='automatic_hits_damage'&&event.targetId===child.id);
+        const placement=events.findIndex(event=>event.type==='special_unit_deployed'&&event.pieceId===child.id);
+        const destruction=events.findIndex(event=>event.type==='special_unit_destroyed_before_deployment'&&event.pieceId===child.id);
+        const payments=events.filter(event=>event.type===item.specialSetPayment);
+        assert.equal(payments.length,1);
+        assert.ok(trigger>=0&&events.indexOf(payments[0])<trigger&&damage>trigger);
+        assert.equal(events[damage].stages.armourRolls.length,5);
+        assert.ok(!child.isInReserves&&!state.pendingOfficialFireWallMovement);
+        assert.equal(state.selectedRosterActivationWindow.pieceId,item.fireWallMovingUnitId);
+        if(child.isDestroyed)assert.ok(placement===-1&&destruction>damage&&!child.isOnField);
+        else {
+          assert.ok(placement>damage&&child.isOnField&&destruction===-1);
+          assert.equal(child.damageMarker,events[damage].postDamageMarker);
+          assert.equal(child.specialDeploymentSourceDefinitionId,item.placementDefinitionId);
+          if(item.placementDefinitionId==='card:khalai/pylon-warp-in-any@1'){
+            assert.equal(child.specialAbilitiesSuppressedUntilRoundEnd,true);
+          }
+          assert.equal(child.models[0].xInches,item.sourceParameters.coordinate.xMilliInches/1000);
+          assert.equal(child.models[0].yInches,item.sourceParameters.coordinate.yMilliInches/1000);
+        }
       }else if(isFireWallSummon(item)){
         const state=final.envelope.state,events=await signedEvents(item),child=state.pieces.find(piece=>piece.id===item.expectedChildId);
         const trigger=events.findIndex(event=>event.type==='fire_wall_triggered_before_movement');
@@ -970,7 +996,11 @@ try {
         ...(isFireWallSummon(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           placementDefinitionId:item.placementDefinitionId,offBoardSummonDamageVerified:true,nimbleEvadeVerified:true,parentActivationRetained:true,
           destroyedBeforeDeployment:final.envelope.state.pieces.find(piece=>piece.id===item.expectedChildId).isDestroyed}:{}),
-        ...(isFireWallSet(item)&&!isFireWallSummon(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
+        ...(isFireWallSpecialSet(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
+          placementDefinitionId:item.placementDefinitionId,paidWith:item.specialSetPayment,paymentCount:1,
+          damageBeforePlacement:true,offBoardDuringHits:true,parentActivationRetained:true,
+          destroyedBeforeDeployment:final.envelope.state.pieces.find(piece=>piece.id===item.expectedChildId).isDestroyed}:{}),
+        ...(isFireWallSet(item)&&!isFireWallGeneratedSet(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           placementDefinitionId:item.placementDefinitionId,paidWith:item.paidWith,paymentCount:item.paidWith==='none'?0:1,
           damageBeforePlacement:true,...(item.entryFromReserves?{reserveManifestAndSupplyVerified:true}: {}),
           ...(item.reserveSetReplan?{reserveCasualtyReplanVerified:true}: {}),

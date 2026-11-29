@@ -114,3 +114,13 @@ Cocoon 的 Spawn Larva、Vileling 和 Swarmling 的 Zergling Reconstitution 先�
 四个 390 px Web 专项房共 16 签，两席均恢复并与原生重放一致。行动席从原生表单选择火墙，另一席的合法空间无该选择。Blink 手机房也核对了一次付款及伤后落位。[己方墙](evidence/fire-wall-overlap-friendly-web.public.json) · [对方墙](evidence/fire-wall-overlap-enemy-web.public.json) · [阵亡](evidence/fire-wall-overlap-destroyed-web.public.json) · [Blink](evidence/fire-wall-overlap-blink-web.public.json)
 
 其他生成单位的 Set 宿主继续待验收。桌面多模型 Set、普通 Deploy／Charge／Close Ranks 的伤亡重排及 Terran Charge 或位移 token 的组合亦待验收。
+
+## 直接设置单位时进入火墙
+
+3.273.0 接入 Raven 的 Deploy Auto-Turret、Raynor’s Raiders 的 Rapid Ingress 和 Khalai 的 Pylon Warp-In。支付与原生设置意图先签名，生成单位留在场外且不占预备队。命中按目标本身的数据结算。阵亡则取消落位，存活则保留伤害，按原生规则复验原坐标并设置单位。施放单位保留原激活。
+
+七个原生工程房共 45 签冷重放。Raven 付 1 CP，Rapid Ingress 与 Pylon Warp-In 各耗竭势力卡一次。原生房验证了 Auto-Turret 和 Point Defence Drone 阵亡取消，以及 Auto-Turret 承受 2 点伤害后以 1 点生命落位。Pylon 承受 2 点伤害后落位，保留当轮能力抑制。三种无触发对照均正常落位。旧版三种 Scarab 的四房 29 个原签哈希一致。[原生签名回执](evidence/fire-wall-special-set.public.json)
+
+Raven 与 Rapid Ingress 的两个 390 px Web 房共新增 6 签。两席各自重连并核对最终状态与重放，两个生成单位都在落位前阵亡。新增完整原子 0。[两个 Terran 入口的 Web 回执](evidence/fire-wall-special-set-web.public.json)
+
+Khalai Pylon 的 390 px Web 房新增 3 签。施放前 Firebat 已从已签火墙远离，Pylon 经正常敌距校验，承伤后落位并保留当轮能力抑制。两席分别恢复，终态和原生重放一致。[Pylon 双席回执](evidence/fire-wall-pylon-web.public.json)

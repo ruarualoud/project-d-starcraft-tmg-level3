@@ -2002,6 +2002,22 @@ function applyRespawnPlacement(state, actor, route, resolution, events) {
   events.push({ type: 'models_respawned', pieceId: actor.id, returnedModelIds: resolution.returnedModelIds,
     onCreep: resolution.onCreep, resolutionHash: resolution.resultHash, trainingTruth: false });
 }
+function deploySpecialUnit(state, route, action, piece, events) {
+  const actor = state.pieces.find(entry => entry.id === action.pieceId);
+  const placed = addPlacedPiece(state, piece, action.unitLifecyclePlan.canonicalParameters.placementPlan,
+    setPlacementOptions(route, actor), events);
+  placed.specialDeployment = true;
+  placed.specialDeploymentSourceDefinitionId = route.definitionId;
+  if (route.friendlyAnchorCasterOnly) placed.specialDeploymentSourcePieceId = actor.id;
+  placed.specialAbilitiesSuppressedUntilRoundEnd = route.suppressSpecialAbilitiesThisRound;
+  placed.removeAtRoundEnd = route.removeAtRoundEnd;
+  if (route.spawnRoundAbilityLockPolicy) {
+    const lock = bindOfficialSpawnRoundAbilityLockV1(placed, route.spawnRoundAbilityLockPolicy, Number(state.round));
+    events.push({ type: 'spawn_round_ability_lock_bound', pieceId: placed.id,
+      ruleAtomId: lock.policy.ruleAtomId, sourceDefinitionId: lock.policy.definitionId, lockHash: lock.lockHash,
+      disabledThroughRound: lock.spawnRound, exceptAbilityName: lock.policy.exceptAbilityName, trainingTruth: false });
+  }
+}
 function applyPrimary(state, route, action, events) {
   const plan = action.unitLifecyclePlan;
   const parameters = plan.canonicalParameters;
@@ -2011,20 +2027,8 @@ function applyPrimary(state, route, action, events) {
       definitionId:route.definitionId,overriddenDefinitionId:route.overriddenDefinitionId,expiresAfterRound:Number(state.round),
       ruleAtomId:route.ruleAtomId,trainingTruth:false});
   } else if (route.effectKind === "set_special_unit") {
-    const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey,
-      parameters.createdPieceId);
-    const placed = addPlacedPiece(state, piece, parameters.placementPlan, setPlacementOptions(route, actor), events);
-    placed.specialDeployment = true;
-    placed.specialDeploymentSourceDefinitionId = route.definitionId;
-    if (route.friendlyAnchorCasterOnly) placed.specialDeploymentSourcePieceId = actor.id;
-    placed.specialAbilitiesSuppressedUntilRoundEnd = route.suppressSpecialAbilitiesThisRound;
-    placed.removeAtRoundEnd = route.removeAtRoundEnd;
-    if (route.spawnRoundAbilityLockPolicy) {
-      const lock = bindOfficialSpawnRoundAbilityLockV1(placed, route.spawnRoundAbilityLockPolicy, Number(state.round));
-      events.push({ type: 'spawn_round_ability_lock_bound', pieceId: placed.id,
-        ruleAtomId: lock.policy.ruleAtomId, sourceDefinitionId: lock.policy.definitionId, lockHash: lock.lockHash,
-        disabledThroughRound: lock.spawnRound, exceptAbilityName: lock.policy.exceptAbilityName, trainingTruth: false });
-    }
+    const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey, parameters.createdPieceId);
+    deploySpecialUnit(state, route, action, piece, events);
   } else if (route.effectKind === 'summon_unit') {
     const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey, parameters.createdPieceId);
     events.push(parameters.triggerEvent);
@@ -2181,6 +2185,8 @@ function apply(bundle, stateInput, request = {}, deferredEffect) {
     const { piece } = singleModelSummonSubject(bundle, state, action, route);
     state.pieces.push(piece);
     events.push(action.unitLifecyclePlan.canonicalParameters.triggerEvent);
+  } else if (deferredEffect === 'special_set') {
+    state.pieces.push(singleModelSpecialSetSubject(bundle, state, action, route).piece);
   } else if (deferredEffect === 'respawn') {
     if (route?.effectKind !== 'respawn_models') fail('UNIT_LIFECYCLE_COMMITTED_RESPAWN_INVALID');
     events.push(action.unitLifecyclePlan.canonicalParameters.triggerEvent);
@@ -2234,6 +2240,40 @@ function singleModelSummonSubject(bundle, state, action, route = bundle.routes.f
   const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey, parameters.createdPieceId);
   if (hashStarcraftTmgContract(piece) !== patch.expectedBeforePieceHash) fail('UNIT_LIFECYCLE_SUMMON_PRECONDITION_DRIFT');
   return { piece, geometry: { pathIgnoredForPlaceEffects: true, finalModelPositions: parameters.placementPlan.placements } };
+}
+function singleModelSpecialSetSubject(bundle, state, action, route = bundle.routes.find(row => row.definitionId === action.definitionId)) {
+  const plan = action.unitLifecyclePlan;
+  const { createdPieceId, placementPlan } = plan?.canonicalParameters ?? {};
+  if (route?.effectKind !== 'set_special_unit' || route.routeHash !== plan?.sourceRouteHash
+    || !createdPieceId || placementPlan?.placements.length !== 1 || state.pieces.some(piece => piece.id === createdPieceId)) {
+    fail('UNIT_LIFECYCLE_SINGLE_MODEL_SPECIAL_SET_REQUIRED');
+  }
+  const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey, createdPieceId);
+  if (piece.models.length !== 1 || piece.models[0].id !== placementPlan.placements[0].modelId) {
+    fail('UNIT_LIFECYCLE_SINGLE_MODEL_SPECIAL_SET_REQUIRED');
+  }
+  return { piece, geometry: { pathIgnoredForPlaceEffects: true, finalModelPositions: placementPlan.placements } };
+}
+function settleDeferredSpecialUnitSet(bundle, stateInput, action) {
+  const state = clone(stateInput);
+  const route = bundle.routes.find(row => row.definitionId === action.definitionId);
+  const plan = action.unitLifecyclePlan;
+  const piece = state.pieces.find(row => row.id === plan.canonicalParameters.createdPieceId);
+  const committed = state.unitLifecycleUseHistory?.some(row => row.planHash === plan.planHash
+    && row.sourceInstanceId === plan.sourceInstanceId && row.definitionId === action.definitionId
+    && row.pieceId === action.pieceId && row.sideKey === action.sideKey && row.phase === state.phase
+    && row.round === Number(state.round));
+  if (!committed || route?.effectKind !== 'set_special_unit' || route.routeHash !== plan.sourceRouteHash
+    || piece?.officialUnitRecordKey !== route.createdUnitRecordKey || piece.sideKey !== action.sideKey
+    || piece.isOnField || piece.isInReserves) fail('UNIT_LIFECYCLE_COMMITTED_SPECIAL_SET_INVALID');
+  const events = [];
+  if (piece.isDestroyed) {
+    events.push({ type: 'special_unit_destroyed_before_deployment', pieceId: piece.id,
+      sourcePieceId: action.pieceId, sourceDefinitionId: route.definitionId, trainingTruth: false });
+  } else {
+    deploySpecialUnit(state, route, action, piece, events);
+  }
+  return { ok: true, state, action, events };
 }
 function settleDeferredSummon(bundle, stateInput, action) {
   const state = clone(stateInput);
@@ -2411,6 +2451,9 @@ export function createOfficialUnitLifecycleFamilyAdapterV1(bundle) {
     singleModelSummonSubject: (state, action) => singleModelSummonSubject(bundle, state, action),
     commitDeferredSummon: (state, action, options) => apply(bundle, state, { action, options }, 'summon'),
     settleDeferredSummon: (state, action) => settleDeferredSummon(bundle, state, action),
+    singleModelSpecialSetSubject: (state, action) => singleModelSpecialSetSubject(bundle, state, action),
+    commitDeferredSpecialUnitSet: (state, action, options) => apply(bundle, state, { action, options }, 'special_set'),
+    settleDeferredSpecialUnitSet: (state, action) => settleDeferredSpecialUnitSet(bundle, state, action),
     respawnPlacementFields,
     commitDeferredRespawn: (state, action, options) => apply(bundle, state, { action, options }, 'respawn'),
     committedRespawnDomain: (state, original) => committedRespawnDomain(bundle, state, original),
