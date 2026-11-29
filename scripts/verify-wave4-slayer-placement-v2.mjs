@@ -9,6 +9,7 @@ import { declareWave3EngineeringCoherencyV1 } from './support/wave3-room-boundar
 import { createOfficialReleaseRosterStateV2 } from '../packages/product-composition/official-release-roster-state-v2.mjs';
 import { OFFICIAL_BLOODSHARD_BLINK_ID, OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY, OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY,
   OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY, OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY,
+  OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY,
   officialSlayerFormationTerrainV1, projectOfficialBloodshardBlinkRateV1 }
   from '../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import { createOfficialModelBaseFootprintV1 } from '../packages/rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
@@ -29,10 +30,12 @@ const side=(sideKey,faction,cards,id,key,compositionKind)=>({sideKey,scaleId:'St
   factionRecordKey:'tactical_cards:'+faction,tacticalCardRecordKeys:cards.map(card=>'tactical_cards:'+card),
   units:[{unitInstanceId:id,recordKey:'army_units:'+key,compositionKind,upgrades:[]}]});
 const rows=[];
-const formationTerrain=process.argv.includes('--formation-terrain');
+const compoundTerrain=process.argv.includes('--compound-terrain');
+const formationTerrain=compoundTerrain||process.argv.includes('--formation-terrain');
 const terrainDirections=formationTerrain||process.argv.includes('--terrain-directions');
 const certified=terrainDirections||process.argv.includes('--certified-directions');
-const policy=formationTerrain?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
+const policy=compoundTerrain?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
+  :formationTerrain?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
   :terrainDirections?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
   :certified?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
 const cases=[{definitionId:blink,caseName:'blink'},{definitionId:phase,caseName:'warp-prism'}];
@@ -164,7 +167,7 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
     console.log(JSON.stringify(rows.at(-1)));
   }finally{cold.close();}
 }
-const version=formationTerrain?'v5':terrainDirections?'v4':certified?'v3':'v2';
+const version=compoundTerrain?'v6':formationTerrain?'v5':terrainDirections?'v4':certified?'v3':'v2';
 await atomicWrite(only?path.join(directory,'result.public.json')
   :path.join(root,'docs/development/wave4/evidence/slayer-placement-'+version+'.public.json'),JSON.stringify({
   schema:'starcraft_tmg_wave4_slayer_placement_'+version,status:'passed_scoped',results:rows,fullMatchAdmission:false,modelCalls:0,

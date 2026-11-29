@@ -195,7 +195,9 @@
         "docs/development/wave4/evidence/slayer-seek-compound-web.public.json",
         "docs/development/wave4/evidence/fire-wall-holo-decoy.public.json",
         "docs/development/wave4/evidence/fire-wall-holo-decoy-web.public.json",
-        "docs/development/wave4/evidence/firebat-flamer-coverage.public.json"
+        "docs/development/wave4/evidence/firebat-flamer-coverage.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v6.public.json",
+        "docs/development/wave4/evidence/slayer-placement-compound-web.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit."
     },
@@ -305,7 +307,8 @@
           "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-terrain-match.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json",
-          "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-standard.public.json"
+          "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-standard.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-terminal-replay.public.json"
         ],
         "fullMatchAdmission": false,
         "latestConfigurationOpenings": {
@@ -333,7 +336,11 @@
               "bothSeatsTerminalReplay": true,
               "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-standard.public.json"
             }
-          ]
+          ],
+          "coldServerReplay": {
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-terminal-replay.public.json",
+            "newSignedActions": 0
+          }
         }
       }
     }
@@ -356,5 +363,5 @@
     "接入 Firebat 混合攻击骰、模版各批次伤亡与 Web；190 × 60 mm 继续只作工程估算。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T04:17:55.133Z"
+  "updatedAt": "2026-11-29T04:35:06.480Z"
 }

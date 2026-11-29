@@ -5669,7 +5669,9 @@
         "docs/development/wave4/evidence/pvp-engineering-web-terrain-match.public.json",
         "docs/development/wave4/evidence/slayer-placement-v5.public.json",
         "docs/development/wave4/evidence/slayer-placement-terrain-formation-web.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v6.public.json",
+        "docs/development/wave4/evidence/slayer-placement-compound-web.public.json"
       ],
       "remaining": [
         "arbitrary_terrain_and_formations_beyond_the_proven_round_base_bound"
@@ -5681,8 +5683,8 @@
       "fullAtomAdmission": false,
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
-      "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase_with_round_blocker_bound plus_warp_prism_two_model_formation_bounded_by_impassable_rectangle",
-      "webVerificationScope": "native_form_blink_and_warp_prism_phase_and_constrained_formation_plus_skirmish_marked_attack plus_v4_configuration_both_seat_replay plus_v6_impassable_rectangle_formation_and_both_seat_replay",
+      "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase_with_round_blocker_bound plus_warp_prism_two_model_formation_bounded_by_impassable_rectangle plus_four_compound_policy_placement_rooms_and_cold_replay",
+      "webVerificationScope": "native_form_blink_and_warp_prism_phase_and_constrained_formation_plus_skirmish_marked_attack plus_v4_configuration_both_seat_replay plus_v6_impassable_rectangle_formation_and_both_seat_replay plus_v7_both_place_hosts_and_both_constrained_formations_replayed_from_both_web_seats",
       "frozenCurrentPlaceHosts": [
         "unit:slayer__stalker_/blink-movement-phase@1",
         "card:warp_prism/phase-any@1"

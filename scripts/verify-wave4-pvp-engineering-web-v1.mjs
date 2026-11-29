@@ -26,6 +26,7 @@ const results=[];
 const continueRound=process.argv.includes('--continue-round');
 const manualOnly=process.argv.includes('--manual-only');
 const continueMatch=process.argv.includes('--continue-match');
+const replayTerminal=process.argv.includes('--replay-terminal');
 const combatCheckpoint=process.argv.includes('--combat-checkpoint');
 const fromOpening=process.argv.includes('--from-opening');
 const originalRooms=process.argv.includes('--original-rooms');
@@ -35,6 +36,7 @@ assert.ok([continueRound,manualOnly,continueMatch,combatCheckpoint].filter(Boole
 assert.ok(!onlyScale||!continueRound&&!manualOnly&&!combatCheckpoint&&service.setups.some(row=>row.scale===onlyScale));
 assert.ok(!originalRooms||continueMatch||continueRound||combatCheckpoint);
 assert.ok(!fromOpening||continueMatch||combatCheckpoint);
+assert.ok(!replayTerminal||continueMatch&&fromOpening);
 assert.ok(!openingRoom||fromOpening&&continueMatch&&onlyScale&&/^product-wave4-pvp-[a-f0-9-]{36}$/u.test(openingRoom));
 const browser=combatCheckpoint?null:await chromium.launch({
   headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{}),
@@ -316,6 +318,9 @@ async function advanceMatch(pages,prior){
   const id=prior.roomId;
   const checkpoint=(await signedTransitions(id)).find(row=>row.postStateHash===prior.stateHash);
   assert.ok(checkpoint,'Expected the signed opening checkpoint');
+  const initial=replayTerminal?await current(id):null;
+  if(initial)assert.ok(initial.envelope.state.gameOver||initial.envelope.state.terminal,
+    'WAVE4_WEB_TERMINAL_REPLAY_REQUIRES_FINISHED_ROOM:'+prior.scale);
   const stored=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,id+'.seats.private.json'),'utf8'));
   const seats={};
   for(const side of Object.keys(pages))seats[side]=await reenter(pages[side],stored[side],id);
@@ -327,10 +332,16 @@ async function advanceMatch(pages,prior){
       for(const side of Object.keys(pages)){
         seats[side]=await reenter(pages[side],seats[side],id);
         const {projection}=await roomApi(pages[side],seats[side],id,'',undefined);
+        assert.equal(projection.viewer.seatKey,side);
         assert.equal(projection.room.stateHash,head.envelope.stateHash);
         assert.equal((await roomApi(pages[side],seats[side],id,'replay',undefined)).matchesCurrent,true);
       }
-      return {...proof,finalRound:s.round,winnerSideKey:s.winner??null,terminalReason:s.terminalReason,recoveredBothSeats:true};
+      if(initial){
+        assert.equal(head.stateRevision,initial.stateRevision);
+        assert.equal(head.envelope.stateHash,initial.envelope.stateHash);
+      }
+      return {...proof,finalRound:s.round,winnerSideKey:s.winner??null,terminalReason:s.terminalReason,
+        recoveredBothSeats:true,...(initial?{newSignedActions:0}:{})};
     }
     const side=s.pendingOfficialScarabDetonation?.stage==='attack'&&s.pendingAction?.stage==='defender_casualty_selection'
       ?s.pendingAction.defenderSideKey:s.activeSideKey||s.firstPlayerSideKey;
@@ -592,11 +603,11 @@ try{
     }finally{await Promise.all(contexts.map(context=>context.close()));}
   }
 }finally{await browser?.close();}
-const suffix=continueMatch?'-match':combatCheckpoint?'-combat':continueRound?'-round':manualOnly?'-manual':'',
+const suffix=replayTerminal?'-terminal-replay':continueMatch?'-match':combatCheckpoint?'-combat':continueRound?'-round':manualOnly?'-manual':'',
   report=onlyScale?path.join(directory,evidenceBase+suffix+'-'+onlyScale.toLowerCase()+'.public.json')
     :path.join(evidenceDirectory,evidenceBase+suffix+'.public.json');
 await atomicWrite(report,JSON.stringify({
-  schema:'starcraft_tmg_wave4_pvp_engineering_web'+suffix.replace('-','_')+'_v1',
+  schema:'starcraft_tmg_wave4_pvp_engineering_web'+suffix.replaceAll('-','_')+'_v1',
   status:combatCheckpoint?'verified_signed_combat_checkpoint':'passed_scoped_web',sourceHash:service.sourceHash,
   directoryRef:path.relative(root,directory),...(abilityScope?{abilityScope}:{}),
   results,sourceHeldDefinitions:39,fullMatchAdmission:false,wave3PlayerRoomsTouched:false,modelCalls:0,

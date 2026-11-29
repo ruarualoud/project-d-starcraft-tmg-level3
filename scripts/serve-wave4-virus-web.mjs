@@ -38,7 +38,7 @@ const talDarimVariantSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim
 const talDarimOverwatchSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_pylon_overwatch_v1';
 const talDarimConduitSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_warp_conduit_v1';
 const slayerSeekSource=['starcraft_tmg_wave4_slayer_seek_v2','starcraft_tmg_wave4_slayer_seek_v3','starcraft_tmg_wave4_slayer_seek_v4','starcraft_tmg_wave4_slayer_seek_v5','starcraft_tmg_wave4_slayer_seek_v6'].includes(sourceResult.schema);
-const slayerPlacementSource=['starcraft_tmg_wave4_slayer_placement_v2','starcraft_tmg_wave4_slayer_placement_v3','starcraft_tmg_wave4_slayer_placement_v4','starcraft_tmg_wave4_slayer_placement_v5'].includes(sourceResult.schema);
+const slayerPlacementSource=['starcraft_tmg_wave4_slayer_placement_v2','starcraft_tmg_wave4_slayer_placement_v3','starcraft_tmg_wave4_slayer_placement_v4','starcraft_tmg_wave4_slayer_placement_v5','starcraft_tmg_wave4_slayer_placement_v6'].includes(sourceResult.schema);
 const scarabDetonationSource=sourceResult.schema==='starcraft_tmg_wave4_scarab_detonation_v1';
 const scarabWebTrigger=scarabDetonationSource&&process.argv.includes('--scarab-web-trigger');
 const fireWallPlacementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_placement_v1';

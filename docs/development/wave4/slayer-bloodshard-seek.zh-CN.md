@@ -58,3 +58,5 @@ Warp Prism Phase 的双模型房给出 2.154 英寸的随队距敌下界，实�
 新规则三间原生房共 12 签。复验单、双模型的 8／4 英寸路线，也在此前没有可签路线的两块独立墙场景走满 8 英寸。受实际友军 Supply 损失触发，付款一次，原行动权恢复。两块墙场景另有 390 px 手机 Web 房实签 2 个动作，两席各自恢复并核对重放。[原生回执](evidence/slayer-seek-v6.public.json) · [双席 Web 回执](evidence/slayer-seek-compound-web.public.json)
 
 新版证明目前适用于验收的地面路线。跨高程和连线约束导致下界无法达到的情况仍需专门证明。
+
+同一规则配置复验 Slayer Blink 与 Warp Prism Phase，并覆盖友军底座挤压和矩形墙挤压两种随队落点。四间原生房各一签并独立冷重放，四间 Web 专项各从实际双模型表单签入一次，两席分别恢复并重放。现有规则原子和来源准入数保持原计数。[v7 原生 PLACE 回执](evidence/slayer-placement-v6.public.json) · [v7 双席 PLACE 回执](evidence/slayer-placement-compound-web.public.json)
