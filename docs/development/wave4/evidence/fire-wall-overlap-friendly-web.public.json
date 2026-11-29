@@ -1,0 +1,93 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-overlap-friendly-web-pfrSvw",
+  "results": [
+    {
+      "kind": "fire-wall-overlap-friendly-first",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-overlap-friendly-first-fire-wall-overlap-pZruaY",
+      "sourceStateHash": "23230ffb2b734920330f5ee7d17f63998be62131442c371d33b736edd86e8970",
+      "sourcePrefixReceipts": 6,
+      "trace": [
+        {
+          "actionType": "move",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "2ad06849586b9dc1314d6a85bfe63ba395daf4d5f964b2c4a06710dacf11d271"
+        },
+        {
+          "actionType": "choose_fire_wall_source",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "f5f1ee4ada57958b00dde71bc727fcf8afc9ac24d7229845e823a71cdfd04174"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 3,
+          "stateHash": "29eebf1c003c92ba19881394c5cbd033a59694ac351cb39981aaafa09b2516f8"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 4,
+          "stateHash": "70cab0c63fa7e72b2f6c7a134f424cebb0f4e79489c1d179c067c5e89609c50a"
+        }
+      ],
+      "signedActions": 4,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "chosenTokenId": "fire-wall:1:firebat",
+      "retainedTokenId": "fire-wall:1:enemy",
+      "sourceSideKey": "player1",
+      "affectedSideChoiceVerified": true,
+      "destroyedBeforeMovement": false,
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-overlap-friendly-first",
+          "actionType": "choose_fire_wall_source",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "fireWallTokenId"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ]
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-overlap-friendly-first",
+      "actionType": "choose_fire_wall_source",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "fireWallTokenId"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 4,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

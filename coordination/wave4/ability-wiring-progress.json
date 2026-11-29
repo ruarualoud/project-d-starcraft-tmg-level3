@@ -5726,11 +5726,11 @@
       "sourceFeatureHash": "0d611b3cb9d3daa62e71b4143a3de00c82ae73be6d2d59691b2acea9e4095ebb",
       "classification": "new_semantics",
       "requiredAtomId": "rule-atom:wave4/pre-movement-fire-wall@1",
-      "verifiedScope": "paid_fire_wall_placement_and_pre_move_run_charge_deploy_disengage_close_ranks_direct_place_reserve_ambush_and_scarab_summon_hits_with_resume_and_charge_impact_suppression_plus_rapid_reinforcements_armed_and_ready_timing_push_warp_gate_reserve_set_plus_cocoon_vileling_and_swarmling_respawn_with_contact_replan",
+      "verifiedScope": "paid_fire_wall_placement_and_pre_move_run_charge_deploy_disengage_close_ranks_direct_place_reserve_ambush_and_scarab_summon_hits_with_resume_and_charge_impact_suppression_plus_rapid_reinforcements_armed_and_ready_timing_push_warp_gate_reserve_set_plus_cocoon_vileling_and_swarmling_respawn_with_contact_replan_plus_same_named_fire_wall_choice_and_nonstacking_move_and_blink",
       "sourceCompiled": true,
       "nativeChoiceAndSettlementVerified": true,
       "readOnlyColdReplay": true,
-      "webVerificationScope": "390px_fire_wall_placement_defender_casualty_charge_deploy_disengage_close_ranks_direct_place_and_reserve_ambush_replan_forms_dual_seat_recovery_and_replay_plus_rapid_reinforcements_anchor_form_non_entry_edge_and_warp_gate_leader_replan_forms_cocoon_swarmling_and_vileling_respawn_forms_and_contact_replan",
+      "webVerificationScope": "390px_fire_wall_placement_defender_casualty_charge_deploy_disengage_close_ranks_direct_place_and_reserve_ambush_replan_forms_dual_seat_recovery_and_replay_plus_rapid_reinforcements_anchor_form_non_entry_edge_and_warp_gate_leader_replan_forms_cocoon_swarmling_and_vileling_respawn_forms_and_contact_replan_plus_same_named_fire_wall_source_choice_and_paid_blink",
       "consumerRefs": [
         {
           "file": "packages/product-composition/official-firebat-fire-wall-v1.mjs",
@@ -5815,6 +5815,10 @@
         {
           "file": "packages/source-data/official-respawn-morph-data-bundle-v1.mjs",
           "exportName": "createOfficialRespawnMorphDataBundleV2"
+        },
+        {
+          "file": "packages/product-composition/official-fire-wall-movement-v1.mjs",
+          "exportName": "createOfficialFireWallOverlapPolicyV1"
         }
       ],
       "evidenceRefs": [
@@ -5845,15 +5849,19 @@
         "docs/development/wave4/evidence/fire-wall-respawn-cocoon-web.public.json",
         "docs/development/wave4/evidence/fire-wall-respawn-destroyed-web.public.json",
         "docs/development/wave4/evidence/fire-wall-respawn-vileling-web.public.json",
-        "docs/development/wave4/evidence/fire-wall-respawn-swarmling-web.public.json"
+        "docs/development/wave4/evidence/fire-wall-respawn-swarmling-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-overlap.public.json",
+        "docs/development/wave4/evidence/fire-wall-overlap-friendly-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-overlap-enemy-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-overlap-destroyed-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-overlap-blink-web.public.json"
       ],
       "remaining": [
         "other_generated_set_hosts",
         "on_table_multimodel_set_casualty_replan_verification",
         "multimodel_close_ranks_casualty_replan_and_token_displacement_combination_verification",
         "multimodel_deployment_casualty_replan_verification",
-        "multimodel_charge_casualty_replan_and_terran_charge_combination_verification",
-        "simultaneous_fire_walls"
+        "multimodel_charge_casualty_replan_and_terran_charge_combination_verification"
       ],
       "allConsumersVerified": false,
       "fullAtomAdmission": false,

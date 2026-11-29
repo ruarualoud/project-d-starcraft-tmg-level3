@@ -43,12 +43,13 @@ const scarabDetonationSource=sourceResult.schema==='starcraft_tmg_wave4_scarab_d
 const fireWallPlacementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_placement_v1';
 const fireWallMovementSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_movement_v1';
 const fireWallChargeSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_charge_v1';
+const fireWallOverlapSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_overlap_v1';
 const fireWallDeployDisengageSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_deploy_disengage_v1';
 const fireWallCloseRanksSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_close_ranks_v1';
 const fireWallRespawnSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_respawn_v1';
 const fireWallSetSource=fireWallRespawnSource||sourceResult.schema==='starcraft_tmg_wave4_fire_wall_set_v1';
 const fireWallSummonSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_summon_v1';
-const fireWallWitness=fireWallPlacementSource||fireWallMovementSource||fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallSummonSource;
+const fireWallWitness=fireWallPlacementSource||fireWallMovementSource||fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallSummonSource||fireWallOverlapSource;
 const talDarimGeometrySource=talDarimVariantSource||talDarimOverwatchSource||talDarimConduitSource;
 const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
@@ -80,7 +81,15 @@ const specs=process.argv[5]?await read(path.resolve(process.argv[5])):fireWallSu
   })):fireWallCloseRanksSource?[
   {id:'fire-wall-close-ranks',sourceCaseId:'survives',definitionId:sourceResult.definitionId,
     flow:'fire-wall-close-ranks',phoneSide:'player2'},
-]:fireWallDeployDisengageSource
+]:fireWallOverlapSource
+  ?sourceResult.results.map(proof=>({
+    id:'fire-wall-overlap-'+proof.id,sourceCaseId:proof.id,definitionId:sourceResult.definitionId,
+    flow:proof.placementDefinitionId?'fire-wall-set':'fire-wall-overlap',wallOverlap:true,
+    phoneSide:proof.choosingSideKey??'player1',motionActionType:proof.placementDefinitionId?'resolve_relocation_ability':'move',
+    ...(proof.placementDefinitionId?{placementDefinitionId:proof.placementDefinitionId,paidWith:proof.paidWith}:{}),
+    chosenTokenId:proof.chosenTokenId,retainedTokenId:proof.retainedTokenId,
+    expectedWallSourceSideKey:proof.sourceSideKey,destroyedBeforeMovement:proof.destroyedBeforeMovement,
+  })):fireWallDeployDisengageSource
   ?sourceResult.results.filter(proof=>proof.movementResumed).map(proof=>({
     id:'fire-wall-'+proof.actionType,sourceCaseId:proof.id,definitionId:sourceResult.definitionId,
     flow:'fire-wall-deploy-disengage',motionActionType:proof.actionType,phoneSide:'player2',
@@ -161,15 +170,20 @@ for(const spec of specs) {
       while(action&&!action.chargeResolutionPlan)action=action.sourceAction;
       sourceParameters=action?.chargeResolutionPlan?.canonicalParameters;
       assert.equal(sourceParameters?.outcome,'success');
-    }else if(fireWallDeployDisengageSource){
+    }else if(fireWallDeployDisengageSource||fireWallOverlapSource){
       const receipt=journal[proof.boundaryRevision-1];
-      assert.ok(receipt.events.some(event=>event.type==='fire_wall_triggered_before_movement'));
+      if(fireWallOverlapSource){
+        assert.ok(receipt.events.some(event=>event.type==='fire_wall_source_choice_opened'
+          &&event.tokenIds.includes(spec.chosenTokenId)&&event.tokenIds.includes(spec.retainedTokenId)));
+        assert.ok(journal[proof.choiceRevision-1]?.events.some(event=>event.type==='fire_wall_source_chosen'&&event.chosenTokenId===spec.chosenTokenId));
+      }else assert.ok(receipt.events.some(event=>event.type==='fire_wall_triggered_before_movement'));
       let action=receipt.action;
-      while(action&&!action.spatialPlan)action=action.sourceAction;
+      while(action&&!action.spatialPlan&&!(fireWallOverlapSource&&action.relocationPlan))action=action.sourceAction;
       assert.equal(action?.actionType,spec.motionActionType);
-      sourceParameters=action.spatialPlan.canonicalParameters;
+      sourceParameters=(action.spatialPlan??action.relocationPlan).canonicalParameters;
       fireWallMovingUnitId=action.pieceId;
-      assert.ok(sourceParameters?.path.length&&fireWallMovingUnitId);
+      assert.ok(fireWallMovingUnitId&&(sourceParameters?.path?.length
+        ||fireWallOverlapSource&&sourceParameters?.placements?.length));
     }else if(fireWallCloseRanksSource){
       const receipt=journal[proof.boundaryRevision-1];
       assert.ok(receipt.events.some(event=>event.type==='fire_wall_triggered_before_movement'&&event.fightPlanHash));
@@ -275,7 +289,7 @@ for(const spec of specs) {
       assert.equal(action?.meleePlan?.scarabDetonation?.definitionId,spec.definitionId);
       sourceParameters=action.meleePlan.canonicalParameters;
     }
-    const hintedPrefix=(fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallSummonSource)?proof.boundaryRevision-1:fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+1:slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
+    const hintedPrefix=(fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallSummonSource||fireWallOverlapSource)?proof.boundaryRevision-1:fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+1:slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
       :spec.minimumSourceRevision??(spec.minimumContinuationDepth?proof.trace?.find(row=>row.stackDepth>=spec.minimumContinuationDepth)?.revision-1:0);
     if(talDarimOverwatchSource)assert.ok(hintedPrefix>=0,'TAL_DARIM_OVERWATCH_SIGNED_USE_REQUIRED');
     for(let count=Number.isSafeInteger(hintedPrefix)?hintedPrefix:0;count<=journal.length;count++) {
@@ -287,7 +301,8 @@ for(const spec of specs) {
         scarabTimedLifeSource ? menu().candidates.some(row=>row.actionType==='resolve_unit_timed_life'
           &&row.sourceAction.definitionId===spec.definitionId&&row.sourceAction.pieceId===proof.childId)
           : talDarimConduitSource ? menu().parameterDomains.some(row=>row.actionType==='deploy'&&row.pieceId==='reserve')
-          : fireWallDeployDisengageSource ? menu().parameterDomains.some(row=>row.actionType===spec.motionActionType&&row.pieceId===fireWallMovingUnitId)
+          : (fireWallDeployDisengageSource||fireWallOverlapSource) ? menu().parameterDomains.some(row=>row.actionType===spec.motionActionType
+            &&row.pieceId===fireWallMovingUnitId&&(!spec.placementDefinitionId||row.definitionId===spec.placementDefinitionId))
           : fireWallCloseRanksSource ? menu().parameterDomains.some(row=>row.actionType==='fight'
             &&row.pieceId===fireWallMovingUnitId&&row.profileKey===fireWallFightProfileKey)
           : (fireWallSetSource||fireWallSummonSource) ? menu().parameterDomains.some(row=>row.definitionId===spec.placementDefinitionId
@@ -329,7 +344,7 @@ for(const spec of specs) {
     ...(slayerPlacementSource ? {sourceParameters} : {}),
     ...(fireWallWitness ? {sourceParameters} : {}),
     ...(sourceRespawnReplanParameters?{sourceRespawnReplanParameters}:{}),
-    ...(fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallSummonSource ? {fireWallMovingUnitId} : {}),
+    ...(fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallSummonSource||fireWallOverlapSource ? {fireWallMovingUnitId} : {}),
     ...(fireWallCloseRanksSource ? {fireWallFightParameters,fireWallFightProfileKey} : {}),
     ...(fireWallMovementSource ? {movementActionType:proof.actionType,declaredMotionRevision:proof.boundaryRevision} : {}),
     ...(scarabTimedLifeSource||reaverSiegeSource ? {expectedChildId:proof.childId} : {}),

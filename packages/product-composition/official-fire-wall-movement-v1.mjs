@@ -13,10 +13,27 @@ const pendingKey = 'pendingOfficialFireWallMovement';
 const seal = (body, key) => ({ ...body, [key]: hash(body) });
 const without = (value, key) => Object.fromEntries(Object.entries(value).filter(([field]) => field !== key));
 const motionTypes = ['move', 'run'];
+const sourceChoiceAction = 'choose_fire_wall_source';
+
+export function createOfficialFireWallOverlapPolicyV1(dataset) {
+  const advanced = dataset?.recordsByKey?.['rules_sections:H3Fn8YSvEvpJZpT57qw1'];
+  const glossary = dataset?.recordsByKey?.['rules_sections:FuahgilWtc8nccVSp2Vv'];
+  const sameName = advanced?.payload?.items?.find(row => row.title === '10.1 Special Abilities');
+  const controller = glossary?.payload?.items?.[0]?.subItems?.find(row => row.title === 'CONTROLLING PLAYER');
+  if (!sameName?.content?.[0]?.value.includes('same name simultaneously, their effects do not stack')
+    || !sameName.content[0].value.includes('only one instance of that ability at any given time')
+    || !controller?.content?.[0]?.value.includes('commands a specific Unit, model, or Token')
+    || !controller.content[0].value.includes('They make all decisions')) {
+    throw Error('FIRE_WALL_OVERLAP_SOURCE_REQUIRED');
+  }
+  return Object.freeze(seal({ sameNameSourceHash: advanced.payloadHash, controllerSourceHash: glossary.payloadHash,
+    appliesPerDeclaredAction: true, choiceOwner: 'affected_unit_controlling_player', consumesChosenTokenOnly: true }, 'policyHash'));
+}
 const activeModel = model => model.isOnField !== false && !model.isDestroyed;
 
-function triggeredWalls(state, actor, plan, route) {
-  const tokens = (state.board.tokens || []).filter(token => token.tokenKind === route.tokenKind);
+function triggeredWalls(state, actor, plan, route, excludedTokenIds) {
+  const tokens = (state.board.tokens || []).filter(token => token.tokenKind === route.tokenKind
+    && !excludedTokenIds.includes(token.tokenId));
   if (!tokens.length) return [];
   const profile = createOfficialFireWallPlacementProfileV1(state, route);
   const modelById = new Map(actor.models.map(model => [model.id, model]));
@@ -50,7 +67,7 @@ function triggeredWalls(state, actor, plan, route) {
 
 export function createOfficialFireWallMovementRuntimeV1(route, {
   includeCharge = false, includeDeployAndDisengage = false, includeCloseRanks = false, includeRelocationSet = false,
-  summonSet = null, includeWarpGateSet = false, includeRespawnSet = false,
+  summonSet = null, includeWarpGateSet = false, includeRespawnSet = false, overlapPolicy = null,
 } = {}) {
   const spatialMotionTypes = includeDeployAndDisengage ? [...motionTypes, 'deploy', 'disengage'] : motionTypes;
   const descriptor = { sourceRouteHash: route.routeHash,
@@ -65,7 +82,8 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     ...(includeRelocationSet ? { placementEndpointsOnly: true, placementPaymentBeforeHits: true } : {}),
     ...(summonSet ? { summonedModelOffBoardAndOutsideReservesDuringHits: true } : {}),
     ...(includeWarpGateSet ? { warpGateDeploymentBeforePlacement: true } : {}),
-    ...(includeRespawnSet ? { respawnHitsAgainstExistingModels: true } : {}) };
+    ...(includeRespawnSet ? { respawnHitsAgainstExistingModels: true } : {}),
+    ...(overlapPolicy ? { overlapPolicy, choiceAction: sourceChoiceAction } : {}) };
   const chargeMotion = (action, kind) => includeCharge && kind === 'melee' && action.actionType === 'resolve_charge';
   const closeRanksMotion = (action, kind) => includeCloseRanks && kind === 'melee'
     && action.actionType === 'fight' && Boolean(action.meleePlan?.closeRanksGeometry);
@@ -84,7 +102,9 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     const parent = state[pendingKey];
     if (parent && (parent.movementHash !== hash(without(parent, 'movementHash'))
       || parent.round !== Number(state.round) || parent.phase !== state.phase || parent.routeHash !== route.routeHash
-      || !['damage', 'replan', ...(includeCloseRanks ? ['fight'] : []), ...(includeRelocationSet || includeWarpGateSet || includeRespawnSet ? ['set'] : [])].includes(parent.stage)
+      || !['damage', 'replan', ...(includeCloseRanks ? ['fight'] : []), ...(overlapPolicy ? ['choose'] : []), ...(includeRelocationSet || includeWarpGateSet || includeRespawnSet ? ['set'] : [])].includes(parent.stage)
+      || parent.stage === 'choose' && (!(parent.action.fireWallThreat?.options?.length >= 2)
+        || state.activeSideKey !== parent.action.sideKey || state.pendingOfficialAutomaticHits !== undefined)
       || parent.stage === 'fight' && !closeRanksMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind)
       || parent.stage === 'set' && !setMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind))) {
       throw Error('FIRE_WALL_MOVEMENT_PARENT_INVALID');
@@ -98,7 +118,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
   function acceptsReplan(action, parent) {
     return parent?.stage === 'replan' && matchesMovement(action, parent);
   }
-  function inspectMotion(state, action, kind) {
+  function inspectMotion(state, action, kind, excludedTokenIds = []) {
     const summoning = summonMotion(action, kind);
     if (!(kind === 'spatial' && spatialMotionTypes.includes(action.actionType))
       && !chargeMotion(action, kind) && !closeRanksMotion(action, kind) && !setMotion(action, kind) && !summoning) return null;
@@ -110,30 +130,55 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
         : subject?.geometry || getOfficialDisplacementMovementGeometryV1(action);
     if (!geometry || (action.actionType === 'disengage' && geometry.removal?.leadingFailure)) return null;
     const actor = subject?.piece || state.pieces.find(piece => piece.id === action.pieceId);
-    const triggers = triggeredWalls(state, actor, geometry, route);
+    const triggers = triggeredWalls(state, actor, geometry, route, excludedTokenIds);
     if (!triggers.length) return null;
-    if (triggers.length !== 1) throw Error('FIRE_WALL_SIMULTANEOUS_ORDER_NOT_ADMITTED');
-    const [{ token, binding, segment, endpointModelIds }] = triggers;
-    return { tokenId: token.tokenId, sourcePieceId: binding.sourcePieceId, sourceSideKey: binding.sideKey,
+    const options = triggers.map(({ token, binding, segment, endpointModelIds }) => ({
+      tokenId: token.tokenId, sourcePieceId: binding.sourcePieceId, sourceSideKey: binding.sideKey,
       leadingPathSegment: segment < 0 ? null : segment, endpointModelIds,
       hits: route.automaticHits, damagePerHit: route.damagePerHit,
+      ...(summoning ? { summonedPieceId: actor.id } : {}),
+    }));
+    if (options.length === 1) return options[0];
+    if (!overlapPolicy) throw Error('FIRE_WALL_SIMULTANEOUS_ORDER_NOT_ADMITTED');
+    return { options: options.sort((a, b) => a.tokenId.localeCompare(b.tokenId)),
       ...(summoning ? { summonedPieceId: actor.id } : {}) };
   }
-  function open(state, action, commitSet) {
-    const threat = inspectMotion(state, action.sourceAction, action.sourceRuntimeKind);
+  function open(state, action, commitSet, excludedTokenIds = []) {
+    const threat = inspectMotion(state, action.sourceAction, action.sourceRuntimeKind, excludedTokenIds);
     if (!isDeepStrictEqual(threat ?? undefined, action.fireWallThreat)) throw Error('FIRE_WALL_MOVEMENT_THREAT_STALE');
     if (!threat) return null;
-    const { spatialPlan, chargeResolutionPlan, meleePlan, relocationPlan, unitLifecyclePlan, protossUniquePlan } = action.sourceAction;
     const committedSummon = threat.summonedPieceId ? summonSet.commit(state, action.sourceAction) : null;
     const respawning = respawnMotion(action.sourceAction, action.sourceRuntimeKind);
     const committedSet = setMotion(action.sourceAction, action.sourceRuntimeKind)
       ? commitSet(state, action.sourceAction) : null;
     const priorLifecycle = committedSummon || (respawning ? committedSet : null);
     const next = priorLifecycle ? structuredClone(priorLifecycle.state) : committedSet?.state ?? structuredClone(state);
+    const initialEvents = committedSummon?.events || committedSet?.events || [];
+    let events;
+    if (threat.options) {
+      const parent = seal({ round: Number(state.round), phase: state.phase, stage: 'choose',
+        routeHash: route.routeHash, action: structuredClone(action),
+        ...(excludedTokenIds.length ? { suppressedTokenIds: [...excludedTokenIds] } : {}),
+        ...(threat.summonedPieceId ? { summonedPieceId: threat.summonedPieceId } : {}), trainingTruth: false }, 'movementHash');
+      next[pendingKey] = parent;
+      events = [...initialEvents, { type: 'fire_wall_source_choice_opened', pieceId: targetId(parent),
+        choiceSideKey: action.sideKey, tokenIds: threat.options.map(row => row.tokenId),
+        movementHash: parent.movementHash, trainingTruth: false }];
+    } else {
+      events = [...initialEvents, startDamage(next, action, threat, excludedTokenIds)];
+    }
+    if (priorLifecycle) Object.assign(next.log.at(-1), { action, events });
+    else next.log.push({ id: 'log-' + (next.log.length + 1), round: state.round, phase: state.phase, action, events });
+    return { ok: true, state: next, action, events };
+  }
+
+  function startDamage(next, action, threat, suppressedTokenIds, choiceParentHash) {
     removeOfficialBattlefieldAssetV1(next, threat.tokenId);
-    const parent = seal({ round: Number(state.round), phase: state.phase, stage: 'damage',
+    const parent = seal({ round: Number(next.round), phase: next.phase, stage: 'damage',
       routeHash: route.routeHash, action: structuredClone(action), tokenId: threat.tokenId,
       ...(threat.summonedPieceId ? { summonedPieceId: threat.summonedPieceId } : {}),
+      ...(suppressedTokenIds.length ? { suppressedTokenIds: [...suppressedTokenIds] } : {}),
+      ...(choiceParentHash ? { choiceParentHash } : {}),
       sourcePieceId: threat.sourcePieceId, sourceSideKey: threat.sourceSideKey, trainingTruth: false }, 'movementHash');
     next[pendingKey] = parent;
     next.pendingOfficialAutomaticHits = seal({ schema: 'starcraft_tmg_automatic_hits_source_checkpoint_v1',
@@ -142,8 +187,9 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
       sourceRouteHash: route.routeHash, sourcePlanHash: parent.movementHash, abilityName: 'Fire Wall',
       automaticHits: { targetUnitIds: [targetId(parent)], hits: route.automaticHits, damagePerHit: route.damagePerHit },
       stage: 'ready', trainingTruth: false }, 'parentHash');
-    const events = [...(committedSummon?.events || committedSet?.events || []),
-      { type: 'fire_wall_triggered_before_movement', tokenId: threat.tokenId, pieceId: targetId(parent),
+    const { spatialPlan, chargeResolutionPlan, meleePlan, relocationPlan, unitLifecyclePlan, protossUniquePlan } = action.sourceAction;
+    const respawning = respawnMotion(action.sourceAction, action.sourceRuntimeKind);
+    return { type: 'fire_wall_triggered_before_movement', tokenId: threat.tokenId, pieceId: targetId(parent),
       movementHash: parent.movementHash,
       ...(chargeResolutionPlan ? { chargeResolutionPlanHash: chargeResolutionPlan.chargeResolutionPlanHash }
         : meleePlan ? { fightPlanHash: meleePlan.fightPlanHash }
@@ -152,9 +198,51 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
         : respawning ? { respawnPlanHash: unitLifecyclePlan.planHash, respawnDefinitionId: unitLifecyclePlan.definitionId }
         : unitLifecyclePlan ? { summonPlanHash: unitLifecyclePlan.planHash, summonDefinitionId: unitLifecyclePlan.definitionId }
         : { spatialPlanHash: spatialPlan.spatialPlanHash }),
-      leadingPathSegment: threat.leadingPathSegment, endpointModelIds: threat.endpointModelIds, trainingTruth: false }];
-    if (priorLifecycle) Object.assign(next.log.at(-1), { action, events });
-    else next.log.push({ id: 'log-' + (next.log.length + 1), round: state.round, phase: state.phase, action, events });
+      leadingPathSegment: threat.leadingPathSegment, endpointModelIds: threat.endpointModelIds, trainingTruth: false };
+  }
+
+  function choiceDomain(state, options = {}) {
+    const parent = pending(state);
+    if (parent?.stage !== 'choose' || (options.sideKey ?? state.activeSideKey) !== parent.action.sideKey) return null;
+    const values = parent.action.fireWallThreat.options.map(row => row.tokenId);
+    return seal({ schemaVersion: 'starcraft_tmg_official_parameter_domain_v1',
+      parameterKind: 'official_fire_wall_source_choice_v1', actionType: sourceChoiceAction, abilityName: 'Choose Fire Wall', sideKey: parent.action.sideKey,
+      phase: state.phase, pieceId: targetId(parent),
+      constraints: { choiceParentHash: parent.movementHash, sourceOverlapPolicyHash: overlapPolicy.policyHash },
+      parameterSchema: { type: 'object', required: ['fireWallTokenId'],
+        fireWallTokenId: { type: 'string', title: '选择触发的火墙', enum: values } },
+      confirmationClass: 'explicit_human', trainingTruth: false }, 'domainId');
+  }
+
+  function instantiateChoice(state, domain, parameters) {
+    if (!domain || !isDeepStrictEqual(choiceDomain(state), domain)
+      || !parameters || Object.keys(parameters).length !== 1
+      || !domain.parameterSchema.fireWallTokenId.enum.includes(parameters.fireWallTokenId)) {
+      throw Error('FIRE_WALL_SOURCE_CHOICE_INVALID');
+    }
+    return { canonicalParameters: { fireWallTokenId: parameters.fireWallTokenId },
+      action: { actionType: sourceChoiceAction, abilityName: domain.abilityName, pieceId: domain.pieceId,
+        sideKey: domain.sideKey, phase: domain.phase, choiceParentHash: domain.constraints.choiceParentHash,
+        fireWallTokenId: parameters.fireWallTokenId } };
+  }
+
+  function applyChoice(state, action, options) {
+    const expected = instantiateChoice(state, choiceDomain(state), { fireWallTokenId: action.fireWallTokenId }).action;
+    if (options?.chanceReveals?.length || !isDeepStrictEqual(expected, action)) throw Error('FIRE_WALL_SOURCE_CHOICE_INVALID');
+    const parent = pending(state), next = structuredClone(state);
+    const threats = parent.action.fireWallThreat.options;
+    if (threats.some(threat => !next.board.tokens.some(token => token.tokenId === threat.tokenId)
+      || !next.officialBattlefieldAssetBindings.some(binding => binding.assetId === threat.tokenId && !binding.consumed))) {
+      throw Error('FIRE_WALL_SOURCE_CHOICE_STALE');
+    }
+    const chosen = threats.find(row => row.tokenId === action.fireWallTokenId);
+    const deferredTokens = threats.filter(row => row !== chosen).map(row => row.tokenId);
+    const suppressed = [...new Set([...(parent.suppressedTokenIds || []), ...deferredTokens])];
+    const trigger = startDamage(next, parent.action, chosen, suppressed, parent.movementHash);
+    const events = [{ type: 'fire_wall_source_chosen', chosenTokenId: chosen.tokenId,
+      retainedTokenIds: deferredTokens, chosenBySideKey: action.sideKey, pieceId: targetId(parent),
+      choiceParentHash: parent.movementHash, trainingTruth: false }, trigger];
+    next.log.push({ id: 'log-' + (next.log.length + 1), round: state.round, phase: state.phase, action, events });
     return { ok: true, state: next, action, events };
   }
   const sourceAuthority = Object.freeze({
@@ -245,6 +333,6 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     return parent && route.suppressChargeImpact && chargeMotion(parent.action, parent.action.sourceRuntimeKind)
       ? parent.movementHash : undefined;
   }
-  return Object.freeze({ descriptor, pending, sourceAuthority, inspectMotion, open, afterHits, acceptsReplan, release,
+  return Object.freeze({ descriptor, pending, sourceAuthority, inspectMotion, open, choiceDomain, instantiateChoice, applyChoice, afterHits, acceptsReplan, release,
     chargeImpactSuppression, closeRanksMotion, holdFight, setMotion, holdSet });
 }

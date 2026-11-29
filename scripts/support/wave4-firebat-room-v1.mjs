@@ -6,7 +6,7 @@ import {createOfficialAbilityEffectIrCatalogueV1} from '../../packages/source-da
 import {createOfficialProtossSupportBundleV2} from '../../packages/product-composition/official-protoss-unique-family-adapter-v1.mjs';
 import {bindWave4TokenBoard} from './wave4-token-board-v1.mjs';
 export function createWave4FirebatScene(inputs,{kind='ranged',stimpack=true,compositionKind='small',upgrades=[],fireWallPlacement=false,
-  opponentRecordKey='marine',opponentFaction='terran_armed_forces',opponentCards=['armory'],opponentUpgrades=[],opponentAnchorRecordKey,opponentStartsInReserves=false,
+  opponentRecordKey='marine',opponentFaction='terran_armed_forces',opponentCards=['armory'],opponentUpgrades=[],opponentAnchorRecordKey,opponentStartsInReserves=false,alliedRecordKey,
   relocationDefinitionIds,meleeModifierDefinitionIds,protossSupportDefinitionIds,unitLifecycleDefinitionIds}={}){
   if(!['ranged','melee'].includes(kind))throw Error('FIREBAT_SCENE_KIND_INVALID');
   const template=createWave4TurretRoundScene(inputs),ids=[OFFICIAL_FIREBAT_STIMPACK_ID];
@@ -17,7 +17,7 @@ export function createWave4FirebatScene(inputs,{kind='ranged',stimpack=true,comp
   const built=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds,meleeModifierDefinitionIds,
     characteristicDefinitionIds:ids,relocationDefinitionIds,unitLifecycleDefinitionIds,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true,
     includeMelee:true,candidatesBySide:{player1:{sideKey:'player1',scaleId:'Standard',mineralBudget:2000,
-      factionRecordKey:'tactical_cards:terran_armed_forces',tacticalCardRecordKeys:['tactical_cards:armory'],units:[unit('firebat','firebat')]},
+      factionRecordKey:'tactical_cards:terran_armed_forces',tacticalCardRecordKeys:['tactical_cards:armory'],units:[unit('firebat','firebat'),...(alliedRecordKey?[unit('ally',alliedRecordKey)]:[])]},
       player2:{sideKey:'player2',scaleId:'Standard',mineralBudget:2000,factionRecordKey:'tactical_cards:'+opponentFaction,
         tacticalCardRecordKeys:opponentCards.map(id=>'tactical_cards:'+id),units:[unit('enemy',opponentRecordKey),...(opponentAnchorRecordKey?[unit('anchor',opponentAnchorRecordKey)]:[])]}}});
   const keys=['round','firstPassSideByPhase','scores','gameOver','terminal','engagementScale','armyBuildingEngagementScale',
@@ -33,7 +33,7 @@ export function createWave4FirebatScene(inputs,{kind='ranged',stimpack=true,comp
   for(const p of state.pieces){
     if(p.id==='enemy'&&opponentStartsInReserves)continue;
     Object.assign(p,{isOnField:true,isInReserves:false,deploymentStatus:'deployed',leadingModelId:p.models[0].id});
-    const x=p.id==='firebat'?12:p.id==='anchor'?4:kind==='melee'?15.5:21;
+    const x=p.id==='firebat'?12:p.id==='ally'?34:p.id==='anchor'?4:kind==='melee'?15.5:21;
     p.models.forEach((m,i)=>{const wide=p.id==='firebat'&&p.models.length===6,slot=wide?[1,0,2,3,4,5][i]:i,columns=wide?3:2;
       Object.assign(m,{isOnField:true,elevation:'ground_level',
         xInches:x+(slot%columns)*(m.baseWidthInches+0.05),yInches:(p.id==='anchor'?19:12)+Math.floor(slot/columns)*(m.baseDepthInches+0.05)});});

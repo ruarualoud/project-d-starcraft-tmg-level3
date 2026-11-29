@@ -105,4 +105,12 @@ Cocoon 的 Spawn Larva、Vileling 和 Swarmling 的 Zergling Reconstitution 先�
 
 四个 390 px Web 专项房共 16 签。双方均完成恢复、状态核对和原生重放。Vileling 房在场上原接触模型阵亡后开放已付费的恢复表单，实签新的接触模型。[Cocoon 落位](evidence/fire-wall-respawn-cocoon-web.public.json) · [Cocoon 全灭](evidence/fire-wall-respawn-destroyed-web.public.json) · [Vileling 换接触](evidence/fire-wall-respawn-vileling-web.public.json) · [Swarmling 恢复](evidence/fire-wall-respawn-swarmling-web.public.json)
 
-其他生成单位的 Set 宿主及多墙触发继续待验收。桌面多模型 Set、普通 Deploy／Charge／Close Ranks 的伤亡重排及 Terran Charge 或位移 token 的组合亦待验收。
+## 同一行动触发多道火墙
+
+3.271.0 绑定冻结规则章节 10.1 的同名效果规则和操控方条款。在同一次移动或落位意图上，受影响单位的操控方选择一道火墙，双方等候该选择时单位坐标和两道墙仍在原位。选择后只移除所选 token，按该墙的制造方归属结算 HITS 5 (1)。其余同次触发墙保留，同一行动继续时不再重复结算。后续独立行动仍可触发保留的墙。
+
+四个原生工程房共 50 签并冷重放。两间移动房分别选己方和对方的墙，并验证保留墙在另一单位的后续移动中触发。另有一间原地阵亡取消移动，以及一间 Stalker 对两道同方火墙的付费 Blink。Blink 的 PE 在选择窗口前支付一次，承伤后按原规则落位。旧 Vileling 恢复和 Warp Gate 重排的 19 条原签冷重放一致。[原生回执](evidence/fire-wall-overlap.public.json)
+
+四个 390 px Web 专项房共 16 签，两席均恢复并与原生重放一致。行动席从原生表单选择火墙，另一席的合法空间无该选择。Blink 手机房也核对了一次付款及伤后落位。[己方墙](evidence/fire-wall-overlap-friendly-web.public.json) · [对方墙](evidence/fire-wall-overlap-enemy-web.public.json) · [阵亡](evidence/fire-wall-overlap-destroyed-web.public.json) · [Blink](evidence/fire-wall-overlap-blink-web.public.json)
+
+其他生成单位的 Set 宿主继续待验收。桌面多模型 Set、普通 Deploy／Charge／Close Ranks 的伤亡重排及 Terran Charge 或位移 token 的组合亦待验收。

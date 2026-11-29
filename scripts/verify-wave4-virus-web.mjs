@@ -16,7 +16,8 @@ assert.ok(directory.startsWith(path.join(root,'build/wave4-web')+path.sep));
 const service=JSON.parse(await fs.readFile(path.join(directory,'service.private.json'),'utf8'));
 const resumeConfirmed=process.argv.includes('--resume-confirmed');
 const reenterCompleted=process.argv.includes('--reenter-completed');
-const isFireWallMotion=item=>item.flow==='fire-wall-deploy-disengage';
+const isFireWallOverlap=item=>item.wallOverlap===true||item.flow==='fire-wall-overlap';
+const isFireWallMotion=item=>item.flow==='fire-wall-overlap'||item.flow==='fire-wall-deploy-disengage';
 const isFireWallMotionEntry=(item,choice)=>isFireWallMotion(item)&&choice.actionType===item.motionActionType;
 const isFireWallCloseRanks=item=>item.flow==='fire-wall-close-ranks';
 const isFireWallSummon=item=>item.flow==='fire-wall-summon';
@@ -107,6 +108,13 @@ async function operate(page,item,choice,parameterized) {
     const form=page.getByTestId('native-action-form');
     const parameterSchema=choice.sourceDomain?.parameterSchema||choice.parameterSchema;
     if(item.flow==='fire-wall-movement')await fillWave4NativeFormUiV1(form,choice,item.sourceParameters,before.envelope.state);
+    if(isFireWallOverlap(item)&&choice.actionType==='choose_fire_wall_source'){
+      const fields=await fillWave4NativeFormUiV1(form,choice,{fireWallTokenId:item.chosenTokenId},before.envelope.state);
+      const size=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));
+      assert.ok(size.scrollWidth<=size.clientWidth+1,'FIRE_WALL_CHOICE_HORIZONTAL_OVERFLOW');
+      producerFormChecks.push({kind:item.kind,actionType:choice.actionType,viewportWidth:page.viewportSize().width,
+        ...size,...fields,nativeIntentOnly:true});
+    }
     if(item.flow==='fire-wall-charge'||isFireWallCloseRanks(item)&&choice.actionType==='fight'){
       const parameters=choice.fireWallFightParentHash?item.fireWallFightParameters
         :choice.actionType==='resolve_charge'||choice.actionType==='fight'?item.sourceParameters:timingParameters(choice.sourceDomain||choice);
@@ -372,6 +380,13 @@ try {
         if(item.flow==='fire-wall-charge'&&!primaryUsed){
           choice=menu.parameterDomains.find(row=>row.actionType==='resolve_charge');
           assert.ok(choice,'FIRE_WALL_WEB_CHARGE_REQUIRED');
+        }else if(isFireWallOverlap(item)&&state.pendingOfficialFireWallMovement?.stage==='choose'){
+          choice=menu.parameterDomains.find(row=>row.actionType==='choose_fire_wall_source');
+          assert.ok(choice);
+          assert.deepEqual(choice.parameterSchema.fireWallTokenId.enum,[item.chosenTokenId,item.retainedTokenId].sort());
+          const forbidden=await fetch(api+item.roomId+'/legal-space',{method:'POST',
+            headers:{authorization:'Bearer '+credentials[other].seatToken,'content-type':'application/json'},body:'{}'}).then(r=>r.json());
+          assert.ok(!forbidden.result.ok||!forbidden.result.legalSpace.parameterDomains.some(row=>row.actionType==='choose_fire_wall_source'));
         }else if((isFireWallMotion(item)||isFireWallSet(item))&&!primaryUsed
           ||(item.reserveSetReplan||item.respawnSet)&&state.pendingOfficialFireWallMovement?.stage==='set'||isFireWallCloseRanks(item)&&
           (!primaryUsed||state.pendingOfficialFireWallMovement?.stage==='fight')){
@@ -434,7 +449,12 @@ try {
         if(!primaryUsed&&isFireWallMovementProposal(item,choice)){
           const held=(await current(item)).envelope.state,actor=held.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
           const original=state.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
-          assert.equal(held.pendingOfficialFireWallMovement.stage,'damage');
+          assert.equal(held.pendingOfficialFireWallMovement.stage,isFireWallOverlap(item)?'choose':'damage');
+          if(isFireWallOverlap(item)){
+            assert.equal(held.pendingOfficialAutomaticHits,undefined);
+            assert.ok(held.board.tokens.some(token=>token.tokenId===item.chosenTokenId));
+            assert.ok(held.board.tokens.some(token=>token.tokenId===item.retainedTokenId));
+          }
           assert.deepEqual(actor.models,original.models);
           assert.equal(actor.isInReserves,original.isInReserves);
           if(isFireWallSummon(item)){
@@ -527,7 +547,7 @@ try {
           assert.equal(placementLog.action.unitLifecyclePlan.canonicalParameters.placementPlan.placements[0].contactModelId,
             item.replacementContactModelId);
         }
-      }else if(isFireWallSet(item)){
+      }else if(isFireWallSet(item)&&!isFireWallOverlap(item)){
         const state=final.envelope.state,events=await signedEvents(item);
         const sourcePayment=item.protossWarpGate?'tactical_card_exhausted':'ability_source_card_exhausted';
         const paymentEvents=events.filter(event=>['relocation_resource_paid',sourcePayment].includes(event.type));
@@ -571,6 +591,33 @@ try {
         assert.equal(state.pendingOfficialFireWallMovement,undefined);
         assert.equal(state.pendingOfficialMeleePoolChoice,undefined);
         assert.ok(!state.board.tokens.some(token=>token.tokenKind==='fire_wall'));
+      }else if(isFireWallOverlap(item)){
+        const state=final.envelope.state,events=await signedEvents(item);
+        const choiceIndex=events.findIndex(event=>event.type==='fire_wall_source_chosen');
+        const trigger=events.findIndex(event=>event.type==='fire_wall_triggered_before_movement');
+        const damage=events.findIndex(event=>event.type==='automatic_hits_damage');
+        assert.ok(choiceIndex>=0&&trigger>choiceIndex&&damage>trigger);
+        assert.equal(events[choiceIndex].chosenTokenId,item.chosenTokenId);
+        assert.equal(events[choiceIndex].chosenBySideKey,item.phoneSide);
+        assert.deepEqual(events[choiceIndex].retainedTokenIds,[item.retainedTokenId]);
+        assert.equal(events[trigger].tokenId,item.chosenTokenId);
+        assert.equal(events.filter(event=>event.type==='automatic_hits_damage').length,1);
+        assert.equal(events[damage].sideKey,item.expectedWallSourceSideKey);
+        assert.equal(events[damage].stages.armourRolls.length,5);
+        assert.equal(state.pendingOfficialFireWallMovement,undefined);
+        assert.deepEqual(state.board.tokens.filter(token=>token.tokenKind==='fire_wall').map(token=>token.tokenId),[item.retainedTokenId]);
+        const mover=state.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
+        assert.equal(mover.isDestroyed,item.destroyedBeforeMovement);
+        if(!mover.isDestroyed){
+          const target=item.sourceParameters.path?.at(-1)??item.sourceParameters.placements.at(-1);
+          assert.equal(mover.models[0].xInches,target.xMilliInches/1000);
+        }
+        if(isFireWallSet(item)){
+          const cost=events.filter(event=>event.type==='relocation_resource_paid');
+          assert.equal(cost.length,1);
+          assert.ok(events.indexOf(cost[0])<choiceIndex);
+          assert.ok(events.findIndex(event=>event.type==='relocation_ability_resolved'&&event.definitionId===item.placementDefinitionId)>damage);
+        }
       }else if(isFireWallMotion(item)){
         const state=final.envelope.state,events=await signedEvents(item);
         const trigger=events.findIndex(event=>event.type==='fire_wall_triggered_before_movement');
@@ -907,7 +954,10 @@ try {
           declaredMotionRevision:item.declaredMotionRevision,movementActionType:item.movementActionType}:{}),
         ...(item.flow==='fire-wall-charge'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           chargeResumedAfterDamage:true,mandatoryImpactSuppressed:true}:{}),
-        ...(isFireWallMotion(item)?{motionActionType:item.motionActionType,nativeMotionFormVerified:true,
+        ...(isFireWallOverlap(item)?{chosenTokenId:item.chosenTokenId,retainedTokenId:item.retainedTokenId,
+          sourceSideKey:item.expectedWallSourceSideKey,affectedSideChoiceVerified:true,destroyedBeforeMovement:item.destroyedBeforeMovement,
+          producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind)}: {}),
+        ...(isFireWallMotion(item)&&!isFireWallOverlap(item)?{motionActionType:item.motionActionType,nativeMotionFormVerified:true,
           movementResumedAfterDamage:true,disengageRestrictionApplied:item.motionActionType==='disengage'}:{}),
         ...(isFireWallCloseRanks(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           damageBeforeMovementAndFight:true,actualFightResolved:true}:{}),
