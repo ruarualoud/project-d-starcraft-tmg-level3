@@ -1,0 +1,25 @@
+{
+  "schema": "starcraft_tmg_wave4_reaver_lifecycle_composition_v1",
+  "status": "passed_source_composition",
+  "abilityScope": "scoped_native_abilities_v14",
+  "legacyVersion": "2.26.0",
+  "combinedVersion": "2.27.0",
+  "signedLegacyRoomId": "product-wave4-pvp-4bc43a4a-48bf-437c-b43f-fe542d88c4f5",
+  "legacySourceBundleHash": "fc318a8a1c695d1d7f0f29742893241f76a5901686fa937a20235f61b9b8c940",
+  "combinedSourceBundleHash": "81104b49613bbd71fb7c58555d8557fd5285f17c6aab7289beee1082db87ae2b",
+  "definitionIds": [
+    "card:stukov_s_forces/hostile-incubation-any@1",
+    "unit:reaver/microfactory-movement-phase@1",
+    "unit:reaver/phasing-scarab-movement-phase@1",
+    "unit:reaver/scarab-movement-phase@1",
+    "unit:reaver/solarite-scarab-movement-phase@1"
+  ],
+  "unchangedLegacyRoutes": 4,
+  "legacyBundleMatchesSavedRoom": true,
+  "missingBaseScarabRejected": true,
+  "unrelatedDefinitionRejected": true,
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "trainingTruth": false
+}

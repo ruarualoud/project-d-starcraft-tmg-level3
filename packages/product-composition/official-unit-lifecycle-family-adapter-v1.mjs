@@ -411,12 +411,19 @@ function isCurrentRoachlingSummonSource(row) {
 function sharedLifecycleProfile(definitionIds) {
   const wave4HostileIncubationIds = [OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID, OFFICIAL_PROXY_PYLON_DEFINITION_ID,
     ...OFFICIAL_REAVER_SUMMON_IDS];
+  const hasMicrofactory = definitionIds.includes(OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID);
+  if (hasMicrofactory && !definitionIds.includes(OFFICIAL_REAVER_SCARAB_DEFINITION_ID)) {
+    fail('UNIT_LIFECYCLE_MICROFACTORY_SCARAB_SOURCE_REQUIRED');
+  }
+  if (hasMicrofactory && definitionIds.includes(OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID)
+    && definitionIds.every(id => wave4HostileIncubationIds.includes(id) || id === OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID)) {
+    return { scope: wave4HostileIncubationScope, version: '2.27.0', limit: wave4HostileIncubationIds.length + 1 };
+  }
   if (definitionIds.length > 1 && definitionIds.includes(OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID)
     && definitionIds.every(id => wave4HostileIncubationIds.includes(id))) {
     return { scope: wave4HostileIncubationScope, version: '2.26.0', limit: wave4HostileIncubationIds.length };
   }
-  if (definitionIds.includes(OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID)) {
-    if (!definitionIds.includes(OFFICIAL_REAVER_SCARAB_DEFINITION_ID)) fail('UNIT_LIFECYCLE_MICROFACTORY_SCARAB_SOURCE_REQUIRED');
+  if (hasMicrofactory) {
     return {scope: OFFICIAL_REAVER_SUMMON_SCOPE, version: '2.24.0', limit: 24};
   }
   if (definitionIds.some(id => OFFICIAL_REAVER_SUMMON_IDS.includes(id))) {
