@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-29T03:57:19.759Z",
+  "updatedAt": "2026-11-29T04:07:26.506Z",
   "ticket": 23,
   "slice": 249,
   "completion": "33/36",
@@ -9,7 +9,7 @@
     249,
     250
   ],
-  "summary": "Slayer 两块独立地形绕障走满 8 英寸并通过双席 Web。Nova 两种形态的 Holo Decoy 通过四原生房 26 签和两间 390 px Web 房 6 签。上一配置 500／2000 分五轮终局已验。",
+  "summary": "Slayer 两块独立地形绕障走满 8 英寸并通过双席 Web。Nova 两形态 Holo Decoy 原生 26 签、Web 6 签。v7 两规模新房各五签通过双席导表、部署和开局重放。五轮终局证据来自 v6。",
   "runPolicy": "本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。",
   "items": [
     {
@@ -253,7 +253,7 @@
       },
       "productHandoff": {
         "status": "partial",
-        "note": "新版 500／2000 分双席各自导表、建房、实战计分至五轮终局，恢复及重放一致。工程范围的证据已保存。",
+        "note": "v7 的 500／2000 分双席开局已验，同版 Slayer 两墙专项和 Nova 两形态火墙专项已验。500／2000 分五轮终局为 v6 工程证据。",
         "evidence": [
           "docs/development/wave4/evidence/native-armour-timing.public.json",
           "docs/development/wave4/evidence/native-other-timing.public.json",
@@ -487,7 +487,8 @@
           "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-standard.public.json",
           "docs/development/wave4/evidence/slayer-seek-compound-web.public.json",
-          "docs/development/wave4/evidence/fire-wall-holo-decoy-web.public.json"
+          "docs/development/wave4/evidence/fire-wall-holo-decoy-web.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain.public.json"
         ]
       },
       "liveOutput": {

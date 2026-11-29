@@ -4,9 +4,9 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-29T03:57:19.759Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-29T04:07:26.506Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-Slayer 两块独立地形绕障走满 8 英寸并通过双席 Web。Nova 两种形态的 Holo Decoy 通过四原生房 26 签和两间 390 px Web 房 6 签。上一配置 500／2000 分五轮终局已验。
+Slayer 两块独立地形绕障走满 8 英寸并通过双席 Web。Nova 两形态 Holo Decoy 原生 26 签、Web 6 签。v7 两规模新房各五签通过双席导表、部署和开局重放。五轮终局证据来自 v6。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
