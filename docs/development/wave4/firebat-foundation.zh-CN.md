@@ -162,3 +162,5 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 ## Stimpack 与远程模板同轮结算
 
 大队 Firebat 在 Movement 使用 Stimpack，自伤 2。Assault 中选一名模型铺 FT，其余模型投普通攻击骰。按友军溅射、普通骰、FT 主目标顺序实签，三个掷骰窗口均获得 Precision 3，防御前实际选择转换失败骰。溅射没有 Surge，FT 主目标按结算时覆盖的 3 个存活模型取得固定 Surge 3。共移除友军 2 个模型和敌军 4 个模型，一次武器完成。第 33 签进入第二轮 Movement，首轮计分、Stimpack 清理和冷重放通过。本专项采用 190 × 60 mm 工程 FT。[同轮签名回执](evidence/firebat-stimpack-flamer.public.json)
+
+同一验证器使用 `--melee` 可核对已购 Need A Light? 的近战组合。普通骰先使用 1 点 Precision，模板主目标与友军溅射从剩下的 2 点继续，整把武器共转换 3 颗失败骰。溅射移除 2 个友军模型，其他模型仍由各自玩家结算。第 39 签进入第二轮 Movement，验证首轮计分、Stimpack 清理和冷重放。该棋位选择原地 Fight。[近战签名回执](evidence/firebat-stimpack-flamer-melee.public.json)

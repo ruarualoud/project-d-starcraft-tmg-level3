@@ -6475,7 +6475,7 @@
       "closeRanksMovementAppliedOnce": true,
       "friendlyAndEnemyCasualtyChoicesVerified": true,
       "remainingConsumers": [
-        "mixed attack with active Stimpack and full engineering lobby admission",
+        "mixed Fight in a complete Web match",
         "Close Ranks interrupted by Fire Wall or hidden-loss reactions, and mixed Fight with attack-target reactions"
       ],
       "evidenceRefs": [
@@ -6485,7 +6485,9 @@
       ],
       "fullMatchAdmission": false,
       "webSignedActions": 12,
-      "webBothSeatsReplayVerified": true
+      "webBothSeatsReplayVerified": true,
+      "activeStimpackEvidenceRef": "docs/development/wave4/evidence/firebat-stimpack-flamer-melee.public.json",
+      "nativeSignedFullRoundActions": 39
     }
   },
   "talDarimThresholdGate": {
