@@ -1,0 +1,33 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_close_ranks_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+  "results": [
+    {
+      "id": "replan",
+      "roomId": "wave4-fire-wall-close-ranks-replan-fire-wall-close-ranks-0Ya5SO",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-close-ranks-0Ya5SO/replan",
+      "boundaryRevision": 11,
+      "tokenId": "fire-wall:1:firebat",
+      "replanRevision": 15,
+      "originalLeaderId": "enemy-model-1",
+      "replacementLeaderId": "enemy-model-2",
+      "replacementPosition": {
+        "xMilliInches": 15292,
+        "yMilliInches": 14232,
+        "elevation": "ground",
+        "supportTerrainIds": []
+      },
+      "signedActions": 17,
+      "actualDamage": 2,
+      "destroyedBeforeMovement": false,
+      "actualFightResolved": true,
+      "coldReplay": true,
+      "stateHash": "8fd6410086f72d961e939ed009fc584ded05b1c9a9a0efbd2c328901658c97b9"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

@@ -12,9 +12,13 @@ import { declareWave3EngineeringCoherencyV1 } from './support/wave3-room-boundar
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const inputs = await loadWave4FirebatInputs(root);
-const output = await fs.mkdtemp(path.join(root, 'build/wave4-web/firebat/fire-wall-close-ranks-'));
 const selected = process.argv.find(arg => arg.startsWith('--case='))?.slice(7);
-const cases = ['survives', 'destroyed'].filter(id => !selected || selected === id);
+const resume = process.argv.find(arg => arg.startsWith('--resume='))?.slice(9);
+const directoryPrefix = path.join(root, 'build/wave4-web/firebat/fire-wall-close-ranks-');
+const output = resume ? path.resolve(root, resume) : await fs.mkdtemp(directoryPrefix);
+assert.ok(!resume || selected === 'replan' && output.startsWith(directoryPrefix)
+  && /^fire-wall-close-ranks-[a-z0-9]{6}$/iu.test(path.basename(output)));
+const cases = selected === 'replan' ? [selected] : ['survives', 'destroyed'].filter(id => !selected || selected === id);
 assert.ok(cases.length);
 const actor = state => state.pieces.find(piece => piece.id === 'enemy');
 const point = (xMilliInches, yMilliInches) => ({ xMilliInches, yMilliInches, elevation: 'ground', supportTerrainIds: [] });
@@ -35,140 +39,181 @@ function fightParameters(domain) {
       .filter(name => schema.required.includes(name)).map(name => [name, 'firebat'])) };
 }
 
+function closeRanksIntent({ runtime, state, domain, leader, target, angles, requireWall }) {
+  const radius = (target.baseWidthInches + leader.baseWidthInches) / 2;
+  const positions = actor(state).models.filter(model => model.id !== leader.id && !model.isDestroyed)
+    .map(model => ({ modelId: model.id, ...point(Math.round(model.xInches * 1000), Math.round(model.yInches * 1000)),
+      rotationDegrees: model.baseRotationDegrees ?? 0 }));
+  const attack = fightParameters(domain);
+  const errors = new Set();
+  for (const angle of angles) {
+    const radians = angle * Math.PI / 180;
+    for (const offset of [0.002, 0.004, 0.008, 0.016]) {
+      const x = Math.round((target.xInches + (radius + offset) * Math.cos(radians)) * 1000);
+      const y = Math.round((target.yInches - (radius + offset) * Math.sin(radians)) * 1000);
+      const intent = { ...attack, closeRanksMode: 'move', leadingModelId: leader.id, path: [point(x, y)], placements: positions };
+      try {
+        const request = runtime.instantiate(state, domain, intent).action;
+        const threat = unwrap(request, entry => entry.fireWallThreat)?.fireWallThreat;
+        if (Boolean(threat) === requireWall) return { intent, request };
+        errors.add('Expected Fire Wall threat: ' + requireWall);
+      } catch (error) {
+        if (!/^(SELECTED_MELEE_|SELECTED_SPATIAL_|MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_|FORCE_WALL_)/u.test(error.message)) throw error;
+        errors.add(error.message);
+      }
+    }
+  }
+  assert.fail([...errors].join('\n'));
+}
+
 const results = [];
 for (const id of cases) {
   const destroyed = id === 'destroyed';
+  const replan = id === 'replan';
   const roomId = 'wave4-fire-wall-close-ranks-' + id + '-' + path.basename(output);
   const directory = path.join(output, id);
   const scene = createWave4FirebatScene(inputs, { fireWallPlacement: true,
-    opponentRecordKey: 'goliath', upgrades: [{ upgradeName: 'Incinerator Gauntlets' }] });
+    opponentRecordKey: replan ? 'marauder' : 'goliath', upgrades: [{ upgradeName: 'Incinerator Gauntlets' }] });
   Object.assign(scene.runtimeOptions, { includeFireWallPlacementOnly: false, includeFireWallMovement: true,
     includeFireWallCharge: true, includeFireWallDeployAndDisengage: true, includeFireWallCloseRanks: true,
     includeHits: true });
   Object.assign(scene.scenario, { kind: 'wave4_fire_wall_close_ranks', caseId: id, fireWallPlacementOnly: false });
-  const [leader] = actor(scene.state).models;
-  const target = scene.state.pieces.find(piece => piece.id === 'firebat').models[1];
-  leader.xInches = 16.6;
-  if (destroyed) {
+  const [leader, follower] = actor(scene.state).models;
+  const firebats = scene.state.pieces.find(piece => piece.id === 'firebat').models;
+  const firstTarget = firebats[1], secondTarget = firebats[3];
+  if (replan) {
+    assert.equal(actor(scene.state).models.length, 2);
+    leader.xInches = firstTarget.xInches + (firstTarget.baseWidthInches + leader.baseWidthInches) / 2 + 0.6;
+    Object.assign(follower, { xInches: leader.xInches, yInches: secondTarget.yInches + 0.55 });
+  } else leader.xInches = 16.6;
+  if (destroyed || replan) {
     actor(scene.state).damageMarker = leader.remainingWounds - 1;
     leader.damage = actor(scene.state).damageMarker;
     leader.remainingWounds = 1;
   }
   declareWave3EngineeringCoherencyV1(scene.state, { planIdPrefix: roomId });
   const bound = await bindWave4TurretRoom({ inputs, ...scene, directory });
-  const native = bound.open();
-  let head, boundaryRevision, movementRevision, endPoint, wall;
-  try {
-    const seats = await native.create(roomId, bound.authority);
-    const load = () => native.store.loadRoom(roomId);
-    const menu = (snapshot, sideKey = snapshot.envelope.state.activeSideKey) =>
-      bound.runtime.enumerate(snapshot.envelope.state, { sideKey, matchBinding: snapshot.envelope.matchBinding });
-    const finite = async (actionType, first = 'player1') => {
-      const snapshot = await load(), state = snapshot.envelope.state;
-      return native.commit({ roomId, credential: seats[state.activeSideKey || state.firstPlayerSideKey],
-        operationKey: 'finite-' + snapshot.stateRevision, kind: 'finite',
-        select: row => row.action.actionType === actionType && (actionType !== 'choose_first_actor'
-          || row.action.sourceAction.chosenFirstActorSideKey === first) });
-    };
-    const apply = async (domain, parameters) => native.commit({ roomId, credential: seats[domain.sideKey],
-      operationKey: 'intent-' + (await load()).stateRevision, select: row => row.domainId === domain.domainId,
-      parameters: () => parameters });
-    await finite('resolve_mission_start_of_round');
-    await finite('choose_first_actor');
-    const place = menu(await load()).parameterDomains.find(row => row.definitionId === OFFICIAL_INCINERATOR_GAUNTLETS_ID);
-    assert.ok(place);
-    await apply(place, { activeUnitId: 'firebat',
-      paymentCardInstanceIds: place.parameterSchema.paymentCardInstanceIds.enum.find(ids => ids.length === 1),
-      positions: [{ xMilliInches: 15100, yMilliInches: 7800, rotationDegrees: 0 }] });
-    await apply(menu(await load()).parameterDomains.find(row => row.actionType === 'finish_activation'), {});
-    await finite('pass');
-    await finite('pass');
-    await finite('choose_first_actor');
-    await finite('pass');
-    await finite('pass');
-    await finite('choose_first_actor', 'player2');
-    const before = await load(), state = before.envelope.state;
-    assert.equal(state.phase, 'combat');
-    const fight = menu(before).parameterDomains.find(row => row.actionType === 'fight' && row.pieceId === 'enemy');
-    assert.ok(fight, JSON.stringify(menu(before).unsupportedDiagnostics));
-    const attack = fightParameters(fight);
-    assert.equal(unwrap(bound.runtime.instantiate(state, fight, attack).action, entry => entry.fireWallThreat), null);
-    const radius = (target.baseWidthInches + leader.baseWidthInches) / 2;
-    const errors = [];
-    let plan;
-    for (const angle of [45, 40, 50, 35, 55]) {
-      const radians = angle * Math.PI / 180;
-      for (const offset of [0.002, 0.004, 0.008, 0.016]) {
-        const x = Math.round((target.xInches + (radius + offset) * Math.cos(radians)) * 1000);
-        const y = Math.round((target.yInches - (radius + offset) * Math.sin(radians)) * 1000);
-        const intent = { ...attack, closeRanksMode: 'move', leadingModelId: leader.id, path: [point(x, y)], placements: [] };
-        try {
-          const request = bound.runtime.instantiate(state, fight, intent).action;
-          wall = unwrap(request, entry => entry.fireWallThreat)?.fireWallThreat;
-          if (wall) {
-            assert.equal(request.chance, undefined);
-            plan = intent;
-            break;
-          }
-        } catch (error) { errors.push(error.message); }
-      }
-      if (plan) break;
-    }
-    assert.ok(plan, [...new Set(errors)].join('\n'));
-    endPoint = plan.path.at(-1);
-    await apply(fight, plan);
-    const held = await load();
-    boundaryRevision = held.stateRevision;
-    assert.equal(held.envelope.state.pendingOfficialFireWallMovement.stage, 'damage');
-    assert.deepEqual(actor(held.envelope.state).models, actor(state).models);
-    assert.equal(held.envelope.state.pendingOfficialMeleePoolChoice, undefined);
-    assert.ok(!held.envelope.state.board.tokens.some(t => t.tokenId === wall.tokenId));
-    assert.equal(menu(held, 'player1').candidates.length + menu(held, 'player1').parameterDomains.length, 0);
-    for (let step = 0; step < 8; step++) {
-      const snapshot = await load();
-      if (snapshot.envelope.state.pendingOfficialFireWallMovement?.stage !== 'damage') break;
-      const options = menu(snapshot);
-      assert.equal(options.parameterDomains.length + options.candidates.length, 1);
-      const domain = options.parameterDomains[0];
-      if (domain) await apply(domain, timingParameters(domain.sourceDomain || domain));
-      else await finite(options.candidates[0].actionType);
-    }
-    const settled = await load(), afterDamage = settled.envelope.state;
-    assert.equal(actor(afterDamage).isDestroyed, destroyed);
-    if (destroyed) {
-      assert.equal(afterDamage.pendingOfficialFireWallMovement, undefined);
-      assert.equal(afterDamage.pendingOfficialMeleePoolChoice, undefined);
-    } else {
-      movementRevision = settled.stateRevision;
-      assert.equal(afterDamage.pendingOfficialFireWallMovement.stage, 'fight');
-      assert.equal(afterDamage.pendingOfficialFireWallMovement.closeRanksCommitted, true);
-      assert.equal(Math.round(actor(afterDamage).models[0].xInches * 1000), endPoint.xMilliInches);
-      assert.equal(Math.round(actor(afterDamage).models[0].yInches * 1000), endPoint.yMilliInches);
-      const next = menu(settled);
-      assert.equal(next.candidates.length, 0);
-      assert.equal(next.parameterDomains.length, 1);
-      const [followup] = next.parameterDomains;
-      assert.equal(followup.profileKey, fight.profileKey);
-      assert.deepEqual(followup.parameterSchema.properties.closeRanksMode.enum, ['decline']);
-      assert.throws(() => bound.runtime.instantiate(afterDamage, followup, plan), /FIRE_WALL_CLOSE_RANKS_ALREADY_COMMITTED/);
-      await apply(followup, fightParameters(followup));
-      for (let step = 0; step < 14; step++) {
-        const snapshot = await load(), world = snapshot.envelope.state;
-        if (!world.pendingAction && !world.pendingOfficialMeleePoolChoice && !world.pendingOfficialReactionWindow) break;
+  let head, boundaryRevision, movementRevision, endPoint, replanRevision, replacement;
+  if (!resume) {
+    const native = bound.open();
+    try {
+      const seats = await native.create(roomId, bound.authority);
+      const load = () => native.store.loadRoom(roomId);
+      const menu = (snapshot, sideKey = snapshot.envelope.state.activeSideKey) =>
+        bound.runtime.enumerate(snapshot.envelope.state, { sideKey, matchBinding: snapshot.envelope.matchBinding });
+      const finite = async (actionType, first = 'player1') => {
+        const snapshot = await load(), state = snapshot.envelope.state;
+        return native.commit({ roomId, credential: seats[state.activeSideKey || state.firstPlayerSideKey],
+          operationKey: 'finite-' + snapshot.stateRevision, kind: 'finite',
+          select: row => row.action.actionType === actionType && (actionType !== 'choose_first_actor'
+            || row.action.sourceAction.chosenFirstActorSideKey === first) });
+      };
+      const apply = async (domain, parameters) => native.commit({ roomId, credential: seats[domain.sideKey],
+        operationKey: 'intent-' + (await load()).stateRevision, select: row => row.domainId === domain.domainId,
+        parameters: () => parameters });
+      await finite('resolve_mission_start_of_round');
+      await finite('choose_first_actor');
+      const place = menu(await load()).parameterDomains.find(row => row.definitionId === OFFICIAL_INCINERATOR_GAUNTLETS_ID);
+      assert.ok(place);
+      await apply(place, { activeUnitId: 'firebat',
+        paymentCardInstanceIds: place.parameterSchema.paymentCardInstanceIds.enum.find(ids => ids.length === 1),
+        positions: [{ xMilliInches: 15100, yMilliInches: replan ? 9200 : 7800, rotationDegrees: 0 }] });
+      await apply(menu(await load()).parameterDomains.find(row => row.actionType === 'finish_activation'), {});
+      await finite('pass');
+      await finite('pass');
+      await finite('choose_first_actor');
+      await finite('pass');
+      await finite('pass');
+      await finite('choose_first_actor', 'player2');
+      const before = await load(), state = before.envelope.state;
+      assert.equal(state.phase, 'combat');
+      const fight = menu(before).parameterDomains.find(row => row.actionType === 'fight' && row.pieceId === 'enemy');
+      assert.ok(fight, JSON.stringify(menu(before).unsupportedDiagnostics));
+      const attack = fightParameters(fight);
+      assert.equal(unwrap(bound.runtime.instantiate(state, fight, attack).action, entry => entry.fireWallThreat), null);
+      if (replan) assert.deepEqual(fight.constraints.declineCloseRanksFightingModelIds, [leader.id, follower.id]);
+      const { intent: plan, request } = closeRanksIntent({ runtime: bound.runtime, state, domain: fight,
+        leader, target: firstTarget, angles: replan ? [20, 25, 30, 35, 40] : [45, 40, 50, 35, 55], requireWall: true });
+      assert.equal(request.chance, undefined);
+      const wall = unwrap(request, entry => entry.fireWallThreat).fireWallThreat;
+      endPoint = plan.path.at(-1);
+      await apply(fight, plan);
+      const held = await load();
+      boundaryRevision = held.stateRevision;
+      assert.equal(held.envelope.state.pendingOfficialFireWallMovement.stage, 'damage');
+      assert.deepEqual(actor(held.envelope.state).models, actor(state).models);
+      assert.equal(held.envelope.state.pendingOfficialMeleePoolChoice, undefined);
+      assert.ok(!held.envelope.state.board.tokens.some(t => t.tokenId === wall.tokenId));
+      assert.equal(menu(held, 'player1').candidates.length + menu(held, 'player1').parameterDomains.length, 0);
+      for (let step = 0; step < 8; step++) {
+        const snapshot = await load();
+        if (snapshot.envelope.state.pendingOfficialFireWallMovement?.stage !== 'damage') break;
         const options = menu(snapshot);
+        assert.equal(options.parameterDomains.length + options.candidates.length, 1);
         const domain = options.parameterDomains[0];
-        if (domain) await apply(domain, timingParameters(domain.sourceDomain || domain));
+        if (replan && domain?.actionType === 'choose_automatic_hits_casualties') {
+          const { legalSelections } = snapshot.envelope.state.pendingOfficialAutomaticHits.casualtyDomain;
+          const selected = legalSelections.find(row => row.casualtyModelIds.length === 1 && row.casualtyModelIds[0] === leader.id);
+          assert.ok(selected);
+          await apply(domain, { casualtySelectionHash: selected.selectionHash });
+        } else if (domain) await apply(domain, timingParameters(domain.sourceDomain || domain));
         else await finite(options.candidates[0].actionType);
       }
-    }
-    head = await load();
-    assert.equal(head.envelope.state.pendingOfficialFireWallMovement, undefined);
-  } finally { native.close(); }
+      const settled = await load(), afterDamage = settled.envelope.state;
+      assert.equal(actor(afterDamage).isDestroyed, destroyed);
+      if (destroyed) {
+        assert.equal(afterDamage.pendingOfficialFireWallMovement, undefined);
+        assert.equal(afterDamage.pendingOfficialMeleePoolChoice, undefined);
+      } else {
+        assert.equal(afterDamage.pendingOfficialFireWallMovement.stage, 'fight');
+        const next = menu(settled);
+        assert.equal(next.candidates.length, 0);
+        assert.equal(next.parameterDomains.length, 1);
+        const [followup] = next.parameterDomains;
+        assert.equal(followup.profileKey, fight.profileKey);
+        if (replan) {
+          const models = actor(afterDamage).models;
+          assert.ok(models.find(model => model.id === leader.id).isDestroyed);
+          const survivor = models.find(model => model.id === follower.id);
+          assert.deepEqual([survivor.xInches, survivor.yInches], [follower.xInches, follower.yInches]);
+          assert.equal(afterDamage.pendingOfficialFireWallMovement.closeRanksCommitted, false);
+          assert.deepEqual(followup.parameterSchema.properties.leadingModelId.enum, [follower.id]);
+          assert.ok(followup.parameterSchema.properties.closeRanksMode.enum.includes('move'));
+          const revised = closeRanksIntent({ runtime: bound.runtime, state: afterDamage, domain: followup,
+            leader: survivor, target: secondTarget, angles: [-20, -25, -30, 0], requireWall: false });
+          assert.throws(() => bound.runtime.instantiate(afterDamage, followup,
+            { ...revised.intent, leadingModelId: leader.id }), /SELECTED_MELEE_CLOSE_RANKS_LEADER_PINNED/);
+          replacement = revised.intent.path[0];
+          replanRevision = settled.stateRevision + 1;
+          await apply(followup, revised.intent);
+        } else {
+          movementRevision = settled.stateRevision;
+          assert.equal(afterDamage.pendingOfficialFireWallMovement.closeRanksCommitted, true);
+          assert.equal(Math.round(actor(afterDamage).models[0].xInches * 1000), endPoint.xMilliInches);
+          assert.equal(Math.round(actor(afterDamage).models[0].yInches * 1000), endPoint.yMilliInches);
+          assert.deepEqual(followup.parameterSchema.properties.closeRanksMode.enum, ['decline']);
+          assert.throws(() => bound.runtime.instantiate(afterDamage, followup, plan), /FIRE_WALL_CLOSE_RANKS_ALREADY_COMMITTED/);
+          await apply(followup, fightParameters(followup));
+        }
+        for (let step = 0; step < 14; step++) {
+          const snapshot = await load(), world = snapshot.envelope.state;
+          if (!world.pendingAction && !world.pendingOfficialMeleePoolChoice && !world.pendingOfficialReactionWindow) break;
+          const options = menu(snapshot);
+          const domain = options.parameterDomains[0];
+          if (domain) await apply(domain, timingParameters(domain.sourceDomain || domain));
+          else await finite(options.candidates[0].actionType);
+        }
+      }
+      head = await load();
+      assert.equal(head.envelope.state.pendingOfficialFireWallMovement, undefined);
+    } finally { native.close(); }
+  }
   const cold = bound.open({ readOnly: true });
   try {
     await cold.restoreDependencies(roomId, bound.authority);
     const bundle = await cold.store.loadReplayBundle(roomId);
     const journal = bundle.privateJournal.filter(row => row.payload.type === 'accepted_transition').map(row => row.payload.payload.receipt);
+    if (resume) head = await cold.store.loadRoom(roomId);
     const events = journal.flatMap(receipt => receipt.events);
     const trigger = events.findIndex(event => event.type === 'fire_wall_triggered_before_movement');
     const damage = events.findIndex(event => event.type === 'automatic_hits_damage');
@@ -177,14 +222,39 @@ for (const id of cases) {
     assert.ok(trigger >= 0 && damage > trigger);
     assert.equal(events[damage].stages.armourRolls.length, 5);
     assert.equal(events[damage].sideKey, 'player1');
-    assert.ok(destroyed ? moved === -1 && hits === -1 : moved > damage && hits > moved);
+    if (replan) {
+      const replanEvent = events.findIndex(event => event.type === 'fire_wall_movement_replan_required');
+      assert.ok(replanEvent > damage && hits > replanEvent);
+      assert.deepEqual(events[damage].casualtyModelIds, [leader.id]);
+      const signedReplan = journal.find(row => unwrap(row.action, action => action.fireWallFightContinuation));
+      const { parameters } = unwrap(signedReplan.action, action => action.fireWallFightContinuation).fireWallFightContinuation;
+      boundaryRevision ??= journal.find(row => row.events.includes(events[trigger])).postStateRevision;
+      replanRevision ??= signedReplan.postStateRevision;
+      assert.equal(signedReplan.postStateRevision, replanRevision);
+      assert.equal(signedReplan.applyingSeatKey, 'player2');
+      assert.ok(signedReplan.refereeSignature);
+      assert.equal(parameters.closeRanksMode, 'move');
+      assert.equal(parameters.leadingModelId, follower.id);
+      assert.deepEqual(parameters.placements, []);
+      replacement ??= parameters.path[0];
+      assert.deepEqual(parameters.path, [replacement]);
+      const final = actor(head.envelope.state);
+      const model = final.models.find(row => row.id === follower.id);
+      assert.equal(final.lastLeadingModelId, follower.id);
+      assert.deepEqual([model.xInches, model.yInches], [replacement.xMilliInches / 1000, replacement.yMilliInches / 1000]);
+      assert.equal(head.envelope.state.pendingOfficialFireWallMovement, undefined);
+      assert.equal(events.filter(event => event.type === 'fire_wall_triggered_before_movement').length, 1);
+      assert.equal(events.filter(event => event.type === 'automatic_hits_damage').length, 1);
+    } else assert.ok(destroyed ? moved === -1 && hits === -1 : moved > damage && hits > moved);
     assert.equal(events.filter(event => event.type === 'close_combat_attack').length, destroyed ? 0 : 1);
     assert.equal(journal[boundaryRevision - 1].action.chance, undefined);
     const replay = cold.engine.replay({ initialEnvelope: bundle.initialEnvelope, journal });
     assert.equal(replay.ok, true);
     assert.deepEqual(replay.envelope, head.envelope);
     const proof = { id, roomId, directoryRef: path.relative(root, directory), boundaryRevision,
-      ...(movementRevision ? { movementRevision, endPoint } : {}), tokenId: wall.tokenId,
+      ...(movementRevision ? { movementRevision, endPoint } : {}), tokenId: events[trigger].tokenId,
+      ...(replan ? { replanRevision, originalLeaderId: leader.id, replacementLeaderId: follower.id,
+        replacementPosition: replacement } : {}),
       signedActions: journal.length, actualDamage: events[damage].stages.totalDamage,
       destroyedBeforeMovement: destroyed, actualFightResolved: !destroyed, coldReplay: true, stateHash: head.envelope.stateHash };
     results.push(proof);
