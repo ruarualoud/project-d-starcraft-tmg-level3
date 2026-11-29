@@ -47,32 +47,21 @@
       ]
     },
     "latestEngineeringOpeningEvidence": {
-      "abilityScope": "scoped_native_abilities_v14",
-      "lifecycleCompilerVersionInStandard": "2.27.0",
+      "abilityScope": "scoped_native_abilities_v15",
       "signedActionsByScale": {
         "Skirmish": 6,
         "Standard": 6
       },
       "activeDefinitionCountByScale": {
-        "Skirmish": 45,
-        "Standard": 76
+        "Skirmish": 48,
+        "Standard": 61
       },
-      "standardAdditionalDefinitionIds": [
-        "unit:scarab/nimble-any-phase@1",
-        "unit:solarite_scarab/nimble-any-phase@1",
-        "unit:phasing_scarab/nimble-any-phase@1",
-        "unit:reaver/microfactory-movement-phase@1",
-        "unit:reaver/shuttle-movement-phase@1",
-        "unit:reaver/siege-triangulation-assault-phase@1",
-        "unit:reaver/crawl-over-combat-phase@1"
-      ],
-      "standardTurretPlacementRevision": 6,
       "newGameAtoms": 0,
       "sourceHeldDefinitions": 39,
       "fullMatchAdmission": false,
       "evidenceRefs": [
-        "docs/development/wave4/evidence/pvp-engineering-web-reaver-skirmish.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-reaver-standard.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-standard.public.json"
       ]
     }
   },

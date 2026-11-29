@@ -312,7 +312,9 @@
         "docs/development/wave4/evidence/pvp-engineering-web-reaver-shuttle-landing.public.json",
         "docs/development/wave4/evidence/pvp-tal-darim-release-selection-web.public.json",
         "docs/development/wave4/evidence/pvp-engineering-tal-darim-openings.public.json",
-        "docs/development/wave4/evidence/pvp-tal-darim-pylon-release-selection-web.public.json"
+        "docs/development/wave4/evidence/pvp-tal-darim-pylon-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-standard.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -566,7 +568,23 @@
           "evidenceRef": "docs/development/wave4/evidence/pvp-tal-darim-pylon-release-selection-web.public.json",
           "combatInSameRoomVerified": false,
           "newGameAtoms": 0
-        }
+        },
+        "webOpeningResults": [
+          {
+            "scale": "Skirmish",
+            "roomId": "product-wave4-pvp-cbf8f48a-2508-4e25-a1f3-3d97deeb0b79",
+            "signedActions": 6,
+            "activeDefinitionCount": 48,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-skirmish.public.json"
+          },
+          {
+            "scale": "Standard",
+            "roomId": "product-wave4-pvp-e0eb7b17-7cdb-4ec1-8684-6b2574e6ad01",
+            "signedActions": 6,
+            "activeDefinitionCount": 61,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-standard.public.json"
+          }
+        ]
       }
     },
     {
@@ -839,5 +857,5 @@
     "续验 v12、v13 和 v14 的两规模原签房、复合能力实战及终局冷重放。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T12:33:49.552Z"
+  "updatedAt": "2026-11-29T12:41:35.993Z"
 }

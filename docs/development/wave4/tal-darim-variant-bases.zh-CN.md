@@ -45,3 +45,5 @@ v15 工程房从实际军表读取 Slayer、Tal’darim 势力、Warp Prism 和 
 v16 在实际 Tal’darim 军表上追加 Overwatch、Overcharged Pylon 和 Warp Conduit 三个来源 ID。Pylon 与感染炮塔共享原生结束激活反应，授权各自的 Overcharged Pylon 和 Firefly Missiles。Warp Conduit 使用已验的原生底座周界入场和激活收尾。新增完整原子 0。
 
 2000 分 Tal’darim 对 Stukov 在同一个 Web 房绑定两套反应来源和各自武器，并保留 Warp Conduit 来源。服务以 v15 为默认重新启动，两席都恢复到固定 v16 的同一初始状态。该轮验证到建房、版本和恢复。两项 Pylon 能力在此房间的实际执行继续验收。[同房发布选择回执](evidence/pvp-tal-darim-pylon-release-selection-web.public.json)
+
+同一 v15 的 500／2000 分 Web 原房各完成六签，桌面与 390 px 席位均独立提交、恢复并校验开局重放。两局实签部署双模型 Slayer，分别对 Firebat 和 Stukov。500 分房另实签设置 Fire Wall，2000 分房另实签设置受首轮锁约束的感染炮塔。两房从各自开局继续。[500 分 Web 开局](evidence/pvp-engineering-web-tal-darim-skirmish.public.json) · [2000 分 Web 开局](evidence/pvp-engineering-web-tal-darim-standard.public.json)
