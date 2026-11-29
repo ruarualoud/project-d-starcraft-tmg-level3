@@ -385,6 +385,13 @@
             "placeControlSignedReceipts": 3,
             "evidenceRef": "docs/development/wave4/evidence/reaver-extra-move-place-boundary.public.json"
           },
+          "standardPostCocoonCasualtyBoundary": {
+            "prefixRevision": 110,
+            "morphedModelExcludedFromCasualties": true,
+            "ordinaryCasualtiesRecordedSeparately": true,
+            "newGameAtoms": 0,
+            "evidenceRef": "docs/development/wave4/evidence/cocoon-scarab-casualty-boundary.public.json"
+          },
           "skirmishWebEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-release-selection-web.public.json",
           "standardCompositionEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-composition-standard.public.json",
           "standardWebEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-full-budget-standard-release-selection-web.public.json",

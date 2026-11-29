@@ -1,0 +1,21 @@
+{
+  "schema": "starcraft_tmg_wave4_cocoon_scarab_casualty_boundary_v1",
+  "status": "passed_read_only_from_signed_web_state",
+  "directoryRef": "build/wave4-web/cocoon-v21-standard-w2beBA",
+  "roomId": "product-wave4-pvp-41316d46-caef-41d3-b68b-dee55bf1adcc",
+  "revision": 110,
+  "stateHash": "23cd8aa71faffbeb79233e7532f560b9ea4de316cd19d9638be84db3491f1d2a",
+  "oldRejection": "MULTI_MODEL_CASUALTY_TARGET_LEDGER_INVALID",
+  "targetPieceId": "player2-unit-1",
+  "morphedModelId": "player2-unit-1-model-2",
+  "enemyKillCreditForMorph": 0,
+  "savedMeleePoolsResumed": true,
+  "scarabRemovedAfterSettlement": true,
+  "duplicateOrMissingMorphLedgerRejected": true,
+  "subsequentLegalCasualtyRecordedSeparately": true,
+  "unmorphedMultiModelCasualtyControlPassed": true,
+  "descriptorUnchanged": true,
+  "newSignedActions": 0,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false
+}

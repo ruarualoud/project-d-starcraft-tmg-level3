@@ -116,12 +116,21 @@ function targetLedger(piece, { reservePendingDeployment, generatedPendingPlaceme
     piece.destroyedModelIds,
     "MULTI_MODEL_CASUALTY_TARGET_LEDGER_INVALID",
   );
-  const derivedDestroyedModelIds = piece.models.filter((model) => (
+  const morphedModelIds = uniqueSortedStrings(
+    piece.morphedModelIds ?? [],
+    "MULTI_MODEL_CASUALTY_TARGET_LEDGER_INVALID",
+  );
+  const removedModels = piece.models.filter((model) => (
     model?.isOnField === false && model?.isDestroyed === true
-  )).map((model) => model.id).sort((left, right) => left.localeCompare(right));
+  ));
+  const derivedDestroyedModelIds = removedModels.filter(model => model.removalCause !== "morph")
+    .map(model => model.id).sort((left, right) => left.localeCompare(right));
+  const derivedMorphedModelIds = removedModels.filter(model => model.removalCause === "morph")
+    .map(model => model.id).sort((left, right) => left.localeCompare(right));
   if (activeModelIds.length !== Number(piece.currentModels)
-    || destroyedModelIds.length !== Number(piece.maxModels) - Number(piece.currentModels)
+    || destroyedModelIds.length + morphedModelIds.length !== Number(piece.maxModels) - Number(piece.currentModels)
     || !isDeepStrictEqual(destroyedModelIds, derivedDestroyedModelIds)
+    || !isDeepStrictEqual(morphedModelIds, derivedMorphedModelIds)
     || activeModelIds.some((modelId) => destroyedModelIds.includes(modelId))) {
     fail("MULTI_MODEL_CASUALTY_TARGET_LEDGER_INVALID");
   }
@@ -137,6 +146,7 @@ function targetLedger(piece, { reservePendingDeployment, generatedPendingPlaceme
     rosterModelIds,
     activeModelIds,
     destroyedModelIds,
+    ...(morphedModelIds.length ? { morphedModelIds } : {}),
   };
   return { ...body, targetLedgerHash: hashStarcraftTmgContract(body) };
 }

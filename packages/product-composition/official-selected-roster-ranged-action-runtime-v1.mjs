@@ -3617,7 +3617,7 @@ export function applyOfficialSelectedRosterResolvedDamageV1(state, target, targe
     model.damage = targetProfile.hitPoints;
     model.remainingWounds = 0;
   }
-  target.destroyedModelIds = target.models.filter((model) => model.isDestroyed === true)
+  target.destroyedModelIds = target.models.filter((model) => model.isDestroyed === true && model.removalCause !== "morph")
     .map((model) => model.id).sort();
   target.currentModels = casualty.remainingModelIds.length;
   target.currentSupply = exactCurrentSupply(
