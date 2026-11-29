@@ -3,9 +3,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
-import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
+import {createWave4PvpFullBudgetStandardRosters,createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
-import {wave4PvpEntryWitness,wave4PvpPylonEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
+import {readWave4FullStandardBudgetBySide,wave4PvpEntryWitness,wave4PvpPylonEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
   WAVE4_REAVER_ABILITY_SCOPE,WAVE4_RESERVE_AURA_ABILITY_SCOPE,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
   WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
@@ -49,6 +49,7 @@ const resumeOpening=process.argv.includes('--resume-opening');
 const reuseSiegeLineup=process.argv.includes('--reuse-siege-lineup');
 const fromOpening=process.argv.includes('--from-opening');
 const originalRooms=process.argv.includes('--original-rooms');
+const fullBudgetStandard=process.argv.includes('--full-budget-standard');
 const onlyScale=process.argv.find(arg=>arg.startsWith('--scale='))?.slice(8);
 const openingRoom=process.argv.find(arg=>arg.startsWith('--room='))?.slice(7);
 assert.ok([continueRound,manualOnly,continueMatch,combatCheckpoint,resumeOpening].filter(Boolean).length<=1);
@@ -75,8 +76,9 @@ const talDarimScope=hasWave4RosterAbilityScope(abilityScope);
 const pylonScope=hasWave4PylonAbilityScope(abilityScope);
 const reserveAuraScope=abilityScope===WAVE4_RESERVE_AURA_ABILITY_SCOPE;
 assert.ok(!reuseSiegeLineup||abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE);
+assert.ok(!fullBudgetStandard||reserveAuraScope&&onlyScale==='Standard');
 const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
-const evidenceBase='pvp-engineering-web'+(reserveAuraScope?'-tal-darim-reserve-aura':pylonScope?'-tal-darim-pylon':talDarimScope?'-tal-darim':reaverScope?'-reaver':fireWallScope?'-fire-wall':stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
+const evidenceBase='pvp-engineering-web'+(fullBudgetStandard?'-tal-darim-full-budget':reserveAuraScope?'-tal-darim-reserve-aura':pylonScope?'-tal-darim-pylon':talDarimScope?'-tal-darim':reaverScope?'-reaver':fireWallScope?'-fire-wall':stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
   :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?'-formation-terrain'
   :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?'-terrain'
   :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
@@ -84,7 +86,7 @@ const evidenceBase='pvp-engineering-web'+(reserveAuraScope?'-tal-darim-reserve-a
 const evidenceDirectory=path.join(root,'docs/development/wave4/evidence');
 const openingEvidence=path.join(evidenceDirectory,evidenceBase+'.public.json');
 const roundEvidence=path.join(evidenceDirectory,evidenceBase+'-round.public.json');
-const candidates=createWave4PvpRosterCandidates({firebatFlamerUpgrade:flamer,siegeTemplateDemo:siege,
+const candidates=fullBudgetStandard?createWave4PvpFullBudgetStandardRosters():createWave4PvpRosterCandidates({firebatFlamerUpgrade:flamer,siegeTemplateDemo:siege,
   stukovCombatDemo:stukovScope,fireWallDemo:fireWallScope,reaverDemo:reaverScope,talDarimStandard:talDarimScope});
 const domainButton=(page,domain)=>page.getByTestId('native-domain-'+domain.domainId);
 
@@ -581,6 +583,16 @@ function firebatMatchIntent(state,domains) {
   }
   return null;
 }
+function fullBudgetSiegeReserveIntent(state,domains,enemy){
+  if(state.phase!=='movement')return null;
+  const tank=state.pieces.find(piece=>piece.officialUnitRecordKey==='army_units:siege_tank'
+    &&piece.isInReserves&&piece.sideKey===state.activeSideKey);
+  const domain=domains.find(row=>row.actionType==='deploy'&&row.pieceId===tank?.id);
+  if(!domain)return null;
+  const witness=wave4PvpEntryWitness(domain,(raw,parameters)=>
+    instantiateOfficialSelectedRosterSpatialActionV1(state,raw,parameters),enemy?liveModels(enemy)[0]:null,{required:false});
+  return witness?{domain,parameters:witness.parameters}:null;
+}
 function siegeMatchIntent(state,domains){
   const tank=state.pieces.find(piece=>piece.officialUnitRecordKey==='army_units:siege_tank'
     &&piece.sideKey===state.activeSideKey&&onTable(piece));
@@ -659,7 +671,8 @@ async function advanceMatch(pages,prior){
   const seats={};
   for(const side of Object.keys(pages))seats[side]=await reenter(pages[side],stored[side],id);
   const sessionLeases=new Map();
-  for(let step=0;step<150;step++){
+  const actionLimit=fullBudgetStandard?600:150;
+  for(let step=0;step<actionLimit;step++){
     const head=await current(id),s=head.envelope.state;
     if(s.gameOver||s.terminal){
       const proof=await combatProgress(prior,head);
@@ -697,6 +710,7 @@ async function advanceMatch(pages,prior){
     const special=(hasWave4ReaverScope(abilityScope)?wave4ReaverMatchIntent(s,domains,enemy):null)
       ||(talDarimScope?specialUnitSetIntent(s,domains,OFFICIAL_PROXY_PYLON_DEFINITION_ID):null)
       ||(pylonScope?pylonEntryIntent(s,domains):null)
+      ||(fullBudgetStandard?fullBudgetSiegeReserveIntent(s,domains,enemy):null)
       ||(fireWallScope?fireWallPlacementIntent(s,domains):null)||(turretScope?turretMatchIntent(s,domains):null)
       ||(stukovScope?stukovMatchIntent(domains):null)||(siege?siegeMatchIntent(s,domains):null)
       ||(directedAbilities?wave4AbilityIntent(s,domains,enemy,{preferBasicScarab:reaverScope}):null)
@@ -873,7 +887,7 @@ async function combatProgress(prior,head){
     revision:head.stateRevision,stateHash:head.envelope.stateHash,round:s.round,phase:s.phase,scores:s.scores,
     terminal,signedActions:signed.length,actualAttacks:attacks,
     ...(directedAbilities?{abilities}:{}),...(flamer?{firebatActions,firebatSettlements}:{}),...(fireWallScope?{fireWallActions}:{}),
-    ...(siege?{siegeSettlements}:{}),fullMatchAdmission:false};
+    ...(siege?{siegeSettlements}:{}),...(fullBudgetStandard?{budgetBySide:readWave4FullStandardBudgetBySide(s)}:{}),fullMatchAdmission:false};
 }
 
 async function signedBrowserOpening(roomId,scale){
@@ -1058,7 +1072,10 @@ try{
           if(stukovScope){
             const definitions=Object.values(WAVE4_PVP_STUKOV_DEFINITIONS).flat();
             stukovNativeDefinitionsBound=definitions.filter(id=>bindings.sourceDefinitionIds.includes(id));
-            if(setup.scale==='Standard')assert.deepEqual(stukovNativeDefinitionsBound,definitions);
+            if(setup.scale==='Standard'){
+              const expected=fullBudgetStandard?definitions.filter(id=>id!=='unit:infested_marine/wild-mutation-combat-phase@1'):definitions;
+              assert.deepEqual(stukovNativeDefinitionsBound,expected);
+            }
             assert.ok(state.officialRepeatedActivationIdentityPolicy);
           }
           if(talDarimScope){
@@ -1122,6 +1139,7 @@ try{
         ...(talDarimNativeDefinitionsBound?{talDarimNativeDefinitionsBound}:{}),
         ...(fireWallScope?{fireWallRuntimeBound:true,...(fireWallPlacement?{fireWallPlacement}:{})}:{}),
         ...(setup.scale==='Standard'?{stukovImportedGoliathConversion:true}:{}),
+        ...(fullBudgetStandard?{budgetBySide:readWave4FullStandardBudgetBySide(final.envelope.state)}:{}),
         ...(omittedScreenshots.length?{screenshotsOmittedForDiskSpace:omittedScreenshots}:{}),
         mapReentryVerified:true,fullMatchAdmission:false});
       console.log(JSON.stringify(results.at(-1)));

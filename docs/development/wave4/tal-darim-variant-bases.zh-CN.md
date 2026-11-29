@@ -59,3 +59,5 @@ v17 标准原房签入 Slayer、Stukov 和工程炮塔。桌面与 390 px 手机
 按 v17 发布军表构建的专项原生房使用声明棋位。第一轮第 3／5 签分别设置 Pylon 和感染炮塔。第二轮第 27 签让预备 Zealot 经 Pylon 周界进场并立即结束激活。Goliath 的 Run 触发 Pylon Overwatch，第 34 签结算 Overcharged Pylon，3 个攻击骰、0 点伤害，当签收尾。感染炮塔的 Firefly 继续拒绝地面 Slayer。34 签独立只读冷重放与原终态一致。[同房结算回执](evidence/pvp-pylon-native-v17.public.json)
 
 满额标准场使用 Tal’darim 对 Stukov，各 10 个单位。原生建军审核记录双方各花 2000 矿、剩余 0，气体分别为 185／200。旧文本解析把 Spawning Pool (Six Pool) 误认成普通 Spawning Pool，导致 Stukov 席 Core 不足。修复后按行末费用括号截取卡名，重建 Web 包后核对两席导入的卡与升级。Tal’darim 军表导出回读，错版导入被拒。服务重启并恢复 v16 默认时，双方仍从同一个 v17 满额原房恢复。[满额建房回执](evidence/pvp-tal-darim-full-budget-release-selection-web.public.json)
+
+满额原房完成六个开局签名。桌面 Tal’darim 部署双模型 Slayer，390 px 的 Stukov 席部署 Stukov 并设置工程炮塔。双方重进并与原生重放对上第 6 签的哈希。军表矿物和气体审核与零签发布回执一致。[满额原房开局](evidence/pvp-engineering-web-tal-darim-full-budget-standard.public.json)

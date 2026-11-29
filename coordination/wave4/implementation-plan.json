@@ -326,7 +326,8 @@
         "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-pylon-standard.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-standard.public.json",
         "docs/development/wave4/evidence/pvp-pylon-native-v17.public.json",
-        "docs/development/wave4/evidence/pvp-tal-darim-full-budget-release-selection-web.public.json"
+        "docs/development/wave4/evidence/pvp-tal-darim-full-budget-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-standard.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -639,6 +640,25 @@
             },
             "roomColdRecoveryBothSeats": true,
             "evidenceRef": "docs/development/wave4/evidence/pvp-tal-darim-full-budget-release-selection-web.public.json"
+          },
+          "standardFullBudgetOpening": {
+            "roomId": "product-wave4-pvp-af199289-9821-43d2-857c-444bad57f0bd",
+            "revision": 6,
+            "stateHash": "27649771e8c14b96d2fc4513ba69e3cb0e13e44cae20fe32ab61a2851b13517c",
+            "budgetBySide": {
+              "player1": {
+                "mineralSpent": 2000,
+                "mineralUnspent": 0,
+                "vespeneSpent": 185
+              },
+              "player2": {
+                "mineralSpent": 2000,
+                "mineralUnspent": 0,
+                "vespeneSpent": 200
+              }
+            },
+            "bothSeatsReplayVerified": true,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-standard.public.json"
           }
         }
       }
