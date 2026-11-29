@@ -63,6 +63,7 @@ const fireWallSetSource=fireWallRespawnSource||sourceResult.schema==='starcraft_
 const fireWallSpecialSetSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_special_set_v1';
 const fireWallMorphSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_morph_v1';
 const fireWallRoachlingSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_roachling_v1';
+const phasePrismSource=sourceResult.schema==='starcraft_tmg_wave4_phase_prism_fire_wall_v1';
 const fireWallGeneratedSetSource=fireWallSpecialSetSource||fireWallMorphSource||fireWallRoachlingSource
   ||sourceResult.schema==='starcraft_tmg_wave4_fire_wall_summon_v1';
 const fireWallWitness=fireWallPlacementSource||fireWallMovementSource||fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallGeneratedSetSource||fireWallOverlapSource;
@@ -71,7 +72,7 @@ const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
 const directedWitness=slayerSeekSource||slayerPlacementSource||scarabDetonationSource;
 const baseInputs=fireWallMorphSource||fireWallRoachlingSource?await loadWave4FirebatInputs(root)
-  :fireWallChargeReplanSource||slayerSeekSource&&sourceResult.premadeRamp===true||scarabInfestedDetonationSource
+  :phasePrismSource||fireWallChargeReplanSource||slayerSeekSource&&sourceResult.premadeRamp===true||scarabInfestedDetonationSource
   ?await compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true})
   :fireWallGeneratedSetSource?await loadWave4FireWallSummonInputs(root,{spawnVariants:sourceResult.spawnVariants===true}):fireWallWitness||firebatAttackSource?await loadWave4FirebatInputs(root,fireWallCloseRanksDisplacement?FIREBAT_CREEP_COMPILATION:undefined)
   :reaverSource||talDarimGeometrySource||directedWitness?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,
@@ -87,6 +88,12 @@ const specs=specsPath?await read(path.resolve(specsPath)):firebatMeleeSource
   ?[{id:'firebat-flamer-melee',flow:'firebat-flamer-melee',initial:true,phoneSide:'player1'}]
   :firebatFlamerSource
   ?[{id:'firebat-flamer',flow:'firebat-flamer',initial:true,phoneSide:'player1'}]
+  :phasePrismSource
+  ?sourceResult.results.map(proof=>({
+    id:'phase-prism-'+(proof.wounded?'wall-wounded':proof.id),sourceCaseId:proof.id,definitionId:sourceResult.definitionId,
+    flow:'phase-prism',phoneSide:'player2',minimumSourceRevision:proof.prismRevision-1,
+    phasePrism:{actorId:proof.actorId,targetPieceId:proof.targetPieceId,withWall:proof.withWall,wounded:Boolean(proof.wounded)},
+  }))
   :fireWallRoachlingSource
   ?sourceResult.results.filter(row=>row.replanRevision).map(proof=>({
     id:'fire-wall-roachling',sourceCaseId:proof.id,definitionId:sourceResult.definitionId,placementDefinitionId:sourceResult.definitionId,
@@ -233,6 +240,16 @@ for(const spec of specs) {
       sourceParameters=actions.find(action=>action.definitionId===spec.definitionId)?.unitLifecyclePlan?.canonicalParameters;
       sourceStandardMoveParameters=actions.find(action=>action.actionType==='move'&&action.pieceId===proof.childId)?.parameters;
       assert.ok(sourceParameters?.placementPlan&&(proof.declined||sourceStandardMoveParameters?.path),'REAVER_SIGNED_SUMMON_INTENT_REQUIRED');
+    }else if(phasePrismSource){
+      const receipt=journal[proof.prismRevision-1];
+      let action=receipt.action;
+      while(action&&!action.unitLifecyclePlan)action=action.sourceAction;
+      assert.equal(action?.definitionId,spec.definitionId);
+      assert.equal(receipt.applyingSeatKey,spec.phoneSide);
+      assert.ok(receipt.refereeSignature);
+      sourceParameters=action.unitLifecyclePlan.canonicalParameters;
+      assert.equal(sourceParameters.activeUnitId,proof.actorId);
+      assert.equal(sourceParameters.targetUnitId,proof.targetPieceId);
     }else if(fireWallChargeSource){
       const receipt=journal[proof.boundaryRevision-1];
       assert.ok(receipt.events.some(event=>event.type==='fire_wall_triggered_before_movement'&&event.chargeResolutionPlanHash));
@@ -488,7 +505,7 @@ for(const spec of specs) {
     ...(scarabDirectAttackSource ? {sourceParameters,scarabAttackName} : {}),
     ...(scarabTriggerParameters ? {scarabTriggerParameters} : {}),
     ...(slayerPlacementSource||firebatAttackSource ? {sourceParameters} : {}),
-    ...(fireWallWitness ? {sourceParameters} : {}),
+    ...(fireWallWitness||phasePrismSource ? {sourceParameters} : {}),
     ...(sourceRespawnReplanParameters?{sourceRespawnReplanParameters}:{}),
     ...(fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallGeneratedSetSource||fireWallOverlapSource ? {fireWallMovingUnitId} : {}),
     ...(fireWallCloseRanksSource ? {fireWallFightParameters,fireWallFightProfileKey} : {}),
@@ -508,7 +525,7 @@ for(const spec of specs) {
 }
 const reply=(response,status=200)=>({status,headers:{'content-type':'application/json'},response});
 const server=await createRosterWorkspaceServerV1({root,webRoot,
-  dataDirectory:directory,lazyWorkspace:true,liveEnabled:false,port:directedWitness||fireWallWitness||firebatAttackSource?0:5484,
+  dataDirectory:directory,lazyWorkspace:true,liveEnabled:false,port:directedWitness||fireWallWitness||firebatAttackSource||phasePrismSource?0:5484,
   productHandler:async request=>{
     const roomId=request.pathname.match(/\/rooms\/([^/]+)/)?.[1];
     const item=rooms.get(roomId);

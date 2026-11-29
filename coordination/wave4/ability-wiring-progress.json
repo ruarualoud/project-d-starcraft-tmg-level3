@@ -443,7 +443,10 @@
       ],
       "newGameAtoms": 0,
       "fullBudgetStandardReleaseSelectionEvidenceRef": "docs/development/wave4/evidence/pvp-phase-prism-full-budget-standard-release-selection-web.public.json",
+      "standardOpeningEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-phase-prism-full-budget-standard.public.json",
       "nativeEvidenceRef": "docs/development/wave4/evidence/phase-prism-fire-wall-native.public.json",
+      "webEvidenceRef": "docs/development/wave4/evidence/phase-prism-fire-wall-web.public.json",
+      "coldWebEvidenceRef": "docs/development/wave4/evidence/phase-prism-fire-wall-cold.public.json",
       "fullMatchAdmission": false
     },
     "latestEngineeringMediaEvidence": {
@@ -6264,10 +6267,13 @@
         "docs/development/wave4/evidence/fire-wall-charge-terran-replan-web.public.json",
         "docs/development/wave4/evidence/fire-wall-morph-last-source-native.public.json",
         "docs/development/wave4/evidence/fire-wall-morph-last-source-web.public.json",
+        "docs/development/wave4/evidence/phase-prism-fire-wall-native.public.json",
+        "docs/development/wave4/evidence/phase-prism-fire-wall-web.public.json",
+        "docs/development/wave4/evidence/phase-prism-fire-wall-cold.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-slayer-elevated-fire-wall-replan-skirmish.public.json"
       ],
       "remaining": [
-        "wave4_fire_wall_phase_prism_browser_action_and_round_end_token_leader_set_hosts_still_pending"
+        "round_end_token_leader_set_hosts_still_pending"
       ],
       "allConsumersVerified": false,
       "fullAtomAdmission": false,

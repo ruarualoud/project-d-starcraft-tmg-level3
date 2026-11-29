@@ -1,0 +1,232 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/phase-prism-web-uUMrB4",
+  "results": [
+    {
+      "kind": "phase-prism-clear",
+      "definitionId": "unit:artanis/phase-prism-movement-phase@1",
+      "sourceRoomId": "wave4-phase-prism-phase-prism-9YAcyw-clear",
+      "sourceStateHash": "05ac7b2ea97d9a5b516987e3fdbace31bbca370a5c44612b0c745418badc7332",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "unit:artanis/phase-prism-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "9d8f477ce69d203e385db7a7c882cbca59fc9886a397fc480dc3d676665e10f9"
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "placementDefinitionId": "unit:artanis/phase-prism-movement-phase@1",
+      "producerFormChecks": [
+        {
+          "kind": "phase-prism-clear",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "placementPlan",
+            "targetUnitId",
+            "targetContactModelId"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "withWall": false,
+      "destroyedBeforePlacement": false,
+      "phasePrismSettlementOrderVerified": true
+    },
+    {
+      "kind": "phase-prism-wall-survived",
+      "definitionId": "unit:artanis/phase-prism-movement-phase@1",
+      "sourceRoomId": "wave4-phase-prism-phase-prism-9YAcyw-wall-survived",
+      "sourceStateHash": "f70c1310c749fd90f793765f0f7c1b568384dd35fb6ee68f1504a14cba590a7a",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "unit:artanis/phase-prism-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "6098bee83c4ddf7b2454dfac4e60946f4250320795fc29813ded2f7a8cf9bc53"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "ff5c0bc47234f587e3da6903605e6dfcee8c1c457e2de25b9fafb2c8b986e8f8"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "95c017b946e98b5457affb54eb2a4250cad981d00e747deaf9a866d32f192616"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "placementDefinitionId": "unit:artanis/phase-prism-movement-phase@1",
+      "producerFormChecks": [
+        {
+          "kind": "phase-prism-wall-survived",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "placementPlan",
+            "targetUnitId",
+            "targetContactModelId"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "withWall": true,
+      "destroyedBeforePlacement": false,
+      "phasePrismSettlementOrderVerified": true
+    },
+    {
+      "kind": "phase-prism-wall-wounded",
+      "definitionId": "unit:artanis/phase-prism-movement-phase@1",
+      "sourceRoomId": "wave4-phase-prism-phase-prism-9YAcyw-wall-destroyed",
+      "sourceStateHash": "e80665fa87abbcb83420c8386d75901e7c99ad61d75addcc82f650e027bdc1c4",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "unit:artanis/phase-prism-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "725526103b6e29392be0699b3f48c792590ca709e9594f35e5737ed6585d2b12"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "049a8b9af3110146abfafc58be3976c36d063ad8f47dc4fd555ef43f35e372d3"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "8a266594b9a74f86a1dcffcb53cf1aaccd0ffe4fecb46eef3d6885e18b6352fb"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "placementDefinitionId": "unit:artanis/phase-prism-movement-phase@1",
+      "producerFormChecks": [
+        {
+          "kind": "phase-prism-wall-wounded",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "placementPlan",
+            "targetUnitId",
+            "targetContactModelId"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "withWall": true,
+      "destroyedBeforePlacement": true,
+      "phasePrismSettlementOrderVerified": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "phase-prism-clear",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "placementPlan",
+        "targetUnitId",
+        "targetContactModelId"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "phase-prism-wall-survived",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "placementPlan",
+        "targetUnitId",
+        "targetContactModelId"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "phase-prism-wall-wounded",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "placementPlan",
+        "targetUnitId",
+        "targetContactModelId"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 7,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

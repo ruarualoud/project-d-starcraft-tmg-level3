@@ -36,7 +36,7 @@ const firebatDeclarationType=item=>item.flow==='firebat-flamer-melee'?'firebat_f
 const scopedWitnessRooms=service.rooms.length>0&&service.rooms.every(item=>
   isFireWallMotion(item)||isFireWallCloseRanks(item)||isFireWallSet(item)
   ||['slayer-seek','slayer-placement','scarab-proximity','scarab-explosive-charge','scarab-infested-detonation',
-    'firebat-flamer','firebat-flamer-melee','fire-wall-placement','fire-wall-movement','fire-wall-charge'].includes(item.flow));
+    'firebat-flamer','firebat-flamer-melee','fire-wall-placement','fire-wall-movement','fire-wall-charge','phase-prism'].includes(item.flow));
 if(scopedWitnessRooms)assert.match(service.origin,/^http:\/\/127\.0\.0\.1:\d+$/u);
 else assert.equal(service.origin,'http://127.0.0.1:5484');
 assert.equal(service.liveEnabled,false);
@@ -148,7 +148,7 @@ async function operate(page,item,choice,parameterized) {
       producerFormChecks.push({kind:item.kind,actionType:choice.actionType,viewportWidth:page.viewportSize().width,...size,...fields,nativeIntentOnly:true});
     }
     if(isScarabDetonationFight(item,choice)||isFireWallSet(item)&&isFireWallMovementProposal(item,choice)
-      ||['added-card','added-status-reaction','terran-charge','reaver-siege','tal-darim-variant','slayer-seek','slayer-placement','fire-wall-placement'].includes(item.flow)&&choice.definitionId===item.definitionId){
+      ||['added-card','added-status-reaction','terran-charge','reaver-siege','tal-darim-variant','slayer-seek','slayer-placement','fire-wall-placement','phase-prism'].includes(item.flow)&&choice.definitionId===item.definitionId){
       const options=item.flow==='slayer-placement'?{optionalFields:['bloodshardTargetUnitId']}:{},
         freshPlacement=!item.respawnSet&&!item.onTableSetReplan&&!isFireWallRoachling(item)&&choice.constraints?.placementCostCommitted
           ?item.sourceParameters.placements.filter(row=>(choice.parameterSchema.placements.exactModelIds??choice.parameterSchema.placements.modelIds).includes(row.modelId)):null,
@@ -360,7 +360,7 @@ try {
             assert.ok(receipts.every(receipt=>receipt.applyingSeatKey==='player2'&&receipt.confirmationProofHash&&receipt.refereeSignature));
             sourceState=bundle.initialEnvelope.state;
           }
-          if(item.fireWallCloseRanksReplan||item.fireWallCloseRanksDisplacement||item.fireWallChargeReplan)
+          if(item.fireWallCloseRanksReplan||item.fireWallCloseRanksDisplacement||item.fireWallChargeReplan||item.phasePrism)
             sourceState=bundle.initialEnvelope.state;
           trace.push(...receipts.map(r=>({actionType:r.action.actionType,definitionId:definitionOf(r.action)||null,sideKey:r.action.sideKey,
             stateRevision:r.postStateRevision,stateHash:r.postStateHash,restoredFromSignedJournal:true})));
@@ -605,6 +605,40 @@ try {
         assert.ok(events.some(event=>event.type==='fire_wall_set_resumed'&&event.originalSummonPlanHash));
         assert.ok(events.every(event=>!['ability_resource_paid','tactical_card_exhausted','automatic_hits_damage','special_ability_resolved'].includes(event.type)));
         assert.equal(state.pendingOfficialFireWallMovement,undefined);
+      }else if(item.phasePrism){
+        const {actorId,targetPieceId,withWall,wounded}=item.phasePrism;
+        const state=final.envelope.state,events=await signedEvents(item);
+        const actor=state.pieces.find(piece=>piece.id===actorId);
+        const target=state.pieces.find(piece=>piece.id===targetPieceId);
+        const trigger=events.findIndex(event=>event.type==='fire_wall_triggered_before_movement'&&event.phasePrismDefinitionId===item.definitionId);
+        const damage=events.findIndex(event=>event.type==='automatic_hits_damage'&&event.targetId===actorId);
+        const placement=events.findIndex(event=>event.type==='special_unit_deployed'&&event.pieceId===actorId);
+        const returned=events.findIndex(event=>event.type==='unit_returned_to_reserves'&&event.pieceId===targetPieceId);
+        const finished=events.filter(event=>event.type==='unit_activation_finished'&&event.pieceId===actorId&&event.reason==='phase_prism');
+        const originalActor=sourceState.pieces.find(piece=>piece.id===actorId);
+        const [originalModel]=originalActor.models;
+        if(wounded)assert.equal(originalModel.remainingWounds,1);
+        assert.equal(finished.length,1);
+        if(withWall)assert.ok(trigger>=0&&damage>trigger);
+        else assert.deepEqual([trigger,damage],[-1,-1]);
+        const damageTotal=damage===-1?0:events[damage].stages.totalDamage;
+        if(damageTotal>=originalModel.remainingWounds){
+          assert.deepEqual([placement,returned],[-1,-1]);
+          const cancelled=events.findIndex(event=>event.type==='phase_prism_cancelled_before_placement'&&event.pieceId===actorId);
+          assert.ok(cancelled>damage&&events.indexOf(finished[0])>cancelled);
+          assert.ok(actor.isDestroyed&&!actor.isOnField&&target.isOnField&&!target.isInReserves);
+        }else{
+          assert.ok(placement>damage&&returned>placement&&events.indexOf(finished[0])>returned);
+          assert.ok(actor.isOnField&&!actor.isInReserves&&target.isInReserves&&!target.isOnField);
+          const [placed]=actor.models;
+          const [position]=item.sourceParameters.placementPlan.placements;
+          assert.deepEqual([placed.xInches,placed.yInches],[position.xMilliInches/1000,position.yMilliInches/1000]);
+          assert.equal(placed.remainingWounds,originalModel.remainingWounds-damageTotal);
+        }
+        assert.equal(state.activeSideKey,'player1');
+        assert.equal(state.pendingOfficialFireWallMovement,undefined);
+        assert.equal(state.unitLifecycleUseHistory.filter(row=>row.definitionId===item.definitionId).length,1);
+        assert.ok(producerFormChecks.some(row=>row.kind===item.kind&&row.viewportWidth===390));
       }else if(isFireWallMorph(item)){
         const state=final.envelope.state,events=await signedEvents(item);
         const child=state.pieces.find(piece=>piece.id===item.expectedChildId);
@@ -1348,6 +1382,11 @@ try {
           placementDefinitionId:item.placementDefinitionId,paidWith:item.specialSetPayment,paymentCount:1,
           damageBeforePlacement:true,offBoardDuringHits:true,parentActivationRetained:true,
           destroyedBeforeDeployment:final.envelope.state.pieces.find(piece=>piece.id===item.expectedChildId).isDestroyed}:{}),
+        ...(item.phasePrism?{placementDefinitionId:item.definitionId,
+          producerFormChecks:producerFormChecks.filter(row=>row.kind===item.kind),
+          withWall:item.phasePrism.withWall,
+          destroyedBeforePlacement:final.envelope.state.pieces.find(piece=>piece.id===item.phasePrism.actorId).isDestroyed===true,
+          phasePrismSettlementOrderVerified:true}:{}),
         ...(isFireWallMorph(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           placementDefinitionId:item.placementDefinitionId,damageBeforePlacementAndSourceRemoval:true,
           sourceModelId:item.sourceModelId,survivingSourceModels:item.lastMorphSource?0:2,newUnitActivationLocked:true,
