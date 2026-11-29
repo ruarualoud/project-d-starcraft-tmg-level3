@@ -13,7 +13,11 @@ import { bindOfficialReleaseRulesRuntimeV2 } from '../packages/source-data/offic
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = async name => JSON.parse(await fs.readFile(path.join(root, name), 'utf8'));
-const checkpoint = await read('docs/development/wave4/evidence/pvp-engineering-web-cocoon-full-budget-reaver-standard.public.json');
+const testV22 = process.argv.includes('--v22-standard');
+const checkpointName = testV22 ? 'pvp-engineering-web-roachling-full-budget-combat-standard.public.json'
+  : 'pvp-engineering-web-cocoon-full-budget-reaver-standard.public.json';
+const revision = testV22 ? 77 : 68;
+const checkpoint = await read('docs/development/wave4/evidence/' + checkpointName);
 const { roomId } = checkpoint.results[0];
 const room = path.join(checkpoint.directoryRef, 'rooms', roomId);
 const [scope, authority, descriptor, inputs] = await Promise.all([
@@ -36,7 +40,6 @@ const database = openWave3EngineeringRoomV1({ directory: path.join(root, room), 
 try {
   await database.restoreDependencies(roomId, authority);
   const { envelope, stateRevision } = await database.store.loadRoom(roomId);
-  const revision = 68;
   assert.ok(stateRevision >= revision);
   const replay = stateRevision === revision ? null : await database.store.loadReplayBundle(roomId);
   const journal = replay ? replay.privateJournal.filter(row => row.payload.type === 'accepted_transition')

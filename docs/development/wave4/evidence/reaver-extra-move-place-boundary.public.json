@@ -20,6 +20,19 @@
     "placeOpenedHeal": true,
     "newSignedActions": 0
   },
+  "v22Standard": {
+    "roomId": "product-wave4-pvp-f4b90cde-ae86-4960-b6e6-de89192967bc",
+    "directoryRef": "build/wave4-web/roachling-v22-standard-OKejEv",
+    "revision": 77,
+    "prefixStateHash": "0fa12237e1a07f4608242e95306af33d2d5f36049c01b4eeeb99e1714a693f95",
+    "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
+    "parentPieceId": "player1-unit-1",
+    "childPieceId": "summoned:3:solarite_scarab",
+    "oldServiceRejection": "POST_PLACE_NATIVE_SOURCE_REQUIRED",
+    "descriptorUnchanged": true,
+    "openedAfterPlace": false,
+    "newSignedActions": 0
+  },
   "newGameAtoms": 0,
   "fullMatchAdmission": false,
   "webSignedSuccessor": {
