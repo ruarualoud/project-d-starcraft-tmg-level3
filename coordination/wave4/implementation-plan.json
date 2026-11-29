@@ -310,6 +310,24 @@
           "webSourcePrefixReceipts": 8
         }
       },
+      "engineeringFireWallMorph": {
+        "definitionId": "card:cocoon/ravager-morph-any@1",
+        "runtimeVersion": "3.280.0",
+        "existingConsumers": ["unit_lifecycle", "fire_wall_movement", "automatic_hits", "multi_model_casualties"],
+        "newGameAtoms": 0,
+        "nativeRooms": 2,
+        "nativeSignedActions": 12,
+        "nativeColdReplay": true,
+        "webSourcePrefixReceipts": 4,
+        "webSignedActions": 3,
+        "bothWebSeatsReplayVerified": true,
+        "newSignedActionsOnWebReentry": 0,
+        "sourceHeldDefinitions": 39,
+        "fullMatchAdmission": false,
+        "nativeEvidenceRef": "docs/development/wave4/evidence/fire-wall-morph-native.public.json",
+        "webEvidenceRef": "docs/development/wave4/evidence/fire-wall-morph-web.public.json",
+        "webReentryEvidenceRef": "docs/development/wave4/evidence/fire-wall-morph-web-reentry.public.json"
+      },
       "engineeringReaverSourceComposition": {
         "abilityScope": "scoped_native_abilities_v14",
         "lifecycleCompilerVersion": "2.27.0",
@@ -1449,7 +1467,7 @@
   },
   "next": [
     "继续 Seek Bloodshed 跨高程、更多障碍及连线约束的路线与队形证明。",
-    "继续火墙的多模型召唤、变形与桌面、部署及近战位移中的多模型伤亡重排。",
+    "继续火墙的多模型召唤及多模型伤亡重排，合并已验的 Cocoon 变形专项。",
     "继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。",
     "续验 v12、v13 和 v14 的两规模原签房、复合能力实战及终局冷重放。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"

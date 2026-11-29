@@ -169,6 +169,10 @@ Proxy Pylon、Hostile Incubation 和 Griffin Support 复用同一原生设置后
 
 两间 390 px Web 专项由 Nova 席实际提交落点和付款，新增 6 签并通过双席恢复与重放。新增完整原子 0。多模型召唤和变形入口仍待接线。[双席 Web 回执](evidence/fire-wall-holo-decoy-web.public.json)
 
+`card:cocoon/ravager-morph-any@1` 复用生命周期适配器固定原 Roach、待 SET 的 Ravager 和计划落点。火墙位移后继用 Ravager 底座测落点，由自动 HITS 与伤亡执行器先结算待落位单位。原 Roach 在此期间留在场上。结算后先 SET 受伤的 Ravager，再移除选中的 Roach 模型，保留同队两个模型。变形移除没有敌方击杀计分，新单位保留本轮激活锁。新增规则原子 0。
+
+两间原生工程房共 12 签，以火墙覆盖和无覆盖落点作对照。火墙房 Ravager 实际承受 4 点伤害，两房均独立冷重放。390 px 手机席从火墙房原第 4 签接手，确认变形和两个 HITS 后继，共 3 签，两席恢复和重放一致。只读重进复核三签的状态哈希，新增签名 0。该接线已在专项房验证，多模型召唤和合并至两规模候选房仍待验。[原生回执](evidence/fire-wall-morph-native.public.json) · [双席 Web 回执](evidence/fire-wall-morph-web.public.json) · [只读重进回执](evidence/fire-wall-morph-web-reentry.public.json)
+
 ## 远程与近战的逐模型模板覆盖
 
 原生工程查询 `firebat_flamer_coverage` 复用当前合法攻击的资格。在突击阶段，Supply 2 的 Fire it Up 从六个可攻击模型中选出两个，分别计算主目标及友军溅射，另外四个仍使用数值武器。在近战阶段，已购买 Need A Light? 的模型组从两个实际 Fight 贡献模型中选出一个，另一个仍使用数值武器。两个房均拒绝重复和外部模型，主目标按受影响模型计原始攻击骰和固定 Surge，溅射按单位建批且无 Surge 或射速修正。重载房间后查询回执一致，签名状态保持原修订。

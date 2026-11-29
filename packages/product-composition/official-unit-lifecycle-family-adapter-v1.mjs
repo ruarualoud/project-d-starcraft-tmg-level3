@@ -2038,6 +2038,26 @@ function deploySpecialUnit(state, route, action, piece, events) {
       disabledThroughRound: lock.spawnRound, exceptAbilityName: lock.policy.exceptAbilityName, trainingTruth: false });
   }
 }
+function applyMorph(state, actor, route, resolution, events, pendingPiece) {
+  const patch = resolution.mutation.sourcePiecePatch;
+  if (hashStarcraftTmgContract(actor) !== patch.expectedBeforePieceHash) fail("MORPH_SOURCE_PRECONDITION_DRIFT");
+  const piece = clone(resolution.mutation.createdPiece);
+  if (pendingPiece) {
+    const { xInches, yInches, elevation, supportTerrainIds, adjacentAccessPointIds, baseRotationDegrees } = piece.models[0];
+    Object.assign(pendingPiece.models[0], { xInches, yInches, elevation, supportTerrainIds,
+      adjacentAccessPointIds, baseRotationDegrees, isOnField: true });
+    Object.assign(pendingPiece, { isOnField: true, isMorphed: true, isSummoned: false, includedInFinalScore: true,
+      deploymentStatus: piece.deploymentStatus, morphSourcePieceId: piece.morphSourcePieceId,
+      morphSourceModelId: piece.morphSourceModelId, officialMorphActivationLock: piece.officialMorphActivationLock,
+      activatedPhases: piece.activatedPhases, coherencyStatus: piece.coherencyStatus });
+  } else state.pieces.push(piece);
+  Object.assign(actor, clone(patch.set));
+  events.push({ type: "model_morphed", sideKey: actor.sideKey, pieceId: actor.id,
+    sourceDefinitionId: route.definitionId, sourceModelId: resolution.removedModelId, createdPieceId: piece.id,
+    createdRecordKey: piece.officialUnitRecordKey, sourceSupplyBefore: resolution.sourceSupplyBefore,
+    sourceSupplyAfter: resolution.sourceSupplyAfter, createdSupply: resolution.createdSupply,
+    enemyKillCredit: 0, sourceRemovalCause: "morph", resolutionHash: resolution.resultHash, trainingTruth: false });
+}
 function applyPrimary(state, route, action, events) {
   const plan = action.unitLifecyclePlan;
   const parameters = plan.canonicalParameters;
@@ -2063,17 +2083,7 @@ function applyPrimary(state, route, action, events) {
     placed.summonedInRound = Number(state.round); placed.summonedInPhase = state.phase;
     placed.activatedPhases[state.phase] = true;
   } else if (route.effectKind === "morph_model") {
-    const resolution = parameters.morphResolution;
-    const patch = resolution.mutation.sourcePiecePatch;
-    if (hashStarcraftTmgContract(actor) !== patch.expectedBeforePieceHash) fail("MORPH_SOURCE_PRECONDITION_DRIFT");
-    Object.assign(actor, clone(patch.set));
-    const piece = clone(resolution.mutation.createdPiece);
-    state.pieces.push(piece);
-    events.push({ type: "model_morphed", sideKey: actor.sideKey, pieceId: actor.id,
-      sourceDefinitionId: route.definitionId, sourceModelId: resolution.removedModelId, createdPieceId: piece.id,
-      createdRecordKey: piece.officialUnitRecordKey, sourceSupplyBefore: resolution.sourceSupplyBefore,
-      sourceSupplyAfter: resolution.sourceSupplyAfter, createdSupply: resolution.createdSupply,
-      enemyKillCredit: 0, sourceRemovalCause: "morph", resolutionHash: resolution.resultHash, trainingTruth: false });
+    applyMorph(state, actor, route, parameters.morphResolution, events);
   } else if (route.effectKind === "respawn_models") {
     events.push(parameters.triggerEvent);
     applyRespawnPlacement(state, actor, route, parameters.respawnResolution, events);
@@ -2207,6 +2217,8 @@ function apply(bundle, stateInput, request = {}, deferredEffect) {
     events.push(action.unitLifecyclePlan.canonicalParameters.triggerEvent);
   } else if (deferredEffect === 'special_set') {
     state.pieces.push(singleModelSpecialSetSubject(bundle, state, action, route).piece);
+  } else if (deferredEffect === 'morph') {
+    state.pieces.push(deferredMorphSubject(bundle, state, action, route).piece);
   } else if (deferredEffect === 'respawn') {
     if (route?.effectKind !== 'respawn_models') fail('UNIT_LIFECYCLE_COMMITTED_RESPAWN_INVALID');
     events.push(action.unitLifecyclePlan.canonicalParameters.triggerEvent);
@@ -2274,16 +2286,71 @@ function singleModelSpecialSetSubject(bundle, state, action, route = bundle.rout
   }
   return { piece, geometry: { pathIgnoredForPlaceEffects: true, finalModelPositions: placementPlan.placements } };
 }
+function morphPendingPlacementBinding(action, route) {
+  const { sourceRouteHash, planHash, canonicalParameters } = action.unitLifecyclePlan;
+  const binding = { createdPieceId: canonicalParameters.createdPieceId, createdRecordKey: route.createdUnitRecordKey,
+    sideKey: action.sideKey, sourceRouteHash, planHash, morphResolutionHash: canonicalParameters.morphResolution.resultHash };
+  return { ...binding, bindingHash: hashStarcraftTmgContract(binding) };
+}
+function deferredMorphSubject(bundle, state, action, route = bundle.routes.find(row => row.definitionId === action.definitionId)) {
+  const plan = action.unitLifecyclePlan;
+  const { createdPieceId, morphResolution } = plan?.canonicalParameters ?? {};
+  const placed = morphResolution?.mutation.createdPiece;
+  if (route?.effectKind !== 'morph_model' || route.routeHash !== plan?.sourceRouteHash
+    || !createdPieceId || placed?.id !== createdPieceId || placed.models.length !== 1
+    || state.pieces.some(piece => piece.id === createdPieceId)) fail('UNIT_LIFECYCLE_COMMITTED_MORPH_INVALID');
+  const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey, createdPieceId);
+  piece.officialMorphPendingPlacementBinding = morphPendingPlacementBinding(action, route);
+  const [model] = placed.models;
+  return { piece, geometry: { pathIgnoredForPlaceEffects: true, finalModelPositions: [{
+    modelId: model.id, xMilliInches: Math.round(model.xInches * 1000), yMilliInches: Math.round(model.yInches * 1000),
+    elevation: model.elevation, supportTerrainIds: model.supportTerrainIds, rotationDegrees: model.baseRotationDegrees,
+  }] } };
+}
+function committedUse(state, action) {
+  const plan = action.unitLifecyclePlan;
+  return state.unitLifecycleUseHistory?.some(row => row.planHash === plan.planHash
+    && row.sourceInstanceId === plan.sourceInstanceId && row.definitionId === action.definitionId
+    && row.pieceId === action.pieceId && row.sideKey === action.sideKey && row.phase === state.phase
+    && row.round === Number(state.round));
+}
+function settleDeferredMorph(bundle, stateInput, action) {
+  const state = clone(stateInput);
+  const route = bundle.routes.find(row => row.definitionId === action.definitionId);
+  const plan = action.unitLifecyclePlan;
+  const { createdPieceId, morphResolution } = plan.canonicalParameters;
+  const piece = state.pieces.find(row => row.id === createdPieceId);
+  const actor = state.pieces.find(row => row.id === action.pieceId);
+  if (!committedUse(state, action) || route?.effectKind !== 'morph_model' || route.routeHash !== plan.sourceRouteHash
+    || piece?.officialUnitRecordKey !== route.createdUnitRecordKey || piece.sideKey !== action.sideKey || piece.isOnField
+    || piece.isInReserves || !activePiece(actor)
+    || !isDeepStrictEqual(piece.officialMorphPendingPlacementBinding, morphPendingPlacementBinding(action, route))) {
+    fail('UNIT_LIFECYCLE_COMMITTED_MORPH_INVALID');
+  }
+  delete piece.officialMorphPendingPlacementBinding;
+  const events = [];
+  if (piece.isDestroyed) {
+    events.push({ type: 'morph_unit_destroyed_before_placement', pieceId: piece.id,
+      sourceDefinitionId: route.definitionId, trainingTruth: false });
+  } else {
+    applyMorph(state, actor, route, morphResolution, events, piece);
+    if (!activePiece(actor)) {
+      actor.activatedPhases[state.phase] = true;
+      actor.officialAbilityEffects = (actor.officialAbilityEffects || []).filter(row => row.expiresAt !== 'activation_end');
+      if (state.selectedRosterActivationWindow?.pieceId === actor.id) delete state.selectedRosterActivationWindow;
+      alternateOfficialPhaseActivationV1(state, action.sideKey, state.phase);
+      events.push({ type: 'unit_activation_finished', sideKey: actor.sideKey, pieceId: actor.id, phase: state.phase,
+        reason: 'source_fully_morphed', trainingTruth: false });
+    }
+  }
+  return { ok: true, state, action, events };
+}
 function settleDeferredSpecialUnitSet(bundle, stateInput, action) {
   const state = clone(stateInput);
   const route = bundle.routes.find(row => row.definitionId === action.definitionId);
   const plan = action.unitLifecyclePlan;
   const piece = state.pieces.find(row => row.id === plan.canonicalParameters.createdPieceId);
-  const committed = state.unitLifecycleUseHistory?.some(row => row.planHash === plan.planHash
-    && row.sourceInstanceId === plan.sourceInstanceId && row.definitionId === action.definitionId
-    && row.pieceId === action.pieceId && row.sideKey === action.sideKey && row.phase === state.phase
-    && row.round === Number(state.round));
-  if (!committed || route?.effectKind !== 'set_special_unit' || route.routeHash !== plan.sourceRouteHash
+  if (!committedUse(state, action) || route?.effectKind !== 'set_special_unit' || route.routeHash !== plan.sourceRouteHash
     || piece?.officialUnitRecordKey !== route.createdUnitRecordKey || piece.sideKey !== action.sideKey
     || piece.isOnField || piece.isInReserves) fail('UNIT_LIFECYCLE_COMMITTED_SPECIAL_SET_INVALID');
   const events = [];
@@ -2474,6 +2541,9 @@ export function createOfficialUnitLifecycleFamilyAdapterV1(bundle) {
     singleModelSpecialSetSubject: (state, action) => singleModelSpecialSetSubject(bundle, state, action),
     commitDeferredSpecialUnitSet: (state, action, options) => apply(bundle, state, { action, options }, 'special_set'),
     settleDeferredSpecialUnitSet: (state, action) => settleDeferredSpecialUnitSet(bundle, state, action),
+    deferredMorphSubject: (state, action) => deferredMorphSubject(bundle, state, action),
+    commitDeferredMorph: (state, action, options) => apply(bundle, state, { action, options }, 'morph'),
+    settleDeferredMorph: (state, action) => settleDeferredMorph(bundle, state, action),
     respawnPlacementFields,
     commitDeferredRespawn: (state, action, options) => apply(bundle, state, { action, options }, 'respawn'),
     committedRespawnDomain: (state, original) => committedRespawnDomain(bundle, state, original),

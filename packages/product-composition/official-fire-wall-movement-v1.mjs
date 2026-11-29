@@ -68,14 +68,15 @@ function triggeredWalls(state, actor, plan, route, excludedTokenIds) {
 
 export function createOfficialFireWallMovementRuntimeV1(route, {
   includeCharge = false, includeDeployAndDisengage = false, includeCloseRanks = false, includeRelocationSet = false,
-  summonSet = null, specialUnitSet = null, includeWarpGateSet = false, includeRespawnSet = false, overlapPolicy = null,
+  summonSet = null, specialUnitSet = null, morphSet = null, includeWarpGateSet = false, includeRespawnSet = false, overlapPolicy = null,
   includeCasualtyReactionContext = false,
 } = {}) {
   const spatialMotionTypes = includeDeployAndDisengage ? [...motionTypes, 'deploy', 'disengage'] : motionTypes;
   const descriptor = { sourceRouteHash: route.routeHash,
     motionTypes: [...spatialMotionTypes, ...(includeCharge ? ['resolve_charge'] : []),
       ...(includeCloseRanks ? ['close_ranks'] : []), ...(includeRelocationSet ? ['resolve_relocation_ability'] : []),
-      ...(summonSet ? ['summon_single_model'] : []), ...(specialUnitSet ? ['set_special_unit'] : []), ...(includeWarpGateSet ? ['resolve_protoss_unique_ability'] : []),
+      ...(summonSet ? ['summon_single_model'] : []), ...(specialUnitSet ? ['set_special_unit'] : []),
+      ...(morphSet ? ['morph_model'] : []), ...(includeWarpGateSet ? ['resolve_protoss_unique_ability'] : []),
       ...(includeRespawnSet ? ['respawn_models'] : [])],
     damageBeforeMovement: true, endpointRangeMilliInches: route.endpointRangeMilliInches,
     ...(includeDeployAndDisengage ? { damageAgainstPendingReserveDeployment: true } : {}),
@@ -83,6 +84,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     ...(includeCloseRanks ? { closeRanksBeforeFightChance: true } : {}),
     ...(includeRelocationSet ? { placementEndpointsOnly: true, placementPaymentBeforeHits: true } : {}),
     ...(summonSet ? { summonedModelOffBoardAndOutsideReservesDuringHits: true } : {}),
+    ...(morphSet ? { morphedModelPlacedAfterDamageAndBeforeSourceRemoval: true } : {}),
     ...(specialUnitSet ? { specialSetInitialCostBeforeHits: true } : {}),
     ...(includeWarpGateSet ? { warpGateDeploymentBeforePlacement: true } : {}),
     ...(includeRespawnSet ? { respawnHitsAgainstExistingModels: true } : {}),
@@ -101,6 +103,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
   const summonMotion = (action, kind) => Boolean(summonSet && kind === 'unit_lifecycle' && action.effectKind === 'summon_unit'
     && action.unitLifecyclePlan?.canonicalParameters.summonResolution?.mutation.piecePatches[0]?.set.models.length === 1);
   const specialSetMotion = (action, kind) => specialUnitSet && kind === 'unit_lifecycle' && action.effectKind === 'set_special_unit';
+  const morphMotion = (action, kind) => morphSet && kind === 'unit_lifecycle' && action.effectKind === 'morph_model';
   const generatedIdentity = value => value.generatedSetPieceId ? { generatedSetPieceId: value.generatedSetPieceId }
     : value.summonedPieceId ? { summonedPieceId: value.summonedPieceId } : {};
   const generatedId = parent => parent.generatedSetPieceId ?? parent.summonedPieceId;
@@ -128,9 +131,12 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
   function inspectMotion(state, action, kind, excludedTokenIds = []) {
     const summoning = summonMotion(action, kind);
     const creatingSpecial = specialSetMotion(action, kind);
+    const morphing = morphMotion(action, kind);
     if (!(kind === 'spatial' && spatialMotionTypes.includes(action.actionType))
-      && !chargeMotion(action, kind) && !closeRanksMotion(action, kind) && !setMotion(action, kind) && !summoning && !creatingSpecial) return null;
-    const subject = summoning ? summonSet.subject(state, action) : creatingSpecial ? specialUnitSet.subject(state, action) : null;
+      && !chargeMotion(action, kind) && !closeRanksMotion(action, kind) && !setMotion(action, kind)
+      && !summoning && !creatingSpecial && !morphing) return null;
+    const subject = summoning ? summonSet.subject(state, action) : creatingSpecial ? specialUnitSet.subject(state, action)
+      : morphing ? morphSet.subject(state, action) : null;
     const geometry = warpGateMotion(action, kind)
       ? { ...action.protossUniquePlan.geometryPlan, pathIgnoredForPlaceEffects: true }
       : respawnMotion(action, kind) ? { pathIgnoredForPlaceEffects: true,
@@ -140,7 +146,8 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     const actor = subject?.piece || state.pieces.find(piece => piece.id === action.pieceId);
     const triggers = triggeredWalls(state, actor, geometry, route, excludedTokenIds);
     if (!triggers.length) return null;
-    const identity = summoning ? { summonedPieceId: actor.id } : creatingSpecial ? { generatedSetPieceId: actor.id } : {};
+    const identity = summoning ? { summonedPieceId: actor.id }
+      : creatingSpecial || morphing ? { generatedSetPieceId: actor.id } : {};
     const options = triggers.map(({ token, binding, segment, endpointModelIds }) => ({
       tokenId: token.tokenId, sourcePieceId: binding.sourcePieceId, sourceSideKey: binding.sideKey,
       leadingPathSegment: segment < 0 ? null : segment, endpointModelIds,
@@ -156,8 +163,9 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     const threat = inspectMotion(state, action.sourceAction, action.sourceRuntimeKind, excludedTokenIds);
     if (!isDeepStrictEqual(threat ?? undefined, action.fireWallThreat)) throw Error('FIRE_WALL_MOVEMENT_THREAT_STALE');
     if (!threat) return null;
+    const generatedSet = morphMotion(action.sourceAction, action.sourceRuntimeKind) ? morphSet : specialUnitSet;
     const committedGenerated = threat.summonedPieceId ? summonSet.commit(state, action.sourceAction)
-      : threat.generatedSetPieceId ? specialUnitSet.commit(state, action.sourceAction) : null;
+      : threat.generatedSetPieceId ? generatedSet.commit(state, action.sourceAction) : null;
     const respawning = respawnMotion(action.sourceAction, action.sourceRuntimeKind);
     const committedSet = setMotion(action.sourceAction, action.sourceRuntimeKind)
       ? commitSet(state, action.sourceAction) : null;
@@ -206,6 +214,8 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
         : relocationPlan ? { relocationPlanHash: relocationPlan.planHash, relocationDefinitionId: relocationPlan.definitionId }
         : protossUniquePlan ? { protossPlanHash: protossUniquePlan.planHash, protossDefinitionId: protossUniquePlan.definitionId }
         : respawning ? { respawnPlanHash: unitLifecyclePlan.planHash, respawnDefinitionId: unitLifecyclePlan.definitionId }
+        : morphMotion(action.sourceAction, action.sourceRuntimeKind)
+          ? { morphPlanHash: unitLifecyclePlan.planHash, morphDefinitionId: unitLifecyclePlan.definitionId }
         : threat.generatedSetPieceId ? { specialSetPlanHash: unitLifecyclePlan.planHash, specialSetDefinitionId: unitLifecyclePlan.definitionId }
         : unitLifecyclePlan ? { summonPlanHash: unitLifecyclePlan.planHash, summonDefinitionId: unitLifecyclePlan.definitionId }
         : { spatialPlanHash: spatialPlan.spatialPlanHash }),
@@ -275,7 +285,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
           ? parent.action.pieceId : undefined;
       },
     } : {}),
-    ...(summonSet || specialUnitSet ? {
+    ...(summonSet || specialUnitSet || morphSet ? {
       generatedTargetUnitIdFor(state, hits) {
         const parent = pending(state);
         return parent?.stage === 'damage' && parent.movementHash === hits.sourcePlanHash

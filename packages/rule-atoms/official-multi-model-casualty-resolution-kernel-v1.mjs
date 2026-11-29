@@ -75,6 +75,15 @@ function verifyEngagementGraph(graph) {
   return graph;
 }
 
+function hasPendingMorphBinding(piece) {
+  const binding = piece.officialMorphPendingPlacementBinding;
+  if (!object(binding)) return false;
+  const { createdPieceId, createdRecordKey, sideKey, sourceRouteHash, planHash, morphResolutionHash, bindingHash } = binding;
+  return createdPieceId === piece.id && createdRecordKey === piece.officialUnitRecordKey && sideKey === piece.sideKey
+    && [sourceRouteHash, planHash, morphResolutionHash].every(value => HASH_PATTERN.test(value))
+    && bindingHash === hashStarcraftTmgContract(without(binding, ["bindingHash"]));
+}
+
 function targetLedger(piece, { reservePendingDeployment, generatedPendingPlacement }) {
   const offBoard = reservePendingDeployment || generatedPendingPlacement;
   if (!object(piece)
@@ -91,7 +100,7 @@ function targetLedger(piece, { reservePendingDeployment, generatedPendingPlaceme
       ? piece.isOnField !== false || piece.isInReserves !== reservePendingDeployment
         || piece.models.some(model => model?.isOnField !== false)
         || generatedPendingPlacement && (piece.deploymentStatus !== 'special_ability_pending_placement'
-          || !piece.officialGeneratedUnitProfileBinding)
+          || (!piece.officialGeneratedUnitProfileBinding && !hasPendingMorphBinding(piece)))
       : piece.isOnField !== true)
     || piece.isDestroyed === true) {
     fail("MULTI_MODEL_CASUALTY_TARGET_LEDGER_INVALID");

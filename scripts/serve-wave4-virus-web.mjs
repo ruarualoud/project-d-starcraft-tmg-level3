@@ -58,13 +58,15 @@ const fireWallCloseRanksDisplacement=fireWallCloseRanksSource&&sourceResult.resu
 const fireWallRespawnSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_respawn_v1';
 const fireWallSetSource=fireWallRespawnSource||sourceResult.schema==='starcraft_tmg_wave4_fire_wall_set_v1';
 const fireWallSpecialSetSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_special_set_v1';
-const fireWallGeneratedSetSource=fireWallSpecialSetSource||sourceResult.schema==='starcraft_tmg_wave4_fire_wall_summon_v1';
+const fireWallMorphSource=sourceResult.schema==='starcraft_tmg_wave4_fire_wall_morph_v1';
+const fireWallGeneratedSetSource=fireWallSpecialSetSource||fireWallMorphSource||sourceResult.schema==='starcraft_tmg_wave4_fire_wall_summon_v1';
 const fireWallWitness=fireWallPlacementSource||fireWallMovementSource||fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallGeneratedSetSource||fireWallOverlapSource;
 const talDarimGeometrySource=talDarimVariantSource||talDarimOverwatchSource||talDarimConduitSource;
 const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
 const directedWitness=slayerSeekSource||slayerPlacementSource||scarabDetonationSource;
-const baseInputs=fireWallChargeReplanSource?await compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true})
+const baseInputs=fireWallMorphSource?await loadWave4FirebatInputs(root)
+  :fireWallChargeReplanSource?await compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true})
   :fireWallGeneratedSetSource?await loadWave4FireWallSummonInputs(root,{spawnVariants:sourceResult.spawnVariants===true}):fireWallWitness||firebatAttackSource?await loadWave4FirebatInputs(root,fireWallCloseRanksDisplacement?FIREBAT_CREEP_COMPILATION:undefined)
   :reaverSource||talDarimGeometrySource||directedWitness?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,
   includeTalDarimVariantGeometry:talDarimGeometrySource||directedWitness}):addedCardSource||terranChargeSource?await loadWave4AddedCardInputs(root):talDarimSource?await loadWave4TalDarimThresholdInputs(root):stormPhotonSource||disengageSource||consumeSource?await loadWave4StukovUnitInputsV3(root):sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'||delayedSource?await loadWave4StukovUnitInputsV2(root):['starcraft_tmg_wave4_stukov_infestation_native_v1','starcraft_tmg_wave4_plagued_munitions_v1',
@@ -79,6 +81,11 @@ const specs=specsPath?await read(path.resolve(specsPath)):firebatMeleeSource
   ?[{id:'firebat-flamer-melee',flow:'firebat-flamer-melee',initial:true,phoneSide:'player1'}]
   :firebatFlamerSource
   ?[{id:'firebat-flamer',flow:'firebat-flamer',initial:true,phoneSide:'player1'}]
+  :fireWallMorphSource
+  ?sourceResult.results.filter(row=>row.damageBeforePlacementAndSourceRemoval).map(proof=>({
+    id:'fire-wall-morph',sourceCaseId:proof.id,definitionId:sourceResult.definitionId,placementDefinitionId:sourceResult.definitionId,
+    flow:'fire-wall-morph',phoneSide:'player2',expectedChildId:proof.childId,sourceModelId:proof.sourceModelId,
+  }))
   :fireWallGeneratedSetSource
   ?sourceResult.results.filter(proof=>proof.withWall).map(proof=>({
     id:(fireWallSpecialSetSource?'fire-wall-special-set-':'fire-wall-summon-')+proof.id,
@@ -302,9 +309,9 @@ for(const spec of specs) {
         assert.equal(sourceRespawnReplanParameters?.placementPlan.placements[0].contactModelId,spec.replacementContactModelId);
       }
     }else if(fireWallGeneratedSetSource){
-      const receipt=journal[proof.boundaryRevision-1];
+      const receipt=journal[(proof.morphRevision??proof.boundaryRevision)-1];
       assert.ok(receipt.events.some(event=>event.type==='fire_wall_triggered_before_movement'
-        &&(fireWallSpecialSetSource?event.specialSetDefinitionId:event.summonDefinitionId)===spec.placementDefinitionId
+        &&(event.morphDefinitionId??event.specialSetDefinitionId??event.summonDefinitionId)===spec.placementDefinitionId
         &&event.pieceId===spec.expectedChildId));
       let action=receipt.action;
       while(action&&!action.unitLifecyclePlan)action=action.sourceAction;
@@ -386,7 +393,7 @@ for(const spec of specs) {
     }
     const waitingRevision=spec.fireWallChargeReplan?.waitingRevision??spec.fireWallMotionReplan?.waitingRevision??spec.onTableSetReplan?.waitingRevision
       ??spec.fireWallCloseRanksReplan?.waitingRevision??spec.fireWallCloseRanksDisplacement?.waitingRevision;
-    const hintedPrefix=waitingRevision??((fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallGeneratedSetSource||fireWallOverlapSource)?proof.boundaryRevision-1:fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+(spec.scarabTriggerActionType?0:1):slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
+    const hintedPrefix=waitingRevision??((fireWallChargeSource||fireWallDeployDisengageSource||fireWallCloseRanksSource||fireWallSetSource||fireWallGeneratedSetSource||fireWallOverlapSource)?(proof.morphRevision??proof.boundaryRevision)-1:fireWallMovementSource?fireWallCasualtyIndex:scarabDetonationSource?scarabTriggerRow+(spec.scarabTriggerActionType?0:1):slayerSeekSource?seekRow:talDarimConduitSource?conduitDeployRow:talDarimOverwatchSource?journal.findIndex(receipt=>actionHasDefinition(receipt.action,spec.definitionId))
       :spec.minimumSourceRevision??(spec.minimumContinuationDepth?proof.trace?.find(row=>row.stackDepth>=spec.minimumContinuationDepth)?.revision-1:0));
     if(talDarimOverwatchSource)assert.ok(hintedPrefix>=0,'TAL_DARIM_OVERWATCH_SIGNED_USE_REQUIRED');
     const lastPrefix=spec.scarabTriggerActionType||waitingRevision!==undefined?hintedPrefix:journal.length;
