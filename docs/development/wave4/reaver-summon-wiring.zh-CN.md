@@ -14,3 +14,5 @@ Reaver 可在移动阶段分别召唤三种 Scarab。候选军表实际购买了
 本批新增完整原子 1 个，累计 8/18。可选 Move 已接，`summoned-child-action-continuation` 还需 Siege Triangulation 才计入完成。随后补 Scarab 的 Timed Life、近战触发自移除，以及 Reaver 的 Microfactory 和 Shuttle Support。Expo Web 本地导出通过。TypeScript 输出与 Terran Charge 基线逐字相同，仍有 35 个已有诊断。通用召唤切片验收因旧构建报告缺失未启动，带签名的本批验收及旧房对照已独立执行。
 
 Scarab Ø50 mm 和炮塔 Ø80 mm 均仅用于工程房。39 条来源冲突隔离，整版 Builder／建房和 500／2000 分 Web 双席仍待验收。付费模型、K3、AI 对局、复盘和生产发布保持暂停，模型调用 0。
+
+v22 满额 Web 原房第 85 签由 Roachling 结束激活触发 Proximity Detonation。第 88 签保存 Solarite Blast 掷骰，召唤单位的行动锁曾挡住防守席选伤亡。召唤动作执行器现按已签触发、目标及所属席开放伤亡选择。玩家二在第 89 签移除三只 Roachling，沿用原骰，Supply 损失 0。Solarite Scarab 在攻击完成后移除一次，返回玩家二。Explosive Charge 与 Phasing Proximity 两个原生对照均完成冷重放。新增规则原子 0。[v22 满额原房回执](evidence/scarab-summoned-defender-standard.public.json)

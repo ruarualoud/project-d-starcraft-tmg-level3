@@ -14,15 +14,17 @@ const seal = (value, field) => ({ ...value, [field]: hash(value) });
 const active = piece => piece?.isOnField === true && piece.isDestroyed !== true && Number(piece.currentModels) > 0;
 const fail = code => { throw Error(code); };
 
-function linkedScarabDefender(state, parent) {
+function scarabDefender(state, parent) {
   const choice = state.pendingAction;
-  if (parent?.purpose !== 'linked_activation'
-    || choice?.schema !== 'starcraft_tmg_official_selected_roster_melee_pending_v1'
+  if (choice?.schema !== 'starcraft_tmg_official_selected_roster_melee_pending_v1'
     || choice.stage !== 'defender_casualty_selection'
-    || !parent.childPieceIds.includes(choice.attackerPieceId)) return null;
+    || (parent && (parent.purpose !== 'linked_activation'
+      || !parent.childPieceIds.includes(choice.attackerPieceId)))) return null;
   const detonation = readOfficialScarabDetonationV1(state);
+  const triggerHash = choice.attackAction?.meleePlan?.scarabDetonation?.triggerHash;
   return detonation?.stage === 'attack' && detonation.opportunities.some(row =>
-    row.sourcePieceId === choice.attackerPieceId && row.targetUnitIds.includes(choice.targetPieceId)) ? choice : null;
+    row.triggerHash === triggerHash && row.sourcePieceId === choice.attackerPieceId
+    && row.targetUnitIds.includes(choice.targetPieceId)) ? choice : null;
 }
 
 function ownsScarabAttackStep(state, row) {
@@ -140,7 +142,7 @@ export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatia
     return owns(child) && active(state.pieces.find(row => row.id === child.summonParentPieceId));
   }
   function meleeCasualtyState(state) {
-    const defender = continueLinkedScarabResolution ? linkedScarabDefender(state, pending(state)) : null;
+    const defender = continueLinkedScarabResolution ? scarabDefender(state, pending(state)) : null;
     // The linked activation retains its owner during the opponent's mandatory
     // casualty choice. Project the choice owner without changing signed state.
     return defender && state.activeSideKey !== defender.defenderSideKey
@@ -149,7 +151,7 @@ export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatia
   function filterEnumeration(state, menu) {
     const parent = pending(state);
     if (state.pendingOfficialReactionWindow) return menu;
-    const defender = continueLinkedScarabResolution ? linkedScarabDefender(state, parent) : null;
+    const defender = continueLinkedScarabResolution ? scarabDefender(state, parent) : null;
     if (defender) return { ...menu, candidates: [], parameterDomains: menu.parameterDomains.filter(row =>
       row.parameterKind === 'official_selected_roster_melee_casualty_selection_v1'
       && row.sideKey === defender.defenderSideKey && row.pieceId === defender.targetPieceId) };
@@ -160,7 +162,7 @@ export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatia
   function assertAction(state, action) {
     const parent = pending(state);
     if (state.pendingOfficialReactionWindow && action.sourceRuntimeKind === 'reaction') return;
-    const defender = continueLinkedScarabResolution ? linkedScarabDefender(state, parent) : null;
+    const defender = continueLinkedScarabResolution ? scarabDefender(state, parent) : null;
     if (defender && action.sourceRuntimeKind === 'melee'
       && action.sourceAction?.resolutionStage === 'defender_casualty_selection'
       && action.sourceAction.pendingHash === defender.pendingHash
