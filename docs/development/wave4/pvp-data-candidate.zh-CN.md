@@ -141,6 +141,8 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 
 v19 独立媒体专项从同版 Builder 双席导表和六签开局进入。桌面和 390 px 手机分别从签名房恢复，按房间冻结的发布和数据哈希查看 Firebat 商品照及 Slayer 卡图状态。媒体服务拒绝错误数据哈希，两席查看前后仍为第 6 签且重放一致。[v19 双席开局](evidence/pvp-engineering-web-tactics-media-opening-skirmish.public.json) · [v19 战场媒体回执](evidence/pvp-battlefield-media-web-v19.public.json)
 
+v23 的 500／2000 分 Builder 核对同一清单的 11 个单位和 10 张卡牌。桌面实际加载并校验 Firebat 商品照，手机核对 Slayer、感染步兵和新势力的卡图提示。500 分跨版本恢复原房继续完成六签开局。桌面与 390 px 手机两席分别重进，核对战桌 11 项状态与 Builder 逐 ID 相同，实际加载 Firebat 商品照、查看 Slayer 卡图提示、选择本地 BGM 并循环及暂停。两席查看前后棋面哈希与原生重放一致。[Builder 媒体](evidence/pvp-builder-media-web-v23.public.json) · [500 分开局](evidence/pvp-engineering-web-slayer-elevated-media-opening-skirmish.public.json) · [双席战桌媒体](evidence/pvp-battlefield-media-web-v23.public.json)
+
 ### 建军与建房的发布选择
 
 500 分工程准备房创建时固定候选发布和 v8 规则配置。桌面端从 Builder 导出含发布、来源哈希和规模标记的军表并回读，核对单位、升级、卡组、任务和部署。手机席使用旧格式导表，另验证错误规模标记会被拒绝。服务以 v7 默认配置重启后，原准备房仍以 v8 建房。再次重启后，桌面与 390 px 浏览器各自恢复，发布、地图种子和状态哈希一致。[发布选择回执](evidence/pvp-release-selection-web.public.json)

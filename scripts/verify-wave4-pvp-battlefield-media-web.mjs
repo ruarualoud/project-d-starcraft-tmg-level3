@@ -15,6 +15,8 @@ assert.match(service.origin,/^http:\/\/127\.0\.0\.1:\d+$/u);
 assert.equal(service.liveEnabled,false);
 const selectedOpening=process.argv[3];
 if(selectedOpening)assert.match(selectedOpening,/^pvp-engineering-web-[a-z0-9-]+-skirmish\.public\.json$/u);
+const builderEvidence=process.argv.find(arg=>arg.startsWith('--builder-evidence='))?.slice('--builder-evidence='.length);
+if(builderEvidence)assert.ok(selectedOpening&&/^pvp-builder-media-web-v\d+\.public\.json$/u.test(builderEvidence));
 const opening=await read(path.join(directory,selectedOpening??'pvp-engineering-web-firebat-skirmish.public.json'));
 if(selectedOpening)assert.equal(opening.abilityScope,service.newRoomAbilityScope);
 assert.equal(opening.status,'passed_scoped_web');
@@ -30,19 +32,26 @@ let builderUnitMedia;
 if(roachlingSummon){
   assert.equal(roachlingSummon.revision,signedActions);
   assert.equal(roachlingSummon.modelIds.length,3);
-  const builder=await read(path.join(root,'docs/development/wave4/evidence/pvp-builder-media-web-v22.public.json'));
+}
+if(builderEvidence||roachlingSummon){
+  const builder=await read(path.join(root,'docs/development/wave4/evidence',
+    builderEvidence??'pvp-builder-media-web-v22.public.json'));
+  assert.equal(builder.status,'passed_engineering_builder_media');
   assert.equal(builder.sourceHash,opening.sourceHash);
   assert.equal(builder.abilityScope,opening.abilityScope);
   builderUnitMedia=builder.mediaBindings.filter(row=>row.recordKey.startsWith('army_units:'));
 }
+const checkLocalBgm=Boolean(builderEvidence||roachlingSummon);
 const seats=await read(path.join(directory,'rooms',roomId,roomId+'.seats.private.json'));
 const api=service.origin+'/starcraft-tmg-level3/api/v1/rooms/'+roomId;
 const views=[];
-async function verifyLocalMediaAudio(page,selectedVoicePaths){
+async function verifyLocalSelectionVoice(page,selectedVoicePaths){
   await page.getByRole('button',{name:/^(开启语音|Enable voice)$/u}).click();
   await page.waitForFunction(expected=>window.wave4MediaAudio.some(element=>
     expected.includes(new URL(element.src).pathname)&&element.currentTime>0),selectedVoicePaths);
   await page.getByRole('button',{name:/^(关闭语音|Mute voice)$/u}).click();
+}
+async function verifyLocalBgm(page){
   const [picker]=await Promise.all([
     page.waitForEvent('filechooser'),
     page.getByRole('button',{name:/^(选择 BGM|Choose BGM)$/u}).click(),
@@ -60,7 +69,7 @@ try{
     const page=await browser.newPage({viewport});
     page.setDefaultTimeout(90000);
     try{
-      if(roachlingSummon)await page.addInitScript(()=>{
+      if(checkLocalBgm)await page.addInitScript(()=>{
         window.wave4MediaAudio=[];
         const original=HTMLMediaElement.prototype.play;
         HTMLMediaElement.prototype.play=function(...args){
@@ -144,11 +153,12 @@ try{
       }
       if(roachlingSummon){
         const roachlingMedia=resolveStarcraftTmgBattlefieldUnitMediaV1('army_units:roachling',{releaseChannel:'public_user_authorized'});
-        await verifyLocalMediaAudio(page,roachlingMedia.voice.selected);
+        await verifyLocalSelectionVoice(page,roachlingMedia.voice.selected);
       }else{
         await page.getByRole('button',{name:/^Slayer.* · player1$/u}).first().click();
         assert.match(await label.innerText(),/^(官方卡图未提供|Official card image unavailable)$/u);
       }
+      if(checkLocalBgm)await verifyLocalBgm(page);
       const after=await getProjection();
       assert.deepEqual(after.state,before.state);
       const replay=await page.request.get(api+'/replay',{headers});
@@ -156,8 +166,9 @@ try{
       const {result}=await replay.json();
       assert.equal(result.matchesCurrent,true);
       views.push({seatKey,viewportWidth:viewport.width,firebatPhotoLoaded:true,
-        ...(roachlingSummon?{inheritedUnitMedia:displayedInheritedUnits,selectionVoicePlayed:true,localBgmLoopAndPauseVerified:true}
+        ...(roachlingSummon?{inheritedUnitMedia:displayedInheritedUnits,selectionVoicePlayed:true}
           :{slayerSourceLabelVisible:true}),
+        ...(checkLocalBgm?{localBgmLoopAndPauseVerified:true}:{}),
         stateHashUnchanged:true,replayMatchesCurrent:true});
     }finally{await page.close();}
   }
@@ -166,7 +177,9 @@ const report={
   schema:'starcraft_tmg_wave4_battlefield_media_web_v1',status:'passed_engineering_battlefield_media',
   directoryRef:path.relative(root,directory),roomId,signedActions,stateHash,views,
   ...(selectedOpening?{abilityScope:opening.abilityScope,sourceHash:opening.sourceHash}:{}),
-  ...(roachlingSummon?{summonedPieceId:roachlingSummon.createdPieceId,builderUnitMediaStatusMatched:true}:{}),
+  ...(roachlingSummon?{summonedPieceId:roachlingSummon.createdPieceId}:{}),
+  ...(builderUnitMedia?{builderUnitMediaStatusMatched:true}:{}),
+  ...(builderEvidence?{builderEvidenceRef:'docs/development/wave4/evidence/'+builderEvidence}:{}),
   newUnitMediaSources:11,sourceHeldDefinitions:39,
   fullMatchAdmission:false,modelCalls:0,trainingTruth:false,
 };

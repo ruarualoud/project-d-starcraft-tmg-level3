@@ -409,7 +409,20 @@
     "perIdAnalysisComplete": true,
     "oldCardTimingNativeDefinitions": 11,
     "newUnitAndFactionEndToEnd": false,
-    "builderAndLobbyReleaseSelection": "unified_engineering_data_builder_native_factory_two_scale_web_openings_and_first_rounds_verified",
+    "builderAndLobbyReleaseSelection": "v23_frozen_builder_import_export_room_factory_and_two_scale_full_budget_dual_seat_recovery_verified",
+    "latestEngineeringMediaEvidence": {
+      "abilityScope": "scoped_native_abilities_v23",
+      "builderMediaBindings": 21,
+      "battlefieldUnitMediaBindings": 11,
+      "battlefieldWitnessScale": "Skirmish",
+      "sourceHeldDefinitions": 39,
+      "fullMatchAdmission": false,
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/pvp-builder-media-web-v23.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-slayer-elevated-media-opening-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-battlefield-media-web-v23.public.json"
+      ]
+    },
     "stagedPvpDataCandidateRecords": 115,
     "stagedPvpDataCandidateEvidenceRef": "docs/development/wave4/evidence/pvp-data-candidate.public.json",
     "requiredNewGameAtoms": 18,
