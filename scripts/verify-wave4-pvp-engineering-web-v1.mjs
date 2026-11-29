@@ -7,7 +7,7 @@ import {createWave4PvpFullBudgetStandardRosters,createWave4PvpRosterCandidates} 
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {readWave4FullStandardBudgetBySide,wave4PvpEntryWitness,wave4PvpPylonEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
-  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,hasWave4ReserveAuraScope,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
+  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,readWave4PvpBoundTactics,hasWave4TimingScope,hasWave4ReserveAuraScope,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
   WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
   hasWave4FireWallScope,hasWave4StukovCombatScope,hasWave4InfestedTurretScope,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
@@ -75,19 +75,21 @@ const reaverScope=abilityScope===WAVE4_REAVER_ABILITY_SCOPE;
 const talDarimScope=hasWave4RosterAbilityScope(abilityScope);
 const pylonScope=hasWave4PylonAbilityScope(abilityScope);
 const reserveAuraScope=hasWave4ReserveAuraScope(abilityScope);
-const timingScope=abilityScope===WAVE4_TIMING_ABILITY_SCOPE;
+const timingScope=hasWave4TimingScope(abilityScope);
+const tacticsScope=abilityScope===WAVE4_TACTICS_ABILITY_SCOPE;
 const timingDefinitionIds=new Set(timingScope?JSON.parse(await fs.readFile(path.join(root,
   'content/source-releases/wave4-20261127/abilities/ability-diff.json'),'utf8')).timingReactionDefinitionIds:[]);
 assert.ok(!reuseSiegeLineup||abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE);
 assert.ok(!fullBudgetStandard||reserveAuraScope&&onlyScale==='Standard');
 const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
-const evidenceBase='pvp-engineering-web'+(timingScope?(fullBudgetStandard?'-timing-full-budget':'-timing'):fullBudgetStandard?'-tal-darim-full-budget':reserveAuraScope?'-tal-darim-reserve-aura':pylonScope?'-tal-darim-pylon':talDarimScope?'-tal-darim':reaverScope?'-reaver':fireWallScope?'-fire-wall':stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
+const evidenceBase='pvp-engineering-web'+(tacticsScope?(fullBudgetStandard?'-tactics-full-budget':'-tactics'):timingScope?(fullBudgetStandard?'-timing-full-budget':'-timing'):fullBudgetStandard?'-tal-darim-full-budget':reserveAuraScope?'-tal-darim-reserve-aura':pylonScope?'-tal-darim-pylon':talDarimScope?'-tal-darim':reaverScope?'-reaver':fireWallScope?'-fire-wall':stukovScope?'-stukov-combat':turretScope?'-infested-turret':detonation?'-siege-detonation':siege?'-siege-template':flamer?'-firebat':abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?'-compound-terrain'
   :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?'-formation-terrain'
   :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?'-terrain'
   :abilityScope===WAVE4_CERTIFIED_ABILITY_SCOPE?'-certified'
   :directedAbilities?'-directed':abilityScope?'-abilities':'');
 const evidenceDirectory=path.join(root,'docs/development/wave4/evidence');
-const openingEvidence=path.join(evidenceDirectory,evidenceBase+'.public.json');
+const openingEvidence=onlyScale?path.join(directory,evidenceBase+'-'+onlyScale.toLowerCase()+'.public.json')
+  :path.join(evidenceDirectory,evidenceBase+'.public.json');
 const roundEvidence=path.join(evidenceDirectory,evidenceBase+'-round.public.json');
 const candidates=fullBudgetStandard?createWave4PvpFullBudgetStandardRosters():createWave4PvpRosterCandidates({firebatFlamerUpgrade:flamer,siegeTemplateDemo:siege,
   stukovCombatDemo:stukovScope,fireWallDemo:fireWallScope,reaverDemo:reaverScope,talDarimStandard:talDarimScope});
@@ -1171,6 +1173,7 @@ try{
         ...(reaverNativeDefinitionsBound?{reaverNativeDefinitionsBound}:{}),
         ...(talDarimNativeDefinitionsBound?{talDarimNativeDefinitionsBound}:{}),
         ...(timingDefinitionsBound?{timingDefinitionsBound}:{}),
+        ...(tacticsScope?{addedTacticsBindings:readWave4PvpBoundTactics(final.envelope.state)}:{}),
         ...(fireWallScope?{fireWallRuntimeBound:true,...(fireWallPlacement?{fireWallPlacement}:{})}:{}),
         ...(setup.scale==='Standard'?{stukovImportedGoliathConversion:true}:{}),
         ...(fullBudgetStandard?{budgetBySide:readWave4FullStandardBudgetBySide(final.envelope.state)}:{}),

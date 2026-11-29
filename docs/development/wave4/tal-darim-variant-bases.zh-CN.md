@@ -60,6 +60,8 @@ v17 标准原房签入 Slayer、Stukov 和工程炮塔。桌面与 390 px 手机
 
 满额标准场使用 Tal’darim 对 Stukov，各 10 个单位。原生建军审核记录双方各花 2000 矿、剩余 0，气体分别为 185／200。旧文本解析把 Spawning Pool (Six Pool) 误认成普通 Spawning Pool，导致 Stukov 席 Core 不足。修复后按行末费用括号截取卡名，重建 Web 包后核对两席导入的卡与升级。Tal’darim 军表导出回读，错版导入被拒。服务重启并恢复 v16 默认时，双方仍从同一个 v17 满额原房恢复。[满额建房回执](evidence/pvp-tal-darim-full-budget-release-selection-web.public.json)
 
+此前的 v16 标准工程房在第五轮第 115 签以 1–0 结束。原签包括炮塔设置、Bloodshard Blink、三次 Particle Disruptors 射击及感染后激活交换。独立工程服务使用当前 Web 包从原房日志恢复桌面和手机，两席最终哈希、比分与原实战一致，新增签名 0。[原房终局](evidence/pvp-engineering-web-tal-darim-pylon-match-standard.public.json) · [双席终局冷重放](evidence/pvp-engineering-web-tal-darim-pylon-terminal-replay-standard.public.json)
+
 满额原房完成六个开局签名。桌面 Tal’darim 部署双模型 Slayer，390 px 的 Stukov 席部署 Stukov 并设置工程炮塔。双方重进并与原生重放对上第 6 签的哈希。军表矿物和气体审核与零签发布回执一致。[满额原房开局](evidence/pvp-engineering-web-tal-darim-full-budget-standard.public.json)
 
 双方各 2000 分的原房已实签第一轮交火。第 16 签 Slayer 用 Particle Disruptors 攻击进口 Siege Tank。第 18 签完成 Stukov 的 Bio Kill Switch。第 21 签 Siege Tank 的 Twin Cannon 移除一名 Slayer。该检查点验证普通炮击的实际伤亡，盖板仍在原房后续验收。[实战检查点](evidence/pvp-engineering-web-tal-darim-full-budget-combat-standard.public.json)

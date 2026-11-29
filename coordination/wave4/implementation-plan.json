@@ -442,7 +442,8 @@
         "docs/development/wave4/evidence/pvp-engineering-web-timing-standard.public.json",
         "docs/development/wave4/evidence/pvp-added-tactics-native-openings.public.json",
         "docs/development/wave4/evidence/pvp-added-tactics-release-selection-web.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-timing-skirmish.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-timing-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-tactics-skirmish.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -829,6 +830,24 @@
         "cardTimingDefinitionCount": 11,
         "bothSeatsReplayVerified": true,
         "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-timing-skirmish.public.json"
+      },
+      "engineeringAddedTacticsSkirmishOpening": {
+        "abilityScope": "scoped_native_abilities_v19",
+        "roomId": "product-wave4-pvp-257973f2-7c9f-437d-8a6a-7d721e720527",
+        "revision": 6,
+        "actualMineralsSpentBySide": {
+          "player1": 500,
+          "player2": 500
+        },
+        "addedTacticsBindings": [
+          "card:barracks__reactor_/go-go-go-any@1",
+          "card:barracks__reactor_/terran-charge-any@1"
+        ],
+        "cardTimingDefinitionCount": 11,
+        "bothSeatsReplayVerified": true,
+        "fireWallSetupRevision": 6,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-skirmish.public.json",
+        "fullMatchAdmission": false
       }
     },
     {
@@ -1145,6 +1164,23 @@
             33
           ],
           "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-combat-skirmish.public.json",
+          "fullMatchAdmission": false
+        },
+        "pylonStandardTerminal": {
+          "abilityScope": "scoped_native_abilities_v16",
+          "roomId": "product-wave4-pvp-b4bac591-7ea3-4e31-ba8b-50f5da2456b0",
+          "finalRevision": 115,
+          "finalRound": 5,
+          "scores": {
+            "player1": 1,
+            "player2": 0
+          },
+          "stateHash": "c4d2a62e4e7fa4c772600f9fcbd73b55ea3bacee70f7c5bfffe86e4037e110af",
+          "actualAttackCount": 3,
+          "bothSeatsTerminalReplay": true,
+          "newSignedActionsOnColdReplay": 0,
+          "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-pylon-match-standard.public.json",
+          "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-pylon-terminal-replay-standard.public.json",
           "fullMatchAdmission": false
         }
       }

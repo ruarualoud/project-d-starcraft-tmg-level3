@@ -1,0 +1,142 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_terminal_replay_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/pylon-terminal-cold-rSaTBm",
+  "abilityScope": "scoped_native_abilities_v16",
+  "results": [
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-b4bac591-7ea3-4e31-ba8b-50f5da2456b0",
+      "checkpointRevision": 5,
+      "openingStateHash": "fd1e522aff28401b3f656436e61f7f72aa5bd152dfbac6b82982d63eee14cb1f",
+      "revision": 115,
+      "stateHash": "c4d2a62e4e7fa4c772600f9fcbd73b55ea3bacee70f7c5bfffe86e4037e110af",
+      "round": 5,
+      "phase": "cleanup",
+      "scores": {
+        "player1": 1,
+        "player2": 0
+      },
+      "terminal": true,
+      "signedActions": 110,
+      "actualAttacks": [
+        {
+          "revision": 36,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Particle Disruptors",
+          "targetPieceId": "player2-unit-3",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 61,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Particle Disruptors",
+          "targetPieceId": "player2-unit-3",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 86,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Particle Disruptors",
+          "targetPieceId": "player2-unit-3",
+          "casualtyCount": 1
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 6,
+          "type": "spawn_round_ability_lock_bound",
+          "definitionId": "card:stukov_s_forces/hostile-incubation-any@1",
+          "pieceId": "special:1:infested_missile_turret:1"
+        },
+        {
+          "revision": 13,
+          "type": "infestation_damage_cleanup_completed",
+          "definitionId": "unit:stukov/bio-kill-switch-assault-phase@1",
+          "pieceId": "player2-unit-3"
+        },
+        {
+          "revision": 28,
+          "type": "bloodshard_blink_target_marked",
+          "definitionId": "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
+          "pieceId": "player1-unit-1",
+          "targetPieceId": "player2-unit-3"
+        },
+        {
+          "revision": 30,
+          "type": "infestation_status_applied",
+          "definitionId": "unit:stukov/spread-infestation-movement-phase@1",
+          "pieceId": "player2-unit-3",
+          "targetPieceId": "player1-unit-1"
+        },
+        {
+          "revision": 31,
+          "type": "infestation_activation_exchanged",
+          "definitionId": "unit:stukov/admiral-of-the-infested-movement-phase@1",
+          "pieceId": "player2-unit-3"
+        },
+        {
+          "revision": 38,
+          "type": "infestation_damage_cleanup_completed",
+          "definitionId": "unit:stukov/bio-kill-switch-assault-phase@1",
+          "pieceId": "player2-unit-3"
+        },
+        {
+          "revision": 55,
+          "type": "infestation_status_applied",
+          "definitionId": "unit:stukov/spread-infestation-movement-phase@1",
+          "pieceId": "player2-unit-3",
+          "targetPieceId": "player1-unit-1"
+        },
+        {
+          "revision": 56,
+          "type": "infestation_activation_exchanged",
+          "definitionId": "unit:stukov/admiral-of-the-infested-movement-phase@1",
+          "pieceId": "player2-unit-3"
+        },
+        {
+          "revision": 63,
+          "type": "infestation_damage_cleanup_completed",
+          "definitionId": "unit:stukov/bio-kill-switch-assault-phase@1",
+          "pieceId": "player2-unit-3"
+        },
+        {
+          "revision": 80,
+          "type": "infestation_status_applied",
+          "definitionId": "unit:stukov/spread-infestation-movement-phase@1",
+          "pieceId": "player2-unit-3",
+          "targetPieceId": "player1-unit-1"
+        },
+        {
+          "revision": 81,
+          "type": "infestation_activation_exchanged",
+          "definitionId": "unit:stukov/admiral-of-the-infested-movement-phase@1",
+          "pieceId": "player2-unit-3"
+        }
+      ],
+      "firebatActions": [],
+      "firebatSettlements": {
+        "completed": []
+      },
+      "fireWallActions": [],
+      "siegeModeTransforms": [],
+      "siegeSettlements": {
+        "completed": []
+      },
+      "fullMatchAdmission": false,
+      "finalRound": 5,
+      "winnerSideKey": "player1",
+      "terminalReason": "mission_scheduled_round_limit",
+      "recoveredBothSeats": true,
+      "newSignedActions": 0
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

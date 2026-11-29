@@ -31,3 +31,5 @@ Robotics Support Bay和Infested Barracks的全部卡面定义已具名验过；�
 房间工厂按两份军表实际选入的卡牌加载八条定义，复用特征、位移、战场资产和反应消费者。已核对两间原生签名开局及一间双方各花满 2000 矿的 Web 房间。Reactor 房绑定 Go! Go! Go! 和 Terran Charge。Nerazim 对 Stukov 的房间绑定 Master of Robotics、For the Swarm!、Scanner Sweep 和 Parasitic Bio-Toxins。满额 Tal’darim 对 Stukov 的 Web 房间按军表另绑定 Creep Spread 和 Brutal Instinct，桌面和手机在默认版本回切至 v18 后仍恢复原 v19。三房合计覆盖八条绑定，新增原子 0。[原生开局](evidence/pvp-added-tactics-native-openings.public.json) · [Web 发布选择](evidence/pvp-added-tactics-release-selection-web.public.json)
 
 同一配置的原生棋位实签 Scanner Sweep。第 3 签消耗 Infested Command Center，以该卡实例创建 Detection 指示器，从敌方 Zealot 移除既有 HIDDEN，并打开反应窗口。初始棋位和 HIDDEN 为该专项的声明前提，整份记录通过独立只读冷重放。满额 Web 原房的实战能力结算继续验收。[原生扫描回执](evidence/pvp-added-tactics-scanner-native.public.json)
+
+v19 的 500 分原房由两席实际导入军表并部署 Slayer 与 Firebat。开局六签含 Firebat 实付摆墙，桌面及 390 px 手机分别回到原桌并核对开局重放。Reactor 按军表绑定 Go! Go! Go! 与 Terran Charge，该开局验证卡牌绑定和实际 Fire Wall。[500 分双席开局](evidence/pvp-engineering-web-tactics-skirmish.public.json)
