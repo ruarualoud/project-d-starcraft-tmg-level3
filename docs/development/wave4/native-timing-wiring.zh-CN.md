@@ -87,3 +87,5 @@ node scripts/verify-wave4-human-confirmation-policy.mjs build/wave4-web/timing-w
 v18 原生专项用两套合法 500 分军表和声明棋位。普通 Quad K12 的命中先签，防守席第 8 签耗尽 Forge 使用 Ground Armor，第 10 签以 TOUGH (1) 转换一颗失败护甲骰，使豁免由 2 变 3。第 11 签用原命中骰完成伤害。INSTANT 对照由 Perdition Flamethrower 产生 6 个护甲骰，防守席的 Forge 仍可用。两房分别以 11 与 6 签通过独立只读冷重放。[普通射击](evidence/pvp-timing-native.public.json) · [INSTANT 对照](evidence/pvp-timing-native-instant-control.public.json)
 
 同一个 v18 标准原房进入 Web 战桌。双席分别部署 Slayer 和 Stukov，第 6 签设置工程炮塔，核对出场轮能力锁及 11 条 @2 来源。桌面和手机各自重进，开局签名链与重放一致。[双席开局](evidence/pvp-engineering-web-timing-standard.public.json)
+
+v18 的 500 分原房也核对了全部 11 条 @2 来源。Slayer 与 Firebat 分别由两席部署，第 6 签由 Firebat 席支付一张卡、实际设置火墙。桌面与 390 px 手机各自重进并核对开局重放。[500 分原房回执](evidence/pvp-engineering-web-timing-skirmish.public.json)

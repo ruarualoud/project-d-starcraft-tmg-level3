@@ -441,7 +441,8 @@
         "docs/development/wave4/evidence/pvp-timing-release-selection-web.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-timing-standard.public.json",
         "docs/development/wave4/evidence/pvp-added-tactics-native-openings.public.json",
-        "docs/development/wave4/evidence/pvp-added-tactics-release-selection-web.public.json"
+        "docs/development/wave4/evidence/pvp-added-tactics-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-timing-skirmish.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -819,6 +820,15 @@
         },
         "evidenceRef": "docs/development/wave4/evidence/pvp-added-tactics-release-selection-web.public.json",
         "fullMatchAdmission": false
+      },
+      "timingSkirmishOpening": {
+        "roomId": "product-wave4-pvp-d10737bb-b293-4b47-a967-6c41d7a248ae",
+        "abilityScope": "scoped_native_abilities_v18",
+        "revision": 6,
+        "stateHash": "632f4ec2eab87ea5e023d7382b750726c22e16ba335bb78c35b8814940200dd9",
+        "cardTimingDefinitionCount": 11,
+        "bothSeatsReplayVerified": true,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-timing-skirmish.public.json"
       }
     },
     {
