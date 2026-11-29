@@ -1004,6 +1004,14 @@
           "twinCannonDefenderCasualtyRevision": 26,
           "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-combat-standard.public.json"
         },
+        "siegeCheckpoint": {
+          "revision": 72,
+          "siegeModeRevision": 45,
+          "shockCannonRevision": 57,
+          "mainAttackDice": 5,
+          "fixedSurge": 1,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-siege-standard.public.json"
+        },
         "fullMatchAdmission": false
       }
     },
