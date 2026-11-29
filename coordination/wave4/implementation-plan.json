@@ -1162,7 +1162,13 @@
             "resourceCost": 1
           },
           "completedShockCannonShots": 1,
-          "shockCannonCompletionRevision": 50
+          "shockCannonCompletionRevision": 50,
+          "siegeColdPrefixReplay": {
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-siege-cold-prefix.public.json",
+            "revision": 50,
+            "exactSettlementReplayed": true,
+            "newSignedActions": 0
+          }
         },
         "reserveAuraSkirmishCombat": {
           "abilityScope": "scoped_native_abilities_v17",

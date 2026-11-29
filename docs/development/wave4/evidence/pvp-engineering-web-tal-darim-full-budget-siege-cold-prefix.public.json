@@ -1,0 +1,14 @@
+{
+  "schema": "starcraft_tmg_wave4_full_budget_siege_cold_prefix_v1",
+  "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-combat-standard.public.json",
+  "roomId": "product-wave4-pvp-af199289-9821-43d2-857c-444bad57f0bd",
+  "revision": 50,
+  "stateHash": "4fe0189dd2dfdea810fd5a60c0fb8540bfe3ad23cab90ace9b6db1dbd147e5ca",
+  "shockCannonCompletionRevision": 50,
+  "exactSettlementReplayed": true,
+  "readOnlyColdReplay": true,
+  "newSignedActions": 0,
+  "fullMatchAdmission": false,
+  "sourceHeldDefinitions": 39,
+  "modelCalls": 0
+}

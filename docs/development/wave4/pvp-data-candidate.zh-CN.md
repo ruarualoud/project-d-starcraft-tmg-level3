@@ -113,6 +113,8 @@ v7 两间工程房均在原五签开局后继续实战并完成第五轮计分�
 
 该满额原房第 50 签实射已结清。Shock Cannon 盖板主批覆盖 1 名 Slayer，投 5 颗攻击骰，固定 Surge 1，其中 1 个命中绕过护甲，另投 1 颗护甲骰。Slayer 模型移除，损失 1 Supply，武器完成一次。该落点只形成一个批次，溅射继续由多单位专项见证。[满额原房第 50 签](evidence/pvp-engineering-web-tal-darim-full-budget-combat-standard.public.json)
 
+另用独立只读原生服务从该满额原房的初始棋面重放到第 50 签。重算的盖板声明、逐批回执、伤亡和棋面哈希与 Web 原签一致，新增签名 0。[满额原房盖板冷重放](evidence/pvp-engineering-web-tal-darim-full-budget-siege-cold-prefix.public.json)
+
 Web 原生表单支持输入盖板中心，也可在战桌点选坐标。规则器负责校验主目标覆盖和推导受影响单位。390 px 手机专项从已验证的七签原生棋位创建，实际输入 (24.32, 31.50) 英寸，较默认盖板中心偏移 0.01 英寸。Preview 保持原状态，玩家确认后的签名保留精确坐标及 Trooper、Marine、Goliath 的结算顺序。表单宽 298 px，无横向溢出，双席重进通过。该专项覆盖声明入口。[手动盖板中心 Web 签名](evidence/pvp-siege-template-center-web.public.json)
 
 竞技图中，声明菜单曾在 v9 的 2000 分实战超时。Shock Cannon 的同一候选范围复用目标单位几何、地形视线和棋面哈希。预览、确认和应用在完全相同的棋面上共用声明菜单。1804 个地形单元的第 7 签验收中，原菜单的三种声明各保留 10 个落点，整份菜单逐字段相同。首次计算从 184.8 秒 CPU 降到 65.8 秒，相同棋面复查为 0.535 秒。覆盖回执和 v10 已有 15 签冷重放一致。[竞技图声明耗时与等价性回执](evidence/pvp-siege-template-declaration-timing.public.json)
