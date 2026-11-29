@@ -43,7 +43,8 @@ const reaverSiegeSource=sourceResult.schema==='starcraft_tmg_wave4_reaver_siege_
 const talDarimVariantSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_variants_v1';
 const talDarimOverwatchSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_pylon_overwatch_v1';
 const talDarimConduitSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_warp_conduit_v1';
-const slayerSeekSource=['starcraft_tmg_wave4_slayer_seek_v2','starcraft_tmg_wave4_slayer_seek_v3','starcraft_tmg_wave4_slayer_seek_v4','starcraft_tmg_wave4_slayer_seek_v5','starcraft_tmg_wave4_slayer_seek_v6'].includes(sourceResult.schema);
+const slayerSeekSource=['starcraft_tmg_wave4_slayer_seek_v2','starcraft_tmg_wave4_slayer_seek_v3','starcraft_tmg_wave4_slayer_seek_v4',
+  'starcraft_tmg_wave4_slayer_seek_v5','starcraft_tmg_wave4_slayer_seek_v6','starcraft_tmg_wave4_slayer_seek_v7'].includes(sourceResult.schema);
 const slayerPlacementSource=['starcraft_tmg_wave4_slayer_placement_v2','starcraft_tmg_wave4_slayer_placement_v3','starcraft_tmg_wave4_slayer_placement_v4','starcraft_tmg_wave4_slayer_placement_v5','starcraft_tmg_wave4_slayer_placement_v6'].includes(sourceResult.schema);
 const scarabDetonationSource=sourceResult.schema==='starcraft_tmg_wave4_scarab_detonation_v1';
 const scarabWebTrigger=scarabDetonationSource&&process.argv.includes('--scarab-web-trigger');
@@ -473,6 +474,8 @@ for(const spec of specs) {
   service.rooms.push({...spec,kind:spec.id,roomId,links,sourcePrefixReceipts:prefixReceipts,
     ...(talDarimConduitSource ? {sourceParameters,entrySource:proof.entrySource} : {}),
     ...(slayerSeekSource ? {sourceParameters,modelsMoved:proof.modelsMoved,distanceMilliInches:proof.distanceMilliInches} : {}),
+    ...(slayerSeekSource&&proof.position ? {seekSurface:{position:proof.position,accessPointIds:proof.accessPointIds,
+      placements:proof.placements}} : {}),
     ...(scarabDetonationSource ? {sourceParameters,scarabAttackName} : {}),
     ...(scarabTriggerParameters ? {scarabTriggerParameters} : {}),
     ...(slayerPlacementSource||firebatAttackSource ? {sourceParameters} : {}),

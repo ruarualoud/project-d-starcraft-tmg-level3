@@ -63,7 +63,7 @@ async function legal(page) {
   await page.getByRole('button',{name:'行动',exact:true}).click();
   const [response]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/legal-space')&&r.request().method()==='POST'),
     page.getByRole('button',{name:'Load LegalSpace',exact:true}).click()]);
-  const value=await response.json();assert.equal(value.result.ok,true);
+  const value=await response.json();assert.equal(value.result.ok,true,value.result.message??value.result.reason);
   const space=value.result.legalSpace;
   await page.getByText('LegalSpace hash: '+space.legalSpaceHash,{exact:true}).waitFor();
   return space;
@@ -958,6 +958,17 @@ try {
         assert.equal(payments[0].resourceCost,1);
         assert.equal(state.activeSideKey,'player2');
         assert.equal(state.pendingOfficialReactionWindow,undefined);
+        if(item.seekSurface){
+          assert.equal(moves[0].spatialPlanHash,item.sourceParameters.seekBloodshedMoveHash);
+          const slayer=state.pieces.find(piece=>piece.id===moves[0].pieceId);
+          for(const expected of [{...item.seekSurface.position,modelId:moves[0].leadingModelId},...item.seekSurface.placements]){
+            const model=slayer.models.find(row=>row.id===expected.modelId);
+            assert.equal(Math.round(model.xInches*1000),expected.xMilliInches);
+            assert.equal(Math.round(model.yInches*1000),expected.yMilliInches);
+            assert.equal(model.elevation,expected.elevation);
+            assert.deepEqual(model.supportTerrainIds,expected.supportTerrainIds);
+          }
+        }
       }else if(item.flow==='tal-darim-variant'){
         const state=final.envelope.state,pylon=state.pieces.find(piece=>piece.officialUnitRecordKey==='army_units:tal_darim_pylon');
         assert.ok(pylon?.isStructure&&pylon.isOnField&&!pylon.isSummoned);
@@ -1213,7 +1224,9 @@ try {
           engineeringVariantGeometryVerified:true}:{}),
         ...(item.flow==='slayer-seek'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           friendlySupplyLossPrefixVerified:true,modelsMoved:item.modelsMoved,distanceMilliInches:item.distanceMilliInches,
-          psionicEnergyPaid:1,ordinaryPhaseActivationPreserved:true}:{}),
+          psionicEnergyPaid:1,ordinaryPhaseActivationPreserved:true,
+          ...(item.seekSurface?{accessPointIds:item.seekSurface.accessPointIds,
+            signedNativeRouteAndElevationVerified:true}:{})}:{}),
         ...(isScarabFlow(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           ...(item.scarabTriggerActionType?{triggerSignedInWeb:true,triggerActionType:item.scarabTriggerActionType}
             :item.flow==='scarab-proximity'?{enemyGroundActivationPrefixVerified:true}:{successfulChargePrefixVerified:true}),
