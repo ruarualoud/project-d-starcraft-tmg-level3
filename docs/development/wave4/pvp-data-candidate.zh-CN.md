@@ -134,3 +134,5 @@ v10 的 2000 分 Web 房从实际部署继续到第二轮 Assault。第 35 签�
 原 2000 分房在第 5 轮结束，第 95 签玩家一以 2–0 获胜。桌面和 390 px 手机两席在独立服务恢复，终局回执逐字段一致，新增签名 0。[2000 分整局](evidence/pvp-engineering-web-siege-detonation-match-standard.public.json) · [2000 分独立冷重放](evidence/pvp-engineering-web-siege-detonation-terminal-replay-standard.public.json)
 
 原 500 分房第 154 签在第 5 轮以 1–1 结束，实际使用了 Slayer 的 Bloodshard Blink、Seek Bloodshed 和 Firebat 的 Fire it Up。第 75 签完成普通射手的 2 骰结算，第 77 签完成同次 FT 主目标批次，覆盖一个目标模型，投 1 骰、固定 Surge 1，武器收尾一次。桌面和 390 px 手机两席在独立服务恢复，终局回执逐字段一致，新增签名 0。[500 分整局](evidence/pvp-engineering-web-siege-detonation-match-skirmish.public.json) · [500 分独立冷重放](evidence/pvp-engineering-web-siege-detonation-terminal-replay-skirmish.public.json)
+
+v17 500 分实房由桌面与 390 px 手机分别导入 500 分军表并部署双模型 Slayer 和四模型 Firebat。第 6 签真实支付 1 CP 摆放火墙，双席恢复与开局重放一致。Builder 按同一发布验证 Firebat 商品照、Stukov 和 Tal’darim 势力媒体状态，以及 Infested Marine 和 Slayer 缺图标签。该战桌两席也实际加载商品照和缺图标签，查看前后健康检查所得签名状态与重放一致。[500 分开局](evidence/pvp-engineering-web-tal-darim-reserve-aura-skirmish.public.json) · [Builder 媒体](evidence/pvp-builder-media-web-v17.public.json) · [战桌媒体](evidence/pvp-battlefield-media-web-v17.public.json)

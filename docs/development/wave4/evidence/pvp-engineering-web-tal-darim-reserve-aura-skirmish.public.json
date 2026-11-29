@@ -1,0 +1,98 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/tal-darim-v17-skirmish-VDdp0k",
+  "abilityScope": "scoped_native_abilities_v17",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "mineralBudget": 500,
+      "roomId": "product-wave4-pvp-c66d2b1a-1320-48b3-ad4c-22c2069768e1",
+      "deployments": [
+        {
+          "side": "player1",
+          "recordKey": "army_units:slayer__stalker_",
+          "modelCount": 2,
+          "viewportWidth": 1500
+        },
+        {
+          "side": "player2",
+          "recordKey": "army_units:firebat",
+          "modelCount": 4,
+          "viewportWidth": 390
+        }
+      ],
+      "actions": [
+        "resolve_mission_start_of_round",
+        "choose_first_actor",
+        "deploy",
+        "finish_activation",
+        "deploy",
+        "resolve_characteristic_status_ability"
+      ],
+      "signedActions": 6,
+      "stateHash": "5f0bdc2b112bb5cc93fb99a2d23f4c467a5369fc41b6e9338d22e6688c319123",
+      "nativePreviewReadOnly": true,
+      "twoWebSeatsVerified": true,
+      "localBuilderImports": 2,
+      "firebatFlamerRuntimeBound": true,
+      "firebatUpgradeVerified": true,
+      "siegeTemplateRuntimeBound": true,
+      "detonationRuntimeBound": true,
+      "turretNativeDefinitionsBound": [
+        "card:stukov_s_forces/hostile-incubation-any@1",
+        "unit:infested_missile_turret/detection-any-phase@1",
+        "unit:infested_missile_turret/source-of-creep-any-phase@1",
+        "unit:infested_missile_turret/structure-any-phase@1",
+        "unit:infested_missile_turret/firefly-missiles-assault-phase@1",
+        "unit:infested_missile_turret/infestation-any-phase@1",
+        "unit:infested_missile_turret/ocular-overwatch-assault-phase@1"
+      ],
+      "stukovNativeDefinitionsBound": [
+        "unit:stukov/commander-any-phase@1",
+        "unit:stukov/plague-warden-any-phase@1",
+        "unit:stukov/admiral-of-the-infested-movement-phase@1",
+        "unit:stukov/spread-infestation-movement-phase@1",
+        "unit:infested_trooper/spread-infestation-any-phase@1",
+        "unit:stukov/bio-kill-switch-assault-phase@1",
+        "unit:infested_marine/live-for-the-swarm-any-phase@1",
+        "unit:infested_trooper/live-for-the-swarm-any-phase@1",
+        "unit:infested_marine/plagued-munitions-assault-phase@1",
+        "unit:infested_trooper/plagued-munitions-assault-phase@1",
+        "unit:stukov/corrode-armor-assault-phase@1",
+        "unit:medic/restoration-any-phase@1",
+        "unit:infested_marine/burrow-ambush-movement-phase@1",
+        "unit:infested_trooper/burrow-ambush-movement-phase@1"
+      ],
+      "talDarimNativeDefinitionsBound": [
+        "card:tal_darim/chain-of-ascension-any@1",
+        "card:tal_darim/4-or-more-any@1",
+        "card:tal_darim/6-or-more-any@1",
+        "unit:tal_darim_pylon/bloodshard-monument-any-phase@1"
+      ],
+      "fireWallRuntimeBound": true,
+      "fireWallPlacement": {
+        "actionType": "resolve_characteristic_status_ability",
+        "revision": 6,
+        "sideKey": "player2",
+        "tokenId": "fire-wall:1:player2-unit-1",
+        "coordinate": {
+          "x": 7.973,
+          "y": 29.937
+        },
+        "footprintMillimetres": [
+          100,
+          40
+        ],
+        "paidCardCount": 1
+      },
+      "mapReentryVerified": true,
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

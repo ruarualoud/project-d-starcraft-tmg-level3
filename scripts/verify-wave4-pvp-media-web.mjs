@@ -9,9 +9,11 @@ import {atomicWrite} from './lib/development-context.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const directory=path.resolve(process.argv[2]);
 assert.ok(directory.startsWith(path.join(root,'build/wave4-web')+path.sep));
-const {origin,sourceHash,liveEnabled,setups}=JSON.parse(await fs.readFile(path.join(directory,'service.json'),'utf8'));
+const {origin,sourceHash,liveEnabled,setups,newRoomAbilityScope}=JSON.parse(await fs.readFile(path.join(directory,'service.json'),'utf8'));
 assert.match(origin,/^http:\/\/127\.0\.0\.1:\d+$/u);
 assert.equal(liveEnabled,false);
+const scopedRelease=process.argv.includes('--scoped-release');
+if(scopedRelease)assert.match(newRoomAbilityScope,/^scoped_native_abilities_v\d+$/u);
 const sourceDirectory=path.join(root,'content/source-releases/wave4-20261127');
 const previous=JSON.parse(await fs.readFile(path.join(sourceDirectory,'compatibility/wave3-dataset.json'),'utf8'));
 const reviewedPhoto=JSON.parse(await fs.readFile(path.join(sourceDirectory,'firebat-product-20261128/unit-base-source.json'),'utf8')).productImage;
@@ -24,6 +26,8 @@ try{
     {scale:'Skirmish',viewport:{width:1280,height:900},race:'Terran',faction:'Terran Armed Forces',unit:'Firebat',unitId:'firebat'},
     {scale:'Standard',viewport:{width:390,height:844},race:'Zerg',faction:"Stukov's Forces",unit:'Infested Marine',unitId:'infested_marine'},
   ];
+  if(scopedRelease)checks.push({scale:'Skirmish',viewport:{width:390,height:844},race:'Protoss',
+    factionId:'tal_darim',unit:'Slayer',unitId:'slayer__stalker_'});
   for(const check of checks){
     const setup=setups.find(row=>row.scale===check.scale);
     const page=await browser.newPage({viewport:check.viewport});
@@ -34,7 +38,8 @@ try{
       });
       const response=await page.request.get(setupUrl,{headers:{'x-starcraft-match-setup':setup.id}});
       assert.equal(response.ok(),true);
-      const {catalogue}=await response.json();
+      const {catalogue,setup:releaseSetup}=await response.json();
+      if(scopedRelease)assert.equal(releaseSetup.releaseSelection.abilityScope,newRoomAbilityScope);
       assert.equal(catalogue.source.releaseSourceHash,sourceHash);
       const rows=[...catalogue.units,...catalogue.cards];
       assert.ok(!rows.some(row=>['alarak','archon','infested_goliath','infested_siege_tank'].includes(row.id)));
@@ -61,8 +66,10 @@ try{
       assert.equal(createHash('sha256').update(bytes).digest('hex'),byteHash);
       await page.goto(origin+'/army?matchSetupId='+encodeURIComponent(setup.id));
       await page.getByTestId('army-new-'+check.race).click();
-      if(check.race==='Zerg')await page.getByTestId('release-media-stukov_s_forces').waitFor();
-      await page.getByText(check.faction,{exact:true}).click();
+      const factionId=check.factionId??(check.race==='Zerg'?'stukov_s_forces':null);
+      if(factionId)await page.getByTestId('release-media-'+factionId).waitFor();
+      const factionName=factionId?catalogue.cards.find(card=>card.id===factionId&&card.isFactionCard).name:check.faction;
+      await page.getByText(factionName,{exact:true}).click();
       if(check.race==='Zerg'){
         const tacticalLabel=page.getByTestId('release-media-healing_pathogen');
         if(!await tacticalLabel.isVisible()){
@@ -85,14 +92,15 @@ try{
       await page.screenshot({path:path.join(directory,check.unitId+'-media.png')});
       views.push({scale:check.scale,viewportWidth:check.viewport.width,unitId:check.unitId,
         sourceLabelVisible:true,reviewedPhotoExpanded:check.unitId==='firebat',
-        ...(check.race==='Zerg'?{factionSourceLabelVisible:true,tacticalSourceLabelVisible:true}:{})});
+        ...(factionId?{factionSourceLabelVisible:true}:{}),...(check.race==='Zerg'?{tacticalSourceLabelVisible:true}:{})});
     }finally{await page.close();}
   }
 }finally{await browser.close();}
 const result={
   schema:'starcraft_tmg_wave4_pvp_media_web_v1',status:'passed_engineering_builder_media',
-  directoryRef:path.relative(root,directory),sourceHash,...mediaCount,views,
+  directoryRef:path.relative(root,directory),sourceHash,...(scopedRelease?{abilityScope:newRoomAbilityScope}:{}),...mediaCount,views,
   sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false,
 };
-await atomicWrite(path.join(root,'docs/development/wave4/evidence/pvp-builder-media-web.public.json'),JSON.stringify(result,null,2)+'\n');
+const evidenceDirectory=scopedRelease?directory:path.join(root,'docs/development/wave4/evidence');
+await atomicWrite(path.join(evidenceDirectory,'pvp-builder-media-web.public.json'),JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result));

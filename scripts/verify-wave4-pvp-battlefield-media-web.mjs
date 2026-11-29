@@ -12,7 +12,10 @@ const read=async ref=>JSON.parse(await fs.readFile(ref,'utf8'));
 const service=await read(path.join(directory,'service.json'));
 assert.match(service.origin,/^http:\/\/127\.0\.0\.1:\d+$/u);
 assert.equal(service.liveEnabled,false);
-const opening=await read(path.join(directory,'pvp-engineering-web-firebat-skirmish.public.json'));
+const selectedOpening=process.argv[3];
+if(selectedOpening)assert.match(selectedOpening,/^pvp-engineering-web-[a-z0-9-]+-skirmish\.public\.json$/u);
+const opening=await read(path.join(directory,selectedOpening??'pvp-engineering-web-firebat-skirmish.public.json'));
+if(selectedOpening)assert.equal(opening.abilityScope,service.newRoomAbilityScope);
 assert.equal(opening.status,'passed_scoped_web');
 assert.equal(opening.sourceHash,service.sourceHash);
 const {roomId,stateHash,signedActions}=opening.results[0];
@@ -90,8 +93,10 @@ try{
 const report={
   schema:'starcraft_tmg_wave4_battlefield_media_web_v1',status:'passed_engineering_battlefield_media',
   directoryRef:path.relative(root,directory),roomId,signedActions,stateHash,views,
+  ...(selectedOpening?{abilityScope:opening.abilityScope,sourceHash:opening.sourceHash}:{}),
   newUnitMediaSources:11,sourceHeldDefinitions:39,
   fullMatchAdmission:false,modelCalls:0,trainingTruth:false,
 };
-await atomicWrite(path.join(root,'docs/development/wave4/evidence/pvp-battlefield-media-web.public.json'),JSON.stringify(report,null,2)+'\n');
+const evidenceDirectory=selectedOpening?directory:path.join(root,'docs/development/wave4/evidence');
+await atomicWrite(path.join(evidenceDirectory,'pvp-battlefield-media-web.public.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report));

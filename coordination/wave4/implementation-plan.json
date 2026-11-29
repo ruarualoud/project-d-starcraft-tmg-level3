@@ -327,7 +327,10 @@
         "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-standard.public.json",
         "docs/development/wave4/evidence/pvp-pylon-native-v17.public.json",
         "docs/development/wave4/evidence/pvp-tal-darim-full-budget-release-selection-web.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-standard.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-standard.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-builder-media-web-v17.public.json",
+        "docs/development/wave4/evidence/pvp-battlefield-media-web-v17.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -659,6 +662,22 @@
             },
             "bothSeatsReplayVerified": true,
             "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-standard.public.json"
+          },
+          "skirmishOpening": {
+            "roomId": "product-wave4-pvp-c66d2b1a-1320-48b3-ad4c-22c2069768e1",
+            "revision": 6,
+            "stateHash": "5f0bdc2b112bb5cc93fb99a2d23f4c467a5369fc41b6e9338d22e6688c319123",
+            "budgetBySide": {
+              "player1": 500,
+              "player2": 500
+            },
+            "fireWallPlacementRevision": 6,
+            "bothSeatsReplayVerified": true,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-skirmish.public.json",
+            "mediaEvidenceRefs": [
+              "docs/development/wave4/evidence/pvp-builder-media-web-v17.public.json",
+              "docs/development/wave4/evidence/pvp-battlefield-media-web-v17.public.json"
+            ]
           }
         }
       }
