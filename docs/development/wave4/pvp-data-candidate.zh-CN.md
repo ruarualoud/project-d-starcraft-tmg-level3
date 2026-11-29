@@ -47,7 +47,7 @@ v21 的 500 分原房部署 Firebat 和 Roach 后，390 px 手机席在第 6 签
 
 v20 的 500 分原房至第二轮第 55 签，Firebat 遇到两道火墙，所属席第 44 签选择来源，第 48 签结算 4 点伤害并移除两个模型，第 49 签重排后完成 Run。满额 2000 分原房至首轮第 36 签。Siege Tank 的普通攻击 Twin Cannon 在第 23 签经防守席 Ground Armor 后，第 26 签由防守席分配并移除一名 Slayer。两份检查点均从原开局的签名延续。[500 分实战回执](evidence/pvp-engineering-web-creep-displacement-combat-skirmish.public.json) · [2000 分实战回执](evidence/pvp-engineering-web-creep-displacement-full-budget-combat-standard.public.json)
 
-同一 v20 满额原房第 45 签由 Stukov 席实付 1 BM 切入 Siege Mode。第 57 签结清 Shock Cannon，盖板覆盖主目标的一名 Slayer，按 BT+4 投 5 骰，固定 Surge 1，1 个命中绕过护甲，另投 1 颗护甲骰。该落点形成一批，第 57 签武器收尾，验签到第三轮第 72 签。[v20 实签 Siege 检查点](evidence/pvp-engineering-web-creep-displacement-full-budget-siege-standard.public.json)
+同一 v20 满额原房第 45 签由 Stukov 席实付 1 BM 切入 Siege Mode。第 57 签结清 Shock Cannon，盖板覆盖主目标的一名 Slayer，按 BT+4 投 5 骰，固定 Surge 1，1 个命中绕过护甲，另投 1 颗护甲骰。该落点形成一批，第 57 签武器收尾，验签到第三轮第 72 签。逐批审计从同一房间的签名验证炮手、变形和原骰，累计覆盖 11 间原房的 14 发 Shock Cannon。[v20 实签 Siege 检查点](evidence/pvp-engineering-web-creep-displacement-full-budget-siege-standard.public.json) · [逐批审计](evidence/pvp-siege-template-settlement-audit.public.json)
 
 两间工程房已继续完成 Move、真实攻击与第二轮任务计分，进入第三轮。500 分 Slayer 的 Particle Disruptors 移除一个 Firebat 模型，Firebat 随后完成 Perdition Flamethrower 攻击。2000 分 Infested Marine 的 Infested C-14 Rifle 完成攻击结算。检查点分别在第 52 和 54 个签名动作，两房当时的比分均为 0–0。结算沿用各房首次开局时冻结的能力配置。
 

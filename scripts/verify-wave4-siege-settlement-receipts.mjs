@@ -23,6 +23,8 @@ const sources = [
   { name: 'pvp-engineering-web-tactics-full-budget-siege-spillover-standard', web: true, checkpoint: true, attackRevision: 76 },
   { name: 'pvp-engineering-web-tactics-full-budget-match-standard', web: true, attackRevision: 109,
     stagedArmour: true, coldReplayRef: 'pvp-engineering-web-tactics-full-budget-terminal-replay-standard.public.json' },
+  { name: 'pvp-engineering-web-creep-displacement-full-budget-siege-standard', web: true, checkpoint: true,
+    verifyUnmodifiedPool: true, siegeModeRevision: 45 },
 ];
 
 function verifyStagedArmour(receipts, completed, settlement, options) {
@@ -75,7 +77,7 @@ function verifyStagedArmour(receipts, completed, settlement, options) {
 const results = [];
 const verifiedShots = new Set();
 for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCasualties, coldReplayRef,
-  checkpoint, attackRevision, stagedArmour } of sources) {
+  checkpoint, attackRevision, stagedArmour, siegeModeRevision } of sources) {
   const evidenceRef = name + '.public.json';
   const evidence = JSON.parse(await fs.readFile(path.join(evidenceDirectory, evidenceRef), 'utf8'));
   const cases = (evidence.results ?? [evidence]).filter(row => row.declarationAbility !== 'Head Shot');
@@ -107,6 +109,30 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
       const settlement = attackRevision === undefined ? completed[0] : completed.find(shot => shot.attackRevision === attackRevision);
       assert.ok(settlement?.batches.some(batch => batch.mainTarget));
       const armourReaction = stagedArmour ? verifyStagedArmour(receipts, completed, settlement, options) : undefined;
+      let siegeMode;
+      if (siegeModeRevision) {
+        const transforms = receipts.filter(receipt => receipt.postStateRevision < settlement.attackRevision)
+          .flatMap(receipt => receipt.events.filter(event => event.type === 'unit_mode_transformed'
+            && event.modeStatusName === 'siege_mode' && event.pieceId === settlement.pieceId)
+            .map(event => ({ receipt, event })));
+        const { receipt, event } = transforms.at(-1);
+        const payments = receipt.events.filter(row => row.type === 'ability_resource_paid');
+        assert.equal(payments.length, 1);
+        const [payment] = payments;
+        const conversion = receipt.events.find(row => row.type === 'faction_unit_resource_conversion_applied'
+          && row.pieceId === settlement.pieceId && row.paidAbilityDefinitionId === event.sourceDefinitionId);
+        assert.equal(conversion.printedResourceType, 'CP');
+        assert.equal(conversion.resourceType, payment.resourceType);
+        assert.equal(conversion.resourceCost, payment.resourceCost);
+        assert.equal(receipt.postStateRevision, siegeModeRevision);
+        assert.equal(receipt.applyingSeatKey, receipts[settlement.attackRevision - 1].applyingSeatKey);
+        siegeMode = { revision: siegeModeRevision, pieceId: event.pieceId, active: event.active,
+          effectiveSize: event.effectiveSize, sideKey: receipt.applyingSeatKey,
+          resourceType: payment.resourceType, resourceCost: payment.resourceCost };
+        assert.deepEqual(siegeMode, { revision: siegeModeRevision, pieceId: settlement.pieceId, active: true,
+          effectiveSize: 3, sideKey: 'player2', resourceType: 'BM', resourceCost: 1 });
+        assert.deepEqual(entry.siegeModeTransforms, [siegeMode]);
+      }
       const findShockCannon = (entries, where = () => true) => entries
         .filter(receipt => receipt.postStateRevision >= settlement.attackRevision && receipt.postStateRevision <= settlement.completedRevision)
         .flatMap(receipt => receipt.events)
@@ -187,6 +213,7 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
         ...(web ? (checkpoint ? { webCheckpoint: true } : { webTerminal: true }) : {}),
         ...(coldReplayRef ? { coldReplayRef } : {}),
         ...(armourReaction ? { armourReaction, completedShotsInRoom: completed.length } : {}),
+        ...(siegeMode ? { siegeMode } : {}),
         ...(verifyTargetSize ? { aftershockTargets } : {}),
         attackerDestroyed: head.envelope.state.pieces.find(piece => piece.id === settlement.pieceId).isDestroyed === true,
         settlement, ...(verifyUnmodifiedPool ? { unmodifiedMainAndSplashPoolsVerified: true } : {}),
@@ -199,8 +226,8 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
     }
   }
 }
-assert.equal(results.length, 12);
-assert.equal(verifiedShots.size, 13);
+assert.equal(results.length, 13);
+assert.equal(verifiedShots.size, 14);
 const report = { schema: 'starcraft_tmg_wave4_siege_settlement_receipts_v1', status: 'verified_existing_scope_receipts',
   verifiedDistinctShots: verifiedShots.size, results, sourceHeldDefinitions: 39, fullMatchAdmission: false, newGameAtoms: 0 };
 const output = path.join(evidenceDirectory, 'pvp-siege-template-settlement-audit.public.json');

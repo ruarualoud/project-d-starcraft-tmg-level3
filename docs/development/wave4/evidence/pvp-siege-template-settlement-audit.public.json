@@ -1,7 +1,7 @@
 {
   "schema": "starcraft_tmg_wave4_siege_settlement_receipts_v1",
   "status": "verified_existing_scope_receipts",
-  "verifiedDistinctShots": 13,
+  "verifiedDistinctShots": 14,
   "results": [
     {
       "evidenceRef": "pvp-siege-template-printed-native.public.json",
@@ -868,6 +868,59 @@
       },
       "unauthorizedSpilloverSurgeRejected": true,
       "unauthorizedSpilloverLockedInRejected": true,
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-creep-displacement-full-budget-siege-standard.public.json",
+      "roomId": "product-wave4-pvp-88d09f10-2f86-4374-a2e9-57d70687a1ec",
+      "signedActions": 72,
+      "stateHash": "555ecd957991e3530227a67a8ba8882d93bcbf6dc0f9d468f145ecdd9606904a",
+      "webCheckpoint": true,
+      "siegeMode": {
+        "revision": 45,
+        "pieceId": "player2-unit-9",
+        "active": true,
+        "effectiveSize": 3,
+        "sideKey": "player2",
+        "resourceType": "BM",
+        "resourceCost": 1
+      },
+      "attackerDestroyed": false,
+      "settlement": {
+        "pieceId": "player2-unit-9",
+        "attackRevision": 57,
+        "primaryTargetUnitId": "player1-unit-1",
+        "primaryTargetModelId": "player1-unit-1-model-2",
+        "templateCenter": {
+          "xInches": 28.802,
+          "yInches": 33.742
+        },
+        "templateDeclarationHash": "5a53fe4b021792c9dee5f54252e5f5c75d9c32ed41197c60ed7ea1851bc28c0e",
+        "batchOrderUnitIds": [
+          "player1-unit-1"
+        ],
+        "batches": [
+          {
+            "revision": 57,
+            "targetId": "player1-unit-1",
+            "mainTarget": true,
+            "coveredModels": 1,
+            "attackDice": 5,
+            "armourDice": 1,
+            "surgeResults": [
+              1
+            ],
+            "bypassedArmourHits": 1,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "cfa16597ee6a587f7c036a3e1965684a3396b9a72f36e979747e525cf50d82de"
+          }
+        ],
+        "completedRevision": 57
+      },
+      "unmodifiedMainAndSplashPoolsVerified": true,
       "tamperedDamageRejected": true,
       "tamperedStageDieRejected": true,
       "tamperedHitIndexRejected": true
