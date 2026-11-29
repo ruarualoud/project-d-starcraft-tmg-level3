@@ -7,7 +7,7 @@ import {createWave4PvpFullBudgetStandardRosters,createWave4PvpRosterCandidates} 
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {readWave4FullStandardBudgetBySide,wave4PvpEntryWitness,wave4PvpPylonEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
-  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_PVP_ADDED_TACTICS,readWave4PvpBoundTactics,hasWave4TimingScope,hasWave4ReserveAuraScope,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
+  WAVE4_REAVER_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_PVP_SCANNER_SWEEP_ID,WAVE4_PVP_ADDED_TACTICS,readWave4PvpBoundTactics,hasWave4TimingScope,hasWave4ReserveAuraScope,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
   WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
   hasWave4FireWallScope,hasWave4StukovCombatScope,hasWave4InfestedTurretScope,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
@@ -25,6 +25,7 @@ import {createOfficialSelectedRosterSpatialActionRuntimeV1,instantiateOfficialSe
   from '../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
 import {createOfficialSummonedActionRuntimeV1} from '../packages/product-composition/official-summoned-action-runtime-v1.mjs';
 import {createOfficialUnitLifecycleFamilyAdapterV1} from '../packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs';
+import {createOfficialCreepCardComponentAdapterV2} from '../packages/product-composition/official-battlefield-asset-family-adapter-v1.mjs';
 import {inspectOfficialSelectedRosterRangedTargetGeometryV1} from '../packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs';
 import {readOfficialFactionUnitConversionV1} from '../packages/rule-atoms/official-faction-unit-conversion-v1.mjs';
 import {OFFICIAL_FIREBAT_STIMPACK_ID,OFFICIAL_INCINERATOR_GAUNTLETS_ID} from '../packages/source-data/official-firebat-source-v1.mjs';
@@ -210,7 +211,7 @@ async function signedTransitions(roomId){
     return replay.privateJournal.filter(row=>row.payload.type==='accepted_transition').map(row=>row.payload.payload.receipt);
   }finally{await store.close();}
 }
-async function applyThroughMenu(page,roomId,domain,{deploy,nativeParameters}={}){
+async function applyThroughMenu(page,roomId,domain,{deploy,nativeParameters,nativeFormReadyText}={}){
   const before=await current(roomId);
   await page.getByRole('button',{name:/^(行动|Actions)$/u}).click();
   const loaded=page.waitForResponse(row=>row.url().endsWith('/legal-space')&&row.request().method()==='POST');
@@ -243,7 +244,8 @@ async function applyThroughMenu(page,roomId,domain,{deploy,nativeParameters}={})
   }else if(nativeParameters){
     await card.getByRole('button',{name:'设置行动',exact:true}).click();
     const form=page.getByTestId('native-action-form');
-    await form.getByText('预备队模型 1',{exact:true}).first().waitFor();
+    if(nativeFormReadyText)await form.getByText(nativeFormReadyText,{exact:true}).first().waitFor();
+    else await form.waitFor();
     const fields=await fillWave4NativeFormUiV1(form,domain,nativeParameters,before.envelope.state);
     const dimensions=await form.evaluate(el=>({clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}));
     assert.ok(dimensions.scrollWidth<=dimensions.clientWidth+1);
@@ -290,7 +292,7 @@ async function applyProposal(page,credential,id,proposal,revision,sessionLeases)
     leaseFence:controlLease.leaseFence,expectedStateRevision:revision,idempotencyKey:'wave4-engineering-'+revision});
 }
 async function applyShuttleLanding(page,id,domain,parameters){
-  const {after,nativeForm}=await applyThroughMenu(page,id,domain,{nativeParameters:parameters});
+  const {after,nativeForm}=await applyThroughMenu(page,id,domain,{nativeParameters:parameters,nativeFormReadyText:'预备队模型 1'});
   const signed=(await signedTransitions(id)).find(row=>row.postStateRevision===after.stateRevision);
   assert.ok(signed?.confirmationProofHash&&signed.refereeSignature);
   assert.equal(signed.postStateHash,after.envelope.stateHash);
@@ -393,6 +395,42 @@ function turretMatchIntent(state,domains){
     &&sourceDomain(row).parameterSchema.targetUnitId?.enum?.length);
   return firefly?{domain:firefly,parameters:{targetUnitId:sourceDomain(firefly).parameterSchema.targetUnitId.enum[0]}}:null;
 }
+function scannerSweepIntent(state,domains,enemy){
+  const domain=domains.find(row=>row.definitionId===WAVE4_PVP_SCANNER_SWEEP_ID);
+  if(!domain||state.officialBattlefieldAssetBindings?.some(row=>row.sourceDefinitionId===WAVE4_PVP_SCANNER_SWEEP_ID))return null;
+  const raw=sourceDomain(domain);
+  const target=enemy&&liveModels(enemy)[0];
+  const parameters={activeUnitId:domain.pieceId,paymentCardInstanceIds:raw.parameterSchema.paymentCardInstanceIdsByChoice.default[0],
+    coordinate:{xMilliInches:Math.round((target?.xInches??state.board.widthInches/2)*1000),
+      yMilliInches:Math.round((target?.yInches??state.board.heightInches/2)*1000)}};
+  createOfficialCreepCardComponentAdapterV2(state.officialBattlefieldAssetFamilySourceBundle).preview(state,{domain:raw,parameters});
+  return {domain,parameters,scannerSweep:true};
+}
+
+async function applyScannerSweep(page,id,domain,parameters){
+  const {after,nativeForm}=await applyThroughMenu(page,id,domain,{nativeParameters:parameters});
+  const receipt=(await signedTransitions(id)).find(row=>row.postStateRevision===after.stateRevision);
+  assert.ok(receipt?.confirmationProofHash&&receipt.refereeSignature);
+  assert.equal(receipt.postStateHash,after.envelope.stateHash);
+  const created=receipt.events.find(event=>event.type==='battlefield_asset_created'&&event.assetKind==='detection_aura');
+  assert.ok(created);
+  const state=after.envelope.state;
+  const binding=state.officialBattlefieldAssetBindings.find(row=>row.assetId===created.assetId);
+  assert.equal(binding.sourceDefinitionId,WAVE4_PVP_SCANNER_SWEEP_ID);
+  assert.equal(binding.bindingHash,created.bindingHash);
+  assert.equal(binding.sideKey,domain.sideKey);
+  const spent=state.cardResources[domain.sideKey].find(card=>card.cardInstanceId===binding.sourceInstanceId);
+  assert.equal(spent.officialCardRecordKey,'tactical_cards:infested_command_center');
+  assert.equal(spent.readiness,'exhausted');
+  await atomicWrite(path.join(directory,evidenceBase+'-scanner.public.json'),JSON.stringify({
+    schema:'starcraft_tmg_wave4_scanner_sweep_web_v1',roomId:id,abilityScope,revision:after.stateRevision,
+    round:state.round,stateHash:after.envelope.stateHash,preStateHash:receipt.preStateHash,definitionId:WAVE4_PVP_SCANNER_SWEEP_ID,
+    assetId:created.assetId,coordinate:created.coordinate,sideKey:binding.sideKey,consumerBindingHash:binding.bindingHash,
+    sourceCardExhausted:true,previewReadOnly:true,explicitConfirmation:true,form:nativeForm,
+    sourceHeldDefinitions:39,fullMatchAdmission:false,trainingTruth:false,modelCalls:0,
+  },null,2)+'\n');
+}
+
 function stukovMatchIntent(domains){
   const domain=domains.find(row=>['infestation_activation_exchange','infestation_spread','infestation_damage_cleanup','after_ranged_armour_debuff']
     .includes(row.effectKind));
@@ -717,6 +755,7 @@ async function advanceMatch(pages,prior){
       ||(talDarimScope?specialUnitSetIntent(s,domains,OFFICIAL_PROXY_PYLON_DEFINITION_ID):null)
       ||(pylonScope?pylonEntryIntent(s,domains):null)
       ||(fullBudgetStandard?fullBudgetSiegeReserveIntent(s,domains,enemy):null)
+      ||(tacticsScope?scannerSweepIntent(s,domains,enemy):null)
       ||(fireWallScope?fireWallPlacementIntent(s,domains):null)||(turretScope?turretMatchIntent(s,domains):null)
       ||(stukovScope?stukovMatchIntent(domains):null)||(siege?siegeMatchIntent(s,domains):null)
       ||(directedAbilities?wave4AbilityIntent(s,domains,enemy,{preferBasicScarab:reaverScope}):null)
@@ -830,6 +869,10 @@ async function advanceMatch(pages,prior){
       &&domain.actionType==='resolve_unit_lifecycle_consumer'){
       seats[side]=await reenter(pages[side],seats[side],id);
       await applyShuttleLanding(pages[side],id,domain,parameters);
+      sessionLeases.delete(side);
+    }else if(special?.scannerSweep){
+      seats[side]=await reenter(pages[side],seats[side],id);
+      await applyScannerSweep(pages[side],id,domain,parameters);
       sessionLeases.delete(side);
     }else if(special?.pylonEntry){
       seats[side]=await reenter(pages[side],seats[side],id);

@@ -1,0 +1,35 @@
+{
+  "schema": "starcraft_tmg_wave4_scanner_sweep_web_v1",
+  "roomId": "product-wave4-pvp-029a7df3-2f78-4d49-839b-9a5be1a222fd",
+  "abilityScope": "scoped_native_abilities_v19",
+  "revision": 33,
+  "round": 2,
+  "stateHash": "0543086799540ae0fae925e4e2cebfcba2c4ef03cb1657858ea1ead12c91fc3a",
+  "preStateHash": "1d39aa7acba0d63202027a275c6d947bc5e6d6911e76736922bc4435141fccfd",
+  "definitionId": "card:infested_command_center/scanner-sweep-any@1",
+  "assetId": "asset:2:detection_indicator:1",
+  "coordinate": {
+    "x": 17.808,
+    "y": 33.357
+  },
+  "sideKey": "player2",
+  "consumerBindingHash": "f7eda09a634f3d3234defa8c43fda4fcdb5639e0e79f71db709e321550482518",
+  "sourceCardExhausted": true,
+  "previewReadOnly": true,
+  "explicitConfirmation": true,
+  "form": {
+    "viewportWidth": 390,
+    "clientWidth": 298,
+    "scrollWidth": 298,
+    "requiredFields": [
+      "activeUnitId",
+      "paymentCardInstanceIds",
+      "coordinate"
+    ],
+    "modelCount": 1
+  },
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "trainingTruth": false,
+  "modelCalls": 0
+}
