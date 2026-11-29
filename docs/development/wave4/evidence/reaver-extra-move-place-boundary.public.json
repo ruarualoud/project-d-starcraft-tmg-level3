@@ -1,0 +1,25 @@
+{
+  "schema": "starcraft_tmg_wave4_reaver_extra_move_place_boundary_v1",
+  "status": "passed_read_only",
+  "extraMove": {
+    "roomId": "product-wave4-pvp-41316d46-caef-41d3-b68b-dee55bf1adcc",
+    "directoryRef": "build/wave4-web/cocoon-v21-standard-w2beBA",
+    "revision": 68,
+    "prefixStateHash": "70ab8fac448e9a2048c9ceb9d7b822b8ee44c3616037128046d51ee6f5cf3fc6",
+    "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
+    "parentPieceId": "player1-unit-1",
+    "childPieceId": "summoned:3:solarite_scarab",
+    "descriptorUnchanged": true,
+    "openedAfterPlace": false
+  },
+  "placeControl": {
+    "roomId": "wave4-veil-of-shadows-use-0",
+    "directoryRef": "build/wave4-web/native-other-timing/run-YnQ8yC/veil-of-shadows-use-062a6031",
+    "stateHash": "375a2dcc38ae9d1a86eb27eb748ee676a3d6a013ffa73a30922af9e93664300a",
+    "signedReceipts": 3,
+    "placeOpenedHeal": true,
+    "newSignedActions": 0
+  },
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false
+}

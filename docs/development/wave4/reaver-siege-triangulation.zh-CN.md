@@ -7,3 +7,5 @@
 基础和 Solarite 两个工程房从已签名的突击阶段继续，通过 390 px 手机席和 1500 px 桌面席提交实际路径和底座坐标。各确认一次，完成双席重新进房并验证 Reaver 仍持有原激活。独立冷验涵盖三原生、两 Web 以及旧 Reaver 和 Terran 房，共 131 个原动作。[Web 回执](evidence/reaver-siege-triangulation-web.public.json) · [冷验回执](evidence/reaver-siege-triangulation-cold.public.json)
 
 这补齐了 `summoned-child-action-continuation` 的第四个具名消费者，前三个为基础、Solarite 和 Phasing 的召唤后立即 Move。累计已验原子 10/18。Scarab Ø50 mm 仍用于工程房，39 条来源隔离。
+
+v21 满额原房第 68 签的组合回归中，通用位移完成器曾把 Siege Triangulation 的额外 Move 送入 PLACE 反应，导致合法移动被拒绝。完成器现按已验证的位移计划分派。Solarite Scarab 完成移动，激活仍由 Reaver 持有。原生回归使用原房状态并核对房间描述符。另以旧 Stalker Blink 的三份签名冷重放，确认 PLACE 后的 Veil of Shadows 治疗仍结算至原哈希。[额外 Move 与 PLACE 对照](evidence/reaver-extra-move-place-boundary.public.json)

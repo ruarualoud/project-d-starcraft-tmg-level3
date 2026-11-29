@@ -3427,6 +3427,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   }
   function finishRelocationTransition(applied, sourceAction) {
     const result = { ...applied, state: refreshOfficialReleaseRosterDerivedStateV2({ context, state: applied.state }) };
+    if (sourceAction.relocationPlan?.effectKind === 'extra_move') return result;
     return postPlaceReactions ? postPlaceReactions.open(result, sourceAction) : result;
   }
   function settleFireWallSet(state, parent, parameters, options, resumingAfterHits = false) {
