@@ -377,6 +377,8 @@
           },
           "standardExtraMoveBoundary": {
             "prefixRevision": 68,
+            "webSignedMoveRevision": 69,
+            "webSignedParentFinishRevision": 70,
             "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
             "roomDescriptorUnchanged": true,
             "placeControlSignedReceipts": 3,

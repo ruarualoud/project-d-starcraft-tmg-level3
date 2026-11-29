@@ -21,5 +21,14 @@
     "newSignedActions": 0
   },
   "newGameAtoms": 0,
-  "fullMatchAdmission": false
+  "fullMatchAdmission": false,
+  "webSignedSuccessor": {
+    "revision": 69,
+    "preStateHash": "70ab8fac448e9a2048c9ceb9d7b822b8ee44c3616037128046d51ee6f5cf3fc6",
+    "stateHash": "cdd2ac1c617e2b8667f0eb4634abdedc649b511ce85458c62f32612eace738fa",
+    "applyingSeatKey": "player1",
+    "explicitConfirmation": true,
+    "linkedParentFinishRevision": 70,
+    "openedAfterPlace": false
+  }
 }

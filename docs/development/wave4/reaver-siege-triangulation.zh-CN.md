@@ -9,3 +9,5 @@
 这补齐了 `summoned-child-action-continuation` 的第四个具名消费者，前三个为基础、Solarite 和 Phasing 的召唤后立即 Move。累计已验原子 10/18。Scarab Ø50 mm 仍用于工程房，39 条来源隔离。
 
 v21 满额原房第 68 签的组合回归中，通用位移完成器曾把 Siege Triangulation 的额外 Move 送入 PLACE 反应，导致合法移动被拒绝。完成器现按已验证的位移计划分派。Solarite Scarab 完成移动，激活仍由 Reaver 持有。原生回归使用原房状态并核对房间描述符。另以旧 Stalker Blink 的三份签名冷重放，确认 PLACE 后的 Veil of Shadows 治疗仍结算至原哈希。[额外 Move 与 PLACE 对照](evidence/reaver-extra-move-place-boundary.public.json)
+
+工程服务续接原房第 68 签。玩家一通过 Web 明确确认第 69 签，Solarite Scarab 完成额外 Move。第 70 签由同一席结束 Reaver 激活。两步状态哈希逐签相接，第 69 签未开启 PLACE 反应。[原房签名回执](evidence/reaver-extra-move-place-boundary.public.json)
