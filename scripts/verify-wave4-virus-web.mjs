@@ -355,6 +355,7 @@ try {
             assert.ok(receipts.every(receipt=>receipt.applyingSeatKey==='player2'&&receipt.confirmationProofHash&&receipt.refereeSignature));
             sourceState=bundle.initialEnvelope.state;
           }
+          if(item.fireWallCloseRanksReplan)sourceState=bundle.initialEnvelope.state;
           trace.push(...receipts.map(r=>({actionType:r.action.actionType,definitionId:definitionOf(r.action)||null,sideKey:r.action.sideKey,
             stateRevision:r.postStateRevision,stateHash:r.postStateHash,restoredFromSignedJournal:true})));
         }finally{store.close();}
@@ -379,7 +380,7 @@ try {
         await pages[owner].getByText(/LegalSpace hash:\s*[a-f0-9]{64}/).waitFor({timeout:15000});
       }
       const readOnlyScopedReentry=reenterCompleted&&scopedWitnessRooms;
-      let primaryUsed=readOnlyScopedReentry||trace.some(t=>item.definitionId&&t.definitionId===item.definitionId
+      let primaryUsed=readOnlyScopedReentry||Boolean(item.fireWallCloseRanksReplan&&trace.length)||trace.some(t=>item.definitionId&&t.definitionId===item.definitionId
         ||t.actionType===firebatDeclarationType(item)
         ||isFireWallMovementProposal(item,t)
         ||item.flow==='fire-wall-charge'&&t.actionType==='resolve_charge'
@@ -497,7 +498,7 @@ try {
         assert.ok(choice,'WEB_TURRET_SUCCESSOR_MISSING:'+JSON.stringify(menu));
         const accepted=await operate(pages[owner],item,choice,parameterized);
         trace.push(accepted);
-        if(!primaryUsed&&isFireWallMovementProposal(item,choice)&&!item.fireWallMotionReplan&&!item.onTableSetReplan){
+        if(!primaryUsed&&isFireWallMovementProposal(item,choice)&&!item.fireWallMotionReplan&&!item.onTableSetReplan&&!item.fireWallCloseRanksReplan){
           const held=(await current(item)).envelope.state,actor=held.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
           const original=state.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
           assert.equal(held.pendingOfficialFireWallMovement.stage,isFireWallOverlap(item)?'choose':'damage');
@@ -691,13 +692,40 @@ try {
         }
       }else if(isFireWallCloseRanks(item)){
         const state=final.envelope.state,events=await signedEvents(item);
-        const trigger=events.findIndex(event=>event.type==='fire_wall_triggered_before_movement');
-        const damage=events.findIndex(event=>event.type==='automatic_hits_damage');
-        const move=events.findIndex(event=>event.type==='close_ranks_movement_committed');
-        const attack=events.findIndex(event=>event.type==='close_combat_attack'&&event.pieceId===item.fireWallMovingUnitId);
-        assert.ok(trigger>=0&&damage>trigger&&move>damage&&attack>move);
-        assert.equal(events[damage].stages.armourRolls.length,5);
-        assert.equal(events[move].attackDiceRolled,false);
+        if(item.fireWallCloseRanksReplan){
+          const {oldLeaderId,newLeaderId}=item.fireWallCloseRanksReplan;
+          const original=sourceState.pieces.find(piece=>piece.id===item.fireWallMovingUnitId);
+          const mover=state.pieces.find(piece=>piece.id===original.id);
+          const survivor=mover.models.find(model=>model.id===newLeaderId);
+          const [{xMilliInches,yMilliInches,elevation,supportTerrainIds}]=item.fireWallFightParameters.path;
+          assert.equal(sourceState.pendingOfficialFireWallMovement.stage,'fight');
+          assert.equal(sourceState.pendingOfficialFireWallMovement.closeRanksCommitted,false);
+          assert.ok(original.models.find(model=>model.id===oldLeaderId).isDestroyed);
+          assert.ok(mover.models.find(model=>model.id===oldLeaderId).isDestroyed);
+          assert.equal(mover.lastLeadingModelId,newLeaderId);
+          assert.deepEqual([survivor.xInches,survivor.yInches],[xMilliInches/1000,yMilliInches/1000]);
+          assert.equal(survivor.elevation,elevation);
+          assert.deepEqual(survivor.supportTerrainIds,supportTerrainIds);
+          const receipts=await signedReceipts(item);
+          assert.equal(receipts[0].applyingSeatKey,item.phoneSide);
+          assert.ok(receipts.every(receipt=>receipt.refereeSignature&&receipt.confirmationProofHash));
+          let intent=receipts[0].action;
+          while(intent&&!intent.fireWallFightContinuation)intent=intent.sourceAction;
+          assert.ok(intent?.fireWallFightContinuation);
+          const parameters=intent.fireWallFightContinuation.parameters;
+          const path=parameters.path.map(point=>({elevation:'ground',supportTerrainIds:[],...point}));
+          assert.deepEqual({...parameters,path},item.fireWallFightParameters);
+          assert.equal(events.filter(event=>event.type==='close_combat_attack'&&event.pieceId===mover.id).length,1);
+          assert.ok(!events.some(event=>event.type==='automatic_hits_damage'||event.type==='fire_wall_triggered_before_movement'));
+        }else{
+          const trigger=events.findIndex(event=>event.type==='fire_wall_triggered_before_movement');
+          const damage=events.findIndex(event=>event.type==='automatic_hits_damage');
+          const move=events.findIndex(event=>event.type==='close_ranks_movement_committed');
+          const attack=events.findIndex(event=>event.type==='close_combat_attack'&&event.pieceId===item.fireWallMovingUnitId);
+          assert.ok(trigger>=0&&damage>trigger&&move>damage&&attack>move);
+          assert.equal(events[damage].stages.armourRolls.length,5);
+          assert.equal(events[move].attackDiceRolled,false);
+        }
         assert.equal(state.pendingOfficialFireWallMovement,undefined);
         assert.equal(state.pendingOfficialMeleePoolChoice,undefined);
         assert.ok(!state.board.tokens.some(token=>token.tokenKind==='fire_wall'));
@@ -1134,6 +1162,10 @@ try {
           replacementLeaderId:item.fireWallMotionReplan.newLeaderId,survivingModelIds:item.fireWallMotionReplan.survivedModelIds}:{}),
         ...(isFireWallCloseRanks(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           damageBeforeMovementAndFight:true,actualFightResolved:true}:{}),
+        ...(item.fireWallCloseRanksReplan?{closeRanksCasualtyReplanVerified:true,wallDamageResolvedInSource:true,
+          phoneViewportWidth:pages[item.phoneSide].viewportSize().width,
+          replacementLeaderId:item.fireWallCloseRanksReplan.newLeaderId,
+          replacementPosition:item.fireWallFightParameters.path[0]}:{}),
         ...(isFireWallSummon(item)?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),
           placementDefinitionId:item.placementDefinitionId,offBoardSummonDamageVerified:true,parentActivationRetained:true,
           ...(item.holoDecoy?{decoyAbilityTargetRestrictionVerified:true,cpPayments:1}:{nimbleEvadeVerified:true}),

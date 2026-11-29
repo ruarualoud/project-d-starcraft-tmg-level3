@@ -67,6 +67,8 @@ Web 专项从冲锋已掷骰的八个原生签名动作启动。390 px 手机席
 
 双模型 Marauder 的第 11 签 Close Ranks 先触发火墙。第 14 签结算 2 点伤害，由 Marauder 所属席选择移除原领队。幸存模型在第 15 签重选领队和落点并开始近战骰池，第 17 签结清一轮近战。全程只触发一次火墙，原房十七签冷重放一致。[多模型 Close Ranks 重排原签](evidence/fire-wall-close-ranks-replan-native.public.json)
 
+Web 专项从原生第 14 签的伤亡棋面开始。390 px 所属席提交幸存者的新路线与攻击分配，三签结清近战。双席重进后，重放保留新领队、精确落点与 0 次新增火墙结算；再次只读重进新增签名 0。[多模型 Close Ranks 手机重排](evidence/fire-wall-close-ranks-replan-web.public.json)
+
 ## Set 的直接 PLACE 结算
 
 3.267.0 工程配置接入原生 relocation 的 Set 落点。火墙检验各模型落点与底座的距离。Blink 的原地到落点连线穿过火墙而落点超出 1 英寸时，原生预览没有火墙触发。实际触发后，先扣 Blink 的 PE 或耗尽 Warp Prism 的源卡，再移除火墙和结算 HITS。幸存者的落点由同一原生规则器重新校验。费用和能力使用次数只提交一次，发生阵亡时取消落点。

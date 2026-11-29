@@ -5984,11 +5984,11 @@
         "docs/development/wave4/evidence/fire-wall-deploy-multimodel-web.public.json",
         "docs/development/wave4/evidence/fire-wall-set-blink-replan-native.public.json",
         "docs/development/wave4/evidence/fire-wall-set-blink-replan-web.public.json",
-        "docs/development/wave4/evidence/fire-wall-close-ranks-replan-native.public.json"
+        "docs/development/wave4/evidence/fire-wall-close-ranks-replan-native.public.json",
+        "docs/development/wave4/evidence/fire-wall-close-ranks-replan-web.public.json"
       ],
       "remaining": [
         "remaining_multi_model_summon_and_morph_hosts",
-        "multimodel_close_ranks_casualty_replan_web_verification",
         "close_ranks_fire_wall_token_displacement_combination_verification",
         "multimodel_charge_casualty_replan_and_terran_charge_combination_verification"
       ],
@@ -6032,6 +6032,15 @@
         "completedMeleeAttacks": 1,
         "wallTriggers": 1,
         "readOnlyColdReplay": true
+      },
+      "multiModelCloseRanksWeb": {
+        "sourcePrefixReceipts": 14,
+        "signedActions": 3,
+        "completedMeleeAttacks": 1,
+        "additionalWallDamageSettlements": 0,
+        "phoneViewportWidth": 390,
+        "bothSeatsReplayVerified": true,
+        "newSignedActionsOnReadOnlyReentry": 0
       }
     }
   ],
