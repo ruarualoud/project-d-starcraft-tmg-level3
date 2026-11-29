@@ -64,6 +64,20 @@
         "docs/development/wave4/evidence/pvp-engineering-web-slayer-elevated-full-budget-standard.public.json"
       ]
     },
+    "latestEngineeringReleaseSelectionEvidence": {
+      "abilityScope": "scoped_native_abilities_v23",
+      "restartedDefaultScope": "scoped_native_abilities_v19",
+      "fullBudgetScales": [
+        "Skirmish",
+        "Standard"
+      ],
+      "sourceHeldDefinitions": 39,
+      "fullMatchAdmission": false,
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/pvp-slayer-elevated-skirmish-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-slayer-elevated-full-budget-standard-release-selection-web.public.json"
+      ]
+    },
     "latestEngineeringCombatEvidence": {
       "abilityScope": "scoped_native_abilities_v23",
       "revisionByScale": {
