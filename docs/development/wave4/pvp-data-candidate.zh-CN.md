@@ -67,6 +67,8 @@ v20 的 500 分原房至第二轮第 55 签，Firebat 遇到两道火墙，所�
 
 第五轮第四发 Shock Cannon 有三个批次。第 176／177 签分别结算两个溅射批，各投 1 骰、无 Surge。第 178 签保留主批命中骰，防守席第 180／182 签签入 Ground Armor 与 TOUGH，第 183 签按原骰结清主批，投 5 骰、固定 Surge 1，武器和声明各收尾一次。三批均无伤亡。审计拒绝篡改后续签名批次选定的单位。[第五轮原房回执](evidence/pvp-engineering-web-creep-displacement-full-budget-siege-fifth-round-standard.public.json)
 
+v20 的 2000 分原房在第五轮第 194 签以 2–2 结束。原服务与独立服务均恢复桌面、390 px 手机两席。终态、比分和四发 Shock Cannon 的全部批次回执逐字段一致，独立服务新增签名 0。[2000 分原房终局](evidence/pvp-engineering-web-creep-displacement-full-budget-match-standard.public.json) · [独立双席冷重放](evidence/pvp-engineering-web-creep-displacement-full-budget-terminal-replay-standard.public.json)
+
 两间工程房已继续完成 Move、真实攻击与第二轮任务计分，进入第三轮。500 分 Slayer 的 Particle Disruptors 移除一个 Firebat 模型，Firebat 随后完成 Perdition Flamethrower 攻击。2000 分 Infested Marine 的 Infested C-14 Rifle 完成攻击结算。检查点分别在第 52 和 54 个签名动作，两房当时的比分均为 0–0。结算沿用各房首次开局时冻结的能力配置。
 
 两席在桌面和手机布局恢复各自身份。后续动作由浏览器测试经对应席位的 Web API 提交，每步走预览、显式确认、控制租约和签名结算。运行 `--combat-checkpoint` 可只读核对已签名攻击，运行 `--continue-match` 可从原签名进度推至终局。第三轮检查点保留用于复核。Firebat 的模板估算与正式几何继续待核。[双席实战检查点](evidence/pvp-engineering-web-combat.public.json)
