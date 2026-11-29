@@ -70,3 +70,5 @@ Firebat 喷火模板 190 × 60 mm 仅供工程估算，正式轮廓与尺寸待�
 两个 `scoped_native_abilities_v5` 工程房均完成第五轮任务终局，桌面与 390 px 席位各自恢复并核对最终状态和重放。500 分房 144 签，1–1，完成 Bloodshard Blink 与标记目标的 Particle Disruptors。Seek Bloodshed 的单／双模型绕地形由同版专项房验收。2000 分房 135 签，玩家二 2–1，实签三种 Scarab 召唤。第 66 签结算 Explosive Charge，Solarite Blast 移除 3 个目标模型。第 127 签结算 Proximity Detonation，Phase Blast 移除 2 个目标模型。两次攻击都先结算再移除 Scarab。[两规模终局与专项回执](evidence/pvp-engineering-web-terrain-match.public.json)
 
 工程配置 `scoped_native_abilities_v6` 新建 500／2000 分双席房。每房由桌面和 390 px 浏览器各导入一套军表，完成入场、原生预览、双方部署及开局重放，各五个签名动作。500 分部署两模型 Slayer 与四模型 Firebat，2000 分部署 Reaver 与六模型 Infested Marine，并从军表绑定 Stukov 的 Goliath 感染转换。同一份候选清单继续隔离 39 个来源定义。[新版双席开局回执](evidence/pvp-engineering-web-formation-terrain.public.json)
+
+新版 500 分房经五轮以 1–1 终局。147 个确认与裁判签名连续，包含 Bloodshard Blink 标记、对同一目标的 Particle Disruptors 实际攻击和友军 Supply 损失后由 Slayer 实际完成 Seek Bloodshed。两席分别从恢复入口重进并核对终局状态及重放。[500 分终局回执](evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json)

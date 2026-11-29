@@ -297,7 +297,8 @@
         "evidenceRefs": [
           "docs/development/wave4/evidence/pvp-engineering-web-directed-match.public.json",
           "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json",
-          "docs/development/wave4/evidence/pvp-engineering-web-terrain-match.public.json"
+          "docs/development/wave4/evidence/pvp-engineering-web-terrain-match.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json"
         ],
         "fullMatchAdmission": false,
         "latestConfigurationOpenings": {
@@ -307,6 +308,18 @@
             "Skirmish": 5,
             "Standard": 5
           }
+        },
+        "latestConfigurationTerminals": {
+          "abilityScope": "scoped_native_abilities_v6",
+          "results": [
+            {
+              "scale": "Skirmish",
+              "roomId": "product-wave4-pvp-ba3fd3ea-89df-497f-9087-e9da3d127508",
+              "signedActions": 147,
+              "bothSeatsTerminalReplay": true,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json"
+            }
+          ]
         }
       }
     }
@@ -323,10 +336,10 @@
     "productionPublish": false
   },
   "next": [
-    "完成新版 500／2000 分工程房的双席终局与重放，继续 Slayer 多障碍及跨高程证明。",
+    "完成新版 2000 分工程房双席终局与重放，继续 Slayer 多障碍及跨高程证明。",
     "继续火墙的其他召唤、变形与桌面、部署及近战位移中的多模型伤亡重排。",
     "继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T02:41:31.281Z"
+  "updatedAt": "2026-11-29T03:22:49.335Z"
 }

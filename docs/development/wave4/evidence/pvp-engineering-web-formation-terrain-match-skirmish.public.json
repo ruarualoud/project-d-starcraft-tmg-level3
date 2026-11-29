@@ -1,0 +1,120 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_match_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/pvp-data-candidate-v1/formation-terrain-web-mpgnLt",
+  "abilityScope": "scoped_native_abilities_v6",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "roomId": "product-wave4-pvp-ba3fd3ea-89df-497f-9087-e9da3d127508",
+      "checkpointRevision": 5,
+      "openingStateHash": "0d5c9b124c0665f06371341e82e954d7104862c5acec98e71309ac90dce0cefa",
+      "revision": 147,
+      "stateHash": "37bd705586d5f7e8d149336ed55aae7965d347e41fa8743d0745d9200b8fbae4",
+      "round": 5,
+      "phase": "cleanup",
+      "scores": {
+        "player1": 1,
+        "player2": 1
+      },
+      "terminal": true,
+      "signedActions": 142,
+      "actualAttacks": [
+        {
+          "revision": 12,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 72,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Particle Disruptors",
+          "targetPieceId": "player2-unit-1",
+          "casualtyCount": 2
+        },
+        {
+          "revision": 74,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-3",
+          "weaponName": "Quad K12",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 78,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 107,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-3",
+          "weaponName": "Quad K12",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 1
+        },
+        {
+          "revision": 111,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 135,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-3",
+          "weaponName": "Quad K12",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 1
+        },
+        {
+          "revision": 139,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 60,
+          "type": "bloodshard_blink_target_marked",
+          "definitionId": "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
+          "pieceId": "player1-unit-1",
+          "targetPieceId": "player2-unit-1"
+        },
+        {
+          "revision": 137,
+          "type": "seek_bloodshed_moved",
+          "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+          "pieceId": "player1-unit-1",
+          "targetPieceId": "player1-unit-2"
+        }
+      ],
+      "fullMatchAdmission": false,
+      "finalRound": 5,
+      "winnerSideKey": null,
+      "terminalReason": "mission_scheduled_round_limit",
+      "recoveredBothSeats": true,
+      "mineralBudget": 500,
+      "terminalReceiptCount": 147,
+      "bothSeatsTerminalReplay": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "openingVerificationRef": "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain.public.json"
+}
