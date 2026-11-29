@@ -4,9 +4,9 @@
 
 当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-29T02:25:00.093Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-29T02:33:52.347Z。本页由 coordination/current-development.json 生成，不追加历史。
 
-Slayer 新版支持矩形地形约束下的双模型随队落点，Warp Prism Phase 已签并通过 390 px 双席重放；两间 Seek 绕障也已双席重放。新版 500／2000 分整局在验。Proxy Pylon、Hostile Incubation、Griffin Support 三个火墙设置入口已验。
+Slayer 3.274.0 验证矩形墙约束 Phase 与单、双模型 Seek，三个 390 px Web 专项已双席恢复重放。新版两规模房各五签通过双席导表、进房和部署，两房继续整局。三个火墙设置入口已验。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 

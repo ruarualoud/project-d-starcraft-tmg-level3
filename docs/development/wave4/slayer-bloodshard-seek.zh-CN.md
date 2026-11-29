@@ -45,7 +45,7 @@ Seek Bloodshed 以实际 Autocannon 命中造成友军 Supply 由 2 降至 1 来
 
 工程配置 `scoped_native_abilities_v6` 的 Slayer 规则绑定 3.274.0。圆底随队模型的距离证明纳入当前棋盘的阻放矩形单元。连续下界以底座碰撞、圆边和矩形边求交计算，确认仍走原生领队路线、模型占位和队形连线校验。Seek 的寻位与 Bloodshard 的 PLACE 共用这项几何证明，沿用现有规则原子。
 
-Warp Prism Phase 的双模型房实际签入随队距敌 2.154 英寸的落点，并拒绝偏离方向的领队和更远的随队落点。新版原生范围覆盖 Slayer 自身 Blink、Warp Prism Phase、友军底座挤压和矩形墙挤压的四间房，共 4 签并冷重放。[PLACE 原生回执](evidence/slayer-placement-v5.public.json)
+Warp Prism Phase 的双模型房给出 2.154 英寸的随队距敌下界，实签落点距敌 2.155 英寸，处于原生千分之一英寸的容差内。规则器拒绝偏离方向的领队和更远的随队落点。新版原生范围覆盖 Slayer 自身 Blink、Warp Prism Phase、友军底座挤压和矩形墙挤压的四间房，共 4 签并冷重放。[PLACE 原生回执](evidence/slayer-placement-v5.public.json)
 
 新版 390 px Web 专项验证了这次 Phase 的地形落点，以及两间 Seek 单、双模型绕障房。Seek 由实际供给损失进入反应，分别移动 8 英寸和 4 英寸，各支付 1 PE。三间 Web 房共 5 签，各由两席恢复并重放。[Phase 双席回执](evidence/slayer-placement-terrain-formation-web.public.json) · [Seek 原生回执](evidence/slayer-seek-v5.public.json) · [Seek 双席回执](evidence/slayer-seek-web-v5.public.json)
 

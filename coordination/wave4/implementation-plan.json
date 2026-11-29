@@ -300,8 +300,8 @@
         ],
         "fullMatchAdmission": false,
         "latestConfigurationOpenings": {
-          "abilityScope": "scoped_native_abilities_v5",
-          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-terrain.public.json",
+          "abilityScope": "scoped_native_abilities_v6",
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain.public.json",
           "signedActionsByScale": {
             "Skirmish": 5,
             "Standard": 5
@@ -327,5 +327,5 @@
     "继续 Wave4 剩余准入定义、完整发布选择、新军表覆盖与媒体。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T02:25:00.093Z"
+  "updatedAt": "2026-11-29T02:33:52.347Z"
 }
