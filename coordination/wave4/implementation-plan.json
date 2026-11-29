@@ -295,7 +295,8 @@
         "docs/development/wave4/evidence/pvp-builder-media-web.public.json",
         "docs/development/wave4/evidence/pvp-battlefield-media-web.public.json",
         "docs/development/wave4/evidence/pvp-release-selection-web.public.json",
-        "docs/development/wave4/evidence/pvp-siege-template-web-room.public.json"
+        "docs/development/wave4/evidence/pvp-siege-template-web-room.public.json",
+        "docs/development/wave4/evidence/pvp-reaver-release-selection-web.public.json"
       ],
       "dependsOn": [
         "T28-W4-02"
@@ -499,6 +500,12 @@
           },
           "skirmishExactMineralSpent": 500,
           "skirmishActiveDefinitionCount": 71
+        },
+        "releaseSelection": {
+          "restartedDefaultScope": "scoped_native_abilities_v13",
+          "nativeDefinitionCount": 7,
+          "bothSeatsRecovered": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-reaver-release-selection-web.public.json"
         }
       }
     },
@@ -772,5 +779,5 @@
     "续验 v12、v13 和 v14 的两规模原签房、复合能力实战及终局冷重放。",
     "继续正式几何和 Firebat 模板的来源核对，190 × 60 mm 为工程估算。"
   ],
-  "updatedAt": "2026-11-29T12:10:19.183Z"
+  "updatedAt": "2026-11-29T12:14:09.583Z"
 }

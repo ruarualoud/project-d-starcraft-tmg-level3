@@ -1,0 +1,35 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_release_selection_web_v1",
+  "status": "passed_engineering_release_selection",
+  "directoryRef": "build/wave4-web/reaver-release-selection-cpDJMd",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v1",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "mapBinding": {
+    "missionRecordKey": "faction_cards:mission_hold_position",
+    "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+    "seedId": "standard-d6-1"
+  },
+  "chosenAbilityScope": "scoped_native_abilities_v14",
+  "restartedDefaultScope": "scoped_native_abilities_v13",
+  "roomId": "product-wave4-pvp-32f5791d-c036-43b5-86a8-16093ead431d",
+  "stateHash": "cf5076e12f989b9c518701126a93cd96cbfa697090c4e152b60a7ce674c54ad0",
+  "sameScopeAfterServerRestart": true,
+  "roomColdRecoveryBothSeats": true,
+  "rosterExportImportRoundTrip": true,
+  "mismatchedSetupImportRejected": true,
+  "legacyTextImportVerified": true,
+  "reaverDefinitionIds": [
+    "unit:reaver/microfactory-movement-phase@1",
+    "unit:reaver/shuttle-movement-phase@1",
+    "unit:reaver/siege-triangulation-assault-phase@1",
+    "unit:reaver/crawl-over-combat-phase@1",
+    "unit:scarab/nimble-any-phase@1",
+    "unit:solarite_scarab/nimble-any-phase@1",
+    "unit:phasing_scarab/nimble-any-phase@1"
+  ],
+  "shuttleRoundEndExecutorBound": true,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

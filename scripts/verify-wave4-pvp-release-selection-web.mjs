@@ -7,7 +7,8 @@ import {createInterface} from 'node:readline';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
-import {WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE}
+import {WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
+  WAVE4_FIRE_WALL_ABILITY_SCOPE,WAVE4_REAVER_ABILITY_SCOPE,WAVE4_PVP_REAVER_DEFINITIONS}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 
@@ -19,10 +20,16 @@ const prefix='/starcraft-tmg-level3/product/v1';
 const armyKey='@project-d/starcraft-tmg/product/v1/army-lists';
 const read=async ref=>JSON.parse(await fs.readFile(ref,'utf8'));
 const siege=process.argv.includes('--siege-template');
-const scale=siege?'Standard':'Skirmish';
-const mineralBudget=siege?2000:500;
-const selectedScope=siege?WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE:WAVE4_FIREBAT_ABILITY_SCOPE;
-const candidates=createWave4PvpRosterCandidates({firebatFlamerUpgrade:true,siegeTemplateDemo:siege})
+const reaver=process.argv.includes('--reaver');
+assert.ok(!(siege&&reaver));
+const standard=siege||reaver;
+const scale=standard?'Standard':'Skirmish';
+const mineralBudget=standard?2000:500;
+const selectedScope=reaver?WAVE4_REAVER_ABILITY_SCOPE:siege?WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE:WAVE4_FIREBAT_ABILITY_SCOPE;
+const restartedDefaultScope=reaver?WAVE4_FIRE_WALL_ABILITY_SCOPE:WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE;
+const restartedFlag=reaver?'--fire-wall-abilities':'--compound-terrain-abilities';
+const candidates=createWave4PvpRosterCandidates({firebatFlamerUpgrade:true,siegeTemplateDemo:standard,
+  reaverDemo:reaver,stukovCombatDemo:reaver,fireWallDemo:reaver})
   .filter(row=>row.scaleId===scale);
 let child;
 
@@ -89,7 +96,7 @@ async function importRoster(page,text,name){
 const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
 let proof;
 try{
-  const initial=await start(siege?'--siege-template-abilities':'--firebat-abilities');
+  const initial=await start(reaver?'--reaver-abilities':siege?'--siege-template-abilities':'--firebat-abilities');
   assert.equal(initial.newRoomAbilityScope,selectedScope);
   const desktop=await browser.newContext({viewport:{width:1280,height:900},permissions:['clipboard-read','clipboard-write']});
   const phone=await browser.newContext({viewport:{width:390,height:844}});
@@ -127,7 +134,7 @@ try{
     const name='Wave4 selection '+index;
     const text=rosterText(candidates[index],catalogue,name);
     if(index===0){
-      const otherSetup=siege?'wave4-engineering-skirmish':'wave4-engineering-standard';
+      const otherSetup=standard?'wave4-engineering-skirmish':'wave4-engineering-standard';
       const minerals='Minerals: '+mineralBudget;
       await page.locator('textarea').fill(text.replace(minerals,minerals+'\n'+stamp.replace(setupId,otherSetup)));
       await importButton(page).click();
@@ -157,8 +164,8 @@ try{
   assert.equal(submitted.lineup.ready,false);
   await stop();
 
-  let restarted=await start('--compound-terrain-abilities');
-  assert.equal(restarted.newRoomAbilityScope,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE);
+  let restarted=await start(restartedFlag);
+  assert.equal(restarted.newRoomAbilityScope,restartedDefaultScope);
   const resumed=await product(guest,restarted,lineup);
   assert.equal(resumed.lineup.releaseSelection.abilityScope,selectedScope);
   const ready=await product(guest,restarted,lineup+'/submit',{army:armies[1]});
@@ -184,9 +191,19 @@ try{
   assert.ok(actions.includes('firebat_flamer_attack')&&actions.includes('firebat_flamer_fight'));
   if(siege)assert.ok(actions.includes('blast_template_attack')&&actions.includes('resolve_blast_template_batch')
     &&actions.includes('choose_blast_template_casualties'));
+  const reaverDefinitionIds=reaver?Object.values(WAVE4_PVP_REAVER_DEFINITIONS).flat():[];
+  if(reaver){
+    const piece=authority.state.pieces.find(row=>row.officialUnitRecordKey==='army_units:reaver');
+    assert.deepEqual([...piece.selectedUpgradeNames].sort(),['Phasing Scarab','Shuttle','Solarite Scarab']);
+    assert.equal(authority.state.officialUnitLifecycleFamilySourceBundle.semanticVersion,'2.27.0');
+    assert.equal(authority.state.officialEngineeringBeaconRoundEnd,authority.state.officialBattlefieldAssetFamilySourceBundle.bundleHash);
+    const scope=await read(path.join(roomDir,'scope.json'));
+    assert.ok(reaverDefinitionIds.every(id=>scope.sourceDefinitionIds.includes(id)));
+    assert.ok(actions.includes('resolve_unit_lifecycle_consumer'));
+  }
   await stop();
 
-  restarted=await start('--compound-terrain-abilities');
+  restarted=await start(restartedFlag);
   const hashes=[];
   for(const [index,page] of [host,guest].entries()){
     const {joinUrl}=await product(page,restarted,lineup+'/enter',{});
@@ -209,12 +226,13 @@ try{
   assert.deepEqual(await read(path.join(roomDir,'runtime.json')),runtime);
   proof={schema:'starcraft_tmg_wave4_pvp_release_selection_web_v1',status:'passed_engineering_release_selection',
     directoryRef:path.relative(root,directory),releaseId,sourceHash:setup.sourceHash,mapBinding:setup.mapBinding,
-    chosenAbilityScope:selectedScope,restartedDefaultScope:WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,
+    chosenAbilityScope:selectedScope,restartedDefaultScope,
     roomId,stateHash:hashes[0],sameScopeAfterServerRestart:true,roomColdRecoveryBothSeats:true,
     rosterExportImportRoundTrip:true,mismatchedSetupImportRejected:true,legacyTextImportVerified:true,
     ...(siege?{siegeTemplateRoomExecutorBound:true,geometryDiameterMillimetres:127}:{}),
+    ...(reaver?{reaverDefinitionIds,shuttleRoundEndExecutorBound:true}:{}),
     sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false};
 }finally{await browser.close();await stop();}
-const evidenceFile=siege?'pvp-siege-template-web-room.public.json':'pvp-release-selection-web.public.json';
+const evidenceFile=reaver?'pvp-reaver-release-selection-web.public.json':siege?'pvp-siege-template-web-room.public.json':'pvp-release-selection-web.public.json';
 await atomicWrite(path.join(root,'docs/development/wave4/evidence',evidenceFile),JSON.stringify(proof,null,2)+'\n');
 console.log(JSON.stringify(proof));

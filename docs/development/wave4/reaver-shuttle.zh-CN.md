@@ -19,3 +19,5 @@ Microfactory 和 Hostile Incubation 使用单位生命周期 2.27.0 的共同来
 原 2000 分房第 6 签实际设置 Ø80 mm 工程炮塔。磁盘恢复后按原第 6 签重新入席，沿用同一炮塔坐标、能力锁和状态哈希。桌面与手机双席核对开局重放，两规模继续整局。[2000 分开局回执](evidence/pvp-engineering-web-reaver-standard.public.json)
 
 另以 Reaver、Zealot 和 Sentry 组成合法的 500 分军表。Templar Archives 提供 Sentry 所需的 Support 位。500／2000 分两套 Reaver 军表各通过五签原生开局和独立只读冷重放，均实签部署 Reaver 并绑定七条定义。[两规模原生回执](evidence/pvp-engineering-reaver-openings.public.json)
+
+2000 分 Builder 导出并回读带 v14 标记的军表，并拒绝不同配置的导入。将服务默认切换为 v13 后，另一席加入时仍沿用 v14，重启后双席恢复相同战桌哈希。三项已购升级、七条定义与 Shuttle 轮末执行器均保留。[发布选择回执](evidence/pvp-reaver-release-selection-web.public.json)
