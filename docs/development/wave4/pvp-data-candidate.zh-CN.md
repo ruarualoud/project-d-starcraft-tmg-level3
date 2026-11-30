@@ -109,6 +109,10 @@ v28 在同房具备火墙和标记引导摆放时接入轮末中断。落点校�
 
 采用 Ravager 剩 1 伤口的声明棋位复验致死分支。第 23 签先结算 3 点伤害并移除 Ravager 及其 Burrow，随后取消同一轮末摆放。第 24 签关闭该轮末机会，第 25 签清理。原生独立冷重放一致。[致死取消](evidence/token-round-end-fire-wall-lethal.public.json)
 
+v28 的 500 分对阵双方花满。桌面席导入、导出和重导军表后，默认 v19 的服务仍给受邀席打开冻结的 v28 Builder。双方冷恢复后，沿原房五签开局，桌面部署四名 Firebat，390 px 席部署四名 Adept。两席在初始部署后恢复同一签名棋面。[发布选择](evidence/pvp-token-round-end-fire-wall-skirmish-release-selection-web.public.json) · [500 分原房开局](evidence/pvp-engineering-web-token-round-end-fire-wall-skirmish.public.json)
+
+2000 分双方各花满 2000 矿，Builder 保留传入的卡牌、编队规模和升级。桌面 Terran 军表同时选用 Firebat 与 Siege Tank，手机 Zerg 军表选用 Ravager、Corpser 与 Cocoon。默认改回 v19 后，双方仍在同一 v28 原房恢复，Ravager 的 32 mm Burrow 和 Squadron 继续绑定。[2000 分发布选择](evidence/pvp-token-round-end-fire-wall-standard-release-selection-web.public.json)
+
 v27 的 2000 分 Web 原房双方都花满预算。桌面席导出与重导后，房主服务默认值切回 v19，390 px 受邀席仍由准备房的冻结 v27 Builder 提交。独立服务恢复双席时保留同一候选、同一棋面及 Ravager 的 Squadron 来源定义。[v27 满额建房与双席恢复](evidence/pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json)
 
 v27 原房第三轮从第 77 签续打时，Reaver 的 Siege Triangulation 触发位移模型归属校验。位移查询与执行现在从签名几何计划读取实际移动单位。第 78 签由桌面席确认，移动单位为 Solarite Scarab，行动来源仍记录为 Reaver。该签的前态哈希与第 77 签一致。[v27 原房第 78 签](evidence/pvp-reaver-child-displacement-v27-original-web.public.json)

@@ -7,7 +7,8 @@ import {createInterface} from 'node:readline';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {createWave4PvpCocoonSkirmishRosters,createWave4PvpCocoonStandardRosters,createWave4PvpRoachlingSkirmishRosters,
-  createWave4PvpFullBudgetStandardRosters,createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
+  createWave4PvpFireWallTokenSkirmishRosters,createWave4PvpFullBudgetStandardRosters,
+  createWave4PvpFireWallTokenStandardRosters,createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
 import {OFFICIAL_REAVER_SUMMON_IDS} from '../packages/source-data/official-reaver-summon-source-v1.mjs';
 import {OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID} from '../packages/source-data/official-summon-data-bundle-v1.mjs';
 import {OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY} from '../packages/product-composition/official-slayer-bloodshard-v1.mjs';
@@ -20,6 +21,7 @@ import {readWave4FullStandardBudgetBySide,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,W
   WAVE4_CREEP_ABILITY_SCOPE,WAVE4_PVP_CREEP_PLACEMENT_IDS,WAVE4_PVP_STUKOV_CREEP_IDS,
   WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE,WAVE4_PHASE_PASS_ABILITY_SCOPE,WAVE4_PHASE_PRISM_ABILITY_SCOPE,WAVE4_PVP_COCOON_DEFINITION_IDS,
   WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE,WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE,WAVE4_TOKEN_ROUND_END_DEFINITIONS,
+  WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE,
   WAVE4_PVP_TURRET_DEFINITIONS}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
@@ -36,6 +38,9 @@ const reaver=process.argv.includes('--reaver');
 const phasePrismStandard=process.argv.includes('--phase-prism-standard');
 const tokenCoherencyStandard=process.argv.includes('--token-leading-coherency-standard');
 const tokenRoundEndStandard=tokenCoherencyStandard||process.argv.includes('--token-round-end-standard');
+const tokenFireWallSkirmish=process.argv.includes('--token-round-end-fire-wall-skirmish');
+const tokenFireWallStandard=process.argv.includes('--token-round-end-fire-wall-standard');
+const tokenFireWall=tokenFireWallSkirmish||tokenFireWallStandard;
 const explicitStandard=phasePrismStandard||process.argv.includes('--explicit-phase-pass-standard');
 const explicitSkirmish=process.argv.includes('--explicit-phase-pass-skirmish');
 const explicitPass=explicitStandard||explicitSkirmish;
@@ -55,16 +60,19 @@ const timing=tactics||process.argv.includes('--timing');
 const reserveAura=timing||fullBudgetStandard||process.argv.includes('--reserve-aura');
 const pylon=reserveAura||process.argv.includes('--tal-darim-pylon');
 const talDarim=pylon||process.argv.includes('--tal-darim');
-assert.ok([siege,reaver,talDarim,cocoonStandard,cocoonSkirmish,slayerElevatedSkirmish].filter(Boolean).length<=1);
-const standard=siege||reaver||talDarim||cocoonStandard;
+assert.ok([siege,reaver,talDarim,cocoonStandard,cocoonSkirmish,slayerElevatedSkirmish,tokenFireWallSkirmish,tokenFireWallStandard].filter(Boolean).length<=1);
+const standard=siege||reaver||talDarim||cocoonStandard||tokenFireWallStandard;
 const scale=standard?'Standard':'Skirmish';
 const mineralBudget=standard?2000:500;
-const selectedScope=tokenCoherencyStandard?WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE:tokenRoundEndStandard?WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE
+const selectedScope=tokenFireWall?WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE
+  :tokenCoherencyStandard?WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE:tokenRoundEndStandard?WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE
   :phasePrismStandard?WAVE4_PHASE_PRISM_ABILITY_SCOPE:explicitPass?WAVE4_PHASE_PASS_ABILITY_SCOPE:slayerElevated?WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE:roachling?WAVE4_ROACHLING_ABILITY_SCOPE:cocoon?WAVE4_COCOON_ABILITY_SCOPE:creep?WAVE4_CREEP_ABILITY_SCOPE:tactics?WAVE4_TACTICS_ABILITY_SCOPE:timing?WAVE4_TIMING_ABILITY_SCOPE:reserveAura?WAVE4_RESERVE_AURA_ABILITY_SCOPE:pylon?WAVE4_PYLON_ABILITY_SCOPE:talDarim?WAVE4_ROSTER_ABILITY_SCOPE:reaver?WAVE4_REAVER_ABILITY_SCOPE:siege?WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE:WAVE4_FIREBAT_ABILITY_SCOPE;
-const reopenPinnedBuilder=creep||cocoon||slayerElevatedSkirmish;
+const reopenPinnedBuilder=creep||cocoon||slayerElevatedSkirmish||tokenFireWall;
 const restartedDefaultScope=reopenPinnedBuilder?WAVE4_TACTICS_ABILITY_SCOPE:tactics?WAVE4_TIMING_ABILITY_SCOPE:timing?WAVE4_RESERVE_AURA_ABILITY_SCOPE:reserveAura?WAVE4_PYLON_ABILITY_SCOPE:pylon?WAVE4_ROSTER_ABILITY_SCOPE:talDarim?WAVE4_REAVER_ABILITY_SCOPE:reaver?WAVE4_FIRE_WALL_ABILITY_SCOPE:WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE;
 const restartedFlag=reopenPinnedBuilder?'--tactics-abilities':tactics?'--timing-abilities':timing?'--reserve-aura-abilities':reserveAura?'--pylon-abilities':pylon?'--roster-abilities':talDarim?'--reaver-abilities':reaver?'--fire-wall-abilities':'--compound-terrain-abilities';
-const candidates=cocoonStandard?createWave4PvpCocoonStandardRosters():roachlingSkirmish?createWave4PvpRoachlingSkirmishRosters()
+const candidates=tokenFireWallSkirmish?createWave4PvpFireWallTokenSkirmishRosters()
+  :tokenFireWallStandard?createWave4PvpFireWallTokenStandardRosters()
+  :cocoonStandard?createWave4PvpCocoonStandardRosters():roachlingSkirmish?createWave4PvpRoachlingSkirmishRosters()
   :cocoonSkirmish?createWave4PvpCocoonSkirmishRosters()
   :fullBudgetStandard?createWave4PvpFullBudgetStandardRosters():createWave4PvpRosterCandidates({firebatFlamerUpgrade:true,siegeTemplateDemo:standard,
   reaverDemo:reaver,stukovCombatDemo:reaver||talDarim,fireWallDemo:reaver||talDarim||slayerElevatedSkirmish,talDarimStandard:talDarim})
@@ -78,7 +86,7 @@ async function start(flag){
   const lines=createInterface({input:child.stdout});
   try{
     const service=await new Promise((resolve,reject)=>{
-      const timeout=setTimeout(()=>reject(new Error('WAVE4_RELEASE_SELECTION_SERVER_TIMEOUT')),90000);
+      const timeout=setTimeout(()=>reject(new Error('WAVE4_RELEASE_SELECTION_SERVER_TIMEOUT:'+flag)),300000);
       child.once('exit',code=>{clearTimeout(timeout);reject(new Error('WAVE4_RELEASE_SELECTION_SERVER_EXIT:'+code));});
       child.once('error',error=>{clearTimeout(timeout);reject(error);});
       lines.on('line',line=>{
@@ -133,7 +141,8 @@ async function importRoster(page,text,name){
 const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
 let proof;
 try{
-  const initial=await start(tokenCoherencyStandard?'--token-leading-coherency-abilities':tokenRoundEndStandard?'--token-round-end-abilities'
+  const initial=await start(tokenFireWall?'--token-round-end-fire-wall-abilities'
+    :tokenCoherencyStandard?'--token-leading-coherency-abilities':tokenRoundEndStandard?'--token-round-end-abilities'
     :phasePrismStandard?'--phase-prism-abilities':explicitPass?'--explicit-phase-pass-abilities':slayerElevated?'--slayer-elevated-abilities':roachling?'--roachling-abilities':cocoon?'--cocoon-abilities':creep?'--creep-displacement-abilities':tactics?'--tactics-abilities':timing?'--timing-abilities':reserveAura?'--reserve-aura-abilities':pylon?'--pylon-abilities':talDarim?'--roster-abilities':reaver?'--reaver-abilities':siege?'--siege-template-abilities':'--firebat-abilities');
   assert.equal(initial.newRoomAbilityScope,selectedScope);
   const desktop=await browser.newContext({viewport:{width:1280,height:900},permissions:['clipboard-read','clipboard-write']});
@@ -180,7 +189,7 @@ try{
       assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'[]').length,armyKey),0);
     }
     const imported=await importRoster(page,text,name);
-    if(fullBudgetStandard||cocoon||slayerElevatedSkirmish){
+    if(fullBudgetStandard||cocoon||slayerElevatedSkirmish||tokenFireWall){
       assert.deepEqual(imported.tacticalCardIds.map(id=>'tactical_cards:'+id),candidates[index].tacticalCardRecordKeys);
       assert.deepEqual(imported.roster.map(row=>['army_units:'+row.unitId,row.size,
         row.activeUpgrades.map(index=>row.availableUpgrades[index].name)]),
@@ -432,22 +441,29 @@ try{
     assert.equal(scope.runtimeOptions.includeFireWallPhasePrism,true);
   }
   let tokenRoundEndBindings;
-  if(tokenRoundEndStandard){
+  if(tokenRoundEndStandard||tokenFireWall){
     const scope=await read(path.join(roomDir,'scope.json'));
     const state=authority.state, policy=state.officialPsionicTransferRoundEndPolicy;
     const {adept,ravager,ravagerSquadron}=WAVE4_TOKEN_ROUND_END_DEFINITIONS;
     const definitionIds=state.officialPsionicTransferSourceBundle.routes.map(row=>row.definitionId);
-    assert.deepEqual(definitionIds,[adept,ravager]);
+    assert.deepEqual(definitionIds,tokenFireWallSkirmish?[adept]:tokenFireWallStandard?[ravager]:[adept,ravager]);
     assert.equal(runtime.engineeringRoundScope.tokenRoundEndPolicyHash,policy.policyHash);
     assert.ok(policy.sharedRoundEnd&&policy.outsideActivationReactions);
     assert.equal(state.officialPhasePassHandoff,OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1);
     const geometry=state.officialBattlefieldAssetComponentProfile.componentEvidence;
     assert.equal(geometry.shade.baseDiameterMm,40);
-    assert.equal(geometry.ravager_burrow.baseDiameterMm,32);
-    assert.equal(scope.characteristicRuntimeDefinitionIds.includes(ravagerSquadron),tokenCoherencyStandard);
-    tokenRoundEndBindings={definitionIds,policyHash:policy.policyHash,shadeMillimetres:40,ravagerBurrowMillimetres:32,
-      confirmationHash:geometry.ravager_burrow.confirmationHash,
-      ...(tokenCoherencyStandard?{ravagerCharacteristicDefinitionId:ravagerSquadron}:{})};
+    assert.equal(scope.characteristicRuntimeDefinitionIds.includes(ravagerSquadron),tokenCoherencyStandard||tokenFireWallStandard);
+    if(!tokenFireWallSkirmish)assert.equal(geometry.ravager_burrow.baseDiameterMm,32);
+    if(tokenFireWall){
+      assert.equal(scope.runtimeOptions.includeFireWallTokenRoundEnd,true);
+      for(const side of ['player1','player2'])assert.equal(authority.state.armyCompositionUpgradeAuditsBySide[side]
+        .armyResourceBudgetResult.mineralSpent,mineralBudget);
+    }
+    tokenRoundEndBindings={definitionIds,policyHash:policy.policyHash,
+      ...(!tokenFireWallStandard?{shadeMillimetres:40}:{}),
+      ...(!tokenFireWallSkirmish?{ravagerBurrowMillimetres:32,confirmationHash:geometry.ravager_burrow.confirmationHash}:{}),
+      ...(tokenFireWall?{roundEndFireWallBound:true,mineralSpentBySide:{player1:mineralBudget,player2:mineralBudget}}:{}),
+      ...(tokenCoherencyStandard||tokenFireWallStandard?{ravagerCharacteristicDefinitionId:ravagerSquadron}:{})};
   }
   await stop();
 
@@ -496,7 +512,8 @@ try{
     ...(pylon?{pylonDefinitionIds:WAVE4_PVP_PYLON_DEFINITIONS,overwatchSharesActivationEndConsumer:true}:{}),
     sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false};
 }finally{await browser.close();await stop();}
-const evidenceFile=tokenCoherencyStandard?'pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json'
+const evidenceFile=tokenFireWall?'pvp-token-round-end-fire-wall-'+scale.toLowerCase()+'-release-selection-web.public.json'
+  :tokenCoherencyStandard?'pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json'
   :tokenRoundEndStandard?'pvp-token-round-end-full-budget-standard-release-selection-web.public.json'
   :phasePrismStandard?'pvp-phase-prism-full-budget-standard-release-selection-web.public.json'
   :explicitPass?'pvp-explicit-phase-pass-'+scale.toLowerCase()+'-release-selection-web.public.json'

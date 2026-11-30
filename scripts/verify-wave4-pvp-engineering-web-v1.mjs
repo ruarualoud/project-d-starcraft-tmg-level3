@@ -4,13 +4,14 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {createWave4PvpCocoonSkirmishRosters,createWave4PvpCocoonStandardRosters,createWave4PvpRoachlingSkirmishRosters,
-  createWave4PvpFullBudgetStandardRosters,createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
+  createWave4PvpFireWallTokenSkirmishRosters,createWave4PvpFireWallTokenStandardRosters,createWave4PvpFullBudgetStandardRosters,
+  createWave4PvpRosterCandidates} from './compile-wave4-pvp-data-candidate.mjs';
 import {openWave3EngineeringStoreV1} from './support/wave3-room-boundary-fixture-v1.mjs';
 import {readWave4FullStandardBudgetBySide,wave4PvpEntryWitness,wave4PvpPylonEntryWitness,hasWave4DirectedAbilityScope,WAVE4_CERTIFIED_ABILITY_SCOPE,WAVE4_TERRAIN_ABILITY_SCOPE,
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
   WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_PHASE_PASS_ABILITY_SCOPE,WAVE4_PHASE_PRISM_ABILITY_SCOPE,hasWave4SlayerElevatedScope,WAVE4_PVP_COCOON_DEFINITION_IDS,hasWave4CocoonScope,hasWave4CreepScope,hasWave4TacticsScope,WAVE4_PVP_SCANNER_SWEEP_ID,WAVE4_PVP_ADDED_TACTICS,readWave4PvpBoundTactics,hasWave4TimingScope,hasWave4ReserveAuraScope,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
   WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
-  WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE,hasWave4TokenRoundEndScope,
+  WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE,WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE,hasWave4TokenRoundEndScope,
   hasWave4FireWallScope,hasWave4StukovCombatScope,hasWave4InfestedTurretScope,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {wave4AbilityIntent,wave4ReaverMatchIntent,wave4RoachlingPlacementIntent,
@@ -22,6 +23,7 @@ import {verifyWave4FirebatSettlements} from './support/wave4-firebat-settlement-
 import {allowsOfficialTemplateAdaptiveBatchOrderV13} from '../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
 import {OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1,hasOfficialPhaseActivationAvailableV1}
   from '../packages/rule-atoms/official-phase-activation-availability-v1.mjs';
+import {usesWave3FaqClarifications} from '../packages/rule-atoms/official-wave3-faq-clarifications-v1.mjs';
 import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1,hasOfficialFireWallBeforeCasualtyPolicyV1}
   from '../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
 import {allowsOfficialSpawnRoundSpecialAbilityV1,OFFICIAL_PROXY_PYLON_DEFINITION_ID} from '../packages/rule-atoms/official-spawn-round-ability-lock-v1.mjs';
@@ -29,14 +31,18 @@ import {inspectOfficialMultiModelCasualtySelectionV1} from '../packages/rule-ato
 import {createOfficialSelectedRosterSpatialActionRuntimeV1,instantiateOfficialSelectedRosterSpatialActionV1}
   from '../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
 import {createOfficialSummonedActionRuntimeV1} from '../packages/product-composition/official-summoned-action-runtime-v1.mjs';
-import {createOfficialUnitLifecycleFamilyAdapterV1} from '../packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs';
-import {createOfficialCreepCardComponentAdapterV2} from '../packages/product-composition/official-battlefield-asset-family-adapter-v1.mjs';
+import {createOfficialUnitLifecycleFamilyAdapterV1,
+  prepareOfficialTokenLeadingUnitPlacementV1} from '../packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs';
+import {createOfficialCreepCardComponentAdapterV2,
+  prepareOfficialTokenLeadingOriginPlacementV1} from '../packages/product-composition/official-battlefield-asset-family-adapter-v1.mjs';
 import {inspectOfficialSelectedRosterRangedTargetGeometryV1} from '../packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs';
 import {readOfficialFactionUnitConversionV1} from '../packages/rule-atoms/official-faction-unit-conversion-v1.mjs';
 import {OFFICIAL_FIREBAT_STIMPACK_ID,OFFICIAL_INCINERATOR_GAUNTLETS_ID} from '../packages/source-data/official-firebat-source-v1.mjs';
 import {OFFICIAL_COCOON_MORPH_DEFINITION_ID} from '../packages/source-data/official-respawn-morph-data-bundle-v1.mjs';
 import {OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID} from '../packages/source-data/official-summon-data-bundle-v1.mjs';
 import {prepareOfficialFireWallPlacementV1} from '../packages/product-composition/official-firebat-fire-wall-v1.mjs';
+import {createOfficialBattlefieldTokenPhysicalFootprintV1,createOfficialModelBaseFootprintV1,
+  evaluateOfficialPhysicalFootprintRelationV1} from '../packages/rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -89,10 +95,14 @@ const creepScope=hasWave4CreepScope(abilityScope);
 const slayerElevatedScope=hasWave4SlayerElevatedScope(abilityScope);
 const phasePassScope=abilityScope===WAVE4_PHASE_PASS_ABILITY_SCOPE;
 const tokenRoundEndScope=hasWave4TokenRoundEndScope(abilityScope);
-const roachlingScope=tokenRoundEndScope||abilityScope===WAVE4_ROACHLING_ABILITY_SCOPE;
-const cocoonScope=tokenRoundEndScope||!slayerElevatedScope&&hasWave4CocoonScope(abilityScope);
-const tacticsLabel=abilityScope===WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE?'-token-leading-coherency':tokenRoundEndScope?'-token-round-end'
-  :abilityScope===WAVE4_PHASE_PRISM_ABILITY_SCOPE?'-phase-prism':phasePassScope?'-explicit-phase-pass':slayerElevatedScope?'-slayer-elevated':roachlingScope?'-roachling':cocoonScope?'-cocoon':creepScope?'-creep-displacement':'-tactics';
+const tokenFireWallScope=abilityScope===WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE;
+const roachlingCandidate=tokenRoundEndScope||abilityScope===WAVE4_ROACHLING_ABILITY_SCOPE;
+const cocoonCandidate=tokenRoundEndScope||!slayerElevatedScope&&hasWave4CocoonScope(abilityScope);
+const includesRoachling=scale=>roachlingCandidate&&(!tokenFireWallScope||scale==='Standard');
+const includesCocoon=scale=>cocoonCandidate&&(!tokenFireWallScope||scale==='Standard');
+const tacticsLabel=tokenFireWallScope?'-token-round-end-fire-wall'
+  :abilityScope===WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE?'-token-leading-coherency':tokenRoundEndScope?'-token-round-end'
+  :abilityScope===WAVE4_PHASE_PRISM_ABILITY_SCOPE?'-phase-prism':phasePassScope?'-explicit-phase-pass':slayerElevatedScope?'-slayer-elevated':roachlingCandidate?'-roachling':cocoonCandidate?'-cocoon':creepScope?'-creep-displacement':'-tactics';
 const timingDefinitionIds=new Set(timingScope?JSON.parse(await fs.readFile(path.join(root,
   'content/source-releases/wave4-20261127/abilities/ability-diff.json'),'utf8')).timingReactionDefinitionIds:[]);
 assert.ok(!reuseSiegeLineup||abilityScope===WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE);
@@ -109,7 +119,8 @@ const openingEvidence=onlyScale?path.join(directory,evidenceBase+'-'+onlyScale.t
 const roundEvidence=path.join(evidenceDirectory,evidenceBase+'-round.public.json');
 const baseCandidates=fullBudgetStandard?createWave4PvpFullBudgetStandardRosters():createWave4PvpRosterCandidates({firebatFlamerUpgrade:flamer,siegeTemplateDemo:siege,
   stukovCombatDemo:stukovScope,fireWallDemo:fireWallScope,reaverDemo:reaverScope,talDarimStandard:talDarimScope});
-const candidates=cocoonScope?[...(roachlingScope?createWave4PvpRoachlingSkirmishRosters():createWave4PvpCocoonSkirmishRosters()),
+const candidates=tokenFireWallScope?[...createWave4PvpFireWallTokenSkirmishRosters(),...createWave4PvpFireWallTokenStandardRosters()]
+  :cocoonCandidate?[...(roachlingCandidate?createWave4PvpRoachlingSkirmishRosters():createWave4PvpCocoonSkirmishRosters()),
   ...createWave4PvpCocoonStandardRosters()]:baseCandidates;
 const domainButton=(page,domain)=>page.getByTestId('native-domain-'+domain.domainId);
 
@@ -801,6 +812,63 @@ function fullBudgetSiegeReserveIntent(state,domains,enemy){
     instantiateOfficialSelectedRosterSpatialActionV1(state,raw,parameters),enemy?liveModels(enemy)[0]:null,{required:false});
   return witness?{domain,parameters:witness.parameters}:null;
 }
+function tokenLeadingMatchIntent(state,domains,enemy){
+  const roundEnd=domains.find(row=>row.actionType==='choose_psionic_transfer_round_end');
+  if(roundEnd){
+    const contract=sourceDomain(roundEnd);
+    if(contract.parameterSchema.choice.enum.includes('place')){
+      const {tokenId,effectHash}=contract.constraints;
+      const token=state.board.tokens.find(row=>row.tokenId===tokenId);
+      const piece=state.pieces.find(row=>row.id===roundEnd.pieceId);
+      const models=liveModels(piece);
+      for(const offset of [0,Math.PI/4,Math.PI/2,Math.PI]){
+        const placements=models.map((model,index)=>{
+          const angle=offset+2*Math.PI*index/models.length;
+          return {modelId:model.id,xMilliInches:Math.round(token.coordinate.x*1000+2800*Math.cos(angle)),
+            yMilliInches:Math.round(token.coordinate.y*1000+2800*Math.sin(angle))};
+        });
+        const placementPlan={leadingModelId:models[0].id,placements};
+        try{
+          prepareOfficialTokenLeadingUnitPlacementV1({state,pieceId:piece.id,tokenId,placementPlan,
+            ...(contract.definitionId==='unit:adept/psionic-transfer-movement-phase@1'&&usesWave3FaqClarifications(state)
+              ?{shadeEffectHash:effectHash}:{})});
+          const clear=placements.every((position,index)=>{
+            const left=createOfficialModelBaseFootprintV1({piece,model:models[index],position,dataBundle:state.officialModelBaseGeometryDataBundle});
+            return state.board.tokens.filter(row=>!row.isRemoved).every(row=>!evaluateOfficialPhysicalFootprintRelationV1({
+              left,right:createOfficialBattlefieldTokenPhysicalFootprintV1(row),
+            }).overlappingInteriors);
+          });
+          if(clear)return {domain:roundEnd,parameters:{choice:'place',placementPlan}};
+        }catch(error){
+          if(!/^(MODEL_BASE_GEOMETRY_|UNIT_LIFECYCLE_|SPECIAL_TERRAIN_)/u.test(error.message))throw error;
+        }
+      }
+    }
+    return {domain:roundEnd,parameters:{choice:'skip'}};
+  }
+  const domain=domains.find(row=>['set_psionic_transfer_shade','set_deep_tunnel_burrow'].includes(row.actionType));
+  if(!domain){
+    const reserve=state.pieces.find(row=>row.officialUnitRecordKey==='army_units:ravager'
+      &&row.sideKey===state.activeSideKey&&row.isInReserves);
+    const entry=domains.find(row=>row.actionType==='deploy'&&row.pieceId===reserve?.id);
+    if(!entry)return null;
+    const witness=wave4PvpEntryWitness(entry,(raw,parameters)=>instantiateOfficialSelectedRosterSpatialActionV1(state,raw,parameters),
+      enemy?liveModels(enemy)[0]:null,{required:false});
+    return witness?{domain:entry,parameters:witness.parameters}:null;
+  }
+  const model=liveModels(state.pieces.find(row=>row.id===domain.pieceId))[0];
+  const tokenKind=domain.actionType==='set_deep_tunnel_burrow'?'ravager_burrow':'shade';
+  for(const [dx,dy] of [[0,6],[0,-6],[6,0],[-6,0],[0,3],[3,0]]){
+    const coordinate={xMilliInches:Math.round((model.xInches+dx)*1000),yMilliInches:Math.round((model.yInches+dy)*1000)};
+    try{
+      prepareOfficialTokenLeadingOriginPlacementV1(state,domain.pieceId,coordinate,tokenKind,true);
+      return {domain,parameters:{coordinate,paymentCardInstanceIds:sourceDomain(domain).parameterSchema.paymentCardInstanceIds.choices[0]}};
+    }catch(error){
+      if(!/^(BATTLEFIELD_ASSET_|MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_)/u.test(error.message))throw error;
+    }
+  }
+  return null;
+}
 function siegeMatchIntent(state,domains){
   const tank=state.pieces.find(piece=>piece.officialUnitRecordKey==='army_units:siege_tank'
     &&piece.sideKey===state.activeSideKey&&onTable(piece));
@@ -904,7 +972,8 @@ async function advanceMatch(pages,prior){
     const domains=legalSpace.parameterDomains, choices=legalSpace.finiteActions;
     const finiteType=type=>choices.find(row=>row.action.actionType===type);
     const live=s.pieces.filter(onTable);
-    const testZealot=directedAbilities&&prior.scale==='Skirmish'
+    const testsSlayer=directedAbilities&&prior.scale==='Skirmish'&&!tokenFireWallScope;
+    const testZealot=testsSlayer
       ?live.find(row=>row.sideKey==='player1'&&row.officialUnitRecordKey==='army_units:zealot'):null;
     const seekCompleted=directedAbilities&&(s.log||[]).some(row=>row.events?.some(event=>event.seekBloodshedAuthorization));
     const seekTarget=side==='player2'&&!seekCompleted?testZealot:null;
@@ -915,7 +984,8 @@ async function advanceMatch(pages,prior){
       ||(directedAbilities&&side==='player1'&&!seekCompleted&&s.round>=4&&testZealot&&canMove(testZealot)?testZealot:null)
       ||(directedAbilities&&friendly.find(canMove))
       ||friendly[0];
-    const special=(roachlingScope&&prior.scale==='Standard'?roachlingCocoonMatchIntent(s,domains,enemy):null)
+    const special=(includesRoachling(prior.scale)&&prior.scale==='Standard'?roachlingCocoonMatchIntent(s,domains,enemy):null)
+      ||(tokenFireWallScope?tokenLeadingMatchIntent(s,domains,enemy):null)
       ||(hasWave4ReaverScope(abilityScope)?wave4ReaverMatchIntent(s,domains,enemy):null)
       ||(talDarimScope?specialUnitSetIntent(s,domains,OFFICIAL_PROXY_PYLON_DEFINITION_ID):null)
       ||(pylonScope?pylonEntryIntent(s,domains):null)
@@ -946,7 +1016,8 @@ async function advanceMatch(pages,prior){
     }
     if(directedAbilities&&!domain&&s.phase==='movement'
       &&(prior.scale==='Skirmish'||fireWallScope&&side==='player1')){
-      const recordKey=prior.scale==='Standard'?'army_units:firebat':side==='player1'?'army_units:zealot':'army_units:marauder';
+      const recordKey=tokenFireWallScope&&prior.scale==='Skirmish'?(side==='player1'?'army_units:marauder':'army_units:zealot')
+        :prior.scale==='Standard'?'army_units:firebat':side==='player1'?'army_units:zealot':'army_units:marauder';
       const reserve=s.pieces.find(row=>row.sideKey===side&&row.officialUnitRecordKey===recordKey&&row.isInReserves);
       const entry=domains.find(row=>row.actionType==='deploy'&&row.pieceId===reserve?.id);
       if(entry){
@@ -960,7 +1031,7 @@ async function advanceMatch(pages,prior){
     }
     if(!domain&&s.phase==='assault'){
       const shots=domains.filter(row=>row.actionType==='ranged_attack'&&sourceDomain(row).parameterSchema.targetUnitId?.enum?.length);
-      const shouldWait=directedAbilities&&prior.scale==='Skirmish'&&side==='player1'&&!seekCompleted;
+      const shouldWait=testsSlayer&&side==='player1'&&!seekCompleted;
       const bloodshardShot=directedAbilities&&side==='player1'&&shots.find(row=>{
         const piece=live.find(unit=>unit.id===row.pieceId);
         return piece?.officialAbilityEffects?.some(effect=>effect.effectKind==='bloodshard_blink_target'
@@ -1050,6 +1121,7 @@ async function advanceMatch(pages,prior){
 }
 
 async function combatProgress(prior,head){
+  const cocoonScope=includesCocoon(prior.scale),roachlingScope=includesRoachling(prior.scale);
   const s=head.envelope.state;
   const receipts=await signedTransitions(prior.roomId);
   const checkpoint=receipts.find(row=>row.postStateHash===prior.stateHash);
@@ -1129,7 +1201,7 @@ async function combatProgress(prior,head){
     return {revision:receipt.postStateRevision,pieceId:event.pieceId,active:event.active,effectiveSize:event.effectiveSize,
       sideKey:receipt.applyingSeatKey,resourceType:payment.resourceType,resourceCost:payment.resourceCost};
   })):[];
-  if(fullBudgetStandard&&terminal&&!cocoonScope){
+  if(fullBudgetStandard&&terminal&&(!cocoonScope||tokenFireWallScope)){
     assert.ok(siegeSettlements?.completed.some(shot=>shot.batches.some(batch=>batch.mainTarget)
       &&siegeModeTransforms.findLast(mode=>mode.pieceId===shot.pieceId&&mode.revision<shot.attackRevision)?.active),
       'Full-budget Standard acceptance requires a settled Shock Cannon after a signed Siege Mode transformation');
@@ -1137,7 +1209,7 @@ async function combatProgress(prior,head){
   if(cocoonScope&&terminal&&(!roachlingScope||prior.scale==='Standard')){
     assert.ok(abilities.some(event=>event.type==='model_morphed'&&event.createdPieceId),
       'Cocoon acceptance requires the signed Ravager morph');
-    if(prior.scale==='Standard')assert.ok(abilities.some(event=>event.type==='summoned_unit_deployed'
+    if(prior.scale==='Standard'&&!tokenFireWallScope)assert.ok(abilities.some(event=>event.type==='summoned_unit_deployed'
       &&event.definitionId?.startsWith('unit:reaver/')),
     'Standard Cocoon acceptance requires a signed Reaver summon');
   }
@@ -1174,6 +1246,8 @@ try{
   for(const setup of service.setups){
     if(manualOnly&&setup.scale!=='Standard')continue;
     if(onlyScale&&setup.scale!==onlyScale)continue;
+    const cocoonScope=includesCocoon(setup.scale),roachlingScope=includesRoachling(setup.scale);
+    const tokenFireWallSkirmish=tokenFireWallScope&&setup.scale==='Skirmish';
     if(combatCheckpoint){
       const prior=rounds.results.find(row=>row.scale===setup.scale);
       const proof=await combatProgress(prior,await current(prior.roomId));
@@ -1259,7 +1333,8 @@ try{
       console.log(JSON.stringify({scale:setup.scale,stage:'both_browser_seats_entered'}));
       const id=seats.player1.roomId;
       assert.ok(id&&id===seats.player2.roomId);
-      const units=cocoonScope?{player1:setup.scale==='Skirmish'?'army_units:firebat':'army_units:reaver',
+      const units=tokenFireWallScope?{player1:'army_units:firebat',player2:setup.scale==='Skirmish'?'army_units:adept':'army_units:corpser__roach_'}
+        :cocoonScope?{player1:setup.scale==='Skirmish'?'army_units:firebat':'army_units:reaver',
         player2:roachlingScope?'army_units:corpser__roach_':'army_units:roach'}
         :setup.scale==='Skirmish'?{player1:'army_units:slayer__stalker_',player2:'army_units:firebat'}
         :stukovScope?{player1:talDarimScope?'army_units:slayer__stalker_':reaverScope?'army_units:zealot':'army_units:raven',player2:'army_units:stukov'}
@@ -1282,7 +1357,8 @@ try{
         const side=s.activeSideKey||s.firstPlayerSideKey,other=side==='player1'?'player2':'player1';
         const page=pages[side];
         const {legalSpace}=await roomApi(page,seats[side],id,'legal-space',{});
-        const target=s.pieces.find(row=>row.officialUnitRecordKey===units[side]&&row.sideKey===side);
+        const target=s.pieces.find(row=>row.officialUnitRecordKey===units[side]&&row.sideKey===side
+          &&(!tokenFireWallScope||side!=='player1'||row.selectedUpgradeNames.includes('Incinerator Gauntlets')));
         const domain=legalSpace.parameterDomains.find(row=>row.pieceId===target?.id&&row.actionType==='deploy');
         const finish=legalSpace.parameterDomains.find(row=>row.actionType==='finish_activation');
         const choice=domain||finish;
@@ -1310,7 +1386,8 @@ try{
         ?inspectOpeningTurret(await current(id),turretReceipt,[turretReceipt.action.actionType])
         :await deployOpeningTurret(pages,seats,id)):null;
       if(turretPlacement&&!turretReceipt)actions.push(...turretPlacement.actions);
-      const fireWallPlacement=fireWallScope&&setup.scale==='Skirmish'&&!cocoonScope?await placeOpeningFireWall(pages,seats,id):null;
+      const fireWallPlacement=fireWallScope&&setup.scale==='Skirmish'&&!cocoonScope&&!tokenFireWallSkirmish
+        ?await placeOpeningFireWall(pages,seats,id):null;
       if(fireWallPlacement)actions.push(fireWallPlacement.actionType);
       const cocoonMorph=cocoonScope&&!roachlingScope?(openingPrefix[5]
         ?inspectOpeningCocoonMorph((await current(id)).envelope.state,openingPrefix[5],pages.player2.viewportSize().width)
@@ -1334,7 +1411,7 @@ try{
         assert.ok(actions.includes('firebat_flamer_attack')&&actions.includes('firebat_flamer_fight'));
         if(siege)assert.ok(actions.includes('blast_template_attack')&&actions.includes('choose_blast_template_casualties'));
         if(detonation)assert.ok(actions.includes('roll_automatic_hits_armour_pool')&&actions.includes('resolve_automatic_hits_evade_pool'));
-        if(turretScope){
+        if(turretScope&&!tokenFireWallScope){
           const state=final.envelope.state;
           const bindings=JSON.parse(await fs.readFile(path.join(directory,'rooms',id,'scope.json'),'utf8'));
           assert.ok(Object.values(WAVE4_PVP_TURRET_DEFINITIONS).every(id=>bindings.sourceDefinitionIds.includes(id)));
@@ -1377,7 +1454,7 @@ try{
         }
         if(setup.scale==='Skirmish'){
           const state=final.envelope.state;
-          const firebatSide=cocoonScope?'player1':'player2';
+          const firebatSide=cocoonScope||tokenFireWallSkirmish?'player1':'player2';
           const firebats=state.pieces.filter(row=>row.sideKey===firebatSide&&row.officialUnitRecordKey==='army_units:firebat');
           assert.equal(firebats.length,fireWallScope?1:2);
           assert.deepEqual(firebats.find(row=>row.isOnField).selectedUpgradeNames,
@@ -1415,7 +1492,7 @@ try{
         ...(flamer?{firebatFlamerRuntimeBound:true,firebatUpgradeVerified:setup.scale==='Skirmish'}:{}),
         ...(siege?{siegeTemplateRuntimeBound:true}:{}),
         ...(detonation?{detonationRuntimeBound:true}:{}),
-        ...(turretScope?{turretNativeDefinitionsBound:Object.values(WAVE4_PVP_TURRET_DEFINITIONS),...(turretPlacement?{turretPlacement}:{})}:{}),
+        ...(turretScope&&!tokenFireWallScope?{turretNativeDefinitionsBound:Object.values(WAVE4_PVP_TURRET_DEFINITIONS),...(turretPlacement?{turretPlacement}:{})}:{}),
         ...(stukovScope?{stukovNativeDefinitionsBound}:{}),
         ...(reaverNativeDefinitionsBound?{reaverNativeDefinitionsBound}:{}),
         ...(talDarimNativeDefinitionsBound?{talDarimNativeDefinitionsBound}:{}),
