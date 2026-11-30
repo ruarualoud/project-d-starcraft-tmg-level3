@@ -1,7 +1,7 @@
 {
   "schema": "starcraft_tmg_wave4_siege_settlement_receipts_v1",
   "status": "verified_existing_scope_receipts",
-  "verifiedDistinctShots": 20,
+  "verifiedDistinctShots": 21,
   "results": [
     {
       "evidenceRef": "pvp-siege-template-printed-native.public.json",
@@ -1825,6 +1825,99 @@
           "damagePoolDice": 3,
           "damagePerDie": 2,
           "totalDamage": 6
+        }
+      ],
+      "unmodifiedMainAndSplashPoolsVerified": true,
+      "unauthorizedSpilloverSurgeRejected": true,
+      "unauthorizedSpilloverLockedInRejected": true,
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true,
+      "tamperedHitPoolSizeRejected": true,
+      "prematureDeclarationClosureRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-slayer-elevated-full-budget-match-standard.public.json",
+      "roomId": "product-wave4-pvp-70bfb3bd-9e87-416e-8a4f-1efc3accb7fb",
+      "signedActions": 173,
+      "stateHash": "1ef2284e472d9e5ca3002cfe4908747ee2ccac6f930279dc96d5a5c00eedf5eb",
+      "webTerminal": true,
+      "coldReplayRef": "pvp-engineering-web-slayer-elevated-full-budget-terminal-replay-standard.public.json",
+      "siegeMode": {
+        "revision": 48,
+        "pieceId": "player2-unit-9",
+        "active": true,
+        "effectiveSize": 3,
+        "sideKey": "player2",
+        "resourceType": "BM",
+        "resourceCost": 1
+      },
+      "attackerDestroyed": false,
+      "settlement": {
+        "pieceId": "player2-unit-9",
+        "attackRevision": 157,
+        "primaryTargetUnitId": "player1-unit-4",
+        "primaryTargetModelId": "player1-unit-4-model-2",
+        "templateCenter": {
+          "xInches": 10.824,
+          "yInches": 25.394
+        },
+        "templateDeclarationHash": "bc17e8eb19e0ef83ddc54f7c194e1032fd96c136152f1cd45e0def3ae1a88391",
+        "batchOrderUnitIds": [
+          "player1-unit-7",
+          "player1-unit-4"
+        ],
+        "batches": [
+          {
+            "revision": 159,
+            "targetId": "player1-unit-7",
+            "mainTarget": false,
+            "coveredModels": 1,
+            "attackDice": 1,
+            "armourDice": 0,
+            "surgeResults": [],
+            "bypassedArmourHits": 0,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "6c59d8cf2c586aafe3829f23080accccc30f5439625d6adddd13cfa6e03dc3a1"
+          },
+          {
+            "revision": 162,
+            "targetId": "player1-unit-4",
+            "mainTarget": true,
+            "coveredModels": 2,
+            "attackDice": 6,
+            "armourDice": 0,
+            "surgeResults": [
+              2
+            ],
+            "bypassedArmourHits": 1,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "84dafd495c2211d846373abfa4828b135d1e1ebc00f5572887fe9e25a9a1a57f"
+          }
+        ],
+        "completedRevision": 162
+      },
+      "resolvedDamage": [
+        {
+          "revision": 159,
+          "targetId": "player1-unit-7",
+          "damagePoolDice": 0,
+          "damagePerDie": 2,
+          "totalDamage": 0
+        },
+        {
+          "revision": 162,
+          "targetId": "player1-unit-4",
+          "damagePoolDice": 1,
+          "damagePerDie": 2,
+          "totalDamage": 2
         }
       ],
       "unmodifiedMainAndSplashPoolsVerified": true,

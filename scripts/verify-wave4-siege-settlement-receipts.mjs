@@ -50,6 +50,9 @@ const sources = [
     requiresManualCasualties: true, requiresSpillover: false },
   { name: 'pvp-engineering-web-slayer-elevated-full-budget-siege-spillover-standard', web: true, checkpoint: true,
     attackRevision: 120, siegeModeRevision: 48, verifyUnmodifiedPool: true },
+  { name: 'pvp-engineering-web-slayer-elevated-full-budget-match-standard', web: true, attackRevision: 157,
+    siegeModeRevision: 48, verifyUnmodifiedPool: true, exactTerminalReplay: true,
+    coldReplayRef: 'pvp-engineering-web-slayer-elevated-full-budget-terminal-replay-standard.public.json' },
 ];
 
 function verifyStagedArmour(receipts, completed, settlement, options, expected) {
@@ -113,7 +116,7 @@ function verifyStagedArmour(receipts, completed, settlement, options, expected) 
 const results = [];
 const verifiedShots = new Set();
 for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCasualties, coldReplayRef,
-  checkpoint, attackRevision, stagedArmour, siegeModeRevision, requiresSpillover } of sources) {
+  checkpoint, attackRevision, stagedArmour, siegeModeRevision, requiresSpillover, exactTerminalReplay } of sources) {
   const evidenceRef = name + '.public.json';
   const evidence = JSON.parse(await fs.readFile(path.join(evidenceDirectory, evidenceRef), 'utf8'));
   const cases = (evidence.results ?? [evidence]).filter(row => row.declarationAbility !== 'Head Shot');
@@ -272,11 +275,13 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
       if (requiresManualCasualties) assert.ok(selectedBatches.length > 0);
       if (coldReplayRef) {
         const cold = JSON.parse(await fs.readFile(path.join(evidenceDirectory, coldReplayRef), 'utf8')).results[0];
-        assert.equal(cold.newSignedActions, 0);
+        const { newSignedActions, ...replayed } = cold;
+        assert.equal(newSignedActions, 0);
         assert.ok(cold.recoveredBothSeats);
         for (const key of ['roomId', 'revision', 'stateHash', 'round', 'scores', 'winnerSideKey', 'terminal', 'siegeSettlements']) {
           assert.deepEqual(cold[key], entry[key], key);
         }
+        if (exactTerminalReplay) assert.deepEqual(replayed, entry);
       }
       if (stagedArmour || siegeModeRevision) {
         const inventory = JSON.parse(await fs.readFile(
@@ -311,8 +316,8 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
     }
   }
 }
-assert.equal(results.length, 20);
-assert.equal(verifiedShots.size, 20);
+assert.equal(results.length, 21);
+assert.equal(verifiedShots.size, 21);
 const report = { schema: 'starcraft_tmg_wave4_siege_settlement_receipts_v1', status: 'verified_existing_scope_receipts',
   verifiedDistinctShots: verifiedShots.size, results, sourceHeldDefinitions: 39, fullMatchAdmission: false, newGameAtoms: 0 };
 const output = path.join(evidenceDirectory, 'pvp-siege-template-settlement-audit.public.json');
