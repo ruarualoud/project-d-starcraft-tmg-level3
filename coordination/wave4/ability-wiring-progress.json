@@ -1,25 +1,183 @@
 {
   "schema": "starcraft_tmg_wave4_ability_wiring_progress_v1",
   "activePlayerSourceAdmission": {
-    "abilityScope": "scoped_native_abilities_v30",
+    "abilityScope": "scoped_native_abilities_v31",
     "frozenHeldDefinitions": 39,
     "resolvedSourceDefinitions": 24,
     "remainingHeldDefinitions": 15,
     "remainingHeldRecordKeys": [
       "army_units:archon"
     ],
-    "runtimePendingRecords": [
-      "army_units:alarak"
-    ],
-    "builderSelectedRecords": 117,
+    "runtimePendingRecords": [],
+    "builderSelectedRecords": 118,
     "sourceRecords": 119,
-    "implementedAtoms": 16,
+    "implementedAtoms": 18,
     "requiredBySourceReviewedRecords": 18,
-    "newAtomsInSlice": 0,
+    "newAtomsInSlice": 2,
     "evidenceRefs": [
+      "docs/development/wave4/evidence/pvp-data-candidate-alarak.public.json",
+      "docs/development/wave4/evidence/alarak-room.public.json",
+      "docs/development/wave4/evidence/alarak-boundaries.public.json",
+      "docs/development/wave4/evidence/alarak-web.public.json",
       "docs/development/wave4/evidence/pvp-data-candidate-player-rulings.public.json",
       "docs/development/wave4/evidence/player-source-rulings.public.json",
       "docs/development/wave4/evidence/player-source-rulings-web.public.json"
+    ],
+    "actualConsumers": {
+      "rule-atom:wave4/friendly-damage-payment@1": [
+        "unit:alarak/empower-me-assault-phase@1",
+        "unit:alarak/destruction-wave-assault-phase@1",
+        "unit:alarak/wrath-of-the-highlord-assault-phase@1",
+        "unit:alarak/sacrifice-any-phase@1"
+      ],
+      "rule-atom:wave4/incoming-damage-sacrifice@1": [
+        "unit:alarak/sacrifice-any-phase@1"
+      ]
+    },
+    "definitionConsumers": [
+      {
+        "definitionId": "unit:alarak/commander-any-phase@1",
+        "sourceFeatureHash": "94ae45c14856c4e8afd5b960c9e7a1491c110e52e0a6d6b65770ac1b4fc0b319",
+        "classification": "existing_atom",
+        "consumerRefs": [
+          {
+            "file": "packages/rule-atoms/official-contextual-supply-projection-v1.mjs",
+            "exportName": "projectOfficialContextualSupplyValueV1"
+          }
+        ],
+        "newAtomIds": []
+      },
+      {
+        "definitionId": "unit:alarak/highlord-of-the-tal-darim-any-phase@1",
+        "sourceFeatureHash": "5d2f1b2c60d0ddec6a51cde9c25b382f8a7f71aff8eecde0561ff77dc0d0998b",
+        "classification": "new_semantics",
+        "consumerRefs": [
+          {
+            "file": "packages/product-composition/official-alarak-payment-v1.mjs",
+            "exportName": "highlordLostSupply"
+          },
+          {
+            "file": "packages/product-composition/official-melee-family-projection-v1.mjs",
+            "exportName": "projectOfficialMeleeFamilyModifiersV1"
+          },
+          {
+            "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+            "exportName": "projectOfficialCharacteristicStatusFamilyModifiersV1"
+          }
+        ],
+        "newAtomIds": [
+          "rule-atom:wave4/friendly-lost-supply-threshold@1"
+        ]
+      },
+      {
+        "definitionId": "unit:alarak/sacrifice-any-phase@1",
+        "sourceFeatureHash": "0f0c094036bf0d6f05ddb84c08e7d09697098d9a5a014b9df81911eba9ce9057",
+        "classification": "new_semantics",
+        "consumerRefs": [
+          {
+            "file": "packages/product-composition/official-alarak-payment-v1.mjs",
+            "exportName": "payAlarakDamage"
+          },
+          {
+            "file": "packages/product-composition/official-reaction-family-adapter-v1.mjs",
+            "exportName": "createOfficialReactionFamilyAdapterV1"
+          },
+          {
+            "file": "packages/product-composition/official-alarak-payment-v1.mjs",
+            "exportName": "alarakSacrificeReduction"
+          }
+        ],
+        "newAtomIds": [
+          "rule-atom:wave4/friendly-damage-payment@1",
+          "rule-atom:wave4/incoming-damage-sacrifice@1"
+        ]
+      },
+      {
+        "definitionId": "unit:alarak/wrath-of-the-highlord-assault-phase@1",
+        "sourceFeatureHash": "09ee4f0fbd50b250dff3bc08d8bb34685813efdc9cf7507d42312d9b98e77346",
+        "classification": "new_semantics",
+        "consumerRefs": [
+          {
+            "file": "packages/product-composition/official-alarak-payment-v1.mjs",
+            "exportName": "payAlarakDamage"
+          },
+          {
+            "file": "packages/product-composition/official-relocation-family-adapter-v1.mjs",
+            "exportName": "createOfficialRelocationFamilyAdapterV1"
+          },
+          {
+            "file": "packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs",
+            "exportName": "applyOfficialSelectedRosterSpatialActionV1"
+          }
+        ],
+        "newAtomIds": [
+          "rule-atom:wave4/friendly-damage-payment@1"
+        ]
+      },
+      {
+        "definitionId": "unit:alarak/destruction-wave-assault-phase@1",
+        "sourceFeatureHash": "46928bba12d6b0ddffbfeed4b9ffa151c4abb205e49f253683f10ec39dfa9fca",
+        "classification": "new_semantics",
+        "consumerRefs": [
+          {
+            "file": "packages/product-composition/official-alarak-payment-v1.mjs",
+            "exportName": "payAlarakDamage"
+          },
+          {
+            "file": "packages/product-composition/official-automatic-hits-runtime-v1.mjs",
+            "exportName": "createOfficialAutomaticHitsRuntimeV1"
+          }
+        ],
+        "newAtomIds": [
+          "rule-atom:wave4/friendly-damage-payment@1"
+        ]
+      },
+      {
+        "definitionId": "unit:alarak/empower-me-assault-phase@1",
+        "sourceFeatureHash": "b84ecf6f8f7ff2c3294fe380a97bc86805bfbea3be5435d9f3bbb23f55a3d28f",
+        "classification": "new_semantics",
+        "consumerRefs": [
+          {
+            "file": "packages/product-composition/official-alarak-payment-v1.mjs",
+            "exportName": "payAlarakDamage"
+          },
+          {
+            "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+            "exportName": "projectOfficialCharacteristicStatusFamilyModifiersV1"
+          }
+        ],
+        "newAtomIds": [
+          "rule-atom:wave4/friendly-damage-payment@1"
+        ]
+      },
+      {
+        "definitionId": "unit:alarak/devastating-charge-assault-phase@1",
+        "sourceFeatureHash": "f3bd4e924977e5f2887da65a0b1e5b851efda934d56af5683a5abb4730df581c",
+        "classification": "existing_atom",
+        "consumerRefs": [
+          {
+            "file": "packages/product-composition/official-melee-family-projection-v1.mjs",
+            "exportName": "projectOfficialMeleeFamilyModifiersV1"
+          },
+          {
+            "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+            "exportName": "createOfficialSelectedRosterMeleeActionRuntimeV1"
+          }
+        ],
+        "newAtomIds": []
+      },
+      {
+        "definitionId": "unit:alarak/bane-blades-cobmbat-phase@1",
+        "sourceFeatureHash": "b4f955725cd8882cecd076aa80c1ea30142534f77e2575c7c5a74f30445b66fb",
+        "classification": "data_change",
+        "consumerRefs": [
+          {
+            "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+            "exportName": "createOfficialSelectedRosterMeleeActionRuntimeV1"
+          }
+        ],
+        "newAtomIds": []
+      }
     ]
   },
   "inventoryRef": "content/source-releases/wave4-20261127/abilities/ability-diff.json",
@@ -31,7 +189,7 @@
     "records": 38,
     "requiredNewAtoms": 18,
     "withdrawnOnlyCandidateAtoms": 3,
-    "implementedNewGameAtoms": 16
+    "implementedNewGameAtoms": 18
   },
   "sourceCompilation": {
     "exactReactionRevisions": 11,
@@ -365,7 +523,7 @@
     }
   ],
   "next": [
-    "Alarak 整卡还需绑定底座，并接入友军承伤支付及受伤时献祭。Archon 的 15 个定义按用户指示暂缓。"
+    "Archon 的 15 个能力定义按用户指示暂缓。"
   ],
   "modelCalls": 0,
   "trainingTruth": false,
@@ -6239,6 +6397,51 @@
       ],
       "abilityScope": "scoped_native_abilities_v29",
       "fullMatchAdmission": false
+    },
+    {
+      "atomId": "rule-atom:wave4/friendly-damage-payment@1",
+      "status": "implemented_human_engineering_verified",
+      "definitionIds": [
+        "unit:alarak/sacrifice-any-phase@1",
+        "unit:alarak/wrath-of-the-highlord-assault-phase@1",
+        "unit:alarak/destruction-wave-assault-phase@1",
+        "unit:alarak/empower-me-assault-phase@1"
+      ],
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-alarak-payment-v1.mjs",
+          "exportName": "payAlarakDamage"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/alarak-room.public.json",
+        "docs/development/wave4/evidence/alarak-boundaries.public.json"
+      ],
+      "abilityScope": "scoped_native_abilities_v31",
+      "fullMatchAdmission": false
+    },
+    {
+      "atomId": "rule-atom:wave4/incoming-damage-sacrifice@1",
+      "status": "implemented_human_engineering_verified",
+      "definitionIds": [
+        "unit:alarak/sacrifice-any-phase@1"
+      ],
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-reaction-family-adapter-v1.mjs",
+          "exportName": "createOfficialReactionFamilyAdapterV1"
+        },
+        {
+          "file": "packages/product-composition/official-alarak-payment-v1.mjs",
+          "exportName": "alarakSacrificeReduction"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/alarak-room.public.json",
+        "docs/development/wave4/evidence/alarak-boundaries.public.json"
+      ],
+      "abilityScope": "scoped_native_abilities_v31",
+      "fullMatchAdmission": false
     }
   ],
   "stukovArmyGate": {
@@ -6815,16 +7018,16 @@
     ]
   },
   "atomAdmissionScope": {
-    "evidenceRef": "docs/development/wave4/evidence/atom-admission-scope.public.json",
+    "evidenceRef": "docs/development/wave4/evidence/alarak-room.public.json",
     "requiredAtoms": 18,
-    "requiredByNonHeldRecords": 16,
-    "heldRecordOnlyAtoms": 2,
-    "implementedCumulativeAtoms": 16,
+    "requiredByNonHeldRecords": 18,
+    "heldRecordOnlyAtoms": 0,
+    "implementedCumulativeAtoms": 18,
     "remainingNonHeldAtoms": 0,
-    "sourceHeldDefinitions": 39,
+    "sourceHeldDefinitions": 15,
     "thresholdEvidenceRef": "docs/development/wave4/evidence/tal-darim-threshold-consumers.public.json",
     "remainingNonHeldAtomIds": [],
-    "abilityScope": "scoped_native_abilities_v29",
+    "abilityScope": "scoped_native_abilities_v31",
     "byAbilityScope": {
       "scoped_native_abilities_v28": {
         "implementedCumulativeAtoms": 13,
@@ -6836,6 +7039,10 @@
       },
       "scoped_native_abilities_v29": {
         "implementedCumulativeAtoms": 16,
+        "remainingNonHeldAtomIds": []
+      },
+      "scoped_native_abilities_v31": {
+        "implementedCumulativeAtoms": 18,
         "remainingNonHeldAtomIds": []
       }
     }

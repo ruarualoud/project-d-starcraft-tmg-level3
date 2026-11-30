@@ -1,4 +1,4 @@
-import { WAVE4_PLAYER_RULINGS_RELEASE, verifyWave4InfestedRulesPair } from './wave4-player-source-rulings-v1.mjs';
+import { usesWave4PlayerRulings, verifyWave4InfestedRulesPair } from './wave4-player-source-rulings-v1.mjs';
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
 import {
@@ -150,7 +150,7 @@ export function createOfficialSiegeModeDataBundleV2({ context } = {}) {
     fail("STATUS_STAY_IN_PLAY_RULE_SOURCE_DRIFT");
   }
   const keys = ['army_units:siege_tank'];
-  if (manifest.releaseId === WAVE4_PLAYER_RULINGS_RELEASE) {
+  if (usesWave4PlayerRulings(manifest.releaseId)) {
     verifyWave4InfestedRulesPair(dataset, 'army_units:infested_siege_tank');
     keys.push('army_units:infested_siege_tank');
   }
@@ -278,7 +278,7 @@ export function verifyOfficialStatusStayInPlayDataBundleV1(bundle) {
       || bundle.sourceBinding.sourceSnapshotHash !== bundle.sourceSnapshotHash
       || bundle.sourceBinding.normalizedDatasetHash !== bundle.normalizedDatasetHash
       || bundle.ruleSectionRecord?.payloadHash !== RULE_SECTION.payloadHash
-      || !Array.isArray(entries) || entries.length !== (bundle.sourceBinding.releaseId === WAVE4_PLAYER_RULINGS_RELEASE ? 2 : 1)
+      || !Array.isArray(entries) || entries.length !== (usesWave4PlayerRulings(bundle.sourceBinding.releaseId) ? 2 : 1)
       || entries.length === 2 && entries[1].recordKey !== 'army_units:infested_siege_tank'
       || entries[0].recordKey !== "army_units:siege_tank"
       || entries.some(entry => !Array.isArray(entry.profiles) || !entry.profiles.length

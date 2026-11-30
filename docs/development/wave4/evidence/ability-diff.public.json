@@ -4,7 +4,7 @@
   "inventoryRole": "frozen_initial_analysis; current implementation is recorded separately in executionProgress",
   "executionProgress": {
     "ref": "coordination/wave4/ability-wiring-progress.json",
-    "implementedNewGameAtoms": 16,
+    "implementedNewGameAtoms": 18,
     "sourceBoundVerifiedMappings": 109,
     "actualConsumerExportsVerified": 182,
     "partialRuntimeMappings": 1,

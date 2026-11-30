@@ -1,3 +1,6 @@
+import { assertOfficialSelectedRosterRunReadyV1 } from './official-selected-roster-spatial-action-runtime-v1.mjs';
+import { WRATH } from '../source-data/official-alarak-source-v1.mjs';
+import { alarakPaymentChoices, payAlarakDamage, highlordLostSupply } from './official-alarak-payment-v1.mjs';
 import { grantOfficialBloodshardBlinkV1, listOfficialBloodshardBlinkTargetsV1, prepareOfficialBloodshardBlinkV1,
   hasOfficialSlayerDirectedActionsV1 }
   from './official-slayer-bloodshard-v1.mjs';
@@ -213,6 +216,9 @@ function compileRoute(definition) {
     spec = {effectKind:'extra_move',actionKind:'active_ability',maxDistanceMilliInches:5000,
       minimumEnemyGapMilliInchesExclusive:1000,actionLimitConsumed:false,opensAfterActionWindow:false,
       reserveExplicit:false,movesOwnScarab:true};
+  } else if (definition.definitionId===WRATH) {
+    spec = { effectKind: 'grant_run', actionKind: 'active_ability', reserveExplicit: false,
+      actionLimitConsumed: true, replacesStandardAction: true };
   } else if (name === "Leg Enhancements"
     && /performs a 2.+Move action.+does not count towards its action limit/iu.test(text)) {
     spec = { effectKind: "extra_move", actionKind: "active_ability",
@@ -360,6 +366,10 @@ const legEnhancementsProfile = Object.freeze({
     "opensAfterActionWindow": true
 });
 const reviewedPlacements = Object.freeze({
+  [WRATH]: {recordKey:'army_units:alarak',abilityName:'Wrath of the Highlord',phase:'assault',
+    sourceText:`Target another Friendly Biological Unit Within 8". The targeted Unit suffers 2 Damage, and this Unit performs a 4" Run Action (when Empowered, perform a 6" Run Action).`,
+    activationKind:'active',activationText:'<Active>\n(0 Psionic Energy)',resourceType:'PE',resourceCost:0,
+    sourceFeatureHash:'09ee4f0fbd50b250dff3bc08d8bb34685813efdc9cf7507d42312d9b98e77346',effectKind:'grant_run',replacesStandardAction:true,actionLimitConsumed:true},
   [OFFICIAL_REAVER_SIEGE_TRIANGULATION_DEFINITION_ID]: {
     recordKey:'army_units:reaver',abilityName:'Siege Triangulation',phase:'assault',activationKind:'active',
     activationText:'<Active>\n(1 Psionic Energy)',resourceType:'PE',resourceCost:1,
@@ -769,6 +779,10 @@ function actionActors(state, route, instance) {
 }
 function routeAvailable(state, route, instance, actor) {
   cardReady(instance);
+  if (route.definitionId === WRATH) {
+    assertOfficialSelectedRosterRunReadyV1(state, actor);
+    if (!alarakPaymentChoices(state, actor).length) return false;
+  }
   if (['direct_place', 'entry_edge_place', 'friendly_anchor_place'].includes(route.effectKind)) {
     assertOfficialInfestationPlacementV1(state, actor.id, 'place');
   }
@@ -789,6 +803,8 @@ function parameterSchema(state, route, actor) {
     type: "object", required: ["edgeSide"],
     edgeSide: { enum: nonEntrySides(state) },
   };
+  if (route.definitionId === WRATH) return { type: 'object', required: ['friendlyDamagePayment'],
+    friendlyDamagePayment: { enum: alarakPaymentChoices(state, actor).map(row => row.id) } };
   const modelIds = liveModels(actor).map((entry) => entry.id).sort();
   const required = ["leadingModelId", "placements"];
   const schema = { type: "object", required,
@@ -1554,7 +1570,12 @@ function instantiate(bundle, state, domain, parameters = {}, committedSet = fals
   let canonicalParameters;
   let geometryPlan = null;
   let bloodshardBlink;
-  if (route.effectKind === "deployment_edge_lock") {
+  if (route.definitionId === WRATH) {
+    if (!domain.parameterSchema.friendlyDamagePayment.enum.includes(parameters.friendlyDamagePayment)) {
+      fail('ALARAK_FRIENDLY_DAMAGE_PAYMENT_STALE');
+    }
+    canonicalParameters = { friendlyDamagePayment: parameters.friendlyDamagePayment };
+  } else if (route.effectKind === "deployment_edge_lock") {
     const edgeSide = String(parameters.edgeSide || "");
     if (!domain.parameterSchema.edgeSide.enum.includes(edgeSide)
       || Object.keys(parameters).some((key) => key !== "edgeSide")) {
@@ -1783,6 +1804,7 @@ function verifyAction(bundle, stateInput, action) {
 function commitPayment(bundle, state, action, route) {
   const actor = state.pieces.find((entry) => entry.id === action.pieceId);
   const events = [];
+  if (route.definitionId===WRATH) events.push(payAlarakDamage(state,actor,action.relocationPlan.canonicalParameters.friendlyDamagePayment,route.definitionId));
   if (currentPaidRoute(bundle, route)) {
     const ids = action.relocationPlan.canonicalParameters.paymentCardInstanceIds;
     const cost = currentResourceCost(state, route, actor, { planHash: action.relocationPlan.planHash, consume: true });
@@ -1821,7 +1843,11 @@ function recordActiveUse(state, action, route) {
 }
 function settleRelocation(bundle, state, action, route, events, options, committedSet = false) {
   const actor = state.pieces.find((entry) => entry.id === action.pieceId);
-  if (route.effectKind === "deployment_edge_lock") {
+  if (route.definitionId === WRATH) {
+    state.pendingOfficialHighlordRun = { pieceId: actor.id, round: state.round, phase: state.phase,
+      distanceInches: highlordLostSupply(state, actor) >= 6 ? 6 : 4, sourcePlanHash: action.relocationPlan.planHash };
+    events.push({ type: 'alarak_run_granted', ...state.pendingOfficialHighlordRun });
+  } else if (route.effectKind === "deployment_edge_lock") {
     state.board.deploymentEdgeLocks = state.board.deploymentEdgeLocks || [];
     const edgeSide = action.relocationPlan.canonicalParameters.edgeSide;
     state.board.deploymentEdgeLocks.push({

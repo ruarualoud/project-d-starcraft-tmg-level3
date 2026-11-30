@@ -1,3 +1,5 @@
+import { compileAlarakCharacteristic, HIGHLORD, EMPOWER, WAVE } from '../source-data/official-alarak-source-v1.mjs';
+import { alarakPaymentChoices, payAlarakDamage, highlordLostSupply } from './official-alarak-payment-v1.mjs';
 import { wave4RulesRecordKey } from '../source-data/wave4-player-source-rulings-v1.mjs';
 import {readOfficialSourceGrantedBurrowRouteV1} from '../rule-atoms/official-source-granted-burrow-policy-v1.mjs';
 import { compileOfficialUniversalCarrierSpecV1 } from '../source-data/official-universal-carrier-source-v1.mjs';
@@ -343,7 +345,7 @@ const scarabNimbleSourceHashes = new Map([
 function compileRoute(definition, { explicitRelease = false } = {}) {
   const name = definition.definitionName;
   const text = definition.sourceText;
-  const restrictionSpec = compileOfficialInfestationRestrictionSpecV1(definition) || compileOfficialUniversalCarrierSpecV1(definition)
+  const restrictionSpec = compileAlarakCharacteristic(definition) || compileOfficialInfestationRestrictionSpecV1(definition) || compileOfficialUniversalCarrierSpecV1(definition)
     || compileOfficialStukovInfestationSpecV1(definition) || compileOfficialInfestedInfantrySpecV1(definition)
     || compileOfficialTalDarimThresholdSpecV1(definition) || compileOfficialScarabDetonationSpecV1(definition)
     || compileOfficialBloodshardBlinkSpecV1(definition);
@@ -1510,6 +1512,8 @@ function routeAvailable(state, route, instance, actor, authorizeSeekerCast) {
     && targets.length === 0) fail("CHARACTERISTIC_STATUS_TARGET_UNAVAILABLE", route.abilityName);
   const resourceCost = resourceCostContract(
     state, route, instance.sideKey, actor);
+  const damageChoices = route.paysFriendlyDamage ? alarakPaymentChoices(state, actor).map(row=>row.id) : null;
+  if (damageChoices && !damageChoices.length) fail('CHARACTERISTIC_STATUS_TARGET_UNAVAILABLE', route.abilityName);
   const costChoices = [{ cost: resourceCost, targets }];
   const corvid = quoteCorvidReactor(state, actor, route, resourceCost, targets);
   if (corvid) costChoices.push(corvid);
@@ -1520,6 +1524,7 @@ function routeAvailable(state, route, instance, actor, authorizeSeekerCast) {
   }
   const refreshChoices = dutyRefreshChoices(state, route, instance, actor);
   const available = costChoices.map(({ cost, targets: eligibleTargets }) => ({ targets: eligibleTargets, refreshChoices, rangeMilliInches,
+    ...(damageChoices ? {damageChoices} : {}),
     payments: paymentSelections(state, { ...route, resourceType: cost.resourceType }, instance.sideKey, cost.effectiveResourceCost),
     resourceCostsByChoice: { default: cost },
     ...(modelComparison ? { modelComparison } : {}),
@@ -1547,6 +1552,7 @@ function domainFor(state, route, instance, actor, available) {
       damageMarker: Number(actor.damageMarker || 0), purpose: "query_prediction",
     })) : null;
   const required = ["activeUnitId", "paymentCardInstanceIds"];
+  if(available.damageChoices) required.push('friendlyDamagePayment');
   const admiral=route.effectKind==='infestation_activation_exchange';
   if(admiral)required.push('friendlyUnitId');
   if (available.refreshChoices) required.push('refreshCardInstanceIds');
@@ -1586,6 +1592,7 @@ function domainFor(state, route, instance, actor, available) {
     parameterSchema: { type: "object", required,
       ...(hitsTargets?.length > 1 ? { targetOrder: { type: "array", uniqueItems: true,
         minItems: hitsTargets.length, maxItems: hitsTargets.length, items: { enum: hitsTargets } } } : {}),
+      ...(available.damageChoices ? {friendlyDamagePayment:{enum:available.damageChoices}} : {}),
       activeUnitId: { const: actor.id },
       paymentCardInstanceIds: { enum: clone(available.payments) },
       ...(admiral?{friendlyUnitId:{enum:['skip',...[...new Set(available.targets.flatMap(id=>
@@ -1813,7 +1820,9 @@ function instantiate(bundle, state, domain, parameters = {}, authorizeSeekerCast
     }
     automaticHits = { targetUnitIds: clone(order), hits: route.hits, damagePerHit: route.damagePerHit };
   }
+  if (route.paysFriendlyDamage && !domain.parameterSchema.friendlyDamagePayment.enum.includes(parameters.friendlyDamagePayment)) fail('ALARAK_FRIENDLY_DAMAGE_PAYMENT_STALE');
   const canonicalParameters = { activeUnitId: actor.id,
+    ...(route.paysFriendlyDamage ? {friendlyDamagePayment:parameters.friendlyDamagePayment} : {}),
     ...(friendlyUnitId!==undefined?{friendlyUnitId}:{}),
     paymentCardInstanceIds, ...(targetUnitId ? { targetUnitId } : {}),
     ...(targetUnitIds ? { targetUnitIds: [...targetUnitIds].sort() } : {}),
@@ -2063,6 +2072,10 @@ function applyEffect(state, route, actor, action, events) {
   const targetId = action.characteristicStatusPlan.canonicalParameters.targetUnitId;
   const target = targetId ? state.pieces.find((entry) => entry.id === targetId) : actor;
   if (!target) fail("CHARACTERISTIC_STATUS_APPLY_TARGET_UNKNOWN", String(targetId || ""));
+  if (route.paysFriendlyDamage) {
+    events.push(payAlarakDamage(state,actor,action.characteristicStatusPlan.canonicalParameters.friendlyDamagePayment,route.definitionId));
+    if (route.definitionId===EMPOWER) route = {...route,modifier:highlordLostSupply(state,actor)>=6?6:4};
+  }
   if(route.effectKind==='infestation_damage_cleanup'){
     if(state.pendingOfficialAutomaticHits||state.pendingOfficialInfestationDamageCleanup)fail('INFESTATION_DAMAGE_SEQUENCE_PENDING');
     const plan=action.characteristicStatusPlan,coverage=plan.infestationCoverage;
@@ -2120,17 +2133,18 @@ function applyEffect(state, route, actor, action, events) {
     }
     events.push({ type: 'broodmother_effect_applied', choice,
       affectedPieceIds: affectedPieceIds.sort(), expiresAt: route.expiresAt, trainingTruth: false });
-  } else if (route.effectKind === "automatic_hits_engaged") {
+  } else if (route.effectKind === "automatic_hits_engaged" || route.definitionId===WAVE) {
+    const automaticHits=route.definitionId===WAVE?{targetUnitIds:[target.id],hits:highlordLostSupply(state,actor)>=6?6:4,damagePerHit:1}:action.characteristicStatusPlan.automaticHits;
     if (state.pendingOfficialAutomaticHits) fail("CHARACTERISTIC_STATUS_HITS_ALREADY_PENDING");
     state.pendingOfficialAutomaticHits = seal({
       schema: "starcraft_tmg_automatic_hits_source_checkpoint_v1", round: Number(state.round), phase: state.phase,
       sideKey: actor.sideKey, pieceId: actor.id, definitionId: route.definitionId,
       sourceFeatureHash: route.sourceFeatureHash, sourceRouteHash: route.routeHash,
       abilityName: route.abilityName, sourcePlanHash: action.characteristicStatusPlan.planHash,
-      automaticHits: clone(action.characteristicStatusPlan.automaticHits), stage: "ready", trainingTruth: false,
+      automaticHits: clone(automaticHits), stage: "ready", trainingTruth: false,
     }, "parentHash");
     events.push({ type: "automatic_hits_declared", pieceId: actor.id, sourceDefinitionId: route.definitionId,
-      automaticHits: clone(action.characteristicStatusPlan.automaticHits), hitRollRequired: false, surgeAllowed: false });
+      automaticHits: clone(automaticHits), hitRollRequired: false, surgeAllowed: false });
   } else if (route.effectKind === 'khalas_gift') {
     events.push(grantOfficialKhalasGiftV1(state, { source: actor, target, planHash: action.characteristicStatusPlan.planHash }));
   } else if (route.effectKind === 'executors_will') {
@@ -2865,6 +2879,7 @@ export function projectOfficialCharacteristicStatusFamilyModifiersV1(
         sourceFeatureHash: entry.sourceFeatureHash, effectHash: entry.effectHash })) } : {}),
     speedModifier: Math.max(0, ...effects.map((entry) => Number(entry.speedModifier || 0))),
     ...(coordinatedStrikeOrigins ? { coordinatedStrikeOrigins } : {}),
+    ...(highlordLostSupply(state,piece)>=4 ? {closeCombatInstantSourceDefinitionId:HIGHLORD} : {}),
     ...(scourgeQueen ? { closeCombatInstantSourceDefinitionId: scourgeQueen.definitionId } : {}),
     ...(areaEffects || chargeSpeedDebuff ? {
       speedPenalty: Math.max(chargeSpeedDebuff?.speedPenalty || 0, ...(areaEffects || []).map(entry => entry.speedPenalty)),

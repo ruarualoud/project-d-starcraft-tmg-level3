@@ -1,8 +1,12 @@
 # Wave4 人人对战统一工程数据
 
-## v30 原生感染机械与 Alarak 阶段勘误
+## v31 Alarak 人人工程房
 
-新建工程房使用 v30 的 117/119 条建军记录。Infested Goliath 和 Infested Siege Tank 共 23 个定义接入现有消费者，以等量 BM 支付印刷 CP。Alarak 的 Bane Blades 按战斗阶段编译，整卡仍待底座与献祭接线。剩余 15 个来源隔离定义均属于 Archon。[玩家裁定与验收](player-source-rulings.zh-CN.md)
+新建工程房选入 118/119 条记录。Alarak 的 8 个定义接入建军和原生房间，累计接入 18/18 个新增原子。Archon 的 15 个定义暂缓。[底座、消费者和定点验收](alarak.zh-CN.md)
+
+## v30 原生感染机械与 Alarak 阶段勘误（历史）
+
+当时的新建工程房使用 v30 的 117/119 条建军记录。Infested Goliath 和 Infested Siege Tank 共 23 个定义接入现有消费者，以等量 BM 支付印刷 CP。Alarak 的 Bane Blades 按战斗阶段编译，整卡仍待底座与献祭接线。剩余 15 个来源隔离定义均属于 Archon。[玩家裁定与验收](player-source-rulings.zh-CN.md)
 
 ## v29 人人对战工程房收尾（历史）
 

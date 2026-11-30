@@ -6,13 +6,13 @@
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
 状态日期：2026-11-30。本页由 coordination/current-development.json 生成，不追加历史。
 
-Wave4 人人工程房 v30 选入 117/119 条建军记录。感染歌利亚与感染攻城坦克共 23 个定义复用原型，印刷 CP 按等量 BM 支付。Alarak 的 Bane Blades 已修正至战斗阶段。原先 39 个来源阻断解除 24 个，仅 Archon 的 15 个定义仍隔离。计入 Alarak 后新增原子累计已接 16/18。
+Wave4 人人工程房 v31 选入 118/119 条建军记录。Alarak 的 8 个定义已接入，含友军承伤支付与受伤献祭，当前已裁定范围累计接入 18/18 个新增原子。500／2000 分双席已核对建军，2000 分可携 Alarak 进入原生房。仅 Archon 的 15 个定义暂缓。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
 | 工作 | 实现 | 产品交接 | 真实产出 | 策略效果 |
 |---|---|---|---|---|
-| Wave4 人人更新：感染机械与 Alarak 阶段勘误 | 部分完成 | 部分完成 | 不适用 | 不适用 |
+| Wave4 人人工程房逐 ID 接线（Archon 暂缓） | 已实现 | 部分完成 | 不适用 | 不适用 |
 | Wave4 W4-01 候选与旧版兼容 | 已实现 | 已通过 | 已产出 | 不适用 |
 | 开发环境六项改进 | 已实现 | 已通过 | 不适用 | 不适用 |
 | WikiSkill | 已实现 | 部分完成 | 已产出 | 未能证明 |
@@ -23,10 +23,11 @@ Wave4 人人工程房 v30 选入 117/119 条建军记录。感染歌利亚与感
 | T27/S272 军表与 Plan／Teach，P0–P6 验收 3/7 | 部分完成 | 部分完成 | 部分完成 | 未测效果 |
 
 下一步：
-1. Alarak 整卡还需绑定底座，并接入友军承伤支付及受伤时献祭。Archon 的 15 个定义按用户指示暂缓。
+1. Archon 的 15 个能力定义按用户指示暂缓。
 
 ## Navigation
 
+- 查看 Alarak 的工程底座、四种承伤支付和原生 Run：[Alarak 定点验收](docs/development/wave4/alarak.zh-CN.md)
 - 查看 39 个原阻断 ID 的裁定、剩余隔离与感染机械支付：[v30 玩家裁定](docs/development/wave4/player-source-rulings.zh-CN.md)
 - 查看 Wave4 人人对战 16 项原子、实际消费者与两场终局：[v29 工程房收尾](docs/development/wave4/pvp-data-candidate.zh-CN.md)
 - 查看 Reaver Shuttle 的施放、专属轮末部署、放弃及清理：[Reaver Shuttle 接线](docs/development/wave4/reaver-shuttle.zh-CN.md)

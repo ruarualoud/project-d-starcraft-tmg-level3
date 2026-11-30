@@ -1,3 +1,5 @@
+import { SACRIFICE } from '../source-data/official-alarak-source-v1.mjs';
+import { alarakPaymentChoices, payAlarakDamage, alarakSacrificeReduction } from './official-alarak-payment-v1.mjs';
 import {OFFICIAL_TERRAN_CHARGE_COMPONENTS_V1} from '../source-data/official-terran-charge-source-v1.mjs';
 import {inspectOfficialTerranChargeWitnessV1} from '../rule-atoms/official-terran-charge-impact-grant-v1.mjs';
 import { allowsOfficialInfestationReactionV1 } from '../rule-atoms/official-infestation-restrictions-v1.mjs';
@@ -375,6 +377,10 @@ export const OFFICIAL_EVOLUTION_CARAPACE_ID = 'card:evolution_chamber/carapace-a
 export const ARTANIS_STAND_DEFINITION_ID = 'unit:artanis/hierarch-s-stand-assault-phase@1';
 export const ARTANIS_DASH_DEFINITION_ID = 'unit:artanis/lightning-dash-assault-phase@1';
 const LEGACY_REVIEWED_REACTION_COMPONENTS_V2 = Object.freeze({
+  [SACRIFICE]: {recordKey:'army_units:alarak',sourceKind:'unit_feature',resourceType:'PE',resourceCost:1,abilityName:'Sacrifice',
+    sourceFeatureHash:'0f0c094036bf0d6f05ddb84c08e7d09697098d9a5a014b9df81911eba9ce9057',
+    sourceText:`When this Unit receives Damage, target another Friendly Biological Unit Within 8". The targeted Unit suffers 2 Damage, and the Damage received by this Unit is reduced by 2 (when Empowered, reduced by 3).`,
+    spec:{effectKind:'damage_reduce_fixed',triggerKind:'damage_received',sourceMustEqualTarget:true,minimumDamage:0,effectDuration:'this_damage_allocation'}},
   'card:overcharged_nexus/photon-overcharge-any@1': Object.freeze({
     recordKey:'tactical_cards:overcharged_nexus',sourceKind:'card_feature',resourceType:null,resourceCost:0,abilityName:'Photon Overcharge',
     sourceText:"Photon Overcharge <Reaction> <Any Phase>: Use when an Enemy Unit enters the battlefield from Reserves via a location other than its own Entry Edge. That Unit immediately suffers HITS 3 (1).",
@@ -1017,6 +1023,7 @@ function routeEligible(state, window, route, instance) {
   if (route.requiresAnotherFriendlyTarget && (!source || !target
     || source.id === target.id || source.sideKey !== target.sideKey)) return false;
   if (route.sourceMustEqualTarget && source?.id !== target?.id) return false;
+  if (route.definitionId===SACRIFICE && !(window.context.incomingDamage>0 && alarakPaymentChoices(state,source,{reaction:true}).length)) return false;
   if (route.requiresSiegeMode && !(source?.statuses || []).some(entry => normalized(
     typeof entry === 'string' ? entry : entry?.statusName || entry?.name) === 'siege_mode')) return false;
   if (route.requiresStationary && !(source?.statuses || []).some(entry => normalized(
@@ -1216,6 +1223,10 @@ function domainFor(state, window, route, instance, paymentCardInstanceIds,
     rulesTruth: "official_current_product_reaction_parameter_domain",
     trainingTruth: false,
   };
+  if (route.definitionId===SACRIFICE) {
+    body.parameterSchema.required.push('friendlyDamagePayment');
+    body.parameterSchema.friendlyDamagePayment={enum:alarakPaymentChoices(state,instance.sourcePiece,{reaction:true}).map(row=>row.id)};
+  }
   if (route.nativeChargeDie) {
     body.constraints.originalChargeRoll = window.context.chargeRoll;
     body.constraints.originalMaximumDistanceMilliInches = window.context.maxDistanceMilliInches;
@@ -1348,6 +1359,10 @@ function instantiate(bundle, state, domain, parameters = {}) {
   }
   const canonicalParameters = pass ? {} : { paymentCardInstanceIds,
     ...(followupTargetUnitId ? { followupTargetUnitId } : {}) };
+  if (!pass && route.definitionId===SACRIFICE) {
+    if (!domain.parameterSchema.friendlyDamagePayment.enum.includes(parameters.friendlyDamagePayment)) fail('ALARAK_FRIENDLY_DAMAGE_PAYMENT_STALE');
+    canonicalParameters.friendlyDamagePayment=parameters.friendlyDamagePayment;
+  }
   if (!pass && route.effectKind === 'move_after_friendly_supply_loss') {
     const loss = domain.constraints.friendlySupplyLosses.find(row => row.unitId === parameters.targetUnitId);
     const moveHash = domain.parameterSchema.seekBloodshedMoveHash;
@@ -1656,7 +1671,10 @@ function reactionEffect(route, state, window, action) {
     effect.damageReduction = (count + bonus) * route.reductionPerInRangeModel;
     effect.minimumDamage = route.minimumDamage;
   } else if (route.effectKind === "damage_reduce_fixed") {
-    effect.damageReduction = route.damageReduction;
+    if (route.definitionId===SACRIFICE) {
+      effect.friendlyDamagePayment=payAlarakDamage(state,source,action.reactionPlan.canonicalParameters.friendlyDamagePayment,route.definitionId,true);
+      effect.damageReduction=alarakSacrificeReduction(state, source, window.context.incomingDamage);
+    } else effect.damageReduction = route.damageReduction;
     effect.minimumDamage = route.minimumDamage;
   } else if (route.effectKind === "damage_reduce_mark_activated") {
     effect.damageReduction = route.damageReduction;
@@ -1820,6 +1838,7 @@ function apply(bundle, stateInput, request = {}, copyOwnedPassState = null) {
     window = currentWindow(state);
     const effect = prePaymentEffect ? seal({ ...without(prePaymentEffect, ['effectHash']),
       consumePaymentReceiptHash: payment.paymentReceiptHash }, 'effectHash') : reactionEffect(route, state, window, action);
+    if (effect.friendlyDamagePayment) events.push(effect.friendlyDamagePayment);
     if (effect.refreshedCardInstanceId) {
       const card = cardById(state, action.sideKey, effect.refreshedCardInstanceId);
       if (!card || !khalaRefreshChoices(state, action.sideKey).includes(card.cardInstanceId)) {

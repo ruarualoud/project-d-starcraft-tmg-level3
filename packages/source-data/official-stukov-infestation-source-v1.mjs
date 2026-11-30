@@ -28,6 +28,7 @@ const definitions={
    rangeMilliInches:8000,friendlyRangeMilliInches:8000,resourceType:'BM',resourceCost:1,
    ruleAtomId:OFFICIAL_ADMIRAL_ACTIVATION_EXCHANGE_ATOM,expiresAt:'immediate'}},
 };
+definitions['unit:alarak/commander-any-phase@1']={...definitions['unit:stukov/commander-any-phase@1'],recordKey:'army_units:alarak'};
 export function compileOfficialStukovInfestationSpecV1(definition){
  const row=definitions[definition?.definitionId];if(!row)return null;
  if(definition.recordKey!==row.recordKey||definition.definitionName!==row.name||definition.sourceKind!=='unit_feature'
@@ -37,7 +38,7 @@ export function compileOfficialStukovInfestationSpecV1(definition){
  return structuredClone(row.spec);
 }
 export function createOfficialStukovContextualSupplyRoutesV1(bundle){
- return(bundle?.routes||[]).filter(r=>['unit:stukov/commander-any-phase@1','unit:stukov/plague-warden-any-phase@1'].includes(r.definitionId))
+ return(bundle?.routes||[]).filter(r=>['unit:stukov/commander-any-phase@1','unit:alarak/commander-any-phase@1','unit:stukov/plague-warden-any-phase@1'].includes(r.definitionId))
   .map(route=>{
    const spec=compileOfficialStukovInfestationSpecV1({...route,definitionName:route.abilityName});
    if(!spec||spec.effectKind!==route.effectKind||route.routeHash!==hash(Object.fromEntries(Object.entries(route).filter(([k])=>k!=='routeHash'))))throw Error('STUKOV_SUPPLY_ROUTE_INVALID');

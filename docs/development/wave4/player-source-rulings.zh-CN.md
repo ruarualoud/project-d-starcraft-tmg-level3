@@ -12,4 +12,6 @@ v30 的建军候选为 117/119 条记录。原始差分按卡记录和能力 ID 
 
 定点签名中，Target Lock 和 Mode Transformation 各实付 1 BM 并耗竭所选资源卡。感染坦克进入 Siege Mode 后以 0 BM 使用 Smart Shells，Shock Cannon 主批覆盖 6 个 Marine 模型，掷 10 颗命中骰，固定 Surge 为 6。Web 两档建军均通过主、客两席读取各自清单的核对，2000 分两席提交军表并进入包含两种感染机械的同一原生房。[Web 房间回执](evidence/player-source-rulings-web.public.json)
 
-Alarak 整卡还待接入。两个待实现原子为友军承伤支付（Sacrifice、Wrath of the Highlord、Destruction Wave、Empower Me）和受伤时献祭（Sacrifice），上桌还需绑定 Alarak 的模型底座。按现在已解决来源问题的记录统计，所需新增原子已实现 16/18。历史 v29 的 16/16 只统计当时可用的记录。[原子与能力对应](evidence/atom-admission-scope.public.json)
+v30 时 Alarak 整卡待接入，v31 已完成底座和规则接线。[v31 定点验收](alarak.zh-CN.md)
+
+v30 的两个待实现原子为友军承伤支付（Sacrifice、Wrath of the Highlord、Destruction Wave、Empower Me）和受伤时献祭（Sacrifice），上桌还需绑定 Alarak 的模型底座。按 v30 当时已解决来源问题的记录统计，所需新增原子已实现 16/18。历史 v29 的 16/16 只统计当时可用的记录。[原子与能力对应](evidence/atom-admission-scope.public.json)

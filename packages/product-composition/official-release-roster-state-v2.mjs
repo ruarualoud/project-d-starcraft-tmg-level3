@@ -1,4 +1,5 @@
-import { WAVE4_PLAYER_RULINGS_RELEASE } from '../source-data/wave4-player-source-rulings-v1.mjs';
+import { HIGHLORD } from '../source-data/official-alarak-source-v1.mjs';
+import { usesWave4PlayerRulings } from '../source-data/wave4-player-source-rulings-v1.mjs';
 import {OFFICIAL_TERRAN_CHARGE_IMPACT_POLICY_V1} from '../rule-atoms/official-terran-charge-impact-grant-v1.mjs';
 import {OFFICIAL_CHARACTERISTIC_CONSUMER_POLICY_V6} from './official-characteristic-status-family-adapter-v1.mjs';
 import {OFFICIAL_SOURCE_GRANTED_BURROW_POLICY_V1} from '../rule-atoms/official-source-granted-burrow-policy-v1.mjs';
@@ -154,7 +155,7 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
     || reactionDefinitionIds?.includes('card:zagara_s_swarm/instinctive-reaction-any@1') === true;
   const sourcePhasePolicy = includeAbilitySourcePhases || includeInlineCardPhases
     ? createOfficialAbilitySourcePhasePolicyV1({ dataset: context.dataset, includeInlineCardPhases,
-      wave4PlayerRulings: context.manifest.releaseId === WAVE4_PLAYER_RULINGS_RELEASE }) : null;
+      wave4PlayerRulings: usesWave4PlayerRulings(context.manifest.releaseId) }) : null;
   let compiledAbilityCatalogue;
   function abilityCatalogue() {
     compiledAbilityCatalogue ??= createOfficialAbilityEffectIrCatalogueV1({ dataset: context.dataset,
@@ -662,8 +663,10 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
       synchronizeOfficialEffectiveHitPointWoundsV1(state, piece, { includeUnmodifiedProfiles: true });
     }
   }
+  if (includeTalDarimThresholds || characteristicDefinitionIds?.includes(HIGHLORD)) {
+    state.officialFriendlyLostSupplyBaseline = createOfficialFriendlyLostSupplyBaselineV1({ state });
+  }
   if(includeTalDarimThresholds){
-    state.officialFriendlyLostSupplyBaseline=createOfficialFriendlyLostSupplyBaselineV1({state});
     const policy={schema:'starcraft_tmg_official_tal_darim_threshold_policy_v1',version:'1.0.0',
       sourceBundleHash:state.officialCharacteristicStatusFamilySourceBundle?.bundleHash,
       baselineHash:state.officialFriendlyLostSupplyBaseline.baselineHash,

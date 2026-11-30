@@ -1,0 +1,59 @@
+{
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v5",
+  "abilityScope": "scoped_native_abilities_v31",
+  "selectedRecords": 118,
+  "baseDiameterMm": 40,
+  "officialBase": false,
+  "signedActions": 11,
+  "stateHash": "da33c93f772f893e85d1f9703cd4d46c81ee60c098e13e930e44a1a73d0bc8b2",
+  "definitionIds": [
+    "unit:alarak/commander-any-phase@1",
+    "unit:alarak/highlord-of-the-tal-darim-any-phase@1",
+    "unit:alarak/destruction-wave-assault-phase@1",
+    "unit:alarak/empower-me-assault-phase@1",
+    "unit:alarak/wrath-of-the-highlord-assault-phase@1",
+    "unit:alarak/sacrifice-any-phase@1",
+    "unit:alarak/devastating-charge-assault-phase@1",
+    "unit:alarak/bane-blades-cobmbat-phase@1"
+  ],
+  "empowerRoaBuff": 4,
+  "sacrificePaidPE": 1,
+  "sacrifice": {
+    "incoming": 2,
+    "reduction": 2,
+    "previousDamage": 1,
+    "finalDamage": 1
+  },
+  "payments": [
+    {
+      "definitionId": "unit:alarak/empower-me-assault-phase@1",
+      "targetId": "zealot0",
+      "damage": 2,
+      "casualtyModelIds": []
+    },
+    {
+      "definitionId": "unit:alarak/destruction-wave-assault-phase@1",
+      "targetId": "zealot0",
+      "damage": 2,
+      "casualtyModelIds": []
+    },
+    {
+      "definitionId": "unit:alarak/sacrifice-any-phase@1",
+      "targetId": "zealot1",
+      "damage": 2,
+      "casualtyModelIds": []
+    },
+    {
+      "definitionId": "unit:alarak/wrath-of-the-highlord-assault-phase@1",
+      "targetId": "zealot0",
+      "damage": 2,
+      "casualtyModelIds": []
+    }
+  ],
+  "run": {
+    "grantedInches": 4,
+    "travelledInches": 2,
+    "normalAssaultActionSpent": true
+  },
+  "fullMatch": false
+}

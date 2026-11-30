@@ -14,7 +14,7 @@ import {createWave4PvpScopedTableV1,WAVE4_VERIFIED_ABILITY_SCOPE,WAVE4_DIRECTED_
   WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,
   WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,
   WAVE4_CREEP_ABILITY_SCOPE,WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE,WAVE4_PHASE_PASS_ABILITY_SCOPE,WAVE4_PHASE_PRISM_ABILITY_SCOPE,WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE,
-  WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE,WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE,WAVE4_COMBINED_ABILITY_SCOPE,WAVE4_PLAYER_RULINGS_SCOPE,
+  WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE,WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE,WAVE4_COMBINED_ABILITY_SCOPE,WAVE4_PLAYER_RULINGS_SCOPE,WAVE4_ALARAK_SCOPE,
   hasWave4TokenRoundEndScope,hasWave4CreepScope,hasWave4RosterAbilityScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {loadWave3HumanMatchSetupsV1,wave3HumanMapConfiguration} from '../packages/product-composition/wave3-human-match-v1.mjs';
@@ -30,7 +30,8 @@ const engineeringRoot=path.join(root,'build/wave4-web')+path.sep;
 const directory=path.resolve(process.argv[2]),webRoot=path.resolve(process.argv[3]);
 assert.ok(directory.startsWith(engineeringRoot)&&webRoot.startsWith(engineeringRoot));
 const newRoomAbilityScope=process.argv.includes('--v29-abilities')?WAVE4_COMBINED_ABILITY_SCOPE
-  :process.argv.includes('--wave4-human-abilities')?WAVE4_PLAYER_RULINGS_SCOPE
+  :process.argv.includes('--v30-abilities')?WAVE4_PLAYER_RULINGS_SCOPE
+  :process.argv.includes('--wave4-human-abilities')?WAVE4_ALARAK_SCOPE
   :process.argv.includes('--token-round-end-fire-wall-abilities')?WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE
   :process.argv.includes('--token-leading-coherency-abilities')?WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE
   :process.argv.includes('--token-round-end-abilities')?WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE
@@ -57,17 +58,18 @@ const newRoomAbilityScope=process.argv.includes('--v29-abilities')?WAVE4_COMBINE
   :process.argv.includes('--terrain-abilities')?WAVE4_TERRAIN_ABILITY_SCOPE
   :process.argv.includes('--certified-abilities')?WAVE4_CERTIFIED_ABILITY_SCOPE
   :process.argv.includes('--directed-abilities')?WAVE4_DIRECTED_ABILITY_SCOPE
-  :process.argv.includes('--verified-abilities')?WAVE4_VERIFIED_ABILITY_SCOPE:WAVE4_PLAYER_RULINGS_SCOPE;
-const [legacyInputs,creepInputs,tokenInputs,rulingInputs,wave3]=await Promise.all([compileWave4PvpDataCandidate(root),
+  :process.argv.includes('--verified-abilities')?WAVE4_VERIFIED_ABILITY_SCOPE:WAVE4_ALARAK_SCOPE;
+const [legacyInputs,creepInputs,tokenInputs,rulingInputs,alarakInputs,wave3]=await Promise.all([compileWave4PvpDataCandidate(root),
   compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true}),
   compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true,includeReviewedBurrow:true}),
-  compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true,includeReviewedBurrow:true,includePlayerRulings:true}),loadWave3HumanMatchSetupsV1(root)]);
-const releases=[legacyInputs,creepInputs,tokenInputs,rulingInputs];
+  compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true,includeReviewedBurrow:true,includePlayerRulings:true}),
+  compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true,includeReviewedBurrow:true,includePlayerRulings:true,includeAlarak:true}),loadWave3HumanMatchSetupsV1(root)]);
+const releases=[legacyInputs,creepInputs,tokenInputs,rulingInputs,alarakInputs];
 for(const input of releases){
   assert.equal(legacyInputs.dataset.datasetHash,input.dataset.datasetHash);
-  if(input!==rulingInputs)assert.deepEqual(legacyInputs.artifacts.armyBuilder.catalogueSelection,input.artifacts.armyBuilder.catalogueSelection);
+  if(!input.sourceAdmission)assert.deepEqual(legacyInputs.artifacts.armyBuilder.catalogueSelection,input.artifacts.armyBuilder.catalogueSelection);
 }
-const inputsForScope=scope=>scope===WAVE4_PLAYER_RULINGS_SCOPE?rulingInputs:hasWave4TokenRoundEndScope(scope)?tokenInputs:hasWave4CreepScope(scope)?creepInputs:legacyInputs;
+const inputsForScope=scope=>scope===WAVE4_ALARAK_SCOPE?alarakInputs:scope===WAVE4_PLAYER_RULINGS_SCOPE?rulingInputs:hasWave4TokenRoundEndScope(scope)?tokenInputs:hasWave4CreepScope(scope)?creepInputs:legacyInputs;
 const inputs=inputsForScope(newRoomAbilityScope);
 const {context,dataset}=inputs;
 const sourceHash=context.manifest.manifestHash,officialDatasetHash=dataset.datasetHash;
@@ -100,10 +102,14 @@ function buildCatalogue(input) {
     card.id,eligibilityMatrix.filter(row=>row.factionRecordKey==='tactical_cards:'+card.id&&row.eligible
       &&row.candidateKind==='unit'&&scope.has(row.candidateRecordKey)).map(row=>row.candidateRecordKey.split(':')[1]),
   ]));
-  if (input === rulingInputs) {
+  if (input.sourceAdmission) {
     for (const unit of catalog.units.filter(row => Object.hasOwn(WAVE4_NATIVE_INFESTED_RECORDS, 'army_units:'+row.id))) {
       for (const upgrade of unit.upgrades) upgrade.activation = upgrade.activation.replace(/Command Points?/gi,'Biomass');
     }
+  }
+  if (input === alarakInputs) {
+    const blades = catalog.units.find(unit=>unit.id==='alarak').upgrades.find(upgrade=>upgrade.name==='Bane Blades');
+    blades.phase = 'Combat Phase';
   }
   return catalog;
 }

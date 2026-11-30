@@ -5,7 +5,7 @@ export function verifyOfficialEngineeringImageBaseEstimateV1(estimate) {
   if (OFFICIAL_SCARAB_RECORD_KEYS.includes(estimate?.recordKey)) return verifyOfficialScarabEngineeringEstimateV1(estimate);
   const { estimateHash, ...body } = estimate || {};
   if (estimate?.schema !== 'starcraft_tmg_engineering_image_base_estimate_v1'
-    || estimateHash !== hash(body) || !['army_units:infested_missile_turret','army_units:stukov',
+    || estimateHash !== hash(body) || !['army_units:alarak','army_units:infested_missile_turret','army_units:stukov',
       'army_units:infested_marine','army_units:infested_trooper'].includes(estimate.recordKey)
     || estimate.shape !== 'round' || !Number.isSafeInteger(estimate.diameterMillimetres) || estimate.diameterMillimetres <= 0
     || !Number.isSafeInteger(estimate.uncertaintyMillimetres?.minimum) || estimate.uncertaintyMillimetres.minimum <= 0

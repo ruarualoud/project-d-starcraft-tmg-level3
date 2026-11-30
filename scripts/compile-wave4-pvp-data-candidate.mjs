@@ -11,7 +11,7 @@ import {createOfficialUnitCardSupplyDataBundleV2} from '../packages/source-data/
 import {compileOfficialAbilityIdentityCatalogueV2} from '../packages/source-data/official-ability-identity-v2.mjs';
 import {reviewOfficialTalDarimThresholdIdentityV1} from '../packages/source-data/official-tal-darim-threshold-source-v1.mjs';
 import { WAVE4_NATIVE_INFESTED_RECORDS, verifyWave4InfestedRulesPair, wave4PlayerSourceAdmission } from '../packages/source-data/wave4-player-source-rulings-v1.mjs';
-import {createOfficialEngineeringReferenceModelGeometryV1,getOfficialReleaseModelBaseGeometryBundleV2} from '../packages/source-data/official-model-base-geometry-data-bundle-v1.mjs';
+import {createOfficialEngineeringImageGeometryV1,createOfficialEngineeringReferenceModelGeometryV1,getOfficialReleaseModelBaseGeometryBundleV2} from '../packages/source-data/official-model-base-geometry-data-bundle-v1.mjs';
 import {createOfficialArmyBuilderQueryPortV1} from '../packages/roster-strategist/army-builder-query-port-v1.mjs';
 import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
 import {verifyOfficialBlastTemplateGeometryAssetV1} from '../packages/product-composition/official-blast-template-coverage-runtime-v1.mjs';
@@ -22,10 +22,11 @@ import {atomicWrite} from './lib/development-context.mjs';
 
 export const WAVE4_PVP_DATA_CANDIDATE_DIRECTORY='build/wave4-web/pvp-data-candidate-v1';
 
-export async function compileWave4PvpDataCandidate(root,{includeBattlefieldAssets=false,includeReviewedBurrow=false,includePlayerRulings=false}={}){
+export async function compileWave4PvpDataCandidate(root,{includeBattlefieldAssets=false,includeReviewedBurrow=false,includePlayerRulings=false,includeAlarak=false}={}){
   assert.ok(!includeReviewedBurrow||includeBattlefieldAssets);
   assert.ok(!includePlayerRulings || includeReviewedBurrow);
-  const version=includePlayerRulings?'v4':includeReviewedBurrow?'v3':includeBattlefieldAssets?'v2':'v1';
+  assert.ok(!includeAlarak || includePlayerRulings);
+  const version=includeAlarak?'v5':includePlayerRulings?'v4':includeReviewedBurrow?'v3':includeBattlefieldAssets?'v2':'v1';
   const directory=`build/wave4-web/pvp-data-candidate-${version}`;
   const releaseId='wave4-u98-c88-r50-pvp-data-engineering-'+version;
   const baseInputs=await compileWave4Firebat(root,{releaseId,directory});
@@ -65,6 +66,11 @@ export async function compileWave4PvpDataCandidate(root,{includeBattlefieldAsset
   for (const recordKey of nativeUnits) {
     verifyWave4InfestedRulesPair(dataset, recordKey);
     artifacts.geometry = createOfficialEngineeringReferenceModelGeometryV1({ context, baseGeometry: artifacts.geometry, recordKey });
+  }
+  if (includeAlarak) {
+    const estimate = await read('content/source-releases/wave4-20261127/geometry-engineering/alarak-base-estimate.json');
+    artifacts.geometry = createOfficialEngineeringImageGeometryV1({ context, baseGeometry:artifacts.geometry, estimate });
+    nativeUnits.push(estimate.recordKey);
   }
   if (nativeUnits.length) {
     components = { ...components, geometry: { ...components.geometry, ref: directory+'/geometry.json',
@@ -223,7 +229,7 @@ export function createWave4PvpCocoonStandardRosters(){
   ];
 }
 
-async function verifyCandidate(root,inputs,{includeBattlefieldAssets=false,includeReviewedBurrow=false,includePlayerRulings=false}={}){
+async function verifyCandidate(root,inputs,{includeBattlefieldAssets=false,includeReviewedBurrow=false,includePlayerRulings=false,includeAlarak=false}={}){
   const {context,artifacts,inventory,directory,read}=inputs;
   const builder=artifacts.armyBuilder;
   const recordSelection=builder.catalogueSelection;
@@ -231,8 +237,8 @@ async function verifyCandidate(root,inputs,{includeBattlefieldAssets=false,inclu
   const heldRecords=[...new Set(held.map(row=>row.recordKey))].sort();
   assert.equal(held.length,includePlayerRulings ? 15 : 39);
   assert.equal(recordSelection.sourceRecordCount,119);
-  assert.equal(recordSelection.selectedRecordKeys.length,includePlayerRulings ? 117 : 115);
-  assert.deepEqual(recordSelection.excludedRecordKeys,includePlayerRulings ? ['army_units:alarak',...heldRecords] : heldRecords);
+  assert.equal(recordSelection.selectedRecordKeys.length,includeAlarak ? 118 : includePlayerRulings ? 117 : 115);
+  assert.deepEqual(recordSelection.excludedRecordKeys,includePlayerRulings && !includeAlarak ? ['army_units:alarak',...heldRecords] : heldRecords);
   assert.equal(recordSelection.fullReleaseAdmission,false);
   assert.equal(context.manifest.status,'candidate');
   assert.throws(()=>getOfficialReleaseModelBaseGeometryBundleV2({...context,allowEngineeringEstimatedGeometry:false}),
@@ -289,13 +295,13 @@ async function verifyCandidate(root,inputs,{includeBattlefieldAssets=false,inclu
   const proof={
     schema:'starcraft_tmg_wave4_pvp_data_candidate_v1',status:'passed_scoped_data',releaseId:context.manifest.releaseId,
     manifestHash:context.manifest.manifestHash,sourceRecordCount:119,selectedRecords:recordSelection.selectedRecordKeys.length,sourceHeldDefinitions:held.length,
-    ...(includePlayerRulings ? { runtimePendingRecords:['army_units:alarak'],sourceAdmission:inputs.sourceAdmission } : {}),
+    ...(includePlayerRulings ? { runtimePendingRecords:includeAlarak?[]:['army_units:alarak'],sourceAdmission:inputs.sourceAdmission } : {}),
     excludedHeldRecords:heldRecords,geometryDimensionsMillimetres:dimensions,generatedOnlyRecordKeys:generated,rosterChecks,
     ...(battlefieldAssetGeometry?{battlefieldAssetGeometry}:{}),
     artifactResolverVerified:true,formalGeometryRequiresDirectAuthority:true,fullMatchAdmission:false,
     webRoomFactoryVerified:false,modelCalls:0,trainingTruth:false,
   };
-  const evidenceFile=includePlayerRulings?'pvp-data-candidate-player-rulings.public.json':includeReviewedBurrow?'pvp-data-candidate-token-round-end.public.json'
+  const evidenceFile=includeAlarak?'pvp-data-candidate-alarak.public.json':includePlayerRulings?'pvp-data-candidate-player-rulings.public.json':includeReviewedBurrow?'pvp-data-candidate-token-round-end.public.json'
     :includeBattlefieldAssets?'pvp-data-candidate-creep.public.json':'pvp-data-candidate.public.json';
   await atomicWrite(path.join(root,'docs/development/wave4/evidence',evidenceFile),JSON.stringify(proof,null,2)+'\n');
   console.log(JSON.stringify({status:proof.status,releaseId:proof.releaseId,selectedRecords:proof.selectedRecords,verifiedRosters:rosterChecks.length}));
@@ -303,8 +309,9 @@ async function verifyCandidate(root,inputs,{includeBattlefieldAssets=false,inclu
 
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-  const includePlayerRulings=process.argv.includes('--player-rulings');
+  const includeAlarak=process.argv.includes('--alarak');
+  const includePlayerRulings=includeAlarak||process.argv.includes('--player-rulings');
   const includeReviewedBurrow=includePlayerRulings||process.argv.includes('--token-round-end');
-  const options={includeBattlefieldAssets:includeReviewedBurrow||process.argv.includes('--creep-displacement'),includeReviewedBurrow,includePlayerRulings};
+  const options={includeBattlefieldAssets:includeReviewedBurrow||process.argv.includes('--creep-displacement'),includeReviewedBurrow,includePlayerRulings,includeAlarak};
   await verifyCandidate(root,await compileWave4PvpDataCandidate(root,options),options);
 }

@@ -1,6 +1,8 @@
 import { isDeepStrictEqual } from 'node:util';
 
 export const WAVE4_PLAYER_RULINGS_RELEASE = 'wave4-u98-c88-r50-pvp-data-engineering-v4';
+export const WAVE4_ALARAK_RELEASE = 'wave4-u98-c88-r50-pvp-data-engineering-v5';
+export const usesWave4PlayerRulings = releaseId => [WAVE4_PLAYER_RULINGS_RELEASE, WAVE4_ALARAK_RELEASE].includes(releaseId);
 export const WAVE4_NATIVE_INFESTED_RECORDS = Object.freeze({
   'army_units:infested_goliath': 'army_units:goliath',
   'army_units:infested_siege_tank': 'army_units:siege_tank',

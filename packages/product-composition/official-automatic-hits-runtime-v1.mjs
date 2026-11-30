@@ -104,8 +104,10 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
         && (direct ? declaredCoverage && parent.directDamage?.damageAmount === source.damageAmount
           && parent.directDamage.coverageHash === hash(declaredCoverage)
           && isDeepStrictEqual(targetIds, declaredCoverage.map(row => row.unitId))
-          : source.effectKind === 'automatic_hits_engaged' && !parent.directDamage
-            && source.hits === parent.automaticHits?.hits && source.damagePerHit === parent.automaticHits?.damagePerHit));
+          : !parent.directDamage && (source.effectKind === 'automatic_hits_engaged'
+            && source.hits === parent.automaticHits?.hits && source.damagePerHit === parent.automaticHits?.damagePerHit
+            || source.effectKind === 'alarak_destruction_wave' && history.events.some(event => event.type==='automatic_hits_declared'
+              && event.sourceDefinitionId===source.definitionId && isDeepStrictEqual(event.automaticHits,parent.automaticHits)))));
     const inDamageWindow = includeDamageReceivedReaction && parent.stage === 'damage_reaction';
     const window = inDamageWindow ? current.pendingOfficialReactionWindow : null;
     const expectedSide = window ? window.prioritySideKeys[window.priorityIndex]
@@ -523,7 +525,7 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
     ...(includeBeforeEvadeReaction ? { inspectEvadeDemand } : {}),
     ...(includeArmourReactions || includeBeforeEvadeReaction ? { inspectArmourDemand } : {}), apply,
     ...(includeDamageReceivedReaction ? { resumeDamageReaction,
-      ownsDamageReactionWindow: current => pending(current)?.stage === 'damage_reaction' } : {}),
+      ownsDamageReactionWindow: current => current[parentKey]?.stage === 'damage_reaction' && Boolean(pending(current)) } : {}),
     ...(hasDirectDamage ? { resolveDirectDamage } : {}),
     hasPending: current => Boolean(pending(current)) });
 }

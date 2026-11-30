@@ -18,6 +18,10 @@
       "title": "逐ID规则、单位与势力消费者",
       "status": "in_progress",
       "evidenceRefs": [
+        "docs/development/wave4/evidence/pvp-data-candidate-alarak.public.json",
+        "docs/development/wave4/evidence/alarak-room.public.json",
+        "docs/development/wave4/evidence/alarak-boundaries.public.json",
+        "docs/development/wave4/evidence/alarak-web.public.json",
         "coordination/wave4/ability-wiring-progress.json",
         "docs/development/wave4/evidence/player-source-rulings.public.json",
         "docs/development/wave4/evidence/pvp-data-candidate-player-rulings.public.json",
@@ -643,6 +647,19 @@
           "evidenceRef": "docs/development/wave4/evidence/pvp-added-tactics-turret-set-native.public.json",
           "fullMatchAdmission": false
         }
+      },
+      "alarakEngineering": {
+        "abilityScope": "scoped_native_abilities_v31",
+        "sourceDefinitions": 8,
+        "implementedNewAtoms": 18,
+        "requiredNewAtoms": 18,
+        "remainingHeldRecord": "army_units:archon",
+        "evidenceRefs": [
+          "docs/development/wave4/evidence/pvp-data-candidate-alarak.public.json",
+          "docs/development/wave4/evidence/alarak-room.public.json",
+          "docs/development/wave4/evidence/alarak-boundaries.public.json",
+          "docs/development/wave4/evidence/alarak-web.public.json"
+        ]
       }
     },
     {
@@ -1747,7 +1764,7 @@
     "productionPublish": false
   },
   "next": [
-    "Alarak 整卡还需绑定底座，并接入友军承伤支付及受伤时献祭。Archon 的 15 个定义按用户指示暂缓。"
+    "Archon 的 15 个能力定义按用户指示暂缓。"
   ],
   "updatedAt": "2026-11-30T11:53:06.358Z"
 }

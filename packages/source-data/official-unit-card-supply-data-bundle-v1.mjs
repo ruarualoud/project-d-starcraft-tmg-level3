@@ -1,3 +1,4 @@
+import { wave4WeaponPhase } from './wave4-player-source-rulings-v1.mjs';
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
 import {
@@ -179,15 +180,16 @@ export function compileOfficialUnitCompositionV1(value, kind, profile, recordKey
   }
   return { kind, startingModels: models, startingSupply: supply, pointsCost: cost };
 }
-function phaseBoxes(upgrades, recordKey) {
+function phaseBoxes(record) {
+  const {recordKey, payload:{upgrades}} = record;
   if (!Array.isArray(upgrades) || upgrades.length === 0) {
     fail("UNIT_CARD_SUPPLY_UPGRADES_INVALID", recordKey);
   }
-  if (upgrades.some((entry) => !PHASES.includes(String(entry?.phase || "")))) {
+  if (upgrades.some((entry) => !PHASES.includes(String(wave4WeaponPhase(record,entry) || "")))) {
     fail("UNIT_CARD_SUPPLY_PHASE_BOX_INVALID", recordKey);
   }
   return PHASES.map((phase) => {
-    const definitions = upgrades.filter((entry) => entry.phase === phase);
+    const definitions = upgrades.filter((entry) => wave4WeaponPhase(record,entry) === phase);
     return { phase, definitionCount: definitions.length,
       definitionNames: definitions.map((entry) => String(entry.name || "").normalize("NFC")),
       definitionsHash: hashStarcraftTmgContract(definitions) };
@@ -239,7 +241,7 @@ function compileProfiles(dataset, baseBundle, options = {}) {
       fieldableDuringArmyBuilding: ARMY_SLOT_TYPES.includes(unitType),
       speed: parseSpeed(payload.stats?.speed, index.recordKey),
       supplyProfile, compositions,
-      phaseBoxes: phaseBoxes(payload.upgrades, index.recordKey),
+      phaseBoxes: phaseBoxes(record),
       combatRange: { printedValue: combatRangeText, inches: combatRangeInches },
       base: base ? { shape: base.baseShape,
         widthMillimetres: base.baseWidthMillimetres,

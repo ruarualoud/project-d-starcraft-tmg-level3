@@ -16,7 +16,7 @@ const labels: Record<string, string> = {
   friendlyUnitId: '友方单位（可跳过）',
   leadingModelId: '领队模型', leadingOutcome: '领队结果', modelId: '模型', unitId: '单位',
   paymentCardInstanceIds: '支付卡牌', choice: '能力选项', edgeSide: '进入边',
-  biomassToSpend: '本次花费的 BM', sacrificePieceId: 'Consume 移除的友方单位', sacrificeModelId: 'Consume 移除的模型',
+  friendlyDamagePayment: '承受 2 点伤害的友军及移除模型', biomassToSpend: '本次花费的 BM', sacrificePieceId: 'Consume 移除的友方单位', sacrificeModelId: 'Consume 移除的模型',
   entrySegmentId: '进场区段', anchorPieceId: '锚点单位', anchorModelId: '锚点模型',
   parentContactModelId: '接触的父单位模型',
   placements: '模型最终站位', path: '领队路径', targets: '冲锋目标',
@@ -48,6 +48,7 @@ function Field({ name, descriptor: d, value, onChange, names, pickPoint }: {
   const title = d.title || labels[name] || name;
   const renderValue = (v: any): string => Array.isArray(v)
     ? (v.length ? v.map(renderValue).join(' + ') : '无需支付 / 空选择')
+    : name === 'friendlyDamagePayment' && typeof v === 'string' ? v.split(' / ').map(id => names[id] || id).join(' / ')
     : name === 'convertedFailedArmourDieIndices' && Number.isSafeInteger(v) ? `第${v + 1}颗护甲骰`
     : name === 'convertedFailedHitDieIndices' && Number.isSafeInteger(v) ? `第${v + 1}颗命中骰`
     : v && typeof v === 'object' && 'kind' in v ? renderValue(v.kind)

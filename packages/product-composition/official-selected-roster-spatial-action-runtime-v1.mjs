@@ -716,6 +716,9 @@ function actionContext(state, sideKey, piece, actionType) {
   }
   return { profile, engagement };
 }
+export function assertOfficialSelectedRosterRunReadyV1(state, piece) {
+  actionContext(state, piece.sideKey, piece, 'run');
+}
 export function projectOfficialRavenReserveEntrySegmentsV1(state, piece) {
   const route = resolveOfficialRavenReserveEntryRouteV1(state, piece);
   if (!route) return [];
@@ -782,7 +785,10 @@ function postDisengageRestriction(state, piece, engagement) {
 }
 function domainFor(state, sideKey, piece, actionType, context) {
   const profiles = modelProfiles(piece);
-  const speed = exactSpeed(state, piece, context.profile, Number(piece.currentModels));
+  const grant = state.pendingOfficialHighlordRun;
+  const grantedRun = actionType === 'run' && grant?.pieceId === piece.id
+    && grant.round === state.round && grant.phase === state.phase;
+  const speed = grantedRun ? grant.distanceInches : exactSpeed(state, piece, context.profile, Number(piece.currentModels));
   const supply = actionType === "deploy"
     ? supplyAvailable(state, sideKey, piece.id) : null;
   const raptorStrain = projectOfficialRaptorStrainTerrainPermissionV13(state, piece);
@@ -3382,6 +3388,11 @@ function commitSpatialMovement(stateInput, actionInput, options, lungeAuthorizat
   const state = clone(stateInput);
   const piece = state.pieces.find((entry) => entry.id === actionInput.pieceId);
   const events = [];
+  if (actionInput.actionType === 'run' && state.pendingOfficialHighlordRun?.pieceId === piece.id) {
+    events.push({ type: 'alarak_granted_run_completed', ...state.pendingOfficialHighlordRun,
+      spatialPlanHash: actionInput.spatialPlan.spatialPlanHash });
+    delete state.pendingOfficialHighlordRun;
+  }
   const reactionMove = lungeAuthorization || seekBloodshedAuthorization;
   if (!reactionMove) consumeOfficialCharacteristicActivationStartV1(state, piece, events);
   const positions = new Map(actionInput.spatialPlan.finalModelPositions.map((entry) => (

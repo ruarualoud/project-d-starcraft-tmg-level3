@@ -68,7 +68,9 @@ export const WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE='scoped_native_abilitie
 export const WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE='scoped_native_abilities_v28';
 export const WAVE4_COMBINED_ABILITY_SCOPE='scoped_native_abilities_v29';
 export const WAVE4_PLAYER_RULINGS_SCOPE='scoped_native_abilities_v30';
-const combinedAbilities=scope=>scope===WAVE4_COMBINED_ABILITY_SCOPE||scope===WAVE4_PLAYER_RULINGS_SCOPE;
+export const WAVE4_ALARAK_SCOPE='scoped_native_abilities_v31';
+const playerRulings=scope=>scope===WAVE4_PLAYER_RULINGS_SCOPE||scope===WAVE4_ALARAK_SCOPE;
+const combinedAbilities=scope=>scope===WAVE4_COMBINED_ABILITY_SCOPE||playerRulings(scope);
 export const hasWave4TokenRoundEndScope=scope=>scope===WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE
   ||scope===WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE||scope===WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE||combinedAbilities(scope);
 const hasWave4PhasePrismScope=scope=>scope===WAVE4_PHASE_PRISM_ABILITY_SCOPE||hasWave4TokenRoundEndScope(scope);
@@ -96,7 +98,7 @@ export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_CREEP_ABILITY_SCOPE,
   WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE,WAVE4_PHASE_PASS_ABILITY_SCOPE,
   WAVE4_PHASE_PRISM_ABILITY_SCOPE,WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE,WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE,
-  WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE,WAVE4_COMBINED_ABILITY_SCOPE,WAVE4_PLAYER_RULINGS_SCOPE,
+  WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE,WAVE4_COMBINED_ABILITY_SCOPE,WAVE4_PLAYER_RULINGS_SCOPE,WAVE4_ALARAK_SCOPE,
 ].includes(scope);
 export const WAVE4_PVP_COCOON_DEFINITION_IDS=Object.freeze([
   OFFICIAL_COCOON_MORPH_DEFINITION_ID,OFFICIAL_COCOON_RESPAWN_DEFINITION_ID,
@@ -356,7 +358,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   if(defiler)dependencies.push('unit:defiler/consume-any-phase@1','unit:defiler/plague-assault-phase@1','unit:defiler/gestate-dark-swarm-movement-phase@1');
   const weaponDefinitionIds=turret?[WAVE4_PVP_TURRET_DEFINITIONS.weapon]:[];
   if(pylon)weaponDefinitionIds.push(WAVE4_PVP_PYLON_DEFINITIONS.weapon);
-  if (abilityScope === WAVE4_PLAYER_RULINGS_SCOPE) {
+  if (playerRulings(abilityScope)) {
     for (const recordKey of Object.keys(WAVE4_NATIVE_INFESTED_RECORDS)) {
       if (!opening.pieces.some(piece => piece.officialUnitRecordKey === recordKey)) continue;
       const features = inputs.dataset.recordsByKey[recordKey].payload.upgrades;
@@ -371,6 +373,15 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
       }
     }
   }
+  if (abilityScope===WAVE4_ALARAK_SCOPE && ownsUnit('alarak')) {
+    for (const {definitionId:id} of inputs.inventory.definitions.filter(d=>d.recordKey==='army_units:alarak')) {
+      if(id.includes('/sacrifice-')) sets.reactionDefinitionIds.push(id);
+      else if(id.includes('/wrath-of-')) sets.relocationDefinitionIds.push(id);
+      else if(id.includes('/devastating-charge')) (sets.meleeModifierDefinitionIds??=[]).push(id);
+      else if(id.includes('/bane-blades')) (sets.meleeWeaponDefinitionIds??=[]).push(id);
+      else characteristicDefinitionIds.push(id);
+    }
+  }
   const tokenRoundEndIds=[
     ...(adeptTransfer?[WAVE4_TOKEN_ROUND_END_DEFINITIONS.adept]:[]),
     ...(watchersTransfer?[WAVE4_TOKEN_ROUND_END_DEFINITIONS.watchers,WAVE4_TOKEN_ROUND_END_DEFINITIONS.farsight]:[]),
@@ -380,7 +391,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     ...(flamer?OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS:[]),...(siege?siegeWeaponIds:[]),
     ...weaponDefinitionIds,...tokenRoundEndIds];
   if(flamer){
-    const holds=new Set(abilityScope === WAVE4_PLAYER_RULINGS_SCOPE ? inputs.sourceAdmission.heldDefinitionIds
+    const holds=new Set(playerRulings(abilityScope) ? inputs.sourceAdmission.heldDefinitionIds
       : inputs.inventory.definitions.filter(row=>row.sourceHolds.length).map(row=>row.definitionId));
     assert.ok(sourceDefinitionIds.every(id=>!holds.has(id)),'WAVE4_SCOPED_TABLE_SOURCE_HELD');
   }
