@@ -129,6 +129,7 @@ function assertBloodshardFormation(state, actor, target, leader, initialBase, de
         leader: leaderBase, follower: footprint(model, move), targets: targetBases, blockers,
         coherencyRangeMilliInches: formation.coherencyRangeMilliInches,
         terrainRectangles: officialSlayerFormationTerrainV1(state, 'place'),
+        includeRectangularBlockers: hasOfficialSlayerElevatedDirectionsV1(state),
       });
       if (certificate && distanceToTarget(footprint(model, move)) <= certificate.lowerBoundMilliInches + 1) continue;
     }

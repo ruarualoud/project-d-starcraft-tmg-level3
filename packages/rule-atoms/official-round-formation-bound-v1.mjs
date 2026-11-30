@@ -49,6 +49,7 @@ function edgeIntersections(edge, circles, otherEdges) {
 // Coherency links and final placement still go through the native validator.
 export function measureOfficialRoundFormationBoundV1({
   leader, follower, targets, blockers, coherencyRangeMilliInches, terrainRectangles = [],
+  includeRectangularBlockers = false,
 }) {
   if (leader.shape !== 'round' || follower.shape !== 'round'
     || targets.some(target => target.shape !== 'round')) return null;
@@ -62,8 +63,18 @@ export function measureOfficialRoundFormationBoundV1({
     return distance(circle, within) < circle.radius + within.radius ? [circle] : [];
   });
   const outsideRectangles = [];
-  const expansion = radius - tolerance;
-  for (const { minX, maxX, minY, maxY } of terrainRectangles) {
+  const forbiddenRectangles = terrainRectangles.map(bounds => ({ bounds, expansion: radius - tolerance }));
+  if (includeRectangularBlockers) {
+    for (const { footprint, minimumGapMilliInches = 0 } of blockers) {
+      if (footprint.shape !== 'rectangle' || footprint.rotationDegrees % 90 !== 0) continue;
+      const xs = footprint.vertices.map(vertex => vertex.xMilliInches);
+      const ys = footprint.vertices.map(vertex => vertex.yMilliInches);
+      const clearance = minimumGapMilliInches > 0 ? minimumGapMilliInches - 0.5 : -tolerance;
+      forbiddenRectangles.push({ bounds: { minX: Math.min(...xs), maxX: Math.max(...xs),
+        minY: Math.min(...ys), maxY: Math.max(...ys) }, expansion: radius + clearance });
+    }
+  }
+  for (const { bounds: { minX, maxX, minY, maxY }, expansion } of forbiddenRectangles) {
     if (Math.hypot(Math.max(0, minX - within.x, within.x - maxX),
       Math.max(0, minY - within.y, within.y - maxY)) >= within.radius + expansion) continue;
     // The forbidden region of a round base against an axis-aligned cell is

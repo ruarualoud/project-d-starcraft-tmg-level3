@@ -45,7 +45,8 @@ const talDarimOverwatchSource=sourceResult.schema==='starcraft_tmg_wave4_tal_dar
 const talDarimConduitSource=sourceResult.schema==='starcraft_tmg_wave4_tal_darim_warp_conduit_v1';
 const slayerSeekSource=['starcraft_tmg_wave4_slayer_seek_v2','starcraft_tmg_wave4_slayer_seek_v3','starcraft_tmg_wave4_slayer_seek_v4',
   'starcraft_tmg_wave4_slayer_seek_v5','starcraft_tmg_wave4_slayer_seek_v6','starcraft_tmg_wave4_slayer_seek_v7'].includes(sourceResult.schema);
-const slayerPlacementSource=['starcraft_tmg_wave4_slayer_placement_v2','starcraft_tmg_wave4_slayer_placement_v3','starcraft_tmg_wave4_slayer_placement_v4','starcraft_tmg_wave4_slayer_placement_v5','starcraft_tmg_wave4_slayer_placement_v6'].includes(sourceResult.schema);
+const slayerRectangularSource=sourceResult.schema==='starcraft_tmg_wave4_slayer_placement_v7';
+const slayerPlacementSource=slayerRectangularSource||['starcraft_tmg_wave4_slayer_placement_v2','starcraft_tmg_wave4_slayer_placement_v3','starcraft_tmg_wave4_slayer_placement_v4','starcraft_tmg_wave4_slayer_placement_v5','starcraft_tmg_wave4_slayer_placement_v6'].includes(sourceResult.schema);
 const scarabDetonationSource=sourceResult.schema==='starcraft_tmg_wave4_scarab_detonation_v1';
 const scarabInfestedDetonationSource=scarabDetonationSource&&sourceResult.infestedDetonation===true;
 const scarabDirectAttackSource=scarabDetonationSource&&!scarabInfestedDetonationSource;
@@ -72,7 +73,7 @@ const reaverSource=reaverSummonSource||scarabTimedLifeSource||reaverSiegeSource;
 const addedCardSource=['starcraft_tmg_wave4_added_card_active_v1','starcraft_tmg_wave4_added_status_reactions_v1'].includes(sourceResult.schema);
 const directedWitness=slayerSeekSource||slayerPlacementSource||scarabDetonationSource;
 const baseInputs=fireWallMorphSource||fireWallRoachlingSource?await loadWave4FirebatInputs(root)
-  :phasePrismSource||fireWallChargeReplanSource||slayerSeekSource&&sourceResult.premadeRamp===true||scarabInfestedDetonationSource
+  :phasePrismSource||fireWallChargeReplanSource||slayerRectangularSource||slayerSeekSource&&sourceResult.premadeRamp===true||scarabInfestedDetonationSource
   ?await compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true})
   :fireWallGeneratedSetSource?await loadWave4FireWallSummonInputs(root,{spawnVariants:sourceResult.spawnVariants===true}):fireWallWitness||firebatAttackSource?await loadWave4FirebatInputs(root,fireWallCloseRanksDisplacement?FIREBAT_CREEP_COMPILATION:undefined)
   :reaverSource||talDarimGeometrySource||directedWitness?await loadWave4ReaverInputs(root,{includeScarabGeometry:true,

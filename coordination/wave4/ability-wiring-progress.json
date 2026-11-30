@@ -6432,11 +6432,13 @@
         "docs/development/wave4/evidence/slayer-placement-compound-web.public.json",
         "docs/development/wave4/evidence/slayer-placement-elevated.public.json",
         "docs/development/wave4/evidence/slayer-placement-elevated-web.public.json",
+        "docs/development/wave4/evidence/slayer-placement-rectangular-blockers.public.json",
+        "docs/development/wave4/evidence/slayer-placement-rectangular-blockers-web.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-skirmish.public.json",
         "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json"
       ],
       "remaining": [
-        "arbitrary_terrain_and_formations_beyond_the_proven_round_base_bound"
+        "arbitrary_terrain_and_formations_beyond_the_proven_round_and_orthogonal_rectangular_bounds"
       ],
       "sourceCompiled": true,
       "nativeChoiceAndSettlementVerified": true,
@@ -6445,6 +6447,7 @@
       "fullAtomAdmission": false,
       "fullMatchAdmission": false,
       "clientFormContractVerified": true,
+      "warpPrismPhaseRectangularBlockersVerified": true,
       "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase_with_round_blocker_bound plus_warp_prism_two_model_formation_bounded_by_impassable_rectangle plus_four_compound_policy_placement_rooms_and_cold_replay plus_two_model_ground_to_high_blink_and_wrong_elevation_rejection",
       "webVerificationScope": "native_form_blink_and_warp_prism_phase_and_constrained_formation_plus_skirmish_marked_attack plus_v4_configuration_both_seat_replay plus_v6_impassable_rectangle_formation_and_both_seat_replay plus_v7_both_place_hosts_and_both_constrained_formations_replayed_from_both_web_seats plus_mobile_ground_to_high_blink_with_native_terrain_support_fields_and_both_seat_replay plus_v7_actual_skirmish_and_terminal_cold_replay",
       "frozenCurrentPlaceHosts": [

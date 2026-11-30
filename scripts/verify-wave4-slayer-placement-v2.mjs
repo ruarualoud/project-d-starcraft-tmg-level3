@@ -3,22 +3,27 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadWave4ReaverInputs } from './compile-wave4-reaver.mjs';
+import { compileWave4PvpDataCandidate } from './compile-wave4-pvp-data-candidate.mjs';
 import { createWave4TurretRoundScene } from './support/wave4-turret-round-v1.mjs';
 import { bindWave4TurretRoom } from './support/wave4-turret-room-v1.mjs';
 import { declareWave3EngineeringCoherencyV1 } from './support/wave3-room-boundary-fixture-v1.mjs';
 import { createOfficialReleaseRosterStateV2 } from '../packages/product-composition/official-release-roster-state-v2.mjs';
 import { OFFICIAL_BLOODSHARD_BLINK_ID, OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY, OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY,
   OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY, OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY,
-  OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY,
+  OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY, OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY,
   officialSlayerFormationTerrainV1, projectOfficialBloodshardBlinkRateV1 }
   from '../packages/product-composition/official-slayer-bloodshard-v1.mjs';
-import { createOfficialModelBaseFootprintV1 } from '../packages/rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
+import { createOfficialModelBaseFootprintV1, evaluateOfficialPhysicalFootprintRelationV1 }
+  from '../packages/rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
 import { measureOfficialRoundFormationBoundV1 } from '../packages/rule-atoms/official-round-formation-bound-v1.mjs';
 import { createOfficialTerrainPieceV1 } from '../packages/rule-atoms/official-terrain-los-rules-kernel-v1.mjs';
 import { atomicWrite } from './lib/development-context.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const inputs=await loadWave4ReaverInputs(root,{includeScarabGeometry:true,includeTalDarimVariantGeometry:true});
+const rectangularBlockers=process.argv.includes('--rectangular-blockers');
+const inputs=rectangularBlockers
+  ?await compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true})
+  :await loadWave4ReaverInputs(root,{includeScarabGeometry:true,includeTalDarimVariantGeometry:true});
 const {state:base}=createWave4TurretRoundScene(inputs);
 const directory=await fs.mkdtemp(path.join(root,'build/wave4-web/reaver/slayer-placement-'));
 const blink='unit:slayer__stalker_/blink-movement-phase@1';
@@ -33,18 +38,19 @@ const rows=[];
 const compoundTerrain=process.argv.includes('--compound-terrain');
 const elevated=process.argv.includes('--elevated');
 if(elevated)assert.equal(compoundTerrain,true);
+if(rectangularBlockers)assert.ok(compoundTerrain&&!elevated);
 const formationTerrain=compoundTerrain||process.argv.includes('--formation-terrain');
 const terrainDirections=formationTerrain||process.argv.includes('--terrain-directions');
 const certified=terrainDirections||process.argv.includes('--certified-directions');
-const policy=compoundTerrain?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
+const policy=rectangularBlockers?OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY:compoundTerrain?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
   :formationTerrain?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
   :terrainDirections?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
   :certified?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
-const cases=elevated
+const cases=rectangularBlockers ? [{definitionId:phase,caseName:'warp-prism-rectangular-blockers'}] : elevated
   ?[{definitionId:blink,caseName:'blink-elevated'}]
   :[{definitionId:blink,caseName:'blink'},{definitionId:phase,caseName:'warp-prism'}];
-if(certified&&!elevated)cases.push({definitionId:blink,caseName:'blink-constrained',constrained:true});
-if(formationTerrain&&!elevated)cases.push({definitionId:phase,caseName:'warp-prism-terrain-formation',terrainFormation:true});
+if(certified&&!elevated&&!rectangularBlockers)cases.push({definitionId:blink,caseName:'blink-constrained',constrained:true});
+if(formationTerrain&&!elevated&&!rectangularBlockers)cases.push({definitionId:phase,caseName:'warp-prism-terrain-formation',terrainFormation:true});
 const only=process.argv.find(arg=>arg.startsWith('--case='))?.slice(7);
 const selected=cases.filter(row=>!only||row.caseName===only);
 assert.ok(selected.length);
@@ -56,11 +62,13 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
   if(constrained)for(const unitInstanceId of ['north','south']){
     friendly.units.push({unitInstanceId,recordKey:'army_units:slayer__stalker_',compositionKind:'small',upgrades:[]});
   }
+  const enemy=rectangularBlockers?side('player2','zerg_swarm',['accelerating_creep','hatchery','hive'],'target','ravager','small')
+    :side('player2','terran_armed_forces',['armory'],'target','goliath','small');
+  if(rectangularBlockers)enemy.units.push({unitInstanceId:'blocker',recordKey:'army_units:hydralisk',compositionKind:'small',upgrades:[]});
   const {state:roster}=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds:ids,
     characteristicDefinitionIds,relocationDefinitionIds:[blink,phase],
     includeAbilitySourcePhases:true,includeMelee:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true,
-    candidatesBySide:{player1:friendly,
-      player2:side('player2','terran_armed_forces',['armory'],'target','goliath','small')}});
+    candidatesBySide:{player1:friendly,player2:enemy}});
   const state={...roster,board:structuredClone(base.board),engagementScale:base.engagementScale,
     armyBuildingEngagementScale:base.armyBuildingEngagementScale,officialModelGapTransitPolicy:base.officialModelGapTransitPolicy,
     officialMissionRuntimeDescriptor:base.officialMissionRuntimeDescriptor,supplyLossLedger:base.supplyLossLedger,
@@ -70,8 +78,9 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
   for(const piece of state.pieces){
     Object.assign(piece,{isOnField:true,isInReserves:false,deploymentStatus:'deployed',leadingModelId:piece.models[0].id});
     for(const [index,model] of piece.models.entries())Object.assign(model,{isOnField:true,elevation:'ground_level',
-      xInches:piece.id==='slayer'?(elevated?8:11):piece.id==='target'?16.7:14.2,
-      yInches:piece.id==='north'?15.5:piece.id==='south'?8.5:12+index*3.27});
+      xInches:piece.id==='slayer'?(elevated?8:11):piece.id==='target'?(rectangularBlockers?20:16.7):piece.id==='blocker'?16.4:14.2,
+      yInches:piece.id==='north'?15.5:piece.id==='south'?8.5:piece.id==='blocker'?10.9+index*2.2:12+index*3.27,
+      ...(piece.id==='blocker'?{baseRotationDegrees:90}:{})});
   }
   if(terrainFormation){
     const wall=createOfficialTerrainPieceV1({id:'formation-wall',terrainKind:'impassable',size:4,
@@ -101,7 +110,7 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
     assert.ok(domain,'SLAYER_PLACE_DOMAIN_REQUIRED:'+caseName);
     let raw=domain;
     while(raw.sourceDomain)raw=raw.sourceDomain;
-    assert.deepEqual(raw.parameterSchema.bloodshardTargetUnitId.enum,['target']);
+    assert.deepEqual(raw.parameterSchema.bloodshardTargetUnitId.enum,rectangularBlockers?['blocker','target']:['target']);
     const slayer=state.pieces.find(row=>row.id==='slayer'),[leader,follower]=slayer.models;
     const target=state.pieces.find(row=>row.id==='target').models[0];
     assert.equal(target.baseShape,'round');
@@ -110,46 +119,56 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
       ...(elevated?{elevation:'high',supportTerrainIds:['formation-platform']}:{})});
     const fixed={leadingModelId:leader.id,bloodshardTargetUnitId:'target',
       ...(raw.parameterSchema.paymentCardInstanceIds?{paymentCardInstanceIds:raw.parameterSchema.paymentCardInstanceIds.enum[0]}:{})};
-    const leadPoint=point(leader.id,elevated?11700:12200,12000);
+    const leadPoint=point(leader.id,elevated||rectangularBlockers?11700:12200,12000);
     const accepts=(parameters)=>runtime.instantiate(head.envelope.state,domain,parameters);
     const candidates=[];
-    for(let degrees=135;degrees<=165&&!constrained&&!terrainFormation;degrees+=0.2){
+    let roundOnlyLowerBound, distanceToTarget;
+    for(let degrees=135;degrees<=165&&!constrained&&!terrainFormation&&!rectangularBlockers;degrees+=0.2){
       const angle=degrees*Math.PI/180;
       candidates.push(point(follower.id,Math.round(16700+radius*Math.cos(angle)),Math.round(12000+radius*Math.sin(angle))));
     }
-    if(constrained||terrainFormation){
+    if(constrained||terrainFormation||rectangularBlockers){
       const footprint=(piece,model,position)=>createOfficialModelBaseFootprintV1({
         piece,model,position,dataBundle:state.officialModelBaseGeometryDataBundle,
       });
       const targetBase=footprint(state.pieces.find(row=>row.id==='target'),target);
       const geometry={leader:footprint(slayer,leader,leadPoint),
-        follower:footprint(slayer,follower),targets:[targetBase],coherencyRangeMilliInches:4000,
-        blockers:state.pieces.filter(row=>row.id!=='slayer').map(piece=>({
-          footprint:footprint(piece,piece.models[0]),minimumGapMilliInches:piece.id==='target'?1002:0,
-        }))};
+        follower:footprint(slayer,follower),targets:[targetBase],coherencyRangeMilliInches:raw.constraints.coherencyRangeMilliInches,
+        blockers:state.pieces.filter(row=>row.id!=='slayer').flatMap(piece=>piece.models.map(model=>({
+          footprint:footprint(piece,model),minimumGapMilliInches:piece.sideKey!==slayer.sideKey?1002:0,
+        })))};
+      if(rectangularBlockers)assert.equal(geometry.blockers.filter(row=>row.footprint.shape==='rectangle').length,2);
       const certificate=measureOfficialRoundFormationBoundV1({...geometry,
-        terrainRectangles:officialSlayerFormationTerrainV1(state,'place')});
+        terrainRectangles:officialSlayerFormationTerrainV1(state,'place'),includeRectangularBlockers:rectangularBlockers});
       assert.ok(certificate?.lowerBoundMilliInches>1003);
-      if(terrainFormation)assert.ok(certificate.lowerBoundMilliInches>
-        measureOfficialRoundFormationBoundV1(geometry).lowerBoundMilliInches+100);
+      if(terrainFormation||rectangularBlockers){
+        roundOnlyLowerBound=measureOfficialRoundFormationBoundV1(geometry).lowerBoundMilliInches;
+        assert.ok(certificate.lowerBoundMilliInches>roundOnlyLowerBound+100);
+      }
+      if(rectangularBlockers)distanceToTarget=placement=>evaluateOfficialPhysicalFootprintRelationV1({
+        left:footprint(slayer,follower,placement),right:targetBase,
+      }).minimumSeparationMilliInches;
       formationLowerBoundMilliInches=certificate.lowerBoundMilliInches;
       candidates.push(point(follower.id,11098,14950));
+      const offsets=rectangularBlockers?[-2,-1,0,1,2]:[-1,0,1];
       for(const candidate of certificate.closestPoints){
-        for(const dx of [-1,0,1])for(const dy of [-1,0,1]){
+        for(const dx of offsets)for(const dy of offsets){
           candidates.push(point(follower.id,candidate.xMilliInches+dx,candidate.yMilliInches+dy));
         }
       }
     }
-    let witness;
+    let witness,lastRejected;
     for(const trailing of candidates){
       const parameters={...fixed,placements:[leadPoint,trailing]};
       try{accepts(parameters);witness=parameters;break;}
       catch(error){
         if(elevated&&/^RELOCATION_TERRAIN_(SUPPORT_MISMATCH|ENDPOINT_UNSUPPORTED)/u.test(error.message))continue;
         if(!/COHERENCY|GEOMETRY|BLOODSHARD|RELOCATION_ENEMY_GAP_REQUIRED/u.test(error.message))throw error;
+        lastRejected=error.message;
       }
     }
-    assert.ok(witness,'SLAYER_PLACE_FORMATION_WITNESS_REQUIRED:'+caseName);
+    assert.ok(witness,'SLAYER_PLACE_FORMATION_WITNESS_REQUIRED:'+caseName+':'+lastRejected);
+    if(rectangularBlockers)assert.ok(distanceToTarget(witness.placements[1])>roundOnlyLowerBound+1);
     assert.throws(()=>accepts({...witness,placements:[{...leadPoint,yMilliInches:12300},witness.placements[1]]}),/DIRECTLY_TOWARDS_REQUIRED/u);
     if(!elevated)assert.throws(()=>accepts({...witness,placements:[leadPoint,{...witness.placements[1],xMilliInches:witness.placements[1].xMilliInches-250}]}),
       /CLOSEST_FORMATION_REQUIRED/u);
@@ -182,12 +201,13 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
     rows.push({definitionId,roomId,modelsPlaced:2,signedActions:journal.length,stateHash:final.envelope.stateHash,
       directoryRef:path.relative(root,dir),readOnlyColdReplay:true,
       ...(elevated?{elevationTransition:['ground','high'],supportTerrainIds:['formation-platform']}:{}),
-      ...(constrained||terrainFormation?{formationLowerBoundMilliInches}:{})});
+      ...(constrained||terrainFormation||rectangularBlockers?{formationLowerBoundMilliInches}:{}),
+      ...(rectangularBlockers?{rectangularBlockerRecordKey:'army_units:hydralisk',rectangularBlockerModels:2}:{})});
     console.log(JSON.stringify(rows.at(-1)));
   }finally{cold.close();}
 }
-const version=compoundTerrain?'v6':formationTerrain?'v5':terrainDirections?'v4':certified?'v3':'v2';
+const version=rectangularBlockers?'v7':compoundTerrain?'v6':formationTerrain?'v5':terrainDirections?'v4':certified?'v3':'v2';
 await atomicWrite(only?path.join(directory,'result.public.json')
-  :path.join(root,'docs/development/wave4/evidence/slayer-placement-'+(elevated?'elevated':version)+'.public.json'),JSON.stringify({
+  :path.join(root,'docs/development/wave4/evidence/slayer-placement-'+(rectangularBlockers?'rectangular-blockers':elevated?'elevated':version)+'.public.json'),JSON.stringify({
   schema:'starcraft_tmg_wave4_slayer_placement_'+version,status:'passed_scoped',results:rows,fullMatchAdmission:false,modelCalls:0,
 },null,2)+'\n');

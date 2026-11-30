@@ -1,0 +1,20 @@
+{
+  "schema": "starcraft_tmg_wave4_slayer_placement_v7",
+  "status": "passed_scoped",
+  "results": [
+    {
+      "definitionId": "card:warp_prism/phase-any@1",
+      "roomId": "wave4-slayer-multi-warp-prism-rectangular-blockers",
+      "modelsPlaced": 2,
+      "signedActions": 1,
+      "stateHash": "0e8ea3f09e18edf888983daa67d8d6a64c7967d5584ab41c100cdcd6fbe96632",
+      "directoryRef": "build/wave4-web/reaver/slayer-placement-6jogNK/warp-prism-rectangular-blockers",
+      "readOnlyColdReplay": true,
+      "formationLowerBoundMilliInches": 5045,
+      "rectangularBlockerRecordKey": "army_units:hydralisk",
+      "rectangularBlockerModels": 2
+    }
+  ],
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}
