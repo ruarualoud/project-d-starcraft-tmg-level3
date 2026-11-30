@@ -1179,12 +1179,18 @@ try {
           assert.equal(events.filter(e=>e.type==='plague_complete').length,1);
           originalSourceDeathVerified=cast.sourceDestroyedByPayment;
         }else{
-          assert.equal(trace[0].definitionId,item.definitionId);assert.equal(state.pieces.find(p=>p.id===item.expectedCasterId).isDestroyed,true);
+          assert.equal(trace[0].definitionId,item.definitionId);
+          const casterConsumed=p.sacrificePieceId===item.expectedCasterId&&payments[0].unitDestroyed;
+          assert.equal(Boolean(state.pieces.find(p=>p.id===item.expectedCasterId).isDestroyed),casterConsumed);
           const reaction=state.officialReactionHistory.filter(r=>r.definitionId===item.definitionId);assert.equal(reaction.length,1);
           const effect=state.officialReactionResolutionHistory.flatMap(r=>r.effects).find(e=>e.effectHash===reaction[0].effectHash);
           assert.equal(effect.consumePaymentReceiptHash,payments[0].paymentReceiptHash);
           assert.equal(state.officialReactionHistory.filter(r=>r.definitionId.includes('/detonation-')).length,0);
-          assert.ok(events.some(e=>e.type==='ranged_attack'&&e.targetId===item.expectedAttackTargetId));originalSourceDeathVerified=true;
+          const originalTargetConsumed=p.sacrificePieceId===item.expectedAttackTargetId&&payments[0].unitDestroyed;
+          assert.equal(events.filter(e=>e.targetId===item.expectedAttackTargetId&&(originalTargetConsumed
+            ?e.type==='ranged_batch_skipped'&&e.reason==='target_destroyed_by_consume_payment'
+            :e.type==='ranged_attack')).length,1);
+          originalSourceDeathVerified=casterConsumed;
         }
       } else if(['detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)){
         const state=final.envelope.state,events=await signedEvents(item),actor=state.pieces.find(p=>p.id==='actor');

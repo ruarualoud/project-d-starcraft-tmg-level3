@@ -149,6 +149,8 @@ High Templar 的 Psionic Storm 在 Trooper 上覆盖 Detonation 的使用与放�
 
 Ravager 在 Movement 实签设置 Corrosive Bile，延迟到 Assault 结算。Trooper 的使用和放弃 Detonation 分支共 52 签，均完成第一整轮。使用时实际移除 Ravager，原批次保留骰值及伤亡顺序并完成一次。390 px 席在 Web 双席续签四次，独立冷重放一致。[原生整轮](evidence/detonation-bile-trooper.public.json) · [Web 双席](evidence/detonation-bile-trooper-web.public.json) · [独立冷重放](evidence/detonation-bile-trooper-web-cold.public.json)
 
+Trooper 参与 Consume 的两种 Web 发起合计 10 签。Plague 是七签，使用 Detonation 后 Defiler 存活，原已付费施法结清。Dark Swarm 是三签，付款移除原射击目标 Trooper，原射击批在同一签名中跳过并正常结束武器序列及激活。两房各移除一次费用模型，双席恢复和独立冷重放一致。[Web 双席](evidence/consume-trooper-web.public.json) · [独立冷重放](evidence/consume-trooper-web-cold.public.json)
+
 Slayer 通过 Warp Prism Phase 摆放两个模型，绕开旋转 90° 的两枚官方 40 × 100 mm Hydralisk 底座，并向 Ravager 施加 Bloodshard Blink 标记。原生签名通过冷重放，390 px 席用同一落点经 Web 确认，双席恢复一致。本案验证圆底座队形受直角矩形底座限制的情形。[原生](evidence/slayer-placement-rectangular-blockers.public.json) · [Web 双席](evidence/slayer-placement-rectangular-blockers-web.public.json)
 
 v27 的 2000 分 Web 原房双方都花满预算。桌面席导出与重导后，房主服务默认值切回 v19，390 px 受邀席仍由准备房的冻结 v27 Builder 提交。独立服务恢复双席时保留同一候选、同一棋面及 Ravager 的 Squadron 来源定义。[v27 满额建房与双席恢复](evidence/pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json)

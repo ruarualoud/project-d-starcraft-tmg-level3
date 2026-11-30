@@ -6378,7 +6378,9 @@
       "consumePaymentReservationVerified": true,
       "consumeDarkSwarmQuotaNativeVerified": true,
       "consumeSourceDeathNativeVerified": true,
-      "consumeWebActualProducerVerified": false,
+      "consumeWebActualProducerVerified": true,
+      "consumeTrooperWebEvidenceRef": "docs/development/wave4/evidence/consume-trooper-web.public.json",
+      "consumeTrooperWebColdEvidenceRef": "docs/development/wave4/evidence/consume-trooper-web-cold.public.json",
       "webPlagueSourceDeathVerified": false,
       "webDarkSwarmSourceDeathVerified": false
     },

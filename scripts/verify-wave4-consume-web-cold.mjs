@@ -12,14 +12,15 @@ const trooperTarget=process.argv.includes('--trooper-target');
 const trooperDeclaration=process.argv.includes('--trooper-declaration');
 const trooperStorm=process.argv.includes('--trooper-storm');
 const trooperBile=process.argv.includes('--trooper-bile');
-assert.ok([lastDisengage,trooperTarget,trooperDeclaration,trooperStorm,trooperBile].filter(Boolean).length<=1);
+const trooperConsume=process.argv.includes('--trooper-consume');
+assert.ok([lastDisengage,trooperTarget,trooperDeclaration,trooperStorm,trooperBile,trooperConsume].filter(Boolean).length<=1);
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),
   inputs=await (trooperDeclaration?loadWave4StukovUnitInputs:trooperTarget||trooperBile?loadWave4StukovUnitInputsV2:loadWave4StukovUnitInputsV3)(root),
   read=async ref=>JSON.parse(await fs.readFile(path.join(root,ref),'utf8')),
   directory=await fs.mkdtemp(path.join(root,'build/wave4-web/stukov-units/consume-web-cold-')),results=[];
 const scopedProof=lastDisengage?'detonation-disengage-last-web':trooperTarget?'detonation-target-trooper-web'
   :trooperDeclaration?'detonation-declaration-trooper-web':trooperStorm?'detonation-storm-trooper-web'
-  :trooperBile?'detonation-bile-trooper-web':null;
+  :trooperBile?'detonation-bile-trooper-web':trooperConsume?'consume-trooper-web':null;
 for(const name of scopedProof?[scopedProof]:['consume-web','detonation-disengage-web']){
   const proof=await read('docs/development/wave4/evidence/'+name+'.public.json');assert.equal(proof.status,'passed_scoped');
   for(const row of proof.results){
@@ -27,7 +28,7 @@ for(const name of scopedProof?[scopedProof]:['consume-web','detonation-disengage
       descriptor=await read(ref+'/runtime.json'),bound=await bindWave4TurretRoom({inputs,state:authority.state,...scope,humanConfirmed:true,
         directory:path.join(directory,name+'-'+row.kind)});
     assert.deepEqual(bound.runtime.descriptor,descriptor);
-    assert.equal(descriptor.runtimeVersion,name==='consume-web'?'1.1.0':'1.0.0');
+    assert.equal(descriptor.runtimeVersion,name==='consume-web'||trooperConsume?'1.1.0':'1.0.0');
     const roomId='product-wave4-web-'+row.kind,native=bound.open({directory:path.join(root,ref),readOnly:true});
     try{
       await native.restoreDependencies(roomId,authority);const head=await native.store.loadRoom(roomId),b=await native.store.loadReplayBundle(roomId),
