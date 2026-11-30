@@ -97,6 +97,11 @@ const specs=specsPath?await read(path.resolve(specsPath))
   ?sourceResult.results.filter(row=>row.unitKey==='infested_trooper'&&!row.useDark).map(proof=>({
     id:proof.id,flow:'detonation-target',definitionId:'unit:infested_trooper/detonation-any-phase@1',
     minimumContinuationDepth:1,phoneSide:'player2',
+  })) :sourceResult.schema==='starcraft_tmg_wave4_detonation_declaration_v1'&&process.argv.includes('--trooper-declaration')
+  ?sourceResult.results.filter(row=>row.unitKey==='infested_trooper').map(proof=>({
+    id:proof.id,flow:proof.numeric?'detonation-declaration':'detonation-template',
+    definitionId:'unit:infested_trooper/detonation-any-phase@1',minimumContinuationDepth:1,phoneSide:'player2',
+    ...(proof.numeric?{}:{declarationDefinitionId:'unit:siege_tank/'+proof.id+'-assault-phase@1'}),
   })) :firebatMeleeSource
   ?[{id:'firebat-flamer-melee',flow:'firebat-flamer-melee',initial:true,phoneSide:'player1'}]
   :firebatFlamerSource

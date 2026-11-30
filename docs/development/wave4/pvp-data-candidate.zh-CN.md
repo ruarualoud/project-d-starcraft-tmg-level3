@@ -135,6 +135,8 @@ Trooper 在目标选定后的 Dark Swarm 分支通过两个原生整轮，共 55
 
 Trooper 的 Detonation 也接续了 Head Shot、Shaped Blast 和 Smart Shells 三种已声明攻击，共 27 签并独立冷重放。两发 Shock Cannon 的审计逐批核对原骰、覆盖名单、主批和溅射、伤亡签名方，以及武器完成后才关闭声明。[三个原生声明](evidence/detonation-declaration-trooper.public.json) · [两发盖板审计](evidence/pvp-siege-template-trooper-declaration-audit.public.json)
 
+三个声明的 Web 后继由双席实际确认，共 17 签。两个盖板场景继续原先封存的声明与覆盖批，移动端可处理 Trooper 的伤亡反应。独立冷重放核对三个终态，新增签名 0。[Web 续签](evidence/detonation-declaration-trooper-web.public.json) · [独立冷重放](evidence/detonation-declaration-trooper-web-cold.public.json)
+
 v27 的 2000 分 Web 原房双方都花满预算。桌面席导出与重导后，房主服务默认值切回 v19，390 px 受邀席仍由准备房的冻结 v27 Builder 提交。独立服务恢复双席时保留同一候选、同一棋面及 Ravager 的 Squadron 来源定义。[v27 满额建房与双席恢复](evidence/pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json)
 
 v27 原房第三轮从第 77 签续打时，Reaver 的 Siege Triangulation 触发位移模型归属校验。位移查询与执行现在从签名几何计划读取实际移动单位。第 78 签由桌面席确认，移动单位为 Solarite Scarab，行动来源仍记录为 Reaver。该签的前态哈希与第 77 签一致。[v27 原房第 78 签](evidence/pvp-reaver-child-displacement-v27-original-web.public.json)

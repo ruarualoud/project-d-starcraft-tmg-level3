@@ -4,16 +4,19 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {loadWave4StukovUnitInputsV3} from './compile-wave4-stukov-units-v3.mjs';
 import {loadWave4StukovUnitInputsV2} from './compile-wave4-stukov-units-v2.mjs';
+import {loadWave4StukovUnitInputs} from './compile-wave4-stukov-units.mjs';
 import {bindWave4TurretRoom} from './support/wave4-turret-room-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 const lastDisengage=process.argv.includes('--disengage-last');
 const trooperTarget=process.argv.includes('--trooper-target');
-assert.ok(!lastDisengage||!trooperTarget);
+const trooperDeclaration=process.argv.includes('--trooper-declaration');
+assert.ok([lastDisengage,trooperTarget,trooperDeclaration].filter(Boolean).length<=1);
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),
-  inputs=await (trooperTarget?loadWave4StukovUnitInputsV2:loadWave4StukovUnitInputsV3)(root),
+  inputs=await (trooperDeclaration?loadWave4StukovUnitInputs:trooperTarget?loadWave4StukovUnitInputsV2:loadWave4StukovUnitInputsV3)(root),
   read=async ref=>JSON.parse(await fs.readFile(path.join(root,ref),'utf8')),
   directory=await fs.mkdtemp(path.join(root,'build/wave4-web/stukov-units/consume-web-cold-')),results=[];
-const scopedProof=lastDisengage?'detonation-disengage-last-web':trooperTarget?'detonation-target-trooper-web':null;
+const scopedProof=lastDisengage?'detonation-disengage-last-web':trooperTarget?'detonation-target-trooper-web'
+  :trooperDeclaration?'detonation-declaration-trooper-web':null;
 for(const name of scopedProof?[scopedProof]:['consume-web','detonation-disengage-web']){
   const proof=await read('docs/development/wave4/evidence/'+name+'.public.json');assert.equal(proof.status,'passed_scoped');
   for(const row of proof.results){
