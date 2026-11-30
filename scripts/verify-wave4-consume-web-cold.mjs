@@ -13,14 +13,16 @@ const trooperDeclaration=process.argv.includes('--trooper-declaration');
 const trooperStorm=process.argv.includes('--trooper-storm');
 const trooperBile=process.argv.includes('--trooper-bile');
 const trooperConsume=process.argv.includes('--trooper-consume');
-assert.ok([lastDisengage,trooperTarget,trooperDeclaration,trooperStorm,trooperBile,trooperConsume].filter(Boolean).length<=1);
+const trooperSeeker=process.argv.includes('--trooper-seeker');
+assert.ok([lastDisengage,trooperTarget,trooperDeclaration,trooperStorm,trooperBile,trooperConsume,trooperSeeker].filter(Boolean).length<=1);
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),
-  inputs=await (trooperDeclaration?loadWave4StukovUnitInputs:trooperTarget||trooperBile?loadWave4StukovUnitInputsV2:loadWave4StukovUnitInputsV3)(root),
+  inputs=await (trooperDeclaration||trooperSeeker?loadWave4StukovUnitInputs:trooperTarget||trooperBile?loadWave4StukovUnitInputsV2:loadWave4StukovUnitInputsV3)(root),
   read=async ref=>JSON.parse(await fs.readFile(path.join(root,ref),'utf8')),
   directory=await fs.mkdtemp(path.join(root,'build/wave4-web/stukov-units/consume-web-cold-')),results=[];
 const scopedProof=lastDisengage?'detonation-disengage-last-web':trooperTarget?'detonation-target-trooper-web'
   :trooperDeclaration?'detonation-declaration-trooper-web':trooperStorm?'detonation-storm-trooper-web'
-  :trooperBile?'detonation-bile-trooper-web':trooperConsume?'consume-trooper-web':null;
+  :trooperBile?'detonation-bile-trooper-web':trooperConsume?'consume-trooper-web'
+  :trooperSeeker?'detonation-seeker-trooper-web':null;
 for(const name of scopedProof?[scopedProof]:['consume-web','detonation-disengage-web']){
   const proof=await read('docs/development/wave4/evidence/'+name+'.public.json');assert.equal(proof.status,'passed_scoped');
   for(const row of proof.results){

@@ -12,13 +12,16 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),input
 const resume=process.argv.find(a=>a.startsWith('--resume='))?.slice(9);
 const directory=resume?path.resolve(root,resume):await fs.mkdtemp(path.join(root,'build/wave4-web/stukov-units/detonation-outside-')),results=[];
 assert.ok(directory.startsWith(path.join(root,'build/wave4-web/stukov-units/detonation-outside-')));
+const trooperSeeker=process.argv.includes('--trooper-seeker');
+const defenderKey=trooperSeeker?'infested_trooper':'infested_marine';
+if(trooperSeeker)console.log(JSON.stringify({directoryRef:path.relative(root,directory),defenderKey}));
 function casualtyParameters(s){const p=s.pendingOfficialAutomaticHits,contract=p.casualtyDomain.selectionContract,casualtyModelIds=[];
  while(casualtyModelIds.length<contract.casualtyCount){const r=inspectOfficialMultiModelCasualtySelectionV1({targetPieceId:p.targetPieceId,selectionContract:contract,casualtyModelIds,complete:false});
   assert.ok(r.valid&&r.legalNextModelIds.length);casualtyModelIds.push(r.legalNextModelIds[0]);}return{casualtyModelIds};}
 for(const use of [true,false]){
  const id=use?'use':'decline',caseDirectory=path.join(directory,id),roomId='wave4-detonation-outside-'+id;
  if(resume){const saved=await fs.readFile(path.join(caseDirectory,'result.public.json'),'utf8').then(JSON.parse).catch(e=>{if(e.code==='ENOENT')return null;throw e;});if(saved){results.push(saved);continue;}}
- const scene=createWave4DetonationSeekerScene(inputs,{use}),bound=await bindWave4TurretRoom({inputs,...scene,directory:caseDirectory});
+ const scene=createWave4DetonationSeekerScene(inputs,{use,defenderKey}),bound=await bindWave4TurretRoom({inputs,...scene,directory:caseDirectory});
  let native=bound.open(),expected,cast=false,sawOutside=false;const trace=[],frames=new Map(),windows=[];
  try{const credentials=await native.create(roomId,bound.authority);
   if(resume){
@@ -68,10 +71,11 @@ for(const use of [true,false]){
  native=bound.open();try{await native.restoreDependencies(roomId,bound.authority);const b=await native.store.loadReplayBundle(roomId),journal=b.privateJournal.filter(r=>r.payload.type==='accepted_transition').map(r=>r.payload.payload.receipt);
   const replay=native.engine.replay({initialEnvelope:b.initialEnvelope,journal});assert.equal(replay.ok,true);assert.deepEqual(replay.envelope,expected.envelope);
  }finally{native.close();}
- const result={id,use,roomId,directoryRef:path.relative(root,caseDirectory),signedActions:expected.stateRevision,stateHash:expected.envelope.stateHash,trace,windows,
+ const result={id,use,...(trooperSeeker?{unitKey:defenderKey}:{}),roomId,directoryRef:path.relative(root,caseDirectory),signedActions:expected.stateRevision,stateHash:expected.envelope.stateHash,trace,windows,
   frames:[...frames.values()].map(f=>({hostKind:f.hostKind,activationContext:f.activationContext,rows:f.rows})),fullNativeRound:true,
   markerHolderPriorityVerified:true,nullActivationPreserved:true,originalDiceAndCasualtyOrderPreserved:true,supplyExactlyOnce:true,coldReplay:true,idempotencyVerified:true};
  await atomicWrite(path.join(caseDirectory,'result.public.json'),JSON.stringify(result,null,2));results.push(result);
 }
-await atomicWrite(path.join(root,'docs/development/wave4/evidence/detonation-outside.public.json'),JSON.stringify({schema:'starcraft_tmg_wave4_detonation_outside_v1',status:'passed_scoped',runRef:path.relative(root,directory),results,
- newGameAtomsImplemented:0,implementedCumulativeAtoms:6,otherRemovalHostsPending:true,fullMatchAdmission:false,sourceHeldDefinitions:39,modelCalls:0,trainingTruth:false},null,2));
+const report=trooperSeeker?'detonation-seeker-trooper.public.json':'detonation-outside.public.json';
+await atomicWrite(path.join(root,'docs/development/wave4/evidence',report),JSON.stringify({schema:'starcraft_tmg_wave4_detonation_outside_v1',status:'passed_scoped',runRef:path.relative(root,directory),results,
+ newGameAtomsImplemented:0,...(trooperSeeker?{}:{implementedCumulativeAtoms:6}),otherRemovalHostsPending:true,fullMatchAdmission:false,sourceHeldDefinitions:39,modelCalls:0,trainingTruth:false},null,2));

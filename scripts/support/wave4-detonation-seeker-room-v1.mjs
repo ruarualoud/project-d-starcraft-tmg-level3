@@ -4,7 +4,7 @@ import {declareWave3EngineeringCoherencyV1} from './wave3-room-boundary-fixture-
 import {DETONATION_IDS} from './wave4-detonation-room-v1.mjs';
 import {OFFICIAL_FAQ_REACTION_POLICY_V13} from '../../packages/rule-atoms/official-faq-reaction-policy-v13.mjs';
 export const SEEKER_ID='unit:raven/seeker-missile-movement-phase@1';
-export function createWave4DetonationSeekerScene(inputs,{use=true}={}){
+export function createWave4DetonationSeekerScene(inputs,{use=true,defenderKey='infested_marine'}={}){
  const template=createWave4StukovUnitScene(inputs,{phase:'movement',preactivateMarine:false});
  const characteristics=[SEEKER_ID],weapon='unit:raven/railguns-assault-phase@1',sourceDefinitionIds=[...DETONATION_IDS,...characteristics,weapon];
  const unit=(id,key,upgrades=[])=>({unitInstanceId:id,recordKey:'army_units:'+key,compositionKind:'small',upgrades});
@@ -14,7 +14,7 @@ export function createWave4DetonationSeekerScene(inputs,{use=true}={}){
   candidatesBySide:{player1:{sideKey:'player1',scaleId:'Standard',mineralBudget:2000,factionRecordKey:'tactical_cards:terran_armed_forces',
     tacticalCardRecordKeys:['tactical_cards:armory','tactical_cards:engineering_bay'],units:[unit('attacker','raven',[{upgradeName:'Seeker Missile'}])]},
    player2:{sideKey:'player2',scaleId:'Standard',mineralBudget:2000,factionRecordKey:'tactical_cards:stukov_s_forces',
-    tacticalCardRecordKeys:['tactical_cards:healing_pathogen'],units:[unit('defender','infested_marine')]}}});
+    tacticalCardRecordKeys:['tactical_cards:healing_pathogen'],units:[unit('defender',defenderKey)]}}});
  const keys=['round','phase','stage','activeSideKey','firstPlayerSideKey','phaseFirstActorByRound','firstPassSideByPhase',
   'engagementScale','armyBuildingEngagementScale','board','officialModelGapTransitPolicy','officialMissionRuntimeDescriptor','officialMissionSupplyProfile','supplyLossLedger',
   'scores','gameOver','terminal','officialMissionDeploymentDraftDataBundle','officialMissionEffectCatalogue','officialMissionRuntimeState','officialFactionArmyEligibilityDataBundle'];
