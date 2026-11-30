@@ -1,0 +1,152 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/reaver/slayer-placement-mixed-web-1AjmvS",
+  "results": [
+    {
+      "kind": "slayer-place-warp-prism-mixed-blockers",
+      "definitionId": "card:warp_prism/phase-any@1",
+      "sourceRoomId": "wave4-slayer-multi-warp-prism-mixed-blockers",
+      "sourceStateHash": "3f9241169823d49e1111fc6aa487eeaa532dbb15a1854dddb95a7f01d7a283b7",
+      "sourcePrefixReceipts": 0,
+      "trace": [
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "card:warp_prism/phase-any@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "15b15e91646ff5fd92fc9466146cde3d24cf806c149bcde9706ade7e45da78bd"
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "slayer-place-warp-prism-mixed-blockers",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "leadingModelId",
+            "placements"
+          ],
+          "modelCount": 2,
+          "nativeIntentOnly": true
+        }
+      ],
+      "modelsPlaced": 2,
+      "bloodshardTargetMarked": true,
+      "settledElevation": [
+        {
+          "modelId": "slayer-model-1",
+          "elevation": "ground",
+          "supportTerrainIds": []
+        },
+        {
+          "modelId": "slayer-model-2",
+          "elevation": "ground",
+          "supportTerrainIds": []
+        }
+      ]
+    },
+    {
+      "kind": "slayer-place-blink-mixed-blockers",
+      "definitionId": "unit:slayer__stalker_/blink-movement-phase@1",
+      "sourceRoomId": "wave4-slayer-multi-blink-mixed-blockers",
+      "sourceStateHash": "8355810603f217296bd5dcaf5da076afda8809177f69958c66fb65d8f59e2bf3",
+      "sourcePrefixReceipts": 0,
+      "trace": [
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "unit:slayer__stalker_/blink-movement-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "5a98c65960df95376a80cbc1b6e263a10312e8de4cbe6da969c7f8dd1e2ae879"
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "slayer-place-blink-mixed-blockers",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 1500,
+          "clientWidth": 334,
+          "scrollWidth": 334,
+          "requiredFields": [
+            "leadingModelId",
+            "placements",
+            "paymentCardInstanceIds"
+          ],
+          "modelCount": 2,
+          "nativeIntentOnly": true
+        }
+      ],
+      "modelsPlaced": 2,
+      "bloodshardTargetMarked": true,
+      "settledElevation": [
+        {
+          "modelId": "slayer-model-1",
+          "elevation": "ground",
+          "supportTerrainIds": []
+        },
+        {
+          "modelId": "slayer-model-2",
+          "elevation": "ground",
+          "supportTerrainIds": []
+        }
+      ]
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "slayer-place-warp-prism-mixed-blockers",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "leadingModelId",
+        "placements"
+      ],
+      "modelCount": 2,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "slayer-place-blink-mixed-blockers",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 1500,
+      "clientWidth": 334,
+      "scrollWidth": 334,
+      "requiredFields": [
+        "leadingModelId",
+        "placements",
+        "paymentCardInstanceIds"
+      ],
+      "modelCount": 2,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 2,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

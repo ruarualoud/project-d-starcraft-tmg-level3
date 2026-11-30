@@ -5,6 +5,7 @@ const epsilon = 1e-6;
 const point = ({ center }) => ({ x: center.xMilliInches, y: center.yMilliInches });
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const offset = (center, x, y) => ({ x: center.x + x, y: center.y + y });
+const cross = (ax, ay, bx, by) => ax * by - ay * bx;
 
 function circleIntersections(a, b) {
   const length = distance(a, b);
@@ -44,13 +45,59 @@ function edgeIntersections(edge, circles, otherEdges) {
     .filter(value => includes(edge, value)).map(value => edgePoint(edge, value));
 }
 
+function segment(start, end) {
+  const length = distance(start, end);
+  return { start, length, x: (end.x - start.x) / length, y: (end.y - start.y) / length };
+}
+
+const segmentPoint = ({ start, x, y }, t) => offset(start, t * x, t * y);
+const relativeTo = ({ start }, p) => ({ x: p.x - start.x, y: p.y - start.y });
+const onSegment = ({ length }, t) => t >= -epsilon && t <= length + epsilon;
+
+function segmentProjection(edge, p) {
+  const relative = relativeTo(edge, p);
+  const along = relative.x * edge.x + relative.y * edge.y;
+  return segmentPoint(edge, Math.max(0, Math.min(edge.length, along)));
+}
+
+function orientedIntersections(edge, circles, otherEdges) {
+  const circleCuts = circles.flatMap(circle => {
+    const relative = relativeTo(edge, circle);
+    const across = cross(edge.x, edge.y, relative.x, relative.y);
+    const span = circle.radius ** 2 - across ** 2;
+    if (span < -epsilon) return [];
+    const along = relative.x * edge.x + relative.y * edge.y;
+    const delta = Math.sqrt(Math.max(0, span));
+    return [along - delta, along + delta];
+  });
+  const edgeCuts = otherEdges.flatMap(other => {
+    const determinant = cross(edge.x, edge.y, other.x, other.y);
+    if (Math.abs(determinant) <= Number.EPSILON) return [];
+    const relative = relativeTo(edge, other.start);
+    const otherAlong = cross(relative.x, relative.y, edge.x, edge.y) / determinant;
+    return onSegment(other, otherAlong) ? [cross(relative.x, relative.y, other.x, other.y) / determinant] : [];
+  });
+  return [0, edge.length, ...circleCuts, ...edgeCuts]
+    .filter(value => onSegment(edge, value)).map(value => segmentPoint(edge, value));
+}
+
+function distanceToRectangle(edges, p) {
+  const inside = edges.every(edge => {
+    const relative = relativeTo(edge, p);
+    return cross(edge.x, edge.y, relative.x, relative.y) >= 0;
+  });
+  return inside ? 0 : Math.min(...edges.map(edge => distance(p, segmentProjection(edge, p))));
+}
+
 // This continuous region is a relaxation of the native formation. Closest
 // points are an interior target, a boundary extremum, or an intersection.
 // Coherency links and final placement still go through the native validator.
-function measureInFormationAxes({
+export function measureOfficialRoundFormationBoundV1({
   leader, follower, targets, blockers, coherencyRangeMilliInches, terrainRectangles = [],
-  includeRectangularBlockers = false, rectangularInset = 0,
+  includeRectangularBlockers = false,
 }) {
+  if (leader.shape !== 'round' || follower.shape !== 'round'
+    || targets.some(target => target.shape !== 'round')) return null;
   const radius = follower.radiusMilliInches;
   const within = { ...point(leader), radius: coherencyRangeMilliInches
     + leader.radiusMilliInches - radius + tolerance };
@@ -61,15 +108,31 @@ function measureInFormationAxes({
     return distance(circle, within) < circle.radius + within.radius ? [circle] : [];
   });
   const outsideRectangles = [];
+  const orientedRectangles = [];
+  const orientedEdges = [];
   const forbiddenRectangles = terrainRectangles.map(bounds => ({ bounds, expansion: radius - tolerance }));
   if (includeRectangularBlockers) {
     for (const { footprint, minimumGapMilliInches = 0 } of blockers) {
-      if (footprint.shape !== 'rectangle' || footprint.rotationDegrees % 90 !== 0) continue;
-      const xs = footprint.vertices.map(vertex => vertex.xMilliInches);
-      const ys = footprint.vertices.map(vertex => vertex.yMilliInches);
+      if (footprint.shape !== 'rectangle') continue;
       const clearance = minimumGapMilliInches > 0 ? minimumGapMilliInches - 0.5 : -tolerance;
-      forbiddenRectangles.push({ bounds: { minX: Math.min(...xs) + rectangularInset, maxX: Math.max(...xs) - rectangularInset,
-        minY: Math.min(...ys) + rectangularInset, maxY: Math.max(...ys) - rectangularInset }, expansion: radius + clearance });
+      const expansion = radius + clearance;
+      if (footprint.rotationDegrees % 90 === 0) {
+        const xs = footprint.vertices.map(vertex => vertex.xMilliInches);
+        const ys = footprint.vertices.map(vertex => vertex.yMilliInches);
+        forbiddenRectangles.push({ bounds: { minX: Math.min(...xs), maxX: Math.max(...xs),
+          minY: Math.min(...ys), maxY: Math.max(...ys) }, expansion });
+        continue;
+      }
+      // The canonical rectangle vertices are counterclockwise. The outside
+      // boundary consists of translated sides joined by arcs at the vertices.
+      const vertices = footprint.vertices.map(vertex => ({ x: vertex.xMilliInches, y: vertex.yMilliInches }));
+      const edges = vertices.map((vertex, index) => segment(vertex, vertices[(index + 1) % vertices.length]));
+      if (distanceToRectangle(edges, within) >= within.radius + expansion) continue;
+      orientedRectangles.push({ edges, expansion });
+      orientedEdges.push(...edges.map(edge => ({
+        ...edge, start: offset(edge.start, edge.y * expansion, -edge.x * expansion),
+      })));
+      outside.push(...vertices.map(vertex => ({ ...vertex, radius: expansion })));
     }
   }
   for (const { bounds: { minX, maxX, minY, maxY }, expansion } of forbiddenRectangles) {
@@ -86,16 +149,20 @@ function measureInFormationAxes({
     }
   }
   const edges = outsideRectangles.flatMap(rectangleBoundaries);
+  const axisSegments = orientedEdges.length ? edges.map(edge => segment(edgePoint(edge, edge.min), edgePoint(edge, edge.max))) : [];
   const boundaries = [within, ...outside];
   const intersections = boundaries.flatMap((circle, index) =>
     boundaries.slice(index + 1).flatMap(other => circleIntersections(circle, other)));
   intersections.push(...edges.flatMap((edge, index) =>
     edgeIntersections(edge, boundaries, edges.slice(index + 1))));
+  intersections.push(...orientedEdges.flatMap((edge, index) =>
+    orientedIntersections(edge, boundaries, [...axisSegments, ...orientedEdges.slice(index + 1)])));
   const feasible = position => distance(position, within) <= within.radius + epsilon
     && outside.every(circle => distance(position, circle) >= circle.radius - epsilon)
     && outsideRectangles.every(({ minX, maxX, minY, maxY }) =>
       position.x <= minX + epsilon || position.x >= maxX - epsilon
-      || position.y <= minY + epsilon || position.y >= maxY - epsilon);
+      || position.y <= minY + epsilon || position.y >= maxY - epsilon)
+    && orientedRectangles.every(({ edges, expansion }) => distanceToRectangle(edges, position) >= expansion - epsilon);
   let minimum = Infinity;
   let positions = [];
   for (const target of targets) {
@@ -111,7 +178,8 @@ function measureInFormationAxes({
     });
     const edgeProjections = edges.map(edge => edgePoint(edge,
       Math.max(edge.min, Math.min(edge.max, center[edge.axis === 'x' ? 'y' : 'x']))));
-    for (const position of [center, ...extrema, ...edgeProjections, ...intersections]) {
+    const orientedProjections = orientedEdges.map(edge => segmentProjection(edge, center));
+    for (const position of [center, ...extrema, ...edgeProjections, ...orientedProjections, ...intersections]) {
       if (!feasible(position)) continue;
       const separation = Math.max(0, distance(position, center) - radius - target.radiusMilliInches);
       if (separation < minimum - epsilon) positions = [];
@@ -120,65 +188,6 @@ function measureInFormationAxes({
     }
   }
   if (!Number.isFinite(minimum)) return null;
-  return { minimum, positions };
-}
-
-const rectangleAxis = rotation => ((rotation % 90) + 90) % 90;
-
-function rotatePosition({ xMilliInches, yMilliInches }, cosine, sine) {
-  return {
-    xMilliInches: xMilliInches * cosine - yMilliInches * sine,
-    yMilliInches: xMilliInches * sine + yMilliInches * cosine,
-  };
-}
-
-export function measureOfficialRoundFormationBoundV1(input) {
-  const { leader, follower, targets, blockers, coherencyRangeMilliInches, includeRectangularBlockers } = input;
-  if (leader.shape !== 'round' || follower.shape !== 'round'
-    || targets.some(target => target.shape !== 'round')) return null;
-  let best = measureInFormationAxes(input);
-  if (!best) return null;
-  if (includeRectangularBlockers) {
-    const axes = new Map();
-    for (const blocker of blockers) {
-      const { footprint, minimumGapMilliInches = 0 } = blocker;
-      if (footprint.shape !== 'rectangle') continue;
-      const axis = rectangleAxis(footprint.rotationDegrees);
-      const reach = coherencyRangeMilliInches + leader.radiusMilliInches + tolerance + minimumGapMilliInches
-        + Math.hypot(footprint.widthMilliInches, footprint.depthMilliInches) / 2 + epsilon;
-      if (!axis || distance(point(leader), point(footprint)) > reach) continue;
-      if (!axes.has(axis)) axes.set(axis, []);
-      axes.get(axis).push(blocker);
-    }
-    const roundBlockers = blockers.filter(({ footprint }) => footprint.shape === 'round');
-    for (const [axis, rectangles] of axes) {
-      const radians = axis * Math.PI / 180;
-      const cosine = Math.cos(radians), sine = Math.sin(radians);
-      const intoAxes = position => rotatePosition(position, cosine, -sine);
-      const footprintInAxes = footprint => ({
-        ...footprint, center: intoAxes(footprint.center), rotationDegrees: 0,
-        vertices: footprint.vertices.map(intoAxes),
-      });
-      // Each orientation keeps the round blockers and its aligned rectangles.
-      // Dropping the remaining geometry preserves a lower bound on separation.
-      const bound = measureInFormationAxes({
-        ...input, leader: footprintInAxes(leader), follower: footprintInAxes(follower),
-        targets: targets.map(footprintInAxes),
-        blockers: [...roundBlockers, ...rectangles]
-          .map(row => ({ ...row, footprint: footprintInAxes(row.footprint) })),
-        terrainRectangles: [],
-        // Stored vertices are rounded to six decimal places. Keep the
-        // orthogonal rectangle within those vertices after rotation.
-        rectangularInset: 2 * epsilon,
-      });
-      if (bound && bound.minimum > best.minimum) best = {
-        minimum: bound.minimum,
-        positions: bound.positions.map(({ x, y }) => point({
-          center: rotatePosition({ xMilliInches: x, yMilliInches: y }, cosine, sine),
-        })),
-      };
-    }
-  }
-  return { lowerBoundMilliInches: Math.round(Math.max(0, best.minimum - epsilon)),
-    closestPoints: best.positions.map(({ x, y }) => ({ xMilliInches: Math.round(x), yMilliInches: Math.round(y) })) };
+  return { lowerBoundMilliInches: Math.round(Math.max(0, minimum - epsilon)),
+    closestPoints: positions.map(({ x, y }) => ({ xMilliInches: Math.round(x), yMilliInches: Math.round(y) })) };
 }

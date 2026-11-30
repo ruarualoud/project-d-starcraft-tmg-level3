@@ -163,7 +163,9 @@ Marine 的 Detonation 补验 Sabotage Drone 与 Photon Overcharge。两个使用
 
 Slayer 通过 Warp Prism Phase 摆放两个模型，绕开旋转 90° 的两枚官方 40 × 100 mm Hydralisk 底座，并向 Ravager 施加 Bloodshard Blink 标记。原生签名通过冷重放，390 px 席用同一落点经 Web 确认，双席恢复一致。本案验证圆底座队形受直角矩形底座限制的情形。[原生](evidence/slayer-placement-rectangular-blockers.public.json) · [Web 双席](evidence/slayer-placement-rectangular-blockers-web.public.json)
 
-同一 Warp Prism Phase 队形也通过底座转至 135° 的场景。原生与 390 px 席分别提交双模型落点，终态哈希一致。方向证明合入两枚同向矩形，实际落点仍逐模型校验。不同朝向与地形同时限制队形的情形继续核对。[斜向矩形原生](evidence/slayer-placement-diagonal-blockers.public.json) · [Web 双席](evidence/slayer-placement-diagonal-blockers-web.public.json)
+同一 Warp Prism Phase 队形也通过底座转至 135° 的场景。原生与 390 px 席分别提交双模型落点，终态哈希一致。方向证明合入两枚同向矩形，实际落点仍逐模型校验。[斜向矩形原生](evidence/slayer-placement-diagonal-blockers.public.json) · [Web 双席](evidence/slayer-placement-diagonal-blockers-web.public.json)
+
+Blink 和 Warp Prism Phase 均通过同一混合障碍棋面。原生规则器把 130°、135° 的 Hydralisk 底座与不可通行墙体合入同一次队形求解。完整距离下界为 5.755 英寸，分别去掉墙体、130° 底座或 135° 底座会降到 5.043、2.327 或 1.751 英寸。两条 PLACE 各实签一次，双模型终态与 Web 双席重放逐条一致。另复验原有 135° 底座和纯墙体两房，原终态哈希一致。[混合障碍原生](evidence/slayer-placement-mixed-blockers.public.json) · [Web 双席](evidence/slayer-placement-mixed-blockers-web.public.json)
 
 v27 的 2000 分 Web 原房双方都花满预算。桌面席导出与重导后，房主服务默认值切回 v19，390 px 受邀席仍由准备房的冻结 v27 Builder 提交。独立服务恢复双席时保留同一候选、同一棋面及 Ravager 的 Squadron 来源定义。[v27 满额建房与双席恢复](evidence/pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json)
 
