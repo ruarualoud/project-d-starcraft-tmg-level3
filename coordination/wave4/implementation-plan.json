@@ -317,12 +317,7 @@
       "engineeringFireWallMorph": {
         "definitionId": "card:cocoon/ravager-morph-any@1",
         "runtimeVersion": "3.280.0",
-        "existingConsumers": [
-          "unit_lifecycle",
-          "fire_wall_movement",
-          "automatic_hits",
-          "multi_model_casualties"
-        ],
+        "existingConsumers": ["unit_lifecycle", "fire_wall_movement", "automatic_hits", "multi_model_casualties"],
         "newGameAtoms": 0,
         "nativeRooms": 2,
         "nativeSignedActions": 12,
@@ -339,14 +334,8 @@
         "candidateComposition": {
           "abilityScope": "scoped_native_abilities_v21",
           "lifecycleSourceVersion": "2.28.0",
-          "definitionIds": [
-            "card:cocoon/ravager-morph-any@1",
-            "card:cocoon/spawn-larva-any@1"
-          ],
-          "skirmishMineralSpentBySide": {
-            "player1": 500,
-            "player2": 500
-          },
+          "definitionIds": ["card:cocoon/ravager-morph-any@1", "card:cocoon/spawn-larva-any@1"],
+          "skirmishMineralSpentBySide": { "player1": 500, "player2": 500 },
           "skirmishRoom": "product-wave4-pvp-5285c3c6-8ff3-4ee3-b8ae-e88beb068313",
           "skirmishGuestPinnedBuilderAndColdRecoveryVerified": true,
           "skirmishMorphOpening": {
@@ -359,10 +348,7 @@
           "skirmishTerminal": {
             "revision": 114,
             "round": 5,
-            "scores": {
-              "player1": 0,
-              "player2": 1
-            },
+            "scores": { "player1": 0, "player2": 1 },
             "bothWebSeatsRecovered": true,
             "newSignedActionsOnIndependentReplay": 0,
             "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-cocoon-match-skirmish.public.json",
@@ -370,10 +356,7 @@
           },
           "standardReaverLifecycleRoutesRetained": 5,
           "standardUnselectedStateAndOptionsMatchV20": true,
-          "standardMineralSpentBySide": {
-            "player1": 2000,
-            "player2": 2000
-          },
+          "standardMineralSpentBySide": { "player1": 2000, "player2": 2000 },
           "standardRoom": "product-wave4-pvp-41316d46-caef-41d3-b68b-dee55bf1adcc",
           "standardGuestPinnedBuilderAndColdRecoveryVerified": true,
           "standardLifecycleRoutesBound": 7,
@@ -382,10 +365,7 @@
             "morphingSeatViewportWidth": 390,
             "survivingRoachModels": 2,
             "bothWebSeatsReplayVerified": true,
-            "deployedUnits": [
-              "army_units:reaver",
-              "army_units:roach"
-            ],
+            "deployedUnits": ["army_units:reaver", "army_units:roach"],
             "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-cocoon-full-budget-standard.public.json"
           },
           "standardReaverCombatCheckpoint": {
@@ -424,19 +404,9 @@
       "engineeringFireWallRoachling": {
         "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
         "runtimeVersion": "3.281.0",
-        "existingConsumers": [
-          "unit_lifecycle",
-          "fire_wall_movement",
-          "automatic_hits",
-          "multi_model_casualties",
-          "summon_placement"
-        ],
+        "existingConsumers": ["unit_lifecycle", "fire_wall_movement", "automatic_hits", "multi_model_casualties", "summon_placement"],
         "newGameAtoms": 0,
-        "nativeCases": [
-          "retained-leader",
-          "replacement-leader",
-          "destroyed"
-        ],
+        "nativeCases": ["retained-leader", "replacement-leader", "destroyed"],
         "nativeSignedActions": 25,
         "nativeColdReplay": true,
         "webSourcePrefixReceipts": 8,
@@ -452,10 +422,7 @@
           "abilityScope": "scoped_native_abilities_v22",
           "lifecycleSourceVersion": "2.29.0",
           "standardLifecycleRoutesBound": 8,
-          "standardMineralSpentBySide": {
-            "player1": 2000,
-            "player2": 2000
-          },
+          "standardMineralSpentBySide": { "player1": 2000, "player2": 2000 },
           "standardRoom": "product-wave4-pvp-f4b90cde-ae86-4960-b6e6-de89192967bc",
           "standardGuestPinnedBuilderAndColdRecoveryVerified": true,
           "standardWebEvidenceRef": "docs/development/wave4/evidence/pvp-roachling-full-budget-standard-release-selection-web.public.json",
@@ -490,10 +457,7 @@
             "nativeExtraMoveVerified": true,
             "evidenceRef": "docs/development/wave4/evidence/reaver-extra-move-place-boundary.public.json"
           },
-          "skirmishMineralSpentBySide": {
-            "player1": 500,
-            "player2": 500
-          },
+          "skirmishMineralSpentBySide": { "player1": 500, "player2": 500 },
           "skirmishRoom": "product-wave4-pvp-2d1c5775-439f-4a08-9a77-2f67470ec6b2",
           "skirmishMissionSupplyRecordKey": "faction_cards:mission_hold_position__skirmish_",
           "skirmishGuestPinnedBuilderAndColdRecoveryVerified": true,
@@ -535,10 +499,7 @@
           "skirmishTerminalMatch": {
             "revision": 133,
             "round": 5,
-            "scores": {
-              "player1": 0,
-              "player2": 1
-            },
+            "scores": { "player1": 0, "player2": 1 },
             "winnerSideKey": "player2",
             "recoveredBothSeats": true,
             "independentTerminalReplayNewSignedActions": 0,
@@ -549,14 +510,8 @@
           "battlefieldMedia": {
             "revision": 6,
             "builderUnitMediaBindingsMatched": 11,
-            "webSeatWidths": [
-              1280,
-              390
-            ],
-            "inheritedUnitMedia": [
-              "army_units:corpser__roach_",
-              "army_units:roachling"
-            ],
+            "webSeatWidths": [1280, 390],
+            "inheritedUnitMedia": ["army_units:corpser__roach_", "army_units:roachling"],
             "summonedModelPortraits": 3,
             "selectionVoicePlayed": true,
             "localBgmLoopAndPauseVerified": true,
@@ -1151,10 +1106,7 @@
         "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v2",
         "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
         "roomId": "product-wave4-pvp-88d09f10-2f86-4374-a2e9-57d70687a1ec",
-        "mineralSpentBySide": {
-          "player1": 2000,
-          "player2": 2000
-        },
+        "mineralSpentBySide": { "player1": 2000, "player2": 2000 },
         "guestFirstBuilderOpenAfterDefaultChange": true,
         "bothSeatsColdRecovered": true,
         "evidenceRef": "docs/development/wave4/evidence/pvp-creep-displacement-release-selection-web.public.json",
@@ -1191,10 +1143,7 @@
         "abilityScope": "scoped_native_abilities_v20",
         "roomId": "product-wave4-pvp-c87168e6-f0ae-43e3-9290-4139e5626fe5",
         "revision": 6,
-        "mineralSpentBySide": {
-          "player1": 500,
-          "player2": 500
-        },
+        "mineralSpentBySide": { "player1": 500, "player2": 500 },
         "bothSeatsReplayVerified": true,
         "fireWallSetupRevision": 6,
         "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-skirmish.public.json",
@@ -1209,10 +1158,7 @@
         "terminalMatch": {
           "revision": 177,
           "round": 5,
-          "scores": {
-            "player1": 0,
-            "player2": 1
-          },
+          "scores": { "player1": 0, "player2": 1 },
           "winnerSideKey": "player2",
           "recoveredBothSeats": true,
           "independentTerminalReplayNewSignedActions": 0,
@@ -1225,10 +1171,7 @@
         "abilityScope": "scoped_native_abilities_v20",
         "roomId": "product-wave4-pvp-88d09f10-2f86-4374-a2e9-57d70687a1ec",
         "revision": 6,
-        "mineralSpentBySide": {
-          "player1": 2000,
-          "player2": 2000
-        },
+        "mineralSpentBySide": { "player1": 2000, "player2": 2000 },
         "bothSeatsReplayVerified": true,
         "turretSetupRevision": 6,
         "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-standard.public.json",
