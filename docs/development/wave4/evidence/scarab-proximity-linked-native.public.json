@@ -1,0 +1,23 @@
+{
+  "schema": "starcraft_tmg_wave4_scarab_detonation_v1",
+  "status": "passed_scoped",
+  "results": [
+    {
+      "id": "phasing_scarab-proximity-detonation",
+      "definitionId": "unit:phasing_scarab/proximity-detonation-assault-phase@1",
+      "roomId": "wave4-phasing_scarab-proximity-detonation",
+      "directoryRef": "build/wave4-web/reaver/scarab-detonation-0SUhmP/phasing_scarab-proximity-detonation",
+      "signedActions": 5,
+      "livingReaverParent": true,
+      "attackOutsideLinkedActivation": true,
+      "actualAttack": true,
+      "removedAfterSettlement": true,
+      "stateHash": "1213994fd8fb6409142ab0e1a353e3fb460a608696e55fc9b2a500e3895bc2ce",
+      "readOnlyColdReplay": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

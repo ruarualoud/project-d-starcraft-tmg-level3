@@ -1,0 +1,186 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/reaver/web-v1",
+  "results": [
+    {
+      "kind": "scarab-move",
+      "definitionId": "unit:reaver/scarab-movement-phase@1",
+      "sourceRoomId": "wave4-reaver-summon-scarab",
+      "sourceStateHash": "be068e1a03ecc6a352450aabd79d70af26301f0a97e82d8b7937984da8e0548e",
+      "sourcePrefixReceipts": 2,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "unit:reaver/scarab-movement-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "26880e851088fe4cfae20ec8660a5e2bf2fab01b14a357cd4c9ea488ea20aa5d"
+        },
+        {
+          "actionType": "move",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "5820a18d682f1bdf208c30d410c34ec5103c9bd3a02b90dd0b0262c7793a6967"
+        },
+        {
+          "actionType": "finish_activation",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 3,
+          "stateHash": "cae7262052a6b75e980b21edbdc4d4dfee2dc734c761599d77068b4a4442e1f8"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "scarab-move",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "placementPlan",
+            "parentContactModelId"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        },
+        {
+          "kind": "scarab-move",
+          "actionType": "move",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "leadingModelId",
+            "path",
+            "placements"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "summonAndOriginalActivationVerified": true
+    },
+    {
+      "kind": "scarab-decline",
+      "definitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+      "sourceRoomId": "wave4-reaver-summon-solarite-scarab",
+      "sourceStateHash": "be068e1a03ecc6a352450aabd79d70af26301f0a97e82d8b7937984da8e0548e",
+      "sourcePrefixReceipts": 2,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "312792002c5db76a89828203fd47f0794d6799874951fced5238420be51f64b2"
+        },
+        {
+          "actionType": "decline_summoned_move",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "4a948963173e17ad0c50156cc292b35b5ff13ee71ae94a1869c230451b397627"
+        },
+        {
+          "actionType": "finish_activation",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 3,
+          "stateHash": "60469a23ef93263a80125033104d3531f5f06500046ed9218fb0602a3e63bee7"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "scarab-decline",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 1500,
+          "clientWidth": 334,
+          "scrollWidth": 334,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "placementPlan",
+            "parentContactModelId"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "summonAndOriginalActivationVerified": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "scarab-move",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "placementPlan",
+        "parentContactModelId"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "scarab-move",
+      "actionType": "move",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "leadingModelId",
+        "path",
+        "placements"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "scarab-decline",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 1500,
+      "clientWidth": 334,
+      "scrollWidth": 334,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "placementPlan",
+        "parentContactModelId"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 6,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

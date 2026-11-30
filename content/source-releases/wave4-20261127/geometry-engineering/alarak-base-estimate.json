@@ -1,0 +1,51 @@
+{
+  "schema": "starcraft_tmg_engineering_image_base_estimate_v1",
+  "recordKey": "army_units:alarak",
+  "sourceRecordHash": "f8a0b393dae1bc3541c14c75f51eeeb722025ed41c754f9366e670328ba2f5a4",
+  "payloadHash": "d788c02118f918d300a542132b8f771813bca7425c647e227234f1184da75312",
+  "shape": "round",
+  "diameterMillimetres": 40,
+  "uncertaintyMillimetres": {
+    "minimum": 35,
+    "maximum": 50
+  },
+  "confidence": "low",
+  "officialPhysicalAuthority": false,
+  "usageScope": "conditional_engineering",
+  "userInstruction": "查不到就按官方图做工程估算",
+  "sourceImage": {
+    "ref": "docs/development/wave4/evidence/hostile-base-reference.webp",
+    "url": "https://starcraft-tmg.com/files/scaled-thumbs/news/double-the-action-with-the-new-starcraft-tabletop-miniatures-game-2-player-starter-set/13%20w4%20-%20content%20-%2016x9.png.jpg/1920_1080.webp?ts=1795704275",
+    "byteHash": "d701984b95c6c2c415e921deb205e3c64ef0844d083487157e8ecf2599931f3a",
+    "widthPixels": 1920,
+    "heightPixels": 1080
+  },
+  "calibration": {
+    "referenceRecords": [
+      "army_units:tal_darim_pylon"
+    ],
+    "referenceDiameterMillimetres": 80,
+    "approximatePixelBounds": {
+      "alarakBase": {
+        "left": 1210,
+        "right": 1266
+      },
+      "pylonBase": {
+        "left": 1342,
+        "right": 1448
+      }
+    },
+    "method": "Black circular mounting rim only. Adjacent Pylon at similar depth gives 56/106 × 80 ≈ 42 mm. Round to the closest listed size; the red sculpt extends beyond the rim.",
+    "officialProductUrl": "https://starcraft-tmg.com/shop/pre-orders/starcraft-two-player-starter-set-purification",
+    "listedSetBaseSizesMillimetres": [
+      32,
+      40,
+      50,
+      80,
+      150
+    ]
+  },
+  "productionRoomEligible": false,
+  "trainingTruth": false,
+  "estimateHash": "2d28e66a15cdfe2fc3e2b898c9122b0510ee59ab4086f570155b391da2b7f1c4"
+}

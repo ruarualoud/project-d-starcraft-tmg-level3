@@ -1,0 +1,161 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_match_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "directoryRef": "build/wave4-web/roachling-v22-skirmish-A919CV",
+  "abilityScope": "scoped_native_abilities_v22",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "roomId": "product-wave4-pvp-2d1c5775-439f-4a08-9a77-2f67470ec6b2",
+      "checkpointRevision": 5,
+      "openingStateHash": "6dd4dd910b0858ab6e993c990a88ec08449a4013e1106d36ccb1d1e048dedd93",
+      "revision": 133,
+      "stateHash": "1b1e632cbca854aa02544b4f85632ee853f9c7732d99e69c58d5ac92e499006d",
+      "round": 5,
+      "phase": "cleanup",
+      "scores": {
+        "player1": 0,
+        "player2": 1
+      },
+      "terminal": true,
+      "signedActions": 128,
+      "actualAttacks": [
+        {
+          "revision": 43,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Acid Saliva",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 1
+        },
+        {
+          "revision": 72,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "summoned:1:roachling",
+          "casualtyCount": 1
+        },
+        {
+          "revision": 108,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Acid Saliva",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 3
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 6,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+          "pieceId": "summoned:1:roachling"
+        }
+      ],
+      "firebatActions": [
+        {
+          "revision": 32,
+          "type": "stimpack_resolved",
+          "pieceId": "player1-unit-1"
+        },
+        {
+          "revision": 61,
+          "type": "stimpack_resolved",
+          "pieceId": "player1-unit-1"
+        },
+        {
+          "revision": 70,
+          "type": "firebat_flamer_declared",
+          "pieceId": "player1-unit-1",
+          "numericModelCount": 1,
+          "coverageReceiptHash": "b3c8a096812d1aa6543dec43152de4a89d196a43b035164bf120e5c6ef0fcf6f"
+        },
+        {
+          "revision": 73,
+          "type": "ranged_weapon_completed",
+          "pieceId": "player1-unit-1"
+        },
+        {
+          "revision": 93,
+          "type": "stimpack_resolved",
+          "pieceId": "player1-unit-1"
+        }
+      ],
+      "firebatSettlements": {
+        "completed": [
+          {
+            "pieceId": "player1-unit-1",
+            "melee": false,
+            "declarationRevision": 70,
+            "coverageReceiptHash": "b3c8a096812d1aa6543dec43152de4a89d196a43b035164bf120e5c6ef0fcf6f",
+            "completionRevision": 73,
+            "resolved": [
+              {
+                "revision": 72,
+                "batchId": "numeric",
+                "targetId": "summoned:1:roachling",
+                "targetKind": "numeric",
+                "attackDice": 2,
+                "armourDice": 0,
+                "evadeDice": 0,
+                "totalDamage": 2,
+                "casualtyModelIds": [
+                  "summoned:1:roachling-model-2"
+                ],
+                "supplyLost": 0
+              }
+            ],
+            "skipped": [
+              "player1-unit-1-model-1::summoned:1:roachling"
+            ]
+          }
+        ]
+      },
+      "fireWallActions": [
+        {
+          "revision": 31,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:2:player1-unit-1"
+        },
+        {
+          "revision": 60,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:3:player1-unit-1"
+        },
+        {
+          "revision": 92,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:4:player1-unit-1"
+        },
+        {
+          "revision": 97,
+          "type": "fire_wall_triggered_before_movement",
+          "tokenId": "fire-wall:4:player1-unit-1",
+          "pieceId": "summoned:1:roachling"
+        },
+        {
+          "revision": 101,
+          "type": "automatic_hits_damage",
+          "pieceId": "summoned:1:roachling",
+          "damage": 5,
+          "casualtyCount": 2
+        }
+      ],
+      "siegeModeTransforms": [],
+      "siegeSettlements": {
+        "completed": []
+      },
+      "fullMatchAdmission": false,
+      "finalRound": 5,
+      "winnerSideKey": "player2",
+      "terminalReason": "mission_scheduled_round_limit",
+      "recoveredBothSeats": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

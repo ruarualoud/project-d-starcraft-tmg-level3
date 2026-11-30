@@ -1,0 +1,44 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_release_selection_web_v1",
+  "status": "passed_engineering_release_selection",
+  "directoryRef": "build/wave4-web/cocoon-v21-standard-w2beBA",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v2",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "mapBinding": {
+    "missionRecordKey": "faction_cards:mission_hold_position",
+    "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+    "seedId": "standard-d6-1"
+  },
+  "chosenAbilityScope": "scoped_native_abilities_v21",
+  "restartedDefaultScope": "scoped_native_abilities_v19",
+  "roomId": "product-wave4-pvp-41316d46-caef-41d3-b68b-dee55bf1adcc",
+  "stateHash": "78f2c6ed3468a48520cae9c52fd9d5acc4df7da2f5dadea4870a1ae21a76abbc",
+  "sameScopeAfterServerRestart": true,
+  "roomColdRecoveryBothSeats": true,
+  "rosterExportImportRoundTrip": true,
+  "mismatchedSetupImportRejected": true,
+  "legacyTextImportVerified": true,
+  "cocoonBindings": {
+    "definitionIds": [
+      "card:cocoon/ravager-morph-any@1",
+      "card:cocoon/spawn-larva-any@1",
+      "card:stukov_s_forces/hostile-incubation-any@1",
+      "unit:reaver/microfactory-movement-phase@1",
+      "unit:reaver/scarab-movement-phase@1",
+      "unit:reaver/solarite-scarab-movement-phase@1",
+      "unit:reaver/phasing-scarab-movement-phase@1"
+    ],
+    "lifecycleVersion": "2.28.0",
+    "mineralSpentBySide": {
+      "player1": 2000,
+      "player2": 2000
+    },
+    "retainedCocoonOptionsAcrossDefaultChange": true,
+    "guestFirstBuilderOpenAfterDefaultChange": true,
+    "frozenBuilderRequiresSeat": true
+  },
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

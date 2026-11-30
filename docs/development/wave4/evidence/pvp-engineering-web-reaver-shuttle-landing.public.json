@@ -1,0 +1,78 @@
+{
+  "schema": "starcraft_tmg_wave4_shuttle_landing_signed_checkpoint_v1",
+  "status": "verified_original_web_room",
+  "roomId": "product-wave4-pvp-ec307b6c-4c37-4c10-9a90-c3cf6e5b5b88",
+  "scale": "Standard",
+  "directoryRef": "build/wave4-web/reaver-pvp-U5Oz9y",
+  "webRunRef": "build/wave4-web/reaver-shuttle-form-p3PtWW/pvp",
+  "webEntryHash": "004fdb86599ce60272f4f9ef7f7775cdbc49b837fb3c85d0d54065055d16ef8a",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "abilityScope": "scoped_native_abilities_v14",
+  "definitionId": "unit:reaver/shuttle-movement-phase@1",
+  "markerRevision": 8,
+  "markerStateHash": "cfec5ddda839b302ae38909abd1dc824d3193e167a12ba24ec37b3ec0a2f68b5",
+  "marker": {
+    "type": "battlefield_asset_created",
+    "assetId": "asset:1:reserve_deploy_indicator:1",
+    "assetKind": "reserve_deploy_beacon",
+    "assetHash": "0cf6f614575eeb65f93dbd696e2e185a00b54a57a3e524782919cdafa5856d3f",
+    "bindingHash": "aa409e6f92d537aea7cac60f0dbbbea112de8199ce1a2905eac9909ce969e390",
+    "coordinate": {
+      "x": 27,
+      "y": 18
+    },
+    "trainingTruth": false
+  },
+  "landingRevision": 25,
+  "landingStateHash": "cf76d6463b906c0d21f4ea05c34004485b57682f29c0bad2820f884adf6571f2",
+  "landingPreStateHash": "eb4003f3f58d1b19e139b0641710eb9a6f88f8c49edd2ff06c70ac3bfbb55dd6",
+  "landing": {
+    "type": "reserve_deployed_via_special_entry",
+    "effectKind": "reserve_beacon_landing",
+    "pieceId": "player1-unit-1",
+    "sideKey": "player1",
+    "sourceAssetId": "asset:1:reserve_deploy_indicator:1",
+    "opportunityId": "opportunity:1:asset:1:reserve_deploy_indicator:1",
+    "currentSupply": 2,
+    "supplyCost": 2,
+    "geometryHash": "3e621f6e83b86dd2f90035ceea9633334848a05aa6c0b97b5092b7be9fac9d86",
+    "markerReferenceDistanceMilliInches": 0,
+    "deploymentBindingHash": "63516ba3886555abd8abad4d1941f24e83158e40ecb7bbc63b177876ddc74a65",
+    "trainingTruth": false
+  },
+  "clientParameters": {
+    "placementPlan": {
+      "leadingModelId": "player1-unit-1-model-1",
+      "placements": [
+        {
+          "modelId": "player1-unit-1-model-1",
+          "xMilliInches": 27000,
+          "yMilliInches": 20953,
+          "rotationDegrees": 0
+        }
+      ]
+    }
+  },
+  "signedParameters": {
+    "placementPlan": {
+      "leadingModelId": "player1-unit-1-model-1",
+      "placements": [
+        {
+          "modelId": "player1-unit-1-model-1",
+          "outcome": "placed",
+          "xMilliInches": 27000,
+          "yMilliInches": 20953,
+          "rotationDegrees": 0
+        }
+      ]
+    }
+  },
+  "explicitConfirmation": true,
+  "originalRoomPreserved": true,
+  "formViewportWidth": 1500,
+  "terminalReplayVerified": false,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

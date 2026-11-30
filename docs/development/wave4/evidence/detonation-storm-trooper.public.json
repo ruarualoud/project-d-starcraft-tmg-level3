@@ -1,0 +1,1064 @@
+{
+  "schema": "starcraft_tmg_wave4_detonation_storm_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/stukov-units/detonation-storm-4uxrEE",
+  "results": [
+    {
+      "id": "storm-use",
+      "kind": "storm",
+      "use": true,
+      "unitKey": "infested_trooper",
+      "attempt": 2,
+      "roomId": "wave4-detonation-storm-use-2",
+      "originalSourcePlanHash": "a1b09338cf73ae0d86ff0b287a2b97d6f324f7f537ceadf6399019d8a59cfbc5",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-storm-4uxrEE/storm-use-2",
+      "signedActions": 28,
+      "stateHash": "b5d2e8db88c4dda54bb309845854ccc3c663981f38857278ee81b00fa5baf683",
+      "coverageSatisfied": true,
+      "trace": [
+        {
+          "revision": 1,
+          "round": 1,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "cast_psionic_storm",
+          "definitionId": "unit:high_templar/psionic-storm-movement-phase@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "finish_activation",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 5,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 6,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 7,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "resolve_psionic_storm_movement_end",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 8,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 9,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 10,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 11,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_psionic_storm_assault_end",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 12,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_direct_ability_damage_casualties",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 13,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 14,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "stackDepth": 1
+        },
+        {
+          "revision": 15,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 16,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 17,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 18,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "complete_psionic_storm_assault_phase",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 19,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 20,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 21,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 22,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "determine_current_product_mission_marker_control",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 23,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "score_mission",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 24,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "check_mission_end_game",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 25,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_end_of_round_effects",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 26,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_cleanup_refresh",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 27,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_next_round_initiative",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 28,
+          "round": 2,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "frames": [
+        {
+          "hostKind": "automatic_hits",
+          "rows": [
+            {
+              "targetPieceId": "defender",
+              "targetProfile": {
+                "recordKey": "army_units:infested_trooper",
+                "sourceRecordHash": "ace8c6852b08d71076a2933b5a5835d6805fc0830f60854f904d8a5ffe21631e",
+                "payloadHash": "454bde3489f4a9c9eff6521cf881d1a526ae33318dfdda7b252c1ca5be28821d",
+                "unitId": "infested_trooper",
+                "unitName": "Infested Trooper",
+                "faction": "Zerg",
+                "combatTags": [
+                  "biological",
+                  "ground",
+                  "infested",
+                  "light"
+                ],
+                "armourThreshold": 4,
+                "evadeThreshold": 6,
+                "hitPoints": 4,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": 1,
+                    "maximumModels": 1,
+                    "supply": 0
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 2,
+                    "maximumModels": 3,
+                    "supply": 1
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [
+                  {
+                    "weaponName": "Bayonet",
+                    "linkedTo": "-",
+                    "costSmall": 0,
+                    "costLarge": 0,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 2,
+                    "hitThreshold": 5,
+                    "damage": 1,
+                    "surge": null,
+                    "behaviorText": "",
+                    "sourceTextHash": "9b0f85969b11da20c6d837f23a06335f8572bfd798460de3083ed124cef9205a"
+                  }
+                ],
+                "weaponlessCombatProfileAllowed": false
+              },
+              "attackResolutionHash": "84d2a12013bf2f794c5c57e7226c03b5bdca2253cdd5b3d2cfddd82a1ef23625",
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "4695f94126f2e1da22bd3b2d002c482546f63b055a6e81d15af86798559bec20",
+                "selectionHash": "962f6ca8fd42caafbf366079a1c587fbe268c7f5bdf10290693aa56c44fa35fe",
+                "targetPieceId": "defender",
+                "casualtyModelIds": [
+                  "defender-model-1",
+                  "defender-model-2",
+                  "defender-model-3"
+                ],
+                "remainingModelIds": [],
+                "remainingEngagedEnemyUnitIds": [],
+                "postDamageMarker": 0,
+                "targetDestroyed": true,
+                "discardedOverflowDamage": 1,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "a56eb75c28aa6ec748ae69b6ac202bad203a7953d88d07c994958962b28985d4"
+              },
+              "reservationHash": "caa9224a0516d287580e8e1a2240518373f33b4f71cec23239fee56fcde332f4"
+            }
+          ],
+          "activationContext": {
+            "activeSideKey": "player1",
+            "activationId": null
+          }
+        }
+      ],
+      "sourceKilledByDetonation": true,
+      "counterTargetKilledByDetonation": false,
+      "actualMovementProducer": true,
+      "fullNativeRound": true,
+      "originalDiceAndCasualtyOrderPreserved": true,
+      "supplyExactlyOnce": true,
+      "idempotencyVerified": true,
+      "coldReplay": true
+    },
+    {
+      "id": "storm-decline",
+      "kind": "storm",
+      "use": false,
+      "unitKey": "infested_trooper",
+      "attempt": 0,
+      "roomId": "wave4-detonation-storm-decline-0",
+      "originalSourcePlanHash": "e271e423ffb139967cd3462399d8a68d1cb1174e484be190c83c8b0fafe9e41e",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-storm-4uxrEE/storm-decline-0",
+      "signedActions": 25,
+      "stateHash": "a1be582558b749f6c91087e8db864ec73f57ce15708ae6c318516303f8b65469",
+      "coverageSatisfied": true,
+      "trace": [
+        {
+          "revision": 1,
+          "round": 1,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "cast_psionic_storm",
+          "definitionId": "unit:high_templar/psionic-storm-movement-phase@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "finish_activation",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 5,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 6,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 7,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "resolve_psionic_storm_movement_end",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 8,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 9,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 10,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 11,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_psionic_storm_assault_end",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 12,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_direct_ability_damage_casualties",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 13,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 14,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 15,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "complete_psionic_storm_assault_phase",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 16,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 17,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 18,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 19,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "determine_current_product_mission_marker_control",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 20,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "score_mission",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 21,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "check_mission_end_game",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 22,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_end_of_round_effects",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 23,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_cleanup_refresh",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 24,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_next_round_initiative",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 25,
+          "round": 2,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "frames": [
+        {
+          "hostKind": "automatic_hits",
+          "rows": [
+            {
+              "targetPieceId": "defender",
+              "targetProfile": {
+                "recordKey": "army_units:infested_trooper",
+                "sourceRecordHash": "ace8c6852b08d71076a2933b5a5835d6805fc0830f60854f904d8a5ffe21631e",
+                "payloadHash": "454bde3489f4a9c9eff6521cf881d1a526ae33318dfdda7b252c1ca5be28821d",
+                "unitId": "infested_trooper",
+                "unitName": "Infested Trooper",
+                "faction": "Zerg",
+                "combatTags": [
+                  "biological",
+                  "ground",
+                  "infested",
+                  "light"
+                ],
+                "armourThreshold": 4,
+                "evadeThreshold": 6,
+                "hitPoints": 4,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": 1,
+                    "maximumModels": 1,
+                    "supply": 0
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 2,
+                    "maximumModels": 3,
+                    "supply": 1
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [
+                  {
+                    "weaponName": "Bayonet",
+                    "linkedTo": "-",
+                    "costSmall": 0,
+                    "costLarge": 0,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 2,
+                    "hitThreshold": 5,
+                    "damage": 1,
+                    "surge": null,
+                    "behaviorText": "",
+                    "sourceTextHash": "9b0f85969b11da20c6d837f23a06335f8572bfd798460de3083ed124cef9205a"
+                  }
+                ],
+                "weaponlessCombatProfileAllowed": false
+              },
+              "attackResolutionHash": "d09c4a8f6dd9808a7608daf7502ceaacbef515b2ca2f4401b83654c165c713f4",
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "f611be066878400669ba679be29c16916ecf7b59cf8c2e2a60514c72dd1d8b93",
+                "selectionHash": "85d1ab39d18dcc5445fbb9f705696af233ef2c3398ede67705d50b606dcc43a9",
+                "targetPieceId": "defender",
+                "casualtyModelIds": [
+                  "defender-model-1",
+                  "defender-model-2",
+                  "defender-model-3"
+                ],
+                "remainingModelIds": [],
+                "remainingEngagedEnemyUnitIds": [],
+                "postDamageMarker": 0,
+                "targetDestroyed": true,
+                "discardedOverflowDamage": 2,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "9a047251482712694b45d30857791da61e3d783fc6d8a5eef61342788eb5b2da"
+              },
+              "reservationHash": "e8bd7176bd0c2bf888c3bb8ca518b5fe6cd12ba3884d8e25ca922d8d4e611eae"
+            }
+          ],
+          "activationContext": {
+            "activeSideKey": "player1",
+            "activationId": null
+          }
+        }
+      ],
+      "sourceKilledByDetonation": false,
+      "counterTargetKilledByDetonation": false,
+      "actualMovementProducer": true,
+      "fullNativeRound": true,
+      "originalDiceAndCasualtyOrderPreserved": true,
+      "supplyExactlyOnce": true,
+      "idempotencyVerified": true,
+      "coldReplay": true
+    }
+  ],
+  "controls": [
+    {
+      "id": "storm-use",
+      "kind": "storm",
+      "use": true,
+      "unitKey": "infested_trooper",
+      "attempt": 0,
+      "roomId": "wave4-detonation-storm-use-0",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-storm-4uxrEE/storm-use-0",
+      "signedActions": 22,
+      "stateHash": "28189ee79014a8ebee350b7a6bfbac8f1fecb02182b35dcd183eff2554d3b4fb",
+      "coverageSatisfied": false,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null,
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 2,
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 3,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "cast_psionic_storm",
+          "definitionId": "unit:high_templar/psionic-storm-movement-phase@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "finish_activation",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 5,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 6,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 7,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "resolve_psionic_storm_movement_end",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 8,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 9,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 10,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 11,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_psionic_storm_assault_end",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 12,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "complete_psionic_storm_assault_phase",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 13,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 14,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 15,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 16,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "determine_current_product_mission_marker_control",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 17,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "score_mission",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 18,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "check_mission_end_game",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 19,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_end_of_round_effects",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 20,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_cleanup_refresh",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 21,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_next_round_initiative",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 22,
+          "round": 2,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "frames": [],
+      "sourceKilledByDetonation": false,
+      "counterTargetKilledByDetonation": false,
+      "actualMovementProducer": true,
+      "fullNativeRound": true,
+      "originalDiceAndCasualtyOrderPreserved": true,
+      "supplyExactlyOnce": true,
+      "idempotencyVerified": true,
+      "coldReplay": false
+    },
+    {
+      "id": "storm-use",
+      "kind": "storm",
+      "use": true,
+      "unitKey": "infested_trooper",
+      "attempt": 1,
+      "roomId": "wave4-detonation-storm-use-1",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-storm-4uxrEE/storm-use-1",
+      "signedActions": 22,
+      "stateHash": "91efcc610f87d72627c9ef9df436ce60d8c5851242230d7e5bbe05b0a3932ebb",
+      "coverageSatisfied": false,
+      "trace": [
+        {
+          "revision": 1,
+          "round": 1,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "cast_psionic_storm",
+          "definitionId": "unit:high_templar/psionic-storm-movement-phase@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "finish_activation",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 5,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 6,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 7,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "resolve_psionic_storm_movement_end",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 8,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 9,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 10,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 11,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_psionic_storm_assault_end",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 12,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "complete_psionic_storm_assault_phase",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 13,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 14,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 15,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 16,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "determine_current_product_mission_marker_control",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 17,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "score_mission",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 18,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "check_mission_end_game",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 19,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_end_of_round_effects",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 20,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_cleanup_refresh",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 21,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_next_round_initiative",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 22,
+          "round": 2,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "frames": [],
+      "sourceKilledByDetonation": false,
+      "counterTargetKilledByDetonation": false,
+      "actualMovementProducer": true,
+      "fullNativeRound": true,
+      "originalDiceAndCasualtyOrderPreserved": true,
+      "supplyExactlyOnce": true,
+      "idempotencyVerified": true,
+      "coldReplay": false
+    }
+  ],
+  "newGameAtomsImplemented": 0,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

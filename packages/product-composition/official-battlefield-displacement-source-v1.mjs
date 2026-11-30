@@ -3,7 +3,8 @@ import { hashStarcraftTmgContract as hash } from '../authoritative-engine/refere
 import { verifyOfficialBattlefieldTokenV1 } from '../rule-atoms/official-battlefield-token-marker-rules-kernel-v1.mjs';
 import { createOfficialModelBaseFootprintV1, evaluateOfficialPhysicalFootprintRelationV1 }
   from '../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
-import { createOfficialDisplacementTokenFootprintV1, getOfficialDisplacementMovementGeometryV1 }
+import { createOfficialDisplacementTokenFootprintV1, getOfficialDisplacementMovementGeometryV1,
+  getOfficialDisplacementMovingPieceIdV1 }
   from '../rule-atoms/official-token-displacement-geometry-v1.mjs';
 import { getOfficialBattlefieldAssetComponentFootprintV1 } from '../source-data/official-battlefield-asset-component-profile-v1.mjs';
 import { verifyOfficialBattlefieldAssetFamilySourceBundleV1 } from './official-battlefield-asset-family-adapter-v1.mjs';
@@ -25,7 +26,7 @@ function nativeCreepSources(state) {
     : [];
   const queen = lifecycle?.routes.find(route => route.definitionId === OFFICIAL_QUEEN_SPAWN_CREEP_DEFINITION_ID
     && route.effectKind === 'spawn_creep_tumor');
-  const passive = assets?.routes.find(route => route.effectKind === 'creep_stay_displacement');
+  const passive = assets?.routes.find(route => ['creep_stay_displacement','stukov_creep'].includes(route.effectKind));
   if (!passive || (!cards.length && !queen)) return [];
   verifyOfficialBattlefieldAssetFamilySourceBundleV1(assets);
   const sources = [{ kind: 'creep_card', sourceBundleHash: assets.bundleHash, routes: cards }];
@@ -97,7 +98,7 @@ export function createOfficialBattlefieldDisplacementSourceV1({ state,
   return seal({ schema: 'starcraft_tmg_battlefield_displacement_source_v1', version: nativeSources.length ? '1.1.0' : '1.0.0', sources,
     sourceSnapshotHash: roster.sourceSnapshotHash, normalizedDatasetHash: roster.normalizedDatasetHash,
     creepPassiveSources: roster.passiveBindings.filter(row => ['living_glob_of_tissue', 'creep_stay_displacement',
-      'creep_removal'].includes(row.effectKind)).map(row => structuredClone(row)),
+      'creep_removal','stukov_creep'].includes(row.effectKind)).map(row => structuredClone(row)),
     creepScope: nativeSources.length ? 'source_bound_creep_tumor_tokens' : 'bombard_created_source_bound_tokens',
     trainingTruth: false }, 'bundleHash');
 }
@@ -154,7 +155,8 @@ export function createOfficialBattlefieldDisplacementProducerV1({ source, state,
   function assertEndpoint(current, action) {
     const geometry = getOfficialDisplacementMovementGeometryV1(action);
     if (!geometry?.finalModelPositions) return;
-    const actor = current.pieces.find(piece => piece.id === action.pieceId);
+    const moverId = getOfficialDisplacementMovingPieceIdV1(action);
+    const actor = current.pieces.find(piece => piece.id === moverId);
     const tracked = new Set(validatedEffects(current).map(row => row.token.tokenId));
     for (const placed of geometry.finalModelPositions) {
       const model = actor.models.find(row => row.id === placed.modelId);

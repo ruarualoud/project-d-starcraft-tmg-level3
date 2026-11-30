@@ -1,0 +1,27 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_release_selection_web_v1",
+  "status": "passed_engineering_release_selection",
+  "directoryRef": "build/wave4-web/siege-web-Q5GT28",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v1",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "mapBinding": {
+    "missionRecordKey": "faction_cards:mission_hold_position",
+    "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+    "seedId": "standard-d6-1"
+  },
+  "chosenAbilityScope": "scoped_native_abilities_v9",
+  "restartedDefaultScope": "scoped_native_abilities_v7",
+  "roomId": "product-wave4-pvp-4d6fbc9c-9e64-4591-b7bd-36998e58a567",
+  "stateHash": "de5a06751a2a4d05383a6c1600c3e0ed473c0e1fc8dbd7a7b01f090581e8575b",
+  "sameScopeAfterServerRestart": true,
+  "roomColdRecoveryBothSeats": true,
+  "rosterExportImportRoundTrip": true,
+  "mismatchedSetupImportRejected": true,
+  "legacyTextImportVerified": true,
+  "siegeTemplateRoomExecutorBound": true,
+  "geometryDiameterMillimetres": 127,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

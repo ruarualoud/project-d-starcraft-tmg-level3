@@ -1,0 +1,41 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_release_selection_web_v1",
+  "status": "passed_engineering_release_selection",
+  "directoryRef": "build/wave4-web/token-wall-v28-standard-Y5MkJr",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v3",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "mapBinding": {
+    "missionRecordKey": "faction_cards:mission_hold_position",
+    "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+    "seedId": "standard-d6-1"
+  },
+  "chosenAbilityScope": "scoped_native_abilities_v28",
+  "restartedDefaultScope": "scoped_native_abilities_v19",
+  "roomId": "product-wave4-pvp-9cfb5921-9c4e-4ec7-a6bc-e145d09b4eb3",
+  "stateHash": "5b9ff25fe5b182da57eb793802088d73ce501e819e983d9ff39f93acda95f2df",
+  "sameScopeAfterServerRestart": true,
+  "roomColdRecoveryBothSeats": true,
+  "rosterExportImportRoundTrip": true,
+  "mismatchedSetupImportRejected": true,
+  "legacyTextImportVerified": true,
+  "tokenRoundEndBindings": {
+    "definitionIds": [
+      "unit:ravager/deep-tunnel-movement-phase@1"
+    ],
+    "policyHash": "3c2485367ff2623c073c77294bbcd22d36542091e0863b20a55dece7ab1b5d40",
+    "ravagerBurrowMillimetres": 32,
+    "confirmationHash": "53009583ef641af333b2e856abb5edc7d0606ccdd61152570a501ceda846c62e",
+    "roundEndFireWallBound": true,
+    "mineralSpentBySide": {
+      "player1": 2000,
+      "player2": 2000
+    },
+    "ravagerCharacteristicDefinitionId": "unit:ravager/squadron-any-phase@1"
+  },
+  "guestFirstBuilderOpenAfterDefaultChange": true,
+  "frozenBuilderRequiresSeat": true,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

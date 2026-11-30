@@ -1,0 +1,36 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_close_ranks_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+  "results": [
+    {
+      "id": "displacement",
+      "roomId": "wave4-fire-wall-close-ranks-displacement-fire-wall-close-ranks-SCVL1q",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-close-ranks-SCVL1q/displacement",
+      "boundaryRevision": 12,
+      "abilityScope": "scoped_native_abilities_v20",
+      "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v2",
+      "geometryProfileHash": "6737d981eb0737e5b742a36a7c4f525861f09ee4a03df3a964fb738688d6faf6",
+      "movementRevision": 16,
+      "endPoint": {
+        "xMilliInches": 15297,
+        "yMilliInches": 31672,
+        "elevation": "ground",
+        "supportTerrainIds": []
+      },
+      "tokenId": "fire-wall:1:firebat",
+      "displacedTokenId": "asset:1:creep_token_place:1",
+      "displacedAfterWallBeforeFight": true,
+      "signedActions": 19,
+      "actualDamage": 2,
+      "destroyedBeforeMovement": false,
+      "actualFightResolved": true,
+      "coldReplay": true,
+      "stateHash": "3b71e22bd6d9e5a708fcee90f4e873630a84cadea70314d28f4469c3c1c20a8d"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

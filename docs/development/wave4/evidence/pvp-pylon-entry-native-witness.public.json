@@ -1,0 +1,56 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_pylon_entry_native_witness_v1",
+  "status": "verified_on_signed_prefix",
+  "sourceRef": "docs/development/wave4/evidence/tal-darim-warp-conduit.public.json",
+  "roomId": "wave4-tal-darim-warp-conduit",
+  "sourceRevision": 20,
+  "sourceStateHash": "e8727c25dabbc4d481c5c2d5d20d1b7d5b03767a68d5271dc8692b6ac9024494",
+  "entrySource": {
+    "definitionId": "unit:tal_darim_pylon/warp-conduit-any-phase@1",
+    "sourcePieceId": "special:1:tal_darim_pylon:1",
+    "sourceModelId": "special:1:tal_darim_pylon:1-model-1",
+    "sourceRouteHash": "9adb7a177285e688c1d9e432358085a8d372a7b0c9432972581e554944b0aa2e",
+    "sourceFootprintHash": "10f27bd7f183a901910f66cd4dce696dcb67e9afe3ce73ca67b921176da06fdb",
+    "committedSupply": 2,
+    "remainingSupplyBefore": null,
+    "endsActivation": true
+  },
+  "parameters": {
+    "leadingModelId": "reserve-model-1",
+    "entrySegmentId": "pylon:special:1:tal_darim_pylon:1-model-1",
+    "entryAlongEdgeMilliInches": 0,
+    "path": [
+      {
+        "xMilliInches": 23863,
+        "yMilliInches": 17000,
+        "elevation": "ground",
+        "supportTerrainIds": []
+      }
+    ],
+    "placements": [
+      {
+        "modelId": "reserve-model-2",
+        "xMilliInches": 23863,
+        "yMilliInches": 18675,
+        "elevation": "ground",
+        "supportTerrainIds": [],
+        "rotationDegrees": 0
+      },
+      {
+        "modelId": "reserve-model-3",
+        "xMilliInches": 23863,
+        "yMilliInches": 15325,
+        "elevation": "ground",
+        "supportTerrainIds": [],
+        "rotationDegrees": 0
+      }
+    ]
+  },
+  "proposalHash": "7b7944862234f6b3e0ec889b743c1549a8a8b684411e8769c07c8229fb2e791c",
+  "spatialPlanHash": "c026c58aecae2aa8fd4a35a208e1f8269db671772cebac18ae72835d5c270b85",
+  "refusedOutOfBoundsPerimeter": true,
+  "sourceRoomUnchanged": true,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

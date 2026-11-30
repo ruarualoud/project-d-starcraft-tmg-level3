@@ -1,0 +1,103 @@
+{
+  "schema": "starcraft_tmg_wave4_terran_charge_boundaries_v1",
+  "status": "passed_scoped",
+  "checks": [
+    {
+      "id": "exact-source-and-single-die-per-eligible-model",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "source-spec-tampering-rejected",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "no-reaction-before-committed-successful-charge",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "after-success-trigger-and-read-only-selection",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "biological-recipient-required",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "source-card-readiness-required",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "successful-history-required-not-merely-witness-text",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "forged-witness-rejected",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "reaction-priority-and-same-activation-quota",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "conditional-directory-registers-existing-impact-atoms",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "impact-profile-cannot-be-changed-by-allocation",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "impact-target-must-be-one-of-declared-enemies",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "hidden-enemy-reuses-impact-ineligibility",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "grant-and-policy-forgeries-rejected",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "effect-preserves-the-original-after-action-window",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "nova-declares-at-charge-trigger-before-own-passive-roll",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "nova-native-four-plus-one-are-two-distinct-effects",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    },
+    {
+      "id": "actual-native-armour-reaction-and-tough-choice",
+      "passed": true,
+      "scope": "component_boundary_from_signed_native_prefix"
+    }
+  ],
+  "counterfactualInputsAreComponentOnly": true,
+  "sourceHeldDefinitions": 39,
+  "newCompleteAtoms": 0,
+  "implementedCumulativeAtoms": 7,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

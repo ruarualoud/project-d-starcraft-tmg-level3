@@ -1,0 +1,106 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/fire-wall-pvp-8G093r",
+  "abilityScope": "scoped_native_abilities_v13",
+  "results": [
+    {
+      "scale": "Standard",
+      "mineralBudget": 2000,
+      "roomId": "product-wave4-pvp-4bc43a4a-48bf-437c-b43f-fe542d88c4f5",
+      "deployments": [
+        {
+          "side": "player1",
+          "recordKey": "army_units:raven",
+          "modelCount": 1,
+          "viewportWidth": 1500
+        },
+        {
+          "side": "player2",
+          "recordKey": "army_units:stukov",
+          "modelCount": 1,
+          "viewportWidth": 390
+        }
+      ],
+      "actions": [
+        "resolve_mission_start_of_round",
+        "choose_first_actor",
+        "deploy",
+        "finish_activation",
+        "deploy",
+        "resolve_unit_lifecycle_ability"
+      ],
+      "signedActions": 6,
+      "stateHash": "b0ed8d3d10a772c55d5719ed59eb247f65cdbb6a5c3b71813ffb195d7d84ff83",
+      "nativePreviewReadOnly": true,
+      "twoWebSeatsVerified": true,
+      "localBuilderImports": 2,
+      "firebatFlamerRuntimeBound": true,
+      "firebatUpgradeVerified": false,
+      "siegeTemplateRuntimeBound": true,
+      "detonationRuntimeBound": true,
+      "turretNativeDefinitionsBound": [
+        "card:stukov_s_forces/hostile-incubation-any@1",
+        "unit:infested_missile_turret/detection-any-phase@1",
+        "unit:infested_missile_turret/source-of-creep-any-phase@1",
+        "unit:infested_missile_turret/structure-any-phase@1",
+        "unit:infested_missile_turret/firefly-missiles-assault-phase@1",
+        "unit:infested_missile_turret/infestation-any-phase@1",
+        "unit:infested_missile_turret/ocular-overwatch-assault-phase@1"
+      ],
+      "turretPlacement": {
+        "actions": [
+          "resolve_unit_lifecycle_ability"
+        ],
+        "revision": 6,
+        "sideKey": "player2",
+        "unitId": "special:1:infested_missile_turret:1",
+        "coordinate": {
+          "xMilliInches": 27000,
+          "yMilliInches": 18000
+        },
+        "spawnRound": 1,
+        "detectionAndOcularLocked": true,
+        "structureAllowed": true,
+        "geometryEngineeringMillimetres": 80
+      },
+      "stukovNativeDefinitionsBound": [
+        "unit:stukov/commander-any-phase@1",
+        "unit:stukov/plague-warden-any-phase@1",
+        "unit:stukov/admiral-of-the-infested-movement-phase@1",
+        "unit:stukov/spread-infestation-movement-phase@1",
+        "unit:infested_trooper/spread-infestation-any-phase@1",
+        "unit:stukov/bio-kill-switch-assault-phase@1",
+        "unit:infested_marine/live-for-the-swarm-any-phase@1",
+        "unit:infested_trooper/live-for-the-swarm-any-phase@1",
+        "unit:infested_marine/plagued-munitions-assault-phase@1",
+        "unit:infested_trooper/plagued-munitions-assault-phase@1",
+        "unit:stukov/corrode-armor-assault-phase@1",
+        "unit:medic/restoration-any-phase@1",
+        "unit:infested_marine/burrow-ambush-movement-phase@1",
+        "unit:infested_trooper/burrow-ambush-movement-phase@1",
+        "unit:stukov/corrosive-blast-assault-phase@1",
+        "unit:infested_marine/infested-c-14-rifle-assault-phase@1",
+        "unit:infested_trooper/infested-c-14-rifle-assault-phase@1",
+        "unit:infested_marine/infested-missile-launcher-acid-blast-assault-phase@1",
+        "unit:infested_marine/infested-missile-launcher-scourgeshot-assault-phase@1",
+        "unit:stukov/infested-arm-combat-phase@1",
+        "unit:infested_marine/strike-combat-phase@1",
+        "unit:infested_marine/wild-mutation-combat-phase@1",
+        "unit:infested_trooper/bayonet-combat-phase@1",
+        "unit:stukov/devastating-charge-assault-phase@1",
+        "unit:infested_marine/devastating-charge-assault-phase@1",
+        "unit:infested_trooper/devastating-charge-assault-phase@1"
+      ],
+      "fireWallRuntimeBound": true,
+      "stukovImportedGoliathConversion": true,
+      "mapReentryVerified": true,
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

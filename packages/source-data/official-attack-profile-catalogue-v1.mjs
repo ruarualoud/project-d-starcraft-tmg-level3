@@ -1,7 +1,9 @@
+import { wave4WeaponPhase } from './wave4-player-source-rulings-v1.mjs';
 import { assertOfficialReleaseSourceV2 } from "./official-release-context-v2.mjs";
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
 import { createOfficialAbilityEffectIrCatalogueV1 } from './official-ability-effect-ir-v1.mjs';
+import { readOfficialReviewedFireflySurgeSyntaxV1 } from './official-reviewed-firefly-syntax-v1.mjs';
 import { verifyCommandCenterSnapshot } from
   "../rule-atoms/official-live-source-snapshots-v1.mjs";
 import {
@@ -174,7 +176,7 @@ function parseRange(value, context) {
 
 function parseAttackProfile(record, upgrade, allowTemplates = false, reviewedKind) {
   if (reviewedKind !== undefined && reviewedKind !== 'weapon') return null;
-  const phaseText = String(upgrade?.phase || "");
+  const phaseText = String(wave4WeaponPhase(record, upgrade) || "");
   if (!["Assault Phase", "Combat Phase"].includes(phaseText)
     || String(upgrade?.activation || "").trim()) {
     return null;
@@ -192,7 +194,8 @@ function parseAttackProfile(record, upgrade, allowTemplates = false, reviewedKin
   if (hitThreshold < 2 || hitThreshold > 6) fail("OFFICIAL_ATTACK_HIT_INVALID", context);
   const templateMatch = allowTemplates ? match[3].trim().match(/^(BT|FT)(?:\+(\d+))?$/u) : null;
   const rateOfAttack = templateMatch ? null : positiveInteger(match[3], "OFFICIAL_ATTACK_ROA_INVALID", context);
-  const parsedSurge = parseSurge(match[6], context, allowTemplates);
+  const sourceSyntaxReview = readOfficialReviewedFireflySurgeSyntaxV1(record, upgrade, match[6]);
+  const parsedSurge = parseSurge(sourceSyntaxReview?.parserValue ?? match[6], context, allowTemplates);
   if (['BT', 'FT'].includes(parsedSurge.surge?.diceExpression)
     && parsedSurge.surge.diceExpression !== templateMatch?.[1]) fail('OFFICIAL_ATTACK_TEMPLATE_SURGE_MISMATCH', context);
   const requiresSiegeMode = allowTemplates && String(match[7] || '').trim() === 'SIEGE MODE Status';
@@ -224,6 +227,7 @@ function parseAttackProfile(record, upgrade, allowTemplates = false, reviewedKin
     surge: parsedSurge.surge,
     effects,
     sourceTextHash: hashStarcraftTmgContract(description),
+    ...(sourceSyntaxReview ? { sourceSyntaxReview } : {}),
     canAffectRules: false,
     trainingTruth: false,
   };
@@ -396,7 +400,9 @@ export function getOfficialAttackProfileV1(catalogue, query = {}) {
 export function createOfficialAttackProfileCatalogueV3({ context, recordKeys } = {}) {
   const manifest = assertOfficialReleaseSourceV2(context, context || {});
   const abilityCatalogue = context.resources?.abilityIdentities ? createOfficialAbilityEffectIrCatalogueV1({
-    dataset: context.dataset, identityCatalogue: context.resources.abilityIdentities }) : null;
+    dataset: context.dataset, identityCatalogue: context.resources.abilityIdentities,
+    ...(recordKeys === undefined ? {} : { sourceDefinitionIds: context.resources.abilityIdentities.definitions
+      .filter(row => recordKeys.includes(row.recordKey)).map(row => row.definitionId) }) }) : null;
   const featureKinds = abilityCatalogue ? new Map(abilityCatalogue.definitions
     .filter(definition => definition.sourceKind === 'unit_feature')
     .map(definition => [definition.recordKey + ':' + definition.sourceIndex, definition.activationKind])) : null;

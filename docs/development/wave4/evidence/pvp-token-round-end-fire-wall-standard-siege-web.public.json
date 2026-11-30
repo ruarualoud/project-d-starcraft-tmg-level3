@@ -1,0 +1,87 @@
+{
+  "schema": "starcraft_tmg_wave4_v28_web_siege_checkpoint_v1",
+  "status": "verified_signed_siege_settlement",
+  "directoryRef": "build/wave4-web/token-wall-v28-standard-Y5MkJr",
+  "roomId": "product-wave4-pvp-9cfb5921-9c4e-4ec7-a6bc-e145d09b4eb3",
+  "abilityScope": "scoped_native_abilities_v28",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "scale": "Standard",
+  "budgetBySide": {
+    "player1": {
+      "mineralSpent": 2000,
+      "mineralUnspent": 0,
+      "vespeneSpent": 180
+    },
+    "player2": {
+      "mineralSpent": 2000,
+      "mineralUnspent": 0,
+      "vespeneSpent": 190
+    }
+  },
+  "openingRevision": 6,
+  "openingStateHash": "e763354025571ca49f02b5584770641603ec7cb12d8fcc2bbbef5cb3ee4e2d92",
+  "revision": 72,
+  "stateHash": "11da9a268a2cd3c8f6c0afbbc15a70bd68b043b1a16adaf0bc1ae029302c2376",
+  "siegeMode": {
+    "revision": 55,
+    "pieceId": "player1-unit-1",
+    "effectiveSize": 3,
+    "resourceType": "CP",
+    "resourceCost": 1
+  },
+  "shot": {
+    "pieceId": "player1-unit-1",
+    "attackRevision": 69,
+    "primaryTargetUnitId": "player2-unit-4",
+    "primaryTargetModelId": "player2-unit-4-model-1",
+    "templateCenter": {
+      "xInches": 16.1,
+      "yInches": 33.394
+    },
+    "templateDeclarationHash": "097b6e075e29d11e8040d67b512773796d2d6b81c4a6cf8ab072597ce444215f",
+    "batchOrderUnitIds": [
+      "summoned:1:roachling",
+      "player2-unit-4"
+    ],
+    "batches": [
+      {
+        "revision": 69,
+        "targetId": "summoned:1:roachling",
+        "mainTarget": false,
+        "coveredModels": 1,
+        "attackDice": 1,
+        "armourDice": 1,
+        "surgeResults": [],
+        "bypassedArmourHits": 0,
+        "supplyLost": 0,
+        "casualtyModelIds": [],
+        "attackResolutionHash": "90f2e63c03e063e4a865e38f34f9d9752bfaed3ab8d69a3808aaa6f62d424bca"
+      },
+      {
+        "revision": 71,
+        "targetId": "player2-unit-4",
+        "mainTarget": true,
+        "coveredModels": 2,
+        "attackDice": 6,
+        "armourDice": 0,
+        "surgeResults": [
+          2
+        ],
+        "bypassedArmourHits": 2,
+        "supplyLost": 1,
+        "casualtyModelIds": [
+          "player2-unit-4-model-1"
+        ],
+        "attackResolutionHash": "a95d59432a4daf8af4ec94a957793e2528c8f34e3920874b0c8bfea9cf5ec770",
+        "defenderChoice": {
+          "sideKey": "player2",
+          "chanceReusedWithoutReroll": true
+        }
+      }
+    ],
+    "completedRevision": 71
+  },
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

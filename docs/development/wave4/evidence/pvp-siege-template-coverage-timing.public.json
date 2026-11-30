@@ -1,0 +1,44 @@
+{
+  "schema": "starcraft_tmg_wave4_siege_coverage_timing_v1",
+  "status": "passed_identical_coverage_receipt",
+  "roomId": "wave4-pvp-siege-template-PWgxWZ",
+  "checkpointRevision": 7,
+  "localSnapshotRef": "build/wave4-web/siege-template-PWgxWZ/coverage-checkpoint.json.gz",
+  "terrainCount": 1804,
+  "checkpointStateHash": "ad69dd27ad41a7e2e1431571df7b6032a29d791f57e0244a31ae0c9afc591332",
+  "queryReceiptHash": "98552010452d5d6c3d297dc52cb70d75172473ca97167d51f5ffdcdf13103443",
+  "before": {
+    "elapsedMs": 9444,
+    "cpuMs": 4909
+  },
+  "after": {
+    "elapsedMs": 4109,
+    "cpuMs": 2330
+  },
+  "sameProcessComparison": true,
+  "wholeReceiptDeepEqual": true,
+  "sameBatchAttackDice": {
+    "infested_marine": 10,
+    "infested_trooper": 1
+  },
+  "traceProbe": {
+    "count": 6,
+    "scalarCpuMs": 3349,
+    "groupedCpuMs": 1069,
+    "allHashesAndBlockersEqual": true
+  },
+  "existingSignedRoomReplay": {
+    "signedActions": 10,
+    "terminalStateHash": "e0637f08fb863c46162e2244a035493248847aa024ba8e39beba92e93d7b2975",
+    "sameFinalEnvelope": true
+  },
+  "actualConsumer": {
+    "file": "packages/product-composition/official-blast-template-coverage-runtime-v1.mjs",
+    "exportName": "createOfficialBlastTemplateCoverageRuntimeV1"
+  },
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

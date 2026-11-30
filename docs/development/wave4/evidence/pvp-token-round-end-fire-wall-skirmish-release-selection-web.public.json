@@ -1,0 +1,39 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_release_selection_web_v1",
+  "status": "passed_engineering_release_selection",
+  "directoryRef": "build/wave4-web/token-wall-v28-skirmish-CcfCME",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v3",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "mapBinding": {
+    "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+    "deploymentRecordKey": "faction_cards:EyCV5SmTPXTrpqS6iy3e",
+    "seedId": "skirmish-d3-1"
+  },
+  "chosenAbilityScope": "scoped_native_abilities_v28",
+  "restartedDefaultScope": "scoped_native_abilities_v19",
+  "roomId": "product-wave4-pvp-1280036c-f62f-425f-a736-2126e5e4336d",
+  "stateHash": "4d559792417c91a9092d36ef6039a9b9b50203d0786eda68e304104b49e9c79d",
+  "sameScopeAfterServerRestart": true,
+  "roomColdRecoveryBothSeats": true,
+  "rosterExportImportRoundTrip": true,
+  "mismatchedSetupImportRejected": true,
+  "legacyTextImportVerified": true,
+  "tokenRoundEndBindings": {
+    "definitionIds": [
+      "unit:adept/psionic-transfer-movement-phase@1"
+    ],
+    "policyHash": "e9a7776105f6b8c08552782bbb86f87bc7066c0cb507b5efdaac3e4a0eeb5faf",
+    "shadeMillimetres": 40,
+    "roundEndFireWallBound": true,
+    "mineralSpentBySide": {
+      "player1": 500,
+      "player2": 500
+    }
+  },
+  "guestFirstBuilderOpenAfterDefaultChange": true,
+  "frozenBuilderRequiresSeat": true,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

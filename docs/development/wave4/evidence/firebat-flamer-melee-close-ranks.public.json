@@ -1,0 +1,121 @@
+{
+  "schema": "starcraft_tmg_wave4_firebat_flamer_melee_v1",
+  "status": "passed_scoped_native_melee",
+  "results": [
+    {
+      "roomId": "wave4-firebat-flamer-melee-flamer-melee-AXwURF",
+      "directoryRef": "build/wave4-web/firebat/flamer-melee-AXwURF",
+      "signedActions": 12,
+      "startingHash": "85864cbab269c9c040a795e833845057b197b9e5e969bb9efeb2e44883b0ca36",
+      "finalStateHash": "079d70b902a67f6a58f309ce01aed1e55107adcb9223760f410c59a9c67170a0",
+      "selectedModelId": "firebat-model-2",
+      "closeRanks": true,
+      "numericModelIds": [
+        "firebat-model-4"
+      ],
+      "nativeColdReplay": true,
+      "weaponCompletions": 1,
+      "trace": [
+        {
+          "revision": 2,
+          "actionType": "roll_melee_attack_hit_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 3,
+          "actionType": "roll_melee_attack_armour_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 4,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 5,
+          "actionType": "roll_melee_attack_hit_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 6,
+          "actionType": "roll_melee_attack_armour_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 7,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 8,
+          "actionType": "fight",
+          "sideKey": "player2"
+        },
+        {
+          "revision": 9,
+          "actionType": "roll_melee_attack_hit_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 10,
+          "actionType": "roll_melee_attack_armour_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 11,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 12,
+          "actionType": "fight",
+          "sideKey": "player1"
+        }
+      ],
+      "batches": [
+        {
+          "batchId": "numeric",
+          "targetId": "enemy",
+          "template": null,
+          "hitDice": 2,
+          "surgeDice": 1,
+          "surgeResult": 2,
+          "casualties": [],
+          "postDamageMarker": 1
+        },
+        {
+          "batchId": "firebat-model-2::enemy",
+          "targetId": "enemy",
+          "template": "main",
+          "hitDice": 2,
+          "surgeDice": 0,
+          "surgeResult": 2,
+          "casualties": [
+            "enemy-model-2"
+          ],
+          "postDamageMarker": 0
+        },
+        {
+          "batchId": "firebat-model-2::ally",
+          "targetId": "ally",
+          "template": "spillover",
+          "hitDice": 4,
+          "surgeDice": 0,
+          "surgeResult": 0,
+          "casualties": [
+            "ally-model-1"
+          ],
+          "postDamageMarker": 0
+        }
+      ]
+    }
+  ],
+  "geometryMillimetres": [
+    190,
+    60
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

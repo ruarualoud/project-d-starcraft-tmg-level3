@@ -1,0 +1,100 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-respawn-cocoon-web-ALo3pt",
+  "results": [
+    {
+      "kind": "fire-wall-set-cocoon-wall",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-cocoon-wall-fire-wall-respawn-otXLfg",
+      "sourceStateHash": "e537a10baf24324d553ca2c523f35ba0a554a6ccbd24c7de462f66e8a681e53d",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "card:cocoon/spawn-larva-any@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "39e921273ba6cb596d69cd1c6ec5099f57153b98876e32f9654a1f6636ee71d0"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "a2ea070f82ff5a1c0e66e0afe1686a77d11a18fea2600327e166df5a0ffb1c52"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "44c036621be5b15ac342d7837f4cc45f3bfe620eecd7e95cf2a8cd4c6fa0ed4f"
+        },
+        {
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "58ee33bfa107666d47b64b51e7d1d8b0b5fc76ab7e529d666bfde13f96b7b3b4"
+        }
+      ],
+      "signedActions": 4,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-set-cocoon-wall",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "placementPlan"
+          ],
+          "modelCount": 7,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "card:cocoon/spawn-larva-any@1",
+      "paidWith": "source_card",
+      "paymentCount": 1,
+      "damageBeforePlacement": true,
+      "respawnSet": true,
+      "originalContactModelId": "enemy-model-1",
+      "restoredModelId": "enemy-model-5",
+      "unitDestroyedBeforeRespawn": false
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-set-cocoon-wall",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "placementPlan"
+      ],
+      "modelCount": 7,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 4,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

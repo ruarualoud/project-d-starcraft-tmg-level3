@@ -38,10 +38,11 @@ function casualtyTier(modelId, edges, targetPieceId) {
   return contacts.some((edge) => Number(edge.horizontalBaseGapMilliInches) === 0) ? 3 : 2;
 }
 
-export function legalNextEngagedCasualties(graph, targetPieceId, remainingModelIds) {
+export function legalNextEngagedCasualties(graph, targetPieceId, remainingModelIds, alreadyAllocatedModelIds = []) {
   const edges = targetEdges(graph, targetPieceId, remainingModelIds);
   const currentEnemyUnitIds = enemyUnitIds(edges, targetPieceId);
-  const rows = remainingModelIds.map((modelId) => {
+  const blocked = new Set(alreadyAllocatedModelIds);
+  const rows = remainingModelIds.filter(modelId => !blocked.has(modelId)).map((modelId) => {
     const afterIds = remainingModelIds.filter((id) => id !== modelId);
     const afterEnemyUnitIds = enemyUnitIds(
       targetEdges(graph, targetPieceId, afterIds),
@@ -79,8 +80,9 @@ export function inspectOfficialMultiModelCasualtySelectionV1({
   }
   const graph = {modelEdges: contract.relevantModelEdges};
   let remaining = [...contract.candidateModelIds];
+  const alreadyAllocated = contract.alreadyAllocatedModelIds ?? [];
   const next = () => contract.orderedRemovalRequired
-    ? legalNextEngagedCasualties(graph, targetPieceId, remaining)
+    ? legalNextEngagedCasualties(graph, targetPieceId, [...remaining, ...alreadyAllocated], alreadyAllocated)
     : [...remaining];
   const reject = (code, index, allowedValues) => freezeDeep({
     valid:false, code, invalidIndex:index, legalNextModelIds:allowedValues,

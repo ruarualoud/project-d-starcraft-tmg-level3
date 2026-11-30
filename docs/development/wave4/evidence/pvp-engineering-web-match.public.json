@@ -1,0 +1,106 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_match_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/pvp-data-candidate-v1/web-lobby-v2",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "roomId": "product-wave4-pvp-95be54b4-65f3-467a-9a40-df07e3c5804b",
+      "checkpointRevision": 21,
+      "openingStateHash": "e9477b112fb304222d974bb27db6b336b7477765869b6ce0880e50513260f8bb",
+      "revision": 97,
+      "stateHash": "a7ba8b0b41bc4b12ff6f0b3a0cc9f01dd81ad1d4c528fc3272b159a7ee9b0f48",
+      "round": 5,
+      "phase": "cleanup",
+      "scores": {
+        "player1": 1,
+        "player2": 0
+      },
+      "terminal": true,
+      "signedActions": 76,
+      "actualAttacks": [
+        {
+          "revision": 31,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Particle Disruptors",
+          "targetPieceId": "player2-unit-1",
+          "casualtyCount": 1
+        },
+        {
+          "revision": 33,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 56,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Particle Disruptors",
+          "targetPieceId": "player2-unit-1",
+          "casualtyCount": 3
+        }
+      ],
+      "fullMatchAdmission": false,
+      "finalRound": 5,
+      "winnerSideKey": "player1",
+      "terminalReason": "mission_scheduled_round_limit",
+      "recoveredBothSeats": true
+    },
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-82af2c66-0d60-43e2-a29f-f17b6a25d1ea",
+      "checkpointRevision": 21,
+      "openingStateHash": "7f6b5262ebc3de776e2dc3082c58fe8def87e0863a922a1afb5c3039c146cadc",
+      "revision": 97,
+      "stateHash": "6dd5fbf65dafb81c6543764ea4b489cba95c25960b3954008e2470a5f5195aa0",
+      "round": 5,
+      "phase": "cleanup",
+      "scores": {
+        "player1": 0,
+        "player2": 2
+      },
+      "terminal": true,
+      "signedActions": 76,
+      "actualAttacks": [
+        {
+          "revision": 32,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Infested C-14 Rifle",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 55,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Infested C-14 Rifle",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 73,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Infested C-14 Rifle",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 1
+        }
+      ],
+      "fullMatchAdmission": false,
+      "finalRound": 5,
+      "winnerSideKey": "player2",
+      "terminalReason": "mission_scheduled_round_limit",
+      "recoveredBothSeats": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

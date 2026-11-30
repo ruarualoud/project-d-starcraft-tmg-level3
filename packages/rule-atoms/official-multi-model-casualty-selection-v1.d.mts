@@ -2,6 +2,7 @@ export type OfficialCasualtySelectionContractV1 = {
   candidateModelIds: string[];
   casualtyCount: number;
   orderedRemovalRequired: boolean;
+  alreadyAllocatedModelIds?: string[];
   relevantModelEdges: {
     leftUnitId: string;
     rightUnitId: string;

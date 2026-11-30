@@ -1,0 +1,1051 @@
+{
+  "schema": "starcraft_tmg_wave4_terran_charge_v1",
+  "status": "passed_scoped",
+  "results": [
+    {
+      "id": "use",
+      "kind": "use",
+      "roomId": "wave4-terran-charge-use",
+      "directoryRef": "build/wave4-web/terran-charge/native-wj4HIb/use",
+      "definitionId": "card:barracks__reactor_/terran-charge-any@1",
+      "signedActions": 34,
+      "stateHash": "e3927525286e947501cc6f06530816b09cfee952365cc6e30f6f11263e897c36",
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "resolve_mission_start_of_round",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 2,
+          "actionType": "choose_first_actor",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 3,
+          "actionType": "pass",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 4,
+          "actionType": "pass",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 5,
+          "actionType": "choose_first_actor",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 6,
+          "actionType": "charge",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 7,
+          "actionType": "resolve_charge",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 8,
+          "actionType": "resolve_reaction_family_ability",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 9,
+          "actionType": "pass_reaction_family_window",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 10,
+          "actionType": "roll_melee_attack_hit_pool",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 11,
+          "actionType": "roll_melee_attack_armour_pool",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 12,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 13,
+          "actionType": "finish_activation",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 14,
+          "actionType": "pass",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 15,
+          "actionType": "pass",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 16,
+          "actionType": "choose_first_actor",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "revision": 17,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "fight",
+          "definitionId": null
+        },
+        {
+          "revision": 18,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 19,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 20,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "fight",
+          "definitionId": null
+        },
+        {
+          "revision": 21,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "finish_activation",
+          "definitionId": null
+        },
+        {
+          "revision": 22,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "fight",
+          "definitionId": null
+        },
+        {
+          "revision": 23,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 24,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 25,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "finish_activation",
+          "definitionId": null
+        },
+        {
+          "revision": 26,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 27,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 28,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "determine_current_product_mission_marker_control",
+          "definitionId": null
+        },
+        {
+          "revision": 29,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "score_mission",
+          "definitionId": null
+        },
+        {
+          "revision": 30,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "check_mission_end_game",
+          "definitionId": null
+        },
+        {
+          "revision": 31,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_end_of_round_effects",
+          "definitionId": null
+        },
+        {
+          "revision": 32,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_cleanup_refresh",
+          "definitionId": null
+        },
+        {
+          "revision": 33,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_next_round_initiative",
+          "definitionId": null
+        },
+        {
+          "revision": 34,
+          "round": 2,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null
+        }
+      ],
+      "impactProof": {
+        "dice": 6,
+        "eligibleModels": 6,
+        "hitThreshold": 4,
+        "sourceDefinitionId": "card:barracks__reactor_/terran-charge-any@1",
+        "chargeResolutionPlanHash": "ced0ae37cc2388f054c3c3f2ddc343a76c5a22bd114f4bb66363c7f019b954cc"
+      },
+      "ownImpactProof": null,
+      "used": true,
+      "armourUsed": false,
+      "fullNativeRound": true,
+      "coldReplay": true,
+      "idempotencyVerified": true,
+      "fullMatchAdmission": false
+    },
+    {
+      "id": "decline",
+      "kind": "decline",
+      "roomId": "wave4-terran-charge-decline",
+      "directoryRef": "build/wave4-web/terran-charge/native-wj4HIb/decline",
+      "definitionId": "card:barracks__reactor_/terran-charge-any@1",
+      "signedActions": 30,
+      "stateHash": "3e20bb74b5f162a3429460a957e0d1be12a9e8920bcdcae1ea9be76b2b8e4c03",
+      "trace": [
+        {
+          "revision": 1,
+          "round": 1,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null
+        },
+        {
+          "revision": 2,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "choose_first_actor",
+          "definitionId": null
+        },
+        {
+          "revision": 3,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 4,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 5,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_first_actor",
+          "definitionId": null
+        },
+        {
+          "revision": 6,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "charge",
+          "definitionId": null
+        },
+        {
+          "revision": 7,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_charge",
+          "definitionId": null
+        },
+        {
+          "revision": 8,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null
+        },
+        {
+          "revision": 9,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null
+        },
+        {
+          "revision": 10,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "finish_activation",
+          "definitionId": null
+        },
+        {
+          "revision": 11,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 12,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 13,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "choose_first_actor",
+          "definitionId": null
+        },
+        {
+          "revision": 14,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "fight",
+          "definitionId": null
+        },
+        {
+          "revision": 15,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 16,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 17,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "finish_activation",
+          "definitionId": null
+        },
+        {
+          "revision": 18,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "fight",
+          "definitionId": null
+        },
+        {
+          "revision": 19,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 20,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 21,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "finish_activation",
+          "definitionId": null
+        },
+        {
+          "revision": 22,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 23,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 24,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "determine_current_product_mission_marker_control",
+          "definitionId": null
+        },
+        {
+          "revision": 25,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "score_mission",
+          "definitionId": null
+        },
+        {
+          "revision": 26,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "check_mission_end_game",
+          "definitionId": null
+        },
+        {
+          "revision": 27,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_end_of_round_effects",
+          "definitionId": null
+        },
+        {
+          "revision": 28,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_cleanup_refresh",
+          "definitionId": null
+        },
+        {
+          "revision": 29,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_next_round_initiative",
+          "definitionId": null
+        },
+        {
+          "revision": 30,
+          "round": 2,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null
+        }
+      ],
+      "impactProof": null,
+      "ownImpactProof": null,
+      "used": false,
+      "armourUsed": false,
+      "fullNativeRound": true,
+      "coldReplay": true,
+      "idempotencyVerified": true,
+      "fullMatchAdmission": false
+    },
+    {
+      "id": "armour",
+      "kind": "armour",
+      "roomId": "wave4-terran-charge-armour",
+      "directoryRef": "build/wave4-web/terran-charge/native-wj4HIb/armour",
+      "definitionId": "card:barracks__reactor_/terran-charge-any@1",
+      "signedActions": 37,
+      "stateHash": "223006aba69ed8e088cdd284903ae6a967e472a8b9cd8f9fe09f6d8d4a23fe96",
+      "trace": [
+        {
+          "revision": 1,
+          "round": 1,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null
+        },
+        {
+          "revision": 2,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "choose_first_actor",
+          "definitionId": null
+        },
+        {
+          "revision": 3,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 4,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 5,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_first_actor",
+          "definitionId": null
+        },
+        {
+          "revision": 6,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "charge",
+          "definitionId": null
+        },
+        {
+          "revision": 7,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_charge",
+          "definitionId": null
+        },
+        {
+          "revision": 8,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "card:barracks__reactor_/terran-charge-any@1"
+        },
+        {
+          "revision": 9,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null
+        },
+        {
+          "revision": 10,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_impact",
+          "definitionId": null
+        },
+        {
+          "revision": 11,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null
+        },
+        {
+          "revision": 12,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "card:engineering_bay/infantry-armor-any@2"
+        },
+        {
+          "revision": 13,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 14,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_melee_tough_armour",
+          "definitionId": null
+        },
+        {
+          "revision": 15,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 16,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_impact",
+          "definitionId": null
+        },
+        {
+          "revision": 17,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "finish_activation",
+          "definitionId": null
+        },
+        {
+          "revision": 18,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 19,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 20,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "choose_first_actor",
+          "definitionId": null
+        },
+        {
+          "revision": 21,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "fight",
+          "definitionId": null
+        },
+        {
+          "revision": 22,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 23,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 24,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "finish_activation",
+          "definitionId": null
+        },
+        {
+          "revision": 25,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "fight",
+          "definitionId": null
+        },
+        {
+          "revision": 26,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 27,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 28,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "finish_activation",
+          "definitionId": null
+        },
+        {
+          "revision": 29,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 30,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 31,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "determine_current_product_mission_marker_control",
+          "definitionId": null
+        },
+        {
+          "revision": 32,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "score_mission",
+          "definitionId": null
+        },
+        {
+          "revision": 33,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "check_mission_end_game",
+          "definitionId": null
+        },
+        {
+          "revision": 34,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_end_of_round_effects",
+          "definitionId": null
+        },
+        {
+          "revision": 35,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_cleanup_refresh",
+          "definitionId": null
+        },
+        {
+          "revision": 36,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_next_round_initiative",
+          "definitionId": null
+        },
+        {
+          "revision": 37,
+          "round": 2,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null
+        }
+      ],
+      "impactProof": {
+        "dice": 6,
+        "eligibleModels": 6,
+        "hitThreshold": 4,
+        "sourceDefinitionId": "card:barracks__reactor_/terran-charge-any@1",
+        "chargeResolutionPlanHash": "25ee4b0009008586c7b4d3226dc011cf757f4acd4d382a0c90bcc51d67f3b05f"
+      },
+      "ownImpactProof": null,
+      "used": true,
+      "armourUsed": true,
+      "fullNativeRound": true,
+      "coldReplay": true,
+      "idempotencyVerified": true,
+      "fullMatchAdmission": false
+    },
+    {
+      "id": "nova",
+      "kind": "nova",
+      "roomId": "wave4-terran-charge-nova",
+      "directoryRef": "build/wave4-web/terran-charge/native-wj4HIb/nova",
+      "definitionId": "card:barracks__reactor_/terran-charge-any@1",
+      "signedActions": 38,
+      "stateHash": "cce1caf0e2bf073357103a13f7719490578ea71e18fb598042ec4f3a88ec3ab4",
+      "trace": [
+        {
+          "revision": 1,
+          "round": 1,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null
+        },
+        {
+          "revision": 2,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "choose_first_actor",
+          "definitionId": null
+        },
+        {
+          "revision": 3,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 4,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 5,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_first_actor",
+          "definitionId": null
+        },
+        {
+          "revision": 6,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "charge",
+          "definitionId": null
+        },
+        {
+          "revision": 7,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_charge",
+          "definitionId": null
+        },
+        {
+          "revision": 8,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "card:barracks__reactor_/terran-charge-any@1"
+        },
+        {
+          "revision": 9,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null
+        },
+        {
+          "revision": 10,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_impact",
+          "definitionId": null
+        },
+        {
+          "revision": 11,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 12,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 13,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_impact",
+          "definitionId": null
+        },
+        {
+          "revision": 14,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_impact",
+          "definitionId": null
+        },
+        {
+          "revision": 15,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 16,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 17,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "finish_activation",
+          "definitionId": null
+        },
+        {
+          "revision": 18,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 19,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 20,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "choose_first_actor",
+          "definitionId": null
+        },
+        {
+          "revision": 21,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "fight",
+          "definitionId": null
+        },
+        {
+          "revision": 22,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 23,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 24,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "fight",
+          "definitionId": null
+        },
+        {
+          "revision": 25,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "finish_activation",
+          "definitionId": null
+        },
+        {
+          "revision": 26,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "fight",
+          "definitionId": null
+        },
+        {
+          "revision": 27,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 28,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null
+        },
+        {
+          "revision": 29,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "finish_activation",
+          "definitionId": null
+        },
+        {
+          "revision": 30,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 31,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null
+        },
+        {
+          "revision": 32,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "determine_current_product_mission_marker_control",
+          "definitionId": null
+        },
+        {
+          "revision": 33,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "score_mission",
+          "definitionId": null
+        },
+        {
+          "revision": 34,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "check_mission_end_game",
+          "definitionId": null
+        },
+        {
+          "revision": 35,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_end_of_round_effects",
+          "definitionId": null
+        },
+        {
+          "revision": 36,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_cleanup_refresh",
+          "definitionId": null
+        },
+        {
+          "revision": 37,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_next_round_initiative",
+          "definitionId": null
+        },
+        {
+          "revision": 38,
+          "round": 2,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null
+        }
+      ],
+      "impactProof": {
+        "dice": 1,
+        "eligibleModels": 1,
+        "hitThreshold": 4,
+        "sourceDefinitionId": "card:barracks__reactor_/terran-charge-any@1",
+        "chargeResolutionPlanHash": "86725c446d02f90615527285208737a09218cf9838a9bfe7a74edd29658fc9ea"
+      },
+      "ownImpactProof": {
+        "dice": 4,
+        "eligibleModels": 1,
+        "hitThreshold": 4
+      },
+      "used": true,
+      "armourUsed": false,
+      "fullNativeRound": true,
+      "coldReplay": true,
+      "idempotencyVerified": true,
+      "fullMatchAdmission": false
+    }
+  ],
+  "newCompleteAtoms": 0,
+  "implementedCumulativeAtoms": 7,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

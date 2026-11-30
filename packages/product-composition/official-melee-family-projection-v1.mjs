@@ -1,3 +1,5 @@
+import { HIGHLORD } from '../source-data/official-alarak-source-v1.mjs';
+import { highlordLostSupply } from './official-alarak-payment-v1.mjs';
 export const OFFICIAL_MELEE_FAMILY_PROJECTION_VERSION = "1.0.0";
 
 const LEGACY_EXACT_IMPACT = Object.freeze({
@@ -50,18 +52,18 @@ export function projectOfficialMeleeFamilyModifiersV1(bundle, state, request = {
     definitionId: impactRoute.definitionId,
     sourceFeatureHash: impactRoute.sourceFeatureHash,
   } : legacyImpact;
+  const highlordBonus = highlordLostSupply(state, piece) >= 2;
   const applicable = [...weaponRoutes,
     ...(impactRoute ? [impactRoute] : []), ...(bonusRoute ? [bonusRoute] : [])];
   return Object.freeze({
     schema: "starcraft_tmg_official_melee_family_projection_v1",
     semanticVersion: OFFICIAL_MELEE_FAMILY_PROJECTION_VERSION,
     pieceId: piece.id,
-    applicableDefinitionIds: [...new Set(applicable.map((entry) => (
-      entry.definitionId)).filter(Boolean))].sort(),
+    applicableDefinitionIds: [...new Set([...applicable.map(entry => entry.definitionId).filter(Boolean), ...(highlordBonus ? [HIGHLORD] : [])])].sort(),
     weaponDefinitionIds: weaponRoutes.map((entry) => entry.definitionId).sort(),
     devastatingCharge: impact ? Object.freeze({ ...impact }) : null,
     additionalImpactDicePerEligibleModel: Number(
-      bonusRoute?.additionalImpactDicePerEligibleModel || 0),
+      bonusRoute?.additionalImpactDicePerEligibleModel || 0) + (highlordBonus ? 3 : 0),
     sourceRefreshPerformed: false,
     rulesTruth: "official_current_product_melee_family_consumer_projection",
     trainingTruth: false,

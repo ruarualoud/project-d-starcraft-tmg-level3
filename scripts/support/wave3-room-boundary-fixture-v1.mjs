@@ -14,7 +14,7 @@ import { evaluateOfficialHypotheticalCoherencySnapshotV1 }
 import { atomicWrite } from '../lib/development-context.mjs';
 import { productBoundaryError } from '../lib/product-boundary-check.mjs';
 
-export function declareWave3EngineeringCoherencyV1(state, { planIdPrefix } = {}) {
+export function declareWave3EngineeringCoherencyV1(state, { planIdPrefix, coherencyRangeForPiece } = {}) {
   if (!planIdPrefix) throw Error('ENGINEERING_COHERENCY_PLAN_PREFIX_REQUIRED');
   for (const piece of state.pieces.filter(row => row.isOnField && !row.isDestroyed)) {
     const models = piece.models.filter(model => model.isOnField !== false && !model.isDestroyed);
@@ -22,8 +22,10 @@ export function declareWave3EngineeringCoherencyV1(state, { planIdPrefix } = {})
       xMilliInches: Math.round(model.xInches * 1000), yMilliInches: Math.round(model.yInches * 1000), rotationDegrees: model.baseRotationDegrees ?? 0 }));
     let result;
     try {
+      const range = coherencyRangeForPiece?.(piece);
       result = evaluateOfficialHypotheticalCoherencySnapshotV1({ state, actor: piece,
         dataBundle: state.officialModelBaseGeometryDataBundle,
+        ...(range === undefined ? {} : { coherencyRangeMilliInches:range }),
         plan: { planId: planIdPrefix + piece.id, leadingModelId: models[0]?.id, placements } });
     } catch (cause) {
       throw productBoundaryError('Declared scene geometry rejected for ' + piece.id, {
@@ -156,14 +158,14 @@ export function openWave3EngineeringRoomV1({ directory, filename, rulesRuntime, 
   }
   return {
     room, store, engine, restoreDependencies,
-    async create(roomId, authority) {
+    async create(roomId, authority, { matchId } = {}) {
       const file = path.join(directory, roomId + '.seats.private.json');
       if (await store.loadRoom(roomId)) {
         await restoreDependencies(roomId, authority);
         if (memoryCredentials) return memoryCredentials.get(roomId);
         return JSON.parse(await fs.readFile(file, 'utf8'));
       }
-      const result = await room.createRoom({ roomId, initialStateAuthority: authority,
+      const result = await room.createRoom({ roomId, ...(matchId ? { matchId } : {}), initialStateAuthority: authority,
         serverSeatPlan: authority.serverSeatPlan });
       assert.equal(result.ok, true, JSON.stringify(result));
       const credentials = Object.fromEntries(Object.values(result.credentials).map(value => [value.seatKey, value]));
@@ -216,7 +218,7 @@ export function openWave3EngineeringRoomV1({ directory, filename, rulesRuntime, 
 // Share the actual Room/Host handoff across numeric weapon proofs. Each caller
 // supplies its semantic choices and checks the weapon-specific rule results.
 export async function commitWave3RangedBatchV1({ directory, native, runtime, roomId, credentials,
-  attackerSideKey, attackerPieceId, targetPieceId, weaponName, operationKey, selectPoolParameters, attackMode }) {
+  attackerSideKey, attackerPieceId, targetPieceId, weaponName, operationKey, selectPoolParameters, selectCasualtyParameters, attackMode }) {
   async function checkpoint(name, value) {
     await atomicWrite(path.join(directory, name), JSON.stringify(value, null, 2) + '\n');
   }
@@ -265,13 +267,17 @@ export async function commitWave3RangedBatchV1({ directory, native, runtime, roo
       return { before, after, event, query, committed };
     }
     const domain = runtime.enumerate(state).parameterDomains.find(row =>
-      row.parameterSchema.required.includes('casualtySelectionHash'));
+      row.parameterSchema.required.includes('casualtySelectionHash')||row.parameterSchema.required.includes('casualtyModelIds'));
     assert.ok(domain, 'native casualty choice missing');
+    if(domain.parameterSchema.required.includes('casualtyModelIds'))
+      assert.equal(typeof selectCasualtyParameters,'function','caller must choose explicit casualty model IDs');
     await checkpoint(operationKey + '-casualty-checkpoint.json', { envelope: after.envelope });
     const selected = await native.commit({ roomId, credential: credentials[state.activeSideKey],
       operationKey: operationKey + '-casualty-' + after.stateRevision,
       select: row => row.domainId === domain.domainId,
-      parameters: row => ({ casualtySelectionHash: row.parameterSchema.casualtySelectionHash.enum[0] }) });
+      parameters: row => row.parameterSchema.required.includes('casualtySelectionHash')
+        ? ({ casualtySelectionHash: row.parameterSchema.casualtySelectionHash.enum[0] })
+        : selectCasualtyParameters(row, state) });
     assert.equal(selected.preview.core.chanceTicket, null);
   }
   assert.fail('finite casualty continuation did not settle');

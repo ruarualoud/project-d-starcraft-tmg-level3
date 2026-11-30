@@ -1,0 +1,54 @@
+{
+  "schema": "starcraft_tmg_wave4_shared_token_round_end_v1",
+  "status": "passed_scoped",
+  "abilityScope": "scoped_native_abilities_v28",
+  "roomId": "wave4-token-round-end-EOwV3l",
+  "directoryRef": "build/wave4-web/token-round-end-EOwV3l",
+  "scale": "Skirmish",
+  "budgetBySide": {
+    "player1": {
+      "mineralBudget": 500,
+      "mineralSpent": 500
+    },
+    "player2": {
+      "mineralBudget": 500,
+      "mineralSpent": 500
+    }
+  },
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v3",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "sourceBundleHash": "7e45bde8800f8526ca5cb7b319d2d8bf209949ba3f1f4591f93108bfc230549b",
+  "choices": [
+    {
+      "sideKey": "player2",
+      "pieceId": "watchers",
+      "definitionId": "unit:nerazim_watchers__adept_/psionic-transfer-movement-phase@1",
+      "tokenId": "psionic-shade-e8319bd750b2aacd891de0c0",
+      "tokenKind": "shade",
+      "baseDiameterMm": 40,
+      "choice": "place",
+      "paidRevision": 5,
+      "placementRevision": 25,
+      "resourceCost": 1
+    }
+  ],
+  "signedActions": 27,
+  "stateHash": "d7d2c78bc6c79baf90757682d81338f492767c60fd0c27d18d1f5f633c3fc5ca",
+  "fireWall": {
+    "tokenId": "fire-wall:1:firebat",
+    "firstRevision": 20,
+    "hits": 5,
+    "totalDamage": 5,
+    "casualties": 2,
+    "resolution": "replanned",
+    "endpointModelIds": [
+      "watchers-model-1"
+    ],
+    "timing": "outside_activation"
+  },
+  "coldReplayVerified": true,
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

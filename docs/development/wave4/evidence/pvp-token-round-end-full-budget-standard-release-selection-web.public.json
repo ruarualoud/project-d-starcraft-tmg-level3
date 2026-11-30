@@ -1,0 +1,66 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_release_selection_web_v1",
+  "status": "passed_engineering_release_selection",
+  "directoryRef": "build/wave4-web/token-round-end-v26-standard-aPP9c5",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v3",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "mapBinding": {
+    "missionRecordKey": "faction_cards:mission_hold_position",
+    "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+    "seedId": "standard-d6-1"
+  },
+  "chosenAbilityScope": "scoped_native_abilities_v26",
+  "restartedDefaultScope": "scoped_native_abilities_v19",
+  "roomId": "product-wave4-pvp-87a55f15-0161-4d0f-8acb-2e2392f30c52",
+  "stateHash": "3f925b2d602b06e84ca793ca8ec7d8cf5d1fff078a3a47baffd3f607f622ff2f",
+  "sameScopeAfterServerRestart": true,
+  "roomColdRecoveryBothSeats": true,
+  "rosterExportImportRoundTrip": true,
+  "mismatchedSetupImportRejected": true,
+  "legacyTextImportVerified": true,
+  "tokenRoundEndBindings": {
+    "definitionIds": [
+      "unit:adept/psionic-transfer-movement-phase@1",
+      "unit:ravager/deep-tunnel-movement-phase@1"
+    ],
+    "policyHash": "3e92788648126139587be8b4798a1c02fb043ba9e41904b6ca252096135ea3e2",
+    "shadeMillimetres": 40,
+    "ravagerBurrowMillimetres": 32,
+    "confirmationHash": "53009583ef641af333b2e856abb5edc7d0606ccdd61152570a501ceda846c62e"
+  },
+  "guestFirstBuilderOpenAfterDefaultChange": true,
+  "frozenBuilderRequiresSeat": true,
+  "cocoonBindings": {
+    "definitionIds": [
+      "card:cocoon/ravager-morph-any@1",
+      "card:cocoon/spawn-larva-any@1",
+      "card:stukov_s_forces/hostile-incubation-any@1",
+      "unit:reaver/microfactory-movement-phase@1",
+      "unit:reaver/scarab-movement-phase@1",
+      "unit:reaver/solarite-scarab-movement-phase@1",
+      "unit:reaver/phasing-scarab-movement-phase@1",
+      "unit:corpser__roach_/roachling-infestation-movement-phase@1"
+    ],
+    "lifecycleVersion": "2.29.0",
+    "mineralSpentBySide": {
+      "player1": 2000,
+      "player2": 2000
+    },
+    "retainedCocoonOptionsAcrossDefaultChange": true,
+    "guestFirstBuilderOpenAfterDefaultChange": true,
+    "frozenBuilderRequiresSeat": true,
+    "roachling": {
+      "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+      "corpserRecordKey": "army_units:corpser__roach_",
+      "generatedRecordKey": "army_units:roachling",
+      "fireWallFormationSetBound": true,
+      "cocoonPurchased": true,
+      "missionSupplyRecordKey": "faction_cards:mission_hold_position",
+      "missionSupplyProfileHash": "b4db599ad3a44e141dfdcf63a836ab6669f9a526817126d9452f8951050424e7"
+    }
+  },
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

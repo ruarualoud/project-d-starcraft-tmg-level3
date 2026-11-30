@@ -1,0 +1,12 @@
+{
+  "roomId": "wave4-flamer-target-swarm",
+  "stateHash": "425d9478492abfda6056f53314893a1b41820973991e867012a5cf8b182fbdc1",
+  "signedActions": [
+    "firebat_flamer_attack",
+    "resolve_blast_template_batch",
+    "resolve_blast_template_batch"
+  ],
+  "primaryBatches": 2,
+  "darkSwarmInRange": true,
+  "instantSuppressedEnemyReaction": true
+}

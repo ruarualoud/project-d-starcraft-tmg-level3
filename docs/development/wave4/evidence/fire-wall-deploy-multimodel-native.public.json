@@ -1,0 +1,92 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_deploy_disengage_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+  "results": [
+    {
+      "id": "deploy-multimodel",
+      "actionType": "deploy",
+      "roomId": "wave4-fire-wall-deploy-multimodel-fire-wall-deploy-disengage-OUxSdh",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-deploy-disengage-OUxSdh/deploy-multimodel",
+      "boundaryRevision": 5,
+      "signedActions": 9,
+      "actualDamage": 2,
+      "reservesRetainedDuringDamage": true,
+      "leadingPathCrossing": true,
+      "nonTriggerPreviewVerified": true,
+      "movementResumed": true,
+      "destroyedBeforeDeployment": false,
+      "replan": {
+        "waitingRevision": 8,
+        "oldLeaderId": "enemy-model-1",
+        "newLeaderId": "enemy-model-2",
+        "survivedModelIds": [
+          "enemy-model-2",
+          "enemy-model-3",
+          "enemy-model-4",
+          "enemy-model-5",
+          "enemy-model-6"
+        ],
+        "intendedPlacements": {
+          "leadingModelId": "enemy-model-2",
+          "entrySegmentId": "blue-entry-2",
+          "entryAlongEdgeMilliInches": 20000,
+          "path": [
+            {
+              "xMilliInches": 2300,
+              "yMilliInches": 20000,
+              "elevation": "ground",
+              "supportTerrainIds": []
+            }
+          ],
+          "placements": [
+            {
+              "modelId": "enemy-model-3",
+              "xMilliInches": 890,
+              "yMilliInches": 20000,
+              "elevation": "ground",
+              "supportTerrainIds": [],
+              "rotationDegrees": 0
+            },
+            {
+              "modelId": "enemy-model-4",
+              "xMilliInches": 2300,
+              "yMilliInches": 21410,
+              "elevation": "ground",
+              "supportTerrainIds": [],
+              "rotationDegrees": 0
+            },
+            {
+              "modelId": "enemy-model-5",
+              "xMilliInches": 890,
+              "yMilliInches": 21410,
+              "elevation": "ground",
+              "supportTerrainIds": [],
+              "rotationDegrees": 0
+            },
+            {
+              "modelId": "enemy-model-6",
+              "xMilliInches": 2300,
+              "yMilliInches": 18590,
+              "elevation": "ground",
+              "supportTerrainIds": [],
+              "rotationDegrees": 0
+            }
+          ]
+        }
+      },
+      "casualtyModelIds": [
+        "enemy-model-1"
+      ],
+      "reserveSupplyBefore": 1,
+      "onTableSupplyAfterDeployment": 1,
+      "disengageRestrictionApplied": false,
+      "coldReplay": true,
+      "stateHash": "abffbc179c9ee1581c703a823f695d5145ded95d4634767a16bcde0b227d1f32"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

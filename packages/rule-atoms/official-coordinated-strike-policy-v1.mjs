@@ -33,7 +33,7 @@ const liveModels = piece => (piece.models || []).filter(model =>
 
 export function hasOfficialCoordinatedStrikeSourceV1(state) {
   return state.officialCharacteristicStatusFamilySourceBundle?.routes
-    .some(route => route.definitionId === policy.definitionId
+    .some(route => [policy.definitionId, 'unit:infested_siege_tank/coordinated-strike-movement-phase@1'].includes(route.definitionId)
       && route.effectKind === policy.effectKind) === true;
 }
 
@@ -48,12 +48,12 @@ export function hasOfficialCoordinatedStrikeCurrentConsumerV1(state) {
   if (!bundle) throw Error('COORDINATED_STRIKE_MODE_DATA_REQUIRED');
   verifyOfficialStatusStayInPlayDataBundleV1(bundle);
   const source = state.officialCharacteristicStatusFamilySourceBundle;
-  const carrier = bundle.siegeModeCarrierRegistry.entries.find(row => row.recordKey === 'army_units:siege_tank');
+  const carriers = bundle.siegeModeCarrierRegistry.entries;
   if (bundle.schema !== 'starcraft_tmg_official_siege_mode_data_bundle_v2'
     || bundle.sourceSnapshotHash !== source.sourceSnapshotHash
-    || bundle.normalizedDatasetHash !== source.normalizedDatasetHash || !carrier
-    || state.pieces.filter(piece => piece.officialUnitRecordKey === carrier.recordKey)
-      .some(piece => piece.sourceRecordHash !== carrier.sourceRecordHash || piece.officialPayloadHash !== carrier.payloadHash)) {
+    || bundle.normalizedDatasetHash !== source.normalizedDatasetHash
+    || carriers.some(carrier => state.pieces.some(piece => piece.officialUnitRecordKey === carrier.recordKey
+      && (piece.sourceRecordHash !== carrier.sourceRecordHash || piece.officialPayloadHash !== carrier.payloadHash)))) {
     throw Error('COORDINATED_STRIKE_MODE_DATA_BINDING_INVALID');
   }
   return true;
@@ -61,13 +61,14 @@ export function hasOfficialCoordinatedStrikeCurrentConsumerV1(state) {
 
 function verifiedEffects(state) {
   hasOfficialCoordinatedStrikeCurrentConsumerV1(state);
-  const route = state.officialCharacteristicStatusFamilySourceBundle?.routes
-    .find(row => row.definitionId === policy.definitionId && row.effectKind === policy.effectKind);
+  const routes = state.officialCharacteristicStatusFamilySourceBundle?.routes || [];
   const results = [];
   for (const target of state.pieces || []) {
     const values = (target.officialAbilityEffects || []).filter(row => row.effectKind === policy.effectKind);
     if (values.length > 1) throw Error('COORDINATED_STRIKE_DUPLICATE_TARGET_OWNER');
     for (const value of values) {
+      const route = routes.find(row => row.definitionId === value.sourceDefinitionId && row.effectKind === policy.effectKind
+        && row.recordKey === state.pieces.find(piece => piece.id === value.sourcePieceId)?.officialUnitRecordKey);
       const { effectHash, ...body } = value;
       if (!route || hash(body) !== effectHash || value.sourceDefinitionId !== route.definitionId
         || value.sourceFeatureHash !== route.sourceFeatureHash || value.targetPieceId !== target.id

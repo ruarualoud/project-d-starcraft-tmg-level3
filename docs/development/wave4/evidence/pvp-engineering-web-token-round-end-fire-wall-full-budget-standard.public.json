@@ -1,0 +1,98 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "directoryRef": "build/wave4-web/token-wall-v28-standard-Y5MkJr",
+  "abilityScope": "scoped_native_abilities_v28",
+  "results": [
+    {
+      "scale": "Standard",
+      "mineralBudget": 2000,
+      "roomId": "product-wave4-pvp-9cfb5921-9c4e-4ec7-a6bc-e145d09b4eb3",
+      "deployments": [
+        {
+          "side": "player1",
+          "recordKey": "army_units:firebat",
+          "modelCount": 4,
+          "viewportWidth": 1500
+        },
+        {
+          "side": "player2",
+          "recordKey": "army_units:corpser__roach_",
+          "modelCount": 3,
+          "viewportWidth": 390
+        }
+      ],
+      "actions": [
+        "resolve_mission_start_of_round",
+        "choose_first_actor",
+        "deploy",
+        "finish_activation",
+        "deploy",
+        "resolve_unit_lifecycle_ability"
+      ],
+      "signedActions": 6,
+      "stateHash": "e763354025571ca49f02b5584770641603ec7cb12d8fcc2bbbef5cb3ee4e2d92",
+      "nativePreviewReadOnly": true,
+      "twoWebSeatsVerified": true,
+      "resumedSignedOpening": true,
+      "firebatFlamerRuntimeBound": true,
+      "firebatUpgradeVerified": false,
+      "siegeTemplateRuntimeBound": true,
+      "detonationRuntimeBound": true,
+      "addedTacticsBindings": [
+        "card:barracks__reactor_/go-go-go-any@1",
+        "card:hive/creep-spread-any@1",
+        "card:hive/brutal-instinct-any@1",
+        "card:barracks__reactor_/terran-charge-any@1"
+      ],
+      "creepDisplacementSourceHash": "9b781657aa27192ff081e345b473db2e477ec46a916be73edf19247debcc1b25",
+      "fireWallRuntimeBound": true,
+      "roachlingSummon": {
+        "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+        "revision": 6,
+        "viewportWidth": 390,
+        "parentPieceId": "player2-unit-4",
+        "createdPieceId": "summoned:1:roachling",
+        "modelIds": [
+          "summoned:1:roachling-model-1",
+          "summoned:1:roachling-model-2",
+          "summoned:1:roachling-model-3"
+        ],
+        "childSupply": 0,
+        "paidBiomass": 2,
+        "summonResolutionHash": "f35863ea2fedc541d06944b5df94f37515653219b1014b99d4459b4eea86ca09",
+        "nativeForm": {
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "placementPlan",
+            "parentContactModelId"
+          ],
+          "modelCount": 3
+        }
+      },
+      "budgetBySide": {
+        "player1": {
+          "mineralSpent": 2000,
+          "mineralUnspent": 0,
+          "vespeneSpent": 180
+        },
+        "player2": {
+          "mineralSpent": 2000,
+          "mineralUnspent": 0,
+          "vespeneSpent": 190
+        }
+      },
+      "mapReentryVerified": true,
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_morph_v1",
+  "status": "passed_scoped",
+  "definitionId": "card:cocoon/ravager-morph-any@1",
+  "results": [
+    {
+      "id": "wall",
+      "roomId": "wave4-fire-wall-morph-wall-fire-wall-morph-Veow78",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-morph-Veow78/wall",
+      "childId": "morphed:player2:1:ravager:1",
+      "morphRevision": 5,
+      "signedActions": 7,
+      "damage": 4,
+      "damageBeforePlacementAndSourceRemoval": true,
+      "sourceModelId": "enemy-model-1",
+      "survivingSourceModels": 2,
+      "noEnemyCreditForSourceRemoval": true,
+      "coldReplay": true,
+      "stateHash": "f28512b62f0fa2d487c8df576b3d15187d27e5ae868ce2a5f6eebddc22f5313e"
+    },
+    {
+      "id": "clear",
+      "roomId": "wave4-fire-wall-morph-clear-fire-wall-morph-Veow78",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-morph-Veow78/clear",
+      "childId": "morphed:player2:1:ravager:1",
+      "morphRevision": 5,
+      "signedActions": 5,
+      "damage": 0,
+      "damageBeforePlacementAndSourceRemoval": false,
+      "sourceModelId": "enemy-model-1",
+      "survivingSourceModels": 2,
+      "noEnemyCreditForSourceRemoval": true,
+      "coldReplay": true,
+      "stateHash": "4a5f1abaaf71135b45ccfea923023db0d19bf5afed23d13fb520cff2b4cfa4a0"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

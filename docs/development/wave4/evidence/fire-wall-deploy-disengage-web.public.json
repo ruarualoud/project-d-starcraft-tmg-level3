@@ -1,0 +1,98 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-deploy-disengage-web-yV1vGn",
+  "results": [
+    {
+      "kind": "fire-wall-deploy",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-deploy-survivor-fire-wall-deploy-disengage-i7ghqT",
+      "sourceStateHash": "61ccf08cdf29f4e2f2a8b8707e6d728b456534276feb1d68e078778a9e525397",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "deploy",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "32be528e1930c9c44009cfbf231056b1d2ad7ebf6488eef59cde7a9ba4462a99"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "bf0febe772d6b663020255642f11299f8cf10de9e5cd5380768bb4faaa4ca005"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "3dae8f43f85fc11414935dd3cd785b986543e795ff73a69deb50cdb62a66781f"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "motionActionType": "deploy",
+      "nativeMotionFormVerified": true,
+      "movementResumedAfterDamage": true,
+      "disengageRestrictionApplied": false
+    },
+    {
+      "kind": "fire-wall-disengage",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-disengage-fire-wall-deploy-disengage-i7ghqT",
+      "sourceStateHash": "b293b97546ab331fe10f71b76740e2627b3011bc2a07a08876e9712870f16bb6",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "disengage",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "e420f65d021a3bbcb86fbdda43a92b7c71a2ecee8ede38e62fdc50764e1df7e8"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "30c79758dee480d88176901c715d542dd95b4ca33cef8997096327c7d1da06cb"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "b13a055ea82e6c954c99fb7c5d3a646844bf35c59755941253f0c4a74170d130"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "motionActionType": "disengage",
+      "nativeMotionFormVerified": true,
+      "movementResumedAfterDamage": true,
+      "disengageRestrictionApplied": true
+    }
+  ],
+  "signedActions": 6,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

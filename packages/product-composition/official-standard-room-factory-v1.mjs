@@ -1,4 +1,5 @@
 import { assertOfficialReleaseSourceV2 } from '../source-data/official-release-context-v2.mjs';
+import { bindOfficialFactionUnitConversionV1 } from '../rule-atoms/official-faction-unit-conversion-v1.mjs';
 import { requireOfficialReleaseRoomAbilityRuntimeV2 } from './official-release-room-ability-admission-v2.mjs';
 import { inspectOfficialReleaseRoomRosterCoverageV2, prepareOfficialReleaseRoomNativeActionsV2,
   officialReleaseRosterIncrementOptionsV2 } from './official-release-room-native-actions-v2.mjs';
@@ -404,6 +405,7 @@ export function buildOfficialRoomArmyAuditV1(bundle, sideKey, recipe,
   if (!faction) fail("STANDARD_ROOM_FACTION_UNKNOWN", recipe.factionRecordKey);
   validateOfficialFactionRequiredTacticalCardGroupsV1({
     dataset: configuration.dataset,
+    foreignArmyPolicy: factionBundle.foreignArmyPolicy,
     factionRecordKey: recipe.factionRecordKey,
     selectedTacticalCardRecordKeys: recipe.tacticalCardRecordKeys,
   });
@@ -547,7 +549,7 @@ export function createOfficialRoomPieceFromRosterUnitV1(dataset,
     rows.push(entry);
     equipmentByModel.set(entry.modelId, rows);
   }
-  return {
+  const piece = {
     id: unit.unitInstanceId, unitInstanceId: unit.unitInstanceId,
     name: unit.unitName, unitName: unit.unitName, unitId: unit.unitId,
     sideKey, officialUnitRecordKey: unit.recordKey,
@@ -601,6 +603,10 @@ export function createOfficialRoomPieceFromRosterUnitV1(dataset,
     })),
     trainingTruth: false,
   };
+  const factionBundle = registryContext.bundle.unitCompositionUpgradeDataBundle
+    .armyResourceBudgetDataBundle.factionArmyEligibilityDataBundle;
+  return bindOfficialFactionUnitConversionV1(piece, factionBundle.foreignArmyPolicy,
+    registryContext.result.rostersByPlayer[sideKey].factionCard.recordKey);
 }
 
 function applyReserveMutation(state, resolution) {
@@ -647,7 +653,17 @@ export function inspectOfficialStandardReleaseOpeningCoverageV2(input = {}) {
   }));
 }
 
-function buildOfficialStandardRoom(input, prepareReleaseOpening) {
+export function prepareOfficialStandardEngineeringOpeningV1(input = {}) {
+  const context = input.releaseContext;
+  if (context?.manifest?.status !== 'candidate' || context.allowEngineeringEstimatedGeometry !== true
+    || context.resources?.armyBuilder?.catalogueSelection?.scope !== 'explicit_record_subset') {
+    fail('STANDARD_ROOM_ENGINEERING_CANDIDATE_REQUIRED');
+  }
+  return buildOfficialStandardRoom(input, opening => opening.state, true);
+}
+
+function buildOfficialStandardRoom(input, prepareReleaseOpening, engineeringOpening = false) {
+  if (!engineeringOpening && input.releaseContext?.allowEngineeringEstimatedGeometry === true) fail('STANDARD_ROOM_ESTIMATED_GEOMETRY_FORBIDDEN');
   if (input.prepareFirstRound !== undefined && typeof input.prepareFirstRound !== "boolean") {
     fail("STANDARD_ROOM_FIRST_ROUND_PREPARATION_INVALID");
   }
@@ -906,9 +922,11 @@ function buildOfficialStandardRoom(input, prepareReleaseOpening) {
   verifyOfficialBattlefieldMapManifestV1(battlefieldMapManifest, terrainPlan);
   const terrainLedger = terrainArtifacts.terrainHeightTierLedger;
   const markerPlacement = terrainArtifacts.missionMarkerPlacement;
+  const engineeringRecords = engineeringOpening ? new Set(compositionBundle.catalogueSelection.selectedRecordKeys) : null;
   const currentProductUnitRecordKeys = dataset.recordIndex.filter((entry) => (
     entry.recordType === "unit"
       && entry.authorityDisposition === "official_current_product_candidate"
+      && (!engineeringRecords || engineeringRecords.has(entry.recordKey))
   )).map((entry) => entry.recordKey).sort((left, right) => left.localeCompare(right));
   const currentProductGameplayBundle = createOfficialMatchGameplayDataBundleV2({
     snapshot, dataset, missionDeploymentDraftDataBundle: draftBundle,

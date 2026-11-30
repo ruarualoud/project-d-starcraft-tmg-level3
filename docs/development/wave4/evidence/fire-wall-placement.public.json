@@ -1,0 +1,37 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_placement_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+  "officialProductDimensionsMillimetres": [
+    100,
+    40
+  ],
+  "contourAuthority": "engineering_ellipse_from_product_photo",
+  "geometryNegativeCases": 3,
+  "wrongSeatNoChoice": true,
+  "noFreePayment": true,
+  "sameRoundReuseRejected": true,
+  "triggeredDamageAndMovementSuccessorsVerified": false,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "results": [
+    {
+      "roomId": "wave4-fire-wall-purchased-fire-wall-placement-mMHRGG",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-placement-mMHRGG/purchased",
+      "purchased": true,
+      "signedActions": 3,
+      "actualPaidPlacement": true,
+      "coldReplay": true,
+      "stateHash": "be86b1ab85dd5c42b40fafd12782fcc41f6869e3bbe8f558ceb632f55ebb67ed"
+    },
+    {
+      "roomId": "wave4-fire-wall-unpurchased-fire-wall-placement-mMHRGG",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-placement-mMHRGG/unpurchased",
+      "purchased": false,
+      "signedActions": 2,
+      "actualPaidPlacement": false,
+      "coldReplay": true,
+      "stateHash": "c413e04db373184982bb3ed00020be56575f094009a283c98197d11250c00a2e"
+    }
+  ]
+}

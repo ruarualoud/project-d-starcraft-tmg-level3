@@ -1,0 +1,84 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/reaver/slayer-placement-rectangular-web-rBRKhB",
+  "results": [
+    {
+      "kind": "slayer-place-warp-prism-rectangular-blockers",
+      "definitionId": "card:warp_prism/phase-any@1",
+      "sourceRoomId": "wave4-slayer-multi-warp-prism-rectangular-blockers",
+      "sourceStateHash": "0d84e22bdcb2c012204bb45eb9c66a58a1d9df899acf44a6a996121077aca6bf",
+      "sourcePrefixReceipts": 0,
+      "trace": [
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "card:warp_prism/phase-any@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "0e8ea3f09e18edf888983daa67d8d6a64c7967d5584ab41c100cdcd6fbe96632"
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "slayer-place-warp-prism-rectangular-blockers",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "leadingModelId",
+            "placements"
+          ],
+          "modelCount": 2,
+          "nativeIntentOnly": true
+        }
+      ],
+      "modelsPlaced": 2,
+      "bloodshardTargetMarked": true,
+      "settledElevation": [
+        {
+          "modelId": "slayer-model-1",
+          "elevation": "ground",
+          "supportTerrainIds": []
+        },
+        {
+          "modelId": "slayer-model-2",
+          "elevation": "ground",
+          "supportTerrainIds": []
+        }
+      ]
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "slayer-place-warp-prism-rectangular-blockers",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "leadingModelId",
+        "placements"
+      ],
+      "modelCount": 2,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 1,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

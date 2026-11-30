@@ -1,0 +1,94 @@
+{
+  "schema": "starcraft_tmg_wave4_reaver_siege_triangulation_cold_v1",
+  "status": "passed_read_only",
+  "results": [
+    {
+      "id": "scarab",
+      "roomId": "wave4-reaver-siege-scarab",
+      "originalSignedActions": 25,
+      "stateHash": "ce7eedbede56347ed04bd1ba1cd5615577f42cf4cb496cdaaa33378a3443532d",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    },
+    {
+      "id": "solarite-scarab",
+      "roomId": "wave4-reaver-siege-solarite-scarab",
+      "originalSignedActions": 26,
+      "stateHash": "0c9de85dd6b06a069b53cc87696df4e94a672fa994d5032ac55e4ce5d7724a13",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    },
+    {
+      "id": "phasing-scarab",
+      "roomId": "wave4-reaver-siege-phasing-scarab",
+      "originalSignedActions": 25,
+      "stateHash": "e77b49380cc84c2f84dbfeb1cf0aa6fef50aacea573b2f756452b731b8f1dbc0",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    },
+    {
+      "id": "siege-scarab",
+      "roomId": "product-wave4-web-siege-scarab",
+      "originalSignedActions": 1,
+      "stateHash": "f4dd8e7f68e81cf0831f612e069b1557a4e4b91c3e0668411f13be138fe063e1",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": true,
+      "newActions": 0
+    },
+    {
+      "id": "siege-solarite-scarab",
+      "roomId": "product-wave4-web-siege-solarite-scarab",
+      "originalSignedActions": 1,
+      "stateHash": "8243a03ba00d9ca4463bebefcbb013dc0ff2b5da34887e5ba015bbb41a2d770a",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": true,
+      "newActions": 0
+    },
+    {
+      "id": "legacy-reaver-large",
+      "roomId": "wave4-reaver-foundation",
+      "originalSignedActions": 19,
+      "stateHash": "7ac9943d9195da3553b61b70bac9b2db9bebd5ba12c425fa122e092623299b90",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    },
+    {
+      "id": "legacy-terran-impact",
+      "roomId": "wave4-terran-charge-use",
+      "originalSignedActions": 34,
+      "stateHash": "e3927525286e947501cc6f06530816b09cfee952365cc6e30f6f11263e897c36",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    }
+  ],
+  "capacityBoundaries": [],
+  "generatedOnlyScarabProfiles": [
+    "army_units:phasing_scarab",
+    "army_units:scarab",
+    "army_units:solarite_scarab"
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "newActions": 0,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

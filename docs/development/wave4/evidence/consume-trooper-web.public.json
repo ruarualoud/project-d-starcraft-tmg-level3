@@ -1,0 +1,151 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/stukov-units/consume-trooper-web-cBpGmB",
+  "results": [
+    {
+      "kind": "infested_trooper-plague-2-use-attempt1",
+      "definitionId": "unit:defiler/plague-assault-phase@1",
+      "sourceRoomId": "wave4-consume-infested_trooper-plague-2-use-attempt1",
+      "sourceStateHash": "f3562ff660ac091c588d798cc3348a5f1f91db493f8110c80cc430e59e415fe0",
+      "sourcePrefixReceipts": 5,
+      "originalRemovalVerified": true,
+      "originalSourceDeathVerified": false,
+      "trace": [
+        {
+          "actionType": "cast_plague",
+          "definitionId": "unit:defiler/plague-assault-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "183776389f9990461672ae2ada9441eaf78eab2625cb4c2290c01ab823a06491"
+        },
+        {
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "76c28f26b7e497a55015ac82270216e0e863899dd3eabc8ad96b005cbcdbc693"
+        },
+        {
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "cc20a7bd5ba848a3b2d0076f96e035024cb99cd9d9c0d6510fbbee9abefa9988"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 4,
+          "stateHash": "b6c8b133e3701a1ff6301ed2fd287953a52c72d5067379f99189343cdd26acc7"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 5,
+          "stateHash": "7ea547d47d9455d3eb3a1f8d4f6a1d96f077eb250705b0bef65dfa59a26c5b86"
+        },
+        {
+          "actionType": "resolve_paid_plague",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 6,
+          "stateHash": "672bb7973cccdb3e98e83cdc214c615c9dab795d4a12b560b4ed8f6fcf348a26"
+        },
+        {
+          "actionType": "finish_activation",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 7,
+          "stateHash": "d25a2974afea3a8f9f201e7bce2c5c2c66c480085c653b032222e719be20a2ae"
+        }
+      ],
+      "signedActions": 7,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "infested_trooper-plague-2-use-attempt1",
+          "actionType": "cast_plague",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "nativeCostAndCardConstants": true,
+          "modelChoiceFromNativeEnum": true
+        }
+      ],
+      "fullWeaponSequenceAndActivationVerified": true,
+      "readableCasualtyChecks": []
+    },
+    {
+      "kind": "infested_trooper-target",
+      "definitionId": "unit:defiler/dark-swarm-assault-phase@1",
+      "sourceRoomId": "wave4-consume-dark-infested_trooper-target",
+      "sourceStateHash": "eba5a37ad32b5d53d9c7c817013b4d9626702f49e07a957cf31523934ddcce73",
+      "sourcePrefixReceipts": 9,
+      "originalRemovalVerified": true,
+      "originalSourceDeathVerified": false,
+      "trace": [
+        {
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:defiler/dark-swarm-assault-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "36ad8b61e3ddd981c932f2a836918e2443cbb14d7db5cab474362e689a25121f",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "actionType": "finish_ranged_attack_sequence",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "5da1c24406b6a2095b4ba23672113836cac5383eaf8b5afa71be061915c8b93c",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "actionType": "finish_activation",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "b71c5769698f33688c7fd288db4158514d5e1afb95d13a1515446a65a019a74f",
+          "restoredFromSignedJournal": true
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [],
+      "fullWeaponSequenceAndActivationVerified": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "infested_trooper-plague-2-use-attempt1",
+      "actionType": "cast_plague",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "nativeCostAndCardConstants": true,
+      "modelChoiceFromNativeEnum": true
+    }
+  ],
+  "signedActions": 10,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

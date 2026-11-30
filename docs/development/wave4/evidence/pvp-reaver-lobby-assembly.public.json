@@ -1,0 +1,43 @@
+{
+  "schema": "starcraft_tmg_wave4_reaver_lobby_assembly_v1",
+  "status": "verified_signed_engineering_room_assembly",
+  "abilityScope": "scoped_native_abilities_v14",
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "results": [
+    {
+      "scale": "Skirmish",
+      "roomId": "product-wave4-pvp-19962b7a-45bc-4430-8933-b0e8d1365035",
+      "directoryRef": "build/wave4-web/reaver-pvp-n2ORFa/rooms/product-wave4-pvp-19962b7a-45bc-4430-8933-b0e8d1365035",
+      "activeDefinitionCount": 45,
+      "additionalDefinitions": [],
+      "verifiedSignedPrefix": 2,
+      "prefixStateHash": "c04c5769fca90c78ef449881e3d83b4498ce5645b59f6db0a3aa0c0a63f91fbd"
+    },
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-ec307b6c-4c37-4c10-9a90-c3cf6e5b5b88",
+      "directoryRef": "build/wave4-web/reaver-pvp-U5Oz9y/rooms/product-wave4-pvp-ec307b6c-4c37-4c10-9a90-c3cf6e5b5b88",
+      "activeDefinitionCount": 76,
+      "additionalDefinitions": [
+        "unit:scarab/nimble-any-phase@1",
+        "unit:solarite_scarab/nimble-any-phase@1",
+        "unit:phasing_scarab/nimble-any-phase@1",
+        "unit:reaver/microfactory-movement-phase@1",
+        "unit:reaver/shuttle-movement-phase@1",
+        "unit:reaver/siege-triangulation-assault-phase@1",
+        "unit:reaver/crawl-over-combat-phase@1"
+      ],
+      "verifiedSignedPrefix": 1,
+      "prefixStateHash": "21784468af1a51fa7ea074beda5d738cdfc01675ad604db189a7a6086b3c5110",
+      "reaverPaidUpgrades": [
+        "Solarite Scarab",
+        "Phasing Scarab",
+        "Shuttle"
+      ],
+      "lifecycleCompilerVersion": "2.27.0",
+      "beaconRoundEndBound": true
+    }
+  ]
+}

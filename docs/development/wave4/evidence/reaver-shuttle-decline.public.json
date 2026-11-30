@@ -1,0 +1,22 @@
+{
+  "schema": "starcraft_tmg_wave4_reaver_shuttle_v1",
+  "status": "passed_scoped",
+  "roomId": "wave4-reaver-shuttle-decline",
+  "directoryRef": "build/wave4-web/reaver/shuttle-decline-Diyd9k",
+  "definitionId": "unit:reaver/shuttle-movement-phase@1",
+  "signedActions": 20,
+  "stateHash": "0ca6622499a0530302ef8ae000cf2abadf0cedc29eb83cd76c43546dc79ddab7",
+  "fullNativeRounds": 1,
+  "readOnlyColdReplay": true,
+  "sourceOnlyArrival": true,
+  "otherReserveExcluded": true,
+  "missingSourceRejected": true,
+  "purchasedSourceUsedInReserves": true,
+  "sourceOncePerGameVerified": true,
+  "landing": null,
+  "declined": true,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

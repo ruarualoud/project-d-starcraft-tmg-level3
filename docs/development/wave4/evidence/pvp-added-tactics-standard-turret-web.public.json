@@ -1,0 +1,26 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_added_tactics_web_turret_checkpoint_v1",
+  "directoryRef": "build/wave4-web/tactics-v19-release-fDaU4r",
+  "roomId": "product-wave4-pvp-029a7df3-2f78-4d49-839b-9a5be1a222fd",
+  "radarRevision": 33,
+  "revision": 34,
+  "previousStateHash": "0543086799540ae0fae925e4e2cebfcba2c4ef03cb1657858ea1ead12c91fc3a",
+  "stateHash": "a48a11ed7ea63de23f682186950d12b50596b0557da15f20c157f2c3c7dc6d00",
+  "abilityScope": "scoped_native_abilities_v19",
+  "round": 2,
+  "sourceDefinitionId": "card:stukov_s_forces/hostile-incubation-any@1",
+  "sideKey": "player2",
+  "unitId": "special:2:infested_missile_turret:2",
+  "modelCoordinate": {
+    "xMilliInches": 8100,
+    "yMilliInches": 5400
+  },
+  "sourceCardExhausted": true,
+  "engineeringBaseWidthMillimetres": 80,
+  "spawnRoundDetectionAndOverwatchLocked": true,
+  "structureAllowed": true,
+  "scannerEvidenceRef": "docs/development/wave4/evidence/pvp-added-tactics-standard-scanner-web.public.json",
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

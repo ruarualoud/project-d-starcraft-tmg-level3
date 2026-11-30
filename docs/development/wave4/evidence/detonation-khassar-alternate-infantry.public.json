@@ -1,0 +1,1384 @@
+{
+  "schema": "starcraft_tmg_wave4_detonation_khassar_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/stukov-units/detonation-khassar-InbFgN",
+  "policyVersion": "1.4.0",
+  "rootRuntimeVersion": "3.235.0",
+  "oldPolicyCombinationRejected": true,
+  "results": [
+    {
+      "id": "marine-fight-recipient-dies",
+      "kind": "fight",
+      "use": true,
+      "unitKey": "infested_marine",
+      "attempt": 5,
+      "roomId": "wave4-detonation-khassar-marine-fight-recipient-dies-5",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-khassar-InbFgN/marine-fight-recipient-dies-5",
+      "signedActions": 10,
+      "stateHash": "e662ef951777f3bd2982a716de3db29de7aba9d59cc1bf9f0e4e5cea7a6b61c4",
+      "coverageSatisfied": true,
+      "recipientDestroyed": true,
+      "actorDestroyed": false,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "delegate_khassar_fight",
+          "definitionId": "card:templar_caste/khassar-de-templari-any@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "actionType": "fight",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 5,
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 6,
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_marine/detonation-any-phase@1",
+          "stackDepth": 1
+        },
+        {
+          "revision": 7,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 8,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 9,
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "stackDepth": 1
+        }
+      ],
+      "frames": [
+        {
+          "hostKind": "melee",
+          "activationContext": {
+            "activeSideKey": "player1",
+            "activationId": "1:combat:player1:recipient"
+          },
+          "rows": [
+            {
+              "targetPieceId": "defender",
+              "targetProfile": {
+                "recordKey": "army_units:infested_marine",
+                "sourceRecordHash": "12e5f075acc27dd49959dbb084697a60fc50da8ae27f7f1574f518d09e803d20",
+                "payloadHash": "0a5124e81cdcdc61bcc4a52bd31bef1645b3b9b9d62cd4fbb64747a2aba1db87",
+                "unitId": "infested_marine",
+                "unitName": "Infested Marine",
+                "faction": "Zerg",
+                "combatTags": [
+                  "biological",
+                  "ground",
+                  "infested",
+                  "light"
+                ],
+                "armourThreshold": 4,
+                "evadeThreshold": 6,
+                "hitPoints": 2,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": 1,
+                    "maximumModels": 3,
+                    "supply": 1
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 4,
+                    "maximumModels": 6,
+                    "supply": 2
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [
+                  {
+                    "weaponName": "Strike",
+                    "linkedTo": "-",
+                    "costSmall": 0,
+                    "costLarge": 0,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 1,
+                    "hitThreshold": 4,
+                    "damage": 1,
+                    "surge": null,
+                    "behaviorText": "",
+                    "sourceTextHash": "70daa49c72839e258072250089247bf5b0c1b5af201432420c3f02f5844443e2"
+                  },
+                  {
+                    "weaponName": "Wild Mutation",
+                    "linkedTo": "Infested C-14 Rifle",
+                    "costSmall": 1,
+                    "costLarge": 1,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 2,
+                    "hitThreshold": 3,
+                    "damage": 1,
+                    "surge": "Armoured (D3+1)",
+                    "behaviorText": "",
+                    "sourceTextHash": "5835866f890df4296e8971d909a65062bb9e55a5e03656a8d1a773331ee50fb7"
+                  }
+                ],
+                "weaponlessCombatProfileAllowed": false
+              },
+              "attackResolutionHash": "ad29936928b66b708dec1cfa0d3006b6ec203fe7683d5984d13f59fb992e1a30",
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "6b6c326a94d1d2aafcf21b4f9409fc43b169b3e507f4d4349e318e9f4f648ac9",
+                "selectionHash": "",
+                "targetPieceId": "defender",
+                "casualtyModelIds": [
+                  "defender-model-2",
+                  "defender-model-3",
+                  "defender-model-5",
+                  "defender-model-6",
+                  "defender-model-1"
+                ],
+                "remainingModelIds": [
+                  "defender-model-4"
+                ],
+                "remainingEngagedEnemyUnitIds": [
+                  "recipient"
+                ],
+                "postDamageMarker": 1,
+                "targetDestroyed": false,
+                "discardedOverflowDamage": 0,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "bc3592f9cc0cd9c2c12a8f50f48330ca382285d5c94f2600ae195eaefe42f62f"
+              },
+              "reservationHash": "7d26ef09910ee8cf2b802d2b50efaab84099871eb6b3e38aa5e11eec8c8b28b4"
+            }
+          ]
+        }
+      ],
+      "originalAttackAndCasualtyOrderPreserved": true,
+      "sourceCardExhaustedExactlyOnce": true,
+      "originalActorActivationCompleted": true,
+      "postActionNonLethalDamageSettled": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    },
+    {
+      "id": "trooper-shot-recipient-dies",
+      "kind": "shot",
+      "use": true,
+      "unitKey": "infested_trooper",
+      "attempt": 0,
+      "roomId": "wave4-detonation-khassar-trooper-shot-recipient-dies-0",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-khassar-InbFgN/trooper-shot-recipient-dies-0",
+      "signedActions": 8,
+      "stateHash": "b1f083faf5e1846472beec79beb0be865cc30bddf1e1a1b5464f0dca0b9e99e0",
+      "coverageSatisfied": true,
+      "recipientDestroyed": true,
+      "actorDestroyed": false,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "delegate_khassar_shot",
+          "definitionId": "card:templar_caste/khassar-de-templari-any@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 4,
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "stackDepth": 1
+        },
+        {
+          "revision": 5,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 6,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 7,
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "stackDepth": 1
+        }
+      ],
+      "frames": [
+        {
+          "hostKind": "ranged",
+          "activationContext": {
+            "activeSideKey": "player1",
+            "activationId": "1:assault:player1:recipient"
+          },
+          "rows": [
+            {
+              "targetPieceId": "defender",
+              "targetProfile": {
+                "recordKey": "army_units:infested_trooper",
+                "sourceRecordHash": "ace8c6852b08d71076a2933b5a5835d6805fc0830f60854f904d8a5ffe21631e",
+                "payloadHash": "454bde3489f4a9c9eff6521cf881d1a526ae33318dfdda7b252c1ca5be28821d",
+                "unitId": "infested_trooper",
+                "unitName": "Infested Trooper",
+                "faction": "Zerg",
+                "combatTags": [
+                  "biological",
+                  "ground",
+                  "infested",
+                  "light"
+                ],
+                "armourThreshold": 4,
+                "evadeThreshold": 6,
+                "hitPoints": 4,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": 1,
+                    "maximumModels": 1,
+                    "supply": 0
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 2,
+                    "maximumModels": 3,
+                    "supply": 1
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [
+                  {
+                    "weaponName": "Bayonet",
+                    "linkedTo": "-",
+                    "costSmall": 0,
+                    "costLarge": 0,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 2,
+                    "hitThreshold": 5,
+                    "damage": 1,
+                    "surge": null,
+                    "behaviorText": "",
+                    "sourceTextHash": "9b0f85969b11da20c6d837f23a06335f8572bfd798460de3083ed124cef9205a"
+                  }
+                ],
+                "weaponlessCombatProfileAllowed": false
+              },
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "1e6d0750c344289ff85a5853ce5e14333c8cfe701d6b9387145d61dc749ae8aa",
+                "selectionHash": "962f6ca8fd42caafbf366079a1c587fbe268c7f5bdf10290693aa56c44fa35fe",
+                "targetPieceId": "defender",
+                "casualtyModelIds": [
+                  "defender-model-1",
+                  "defender-model-2",
+                  "defender-model-3"
+                ],
+                "remainingModelIds": [],
+                "remainingEngagedEnemyUnitIds": [],
+                "postDamageMarker": 0,
+                "targetDestroyed": true,
+                "discardedOverflowDamage": 1,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "a46b8b1bb5a63a7f69716f32ea7453a64b10ccc9494a57dc30cd2d105b22db2a"
+              },
+              "attackResolutionHash": "7026fffe7b717568e126311ab6e772300401c678ac509e4e19fcff0d2006ec61",
+              "reservationHash": "91083d64e9f4ae3669c04190d7ea1afb225ac11580450811c165299ef30e4271"
+            }
+          ]
+        }
+      ],
+      "originalAttackAndCasualtyOrderPreserved": true,
+      "sourceCardExhaustedExactlyOnce": true,
+      "originalActorActivationCompleted": true,
+      "postActionNonLethalDamageSettled": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    },
+    {
+      "id": "trooper-charge-recipient-dies",
+      "kind": "charge",
+      "use": true,
+      "unitKey": "infested_trooper",
+      "attempt": 3,
+      "roomId": "wave4-detonation-khassar-trooper-charge-recipient-dies-3",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-khassar-InbFgN/trooper-charge-recipient-dies-3",
+      "signedActions": 11,
+      "stateHash": "44177b82e1573bce36f713116ca9415571fc57134a7a24c08c7c7e15377f7b5a",
+      "coverageSatisfied": true,
+      "recipientDestroyed": true,
+      "actorDestroyed": false,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "delegate_khassar_charge",
+          "definitionId": "card:templar_caste/khassar-de-templari-any@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "resolve_charge",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "resolve_impact",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 5,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 6,
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 7,
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "stackDepth": 1
+        },
+        {
+          "revision": 8,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 9,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 10,
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "stackDepth": 1
+        }
+      ],
+      "frames": [
+        {
+          "hostKind": "melee",
+          "activationContext": {
+            "activeSideKey": "player1",
+            "activationId": "1:assault:player1:recipient"
+          },
+          "rows": [
+            {
+              "targetPieceId": "defender",
+              "targetProfile": {
+                "recordKey": "army_units:infested_trooper",
+                "sourceRecordHash": "ace8c6852b08d71076a2933b5a5835d6805fc0830f60854f904d8a5ffe21631e",
+                "payloadHash": "454bde3489f4a9c9eff6521cf881d1a526ae33318dfdda7b252c1ca5be28821d",
+                "unitId": "infested_trooper",
+                "unitName": "Infested Trooper",
+                "faction": "Zerg",
+                "combatTags": [
+                  "biological",
+                  "ground",
+                  "infested",
+                  "light"
+                ],
+                "armourThreshold": 4,
+                "evadeThreshold": 6,
+                "hitPoints": 4,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": 1,
+                    "maximumModels": 1,
+                    "supply": 0
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 2,
+                    "maximumModels": 3,
+                    "supply": 1
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [
+                  {
+                    "weaponName": "Bayonet",
+                    "linkedTo": "-",
+                    "costSmall": 0,
+                    "costLarge": 0,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 2,
+                    "hitThreshold": 5,
+                    "damage": 1,
+                    "surge": null,
+                    "behaviorText": "",
+                    "sourceTextHash": "9b0f85969b11da20c6d837f23a06335f8572bfd798460de3083ed124cef9205a"
+                  }
+                ],
+                "weaponlessCombatProfileAllowed": false
+              },
+              "attackResolutionHash": "1259ee81a60702028b110fc8d6752e8927d0b9029f4882ca54c89eeb04d02fdc",
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "d618e9aaf8b17030071b892727665005beba9a8e96ca37e90b6d9e70583cb911",
+                "selectionHash": "8be27e46d462319bf2701e1b4e9fde23e27877809d5283e59e0a007bd0c30d8c",
+                "targetPieceId": "defender",
+                "casualtyModelIds": [
+                  "defender-model-2",
+                  "defender-model-3"
+                ],
+                "remainingModelIds": [
+                  "defender-model-1"
+                ],
+                "remainingEngagedEnemyUnitIds": [
+                  "recipient"
+                ],
+                "postDamageMarker": 1,
+                "targetDestroyed": false,
+                "discardedOverflowDamage": 0,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "d6c70fcb5c14378b1cac01b9e0071efb9312a60b13731470504116bb6af63687"
+              },
+              "reservationHash": "6fe4fac096d584f94637659dea6fc3d4fcd91a200d8cba2d9ca224c6a53ff658"
+            }
+          ]
+        }
+      ],
+      "originalAttackAndCasualtyOrderPreserved": true,
+      "sourceCardExhaustedExactlyOnce": true,
+      "originalActorActivationCompleted": true,
+      "postActionNonLethalDamageSettled": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    },
+    {
+      "id": "trooper-shot-actor-dies",
+      "kind": "shot",
+      "use": true,
+      "unitKey": "infested_trooper",
+      "woundedRecipient": false,
+      "woundedActor": true,
+      "attempt": 1,
+      "roomId": "wave4-detonation-khassar-trooper-shot-actor-dies-1",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-khassar-InbFgN/trooper-shot-actor-dies-1",
+      "signedActions": 9,
+      "stateHash": "bd25c7381a598edb74452e3c446b67a6fc4f08c32e38af9cbf89de2fc178e189",
+      "coverageSatisfied": true,
+      "recipientDestroyed": false,
+      "actorDestroyed": true,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "delegate_khassar_shot",
+          "definitionId": "card:templar_caste/khassar-de-templari-any@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 4,
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "stackDepth": 1
+        },
+        {
+          "revision": 5,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 6,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 7,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 8,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 9,
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "stackDepth": 1
+        }
+      ],
+      "frames": [
+        {
+          "hostKind": "ranged",
+          "activationContext": {
+            "activeSideKey": "player1",
+            "activationId": "1:assault:player1:recipient"
+          },
+          "rows": [
+            {
+              "targetPieceId": "defender",
+              "targetProfile": {
+                "recordKey": "army_units:infested_trooper",
+                "sourceRecordHash": "ace8c6852b08d71076a2933b5a5835d6805fc0830f60854f904d8a5ffe21631e",
+                "payloadHash": "454bde3489f4a9c9eff6521cf881d1a526ae33318dfdda7b252c1ca5be28821d",
+                "unitId": "infested_trooper",
+                "unitName": "Infested Trooper",
+                "faction": "Zerg",
+                "combatTags": [
+                  "biological",
+                  "ground",
+                  "infested",
+                  "light"
+                ],
+                "armourThreshold": 4,
+                "evadeThreshold": 6,
+                "hitPoints": 4,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": 1,
+                    "maximumModels": 1,
+                    "supply": 0
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 2,
+                    "maximumModels": 3,
+                    "supply": 1
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [
+                  {
+                    "weaponName": "Bayonet",
+                    "linkedTo": "-",
+                    "costSmall": 0,
+                    "costLarge": 0,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 2,
+                    "hitThreshold": 5,
+                    "damage": 1,
+                    "surge": null,
+                    "behaviorText": "",
+                    "sourceTextHash": "9b0f85969b11da20c6d837f23a06335f8572bfd798460de3083ed124cef9205a"
+                  }
+                ],
+                "weaponlessCombatProfileAllowed": false
+              },
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "2059ef77b8c2400b9958686af94708c5e0d973dc40dfecda12331a2566f7c736",
+                "selectionHash": "ddfc6002fbee97be1da128016688b4d3289d79399f267b71a59ec9d65da630a7",
+                "targetPieceId": "defender",
+                "casualtyModelIds": [
+                  "defender-model-1",
+                  "defender-model-2"
+                ],
+                "remainingModelIds": [
+                  "defender-model-3"
+                ],
+                "remainingEngagedEnemyUnitIds": [],
+                "postDamageMarker": 3,
+                "targetDestroyed": false,
+                "discardedOverflowDamage": 0,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "d98eaf192ecc3e49e3eda7cf2e538b2596654308465a3866415cba3e8cdf1e03"
+              },
+              "attackResolutionHash": "11aceb4a187c1006c489b9627b4b7b2ba0ae887ec18e53da84978bfe208d0754",
+              "reservationHash": "eea9ae7da84c2e0b23d52724df4874afb5b6515470b0e87d08ed714939c1cc8a"
+            }
+          ]
+        }
+      ],
+      "originalAttackAndCasualtyOrderPreserved": true,
+      "sourceCardExhaustedExactlyOnce": true,
+      "originalActorActivationCompleted": true,
+      "postActionNonLethalDamageSettled": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    }
+  ],
+  "controls": [
+    {
+      "id": "marine-fight-recipient-dies",
+      "kind": "fight",
+      "use": true,
+      "unitKey": "infested_marine",
+      "attempt": 0,
+      "roomId": "wave4-detonation-khassar-marine-fight-recipient-dies-0",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-khassar-InbFgN/marine-fight-recipient-dies-0",
+      "signedActions": 4,
+      "stateHash": "aa98cd0e62530cc5eccd04b92193d963da2f755cd241708267b893baea3801b2",
+      "coverageSatisfied": false,
+      "recipientDestroyed": false,
+      "actorDestroyed": false,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "delegate_khassar_fight",
+          "definitionId": "card:templar_caste/khassar-de-templari-any@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "frames": [],
+      "originalAttackAndCasualtyOrderPreserved": true,
+      "sourceCardExhaustedExactlyOnce": true,
+      "originalActorActivationCompleted": true,
+      "postActionNonLethalDamageSettled": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    },
+    {
+      "id": "marine-fight-recipient-dies",
+      "kind": "fight",
+      "use": true,
+      "unitKey": "infested_marine",
+      "attempt": 1,
+      "roomId": "wave4-detonation-khassar-marine-fight-recipient-dies-1",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-khassar-InbFgN/marine-fight-recipient-dies-1",
+      "signedActions": 4,
+      "stateHash": "4c10fbadc47614a0c06bcf71b9a7d4726774df72beb97af2c9550a8447dfc08e",
+      "coverageSatisfied": false,
+      "recipientDestroyed": false,
+      "actorDestroyed": false,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "delegate_khassar_fight",
+          "definitionId": "card:templar_caste/khassar-de-templari-any@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "frames": [],
+      "originalAttackAndCasualtyOrderPreserved": true,
+      "sourceCardExhaustedExactlyOnce": true,
+      "originalActorActivationCompleted": true,
+      "postActionNonLethalDamageSettled": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    },
+    {
+      "id": "marine-fight-recipient-dies",
+      "kind": "fight",
+      "use": true,
+      "unitKey": "infested_marine",
+      "attempt": 2,
+      "roomId": "wave4-detonation-khassar-marine-fight-recipient-dies-2",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-khassar-InbFgN/marine-fight-recipient-dies-2",
+      "signedActions": 4,
+      "stateHash": "0299ad9a903690fe07eff97ce16c0a091a3d6830d40a3f0ec0b11f8184164b23",
+      "coverageSatisfied": false,
+      "recipientDestroyed": false,
+      "actorDestroyed": false,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "delegate_khassar_fight",
+          "definitionId": "card:templar_caste/khassar-de-templari-any@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "frames": [],
+      "originalAttackAndCasualtyOrderPreserved": true,
+      "sourceCardExhaustedExactlyOnce": true,
+      "originalActorActivationCompleted": true,
+      "postActionNonLethalDamageSettled": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    },
+    {
+      "id": "marine-fight-recipient-dies",
+      "kind": "fight",
+      "use": true,
+      "unitKey": "infested_marine",
+      "attempt": 3,
+      "roomId": "wave4-detonation-khassar-marine-fight-recipient-dies-3",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-khassar-InbFgN/marine-fight-recipient-dies-3",
+      "signedActions": 4,
+      "stateHash": "a73a75159776a9cfbdd2cbaea98c41cf5f489e7e94705db49e003cedd4e818d0",
+      "coverageSatisfied": false,
+      "recipientDestroyed": false,
+      "actorDestroyed": false,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "delegate_khassar_fight",
+          "definitionId": "card:templar_caste/khassar-de-templari-any@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "frames": [],
+      "originalAttackAndCasualtyOrderPreserved": true,
+      "sourceCardExhaustedExactlyOnce": true,
+      "originalActorActivationCompleted": true,
+      "postActionNonLethalDamageSettled": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    },
+    {
+      "id": "marine-fight-recipient-dies",
+      "kind": "fight",
+      "use": true,
+      "unitKey": "infested_marine",
+      "attempt": 4,
+      "roomId": "wave4-detonation-khassar-marine-fight-recipient-dies-4",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-khassar-InbFgN/marine-fight-recipient-dies-4",
+      "signedActions": 4,
+      "stateHash": "2d5b36be79c29beda6e845519716f6be8f1157e327c91470bae123bc450663bb",
+      "coverageSatisfied": false,
+      "recipientDestroyed": false,
+      "actorDestroyed": false,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "delegate_khassar_fight",
+          "definitionId": "card:templar_caste/khassar-de-templari-any@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "frames": [],
+      "originalAttackAndCasualtyOrderPreserved": true,
+      "sourceCardExhaustedExactlyOnce": true,
+      "originalActorActivationCompleted": true,
+      "postActionNonLethalDamageSettled": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    },
+    {
+      "id": "trooper-charge-recipient-dies",
+      "kind": "charge",
+      "use": true,
+      "unitKey": "infested_trooper",
+      "attempt": 0,
+      "roomId": "wave4-detonation-khassar-trooper-charge-recipient-dies-0",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-khassar-InbFgN/trooper-charge-recipient-dies-0",
+      "signedActions": 6,
+      "stateHash": "c05ba4a92aa72080074286e98a4d37a45baace08d8459568c7a8a11bab3923d8",
+      "coverageSatisfied": false,
+      "recipientDestroyed": false,
+      "actorDestroyed": false,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "delegate_khassar_charge",
+          "definitionId": "card:templar_caste/khassar-de-templari-any@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "resolve_charge",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "resolve_impact",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 5,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "frames": [],
+      "originalAttackAndCasualtyOrderPreserved": true,
+      "sourceCardExhaustedExactlyOnce": true,
+      "originalActorActivationCompleted": true,
+      "postActionNonLethalDamageSettled": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    },
+    {
+      "id": "trooper-charge-recipient-dies",
+      "kind": "charge",
+      "use": true,
+      "unitKey": "infested_trooper",
+      "attempt": 1,
+      "roomId": "wave4-detonation-khassar-trooper-charge-recipient-dies-1",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-khassar-InbFgN/trooper-charge-recipient-dies-1",
+      "signedActions": 6,
+      "stateHash": "b8e6f72e034286e81687fad31824d5687a8a6a76e1f694fdabf7a85b1947f257",
+      "coverageSatisfied": false,
+      "recipientDestroyed": false,
+      "actorDestroyed": false,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "delegate_khassar_charge",
+          "definitionId": "card:templar_caste/khassar-de-templari-any@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "resolve_charge",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "resolve_impact",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 5,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "frames": [],
+      "originalAttackAndCasualtyOrderPreserved": true,
+      "sourceCardExhaustedExactlyOnce": true,
+      "originalActorActivationCompleted": true,
+      "postActionNonLethalDamageSettled": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    },
+    {
+      "id": "trooper-charge-recipient-dies",
+      "kind": "charge",
+      "use": true,
+      "unitKey": "infested_trooper",
+      "attempt": 2,
+      "roomId": "wave4-detonation-khassar-trooper-charge-recipient-dies-2",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-khassar-InbFgN/trooper-charge-recipient-dies-2",
+      "signedActions": 10,
+      "stateHash": "b7aa1058a33fb24c51f93c15d275bd7aebdc788d3622b57495175512c815a68d",
+      "coverageSatisfied": false,
+      "recipientDestroyed": false,
+      "actorDestroyed": false,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "delegate_khassar_charge",
+          "definitionId": "card:templar_caste/khassar-de-templari-any@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "resolve_charge",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "resolve_impact",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 5,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 6,
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 7,
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "stackDepth": 1
+        },
+        {
+          "revision": 8,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 9,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        }
+      ],
+      "frames": [
+        {
+          "hostKind": "melee",
+          "activationContext": {
+            "activeSideKey": "player1",
+            "activationId": "1:assault:player1:recipient"
+          },
+          "rows": [
+            {
+              "targetPieceId": "defender",
+              "targetProfile": {
+                "recordKey": "army_units:infested_trooper",
+                "sourceRecordHash": "ace8c6852b08d71076a2933b5a5835d6805fc0830f60854f904d8a5ffe21631e",
+                "payloadHash": "454bde3489f4a9c9eff6521cf881d1a526ae33318dfdda7b252c1ca5be28821d",
+                "unitId": "infested_trooper",
+                "unitName": "Infested Trooper",
+                "faction": "Zerg",
+                "combatTags": [
+                  "biological",
+                  "ground",
+                  "infested",
+                  "light"
+                ],
+                "armourThreshold": 4,
+                "evadeThreshold": 6,
+                "hitPoints": 4,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": 1,
+                    "maximumModels": 1,
+                    "supply": 0
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 2,
+                    "maximumModels": 3,
+                    "supply": 1
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [
+                  {
+                    "weaponName": "Bayonet",
+                    "linkedTo": "-",
+                    "costSmall": 0,
+                    "costLarge": 0,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 2,
+                    "hitThreshold": 5,
+                    "damage": 1,
+                    "surge": null,
+                    "behaviorText": "",
+                    "sourceTextHash": "9b0f85969b11da20c6d837f23a06335f8572bfd798460de3083ed124cef9205a"
+                  }
+                ],
+                "weaponlessCombatProfileAllowed": false
+              },
+              "attackResolutionHash": "49cb606163f8efec22743a7566b4bb9b3ff40b17ba5788d4ed3e9ef6a0114a05",
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "9cd6cf2fbefaed69f432ef5c1136ddf5f062a5f5a40e2414f6af87360d05b0fd",
+                "selectionHash": "8be27e46d462319bf2701e1b4e9fde23e27877809d5283e59e0a007bd0c30d8c",
+                "targetPieceId": "defender",
+                "casualtyModelIds": [
+                  "defender-model-2",
+                  "defender-model-3"
+                ],
+                "remainingModelIds": [
+                  "defender-model-1"
+                ],
+                "remainingEngagedEnemyUnitIds": [
+                  "recipient"
+                ],
+                "postDamageMarker": 1,
+                "targetDestroyed": false,
+                "discardedOverflowDamage": 0,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "5089aabd29b22c7eb3bbf6cec90ff4733394775be2a42fc9db790a246d61cdf3"
+              },
+              "reservationHash": "77beffa1ba025ca9c19d4932d9aca26d24375c884e19562a2a3ff49acd08a459"
+            }
+          ]
+        }
+      ],
+      "originalAttackAndCasualtyOrderPreserved": true,
+      "sourceCardExhaustedExactlyOnce": true,
+      "originalActorActivationCompleted": true,
+      "postActionNonLethalDamageSettled": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    },
+    {
+      "id": "trooper-shot-actor-dies",
+      "kind": "shot",
+      "use": true,
+      "unitKey": "infested_trooper",
+      "woundedRecipient": false,
+      "woundedActor": true,
+      "attempt": 0,
+      "roomId": "wave4-detonation-khassar-trooper-shot-actor-dies-0",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-khassar-InbFgN/trooper-shot-actor-dies-0",
+      "signedActions": 10,
+      "stateHash": "6704906390a966ee4d9c38cd0a859da42f671703a22b71d6d5bdb7eb4bad5eab",
+      "coverageSatisfied": false,
+      "recipientDestroyed": false,
+      "actorDestroyed": false,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "delegate_khassar_shot",
+          "definitionId": "card:templar_caste/khassar-de-templari-any@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 4,
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "stackDepth": 1
+        },
+        {
+          "revision": 5,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 6,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 7,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 8,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 9,
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "stackDepth": 1
+        }
+      ],
+      "frames": [
+        {
+          "hostKind": "ranged",
+          "activationContext": {
+            "activeSideKey": "player1",
+            "activationId": "1:assault:player1:recipient"
+          },
+          "rows": [
+            {
+              "targetPieceId": "defender",
+              "targetProfile": {
+                "recordKey": "army_units:infested_trooper",
+                "sourceRecordHash": "ace8c6852b08d71076a2933b5a5835d6805fc0830f60854f904d8a5ffe21631e",
+                "payloadHash": "454bde3489f4a9c9eff6521cf881d1a526ae33318dfdda7b252c1ca5be28821d",
+                "unitId": "infested_trooper",
+                "unitName": "Infested Trooper",
+                "faction": "Zerg",
+                "combatTags": [
+                  "biological",
+                  "ground",
+                  "infested",
+                  "light"
+                ],
+                "armourThreshold": 4,
+                "evadeThreshold": 6,
+                "hitPoints": 4,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": 1,
+                    "maximumModels": 1,
+                    "supply": 0
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 2,
+                    "maximumModels": 3,
+                    "supply": 1
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [
+                  {
+                    "weaponName": "Bayonet",
+                    "linkedTo": "-",
+                    "costSmall": 0,
+                    "costLarge": 0,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 2,
+                    "hitThreshold": 5,
+                    "damage": 1,
+                    "surge": null,
+                    "behaviorText": "",
+                    "sourceTextHash": "9b0f85969b11da20c6d837f23a06335f8572bfd798460de3083ed124cef9205a"
+                  }
+                ],
+                "weaponlessCombatProfileAllowed": false
+              },
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "2f326c688d53e50171015e5a2eb9a32477e2286e6c13e105896ac0658096e35f",
+                "selectionHash": "ddfc6002fbee97be1da128016688b4d3289d79399f267b71a59ec9d65da630a7",
+                "targetPieceId": "defender",
+                "casualtyModelIds": [
+                  "defender-model-1",
+                  "defender-model-2"
+                ],
+                "remainingModelIds": [
+                  "defender-model-3"
+                ],
+                "remainingEngagedEnemyUnitIds": [],
+                "postDamageMarker": 3,
+                "targetDestroyed": false,
+                "discardedOverflowDamage": 0,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "79ebad6aa40c72392f7a9f5cf274716ac3b3c2dc64c03ba4b29c177944013599"
+              },
+              "attackResolutionHash": "18d84550c8687b9c8e19c324b6f64bde095761e20b4a8ceaf2705b428b6b7602",
+              "reservationHash": "c136772913aa6d63316285892b5ff389b628aa06058193668bd4e827ba3eec2e"
+            }
+          ]
+        }
+      ],
+      "originalAttackAndCasualtyOrderPreserved": true,
+      "sourceCardExhaustedExactlyOnce": true,
+      "originalActorActivationCompleted": true,
+      "postActionNonLethalDamageSettled": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    }
+  ],
+  "newGameAtomsImplemented": 0,
+  "otherRemovalHostsPending": true,
+  "fullMatchAdmission": false,
+  "sourceHeldDefinitions": 39,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

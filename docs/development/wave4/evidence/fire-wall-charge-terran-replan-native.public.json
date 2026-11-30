@@ -1,0 +1,35 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_charge_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+  "results": [
+    {
+      "id": "terran-replan",
+      "roomId": "wave4-fire-wall-charge-terran-replan-fire-wall-charge-2nzJPe",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-charge-2nzJPe/terran-replan",
+      "boundaryRevision": 9,
+      "signedActions": 13,
+      "chargeRoll": 5,
+      "damage": 2,
+      "pathResumed": true,
+      "impactAvailable": false,
+      "impactSuppressed": true,
+      "terranChargeOffered": false,
+      "cancelledAfterLeaderCasualty": false,
+      "casualtyModelIds": [
+        "enemy-model-2"
+      ],
+      "survivorFormationVerified": true,
+      "replanRevision": 13,
+      "disconnectedFormationRejected": true,
+      "preservedDeclaredLeader": true,
+      "chargerDestroyed": false,
+      "coldReplay": true,
+      "stateHash": "038b6ce1627975ef34cbd406ca162f1ea091281e64fbb78501c130b47804412a"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

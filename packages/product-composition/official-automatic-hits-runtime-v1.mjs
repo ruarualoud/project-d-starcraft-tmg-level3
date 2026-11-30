@@ -1,6 +1,8 @@
+import {stageOfficialBeforeCasualtyContinuationV1} from './official-before-casualty-runtime-v1.mjs';
+import {hasOfficialExtendedBeforeCasualtyPolicyV1,hasOfficialTemplateBeforeCasualtyPolicyV1} from '../rule-atoms/official-before-casualty-batch-v1.mjs';
 import { planOfficialArmourThresholdV1, hasOfficialArmourThresholdPolicyV1 } from "../rule-atoms/official-armour-threshold-policy-v1.mjs";
 import { projectOfficialBattlefieldAssetFamilyModifiersV1 } from "./official-battlefield-asset-family-adapter-v1.mjs";
-import { recordOfficialArmourRollV1 } from "../rule-atoms/official-armour-roll-ordinal-v1.mjs";
+import { recordOfficialArmourRollV1,hasOfficialSourceOwnedArmourContextPolicyV1 } from "../rule-atoms/official-armour-roll-ordinal-v1.mjs";
 import { isDeepStrictEqual } from 'node:util';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { deriveOfficialEngagementGraphV2 } from '../rule-atoms/official-engagement-graph-v2.mjs';
@@ -9,7 +11,7 @@ import { recordOfficialSupplyLossesV1 } from '../rule-atoms/official-supply-loss
 import { resolveOfficialTotalDamagePoolReductionV1 } from '../rule-atoms/official-total-damage-reaction-kernel-v1.mjs';
 import { consumeOfficialReactionFamilyResolutionV1, readOfficialBeforeEvadeReactionModifierV1 }
   from './official-reaction-family-adapter-v1.mjs';
-import { projectOfficialCharacteristicStatusFamilyModifiersV1, resolveOfficialEffectiveCombatProfileV1 }
+import { hasOfficialPendingSummonEvadeV1, projectOfficialCharacteristicStatusFamilyModifiersV1, resolveOfficialEffectiveCombatProfileV1 }
   from './official-characteristic-status-family-adapter-v1.mjs';
 import { applyOfficialSelectedRosterResolvedDamageV1, createOfficialCurrentProductCasualtyDomainV1,
   resolveOfficialCurrentProductCasualtyDomainV1, createOfficialSelectedRosterCasualtyChoiceContextV1,
@@ -34,7 +36,8 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
   independentlyOwnedReactionTriggers = [], includeDamageReceivedReaction = false, includeEvadeEligibility = false,
   includeBeforeEvadeReaction = false, consumeDefenceBeforeFollowUp = false }) {
   if (consumeDefenceBeforeFollowUp && !includeBeforeEvadeReaction) fail('AUTOMATIC_HITS_EVADE_CONSUMER_REQUIRED');
-  const directSources = sourceBundle.routes.filter(route => route.effectKind === 'force_wall_lightning');
+  const directSources = sourceBundle.routes.filter(route => ['force_wall_lightning','infestation_damage_cleanup'].includes(route.effectKind));
+  const infestationDamage=directSources.some(route=>route.effectKind==='infestation_damage_cleanup');
   if (sourceAuthority && (sourceAuthority.schema !== 'starcraft_tmg_automatic_hits_source_authority_v1'
     || typeof sourceAuthority.owns !== 'function' || typeof sourceAuthority.validate !== 'function'
     || !sourceAuthority.sourceBundleHash)) fail('AUTOMATIC_HITS_EXTERNAL_SOURCE_INVALID');
@@ -63,7 +66,8 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
         pendingReactions:unsupportedReactions.map(({definitionId,triggerKind})=>({definitionId,triggerKind}))},
     });
   }
-  const runtimeVersion = includeBeforeEvadeReaction ? '3.8.0' : resolvedDirectDamage ? '3.7.0' : externalEvadeGrant ? '3.6.0' : directSources.length ? '3.5.0' : includeEvadeEligibility ? '3.4.0' : includeDamageReceivedReaction ? '3.3.0' : otherTriggers.length ? (sourceAuthority ? '3.2.0' : '2.1.0')
+  const beforeCasualty=hasOfficialExtendedBeforeCasualtyPolicyV1(state);
+  const runtimeVersion = hasOfficialSourceOwnedArmourContextPolicyV1(state)?'3.12.0':hasOfficialTemplateBeforeCasualtyPolicyV1(state) ? '3.11.0' : infestationDamage ? '3.10.0' : beforeCasualty ? '3.9.0' : includeBeforeEvadeReaction ? '3.8.0' : resolvedDirectDamage ? '3.7.0' : externalEvadeGrant ? '3.6.0' : directSources.length ? '3.5.0' : includeEvadeEligibility ? '3.4.0' : includeDamageReceivedReaction ? '3.3.0' : otherTriggers.length ? (sourceAuthority ? '3.2.0' : '2.1.0')
     : sourceAuthority?.reactionTiming === 'outside_activation' ? '3.1.0'
     : sourceAuthority ? '3.0.0' : includeArmourReactions ? '2.0.0' : '1.0.0';
   const descriptor = seal({ runtimeId, runtimeVersion, ruleAtomIds,
@@ -82,6 +86,7 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
       ...(sourceAuthority?.reactionTiming === 'outside_activation' ? { outsideActivationSource: true } : {}) } : {}),
     ...(externalEvadeGrant ? { sourceEvadeGrantHash: externalEvadeGrant.authorityHash,
       ...(sourceAuthority.reactionTiming === 'outside_activation' ? { outsideActivationSource: true } : {}) } : {}),
+    ...(beforeCasualty?{beforeCasualtyPolicyHash:hash(state.officialBeforeCasualtyBatchPolicy)}:{}),
     productionRoomEligible: false, trainingTruth: false }, 'runtimeHash');
   function pending(current) {
     const parent = current[parentKey];
@@ -91,15 +96,18 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
     const external = sourceAuthority?.owns(parent) === true;
     const ownDirect = directSources.includes(source);
     const direct = ownDirect || (external && resolvedDirectDamage && Boolean(parent.directDamage));
-    const declaredCoverage = ownDirect && history?.events.find(event => event.type === 'psi_lightning_declared')?.coverage;
+    const declaredCoverage = ownDirect && history?.events.find(event => event.type ===
+      (source.effectKind==='infestation_damage_cleanup'?'infestation_damage_declared':'psi_lightning_declared'))?.coverage;
     const targetIds = direct ? parent.directDamage?.targetUnitIds : parent.automaticHits?.targetUnitIds;
     const sourceValid = external ? sourceAuthority.validate(current, parent) === true
       : Boolean(source && history && source.sourceFeatureHash === parent.sourceFeatureHash && source.routeHash === parent.sourceRouteHash
         && (direct ? declaredCoverage && parent.directDamage?.damageAmount === source.damageAmount
           && parent.directDamage.coverageHash === hash(declaredCoverage)
           && isDeepStrictEqual(targetIds, declaredCoverage.map(row => row.unitId))
-          : source.effectKind === 'automatic_hits_engaged' && !parent.directDamage
-            && source.hits === parent.automaticHits?.hits && source.damagePerHit === parent.automaticHits?.damagePerHit));
+          : !parent.directDamage && (source.effectKind === 'automatic_hits_engaged'
+            && source.hits === parent.automaticHits?.hits && source.damagePerHit === parent.automaticHits?.damagePerHit
+            || source.effectKind === 'alarak_destruction_wave' && history.events.some(event => event.type==='automatic_hits_declared'
+              && event.sourceDefinitionId===source.definitionId && isDeepStrictEqual(event.automaticHits,parent.automaticHits)))));
     const inDamageWindow = includeDamageReceivedReaction && parent.stage === 'damage_reaction';
     const window = inDamageWindow ? current.pendingOfficialReactionWindow : null;
     const expectedSide = window ? window.prioritySideKeys[window.priorityIndex]
@@ -115,11 +123,27 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
     }
     return parent;
   }
+  function offBoardDamageOptions(current, parent, target) {
+    if (target.isOnField !== false || target.isDestroyed || sourceAuthority?.owns(parent) !== true) return {};
+    if (target.isInReserves === true && sourceAuthority.reserveTargetUnitIdFor?.(current, parent) === target.id) {
+      return { reservePendingDeployment: true };
+    }
+    if (target.isInReserves === false && target.deploymentStatus === 'special_ability_pending_placement'
+      && sourceAuthority.generatedTargetUnitIdFor?.(current, parent) === target.id) return { generatedPendingPlacement: true };
+    return {};
+  }
+  function targetModels(current, parent, target) {
+    const { reservePendingDeployment, generatedPendingPlacement } = offBoardDamageOptions(current, parent, target);
+    return reservePendingDeployment || generatedPendingPlacement
+      ? target.models.filter(model => model.isDestroyed !== true)
+      : liveModels(target);
+  }
   function targetContext(current, parent, targetUnitId) {
     const target = current.pieces.find(piece => piece.id === targetUnitId);
     const external = sourceAuthority?.owns(parent) === true;
-    if (!target || !liveModels(target).length || target.sideKey === parent.sideKey && !external) fail('AUTOMATIC_HITS_TARGET_INVALID');
-    const damageKind = target.sideKey === parent.sideKey ? 'friendly_special_ability' : 'enemy_special_ability';
+    if (!target || !targetModels(current, parent, target).length || target.sideKey === parent.sideKey && !external) fail('AUTOMATIC_HITS_TARGET_INVALID');
+    const damageSide = (external && sourceAuthority.damageSourceSideKeyFor?.(parent)) || parent.sideKey;
+    const damageKind = target.sideKey === damageSide ? 'friendly_special_ability' : 'enemy_special_ability';
     const profile = resolveOfficialEffectiveCombatProfileV1(current, target);
     const modifiers = projectOfficialCharacteristicStatusFamilyModifiersV1(sourceBundle, current, {
       pieceId: targetUnitId, context: { attackerPieceId: parent.pieceId, targetPieceId: targetUnitId,
@@ -130,7 +154,10 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
           damageKind, attackKind: 'automatic_hits' } }) : {};
     const sourceGrantsEvade = external && externalEvadeGrant
       && externalEvadeGrant.applies(current, parent, targetUnitId) === true;
-    const evadeEligible = (includeEvadeEligibility && profile.evadeThreshold !== null && modifiers.eligibleEvadeAgainstAllAttacks)
+    const generatedEvade = offBoardDamageOptions(current, parent, target).generatedPendingPlacement
+      && hasOfficialPendingSummonEvadeV1(sourceBundle, current, target);
+    const evadeEligible = (includeEvadeEligibility && profile.evadeThreshold !== null
+      && (modifiers.eligibleEvadeAgainstAllAttacks || generatedEvade))
       || (sourceGrantsEvade === true && Number.isSafeInteger(profile.evadeThreshold));
     return { targetUnitId, sideKey: target.sideKey,
       armourThreshold: planOfficialArmourThresholdV1(current, profile.armourThreshold, battlefield.armourModifier || 0),
@@ -151,6 +178,8 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
     const parent = pending(current);
     if (parent?.stage !== 'ready' || !isDeepStrictEqual(readyAction(current, parent), action)) fail('AUTOMATIC_HITS_ACTION_STALE');
     return { targets: parent.automaticHits.targetUnitIds.map(id => targetContext(current, parent, id)),
+      ...(sourceAuthority?.owns(parent)&&sourceAuthority.reactionContextFor
+        ?{reactionActivationContext:sourceAuthority.reactionContextFor(current,parent)}:{}),
       ...(reactionTiming(parent) ? { reactionTiming: reactionTiming(parent) } : {}),
       precision: 0, automaticHits: clone(parent.automaticHits), sourcePlanHash: parent.sourcePlanHash };
   }
@@ -242,7 +271,7 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
       ...createOfficialSelectedRosterCasualtyChoiceContextV1(current, target),
       factsHash: officialAttackChoiceFactsHashV1(current, parentKey, parent.sideKey) }, 'parentHash');
   }
-  function finishOrChoose(current, parent, action, options) {
+  function finishOrChoose(current, parent, action, options,resumedCasualties=null) {
     const missing = parent.rows.find(row => !parent.selections[row.targetUnitId]);
     if (missing) {
       nextCasualty(current, parent, missing);
@@ -250,14 +279,32 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
         : 'automatic_hits_pending_defender_casualty',
         targetId: missing.targetUnitId, casualtyDomainHash: missing.casualtyDomain.domainHash }], options);
     }
+    const casualties=parent.rows.map(row=>{const selected=parent.selections[row.targetUnitId];
+      return resolveOfficialCurrentProductCasualtyDomainV1(row.casualtyDomain,selected.selectionHash||'',selected.casualtyModelIds||null);});
+    if(beforeCasualty&&!resumedCasualties){
+      const interrupted=stageOfficialBeforeCasualtyContinuationV1({state:current,action,hostKind:'automatic_hits',
+        causePieceId:parent.pieceId,causeSideKey:parent.sourceSideKey??parent.sideKey,
+        activationContext:sourceAuthority?.owns(parent)?sourceAuthority.reactionContextFor?.(current,parent)
+          ||(hasOfficialTemplateBeforeCasualtyPolicyV1(current)&&reactionTiming(parent)==='outside_activation'
+            ?{activeSideKey:parent.sideKey,activationId:null}:undefined):undefined,
+        rows:parent.rows.map((row,index)=>({targetPieceId:row.targetUnitId,targetProfile:row.targetProfile,
+          attackResolutionHash:row.resolution.resolutionHash,casualty:casualties[index]})),hostData:{parent}});
+      if(interrupted)return interrupted;
+    }
     const before = clone(current);
     const events = [];
-    for (const row of parent.rows) {
+    for (const [index,row] of parent.rows.entries()) {
       const target = current.pieces.find(piece => piece.id === row.targetUnitId);
-      const selected = parent.selections[target.id];
-      const casualty = resolveOfficialCurrentProductCasualtyDomainV1(row.casualtyDomain,
-        selected.selectionHash || '', selected.casualtyModelIds || null);
-      applyOfficialSelectedRosterResolvedDamageV1(current, target, row.targetProfile, casualty);
+      const casualty = resumedCasualties?.[index]||casualties[index];
+      const placement = offBoardDamageOptions(current, parent, target);
+      const { reservePendingDeployment, generatedPendingPlacement } = placement;
+      applyOfficialSelectedRosterResolvedDamageV1(current, target, row.targetProfile, casualty, placement);
+      if (generatedPendingPlacement && casualty.targetDestroyed) target.deploymentStatus = 'destroyed';
+      if (reservePendingDeployment && casualty.targetDestroyed) {
+        target.deploymentStatus = 'destroyed';
+        const manifest = current.reserveManifestBySide?.[target.sideKey]?.find(row => row.pieceId === target.id);
+        if (manifest) manifest.deploymentStatus = 'destroyed';
+      }
       const sourceSideKey = parent.sourceSideKey ?? parent.sideKey;
       events.push({ type: parent.directDamage ? 'ability_direct_damage' : 'automatic_hits_damage',
         sideKey: sourceSideKey, pieceId: parent.pieceId,
@@ -285,6 +332,8 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
       const opened = openOfficialSelectedRosterDamageReceivedWindowV1(current, damageSource, {
         targetPieceId: row.targetUnitId, incomingDamage: row.resolution.totalDamage, enemyReactionAllowed: true,
         outsideActivation: reactionTiming(parent) === 'outside_activation',
+        ...(sourceAuthority?.owns(parent)&&sourceAuthority.reactionContextFor
+          ?{activationContext:sourceAuthority.reactionContextFor(current,parent)}:{}),
       });
       if (!opened) continue;
       const next = clone(opened.state);
@@ -320,7 +369,7 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
         hitRolls: resolved?.rolls ?? [], armourRolls: [], surgeRolls: [], evadeRolls: resolved?.evadeRolls ?? [],
         ...(resolved ? { phaseEndRoll: resolved } : {}), sourcePlanHash: parent.sourcePlanHash }, 'resolutionHash');
       return { targetUnitId, targetProfile, resolution,
-        casualtyDomain: createOfficialCurrentProductCasualtyDomainV1({ targetPiece: target, targetProfile,
+        casualtyDomain: createOfficialCurrentProductCasualtyDomainV1({ state:current,targetPiece: target, targetProfile,
           nonLethalStandardDamagePolicy: current.officialNonLethalStandardDamagePolicy, incomingDamage: totalDamage,
           visibleModelIds: liveModels(target).map(model => model.id), engagementGraph: graph,
           attackResolutionHash: resolution.resolutionHash, rulesRuntimeHash: current.officialMissionRuntimeDescriptor.runtimeHash }) };
@@ -349,10 +398,12 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
     });
     row.resolution = seal({ ...rolled, reactionDamagePool: damagePool,
       damageReactionResolutionHash: consumed.projection.resolutionHash }, 'resolutionHash');
-    row.casualtyDomain = createOfficialCurrentProductCasualtyDomainV1({ targetPiece: target, targetProfile: row.targetProfile,
+    row.casualtyDomain = createOfficialCurrentProductCasualtyDomainV1({ state:current,targetPiece: target, targetProfile: row.targetProfile,
       nonLethalStandardDamagePolicy: current.officialNonLethalStandardDamagePolicy,
       incomingDamage: rolled.totalDamage, damagePoolReduction: damagePool,
-      visibleModelIds: liveModels(target).map(model => model.id), engagementGraph: deriveOfficialEngagementGraphV2(current),
+      ...offBoardDamageOptions(current, parent, target),
+      visibleModelIds: targetModels(current, parent, target).map(model => model.id),
+      engagementGraph: deriveOfficialEngagementGraphV2(current),
       attackResolutionHash: row.resolution.resolutionHash, rulesRuntimeHash: current.officialMissionRuntimeDescriptor.runtimeHash });
     const ready = { ...parent, stage: 'ready' };
     const result = openNextDamageReaction(current, ready, action, rows, damageTargetIndex + 1)
@@ -431,9 +482,10 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
         ...(evadeReaction ? { evadeReactionModifier: evadeReaction } : {}),
         damagePerDie: parent.automaticHits.damagePerHit, totalDamage }, 'resolutionHash');
       return { targetUnitId: target.id, targetProfile, resolution,
-        casualtyDomain: createOfficialCurrentProductCasualtyDomainV1({ targetPiece: target, targetProfile,
+        casualtyDomain: createOfficialCurrentProductCasualtyDomainV1({ state:currentInput,targetPiece: target, targetProfile,
           nonLethalStandardDamagePolicy: currentInput.officialNonLethalStandardDamagePolicy,
-          incomingDamage: totalDamage, visibleModelIds: liveModels(target).map(model => model.id),
+          incomingDamage: totalDamage, ...offBoardDamageOptions(currentInput, parent, target),
+          visibleModelIds: targetModels(currentInput, parent, target).map(model => model.id),
           engagementGraph: graph, attackResolutionHash: resolution.resolutionHash,
           rulesRuntimeHash: currentInput.officialMissionRuntimeDescriptor.runtimeHash }) };
     });
@@ -466,10 +518,14 @@ export function createOfficialAutomaticHitsRuntimeV1({ sourceBundle, state, incl
     return { ...result, events: [...result.events, ...consumedEvents] };
   }
   return Object.freeze({ descriptor, enumerate, instantiate, inspectContext, inspectArmour,
+    ...(beforeCasualty?{resumeBeforeCasualty:({state,frame,casualties,options={}})=>{
+      if(frame.hostKind!=='automatic_hits'||casualties.length!==frame.hostData.parent.rows.length)fail('AUTOMATIC_HITS_BEFORE_CASUALTY_HOST_INVALID');
+      return finishOrChoose(clone(state),frame.hostData.parent,frame.originalAction,options,casualties);
+    }}:{}),
     ...(includeBeforeEvadeReaction ? { inspectEvadeDemand } : {}),
     ...(includeArmourReactions || includeBeforeEvadeReaction ? { inspectArmourDemand } : {}), apply,
     ...(includeDamageReceivedReaction ? { resumeDamageReaction,
-      ownsDamageReactionWindow: current => pending(current)?.stage === 'damage_reaction' } : {}),
+      ownsDamageReactionWindow: current => current[parentKey]?.stage === 'damage_reaction' && Boolean(pending(current)) } : {}),
     ...(hasDirectDamage ? { resolveDirectDamage } : {}),
     hasPending: current => Boolean(pending(current)) });
 }

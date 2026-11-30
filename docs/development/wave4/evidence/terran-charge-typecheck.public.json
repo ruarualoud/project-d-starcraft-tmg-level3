@@ -1,0 +1,23 @@
+{
+  "schema": "starcraft_tmg_wave4_terran_charge_typecheck_v1",
+  "status": "no_new_errors_existing_app_errors_remain",
+  "baselineRef": "docs/development/wave4/evidence/tal-darim-typecheck.public.json",
+  "currentDiagnostics": 35,
+  "baselineDiagnostics": 35,
+  "comparison": "file and TS code multiplicity",
+  "fileAndCodeCounts": {
+    "app/prepare.tsx TS2322": 1,
+    "components/character/companion-catalogue-panel.tsx TS2322": 5,
+    "components/character/companion-catalogue-panel.tsx TS2339": 5,
+    "components/character/tactical-adjutant-panel.tsx TS7016": 1,
+    "components/character/tactical-adjutant-panel.tsx TS2322": 4,
+    "components/character/tactical-adjutant-panel.tsx TS2339": 4,
+    "components/character/tactical-adjutant-panel.tsx TS18047": 1,
+    "components/character/tactical-adjutant-panel.tsx TS18048": 13,
+    "lib/level3/client-domain-provider.tsx TS18047": 1
+  },
+  "newDiagnosticsByFileAndCode": [],
+  "fullAppTypecheckPassed": false,
+  "modelCalls": 0,
+  "latestWebBundleRef": "build/wave4-web/terran-charge/web-bundle-v3"
+}

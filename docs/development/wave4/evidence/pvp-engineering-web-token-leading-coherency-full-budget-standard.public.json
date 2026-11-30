@@ -1,0 +1,82 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_token_coherency_opening_web_v1",
+  "status": "passed_scoped_web",
+  "directoryRef": "build/wave4-web/token-leading-v27-release-fSTTjH",
+  "abilityScope": "scoped_native_abilities_v27",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v3",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "openingStateHash": "a20fe6cfb5ef1cd9fde9e3672818efe730fe9370200abc267633bf4ab146b3ea",
+  "sourceHeldDefinitions": 39,
+  "bothSeatsReplayVerified": true,
+  "result": {
+    "scale": "Standard",
+    "roomId": "product-wave4-pvp-ac417c0a-ad52-4365-90bc-308099182275",
+    "stateHash": "63ec32c7589da07f2a5f5e2e0660e54471298bfa5a8f9a18854e45b6855145b1",
+    "signedActions": 6,
+    "actions": [
+      "resolve_mission_start_of_round",
+      "choose_first_actor",
+      "deploy",
+      "finish_activation",
+      "deploy",
+      "resolve_unit_lifecycle_ability"
+    ],
+    "deployments": [
+      {
+        "side": "player1",
+        "recordKey": "army_units:reaver",
+        "modelCount": 1,
+        "viewportWidth": 1500
+      },
+      {
+        "side": "player2",
+        "recordKey": "army_units:corpser__roach_",
+        "modelCount": 3,
+        "viewportWidth": 390
+      }
+    ],
+    "budgetBySide": {
+      "player1": {
+        "mineralSpent": 2000,
+        "mineralUnspent": 0,
+        "vespeneSpent": 180
+      },
+      "player2": {
+        "mineralSpent": 2000,
+        "mineralUnspent": 0,
+        "vespeneSpent": 190
+      }
+    },
+    "roachlingSummon": {
+      "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+      "revision": 6,
+      "viewportWidth": 390,
+      "parentPieceId": "player2-unit-4",
+      "createdPieceId": "summoned:1:roachling",
+      "modelIds": [
+        "summoned:1:roachling-model-1",
+        "summoned:1:roachling-model-2",
+        "summoned:1:roachling-model-3"
+      ],
+      "childSupply": 0,
+      "paidBiomass": 2,
+      "summonResolutionHash": "4480b5061e70acfb512e18cf2a34b70baa63318f07abb4ef17d048275b70716d",
+      "nativeForm": {
+        "viewportWidth": 390,
+        "clientWidth": 298,
+        "scrollWidth": 298,
+        "requiredFields": [
+          "activeUnitId",
+          "paymentCardInstanceIds",
+          "placementPlan",
+          "parentContactModelId"
+        ],
+        "modelCount": 3
+      }
+    },
+    "nativePreviewReadOnly": true,
+    "twoWebSeatsVerified": true,
+    "mapReentryVerified": true,
+    "fullMatchAdmission": false
+  }
+}

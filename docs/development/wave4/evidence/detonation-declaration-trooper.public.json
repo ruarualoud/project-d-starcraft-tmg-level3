@@ -1,0 +1,520 @@
+{
+  "schema": "starcraft_tmg_wave4_detonation_declaration_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/stukov-units/detonation-declaration-UGyKhX",
+  "results": [
+    {
+      "id": "head-shot",
+      "declarationAbility": "Head Shot",
+      "numeric": true,
+      "unitKey": "infested_trooper",
+      "attempt": 0,
+      "roomId": "wave4-detonation-declaration-head-shot-0",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-declaration-UGyKhX/head-shot-0",
+      "signedActions": 7,
+      "stateHash": "2d07e5d3ae6d32967c2494dea578281ae04c4434b54c4cd8367c140356e46c6e",
+      "coverageSatisfied": true,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "declare_ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 5,
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "stackDepth": 1
+        },
+        {
+          "revision": 6,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 7,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        }
+      ],
+      "frames": [
+        {
+          "hostKind": "ranged",
+          "activationContext": {
+            "activeSideKey": "player1",
+            "activationId": "1:assault:player1:attacker"
+          },
+          "rows": [
+            {
+              "targetPieceId": "defender",
+              "targetProfile": {
+                "recordKey": "army_units:infested_trooper",
+                "sourceRecordHash": "ace8c6852b08d71076a2933b5a5835d6805fc0830f60854f904d8a5ffe21631e",
+                "payloadHash": "454bde3489f4a9c9eff6521cf881d1a526ae33318dfdda7b252c1ca5be28821d",
+                "unitId": "infested_trooper",
+                "unitName": "Infested Trooper",
+                "faction": "Zerg",
+                "combatTags": [
+                  "biological",
+                  "ground",
+                  "infested",
+                  "light"
+                ],
+                "armourThreshold": 4,
+                "evadeThreshold": 6,
+                "hitPoints": 4,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": 1,
+                    "maximumModels": 1,
+                    "supply": 0
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 2,
+                    "maximumModels": 3,
+                    "supply": 1
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [
+                  {
+                    "weaponName": "Bayonet",
+                    "linkedTo": "-",
+                    "costSmall": 0,
+                    "costLarge": 0,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 2,
+                    "hitThreshold": 5,
+                    "damage": 1,
+                    "surge": null,
+                    "behaviorText": "",
+                    "sourceTextHash": "9b0f85969b11da20c6d837f23a06335f8572bfd798460de3083ed124cef9205a"
+                  }
+                ],
+                "weaponlessCombatProfileAllowed": false
+              },
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "6a188cce49037aa0df9abd107bf877bc3c4732acf5df6a24ca645ea7a3a86796",
+                "selectionHash": "b0cc230e35827acba130f22d1b3c0c7c53c3ea6c1e913a7dd462d9502bcff33a",
+                "targetPieceId": "defender",
+                "casualtyModelIds": [
+                  "defender-model-1"
+                ],
+                "remainingModelIds": [
+                  "defender-model-2",
+                  "defender-model-3"
+                ],
+                "remainingEngagedEnemyUnitIds": [],
+                "postDamageMarker": 0,
+                "targetDestroyed": false,
+                "discardedOverflowDamage": 10,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "cc9e1c6b9699dae168f98cd7686290c6f4ff49fc92397c126e6b0f84bd70d9fc"
+              },
+              "attackResolutionHash": "a9a9669143d6db99c397fca02066dcfe282e787b353d01df1f1eef7512ba9350",
+              "reservationHash": "e7f81120704e504323455bfc5cc0ba55f290a177d785f1b664a2a0f57c6f784e"
+            }
+          ]
+        }
+      ],
+      "attackerDestroyed": true,
+      "originalDiceAndCasualtyOrderPreserved": true,
+      "declarationPaymentAndCompletionExactlyOnce": true,
+      "deadAttackerHasNoActivationWindow": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    },
+    {
+      "id": "shaped-blast",
+      "declarationAbility": "Shaped Blast",
+      "unitKey": "infested_trooper",
+      "attempt": 0,
+      "roomId": "wave4-detonation-declaration-shaped-blast-0",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-declaration-UGyKhX/shaped-blast-0",
+      "signedActions": 10,
+      "stateHash": "5f93713f228c1c2098717652de8228c1d26da0793f4dd8147b588e3742490f6a",
+      "coverageSatisfied": true,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "declare_ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "blast_template_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "choose_blast_template_casualties",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 5,
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "stackDepth": 1
+        },
+        {
+          "revision": 6,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 7,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 8,
+          "actionType": "resolve_blast_template_batch",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 9,
+          "actionType": "resolve_blast_template_batch",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 10,
+          "actionType": "choose_blast_template_casualties",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "frames": [
+        {
+          "hostKind": "blast_template",
+          "activationContext": {
+            "activeSideKey": "player1",
+            "activationId": "1:assault:player1:attacker"
+          },
+          "rows": [
+            {
+              "targetPieceId": "defender",
+              "targetProfile": {
+                "recordKey": "army_units:infested_trooper",
+                "sourceRecordHash": "ace8c6852b08d71076a2933b5a5835d6805fc0830f60854f904d8a5ffe21631e",
+                "payloadHash": "454bde3489f4a9c9eff6521cf881d1a526ae33318dfdda7b252c1ca5be28821d",
+                "unitId": "infested_trooper",
+                "unitName": "Infested Trooper",
+                "faction": "Zerg",
+                "combatTags": [
+                  "biological",
+                  "ground",
+                  "infested",
+                  "light"
+                ],
+                "armourThreshold": 4,
+                "evadeThreshold": 6,
+                "hitPoints": 4,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": 1,
+                    "maximumModels": 1,
+                    "supply": 0
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 2,
+                    "maximumModels": 3,
+                    "supply": 1
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [
+                  {
+                    "weaponName": "Bayonet",
+                    "linkedTo": "-",
+                    "costSmall": 0,
+                    "costLarge": 0,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 2,
+                    "hitThreshold": 5,
+                    "damage": 1,
+                    "surge": null,
+                    "behaviorText": "",
+                    "sourceTextHash": "9b0f85969b11da20c6d837f23a06335f8572bfd798460de3083ed124cef9205a"
+                  }
+                ],
+                "weaponlessCombatProfileAllowed": false
+              },
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "5162c58042b6595a34c4d41baa224178d6b52e3cf91d5c6861892e0207e2a6d0",
+                "selectionHash": "ddfc6002fbee97be1da128016688b4d3289d79399f267b71a59ec9d65da630a7",
+                "targetPieceId": "defender",
+                "casualtyModelIds": [
+                  "defender-model-1",
+                  "defender-model-2"
+                ],
+                "remainingModelIds": [
+                  "defender-model-3"
+                ],
+                "remainingEngagedEnemyUnitIds": [],
+                "postDamageMarker": 3,
+                "targetDestroyed": false,
+                "discardedOverflowDamage": 0,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "06a3c1d9658bbbd2bc84bc41953a3ef82606e6acc04a6b91f66b788ed1f55d78"
+              },
+              "attackResolutionHash": "a164550c8b02f2299968ae836a5e0bfe1e40ab0b66adcaa5b07762034538df0c",
+              "reservationHash": "6df1c9a10170a47c8b7639adaf823e84333198a9eac63cc98d341658e462a687"
+            }
+          ]
+        }
+      ],
+      "attackerDestroyed": true,
+      "originalDiceAndCasualtyOrderPreserved": true,
+      "declarationPaymentAndCompletionExactlyOnce": true,
+      "deadAttackerHasNoActivationWindow": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    },
+    {
+      "id": "smart-shells",
+      "declarationAbility": "Smart Shells",
+      "unitKey": "infested_trooper",
+      "attempt": 0,
+      "roomId": "wave4-detonation-declaration-smart-shells-0",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-declaration-UGyKhX/smart-shells-0",
+      "signedActions": 10,
+      "stateHash": "dfc901993b232f6c9c916c483ec00960ac5c1db54b25ed46901417986705780d",
+      "coverageSatisfied": true,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "declare_ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "blast_template_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "choose_blast_template_casualties",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 5,
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "stackDepth": 1
+        },
+        {
+          "revision": 6,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 7,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 8,
+          "actionType": "resolve_blast_template_batch",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 9,
+          "actionType": "resolve_blast_template_batch",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 10,
+          "actionType": "choose_blast_template_casualties",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "frames": [
+        {
+          "hostKind": "blast_template",
+          "activationContext": {
+            "activeSideKey": "player1",
+            "activationId": "1:assault:player1:attacker"
+          },
+          "rows": [
+            {
+              "targetPieceId": "defender",
+              "targetProfile": {
+                "recordKey": "army_units:infested_trooper",
+                "sourceRecordHash": "ace8c6852b08d71076a2933b5a5835d6805fc0830f60854f904d8a5ffe21631e",
+                "payloadHash": "454bde3489f4a9c9eff6521cf881d1a526ae33318dfdda7b252c1ca5be28821d",
+                "unitId": "infested_trooper",
+                "unitName": "Infested Trooper",
+                "faction": "Zerg",
+                "combatTags": [
+                  "biological",
+                  "ground",
+                  "infested",
+                  "light"
+                ],
+                "armourThreshold": 4,
+                "evadeThreshold": 6,
+                "hitPoints": 4,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": 1,
+                    "maximumModels": 1,
+                    "supply": 0
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 2,
+                    "maximumModels": 3,
+                    "supply": 1
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [
+                  {
+                    "weaponName": "Bayonet",
+                    "linkedTo": "-",
+                    "costSmall": 0,
+                    "costLarge": 0,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 2,
+                    "hitThreshold": 5,
+                    "damage": 1,
+                    "surge": null,
+                    "behaviorText": "",
+                    "sourceTextHash": "9b0f85969b11da20c6d837f23a06335f8572bfd798460de3083ed124cef9205a"
+                  }
+                ],
+                "weaponlessCombatProfileAllowed": false
+              },
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "ea8dcf0474df1e2eafd3cd0d32dd0897e1772ee56174d8f76a2b3bf87e0c93be",
+                "selectionHash": "ddfc6002fbee97be1da128016688b4d3289d79399f267b71a59ec9d65da630a7",
+                "targetPieceId": "defender",
+                "casualtyModelIds": [
+                  "defender-model-1",
+                  "defender-model-2"
+                ],
+                "remainingModelIds": [
+                  "defender-model-3"
+                ],
+                "remainingEngagedEnemyUnitIds": [],
+                "postDamageMarker": 3,
+                "targetDestroyed": false,
+                "discardedOverflowDamage": 0,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "d0487659355e91e8123d1fc414c79c64c64d57544c29abbe56b79e0f254cc775"
+              },
+              "attackResolutionHash": "c9a2b6530666071c79974205375cd6c5c19b651b3e9674ef03c9e874cbc490d8",
+              "reservationHash": "ab0d05dc99ea4b0cbc4210d2743c588efdb6c8e04f66073d2794cb6f9dba90dc"
+            }
+          ]
+        }
+      ],
+      "attackerDestroyed": true,
+      "originalDiceAndCasualtyOrderPreserved": true,
+      "declarationPaymentAndCompletionExactlyOnce": true,
+      "deadAttackerHasNoActivationWindow": true,
+      "supplyExactlyOnce": true,
+      "coldReplay": true,
+      "idempotencyVerified": true
+    }
+  ],
+  "controls": [],
+  "policyVersion": "1.5.0",
+  "rootRuntimeVersion": "3.236.0",
+  "newGameAtomsImplemented": 0,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

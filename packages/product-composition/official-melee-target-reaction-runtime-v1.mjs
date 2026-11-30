@@ -1,3 +1,4 @@
+import { createOfficialFirebatMeleeBatchActionV1 } from './official-selected-roster-melee-action-runtime-v1.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { resolveOfficialArmourRollActivationIdV1 } from '../rule-atoms/official-armour-roll-ordinal-v1.mjs';
@@ -61,6 +62,13 @@ export function createOfficialMeleeTargetReactionRuntimeV1({ melee, reactionAdap
   function readyAttack(state) {
     const parent = pending(state);
     if (parent?.stage !== 'ready') throw Error('ATTACK_TARGET_REACTION_NOT_READY');
+    const declared = parent.sourceAction.meleePlan;
+    if (declared.firebatBatchId && state.officialBeforeCasualtyBatchPolicy?.version === '1.11.0') {
+      const action = createOfficialFirebatMeleeBatchActionV1(state, declared.firebatBatchId);
+      if (action.meleePlan.firebatParentHash !== declared.firebatParentHash
+        || !isDeepStrictEqual(action.meleePlan.allocations, declared.allocations)) throw Error('ATTACK_TARGET_DECLARED_WEAPON_CHANGED');
+      return action;
+    }
     const domain = melee.enumerate(state, { sideKey: parent.sideKey }).parameterDomains.find(row =>
       row.actionType === 'fight' && row.pieceId === parent.pieceId && row.profileKey === parent.profileKey);
     if (!domain) throw Error('ATTACK_TARGET_DECLARED_WEAPON_UNAVAILABLE');

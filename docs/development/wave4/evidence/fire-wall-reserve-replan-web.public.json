@@ -1,0 +1,155 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-reserve-replan-web-BrbTaX",
+  "results": [
+    {
+      "kind": "fire-wall-set-replan",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-reserve-set-replan-fire-wall-reserve-set-EtCeXN",
+      "sourceStateHash": "1d84043783fb488ae72f0269390e0cb27f25e86549f4e57a2836cf67418c8ac9",
+      "sourcePrefixReceipts": 5,
+      "trace": [
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "unit:infested_trooper/burrow-ambush-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "afba90b897fd21addfc4077cb652626b6571cc0c750d9594008b06101d4a6f0c"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "0ecaf32dd7f31560f0ae10d77756ad1211de8db4e9857dc8080606d142dc7c2a"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "10ce12c7a5dc8d8bd294c84acdcb9e99030376b9810a837b8c6d50681e37542b"
+        },
+        {
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "b82851f3d1b3ceb646699c224f7f07be7d4d01428cffb39249d9086765d41df1"
+        },
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "unit:infested_trooper/burrow-ambush-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 5,
+          "stateHash": "6828881e1f0143beeb4567bc12f94dc6ef5f21cbeba28a9d0e672749c3b1f8d2"
+        }
+      ],
+      "signedActions": 5,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-set-replan",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "leadingModelId",
+            "placements",
+            "entrySegmentId"
+          ],
+          "modelCount": 0,
+          "nativeIntentOnly": true
+        },
+        {
+          "kind": "fire-wall-set-replan",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "leadingModelId",
+            "placements",
+            "entrySegmentId"
+          ],
+          "modelCount": 0,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "unit:infested_trooper/burrow-ambush-movement-phase@1",
+      "paidWith": "none",
+      "paymentCount": 0,
+      "damageBeforePlacement": true,
+      "reserveManifestAndSupplyVerified": true,
+      "reserveCasualtyReplanVerified": true,
+      "readableCasualtyChecks": [
+        {
+          "kind": "fire-wall-set-replan",
+          "revision": 3,
+          "selectionHash": "ba7d9f22230ee2f3b82839bb26fab22a945386a4e47478019780526f1e7578b1",
+          "label": "方案 1 · 移除顺序：模型 1 · 剩余 2 模型",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298
+        }
+      ]
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-set-replan",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "leadingModelId",
+        "placements",
+        "entrySegmentId"
+      ],
+      "modelCount": 0,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "fire-wall-set-replan",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "leadingModelId",
+        "placements",
+        "entrySegmentId"
+      ],
+      "modelCount": 0,
+      "nativeIntentOnly": true
+    }
+  ],
+  "readableCasualtyChecks": [
+    {
+      "kind": "fire-wall-set-replan",
+      "revision": 3,
+      "selectionHash": "ba7d9f22230ee2f3b82839bb26fab22a945386a4e47478019780526f1e7578b1",
+      "label": "方案 1 · 移除顺序：模型 1 · 剩余 2 模型",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298
+    }
+  ],
+  "signedActions": 5,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

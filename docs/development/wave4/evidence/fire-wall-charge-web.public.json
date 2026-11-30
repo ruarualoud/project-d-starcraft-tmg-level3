@@ -1,0 +1,87 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-charge-web-RMnkKT",
+  "results": [
+    {
+      "kind": "fire-wall-charge",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-charge-survivor-fire-wall-charge-xGEpV4",
+      "sourceStateHash": "9cfc611da7a58683d0e86182f41d3f409cf57005b7fe2b9adae0119532c5e459",
+      "sourcePrefixReceipts": 8,
+      "trace": [
+        {
+          "actionType": "resolve_charge",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "4f658baeabdf79436820febd031e6d8b094d8cfd9a7772312d697661282365d3"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "a6864105c36eba9f2acb9cc49ad1efa0836bbf291aa1b1babf43e6042fb35a13"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "4c02ea27bd8082b16da3714235b743375dab0a1daa57e1a7ee221e2a625ffe22"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-charge",
+          "actionType": "resolve_charge",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "outcome",
+            "path",
+            "placements"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "chargeResumedAfterDamage": true,
+      "mandatoryImpactSuppressed": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-charge",
+      "actionType": "resolve_charge",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "outcome",
+        "path",
+        "placements"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 3,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

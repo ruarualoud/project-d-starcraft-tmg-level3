@@ -1,0 +1,173 @@
+{
+  "schema": "starcraft_tmg_wave4_slayer_seek_v7",
+  "status": "passed_scoped",
+  "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+  "results": [
+    {
+      "id": "ascending",
+      "roomId": "wave4-slayer-seek-ascending",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-nycHOn/ascending",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "position": {
+        "xMilliInches": 18000,
+        "yMilliInches": 12000,
+        "elevation": "high",
+        "supportTerrainIds": [
+          "seek-high"
+        ],
+        "rotationDegrees": 0
+      },
+      "accessPointIds": [
+        "seek-high-port"
+      ],
+      "placements": [],
+      "noAccessRejected": true,
+      "previousPolicyPreserved": true,
+      "nextLegalSpaceVerified": true,
+      "detour": false,
+      "modelsMoved": 1,
+      "waypoints": 1,
+      "distanceMilliInches": 8000,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "307a85a8b747cf6a2fdf50a63b06ccc00a70e8c5d2dd9dbb3fe79dfc12a21917"
+    },
+    {
+      "id": "descending",
+      "roomId": "wave4-slayer-seek-descending",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-nycHOn/descending",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "position": {
+        "xMilliInches": 10000,
+        "yMilliInches": 12000,
+        "elevation": "ground",
+        "supportTerrainIds": [],
+        "rotationDegrees": 0
+      },
+      "accessPointIds": [
+        "seek-high-port"
+      ],
+      "placements": [],
+      "noAccessRejected": true,
+      "previousPolicyPreserved": true,
+      "nextLegalSpaceVerified": true,
+      "detour": false,
+      "modelsMoved": 1,
+      "waypoints": 1,
+      "distanceMilliInches": 8000,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "1d73e536fe6b13ad028f5538b5c42a4a7e276b132cdc0f619e444ac599197d32"
+    },
+    {
+      "id": "ascending-two-ports",
+      "roomId": "wave4-slayer-seek-ascending-two-ports",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-nycHOn/ascending-two-ports",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "position": {
+        "xMilliInches": 18000,
+        "yMilliInches": 12000,
+        "elevation": "high",
+        "supportTerrainIds": [
+          "seek-high"
+        ],
+        "rotationDegrees": 0
+      },
+      "accessPointIds": [
+        "seek-mid-port",
+        "seek-high-port"
+      ],
+      "placements": [],
+      "noAccessRejected": true,
+      "previousPolicyPreserved": true,
+      "nextLegalSpaceVerified": true,
+      "detour": false,
+      "modelsMoved": 1,
+      "waypoints": 2,
+      "distanceMilliInches": 8000,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "c9c04ccfff98da49c9edeb6a3dd04136c04d28721ad32b7258899a31a64557f7"
+    },
+    {
+      "id": "ascending-two-models",
+      "roomId": "wave4-slayer-seek-ascending-two-models",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-nycHOn/ascending-two-models",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "position": {
+        "xMilliInches": 14000,
+        "yMilliInches": 12000,
+        "elevation": "high",
+        "supportTerrainIds": [
+          "seek-high"
+        ],
+        "rotationDegrees": 0
+      },
+      "accessPointIds": [
+        "seek-high-port"
+      ],
+      "placements": [
+        {
+          "modelId": "slayer-model-2",
+          "xMilliInches": 18000,
+          "yMilliInches": 11999,
+          "elevation": "high",
+          "supportTerrainIds": [
+            "seek-high"
+          ],
+          "rotationDegrees": 0
+        }
+      ],
+      "noAccessRejected": true,
+      "previousPolicyPreserved": true,
+      "nextLegalSpaceVerified": true,
+      "detour": false,
+      "modelsMoved": 2,
+      "waypoints": 1,
+      "distanceMilliInches": 4000,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "65ac702dc42f0013b999919ae19216e1a1178bebe1be3c5256f596d7bb9bb4c1"
+    },
+    {
+      "id": "ground-through-high",
+      "roomId": "wave4-slayer-seek-ground-through-high-2",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-nycHOn/ground-through-high-2",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "position": {
+        "xMilliInches": 18000,
+        "yMilliInches": 12000,
+        "elevation": "ground",
+        "supportTerrainIds": [],
+        "rotationDegrees": 0
+      },
+      "accessPointIds": [
+        "seek-high-port",
+        "seek-high-exit"
+      ],
+      "placements": [],
+      "noAccessRejected": true,
+      "previousPolicyPreserved": true,
+      "nextLegalSpaceVerified": true,
+      "detour": false,
+      "modelsMoved": 1,
+      "waypoints": 2,
+      "distanceMilliInches": 8000,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "e9e5fa711fa03c1075d524f31e306f916c8ebc8004f46212fe3b59f18f8d8782"
+    }
+  ],
+  "noLossRooms": [
+    "wave4-slayer-seek-ground-through-high"
+  ],
+  "clientFormChoiceVerified": true,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

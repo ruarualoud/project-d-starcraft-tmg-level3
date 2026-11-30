@@ -1,0 +1,41 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_linked_summon_v1",
+  "status": "passed_read_only_from_signed_web_state",
+  "directoryRef": "build/wave4-web/roachling-v22-skirmish-A919CV",
+  "roomId": "product-wave4-pvp-2d1c5775-439f-4a08-9a77-2f67470ec6b2",
+  "revision": 97,
+  "stateHash": "71c4a6bace3c8237d766069cafafb2e3fb8cf13347695df9896c8d1e6201c2ab",
+  "fireWallSourcePieceId": "player1-unit-1",
+  "affectedLinkedChildId": "summoned:1:roachling",
+  "damageActionSeat": "player2",
+  "firstLegalSuccessor": "prepare_automatic_hits_armour_pool",
+  "otherSeatHasNoChoices": true,
+  "forcedArmourFailureEndsDestroyedChildActivation": true,
+  "forcedArmourSuccessResumesSurvivingChildMoveAndAllowsFinish": true,
+  "damageAppliedOncePerCase": true,
+  "supplyLossPerCase": 0,
+  "descriptorUnchanged": true,
+  "newSignedActions": 0,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "webSignedContinuation": {
+    "startRevision": 97,
+    "preparationRevision": 98,
+    "armourRollRevision": 99,
+    "evadeAndCasualtyOfferRevision": 100,
+    "settlementRevision": 101,
+    "settlementStateHash": "856d4fa597036618c59f7e7d1314b5d833fda919ca6cb2306d74111926e4b5de",
+    "ownerSeat": "player2",
+    "damage": 5,
+    "casualtyModelIds": [
+      "summoned:1:roachling-model-1",
+      "summoned:1:roachling-model-3"
+    ],
+    "supplyLost": 0,
+    "signedArmourDiceReused": true,
+    "closedLinkedActivation": true,
+    "handoffSeat": "player1",
+    "handoffRevision": 102,
+    "continuousStateHashesVerified": true
+  }
+}

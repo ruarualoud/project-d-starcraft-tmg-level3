@@ -1,3 +1,4 @@
+import { allowsOfficialSpawnRoundSpecialAbilityV1 } from '../rule-atoms/official-spawn-round-ability-lock-v1.mjs';
 import { evaluateOfficialWithinWhollyWithinV1 } from
   '../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
 
@@ -54,7 +55,8 @@ function zergGround(state, piece) {
 }
 
 function structureSpecialAbilitiesAvailable(state, piece) {
-  return Number(piece?.structureRules?.specialAbilitiesDisabledThroughRound
+  return allowsOfficialSpawnRoundSpecialAbilityV1(state, piece, '')
+    && Number(piece?.structureRules?.specialAbilitiesDisabledThroughRound
     ?? Number.NEGATIVE_INFINITY) < Number(state?.round);
 }
 
@@ -80,11 +82,11 @@ function creepTumorRows(state) {
 
 const CAPABILITY_EFFECT_KINDS = Object.freeze({
   creep_tumor_stay_in_play_and_displacement: new Set([
-    "creep_stay_displacement",
+    "creep_stay_displacement", "stukov_creep",
     "living_glob_of_tissue",
   ]),
   creep_tumor_enemy_action_removal: new Set([
-    "creep_removal",
+    "creep_removal", "stukov_creep",
   ]),
 });
 
@@ -211,6 +213,22 @@ export function resolveOfficialCurrentProductPieceCapabilityV1(state, input = {}
   });
 }
 
+export function inspectOfficialUnitCreepProximityV1(state,piece,{rangeMilliInches=6000}={}){
+  if(!activePiece(piece)||!Number.isSafeInteger(rangeMilliInches)||rangeMilliInches<0)throw Error('CREEP_PROXIMITY_INPUT_INVALID');
+  const measure=source=>evaluateOfficialWithinWhollyWithinV1({state,dataBundle:state.officialModelBaseGeometryDataBundle,
+    source,targetUnitId:piece.id,rangeMilliInches});
+  const checks=creepTumorRows(state).map(token=>{const m=measure({kind:'token',id:token.tokenId});
+    return{sourceKind:'creep_tumor',sourceId:token.tokenId,within:m.unitWithin,measurementResultHash:m.resultHash};});
+  const routes=(state.officialBattlefieldAssetFamilySourceBundle?.routes||[]).filter(route=>route.effectKind==='source_of_creep'&&route.sourceKind==='unit_feature');
+  for(const route of routes)for(const source of state.pieces.filter(p=>activePiece(p)&&p.officialUnitRecordKey===route.recordKey
+    &&structureSpecialAbilitiesAvailable(state,p))){
+    const measurements=liveModels(source).map(model=>measure({kind:'model',unitId:source.id,modelId:model.id}));
+    checks.push({sourceKind:'source_of_creep',sourceId:source.id,sourceDefinitionId:route.definitionId,
+      sourceFeatureHash:route.sourceFeatureHash,within:measurements.some(m=>m.unitWithin),measurementResultHashes:measurements.map(m=>m.resultHash)});
+  }
+  return{targetUnitId:piece.id,rangeMilliInches,withinAnySource:checks.some(row=>row.within),checks,
+    targetRaceRestricted:false,sourceControllerRestricted:false,trainingTruth:false};
+}
 export function isOfficialCurrentProductUnitOnCreepV1(state, piece) {
   if (!activePiece(piece) || !zergGround(state, piece)) return false;
   const exact = state.officialCreepRangeMeasurement === OFFICIAL_CREEP_FOOTPRINT_MEASUREMENT_V1;

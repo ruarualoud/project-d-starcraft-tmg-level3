@@ -1,0 +1,175 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_data_candidate_v1",
+  "status": "passed_scoped_data",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v4",
+  "manifestHash": "6b5e51ca22eaaf524f587af48874f870f33f9395c696b936e021ff57bd485cde",
+  "sourceRecordCount": 119,
+  "selectedRecords": 117,
+  "sourceHeldDefinitions": 15,
+  "runtimePendingRecords": [
+    "army_units:alarak"
+  ],
+  "sourceAdmission": {
+    "frozenInventoryHash": "c922fc85ecafdbe88597dae454b3263727f9732d12f639d297fbabdec87a7543",
+    "resolvedDefinitionIds": [
+      "unit:alarak/bane-blades-cobmbat-phase@1",
+      "unit:infested_goliath/ares-class-targeting-system-any-phase@1",
+      "unit:infested_goliath/target-lock-movement-phase@1",
+      "unit:infested_goliath/indomitable-assault-phase@1",
+      "unit:infested_goliath/autocannon-assault-phase@1",
+      "unit:infested_goliath/underbelly-machine-gun-assault-phase@1",
+      "unit:infested_goliath/hellfire-missiles-assault-phase@1",
+      "unit:infested_goliath/scatter-missiles-assault-phase@1",
+      "unit:infested_goliath/haywire-missiles-assault-phase@1",
+      "unit:infested_goliath/devastating-charge-assault-phase@1",
+      "unit:infested_goliath/stomp-combat-phase@1",
+      "unit:infested_siege_tank/large-any-phase@1",
+      "unit:infested_siege_tank/heavy-plating-any-phase@1",
+      "unit:infested_siege_tank/mode-transformation-movement-phase@1",
+      "unit:infested_siege_tank/coordinated-strike-movement-phase@1",
+      "unit:infested_siege_tank/twin-cannon-assault-phase@1",
+      "unit:infested_siege_tank/shock-cannon-assault-phase@1",
+      "unit:infested_siege_tank/indomitable-assault-phase@1",
+      "unit:infested_siege_tank/point-blank-assault-phase@1",
+      "unit:infested_siege_tank/aftershock-rounds-assault-phase@1",
+      "unit:infested_siege_tank/shaped-blast-assault-phase@1",
+      "unit:infested_siege_tank/smart-shells-assault-phase@1",
+      "unit:infested_siege_tank/devastating-charge-assault-phase@1",
+      "unit:infested_siege_tank/rolling-over-combat-phase@1"
+    ],
+    "heldDefinitionIds": [
+      "unit:archon/stand-as-one-any-phase@1",
+      "unit:archon/wip-any-phase@1",
+      "unit:archon/psionic-entity-any-phase@1",
+      "unit:archon/wip2-any-phase@1",
+      "unit:archon/burning-radiance-any-phase@1",
+      "unit:archon/wip3-any-phase@1",
+      "unit:archon/khaydarin-amulet-any-phase@1",
+      "unit:archon/feedback-movement-phase@1",
+      "unit:archon/indomitable-assault-phase@1",
+      "unit:archon/psionic-shockwave-assault-phase@1",
+      "unit:archon/devastating-charge-assault-phase@1",
+      "unit:archon/mak-thor-idan-assault-phase@1",
+      "unit:archon/wip-4-assault-phase@1",
+      "unit:archon/power-overwhelming-combat-phase@1",
+      "unit:archon/psychic-ripple-combat-phase@1"
+    ]
+  },
+  "excludedHeldRecords": [
+    "army_units:archon"
+  ],
+  "geometryDimensionsMillimetres": {
+    "firebat": 40,
+    "reaver": 150,
+    "scarab": 50,
+    "solarite_scarab": 50,
+    "phasing_scarab": 50,
+    "slayer__stalker_": 80,
+    "tal_darim_pylon": 80
+  },
+  "generatedOnlyRecordKeys": [
+    "army_units:scarab",
+    "army_units:solarite_scarab",
+    "army_units:phasing_scarab",
+    "army_units:tal_darim_pylon"
+  ],
+  "rosterChecks": [
+    {
+      "sideKey": "player1",
+      "scaleId": "Skirmish",
+      "mineralBudget": 500,
+      "factionRecordKey": "tactical_cards:tal_darim",
+      "tacticalCardRecordKeys": [
+        "tactical_cards:forge"
+      ],
+      "unitRecordKeys": [
+        "army_units:slayer__stalker_",
+        "army_units:zealot"
+      ],
+      "candidateHash": "e5692efc74c6e7b975d3e13b8e3b13ca95ce6e9f23c77e709ef6e2ffb0cf8b06",
+      "legal": true
+    },
+    {
+      "sideKey": "player2",
+      "scaleId": "Skirmish",
+      "mineralBudget": 500,
+      "factionRecordKey": "tactical_cards:terran_armed_forces",
+      "tacticalCardRecordKeys": [
+        "tactical_cards:barracks__reactor_"
+      ],
+      "unitRecordKeys": [
+        "army_units:firebat",
+        "army_units:marine",
+        "army_units:marauder"
+      ],
+      "candidateHash": "f35458f2fe810a9a06b61851117d7beb6c0e1fcde490987cdeff8a83da658f5c",
+      "legal": true
+    },
+    {
+      "sideKey": "player1",
+      "scaleId": "Standard",
+      "mineralBudget": 2000,
+      "factionRecordKey": "tactical_cards:nerazim",
+      "tacticalCardRecordKeys": [
+        "tactical_cards:gateway",
+        "tactical_cards:robotics_support_bay"
+      ],
+      "unitRecordKeys": [
+        "army_units:reaver",
+        "army_units:zealot"
+      ],
+      "candidateHash": "621c225ebe7e30b4e6a5b609471e29b8f45b469b59b92b64f837920e1eb2827b",
+      "legal": true
+    },
+    {
+      "sideKey": "player2",
+      "scaleId": "Standard",
+      "mineralBudget": 2000,
+      "factionRecordKey": "tactical_cards:stukov_s_forces",
+      "tacticalCardRecordKeys": [
+        "tactical_cards:infested_barracks",
+        "tactical_cards:infested_command_center",
+        "tactical_cards:healing_pathogen"
+      ],
+      "unitRecordKeys": [
+        "army_units:infested_marine",
+        "army_units:goliath"
+      ],
+      "candidateHash": "a9e2c77be172734666d07d1ce31740e2deda137be4dae3dc56d42ee4e7ad695d",
+      "legal": true
+    }
+  ],
+  "battlefieldAssetGeometry": {
+    "profileHash": "864723dde80eaa1cee9c935a7371c9893ac3b3d24e57c302215bb21a4126c01c",
+    "modelBaseGeometryBundleHash": "1007dd57623d7aa0af29edbdcd745449569d01bc34feca68aec12d11c289d736",
+    "creepTumorDiameterMillimetres": 28,
+    "ravagerBurrow": {
+      "componentKind": "ravager_burrow",
+      "baseShape": "round",
+      "baseWidthMm": 32,
+      "baseDepthMm": 32,
+      "baseDiameterMm": 32,
+      "authority": "user_confirmed_component_dimension",
+      "sourceUrl": "project-d:user-confirmation/2026-11-16/deep-tunnel",
+      "confirmationHash": "53009583ef641af333b2e856abb5edc7d0606ccdd61152570a501ceda846c62e",
+      "sourceText": "deep tunnel 32mm",
+      "confirmationSourceDatasetHash": "718057e86ac4f93a72c06b8e4d8f4d851ba33ee04c9dddea33e966eda9fe6685",
+      "shapeAuthority": "developer_interpretation_as_round_base_diameter",
+      "userExplicitlyConfirmedShape": false,
+      "recordKey": "army_units:ravager",
+      "abilityName": "Deep Tunnel",
+      "sourceRecordHash": "d5b2f67a2b7767dfa3d3849ccf0b2d45e70da1eb26027fe1519b149b9f318f58",
+      "payloadHash": "2a063a63dd3efa6dc29e2649d6f72afceb85864e87120c6dd3e5d93e2483dbc8",
+      "evidence": "User confirmed 32mm; interpreted as a round base diameter.",
+      "inferenceRequired": false,
+      "trainingTruth": false,
+      "evidenceHash": "fc7b32d9693f50c6ccb58c5e53b9b56ee92232946f012500841d9d758792853d"
+    }
+  },
+  "artifactResolverVerified": true,
+  "formalGeometryRequiresDirectAuthority": true,
+  "fullMatchAdmission": false,
+  "webRoomFactoryVerified": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

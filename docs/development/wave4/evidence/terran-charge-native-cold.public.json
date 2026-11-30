@@ -1,0 +1,57 @@
+{
+  "schema": "starcraft_tmg_wave4_terran_charge_cold_v1",
+  "status": "passed_read_only",
+  "results": [
+    {
+      "id": "use",
+      "roomId": "wave4-terran-charge-use",
+      "stateHash": "e3927525286e947501cc6f06530816b09cfee952365cc6e30f6f11263e897c36",
+      "originalSignedActions": 34,
+      "newActions": 0,
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false
+    },
+    {
+      "id": "decline",
+      "roomId": "wave4-terran-charge-decline",
+      "stateHash": "3e20bb74b5f162a3429460a957e0d1be12a9e8920bcdcae1ea9be76b2b8e4c03",
+      "originalSignedActions": 30,
+      "newActions": 0,
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false
+    },
+    {
+      "id": "armour",
+      "roomId": "wave4-terran-charge-armour",
+      "stateHash": "223006aba69ed8e088cdd284903ae6a967e472a8b9cd8f9fe09f6d8d4a23fe96",
+      "originalSignedActions": 37,
+      "newActions": 0,
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false
+    },
+    {
+      "id": "nova",
+      "roomId": "wave4-terran-charge-nova",
+      "stateHash": "cce1caf0e2bf073357103a13f7719490578ea71e18fb598042ec4f3a88ec3ab4",
+      "originalSignedActions": 38,
+      "newActions": 0,
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false
+    }
+  ],
+  "newActions": 0,
+  "sourceHeldDefinitions": 39,
+  "newCompleteAtoms": 0,
+  "implementedCumulativeAtoms": 7,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

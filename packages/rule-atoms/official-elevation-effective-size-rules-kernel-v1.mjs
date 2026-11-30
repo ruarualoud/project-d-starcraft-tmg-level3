@@ -811,8 +811,9 @@ function ownedOrdinaryLineOfSightBatch(owned, geometry, dataBundle) {
   const terrain = geometry.projected.board.terrain;
   let batch = owned.ordinaryByTerrain.get(terrain);
   if (!batch) {
+    // This terrain batch can later receive a measured contour even if its first pair uses round bases.
     const geometryBundle = owned.context.modelBaseGeometryDataBundle;
-    const state = geometryBundle?.version === "2.2.0"
+    const state = geometryBundle
       ? { ...geometry.projected, officialModelBaseGeometryDataBundle: geometryBundle }
       : geometry.projected;
     batch = createOfficialTerrainLineOfSightBatchV1({ state, dataBundle });

@@ -1,0 +1,138 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-close-ranks-web-Liqzf6",
+  "results": [
+    {
+      "kind": "fire-wall-close-ranks",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-close-ranks-survives-fire-wall-close-ranks-ofiOYX",
+      "sourceStateHash": "cdaa5c8256969834c7d1c218170a42816fd1defd8bc3190bb7f4a534902554fe",
+      "sourcePrefixReceipts": 10,
+      "trace": [
+        {
+          "actionType": "fight",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "237cf31f260b27a0a2be7aa6a17704aa7fbf00a97720cf42adb1b6c70077017e"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "7fc1366f017d4c5e360d4b1a6355b11d3038f0195f262a3d5a22b020d593c11e"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "752bca28dc78fb3b4abb59d325ed39639ca8c773a6f4f79c630feee5d1320118"
+        },
+        {
+          "actionType": "fight",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "30f580dcf263ae6a82a27b69b6483b33c50e80311b034c295b4f96c0fd14f3a4"
+        },
+        {
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 5,
+          "stateHash": "300eb585659431c846a8843a922c87565e6025e2bb32916b49c0f5189d880277"
+        },
+        {
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 6,
+          "stateHash": "7cfc22775785510fa1e4270e51e1538c93429d403bbcc141d092f3b25480c45d"
+        }
+      ],
+      "signedActions": 6,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-close-ranks",
+          "actionType": "fight",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "closeRanksMode",
+            "allocations",
+            "leadingModelId",
+            "path",
+            "placements"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        },
+        {
+          "kind": "fire-wall-close-ranks",
+          "actionType": "fight",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "closeRanksMode",
+            "allocations"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "damageBeforeMovementAndFight": true,
+      "actualFightResolved": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-close-ranks",
+      "actionType": "fight",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "closeRanksMode",
+        "allocations",
+        "leadingModelId",
+        "path",
+        "placements"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "fire-wall-close-ranks",
+      "actionType": "fight",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "closeRanksMode",
+        "allocations"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 6,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

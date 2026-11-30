@@ -1,0 +1,43 @@
+{
+  "schema": "starcraft_tmg_wave4_shared_token_round_end_v1",
+  "status": "passed_scoped",
+  "abilityScope": "scoped_native_abilities_v26",
+  "roomId": "wave4-token-round-end-uG5fhY",
+  "directoryRef": "build/wave4-web/token-round-end-uG5fhY",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v3",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "sourceBundleHash": "f2372e6e420931d45fff52bd4def7f1106ee6feb8deff58cfe74ccdaee15f457",
+  "choices": [
+    {
+      "sideKey": "player1",
+      "pieceId": "adept-1",
+      "definitionId": "unit:adept/psionic-transfer-movement-phase@1",
+      "tokenId": "psionic-shade-fc531462a1c235560b20947a",
+      "tokenKind": "shade",
+      "baseDiameterMm": 40,
+      "choice": "place",
+      "paidRevision": 3,
+      "placementRevision": 20,
+      "resourceCost": 1
+    },
+    {
+      "sideKey": "player2",
+      "pieceId": "ravager",
+      "definitionId": "unit:ravager/deep-tunnel-movement-phase@1",
+      "tokenId": "ravager-burrow-a770cf19d75683c3e564d152",
+      "tokenKind": "ravager_burrow",
+      "baseDiameterMm": 32,
+      "choice": "skip",
+      "paidRevision": 5,
+      "placementRevision": 23,
+      "resourceCost": 1
+    }
+  ],
+  "signedActions": 25,
+  "stateHash": "42f04b25c3c81f5848cd4ad67da51e59d82af516faa5b11310517dd9acff9e49",
+  "coldReplayVerified": true,
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

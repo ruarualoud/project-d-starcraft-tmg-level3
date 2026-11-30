@@ -1,3 +1,4 @@
+import { wave4RulesRecordKey } from '../source-data/wave4-player-source-rulings-v1.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { getOfficialAttackProfileV3 } from '../source-data/official-attack-profile-catalogue-v1.mjs';
@@ -14,9 +15,9 @@ const parentKey = OFFICIAL_RANGED_DECLARATION_PARENT_KEY;
 const seal = (body, field) => ({ ...body, [field]: hash(body) });
 const clone = value => structuredClone(value);
 
-export function createOfficialRangedDeclarationReactionRuntimeV1({ state: initial, reactionAdapter, templateRuntime, rangedRuntime }) {
+export function createOfficialRangedDeclarationReactionRuntimeV1({ state: initial, reactionAdapter, templateRuntime, rangedRuntime,includeBeforeCasualtyCompletion=false }) {
   const numeric = initial.officialRangedDeclarationPolicy?.numericWeaponsSupported === true;
-  const version = numeric ? '1.1.0' : '1.0.0';
+  const version = includeBeforeCasualtyCompletion?'1.2.0':numeric ? '1.1.0' : '1.0.0';
   if (!hasOfficialRangedDeclarationPolicyV1(initial) || !reactionAdapter || !numeric && !templateRuntime
     || numeric && !rangedRuntime) {
     throw Error('RANGED_DECLARATION_CONSUMERS_REQUIRED');
@@ -32,15 +33,16 @@ export function createOfficialRangedDeclarationReactionRuntimeV1({ state: initia
   const descriptor = seal({ runtimeId, runtimeVersion: version, actions: [actionType],
     ruleAtomIds: [...initial.officialRangedDeclarationPolicy.ruleAtomIds],
     sourceBundleHash: initial.officialReactionFamilySourceBundle.bundleHash,
+    ...(includeBeforeCasualtyCompletion?{sealedDamageCompletion:true}:{}),
     controllerSelectsDeclarationReaction: true, targetSelectedInSuccessor: true,
     ...(numeric ? { numericWeaponsSupported: true, explicitPaymentSelection: true } : {}),
     mutationAuthority: true, fullMatchCoverage: false, trainingTruth: false }, 'runtimeHash');
 
   function ownsUnit(state, piece) {
     if (numeric && routes.some(route => route.recordKey === piece?.officialUnitRecordKey && !route.requiresSiegeMode)) return true;
-    return piece?.officialUnitRecordKey === 'army_units:siege_tank' && (piece.statuses || [])
+    return wave4RulesRecordKey(piece?.officialUnitRecordKey) === 'army_units:siege_tank' && (piece.statuses || [])
       .some(status => (typeof status === 'string' ? status : status.statusName) === 'siege_mode')
-      && routes.some(route => (piece.selectedUpgradeNames || []).includes(route.abilityName));
+      && routes.some(route => route.recordKey === piece.officialUnitRecordKey && (piece.selectedUpgradeNames || []).includes(route.abilityName));
   }
   function attackKind(state, pieceId) {
     return routes.some(route => route.recordKey === state.pieces.find(piece => piece.id === pieceId)?.officialUnitRecordKey
@@ -104,14 +106,20 @@ export function createOfficialRangedDeclarationReactionRuntimeV1({ state: initia
     next.activeSideKey = piece.sideKey;
     return { state: next, events, parent: next[parentKey] };
   }
+  let lastEnumeration;
   function enumerate(state, options = {}) {
     readOfficialRangedDeclarationV1(state);
     const result = { candidates: [], parameterDomains: [] };
     if (state[parentKey] || state.phase !== 'assault') return result;
     const sideKey = options.sideKey || state.activeSideKey;
     if (sideKey !== state.activeSideKey) return result;
-    for (const piece of state.pieces.filter(row => row.sideKey === sideKey && row.isOnField
-      && !row.isDestroyed && !row.activatedPhases?.assault && ownsUnit(state, row))) {
+    const pieces = state.pieces.filter(row => row.sideKey === sideKey && row.isOnField
+      && !row.isDestroyed && !row.activatedPhases?.assault && ownsUnit(state, row));
+    if (!pieces.length) return result;
+    // Preview, confirmation and apply can all enumerate the same authoritative state.
+    const stateHash = hash(state);
+    if (lastEnumeration?.stateHash === stateHash) return clone(lastEnumeration.result);
+    for (const piece of pieces) {
       try { assertOfficialSelectedRosterCoreActionWindowV1(state, sideKey, piece.id, state.phase); }
       catch (error) { if (error.message.startsWith('SELECTED_ABILITY_CORE_ACTION_WINDOW_INVALID')) continue; throw error; }
       const choices = [];
@@ -119,7 +127,7 @@ export function createOfficialRangedDeclarationReactionRuntimeV1({ state: initia
         .filter(row => row.actionType === 'pass_reaction_family_window' || row.sourceInstanceId === piece.id)
         .map(row => ({ reactionAbilityName: row.actionType === 'pass_reaction_family_window' ? 'pass' : row.abilityName,
           paymentCardInstanceIds: row.parameterSchema.paymentCardInstanceIds?.const || [] }))
-        : ['pass', ...routes.map(route => route.abilityName)].map(reactionAbilityName => ({ reactionAbilityName, paymentCardInstanceIds: [] }));
+        : ['pass', ...routes.filter(route => route.recordKey === piece.officialUnitRecordKey).map(route => route.abilityName)].map(reactionAbilityName => ({ reactionAbilityName, paymentCardInstanceIds: [] }));
       for (const selection of available) {
         const choice = selection.reactionAbilityName;
         let projected;
@@ -144,8 +152,9 @@ export function createOfficialRangedDeclarationReactionRuntimeV1({ state: initia
           ...(numeric ? { paymentCardInstanceIds: { enum: [...new Map(choices.map(choice =>
             [JSON.stringify(choice.paymentCardInstanceIds), choice.paymentCardInstanceIds])).values()] } } : {}) },
         constraints: { choices, targetSelectedInSuccessor: true, attackDiceRolledAtDeclaration: false,
-          sourceOncePerGame: true, stateHash: hash(state) }, trainingTruth: false }, 'domainId'));
+          sourceOncePerGame: true, stateHash }, trainingTruth: false }, 'domainId'));
     }
+    lastEnumeration = { stateHash, result: clone(result) };
     return result;
   }
   function instantiate(state, domain, parameters) {
@@ -173,8 +182,12 @@ export function createOfficialRangedDeclarationReactionRuntimeV1({ state: initia
       action.declarationPlan.canonicalParameters.reactionAbilityName, action.declarationPlan.canonicalParameters.paymentCardInstanceIds);
     return { ok: true, state: prepared.state, action, events: prepared.events, trainingTruth: false };
   }
-  function afterTransition(result) {
-    const parent = readOfficialRangedDeclarationV1(result.state);
+  function afterTransition(result,{sealedFrame,priorState}={}) {
+    const completedTemplateParent=includeBeforeCasualtyCompletion&&result.events.some(e=>e.type==='ranged_weapon_completed')
+      &&isDeepStrictEqual(result.state[parentKey],priorState?.[parentKey])?priorState?.pendingOfficialBlastTemplateAttack:null;
+    const parent = readOfficialRangedDeclarationV1(result.state,{
+      ...(includeBeforeCasualtyCompletion&&sealedFrame?.suspendedHostSlots?.[parentKey]?{sealedFrame}:{}),
+      ...(completedTemplateParent?{completedTemplateParent}:{})});
     if (!parent || !(result.events || []).some(event => event.pieceId === parent.pieceId
       && (event.type === 'ranged_weapon_completed' || numeric && event.type === 'ranged_attack'
         && event.stages?.declaration?.profileKey === parent.profileKey))) return result;

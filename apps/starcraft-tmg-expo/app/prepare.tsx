@@ -7,9 +7,11 @@ import {useLevel3ClientDomain} from '@/lib/level3/client-domain-provider';
 import {useI18n} from '@/lib/i18n';
 import {ScreenContainer} from '@/components/screen-container';
 import {rosterValidationMessage, useRosterValidation} from '@/lib/roster-validation';
+import type {EngineeringReleaseSelection} from '@/lib/types';
 
 const prefix='/starcraft-tmg-level3/product/v1';
-type Lineup = {id:string;setupId:string;side:string;ready:boolean;submitted:boolean;otherSubmitted:boolean;label:string|null;invite?:string};
+type Lineup = {id:string;setupId:string;side:string;ready:boolean;submitted:boolean;otherSubmitted:boolean;label:string|null;invite?:string;
+  releaseSelection?:EngineeringReleaseSelection};
 type Preset = {id:string;label:string};
 type Setup = {id:string;minerals:number;scale:string;mission:string;officialDatasetHash:string;presets:Preset[]};
 async function api(route:string,body?:unknown){
@@ -38,9 +40,18 @@ export default function PrepareMatch(){
       const invite=typeof window!=='undefined'?new URLSearchParams(window.location.hash.slice(1)).get('rosterJoin'):null;
       const a=invite?await api(base+'/join',{invite:invite.split('.')[1]}):await api(base);
       if(invite && typeof window!=='undefined')window.history.replaceState(window.history.state,'',window.location.pathname+'?lineup='+encodeURIComponent(id));
-      const c=await api('/catalogue');
-      const s=c.setups.find((v:Setup)=>v.id===a.lineup.setupId)??{id:'legacy-standard',minerals:2000,scale:'Standard',mission:'Hold Position',
-        officialDatasetHash:catalogueSource.officialDatasetHash,presets:c.presets.map((p:{id:string;name:string})=>({id:p.id,label:p.name}))};
+      let s: Setup;
+      if (a.lineup.releaseSelection) {
+        const pinned = await api(base + '/setup');
+        s = pinned.setup;
+      } else {
+        const c = await api('/catalogue');
+        s = c.setups.find((v: Setup) => v.id === a.lineup.setupId) ?? {
+          id: 'legacy-standard', minerals: 2000, scale: 'Standard', mission: 'Hold Position',
+          officialDatasetHash: catalogueSource.officialDatasetHash,
+          presets: c.presets.map((p: {id: string; name: string}) => ({id: p.id, label: p.name})),
+        };
+      }
       if(active){if(typeof window!=='undefined')window.sessionStorage?.setItem('sc-last-lineup',id);setSetup(s);setState(a.lineup);}
     }
     load().catch(e=>{if(active)setError(e.message);});return ()=>{active=false;};
@@ -59,12 +70,18 @@ export default function PrepareMatch(){
     <Text style={s.heading}>{zh?'赛前提交军表':'Submit your roster'}</Text>
     {state&&setup&&<>
       <Text style={s.text}>{setup.scale} · {setup.minerals} · {setup.mission} · {state.side==='player1'?(zh?'玩家一':'Player 1'):(zh?'玩家二':'Player 2')}</Text>
+      {state.releaseSelection&&<Text style={s.text} testID="lineup-release-selection">
+        {state.releaseSelection.releaseId}
+        {state.releaseSelection.abilityScope?' · '+state.releaseSelection.abilityScope.replace('scoped_native_abilities_',''):''}
+      </Text>}
       {share&&<><Text style={s.text}>{zh?'让另一位玩家打开此链接，提交自己的军表。':'Invite the other player to submit their roster.'}</Text>
         <Text selectable testID="lineup-invite-link" style={s.link}>{share}</Text>
         {button(zh?'复制邀请':'Copy invitation',()=>void perform(async()=>{await Clipboard.setStringAsync(share);}),'lineup-copy')}</>}
       <Text style={s.text} testID="lineup-status">{zh?'我的军表':'My roster'} · {state.submitted?state.label:(zh?'待提交':'Pending')}　{zh?'对方':'Opponent'} · {state.otherSubmitted?(zh?'已提交':'Submitted'):(zh?'待提交':'Pending')}</Text>
       {!state.ready&&<>
-        {button(zh?'编写／导入我的军表':'Build / import my roster',()=>router.push({pathname:'/army',params:{lineupId:id,...(setup.id==='legacy-standard'?{}:{matchSetupId:setup.id})}}),'lineup-edit')}
+        {button(zh?'编写／导入我的军表':'Build / import my roster',()=>router.push({pathname:'/army',params:{lineupId:id,
+          ...(setup.id==='legacy-standard'?{}:{matchSetupId:setup.id}),
+          ...(state.releaseSelection?{frozenLineupSetup:'1'}:{})}}),'lineup-edit')}
         <Text style={s.text}>{zh?'我保存的同版军表':'My saved rosters for this setup'}</Text>
         {own.length===0&&<Text style={s.text}>{zh?'此设备还没有符合本场版本和分数的军表。':'No saved roster matches this release and points limit on this device.'}</Text>}
         {own.map(a=>button(a.name,()=>setChoice(a.id),'lineup-army-'+a.id,false,choice===a.id))}

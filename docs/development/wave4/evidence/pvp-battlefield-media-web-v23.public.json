@@ -1,0 +1,37 @@
+{
+  "schema": "starcraft_tmg_wave4_battlefield_media_web_v1",
+  "status": "passed_engineering_battlefield_media",
+  "directoryRef": "build/wave4-web/slayer-elevated-v23-skirmish-selection-KPATiC",
+  "roomId": "product-wave4-pvp-a073364b-9147-43fb-ac56-0914f34dba99",
+  "signedActions": 6,
+  "stateHash": "bef5eb092ff334001e999f59b692e6105d45685a7c1933a9f287e7aff73314f8",
+  "views": [
+    {
+      "seatKey": "player1",
+      "viewportWidth": 1280,
+      "firebatPhotoLoaded": true,
+      "slayerSourceLabelVisible": true,
+      "localBgmLoopAndPauseVerified": true,
+      "stateHashUnchanged": true,
+      "replayMatchesCurrent": true
+    },
+    {
+      "seatKey": "player2",
+      "viewportWidth": 390,
+      "firebatPhotoLoaded": true,
+      "slayerSourceLabelVisible": true,
+      "localBgmLoopAndPauseVerified": true,
+      "stateHashUnchanged": true,
+      "replayMatchesCurrent": true
+    }
+  ],
+  "abilityScope": "scoped_native_abilities_v23",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "builderUnitMediaStatusMatched": true,
+  "builderEvidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web-v23.public.json",
+  "newUnitMediaSources": 11,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_morph_v1",
+  "status": "passed_scoped",
+  "definitionId": "card:cocoon/ravager-morph-any@1",
+  "results": [
+    {
+      "id": "wall",
+      "roomId": "wave4-fire-wall-morph-wall-fire-wall-morph-oUgXzj",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-morph-oUgXzj/wall",
+      "childId": "morphed:player2:1:ravager:1",
+      "morphRevision": 5,
+      "signedActions": 9,
+      "damage": 4,
+      "damageBeforePlacementAndSourceRemoval": true,
+      "sourceModelId": "enemy-model-1",
+      "survivingSourceModels": 0,
+      "lastModelWitness": {
+        "priorCasualtyModelIds": [
+          "enemy-model-2",
+          "enemy-model-3"
+        ],
+        "sourceSupplyBefore": 0,
+        "sourceSupplyAfter": 0,
+        "sourceActivationFinishedOnce": true,
+        "nextSideKey": "player1",
+        "nextLegalSpaceVerified": true,
+        "noSupplyLossCredited": true,
+        "handoffRevision": 7,
+        "passSeats": [
+          "player1",
+          "player2"
+        ],
+        "nextPhase": "assault"
+      },
+      "noEnemyCreditForSourceRemoval": true,
+      "coldReplay": true,
+      "stateHash": "2221d2cf7c6ed3b577a3fda787a05b89b766b58dbf6f5a9e46a87f83180bce7e"
+    },
+    {
+      "id": "clear",
+      "roomId": "wave4-fire-wall-morph-clear-fire-wall-morph-oUgXzj",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-morph-oUgXzj/clear",
+      "childId": "morphed:player2:1:ravager:1",
+      "morphRevision": 5,
+      "signedActions": 7,
+      "damage": 0,
+      "damageBeforePlacementAndSourceRemoval": false,
+      "sourceModelId": "enemy-model-1",
+      "survivingSourceModels": 0,
+      "lastModelWitness": {
+        "priorCasualtyModelIds": [
+          "enemy-model-2",
+          "enemy-model-3"
+        ],
+        "sourceSupplyBefore": 0,
+        "sourceSupplyAfter": 0,
+        "sourceActivationFinishedOnce": true,
+        "nextSideKey": "player1",
+        "nextLegalSpaceVerified": true,
+        "noSupplyLossCredited": true,
+        "handoffRevision": 5,
+        "passSeats": [
+          "player1",
+          "player2"
+        ],
+        "nextPhase": "assault"
+      },
+      "noEnemyCreditForSourceRemoval": true,
+      "coldReplay": true,
+      "stateHash": "9b660bb7dea3bf91c402734c4e39c55a3cd8bf20d244e2a8222b245c7e6f9ec4"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

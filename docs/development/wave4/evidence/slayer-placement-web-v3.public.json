@@ -1,0 +1,181 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/pvp-data-candidate-v1/web-slayer-place-certified-z9VcrO",
+  "results": [
+    {
+      "kind": "slayer-place-blink",
+      "definitionId": "unit:slayer__stalker_/blink-movement-phase@1",
+      "sourceRoomId": "wave4-slayer-multi-blink",
+      "sourceStateHash": "c723c17938ce789ee23c2e3a238cbb9ba4ab96b38e23925cb00ef84ca9560317",
+      "sourcePrefixReceipts": 0,
+      "trace": [
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "unit:slayer__stalker_/blink-movement-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "cf71a269854ffb3b841d3e118f59cddba09e88767781ed2f3c46da2d81e704a1"
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "slayer-place-blink",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "leadingModelId",
+            "placements",
+            "paymentCardInstanceIds"
+          ],
+          "modelCount": 2,
+          "nativeIntentOnly": true
+        }
+      ],
+      "modelsPlaced": 2,
+      "bloodshardTargetMarked": true
+    },
+    {
+      "kind": "slayer-place-warp-prism",
+      "definitionId": "card:warp_prism/phase-any@1",
+      "sourceRoomId": "wave4-slayer-multi-warp-prism",
+      "sourceStateHash": "70fbfab4c31b62dba602b014f22547bdba7e4a623647947256f88526bd9b6e46",
+      "sourcePrefixReceipts": 0,
+      "trace": [
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "card:warp_prism/phase-any@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "0ca4fa4c2cf6a339ce612f1b165d0c7e3147e4f7e72796a314d96dc584af95ab"
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "slayer-place-warp-prism",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 1500,
+          "clientWidth": 334,
+          "scrollWidth": 334,
+          "requiredFields": [
+            "leadingModelId",
+            "placements"
+          ],
+          "modelCount": 2,
+          "nativeIntentOnly": true
+        }
+      ],
+      "modelsPlaced": 2,
+      "bloodshardTargetMarked": true
+    },
+    {
+      "kind": "slayer-place-blink-constrained",
+      "definitionId": "unit:slayer__stalker_/blink-movement-phase@1",
+      "sourceRoomId": "wave4-slayer-multi-blink-constrained",
+      "sourceStateHash": "fda4d490a6b65022c525b0a75d5804c58ee04d4d34d5bf07f8cc830e31eecf5f",
+      "sourcePrefixReceipts": 0,
+      "trace": [
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "unit:slayer__stalker_/blink-movement-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "e2c2ba564d2427604d93ac2eb9086a61a8028aeec9fa196bf36d23eeddf69687"
+        }
+      ],
+      "signedActions": 1,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "slayer-place-blink-constrained",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 1500,
+          "clientWidth": 334,
+          "scrollWidth": 334,
+          "requiredFields": [
+            "leadingModelId",
+            "placements",
+            "paymentCardInstanceIds"
+          ],
+          "modelCount": 2,
+          "nativeIntentOnly": true
+        }
+      ],
+      "modelsPlaced": 2,
+      "bloodshardTargetMarked": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "slayer-place-blink",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "leadingModelId",
+        "placements",
+        "paymentCardInstanceIds"
+      ],
+      "modelCount": 2,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "slayer-place-warp-prism",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 1500,
+      "clientWidth": 334,
+      "scrollWidth": 334,
+      "requiredFields": [
+        "leadingModelId",
+        "placements"
+      ],
+      "modelCount": 2,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "slayer-place-blink-constrained",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 1500,
+      "clientWidth": 334,
+      "scrollWidth": 334,
+      "requiredFields": [
+        "leadingModelId",
+        "placements",
+        "paymentCardInstanceIds"
+      ],
+      "modelCount": 2,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 3,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

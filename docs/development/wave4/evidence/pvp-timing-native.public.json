@@ -1,0 +1,70 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_timing_native_v1",
+  "status": "passed_scoped_native_ranged_settlement",
+  "directoryRef": "build/wave4-web/timing-v18-native-7nB0bF",
+  "roomId": "wave4-v18-ground-armour-0",
+  "abilityScope": "scoped_native_abilities_v18",
+  "timingIds": [
+    "card:armory/vehicle-plating-any@2",
+    "card:engineering_bay/infantry-armor-any@2",
+    "card:evolution_chamber/carapace-any@2",
+    "card:forge/ground-armor-any@2",
+    "card:observer/gravitic-boosters-any@2",
+    "card:overseer/pneumatized-carapace-any@2",
+    "card:power_field/guardian-shell-any@2",
+    "card:robotics_facility/plasma-shields-any@2",
+    "card:twilight_council/veil-of-shadows-any@2",
+    "card:vanadium_plating/crystalline-alloy-any@2",
+    "card:zerg_swarm/brood-instinct-any@2"
+  ],
+  "declaredInitialPositions": true,
+  "declaredInitialTerrain": true,
+  "budgetBySide": {
+    "player1": 500,
+    "player2": 500
+  },
+  "definitionId": "card:forge/ground-armor-any@2",
+  "reactionRevision": 8,
+  "defenderSideKey": "player1",
+  "attackRevision": 11,
+  "instantControl": false,
+  "weapon": "Quad K12",
+  "attackResolutionHash": "e932158ea66925022cb4ca48a60f531fa4d4692210e09962bffc1721fb622430",
+  "armour": {
+    "dice": 3,
+    "rolls": [
+      6,
+      4,
+      2
+    ],
+    "unusedPreallocatedRolls": [
+      1,
+      1,
+      1
+    ],
+    "threshold": 4,
+    "saves": 3,
+    "originalSaves": 2,
+    "failedDieIndices": [
+      2
+    ],
+    "convertedFailedDieIndices": [
+      2
+    ],
+    "toughValue": 1
+  },
+  "damage": {
+    "damagePoolDice": 2,
+    "damagePerDie": 2,
+    "totalDamage": 4
+  },
+  "exhaustedOwnForge": true,
+  "signedActions": 11,
+  "stateHash": "226443e03a4b20f801ad9e4a4bf873bcd8068364be6ca40538be450cbf2180f8",
+  "readOnlyColdReplay": true,
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "trainingTruth": false,
+  "modelCalls": 0
+}

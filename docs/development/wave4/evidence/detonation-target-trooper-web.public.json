@@ -1,0 +1,74 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/stukov-units/detonation-target-trooper-web-jAVhxM",
+  "results": [
+    {
+      "kind": "dark-swarm-decline-detonates",
+      "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+      "sourceRoomId": "wave4-detonation-target-dark-swarm-decline-detonates-1",
+      "sourceStateHash": "7cb9c488fdce48fdc91460221d271d61f28787bb083b6858f0db5c795cb2c6d7",
+      "sourcePrefixReceipts": 13,
+      "trace": [
+        {
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "d94e83485ebf5313b7b33c39d2a135a9d3f5f765f4b34d5c385b40ef53ea5f8d"
+        },
+        {
+          "actionType": "prepare_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "fd4dd343c2c0294d3ad4829edaf7c798d9e6074f8b69c5495d93f88526d62927"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "2fb7fbbf116f16a175dc7dda78323020241ab1a66b04f07d63ea6b78a2d19ed7"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "049dd83492aa7e9b67a03f7292362890ae8f275e198d77898bcb1f24804cf1b3"
+        },
+        {
+          "actionType": "finish_ranged_attack_sequence",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 5,
+          "stateHash": "4c472f2792cfbc45ecf1c063a1a6ec1ff29b0c9cc614f81daaac791d138b56ed"
+        },
+        {
+          "actionType": "finish_activation",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 6,
+          "stateHash": "bd85af2e8f60966edb2769d5331621876b62813f0bd74325a648f236e7238b6d"
+        }
+      ],
+      "signedActions": 6,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": []
+    }
+  ],
+  "signedActions": 6,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

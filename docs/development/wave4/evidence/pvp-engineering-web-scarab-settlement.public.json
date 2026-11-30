@@ -1,0 +1,114 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_linked_scarab_settlement_v1",
+  "abilityScope": "scoped_native_abilities_v3",
+  "skirmishTerminal": {
+    "scale": "Skirmish",
+    "roomId": "product-wave4-pvp-47453f31-99a4-4a1c-984d-8a953f6b32a5",
+    "checkpointRevision": 5,
+    "openingStateHash": "05a55b55f6e4d531fb7ae7e5f2051f2992774fc03da66ab8f7bff7287ffb0717",
+    "revision": 131,
+    "stateHash": "cafba2f341ffc6767d3756eb42a3de5f47125cd388bb988eb671d006fbc5560c",
+    "round": 5,
+    "phase": "cleanup",
+    "scores": {
+      "player1": 1,
+      "player2": 0
+    },
+    "terminal": true,
+    "signedActions": 126,
+    "actualAttacks": [
+      {
+        "revision": 12,
+        "attackerSideKey": "player2",
+        "attackerPieceId": "player2-unit-1",
+        "weaponName": "Perdition Flamethrower",
+        "targetPieceId": "player1-unit-1",
+        "casualtyCount": 0
+      },
+      {
+        "revision": 37,
+        "attackerSideKey": "player2",
+        "attackerPieceId": "player2-unit-1",
+        "weaponName": "Perdition Flamethrower",
+        "targetPieceId": "player1-unit-1",
+        "casualtyCount": 0
+      },
+      {
+        "revision": 84,
+        "attackerSideKey": "player1",
+        "attackerPieceId": "player1-unit-1",
+        "weaponName": "Particle Disruptors",
+        "targetPieceId": "player2-unit-1",
+        "casualtyCount": 3
+      },
+      {
+        "revision": 86,
+        "attackerSideKey": "player2",
+        "attackerPieceId": "player2-unit-3",
+        "weaponName": "Quad K12",
+        "targetPieceId": "player1-unit-2",
+        "casualtyCount": 0
+      },
+      {
+        "revision": 90,
+        "attackerSideKey": "player2",
+        "attackerPieceId": "player2-unit-1",
+        "weaponName": "Perdition Flamethrower",
+        "targetPieceId": "player1-unit-2",
+        "casualtyCount": 0
+      },
+      {
+        "revision": 118,
+        "attackerSideKey": "player2",
+        "attackerPieceId": "player2-unit-3",
+        "weaponName": "Quad K12",
+        "targetPieceId": "player1-unit-2",
+        "casualtyCount": 0
+      },
+      {
+        "revision": 122,
+        "attackerSideKey": "player2",
+        "attackerPieceId": "player2-unit-1",
+        "weaponName": "Perdition Flamethrower",
+        "targetPieceId": "player1-unit-2",
+        "casualtyCount": 0
+      }
+    ],
+    "abilities": [
+      {
+        "revision": 76,
+        "type": "bloodshard_blink_target_marked",
+        "definitionId": "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
+        "pieceId": "player1-unit-1",
+        "targetPieceId": "player2-unit-1"
+      }
+    ],
+    "fullMatchAdmission": false,
+    "finalRound": 5,
+    "winnerSideKey": "player1",
+    "terminalReason": "mission_scheduled_round_limit",
+    "recoveredBothSeats": true
+  },
+  "standard": {
+    "roomId": "product-wave4-pvp-1f52546e-f418-453c-be2c-1c8acf8c48ab",
+    "checkpointRevision": 66,
+    "checkpointHash": "e5e20871fad6c133da81488c29d92df16356d8c19906569fc8ff3b3886442352",
+    "triggeringRevision": 63,
+    "resolutionRevision": 67,
+    "stateHash": "e6c4a55930b96f05f8bd99a972f645075953873fa0041834b354c4ca45314001",
+    "actor": "summoned:3:solarite_scarab",
+    "target": "player2-unit-1",
+    "attack": "Solarite Blast",
+    "casualtyCount": 3,
+    "definitionId": "unit:solarite_scarab/explosive-charge-assault-phase@1",
+    "defenderSeatKey": "player2",
+    "resumedSideKey": "player2",
+    "sourceRemoved": true,
+    "linkedActivationClosed": true,
+    "detonationClosed": true,
+    "independentColdReplay": true
+  },
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

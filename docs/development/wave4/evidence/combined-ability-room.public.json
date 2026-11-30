@@ -1,0 +1,80 @@
+{
+  "abilityScope": "scoped_native_abilities_v29",
+  "roomId": "wave4-combined-ability-binding",
+  "roomRevision": 0,
+  "stateHash": "90b62b2db8e1581d5f703065ee6786c02259962baf42447cd4cedfd41ad2cca2",
+  "directoryRef": "build/wave4-web/combined-room-TSBdA1",
+  "sourceHeldDefinitions": 39,
+  "casualtyPolicy": {
+    "schema": "starcraft_tmg_before_casualty_batch_policy_v1",
+    "version": "1.11.0",
+    "ruleAtomId": "rule-atom:wave4/before-casualty-batch-detonation@1",
+    "sourceDefinitionIds": [
+      "unit:infested_marine/detonation-any-phase@1",
+      "unit:infested_trooper/detonation-any-phase@1"
+    ],
+    "allocationBeforeDestruction": true,
+    "pendingModelsRemainOnBattlefield": true,
+    "alreadyAllocatedModelsCannotBeAllocatedAgain": true,
+    "trainingTruth": false,
+    "damageHosts": [
+      "ranged",
+      "melee",
+      "automatic_hits",
+      "blast_template",
+      "direct_removal",
+      "consume_payment"
+    ],
+    "allocationOnlyReservations": true,
+    "preserveOutsideActivationTiming": true,
+    "sealedHostCompletionDeferred": true,
+    "delegatedAttackOwners": [
+      "auto_turret_overwatch",
+      "khassar_shot",
+      "khassar_fight",
+      "khassar_charge",
+      "attack_target_reaction",
+      "ranged_declaration"
+    ],
+    "preserveRangedWeaponSequence": true,
+    "preserveDelegatedCompletionAfterParticipantDeath": true,
+    "preserveDeclaredAttackCompletionAfterSourceDeath": true,
+    "externalHitsOwners": [
+      "corrosive_bile",
+      "sabotage_drone",
+      "psionic_storm",
+      "photon_overcharge",
+      "fire_wall"
+    ],
+    "preserveDelayedEffectAfterSourceDeath": true,
+    "preserveReserveEntryActivationContext": true,
+    "directRemovalOwners": [
+      "disengage",
+      "consume"
+    ],
+    "preserveRemovalProofAfterReactions": true,
+    "reserveCommittedPaymentBeforeReactions": true,
+    "preserveFireWallMovementAfterCasualtyReaction": true
+  },
+  "disengage": {
+    "roomId": "wave4-combined-disengage",
+    "stateHash": "53adc92436f22d2089de3a14b0cfc8b0312b6ef530f8353631f695879ad2cb67",
+    "signedActions": [
+      "resolve_mission_start_of_round",
+      "choose_first_actor",
+      "disengage",
+      "pass_reaction_family_window",
+      "pass_reaction_family_window"
+    ],
+    "lastModelRemovedOnce": true
+  },
+  "firebatMillimetres": [
+    190,
+    60
+  ],
+  "defilerPayments": [
+    "unit:defiler/dark-swarm-assault-phase@1",
+    "unit:defiler/plague-assault-phase@1"
+  ],
+  "productionReady": false
+}

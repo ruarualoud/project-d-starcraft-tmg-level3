@@ -1,0 +1,169 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_combat_v1",
+  "status": "verified_signed_combat_checkpoint",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "directoryRef": "build/wave4-web/slayer-elevated-v23-release-1emIF8",
+  "abilityScope": "scoped_native_abilities_v23",
+  "results": [
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-70bfb3bd-9e87-416e-8a4f-1efc3accb7fb",
+      "checkpointRevision": 5,
+      "openingStateHash": "4fb284a6e6f5f106cae3fbecfd8c7c819aa9f2c0b7037b5c21bfff19badb1a54",
+      "revision": 58,
+      "stateHash": "3d843e5f34d99bf038d8e38595c85b77b03b82821d71b29ceeb73fb68612f6b1",
+      "round": 2,
+      "phase": "assault",
+      "scores": {
+        "player1": 0,
+        "player2": 1
+      },
+      "terminal": false,
+      "signedActions": 53,
+      "actualAttacks": [
+        {
+          "revision": 17,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Particle Disruptors",
+          "targetPieceId": "player2-unit-9",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 27,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-9",
+          "weaponName": "Twin Cannon",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 1
+        },
+        {
+          "revision": 52,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Particle Disruptors",
+          "targetPieceId": "player2-unit-9",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 57,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-9",
+          "weaponName": "Shock Cannon",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 1
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 6,
+          "type": "spawn_round_ability_lock_bound",
+          "definitionId": "card:stukov_s_forces/hostile-incubation-any@1",
+          "pieceId": "special:1:infested_missile_turret:1"
+        },
+        {
+          "revision": 19,
+          "type": "infestation_damage_cleanup_completed",
+          "definitionId": "unit:stukov/bio-kill-switch-assault-phase@1",
+          "pieceId": "player2-unit-10"
+        },
+        {
+          "revision": 23,
+          "type": "reaction_ability_resolved",
+          "definitionId": "card:forge/ground-armor-any@2",
+          "pieceId": "player1-tactical-1"
+        },
+        {
+          "revision": 42,
+          "type": "spawn_round_ability_lock_bound",
+          "definitionId": "card:tal_darim/proxy-pylon-any@1",
+          "pieceId": "special:2:tal_darim_pylon:2"
+        },
+        {
+          "revision": 43,
+          "type": "bloodshard_blink_target_marked",
+          "definitionId": "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
+          "pieceId": "player1-unit-1",
+          "targetPieceId": "player2-unit-10"
+        },
+        {
+          "revision": 54,
+          "type": "infestation_damage_cleanup_completed",
+          "definitionId": "unit:stukov/bio-kill-switch-assault-phase@1",
+          "pieceId": "player2-unit-10"
+        }
+      ],
+      "firebatActions": [],
+      "firebatSettlements": {
+        "completed": []
+      },
+      "fireWallActions": [],
+      "siegeModeTransforms": [
+        {
+          "revision": 48,
+          "pieceId": "player2-unit-9",
+          "active": true,
+          "effectiveSize": 3,
+          "sideKey": "player2",
+          "resourceType": "BM",
+          "resourceCost": 1
+        }
+      ],
+      "siegeSettlements": {
+        "completed": [
+          {
+            "pieceId": "player2-unit-9",
+            "attackRevision": 57,
+            "primaryTargetUnitId": "player1-unit-1",
+            "primaryTargetModelId": "player1-unit-1-model-2",
+            "templateCenter": {
+              "xInches": 28.802,
+              "yInches": 33.742
+            },
+            "templateDeclarationHash": "88e67e826ad6fb9428e5c54e6204d23aac1d2145754117997a7d49ad4a47a269",
+            "batchOrderUnitIds": [
+              "player1-unit-1"
+            ],
+            "batches": [
+              {
+                "revision": 57,
+                "targetId": "player1-unit-1",
+                "mainTarget": true,
+                "coveredModels": 1,
+                "attackDice": 5,
+                "armourDice": 1,
+                "surgeResults": [
+                  1
+                ],
+                "bypassedArmourHits": 1,
+                "supplyLost": 1,
+                "casualtyModelIds": [
+                  "player1-unit-1-model-2"
+                ],
+                "attackResolutionHash": "506c6313e8ddb2d13d11de521657f639f65c4bc823744788ab96024f008118aa"
+              }
+            ],
+            "completedRevision": 57
+          }
+        ]
+      },
+      "budgetBySide": {
+        "player1": {
+          "mineralSpent": 2000,
+          "mineralUnspent": 0,
+          "vespeneSpent": 185
+        },
+        "player2": {
+          "mineralSpent": 2000,
+          "mineralUnspent": 0,
+          "vespeneSpent": 200
+        }
+      },
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

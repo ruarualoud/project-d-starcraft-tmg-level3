@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { Image as ExpoImage } from "expo-image";
 import { battlefieldSoundtrack } from "../../../../packages/client-domain/battlefield-soundtrack-v1.mjs";
+import { nativePlaguePaymentSummaryV1 } from "../../../../packages/client-domain/native-action-form-v1.mjs";
 import { setAudioModeAsync, useAudioPlayer } from "expo-audio";
 import * as DocumentPicker from "expo-document-picker";
 import Svg, {
@@ -49,6 +50,7 @@ import {
   STARCRAFT_TMG_BATTLEFIELD_MAP_SOURCE,
   mediaUri,
   randomStarcraftTmgPresentationMediaEntryV1,
+  readStarcraftTmgReleaseUnitMediaV1,
   starcraftTmgBattlefieldMapOverlaySourceV1,
   starcraftTmgBattlefieldMapSourceV2,
   starcraftTmgBattlefieldUnitMediaAssetsV1,
@@ -682,6 +684,9 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
   const [combatTimelineLoading, setCombatTimelineLoading] = useState(false);
   const [casualtyDraft, setCasualtyDraft] = useState<{ key: string; ids: string[] } | null>(null);
   const [selectedModelId, setSelectedModelId] = useState<string | null>(null);
+  const [releaseUnitMedia, setReleaseUnitMedia] = useState<{
+    key: string; units: Awaited<ReturnType<typeof readStarcraftTmgReleaseUnitMediaV1>>;
+  } | null>(null);
   const [selectedDomainId, setSelectedDomainId] = useState<string | null>(null);
   const [nativeDomainId, setNativeDomainId] = useState<string | null>(null);
   const nativePointPicker = useRef<((point: BattlefieldPointV1) => void) | null>(null);
@@ -744,6 +749,22 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     selectedModelId,
   }), [view.roomProjection, view.legalSpace, view.pendingPreview, selectedModelId]);
   const projection = view.roomProjection || {};
+  const releaseId = projection.matchBinding?.releaseBinding?.releaseId;
+  const releaseDatasetHash = projection.matchBinding?.releaseBinding?.normalizedDatasetHash;
+  const wave4Pvp = typeof releaseId === "string" && releaseId.startsWith("wave4-");
+  const mediaBindingKey = wave4Pvp
+    && typeof releaseId === "string" && typeof releaseDatasetHash === "string"
+    ? `${releaseId}:${releaseDatasetHash}` : null;
+  useEffect(() => {
+    if (!mediaBindingKey || !connection.online) return;
+    const controller = new AbortController();
+    void readStarcraftTmgReleaseUnitMediaV1(releaseId, releaseDatasetHash, controller.signal)
+      .then(units => {
+        if (!controller.signal.aborted) setReleaseUnitMedia({ key: mediaBindingKey, units });
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [connection.online, mediaBindingKey, releaseId, releaseDatasetHash]);
   useEffect(() => {
     // A compiler-backed map can contain thousands of exact collision cells.
     // Keep its art legible at first view; the Rules terrain button still
@@ -795,12 +816,21 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
   };
   const viewer = projection.viewer || {};
   const cards: BattleResourceCard[] = productState.cardResources?.[viewer.seatKey] ?? [];
-  const cardNames = Object.fromEntries(cards.map(card => [card.cardInstanceId, card.cardName]));
+  const publicPaymentCards = Object.values(productState.publicRosterDisclosureBySide || {})
+    .flatMap((roster: any) => Array.isArray(roster?.publicCards) ? roster.publicCards : []);
+  const cardNames = Object.fromEntries([...publicPaymentCards, ...cards].flatMap(card => {
+    const id = card?.cardInstanceId ?? card?.id;
+    return typeof id === "string" && typeof card?.cardName === "string" && card.cardName ? [[id, card.cardName]] : [];
+  }));
   const cardFilter = resourceCardFilter ? cards.find(card => card.cardInstanceId === resourceCardFilter) : undefined;
   const abilityBlocks: {sourceId: string; abilityName: string; reason: string; paidCardInstanceIds?: string[]}[] =
     productState.battleAbilityBlocks ?? [];
   const visibleAbilityBlocks = cardFilter ? abilityBlocks.filter(row => row.sourceId === cardFilter.cardInstanceId
     || row.paidCardInstanceIds?.includes(cardFilter.cardInstanceId)) : abilityBlocks;
+  const ownReserveModelIds = new Map<string, string[]>(roomPieces.flatMap((piece: any) =>
+    piece.sideKey === viewer.seatKey && piece.isInReserves === true && Array.isArray(piece.models)
+      ? [[piece.id, piece.models.filter((model: any) => !model.isDestroyed).map((model: any) => model.id)] as [string, string[]]]
+      : []));
   const capabilities = new Set<string>(
     Array.isArray(viewer.capabilities) ? viewer.capabilities.map(String) : [],
   );
@@ -1129,6 +1159,10 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
   const draftOutsideRange = movementUsed !== null && movementMaximum != null && movementUsed * 1000 > movementMaximum;
   const selectedMedia = selectedModel
     ? starcraftTmgBattlefieldUnitMediaAssetsV1(selectedModel.officialUnitRecordKey ?? selectedModel.unitId) : null;
+  const selectedReleaseMedia = mediaBindingKey && releaseUnitMedia?.key === mediaBindingKey && selectedModel?.officialUnitRecordKey
+    ? releaseUnitMedia.units[selectedModel.officialUnitRecordKey] : null;
+  const selectedProductPhoto = selectedReleaseMedia?.status === "reviewed_product_photo"
+    ? mediaUri(selectedReleaseMedia.path) : null;
   const selectedPieceId = selectedModel?.pieceId || roomPieces.find((piece: any) =>
     Array.isArray(piece.models) && piece.models.some((model: any) => model.id === selectedModelId))?.id || selectedModelId;
   const selectedRoomPiece = roomPieces.find((piece: any) => piece.id === selectedPieceId);
@@ -2204,6 +2238,14 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
             zh={zh}
           />
         )}
+        {selectedModel && selectedProductPhoto && (
+          <ExpoImage
+            source={{ uri: selectedProductPhoto }}
+            contentFit="contain"
+            style={styles.commPortrait}
+            accessibilityLabel={zh ? `${selectedModel.label} 官方商品照` : `${selectedModel.label} official product photo`}
+          />
+        )}
         <View style={styles.mediaCopy}>
           <Text style={styles.panelTitle}>{selectedModel?.label || (zh ? "未选择单位" : "No unit selected")}</Text>
           {selectedMedia?.portraitPresentation?.source === "sc2_art" && (
@@ -2211,6 +2253,16 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
           )}
           {selectedMedia?.portraitPresentation?.source === "unit_card_art" && (
             <Text style={styles.metaText}>{zh ? "单位卡原图 · 战桌动效" : "Unit card artwork · tabletop motion"}</Text>
+          )}
+          {selectedReleaseMedia && (
+            <Text style={styles.metaText} testID="battlefield-release-unit-media">
+              {selectedReleaseMedia.status === "reviewed_product_photo"
+                ? (zh ? "官方商品照 · 卡图未提供" : "Official product photo · card image unavailable")
+                : (zh ? "官方卡图未提供" : "Official card image unavailable")}
+            </Text>
+          )}
+          {selectedMedia?.sharedCommunication && (
+            <Text style={styles.metaText}>{zh ? "共用通讯形象" : "Shared comms"} · {selectedMedia.communicationChannel?.replace(/_/g, " ")}</Text>
           )}
           <Text style={styles.metaText}>
             {zh
@@ -2871,7 +2923,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                   if (domain?.parameterKind && BOARD_CASUALTY_KINDS.has(domain.parameterKind) && boardCasualties) return null;
                   const title = domain?.isDeployment && domain.actionType !== "deploy" ? deploymentName(domain)
                     : actionLabel(raw.abilityName || entry.label, entry.actionType, entry.pieceId, raw.weaponName);
-                  const explanation = ACTION_GUIDE[entry.actionType]?.why[zh ? 0 : 1];
+                  const explanation = (domain && nativePlaguePaymentSummaryV1(domain.raw, unitNames))
+                    || ACTION_GUIDE[entry.actionType]?.why[zh ? 0 : 1];
                   const source = raw.sourceAction ?? raw;
                   const sourceCard = cardEffect && cardNames[source.sourceCardInstanceId
                     ?? source.constraints?.sourceCardInstanceId ?? source.sourceInstanceId];
@@ -2880,7 +2933,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                     : entry.actionType === "pass" ? (zh ? "本阶段 Pass" : "Pass this phase")
                       : (zh ? "预览" : "Preview");
                   return (
-                    <View key={domain?.domainId ?? finite?.actionKey} style={styles.actionCard}>
+                    <View key={domain?.domainId ?? finite?.actionKey} testID={domain ? `native-domain-${domain.domainId}` : undefined} style={styles.actionCard}>
                       <View style={styles.actionUnitTitle}>
                         {unitIcon(entry.pieceId, raw)}
                         <Text style={styles.actionTitle}>{title}</Text>
@@ -2904,9 +2957,11 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                             }} />
                           {nativeDomainId === domain.domainId && <NativeActionForm key={domain.domainId}
                               domain={domain.raw}
+                              wave4Pvp={wave4Pvp}
+                              reserveModelIds={domain.pieceId ? ownReserveModelIds.get(domain.pieceId) : undefined}
                               modelIds={scene.models.filter(model => model.pieceId === domain.pieceId && model.kind === "model").map(model => model.id)}
                               tokenIds={scene.tokens.flatMap(token => token.sourceTokenId ? [token.sourceTokenId] : [])}
-                              names={Object.fromEntries([...Object.entries(cardNames), ...scene.models.flatMap(model =>
+                              names={Object.fromEntries([...Object.entries(cardNames), ...Object.entries(combatNames), ...scene.models.flatMap(model =>
                                 [[model.id, model.label || model.id], [model.pieceId, unitNames[model.pieceId] || model.label]]),
                                 ...deploymentDomains.flatMap(option => option.entrySegments.map(segment =>
                                   [segment.segmentId, entrySegmentLabel(segment, unitNames, zh)])),
@@ -3233,7 +3288,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                 event: { type?: string; tokenId?: string; coordinate?: BattlefieldPointV1; chargeRoll?: number; effectKind?: string; abilityName?: string;
                   modelPositionCount?: number; rollEffect?: Record<string, number>; resourceType?: string; resourceCost?: number;
                   exhaustedCardInstanceIds?: string[]; cardInstanceId?: string; choice?: string;
-                  affectedPieceIds?: string[] }, index: number,
+                  affectedPieceIds?: string[]; targetId?: string; damage?: number; casualtyModelIds?: string[] }, index: number,
               ) => {
                 if (event.type === "broodmother_effect_applied" && event.choice) {
                   const effect = BROODMOTHER_EFFECT_LABELS[event.choice]?.[zh ? 0 : 1] || event.choice;
@@ -3242,6 +3297,14 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                     {effect}{" · "}{affected.length > 0
                       ? (zh ? `受益单位 ${affected.join("、")}` : `Affected units ${affected.join(", ")}`)
                       : (zh ? "当前没有符合条件的在场友军" : "No eligible friendly units on the battlefield")}
+                  </Text>;
+                }
+                if (event?.type === "alarak_friendly_damage_paid" && event.targetId) {
+                  const donor = unitNames[event.targetId] ?? event.targetId;
+                  const removed = (event.casualtyModelIds ?? []).map(id => combatNames[id] ?? id);
+                  return <Text key={index} style={styles.metaText}>
+                    {zh ? `${donor} 承受 ${event.damage} 点伤害` : `${donor} takes ${event.damage} damage`}
+                    {removed.length > 0 && (zh ? ` · 移除 ${removed.join(" → ")}` : ` · Remove ${removed.join(" → ")}`)}
                   </Text>;
                 }
                 if (event?.type === "reaction_ability_resolved" && event.abilityName) {
@@ -3453,6 +3516,7 @@ const styles = StyleSheet.create({
   dragOverlay: { position: "absolute", bottom: 8, left: 8, right: 8, alignItems: "center" },
   dragOverlayText: { color: "#f8fafc", backgroundColor: "#0f172a", borderRadius: 7, padding: 7, fontWeight: "700", fontSize: 12 },
   mediaCard: { minHeight: 96, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10, borderRadius: 10, padding: 10, backgroundColor: "#08202d", borderWidth: 1, borderColor: "#155e75" },
+  commPortrait: { width: 86, height: 72, borderRadius: 8, backgroundColor: "#020617", borderWidth: 1, borderColor: "#67e8f9" },
   mediaCopy: { minWidth: 180, flex: 1, gap: 4 },
   mediaControls: { width: "100%", minWidth: 0, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
   sidePanel: { gap: 10, minWidth: 0, maxWidth: "100%" },

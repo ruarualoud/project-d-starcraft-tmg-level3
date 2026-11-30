@@ -1,0 +1,192 @@
+{
+  "schema": "starcraft_tmg_wave4_reaver_microfactory_v1",
+  "status": "passed_scoped",
+  "results": [
+    {
+      "variant": "scarab",
+      "definitionId": "unit:reaver/scarab-movement-phase@1",
+      "roomId": "wave4-reaver-microfactory-scarab",
+      "childId": "summoned:1:scarab",
+      "directoryRef": "build/wave4-web/reaver/microfactory-V7lwr8/scarab",
+      "signedActions": 25,
+      "stateHash": "e3ad1af3bb696d4f8beb55ceb0975882b4e4442a791fb18a9b2a4799bf00ad5c",
+      "actions": [
+        "resolve_mission_start_of_round",
+        "choose_first_actor",
+        "resolve_unit_lifecycle_ability",
+        "move",
+        "finish_activation",
+        "pass",
+        "pass",
+        "choose_first_actor",
+        "pass",
+        "pass",
+        "choose_first_actor",
+        "pass",
+        "pass",
+        "determine_current_product_mission_marker_control",
+        "score_mission",
+        "check_mission_end_game",
+        "resolve_current_product_end_of_round_effects",
+        "resolve_unit_timed_life",
+        "resolve_current_product_cleanup_refresh",
+        "resolve_current_product_next_round_initiative",
+        "resolve_mission_start_of_round",
+        "choose_first_actor",
+        "resolve_unit_lifecycle_ability",
+        "resolve_unit_lifecycle_ability",
+        "decline_summoned_move"
+      ],
+      "declined": false,
+      "capacityConsumerVerified": true,
+      "formFromNativeDomainVerified": true,
+      "zeroSupplyAndSummonPhaseLockPreserved": true,
+      "readOnlyColdReplay": true,
+      "roundEnd": {
+        "definitionId": "unit:scarab/timed-life-any-phase@1",
+        "removedOnce": true,
+        "noSupplyLoss": true,
+        "capacityReleased": true,
+        "round": 2,
+        "phase": "movement",
+        "noOpponentKillAttribution": true
+      },
+      "override": {
+        "definitionId": "unit:reaver/microfactory-movement-phase@1",
+        "reusedDefinitionId": "unit:reaver/scarab-movement-phase@1",
+        "originalUsePreserved": true,
+        "consumedRound": 2,
+        "variantAndOtherParentExcluded": true,
+        "grantExpiresAfterRound": true,
+        "roundNamedUseStillEnforced": true,
+        "actualPaidPsionicEnergy": 2
+      }
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "engineeringScarabGeometry": [
+    {
+      "schema": "starcraft_tmg_engineering_image_base_estimate_v1",
+      "recordKey": "army_units:phasing_scarab",
+      "sourceRecordHash": "c946cf0f307a05b4b72eaba81f0c216fff8ae53a4a12ec80c4389f275db99c7d",
+      "payloadHash": "9a5cab51beb1c92b93b19a65fcb928531dd93b5f13f9b67f9ffd19ab351c5fb7",
+      "shape": "round",
+      "diameterMillimetres": 50,
+      "uncertaintyMillimetres": {
+        "minimum": 40,
+        "maximum": 65
+      },
+      "measurement": {
+        "viewportPixels": [
+          1280,
+          720
+        ],
+        "scarabHorizontalExtentPixels": [
+          507,
+          594
+        ],
+        "reaverHorizontalExtentPixels": [
+          660,
+          898
+        ],
+        "reaverReferenceDiameterMillimetres": 150,
+        "selectedNearestPublishedBoxDiameter": true,
+        "perspectiveUncertaintyRetained": true
+      },
+      "sourceImage": {
+        "ref": "docs/development/wave4/scarab-geometry-review.zh-CN.md",
+        "url": "https://starcraft-tmg.com/files/scaled-thumbs/news/double-the-action-with-the-new-starcraft-tabletop-miniatures-game-2-player-starter-set/5%20w4%20-%20content%20-%2016x9.png.jpg/1920_1080.webp?ts=1795704275",
+        "byteLength": 300484,
+        "byteHash": "41f6ded099ef47c3505a94d68e869ec231814555e462b6c8dc46c95d9eb9be39"
+      },
+      "officialPhysicalAuthority": false,
+      "usageScope": "conditional_engineering",
+      "productionRoomEligible": false,
+      "trainingTruth": false,
+      "estimateHash": "f8810a554c3777e4e1652a3dcc7f12d0bda9906852c446de0adf2b0a2d0a493f"
+    },
+    {
+      "schema": "starcraft_tmg_engineering_image_base_estimate_v1",
+      "recordKey": "army_units:scarab",
+      "sourceRecordHash": "4617fbbec0b2610aa8cec785aa889b3dff16e5dff93af214c95994845161c9fc",
+      "payloadHash": "e16a85bc1004c005f5f45d5abc1db064ef278e14e6441e44a74947d1e74439d6",
+      "shape": "round",
+      "diameterMillimetres": 50,
+      "uncertaintyMillimetres": {
+        "minimum": 40,
+        "maximum": 65
+      },
+      "measurement": {
+        "viewportPixels": [
+          1280,
+          720
+        ],
+        "scarabHorizontalExtentPixels": [
+          507,
+          594
+        ],
+        "reaverHorizontalExtentPixels": [
+          660,
+          898
+        ],
+        "reaverReferenceDiameterMillimetres": 150,
+        "selectedNearestPublishedBoxDiameter": true,
+        "perspectiveUncertaintyRetained": true
+      },
+      "sourceImage": {
+        "ref": "docs/development/wave4/scarab-geometry-review.zh-CN.md",
+        "url": "https://starcraft-tmg.com/files/scaled-thumbs/news/double-the-action-with-the-new-starcraft-tabletop-miniatures-game-2-player-starter-set/5%20w4%20-%20content%20-%2016x9.png.jpg/1920_1080.webp?ts=1795704275",
+        "byteLength": 300484,
+        "byteHash": "41f6ded099ef47c3505a94d68e869ec231814555e462b6c8dc46c95d9eb9be39"
+      },
+      "officialPhysicalAuthority": false,
+      "usageScope": "conditional_engineering",
+      "productionRoomEligible": false,
+      "trainingTruth": false,
+      "estimateHash": "12fbf61ff522b7e0f63091d43e1db62791f40053189960c14e3c17fb113b2b9a"
+    },
+    {
+      "schema": "starcraft_tmg_engineering_image_base_estimate_v1",
+      "recordKey": "army_units:solarite_scarab",
+      "sourceRecordHash": "44cc4955bc754e07e96d542814052bd04158fe21fe88a9125b01d6673889f8ad",
+      "payloadHash": "76734f0e6ec30afe8e274e762f534654c19958a66a8df118d14875a5c539b98f",
+      "shape": "round",
+      "diameterMillimetres": 50,
+      "uncertaintyMillimetres": {
+        "minimum": 40,
+        "maximum": 65
+      },
+      "measurement": {
+        "viewportPixels": [
+          1280,
+          720
+        ],
+        "scarabHorizontalExtentPixels": [
+          507,
+          594
+        ],
+        "reaverHorizontalExtentPixels": [
+          660,
+          898
+        ],
+        "reaverReferenceDiameterMillimetres": 150,
+        "selectedNearestPublishedBoxDiameter": true,
+        "perspectiveUncertaintyRetained": true
+      },
+      "sourceImage": {
+        "ref": "docs/development/wave4/scarab-geometry-review.zh-CN.md",
+        "url": "https://starcraft-tmg.com/files/scaled-thumbs/news/double-the-action-with-the-new-starcraft-tabletop-miniatures-game-2-player-starter-set/5%20w4%20-%20content%20-%2016x9.png.jpg/1920_1080.webp?ts=1795704275",
+        "byteLength": 300484,
+        "byteHash": "41f6ded099ef47c3505a94d68e869ec231814555e462b6c8dc46c95d9eb9be39"
+      },
+      "officialPhysicalAuthority": false,
+      "usageScope": "conditional_engineering",
+      "productionRoomEligible": false,
+      "trainingTruth": false,
+      "estimateHash": "70d320702db135eaae124c4e73cd470275329bfa45a4fc5097414f5055e999d3"
+    }
+  ],
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

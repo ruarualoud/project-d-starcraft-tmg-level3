@@ -7,7 +7,7 @@
 // error/unavailable states. No credential, seat token or Room mutation ever
 // passes through this client.
 
-import type { DataPackage } from '../types';
+import type { DataPackage, EngineeringReleaseSelection } from '../types';
 
 export const ROSTER_PLANNING_API_PREFIX = '/starcraft-tmg-level3/roster-planning/v1';
 
@@ -35,11 +35,14 @@ function baseUrl(): string {
   return process.env.EXPO_PUBLIC_STARCRAFT_TMG_API_ORIGIN || '';
 }
 
-async function send<T>(method: string, subpath: string, body?: unknown, setupId?: string): Promise<T> {
+async function send<T>(method: string, subpath: string, body?: unknown, setupId?: string, lineupId?: string): Promise<T> {
+  const lineupSetup = subpath === 'match-setup' && lineupId
+    ? '/starcraft-tmg-level3/product/v1/lineups/' + encodeURIComponent(lineupId) + '/setup' : undefined;
   let response: Response;
   try {
-    response = await globalThis.fetch(`${baseUrl()}${ROSTER_PLANNING_API_PREFIX}/${subpath}`, {
+    response = await globalThis.fetch(baseUrl() + (lineupSetup ?? `${ROSTER_PLANNING_API_PREFIX}/${subpath}`), {
       method,
+      ...(lineupSetup ? { credentials: 'include' as const } : {}),
       headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
         ...(setupId ? { 'x-starcraft-match-setup':setupId } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -71,6 +74,7 @@ export interface WorkspaceSessionSetup {
 
 export type RosterMatchSetup = {
   id:string; mission:string; deployment:string; scale:string; minerals:number;
+  sourceHash?:string; officialDatasetHash?:string; releaseSelection?:EngineeringReleaseSelection;
   mapBinding:{missionRecordKey:string;deploymentRecordKey:string;seedId:string};
   missionMarkers:{targetId:string}[];
 };
@@ -80,7 +84,7 @@ function clientOperations(request: <T>(method:string, subpath:string, body?:unkn
   previewSkillRefresh: () => request<{previewHash:string;existingSkills:number;sectionCount:number;affected:number;
     unrepresentedFactions:string[]}>('POST','skill-refresh-preview',{}),
   matchSetup: () => request<{setup:RosterMatchSetup; catalogue:DataPackage & {
-    source:{officialDatasetHash:string;dataVersions:{unitsVersion:string;cardsVersion:string;rulesVersion:string}}
+    source:{officialDatasetHash:string;releaseSourceHash?:string;dataVersions:{unitsVersion:string;cardsVersion:string;rulesVersion:string}}
   }}>('GET','match-setup'),
   launchWorkflowRoom: (id: string, matchMode: 'user_vs_agent' | 'human_vs_human' | 'agent_vs_agent') =>
     request<{ match: { roomId: string; joinUrl: string } }>('POST',
@@ -175,8 +179,8 @@ function clientOperations(request: <T>(method:string, subpath:string, body?:unkn
   };
 }
 
-export function createRosterPlanningClient(setupId?: string) {
+export function createRosterPlanningClient(setupId?: string, lineupId?: string) {
   return clientOperations(<T>(method: string, subpath: string, body?: unknown) =>
-    send<T>(method,subpath,body,setupId));
+    send<T>(method,subpath,body,setupId,lineupId));
 }
 export const rosterPlanningClient = createRosterPlanningClient();

@@ -1,0 +1,51 @@
+{
+  "status": "verified_signed_media_checkpoint",
+  "directoryRef": "build/wave4-web/token-wall-v28-media-veuztco0",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "abilityScope": "scoped_native_abilities_v28",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "mineralBudget": 500,
+      "roomId": "product-wave4-pvp-1280036c-f62f-425f-a736-2126e5e4336d",
+      "deployments": [
+        {
+          "side": "player1",
+          "recordKey": "army_units:firebat",
+          "modelCount": 4,
+          "viewportWidth": 1500
+        },
+        {
+          "side": "player2",
+          "recordKey": "army_units:adept",
+          "modelCount": 4,
+          "viewportWidth": 390
+        }
+      ],
+      "actions": [
+        "resolve_mission_start_of_round",
+        "choose_first_actor",
+        "deploy",
+        "finish_activation",
+        "deploy"
+      ],
+      "signedActions": 29,
+      "stateHash": "deebb727874b1a892efa6fb6b468ffa757c8eda702e24b9576206dc679333e5d",
+      "nativePreviewReadOnly": true,
+      "twoWebSeatsVerified": true,
+      "resumedSignedOpening": true,
+      "firebatFlamerRuntimeBound": true,
+      "firebatUpgradeVerified": true,
+      "siegeTemplateRuntimeBound": true,
+      "detonationRuntimeBound": true,
+      "addedTacticsBindings": [
+        "card:barracks__reactor_/go-go-go-any@1",
+        "card:barracks__reactor_/terran-charge-any@1"
+      ],
+      "creepDisplacementSourceHash": "e2cb2917bd87b52b8bca87750d7942aa7511e772855faa5e3f36fb42a5d069e4",
+      "fireWallRuntimeBound": true,
+      "mapReentryVerified": true,
+      "fullMatchAdmission": false
+    }
+  ]
+}

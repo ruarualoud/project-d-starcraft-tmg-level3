@@ -1,0 +1,130 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_combat_v1",
+  "status": "verified_signed_combat_checkpoint",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/pvp-data-candidate-v1/compound-terrain-web-6xy3yU",
+  "abilityScope": "scoped_native_abilities_v7",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "roomId": "product-wave4-pvp-a2ec63c7-1ea8-4559-be64-931fe6612937",
+      "checkpointRevision": 5,
+      "openingStateHash": "a6b4546659fea835d54612a2d842507c750a649846cb6ba01acdf05a7cf79521",
+      "revision": 99,
+      "stateHash": "588767744a9d555bab454d7da308b4c4f6e9618423de0b96364d3d59bd20ae37",
+      "round": 4,
+      "phase": "movement",
+      "scores": {
+        "player1": 1,
+        "player2": 0
+      },
+      "terminal": false,
+      "signedActions": 94,
+      "actualAttacks": [
+        {
+          "revision": 12,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 72,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Particle Disruptors",
+          "targetPieceId": "player2-unit-1",
+          "casualtyCount": 3
+        },
+        {
+          "revision": 74,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 78,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-3",
+          "weaponName": "Quad K12",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 0
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 60,
+          "type": "bloodshard_blink_target_marked",
+          "definitionId": "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
+          "pieceId": "player1-unit-1",
+          "targetPieceId": "player2-unit-1"
+        }
+      ],
+      "fullMatchAdmission": false
+    },
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-3f955277-9e2f-44f3-afc3-bf312350e343",
+      "checkpointRevision": 5,
+      "openingStateHash": "a7c8761c0296439c961ed1c269bb58b8965193d659c7b8ffb759042aa18a8397",
+      "revision": 70,
+      "stateHash": "b55f86581ae92104e9c8d850d10659dbff544a0e97014d4093eba8ad10626740",
+      "round": 3,
+      "phase": "assault",
+      "scores": {
+        "player1": 0,
+        "player2": 0
+      },
+      "terminal": false,
+      "signedActions": 65,
+      "actualAttacks": [
+        {
+          "revision": 38,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Infested C-14 Rifle",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 68,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "summoned:3:solarite_scarab",
+          "weaponName": "Solarite Blast",
+          "targetPieceId": "player2-unit-1",
+          "casualtyCount": 3
+        },
+        {
+          "revision": 69,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Infested C-14 Rifle",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 53,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+          "pieceId": "summoned:3:solarite_scarab"
+        },
+        {
+          "revision": 68,
+          "type": "scarab_detonation_source_removed",
+          "definitionId": "unit:solarite_scarab/explosive-charge-assault-phase@1",
+          "pieceId": "summoned:3:solarite_scarab"
+        }
+      ],
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

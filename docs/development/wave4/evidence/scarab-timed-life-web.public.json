@@ -1,0 +1,153 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/reaver/timed-life-web-v1",
+  "results": [
+    {
+      "kind": "timed-life-scarab",
+      "definitionId": "unit:scarab/timed-life-any-phase@1",
+      "sourceRoomId": "wave4-reaver-timed-life-scarab",
+      "sourceStateHash": "eee1c2215db2d1c17471988c09a51793c1c58f3cc651f8e5421538e692fe2e62",
+      "sourcePrefixReceipts": 17,
+      "trace": [
+        {
+          "actionType": "resolve_unit_timed_life",
+          "definitionId": "unit:scarab/timed-life-any-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "25f7d645249d8923107df0436304676130235b4563e7a96597387dfba6e61e45",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "actionType": "resolve_current_product_cleanup_refresh",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "9af03601d68d391d3a1bff3db4a14bfccbec9fe6adc7f04b850a6932d9558946",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "actionType": "resolve_current_product_next_round_initiative",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 3,
+          "stateHash": "4987ad95aa9fa02d3cc9fd7b8bcb93c5912664f61d49b84ab8738df1ca8e3bd2"
+        },
+        {
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "58f363f9a47d86667bf45b2f7b147b7229eb3db20d8d030124005032274e2982"
+        }
+      ],
+      "signedActions": 4,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "timedLifeAndNextRoundVerified": true
+    },
+    {
+      "kind": "timed-life-solarite-scarab",
+      "definitionId": "unit:solarite_scarab/timed-life-any-phase@1",
+      "sourceRoomId": "wave4-reaver-timed-life-solarite-scarab",
+      "sourceStateHash": "c1a89cdc921681c5b3e8f7b135f7ed1d559bbd0d805279a131ccab205214a042",
+      "sourcePrefixReceipts": 17,
+      "trace": [
+        {
+          "actionType": "resolve_unit_timed_life",
+          "definitionId": "unit:solarite_scarab/timed-life-any-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "5e0fba8bf0d5b0b458bb096798c6e891c4b6aedd67141e276c2e61b26c7b49e4"
+        },
+        {
+          "actionType": "resolve_current_product_cleanup_refresh",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "dccd938805b9ed9c554ddbc9f96a957a80a124037211e405f530d63d4d13ac20"
+        },
+        {
+          "actionType": "resolve_current_product_next_round_initiative",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 3,
+          "stateHash": "0aa9b26b36a36a8963ddf229bd23abc396bde60957ed4b869cb26d74fc0523ce"
+        },
+        {
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "837ddc3bba9606b7f403f01b2a46ad0fae0ac6b71da27c5d3ea657769c794a66"
+        }
+      ],
+      "signedActions": 4,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "timedLifeAndNextRoundVerified": true
+    },
+    {
+      "kind": "timed-life-phasing-scarab",
+      "definitionId": "unit:phasing_scarab/timed-life-any-phase@1",
+      "sourceRoomId": "wave4-reaver-timed-life-phasing-scarab",
+      "sourceStateHash": "71708e70789b11da4f7c58aeec1d7cc79978e49f4f446f69314b6f359a1cf4b5",
+      "sourcePrefixReceipts": 17,
+      "trace": [
+        {
+          "actionType": "resolve_unit_timed_life",
+          "definitionId": "unit:phasing_scarab/timed-life-any-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "a599e61268d1fdba31e6bd27ca1af0253260607ede10aebae9e5204c8d7521e3"
+        },
+        {
+          "actionType": "resolve_current_product_cleanup_refresh",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "bae6eb10b0c46677706839c567e29529cd31fb26c94b581903721a796ba1a7f5"
+        },
+        {
+          "actionType": "resolve_current_product_next_round_initiative",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 3,
+          "stateHash": "9ce87b02c004c9ef9a2e2e312bc4bd3b2a013a1594b87cf87b0d36bcb02b9b72"
+        },
+        {
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "53cab052f3de7a4183da8eb1969f69b1b1475abbacbff4e03dc19c6f41ee6024"
+        }
+      ],
+      "signedActions": 4,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "timedLifeAndNextRoundVerified": true
+    }
+  ],
+  "signedActions": 12,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

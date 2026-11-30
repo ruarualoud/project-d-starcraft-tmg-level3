@@ -1,0 +1,17 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_conduit_reaction_handoff_v1",
+  "status": "verified_signed_movement_handoff",
+  "directoryRef": "build/wave4-web/creep-builder-v20-Or5rWb",
+  "roomId": "product-wave4-pvp-88d09f10-2f86-4374-a2e9-57d70687a1ec",
+  "scale": "Standard",
+  "entryRevision": 72,
+  "endedPieceId": "player1-unit-5",
+  "prioritySideKey": "player1",
+  "triggerHash": "94f060aae6b2fc4b77d6ab2a1df44fe6bc3b43c6ed598d85a72aec770564be56",
+  "declineRevision": 73,
+  "reactionRevision": 74,
+  "reactionDefinitionId": "card:hive/brutal-instinct-any@1",
+  "resumedSideKey": "player2",
+  "stateHash": "542f3da611b8e394bbbd6129ba8cdeb6c1485a84f7a72dd18975dc5e9fd3396b",
+  "fullMatchAdmission": false
+}

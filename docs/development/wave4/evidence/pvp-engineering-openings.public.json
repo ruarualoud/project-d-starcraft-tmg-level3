@@ -1,0 +1,82 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_openings_v1",
+  "status": "passed_scoped_openings",
+  "manifestHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v1",
+  "sourceHeldDefinitions": 39,
+  "selectedRecordCount": 115,
+  "results": [
+    {
+      "scale": "Skirmish",
+      "mineralBudget": 500,
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "deploymentRecordKey": "faction_cards:EyCV5SmTPXTrpqS6iy3e",
+      "mapSeedId": "skirmish-d3-1",
+      "board": {
+        "widthInches": 36,
+        "heightInches": 36
+      },
+      "phase": "setup",
+      "sides": {
+        "player1": {
+          "mineralSpent": 500,
+          "mineralUnspent": 0,
+          "unitRecordKeys": [
+            "army_units:slayer__stalker_",
+            "army_units:zealot"
+          ]
+        },
+        "player2": {
+          "mineralSpent": 500,
+          "mineralUnspent": 0,
+          "unitRecordKeys": [
+            "army_units:firebat",
+            "army_units:marauder",
+            "army_units:marine"
+          ]
+        }
+      },
+      "stateHash": "350e0522bf58a5890ec537126f461bf85bb8eeba3fc03430e6f956795f0fe53b",
+      "attackProfileUnitRecordCount": 56,
+      "exactFactoryOpeningVerified": true,
+      "formalFactoryRejectedEngineeringGeometry": true
+    },
+    {
+      "scale": "Standard",
+      "mineralBudget": 2000,
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+      "mapSeedId": "standard-d6-1",
+      "board": {
+        "widthInches": 54,
+        "heightInches": 36
+      },
+      "phase": "setup",
+      "sides": {
+        "player1": {
+          "mineralSpent": 410,
+          "mineralUnspent": 1590,
+          "unitRecordKeys": [
+            "army_units:reaver",
+            "army_units:zealot"
+          ]
+        },
+        "player2": {
+          "mineralSpent": 340,
+          "mineralUnspent": 1660,
+          "unitRecordKeys": [
+            "army_units:goliath",
+            "army_units:infested_marine"
+          ]
+        }
+      },
+      "stateHash": "c7c2d9d15625d7369d2e06e80c5a0c746e63d03ace624ca3706d831c1663012c",
+      "attackProfileUnitRecordCount": 56,
+      "exactFactoryOpeningVerified": true,
+      "formalFactoryRejectedEngineeringGeometry": true
+    }
+  ],
+  "signedRoomCreationVerified": false,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

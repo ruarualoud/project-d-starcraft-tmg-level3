@@ -1,0 +1,24 @@
+{
+  "schema": "starcraft_tmg_wave4_slayer_placement_v6",
+  "status": "passed_scoped",
+  "results": [
+    {
+      "definitionId": "unit:slayer__stalker_/blink-movement-phase@1",
+      "roomId": "wave4-slayer-multi-blink-elevated",
+      "modelsPlaced": 2,
+      "signedActions": 1,
+      "stateHash": "8231cdb57ac0f7341e12770333c8ce4fe15ecedb04bc7fea9dc99e7805b1fb6e",
+      "directoryRef": "build/wave4-web/reaver/slayer-placement-WrtYLS/blink-elevated",
+      "readOnlyColdReplay": true,
+      "elevationTransition": [
+        "ground",
+        "high"
+      ],
+      "supportTerrainIds": [
+        "formation-platform"
+      ]
+    }
+  ],
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

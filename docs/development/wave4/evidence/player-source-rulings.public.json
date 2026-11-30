@@ -1,0 +1,124 @@
+{
+  "abilityScope": "scoped_native_abilities_v30",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v4",
+  "selectedRecords": 117,
+  "remainingSourceHolds": 15,
+  "resolvedSourceDefinitions": 24,
+  "nativeUnitDefinitionCount": 23,
+  "newAtoms": 0,
+  "boundConsumers": {
+    "unit:infested_goliath/ares-class-targeting-system-any-phase@1": [
+      "officialCharacteristicStatusFamilySourceBundle"
+    ],
+    "unit:infested_goliath/target-lock-movement-phase@1": [
+      "officialCharacteristicStatusFamilySourceBundle"
+    ],
+    "unit:infested_goliath/indomitable-assault-phase@1": [
+      "officialCharacteristicStatusFamilySourceBundle"
+    ],
+    "unit:infested_goliath/autocannon-assault-phase@1": [
+      "army_units:infested_goliath::assault::Autocannon"
+    ],
+    "unit:infested_goliath/underbelly-machine-gun-assault-phase@1": [
+      "army_units:infested_goliath::assault::Underbelly Machine Gun"
+    ],
+    "unit:infested_goliath/hellfire-missiles-assault-phase@1": [
+      "army_units:infested_goliath::assault::Hellfire Missiles"
+    ],
+    "unit:infested_goliath/scatter-missiles-assault-phase@1": [
+      "army_units:infested_goliath::assault::Scatter Missiles"
+    ],
+    "unit:infested_goliath/haywire-missiles-assault-phase@1": [
+      "army_units:infested_goliath::assault::Haywire Missiles"
+    ],
+    "unit:infested_goliath/devastating-charge-assault-phase@1": [
+      "officialMeleeFamilySourceBundle"
+    ],
+    "unit:infested_goliath/stomp-combat-phase@1": [
+      "officialMeleeWeaponSourceBundle",
+      "army_units:infested_goliath::combat::Stomp"
+    ],
+    "unit:infested_siege_tank/large-any-phase@1": [
+      "officialCharacteristicStatusFamilySourceBundle"
+    ],
+    "unit:infested_siege_tank/heavy-plating-any-phase@1": [
+      "officialCharacteristicStatusFamilySourceBundle"
+    ],
+    "unit:infested_siege_tank/mode-transformation-movement-phase@1": [
+      "officialCharacteristicStatusFamilySourceBundle"
+    ],
+    "unit:infested_siege_tank/coordinated-strike-movement-phase@1": [
+      "officialCharacteristicStatusFamilySourceBundle"
+    ],
+    "unit:infested_siege_tank/twin-cannon-assault-phase@1": [
+      "army_units:infested_siege_tank::assault::Twin Cannon"
+    ],
+    "unit:infested_siege_tank/shock-cannon-assault-phase@1": [
+      "army_units:infested_siege_tank::assault::Shock Cannon"
+    ],
+    "unit:infested_siege_tank/indomitable-assault-phase@1": [
+      "officialCharacteristicStatusFamilySourceBundle"
+    ],
+    "unit:infested_siege_tank/point-blank-assault-phase@1": [
+      "officialCharacteristicStatusFamilySourceBundle"
+    ],
+    "unit:infested_siege_tank/aftershock-rounds-assault-phase@1": [
+      "officialCharacteristicStatusFamilySourceBundle"
+    ],
+    "unit:infested_siege_tank/shaped-blast-assault-phase@1": [
+      "officialReactionFamilySourceBundle"
+    ],
+    "unit:infested_siege_tank/smart-shells-assault-phase@1": [
+      "officialReactionFamilySourceBundle"
+    ],
+    "unit:infested_siege_tank/devastating-charge-assault-phase@1": [
+      "officialMeleeFamilySourceBundle"
+    ],
+    "unit:infested_siege_tank/rolling-over-combat-phase@1": [
+      "officialMeleeWeaponSourceBundle",
+      "army_units:infested_siege_tank::combat::Rolling Over"
+    ]
+  },
+  "alarak": {
+    "definitionId": "unit:alarak/bane-blades-cobmbat-phase@1",
+    "sourceFeatureHash": "b4f955725cd8882cecd076aa80c1ea30142534f77e2575c7c5a74f30445b66fb",
+    "printedPhase": "Cobmbat Phase",
+    "phase": "combat",
+    "phaseOrigin": "reviewed_source_correction"
+  },
+  "payments": [
+    {
+      "actor": "infested_siege_tank",
+      "definitionId": "unit:infested_siege_tank/mode-transformation-movement-phase@1",
+      "resource": "BM",
+      "amount": 1,
+      "stateHash": "d4ebe0804cc7302742f67fb12c8483a0506d1a6f1784bef381642267669b0b5d"
+    },
+    {
+      "actor": "infested_goliath",
+      "definitionId": "unit:infested_goliath/target-lock-movement-phase@1",
+      "resource": "BM",
+      "amount": 1,
+      "stateHash": "1b70797e963ffe6fc0bd0b4face39152adfaaba78910b7ffcf2a2b4ef8567d06"
+    }
+  ],
+  "shockCannon": {
+    "stateHash": "f091792854d3a69e39272fc104f8fd1a0a28ce73a4c037cfed46cada2b205a90",
+    "signedActions": 3,
+    "smartShellsResource": "BM",
+    "smartShellsCost": 0,
+    "batches": [
+      {
+        "targetId": "marine",
+        "mainTarget": true,
+        "covered": 6,
+        "dice": 10,
+        "surge": [
+          6
+        ]
+      }
+    ]
+  },
+  "fullMatch": false,
+  "productionReady": false
+}

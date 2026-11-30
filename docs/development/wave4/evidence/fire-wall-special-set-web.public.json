@@ -1,0 +1,168 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-special-set-web-ar7bdr",
+  "results": [
+    {
+      "kind": "fire-wall-special-set-auto_turret-wall",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-auto_turret-wall-fire-wall-special-set-UuLKut",
+      "sourceStateHash": "4c981532d7bb2c5864702bdf5a1eba2a475c02e2b7fcf5d157ad009646808a19",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "unit:raven/deploy-auto-turret-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "9ff0c4cb71ba1679ec30868e3109525b4ed0cce3f497d8045497b1cec955ebd3"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "a240331b6971ed4eb39f04fc0b475e5a6b75b76711c9eb1f782995f736b38f02"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "8e52055bf45f2642ed59cb2dc042e5af780d42ce866426cdde02aaa6de2d0887"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-special-set-auto_turret-wall",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "coordinate"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "unit:raven/deploy-auto-turret-movement-phase@1",
+      "paidWith": "ability_resource_paid",
+      "paymentCount": 1,
+      "damageBeforePlacement": true,
+      "offBoardDuringHits": true,
+      "parentActivationRetained": true,
+      "destroyedBeforeDeployment": true
+    },
+    {
+      "kind": "fire-wall-special-set-point_defense_drone-wall",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-point_defense_drone-wall-fire-wall-special-set-UuLKut",
+      "sourceStateHash": "e5b019aba520eed5fc1385cd259f26a7899797974897a18c4f84399f82d05f6d",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "card:raynor_s_raiders/rapid-ingress-any@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "c0bb8e11f21e8f5dd62dab41104432d91ad04c34255f2624c38075d80f1e9ed5"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "1b67c831f77a142dde9f76ceae4057c2d1392bb86cd8fd6b3517b742fe45f92c"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "eaf859a3e0be05c68a94830dbe0a9fc9b22a5021fc1dc6217f819371213bf375"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-special-set-point_defense_drone-wall",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "coordinate"
+          ],
+          "modelCount": 2,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "card:raynor_s_raiders/rapid-ingress-any@1",
+      "paidWith": "tactical_card_exhausted",
+      "paymentCount": 1,
+      "damageBeforePlacement": true,
+      "offBoardDuringHits": true,
+      "parentActivationRetained": true,
+      "destroyedBeforeDeployment": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-special-set-auto_turret-wall",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "coordinate"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "fire-wall-special-set-point_defense_drone-wall",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "coordinate"
+      ],
+      "modelCount": 2,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 6,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

@@ -350,7 +350,7 @@ function priorFriendlyGroundDeploy(state, sideKey, actorId) {
       && entry.pieceId !== actorId && entry.deploymentResolved === true));
   return standard || special || protoss;
 }
-function actionDomain(state, route, sideKey, actor, card, targetIds = []) {
+function actionDomain(state, route, sideKey, actor, card, targetIds = [], committedSet = false) {
   const required = ["activeUnitId"];
   const schema = { type: "object", activeUnitId: { const: actor.id } };
   let geometryDescription = null;
@@ -383,7 +383,7 @@ function actionDomain(state, route, sideKey, actor, card, targetIds = []) {
       geometryDescription: geometryDescription ? clone(geometryDescription) : null,
       minimumEnemyGapMilliInchesExclusive:
         route.minimumEnemyGapMilliInchesExclusive || null,
-      sourceCardMustExhaust: true },
+      sourceCardMustExhaust: true, ...(committedSet ? { placementCostCommitted: true } : {}) },
     executorId: OFFICIAL_PROTOSS_UNIQUE_FAMILY_ADAPTER_ID,
     executorVersion: OFFICIAL_PROTOSS_UNIQUE_FAMILY_ADAPTER_VERSION,
     confirmationClass: "rules_owned_direct_action",
@@ -396,19 +396,23 @@ function khalaiFinishDomain(state, actor) {
     domain.actionType === 'finish_activation' && domain.pieceId === actor.id);
 }
 
+function canDeployGroundUnitFromNonEntryEdge(state, sideKey, actor) {
+  return state.activeSideKey === sideKey && state.phase === "movement"
+    && state.players?.[sideKey]?.passedPhases?.movement !== true
+    && actor?.sideKey === sideKey && livePiece(actor) && actor.isOnField !== true
+    && actor.isInReserves === true && actor.activatedPhases?.movement !== true
+    && isGround(actor) && !priorFriendlyGroundDeploy(state, sideKey, actor.id)
+    && projectOfficialDeploymentSupplyV1(state, sideKey, actor.id).poolRequirementSatisfied;
+}
 function domainsForRoute(state, route, currentKhalai) {
   if (route.effectKind === "commander_supply_bonus") return [];
   const domains = [];
   for (const { sideKey, card } of cardInstances(state, route)) {
     if (route.effectKind === "non_entry_edge_ground_deploy") {
-      if (state.activeSideKey !== sideKey || state.phase !== "movement"
-        || state.players?.[sideKey]?.passedPhases?.movement === true) continue;
       for (const actor of state.pieces || []) {
-        if (actor.sideKey !== sideKey || !livePiece(actor) || actor.isOnField === true
-          || actor.isInReserves !== true || actor.activatedPhases?.movement === true
-          || !isGround(actor) || priorFriendlyGroundDeploy(state, sideKey, actor.id)) continue;
-        if (!projectOfficialDeploymentSupplyV1(state, sideKey, actor.id).poolRequirementSatisfied) continue;
-        domains.push(actionDomain(state, route, sideKey, actor, card));
+        if (canDeployGroundUnitFromNonEntryEdge(state, sideKey, actor)) {
+          domains.push(actionDomain(state, route, sideKey, actor, card));
+        }
       }
       continue;
     }
@@ -470,6 +474,9 @@ function instantiate(bundle, state, domain, parameters = {}) {
   const current = enumerate(bundle, state, { sideKey: domain?.sideKey })
     .parameterDomains.find((entry) => entry.domainId === domain?.domainId);
   if (!current || !isDeepStrictEqual(current, domain)) fail("PROTOSS_UNIQUE_DOMAIN_STALE");
+  return instantiateDomain(state, domain, parameters);
+}
+function instantiateDomain(state, domain, parameters) {
   const canonical = canonicalParameters(domain, parameters);
   let geometryPlan = null;
   if (domain.effectKind === "non_entry_edge_ground_deploy") {
@@ -509,23 +516,36 @@ function preview(bundle, state, request = {}) {
     action: result.action, actionHash: hashStarcraftTmgContract(result.action),
     mutationApplied: false, rulesAuthority: true, trainingTruth: false }, "previewHash");
 }
-function apply(bundle, stateInput, request = {}) {
-  const action = request.action;
+function verifyAction(bundle, stateInput, action) {
   const domain = enumerate(bundle, stateInput, { sideKey: action?.sideKey })
     .parameterDomains.find((entry) => entry.domainId === action?.protossUniquePlan?.domainId);
   if (!domain) fail("PROTOSS_UNIQUE_DOMAIN_STALE");
   const expected = instantiate(bundle, stateInput, domain,
     action.protossUniquePlan.canonicalParameters);
   if (!isDeepStrictEqual(expected.action, action)) fail("PROTOSS_UNIQUE_ACTION_STALE");
-  const route = bundle.routes.find((entry) => entry.definitionId === action.definitionId);
+  return bundle.routes.find((entry) => entry.definitionId === action.definitionId);
+}
+function exhaustSourceCard(state, action) {
+  const card = (state.cardResources?.[action.sideKey] || []).find((entry) => (
+    entry.cardInstanceId === action.protossUniquePlan.sourceInstanceId));
+  if (!card || card.readiness !== "ready") fail("PROTOSS_UNIQUE_SOURCE_CARD_NOT_READY");
+  card.readiness = "exhausted";
+  return { type: "tactical_card_exhausted", cardInstanceId: card.cardInstanceId, trainingTruth: false };
+}
+function apply(bundle, stateInput, { action, options } = {}, warpGateContinuation = false) {
+  const route = verifyAction(bundle, stateInput, action);
+  return applyPrepared(bundle, stateInput, action, route, options, { warpGateContinuation });
+}
+function applyPrepared(bundle, stateInput, action, route, options, { committedSet = false, warpGateContinuation = false } = {}) {
   let state = clone(stateInput);
   let finishedEvents = [];
-  if (bundle.schema === khalaiBundleSchema) {
+  if (bundle.schema === khalaiBundleSchema
+    && !(warpGateContinuation && route.effectKind === "non_entry_edge_ground_deploy")) {
     const source = state.pieces.find(piece => piece.id === action.pieceId);
     const finishDomain = khalaiFinishDomain(state, source);
     if (!finishDomain) fail('PROTOSS_KHALAI_ACTIVATION_END_UNAVAILABLE');
     const finish = instantiateOfficialSelectedRosterAbilityActionV1(state, finishDomain, {});
-    const completed = applyOfficialSelectedRosterAbilityActionV1(state, finish.action, request.options);
+    const completed = applyOfficialSelectedRosterAbilityActionV1(state, finish.action, options);
     state = clone(completed.state);
     finishedEvents = completed.events;
   }
@@ -534,18 +554,14 @@ function apply(bundle, stateInput, request = {}) {
       geometryPlan: action.protossUniquePlan.geometryPlan }));
   }
   const actor = state.pieces.find((entry) => entry.id === action.pieceId);
-  const card = (state.cardResources?.[action.sideKey] || []).find((entry) => (
-    entry.cardInstanceId === action.protossUniquePlan.sourceInstanceId));
-  if (!card || card.readiness !== "ready") fail("PROTOSS_UNIQUE_SOURCE_CARD_NOT_READY");
-  card.readiness = "exhausted";
-  const events = [...finishedEvents, { type: "tactical_card_exhausted",
-    cardInstanceId: card.cardInstanceId, trainingTruth: false }];
+  const events = [...finishedEvents];
+  if (!committedSet) events.push(exhaustSourceCard(state, action));
   let effectHash = null;
   if (route.effectKind === "first_weapon_instant_active") {
     const effect = seal({ schema: "starcraft_tmg_official_first_weapon_instant_effect_v1",
       effectKind: "first_weapon_instant", sourceDefinitionId: route.definitionId,
       sourceFeatureHash: route.sourceFeatureHash,
-      sourceCardInstanceId: card.cardInstanceId, targetPieceId: actor.id,
+      sourceCardInstanceId: action.protossUniquePlan.sourceInstanceId, targetPieceId: actor.id,
       weaponScope: route.weaponScope, remainingUses: route.remainingUses,
       roundApplied: Number(state.round), expiresAt: route.effectExpiresAt,
       trainingTruth: false }, "effectHash");
@@ -564,7 +580,10 @@ function apply(bundle, stateInput, request = {}) {
     };
     events.push({ type: "non_entry_edge_ground_deployed", pieceId: actor.id,
       geometryPlanHash: action.protossUniquePlan.geometryPlan.geometryPlanHash,
-      minimumEnemyGapMilliInchesExclusive: 10000, trainingTruth: false });
+      minimumEnemyGapMilliInchesExclusive: 10000,
+      ...(warpGateContinuation ? { definitionId: route.definitionId, deploymentResolved: true,
+        leadingModelId: action.protossUniquePlan.geometryPlan.leadingModelId,
+        edgeSide: action.protossUniquePlan.geometryPlan.edgeSide } : {}), trainingTruth: false });
   } else if (route.effectKind === "immediate_friendly_activation_chain") {
     const target = state.pieces.find((entry) => entry.id === action.targetUnitId);
     state.selectedRosterActivationWindow = {
@@ -590,12 +609,23 @@ function apply(bundle, stateInput, request = {}) {
     schema: "starcraft_tmg_official_protoss_unique_transition_v1",
     runtimeId: OFFICIAL_PROTOSS_UNIQUE_FAMILY_ADAPTER_ID,
     runtimeVersion: OFFICIAL_PROTOSS_UNIQUE_FAMILY_ADAPTER_VERSION,
-    postRevision: Number(request.options?.postRevision || 0), state,
+    postRevision: Number(options?.postRevision || 0), state,
     action: clone(action), events,
     rulesTruth: "official_current_product_protoss_unique_transition",
     trainingTruth: false });
 }
 
+function committedSetDomain(bundle, state, original) {
+  const plan = original.protossUniquePlan;
+  const route = bundle.routes.find(row => row.definitionId === original.definitionId);
+  const actor = state.pieces.find(row => row.id === original.pieceId);
+  const card = state.cardResources?.[original.sideKey]?.find(row => row.cardInstanceId === plan.sourceInstanceId);
+  if (route?.effectKind !== 'non_entry_edge_ground_deploy' || route.routeHash !== plan.sourceRouteHash
+    || card?.readiness !== 'exhausted' || !canDeployGroundUnitFromNonEntryEdge(state, original.sideKey, actor)) {
+    fail('PROTOSS_UNIQUE_COMMITTED_SET_UNAVAILABLE');
+  }
+  return actionDomain(state, route, original.sideKey, actor, card, [], true);
+}
 export function projectOfficialProtossUniqueFamilyModifiersV1(bundle, state, request = {}) {
   verifyOfficialProtossUniqueFamilySourceBundleV1(bundle);
   const piece = state.pieces?.find((entry) => entry.id === request.pieceId);
@@ -684,7 +714,7 @@ function query(bundle, state, request = {}) {
     sourceRefreshPerformed: false, trainingTruth: false }, "queryReceiptHash");
 }
 
-export function createOfficialProtossUniqueFamilyAdapterV1(bundle) {
+export function createOfficialProtossUniqueFamilyAdapterV1(bundle, { warpGateContinuation = false } = {}) {
   verifyOfficialProtossUniqueFamilySourceBundleV1(bundle);
   const descriptor = freezeDeep({
     adapterId: OFFICIAL_PROTOSS_UNIQUE_FAMILY_ADAPTER_ID,
@@ -703,7 +733,24 @@ export function createOfficialProtossUniqueFamilyAdapterV1(bundle) {
   return freezeDeep({ descriptor,
     legalSpace: (state, options = {}) => enumerate(bundle, state, options),
     preview: (state, request = {}) => preview(bundle, state, request),
-    apply: (state, request = {}) => apply(bundle, state, request),
+    apply: (state, request = {}) => apply(bundle, state, request, warpGateContinuation),
+    ...(warpGateContinuation ? {
+      commitSet(stateInput, action) {
+        const route = verifyAction(bundle, stateInput, action);
+        if (route.effectKind !== 'non_entry_edge_ground_deploy') fail('PROTOSS_UNIQUE_COMMITTED_SET_UNAVAILABLE');
+        const state = clone(stateInput);
+        return { state, events: [exhaustSourceCard(state, action)] };
+      },
+      committedSetDomain: (state, original) => committedSetDomain(bundle, state, original),
+      prepareCommittedSet: (state, original, parameters) =>
+        instantiateDomain(state, committedSetDomain(bundle, state, original), parameters),
+      settleCommittedSet(stateInput, original, parameters, options) {
+        const domain = committedSetDomain(bundle, stateInput, original);
+        const { action } = instantiateDomain(stateInput, domain, parameters);
+        const route = bundle.routes.find(row => row.definitionId === action.definitionId);
+        return applyPrepared(bundle, stateInput, action, route, options, { committedSet: true, warpGateContinuation });
+      },
+    } : {}),
     query: (state, request = {}) => query(bundle, state, request),
   });
 }

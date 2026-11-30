@@ -1,0 +1,36 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_set_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+  "results": [
+    {
+      "id": "replan",
+      "definitionId": "unit:infested_trooper/burrow-ambush-movement-phase@1",
+      "roomId": "wave4-fire-wall-reserve-set-replan-fire-wall-reserve-set-R8mF7Q",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-reserve-set-R8mF7Q/replan",
+      "boundaryRevision": 6,
+      "tokenId": "fire-wall:1:firebat",
+      "signedActions": 10,
+      "actualDamage": 4,
+      "entryFromReserves": true,
+      "entryManifestVerified": true,
+      "occupancyVerified": true,
+      "enemyGapGuardVerified": true,
+      "noTriggerControlVerified": true,
+      "casualtyModelIds": [
+        "enemy-model-1"
+      ],
+      "replacementLeaderId": "enemy-model-2",
+      "reservesDetonationUnavailable": true,
+      "paidWith": "none",
+      "placementResumed": true,
+      "destroyedBeforePlacement": false,
+      "coldReplay": true,
+      "stateHash": "5cff5190b0d0672629b896d429ee6abc35970ecb8102924137af98bc5a439519"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

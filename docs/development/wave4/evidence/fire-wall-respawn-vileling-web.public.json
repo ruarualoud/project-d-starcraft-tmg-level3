@@ -1,0 +1,132 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-respawn-vileling-web-N6DDvG",
+  "results": [
+    {
+      "kind": "fire-wall-set-vileling-replan",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-vileling-replan-fire-wall-respawn-AaS82l",
+      "sourceStateHash": "af96103810f2e4eb5a229d46e191f3bf242c1fc0632d9bf6e5d9af2728268c8c",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "unit:vileling__zergling_/zergling-reconstitution-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "140be4ede47756326135010ef1c49e099765f368f0680a355a5da97046c92c3c"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "d1268d06a9e00501cccd4b6ced3f16a49250aa221e5e53887c82654920555379"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "5aa717996085f71717ac92044209cb2ff0f500a07d05022d4823f4582cc741d3"
+        },
+        {
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "3662ce815e79226ce2c2eee44d69cfe977b2deb1137f8730aa4ad64adf2e5084"
+        },
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "unit:vileling__zergling_/zergling-reconstitution-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 5,
+          "stateHash": "59681c2a8b3630346796c0cfc51c0b7296e2db8da6a40600300596286d2b3bb7"
+        }
+      ],
+      "signedActions": 5,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-set-vileling-replan",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "placementPlan"
+          ],
+          "modelCount": 7,
+          "nativeIntentOnly": true
+        },
+        {
+          "kind": "fire-wall-set-vileling-replan",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "placementPlan"
+          ],
+          "modelCount": 5,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "unit:vileling__zergling_/zergling-reconstitution-movement-phase@1",
+      "paidWith": "BM",
+      "paymentCount": 1,
+      "damageBeforePlacement": true,
+      "respawnSet": true,
+      "originalContactModelId": "enemy-model-1",
+      "restoredModelId": "enemy-model-16",
+      "unitDestroyedBeforeRespawn": false,
+      "replacementContactModelId": "enemy-model-10"
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-set-vileling-replan",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "placementPlan"
+      ],
+      "modelCount": 7,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "fire-wall-set-vileling-replan",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "placementPlan"
+      ],
+      "modelCount": 5,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 5,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

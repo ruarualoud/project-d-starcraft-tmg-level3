@@ -4,9 +4,10 @@ import { useRouter } from 'expo-router';
 import { useData } from '@/lib/data-context';
 import { useLevel3ClientDomain } from '@/lib/level3/client-domain-provider';
 import { useI18n } from '@/lib/i18n';
-import type { ArmyList } from '@/lib/types';
+import type { ArmyList, EngineeringReleaseSelection } from '@/lib/types';
 
-type MatchSetup = { id: string; scale: string; minerals: number; seedId: string; mission: string; deployment: string; officialDatasetHash:string; presets: { id: string; label: string }[] };
+type MatchSetup = { id: string; scale: string; minerals: number; seedId: string; mission: string; deployment: string; officialDatasetHash:string;
+  releaseSelection?: EngineeringReleaseSelection; presets: { id: string; label: string }[] };
 const prefix = '/starcraft-tmg-level3/product/v1';
 async function product(path: string, body?: unknown) {
   const response = await fetch((process.env.EXPO_PUBLIC_STARCRAFT_TMG_API_ORIGIN || '') + prefix + path, {
@@ -34,7 +35,11 @@ export function ProductMatchLobby({ onEntered }: { onEntered?: () => void }) {
   useEffect(() => {
     let alive = true;
     Promise.all([product('/catalogue'), product('/rooms')]).then(([c, r]) => {
-      if (alive) { setCatalogue(c); setRooms(r.rooms); if(c.setups.some((s:MatchSetup)=>s.id==='wave3-standard-v1'))setSetupId('wave3-standard-v1'); }
+      if (alive) {
+        setCatalogue(c); setRooms(r.rooms);
+        if (c.setups.some((s:MatchSetup)=>s.id==='wave3-standard-v1')) setSetupId('wave3-standard-v1');
+        else if (c.supportsLegacySetup === false && c.setups[0]) setSetupId(c.setups[0].id);
+      }
     }).catch(e => { if (alive) setError(e.message); });
     return () => { alive = false; };
   }, []);
@@ -49,6 +54,7 @@ export function ProductMatchLobby({ onEntered }: { onEntered?: () => void }) {
     finally { setBusy(false); }
   }
   const setups: MatchSetup[] = catalogue?.setups || [];
+  const supportsLegacySetup = catalogue?.supportsLegacySetup !== false;
   const setup = mode === 'human_vs_human' ? setups.find(item => item.id === setupId) : undefined;
   const expectedHash = setup?.officialDatasetHash ?? catalogueSource.officialDatasetHash;
   const availableArmies = armyLists.filter(a => a.mineralsLimit === (setup?.minerals ?? 2000)
@@ -70,23 +76,26 @@ export function ProductMatchLobby({ onEntered }: { onEntered?: () => void }) {
     <View style={s.row}>{([
       ['user_vs_agent', zh ? '人机对战' : 'Human vs AI'],
       ['human_vs_human', zh ? '人人对战' : 'Two players'],
-    ] as const).map(([value, label]) => <Pressable key={value} testID={'product-mode-' + value}
+    ] as const).filter(([value]) => !catalogue?.modes || catalogue.modes.includes(value))
+      .map(([value, label]) => <Pressable key={value} testID={'product-mode-' + value}
       onPress={() => { if (value !== mode) { setMode(value); selectSetup(value==='human_vs_human'?setups.find(item=>item.id==='wave3-standard-v1'):undefined); } }} style={[s.choice, mode === value && s.selected]}>
       <Text style={s.buttonText}>{label}</Text>
     </Pressable>)}</View>
     {mode === 'human_vs_human' && <><Text style={s.label}>{zh ? '对战配置' : 'Match setup'}</Text>
       <View style={s.row}>
-        <Pressable onPress={() => selectSetup()} style={[s.choice, !setup && s.selected]} testID="product-setup-legacy-standard">
+        {supportsLegacySetup && <Pressable onPress={() => selectSetup()} style={[s.choice, !setup && s.selected]} testID="product-setup-legacy-standard">
           <Text style={s.buttonText}>Standard 2000 · Hold Position · Gauntlet</Text>
-        </Pressable>
+        </Pressable>}
         {setups.map(item => <Pressable key={item.id} testID={'product-setup-'+item.id}
           onPress={() => selectSetup(item)} style={[s.choice, setup?.id===item.id && s.selected]}>
           <Text style={s.buttonText}>{item.scale} {item.minerals} · {item.mission}</Text>
           <Text style={s.small}>{item.deployment} · {item.seedId}</Text>
+          {item.releaseSelection && <Text style={s.small}>{item.releaseSelection.releaseId}
+            {item.releaseSelection.abilityScope ? ' · '+item.releaseSelection.abilityScope.replace('scoped_native_abilities_', '') : ''}</Text>}
         </Pressable>)}
       </View></>}
     {mode==='human_vs_human' ? <View style={s.row}>
-      <Pressable accessibilityRole="button" testID="product-create-lineup" disabled={busy||!catalogue}
+      <Pressable accessibilityRole="button" testID="product-create-lineup" disabled={busy||!catalogue||(!supportsLegacySetup&&!setup)}
         style={s.start} onPress={()=>void run(async()=>{
           const r=await product('/lineups',{setupId});router.push({pathname:'/prepare',params:{lineup:r.lineup.id}});
         })}><Text style={s.buttonText}>{zh?'创建准备房间，邀请对手':'Create lobby and invite opponent'}</Text></Pressable>

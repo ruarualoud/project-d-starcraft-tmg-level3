@@ -1,0 +1,97 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-last-source-web-bAADBS",
+  "results": [
+    {
+      "kind": "fire-wall-morph",
+      "definitionId": "card:cocoon/ravager-morph-any@1",
+      "sourceRoomId": "wave4-fire-wall-morph-wall-fire-wall-morph-BJrPWs",
+      "sourceStateHash": "75581939551886ac59d20c943ed498f4b49182f307e4c893ad84e48fe7d99dde",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "card:cocoon/ravager-morph-any@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "4bd31db6a7032edc7ac7613f3f38277855869799bb6e636621a35171ba8a434c"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "b66593472fc8ef385a586b9ab3c1c4de269a3cc3dfc18e3bab9f8295734b3579"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "0f23830c22e9553197544e8ced39089374719145625583ff19cecb5845df56a6"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-morph",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "sourceModelId",
+            "coordinate"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "card:cocoon/ravager-morph-any@1",
+      "damageBeforePlacementAndSourceRemoval": true,
+      "sourceModelId": "enemy-model-1",
+      "survivingSourceModels": 0,
+      "newUnitActivationLocked": true,
+      "sourceActivationFinishedOnce": true,
+      "nextSideKey": "player1",
+      "nextLegalSpaceVerified": true,
+      "noSupplyLossCredited": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-morph",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "sourceModelId",
+        "coordinate"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 3,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

@@ -1,0 +1,90 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-reserve-set-web-4g410V",
+  "results": [
+    {
+      "kind": "fire-wall-set-survives",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-reserve-set-survives-fire-wall-reserve-set-I6pWmo",
+      "sourceStateHash": "0313e140ee1fa83db484daaad3e4a1438af58d0b5795af83248777eb28470831",
+      "sourcePrefixReceipts": 5,
+      "trace": [
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "unit:defiler/burrow-ambush-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "3a70b6b77d477a8d640c907cf1f33b1621f0762caf2cc3f5e6d20773e34aa227"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "ee87b64dc2dd121f9189b3bc2c995f8306a5fe4c74ffb73cc6efdf528238b1f9"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "5f4b7085fd100da119641a1c61d89895e5acd51d719bfdb4cd7de6881e7f687c"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-set-survives",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "leadingModelId",
+            "placements",
+            "entrySegmentId"
+          ],
+          "modelCount": 0,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "unit:defiler/burrow-ambush-movement-phase@1",
+      "paidWith": "none",
+      "paymentCount": 0,
+      "damageBeforePlacement": true,
+      "reserveManifestAndSupplyVerified": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-set-survives",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "leadingModelId",
+        "placements",
+        "entrySegmentId"
+      ],
+      "modelCount": 0,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 3,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

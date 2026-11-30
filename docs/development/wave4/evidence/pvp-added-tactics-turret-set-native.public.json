@@ -1,0 +1,26 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_tactics_set_native_v1",
+  "status": "passed_scoped_native",
+  "roomId": "wave4-v19-scanner-and-turret",
+  "directoryRef": "build/wave4-web/tactics-set-native-f3xj2s",
+  "sourceOpeningRoomId": "product-wave4-pvp-029a7df3-2f78-4d49-839b-9a5be1a222fd",
+  "sourceOpeningRevision": 5,
+  "sourceOpeningStateHash": "61579f81f16610f0a2f70373a67dcc387a498de93f7878978455bc262b231b34",
+  "preScannerPlacementPreviewPassed": true,
+  "outOfBoundsRejected": true,
+  "scannerRevision": 1,
+  "turretRevision": 2,
+  "coordinate": {
+    "xMilliInches": 8100,
+    "yMilliInches": 5400
+  },
+  "turretId": "special:1:infested_missile_turret:1",
+  "turretBaseMillimetres": 80,
+  "spawnRoundLocksVerified": true,
+  "readOnlyColdReplay": true,
+  "stateHash": "c8dcf2904da2e8908bac27b9bd0153433dcdbe1b5076406a9b159981fad1bc54",
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

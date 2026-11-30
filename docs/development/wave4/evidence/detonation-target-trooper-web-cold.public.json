@@ -1,0 +1,20 @@
+{
+  "schema": "starcraft_tmg_wave4_consume_web_cold_v1",
+  "status": "passed_read_only",
+  "results": [
+    {
+      "id": "detonation-target-trooper-web-dark-swarm-decline-detonates",
+      "roomId": "product-wave4-web-dark-swarm-decline-detonates",
+      "inputRef": "build/wave4-web/stukov-units/detonation-target-trooper-web-jAVhxM/rooms/dark-swarm-decline-detonates",
+      "sourceOpenedReadOnly": true,
+      "humanWrapperVersion": "1.0.0",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "originalSignedActions": 6,
+      "newActions": 0,
+      "stateHash": "bd85af2e8f60966edb2769d5331621876b62813f0bd74325a648f236e7238b6d"
+    }
+  ],
+  "modelCalls": 0,
+  "trainingTruth": false
+}

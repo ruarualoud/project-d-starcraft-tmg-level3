@@ -310,6 +310,7 @@ export function createOfficialArmyBuilderQueryPortV1(input = {}) {
     return { portId, portVersion: ARMY_BUILDER_QUERY_PORT_VERSION,
       ...(releaseBinding ? { releaseBinding: clone(releaseBinding) } : {}),
       ...(bundle.sourceBinding ? { sourceBinding: clone(bundle.sourceBinding) } : {}),
+      ...(bundle.catalogueSelection ? { catalogueSelection: clone(bundle.catalogueSelection) } : {}),
       candidateInputContract: clone(ARMY_BUILDER_CANDIDATE_INPUT_CONTRACT_V1),
       unitCompositionUpgradeDataBundleHash: bundle.bundleHash,
       readOnly: true, providerCalls: 0, trainingTruth: false };
@@ -417,6 +418,11 @@ export function createOfficialArmyBuilderQueryPortV1(input = {}) {
             profileHash: entry.profileHash }));
         return { recordKey: unit.recordKey, unitId: unit.unitId,
           unitName: unit.unitName, factionTag: unit.factionTag,
+          ...(row.eligibilityExceptionPolicyHash ? { factionUnitConversion: {
+            policyHash: row.eligibilityExceptionPolicyHash,
+            sourceDefinitionId: factionBundle.foreignArmyPolicy.definitionId,
+            addedCombatTag: factionBundle.foreignArmyPolicy.addedCombatTag,
+            specialAbilityResourceType: { from: 'CP', to: 'BM' }, cannotGainBurrowed: true } } : {}),
           ...(bundle.sourceBinding ? { isUnique: factionBundle.armyCandidateProfiles
             .find(entry => entry.recordKey === unit.recordKey)?.isUnique === true } : {}),
           armySlotType: unit.armySlotType,

@@ -1,0 +1,72 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "latestBundleReadOnlyReentry": true,
+  "newSignedActions": 0,
+  "runRef": "build/wave4-web/firebat/fire-wall-close-ranks-replan-web-ZU40pZ",
+  "results": [
+    {
+      "kind": "fire-wall-close-ranks-replan",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-close-ranks-replan-fire-wall-close-ranks-0Ya5SO",
+      "sourceStateHash": "2b1c7679f8d911e117eead3110572f583c95885c85b0b73ba385e7644898cc6e",
+      "sourcePrefixReceipts": 14,
+      "trace": [
+        {
+          "actionType": "roll_melee_attack_hit_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "ec5aefdfd346b5853497a183d29700c82fbac4cae8eb9fdddefd4907a238d672",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "528fa9afa589174de142478538224844c26d8c9d7effa6eec35e570609f8f3b7",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "4e5650967d6ab7201eec971831e5f79a59117a18f3a27952434a649fa68a2078",
+          "restoredFromSignedJournal": true
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [],
+      "damageBeforeMovementAndFight": true,
+      "actualFightResolved": true,
+      "closeRanksCasualtyReplanVerified": true,
+      "wallDamageResolvedInSource": true,
+      "phoneViewportWidth": 390,
+      "replacementLeaderId": "enemy-model-2",
+      "replacementPosition": {
+        "xMilliInches": 15292,
+        "yMilliInches": 14232,
+        "elevation": "ground",
+        "supportTerrainIds": []
+      }
+    }
+  ],
+  "signedActions": 3,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

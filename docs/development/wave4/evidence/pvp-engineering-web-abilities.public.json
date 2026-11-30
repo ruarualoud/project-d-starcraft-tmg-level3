@@ -1,0 +1,80 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/pvp-data-candidate-v1/web-lobby-v2",
+  "abilityScope": "scoped_native_abilities_v2",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "mineralBudget": 500,
+      "roomId": "product-wave4-pvp-617a4439-3220-457f-ad39-d2dedbde27cf",
+      "deployments": [
+        {
+          "side": "player1",
+          "recordKey": "army_units:slayer__stalker_",
+          "modelCount": 2,
+          "viewportWidth": 1500
+        },
+        {
+          "side": "player2",
+          "recordKey": "army_units:firebat",
+          "modelCount": 4,
+          "viewportWidth": 390
+        }
+      ],
+      "actions": [
+        "resolve_mission_start_of_round",
+        "choose_first_actor",
+        "deploy",
+        "finish_activation",
+        "deploy"
+      ],
+      "signedActions": 5,
+      "stateHash": "e033651b62327e2814549f0836b8bc77770c8dd815279859a76c4fb7453290ee",
+      "nativePreviewReadOnly": true,
+      "twoWebSeatsVerified": true,
+      "localBuilderImports": 2,
+      "mapReentryVerified": true,
+      "fullMatchAdmission": false
+    },
+    {
+      "scale": "Standard",
+      "mineralBudget": 2000,
+      "roomId": "product-wave4-pvp-3090d516-7a46-4849-84d6-e389c47e4943",
+      "deployments": [
+        {
+          "side": "player1",
+          "recordKey": "army_units:reaver",
+          "modelCount": 1,
+          "viewportWidth": 1500
+        },
+        {
+          "side": "player2",
+          "recordKey": "army_units:infested_marine",
+          "modelCount": 6,
+          "viewportWidth": 390
+        }
+      ],
+      "actions": [
+        "resolve_mission_start_of_round",
+        "choose_first_actor",
+        "deploy",
+        "finish_activation",
+        "deploy"
+      ],
+      "signedActions": 5,
+      "stateHash": "768db23480e171601c7895949123489c9efe1518bcfa4daeb00d0f406ed50c03",
+      "nativePreviewReadOnly": true,
+      "twoWebSeatsVerified": true,
+      "localBuilderImports": 2,
+      "stukovImportedGoliathConversion": true,
+      "mapReentryVerified": true,
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

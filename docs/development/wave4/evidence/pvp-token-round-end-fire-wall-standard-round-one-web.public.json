@@ -1,0 +1,50 @@
+{
+  "schema": "starcraft_tmg_wave4_v28_standard_round_one_web_v1",
+  "status": "verified_signed_first_round",
+  "directoryRef": "build/wave4-web/token-wall-v28-standard-Y5MkJr",
+  "roomId": "product-wave4-pvp-9cfb5921-9c4e-4ec7-a6bc-e145d09b4eb3",
+  "abilityScope": "scoped_native_abilities_v28",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "scale": "Standard",
+  "budgetBySide": {
+    "player1": {
+      "mineralSpent": 2000,
+      "mineralUnspent": 0,
+      "vespeneSpent": 180
+    },
+    "player2": {
+      "mineralSpent": 2000,
+      "mineralUnspent": 0,
+      "vespeneSpent": 190
+    }
+  },
+  "openingRevision": 6,
+  "openingStateHash": "e763354025571ca49f02b5584770641603ec7cb12d8fcc2bbbef5cb3ee4e2d92",
+  "stateRevision": 46,
+  "stateHash": "35aec04a4e8b69b013d0af5be0646cd010f25b5d50206825b75c1a8aac497442",
+  "morph": {
+    "revision": 7,
+    "sourceDefinitionId": "card:cocoon/ravager-morph-any@1",
+    "createdPieceId": "morphed:player2:1:ravager:1"
+  },
+  "token": {
+    "definitionId": "unit:ravager/deep-tunnel-movement-phase@1",
+    "tokenId": "ravager-burrow-99b9a116e132f9ec27caf12f",
+    "ownerSeatKey": "player2",
+    "setRevision": 12,
+    "placeRevision": 42,
+    "cleanupRevision": 44
+  },
+  "actualAttacks": [
+    {
+      "revision": 22,
+      "weapon": "Plasma Discharge",
+      "attackerPieceId": "player2-unit-7",
+      "targetPieceId": "player1-unit-2",
+      "casualties": 1
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

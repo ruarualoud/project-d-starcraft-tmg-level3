@@ -253,7 +253,7 @@ export function resolveOfficialSummonPlacementV1(input = {}) {
     }
   }
   if (currentBundle(bundle)) {
-    for (const model of projected.models) {
+    for (const model of projected.models.filter(model => model.isOnField)) {
       const surface = deriveOfficialModelSurfacePlacementV2(tempState, { pieceId: projected.id, modelId: model.id });
       model.elevation = surface.elevation;
       model.supportTerrainIds = [...surface.supportTerrainIds];
@@ -282,6 +282,17 @@ export function resolveOfficialSummonPlacementV1(input = {}) {
     clientSuppliedPlacementResultAccepted: false, trainingTruth: false });
 }
 
+export function assertOfficialParentScopedSummonCapacityV1(state, parent, definition) {
+  if (definition?.parentScopedCapacity === undefined) return;
+  if (definition.parentScopedCapacity !== 1 || parent.officialUnitRecordKey !== definition.recordKey ||
+    parent.sourceRecordHash !== definition.sourceRecordHash || parent.officialPayloadHash !== definition.payloadHash) {
+    fail('SUMMON_PARENT_CAPACITY_SOURCE_MISMATCH', parent.id);
+  }
+  const livingChild = (state.pieces || []).some(piece =>
+    piece.isSummoned === true && piece.summonParentPieceId === parent.id && live(piece));
+  if (livingChild) fail('SUMMON_PARENT_CAPACITY_EXHAUSTED', parent.id);
+}
+
 export function resolveOfficialSummonDeploymentV1(input = {}) {
   const bundle = bundleFor(input); const state = input.state;
   const sideKey = nonEmpty(input.sideKey, "SUMMON_SIDE_REQUIRED");
@@ -294,12 +305,15 @@ export function resolveOfficialSummonDeploymentV1(input = {}) {
     || currentBundle(bundle) && (parent.sourceRecordHash !== definition.sourceRecordHash || parent.officialPayloadHash !== definition.payloadHash)) {
     fail("SUMMON_KEYWORD_CURRENT_CARRIER_MISMATCH");
   }
+  assertOfficialParentScopedSummonCapacityV1(state, parent, definition);
   const trigger = eventForHash(state, input.triggerEventHash,
     "SUMMON_SPECIAL_ABILITY_TRIGGER_REQUIRED");
   if (trigger.type !== "special_ability_resolved" || trigger.sideKey !== sideKey
     || trigger.pieceId !== parent.id || trigger.abilityName !== definition.definitionName
     || trigger.abilityDefinitionHash !== definition.definitionHash
     || trigger.summonedUnitRecordKey !== summoned.officialUnitRecordKey
+    || definition.parentScopedCapacity === 1 && trigger.summonRound !== undefined
+      && (trigger.summonedPieceId !== summoned.id || trigger.summonRound !== Number(state.round))
     || currentBundle(bundle) && trigger.sourceDefinitionId !== definition.sourceDefinitionId) {
     fail("SUMMON_SPECIAL_ABILITY_TRIGGER_INVALID");
   }
@@ -312,6 +326,7 @@ export function resolveOfficialSummonDeploymentV1(input = {}) {
     placementPlan: input.placementPlan, rulesOwnedPlacementRequested: true });
   const modelPositions = new Map(placement.finalModelPositions.map((entry) => [entry.modelId, entry]));
   const models = summoned.models.map((model) => {
+    if (model.isDestroyed === true) return { ...model, isOnField: false };
     const position = modelPositions.get(model.id);
     if (!position) fail("SUMMON_PLACEMENT_MODEL_INVALID", model.id);
     return { ...model, xInches: position.xMilliInches / 1000,

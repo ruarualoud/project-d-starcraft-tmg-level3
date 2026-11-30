@@ -1,0 +1,93 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-pylon-web-KbawEp",
+  "results": [
+    {
+      "kind": "fire-wall-special-set-pylon-wall",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-pylon-wall-fire-wall-special-set-IA6ieX",
+      "sourceStateHash": "f29c79bbac138d64b1aea192c667245bd9ff3351fe315747fb62463a18e6b827",
+      "sourcePrefixReceipts": 5,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "card:khalai/pylon-warp-in-any@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "d490860f2767d77c65dc74f54e4b672f1cf94ace52bb19f108d3a38c880d6423"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "daa4f72a6be0ca4dfe9b5b0931bb5727de3f5b049ab70e4f225fcdcbbc693858"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "d83b3c2b10cb5d91ff3feba32f8344849760ee0b384090798ba1cf7757f83b2e"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-special-set-pylon-wall",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "coordinate"
+          ],
+          "modelCount": 3,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "card:khalai/pylon-warp-in-any@1",
+      "paidWith": "tactical_card_exhausted",
+      "paymentCount": 1,
+      "damageBeforePlacement": true,
+      "offBoardDuringHits": true,
+      "parentActivationRetained": true,
+      "destroyedBeforeDeployment": false
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-special-set-pylon-wall",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "coordinate"
+      ],
+      "modelCount": 3,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 3,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

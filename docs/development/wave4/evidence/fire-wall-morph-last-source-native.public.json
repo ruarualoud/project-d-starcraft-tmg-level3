@@ -1,0 +1,66 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_morph_v1",
+  "status": "passed_scoped",
+  "definitionId": "card:cocoon/ravager-morph-any@1",
+  "results": [
+    {
+      "id": "wall",
+      "roomId": "wave4-fire-wall-morph-wall-fire-wall-morph-BJrPWs",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-morph-BJrPWs/wall",
+      "childId": "morphed:player2:1:ravager:1",
+      "morphRevision": 5,
+      "signedActions": 7,
+      "damage": 3,
+      "damageBeforePlacementAndSourceRemoval": true,
+      "sourceModelId": "enemy-model-1",
+      "survivingSourceModels": 0,
+      "lastModelWitness": {
+        "priorCasualtyModelIds": [
+          "enemy-model-2",
+          "enemy-model-3"
+        ],
+        "sourceSupplyBefore": 0,
+        "sourceSupplyAfter": 0,
+        "sourceActivationFinishedOnce": true,
+        "nextSideKey": "player1",
+        "nextLegalSpaceVerified": true,
+        "noSupplyLossCredited": true
+      },
+      "noEnemyCreditForSourceRemoval": true,
+      "coldReplay": true,
+      "stateHash": "65041e59d013eb4d72f5fe4ea251950276ed46112fd8d252359705ec4bc037bc"
+    },
+    {
+      "id": "clear",
+      "roomId": "wave4-fire-wall-morph-clear-fire-wall-morph-BJrPWs",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-morph-BJrPWs/clear",
+      "childId": "morphed:player2:1:ravager:1",
+      "morphRevision": 5,
+      "signedActions": 5,
+      "damage": 0,
+      "damageBeforePlacementAndSourceRemoval": false,
+      "sourceModelId": "enemy-model-1",
+      "survivingSourceModels": 0,
+      "lastModelWitness": {
+        "priorCasualtyModelIds": [
+          "enemy-model-2",
+          "enemy-model-3"
+        ],
+        "sourceSupplyBefore": 0,
+        "sourceSupplyAfter": 0,
+        "sourceActivationFinishedOnce": true,
+        "nextSideKey": "player1",
+        "nextLegalSpaceVerified": true,
+        "noSupplyLossCredited": true
+      },
+      "noEnemyCreditForSourceRemoval": true,
+      "coldReplay": true,
+      "stateHash": "184218074ceef4927d915ff2941186e958ef6ec098e59587093eb74dade2a2a1"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

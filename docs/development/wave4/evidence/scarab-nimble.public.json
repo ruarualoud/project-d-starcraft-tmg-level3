@@ -1,0 +1,65 @@
+{
+  "schema": "starcraft_tmg_wave4_scarab_nimble_v1",
+  "status": "passed_scoped",
+  "results": [
+    {
+      "kind": "ranged",
+      "definitionId": "unit:scarab/nimble-any-phase@1",
+      "roomId": "wave4-nimble-ranged",
+      "directoryRef": "build/wave4-web/reaver/nimble-dr0sPt/ranged",
+      "evade": {
+        "threshold": 3,
+        "rolls": [
+          6,
+          2,
+          1,
+          2,
+          4,
+          3,
+          5
+        ]
+      },
+      "signedActions": 1,
+      "stateHash": "675ebe33672475e42185404054e002dcf15d36fcfadfbf4f94d885d0dbebd24a",
+      "readOnlyColdReplay": true
+    },
+    {
+      "kind": "melee",
+      "definitionId": "unit:solarite_scarab/nimble-any-phase@1",
+      "roomId": "wave4-nimble-melee",
+      "directoryRef": "build/wave4-web/reaver/nimble-dr0sPt/melee",
+      "evade": {
+        "threshold": 3,
+        "rolls": [
+          1,
+          6
+        ]
+      },
+      "signedActions": 3,
+      "stateHash": "ecbe27483ae900408c1cc16bf797faa525661f3fb62d7bb31ef72751b862f493",
+      "readOnlyColdReplay": true
+    },
+    {
+      "kind": "hits",
+      "definitionId": "unit:phasing_scarab/nimble-any-phase@1",
+      "roomId": "wave4-nimble-hits",
+      "directoryRef": "build/wave4-web/reaver/nimble-dr0sPt/hits",
+      "evade": {
+        "threshold": 3,
+        "rolls": [
+          3,
+          1,
+          5
+        ]
+      },
+      "signedActions": 3,
+      "stateHash": "1d5d8cb71f4e3428639feaf21be118bf54380defe47e8d519c9b5bec9b7909c4",
+      "readOnlyColdReplay": true
+    }
+  ],
+  "newCompleteAtoms": 0,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

@@ -1,0 +1,140 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/stukov-units/detonation-disengage-last-web-VPr8Ap",
+  "results": [
+    {
+      "kind": "infested_trooper-last-use",
+      "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+      "sourceRoomId": "wave4-disengage-infested_trooper-last-use",
+      "sourceStateHash": "eb35eb769bb162404e11c5a9e7e0012382ccab28c42890422b2e3343932238f3",
+      "sourcePrefixReceipts": 2,
+      "originalRemovalVerified": true,
+      "disengageKind": "last",
+      "trace": [
+        {
+          "actionType": "disengage",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "71ad23de7e0872f36654f1f690ab0ae8e98304c7f6ce123fad1235a8649073d6"
+        },
+        {
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "0ffd6ff774583a8bcbc394d321776d18b0ab272893becdff1654271a13822ca7"
+        },
+        {
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "6fcc10f85b4e75d4ef9b5507936cec5255b7531d18e99486f37af3daa37d7d27"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 4,
+          "stateHash": "f8f89c242bf82f95acae4991f3b2e269104cc701e6fd4ead3a87e5f52884daf3"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 5,
+          "stateHash": "f20e2909d3c772015e57ffc45c192944f7e208ea82414501928b4502f4e6aba3"
+        },
+        {
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 6,
+          "stateHash": "61832831c65f245c7bd4bd21184695c0d3a3beb9067caa7257dbe0cdec6f5c72"
+        }
+      ],
+      "signedActions": 6,
+      "twoSeatsVerified": true,
+      "lastModelDestructionVerified": true,
+      "originalActorSupplyLost": 0,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": []
+    },
+    {
+      "kind": "infested_marine-last-use",
+      "definitionId": "unit:infested_marine/detonation-any-phase@1",
+      "sourceRoomId": "wave4-disengage-infested_marine-last-use",
+      "sourceStateHash": "2ecfa2f467d79b828f198b0c07d055ea17db5f14f0343cf39805c46cf699ff57",
+      "sourcePrefixReceipts": 2,
+      "originalRemovalVerified": true,
+      "disengageKind": "last",
+      "trace": [
+        {
+          "actionType": "disengage",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "2d21ed4428bcca7a603de3e6cc2bf435f08f4635f2feef4dba4453dbe92f07e7"
+        },
+        {
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_marine/detonation-any-phase@1",
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "49dd8db5b287c524d2b160c9b6b06540d7561330f1e5a3a61c0264368a6a0269"
+        },
+        {
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "7a9b03792d76daa4e8b9b901315f59f6a5b817a8e22db08494955c8c2735e946"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 4,
+          "stateHash": "37b50f17a8f2af2744927ac5c219507e3cc197c0f774ab6abd1410ca2a536e0b"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 5,
+          "stateHash": "021b87b4974b9fd912d4223439ae825c5139437fd673029595a2dc4433f54d7e"
+        },
+        {
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 6,
+          "stateHash": "f9972e20c58f6c5b52d130957d2ee3913bad79d6cefc232584fc21c4190a3b9d"
+        }
+      ],
+      "signedActions": 6,
+      "twoSeatsVerified": true,
+      "lastModelDestructionVerified": true,
+      "originalActorSupplyLost": 1,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": []
+    }
+  ],
+  "signedActions": 12,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

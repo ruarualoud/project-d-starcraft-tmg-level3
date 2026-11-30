@@ -8,7 +8,7 @@ const reply = (status, response, headers) => ({status, response, headers});
 const error = (status, reason) => reply(status, {ok:false, reason});
 const cookieName = 'sc_roster_seat';
 
-export function createHumanRosterLobby({directory, prefix, setupFor, compile, start, enter, findRoom}) {
+export function createHumanRosterLobby({directory, prefix, setupFor, setupPayload, compile, start, enter, findRoom}) {
   const base = prefix+'/lineups';
   const locks = new Map();
   const file = id => path.join(directory, id+'.json');
@@ -25,7 +25,14 @@ export function createHumanRosterLobby({directory, prefix, setupFor, compile, st
   function projection(s, side) {
     return {id:s.id, setupId:s.setupId, side, ready:Boolean(s.roomId),
       submitted:Boolean(s[side]), otherSubmitted:Boolean(s[side==='player1'?'player2':'player1']),
+      ...(s.releaseSelection?{releaseSelection:s.releaseSelection}:{}),
       label:s[side]?.label || null, ...(side==='player1' && !s.guestKey ? {invite:s.invite}: {})};
+  }
+  function frozenSetup(s) {
+    const binding=setupFor(s.setupId,s);
+    if(!binding||binding.version!==s.version||binding.sourceHash!==s.sourceHash
+      ||(s.releaseSelection&&binding.releaseSelection?.releaseId!==s.releaseSelection.releaseId))return null;
+    return binding;
   }
   async function act({method,pathname,headers={},body={}}) {
     if(pathname!==base && !pathname.startsWith(base+'/')) return null;
@@ -37,6 +44,7 @@ export function createHumanRosterLobby({directory, prefix, setupFor, compile, st
       if(!binding) return error(422,'PRODUCT_SETUP_UNKNOWN');
       const id=randomUUID(), host=token();
       const state={id, setupId:binding.id, version:binding.version, sourceHash:binding.sourceHash,
+        ...(binding.releaseSelection?{releaseSelection:binding.releaseSelection}:{}),
         hostKey:hash(host), invite:token(), guestKey:null, player1:null, player2:null,roomId:null};
       await mkdir(directory,{recursive:true,mode:0o700});
       await save(state);
@@ -62,13 +70,18 @@ export function createHumanRosterLobby({directory, prefix, setupFor, compile, st
         if(s.roomId) await save(s);
       }
       if(!op && method==='GET') return reply(200,{ok:true,lineup:projection(s,side)});
+      if(op==='setup' && method==='GET' && setupPayload){
+        const binding=frozenSetup(s);
+        return binding?reply(200,{ok:true,...setupPayload(binding)},{'cache-control':'private, no-store'})
+          :error(409,'LINEUP_RELEASE_CHANGED');
+      }
       if(op==='enter' && method==='POST' && s.roomId) return reply(200,{ok:true,joinUrl:await enter(s.roomId,side)});
       if(!['submit','validate'].includes(op)||method!=='POST') return error(409,'LINEUP_OPERATION_UNAVAILABLE');
       if(Object.keys(body).some(k=>!['army','preset'].includes(k)) || Boolean(body.army)===Boolean(body.preset)) return error(422,'SUBMIT_ONE_OWN_ROSTER');
       if(s.roomId) return reply(200,{ok:true,lineup:projection(s,side)});
-      const binding=setupFor(s.setupId);
-      if(!binding || binding.version!==s.version || binding.sourceHash!==s.sourceHash) return error(409,'LINEUP_RELEASE_CHANGED');
-      const recipe=await compile(s.setupId,side,body);
+      const binding=frozenSetup(s);
+      if(!binding) return error(409,'LINEUP_RELEASE_CHANGED');
+      const recipe=await compile(s.setupId,side,body,binding);
       // The same frozen Native audit as submission, without changing either seat or opening a room.
       if(op==='validate') return reply(200,{ok:true,valid:true});
       s[side]={recipe,label:String(body.army?.name || body.preset).slice(0,120)};

@@ -1,0 +1,47 @@
+{
+  "schema": "starcraft_tmg_wave4_slayer_seek_v7",
+  "status": "passed_scoped",
+  "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+  "results": [
+    {
+      "id": "standard6-east-top",
+      "roomId": "wave4-slayer-seek-standard6-east-top",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-9usrYV/standard6-east-top",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "position": {
+        "xMilliInches": 40649,
+        "yMilliInches": 19967,
+        "elevation": "high",
+        "supportTerrainIds": [
+          "ramp-east::platform:profile-cell-48"
+        ],
+        "rotationDegrees": 0
+      },
+      "accessPointIds": [
+        "ramp-east:incline:top"
+      ],
+      "placements": [],
+      "noAccessRejected": true,
+      "previousPolicyPreserved": true,
+      "nextLegalSpaceVerified": true,
+      "premadeSeedId": "standard-d6-6",
+      "roomFreezeHash": "d9a755b3934a62b20c4aabe25825250c6188456c545c20ae00618aa82fcb842c",
+      "rangedSightProjection": "signed_compound_ramp_v1",
+      "fullRosterScopeBound": true,
+      "detour": false,
+      "modelsMoved": 1,
+      "waypoints": 1,
+      "distanceMilliInches": 4651,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "5b874fdb5c8a43420a431eb30806b0fda036b8220ffc0f27eac7bb02550ebb20"
+    }
+  ],
+  "noLossRooms": [],
+  "premadeRamp": true,
+  "clientFormChoiceVerified": true,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

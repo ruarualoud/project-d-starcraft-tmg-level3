@@ -1,0 +1,68 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/stukov-units/detonation-drone-marine-web-w2lrzg",
+  "results": [
+    {
+      "kind": "drone-use",
+      "definitionId": "unit:infested_marine/detonation-any-phase@1",
+      "sourceRoomId": "wave4-detonation-delayed-drone-use-0",
+      "sourceStateHash": "5a40cb486c94ff6d91091e6960a2311deab51d31a9e67d53d963e224c0aee1e5",
+      "sourcePrefixReceipts": 16,
+      "originalSourceDeathVerified": true,
+      "trace": [
+        {
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_marine/detonation-any-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "25e6a933e54e4fabd20d0250070fd721cf78d33ad87e827a0dd4b4c09756e59c"
+        },
+        {
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "9afcf24cb5d66472834ac7b8eb996b3301b6be154ddb77066292415e23496505"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "89812364a6f615ab8d78bb315b77c41a8b5b334065a85c4991b9a15cad35b4fe"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "9c644e7e1f7e759cd12f97690b0ecf027e35b88a5d25d1342a69f1fa9e586548"
+        },
+        {
+          "actionType": "complete_sabotage_drone_phase_end",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 5,
+          "stateHash": "b6b7aca0529103e0ab17ff0db722565eb0f055abf8f65745a951809b72de1e96"
+        }
+      ],
+      "signedActions": 5,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": []
+    }
+  ],
+  "signedActions": 5,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

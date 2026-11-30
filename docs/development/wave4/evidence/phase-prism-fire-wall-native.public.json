@@ -1,0 +1,60 @@
+{
+  "schema": "starcraft_tmg_wave4_phase_prism_fire_wall_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:artanis/phase-prism-movement-phase@1",
+  "results": [
+    {
+      "id": "clear",
+      "withWall": false,
+      "roomId": "wave4-phase-prism-phase-prism-9YAcyw-clear",
+      "directoryRef": "build/wave4-web/firebat/phase-prism-9YAcyw/clear",
+      "prismRevision": 5,
+      "signedActions": 5,
+      "stateHash": "84b97fb746a6c43fa105f3fae099e43fe5483bdf41e8e9ed692e5c9cf110a1f0",
+      "actorId": "enemy",
+      "targetPieceId": "anchor",
+      "damage": 0,
+      "targetReturnedAfterHits": false,
+      "targetRemainedAfterCancelledPlacement": false,
+      "activationEndedOnce": true,
+      "coldReplay": true
+    },
+    {
+      "id": "wall-survived",
+      "withWall": true,
+      "roomId": "wave4-phase-prism-phase-prism-9YAcyw-wall-survived",
+      "directoryRef": "build/wave4-web/firebat/phase-prism-9YAcyw/wall-survived",
+      "prismRevision": 5,
+      "signedActions": 7,
+      "stateHash": "cbf81358dff7896298587c64e1fb8908ded91b6d94574fd7fae880bb599879e9",
+      "actorId": "enemy",
+      "targetPieceId": "anchor",
+      "damage": 3,
+      "targetReturnedAfterHits": true,
+      "targetRemainedAfterCancelledPlacement": false,
+      "activationEndedOnce": true,
+      "coldReplay": true
+    },
+    {
+      "id": "wall-destroyed",
+      "withWall": true,
+      "wounded": true,
+      "roomId": "wave4-phase-prism-phase-prism-9YAcyw-wall-destroyed",
+      "directoryRef": "build/wave4-web/firebat/phase-prism-9YAcyw/wall-destroyed",
+      "prismRevision": 5,
+      "signedActions": 7,
+      "stateHash": "48041777aff6d4a5c8864c26f1e0eb10491b8acc6c7541948bb03a1e32aa9a9c",
+      "actorId": "enemy",
+      "targetPieceId": "anchor",
+      "damage": 2,
+      "targetReturnedAfterHits": false,
+      "targetRemainedAfterCancelledPlacement": true,
+      "activationEndedOnce": true,
+      "coldReplay": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "starcraft_tmg_wave4_consume_web_cold_v1",
+  "status": "passed_read_only",
+  "results": [
+    {
+      "id": "detonation-bio-kill-switch-trooper-web-v3-counter-detonation",
+      "roomId": "product-wave4-web-v3-counter-detonation",
+      "inputRef": "build/wave4-web/stukov-units/bio-kill-switch-trooper-web-OdA179/rooms/v3-counter-detonation",
+      "sourceOpenedReadOnly": true,
+      "humanWrapperVersion": "1.0.0",
+      "originalCasterDestroyed": true,
+      "originalDamageCleanupVerified": true,
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "originalSignedActions": 3,
+      "newActions": 0,
+      "stateHash": "6b4f6b0aa666f20245bdc4954998889fc09b217a3616e52465b2a4d3ecc1e418"
+    }
+  ],
+  "modelCalls": 0,
+  "trainingTruth": false
+}

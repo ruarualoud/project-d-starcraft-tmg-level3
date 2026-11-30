@@ -1,0 +1,125 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-overlap-blink-web-P2Re1K",
+  "results": [
+    {
+      "kind": "fire-wall-overlap-blink",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-overlap-blink-fire-wall-overlap-z9VGiC",
+      "sourceStateHash": "dfbf56d134ebe121e64f0eae996d8c78743221776bddc69cfeb8967469b17a08",
+      "sourcePrefixReceipts": 8,
+      "trace": [
+        {
+          "actionType": "resolve_relocation_ability",
+          "definitionId": "unit:stalker/blink-movement-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "554e5c4eeba8f0d2bb99897ebe05e30aa7e1e721dafa4024d29be5dedc2d157a"
+        },
+        {
+          "actionType": "choose_fire_wall_source",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "c1ee8bf872aa79d6979d40554f35bdaa96a89223764ee7fcb3dc45428b2ce95f"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "4d95477dcd513ac8962e8f803f0f88ac9a112ed1c2125d1f62a8876ef5f8d75e"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "0f9224074e3b19ad0fdf3048252beebf7dde2bc7da26b9af53e33e9712b5781c"
+        }
+      ],
+      "signedActions": 4,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "chosenTokenId": "fire-wall:1:ally",
+      "retainedTokenId": "fire-wall:1:firebat",
+      "sourceSideKey": "player1",
+      "affectedSideChoiceVerified": true,
+      "destroyedBeforeMovement": false,
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-overlap-blink",
+          "actionType": "resolve_relocation_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "leadingModelId",
+            "placements",
+            "paymentCardInstanceIds"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        },
+        {
+          "kind": "fire-wall-overlap-blink",
+          "actionType": "choose_fire_wall_source",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "fireWallTokenId"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "unit:stalker/blink-movement-phase@1",
+      "paidWith": "PE",
+      "paymentCount": 1,
+      "damageBeforePlacement": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-overlap-blink",
+      "actionType": "resolve_relocation_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "leadingModelId",
+        "placements",
+        "paymentCardInstanceIds"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "fire-wall-overlap-blink",
+      "actionType": "choose_fire_wall_source",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "fireWallTokenId"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 4,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

@@ -1,0 +1,122 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "directoryRef": "build/wave4-web/roachling-media-kA2VGF",
+  "abilityScope": "scoped_native_abilities_v22",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "mineralBudget": 500,
+      "roomId": "product-wave4-pvp-0c27add7-c70f-4a51-bd4d-2ef1d2b34cca",
+      "deployments": [
+        {
+          "side": "player1",
+          "recordKey": "army_units:firebat",
+          "modelCount": 4,
+          "viewportWidth": 1500
+        },
+        {
+          "side": "player2",
+          "recordKey": "army_units:corpser__roach_",
+          "modelCount": 3,
+          "viewportWidth": 390
+        }
+      ],
+      "actions": [
+        "resolve_mission_start_of_round",
+        "choose_first_actor",
+        "deploy",
+        "finish_activation",
+        "deploy",
+        "resolve_unit_lifecycle_ability"
+      ],
+      "signedActions": 6,
+      "stateHash": "7ea6ca63052e34f39ed61151dbea8e1af24f64f93492a402a1aee0e048ebf59a",
+      "nativePreviewReadOnly": true,
+      "twoWebSeatsVerified": true,
+      "localBuilderImports": 2,
+      "firebatFlamerRuntimeBound": true,
+      "firebatUpgradeVerified": true,
+      "siegeTemplateRuntimeBound": true,
+      "detonationRuntimeBound": true,
+      "turretNativeDefinitionsBound": [
+        "card:stukov_s_forces/hostile-incubation-any@1",
+        "unit:infested_missile_turret/detection-any-phase@1",
+        "unit:infested_missile_turret/source-of-creep-any-phase@1",
+        "unit:infested_missile_turret/structure-any-phase@1",
+        "unit:infested_missile_turret/firefly-missiles-assault-phase@1",
+        "unit:infested_missile_turret/infestation-any-phase@1",
+        "unit:infested_missile_turret/ocular-overwatch-assault-phase@1"
+      ],
+      "stukovNativeDefinitionsBound": [
+        "unit:stukov/commander-any-phase@1",
+        "unit:stukov/plague-warden-any-phase@1",
+        "unit:stukov/admiral-of-the-infested-movement-phase@1",
+        "unit:stukov/spread-infestation-movement-phase@1",
+        "unit:infested_trooper/spread-infestation-any-phase@1",
+        "unit:stukov/bio-kill-switch-assault-phase@1",
+        "unit:infested_marine/live-for-the-swarm-any-phase@1",
+        "unit:infested_trooper/live-for-the-swarm-any-phase@1",
+        "unit:infested_marine/plagued-munitions-assault-phase@1",
+        "unit:infested_trooper/plagued-munitions-assault-phase@1",
+        "unit:stukov/corrode-armor-assault-phase@1",
+        "unit:medic/restoration-any-phase@1",
+        "unit:infested_marine/burrow-ambush-movement-phase@1",
+        "unit:infested_trooper/burrow-ambush-movement-phase@1"
+      ],
+      "timingDefinitionsBound": [
+        "card:armory/vehicle-plating-any@2",
+        "card:engineering_bay/infantry-armor-any@2",
+        "card:evolution_chamber/carapace-any@2",
+        "card:forge/ground-armor-any@2",
+        "card:observer/gravitic-boosters-any@2",
+        "card:overseer/pneumatized-carapace-any@2",
+        "card:power_field/guardian-shell-any@2",
+        "card:robotics_facility/plasma-shields-any@2",
+        "card:twilight_council/veil-of-shadows-any@2",
+        "card:vanadium_plating/crystalline-alloy-any@2",
+        "card:zerg_swarm/brood-instinct-any@2"
+      ],
+      "addedTacticsBindings": [
+        "card:barracks__reactor_/go-go-go-any@1",
+        "card:barracks__reactor_/terran-charge-any@1"
+      ],
+      "creepDisplacementSourceHash": null,
+      "fireWallRuntimeBound": true,
+      "roachlingSummon": {
+        "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+        "revision": 6,
+        "viewportWidth": 390,
+        "parentPieceId": "player2-unit-1",
+        "createdPieceId": "summoned:1:roachling",
+        "modelIds": [
+          "summoned:1:roachling-model-1",
+          "summoned:1:roachling-model-2",
+          "summoned:1:roachling-model-3"
+        ],
+        "childSupply": 0,
+        "paidBiomass": 2,
+        "summonResolutionHash": "55286af58eb16330d567363008e567322a75ee19da68304f59c7ee2968bf585b",
+        "nativeForm": {
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "placementPlan",
+            "parentContactModelId"
+          ],
+          "modelCount": 3
+        }
+      },
+      "mapReentryVerified": true,
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

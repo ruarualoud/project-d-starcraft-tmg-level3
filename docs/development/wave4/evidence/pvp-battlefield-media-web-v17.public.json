@@ -1,0 +1,33 @@
+{
+  "schema": "starcraft_tmg_wave4_battlefield_media_web_v1",
+  "status": "passed_engineering_battlefield_media",
+  "directoryRef": "build/wave4-web/tal-darim-v17-skirmish-VDdp0k",
+  "roomId": "product-wave4-pvp-c66d2b1a-1320-48b3-ad4c-22c2069768e1",
+  "signedActions": 6,
+  "stateHash": "5f0bdc2b112bb5cc93fb99a2d23f4c467a5369fc41b6e9338d22e6688c319123",
+  "views": [
+    {
+      "seatKey": "player1",
+      "viewportWidth": 1280,
+      "firebatPhotoLoaded": true,
+      "slayerSourceLabelVisible": true,
+      "stateHashUnchanged": true,
+      "replayMatchesCurrent": true
+    },
+    {
+      "seatKey": "player2",
+      "viewportWidth": 390,
+      "firebatPhotoLoaded": true,
+      "slayerSourceLabelVisible": true,
+      "stateHashUnchanged": true,
+      "replayMatchesCurrent": true
+    }
+  ],
+  "abilityScope": "scoped_native_abilities_v17",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "newUnitMediaSources": 11,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

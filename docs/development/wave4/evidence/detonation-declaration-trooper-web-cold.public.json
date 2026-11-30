@@ -1,0 +1,44 @@
+{
+  "schema": "starcraft_tmg_wave4_consume_web_cold_v1",
+  "status": "passed_read_only",
+  "results": [
+    {
+      "id": "detonation-declaration-trooper-web-head-shot",
+      "roomId": "product-wave4-web-head-shot",
+      "inputRef": "build/wave4-web/stukov-units/detonation-declaration-trooper-web-SyzjSp/rooms/head-shot",
+      "sourceOpenedReadOnly": true,
+      "humanWrapperVersion": "1.0.0",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "originalSignedActions": 3,
+      "newActions": 0,
+      "stateHash": "c37f1d16b54d22253cee54840352d6f76bd4aa9571c03a56437b48f12b2670f7"
+    },
+    {
+      "id": "detonation-declaration-trooper-web-shaped-blast",
+      "roomId": "product-wave4-web-shaped-blast",
+      "inputRef": "build/wave4-web/stukov-units/detonation-declaration-trooper-web-SyzjSp/rooms/shaped-blast",
+      "sourceOpenedReadOnly": true,
+      "humanWrapperVersion": "1.0.0",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "originalSignedActions": 7,
+      "newActions": 0,
+      "stateHash": "c07c1b57dcf07059e4d28c2cfe2b329fd5ff7a65b3512990a3bcda7de4e11860"
+    },
+    {
+      "id": "detonation-declaration-trooper-web-smart-shells",
+      "roomId": "product-wave4-web-smart-shells",
+      "inputRef": "build/wave4-web/stukov-units/detonation-declaration-trooper-web-SyzjSp/rooms/smart-shells",
+      "sourceOpenedReadOnly": true,
+      "humanWrapperVersion": "1.0.0",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "originalSignedActions": 7,
+      "newActions": 0,
+      "stateHash": "dd7d20c379751aabaeb2b8994f41a9e57799c390566bca4a8a3b90b838b9871b"
+    }
+  ],
+  "modelCalls": 0,
+  "trainingTruth": false
+}

@@ -1,0 +1,105 @@
+{
+  "schema": "starcraft_tmg_wave4_scarab_timed_life_cold_v1",
+  "status": "passed_read_only",
+  "results": [
+    {
+      "id": "scarab",
+      "roomId": "wave4-reaver-timed-life-scarab",
+      "originalSignedActions": 21,
+      "stateHash": "2813312b8258e5456c7cbc76c83dd675a08f898ce64b8956c2af74c25af487f7",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    },
+    {
+      "id": "solarite-scarab",
+      "roomId": "wave4-reaver-timed-life-solarite-scarab",
+      "originalSignedActions": 22,
+      "stateHash": "2328d6eedae03cf8bcbe7830cd132599f573c2ec1f438ba65d938f8355a937a8",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    },
+    {
+      "id": "phasing-scarab",
+      "roomId": "wave4-reaver-timed-life-phasing-scarab",
+      "originalSignedActions": 21,
+      "stateHash": "db7b71d726a462e952122bc45bb8899fabfe5b638a068739d671a654fcd91922",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    },
+    {
+      "id": "timed-life-scarab",
+      "roomId": "product-wave4-web-timed-life-scarab",
+      "originalSignedActions": 4,
+      "stateHash": "58f363f9a47d86667bf45b2f7b147b7229eb3db20d8d030124005032274e2982",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": true,
+      "newActions": 0
+    },
+    {
+      "id": "timed-life-solarite-scarab",
+      "roomId": "product-wave4-web-timed-life-solarite-scarab",
+      "originalSignedActions": 4,
+      "stateHash": "837ddc3bba9606b7f403f01b2a46ad0fae0ac6b71da27c5d3ea657769c794a66",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": true,
+      "newActions": 0
+    },
+    {
+      "id": "timed-life-phasing-scarab",
+      "roomId": "product-wave4-web-timed-life-phasing-scarab",
+      "originalSignedActions": 4,
+      "stateHash": "53cab052f3de7a4183da8eb1969f69b1b1475abbacbff4e03dc19c6f41ee6024",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": true,
+      "newActions": 0
+    },
+    {
+      "id": "legacy-reaver-large",
+      "roomId": "wave4-reaver-foundation",
+      "originalSignedActions": 19,
+      "stateHash": "7ac9943d9195da3553b61b70bac9b2db9bebd5ba12c425fa122e092623299b90",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    },
+    {
+      "id": "legacy-terran-impact",
+      "roomId": "wave4-terran-charge-use",
+      "originalSignedActions": 34,
+      "stateHash": "e3927525286e947501cc6f06530816b09cfee952365cc6e30f6f11263e897c36",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    }
+  ],
+  "capacityBoundaries": [],
+  "generatedOnlyScarabProfiles": [
+    "army_units:phasing_scarab",
+    "army_units:scarab",
+    "army_units:solarite_scarab"
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "newActions": 0,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

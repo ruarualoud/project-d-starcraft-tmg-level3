@@ -26,6 +26,11 @@ import {createProductRoomCredentialStoreV1} from '../../packages/secure-provider
 import {createProductCompanionProviderSettingsV1,createProductCompanionChoiceStoreV1} from '../../packages/secure-provider-runtime/product-companion-provider-settings-v1.mjs';
 import { createProductCompanionLiveProviderV1, readProductCompanionDispatchUsageV1 } from '../../packages/secure-provider-runtime/companion-live-provider-v1.mjs';
 
+export function isProductRosterValidationError(error) {
+  return /^(PRODUCT_ROSTER_SELECTION_|STANDARD_ROOM_|SKIRMISH_500_ROOM_|FACTION_REQUIRED_TACTICAL_GROUP_CARDINALITY_INVALID:|ARMY_SLOT_CAPACITY_EXCEEDED:|军表|请选择|请先添加|单位或规模|升级选择)/u
+    .test(error.code || error.message);
+}
+
 export const PRODUCT_PREFIX = '/starcraft-tmg-level3/product/v1';
 const clone = value => structuredClone(value);
 const fail = reason => { throw Object.assign(new Error(reason), { code: reason }); };
@@ -34,7 +39,7 @@ const bearer = headers => String(headers?.authorization || '').replace(/^Bearer 
 const WEB_SEAT_COOKIE = 'sc_room_seat';
 const SEAT_BEARER = /^[A-Za-z0-9_-]{43}$/u;
 
-async function webSeatSession(request, item, roomId, tabId, origin) {
+export async function webSeatSession({request, roomRuntime, privatePayloadCodec, roomId, tabId, origin}) {
   const { method, pathname, headers } = request;
   if (method !== 'POST') return response({ ok: false, reason: 'METHOD_NOT_ALLOWED' }, 405);
   if (!origin || headers?.origin !== origin || headers?.['x-starcraft-web-seat'] !== '1') {
@@ -51,19 +56,19 @@ async function webSeatSession(request, item, roomId, tabId, origin) {
     const encoded = cookie?.slice(WEB_SEAT_COOKIE.length + 1);
     if (!encoded || !/^[A-Za-z0-9_-]{1,1400}$/u.test(encoded)) return denied();
     try {
-      ({ seatToken } = item.privatePayloadCodec.decode(Buffer.from(encoded, 'base64url').toString('utf8'), aad));
+      ({ seatToken } = privatePayloadCodec.decode(Buffer.from(encoded, 'base64url').toString('utf8'), aad));
     } catch {
       return denied();
     }
   }
   if (!SEAT_BEARER.test(seatToken)) return denied();
-  const auth = await item.fixture.roomRuntime.readRoom({ roomId, seatToken });
+  const auth = await roomRuntime.readRoom({ roomId, seatToken });
   const viewer = auth.projection?.viewer;
   if (!auth.ok || !['player1', 'player2'].includes(viewer?.seatKey) || !viewer.capabilities?.includes('apply')) {
     return denied();
   }
   if (!starting) return response({ ok: true, seatToken });
-  const sealed = item.privatePayloadCodec.encode({ seatToken }, aad);
+  const sealed = privatePayloadCodec.encode({ seatToken }, aad);
   return withCookie(response({ ok: true }), Buffer.from(sealed, 'utf8').toString('base64url'));
 }
 async function save(file, value) {
@@ -476,7 +481,7 @@ export async function createStarcraftProductRoomHostV1(input) {
     const query=request.query instanceof URLSearchParams?Object.fromEntries(request.query):request.query||{};
     if(pathname.startsWith(PRODUCT_PREFIX+'/lineups')){
       try{return await lineups(request);}catch(e){
-        if(/^(PRODUCT_ROSTER_SELECTION_|STANDARD_ROOM_|SKIRMISH_500_ROOM_|FACTION_REQUIRED_TACTICAL_GROUP_CARDINALITY_INVALID:|军表|请选择|请先添加|单位或规模|升级选择)/.test(e.code||e.message)) return response({ok:false,reason:e.message},422);
+        if(isProductRosterValidationError(e)) return response({ok:false,reason:e.message},422);
         throw e;
       }
     }
@@ -525,7 +530,8 @@ export async function createStarcraftProductRoomHostV1(input) {
     if (browserSeat) {
       const [, roomId, tabId] = browserSeat;
       const item = await get(roomId);
-      return item ? webSeatSession(request, item, roomId, tabId, origin)
+      return item ? webSeatSession({request, roomRuntime: item.fixture.roomRuntime,
+        privatePayloadCodec: item.privatePayloadCodec, roomId, tabId, origin})
         : response({ ok: false, reason: 'ROOM_NOT_FOUND' }, 404);
     }
     const productMatch=pathname.match(new RegExp('^'+PRODUCT_PREFIX+'/rooms/([^/]+)/(open|invite|revision|provider-key)$'));

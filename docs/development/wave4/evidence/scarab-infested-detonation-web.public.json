@@ -1,0 +1,70 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/reaver/scarab-infested-web-yh4guo",
+  "results": [
+    {
+      "kind": "scarab-infested-detonation",
+      "definitionId": "unit:infested_marine/detonation-any-phase@1",
+      "sourceRoomId": "wave4-solarite_scarab-proximity-detonation",
+      "sourceStateHash": "9b35f8b8806c9fd390dbc7de69d2ef96ee1b95705f2dd08dd0254852caeaaec0",
+      "sourcePrefixReceipts": 6,
+      "trace": [
+        {
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_marine/detonation-any-phase@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "f991222c9e5f5850b0f539df2e2807753f540ccdcdc85b371dca96993ef68cca"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "b7c9d8c0d90cd55af13e23dca73aaf00e9e4619011db429f312cfbddd19829dc"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "81559a33a2d87e6074c15cd78ed61cccc80b207a255eb1db5fca8dbdc4006023"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "scarabInfestedDetonation": {
+        "biomassPaid": 1,
+        "reactionSeat": "player2",
+        "originalResolutionHash": "e81765b02da8658e44ef14dc6b9a5fa17f3ca1037a602e045c5e6d8ca63f351a",
+        "casualtyModelIds": [
+          "enemy-model-1",
+          "enemy-model-2",
+          "enemy-model-3",
+          "enemy-model-4",
+          "enemy-model-5",
+          "enemy-model-6"
+        ],
+        "targetSupplyLost": 2,
+        "completionRecordedOnce": true,
+        "scarabRemovedByReaction": true
+      }
+    }
+  ],
+  "signedActions": 3,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

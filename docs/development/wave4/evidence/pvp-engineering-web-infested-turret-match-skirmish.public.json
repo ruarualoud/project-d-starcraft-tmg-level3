@@ -1,0 +1,105 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_match_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/infested-turret-room-lEqwyP",
+  "abilityScope": "scoped_native_abilities_v11",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "roomId": "product-wave4-pvp-44bee03f-ed70-4374-b872-8aca27cfa5fc",
+      "checkpointRevision": 5,
+      "openingStateHash": "22bd449a36b83b08ca13ba636d5941bea9da56781baf2084d837ead70e7be93c",
+      "revision": 140,
+      "stateHash": "69dd53434b8418f5c13a3e8d9fcf31ee11278448171d9e47c81aeddde331334f",
+      "round": 5,
+      "phase": "cleanup",
+      "scores": {
+        "player1": 1,
+        "player2": 0
+      },
+      "terminal": true,
+      "signedActions": 135,
+      "actualAttacks": [
+        {
+          "revision": 14,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 70,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Particle Disruptors",
+          "targetPieceId": "player2-unit-1",
+          "casualtyCount": 4
+        },
+        {
+          "revision": 72,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-3",
+          "weaponName": "Quad K12",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 100,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-3",
+          "weaponName": "Quad K12",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 129,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-3",
+          "weaponName": "Quad K12",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 1
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 58,
+          "type": "bloodshard_blink_target_marked",
+          "definitionId": "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
+          "pieceId": "player1-unit-1",
+          "targetPieceId": "player2-unit-1"
+        }
+      ],
+      "firebatActions": [
+        {
+          "revision": 6,
+          "type": "stimpack_resolved",
+          "pieceId": "player2-unit-1"
+        },
+        {
+          "revision": 31,
+          "type": "stimpack_resolved",
+          "pieceId": "player2-unit-1"
+        },
+        {
+          "revision": 60,
+          "type": "stimpack_resolved",
+          "pieceId": "player2-unit-1"
+        }
+      ],
+      "siegeSettlements": {
+        "completed": []
+      },
+      "fullMatchAdmission": false,
+      "finalRound": 5,
+      "winnerSideKey": "player1",
+      "terminalReason": "mission_scheduled_round_limit",
+      "recoveredBothSeats": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

@@ -1,3 +1,4 @@
+import { projectOfficialInfestationRestrictionsV1, assertOfficialInfestationPlacementV1 } from '../rule-atoms/official-infestation-restrictions-v1.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { usesWave3FaqClarifications } from '../rule-atoms/official-wave3-faq-clarifications-v1.mjs';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
@@ -33,7 +34,8 @@ export function createOfficialPsionicTransferRoundEndPolicyV1({ context, source,
     trainingTruth: false }, 'policyHash');
 }
 
-export function createOfficialPsionicTransferRoundEndRuntimeV1({ context, source, producer, state, readPostPlaceParent = null, readHiddenLossParent = null }) {
+export function createOfficialPsionicTransferRoundEndRuntimeV1({ context, source, producer, state,
+  readPostPlaceParent = null, readHiddenLossParent = null, readBeforePlaceParent = null }) {
   const placeReactions = state.officialPsionicTransferRoundEndPolicy?.postPlaceReactionsEnabled === true;
   const outsideActivationReactions = state.officialPsionicTransferRoundEndPolicy?.outsideActivationReactions === true;
   const sharedRoundEnd = state.officialPsionicTransferRoundEndPolicy?.sharedRoundEnd === true;
@@ -63,10 +65,20 @@ export function createOfficialPsionicTransferRoundEndRuntimeV1({ context, source
       throw Error('PSIONIC_TRANSFER_ROUND_END_PARENT_INVALID');
     }
     const child = reactionChild(current, parent);
-    if (parent.ownerSideKey !== current.activeSideKey && !child) {
+    const beforePlace = beforePlaceChild(current, parent);
+    if (parent.ownerSideKey !== current.activeSideKey && !child && !beforePlace) {
       throw Error('PSIONIC_TRANSFER_ROUND_END_PARENT_INVALID');
     }
     return parent;
+  }
+  function beforePlaceChild(current, parent) {
+    const child = readBeforePlaceParent?.(current);
+    if (!child || child.stage !== 'damage') return null;
+    if (child.action.sourceAction.parentHash !== parent.parentHash
+      || child.action.sourceAction.effectHash !== parent.selectedEffectHash || child.action.sideKey !== parent.ownerSideKey) {
+      throw Error('PSIONIC_TRANSFER_ROUND_END_BEFORE_PLACE_PARENT_INVALID');
+    }
+    return child;
   }
   function reactionChild(current, parent) {
     const placeChild = placeReactions ? readPostPlaceParent(current) : null;
@@ -99,6 +111,7 @@ export function createOfficialPsionicTransferRoundEndRuntimeV1({ context, source
     if ((options.sideKey || current.activeSideKey) !== current.activeSideKey) return { candidates: [], parameterDomains: [] };
     const parent = pending(current);
     if (parent && reactionChild(current, parent)) return { candidates: [], parameterDomains: [], suspendedByPostPlaceReaction: true };
+    if (parent && beforePlaceChild(current, parent)) return { candidates: [], parameterDomains: [] };
     if (!parent) {
       if (!canStart(current)) return { candidates: [], parameterDomains: [] };
       const entries = sharedRoundEnd ? remaining(current).filter(row => row.effect.sideKey === current.activeSideKey)
@@ -116,7 +129,7 @@ export function createOfficialPsionicTransferRoundEndRuntimeV1({ context, source
         executorId: runtimeId, executorVersion: runtimeVersion, sideKey: parent.ownerSideKey, phase: current.phase,
         pieceId: actor.id, definitionId: effect.definitionId,
         parameterSchema: { type: 'object', required: ['choice'],
-          choice: { enum: active(actor) ? ['place', 'skip'] : ['skip'] },
+          choice: { enum: active(actor) && !projectOfficialInfestationRestrictionsV1(current,actor.id).cannotResolveSet ? ['place', 'skip'] : ['skip'] },
           placementPlan: { type: 'complete_model_placement_plan', requiredWhen: { choice: 'place' },
             exactModelIds: actor.models.filter(model => model.isDestroyed !== true && model.isOnField !== false).map(model => model.id).sort(),
             coordinateUnit: 'milli-inch', leadingReference: source.routes ? 'source_owned_token' : 'source_owned_shade' } },
@@ -150,6 +163,7 @@ export function createOfficialPsionicTransferRoundEndRuntimeV1({ context, source
       : { choice: 'place', placementPlan: canonicalPlan(parameters.placementPlan) };
     let geometryHash = null;
     if (parameters.choice === 'place') {
+      assertOfficialInfestationPlacementV1(current,domain.pieceId,'set');
       const placement = prepareOfficialTokenLeadingUnitPlacementV1({ state: current, pieceId: domain.pieceId,
         tokenId: domain.constraints.tokenId, shadeEffectHash: shadeEffect(current,domain.constraints.effectHash), placementPlan: canonicalParameters.placementPlan });
       producer.assertEndpoint(current, { pieceId: domain.pieceId, spatialPlan: {
@@ -168,6 +182,17 @@ export function createOfficialPsionicTransferRoundEndRuntimeV1({ context, source
     current.activeSideKey = owner || (sharedRoundEnd ? parent.resumeSideKey : parent.firstPlayerSideKey);
     current[parentKey] = seal({ ...without(parent, 'parentHash'), stage: owner ? 'choose' : 'complete',
       ownerSideKey: current.activeSideKey }, 'parentHash');
+  }
+  function closeDestroyedSource(current, original) {
+    const parent = pending(current);
+    const destroyed = current.psionicTransferDestructionHistory?.some(row => row.sourcePieceId === original.pieceId
+      && row.round === Number(current.round) && row.effectHashes.includes(original.effectHash));
+    if (parent?.stage !== 'choose' || parent.parentHash !== original.parentHash
+      || parent.selectedEffectHash !== original.effectHash || !destroyed || remaining(current).some(
+        row => row.effect.effectHash === original.effectHash)) throw Error('PSIONIC_TRANSFER_ROUND_END_SOURCE_NOT_REMOVED');
+    const next = structuredClone(current);
+    nextOwner(next, parent);
+    return next;
   }
   function apply(current, applied, options = {}) {
     const menu = enumerate(current);
@@ -224,6 +249,7 @@ export function createOfficialPsionicTransferRoundEndRuntimeV1({ context, source
     return next;
   }
   return Object.freeze({ descriptor, canStart, pending, enumerate, instantiate, apply, cleanup,
+    ...(readBeforePlaceParent ? { closeDestroyedSource } : {}),
     ...(sharedRoundEnd ? { scheduledEffects: current => remaining(current).map(({ effect }) => ({
       sideKey: effect.sideKey, pieceId: effect.sourcePieceId, effectId: effect.effectHash })) } : {}),
     hasOutstanding: current => remaining(current).length > 0 });

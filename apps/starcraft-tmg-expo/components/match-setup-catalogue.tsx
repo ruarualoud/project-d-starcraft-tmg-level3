@@ -11,13 +11,17 @@ export type SetupCatalogue = Awaited<ReturnType<Client['matchSetup']>>;
 type Content = (data: SetupCatalogue | undefined, client: Client) => React.ReactNode;
 
 export function MatchSetupCatalogue({children}: {children: Content}) {
-  const {matchSetupId} = useLocalSearchParams<{matchSetupId?: string}>();
-  return <SelectedCatalogue key={matchSetupId || 'legacy'} setupId={matchSetupId}>{children}</SelectedCatalogue>;
+  const {matchSetupId,lineupId,frozenLineupSetup} = useLocalSearchParams<{
+    matchSetupId?: string; lineupId?: string; frozenLineupSetup?: string;
+  }>();
+  const boundLineup = frozenLineupSetup === '1' ? lineupId : undefined;
+  return <SelectedCatalogue key={(matchSetupId || 'legacy') + '/' + (boundLineup || '')}
+    setupId={matchSetupId} lineupId={boundLineup}>{children}</SelectedCatalogue>;
 }
 
-function SelectedCatalogue({setupId,children}: {setupId?: string; children: Content}) {
+function SelectedCatalogue({setupId,lineupId,children}: {setupId?: string; lineupId?: string; children: Content}) {
   const {lang} = useI18n();
-  const client = useMemo(() => createRosterPlanningClient(setupId), [setupId]);
+  const client = useMemo(() => createRosterPlanningClient(setupId,lineupId), [setupId,lineupId]);
   const [data,setData] = useState<SetupCatalogue>();
   const [failure,setFailure] = useState('');
   const [attempt,retry] = useState(0);
@@ -25,7 +29,11 @@ function SelectedCatalogue({setupId,children}: {setupId?: string; children: Cont
     if (!setupId) return;
     let active = true;
     client.matchSetup().then(result => {
-      if (result.setup.id !== setupId) throw Error('PRODUCT_SETUP_PLAN_BINDING_MISMATCH');
+      if (result.setup.id !== setupId || (result.setup.releaseSelection &&
+        (!result.setup.sourceHash || result.setup.sourceHash !== result.catalogue.source.releaseSourceHash ||
+          result.setup.officialDatasetHash !== result.catalogue.source.officialDatasetHash))) {
+        throw Error('PRODUCT_SETUP_PLAN_BINDING_MISMATCH');
+      }
       if (active) setData({...result,catalogue:{...result.catalogue,...normalizeDataPackage(result.catalogue)}});
     }).catch(error => {if (active) setFailure(String(error.message || error));});
     return () => {active = false;};

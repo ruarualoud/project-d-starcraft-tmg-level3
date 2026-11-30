@@ -1,0 +1,16 @@
+{
+  "schema": "starcraft_tmg_wave4_terran_charge_form_v1",
+  "status": "passed_component",
+  "checks": [
+    "only Native-published model and target choices",
+    "form values preserve the Native canonical allocation contract",
+    "unknown modelId rejected by the public form",
+    "unknown targetUnitId rejected by the public form"
+  ],
+  "source": "signed Marine IMPACT prefix9",
+  "nativeAuthorityOrProposalBytesChanged": false,
+  "newCompleteAtoms": 0,
+  "sourceHeldDefinitions": 39,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

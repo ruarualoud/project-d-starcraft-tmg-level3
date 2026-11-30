@@ -1,0 +1,97 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/pvp-data-candidate-v1/web-witness-scarab-proximity-linked",
+  "results": [
+    {
+      "kind": "phasing-scarab-proximity",
+      "definitionId": "unit:phasing_scarab/proximity-detonation-assault-phase@1",
+      "sourceRoomId": "wave4-phasing_scarab-proximity-detonation",
+      "sourceStateHash": "4922b55cbad3e57ce193d577650546da48be68d963a30e1d67bed1c1d4224bf5",
+      "sourcePrefixReceipts": 1,
+      "trace": [
+        {
+          "actionType": "fight",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "5bfe885dd38e40ba58a3e83eb2eb6a868f6595488a20d0e1aba39b1fb6bee98d"
+        },
+        {
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 2,
+          "stateHash": "35484c96f3bdfe343d6bbaec1d7fa2c7d2e2618be2bacc67734d88872eaa08a7"
+        },
+        {
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 3,
+          "stateHash": "ef0fd87fe1a64f0958e6dfef1cfdcfdb45f2f7d637fc87b987125bd20a958c93"
+        },
+        {
+          "actionType": "fight",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "f1049a12f604d53d27cea615626bcd58ae111fac28bc758498bb0ec2afb1ba84"
+        }
+      ],
+      "signedActions": 4,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "phasing-scarab-proximity",
+          "actionType": "fight",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "closeRanksMode",
+            "allocations",
+            "surgeTargetUnitId",
+            "criticalTargetUnitId"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "enemyGroundActivationPrefixVerified": true,
+      "attackName": "Phase Blast",
+      "sourceRemovedAfterAttack": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "phasing-scarab-proximity",
+      "actionType": "fight",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "closeRanksMode",
+        "allocations",
+        "surgeTargetUnitId",
+        "criticalTargetUnitId"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 4,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

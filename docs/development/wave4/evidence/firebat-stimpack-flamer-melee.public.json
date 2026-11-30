@@ -1,0 +1,87 @@
+{
+  "schema": "starcraft_tmg_wave4_firebat_stimpack_flamer_v1",
+  "status": "passed_scoped_full_round",
+  "directoryRef": "build/wave4-web/firebat/stimpack-flamer-melee-Wz31J8",
+  "roomId": "wave4-firebat-stimpack-flamer-melee-Wz31J8",
+  "signedActions": 39,
+  "stateHash": "70a4863bc15509b5baea375e9a2c2b4e0b62452f7250156c648151db1b6646d4",
+  "round": 2,
+  "phase": "movement",
+  "stimpackNonLethalDamage": 2,
+  "precisionUsedBeforeDefence": true,
+  "precisionPools": [
+    {
+      "revision": 12,
+      "precision": 3,
+      "batchId": "numeric"
+    },
+    {
+      "revision": 17,
+      "precision": 2,
+      "batchId": "firebat-model-2::enemy"
+    },
+    {
+      "revision": 20,
+      "precision": 2,
+      "batchId": "firebat-model-2::ally"
+    }
+  ],
+  "batches": [
+    {
+      "targetId": "enemy",
+      "kind": "numeric",
+      "batchId": "numeric",
+      "attackDice": 2,
+      "armourDice": 0,
+      "surgeRolls": [
+        4
+      ],
+      "surgeResults": [
+        2
+      ],
+      "casualtyModelIds": [
+        "enemy-model-2"
+      ]
+    },
+    {
+      "targetId": "enemy",
+      "kind": "flamer",
+      "batchId": "firebat-model-2::enemy",
+      "attackDice": 1,
+      "armourDice": 0,
+      "surgeRolls": [],
+      "surgeResults": [
+        1
+      ],
+      "casualtyModelIds": []
+    },
+    {
+      "targetId": "ally",
+      "kind": "flamer",
+      "batchId": "firebat-model-2::ally",
+      "attackDice": 4,
+      "armourDice": 4,
+      "surgeRolls": [],
+      "surgeResults": [],
+      "casualtyModelIds": [
+        "ally-model-1",
+        "ally-model-2"
+      ]
+    }
+  ],
+  "melee": true,
+  "sharedPrecisionSpent": 3,
+  "weaponCompletions": 1,
+  "cleanupRemovedStimpack": true,
+  "coldReplay": true,
+  "geometryMillimetres": [
+    190,
+    60
+  ],
+  "engineeringOnly": true,
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

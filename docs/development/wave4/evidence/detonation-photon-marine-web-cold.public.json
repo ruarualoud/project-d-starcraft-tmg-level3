@@ -1,0 +1,20 @@
+{
+  "schema": "starcraft_tmg_wave4_consume_web_cold_v1",
+  "status": "passed_read_only",
+  "results": [
+    {
+      "id": "detonation-photon-marine-web-photon-use",
+      "roomId": "product-wave4-web-photon-use",
+      "inputRef": "build/wave4-web/stukov-units/detonation-photon-marine-web-jf59cb/rooms/photon-use",
+      "sourceOpenedReadOnly": true,
+      "humanWrapperVersion": "1.0.0",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "originalSignedActions": 5,
+      "newActions": 0,
+      "stateHash": "717e9fc37a84350091ea6611a369e097c7ea4eb869221cd75e4cc94691c32a4b"
+    }
+  ],
+  "modelCalls": 0,
+  "trainingTruth": false
+}

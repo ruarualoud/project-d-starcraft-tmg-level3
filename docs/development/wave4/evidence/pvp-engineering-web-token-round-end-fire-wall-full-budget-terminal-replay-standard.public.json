@@ -1,0 +1,526 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_terminal_replay_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "directoryRef": "build/wave4-web/token-wall-v28-standard-terminal-cold-UkNllN",
+  "abilityScope": "scoped_native_abilities_v28",
+  "results": [
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-9cfb5921-9c4e-4ec7-a6bc-e145d09b4eb3",
+      "checkpointRevision": 5,
+      "openingStateHash": "e7b1d4b192fd9aff2437c550831da7f6a9d54555a4ceca24585580b7227ce1c7",
+      "revision": 248,
+      "stateHash": "20bc2b5f539b0305cc6e32f9a1ab5939c36141bb6f311f60959728e61a755d88",
+      "round": 5,
+      "phase": "cleanup",
+      "scores": {
+        "player1": 5,
+        "player2": 1
+      },
+      "terminal": true,
+      "signedActions": 243,
+      "actualAttacks": [
+        {
+          "revision": 22,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-7",
+          "weaponName": "Plasma Discharge",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 1
+        },
+        {
+          "revision": 69,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Shock Cannon",
+          "targetPieceId": "summoned:1:roachling",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 71,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Shock Cannon",
+          "targetPieceId": "player2-unit-4",
+          "casualtyCount": 1
+        },
+        {
+          "revision": 80,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-2",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player2-unit-4",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 83,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-2",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player2-unit-4",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 132,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Shock Cannon",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 133,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Shock Cannon",
+          "targetPieceId": "player2-unit-7",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 134,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Shock Cannon",
+          "targetPieceId": "player2-unit-4",
+          "casualtyCount": 1
+        },
+        {
+          "revision": 137,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-7",
+          "weaponName": "Plasma Discharge",
+          "targetPieceId": "player1-unit-2",
+          "casualtyCount": 1
+        },
+        {
+          "revision": 141,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-2",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player2-unit-7",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 185,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Shock Cannon",
+          "targetPieceId": "player2-unit-7",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 187,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Shock Cannon",
+          "targetPieceId": "summoned:1:roachling",
+          "casualtyCount": 3
+        },
+        {
+          "revision": 196,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-2",
+          "weaponName": "Perdition Flamethrower",
+          "targetPieceId": "player2-unit-7",
+          "casualtyCount": 1
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 6,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+          "pieceId": "summoned:1:roachling"
+        },
+        {
+          "revision": 7,
+          "type": "model_morphed",
+          "definitionId": "card:cocoon/ravager-morph-any@1",
+          "pieceId": "player2-unit-4",
+          "createdPieceId": "morphed:player2:1:ravager:1"
+        },
+        {
+          "revision": 52,
+          "type": "reaction_ability_resolved",
+          "definitionId": "card:hive/brutal-instinct-any@1",
+          "pieceId": "player2-tactical-4"
+        },
+        {
+          "revision": 116,
+          "type": "reaction_ability_resolved",
+          "definitionId": "card:hive/brutal-instinct-any@1",
+          "pieceId": "player2-tactical-4"
+        },
+        {
+          "revision": 171,
+          "type": "reaction_ability_resolved",
+          "definitionId": "card:hive/brutal-instinct-any@1",
+          "pieceId": "player2-tactical-4"
+        },
+        {
+          "revision": 221,
+          "type": "reaction_ability_resolved",
+          "definitionId": "card:hive/brutal-instinct-any@1",
+          "pieceId": "player2-tactical-4"
+        }
+      ],
+      "firebatActions": [
+        {
+          "revision": 49,
+          "type": "stimpack_resolved",
+          "pieceId": "player1-unit-2"
+        },
+        {
+          "revision": 77,
+          "type": "firebat_flamer_declared",
+          "pieceId": "player1-unit-2",
+          "numericModelCount": 2,
+          "coverageReceiptHash": "af9cb62dbaf5dd5d15f328c9f67e2768b990b73fee6a9a659aaca3a124893893"
+        },
+        {
+          "revision": 83,
+          "type": "ranged_weapon_completed",
+          "pieceId": "player1-unit-2"
+        },
+        {
+          "revision": 114,
+          "type": "stimpack_resolved",
+          "pieceId": "player1-unit-2"
+        },
+        {
+          "revision": 169,
+          "type": "stimpack_resolved",
+          "pieceId": "player1-unit-2"
+        },
+        {
+          "revision": 219,
+          "type": "stimpack_resolved",
+          "pieceId": "player1-unit-2"
+        }
+      ],
+      "firebatSettlements": {
+        "completed": [
+          {
+            "pieceId": "player1-unit-2",
+            "melee": false,
+            "declarationRevision": 77,
+            "coverageReceiptHash": "af9cb62dbaf5dd5d15f328c9f67e2768b990b73fee6a9a659aaca3a124893893",
+            "completionRevision": 83,
+            "resolved": [
+              {
+                "revision": 80,
+                "batchId": "numeric",
+                "targetId": "player2-unit-4",
+                "targetKind": "numeric",
+                "attackDice": 4,
+                "armourDice": 4,
+                "evadeDice": 0,
+                "totalDamage": 1,
+                "casualtyModelIds": [],
+                "supplyLost": 0
+              },
+              {
+                "revision": 83,
+                "batchId": "player1-unit-2-model-2::player2-unit-4",
+                "targetId": "player2-unit-4",
+                "targetKind": "primary",
+                "coveredModels": 1,
+                "targetOwner": "player2",
+                "attackDice": 1,
+                "armourDice": 1,
+                "evadeDice": 0,
+                "fixedSurge": 1,
+                "totalDamage": 0,
+                "casualtyModelIds": [],
+                "supplyLost": 0
+              }
+            ],
+            "skipped": []
+          }
+        ]
+      },
+      "fireWallActions": [
+        {
+          "revision": 48,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:2:player1-unit-2"
+        },
+        {
+          "revision": 85,
+          "type": "fire_wall_triggered_before_movement",
+          "tokenId": "fire-wall:2:player1-unit-2",
+          "pieceId": "player2-unit-7"
+        },
+        {
+          "revision": 88,
+          "type": "automatic_hits_damage",
+          "pieceId": "player2-unit-7",
+          "damage": 2,
+          "casualtyCount": 0
+        },
+        {
+          "revision": 88,
+          "type": "fire_wall_movement_resumed",
+          "pieceId": "player2-unit-7"
+        },
+        {
+          "revision": 113,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:3:player1-unit-2"
+        },
+        {
+          "revision": 168,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:4:player1-unit-2"
+        },
+        {
+          "revision": 189,
+          "type": "fire_wall_triggered_before_movement",
+          "tokenId": "fire-wall:4:player1-unit-2",
+          "pieceId": "player2-unit-7"
+        },
+        {
+          "revision": 192,
+          "type": "automatic_hits_damage",
+          "pieceId": "player2-unit-7",
+          "damage": 2,
+          "casualtyCount": 0
+        },
+        {
+          "revision": 192,
+          "type": "fire_wall_movement_resumed",
+          "pieceId": "player2-unit-7"
+        },
+        {
+          "revision": 218,
+          "type": "battlefield_asset_created",
+          "tokenId": "fire-wall:5:player1-unit-2"
+        },
+        {
+          "revision": 225,
+          "type": "fire_wall_triggered_before_movement",
+          "tokenId": "fire-wall:5:player1-unit-2",
+          "pieceId": "player1-unit-9"
+        },
+        {
+          "revision": 229,
+          "type": "automatic_hits_damage",
+          "pieceId": "player1-unit-9",
+          "damage": 4,
+          "casualtyCount": 1
+        },
+        {
+          "revision": 229,
+          "type": "fire_wall_movement_replan_required",
+          "pieceId": "player1-unit-9"
+        }
+      ],
+      "siegeModeTransforms": [
+        {
+          "revision": 55,
+          "pieceId": "player1-unit-1",
+          "active": true,
+          "effectiveSize": 3,
+          "sideKey": "player1",
+          "resourceType": "CP",
+          "resourceCost": 1
+        }
+      ],
+      "siegeSettlements": {
+        "completed": [
+          {
+            "pieceId": "player1-unit-1",
+            "attackRevision": 69,
+            "primaryTargetUnitId": "player2-unit-4",
+            "primaryTargetModelId": "player2-unit-4-model-1",
+            "templateCenter": {
+              "xInches": 16.1,
+              "yInches": 33.394
+            },
+            "templateDeclarationHash": "097b6e075e29d11e8040d67b512773796d2d6b81c4a6cf8ab072597ce444215f",
+            "batchOrderUnitIds": [
+              "summoned:1:roachling",
+              "player2-unit-4"
+            ],
+            "batches": [
+              {
+                "revision": 69,
+                "targetId": "summoned:1:roachling",
+                "mainTarget": false,
+                "coveredModels": 1,
+                "attackDice": 1,
+                "armourDice": 1,
+                "surgeResults": [],
+                "bypassedArmourHits": 0,
+                "supplyLost": 0,
+                "casualtyModelIds": [],
+                "attackResolutionHash": "90f2e63c03e063e4a865e38f34f9d9752bfaed3ab8d69a3808aaa6f62d424bca"
+              },
+              {
+                "revision": 71,
+                "targetId": "player2-unit-4",
+                "mainTarget": true,
+                "coveredModels": 2,
+                "attackDice": 6,
+                "armourDice": 0,
+                "surgeResults": [
+                  2
+                ],
+                "bypassedArmourHits": 2,
+                "supplyLost": 1,
+                "casualtyModelIds": [
+                  "player2-unit-4-model-1"
+                ],
+                "attackResolutionHash": "a95d59432a4daf8af4ec94a957793e2528c8f34e3920874b0c8bfea9cf5ec770",
+                "defenderChoice": {
+                  "sideKey": "player2",
+                  "chanceReusedWithoutReroll": true
+                }
+              }
+            ],
+            "completedRevision": 71
+          },
+          {
+            "pieceId": "player1-unit-1",
+            "attackRevision": 132,
+            "primaryTargetUnitId": "player2-unit-4",
+            "primaryTargetModelId": "player2-unit-4-model-3",
+            "templateCenter": {
+              "xInches": 26.268,
+              "yInches": 33.279
+            },
+            "templateDeclarationHash": "2ae1004f0293e960efb63738793b97e002f7b4d60b0a9a40222d99b4bdf614e3",
+            "batchOrderUnitIds": [
+              "player1-unit-2",
+              "player2-unit-7",
+              "player2-unit-4"
+            ],
+            "batches": [
+              {
+                "revision": 132,
+                "targetId": "player1-unit-2",
+                "mainTarget": false,
+                "coveredModels": 1,
+                "attackDice": 1,
+                "armourDice": 0,
+                "surgeResults": [],
+                "bypassedArmourHits": 0,
+                "supplyLost": 0,
+                "casualtyModelIds": [],
+                "attackResolutionHash": "96a24a9ab8fe030b45209c763449c2c0005fafe04d1651f04398b34beda70946"
+              },
+              {
+                "revision": 133,
+                "targetId": "player2-unit-7",
+                "mainTarget": false,
+                "coveredModels": 1,
+                "attackDice": 1,
+                "armourDice": 0,
+                "surgeResults": [],
+                "bypassedArmourHits": 0,
+                "supplyLost": 0,
+                "casualtyModelIds": [],
+                "attackResolutionHash": "50129864aad9bdaa26a662ba3a45530514b4531bbe754b57414a218905a928eb"
+              },
+              {
+                "revision": 134,
+                "targetId": "player2-unit-4",
+                "mainTarget": true,
+                "coveredModels": 1,
+                "attackDice": 5,
+                "armourDice": 1,
+                "surgeResults": [
+                  1
+                ],
+                "bypassedArmourHits": 1,
+                "supplyLost": 0,
+                "casualtyModelIds": [
+                  "player2-unit-4-model-3"
+                ],
+                "attackResolutionHash": "5248f00026482eeb78828ad8cd8c87ec7fbda130f88b45da34b0b7dbef9b6e32"
+              }
+            ],
+            "completedRevision": 134
+          },
+          {
+            "pieceId": "player1-unit-1",
+            "attackRevision": 185,
+            "primaryTargetUnitId": "summoned:1:roachling",
+            "primaryTargetModelId": "summoned:1:roachling-model-1",
+            "templateCenter": {
+              "xInches": 27.068,
+              "yInches": 34.015
+            },
+            "templateDeclarationHash": "1e3cec23f6d9f103da3203d8179c3f0394a0560cd276ee47c10f2faa1ba357be",
+            "batchOrderUnitIds": [
+              "player2-unit-7",
+              "summoned:1:roachling"
+            ],
+            "batches": [
+              {
+                "revision": 185,
+                "targetId": "player2-unit-7",
+                "mainTarget": false,
+                "coveredModels": 1,
+                "attackDice": 1,
+                "armourDice": 0,
+                "surgeResults": [],
+                "bypassedArmourHits": 0,
+                "supplyLost": 0,
+                "casualtyModelIds": [],
+                "attackResolutionHash": "8aeed62abaaaf1e7b98501ff38028ebdc0d4f4e3cde8f57b45370eefc615ef5f"
+              },
+              {
+                "revision": 187,
+                "targetId": "summoned:1:roachling",
+                "mainTarget": true,
+                "coveredModels": 3,
+                "attackDice": 7,
+                "armourDice": 0,
+                "surgeResults": [
+                  3
+                ],
+                "bypassedArmourHits": 3,
+                "supplyLost": 0,
+                "casualtyModelIds": [
+                  "summoned:1:roachling-model-1",
+                  "summoned:1:roachling-model-2",
+                  "summoned:1:roachling-model-3"
+                ],
+                "attackResolutionHash": "8e6e9afc96c10584cc9ef6ed314974e9bf42871314b03f1321b69b35e8d7630e",
+                "defenderChoice": {
+                  "sideKey": "player2",
+                  "chanceReusedWithoutReroll": true
+                }
+              }
+            ],
+            "completedRevision": 187
+          }
+        ]
+      },
+      "budgetBySide": {
+        "player1": {
+          "mineralSpent": 2000,
+          "mineralUnspent": 0,
+          "vespeneSpent": 180
+        },
+        "player2": {
+          "mineralSpent": 2000,
+          "mineralUnspent": 0,
+          "vespeneSpent": 190
+        }
+      },
+      "fullMatchAdmission": false,
+      "finalRound": 5,
+      "winnerSideKey": "player1",
+      "terminalReason": "mission_scheduled_round_limit",
+      "recoveredBothSeats": true,
+      "newSignedActions": 0
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

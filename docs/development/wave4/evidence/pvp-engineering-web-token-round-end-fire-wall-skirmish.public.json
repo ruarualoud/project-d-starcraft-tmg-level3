@@ -1,0 +1,56 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "directoryRef": "build/wave4-web/token-wall-v28-skirmish-CcfCME",
+  "abilityScope": "scoped_native_abilities_v28",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "mineralBudget": 500,
+      "roomId": "product-wave4-pvp-1280036c-f62f-425f-a736-2126e5e4336d",
+      "deployments": [
+        {
+          "side": "player1",
+          "recordKey": "army_units:firebat",
+          "modelCount": 4,
+          "viewportWidth": 1500
+        },
+        {
+          "side": "player2",
+          "recordKey": "army_units:adept",
+          "modelCount": 4,
+          "viewportWidth": 390
+        }
+      ],
+      "actions": [
+        "resolve_mission_start_of_round",
+        "choose_first_actor",
+        "deploy",
+        "finish_activation",
+        "deploy"
+      ],
+      "signedActions": 5,
+      "stateHash": "e1725323301595016c07770980d0c3537aabdad69aec0469170096e23295240c",
+      "nativePreviewReadOnly": true,
+      "twoWebSeatsVerified": true,
+      "resumedSignedOpening": true,
+      "firebatFlamerRuntimeBound": true,
+      "firebatUpgradeVerified": true,
+      "siegeTemplateRuntimeBound": true,
+      "detonationRuntimeBound": true,
+      "addedTacticsBindings": [
+        "card:barracks__reactor_/go-go-go-any@1",
+        "card:barracks__reactor_/terran-charge-any@1"
+      ],
+      "creepDisplacementSourceHash": "e2cb2917bd87b52b8bca87750d7942aa7511e772855faa5e3f36fb42a5d069e4",
+      "fireWallRuntimeBound": true,
+      "mapReentryVerified": true,
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

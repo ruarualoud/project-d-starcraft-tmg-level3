@@ -338,13 +338,17 @@ function actionLabel(action) {
         ?? action.choiceId
         ?? action.cardName
         ?? action.abilityName);
-    return [actionType, pieceId, target, explicitChoice]
+    return [actionType==='resolve_paid_plague'?'结算瘟疫':actionType, pieceId, target, explicitChoice]
         .filter(Boolean).join(" · ");
 }
 function parameterSupport(domain) {
     if (getOfficialDelegatedRosterSpatialDomainV1(domain)) return "official_standard_move";
     const kind = text(domain.parameterKind);
     if (kind === "official_selected_roster_spatial_path_v1") {
+        // The gesture editor places every model. NativeActionForm owns the
+        // explicit outcomes whose removal still requires a Native proof.
+        if (domain.actionType === "disengage"
+            && domain.parameterSchema?.casualtyRequiresNativeEndpointAbsenceProof === true) return "unsupported";
         if (domain.actionType === "deploy") return "official_standard_deploy";
         if (["move", "run", "disengage"].includes(domain.actionType)) {
             return "official_standard_move";
@@ -450,7 +454,9 @@ function parameterDomainFrom(value) {
         pieceId: text(value.pieceId) || null,
         label: delegatedMovement
             ? `${text(value.abilityName) || text(value.actionType)} · ${text(value.pieceId)} → ${delegatedMovement.pieceId}`
-            : [text(value.actionType) || "parameterized", text(value.pieceId)].filter(Boolean).join(" · "),
+            : [text(value.actionType) || "parameterized", text(value.pieceId),
+                text(value.abilityName) || text(record(value.sourceDomain)?.abilityName)
+                  || text(value.weaponName) || text(record(value.sourceDomain)?.weaponName)].filter(Boolean).join(" · "),
         support: parameterSupport(value),
         modelIds,
         modelStartPoints,

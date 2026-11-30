@@ -1,0 +1,47 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_release_selection_web_v1",
+  "status": "passed_engineering_release_selection",
+  "directoryRef": "build/wave4-web/roachling-v22-skirmish-A919CV",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v2",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "mapBinding": {
+    "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+    "deploymentRecordKey": "faction_cards:EyCV5SmTPXTrpqS6iy3e",
+    "seedId": "skirmish-d3-1"
+  },
+  "chosenAbilityScope": "scoped_native_abilities_v22",
+  "restartedDefaultScope": "scoped_native_abilities_v19",
+  "roomId": "product-wave4-pvp-2d1c5775-439f-4a08-9a77-2f67470ec6b2",
+  "stateHash": "3fdd92e087c432c1f46ee519c605c648f8ba8c19de9176d6c55a5b4b7b81892d",
+  "sameScopeAfterServerRestart": true,
+  "roomColdRecoveryBothSeats": true,
+  "rosterExportImportRoundTrip": true,
+  "mismatchedSetupImportRejected": true,
+  "legacyTextImportVerified": true,
+  "cocoonBindings": {
+    "definitionIds": [
+      "card:stukov_s_forces/hostile-incubation-any@1",
+      "unit:corpser__roach_/roachling-infestation-movement-phase@1"
+    ],
+    "lifecycleVersion": "2.29.0",
+    "mineralSpentBySide": {
+      "player1": 500,
+      "player2": 500
+    },
+    "guestFirstBuilderOpenAfterDefaultChange": true,
+    "frozenBuilderRequiresSeat": true,
+    "roachling": {
+      "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+      "corpserRecordKey": "army_units:corpser__roach_",
+      "generatedRecordKey": "army_units:roachling",
+      "fireWallFormationSetBound": true,
+      "cocoonPurchased": false,
+      "missionSupplyRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "missionSupplyProfileHash": "de745d5380f502e48078bb880d206f585f975f24f14f2329859ce92dd2ca9336"
+    }
+  },
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

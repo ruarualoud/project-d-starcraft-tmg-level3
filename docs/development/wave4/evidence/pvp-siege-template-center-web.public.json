@@ -1,0 +1,32 @@
+{
+  "schema": "starcraft_tmg_wave4_siege_center_web_v1",
+  "roomId": "product-wave4-web-siege-center",
+  "directoryRef": "build/wave4-web/siege-form-eCDxri",
+  "sourceRoomId": "wave4-pvp-siege-template-a8LtbQ",
+  "sourcePrefixReceipts": 7,
+  "sourceStateHash": "5bd8424597e636b4abbf3d74cad2b304c86fc7405c4b0d783a19d3fd335bad81",
+  "center": {
+    "xInches": 24.32,
+    "yInches": 31.5
+  },
+  "batchOrder": [
+    "infested_trooper",
+    "infested_marine",
+    "goliath"
+  ],
+  "revision": 1,
+  "stateHash": "def7f0a9187b477e525e062e0b08a61cc20938a8043a9169ac6b34613a1cc5a3",
+  "previewReadOnly": true,
+  "explicitConfirmation": true,
+  "bothSeatsRecovered": true,
+  "form": {
+    "viewportWidth": 390,
+    "clientWidth": 298,
+    "scrollWidth": 298
+  },
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "trainingTruth": false,
+  "modelCalls": 0
+}

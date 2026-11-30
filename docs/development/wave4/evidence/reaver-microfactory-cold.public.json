@@ -1,0 +1,50 @@
+{
+  "schema": "starcraft_tmg_wave4_reaver_microfactory_cold_v1",
+  "status": "passed_read_only",
+  "results": [
+    {
+      "id": "scarab",
+      "roomId": "wave4-reaver-microfactory-scarab",
+      "originalSignedActions": 25,
+      "stateHash": "e3ad1af3bb696d4f8beb55ceb0975882b4e4442a791fb18a9b2a4799bf00ad5c",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    },
+    {
+      "id": "legacy-reaver-large",
+      "roomId": "wave4-reaver-foundation",
+      "originalSignedActions": 19,
+      "stateHash": "7ac9943d9195da3553b61b70bac9b2db9bebd5ba12c425fa122e092623299b90",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    },
+    {
+      "id": "legacy-terran-impact",
+      "roomId": "wave4-terran-charge-use",
+      "originalSignedActions": 34,
+      "stateHash": "e3927525286e947501cc6f06530816b09cfee952365cc6e30f6f11263e897c36",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    }
+  ],
+  "capacityBoundaries": [],
+  "generatedOnlyScarabProfiles": [
+    "army_units:phasing_scarab",
+    "army_units:scarab",
+    "army_units:solarite_scarab"
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "newActions": 0,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

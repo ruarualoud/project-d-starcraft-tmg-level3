@@ -1,0 +1,35 @@
+{
+  "schema": "starcraft_tmg_wave4_battlefield_media_web_v1",
+  "status": "passed_engineering_battlefield_media",
+  "directoryRef": "build/wave4-web/token-wall-v28-media-veuztco0",
+  "roomId": "product-wave4-pvp-1280036c-f62f-425f-a736-2126e5e4336d",
+  "signedActions": 29,
+  "stateHash": "deebb727874b1a892efa6fb6b468ffa757c8eda702e24b9576206dc679333e5d",
+  "views": [
+    {
+      "seatKey": "player1",
+      "viewportWidth": 1280,
+      "firebatPhotoLoaded": true,
+      "localBgmLoopAndPauseVerified": true,
+      "stateHashUnchanged": true,
+      "replayMatchesCurrent": true
+    },
+    {
+      "seatKey": "player2",
+      "viewportWidth": 390,
+      "firebatPhotoLoaded": true,
+      "localBgmLoopAndPauseVerified": true,
+      "stateHashUnchanged": true,
+      "replayMatchesCurrent": true
+    }
+  ],
+  "abilityScope": "scoped_native_abilities_v28",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "builderUnitMediaStatusMatched": true,
+  "builderEvidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web-v28.public.json",
+  "newUnitMediaSources": 11,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

@@ -1,0 +1,98 @@
+{
+  "schema": "starcraft_tmg_wave4_shared_token_round_end_v1",
+  "status": "passed_scoped",
+  "abilityScope": "scoped_native_abilities_v27",
+  "roomId": "product-wave4-pvp-e59a625b-9e52-4efc-8d17-3a4667b75707",
+  "directoryRef": "build/wave4-web/token-round-end-GC6itc",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v3",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "sourceBundleHash": "4541dc930b6c99252ee38e74460da3c8ed4f65d3c9b83d5db92e4db02c777d16",
+  "choices": [
+    {
+      "sideKey": "player1",
+      "pieceId": "adept-1",
+      "definitionId": "unit:adept/psionic-transfer-movement-phase@1",
+      "tokenId": "psionic-shade-4e00e9c990d885b1cfdd8f60",
+      "tokenKind": "shade",
+      "baseDiameterMm": 40,
+      "choice": "place",
+      "paidRevision": 3,
+      "placementRevision": 20,
+      "resourceCost": 1
+    },
+    {
+      "sideKey": "player2",
+      "pieceId": "ravager",
+      "definitionId": "unit:ravager/deep-tunnel-movement-phase@1",
+      "tokenId": "ravager-burrow-1c7eb83d7c3104dc0725e702",
+      "tokenKind": "ravager_burrow",
+      "baseDiameterMm": 32,
+      "choice": "place",
+      "paidRevision": 5,
+      "placementRevision": 23,
+      "resourceCost": 1
+    }
+  ],
+  "signedActions": 25,
+  "stateHash": "bcb81b8cd73c0f06a8872b9e35d55370e7aaa5cef2c71a79d0272d0f5bf734e2",
+  "webActions": [
+    {
+      "actionType": "set_psionic_transfer_shade",
+      "sideKey": "player1",
+      "revision": 3,
+      "viewportWidth": 1500,
+      "clientWidth": 334,
+      "scrollWidth": 334,
+      "requiredFields": [
+        "coordinate",
+        "paymentCardInstanceIds"
+      ],
+      "modelCount": 4
+    },
+    {
+      "actionType": "set_deep_tunnel_burrow",
+      "sideKey": "player2",
+      "revision": 5,
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "coordinate",
+        "paymentCardInstanceIds"
+      ],
+      "modelCount": 1
+    },
+    {
+      "actionType": "choose_psionic_transfer_round_end",
+      "sideKey": "player1",
+      "revision": 20,
+      "viewportWidth": 1500,
+      "clientWidth": 334,
+      "scrollWidth": 334,
+      "requiredFields": [
+        "choice",
+        "placementPlan"
+      ],
+      "modelCount": 4
+    },
+    {
+      "actionType": "choose_psionic_transfer_round_end",
+      "sideKey": "player2",
+      "revision": 23,
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "choice",
+        "placementPlan"
+      ],
+      "modelCount": 1
+    }
+  ],
+  "twoSeatsRecovered": true,
+  "coldReplayVerified": true,
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

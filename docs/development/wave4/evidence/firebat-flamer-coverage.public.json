@@ -1,0 +1,152 @@
+{
+  "schema": "starcraft_tmg_wave4_firebat_flamer_coverage_v1",
+  "status": "passed_scoped_query",
+  "geometryMillimetres": [
+    190,
+    60
+  ],
+  "engineeringOnly": true,
+  "results": [
+    {
+      "kind": "ranged",
+      "roomId": "wave4-firebat-flamer-ranged-flamer-coverage-6foGTU",
+      "directoryRef": "build/wave4-web/firebat/flamer-coverage-6foGTU/ranged",
+      "stateHash": "9a3be7453d621d2ef89caceb0cffd5d3ea3e64a0b81828939f15fbaaca1e2ff4",
+      "sourceProfileHash": "3d084e910b2aa5eff4708d71531db17ed28ff4bd224fdc763b59c92618c4e2ab",
+      "coverageRuntimeHash": "1cff0d5a78f823a5831c4510e2a4303f13fe0c5563ca1d5950830ce6f762c354",
+      "queryReceiptHash": "0f6dbecb0adb628f593354d555e99b6e17d4e953b53d13d1b744e5baa101654d",
+      "shots": [
+        {
+          "attackerModelId": "firebat-model-1",
+          "batches": [
+            {
+              "unitId": "enemy",
+              "sideKey": "player2",
+              "mainTarget": true,
+              "affectedModelIds": [
+                "enemy-model-1",
+                "enemy-model-2",
+                "enemy-model-3",
+                "enemy-model-4",
+                "enemy-model-5",
+                "enemy-model-6"
+              ],
+              "baseAttackDice": 6,
+              "surgeDice": 0,
+              "fixedSurgeResult": 6,
+              "appliesRateOfAttackModifiers": true
+            },
+            {
+              "unitId": "ally",
+              "sideKey": "player1",
+              "mainTarget": false,
+              "affectedModelIds": [
+                "ally-model-1"
+              ],
+              "baseAttackDice": 1,
+              "surgeDice": 0,
+              "fixedSurgeResult": 0,
+              "appliesRateOfAttackModifiers": false
+            },
+            {
+              "unitId": "firebat",
+              "sideKey": "player1",
+              "mainTarget": false,
+              "affectedModelIds": [
+                "firebat-model-3"
+              ],
+              "baseAttackDice": 1,
+              "surgeDice": 0,
+              "fixedSurgeResult": 0,
+              "appliesRateOfAttackModifiers": false
+            }
+          ]
+        },
+        {
+          "attackerModelId": "firebat-model-3",
+          "batches": [
+            {
+              "unitId": "enemy",
+              "sideKey": "player2",
+              "mainTarget": true,
+              "affectedModelIds": [
+                "enemy-model-1",
+                "enemy-model-3",
+                "enemy-model-4",
+                "enemy-model-6"
+              ],
+              "baseAttackDice": 4,
+              "surgeDice": 0,
+              "fixedSurgeResult": 4,
+              "appliesRateOfAttackModifiers": true
+            },
+            {
+              "unitId": "ally",
+              "sideKey": "player1",
+              "mainTarget": false,
+              "affectedModelIds": [
+                "ally-model-1",
+                "ally-model-2",
+                "ally-model-4",
+                "ally-model-5"
+              ],
+              "baseAttackDice": 4,
+              "surgeDice": 0,
+              "fixedSurgeResult": 0,
+              "appliesRateOfAttackModifiers": false
+            }
+          ]
+        }
+      ],
+      "numericModelIds": [
+        "firebat-model-2",
+        "firebat-model-4",
+        "firebat-model-5",
+        "firebat-model-6"
+      ],
+      "unchangedSignedRevision": 0,
+      "coldCoverageMatches": true,
+      "actualDamageResolved": false
+    },
+    {
+      "kind": "melee",
+      "roomId": "wave4-firebat-flamer-melee-flamer-coverage-6foGTU",
+      "directoryRef": "build/wave4-web/firebat/flamer-coverage-6foGTU/melee",
+      "stateHash": "1487f846b9ae8a155d39f4947439f54a824f906e6a7dbe22066f4e4658187c27",
+      "sourceProfileHash": "77263d5b080f467991c6fc2e6876fc4913d804c866d5a43c16d9c5b64b1b691c",
+      "coverageRuntimeHash": "1cff0d5a78f823a5831c4510e2a4303f13fe0c5563ca1d5950830ce6f762c354",
+      "queryReceiptHash": "cfa78bf6aef80e7a95c54825c7c332621e33df2714b8fefc151debd90aaf50b6",
+      "shots": [
+        {
+          "attackerModelId": "firebat-model-2",
+          "batches": [
+            {
+              "unitId": "enemy",
+              "sideKey": "player2",
+              "mainTarget": true,
+              "affectedModelIds": [
+                "enemy-model-1",
+                "enemy-model-2"
+              ],
+              "baseAttackDice": 2,
+              "surgeDice": 0,
+              "fixedSurgeResult": 2,
+              "appliesRateOfAttackModifiers": true
+            }
+          ]
+        }
+      ],
+      "numericModelIds": [
+        "firebat-model-4"
+      ],
+      "unchangedSignedRevision": 0,
+      "coldCoverageMatches": true,
+      "actualDamageResolved": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "newCompleteAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

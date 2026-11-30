@@ -30,12 +30,17 @@ export function describeOfficialRelocationParameterFieldsV1(domain) {
     ?schema.placements?.exactModelIds:schema.placements?.modelIds;
   if(!Array.isArray(ids))return null;
   const point={type:'object',required:['xMilliInches','yMilliInches'],additionalProperties:true,
-    properties:{xMilliInches:{type:'integer'},yMilliInches:{type:'integer'}}};
+    properties:{xMilliInches:{type:'integer'},yMilliInches:{type:'integer'},
+      ...(nativeRelocation?{
+        elevation:{type:'string',enum:['ground','mid','high']},
+        supportTerrainIds:{type:'array',items:{type:'string'}},
+      }:{})}};
   return {leadingModelId:{type:'string',enum:ids},
     placements:{type:'array',minItems:ids.length,maxItems:ids.length,
       exactModelIds:ids,includesLeadingModel:true,coordinateUnit:schema.placements.coordinateUnit||'milli_inches',
       description:'Exactly every live model once, INCLUDING leadingModelId. Native still validates all positions and geometry.',
-      items:{...point,required:['modelId',...point.required],properties:{...point.properties,modelId:{type:'string',enum:ids}}}},
+      items:{...point,required:['modelId',...point.required],properties:{...point.properties,modelId:{type:'string',enum:ids},
+        ...(nativeRelocation?{rotationDegrees:{type:'number'}}:{})}}},
     ...(schema.path?{path:{type:'array',minItems:schema.path.minPoints,maxItems:schema.path.maxPoints,
       items:point,coordinateUnit:schema.path.coordinateUnit}}:{})};
 }

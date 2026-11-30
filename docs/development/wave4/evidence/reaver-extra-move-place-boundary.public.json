@@ -1,0 +1,57 @@
+{
+  "schema": "starcraft_tmg_wave4_reaver_extra_move_place_boundary_v1",
+  "status": "passed_read_only",
+  "extraMove": {
+    "roomId": "product-wave4-pvp-41316d46-caef-41d3-b68b-dee55bf1adcc",
+    "directoryRef": "build/wave4-web/cocoon-v21-standard-w2beBA",
+    "revision": 68,
+    "prefixStateHash": "70ab8fac448e9a2048c9ceb9d7b822b8ee44c3616037128046d51ee6f5cf3fc6",
+    "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
+    "parentPieceId": "player1-unit-1",
+    "childPieceId": "summoned:3:solarite_scarab",
+    "descriptorUnchanged": true,
+    "openedAfterPlace": false
+  },
+  "placeControl": {
+    "roomId": "wave4-veil-of-shadows-use-0",
+    "directoryRef": "build/wave4-web/native-other-timing/run-YnQ8yC/veil-of-shadows-use-062a6031",
+    "stateHash": "375a2dcc38ae9d1a86eb27eb748ee676a3d6a013ffa73a30922af9e93664300a",
+    "signedReceipts": 3,
+    "placeOpenedHeal": true,
+    "newSignedActions": 0
+  },
+  "v22Standard": {
+    "roomId": "product-wave4-pvp-f4b90cde-ae86-4960-b6e6-de89192967bc",
+    "directoryRef": "build/wave4-web/roachling-v22-standard-OKejEv",
+    "revision": 77,
+    "prefixStateHash": "0fa12237e1a07f4608242e95306af33d2d5f36049c01b4eeeb99e1714a693f95",
+    "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
+    "parentPieceId": "player1-unit-1",
+    "childPieceId": "summoned:3:solarite_scarab",
+    "oldServiceRejection": "POST_PLACE_NATIVE_SOURCE_REQUIRED",
+    "descriptorUnchanged": true,
+    "openedAfterPlace": false,
+    "newSignedActions": 0,
+    "webSignedSuccessor": {
+      "revision": 78,
+      "stateHash": "c240491b92743efceef32fcd70f5a5757e0d1251944b18df57cd82743c513715",
+      "linkedParentFinishRevision": 79,
+      "applyingSeatKey": "player1",
+      "explicitConfirmation": true,
+      "continuousStateHashesVerified": true
+    }
+  },
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "webSignedSuccessor": {
+    "revision": 69,
+    "preStateHash": "70ab8fac448e9a2048c9ceb9d7b822b8ee44c3616037128046d51ee6f5cf3fc6",
+    "stateHash": "cdd2ac1c617e2b8667f0eb4634abdedc649b511ce85458c62f32612eace738fa",
+    "applyingSeatKey": "player1",
+    "explicitConfirmation": true,
+    "linkedParentFinishRevision": 70,
+    "nativeColdPrefixVerified": true,
+    "nativeResolvedEventMatched": true,
+    "openedAfterPlace": false
+  }
+}

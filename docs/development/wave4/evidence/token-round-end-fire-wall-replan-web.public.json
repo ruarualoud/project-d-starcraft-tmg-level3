@@ -1,0 +1,110 @@
+{
+  "schema": "starcraft_tmg_wave4_shared_token_round_end_v1",
+  "status": "passed_scoped",
+  "abilityScope": "scoped_native_abilities_v28",
+  "roomId": "product-wave4-pvp-2f49edd3-d102-446e-8ff4-75978db53711",
+  "directoryRef": "build/wave4-web/token-round-end-LA58TI",
+  "scale": "Skirmish",
+  "budgetBySide": {
+    "player1": {
+      "mineralBudget": 500,
+      "mineralSpent": 500
+    },
+    "player2": {
+      "mineralBudget": 500,
+      "mineralSpent": 500
+    }
+  },
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v3",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "sourceBundleHash": "eb0614d6d18883501f484a10f7cc79a3e536fae6eeb63cbcd54b777dd9bde0e2",
+  "choices": [
+    {
+      "sideKey": "player2",
+      "pieceId": "adept",
+      "definitionId": "unit:adept/psionic-transfer-movement-phase@1",
+      "tokenId": "psionic-shade-e5a81d590e2303c18e84e8af",
+      "tokenKind": "shade",
+      "baseDiameterMm": 40,
+      "choice": "place",
+      "paidRevision": 5,
+      "placementRevision": 25,
+      "resourceCost": 1
+    }
+  ],
+  "signedActions": 27,
+  "stateHash": "eb2c79837f1fa82035031b913ec223ba8d3a2f42e62030c60a74412359b5b2cd",
+  "webActions": [
+    {
+      "actionType": "resolve_characteristic_status_ability",
+      "sideKey": "player1",
+      "revision": 3,
+      "viewportWidth": 1500,
+      "clientWidth": 334,
+      "scrollWidth": 334,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "positions"
+      ],
+      "modelCount": 4
+    },
+    {
+      "actionType": "set_psionic_transfer_shade",
+      "sideKey": "player2",
+      "revision": 5,
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "coordinate",
+        "paymentCardInstanceIds"
+      ],
+      "modelCount": 4
+    },
+    {
+      "actionType": "choose_psionic_transfer_round_end",
+      "sideKey": "player2",
+      "revision": 20,
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "choice",
+        "placementPlan"
+      ],
+      "modelCount": 4
+    },
+    {
+      "actionType": "choose_psionic_transfer_round_end",
+      "sideKey": "player2",
+      "revision": 25,
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "choice",
+        "placementPlan"
+      ],
+      "modelCount": 2
+    }
+  ],
+  "twoSeatsRecovered": true,
+  "fireWall": {
+    "tokenId": "fire-wall:1:firebat",
+    "firstRevision": 20,
+    "hits": 5,
+    "totalDamage": 5,
+    "casualties": 2,
+    "resolution": "replanned",
+    "endpointModelIds": [
+      "adept-model-1"
+    ],
+    "timing": "outside_activation"
+  },
+  "coldReplayVerified": true,
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

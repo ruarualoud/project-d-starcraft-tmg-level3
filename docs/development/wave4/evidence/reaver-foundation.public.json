@@ -1,0 +1,150 @@
+{
+  "schema": "starcraft_tmg_wave4_reaver_foundation_v1",
+  "status": "passed_scoped",
+  "definitionIds": [
+    "unit:reaver/large-any-phase@1"
+  ],
+  "baseSource": {
+    "schema": "starcraft_tmg_official_reaver_base_source_v1",
+    "recordKey": "army_units:reaver",
+    "sourceRecordHash": "810a2738bbbd8aa2feb073d4022793d2436de7459c8a42e32b5746ff6fc3b513",
+    "payloadHash": "805aeeac45247bc579d25907f3ee8b3fcf74ce072f9db650356f9db4236e3112",
+    "shape": "round",
+    "widthMillimetres": 150,
+    "depthMillimetres": 150,
+    "printedBase": "Ø 150mm",
+    "authority": "official_publisher_model_annotation",
+    "reviewedOn": "2026-11-28",
+    "announcement": {
+      "url": "https://starcraft-tmg.com/news/development/starcraft-tabletop-miniatures-game-wave-4-pre-orders-now-open",
+      "byteLength": 180332,
+      "byteHash": "ff078ae3d79fd9ba96c3879bc4126e6b9831c72bce864a6790494da4e543d7c2"
+    },
+    "annotatedModelPhoto": {
+      "url": "https://starcraft-tmg.com/files/scaled-thumbs/news/double-the-action-with-the-new-starcraft-tabletop-miniatures-game-2-player-starter-set/10%20w4%20-%20content%20-%2016x9.png.jpg/1920_1080.webp?ts=1795704275",
+      "byteLength": 187046,
+      "byteHash": "395427f4d59c9411c16d6f66cd7c5b3be5cfb3d23d020d58f1e4520186ceff03"
+    },
+    "trainingTruth": false,
+    "sourceHash": "07dcbfc9d0769576734dc37eb63c2378249828ae9841f67b655cca1eb4da12be"
+  },
+  "roomId": "wave4-reaver-foundation",
+  "directoryRef": "build/wave4-web/reaver/foundation-CYUaAl",
+  "signedActions": 19,
+  "stateHash": "7ac9943d9195da3553b61b70bac9b2db9bebd5ba12c425fa122e092623299b90",
+  "trace": [
+    {
+      "revision": 1,
+      "phase": "start_of_round",
+      "actionType": "resolve_mission_start_of_round"
+    },
+    {
+      "revision": 2,
+      "phase": "movement",
+      "actionType": "choose_first_actor"
+    },
+    {
+      "revision": 3,
+      "phase": "movement",
+      "actionType": "move"
+    },
+    {
+      "revision": 4,
+      "phase": "movement",
+      "actionType": "finish_activation"
+    },
+    {
+      "revision": 5,
+      "phase": "movement",
+      "actionType": "pass"
+    },
+    {
+      "revision": 6,
+      "phase": "movement",
+      "actionType": "pass"
+    },
+    {
+      "revision": 7,
+      "phase": "assault",
+      "actionType": "choose_first_actor"
+    },
+    {
+      "revision": 8,
+      "phase": "assault",
+      "actionType": "pass"
+    },
+    {
+      "revision": 9,
+      "phase": "assault",
+      "actionType": "pass"
+    },
+    {
+      "revision": 10,
+      "phase": "combat",
+      "actionType": "choose_first_actor"
+    },
+    {
+      "revision": 11,
+      "phase": "combat",
+      "actionType": "pass"
+    },
+    {
+      "revision": 12,
+      "phase": "combat",
+      "actionType": "pass"
+    },
+    {
+      "revision": 13,
+      "phase": "cleanup",
+      "actionType": "determine_current_product_mission_marker_control"
+    },
+    {
+      "revision": 14,
+      "phase": "cleanup",
+      "actionType": "score_mission"
+    },
+    {
+      "revision": 15,
+      "phase": "cleanup",
+      "actionType": "check_mission_end_game"
+    },
+    {
+      "revision": 16,
+      "phase": "cleanup",
+      "actionType": "resolve_current_product_end_of_round_effects"
+    },
+    {
+      "revision": 17,
+      "phase": "cleanup",
+      "actionType": "resolve_current_product_cleanup_refresh"
+    },
+    {
+      "revision": 18,
+      "phase": "cleanup",
+      "actionType": "resolve_current_product_next_round_initiative"
+    },
+    {
+      "revision": 19,
+      "phase": "start_of_round",
+      "actionType": "resolve_mission_start_of_round"
+    }
+  ],
+  "fullNativeRound": true,
+  "coldReplay": true,
+  "idempotencyVerified": true,
+  "actualFootprintRejectsOffBoard": true,
+  "actualLargeTerrainRemovalVerified": true,
+  "newCompleteAtoms": 0,
+  "implementedCumulativeAtoms": 7,
+  "privateReaverCandidateRecordCount": 103,
+  "mainBuilderRecordCount": 102,
+  "missingGeneratedGeometryRecordKeys": [
+    "army_units:scarab",
+    "army_units:solarite_scarab",
+    "army_units:phasing_scarab"
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

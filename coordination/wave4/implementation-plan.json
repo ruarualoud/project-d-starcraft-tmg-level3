@@ -1,0 +1,1770 @@
+{
+  "schema": "starcraft_tmg_wave4_human_update_plan_v1",
+  "goal": "Wave4 human-vs-human update using the Wave3 update workflow",
+  "branch": "codex/wave4-web-pvp",
+  "status": "in_progress",
+  "activeItem": "T28-W4-02",
+  "items": [
+    {
+      "id": "T28-W4-01",
+      "title": "来源、差分与候选版本",
+      "status": "passed",
+      "evidenceRefs": [
+        "docs/development/wave4/candidate-acceptance.zh-CN.md"
+      ]
+    },
+    {
+      "id": "T28-W4-02",
+      "title": "逐ID规则、单位与势力消费者",
+      "status": "in_progress",
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/pvp-data-candidate-alarak.public.json",
+        "docs/development/wave4/evidence/alarak-room.public.json",
+        "docs/development/wave4/evidence/alarak-boundaries.public.json",
+        "docs/development/wave4/evidence/alarak-web.public.json",
+        "coordination/wave4/ability-wiring-progress.json",
+        "docs/development/wave4/evidence/player-source-rulings.public.json",
+        "docs/development/wave4/evidence/pvp-data-candidate-player-rulings.public.json",
+        "docs/development/wave4/evidence/player-source-rulings-web.public.json",
+        "docs/development/wave4/evidence/slayer-placement-rectangular-target.public.json",
+        "docs/development/wave4/evidence/slayer-placement-rectangular-target-web.public.json",
+        "docs/development/wave4/detonation-consume-wiring.zh-CN.md",
+        "docs/development/wave4/evidence/detonation-consume.public.json",
+        "docs/development/wave4/evidence/consume-dark-swarm.public.json",
+        "docs/development/wave4/evidence/consume-web.public.json",
+        "docs/development/wave4/evidence/consume-current-cold.public.json",
+        "docs/development/wave4/evidence/consume-legacy-cold.public.json",
+        "docs/development/wave4/evidence/consume-web-cold.public.json",
+        "docs/development/wave4/evidence/consume-settlement.public.json",
+        "docs/development/wave4/evidence/consume-form.public.json",
+        "docs/development/wave4/evidence/consume-supply-boundary.public.json",
+        "docs/development/wave4/evidence/consume-web-build.public.json",
+        "docs/development/wave4/evidence/consume-latest-bundle-reentry.public.json",
+        "docs/development/wave4/evidence/consume-typecheck.public.json",
+        "docs/development/wave4/evidence/consume-consumers.public.json",
+        "docs/development/wave4/evidence/consume-harness.public.json",
+        "docs/development/wave4/firebat-foundation.zh-CN.md",
+        "docs/development/wave4/evidence/firebat-foundation.public.json",
+        "docs/development/wave4/evidence/firebat-source.public.json",
+        "docs/development/wave4/evidence/firebat-model-selection.public.json",
+        "docs/development/wave4/evidence/firebat-current-cold.public.json",
+        "docs/development/wave4/evidence/firebat-foundation-consumers.public.json",
+        "docs/development/wave4/tal-darim-threshold-wiring.zh-CN.md",
+        "docs/development/wave4/evidence/tal-darim-threshold.public.json",
+        "docs/development/wave4/evidence/tal-darim-threshold-contract.public.json",
+        "docs/development/wave4/evidence/tal-darim-threshold-web.public.json",
+        "docs/development/wave4/evidence/tal-darim-threshold-cold.public.json",
+        "docs/development/wave4/evidence/tal-darim-staged-preview.public.json",
+        "docs/development/wave4/evidence/tal-darim-typecheck.public.json",
+        "docs/development/wave4/evidence/tal-darim-web-build.public.json",
+        "docs/development/wave4/evidence/tal-darim-threshold-choice-web.public.json",
+        "docs/development/wave4/evidence/tal-darim-threshold-native-cold.public.json",
+        "docs/development/wave4/evidence/tal-darim-threshold-consumers.public.json",
+        "docs/development/wave4/evidence/tal-darim-threshold-harness.public.json",
+        "docs/development/wave4/evidence/tal-darim-precision-choice-390.png",
+        "docs/development/wave4/evidence/tal-darim-precision-preview-390.png",
+        "docs/development/wave4/added-card-active-wiring.zh-CN.md",
+        "docs/development/wave4/evidence/added-card-source.public.json",
+        "docs/development/wave4/evidence/added-card-active.public.json",
+        "docs/development/wave4/evidence/added-card-nerazim.public.json",
+        "docs/development/wave4/evidence/added-card-boundaries.public.json",
+        "docs/development/wave4/evidence/indicator-detection.public.json",
+        "docs/development/wave4/evidence/added-card-web.public.json",
+        "docs/development/wave4/evidence/added-card-native-cold.public.json",
+        "docs/development/wave4/evidence/added-card-web-cold.public.json",
+        "docs/development/wave4/evidence/added-card-nerazim-cold.public.json",
+        "docs/development/wave4/evidence/added-card-consumers.public.json",
+        "docs/development/wave4/evidence/added-card-harness.public.json",
+        "docs/development/wave4/evidence/added-card-swarm-form-390.png",
+        "docs/development/wave4/evidence/added-card-scanner-preview-390.png",
+        "docs/development/wave4/added-status-reaction-wiring.zh-CN.md",
+        "docs/development/wave4/evidence/added-status-reactions-native.public.json",
+        "docs/development/wave4/evidence/added-status-reaction-boundaries.public.json",
+        "docs/development/wave4/evidence/added-status-reactions-web.public.json",
+        "docs/development/wave4/evidence/added-status-reactions-native-cold.public.json",
+        "docs/development/wave4/evidence/added-status-reactions-web-cold.public.json",
+        "docs/development/wave4/evidence/added-status-reaction-consumers.public.json",
+        "docs/development/wave4/evidence/added-status-reaction-harness.public.json",
+        "docs/development/wave4/evidence/added-brutal-target-390.png",
+        "docs/development/wave4/evidence/added-parasite-target-390.png",
+        "docs/development/wave4/terran-charge-wiring.zh-CN.md",
+        "docs/development/wave4/evidence/terran-charge-consumers.public.json",
+        "docs/development/wave4/evidence/terran-charge-harness.public.json",
+        "docs/development/wave4/evidence/terran-charge-native.public.json",
+        "docs/development/wave4/evidence/terran-charge-boundaries.public.json",
+        "docs/development/wave4/evidence/terran-charge-web.public.json",
+        "docs/development/wave4/evidence/terran-charge-form.public.json",
+        "docs/development/wave4/evidence/terran-charge-staged-preview.public.json",
+        "docs/development/wave4/evidence/terran-charge-web-build.public.json",
+        "docs/development/wave4/evidence/terran-charge-typecheck.public.json",
+        "docs/development/wave4/evidence/terran-charge-native-cold.public.json",
+        "docs/development/wave4/evidence/terran-charge-legacy-cold.public.json",
+        "docs/development/wave4/evidence/terran-charge-web-cold.public.json",
+        "docs/development/wave4/reaver-foundation.zh-CN.md",
+        "docs/development/wave4/evidence/reaver-foundation.public.json",
+        "docs/development/wave4/reaver-summon-wiring.zh-CN.md",
+        "docs/development/wave4/evidence/reaver-summon.public.json",
+        "docs/development/wave4/evidence/reaver-summon-web.public.json",
+        "docs/development/wave4/evidence/reaver-summon-cold.public.json",
+        "docs/development/wave4/reaver-round-end-wiring.zh-CN.md",
+        "docs/development/wave4/evidence/scarab-timed-life.public.json",
+        "docs/development/wave4/evidence/reaver-microfactory.public.json",
+        "docs/development/wave4/evidence/reaver-microfactory-cold.public.json",
+        "docs/development/wave4/evidence/scarab-timed-life-web.public.json",
+        "docs/development/wave4/evidence/scarab-timed-life-cold.public.json",
+        "docs/development/wave4/evidence/reaver-combat.public.json",
+        "docs/development/wave4/reaver-siege-triangulation.zh-CN.md",
+        "docs/development/wave4/evidence/reaver-siege-triangulation.public.json",
+        "docs/development/wave4/evidence/reaver-siege-triangulation-web.public.json",
+        "docs/development/wave4/evidence/reaver-siege-triangulation-cold.public.json",
+        "docs/development/wave4/tal-darim-variant-bases.zh-CN.md",
+        "docs/development/wave4/evidence/tal-darim-variants.public.json",
+        "docs/development/wave4/evidence/tal-darim-variants-web.public.json",
+        "docs/development/wave4/evidence/tal-darim-variants-cold.public.json",
+        "docs/development/wave4/evidence/tal-darim-pylon-overwatch.public.json",
+        "docs/development/wave4/scarab-nimble.zh-CN.md",
+        "docs/development/wave4/evidence/tal-darim-warp-conduit.public.json",
+        "docs/development/wave4/evidence/tal-darim-warp-conduit-web.public.json",
+        "docs/development/wave4/evidence/tal-darim-pylon-overwatch-web.public.json",
+        "docs/development/wave4/evidence/scarab-nimble.public.json",
+        "docs/development/wave4/reaver-shuttle.zh-CN.md",
+        "docs/development/wave4/evidence/reaver-shuttle.public.json",
+        "docs/development/wave4/evidence/reaver-shuttle-decline.public.json",
+        "docs/development/wave4/variant-weapons.zh-CN.md",
+        "docs/development/wave4/evidence/variant-weapons.public.json",
+        "docs/development/wave4/evidence/bloodshard-monument.public.json",
+        "docs/development/wave4/scarab-detonation.zh-CN.md",
+        "docs/development/wave4/evidence/scarab-detonation.public.json",
+        "docs/development/wave4/evidence/scarab-proximity-web.public.json",
+        "docs/development/wave4/evidence/scarab-trigger-pair-web.public.json",
+        "docs/development/wave4/slayer-bloodshard-seek.zh-CN.md",
+        "docs/development/wave4/evidence/slayer-bloodshard.public.json",
+        "docs/development/wave4/evidence/slayer-seek.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v2.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v3.public.json",
+        "docs/development/wave4/evidence/slayer-placement-web-v2.public.json",
+        "docs/development/wave4/evidence/slayer-placement-web-v3.public.json",
+        "docs/development/wave4/evidence/slayer-seek-v2.public.json",
+        "docs/development/wave4/evidence/slayer-seek-web-v2.public.json",
+        "docs/development/wave4/evidence/slayer-seek-v3.public.json",
+        "docs/development/wave4/evidence/slayer-seek-web-v3.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-certified.public.json",
+        "docs/development/wave4/evidence/scarab-proximity-linked-native.public.json",
+        "docs/development/wave4/evidence/scarab-proximity-linked-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-placement.public.json",
+        "docs/development/wave4/evidence/fire-wall-placement-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-movement.public.json",
+        "docs/development/wave4/evidence/fire-wall-movement-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-charge.public.json",
+        "docs/development/wave4/evidence/fire-wall-charge-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-deploy-disengage.public.json",
+        "docs/development/wave4/evidence/fire-wall-deploy-disengage-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-close-ranks.public.json",
+        "docs/development/wave4/evidence/fire-wall-close-ranks-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-set.public.json",
+        "docs/development/wave4/evidence/fire-wall-set-blink-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-set-phase-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-reserve-set.public.json",
+        "docs/development/wave4/evidence/fire-wall-reserve-set-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-reserve-replan-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-summon.public.json",
+        "docs/development/wave4/evidence/fire-wall-summon-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-reserve-entry-variants.public.json",
+        "docs/development/wave4/evidence/fire-wall-reserve-anchor-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-reserve-non-entry-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-reserve-timing-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-reserve-warp-replan-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-respawn.public.json",
+        "docs/development/wave4/evidence/fire-wall-respawn-cocoon-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-respawn-destroyed-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-respawn-vileling-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-respawn-swarmling-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-overlap.public.json",
+        "docs/development/wave4/evidence/fire-wall-overlap-friendly-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-overlap-enemy-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-overlap-destroyed-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-overlap-blink-web.public.json",
+        "docs/development/wave4/evidence/slayer-seek-v4.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v4.public.json",
+        "docs/development/wave4/evidence/scarab-trigger-pair-linked-native.public.json",
+        "docs/development/wave4/evidence/slayer-seek-web-v4.public.json",
+        "docs/development/wave4/evidence/slayer-placement-web-v4.public.json",
+        "docs/development/wave4/evidence/scarab-trigger-pair-linked-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-special-set.public.json",
+        "docs/development/wave4/evidence/fire-wall-special-set-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-pylon-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-spawn-variants.public.json",
+        "docs/development/wave4/evidence/fire-wall-spawn-variants-web.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v5.public.json",
+        "docs/development/wave4/evidence/slayer-placement-terrain-formation-web.public.json",
+        "docs/development/wave4/evidence/slayer-seek-v5.public.json",
+        "docs/development/wave4/evidence/slayer-seek-web-v5.public.json",
+        "docs/development/wave4/evidence/scarab-trigger-pair-formation-web.public.json",
+        "docs/development/wave4/evidence/slayer-seek-v6.public.json",
+        "docs/development/wave4/evidence/slayer-seek-compound-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-holo-decoy.public.json",
+        "docs/development/wave4/evidence/fire-wall-holo-decoy-web.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-coverage.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v6.public.json",
+        "docs/development/wave4/evidence/slayer-placement-compound-web.public.json",
+        "docs/development/wave4/evidence/slayer-placement-elevated.public.json",
+        "docs/development/wave4/evidence/slayer-placement-elevated-web.public.json",
+        "docs/development/wave4/evidence/scarab-trigger-pair-relocation-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-combat.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-standard.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-standard.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-attack.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-attack-web.public.json",
+        "docs/development/wave4/evidence/firebat-siege-template-coexistence.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-melee.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-melee-close-ranks.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-melee-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json",
+        "docs/development/wave4/evidence/firebat-stimpack-flamer.public.json",
+        "docs/development/wave4/evidence/pvp-siege-template-coverage-timing.public.json",
+        "docs/development/wave4/evidence/firebat-stimpack-flamer-melee.public.json",
+        "docs/development/wave4/evidence/firebat-settlement-audit.public.json",
+        "docs/development/wave4/evidence/pvp-tal-darim-pylon-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-reserve-aura-regression.public.json",
+        "docs/development/wave4/evidence/pvp-tal-darim-reserve-aura-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-pylon-native-v17.public.json",
+        "docs/development/wave4/evidence/pvp-timing-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-timing-native.public.json",
+        "docs/development/wave4/evidence/pvp-timing-native-instant-control.public.json",
+        "docs/development/wave4/evidence/pvp-added-tactics-native-openings.public.json",
+        "docs/development/wave4/evidence/pvp-added-tactics-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-added-tactics-scanner-native.public.json",
+        "docs/development/wave4/evidence/fire-wall-deploy-multimodel-native.public.json",
+        "docs/development/wave4/evidence/fire-wall-deploy-multimodel-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-roachling-native.public.json",
+        "docs/development/wave4/evidence/fire-wall-roachling-web.public.json"
+      ],
+      "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit.",
+      "engineeringFirebatTemplate": {
+        "dimensionsMillimetres": [190, 60],
+        "engineeringOnly": true,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-closeout.public.json"
+      },
+      "engineeringSiegeTemplate": {
+        "abilityScope": "scoped_native_abilities_v9",
+        "newGameAtoms": 0,
+        "existingConsumer": "createOfficialBlastTemplateAttackRuntimeV1",
+        "webRoomEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-web-room.public.json",
+        "status": "web_room_and_scoped_native_settlement_verified",
+        "nativeEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-printed-native.public.json",
+        "nativeScope": "printed Shock Cannon, declared open positions, Mode Transformation and out-of-order batches",
+        "competitiveMapAttackVerified": true,
+        "competitiveMapAttackEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-competitive-native.public.json",
+        "settlementAuditEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-settlement-audit.public.json",
+        "v28TerminalSettlementAuditEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-v28-terminal-audit.public.json",
+        "settlementAuditRooms": 11,
+        "settlementAuditShots": 16,
+        "settlementAuditWebTerminals": 4,
+        "settlementAuditSignedCasualtyBatches": 11,
+        "fullBudgetStandardV20SiegeModeRevision": 45,
+        "fullBudgetStandardV20ShockCannonRevision": 57,
+        "signedStageDiceVerified": true,
+        "detonationInV9WebScope": false,
+        "detonationConfiguration": {
+          "abilityScope": "scoped_native_abilities_v10",
+          "beforeCasualtyPolicyVersion": "1.5.0",
+          "newGameAtoms": 0,
+          "nativeEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-detonation-native.public.json",
+          "nativeScope": "conditional positions and wounds, Shaped Blast, Marine Detonation, surviving splash, cold replay"
+        },
+        "coverageTimingEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-coverage-timing.public.json",
+        "declarationTimingEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-declaration-timing.public.json",
+        "aftershockDifferentTargetSizesEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-aftershock-sizes-native.public.json",
+        "firebatSettlementParity": {
+          "rooms": 10,
+          "webRooms": 5,
+          "batches": 33,
+          "templateBatches": 23,
+          "casualtyChoices": 17,
+          "evidenceRef": "docs/development/wave4/evidence/firebat-settlement-audit.public.json",
+          "newGameAtoms": 0,
+          "fullMatchAdmission": false,
+          "webTerminalRooms": 3,
+          "webTerminalVerifier": "verifyWave4FirebatSettlements (ranged)"
+        },
+        "settlementAuditDefenderSignatureCases": 7,
+        "settlementAuditUnmodifiedDicePoolCases": 2,
+        "manualTemplateCenterWeb": {
+          "signedRevision": 1,
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "bothSeatsRecovered": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-siege-template-center-web.public.json",
+          "fullMatchAdmission": false
+        }
+      },
+      "engineeringFireWallDetonation": {
+        "policyVersion": "1.10.0",
+        "signedActions": 23,
+        "caseCount": 2,
+        "independentColdReplay": true,
+        "replayedOriginalArmourDice": true,
+        "verifiedReserveEntryControl": true,
+        "newGameAtoms": 0,
+        "sourceHeldDefinitions": 39,
+        "fullMatchAdmission": false,
+        "evidenceRefs": [
+          "docs/development/wave4/evidence/fire-wall-movement-detonation.public.json",
+          "docs/development/wave4/evidence/fire-wall-reserve-detonation-control.public.json"
+        ],
+        "multiModelReserveEntry": {
+          "nativeEvidenceRef": "docs/development/wave4/evidence/fire-wall-deploy-multimodel-native.public.json",
+          "signedActions": 9,
+          "nativeReplanRevision": 9,
+          "survivedModels": 5,
+          "battlefieldSupplyAfter": 1,
+          "readOnlyColdReplay": true,
+          "fullMatchAdmission": false,
+          "webEvidenceRef": "docs/development/wave4/evidence/fire-wall-deploy-multimodel-web.public.json",
+          "webSignedActions": 1,
+          "bothWebSeatsReplayVerified": true,
+          "webSourcePrefixReceipts": 8
+        }
+      },
+      "engineeringFireWallMorph": {
+        "definitionId": "card:cocoon/ravager-morph-any@1",
+        "runtimeVersion": "3.280.0",
+        "existingConsumers": ["unit_lifecycle", "fire_wall_movement", "automatic_hits", "multi_model_casualties"],
+        "newGameAtoms": 0,
+        "nativeRooms": 2,
+        "nativeSignedActions": 12,
+        "nativeColdReplay": true,
+        "webSourcePrefixReceipts": 4,
+        "webSignedActions": 3,
+        "bothWebSeatsReplayVerified": true,
+        "newSignedActionsOnWebReentry": 0,
+        "sourceHeldDefinitions": 39,
+        "fullMatchAdmission": false,
+        "nativeEvidenceRef": "docs/development/wave4/evidence/fire-wall-morph-native.public.json",
+        "webEvidenceRef": "docs/development/wave4/evidence/fire-wall-morph-web.public.json",
+        "webReentryEvidenceRef": "docs/development/wave4/evidence/fire-wall-morph-web-reentry.public.json",
+        "candidateComposition": {
+          "abilityScope": "scoped_native_abilities_v21",
+          "lifecycleSourceVersion": "2.28.0",
+          "definitionIds": ["card:cocoon/ravager-morph-any@1", "card:cocoon/spawn-larva-any@1"],
+          "skirmishMineralSpentBySide": { "player1": 500, "player2": 500 },
+          "skirmishRoom": "product-wave4-pvp-5285c3c6-8ff3-4ee3-b8ae-e88beb068313",
+          "skirmishGuestPinnedBuilderAndColdRecoveryVerified": true,
+          "skirmishMorphOpening": {
+            "revision": 6,
+            "morphingSeatViewportWidth": 390,
+            "survivingRoachModels": 2,
+            "bothWebSeatsReplayVerified": true,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-cocoon-skirmish.public.json"
+          },
+          "skirmishTerminal": {
+            "revision": 114,
+            "round": 5,
+            "scores": { "player1": 0, "player2": 1 },
+            "bothWebSeatsRecovered": true,
+            "newSignedActionsOnIndependentReplay": 0,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-cocoon-match-skirmish.public.json",
+            "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-cocoon-terminal-replay-skirmish.public.json"
+          },
+          "standardReaverLifecycleRoutesRetained": 5,
+          "standardUnselectedStateAndOptionsMatchV20": true,
+          "standardMineralSpentBySide": { "player1": 2000, "player2": 2000 },
+          "standardRoom": "product-wave4-pvp-41316d46-caef-41d3-b68b-dee55bf1adcc",
+          "standardGuestPinnedBuilderAndColdRecoveryVerified": true,
+          "standardLifecycleRoutesBound": 7,
+          "standardMorphOpening": {
+            "revision": 6,
+            "morphingSeatViewportWidth": 390,
+            "survivingRoachModels": 2,
+            "bothWebSeatsReplayVerified": true,
+            "deployedUnits": ["army_units:reaver", "army_units:roach"],
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-cocoon-full-budget-standard.public.json"
+          },
+          "standardReaverCombatCheckpoint": {
+            "revision": 60,
+            "summonRevision": 57,
+            "immediateMoveRevision": 58,
+            "definitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-cocoon-full-budget-reaver-standard.public.json"
+          },
+          "standardExtraMoveBoundary": {
+            "prefixRevision": 68,
+            "webSignedMoveRevision": 69,
+            "webSignedParentFinishRevision": 70,
+            "nativeColdPrefixAndResolvedEventVerified": true,
+            "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
+            "roomDescriptorUnchanged": true,
+            "placeControlSignedReceipts": 3,
+            "evidenceRef": "docs/development/wave4/evidence/reaver-extra-move-place-boundary.public.json"
+          },
+          "standardPostCocoonCasualtyBoundary": {
+            "prefixRevision": 110,
+            "webSignedSettlementRevision": 111,
+            "webSignedCasualties": 2,
+            "webSignedSupplyLost": 1,
+            "morphedModelExcludedFromCasualties": true,
+            "ordinaryCasualtiesRecordedSeparately": true,
+            "newGameAtoms": 0,
+            "evidenceRef": "docs/development/wave4/evidence/cocoon-scarab-casualty-boundary.public.json"
+          },
+          "skirmishWebEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-release-selection-web.public.json",
+          "standardCompositionEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-composition-standard.public.json",
+          "standardWebEvidenceRef": "docs/development/wave4/evidence/pvp-cocoon-full-budget-standard-release-selection-web.public.json",
+          "fullMatchAdmission": false
+        }
+      },
+      "engineeringFireWallRoachling": {
+        "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+        "runtimeVersion": "3.281.0",
+        "existingConsumers": ["unit_lifecycle", "fire_wall_movement", "automatic_hits", "multi_model_casualties", "summon_placement"],
+        "newGameAtoms": 0,
+        "nativeCases": ["retained-leader", "replacement-leader", "destroyed"],
+        "nativeSignedActions": 25,
+        "nativeColdReplay": true,
+        "webSourcePrefixReceipts": 8,
+        "webSignedActions": 1,
+        "bothWebSeatsReplayVerified": true,
+        "newSignedActionsOnWebReentry": 0,
+        "sourceHeldDefinitions": 39,
+        "fullMatchAdmission": false,
+        "nativeEvidenceRef": "docs/development/wave4/evidence/fire-wall-roachling-native.public.json",
+        "webEvidenceRef": "docs/development/wave4/evidence/fire-wall-roachling-web.public.json",
+        "webReentryEvidenceRef": "docs/development/wave4/evidence/fire-wall-roachling-web-reentry.public.json",
+        "candidateComposition": {
+          "abilityScope": "scoped_native_abilities_v22",
+          "lifecycleSourceVersion": "2.29.0",
+          "standardLifecycleRoutesBound": 8,
+          "standardMineralSpentBySide": { "player1": 2000, "player2": 2000 },
+          "standardRoom": "product-wave4-pvp-f4b90cde-ae86-4960-b6e6-de89192967bc",
+          "standardGuestPinnedBuilderAndColdRecoveryVerified": true,
+          "standardWebEvidenceRef": "docs/development/wave4/evidence/pvp-roachling-full-budget-standard-release-selection-web.public.json",
+          "standardSummonOpening": {
+            "revision": 6,
+            "phoneViewportWidth": 390,
+            "modelsPlaced": 3,
+            "biomassPaid": 2,
+            "childSupply": 0,
+            "bothWebSeatsReplayVerified": true,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-full-budget-standard.public.json"
+          },
+          "standardCorpserCocoonContinuation": {
+            "summonRevision": 6,
+            "morphRevision": 7,
+            "sameCorpserActivation": true,
+            "morphEnemyKillCredit": 0,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-roachling-cocoon-full-budget-standard.public.json"
+          },
+          "standardReaverCombatCheckpoint": {
+            "revision": 69,
+            "solariteSummonRevision": 64,
+            "immediateMoveRevision": 65,
+            "finishParentActivationRevision": 66,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-full-budget-combat-standard.public.json"
+          },
+          "standardReaverExtraMoveBoundary": {
+            "prefixRevision": 77,
+            "webSignedMoveRevision": 78,
+            "webSignedParentFinishRevision": 79,
+            "descriptorUnchanged": true,
+            "nativeExtraMoveVerified": true,
+            "evidenceRef": "docs/development/wave4/evidence/reaver-extra-move-place-boundary.public.json"
+          },
+          "skirmishMineralSpentBySide": { "player1": 500, "player2": 500 },
+          "skirmishRoom": "product-wave4-pvp-2d1c5775-439f-4a08-9a77-2f67470ec6b2",
+          "skirmishMissionSupplyRecordKey": "faction_cards:mission_hold_position__skirmish_",
+          "skirmishGuestPinnedBuilderAndColdRecoveryVerified": true,
+          "skirmishWebEvidenceRef": "docs/development/wave4/evidence/pvp-roachling-skirmish-release-selection-web.public.json",
+          "skirmishSummonOpening": {
+            "revision": 6,
+            "phoneViewportWidth": 390,
+            "modelsPlaced": 3,
+            "biomassPaid": 2,
+            "childSupply": 0,
+            "bothWebSeatsReplayVerified": true,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-skirmish.public.json"
+          },
+          "skirmishCombatCheckpoint": {
+            "revision": 81,
+            "round": 3,
+            "fireWallRevision": 31,
+            "stimpackRevision": 32,
+            "corpserAcidSalivaRevision": 43,
+            "firebatCasualties": 1,
+            "firebatFlamerDeclarationRevision": 70,
+            "roachlingCasualtyRevision": 72,
+            "roachlingSupplyLost": 0,
+            "firebatFlamerCompletionRevision": 73,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-combat-skirmish.public.json"
+          },
+          "skirmishLinkedMovementFireWallBoundary": {
+            "revision": 97,
+            "armourChoiceOwner": "player2",
+            "linkedSurvivalAndDestructionVerified": true,
+            "webSignedSettlementRevision": 101,
+            "webSignedHandoffRevision": 102,
+            "webSignedDamage": 5,
+            "webSignedCasualties": 2,
+            "webSignedSupplyLost": 0,
+            "newGameAtoms": 0,
+            "evidenceRef": "docs/development/wave4/evidence/fire-wall-linked-summon.public.json"
+          },
+          "skirmishTerminalMatch": {
+            "revision": 133,
+            "round": 5,
+            "scores": { "player1": 0, "player2": 1 },
+            "winnerSideKey": "player2",
+            "recoveredBothSeats": true,
+            "independentTerminalReplayNewSignedActions": 0,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-match-skirmish.public.json",
+            "independentTerminalReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-terminal-replay-skirmish.public.json"
+          },
+          "builderMediaEvidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web-v22.public.json",
+          "battlefieldMedia": {
+            "revision": 6,
+            "builderUnitMediaBindingsMatched": 11,
+            "webSeatWidths": [1280, 390],
+            "inheritedUnitMedia": ["army_units:corpser__roach_", "army_units:roachling"],
+            "summonedModelPortraits": 3,
+            "selectionVoicePlayed": true,
+            "localBgmLoopAndPauseVerified": true,
+            "bothSeatsReplayVerified": true,
+            "openingEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-roachling-media-opening-skirmish.public.json",
+            "mediaEvidenceRef": "docs/development/wave4/evidence/pvp-battlefield-media-web-v22.public.json"
+          },
+          "fullMatchAdmission": false
+        }
+      },
+      "engineeringReaverSourceComposition": {
+        "abilityScope": "scoped_native_abilities_v14",
+        "lifecycleCompilerVersion": "2.27.0",
+        "unchangedSignedLegacyRoutes": 4,
+        "additionalConfigurationDefinitionCount": 7,
+        "newGameAtoms": 0,
+        "sourceHeldDefinitions": 39,
+        "fullMatchAdmission": false,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-reaver-lifecycle-composition.public.json"
+      },
+      "unifiedTimingAssembly": {
+        "abilityScope": "scoped_native_abilities_v18",
+        "definitionIds": [
+          "card:armory/vehicle-plating-any@2",
+          "card:engineering_bay/infantry-armor-any@2",
+          "card:evolution_chamber/carapace-any@2",
+          "card:forge/ground-armor-any@2",
+          "card:observer/gravitic-boosters-any@2",
+          "card:overseer/pneumatized-carapace-any@2",
+          "card:power_field/guardian-shell-any@2",
+          "card:robotics_facility/plasma-shields-any@2",
+          "card:twilight_council/veil-of-shadows-any@2",
+          "card:vanadium_plating/crystalline-alloy-any@2",
+          "card:zerg_swarm/brood-instinct-any@2"
+        ],
+        "triggers": {
+          "before_armour_roll": 7,
+          "after_charge_roll": 2,
+          "after_place": 1,
+          "before_evade_roll": 1
+        },
+        "reactionOwnerInUnifiedRoomVerified": true,
+        "sourceHeldDefinitions": 39,
+        "newGameAtoms": 0,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-timing-release-selection-web.public.json",
+        "fullMatchAdmission": false,
+        "nativeGroundArmourSettlement": {
+          "definitionId": "card:forge/ground-armor-any@2",
+          "ordinaryWeapon": "Quad K12",
+          "ordinaryReactionRevision": 8,
+          "ordinarySettlementRevision": 11,
+          "armourDiceConvertedByTough": 1,
+          "instantWeapon": "Perdition Flamethrower",
+          "instantSettlementRevision": 6,
+          "instantEnemyReactionSuppressed": true,
+          "readOnlyColdReplay": true,
+          "evidenceRefs": [
+            "docs/development/wave4/evidence/pvp-timing-native.public.json",
+            "docs/development/wave4/evidence/pvp-timing-native-instant-control.public.json"
+          ]
+        }
+      },
+      "unifiedAddedTacticsAssembly": {
+        "abilityScope": "scoped_native_abilities_v19",
+        "definitionIds": [
+          "card:barracks__reactor_/go-go-go-any@1",
+          "card:barracks__reactor_/terran-charge-any@1",
+          "card:hive/brutal-instinct-any@1",
+          "card:hive/creep-spread-any@1",
+          "card:infested_barracks/for-the-swarm-any@1",
+          "card:infested_command_center/parasitic-bio-toxins-any@1",
+          "card:infested_command_center/scanner-sweep-any@1",
+          "card:robotics_support_bay/master-of-robotics-any@1"
+        ],
+        "sourceHeldDefinitions": 39,
+        "newGameAtoms": 0,
+        "nativeSignedOpenings": [
+          {
+            "scale": "Skirmish",
+            "signedActions": 5,
+            "readOnlyColdReplay": true
+          },
+          {
+            "scale": "Standard",
+            "signedActions": 5,
+            "readOnlyColdReplay": true
+          }
+        ],
+        "webRoomId": "product-wave4-pvp-029a7df3-2f78-4d49-839b-9a5be1a222fd",
+        "webBothSeatsColdRecovered": true,
+        "webOwnedDefinitionIds": [
+          "card:infested_barracks/for-the-swarm-any@1",
+          "card:hive/creep-spread-any@1",
+          "card:infested_command_center/scanner-sweep-any@1",
+          "card:hive/brutal-instinct-any@1",
+          "card:infested_command_center/parasitic-bio-toxins-any@1"
+        ],
+        "scannerNative": {
+          "revision": 3,
+          "sourceCardExhausted": true,
+          "hiddenRemovedFrom": "zealot",
+          "readOnlyColdReplay": true
+        },
+        "evidenceRefs": [
+          "docs/development/wave4/evidence/pvp-added-tactics-native-openings.public.json",
+          "docs/development/wave4/evidence/pvp-added-tactics-release-selection-web.public.json",
+          "docs/development/wave4/evidence/pvp-added-tactics-scanner-native.public.json",
+          "docs/development/wave4/evidence/pvp-added-tactics-turret-set-native.public.json"
+        ],
+        "fullMatchAdmission": false,
+        "sourceBoundTurretPlacement": {
+          "sourceRoomId": "product-wave4-pvp-029a7df3-2f78-4d49-839b-9a5be1a222fd",
+          "sourceOpeningRevision": 5,
+          "scannerRevision": 1,
+          "turretRevision": 2,
+          "spawnRoundLocksVerified": true,
+          "readOnlyColdReplay": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-added-tactics-turret-set-native.public.json",
+          "fullMatchAdmission": false
+        }
+      },
+      "alarakEngineering": {
+        "abilityScope": "scoped_native_abilities_v31",
+        "sourceDefinitions": 8,
+        "implementedNewAtoms": 18,
+        "requiredNewAtoms": 18,
+        "remainingHeldRecord": "army_units:archon",
+        "evidenceRefs": [
+          "docs/development/wave4/evidence/pvp-data-candidate-alarak.public.json",
+          "docs/development/wave4/evidence/alarak-room.public.json",
+          "docs/development/wave4/evidence/alarak-boundaries.public.json",
+          "docs/development/wave4/evidence/alarak-web.public.json"
+        ]
+      }
+    },
+    {
+      "id": "T28-W4-03",
+      "title": "完整发布、建军、房间与媒体",
+      "status": "partial",
+      "engineeringCloseoutRef": "docs/development/wave4/evidence/pvp-engineering-closeout.public.json",
+      "engineeringDataEvidence": [
+        "docs/development/wave4/pvp-data-candidate.zh-CN.md",
+        "docs/development/wave4/evidence/pvp-data-candidate-token-round-end.public.json",
+        "docs/development/wave4/evidence/pvp-token-round-end-fire-wall-skirmish-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-token-round-end-fire-wall-standard-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-builder-media-web-v28.public.json",
+        "docs/development/wave4/evidence/pvp-battlefield-media-web-v28.public.json",
+        "docs/development/wave4/evidence/pvp-token-round-end-full-budget-standard-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-full-budget-standard.public.json",
+        "docs/development/wave4/evidence/pvp-data-candidate.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-openings.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-signed.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-manual.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-round.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-combat.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-ability-openings.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-match.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-abilities.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-directed-openings.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-directed.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-directed-combat.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json",
+        "docs/development/wave4/evidence/pvp-builder-media-web.public.json",
+        "docs/development/wave4/evidence/pvp-battlefield-media-web.public.json",
+        "docs/development/wave4/evidence/pvp-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-siege-template-web-room.public.json",
+        "docs/development/wave4/evidence/pvp-reaver-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-reaver-shuttle-landing.public.json",
+        "docs/development/wave4/evidence/pvp-tal-darim-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-tal-darim-openings.public.json",
+        "docs/development/wave4/evidence/pvp-tal-darim-pylon-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-standard.public.json",
+        "docs/development/wave4/evidence/pvp-pylon-entry-native-witness.public.json",
+        "docs/development/wave4/evidence/pvp-reserve-aura-regression.public.json",
+        "docs/development/wave4/evidence/pvp-tal-darim-reserve-aura-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-pylon-standard.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-standard.public.json",
+        "docs/development/wave4/evidence/pvp-pylon-native-v17.public.json",
+        "docs/development/wave4/evidence/pvp-tal-darim-full-budget-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-standard.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-builder-media-web-v17.public.json",
+        "docs/development/wave4/evidence/pvp-battlefield-media-web-v17.public.json",
+        "docs/development/wave4/evidence/pvp-timing-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-timing-standard.public.json",
+        "docs/development/wave4/evidence/pvp-added-tactics-native-openings.public.json",
+        "docs/development/wave4/evidence/pvp-added-tactics-release-selection-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-timing-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-tactics-skirmish.public.json"
+      ],
+      "dependsOn": [
+        "T28-W4-02"
+      ],
+      "exit": "Same release selected by manual Builder/import/export, lobby/room factory, map/mission/player query; new IDs have reviewed media and clear unavailable-source labels.",
+      "usabilityPending": [],
+      "usabilityVerified": [
+        {
+          "criterion": "Visible payment card names and explicit empty payment in the 390px Consume form, with exact Native IDs in signed submissions",
+          "evidenceRefs": [
+            "docs/development/wave4/evidence/consume-payment-labels-web.public.json"
+          ]
+        },
+        {
+          "criterion": "Readable enumerated casualty choices with original hash submission and no 390px form overflow",
+          "evidenceRefs": [
+            "docs/development/wave4/evidence/casualty-summary-web.public.json",
+            "docs/development/wave4/evidence/casualty-summary-build.public.json",
+            "docs/development/wave4/evidence/casualty-summary-consumers.public.json",
+            "docs/development/wave4/evidence/casualty-summary-harness.public.json",
+            "docs/development/wave4/evidence/casualty-summary-web-390.png"
+          ]
+        },
+        {
+          "criterion": "Initiate Native-certified Disengage outcomes from desktop and 390px phone through explicit confirmation",
+          "evidenceRefs": [
+            "docs/development/wave4/evidence/detonation-disengage-web.public.json",
+            "docs/development/wave4/evidence/disengage-form.public.json",
+            "docs/development/wave4/evidence/disengage-web-build.public.json"
+          ]
+        },
+        {
+          "criterion": "Actual Native Plague/Consume cost form at 390px, original payment and full weapon/activation successor",
+          "evidenceRefs": [
+            "docs/development/wave4/evidence/consume-web.public.json",
+            "docs/development/wave4/evidence/consume-latest-bundle-reentry.public.json"
+          ]
+        },
+        {
+          "criterion": "Five actual added-card producer forms, including 12-model extra Move at 390px with Native parameters and no horizontal form overflow",
+          "evidenceRefs": [
+            "docs/development/wave4/evidence/added-card-web.public.json",
+            "docs/development/wave4/evidence/added-card-swarm-form-390.png"
+          ]
+        },
+        {
+          "criterion": "Four actual status-reaction target forms and nested Restoration successor; 390px target forms have no horizontal overflow",
+          "evidenceRefs": [
+            "docs/development/wave4/evidence/added-status-reactions-web.public.json",
+            "docs/development/wave4/evidence/added-brutal-target-390.png",
+            "docs/development/wave4/evidence/added-parasite-target-390.png"
+          ]
+        },
+        {
+          "criterion": "Native IMPACT model/target allocation and sealed staged melee Preview, including a six-model 390px form and already-confirmed room continuation",
+          "evidenceRefs": [
+            "docs/development/wave4/evidence/terran-charge-web.public.json",
+            "docs/development/wave4/evidence/terran-charge-staged-preview.public.json",
+            "docs/development/wave4/evidence/terran-charge-consumers.public.json"
+          ]
+        },
+        {
+          "criterion": "Native Shuttle reserve placement form uses the controlling seat’s reserve models and signs the confirmed landing in the original 2000-point browser room",
+          "evidenceRefs": [
+            "docs/development/wave4/evidence/pvp-engineering-web-reaver-shuttle-landing.public.json"
+          ]
+        }
+      ],
+      "engineeringBuilderMedia": {
+        "status": "passed_engineering_builder_media",
+        "releaseSourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+        "reviewedProductPhotos": 1,
+        "unavailableCardImages": 21,
+        "webWidths": [
+          1280,
+          390
+        ],
+        "evidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web.public.json",
+        "tacticsScope": {
+          "abilityScope": "scoped_native_abilities_v19",
+          "reviewedProductPhotos": 1,
+          "unavailableCardImages": 21,
+          "unitMediaBindings": 11,
+          "cardMediaBindings": 10,
+          "sameBindingsBothScales": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web-v19.public.json"
+        },
+        "creepDisplacementScope": {
+          "abilityScope": "scoped_native_abilities_v20",
+          "unitMediaBindings": 11,
+          "cardMediaBindings": 10,
+          "sameBindingsBothScales": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-builder-media-web-v20.public.json"
+        }
+      },
+      "engineeringBattlefieldMedia": {
+        "status": "passed_engineering_battlefield_media",
+        "newUnitMediaSources": 11,
+        "webWidths": [
+          1280,
+          390
+        ],
+        "bothSeatsReplayMatchesCurrent": true,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-battlefield-media-web.public.json",
+        "tacticsScope": {
+          "abilityScope": "scoped_native_abilities_v19",
+          "openingSignedActions": 6,
+          "sameReleaseAndDatasetAsRoom": true,
+          "bothSeatsReplayMatchesCurrent": true,
+          "openingEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-media-opening-skirmish.public.json",
+          "evidenceRef": "docs/development/wave4/evidence/pvp-battlefield-media-web-v19.public.json"
+        },
+        "creepDisplacementScope": {
+          "abilityScope": "scoped_native_abilities_v20",
+          "openingSignedActions": 6,
+          "sameReleaseAndDatasetAsRoom": true,
+          "bothSeatsReplayMatchesCurrent": true,
+          "openingEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-skirmish.public.json",
+          "evidenceRef": "docs/development/wave4/evidence/pvp-battlefield-media-web-v20.public.json"
+        }
+      },
+      "engineeringReleaseSelection": {
+        "status": "passed_scoped_skirmish",
+        "evidenceRef": "docs/development/wave4/evidence/pvp-release-selection-web.public.json",
+        "chosenAbilityScope": "scoped_native_abilities_v8",
+        "restartedDefaultScope": "scoped_native_abilities_v7",
+        "rosterExportImportRoundTrip": true,
+        "roomColdRecoveryBothSeats": true,
+        "fullReleaseAdmission": false
+      },
+      "engineeringInfestedTurret": {
+        "abilityScope": "scoped_native_abilities_v11",
+        "sharedLifecycleSemanticVersion": "2.26.0",
+        "newGameAtoms": 0,
+        "previousLifecycleRoutesExact": true,
+        "engineeringBaseMillimetres": 80,
+        "openingSignedActionsByScale": {
+          "Skirmish": 5,
+          "Standard": 6
+        },
+        "standardFirstRoundSetRevision": 6,
+        "foughtInBothNewRooms": false,
+        "fullMatchAdmission": false,
+        "evidenceRefs": [
+          "docs/development/wave4/evidence/pvp-engineering-web-infested-turret-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-infested-turret-standard.public.json"
+        ]
+      },
+      "engineeringStukovCombat": {
+        "abilityScope": "scoped_native_abilities_v12",
+        "signedActionsByScale": {
+          "Skirmish": 5,
+          "Standard": 6
+        },
+        "additionalDefinitionCountByScale": {
+          "Skirmish": 14,
+          "Standard": 26
+        },
+        "activeDefinitionCountByScale": {
+          "Skirmish": 44,
+          "Standard": 68
+        },
+        "v11DefinitionSelectionRetained": true,
+        "wildMutationPurchasedRouteOnly": true,
+        "standardDeployments": [
+          "army_units:raven",
+          "army_units:stukov"
+        ],
+        "standardFirstRoundTurretSetRevision": 6,
+        "newGameAtoms": 0,
+        "sourceHeldDefinitions": 39,
+        "fullMatchAdmission": false,
+        "evidenceRefs": [
+          "docs/development/wave4/evidence/pvp-engineering-web-stukov-combat-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-stukov-combat-standard.public.json"
+        ]
+      },
+      "engineeringFireWallOpenings": {
+        "abilityScope": "scoped_native_abilities_v13",
+        "beforeCasualtyPolicyVersion": "1.10.0",
+        "signedActionsByScale": {
+          "Skirmish": 6,
+          "Standard": 6
+        },
+        "activeDefinitionCountByScale": {
+          "Skirmish": 45,
+          "Standard": 69
+        },
+        "additionalDefinitionIds": [
+          "unit:firebat/incinerator-gauntlets-movement-phase@1"
+        ],
+        "skirmishFireWallPlacementRevision": 6,
+        "standardSingleModelSummonSetBound": true,
+        "newGameAtoms": 0,
+        "sourceHeldDefinitions": 39,
+        "fullMatchAdmission": false,
+        "evidenceRefs": [
+          "docs/development/wave4/evidence/pvp-engineering-web-fire-wall-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-fire-wall-standard.public.json"
+        ]
+      },
+      "engineeringReaverConfiguration": {
+        "abilityScope": "scoped_native_abilities_v14",
+        "lobbyAssemblyEvidenceRef": "docs/development/wave4/evidence/pvp-reaver-lobby-assembly.public.json",
+        "activeDefinitionCountByScale": {
+          "Skirmish": 45,
+          "Standard": 76
+        },
+        "standardAdditionalDefinitionIds": [
+          "unit:scarab/nimble-any-phase@1",
+          "unit:solarite_scarab/nimble-any-phase@1",
+          "unit:phasing_scarab/nimble-any-phase@1",
+          "unit:reaver/microfactory-movement-phase@1",
+          "unit:reaver/shuttle-movement-phase@1",
+          "unit:reaver/siege-triangulation-assault-phase@1",
+          "unit:reaver/crawl-over-combat-phase@1"
+        ],
+        "newGameAtoms": 0,
+        "sourceHeldDefinitions": 39,
+        "fullMatchAdmission": false,
+        "verifiedOpenings": [
+          {
+            "scale": "Skirmish",
+            "signedActions": 6,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-reaver-skirmish.public.json"
+          },
+          {
+            "scale": "Standard",
+            "signedActions": 6,
+            "turretPlacementRevision": 6,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-reaver-standard.public.json"
+          }
+        ],
+        "nativeReaverOpenings": {
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-reaver-openings.public.json",
+          "coldReplayByScale": {
+            "Skirmish": 5,
+            "Standard": 5
+          },
+          "skirmishExactMineralSpent": 500,
+          "skirmishActiveDefinitionCount": 71
+        },
+        "releaseSelection": {
+          "restartedDefaultScope": "scoped_native_abilities_v13",
+          "nativeDefinitionCount": 7,
+          "bothSeatsRecovered": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-reaver-release-selection-web.public.json"
+        },
+        "shuttleLanding": {
+          "markerRevision": 8,
+          "landingRevision": 25,
+          "markerReferenceDistanceMilliInches": 0,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-reaver-shuttle-landing.public.json"
+        }
+      },
+      "engineeringTalDarimReleaseSelection": {
+        "abilityScope": "scoped_native_abilities_v15",
+        "releaseSelectionEvidenceRef": "docs/development/wave4/evidence/pvp-tal-darim-release-selection-web.public.json",
+        "rosterBoundDefinitions": [
+          "card:tal_darim/chain-of-ascension-any@1",
+          "card:tal_darim/4-or-more-any@1",
+          "card:tal_darim/6-or-more-any@1",
+          "unit:tal_darim_pylon/bloodshard-monument-any-phase@1"
+        ],
+        "scale": "Standard",
+        "bothSeatsRecovered": true,
+        "newGameAtoms": 0,
+        "fullMatchAdmission": false,
+        "nativeOpeningEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-tal-darim-openings.public.json",
+        "nativeOpeningSignedActionsByScale": {
+          "Skirmish": 5,
+          "Standard": 5
+        },
+        "pylonConfiguration": {
+          "abilityScope": "scoped_native_abilities_v16",
+          "sourceDefinitionIds": [
+            "unit:tal_darim_pylon/overwatch-assault-phase@1",
+            "unit:tal_darim_pylon/overcharged-pylon-assault-phase@1",
+            "unit:tal_darim_pylon/warp-conduit-any-phase@1"
+          ],
+          "sameRoomOverwatchSources": true,
+          "bothSeatsRecovered": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-tal-darim-pylon-release-selection-web.public.json",
+          "combatInSameRoomVerified": false,
+          "newGameAtoms": 0,
+          "entryWitnessEvidenceRef": "docs/development/wave4/evidence/pvp-pylon-entry-native-witness.public.json",
+          "webOpeningEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-pylon-standard.public.json"
+        },
+        "webOpeningResults": [
+          {
+            "scale": "Skirmish",
+            "roomId": "product-wave4-pvp-cbf8f48a-2508-4e25-a1f3-3d97deeb0b79",
+            "signedActions": 6,
+            "activeDefinitionCount": 48,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-skirmish.public.json"
+          },
+          {
+            "scale": "Standard",
+            "roomId": "product-wave4-pvp-e0eb7b17-7cdb-4ec1-8684-6b2574e6ad01",
+            "signedActions": 6,
+            "activeDefinitionCount": 61,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-standard.public.json"
+          }
+        ],
+        "reserveAuraConfiguration": {
+          "abilityScope": "scoped_native_abilities_v17",
+          "spatialAuraScope": "battlefield_only_v1",
+          "legacyIncidentRevision": 26,
+          "legacyIncidentStatePreserved": true,
+          "regressionEvidenceRef": "docs/development/wave4/evidence/pvp-reserve-aura-regression.public.json",
+          "webReleaseEvidenceRef": "docs/development/wave4/evidence/pvp-tal-darim-reserve-aura-release-selection-web.public.json",
+          "newGameAtoms": 0,
+          "fullMatchAdmission": false,
+          "standardOpening": {
+            "roomId": "product-wave4-pvp-3fe5550a-9d82-4a5e-bf46-d978a40a367f",
+            "signedActions": 6,
+            "stateHash": "8e31bdc20aeda9086bed601a3d2d2589aabe49bae1404202ff320fda68a1f178",
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-standard.public.json"
+          },
+          "nativeCombinedSettlement": {
+            "signedActions": 34,
+            "entryRevision": 27,
+            "pylonShotRevision": 34,
+            "groundFireflyRejected": true,
+            "readOnlyColdReplay": true,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-pylon-native-v17.public.json"
+          },
+          "standardFullBudgetRelease": {
+            "roomId": "product-wave4-pvp-af199289-9821-43d2-857c-444bad57f0bd",
+            "stateHash": "e06e5523e13fa47f5fdd31447c0f11378f02c3ea9f83c3670dd4854159693040",
+            "budgetBySide": {
+              "player1": {
+                "mineralSpent": 2000,
+                "mineralUnspent": 0,
+                "vespeneSpent": 185
+              },
+              "player2": {
+                "mineralSpent": 2000,
+                "mineralUnspent": 0,
+                "vespeneSpent": 200
+              }
+            },
+            "roomColdRecoveryBothSeats": true,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-tal-darim-full-budget-release-selection-web.public.json"
+          },
+          "standardFullBudgetOpening": {
+            "roomId": "product-wave4-pvp-af199289-9821-43d2-857c-444bad57f0bd",
+            "revision": 6,
+            "stateHash": "27649771e8c14b96d2fc4513ba69e3cb0e13e44cae20fe32ab61a2851b13517c",
+            "budgetBySide": {
+              "player1": {
+                "mineralSpent": 2000,
+                "mineralUnspent": 0,
+                "vespeneSpent": 185
+              },
+              "player2": {
+                "mineralSpent": 2000,
+                "mineralUnspent": 0,
+                "vespeneSpent": 200
+              }
+            },
+            "bothSeatsReplayVerified": true,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-standard.public.json"
+          },
+          "skirmishOpening": {
+            "roomId": "product-wave4-pvp-c66d2b1a-1320-48b3-ad4c-22c2069768e1",
+            "revision": 6,
+            "stateHash": "5f0bdc2b112bb5cc93fb99a2d23f4c467a5369fc41b6e9338d22e6688c319123",
+            "budgetBySide": {
+              "player1": 500,
+              "player2": 500
+            },
+            "fireWallPlacementRevision": 6,
+            "bothSeatsReplayVerified": true,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-skirmish.public.json",
+            "mediaEvidenceRefs": [
+              "docs/development/wave4/evidence/pvp-builder-media-web-v17.public.json",
+              "docs/development/wave4/evidence/pvp-battlefield-media-web-v17.public.json"
+            ]
+          }
+        }
+      },
+      "timingStandardOpening": {
+        "roomId": "product-wave4-pvp-a650819a-fe94-468b-b4ec-113162eb45a2",
+        "abilityScope": "scoped_native_abilities_v18",
+        "revision": 6,
+        "stateHash": "0a51ae537b8e66e7b40293c3a9537353bce1e1f6e02cccaaa37fff9aa8b1a068",
+        "cardTimingDefinitionCount": 11,
+        "bothSeatsReplayVerified": true,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-timing-standard.public.json"
+      },
+      "engineeringAddedTacticsReleaseSelection": {
+        "abilityScope": "scoped_native_abilities_v19",
+        "roomId": "product-wave4-pvp-029a7df3-2f78-4d49-839b-9a5be1a222fd",
+        "bothSeatsColdRecovered": true,
+        "budgetBySide": {
+          "player1": {
+            "mineralSpent": 2000,
+            "mineralUnspent": 0,
+            "vespeneSpent": 185
+          },
+          "player2": {
+            "mineralSpent": 2000,
+            "mineralUnspent": 0,
+            "vespeneSpent": 200
+          }
+        },
+        "evidenceRef": "docs/development/wave4/evidence/pvp-added-tactics-release-selection-web.public.json",
+        "fullMatchAdmission": false
+      },
+      "engineeringCreepDisplacementReleaseSelection": {
+        "abilityScope": "scoped_native_abilities_v20",
+        "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v2",
+        "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+        "roomId": "product-wave4-pvp-88d09f10-2f86-4374-a2e9-57d70687a1ec",
+        "mineralSpentBySide": { "player1": 2000, "player2": 2000 },
+        "guestFirstBuilderOpenAfterDefaultChange": true,
+        "bothSeatsColdRecovered": true,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-creep-displacement-release-selection-web.public.json",
+        "fullMatchAdmission": false
+      },
+      "timingSkirmishOpening": {
+        "roomId": "product-wave4-pvp-d10737bb-b293-4b47-a967-6c41d7a248ae",
+        "abilityScope": "scoped_native_abilities_v18",
+        "revision": 6,
+        "stateHash": "632f4ec2eab87ea5e023d7382b750726c22e16ba335bb78c35b8814940200dd9",
+        "cardTimingDefinitionCount": 11,
+        "bothSeatsReplayVerified": true,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-timing-skirmish.public.json"
+      },
+      "engineeringAddedTacticsSkirmishOpening": {
+        "abilityScope": "scoped_native_abilities_v19",
+        "roomId": "product-wave4-pvp-257973f2-7c9f-437d-8a6a-7d721e720527",
+        "revision": 6,
+        "actualMineralsSpentBySide": {
+          "player1": 500,
+          "player2": 500
+        },
+        "addedTacticsBindings": [
+          "card:barracks__reactor_/go-go-go-any@1",
+          "card:barracks__reactor_/terran-charge-any@1"
+        ],
+        "cardTimingDefinitionCount": 11,
+        "bothSeatsReplayVerified": true,
+        "fireWallSetupRevision": 6,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-skirmish.public.json",
+        "fullMatchAdmission": false
+      },
+      "engineeringCreepDisplacementSkirmishOpening": {
+        "abilityScope": "scoped_native_abilities_v20",
+        "roomId": "product-wave4-pvp-c87168e6-f0ae-43e3-9290-4139e5626fe5",
+        "revision": 6,
+        "mineralSpentBySide": { "player1": 500, "player2": 500 },
+        "bothSeatsReplayVerified": true,
+        "fireWallSetupRevision": 6,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-skirmish.public.json",
+        "combatCheckpoint": {
+          "revision": 55,
+          "round": 2,
+          "fireWallSourceChoiceRevision": 44,
+          "casualtyAndRunReplanRequiredRevision": 48,
+          "runReplannedRevision": 49,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-combat-skirmish.public.json"
+        },
+        "terminalMatch": {
+          "revision": 177,
+          "round": 5,
+          "scores": { "player1": 0, "player2": 1 },
+          "winnerSideKey": "player2",
+          "recoveredBothSeats": true,
+          "independentTerminalReplayNewSignedActions": 0,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-match-skirmish.public.json",
+          "independentTerminalReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-terminal-replay-skirmish.public.json"
+        },
+        "fullMatchAdmission": false
+      },
+      "engineeringCreepDisplacementStandardOpening": {
+        "abilityScope": "scoped_native_abilities_v20",
+        "roomId": "product-wave4-pvp-88d09f10-2f86-4374-a2e9-57d70687a1ec",
+        "revision": 6,
+        "mineralSpentBySide": { "player1": 2000, "player2": 2000 },
+        "bothSeatsReplayVerified": true,
+        "turretSetupRevision": 6,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-standard.public.json",
+        "combatCheckpoint": {
+          "revision": 36,
+          "round": 1,
+          "groundArmorRevision": 23,
+          "twinCannonDefenderCasualtyRevision": 26,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-combat-standard.public.json"
+        },
+        "siegeCheckpoint": {
+          "revision": 72,
+          "siegeModeRevision": 45,
+          "shockCannonRevision": 57,
+          "mainAttackDice": 5,
+          "fixedSurge": 1,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-siege-standard.public.json"
+        },
+        "siegeArmourReactionCheckpoint": {
+          "revision": 108,
+          "hitRevision": 93,
+          "groundArmorRevision": 95,
+          "toughRevision": 97,
+          "completedRevision": 98,
+          "savedHitDiceReused": true,
+          "originalArmourDiceAndConversionVerified": true,
+          "supplyLost": 1,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-siege-reaction-standard.public.json"
+        },
+        "siegeSpilloverCheckpoint": {
+          "revision": 142,
+          "hitRevision": 133,
+          "groundArmorRevision": 135,
+          "toughRevision": 137,
+          "spilloverSettledRevision": 138,
+          "mainBatchAndWeaponCompletedRevision": 139,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-creep-displacement-full-budget-siege-spillover-standard.public.json"
+        },
+        "conduitReactionHandoff": {
+          "entryRevision": 72,
+          "reactionRevision": 74,
+          "definitionId": "card:hive/brutal-instinct-any@1",
+          "resumedSideKey": "player2",
+          "evidenceRef": "docs/development/wave4/evidence/pvp-creep-v20-standard-conduit-reaction-handoff.public.json"
+        },
+        "fullMatchAdmission": false
+      }
+    },
+    {
+      "id": "T28-W4-04",
+      "title": "500/2000分 Web 双席人人对战",
+      "status": "partial",
+      "engineeringCloseoutRef": "docs/development/wave4/evidence/pvp-engineering-closeout.public.json",
+      "dependsOn": [
+        "T28-W4-02",
+        "T28-W4-03"
+      ],
+      "exit": "Two independent browsers create/import distinct rosters, join and start one actual match per scale, execute new mechanics across rounds, score affected branches, recover and replay.",
+      "engineeringAcceptance": {
+        "status": "passed_scoped_web",
+        "abilityScope": "scoped_native_abilities_v28",
+        "signedActionsByScale": {
+          "Skirmish": 168,
+          "Standard": 248
+        },
+        "bothSeatsTerminalReplay": true,
+        "evidenceRefs": [
+          "docs/development/wave4/evidence/pvp-engineering-web-directed-match.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-terrain-match.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-standard.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-terminal-replay.public.json",
+          "docs/development/wave4/evidence/scarab-trigger-pair-relocation-web.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-combat.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-standard.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-standard.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-firebat-match-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-firebat-terminal-replay-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-siege-template-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-siege-template-standard.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-match-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-terminal-replay-skirmish.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-full-budget-match-standard.public.json",
+          "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-full-budget-terminal-replay-standard.public.json"
+        ],
+        "fullMatchAdmission": false,
+        "latestConfigurationOpenings": {
+          "abilityScope": "scoped_native_abilities_v28",
+          "evidenceRefs": [
+            "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-skirmish.public.json",
+            "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-full-budget-standard.public.json"
+          ],
+          "signedActionsByScale": {
+            "Skirmish": 5,
+            "Standard": 6
+          }
+        },
+        "latestConfigurationTerminals": {
+          "abilityScope": "scoped_native_abilities_v28",
+          "results": [
+            {
+              "scale": "Skirmish",
+              "roomId": "product-wave4-pvp-1280036c-f62f-425f-a736-2126e5e4336d",
+              "signedActions": 168,
+              "scores": {
+                "player1": 1,
+                "player2": 2
+              },
+              "bothSeatsTerminalReplay": true,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-match-skirmish.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-terminal-replay-skirmish.public.json"
+            },
+            {
+              "scale": "Standard",
+              "roomId": "product-wave4-pvp-9cfb5921-9c4e-4ec7-a6bc-e145d09b4eb3",
+              "signedActions": 248,
+              "scores": {
+                "player1": 5,
+                "player2": 1
+              },
+              "bothSeatsTerminalReplay": true,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-full-budget-match-standard.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-full-budget-terminal-replay-standard.public.json"
+            }
+          ],
+          "coldServerReplay": {
+            "webBundleRef": "build/wave4-web/token-leading-web/web",
+            "newSignedActions": 0
+          }
+        },
+        "latestConfigurationCombat": {
+          "abilityScope": "scoped_native_abilities_v28",
+          "evidenceRefs": [
+            "docs/development/wave4/evidence/pvp-token-round-end-fire-wall-run-continuation-skirmish.public.json",
+            "docs/development/wave4/evidence/pvp-token-round-end-fire-wall-standard-second-siege-web.public.json"
+          ],
+          "checkpointRevisionsByScale": {
+            "Skirmish": 91,
+            "Standard": 145
+          }
+        },
+        "firebatConfigurationTerminals": {
+          "abilityScope": "scoped_native_abilities_v8",
+          "results": [
+            {
+              "scale": "Skirmish",
+              "signedActions": 140,
+              "scores": {
+                "player1": 1,
+                "player2": 0
+              },
+              "bothSeatsTerminalReplay": true,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-firebat-match-skirmish.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-firebat-terminal-replay-skirmish.public.json"
+            },
+            {
+              "scale": "Standard",
+              "signedActions": 136,
+              "scores": {
+                "player1": 1,
+                "player2": 2
+              },
+              "bothSeatsTerminalReplay": true,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-firebat-match-standard.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-firebat-terminal-replay-standard.public.json"
+            }
+          ],
+          "fullMatchAdmission": false
+        },
+        "siegeConfigurationOpenings": {
+          "abilityScope": "scoped_native_abilities_v9",
+          "results": [
+            {
+              "scale": "Skirmish",
+              "signedActions": 5,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-template-skirmish.public.json"
+            },
+            {
+              "scale": "Standard",
+              "signedActions": 5,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-template-standard.public.json"
+            }
+          ],
+          "fullMatchAdmission": false
+        },
+        "siegeDetonationConfigurationOpenings": {
+          "abilityScope": "scoped_native_abilities_v10",
+          "results": [
+            {
+              "scale": "Skirmish",
+              "signedActions": 5,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-skirmish.public.json"
+            },
+            {
+              "scale": "Standard",
+              "signedActions": 5,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-standard.public.json"
+            }
+          ],
+          "fullMatchAdmission": false
+        },
+        "siegeDetonationConfigurationCombat": {
+          "abilityScope": "scoped_native_abilities_v10",
+          "scale": "Standard",
+          "checkpointRevision": 40,
+          "weaponCompletedRevision": 38,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-combat-standard.public.json",
+          "fullMatchAdmission": false
+        },
+        "firebatConfigurationOpenings": {
+          "abilityScope": "scoped_native_abilities_v8",
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-firebat.public.json",
+          "signedActionsByScale": {
+            "Skirmish": 5,
+            "Standard": 5
+          }
+        },
+        "siegeDetonationConfigurationTerminals": {
+          "abilityScope": "scoped_native_abilities_v10",
+          "results": [
+            {
+              "scale": "Skirmish",
+              "finalRevision": 154,
+              "finalRound": 5,
+              "newSignedActionsOnColdReplay": 0,
+              "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-match-skirmish.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-terminal-replay-skirmish.public.json"
+            },
+            {
+              "scale": "Standard",
+              "finalRevision": 95,
+              "finalRound": 5,
+              "newSignedActionsOnColdReplay": 0,
+              "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-match-standard.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-siege-detonation-terminal-replay-standard.public.json"
+            }
+          ],
+          "fullMatchAdmission": false
+        },
+        "infestedTurretConfigurationTerminals": {
+          "abilityScope": "scoped_native_abilities_v11",
+          "results": [
+            {
+              "scale": "Skirmish",
+              "finalRevision": 140,
+              "finalRound": 5,
+              "newSignedActionsOnColdReplay": 0,
+              "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-infested-turret-match-skirmish.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-infested-turret-terminal-replay-skirmish.public.json"
+            },
+            {
+              "scale": "Standard",
+              "finalRevision": 96,
+              "finalRound": 5,
+              "newSignedActionsOnColdReplay": 0,
+              "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-infested-turret-match-standard.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-infested-turret-terminal-replay-standard.public.json"
+            }
+          ],
+          "fullMatchAdmission": false
+        },
+        "stukovCombatConfigurationCheckpoint": {
+          "abilityScope": "scoped_native_abilities_v12",
+          "scale": "Standard",
+          "signedRevision": 40,
+          "fireflyAttackVerified": true,
+          "infestationExchangeVerified": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-stukov-firefly-standard.public.json",
+          "fullMatchAdmission": false
+        },
+        "fireWallConfigurationCombat": {
+          "abilityScope": "scoped_native_abilities_v13",
+          "scale": "Standard",
+          "checkpointRevision": 21,
+          "wallTriggeredRevision": 15,
+          "casualtyAndReplanRevision": 18,
+          "runCompletedRevision": 19,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-fire-wall-combat-standard.public.json",
+          "fullMatchAdmission": false
+        },
+        "stukovCombatConfigurationTerminals": {
+          "abilityScope": "scoped_native_abilities_v12",
+          "fullMatchAdmission": false,
+          "results": [
+            {
+              "scale": "Skirmish",
+              "finalRevision": 140,
+              "finalRound": 5,
+              "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-stukov-combat-match-skirmish.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-stukov-combat-terminal-replay-skirmish.public.json",
+              "newSignedActionsOnColdReplay": 0
+            },
+            {
+              "scale": "Standard",
+              "finalRevision": 113,
+              "finalRound": 5,
+              "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-stukov-combat-match-standard.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-stukov-combat-terminal-replay-standard.public.json",
+              "newSignedActionsOnColdReplay": 0
+            }
+          ]
+        },
+        "reaverConfigurationTerminals": {
+          "abilityScope": "scoped_native_abilities_v14",
+          "results": [
+            {
+              "scale": "Skirmish",
+              "roomId": "product-wave4-pvp-19962b7a-45bc-4430-8933-b0e8d1365035",
+              "finalRevision": 156,
+              "finalRound": 5,
+              "scores": {
+                "player1": 0,
+                "player2": 0
+              },
+              "stateHash": "00645ef1d50d669fa4ccf75d4ec65c9f65058e08fb2ab299541752967790fcf0",
+              "bothSeatsTerminalReplay": true,
+              "newSignedActionsOnColdReplay": 0,
+              "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-reaver-match-skirmish.public.json",
+              "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-reaver-terminal-replay-skirmish.public.json"
+            }
+          ],
+          "fullMatchAdmission": false
+        },
+        "fullBudgetStandardCombat": {
+          "abilityScope": "scoped_native_abilities_v17",
+          "roomId": "product-wave4-pvp-af199289-9821-43d2-857c-444bad57f0bd",
+          "revision": 50,
+          "tankAttackRevision": 21,
+          "slayerAttackRevision": 16,
+          "bioKillSwitchRevision": 18,
+          "budgetBySide": {
+            "player1": {
+              "mineralSpent": 2000,
+              "mineralUnspent": 0,
+              "vespeneSpent": 185
+            },
+            "player2": {
+              "mineralSpent": 2000,
+              "mineralUnspent": 0,
+              "vespeneSpent": 200
+            }
+          },
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-combat-standard.public.json",
+          "fullMatchAdmission": false,
+          "siegeModeTransformation": {
+            "revision": 38,
+            "pieceId": "player2-unit-9",
+            "active": true,
+            "effectiveSize": 3,
+            "sideKey": "player2",
+            "resourceType": "BM",
+            "resourceCost": 1
+          },
+          "completedShockCannonShots": 1,
+          "shockCannonCompletionRevision": 50,
+          "siegeColdPrefixReplay": {
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-siege-cold-prefix.public.json",
+            "revision": 50,
+            "exactSettlementReplayed": true,
+            "newSignedActions": 0
+          }
+        },
+        "reserveAuraSkirmishCombat": {
+          "abilityScope": "scoped_native_abilities_v17",
+          "roomId": "product-wave4-pvp-c66d2b1a-1320-48b3-ad4c-22c2069768e1",
+          "revision": 89,
+          "proxyPylonRevision": 31,
+          "attackRevision": 16,
+          "fireWallRevisions": [
+            6,
+            33
+          ],
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-combat-skirmish.public.json",
+          "fullMatchAdmission": false,
+          "fireItUpDeclaredRevision": 81,
+          "fireItUpCompletedRevision": 87
+        },
+        "reserveAuraSkirmishTerminal": {
+          "abilityScope": "scoped_native_abilities_v17",
+          "roomId": "product-wave4-pvp-c66d2b1a-1320-48b3-ad4c-22c2069768e1",
+          "revision": 167,
+          "round": 5,
+          "scores": {
+            "player1": 0,
+            "player2": 1
+          },
+          "stateHash": "ed2e6444525e5f56fb5d7e2c4c4ddcabeefb40d01ead42b1fdcd029cefc808e9",
+          "fireItUpCompletedRevision": 87,
+          "fireWallTriggers": 4,
+          "recoveredBothSeatsInOriginalService": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-match-skirmish.public.json",
+          "recoveredBothSeatsInIndependentService": true,
+          "coldReplayNewSignedActions": 0,
+          "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-reserve-aura-terminal-replay-skirmish.public.json",
+          "fullMatchAdmission": false
+        },
+        "pylonStandardTerminal": {
+          "abilityScope": "scoped_native_abilities_v16",
+          "roomId": "product-wave4-pvp-b4bac591-7ea3-4e31-ba8b-50f5da2456b0",
+          "finalRevision": 115,
+          "finalRound": 5,
+          "scores": {
+            "player1": 1,
+            "player2": 0
+          },
+          "stateHash": "c4d2a62e4e7fa4c772600f9fcbd73b55ea3bacee70f7c5bfffe86e4037e110af",
+          "actualAttackCount": 3,
+          "bothSeatsTerminalReplay": true,
+          "newSignedActionsOnColdReplay": 0,
+          "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-pylon-match-standard.public.json",
+          "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-pylon-terminal-replay-standard.public.json",
+          "fullMatchAdmission": false
+        },
+        "tacticsFullBudgetReactionCheckpoint": {
+          "abilityScope": "scoped_native_abilities_v19",
+          "roomId": "product-wave4-pvp-029a7df3-2f78-4d49-839b-9a5be1a222fd",
+          "revision": 32,
+          "sourceHeldDefinitions": 39,
+          "brutalInstinctRevision": 30,
+          "sourceCardExhausted": true,
+          "continuedThroughImportedSiegeDeployment": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-added-tactics-standard-brutal-instinct.public.json",
+          "fullMatchAdmission": false,
+          "scannerSweep": {
+            "revision": 33,
+            "sourceCardExhausted": true,
+            "effectBindingHash": "f7eda09a634f3d3234defa8c43fda4fcdb5639e0e79f71db709e321550482518",
+            "phoneViewportWidth": 390,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-added-tactics-standard-scanner-web.public.json"
+          },
+          "hostileIncubation": {
+            "revision": 34,
+            "sourceCardExhausted": true,
+            "spawnRoundLocksVerified": true,
+            "engineeringBaseMillimetres": 80,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-added-tactics-standard-turret-web.public.json"
+          },
+          "shockCannon": {
+            "siegeModeRevision": 35,
+            "paidResourceType": "BM",
+            "completionRevision": 48,
+            "verifiedThroughRevision": 49,
+            "coveredModels": 2,
+            "attackDice": 6,
+            "fixedSurge": 2,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-full-budget-combat-standard.public.json",
+            "spilloverShot": {
+              "attackRevision": 76,
+              "completionRevision": 79,
+              "verifiedThroughRevision": 85,
+              "spilloverAttackDice": 1,
+              "spilloverHasSurge": false,
+              "mainAttackDice": 7,
+              "mainFixedSurge": 3,
+              "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-full-budget-siege-spillover-standard.public.json"
+            },
+            "stagedArmourShot": {
+              "declarationRevision": 108,
+              "hitRevision": 109,
+              "groundArmorRevision": 111,
+              "toughRevision": 113,
+              "batchRevisions": [114, 115, 116],
+              "attackDiceByBatch": [1, 1, 6],
+              "fixedSurgeByBatch": [[], [], [2]],
+              "savedHitDiceReused": true
+            }
+          },
+          "terminal": {
+            "revision": 168,
+            "round": 5,
+            "scores": { "player1": 3, "player2": 0 },
+            "stateHash": "05c015767991cdb8d202cdf0fb759a45d5e43566b6237e3b4608fd7f5b2ac2b9",
+            "shockCannonShots": 4,
+            "shockCannonBatches": 8,
+            "bothSeatsTerminalReplay": true,
+            "newSignedActionsOnColdReplay": 0,
+            "matchEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-full-budget-match-standard.public.json",
+            "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-full-budget-terminal-replay-standard.public.json"
+          }
+        },
+        "tacticsSkirmishCombat": {
+          "abilityScope": "scoped_native_abilities_v19",
+          "roomId": "product-wave4-pvp-257973f2-7c9f-437d-8a6a-7d721e720527",
+          "revision": 33,
+          "firebatAttackRevision": 16,
+          "proxyPylonRevision": 32,
+          "fireWallSetupRevision": 6,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-combat-skirmish.public.json",
+          "fireItUpAfterServiceRecovery": {
+            "resumedFromRevision": 86,
+            "fireItUpDeclarationRevision": 87,
+            "numericBatchRevision": 90,
+            "flamerBatchCompletionRevision": 93,
+            "verifiedThroughRevision": 97,
+            "groundArmourFireWallReactionRevision": 81,
+            "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-fire-it-up-skirmish.public.json"
+          },
+          "fullMatchAdmission": false
+        },
+        "tacticsSkirmishTerminal": {
+          "abilityScope": "scoped_native_abilities_v19",
+          "roomId": "product-wave4-pvp-257973f2-7c9f-437d-8a6a-7d721e720527",
+          "revision": 175,
+          "round": 5,
+          "scores": { "player1": 0, "player2": 0 },
+          "stateHash": "13300922d9730faf2c6925a4d5b8014313b1caa84020a304773d446a1fe67ea9",
+          "fireWallDamageRevisions": [49, 85, 115, 157],
+          "fireItUpCompletionRevision": 93,
+          "recoveredBothSeatsInOriginalService": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-match-skirmish.public.json",
+          "recoveredBothSeatsInIndependentService": true,
+          "coldReplayNewSignedActions": 0,
+          "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tactics-terminal-replay-skirmish.public.json",
+          "fullMatchAdmission": false
+        },
+        "fullBudgetStandardTerminal": {
+          "abilityScope": "scoped_native_abilities_v17",
+          "roomId": "product-wave4-pvp-af199289-9821-43d2-857c-444bad57f0bd",
+          "revision": 113,
+          "round": 5,
+          "budgetBySide": {
+            "player1": {
+              "mineralSpent": 2000,
+              "mineralUnspent": 0,
+              "vespeneSpent": 185
+            },
+            "player2": {
+              "mineralSpent": 2000,
+              "mineralUnspent": 0,
+              "vespeneSpent": 200
+            }
+          },
+          "scores": {
+            "player1": 0,
+            "player2": 2
+          },
+          "stateHash": "20758227d524013d8329acf00831551f3d82ffb8145151d4b67d0d2741d79c97",
+          "shockCannonCompletionRevision": 50,
+          "recoveredBothSeatsInOriginalService": true,
+          "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-match-standard.public.json",
+          "recoveredBothSeatsInIndependentService": true,
+          "coldReplayNewSignedActions": 0,
+          "coldReplayEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-tal-darim-full-budget-terminal-replay-standard.public.json",
+          "fullMatchAdmission": false
+        }
+      }
+    }
+  ],
+  "deliveryPolicy": {
+    "partialComponentsDoNotCompleteGoal": true,
+    "preserveSourceHolds": 15,
+    "estimatedTurretBaseMillimetres": 80,
+    "estimatedTurretGeometryIsOfficial": false,
+    "models": false,
+    "K3": false,
+    "AIGames": false,
+    "postgameReview": false,
+    "productionPublish": false
+  },
+  "next": [
+    "Archon 的 15 个能力定义按用户指示暂缓。"
+  ],
+  "updatedAt": "2026-11-30T11:53:06.358Z"
+}

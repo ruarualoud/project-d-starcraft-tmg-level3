@@ -1,0 +1,106 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_match_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/infested-turret-standard-6XTwQk",
+  "abilityScope": "scoped_native_abilities_v11",
+  "results": [
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-bbd36b37-dd25-4eb5-893c-49a2297233cd",
+      "checkpointRevision": 5,
+      "openingStateHash": "54cb6e64a9b9250c23af84ea5fcff2dd4a329967a074480dd9ac0253192b400b",
+      "revision": 96,
+      "stateHash": "a8c37dc66161fb9065145fb22ddfd3ada388153c9f12858fbfa43fa9c0e9cf69",
+      "round": 5,
+      "phase": "cleanup",
+      "scores": {
+        "player1": 2,
+        "player2": 0
+      },
+      "terminal": true,
+      "signedActions": 91,
+      "actualAttacks": [
+        {
+          "revision": 39,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "player1-unit-1",
+          "weaponName": "Shock Cannon",
+          "targetPieceId": "player2-unit-1",
+          "casualtyCount": 6
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 6,
+          "type": "spawn_round_ability_lock_bound",
+          "definitionId": "card:stukov_s_forces/hostile-incubation-any@1",
+          "pieceId": "special:1:infested_missile_turret:1"
+        },
+        {
+          "revision": 39,
+          "type": "reaction_ability_resolved",
+          "definitionId": "unit:infested_marine/detonation-any-phase@1",
+          "pieceId": "player2-unit-1"
+        }
+      ],
+      "firebatActions": [],
+      "siegeSettlements": {
+        "completed": [
+          {
+            "pieceId": "player1-unit-1",
+            "attackRevision": 36,
+            "primaryTargetUnitId": "player2-unit-1",
+            "primaryTargetModelId": "player2-unit-1-model-1",
+            "templateCenter": {
+              "xInches": 14.098,
+              "yInches": 33.662
+            },
+            "templateDeclarationHash": "f667c563730fe61cc06d4bc2192baf985cf0eb1bf9835b1631e240b667271429",
+            "batchOrderUnitIds": [
+              "player2-unit-1"
+            ],
+            "batches": [
+              {
+                "revision": 39,
+                "targetId": "player2-unit-1",
+                "mainTarget": true,
+                "coveredModels": 6,
+                "attackDice": 10,
+                "armourDice": 0,
+                "surgeResults": [
+                  6
+                ],
+                "bypassedArmourHits": 6,
+                "supplyLost": 2,
+                "casualtyModelIds": [
+                  "player2-unit-1-model-1",
+                  "player2-unit-1-model-2",
+                  "player2-unit-1-model-3",
+                  "player2-unit-1-model-4",
+                  "player2-unit-1-model-5",
+                  "player2-unit-1-model-6"
+                ],
+                "attackResolutionHash": "5d039a48e5a5b79e6d55fee5a1d2cf5c74e5aeb50a67c302a6237a1314ce2b12",
+                "defenderChoice": {
+                  "sideKey": "player2",
+                  "chanceReusedWithoutReroll": true
+                }
+              }
+            ],
+            "completedRevision": 39
+          }
+        ]
+      },
+      "fullMatchAdmission": false,
+      "finalRound": 5,
+      "winnerSideKey": "player1",
+      "terminalReason": "mission_scheduled_round_limit",
+      "recoveredBothSeats": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

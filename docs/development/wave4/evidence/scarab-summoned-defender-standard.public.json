@@ -1,0 +1,54 @@
+{
+  "schema": "starcraft_tmg_wave4_scarab_summoned_defender_v1",
+  "roomId": "product-wave4-pvp-f4b90cde-ae86-4960-b6e6-de89192967bc",
+  "directoryRef": "build/wave4-web/roachling-v22-standard-OKejEv",
+  "sourceAbility": "unit:solarite_scarab/proximity-detonation-assault-phase@1",
+  "triggerRevision": 85,
+  "settlementRevision": 89,
+  "signatureChain": [
+    {
+      "revision": 85,
+      "seat": "player2",
+      "preStateHash": "1fdc3ca16f060bc07bfc7f8d9b908397f86b4356e420df07b5301da438a6f1d9",
+      "postStateHash": "09adbc5a96fcd0dc1229a11100c8792c9dcd198e324feab41b4a6cd65bac4a8b"
+    },
+    {
+      "revision": 86,
+      "seat": "player1",
+      "preStateHash": "09adbc5a96fcd0dc1229a11100c8792c9dcd198e324feab41b4a6cd65bac4a8b",
+      "postStateHash": "63ddf285d77744bd0d14eeee639964369e68062856bd0c3a7ae6ff9f0f7e8f4e"
+    },
+    {
+      "revision": 87,
+      "seat": "player1",
+      "preStateHash": "63ddf285d77744bd0d14eeee639964369e68062856bd0c3a7ae6ff9f0f7e8f4e",
+      "postStateHash": "345df94b46625438a6a68a5a9989c19195e404fd2c95ba3f43d1737c3334cfb0"
+    },
+    {
+      "revision": 88,
+      "seat": "player1",
+      "preStateHash": "345df94b46625438a6a68a5a9989c19195e404fd2c95ba3f43d1737c3334cfb0",
+      "postStateHash": "560a231cafadc0ee9167e57757f05bb310b9000108301f857281f0b7d683844e"
+    },
+    {
+      "revision": 89,
+      "seat": "player2",
+      "preStateHash": "560a231cafadc0ee9167e57757f05bb310b9000108301f857281f0b7d683844e",
+      "postStateHash": "cd0e61c15ded06a57f90a57017607422482e5e834321022b01376aa56b05d5b1"
+    }
+  ],
+  "attackingPieceId": "summoned:3:solarite_scarab",
+  "defendingPieceId": "summoned:1:roachling",
+  "weapon": "Solarite Blast",
+  "casualtyModelIds": [
+    "summoned:1:roachling-model-1",
+    "summoned:1:roachling-model-2",
+    "summoned:1:roachling-model-3"
+  ],
+  "supplyLost": 0,
+  "savedAttackStagesReused": true,
+  "newlyRolledDice": 0,
+  "sourceRemovedAfterAttack": true,
+  "resumedSide": "player2",
+  "newGameAtoms": 0
+}

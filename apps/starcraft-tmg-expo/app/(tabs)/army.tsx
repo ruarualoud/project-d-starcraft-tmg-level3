@@ -1,6 +1,6 @@
 import {useLocalSearchParams, useRouter} from 'expo-router';
 import { Image as ExpoImage } from 'expo-image';
-import { starcraftTmgBattlefieldUnitMediaAssetsV1 } from '@/lib/level3/battlefield-media-assets-v1';
+import { mediaUri, starcraftTmgBattlefieldUnitMediaAssetsV1 } from '@/lib/level3/battlefield-media-assets-v1';
 import React, { useState, useMemo, useCallback } from 'react';
 import { MatchSetupCatalogue, type SetupCatalogue as SetupData } from '@/components/match-setup-catalogue';
 import { MatchPlanningClientContext, useMatchPlanningClient } from '@/lib/roster-planning/match-setup-context';
@@ -10,7 +10,7 @@ import { ScreenContainer } from '@/components/screen-container';
 import { SectionDisclosure } from '@/components/ui/command-primitives';
 import { useData } from '@/lib/data-context';
 import { useI18n } from '@/lib/i18n';
-import { computeArmyState, createRosterUnit, createEmptyArmy, repriceArmyCopy, armyToText, textToArmy } from '@/lib/army-calc';
+import { computeArmyState, createRosterUnit, createEmptyArmy, repriceArmyCopy, armyTextMatchesRelease, armyToText, textToArmy } from '@/lib/army-calc';
 import { RosterPlanningWorkspacePanel } from '@/components/roster-planning/roster-planning-workspace-panel';
 import type { Faction, ArmyList, UnitCard, TacticalCard, RosterUnit, UnitType, Upgrade, GameCard } from '@/lib/types';
 import { FACTION_COLORS, RESOURCE_META } from '@/lib/types';
@@ -180,9 +180,20 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
   const units = source?.units ?? legacyUnits, cards = source?.cards ?? legacyCards;
   const gameCards = source?.gameCards ?? legacyGameCards;
   const catalogueSource = source?.source ?? legacySource;
+  const pinnedSetup = setupData?.setup.releaseSelection && setupData.setup.sourceHash ? setupData.setup : undefined;
+  const textRelease = pinnedSetup?.releaseSelection && pinnedSetup.sourceHash ? {
+    releaseId:pinnedSetup.releaseSelection.releaseId,sourceHash:pinnedSetup.sourceHash,setupId:pinnedSetup.id,
+  } : undefined;
+  const applyPinnedSetup = (army:ArmyList):ArmyList => pinnedSetup ? {...army,
+    mineralsLimit:pinnedSetup.minerals,gasLimit:Math.floor(pinnedSetup.minerals*0.1),
+    missionId:pinnedSetup.mapBinding.missionRecordKey.split(':')[1],
+    deploymentId:pinnedSetup.mapBinding.deploymentRecordKey.split(':')[1],
+  } : army;
   const armyLists = storedArmies.filter(army => source ? army.officialDatasetHash === source.source.officialDatasetHash
+    && (!pinnedSetup || army.mineralsLimit === pinnedSetup.minerals)
     : !army.officialDatasetHash || army.officialDatasetHash === legacySource.officialDatasetHash);
-  const saveArmy = (army:ArmyList) => persistArmy(source ? {...army,officialDatasetHash:source.source.officialDatasetHash} : army);
+  const saveArmy = (army:ArmyList) => persistArmy(source
+    ? {...applyPinnedSetup(army),officialDatasetHash:source.source.officialDatasetHash} : army);
   const planningClient=useMatchPlanningClient();
   const [refreshText,setRefreshText]=useState('');
   const [refreshing,setRefreshing]=useState(false);
@@ -192,6 +203,7 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
   const [step, setStep] = useState<BuilderStep>('list');
   const [currentArmy, setCurrentArmy] = useState<ArmyList | null>(null);
   const [importText, setImportText] = useState('');
+  const [importFailure, setImportFailure] = useState('');
   // Track which tab to show in edit view (persists across addUnit navigation)
   const [editTab, setEditTab] = useState<'command' | 'roster'>('command');
   const validationArmy=useMemo(()=>currentArmy&&step==='edit'
@@ -287,7 +299,7 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
             <Text style={[s.newBtnText, { color: '#22d3ee' }]}>{uiText(lang, 'AI Planning', '智能规划')}</Text>
           </Pressable>
           <Pressable
-            onPress={() => { setImportText(''); setStep('import'); }}
+            onPress={() => { setImportText(''); setImportFailure(''); setStep('import'); }}
             style={({ pressed }) => [s.newBtn, { backgroundColor: '#22c55e20', borderColor: '#22c55e' }, pressed && { opacity: 0.7 }]}
           >
             <Text style={[s.newBtnText, { color: '#22c55e' }]}>{t('importArmy')}</Text>
@@ -374,7 +386,7 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
             style={s.importInput}
             multiline
             value={importText}
-            onChangeText={setImportText}
+            onChangeText={value => {setImportText(value);setImportFailure('');}}
             placeholder={t('importPlaceholder')}
             placeholderTextColor="#64748b"
           />
@@ -383,16 +395,25 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
               onPress={async () => {
                 const text = await Clipboard.getStringAsync();
                 setImportText(text);
+                setImportFailure('');
               }}
               style={({ pressed }) => [s.actionBtn, { backgroundColor: '#1e293b' }, pressed && { opacity: 0.7 }]}
             >
               <Text style={s.actionBtnText}>{t('pasteFromClipboard')}</Text>
             </Pressable>
             <Pressable
-              onPress={() => {
-                const army = textToArmy(importText, cards, units);
+              onPress={async () => {
+                if (!armyTextMatchesRelease(importText,textRelease)) {
+                  setImportFailure(uiText(lang,'This roster belongs to a different match release or setup.','这份军表的发布或配置与当前对战不符。'));
+                  return;
+                }
+                const army = textToArmy(importText, cards, units, source?.eligibleUnitIdsByFactionCard);
                 if (army) {
-                  saveArmy(army);
+                  if (pinnedSetup && army.mineralsLimit !== pinnedSetup.minerals) {
+                    setImportFailure(uiText(lang,'The roster points limit differs from this setup.','军表分值与当前对战配置不符。'));
+                    return;
+                  }
+                  await saveArmy(army);
                   setStep('list');
                   Alert.alert(t('importSuccess'), t('armyImported'));
                 } else {
@@ -404,6 +425,7 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
               <Text style={[s.actionBtnText, { color: '#22c55e' }]}>{t('importArmy')}</Text>
             </Pressable>
           </View>
+          {importFailure ? <Text accessibilityRole="alert" testID="army-import-release-error" style={s.emptyText}>{importFailure}</Text> : null}
         </View>
       </ScreenContainer>
     );
@@ -411,7 +433,9 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
 
   // --- Add Unit View ---
   if (step === 'addUnit' && currentArmy) {
-    return <AddUnitView army={currentArmy} units={units} allCards={cards} onAdd={(ru) => {
+    return <AddUnitView army={currentArmy} units={units} allCards={cards}
+      eligibleUnitIds={currentArmy.factionCardId ? source?.eligibleUnitIdsByFactionCard?.[currentArmy.factionCardId] : undefined}
+      onAdd={(ru) => {
       const updated = { ...currentArmy, roster: [...currentArmy.roster, ru], updatedAt: Date.now() };
       setCurrentArmy(updated);
       setEditTab('roster');
@@ -421,8 +445,10 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
 
   // --- Edit View ---
   if (step === 'edit' && currentArmy) {
+    const editedArmy=applyPinnedSetup(currentArmy);
     return <ArmyEditView
-      army={currentArmy}
+      army={editedArmy}
+      pinnedSetup={pinnedSetup}
       cards={cards}
       units={units}
       allCards={cards}
@@ -435,10 +461,10 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
       onSave={async (forceOverride?: boolean) => {
         if (!forceOverride) {
           // Compute legality issues
-          const st = computeArmyState(currentArmy, cards);
-          const gLimit = Math.floor(currentArmy.mineralsLimit * 0.1);
+          const st = computeArmyState(editedArmy, cards);
+          const gLimit = Math.floor(editedArmy.mineralsLimit * 0.1);
           const issues: string[] = [];
-          if (st.mineralsUsed > currentArmy.mineralsLimit) issues.push(`${t('mineralsOverDetail')}: ${st.mineralsUsed}/${currentArmy.mineralsLimit}`);
+          if (st.mineralsUsed > editedArmy.mineralsLimit) issues.push(`${t('mineralsOverDetail')}: ${st.mineralsUsed}/${editedArmy.mineralsLimit}`);
           if (st.gasUsed > gLimit) issues.push(`${t('gasOverDetail')}: ${st.gasUsed}/${gLimit}`);
           const hasSlotBudget = Boolean(currentArmy.factionCardId || currentArmy.tacticalCardIds.length);
           const slotTypes = ['Core', 'Elite', 'Support', 'Hero', 'Air'] as const;
@@ -456,7 +482,7 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
                 { text: t('saveAnyway'), style: 'destructive', onPress: () => {
                   // Re-call with force override
                   (async () => {
-                    await saveArmy({ ...currentArmy, updatedAt: Date.now() });
+                    await saveArmy({ ...editedArmy, updatedAt: Date.now() });
                     setStep('list');
                   })();
                 }},
@@ -465,7 +491,7 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
             return;
           }
         }
-        await saveArmy({ ...currentArmy, updatedAt: Date.now() });
+        await saveArmy({ ...editedArmy, updatedAt: Date.now() });
         setStep('list');
       }}
       onBack={() => setStep('list')}
@@ -474,7 +500,7 @@ function ArmyEditor({setupData}:{setupData?:SetupData}) {
         setStep('addUnit');
       }}
       onShare={async () => {
-        const text = armyToText(currentArmy, cards, units, gameCards);
+        const text = armyToText(editedArmy, cards, units, gameCards, textRelease);
         await Clipboard.setStringAsync(text);
         Alert.alert(t('copied'), t('armyCopied'));
       }}
@@ -524,13 +550,14 @@ function MineralsInput({ value, onChange }: { value: number; onChange: (v: numbe
 }
 
 // --- Army Edit View ---
-function ArmyEditView({ army, cards, units, allCards, gameCards, tab, onTabChange, onUpdate, onSave, onBack, onAddUnit, onShare, validationMessage, validationChecking }: {
+function ArmyEditView({ army, cards, units, allCards, gameCards, tab, pinnedSetup, onTabChange, onUpdate, onSave, onBack, onAddUnit, onShare, validationMessage, validationChecking }: {
   army: ArmyList;
   cards: TacticalCard[];
   units: UnitCard[];
   allCards: TacticalCard[];
   gameCards: GameCard[];
   tab: 'command' | 'roster';
+  pinnedSetup?: SetupData['setup'];
   onTabChange: (t: 'command' | 'roster') => void;
   onUpdate: (a: ArmyList) => void;
   onSave: () => void;
@@ -712,10 +739,12 @@ function ArmyEditView({ army, cards, units, allCards, gameCards, tab, onTabChang
           <Text style={s.topBtnText}>{uiText(lang,'Edit command cards','前往指挥选卡')}</Text>
         </Pressable>
       </View>}
-      <MineralsInput
+      {pinnedSetup ? <Text testID="army-pinned-setup" style={s.resourceSourceLine}>
+        {pinnedSetup.scale} · {pinnedSetup.minerals} · {pinnedSetup.mission} · {pinnedSetup.deployment} · {pinnedSetup.mapBinding.seedId}
+      </Text> : <MineralsInput
         value={army.mineralsLimit}
         onChange={(v) => onUpdate({ ...army, mineralsLimit: v })}
-      />
+      />}
 
       {/* Tabs */}
       <View style={s.tabBar}>
@@ -774,6 +803,11 @@ function ArmyEditView({ army, cards, units, allCards, gameCards, tab, onTabChang
                   >
                     <View style={{ flex: 1 }}>
                       <Text style={[s.cardName, selected && { color: fColor }]}>{fc.name}</Text>
+                      {fc.releaseMedia?.status === 'source_unavailable' && (
+                        <Text testID={`release-media-${fc.id}`} style={s.cardSub}>
+                          {uiText(lang, 'Official card image unavailable', '官方卡图未提供')}
+                        </Text>
+                      )}
                       <Text style={s.cardSub}>
                         {fc.resource != null ? `${cardResourceProvidedText(fc, resMeta.short, lang)} ` : ''}
                         {fc.slots ? Object.entries(fc.slots).filter(([,v]) => v > 0).map(([k,v]) => `${v}x${k}`).join(' ') : ''}
@@ -853,6 +887,11 @@ function ArmyEditView({ army, cards, units, allCards, gameCards, tab, onTabChang
                             {tc.cost} {t('gasUnit')} {tc.resource != null ? `\u00b7 ${cardResourceProvidedText(tc, resMeta.short, lang)}` : ''}
                             {tc.slots ? ' \u00b7 ' + Object.entries(tc.slots).filter(([,v]) => v > 0).map(([k,v]) => `${v}x${k}`).join(' ') : ''}
                           </Text>
+                          {tc.releaseMedia?.status === 'source_unavailable' && (
+                            <Text testID={`release-media-${tc.id}`} style={s.cardSub}>
+                              {uiText(lang, 'Official card image unavailable', '官方卡图未提供')}
+                            </Text>
+                          )}
                           {/* Boosts display for tactical card */}
                           {showCardDetails && tc.boosts && tc.boosts.length > 0 && (
                             <View style={s.boostsContainer}>
@@ -902,6 +941,7 @@ function ArmyEditView({ army, cards, units, allCards, gameCards, tab, onTabChang
             )}
             </SectionDisclosure>
 
+            {!pinnedSetup && <>
             {/* ── 3. Mission Card Selection ── */}
             <SectionDisclosure
               title={t('selectMission')}
@@ -1049,6 +1089,7 @@ function ArmyEditView({ army, cards, units, allCards, gameCards, tab, onTabChang
               )
             )}
             </SectionDisclosure>
+            </>}
           </View>
         ) : (
           <View style={{ padding: 12 }}>
@@ -1214,10 +1255,11 @@ function ResItem({ label, value, error }: { label: string; value: string; error?
 }
 
 // --- Add Unit View ---
-function AddUnitView({ army, units, allCards, onAdd, onBack }: {
+function AddUnitView({ army, units, allCards, eligibleUnitIds, onAdd, onBack }: {
   army: ArmyList;
   units: UnitCard[];
   allCards: TacticalCard[];
+  eligibleUnitIds?: string[];
   onAdd: (ru: RosterUnit) => void;
   onBack: () => void;
 }) {
@@ -1231,8 +1273,9 @@ function AddUnitView({ army, units, allCards, onAdd, onBack }: {
   const factionUnits = useMemo(() => {
     const q = search.toLowerCase();
     return units.filter(u => {
-      if (u.faction !== army.faction) return false;
       if (q && !u.name.toLowerCase().includes(q)) return false;
+      if (eligibleUnitIds) return eligibleUnitIds.includes(u.id);
+      if (u.faction !== army.faction) return false;
       if (u.keywords) {
         const unitKeywords = u.keywords.split(',').map(k => k.trim());
         if (factionTags.length > 0) {
@@ -1242,7 +1285,7 @@ function AddUnitView({ army, units, allCards, onAdd, onBack }: {
       }
       return true;
     });
-  }, [units, army.faction, search, factionTags]);
+  }, [units, army.faction, search, factionTags, eligibleUnitIds]);
 
   const fColor = FACTION_COLORS[army.faction];
   const resMeta = RESOURCE_META[army.faction];
@@ -1276,20 +1319,35 @@ function AddUnitView({ army, units, allCards, onAdd, onBack }: {
           if (!showSmall && !showLarge) return null;
           const abilityPreview = compactAbilityPreview(item.upgrades || [], lang);
           const media = starcraftTmgBattlefieldUnitMediaAssetsV1(item.id);
+          const photoUri = item.releaseMedia?.status === 'reviewed_product_photo'
+            ? mediaUri(item.releaseMedia.path) : null;
+          const photo = photoUri ? {uri: photoUri} : null;
+          const thumbnail = media?.identityPortrait || photo;
+          const expandedImage = media?.unitCard || photo;
+          const imageLabel = !media?.identityPortrait && photo
+            ? uiText(lang, 'View official product photo', '查看官方商品照')
+            : uiText(lang, 'View unit card', '查看单位卡');
 
           return (
             <View style={s.unitPickCard}>
               <View style={{flexDirection:'row', alignItems:'center', gap:10}}>
-                {media?.identityPortrait && <Pressable accessibilityRole="button"
-                  accessibilityLabel={uiText(lang, 'View unit card', '查看单位卡') + ' · ' + item.name}
+                {thumbnail && <Pressable accessibilityRole="button"
+                  accessibilityLabel={imageLabel + ' · ' + item.name}
                   onPress={() => setExpandedCard(expandedCard === item.id ? null : item.id)}>
-                  <ExpoImage source={media.identityPortrait} contentFit="cover" style={{width:44,height:44,borderRadius:5}} />
+                  <ExpoImage source={thumbnail} contentFit="cover" style={{width:44,height:44,borderRadius:5}} />
                 </Pressable>}
                 <Text style={[s.unitPickName, { color: fColor }]}>{item.name}</Text>
               </View>
-              {expandedCard === item.id && media?.unitCard &&
-                <ExpoImage source={media.unitCard} contentFit="contain" accessibilityLabel={item.name}
-                  style={{width:'100%', maxWidth:640, aspectRatio:914/600}} />}
+              {item.releaseMedia && (
+                <Text testID={`release-media-${item.id}`} style={s.unitPickSub}>
+                  {photo
+                    ? uiText(lang, 'Official product photo · card image unavailable', '官方商品照 · 卡图未提供')
+                    : uiText(lang, 'Official card image unavailable', '官方卡图未提供')}
+                </Text>
+              )}
+              {expandedCard === item.id && expandedImage &&
+                <ExpoImage source={expandedImage} contentFit="contain" accessibilityLabel={item.name}
+                  style={{width:'100%', maxWidth:media?.unitCard ? 640 : 480, aspectRatio:media?.unitCard ? 914/600 : 1}} />}
               <Text style={s.unitPickSub}>{item.unitType} · HP:{item.stats.hp || '?'} {item.keywords || ''}</Text>
               {!!abilityPreview && <Text style={s.unitAbilityPreview}>{abilityPreview}</Text>}
               <View style={s.unitPickActions}>

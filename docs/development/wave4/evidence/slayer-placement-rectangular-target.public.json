@@ -1,0 +1,40 @@
+{
+  "schema": "starcraft_tmg_wave4_slayer_placement_v7",
+  "status": "passed_scoped",
+  "results": [
+    {
+      "definitionId": "card:warp_prism/phase-any@1",
+      "roomId": "wave4-slayer-multi-warp-prism-rectangular-target",
+      "modelsPlaced": 2,
+      "signedActions": 1,
+      "stateHash": "959487625c8524a28af36af293fe423d1088cb739ee5ac498b624f2457655db2",
+      "directoryRef": "build/wave4-web/reaver/slayer-placement-7m1OWq/warp-prism-rectangular-target",
+      "readOnlyColdReplay": true,
+      "formationLowerBoundMilliInches": 4031,
+      "targetRecordKey": "army_units:hydralisk",
+      "targetModels": 2,
+      "targetBaseRotationDegrees": 90,
+      "impassableTerrainId": "formation-wall",
+      "unobstructedLowerBoundMilliInches": 1001,
+      "placedFollowerTargetGapMilliInches": 4032
+    },
+    {
+      "definitionId": "unit:slayer__stalker_/blink-movement-phase@1",
+      "roomId": "wave4-slayer-multi-blink-rectangular-target",
+      "modelsPlaced": 2,
+      "signedActions": 1,
+      "stateHash": "f846e584c8c320b7ee62aee37f8f16b6c280d62f0096d1403ba47c92eeaa28a2",
+      "directoryRef": "build/wave4-web/reaver/slayer-placement-7m1OWq/blink-rectangular-target",
+      "readOnlyColdReplay": true,
+      "formationLowerBoundMilliInches": 4031,
+      "targetRecordKey": "army_units:hydralisk",
+      "targetModels": 2,
+      "targetBaseRotationDegrees": 90,
+      "impassableTerrainId": "formation-wall",
+      "unobstructedLowerBoundMilliInches": 1001,
+      "placedFollowerTargetGapMilliInches": 4032
+    }
+  ],
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "starcraft_tmg_wave4_raven_contour_los_regression_v1",
+  "status": "verified_read_only_geometry",
+  "directoryRef": "build/wave4-web/stukov-combat-room-9u6XqJ/rooms/product-wave4-pvp-91816543-0df2-44ac-96e0-4c1c95830315",
+  "roomId": "product-wave4-pvp-91816543-0df2-44ac-96e0-4c1c95830315",
+  "revision": 10,
+  "stateHash": "56502a044ca4f9e0500f316328afe0cbcb8bfcf3f83739711eed0348cd98b4e2",
+  "geometryVersion": "2.4.0",
+  "contourProfilePreserved": true,
+  "bothQueryOrdersExact": true,
+  "oneShotAndOwnedBatchExact": true,
+  "measuredWitness": "3320e9459a07732b98eb4e8cab866ee1ff79413fb506d88f46490ffb3e39d27c",
+  "roundBaseWitness": "417bfcda909f50daa39d982f7bea240684807c53cb95a4efc0c985bf8ddd7494",
+  "missingGeometryRejected": true,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "newGameAtoms": 0,
+  "webResume": {
+    "serviceDirectoryRef": "build/wave4-web/stukov-raven-los-QvEra0",
+    "originalRoomVerified": true,
+    "revision": 11,
+    "actionType": "run",
+    "stateHash": "7f23beba241e5c05785869f0d2c01b451fefb216e9c31b2fbdc277e1c590baff"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_pylon_combo_native_v1",
+  "status": "passed_native_declared_positions",
+  "directoryRef": "build/wave4-web/tal-darim-variants/pylon-pvp-v17-xg4846",
+  "roomId": "wave4-pvp-pylon-native-v17",
+  "webRef": "docs/development/wave4/evidence/pvp-tal-darim-pylon-release-selection-web.public.json",
+  "abilityScope": "scoped_native_abilities_v17",
+  "incident": {
+    "roomId": "wave4-pvp-pylon-native-v16",
+    "directoryRef": "build/wave4-web/tal-darim-variants/pylon-pvp-v16-dcjjVw",
+    "revision": 26,
+    "stateHash": "f0b95516194cd6d3e0f66bdc2a2e9a82665e0f222622d8a48facf9c9e7a48279",
+    "legacyRuleCode": "MODEL_BASE_GEOMETRY_TARGET_UNIT_INVALID",
+    "pylonDeploymentRestored": true
+  },
+  "round": 2,
+  "signedActions": 34,
+  "stateHash": "34bcae7781f1208fe8638cf00f1f876e0b1b7c9a22e5374b60c9cd0e018bcdcf",
+  "structures": [
+    {
+      "revision": 3,
+      "event": {
+        "type": "spawn_round_ability_lock_bound",
+        "pieceId": "special:1:tal_darim_pylon:1",
+        "ruleAtomId": "rule-atom:wave4/spawn-round-ability-lock@1",
+        "sourceDefinitionId": "card:tal_darim/proxy-pylon-any@1",
+        "lockHash": "bbe7feb7b37ecace47799c98b6e1b9a7af55ec9fbacfd529ecd29f76560fbdf4",
+        "disabledThroughRound": 1,
+        "exceptAbilityName": "Structure",
+        "trainingTruth": false
+      }
+    },
+    {
+      "revision": 5,
+      "event": {
+        "type": "spawn_round_ability_lock_bound",
+        "pieceId": "special:1:infested_missile_turret:2",
+        "ruleAtomId": "rule-atom:wave4/spawn-round-ability-lock@1",
+        "sourceDefinitionId": "card:stukov_s_forces/hostile-incubation-any@1",
+        "lockHash": "b6e5ad423f5597494c0b1649834f850f48e47240c8220736d3a53a9048d719e6",
+        "disabledThroughRound": 1,
+        "exceptAbilityName": "Structure",
+        "trainingTruth": false
+      }
+    }
+  ],
+  "entry": {
+    "revision": 27,
+    "event": {
+      "type": "unit_deploy_resolved",
+      "sideKey": "player1",
+      "pieceId": "player1-unit-2",
+      "leadingModelId": "player1-unit-2-model-1",
+      "spatialPlanHash": "00d2439ae4c42cd684ebfdb86369ee2dbe58cf09f0aaff2073fb085de1fbfa70",
+      "entrySource": {
+        "definitionId": "unit:tal_darim_pylon/warp-conduit-any-phase@1",
+        "sourcePieceId": "special:1:tal_darim_pylon:1",
+        "sourceModelId": "special:1:tal_darim_pylon:1-model-1",
+        "sourceRouteHash": "9adb7a177285e688c1d9e432358085a8d372a7b0c9432972581e554944b0aa2e",
+        "sourceFootprintHash": "b4680764e601e927e17659240d3009755ca734deecb99cb68f67597825dcf05d",
+        "committedSupply": 2,
+        "remainingSupplyBefore": null,
+        "endsActivation": true
+      },
+      "distanceTravelledInches": 1.5,
+      "speedAllowanceInches": 4,
+      "modelPositionCount": 3,
+      "grassRemovedTerrainIds": [],
+      "removedForceFieldTokenIds": [],
+      "movementActivated": true,
+      "assaultActivated": false,
+      "rulesTruth": "official_selected_roster_spatial_transition",
+      "trainingTruth": false
+    }
+  },
+  "shot": {
+    "revision": 34,
+    "targetId": "player2-unit-2",
+    "weaponName": "Overcharged Pylon",
+    "attackDice": 3,
+    "totalDamage": 0
+  },
+  "completedRevision": 34,
+  "fireflyGroundRejection": {
+    "legal": false,
+    "ruleCode": "SELECTED_RANGED_TARGET_TAG_PROHIBITED",
+    "sourcePieceId": "special:1:infested_missile_turret:2",
+    "targetPieceId": "player1-unit-1",
+    "mutationAuthority": false,
+    "trainingTruth": false
+  },
+  "readOnlyColdReplay": true,
+  "fullMatchAdmission": false,
+  "sourceHeldDefinitions": 39,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

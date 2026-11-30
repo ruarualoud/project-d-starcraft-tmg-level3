@@ -1,0 +1,21 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_scanner_native_v1",
+  "status": "passed_scoped_native",
+  "directoryRef": "build/wave4-web/tactics-v19-scanner-X7xF8J",
+  "roomId": "wave4-v19-pvp-scanner-sweep",
+  "abilityScope": "scoped_native_abilities_v19",
+  "definitionId": "card:infested_command_center/scanner-sweep-any@1",
+  "declaredPriorHidden": true,
+  "revision": 3,
+  "stateHash": "b2ca8934fc2ff993788f15bb3a02dfda39a4edf24b71dfc12a5de9e0ad65a773",
+  "assetId": "asset:1:detection_indicator:1",
+  "bindingHash": "75f7e6de58b5dadedcdd2ce264d3e7c37176f93595eb79f36cbc2d20e14f749b",
+  "sourceCardExhausted": true,
+  "hiddenRemovedFrom": "zealot",
+  "readOnlyColdReplay": true,
+  "newGameAtoms": 0,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "trainingTruth": false,
+  "modelCalls": 0
+}

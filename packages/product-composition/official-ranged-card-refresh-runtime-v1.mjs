@@ -1,7 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
-import { compileOfficialCardBuildPaymentProfilesV2 }
+import { compileOfficialCardBuildPaymentProfilesV2, verifyOfficialCardBuildPaymentDataBundleV1 }
   from '../source-data/official-card-build-payment-data-bundle-v1.mjs';
+import { evaluateOfficialWithinWhollyWithinV1 }
+  from '../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
+import { allowsOfficialSpawnRoundSpecialAbilityV1 } from '../rule-atoms/official-spawn-round-ability-lock-v1.mjs';
 
 const runtimeId = 'starcraft-tmg-ranged-card-refresh-v1';
 const actionType = 'resolve_ranged_card_refresh';
@@ -9,6 +12,7 @@ const pendingKey = 'pendingOfficialRangedCardRefresh';
 const historyKey = 'officialRangedCardRefreshHistory';
 const atomId = 'rule-atom:source-ranged-outcome-optional-card-refresh-v1';
 const seal = (body, field) => ({ ...body, [field]: hash(body) });
+const onField = piece => piece?.isOnField === true && piece.isDestroyed !== true && piece.currentModels > 0;
 
 export function listOfficialNonUniqueExhaustedTacticalCardIdsV1(state, sideKey, profileForRecordKey,
   bindingError = 'RANGED_CARD_REFRESH_CARD_BINDING_INVALID') {
@@ -28,20 +32,27 @@ export function listOfficialExhaustedTacticalCardIdsV1(state, sideKey, profileFo
 }
 
 export function createOfficialRangedCardRefreshRuntimeV1({ context, bundle, state: initial, hasUnsettledAction }) {
-  const routes = bundle.routes.filter(route => route.effectKind === 'ranged_card_refresh');
+  const routes = bundle.routes.filter(route => ['ranged_card_refresh', 'supply_loss_card_refresh'].includes(route.effectKind));
   if (routes.length !== 1 || typeof hasUnsettledAction !== 'function') {
     throw Error('RANGED_CARD_REFRESH_SOURCE_OR_CONSUMERS_REQUIRED');
   }
   const route = routes[0];
+  const supplyLoss = route.effectKind === 'supply_loss_card_refresh';
+  const triggerKey = supplyLoss ? 'supplyLossTriggerHash' : 'attackResolutionHash';
   const compiled = compileOfficialCardBuildPaymentProfilesV2(context.dataset, null);
-  if (!isDeepStrictEqual(compiled.profiles, initial.officialCardBuildPaymentDataBundle?.cardProfiles)) {
+  const cards = initial.officialCardBuildPaymentDataBundle;
+  const selected = supplyLoss && cards?.catalogueSelection?.selectedRecordKeys;
+  if (supplyLoss) verifyOfficialCardBuildPaymentDataBundleV1(cards);
+  const approvedProfiles = selected ? compiled.profiles.filter(profile => selected.includes(profile.recordKey)) : compiled.profiles;
+  if (!isDeepStrictEqual(approvedProfiles, cards?.cardProfiles)) {
     throw Error('RANGED_CARD_REFRESH_CARD_SOURCE_MISMATCH');
   }
-  const profiles = new Map(compiled.profiles.map(profile => [profile.recordKey, profile]));
+  const profiles = new Map(approvedProfiles.map(profile => [profile.recordKey, profile]));
   const descriptor = seal({ runtimeId, runtimeVersion: '1.0.0', actions: [actionType], ruleAtomIds: [atomId],
     definitionId: route.definitionId, sourceFeatureHash: route.sourceFeatureHash,
     sourceBundleHash: bundle.bundleHash, cardProfileIndexHash: initial.officialCardBuildPaymentDataBundle.cardProfileIndexHash,
-    optionalControllerChoice: true, deduplicatedBy: 'attackResolutionHash', trainingTruth: false }, 'runtimeHash');
+    optionalControllerChoice: !supplyLoss, deduplicatedBy: supplyLoss ? 'entryHashAndSourcePiece' : 'attackResolutionHash',
+    trainingTruth: false }, 'runtimeHash');
 
   function pending(state) {
     const value = state[pendingKey];
@@ -50,7 +61,7 @@ export function createOfficialRangedCardRefreshRuntimeV1({ context, bundle, stat
     if (parentHash !== hash(body) || value.definitionId !== route.definitionId
       || value.sourceFeatureHash !== route.sourceFeatureHash || value.round !== Number(state.round)
       || value.phase !== state.phase || !Array.isArray(value.eligibleCardInstanceIds)
-      || state[historyKey]?.some(entry => entry.attackResolutionHash === value.attackResolutionHash)) {
+      || state[historyKey]?.some(entry => entry[triggerKey] === value[triggerKey])) {
       throw Error('RANGED_CARD_REFRESH_PARENT_INVALID');
     }
     return value;
@@ -58,10 +69,59 @@ export function createOfficialRangedCardRefreshRuntimeV1({ context, bundle, stat
   function eligibleCards(state, sideKey) {
     return listOfficialNonUniqueExhaustedTacticalCardIdsV1(state, sideKey, key => profiles.get(key));
   }
-  function observe(result) {
+
+  function advanceSupplyLoss(state, queue, resumeSideKey, events) {
+    for (let i = 0; i < queue.length; i++) {
+      const opportunity = queue[i];
+      const source = state.pieces.find(piece => piece.id === opportunity.pieceId);
+      if (!onField(source)) continue;
+      const eligibleCardInstanceIds = eligibleCards(state, source.sideKey);
+      if (eligibleCardInstanceIds.length === 0) continue;
+      const body = { ...opportunity, sideKey: source.sideKey, definitionId: route.definitionId,
+        sourceFeatureHash: route.sourceFeatureHash, round: Number(state.round), phase: state.phase,
+        resumeSideKey, eligibleCardInstanceIds, queued: queue.slice(i + 1), trainingTruth: false };
+      state[pendingKey] = seal(body, 'parentHash');
+      events.push({ type: 'supply_loss_card_refresh_offered', ...body });
+      return;
+    }
+    delete state[pendingKey];
+  }
+
+  function observeSupplyLoss(before, state, events) {
+    const entries = (state.supplyLossLedger?.entries || []).slice(before.supplyLossLedger?.entries.length || 0);
+    if (!entries.length) return state;
+    const sources = state.pieces.filter(piece => onField(piece) && piece.officialUnitRecordKey === route.recordKey
+      && allowsOfficialSpawnRoundSpecialAbilityV1(state, piece, route.abilityName));
+    const queue = [];
+    for (const entry of entries.filter(row => row.supplyDelta > 0)) {
+      const prior = before.pieces.find(piece => piece.id === entry.unitId);
+      const target = state.pieces.find(piece => piece.id === entry.unitId);
+      if (!onField(prior) || !target || Number(target.currentSupply) !== entry.currentSupplyAfter) continue;
+      const measured = onField(target) ? state : { ...state,
+        pieces: state.pieces.map(piece => piece.id === target.id ? prior : piece) };
+      for (const source of sources) {
+        if (!source.models.some(model => model.isOnField !== false && model.isDestroyed !== true
+          && evaluateOfficialWithinWhollyWithinV1({ state: measured, dataBundle: state.officialModelBaseGeometryDataBundle,
+            source: { kind: 'model', unitId: source.id, modelId: model.id }, targetUnitId: target.id,
+            rangeMilliInches: route.rangeMilliInches }).unitWithin)) continue;
+        queue.push({ pieceId: source.id, targetPieceId: target.id, supplyLossEntryHash: entry.entryHash,
+          supplyLossTriggerHash: hash({ pieceId: source.id, supplyLossEntryHash: entry.entryHash }) });
+      }
+    }
+    if (queue.length === 0) return state;
+    const next = structuredClone(state), parent = pending(next);
+    if (parent) {
+      const { parentHash, ...body } = parent;
+      next[pendingKey] = seal({ ...body, queued: [...body.queued, ...queue] }, 'parentHash');
+    } else advanceSupplyLoss(next, queue, next.activeSideKey, events);
+    return next;
+  }
+
+  function observe(result, before) {
     let next = result.state;
     const events = [...result.events];
-    for (const event of result.events) {
+    if (supplyLoss) next = observeSupplyLoss(before, next, events);
+    for (const event of supplyLoss ? [] : result.events) {
       if (event.type !== 'ranged_attack' || event.weaponName !== route.weaponName) continue;
       const actor = next.pieces.find(piece => piece.id === event.pieceId);
       if (actor?.officialUnitRecordKey !== route.recordKey || !actor.isOnField || actor.isDestroyed
@@ -92,7 +152,14 @@ export function createOfficialRangedCardRefreshRuntimeV1({ context, bundle, stat
         next[historyKey] = [...(next[historyKey] || []), { ...body, decision: 'no_eligible_card', cardInstanceId: null }];
       }
     }
-    const parent = pending(next);
+    let parent = pending(next);
+    if (supplyLoss && parent && !hasUnsettledAction(next)
+      && !eligibleCards(next, parent.sideKey).some(id => parent.eligibleCardInstanceIds.includes(id))) {
+      next = structuredClone(next);
+      next.activeSideKey = parent.resumeSideKey;
+      advanceSupplyLoss(next, parent.queued, parent.resumeSideKey, events);
+      parent = pending(next);
+    }
     if (parent && !hasUnsettledAction(next) && next.activeSideKey !== parent.sideKey) {
       next = structuredClone(next); next.activeSideKey = parent.sideKey;
     }
@@ -108,8 +175,8 @@ export function createOfficialRangedCardRefreshRuntimeV1({ context, bundle, stat
       parameterKind: 'official_ranged_card_refresh_v1', actionType, sideKey: parent.sideKey, phase: state.phase,
       pieceId: parent.pieceId, abilityName: route.abilityName, executorId: runtimeId, executorVersion: '1.0.0',
       ruleAtomIds: [atomId], parameterSchema: { type: 'object', required: ['cardInstanceId'],
-        cardInstanceId: { enum: [null, ...available] } },
-      constraints: { parentHash: parent.parentHash, stateHash: hash(state), nullMeansDecline: true,
+        cardInstanceId: { enum: supplyLoss ? available : [null, ...available] } },
+      constraints: { parentHash: parent.parentHash, stateHash: hash(state), nullMeansDecline: !supplyLoss,
         sourceDefinitionId: route.definitionId, sourceFeatureHash: route.sourceFeatureHash }, trainingTruth: false }, 'domainId');
     return { candidates: [], parameterDomains: [domain] };
   }
@@ -136,7 +203,11 @@ export function createOfficialRangedCardRefreshRuntimeV1({ context, bundle, stat
     const record = { ...parent, decision: cardInstanceId === null ? 'declined' : 'refreshed', cardInstanceId };
     next[historyKey] = [...(next[historyKey] || []), record];
     delete next[pendingKey]; next.activeSideKey = parent.resumeSideKey;
-    const events = [{ type: 'ranged_card_refresh_resolved', ...record }];
+    const events = [{ type: supplyLoss ? 'supply_loss_card_refresh_resolved' : 'ranged_card_refresh_resolved', ...record }];
+    if (supplyLoss) {
+      advanceSupplyLoss(next, parent.queued, parent.resumeSideKey, events);
+      if (next[pendingKey]) next.activeSideKey = next[pendingKey].sideKey;
+    }
     next.log = [...(next.log || []), { round: Number(next.round), phase: next.phase, action, events }];
     return { ok: true, state: next, action, events, trainingTruth: false };
   }

@@ -1,0 +1,43 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_release_selection_web_v1",
+  "status": "passed_engineering_release_selection",
+  "directoryRef": "build/wave4-web/slayer-elevated-v23-skirmish-selection-KPATiC",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v2",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "mapBinding": {
+    "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+    "deploymentRecordKey": "faction_cards:EyCV5SmTPXTrpqS6iy3e",
+    "seedId": "skirmish-d3-1"
+  },
+  "chosenAbilityScope": "scoped_native_abilities_v23",
+  "restartedDefaultScope": "scoped_native_abilities_v19",
+  "roomId": "product-wave4-pvp-a073364b-9147-43fb-ac56-0914f34dba99",
+  "stateHash": "1880d1953b7790951e877f3c3221d21b56787785f9bf0572fb9a3f6a1585999d",
+  "sameScopeAfterServerRestart": true,
+  "roomColdRecoveryBothSeats": true,
+  "rosterExportImportRoundTrip": true,
+  "mismatchedSetupImportRejected": true,
+  "legacyTextImportVerified": true,
+  "slayerDirectedActionsPolicy": "official_slayer_directed_actions_v7",
+  "highGroundFinalPlacementPolicy": "1.0.0",
+  "guestFirstBuilderOpenAfterDefaultChange": true,
+  "frozenBuilderRequiresSeat": true,
+  "skirmishBindings": {
+    "mineralSpentBySide": {
+      "player1": 500,
+      "player2": 500
+    },
+    "requiredDefinitionIds": [
+      "unit:slayer__stalker_/blink-movement-phase@1",
+      "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+      "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "unit:firebat/need-a-light-combat-phase@1",
+      "card:tal_darim/proxy-pylon-any@1"
+    ],
+    "unownedWarpPrismExcluded": true
+  },
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

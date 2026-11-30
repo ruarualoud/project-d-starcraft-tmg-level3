@@ -1,0 +1,125 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_media_web_v1",
+  "status": "passed_engineering_builder_media",
+  "directoryRef": "build/wave4-web/tactics-v19-media-pGzFRn",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "abilityScope": "scoped_native_abilities_v19",
+  "reviewedProductPhotos": 1,
+  "unavailableCardImages": 21,
+  "mediaBindings": [
+    {
+      "recordKey": "army_units:firebat",
+      "status": "reviewed_product_photo"
+    },
+    {
+      "recordKey": "army_units:infested_marine",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "army_units:infested_missile_turret",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "army_units:infested_trooper",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "army_units:phasing_scarab",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "army_units:reaver",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "army_units:scarab",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "army_units:slayer__stalker_",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "army_units:solarite_scarab",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "army_units:stukov",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "army_units:tal_darim_pylon",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "tactical_cards:barracks__reactor_",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "tactical_cards:healing_pathogen",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "tactical_cards:hive",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "tactical_cards:hungering_infestation",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "tactical_cards:infested_barracks",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "tactical_cards:infested_command_center",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "tactical_cards:robotics_support_bay",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "tactical_cards:stukov_s_forces",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "tactical_cards:tal_darim",
+      "status": "source_unavailable"
+    },
+    {
+      "recordKey": "tactical_cards:weighted_pustule",
+      "status": "source_unavailable"
+    }
+  ],
+  "views": [
+    {
+      "scale": "Skirmish",
+      "viewportWidth": 1280,
+      "unitId": "firebat",
+      "sourceLabelVisible": true,
+      "reviewedPhotoExpanded": true
+    },
+    {
+      "scale": "Standard",
+      "viewportWidth": 390,
+      "unitId": "infested_marine",
+      "sourceLabelVisible": true,
+      "reviewedPhotoExpanded": false,
+      "factionSourceLabelVisible": true,
+      "tacticalSourceLabelVisible": true
+    },
+    {
+      "scale": "Skirmish",
+      "viewportWidth": 390,
+      "unitId": "slayer__stalker_",
+      "sourceLabelVisible": true,
+      "reviewedPhotoExpanded": false,
+      "factionSourceLabelVisible": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

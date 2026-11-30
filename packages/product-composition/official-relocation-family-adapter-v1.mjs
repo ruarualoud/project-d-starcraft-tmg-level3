@@ -1,3 +1,10 @@
+import { assertOfficialSelectedRosterRunReadyV1 } from './official-selected-roster-spatial-action-runtime-v1.mjs';
+import { WRATH } from '../source-data/official-alarak-source-v1.mjs';
+import { alarakPaymentChoices, payAlarakDamage, highlordLostSupply } from './official-alarak-payment-v1.mjs';
+import { grantOfficialBloodshardBlinkV1, listOfficialBloodshardBlinkTargetsV1, prepareOfficialBloodshardBlinkV1,
+  hasOfficialSlayerDirectedActionsV1 }
+  from './official-slayer-bloodshard-v1.mjs';
+import { assertOfficialInfestationPlacementV1 } from '../rule-atoms/official-infestation-restrictions-v1.mjs';
 import { officialSpatialRuleErrorV1 } from '../rule-atoms/official-spatial-proposal-error-v1.mjs';
 import { quoteOfficialUnitAbilityModifiersV1, consumeOfficialUnitAbilityModifiersV1 } from './official-unit-ability-payment-modifiers-v1.mjs';
 import {projectOfficialDeploymentSupplyV1} from '../rule-atoms/official-deployment-supply-projection-v1.mjs';
@@ -11,6 +18,7 @@ import { resolveOfficialMatchLifecycleAbilityResourceCostV1 } from './official-m
 import { assertOfficialSelectedRosterSpecialAbilityWindowV1, openOfficialSelectedRosterSpecialAbilityWindowV1 }
   from './official-selected-roster-ability-runtime-v1.mjs';
 import { deriveOfficialEngagementGraphV2 } from '../rule-atoms/official-engagement-graph-v2.mjs';
+import { OFFICIAL_REAVER_SUMMON_IDS } from '../source-data/official-reaver-summon-source-v1.mjs';
 import {inspectOfficialRelocationPlacementIdsV1} from './official-relocation-parameter-contract-v1.mjs';
 import { hasOfficialAbilityReferencePolicyV13, isOfficialAbilityModelPresenceV13,
   officialAbilityReferenceConstraintsV13 } from '../rule-atoms/official-ability-reference-policy-v13.mjs';
@@ -45,6 +53,8 @@ export const OFFICIAL_RELOCATION_FAMILY_ADAPTER_ID =
   "official-relocation-family-adapter-v1";
 export const OFFICIAL_RELOCATION_FAMILY_ADAPTER_VERSION = "1.2.0";
 export const OFFICIAL_LEAPING_STRIKE_DEFINITION_ID = 'unit:kerrigan/leaping-strike-assault-phase@1';
+export const OFFICIAL_REAVER_SIEGE_TRIANGULATION_DEFINITION_ID = 'unit:reaver/siege-triangulation-assault-phase@1';
+export const OFFICIAL_REAVER_CHILD_CONTINUATION_ATOM = 'rule-atom:wave4/summoned-child-action-continuation@1';
 export const OFFICIAL_RELOCATION_FAMILY_BUNDLE_SCHEMA =
   "starcraft_tmg_official_relocation_family_source_bundle_v1";
 export const OFFICIAL_RELOCATION_FAMILY_PARAMETER_KIND =
@@ -202,6 +212,13 @@ function compileRoute(definition) {
     spec = { effectKind: "friendly_anchor_place", actionKind: "deploy_from_reserves",
       maxDistanceMilliInches: 10000, minimumEnemyGapMilliInchesExclusive: 8000,
       activationEnds: true, reserveExplicit: true };
+  } else if (definition.definitionId === OFFICIAL_REAVER_SIEGE_TRIANGULATION_DEFINITION_ID) {
+    spec = {effectKind:'extra_move',actionKind:'active_ability',maxDistanceMilliInches:5000,
+      minimumEnemyGapMilliInchesExclusive:1000,actionLimitConsumed:false,opensAfterActionWindow:false,
+      reserveExplicit:false,movesOwnScarab:true};
+  } else if (definition.definitionId===WRATH) {
+    spec = { effectKind: 'grant_run', actionKind: 'active_ability', reserveExplicit: false,
+      actionLimitConsumed: true, replacesStandardAction: true };
   } else if (name === "Leg Enhancements"
     && /performs a 2.+Move action.+does not count towards its action limit/iu.test(text)) {
     spec = { effectKind: "extra_move", actionKind: "active_ability",
@@ -213,6 +230,12 @@ function compileRoute(definition) {
       maxDistanceMilliInches: 2000, actionLimitConsumed: false,
       requiredActorTag: "biological", opensAfterActionWindow: true,
       reserveExplicit: false };
+  } else if(definition.definitionId==='card:infested_barracks/for-the-swarm-any@1'
+    &&definition.recordKey==='tactical_cards:infested_barracks'&&name==='For the Swarm!'
+    &&definition.sourceKind==='card_feature'&&definition.activationKind==='active'&&definition.phase==='movement'
+    &&text==='For the Swarm! <Active> <Movement Phase>: The active Biological Ground Unit performs a 2" Move action. This does not count towards its action limit.') {
+    spec={effectKind:'extra_move',actionKind:'active_ability',maxDistanceMilliInches:2000,actionLimitConsumed:false,
+      requiredActorTag:'biological',requiredActorGround:true,opensAfterActionWindow:false,reserveExplicit:false};
   } else if (definition.definitionId === 'unit:twilight_templar__high_templar_/warp-in-movement-phase@1'
     && definition.recordKey === 'army_units:twilight_templar__high_templar_'
     && name === 'Warp-In' && text === 'Resolve the PLACE (6) effect.') {
@@ -343,6 +366,19 @@ const legEnhancementsProfile = Object.freeze({
     "opensAfterActionWindow": true
 });
 const reviewedPlacements = Object.freeze({
+  [WRATH]: {recordKey:'army_units:alarak',abilityName:'Wrath of the Highlord',phase:'assault',
+    sourceText:`Target another Friendly Biological Unit Within 8". The targeted Unit suffers 2 Damage, and this Unit performs a 4" Run Action (when Empowered, perform a 6" Run Action).`,
+    activationKind:'active',activationText:'<Active>\n(0 Psionic Energy)',resourceType:'PE',resourceCost:0,
+    sourceFeatureHash:'09ee4f0fbd50b250dff3bc08d8bb34685813efdc9cf7507d42312d9b98e77346',effectKind:'grant_run',replacesStandardAction:true,actionLimitConsumed:true},
+  [OFFICIAL_REAVER_SIEGE_TRIANGULATION_DEFINITION_ID]: {
+    recordKey:'army_units:reaver',abilityName:'Siege Triangulation',phase:'assault',activationKind:'active',
+    activationText:'<Active>\n(1 Psionic Energy)',resourceType:'PE',resourceCost:1,
+    sourceText:'Move a Scarab, Solarite Scarab or Phasing Scarab created by this Unit up to 5".',
+    sourceFeatureHash:'e4e736ca21f65fb51588fc039394f2273e25eefcaa6c9fcc9ee06db66f7975ff',
+    effectKind:'extra_move',actionKind:'active_ability',maxDistanceMilliInches:5000,
+    minimumEnemyGapMilliInchesExclusive:1000,actionLimitConsumed:false,opensAfterActionWindow:false,
+    reserveExplicit:false,movesOwnScarab:true,
+  },
   'unit:point_defense_drone/gliding-any-phase@1': {
     recordKey: 'army_units:point_defense_drone', abilityName: 'Gliding', phase: 'any',
     sourceText: 'This model has DISPLACEMENT.', activationKind: 'passive', activationText: '<Passive>',
@@ -403,13 +439,19 @@ const reviewedPlacements = Object.freeze({
     activationKind: 'active', activationText: '', resourceType: null, resourceCost: 0, effectKind: 'non_entry_edge_deploy', actionKind: 'special_deploy', minimumEnemyGapMilliInchesExclusive: 10000,
     requiredActorTag: 'biological', oneFriendlyBiologicalDeployPerRound: true, opensAfterActionWindow: true, reserveExplicit: true,
   },
-  ...Object.fromEntries(['barracks','barracks__tech_lab_','barracks__proxy_'].map(key => [
+  ...Object.fromEntries(['barracks','barracks__tech_lab_','barracks__proxy_','barracks__reactor_'].map(key => [
     'card:'+key+'/go-go-go-any@1', {
     recordKey: 'tactical_cards:'+key, abilityName: "Go! Go! Go!", phase: 'movement', sourceKind: 'card_feature',
     sourceText: "Go! Go! Go! <Active> <Movement Phase>: The active Biological Unit performs a 2\" Move action. This does not count towards its action limit.",
     activationKind: 'active', activationText: '', resourceType: null, resourceCost: 0, effectKind: 'extra_move', actionKind: 'active_ability', maxDistanceMilliInches: 2000,
     requiredActorTag: 'biological', opensAfterActionWindow: false, actionLimitConsumed: false, reserveExplicit: false,
   }])),
+  'card:infested_barracks/for-the-swarm-any@1':{
+    recordKey:'tactical_cards:infested_barracks',abilityName:'For the Swarm!',phase:'movement',sourceKind:'card_feature',
+    sourceText:'For the Swarm! <Active> <Movement Phase>: The active Biological Ground Unit performs a 2" Move action. This does not count towards its action limit.',
+    activationKind:'active',activationText:'',resourceType:null,resourceCost:0,effectKind:'extra_move',actionKind:'active_ability',
+    maxDistanceMilliInches:2000,requiredActorTag:'biological',requiredActorGround:true,opensAfterActionWindow:false,actionLimitConsumed:false,reserveExplicit:false,
+  },
   'card:orbital_command/comsat-station-any@1': {
     recordKey: 'tactical_cards:orbital_command', abilityName: 'ComSat Station', phase: 'movement', sourceKind: 'card_feature',
     sourceText: "ComSat Station <Active> <Movement Phase>: Select one table edge that is not a player’s Entry Edge. Until the End of the Round, Enemy Units cannot Deploy from that edge.",
@@ -431,7 +473,7 @@ const reviewedPlacements = Object.freeze({
     },
   ])),
   ...Object.fromEntries(['corpser__roach_', 'roach', 'vile__roach_', 'swarmling__zergling_',
-    'hydralisk', 'raptor__zergling_', 'zergling'].map(unit => [
+    'hydralisk', 'raptor__zergling_', 'zergling', 'infested_marine', 'infested_trooper'].map(unit => [
     `unit:${unit}/burrow-ambush-movement-phase@1`, {
       recordKey: `army_units:${unit}`, abilityName: "Burrow Ambush", phase: "movement",
       sourceText: `When this Unit is nominated to deploy from the Reserves, it may resolve the PLACE (18) effect from the controlling player's Entry Edge. No model may be set Within 10" of any Enemy model. This Unit's Activation ends.`,
@@ -450,6 +492,14 @@ const reviewedPlacements = Object.freeze({
     sourceText: 'Resolve the PLACE (6) effect. Models set by this effect cannot be set up Within the Engagement Range of any Enemy Unit.',
     activationKind: 'active', activationText: '<Active>\n(1 Psionic Energy)',
     resourceType: 'PE', resourceCost: 1, effectKind: 'direct_place', maxDistanceMilliInches: 6000,
+  },
+  'unit:slayer__stalker_/blink-movement-phase@1': {
+    recordKey:'army_units:slayer__stalker_',abilityName:'Blink',phase:'movement',
+    sourceFeatureHash:'c69dcd5b5055384484ec017fce8246d61d72ed62faca4f2ee36c1e9032c3c40b',
+    sourceText:'Resolve the PLACE (6) effect. Models set by this effect cannot be set up Within the Engagement Range of any Enemy Unit.',
+    activationKind:'active',activationText:'<Active>\n(1 Psionic Energy)',
+    resourceType:'PE',resourceCost:1,effectKind:'direct_place',maxDistanceMilliInches:6000,
+    minimumEnemyGapMilliInchesExclusive:1000,
   },
   [OFFICIAL_LEAPING_STRIKE_DEFINITION_ID]: {
     recordKey: 'army_units:kerrigan', abilityName: 'Leaping Strike', phase: 'assault',
@@ -511,6 +561,7 @@ export function createOfficialRelocationFamilySourceBundleV2({ catalogue, defini
     const definition = catalogue.definitions.find(row => row.definitionId === id);
     if (!reviewed || !definition || definition.recordKey !== reviewed.recordKey
       || definition.definitionName !== reviewed.abilityName || definition.phase !== reviewed.phase
+      || (reviewed.sourceFeatureHash && definition.sourceFeatureHash !== reviewed.sourceFeatureHash)
       || definition.sourceText !== reviewed.sourceText || definition.sourceKind !== (reviewed.sourceKind ?? 'unit_feature')
       || definition.activationKind !== reviewed.activationKind || definition.activationText !== reviewed.activationText) {
       fail('RELOCATION_COMPONENT_SOURCE_UNSUPPORTED', id);
@@ -543,17 +594,19 @@ export function verifyOfficialRelocationFamilySourceBundleV1(bundle) {
         .map(kind => [kind, routes.filter(route => route.effectKind === kind).length])))
       || routes.some(route => { const reviewed = reviewedPlacements[route.definitionId];
         return !reviewed || route.recordKey !== reviewed.recordKey || route.abilityName !== reviewed.abilityName
+          || (reviewed.sourceFeatureHash && route.sourceFeatureHash !== reviewed.sourceFeatureHash)
           || route.phase !== reviewed.phase || route.sourceText !== reviewed.sourceText || route.resourceType !== reviewed.resourceType
           || route.activationKind !== reviewed.activationKind
           || route.resourceCost !== reviewed.resourceCost || route.effectKind !== reviewed.effectKind
           || ['activationEnds', 'reserveExplicit', 'resourceCostReduction', 'minimumResourceCost', 'actionLimitConsumed'].some(
             field => Object.hasOwn(reviewed, field) && reviewed[field] !== route[field])
           || route.useScope !== reviewed.useScope || route.oncePerGame !== reviewed.oncePerGame
+          || route.movesOwnScarab !== reviewed.movesOwnScarab
           || route.replacesStandardAction !== reviewed.replacesStandardAction
           || route.maxDistanceMilliInches !== reviewed.maxDistanceMilliInches
           || route.requiresUnengaged !== reviewed.requiresUnengaged
           || (reviewed.sourceKind === 'card_feature' && ['sourceKind', 'actionKind', 'requiredActorRecordKey',
-            'requiredActorTag', 'oneFriendlyBiologicalDeployPerRound', 'opensAfterActionWindow', 'actionLimitConsumed', 'reserveExplicit']
+            'requiredActorTag', 'requiredActorGround', 'oneFriendlyBiologicalDeployPerRound', 'opensAfterActionWindow', 'actionLimitConsumed', 'reserveExplicit']
             .some(field => route[field] !== reviewed[field]))
           || (reviewed.minimumEnemyGapMilliInchesExclusive !== undefined
             && route.minimumEnemyGapMilliInchesExclusive !== reviewed.minimumEnemyGapMilliInchesExclusive)
@@ -626,6 +679,7 @@ function actorMatches(route, piece) {
   if (!livePiece(piece)) return false;
   if (route.requiredActorTag && !(piece.combatTags || []).map(normalized)
     .includes(route.requiredActorTag)) return false;
+  if(route.requiredActorGround&&!(piece.combatTags||[]).map(normalized).includes('ground'))return false;
   if (route.requiredActorRecordKey
     && piece.officialUnitRecordKey !== route.requiredActorRecordKey) return false;
   return true;
@@ -725,6 +779,13 @@ function actionActors(state, route, instance) {
 }
 function routeAvailable(state, route, instance, actor) {
   cardReady(instance);
+  if (route.definitionId === WRATH) {
+    assertOfficialSelectedRosterRunReadyV1(state, actor);
+    if (!alarakPaymentChoices(state, actor).length) return false;
+  }
+  if (['direct_place', 'entry_edge_place', 'friendly_anchor_place'].includes(route.effectKind)) {
+    assertOfficialInfestationPlacementV1(state, actor.id, 'place');
+  }
   if (route.actionKind === "deploy_from_reserves"
     || route.actionKind === "special_deploy") {
     if (!deployTimingAvailable(state, route, instance.sideKey, actor)) return false;
@@ -742,6 +803,8 @@ function parameterSchema(state, route, actor) {
     type: "object", required: ["edgeSide"],
     edgeSide: { enum: nonEntrySides(state) },
   };
+  if (route.definitionId === WRATH) return { type: 'object', required: ['friendlyDamagePayment'],
+    friendlyDamagePayment: { enum: alarakPaymentChoices(state, actor).map(row => row.id) } };
   const modelIds = liveModels(actor).map((entry) => entry.id).sort();
   const required = ["leadingModelId", "placements"];
   const schema = { type: "object", required,
@@ -788,14 +851,24 @@ function currentPaymentChoices(state, route, actor) {
 function currentPaidRoute(bundle, route) {
   return bundle.schema === currentBundleSchema && Number(route.resourceCost) > 0;
 }
-function domainFor(bundle, state, route, instance, actor) {
+function domainFor(bundle, state, route, instance, actor, movingPiece = actor, committedPlan) {
   const profile = route.effectKind === "non_entry_edge_deploy"
     ? movementProfile(state, actor) : null;
   const maxDistanceMilliInches = route.effectKind === "non_entry_edge_deploy"
     ? milli(profile.currentDeploySpeedInches) : route.maxDistanceMilliInches || null;
-  const paid = currentPaidRoute(bundle, route);
-  const schema = parameterSchema(state, route, actor);
-  const coherencyRangeMilliInches = horizontalCoherency(state, actor, actor.isOnField !== true);
+  const paid = !committedPlan && currentPaidRoute(bundle, route);
+  const schema = parameterSchema(state, route, movingPiece);
+  if (committedPlan?.canonicalParameters.bloodshardTargetUnitId) {
+    schema.required.push('bloodshardTargetUnitId');
+    schema.bloodshardTargetUnitId = { enum: [committedPlan.canonicalParameters.bloodshardTargetUnitId] };
+  } else if (!committedPlan && route.effectKind === 'direct_place') {
+    const targets = listOfficialBloodshardBlinkTargetsV1(state, movingPiece);
+    if (targets.length) {
+      schema.optional = [...(schema.optional || []), 'bloodshardTargetUnitId'];
+      schema.bloodshardTargetUnitId = { enum: targets };
+    }
+  }
+  const coherencyRangeMilliInches = horizontalCoherency(state, movingPiece, movingPiece.isOnField !== true);
   if (paid) {
     schema.required.push('paymentCardInstanceIds');
     schema.paymentCardInstanceIds = { enum: currentPaymentChoices(state, route, actor) };
@@ -835,6 +908,8 @@ function domainFor(bundle, state, route, instance, actor) {
       fullBaseBoundaryRequired: true,
       completeFormationCoherencyRequired: true,
       sourceRouteHash: route.routeHash,
+      ...(committedPlan ? { placementCostCommitted: true } : {}),
+      ...(route.movesOwnScarab ? { movingChildPieceId: movingPiece.id, parentScopedChildMove:true } : {}),
       ...(paid ? { resourceCost: currentResourceCost(state, route, actor),
         coherencySource: state.officialCharacteristicStatusFamilySourceBundle
           ? 'characteristic_projection' : 'source_bound_standard_action_catalogue' } : {}),
@@ -844,6 +919,17 @@ function domainFor(bundle, state, route, instance, actor) {
     trainingTruth: false,
   };
   return seal(body, "domainId");
+}
+
+function moveSubjects(state, route, actor) {
+  if (!route.movesOwnScarab) return [actor];
+  const engaged = new Set(deriveOfficialEngagementGraphV2(state).engagedUnitIds);
+  const definitions = state.officialSummonDataBundle?.currentDeploymentDefinitions || [];
+  return state.pieces.filter(piece => activePiece(piece) && piece.isSummoned === true && piece.sideKey === actor.sideKey
+    && piece.summonParentPieceId === actor.id && !engaged.has(piece.id)
+    && OFFICIAL_REAVER_SUMMON_IDS.includes(piece.summonSourceDefinitionId)
+    && definitions.some(row=>row.sourceDefinitionId===piece.summonSourceDefinitionId
+      &&row.summonedUnitRecordKey===piece.officialUnitRecordKey&&row.parentScopedCapacity===1));
 }
 
 function enumerate(bundle, state, options = {}) {
@@ -875,12 +961,16 @@ function enumerate(bundle, state, options = {}) {
           if (!routeAvailable(state, route, instance, actor)) {
             fail("RELOCATION_ROUTE_UNAVAILABLE");
           }
-          const domain = domainFor(bundle, state, route, instance, actor);
-          if (Object.values(domain.parameterSchema).some((entry) => (
-            object(entry) && Array.isArray(entry.enum) && entry.enum.length === 0))) {
-            fail("RELOCATION_PARAMETER_CHOICE_EMPTY");
+          const subjects = moveSubjects(state,route,actor);
+          if (!subjects.length) fail('RELOCATION_SCARAB_CHILD_UNAVAILABLE');
+          for (const subject of subjects) {
+            const domain = domainFor(bundle,state,route,instance,actor,subject);
+            if (Object.values(domain.parameterSchema).some((entry) => (
+              object(entry) && Array.isArray(entry.enum) && entry.enum.length === 0))) {
+              fail("RELOCATION_PARAMETER_CHOICE_EMPTY");
+            }
+            parameterDomains.push(domain);
           }
-          parameterDomains.push(domain);
         } catch (error) {
           if (options.includeDisabled === true) candidates.push({
             actionType: "resolve_relocation_ability",
@@ -1449,16 +1539,17 @@ export function applyOfficialNonEntryEdgeDeployPlanV1(input = {}) {
   return freezeDeep(state);
 }
 
-function instantiate(bundle, state, domain, parameters = {}) {
-  const current = enumerate(bundle, state, { sideKey: domain?.sideKey,
+function instantiate(bundle, state, domain, parameters = {}, committedSet = false) {
+  const current = committedSet ? domain : enumerate(bundle, state, { sideKey: domain?.sideKey,
     includeDisabled: true }).parameterDomains.find((entry) => (
     entry.domainId === domain?.domainId));
   if (!current || !isDeepStrictEqual(current, domain)) {
     fail("RELOCATION_PARAMETER_DOMAIN_STALE");
   }
   const route = bundle.routes.find((entry) => entry.definitionId === domain.definitionId);
-  const actor = state.pieces.find((entry) => entry.id === domain.pieceId);
-  if (!route || !actor || !object(parameters)) fail("RELOCATION_ACTION_INPUT_INVALID");
+  const sourceActor = state.pieces.find((entry) => entry.id === domain.pieceId);
+  const actor = route?.movesOwnScarab ? state.pieces.find(piece=>piece.id===domain.constraints.movingChildPieceId) : sourceActor;
+  if (!route || !sourceActor || !actor || !object(parameters)) fail("RELOCATION_ACTION_INPUT_INVALID");
   let paymentCardInstanceIds;
   if (bundle.schema === currentBundleSchema) {
     const allowed = [...domain.parameterSchema.required, ...(domain.parameterSchema.optional || [])];
@@ -1466,7 +1557,7 @@ function instantiate(bundle, state, domain, parameters = {}) {
       fail('RELOCATION_SEMANTIC_PARAMETERS_REQUIRED');
     }
   }
-  if (currentPaidRoute(bundle, route)) {
+  if (!committedSet && currentPaidRoute(bundle, route)) {
     paymentCardInstanceIds = parameters.paymentCardInstanceIds;
     if (!Array.isArray(paymentCardInstanceIds) || new Set(paymentCardInstanceIds).size !== paymentCardInstanceIds.length) {
       fail('RELOCATION_PAYMENT_SELECTION_INVALID');
@@ -1478,7 +1569,13 @@ function instantiate(bundle, state, domain, parameters = {}) {
   }
   let canonicalParameters;
   let geometryPlan = null;
-  if (route.effectKind === "deployment_edge_lock") {
+  let bloodshardBlink;
+  if (route.definitionId === WRATH) {
+    if (!domain.parameterSchema.friendlyDamagePayment.enum.includes(parameters.friendlyDamagePayment)) {
+      fail('ALARAK_FRIENDLY_DAMAGE_PAYMENT_STALE');
+    }
+    canonicalParameters = { friendlyDamagePayment: parameters.friendlyDamagePayment };
+  } else if (route.effectKind === "deployment_edge_lock") {
     const edgeSide = String(parameters.edgeSide || "");
     if (!domain.parameterSchema.edgeSide.enum.includes(edgeSide)
       || Object.keys(parameters).some((key) => key !== "edgeSide")) {
@@ -1503,6 +1600,15 @@ function instantiate(bundle, state, domain, parameters = {}) {
       if (distance(start, leadingPlacement)
         > domain.constraints.maxDistanceMilliInches + TOLERANCE) {
         fail("RELOCATION_PLACE_DISTANCE_EXCEEDED");
+      }
+      if (parameters.bloodshardTargetUnitId !== undefined) {
+        const formation = hasOfficialSlayerDirectedActionsV1(state)
+          ? { placements, coherencyRangeMilliInches: domain.constraints.coherencyRangeMilliInches,
+            minimumEnemyGapMilliInches: domain.constraints.minimumEnemyGapMilliInchesExclusive
+              ? domain.constraints.minimumEnemyGapMilliInchesExclusive + TOLERANCE + 1 : 0 }
+          : undefined;
+        bloodshardBlink = prepareOfficialBloodshardBlinkV1(state, actor, leadingModel, leadingPlacement,
+          parameters.bloodshardTargetUnitId, formation);
       }
     } else if (route.effectKind === "entry_edge_place") {
       const segmentId = String(parameters.entrySegmentId || "");
@@ -1548,6 +1654,7 @@ function instantiate(bundle, state, domain, parameters = {}) {
     enemyGapCheck(projected.state, projected.actor,
       domain.constraints.minimumEnemyGapMilliInchesExclusive);
     canonicalParameters = { leadingModelId, placements,
+      ...(bloodshardBlink ? { bloodshardTargetUnitId: bloodshardBlink.targetUnitId } : {}),
       ...(paymentCardInstanceIds ? { paymentCardInstanceIds } : {}),
       ...(pathResult ? { path: pathResult.points,
         elevationTransitions: clone(parameters.elevationTransitions || []) } : {}),
@@ -1593,11 +1700,12 @@ function instantiate(bundle, state, domain, parameters = {}) {
     sourceKind: route.sourceKind,
     sideKey: domain.sideKey,
     phase: domain.phase,
-    pieceId: actor.id,
+    pieceId: sourceActor.id,
     abilityName: route.abilityName,
     effectKind: route.effectKind,
     canonicalParameters,
     geometryPlan,
+    ...(bloodshardBlink ? { bloodshardBlink } : {}),
     sourceRouteHash: route.routeHash,
     rulesTruth: "official_current_product_relocation_ability_plan",
     trainingTruth: false,
@@ -1606,7 +1714,7 @@ function instantiate(bundle, state, domain, parameters = {}) {
     actionType: "resolve_relocation_ability",
     sideKey: domain.sideKey,
     phase: domain.phase,
-    pieceId: actor.id,
+    pieceId: sourceActor.id,
     definitionId: route.definitionId,
     abilityName: route.abilityName,
     relocationPlan: plan,
@@ -1678,8 +1786,7 @@ function openAfterActionWindow(state, actor) {
 function alternateAfterEndedActivation(state, sideKey) {
   alternateOfficialPhaseActivationV1(state, sideKey, state.phase);
 }
-function apply(bundle, stateInput, request = {}) {
-  const action = request.action;
+function verifyAction(bundle, stateInput, action) {
   if (!object(action) || action.executorId !== OFFICIAL_RELOCATION_FAMILY_ADAPTER_ID
     || action.executorVersion !== OFFICIAL_RELOCATION_FAMILY_ADAPTER_VERSION
     || action.actionType !== "resolve_relocation_ability") {
@@ -1692,10 +1799,12 @@ function apply(bundle, stateInput, request = {}) {
   const expected = instantiate(bundle, stateInput, domain,
     action.relocationPlan.canonicalParameters);
   if (!isDeepStrictEqual(expected.action, action)) fail("RELOCATION_ACTION_STALE");
-  const state = clone(stateInput);
-  const route = bundle.routes.find((entry) => entry.definitionId === action.definitionId);
+  return bundle.routes.find((entry) => entry.definitionId === action.definitionId);
+}
+function commitPayment(bundle, state, action, route) {
   const actor = state.pieces.find((entry) => entry.id === action.pieceId);
   const events = [];
+  if (route.definitionId===WRATH) events.push(payAlarakDamage(state,actor,action.relocationPlan.canonicalParameters.friendlyDamagePayment,route.definitionId));
   if (currentPaidRoute(bundle, route)) {
     const ids = action.relocationPlan.canonicalParameters.paymentCardInstanceIds;
     const cost = currentResourceCost(state, route, actor, { planHash: action.relocationPlan.planHash, consume: true });
@@ -1718,7 +1827,27 @@ function apply(bundle, stateInput, request = {}) {
     events.push({ type: "ability_source_card_exhausted",
       cardInstanceId: card.cardInstanceId, trainingTruth: false });
   }
-  if (route.effectKind === "deployment_edge_lock") {
+  return events;
+}
+function recordActiveUse(state, action, route) {
+  if (route.activationKind !== "active") return;
+  state.activeAbilityUseHistory = state.activeAbilityUseHistory || [];
+  state.activeAbilityUseHistory.push({
+    useKey: `${state.round}:${route.abilityName}:${action.pieceId}`,
+    round: Number(state.round), phase: state.phase, sideKey: action.sideKey,
+    pieceId: action.pieceId, routeId: route.definitionId,
+    ...(route.useScope === 'source_card' ? { sourceInstanceId: action.relocationPlan.sourceInstanceId } : {}),
+    abilityName: route.abilityName, planHash: action.relocationPlan.planHash,
+    trainingTruth: false,
+  });
+}
+function settleRelocation(bundle, state, action, route, events, options, committedSet = false) {
+  const actor = state.pieces.find((entry) => entry.id === action.pieceId);
+  if (route.definitionId === WRATH) {
+    state.pendingOfficialHighlordRun = { pieceId: actor.id, round: state.round, phase: state.phase,
+      distanceInches: highlordLostSupply(state, actor) >= 6 ? 6 : 4, sourcePlanHash: action.relocationPlan.planHash };
+    events.push({ type: 'alarak_run_granted', ...state.pendingOfficialHighlordRun });
+  } else if (route.effectKind === "deployment_edge_lock") {
     state.board.deploymentEdgeLocks = state.board.deploymentEdgeLocks || [];
     const edgeSide = action.relocationPlan.canonicalParameters.edgeSide;
     state.board.deploymentEdgeLocks.push({
@@ -1734,7 +1863,12 @@ function apply(bundle, stateInput, request = {}) {
     events.push({ type: "enemy_deployment_edge_locked", edgeSide,
       expiresAt: "round_end", trainingTruth: false });
   } else {
-    placeActor(state, actor, action.relocationPlan);
+    const movedPiece = route.movesOwnScarab
+      ? state.pieces.find(piece=>piece.id===action.relocationPlan.geometryPlan.pieceId) : actor;
+    placeActor(state, movedPiece, action.relocationPlan);
+    if (action.relocationPlan.bloodshardBlink) {
+      events.push(grantOfficialBloodshardBlinkV1(state, movedPiece, action.relocationPlan.bloodshardBlink));
+    }
     const deploymentResolved = ["deploy_from_reserves", "special_deploy"]
       .includes(route.actionKind);
     if (deploymentResolved) {
@@ -1757,23 +1891,14 @@ function apply(bundle, stateInput, request = {}) {
     }
     events.push({ type: "relocation_ability_resolved",
       definitionId: route.definitionId, abilityName: route.abilityName,
-      effectKind: route.effectKind, pieceId: actor.id,
+      effectKind: route.effectKind, pieceId: movedPiece.id,
+      ...(route.movesOwnScarab ? {parentPieceId:actor.id,ruleAtomId:OFFICIAL_REAVER_CHILD_CONTINUATION_ATOM} : {}),
       leadingModelId: action.relocationPlan.geometryPlan.leadingModelId,
       geometryPlanHash: action.relocationPlan.geometryPlan.geometryPlanHash,
       deploymentResolved, actionLimitConsumed: route.actionLimitConsumed ?? null,
       trainingTruth: false });
   }
-  if (route.activationKind === "active") {
-    state.activeAbilityUseHistory = state.activeAbilityUseHistory || [];
-    state.activeAbilityUseHistory.push({
-      useKey: `${state.round}:${route.abilityName}:${actor.id}`,
-      round: Number(state.round), phase: state.phase, sideKey: action.sideKey,
-      pieceId: actor.id, routeId: route.definitionId,
-      ...(route.useScope === 'source_card' ? { sourceInstanceId: action.relocationPlan.sourceInstanceId } : {}),
-      abilityName: route.abilityName, planHash: action.relocationPlan.planHash,
-      trainingTruth: false,
-    });
-  }
+  if (!committedSet) recordActiveUse(state, action, route);
   if (bundle.schema === currentBundleSchema && route.activationKind === 'active') {
     openOfficialSelectedRosterSpecialAbilityWindowV1(state, action.sideKey, actor.id, state.phase);
   }
@@ -1795,10 +1920,44 @@ function apply(bundle, stateInput, request = {}) {
     schema: "starcraft_tmg_official_relocation_transition_v1",
     runtimeId: OFFICIAL_RELOCATION_FAMILY_ADAPTER_ID,
     runtimeVersion: OFFICIAL_RELOCATION_FAMILY_ADAPTER_VERSION,
-    postRevision: Number(request.options?.postRevision || 0),
+    postRevision: Number(options?.postRevision || 0),
     state: freezeDeep(state), action: clone(action), events,
     rulesTruth: "official_current_product_relocation_transition",
     trainingTruth: false });
+}
+function apply(bundle, stateInput, { action, options } = {}) {
+  const route = verifyAction(bundle, stateInput, action);
+  const state = clone(stateInput);
+  return settleRelocation(bundle, state, action, route, commitPayment(bundle, state, action, route), options);
+}
+
+function committedSetDomain(bundle, state, original) {
+  const plan = original.relocationPlan;
+  const route = bundle.routes.find(row => row.definitionId === original.definitionId);
+  const actor = state.pieces.find(row => row.id === original.pieceId);
+  if (!route || route.routeHash !== plan.sourceRouteHash || !PLACEMENT_EFFECTS.has(route.effectKind)
+    || route.movesOwnScarab || plan.geometryPlan?.pieceId !== original.pieceId || !livePiece(actor)
+    || state.activeSideKey !== original.sideKey || state.phase !== original.phase) {
+    fail("RELOCATION_COMMITTED_SET_INVALID");
+  }
+  const fromReserves = ["deploy_from_reserves", "special_deploy"].includes(route.actionKind);
+  if (fromReserves ? !deployTimingAvailable(state, route, original.sideKey, actor)
+    || !projectOfficialDeploymentSupplyV1(state, actor.sideKey, actor.id).poolRequirementSatisfied
+    : !activePiece(actor)) fail("RELOCATION_COMMITTED_SET_ACTOR_UNAVAILABLE");
+  if (route.requiresUnengaged && deriveOfficialEngagementGraphV2(state).engagedUnitIds.includes(actor.id)) {
+    fail("RELOCATION_COMMITTED_SET_ACTOR_UNAVAILABLE");
+  }
+  if (route.effectKind !== "non_entry_edge_deploy") assertOfficialInfestationPlacementV1(state, actor.id, 'place');
+  if (plan.canonicalParameters.bloodshardTargetUnitId !== undefined
+    && !listOfficialBloodshardBlinkTargetsV1(state, actor).includes(plan.canonicalParameters.bloodshardTargetUnitId)) {
+    fail("RELOCATION_COMMITTED_SET_TARGET_LOST");
+  }
+  return domainFor(bundle, state, route, { sourceInstanceId: plan.sourceInstanceId }, actor, actor, plan);
+}
+function prepareCommittedSet(bundle, state, original, parameters) {
+  const targetId = original.relocationPlan.canonicalParameters.bloodshardTargetUnitId;
+  if (parameters?.bloodshardTargetUnitId !== targetId) fail("RELOCATION_COMMITTED_SET_TARGET_CHANGED");
+  return instantiate(bundle, state, committedSetDomain(bundle, state, original), parameters, true);
 }
 
 function applicableRelocationModifierRoutes(bundle, piece) {
@@ -1920,6 +2079,22 @@ export function createOfficialRelocationFamilyAdapterV1(bundle) {
     legalSpace: (state, options = {}) => enumerate(bundle, state, options),
     preview: (state, request = {}) => preview(bundle, state, request),
     apply: (state, request = {}) => apply(bundle, state, request),
+    commitSet(stateInput, action) {
+      const route = verifyAction(bundle, stateInput, action);
+      if (!PLACEMENT_EFFECTS.has(route.effectKind) || route.movesOwnScarab
+        || action.relocationPlan.geometryPlan?.pieceId !== action.pieceId) fail("RELOCATION_COMMITTED_SET_INVALID");
+      const state = clone(stateInput);
+      const events = commitPayment(bundle, state, action, route);
+      recordActiveUse(state, action, route);
+      return { state, events };
+    },
+    committedSetDomain: (state, original) => committedSetDomain(bundle, state, original),
+    prepareCommittedSet: (state, original, parameters) => prepareCommittedSet(bundle, state, original, parameters),
+    settleCommittedSet(stateInput, original, parameters, options) {
+      const { action } = prepareCommittedSet(bundle, stateInput, original, parameters);
+      const route = bundle.routes.find(row => row.definitionId === action.definitionId);
+      return settleRelocation(bundle, clone(stateInput), action, route, [], options, true);
+    },
     query: (state, request = {}) => query(bundle, state, request),
     lifecycle: (state, request = {}) => lifecycle(state, request),
   });

@@ -1,0 +1,56 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_charge_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+  "results": [
+    {
+      "id": "control",
+      "roomId": "wave4-fire-wall-charge-control-fire-wall-charge-xGEpV4",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-charge-xGEpV4/control",
+      "boundaryRevision": 7,
+      "signedActions": 7,
+      "chargeRoll": 6,
+      "damage": 0,
+      "pathResumed": false,
+      "impactAvailable": true,
+      "impactSuppressed": false,
+      "chargerDestroyed": false,
+      "coldReplay": true,
+      "stateHash": "97c17cd0b706bf501917f7da8dc9eca13443c3517bec14e29d0345f587179c6f"
+    },
+    {
+      "id": "survivor",
+      "roomId": "wave4-fire-wall-charge-survivor-fire-wall-charge-xGEpV4",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-charge-xGEpV4/survivor",
+      "boundaryRevision": 9,
+      "signedActions": 11,
+      "chargeRoll": 2,
+      "damage": 2,
+      "pathResumed": true,
+      "impactAvailable": false,
+      "impactSuppressed": true,
+      "chargerDestroyed": false,
+      "coldReplay": true,
+      "stateHash": "32bceab92a16aa61d380ce428da8510a1c1bc3e514b06932e337b072178b86d6"
+    },
+    {
+      "id": "destroyed",
+      "roomId": "wave4-fire-wall-charge-destroyed-fire-wall-charge-xGEpV4",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-charge-xGEpV4/destroyed",
+      "boundaryRevision": 9,
+      "signedActions": 11,
+      "chargeRoll": 4,
+      "damage": 2,
+      "pathResumed": false,
+      "impactAvailable": false,
+      "impactSuppressed": false,
+      "chargerDestroyed": true,
+      "coldReplay": true,
+      "stateHash": "4340948276b6bc631434cf196d312ec197dcf81497af694a6f901bf48e840d45"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

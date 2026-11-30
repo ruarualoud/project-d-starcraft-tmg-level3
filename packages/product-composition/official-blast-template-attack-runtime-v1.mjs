@@ -1,3 +1,6 @@
+import { wave4RulesRecordKey } from '../source-data/wave4-player-source-rulings-v1.mjs';
+import {stageOfficialBeforeCasualtyContinuationV1} from './official-before-casualty-runtime-v1.mjs';
+import {hasOfficialTemplateBeforeCasualtyPolicyV1} from '../rule-atoms/official-before-casualty-batch-v1.mjs';
 import { hasOfficialRangedDeclarationPolicyV1, OFFICIAL_RANGED_DECLARATION_POLICY_V1 } from '../rule-atoms/official-ranged-declaration-keywords-v1.mjs';
 import { recordOfficialArmourRollV1 } from "../rule-atoms/official-armour-roll-ordinal-v1.mjs";
 import { hasOfficialIndomitableTemplateBatchPolicyV1, OFFICIAL_INDOMITABLE_RANGED_POLICY_V1 }
@@ -15,15 +18,15 @@ import { OFFICIAL_RANGED_ATTACK_V6_ACTION_ATOM_IDS } from '../rule-atoms/officia
 import { recordOfficialSupplyLossesV1 } from '../rule-atoms/official-supply-loss-ledger-v1.mjs';
 import { createOfficialModelBaseFootprintV1, evaluateOfficialPhysicalFootprintRelationV1 }
   from '../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
-import { evaluateOfficialElevatedLineOfSightV1 }
+import { createOfficialElevatedLineOfSightBatchV1 }
   from '../rule-atoms/official-elevation-effective-size-rules-kernel-v1.mjs';
 import { projectOfficialRangedTerrainForLosV1 } from './official-ranged-terrain-projection-v1.mjs';
 import { createOfficialReactionFamilyAdapterV1, consumeOfficialReactionFamilyResolutionV1,
   OFFICIAL_HYDRALISK_LUNGE_DEFINITION_ID, projectOfficialLungeRangedTargetDesignationV1 }
   from './official-reaction-family-adapter-v1.mjs';
-import { inspectOfficialSelectedRosterRangedTargetGeometryV1,
-  createOfficialSelectedRosterTemplateBatchContextV1, resolveOfficialSelectedRosterBatchChanceV1,
+import { createOfficialSelectedRosterTemplateBatchContextV1, resolveOfficialSelectedRosterBatchChanceV1,
   inspectOfficialSelectedRosterArmourChoiceV1, inspectOfficialSelectedRosterArmourDemandV1, inspectOfficialSelectedRosterEvadeDemandV1,
+  inspectOfficialSelectedRosterRangedTargetGeometryV1,
   projectOfficialSelectedRosterArmourReactionContextV1,
   createOfficialSelectedRosterCasualtyChoiceContextV1, createOfficialSelectedRosterCasualtyChoiceDomainV1,
   resolveOfficialCurrentProductCasualtyDomainV1, applyOfficialSelectedRosterResolvedDamageV1,
@@ -36,6 +39,7 @@ import { hasOfficialCoordinatedStrikeSourceV1, hasOfficialCoordinatedStrikeCurre
 
 const runtimeId = 'starcraft-tmg-blast-template-attack-v1';
 const attackType = 'blast_template_attack';
+const flamerAttackType = 'firebat_flamer_attack';
 const batchType = 'resolve_blast_template_batch';
 const casualtyType = 'choose_blast_template_casualties';
 const parentKey = 'pendingOfficialBlastTemplateAttack';
@@ -62,12 +66,14 @@ const unavailable = new Set(['SELECTED_RANGED_PHASE_UNAVAILABLE', 'SELECTED_RANG
   'BLAST_TEMPLATE_PRIMARY_NOT_VISIBLE_IN_RANGE']);
 
 export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState, coverageRuntime,
+  flamerCoverage, rangedRuntime,
   precisionChoiceSupported = false, pointDefenseChoiceSupported = false, armourChoiceSupported = false,
   armourReactionSupported = false }) {
   if (armourReactionSupported && (!precisionChoiceSupported || !armourChoiceSupported)) {
     fail('BLAST_TEMPLATE_ARMOUR_REACTION_CHOICES_REQUIRED');
   }
   const declarationKeywords = hasOfficialRangedDeclarationPolicyV1(initialState);
+  const beforeCasualty=hasOfficialTemplateBeforeCasualtyPolicyV1(initialState);
   const batchOrderChoice = hasOfficialTemplateBatchOrderPolicyV13(initialState);
   const adaptiveBatchOrder = allowsOfficialTemplateAdaptiveBatchOrderV13(initialState);
   const indomitableBatches = hasOfficialIndomitableTemplateBatchPolicyV1(initialState);
@@ -86,18 +92,21 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
     ...(modeBoundTargeting ? [OFFICIAL_MODE_BOUND_RANGED_TARGET_POLICY_V1.ruleAtomId] : [])])].sort());
   const capturesLungeTarget = initialState.officialReactionFamilySourceBundle?.routes.some(route =>
     route.definitionId === OFFICIAL_HYDRALISK_LUNGE_DEFINITION_ID && route.requiresRangedTargetSnapshot) === true;
-  const runtimeVersion = capturesLungeTarget ? '2.3.0' : survivingDeclaredModels ? '2.2.0' : preservesTargetDeclaration ? '2.1.0' : declarationKeywords ? '2.0.0' : currentCoordinatedStrike ? '1.9.0' : coordinatedStrike ? '1.8.0' : indomitableBatches || modeBoundTargeting ? '1.7.0' : armourReactionSupported ? '1.6.0' : adaptiveBatchOrder ? '1.5.0' : batchOrderChoice ? '1.4.0' : armourChoiceSupported ? '1.3.0' : pointDefenseChoiceSupported ? '1.2.0' : precisionChoiceSupported ? '1.1.0' : '1.0.0';
-  const asset = clone(initialState.officialBlastTemplateGeometryAsset);
-  const routes = initialState.pieces.filter(piece => piece.officialUnitRecordKey === asset.scope.recordKey)
+  const runtimeVersion = flamerCoverage ? '2.5.0' : beforeCasualty ? '2.4.0' : capturesLungeTarget ? '2.3.0' : survivingDeclaredModels ? '2.2.0' : preservesTargetDeclaration ? '2.1.0' : declarationKeywords ? '2.0.0' : currentCoordinatedStrike ? '1.9.0' : coordinatedStrike ? '1.8.0' : indomitableBatches || modeBoundTargeting ? '1.7.0' : armourReactionSupported ? '1.6.0' : adaptiveBatchOrder ? '1.5.0' : batchOrderChoice ? '1.4.0' : armourChoiceSupported ? '1.3.0' : pointDefenseChoiceSupported ? '1.2.0' : precisionChoiceSupported ? '1.1.0' : '1.0.0';
+  const asset = coverageRuntime ? clone(initialState.officialBlastTemplateGeometryAsset) : null;
+  if (!asset && !flamerCoverage || flamerCoverage && !rangedRuntime) fail('TEMPLATE_ATTACK_SOURCE_REQUIRED');
+  const routes = initialState.pieces.filter(piece => wave4RulesRecordKey(piece.officialUnitRecordKey) === asset?.scope.recordKey)
     .map(piece => ({ pieceId: piece.id, profileKey: piece.officialUnitRecordKey + '::assault::' + asset.scope.weaponName,
       weaponName: asset.scope.weaponName }));
   const reactionAdapter = initialState.officialReactionFamilySourceBundle
     ? createOfficialReactionFamilyAdapterV1(initialState.officialReactionFamilySourceBundle) : null;
-  const actions = [attackType, batchType, casualtyType,
+  const actions = [...(asset ? [attackType] : []), ...(flamerCoverage ? [flamerAttackType] : []), batchType, casualtyType,
     ...(reactionAdapter ? ['resolve_reaction_family_ability', 'pass_reaction_family_window'] : [])];
   const descriptor = freezeDeep(seal({ runtimeId, runtimeVersion, actions, ruleAtomIds: atomIds,
-    routes, coverageRuntimeHash: coverageRuntime.descriptor.runtimeHash,
+    routes, ...(asset ? { coverageRuntimeHash: coverageRuntime.descriptor.runtimeHash } : {}),
+    ...(flamerCoverage ? { flamerCoverageRuntimeHash: flamerCoverage.descriptor.runtimeHash } : {}),
     reactionSourceBundleHash: initialState.officialReactionFamilySourceBundle?.bundleHash || null,
+    ...(beforeCasualty?{beforeCasualtyPolicyHash:hash(initialState.officialBeforeCasualtyBatchPolicy)}:{}),
     ...(indomitableBatches ? { indomitableBatchPolicy: clone(initialState.officialIndomitableRangedPolicy) } : {}),
     ...(modeBoundTargeting ? { modeBoundTargetPolicy: clone(initialState.officialModeBoundRangedTargetPolicy) } : {}),
     ...(coordinatedStrike ? { coordinatedStrikePolicy: clone(OFFICIAL_COORDINATED_STRIKE_POLICY_V1) } : {}),
@@ -125,13 +134,16 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
     if (parent.schema !== 'starcraft_tmg_blast_template_attack_checkpoint_v1'
       || parent.parentHash !== hash(without(parent, 'parentHash'))
       || parent.round !== Number(state.round) || parent.phase !== state.phase
-      || parent.geometryAssetHash !== asset.assetHash
+      || parent.geometryAssetHash !== (parent.firebatSubstitution ? flamerCoverage?.descriptor.runtimeHash : asset?.assetHash)
       || !['next_batch', 'reaction', 'casualty'].includes(parent.stage)
       || !Array.isArray(parent.completed) || !Array.isArray(parent.batches)
       || !Number.isSafeInteger(parent.batchIndex) || parent.batchIndex < 0
       || parent.completed.length !== parent.batchIndex
       || !parent.batches[parent.batchIndex]
-      || adaptiveBatchOrder && parent.completed.some((batch, index) => batch.targetId !== parent.batches[index].unitId)) fail('BLAST_TEMPLATE_PARENT_INVALID');
+      || adaptiveBatchOrder && parent.completed.some((batch, index) => batch.targetId !== parent.batches[index].unitId)
+      || parent.firebatSubstitution && parent.completed.some((batch, index) => batch.batchId !== parent.batches[index].batchId)) {
+      fail('BLAST_TEMPLATE_PARENT_INVALID');
+    }
     const profile = getOfficialAttackProfileV3(state.officialAttackProfileCatalogue, parent.profileKey);
     if (profile.profileHash !== parent.sourceProfileHash) fail('BLAST_TEMPLATE_PARENT_SOURCE_STALE');
     return parent;
@@ -152,6 +164,15 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
   }
 
   function pendingBatchWork(state, parent, unitId) {
+    if (parent.firebatSubstitution) {
+      const done = parent.batches.slice(0, parent.batchIndex);
+      const remaining = parent.batches.slice(parent.batchIndex);
+      const index = remaining.findIndex(batch => batch.batchId === unitId);
+      if (index < 0) fail('FIREBAT_FLAMER_BATCH_UNAVAILABLE');
+      const [batch] = remaining.splice(index, 1);
+      const selected = { ...parent, batches: [...done, batch, ...remaining] };
+      return { ...workForBatch(state, selected, batchType, { parentHash: parent.parentHash, selectedBatchId: unitId }), parent: selected };
+    }
     if (!adaptiveBatchOrder) return { ...workForBatch(state, parent, batchType, { parentHash: parent.parentHash }), parent };
     const selected = selectedBatchParent(state, parent, unitId);
     return { ...workForBatch(state, selected, batchType, { parentHash: parent.parentHash, selectedBatchUnitId: unitId }), parent: selected };
@@ -161,18 +182,39 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
     const batch = parent.batches[parent.batchIndex];
     const piece = parent.attackerGeometrySnapshot;
     const target = state.pieces.find(row => row.id === batch.unitId);
-    const attacker = piece.models.find(row => row.id === parent.attackerModelId);
+    if (batch.firebatBatchKind === 'numeric') {
+      const remaining = new Set(liveModels(target).map(model => model.id));
+      const pairs = parent.declarationGeometry.pairs.filter(row => batch.attackerModelIds.includes(row.attackerModelId)
+        && remaining.has(row.targetModelId) && row.visible && row.withinMaximumRange);
+      const modelAttackRows = batch.attackerModelIds.flatMap(attackerModelId => {
+        const pair = pairs.filter(row => row.attackerModelId === attackerModelId)
+          .sort((a, b) => a.distanceInches - b.distanceInches)[0];
+        return pair ? [{ attackerModelId, targetModelId: pair.targetModelId, distanceInches: pair.distanceInches,
+          rangeBand: pair.rangeBand, targetVisible: true, indirectLineOfSightIgnored: false }] : [];
+      });
+      return { ...parent.declarationGeometry, pairs, modelAttackRows, firebatBatchKind: 'numeric',
+        eligibleAttackerModelIds: modelAttackRows.map(row => row.attackerModelId),
+        visibleTargetModelIds: [...new Set(pairs.map(row => row.targetModelId))].sort(),
+        distanceInches: Math.max(0, ...modelAttackRows.map(row => row.distanceInches)) };
+    }
+    const attacker = piece.models.find(row => row.id === (batch.attackerModelId || parent.attackerModelId));
     const measuringPiece = parent.spotterGeometrySnapshot || piece;
     const measuringModel = parent.declarationGeometry.coordinatedStrikeOrigin
       ? measuringPiece.models.find(row => row.id === parent.declarationGeometry.coordinatedStrikeOrigin.modelId) : attacker;
     const affected = liveModels(target).filter(model => batch.affectedModelIds.includes(model.id));
     const projected = projectOfficialRangedTerrainForLosV1(state).projected;
     projected.pieces = projected.pieces.map(row => row.id === measuringPiece.id ? measuringPiece : row);
-    const pairs = affected.map(model => {
-      const los = evaluateOfficialElevatedLineOfSightV1({ state: projected, attacker: measuringPiece,
-        attackerModelId: measuringModel.id, target, targetModelId: model.id, dataBundle: state.officialTerrainLosDataBundle });
+    const sight = createOfficialElevatedLineOfSightBatchV1({ state: projected, dataBundle: state.officialTerrainLosDataBundle });
+    const traces = sight.project(affected.map(model => ({
+      attacker: measuringPiece, attackerModelId: measuringModel.id, target, targetModelId: model.id,
+    })), ({ visible, highGroundEvadeEligible }) => ({ visible, highGroundEvadeEligible }));
+    const originFootprint = createOfficialModelBaseFootprintV1({
+      piece: measuringPiece, model: measuringModel, dataBundle: state.officialModelBaseGeometryDataBundle,
+    });
+    const pairs = affected.map((model, index) => {
+      const los = traces[index];
       const relation = evaluateOfficialPhysicalFootprintRelationV1({
-        left: createOfficialModelBaseFootprintV1({ piece: measuringPiece, model: measuringModel, dataBundle: state.officialModelBaseGeometryDataBundle }),
+        left: originFootprint,
         right: createOfficialModelBaseFootprintV1({ piece: target, model, dataBundle: state.officialModelBaseGeometryDataBundle }) });
       return { attackerModelId: attacker.id, targetModelId: model.id,
         distanceInches: relation.minimumSeparationMilliInches / 1000,
@@ -182,14 +224,17 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
     const batchOrigin = declarationKeywords && !batch.mainTarget ? pairs.slice().sort((a, b) => a.distanceInches - b.distanceInches)[0] : null;
     return { pairs, eligibleAttackerModelIds: [attacker.id], visibleTargetModelIds: affected.map(model => model.id),
       ...(parent.declarationGeometry.coordinatedStrikeOrigin ? { coordinatedStrikeOrigin: clone(parent.declarationGeometry.coordinatedStrikeOrigin) } : {}),
-      modelAttackRows: batchOrigin ? [{ attackerModelId: attacker.id, targetModelId: batchOrigin.targetModelId,
+      modelAttackRows: batch.firebatBatchKind ? [{ attackerModelId: attacker.id, targetModelId: affected[0]?.id,
+        distanceInches: batch.distanceInches, rangeBand: 'normal', targetVisible: true }]
+        : batchOrigin ? [{ attackerModelId: attacker.id, targetModelId: batchOrigin.targetModelId,
         distanceInches: batchOrigin.distanceInches, targetVisible: batchOrigin.visible,
         rangeBand: batchOrigin.distanceInches <= parent.declarationGeometry.normalRangeInches ? 'normal' : 'extended' }]
         : clone(parent.declarationGeometry.modelAttackRows),
-      distanceInches: parent.declarationGeometry.distanceInches,
+      distanceInches: batch.firebatBatchKind ? batch.distanceInches : parent.declarationGeometry.distanceInches,
       normalRangeInches: parent.declarationGeometry.normalRangeInches,
       maximumRangeInches: parent.declarationGeometry.maximumRangeInches,
-      templateBatch: survivingDeclaredModels && affected.length !== batch.affectedModelIds.length
+      ...(batch.firebatBatchKind ? { firebatBatchKind: batch.firebatBatchKind } : {}),
+      templateBatch: (survivingDeclaredModels || batch.firebatBatchKind) && affected.length !== batch.affectedModelIds.length
         ? { ...clone(batch), declaredAffectedModelIds: clone(batch.affectedModelIds),
           affectedModelIds: affected.map(model => model.id) } : clone(batch) };
   }
@@ -197,14 +242,18 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
   function workForBatch(state, parent, actionType, extra = {}) {
     const batch = parent.batches[parent.batchIndex];
     const target = state.pieces.find(row => row.id === batch.unitId);
-    if (!liveModels(target).some(model => batch.affectedModelIds.includes(model.id))) {
+    const batchLabel = batch.firebatBatchKind ? { abilityName: 'Fire it Up · '
+      + (batch.attackerModelId || 'Numeric dice') + ' → ' + (target.unitName || target.id) } : {};
+    const geometry = liveModels(target).some(model => batch.affectedModelIds.includes(model.id))
+      ? geometryForBatch(state, parent) : null;
+    if (!geometry?.visibleTargetModelIds.length) {
       return { action: { actionType, sideKey: parent.sideKey, phase: 'assault', pieceId: parent.pieceId,
         targetId: target.id, batchIndex: parent.batchIndex, skipReason: 'no_remaining_declared_affected_model',
-        executorId: runtimeId, executorVersion: runtimeVersion, ruleAtomIds: atomIds, ...extra }, context: null };
+        executorId: runtimeId, executorVersion: runtimeVersion, ruleAtomIds: atomIds, ...batchLabel, ...extra }, context: null };
     }
     const context = createOfficialSelectedRosterTemplateBatchContextV1({ state,
       pieceId: parent.pieceId, targetUnitId: batch.unitId, profileKey: parent.profileKey,
-      geometry: geometryForBatch(state, parent) });
+      geometry });
     if (context.profileForBatch.attackPoolRemoval.pointDefenseAvailableSourcePieceIds.length && !pointDefenseChoiceSupported) {
       fail('BLAST_TEMPLATE_POINT_DEFENSE_CHOICE_CONSUMER_REQUIRED');
     }
@@ -219,15 +268,17 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
       canonicalParameters: {}, chance: clone(context.mechanicalPlan.chance),
       reactionPolicy: clone(context.mechanicalPlan.reactionPolicy),
       eligibleAttackerModelIds: clone(context.geometry.eligibleAttackerModelIds),
-      visibleTargetModelIds: clone(context.geometry.visibleTargetModelIds), templateBatch: clone(context.geometry.templateBatch) };
+      visibleTargetModelIds: clone(context.geometry.visibleTargetModelIds),
+      ...(context.geometry.templateBatch ? { templateBatch: clone(context.geometry.templateBatch) } : {}) };
     const action = { actionType, sideKey: parent.sideKey, phase: 'assault', pieceId: parent.pieceId,
-      targetId: batch.unitId, weaponName: asset.scope.weaponName, batchIndex: parent.batchIndex,
+      targetId: batch.unitId, weaponName: parent.firebatSubstitution?.weaponName ?? asset.scope.weaponName,
+      batchIndex: parent.batchIndex,
       executorId: runtimeId, executorVersion: runtimeVersion, ruleAtomIds: atomIds,
-      rangedPlan: seal(rangedPlan, 'rangedPlanHash'), chance: clone(context.mechanicalPlan.chance), ...extra };
+      rangedPlan: seal(rangedPlan, 'rangedPlanHash'), chance: clone(context.mechanicalPlan.chance), ...batchLabel, ...extra };
     return { action, context };
   }
 
-  function declarationWork(state, pieceId, parameters) {
+  function declarationWork(state, pieceId, parameters, inspectCoverage = request => coverageRuntime.inspect(state, request)) {
     if (!parameters || Object.keys(parameters).some(key =>
       !['primaryTargetUnitId', 'primaryTargetModelId', 'templateCenter', ...(batchOrderChoice ? ['batchOrderUnitIds'] : []), ...(coordinatedStrike ? ['spotterModelId'] : [])].includes(key))) {
       fail('BLAST_TEMPLATE_DECLARATION_PARAMETERS_INVALID');
@@ -236,13 +287,10 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
       primaryTargetUnitId: parameters.primaryTargetUnitId, primaryTargetModelId: parameters.primaryTargetModelId,
       ...(parameters.templateCenter === undefined ? {} : { templateCenter: parameters.templateCenter }),
       ...(parameters.spotterModelId === undefined ? {} : { spotterModelId: parameters.spotterModelId }) };
-    const coverage = coverageRuntime.query(state, declaration);
+    const { coverage, source } = inspectCoverage(declaration);
     const batches = batchOrderChoice ? resolveOfficialTemplateBatchOrderV13({ state, batches: coverage.result.batches,
       batchOrderUnitIds: parameters.batchOrderUnitIds }) : coverage.result.batches;
-    const profileKey = asset.scope.recordKey + '::assault::' + asset.scope.weaponName;
-    const source = inspectOfficialSelectedRosterRangedTargetGeometryV1({ state, pieceId,
-      targetUnitId: parameters.primaryTargetUnitId, profileKey,
-      ...(parameters.spotterModelId === undefined ? {} : { spotterModelId: parameters.spotterModelId }) });
+    const profileKey = state.pieces.find(piece => piece.id === pieceId).officialUnitRecordKey + '::assault::' + asset.scope.weaponName;
     const parent = { schema: 'starcraft_tmg_blast_template_attack_checkpoint_v1',
       round: Number(state.round), phase: state.phase, sideKey: state.activeSideKey, pieceId, profileKey,
       sourceProfileHash: source.profile.profileHash, geometryAssetHash: asset.assetHash,
@@ -261,6 +309,48 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
     const work = workForBatch(state, parent, attackType, { canonicalParameters,
       templateDeclarationHash: hash({ declaration: canonicalParameters, coverage: coverage.result }) });
     return { ...work, parent, canonicalParameters };
+  }
+
+  function flamerDeclaration(state, pieceId, parameters) {
+    if (!flamerCoverage || !parameters || Object.keys(parameters).some(key => !['primaryTargetUnitId', 'shots'].includes(key))
+      || !Array.isArray(parameters.shots) || !parameters.shots.length || state.phase !== 'assault') {
+      fail('FIREBAT_FLAMER_DECLARATION_INVALID');
+    }
+    const coverage = flamerCoverage.query(state, {
+      queryKind: flamerCoverage.descriptor.queryKind, pieceId, ...parameters,
+    });
+    const { substitution, shots } = coverage.result;
+    const profileKey = 'army_units:firebat::assault::' + substitution.weaponName;
+    const { geometry } = inspectOfficialSelectedRosterRangedTargetGeometryV1({
+      state, pieceId, profileKey, targetUnitId: parameters.primaryTargetUnitId,
+    });
+    const numericPairs = geometry.pairs.filter(row => substitution.numericModelIds.includes(row.attackerModelId)
+      && row.visible && row.withinMaximumRange);
+    const batches = substitution.numericModelIds.length ? [{
+      batchId: 'numeric', firebatBatchKind: 'numeric', unitId: parameters.primaryTargetUnitId,
+      attackerModelIds: substitution.numericModelIds,
+      affectedModelIds: [...new Set(numericPairs.map(row => row.targetModelId))].sort(),
+    }] : [];
+    for (const shot of shots) {
+      for (const batch of shot.batches) {
+        const pair = geometry.pairs.find(row => row.attackerModelId === shot.attackerModelId && row.targetModelId === shot.targetModelId);
+        batches.push({ ...batch, firebatBatchKind: 'flamer', batchId: shot.attackerModelId + '::' + batch.unitId,
+          attackerModelId: shot.attackerModelId, distanceInches: pair.distanceInches });
+      }
+    }
+    const canonicalParameters = { primaryTargetUnitId: parameters.primaryTargetUnitId,
+      shots: shots.map(({ attackerModelId, targetModelId }) => ({ attackerModelId, targetModelId })) };
+    const action = { actionType: flamerAttackType, sideKey: state.activeSideKey, phase: state.phase,
+      pieceId, targetId: canonicalParameters.primaryTargetUnitId, weaponName: substitution.weaponName,
+      canonicalParameters, coverageReceiptHash: coverage.queryReceiptHash, batchIds: batches.map(batch => batch.batchId),
+      executorId: runtimeId, executorVersion: runtimeVersion, ruleAtomIds: atomIds };
+    const parent = { schema: 'starcraft_tmg_blast_template_attack_checkpoint_v1',
+      round: Number(state.round), phase: state.phase, sideKey: action.sideKey, pieceId, profileKey,
+      sourceProfileHash: coverage.sourceProfileHash, geometryAssetHash: flamerCoverage.descriptor.runtimeHash,
+      declarationGeometry: geometry, firebatSubstitution: substitution, declarationAction: clone(action),
+      attackerGeometrySnapshot: clone(state.pieces.find(row => row.id === pieceId)),
+      batches, batchIndex: 0, completed: [], stage: 'next_batch', trainingTruth: false };
+    return { canonicalParameters, action, parent };
   }
 
   function casualtyPending(state, parent) {
@@ -291,13 +381,35 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
         return result;
       }
       if (sideKey === parent.sideKey) {
-        const unitIds = adaptiveBatchOrder ? parent.batches.slice(parent.batchIndex).map(batch => batch.unitId) : [undefined];
+        const unitIds = parent.firebatSubstitution ? parent.batches.slice(parent.batchIndex).map(batch => batch.batchId)
+          : adaptiveBatchOrder ? parent.batches.slice(parent.batchIndex).map(batch => batch.unitId) : [undefined];
         for (const unitId of unitIds) result.candidates.push({
           ...pendingBatchWork(state, parent, unitId).action, isEnabled: true, disabledReason: null, score: 0 });
       }
       return result;
     }
     if (sideKey !== state.activeSideKey || state.phase !== 'assault') return result;
+    if (flamerCoverage) {
+      for (const domain of rangedRuntime.enumerate(state, options).parameterDomains.filter(row =>
+        row.actionType === 'ranged_attack' && row.profileKey === 'army_units:firebat::assault::Perdition Flamethrower')) {
+        const piece = state.pieces.find(row => row.id === domain.pieceId);
+        const attackerModelIds = [...new Set(domain.constraints.targetPlans.flatMap(row => row.eligibleAttackerModelIds))];
+        const targetModelIds = [...new Set(domain.constraints.targetPlans.flatMap(row => row.visibleTargetModelIds))];
+        result.parameterDomains.push(seal({ schemaVersion: 'starcraft_tmg_official_parameter_domain_v1',
+          parameterKind: 'official_firebat_flamer_declaration_v1', actionType: flamerAttackType,
+          sideKey, phase: 'assault', pieceId: piece.id, abilityName: 'Fire it Up', weaponName: domain.weaponName,
+          executorId: runtimeId, executorVersion: runtimeVersion, ruleAtomIds: atomIds,
+          parameterSchema: { type: 'object', required: ['primaryTargetUnitId', 'shots'],
+            primaryTargetUnitId: { enum: domain.parameterSchema.targetUnitId.enum, title: '主目标' },
+            shots: { type: 'array', title: '喷火模板', minItems: 1, maxItems: Number(piece.currentSupply) === 2 ? 2 : 1,
+              items: { type: 'object', required: ['attackerModelId', 'targetModelId'],
+                properties: { attackerModelId: { enum: attackerModelIds, title: '攻击模型' },
+                  targetModelId: { enum: targetModelIds, title: '瞄准模型' } } } } },
+          constraints: { nativeNumericDomainId: domain.domainId, coverageRuntimeHash: flamerCoverage.descriptor.runtimeHash },
+          confirmationClass: 'human_confirmed_action', trainingTruth: false }, 'domainId'));
+      }
+    }
+    let inspectCoverage;
     for (const route of routes.filter(route => state.pieces.some(piece =>
       piece.id === route.pieceId && piece.sideKey === sideKey && piece.isOnField && !piece.isDestroyed))) {
       const targets = [];
@@ -306,9 +418,10 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
         for (const model of liveModels(unit)) {
           for (const spotterModelId of [undefined, ...origins.map(origin => origin.modelId)]) {
             try {
+              inspectCoverage ??= coverageRuntime.createQueryBatch(state);
               const work = declarationWork(state, route.pieceId,
                 { primaryTargetUnitId: unit.id, primaryTargetModelId: model.id,
-                  ...(spotterModelId === undefined ? {} : { spotterModelId }) });
+                  ...(spotterModelId === undefined ? {} : { spotterModelId }) }, inspectCoverage);
               targets.push({ unitId: unit.id, modelId: model.id, targetPoint: work.parent.coverage.targetPoint,
                 ...(spotterModelId === undefined ? {} : { spotterModelId }),
                 ...(batchOrderChoice ? { defaultBatchOrderUnitIds: work.parent.batches.map(batch => batch.unitId),
@@ -347,6 +460,10 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
     const current = enumerate(state, { sideKey: domain.sideKey }).parameterDomains
       .find(row => row.domainId === domain.domainId);
     if (!current || !isDeepStrictEqual(current, domain)) fail('BLAST_TEMPLATE_DOMAIN_STALE');
+    if (domain.actionType === flamerAttackType) {
+      const { action, canonicalParameters } = flamerDeclaration(state, domain.pieceId, parameters);
+      return { action, canonicalParameters };
+    }
     const parent = pending(state);
     if (parent?.stage === 'reaction') {
       const preview = reactionAdapter.preview(state, { domain, parameters });
@@ -398,10 +515,10 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
     }
   }
 
-  function settle(stateInput, action, chance, parent, parameters, options, priorEvents = []) {
+  function settle(stateInput, action, chance, parent, parameters, options, priorEvents = [],resumedCasualty=null) {
     const domain = chance.casualtyDomain;
     const sole = domain.legalSelections.length === 1 ? domain.legalSelections[0].selectionHash : '';
-    if (!parameters && !sole) {
+    if (!resumedCasualty && !parameters && !sole) {
       const state = clone(stateInput);
       saveParent(state, { ...parent, stage: 'casualty', currentAction: clone(action), currentChance: clone(chance) });
       state.activeSideKey = state.pieces.find(row => row.id === action.targetId).sideKey;
@@ -409,15 +526,25 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
         targetId: action.targetId, ownerSideKey: state.activeSideKey,
         resolutionHash: chance.resolution.resolutionHash, chanceReveals: chance.resolution.reveals }], options);
     }
-    const casualty = resolveOfficialCurrentProductCasualtyDomainV1(domain,
+    const casualty = resumedCasualty || resolveOfficialCurrentProductCasualtyDomainV1(domain,
       parameters?.casualtySelectionHash || sole, parameters?.casualtyModelIds || null);
+    if(beforeCasualty&&!resumedCasualty){
+      const interrupted=stageOfficialBeforeCasualtyContinuationV1({state:stateInput,action,hostKind:'blast_template',
+        rows:[{targetPieceId:action.targetId,targetProfile:chance.context.targetProfile,casualty,attackResolutionHash:chance.resolution.resolutionHash}],
+        hostData:{chance,parent,priorEvents}});
+      if(interrupted)return interrupted;
+    }
     const state = clone(stateInput);
     const target = state.pieces.find(row => row.id === action.targetId);
     const beforeSupply = target.currentSupply;
     applyOfficialSelectedRosterResolvedDamageV1(state, target, chance.context.targetProfile, casualty);
+    const batch = parent.batches[parent.batchIndex];
     const event = { type: 'ranged_attack', sideKey: parent.sideKey, pieceId: parent.pieceId,
       targetId: target.id, weaponName: action.weaponName,
-      templateBatch: clone(survivingDeclaredModels ? chance.context.geometry.templateBatch : parent.batches[parent.batchIndex]),
+      ...(batch.firebatBatchKind ? {
+        firebatBatchKind: batch.firebatBatchKind, firebatBatchId: batch.batchId,
+        ...(chance.context.geometry.templateBatch ? { templateBatch: clone(chance.context.geometry.templateBatch) } : {}),
+      } : { templateBatch: clone(survivingDeclaredModels ? chance.context.geometry.templateBatch : batch) }),
       sourceProfileHash: parent.sourceProfileHash, attackResolutionHash: chance.resolution.resolutionHash,
       chanceReveals: chance.resolution.reveals, stages: chance.resolution.stages,
       casualtyModelIds: casualty.casualtyModelIds, postDamageMarker: casualty.postDamageMarker,
@@ -429,10 +556,11 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
     state.rangedActionHistory.push({ round: Number(state.round), phase: state.phase, pieceId: parent.pieceId,
       targetId: target.id, rangedPlanHash: action.rangedPlan.rangedPlanHash,
       resolutionHash: chance.resolution.resolutionHash, casualtyResolutionHash: casualty.resolutionHash,
-      templateBatch: true, trainingTruth: false });
+      templateBatch: batch.firebatBatchKind !== 'numeric', trainingTruth: false });
     const events = [...priorEvents, event, ...supply.supplyLossEvents];
     advance(state, parent, { targetId: target.id,
-      resolutionHash: chance.resolution.resolutionHash, casualtyResolutionHash: casualty.resolutionHash }, events);
+      resolutionHash: chance.resolution.resolutionHash, casualtyResolutionHash: casualty.resolutionHash,
+      ...(batch.batchId ? { batchId: batch.batchId } : {}) }, events);
     return transition(state, action, events, options);
   }
 
@@ -479,6 +607,16 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
       return resumeDamageReaction(reactionAdapter.apply(stateInput, { action }), options);
     }
     if (action.executorId !== runtimeId || action.executorVersion !== runtimeVersion) fail('BLAST_TEMPLATE_ACTION_INVALID');
+    if (!parent && action.actionType === flamerAttackType) {
+      const work = flamerDeclaration(stateInput, action.pieceId, action.canonicalParameters);
+      if (!isDeepStrictEqual(work.action, action)) fail('FIREBAT_FLAMER_DECLARATION_STALE');
+      const state = clone(stateInput);
+      saveParent(state, work.parent);
+      return transition(state, action, [{ type: 'firebat_flamer_declared', pieceId: action.pieceId,
+        targetId: action.targetId, coverageReceiptHash: action.coverageReceiptHash,
+        numericModelIds: work.parent.firebatSubstitution.numericModelIds,
+        flamerModelIds: work.parent.firebatSubstitution.templateModelIds, batchIds: action.batchIds }], options);
+    }
     if (parent?.stage === 'casualty') {
       const domain = enumerate(stateInput, { sideKey: action.sideKey }).parameterDomains[0];
       const current = domain && instantiate(stateInput, domain, action.canonicalParameters);
@@ -491,13 +629,14 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
       settled.state.log.at(-1).action = clone(action);
       return { ...settled, action };
     }
-    const work = parent ? pendingBatchWork(stateInput, parent, action.selectedBatchUnitId)
+    const work = parent ? pendingBatchWork(stateInput, parent, action.selectedBatchId ?? action.selectedBatchUnitId)
       : declarationWork(stateInput, action.pieceId, action.canonicalParameters);
     if (!isDeepStrictEqual(work.action, action)) fail('BLAST_TEMPLATE_ACTION_STALE');
     if (!work.context) {
       const state = clone(stateInput);
       const events = [{ type: 'blast_template_batch_skipped', targetId: action.targetId, reason: action.skipReason }];
-      advance(state, work.parent, { targetId: action.targetId, skipped: action.skipReason }, events);
+      advance(state, work.parent, { targetId: action.targetId, skipped: action.skipReason,
+        ...(work.parent.firebatSubstitution ? { batchId: action.selectedBatchId } : {}) }, events);
       return transition(state, action, events, options);
     }
     const chance = resolveOfficialSelectedRosterBatchChanceV1(stateInput, action, options, work.context);
@@ -534,7 +673,7 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
 
   function inspectContext(state, action) {
     const parent = pending(state);
-    const work = parent ? pendingBatchWork(state, parent, action.selectedBatchUnitId)
+    const work = parent ? pendingBatchWork(state, parent, action.selectedBatchId ?? action.selectedBatchUnitId)
       : declarationWork(state, action.pieceId, action.canonicalParameters);
     if (!isDeepStrictEqual(work.action, action)) fail('BLAST_TEMPLATE_ACTION_STALE');
     return work.context;
@@ -545,6 +684,10 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
     return resolveOfficialSelectedRosterBatchChanceV1(state, action, options, context);
   }
   return Object.freeze({ descriptor, enumerate, instantiate, apply, query, resolveChance, inspectContext,
+    ...(beforeCasualty?{resumeBeforeCasualty:({state,frame,casualties,options={}})=>{
+      if(frame.hostKind!=='blast_template'||casualties.length!==1)fail('BLAST_TEMPLATE_BEFORE_CASUALTY_HOST_INVALID');
+      return settle(state,frame.originalAction,frame.hostData.chance,frame.hostData.parent,null,options,frame.hostData.priorEvents,casualties[0]);
+    }}:{}),
     captureTargetReactionDeclaration(state, action) {
       if (!preservesTargetDeclaration || pending(state)) fail('BLAST_TEMPLATE_TARGET_DECLARATION_OWNER_REQUIRED');
       const work = declarationWork(state, action.pieceId, action.canonicalParameters);

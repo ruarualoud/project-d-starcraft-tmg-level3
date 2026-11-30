@@ -1,0 +1,65 @@
+{
+  "schema": "starcraft_tmg_wave4_tal_darim_variants_v1",
+  "status": "passed_scoped",
+  "roomId": "wave4-tal-darim-variants",
+  "directoryRef": "build/wave4-web/tal-darim-variants/native-GjX3Xp",
+  "candidateRecordCount": 109,
+  "definitionIds": [
+    "unit:slayer__stalker_/squadron-any-phase@1",
+    "unit:slayer__stalker_/blink-movement-phase@1",
+    "unit:tal_darim_pylon/structure-any-phase@1",
+    "card:tal_darim/proxy-pylon-any@1"
+  ],
+  "engineeringBaseReferences": [
+    {
+      "schema": "starcraft_tmg_engineering_reference_base_source_v1",
+      "recordKey": "army_units:slayer__stalker_",
+      "sourceRecordHash": "afbc9737b522dcd8135881f07e53cc75a51505518d63a34ecc121cf433dfdc0c",
+      "payloadHash": "53525dede0b50bccd300850b8da3ce0b9c269a4f3c666dface82f0f56582931c",
+      "referenceRecordKey": "army_units:stalker",
+      "referenceProfileHash": "a3b5266ede3a87a3c7a8a4870110aa44028307d06659002c145eebbc09e59502",
+      "referenceP2pHash": "4e8547b2df8d545df3d0ebb7d7821521a888dc0437d6f4dde21d82145337a212",
+      "referencePage": 6,
+      "shape": "round",
+      "diameterMillimetres": 80,
+      "decisionRef": "docs/development/wave4/tal-darim-variant-bases.zh-CN.md",
+      "officialPhysicalAuthority": false,
+      "usageScope": "conditional_engineering",
+      "productionRoomEligible": false,
+      "trainingTruth": false
+    },
+    {
+      "schema": "starcraft_tmg_engineering_reference_base_source_v1",
+      "recordKey": "army_units:tal_darim_pylon",
+      "sourceRecordHash": "b6efcaf311cb95622e4911f94db9d430d78eeaabdc7a83a07fbf5c9c1ee829cd",
+      "payloadHash": "8da76fba4f8a4dea15990e2dc4c06147c9f81ca0b99011e4c550e3aae08aa37b",
+      "referenceRecordKey": "army_units:pylon",
+      "referenceProfileHash": "21ce06d36cf9c84cfe034c4d5ce278b056b645af0c4bcc2225e1c5d61f39b2dd",
+      "referenceP2pHash": "4e8547b2df8d545df3d0ebb7d7821521a888dc0437d6f4dde21d82145337a212",
+      "referencePage": 4,
+      "shape": "round",
+      "diameterMillimetres": 80,
+      "decisionRef": "docs/development/wave4/tal-darim-variant-bases.zh-CN.md",
+      "officialPhysicalAuthority": false,
+      "usageScope": "conditional_engineering",
+      "productionRoomEligible": false,
+      "trainingTruth": false
+    }
+  ],
+  "rosterBudgetsVerified": [
+    500,
+    2000
+  ],
+  "pylonGeneratedOnly": true,
+  "pylonSetAndSpawnRoundSuppressionVerified": true,
+  "exactSlayerPlaceAndCoherencyVerified": true,
+  "fullNativeRounds": 1,
+  "signedActions": 21,
+  "stateHash": "72b7da36617226b670d9f41aa2ebd6391b6f160a37bc063cf2403f7bf2286702",
+  "readOnlyColdReplay": true,
+  "sourceHeldDefinitions": 39,
+  "newCompleteAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

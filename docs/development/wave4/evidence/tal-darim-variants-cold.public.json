@@ -1,0 +1,72 @@
+{
+  "schema": "starcraft_tmg_wave4_tal_darim_variants_cold_v1",
+  "status": "passed_read_only",
+  "results": [
+    {
+      "id": "tal-darim-variants",
+      "roomId": "wave4-tal-darim-variants",
+      "originalSignedActions": 21,
+      "stateHash": "72b7da36617226b670d9f41aa2ebd6391b6f160a37bc063cf2403f7bf2286702",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    },
+    {
+      "id": "proxy-pylon",
+      "roomId": "product-wave4-web-proxy-pylon",
+      "originalSignedActions": 1,
+      "stateHash": "3a25c4e4c10b4c8c8e34267596f4220baa56f87b3e022891bf167c2ffe891582",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": true,
+      "newActions": 0
+    },
+    {
+      "id": "slayer-blink",
+      "roomId": "product-wave4-web-slayer-blink",
+      "originalSignedActions": 1,
+      "stateHash": "b81a40c8d024acd3b9d92fb64c681537ae39aa36e112e53b79dab2220c1ec3eb",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": true,
+      "newActions": 0
+    },
+    {
+      "id": "legacy-reaver-large",
+      "roomId": "wave4-reaver-foundation",
+      "originalSignedActions": 19,
+      "stateHash": "7ac9943d9195da3553b61b70bac9b2db9bebd5ba12c425fa122e092623299b90",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    },
+    {
+      "id": "legacy-terran-impact",
+      "roomId": "wave4-terran-charge-use",
+      "originalSignedActions": 34,
+      "stateHash": "e3927525286e947501cc6f06530816b09cfee952365cc6e30f6f11263e897c36",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "humanConfirmed": false,
+      "newActions": 0
+    }
+  ],
+  "capacityBoundaries": [],
+  "generatedOnlyScarabProfiles": [
+    "army_units:phasing_scarab",
+    "army_units:scarab",
+    "army_units:solarite_scarab"
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "newActions": 0,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

@@ -1,0 +1,72 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_closeout_v1",
+  "status": "passed_existing_engineering_candidate",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v3",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "abilityScope": "scoped_native_abilities_v28",
+  "selectedRecords": 115,
+  "sourceHeldDefinitions": 39,
+  "excludedHeldRecords": [
+    "army_units:alarak",
+    "army_units:archon",
+    "army_units:infested_goliath",
+    "army_units:infested_siege_tank"
+  ],
+  "results": [
+    {
+      "scale": "Skirmish",
+      "budget": 500,
+      "roomId": "product-wave4-pvp-1280036c-f62f-425f-a736-2126e5e4336d",
+      "revision": 168,
+      "round": 5,
+      "scores": {
+        "player1": 1,
+        "player2": 2
+      },
+      "stateHash": "88331b9ca4578bd59949351a1401b865db08f7da4fbb4502c99c79dfe8868474",
+      "newSignedActions": 0,
+      "selectionRef": "docs/development/wave4/evidence/pvp-token-round-end-fire-wall-skirmish-release-selection-web.public.json",
+      "matchRef": "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-match-skirmish.public.json",
+      "coldRef": "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-terminal-replay-skirmish.public.json"
+    },
+    {
+      "scale": "Standard",
+      "budget": 2000,
+      "roomId": "product-wave4-pvp-9cfb5921-9c4e-4ec7-a6bc-e145d09b4eb3",
+      "revision": 248,
+      "round": 5,
+      "scores": {
+        "player1": 5,
+        "player2": 1
+      },
+      "stateHash": "20bc2b5f539b0305cc6e32f9a1ab5939c36141bb6f311f60959728e61a755d88",
+      "newSignedActions": 0,
+      "selectionRef": "docs/development/wave4/evidence/pvp-token-round-end-fire-wall-standard-release-selection-web.public.json",
+      "matchRef": "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-full-budget-match-standard.public.json",
+      "coldRef": "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-full-budget-terminal-replay-standard.public.json"
+    }
+  ],
+  "firebatTemplate": {
+    "dimensionsMillimetres": [
+      190,
+      60
+    ],
+    "engineeringOnly": true,
+    "coverageRef": "docs/development/wave4/evidence/firebat-flamer-coverage.public.json",
+    "fightRef": "docs/development/wave4/evidence/firebat-flamer-melee-web.public.json"
+  },
+  "media": {
+    "builderRef": "docs/development/wave4/evidence/pvp-builder-media-web-v28.public.json",
+    "battlefieldRef": "docs/development/wave4/evidence/pvp-battlefield-media-web-v28.public.json"
+  },
+  "siegeAuditRef": "docs/development/wave4/evidence/pvp-siege-template-v28-terminal-audit.public.json",
+  "completedNonHeldAtoms": 13,
+  "remainingFullAdmissionAtomIds": [
+    "rule-atom:wave4/per-model-flamer-substitution@1",
+    "rule-atom:wave4/before-casualty-batch-detonation@1",
+    "rule-atom:wave4/before-place-direction-and-target-buff@1"
+  ],
+  "fullMatchAdmission": false,
+  "productionReady": false,
+  "modelCalls": 0
+}

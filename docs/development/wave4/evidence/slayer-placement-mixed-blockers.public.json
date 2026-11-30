@@ -1,0 +1,52 @@
+{
+  "schema": "starcraft_tmg_wave4_slayer_placement_v7",
+  "status": "passed_scoped",
+  "results": [
+    {
+      "definitionId": "card:warp_prism/phase-any@1",
+      "roomId": "wave4-slayer-multi-warp-prism-mixed-blockers",
+      "modelsPlaced": 2,
+      "signedActions": 1,
+      "stateHash": "15b15e91646ff5fd92fc9466146cde3d24cf806c149bcde9706ade7e45da78bd",
+      "directoryRef": "build/wave4-web/reaver/slayer-placement-mjo3UY/warp-prism-mixed-blockers",
+      "readOnlyColdReplay": true,
+      "formationLowerBoundMilliInches": 5755,
+      "rectangularBlockerRecordKey": "army_units:hydralisk",
+      "rectangularBlockerModels": 2,
+      "rectangularBlockerRotationsDegrees": [
+        130,
+        135
+      ],
+      "impassableTerrainId": "formation-wall",
+      "mixedBlockerBounds": {
+        "withoutWall": 5043,
+        "withoutBaseAt130Degrees": 2327,
+        "withoutBaseAt135Degrees": 1751
+      }
+    },
+    {
+      "definitionId": "unit:slayer__stalker_/blink-movement-phase@1",
+      "roomId": "wave4-slayer-multi-blink-mixed-blockers",
+      "modelsPlaced": 2,
+      "signedActions": 1,
+      "stateHash": "5a98c65960df95376a80cbc1b6e263a10312e8de4cbe6da969c7f8dd1e2ae879",
+      "directoryRef": "build/wave4-web/reaver/slayer-placement-mjo3UY/blink-mixed-blockers",
+      "readOnlyColdReplay": true,
+      "formationLowerBoundMilliInches": 5755,
+      "rectangularBlockerRecordKey": "army_units:hydralisk",
+      "rectangularBlockerModels": 2,
+      "rectangularBlockerRotationsDegrees": [
+        130,
+        135
+      ],
+      "impassableTerrainId": "formation-wall",
+      "mixedBlockerBounds": {
+        "withoutWall": 5043,
+        "withoutBaseAt130Degrees": 2327,
+        "withoutBaseAt135Degrees": 1751
+      }
+    }
+  ],
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

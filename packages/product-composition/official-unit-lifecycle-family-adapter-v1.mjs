@@ -1,3 +1,7 @@
+import { assertOfficialInfestationPlacementV1 } from '../rule-atoms/official-infestation-restrictions-v1.mjs';
+import { OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID, OFFICIAL_PROXY_PYLON_DEFINITION_ID, createOfficialSpawnRoundAbilityLockPolicyV1,
+  bindOfficialSpawnRoundAbilityLockV1, allowsOfficialSpawnRoundSpecialAbilityV1 }
+  from '../rule-atoms/official-spawn-round-ability-lock-v1.mjs';
 import { quoteOfficialUnitAbilityModifiersV1, consumeOfficialUnitAbilityModifiersV1 } from './official-unit-ability-payment-modifiers-v1.mjs';
 import { canOfficialUnitBeAbilityTargetV1 } from '../rule-atoms/official-decoy-rules-v1.mjs';
 import { projectOfficialUnitRestrictionsV1 } from '../rule-atoms/official-unit-restrictions-v1.mjs';
@@ -21,7 +25,7 @@ import {
 import { deriveOfficialEngagementGraphV2, deriveOfficialModelSurfacePlacementV2 } from
   "../rule-atoms/official-engagement-graph-v2.mjs";
 import { resolveOfficialCurrentSupplyValueV1 } from "../rule-atoms/official-unit-card-supply-rules-kernel-v1.mjs";
-import { alternateOfficialPhaseActivationV1 } from "../rule-atoms/official-phase-activation-availability-v1.mjs";
+import { alternateOfficialPhaseActivationV1, listOfficialPhaseActivationUnitIdsV1 } from "../rule-atoms/official-phase-activation-availability-v1.mjs";
 import { projectOfficialMorphPrerequisitesV2, resolveOfficialMorphUnitV2, resolveOfficialRespawnModelsV1 } from
   "../rule-atoms/official-respawn-morph-rules-kernel-v1.mjs";
 import { verifyOfficialAbilityEffectIrCatalogueV1 } from
@@ -43,8 +47,13 @@ import {
 } from "../source-data/official-summon-data-bundle-v1.mjs";
 import { getOfficialGeneratedUnitProfileV2 } from '../source-data/official-generated-unit-data-bundle-v2.mjs';
 import { getOfficialUnitCardSupplyProfileV1 } from '../source-data/official-unit-card-supply-data-bundle-v1.mjs';
-import { assertOfficialReserveArrivalOutsideOpponentZoneV1, resolveOfficialSummonSupplyV1, resolveOfficialSummonDeploymentV1 }
+import { assertOfficialReserveArrivalOutsideOpponentZoneV1, assertOfficialParentScopedSummonCapacityV1,
+  resolveOfficialSummonSupplyV1, resolveOfficialSummonDeploymentV1 }
   from '../rule-atoms/official-summon-rules-kernel-v1.mjs';
+import {OFFICIAL_REAVER_SUMMON_IDS,OFFICIAL_REAVER_SUMMON_SCOPE,OFFICIAL_REAVER_SCARAB_DEFINITION_ID,
+  OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID,OFFICIAL_REAVER_ROUND_OVERRIDE_ATOM,
+  readOfficialReaverSummonSpecV1,isOfficialReaverMicrofactorySourceV1}
+  from '../source-data/official-reaver-summon-source-v1.mjs';
 import { projectOfficialDeploymentSupplyV1 } from '../rule-atoms/official-deployment-supply-projection-v1.mjs';
 import { OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID, OFFICIAL_ROACHLING_INFESTATION_DESCRIPTION }
   from '../source-data/official-summon-data-bundle-v1.mjs';
@@ -55,13 +64,13 @@ import {
   resolveOfficialCurrentProductSideCapabilityV1,
 } from "./official-current-product-state-facts-v1.mjs";
 import {
-  projectOfficialCharacteristicStatusFamilyModifiersV1,
+  projectOfficialCharacteristicStatusFamilyModifiersV1, projectOfficialHorizontalCoherencyV1,
 } from "./official-characteristic-status-family-adapter-v1.mjs";
 import { verifyOfficialCurrentProductAbilityDenominatorV1 } from
   "./official-current-product-ability-denominator-v1.mjs";
 import { resolveOfficialMatchLifecycleAbilityResourceCostV1, quoteOfficialSelectedUnitPsionicLinkV1 } from
   "./official-match-lifecycle-family-adapter-v1.mjs";
-import { assertOfficialSelectedRosterSpecialAbilityWindowV1, openOfficialSelectedRosterSpecialAbilityWindowV1 }
+import { assertOfficialSelectedRosterCoreActionWindowV1, assertOfficialSelectedRosterSpecialAbilityWindowV1, openOfficialSelectedRosterSpecialAbilityWindowV1 }
   from './official-selected-roster-ability-runtime-v1.mjs';
 
 export const OFFICIAL_UNIT_LIFECYCLE_FAMILY_ADAPTER_ID =
@@ -77,6 +86,7 @@ const ACTIVE_EFFECTS = new Set([
   "mass_recall", "phase_prism_swap", "respawn_models",
   "return_active_ground_to_reserves", "set_special_unit",
   "spawn_creep_tumor", "summon_roachling", "morph_model", "summon_unit",
+  "grant_named_round_once_game_override",
 ]);
 const EXPECTED_ARCHETYPE_COUNTS = Object.freeze({
   mass_recall: 1,
@@ -171,8 +181,18 @@ function routeBase(definition, spec) {
 function compileRoute(definition) {
   const name = definition.definitionName;
   const text = definition.sourceText;
+  const reaverSummon = readOfficialReaverSummonSpecV1(definition);
   let spec = null;
-  if (name === "Phase Prism"
+  if (reaverSummon) {
+    spec = {
+      effectKind: 'summon_unit', actionKind: 'active_ability', createdUnitRecordKey: reaverSummon.childRecordKey,
+      oncePerGame: true, parentBaseContactRequired: true, opponentZoneOfInfluenceExcluded: true,
+      immediateOptionalMove: true, completeSummonPlacement: true, parentScopedSummonCapacity: 1,
+    };
+  } else if (isOfficialReaverMicrofactorySourceV1(definition)) {
+    spec = {effectKind:'grant_named_round_once_game_override',actionKind:'active_ability',
+      overriddenDefinitionId:OFFICIAL_REAVER_SCARAB_DEFINITION_ID,ruleAtomId:OFFICIAL_REAVER_ROUND_OVERRIDE_ATOM};
+  } else if (name === "Phase Prism"
     && /nominated to deploy from Reserves.+PLACE \(0\).+returned to Reserves/isu.test(text)) {
     spec = { effectKind: "phase_prism_swap", actionKind: "optional_deploy_replacement",
       placementDistanceMilliInches: 0, activationEnds: true };
@@ -182,6 +202,12 @@ function compileRoute(definition) {
       createdUnitRecordKey: "army_units:pylon", minimumEnemyGapMilliInchesExclusive: 10000,
       groundLevelRequired: true, suppressSpecialAbilitiesThisRound: true,
       removeAtRoundEnd: false };
+  } else if ([OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID,OFFICIAL_PROXY_PYLON_DEFINITION_ID].includes(definition.definitionId)) {
+    const spawnRoundAbilityLockPolicy = createOfficialSpawnRoundAbilityLockPolicyV1(definition);
+    spec = { effectKind: 'set_special_unit', actionKind: 'active_ability',
+      createdUnitRecordKey: spawnRoundAbilityLockPolicy.createdUnitRecordKey,
+      minimumEnemyGapMilliInchesExclusive: 10000, groundLevelRequired: true,
+      suppressSpecialAbilitiesThisRound: true, removeAtRoundEnd: false, spawnRoundAbilityLockPolicy };
   } else if (name === "Mass Recall"
     && /Once per Game.+Faction Indicator.+Within 6.+returned to Reserves/isu.test(text)) {
     spec = { effectKind: "mass_recall", actionKind: "active_ability",
@@ -366,12 +392,19 @@ function isCurrentHoloSummonSource(row) {
 }
 export const OFFICIAL_DEFILER_TUNNEL_NETWORK_ID = 'card:defiler_mound/tunnel-network-any@1';
 const moundLifecycleScope = 'current_release_defiler_mound_shared_lifecycle_subset';
-const artanisPrismId = 'unit:artanis/phase-prism-movement-phase@1';
+export const OFFICIAL_ARTANIS_PHASE_PRISM_DEFINITION_ID = 'unit:artanis/phase-prism-movement-phase@1';
+export const OFFICIAL_PHASE_PRISM_PLACEMENT_POLICY_V1 = 'fire_wall_reserve_entry_v1';
+const artanisPrismId = OFFICIAL_ARTANIS_PHASE_PRISM_DEFINITION_ID;
 const artanisScope = 'current_release_artanis_phase_prism';
 const strategicRecallScope = 'current_release_strategic_recall_subset';
+const wave4HostileIncubationScope = 'current_release_wave4_hostile_incubation_shared_subset';
+const wave4CocoonLifecycleScope = 'current_release_wave4_cocoon_shared_subset';
+const wave4RoachlingLifecycleScope = 'current_release_wave4_roachling_shared_subset';
+const wave4PhasePrismLifecycleScope = 'current_release_wave4_phase_prism_shared_subset';
 const strategicRecallIds = ['card:nexus/strategic-recall-any@1','card:overcharged_nexus/strategic-recall-any@1'];
-const sharedLifecycleScopes = [strategicRecallScope, artanisScope, moundLifecycleScope, novaLifecycleScope, raidersLifecycleScope, cocoonSharedLifecycleScope, omegaNetworkScope, roachlingLifecycleScope, massRecallLifecycleScope,
-  swarmlingLifecycleScope, dropshipLifecycleScope, pylonLifecycleScope, vilelingLifecycleScope];
+const sharedLifecycleScopes = [OFFICIAL_REAVER_SUMMON_SCOPE, strategicRecallScope, artanisScope, moundLifecycleScope, novaLifecycleScope, raidersLifecycleScope, cocoonSharedLifecycleScope, omegaNetworkScope, roachlingLifecycleScope, massRecallLifecycleScope,
+  swarmlingLifecycleScope, dropshipLifecycleScope, pylonLifecycleScope, vilelingLifecycleScope,
+  wave4HostileIncubationScope, wave4CocoonLifecycleScope, wave4RoachlingLifecycleScope, wave4PhasePrismLifecycleScope];
 const massRecallId = 'card:daelaam/mass-recall-any@1';
 
 function isCurrentRoachlingSummonSource(row) {
@@ -382,6 +415,43 @@ function isCurrentRoachlingSummonSource(row) {
 }
 
 function sharedLifecycleProfile(definitionIds) {
+  const wave4HostileIncubationIds = [OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID, OFFICIAL_PROXY_PYLON_DEFINITION_ID,
+    ...OFFICIAL_REAVER_SUMMON_IDS];
+  const hasMicrofactory = definitionIds.includes(OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID);
+  if (hasMicrofactory && !definitionIds.includes(OFFICIAL_REAVER_SCARAB_DEFINITION_ID)) {
+    fail('UNIT_LIFECYCLE_MICROFACTORY_SCARAB_SOURCE_REQUIRED');
+  }
+  const wave4CocoonIds = [...wave4HostileIncubationIds, OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID,
+    cocoonMorphId, cocoonRespawnId];
+  const wave4RoachlingIds = [...wave4CocoonIds, OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID];
+  const wave4PhasePrismIds = [...wave4RoachlingIds, artanisPrismId];
+  if (definitionIds.includes(artanisPrismId) && definitionIds.includes(OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID)
+    && definitionIds.every(id => wave4PhasePrismIds.includes(id))) {
+    return { scope: wave4PhasePrismLifecycleScope, version: '2.30.0', limit: wave4PhasePrismIds.length };
+  }
+  if (definitionIds.includes(OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID)
+    && definitionIds.includes(OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID)
+    && definitionIds.every(id => wave4RoachlingIds.includes(id))) {
+    return { scope: wave4RoachlingLifecycleScope, version: '2.29.0', limit: wave4RoachlingIds.length };
+  }
+  if ([OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID, cocoonMorphId, cocoonRespawnId].every(id => definitionIds.includes(id))
+    && definitionIds.every(id => wave4CocoonIds.includes(id))) {
+    return { scope: wave4CocoonLifecycleScope, version: '2.28.0', limit: wave4CocoonIds.length };
+  }
+  if (hasMicrofactory && definitionIds.includes(OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID)
+    && definitionIds.every(id => wave4HostileIncubationIds.includes(id) || id === OFFICIAL_REAVER_MICROFACTORY_DEFINITION_ID)) {
+    return { scope: wave4HostileIncubationScope, version: '2.27.0', limit: wave4HostileIncubationIds.length + 1 };
+  }
+  if (definitionIds.length > 1 && definitionIds.includes(OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID)
+    && definitionIds.every(id => wave4HostileIncubationIds.includes(id))) {
+    return { scope: wave4HostileIncubationScope, version: '2.26.0', limit: wave4HostileIncubationIds.length };
+  }
+  if (hasMicrofactory) {
+    return {scope: OFFICIAL_REAVER_SUMMON_SCOPE, version: '2.24.0', limit: 24};
+  }
+  if (definitionIds.some(id => OFFICIAL_REAVER_SUMMON_IDS.includes(id))) {
+    return {scope: OFFICIAL_REAVER_SUMMON_SCOPE, version: '2.23.0', limit: 23};
+  }
   if (definitionIds.some(id => strategicRecallIds.includes(id))) return { scope: strategicRecallScope, version: '2.22.0', limit: 20 };
   if (definitionIds.includes(artanisPrismId)) return { scope: artanisScope, version: '2.21.0', limit: 18 };
   if (definitionIds.length > 1 && definitionIds.includes(OFFICIAL_DEFILER_TUNNEL_NETWORK_ID)) {
@@ -456,7 +526,14 @@ function isTunnelNetworkSource(row) {
     && row.sourceText === 'Tunnel Network <Active> <Movement Phase>: The active, Unengaged Ground Unit is returned to Reserves instead of performing an action.';
 }
 
-function isSharedLifecycleSource(row) {
+function isSharedLifecycleSource(row, scope) {
+  if (OFFICIAL_REAVER_SUMMON_IDS.includes(row?.definitionId)) return Boolean(readOfficialReaverSummonSpecV1(row));
+  if (row?.definitionId===OFFICIAL_PROXY_PYLON_DEFINITION_ID) return Boolean(createOfficialSpawnRoundAbilityLockPolicyV1(row));
+  if (row?.definitionId===OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID) {
+    return [wave4HostileIncubationScope, wave4CocoonLifecycleScope, wave4RoachlingLifecycleScope, wave4PhasePrismLifecycleScope].includes(scope)
+      && Boolean(createOfficialSpawnRoundAbilityLockPolicyV1(row));
+  }
+  if (isOfficialReaverMicrofactorySourceV1(row)) return true;
   if (strategicRecallIds.includes(row?.definitionId)) return row.recordKey === 'tactical_cards:' + row.definitionId.split('/')[0].slice(5)
     && row.sourceKind === 'card_feature' && row.phase === 'movement' && row.activationKind === 'active'
     && row.sourceText === 'Strategic Recall <Active> <Movement Phase>: The active, Unengaged Ground Unit is returned to Reserves instead of performing an action.';
@@ -492,10 +569,13 @@ function sharedLifecycleArchetypeCounts(routes) {
 
 function sharedLifecycleGeneratedKeys(routes) {
   return [...new Set(routes.flatMap(route => [
+    ...(OFFICIAL_REAVER_SUMMON_IDS.includes(route.definitionId) ? [route.createdUnitRecordKey] : []),
     ...(isCurrentHoloSummonSource(route) ? [route.createdUnitRecordKey] : []),
     ...(isCurrentOmegaNetworkSource(route) ? ['army_units:omega_worm'] : []),
     ...(isCurrentRoachlingSummonSource(route) ? [route.createdUnitRecordKey] : []),
     ...(isCurrentPylonWarpInSource(route) ? ['army_units:pylon'] : []),
+    ...(route.definitionId===OFFICIAL_PROXY_PYLON_DEFINITION_ID || route.definitionId===OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID
+      ? [route.createdUnitRecordKey] : []),
     ...(route.definitionId === OFFICIAL_GRIFFIN_SUPPORT_DEFINITION_ID ? ['army_units:sabotage_drone'] : []),
     ...(route.definitionId === OFFICIAL_RAPID_INGRESS_DEFINITION_ID ? ['army_units:point_defense_drone'] : []),
     ...(route.definitionId === OFFICIAL_RAVEN_DEPLOY_AUTO_TURRET_DEFINITION_ID ? ['army_units:auto_turret'] : []),
@@ -518,6 +598,11 @@ function isQueenSpawnCreepSource(row) {
 }
 
 const singleUnitLifecycleSources = Object.freeze({
+  [OFFICIAL_PROXY_PYLON_DEFINITION_ID]: {version:'2.25.0',scope:'current_release_proxy_pylon_subset',
+    unit:'army_units:tal_darim_pylon',verifySource:row=>Boolean(createOfficialSpawnRoundAbilityLockPolicyV1(row))},
+  [OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID]: { version: '2.8.0',
+    scope: 'current_release_hostile_incubation_subset', unit: 'army_units:infested_missile_turret',
+    verifySource: row => { createOfficialSpawnRoundAbilityLockPolicyV1({ ...row, definitionName: row.definitionName || row.abilityName }); return true; } },
   [OFFICIAL_QUEEN_SPAWN_CREEP_DEFINITION_ID]: { version: '2.7.0',
     scope: 'current_release_queen_creep_tumor_subset', effectKind: 'spawn_creep_tumor',
     verifySource: isQueenSpawnCreepSource },
@@ -535,7 +620,7 @@ export function createOfficialUnitLifecycleFamilySourceBundleV2({ catalogue, def
   if (shared) {
     const routes = [...definitionIds].sort().map(id => {
       const definition = catalogue.definitions.find(row => row.definitionId === id);
-      if (!isSharedLifecycleSource(definition)) {
+      if (!isSharedLifecycleSource(definition,shared.scope)) {
         fail('UNIT_LIFECYCLE_CURRENT_RELEASE_SOURCE_UNSUPPORTED', id);
       }
       return compileRoute(definition);
@@ -666,7 +751,7 @@ function verifyCurrentReleaseSubset(bundle) {
     if (!shared || bundle.compilerScope !== shared.scope || bundle.semanticVersion !== shared.version
       || !routes.length || routes.length > shared.limit || bundle.routeCount !== routes.length
       || new Set(routes.map(row => row.definitionId)).size !== routes.length
-      || routes.some(row => !isSharedLifecycleSource(row)
+      || routes.some(row => !isSharedLifecycleSource(row,shared.scope)
         || !isDeepStrictEqual(compileRoute({ ...row, definitionName: row.abilityName }), row))
       || !isDeepStrictEqual(bundle.definitionIds, routes.map(row => row.definitionId))
       || !isDeepStrictEqual(bundle.coveredSourceFeatureHashes, routes.map(row => row.sourceFeatureHash))
@@ -894,6 +979,11 @@ function used(state, route, sourceInstanceId, scope) {
       && entry.sourceInstanceId === sourceInstanceId
       && (scope === "game" || Number(entry.round) === Number(state.round))));
 }
+export function hasOfficialRoundOnceGameOverrideV1(state, route, sourceInstanceId, bundle) {
+  const grant = bundle?.routes.find(row => row.ruleAtomId === OFFICIAL_REAVER_ROUND_OVERRIDE_ATOM
+    && row.overriddenDefinitionId === route.definitionId);
+  return Boolean(grant && used(state,grant,sourceInstanceId,'round'));
+}
 function repeatableNamedActive(route) {
   return /\bREPEATABLE\b/iu.test(`${route.activationText || ""}\n${route.sourceText || ""}`);
 }
@@ -914,7 +1004,15 @@ function namedActiveUsedThisRound(state, route, pieceId) {
       && normalized(priorRoute.abilityName) === name;
   });
 }
+function usesPhasePrismPlacementPolicy(state, route) {
+  return route.definitionId === artanisPrismId
+    && state.officialPhasePrismPlacementPolicy === OFFICIAL_PHASE_PRISM_PLACEMENT_POLICY_V1;
+}
+
 function available(state, route, instance, actor, bundle, isEngaged) {
+  if (route.sourceKind === 'unit_feature' && !allowsOfficialSpawnRoundSpecialAbilityV1(state, actor, route.abilityName)) {
+    fail('UNIT_LIFECYCLE_SPAWN_ROUND_ABILITY_LOCKED');
+  }
   if (!SIDE_KEYS.has(instance.sideKey) || state.activeSideKey !== instance.sideKey
     || (route.phase !== "any" && route.phase !== state.phase)) {
     fail("UNIT_LIFECYCLE_ROUTE_WINDOW_INVALID", route.definitionId);
@@ -923,12 +1021,21 @@ function available(state, route, instance, actor, bundle, isEngaged) {
     fail("UNIT_LIFECYCLE_SOURCE_CARD_NOT_READY", instance.sourceInstanceId);
   }
   if (bundle?.schema === 'starcraft_tmg_official_unit_lifecycle_family_source_bundle_v2') {
-    assertOfficialSelectedRosterSpecialAbilityWindowV1(state, instance.sideKey, actor.id, state.phase);
+    if (usesPhasePrismPlacementPolicy(state, route)) {
+      if (!reservePiece(actor) || !listOfficialPhaseActivationUnitIdsV1(state, instance.sideKey, state.phase).includes(actor.id)
+        || !projectOfficialDeploymentSupplyV1(state, instance.sideKey, actor.id).poolRequirementSatisfied) {
+        fail('UNIT_LIFECYCLE_PHASE_PRISM_DEPLOY_UNAVAILABLE', actor.id);
+      }
+      assertOfficialSelectedRosterCoreActionWindowV1(state, instance.sideKey, actor.id, state.phase);
+    } else {
+      assertOfficialSelectedRosterSpecialAbilityWindowV1(state, instance.sideKey, actor.id, state.phase);
+    }
     const initiative = state.phaseFirstActorByRound?.[`${state.round}:${state.phase}`];
     if (!initiative || initiative.round !== Number(state.round) || initiative.phase !== state.phase
       || !SIDE_KEYS.has(initiative.chosenFirstActorSideKey)) fail('UNIT_LIFECYCLE_PHASE_INITIATIVE_UNRESOLVED');
   }
-  if (route.oncePerGame && used(state, route, instance.sourceInstanceId, "game")) {
+  if (route.oncePerGame && used(state, route, instance.sourceInstanceId, "game")
+    && !hasOfficialRoundOnceGameOverrideV1(state,route,instance.sourceInstanceId,bundle)) {
     fail("UNIT_LIFECYCLE_ONCE_PER_GAME_USED", route.definitionId);
   }
   if (route.actionKind === "active_ability" && !repeatableNamedActive(route)
@@ -973,6 +1080,12 @@ function available(state, route, instance, actor, bundle, isEngaged) {
     && !(actor.destroyedModelIds || []).length) fail("UNIT_LIFECYCLE_NO_MODELS_TO_RESPAWN");
   let summon;
   if (route.effectKind === 'summon_unit') {
+    if (route.parentScopedSummonCapacity === 1) {
+      const definition = state.officialSummonDataBundle?.currentDeploymentDefinitions
+        .find(row => row.sourceDefinitionId === route.definitionId);
+      if (definition?.parentScopedCapacity !== 1) fail('UNIT_LIFECYCLE_SUMMON_SOURCE_REQUIRED', route.definitionId);
+      assertOfficialParentScopedSummonCapacityV1(state, actor, definition);
+    }
     const prepared = prepareCurrentSummon(state, actor.sideKey, route);
     const supply = resolveOfficialSummonSupplyV1({ state: prepared.state, summonDataBundle: state.officialSummonDataBundle,
       sideKey: actor.sideKey, summonedPieceId: prepared.piece.id, rulesOwnedSupplyRequested: true });
@@ -1033,6 +1146,24 @@ function requiredParameters(route) {
   }
   return required;
 }
+function phasePrismPlacementFields(state, actor, targets) {
+  const candidates = state.pieces.filter(piece => targets.includes(piece.id)).flatMap(liveModels);
+  const modelIds = liveModels(actor).map(model => model.id);
+  const model = { type: 'string', enum: modelIds };
+  return {
+    targetContactModelId: { type: 'string', enum: candidates.map(candidate => candidate.id), title: '接触的目标模型' },
+    placementPlan: { type: 'object', title: '放置模型', required: ['leadingModelId', 'placements'], properties: {
+      leadingModelId: model,
+      placements: { type: 'array', minItems: modelIds.length, maxItems: modelIds.length, items: {
+        type: 'object', required: ['modelId', 'xMilliInches', 'yMilliInches'], properties: {
+          modelId: model, xMilliInches: { type: 'integer' }, yMilliInches: { type: 'integer' },
+          rotationDegrees: { type: 'number' },
+        },
+      } },
+    } },
+  };
+}
+
 function domainFor(state, route, instance, actor, context) {
   return seal({
     schemaVersion: "starcraft_tmg_official_parameter_domain_v1",
@@ -1061,6 +1192,7 @@ function domainFor(state, route, instance, actor, context) {
         route.effectKind) ? { type: "world_point_milli_inches" } : null,
       placementPlan: route.completeSummonPlacement || ["phase_prism_swap", "summon_roachling", "respawn_models"].includes(
         route.effectKind) ? { type: "complete_model_placement_plan" } : null,
+      ...(usesPhasePrismPlacementPolicy(state, route) ? phasePrismPlacementFields(state, actor, context.targets) : {}),
       ...(context.summon ? { parentContactModelId: { enum: context.summon.parentContactModelIds } } : {}),
     },
     constraints: {
@@ -1299,6 +1431,19 @@ function respawnKeywords(state, actor, route) {
   return [...new Set([...keywords, ...(onCreep ? ['on_creep'] : [])])];
 }
 
+function resolveRespawnPlacement(state, actor, route, triggerEventHash, placementPlan) {
+  const temp = clone(state);
+  const tempActor = temp.pieces.find(entry => entry.id === actor.id);
+  tempActor.derivedKeywords = respawnKeywords(state, actor, route);
+  const carrier = getOfficialRespawnCarrierV1(state.officialRespawnMorphDataBundle, actor.officialUnitRecordKey, route.definitionId);
+  return resolveOfficialRespawnModelsV1({
+    respawnMorphDataBundle: state.officialRespawnMorphDataBundle, state: temp, pieceId: actor.id,
+    procedureKind: 'respawn_models', ...(carrier.definitionId ? { sourceDefinitionId: carrier.definitionId } : {}),
+    triggerEventHash, rulesOwnedRespawnRequested: true,
+    placementPlan: { returnedModelIds: placementPlan.placements.map(entry => entry.modelId), placements: placementPlan.placements },
+  });
+}
+
 function canonicalPlacement(value) {
   if (!object(value) || !Array.isArray(value.placements)
     || !String(value.leadingModelId || "")) fail("UNIT_LIFECYCLE_PLACEMENT_PLAN_INVALID");
@@ -1402,6 +1547,7 @@ function shadePlacementResolution(state, target, plan, assetId) {
   return prepareOfficialTokenLeadingUnitPlacementV1({ state, pieceId: target.id, tokenId: assetId, placementPlan: plan });
 }
 export function prepareOfficialTokenLeadingUnitPlacementV1({ state, pieceId, tokenId, placementPlan, shadeEffectHash }) {
+  assertOfficialInfestationPlacementV1(state,pieceId,'set');
   const target = state.pieces.find(piece => piece.id === pieceId);
   const token = state.board.tokens.find(row => String(row.tokenId || row.id) === tokenId);
   const source = state.officialPsionicTransferSourceBundle;
@@ -1421,6 +1567,7 @@ export function prepareOfficialTokenLeadingUnitPlacementV1({ state, pieceId, tok
   return placementResolution(state, target, placementPlan, { externalLeadingFootprint, shadeEffectHash });
 }
 export function prepareOfficialUnitRelativeCoherencyPlacementV1({ state, pieceId, anchorPieceId, placementPlan }) {
+  assertOfficialInfestationPlacementV1(state,pieceId,'set');
   const piece = state.pieces.find(row => row.id === pieceId);
   const anchor = state.pieces.find(row => row.id === anchorPieceId);
   if (!activePiece(piece) || !activePiece(anchor) || anchor.id === piece.id || piece.sideKey !== anchor.sideKey
@@ -1436,8 +1583,10 @@ function placementResolution(state, pieceInput, placementPlan, options = {}) {
     isOnField: model.isDestroyed !== true }));
   const projected = clone(state);
   projected.pieces = projected.pieces.filter((entry) => entry.id !== piece.id).concat(piece);
+  const projectCoherency = state.officialSpatialAuraScope === 'battlefield_only_v1'
+    ? projectOfficialHorizontalCoherencyV1 : projectOfficialCharacteristicStatusFamilyModifiersV1;
   const coherency = state.officialCharacteristicStatusFamilySourceBundle
-    ? projectOfficialCharacteristicStatusFamilyModifiersV1(
+    ? projectCoherency(
       state.officialCharacteristicStatusFamilySourceBundle, projected,
       { pieceId: piece.id }).horizontalCoherencyMilliInches
     : 3000;
@@ -1642,9 +1791,12 @@ function canonicalize(bundle, state, domain, parameters) {
     result.placementPlan.currentlyEngagedEnemyUnitIds = [];
     const definition = state.officialSummonDataBundle.currentDeploymentDefinitions.find(row => row.sourceDefinitionId === route.definitionId);
     if (!definition) fail('UNIT_LIFECYCLE_SUMMON_SOURCE_REQUIRED');
+    const reused = route.oncePerGame && used(state,route,actor.id,'game')
+      && hasOfficialRoundOnceGameOverrideV1(state,route,actor.id,bundle);
     result.triggerEvent = { type: 'special_ability_resolved', sideKey: actor.sideKey, pieceId: actor.id,
       abilityName: route.abilityName, abilityDefinitionHash: definition.definitionHash,
-      sourceDefinitionId: route.definitionId, summonedUnitRecordKey: route.createdUnitRecordKey, trainingTruth: false };
+      sourceDefinitionId: route.definitionId, summonedUnitRecordKey: route.createdUnitRecordKey,
+      ...(reused ? {summonedPieceId:prepared.piece.id,summonRound:Number(state.round)} : {}), trainingTruth: false };
     result.triggerEventHash = hashStarcraftTmgContract(result.triggerEvent);
     prepared.state.log = [...(prepared.state.log || []), { events: [result.triggerEvent] }];
     result.summonResolution = resolveOfficialSummonDeploymentV1({ state: prepared.state,
@@ -1711,10 +1863,6 @@ function canonicalize(bundle, state, domain, parameters) {
       anchorPieceId: actor.id, anchorContactModelId: parentContactModelId });
   }
   if (route?.effectKind === "respawn_models") {
-    const returnedModelIds = result.placementPlan.placements.map((entry) => entry.modelId);
-    const temp = clone(state);
-    const tempActor = temp.pieces.find((entry) => entry.id === actor.id);
-    tempActor.derivedKeywords = respawnKeywords(state, actor, route);
     const carrier = getOfficialRespawnCarrierV1(state.officialRespawnMorphDataBundle, actor.officialUnitRecordKey, route.definitionId);
     const event = { type: "special_ability_resolved", sideKey: actor.sideKey,
       pieceId: actor.id, abilityName: route.abilityName,
@@ -1722,18 +1870,10 @@ function canonicalize(bundle, state, domain, parameters) {
       ...(carrier.definitionId ? { sourceDefinitionId: carrier.definitionId } : {}),
       baseRespawnValue: route.baseRespawnValue,
       onCreepRespawnValue: route.onCreepRespawnValue, trainingTruth: false };
-    temp.log = [...(temp.log || []), { id: `preview-trigger:${temp.log?.length || 0}`,
-      events: [event] }];
     const triggerEventHash = hashStarcraftTmgContract(event);
-    const resolution = resolveOfficialRespawnModelsV1({
-      respawnMorphDataBundle: state.officialRespawnMorphDataBundle,
-      state: temp, pieceId: actor.id, procedureKind: "respawn_models",
-      ...(carrier.definitionId ? { sourceDefinitionId: carrier.definitionId } : {}),
-      triggerEventHash, rulesOwnedRespawnRequested: true,
-      placementPlan: { returnedModelIds, placements: result.placementPlan.placements },
-    });
+    const withTrigger = { ...state, log: [...(state.log || []), { id: `preview-trigger:${state.log?.length || 0}`, events: [event] }] };
     result.triggerEvent = event; result.triggerEventHash = triggerEventHash;
-    result.respawnResolution = resolution;
+    result.respawnResolution = resolveRespawnPlacement(withTrigger, actor, route, triggerEventHash, result.placementPlan);
   }
   if (domain.actionType === "resolve_unit_lifecycle_consumer"
     && domain.parameterSchema.placementPlan) {
@@ -1813,7 +1953,8 @@ function preview(bundle, state, request = {}) {
   if (bundle.schema === 'starcraft_tmg_official_unit_lifecycle_family_source_bundle_v2') {
     const parameters = request.parameters || {};
     const route = bundle.routes.find(row => row.definitionId === request.domain?.definitionId);
-    const semanticKeys = route?.completeSummonPlacement ? requiredParameters(route) : ['activeUnitId', 'paymentCardInstanceIds',
+    const semanticKeys = route && (route.completeSummonPlacement || usesPhasePrismPlacementPolicy(state, route))
+      ? requiredParameters(route) : ['activeUnitId', 'paymentCardInstanceIds',
       ...(request.domain?.effectKind === 'respawn_models' ? ['placementPlan']
         : request.domain?.effectKind === 'morph_model' ? ['sourceModelId', 'coordinate'] : ['coordinate'])];
     if (!object(parameters) || Object.keys(parameters).some((key) => !semanticKeys.includes(key))) {
@@ -1909,38 +2050,86 @@ function addPlacedPiece(state, pieceInput, placementPlan, options, events) {
 function setPlacementOptions(route, actor) {
   return route.friendlyAnchorCasterOnly ? { ...route, friendlyAnchorPieceId: actor.id } : route;
 }
+function deploySummonedPiece(state, route, action, parameters, piece, events) {
+  const patch = parameters.summonResolution.mutation.piecePatches[0];
+  if (hashStarcraftTmgContract(piece) !== patch.expectedBeforePieceHash) fail('UNIT_LIFECYCLE_SUMMON_PRECONDITION_DRIFT');
+  Object.assign(piece, clone(patch.set));
+  piece.summonSourceDefinitionId = route.definitionId;
+  piece.lastLeadingModelId = parameters.placementPlan.leadingModelId;
+  const leadingModel = piece.models.find(model => model.id === piece.lastLeadingModelId);
+  piece.xInches = leadingModel.xInches;
+  piece.yInches = leadingModel.yInches;
+  piece.inCoherency = true;
+  piece.coherencyStatus = { schemaVersion: 'starcraft_tmg_unit_coherency_status_v1',
+    status: 'in_coherency', isOutOfCoherency: false, derivedFromSummon: true };
+  if (!state.pieces.includes(piece)) state.pieces.push(piece);
+  state.officialRoundSupplyState = refreshOfficialRoundSupplyOccupancyV1({ state });
+  events.push({ type: 'summoned_unit_deployed', sideKey: action.sideKey,
+    pieceId: piece.id, parentPieceId: action.pieceId, sourceDefinitionId: route.definitionId,
+    summonResolutionHash: parameters.summonResolution.resultHash, immediateOptionalMove: route.immediateOptionalMove,
+    trainingTruth: false });
+}
+function applyRespawnPlacement(state, actor, route, resolution, events) {
+  const patch = resolution.mutation.piecePatches[0];
+  if (hashStarcraftTmgContract(actor) !== patch.expectedBeforePieceHash) {
+    const adjusted = { ...actor, derivedKeywords: respawnKeywords(state, actor, route) };
+    if (hashStarcraftTmgContract(adjusted) !== patch.expectedBeforePieceHash) fail('UNIT_LIFECYCLE_RESPAWN_PRECONDITION_DRIFT');
+  }
+  Object.assign(actor, clone(patch.set));
+  events.push({ type: 'models_respawned', pieceId: actor.id, returnedModelIds: resolution.returnedModelIds,
+    onCreep: resolution.onCreep, resolutionHash: resolution.resultHash, trainingTruth: false });
+}
+function deploySpecialUnit(state, route, action, piece, events) {
+  const actor = state.pieces.find(entry => entry.id === action.pieceId);
+  const placed = addPlacedPiece(state, piece, action.unitLifecyclePlan.canonicalParameters.placementPlan,
+    setPlacementOptions(route, actor), events);
+  placed.specialDeployment = true;
+  placed.specialDeploymentSourceDefinitionId = route.definitionId;
+  if (route.friendlyAnchorCasterOnly) placed.specialDeploymentSourcePieceId = actor.id;
+  placed.specialAbilitiesSuppressedUntilRoundEnd = route.suppressSpecialAbilitiesThisRound;
+  placed.removeAtRoundEnd = route.removeAtRoundEnd;
+  if (route.spawnRoundAbilityLockPolicy) {
+    const lock = bindOfficialSpawnRoundAbilityLockV1(placed, route.spawnRoundAbilityLockPolicy, Number(state.round));
+    events.push({ type: 'spawn_round_ability_lock_bound', pieceId: placed.id,
+      ruleAtomId: lock.policy.ruleAtomId, sourceDefinitionId: lock.policy.definitionId, lockHash: lock.lockHash,
+      disabledThroughRound: lock.spawnRound, exceptAbilityName: lock.policy.exceptAbilityName, trainingTruth: false });
+  }
+}
+function applyMorph(state, actor, route, resolution, events, pendingPiece) {
+  const patch = resolution.mutation.sourcePiecePatch;
+  if (hashStarcraftTmgContract(actor) !== patch.expectedBeforePieceHash) fail("MORPH_SOURCE_PRECONDITION_DRIFT");
+  const piece = clone(resolution.mutation.createdPiece);
+  if (pendingPiece) {
+    const { xInches, yInches, elevation, supportTerrainIds, adjacentAccessPointIds, baseRotationDegrees } = piece.models[0];
+    Object.assign(pendingPiece.models[0], { xInches, yInches, elevation, supportTerrainIds,
+      adjacentAccessPointIds, baseRotationDegrees, isOnField: true });
+    Object.assign(pendingPiece, { isOnField: true, isMorphed: true, isSummoned: false, includedInFinalScore: true,
+      deploymentStatus: piece.deploymentStatus, morphSourcePieceId: piece.morphSourcePieceId,
+      morphSourceModelId: piece.morphSourceModelId, officialMorphActivationLock: piece.officialMorphActivationLock,
+      activatedPhases: piece.activatedPhases, coherencyStatus: piece.coherencyStatus });
+  } else state.pieces.push(piece);
+  Object.assign(actor, clone(patch.set));
+  events.push({ type: "model_morphed", sideKey: actor.sideKey, pieceId: actor.id,
+    sourceDefinitionId: route.definitionId, sourceModelId: resolution.removedModelId, createdPieceId: piece.id,
+    createdRecordKey: piece.officialUnitRecordKey, sourceSupplyBefore: resolution.sourceSupplyBefore,
+    sourceSupplyAfter: resolution.sourceSupplyAfter, createdSupply: resolution.createdSupply,
+    enemyKillCredit: 0, sourceRemovalCause: "morph", resolutionHash: resolution.resultHash, trainingTruth: false });
+}
 function applyPrimary(state, route, action, events) {
   const plan = action.unitLifecyclePlan;
   const parameters = plan.canonicalParameters;
   const actor = state.pieces.find((entry) => entry.id === action.pieceId);
-  if (route.effectKind === "set_special_unit") {
-    const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey,
-      parameters.createdPieceId);
-    const placed = addPlacedPiece(state, piece, parameters.placementPlan, setPlacementOptions(route, actor), events);
-    placed.specialDeployment = true;
-    placed.specialDeploymentSourceDefinitionId = route.definitionId;
-    if (route.friendlyAnchorCasterOnly) placed.specialDeploymentSourcePieceId = actor.id;
-    placed.specialAbilitiesSuppressedUntilRoundEnd = route.suppressSpecialAbilitiesThisRound;
-    placed.removeAtRoundEnd = route.removeAtRoundEnd;
+  if (route.effectKind === 'grant_named_round_once_game_override') {
+    events.push({type:'named_round_once_game_override_granted',pieceId:actor.id,sideKey:actor.sideKey,
+      definitionId:route.definitionId,overriddenDefinitionId:route.overriddenDefinitionId,expiresAfterRound:Number(state.round),
+      ruleAtomId:route.ruleAtomId,trainingTruth:false});
+  } else if (route.effectKind === "set_special_unit") {
+    const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey, parameters.createdPieceId);
+    deploySpecialUnit(state, route, action, piece, events);
   } else if (route.effectKind === 'summon_unit') {
     const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey, parameters.createdPieceId);
-    const patch = parameters.summonResolution.mutation.piecePatches[0];
-    if (hashStarcraftTmgContract(piece) !== patch.expectedBeforePieceHash) fail('UNIT_LIFECYCLE_SUMMON_PRECONDITION_DRIFT');
-    Object.assign(piece, clone(patch.set));
-    piece.summonSourceDefinitionId = route.definitionId;
-    piece.lastLeadingModelId = parameters.placementPlan.leadingModelId;
-    const leadingModel = piece.models.find(model => model.id === piece.lastLeadingModelId);
-    piece.xInches = leadingModel.xInches;
-    piece.yInches = leadingModel.yInches;
-    piece.inCoherency = true;
-    piece.coherencyStatus = { schemaVersion: 'starcraft_tmg_unit_coherency_status_v1',
-      status: 'in_coherency', isOutOfCoherency: false, derivedFromSummon: true };
-    state.pieces.push(piece);
-    state.officialRoundSupplyState = refreshOfficialRoundSupplyOccupancyV1({ state });
-    events.push(parameters.triggerEvent, { type: 'summoned_unit_deployed', sideKey: action.sideKey,
-      pieceId: piece.id, parentPieceId: actor.id, sourceDefinitionId: route.definitionId,
-      summonResolutionHash: parameters.summonResolution.resultHash, immediateOptionalMove: route.immediateOptionalMove,
-      trainingTruth: false });
+    events.push(parameters.triggerEvent);
+    deploySummonedPiece(state, route, action, parameters, piece, events);
   } else if (route.effectKind === "summon_roachling") {
     const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey,
       parameters.createdPieceId);
@@ -1951,38 +2140,31 @@ function applyPrimary(state, route, action, events) {
     placed.summonedInRound = Number(state.round); placed.summonedInPhase = state.phase;
     placed.activatedPhases[state.phase] = true;
   } else if (route.effectKind === "morph_model") {
-    const resolution = parameters.morphResolution;
-    const patch = resolution.mutation.sourcePiecePatch;
-    if (hashStarcraftTmgContract(actor) !== patch.expectedBeforePieceHash) fail("MORPH_SOURCE_PRECONDITION_DRIFT");
-    Object.assign(actor, clone(patch.set));
-    const piece = clone(resolution.mutation.createdPiece);
-    state.pieces.push(piece);
-    events.push({ type: "model_morphed", sideKey: actor.sideKey, pieceId: actor.id,
-      sourceDefinitionId: route.definitionId, sourceModelId: resolution.removedModelId, createdPieceId: piece.id,
-      createdRecordKey: piece.officialUnitRecordKey, sourceSupplyBefore: resolution.sourceSupplyBefore,
-      sourceSupplyAfter: resolution.sourceSupplyAfter, createdSupply: resolution.createdSupply,
-      enemyKillCredit: 0, sourceRemovalCause: "morph", resolutionHash: resolution.resultHash, trainingTruth: false });
+    applyMorph(state, actor, route, parameters.morphResolution, events);
   } else if (route.effectKind === "respawn_models") {
-    const patch = parameters.respawnResolution.mutation.piecePatches[0];
-    if (hashStarcraftTmgContract(actor) !== patch.expectedBeforePieceHash) {
-      const adjusted = clone(actor);
-      adjusted.derivedKeywords = respawnKeywords(state, actor, route);
-      if (hashStarcraftTmgContract(adjusted) !== patch.expectedBeforePieceHash) {
-        fail("UNIT_LIFECYCLE_RESPAWN_PRECONDITION_DRIFT");
-      }
-    }
-    Object.assign(actor, clone(patch.set));
-    events.push(parameters.triggerEvent, { type: "models_respawned", pieceId: actor.id,
-      returnedModelIds: parameters.respawnResolution.returnedModelIds,
-      onCreep: parameters.respawnResolution.onCreep,
-      resolutionHash: parameters.respawnResolution.resultHash, trainingTruth: false });
+    events.push(parameters.triggerEvent);
+    applyRespawnPlacement(state, actor, route, parameters.respawnResolution, events);
   } else if (route.effectKind === "return_active_ground_to_reserves") {
     actor.activatedPhases[state.phase] = true;
     returnToReserves(state, actor, route.abilityName, events);
   } else if (route.effectKind === "phase_prism_swap") {
     const target = state.pieces.find((entry) => entry.id === parameters.targetUnitId);
-    returnToReserves(state, target, "Phase Prism", events);
-    const placed = addPlacedPiece(state, actor, parameters.placementPlan, {}, events);
+    let placed;
+    if (usesPhasePrismPlacementPolicy(state, route)) {
+      placed = addPlacedPiece(state, actor, parameters.placementPlan, {
+        anchorPieceId: target.id, anchorContactModelId: parameters.targetContactModelId,
+      }, events);
+      returnToReserves(state, target, route.abilityName, events);
+      const manifest = state.reserveManifestBySide?.[actor.sideKey];
+      const arriving = manifest?.find(row => row.pieceId === actor.id);
+      const leaving = manifest?.find(row => row.pieceId === target.id);
+      if (arriving) arriving.deploymentStatus = 'deployed';
+      if (leaving) leaving.deploymentStatus = 'in_reserves';
+      if (state.officialRoundSupplyState) state.officialRoundSupplyState = refreshOfficialRoundSupplyOccupancyV1({ state });
+    } else {
+      returnToReserves(state, target, "Phase Prism", events);
+      placed = addPlacedPiece(state, actor, parameters.placementPlan, {}, events);
+    }
     placed.activatedPhases[state.phase] = true;
   } else if (route.effectKind === "mass_recall") {
     const coordinate = validateMassRecallPoint(state, parameters.coordinate);
@@ -1995,7 +2177,8 @@ function applyPrimary(state, route, action, events) {
     state.board.markers.push(marker);
     const returned = [];
     for (const piece of (state.pieces || []).filter((entry) => entry.sideKey === action.sideKey
-      && activePiece(entry) && combatProfile(state, entry.officialUnitRecordKey).faction === "Protoss")) {
+      && activePiece(entry) && combatProfile(state, entry.officialUnitRecordKey).faction === "Protoss"
+      && !projectOfficialUnitRestrictionsV1(state,entry.id).cannotReturnToReserves)) {
       const within = liveModels(piece).some((model) => {
         const radius = Math.max(Number(model.baseWidthInches),
           Number(model.baseDepthInches)) / 2;
@@ -2087,7 +2270,7 @@ function applyConsumer(state, action, events) {
     effectKind: action.effectKind,
     currentSupply: Number(target.currentSupply), trainingTruth: false });
 }
-function apply(bundle, stateInput, request = {}) {
+function apply(bundle, stateInput, request = {}, deferredEffect) {
   const action = request.action;
   const domain = enumerate(bundle, stateInput, { sideKey: action?.sideKey,
     includeDisabled: true }).parameterDomains.find((entry) => (
@@ -2097,14 +2280,34 @@ function apply(bundle, stateInput, request = {}) {
     action.unitLifecyclePlan.canonicalParameters);
   if (!isDeepStrictEqual(expected.action, action)) fail("UNIT_LIFECYCLE_ACTION_STALE");
   const route = bundle.routes.find((entry) => entry.definitionId === action.definitionId);
+  const deferredPhasePrism = deferredEffect === 'phase_prism';
+  const directPhasePrism = deferredEffect === 'phase_prism_direct';
+  if ((deferredPhasePrism || directPhasePrism) && (route?.definitionId !== artanisPrismId || route.effectKind !== 'phase_prism_swap')) {
+    fail('UNIT_LIFECYCLE_COMMITTED_PHASE_PRISM_INVALID');
+  }
   const state = clone(stateInput); const events = [];
   pay(state, route, action.unitLifecyclePlan, events);
-  if (route && ACTIVE_EFFECTS.has(route.effectKind)) applyPrimary(state, route, action, events);
-  else applyConsumer(state, action, events);
+  if (deferredEffect === 'summon' || deferredEffect === 'multi_model_summon') {
+    const { piece } = deferredSummonSubject(bundle, state, action, deferredEffect === 'multi_model_summon', route);
+    state.pieces.push(piece);
+    events.push(action.unitLifecyclePlan.canonicalParameters.triggerEvent);
+  } else if (deferredEffect === 'special_set') {
+    state.pieces.push(singleModelSpecialSetSubject(bundle, state, action, route).piece);
+  } else if (deferredEffect === 'morph') {
+    state.pieces.push(deferredMorphSubject(bundle, state, action, route).piece);
+  } else if (deferredEffect === 'respawn') {
+    if (route?.effectKind !== 'respawn_models') fail('UNIT_LIFECYCLE_COMMITTED_RESPAWN_INVALID');
+    events.push(action.unitLifecyclePlan.canonicalParameters.triggerEvent);
+  } else if (!deferredPhasePrism) {
+    if (route && ACTIVE_EFFECTS.has(route.effectKind)) applyPrimary(state, route, action, events);
+    else applyConsumer(state, action, events);
+  }
   if (bundle.schema === 'starcraft_tmg_official_unit_lifecycle_family_source_bundle_v2') {
     const actor = state.pieces.find(row => row.id === action.pieceId);
     const omegaReturn = supportsScopedOmegaNetwork(bundle) && action.effectKind === 'omega_network_return';
-    if (omegaReturn || (['morph_model', 'return_active_ground_to_reserves'].includes(route?.effectKind) && !activePiece(actor))) {
+    if (directPhasePrism) {
+      finishPhasePrismActivation(state, actor, action, events);
+    } else if (omegaReturn || (['morph_model', 'return_active_ground_to_reserves'].includes(route?.effectKind) && !activePiece(actor))) {
       if (omegaReturn || isCurrentDropshipReturn(bundle, route) || isFormalTunnelReturn(state, route)) {
         const reserve = state.reserveManifestBySide?.[action.sideKey]?.find(row => row.pieceId === actor.id);
         if (reserve) reserve.deploymentStatus = 'in_reserves';
@@ -2139,6 +2342,269 @@ function apply(bundle, stateInput, request = {}) {
     rulesTruth: "official_current_product_unit_lifecycle_transition",
     trainingTruth: false });
 }
+function deferredSummonSubject(bundle, state, action, multiModel, route = bundle.routes.find(row => row.definitionId === action.definitionId)) {
+  const parameters = action.unitLifecyclePlan?.canonicalParameters;
+  const patch = parameters?.summonResolution?.mutation.piecePatches[0];
+  const validCount = multiModel
+    ? route?.definitionId === OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID && patch?.set.models.length > 1
+    : patch?.set.models.length === 1;
+  if (route?.effectKind !== 'summon_unit' || !validCount
+    || patch.pieceId !== parameters.createdPieceId || state.pieces.some(piece => piece.id === patch.pieceId)) {
+    fail(multiModel ? 'UNIT_LIFECYCLE_MULTI_MODEL_SUMMON_CONTINUATION_REQUIRED' : 'UNIT_LIFECYCLE_SINGLE_MODEL_SUMMON_CONTINUATION_REQUIRED');
+  }
+  const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey, parameters.createdPieceId);
+  if (hashStarcraftTmgContract(piece) !== patch.expectedBeforePieceHash) fail('UNIT_LIFECYCLE_SUMMON_PRECONDITION_DRIFT');
+  return { piece, geometry: { pathIgnoredForPlaceEffects: true, finalModelPositions: parameters.placementPlan.placements } };
+}
+function singleModelSpecialSetSubject(bundle, state, action, route = bundle.routes.find(row => row.definitionId === action.definitionId)) {
+  const plan = action.unitLifecyclePlan;
+  const { createdPieceId, placementPlan } = plan?.canonicalParameters ?? {};
+  if (route?.effectKind !== 'set_special_unit' || route.routeHash !== plan?.sourceRouteHash
+    || !createdPieceId || placementPlan?.placements.length !== 1 || state.pieces.some(piece => piece.id === createdPieceId)) {
+    fail('UNIT_LIFECYCLE_SINGLE_MODEL_SPECIAL_SET_REQUIRED');
+  }
+  const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey, createdPieceId);
+  if (piece.models.length !== 1 || piece.models[0].id !== placementPlan.placements[0].modelId) {
+    fail('UNIT_LIFECYCLE_SINGLE_MODEL_SPECIAL_SET_REQUIRED');
+  }
+  return { piece, geometry: { pathIgnoredForPlaceEffects: true, finalModelPositions: placementPlan.placements } };
+}
+function morphPendingPlacementBinding(action, route) {
+  const { sourceRouteHash, planHash, canonicalParameters } = action.unitLifecyclePlan;
+  const binding = { createdPieceId: canonicalParameters.createdPieceId, createdRecordKey: route.createdUnitRecordKey,
+    sideKey: action.sideKey, sourceRouteHash, planHash, morphResolutionHash: canonicalParameters.morphResolution.resultHash };
+  return { ...binding, bindingHash: hashStarcraftTmgContract(binding) };
+}
+function deferredMorphSubject(bundle, state, action, route = bundle.routes.find(row => row.definitionId === action.definitionId)) {
+  const plan = action.unitLifecyclePlan;
+  const { createdPieceId, morphResolution } = plan?.canonicalParameters ?? {};
+  const placed = morphResolution?.mutation.createdPiece;
+  if (route?.effectKind !== 'morph_model' || route.routeHash !== plan?.sourceRouteHash
+    || !createdPieceId || placed?.id !== createdPieceId || placed.models.length !== 1
+    || state.pieces.some(piece => piece.id === createdPieceId)) fail('UNIT_LIFECYCLE_COMMITTED_MORPH_INVALID');
+  const piece = makeSpecialPiece(state, action.sideKey, route.createdUnitRecordKey, createdPieceId);
+  piece.officialMorphPendingPlacementBinding = morphPendingPlacementBinding(action, route);
+  const [model] = placed.models;
+  return { piece, geometry: { pathIgnoredForPlaceEffects: true, finalModelPositions: [{
+    modelId: model.id, xMilliInches: Math.round(model.xInches * 1000), yMilliInches: Math.round(model.yInches * 1000),
+    elevation: model.elevation, supportTerrainIds: model.supportTerrainIds, rotationDegrees: model.baseRotationDegrees,
+  }] } };
+}
+function committedUse(state, action) {
+  const plan = action.unitLifecyclePlan;
+  return state.unitLifecycleUseHistory?.some(row => row.planHash === plan.planHash
+    && row.sourceInstanceId === plan.sourceInstanceId && row.definitionId === action.definitionId
+    && row.pieceId === action.pieceId && row.sideKey === action.sideKey && row.phase === state.phase
+    && row.round === Number(state.round));
+}
+function finishPhasePrismActivation(state, actor, action, events) {
+  actor.activatedPhases[state.phase] = true;
+  actor.officialAbilityEffects = (actor.officialAbilityEffects || []).filter(row => row.expiresAt !== 'activation_end');
+  if (state.selectedRosterActivationWindow?.pieceId === actor.id) delete state.selectedRosterActivationWindow;
+  alternateOfficialPhaseActivationV1(state, action.sideKey, state.phase);
+  events.push({ type: 'unit_activation_finished', sideKey: actor.sideKey, pieceId: actor.id, phase: state.phase,
+    reason: 'phase_prism', trainingTruth: false });
+}
+function settleDeferredPhasePrism(bundle, stateInput, action) {
+  const state = clone(stateInput);
+  const route = bundle.routes.find(row => row.definitionId === action.definitionId);
+  const actor = state.pieces.find(row => row.id === action.pieceId);
+  if (!committedUse(state, action) || route?.definitionId !== artanisPrismId || route.effectKind !== 'phase_prism_swap'
+    || route.routeHash !== action.unitLifecyclePlan.sourceRouteHash || actor?.sideKey !== action.sideKey || actor.isOnField
+    || (!actor.isDestroyed && !reservePiece(actor))) fail('UNIT_LIFECYCLE_COMMITTED_PHASE_PRISM_INVALID');
+  const events = [];
+  if (actor.isDestroyed) {
+    events.push({ type: 'phase_prism_cancelled_before_placement', pieceId: actor.id,
+      targetPieceId: action.unitLifecyclePlan.canonicalParameters.targetUnitId, trainingTruth: false });
+  } else {
+    applyPrimary(state, route, action, events);
+  }
+  finishPhasePrismActivation(state, state.pieces.find(row => row.id === actor.id), action, events);
+  return { ok: true, state, action, events };
+}
+function settleDeferredMorph(bundle, stateInput, action) {
+  const state = clone(stateInput);
+  const route = bundle.routes.find(row => row.definitionId === action.definitionId);
+  const plan = action.unitLifecyclePlan;
+  const { createdPieceId, morphResolution } = plan.canonicalParameters;
+  const piece = state.pieces.find(row => row.id === createdPieceId);
+  const actor = state.pieces.find(row => row.id === action.pieceId);
+  if (!committedUse(state, action) || route?.effectKind !== 'morph_model' || route.routeHash !== plan.sourceRouteHash
+    || piece?.officialUnitRecordKey !== route.createdUnitRecordKey || piece.sideKey !== action.sideKey || piece.isOnField
+    || piece.isInReserves || !activePiece(actor)
+    || !isDeepStrictEqual(piece.officialMorphPendingPlacementBinding, morphPendingPlacementBinding(action, route))) {
+    fail('UNIT_LIFECYCLE_COMMITTED_MORPH_INVALID');
+  }
+  delete piece.officialMorphPendingPlacementBinding;
+  const events = [];
+  if (piece.isDestroyed) {
+    events.push({ type: 'morph_unit_destroyed_before_placement', pieceId: piece.id,
+      sourceDefinitionId: route.definitionId, trainingTruth: false });
+  } else {
+    applyMorph(state, actor, route, morphResolution, events, piece);
+    if (!activePiece(actor)) {
+      actor.activatedPhases[state.phase] = true;
+      actor.officialAbilityEffects = (actor.officialAbilityEffects || []).filter(row => row.expiresAt !== 'activation_end');
+      if (state.selectedRosterActivationWindow?.pieceId === actor.id) delete state.selectedRosterActivationWindow;
+      alternateOfficialPhaseActivationV1(state, action.sideKey, state.phase);
+      events.push({ type: 'unit_activation_finished', sideKey: actor.sideKey, pieceId: actor.id, phase: state.phase,
+        reason: 'source_fully_morphed', trainingTruth: false });
+    }
+  }
+  return { ok: true, state, action, events };
+}
+function settleDeferredSpecialUnitSet(bundle, stateInput, action) {
+  const state = clone(stateInput);
+  const route = bundle.routes.find(row => row.definitionId === action.definitionId);
+  const plan = action.unitLifecyclePlan;
+  const piece = state.pieces.find(row => row.id === plan.canonicalParameters.createdPieceId);
+  if (!committedUse(state, action) || route?.effectKind !== 'set_special_unit' || route.routeHash !== plan.sourceRouteHash
+    || piece?.officialUnitRecordKey !== route.createdUnitRecordKey || piece.sideKey !== action.sideKey
+    || piece.isOnField || piece.isInReserves) fail('UNIT_LIFECYCLE_COMMITTED_SPECIAL_SET_INVALID');
+  const events = [];
+  if (piece.isDestroyed) {
+    events.push({ type: 'special_unit_destroyed_before_deployment', pieceId: piece.id,
+      sourcePieceId: action.pieceId, sourceDefinitionId: route.definitionId, trainingTruth: false });
+  } else {
+    deploySpecialUnit(state, route, action, piece, events);
+  }
+  return { ok: true, state, action, events };
+}
+function settleDeferredSummon(bundle, stateInput, action) {
+  const state = clone(stateInput);
+  const route = bundle.routes.find(row => row.definitionId === action.definitionId);
+  const parameters = action.unitLifecyclePlan.canonicalParameters;
+  const piece = state.pieces.find(row => row.id === parameters.createdPieceId);
+  if (route?.effectKind !== 'summon_unit' || piece?.officialUnitRecordKey !== route.createdUnitRecordKey
+    || piece.isOnField || piece.isInReserves || piece.sideKey !== action.sideKey) fail('UNIT_LIFECYCLE_SUMMON_CONTINUATION_INVALID');
+  const events = [];
+  if (piece.isDestroyed) {
+    events.push({ type: 'summoned_unit_destroyed_before_deployment', pieceId: piece.id,
+      parentPieceId: action.pieceId, sourceDefinitionId: route.definitionId, trainingTruth: false });
+  } else {
+    const summonResolution = resolveOfficialSummonDeploymentV1({ state, summonDataBundle: state.officialSummonDataBundle,
+      sideKey: action.sideKey, parentPieceId: action.pieceId, summonedPieceId: piece.id,
+      sourceDefinitionId: route.definitionId, triggerEventHash: parameters.triggerEventHash,
+      parentContactModelId: parameters.parentContactModelId, placementPlan: parameters.placementPlan });
+    deploySummonedPiece(state, route, action, { ...parameters, summonResolution }, piece, events);
+  }
+  return { ok: true, state, action, events };
+}
+function committedSummonDomain(bundle, state, original) {
+  const { unitLifecyclePlan: plan, definitionId, pieceId, sideKey, phase } = original;
+  const route = bundle.routes.find(row => row.definitionId === definitionId);
+  const actor = state.pieces.find(row => row.id === pieceId);
+  const child = state.pieces.find(row => row.id === plan.canonicalParameters.createdPieceId);
+  if (route?.definitionId !== OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID || route.routeHash !== plan.sourceRouteHash
+    || !committedUse(state, original) || !activePiece(actor) || actor.sideKey !== sideKey || state.activeSideKey !== sideKey
+    || state.phase !== phase || child?.officialUnitRecordKey !== route.createdUnitRecordKey || child.sideKey !== sideKey
+    || child.isOnField || child.isInReserves || child.isDestroyed || child.deploymentStatus !== 'special_ability_pending_placement') {
+    fail('UNIT_LIFECYCLE_COMMITTED_SUMMON_INVALID');
+  }
+  const modelIds = child.models.filter(model => !model.isDestroyed).map(model => model.id);
+  const summonPlacement = { createdPieceId: child.id, modelIds, parentContactModelIds: liveModels(actor).map(model => model.id) };
+  return seal({ schemaVersion: 'starcraft_tmg_official_parameter_domain_v1', semanticVersion: '1.0.0',
+    parameterKind: OFFICIAL_UNIT_LIFECYCLE_FAMILY_PARAMETER_KIND, actionType: original.actionType,
+    executorId: OFFICIAL_UNIT_LIFECYCLE_FAMILY_ADAPTER_ID, executorVersion: OFFICIAL_UNIT_LIFECYCLE_FAMILY_ADAPTER_VERSION,
+    definitionId, effectKind: route.effectKind, abilityName: route.abilityName, pieceId, sideKey, phase,
+    parameterSchema: { type: 'object', required: ['parentContactModelId', 'placementPlan'],
+      parentContactModelId: { enum: summonPlacement.parentContactModelIds },
+      placementPlan: { type: 'complete_model_placement_plan' } },
+    constraints: { sourceRouteHash: route.routeHash, summonPlacement, placementCostCommitted: true,
+      committedSummonPlanHash: plan.planHash }, confirmationClass: 'rules_owned_direct_action', trainingTruth: false }, 'domainId');
+}
+function prepareCommittedSummon(bundle, state, original, parameters) {
+  const domain = committedSummonDomain(bundle, state, original);
+  if (!object(parameters) || Object.keys(parameters).length !== 2
+    || !domain.parameterSchema.parentContactModelId.enum.includes(parameters.parentContactModelId)) {
+    fail('UNIT_LIFECYCLE_COMMITTED_SUMMON_PARAMETERS_INVALID');
+  }
+  const priorPlan = original.unitLifecyclePlan;
+  const { createdPieceId, triggerEventHash } = priorPlan.canonicalParameters;
+  const placementPlan = { ...canonicalPlacement(parameters.placementPlan),
+    planId: 'summon-placement:' + createdPieceId, currentlyEngagedEnemyUnitIds: [] };
+  const { parentContactModelId } = parameters;
+  const resolution = resolveOfficialSummonDeploymentV1({ state, summonDataBundle: state.officialSummonDataBundle,
+    sideKey: domain.sideKey, parentPieceId: domain.pieceId, summonedPieceId: createdPieceId,
+    sourceDefinitionId: domain.definitionId, triggerEventHash, parentContactModelId, placementPlan });
+  const canonicalParameters = { parentContactModelId, placementPlan };
+  const plan = seal({ ...without(priorPlan, ['planHash']), domainId: domain.domainId, canonicalParameters,
+    domainConstraints: domain.constraints, stateHashBefore: hashStarcraftTmgContract(state) }, 'planHash');
+  return { canonicalParameters, action: { ...original, unitLifecyclePlan: plan }, resolution };
+}
+function settleCommittedSummon(bundle, stateInput, original, parameters, options) {
+  const { action, canonicalParameters, resolution } = prepareCommittedSummon(bundle, stateInput, original, parameters);
+  const state = clone(stateInput);
+  const route = bundle.routes.find(row => row.definitionId === action.definitionId);
+  const child = state.pieces.find(row => row.id === original.unitLifecyclePlan.canonicalParameters.createdPieceId);
+  const events = [];
+  deploySummonedPiece(state, route, action, { ...canonicalParameters, summonResolution: resolution }, child, events);
+  state.log.push({ id: 'log-' + (state.log.length + 1), round: state.round, phase: state.phase, action, events: clone(events) });
+  return { ok: true, state, action, events, postRevision: Number(options?.postRevision || 0) };
+}
+function respawnPlacementFields(state, pieceId, modelIds, maxItems) {
+  const actor = state.pieces.find(row => row.id === pieceId);
+  const restored = { type: 'string', enum: modelIds ?? [...(actor?.destroyedModelIds || [])] };
+  return { type: 'object', title: '恢复模型', required: ['leadingModelId', 'placements'], properties: {
+    leadingModelId: restored,
+    placements: { type: 'array', minItems: 0, maxItems: maxItems ?? restored.enum.length,
+      items: { type: 'object', required: ['modelId', 'contactModelId', 'xMilliInches', 'yMilliInches'], properties: {
+        modelId: restored, contactModelId: { type: 'string', enum: liveModels(actor).map(model => model.id) },
+        xMilliInches: { type: 'integer' }, yMilliInches: { type: 'integer' }, rotationDegrees: { type: 'number' },
+      } } },
+  } };
+}
+function committedRespawnDomain(bundle, state, original) {
+  const { unitLifecyclePlan: plan, definitionId, pieceId, sideKey, phase } = original;
+  const route = bundle.routes.find(row => row.definitionId === definitionId);
+  const actor = state.pieces.find(row => row.id === pieceId);
+  const committed = state.unitLifecycleUseHistory?.some(row => row.planHash === plan.planHash
+    && row.sourceInstanceId === plan.sourceInstanceId && row.definitionId === definitionId
+    && row.pieceId === pieceId && row.sideKey === sideKey && row.phase === phase && row.round === Number(state.round));
+  if (route?.effectKind !== 'respawn_models' || route.routeHash !== plan.sourceRouteHash || !committed
+    || !activePiece(actor) || actor.sideKey !== sideKey || sideKey !== state.activeSideKey || phase !== state.phase) {
+    fail('UNIT_LIFECYCLE_COMMITTED_RESPAWN_INVALID');
+  }
+  const returnedIds = plan.canonicalParameters.respawnResolution.returnedModelIds;
+  const schema = { type: 'object', required: ['placementPlan'],
+    placementPlan: respawnPlacementFields(state, pieceId, returnedIds, returnedIds.length) };
+  return seal({ schemaVersion: 'starcraft_tmg_official_parameter_domain_v1',
+    semanticVersion: '1.0.0', parameterKind: OFFICIAL_UNIT_LIFECYCLE_FAMILY_PARAMETER_KIND,
+    actionType: original.actionType, executorId: OFFICIAL_UNIT_LIFECYCLE_FAMILY_ADAPTER_ID,
+    executorVersion: OFFICIAL_UNIT_LIFECYCLE_FAMILY_ADAPTER_VERSION, definitionId,
+    effectKind: route.effectKind, abilityName: route.abilityName, pieceId, sideKey, phase,
+    parameterSchema: schema, constraints: { ...plan.domainConstraints, placementCostCommitted: true,
+      committedRespawnPlanHash: plan.planHash }, confirmationClass: 'rules_owned_direct_action',
+    trainingTruth: false }, 'domainId');
+}
+function prepareCommittedRespawn(bundle, state, original, parameters) {
+  const domain = committedRespawnDomain(bundle, state, original);
+  if (!object(parameters) || Object.keys(parameters).length !== 1) fail('UNIT_LIFECYCLE_COMMITTED_RESPAWN_PARAMETERS_INVALID');
+  const placementPlan = canonicalPlacement(parameters.placementPlan);
+  const priorPlan = original.unitLifecyclePlan;
+  const originalIds = priorPlan.canonicalParameters.respawnResolution.returnedModelIds;
+  if (!originalIds.includes(placementPlan.leadingModelId)
+    || placementPlan.placements.some(row => !originalIds.includes(row.modelId))) {
+    fail('UNIT_LIFECYCLE_COMMITTED_RESPAWN_MODEL_CHANGED');
+  }
+  const route = bundle.routes.find(row => row.definitionId === original.definitionId);
+  const actor = state.pieces.find(row => row.id === original.pieceId);
+  const canonicalParameters = { placementPlan };
+  const resolution = resolveRespawnPlacement(state, actor, route, priorPlan.canonicalParameters.triggerEventHash, placementPlan);
+  const plan = seal({ ...without(priorPlan, ['planHash']), domainId: domain.domainId,
+    canonicalParameters, domainConstraints: domain.constraints, stateHashBefore: hashStarcraftTmgContract(state) }, 'planHash');
+  return { canonicalParameters, action: { ...original, unitLifecyclePlan: plan }, route, resolution };
+}
+function settleCommittedRespawn(bundle, stateInput, original, parameters, options) {
+  const { action, route, resolution } = prepareCommittedRespawn(bundle, stateInput, original, parameters);
+  const state = clone(stateInput);
+  const actor = state.pieces.find(piece => piece.id === action.pieceId);
+  const events = [];
+  applyRespawnPlacement(state, actor, route, resolution, events);
+  state.log.push({ id: `log-${state.log.length + 1}`, round: state.round, phase: state.phase, action, events: clone(events) });
+  return { ok: true, state, action, events, postRevision: Number(options?.postRevision || 0) };
+}
+
 function lifecycle(bundle, stateInput, request = {}) {
   const eventKind = String(request.eventKind || "");
   if (!["round_end", "cleanup_and_refresh"].includes(eventKind)) return null;
@@ -2229,6 +2695,28 @@ export function createOfficialUnitLifecycleFamilyAdapterV1(bundle) {
     legalSpace: (state, options = {}) => enumerate(bundle, state, options),
     preview: (state, request = {}) => preview(bundle, state, request),
     apply: (state, request = {}) => apply(bundle, state, request),
+    applyPhasePrism: (state, action, options) => apply(bundle, state, { action, options }, 'phase_prism_direct'),
+    commitDeferredPhasePrism: (state, action, options) => apply(bundle, state, { action, options }, 'phase_prism'),
+    settleDeferredPhasePrism: (state, action) => settleDeferredPhasePrism(bundle, state, action),
+    singleModelSummonSubject: (state, action) => deferredSummonSubject(bundle, state, action, false),
+    multiModelSummonSubject: (state, action) => deferredSummonSubject(bundle, state, action, true),
+    commitDeferredSummon: (state, action, options) => apply(bundle, state, { action, options }, 'summon'),
+    commitDeferredMultiModelSummon: (state, action, options) => apply(bundle, state, { action, options }, 'multi_model_summon'),
+    settleDeferredSummon: (state, action) => settleDeferredSummon(bundle, state, action),
+    committedSummonDomain: (state, original) => committedSummonDomain(bundle, state, original),
+    prepareCommittedSummon: (state, original, parameters) => prepareCommittedSummon(bundle, state, original, parameters),
+    settleCommittedSummon: (state, original, parameters, options) => settleCommittedSummon(bundle, state, original, parameters, options),
+    singleModelSpecialSetSubject: (state, action) => singleModelSpecialSetSubject(bundle, state, action),
+    commitDeferredSpecialUnitSet: (state, action, options) => apply(bundle, state, { action, options }, 'special_set'),
+    settleDeferredSpecialUnitSet: (state, action) => settleDeferredSpecialUnitSet(bundle, state, action),
+    deferredMorphSubject: (state, action) => deferredMorphSubject(bundle, state, action),
+    commitDeferredMorph: (state, action, options) => apply(bundle, state, { action, options }, 'morph'),
+    settleDeferredMorph: (state, action) => settleDeferredMorph(bundle, state, action),
+    respawnPlacementFields,
+    commitDeferredRespawn: (state, action, options) => apply(bundle, state, { action, options }, 'respawn'),
+    committedRespawnDomain: (state, original) => committedRespawnDomain(bundle, state, original),
+    prepareCommittedRespawn: (state, original, parameters) => prepareCommittedRespawn(bundle, state, original, parameters),
+    settleCommittedRespawn: (state, original, parameters, options) => settleCommittedRespawn(bundle, state, original, parameters, options),
     query: (state, request = {}) => query(bundle, state, request),
     lifecycle: (state, request = {}) => lifecycle(bundle, state, request),
   });

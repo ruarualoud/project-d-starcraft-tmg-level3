@@ -1,0 +1,43 @@
+{
+  "schema": "starcraft_tmg_wave4_terran_charge_legacy_cold_v1",
+  "status": "passed_read_only",
+  "results": [
+    {
+      "id": "legacy-infested_marine",
+      "originalSignedActions": 6,
+      "stateHash": "40866811f31b6f8e474d871d5bb4447463a9aec1f23bb07160a008a9e5458ae3",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "newActions": 0,
+      "oldPolicyControl": false
+    },
+    {
+      "id": "legacy-infested_trooper",
+      "originalSignedActions": 6,
+      "stateHash": "5b4a8d7b75077cc9ebb32ca32f67dbd1641c47e96cc27556aa7acb7b7a662bb0",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "newActions": 0,
+      "oldPolicyControl": false
+    },
+    {
+      "id": "old-missing-impact-catalogue-control",
+      "originalSignedActions": 9,
+      "stateHash": "41f2989b719cb055a839cafacd4506fe8e6c7972a667e88c71f9c3de2547e074",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "sourceOpenedReadOnly": true,
+      "newActions": 0,
+      "oldPolicyControl": true
+    }
+  ],
+  "newActions": 0,
+  "sourceHeldDefinitions": 39,
+  "newCompleteAtoms": 0,
+  "implementedCumulativeAtoms": 7,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

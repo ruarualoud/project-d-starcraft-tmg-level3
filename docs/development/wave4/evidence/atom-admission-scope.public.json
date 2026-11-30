@@ -1,0 +1,55 @@
+{
+  "schema": "starcraft_tmg_wave4_atom_admission_scope_v1",
+  "status": "passed_read_only_analysis",
+  "scope": "scoped_wave4_human_engineering_with_held_records_excluded",
+  "inventoryHash": "c922fc85ecafdbe88597dae454b3263727f9732d12f639d297fbabdec87a7543",
+  "sourceReviewHash": "95d69e9f69a7b162c9b62525c2601b3567feddbbe60d161f5fbe55fff5802c1c",
+  "builderRef": "build/wave4-web/pvp-data-candidate-v3/armyBuilder.json",
+  "builderHash": "68f020f92b145a0760efabae07bc15f84c8822e8fc967799c081652bdce5e591",
+  "currentBuilderSelectedRecords": 115,
+  "fullSourceRecords": 119,
+  "sourceHeldDefinitions": 39,
+  "sourceHeldRecordKeys": [
+    "army_units:alarak",
+    "army_units:archon",
+    "army_units:infested_goliath",
+    "army_units:infested_siege_tank"
+  ],
+  "indirectlyUnavailableDefinitionIds": [
+    "unit:alarak/commander-any-phase@1",
+    "unit:alarak/highlord-of-the-tal-darim-any-phase@1",
+    "unit:alarak/sacrifice-any-phase@1",
+    "unit:alarak/wrath-of-the-highlord-assault-phase@1",
+    "unit:alarak/destruction-wave-assault-phase@1",
+    "unit:alarak/empower-me-assault-phase@1",
+    "unit:alarak/devastating-charge-assault-phase@1"
+  ],
+  "reviewedPendingRuntimeRecordKeys": [],
+  "allRequiredNewAtoms": 18,
+  "requiredByNonHeldRecords": 16,
+  "heldRecordOnlyAtoms": [
+    {
+      "atomId": "rule-atom:wave4/friendly-damage-payment@1",
+      "requiredByDefinitionIds": [
+        "unit:alarak/sacrifice-any-phase@1",
+        "unit:alarak/wrath-of-the-highlord-assault-phase@1",
+        "unit:alarak/destruction-wave-assault-phase@1",
+        "unit:alarak/empower-me-assault-phase@1"
+      ]
+    },
+    {
+      "atomId": "rule-atom:wave4/incoming-damage-sacrifice@1",
+      "requiredByDefinitionIds": [
+        "unit:alarak/sacrifice-any-phase@1"
+      ]
+    }
+  ],
+  "abilityScope": "scoped_native_abilities_v29",
+  "implementedNewGameAtoms": 16,
+  "remainingNonHeldAtoms": 0,
+  "frozenDenominatorUnchanged": true,
+  "nativeActionsAdded": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

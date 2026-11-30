@@ -1,0 +1,785 @@
+{
+  "schema": "starcraft_tmg_wave4_firebat_settlement_receipts_v1",
+  "status": "verified_existing_scope_receipts",
+  "results": [
+    {
+      "evidenceRef": "firebat-flamer-attack.public.json",
+      "roomId": "wave4-firebat-flamer-ranged-flamer-coverage-Un38lo",
+      "signedActions": 11,
+      "stateHash": "7d15a25b104855e847d8c292d3f97e10876d8c71f85b205962fa4afa168588c9",
+      "melee": false,
+      "web": false,
+      "completionRevision": 11,
+      "resolved": [
+        {
+          "revision": 2,
+          "batchId": "firebat-model-1::ally",
+          "targetId": "ally",
+          "targetKind": "spillover",
+          "coveredModels": 1,
+          "targetOwner": "player1",
+          "attackDice": 1,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "fixedSurge": 0,
+          "totalDamage": 0,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 4,
+          "batchId": "numeric",
+          "targetId": "enemy",
+          "targetKind": "numeric",
+          "attackDice": 8,
+          "armourDice": 5,
+          "evadeDice": 0,
+          "totalDamage": 4,
+          "casualtyModelIds": [
+            "enemy-model-1",
+            "enemy-model-2"
+          ],
+          "supplyLost": 0,
+          "casualtyOwner": "player2",
+          "reusedOriginalDice": true
+        },
+        {
+          "revision": 6,
+          "batchId": "firebat-model-1::enemy",
+          "targetId": "enemy",
+          "targetKind": "primary",
+          "coveredModels": 4,
+          "targetOwner": "player2",
+          "attackDice": 4,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "fixedSurge": 4,
+          "totalDamage": 3,
+          "casualtyModelIds": [
+            "enemy-model-3"
+          ],
+          "supplyLost": 1,
+          "casualtyOwner": "player2",
+          "reusedOriginalDice": true
+        },
+        {
+          "revision": 7,
+          "batchId": "firebat-model-1::firebat",
+          "targetId": "firebat",
+          "targetKind": "spillover",
+          "coveredModels": 1,
+          "targetOwner": "player1",
+          "attackDice": 1,
+          "armourDice": 1,
+          "evadeDice": 0,
+          "fixedSurge": 0,
+          "totalDamage": 0,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 9,
+          "batchId": "firebat-model-3::enemy",
+          "targetId": "enemy",
+          "targetKind": "primary",
+          "coveredModels": 2,
+          "targetOwner": "player2",
+          "attackDice": 2,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "fixedSurge": 2,
+          "totalDamage": 1,
+          "casualtyModelIds": [
+            "enemy-model-4"
+          ],
+          "supplyLost": 0,
+          "casualtyOwner": "player2",
+          "reusedOriginalDice": true
+        },
+        {
+          "revision": 11,
+          "batchId": "firebat-model-3::ally",
+          "targetId": "ally",
+          "targetKind": "spillover",
+          "coveredModels": 4,
+          "targetOwner": "player1",
+          "attackDice": 4,
+          "armourDice": 3,
+          "evadeDice": 0,
+          "fixedSurge": 0,
+          "totalDamage": 2,
+          "casualtyModelIds": [
+            "ally-model-1"
+          ],
+          "supplyLost": 0,
+          "casualtyOwner": "player1",
+          "reusedOriginalDice": true
+        }
+      ],
+      "skipped": [],
+      "invalidSpilloverSurgeRejected": true,
+      "invalidSpilloverLockedInRejected": true,
+      "tamperedStageDieRejected": true,
+      "wrongCasualtySeatRejected": true
+    },
+    {
+      "evidenceRef": "firebat-stimpack-flamer.public.json",
+      "roomId": "wave4-firebat-stimpack-flamer-jpvNvS",
+      "signedActions": 33,
+      "stateHash": "65489937e43ae7d8b509afebf07b85888febe331e55398870f28199ad0c75da9",
+      "melee": false,
+      "web": false,
+      "completionRevision": 20,
+      "resolved": [
+        {
+          "revision": 12,
+          "batchId": "firebat-model-3::ally",
+          "targetId": "ally",
+          "targetKind": "spillover",
+          "coveredModels": 4,
+          "targetOwner": "player1",
+          "attackDice": 4,
+          "armourDice": 4,
+          "evadeDice": 0,
+          "fixedSurge": 0,
+          "totalDamage": 4,
+          "casualtyModelIds": [
+            "ally-model-1",
+            "ally-model-2"
+          ],
+          "supplyLost": 0,
+          "casualtyOwner": "player1",
+          "reusedOriginalDice": true
+        },
+        {
+          "revision": 16,
+          "batchId": "numeric",
+          "targetId": "enemy",
+          "targetKind": "numeric",
+          "attackDice": 10,
+          "armourDice": 6,
+          "evadeDice": 0,
+          "totalDamage": 5,
+          "casualtyModelIds": [
+            "enemy-model-1",
+            "enemy-model-2"
+          ],
+          "supplyLost": 0,
+          "casualtyOwner": "player2",
+          "reusedOriginalDice": true
+        },
+        {
+          "revision": 20,
+          "batchId": "firebat-model-3::enemy",
+          "targetId": "enemy",
+          "targetKind": "primary",
+          "coveredModels": 3,
+          "targetOwner": "player2",
+          "attackDice": 3,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "fixedSurge": 3,
+          "totalDamage": 3,
+          "casualtyModelIds": [
+            "enemy-model-3",
+            "enemy-model-4"
+          ],
+          "supplyLost": 1,
+          "casualtyOwner": "player2",
+          "reusedOriginalDice": true
+        }
+      ],
+      "skipped": [],
+      "invalidSpilloverSurgeRejected": true,
+      "invalidSpilloverLockedInRejected": true,
+      "tamperedStageDieRejected": true,
+      "wrongCasualtySeatRejected": true
+    },
+    {
+      "evidenceRef": "firebat-flamer-attack-web.public.json",
+      "roomId": "product-wave4-web-firebat-flamer",
+      "signedActions": 10,
+      "stateHash": "1127937e097ebda47fb4546a5fba401fce219f8ff82616d876e35a49dc50b480",
+      "melee": false,
+      "web": true,
+      "completionRevision": 10,
+      "resolved": [
+        {
+          "revision": 3,
+          "batchId": "numeric",
+          "targetId": "enemy",
+          "targetKind": "numeric",
+          "attackDice": 8,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "totalDamage": 2,
+          "casualtyModelIds": [
+            "enemy-model-1"
+          ],
+          "supplyLost": 0,
+          "casualtyOwner": "player2",
+          "reusedOriginalDice": true
+        },
+        {
+          "revision": 5,
+          "batchId": "firebat-model-1::enemy",
+          "targetId": "enemy",
+          "targetKind": "primary",
+          "coveredModels": 5,
+          "targetOwner": "player2",
+          "attackDice": 5,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "fixedSurge": 5,
+          "totalDamage": 2,
+          "casualtyModelIds": [
+            "enemy-model-2"
+          ],
+          "supplyLost": 0,
+          "casualtyOwner": "player2",
+          "reusedOriginalDice": true
+        },
+        {
+          "revision": 6,
+          "batchId": "firebat-model-1::ally",
+          "targetId": "ally",
+          "targetKind": "spillover",
+          "coveredModels": 1,
+          "targetOwner": "player1",
+          "attackDice": 1,
+          "armourDice": 1,
+          "evadeDice": 0,
+          "fixedSurge": 0,
+          "totalDamage": 0,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 7,
+          "batchId": "firebat-model-1::firebat",
+          "targetId": "firebat",
+          "targetKind": "spillover",
+          "coveredModels": 1,
+          "targetOwner": "player1",
+          "attackDice": 1,
+          "armourDice": 1,
+          "evadeDice": 0,
+          "fixedSurge": 0,
+          "totalDamage": 1,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 8,
+          "batchId": "firebat-model-3::enemy",
+          "targetId": "enemy",
+          "targetKind": "primary",
+          "coveredModels": 3,
+          "targetOwner": "player2",
+          "attackDice": 3,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "fixedSurge": 3,
+          "totalDamage": 1,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 10,
+          "batchId": "firebat-model-3::ally",
+          "targetId": "ally",
+          "targetKind": "spillover",
+          "coveredModels": 4,
+          "targetOwner": "player1",
+          "attackDice": 4,
+          "armourDice": 3,
+          "evadeDice": 0,
+          "fixedSurge": 0,
+          "totalDamage": 2,
+          "casualtyModelIds": [
+            "ally-model-1"
+          ],
+          "supplyLost": 0,
+          "casualtyOwner": "player1",
+          "reusedOriginalDice": true
+        }
+      ],
+      "skipped": [],
+      "invalidSpilloverSurgeRejected": true,
+      "invalidSpilloverLockedInRejected": true,
+      "tamperedStageDieRejected": true,
+      "wrongCasualtySeatRejected": true
+    },
+    {
+      "evidenceRef": "firebat-flamer-melee.public.json",
+      "roomId": "wave4-firebat-flamer-melee-flamer-melee-arSckY",
+      "signedActions": 11,
+      "stateHash": "b2dba5c5635f3e893ed250a9f60753ce9b6969f7b35f29bbeedc152b0593440f",
+      "melee": true,
+      "web": false,
+      "completionRevision": 11,
+      "resolved": [
+        {
+          "revision": 5,
+          "batchId": "numeric",
+          "targetId": "enemy",
+          "targetKind": "numeric",
+          "attackDice": 2,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "totalDamage": 2,
+          "casualtyModelIds": [
+            "enemy-model-2"
+          ],
+          "supplyLost": 0,
+          "casualtyOwner": "player2",
+          "reusedOriginalDice": true
+        },
+        {
+          "revision": 8,
+          "batchId": "firebat-model-2::enemy",
+          "targetId": "enemy",
+          "targetKind": "primary",
+          "coveredModels": 1,
+          "targetOwner": "player2",
+          "attackDice": 1,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "fixedSurge": 1,
+          "totalDamage": 0,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 11,
+          "batchId": "firebat-model-2::ally",
+          "targetId": "ally",
+          "targetKind": "spillover",
+          "coveredModels": 4,
+          "targetOwner": "player1",
+          "attackDice": 4,
+          "armourDice": 1,
+          "evadeDice": 0,
+          "fixedSurge": 0,
+          "totalDamage": 1,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        }
+      ],
+      "skipped": [],
+      "invalidSpilloverSurgeRejected": true,
+      "wrongCasualtySeatRejected": true
+    },
+    {
+      "evidenceRef": "firebat-flamer-melee-close-ranks.public.json",
+      "roomId": "wave4-firebat-flamer-melee-flamer-melee-AXwURF",
+      "signedActions": 12,
+      "stateHash": "079d70b902a67f6a58f309ce01aed1e55107adcb9223760f410c59a9c67170a0",
+      "melee": true,
+      "web": false,
+      "completionRevision": 12,
+      "resolved": [
+        {
+          "revision": 4,
+          "batchId": "numeric",
+          "targetId": "enemy",
+          "targetKind": "numeric",
+          "attackDice": 2,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "totalDamage": 1,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 8,
+          "batchId": "firebat-model-2::enemy",
+          "targetId": "enemy",
+          "targetKind": "primary",
+          "coveredModels": 2,
+          "targetOwner": "player2",
+          "attackDice": 2,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "fixedSurge": 2,
+          "totalDamage": 1,
+          "casualtyModelIds": [
+            "enemy-model-2"
+          ],
+          "supplyLost": 0,
+          "casualtyOwner": "player2",
+          "reusedOriginalDice": true
+        },
+        {
+          "revision": 12,
+          "batchId": "firebat-model-2::ally",
+          "targetId": "ally",
+          "targetKind": "spillover",
+          "coveredModels": 4,
+          "targetOwner": "player1",
+          "attackDice": 4,
+          "armourDice": 3,
+          "evadeDice": 0,
+          "fixedSurge": 0,
+          "totalDamage": 2,
+          "casualtyModelIds": [
+            "ally-model-1"
+          ],
+          "supplyLost": 0,
+          "casualtyOwner": "player1",
+          "reusedOriginalDice": true
+        }
+      ],
+      "skipped": [],
+      "invalidSpilloverSurgeRejected": true,
+      "wrongCasualtySeatRejected": true
+    },
+    {
+      "evidenceRef": "firebat-stimpack-flamer-melee.public.json",
+      "roomId": "wave4-firebat-stimpack-flamer-melee-Wz31J8",
+      "signedActions": 39,
+      "stateHash": "70a4863bc15509b5baea375e9a2c2b4e0b62452f7250156c648151db1b6646d4",
+      "melee": true,
+      "web": false,
+      "completionRevision": 24,
+      "resolved": [
+        {
+          "revision": 16,
+          "batchId": "numeric",
+          "targetId": "enemy",
+          "targetKind": "numeric",
+          "attackDice": 2,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "totalDamage": 2,
+          "casualtyModelIds": [
+            "enemy-model-2"
+          ],
+          "supplyLost": 0,
+          "casualtyOwner": "player2",
+          "reusedOriginalDice": true
+        },
+        {
+          "revision": 19,
+          "batchId": "firebat-model-2::enemy",
+          "targetId": "enemy",
+          "targetKind": "primary",
+          "coveredModels": 1,
+          "targetOwner": "player2",
+          "attackDice": 1,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "fixedSurge": 1,
+          "totalDamage": 1,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 24,
+          "batchId": "firebat-model-2::ally",
+          "targetId": "ally",
+          "targetKind": "spillover",
+          "coveredModels": 4,
+          "targetOwner": "player1",
+          "attackDice": 4,
+          "armourDice": 4,
+          "evadeDice": 0,
+          "fixedSurge": 0,
+          "totalDamage": 4,
+          "casualtyModelIds": [
+            "ally-model-1",
+            "ally-model-2"
+          ],
+          "supplyLost": 0,
+          "casualtyOwner": "player1",
+          "reusedOriginalDice": true
+        }
+      ],
+      "skipped": [],
+      "invalidSpilloverSurgeRejected": true,
+      "wrongCasualtySeatRejected": true
+    },
+    {
+      "evidenceRef": "firebat-flamer-melee-web.public.json",
+      "roomId": "product-wave4-web-firebat-flamer-melee",
+      "signedActions": 12,
+      "stateHash": "84961bfffd3e759cfc38aa46c2628c0f166cd2a4c73391b11b0384401874523d",
+      "melee": true,
+      "web": true,
+      "completionRevision": 12,
+      "resolved": [
+        {
+          "revision": 5,
+          "batchId": "numeric",
+          "targetId": "enemy",
+          "targetKind": "numeric",
+          "attackDice": 2,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "totalDamage": 2,
+          "casualtyModelIds": [
+            "enemy-model-2"
+          ],
+          "supplyLost": 0,
+          "casualtyOwner": "player2",
+          "reusedOriginalDice": true
+        },
+        {
+          "revision": 8,
+          "batchId": "firebat-model-2::enemy",
+          "targetId": "enemy",
+          "targetKind": "primary",
+          "coveredModels": 1,
+          "targetOwner": "player2",
+          "attackDice": 1,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "fixedSurge": 1,
+          "totalDamage": 1,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 12,
+          "batchId": "firebat-model-2::ally",
+          "targetId": "ally",
+          "targetKind": "spillover",
+          "coveredModels": 4,
+          "targetOwner": "player1",
+          "attackDice": 4,
+          "armourDice": 3,
+          "evadeDice": 0,
+          "fixedSurge": 0,
+          "totalDamage": 2,
+          "casualtyModelIds": [
+            "ally-model-1"
+          ],
+          "supplyLost": 0,
+          "casualtyOwner": "player1",
+          "reusedOriginalDice": true
+        }
+      ],
+      "skipped": [],
+      "invalidSpilloverSurgeRejected": true,
+      "wrongCasualtySeatRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-siege-detonation-match-skirmish.public.json",
+      "roomId": "product-wave4-pvp-9003294a-a451-4c9d-879b-28c1177be399",
+      "signedActions": 154,
+      "stateHash": "fe705c72b68ff7398285de6e366040313583753162f681ad80df047f1b8849a0",
+      "melee": false,
+      "web": true,
+      "completionRevision": 77,
+      "resolved": [
+        {
+          "revision": 75,
+          "batchId": "numeric",
+          "targetId": "player1-unit-1",
+          "targetKind": "numeric",
+          "attackDice": 2,
+          "armourDice": 2,
+          "evadeDice": 0,
+          "totalDamage": 0,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 77,
+          "batchId": "player2-unit-1-model-3::player1-unit-1",
+          "targetId": "player1-unit-1",
+          "targetKind": "primary",
+          "coveredModels": 1,
+          "targetOwner": "player1",
+          "attackDice": 1,
+          "armourDice": 1,
+          "evadeDice": 0,
+          "fixedSurge": 1,
+          "totalDamage": 0,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        }
+      ],
+      "skipped": [],
+      "webTerminal": true,
+      "declarationRevision": 72,
+      "coverageReceiptHash": "c095d4bd457d0409098aaf7f747f6756edee2ba9ee9a681a68b910b6b7521d5f",
+      "tamperedStageDieRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-tal-darim-reserve-aura-match-skirmish.public.json",
+      "roomId": "product-wave4-pvp-c66d2b1a-1320-48b3-ad4c-22c2069768e1",
+      "signedActions": 167,
+      "stateHash": "ed2e6444525e5f56fb5d7e2c4c4ddcabeefb40d01ead42b1fdcd029cefc808e9",
+      "melee": false,
+      "web": true,
+      "completionRevision": 87,
+      "resolved": [
+        {
+          "revision": 84,
+          "batchId": "numeric",
+          "targetId": "player1-unit-1",
+          "targetKind": "numeric",
+          "attackDice": 2,
+          "armourDice": 2,
+          "evadeDice": 0,
+          "totalDamage": 1,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 87,
+          "batchId": "player2-unit-1-model-3::player1-unit-1",
+          "targetId": "player1-unit-1",
+          "targetKind": "primary",
+          "coveredModels": 2,
+          "targetOwner": "player1",
+          "attackDice": 2,
+          "armourDice": 2,
+          "evadeDice": 0,
+          "fixedSurge": 2,
+          "totalDamage": 1,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        }
+      ],
+      "skipped": [],
+      "webTerminal": true,
+      "declarationRevision": 81,
+      "coverageReceiptHash": "455d3cbf6305cdfec21215eb76b24d2bf7fdae225a0a59f2b3aac0cbbf69d600",
+      "tamperedStageDieRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-tactics-match-skirmish.public.json",
+      "roomId": "product-wave4-pvp-257973f2-7c9f-437d-8a6a-7d721e720527",
+      "signedActions": 175,
+      "stateHash": "13300922d9730faf2c6925a4d5b8014313b1caa84020a304773d446a1fe67ea9",
+      "melee": false,
+      "web": true,
+      "completionRevision": 93,
+      "resolved": [
+        {
+          "revision": 90,
+          "batchId": "numeric",
+          "targetId": "player1-unit-1",
+          "targetKind": "numeric",
+          "attackDice": 2,
+          "armourDice": 2,
+          "evadeDice": 0,
+          "totalDamage": 1,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 93,
+          "batchId": "player2-unit-1-model-3::player1-unit-1",
+          "targetId": "player1-unit-1",
+          "targetKind": "primary",
+          "coveredModels": 2,
+          "targetOwner": "player1",
+          "attackDice": 2,
+          "armourDice": 2,
+          "evadeDice": 0,
+          "fixedSurge": 2,
+          "totalDamage": 1,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        }
+      ],
+      "skipped": [],
+      "webTerminal": true,
+      "declarationRevision": 87,
+      "coverageReceiptHash": "e21d8d5cfeea1f4cf62f0c122df70ea3d7ba4542ed4391bba5a5df53eaca20db",
+      "coldReplayRef": "pvp-engineering-web-tactics-terminal-replay-skirmish.public.json",
+      "tamperedStageDieRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-roachling-match-skirmish.public.json",
+      "roomId": "product-wave4-pvp-2d1c5775-439f-4a08-9a77-2f67470ec6b2",
+      "signedActions": 133,
+      "stateHash": "1b1e632cbca854aa02544b4f85632ee853f9c7732d99e69c58d5ac92e499006d",
+      "melee": false,
+      "web": true,
+      "completionRevision": 73,
+      "resolved": [
+        {
+          "revision": 72,
+          "batchId": "numeric",
+          "targetId": "summoned:1:roachling",
+          "targetKind": "numeric",
+          "attackDice": 2,
+          "armourDice": 0,
+          "evadeDice": 0,
+          "totalDamage": 2,
+          "casualtyModelIds": [
+            "summoned:1:roachling-model-2"
+          ],
+          "supplyLost": 0
+        }
+      ],
+      "skipped": [
+        "player1-unit-1-model-1::summoned:1:roachling"
+      ],
+      "webTerminal": true,
+      "declarationRevision": 70,
+      "coverageReceiptHash": "b3c8a096812d1aa6543dec43152de4a89d196a43b035164bf120e5c6ef0fcf6f",
+      "coldReplayRef": "pvp-engineering-web-roachling-terminal-replay-skirmish.public.json",
+      "signedSkipVerified": true,
+      "tamperedSkippedTargetRejected": true
+    },
+    {
+      "evidenceRef": "pvp-engineering-web-slayer-elevated-match-skirmish.public.json",
+      "roomId": "product-wave4-pvp-a7cbc670-7ad3-4782-8a7d-c1a86ec1f926",
+      "signedActions": 174,
+      "stateHash": "3f6b4c7ed75060cc41244305fa24e101c9ce75153cc66972e38643ac6952dba9",
+      "melee": false,
+      "web": true,
+      "completionRevision": 91,
+      "resolved": [
+        {
+          "revision": 89,
+          "batchId": "numeric",
+          "targetId": "player1-unit-1",
+          "targetKind": "numeric",
+          "attackDice": 2,
+          "armourDice": 2,
+          "evadeDice": 0,
+          "totalDamage": 2,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        },
+        {
+          "revision": 91,
+          "batchId": "player2-unit-1-model-3::player1-unit-1",
+          "targetId": "player1-unit-1",
+          "targetKind": "primary",
+          "coveredModels": 2,
+          "targetOwner": "player1",
+          "attackDice": 2,
+          "armourDice": 2,
+          "evadeDice": 0,
+          "fixedSurge": 2,
+          "totalDamage": 0,
+          "casualtyModelIds": [],
+          "supplyLost": 0
+        }
+      ],
+      "skipped": [],
+      "webTerminal": true,
+      "declarationRevision": 86,
+      "coverageReceiptHash": "63e0b5df3b0e10e60756ff2b62e734f2dd2348185ea69c3ab4f305dce472ab3f",
+      "coldReplayRef": "pvp-engineering-web-slayer-elevated-terminal-replay-skirmish.public.json",
+      "tamperedStageDieRejected": true
+    }
+  ],
+  "geometryMillimetres": [
+    190,
+    60
+  ],
+  "engineeringOnly": true,
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

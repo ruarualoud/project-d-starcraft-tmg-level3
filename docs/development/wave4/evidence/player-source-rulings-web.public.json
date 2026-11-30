@@ -1,0 +1,20 @@
+{
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v4",
+  "abilityScope": "scoped_native_abilities_v30",
+  "rooms": [
+    {
+      "scale": "Skirmish",
+      "minerals": 500,
+      "builderSeats": 2,
+      "nativeZergUnits": 2
+    },
+    {
+      "scale": "Standard",
+      "minerals": 2000,
+      "builderSeats": 2,
+      "nativeZergUnits": 2,
+      "nativeRoomEnteredByBothSeats": true
+    }
+  ],
+  "fullMatch": false
+}

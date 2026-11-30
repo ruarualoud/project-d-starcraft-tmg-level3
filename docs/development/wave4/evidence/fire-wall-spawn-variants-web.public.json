@@ -1,0 +1,243 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-spawn-variants-web-3eYklY",
+  "results": [
+    {
+      "kind": "fire-wall-special-set-tal_darim_pylon-wall",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-tal_darim_pylon-wall-fire-wall-special-set-IhGrr7",
+      "sourceStateHash": "c02f7b1ef5c8f93a2eb69c9cee5249adb8b9a834902b7292b2788c1d27265942",
+      "sourcePrefixReceipts": 5,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "card:tal_darim/proxy-pylon-any@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "d327be1c071baedb9d1c5e0708eb339da3e5e68553cb7d1537d45e492a54adce"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "d2be66ab2c51aadd10139c5e88011111cd6a27088e3bb50737eced5155abc420"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "b7f122bf59d4dc0612b3aaec5d9962582011baeff2ac69318b0b9d52aa07633f"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-special-set-tal_darim_pylon-wall",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "coordinate"
+          ],
+          "modelCount": 3,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "card:tal_darim/proxy-pylon-any@1",
+      "paidWith": "tactical_card_exhausted",
+      "paymentCount": 1,
+      "damageBeforePlacement": true,
+      "offBoardDuringHits": true,
+      "parentActivationRetained": true,
+      "destroyedBeforeDeployment": false
+    },
+    {
+      "kind": "fire-wall-special-set-infested_missile_turret-wall",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-infested_missile_turret-wall-fire-wall-special-set-IhGrr7",
+      "sourceStateHash": "f2c0218cce05efd669260108ba06ea7ee837606fc448b753d3306079f2e883cb",
+      "sourcePrefixReceipts": 5,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "card:stukov_s_forces/hostile-incubation-any@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "0c3932387beebc025112c02b1df22c62f689bd7608073f263ba53edcbfeb05c3"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "107732279e8a4eff7912b0cd1dcebef684cdc0f8fbe0f26bb1033b861a029f80"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "31b9f6aeda23d6aa324a391f2085b5a0b7c6a49c91bce7c39f913cbac5b75688"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-special-set-infested_missile_turret-wall",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "coordinate"
+          ],
+          "modelCount": 6,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "card:stukov_s_forces/hostile-incubation-any@1",
+      "paidWith": "tactical_card_exhausted",
+      "paymentCount": 1,
+      "damageBeforePlacement": true,
+      "offBoardDuringHits": true,
+      "parentActivationRetained": true,
+      "destroyedBeforeDeployment": false
+    },
+    {
+      "kind": "fire-wall-special-set-sabotage_drone-wall",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-sabotage_drone-wall-fire-wall-special-set-IhGrr7",
+      "sourceStateHash": "45241c49a020f435f3d4891765787d1ea5b6f4f45794ef4b15667677872e4605",
+      "sourcePrefixReceipts": 4,
+      "trace": [
+        {
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "card:nova_covert_ops/griffin-support-any@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "cae6e6bc59eb12b24175e9bc5f12d42c5a6b2c7e00c03d039710ba32b6ddaca7"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "1908c85f2a541795fdfbe7faf8bf82d92cd23b2c05a467d36e23e727f99a811e"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "0f4e24060878a89971ff179e193cb0357ac0bb6498dd6c8e8ffc44d13e2a28b9"
+        }
+      ],
+      "signedActions": 3,
+      "twoSeatsVerified": true,
+      "bothSeatsReplayVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-special-set-sabotage_drone-wall",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "paymentCardInstanceIds",
+            "coordinate"
+          ],
+          "modelCount": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "card:nova_covert_ops/griffin-support-any@1",
+      "paidWith": "tactical_card_exhausted",
+      "paymentCount": 1,
+      "damageBeforePlacement": true,
+      "offBoardDuringHits": true,
+      "parentActivationRetained": true,
+      "destroyedBeforeDeployment": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-special-set-tal_darim_pylon-wall",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "coordinate"
+      ],
+      "modelCount": 3,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "fire-wall-special-set-infested_missile_turret-wall",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "coordinate"
+      ],
+      "modelCount": 6,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "fire-wall-special-set-sabotage_drone-wall",
+      "actionType": "resolve_unit_lifecycle_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "paymentCardInstanceIds",
+        "coordinate"
+      ],
+      "modelCount": 1,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 9,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

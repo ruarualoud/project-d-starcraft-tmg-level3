@@ -78,7 +78,17 @@ function verifyEngagementGraph(graph) {
   return graph;
 }
 
-function targetLedger(piece) {
+function hasPendingMorphBinding(piece) {
+  const binding = piece.officialMorphPendingPlacementBinding;
+  if (!object(binding)) return false;
+  const { createdPieceId, createdRecordKey, sideKey, sourceRouteHash, planHash, morphResolutionHash, bindingHash } = binding;
+  return createdPieceId === piece.id && createdRecordKey === piece.officialUnitRecordKey && sideKey === piece.sideKey
+    && [sourceRouteHash, planHash, morphResolutionHash].every(value => HASH_PATTERN.test(value))
+    && bindingHash === hashStarcraftTmgContract(without(binding, ["bindingHash"]));
+}
+
+function targetLedger(piece, { reservePendingDeployment, generatedPendingPlacement }) {
+  const offBoard = reservePendingDeployment || generatedPendingPlacement;
   if (!object(piece)
     || !String(piece.id || "")
     || !Array.isArray(piece.models)
@@ -89,7 +99,12 @@ function targetLedger(piece) {
     || Number(piece.currentModels) < 1
     || Number(piece.currentModels) > Number(piece.maxModels)
     || piece.models.length !== Number(piece.maxModels)
-    || piece.isOnField !== true
+    || (offBoard
+      ? piece.isOnField !== false || piece.isInReserves !== reservePendingDeployment
+        || piece.models.some(model => model?.isOnField !== false)
+        || generatedPendingPlacement && (piece.deploymentStatus !== 'special_ability_pending_placement'
+          || (!piece.officialGeneratedUnitProfileBinding && !hasPendingMorphBinding(piece)))
+      : piece.isOnField !== true)
     || piece.isDestroyed === true) {
     fail("MULTI_MODEL_CASUALTY_TARGET_LEDGER_INVALID");
   }
@@ -98,24 +113,35 @@ function targetLedger(piece) {
     "MULTI_MODEL_CASUALTY_TARGET_LEDGER_INVALID",
   );
   const activeModelIds = uniqueSortedStrings(piece.models.filter((model) => (
-    model?.isOnField !== false && model?.isDestroyed !== true
+    (offBoard || model?.isOnField !== false) && model?.isDestroyed !== true
   )).map((model) => model.id), "MULTI_MODEL_CASUALTY_TARGET_LEDGER_INVALID");
   const destroyedModelIds = uniqueSortedStrings(
     piece.destroyedModelIds,
     "MULTI_MODEL_CASUALTY_TARGET_LEDGER_INVALID",
   );
-  const derivedDestroyedModelIds = piece.models.filter((model) => (
+  const morphedModelIds = uniqueSortedStrings(
+    piece.morphedModelIds ?? [],
+    "MULTI_MODEL_CASUALTY_TARGET_LEDGER_INVALID",
+  );
+  const removedModels = piece.models.filter((model) => (
     model?.isOnField === false && model?.isDestroyed === true
-  )).map((model) => model.id).sort((left, right) => left.localeCompare(right));
+  ));
+  const derivedDestroyedModelIds = removedModels.filter(model => model.removalCause !== "morph")
+    .map(model => model.id).sort((left, right) => left.localeCompare(right));
+  const derivedMorphedModelIds = removedModels.filter(model => model.removalCause === "morph")
+    .map(model => model.id).sort((left, right) => left.localeCompare(right));
   if (activeModelIds.length !== Number(piece.currentModels)
-    || destroyedModelIds.length !== Number(piece.maxModels) - Number(piece.currentModels)
+    || destroyedModelIds.length + morphedModelIds.length !== Number(piece.maxModels) - Number(piece.currentModels)
     || !isDeepStrictEqual(destroyedModelIds, derivedDestroyedModelIds)
+    || !isDeepStrictEqual(morphedModelIds, derivedMorphedModelIds)
     || activeModelIds.some((modelId) => destroyedModelIds.includes(modelId))) {
     fail("MULTI_MODEL_CASUALTY_TARGET_LEDGER_INVALID");
   }
   const body = {
     schema: "starcraft_tmg_official_casualty_target_ledger_v1",
     targetPieceId: piece.id,
+    ...(reservePendingDeployment ? { reservePendingDeployment: true } : {}),
+    ...(generatedPendingPlacement ? { generatedPendingPlacement: true } : {}),
     targetSideKey: String(piece.sideKey || ""),
     maxModels: Number(piece.maxModels),
     currentModels: Number(piece.currentModels),
@@ -123,6 +149,7 @@ function targetLedger(piece) {
     rosterModelIds,
     activeModelIds,
     destroyedModelIds,
+    ...(morphedModelIds.length ? { morphedModelIds } : {}),
   };
   return { ...body, targetLedgerHash: hashStarcraftTmgContract(body) };
 }
@@ -140,6 +167,7 @@ function enumerateSequences(input) {
         input.engagementGraph,
         input.targetPieceId,
         remainingModelIds,
+        input.alreadyAllocatedModelIds || [],
       )
       : remainingModelIds.filter((modelId) => input.visibleModelIds.includes(modelId));
     for (const modelId of candidates) {
@@ -202,7 +230,8 @@ function verifyDomain(domain) {
 }
 
 function createDomain(input = {}) {
-  const ledger = targetLedger(input.targetPiece);
+  const ledger = targetLedger(input.targetPiece, { reservePendingDeployment: input.reservePendingDeployment === true,
+    generatedPendingPlacement: input.generatedPendingPlacement === true });
   const graph = verifyEngagementGraph(input.engagementGraph);
   const hitPoints = Number(input.targetHitPoints);
   const priorDamageMarker = Number(input.priorDamageMarker);
@@ -225,11 +254,16 @@ function createDomain(input = {}) {
   if (visibleModelIds.some((id) => !ledger.activeModelIds.includes(id))) {
     fail("MULTI_MODEL_CASUALTY_VISIBILITY_INVALID");
   }
+  const alreadyAllocatedModelIds=uniqueSortedStrings(input.alreadyAllocatedModelIds||[],
+    'MULTI_MODEL_CASUALTY_ALLOCATED_MODELS_INVALID');
+  if(alreadyAllocatedModelIds.some(id=>!ledger.activeModelIds.includes(id)))fail('MULTI_MODEL_CASUALTY_ALLOCATED_MODELS_INVALID');
+  const availableModelIds=ledger.activeModelIds.filter(id=>!alreadyAllocatedModelIds.includes(id));
+  const availableVisibleModelIds=visibleModelIds.filter(id=>!alreadyAllocatedModelIds.includes(id));
   const edges = targetEdges(graph, ledger.targetPieceId, ledger.activeModelIds);
   const targetEngaged = edges.length > 0;
   const targetCasualtyCap = targetEngaged
-    ? ledger.currentModels
-    : visibleModelIds.length;
+    ? availableModelIds.length
+    : availableVisibleModelIds.length;
   const maximumCasualties = input.maximumCasualties;
   if (maximumCasualties !== undefined && (!Number.isSafeInteger(maximumCasualties) || maximumCasualties < 0)) {
     fail('MULTI_MODEL_CASUALTY_MAXIMUM_INVALID');
@@ -244,11 +278,12 @@ function createDomain(input = {}) {
     && casualtyCount === targetCasualtyCap
     && targetCasualtyCap < ledger.currentModels;
   const maximumExhausted = maximumCasualties !== undefined && casualtyCount === maximumCasualties;
-  const discardRemainder = targetDestroyed || visibilityCapExhausted || maximumExhausted;
+  const allocatedCapExhausted=alreadyAllocatedModelIds.length>0&&casualtyCount===targetCasualtyCap;
+  const discardRemainder = targetDestroyed || visibilityCapExhausted || maximumExhausted || allocatedCapExhausted;
   const postDamageMarker = discardRemainder ? 0 : damageAfterCasualties;
   const discardedOverflowDamage = discardRemainder ? damageAfterCasualties : 0;
   const candidateCount = targetEngaged
-    ? ledger.activeModelIds.length : visibleModelIds.length;
+    ? availableModelIds.length : availableVisibleModelIds.length;
   const selectionCountUpperBound = permutationCountUpperBound(
     candidateCount,
     casualtyCount,
@@ -263,7 +298,8 @@ function createDomain(input = {}) {
       engagementGraph: graph,
       targetPieceId: ledger.targetPieceId,
       activeModelIds: ledger.activeModelIds,
-      visibleModelIds,
+      visibleModelIds:availableVisibleModelIds,
+      alreadyAllocatedModelIds,
     }) : [];
   const legalSelections = sequences.map((casualtyModelIds) => {
     const remainingModelIds = ledger.activeModelIds.filter((id) => (
@@ -293,7 +329,8 @@ function createDomain(input = {}) {
     selectionMode,
     casualtyCount,
     candidateModelIds: targetEngaged
-      ? [...ledger.activeModelIds] : [...visibleModelIds],
+      ? [...availableModelIds] : [...availableVisibleModelIds],
+    ...(alreadyAllocatedModelIds.length?{alreadyAllocatedModelIds:[...alreadyAllocatedModelIds]}:{}),
     orderedRemovalRequired: targetEngaged,
     relevantModelEdges: targetEngaged ? clone(edges) : [],
     exactLegalityCheckedOnInstantiation: true,
@@ -316,6 +353,7 @@ function createDomain(input = {}) {
     visibilityIgnored: targetEngaged,
     visibleModelIds,
     casualtyCap,
+    ...(alreadyAllocatedModelIds.length?{alreadyAllocatedModelIds:[...alreadyAllocatedModelIds],allocatedCapExhausted}:{}),
     ...(maximumCasualties !== undefined ? { maximumCasualties, maximumExhausted } : {}),
     uncappedCasualtyCount,
     casualtyCount,

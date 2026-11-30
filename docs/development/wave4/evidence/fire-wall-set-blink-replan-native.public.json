@@ -1,0 +1,39 @@
+{
+  "schema": "starcraft_tmg_wave4_fire_wall_set_v1",
+  "status": "passed_scoped",
+  "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+  "results": [
+    {
+      "id": "blink-replan",
+      "definitionId": "unit:stalker/blink-movement-phase@1",
+      "roomId": "wave4-fire-wall-blink-replan-fire-wall-set-4nJGoM",
+      "directoryRef": "build/wave4-web/firebat/fire-wall-set-4nJGoM/blink-replan",
+      "boundaryRevision": 5,
+      "tokenId": "fire-wall:1:firebat",
+      "signedActions": 9,
+      "actualDamage": 4,
+      "paymentCount": 1,
+      "paidWith": "PE",
+      "pathIgnored": true,
+      "crossesWithoutEndpointControlVerified": false,
+      "replanRevision": 9,
+      "casualtyModelIds": [
+        "enemy-model-1"
+      ],
+      "replacementLeaderId": "enemy-model-2",
+      "replacementPosition": {
+        "xMilliInches": 19750,
+        "yMilliInches": 20600
+      },
+      "onTableReplanVerified": true,
+      "placementResumed": true,
+      "destroyedBeforePlacement": false,
+      "coldReplay": true,
+      "stateHash": "c9ab0553a90c292a18925e0833e53921c4b4e5d449383911600abc40a8c38ee8"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullAtomAdmission": false,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

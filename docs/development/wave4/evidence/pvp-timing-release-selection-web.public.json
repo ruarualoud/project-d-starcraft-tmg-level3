@@ -1,0 +1,87 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_release_selection_web_v1",
+  "status": "passed_engineering_release_selection",
+  "directoryRef": "build/wave4-web/timing-v18-release-hbt4gd",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v1",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "mapBinding": {
+    "missionRecordKey": "faction_cards:mission_hold_position",
+    "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+    "seedId": "standard-d6-1"
+  },
+  "chosenAbilityScope": "scoped_native_abilities_v18",
+  "restartedDefaultScope": "scoped_native_abilities_v17",
+  "roomId": "product-wave4-pvp-a650819a-fe94-468b-b4ec-113162eb45a2",
+  "stateHash": "459e8d991ae3969ed0b713d95f036f2d7c7a903dc2597d10d1b6c00cf80a3441",
+  "sameScopeAfterServerRestart": true,
+  "roomColdRecoveryBothSeats": true,
+  "rosterExportImportRoundTrip": true,
+  "mismatchedSetupImportRejected": true,
+  "legacyTextImportVerified": true,
+  "talDarimDefinitionIds": [
+    "card:tal_darim/chain-of-ascension-any@1",
+    "card:tal_darim/4-or-more-any@1",
+    "card:tal_darim/6-or-more-any@1",
+    "unit:tal_darim_pylon/bloodshard-monument-any-phase@1"
+  ],
+  "slayerMovementAndReactionBound": true,
+  "warpPrismPhaseBound": true,
+  "proxyPylonBound": true,
+  "spatialAuraScope": "battlefield_only_v1",
+  "timingBindings": [
+    {
+      "definitionId": "card:armory/vehicle-plating-any@2",
+      "triggerKind": "before_armour_roll"
+    },
+    {
+      "definitionId": "card:engineering_bay/infantry-armor-any@2",
+      "triggerKind": "before_armour_roll"
+    },
+    {
+      "definitionId": "card:evolution_chamber/carapace-any@2",
+      "triggerKind": "before_armour_roll"
+    },
+    {
+      "definitionId": "card:forge/ground-armor-any@2",
+      "triggerKind": "before_armour_roll"
+    },
+    {
+      "definitionId": "card:observer/gravitic-boosters-any@2",
+      "triggerKind": "after_charge_roll"
+    },
+    {
+      "definitionId": "card:overseer/pneumatized-carapace-any@2",
+      "triggerKind": "after_charge_roll"
+    },
+    {
+      "definitionId": "card:power_field/guardian-shell-any@2",
+      "triggerKind": "before_armour_roll"
+    },
+    {
+      "definitionId": "card:robotics_facility/plasma-shields-any@2",
+      "triggerKind": "before_armour_roll"
+    },
+    {
+      "definitionId": "card:twilight_council/veil-of-shadows-any@2",
+      "triggerKind": "after_place"
+    },
+    {
+      "definitionId": "card:vanadium_plating/crystalline-alloy-any@2",
+      "triggerKind": "before_armour_roll"
+    },
+    {
+      "definitionId": "card:zerg_swarm/brood-instinct-any@2",
+      "triggerKind": "before_evade_roll"
+    }
+  ],
+  "pylonDefinitionIds": {
+    "overwatch": "unit:tal_darim_pylon/overwatch-assault-phase@1",
+    "weapon": "unit:tal_darim_pylon/overcharged-pylon-assault-phase@1",
+    "conduit": "unit:tal_darim_pylon/warp-conduit-any-phase@1"
+  },
+  "overwatchSharesActivationEndConsumer": true,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

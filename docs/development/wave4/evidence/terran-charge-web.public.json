@@ -1,0 +1,272 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/terran-charge/web-v1",
+  "results": [
+    {
+      "kind": "terran-use",
+      "definitionId": "card:barracks__reactor_/terran-charge-any@1",
+      "sourceRoomId": "wave4-terran-charge-use",
+      "sourceStateHash": "dd4420c1e854de9dc96c49bffc30e85c271b9fc0f41aa6f9d8f5b6b6c3533d85",
+      "sourcePrefixReceipts": 7,
+      "trace": [
+        {
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "card:barracks__reactor_/terran-charge-any@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "39652ca5b820b0bba474bb41b6ae7bf6f083e0c111229beac4fafd7c566a7ccf",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "6d00d3398bdde2f027c50697686d8b9109b2886edeaf5bb1e418d9bcc13054d4",
+          "restoredFromSignedJournal": true
+        },
+        {
+          "actionType": "resolve_impact",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 3,
+          "stateHash": "5b057a1f88d160afb72ca739eebe5211bf028745143be706a2aac69358aa51d2"
+        },
+        {
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 4,
+          "stateHash": "d9a3e1497955724dae66ff99482281ad1f26c5c967792d1dd28fd617f3c2bf73"
+        },
+        {
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 5,
+          "stateHash": "d60df8aaf808bbcde447b6806ab1876bacc48a13d576e531761142e618d50d62"
+        },
+        {
+          "actionType": "finish_activation",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 6,
+          "stateHash": "c50d0b9ff0f6719d329cdcb9f2066fa73d11851b9d68ca803276f3771b9cc7a5"
+        }
+      ],
+      "signedActions": 6,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "terran-use",
+          "actionType": "resolve_impact",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "allocations"
+          ],
+          "modelCount": 6,
+          "allocatedModels": 6,
+          "nativeIntentOnly": true
+        }
+      ],
+      "fullWeaponSequenceAndActivationVerified": true
+    },
+    {
+      "kind": "terran-nova",
+      "definitionId": "card:barracks__reactor_/terran-charge-any@1",
+      "sourceRoomId": "wave4-terran-charge-nova",
+      "sourceStateHash": "83da78807b2553847606a7dd91960c1651eb4b22c7114881ea436173baa527c0",
+      "sourcePrefixReceipts": 7,
+      "trace": [
+        {
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "card:barracks__reactor_/terran-charge-any@1",
+          "sideKey": "player1",
+          "stateRevision": 1,
+          "stateHash": "4292d02929018c74c036809353206c63492560c80dccd70ba001abf835c6dda1"
+        },
+        {
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "46465fb7f2bc0c7447907966b995c61faec6a61947b92cad20c43a0d331c5687"
+        },
+        {
+          "actionType": "resolve_impact",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 3,
+          "stateHash": "7ab48bf35f6df775b962548cda2067fba2ba301bfee1c55c528a99f7f0a66ba1"
+        },
+        {
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 4,
+          "stateHash": "e92de76cd379ceedc6863efa39bb3965c035fa199b88e133072ffc050c603267"
+        },
+        {
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 5,
+          "stateHash": "5e6998c5e08b0085bd4862dadda06fa054f8684afca2af63c733b4578d657b12"
+        },
+        {
+          "actionType": "resolve_impact",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 6,
+          "stateHash": "15f957267e889dd52e8f0163a4c08ce3cf30411a1a1d9761635a9721c35ba367"
+        },
+        {
+          "actionType": "roll_melee_attack_armour_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 7,
+          "stateHash": "29c7c1d2eca1ee23fd85e1f52850a4f0cc19475330ed4670309f35b0cccbd731"
+        },
+        {
+          "actionType": "resolve_melee_attack_evade_pool",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 8,
+          "stateHash": "35890ae6961b080bceda2234c6f2a71450a143f7d2076ddd9eda0adc7e676dd7"
+        },
+        {
+          "actionType": "resolve_impact",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 9,
+          "stateHash": "9b0ce5d3d5ef804383e807ad3ccafa339a83280715dcfcf044688b3e01aee165"
+        },
+        {
+          "actionType": "finish_activation",
+          "definitionId": null,
+          "sideKey": "player1",
+          "stateRevision": 10,
+          "stateHash": "31fc66b8125452307fffab081c580a933822172f9f5beb3c749baba81aee433b"
+        }
+      ],
+      "signedActions": 10,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "terran-nova",
+          "actionType": "resolve_reaction_family_ability",
+          "viewportWidth": 1500,
+          "clientWidth": 334,
+          "scrollWidth": 334,
+          "requiredFields": [
+            "paymentCardInstanceIds"
+          ],
+          "modelCount": 0,
+          "nativeIntentOnly": true
+        },
+        {
+          "kind": "terran-nova",
+          "actionType": "resolve_impact",
+          "viewportWidth": 1500,
+          "clientWidth": 334,
+          "scrollWidth": 334,
+          "requiredFields": [
+            "allocations"
+          ],
+          "modelCount": 1,
+          "allocatedModels": 1,
+          "nativeIntentOnly": true
+        },
+        {
+          "kind": "terran-nova",
+          "actionType": "resolve_impact",
+          "viewportWidth": 1500,
+          "clientWidth": 334,
+          "scrollWidth": 334,
+          "requiredFields": [
+            "allocations"
+          ],
+          "modelCount": 1,
+          "allocatedModels": 1,
+          "nativeIntentOnly": true
+        }
+      ],
+      "fullWeaponSequenceAndActivationVerified": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "terran-use",
+      "actionType": "resolve_impact",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "allocations"
+      ],
+      "modelCount": 6,
+      "allocatedModels": 6,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "terran-nova",
+      "actionType": "resolve_reaction_family_ability",
+      "viewportWidth": 1500,
+      "clientWidth": 334,
+      "scrollWidth": 334,
+      "requiredFields": [
+        "paymentCardInstanceIds"
+      ],
+      "modelCount": 0,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "terran-nova",
+      "actionType": "resolve_impact",
+      "viewportWidth": 1500,
+      "clientWidth": 334,
+      "scrollWidth": 334,
+      "requiredFields": [
+        "allocations"
+      ],
+      "modelCount": 1,
+      "allocatedModels": 1,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "terran-nova",
+      "actionType": "resolve_impact",
+      "viewportWidth": 1500,
+      "clientWidth": 334,
+      "scrollWidth": 334,
+      "requiredFields": [
+        "allocations"
+      ],
+      "modelCount": 1,
+      "allocatedModels": 1,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 16,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": false,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

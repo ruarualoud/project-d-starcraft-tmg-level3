@@ -1,0 +1,23 @@
+{
+  "schema": "starcraft_tmg_wave4_v22_corpser_cocoon_chain_v1",
+  "status": "verified_signed_same_activation",
+  "roomId": "product-wave4-pvp-f4b90cde-ae86-4960-b6e6-de89192967bc",
+  "directoryRef": "build/wave4-web/roachling-v22-standard-OKejEv",
+  "abilityScope": "scoped_native_abilities_v22",
+  "corpserPieceId": "player2-unit-4",
+  "performingSideKey": "player2",
+  "summon": {
+    "revision": 6,
+    "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+    "childPieceId": "summoned:1:roachling"
+  },
+  "morph": {
+    "revision": 7,
+    "definitionId": "card:cocoon/ravager-morph-any@1",
+    "sourceModelId": "player2-unit-4-model-2",
+    "childPieceId": "morphed:player2:1:ravager:1",
+    "enemyKillCredit": 0
+  },
+  "stateHash": "96b9526a7c685b74b3a9befecf1824c52b61a2c730e5f7c9ac0ff95b5c40c06a",
+  "fullMatchAdmission": false
+}

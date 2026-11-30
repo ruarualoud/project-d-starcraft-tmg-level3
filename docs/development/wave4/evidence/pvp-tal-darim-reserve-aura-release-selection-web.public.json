@@ -1,0 +1,41 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_release_selection_web_v1",
+  "status": "passed_engineering_release_selection",
+  "directoryRef": "build/wave4-web/tal-darim-reserve-aura-release-X8zGWP",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v1",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "mapBinding": {
+    "missionRecordKey": "faction_cards:mission_hold_position",
+    "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+    "seedId": "standard-d6-1"
+  },
+  "chosenAbilityScope": "scoped_native_abilities_v17",
+  "restartedDefaultScope": "scoped_native_abilities_v16",
+  "roomId": "product-wave4-pvp-3fe5550a-9d82-4a5e-bf46-d978a40a367f",
+  "stateHash": "853729df1f7fe9df46e81c335f5fd3075e4b663a0c9aa1ec6b20bbcf41cbaa8b",
+  "sameScopeAfterServerRestart": true,
+  "roomColdRecoveryBothSeats": true,
+  "rosterExportImportRoundTrip": true,
+  "mismatchedSetupImportRejected": true,
+  "legacyTextImportVerified": true,
+  "talDarimDefinitionIds": [
+    "card:tal_darim/chain-of-ascension-any@1",
+    "card:tal_darim/4-or-more-any@1",
+    "card:tal_darim/6-or-more-any@1",
+    "unit:tal_darim_pylon/bloodshard-monument-any-phase@1"
+  ],
+  "slayerMovementAndReactionBound": true,
+  "warpPrismPhaseBound": true,
+  "proxyPylonBound": true,
+  "spatialAuraScope": "battlefield_only_v1",
+  "pylonDefinitionIds": {
+    "overwatch": "unit:tal_darim_pylon/overwatch-assault-phase@1",
+    "weapon": "unit:tal_darim_pylon/overcharged-pylon-assault-phase@1",
+    "conduit": "unit:tal_darim_pylon/warp-conduit-any-phase@1"
+  },
+  "overwatchSharesActivationEndConsumer": true,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

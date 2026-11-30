@@ -1,0 +1,139 @@
+{
+  "schema": "starcraft_tmg_wave4_virus_web_verification_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/firebat/fire-wall-entry-warp-replan-web-WZBXlJ",
+  "results": [
+    {
+      "kind": "fire-wall-set-warp-gate-replan",
+      "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
+      "sourceRoomId": "wave4-fire-wall-reserve-set-warp-gate-replan-fire-wall-reserve-set-bYya30",
+      "sourceStateHash": "7dfe688bf121acb87126bd541e5712bbbfa7c8372819dce2ece5a004b78192f6",
+      "sourcePrefixReceipts": 5,
+      "trace": [
+        {
+          "actionType": "resolve_protoss_unique_ability",
+          "definitionId": "card:warp_gate/warp-in-any@1",
+          "sideKey": "player2",
+          "stateRevision": 1,
+          "stateHash": "a29e095ef8b897fb36e80392913e0e497bf631b3dd472d29bd30f66311509507"
+        },
+        {
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 2,
+          "stateHash": "1cf9d619f7936bbb2c78deeef23713a866615accf8c635b2b4d04d069cfff5ac"
+        },
+        {
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 3,
+          "stateHash": "05b55f7508ccc645b05b6d2f128f0611cbf6b3a0403b6c803ac9aec27497f011"
+        },
+        {
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "sideKey": "player2",
+          "stateRevision": 4,
+          "stateHash": "e7d6cc49b342f873e97ec87e5aa0c1657cce0c562d246bc8b87bc4ca156f82e3"
+        },
+        {
+          "actionType": "resolve_protoss_unique_ability",
+          "definitionId": "card:warp_gate/warp-in-any@1",
+          "sideKey": "player2",
+          "stateRevision": 5,
+          "stateHash": "e957c8445afd4d4a99400c163ae8425c665b2e8c7b111d2088be1d459ee9112a"
+        }
+      ],
+      "signedActions": 5,
+      "twoSeatsVerified": true,
+      "explicitHumanConfirmation": true,
+      "previewReadOnly": true,
+      "replayMatchesCurrent": true,
+      "seatRecoveryReentryVerified": true,
+      "pageErrors": [],
+      "producerFormChecks": [
+        {
+          "kind": "fire-wall-set-warp-gate-replan",
+          "actionType": "resolve_protoss_unique_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "leadingModelId",
+            "placements",
+            "edgeSide"
+          ],
+          "modelCount": 3,
+          "nativeIntentOnly": true
+        },
+        {
+          "kind": "fire-wall-set-warp-gate-replan",
+          "actionType": "resolve_protoss_unique_ability",
+          "viewportWidth": 390,
+          "clientWidth": 298,
+          "scrollWidth": 298,
+          "requiredFields": [
+            "activeUnitId",
+            "leadingModelId",
+            "placements",
+            "edgeSide"
+          ],
+          "modelCount": 2,
+          "nativeIntentOnly": true
+        }
+      ],
+      "placementDefinitionId": "card:warp_gate/warp-in-any@1",
+      "paidWith": "source_card",
+      "paymentCount": 1,
+      "damageBeforePlacement": true,
+      "reserveManifestAndSupplyVerified": true,
+      "reserveCasualtyReplanVerified": true,
+      "nonEntryEdge": "bottom",
+      "protossWarpGate": true
+    }
+  ],
+  "producerFormChecks": [
+    {
+      "kind": "fire-wall-set-warp-gate-replan",
+      "actionType": "resolve_protoss_unique_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "leadingModelId",
+        "placements",
+        "edgeSide"
+      ],
+      "modelCount": 3,
+      "nativeIntentOnly": true
+    },
+    {
+      "kind": "fire-wall-set-warp-gate-replan",
+      "actionType": "resolve_protoss_unique_ability",
+      "viewportWidth": 390,
+      "clientWidth": 298,
+      "scrollWidth": 298,
+      "requiredFields": [
+        "activeUnitId",
+        "leadingModelId",
+        "placements",
+        "edgeSide"
+      ],
+      "modelCount": 2,
+      "nativeIntentOnly": true
+    }
+  ],
+  "signedActions": 5,
+  "conditionalTurretGeometryInRestorationCaseOnly": false,
+  "sourceHeldDefinitions": 39,
+  "engineeringEstimatedUnitGeometry": true,
+  "fullWave4LobbyBuilderAdmission": false,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

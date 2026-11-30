@@ -1,0 +1,21 @@
+{
+  "schema": "starcraft_tmg_wave4_tal_darim_pylon_overwatch_v1",
+  "status": "passed_scoped",
+  "roomId": "wave4-tal-darim-pylon-overwatch",
+  "directoryRef": "build/wave4-web/tal-darim-variants/overwatch-z0pCEq",
+  "definitionIds": [
+    "unit:tal_darim_pylon/overwatch-assault-phase@1",
+    "unit:tal_darim_pylon/overcharged-pylon-assault-phase@1"
+  ],
+  "signedActions": 45,
+  "readOnlyColdReplay": true,
+  "stateHash": "fecac552945951101ee06ea9064ec4e92e966b65e9a2e9af585234e0ecf34d39",
+  "spawnRoundSuppressionVerified": true,
+  "followingRoundAttackAndResumeVerified": true,
+  "fullNativeRounds": 2,
+  "newCompleteAtoms": 0,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

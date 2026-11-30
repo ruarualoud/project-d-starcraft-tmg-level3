@@ -1,0 +1,40 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_release_selection_web_v1",
+  "status": "passed_engineering_release_selection",
+  "directoryRef": "build/wave4-web/cocoon-v21-release-gffhYf",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v2",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "mapBinding": {
+    "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+    "deploymentRecordKey": "faction_cards:EyCV5SmTPXTrpqS6iy3e",
+    "seedId": "skirmish-d3-1"
+  },
+  "chosenAbilityScope": "scoped_native_abilities_v21",
+  "restartedDefaultScope": "scoped_native_abilities_v19",
+  "roomId": "product-wave4-pvp-5285c3c6-8ff3-4ee3-b8ae-e88beb068313",
+  "stateHash": "b30d34f3ce0aa6cc30ab54d8d78ff39b792eddae3f84d9283defe9dc418204ab",
+  "sameScopeAfterServerRestart": true,
+  "roomColdRecoveryBothSeats": true,
+  "rosterExportImportRoundTrip": true,
+  "mismatchedSetupImportRejected": true,
+  "legacyTextImportVerified": true,
+  "cocoonBindings": {
+    "definitionIds": [
+      "card:cocoon/ravager-morph-any@1",
+      "card:cocoon/spawn-larva-any@1",
+      "card:stukov_s_forces/hostile-incubation-any@1"
+    ],
+    "lifecycleVersion": "2.28.0",
+    "mineralSpentBySide": {
+      "player1": 500,
+      "player2": 500
+    },
+    "retainedCocoonOptionsAcrossDefaultChange": true,
+    "guestFirstBuilderOpenAfterDefaultChange": true,
+    "frozenBuilderRequiresSeat": true
+  },
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

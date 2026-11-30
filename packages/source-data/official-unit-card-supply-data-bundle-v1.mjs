@@ -1,3 +1,4 @@
+import { wave4WeaponPhase } from './wave4-player-source-rulings-v1.mjs';
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
 import {
@@ -179,15 +180,16 @@ export function compileOfficialUnitCompositionV1(value, kind, profile, recordKey
   }
   return { kind, startingModels: models, startingSupply: supply, pointsCost: cost };
 }
-function phaseBoxes(upgrades, recordKey) {
+function phaseBoxes(record) {
+  const {recordKey, payload:{upgrades}} = record;
   if (!Array.isArray(upgrades) || upgrades.length === 0) {
     fail("UNIT_CARD_SUPPLY_UPGRADES_INVALID", recordKey);
   }
-  if (upgrades.some((entry) => !PHASES.includes(String(entry?.phase || "")))) {
+  if (upgrades.some((entry) => !PHASES.includes(String(wave4WeaponPhase(record,entry) || "")))) {
     fail("UNIT_CARD_SUPPLY_PHASE_BOX_INVALID", recordKey);
   }
   return PHASES.map((phase) => {
-    const definitions = upgrades.filter((entry) => entry.phase === phase);
+    const definitions = upgrades.filter((entry) => wave4WeaponPhase(record,entry) === phase);
     return { phase, definitionCount: definitions.length,
       definitionNames: definitions.map((entry) => String(entry.name || "").normalize("NFC")),
       definitionsHash: hashStarcraftTmgContract(definitions) };
@@ -197,6 +199,7 @@ function compileProfiles(dataset, baseBundle, options = {}) {
   const indexes = dataset.recordIndex.filter((entry) => (
     entry.recordType === "unit"
       && entry.authorityDisposition === "official_current_product_candidate"
+      && (!options.recordKeys || options.recordKeys.includes(entry.recordKey))
   ));
   if (options.releaseBound !== true && indexes.length !== 26) {
     fail("UNIT_CARD_SUPPLY_UNIT_DENOMINATOR_DRIFT");
@@ -238,7 +241,7 @@ function compileProfiles(dataset, baseBundle, options = {}) {
       fieldableDuringArmyBuilding: ARMY_SLOT_TYPES.includes(unitType),
       speed: parseSpeed(payload.stats?.speed, index.recordKey),
       supplyProfile, compositions,
-      phaseBoxes: phaseBoxes(payload.upgrades, index.recordKey),
+      phaseBoxes: phaseBoxes(record),
       combatRange: { printedValue: combatRangeText, inches: combatRangeInches },
       base: base ? { shape: base.baseShape,
         widthMillimetres: base.baseWidthMillimetres,
@@ -251,11 +254,21 @@ function compileProfiles(dataset, baseBundle, options = {}) {
         } : base.baseShape === 'measured_contour' ? {
           localVerticesMilliInches: base.localVerticesMilliInches,
           ravenOutlineSource: base.ravenOutlineSource,
-        } : { p2pSourceId: base.p2pSource.sourceId, p2pSourceContentHash: base.p2pSource.sourceContentHash }) } : null,
+        } : base.engineeringImageEstimate ? { engineeringImageEstimate: base.engineeringImageEstimate }
+          : base.engineeringReferenceBaseSource ? { engineeringReferenceBaseSource:base.engineeringReferenceBaseSource }
+          : base.officialProductBaseSource ? { officialProductBaseSourceHash: base.officialProductBaseSource.sourceHash,
+            dimensionAuthority: base.officialProductBaseSource.dimensionAuthority }
+          : base.officialPublisherBaseSource ? { officialPublisherBaseSourceHash: base.officialPublisherBaseSource.sourceHash,
+            dimensionAuthority: base.officialPublisherBaseSource.authority }
+          : { p2pSourceId: base.p2pSource.sourceId, p2pSourceContentHash: base.p2pSource.sourceContentHash }) } : null,
       ...(options.releaseBound === true ? { geometryStatus: missingGeometry
         ? { status: "source_missing", reason: missingGeometry.reason,
           sourceRefs: structuredClone(missingGeometry.sourceRefs) }
-        : { status: "source_bound" } } : {}),
+        : base.engineeringImageEstimate ? { status: 'engineering_image_estimate', officialPhysicalAuthority: false,
+          estimateHash: base.engineeringImageEstimate.estimateHash }
+          : base.engineeringReferenceBaseSource ? {status:'engineering_variant_reference',officialPhysicalAuthority:false,
+            referenceProfileHash:base.engineeringReferenceBaseSource.referenceProfileHash}
+          : { status: "source_bound" } } : {}),
       upgradeSide: { present: true, definitionCount: payload.upgrades.length,
         definitionsHash: hashStarcraftTmgContract(payload.upgrades) },
       rulesOwnedLayoutFields: ["faction_tag", "army_slot", "phase_boxes", "speed",
@@ -343,6 +356,9 @@ export function createOfficialUnitCardSupplyDataBundleV2(input = {}) {
     armyBuilderUnitDataBundle: units } = input;
   const manifest = assertOfficialReleaseSourceV2(releaseContext, { dataset, snapshot });
   verifyOfficialModelBaseGeometryDataBundleV2(geometry);
+  if (geometry.sourcePolicy.engineeringOnly === true && releaseContext.allowEngineeringEstimatedGeometry !== true) {
+    fail('UNIT_CARD_SUPPLY_ENGINEERING_GEOMETRY_NOT_ADMITTED');
+  }
   verifyOfficialArmyBuilderReleaseBundleV2(units, "units");
   for (const dependency of [geometry, units]) {
     if (dependency.sourceSnapshotHash !== dataset.sourceSnapshotHash
@@ -353,9 +369,11 @@ export function createOfficialUnitCardSupplyDataBundleV2(input = {}) {
   if (geometry.sourceLockHash !== manifest.source.sourceRevisionHash) {
     fail("UNIT_CARD_SUPPLY_GEOMETRY_REVISION_MISMATCH");
   }
-  const compiled = compileProfiles(dataset, geometry, { releaseBound: true });
+  const recordKeys = units.catalogueSelection ? units.unitProfiles.map(row => row.recordKey) : null;
+  const compiled = compileProfiles(dataset, geometry, { releaseBound: true, recordKeys });
   if (compiled.profiles.length !== units.unitProfiles.length
-    || compiled.profiles.length !== geometry.unitRecordKeys.length) {
+    || (!recordKeys && compiled.profiles.length !== geometry.unitRecordKeys.length)
+    || (recordKeys && recordKeys.some(key => !geometry.unitRecordKeys.includes(key)))) {
     fail("UNIT_CARD_SUPPLY_RELEASE_DENOMINATOR_MISMATCH");
   }
   for (const profile of compiled.profiles) {
@@ -371,6 +389,7 @@ export function createOfficialUnitCardSupplyDataBundleV2(input = {}) {
   }
   const body = {
     schema: OFFICIAL_UNIT_CARD_SUPPLY_DATA_BUNDLE_SCHEMA_V2,
+    ...(units.catalogueSelection ? { catalogueSelection: units.catalogueSelection } : {}),
     version: "2.0.0",
     sourceBinding: { releaseId: manifest.releaseId,
       sourceSnapshotHash: dataset.sourceSnapshotHash, normalizedDatasetHash: dataset.datasetHash },
@@ -390,8 +409,9 @@ export function createOfficialUnitCardSupplyDataBundleV2(input = {}) {
     baseGeometryBundleHash: geometry.bundleHash,
     baseGeometryProfileIndexHash: hashStarcraftTmgContract(geometry.profiles),
     audit: { unitCount: compiled.profiles.length,
-      geometryBoundCount: geometry.profiles.length,
-      geometryMissingCount: geometry.missingProfiles.length },
+      geometryBoundCount: geometry.profiles.filter(row => !recordKeys || recordKeys.includes(row.recordKey)).length,
+      geometryMissingCount: geometry.missingProfiles.filter(row => !recordKeys || recordKeys.includes(row.recordKey)).length,
+      ...(recordKeys ? { geometrySourceUnitCount: geometry.unitRecordKeys.length } : {}) },
     armySlotTypes: ARMY_SLOT_TYPES, phaseBoxPhases: PHASES,
     supplyUses: ["deployment", "mission_marker_control", "scoring", "tactical_mass"],
     sourcePolicy: { refreshDuringDevelopment: false, repositoryFallbackAllowed: false,
@@ -445,6 +465,7 @@ export function verifyOfficialUnitCardSupplyDataBundleV2(bundle) {
   const keys = new Set();
   for (const profile of bundle.unitProfiles) {
     const source = bundle.unitSourceIndex.find(row => row.recordKey === profile.recordKey);
+    const engineeringReference=profile.base?.engineeringReferenceBaseSource;
     if (keys.has(profile.recordKey) || !source || !FACTIONS.has(profile.factionTag)
       || ![...ARMY_SLOT_TYPES, null].includes(profile.armySlotType)
       || source.sourceRecordHash !== profile.sourceRecordHash || source.payloadHash !== profile.payloadHash
@@ -454,7 +475,17 @@ export function verifyOfficialUnitCardSupplyDataBundleV2(bundle) {
       || (profile.base === null
         ? profile.geometryStatus?.status !== "source_missing" || !profile.geometryStatus.reason
           || !profile.geometryStatus.sourceRefs?.length
-        : profile.geometryStatus?.status !== "source_bound")) {
+        : profile.base.engineeringImageEstimate ? profile.geometryStatus?.status !== 'engineering_image_estimate'
+          || profile.geometryStatus.officialPhysicalAuthority !== false
+          || profile.geometryStatus.estimateHash !== profile.base.engineeringImageEstimate.estimateHash
+          : engineeringReference ? profile.geometryStatus?.status!=='engineering_variant_reference'
+            || profile.geometryStatus.officialPhysicalAuthority!==false || engineeringReference.officialPhysicalAuthority!==false
+            || engineeringReference.recordKey!==profile.recordKey || engineeringReference.sourceRecordHash!==profile.sourceRecordHash
+            || engineeringReference.payloadHash!==profile.payloadHash || profile.base.shape!==engineeringReference.shape
+            || profile.base.widthMillimetres!==engineeringReference.diameterMillimetres
+            || profile.base.depthMillimetres!==engineeringReference.diameterMillimetres
+            || profile.geometryStatus.referenceProfileHash!==engineeringReference.referenceProfileHash
+          : profile.geometryStatus?.status !== "source_bound")) {
       fail("UNIT_CARD_SUPPLY_PROFILE_V2_INVALID", String(profile?.recordKey || ""));
     }
     keys.add(profile.recordKey);
@@ -469,6 +500,10 @@ export function getOfficialReleaseUnitCardSupplyDataBundleV2(context) {
   const manifest = assertOfficialReleaseSourceV2(context, context || {});
   const bundle = context.resources?.unitCharacteristics;
   verifyOfficialUnitCardSupplyDataBundleV2(bundle);
+  if (bundle.unitProfiles.some(profile => profile.geometryStatus?.status === 'engineering_image_estimate')
+    && context.allowEngineeringEstimatedGeometry !== true) {
+    fail('UNIT_CARD_SUPPLY_ENGINEERING_GEOMETRY_NOT_ADMITTED');
+  }
   const integrity = manifest.components.unitCharacteristics?.integrity;
   const builderUnits = context.resources.armyBuilder?.armyResourceBudgetDataBundle
     ?.factionArmyEligibilityDataBundle?.unitDataBundle;

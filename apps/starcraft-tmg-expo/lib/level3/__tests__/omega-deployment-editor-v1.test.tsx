@@ -10,6 +10,7 @@ import {projectStarcraftTmgBattlefieldPresentationV1} from "@/lib/level3/battlef
 import creepCases from "./fixtures/creep-displacement-signed-v222.json";
 import capture from "./fixtures/omega-deployment-editor-v261.json";
 import { AuthoritativeBattleWorkspace } from "@/components/battlefield/authoritative-battle-workspace";
+import { NativeActionForm } from "@/components/battlefield/native-action-form";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let width = 1440;
@@ -415,6 +416,39 @@ describe("Broodmother action", () => {
       expect(text(renderer.root)).not.toContain("选择 Defiler");
       await press(button("预览跳过"));
       expect(dispatch).toHaveBeenCalledWith({type: "preview_parameterized", domainId: "decline", parameters: {}});
+    } finally {
+      if (renderer) await act(async () => {renderer.unmount();});
+    }
+  });
+});
+
+describe("Wave4 choices in the shared action form", () => {
+  it("displays the damage donor and removal order while submitting their sealed identifiers", async () => {
+    const payment = "zealot-group / zealot-model-2";
+    const names = {"zealot-group": "Zealots", "zealot-model-2": "Zealot 2", "zealot-model-3": "Zealot 3"};
+    const onPreview = vi.fn();
+    const damageDomain = {actionType: "resolve_characteristic_status_ability", parameterSchema: {
+      required: ["friendlyDamagePayment"], friendlyDamagePayment: {enum: [payment]},
+    }};
+    const casualtiesDomain = {
+      actionType: "choose_ranged_casualties",
+      parameterSchema: {required: ["casualtySelectionHash"], casualtySelectionHash: {enum: ["sealed-casualties"]}},
+      constraints: {casualtyCount: 2, legalSelections: [{selectionHash: "sealed-casualties",
+        casualtyModelIds: ["zealot-model-3", "zealot-model-2"], remainingModelIds: ["zealot-model-1"]}]},
+    };
+    let renderer!: ReactTestRenderer;
+    const form = (id: string, domain: Record<string, unknown>) => <NativeActionForm key={id}
+      domain={domain} names={names} wave4Pvp disabled={false} onPreview={onPreview} onPickPoint={() => {}} />;
+    try {
+      await act(async () => {renderer = create(form("damage", damageDomain));});
+      const {button, press} = controls(renderer);
+      await press(button("Zealots · 承受 2 点伤害 · 移除 Zealot 2"));
+      await press(button("预览此行动"));
+      expect(onPreview).toHaveBeenLastCalledWith({friendlyDamagePayment: payment});
+      await act(async () => {renderer.update(form("casualties", casualtiesDomain));});
+      await press(button("方案 1 · 移除顺序：Zealot 3 → Zealot 2 · 剩余 1 模型"));
+      await press(button("预览此行动"));
+      expect(onPreview).toHaveBeenLastCalledWith({casualtySelectionHash: "sealed-casualties"});
     } finally {
       if (renderer) await act(async () => {renderer.unmount();});
     }

@@ -1,0 +1,115 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "dcfaf9760bc68631c2bb8799c8945f317079abfd98127a211481f2ff4bb4ac8b",
+  "directoryRef": "build/wave4-web/tactics-v19-release-fDaU4r",
+  "abilityScope": "scoped_native_abilities_v19",
+  "results": [
+    {
+      "scale": "Skirmish",
+      "mineralBudget": 500,
+      "roomId": "product-wave4-pvp-257973f2-7c9f-437d-8a6a-7d721e720527",
+      "deployments": [
+        {
+          "side": "player1",
+          "recordKey": "army_units:slayer__stalker_",
+          "modelCount": 2,
+          "viewportWidth": 1500
+        },
+        {
+          "side": "player2",
+          "recordKey": "army_units:firebat",
+          "modelCount": 4,
+          "viewportWidth": 390
+        }
+      ],
+      "actions": [
+        "resolve_mission_start_of_round",
+        "choose_first_actor",
+        "deploy",
+        "finish_activation",
+        "deploy",
+        "resolve_characteristic_status_ability"
+      ],
+      "signedActions": 6,
+      "stateHash": "618897727a735a7433802b767520b0bd1724115cbefc044f7dfb675dee8e1c39",
+      "nativePreviewReadOnly": true,
+      "twoWebSeatsVerified": true,
+      "localBuilderImports": 2,
+      "firebatFlamerRuntimeBound": true,
+      "firebatUpgradeVerified": true,
+      "siegeTemplateRuntimeBound": true,
+      "detonationRuntimeBound": true,
+      "turretNativeDefinitionsBound": [
+        "card:stukov_s_forces/hostile-incubation-any@1",
+        "unit:infested_missile_turret/detection-any-phase@1",
+        "unit:infested_missile_turret/source-of-creep-any-phase@1",
+        "unit:infested_missile_turret/structure-any-phase@1",
+        "unit:infested_missile_turret/firefly-missiles-assault-phase@1",
+        "unit:infested_missile_turret/infestation-any-phase@1",
+        "unit:infested_missile_turret/ocular-overwatch-assault-phase@1"
+      ],
+      "stukovNativeDefinitionsBound": [
+        "unit:stukov/commander-any-phase@1",
+        "unit:stukov/plague-warden-any-phase@1",
+        "unit:stukov/admiral-of-the-infested-movement-phase@1",
+        "unit:stukov/spread-infestation-movement-phase@1",
+        "unit:infested_trooper/spread-infestation-any-phase@1",
+        "unit:stukov/bio-kill-switch-assault-phase@1",
+        "unit:infested_marine/live-for-the-swarm-any-phase@1",
+        "unit:infested_trooper/live-for-the-swarm-any-phase@1",
+        "unit:infested_marine/plagued-munitions-assault-phase@1",
+        "unit:infested_trooper/plagued-munitions-assault-phase@1",
+        "unit:stukov/corrode-armor-assault-phase@1",
+        "unit:medic/restoration-any-phase@1",
+        "unit:infested_marine/burrow-ambush-movement-phase@1",
+        "unit:infested_trooper/burrow-ambush-movement-phase@1"
+      ],
+      "talDarimNativeDefinitionsBound": [
+        "card:tal_darim/chain-of-ascension-any@1",
+        "card:tal_darim/4-or-more-any@1",
+        "card:tal_darim/6-or-more-any@1",
+        "unit:tal_darim_pylon/bloodshard-monument-any-phase@1"
+      ],
+      "timingDefinitionsBound": [
+        "card:armory/vehicle-plating-any@2",
+        "card:engineering_bay/infantry-armor-any@2",
+        "card:evolution_chamber/carapace-any@2",
+        "card:forge/ground-armor-any@2",
+        "card:observer/gravitic-boosters-any@2",
+        "card:overseer/pneumatized-carapace-any@2",
+        "card:power_field/guardian-shell-any@2",
+        "card:robotics_facility/plasma-shields-any@2",
+        "card:twilight_council/veil-of-shadows-any@2",
+        "card:vanadium_plating/crystalline-alloy-any@2",
+        "card:zerg_swarm/brood-instinct-any@2"
+      ],
+      "addedTacticsBindings": [
+        "card:barracks__reactor_/go-go-go-any@1",
+        "card:barracks__reactor_/terran-charge-any@1"
+      ],
+      "fireWallRuntimeBound": true,
+      "fireWallPlacement": {
+        "actionType": "resolve_characteristic_status_ability",
+        "revision": 6,
+        "sideKey": "player2",
+        "tokenId": "fire-wall:1:player2-unit-1",
+        "coordinate": {
+          "x": 7.973,
+          "y": 29.937
+        },
+        "footprintMillimetres": [
+          100,
+          40
+        ],
+        "paidCardCount": 1
+      },
+      "mapReentryVerified": true,
+      "fullMatchAdmission": false
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

@@ -1,0 +1,107 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_data_candidate_v1",
+  "status": "passed_scoped_data",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v2",
+  "manifestHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "sourceRecordCount": 119,
+  "selectedRecords": 115,
+  "sourceHeldDefinitions": 39,
+  "excludedHeldRecords": [
+    "army_units:alarak",
+    "army_units:archon",
+    "army_units:infested_goliath",
+    "army_units:infested_siege_tank"
+  ],
+  "geometryDimensionsMillimetres": {
+    "firebat": 40,
+    "reaver": 150,
+    "scarab": 50,
+    "solarite_scarab": 50,
+    "phasing_scarab": 50,
+    "slayer__stalker_": 80,
+    "tal_darim_pylon": 80
+  },
+  "generatedOnlyRecordKeys": [
+    "army_units:scarab",
+    "army_units:solarite_scarab",
+    "army_units:phasing_scarab",
+    "army_units:tal_darim_pylon"
+  ],
+  "rosterChecks": [
+    {
+      "sideKey": "player1",
+      "scaleId": "Skirmish",
+      "mineralBudget": 500,
+      "factionRecordKey": "tactical_cards:tal_darim",
+      "tacticalCardRecordKeys": [
+        "tactical_cards:forge"
+      ],
+      "unitRecordKeys": [
+        "army_units:slayer__stalker_",
+        "army_units:zealot"
+      ],
+      "candidateHash": "e5692efc74c6e7b975d3e13b8e3b13ca95ce6e9f23c77e709ef6e2ffb0cf8b06",
+      "legal": true
+    },
+    {
+      "sideKey": "player2",
+      "scaleId": "Skirmish",
+      "mineralBudget": 500,
+      "factionRecordKey": "tactical_cards:terran_armed_forces",
+      "tacticalCardRecordKeys": [
+        "tactical_cards:barracks__reactor_"
+      ],
+      "unitRecordKeys": [
+        "army_units:firebat",
+        "army_units:marine",
+        "army_units:marauder"
+      ],
+      "candidateHash": "f35458f2fe810a9a06b61851117d7beb6c0e1fcde490987cdeff8a83da658f5c",
+      "legal": true
+    },
+    {
+      "sideKey": "player1",
+      "scaleId": "Standard",
+      "mineralBudget": 2000,
+      "factionRecordKey": "tactical_cards:nerazim",
+      "tacticalCardRecordKeys": [
+        "tactical_cards:gateway",
+        "tactical_cards:robotics_support_bay"
+      ],
+      "unitRecordKeys": [
+        "army_units:reaver",
+        "army_units:zealot"
+      ],
+      "candidateHash": "621c225ebe7e30b4e6a5b609471e29b8f45b469b59b92b64f837920e1eb2827b",
+      "legal": true
+    },
+    {
+      "sideKey": "player2",
+      "scaleId": "Standard",
+      "mineralBudget": 2000,
+      "factionRecordKey": "tactical_cards:stukov_s_forces",
+      "tacticalCardRecordKeys": [
+        "tactical_cards:infested_barracks",
+        "tactical_cards:infested_command_center",
+        "tactical_cards:healing_pathogen"
+      ],
+      "unitRecordKeys": [
+        "army_units:infested_marine",
+        "army_units:goliath"
+      ],
+      "candidateHash": "a9e2c77be172734666d07d1ce31740e2deda137be4dae3dc56d42ee4e7ad695d",
+      "legal": true
+    }
+  ],
+  "battlefieldAssetGeometry": {
+    "profileHash": "6737d981eb0737e5b742a36a7c4f525861f09ee4a03df3a964fb738688d6faf6",
+    "modelBaseGeometryBundleHash": "2bdfd15a8177a542eb480cdc59747e775cc54d049c8fcfe48d264d3564118c86",
+    "creepTumorDiameterMillimetres": 28
+  },
+  "artifactResolverVerified": true,
+  "formalGeometryRequiresDirectAuthority": true,
+  "fullMatchAdmission": false,
+  "webRoomFactoryVerified": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

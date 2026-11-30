@@ -1,3 +1,17 @@
+import { SACRIFICE } from '../source-data/official-alarak-source-v1.mjs';
+import { alarakPaymentChoices, payAlarakDamage, alarakSacrificeReduction } from './official-alarak-payment-v1.mjs';
+import {OFFICIAL_TERRAN_CHARGE_COMPONENTS_V1} from '../source-data/official-terran-charge-source-v1.mjs';
+import {inspectOfficialTerranChargeWitnessV1} from '../rule-atoms/official-terran-charge-impact-grant-v1.mjs';
+import { allowsOfficialInfestationReactionV1 } from '../rule-atoms/official-infestation-restrictions-v1.mjs';
+import {OFFICIAL_CORRODE_ARMOUR_ID,OFFICIAL_CORRODE_ARMOUR_REACTION_COMPONENTS_V1} from '../source-data/official-corrode-armour-source-v1.mjs';
+import {applyOfficialCorrodeArmourDebuffV1,applyOfficialBurrowStatusV1} from './official-characteristic-status-family-adapter-v1.mjs';
+import {OFFICIAL_ADDED_STATUS_REACTIONS_V1,resolveOfficialAddedCardReactionTargetsV1} from './official-added-card-reaction-facts-v1.mjs';
+import { allowsOfficialSpawnRoundSpecialAbilityV1 } from '../rule-atoms/official-spawn-round-ability-lock-v1.mjs';
+import { OFFICIAL_OCULAR_OVERWATCH_DEFINITION_ID, OFFICIAL_TAL_DARIM_PYLON_OVERWATCH_ID }
+  from '../rule-atoms/official-overwatch-attack-policy-v1.mjs';
+import { OFFICIAL_INFESTATION_TRANSFER_DEFINITION_ID, resolveOfficialInfestationTransferTargetsV1,
+  applyOfficialInfestationTransferStatusV1,applyOfficialInfestationDebuffV1 } from './official-infestation-transfer-facts-v1.mjs';
+import { WAVE4_REACTION_REVISIONS } from '../../content/source-releases/wave4-20261127/ability-review-v1.mjs';
 import { projectOfficialRangedFamilyModifiersV1 } from './official-ranged-family-projection-v1.mjs';
 import { OFFICIAL_OPTICAL_FLARE_DEFINITION_ID } from './official-targeted-active-ability-policy-v1.mjs';
 import { OFFICIAL_ANCESTRAL_WISDOM_DEFINITION_ID } from './official-ancestral-wisdom-payment-v1.mjs';
@@ -48,6 +62,7 @@ export const OFFICIAL_REACTION_FAMILY_WINDOW_SCHEMA =
 
 const SIDE_KEYS = new Set(["player1", "player2"]);
 const TRIGGER_KINDS = new Set([
+  'before_casualty_batch',
   "ability_cost_payment",
   "after_charge_roll",
   "after_place",
@@ -60,10 +75,12 @@ const TRIGGER_KINDS = new Set([
   "damage_received",
   "debuff_received",
   "friendly_supply_reduced",
+  "infested_enemy_removed",
   "hidden_lost",
   "ranged_attack_declared",
   "reserve_entered_non_entry",
   "unit_activation_ended",
+  'unit_action_ended',
 ]);
 const EXPECTED_ARCHETYPE_COUNTS = Object.freeze({
   armour_dodge: 1,
@@ -359,7 +376,11 @@ export const OFFICIAL_EVOLUTION_CARAPACE_ID = 'card:evolution_chamber/carapace-a
 
 export const ARTANIS_STAND_DEFINITION_ID = 'unit:artanis/hierarch-s-stand-assault-phase@1';
 export const ARTANIS_DASH_DEFINITION_ID = 'unit:artanis/lightning-dash-assault-phase@1';
-const REVIEWED_REACTION_COMPONENTS_V2 = Object.freeze({
+const LEGACY_REVIEWED_REACTION_COMPONENTS_V2 = Object.freeze({
+  [SACRIFICE]: {recordKey:'army_units:alarak',sourceKind:'unit_feature',resourceType:'PE',resourceCost:1,abilityName:'Sacrifice',
+    sourceFeatureHash:'0f0c094036bf0d6f05ddb84c08e7d09697098d9a5a014b9df81911eba9ce9057',
+    sourceText:`When this Unit receives Damage, target another Friendly Biological Unit Within 8". The targeted Unit suffers 2 Damage, and the Damage received by this Unit is reduced by 2 (when Empowered, reduced by 3).`,
+    spec:{effectKind:'damage_reduce_fixed',triggerKind:'damage_received',sourceMustEqualTarget:true,minimumDamage:0,effectDuration:'this_damage_allocation'}},
   'card:overcharged_nexus/photon-overcharge-any@1': Object.freeze({
     recordKey:'tactical_cards:overcharged_nexus',sourceKind:'card_feature',resourceType:null,resourceCost:0,abilityName:'Photon Overcharge',
     sourceText:"Photon Overcharge <Reaction> <Any Phase>: Use when an Enemy Unit enters the battlefield from Reserves via a location other than its own Entry Edge. That Unit immediately suffers HITS 3 (1).",
@@ -513,6 +534,28 @@ const REVIEWED_REACTION_COMPONENTS_V2 = Object.freeze({
       rangeInches: 8, weaponName: 'Gauss Cannon', effectDuration: 'this_attack',
       activationEndOwner: 'current_source_v1', explicitStructureSource: true }),
   }),
+  [OFFICIAL_OCULAR_OVERWATCH_DEFINITION_ID]: Object.freeze({
+    recordKey: 'army_units:infested_missile_turret', sourceKind: 'unit_feature', resourceType: 'BM', phase: 'assault',
+    abilityName: 'Ocular Overwatch', resourceCost: 0,
+    sourceText: 'When an Enemy Flying Unit ends its Activation Within 14". This Unit immediately performs a Ranged Attack against that Enemy Unit.',
+    spec: Object.freeze({ effectKind: 'overwatch_ranged_attack', triggerKind: 'unit_activation_ended',
+      rangeInches: 14, weaponName: 'Firefly Missiles', requiredTargetTag: 'flying', effectDuration: 'this_attack',
+      activationEndOwner: 'current_source_v1', explicitStructureSource: true }),
+  }),
+  [OFFICIAL_TAL_DARIM_PYLON_OVERWATCH_ID]: Object.freeze({
+    recordKey:'army_units:tal_darim_pylon',sourceKind:'unit_feature',resourceType:'PE',phase:'assault',
+    abilityName:'Overwatch',resourceCost:1,sourceFeatureHash:'76816bb6fd4196c032f67e5c5a68e530574ad64f6a420e84f10ec6b46a9ff8b9',
+    sourceText:'When an Enemy Unit ends its Activation Within 8". This Unit immediately performs a Ranged Attack against that Enemy Unit.',
+    spec:Object.freeze({effectKind:'overwatch_ranged_attack',triggerKind:'unit_activation_ended',
+      rangeInches:8,weaponName:'Overcharged Pylon',effectDuration:'this_attack',activationEndOwner:'current_source_v1',explicitStructureSource:true}),
+  }),
+  [OFFICIAL_INFESTATION_TRANSFER_DEFINITION_ID]: Object.freeze({
+    recordKey: 'army_units:infested_missile_turret', sourceKind: 'unit_feature', resourceType: 'BM',
+    abilityName: 'Infestation', resourceCost: 0,
+    sourceText: 'When the Supply of an Enemy Unit with the INFESTATION Status is reduced to 0, or when that Unit is Destroyed, you can apply the INFESTATION Status to another Enemy Unit Within 8" of that Unit. For the purposes of resolving Special Abilities, this effect is treated as a DEBUFF.',
+    spec: Object.freeze({ effectKind: 'infestation_transfer', triggerKind: 'infested_enemy_removed',
+      explicitStructureSource: true, transferRangeMilliInches: 8000 }),
+  }),
   [OFFICIAL_SUPPRESSION_SHELLS_DEFINITION_ID]: Object.freeze({
     recordKey: 'army_units:spec_ops_marauder__marauder_', sourceKind: 'unit_feature',
     resourceType: 'CP', phase: 'assault', abilityName: 'Suppression Shells', resourceCost: 1,
@@ -616,6 +659,14 @@ const REVIEWED_REACTION_COMPONENTS_V2 = Object.freeze({
     spec: Object.freeze({ effectKind: 'refresh_after_friendly_supply_loss', triggerKind: 'friendly_supply_reduced',
       friendlySupplyLossRangeMilliInches: 8000, effectDuration: 'immediate' }),
   }),
+  'unit:slayer__stalker_/seek-bloodshed-any-phase@1': Object.freeze({
+    recordKey: 'army_units:slayer__stalker_', sourceKind: 'unit_feature', resourceType: 'PE',
+    abilityName: 'Seek Bloodshed', resourceCost: 1,
+    sourceFeatureHash: 'd60b8d9f4855ed7a81e1ade7384cdc8659121274a81117d5e02e35e78a4335e3',
+    sourceText: 'When the Current Supply Value of another Friendly Unit Within 12" of this Unit is reduced, this Unit, if Unengaged, may perform a Move action Directly Towards that Friendly Unit.',
+    spec: Object.freeze({ effectKind: 'move_after_friendly_supply_loss', triggerKind: 'friendly_supply_reduced',
+      friendlySupplyLossRangeMilliInches: 12000, effectDuration: 'immediate' }),
+  }),
   [OFFICIAL_ANCESTRAL_WISDOM_DEFINITION_ID]: Object.freeze({
     recordKey: 'tactical_cards:templar_archives', sourceKind: 'card_feature', resourceType: null,
     abilityName: 'Ancestral Wisdom', resourceCost: 0,
@@ -646,9 +697,27 @@ const REVIEWED_REACTION_COMPONENTS_V2 = Object.freeze({
   }),
 });
 
+// New source revisions share the already-reviewed executable spec, while their
+// identity and exact source text remain independent from the frozen Wave3 rows.
+const REVIEWED_REACTION_COMPONENTS_V2 = Object.freeze({
+  ...LEGACY_REVIEWED_REACTION_COMPONENTS_V2,
+  ...Object.fromEntries(['shaped-blast','smart-shells'].map(name => [
+    'unit:infested_siege_tank/'+name+'-assault-phase@1',
+    Object.freeze({ ...LEGACY_REVIEWED_REACTION_COMPONENTS_V2['unit:siege_tank/'+name+'-assault-phase@1'],
+      recordKey: 'army_units:infested_siege_tank' }),
+  ])),
+  ...OFFICIAL_ADDED_STATUS_REACTIONS_V1,
+  ...OFFICIAL_TERRAN_CHARGE_COMPONENTS_V1,
+  ...OFFICIAL_DETONATION_REACTION_COMPONENTS_V1,
+  ...OFFICIAL_CORRODE_ARMOUR_REACTION_COMPONENTS_V1,
+  ...Object.fromEntries(WAVE4_REACTION_REVISIONS.map(({ previousDefinitionId, definitionId, sourceText }) =>
+    [definitionId, Object.freeze({ ...LEGACY_REVIEWED_REACTION_COMPONENTS_V2[previousDefinitionId], sourceText })])),
+});
+
 function compileReviewedReactionRouteV2(definition) {
   const reviewed = REVIEWED_REACTION_COMPONENTS_V2[definition?.definitionId];
   if (!reviewed || definition.recordKey !== reviewed.recordKey
+    || (reviewed.sourceFeatureHash && definition.sourceFeatureHash !== reviewed.sourceFeatureHash)
     || definition.definitionName !== reviewed.abilityName
     || definition.activationKind !== 'reaction' || definition.phase !== (reviewed.phase || 'any')
     || definition.sourceKind !== reviewed.sourceKind || definition.runtimeRole !== 'reaction'
@@ -668,6 +737,7 @@ function reviewedReactionCountsV2(routes) {
 function reviewedReactionRouteValidV2(route) {
   const reviewed = REVIEWED_REACTION_COMPONENTS_V2[route?.definitionId];
   return Boolean(reviewed && route.recordKey === reviewed.recordKey
+    && (!reviewed.sourceFeatureHash || route.sourceFeatureHash === reviewed.sourceFeatureHash)
     && route.abilityName === reviewed.abilityName && route.sourceText === reviewed.sourceText
     && route.sourceKind === reviewed.sourceKind && route.runtimeRole === 'reaction'
     && route.activationKind === 'reaction' && route.phase === (reviewed.phase || 'any')
@@ -827,6 +897,12 @@ const REACTION_RECIPIENT_ROLES = Object.freeze({
   followup_move_towards_attacker: "source_unit", resource_cost_discount: "payment_reference",
   overwatch_ranged_attack: "source_unit",
   refresh_after_friendly_supply_loss: "source_unit",
+  move_after_friendly_supply_loss: "source_unit",
+  infestation_transfer: "source_unit",
+  before_casualty_detonation: "source_unit",
+  after_ranged_armour_debuff: "trigger_unit",
+  successful_charge_impact:'trigger_unit',
+  selected_unit_burrow_toggle:'selected_unit', action_end_infestation_debuff:'selected_unit',
 });
 function reactionRecipient(state, window, route, instance) {
   const role = REACTION_RECIPIENT_ROLES[route.effectKind];
@@ -850,7 +926,12 @@ function suppressionSubjects(state, window, route, source) {
       dataBundle: state.officialTerrainLosDataBundle,
     }).visible)))).map(target => target.id).sort();
 }
+function seekBloodshedMoves(loss) {
+  return loss.seekMoves || (loss.seekMove ? [loss.seekMove] : []);
+}
+
 function routeEligible(state, window, route, instance) {
+  if (instance.sourcePiece && !allowsOfficialSpawnRoundSpecialAbilityV1(state, instance.sourcePiece, route.abilityName)) return false;
   if (route.triggerKind !== window.triggerKind
     || (route.phase !== "any" && route.phase !== window.phase)
     || instance.sideKey !== window.prioritySideKeys[window.priorityIndex]
@@ -860,10 +941,33 @@ function routeEligible(state, window, route, instance) {
   const target = targetFor(window, state);
   const attacker = attackerFor(window, state);
   const source = instance.sourcePiece;
+  if(route.nativeChargeImpactOwner){
+    const witness=inspectOfficialTerranChargeWitnessV1(state,window.context.terranChargeWitness);
+    return Boolean(witness&&target?.id===witness.actorPieceId&&target.sideKey===instance.sideKey
+      &&activePiece(target)&&tags(target).has('biological')&&allowsOfficialAbilityUnitRecipientV13(state,target)
+      &&allowsOfficialInfestationReactionV1(state,{sideKey:instance.sideKey,recipientPieceId:target.id,abilityName:route.abilityName}));
+  }
+  if(route.addedCardStatusOwner)return resolveOfficialAddedCardReactionTargetsV1(state,window,route,instance.sideKey).length>0;
+  const { role: virusRecipientRole, recipient: virusRecipient } = reactionRecipient(state, window, route, instance);
+  if (!allowsOfficialInfestationReactionV1(state, { sideKey: instance.sideKey, sourcePieceId: source?.id,
+    recipientPieceId: virusRecipientRole === 'payment_reference' ? null : virusRecipient?.id, abilityName: route.abilityName })) return false;
+  if(route.effectKind==='before_casualty_detonation'){
+    if(window.context.beforeCasualtyReservations
+      ?!window.context.beforeCasualtyReservations.some(row=>row.targetPieceId===source?.id&&row.modelIds.length)
+      :source?.id!==target?.id)return false;
+    inspectOfficialDetonationFactsV1(state,source,route,window.context);return true;
+  }
+  if (route.effectKind === 'infestation_transfer') {
+    return resolveOfficialInfestationTransferTargetsV1(state, window.context, source).length > 0;
+  }
   if (route.effectKind === 'refresh_after_friendly_supply_loss') {
     return Boolean(source && window.context.eligibleSources?.some(row => row.sourcePieceId === source.id)
       && Number(source.structureRules?.specialAbilitiesDisabledThroughRound ?? -1) < Number(state.round)
       && khalaRefreshChoices(state, instance.sideKey).length);
+  }
+  if (route.effectKind === 'move_after_friendly_supply_loss') {
+    return Boolean(window.context.eligibleSources?.some(row => row.sourcePieceId === source?.id
+      && row.losses.some(loss => seekBloodshedMoves(loss).length)));
   }
   if (route.requiresSharedFriendlyDarkSwarmToken
     && !projectOfficialDarkSwarmReactionFactsV1(state, source, target).length) return false;
@@ -887,6 +991,14 @@ function routeEligible(state, window, route, instance) {
     return activePiece(source) && activePiece(attacker)
       && !deriveOfficialEngagementGraphV2(state).engagedUnitIds.includes(source.id);
   }
+  if(route.effectKind==='after_ranged_armour_debuff'){
+    const proof=window.context.corrodeRangedAttack;
+    return Boolean(proof&&proof.proofHash===hashStarcraftTmgContract(without(proof,['proofHash']))
+      &&proof.round===Number(state.round)&&proof.phase===state.phase&&proof.sourceFeatureHash===route.sourceFeatureHash
+      &&activePiece(source)&&activePiece(target)&&source.id===window.context.actorPieceId
+      &&source.id===proof.attackerPieceId&&source.sideKey!==target.sideKey&&target.id===proof.targetPieceId
+      &&state.rangedActionHistory?.some(h=>h.pieceId===source.id&&h.targetId===target.id&&h.resolutionHash===proof.attackResolutionHash));
+  }
   if (window.context.rangedHitDebuffOwnerV1 === true && route.effectKind === 'ranged_declaration_keywords') return false;
   if (route.persistentRangedHitDebuff) {
     return Boolean(window.context.rangedHitDebuffOwnerV1 === true && activePiece(source) && activePiece(attacker) && attacker.sideKey !== source.sideKey
@@ -903,11 +1015,15 @@ function routeEligible(state, window, route, instance) {
   if (route.effectKind === 'overwatch_ranged_attack') {
     return Boolean(source && target && target.sideKey !== source.sideKey
       && target.id === window.context.endedUnitId
-      && (window.context.eligibleOverwatchSourceIds || []).includes(source.id));
+      && (window.context.eligibleOverwatchSourceIds || []).includes(source.id)
+      && (!window.context.overwatchWeaponProfilesBySource
+        || window.context.overwatchWeaponProfilesBySource[source.id]?.definitionId === route.definitionId
+          && window.context.overwatchWeaponProfilesBySource[source.id]?.profileKey === route.recordKey + '::assault::' + route.weaponName));
   }
   if (route.requiresAnotherFriendlyTarget && (!source || !target
     || source.id === target.id || source.sideKey !== target.sideKey)) return false;
   if (route.sourceMustEqualTarget && source?.id !== target?.id) return false;
+  if (route.definitionId===SACRIFICE && !(window.context.incomingDamage>0 && alarakPaymentChoices(state,source,{reaction:true}).length)) return false;
   if (route.requiresSiegeMode && !(source?.statuses || []).some(entry => normalized(
     typeof entry === 'string' ? entry : entry?.statusName || entry?.name) === 'siege_mode')) return false;
   if (route.requiresStationary && !(source?.statuses || []).some(entry => normalized(
@@ -1099,6 +1215,7 @@ function domainFor(state, window, route, instance, paymentCardInstanceIds,
         sameNamedReactionPerSourceUnitPerRound: !/\bREPEATABLE\b/iu.test(route.sourceText),
       } : {}),
       sourceRouteHash: route.routeHash,
+      ...(route.effectKind==='before_casualty_detonation'?{detonation:inspectOfficialDetonationFactsV1(state,instance.sourcePiece,route,window.context)}:{}),
       resourceCostsByChoice: { default: clone(resourceCost) } },
     executorId: OFFICIAL_REACTION_FAMILY_ADAPTER_ID,
     executorVersion: OFFICIAL_REACTION_FAMILY_ADAPTER_VERSION,
@@ -1106,6 +1223,10 @@ function domainFor(state, window, route, instance, paymentCardInstanceIds,
     rulesTruth: "official_current_product_reaction_parameter_domain",
     trainingTruth: false,
   };
+  if (route.definitionId===SACRIFICE) {
+    body.parameterSchema.required.push('friendlyDamagePayment');
+    body.parameterSchema.friendlyDamagePayment={enum:alarakPaymentChoices(state,instance.sourcePiece,{reaction:true}).map(row=>row.id)};
+  }
   if (route.nativeChargeDie) {
     body.constraints.originalChargeRoll = window.context.chargeRoll;
     body.constraints.originalMaximumDistanceMilliInches = window.context.maxDistanceMilliInches;
@@ -1117,6 +1238,30 @@ function domainFor(state, window, route, instance, paymentCardInstanceIds,
     body.parameterSchema.cardInstanceId = { enum: khalaRefreshChoices(state, instance.sideKey) };
     body.constraints.friendlySupplyLosses = clone(window.context.eligibleSources.find(row =>
       row.sourcePieceId === instance.sourceInstanceId).losses);
+  }
+  if (route.effectKind === 'move_after_friendly_supply_loss') {
+    const losses = window.context.eligibleSources.find(row => row.sourcePieceId === instance.sourceInstanceId).losses;
+    body.parameterSchema.required.push('targetUnitId');
+    body.parameterSchema.targetUnitId = { enum: [...new Set(losses.filter(row => seekBloodshedMoves(row).length).map(row => row.unitId))].sort() };
+    const moveHashes = losses.flatMap(row => (row.seekMoves || []).map(move => move.spatialPlanHash));
+    if (moveHashes.length) {
+      body.parameterSchema.required.push('seekBloodshedMoveHash');
+      body.parameterSchema.seekBloodshedMoveHash = moveHashes.length === 1 ? { const: moveHashes[0] } : { enum: moveHashes };
+    }
+    body.constraints.friendlySupplyLosses = clone(losses);
+  }
+  if (route.effectKind === 'infestation_transfer') {
+    body.parameterSchema.required.push('targetUnitId');
+    body.parameterSchema.targetUnitId = { enum: resolveOfficialInfestationTransferTargetsV1(state, window.context, instance.sourcePiece) };
+    body.constraints.fallenUnitId = window.context.infestationWitness.fallenPiece.id;
+    body.constraints.triggerWitnessHash = window.context.infestationWitness.witnessHash;
+  }
+  if(route.addedCardStatusOwner){
+    body.parameterSchema.required.push('targetUnitId');
+    body.parameterSchema.targetUnitId={enum:resolveOfficialAddedCardReactionTargetsV1(state,window,route,instance.sideKey)};
+    body.constraints.triggerWitnessHash=window.context.addedCardTrigger.witnessHash;
+    body.constraints.effectRecipientRole='selected_unit';
+    delete body.constraints.effectRecipientPieceId;
   }
   if (consumeChoice) body.parameterSchema.required.push('sacrificePieceId', 'sacrificeModelId');
   return seal(body, "domainId");
@@ -1154,7 +1299,7 @@ function enumerate(bundle, state, options = {}) {
         if (!routeEligible(state, window, route, instance)) continue;
         const resourceCost = resourceCostContract(state, route,
           instance.sideKey, instance.sourceInstanceId);
-        for (const payment of paymentSelections(state, route, instance.sideKey,
+        for (const payment of paymentSelections(state, { ...route, resourceType: resourceCost.resourceType }, instance.sideKey,
           resourceCost.effectiveResourceCost)) {
           parameterDomains.push(domainFor(
             state, window, route, instance, payment, resourceCost));
@@ -1214,6 +1359,26 @@ function instantiate(bundle, state, domain, parameters = {}) {
   }
   const canonicalParameters = pass ? {} : { paymentCardInstanceIds,
     ...(followupTargetUnitId ? { followupTargetUnitId } : {}) };
+  if (!pass && route.definitionId===SACRIFICE) {
+    if (!domain.parameterSchema.friendlyDamagePayment.enum.includes(parameters.friendlyDamagePayment)) fail('ALARAK_FRIENDLY_DAMAGE_PAYMENT_STALE');
+    canonicalParameters.friendlyDamagePayment=parameters.friendlyDamagePayment;
+  }
+  if (!pass && route.effectKind === 'move_after_friendly_supply_loss') {
+    const loss = domain.constraints.friendlySupplyLosses.find(row => row.unitId === parameters.targetUnitId);
+    const moveHash = domain.parameterSchema.seekBloodshedMoveHash;
+    if (!loss || !domain.parameterSchema.targetUnitId.enum.includes(parameters.targetUnitId)
+      || Object.keys(parameters).some(key => !domain.parameterSchema.required.includes(key))
+      || (moveHash && !loss.seekMoves?.some(move => move.spatialPlanHash === parameters.seekBloodshedMoveHash))) {
+      fail('SEEK_BLOODSHED_SELECTION_INVALID');
+    }
+    canonicalParameters.targetUnitId = parameters.targetUnitId;
+    if (moveHash) canonicalParameters.seekBloodshedMoveHash = parameters.seekBloodshedMoveHash;
+  }
+  if (!pass && (route.effectKind === 'infestation_transfer'||route.addedCardStatusOwner)) {
+    if (!domain.parameterSchema.targetUnitId.enum.includes(parameters.targetUnitId)
+      || Object.keys(parameters).some(key => !domain.parameterSchema.required.includes(key))) fail('INFESTATION_TRANSFER_TARGET_INVALID');
+    canonicalParameters.targetUnitId = parameters.targetUnitId;
+  }
   if (!pass && route.effectKind === 'refresh_after_friendly_supply_loss') {
     if (Object.keys(parameters).some(key => !domain.parameterSchema.required.includes(key))
       || !domain.parameterSchema.cardInstanceId.enum.includes(parameters.cardInstanceId)) {
@@ -1287,14 +1452,14 @@ function pay(state, route, action, events) {
     if (cards.some((entry) => !entry)) fail("REACTION_PAYMENT_CARD_UNKNOWN");
     const payment = resolveOfficialAbilityResourcePaymentV1({
       cardDataBundle: state.officialCardBuildPaymentDataBundle,
-      resourceType: route.resourceType, resourceCost: cost.effectiveResourceCost,
+      resourceType: cost.resourceType, resourceCost: cost.effectiveResourceCost,
       selectedCardInstanceSetComplete: true,
       selectedCardInstances: cards.map((card) => paymentRef(state, card)),
     });
     for (const id of payment.selectedCardsExhaustOnCommit) {
       cardById(state, action.sideKey, id).readiness = "exhausted";
     }
-    events.push({ type: "reaction_resource_paid", resourceType: route.resourceType,
+    events.push({ type: "reaction_resource_paid", resourceType: cost.resourceType,
       resourceCost: cost.effectiveResourceCost,
       printedResourceCost: route.resourceCost,
       resourceCostReduction: cost.resourceCostReduction,
@@ -1506,7 +1671,10 @@ function reactionEffect(route, state, window, action) {
     effect.damageReduction = (count + bonus) * route.reductionPerInRangeModel;
     effect.minimumDamage = route.minimumDamage;
   } else if (route.effectKind === "damage_reduce_fixed") {
-    effect.damageReduction = route.damageReduction;
+    if (route.definitionId===SACRIFICE) {
+      effect.friendlyDamagePayment=payAlarakDamage(state,source,action.reactionPlan.canonicalParameters.friendlyDamagePayment,route.definitionId,true);
+      effect.damageReduction=alarakSacrificeReduction(state, source, window.context.incomingDamage);
+    } else effect.damageReduction = route.damageReduction;
     effect.minimumDamage = route.minimumDamage;
   } else if (route.effectKind === "damage_reduce_mark_activated") {
     effect.damageReduction = route.damageReduction;
@@ -1521,6 +1689,13 @@ function reactionEffect(route, state, window, action) {
   } else if (route.effectKind === "reserve_entry_hits") {
     effect.automaticHits = route.automaticHits;
     effect.damagePerHit = route.damagePerHit;
+  } else if (route.effectKind === 'before_casualty_detonation') {
+    const facts=inspectOfficialDetonationFactsV1(state,source,route,window.context);
+    if(window.context.beforeCasualtyReservations)effect.targetPieceId=source.id;
+    Object.assign(effect,{automaticHits:facts.hits,damagePerHit:facts.damagePerHit,detonationFacts:facts});
+  } else if(route.effectKind==='after_ranged_armour_debuff'){
+    Object.assign(effect,{armourPenalty:route.armourPenalty,corrodeArmourDebuff:applyOfficialCorrodeArmourDebuffV1(state,route,source,target,
+      action.reactionPlan.planHash||hashStarcraftTmgContract(action))});
   } else if (route.effectKind === "evade_roll_modifier") {
     effect.evadeModifier = route.evadeModifier;
   } else if (route.effectKind === "followup_move_towards_attacker") {
@@ -1550,8 +1725,38 @@ function reactionEffect(route, state, window, action) {
     }
   } else if (route.effectKind === 'refresh_after_friendly_supply_loss') {
     effect.refreshedCardInstanceId = action.reactionPlan.canonicalParameters.cardInstanceId;
+  } else if (route.effectKind === 'move_after_friendly_supply_loss') {
+    const loss = window.context.eligibleSources.find(row => row.sourcePieceId === source.id).losses.find(row =>
+      row.unitId === action.reactionPlan.canonicalParameters.targetUnitId && seekBloodshedMoves(row).length);
+    effect.seekBloodshedMove = clone(loss.seekMove || loss.seekMoves.find(move =>
+      move.spatialPlanHash === action.reactionPlan.canonicalParameters.seekBloodshedMoveHash));
+    effect.supplyLossEntryHash = loss.entryHash;
   } else if (route.effectKind === 'overwatch_ranged_attack') {
     effect.weaponProfileKey = route.recordKey + '::assault::' + route.weaponName;
+  } else if (route.effectKind === 'infestation_transfer') {
+    const status = applyOfficialInfestationTransferStatusV1(state, route, source,
+      action.reactionPlan.canonicalParameters.targetUnitId, window.context);
+    effect.targetPieceId = status.targetPieceId;
+    effect.statusEffectHash = status.statusEffectHash;
+    effect.fallenUnitId = window.context.infestationWitness.fallenPiece.id;
+    effect.triggerWitnessHash = window.context.infestationWitness.witnessHash;
+  } else if(route.nativeChargeImpactOwner){
+    const witness=inspectOfficialTerranChargeWitnessV1(state,window.context.terranChargeWitness);
+    effect.chargeResolutionPlanHash=witness.chargeResolutionPlanHash;effect.triggerWitnessHash=witness.witnessHash;
+  } else if(route.addedCardStatusOwner){
+    const selected=piece(state,action.reactionPlan.canonicalParameters.targetUnitId),
+      actor=piece(state,window.context.addedCardTrigger.pieceId);
+    if(!resolveOfficialAddedCardReactionTargetsV1(state,window,route,action.sideKey).includes(selected?.id))fail('ADDED_CARD_REACTION_TARGET_INVALID');
+    effect.targetPieceId=selected.id;
+    effect.triggerWitnessHash=window.context.addedCardTrigger.witnessHash;
+    if(route.effectKind==='selected_unit_burrow_toggle'){
+      const burrowed=(selected.statuses||[]).some(s=>normalized(typeof s==='string'?s:s.statusName||s.name)==='burrowed'),events=[];
+      applyOfficialBurrowStatusV1(state,route,selected,selected,burrowed?'lose':'gain',events);
+      effect.burrowMode=burrowed?'lose':'gain';effect.statusEvents=events;
+    }else{
+      const status=applyOfficialInfestationDebuffV1(state,route,actor,selected,effect.triggerWitnessHash);
+      effect.statusEffectHash=status.statusEffectHash;effect.infestedActorPieceId=actor.id;
+    }
   }
   return seal(effect, "effectHash");
 }
@@ -1622,10 +1827,18 @@ function apply(bundle, stateInput, request = {}, copyOwnedPassState = null) {
       fail("REACTION_ROUTE_STALE", String(action.definitionId || ""));
     }
     const prePaymentEffect = action.reactionPlan.consumePaymentPlan ? reactionEffect(route, state, window, action) : null;
+    if(prePaymentEffect&&hasOfficialConsumeBeforeCasualtyPolicyV1(state)){
+      if(route.definitionId!=='unit:defiler/dark-swarm-assault-phase@1')fail('CONSUME_REACTION_OWNER_UNSUPPORTED');
+      const staged=stageOfficialConsumePaymentV1({state,action,plan:action.reactionPlan.consumePaymentPlan,
+        owner:{kind:'dark_swarm_reaction',prePaymentEffect,historyReservation:consumeReactionHistory(state,window,route,action,prePaymentEffect)},
+        activationContext:{activeSideKey:window.activeSideKey,activationId:window.activationId}});
+      return staged.consumeReceipt?resumeConsumeReaction(bundle,staged):staged;
+    }
     const payment = pay(state, route, action, events);
     window = currentWindow(state);
     const effect = prePaymentEffect ? seal({ ...without(prePaymentEffect, ['effectHash']),
       consumePaymentReceiptHash: payment.paymentReceiptHash }, 'effectHash') : reactionEffect(route, state, window, action);
+    if (effect.friendlyDamagePayment) events.push(effect.friendlyDamagePayment);
     if (effect.refreshedCardInstanceId) {
       const card = cardById(state, action.sideKey, effect.refreshedCardInstanceId);
       if (!card || !khalaRefreshChoices(state, action.sideKey).includes(card.cardInstanceId)) {
@@ -1676,13 +1889,49 @@ function apply(bundle, stateInput, request = {}, copyOwnedPassState = null) {
     trainingTruth: false });
 }
 
+function consumeReactionHistory(state,window,route,action,effect){
+  return{round:Number(state.round),phase:state.phase,activationId:window.activationId,triggerHash:window.triggerHash,
+    sideKey:action.sideKey,definitionId:route.definitionId,sourceInstanceId:action.reactionPlan.sourceInstanceId,
+    abilityName:route.abilityName,...(hasOfficialFaqReactionPolicyV13(state)?{timing:window.timing}:{}),
+    effectKind:route.effectKind,planHash:action.reactionPlan.planHash,effectHash:effect.effectHash,trainingTruth:false};
+}
+function resumeConsumeReaction(bundle,result){
+  const {consumeCheckpoint:cp,consumeReceipt:payment}=result,action=cp?.action;
+  if(cp?.owner.kind!=='dark_swarm_reaction'||!payment||!action)fail('CONSUME_REACTION_PARENT_REQUIRED');
+  const state=clone(result.state),window=currentWindow(state),route=bundle.routes.find(r=>r.definitionId===action.definitionId);
+  if(!isDeepStrictEqual(window,cp.reactionWindow)||route?.definitionId!=='unit:defiler/dark-swarm-assault-phase@1'
+    ||payment.paymentPlanHash!==cp.plan.paymentPlanHash)fail('CONSUME_REACTION_PARENT_MISMATCH');
+  const effect=seal({...without(cp.owner.prePaymentEffect,['effectHash']),consumePaymentReceiptHash:payment.paymentReceiptHash},'effectHash');
+  window.effects.push(clone(effect));
+  window.resolvedChoices.push({sideKey:action.sideKey,choice:'reaction',definitionId:route.definitionId,
+    sourceInstanceId:action.reactionPlan.sourceInstanceId,abilityName:route.abilityName,planHash:action.reactionPlan.planHash,
+    effectHash:effect.effectHash,trainingTruth:false});
+  const index=(state.officialReactionHistory||[]).findIndex(r=>isDeepStrictEqual(r,cp.owner.historyReservation));
+  if(index<0)fail('CONSUME_REACTION_QUOTA_RESERVATION_MISSING');
+  state.officialReactionHistory[index]=consumeReactionHistory(state,window,route,action,effect);
+  const events=[...result.events,{type:'reaction_ability_resolved',sideKey:action.sideKey,definitionId:route.definitionId,
+    sourceInstanceId:action.reactionPlan.sourceInstanceId,effectKind:route.effectKind,effectHash:effect.effectHash,
+    triggerHash:window.triggerHash,trainingTruth:false}];
+  closeOrAdvanceWindow(state,window,events);
+  state.log||=[];state.log.push({id:'log-'+(state.log.length+1),round:Number(state.round),phase:state.phase,action:clone(action),events:clone(events.slice(result.events.length))});
+  return{...result,state,events};
+}
+
 export function openOfficialOpticalFlareRestorationWindowV1(bundle, transition, { recordSource = false } = {}) {
   const applied = transition.events.find(event => event.type === 'range_debuff_applied');
   if (transition.action.definitionId !== OFFICIAL_OPTICAL_FLARE_DEFINITION_ID || !applied) return transition;
+  return openAppliedAbilityDebuffRestorationWindow(bundle,transition,applied,{recordSource});
+}
+export function openOfficialInfestationSpreadRestorationWindowV1(bundle,transition){
+  if(!['unit:stukov/spread-infestation-movement-phase@1','unit:infested_trooper/spread-infestation-any-phase@1'].includes(transition.action.definitionId))return transition;
+  const applied=transition.events.find(event=>event.type==='infestation_status_applied');
+  return applied?openAppliedAbilityDebuffRestorationWindow(bundle,transition,applied,{recordSource:true}):transition;
+}
+function openAppliedAbilityDebuffRestorationWindow(bundle,transition,applied,{recordSource}){
   const { state, action } = transition;
   const sourceActionHash = hashStarcraftTmgContract(action);
   const input = { triggerKind: 'debuff_received', activeSideKey: action.sideKey, phase: state.phase,
-    activationId: `${Number(state.round)}:${state.phase}:${action.sideKey}:${action.pieceId}`, sourceActionHash,
+    activationId: resolveOfficialArmourRollActivationIdV1(state,action.pieceId), sourceActionHash,
     context: { actorPieceId: action.pieceId, targetPieceId: applied.targetPieceId, affectedPieceId: applied.targetPieceId,
       statusEffectHash: applied.statusEffectHash, ...(recordSource ? { sourceDefinitionId: action.definitionId } : {}) } };
   const { activeLegal, defenderLegal } = createOfficialReactionWindowOpportunityBatchV1({ state, bundle }).projectWindow(input);
@@ -1940,3 +2189,7 @@ export function createOfficialReactionFamilyAdapterV1(bundle, { afterApply } = {
       consumeOfficialReactionFamilyResolutionV1(state, request.triggerHash)),
   });
 }
+import {OFFICIAL_DETONATION_REACTION_COMPONENTS_V1} from '../source-data/official-detonation-source-v1.mjs';
+import {inspectOfficialDetonationFactsV1} from './official-detonation-facts-v1.mjs';
+import {hasOfficialConsumeBeforeCasualtyPolicyV1} from '../rule-atoms/official-before-casualty-batch-v1.mjs';
+import {stageOfficialConsumePaymentV1} from './official-consume-continuation-v1.mjs';

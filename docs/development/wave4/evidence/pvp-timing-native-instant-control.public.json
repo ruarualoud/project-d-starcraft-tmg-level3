@@ -1,0 +1,62 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_timing_native_v1",
+  "status": "passed_scoped_native_ranged_settlement",
+  "directoryRef": "build/wave4-web/timing-v18-native-uIpTse",
+  "roomId": "wave4-v18-ground-armour-0",
+  "abilityScope": "scoped_native_abilities_v18",
+  "timingIds": [
+    "card:armory/vehicle-plating-any@2",
+    "card:engineering_bay/infantry-armor-any@2",
+    "card:evolution_chamber/carapace-any@2",
+    "card:forge/ground-armor-any@2",
+    "card:observer/gravitic-boosters-any@2",
+    "card:overseer/pneumatized-carapace-any@2",
+    "card:power_field/guardian-shell-any@2",
+    "card:robotics_facility/plasma-shields-any@2",
+    "card:twilight_council/veil-of-shadows-any@2",
+    "card:vanadium_plating/crystalline-alloy-any@2",
+    "card:zerg_swarm/brood-instinct-any@2"
+  ],
+  "declaredInitialPositions": true,
+  "declaredInitialTerrain": true,
+  "budgetBySide": {
+    "player1": 500,
+    "player2": 500
+  },
+  "definitionId": "card:forge/ground-armor-any@2",
+  "attackRevision": 6,
+  "instantControl": true,
+  "weapon": "Perdition Flamethrower",
+  "attackResolutionHash": "d47fce0255e17f0d1f6c3a2242fbab51fc54e450872859966112f5b12237b779",
+  "armour": {
+    "dice": 6,
+    "rolls": [
+      5,
+      5,
+      2,
+      1,
+      2,
+      6
+    ],
+    "unusedPreallocatedRolls": [
+      5,
+      3
+    ],
+    "threshold": 4,
+    "saves": 3
+  },
+  "damage": {
+    "damagePoolDice": 3,
+    "damagePerDie": 1,
+    "totalDamage": 3
+  },
+  "exhaustedOwnForge": false,
+  "signedActions": 6,
+  "stateHash": "065621164a4af295bf50cf851c27358bc4bacc6339c21cfd990576553064326f",
+  "readOnlyColdReplay": true,
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "trainingTruth": false,
+  "modelCalls": 0
+}

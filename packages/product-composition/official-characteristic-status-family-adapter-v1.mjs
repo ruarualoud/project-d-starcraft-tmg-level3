@@ -1,6 +1,27 @@
+import { compileAlarakCharacteristic, HIGHLORD, EMPOWER, WAVE } from '../source-data/official-alarak-source-v1.mjs';
+import { alarakPaymentChoices, payAlarakDamage, highlordLostSupply } from './official-alarak-payment-v1.mjs';
+import { wave4RulesRecordKey } from '../source-data/wave4-player-source-rulings-v1.mjs';
+import {readOfficialSourceGrantedBurrowRouteV1} from '../rule-atoms/official-source-granted-burrow-policy-v1.mjs';
+import { compileOfficialUniversalCarrierSpecV1 } from '../source-data/official-universal-carrier-source-v1.mjs';
+import {OFFICIAL_CORRODE_ARMOUR_ID} from '../source-data/official-corrode-armour-source-v1.mjs';
+import {compileOfficialStukovInfestationSpecV1} from '../source-data/official-stukov-infestation-source-v1.mjs';
+import {compileOfficialInfestedInfantrySpecV1} from '../source-data/official-infested-infantry-source-v1.mjs';
+import {compileOfficialFirebatSpecV1,OFFICIAL_FIREBAT_STIMPACK_ID,OFFICIAL_INCINERATOR_GAUNTLETS_ID}
+  from '../source-data/official-firebat-source-v1.mjs';
+import {applyOfficialFireWallPlacementV1,createOfficialFireWallPlacementProfileV1,prepareOfficialFireWallPlacementV1}
+  from './official-firebat-fire-wall-v1.mjs';
+import {compileOfficialTalDarimThresholdSpecV1} from '../source-data/official-tal-darim-threshold-source-v1.mjs';
+import {projectOfficialTalDarimThresholdWeaponsV1,recordOfficialTalDarimFirstWeaponV1} from './official-tal-darim-threshold-v1.mjs';
+import {inspectOfficialUnitCreepProximityV1} from './official-current-product-state-facts-v1.mjs';
+import {resolveOfficialInfestationActivationExchangeV1} from '../rule-atoms/official-infestation-activation-exchange-v1.mjs';
+import { compileOfficialInfestationRestrictionSpecV1 } from '../rule-atoms/official-infestation-restrictions-v1.mjs';
+import { allowsOfficialSpawnRoundSpecialAbilityV1 } from '../rule-atoms/official-spawn-round-ability-lock-v1.mjs';
 import { projectOfficialDeploymentSupplyV1 } from '../rule-atoms/official-deployment-supply-projection-v1.mjs';
 import { listOfficialExhaustedTacticalCardIdsV1 } from './official-ranged-card-refresh-runtime-v1.mjs';
 import { listOfficialPhaseActivationUnitIdsV1 } from '../rule-atoms/official-phase-activation-availability-v1.mjs';
+import { compileOfficialScarabDetonationSpecV1 } from './official-scarab-detonation-v1.mjs';
+import { compileOfficialBloodshardBlinkSpecV1, expireOfficialBloodshardBlinkV1, projectOfficialBloodshardBlinkRateV1 }
+  from './official-slayer-bloodshard-v1.mjs';
 import { OFFICIAL_KHALAS_GIFT_DEFINITION_ID, grantOfficialKhalasGiftV1, expireOfficialKhalasGiftV1 } from './official-khalas-gift-v1.mjs';
 import { quoteOfficialUnitAbilityModifiersV1, consumeOfficialUnitAbilityModifiersV1 } from './official-unit-ability-payment-modifiers-v1.mjs';
 import { OFFICIAL_OUR_MINDS_AS_ONE_DEFINITION_ID, expireOfficialOurMindsFirstAbilityV1 } from './official-our-minds-as-one-v1.mjs';
@@ -43,7 +64,7 @@ import { getOfficialUnitCardInspectionProfileV1 } from
   "../source-data/official-roster-disclosure-data-bundle-v1.mjs";
 import { verifyOfficialCurrentProductAbilityDenominatorV1 } from
   "./official-current-product-ability-denominator-v1.mjs";
-import { resolveOfficialBattlefieldAssetAbilityResourceCostV1 } from
+import { resolveOfficialBattlefieldAssetAbilityResourceCostV1,projectOfficialBattlefieldAssetFamilyModifiersV1 } from
   "./official-battlefield-asset-family-adapter-v1.mjs";
 import { quoteOfficialSelectedUnitPsionicLinkV1 } from "./official-match-lifecycle-family-adapter-v1.mjs";
 import { projectOfficialRangedFamilyModifiersV1 } from
@@ -99,9 +120,13 @@ export const OFFICIAL_DETECTION_HIDDEN_LOSS_POLICY_V1 = Object.freeze({
   removeActualStatusAfterTransition: true, restoreOnLeavingAura: false,
   trainingTruth: false,
 });
+export const OFFICIAL_DETECTION_HIDDEN_LOSS_POLICY_V2=Object.freeze({
+  ...OFFICIAL_DETECTION_HIDDEN_LOSS_POLICY_V1,version:'1.1.0',includeBattlefieldDetectionIndicators:true,
+});
 export function hasOfficialDetectionHiddenLossPolicyV1(state) {
   if (state?.officialDetectionHiddenLossPolicy === undefined) return false;
-  if (!isDeepStrictEqual(state.officialDetectionHiddenLossPolicy, OFFICIAL_DETECTION_HIDDEN_LOSS_POLICY_V1)) {
+  if (!isDeepStrictEqual(state.officialDetectionHiddenLossPolicy, OFFICIAL_DETECTION_HIDDEN_LOSS_POLICY_V1)
+    &&!isDeepStrictEqual(state.officialDetectionHiddenLossPolicy,OFFICIAL_DETECTION_HIDDEN_LOSS_POLICY_V2)) {
     fail('DETECTION_HIDDEN_LOSS_POLICY_INVALID');
   }
   return true;
@@ -145,6 +170,9 @@ const QUERY_EFFECTS = new Set([
   'first_game_weapon_pierce',
   'hidden_after_action',
   'ranged_card_refresh',
+  'supply_loss_card_refresh',
+  'scarab_triggered_melee',
+  'bloodshard_blink_target',
   "cannot_gain_burrowed", "charge_roll_advantage", "coherency_projection", "raptor_terrain_permission",
   "detection_aura", "evade_eligibility", "first_armour_tough",
   "hit_points_modifier", "indomitable", "passive_weapon_keyword",
@@ -308,9 +336,20 @@ function weaponKeyword(effectKind, weaponScope, keyword, value, extra = {}) {
     ? "active_ability" : "query_modifier", weaponScope, keyword, value, ...extra };
 }
 
+const scarabNimbleSourceHashes = new Map([
+  ['scarab', '25cf2b1580e6e1418815290990aa5bec1e300760d7c9c009b906ae509b94f74e'],
+  ['phasing_scarab', '554627c1c750f2298462e461b7c81dc5eb4561e664f39c72a7964a2c8d86cd7f'],
+  ['solarite_scarab', 'cfa0dfbcea77d6a29ad56bb4a8e2030963febbbd1047fedf27985c72bb71f7ba'],
+]);
+
 function compileRoute(definition, { explicitRelease = false } = {}) {
   const name = definition.definitionName;
   const text = definition.sourceText;
+  const restrictionSpec = compileAlarakCharacteristic(definition) || compileOfficialInfestationRestrictionSpecV1(definition) || compileOfficialUniversalCarrierSpecV1(definition)
+    || compileOfficialStukovInfestationSpecV1(definition) || compileOfficialInfestedInfantrySpecV1(definition)
+    || compileOfficialTalDarimThresholdSpecV1(definition) || compileOfficialScarabDetonationSpecV1(definition)
+    || compileOfficialBloodshardBlinkSpecV1(definition);
+  if (restrictionSpec) return seal(baseSpec(definition, restrictionSpec), 'routeHash');
   let spec = null;
   if (definition.definitionId === OFFICIAL_RAVEN_ANTI_ARMOUR_MISSILE_DEFINITION_ID
     && definition.recordKey === 'army_units:raven' && name === 'Anti-Armour Missile'
@@ -365,13 +404,19 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
     && text === 'After this Unit fully resolves a Ranged Attack with its C-20A Canister Rifle, if the target Enemy Unit was Destroyed or its Current Supply Value was reduced, the active player may return one of their Exhausted non-Unique Tactical Cards to its Ready state.') {
     spec = { effectKind: 'ranged_card_refresh', actionKind: 'system_lifecycle',
       weaponName: 'C-20A Canister Rifle', trigger: 'after_ranged_attack_resolved', optional: true };
+  } else if (definition.definitionId === 'unit:tal_darim_pylon/bloodshard-monument-any-phase@1'
+    && definition.recordKey === 'army_units:tal_darim_pylon' && definition.activationKind === 'passive'
+    && definition.phase === 'any' && definition.sourceFeatureHash === '429e9a46ce87856d96104613e27bbc71e32cf9c2ef7a2b1380f522e50093f7b2'
+    && text === 'When the Current Supply Value of a Unit Within 8" is reduced. Return one non-Unique Exhausted Tactical Card to the Ready state.') {
+    spec = { effectKind: 'supply_loss_card_refresh', actionKind: 'system_lifecycle',
+      rangeMilliInches: 8000, trigger: 'after_current_supply_reduced', optional: false };
   } else if ((name === 'One With the Shadows' && definition.recordKey === 'army_units:zeratul'
     || name === 'Tactical Stealth Suit' && definition.recordKey === 'army_units:nova_stealth_mode')
     && definition.activationKind === 'passive'
     && text === 'After this Unit fully resolves an Action, it gains the HIDDEN Status.') {
     spec = { effectKind: 'hidden_after_action', actionKind: 'system_lifecycle',
       eventKind: 'action_completed', expiresAt: null };
-  } else if (name === 'Coordinated Strike' && definition.recordKey === 'army_units:siege_tank'
+  } else if (name === 'Coordinated Strike' && wave4RulesRecordKey(definition.recordKey) === 'army_units:siege_tank'
     && definition.activationKind === 'active'
     && text === 'Target a Friendly Non-Engaged Unit on the battlefield (Line of Sight is not required). When this Unit resolves a Ranged Attack using the Shock Cannon weapon profile this Round, it may choose to ignore the weapon\'s standard Range characteristic. If it does, it may target an Enemy Unit that is Within 8" of, and Visible to, a model of the selected Friendly Unit, treating that model as the acting model.') {
     spec = { effectKind: 'coordinated_strike', actionKind: 'active_ability',
@@ -386,15 +431,15 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
   } else if (name === "Shadow Strike" && definition.recordKey === "army_units:zeratul"
     && /^All Enemy Units Engaged with this Unit suffer HITS 4 \(1\)\.$/u.test(text.trim())) {
     spec = { effectKind: "automatic_hits_engaged", actionKind: "active_ability", hits: 4, damagePerHit: 1 };
-  } else if (name === "Mode Transformation" && definition.recordKey === "army_units:siege_tank"
+  } else if (name === "Mode Transformation" && wave4RulesRecordKey(definition.recordKey) === "army_units:siege_tank"
     && /gains or loses the SIEGE MODE Status\.[\s\S]+Size characteristic is treated as if it was 3\./u.test(text)) {
     spec = { effectKind: "mode_toggle", actionKind: "active_ability",
       modeStatusName: "siege_mode", effectiveSize: 3, expiresAt: null };
-  } else if (name === 'Aftershock Rounds' && definition.recordKey === 'army_units:siege_tank'
+  } else if (name === 'Aftershock Rounds' && wave4RulesRecordKey(definition.recordKey) === 'army_units:siege_tank'
     && /has the SIEGE MODE Status.+Damage characteristic is treated as equal to the Size characteristic of the current target Unit.+minimum of 1/isu.test(text)) {
     spec = { effectKind: 'target_size_damage', actionKind: 'query_modifier',
       requiresModeStatus: 'siege_mode', minimumDamage: 1 };
-  } else if (name === 'Heavy Plating' && definition.recordKey === 'army_units:siege_tank'
+  } else if (name === 'Heavy Plating' && wave4RulesRecordKey(definition.recordKey) === 'army_units:siege_tank'
     && /When this Unit resolves an Armour Roll, it gains TOUGH \(1\), provided it does not currently have the SIEGE MODE Status\./u.test(text)) {
     spec = { effectKind: 'conditional_tough', actionKind: 'query_modifier',
       excludedModeStatus: 'siege_mode', tough: 1 };
@@ -505,6 +550,11 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
     spec = weaponKeyword('first_weapon_keyword', 'ranged', 'precision', 2,
       { requiredActorTag: 'mechanical', requiresStationary: true,
         expiresAt: 'cleanup_and_refresh', remainingUses: 1 });
+  } else if (definition.definitionId==='card:robotics_support_bay/master-of-robotics-any@1'
+    &&definition.recordKey==='tactical_cards:robotics_support_bay'&&name==='Master of Robotics'
+    &&definition.sourceKind==='card_feature'&&definition.activationKind==='active'&&definition.phase==='movement'
+    &&text==='Master of Robotics <Active> <Movement Phase>: The active Mechanical Unit resolves the HEAL (2) effect.') {
+    spec={effectKind:'fixed_heal',actionKind:'active_ability',healValue:2,requiredActorTag:'mechanical',expiresAt:'immediate'};
   } else if (name === "Field Repair" && /Mechanical Unit resolves the HEAL \(2\)/iu.test(text)) {
     spec = { effectKind: "fixed_heal", actionKind: "active_ability",
       healValue: 2, requiredActorTag: "mechanical", expiresAt: "immediate" };
@@ -593,6 +643,12 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
       nonLethalDamage: 0, speedModifier: 2, precision: 2,
       rangedWeaponScope: 'all', closeCombatWeaponScope: 'all',
       expiresAt: 'cleanup_and_refresh' };
+  } else if (definition.definitionId === OFFICIAL_FIREBAT_STIMPACK_ID) {
+    spec = compileOfficialFirebatSpecV1(definition);
+  } else if (definition.definitionId === OFFICIAL_INCINERATOR_GAUNTLETS_ID) {
+    spec = { ...compileOfficialFirebatSpecV1(definition), actionKind: 'active_ability',
+      tokenKind: 'fire_wall', resourceType: 'CP', sourceRecordHash: definition.sourceRecordHash,
+      payloadHash: definition.payloadHash };
   } else if (name === "Stimpack"
     && /NON-LETHAL DAMAGE \(2\).+BUFF Speed \(3\).+PRECISION \((2|3)\)/iu.test(text)) {
     const precision = Number(text.match(/PRECISION \((2|3)\)/iu)[1]);
@@ -661,6 +717,11 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
     && text === 'While Enemy Units are Within 6" of this Unit, they lose the HIDDEN Status.') {
     spec = { effectKind: 'detection_aura', actionKind: 'query_modifier',
       rangeMilliInches: 6000, removesHidden: true };
+  } else if (definition.definitionId === 'unit:infested_missile_turret/detection-any-phase@1'
+    && definition.recordKey === 'army_units:infested_missile_turret' && name === 'Detection'
+    && definition.activationKind === 'passive' && definition.phase === 'any'
+    && text === 'While Enemy Units are Within 8" of this Unit, they lose the HIDDEN Status.') {
+    spec = { effectKind: 'detection_aura', actionKind: 'query_modifier', rangeMilliInches: 8000, removesHidden: true };
   } else if (definition.definitionId === 'unit:holo_decoy/lethal-hologram-any-phase@1'
     && name === 'Lethal Hologram' && definition.recordKey === 'army_units:holo_decoy'
     && definition.activationKind === 'passive' && definition.phase === 'any'
@@ -678,7 +739,7 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
     && /Acid Saliva weapon gains Surge Type: Light, and S Dice: D3\+1/iu.test(text)) {
     spec = { effectKind: "passive_weapon_surge", actionKind: "query_modifier",
       weaponScope: ["acid saliva"], surgeTypes: ["light"], surgeDice: "D3+1" };
-  } else if (name === 'Point Blank' && definition.recordKey === 'army_units:siege_tank'
+  } else if (name === 'Point Blank' && wave4RulesRecordKey(definition.recordKey) === 'army_units:siege_tank'
     && definition.activationKind === 'passive'
     && text === 'While this Unit has the SIEGE MODE Status, it cannot target Enemy Units it is Engaged with.') {
     spec = { effectKind: 'ranged_engaged_target_prohibition', actionKind: 'query_modifier', requiresModeStatus: 'siege_mode' };
@@ -689,6 +750,12 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
   } else if (name === "Kinetic Foam" && /Hit Points characteristic by 1/iu.test(text)) {
     spec = { effectKind: "hit_points_modifier", actionKind: "query_modifier",
       hitPointsModifier: 1 };
+  } else if (explicitRelease && name === 'Nimble' && definition.sourceKind === 'unit_feature'
+    && definition.activationKind === 'passive' && definition.phase === 'any'
+    && text === 'This Unit is always eligible to use Evade Rolls against Attacks or Special Abilities.'
+    && [...scarabNimbleSourceHashes].some(([unit, sourceFeatureHash]) => definition.recordKey === `army_units:${unit}`
+      && definition.definitionId === `unit:${unit}/nimble-any-phase@1` && definition.sourceFeatureHash === sourceFeatureHash)) {
+    spec = { effectKind: 'evade_eligibility', actionKind: 'query_modifier', allAttacks: true, allSpecialAbilities: true };
   } else if (name === "Precognition" && /eligible to make an Evade roll against all attacks/iu.test(text)) {
     spec = { effectKind: "evade_eligibility", actionKind: "query_modifier",
       allAttacks: true };
@@ -705,7 +772,8 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
     spec = { effectKind: "slugthrower", actionKind: "query_modifier",
       weaponScope: ["c-14 rifle"], rangeMilliInches: 8000,
       keyword: "anti_evade", value: 1 };
-  } else if (name === 'Large' && definition.recordKey === 'army_units:siege_tank'
+  } else if (name === 'Large' && (wave4RulesRecordKey(definition.recordKey) === 'army_units:siege_tank'
+    || definition.definitionId === 'unit:reaver/large-any-phase@1' && definition.recordKey === 'army_units:reaver')
     && definition.activationKind === 'passive'
     && text === 'When this Unit\'s Leading Model moves, it cannot pass through physical gaps smaller than 3" wide, regardless of its size. If the Leading Model\'s path of travel passes through, or any model in this Unit ends its movement on a Size 0 or Size 1 Impassible Terrain piece (excluding Tokens) during any movement action, that terrain piece is immediately removed from the game.') {
     spec = { effectKind: 'large_movement', actionKind: 'query_modifier', phase: 'any', minimumGapMilliInches: 3000,
@@ -905,11 +973,24 @@ function engagedWithEnemy(state, piece) {
 }
 function passiveRoutesForPiece(bundle, state, piece) {
   return bundle.routes.filter((route) => route.recordKey === piece.officialUnitRecordKey
+    && allowsOfficialSpawnRoundSpecialAbilityV1(state, piece, route.abilityName)
     && route.actionKind !== "active_ability" && fieldedFeature(piece, route)
     && activePiece(piece)
     && (route.effectKind === "structure"
       || Number(piece?.structureRules?.specialAbilitiesDisabledThroughRound
         ?? Number.NEGATIVE_INFINITY) < Number(state.round)));
+}
+export function resolveOfficialPassiveCharacteristicRoutesForPieceV1(bundle,state,piece){
+  return passiveRoutesForPiece(bundle,state,piece);
+}
+export function hasOfficialPendingSummonEvadeV1(bundle, state, piece) {
+  return piece.deploymentStatus === 'special_ability_pending_placement'
+    && piece.isOnField === false && piece.isInReserves === false && livePiece(piece)
+    && Boolean(piece.officialGeneratedUnitProfileBinding)
+    && bundle.routes.some(route => route.recordKey === piece.officialUnitRecordKey
+      && route.actionKind !== 'active_ability' && route.effectKind === 'evade_eligibility'
+      && route.allSpecialAbilities === true && fieldedFeature(piece, route)
+      && allowsOfficialSpawnRoundSpecialAbilityV1(state, piece, route.abilityName));
 }
 
 export function resolveOfficialInfestedDropSourcesV1(state, sideKey) {
@@ -1013,8 +1094,18 @@ function hitPointRoutesForPiece(bundle, state, piece) {
       ?? Number.NEGATIVE_INFINITY) < Number(state.round)));
 }
 
+function resolveCorrodeArmourPenalty(state,piece){
+  const rows=(piece.statuses||[]).filter(s=>s?.sourceDefinitionId===OFFICIAL_CORRODE_ARMOUR_ID);if(!rows.length)return 0;
+  const route=state.officialReactionFamilySourceBundle?.routes.find(r=>r.definitionId===OFFICIAL_CORRODE_ARMOUR_ID),s=rows[0];
+  if(rows.length!==1||!route||route.effectKind!=='after_ranged_armour_debuff'
+    ||s.statusEffectHash!==hashStarcraftTmgContract(without(s,['statusEffectHash']))||s.sourceAdapterId!==OFFICIAL_CHARACTERISTIC_STATUS_FAMILY_ADAPTER_ID
+    ||s.sourceFeatureHash!==route.sourceFeatureHash||s.targetPieceId!==piece.id||s.sourceSideKey!==otherSide(piece.sideKey)
+    ||s.statusKind!=='debuff'||s.characteristic!=='armour'||s.modifier!==-route.armourPenalty
+    ||s.roundApplied!==Number(state.round)||s.expiresAt!=='cleanup_and_refresh'||!/^[a-f0-9]{64}$/u.test(s.reactionActionHash||''))fail('CORRODE_ARMOUR_STATUS_INVALID',piece.id);
+  return route.armourPenalty;
+}
 function resolveArmourPenalty(state, piece) {
-  const potentBilePenalty = inspectOfficialPotentBileArmourPenaltyV1(state, piece);
+  const potentBilePenalty = inspectOfficialPotentBileArmourPenaltyV1(state, piece)+resolveCorrodeArmourPenalty(state,piece);
   const missiles = (piece.statuses || []).filter(entry =>
     entry?.sourceDefinitionId === OFFICIAL_RAVEN_ANTI_ARMOUR_MISSILE_DEFINITION_ID);
   if (!missiles.length) return potentBilePenalty;
@@ -1045,7 +1136,8 @@ export function resolveOfficialEffectiveCombatProfileV1(state, piece) {
       effectiveProfileVersion: 'selected-unit-effective-armour-debuff-v1',
       hitPoints: Number(base.hitPoints) + hitPointsModifier, hitPointsModifier,
       hitPointModifierDefinitionIds: routes.map(route => route.definitionId).sort(),
-      armourThreshold: Number(base.armourThreshold) + armourPenalty, armourPenalty,
+      armourThreshold:base.armourThreshold===null&&state.officialReactionFamilySourceBundle?.definitionIds.includes(OFFICIAL_CORRODE_ARMOUR_ID)
+        ?null:Number(base.armourThreshold) + armourPenalty, armourPenalty,
     }, 'profileHash');
   }
   if (!hitPointsModifier) return base;
@@ -1078,6 +1170,9 @@ export function synchronizeOfficialEffectiveHitPointWoundsV1(state, piece, optio
     first = false;
   }
 }
+export function cannotGainOfficialBurrowedV1(state, piece) {
+  return cannotGainBurrowed(state.officialCharacteristicStatusFamilySourceBundle, state, piece);
+}
 function cannotGainBurrowed(bundle, state, piece) {
   return projectOfficialUnitRestrictionsV1(state, piece.id).cannotGainBurrowed
     || passiveRoutesForPiece(bundle, state, piece).some((route) => (
@@ -1086,6 +1181,7 @@ function cannotGainBurrowed(bundle, state, piece) {
 function routeInstances(state, route) {
   if (route.sourceKind === "unit_feature") {
     return (state.pieces || []).filter((piece) => piece.officialUnitRecordKey === route.recordKey
+      && allowsOfficialSpawnRoundSpecialAbilityV1(state, piece, route.abilityName)
       && livePiece(piece) && fieldedFeature(piece, route)).map((piece) => ({
       sourceInstanceId: piece.id, sideKey: piece.sideKey, sourcePiece: piece,
     }));
@@ -1309,6 +1405,10 @@ function targetIds(state, route, actor, rangeMilliInches) {
       && unitWithin(state, actor, target, rangeMilliInches).within)
       .map((entry) => entry.id).sort();
   }
+  if (route.targetKind === 'visible_infected_enemy_within') {
+    return (state.pieces || []).filter(createOfficialVisibleEnemyWithinFilterV1(state, actor, rangeMilliInches))
+      .filter(target=>hasStatus(target,'infestation')).map(target=>target.id).sort();
+  }
   if (route.targetKind === 'visible_enemy_within'
     || route.targetKind === 'enemy_within' && abilityRequiresLineOfSight(state, route)) {
     return (state.pieces || []).filter(createOfficialVisibleEnemyWithinFilterV1(state, actor, rangeMilliInches))
@@ -1337,6 +1437,13 @@ function targetIds(state, route, actor, rangeMilliInches) {
       .map((entry) => entry.id).sort();
   }
   return [];
+}
+function admiralFriendlyIds(state,route,actor,enemy){
+  return state.pieces.filter(target=>target.sideKey===actor.sideKey&&activePiece(target)
+    &&tags(target).has('infested')&&!tags(target).has('unique')&&canOfficialUnitBeAbilityTargetV1(state,target)
+    &&allowsOfficialAbilityUnitRecipientV13(state,target)
+    &&unitWithin(state,enemy,target,route.friendlyRangeMilliInches).within
+    &&isOfficialUnitVisibleForActiveAbilityV1(state,actor,target)).map(target=>target.id).sort();
 }
 function engagedEnemyIds(state, actor) {
   return [...new Set(deriveOfficialEngagementGraphV2(state).modelEdges
@@ -1377,11 +1484,15 @@ function routeAvailable(state, route, instance, actor, authorizeSeekerCast) {
     fail("CHARACTERISTIC_STATUS_TARGET_UNAVAILABLE", route.abilityName);
   }
   if (route.effectKind === 'force_wall_pair') getOfficialForceWallFootprintV1(state);
+  if (route.effectKind === 'pre_movement_fire_wall') createOfficialFireWallPlacementProfileV1(state, route);
   if (route.effectKind === 'force_wall_push' && !readOfficialFriendlyForceWallsV1(state, actor.sideKey).length) {
     fail('FORCE_WALL_PUSH_NO_FRIENDLY_WALLS');
   }
   const lightningCoverage = route.effectKind === 'force_wall_lightning'
     ? inspectOfficialPsiLightningCoverageV1(state, route, actor) : null;
+  const infestationCoverage=route.effectKind==='infestation_damage_cleanup'?state.pieces
+    .filter(target=>target.sideKey!==actor.sideKey&&target.isOnField===true&&activePiece(target)&&hasStatus(target,'infestation'))
+    .map(target=>({unitId:target.id})).sort((a,b)=>a.unitId.localeCompare(b.unitId)):null;
   if (lightningCoverage && !lightningCoverage.length) fail('PSI_LIGHTNING_NO_AFFECTED_UNITS');
   let modelComparison = null;
   if (route.effectKind === 'scourge_queen') {
@@ -1401,6 +1512,8 @@ function routeAvailable(state, route, instance, actor, authorizeSeekerCast) {
     && targets.length === 0) fail("CHARACTERISTIC_STATUS_TARGET_UNAVAILABLE", route.abilityName);
   const resourceCost = resourceCostContract(
     state, route, instance.sideKey, actor);
+  const damageChoices = route.paysFriendlyDamage ? alarakPaymentChoices(state, actor).map(row=>row.id) : null;
+  if (damageChoices && !damageChoices.length) fail('CHARACTERISTIC_STATUS_TARGET_UNAVAILABLE', route.abilityName);
   const costChoices = [{ cost: resourceCost, targets }];
   const corvid = quoteCorvidReactor(state, actor, route, resourceCost, targets);
   if (corvid) costChoices.push(corvid);
@@ -1411,10 +1524,12 @@ function routeAvailable(state, route, instance, actor, authorizeSeekerCast) {
   }
   const refreshChoices = dutyRefreshChoices(state, route, instance, actor);
   const available = costChoices.map(({ cost, targets: eligibleTargets }) => ({ targets: eligibleTargets, refreshChoices, rangeMilliInches,
-    payments: paymentSelections(state, route, instance.sideKey, cost.effectiveResourceCost),
+    ...(damageChoices ? {damageChoices} : {}),
+    payments: paymentSelections(state, { ...route, resourceType: cost.resourceType }, instance.sideKey, cost.effectiveResourceCost),
     resourceCostsByChoice: { default: cost },
     ...(modelComparison ? { modelComparison } : {}),
     ...(lightningCoverage ? { lightningCoverage } : {}),
+    ...(infestationCoverage ? { infestationCoverage } : {}),
   })).filter(choice => choice.payments.length > 0);
   if (available.length === 0) fail("CHARACTERISTIC_STATUS_PAYMENT_UNAVAILABLE");
   return available;
@@ -1437,6 +1552,9 @@ function domainFor(state, route, instance, actor, available) {
       damageMarker: Number(actor.damageMarker || 0), purpose: "query_prediction",
     })) : null;
   const required = ["activeUnitId", "paymentCardInstanceIds"];
+  if(available.damageChoices) required.push('friendlyDamagePayment');
+  const admiral=route.effectKind==='infestation_activation_exchange';
+  if(admiral)required.push('friendlyUnitId');
   if (available.refreshChoices) required.push('refreshCardInstanceIds');
   const broodmotherChoices = route.effectKind === 'broodmother_army_buff'
     ? Object.keys(route.choices).filter(choice => !(state.activeAbilityUseHistory || []).some(entry =>
@@ -1446,8 +1564,9 @@ function domainFor(state, route, instance, actor, available) {
   if (broodmotherChoices) required.push('broodmotherEffect');
   if (route.effectKind === 'marker_speed_debuff') required.push('coordinate');
   const forceWall = route.effectKind === 'force_wall_pair';
+  const fireWall = route.effectKind === 'pre_movement_fire_wall';
   const pushWalls = route.effectKind === 'force_wall_push' ? readOfficialFriendlyForceWallsV1(state, actor.sideKey) : null;
-  const wallCount = forceWall ? OFFICIAL_FORCE_WALL_TOKEN_COUNT : pushWalls?.length;
+  const wallCount = forceWall ? OFFICIAL_FORCE_WALL_TOKEN_COUNT : fireWall ? 1 : pushWalls?.length;
   if (wallCount) required.push('positions');
   const executorsWill = route.effectKind === 'executors_will';
   if (executorsWill) required.push("targetUnitIds");
@@ -1473,8 +1592,11 @@ function domainFor(state, route, instance, actor, available) {
     parameterSchema: { type: "object", required,
       ...(hitsTargets?.length > 1 ? { targetOrder: { type: "array", uniqueItems: true,
         minItems: hitsTargets.length, maxItems: hitsTargets.length, items: { enum: hitsTargets } } } : {}),
+      ...(available.damageChoices ? {friendlyDamagePayment:{enum:available.damageChoices}} : {}),
       activeUnitId: { const: actor.id },
       paymentCardInstanceIds: { enum: clone(available.payments) },
+      ...(admiral?{friendlyUnitId:{enum:['skip',...[...new Set(available.targets.flatMap(id=>
+        admiralFriendlyIds(state,route,actor,state.pieces.find(p=>p.id===id))))].sort()]}}:{}),
       ...(available.refreshChoices ? { refreshCardInstanceIds: { type: 'array', minItems: 0,
         maxItems: route.maxRefreshedCards, uniqueItems: true, items: { enum: available.refreshChoices } } } : {}),
       ...(broodmotherChoices ? { broodmotherEffect: { enum: broodmotherChoices } } : {}),
@@ -1501,7 +1623,7 @@ function domainFor(state, route, instance, actor, available) {
       oncePerRoundPerUnitAndName: true,
       alreadyActivatedAllowed: route.alreadyActivatedAllowed === true,
       sourceCardInstanceId: instance.card?.cardInstanceId || null,
-      resourceType: route.resourceType, resourceCost: route.resourceCost,
+      resourceType: available.resourceCostsByChoice.default.resourceType, resourceCost: route.resourceCost,
       resourceCostsByChoice: clone(available.resourceCostsByChoice),
       ...(available.modelComparison ? { modelComparison: clone(available.modelComparison) } : {}),
       ...(broodmotherChoices ? { broodmotherEffects: clone(route.choices),
@@ -1521,6 +1643,8 @@ function domainFor(state, route, instance, actor, available) {
       ...(forceWall ? { forceWall: { ...getOfficialForceWallFootprintV1(state), count: OFFICIAL_FORCE_WALL_TOKEN_COUNT,
         whollyWithinMilliInches: route.rangeMilliInches, mutuallyUnoccupied: true,
         expiresAt: route.expiresAt } } : {}),
+      ...(fireWall ? { fireWall: { ...createOfficialFireWallPlacementProfileV1(state, route),
+        unoccupiedSpaceRequired: true } } : {}),
       ...(pushWalls ? { forceWallPush: { whollyWithinMilliInches: route.rangeMilliInches, source: 'each_current_wall_base',
         mutuallyUnoccupied: true, originByTokenId: Object.fromEntries(pushWalls.map(({ token }) => [token.tokenId, {
           coordinate: token.coordinate, baseRotationDegrees: token.baseRotationDegrees, tokenHash: token.tokenHash,
@@ -1528,6 +1652,9 @@ function domainFor(state, route, instance, actor, available) {
       ...(available.lightningCoverage ? { psiLightning: { rangeMilliInches: route.rangeMilliInches,
         damagePerAffectedUnit: route.damageAmount, affectedUnits: clone(available.lightningCoverage),
         requiresAttackRolls: false, additiveAcrossWalls: false } } : {}),
+      ...(available.infestationCoverage?{infestationDamage:{affectedUnits:clone(available.infestationCoverage),
+        damagePerAffectedUnit:route.damageAmount,noTargetSelection:true,lineOfSightRequired:false,rangeLimited:false,
+        removeInfestationAfterAbility:true}}:{}),
       strategicImmediateValue: route.effectKind === "fixed_heal" ? {
         kind: "heal",
         targetPieceId: actor.id,
@@ -1652,6 +1779,13 @@ function instantiate(bundle, state, domain, parameters = {}, authorizeSeekerCast
     fail('CHARACTERISTIC_STATUS_TARGET_SELECTION_INVALID');
   }
   let automaticHits = null;
+  let friendlyUnitId;
+  if(route.effectKind==='infestation_activation_exchange'){
+    friendlyUnitId=parameters.friendlyUnitId;
+    const enemy=state.pieces.find(p=>p.id===targetUnitId);
+    if(!enemy||typeof friendlyUnitId!=='string'||(friendlyUnitId!=='skip'&&!admiralFriendlyIds(state,route,actor,enemy).includes(friendlyUnitId))
+      ||Object.keys(parameters).some(k=>!['activeUnitId','paymentCardInstanceIds','targetUnitId','friendlyUnitId'].includes(k)))fail('ADMIRAL_FRIENDLY_SELECTION_INVALID');
+  }else if(parameters.friendlyUnitId!==undefined)fail('CHARACTERISTIC_STATUS_UNEXPECTED_FRIENDLY_TARGET');
   const broodmotherEffect = parameters.broodmotherEffect;
   if (domain.parameterSchema.broodmotherEffect
     && !domain.parameterSchema.broodmotherEffect.enum.includes(broodmotherEffect)) {
@@ -1661,16 +1795,21 @@ function instantiate(bundle, state, domain, parameters = {}, authorizeSeekerCast
     ? inspectOfficialCharacteristicAreaPlacementV1({ state, route, actor, coordinate: parameters.coordinate }) : null;
   const forceWall = route.effectKind === 'force_wall_pair';
   const forceWallPush = route.effectKind === 'force_wall_push';
+  const fireWall = route.effectKind === 'pre_movement_fire_wall';
   if (route.effectKind === 'force_wall_lightning'
     && Object.keys(parameters).some(key => !['activeUnitId', 'paymentCardInstanceIds'].includes(key))) {
     fail('PSI_LIGHTNING_SEMANTIC_PARAMETERS_ONLY');
   }
-  if ((forceWall || forceWallPush)
+  if ((forceWall || forceWallPush || fireWall)
     && Object.keys(parameters).some(key => !['activeUnitId', 'paymentCardInstanceIds', 'positions'].includes(key))) {
     fail('FORCE_WALL_SEMANTIC_PARAMETERS_ONLY');
   }
   const forceWallPlacement = forceWall ? prepareOfficialForceWallPairV1(state, route, actor, parameters.positions)
     : forceWallPush ? prepareOfficialForceWallPushV1(state, route, actor, parameters.positions) : null;
+  if (fireWall && (!Array.isArray(parameters.positions) || parameters.positions.length !== 1)) {
+    fail('FIRE_WALL_SINGLE_POSITION_REQUIRED');
+  }
+  const fireWallPlacement = fireWall ? prepareOfficialFireWallPlacementV1(state, route, actor, parameters.positions[0]) : null;
   if (route.effectKind === "automatic_hits_engaged") {
     const targets = engagedEnemyIds(state, actor);
     const order = targets.length > 1 ? parameters.targetOrder : targets;
@@ -1681,13 +1820,17 @@ function instantiate(bundle, state, domain, parameters = {}, authorizeSeekerCast
     }
     automaticHits = { targetUnitIds: clone(order), hits: route.hits, damagePerHit: route.damagePerHit };
   }
+  if (route.paysFriendlyDamage && !domain.parameterSchema.friendlyDamagePayment.enum.includes(parameters.friendlyDamagePayment)) fail('ALARAK_FRIENDLY_DAMAGE_PAYMENT_STALE');
   const canonicalParameters = { activeUnitId: actor.id,
+    ...(route.paysFriendlyDamage ? {friendlyDamagePayment:parameters.friendlyDamagePayment} : {}),
+    ...(friendlyUnitId!==undefined?{friendlyUnitId}:{}),
     paymentCardInstanceIds, ...(targetUnitId ? { targetUnitId } : {}),
     ...(targetUnitIds ? { targetUnitIds: [...targetUnitIds].sort() } : {}),
     ...(refreshSelection ? { refreshCardInstanceIds: [...refreshCardInstanceIds].sort() } : {}),
     ...(domain.parameterSchema.broodmotherEffect ? { broodmotherEffect } : {}),
     ...(areaPlacement ? { coordinate: areaPlacement.coordinate } : {}),
     ...(forceWallPlacement ? { positions: forceWallPlacement.positions } : {}),
+    ...(fireWallPlacement ? { positions: fireWallPlacement.positions } : {}),
     ...(automaticHits && automaticHits.targetUnitIds.length > 1 ? { targetOrder: clone(automaticHits.targetUnitIds) } : {}) };
   const plan = seal({
     schema: "starcraft_tmg_official_characteristic_status_ability_plan_v1",
@@ -1707,6 +1850,7 @@ function instantiate(bundle, state, domain, parameters = {}, authorizeSeekerCast
     ...(domain.constraints.resourceCostsByChoice.default.corvidReactorDefinitionId ? { useCorvidReactor: true } : {}),
     ...(automaticHits ? { automaticHits } : {}),
     ...(domain.constraints.psiLightning ? { lightningCoverage: clone(domain.constraints.psiLightning.affectedUnits) } : {}),
+    ...(domain.constraints.infestationDamage?{infestationCoverage:clone(domain.constraints.infestationDamage.affectedUnits)}:{}),
     ...(domain.constraints.modelComparison ? { modelComparison: clone(domain.constraints.modelComparison) } : {}),
     sourceRouteHash: route.routeHash,
     rulesTruth: "official_current_product_characteristic_status_ability_plan",
@@ -1761,6 +1905,16 @@ function status(route, state, actor, target, properties = {}) {
     trainingTruth: false,
   };
   return seal(body, "statusEffectHash");
+}
+export function applyOfficialCorrodeArmourDebuffV1(state,route,source,target,reactionActionHash){
+  if(route.definitionId!==OFFICIAL_CORRODE_ARMOUR_ID||route.effectKind!=='after_ranged_armour_debuff'
+    ||!activePiece(source)||!activePiece(target)||source.sideKey===target.sideKey)fail('CORRODE_ARMOUR_RECIPIENT_INVALID');
+  const existing=(target.statuses||[]).find(s=>s?.sourceDefinitionId===route.definitionId);
+  if(existing){resolveCorrodeArmourPenalty(state,target);return{statusEffectHash:existing.statusEffectHash,alreadyApplied:true};}
+  const value=status(route,state,source,target,{statusName:'DEBUFF Armour (1)',statusKind:'debuff',characteristic:'armour',modifier:-route.armourPenalty,
+    expiresAt:'cleanup_and_refresh',reactionActionHash});
+  addStatus(target,value);state.board.effectMarkers=[...(state.board.effectMarkers||[]),markerFor(value)];
+  return{statusEffectHash:value.statusEffectHash,alreadyApplied:false,expiresAt:value.expiresAt};
 }
 function effect(route, state, actor, target, properties = {}) {
   const body = {
@@ -1845,7 +1999,7 @@ function applyHeal(state, route, actor, target, healValue, events) {
     effectiveHeal, trainingTruth: false });
   return resolution;
 }
-function applyBurrow(state, route, actor, target, mode, events) {
+export function applyOfficialBurrowStatusV1(state, route, actor, target, mode, events) {
   if (mode === "gain") {
     if (cannotGainBurrowed(state.officialCharacteristicStatusFamilySourceBundle, state, target)) {
       fail('UNIT_RESTRICTION_BURROWED_PROHIBITED', target.id);
@@ -1909,15 +2063,47 @@ export function consumeOfficialCharacteristicActivationStartV1(state, piece, eve
 export function consumeOfficialCharacteristicBurrowedMovementV1(state, piece, events) {
   if (!isOfficialBurrowedCoreActorV1(state, piece)) return;
   const route = state.officialCharacteristicStatusFamilySourceBundle.routes.find(entry =>
-    entry.effectKind === "burrow_toggle" && entry.recordKey === piece.officialUnitRecordKey);
-  if (route) applyBurrow(state, route, piece, piece, "lose", events);
+    entry.effectKind === "burrow_toggle" && entry.recordKey === piece.officialUnitRecordKey)
+      ||readOfficialSourceGrantedBurrowRouteV1(state,piece);
+  if (route) applyOfficialBurrowStatusV1(state, route, piece, piece, "lose", events);
 }
 
 function applyEffect(state, route, actor, action, events) {
   const targetId = action.characteristicStatusPlan.canonicalParameters.targetUnitId;
   const target = targetId ? state.pieces.find((entry) => entry.id === targetId) : actor;
   if (!target) fail("CHARACTERISTIC_STATUS_APPLY_TARGET_UNKNOWN", String(targetId || ""));
-  if (route.effectKind === 'our_duty_is_unending') {
+  if (route.paysFriendlyDamage) {
+    events.push(payAlarakDamage(state,actor,action.characteristicStatusPlan.canonicalParameters.friendlyDamagePayment,route.definitionId));
+    if (route.definitionId===EMPOWER) route = {...route,modifier:highlordLostSupply(state,actor)>=6?6:4};
+  }
+  if(route.effectKind==='infestation_damage_cleanup'){
+    if(state.pendingOfficialAutomaticHits||state.pendingOfficialInfestationDamageCleanup)fail('INFESTATION_DAMAGE_SEQUENCE_PENDING');
+    const plan=action.characteristicStatusPlan,coverage=plan.infestationCoverage;
+    state.pendingOfficialInfestationDamageCleanup=seal({round:Number(state.round),phase:state.phase,pieceId:actor.id,
+      sourceDefinitionId:route.definitionId,sourceFeatureHash:route.sourceFeatureHash,sourceRouteHash:route.routeHash,
+      sourcePlanHash:plan.planHash,targetUnitIds:coverage.map(unit=>unit.unitId),trainingTruth:false},'parentHash');
+    if(coverage.length)state.pendingOfficialAutomaticHits=seal({schema:'starcraft_tmg_automatic_hits_source_checkpoint_v1',
+      round:Number(state.round),phase:state.phase,sideKey:actor.sideKey,pieceId:actor.id,definitionId:route.definitionId,
+      sourceFeatureHash:route.sourceFeatureHash,sourceRouteHash:route.routeHash,abilityName:route.abilityName,
+      sourcePlanHash:plan.planHash,directDamage:{damageAmount:route.damageAmount,targetUnitIds:coverage.map(unit=>unit.unitId),
+        coverageHash:hashStarcraftTmgContract(coverage)},stage:'ready',trainingTruth:false},'parentHash');
+    events.push({type:'infestation_damage_declared',pieceId:actor.id,sourceDefinitionId:route.definitionId,
+      coverage:clone(coverage),damageAmount:route.damageAmount,sourcePlanHash:plan.planHash,trainingTruth:false});
+  }else if(route.effectKind==='infestation_spread'){
+    const prior=(target.statuses||[]).filter(s=>statusName(s)==='infestation').map(s=>s.statusEffectHash).filter(Boolean);
+    removeStatus(target,['infestation']);
+    state.board.effectMarkers=(state.board.effectMarkers||[]).filter(m=>!prior.includes(m.statusEffectHash));
+    const value=status(route,state,actor,target,{statusName:'INFESTATION',statusKind:'debuff',expiresAt:null});
+    addStatus(target,value);state.board.effectMarkers.push(markerFor(value));
+    events.push({type:'infestation_status_applied',sourcePieceId:actor.id,targetPieceId:target.id,
+      sourceDefinitionId:route.definitionId,statusEffectHash:value.statusEffectHash,trainingTruth:false});
+  }else if(route.effectKind==='infestation_activation_exchange'){
+    const id=action.characteristicStatusPlan.canonicalParameters.friendlyUnitId;
+    const resolution=resolveOfficialInfestationActivationExchangeV1({state,route,actor,enemy:target,
+      friendly:id==='skip'?null:state.pieces.find(p=>p.id===id),eligibleFriendlyUnitIds:admiralFriendlyIds(state,route,actor,target)});
+    state.officialInfestationActivationExchangeHistory=[...(state.officialInfestationActivationExchangeHistory||[]),resolution];
+    events.push({type:'infestation_activation_exchanged',...resolution});
+  }else if (route.effectKind === 'our_duty_is_unending') {
     const cardInstanceIds = action.characteristicStatusPlan.canonicalParameters.refreshCardInstanceIds;
     for (const cardInstanceId of cardInstanceIds) cardById(state, actor.sideKey, cardInstanceId).readiness = 'ready';
     events.push({ type: 'our_duty_tactical_cards_refreshed', sideKey: actor.sideKey,
@@ -1947,23 +2133,26 @@ function applyEffect(state, route, actor, action, events) {
     }
     events.push({ type: 'broodmother_effect_applied', choice,
       affectedPieceIds: affectedPieceIds.sort(), expiresAt: route.expiresAt, trainingTruth: false });
-  } else if (route.effectKind === "automatic_hits_engaged") {
+  } else if (route.effectKind === "automatic_hits_engaged" || route.definitionId===WAVE) {
+    const automaticHits=route.definitionId===WAVE?{targetUnitIds:[target.id],hits:highlordLostSupply(state,actor)>=6?6:4,damagePerHit:1}:action.characteristicStatusPlan.automaticHits;
     if (state.pendingOfficialAutomaticHits) fail("CHARACTERISTIC_STATUS_HITS_ALREADY_PENDING");
     state.pendingOfficialAutomaticHits = seal({
       schema: "starcraft_tmg_automatic_hits_source_checkpoint_v1", round: Number(state.round), phase: state.phase,
       sideKey: actor.sideKey, pieceId: actor.id, definitionId: route.definitionId,
       sourceFeatureHash: route.sourceFeatureHash, sourceRouteHash: route.routeHash,
       abilityName: route.abilityName, sourcePlanHash: action.characteristicStatusPlan.planHash,
-      automaticHits: clone(action.characteristicStatusPlan.automaticHits), stage: "ready", trainingTruth: false,
+      automaticHits: clone(automaticHits), stage: "ready", trainingTruth: false,
     }, "parentHash");
     events.push({ type: "automatic_hits_declared", pieceId: actor.id, sourceDefinitionId: route.definitionId,
-      automaticHits: clone(action.characteristicStatusPlan.automaticHits), hitRollRequired: false, surgeAllowed: false });
+      automaticHits: clone(automaticHits), hitRollRequired: false, surgeAllowed: false });
   } else if (route.effectKind === 'khalas_gift') {
     events.push(grantOfficialKhalasGiftV1(state, { source: actor, target, planHash: action.characteristicStatusPlan.planHash }));
   } else if (route.effectKind === 'executors_will') {
     events.push(markOfficialExecutorsWillTargetsV1(state, route, action, actor));
   } else if (route.effectKind === 'force_wall_pair') {
     applyOfficialForceWallPairV1(state, route, action, actor, events);
+  } else if (route.effectKind === 'pre_movement_fire_wall') {
+    applyOfficialFireWallPlacementV1(state, route, action, actor, events);
   } else if (route.effectKind === 'force_wall_push') {
     applyOfficialForceWallPushV1(state, route, action, actor, events);
   } else if (route.effectKind === 'force_wall_lightning') {
@@ -2077,12 +2266,12 @@ function applyEffect(state, route, actor, action, events) {
     applyHeal(state, route, actor, target, modelCount
       + Number(rangedProjection?.medpackAdditionalModelsWithinRange || 0), events);
   } else if (route.effectKind === "burrow_toggle") {
-    applyBurrow(state, route, actor, target,
+    applyOfficialBurrowStatusV1(state, route, actor, target,
       hasStatus(target, "burrowed") ? "lose" : "gain", events);
   } else if (route.effectKind === "grant_burrowed") {
-    applyBurrow(state, route, actor, target, "gain", events);
+    applyOfficialBurrowStatusV1(state, route, actor, target, "gain", events);
   } else if (route.effectKind === "lose_burrowed") {
-    applyBurrow(state, route, actor, target, "lose", events);
+    applyOfficialBurrowStatusV1(state, route, actor, target, "lose", events);
   } else if (['hidden_until_action', 'hidden_until_round_end'].includes(route.effectKind)) {
     const value = status(route, state, actor, actor,
       { statusName: "hidden", statusKind: "status", expiresAt: route.expiresAt });
@@ -2194,14 +2383,14 @@ function pay(state, route, action, events) {
     if (cards.some((entry) => !entry)) fail("CHARACTERISTIC_STATUS_PAYMENT_CARD_UNKNOWN");
     const payment = resolveOfficialAbilityResourcePaymentV1({
       cardDataBundle: state.officialCardBuildPaymentDataBundle,
-      resourceType: route.resourceType, resourceCost: cost.effectiveResourceCost,
+      resourceType: cost.resourceType, resourceCost: cost.effectiveResourceCost,
       selectedCardInstanceSetComplete: true,
       selectedCardInstances: cards.map((card) => paymentRef(state, card)),
     });
     for (const id of payment.selectedCardsExhaustOnCommit) {
       cardById(state, action.sideKey, id).readiness = "exhausted";
     }
-    events.push({ type: "ability_resource_paid", resourceType: route.resourceType,
+    events.push({ type: "ability_resource_paid", resourceType: cost.resourceType,
       resourceCost: cost.effectiveResourceCost,
       printedResourceCost: route.resourceCost,
       resourceCostReduction: cost.resourceCostReduction,
@@ -2414,9 +2603,16 @@ function conditionalWeaponFact(state, piece, route, context) {
   const target = state.pieces.find(row => row.id === context.targetPieceId);
   const fact = { definitionId: route.definitionId, conditionKind: condition.kind,
     targetPieceId: target?.id || null, rangeMilliInches: condition.rangeMilliInches };
-  if (state.phase !== route.phase || context.attackKind !== condition.attackKind
+  if ((route.phase!=='any'&&state.phase !== route.phase) || !(condition.attackKinds?condition.attackKinds.includes(context.attackKind):context.attackKind===condition.attackKind)
     || !activePiece(target) || target.sideKey === piece.sideKey) {
     return { ...fact, applies: false, reason: 'outside_eligible_attack_context' };
+  }
+  if(condition.kind==='infestation_or_creep_proximity'){
+    if(context.attackKind==='ranged'&&normalized(context.weaponName)!==condition.rangedWeaponName)
+      return{...fact,applies:false,reason:'weapon_not_eligible_for_live_for_the_swarm'};
+    const infected=hasStatus(target,'infestation');
+    const creep=inspectOfficialUnitCreepProximityV1(state,target,{rangeMilliInches:condition.rangeMilliInches});
+    return{...fact,applies:infected||creep.withinAnySource,targetInfested:infected,creepProximity:creep};
   }
   if (condition.kind === 'target_beyond') {
     const measured = unitWithin(state, piece, target, condition.rangeMilliInches);
@@ -2520,6 +2716,7 @@ export function projectOfficialCharacteristicStatusFamilyModifiersV1(
     ? inspectOfficialArmourRollOrdinalsV1(state, { targetPieceId: piece.id, attackerPieceId: requestedContext.attackerPieceId }) : null;
   const context = ordinals ? { ...requestedContext, ...ordinals } : requestedContext;
   const weaponName = normalized(context.weaponName);
+  const talDarimThresholds=projectOfficialTalDarimThresholdWeaponsV1({bundle,state,piece,context});
   const passives = passiveRoutesForPiece(bundle, state, piece);
   const effects = activeEffects(piece);
   const farsight = activePiece(piece) && effects.some(entry => {
@@ -2567,6 +2764,7 @@ export function projectOfficialCharacteristicStatusFamilyModifiersV1(
       && entry.sourcePieceId === piece.id && entry.targetPieceId === piece.id
       && entry.roundApplied === Number(state.round))) : null;
   const precision = Math.max(
+    talDarimThresholds?.precision || 0,
     maximumKeyword(passiveWeapons, "precision", weaponName),
     scourgeQueen?.precision || 0,
     ...markedCurrentTarget.map(entry => entry.precision),
@@ -2602,7 +2800,7 @@ export function projectOfficialCharacteristicStatusFamilyModifiersV1(
   const targetLocks = activeEffects(targetPiece).filter((entry) => entry.effectKind === "target_lock"
       && entry.sourceSideKey === piece.sideKey
       && entry.targetPieceId === context.targetPieceId
-      && piece.officialUnitRecordKey === entry.friendlyRecordKey
+      && wave4RulesRecordKey(piece.officialUnitRecordKey) === entry.friendlyRecordKey
       && normalized(weaponName) === normalized(entry.weaponScope));
   const guardianSources = targetPiece ? (state.pieces || []).filter((source) => (
     source.sideKey === targetPiece.sideKey && activePiece(source)
@@ -2612,8 +2810,19 @@ export function projectOfficialCharacteristicStatusFamilyModifiersV1(
   const detectionSources = (state.pieces || []).filter((source) => source.sideKey !== piece.sideKey
     && activePiece(source)
     && passiveRoutesForPiece(bundle, state, source).some((entry) => (
-      entry.effectKind === "detection_aura"))
-    && unitWithin(state, source, piece, 6000).within);
+      entry.effectKind === "detection_aura"
+      && unitWithin(state, source, piece, entry.rangeMilliInches).within)));
+  const indicatorSources=hasOfficialDetectionHiddenLossPolicyV1(state)&&state.officialDetectionHiddenLossPolicy.includeBattlefieldDetectionIndicators
+    &&state.officialBattlefieldAssetFamilySourceBundle
+    ?projectOfficialBattlefieldAssetFamilyModifiersV1(state.officialBattlefieldAssetFamilySourceBundle,state,{pieceId:piece.id}).detectionMarkerIds.map(markerId=>{
+      const binding=state.officialBattlefieldAssetBindings.find(b=>b.assetId===markerId),
+        route=state.officialBattlefieldAssetFamilySourceBundle.routes.find(r=>r.definitionId===binding?.sourceDefinitionId);
+      if(!binding||binding.consumed||binding.assetKind!=='detection_aura'||route?.effectKind!=='detection_indicator'
+        ||binding.sourceFeatureHash!==route.sourceFeatureHash||binding.assetHash!==state.board.markers.find(m=>m.markerId===markerId)?.markerHash)
+        fail('DETECTION_INDICATOR_SOURCE_BINDING_INVALID');
+      return{markerId,definitionId:route.definitionId,sourceFeatureHash:route.sourceFeatureHash};
+    }):[];
+  const detectedByCurrentSource=detectionSources.length>0||indicatorSources.length>0;
   const tough = Math.max(0, ...passives.filter(entry => entry.effectKind === 'conditional_tough'
     && !hasStatus(piece, entry.excludedModeStatus)).map(entry => entry.tough),
     ...broodmotherEffects.map(entry => entry.tough || 0),
@@ -2657,9 +2866,11 @@ export function projectOfficialCharacteristicStatusFamilyModifiersV1(
       && entry.effectKind !== 'target_near_source_weapon_keyword').map((entry) => entry.definitionId),
       ...(turretShrapnel ? [turretShrapnel.definitionId] : []),
       ...applicableWeaponAuras.map(entry => entry.sourceDefinitionId),
+      ...(talDarimThresholds?.sourceDefinitionIds || []),
       ...effects.map((entry) => entry.sourceDefinitionId).filter(Boolean),
       ...(areaEffects || []).filter(entry => entry.applies).map(entry => entry.sourceDefinitionId)])].sort(),
     ...(conditionalWeaponChecks.length ? { conditionalWeaponChecks } : {}),
+    ...(talDarimThresholds ? {talDarimThresholds} : {}),
     ...(bundle.routes.some(route => route.effectKind === 'target_near_source_weapon_keyword') ? { weaponAuraChecks } : {}),
     ...(targetingRestrictions.length ? { rangedTargetingRestrictions: targetingRestrictions,
       prohibitsRangedTargetingEngagedEnemies: targetingRestrictions.some(row => row.active) } : {}),
@@ -2668,6 +2879,7 @@ export function projectOfficialCharacteristicStatusFamilyModifiersV1(
         sourceFeatureHash: entry.sourceFeatureHash, effectHash: entry.effectHash })) } : {}),
     speedModifier: Math.max(0, ...effects.map((entry) => Number(entry.speedModifier || 0))),
     ...(coordinatedStrikeOrigins ? { coordinatedStrikeOrigins } : {}),
+    ...(highlordLostSupply(state,piece)>=4 ? {closeCombatInstantSourceDefinitionId:HIGHLORD} : {}),
     ...(scourgeQueen ? { closeCombatInstantSourceDefinitionId: scourgeQueen.definitionId } : {}),
     ...(areaEffects || chargeSpeedDebuff ? {
       speedPenalty: Math.max(chargeSpeedDebuff?.speedPenalty || 0, ...(areaEffects || []).map(entry => entry.speedPenalty)),
@@ -2676,7 +2888,7 @@ export function projectOfficialCharacteristicStatusFamilyModifiersV1(
     rangeModifier: Math.min(0, ...optical.map((entry) => Number(entry.modifier || 0)))
       + Math.max(0, ...firstWeapon.filter((entry) => entry.keyword === "buff_range")
         .map((entry) => Number(entry.value || 0))),
-    rateOfAttackModifier: Math.max(0, ...effects.filter((entry) => (
+    rateOfAttackModifier: Math.max(projectOfficialBloodshardBlinkRateV1(state, piece, context.targetPieceId), ...effects.filter((entry) => (
       entry.effectKind === "weapon_characteristic_buff"
         && weaponMatches(entry.weaponScope, weaponName))).map((entry) => Number(entry.modifier || 0))),
     hitPointsModifier: Math.max(0, ...hitPointRoutesForPiece(bundle, state, piece)
@@ -2689,7 +2901,7 @@ export function projectOfficialCharacteristicStatusFamilyModifiersV1(
     precision: Math.max(precision, Number(stand?.value || 0)),
     antiEvade,
     ...(conditionalCriticalHitValues.length ? { conditionalCriticalHitValues } : {}),
-    criticalHit: Math.max(maximumKeyword(passiveWeapons, 'critical_hit', weaponName), ...firstWeapon.filter((entry) => (
+    criticalHit: Math.max(talDarimThresholds?.criticalHit || 0, maximumKeyword(passiveWeapons, 'critical_hit', weaponName), ...firstWeapon.filter((entry) => (
       entry.keyword === "critical_hit")).map((entry) => Number(entry.value || 0)),
       ...broodmotherEffects.map(entry => entry.criticalHit || 0),
       ...markedCurrentTarget.map(entry => entry.criticalHit),
@@ -2699,15 +2911,16 @@ export function projectOfficialCharacteristicStatusFamilyModifiersV1(
     eligibleEvadeAgainstAllAttacks: passives.some((entry) => (
       entry.effectKind === "evade_eligibility"))
       || farsight
-      || hasOfficialHiddenRangedAndEvadePolicyV1(state) && hasStatus(piece, 'hidden') && detectionSources.length === 0,
+      || hasOfficialHiddenRangedAndEvadePolicyV1(state) && hasStatus(piece, 'hidden') && !detectedByCurrentSource,
     crossEngagementTargetingAllowed: passives.some((entry) => (
       entry.effectKind === "indomitable")),
     crossEngagementDefenderEvadeEligible: passives.some((entry) => (
       entry.effectKind === "indomitable")),
     cannotGainBurrowed: passives.some((entry) => (
       entry.effectKind === "cannot_gain_burrowed")),
-    hiddenSuppressedByDetection: detectionSources.length > 0,
+    hiddenSuppressedByDetection: detectedByCurrentSource,
     detectingSourcePieceIds: detectionSources.map((entry) => entry.id).sort(),
+    ...(state.officialDetectionHiddenLossPolicy?.includeBattlefieldDetectionIndicators?{detectingIndicatorSources:indicatorSources}:{}),
     chargeDistanceRoll: charge ? { diceCount: charge.diceCount,
       keepHighest: charge.keepHighest, addTo: "speed" } : null,
     attackPoolModifier: guardianSources.length > 0
@@ -2757,6 +2970,8 @@ export function consumeOfficialDetectionHiddenStatusesV1(bundle, stateInput) {
     });
     const event = seal({ type: 'detection_hidden_lost', targetPieceId: piece.id,
       detectingSources: sources, removedStatusEffectHashes: hashes,
+      ...(state.officialDetectionHiddenLossPolicy.includeBattlefieldDetectionIndicators
+        ?{detectingIndicatorSources:removal.detection.detectingIndicatorSources}:{}),
       round: Number(state.round), phase: state.phase, trainingTruth: false }, 'resolutionHash');
     state.officialDetectionHiddenLossHistory = [...(state.officialDetectionHiddenLossHistory || []), event];
     events.push(event);
@@ -2769,6 +2984,7 @@ export function consumeOfficialCharacteristicStatusFirstWeaponEffectsV1(
 ) {
   const piece = (state?.pieces || []).find((entry) => entry.id === pieceId);
   if (!piece) fail("CHARACTERISTIC_STATUS_CONSUMER_PIECE_UNKNOWN", String(pieceId || ""));
+  recordOfficialTalDarimFirstWeaponV1(state,piece,weaponName);
   const expectedKind = normalized(attackKind);
   const consumed = [];
   piece.officialAbilityEffects = (piece.officialAbilityEffects || []).filter((entry) => {
@@ -2829,7 +3045,7 @@ function lifecycle(bundle, stateInput, request = {}) {
   const state = clone(stateInput);
   const events = [...cleanupOfficialCharacteristicAreaEffectsV1(bundle, state, eventKind),
     ...expireOfficialForceWallsV1(state, eventKind), ...expireOfficialExecutorsWillV1(state, eventKind),
-    ...expireOfficialKhalasGiftV1(state, eventKind)];
+    ...expireOfficialKhalasGiftV1(state, eventKind), ...expireOfficialBloodshardBlinkV1(state, eventKind)];
   expireOfficialOurMindsFirstAbilityV1(state, eventKind);
   if (eventKind === "activation_start") {
     const piece = state.pieces.find(entry => entry.id === request.pieceId);

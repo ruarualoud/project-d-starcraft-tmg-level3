@@ -2,16 +2,18 @@
 
 ## Active phase
 
-当前执行 T28-W3-15。
+当前执行 T28-W4-02。
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
-状态日期：2026-11-27T09:48:20Z。本页由 coordination/current-development.json 生成，不追加历史。
+状态日期：2026-11-30。本页由 coordination/current-development.json 生成，不追加历史。
 
-Wave3 9/16。2.99.12 标记为「待测试人人对战」。Web 已验证 500／2000 分建房和双席重连，45 个单位有独立识别图，25 种游戏动态通讯头像，三族 BGM 与选中反馈已验。
+Wave4 人人工程房 v31 选入 118/119 条建军记录。Alarak 的 8 个定义已接入，含友军承伤支付与受伤献祭，当前已裁定范围累计接入 18/18 个新增原子。500／2000 分双席已核对建军，2000 分可携 Alarak 进入原生房。仅 Archon 的 15 个定义暂缓。
 
-运行限制：长期顺序：Ticket28 Wave3 → 独立 Wave4 增量更新 → F7复盘与AI对战 → 其余Ticket。当前继续 Wave3；两版均需单位图标/头像/语音与战桌BGM验收。付费模型、旧实验及生产发布沿用暂停边界。
+运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
 | 工作 | 实现 | 产品交接 | 真实产出 | 策略效果 |
 |---|---|---|---|---|
+| Wave4 人人工程房逐 ID 接线（Archon 暂缓） | 已实现 | 部分完成 | 不适用 | 不适用 |
+| Wave4 W4-01 候选与旧版兼容 | 已实现 | 已通过 | 已产出 | 不适用 |
 | 开发环境六项改进 | 已实现 | 已通过 | 不适用 | 不适用 |
 | WikiSkill | 已实现 | 部分完成 | 已产出 | 未能证明 |
 | SkillOpt | 已实现 | 已通过 | 部分完成 | 未测效果 |
@@ -21,13 +23,55 @@ Wave3 9/16。2.99.12 标记为「待测试人人对战」。Web 已验证 500／
 | T27/S272 军表与 Plan／Teach，P0–P6 验收 3/7 | 部分完成 | 部分完成 | 部分完成 | 未测效果 |
 
 下一步：
-1. 玩家从 /match 验收 Web 人人对战。M25 等待原生测试机。
-2. W3-03/02 优先把现有棋盘的真实工厂、规则和任务接入规划发布，保留策略包来源检查；随后用离线答复验两类 Journey。
-3. W3-12 按消费者核对持续光环与召唤物的适用规则，再针对有差异的能力做席位查询和房间后继验证。
-4. W3-14 已准备 17 份 Skill 的 70 个输入；真实生成、副官实答和人机／机机等待用户指定模型。M25 等设备，PostgreSQL 等实库。
+1. Archon 的 15 个能力定义按用户指示暂缓。
 
 ## Navigation
 
+- 查看 Alarak 的工程底座、四种承伤支付和原生 Run：[Alarak 定点验收](docs/development/wave4/alarak.zh-CN.md)
+- 查看 39 个原阻断 ID 的裁定、剩余隔离与感染机械支付：[v30 玩家裁定](docs/development/wave4/player-source-rulings.zh-CN.md)
+- 查看 Wave4 人人对战 16 项原子、实际消费者与两场终局：[v29 工程房收尾](docs/development/wave4/pvp-data-candidate.zh-CN.md)
+- 查看 Reaver Shuttle 的施放、专属轮末部署、放弃及清理：[Reaver Shuttle 接线](docs/development/wave4/reaver-shuttle.zh-CN.md)
+- 查看三种 Scarab 远程、近战与 HITS 闪避结算：[Scarab Nimble 接线](docs/development/wave4/scarab-nimble.zh-CN.md)
+- 查看 Wave4 统一工程候选、隔离来源及四张军表：[统一工程数据候选](docs/development/wave4/pvp-data-candidate.zh-CN.md)
+- 查看塔达林变体工程底座、建军、Blink 和炮台反应：[塔达林变体接线](docs/development/wave4/tal-darim-variant-bases.zh-CN.md)
+- 查看 Siege Triangulation 父子移动和 Web 双席：[Siege Triangulation 接线](docs/development/wave4/reaver-siege-triangulation.zh-CN.md)
+- 查看 Scarab 轮末移除和 Microfactory 再召唤：[Reaver 轮末接线](docs/development/wave4/reaver-round-end-wiring.zh-CN.md)
+- 查看三种 Scarab 召唤、父单位容量和 Web 双席：[Reaver 召唤接线](docs/development/wave4/reaver-summon-wiring.zh-CN.md)
+- 查看 Reaver 官方底座、候选军表与原生 Large 移动：[Reaver 底座与移动](docs/development/wave4/reaver-foundation.zh-CN.md)
+- 查看成功冲锋反应、Nova 双 IMPACT、Web 预览与冷验：[Terran Charge 接线](docs/development/wave4/terran-charge-wiring.zh-CN.md)
+- 查看Brutal、Parasitic、额外Move、Restoration与原生／Web范围：[新增状态反应接线](docs/development/wave4/added-status-reaction-wiring.zh-CN.md)
+- 查看新增主动卡牌、扫描HIDDEN与Nerazim后继：[新增主动卡牌接线](docs/development/wave4/added-card-active-wiring.zh-CN.md)
+- 查看Tal’darim损失门槛、首武器、手机手选与冷验：[Tal’darim阈值接线](docs/development/wave4/tal-darim-threshold-wiring.zh-CN.md)
+- 查看 Firebat 底座、Stimpack 与远近战模板覆盖：[Firebat基础接线](docs/development/wave4/firebat-foundation.zh-CN.md)
+- 查看Consume付款、原来源死亡、Dark Swarm及实际Web发起：[Detonation Consume接线](docs/development/wave4/detonation-consume-wiring.zh-CN.md)
+- 查看Disengage证明、末模型销毁与Web实际发起：[Detonation直接移除接线](docs/development/wave4/detonation-disengage-wiring.zh-CN.md)
+- 查看390px伤亡顺序、原哈希提交及双席回归：[Web伤亡方案摘要](docs/development/wave4/casualty-summary-web.zh-CN.md)
+- 查看Storm/Photon、真实运输入场、阶段外护甲和Web：[Detonation风暴与Photon接线](docs/development/wave4/detonation-storm-photon-wiring.zh-CN.md)
+- 查看Bile/Drone完整回合、生成单位恢复与Web：[Detonation延迟伤害接线](docs/development/wave4/detonation-delayed-wiring.zh-CN.md)
+- 查看Target/声明、原攻击者阵亡、工程发布绑定与Web：[Detonation声明与目标接线](docs/development/wave4/detonation-declared-target-wiring.zh-CN.md)
+- 查看Khassar委托、阵亡后NLD/激活及Web：[Detonation Khassar接线](docs/development/wave4/detonation-khassar-wiring.zh-CN.md)
+- 查看Auto/Ocular同房、阶段外反应额度及Web：[双Overwatch接线](docs/development/wave4/overwatch-coexistence-wiring.zh-CN.md)
+- 查看Detonation Overwatch、多武器与双席Web证据：[Detonation Overwatch接线](docs/development/wave4/detonation-overwatch-wiring.zh-CN.md)
+- 查看Detonation模板、Seeker激活外、双方全灭后回合与Web：[Detonation模板/激活外接线](docs/development/wave4/detonation-template-outside-wiring.zh-CN.md)
+- 查看Corrode攻击后、实际Armour、Medic/Lunge、清理及Web证据：[Corrode Armor接线](docs/development/wave4/corrode-armour-wiring.zh-CN.md)
+- 查看Stukov全场伤害、延迟清除和武器/冲锋实际后继：[Stukov本批战斗接线](docs/development/wave4/stukov-combat-wiring.zh-CN.md)
+- 查看Detonation普通近战/HITS、双方嵌套及多目标后继：[Detonation嵌套接线](docs/development/wave4/detonation-nested-wiring.zh-CN.md)
+- 查看Detonation伤亡前远程后继及边界：[Detonation远程接线](docs/development/wave4/detonation-ranged-wiring.zh-CN.md)
+- 继续Detonation的原生伤亡前中断：[Detonation接线工作台（进行中）](docs/development/wave4/detonation-continuation-workbench.zh-CN.md)
+- 查看感染步兵15条与独立激活计数：[感染步兵本批接线](docs/development/wave4/infested-infantry-wiring.zh-CN.md)
+- 查看Stukov感染、任务Supply、激活交换及工程几何：[Stukov新单位首批接线](docs/development/wave4/stukov-infestation-wiring.zh-CN.md)
+- 查看Virus HEAL、菌毯与原生回合／Web后继：[Virus完整后继接线](docs/development/wave4/virus-successors-wiring.zh-CN.md)
+- 继续Wave4人人对战长任务的下一验收出口：[Wave4更新总清单](coordination/wave4/implementation-plan.json)
+- 查看Virus新增2原子、实际消费者和原生／Web范围：[Virus限制接线](docs/development/wave4/virus-restrictions-wiring.zh-CN.md)
+- 查看Firefly来源适配、两种反应完整后继及原生回合／Web边界：[炮塔完整后继与局部验收](docs/development/wave4/turret-combat-wiring.zh-CN.md)
+- 查看Hostile新增原子、炮塔截图估算与原生准入边界：[Hostile与炮塔条件几何接线](docs/development/wave4/hostile-incubation-wiring.zh-CN.md)
+- 查看新增2原子、进口单位BM支付与源阻断边界：[Stukov建军与运行时接线](docs/development/wave4/stukov-army-wiring.zh-CN.md)
+- 查看11条旧卡局部接线；区分整版新数据未完成项：[原生时点与Web局部验收](docs/development/wave4/native-timing-wiring.zh-CN.md)
+- 查看三条Creep主体、消费者与新增记录排除范围：[Creep同源建军验收](docs/development/wave4/creep-builder-wiring.zh-CN.md)
+- 查看Wave4逐ID能力、原子需求与接线边界：[W4-02能力差分与首批组件](docs/development/wave4/ability-diff.zh-CN.md)
+- 继续首条未通过的Wave4能力接线：[W4接线进度](coordination/wave4/ability-wiring-progress.json)
+- Wave4 本分支验收与接续：[候选发布与兼容结果](docs/development/wave4/candidate-acceptance.zh-CN.md)
+- Wave4 范围、顺序与暂停边界：[Wave4 人人对战交接](docs/development/wave4/human-playtest-and-agent-handoff.zh-CN.md)
 - 查询旧版与 Wave3 建房、战桌拦截的原因、适用范围和证据：[正式对战事实清单](docs/development/wave3/match-facts.zh-CN.md)
 - 查看 Wave3 前后长任务、顺序和恢复条件：[Project D 长任务路线图](docs/development/wave3/project-continuation-roadmap-2026-11-22.zh-CN.md)
 - 版本更新全部子项与后续汇报编号：[Ticket28完整工作清单](docs/development/wave3/work-breakdown-2026-11-15.zh-CN.md)

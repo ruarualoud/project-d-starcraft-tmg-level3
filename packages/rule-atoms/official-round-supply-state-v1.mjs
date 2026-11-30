@@ -50,7 +50,9 @@ function supplyOccupancy(state) {
     state.pieces.filter(piece => piece?.sideKey === sideKey && piece.isOnField === true && live(piece))
       .reduce((sum, piece) => sum + exactSupply(state, piece), 0)]));
   const reserveSupplyBySide = Object.fromEntries(SIDE_KEYS.map(sideKey => [sideKey,
-    state.pieces.filter(piece => piece?.sideKey === sideKey && piece.isOnField !== true && live(piece))
+    state.pieces.filter(piece => piece?.sideKey === sideKey && piece.isOnField !== true && live(piece)
+      && !(piece.isInReserves === false && piece.deploymentStatus === 'special_ability_pending_placement'
+        && piece.officialGeneratedUnitProfileBinding))
       .reduce((sum, piece) => sum + exactSupply(state, piece), 0)]));
   return { onTableSupplyBySide, reserveSupplyBySide };
 }

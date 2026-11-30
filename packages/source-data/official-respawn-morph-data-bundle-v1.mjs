@@ -347,7 +347,8 @@ export function createOfficialRespawnMorphDataBundleV2({ context, includeMorph =
   if (rules?.sourceRecordHash !== RULE_SECTION.sourceRecordHash
     || rules.payloadHash !== RULE_SECTION.payloadHash) fail("RESPAWN_MORPH_RULE_RECORD_DRIFT");
   const catalogue = createOfficialAbilityEffectIrCatalogueV1({ dataset,
-    identityCatalogue: context.resources.abilityIdentities });
+    identityCatalogue: context.resources.abilityIdentities,
+    sourceDefinitionIds: [...definitionIds, ...(includeMorph ? [OFFICIAL_COCOON_MORPH_DEFINITION_ID] : [])] });
   const carriers = definitionIds.map(id => {
     const definition = catalogue.definitions.find(entry => entry.definitionId === id);
     const unit = unitRespawnSources.find(row => row.definitionId === id);

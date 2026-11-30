@@ -63,6 +63,21 @@ export function describeOfficialSelectedRosterFightParameterFieldsV1(domain) {
   };
 }
 
+// Projection of the executor's published model/target sets. Per-model target
+// eligibility and allocated totals remain owned by Native instantiation.
+export function describeOfficialSelectedRosterImpactParameterFieldsV1(domain) {
+  const schema=domain?.parameterSchema,rows=schema?.eligibleModels;
+  if(domain?.parameterKind!=='official_selected_roster_impact_allocation_v1'
+    ||schema?.allocationUnit!=='impact_die_per_eligible_model'||!Array.isArray(rows)||!rows.length
+    ||rows.some(row=>typeof row.modelId!=='string'||!Array.isArray(row.eligibleTargetUnitIds)))return{};
+  const allocation=schema.properties?.allocations||schema.allocations;
+  if(allocation?.type!=='array'||!allocation.items?.properties)return{};
+  return{allocations:{...allocation,items:{...allocation.items,properties:{...allocation.items.properties,
+    modelId:{...allocation.items.properties.modelId,enum:rows.map(row=>row.modelId)},
+    targetUnitId:{...allocation.items.properties.targetUnitId,enum:[...new Set(rows.flatMap(row=>row.eligibleTargetUnitIds))].sort()},
+  }}}};
+}
+
 export function createOfficialSelectedRosterFightParameterSchemaV1({
   targetUnitIds, leadingModelIds, surgeRequired, criticalRequired, conditionalCriticalTargetUnitIds = [], hostDerivedFields,
 }) {

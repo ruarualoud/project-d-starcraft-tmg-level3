@@ -1,7 +1,8 @@
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { assertOfficialReleaseSourceV2 } from './official-release-context-v2.mjs';
+import { createOfficialStukovArmyPolicyV1 } from './official-stukov-army-policy-v1.mjs';
 import { getOfficialCurrentProductRecord } from './official-command-center-adapter-v1.mjs';
-import { compileOfficialCardBuildPaymentProfilesV2 } from './official-card-build-payment-data-bundle-v1.mjs';
+import { compileOfficialCardBuildPaymentProfilesV2, verifyOfficialCardBuildPaymentDataBundleV1 } from './official-card-build-payment-data-bundle-v1.mjs';
 import { parseOfficialUnitSupplyProfileV1, compileOfficialUnitCompositionV1 } from './official-unit-card-supply-data-bundle-v1.mjs';
 import { compileOfficialFactionArmyProfilesV2 } from './official-faction-army-eligibility-data-bundle-v1.mjs';
 import { compileOfficialArmyBudgetProfilesV2 } from './official-army-resource-budget-data-bundle-v1.mjs';
@@ -20,9 +21,10 @@ function requireValue(condition, detail) {
   if (!condition) throw new Error(`ARMY_BUILDER_CATALOGUE_SOURCE_INVALID:${detail}`);
 }
 
-function compileUnits(dataset) {
+function compileUnits(dataset, selectedRecordKeys) {
   return indexed(dataset.recordIndex.filter(row => row.recordType === 'unit'
-    && row.authorityDisposition === 'official_current_product_candidate').map(row => {
+    && row.authorityDisposition === 'official_current_product_candidate'
+    && (!selectedRecordKeys || selectedRecordKeys.has(row.recordKey))).map(row => {
     const record = getOfficialCurrentProductRecord(dataset, row.recordKey);
     const unit = record.payload;
     requireValue(races.has(unit.faction) && [...slotTypes, 'Other'].includes(unit.unitType), row.recordKey);
@@ -43,11 +45,12 @@ function compileUnits(dataset) {
 }
 
 // These are finite source-backed purchase constraints. They do not rank a roster.
-function compileConstraints(dataset, units, cards) {
+function compileConstraints(dataset, units, cards, selectedRecordKeys, foreignArmyPolicy) {
   const constraints = [];
   const seen = new Set();
   for (const record of Object.values(dataset.recordsByKey)) {
     if (!['unit', 'tactical_card'].includes(record.recordType)) continue;
+    if (selectedRecordKeys && !selectedRecordKeys.has(record.recordKey)) continue;
     for (const feature of record.payload.upgrades || record.payload.boosts || []) {
       const text = feature.description || '';
       const exclusive = text.match(/^During Army Building, your army cannot include both the (.+) Unit and the (.+) Unit\.$/u);
@@ -67,6 +70,15 @@ function compileConstraints(dataset, units, cards) {
         requireValue(recordKeys.length > 0, 'creep_cards');
         constraints.push({ kind: 'exactly_one_tactical_group', factionRecordKey: record.recordKey,
           recordKeys, sourceRecordKey: record.recordKey, sourceDefinitionHash: hash(feature) });
+      } else if (foreignArmyPolicy?.factionRecordKey === record.recordKey
+        && hash(feature) === foreignArmyPolicy.sourceDefinitionHash) {
+        // The separate source-bound policy owns eligibility and runtime conversion.
+      } else if (foreignArmyPolicy?.factionRecordKey === record.recordKey
+        && hash(feature) === foreignArmyPolicy.virusGroup.sourceDefinitionHash) {
+        requireValue(foreignArmyPolicy.virusGroup.recordKeys.every(key => cards.some(card => card.recordKey === key)), 'virus_cards');
+        constraints.push({ kind: 'exactly_one_tactical_group', factionRecordKey: record.recordKey,
+          recordKeys: foreignArmyPolicy.virusGroup.recordKeys, sourceRecordKey: record.recordKey,
+          sourceDefinitionHash: hash(feature) });
       } else {
         requireValue(!/During Army Building/iu.test(text), `uncompiled_purchase_rule:${record.recordKey}:${feature.name}`);
       }
@@ -152,40 +164,74 @@ function compileCompositions(dataset, budget, legacy) {
       a.purchasableUpgradeProfileId.localeCompare(b.purchasableUpgradeProfileId)), referenceDiscrepancies };
 }
 
-export function createOfficialArmyBuilderCatalogueV2({ dataset, snapshot, releaseContext, legacyPolicyBundle }) {
+function bindReleaseBundle({ dataset, releaseContext, kind, template, fields }) {
+  const sourceBinding = { releaseId: releaseContext.manifest.releaseId,
+    sourceSnapshotHash: dataset.sourceSnapshotHash, normalizedDatasetHash: dataset.datasetHash };
+  const ruleSectionRecords = template.ruleSectionRecords.map(old => {
+    const current = dataset.recordsByKey[old.recordKey];
+    requireValue(current?.payloadHash === old.payloadHash, `normative_rule_changed:${old.recordKey}`);
+    return { ...old, sourceRecordHash: current.sourceRecordHash, sourceVersion: dataset.dataVersions.rulesVersion };
+  });
+  const body = { schema: ARMY_BUILDER_RELEASE_SCHEMAS_V2[kind], sourceBinding,
+    sourceSnapshotHash: dataset.sourceSnapshotHash, normalizedDatasetHash: dataset.datasetHash,
+    sourceLockHash: null, coreRulebookHash: template.coreRulebookHash,
+    officialRulesVersion: dataset.dataVersions.rulesVersion,
+    officialUnitsVersion: dataset.dataVersions.unitsVersion, officialCardsVersion: dataset.dataVersions.cardsVersion,
+    ruleSectionRecords, ruleClauses: template.ruleClauses, ruleClauseIndexHash: template.ruleClauseIndexHash,
+    usageScope: 'army_building', productionRoomEligible: false, trainingTruth: false,
+    sourcePolicy: { commandCenterRole: 'primary_army_building_facts', pdfRole: 'reference_and_explicit_zero_cost_replacement',
+      repositoryFallbackAllowed: false, refreshDuringDevelopment: false }, ...fields };
+  return freeze({ ...body, bundleHash: hash(body) });
+}
+
+// Card payment/reaction components do not require unrelated unit-purchase rules
+// to compile. The complete army builder below consumes the same bundle binder.
+export function createOfficialReleaseCardCatalogueV2({ context, legacyCardDataBundle }) {
+  assertOfficialReleaseSourceV2(context, context);
+  verifyOfficialCardBuildPaymentDataBundleV1(legacyCardDataBundle);
+  const compiled = compileOfficialCardBuildPaymentProfilesV2(context.dataset, null);
+  const result = bindReleaseBundle({ dataset: context.dataset, releaseContext: context,
+    kind: 'cards', template: legacyCardDataBundle, fields: {
+      cardProfiles: compiled.profiles, cardProfileIndexHash: hash(compiled.profiles),
+      cardSourceIndex: compiled.sourceIndex, cardSourceIndexHash: hash(compiled.sourceIndex) } });
+  verifyOfficialCardBuildPaymentDataBundleV1(result);
+  return result;
+}
+
+export function createOfficialArmyBuilderCatalogueV2({ dataset, snapshot, releaseContext, legacyPolicyBundle,
+  sourceRecordKeys }) {
   assertOfficialReleaseSourceV2(releaseContext, { dataset, snapshot });
   verifyOfficialUnitCompositionUpgradeDataBundleV1(legacyPolicyBundle);
   const legacyBudget = legacyPolicyBundle.armyResourceBudgetDataBundle;
   const legacyFactions = legacyBudget.factionArmyEligibilityDataBundle;
-  const sourceBinding = { releaseId: releaseContext.manifest.releaseId,
-    sourceSnapshotHash: dataset.sourceSnapshotHash, normalizedDatasetHash: dataset.datasetHash };
-  function bundle(kind, template, fields) {
-    const ruleSectionRecords = template.ruleSectionRecords.map(old => {
-      const current = dataset.recordsByKey[old.recordKey];
-      requireValue(current?.payloadHash === old.payloadHash, `normative_rule_changed:${old.recordKey}`);
-      return { ...old, sourceRecordHash: current.sourceRecordHash, sourceVersion: dataset.dataVersions.rulesVersion };
-    });
-    const body = { schema: ARMY_BUILDER_RELEASE_SCHEMAS_V2[kind], sourceBinding,
-      sourceSnapshotHash: dataset.sourceSnapshotHash, normalizedDatasetHash: dataset.datasetHash,
-      sourceLockHash: null, coreRulebookHash: template.coreRulebookHash,
-      officialRulesVersion: dataset.dataVersions.rulesVersion,
-      officialUnitsVersion: dataset.dataVersions.unitsVersion, officialCardsVersion: dataset.dataVersions.cardsVersion,
-      ruleSectionRecords, ruleClauses: template.ruleClauses, ruleClauseIndexHash: template.ruleClauseIndexHash,
-      usageScope: 'army_building', productionRoomEligible: false, trainingTruth: false,
-      sourcePolicy: { commandCenterRole: 'primary_army_building_facts', pdfRole: 'reference_and_explicit_zero_cost_replacement',
-        repositoryFallbackAllowed: false, refreshDuringDevelopment: false }, ...fields };
-    return freeze({ ...body, bundleHash: hash(body) });
-  }
-  const cards = compileOfficialCardBuildPaymentProfilesV2(dataset, null);
+  const availableRecordKeys = dataset.recordIndex.filter(row => ['unit', 'tactical_card'].includes(row.recordType)
+    && row.authorityDisposition === 'official_current_product_candidate').map(row => row.recordKey).sort();
+  if (sourceRecordKeys !== undefined) requireValue(Array.isArray(sourceRecordKeys) && sourceRecordKeys.length > 0
+    && new Set(sourceRecordKeys).size === sourceRecordKeys.length
+    && sourceRecordKeys.every(key => availableRecordKeys.includes(key)), 'source_record_selection');
+  const selectedRecordKeys = sourceRecordKeys === undefined ? null : new Set(sourceRecordKeys);
+  const catalogueSelection = selectedRecordKeys ? {
+    scope: 'explicit_record_subset', sourceRecordCount: availableRecordKeys.length,
+    sourceRecordKeysHash: hash(availableRecordKeys), selectedRecordKeys: [...selectedRecordKeys].sort(),
+    excludedRecordKeys: availableRecordKeys.filter(key => !selectedRecordKeys.has(key)),
+    fullReleaseAdmission: false,
+  } : null;
+  const bundle = (kind, template, fields) => bindReleaseBundle({ dataset, releaseContext, kind, template,
+    fields: { ...(catalogueSelection ? { catalogueSelection } : {}), ...fields } });
+  const allCards = compileOfficialCardBuildPaymentProfilesV2(dataset, null);
+  const cards = selectedRecordKeys ? { profiles: allCards.profiles.filter(row => selectedRecordKeys.has(row.recordKey)),
+    sourceIndex: allCards.sourceIndex.filter(row => selectedRecordKeys.has(row.recordKey)) } : allCards;
   const cardDataBundle = bundle('cards', legacyFactions.cardDataBundle, {
     cardProfiles: cards.profiles, cardProfileIndexHash: hash(cards.profiles),
     cardSourceIndex: cards.sourceIndex, cardSourceIndexHash: hash(cards.sourceIndex) });
-  const units = compileUnits(dataset);
+  const units = compileUnits(dataset, selectedRecordKeys);
   const unitDataBundle = bundle('units', legacyFactions.unitDataBundle, {
     unitProfiles: units, unitProfileIndexHash: hash(units),
     unitSourceIndex: sourceIndex(units), unitSourceIndexHash: hash(sourceIndex(units)) });
-  const factionRows = compileOfficialFactionArmyProfilesV2(dataset, cardDataBundle, unitDataBundle, null);
-  const armyBuildingConstraints = compileConstraints(dataset, units, cards.profiles);
+  const foreignArmyPolicy = cards.profiles.some(row => row.recordKey === 'tactical_cards:stukov_s_forces')
+    ? createOfficialStukovArmyPolicyV1({ dataset, releaseContext }) : null;
+  const factionRows = compileOfficialFactionArmyProfilesV2(dataset, cardDataBundle, unitDataBundle, null, { foreignArmyPolicy });
+  const armyBuildingConstraints = compileConstraints(dataset, units, cards.profiles, selectedRecordKeys, foreignArmyPolicy);
   const factionArmyEligibilityDataBundle = bundle('factions', legacyFactions, {
     raceTags: legacyFactions.raceTags, armySlotTypes: slotTypes,
     subFactionTags: factionRows.subFactionTags, engagementScales: legacyFactions.engagementScales,
@@ -196,6 +242,7 @@ export function createOfficialArmyBuilderCatalogueV2({ dataset, snapshot, releas
     nonArmyBuildingUnitProfiles: factionRows.nonArmyBuildingUnitProfiles,
     eligibilityMatrix: factionRows.eligibilityMatrix, eligibilityMatrixHash: hash(factionRows.eligibilityMatrix),
     armyBuildingConstraints, cardDataBundle, unitDataBundle,
+    ...(foreignArmyPolicy ? { foreignArmyPolicy } : {}),
     audit: { factionCardCount: factionRows.factionProfiles.length,
       fieldableUnitCount: units.filter(unit => unit.fieldableDuringArmyBuilding).length } });
   const budgets = compileOfficialArmyBudgetProfilesV2(dataset, factionArmyEligibilityDataBundle);

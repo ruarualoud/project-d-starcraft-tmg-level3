@@ -1,0 +1,34 @@
+{
+  "thresholds": [
+    {
+      "lostSupply": 0,
+      "impactDice": 6,
+      "instant": false,
+      "reduction": 2
+    },
+    {
+      "lostSupply": 2,
+      "impactDice": 9,
+      "instant": false,
+      "reduction": 2
+    },
+    {
+      "lostSupply": 4,
+      "impactDice": 9,
+      "instant": true,
+      "reduction": 2
+    },
+    {
+      "lostSupply": 6,
+      "impactDice": 9,
+      "instant": true,
+      "reduction": 3
+    }
+  ],
+  "lethalPayment": {
+    "selectedModel": "zealot0-model-3",
+    "modelsAfter": 2,
+    "destroyedDonorEligible": false
+  },
+  "fullMatch": false
+}

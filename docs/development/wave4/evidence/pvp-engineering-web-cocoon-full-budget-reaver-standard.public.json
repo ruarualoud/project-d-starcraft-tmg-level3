@@ -1,0 +1,91 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_combat_v1",
+  "status": "verified_signed_combat_checkpoint",
+  "sourceHash": "86ad3170b8e2819f55399b85114f55aa9b68fc58204d999e80d90b906231ba15",
+  "directoryRef": "build/wave4-web/cocoon-v21-standard-w2beBA",
+  "abilityScope": "scoped_native_abilities_v21",
+  "results": [
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-41316d46-caef-41d3-b68b-dee55bf1adcc",
+      "checkpointRevision": 5,
+      "openingStateHash": "3b11caddeb53dff1f155d005cad3dad1359f3ab71801794673aeedba30b03fae",
+      "revision": 60,
+      "stateHash": "70757f19fec6e65e98b4f91da8937b87d9bd76a49ba456dc2aa234eef333c3a6",
+      "round": 3,
+      "phase": "movement",
+      "scores": {
+        "player1": 0,
+        "player2": 0
+      },
+      "terminal": false,
+      "signedActions": 55,
+      "actualAttacks": [
+        {
+          "revision": 39,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "morphed:player2:1:ravager:1",
+          "weaponName": "Plasma Discharge",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 41,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-1",
+          "weaponName": "Acid Saliva",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 6,
+          "type": "model_morphed",
+          "definitionId": "card:cocoon/ravager-morph-any@1",
+          "pieceId": "player2-unit-1",
+          "createdPieceId": "morphed:player2:1:ravager:1"
+        },
+        {
+          "revision": 57,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+          "pieceId": "summoned:3:solarite_scarab"
+        }
+      ],
+      "firebatActions": [],
+      "firebatSettlements": {
+        "completed": []
+      },
+      "fireWallActions": [],
+      "siegeModeTransforms": [],
+      "siegeSettlements": {
+        "completed": []
+      },
+      "budgetBySide": {
+        "player1": {
+          "mineralSpent": 2000,
+          "mineralUnspent": 0,
+          "vespeneSpent": 180
+        },
+        "player2": {
+          "mineralSpent": 2000,
+          "mineralUnspent": 0,
+          "vespeneSpent": 190
+        }
+      },
+      "fullMatchAdmission": false,
+      "reaverSummonAndMove": {
+        "definitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+        "childPieceId": "summoned:3:solarite_scarab",
+        "parentPieceId": "player1-unit-1",
+        "setupRevision": 57,
+        "immediateMoveRevision": 58
+      }
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

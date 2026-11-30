@@ -1,8 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { verifyOfficialSummonDataBundleV1 } from '../source-data/official-summon-data-bundle-v1.mjs';
+import {OFFICIAL_REAVER_PARENT_CAPACITY_ATOM} from '../source-data/official-reaver-summon-source-v1.mjs';
 import { verifyOfficialSummonedCombatEligibilityPolicyV1 } from '../source-data/official-summoned-combat-eligibility-policy-v1.mjs';
 import { deriveOfficialEngagementGraphV2 } from '../rule-atoms/official-engagement-graph-v2.mjs';
+import { readOfficialScarabDetonationV1 } from './official-scarab-detonation-v1.mjs';
 
 const runtimeId = 'official-summoned-action-runtime-v1';
 const pendingKey = 'pendingOfficialSummonedAction';
@@ -12,13 +14,38 @@ const seal = (value, field) => ({ ...value, [field]: hash(value) });
 const active = piece => piece?.isOnField === true && piece.isDestroyed !== true && Number(piece.currentModels) > 0;
 const fail = code => { throw Error(code); };
 
-export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatialRuntime, refreshState, combatEligibilityPolicy = null } = {}) {
+function scarabDefender(state, parent) {
+  const choice = state.pendingAction;
+  if (choice?.schema !== 'starcraft_tmg_official_selected_roster_melee_pending_v1'
+    || choice.stage !== 'defender_casualty_selection'
+    || (parent && (parent.purpose !== 'linked_activation'
+      || !parent.childPieceIds.includes(choice.attackerPieceId)))) return null;
+  const detonation = readOfficialScarabDetonationV1(state);
+  const triggerHash = choice.attackAction?.meleePlan?.scarabDetonation?.triggerHash;
+  return detonation?.stage === 'attack' && detonation.opportunities.some(row =>
+    row.triggerHash === triggerHash && row.sourcePieceId === choice.attackerPieceId
+    && row.targetUnitIds.includes(choice.targetPieceId)) ? choice : null;
+}
+
+function ownsScarabAttackStep(state, row) {
+  const detonation = readOfficialScarabDetonationV1(state);
+  if (detonation?.stage !== 'attack') return false;
+  const source = row.sourceAction || row.sourceDomain;
+  const attack = row.sourceRuntimeKind === 'melee_choice'
+    ? (source?.attackAction || state.pendingOfficialMeleePoolChoice?.attackAction)?.meleePlan?.scarabDetonation
+    : row.sourceRuntimeKind === 'melee' ? source?.meleePlan?.scarabDetonation || source?.constraints?.scarabDetonation : null;
+  return Boolean(attack && detonation.opportunities.some(option => option.triggerHash === attack.triggerHash));
+}
+
+export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatialRuntime, refreshState,
+  combatEligibilityPolicy = null, continueLinkedScarabResolution = false } = {}) {
   verifyOfficialSummonDataBundleV1(summonDataBundle);
   if (summonDataBundle.schema !== 'starcraft_tmg_official_summon_data_bundle_v2'
     || !spatialRuntime || typeof refreshState !== 'function') fail('SUMMONED_ACTION_CURRENT_CONSUMERS_REQUIRED');
   const definitions = summonDataBundle.currentDeploymentDefinitions;
   if (combatEligibilityPolicy) verifyOfficialSummonedCombatEligibilityPolicyV1(combatEligibilityPolicy);
-  const ruleAtomIds = [...summonDataBundle.ruleClauses.map(row => row.atomId), 'rule-atom:source-authorized-summoned-move-v1'];
+  const ruleAtomIds = [...summonDataBundle.ruleClauses.map(row => row.atomId), 'rule-atom:source-authorized-summoned-move-v1',
+    ...(definitions.some(row => row.parentScopedCapacity === 1) ? [OFFICIAL_REAVER_PARENT_CAPACITY_ATOM] : [])];
   const descriptor = { runtimeId, runtimeVersion: '1.0.0', sourceBundleHash: summonDataBundle.bundleHash,
     ruleAtomIds, immediateMoveOptional: true, linkedActivationAfterParent: true,
     ...(combatEligibilityPolicy ? { combatEligibilityPolicyHash: combatEligibilityPolicy.policyHash,
@@ -114,21 +141,38 @@ export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatia
     const child = state.pieces.find(row => row.id === pieceId);
     return owns(child) && active(state.pieces.find(row => row.id === child.summonParentPieceId));
   }
+  function meleeCasualtyState(state) {
+    const defender = continueLinkedScarabResolution ? scarabDefender(state, pending(state)) : null;
+    // The linked activation retains its owner during the opponent's mandatory
+    // casualty choice. Project the choice owner without changing signed state.
+    return defender && state.activeSideKey !== defender.defenderSideKey
+      ? { ...state, activeSideKey: defender.defenderSideKey } : state;
+  }
   function filterEnumeration(state, menu) {
     const parent = pending(state);
     if (state.pendingOfficialReactionWindow) return menu;
-    const allowed = row => parent?.purpose === 'linked_activation'
-      ? parent.childPieceIds.includes(row.pieceId) : !blocked(state, row.pieceId);
+    const defender = continueLinkedScarabResolution ? scarabDefender(state, parent) : null;
+    if (defender) return { ...menu, candidates: [], parameterDomains: menu.parameterDomains.filter(row =>
+      row.parameterKind === 'official_selected_roster_melee_casualty_selection_v1'
+      && row.sideKey === defender.defenderSideKey && row.pieceId === defender.targetPieceId) };
+    const allowed = row => (continueLinkedScarabResolution && ownsScarabAttackStep(state, row))
+      || (parent?.purpose === 'linked_activation' ? parent.childPieceIds.includes(row.pieceId) : !blocked(state, row.pieceId));
     return { ...menu, candidates: menu.candidates.filter(allowed), parameterDomains: menu.parameterDomains.filter(allowed) };
   }
   function assertAction(state, action) {
     const parent = pending(state);
     if (state.pendingOfficialReactionWindow && action.sourceRuntimeKind === 'reaction') return;
+    const defender = continueLinkedScarabResolution ? scarabDefender(state, parent) : null;
+    if (defender && action.sourceRuntimeKind === 'melee'
+      && action.sourceAction?.resolutionStage === 'defender_casualty_selection'
+      && action.sourceAction.pendingHash === defender.pendingHash
+      && action.sideKey === defender.defenderSideKey && action.pieceId === defender.targetPieceId) return;
+    if (continueLinkedScarabResolution && ownsScarabAttackStep(state, action)) return;
     if (parent?.purpose === 'immediate_move' && action.sourceRuntimeKind !== 'summoned_action'
       || parent?.purpose === 'linked_activation' && !parent.childPieceIds.includes(action.pieceId)
       || !parent && blocked(state, action.pieceId)) fail('SUMMONED_ACTION_CONTINUATION_REQUIRED');
   }
-  function afterTransition(before, transition) {
+  function afterTransition(before, transition, { destroyedChildId } = {}) {
     const next = clone(transition.state);
     const events = [...transition.events];
     const previous = pending(before);
@@ -148,8 +192,9 @@ export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatia
       events.push({ type: 'summoned_immediate_move_offered', pieceId: event.pieceId, parentPieceId: event.parentPieceId,
         parentHash: next[pendingKey].parentHash, optional: true, trainingTruth: false });
     } else if (previous?.purpose === 'linked_activation') {
-      const finished = events.filter(row => row.type === 'unit_activation_finished').map(row => row.pieceId);
-      const remaining = previous.childPieceIds.filter(id => !finished.includes(id));
+      const finished = events.filter(row => row.type === 'unit_activation_finished'
+        || (continueLinkedScarabResolution && row.type === 'scarab_detonation_source_removed')).map(row => row.pieceId);
+      const remaining = previous.childPieceIds.filter(id => !finished.includes(id) && id !== destroyedChildId);
       if (remaining.length) {
         next[pendingKey] = seal({ ...withoutHash(previous), childPieceIds: remaining }, 'parentHash');
         if (!next.pendingOfficialReactionWindow) next.activeSideKey = previous.sideKey;
@@ -180,5 +225,6 @@ export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatia
     if (events.length > transition.events.length) next.log.at(-1).events = clone(events);
     return { ...transition, state: next, events };
   }
-  return Object.freeze({ descriptor, pending, enumerate, instantiate, apply, assertAction, filterEnumeration, afterTransition });
+  return Object.freeze({ descriptor, pending, enumerate, instantiate, apply, assertAction,
+    filterEnumeration, afterTransition, meleeCasualtyState });
 }

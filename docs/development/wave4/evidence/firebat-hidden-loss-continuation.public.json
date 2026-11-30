@@ -1,0 +1,14 @@
+{
+  "roomId": "wave4-hidden-loss-flamer",
+  "directoryRef": "build/wave4-web/flamer-hidden-loss-G3SYCH",
+  "abilityScope": "scoped_native_abilities_v29",
+  "initialCondition": "declared HIDDEN defender within native Raven detection at the Close Ranks boundary",
+  "reactionDefinitionId": "card:nerazim/might-of-the-nerazim-any@1",
+  "signedActions": 4,
+  "stateHash": "d1e2aa6112eec744866c0516a7e2b29ca3b8a06178b95e55316345288086c25c",
+  "movementConsumedOnce": true,
+  "pendingBatchIds": [
+    "numeric",
+    "firebat-model-2::adept"
+  ]
+}

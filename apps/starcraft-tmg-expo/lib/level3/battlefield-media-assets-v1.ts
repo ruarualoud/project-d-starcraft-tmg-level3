@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import type { ReleaseMedia } from "@/lib/types";
 
 import {
   listStarcraftTmgBattlefieldMapMediaV2,
@@ -173,6 +174,36 @@ function mediaOrigin() {
 export function mediaUri(path: string) {
   const origin = mediaOrigin();
   return origin ? new URL(path, `${origin}/`).href : null;
+}
+
+export async function readStarcraftTmgReleaseUnitMediaV1(
+  releaseId: string,
+  datasetHash: string,
+  signal: AbortSignal,
+): Promise<Record<string, ReleaseMedia>> {
+  const url = mediaUri("/starcraft-tmg-level3/media/v1/release-units");
+  if (!url) return {};
+  const request = new URL(url);
+  request.searchParams.set("releaseId", releaseId);
+  request.searchParams.set("datasetHash", datasetHash);
+  const response = await fetch(request.href, { signal, credentials: "omit" });
+  if (!response.ok) return {};
+  const data = await response.json();
+  if (data?.releaseId !== releaseId || data.datasetHash !== datasetHash
+    || !data.units || typeof data.units !== "object" || Array.isArray(data.units)) return {};
+  const entries: [string, ReleaseMedia][] = [];
+  for (const [recordKey, value] of Object.entries(data.units)) {
+    if (!/^army_units:[a-z0-9_]+$/u.test(recordKey) || !value || typeof value !== "object") continue;
+    const row = value as Partial<{status: string; path: string; byteHash: string}>;
+    if (row.status === "source_unavailable") {
+      entries.push([recordKey, { status: "source_unavailable" }]);
+    } else if (row.status === "reviewed_product_photo" && typeof row.path === "string" && typeof row.byteHash === "string"
+      && /^\/starcraft-tmg-level3\/media\/v1\/[a-z0-9_-]+-[a-f0-9]{64}\.png$/u.test(row.path)
+      && /^[a-f0-9]{64}$/u.test(row.byteHash) && row.path.endsWith(`-${row.byteHash}.png`)) {
+      entries.push([recordKey, { status: "reviewed_product_photo", path: row.path, byteHash: row.byteHash }]);
+    }
+  }
+  return Object.fromEntries(entries);
 }
 
 function resolvedVoicePaths(

@@ -1,3 +1,4 @@
+import { usesWave4PlayerRulings, verifyWave4InfestedRulesPair } from './wave4-player-source-rulings-v1.mjs';
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
 import {
@@ -148,21 +149,28 @@ export function createOfficialSiegeModeDataBundleV2({ context } = {}) {
   if (core?.payloadHash !== RULE_SECTION.payloadHash || core.sourceRecordHash !== RULE_SECTION.sourceRecordHash) {
     fail("STATUS_STAY_IN_PLAY_RULE_SOURCE_DRIFT");
   }
-  const record = getOfficialCurrentProductRecord(dataset, "army_units:siege_tank");
-  const feature = record.payload.upgrades.find(row => row.name === "Mode Transformation");
-  if (!feature || !/gains or loses the SIEGE MODE Status\./u.test(feature.description)
-    || !/Size characteristic is treated as if it was 3\./u.test(feature.description)) {
-    fail("SIEGE_MODE_CARRIER_SOURCE_UNSUPPORTED");
+  const keys = ['army_units:siege_tank'];
+  if (usesWave4PlayerRulings(manifest.releaseId)) {
+    verifyWave4InfestedRulesPair(dataset, 'army_units:infested_siege_tank');
+    keys.push('army_units:infested_siege_tank');
   }
-  const profiles = record.payload.upgrades.flatMap((row, index) => /^RANGE:/u.test(row.description)
-    ? [{ profileId: `${record.recordKey}:weapon:${index}`, profileName: row.name,
-      sourceDefinitionHash: hashStarcraftTmgContract(row),
-      requiresSiegeMode: /SIEGE MODE/u.test(row.description) }] : []);
-  if (!profiles.length || !profiles.some(row => row.requiresSiegeMode)
-    || !profiles.some(row => !row.requiresSiegeMode)) fail("SIEGE_MODE_PROFILE_SOURCE_INCOMPLETE");
-  const entry = { ...sourceRecord(dataset, record.recordKey),
-    printedSize: Number(record.payload.stats.size), modeSize: 3,
-    sourceDefinitionHash: hashStarcraftTmgContract(feature), profiles };
+  const entries = keys.map(key => {
+    const record = getOfficialCurrentProductRecord(dataset, key);
+    const feature = record.payload.upgrades.find(row => row.name === "Mode Transformation");
+    if (!feature || !/gains or loses the SIEGE MODE Status\./u.test(feature.description)
+      || !/Size characteristic is treated as if it was 3\./u.test(feature.description)) {
+      fail("SIEGE_MODE_CARRIER_SOURCE_UNSUPPORTED");
+    }
+    const profiles = record.payload.upgrades.flatMap((row, index) => /^RANGE:/u.test(row.description)
+      ? [{ profileId: `${record.recordKey}:weapon:${index}`, profileName: row.name,
+        sourceDefinitionHash: hashStarcraftTmgContract(row),
+        requiresSiegeMode: /SIEGE MODE/u.test(row.description) }] : []);
+    if (!profiles.length || !profiles.some(row => row.requiresSiegeMode)
+      || !profiles.some(row => !row.requiresSiegeMode)) fail("SIEGE_MODE_PROFILE_SOURCE_INCOMPLETE");
+    return { ...sourceRecord(dataset, record.recordKey),
+      printedSize: Number(record.payload.stats.size), modeSize: 3,
+      sourceDefinitionHash: hashStarcraftTmgContract(feature), profiles };
+  });
   const clauses = RULE_CLAUSES.filter(row => row.clauseIds.some(id => id.includes("siege-mode")));
   const body = {
     schema: "starcraft_tmg_official_siege_mode_data_bundle_v2", version: "2.0.0",
@@ -170,7 +178,7 @@ export function createOfficialSiegeModeDataBundleV2({ context } = {}) {
       normalizedDatasetHash: dataset.datasetHash },
     sourceSnapshotHash: dataset.sourceSnapshotHash, normalizedDatasetHash: dataset.datasetHash,
     ruleSectionRecord: RULE_SECTION, ruleClauses: clauses, ruleClauseIndexHash: hashStarcraftTmgContract(clauses),
-    siegeModeCarrierRegistry: { entries: [entry], entryIndexHash: hashStarcraftTmgContract([entry]) },
+    siegeModeCarrierRegistry: { entries, entryIndexHash: hashStarcraftTmgContract(entries) },
     supportedProcedures: ["evaluate_siege_mode_rules", "remove_siege_mode_on_reserve"],
     productionRoomEligible: false, sourceRefreshPerformed: false, trainingTruth: false,
   };
@@ -270,10 +278,11 @@ export function verifyOfficialStatusStayInPlayDataBundleV1(bundle) {
       || bundle.sourceBinding.sourceSnapshotHash !== bundle.sourceSnapshotHash
       || bundle.sourceBinding.normalizedDatasetHash !== bundle.normalizedDatasetHash
       || bundle.ruleSectionRecord?.payloadHash !== RULE_SECTION.payloadHash
-      || !Array.isArray(entries) || entries.length !== 1
+      || !Array.isArray(entries) || entries.length !== (usesWave4PlayerRulings(bundle.sourceBinding.releaseId) ? 2 : 1)
+      || entries.length === 2 && entries[1].recordKey !== 'army_units:infested_siege_tank'
       || entries[0].recordKey !== "army_units:siege_tank"
-      || !Array.isArray(entries[0].profiles) || !entries[0].profiles.length
-      || entries[0].profiles.some(row => typeof row.requiresSiegeMode !== "boolean")
+      || entries.some(entry => !Array.isArray(entry.profiles) || !entry.profiles.length
+        || entry.profiles.some(row => typeof row.requiresSiegeMode !== "boolean"))
       || bundle.siegeModeCarrierRegistry.entryIndexHash !== hashStarcraftTmgContract(entries)
       || bundle.ruleClauseIndexHash !== hashStarcraftTmgContract(bundle.ruleClauses)
       || bundle.productionRoomEligible !== false || bundle.sourceRefreshPerformed !== false

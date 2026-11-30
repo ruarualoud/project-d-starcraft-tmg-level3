@@ -1,0 +1,40 @@
+{
+  "schema": "starcraft_tmg_wave4_slayer_placement_v8",
+  "status": "passed_scoped",
+  "results": [
+    {
+      "definitionId": "card:warp_prism/phase-any@1",
+      "roomId": "wave4-slayer-multi-warp-prism-measured-target",
+      "modelsPlaced": 2,
+      "signedActions": 1,
+      "stateHash": "282ba7e3e8622b8b1b97b8467e25950d87b935fdd0bbf77b55e251949491fef3",
+      "directoryRef": "build/wave4-web/reaver/slayer-placement-ABs0JR/warp-prism-measured-target",
+      "readOnlyColdReplay": true,
+      "formationLowerBoundMilliInches": 4794,
+      "targetRecordKey": "army_units:raven",
+      "targetModels": 1,
+      "targetBaseRotationDegrees": 90,
+      "impassableTerrainId": "formation-wall",
+      "unobstructedLowerBoundMilliInches": 1001,
+      "placedFollowerTargetGapMilliInches": 4795
+    },
+    {
+      "definitionId": "unit:slayer__stalker_/blink-movement-phase@1",
+      "roomId": "wave4-slayer-multi-blink-measured-target",
+      "modelsPlaced": 2,
+      "signedActions": 1,
+      "stateHash": "ba20094a3af4b62052cdf7dfe95527e4b4ae32bfe9b977ea4cbbc8bd9981d5c7",
+      "directoryRef": "build/wave4-web/reaver/slayer-placement-ABs0JR/blink-measured-target",
+      "readOnlyColdReplay": true,
+      "formationLowerBoundMilliInches": 4794,
+      "targetRecordKey": "army_units:raven",
+      "targetModels": 1,
+      "targetBaseRotationDegrees": 90,
+      "impassableTerrainId": "formation-wall",
+      "unobstructedLowerBoundMilliInches": 1001,
+      "placedFollowerTargetGapMilliInches": 4795
+    }
+  ],
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

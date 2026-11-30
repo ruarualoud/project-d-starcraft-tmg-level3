@@ -1,0 +1,136 @@
+{
+  "schema": "starcraft_tmg_wave4_siege_settlement_receipts_v1",
+  "status": "verified_existing_scope_receipts",
+  "verifiedDistinctShots": 3,
+  "results": [
+    {
+      "evidenceRef": "pvp-engineering-web-token-round-end-fire-wall-full-budget-match-standard.public.json",
+      "roomId": "product-wave4-pvp-9cfb5921-9c4e-4ec7-a6bc-e145d09b4eb3",
+      "signedActions": 248,
+      "stateHash": "20bc2b5f539b0305cc6e32f9a1ab5939c36141bb6f311f60959728e61a755d88",
+      "webTerminal": true,
+      "coldReplayRef": "pvp-engineering-web-token-round-end-fire-wall-full-budget-terminal-replay-standard.public.json",
+      "signedShotBatches": [
+        [
+          69,
+          71,
+          [
+            69,
+            71
+          ]
+        ],
+        [
+          132,
+          134,
+          [
+            132,
+            133,
+            134
+          ]
+        ],
+        [
+          185,
+          187,
+          [
+            185,
+            187
+          ]
+        ]
+      ],
+      "firebatBatchRevisions": [
+        80,
+        83
+      ],
+      "attackerDestroyed": false,
+      "settlement": {
+        "pieceId": "player1-unit-1",
+        "attackRevision": 185,
+        "primaryTargetUnitId": "summoned:1:roachling",
+        "primaryTargetModelId": "summoned:1:roachling-model-1",
+        "templateCenter": {
+          "xInches": 27.068,
+          "yInches": 34.015
+        },
+        "templateDeclarationHash": "1e3cec23f6d9f103da3203d8179c3f0394a0560cd276ee47c10f2faa1ba357be",
+        "batchOrderUnitIds": [
+          "player2-unit-7",
+          "summoned:1:roachling"
+        ],
+        "batches": [
+          {
+            "revision": 185,
+            "targetId": "player2-unit-7",
+            "mainTarget": false,
+            "coveredModels": 1,
+            "attackDice": 1,
+            "armourDice": 0,
+            "surgeResults": [],
+            "bypassedArmourHits": 0,
+            "supplyLost": 0,
+            "casualtyModelIds": [],
+            "attackResolutionHash": "8aeed62abaaaf1e7b98501ff38028ebdc0d4f4e3cde8f57b45370eefc615ef5f"
+          },
+          {
+            "revision": 187,
+            "targetId": "summoned:1:roachling",
+            "mainTarget": true,
+            "coveredModels": 3,
+            "attackDice": 7,
+            "armourDice": 0,
+            "surgeResults": [
+              3
+            ],
+            "bypassedArmourHits": 3,
+            "supplyLost": 0,
+            "casualtyModelIds": [
+              "summoned:1:roachling-model-1",
+              "summoned:1:roachling-model-2",
+              "summoned:1:roachling-model-3"
+            ],
+            "attackResolutionHash": "8e6e9afc96c10584cc9ef6ed314974e9bf42871314b03f1321b69b35e8d7630e",
+            "defenderChoice": {
+              "sideKey": "player2",
+              "chanceReusedWithoutReroll": true
+            }
+          }
+        ],
+        "completedRevision": 187
+      },
+      "resolvedDamage": [
+        {
+          "revision": 185,
+          "targetId": "player2-unit-7",
+          "damagePoolDice": 0,
+          "damagePerDie": 3,
+          "totalDamage": 0
+        },
+        {
+          "revision": 187,
+          "targetId": "summoned:1:roachling",
+          "damagePoolDice": 3,
+          "damagePerDie": 1,
+          "totalDamage": 3
+        }
+      ],
+      "unmodifiedMainAndSplashPoolsVerified": true,
+      "unauthorizedSpilloverSurgeRejected": true,
+      "unauthorizedSpilloverLockedInRejected": true,
+      "signedCasualtyBatches": 1,
+      "tamperedResumeRollRejected": true,
+      "wrongDefenderSignerRejected": true,
+      "tamperedDamageRejected": true,
+      "tamperedStageDieRejected": true,
+      "tamperedHitIndexRejected": true,
+      "tamperedHitPoolSizeRejected": true,
+      "prematureDeclarationClosureRejected": true,
+      "signedBatchCoverageVerified": true,
+      "tamperedCoveredModelRejected": true,
+      "tamperedSignedBatchSealRejected": true,
+      "batchDiceMatchSignedActionReveals": true,
+      "tamperedSignedRollRejected": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "newGameAtoms": 0
+}

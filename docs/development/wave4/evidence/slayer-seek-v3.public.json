@@ -1,0 +1,72 @@
+{
+  "schema": "starcraft_tmg_wave4_slayer_seek_v3",
+  "status": "passed_scoped",
+  "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
+  "results": [
+    {
+      "id": "multi-contact",
+      "roomId": "wave4-slayer-seek-multi-contact",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-N8tkr4/multi-contact",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "detour": false,
+      "modelsMoved": 2,
+      "waypoints": 1,
+      "distanceMilliInches": 3621,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "ee7ef28e17a2f69458d642bf7c83840ec61676e967badfb4b4cdd3514d954364"
+    },
+    {
+      "id": "detour",
+      "roomId": "wave4-slayer-seek-detour",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-N8tkr4/detour",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "detour": true,
+      "modelsMoved": 1,
+      "waypoints": 18,
+      "distanceMilliInches": 7999,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "a20b208e4eee4d5598d9fcf249102551171ef04e2342c60794382b05affda697"
+    },
+    {
+      "id": "multi-detour",
+      "roomId": "wave4-slayer-seek-multi-detour",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-N8tkr4/multi-detour",
+      "signedActions": 4,
+      "nativeSupplyLoss": true,
+      "detour": true,
+      "modelsMoved": 2,
+      "waypoints": 11,
+      "distanceMilliInches": 4000,
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "c4030c360116c87dffebc291fa67b32ad00967df297cf95c8e6906a858a5e7c3"
+    },
+    {
+      "id": "last-model",
+      "roomId": "wave4-slayer-seek-last-model",
+      "directoryRef": "build/wave4-web/reaver/slayer-seek-N8tkr4/last-model",
+      "signedActions": 3,
+      "nativeSupplyLoss": true,
+      "detour": false,
+      "modelsMoved": 1,
+      "waypoints": 1,
+      "distanceMilliInches": 5851,
+      "destroyedFriendlyReference": {
+        "xInches": 19,
+        "yInches": 12
+      },
+      "psionicEnergyPaid": 1,
+      "readOnlyColdReplay": true,
+      "stateHash": "803f97dfe0bc1fcdf547a6114b0dd73af6d4c170c61f56c075f4fcd0336cff66"
+    }
+  ],
+  "noLossRooms": [],
+  "clientFormChoiceVerified": true,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

@@ -1,0 +1,155 @@
+{
+  "schema": "starcraft_tmg_wave4_firebat_flamer_melee_v1",
+  "status": "passed_scoped_native_melee",
+  "results": [
+    {
+      "roomId": "wave4-firebat-flamer-melee-flamer-melee-DQ6R2U",
+      "directoryRef": "build/wave4-web/firebat/flamer-melee-DQ6R2U",
+      "signedActions": 18,
+      "startingHash": "9f9bc02e78d8a3eceff7b1832b6bc7f8224f758bdfe254f6dd73c0c83ef9e057",
+      "finalStateHash": "5b4856afafdada947e947df86962e3ab94edcf5ad954e0e97541379b2c56995c",
+      "selectedModelId": "firebat-model-2",
+      "closeRanks": true,
+      "initialWallFromNativePlacement": true,
+      "interruptedCloseRanks": true,
+      "targetReactionId": "card:zagara_s_swarm/instinctive-reaction-any@1",
+      "numericModelIds": [
+        "firebat-model-4"
+      ],
+      "nativeColdReplay": true,
+      "weaponCompletions": 1,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "fight",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 2,
+          "actionType": "prepare_automatic_hits_armour_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 3,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 4,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 5,
+          "actionType": "choose_automatic_hits_casualties",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 6,
+          "actionType": "firebat_flamer_fight",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 7,
+          "actionType": "declare_melee_attack_before_target_reaction",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 8,
+          "actionType": "pass_reaction_family_window",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 9,
+          "actionType": "resolve_reaction_family_ability",
+          "sideKey": "player2"
+        },
+        {
+          "revision": 10,
+          "actionType": "roll_melee_attack_hit_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 11,
+          "actionType": "roll_melee_attack_armour_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 12,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 13,
+          "actionType": "roll_melee_attack_hit_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 14,
+          "actionType": "roll_melee_attack_armour_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 15,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 16,
+          "actionType": "roll_melee_attack_hit_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 17,
+          "actionType": "roll_melee_attack_armour_pool",
+          "sideKey": "player1"
+        },
+        {
+          "revision": 18,
+          "actionType": "resolve_melee_attack_evade_pool",
+          "sideKey": "player1"
+        }
+      ],
+      "batches": [
+        {
+          "batchId": "numeric",
+          "targetId": "enemy",
+          "template": null,
+          "hitDice": 2,
+          "surgeDice": 1,
+          "surgeResult": 0,
+          "casualties": [],
+          "postDamageMarker": 0
+        },
+        {
+          "batchId": "firebat-model-2::enemy",
+          "targetId": "enemy",
+          "template": "main",
+          "hitDice": 2,
+          "surgeDice": 0,
+          "surgeResult": 0,
+          "casualties": [],
+          "postDamageMarker": 0
+        },
+        {
+          "batchId": "firebat-model-2::ally",
+          "targetId": "ally",
+          "template": "spillover",
+          "hitDice": 2,
+          "surgeDice": 0,
+          "surgeResult": 0,
+          "casualties": [],
+          "postDamageMarker": 0
+        }
+      ]
+    }
+  ],
+  "geometryMillimetres": [
+    190,
+    60
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}
