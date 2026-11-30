@@ -332,9 +332,9 @@
     }
   ],
   "next": [
-    "Slayer 已验当前合法 PLACE 宿主。多模型绕障及最近合法队形通用证明待续。",
-    "继续火墙与其余生成 Set／召唤入口、多模型伤亡重排和整版对局接线。新版 500／2000 分已有五轮双席证据。",
-    "继续正式几何、Firebat 模板与媒体准入。"
+    "续验标记引导的轮末落点，补火墙预结算、伤亡重排及双席参数表单。",
+    "核对 Slayer 通行和队形边界，以及 Detonation 的其余委托、激活外与直接移除消费者。",
+    "续打并冷重放新版 500／2000 分原房，核对同版建军、媒体和终局证据。"
   ],
   "modelCalls": 0,
   "trainingTruth": false,
@@ -466,6 +466,7 @@
       "newGameAtoms": 0,
       "geometryEvidenceRef": "docs/development/wave4/evidence/pvp-data-candidate-token-round-end.public.json",
       "fullBudgetStandardReleaseSelectionEvidenceRef": "docs/development/wave4/evidence/pvp-token-round-end-full-budget-standard-release-selection-web.public.json",
+      "standardOpeningEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-full-budget-standard.public.json",
       "fullMatchAdmission": false
     },
     "latestEngineeringMediaEvidence": {

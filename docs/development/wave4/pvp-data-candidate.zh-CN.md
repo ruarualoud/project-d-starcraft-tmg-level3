@@ -93,6 +93,8 @@ v25 在军表实际购买 Artanis 时绑定 Phase Prism。单位生命周期适�
 
 v26 满额 2000 分房同时绑定实际军表上的 Adept 和 Ravager。原生施放适配器生成各自标记，单位生命周期适配器处理以标记为领队的队形，原有共享轮末队列交给标记所属席决策。桌面重导军表后，默认选择改回 v19，390 px 来宾仍从冻结的 v26 Builder 提交，双席冷恢复同一房间与绑定。新增游戏原子 0。[满额建房及双席恢复](evidence/pvp-token-round-end-full-budget-standard-release-selection-web.public.json)
 
+同一 v26 满额原房通过六签开局与双席重放。桌面席部署 Reaver，390 px 手机席部署三个 Corpser 模型，再付 2 BM 实签召唤三个 Roachling 模型。该次开局核对了手机原生落点表单以及衍生单位的 0 Supply。[v26 2000 分原房开局](evidence/pvp-engineering-web-token-round-end-full-budget-standard.public.json)
+
 两间工程房已继续完成 Move、真实攻击与第二轮任务计分，进入第三轮。500 分 Slayer 的 Particle Disruptors 移除一个 Firebat 模型，Firebat 随后完成 Perdition Flamethrower 攻击。2000 分 Infested Marine 的 Infested C-14 Rifle 完成攻击结算。检查点分别在第 52 和 54 个签名动作，两房当时的比分均为 0–0。结算沿用各房首次开局时冻结的能力配置。
 
 两席在桌面和手机布局恢复各自身份。后续动作由浏览器测试经对应席位的 Web API 提交，每步走预览、显式确认、控制租约和签名结算。运行 `--combat-checkpoint` 可只读核对已签名攻击，运行 `--continue-match` 可从原签名进度推至终局。第三轮检查点保留用于复核。Firebat 的模板估算与正式几何继续待核。[双席实战检查点](evidence/pvp-engineering-web-combat.public.json)
