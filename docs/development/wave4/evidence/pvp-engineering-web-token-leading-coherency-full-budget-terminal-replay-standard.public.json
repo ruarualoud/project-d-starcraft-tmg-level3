@@ -1,0 +1,225 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_engineering_web_terminal_replay_v1",
+  "status": "passed_scoped_web",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "directoryRef": "build/wave4-web/token-leading-v27-terminal-cold-pqdvab3_",
+  "abilityScope": "scoped_native_abilities_v27",
+  "results": [
+    {
+      "scale": "Standard",
+      "roomId": "product-wave4-pvp-ac417c0a-ad52-4365-90bc-308099182275",
+      "checkpointRevision": 5,
+      "openingStateHash": "b65165cfc00bc77252e804d2430918e8b2eaa068ef2991b2075a99019f1aa938",
+      "revision": 171,
+      "stateHash": "587c990b78b1ab12b8b14d2a61b6183a91ab1f5d7bdfadd30e0bf2ce9b40e9b4",
+      "round": 5,
+      "phase": "cleanup",
+      "scores": {
+        "player1": 1,
+        "player2": 0
+      },
+      "terminal": true,
+      "signedActions": 166,
+      "actualAttacks": [
+        {
+          "revision": 44,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-4",
+          "weaponName": "Acid Saliva",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 82,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-4",
+          "weaponName": "Acid Saliva",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 89,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "summoned:3:solarite_scarab",
+          "weaponName": "Solarite Blast",
+          "targetPieceId": "summoned:1:roachling",
+          "casualtyCount": 3
+        },
+        {
+          "revision": 91,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "morphed:player2:1:ravager:1",
+          "weaponName": "Plasma Discharge",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 123,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "summoned:4:phasing_scarab",
+          "weaponName": "Phase Blast",
+          "targetPieceId": "player2-unit-4",
+          "casualtyCount": 1
+        },
+        {
+          "revision": 124,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-4",
+          "weaponName": "Acid Saliva",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 127,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "morphed:player2:1:ravager:1",
+          "weaponName": "Plasma Discharge",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 157,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "morphed:player2:1:ravager:1",
+          "weaponName": "Plasma Discharge",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 161,
+          "attackerSideKey": "player1",
+          "attackerPieceId": "summoned:5:scarab",
+          "weaponName": "Scarab Detonation",
+          "targetPieceId": "morphed:player2:1:ravager:1",
+          "casualtyCount": 0
+        },
+        {
+          "revision": 163,
+          "attackerSideKey": "player2",
+          "attackerPieceId": "player2-unit-4",
+          "weaponName": "Acid Saliva",
+          "targetPieceId": "player1-unit-1",
+          "casualtyCount": 0
+        }
+      ],
+      "abilities": [
+        {
+          "revision": 6,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:corpser__roach_/roachling-infestation-movement-phase@1",
+          "pieceId": "summoned:1:roachling"
+        },
+        {
+          "revision": 7,
+          "type": "model_morphed",
+          "definitionId": "card:cocoon/ravager-morph-any@1",
+          "pieceId": "player2-unit-4",
+          "createdPieceId": "morphed:player2:1:ravager:1"
+        },
+        {
+          "revision": 64,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:reaver/solarite-scarab-movement-phase@1",
+          "pieceId": "summoned:3:solarite_scarab"
+        },
+        {
+          "revision": 67,
+          "type": "reaction_ability_resolved",
+          "definitionId": "card:hive/brutal-instinct-any@1",
+          "pieceId": "player2-tactical-4"
+        },
+        {
+          "revision": 78,
+          "type": "relocation_ability_resolved",
+          "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
+          "pieceId": "summoned:3:solarite_scarab"
+        },
+        {
+          "revision": 89,
+          "type": "scarab_detonation_source_removed",
+          "definitionId": "unit:solarite_scarab/proximity-detonation-assault-phase@1",
+          "pieceId": "summoned:3:solarite_scarab"
+        },
+        {
+          "revision": 105,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:reaver/phasing-scarab-movement-phase@1",
+          "pieceId": "summoned:4:phasing_scarab"
+        },
+        {
+          "revision": 108,
+          "type": "reaction_ability_resolved",
+          "definitionId": "card:hive/brutal-instinct-any@1",
+          "pieceId": "player2-tactical-4"
+        },
+        {
+          "revision": 117,
+          "type": "relocation_ability_resolved",
+          "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
+          "pieceId": "summoned:4:phasing_scarab"
+        },
+        {
+          "revision": 123,
+          "type": "scarab_detonation_source_removed",
+          "definitionId": "unit:phasing_scarab/explosive-charge-assault-phase@1",
+          "pieceId": "summoned:4:phasing_scarab"
+        },
+        {
+          "revision": 141,
+          "type": "summoned_unit_deployed",
+          "definitionId": "unit:reaver/scarab-movement-phase@1",
+          "pieceId": "summoned:5:scarab"
+        },
+        {
+          "revision": 144,
+          "type": "reaction_ability_resolved",
+          "definitionId": "card:hive/brutal-instinct-any@1",
+          "pieceId": "player2-tactical-4"
+        },
+        {
+          "revision": 153,
+          "type": "relocation_ability_resolved",
+          "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
+          "pieceId": "summoned:5:scarab"
+        },
+        {
+          "revision": 161,
+          "type": "scarab_detonation_source_removed",
+          "definitionId": "unit:scarab/proximity-detonation-assault-phase@1",
+          "pieceId": "summoned:5:scarab"
+        }
+      ],
+      "firebatActions": [],
+      "firebatSettlements": {
+        "completed": []
+      },
+      "fireWallActions": [],
+      "siegeModeTransforms": [],
+      "siegeSettlements": {
+        "completed": []
+      },
+      "budgetBySide": {
+        "player1": {
+          "mineralSpent": 2000,
+          "mineralUnspent": 0,
+          "vespeneSpent": 180
+        },
+        "player2": {
+          "mineralSpent": 2000,
+          "mineralUnspent": 0,
+          "vespeneSpent": 190
+        }
+      },
+      "fullMatchAdmission": false,
+      "finalRound": 5,
+      "winnerSideKey": "player1",
+      "terminalReason": "mission_scheduled_round_limit",
+      "recoveredBothSeats": true,
+      "newSignedActions": 0
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "wave3PlayerRoomsTouched": false,
+  "modelCalls": 0
+}

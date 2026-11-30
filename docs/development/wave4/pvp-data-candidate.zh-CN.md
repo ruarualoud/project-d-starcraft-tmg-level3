@@ -141,6 +141,8 @@ v27 的 2000 分 Web 原房双方都花满预算。桌面席导出与重导后�
 
 v27 原房第三轮从第 77 签续打时，Reaver 的 Siege Triangulation 触发位移模型归属校验。位移查询与执行现在从签名几何计划读取实际移动单位。第 78 签由桌面席确认，移动单位为 Solarite Scarab，行动来源仍记录为 Reaver。该签的前态哈希与第 77 签一致。[v27 原房第 78 签](evidence/pvp-reaver-child-displacement-v27-original-web.public.json)
 
+同一 v27 满额 2000 分原房第五轮第 171 签以 1–0 结束。Solarite Scarab、Phasing Scarab 和基础 Scarab 分别在第 89、123、161 签结算攻击并移除本体，覆盖 Proximity Detonation 与 Explosive Charge。基础 Scarab 的伤亡数为 0，仍按结算移除一次。桌面及 390 px 两席在独立服务冷恢复，攻击账、比分和终态逐字段一致，新增签名 0。[v27 原房终局](evidence/pvp-engineering-web-token-leading-coherency-full-budget-match-standard.public.json) · [独立双席冷重放](evidence/pvp-engineering-web-token-leading-coherency-full-budget-terminal-replay-standard.public.json)
+
 同一 v27 原房再完成六签开局。桌面部署 Reaver，390 px 手机部署 Corpser 并实付 2 BM 召唤三名 Roachling。开局第一签对回建房哈希，第六签对回终态。双方各自重放、恢复并读到同一棋面。[v27 满额原房开局](evidence/pvp-engineering-web-token-leading-coherency-full-budget-standard.public.json)
 
 另一间满额 2000 分 Web 工程棋位由桌面席在第 3 签付 1 PE 设置 Shade，第 20 签摆放四名 Adept 模型；390 px 手机席在第 5 签付 1 BM 设置 Burrow，第 23 签摆放 Ravager。四次均由各自席位填入原生表单、预览并确认。两席清理后重进，独立原生引擎冷重放 25 个签名动作与终态一致。[v27 两席表单原签](evidence/token-round-end-web.public.json)
