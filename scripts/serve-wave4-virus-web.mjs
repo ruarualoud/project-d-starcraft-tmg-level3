@@ -107,6 +107,10 @@ const specs=specsPath?await read(path.resolve(specsPath))
   ?sourceResult.results.filter(row=>row.kind==='storm'&&row.unitKey==='infested_trooper'&&row.use).map(proof=>({
     id:proof.id,flow:'detonation-storm-photon',definitionId:'unit:infested_trooper/detonation-any-phase@1',
     minimumContinuationDepth:1,phoneSide:'player2',
+  })) :delayedSource&&process.argv.includes('--trooper-bile')
+  ?sourceResult.results.filter(row=>row.kind==='bile'&&row.unitKey==='infested_trooper'&&row.use).map(proof=>({
+    id:proof.id,flow:'detonation-delayed',definitionId:'unit:infested_trooper/detonation-any-phase@1',
+    minimumContinuationDepth:1,phoneSide:'player2',requireOriginalSourceDeath:true,
   })) :firebatMeleeSource
   ?[{id:'firebat-flamer-melee',flow:'firebat-flamer-melee',initial:true,phoneSide:'player1'}]
   :firebatFlamerSource

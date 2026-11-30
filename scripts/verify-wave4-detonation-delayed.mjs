@@ -14,15 +14,18 @@ import {selectWave4SourceArmourFixtureIdentity} from './support/wave4-fixture-ma
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),bileInputs=await loadWave4StukovUnitInputsV2(root),resume=process.argv.find(a=>a.startsWith('--resume='))?.slice(9),
  directory=resume?path.resolve(root,resume):await fs.mkdtemp(path.join(root,'build/wave4-web/stukov-units/detonation-delayed-')),results=[],controls=[];
 assert.ok(directory.startsWith(path.join(root,'build/wave4-web/stukov-units/detonation-delayed-')));
+const trooperBile=process.argv.includes('--trooper-bile');
+const bileDefenderKey=trooperBile?'infested_trooper':'infested_marine';
+console.log(JSON.stringify({directoryRef:path.relative(root,directory),bileDefenderKey}));
 function parameters(s,d){const schema=d.parameterSchema||d.sourceDomain.parameterSchema;
  if(schema.required.includes('casualtyModelIds')){const p=s.pendingOfficialAutomaticHits,contract=p.casualtyDomain.selectionContract,casualtyModelIds=[];
   while(casualtyModelIds.length<contract.casualtyCount){const g=inspectOfficialMultiModelCasualtySelectionV1({targetPieceId:p.targetPieceId,selectionContract:contract,casualtyModelIds,complete:false});assert.ok(g.valid&&g.legalNextModelIds.length);casualtyModelIds.push(g.legalNextModelIds[0]);}return{casualtyModelIds};}
  if(d.actionType==='move'){const p=s.pieces.find(p=>p.id==='actor'),m=p.models[0];return{leadingModelId:m.id,path:[{xMilliInches:Math.round(m.xInches*1000),yMilliInches:Math.round(m.yInches*1000)+100,elevation:'ground',supportTerrainIds:[]}],placements:[]};}
  return timingParameters(d);
 }
-for(const kind of ['bile','drone']){
+for(const kind of trooperBile?['bile']:['bile','drone']){
  const inputs=kind==='drone'?await loadWave4StukovUnitInputsV3(root):bileInputs;
- const old=createWave4DetonationDelayedScene(inputs,{kind,beforeCasualtyPolicyVersion:'1.5.0'});
+ const old=createWave4DetonationDelayedScene(inputs,{kind,bileDefenderKey,beforeCasualtyPolicyVersion:'1.5.0'});
  assert.throws(()=>createOfficialCharacteristicStatusComponentRuntimeV2({context:inputs.context,spatialState:old.state,definitionIds:old.characteristicRuntimeDefinitionIds,
   sourceDefinitionIds:old.sourceDefinitionIds,...old.runtimeOptions}),/BEFORE_CASUALTY_EXTERNAL_HITS_OWNER_NOT_ADMITTED/);
  for(const use of [true,false])for(let attempt=0;attempt<16;attempt++){
@@ -30,7 +33,7 @@ for(const kind of ['bile','drone']){
   const saved=await fs.readFile(path.join(caseDirectory,'result.public.json'),'utf8').then(JSON.parse).catch(e=>{if(e.code==='ENOENT')return null;throw e;});
   if(saved){if(saved.coverageSatisfied){results.push(saved);break;}controls.push(saved);continue;}
   const armoryControl=kind==='drone'&&use&&attempt===5,fixedIdentity=kind==='drone'&&use&&attempt>=12,
-   scene=createWave4DetonationDelayedScene(inputs,{kind,protectDroneSource:armoryControl,...(fixedIdentity?{targetInstanceId:'zz-defender'}:{})}),
+   scene=createWave4DetonationDelayedScene(inputs,{kind,bileDefenderKey,protectDroneSource:armoryControl,...(fixedIdentity?{targetInstanceId:'zz-defender'}:{})}),
    bound=await bindWave4TurretRoom({inputs,...scene,directory:caseDirectory});let native=bound.open(),expected,identitySelection;const trace=[],frames=new Map();
   async function drive(native,credentials,{stopAtSourceRoll=false,traceTarget=trace,framesTarget=frames}={}){
    for(let step=0;step<85;step++){
@@ -94,7 +97,7 @@ for(const kind of ['bile','drone']){
    sourceKilledByDetonation=events.some(e=>e.type==='automatic_hits_damage'&&e.targetId===sourceId&&DETONATION_SOURCE(e.sourceDefinitionId)&&e.casualtyModelIds.length),
    coverageSatisfied=frames.size>0&&(!use||sourceKilledByDetonation);
   if(coverageSatisfied){native=bound.open();try{await native.restoreDependencies(roomId,bound.authority);const b=await native.store.loadReplayBundle(roomId),journal=b.privateJournal.filter(r=>r.payload.type==='accepted_transition').map(r=>r.payload.payload.receipt),replay=native.engine.replay({initialEnvelope:b.initialEnvelope,journal});assert.equal(replay.ok,true);assert.deepEqual(replay.envelope,expected.envelope);}finally{native.close();}}
-  const result={id,kind,use,attempt,armoryControl,...(identitySelection?{identitySelection}:{}),roomId,directoryRef:path.relative(root,caseDirectory),signedActions:expected.stateRevision,stateHash:expected.envelope.stateHash,coverageSatisfied,
+  const result={id,kind,use,attempt,armoryControl,...(trooperBile?{unitKey:bileDefenderKey}:{}),...(identitySelection?{identitySelection}:{}),roomId,directoryRef:path.relative(root,caseDirectory),signedActions:expected.stateRevision,stateHash:expected.envelope.stateHash,coverageSatisfied,
    trace,frames:[...frames.values()].map(f=>({hostKind:f.hostKind,rows:f.rows,activationContext:f.activationContext})),sourceId,sourceKilledByDetonation,
    actualMovementProducer:true,fullNativeRound:true,scope:'actual R1 start, Movement producer, Assault-end effect, scoring and cleanup through R2 Movement',
    originalDiceAndCasualtyOrderPreserved:true,supplyExactlyOnce:true,idempotencyVerified:true,coldReplay:coverageSatisfied};
@@ -102,5 +105,6 @@ for(const kind of ['bile','drone']){
  }
 }
 function DETONATION_SOURCE(id){return ['unit:infested_marine/detonation-any-phase@1','unit:infested_trooper/detonation-any-phase@1'].includes(id);}
-await atomicWrite(path.join(root,'docs/development/wave4/evidence/detonation-delayed.public.json'),JSON.stringify({schema:'starcraft_tmg_wave4_detonation_delayed_v1',status:'passed_scoped',
- runRef:path.relative(root,directory),results,controls,newGameAtomsImplemented:0,implementedCumulativeAtoms:6,sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false},null,2));
+const report=trooperBile?'detonation-bile-trooper.public.json':'detonation-delayed.public.json';
+await atomicWrite(path.join(root,'docs/development/wave4/evidence',report),JSON.stringify({schema:'starcraft_tmg_wave4_detonation_delayed_v1',status:'passed_scoped',
+ runRef:path.relative(root,directory),results,controls,newGameAtomsImplemented:0,...(trooperBile?{}:{implementedCumulativeAtoms:6}),sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false},null,2));
