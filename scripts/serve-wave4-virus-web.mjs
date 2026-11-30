@@ -115,6 +115,11 @@ const specs=specsPath?await read(path.resolve(specsPath))
   ?sourceResult.results.filter(row=>row.unitKey==='infested_trooper'&&row.use).map(proof=>({
     id:proof.id,flow:'detonation-outside',definitionId:'unit:infested_trooper/detonation-any-phase@1',
     minimumSourceRevision:proof.windows.find(row=>row.kind==='before_casualty_batch').revision,phoneSide:'player2',
+  })) :sourceResult.schema==='starcraft_tmg_wave4_bio_kill_switch_v1'&&process.argv.includes('--trooper-bio-kill-switch')
+  ?sourceResult.results.filter(row=>row.targetKey==='infested_trooper'&&row.use).map(proof=>({
+    id:proof.id,flow:'bio-kill-switch',definitionId:'unit:infested_trooper/detonation-any-phase@1',
+    minimumSourceRevision:proof.trace.find(row=>row.definitionId==='unit:infested_trooper/detonation-any-phase@1').revision-1,
+    phoneSide:'player2',
   })) :firebatMeleeSource
   ?[{id:'firebat-flamer-melee',flow:'firebat-flamer-melee',initial:true,phoneSide:'player1'}]
   :firebatFlamerSource

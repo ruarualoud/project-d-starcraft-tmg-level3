@@ -13,7 +13,10 @@ const infected=p=>p.statuses.some(s=>String(typeof s==='string'?s:s.statusName).
 const reductionOnly=process.argv.includes('--reduction-only');
 const farHiddenOnly=process.argv.includes('--far-hidden-only');
 const beforeCasualtyV3=process.argv.includes('--before-casualty-v3');
-for(const spec of beforeCasualtyV3?[{id:'v3-counter-detonation',use:true,beforeCasualtyPolicyVersion:'1.2.0'}]:farHiddenOnly?[{id:'far-hidden-target',farHidden:true}]:reductionOnly?[{id:'transfusion-prevents-damage',transfusion:true}]:[{id:'empty',empty:true},{id:'decline',use:false},{id:'counter-detonation',use:true}]){
+const trooper=process.argv.includes('--trooper');
+assert.ok(!trooper||beforeCasualtyV3);
+for(const spec of beforeCasualtyV3?[{id:'v3-counter-detonation',use:true,beforeCasualtyPolicyVersion:'1.2.0',
+  ...(trooper?{targetKey:'infested_trooper'}:{})}]:farHiddenOnly?[{id:'far-hidden-target',farHidden:true}]:reductionOnly?[{id:'transfusion-prevents-damage',transfusion:true}]:[{id:'empty',empty:true},{id:'decline',use:false},{id:'counter-detonation',use:true}]){
  const scene=createWave4BioKillSwitchScene(inputs,spec),caseDirectory=path.join(directory,spec.id);
  const bound=await bindWave4TurretRoom({inputs,...scene,directory:caseDirectory});
  let native=bound.open(),expected;const roomId='wave4-bio-kill-switch-'+spec.id,trace=[];
@@ -45,6 +48,7 @@ for(const spec of beforeCasualtyV3?[{id:'v3-counter-detonation',use:true,beforeC
   assert.equal(s.pieces.find(p=>p.id==='clean').damageMarker,0);assert.equal(s.pieces.find(p=>p.id==='reserve').isOnField,false);
   const events=s.log.flatMap(l=>l.events||[]);assert.equal(events.filter(e=>e.type==='infestation_damage_declared').length,1);
   assert.equal(events.filter(e=>e.type==='ability_direct_damage').length,spec.empty?0:1);
+  if(trooper)assert.ok(trace.some(row=>row.definitionId==='unit:infested_trooper/detonation-any-phase@1'));
   assert.ok(events.some(e=>e.type==='ability_resource_paid'&&e.resourceType==='BM'&&e.resourceCost===0));
   assert.equal(Boolean(s.pendingOfficialAutomaticHits||s.pendingOfficialInfestationDamageCleanup||s.officialBeforeCasualtyContinuations?.length),false);
  }finally{native.close();}
@@ -57,6 +61,6 @@ for(const spec of beforeCasualtyV3?[{id:'v3-counter-detonation',use:true,beforeC
  results.push(result);await atomicWrite(path.join(caseDirectory,'result.public.json'),JSON.stringify(result,null,2));
  console.log(JSON.stringify({id:spec.id,status:'passed_scoped',signedActions:result.signedActions,casterDestroyed:result.casterDestroyed}));
 }
-await atomicWrite(path.join(root,'docs/development/wave4/evidence/'+(beforeCasualtyV3?'bio-kill-switch-before-casualty-v3':farHiddenOnly?'bio-kill-switch-far-hidden':reductionOnly?'bio-kill-switch-reduction':'bio-kill-switch')+'.public.json'),JSON.stringify({
+await atomicWrite(path.join(root,'docs/development/wave4/evidence/'+(trooper?'detonation-bio-kill-switch-trooper':beforeCasualtyV3?'bio-kill-switch-before-casualty-v3':farHiddenOnly?'bio-kill-switch-far-hidden':reductionOnly?'bio-kill-switch-reduction':'bio-kill-switch')+'.public.json'),JSON.stringify({
  schema:'starcraft_tmg_wave4_bio_kill_switch_v1',status:'passed_scoped',runRef:path.relative(root,directory),results,
- newGameAtomsImplemented:0,implementedCumulativeAtoms:6,fullMatchAdmission:false,sourceHeldDefinitions:39,modelCalls:0,trainingTruth:false},null,2));
+ newGameAtomsImplemented:0,...(trooper?{}:{implementedCumulativeAtoms:6}),fullMatchAdmission:false,sourceHeldDefinitions:39,modelCalls:0,trainingTruth:false},null,2));

@@ -155,6 +155,8 @@ Goliath 依次实射 Autocannon 和 Underbelly Machine Gun。后一武器的伤�
 
 Raven 实签发射 Seeker Missile。延迟伤害在激活外开启 Trooper 的 Detonation，由先手标记席获得优先权，无激活 ID。使用与放弃共两个原生整轮、50 签。使用分支通过 390 px 防守席的 Web 双席四签及独立冷重放，Seeker 保留原伤亡顺序并收尾一次。[原生整轮](evidence/detonation-seeker-trooper.public.json) · [Web 双席](evidence/detonation-seeker-trooper-web.public.json) · [独立冷重放](evidence/detonation-seeker-trooper-web-cold.public.json)
 
+Stukov 的 Bio Kill Switch 直接伤害触发 Trooper Detonation。原生六签与 Web 双席三签均实测 Stukov 阵亡后，原伤害及 Infestation 清理各完成一次。独立冷重放确认相同终态。[原生](evidence/detonation-bio-kill-switch-trooper.public.json) · [Web 双席](evidence/detonation-bio-kill-switch-trooper-web.public.json) · [独立冷重放](evidence/detonation-bio-kill-switch-trooper-web-cold.public.json)
+
 Slayer 通过 Warp Prism Phase 摆放两个模型，绕开旋转 90° 的两枚官方 40 × 100 mm Hydralisk 底座，并向 Ravager 施加 Bloodshard Blink 标记。原生签名通过冷重放，390 px 席用同一落点经 Web 确认，双席恢复一致。本案验证圆底座队形受直角矩形底座限制的情形。[原生](evidence/slayer-placement-rectangular-blockers.public.json) · [Web 双席](evidence/slayer-placement-rectangular-blockers-web.public.json)
 
 v27 的 2000 分 Web 原房双方都花满预算。桌面席导出与重导后，房主服务默认值切回 v19，390 px 受邀席仍由准备房的冻结 v27 Builder 提交。独立服务恢复双席时保留同一候选、同一棋面及 Ravager 的 Squadron 来源定义。[v27 满额建房与双席恢复](evidence/pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json)

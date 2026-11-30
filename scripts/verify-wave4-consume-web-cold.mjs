@@ -14,15 +14,16 @@ const trooperStorm=process.argv.includes('--trooper-storm');
 const trooperBile=process.argv.includes('--trooper-bile');
 const trooperConsume=process.argv.includes('--trooper-consume');
 const trooperSeeker=process.argv.includes('--trooper-seeker');
-assert.ok([lastDisengage,trooperTarget,trooperDeclaration,trooperStorm,trooperBile,trooperConsume,trooperSeeker].filter(Boolean).length<=1);
+const trooperBioKillSwitch=process.argv.includes('--trooper-bio-kill-switch');
+assert.ok([lastDisengage,trooperTarget,trooperDeclaration,trooperStorm,trooperBile,trooperConsume,trooperSeeker,trooperBioKillSwitch].filter(Boolean).length<=1);
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),
-  inputs=await (trooperDeclaration||trooperSeeker?loadWave4StukovUnitInputs:trooperTarget||trooperBile?loadWave4StukovUnitInputsV2:loadWave4StukovUnitInputsV3)(root),
+  inputs=await (trooperDeclaration||trooperSeeker||trooperBioKillSwitch?loadWave4StukovUnitInputs:trooperTarget||trooperBile?loadWave4StukovUnitInputsV2:loadWave4StukovUnitInputsV3)(root),
   read=async ref=>JSON.parse(await fs.readFile(path.join(root,ref),'utf8')),
   directory=await fs.mkdtemp(path.join(root,'build/wave4-web/stukov-units/consume-web-cold-')),results=[];
 const scopedProof=lastDisengage?'detonation-disengage-last-web':trooperTarget?'detonation-target-trooper-web'
   :trooperDeclaration?'detonation-declaration-trooper-web':trooperStorm?'detonation-storm-trooper-web'
   :trooperBile?'detonation-bile-trooper-web':trooperConsume?'consume-trooper-web'
-  :trooperSeeker?'detonation-seeker-trooper-web':null;
+  :trooperSeeker?'detonation-seeker-trooper-web':trooperBioKillSwitch?'detonation-bio-kill-switch-trooper-web':null;
 for(const name of scopedProof?[scopedProof]:['consume-web','detonation-disengage-web']){
   const proof=await read('docs/development/wave4/evidence/'+name+'.public.json');assert.equal(proof.status,'passed_scoped');
   for(const row of proof.results){
@@ -38,7 +39,13 @@ for(const name of scopedProof?[scopedProof]:['consume-web','detonation-disengage
         replay=native.engine.replay({initialEnvelope:b.initialEnvelope,journal});
       assert.equal(replay.ok,true);assert.deepEqual(replay.envelope,head.envelope);assert.equal(head.stateRevision,row.signedActions);
       if(scopedProof)assert.equal(head.envelope.stateHash,row.trace.at(-1).stateHash);
+      if(trooperBioKillSwitch){
+        const state=head.envelope.state;
+        assert.equal(state.pieces.find(piece=>piece.id==='stukov').isDestroyed,true);
+        assert.equal(state.officialInfestationDamageCleanupHistory.length,1);
+      }
       results.push({id:name+'-'+row.kind,roomId,inputRef:ref,sourceOpenedReadOnly:true,humanWrapperVersion:descriptor.runtimeVersion,
+        ...(trooperBioKillSwitch?{originalCasterDestroyed:true,originalDamageCleanupVerified:true}:{}),
         descriptorUnchanged:true,coldReplay:true,originalSignedActions:journal.length,newActions:0,stateHash:head.envelope.stateHash});
       console.log(JSON.stringify(results.at(-1)));
     }finally{native.close();}

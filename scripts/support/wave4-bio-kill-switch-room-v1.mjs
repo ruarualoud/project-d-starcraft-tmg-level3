@@ -26,7 +26,8 @@ export function createWave4BioKillSwitchScene(inputs,{empty=false,woundedCaster=
    player2:{sideKey:'player2',scaleId:'Standard',mineralBudget:2000,
     factionRecordKey:targetKey==='goliath'?'tactical_cards:terran_armed_forces':'tactical_cards:stukov_s_forces',
     tacticalCardRecordKeys:[targetKey==='goliath'?'tactical_cards:armory':'tactical_cards:healing_pathogen',...(transfusion||targetKey==='queen'?['tactical_cards:hatchery']:[])],
-    units:lunge?[unit('infected','roach'),unit('lunge','hydralisk')]:['queen','stukov'].includes(targetKey)?[unit('infected',targetKey)]:targetKey==='goliath'?[unit('infected','goliath'),...(restoration?[unit('restorer','medic')]:[])]:[marine('infected'),marine('reserve'),unit('clean','infested_trooper'),
+    units:lunge?[unit('infected','roach'),unit('lunge','hydralisk')]:['queen','stukov'].includes(targetKey)?[unit('infected',targetKey)]:targetKey==='goliath'?[unit('infected','goliath'),...(restoration?[unit('restorer','medic')]:[])]:[
+     targetKey==='infested_trooper'?unit('infected',targetKey):marine('infected'),marine('reserve'),unit('clean','infested_trooper'),
      ...(transfusion?[unit('queen','queen')]:[])]}}});
  const keys=['round','phase','stage','activeSideKey','firstPlayerSideKey','phaseFirstActorByRound','firstPassSideByPhase',
   'engagementScale','armyBuildingEngagementScale','board','officialModelGapTransitPolicy',
