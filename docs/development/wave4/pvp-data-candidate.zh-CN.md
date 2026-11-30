@@ -163,6 +163,8 @@ Marine 的 Detonation 补验 Sabotage Drone 与 Photon Overcharge。两个使用
 
 Slayer 通过 Warp Prism Phase 摆放两个模型，绕开旋转 90° 的两枚官方 40 × 100 mm Hydralisk 底座，并向 Ravager 施加 Bloodshard Blink 标记。原生签名通过冷重放，390 px 席用同一落点经 Web 确认，双席恢复一致。本案验证圆底座队形受直角矩形底座限制的情形。[原生](evidence/slayer-placement-rectangular-blockers.public.json) · [Web 双席](evidence/slayer-placement-rectangular-blockers-web.public.json)
 
+同一 Warp Prism Phase 队形也通过底座转至 135° 的场景。原生与 390 px 席分别提交双模型落点，终态哈希一致。方向证明合入两枚同向矩形，实际落点仍逐模型校验。不同朝向与地形同时限制队形的情形继续核对。[斜向矩形原生](evidence/slayer-placement-diagonal-blockers.public.json) · [Web 双席](evidence/slayer-placement-diagonal-blockers-web.public.json)
+
 v27 的 2000 分 Web 原房双方都花满预算。桌面席导出与重导后，房主服务默认值切回 v19，390 px 受邀席仍由准备房的冻结 v27 Builder 提交。独立服务恢复双席时保留同一候选、同一棋面及 Ravager 的 Squadron 来源定义。[v27 满额建房与双席恢复](evidence/pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json)
 
 v27 原房第三轮从第 77 签续打时，Reaver 的 Siege Triangulation 触发位移模型归属校验。位移查询与执行现在从签名几何计划读取实际移动单位。第 78 签由桌面席确认，移动单位为 Solarite Scarab，行动来源仍记录为 Reaver。该签的前态哈希与第 77 签一致。[v27 原房第 78 签](evidence/pvp-reaver-child-displacement-v27-original-web.public.json)

@@ -21,6 +21,12 @@ import { atomicWrite } from './lib/development-context.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const rectangularBlockers=process.argv.includes('--rectangular-blockers');
+const diagonalBlockers=process.argv.includes('--diagonal-blockers');
+assert.ok(!diagonalBlockers||rectangularBlockers);
+function rotateFixturePoint(xInches,yInches){
+  const x=xInches-11,y=yInches-12,scale=Math.SQRT1_2;
+  return {xInches:11+(x-y)*scale,yInches:12+(x+y)*scale};
+}
 const inputs=rectangularBlockers
   ?await compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true})
   :await loadWave4ReaverInputs(root,{includeScarabGeometry:true,includeTalDarimVariantGeometry:true});
@@ -46,7 +52,7 @@ const policy=rectangularBlockers?OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY:comp
   :formationTerrain?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
   :terrainDirections?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
   :certified?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
-const cases=rectangularBlockers ? [{definitionId:phase,caseName:'warp-prism-rectangular-blockers'}] : elevated
+const cases=rectangularBlockers ? [{definitionId:phase,caseName:diagonalBlockers?'warp-prism-diagonal-blockers':'warp-prism-rectangular-blockers'}] : elevated
   ?[{definitionId:blink,caseName:'blink-elevated'}]
   :[{definitionId:blink,caseName:'blink'},{definitionId:phase,caseName:'warp-prism'}];
 if(certified&&!elevated&&!rectangularBlockers)cases.push({definitionId:blink,caseName:'blink-constrained',constrained:true});
@@ -81,6 +87,10 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
       xInches:piece.id==='slayer'?(elevated?8:11):piece.id==='target'?(rectangularBlockers?20:16.7):piece.id==='blocker'?16.4:14.2,
       yInches:piece.id==='north'?15.5:piece.id==='south'?8.5:piece.id==='blocker'?10.9+index*2.2:12+index*3.27,
       ...(piece.id==='blocker'?{baseRotationDegrees:90}:{})});
+    if(diagonalBlockers)for(const model of piece.models){
+      Object.assign(model,rotateFixturePoint(model.xInches,model.yInches));
+      if(piece.id==='blocker')model.baseRotationDegrees=135;
+    }
   }
   if(terrainFormation){
     const wall=createOfficialTerrainPieceV1({id:'formation-wall',terrainKind:'impassable',size:4,
@@ -119,7 +129,10 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
       ...(elevated?{elevation:'high',supportTerrainIds:['formation-platform']}:{})});
     const fixed={leadingModelId:leader.id,bloodshardTargetUnitId:'target',
       ...(raw.parameterSchema.paymentCardInstanceIds?{paymentCardInstanceIds:raw.parameterSchema.paymentCardInstanceIds.enum[0]}:{})};
-    const leadPoint=point(leader.id,elevated||rectangularBlockers?11700:12200,12000);
+    const diagonalLead=rotateFixturePoint(11.714,12);
+    const leadPoint=diagonalBlockers
+      ?point(leader.id,Math.round(diagonalLead.xInches*1000),Math.round(diagonalLead.yInches*1000))
+      :point(leader.id,elevated||rectangularBlockers?11700:12200,12000);
     const accepts=(parameters)=>runtime.instantiate(head.envelope.state,domain,parameters);
     const candidates=[];
     let roundOnlyLowerBound, distanceToTarget;
@@ -150,7 +163,7 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
       }).minimumSeparationMilliInches;
       formationLowerBoundMilliInches=certificate.lowerBoundMilliInches;
       candidates.push(point(follower.id,11098,14950));
-      const offsets=rectangularBlockers?[-2,-1,0,1,2]:[-1,0,1];
+      const offsets=diagonalBlockers?[-3,-2,-1,0,1,2,3]:rectangularBlockers?[-2,-1,0,1,2]:[-1,0,1];
       for(const candidate of certificate.closestPoints){
         for(const dx of offsets)for(const dy of offsets){
           candidates.push(point(follower.id,candidate.xMilliInches+dx,candidate.yMilliInches+dy));
@@ -169,7 +182,7 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
     }
     assert.ok(witness,'SLAYER_PLACE_FORMATION_WITNESS_REQUIRED:'+caseName+':'+lastRejected);
     if(rectangularBlockers)assert.ok(distanceToTarget(witness.placements[1])>roundOnlyLowerBound+1);
-    assert.throws(()=>accepts({...witness,placements:[{...leadPoint,yMilliInches:12300},witness.placements[1]]}),/DIRECTLY_TOWARDS_REQUIRED/u);
+    assert.throws(()=>accepts({...witness,placements:[{...leadPoint,yMilliInches:leadPoint.yMilliInches+300},witness.placements[1]]}),/DIRECTLY_TOWARDS_REQUIRED/u);
     if(!elevated)assert.throws(()=>accepts({...witness,placements:[leadPoint,{...witness.placements[1],xMilliInches:witness.placements[1].xMilliInches-250}]}),
       /CLOSEST_FORMATION_REQUIRED/u);
     if(elevated)assert.throws(()=>accepts({...witness,placements:[{...leadPoint,elevation:'ground'},witness.placements[1]]}),
@@ -202,12 +215,13 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
       directoryRef:path.relative(root,dir),readOnlyColdReplay:true,
       ...(elevated?{elevationTransition:['ground','high'],supportTerrainIds:['formation-platform']}:{}),
       ...(constrained||terrainFormation||rectangularBlockers?{formationLowerBoundMilliInches}:{}),
-      ...(rectangularBlockers?{rectangularBlockerRecordKey:'army_units:hydralisk',rectangularBlockerModels:2}:{})});
+      ...(rectangularBlockers?{rectangularBlockerRecordKey:'army_units:hydralisk',rectangularBlockerModels:2,
+        ...(diagonalBlockers?{rectangularBlockerRotationDegrees:135}:{})}:{})});
     console.log(JSON.stringify(rows.at(-1)));
   }finally{cold.close();}
 }
 const version=rectangularBlockers?'v7':compoundTerrain?'v6':formationTerrain?'v5':terrainDirections?'v4':certified?'v3':'v2';
 await atomicWrite(only?path.join(directory,'result.public.json')
-  :path.join(root,'docs/development/wave4/evidence/slayer-placement-'+(rectangularBlockers?'rectangular-blockers':elevated?'elevated':version)+'.public.json'),JSON.stringify({
+  :path.join(root,'docs/development/wave4/evidence/slayer-placement-'+(diagonalBlockers?'diagonal-blockers':rectangularBlockers?'rectangular-blockers':elevated?'elevated':version)+'.public.json'),JSON.stringify({
   schema:'starcraft_tmg_wave4_slayer_placement_'+version,status:'passed_scoped',results:rows,fullMatchAdmission:false,modelCalls:0,
 },null,2)+'\n');

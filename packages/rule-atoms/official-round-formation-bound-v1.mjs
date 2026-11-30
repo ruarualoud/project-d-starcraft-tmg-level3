@@ -47,12 +47,10 @@ function edgeIntersections(edge, circles, otherEdges) {
 // This continuous region is a relaxation of the native formation. Closest
 // points are an interior target, a boundary extremum, or an intersection.
 // Coherency links and final placement still go through the native validator.
-export function measureOfficialRoundFormationBoundV1({
+function measureInFormationAxes({
   leader, follower, targets, blockers, coherencyRangeMilliInches, terrainRectangles = [],
-  includeRectangularBlockers = false,
+  includeRectangularBlockers = false, rectangularInset = 0,
 }) {
-  if (leader.shape !== 'round' || follower.shape !== 'round'
-    || targets.some(target => target.shape !== 'round')) return null;
   const radius = follower.radiusMilliInches;
   const within = { ...point(leader), radius: coherencyRangeMilliInches
     + leader.radiusMilliInches - radius + tolerance };
@@ -70,8 +68,8 @@ export function measureOfficialRoundFormationBoundV1({
       const xs = footprint.vertices.map(vertex => vertex.xMilliInches);
       const ys = footprint.vertices.map(vertex => vertex.yMilliInches);
       const clearance = minimumGapMilliInches > 0 ? minimumGapMilliInches - 0.5 : -tolerance;
-      forbiddenRectangles.push({ bounds: { minX: Math.min(...xs), maxX: Math.max(...xs),
-        minY: Math.min(...ys), maxY: Math.max(...ys) }, expansion: radius + clearance });
+      forbiddenRectangles.push({ bounds: { minX: Math.min(...xs) + rectangularInset, maxX: Math.max(...xs) - rectangularInset,
+        minY: Math.min(...ys) + rectangularInset, maxY: Math.max(...ys) - rectangularInset }, expansion: radius + clearance });
     }
   }
   for (const { bounds: { minX, maxX, minY, maxY }, expansion } of forbiddenRectangles) {
@@ -122,6 +120,65 @@ export function measureOfficialRoundFormationBoundV1({
     }
   }
   if (!Number.isFinite(minimum)) return null;
-  return { lowerBoundMilliInches: Math.round(Math.max(0, minimum - epsilon)),
-    closestPoints: positions.map(({ x, y }) => ({ xMilliInches: Math.round(x), yMilliInches: Math.round(y) })) };
+  return { minimum, positions };
+}
+
+const rectangleAxis = rotation => ((rotation % 90) + 90) % 90;
+
+function rotatePosition({ xMilliInches, yMilliInches }, cosine, sine) {
+  return {
+    xMilliInches: xMilliInches * cosine - yMilliInches * sine,
+    yMilliInches: xMilliInches * sine + yMilliInches * cosine,
+  };
+}
+
+export function measureOfficialRoundFormationBoundV1(input) {
+  const { leader, follower, targets, blockers, coherencyRangeMilliInches, includeRectangularBlockers } = input;
+  if (leader.shape !== 'round' || follower.shape !== 'round'
+    || targets.some(target => target.shape !== 'round')) return null;
+  let best = measureInFormationAxes(input);
+  if (!best) return null;
+  if (includeRectangularBlockers) {
+    const axes = new Map();
+    for (const blocker of blockers) {
+      const { footprint, minimumGapMilliInches = 0 } = blocker;
+      if (footprint.shape !== 'rectangle') continue;
+      const axis = rectangleAxis(footprint.rotationDegrees);
+      const reach = coherencyRangeMilliInches + leader.radiusMilliInches + tolerance + minimumGapMilliInches
+        + Math.hypot(footprint.widthMilliInches, footprint.depthMilliInches) / 2 + epsilon;
+      if (!axis || distance(point(leader), point(footprint)) > reach) continue;
+      if (!axes.has(axis)) axes.set(axis, []);
+      axes.get(axis).push(blocker);
+    }
+    const roundBlockers = blockers.filter(({ footprint }) => footprint.shape === 'round');
+    for (const [axis, rectangles] of axes) {
+      const radians = axis * Math.PI / 180;
+      const cosine = Math.cos(radians), sine = Math.sin(radians);
+      const intoAxes = position => rotatePosition(position, cosine, -sine);
+      const footprintInAxes = footprint => ({
+        ...footprint, center: intoAxes(footprint.center), rotationDegrees: 0,
+        vertices: footprint.vertices.map(intoAxes),
+      });
+      // Each orientation keeps the round blockers and its aligned rectangles.
+      // Dropping the remaining geometry preserves a lower bound on separation.
+      const bound = measureInFormationAxes({
+        ...input, leader: footprintInAxes(leader), follower: footprintInAxes(follower),
+        targets: targets.map(footprintInAxes),
+        blockers: [...roundBlockers, ...rectangles]
+          .map(row => ({ ...row, footprint: footprintInAxes(row.footprint) })),
+        terrainRectangles: [],
+        // Stored vertices are rounded to six decimal places. Keep the
+        // orthogonal rectangle within those vertices after rotation.
+        rectangularInset: 2 * epsilon,
+      });
+      if (bound && bound.minimum > best.minimum) best = {
+        minimum: bound.minimum,
+        positions: bound.positions.map(({ x, y }) => point({
+          center: rotatePosition({ xMilliInches: x, yMilliInches: y }, cosine, sine),
+        })),
+      };
+    }
+  }
+  return { lowerBoundMilliInches: Math.round(Math.max(0, best.minimum - epsilon)),
+    closestPoints: best.positions.map(({ x, y }) => ({ xMilliInches: Math.round(x), yMilliInches: Math.round(y) })) };
 }
