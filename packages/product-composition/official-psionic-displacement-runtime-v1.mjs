@@ -3,6 +3,7 @@ import { hashStarcraftTmgContract as hash } from '../authoritative-engine/refere
 import { createOfficialModelBaseFootprintV1, evaluateOfficialPhysicalFootprintRelationV1 }
   from '../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
 import { createOfficialDisplacementTokenFootprintV1, getOfficialDisplacementMovementGeometryV1,
+  getOfficialDisplacementMovingPieceIdV1,
   validateOfficialDisplacementChoicesV1 as canonicalChoices }
   from '../rule-atoms/official-token-displacement-geometry-v1.mjs';
 import { createOfficialPsionicDisplacementQueryPolicyV1, createOfficialBattlefieldDisplacementQueryPolicyV1 }
@@ -74,7 +75,8 @@ export function createOfficialPsionicDisplacementRuntimeV1({ context, source, pr
       if (choices.length) throw Error('PSIONIC_DISPLACEMENT_MOVEMENT_REQUIRED');
       return null;
     }
-    const actor = current.pieces.find(piece => piece.id === originalAction.pieceId);
+    const moverId = getOfficialDisplacementMovingPieceIdV1(originalAction);
+    const actor = current.pieces.find(piece => piece.id === moverId);
     const lead = actor.models.find(model => model.id === geometry.leadingModelId);
     const placed = geometry.finalModelPositions.find(row => row.modelId === geometry.leadingModelId);
     const footprint = createOfficialModelBaseFootprintV1({ piece: actor, model: lead, position: placed,

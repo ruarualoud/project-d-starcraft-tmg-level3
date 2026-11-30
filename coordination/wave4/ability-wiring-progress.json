@@ -7851,6 +7851,7 @@
     "coldRooms": 7,
     "coldActions": 131,
     "fullNativeRounds": 3,
+    "v27OriginalDisplacementEvidenceRef": "docs/development/wave4/evidence/pvp-reaver-child-displacement-v27-original-web.public.json",
     "nativeEvidenceRef": "docs/development/wave4/evidence/reaver-siege-triangulation.public.json",
     "webEvidenceRef": "docs/development/wave4/evidence/reaver-siege-triangulation-web.public.json",
     "coldEvidenceRef": "docs/development/wave4/evidence/reaver-siege-triangulation-cold.public.json",

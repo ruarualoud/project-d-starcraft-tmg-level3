@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { createOfficialTokenDisplacementSceneV1, solveOfficialTokenDisplacementGeometryV1,
-  resolveOfficialTokenDisplacementCoordinateV1, validateOfficialDisplacementChoicesV1 }
+  resolveOfficialTokenDisplacementCoordinateV1, validateOfficialDisplacementChoicesV1, getOfficialDisplacementMovingPieceIdV1 }
   from '../rule-atoms/official-token-displacement-geometry-v1.mjs';
 import { createOfficialBattlefieldTokenV1 } from '../rule-atoms/official-battlefield-token-marker-rules-kernel-v1.mjs';
 
@@ -73,14 +73,15 @@ export function createOfficialPsionicDisplacementQueryV1({ context, source, prod
     }
     const preceding = validateOfficialDisplacementChoicesV1(request.precedingDisplacements === undefined ? [] : request.precedingDisplacements);
     if (preceding.some(row => row.tokenId === request.tokenId)) throw Error('PSIONIC_DISPLACEMENT_QUERY_TOKEN_ALREADY_SELECTED');
+    const moverId = getOfficialDisplacementMovingPieceIdV1(prepared.action);
     const postMovement = preceding.length ? prepareChoices(current, { postMovementState: prepared.state,
-      pieceId: request.pieceId, movementGeometry: prepared.geometry, choices: preceding }).state : prepared.state;
+      pieceId: moverId, movementGeometry: prepared.geometry, choices: preceding }).state : prepared.state;
     const inspected = inspectPrepared(current, { postMovementState: postMovement,
-      pieceId: request.pieceId, movementGeometry: prepared.geometry, tokenId: request.tokenId, coordinate: request.coordinate });
+      pieceId: moverId, movementGeometry: prepared.geometry, tokenId: request.tokenId, coordinate: request.coordinate });
     return seal({ schema: battlefield ? 'starcraft_tmg_battlefield_displacement_query_result_v1'
       : 'starcraft_tmg_psionic_displacement_query_result_v1', policyHash: policy.policyHash,
       stateHash: hash(current), ...sourceEvidence(effect), tokenId: request.tokenId,
-      moverPieceId: request.pieceId, controllerSideKey: prepared.sideKey, leadingModelId: prepared.geometry.leadingModelId,
+      moverPieceId: moverId, controllerSideKey: prepared.sideKey, leadingModelId: prepared.geometry.leadingModelId,
       movementCoreActionHash: hash(prepared.action), movementCorePrepared: true,
       scope: 'token_coordinate_geometry_after_declared_full_movement_formation', solution: inspected.solution,
       ...(inspected.coordinateVerdict ? { coordinateVerdict: inspected.coordinateVerdict } : {}), executionConsumerReady,

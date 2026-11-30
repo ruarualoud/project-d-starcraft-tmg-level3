@@ -12,7 +12,8 @@ const seal = (body, field) => ({ ...body, [field]: hash(body) });
 const active = piece => piece.isOnField === true && piece.isDestroyed !== true;
 const live = model => model.isDestroyed !== true && model.isOnField !== false;
 
-export { getOfficialDisplacementMovementGeometryV1 } from './official-displacement-movement-geometry-v1.mjs';
+export { getOfficialDisplacementMovementGeometryV1, getOfficialDisplacementMovingPieceIdV1 }
+  from './official-displacement-movement-geometry-v1.mjs';
 
 export function validateOfficialDisplacementChoicesV1(value) {
   if (!Array.isArray(value) || value.some(row => !row || Object.keys(row).sort().join(',') !== 'coordinate,tokenId'

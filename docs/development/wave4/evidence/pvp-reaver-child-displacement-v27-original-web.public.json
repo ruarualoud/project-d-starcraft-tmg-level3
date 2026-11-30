@@ -1,0 +1,27 @@
+{
+  "schema": "starcraft_tmg_wave4_web_reaver_displacement_original_room_v1",
+  "status": "passed_scoped",
+  "abilityScope": "scoped_native_abilities_v27",
+  "roomId": "product-wave4-pvp-ac417c0a-ad52-4365-90bc-308099182275",
+  "directoryRef": "build/wave4-web/token-leading-v27-release-fSTTjH",
+  "definitionId": "unit:reaver/siege-triangulation-assault-phase@1",
+  "sourcePieceId": "player1-unit-1",
+  "moverPieceId": "summoned:3:solarite_scarab",
+  "confirmedBy": "player1",
+  "preRevision": 77,
+  "postRevision": 78,
+  "preStateHash": "ab9c99087d23ccdb52df2619cdec29cdebdc3ad64f054137ff3ee2069ae76e9e",
+  "postStateHash": "32042e90882d73598ff8e55570664f3c23a56536785388699be6325d752b1c59",
+  "nativePlacement": {
+    "modelId": "summoned:3:solarite_scarab-model-1",
+    "xMilliInches": 19718,
+    "yMilliInches": 26736,
+    "rotationDegrees": 0,
+    "elevation": "ground",
+    "supportTerrainIds": []
+  },
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "newGameAtoms": 0,
+  "modelCalls": 0
+}
