@@ -6333,8 +6333,11 @@
       "khassarAlternateInfantryEvidenceRef": "docs/development/wave4/evidence/detonation-khassar-alternate-infantry.public.json",
       "webKhassarSuccessorVerified": true,
       "declaredAttackNativeVerified": false,
-      "targetReactionNativeVerified": false,
+      "targetReactionNativeVerified": true,
       "webDeclaredTargetSuccessorVerified": false,
+      "webTargetReactionSuccessorVerified": true,
+      "trooperTargetEvidenceRef": "docs/development/wave4/evidence/detonation-target-trooper.public.json",
+      "trooperTargetWebEvidenceRef": "docs/development/wave4/evidence/detonation-target-trooper-web.public.json",
       "bileNativeVerified": false,
       "droneNativeVerified": true,
       "webDelayedSuccessorVerified": true,
@@ -6606,6 +6609,15 @@
     "nativeFullRounds": 2,
     "webRooms": 3,
     "webSignedActions": 13,
+    "trooperTarget": {
+      "nativeFullRounds": 2,
+      "nativeSignedActions": 55,
+      "webSignedActions": 6,
+      "coldReplayVerified": true,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/detonation-target-trooper.public.json",
+      "webEvidenceRef": "docs/development/wave4/evidence/detonation-target-trooper-web.public.json",
+      "coldEvidenceRef": "docs/development/wave4/evidence/detonation-target-trooper-web-cold.public.json"
+    },
     "evidenceRefs": [
       "docs/development/wave4/evidence/detonation-declaration.public.json",
       "docs/development/wave4/evidence/detonation-target.public.json",

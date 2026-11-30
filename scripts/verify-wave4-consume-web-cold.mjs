@@ -3,13 +3,18 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {loadWave4StukovUnitInputsV3} from './compile-wave4-stukov-units-v3.mjs';
+import {loadWave4StukovUnitInputsV2} from './compile-wave4-stukov-units-v2.mjs';
 import {bindWave4TurretRoom} from './support/wave4-turret-room-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),inputs=await loadWave4StukovUnitInputsV3(root),
+const lastDisengage=process.argv.includes('--disengage-last');
+const trooperTarget=process.argv.includes('--trooper-target');
+assert.ok(!lastDisengage||!trooperTarget);
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),
+  inputs=await (trooperTarget?loadWave4StukovUnitInputsV2:loadWave4StukovUnitInputsV3)(root),
   read=async ref=>JSON.parse(await fs.readFile(path.join(root,ref),'utf8')),
   directory=await fs.mkdtemp(path.join(root,'build/wave4-web/stukov-units/consume-web-cold-')),results=[];
-const lastDisengage=process.argv.includes('--disengage-last');
-for(const name of lastDisengage?['detonation-disengage-last-web']:['consume-web','detonation-disengage-web']){
+const scopedProof=lastDisengage?'detonation-disengage-last-web':trooperTarget?'detonation-target-trooper-web':null;
+for(const name of scopedProof?[scopedProof]:['consume-web','detonation-disengage-web']){
   const proof=await read('docs/development/wave4/evidence/'+name+'.public.json');assert.equal(proof.status,'passed_scoped');
   for(const row of proof.results){
     const ref=proof.runRef+'/rooms/'+row.kind,authority=await read(ref+'/authority.json'),scope=await read(ref+'/scope.json'),
@@ -23,13 +28,13 @@ for(const name of lastDisengage?['detonation-disengage-last-web']:['consume-web'
         journal=b.privateJournal.filter(r=>r.payload.type==='accepted_transition').map(r=>r.payload.payload.receipt),
         replay=native.engine.replay({initialEnvelope:b.initialEnvelope,journal});
       assert.equal(replay.ok,true);assert.deepEqual(replay.envelope,head.envelope);assert.equal(head.stateRevision,row.signedActions);
-      if(lastDisengage)assert.equal(head.envelope.stateHash,row.trace.at(-1).stateHash);
+      if(scopedProof)assert.equal(head.envelope.stateHash,row.trace.at(-1).stateHash);
       results.push({id:name+'-'+row.kind,roomId,inputRef:ref,sourceOpenedReadOnly:true,humanWrapperVersion:descriptor.runtimeVersion,
         descriptorUnchanged:true,coldReplay:true,originalSignedActions:journal.length,newActions:0,stateHash:head.envelope.stateHash});
       console.log(JSON.stringify(results.at(-1)));
     }finally{native.close();}
   }
 }
-const report=lastDisengage?'detonation-disengage-last-web-cold.public.json':'consume-web-cold.public.json';
+const report=(scopedProof??'consume-web')+'-cold.public.json';
 await atomicWrite(path.join(root,'docs/development/wave4/evidence',report),JSON.stringify({schema:'starcraft_tmg_wave4_consume_web_cold_v1',
   status:'passed_read_only',results,modelCalls:0,trainingTruth:false},null,2));

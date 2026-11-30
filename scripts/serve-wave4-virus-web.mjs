@@ -93,6 +93,10 @@ const specs=specsPath?await read(path.resolve(specsPath))
     flow:'detonation-disengage-initiation',initial:true,
     minimumSourceRevision:proof.trace.find(row=>row.actionType==='disengage').revision-1,
     ...(proof.unitKey==='infested_marine'?{phoneSide:'player1'}:{}),
+  })) :sourceResult.schema==='starcraft_tmg_wave4_detonation_target_v1'&&process.argv.includes('--trooper-target')
+  ?sourceResult.results.filter(row=>row.unitKey==='infested_trooper'&&!row.useDark).map(proof=>({
+    id:proof.id,flow:'detonation-target',definitionId:'unit:infested_trooper/detonation-any-phase@1',
+    minimumContinuationDepth:1,phoneSide:'player2',
   })) :firebatMeleeSource
   ?[{id:'firebat-flamer-melee',flow:'firebat-flamer-melee',initial:true,phoneSide:'player1'}]
   :firebatFlamerSource

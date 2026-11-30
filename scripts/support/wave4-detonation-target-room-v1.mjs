@@ -3,8 +3,8 @@ import {createOfficialReleaseRosterStateV2} from '../../packages/product-composi
 import {declareWave3EngineeringCoherencyV1} from './wave3-room-boundary-fixture-v1.mjs';
 import {DETONATION_IDS} from './wave4-detonation-room-v1.mjs';
 import {bindWave4TokenBoard} from './wave4-token-board-v1.mjs';
-export function createWave4DetonationTargetScene(inputs,{beforeCasualtyPolicyVersion='1.5.0'}={}){
- const template=createWave4StukovUnitScene(inputs,{phase:'movement',preactivateMarine:false}),characteristics=['unit:infested_marine/live-for-the-swarm-any-phase@1'],
+export function createWave4DetonationTargetScene(inputs,{beforeCasualtyPolicyVersion='1.5.0',unitKey='infested_marine'}={}){
+ const template=createWave4StukovUnitScene(inputs,{phase:'movement',preactivateMarine:false}),characteristics=['unit:'+unitKey+'/live-for-the-swarm-any-phase@1'],
   dark='unit:defiler/dark-swarm-assault-phase@1',gestate='unit:defiler/gestate-dark-swarm-movement-phase@1',weapon='unit:goliath/autocannon-assault-phase@1',
   sourceDefinitionIds=[...DETONATION_IDS,...characteristics,dark,gestate,weapon];
  const unit=(id,key)=>({unitInstanceId:id,recordKey:'army_units:'+key,compositionKind:'small',upgrades:[]});
@@ -15,7 +15,7 @@ export function createWave4DetonationTargetScene(inputs,{beforeCasualtyPolicyVer
   candidatesBySide:{player1:{sideKey:'player1',scaleId:'Standard',mineralBudget:2000,factionRecordKey:'tactical_cards:terran_armed_forces',
     tacticalCardRecordKeys:['tactical_cards:armory'],units:[unit('attacker','goliath')]},
    player2:{sideKey:'player2',scaleId:'Standard',mineralBudget:2000,factionRecordKey:'tactical_cards:stukov_s_forces',
-    tacticalCardRecordKeys:['tactical_cards:healing_pathogen','tactical_cards:hatchery'],units:[unit('defender','infested_marine'),unit('defiler','defiler')]}}});
+    tacticalCardRecordKeys:['tactical_cards:healing_pathogen','tactical_cards:hatchery'],units:[unit('defender',unitKey),unit('defiler','defiler')]}}});
  const keys=['round','phase','stage','firstPlayerSideKey','firstPassSideByPhase','scores','gameOver','terminal','engagementScale','armyBuildingEngagementScale',
   'board','officialModelGapTransitPolicy','officialMissionRuntimeDescriptor','officialMissionSupplyProfile','supplyLossLedger',
   'officialMissionRuntimeState','officialMissionDeploymentDraftDataBundle','officialMissionEffectCatalogue'];

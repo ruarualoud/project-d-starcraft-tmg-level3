@@ -11,6 +11,8 @@ import {atomicWrite} from './lib/development-context.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),inputs=await loadWave4StukovUnitInputsV2(root),resume=process.argv.find(a=>a.startsWith('--resume='))?.slice(9);
 const directory=resume?path.resolve(root,resume):await fs.mkdtemp(path.join(root,'build/wave4-web/stukov-units/detonation-target-'));
 assert.ok(directory.startsWith(path.join(root,'build/wave4-web/stukov-units/detonation-target-')));
+const trooper=process.argv.includes('--trooper');
+const unitKey=trooper?'infested_trooper':'infested_marine';
 const results=[],controls=[];
 function parameters(s,d){const schema=d.parameterSchema||d.sourceDomain.parameterSchema;
  if(d.actionType==='ranged_attack'&&schema.required.includes('targetUnitId'))return{targetUnitId:'defender'};
@@ -25,7 +27,7 @@ for(const spec of [{id:'dark-swarm-use-blocks',useDark:true},{id:'dark-swarm-dec
  const caseDirectory=path.join(directory,spec.id+'-'+attempt),roomId='wave4-detonation-target-'+spec.id+'-'+attempt;
  const saved=await fs.readFile(path.join(caseDirectory,'result.public.json'),'utf8').then(JSON.parse).catch(e=>{if(e.code==='ENOENT')return null;throw e;});
  if(saved){if(saved.coverageSatisfied){results.push(saved);break;}controls.push(saved);continue;}
- const scene=createWave4DetonationTargetScene(inputs),bound=await bindWave4TurretRoom({inputs,...scene,directory:caseDirectory});
+ const scene=createWave4DetonationTargetScene(inputs,{unitKey}),bound=await bindWave4TurretRoom({inputs,...scene,directory:caseDirectory});
  let native=bound.open(),expected;const trace=[],frames=new Map();
  try{const credentials=await native.create(roomId,bound.authority);
   if(resume){const b=await native.store.loadReplayBundle(roomId),journal=b.privateJournal.filter(r=>r.payload.type==='accepted_transition').map(r=>r.payload.payload.receipt),definition=a=>a&&(a.definitionId||definition(a.sourceAction));
@@ -66,7 +68,7 @@ for(const spec of [{id:'dark-swarm-use-blocks',useDark:true},{id:'dark-swarm-dec
   assert.equal(s.round,2);assert.equal(s.phase,'movement');assert.equal(shots.length,1);assert.equal(s.gestateDarkSwarmUseHistory.length,1);
   assert.equal(s.officialMissionRuntimeState.scoringHistory.length,1);assert.equal(events.filter(e=>e.type==='attack_target_reaction_consumed').length,1);
   assert.equal(s.officialReactionHistory.filter(h=>h.definitionId==='unit:defiler/dark-swarm-assault-phase@1').length,spec.useDark?1:0);
-  assert.equal(trace.some(t=>t.definitionId?.includes('/detonation-')),spec.useDark?false:frames.size>0);
+  assert.equal(trace.some(t=>t.definitionId==='unit:'+unitKey+'/detonation-any-phase@1'),spec.useDark?false:frames.size>0);
   assert.ok(!s.pendingOfficialAttackTargetReaction&&!s.officialBeforeCasualtyContinuations?.length&&!s.pendingOfficialAutomaticHits&&!s.pieces.some(p=>p.officialBeforeCasualtyReservations?.length));
   assert.ok(!s.board.tokens.some(t=>t.tokenKind==='dark_swarm'&&!t.isRemoved));
   for(const f of frames.values())for(const row of f.rows){const e=shots.filter(e=>e.attackResolutionHash===row.attackResolutionHash);assert.equal(e.length,1);assert.deepEqual(e[0].casualtyModelIds,row.casualty.casualtyModelIds);}
@@ -76,10 +78,11 @@ for(const spec of [{id:'dark-swarm-use-blocks',useDark:true},{id:'dark-swarm-dec
  }finally{native.close();}
  native=bound.open();try{await native.restoreDependencies(roomId,bound.authority);const b=await native.store.loadReplayBundle(roomId),journal=b.privateJournal.filter(r=>r.payload.type==='accepted_transition').map(r=>r.payload.payload.receipt),replay=native.engine.replay({initialEnvelope:b.initialEnvelope,journal});assert.equal(replay.ok,true);assert.deepEqual(replay.envelope,expected.envelope);}finally{native.close();}
  const s=expected.envelope.state,coverageSatisfied=spec.useDark?true:frames.size>0&&s.pieces.find(p=>p.id==='attacker').isDestroyed;
- const result={...spec,attempt,roomId,directoryRef:path.relative(root,caseDirectory),signedActions:expected.stateRevision,stateHash:expected.envelope.stateHash,coverageSatisfied,trace,
+ const result={...spec,...(trooper?{unitKey}:{}),attempt,roomId,directoryRef:path.relative(root,caseDirectory),signedActions:expected.stateRevision,stateHash:expected.envelope.stateHash,coverageSatisfied,trace,
   frames:[...frames.values()].map(f=>({hostKind:f.hostKind,rows:f.rows,activationContext:f.activationContext})),attackerDestroyed:s.pieces.find(p=>p.id==='attacker').isDestroyed,
   tokenBoard:scene.scenario.tokenBoard,actualMovementTokenPlacement:true,sourceTargetConsumedExactlyOnce:true,fullRound:true,completedRounds:1,originalDiceAndCasualtyOrderPreserved:true,supplyExactlyOnce:true,coldReplay:true,idempotencyVerified:true};
  await atomicWrite(path.join(caseDirectory,'result.public.json'),JSON.stringify(result,null,2));if(!coverageSatisfied){controls.push(result);assert.ok(attempt<7,'TARGET_COVERAGE_NOT_REACHED');continue;}results.push(result);break;
 }
-await atomicWrite(path.join(root,'docs/development/wave4/evidence/detonation-target.public.json'),JSON.stringify({schema:'starcraft_tmg_wave4_detonation_target_v1',status:'passed_scoped',runRef:path.relative(root,directory),results,controls,
- policyVersion:'1.5.0',rootRuntimeVersion:'3.236.0',newGameAtomsImplemented:0,implementedCumulativeAtoms:6,sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false},null,2));
+const report=trooper?'detonation-target-trooper.public.json':'detonation-target.public.json';
+await atomicWrite(path.join(root,'docs/development/wave4/evidence',report),JSON.stringify({schema:'starcraft_tmg_wave4_detonation_target_v1',status:'passed_scoped',runRef:path.relative(root,directory),results,controls,
+ policyVersion:'1.5.0',rootRuntimeVersion:'3.236.0',newGameAtomsImplemented:0,...(trooper?{}:{implementedCumulativeAtoms:6}),sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false},null,2));
