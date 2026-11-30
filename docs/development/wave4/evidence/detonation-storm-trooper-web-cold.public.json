@@ -1,0 +1,20 @@
+{
+  "schema": "starcraft_tmg_wave4_consume_web_cold_v1",
+  "status": "passed_read_only",
+  "results": [
+    {
+      "id": "detonation-storm-trooper-web-storm-use",
+      "roomId": "product-wave4-web-storm-use",
+      "inputRef": "build/wave4-web/stukov-units/detonation-storm-trooper-web-6vcHy5/rooms/storm-use",
+      "sourceOpenedReadOnly": true,
+      "humanWrapperVersion": "1.0.0",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "originalSignedActions": 5,
+      "newActions": 0,
+      "stateHash": "35676b725858231b63581f1d5f04ffb4be898d18573be6332033dfe246bd426a"
+    }
+  ],
+  "modelCalls": 0,
+  "trainingTruth": false
+}

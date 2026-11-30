@@ -10,13 +10,14 @@ import {atomicWrite} from './lib/development-context.mjs';
 const lastDisengage=process.argv.includes('--disengage-last');
 const trooperTarget=process.argv.includes('--trooper-target');
 const trooperDeclaration=process.argv.includes('--trooper-declaration');
-assert.ok([lastDisengage,trooperTarget,trooperDeclaration].filter(Boolean).length<=1);
+const trooperStorm=process.argv.includes('--trooper-storm');
+assert.ok([lastDisengage,trooperTarget,trooperDeclaration,trooperStorm].filter(Boolean).length<=1);
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),
   inputs=await (trooperDeclaration?loadWave4StukovUnitInputs:trooperTarget?loadWave4StukovUnitInputsV2:loadWave4StukovUnitInputsV3)(root),
   read=async ref=>JSON.parse(await fs.readFile(path.join(root,ref),'utf8')),
   directory=await fs.mkdtemp(path.join(root,'build/wave4-web/stukov-units/consume-web-cold-')),results=[];
 const scopedProof=lastDisengage?'detonation-disengage-last-web':trooperTarget?'detonation-target-trooper-web'
-  :trooperDeclaration?'detonation-declaration-trooper-web':null;
+  :trooperDeclaration?'detonation-declaration-trooper-web':trooperStorm?'detonation-storm-trooper-web':null;
 for(const name of scopedProof?[scopedProof]:['consume-web','detonation-disengage-web']){
   const proof=await read('docs/development/wave4/evidence/'+name+'.public.json');assert.equal(proof.status,'passed_scoped');
   for(const row of proof.results){

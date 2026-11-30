@@ -6,9 +6,10 @@ import {bindWave4TokenBoard} from './wave4-token-board-v1.mjs';
 import {DETONATION_IDS} from './wave4-detonation-room-v1.mjs';
 export const STORM_ID='unit:high_templar/psionic-storm-movement-phase@1',PHOTON_ID='card:overcharged_nexus/photon-overcharge-any@1',
  AMBUSH_ID='unit:infested_trooper/burrow-ambush-movement-phase@1';
-export function createWave4DetonationStormPhotonScene(inputs,{kind='storm',beforeCasualtyPolicyVersion='1.7.0'}={}){
+export function createWave4DetonationStormPhotonScene(inputs,{kind='storm',beforeCasualtyPolicyVersion='1.7.0',
+ stormDefenderKey='infested_marine'}={}){
  const storm=kind==='storm',template=createWave4StukovUnitScene(inputs,{phase:'movement',preactivateMarine:false}),
-  live='unit:infested_'+(storm?'marine':'trooper')+'/live-for-the-swarm-any-phase@1',
+  live='unit:'+(storm?stormDefenderKey:'infested_trooper')+'/live-for-the-swarm-any-phase@1',
   minds='unit:high_templar/our-minds-as-one-any-phase@1',
   characteristics=[live,...(storm?[minds]:[])],
   sourceDefinitionIds=[...DETONATION_IDS,...characteristics,...(storm?[STORM_ID,'unit:twilight_templar__high_templar_/psionic-gale-movement-phase@1']:[PHOTON_ID,AMBUSH_ID])],
@@ -24,7 +25,7 @@ export function createWave4DetonationStormPhotonScene(inputs,{kind='storm',befor
    player2:{sideKey:'player2',scaleId:'Standard',mineralBudget:2000,
     factionRecordKey:storm?'tactical_cards:stukov_s_forces':'tactical_cards:daelaam',
     tacticalCardRecordKeys:storm?['tactical_cards:healing_pathogen']:['tactical_cards:overcharged_nexus'],
-    units:[unit('defender',storm?'infested_marine':'zealot')]}}}),
+    units:[unit('defender',storm?stormDefenderKey:'zealot')]}}}),
   keys=['round','firstPassSideByPhase','scores','gameOver','terminal','engagementScale','armyBuildingEngagementScale',
    'board','officialModelGapTransitPolicy','officialMissionRuntimeDescriptor','officialMissionSupplyProfile','supplyLossLedger',
    'officialMissionRuntimeState','officialMissionDeploymentDraftDataBundle','officialMissionEffectCatalogue'],
@@ -50,7 +51,7 @@ export function createWave4DetonationStormPhotonScene(inputs,{kind='storm',befor
     includePsionicStormAssaultOrder:true,includePsionicStormMovementPass:true,includePsionicStormEquivalentNameOverlap:true,
     includePsionicStormNamedOverlapChoices:true,includePsionicStormAssaultSameName:true,includePsionicStormCast:true,
     includePsionicStormTokenCleanup:true}:{})},
-  stormCoordinate:{xMilliInches:19400,yMilliInches:13200},
+  stormCoordinate:{xMilliInches:19400,yMilliInches:stormDefenderKey==='infested_trooper'?12000:13200},
   scenario:{kind:'wave4_detonation_'+kind,tokenBoard,declaredEngineeringPositions:true,
    conditionalInitialDamageAndDepletedShields:storm,initialActorInReserves:!storm,
    estimatedInfantryGeometry:true,fullMatchAdmission:false}};
