@@ -15,5 +15,18 @@
   "spatialPlanHash": "9a291493478505640bbfb1482a2dd833845c8e6f7cdfaa3cb978ab2601dc2912",
   "sourceHeldDefinitions": 39,
   "fullMatchAdmission": false,
-  "modelCalls": 0
+  "modelCalls": 0,
+  "fireWallSettlement": {
+    "tokenId": "fire-wall:2:player1-unit-1",
+    "pieceId": "player1-unit-1",
+    "triggerRevision": 86,
+    "damageAndReplanRevision": 90,
+    "hits": 5,
+    "damage": 4,
+    "casualties": 2,
+    "supplyLost": 1,
+    "settledRevision": 91,
+    "survivingModels": 2,
+    "settledStateHash": "654a063d55e381aa5c00550720c2a31ef7340e4730b6a447827d88b560bfd30f"
+  }
 }
