@@ -12,7 +12,7 @@ import {createWave4PvpScopedTableV1,WAVE4_VERIFIED_ABILITY_SCOPE,WAVE4_DIRECTED_
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
   WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,
   WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,
-  WAVE4_CREEP_ABILITY_SCOPE,WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE,WAVE4_PHASE_PASS_ABILITY_SCOPE,WAVE4_PHASE_PRISM_ABILITY_SCOPE,
+  WAVE4_CREEP_ABILITY_SCOPE,WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE,WAVE4_PHASE_PASS_ABILITY_SCOPE,WAVE4_PHASE_PRISM_ABILITY_SCOPE,WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE,
   hasWave4CreepScope,hasWave4RosterAbilityScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {loadWave3HumanMatchSetupsV1,wave3HumanMapConfiguration} from '../packages/product-composition/wave3-human-match-v1.mjs';
@@ -27,7 +27,8 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const engineeringRoot=path.join(root,'build/wave4-web')+path.sep;
 const directory=path.resolve(process.argv[2]),webRoot=path.resolve(process.argv[3]);
 assert.ok(directory.startsWith(engineeringRoot)&&webRoot.startsWith(engineeringRoot));
-const newRoomAbilityScope=process.argv.includes('--phase-prism-abilities')?WAVE4_PHASE_PRISM_ABILITY_SCOPE
+const newRoomAbilityScope=process.argv.includes('--token-round-end-abilities')?WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE
+  :process.argv.includes('--phase-prism-abilities')?WAVE4_PHASE_PRISM_ABILITY_SCOPE
   :process.argv.includes('--explicit-phase-pass-abilities')?WAVE4_PHASE_PASS_ABILITY_SCOPE
   :process.argv.includes('--slayer-elevated-abilities')?WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE
   :process.argv.includes('--roachling-abilities')?WAVE4_ROACHLING_ABILITY_SCOPE
@@ -51,11 +52,15 @@ const newRoomAbilityScope=process.argv.includes('--phase-prism-abilities')?WAVE4
   :process.argv.includes('--certified-abilities')?WAVE4_CERTIFIED_ABILITY_SCOPE
   :process.argv.includes('--directed-abilities')?WAVE4_DIRECTED_ABILITY_SCOPE
   :process.argv.includes('--verified-abilities')?WAVE4_VERIFIED_ABILITY_SCOPE:undefined;
-const [legacyInputs,creepInputs,wave3]=await Promise.all([compileWave4PvpDataCandidate(root),
-  compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true}),loadWave3HumanMatchSetupsV1(root)]);
-assert.equal(legacyInputs.dataset.datasetHash,creepInputs.dataset.datasetHash);
-assert.deepEqual(legacyInputs.artifacts.armyBuilder.catalogueSelection,creepInputs.artifacts.armyBuilder.catalogueSelection);
-const inputsForScope=scope=>hasWave4CreepScope(scope)?creepInputs:legacyInputs;
+const [legacyInputs,creepInputs,tokenInputs,wave3]=await Promise.all([compileWave4PvpDataCandidate(root),
+  compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true}),
+  compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true,includeReviewedBurrow:true}),loadWave3HumanMatchSetupsV1(root)]);
+const releases=[legacyInputs,creepInputs,tokenInputs];
+for(const input of releases){
+  assert.equal(legacyInputs.dataset.datasetHash,input.dataset.datasetHash);
+  assert.deepEqual(legacyInputs.artifacts.armyBuilder.catalogueSelection,input.artifacts.armyBuilder.catalogueSelection);
+}
+const inputsForScope=scope=>scope===WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE?tokenInputs:hasWave4CreepScope(scope)?creepInputs:legacyInputs;
 const inputs=inputsForScope(newRoomAbilityScope);
 const {context,dataset,snapshot}=inputs;
 const armyBuilder=context.resources.armyBuilder;
@@ -175,7 +180,7 @@ const server=await createRosterWorkspaceServerV1({root,webRoot,dataDirectory:dir
     const {pathname,method}=request;
     if(pathname==='/starcraft-tmg-level3/media/v1/release-units'&&method==='GET'){
       const releaseId=request.query.get('releaseId'),datasetHash=request.query.get('datasetHash');
-      if(![legacyInputs,creepInputs].some(candidate=>candidate.context.manifest.releaseId===releaseId
+      if(!releases.some(candidate=>candidate.context.manifest.releaseId===releaseId
         &&candidate.dataset.datasetHash===datasetHash)){
         return json({ok:false,reason:'WAVE4_MEDIA_RELEASE_MISMATCH'},404);
       }

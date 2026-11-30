@@ -119,7 +119,8 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
   includeTemplateBatchOrder = false, templateBatchOrderPolicy, unitLifecycleDefinitionIds,
   includeShieldedLifecycle = false, relocationDefinitionIds, includeCorrosiveBile = false, includeCorrosiveBileDamage = false,
   includeCorrosiveBileOutsideActivationReactions = includeCorrosiveBileDamage, corrosiveBileUpgradeDefinitionIds,
-  includeActionPerformedStatusLifecycle = false, includePsionicTransfer = false, includePsionicTransferRoundEnd = false,
+  includeActionPerformedStatusLifecycle = false, includePsionicTransfer = false, includeAdeptTransfer = false,
+  includePsionicTransferRoundEnd = false, includeSharedTokenRoundEnd = false,
   includePsionicDisplacementQueries = false, includePsionicDisplacement = false,
   includePsionicCloseRanksDisplacement = false, includePsionicDisplacementMovementQueries = false,
   includePsionicCloseRanksReactions = false,
@@ -552,13 +553,17 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
     state.officialActionStatusLifecyclePolicy = structuredClone(anakh
       ? OFFICIAL_ACTION_STATUS_LIFECYCLE_POLICY_V3 : OFFICIAL_ACTION_STATUS_LIFECYCLE_POLICY_V2);
   }
-  const tokenLeading = includePsionicTransfer || includeDeepTunnel;
-  if (includeDeepTunnel && (!includePsionicTransferRoundEnd || !includePsionicDisplacement
+  const tokenLeading = includePsionicTransfer || includeAdeptTransfer || includeDeepTunnel;
+  if (includeSharedTokenRoundEnd && (!includePsionicTransferRoundEnd || !tokenLeading)) {
+    throw Error('RELEASE_ROSTER_SHARED_TOKEN_ROUND_END_PRODUCER_REQUIRED');
+  }
+  if (includeDeepTunnel && (!includePsionicTransferRoundEnd
+    || !(includePsionicDisplacement || includeBattlefieldDisplacement || includeNativeCreepDisplacement)
     || !includePsionicSourceDestructionCleanup)) throw Error('RELEASE_ROSTER_DEEP_TUNNEL_CONSUMERS_REQUIRED');
   if (tokenLeading) {
-    state.officialPsionicTransferSourceBundle = (includeDeepTunnel
+    state.officialPsionicTransferSourceBundle = (includeDeepTunnel || includeAdeptTransfer
       ? createOfficialTokenLeadingTransferSourceV2 : createOfficialPsionicTransferSourceV1)({
-      includePsionicTransfer,
+      includePsionicTransfer, includeAdept: includeAdeptTransfer, includeDeepTunnel,
       catalogue: abilityCatalogue() });
     state.officialBattlefieldAssetComponentProfile = getOfficialReleaseBattlefieldAssetComponentProfileV2(context);
   }
@@ -570,7 +575,8 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
     if (!tokenLeading) throw Error('RELEASE_ROSTER_PSIONIC_TRANSFER_PRODUCER_REQUIRED');
     state.officialPsionicTransferRoundEndPolicy = createOfficialPsionicTransferRoundEndPolicyV1({
       context, source: state.officialPsionicTransferSourceBundle, includePostPlaceReactions: includePsionicTransferRoundEndReactions,
-      includeOutsideActivationReactions: includePsionicTransferOutsideActivationReactions });
+      includeOutsideActivationReactions: includePsionicTransferOutsideActivationReactions,
+      sharedRoundEnd: includeSharedTokenRoundEnd });
   }
   if (includePsionicTransferRoundEndReactions && !includePsionicTransferRoundEnd) {
     throw Error('RELEASE_ROSTER_PSIONIC_ROUND_END_REQUIRED');

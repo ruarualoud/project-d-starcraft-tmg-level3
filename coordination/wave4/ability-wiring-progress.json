@@ -449,6 +449,25 @@
       "coldWebEvidenceRef": "docs/development/wave4/evidence/phase-prism-fire-wall-cold.public.json",
       "fullMatchAdmission": false
     },
+    "tokenLeadingRoundEnd": {
+      "abilityScope": "scoped_native_abilities_v26",
+      "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v3",
+      "verifiedStandardRosterDefinitionIds": [
+        "unit:adept/psionic-transfer-movement-phase@1",
+        "unit:ravager/deep-tunnel-movement-phase@1"
+      ],
+      "consumers": [
+        "official-psionic-transfer-runtime-v1",
+        "official-psionic-transfer-round-end-v1",
+        "official-current-product-match-runtime-v1"
+      ],
+      "shadeMillimetres": 40,
+      "ravagerBurrowMillimetres": 32,
+      "newGameAtoms": 0,
+      "geometryEvidenceRef": "docs/development/wave4/evidence/pvp-data-candidate-token-round-end.public.json",
+      "fullBudgetStandardReleaseSelectionEvidenceRef": "docs/development/wave4/evidence/pvp-token-round-end-full-budget-standard-release-selection-web.public.json",
+      "fullMatchAdmission": false
+    },
     "latestEngineeringMediaEvidence": {
       "abilityScope": "scoped_native_abilities_v23",
       "builderMediaBindings": 21,

@@ -520,6 +520,17 @@ export function createOfficialEngineeringScopedRoundRuntimeV1({ context, state, 
     }
     Object.assign(coverage,{contractVersion:'1.4.0',unitRoundEndSourceBundleHash:unitRoundEnd.bundleHash});
   }
+  const tokenRoundEnd = state.officialPsionicTransferRoundEndPolicy;
+  if (tokenRoundEnd?.sharedRoundEnd === true) {
+    const source = state.officialPsionicTransferSourceBundle;
+    if (!source?.definitions.length || source.bundleHash !== tokenRoundEnd.sourceBundleHash
+      || tokenRoundEnd.policyHash !== nativeActions.tokenRoundEnd?.descriptor.policyHash
+      || typeof nativeActions.tokenRoundEnd.scheduledEffects !== 'function'
+      || source.definitions.some(row => !definitionIds.includes(row.definitionId))) {
+      fail('ENGINEERING_ROUND_TOKEN_LEADING_CONSUMER_REQUIRED');
+    }
+    Object.assign(coverage, { contractVersion: '1.5.0', tokenRoundEndPolicyHash: tokenRoundEnd.policyHash });
+  }
   const scale = state.engagementScale === 'Skirmish'
     ? skirmishRuntimeScale(state, getOfficialEngagementScaleV1(state.officialFactionArmyEligibilityDataBundle, state.engagementScale))
     : { scaleId: 'Standard', widthInches: 54, heightInches: 36 };
@@ -527,11 +538,11 @@ export function createOfficialEngineeringScopedRoundRuntimeV1({ context, state, 
     releaseMatchVersion: '2.2.0', engineeringRoundScope: coverage, engineeringSourceDefinitionCount: sourceDefinitionCount },
   scale,
   { nativeActions, openingRosterCoverage: coverage, pendingNativeDefinitionIds: [], abilityRuntime: {
-    ...(beaconRoundEnd?{descriptor:nativeActions.router.descriptor}:{}),
+    ...(beaconRoundEnd||tokenRoundEnd?.sharedRoundEnd===true?{descriptor:nativeActions.router.descriptor}:{}),
     dispatch(args) {
       const {operation,state,request}=args;
       if (operation !== 'lifecycle') {
-        if(!beaconRoundEnd)fail('ENGINEERING_ROUND_LIFECYCLE_DISPATCH_ONLY');
+        if(!beaconRoundEnd&&tokenRoundEnd?.sharedRoundEnd!==true)fail('ENGINEERING_ROUND_LIFECYCLE_DISPATCH_ONLY');
         return nativeActions.router.dispatch(args);
       }
       // Notify families of the activation that opened this reaction. Advancing
@@ -681,7 +692,8 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
   const engineeringUnitRoundEnd = Boolean(input.engineeringRoundScope?.unitRoundEndSourceBundleHash);
   const timedLife = rosterIncrement.includeRaven || engineeringUnitRoundEnd
     ? (native?.unitRoundEnd ?? (rosterIncrement.includeNovaHolo ? native?.holoRoundEnd : null)) : null;
-  const tokenRoundEnd = rosterIncrement.includeRavagerTunnel ? native?.tokenRoundEnd : null;
+  const tokenRoundEnd = rosterIncrement.includeRavagerTunnel || input.engineeringRoundScope?.tokenRoundEndPolicyHash
+    ? native?.tokenRoundEnd : null;
   const sharedHoloEnd = rosterIncrement.includeNovaHolo && Boolean(state.officialDecoySourceBundle) && timedLife;
   const releaseCocoonMorph = rosterIncrement.includeCocoonMorph;
   const releaseCreepDisplacementQuery = (input.releaseMatchVersion === '2.22.0' || releaseCocoonMorph)
