@@ -477,6 +477,7 @@
       "nativePlacementAbilityScope": "scoped_native_abilities_v27",
       "nativePlacementEvidenceRef": "docs/development/wave4/evidence/token-round-end-native.public.json",
       "ravagerCoherencyDefinitionId": "unit:ravager/squadron-any-phase@1",
+      "v27FullBudgetStandardReleaseSelectionEvidenceRef": "docs/development/wave4/evidence/pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json",
       "fullMatchAdmission": false
     },
     "latestEngineeringMediaEvidence": {
