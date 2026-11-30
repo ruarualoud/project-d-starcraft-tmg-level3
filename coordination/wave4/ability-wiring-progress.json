@@ -474,6 +474,9 @@
       "fullBudgetStandardReleaseSelectionEvidenceRef": "docs/development/wave4/evidence/pvp-token-round-end-full-budget-standard-release-selection-web.public.json",
       "standardOpeningEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-full-budget-standard.public.json",
       "nativeV26EvidenceRef": "docs/development/wave4/evidence/token-round-end-native-v26.public.json",
+      "nativePlacementAbilityScope": "scoped_native_abilities_v27",
+      "nativePlacementEvidenceRef": "docs/development/wave4/evidence/token-round-end-native.public.json",
+      "ravagerCoherencyDefinitionId": "unit:ravager/squadron-any-phase@1",
       "fullMatchAdmission": false
     },
     "latestEngineeringMediaEvidence": {

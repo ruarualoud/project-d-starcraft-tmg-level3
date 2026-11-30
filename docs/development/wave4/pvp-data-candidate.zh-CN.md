@@ -101,6 +101,8 @@ v26 满额 2000 分房同时绑定实际军表上的 Adept 和 Ravager。原生�
 
 v26 轮末在工程原生房实签 25 次并通过冷重放。原有生命周期守卫曾在共享队列接管前拒绝安排待办。修正后，轮末动作只在匹配房间冻结政策且没有已打开的后继时交接，已打开的后继仍须先结清。Adept 付 1 PE 设置 Shade 并在第 20 签摆放；Ravager 付 1 BM 设置 Burrow，在第 23 签跳过摆放。轮末清理移除两枚标记。[v26 轮末原签](evidence/token-round-end-native-v26.public.json)
 
+v27 为实购 Ravager 或 Cocoon 路线产生的 Ravager 绑定已有的 4 英寸 Squadron。原生棋位的 Adept 与 Ravager 分别在第 20／23 签整队落地。Ravager 的轮末棋面记录 4000 毫英寸队形范围，两枚已付费标记在清理时移除。25 个原签冷重放与终态一致。新增游戏原子 0。[v27 轮末原签](evidence/token-round-end-native.public.json)
+
 两间工程房已继续完成 Move、真实攻击与第二轮任务计分，进入第三轮。500 分 Slayer 的 Particle Disruptors 移除一个 Firebat 模型，Firebat 随后完成 Perdition Flamethrower 攻击。2000 分 Infested Marine 的 Infested C-14 Rifle 完成攻击结算。检查点分别在第 52 和 54 个签名动作，两房当时的比分均为 0–0。结算沿用各房首次开局时冻结的能力配置。
 
 两席在桌面和手机布局恢复各自身份。后续动作由浏览器测试经对应席位的 Web API 提交，每步走预览、显式确认、控制租约和签名结算。运行 `--combat-checkpoint` 可只读核对已签名攻击，运行 `--continue-match` 可从原签名进度推至终局。第三轮检查点保留用于复核。Firebat 的模板估算与正式几何继续待核。[双席实战检查点](evidence/pvp-engineering-web-combat.public.json)
