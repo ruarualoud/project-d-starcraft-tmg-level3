@@ -1,0 +1,32 @@
+{
+  "schema": "starcraft_tmg_wave4_consume_web_cold_v1",
+  "status": "passed_read_only",
+  "results": [
+    {
+      "id": "detonation-disengage-last-web-infested_trooper-last-use",
+      "roomId": "product-wave4-web-infested_trooper-last-use",
+      "inputRef": "build/wave4-web/stukov-units/detonation-disengage-last-web-VPr8Ap/rooms/infested_trooper-last-use",
+      "sourceOpenedReadOnly": true,
+      "humanWrapperVersion": "1.0.0",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "originalSignedActions": 6,
+      "newActions": 0,
+      "stateHash": "61832831c65f245c7bd4bd21184695c0d3a3beb9067caa7257dbe0cdec6f5c72"
+    },
+    {
+      "id": "detonation-disengage-last-web-infested_marine-last-use",
+      "roomId": "product-wave4-web-infested_marine-last-use",
+      "inputRef": "build/wave4-web/stukov-units/detonation-disengage-last-web-VPr8Ap/rooms/infested_marine-last-use",
+      "sourceOpenedReadOnly": true,
+      "humanWrapperVersion": "1.0.0",
+      "descriptorUnchanged": true,
+      "coldReplay": true,
+      "originalSignedActions": 6,
+      "newActions": 0,
+      "stateHash": "f9972e20c58f6c5b52d130957d2ee3913bad79d6cefc232584fc21c4190a3b9d"
+    }
+  ],
+  "modelCalls": 0,
+  "trainingTruth": false
+}

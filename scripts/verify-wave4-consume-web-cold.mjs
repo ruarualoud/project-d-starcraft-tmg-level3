@@ -8,7 +8,8 @@ import {atomicWrite} from './lib/development-context.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),inputs=await loadWave4StukovUnitInputsV3(root),
   read=async ref=>JSON.parse(await fs.readFile(path.join(root,ref),'utf8')),
   directory=await fs.mkdtemp(path.join(root,'build/wave4-web/stukov-units/consume-web-cold-')),results=[];
-for(const name of ['consume-web','detonation-disengage-web']){
+const lastDisengage=process.argv.includes('--disengage-last');
+for(const name of lastDisengage?['detonation-disengage-last-web']:['consume-web','detonation-disengage-web']){
   const proof=await read('docs/development/wave4/evidence/'+name+'.public.json');assert.equal(proof.status,'passed_scoped');
   for(const row of proof.results){
     const ref=proof.runRef+'/rooms/'+row.kind,authority=await read(ref+'/authority.json'),scope=await read(ref+'/scope.json'),
@@ -22,11 +23,13 @@ for(const name of ['consume-web','detonation-disengage-web']){
         journal=b.privateJournal.filter(r=>r.payload.type==='accepted_transition').map(r=>r.payload.payload.receipt),
         replay=native.engine.replay({initialEnvelope:b.initialEnvelope,journal});
       assert.equal(replay.ok,true);assert.deepEqual(replay.envelope,head.envelope);assert.equal(head.stateRevision,row.signedActions);
+      if(lastDisengage)assert.equal(head.envelope.stateHash,row.trace.at(-1).stateHash);
       results.push({id:name+'-'+row.kind,roomId,inputRef:ref,sourceOpenedReadOnly:true,humanWrapperVersion:descriptor.runtimeVersion,
         descriptorUnchanged:true,coldReplay:true,originalSignedActions:journal.length,newActions:0,stateHash:head.envelope.stateHash});
       console.log(JSON.stringify(results.at(-1)));
     }finally{native.close();}
   }
 }
-await atomicWrite(path.join(root,'docs/development/wave4/evidence/consume-web-cold.public.json'),JSON.stringify({schema:'starcraft_tmg_wave4_consume_web_cold_v1',
+const report=lastDisengage?'detonation-disengage-last-web-cold.public.json':'consume-web-cold.public.json';
+await atomicWrite(path.join(root,'docs/development/wave4/evidence',report),JSON.stringify({schema:'starcraft_tmg_wave4_consume_web_cold_v1',
   status:'passed_read_only',results,modelCalls:0,trainingTruth:false},null,2));

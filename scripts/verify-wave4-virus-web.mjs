@@ -37,7 +37,7 @@ const scopedWitnessRooms=service.rooms.length>0&&service.rooms.every(item=>
   isFireWallMotion(item)||isFireWallCloseRanks(item)||isFireWallSet(item)
   ||['slayer-seek','slayer-placement','scarab-proximity','scarab-explosive-charge','scarab-infested-detonation',
     'firebat-flamer','firebat-flamer-melee','fire-wall-placement','fire-wall-movement','fire-wall-charge','phase-prism'].includes(item.flow));
-if(scopedWitnessRooms)assert.match(service.origin,/^http:\/\/127\.0\.0\.1:\d+$/u);
+if(scopedWitnessRooms||service.ephemeralPort===true)assert.match(service.origin,/^http:\/\/127\.0\.0\.1:\d+$/u);
 else assert.equal(service.origin,'http://127.0.0.1:5484');
 assert.equal(service.liveEnabled,false);
 const api=service.origin+'/starcraft-tmg-level3/api/v1/rooms/';
@@ -1190,10 +1190,18 @@ try {
         const state=final.envelope.state,events=await signedEvents(item),actor=state.pieces.find(p=>p.id==='actor');
         assert.ok(!state.pendingOfficialAutomaticHits&&!state.pendingOfficialReactionWindow&&!state.officialBeforeCasualtyContinuations?.length&&!state.selectedRosterActivationWindow);
         const original=events.filter(e=>e.type==='unit_disengage_resolved'&&e.spatialPlanHash===item.expectedOriginalPlanHash);assert.equal(original.length,1);
-        assert.deepEqual(original[0].casualtyModelIds,item.expectedCasualtyModelIds);assert.equal(original[0].leadingFailure,item.disengageKind==='leading');
+        assert.deepEqual(original[0].casualtyModelIds,item.expectedCasualtyModelIds);assert.equal(original[0].leadingFailure,item.disengageKind!=='other');
         assert.deepEqual(actor.models.filter(m=>!m.isDestroyed&&m.isOnField!==false).map(m=>m.id).sort(),[...item.expectedSurvivorModelIds].sort());
         assert.ok(item.expectedCasualtyModelIds.every(id=>actor.models.find(m=>m.id===id).isDestroyed));
         assert.deepEqual(actor.models.map(m=>({id:m.id,xInches:m.xInches,yInches:m.yInches})),item.expectedActorLocations);originalRemovalVerified=true;
+        if(item.disengageKind==='last'){
+          assert.equal(actor.isDestroyed,true);
+          assert.equal(actor.currentSupply,0);
+          assert.equal(state.unitDestructionLifecycleHistory.filter(row=>
+            row.schema==='starcraft_tmg_disengage_destruction_v1'&&row.pieceId===actor.id).length,1);
+          const losses=events.filter(event=>event.type==='supply_loss_recorded'&&event.unitId===actor.id);
+          assert.deepEqual(losses.map(event=>event.supplyDelta),item.expectedActorSupplyLoss?[item.expectedActorSupplyLoss]:[]);
+        }
       } else if(item.flow==='detonation-storm-photon'){
         const state=final.envelope.state,events=await signedEvents(item);
         assert.ok(!state.pendingOfficialPsionicStormAssaultOrder&&!state.pendingOfficialPsionicStormMovementEnd&&!state.pendingOfficialPhotonOvercharge&&!state.pendingOfficialAutomaticHits&&!state.officialBeforeCasualtyContinuations?.length);
@@ -1322,6 +1330,7 @@ try {
       assert.equal((await current(item)).envelope.stateHash,final.envelope.stateHash);
       results.push({kind:item.kind,definitionId:item.definitionId,sourceRoomId:item.sourceRoomId,sourceStateHash:item.sourceStateHash,
         sourcePrefixReceipts:item.sourcePrefixReceipts,...(['detonation-disengage','detonation-disengage-initiation','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)?{originalRemovalVerified,disengageKind:item.disengageKind}:{}),...(['detonation-delayed','detonation-storm-photon','consume-plague-initiation','consume-dark-swarm-initiation'].includes(item.flow)?{originalSourceDeathVerified}:{}),trace,signedActions:trace.length,twoSeatsVerified:true,
+        ...(item.disengageKind==='last'?{lastModelDestructionVerified:true,originalActorSupplyLost:item.expectedActorSupplyLoss}:{}),
         ...(scopedWitnessRooms?{bothSeatsReplayVerified:true}:{}),
         explicitHumanConfirmation:true,previewReadOnly:true,replayMatchesCurrent:true,seatRecoveryReentryVerified:true,pageErrors:errors,
         ...(item.flow==='reaver-summon'?{producerFormChecks:producerFormChecks.filter(r=>r.kind===item.kind),summonAndOriginalActivationVerified:true}:{}),

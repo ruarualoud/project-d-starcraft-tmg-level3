@@ -6040,9 +6040,11 @@
       "disengageLastModelNativeVerified": true,
       "webDisengageActualProducerVerified": true,
       "webDisengageKinds": [
-        "other"
+        "other",
+        "last"
       ],
-      "webDisengageLastModelVerified": false,
+      "webDisengageLastModelVerified": true,
+      "webDisengageLastModelEvidenceRef": "docs/development/wave4/evidence/detonation-disengage-last-web.public.json",
       "consumePlagueNativeVerified": true,
       "consumePaymentReservationVerified": true,
       "consumeDarkSwarmQuotaNativeVerified": true,
@@ -6340,9 +6342,11 @@
       "disengageLastModelNativeVerified": true,
       "webDisengageActualProducerVerified": true,
       "webDisengageKinds": [
-        "leading"
+        "leading",
+        "last"
       ],
-      "webDisengageLastModelVerified": false,
+      "webDisengageLastModelVerified": true,
+      "webDisengageLastModelEvidenceRef": "docs/development/wave4/evidence/detonation-disengage-last-web.public.json",
       "consumePlagueNativeVerified": true,
       "consumePaymentReservationVerified": true,
       "consumeDarkSwarmQuotaNativeVerified": true,
@@ -6734,6 +6738,16 @@
     "readOnlySettlementCases": 12,
     "directSupplyLossCases": 4,
     "directSupplyLost": 4,
+    "lastModelWeb": {
+      "rooms": 2,
+      "signedActions": 12,
+      "independentColdReplayActions": 12,
+      "newActionsDuringColdReplay": 0,
+      "marineSupplyLoss": 1,
+      "trooperSupplyLoss": 0,
+      "evidenceRef": "docs/development/wave4/evidence/detonation-disengage-last-web.public.json",
+      "coldEvidenceRef": "docs/development/wave4/evidence/detonation-disengage-last-web-cold.public.json"
+    },
     "evidenceRefs": [
       "docs/development/wave4/evidence/detonation-disengage.public.json",
       "docs/development/wave4/evidence/detonation-disengage-web.public.json",

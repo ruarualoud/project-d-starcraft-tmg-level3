@@ -82,9 +82,18 @@ const baseInputs=fireWallMorphSource||fireWallRoachlingSource?await loadWave4Fir
   :sourceResult.schema==='starcraft_tmg_wave4_virus_creep_native_v1'?await loadWave4VirusEffectsInputs(root):await loadWave4TurretInputs(root);
 const rooms=new Map();
 let droneInputs;
-const service={liveEnabled:false,scope:'Wave4 source-bound Native successors; scoped local Web acceptance',rooms:[]};
+const ephemeralPort=process.argv.includes('--ephemeral-port');
+const service={liveEnabled:false,scope:'Wave4 source-bound Native successors; scoped local Web acceptance',rooms:[],
+  ...(ephemeralPort?{ephemeralPort:true}:{})};
 const specsPath=process.argv.slice(5).find(arg=>!arg.startsWith('--'));
-const specs=specsPath?await read(path.resolve(specsPath)):firebatMeleeSource
+const specs=specsPath?await read(path.resolve(specsPath))
+  :disengageSource&&process.argv.includes('--disengage-last')
+  ?sourceResult.results.filter(row=>row.kind==='last'&&row.use).map(proof=>({
+    id:proof.id,definitionId:'unit:'+proof.unitKey+'/detonation-any-phase@1',
+    flow:'detonation-disengage-initiation',initial:true,
+    minimumSourceRevision:proof.trace.find(row=>row.actionType==='disengage').revision-1,
+    ...(proof.unitKey==='infested_marine'?{phoneSide:'player1'}:{}),
+  })) :firebatMeleeSource
   ?[{id:'firebat-flamer-melee',flow:'firebat-flamer-melee',initial:true,phoneSide:'player1'}]
   :firebatFlamerSource
   ?[{id:'firebat-flamer',flow:'firebat-flamer',initial:true,phoneSide:'player1'}]
@@ -517,6 +526,7 @@ for(const spec of specs) {
     ...(spec.flow==='detonation-delayed'?{delayedKind:proof.kind,originalSourceId:proof.sourceId}:{}),
     ...(['detonation-disengage','detonation-disengage-initiation'].includes(spec.flow)?{disengageKind:proof.kind,expectedOriginalPlanHash:proof.originalPlanHash,
       expectedCasualtyModelIds:proof.frames[0].rows[0].casualty.casualtyModelIds,expectedSurvivorModelIds:proof.frames[0].rows[0].casualty.remainingModelIds,
+      ...(proof.kind==='last'?{expectedActorSupplyLoss:prefix.state.pieces.find(p=>p.id==='actor').currentSupply}:{}),
       ...(sourceDisengagePlan?{expectedDisengageParameters:sourceDisengagePlan.canonicalParameters}:{}),
       expectedActorLocations:prefix.state.pieces.find(p=>p.id==='actor').models.map(m=>{const target=sourceDisengagePlan?.finalModelPositions.find(p=>p.modelId===m.id);return{id:m.id,xInches:target?target.xMilliInches/1000:m.xInches,yInches:target?target.yMilliInches/1000:m.yInches};})}:{}),
     ...(spec.flow==='detonation-storm-photon'?{continuationKind:proof.kind,originalSourceId:proof.kind==='storm'?'actor':null,counterTargetId:'defender',expectedOriginalSourcePlanHash:proof.originalSourcePlanHash}:{}),
@@ -525,7 +535,7 @@ for(const spec of specs) {
 }
 const reply=(response,status=200)=>({status,headers:{'content-type':'application/json'},response});
 const server=await createRosterWorkspaceServerV1({root,webRoot,
-  dataDirectory:directory,lazyWorkspace:true,liveEnabled:false,port:directedWitness||fireWallWitness||firebatAttackSource||phasePrismSource?0:5484,
+  dataDirectory:directory,lazyWorkspace:true,liveEnabled:false,port:ephemeralPort||directedWitness||fireWallWitness||firebatAttackSource||phasePrismSource?0:5484,
   productHandler:async request=>{
     const roomId=request.pathname.match(/\/rooms\/([^/]+)/)?.[1];
     const item=rooms.get(roomId);

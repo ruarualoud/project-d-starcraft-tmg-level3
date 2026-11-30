@@ -121,6 +121,8 @@ v28 Builder 复核 21 条媒体绑定。500 分原房的第 29 签副本供战�
 
 同一 2000 分原房完成六签开局。桌面席部署四名 Firebat，390 px 席部署三名 Corpser，再通过原生落点表单支付 2 BM 召唤三名 Roachling。双席恢复同一开局签名。500 分原房的第 19 签是 Quad K12 射击，第 20 签由防守席确认伤亡。Adept 第 6 签设置 Shade，第 34 签完成同一标记的整队摆放，第 36 签完成清理，第 39 签打开第二轮。[2000 分原房开局](evidence/pvp-engineering-web-token-round-end-fire-wall-full-budget-standard.public.json) · [500 分原房首轮](evidence/pvp-token-round-end-fire-wall-skirmish-round-one-web.public.json)
 
+Infested Trooper 和 Infested Marine 的末模型在 Disengage 无法落位时，各从两签原生前缀接续 Web 实签。原生表单发起 Disengage，Detonation 与其伤亡选择结清后各移除末模型一次。Marine 扣 1 Supply，Trooper 扣 0。两房共 12 签，独立只读冷重放保持原终态哈希及执行器签名，新增签名 0。[末模型 Web 实签](evidence/detonation-disengage-last-web.public.json) · [独立冷重放](evidence/detonation-disengage-last-web-cold.public.json)
+
 v27 的 2000 分 Web 原房双方都花满预算。桌面席导出与重导后，房主服务默认值切回 v19，390 px 受邀席仍由准备房的冻结 v27 Builder 提交。独立服务恢复双席时保留同一候选、同一棋面及 Ravager 的 Squadron 来源定义。[v27 满额建房与双席恢复](evidence/pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json)
 
 v27 原房第三轮从第 77 签续打时，Reaver 的 Siege Triangulation 触发位移模型归属校验。位移查询与执行现在从签名几何计划读取实际移动单位。第 78 签由桌面席确认，移动单位为 Solarite Scarab，行动来源仍记录为 Reaver。该签的前态哈希与第 77 签一致。[v27 原房第 78 签](evidence/pvp-reaver-child-displacement-v27-original-web.public.json)
