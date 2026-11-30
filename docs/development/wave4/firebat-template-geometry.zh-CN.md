@@ -1,6 +1,6 @@
 # Wave4 Firebat 喷火模板尺寸复核
 
-截至 2026-11-29，Archon 尚无可核对的 Flamer Template（FT）尺寸。按官方商品图量测，工程占位可取**长 190 mm、最宽 60 mm**，以长 170–210 mm、最宽 50–70 mm 做边界敏感性检查。该范围供工程房测试，正式尺寸和覆盖轮廓继续待核。Firebat 模型的 Ø40 mm 底座与 Fire Wall 的 40 × 100 mm 底座有独立来源。[官方 Firebat 商品页](https://starcraft-tmg.com/shop/pre-orders/starcraft-firebat-terran-expansion-set) · [冻结底座证明](../../../content/source-releases/wave4-20261127/firebat-product-20261128/unit-base-source.json)
+截至 2026-11-30，Archon 的商品说明列出 Flame Template，毫米数值标在底座一栏。官方下载页仍只列 Wave1–3 的 P2P 卡纸。按官方商品图量测，工程占位取**长 190 mm、最宽 60 mm**，以长 170–210 mm、最宽 50–70 mm 做边界敏感性检查。正式尺寸和覆盖轮廓继续待核。Firebat 模型的 Ø40 mm 底座与 Fire Wall 的 40 × 100 mm 底座有独立来源。[官方 Firebat 商品页](https://starcraft-tmg.com/shop/pre-orders/starcraft-firebat-terran-expansion-set) · [Archon 商品规格](https://b2b.archon-studio.com/en/starcraft-firebat/3-54-1618) · [官方下载](https://starcraft-tmg.com/downloads) · [冻结底座证明](../../../content/source-releases/wave4-20261127/firebat-product-20261128/unit-base-source.json)
 
 ## 商品图量测
 
