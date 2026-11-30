@@ -10,7 +10,7 @@ import {readWave4FullStandardBudgetBySide,wave4PvpEntryWitness,wave4PvpPylonEntr
   WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE,WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE,WAVE4_FIREBAT_ABILITY_SCOPE,WAVE4_SIEGE_TEMPLATE_ABILITY_SCOPE,
   WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_PHASE_PASS_ABILITY_SCOPE,WAVE4_PHASE_PRISM_ABILITY_SCOPE,hasWave4SlayerElevatedScope,WAVE4_PVP_COCOON_DEFINITION_IDS,hasWave4CocoonScope,hasWave4CreepScope,hasWave4TacticsScope,WAVE4_PVP_SCANNER_SWEEP_ID,WAVE4_PVP_ADDED_TACTICS,readWave4PvpBoundTactics,hasWave4TimingScope,hasWave4ReserveAuraScope,hasWave4PylonAbilityScope,hasWave4ReaverScope,hasWave4RosterAbilityScope,WAVE4_PVP_REAVER_DEFINITIONS,
   WAVE4_PVP_STUKOV_DEFINITIONS,WAVE4_PVP_TURRET_DEFINITIONS,WAVE4_PVP_TAL_DARIM_DEFINITIONS,WAVE4_PVP_PYLON_DEFINITIONS,
-  WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE,
+  WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE,hasWave4TokenRoundEndScope,
   hasWave4FireWallScope,hasWave4StukovCombatScope,hasWave4InfestedTurretScope,hasWave4SiegeDetonationScope,hasWave4SiegeTemplateScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {wave4AbilityIntent,wave4ReaverMatchIntent,wave4RoachlingPlacementIntent,
@@ -88,10 +88,10 @@ const tacticsScope=hasWave4TacticsScope(abilityScope);
 const creepScope=hasWave4CreepScope(abilityScope);
 const slayerElevatedScope=hasWave4SlayerElevatedScope(abilityScope);
 const phasePassScope=abilityScope===WAVE4_PHASE_PASS_ABILITY_SCOPE;
-const tokenRoundEndScope=abilityScope===WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE;
+const tokenRoundEndScope=hasWave4TokenRoundEndScope(abilityScope);
 const roachlingScope=tokenRoundEndScope||abilityScope===WAVE4_ROACHLING_ABILITY_SCOPE;
 const cocoonScope=tokenRoundEndScope||!slayerElevatedScope&&hasWave4CocoonScope(abilityScope);
-const tacticsLabel=tokenRoundEndScope?'-token-round-end'
+const tacticsLabel=abilityScope===WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE?'-token-leading-coherency':tokenRoundEndScope?'-token-round-end'
   :abilityScope===WAVE4_PHASE_PRISM_ABILITY_SCOPE?'-phase-prism':phasePassScope?'-explicit-phase-pass':slayerElevatedScope?'-slayer-elevated':roachlingScope?'-roachling':cocoonScope?'-cocoon':creepScope?'-creep-displacement':'-tactics';
 const timingDefinitionIds=new Set(timingScope?JSON.parse(await fs.readFile(path.join(root,
   'content/source-releases/wave4-20261127/abilities/ability-diff.json'),'utf8')).timingReactionDefinitionIds:[]);
