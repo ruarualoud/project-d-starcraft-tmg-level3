@@ -129,6 +129,8 @@ v28 Builder 复核 21 条媒体绑定。500 分原房的第 29 签副本供战�
 
 同一 500 分原房在第三轮出现 Firebat 的 Run 落点与仍在棋面的矩形火墙重叠。验收脚本按实际底座和旋转后的标记轮廓筛选全队落点。修正后的四模型 Run 在第 86 签触发火墙，前态哈希等于第 85 签的后态哈希。第 90 签结算 4 点伤害、两名伤亡和 1 Supply，随后由幸存两名 Firebat 在第 91 签重排并完成 Run。[第三轮续签](evidence/pvp-token-round-end-fire-wall-run-continuation-skirmish.public.json)
 
+v28 的 500 分原房在第五轮第 168 签以 1–2 结束。两次火墙伤害分别在第 90、129 签结清，第二次移除余下的两名 Firebat。独立服务恢复桌面与 390 px 两席，签名终态、比分、攻击和火墙回执逐字段一致，新增签名 0。[500 分原房整局](evidence/pvp-engineering-web-token-round-end-fire-wall-match-skirmish.public.json) · [独立双席冷重放](evidence/pvp-engineering-web-token-round-end-fire-wall-terminal-replay-skirmish.public.json)
+
 Infested Trooper 和 Infested Marine 的末模型在 Disengage 无法落位时，各从两签原生前缀接续 Web 实签。原生表单发起 Disengage，Detonation 与其伤亡选择结清后各移除末模型一次。Marine 扣 1 Supply，Trooper 扣 0。两房共 12 签，独立只读冷重放保持原终态哈希及执行器签名，新增签名 0。[末模型 Web 实签](evidence/detonation-disengage-last-web.public.json) · [独立冷重放](evidence/detonation-disengage-last-web-cold.public.json)
 
 Khassar 四个原生专项共 38 签，补齐 Marine 在委托 Fight 中的 Detonation，以及 Trooper 在委托射击、Charge IMPACT 和原委托者阵亡时的 Detonation。各案独立冷重放，原伤亡顺序、委托收尾和 Supply 扣减一致。[四个委托原签](evidence/detonation-khassar-alternate-infantry.public.json)
