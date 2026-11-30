@@ -1084,6 +1084,7 @@ async function advanceMatch(pages,prior){
       }
     }
     if(!domain)finite=finiteType('finish_ranged_attack_sequence')||finiteType('decline_summoned_move')||finiteType('pass')
+      ||(tokenRoundEndScope?finiteType('begin_psionic_transfer_round_end'):null)
       ||(detonation?finiteType('roll_automatic_hits_armour_pool')||finiteType('resolve_automatic_hits_evade_pool'):null)
       ||(flamer?finiteType('resolve_blast_template_batch')||finiteType('roll_ranged_attack_hit_pool')||finiteType('roll_melee_attack_hit_pool'):null)
       ||(directedAbilities?finiteType('pass_reaction_family_window'):null)

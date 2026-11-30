@@ -1,0 +1,33 @@
+{
+  "schema": "starcraft_tmg_wave4_v28_two_round_end_burrows_web_v1",
+  "status": "verified_signed_round_end_continuation",
+  "directoryRef": "build/wave4-web/token-wall-v28-standard-Y5MkJr",
+  "roomId": "product-wave4-pvp-9cfb5921-9c4e-4ec7-a6bc-e145d09b4eb3",
+  "abilityScope": "scoped_native_abilities_v28",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "scale": "Standard",
+  "round": 2,
+  "fromRevision": 102,
+  "throughRevision": 109,
+  "priorStateHash": "afc02be5eedec16c9738ef96e60e97c65b7789eb6c9e969b589e56962d7f4b70",
+  "stateHash": "b68d8a8974aaa8aeee77205dc44a1b016d3e55a8e51f42992bb7052babe0c206",
+  "choices": [
+    {
+      "tokenId": "ravager-burrow-d3d888112ded799781e545d7",
+      "pieceId": "morphed:player2:1:ravager:1",
+      "setRevision": 53,
+      "choiceRevision": 104,
+      "choice": "place"
+    },
+    {
+      "tokenId": "ravager-burrow-5a221528732991854aa80610",
+      "pieceId": "player2-unit-7",
+      "setRevision": 57,
+      "choiceRevision": 107,
+      "choice": "skip"
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

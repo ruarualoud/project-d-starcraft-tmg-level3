@@ -127,6 +127,8 @@ v28 Builder 复核 21 条媒体绑定。500 分原房的第 29 签副本供战�
 
 同一签名链第 77 签声明 Fire it Up，普通射击批第 80 签造成 1 点伤害。FT 主批覆盖一名 Corpser，投 1 骰、固定 Surge 1，第 83 签结算 0 点伤害并完成武器。两种盖板各自通过签名批次审计，火焰模板 190 × 60 mm 继续按工程估算使用。[同房两种盖板回执](evidence/pvp-token-round-end-fire-wall-standard-template-coexistence-web.public.json)
 
+第二轮轮末，第 102 签后原房同时提供两个 Burrow 的开始动作。验收脚本依原生选项顺序续签。变形 Ravager 第 104 签按自己的标记摆放，实购 Ravager 第 107 签放弃摆放。第 109 签清理，连同第 102 签的前缀哈希完整核对。[两个 Burrow 的原房续签](evidence/pvp-token-round-end-fire-wall-standard-two-burrows-web.public.json)
+
 同一 500 分原房在第三轮出现 Firebat 的 Run 落点与仍在棋面的矩形火墙重叠。验收脚本按实际底座和旋转后的标记轮廓筛选全队落点。修正后的四模型 Run 在第 86 签触发火墙，前态哈希等于第 85 签的后态哈希。第 90 签结算 4 点伤害、两名伤亡和 1 Supply，随后由幸存两名 Firebat 在第 91 签重排并完成 Run。[第三轮续签](evidence/pvp-token-round-end-fire-wall-run-continuation-skirmish.public.json)
 
 v28 的 500 分原房在第五轮第 168 签以 1–2 结束。两次火墙伤害分别在第 90、129 签结清，第二次移除余下的两名 Firebat。独立服务恢复桌面与 390 px 两席，签名终态、比分、攻击和火墙回执逐字段一致，新增签名 0。[500 分原房整局](evidence/pvp-engineering-web-token-round-end-fire-wall-match-skirmish.public.json) · [独立双席冷重放](evidence/pvp-engineering-web-token-round-end-fire-wall-terminal-replay-skirmish.public.json)
