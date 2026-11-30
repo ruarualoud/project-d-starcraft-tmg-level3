@@ -498,6 +498,8 @@
         "firstShockCannonAttackRevision": 69,
         "firstShockCannonSettlementRevision": 71,
         "firstShockCannonEvidenceRef": "docs/development/wave4/evidence/pvp-token-round-end-fire-wall-standard-siege-web.public.json",
+        "firstFirebatFlamerSettlementRevision": 83,
+        "templateCoexistenceEvidenceRef": "docs/development/wave4/evidence/pvp-token-round-end-fire-wall-standard-template-coexistence-web.public.json",
         "nativeEvidenceRef": "docs/development/wave4/evidence/token-round-end-fire-wall-native.public.json",
         "webEvidenceRef": "docs/development/wave4/evidence/token-round-end-fire-wall-web.public.json",
         "lethalEvidenceRef": "docs/development/wave4/evidence/token-round-end-fire-wall-lethal.public.json"

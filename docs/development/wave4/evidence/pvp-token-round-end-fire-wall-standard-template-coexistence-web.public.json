@@ -1,0 +1,73 @@
+{
+  "schema": "starcraft_tmg_wave4_v28_web_template_coexistence_v1",
+  "status": "verified_two_signed_template_attacks",
+  "directoryRef": "build/wave4-web/token-wall-v28-standard-Y5MkJr",
+  "roomId": "product-wave4-pvp-9cfb5921-9c4e-4ec7-a6bc-e145d09b4eb3",
+  "abilityScope": "scoped_native_abilities_v28",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "budgetBySide": {
+    "player1": {
+      "mineralSpent": 2000,
+      "mineralUnspent": 0,
+      "vespeneSpent": 180
+    },
+    "player2": {
+      "mineralSpent": 2000,
+      "mineralUnspent": 0,
+      "vespeneSpent": 190
+    }
+  },
+  "revision": 84,
+  "stateHash": "12a039caf942d1e3e420f2d6f042ce4c497249f8a2dec31b948b9802cf9d185e",
+  "siege": {
+    "attackRevision": 69,
+    "completionRevision": 71,
+    "proofRef": "docs/development/wave4/evidence/pvp-token-round-end-fire-wall-standard-siege-web.public.json"
+  },
+  "flamer": {
+    "pieceId": "player1-unit-2",
+    "melee": false,
+    "declarationRevision": 77,
+    "coverageReceiptHash": "af9cb62dbaf5dd5d15f328c9f67e2768b990b73fee6a9a659aaca3a124893893",
+    "completionRevision": 83,
+    "resolved": [
+      {
+        "revision": 80,
+        "batchId": "numeric",
+        "targetId": "player2-unit-4",
+        "targetKind": "numeric",
+        "attackDice": 4,
+        "armourDice": 4,
+        "evadeDice": 0,
+        "totalDamage": 1,
+        "casualtyModelIds": [],
+        "supplyLost": 0
+      },
+      {
+        "revision": 83,
+        "batchId": "player1-unit-2-model-2::player2-unit-4",
+        "targetId": "player2-unit-4",
+        "targetKind": "primary",
+        "coveredModels": 1,
+        "targetOwner": "player2",
+        "attackDice": 1,
+        "armourDice": 1,
+        "evadeDice": 0,
+        "fixedSurge": 1,
+        "totalDamage": 0,
+        "casualtyModelIds": [],
+        "supplyLost": 0
+      }
+    ],
+    "skipped": []
+  },
+  "estimatedFlamerGeometryMillimetres": [
+    190,
+    60
+  ],
+  "engineeringGeometry": true,
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}
