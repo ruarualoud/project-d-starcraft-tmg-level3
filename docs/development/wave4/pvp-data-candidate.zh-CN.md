@@ -83,6 +83,8 @@ v23 满额 2000 分原房第 48 签实付 1 BM 切入 Siege Mode，第 57 签结
 
 v23 500 分原房第 86–91 签完成 Fire it Up。先结算普通射击的 2 点伤害，再结算覆盖两个模型的 FT 主批。FT 主批投 2 骰，固定 Surge 2，最终 0 伤害，武器收尾一次。检查点核对至第 100 签。[500 分两类射击回执](evidence/pvp-engineering-web-slayer-elevated-fire-it-up-skirmish.public.json)
 
+同一 500 分原房第五轮第 174 签以 0–0 结束。独立服务从桌面与 390 px 手机恢复两席，终态、盖板、火墙、比分和原房逐字段一致，新增签名 0。两种规模均完成 v23 工程房的原房整局和终局冷重放。[500 分原房终局](evidence/pvp-engineering-web-slayer-elevated-match-skirmish.public.json) · [独立冷重放](evidence/pvp-engineering-web-slayer-elevated-terminal-replay-skirmish.public.json)
+
 v24 在新工程房冻结显式 Pass 移交。500／2000 分均完成桌面导出与重导，服务换回 v19 默认值后，390 px 手机来宾仍从冻结的 v24 Builder 提交同版军表。两席冷恢复同一签名棋面，实际选用的来源定义分别为 64／82 条。正式整版准入仍待完成。[500 分发布选择](evidence/pvp-explicit-phase-pass-skirmish-release-selection-web.public.json) · [2000 分发布选择](evidence/pvp-explicit-phase-pass-standard-release-selection-web.public.json)
 
 同一 v24 500 分原房继续六签开局。桌面与 390 px 手机分别部署两名 Slayer、四名 Firebat，并由 Firebat 席实付一张卡放火墙。满额 2000 分原房也继续六签，由桌面席部署两名 Slayer，390 px 手机席部署 Stukov 并设置 Infested Missile Turret。结构可用，Detection 和 Ocular Overwatch 仍受生成当轮限制。两房均通过双席恢复及开局重放。[500 分开局](evidence/pvp-engineering-web-explicit-phase-pass-skirmish.public.json) · [2000 分开局](evidence/pvp-engineering-web-explicit-phase-pass-full-budget-standard.public.json)

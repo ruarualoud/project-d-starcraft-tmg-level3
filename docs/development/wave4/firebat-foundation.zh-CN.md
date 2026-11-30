@@ -253,6 +253,8 @@ Fire it Up 与 Flame Strike 的伤亡复核同时读取签名回执的实际提�
 
 Firebat 审计增至 11 间原房、34 个结算批次，其中 23 个是盖板批。v22 的 500 分原房第 72 签先由普通池移除本次 FT 唯一覆盖的 Roachling，Supply 损失 0。第 73 签以同一目标签入跳过，未掷 FT 骰，武器收尾一次。独立终局冷重放逐字段一致，改动跳过目标的对照被拒绝。[Firebat 原签审计](evidence/firebat-settlement-audit.public.json)
 
+v23 的 500 分原房第五轮第 174 签以 0–0 结束。独立服务恢复两席，Fire it Up 的普通射击和 FT 主批与原房一致，新增签名 0。审计累计覆盖 12 间原房、36 个结算批次，其中 24 个是盖板批。[Firebat 原签审计](evidence/firebat-settlement-audit.public.json) · [v23 独立双席冷重放](evidence/pvp-engineering-web-slayer-elevated-terminal-replay-skirmish.public.json)
+
 逐 ID 接线表记录了这五条定义的证据和实际消费者。Stimpack 组合特征状态、移动速度、精准和回合清理。Perdition Flamethrower 与 Flame Strike 的数据进入现有远程和近战执行器。Fire it Up 与 Need A Light? 共用一个逐模型 FT 替换原子，把几何结果分别交给远程盖板和近战批次执行器。190 × 60 mm 仅作工程估算，本轮新增完整准入原子 0。[逐 ID 接线表](../../../coordination/wave4/ability-wiring-progress.json)
 
 v17 的 500 分原房曾在第 80 签后因漏导入射击几何查询而拒绝合法的 Fire it Up。补齐原生模板执行器的导入后，从同一签名房恢复。第 81 签声明，第 84 签结清普通批，第 87 签结清覆盖两名 Slayer 的 FT 主批，固定 Surge 2，武器完成一次。本次盖板为单目标批次。v19 的 500 分原房第 16 签结清普通 Perdition Flamethrower，第 32 签设置 Proxy Pylon。[v17 实战盖板](evidence/pvp-engineering-web-tal-darim-reserve-aura-combat-skirmish.public.json) · [v19 实战检查点](evidence/pvp-engineering-web-tactics-combat-skirmish.public.json)

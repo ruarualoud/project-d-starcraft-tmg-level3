@@ -22,6 +22,8 @@ const cases = [
     coldReplayRef: 'pvp-engineering-web-tactics-terminal-replay-skirmish.public.json' },
   { ref: 'pvp-engineering-web-roachling-match-skirmish', fullMatch: true,
     coldReplayRef: 'pvp-engineering-web-roachling-terminal-replay-skirmish.public.json', noRemainingCoverage: true },
+  { ref: 'pvp-engineering-web-slayer-elevated-match-skirmish', fullMatch: true,
+    coldReplayRef: 'pvp-engineering-web-slayer-elevated-terminal-replay-skirmish.public.json' },
 ];
 
 const results = [];
