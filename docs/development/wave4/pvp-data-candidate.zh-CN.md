@@ -137,6 +137,8 @@ v28 的 500 分原房在第五轮第 168 签以 1–2 结束。两次火墙伤�
 
 v28 的满额 2000 分原房在第五轮第 248 签以 5–1 结束。三发 Shock Cannon 共七批。第三发第 185 签先结清 Ravager 溅射，覆盖 1 个模型、投 1 骰且无 Surge。第 187 签的 Roachling 主批覆盖 3 模型、投 7 骰、固定 Surge 3，防守席沿原骰移除三个召唤模型，Supply 扣 0。独立服务恢复桌面与 390 px 两席，终态、比分、Shock Cannon 和 Firebat FT 结算均与原房逐字段一致，新增签名 0。[2000 分原房整局](evidence/pvp-engineering-web-token-round-end-fire-wall-full-budget-match-standard.public.json) · [独立双席冷重放](evidence/pvp-engineering-web-token-round-end-fire-wall-full-budget-terminal-replay-standard.public.json)
 
+从同一 2000 分原房的 248 张签名回执逐骰复核三发 Shock Cannon。七批均按实际覆盖数校验，主批加 4 骰及固定 Surge，溅射按覆盖数投骰且无 Surge。核对盖板声明、原骰续接、伤亡签名方及武器收尾。另用 Firebat 的消费者核对第 80／83 签的普通批与 FT 主批。独立双席冷重放与原房报告逐字段一致。[v28 双模板结算审计](evidence/pvp-siege-template-v28-terminal-audit.public.json)
+
 Infested Trooper 和 Infested Marine 的末模型在 Disengage 无法落位时，各从两签原生前缀接续 Web 实签。原生表单发起 Disengage，Detonation 与其伤亡选择结清后各移除末模型一次。Marine 扣 1 Supply，Trooper 扣 0。两房共 12 签，独立只读冷重放保持原终态哈希及执行器签名，新增签名 0。[末模型 Web 实签](evidence/detonation-disengage-last-web.public.json) · [独立冷重放](evidence/detonation-disengage-last-web-cold.public.json)
 
 Khassar 四个原生专项共 38 签，补齐 Marine 在委托 Fight 中的 Detonation，以及 Trooper 在委托射击、Charge IMPACT 和原委托者阵亡时的 Detonation。各案独立冷重放，原伤亡顺序、委托收尾和 Supply 扣减一致。[四个委托原签](evidence/detonation-khassar-alternate-infantry.public.json)
@@ -166,6 +168,8 @@ Slayer 通过 Warp Prism Phase 摆放两个模型，绕开旋转 90° 的两枚�
 同一 Warp Prism Phase 队形也通过底座转至 135° 的场景。原生与 390 px 席分别提交双模型落点，终态哈希一致。方向证明合入两枚同向矩形，实际落点仍逐模型校验。[斜向矩形原生](evidence/slayer-placement-diagonal-blockers.public.json) · [Web 双席](evidence/slayer-placement-diagonal-blockers-web.public.json)
 
 Blink 和 Warp Prism Phase 均通过同一混合障碍棋面。原生规则器把 130°、135° 的 Hydralisk 底座与不可通行墙体合入同一次队形求解。完整距离下界为 5.755 英寸，分别去掉墙体、130° 底座或 135° 底座会降到 5.043、2.327 或 1.751 英寸。两条 PLACE 各实签一次，双模型终态与 Web 双席重放逐条一致。另复验原有 135° 底座和纯墙体两房，原终态哈希一致。[混合障碍原生](evidence/slayer-placement-mixed-blockers.public.json) · [Web 双席](evidence/slayer-placement-mixed-blockers-web.public.json)
+
+两条 PLACE 另各实签一次，标记带两枚 90° 矩形底座的 Hydralisk 单位。连续距离证明按两个模型各自的真实边与角计算，墙体把随队落点下界从 1.001 英寸推到 4.031 英寸。原生校验接受 4.032 英寸的实际落点，并拒绝错误的方向和更远的落点。原生冷重放及 Web 双席恢复后的两条终态哈希分别一致。旧混合障碍的 Warp Prism Phase 再次重放到原终态。[矩形目标原生](evidence/slayer-placement-rectangular-target.public.json) · [Web 双席](evidence/slayer-placement-rectangular-target-web.public.json)
 
 v27 的 2000 分 Web 原房双方都花满预算。桌面席导出与重导后，房主服务默认值切回 v19，390 px 受邀席仍由准备房的冻结 v27 Builder 提交。独立服务恢复双席时保留同一候选、同一棋面及 Ravager 的 Squadron 来源定义。[v27 满额建房与双席恢复](evidence/pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json)
 

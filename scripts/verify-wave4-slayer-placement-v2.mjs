@@ -21,9 +21,11 @@ import { atomicWrite } from './lib/development-context.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const rectangularBlockers=process.argv.includes('--rectangular-blockers');
+const rectangularTarget=process.argv.includes('--rectangular-target');
 const mixedBlockers=process.argv.includes('--mixed-blockers');
 const diagonalBlockers=mixedBlockers||process.argv.includes('--diagonal-blockers');
 assert.ok(!diagonalBlockers||rectangularBlockers);
+assert.ok(!rectangularTarget||(rectangularBlockers&&!diagonalBlockers));
 function rotateFixturePoint(xInches,yInches){
   const x=xInches-11,y=yInches-12,scale=Math.SQRT1_2;
   return {xInches:11+(x-y)*scale,yInches:12+(x+y)*scale};
@@ -53,11 +55,12 @@ const policy=rectangularBlockers?OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY:comp
   :formationTerrain?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
   :terrainDirections?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
   :certified?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
-const blockerCaseName=mixedBlockers?'mixed-blockers':diagonalBlockers?'diagonal-blockers':'rectangular-blockers';
+const blockerCaseName=rectangularTarget?'rectangular-target'
+  :mixedBlockers?'mixed-blockers':diagonalBlockers?'diagonal-blockers':'rectangular-blockers';
 const cases=rectangularBlockers ? [{definitionId:phase,caseName:'warp-prism-'+blockerCaseName}] : elevated
   ?[{definitionId:blink,caseName:'blink-elevated'}]
   :[{definitionId:blink,caseName:'blink'},{definitionId:phase,caseName:'warp-prism'}];
-if(mixedBlockers)cases.push({definitionId:blink,caseName:'blink-'+blockerCaseName});
+if(mixedBlockers||rectangularTarget)cases.push({definitionId:blink,caseName:'blink-'+blockerCaseName});
 if(certified&&!elevated&&!rectangularBlockers)cases.push({definitionId:blink,caseName:'blink-constrained',constrained:true});
 if(formationTerrain&&!elevated&&!rectangularBlockers)cases.push({definitionId:phase,caseName:'warp-prism-terrain-formation',terrainFormation:true});
 const only=process.argv.find(arg=>arg.startsWith('--case='))?.slice(7);
@@ -97,9 +100,13 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
     if(mixedBlockers&&piece.id==='blocker'){
       Object.assign(piece.models[1],{xInches:13.4,yInches:16.8,baseRotationDegrees:130});
     }
+    if(rectangularTarget&&piece.id==='blocker')for(const [index,model] of piece.models.entries()){
+      Object.assign(model,{xInches:20,yInches:12+index*2.2});
+    }
+    if(rectangularTarget&&piece.id==='target')Object.assign(piece.models[0],{xInches:28,yInches:20});
   }
-  const startingTerrain=mixedBlockers?officialSlayerFormationTerrainV1(state,'place'):[];
-  if(terrainFormation||mixedBlockers){
+  const startingTerrain=mixedBlockers||rectangularTarget?officialSlayerFormationTerrainV1(state,'place'):[];
+  if(terrainFormation||mixedBlockers||rectangularTarget){
     const wall=createOfficialTerrainPieceV1({id:'formation-wall',terrainKind:'impassable',size:4,
       footprint:{shape:'axis_aligned_rectangle',...(mixedBlockers
         ?{minXMilliInches:13882,maxXMilliInches:14082,minYMilliInches:8825,maxYMilliInches:9825}
@@ -121,6 +128,9 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
   let final;
   let formationLowerBoundMilliInches;
   let mixedBlockerBounds;
+  let unobstructedLowerBoundMilliInches;
+  let placedFollowerTargetGapMilliInches;
+  const markedTargetId=rectangularTarget?'blocker':'target';
   try{
     const seats=await native.create(roomId,bound.authority);
     const head=await native.store.loadRoom(roomId);
@@ -131,12 +141,12 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
     while(raw.sourceDomain)raw=raw.sourceDomain;
     assert.deepEqual(raw.parameterSchema.bloodshardTargetUnitId.enum,rectangularBlockers?['blocker','target']:['target']);
     const slayer=state.pieces.find(row=>row.id==='slayer'),[leader,follower]=slayer.models;
-    const target=state.pieces.find(row=>row.id==='target').models[0];
-    assert.equal(target.baseShape,'round');
+    const targetPiece=state.pieces.find(row=>row.id===markedTargetId),[target]=targetPiece.models;
+    assert.ok(targetPiece.models.every(model=>model.baseShape===(rectangularTarget?'rectangle':'round')));
     const radius=(follower.baseWidthInches+target.baseWidthInches)*500+1002;
     const point=(modelId,xMilliInches,yMilliInches)=>({modelId,xMilliInches,yMilliInches,rotationDegrees:0,
       ...(elevated?{elevation:'high',supportTerrainIds:['formation-platform']}:{})});
-    const fixed={leadingModelId:leader.id,bloodshardTargetUnitId:'target',
+    const fixed={leadingModelId:leader.id,bloodshardTargetUnitId:markedTargetId,
       ...(raw.parameterSchema.paymentCardInstanceIds?{paymentCardInstanceIds:raw.parameterSchema.paymentCardInstanceIds.enum[0]}:{})};
     const diagonalLead=rotateFixturePoint(11.714,12);
     const leadPoint=diagonalBlockers
@@ -153,15 +163,17 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
       const footprint=(piece,model,position)=>createOfficialModelBaseFootprintV1({
         piece,model,position,dataBundle:state.officialModelBaseGeometryDataBundle,
       });
-      const targetBase=footprint(state.pieces.find(row=>row.id==='target'),target);
+      const targets=targetPiece.models.map(model=>footprint(targetPiece,model));
+      const targetGap=left=>Math.min(...targets.map(right=>evaluateOfficialPhysicalFootprintRelationV1({left,right})
+        .minimumSeparationMilliInches));
       const geometry={leader:footprint(slayer,leader,leadPoint),
-        follower:footprint(slayer,follower),targets:[targetBase],coherencyRangeMilliInches:raw.constraints.coherencyRangeMilliInches,
+        follower:footprint(slayer,follower),targets,coherencyRangeMilliInches:raw.constraints.coherencyRangeMilliInches,
         blockers:state.pieces.filter(row=>row.id!=='slayer').flatMap(piece=>piece.models.map(model=>({
           footprint:footprint(piece,model),minimumGapMilliInches:piece.sideKey!==slayer.sideKey?1002:0,
         })))};
       if(rectangularBlockers)assert.equal(geometry.blockers.filter(row=>row.footprint.shape==='rectangle').length,2);
       const terrainRectangles=officialSlayerFormationTerrainV1(state,'place');
-      const boundInput={...geometry,terrainRectangles,includeRectangularBlockers:rectangularBlockers};
+      const boundInput={...geometry,terrainRectangles,includeRectangularBases:rectangularBlockers};
       const certificate=measureOfficialRoundFormationBoundV1(boundInput);
       assert.ok(certificate?.lowerBoundMilliInches>1003);
       if(mixedBlockers){
@@ -176,13 +188,17 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
         };
         assert.ok(Object.values(mixedBlockerBounds).every(lower=>lower+100<certificate.lowerBoundMilliInches));
       }
-      if(terrainFormation||rectangularBlockers){
+      if(rectangularTarget){
+        assert.equal(terrainRectangles.length,startingTerrain.length+1);
+        unobstructedLowerBoundMilliInches=measureOfficialRoundFormationBoundV1({...boundInput,
+          terrainRectangles:startingTerrain}).lowerBoundMilliInches;
+        assert.ok(certificate.lowerBoundMilliInches>unobstructedLowerBoundMilliInches+100);
+        roundOnlyLowerBound=Math.max(1002,targetGap(geometry.leader)-geometry.coherencyRangeMilliInches);
+      }else if(terrainFormation||rectangularBlockers){
         roundOnlyLowerBound=measureOfficialRoundFormationBoundV1(geometry).lowerBoundMilliInches;
         assert.ok(certificate.lowerBoundMilliInches>roundOnlyLowerBound+100);
       }
-      if(rectangularBlockers)distanceToTarget=placement=>evaluateOfficialPhysicalFootprintRelationV1({
-        left:footprint(slayer,follower,placement),right:targetBase,
-      }).minimumSeparationMilliInches;
+      if(rectangularBlockers)distanceToTarget=placement=>targetGap(footprint(slayer,follower,placement));
       formationLowerBoundMilliInches=certificate.lowerBoundMilliInches;
       candidates.push(point(follower.id,11098,14950));
       const offsets=diagonalBlockers?[-3,-2,-1,0,1,2,3]:rectangularBlockers?[-2,-1,0,1,2]:[-1,0,1];
@@ -203,8 +219,10 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
       }
     }
     assert.ok(witness,'SLAYER_PLACE_FORMATION_WITNESS_REQUIRED:'+caseName+':'+lastRejected);
-    if(rectangularBlockers)assert.ok(distanceToTarget(witness.placements[1])>
-      Math.max(roundOnlyLowerBound,...Object.values(mixedBlockerBounds||{}))+1);
+    if(rectangularBlockers){
+      placedFollowerTargetGapMilliInches=distanceToTarget(witness.placements[1]);
+      assert.ok(placedFollowerTargetGapMilliInches>Math.max(roundOnlyLowerBound,...Object.values(mixedBlockerBounds||{}))+1);
+    }
     assert.throws(()=>accepts({...witness,placements:[{...leadPoint,yMilliInches:leadPoint.yMilliInches+300},witness.placements[1]]}),/DIRECTLY_TOWARDS_REQUIRED/u);
     if(!elevated)assert.throws(()=>accepts({...witness,placements:[leadPoint,{...witness.placements[1],xMilliInches:witness.placements[1].xMilliInches-250}]}),
       /CLOSEST_FORMATION_REQUIRED/u);
@@ -214,7 +232,8 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
       select:row=>row.domainId===domain.domainId,parameters:()=>witness});
     final=await native.store.loadRoom(roomId);
     const settled=final.envelope.state, actor=settled.pieces.find(row=>row.id==='slayer');
-    assert.equal(projectOfficialBloodshardBlinkRateV1(settled,actor,'target'),1);
+    assert.equal(projectOfficialBloodshardBlinkRateV1(settled,actor,markedTargetId),1);
+    if(rectangularTarget)assert.equal(projectOfficialBloodshardBlinkRateV1(settled,actor,'target'),0);
     for(const model of actor.models){
       const placed=witness.placements.find(row=>row.modelId===model.id);
       assert.equal(Math.round(model.xInches*1000),placed.xMilliInches);
@@ -234,11 +253,15 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
     assert.equal(replay.ok,true);
     assert.deepEqual(replay.envelope,final.envelope);
     assert.ok(journal[0].events.some(row=>row.type==='bloodshard_blink_target_marked'));
+    if(rectangularTarget)assert.ok(journal[0].events.some(row=>row.type==='bloodshard_blink_target_marked'
+      &&row.targetPieceId===markedTargetId));
     rows.push({definitionId,roomId,modelsPlaced:2,signedActions:journal.length,stateHash:final.envelope.stateHash,
       directoryRef:path.relative(root,dir),readOnlyColdReplay:true,
       ...(elevated?{elevationTransition:['ground','high'],supportTerrainIds:['formation-platform']}:{}),
       ...(constrained||terrainFormation||rectangularBlockers?{formationLowerBoundMilliInches}:{}),
-      ...(rectangularBlockers?{rectangularBlockerRecordKey:'army_units:hydralisk',rectangularBlockerModels:2,
+      ...(rectangularTarget?{targetRecordKey:'army_units:hydralisk',targetModels:2,targetBaseRotationDegrees:90,
+        impassableTerrainId:'formation-wall',unobstructedLowerBoundMilliInches,placedFollowerTargetGapMilliInches}:{}),
+      ...(rectangularBlockers&&!rectangularTarget?{rectangularBlockerRecordKey:'army_units:hydralisk',rectangularBlockerModels:2,
         ...(mixedBlockers?{rectangularBlockerRotationsDegrees:[130,135],impassableTerrainId:'formation-wall',mixedBlockerBounds}
           :diagonalBlockers?{rectangularBlockerRotationDegrees:135}:{})}:{})});
     console.log(JSON.stringify(rows.at(-1)));

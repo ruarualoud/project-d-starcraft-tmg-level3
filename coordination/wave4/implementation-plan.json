@@ -19,6 +19,8 @@
       "status": "in_progress",
       "evidenceRefs": [
         "coordination/wave4/ability-wiring-progress.json",
+        "docs/development/wave4/evidence/slayer-placement-rectangular-target.public.json",
+        "docs/development/wave4/evidence/slayer-placement-rectangular-target-web.public.json",
         "docs/development/wave4/detonation-consume-wiring.zh-CN.md",
         "docs/development/wave4/evidence/detonation-consume.public.json",
         "docs/development/wave4/evidence/consume-dark-swarm.public.json",
@@ -244,6 +246,7 @@
         "competitiveMapAttackVerified": true,
         "competitiveMapAttackEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-competitive-native.public.json",
         "settlementAuditEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-settlement-audit.public.json",
+        "v28TerminalSettlementAuditEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-v28-terminal-audit.public.json",
         "settlementAuditRooms": 11,
         "settlementAuditShots": 16,
         "settlementAuditWebTerminals": 4,

@@ -5,12 +5,21 @@ import { fileURLToPath } from 'node:url';
 import { allowsOfficialTemplateAdaptiveBatchOrderV13 } from '../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
 import { atomicWrite } from './lib/development-context.mjs';
 import { openWave3EngineeringStoreV1 } from './support/wave3-room-boundary-fixture-v1.mjs';
+import { verifyWave4FirebatSettlements } from './support/wave4-firebat-settlement-witness-v1.mjs';
 import { verifyWave4SiegeSettlements } from './support/wave4-siege-settlement-witness-v1.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidenceDirectory = path.join(root, 'docs/development/wave4/evidence');
 const trooperDeclaration = process.argv.includes('--trooper-declaration');
-const sources = trooperDeclaration ? [{ name: 'detonation-declaration-trooper' }] : [
+const v28Terminal = process.argv.includes('--v28-terminal');
+assert.ok(!(trooperDeclaration && v28Terminal));
+const v28Source = {
+  name: 'pvp-engineering-web-token-round-end-fire-wall-full-budget-match-standard',
+  web: true, attackRevision: 185, verifyUnmodifiedPool: true, requiresManualCasualties: true,
+  exactTerminalReplay: true,
+  coldReplayRef: 'pvp-engineering-web-token-round-end-fire-wall-full-budget-terminal-replay-standard.public.json',
+};
+const sources = v28Terminal ? [v28Source] : trooperDeclaration ? [{ name: 'detonation-declaration-trooper' }] : [
   { name: 'pvp-siege-template-printed-native', verifyUnmodifiedPool: true },
   { name: 'firebat-siege-template-coexistence' },
   { name: 'detonation-declaration' },
@@ -242,8 +251,21 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
       assert.ok(firstSignedRoll, 'The selected Shock Cannon declaration needs a signed roll to verify');
       firstSignedRoll.outcome = firstSignedRoll.outcome % 6 + 1;
       assert.throws(() => verifyWave4SiegeSettlements(changedSignedReveal, options), /must match the signed action reveals/);
-      if (verifyUnmodifiedPool) for (const batch of settlement.batches.filter(batch => !batch.skipped)) {
+      const poolChecks = v28Terminal ? completed.flatMap(shot => shot.batches) : settlement.batches;
+      if (verifyUnmodifiedPool) for (const batch of poolChecks.filter(batch => !batch.skipped)) {
         assert.equal(batch.attackDice, batch.coveredModels + (batch.mainTarget ? 4 : 0));
+      }
+      let signedShotBatches;
+      let firebatBatchRevisions;
+      if (v28Terminal) {
+        signedShotBatches = completed.map(shot => [shot.attackRevision, shot.completedRevision,
+          shot.batches.map(batch => batch.revision)]);
+        assert.deepEqual(signedShotBatches, [[69, 71, [69, 71]], [132, 134, [132, 133, 134]], [185, 187, [185, 187]]]);
+        const firebat = verifyWave4FirebatSettlements(receipts);
+        assert.deepEqual(firebat, entry.firebatSettlements);
+        assert.equal(firebat.completed.length, 1);
+        firebatBatchRevisions = firebat.completed[0].resolved.map(batch => batch.revision);
+        assert.deepEqual(firebatBatchRevisions, [80, 83]);
       }
       const selectedBatches = settlement.batches.filter(batch => batch.defenderChoice);
       if (selectedBatches.length) {
@@ -300,6 +322,7 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
         ...(entry.declarationAbility ? { declarationAbility: entry.declarationAbility } : {}),
         ...(web ? (checkpoint ? { webCheckpoint: true } : { webTerminal: true }) : {}),
         ...(coldReplayRef ? { coldReplayRef } : {}),
+        ...(signedShotBatches ? { signedShotBatches, firebatBatchRevisions } : {}),
         ...(armourReaction ? { armourReaction, completedShotsInRoom: completed.length } : {}),
         ...(siegeMode ? { siegeMode } : {}),
         ...(verifyTargetSize ? { aftershockTargets } : {}),
@@ -319,11 +342,12 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
     }
   }
 }
-assert.equal(results.length, trooperDeclaration ? 2 : 21);
-assert.equal(verifiedShots.size, trooperDeclaration ? 2 : 21);
+assert.equal(results.length, v28Terminal ? 1 : trooperDeclaration ? 2 : 21);
+assert.equal(verifiedShots.size, v28Terminal ? 3 : trooperDeclaration ? 2 : 21);
 const report = { schema: 'starcraft_tmg_wave4_siege_settlement_receipts_v1', status: 'verified_existing_scope_receipts',
   verifiedDistinctShots: verifiedShots.size, results, sourceHeldDefinitions: 39, fullMatchAdmission: false, newGameAtoms: 0 };
-const output = path.join(evidenceDirectory, trooperDeclaration ? 'pvp-siege-template-trooper-declaration-audit.public.json'
+const output = path.join(evidenceDirectory, v28Terminal ? 'pvp-siege-template-v28-terminal-audit.public.json'
+  : trooperDeclaration ? 'pvp-siege-template-trooper-declaration-audit.public.json'
   : 'pvp-siege-template-settlement-audit.public.json');
 await atomicWrite(output, JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({ evidenceRef: path.relative(root, output), verifiedShots: verifiedShots.size }));

@@ -89,15 +89,32 @@ function distanceToRectangle(edges, p) {
   return inside ? 0 : Math.min(...edges.map(edge => distance(p, segmentProjection(edge, p))));
 }
 
+function rectangleSegments({ vertices }) {
+  const corners = vertices.map(vertex => ({ x: vertex.xMilliInches, y: vertex.yMilliInches }));
+  return corners.map((corner, index) => segment(corner, corners[(index + 1) % corners.length]));
+}
+
+function circleExtrema(circle, reference) {
+  const length = distance(circle, reference);
+  if (length <= epsilon) {
+    return [offset(circle, circle.radius, 0), offset(circle, -circle.radius, 0),
+      offset(circle, 0, circle.radius), offset(circle, 0, -circle.radius)];
+  }
+  const scale = circle.radius / length;
+  return [-1, 1].map(side => offset(circle, side * scale * (reference.x - circle.x),
+    side * scale * (reference.y - circle.y)));
+}
+
 // This continuous region is a relaxation of the native formation. Closest
 // points are an interior target, a boundary extremum, or an intersection.
 // Coherency links and final placement still go through the native validator.
 export function measureOfficialRoundFormationBoundV1({
   leader, follower, targets, blockers, coherencyRangeMilliInches, terrainRectangles = [],
-  includeRectangularBlockers = false,
+  includeRectangularBases = false,
 }) {
   if (leader.shape !== 'round' || follower.shape !== 'round'
-    || targets.some(target => target.shape !== 'round')) return null;
+    || targets.some(target => target.shape !== 'round'
+      && !(includeRectangularBases && target.shape === 'rectangle'))) return null;
   const radius = follower.radiusMilliInches;
   const within = { ...point(leader), radius: coherencyRangeMilliInches
     + leader.radiusMilliInches - radius + tolerance };
@@ -111,7 +128,7 @@ export function measureOfficialRoundFormationBoundV1({
   const orientedRectangles = [];
   const orientedEdges = [];
   const forbiddenRectangles = terrainRectangles.map(bounds => ({ bounds, expansion: radius - tolerance }));
-  if (includeRectangularBlockers) {
+  if (includeRectangularBases) {
     for (const { footprint, minimumGapMilliInches = 0 } of blockers) {
       if (footprint.shape !== 'rectangle') continue;
       const clearance = minimumGapMilliInches > 0 ? minimumGapMilliInches - 0.5 : -tolerance;
@@ -125,14 +142,13 @@ export function measureOfficialRoundFormationBoundV1({
       }
       // The canonical rectangle vertices are counterclockwise. The outside
       // boundary consists of translated sides joined by arcs at the vertices.
-      const vertices = footprint.vertices.map(vertex => ({ x: vertex.xMilliInches, y: vertex.yMilliInches }));
-      const edges = vertices.map((vertex, index) => segment(vertex, vertices[(index + 1) % vertices.length]));
+      const edges = rectangleSegments(footprint);
       if (distanceToRectangle(edges, within) >= within.radius + expansion) continue;
       orientedRectangles.push({ edges, expansion });
       orientedEdges.push(...edges.map(edge => ({
         ...edge, start: offset(edge.start, edge.y * expansion, -edge.x * expansion),
       })));
-      outside.push(...vertices.map(vertex => ({ ...vertex, radius: expansion })));
+      outside.push(...edges.map(edge => ({ ...edge.start, radius: expansion })));
     }
   }
   for (const { bounds: { minX, maxX, minY, maxY }, expansion } of forbiddenRectangles) {
@@ -149,7 +165,8 @@ export function measureOfficialRoundFormationBoundV1({
     }
   }
   const edges = outsideRectangles.flatMap(rectangleBoundaries);
-  const axisSegments = orientedEdges.length ? edges.map(edge => segment(edgePoint(edge, edge.min), edgePoint(edge, edge.max))) : [];
+  const axisSegments = orientedEdges.length || targets.some(target => target.shape === 'rectangle')
+    ? edges.map(edge => segment(edgePoint(edge, edge.min), edgePoint(edge, edge.max))) : [];
   const boundaries = [within, ...outside];
   const intersections = boundaries.flatMap((circle, index) =>
     boundaries.slice(index + 1).flatMap(other => circleIntersections(circle, other)));
@@ -167,21 +184,25 @@ export function measureOfficialRoundFormationBoundV1({
   let positions = [];
   for (const target of targets) {
     const center = point(target);
-    const extrema = boundaries.flatMap(circle => {
-      const length = distance(circle, center);
-      if (length <= epsilon) {
-        return [offset(circle, circle.radius, 0), offset(circle, -circle.radius, 0),
-          offset(circle, 0, circle.radius), offset(circle, 0, -circle.radius)];
-      }
-      const scale = circle.radius / length;
-      return [-1, 1].map(side => offset(circle, side * scale * (center.x - circle.x), side * scale * (center.y - circle.y)));
-    });
-    const edgeProjections = edges.map(edge => edgePoint(edge,
-      Math.max(edge.min, Math.min(edge.max, center[edge.axis === 'x' ? 'y' : 'x']))));
-    const orientedProjections = orientedEdges.map(edge => segmentProjection(edge, center));
-    for (const position of [center, ...extrema, ...edgeProjections, ...orientedProjections, ...intersections]) {
+    const targetEdges = target.shape === 'rectangle' ? rectangleSegments(target) : [];
+    const references = targetEdges.length ? targetEdges.map(edge => edge.start) : [center];
+    const candidates = references.flatMap(reference => [
+      ...boundaries.flatMap(circle => circleExtrema(circle, reference)),
+      ...edges.map(edge => edgePoint(edge,
+        Math.max(edge.min, Math.min(edge.max, reference[edge.axis === 'x' ? 'y' : 'x'])))),
+      ...orientedEdges.map(edge => segmentProjection(edge, reference)),
+    ]);
+    // A rectangle's closest feature is a corner or the interior of a side.
+    // For side minima, include crossings and circle extrema along the side normal.
+    const sideCandidates = targetEdges.flatMap(edge => [
+      ...orientedIntersections(edge, boundaries, [...axisSegments, ...orientedEdges]),
+      ...boundaries.flatMap(circle => [-1, 1].map(sign =>
+        offset(circle, sign * edge.y * circle.radius, -sign * edge.x * circle.radius))),
+    ]);
+    for (const position of [center, ...candidates, ...sideCandidates, ...intersections]) {
       if (!feasible(position)) continue;
-      const separation = Math.max(0, distance(position, center) - radius - target.radiusMilliInches);
+      const separation = Math.max(0, targetEdges.length ? distanceToRectangle(targetEdges, position) - radius
+        : distance(position, center) - radius - target.radiusMilliInches);
       if (separation < minimum - epsilon) positions = [];
       if (separation <= minimum + epsilon) positions.push(position);
       minimum = Math.min(minimum, separation);
