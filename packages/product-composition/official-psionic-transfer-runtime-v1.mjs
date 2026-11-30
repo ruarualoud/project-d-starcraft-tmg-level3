@@ -9,7 +9,8 @@ import { createOfficialBattlefieldTokenV1, verifyOfficialBattlefieldTokenV1 }
 import { enumerateOfficialAbilityResourcePaymentsV1, resolveOfficialAbilityResourcePaymentFromCardsV1 }
   from '../rule-atoms/official-card-build-payment-rules-kernel-v1.mjs';
 import { evaluateOfficialWithinWhollyWithinV1, createOfficialModelBaseFootprintV1,
-  createOfficialPhysicalFootprintV1, evaluateOfficialPhysicalFootprintRelationV1 }
+  createOfficialBattlefieldTokenPhysicalFootprintV1, createOfficialPhysicalFootprintV1,
+  evaluateOfficialPhysicalFootprintRelationV1 }
   from '../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
 import { assertOfficialSelectedRosterSpecialAbilityWindowV1, openOfficialSelectedRosterSpecialAbilityWindowV1 }
   from './official-selected-roster-ability-runtime-v1.mjs';
@@ -95,7 +96,7 @@ export function createOfficialTokenLeadingTransferSourceV2({ catalogue, includeP
 }
 
 export function createOfficialPsionicTransferRuntimeV1({ context, source, state, roundEndConsumerReady = false,
-  displacementConsumerReady = false, closeRanksConsumerReady = false }) {
+  displacementConsumerReady = false, closeRanksConsumerReady = false, useCanonicalTokenFootprints = false }) {
   const routed = source?.schema === 'starcraft_tmg_token_leading_transfer_source_v2';
   if (!routed && source?.schema !== 'starcraft_tmg_psionic_transfer_source_v1' || source.bundleHash !== hash(without(source, 'bundleHash'))
     || !isDeepStrictEqual(source, state.officialPsionicTransferSourceBundle)) throw Error('PSIONIC_TRANSFER_SOURCE_BINDING_INVALID');
@@ -312,7 +313,8 @@ export function createOfficialPsionicTransferRuntimeV1({ context, source, state,
         dataBundle: current.officialModelBaseGeometryDataBundle, position: placed });
       for (const token of current.board.tokens.filter(row => !row.isRemoved)) {
         verifyOfficialBattlefieldTokenV1(token, current.officialBattlefieldTokenMarkerRegistry);
-        const tokenFootprint = createOfficialPhysicalFootprintV1({ objectId: token.tokenId, kind: 'battlefield_token',
+        const tokenFootprint = useCanonicalTokenFootprints ? createOfficialBattlefieldTokenPhysicalFootprintV1(token)
+          : createOfficialPhysicalFootprintV1({ objectId: token.tokenId, kind: 'battlefield_token',
           shape: token.baseShape === 'square' ? 'rectangle' : 'round',
           center: { xMilliInches: Math.round(token.coordinate.x * 1000), yMilliInches: Math.round(token.coordinate.y * 1000) },
           widthMilliInches: Math.round((token.baseWidthInches ?? token.baseDiameterInches) * 1000),

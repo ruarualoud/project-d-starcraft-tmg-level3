@@ -64,8 +64,9 @@ export const WAVE4_PHASE_PASS_ABILITY_SCOPE='scoped_native_abilities_v24';
 export const WAVE4_PHASE_PRISM_ABILITY_SCOPE='scoped_native_abilities_v25';
 export const WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE='scoped_native_abilities_v26';
 export const WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE='scoped_native_abilities_v27';
+export const WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE='scoped_native_abilities_v28';
 export const hasWave4TokenRoundEndScope=scope=>scope===WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE
-  ||scope===WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE;
+  ||scope===WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE||scope===WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE;
 const hasWave4PhasePrismScope=scope=>scope===WAVE4_PHASE_PRISM_ABILITY_SCOPE||hasWave4TokenRoundEndScope(scope);
 export const hasWave4PhasePassScope=scope=>scope===WAVE4_PHASE_PASS_ABILITY_SCOPE||hasWave4PhasePrismScope(scope);
 export const hasWave4SlayerElevatedScope=scope=>scope===WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE||hasWave4PhasePassScope(scope);
@@ -91,6 +92,7 @@ export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_CREEP_ABILITY_SCOPE,
   WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE,WAVE4_PHASE_PASS_ABILITY_SCOPE,
   WAVE4_PHASE_PRISM_ABILITY_SCOPE,WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE,WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE,
+  WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE,
 ].includes(scope);
 export const WAVE4_PVP_COCOON_DEFINITION_IDS=Object.freeze([
   OFFICIAL_COCOON_MORPH_DEFINITION_ID,OFFICIAL_COCOON_RESPAWN_DEFINITION_ID,
@@ -250,7 +252,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   if(flamer&&(rosterBound||!skirmish))characteristicDefinitionIds.push(OFFICIAL_FIREBAT_STIMPACK_ID);
   if(fireWall)characteristicDefinitionIds.push(OFFICIAL_INCINERATOR_GAUNTLETS_ID);
   if(siege)characteristicDefinitionIds.push(...siegeDefinitionIds);
-  if(deepTunnel&&abilityScope===WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE){
+  const tokenRoundEndFireWallScope=abilityScope===WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE;
+  if(deepTunnel&&(tokenRoundEndFireWallScope||abilityScope===WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE)){
     characteristicDefinitionIds.push(WAVE4_TOKEN_ROUND_END_DEFINITIONS.ravagerSquadron);
   }
   if(rosterBound){
@@ -408,6 +411,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
         includeFireWallSpecialUnitSet:true,...(scarabScope?{includeFireWallSummonSet:true}:{})}:{}),
       ...(cocoon?{includeFireWallMorphSet:true,includeFireWallRespawnSet:true}:{}),
       ...(phasePrism?{includeFireWallPhasePrism:true}:{}),
+      ...(tokenRoundEndFireWallScope&&fireWall&&tokenRoundEnd?{includeFireWallTokenRoundEnd:true}:{}),
       ...(roachling?{includeFireWallMultiModelSummon:true}:{}),
       ...(reaver?{includeReleaseBeaconLifecycle:true}:{}),
       ...(directed&&scarabScope?{includeScarabLinkedDefender:true}:{})},

@@ -70,7 +70,7 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
   includeCharge = false, includeDeployAndDisengage = false, includeCloseRanks = false, includeRelocationSet = false,
   summonSet = null, multiModelSummonSet = null, specialUnitSet = null, morphSet = null,
   includeWarpGateSet = false, includeRespawnSet = false, phasePrismSet = null, overlapPolicy = null,
-  includeCasualtyReactionContext = false,
+  includeCasualtyReactionContext = false, includeTokenRoundEndSet = false,
 } = {}) {
   const spatialMotionTypes = includeDeployAndDisengage ? [...motionTypes, 'deploy', 'disengage'] : motionTypes;
   const descriptor = { sourceRouteHash: route.routeHash,
@@ -79,7 +79,8 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
       ...(summonSet ? ['summon_single_model'] : []), ...(specialUnitSet ? ['set_special_unit'] : []),
       ...(multiModelSummonSet ? ['summon_formation'] : []),
       ...(morphSet ? ['morph_model'] : []), ...(includeWarpGateSet ? ['resolve_protoss_unique_ability'] : []),
-      ...(includeRespawnSet ? ['respawn_models'] : []), ...(phasePrismSet ? ['phase_prism_swap'] : [])],
+      ...(includeRespawnSet ? ['respawn_models'] : []), ...(phasePrismSet ? ['phase_prism_swap'] : []),
+      ...(includeTokenRoundEndSet ? ['choose_psionic_transfer_round_end'] : [])],
     damageBeforeMovement: true, endpointRangeMilliInches: route.endpointRangeMilliInches,
     ...(includeDeployAndDisengage ? { damageAgainstPendingReserveDeployment: true } : {}),
     ...(includeCharge ? { suppressChargeImpact: route.suppressChargeImpact } : {}),
@@ -113,6 +114,12 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
   const morphMotion = (action, kind) => morphSet && kind === 'unit_lifecycle' && action.effectKind === 'morph_model';
   const phasePrismMotion = (action, kind) => Boolean(phasePrismSet && kind === 'unit_lifecycle'
     && action.effectKind === 'phase_prism_swap');
+  const tokenRoundEndMotion = (action, kind) => includeTokenRoundEndSet && kind === 'psionic_round_end'
+    && action.actionType === 'choose_psionic_transfer_round_end' && action.canonicalParameters.choice === 'place';
+  const tokenRoundEndParent = state => {
+    const parent = pending(state);
+    return parent && tokenRoundEndMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind) ? parent : null;
+  };
   const generatedIdentity = value => value.generatedSetPieceId ? { generatedSetPieceId: value.generatedSetPieceId }
     : value.summonedPieceId ? { summonedPieceId: value.summonedPieceId } : {};
   const generatedId = parent => parent.generatedSetPieceId ?? parent.summonedPieceId;
@@ -144,13 +151,15 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
     const creatingSpecial = specialSetMotion(action, kind);
     const morphing = morphMotion(action, kind);
     const phasePrism = phasePrismMotion(action, kind);
+    const tokenRoundEnd = tokenRoundEndMotion(action, kind);
     if (!(kind === 'spatial' && spatialMotionTypes.includes(action.actionType))
       && !chargeMotion(action, kind) && !closeRanksMotion(action, kind) && !setMotion(action, kind)
-      && !summoning && !creatingSpecial && !morphing && !phasePrism) return null;
+      && !summoning && !creatingSpecial && !morphing && !phasePrism && !tokenRoundEnd) return null;
     const subject = summoning ? summoning.subject(state, action) : creatingSpecial ? specialUnitSet.subject(state, action)
       : morphing ? morphSet.subject(state, action) : null;
     const geometry = warpGateMotion(action, kind)
       ? { ...action.protossUniquePlan.geometryPlan, pathIgnoredForPlaceEffects: true }
+      : tokenRoundEnd ? { pathIgnoredForPlaceEffects: true, finalModelPositions: action.canonicalParameters.placementPlan.placements }
       : respawnMotion(action, kind) || phasePrism ? { pathIgnoredForPlaceEffects: true,
         finalModelPositions: action.unitLifecyclePlan.canonicalParameters.placementPlan.placements }
         : subject?.geometry || getOfficialDisplacementMovementGeometryV1(action);
@@ -233,6 +242,8 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
           ? { morphPlanHash: unitLifecyclePlan.planHash, morphDefinitionId: unitLifecyclePlan.definitionId }
         : phasePrismMotion(action.sourceAction, action.sourceRuntimeKind)
           ? { phasePrismPlanHash: unitLifecyclePlan.planHash, phasePrismDefinitionId: unitLifecyclePlan.definitionId }
+        : tokenRoundEndMotion(action.sourceAction, action.sourceRuntimeKind)
+          ? { tokenRoundEndParentHash: action.sourceAction.parentHash, tokenRoundEndEffectHash: action.sourceAction.effectHash }
         : threat.generatedSetPieceId ? { specialSetPlanHash: unitLifecyclePlan.planHash, specialSetDefinitionId: unitLifecyclePlan.definitionId }
         : unitLifecyclePlan ? { summonPlanHash: unitLifecyclePlan.planHash, summonDefinitionId: unitLifecyclePlan.definitionId }
         : { spatialPlanHash: spatialPlan.spatialPlanHash }),
@@ -286,10 +297,13 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
   const sourceAuthority = Object.freeze({
     schema: 'starcraft_tmg_automatic_hits_source_authority_v1',
     sourceBundleHash: route.routeHash, reactionTiming: includeCasualtyReactionContext ? 'inside_activation' : 'in_activation',
+    ...(includeTokenRoundEndSet ? { timingFor: hits => hits.phase === 'cleanup' ? 'outside_activation'
+      : includeCasualtyReactionContext ? 'inside_activation' : 'in_activation' } : {}),
     owns: parent => parent?.definitionId === route.definitionId,
     damageSourceSideKeyFor: parent => parent.sourceSideKey,
     ...(includeCasualtyReactionContext ? {
       reactionContextFor(state, hits) {
+        if (includeTokenRoundEndSet && hits.phase === 'cleanup') return { activeSideKey: hits.sideKey, activationId: null };
         const target = hits.automaticHits.targetUnitIds[0];
         return { activeSideKey: hits.sideKey, activationId: resolveOfficialArmourRollActivationIdV1(state, target) };
       },
@@ -334,11 +348,17 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
   function holdSet(state, parent) {
     return { ...state, [pendingKey]: seal({ ...without(parent, 'movementHash'), stage: 'set' }, 'movementHash') };
   }
-  function afterHits(result, resume, finishDestroyed, resumeCloseRanks, resumeSet, resumeGenerated) {
+  function holdReplan(state, parent) {
+    return { ...state, [pendingKey]: seal({ ...without(parent, 'movementHash'), stage: 'replan' }, 'movementHash') };
+  }
+  function afterHits(result, resume, finishDestroyed, resumeCloseRanks, resumeSet, resumeGenerated, resumeTokenRoundEnd) {
     const parent = pending(result.state);
     if (parent?.stage !== 'damage' || !result.events.some(event =>
       event.type === 'automatic_hits_complete' && event.sourcePlanHash === parent.movementHash)) return result;
     const state = release(result.state);
+    if (tokenRoundEndMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind)) {
+      return resumeTokenRoundEnd(result, state, parent);
+    }
     if (generatedId(parent) || phasePrismMotion(parent.action.sourceAction, parent.action.sourceRuntimeKind)) {
       return resumeGenerated(result, state, parent);
     }
@@ -369,17 +389,18 @@ export function createOfficialFireWallMovementRuntimeV1(route, {
         return { ...result, state: next, events: [...result.events, ...resumed.events, event] };
       }
     }
-    state[pendingKey] = seal({ ...without(parent, 'movementHash'), stage: 'replan' }, 'movementHash');
-    const event = { type: 'fire_wall_movement_replan_required', movementHash: state[pendingKey].movementHash,
+    const next = holdReplan(state, parent);
+    const event = { type: 'fire_wall_movement_replan_required', movementHash: next[pendingKey].movementHash,
       pieceId: actor.id, trainingTruth: false };
-    state.log = structuredClone(state.log);
-    state.log.at(-1).events.push(event);
-    return { ...result, state, events: [...result.events, event] };
+    next.log = structuredClone(next.log);
+    next.log.at(-1).events.push(event);
+    return { ...result, state: next, events: [...result.events, event] };
   }
   function chargeImpactSuppression(parent) {
     return parent && route.suppressChargeImpact && chargeMotion(parent.action, parent.action.sourceRuntimeKind)
       ? parent.movementHash : undefined;
   }
   return Object.freeze({ descriptor, pending, sourceAuthority, inspectMotion, open, choiceDomain, instantiateChoice, applyChoice, afterHits, acceptsReplan, release,
+    ...(includeTokenRoundEndSet ? { tokenRoundEndParent, holdReplan } : {}),
     chargeImpactSuppression, closeRanksMotion, holdFight, setMotion, holdSet, multiSummonMotion });
 }

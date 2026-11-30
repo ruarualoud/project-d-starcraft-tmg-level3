@@ -480,6 +480,18 @@
       "v27FullBudgetStandardReleaseSelectionEvidenceRef": "docs/development/wave4/evidence/pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json",
       "v27StandardOpeningEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-token-leading-coherency-full-budget-standard.public.json",
       "v27TokenWebEvidenceRef": "docs/development/wave4/evidence/token-round-end-web.public.json",
+      "v28FireWallStandard": {
+        "abilityScope": "scoped_native_abilities_v28",
+        "nativeSignedActions": 25,
+        "webSignedActions": 25,
+        "webFormSignedActions": 3,
+        "lethalNativeSignedActions": 25,
+        "bothWebSeatsRecovered": true,
+        "coldReplayVerified": true,
+        "nativeEvidenceRef": "docs/development/wave4/evidence/token-round-end-fire-wall-native.public.json",
+        "webEvidenceRef": "docs/development/wave4/evidence/token-round-end-fire-wall-web.public.json",
+        "lethalEvidenceRef": "docs/development/wave4/evidence/token-round-end-fire-wall-lethal.public.json"
+      },
       "fullMatchAdmission": false
     },
     "latestEngineeringMediaEvidence": {

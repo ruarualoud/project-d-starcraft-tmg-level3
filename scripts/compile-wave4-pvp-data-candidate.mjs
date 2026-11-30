@@ -170,6 +170,25 @@ export function createWave4PvpRoachlingSkirmishRosters(){
     ])];
 }
 
+export function createWave4PvpFireWallTokenSkirmishRosters(){
+  const [firebat]=createWave4PvpCocoonSkirmishRosters();
+  return [firebat,roster('player2','Skirmish',500,'nerazim',['gateway'],[
+    unit('adept','adept','small',['Guidance']),unit('zealot','zealot'),unit('stalker','stalker'),
+  ])];
+}
+
+export function createWave4PvpFireWallTokenStandardRosters(){
+  const terran=createWave4PvpRosterCandidates({siegeTemplateDemo:true,fireWallDemo:true})
+    .find(row=>row.sideKey==='player1'&&row.scaleId==='Standard');
+  const [,zerg]=createWave4PvpCocoonStandardRosters();
+  return [{...terran,
+    tacticalCardRecordKeys:['armory','barracks__reactor_','factory','academy','supply_depot'].map(key=>'tactical_cards:'+key),
+    units:[...terran.units,unit('raynor','jim_raynor'),unit('goliath','goliath'),unit('raven','raven'),
+      unit('medic-1','medic'),unit('marauder','marauder','large'),unit('marine','marine','large'),
+      unit('firebat-reserve','firebat'),unit('medic-2','medic')],
+  },zerg];
+}
+
 export function createWave4PvpCocoonStandardRosters(){
   return [
     roster('player1','Standard',2000,'nerazim',['gateway','robotics_support_bay','nexus','warp_gate','templar_archives'],[

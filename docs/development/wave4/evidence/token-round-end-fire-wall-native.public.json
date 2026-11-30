@@ -1,0 +1,54 @@
+{
+  "schema": "starcraft_tmg_wave4_shared_token_round_end_v1",
+  "status": "passed_scoped",
+  "abilityScope": "scoped_native_abilities_v28",
+  "roomId": "wave4-token-round-end-KWtZNu",
+  "directoryRef": "build/wave4-web/token-round-end-KWtZNu",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v3",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "sourceBundleHash": "ef730b605ec02e607613d611bf47b60f0061450f039c119045004be724897a0f",
+  "choices": [
+    {
+      "sideKey": "player2",
+      "pieceId": "ravager",
+      "definitionId": "unit:ravager/deep-tunnel-movement-phase@1",
+      "tokenId": "ravager-burrow-ab95e095678176c22f6fc72f",
+      "tokenKind": "ravager_burrow",
+      "baseDiameterMm": 32,
+      "choice": "place",
+      "paidRevision": 5,
+      "placementRevision": 23,
+      "resourceCost": 1
+    }
+  ],
+  "signedActions": 25,
+  "stateHash": "18ae6f97b6ef826f9f64e8bfa70925ba3f6e88b73a6dafd5f52b23ec52c74c35",
+  "fireWall": {
+    "tokenId": "fire-wall:1:firebat",
+    "firstRevision": 20,
+    "hits": 5,
+    "totalDamage": 4,
+    "casualties": 0,
+    "resolution": "resumed",
+    "endpointModelIds": [
+      "ravager-model-1"
+    ],
+    "timing": "outside_activation"
+  },
+  "coldReplayVerified": true,
+  "sourceHeldDefinitions": 39,
+  "newGameAtoms": 0,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "scale": "Standard",
+  "budgetBySide": {
+    "player1": {
+      "mineralBudget": 2000,
+      "mineralSpent": 460
+    },
+    "player2": {
+      "mineralBudget": 2000,
+      "mineralSpent": 2000
+    }
+  }
+}

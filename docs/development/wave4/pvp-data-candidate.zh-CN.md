@@ -105,6 +105,10 @@ v26 轮末在工程原生房实签 25 次并通过冷重放。原有生命周期
 
 v27 为实购 Ravager 或 Cocoon 路线产生的 Ravager 绑定已有的 4 英寸 Squadron。原生棋位的 Adept 与 Ravager 分别在第 20／23 签整队落地。Ravager 的轮末棋面记录 4000 毫英寸队形范围，两枚已付费标记在清理时移除。25 个原签冷重放与终态一致。新增游戏原子 0。[v27 轮末原签](evidence/token-round-end-native.public.json)
 
+v28 在同房具备火墙和标记引导摆放时接入轮末中断。落点校验按火墙实际矩形轮廓计算。原生和 Web 两间 2000 分规模专项房各有 25 签，双方实花 460／2000 分。初次触发消耗原火墙，先结算激活外 HITS 5 (1)，幸存 Ravager 在第 23 签完成已付费的摆放。Web 由桌面席摆火墙，390 px 席支付 Burrow 并提交轮末落点。双席恢复和独立冷重放均通过。[原生](evidence/token-round-end-fire-wall-native.public.json) · [Web 双席](evidence/token-round-end-fire-wall-web.public.json)
+
+采用 Ravager 剩 1 伤口的声明棋位复验致死分支。第 23 签先结算 3 点伤害并移除 Ravager 及其 Burrow，随后取消同一轮末摆放。第 24 签关闭该轮末机会，第 25 签清理。原生独立冷重放一致。[致死取消](evidence/token-round-end-fire-wall-lethal.public.json)
+
 v27 的 2000 分 Web 原房双方都花满预算。桌面席导出与重导后，房主服务默认值切回 v19，390 px 受邀席仍由准备房的冻结 v27 Builder 提交。独立服务恢复双席时保留同一候选、同一棋面及 Ravager 的 Squadron 来源定义。[v27 满额建房与双席恢复](evidence/pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json)
 
 v27 原房第三轮从第 77 签续打时，Reaver 的 Siege Triangulation 触发位移模型归属校验。位移查询与执行现在从签名几何计划读取实际移动单位。第 78 签由桌面席确认，移动单位为 Solarite Scarab，行动来源仍记录为 Reaver。该签的前态哈希与第 77 签一致。[v27 原房第 78 签](evidence/pvp-reaver-child-displacement-v27-original-web.public.json)
