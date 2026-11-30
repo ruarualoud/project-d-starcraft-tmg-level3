@@ -12,8 +12,10 @@ export const OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY = 'official_slayer_direct
 export const OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY = 'official_slayer_directed_actions_v5';
 export const OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY = 'official_slayer_directed_actions_v6';
 export const OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY = 'official_slayer_directed_actions_v7';
+export const OFFICIAL_SLAYER_MEASURED_DIRECTIONS_POLICY = 'official_slayer_directed_actions_v8';
 export const hasOfficialSlayerElevatedDirectionsV1 = state =>
-  state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY;
+  state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY
+  || state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_MEASURED_DIRECTIONS_POLICY;
 export const hasOfficialSlayerCompoundTerrainV1 = state =>
   state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
   || hasOfficialSlayerElevatedDirectionsV1(state);
@@ -125,10 +127,22 @@ function assertBloodshardFormation(state, actor, target, leader, initialBase, de
           footprint: createOfficialModelBaseFootprintV1({ piece: unit, model: member, dataBundle }),
           minimumGapMilliInches: unit.sideKey === actor.sideKey ? 0 : formation.minimumEnemyGapMilliInches,
         })));
+      const measured = state.officialSlayerDirectedActionsPolicy === OFFICIAL_SLAYER_MEASURED_DIRECTIONS_POLICY;
+      if (measured) {
+        for (const terrain of state.board.terrain) {
+          if (terrain.isRemoved || terrain.isDestroyed || !officialTerrainBlocksModelPlacementV1(terrain)) continue;
+          for (const footprint of createOfficialTerrainCellFootprintsV1(terrain)) {
+            if (footprint.shape === 'rectangle' && footprint.rotationDegrees === 0) continue;
+            blockers.push({ footprint, minimumGapMilliInches: 0 });
+          }
+        }
+      }
       const certificate = measureOfficialRoundFormationBoundV1({
         leader: leaderBase, follower: footprint(model, move), targets: targetBases, blockers,
         coherencyRangeMilliInches: formation.coherencyRangeMilliInches,
         terrainRectangles: officialSlayerFormationTerrainV1(state, 'place'),
+        includeMeasuredBases: measured,
+        board: measured ? { width: Math.round(state.board.widthInches * 1000), height: Math.round(state.board.heightInches * 1000) } : undefined,
         includeRectangularBases: hasOfficialSlayerElevatedDirectionsV1(state),
       });
       if (certificate && distanceToTarget(footprint(model, move)) <= certificate.lowerBoundMilliInches + 1) continue;

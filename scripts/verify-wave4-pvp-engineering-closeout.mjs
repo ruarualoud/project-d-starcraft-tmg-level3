@@ -19,6 +19,7 @@ const progress = await read('coordination/wave4/ability-wiring-progress.json');
 const heldIds = new Set(progress.sourceHeldDefinitions.map(row => row.definitionId));
 const { releaseId, manifestHash: sourceHash, selectedRecords, excludedHeldRecords } = candidate;
 const { abilityScope } = builder;
+const atomSnapshot = progress.atomAdmissionScope.byAbilityScope[abilityScope];
 const firebatTemplateMillimetres = [190, 60];
 
 assert.equal(heldIds.size, 39);
@@ -104,8 +105,8 @@ const result = {
     coverageRef: ref('firebat-flamer-coverage'), fightRef: ref('firebat-flamer-melee-web') },
   media: { builderRef: ref('pvp-builder-media-web-v28'), battlefieldRef: ref('pvp-battlefield-media-web-v28') },
   siegeAuditRef: ref('pvp-siege-template-v28-terminal-audit'),
-  completedNonHeldAtoms: progress.atomAdmissionScope.implementedCumulativeAtoms,
-  remainingFullAdmissionAtomIds: progress.atomAdmissionScope.remainingNonHeldAtomIds,
+  completedNonHeldAtoms: atomSnapshot.implementedCumulativeAtoms,
+  remainingFullAdmissionAtomIds: atomSnapshot.remainingNonHeldAtomIds,
   fullMatchAdmission: false, productionReady: false, modelCalls: 0,
 };
 const output = ref('pvp-engineering-closeout');

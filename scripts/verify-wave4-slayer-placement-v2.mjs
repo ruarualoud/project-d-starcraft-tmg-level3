@@ -10,7 +10,7 @@ import { declareWave3EngineeringCoherencyV1 } from './support/wave3-room-boundar
 import { createOfficialReleaseRosterStateV2 } from '../packages/product-composition/official-release-roster-state-v2.mjs';
 import { OFFICIAL_BLOODSHARD_BLINK_ID, OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY, OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY,
   OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY, OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY,
-  OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY, OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY,
+  OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY, OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY, OFFICIAL_SLAYER_MEASURED_DIRECTIONS_POLICY,
   officialSlayerFormationTerrainV1, projectOfficialBloodshardBlinkRateV1 }
   from '../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import { createOfficialModelBaseFootprintV1, evaluateOfficialPhysicalFootprintRelationV1 }
@@ -20,8 +20,9 @@ import { createOfficialTerrainPieceV1 } from '../packages/rule-atoms/official-te
 import { atomicWrite } from './lib/development-context.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const rectangularBlockers=process.argv.includes('--rectangular-blockers');
-const rectangularTarget=process.argv.includes('--rectangular-target');
+const measuredTarget=process.argv.includes('--measured-target');
+const rectangularBlockers=measuredTarget||process.argv.includes('--rectangular-blockers');
+const rectangularTarget=measuredTarget||process.argv.includes('--rectangular-target');
 const mixedBlockers=process.argv.includes('--mixed-blockers');
 const diagonalBlockers=mixedBlockers||process.argv.includes('--diagonal-blockers');
 assert.ok(!diagonalBlockers||rectangularBlockers);
@@ -44,18 +45,18 @@ const side=(sideKey,faction,cards,id,key,compositionKind)=>({sideKey,scaleId:'St
   factionRecordKey:'tactical_cards:'+faction,tacticalCardRecordKeys:cards.map(card=>'tactical_cards:'+card),
   units:[{unitInstanceId:id,recordKey:'army_units:'+key,compositionKind,upgrades:[]}]});
 const rows=[];
-const compoundTerrain=process.argv.includes('--compound-terrain');
+const compoundTerrain=measuredTarget||process.argv.includes('--compound-terrain');
 const elevated=process.argv.includes('--elevated');
 if(elevated)assert.equal(compoundTerrain,true);
 if(rectangularBlockers)assert.ok(compoundTerrain&&!elevated);
 const formationTerrain=compoundTerrain||process.argv.includes('--formation-terrain');
 const terrainDirections=formationTerrain||process.argv.includes('--terrain-directions');
 const certified=terrainDirections||process.argv.includes('--certified-directions');
-const policy=rectangularBlockers?OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY:compoundTerrain?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
+const policy=measuredTarget?OFFICIAL_SLAYER_MEASURED_DIRECTIONS_POLICY:rectangularBlockers?OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY:compoundTerrain?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
   :formationTerrain?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
   :terrainDirections?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
   :certified?OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY:OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY;
-const blockerCaseName=rectangularTarget?'rectangular-target'
+const blockerCaseName=measuredTarget?'measured-target':rectangularTarget?'rectangular-target'
   :mixedBlockers?'mixed-blockers':diagonalBlockers?'diagonal-blockers':'rectangular-blockers';
 const cases=rectangularBlockers ? [{definitionId:phase,caseName:'warp-prism-'+blockerCaseName}] : elevated
   ?[{definitionId:blink,caseName:'blink-elevated'}]
@@ -74,9 +75,9 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
   if(constrained)for(const unitInstanceId of ['north','south']){
     friendly.units.push({unitInstanceId,recordKey:'army_units:slayer__stalker_',compositionKind:'small',upgrades:[]});
   }
-  const enemy=rectangularBlockers?side('player2','zerg_swarm',['accelerating_creep','hatchery','hive'],'target','ravager','small')
+  const enemy=measuredTarget?side('player2','terran_armed_forces',['armory'],'target','goliath','small'):rectangularBlockers?side('player2','zerg_swarm',['accelerating_creep','hatchery','hive'],'target','ravager','small')
     :side('player2','terran_armed_forces',['armory'],'target','goliath','small');
-  if(rectangularBlockers)enemy.units.push({unitInstanceId:'blocker',recordKey:'army_units:hydralisk',compositionKind:'small',upgrades:[]});
+  if(rectangularBlockers)enemy.units.push({unitInstanceId:'blocker',recordKey:measuredTarget?'army_units:raven':'army_units:hydralisk',compositionKind:'small',upgrades:[]});
   const {state:roster}=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds:ids,
     characteristicDefinitionIds,relocationDefinitionIds:[blink,phase],
     includeAbilitySourcePhases:true,includeMelee:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true,
@@ -142,7 +143,7 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
     assert.deepEqual(raw.parameterSchema.bloodshardTargetUnitId.enum,rectangularBlockers?['blocker','target']:['target']);
     const slayer=state.pieces.find(row=>row.id==='slayer'),[leader,follower]=slayer.models;
     const targetPiece=state.pieces.find(row=>row.id===markedTargetId),[target]=targetPiece.models;
-    assert.ok(targetPiece.models.every(model=>model.baseShape===(rectangularTarget?'rectangle':'round')));
+    assert.ok(targetPiece.models.every(model=>model.baseShape===(measuredTarget?'measured_contour':rectangularTarget?'rectangle':'round')));
     const radius=(follower.baseWidthInches+target.baseWidthInches)*500+1002;
     const point=(modelId,xMilliInches,yMilliInches)=>({modelId,xMilliInches,yMilliInches,rotationDegrees:0,
       ...(elevated?{elevation:'high',supportTerrainIds:['formation-platform']}:{})});
@@ -171,9 +172,9 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
         blockers:state.pieces.filter(row=>row.id!=='slayer').flatMap(piece=>piece.models.map(model=>({
           footprint:footprint(piece,model),minimumGapMilliInches:piece.sideKey!==slayer.sideKey?1002:0,
         })))};
-      if(rectangularBlockers)assert.equal(geometry.blockers.filter(row=>row.footprint.shape==='rectangle').length,2);
+      if(rectangularBlockers&&!measuredTarget)assert.equal(geometry.blockers.filter(row=>row.footprint.shape==='rectangle').length,2);
       const terrainRectangles=officialSlayerFormationTerrainV1(state,'place');
-      const boundInput={...geometry,terrainRectangles,includeRectangularBases:rectangularBlockers};
+      const boundInput={...geometry,terrainRectangles,includeRectangularBases:rectangularBlockers,includeMeasuredBases:measuredTarget};
       const certificate=measureOfficialRoundFormationBoundV1(boundInput);
       assert.ok(certificate?.lowerBoundMilliInches>1003);
       if(mixedBlockers){
@@ -259,7 +260,7 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
       directoryRef:path.relative(root,dir),readOnlyColdReplay:true,
       ...(elevated?{elevationTransition:['ground','high'],supportTerrainIds:['formation-platform']}:{}),
       ...(constrained||terrainFormation||rectangularBlockers?{formationLowerBoundMilliInches}:{}),
-      ...(rectangularTarget?{targetRecordKey:'army_units:hydralisk',targetModels:2,targetBaseRotationDegrees:90,
+      ...(rectangularTarget?{targetRecordKey:measuredTarget?'army_units:raven':'army_units:hydralisk',targetModels:state.pieces.find(piece=>piece.id===markedTargetId).models.length,targetBaseRotationDegrees:90,
         impassableTerrainId:'formation-wall',unobstructedLowerBoundMilliInches,placedFollowerTargetGapMilliInches}:{}),
       ...(rectangularBlockers&&!rectangularTarget?{rectangularBlockerRecordKey:'army_units:hydralisk',rectangularBlockerModels:2,
         ...(mixedBlockers?{rectangularBlockerRotationsDegrees:[130,135],impassableTerrainId:'formation-wall',mixedBlockerBounds}
@@ -267,7 +268,7 @@ for(const {definitionId,caseName,constrained,terrainFormation} of selected){
     console.log(JSON.stringify(rows.at(-1)));
   }finally{cold.close();}
 }
-const version=rectangularBlockers?'v7':compoundTerrain?'v6':formationTerrain?'v5':terrainDirections?'v4':certified?'v3':'v2';
+const version=measuredTarget?'v8':rectangularBlockers?'v7':compoundTerrain?'v6':formationTerrain?'v5':terrainDirections?'v4':certified?'v3':'v2';
 await atomicWrite(only?path.join(directory,'result.public.json')
   :path.join(root,'docs/development/wave4/evidence/slayer-placement-'+(rectangularBlockers?blockerCaseName:elevated?'elevated':version)+'.public.json'),JSON.stringify({
   schema:'starcraft_tmg_wave4_slayer_placement_'+version,status:'passed_scoped',results:rows,fullMatchAdmission:false,modelCalls:0,

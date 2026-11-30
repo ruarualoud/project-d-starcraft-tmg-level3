@@ -232,11 +232,11 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
     const policies=[OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V2,
       OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V3,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V4,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V5,
       OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V6,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V7,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V8,
-      OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V9,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V10,OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1];
+      OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V9,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V10,OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1,OFFICIAL_BEFORE_CASUALTY_COMBINED_POLICY_V1];
     const policy=policies.find(row=>row.version===beforeCasualtyPolicyVersion);
     if(!policy)throw Error('RELEASE_ROSTER_BEFORE_CASUALTY_POLICY_VERSION_INVALID');
     state.officialBeforeCasualtyBatchPolicy=structuredClone(policy);
-    if(['1.7.0','1.8.0','1.9.0'].includes(beforeCasualtyPolicyVersion)){
+    if(['1.7.0','1.8.0','1.9.0','1.11.0'].includes(beforeCasualtyPolicyVersion)){
       if(context.manifest.source.references.faq?.byteHash!==OFFICIAL_FAQ_REACTION_POLICY_V13.sourceByteHash)
         throw Error('RELEASE_ROSTER_BEFORE_CASUALTY_FAQ_SOURCE_REQUIRED');
       state.officialFaqReactionPolicy=structuredClone(OFFICIAL_FAQ_REACTION_POLICY_V13);
@@ -504,7 +504,7 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
   }
   if (includePlague) {
     state.officialPlagueResolutionPolicy = createOfficialPlagueResolutionPolicyV1({ context,
-      source: state.officialPlagueCoverageSourceBundle, paymentInterruption:beforeCasualtyPolicyVersion==='1.9.0' && includeBeforeCasualtyBatch });
+      source: state.officialPlagueCoverageSourceBundle, paymentInterruption:includeBeforeCasualtyBatch && state.officialBeforeCasualtyBatchPolicy.reserveCommittedPaymentBeforeReactions===true });
     state.officialNonLethalDamagePolicy = structuredClone(OFFICIAL_NON_LETHAL_DAMAGE_POLICY_V1);
   }
   if (includeKhassarMovement) {
@@ -692,4 +692,4 @@ export function refreshOfficialReleaseRosterDerivedStateV2({ context, state }) {
   next.officialSelectedRosterAbilityRuntimeDescriptor = createOfficialSelectedRosterAbilityRuntimeV1(next).descriptor;
   return next;
 }
-import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V2,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V3,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V4,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V5,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V6,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V7,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V8,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V9,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V10,OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1} from '../rule-atoms/official-before-casualty-batch-v1.mjs';
+import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V2,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V3,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V4,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V5,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V6,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V7,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V8,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V9,OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V10,OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1,OFFICIAL_BEFORE_CASUALTY_COMBINED_POLICY_V1} from '../rule-atoms/official-before-casualty-batch-v1.mjs';

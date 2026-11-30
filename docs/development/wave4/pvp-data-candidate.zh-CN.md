@@ -1,5 +1,21 @@
 # Wave4 人人对战统一工程数据
 
+## v29 人人对战工程房收尾
+
+119 条来源记录中选入 115 条。可用记录需要的新增规则原子已完成 **16/16**，本轮补齐其中 3 个，对应 5 个能力 ID。冻结差分共有 18 个所需原子，其中 2 个只由隔离记录使用。Alarak、Archon、Infested Goliath、Infested Siege Tank 共 39 个来源定义继续隔离。[逐 ID 台账与消费者导出](../../../coordination/wave4/ability-wiring-progress.json) · [准入计数](evidence/atom-admission-scope.public.json)
+
+| 本轮原子 | 实际消费者 | 定点验收 |
+| --- | --- | --- |
+| Firebat 逐模型替换攻击骰 | Fire it Up 使用远程盖板批次。Need A Light? 使用近战武器分配、Close Ranks 和目标反应后继。 | 火墙后继续原武器，普通骰、盖板主目标、友军溅射各结算一次。HIDDEN 反应后恢复武器选择，移动只执行一次。远程 Perdition Flamethrower 的 INSTANT 对两个批次生效。[混合近战与冷重放](evidence/firebat-flamer-melee-combined.public.json) · [HIDDEN 后继](evidence/firebat-hidden-loss-continuation.public.json) · [远程 INSTANT](evidence/firebat-ranged-dark-swarm.public.json) |
+| 移除伤亡前触发 Detonation | Infested Marine 与 Infested Trooper 共用伤亡保留和恢复执行器。新房同时绑定火墙、Disengage 和 Consume。 | v29 的 Disengage 先保留最后一个模型供双方反应，放弃后只移除一次。触发引爆、Consume 支付和火墙伤亡沿用已签专项。[v29 房间与移除回执](evidence/combined-ability-room.public.json) · [Consume](evidence/consume-web.public.json) · [火墙引爆](evidence/fire-wall-movement-detonation.public.json) |
+| Slayer 放置前选方向并标记攻击目标 | Bloodshard Blink 从自身 Blink 与 Warp Prism 的 Phase 两个 PLACE 入口使用同一队形校验和目标攻击加成。 | 同一挡墙和旋转 Raven 实测底座下，两种入口都完成双模型落点及冷重放。无遮挡时最近边距 1.001 英寸，有挡墙时实际落点为 4.795 英寸。落点仍需满足原生合法性及最近距离证明。[两种 PLACE 回执](evidence/slayer-placement-measured-target.public.json) |
+
+新建 Wave4 工程房默认使用 `scoped_native_abilities_v29`，也可显式指定 `--wave4-human-abilities`。火兵泪滴盖板长 190 mm、最宽 60 mm，仅作工程估算。Siege Tank 的 Shock Cannon 保留单独的 127 mm 圆形盖板以及主批、溅射和 Surge 结算。[Siege 终局逐批核对](evidence/pvp-siege-template-v28-terminal-audit.public.json)
+
+满额 500 分与 2000 分两间 v28 Web 原房均已打完五轮并由双方独立冷重放，分别在第 168 签以 1–2、第 248 签以 5–1 结束。v29 验收复用这两场，仅对本次改动签入短场景。生产发布、付费模型、K3、AI 对局及复盘继续暂停。[两间原房终局回执](evidence/pvp-engineering-closeout.public.json)
+
+## 初版候选与历史验收
+
 `wave4-u98-c88-r50-pvp-data-engineering-v1` 将分别核过的单位、底座、新卡和 Tal’darim 能力身份绑定到同一份候选清单。119 条来源记录中选入 115 条。Alarak、Archon、Infested Goliath 和 Infested Siege Tank 四条记录所涉及的 39 个来源阻断定义继续隔离。Stukov 军表中的 Goliath 使用已核准的普通 Goliath 来源记录。
 
 | 建军上限 | 玩家一 | 玩家二 |
@@ -113,7 +129,7 @@ v28 的 500 分对阵双方花满。桌面席导入、导出和重导军表后�
 
 500 分另用 Adept 原领队剩 1 伤口的专项棋面。轮末第 20 签触发火墙，结算 5 点伤害，移除领队在内的两名模型。390 px 席第 25 签另选领队并提交两名幸存者的落点，既付的 1 PE 保持原扣款。27 签独立冷重放一致。[领队重排](evidence/token-round-end-fire-wall-replan-web.public.json)
 
-Nerazim Watchers 的原生 500 分专项也实签了 Shade、火墙伤亡及第 25 签领队重排，27 签独立冷重放一致。Incinerator Gauntlets 的轮末 SET 由原有火墙执行器调用 HITS，再交回共享轮末摆放队列。合计完成 13／16 个有准入来源的新增规则原子，整版准入仍待完成。[Watchers 原生重排](evidence/token-round-end-fire-wall-watchers-replan-native.public.json)
+Nerazim Watchers 的原生 500 分专项也实签了 Shade、火墙伤亡及第 25 签领队重排，27 签独立冷重放一致。Incinerator Gauntlets 的轮末 SET 由原有火墙执行器调用 HITS，再交回共享轮末摆放队列。v28 在此时完成了 13／16 个有准入来源的新增规则原子。[Watchers 原生重排](evidence/token-round-end-fire-wall-watchers-replan-native.public.json)
 
 v28 Builder 复核 21 条媒体绑定。500 分原房的第 29 签副本供战桌媒体独立恢复。桌面和 390 px 席均加载 Firebat 商品照，11 条单位媒体状态与 Builder 一致。本地 BGM 实际循环并暂停，两席查看前后的棋面与重放相同。[Builder 媒体](evidence/pvp-builder-media-web-v28.public.json) · [战桌媒体](evidence/pvp-battlefield-media-web-v28.public.json)
 

@@ -9,7 +9,7 @@
     "records": 38,
     "requiredNewAtoms": 18,
     "withdrawnOnlyCandidateAtoms": 3,
-    "implementedNewGameAtoms": 13
+    "implementedNewGameAtoms": 16
   },
   "sourceCompilation": {
     "exactReactionRevisions": 11,
@@ -88,7 +88,12 @@
         "Skirmish": 100,
         "Standard": 173
       },
-      "standardShockCannonRevisions": [57, 88, 123, 162],
+      "standardShockCannonRevisions": [
+        57,
+        88,
+        123,
+        162
+      ],
       "sourceHeldDefinitions": 39,
       "fullMatchAdmission": false,
       "evidenceRefs": [
@@ -338,9 +343,7 @@
     }
   ],
   "next": [
-    "续验 Firebat FT 的盖板结算与工程几何证据。",
-    "核对 Slayer 通行和队形边界，以及 Detonation 的其余委托、激活外与直接移除消费者。",
-    "续打并冷重放新版 500／2000 分原房，核对同版建军、媒体和终局证据。"
+    "39 条来源隔离项仅在取得可核对的新来源后重审。"
   ],
   "modelCalls": 0,
   "trainingTruth": false,
@@ -421,12 +424,21 @@
     "explicitPhasePassHandoff": {
       "wave3Policy": "offer_turn_until_passed_v1",
       "missingFromFrozenScope": "scoped_native_abilities_v23",
-      "verifiedAbsentFromScales": ["Skirmish", "Standard"],
+      "verifiedAbsentFromScales": [
+        "Skirmish",
+        "Standard"
+      ],
       "boundInScope": "scoped_native_abilities_v24",
-      "verifiedBoundScales": ["Skirmish", "Standard"],
+      "verifiedBoundScales": [
+        "Skirmish",
+        "Standard"
+      ],
       "nativeSignedActions": 16,
       "webSignedActions": 5,
-      "mandatoryWebPassSeats": ["player1", "player2"],
+      "mandatoryWebPassSeats": [
+        "player1",
+        "player2"
+      ],
       "webNextPhase": "assault",
       "bothSeatsReplayVerified": true,
       "skirmishOpeningEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-explicit-phase-pass-skirmish.public.json",
@@ -546,7 +558,7 @@
     "stagedPvpDataCandidateRecords": 115,
     "stagedPvpDataCandidateEvidenceRef": "docs/development/wave4/evidence/pvp-data-candidate.public.json",
     "requiredNewGameAtoms": 18,
-    "implementedNewGameAtoms": 13,
+    "implementedNewGameAtoms": 16,
     "sourceHeldDefinitions": 39,
     "fullWave4MatchAdmission": false,
     "creepBuilderDefinitions": 3,
@@ -4427,11 +4439,14 @@
         "docs/development/wave4/evidence/firebat-flamer-attack-web.public.json",
         "docs/development/wave4/evidence/firebat-stimpack-flamer.public.json",
         "docs/development/wave4/evidence/firebat-siege-template-coexistence.public.json",
-        "docs/development/wave4/evidence/firebat-settlement-audit.public.json"
+        "docs/development/wave4/evidence/firebat-settlement-audit.public.json",
+        "docs/development/wave4/evidence/firebat-ranged-dark-swarm.public.json"
       ],
       "engineeringEstimatedTemplateGeometry": true,
-      "allConsumersVerified": false,
-      "fullMatchAdmission": false
+      "allConsumersVerified": true,
+      "fullMatchAdmission": false,
+      "fullAtomAdmission": true,
+      "atomAdmissionScope": "scoped_native_abilities_v29"
     },
     {
       "definitionId": "unit:firebat/need-a-light-combat-phase@1",
@@ -4444,7 +4459,7 @@
       "executionBound": true,
       "nativeSuccessorsVerified": true,
       "webVerified": true,
-      "verifiedScope": "native_close_ranks_and_in_place_mixed_fight_plus_web_in_place_mixed_fight_replay_with_engineering_template",
+      "verifiedScope": "native_close_ranks_and_in_place_mixed_fight_plus_web_in_place_mixed_fight_replay_with_engineering_template; signed interrupted Close Ranks, HIDDEN loss, target reaction and original mixed batches",
       "consumerRefs": [
         {
           "file": "packages/rule-atoms/official-firebat-model-substitution-v1.mjs",
@@ -4461,6 +4476,14 @@
         {
           "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
           "exportName": "createOfficialFirebatMeleeBatchActionV1"
+        },
+        {
+          "file": "packages/product-composition/official-melee-target-reaction-runtime-v1.mjs",
+          "exportName": "createOfficialMeleeTargetReactionRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-fire-wall-movement-v1.mjs",
+          "exportName": "createOfficialFireWallMovementRuntimeV1"
         }
       ],
       "evidenceRefs": [
@@ -4468,11 +4491,15 @@
         "docs/development/wave4/evidence/firebat-flamer-melee-close-ranks.public.json",
         "docs/development/wave4/evidence/firebat-flamer-melee-web.public.json",
         "docs/development/wave4/evidence/firebat-stimpack-flamer-melee.public.json",
-        "docs/development/wave4/evidence/firebat-settlement-audit.public.json"
+        "docs/development/wave4/evidence/firebat-settlement-audit.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-melee-combined.public.json",
+        "docs/development/wave4/evidence/firebat-hidden-loss-continuation.public.json"
       ],
       "engineeringEstimatedTemplateGeometry": true,
-      "allConsumersVerified": false,
-      "fullMatchAdmission": false
+      "allConsumersVerified": true,
+      "fullMatchAdmission": false,
+      "fullAtomAdmission": true,
+      "atomAdmissionScope": "scoped_native_abilities_v29"
     },
     {
       "definitionId": "unit:firebat/incinerator-gauntlets-movement-phase@1",
@@ -4752,9 +4779,754 @@
         "newGameAtoms": 0,
         "fullMatchAdmission": false
       }
+    },
+    {
+      "definitionId": "unit:infested_marine/detonation-any-phase@1",
+      "classification": "new_semantics",
+      "requiredAtomId": "rule-atom:wave4/before-casualty-batch-detonation@1",
+      "sourceCompiled": true,
+      "rangedHostVerified": true,
+      "allConsumersVerified": true,
+      "fullAtomAdmission": true,
+      "webRangedSuccessorVerified": true,
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-before-casualty-runtime-v1.mjs",
+          "exportName": "createOfficialBeforeCasualtyRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs",
+          "exportName": "resumeOfficialSelectedRosterRangedBeforeCasualtyV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "resumeOfficialSelectedRosterMeleeBeforeCasualtyV1"
+        },
+        {
+          "file": "packages/product-composition/official-automatic-hits-runtime-v1.mjs",
+          "exportName": "createOfficialAutomaticHitsRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-blast-template-attack-runtime-v1.mjs",
+          "exportName": "createOfficialBlastTemplateAttackRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
+          "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
+        },
+        {
+          "file": "packages/product-composition/official-current-product-match-runtime-v1.mjs",
+          "exportName": "createOfficialEngineeringScopedRoundRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-before-casualty-runtime-v1.mjs",
+          "exportName": "stageOfficialBeforeCasualtyContinuationV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-overwatch-attack-policy-v1.mjs",
+          "exportName": "readOfficialOverwatchAttackGrantV1"
+        },
+        {
+          "file": "packages/product-composition/official-auto-turret-overwatch-runtime-v1.mjs",
+          "exportName": "createOfficialAutoTurretOverwatchRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-khassar-de-templari-v1.mjs",
+          "exportName": "createOfficialKhassarShotV1"
+        },
+        {
+          "file": "packages/product-composition/official-khassar-de-templari-v1.mjs",
+          "exportName": "createOfficialKhassarFightV1"
+        },
+        {
+          "file": "packages/product-composition/official-khassar-de-templari-v1.mjs",
+          "exportName": "createOfficialKhassarChargeV1"
+        },
+        {
+          "file": "packages/product-composition/official-corrosive-bile-resolution-runtime-v1.mjs",
+          "exportName": "createOfficialCorrosiveBileResolutionRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-sabotage-drone-phase-end-v1.mjs",
+          "exportName": "createOfficialSabotageDronePhaseEndRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-psionic-storm-phase-end-v1.mjs",
+          "exportName": "createOfficialPsionicStormPhaseEndV1"
+        },
+        {
+          "file": "packages/product-composition/official-photon-overcharge-entry-v1.mjs",
+          "exportName": "createPhotonOverchargeEntryV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-armour-roll-ordinal-v1.mjs",
+          "exportName": "inspectOfficialArmourRollOrdinalsV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-disengage-endpoint-proof-v1.mjs",
+          "exportName": "proveOfficialDisengageEndpointAbsenceV1"
+        },
+        {
+          "file": "packages/product-composition/official-disengage-removal-v1.mjs",
+          "exportName": "instantiateOfficialDisengageRemovalV1"
+        },
+        {
+          "file": "packages/product-composition/official-disengage-removal-v1.mjs",
+          "exportName": "applyOfficialDisengageRemovalV1"
+        },
+        {
+          "file": "packages/product-composition/official-disengage-removal-v1.mjs",
+          "exportName": "resumeOfficialDisengageRemovalV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-spatial-parameter-contract-v1.mjs",
+          "exportName": "describeOfficialSelectedRosterSpatialParameterFieldsV1"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "compileNativeActionFormValuesV1"
+        },
+        {
+          "file": "apps/starcraft-tmg-expo/components/battlefield/native-action-form.tsx",
+          "exportName": "NativeActionForm"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterSpatialActionV1"
+        },
+        {
+          "file": "packages/product-composition/official-consume-continuation-v1.mjs",
+          "exportName": "stageOfficialConsumePaymentV1"
+        },
+        {
+          "file": "packages/product-composition/official-consume-continuation-v1.mjs",
+          "exportName": "resumeOfficialConsumePaymentV1"
+        },
+        {
+          "file": "packages/product-composition/official-consume-payment-runtime-v1.mjs",
+          "exportName": "applyOfficialSealedConsumePaymentV1"
+        },
+        {
+          "file": "packages/product-composition/official-plague-runtime-v1.mjs",
+          "exportName": "createOfficialPlagueRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-reaction-family-adapter-v1.mjs",
+          "exportName": "createOfficialReactionFamilyAdapterV1"
+        },
+        {
+          "file": "packages/product-composition/official-attack-target-reaction-context-v1.mjs",
+          "exportName": "synchronizeOfficialTargetReactionSupplyProjectionV1"
+        },
+        {
+          "file": "packages/product-composition/official-human-confirmed-runtime-v1.mjs",
+          "exportName": "createOfficialHumanConfirmedRuntimeV2"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "nativePlaguePaymentSummaryV1"
+        },
+        {
+          "file": "apps/starcraft-tmg-expo/components/battlefield/authoritative-battle-workspace.tsx",
+          "exportName": "AuthoritativeBattleWorkspace"
+        },
+        {
+          "file": "packages/product-composition/official-fire-wall-movement-v1.mjs",
+          "exportName": "createOfficialFireWallMovementRuntimeV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/before-casualty-reservation-component.public.json",
+        "docs/development/wave4/evidence/detonation-ranged-host.public.json",
+        "docs/development/wave4/evidence/before-casualty-compat.public.json",
+        "docs/development/wave4/evidence/detonation-ranged-web.public.json",
+        "docs/development/wave4/evidence/detonation-ranged-harness.public.json",
+        "docs/development/wave4/evidence/detonation-nested-host.public.json",
+        "docs/development/wave4/evidence/detonation-multi-target.public.json",
+        "docs/development/wave4/evidence/detonation-allocation-only.public.json",
+        "docs/development/wave4/evidence/detonation-settlement-audit.public.json",
+        "docs/development/wave4/evidence/detonation-v1-cold-compat.public.json",
+        "docs/development/wave4/evidence/detonation-nested-web.public.json",
+        "docs/development/wave4/evidence/detonation-nested-harness.public.json",
+        "docs/development/wave4/evidence/bio-kill-switch.public.json",
+        "docs/development/wave4/evidence/detonation-template.public.json",
+        "docs/development/wave4/evidence/detonation-outside.public.json",
+        "docs/development/wave4/evidence/bio-kill-switch-before-casualty-v3.public.json",
+        "docs/development/wave4/evidence/detonation-outside-context.public.json",
+        "docs/development/wave4/evidence/detonation-v3-compat.public.json",
+        "docs/development/wave4/evidence/detonation-v3-current-cold.public.json",
+        "docs/development/wave4/evidence/detonation-template-web.public.json",
+        "docs/development/wave4/evidence/detonation-outside-web.public.json",
+        "docs/development/wave4/evidence/detonation-overwatch.public.json",
+        "docs/development/wave4/evidence/detonation-weapon-sequence.public.json",
+        "docs/development/wave4/evidence/detonation-overwatch-web.public.json",
+        "docs/development/wave4/evidence/detonation-overwatch-compat.public.json",
+        "docs/development/wave4/evidence/atom-admission-scope.public.json",
+        "docs/development/wave4/evidence/detonation-overwatch-consumers.public.json",
+        "docs/development/wave4/evidence/detonation-overwatch-harness.public.json",
+        "docs/development/wave4/evidence/overwatch-coexistence.public.json",
+        "docs/development/wave4/evidence/overwatch-coexistence-cold.public.json",
+        "docs/development/wave4/evidence/overwatch-coexistence-web.public.json",
+        "docs/development/wave4/evidence/overwatch-coexistence-consumers.public.json",
+        "docs/development/wave4/evidence/overwatch-coexistence-harness.public.json",
+        "docs/development/wave4/evidence/detonation-khassar.public.json",
+        "docs/development/wave4/evidence/khassar-settlement.public.json",
+        "docs/development/wave4/evidence/khassar-legacy-cold.public.json",
+        "docs/development/wave4/evidence/detonation-khassar-current-cold.public.json",
+        "docs/development/wave4/evidence/detonation-khassar-web.public.json",
+        "docs/development/wave4/evidence/detonation-khassar-consumers.public.json",
+        "docs/development/wave4/evidence/detonation-khassar-harness.public.json",
+        "docs/development/wave4/evidence/detonation-declaration.public.json",
+        "docs/development/wave4/evidence/detonation-target.public.json",
+        "docs/development/wave4/evidence/detonation-declaration-web.public.json",
+        "docs/development/wave4/evidence/detonation-target-web.public.json",
+        "docs/development/wave4/evidence/detonation-declared-current-cold.public.json",
+        "docs/development/wave4/evidence/target-declaration-legacy-cold.public.json",
+        "docs/development/wave4/evidence/engineering-release-v2.public.json",
+        "docs/development/wave4/evidence/deployment-rebinding.public.json",
+        "docs/development/wave4/evidence/stukov-import-scope.public.json",
+        "docs/development/wave4/evidence/detonation-declared-target-consumers.public.json",
+        "docs/development/wave4/evidence/detonation-declared-target-harness.public.json",
+        "docs/development/wave4/evidence/detonation-delayed.public.json",
+        "docs/development/wave4/evidence/detonation-delayed-web.public.json",
+        "docs/development/wave4/evidence/detonation-delayed-current-cold.public.json",
+        "docs/development/wave4/evidence/bile-legacy-cold.public.json",
+        "docs/development/wave4/evidence/engineering-release-v3.public.json",
+        "docs/development/wave4/evidence/engineering-v3-boundaries.public.json",
+        "docs/development/wave4/evidence/generated-prefix.public.json",
+        "docs/development/wave4/evidence/drone-reservation-control.public.json",
+        "docs/development/wave4/evidence/drone-structure-armour-control.public.json",
+        "docs/development/wave4/evidence/detonation-delayed-control-web.public.json",
+        "docs/development/wave4/evidence/detonation-delayed-consumers.public.json",
+        "docs/development/wave4/evidence/detonation-delayed-harness.public.json",
+        "docs/development/wave4/evidence/detonation-storm.public.json",
+        "docs/development/wave4/evidence/detonation-photon.public.json",
+        "docs/development/wave4/evidence/detonation-storm-web.public.json",
+        "docs/development/wave4/evidence/detonation-photon-web.public.json",
+        "docs/development/wave4/evidence/detonation-storm-photon-current-cold.public.json",
+        "docs/development/wave4/evidence/photon-round-boundary.public.json",
+        "docs/development/wave4/evidence/photon-source-boundaries.public.json",
+        "docs/development/wave4/evidence/card-armour-context.public.json",
+        "docs/development/wave4/evidence/detonation-storm-photon-consumers.public.json",
+        "docs/development/wave4/evidence/detonation-storm-photon-harness.public.json",
+        "docs/development/wave4/evidence/detonation-disengage.public.json",
+        "docs/development/wave4/evidence/detonation-disengage-web.public.json",
+        "docs/development/wave4/evidence/detonation-disengage-current-cold.public.json",
+        "docs/development/wave4/evidence/detonation-disengage-last-cold.public.json",
+        "docs/development/wave4/evidence/disengage-boundaries.public.json",
+        "docs/development/wave4/evidence/disengage-form.public.json",
+        "docs/development/wave4/evidence/disengage-settlement.public.json",
+        "docs/development/wave4/evidence/disengage-web-build.public.json",
+        "docs/development/wave4/evidence/detonation-disengage-consumers.public.json",
+        "docs/development/wave4/evidence/detonation-disengage-harness.public.json",
+        "docs/development/wave4/evidence/disengage-producer-web-390.png",
+        "docs/development/wave4/evidence/detonation-consume.public.json",
+        "docs/development/wave4/evidence/consume-dark-swarm.public.json",
+        "docs/development/wave4/evidence/consume-web.public.json",
+        "docs/development/wave4/evidence/consume-current-cold.public.json",
+        "docs/development/wave4/evidence/consume-legacy-cold.public.json",
+        "docs/development/wave4/evidence/consume-web-cold.public.json",
+        "docs/development/wave4/evidence/consume-settlement.public.json",
+        "docs/development/wave4/evidence/consume-form.public.json",
+        "docs/development/wave4/evidence/consume-supply-boundary.public.json",
+        "docs/development/wave4/evidence/consume-web-build.public.json",
+        "docs/development/wave4/evidence/consume-latest-bundle-reentry.public.json",
+        "docs/development/wave4/evidence/consume-typecheck.public.json",
+        "docs/development/wave4/evidence/consume-consumers.public.json",
+        "docs/development/wave4/evidence/consume-harness.public.json",
+        "docs/development/wave4/evidence/consume-plague-producer-390.png",
+        "docs/development/wave4/evidence/consume-dark-swarm-producer-390.png",
+        "docs/development/wave4/evidence/combined-ability-room.public.json",
+        "docs/development/wave4/evidence/fire-wall-movement-detonation.public.json"
+      ],
+      "meleeHostVerified": true,
+      "automaticHitsHostVerified": true,
+      "nestedReactionVerified": true,
+      "webNestedSuccessorVerified": true,
+      "directAbilityDamageHostVerified": true,
+      "templateHostVerified": true,
+      "seekerOutsideNativeVerified": true,
+      "sharedOutsideTimingContractVerified": true,
+      "v3DirectAbilityDamageNativeVerified": true,
+      "webTemplateSuccessorVerified": true,
+      "webSeekerOutsideSuccessorVerified": true,
+      "overwatchNativeVerified": true,
+      "outsideActivationNativeVerified": true,
+      "webOverwatchVerified": true,
+      "multipleWeaponSequenceNativeVerified": true,
+      "multipleOverwatchSourcesNativeVerified": true,
+      "outsidePhaseLimitWithOcularVerified": true,
+      "khassarShotNativeVerified": true,
+      "khassarFightNativeVerified": true,
+      "khassarChargeNativeVerified": true,
+      "khassarOriginalActorDeathNativeVerified": true,
+      "khassarAlternateInfantryEvidenceRef": "docs/development/wave4/evidence/detonation-khassar-alternate-infantry.public.json",
+      "webKhassarSuccessorVerified": true,
+      "declaredAttackNativeVerified": true,
+      "targetReactionNativeVerified": true,
+      "webDeclaredTargetSuccessorVerified": true,
+      "bileNativeVerified": true,
+      "droneNativeVerified": true,
+      "marineDroneEvidenceRef": "docs/development/wave4/evidence/detonation-drone-marine.public.json",
+      "marineDroneWebEvidenceRef": "docs/development/wave4/evidence/detonation-drone-marine-web.public.json",
+      "marineDroneWebColdEvidenceRef": "docs/development/wave4/evidence/detonation-drone-marine-web-cold.public.json",
+      "webDelayedSuccessorVerified": true,
+      "stormNativeVerified": true,
+      "photonNativeVerified": true,
+      "marinePhotonEvidenceRef": "docs/development/wave4/evidence/detonation-photon-marine.public.json",
+      "marinePhotonWebEvidenceRef": "docs/development/wave4/evidence/detonation-photon-marine-web.public.json",
+      "marinePhotonWebColdEvidenceRef": "docs/development/wave4/evidence/detonation-photon-marine-web-cold.public.json",
+      "webStormSuccessorVerified": true,
+      "webPhotonSuccessorVerified": true,
+      "disengageLeadingNativeVerified": true,
+      "disengageOtherModelsNativeVerified": true,
+      "disengageLastModelNativeVerified": true,
+      "webDisengageActualProducerVerified": true,
+      "webDisengageKinds": [
+        "other",
+        "last"
+      ],
+      "webDisengageLastModelVerified": true,
+      "webDisengageLastModelEvidenceRef": "docs/development/wave4/evidence/detonation-disengage-last-web.public.json",
+      "consumePlagueNativeVerified": true,
+      "consumePaymentReservationVerified": true,
+      "consumeDarkSwarmQuotaNativeVerified": true,
+      "consumeSourceDeathNativeVerified": true,
+      "consumeWebActualProducerVerified": true,
+      "webPlagueSourceDeathVerified": false,
+      "webDarkSwarmSourceDeathVerified": true,
+      "scarabProximityNativeVerified": true,
+      "scarabProximityWebSuccessorVerified": true,
+      "scarabProximityEvidenceRefs": [
+        "docs/development/wave4/evidence/scarab-infested-detonation-native.public.json",
+        "docs/development/wave4/evidence/scarab-infested-detonation-web.public.json"
+      ],
+      "scarabExplosiveChargeNativeVerified": true,
+      "scarabExplosiveChargeNativeEvidenceRef": "docs/development/wave4/evidence/scarab-infested-detonation-charge-native.public.json",
+      "sourceFeatureHash": "b360712384198d2f233e33c452e27ce9a031645a6945f80bca42671c791b51ee",
+      "atomAdmissionScope": "scoped_native_abilities_v29",
+      "remaining": [],
+      "verifiedScope": "Bound damage and direct-removal owners in v29; use and pass before reserved casualties are removed."
+    },
+    {
+      "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+      "classification": "new_semantics",
+      "requiredAtomId": "rule-atom:wave4/before-casualty-batch-detonation@1",
+      "sourceCompiled": true,
+      "rangedHostVerified": true,
+      "allConsumersVerified": true,
+      "fullAtomAdmission": true,
+      "webRangedSuccessorVerified": true,
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-before-casualty-runtime-v1.mjs",
+          "exportName": "createOfficialBeforeCasualtyRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs",
+          "exportName": "resumeOfficialSelectedRosterRangedBeforeCasualtyV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "resumeOfficialSelectedRosterMeleeBeforeCasualtyV1"
+        },
+        {
+          "file": "packages/product-composition/official-automatic-hits-runtime-v1.mjs",
+          "exportName": "createOfficialAutomaticHitsRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-blast-template-attack-runtime-v1.mjs",
+          "exportName": "createOfficialBlastTemplateAttackRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
+          "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
+        },
+        {
+          "file": "packages/product-composition/official-before-casualty-runtime-v1.mjs",
+          "exportName": "stageOfficialBeforeCasualtyContinuationV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-overwatch-attack-policy-v1.mjs",
+          "exportName": "readOfficialOverwatchAttackGrantV1"
+        },
+        {
+          "file": "packages/product-composition/official-auto-turret-overwatch-runtime-v1.mjs",
+          "exportName": "createOfficialAutoTurretOverwatchRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-khassar-de-templari-v1.mjs",
+          "exportName": "createOfficialKhassarShotV1"
+        },
+        {
+          "file": "packages/product-composition/official-khassar-de-templari-v1.mjs",
+          "exportName": "createOfficialKhassarFightV1"
+        },
+        {
+          "file": "packages/product-composition/official-khassar-de-templari-v1.mjs",
+          "exportName": "createOfficialKhassarChargeV1"
+        },
+        {
+          "file": "packages/product-composition/official-corrosive-bile-resolution-runtime-v1.mjs",
+          "exportName": "createOfficialCorrosiveBileResolutionRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-sabotage-drone-phase-end-v1.mjs",
+          "exportName": "createOfficialSabotageDronePhaseEndRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-current-product-match-runtime-v1.mjs",
+          "exportName": "createOfficialEngineeringScopedRoundRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-psionic-storm-phase-end-v1.mjs",
+          "exportName": "createOfficialPsionicStormPhaseEndV1"
+        },
+        {
+          "file": "packages/product-composition/official-photon-overcharge-entry-v1.mjs",
+          "exportName": "createPhotonOverchargeEntryV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-armour-roll-ordinal-v1.mjs",
+          "exportName": "inspectOfficialArmourRollOrdinalsV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-disengage-endpoint-proof-v1.mjs",
+          "exportName": "proveOfficialDisengageEndpointAbsenceV1"
+        },
+        {
+          "file": "packages/product-composition/official-disengage-removal-v1.mjs",
+          "exportName": "instantiateOfficialDisengageRemovalV1"
+        },
+        {
+          "file": "packages/product-composition/official-disengage-removal-v1.mjs",
+          "exportName": "applyOfficialDisengageRemovalV1"
+        },
+        {
+          "file": "packages/product-composition/official-disengage-removal-v1.mjs",
+          "exportName": "resumeOfficialDisengageRemovalV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-spatial-parameter-contract-v1.mjs",
+          "exportName": "describeOfficialSelectedRosterSpatialParameterFieldsV1"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "compileNativeActionFormValuesV1"
+        },
+        {
+          "file": "apps/starcraft-tmg-expo/components/battlefield/native-action-form.tsx",
+          "exportName": "NativeActionForm"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs",
+          "exportName": "applyOfficialSelectedRosterSpatialActionV1"
+        },
+        {
+          "file": "packages/product-composition/official-consume-continuation-v1.mjs",
+          "exportName": "stageOfficialConsumePaymentV1"
+        },
+        {
+          "file": "packages/product-composition/official-consume-continuation-v1.mjs",
+          "exportName": "resumeOfficialConsumePaymentV1"
+        },
+        {
+          "file": "packages/product-composition/official-consume-payment-runtime-v1.mjs",
+          "exportName": "applyOfficialSealedConsumePaymentV1"
+        },
+        {
+          "file": "packages/product-composition/official-plague-runtime-v1.mjs",
+          "exportName": "createOfficialPlagueRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-reaction-family-adapter-v1.mjs",
+          "exportName": "createOfficialReactionFamilyAdapterV1"
+        },
+        {
+          "file": "packages/product-composition/official-attack-target-reaction-context-v1.mjs",
+          "exportName": "synchronizeOfficialTargetReactionSupplyProjectionV1"
+        },
+        {
+          "file": "packages/product-composition/official-human-confirmed-runtime-v1.mjs",
+          "exportName": "createOfficialHumanConfirmedRuntimeV2"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "nativePlaguePaymentSummaryV1"
+        },
+        {
+          "file": "apps/starcraft-tmg-expo/components/battlefield/authoritative-battle-workspace.tsx",
+          "exportName": "AuthoritativeBattleWorkspace"
+        },
+        {
+          "file": "packages/product-composition/official-fire-wall-movement-v1.mjs",
+          "exportName": "createOfficialFireWallMovementRuntimeV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/before-casualty-reservation-component.public.json",
+        "docs/development/wave4/evidence/detonation-ranged-host.public.json",
+        "docs/development/wave4/evidence/before-casualty-compat.public.json",
+        "docs/development/wave4/evidence/detonation-ranged-web.public.json",
+        "docs/development/wave4/evidence/detonation-ranged-harness.public.json",
+        "docs/development/wave4/evidence/detonation-nested-host.public.json",
+        "docs/development/wave4/evidence/detonation-multi-target.public.json",
+        "docs/development/wave4/evidence/detonation-allocation-only.public.json",
+        "docs/development/wave4/evidence/detonation-settlement-audit.public.json",
+        "docs/development/wave4/evidence/detonation-v1-cold-compat.public.json",
+        "docs/development/wave4/evidence/detonation-nested-web.public.json",
+        "docs/development/wave4/evidence/detonation-nested-harness.public.json",
+        "docs/development/wave4/evidence/bio-kill-switch.public.json",
+        "docs/development/wave4/evidence/detonation-template.public.json",
+        "docs/development/wave4/evidence/detonation-outside.public.json",
+        "docs/development/wave4/evidence/bio-kill-switch-before-casualty-v3.public.json",
+        "docs/development/wave4/evidence/detonation-outside-context.public.json",
+        "docs/development/wave4/evidence/detonation-v3-compat.public.json",
+        "docs/development/wave4/evidence/detonation-v3-current-cold.public.json",
+        "docs/development/wave4/evidence/detonation-template-web.public.json",
+        "docs/development/wave4/evidence/detonation-outside-web.public.json",
+        "docs/development/wave4/evidence/detonation-overwatch.public.json",
+        "docs/development/wave4/evidence/detonation-weapon-sequence.public.json",
+        "docs/development/wave4/evidence/detonation-overwatch-web.public.json",
+        "docs/development/wave4/evidence/detonation-overwatch-compat.public.json",
+        "docs/development/wave4/evidence/atom-admission-scope.public.json",
+        "docs/development/wave4/evidence/detonation-overwatch-consumers.public.json",
+        "docs/development/wave4/evidence/detonation-overwatch-harness.public.json",
+        "docs/development/wave4/evidence/detonation-khassar.public.json",
+        "docs/development/wave4/evidence/khassar-settlement.public.json",
+        "docs/development/wave4/evidence/khassar-legacy-cold.public.json",
+        "docs/development/wave4/evidence/detonation-khassar-current-cold.public.json",
+        "docs/development/wave4/evidence/detonation-khassar-web.public.json",
+        "docs/development/wave4/evidence/detonation-khassar-consumers.public.json",
+        "docs/development/wave4/evidence/detonation-khassar-harness.public.json",
+        "docs/development/wave4/evidence/detonation-declaration.public.json",
+        "docs/development/wave4/evidence/detonation-target.public.json",
+        "docs/development/wave4/evidence/detonation-declaration-web.public.json",
+        "docs/development/wave4/evidence/detonation-target-web.public.json",
+        "docs/development/wave4/evidence/detonation-declared-current-cold.public.json",
+        "docs/development/wave4/evidence/target-declaration-legacy-cold.public.json",
+        "docs/development/wave4/evidence/engineering-release-v2.public.json",
+        "docs/development/wave4/evidence/deployment-rebinding.public.json",
+        "docs/development/wave4/evidence/stukov-import-scope.public.json",
+        "docs/development/wave4/evidence/detonation-declared-target-consumers.public.json",
+        "docs/development/wave4/evidence/detonation-declared-target-harness.public.json",
+        "docs/development/wave4/evidence/detonation-delayed.public.json",
+        "docs/development/wave4/evidence/detonation-delayed-web.public.json",
+        "docs/development/wave4/evidence/detonation-delayed-current-cold.public.json",
+        "docs/development/wave4/evidence/bile-legacy-cold.public.json",
+        "docs/development/wave4/evidence/engineering-release-v3.public.json",
+        "docs/development/wave4/evidence/engineering-v3-boundaries.public.json",
+        "docs/development/wave4/evidence/generated-prefix.public.json",
+        "docs/development/wave4/evidence/drone-reservation-control.public.json",
+        "docs/development/wave4/evidence/drone-structure-armour-control.public.json",
+        "docs/development/wave4/evidence/detonation-delayed-control-web.public.json",
+        "docs/development/wave4/evidence/detonation-delayed-consumers.public.json",
+        "docs/development/wave4/evidence/detonation-delayed-harness.public.json",
+        "docs/development/wave4/evidence/detonation-storm.public.json",
+        "docs/development/wave4/evidence/detonation-photon.public.json",
+        "docs/development/wave4/evidence/detonation-storm-web.public.json",
+        "docs/development/wave4/evidence/detonation-photon-web.public.json",
+        "docs/development/wave4/evidence/detonation-storm-photon-current-cold.public.json",
+        "docs/development/wave4/evidence/photon-round-boundary.public.json",
+        "docs/development/wave4/evidence/photon-source-boundaries.public.json",
+        "docs/development/wave4/evidence/card-armour-context.public.json",
+        "docs/development/wave4/evidence/detonation-storm-photon-consumers.public.json",
+        "docs/development/wave4/evidence/detonation-storm-photon-harness.public.json",
+        "docs/development/wave4/evidence/detonation-disengage.public.json",
+        "docs/development/wave4/evidence/detonation-disengage-web.public.json",
+        "docs/development/wave4/evidence/detonation-disengage-current-cold.public.json",
+        "docs/development/wave4/evidence/detonation-disengage-last-cold.public.json",
+        "docs/development/wave4/evidence/disengage-boundaries.public.json",
+        "docs/development/wave4/evidence/disengage-form.public.json",
+        "docs/development/wave4/evidence/disengage-settlement.public.json",
+        "docs/development/wave4/evidence/disengage-web-build.public.json",
+        "docs/development/wave4/evidence/detonation-disengage-consumers.public.json",
+        "docs/development/wave4/evidence/detonation-disengage-harness.public.json",
+        "docs/development/wave4/evidence/disengage-producer-web-390.png",
+        "docs/development/wave4/evidence/detonation-consume.public.json",
+        "docs/development/wave4/evidence/consume-dark-swarm.public.json",
+        "docs/development/wave4/evidence/consume-web.public.json",
+        "docs/development/wave4/evidence/consume-current-cold.public.json",
+        "docs/development/wave4/evidence/consume-legacy-cold.public.json",
+        "docs/development/wave4/evidence/consume-web-cold.public.json",
+        "docs/development/wave4/evidence/consume-settlement.public.json",
+        "docs/development/wave4/evidence/consume-form.public.json",
+        "docs/development/wave4/evidence/consume-supply-boundary.public.json",
+        "docs/development/wave4/evidence/consume-web-build.public.json",
+        "docs/development/wave4/evidence/consume-latest-bundle-reentry.public.json",
+        "docs/development/wave4/evidence/consume-typecheck.public.json",
+        "docs/development/wave4/evidence/consume-consumers.public.json",
+        "docs/development/wave4/evidence/consume-harness.public.json",
+        "docs/development/wave4/evidence/consume-plague-producer-390.png",
+        "docs/development/wave4/evidence/consume-dark-swarm-producer-390.png",
+        "docs/development/wave4/evidence/combined-ability-room.public.json",
+        "docs/development/wave4/evidence/fire-wall-movement-detonation.public.json"
+      ],
+      "meleeHostVerified": true,
+      "automaticHitsHostVerified": true,
+      "nestedReactionVerified": true,
+      "webNestedSuccessorVerified": true,
+      "directAbilityDamageHostVerified": true,
+      "templateHostVerified": true,
+      "seekerOutsideNativeVerified": true,
+      "sharedOutsideTimingContractVerified": true,
+      "v3DirectAbilityDamageNativeVerified": true,
+      "trooperBioKillSwitchEvidenceRef": "docs/development/wave4/evidence/detonation-bio-kill-switch-trooper.public.json",
+      "trooperBioKillSwitchWebEvidenceRef": "docs/development/wave4/evidence/detonation-bio-kill-switch-trooper-web.public.json",
+      "trooperBioKillSwitchWebColdEvidenceRef": "docs/development/wave4/evidence/detonation-bio-kill-switch-trooper-web-cold.public.json",
+      "webTemplateSuccessorVerified": true,
+      "webSeekerOutsideSuccessorVerified": true,
+      "trooperSeekerEvidenceRef": "docs/development/wave4/evidence/detonation-seeker-trooper.public.json",
+      "trooperSeekerWebEvidenceRef": "docs/development/wave4/evidence/detonation-seeker-trooper-web.public.json",
+      "trooperSeekerWebColdEvidenceRef": "docs/development/wave4/evidence/detonation-seeker-trooper-web-cold.public.json",
+      "overwatchNativeVerified": true,
+      "outsideActivationNativeVerified": true,
+      "webOverwatchVerified": true,
+      "multipleWeaponSequenceNativeVerified": true,
+      "trooperWeaponSequenceEvidenceRef": "docs/development/wave4/evidence/detonation-weapon-sequence-trooper.public.json",
+      "khassarShotNativeVerified": true,
+      "khassarFightNativeVerified": true,
+      "khassarChargeNativeVerified": true,
+      "khassarOriginalActorDeathNativeVerified": true,
+      "khassarAlternateInfantryEvidenceRef": "docs/development/wave4/evidence/detonation-khassar-alternate-infantry.public.json",
+      "webKhassarSuccessorVerified": true,
+      "declaredAttackNativeVerified": true,
+      "targetReactionNativeVerified": true,
+      "webDeclaredTargetSuccessorVerified": true,
+      "webTargetReactionSuccessorVerified": true,
+      "trooperTargetEvidenceRef": "docs/development/wave4/evidence/detonation-target-trooper.public.json",
+      "trooperTargetWebEvidenceRef": "docs/development/wave4/evidence/detonation-target-trooper-web.public.json",
+      "trooperDeclarationEvidenceRef": "docs/development/wave4/evidence/detonation-declaration-trooper.public.json",
+      "trooperDeclarationWebEvidenceRef": "docs/development/wave4/evidence/detonation-declaration-trooper-web.public.json",
+      "bileNativeVerified": true,
+      "trooperBileEvidenceRef": "docs/development/wave4/evidence/detonation-bile-trooper.public.json",
+      "trooperBileWebEvidenceRef": "docs/development/wave4/evidence/detonation-bile-trooper-web.public.json",
+      "trooperBileWebColdEvidenceRef": "docs/development/wave4/evidence/detonation-bile-trooper-web-cold.public.json",
+      "droneNativeVerified": true,
+      "webDelayedSuccessorVerified": true,
+      "stormNativeVerified": true,
+      "photonNativeVerified": true,
+      "webStormSuccessorVerified": true,
+      "trooperStormEvidenceRef": "docs/development/wave4/evidence/detonation-storm-trooper.public.json",
+      "trooperStormWebEvidenceRef": "docs/development/wave4/evidence/detonation-storm-trooper-web.public.json",
+      "trooperStormWebColdEvidenceRef": "docs/development/wave4/evidence/detonation-storm-trooper-web-cold.public.json",
+      "webPhotonSuccessorVerified": true,
+      "disengageLeadingNativeVerified": true,
+      "disengageOtherModelsNativeVerified": true,
+      "disengageLastModelNativeVerified": true,
+      "webDisengageActualProducerVerified": true,
+      "webDisengageKinds": [
+        "leading",
+        "last"
+      ],
+      "webDisengageLastModelVerified": true,
+      "webDisengageLastModelEvidenceRef": "docs/development/wave4/evidence/detonation-disengage-last-web.public.json",
+      "consumePlagueNativeVerified": true,
+      "consumePaymentReservationVerified": true,
+      "consumeDarkSwarmQuotaNativeVerified": true,
+      "consumeSourceDeathNativeVerified": true,
+      "consumeWebActualProducerVerified": true,
+      "consumeTrooperWebEvidenceRef": "docs/development/wave4/evidence/consume-trooper-web.public.json",
+      "consumeTrooperWebColdEvidenceRef": "docs/development/wave4/evidence/consume-trooper-web-cold.public.json",
+      "webPlagueSourceDeathVerified": false,
+      "webDarkSwarmSourceDeathVerified": false,
+      "sourceFeatureHash": "17164535655a10daa6a248ffedf34d806d1b44ec8f2f314158a1e79c5525fe42",
+      "atomAdmissionScope": "scoped_native_abilities_v29",
+      "remaining": [],
+      "verifiedScope": "Bound damage and direct-removal owners in v29; use and pass before reserved casualties are removed."
+    },
+    {
+      "definitionId": "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
+      "classification": "new_semantics",
+      "requiredAtomId": "rule-atom:wave4/before-place-direction-and-target-buff@1",
+      "verifiedScope": "One or two Slayer models at Blink and Warp Prism Phase, measured contours, certified placement and the target-specific attack modifier.",
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-relocation-family-adapter-v1.mjs",
+          "exportName": "createOfficialRelocationFamilyAdapterV1"
+        },
+        {
+          "file": "packages/product-composition/official-slayer-bloodshard-v1.mjs",
+          "exportName": "prepareOfficialBloodshardBlinkV1"
+        },
+        {
+          "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
+          "exportName": "projectOfficialCharacteristicStatusFamilyModifiersV1"
+        },
+        {
+          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
+          "exportName": "instantiateOfficialSelectedRosterMeleeActionV1"
+        },
+        {
+          "file": "packages/client-domain/native-action-form-v1.mjs",
+          "exportName": "describeNativeActionFormV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-round-formation-bound-v1.mjs",
+          "exportName": "measureOfficialRoundFormationBoundV1"
+        },
+        {
+          "file": "packages/product-composition/official-relocation-parameter-contract-v1.mjs",
+          "exportName": "describeOfficialRelocationParameterFieldsV1"
+        },
+        {
+          "file": "packages/product-composition/official-slayer-bloodshard-v1.mjs",
+          "exportName": "projectOfficialBloodshardBlinkRateV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/slayer-bloodshard.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v2.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v3.public.json",
+        "docs/development/wave4/evidence/slayer-placement-web-v2.public.json",
+        "docs/development/wave4/evidence/slayer-placement-web-v3.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v4.public.json",
+        "docs/development/wave4/evidence/slayer-placement-web-v4.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-terrain-match.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v5.public.json",
+        "docs/development/wave4/evidence/slayer-placement-terrain-formation-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json",
+        "docs/development/wave4/evidence/slayer-placement-v6.public.json",
+        "docs/development/wave4/evidence/slayer-placement-compound-web.public.json",
+        "docs/development/wave4/evidence/slayer-placement-elevated.public.json",
+        "docs/development/wave4/evidence/slayer-placement-elevated-web.public.json",
+        "docs/development/wave4/evidence/slayer-placement-rectangular-blockers.public.json",
+        "docs/development/wave4/evidence/slayer-placement-rectangular-blockers-web.public.json",
+        "docs/development/wave4/evidence/slayer-placement-diagonal-blockers.public.json",
+        "docs/development/wave4/evidence/slayer-placement-diagonal-blockers-web.public.json",
+        "docs/development/wave4/evidence/slayer-placement-mixed-blockers.public.json",
+        "docs/development/wave4/evidence/slayer-placement-mixed-blockers-web.public.json",
+        "docs/development/wave4/evidence/slayer-placement-rectangular-target.public.json",
+        "docs/development/wave4/evidence/slayer-placement-rectangular-target-web.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-skirmish.public.json",
+        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json",
+        "docs/development/wave4/evidence/slayer-placement-measured-target.public.json"
+      ],
+      "remaining": [],
+      "sourceCompiled": true,
+      "nativeChoiceAndSettlementVerified": true,
+      "readOnlyColdReplay": true,
+      "allConsumersVerified": true,
+      "fullAtomAdmission": true,
+      "fullMatchAdmission": false,
+      "clientFormContractVerified": true,
+      "warpPrismPhaseRectangularBlockersVerified": true,
+      "warpPrismPhaseDiagonalBlockersVerified": true,
+      "blinkAndWarpPrismPhaseMixedBlockersVerified": true,
+      "blinkAndWarpPrismPhaseRectangularTargetVerified": true,
+      "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase_with_round_blocker_bound plus_warp_prism_two_model_formation_bounded_by_impassable_rectangle plus_four_compound_policy_placement_rooms_and_cold_replay plus_two_model_ground_to_high_blink_and_wrong_elevation_rejection",
+      "webVerificationScope": "native_form_blink_and_warp_prism_phase_and_constrained_formation_plus_skirmish_marked_attack plus_v4_configuration_both_seat_replay plus_v6_impassable_rectangle_formation_and_both_seat_replay plus_v7_both_place_hosts_and_both_constrained_formations_replayed_from_both_web_seats plus_mobile_ground_to_high_blink_with_native_terrain_support_fields_and_both_seat_replay plus_v7_actual_skirmish_and_terminal_cold_replay",
+      "frozenCurrentPlaceHosts": [
+        "unit:slayer__stalker_/blink-movement-phase@1",
+        "card:warp_prism/phase-any@1"
+      ],
+      "sourceFeatureHash": "72fbd6fbe984ccbb68a59b2cb2f23ad6d34c41b647f9929a9f0611562f74e3c8",
+      "atomAdmissionScope": "scoped_native_abilities_v29"
     }
   ],
-  "executionStatus": "slayer_scoped_native_verified_full_release_pending",
+  "executionStatus": "non_held_atoms_verified_for_human_engineering_rooms",
   "creepBuilderGate": {
     "verifiedDefinitions": 3,
     "legalCreepChoices": 5,
@@ -5339,6 +6111,112 @@
         "docs/development/wave4/evidence/token-round-end-fire-wall-watchers-replan-native.public.json"
       ],
       "fullMatchAdmission": false
+    },
+    {
+      "atomId": "rule-atom:wave4/per-model-flamer-substitution@1",
+      "status": "implemented_human_engineering_verified",
+      "definitionIds": [
+        "unit:firebat/fire-it-up-assault-phase@1",
+        "unit:firebat/need-a-light-combat-phase@1"
+      ],
+      "consumerRefs": [
+        {
+          "file": "packages/rule-atoms/official-firebat-model-substitution-v1.mjs",
+          "exportName": "prepareOfficialFirebatModelSubstitutionV1"
+        },
+        {
+          "file": "packages/product-composition/official-blast-template-attack-runtime-v1.mjs",
+          "exportName": "createOfficialBlastTemplateAttackRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-firebat-melee-attack-runtime-v1.mjs",
+          "exportName": "createOfficialFirebatMeleeAttackRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-melee-target-reaction-runtime-v1.mjs",
+          "exportName": "createOfficialMeleeTargetReactionRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-fire-wall-movement-v1.mjs",
+          "exportName": "createOfficialFireWallMovementRuntimeV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/firebat-ranged-dark-swarm.public.json",
+        "docs/development/wave4/evidence/firebat-flamer-melee-combined.public.json",
+        "docs/development/wave4/evidence/firebat-hidden-loss-continuation.public.json",
+        "docs/development/wave4/evidence/firebat-settlement-audit.public.json"
+      ],
+      "abilityScope": "scoped_native_abilities_v29",
+      "fullMatchAdmission": false
+    },
+    {
+      "atomId": "rule-atom:wave4/before-casualty-batch-detonation@1",
+      "status": "implemented_human_engineering_verified",
+      "definitionIds": [
+        "unit:infested_marine/detonation-any-phase@1",
+        "unit:infested_trooper/detonation-any-phase@1"
+      ],
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-before-casualty-runtime-v1.mjs",
+          "exportName": "stageOfficialBeforeCasualtyContinuationV1"
+        },
+        {
+          "file": "packages/product-composition/official-before-casualty-runtime-v1.mjs",
+          "exportName": "createOfficialBeforeCasualtyRuntimeV1"
+        },
+        {
+          "file": "packages/product-composition/official-disengage-removal-v1.mjs",
+          "exportName": "resumeOfficialDisengageRemovalV1"
+        },
+        {
+          "file": "packages/product-composition/official-consume-continuation-v1.mjs",
+          "exportName": "resumeOfficialConsumePaymentV1"
+        },
+        {
+          "file": "packages/product-composition/official-fire-wall-movement-v1.mjs",
+          "exportName": "createOfficialFireWallMovementRuntimeV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/combined-ability-room.public.json",
+        "docs/development/wave4/evidence/detonation-consume.public.json",
+        "docs/development/wave4/evidence/consume-web.public.json",
+        "docs/development/wave4/evidence/fire-wall-movement-detonation.public.json"
+      ],
+      "abilityScope": "scoped_native_abilities_v29",
+      "fullMatchAdmission": false
+    },
+    {
+      "atomId": "rule-atom:wave4/before-place-direction-and-target-buff@1",
+      "status": "implemented_human_engineering_verified",
+      "definitionIds": [
+        "unit:slayer__stalker_/bloodshard-blink-any-phase@1"
+      ],
+      "consumerRefs": [
+        {
+          "file": "packages/product-composition/official-relocation-family-adapter-v1.mjs",
+          "exportName": "createOfficialRelocationFamilyAdapterV1"
+        },
+        {
+          "file": "packages/product-composition/official-slayer-bloodshard-v1.mjs",
+          "exportName": "prepareOfficialBloodshardBlinkV1"
+        },
+        {
+          "file": "packages/rule-atoms/official-round-formation-bound-v1.mjs",
+          "exportName": "measureOfficialRoundFormationBoundV1"
+        },
+        {
+          "file": "packages/product-composition/official-slayer-bloodshard-v1.mjs",
+          "exportName": "projectOfficialBloodshardBlinkRateV1"
+        }
+      ],
+      "evidenceRefs": [
+        "docs/development/wave4/evidence/slayer-placement-measured-target.public.json"
+      ],
+      "abilityScope": "scoped_native_abilities_v29",
+      "fullMatchAdmission": false
     }
   ],
   "stukovArmyGate": {
@@ -5574,7 +6452,7 @@
     "sourceHeldDefinitions": 39
   },
   "detonationWorkInProgress": {
-    "status": "consume_verified_new_unit_combinations_pending",
+    "status": "verified_frozen_v29_human_room_hosts",
     "sourceDefinitionsCompiled": 2,
     "nativeCases": 62,
     "nativeSignedActions": 1150,
@@ -5690,9 +6568,9 @@
     ],
     "workbenchRef": "docs/development/wave4/detonation-continuation-workbench.zh-CN.md",
     "multiTargetParentAndNestedPending": false,
-    "otherDamageAndRemovalHostsPending": true,
+    "otherDamageAndRemovalHostsPending": false,
     "fullMatchAdmission": false,
-    "delegatedAndOutsideActivationHostsPending": true,
+    "delegatedAndOutsideActivationHostsPending": false,
     "latestMilestone": {
       "schema": "starcraft_tmg_wave4_consume_consumers_v1",
       "status": "passed_scoped",
@@ -5745,8 +6623,8 @@
     "nativeCountScope": "Dedicated scoped Native cases through Consume; duplicate UI regression and natural-result controls excluded",
     "templateHostVerified": true,
     "seekerOutsideHostVerified": true,
-    "otherOutsideActivationHostsPending": true,
-    "delegatedAttackHostsPending": true,
+    "otherOutsideActivationHostsPending": false,
+    "delegatedAttackHostsPending": false,
     "overwatchHostVerified": true,
     "multipleWeaponSequenceVerified": true,
     "multipleOverwatchSourcesVerified": true,
@@ -5754,736 +6632,17 @@
     "targetAndDeclarationHostsVerified": true,
     "bileAndDroneHostsVerified": true,
     "stormAndPhotonHostsVerified": true,
-    "directRemovalHostsPending": true,
-    "newUnitCombinationsPending": true,
+    "directRemovalHostsPending": false,
+    "newUnitCombinationsPending": false,
     "disengageDirectRemovalVerified": true,
     "consumePlagueNativeVerified": true,
     "consumePaymentReservationVerified": true,
     "consumeDarkSwarmQuotaNativeVerified": true,
     "consumeSourceDeathNativeVerified": true,
-    "consumeWebActualProducerVerified": true
+    "consumeWebActualProducerVerified": true,
+    "combinedRoomEvidenceRef": "docs/development/wave4/evidence/combined-ability-room.public.json"
   },
   "partialRuntimeVerificationByDefinition": [
-    {
-      "definitionId": "unit:infested_marine/detonation-any-phase@1",
-      "classification": "new_semantics",
-      "requiredAtomId": "rule-atom:wave4/before-casualty-batch-detonation@1",
-      "sourceCompiled": true,
-      "rangedHostVerified": true,
-      "allConsumersVerified": false,
-      "fullAtomAdmission": false,
-      "webRangedSuccessorVerified": true,
-      "consumerRefs": [
-        {
-          "file": "packages/product-composition/official-before-casualty-runtime-v1.mjs",
-          "exportName": "createOfficialBeforeCasualtyRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs",
-          "exportName": "resumeOfficialSelectedRosterRangedBeforeCasualtyV1"
-        },
-        {
-          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
-          "exportName": "resumeOfficialSelectedRosterMeleeBeforeCasualtyV1"
-        },
-        {
-          "file": "packages/product-composition/official-automatic-hits-runtime-v1.mjs",
-          "exportName": "createOfficialAutomaticHitsRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-blast-template-attack-runtime-v1.mjs",
-          "exportName": "createOfficialBlastTemplateAttackRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
-          "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
-        },
-        {
-          "file": "packages/product-composition/official-current-product-match-runtime-v1.mjs",
-          "exportName": "createOfficialEngineeringScopedRoundRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-before-casualty-runtime-v1.mjs",
-          "exportName": "stageOfficialBeforeCasualtyContinuationV1"
-        },
-        {
-          "file": "packages/rule-atoms/official-overwatch-attack-policy-v1.mjs",
-          "exportName": "readOfficialOverwatchAttackGrantV1"
-        },
-        {
-          "file": "packages/product-composition/official-auto-turret-overwatch-runtime-v1.mjs",
-          "exportName": "createOfficialAutoTurretOverwatchRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-khassar-de-templari-v1.mjs",
-          "exportName": "createOfficialKhassarShotV1"
-        },
-        {
-          "file": "packages/product-composition/official-khassar-de-templari-v1.mjs",
-          "exportName": "createOfficialKhassarFightV1"
-        },
-        {
-          "file": "packages/product-composition/official-khassar-de-templari-v1.mjs",
-          "exportName": "createOfficialKhassarChargeV1"
-        },
-        {
-          "file": "packages/product-composition/official-corrosive-bile-resolution-runtime-v1.mjs",
-          "exportName": "createOfficialCorrosiveBileResolutionRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-sabotage-drone-phase-end-v1.mjs",
-          "exportName": "createOfficialSabotageDronePhaseEndRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-psionic-storm-phase-end-v1.mjs",
-          "exportName": "createOfficialPsionicStormPhaseEndV1"
-        },
-        {
-          "file": "packages/product-composition/official-photon-overcharge-entry-v1.mjs",
-          "exportName": "createPhotonOverchargeEntryV1"
-        },
-        {
-          "file": "packages/rule-atoms/official-armour-roll-ordinal-v1.mjs",
-          "exportName": "inspectOfficialArmourRollOrdinalsV1"
-        },
-        {
-          "file": "packages/rule-atoms/official-disengage-endpoint-proof-v1.mjs",
-          "exportName": "proveOfficialDisengageEndpointAbsenceV1"
-        },
-        {
-          "file": "packages/product-composition/official-disengage-removal-v1.mjs",
-          "exportName": "instantiateOfficialDisengageRemovalV1"
-        },
-        {
-          "file": "packages/product-composition/official-disengage-removal-v1.mjs",
-          "exportName": "applyOfficialDisengageRemovalV1"
-        },
-        {
-          "file": "packages/product-composition/official-disengage-removal-v1.mjs",
-          "exportName": "resumeOfficialDisengageRemovalV1"
-        },
-        {
-          "file": "packages/product-composition/official-selected-roster-spatial-parameter-contract-v1.mjs",
-          "exportName": "describeOfficialSelectedRosterSpatialParameterFieldsV1"
-        },
-        {
-          "file": "packages/client-domain/native-action-form-v1.mjs",
-          "exportName": "compileNativeActionFormValuesV1"
-        },
-        {
-          "file": "apps/starcraft-tmg-expo/components/battlefield/native-action-form.tsx",
-          "exportName": "NativeActionForm"
-        },
-        {
-          "file": "packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs",
-          "exportName": "applyOfficialSelectedRosterSpatialActionV1"
-        },
-        {
-          "file": "packages/product-composition/official-consume-continuation-v1.mjs",
-          "exportName": "stageOfficialConsumePaymentV1"
-        },
-        {
-          "file": "packages/product-composition/official-consume-continuation-v1.mjs",
-          "exportName": "resumeOfficialConsumePaymentV1"
-        },
-        {
-          "file": "packages/product-composition/official-consume-payment-runtime-v1.mjs",
-          "exportName": "applyOfficialSealedConsumePaymentV1"
-        },
-        {
-          "file": "packages/product-composition/official-plague-runtime-v1.mjs",
-          "exportName": "createOfficialPlagueRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-reaction-family-adapter-v1.mjs",
-          "exportName": "createOfficialReactionFamilyAdapterV1"
-        },
-        {
-          "file": "packages/product-composition/official-attack-target-reaction-context-v1.mjs",
-          "exportName": "synchronizeOfficialTargetReactionSupplyProjectionV1"
-        },
-        {
-          "file": "packages/product-composition/official-human-confirmed-runtime-v1.mjs",
-          "exportName": "createOfficialHumanConfirmedRuntimeV2"
-        },
-        {
-          "file": "packages/client-domain/native-action-form-v1.mjs",
-          "exportName": "nativePlaguePaymentSummaryV1"
-        },
-        {
-          "file": "apps/starcraft-tmg-expo/components/battlefield/authoritative-battle-workspace.tsx",
-          "exportName": "AuthoritativeBattleWorkspace"
-        }
-      ],
-      "evidenceRefs": [
-        "docs/development/wave4/evidence/before-casualty-reservation-component.public.json",
-        "docs/development/wave4/evidence/detonation-ranged-host.public.json",
-        "docs/development/wave4/evidence/before-casualty-compat.public.json",
-        "docs/development/wave4/evidence/detonation-ranged-web.public.json",
-        "docs/development/wave4/evidence/detonation-ranged-harness.public.json",
-        "docs/development/wave4/evidence/detonation-nested-host.public.json",
-        "docs/development/wave4/evidence/detonation-multi-target.public.json",
-        "docs/development/wave4/evidence/detonation-allocation-only.public.json",
-        "docs/development/wave4/evidence/detonation-settlement-audit.public.json",
-        "docs/development/wave4/evidence/detonation-v1-cold-compat.public.json",
-        "docs/development/wave4/evidence/detonation-nested-web.public.json",
-        "docs/development/wave4/evidence/detonation-nested-harness.public.json",
-        "docs/development/wave4/evidence/bio-kill-switch.public.json",
-        "docs/development/wave4/evidence/detonation-template.public.json",
-        "docs/development/wave4/evidence/detonation-outside.public.json",
-        "docs/development/wave4/evidence/bio-kill-switch-before-casualty-v3.public.json",
-        "docs/development/wave4/evidence/detonation-outside-context.public.json",
-        "docs/development/wave4/evidence/detonation-v3-compat.public.json",
-        "docs/development/wave4/evidence/detonation-v3-current-cold.public.json",
-        "docs/development/wave4/evidence/detonation-template-web.public.json",
-        "docs/development/wave4/evidence/detonation-outside-web.public.json",
-        "docs/development/wave4/evidence/detonation-overwatch.public.json",
-        "docs/development/wave4/evidence/detonation-weapon-sequence.public.json",
-        "docs/development/wave4/evidence/detonation-overwatch-web.public.json",
-        "docs/development/wave4/evidence/detonation-overwatch-compat.public.json",
-        "docs/development/wave4/evidence/atom-admission-scope.public.json",
-        "docs/development/wave4/evidence/detonation-overwatch-consumers.public.json",
-        "docs/development/wave4/evidence/detonation-overwatch-harness.public.json",
-        "docs/development/wave4/evidence/overwatch-coexistence.public.json",
-        "docs/development/wave4/evidence/overwatch-coexistence-cold.public.json",
-        "docs/development/wave4/evidence/overwatch-coexistence-web.public.json",
-        "docs/development/wave4/evidence/overwatch-coexistence-consumers.public.json",
-        "docs/development/wave4/evidence/overwatch-coexistence-harness.public.json",
-        "docs/development/wave4/evidence/detonation-khassar.public.json",
-        "docs/development/wave4/evidence/khassar-settlement.public.json",
-        "docs/development/wave4/evidence/khassar-legacy-cold.public.json",
-        "docs/development/wave4/evidence/detonation-khassar-current-cold.public.json",
-        "docs/development/wave4/evidence/detonation-khassar-web.public.json",
-        "docs/development/wave4/evidence/detonation-khassar-consumers.public.json",
-        "docs/development/wave4/evidence/detonation-khassar-harness.public.json",
-        "docs/development/wave4/evidence/detonation-declaration.public.json",
-        "docs/development/wave4/evidence/detonation-target.public.json",
-        "docs/development/wave4/evidence/detonation-declaration-web.public.json",
-        "docs/development/wave4/evidence/detonation-target-web.public.json",
-        "docs/development/wave4/evidence/detonation-declared-current-cold.public.json",
-        "docs/development/wave4/evidence/target-declaration-legacy-cold.public.json",
-        "docs/development/wave4/evidence/engineering-release-v2.public.json",
-        "docs/development/wave4/evidence/deployment-rebinding.public.json",
-        "docs/development/wave4/evidence/stukov-import-scope.public.json",
-        "docs/development/wave4/evidence/detonation-declared-target-consumers.public.json",
-        "docs/development/wave4/evidence/detonation-declared-target-harness.public.json",
-        "docs/development/wave4/evidence/detonation-delayed.public.json",
-        "docs/development/wave4/evidence/detonation-delayed-web.public.json",
-        "docs/development/wave4/evidence/detonation-delayed-current-cold.public.json",
-        "docs/development/wave4/evidence/bile-legacy-cold.public.json",
-        "docs/development/wave4/evidence/engineering-release-v3.public.json",
-        "docs/development/wave4/evidence/engineering-v3-boundaries.public.json",
-        "docs/development/wave4/evidence/generated-prefix.public.json",
-        "docs/development/wave4/evidence/drone-reservation-control.public.json",
-        "docs/development/wave4/evidence/drone-structure-armour-control.public.json",
-        "docs/development/wave4/evidence/detonation-delayed-control-web.public.json",
-        "docs/development/wave4/evidence/detonation-delayed-consumers.public.json",
-        "docs/development/wave4/evidence/detonation-delayed-harness.public.json",
-        "docs/development/wave4/evidence/detonation-storm.public.json",
-        "docs/development/wave4/evidence/detonation-photon.public.json",
-        "docs/development/wave4/evidence/detonation-storm-web.public.json",
-        "docs/development/wave4/evidence/detonation-photon-web.public.json",
-        "docs/development/wave4/evidence/detonation-storm-photon-current-cold.public.json",
-        "docs/development/wave4/evidence/photon-round-boundary.public.json",
-        "docs/development/wave4/evidence/photon-source-boundaries.public.json",
-        "docs/development/wave4/evidence/card-armour-context.public.json",
-        "docs/development/wave4/evidence/detonation-storm-photon-consumers.public.json",
-        "docs/development/wave4/evidence/detonation-storm-photon-harness.public.json",
-        "docs/development/wave4/evidence/detonation-disengage.public.json",
-        "docs/development/wave4/evidence/detonation-disengage-web.public.json",
-        "docs/development/wave4/evidence/detonation-disengage-current-cold.public.json",
-        "docs/development/wave4/evidence/detonation-disengage-last-cold.public.json",
-        "docs/development/wave4/evidence/disengage-boundaries.public.json",
-        "docs/development/wave4/evidence/disengage-form.public.json",
-        "docs/development/wave4/evidence/disengage-settlement.public.json",
-        "docs/development/wave4/evidence/disengage-web-build.public.json",
-        "docs/development/wave4/evidence/detonation-disengage-consumers.public.json",
-        "docs/development/wave4/evidence/detonation-disengage-harness.public.json",
-        "docs/development/wave4/evidence/disengage-producer-web-390.png",
-        "docs/development/wave4/evidence/detonation-consume.public.json",
-        "docs/development/wave4/evidence/consume-dark-swarm.public.json",
-        "docs/development/wave4/evidence/consume-web.public.json",
-        "docs/development/wave4/evidence/consume-current-cold.public.json",
-        "docs/development/wave4/evidence/consume-legacy-cold.public.json",
-        "docs/development/wave4/evidence/consume-web-cold.public.json",
-        "docs/development/wave4/evidence/consume-settlement.public.json",
-        "docs/development/wave4/evidence/consume-form.public.json",
-        "docs/development/wave4/evidence/consume-supply-boundary.public.json",
-        "docs/development/wave4/evidence/consume-web-build.public.json",
-        "docs/development/wave4/evidence/consume-latest-bundle-reentry.public.json",
-        "docs/development/wave4/evidence/consume-typecheck.public.json",
-        "docs/development/wave4/evidence/consume-consumers.public.json",
-        "docs/development/wave4/evidence/consume-harness.public.json",
-        "docs/development/wave4/evidence/consume-plague-producer-390.png",
-        "docs/development/wave4/evidence/consume-dark-swarm-producer-390.png"
-      ],
-      "meleeHostVerified": true,
-      "automaticHitsHostVerified": true,
-      "nestedReactionVerified": true,
-      "webNestedSuccessorVerified": true,
-      "directAbilityDamageHostVerified": true,
-      "templateHostVerified": true,
-      "seekerOutsideNativeVerified": true,
-      "sharedOutsideTimingContractVerified": true,
-      "v3DirectAbilityDamageNativeVerified": true,
-      "webTemplateSuccessorVerified": true,
-      "webSeekerOutsideSuccessorVerified": true,
-      "overwatchNativeVerified": true,
-      "outsideActivationNativeVerified": true,
-      "webOverwatchVerified": true,
-      "multipleWeaponSequenceNativeVerified": true,
-      "multipleOverwatchSourcesNativeVerified": true,
-      "outsidePhaseLimitWithOcularVerified": true,
-      "khassarShotNativeVerified": true,
-      "khassarFightNativeVerified": true,
-      "khassarChargeNativeVerified": true,
-      "khassarOriginalActorDeathNativeVerified": true,
-      "khassarAlternateInfantryEvidenceRef": "docs/development/wave4/evidence/detonation-khassar-alternate-infantry.public.json",
-      "webKhassarSuccessorVerified": true,
-      "declaredAttackNativeVerified": true,
-      "targetReactionNativeVerified": true,
-      "webDeclaredTargetSuccessorVerified": true,
-      "bileNativeVerified": true,
-      "droneNativeVerified": true,
-      "marineDroneEvidenceRef": "docs/development/wave4/evidence/detonation-drone-marine.public.json",
-      "marineDroneWebEvidenceRef": "docs/development/wave4/evidence/detonation-drone-marine-web.public.json",
-      "marineDroneWebColdEvidenceRef": "docs/development/wave4/evidence/detonation-drone-marine-web-cold.public.json",
-      "webDelayedSuccessorVerified": true,
-      "stormNativeVerified": true,
-      "photonNativeVerified": true,
-      "marinePhotonEvidenceRef": "docs/development/wave4/evidence/detonation-photon-marine.public.json",
-      "marinePhotonWebEvidenceRef": "docs/development/wave4/evidence/detonation-photon-marine-web.public.json",
-      "marinePhotonWebColdEvidenceRef": "docs/development/wave4/evidence/detonation-photon-marine-web-cold.public.json",
-      "webStormSuccessorVerified": true,
-      "webPhotonSuccessorVerified": true,
-      "disengageLeadingNativeVerified": true,
-      "disengageOtherModelsNativeVerified": true,
-      "disengageLastModelNativeVerified": true,
-      "webDisengageActualProducerVerified": true,
-      "webDisengageKinds": [
-        "other",
-        "last"
-      ],
-      "webDisengageLastModelVerified": true,
-      "webDisengageLastModelEvidenceRef": "docs/development/wave4/evidence/detonation-disengage-last-web.public.json",
-      "consumePlagueNativeVerified": true,
-      "consumePaymentReservationVerified": true,
-      "consumeDarkSwarmQuotaNativeVerified": true,
-      "consumeSourceDeathNativeVerified": true,
-      "consumeWebActualProducerVerified": true,
-      "webPlagueSourceDeathVerified": false,
-      "webDarkSwarmSourceDeathVerified": true,
-      "scarabProximityNativeVerified": true,
-      "scarabProximityWebSuccessorVerified": true,
-      "scarabProximityEvidenceRefs": [
-        "docs/development/wave4/evidence/scarab-infested-detonation-native.public.json",
-        "docs/development/wave4/evidence/scarab-infested-detonation-web.public.json"
-      ],
-      "scarabExplosiveChargeNativeVerified": true,
-      "scarabExplosiveChargeNativeEvidenceRef": "docs/development/wave4/evidence/scarab-infested-detonation-charge-native.public.json"
-    },
-    {
-      "definitionId": "unit:infested_trooper/detonation-any-phase@1",
-      "classification": "new_semantics",
-      "requiredAtomId": "rule-atom:wave4/before-casualty-batch-detonation@1",
-      "sourceCompiled": true,
-      "rangedHostVerified": true,
-      "allConsumersVerified": false,
-      "fullAtomAdmission": false,
-      "webRangedSuccessorVerified": true,
-      "consumerRefs": [
-        {
-          "file": "packages/product-composition/official-before-casualty-runtime-v1.mjs",
-          "exportName": "createOfficialBeforeCasualtyRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs",
-          "exportName": "resumeOfficialSelectedRosterRangedBeforeCasualtyV1"
-        },
-        {
-          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
-          "exportName": "resumeOfficialSelectedRosterMeleeBeforeCasualtyV1"
-        },
-        {
-          "file": "packages/product-composition/official-automatic-hits-runtime-v1.mjs",
-          "exportName": "createOfficialAutomaticHitsRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-blast-template-attack-runtime-v1.mjs",
-          "exportName": "createOfficialBlastTemplateAttackRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
-          "exportName": "createOfficialCharacteristicStatusComponentRuntimeV2"
-        },
-        {
-          "file": "packages/product-composition/official-before-casualty-runtime-v1.mjs",
-          "exportName": "stageOfficialBeforeCasualtyContinuationV1"
-        },
-        {
-          "file": "packages/rule-atoms/official-overwatch-attack-policy-v1.mjs",
-          "exportName": "readOfficialOverwatchAttackGrantV1"
-        },
-        {
-          "file": "packages/product-composition/official-auto-turret-overwatch-runtime-v1.mjs",
-          "exportName": "createOfficialAutoTurretOverwatchRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-khassar-de-templari-v1.mjs",
-          "exportName": "createOfficialKhassarShotV1"
-        },
-        {
-          "file": "packages/product-composition/official-khassar-de-templari-v1.mjs",
-          "exportName": "createOfficialKhassarFightV1"
-        },
-        {
-          "file": "packages/product-composition/official-khassar-de-templari-v1.mjs",
-          "exportName": "createOfficialKhassarChargeV1"
-        },
-        {
-          "file": "packages/product-composition/official-corrosive-bile-resolution-runtime-v1.mjs",
-          "exportName": "createOfficialCorrosiveBileResolutionRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-sabotage-drone-phase-end-v1.mjs",
-          "exportName": "createOfficialSabotageDronePhaseEndRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-current-product-match-runtime-v1.mjs",
-          "exportName": "createOfficialEngineeringScopedRoundRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-psionic-storm-phase-end-v1.mjs",
-          "exportName": "createOfficialPsionicStormPhaseEndV1"
-        },
-        {
-          "file": "packages/product-composition/official-photon-overcharge-entry-v1.mjs",
-          "exportName": "createPhotonOverchargeEntryV1"
-        },
-        {
-          "file": "packages/rule-atoms/official-armour-roll-ordinal-v1.mjs",
-          "exportName": "inspectOfficialArmourRollOrdinalsV1"
-        },
-        {
-          "file": "packages/rule-atoms/official-disengage-endpoint-proof-v1.mjs",
-          "exportName": "proveOfficialDisengageEndpointAbsenceV1"
-        },
-        {
-          "file": "packages/product-composition/official-disengage-removal-v1.mjs",
-          "exportName": "instantiateOfficialDisengageRemovalV1"
-        },
-        {
-          "file": "packages/product-composition/official-disengage-removal-v1.mjs",
-          "exportName": "applyOfficialDisengageRemovalV1"
-        },
-        {
-          "file": "packages/product-composition/official-disengage-removal-v1.mjs",
-          "exportName": "resumeOfficialDisengageRemovalV1"
-        },
-        {
-          "file": "packages/product-composition/official-selected-roster-spatial-parameter-contract-v1.mjs",
-          "exportName": "describeOfficialSelectedRosterSpatialParameterFieldsV1"
-        },
-        {
-          "file": "packages/client-domain/native-action-form-v1.mjs",
-          "exportName": "compileNativeActionFormValuesV1"
-        },
-        {
-          "file": "apps/starcraft-tmg-expo/components/battlefield/native-action-form.tsx",
-          "exportName": "NativeActionForm"
-        },
-        {
-          "file": "packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs",
-          "exportName": "applyOfficialSelectedRosterSpatialActionV1"
-        },
-        {
-          "file": "packages/product-composition/official-consume-continuation-v1.mjs",
-          "exportName": "stageOfficialConsumePaymentV1"
-        },
-        {
-          "file": "packages/product-composition/official-consume-continuation-v1.mjs",
-          "exportName": "resumeOfficialConsumePaymentV1"
-        },
-        {
-          "file": "packages/product-composition/official-consume-payment-runtime-v1.mjs",
-          "exportName": "applyOfficialSealedConsumePaymentV1"
-        },
-        {
-          "file": "packages/product-composition/official-plague-runtime-v1.mjs",
-          "exportName": "createOfficialPlagueRuntimeV1"
-        },
-        {
-          "file": "packages/product-composition/official-reaction-family-adapter-v1.mjs",
-          "exportName": "createOfficialReactionFamilyAdapterV1"
-        },
-        {
-          "file": "packages/product-composition/official-attack-target-reaction-context-v1.mjs",
-          "exportName": "synchronizeOfficialTargetReactionSupplyProjectionV1"
-        },
-        {
-          "file": "packages/product-composition/official-human-confirmed-runtime-v1.mjs",
-          "exportName": "createOfficialHumanConfirmedRuntimeV2"
-        },
-        {
-          "file": "packages/client-domain/native-action-form-v1.mjs",
-          "exportName": "nativePlaguePaymentSummaryV1"
-        },
-        {
-          "file": "apps/starcraft-tmg-expo/components/battlefield/authoritative-battle-workspace.tsx",
-          "exportName": "AuthoritativeBattleWorkspace"
-        }
-      ],
-      "evidenceRefs": [
-        "docs/development/wave4/evidence/before-casualty-reservation-component.public.json",
-        "docs/development/wave4/evidence/detonation-ranged-host.public.json",
-        "docs/development/wave4/evidence/before-casualty-compat.public.json",
-        "docs/development/wave4/evidence/detonation-ranged-web.public.json",
-        "docs/development/wave4/evidence/detonation-ranged-harness.public.json",
-        "docs/development/wave4/evidence/detonation-nested-host.public.json",
-        "docs/development/wave4/evidence/detonation-multi-target.public.json",
-        "docs/development/wave4/evidence/detonation-allocation-only.public.json",
-        "docs/development/wave4/evidence/detonation-settlement-audit.public.json",
-        "docs/development/wave4/evidence/detonation-v1-cold-compat.public.json",
-        "docs/development/wave4/evidence/detonation-nested-web.public.json",
-        "docs/development/wave4/evidence/detonation-nested-harness.public.json",
-        "docs/development/wave4/evidence/bio-kill-switch.public.json",
-        "docs/development/wave4/evidence/detonation-template.public.json",
-        "docs/development/wave4/evidence/detonation-outside.public.json",
-        "docs/development/wave4/evidence/bio-kill-switch-before-casualty-v3.public.json",
-        "docs/development/wave4/evidence/detonation-outside-context.public.json",
-        "docs/development/wave4/evidence/detonation-v3-compat.public.json",
-        "docs/development/wave4/evidence/detonation-v3-current-cold.public.json",
-        "docs/development/wave4/evidence/detonation-template-web.public.json",
-        "docs/development/wave4/evidence/detonation-outside-web.public.json",
-        "docs/development/wave4/evidence/detonation-overwatch.public.json",
-        "docs/development/wave4/evidence/detonation-weapon-sequence.public.json",
-        "docs/development/wave4/evidence/detonation-overwatch-web.public.json",
-        "docs/development/wave4/evidence/detonation-overwatch-compat.public.json",
-        "docs/development/wave4/evidence/atom-admission-scope.public.json",
-        "docs/development/wave4/evidence/detonation-overwatch-consumers.public.json",
-        "docs/development/wave4/evidence/detonation-overwatch-harness.public.json",
-        "docs/development/wave4/evidence/detonation-khassar.public.json",
-        "docs/development/wave4/evidence/khassar-settlement.public.json",
-        "docs/development/wave4/evidence/khassar-legacy-cold.public.json",
-        "docs/development/wave4/evidence/detonation-khassar-current-cold.public.json",
-        "docs/development/wave4/evidence/detonation-khassar-web.public.json",
-        "docs/development/wave4/evidence/detonation-khassar-consumers.public.json",
-        "docs/development/wave4/evidence/detonation-khassar-harness.public.json",
-        "docs/development/wave4/evidence/detonation-declaration.public.json",
-        "docs/development/wave4/evidence/detonation-target.public.json",
-        "docs/development/wave4/evidence/detonation-declaration-web.public.json",
-        "docs/development/wave4/evidence/detonation-target-web.public.json",
-        "docs/development/wave4/evidence/detonation-declared-current-cold.public.json",
-        "docs/development/wave4/evidence/target-declaration-legacy-cold.public.json",
-        "docs/development/wave4/evidence/engineering-release-v2.public.json",
-        "docs/development/wave4/evidence/deployment-rebinding.public.json",
-        "docs/development/wave4/evidence/stukov-import-scope.public.json",
-        "docs/development/wave4/evidence/detonation-declared-target-consumers.public.json",
-        "docs/development/wave4/evidence/detonation-declared-target-harness.public.json",
-        "docs/development/wave4/evidence/detonation-delayed.public.json",
-        "docs/development/wave4/evidence/detonation-delayed-web.public.json",
-        "docs/development/wave4/evidence/detonation-delayed-current-cold.public.json",
-        "docs/development/wave4/evidence/bile-legacy-cold.public.json",
-        "docs/development/wave4/evidence/engineering-release-v3.public.json",
-        "docs/development/wave4/evidence/engineering-v3-boundaries.public.json",
-        "docs/development/wave4/evidence/generated-prefix.public.json",
-        "docs/development/wave4/evidence/drone-reservation-control.public.json",
-        "docs/development/wave4/evidence/drone-structure-armour-control.public.json",
-        "docs/development/wave4/evidence/detonation-delayed-control-web.public.json",
-        "docs/development/wave4/evidence/detonation-delayed-consumers.public.json",
-        "docs/development/wave4/evidence/detonation-delayed-harness.public.json",
-        "docs/development/wave4/evidence/detonation-storm.public.json",
-        "docs/development/wave4/evidence/detonation-photon.public.json",
-        "docs/development/wave4/evidence/detonation-storm-web.public.json",
-        "docs/development/wave4/evidence/detonation-photon-web.public.json",
-        "docs/development/wave4/evidence/detonation-storm-photon-current-cold.public.json",
-        "docs/development/wave4/evidence/photon-round-boundary.public.json",
-        "docs/development/wave4/evidence/photon-source-boundaries.public.json",
-        "docs/development/wave4/evidence/card-armour-context.public.json",
-        "docs/development/wave4/evidence/detonation-storm-photon-consumers.public.json",
-        "docs/development/wave4/evidence/detonation-storm-photon-harness.public.json",
-        "docs/development/wave4/evidence/detonation-disengage.public.json",
-        "docs/development/wave4/evidence/detonation-disengage-web.public.json",
-        "docs/development/wave4/evidence/detonation-disengage-current-cold.public.json",
-        "docs/development/wave4/evidence/detonation-disengage-last-cold.public.json",
-        "docs/development/wave4/evidence/disengage-boundaries.public.json",
-        "docs/development/wave4/evidence/disengage-form.public.json",
-        "docs/development/wave4/evidence/disengage-settlement.public.json",
-        "docs/development/wave4/evidence/disengage-web-build.public.json",
-        "docs/development/wave4/evidence/detonation-disengage-consumers.public.json",
-        "docs/development/wave4/evidence/detonation-disengage-harness.public.json",
-        "docs/development/wave4/evidence/disengage-producer-web-390.png",
-        "docs/development/wave4/evidence/detonation-consume.public.json",
-        "docs/development/wave4/evidence/consume-dark-swarm.public.json",
-        "docs/development/wave4/evidence/consume-web.public.json",
-        "docs/development/wave4/evidence/consume-current-cold.public.json",
-        "docs/development/wave4/evidence/consume-legacy-cold.public.json",
-        "docs/development/wave4/evidence/consume-web-cold.public.json",
-        "docs/development/wave4/evidence/consume-settlement.public.json",
-        "docs/development/wave4/evidence/consume-form.public.json",
-        "docs/development/wave4/evidence/consume-supply-boundary.public.json",
-        "docs/development/wave4/evidence/consume-web-build.public.json",
-        "docs/development/wave4/evidence/consume-latest-bundle-reentry.public.json",
-        "docs/development/wave4/evidence/consume-typecheck.public.json",
-        "docs/development/wave4/evidence/consume-consumers.public.json",
-        "docs/development/wave4/evidence/consume-harness.public.json",
-        "docs/development/wave4/evidence/consume-plague-producer-390.png",
-        "docs/development/wave4/evidence/consume-dark-swarm-producer-390.png"
-      ],
-      "meleeHostVerified": true,
-      "automaticHitsHostVerified": true,
-      "nestedReactionVerified": true,
-      "webNestedSuccessorVerified": true,
-      "directAbilityDamageHostVerified": true,
-      "templateHostVerified": true,
-      "seekerOutsideNativeVerified": true,
-      "sharedOutsideTimingContractVerified": true,
-      "v3DirectAbilityDamageNativeVerified": true,
-      "trooperBioKillSwitchEvidenceRef": "docs/development/wave4/evidence/detonation-bio-kill-switch-trooper.public.json",
-      "trooperBioKillSwitchWebEvidenceRef": "docs/development/wave4/evidence/detonation-bio-kill-switch-trooper-web.public.json",
-      "trooperBioKillSwitchWebColdEvidenceRef": "docs/development/wave4/evidence/detonation-bio-kill-switch-trooper-web-cold.public.json",
-      "webTemplateSuccessorVerified": true,
-      "webSeekerOutsideSuccessorVerified": true,
-      "trooperSeekerEvidenceRef": "docs/development/wave4/evidence/detonation-seeker-trooper.public.json",
-      "trooperSeekerWebEvidenceRef": "docs/development/wave4/evidence/detonation-seeker-trooper-web.public.json",
-      "trooperSeekerWebColdEvidenceRef": "docs/development/wave4/evidence/detonation-seeker-trooper-web-cold.public.json",
-      "overwatchNativeVerified": true,
-      "outsideActivationNativeVerified": true,
-      "webOverwatchVerified": true,
-      "multipleWeaponSequenceNativeVerified": true,
-      "trooperWeaponSequenceEvidenceRef": "docs/development/wave4/evidence/detonation-weapon-sequence-trooper.public.json",
-      "khassarShotNativeVerified": true,
-      "khassarFightNativeVerified": true,
-      "khassarChargeNativeVerified": true,
-      "khassarOriginalActorDeathNativeVerified": true,
-      "khassarAlternateInfantryEvidenceRef": "docs/development/wave4/evidence/detonation-khassar-alternate-infantry.public.json",
-      "webKhassarSuccessorVerified": true,
-      "declaredAttackNativeVerified": true,
-      "targetReactionNativeVerified": true,
-      "webDeclaredTargetSuccessorVerified": true,
-      "webTargetReactionSuccessorVerified": true,
-      "trooperTargetEvidenceRef": "docs/development/wave4/evidence/detonation-target-trooper.public.json",
-      "trooperTargetWebEvidenceRef": "docs/development/wave4/evidence/detonation-target-trooper-web.public.json",
-      "trooperDeclarationEvidenceRef": "docs/development/wave4/evidence/detonation-declaration-trooper.public.json",
-      "trooperDeclarationWebEvidenceRef": "docs/development/wave4/evidence/detonation-declaration-trooper-web.public.json",
-      "bileNativeVerified": true,
-      "trooperBileEvidenceRef": "docs/development/wave4/evidence/detonation-bile-trooper.public.json",
-      "trooperBileWebEvidenceRef": "docs/development/wave4/evidence/detonation-bile-trooper-web.public.json",
-      "trooperBileWebColdEvidenceRef": "docs/development/wave4/evidence/detonation-bile-trooper-web-cold.public.json",
-      "droneNativeVerified": true,
-      "webDelayedSuccessorVerified": true,
-      "stormNativeVerified": true,
-      "photonNativeVerified": true,
-      "webStormSuccessorVerified": true,
-      "trooperStormEvidenceRef": "docs/development/wave4/evidence/detonation-storm-trooper.public.json",
-      "trooperStormWebEvidenceRef": "docs/development/wave4/evidence/detonation-storm-trooper-web.public.json",
-      "trooperStormWebColdEvidenceRef": "docs/development/wave4/evidence/detonation-storm-trooper-web-cold.public.json",
-      "webPhotonSuccessorVerified": true,
-      "disengageLeadingNativeVerified": true,
-      "disengageOtherModelsNativeVerified": true,
-      "disengageLastModelNativeVerified": true,
-      "webDisengageActualProducerVerified": true,
-      "webDisengageKinds": [
-        "leading",
-        "last"
-      ],
-      "webDisengageLastModelVerified": true,
-      "webDisengageLastModelEvidenceRef": "docs/development/wave4/evidence/detonation-disengage-last-web.public.json",
-      "consumePlagueNativeVerified": true,
-      "consumePaymentReservationVerified": true,
-      "consumeDarkSwarmQuotaNativeVerified": true,
-      "consumeSourceDeathNativeVerified": true,
-      "consumeWebActualProducerVerified": true,
-      "consumeTrooperWebEvidenceRef": "docs/development/wave4/evidence/consume-trooper-web.public.json",
-      "consumeTrooperWebColdEvidenceRef": "docs/development/wave4/evidence/consume-trooper-web-cold.public.json",
-      "webPlagueSourceDeathVerified": false,
-      "webDarkSwarmSourceDeathVerified": false
-    },
-    {
-      "definitionId": "unit:slayer__stalker_/bloodshard-blink-any-phase@1",
-      "classification": "new_semantics",
-      "requiredAtomId": "rule-atom:wave4/before-place-direction-and-target-buff@1",
-      "verifiedScope": "single_surviving_model_direct_place_targeted_ranged_and_melee_turn_cleanup",
-      "consumerRefs": [
-        {
-          "file": "packages/product-composition/official-relocation-family-adapter-v1.mjs",
-          "exportName": "createOfficialRelocationFamilyAdapterV1"
-        },
-        {
-          "file": "packages/product-composition/official-slayer-bloodshard-v1.mjs",
-          "exportName": "prepareOfficialBloodshardBlinkV1"
-        },
-        {
-          "file": "packages/product-composition/official-characteristic-status-family-adapter-v1.mjs",
-          "exportName": "projectOfficialCharacteristicStatusFamilyModifiersV1"
-        },
-        {
-          "file": "packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs",
-          "exportName": "instantiateOfficialSelectedRosterMeleeActionV1"
-        },
-        {
-          "file": "packages/client-domain/native-action-form-v1.mjs",
-          "exportName": "describeNativeActionFormV1"
-        },
-        {
-          "file": "packages/rule-atoms/official-round-formation-bound-v1.mjs",
-          "exportName": "measureOfficialRoundFormationBoundV1"
-        },
-        {
-          "file": "packages/product-composition/official-relocation-parameter-contract-v1.mjs",
-          "exportName": "describeOfficialRelocationParameterFieldsV1"
-        }
-      ],
-      "evidenceRefs": [
-        "docs/development/wave4/evidence/slayer-bloodshard.public.json",
-        "docs/development/wave4/evidence/slayer-placement-v2.public.json",
-        "docs/development/wave4/evidence/slayer-placement-v3.public.json",
-        "docs/development/wave4/evidence/slayer-placement-web-v2.public.json",
-        "docs/development/wave4/evidence/slayer-placement-web-v3.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-certified-match.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-scarab-settlement.public.json",
-        "docs/development/wave4/evidence/slayer-placement-v4.public.json",
-        "docs/development/wave4/evidence/slayer-placement-web-v4.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-terrain-match.public.json",
-        "docs/development/wave4/evidence/slayer-placement-v5.public.json",
-        "docs/development/wave4/evidence/slayer-placement-terrain-formation-web.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-formation-terrain-match-skirmish.public.json",
-        "docs/development/wave4/evidence/slayer-placement-v6.public.json",
-        "docs/development/wave4/evidence/slayer-placement-compound-web.public.json",
-        "docs/development/wave4/evidence/slayer-placement-elevated.public.json",
-        "docs/development/wave4/evidence/slayer-placement-elevated-web.public.json",
-        "docs/development/wave4/evidence/slayer-placement-rectangular-blockers.public.json",
-        "docs/development/wave4/evidence/slayer-placement-rectangular-blockers-web.public.json",
-        "docs/development/wave4/evidence/slayer-placement-diagonal-blockers.public.json",
-        "docs/development/wave4/evidence/slayer-placement-diagonal-blockers-web.public.json",
-        "docs/development/wave4/evidence/slayer-placement-mixed-blockers.public.json",
-        "docs/development/wave4/evidence/slayer-placement-mixed-blockers-web.public.json",
-        "docs/development/wave4/evidence/slayer-placement-rectangular-target.public.json",
-        "docs/development/wave4/evidence/slayer-placement-rectangular-target-web.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-match-skirmish.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-compound-terrain-terminal-replay-skirmish.public.json"
-      ],
-      "remaining": [
-        "target_footprints_and_terrain_beyond_the_proven_round_and_rectangular_target_formation_bounds"
-      ],
-      "sourceCompiled": true,
-      "nativeChoiceAndSettlementVerified": true,
-      "readOnlyColdReplay": true,
-      "allConsumersVerified": false,
-      "fullAtomAdmission": false,
-      "fullMatchAdmission": false,
-      "clientFormContractVerified": true,
-      "warpPrismPhaseRectangularBlockersVerified": true,
-      "warpPrismPhaseDiagonalBlockersVerified": true,
-      "blinkAndWarpPrismPhaseMixedBlockersVerified": true,
-      "blinkAndWarpPrismPhaseRectangularTargetVerified": true,
-      "additionalNativeVerifiedScope": "two_model_direction_and_formation_on_blink_and_warp_prism_phase_with_round_blocker_bound plus_warp_prism_two_model_formation_bounded_by_impassable_rectangle plus_four_compound_policy_placement_rooms_and_cold_replay plus_two_model_ground_to_high_blink_and_wrong_elevation_rejection",
-      "webVerificationScope": "native_form_blink_and_warp_prism_phase_and_constrained_formation_plus_skirmish_marked_attack plus_v4_configuration_both_seat_replay plus_v6_impassable_rectangle_formation_and_both_seat_replay plus_v7_both_place_hosts_and_both_constrained_formations_replayed_from_both_web_seats plus_mobile_ground_to_high_blink_with_native_terrain_support_fields_and_both_seat_replay plus_v7_actual_skirmish_and_terminal_cold_replay",
-      "frozenCurrentPlaceHosts": [
-        "unit:slayer__stalker_/blink-movement-phase@1",
-        "card:warp_prism/phase-any@1"
-      ]
-    },
     {
       "definitionId": "unit:slayer__stalker_/seek-bloodshed-any-phase@1",
       "classification": "existing_atoms_new_combination",
@@ -6638,15 +6797,26 @@
     "requiredAtoms": 18,
     "requiredByNonHeldRecords": 16,
     "heldRecordOnlyAtoms": 2,
-    "implementedCumulativeAtoms": 13,
-    "remainingNonHeldAtoms": 3,
+    "implementedCumulativeAtoms": 16,
+    "remainingNonHeldAtoms": 0,
     "sourceHeldDefinitions": 39,
     "thresholdEvidenceRef": "docs/development/wave4/evidence/tal-darim-threshold-consumers.public.json",
-    "remainingNonHeldAtomIds": [
-      "rule-atom:wave4/per-model-flamer-substitution@1",
-      "rule-atom:wave4/before-casualty-batch-detonation@1",
-      "rule-atom:wave4/before-place-direction-and-target-buff@1"
-    ]
+    "remainingNonHeldAtomIds": [],
+    "abilityScope": "scoped_native_abilities_v29",
+    "byAbilityScope": {
+      "scoped_native_abilities_v28": {
+        "implementedCumulativeAtoms": 13,
+        "remainingNonHeldAtomIds": [
+          "rule-atom:wave4/per-model-flamer-substitution@1",
+          "rule-atom:wave4/before-casualty-batch-detonation@1",
+          "rule-atom:wave4/before-place-direction-and-target-buff@1"
+        ]
+      },
+      "scoped_native_abilities_v29": {
+        "implementedCumulativeAtoms": 16,
+        "remainingNonHeldAtomIds": []
+      }
+    }
   },
   "declaredTargetGate": {
     "status": "passed_scoped",
@@ -7086,9 +7256,7 @@
       ],
       "nativeAndWebDamageResolved": true,
       "siegeBatchCoexistenceVerified": true,
-      "remainingConsumers": [
-        "mixed attack in a complete Web match"
-      ],
+      "remainingConsumers": [],
       "evidenceRefs": [
         "docs/development/wave4/evidence/firebat-flamer-attack.public.json",
         "docs/development/wave4/evidence/firebat-flamer-attack-web.public.json",
@@ -7096,7 +7264,11 @@
       ],
       "fullMatchAdmission": false,
       "activeStimpackEvidenceRef": "docs/development/wave4/evidence/firebat-stimpack-flamer.public.json",
-      "nativeSignedFullRoundActions": 33
+      "nativeSignedFullRoundActions": 33,
+      "finalEngineeringScope": "scoped_native_abilities_v29",
+      "combinedRoomEvidenceRefs": [
+        "docs/development/wave4/evidence/firebat-ranged-dark-swarm.public.json"
+      ]
     },
     "meleeFlamerAttack": {
       "status": "passed_scoped_native_and_web",
@@ -7136,10 +7308,7 @@
       ],
       "closeRanksMovementAppliedOnce": true,
       "friendlyAndEnemyCasualtyChoicesVerified": true,
-      "remainingConsumers": [
-        "mixed Fight in a complete Web match",
-        "Close Ranks interrupted by Fire Wall or hidden-loss reactions, and mixed Fight with attack-target reactions"
-      ],
+      "remainingConsumers": [],
       "evidenceRefs": [
         "docs/development/wave4/evidence/firebat-flamer-melee.public.json",
         "docs/development/wave4/evidence/firebat-flamer-melee-close-ranks.public.json",
@@ -7149,7 +7318,12 @@
       "webSignedActions": 12,
       "webBothSeatsReplayVerified": true,
       "activeStimpackEvidenceRef": "docs/development/wave4/evidence/firebat-stimpack-flamer-melee.public.json",
-      "nativeSignedFullRoundActions": 39
+      "nativeSignedFullRoundActions": 39,
+      "finalEngineeringScope": "scoped_native_abilities_v29",
+      "combinedRoomEvidenceRefs": [
+        "docs/development/wave4/evidence/firebat-flamer-melee-combined.public.json",
+        "docs/development/wave4/evidence/firebat-hidden-loss-continuation.public.json"
+      ]
     }
   },
   "talDarimThresholdGate": {
@@ -8122,5 +8296,30 @@
     ],
     "newCompleteAtoms": 0,
     "fullMatchAdmission": false
+  },
+  "combinedHumanAbilityCloseout": {
+    "abilityScope": "scoped_native_abilities_v29",
+    "nonHeldAtomsVerified": 16,
+    "newlyCompletedAtomIds": [
+      "rule-atom:wave4/per-model-flamer-substitution@1",
+      "rule-atom:wave4/before-casualty-batch-detonation@1",
+      "rule-atom:wave4/before-place-direction-and-target-buff@1"
+    ],
+    "sourceHeldDefinitions": 39,
+    "formalRelease": false,
+    "firebatTemplateEngineeringMillimetres": [
+      190,
+      60
+    ],
+    "twoSeatTerminalEvidenceScope": "scoped_native_abilities_v28",
+    "twoSeatTerminalEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-closeout.public.json",
+    "newFullMatches": 0,
+    "signedEvidenceRefs": [
+      "docs/development/wave4/evidence/combined-ability-room.public.json",
+      "docs/development/wave4/evidence/slayer-placement-measured-target.public.json",
+      "docs/development/wave4/evidence/firebat-flamer-melee-combined.public.json",
+      "docs/development/wave4/evidence/firebat-hidden-loss-continuation.public.json",
+      "docs/development/wave4/evidence/firebat-ranged-dark-swarm.public.json"
+    ]
   }
 }

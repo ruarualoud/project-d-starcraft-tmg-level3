@@ -2,8 +2,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {hashStarcraftTmgContract as hash} from '../authoritative-engine/referee-crypto-v1.mjs';
 import {resolveOfficialArmourRollActivationIdV1,hasOfficialSourceOwnedArmourContextPolicyV1} from '../rule-atoms/official-armour-roll-ordinal-v1.mjs';
 import {hasOfficialBeforeCasualtyBatchPolicyV1,hasOfficialExtendedBeforeCasualtyPolicyV1,hasOfficialTemplateBeforeCasualtyPolicyV1,hasOfficialOverwatchBeforeCasualtyPolicyV1,hasOfficialKhassarBeforeCasualtyPolicyV1,hasOfficialDeclaredAttackBeforeCasualtyPolicyV1,hasOfficialDelayedHitsBeforeCasualtyPolicyV1,hasOfficialStormPhotonBeforeCasualtyPolicyV1,hasOfficialConsumeBeforeCasualtyPolicyV1,reserveOfficialBeforeCasualtyBatchV1,
- consumeOfficialBeforeCasualtyReservationV1,hasOfficialFireWallBeforeCasualtyPolicyV1,
- OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1} from '../rule-atoms/official-before-casualty-batch-v1.mjs';
+ consumeOfficialBeforeCasualtyReservationV1,hasOfficialFireWallBeforeCasualtyPolicyV1} from '../rule-atoms/official-before-casualty-batch-v1.mjs';
 import {OFFICIAL_INCINERATOR_GAUNTLETS_ID} from '../source-data/official-firebat-source-v1.mjs';
 import {createOfficialReactionFamilyAdapterV1,openOfficialReactionFamilyWindowV1,
  consumeOfficialReactionFamilyResolutionV1} from './official-reaction-family-adapter-v1.mjs';
@@ -73,7 +72,8 @@ export function stageOfficialBeforeCasualtyContinuationV1({state:input,action,ho
     ...(hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(input)?['pendingOfficialAttackTargetReaction','pendingOfficialRangedAttackDeclaration']:[]),
     ...(hasOfficialDelayedHitsBeforeCasualtyPolicyV1(input)?['pendingCorrosiveBileResolution','pendingSabotageDronePhaseEnd']:[]),
     ...(hasOfficialStormPhotonBeforeCasualtyPolicyV1(input)?['pendingOfficialPsionicStormAssaultOrder','pendingOfficialPsionicStormMovementEnd','pendingOfficialPhotonOvercharge']:[]),
-    ...(hasOfficialConsumeBeforeCasualtyPolicyV1(input)?['pendingOfficialConsumePayment','pendingOfficialPaidPlague']:[])])
+    ...(hasOfficialConsumeBeforeCasualtyPolicyV1(input)?['pendingOfficialConsumePayment','pendingOfficialPaidPlague']:[]),
+    ...(fireWallHost || input.officialBeforeCasualtyBatchPolicy.version !== '1.11.0' ? [] : ['pendingOfficialFirebatMeleeAttack'])])
     if(next[slot]){frame.suspendedHostSlots[slot]=clone(next[slot]);delete next[slot];}
  }
  next[key]=[...(next[key]||[]),seal(frame,'frameHash')];next.activeSideKey=first;
@@ -84,8 +84,8 @@ export function stageOfficialBeforeCasualtyContinuationV1({state:input,action,ho
  return{ok:true,state:next,action:clone(action),events:[event],trainingTruth:false};
 }
 export function createOfficialBeforeCasualtyRuntimeV1({reactionBundle,policy}){
- const fireWall=policy?.version===OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1.version;
- const consume=policy?.version==='1.9.0',directRemoval=consume||policy?.version==='1.8.0',stormPhoton=directRemoval||policy?.version==='1.7.0',delayed=stormPhoton||policy?.version==='1.6.0',declared=fireWall||delayed||policy?.version==='1.5.0',khassar=declared||policy?.version==='1.4.0',overwatch=khassar||policy?.version==='1.3.0',template=overwatch||policy?.version==='1.2.0',extended=template||policy?.version==='1.1.0';
+ const fireWall=policy?.preserveFireWallMovementAfterCasualtyReaction===true;
+ const consume=policy?.reserveCommittedPaymentBeforeReactions===true,directRemoval=consume||policy?.version==='1.8.0',stormPhoton=directRemoval||policy?.version==='1.7.0',delayed=stormPhoton||policy?.version==='1.6.0',declared=fireWall||delayed||policy?.version==='1.5.0',khassar=declared||policy?.version==='1.4.0',overwatch=khassar||policy?.version==='1.3.0',template=overwatch||policy?.version==='1.2.0',extended=template||policy?.version==='1.1.0';
  const routes=reactionBundle.routes.filter(r=>r.effectKind==='before_casualty_detonation');
  if(!routes.length)throw Error('BEFORE_CASUALTY_DETONATION_SOURCE_REQUIRED');
  const pending=readOfficialBeforeCasualtyContinuationV1;

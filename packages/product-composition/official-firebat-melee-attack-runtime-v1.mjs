@@ -50,7 +50,7 @@ export function createOfficialFirebatMeleeAttackRuntimeV1({ coverage, melee, val
     });
   }
 
-  function prepare(state, pieceId, parameters) {
+  function prepare(state, pieceId, parameters, applying = false) {
     const domain = nativeDomains(state).find(row => row.pieceId === pieceId);
     if (!domain || !parameters || Object.keys(parameters).some(key => ![...movementKeys, 'primaryTargetUnitId',
       'attackerModelId', 'targetModelId', 'allocations', 'surgeTargetUnitId', 'criticalTargetUnitId'].includes(key))) {
@@ -59,7 +59,7 @@ export function createOfficialFirebatMeleeAttackRuntimeV1({ coverage, melee, val
     const movement = Object.fromEntries(Object.entries(parameters).filter(([key]) => movementKeys.includes(key)));
     const { primaryTargetUnitId, attackerModelId, targetModelId } = parameters;
     const nativeFight = prepareOfficialFirebatMeleeFightV1(state, domain, movement, primaryTargetUnitId);
-    validateMovement?.(state, nativeFight);
+    validateMovement?.(state, nativeFight, applying);
     const baseParams = nativeFight.meleePlan.canonicalParameters;
     const proof = coverage.query(state, { queryKind: coverage.descriptor.queryKind, pieceId, primaryTargetUnitId,
       shots: [{ attackerModelId, targetModelId }], fightParameters: baseParams });
@@ -109,11 +109,11 @@ export function createOfficialFirebatMeleeAttackRuntimeV1({ coverage, melee, val
     instantiate(state, domain, parameters) {
       const current = declarations(state, { sideKey: domain.sideKey }).find(row => row.domainId === domain.domainId);
       if (!isDeepStrictEqual(current, domain)) throw Error('FIREBAT_MELEE_DOMAIN_STALE');
-      const { action, canonicalParameters } = prepare(state, domain.pieceId, parameters);
-      return { action, canonicalParameters };
+      const { action, canonicalParameters, nativeFight } = prepare(state, domain.pieceId, parameters);
+      return { action, canonicalParameters, nativeFight };
     },
     apply(state, action, options) {
-      const prepared = prepare(state, action.pieceId, action.canonicalParameters);
+      const prepared = prepare(state, action.pieceId, action.canonicalParameters, true);
       if (!isDeepStrictEqual(prepared.action, action)) throw Error('FIREBAT_MELEE_DECLARATION_STALE');
       const { state: next, events } = stageOfficialFirebatMeleeAttackV1(state, prepared.nativeFight, prepared.batches);
       events.push({ type: 'firebat_flamer_fight_declared', pieceId: action.pieceId, weaponName: action.weaponName,

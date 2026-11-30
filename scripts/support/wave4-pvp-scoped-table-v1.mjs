@@ -6,7 +6,7 @@ import {OFFICIAL_PHYSICAL_GAP_TRANSIT_POLICY_V13} from '../../packages/rule-atom
 import {OFFICIAL_HIGH_GROUND_FINAL_PLACEMENT_POLICY_V13} from '../../packages/rule-atoms/official-high-ground-final-placement-policy-v13.mjs';
 import {OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1} from '../../packages/rule-atoms/official-phase-activation-availability-v1.mjs';
 import {OFFICIAL_TEMPLATE_ADAPTIVE_BATCH_ORDER_POLICY_V13} from '../../packages/rule-atoms/official-template-batch-order-policy-v13.mjs';
-import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1,OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1}
+import {OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1,OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1,OFFICIAL_BEFORE_CASUALTY_COMBINED_POLICY_V1}
   from '../../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
 import {OFFICIAL_FAQ_REACTION_POLICY_V13} from '../../packages/rule-atoms/official-faq-reaction-policy-v13.mjs';
 import {OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID,OFFICIAL_PROXY_PYLON_DEFINITION_ID}
@@ -23,7 +23,7 @@ import {OFFICIAL_CORRODE_ARMOUR_ID} from '../../packages/source-data/official-co
 import {createOfficialMissionSupplyProfileV2} from '../../packages/source-data/official-mission-supply-profile-v2.mjs';
 import {OFFICIAL_BLOODSHARD_BLINK_ID,OFFICIAL_SEEK_BLOODSHED_ID,OFFICIAL_SLAYER_DIRECTED_ACTIONS_POLICY,
   OFFICIAL_SLAYER_CERTIFIED_DIRECTIONS_POLICY,OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY,OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY,
-  OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY,OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY}
+  OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY,OFFICIAL_SLAYER_MEASURED_DIRECTIONS_POLICY,OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY}
   from '../../packages/product-composition/official-slayer-bloodshard-v1.mjs';
 import {resolveOfficialSelectedRosterDeployStartV1} from '../../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
 import {wave3EntryPlacement} from './wave3-two-scale-entries.mjs';
@@ -65,8 +65,9 @@ export const WAVE4_PHASE_PRISM_ABILITY_SCOPE='scoped_native_abilities_v25';
 export const WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE='scoped_native_abilities_v26';
 export const WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE='scoped_native_abilities_v27';
 export const WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE='scoped_native_abilities_v28';
+export const WAVE4_COMBINED_ABILITY_SCOPE='scoped_native_abilities_v29';
 export const hasWave4TokenRoundEndScope=scope=>scope===WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE
-  ||scope===WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE||scope===WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE;
+  ||scope===WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE||scope===WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE||scope===WAVE4_COMBINED_ABILITY_SCOPE;
 const hasWave4PhasePrismScope=scope=>scope===WAVE4_PHASE_PRISM_ABILITY_SCOPE||hasWave4TokenRoundEndScope(scope);
 export const hasWave4PhasePassScope=scope=>scope===WAVE4_PHASE_PASS_ABILITY_SCOPE||hasWave4PhasePrismScope(scope);
 export const hasWave4SlayerElevatedScope=scope=>scope===WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE||hasWave4PhasePassScope(scope);
@@ -92,7 +93,7 @@ export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_CREEP_ABILITY_SCOPE,
   WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE,WAVE4_PHASE_PASS_ABILITY_SCOPE,
   WAVE4_PHASE_PRISM_ABILITY_SCOPE,WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE,WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE,
-  WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE,
+  WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE,WAVE4_COMBINED_ABILITY_SCOPE,
 ].includes(scope);
 export const WAVE4_PVP_COCOON_DEFINITION_IDS=Object.freeze([
   OFFICIAL_COCOON_MORPH_DEFINITION_ID,OFFICIAL_COCOON_RESPAWN_DEFINITION_ID,
@@ -241,7 +242,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const scarabScope=reaver||!rosterBound&&expanded&&!skirmish;
   const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
   const slayerElevated=hasWave4SlayerElevatedScope(abilityScope);
-  const slayerPolicy=slayerElevated?OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY
+  const slayerPolicy=abilityScope===WAVE4_COMBINED_ABILITY_SCOPE?OFFICIAL_SLAYER_MEASURED_DIRECTIONS_POLICY:slayerElevated?OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY
     :flamer||abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
     :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
     :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
@@ -252,7 +253,11 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   if(flamer&&(rosterBound||!skirmish))characteristicDefinitionIds.push(OFFICIAL_FIREBAT_STIMPACK_ID);
   if(fireWall)characteristicDefinitionIds.push(OFFICIAL_INCINERATOR_GAUNTLETS_ID);
   if(siege)characteristicDefinitionIds.push(...siegeDefinitionIds);
-  const tokenRoundEndFireWallScope=abilityScope===WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE;
+  const combined=abilityScope===WAVE4_COMBINED_ABILITY_SCOPE;
+  const defiler=combined&&ownsUnit('defiler');
+  const instinctive=combined&&candidates.some(candidate=>candidate.factionRecordKey==='tactical_cards:zagara_s_swarm');
+  const darkSwarmId='unit:defiler/dark-swarm-assault-phase@1';
+  const tokenRoundEndFireWallScope=combined||abilityScope===WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE;
   if(deepTunnel&&(tokenRoundEndFireWallScope||abilityScope===WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE)){
     characteristicDefinitionIds.push(WAVE4_TOKEN_ROUND_END_DEFINITIONS.ravagerSquadron);
   }
@@ -272,6 +277,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     relocationDefinitionIds:[slayerBlinkId,...(directed?[warpPrismPhaseId]:[])],
     ...(expanded?{reactionDefinitionIds:[OFFICIAL_SEEK_BLOODSHED_ID]}:{}),
   }:expanded?{unitLifecycleDefinitionIds:OFFICIAL_REAVER_SUMMON_IDS,unitRoundEndDefinitionIds:OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS}:{};
+  if(defiler||instinctive)sets.reactionDefinitionIds=[...(sets.reactionDefinitionIds||[]),...(defiler?[darkSwarmId]:[]),
+    ...(instinctive?['card:zagara_s_swarm/instinctive-reaction-any@1']:[])];
   if(siege)sets.reactionDefinitionIds=[...(sets.reactionDefinitionIds||[]),...siegeReactionIds];
   if(detonation)sets.reactionDefinitionIds.push(...OFFICIAL_BEFORE_CASUALTY_BATCH_POLICY_V1.sourceDefinitionIds);
   if(timing)sets.reactionDefinitionIds.push(...inputs.inventory.timingReactionDefinitionIds);
@@ -282,7 +289,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     sets.structureDefinitionIds=[...(sets.structureDefinitionIds||[]),ids.structure];
     sets.battlefieldModifierDefinitionIds=[ids.creep];
     sets.reactionDefinitionIds.push(ids.infestation,ids.overwatch);
-    if(scarabScope)sets.reactionDefinitionIds.push('card:nerazim/might-of-the-nerazim-any@1');
+    if(combined&&ownsUnit('raven'))characteristicDefinitionIds.push('unit:raven/detection-any-phase@1');
+    if(scarabScope||combined&&candidates.some(candidate=>candidate.factionRecordKey==='tactical_cards:nerazim'))sets.reactionDefinitionIds.push('card:nerazim/might-of-the-nerazim-any@1');
   }
   if(cocoon)sets.unitLifecycleDefinitionIds.push(...WAVE4_PVP_COCOON_DEFINITION_IDS);
   if(phasePrism)sets.unitLifecycleDefinitionIds.push(OFFICIAL_ARTANIS_PHASE_PRISM_DEFINITION_ID);
@@ -342,6 +350,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const scanner=addedTactics&&sets.battlefieldModifierDefinitionIds?.includes(WAVE4_PVP_SCANNER_SWEEP_ID);
   const terranCharge=addedTactics&&sets.reactionDefinitionIds?.includes(OFFICIAL_TERRAN_CHARGE_ID);
   const dependencies=scarabScope?['unit:reaver/limited-artificial-intelligence-any-phase@1',...scarabWeaponIds]:[];
+  if(defiler)dependencies.push('unit:defiler/consume-any-phase@1','unit:defiler/plague-assault-phase@1','unit:defiler/gestate-dark-swarm-movement-phase@1');
   const weaponDefinitionIds=turret?[WAVE4_PVP_TURRET_DEFINITIONS.weapon]:[];
   if(pylon)weaponDefinitionIds.push(WAVE4_PVP_PYLON_DEFINITIONS.weapon);
   const tokenRoundEndIds=[
@@ -361,9 +370,11 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     ...(siege?{blastTemplateGeometryAsset:inputs.pvpBlastTemplateGeometryAsset,includeTemplateBatchOrder:true,
       templateBatchOrderPolicy:OFFICIAL_TEMPLATE_ADAPTIVE_BATCH_ORDER_POLICY_V13,includeIndomitableTemplateBatches:true}:{}),
     ...(detonation?{includeBeforeCasualtyBatch:true,
-      beforeCasualtyPolicyVersion:fireWall?OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1.version:'1.5.0'}:{}),
+      beforeCasualtyPolicyVersion:combined?OFFICIAL_BEFORE_CASUALTY_COMBINED_POLICY_V1.version:fireWall?OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1.version:'1.5.0'}:{}),
     ...(turret?{includeHiddenRangedAndEvade:true,includeDetectionHiddenLoss:true}:{}),
     ...(scanner?{includeIndicatorDetectionHiddenLoss:true}:{}),
+    ...(defiler?{includePlague:true,includeGestateDarkSwarm:true,includeDarkSwarmLifecycle:true,includeBattlefieldDisplacement:true,
+      consumePaymentScope:'numeric_and_template_attack_target_reaction'}:{}),
     ...(includeNativeCreepDisplacement?{includeNativeCreepDisplacement:true}:{}),
     ...(tokenRoundEnd?{
       includeAdeptTransfer:adeptTransfer,includePsionicTransfer:watchersTransfer,includeDeepTunnel:deepTunnel,
@@ -400,6 +411,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
       ...(timing?{includeArmourReactions:true,includeReleaseOverseerChargeReaction:true,
         includeBeforeRangedEvadeReaction:true,includeBeforeMeleeEvadeReaction:true,includeBeforeTemplateEvadeReaction:true,
         includeBeforeHitsEvadeReaction:true}:{}),
+      ...(defiler||instinctive?{includeTargetReactions:true,includeReleaseZergTargetReactions:true}:{}),
       ...(flamer?{includeFirebatFlamerAttack:true,includeFirebatFlamerFight:true}:{}),
       ...(siege?{includeTemplateAttacks:true,includeTemplateBatchOrder:true}:{}),
       ...(detonation?{includeHits:true}:{}),

@@ -8,12 +8,12 @@ import {bindWave4TokenBoard} from './wave4-token-board-v1.mjs';
 export function createWave4FirebatScene(inputs,{kind='ranged',stimpack=true,compositionKind='small',upgrades=[],fireWallPlacement=false,
   opponentRecordKey='marine',opponentFaction='terran_armed_forces',opponentCards=['armory'],opponentUpgrades=[],opponentCompositionKind='small',opponentAnchorRecordKey,opponentStartsInReserves=false,alliedRecordKey,
   relocationDefinitionIds,meleeModifierDefinitionIds,protossSupportDefinitionIds,unitLifecycleDefinitionIds,
-  reactionDefinitionIds,beforeCasualtyPolicyVersion,opponentCharacteristicDefinitionIds=[],opponentCoherencyRangeMilliInches,
+  extraSourceDefinitionIds=[],reactionDefinitionIds,beforeCasualtyPolicyVersion,opponentCharacteristicDefinitionIds=[],opponentCoherencyRangeMilliInches,
   battlefieldModifierDefinitionIds,includeImpactAllocation=false,includeBeforeCasualtyBatch=Boolean(reactionDefinitionIds)}={}){
   if(!['ranged','melee'].includes(kind))throw Error('FIREBAT_SCENE_KIND_INVALID');
   const template=createWave4TurretRoundScene(inputs),ids=[OFFICIAL_FIREBAT_STIMPACK_ID,...opponentCharacteristicDefinitionIds];
   if(fireWallPlacement)ids.push(OFFICIAL_INCINERATOR_GAUNTLETS_ID);
-  const sourceDefinitionIds=[...ids,...(meleeModifierDefinitionIds||[]),...(relocationDefinitionIds||[]),...(protossSupportDefinitionIds||[]),
+  const sourceDefinitionIds=[...ids,...extraSourceDefinitionIds,...(meleeModifierDefinitionIds||[]),...(relocationDefinitionIds||[]),...(protossSupportDefinitionIds||[]),
     ...(unitLifecycleDefinitionIds||[]),...(reactionDefinitionIds||[]),...(battlefieldModifierDefinitionIds||[])];
   const unit=(id,key)=>({unitInstanceId:id,recordKey:'army_units:'+key,
     compositionKind:key==='firebat'?compositionKind:id==='enemy'?opponentCompositionKind:'small',upgrades:key==='firebat'?upgrades:opponentUpgrades});

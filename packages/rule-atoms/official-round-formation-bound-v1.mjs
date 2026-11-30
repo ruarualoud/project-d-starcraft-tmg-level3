@@ -81,15 +81,17 @@ function orientedIntersections(edge, circles, otherEdges) {
     .filter(value => onSegment(edge, value)).map(value => segmentPoint(edge, value));
 }
 
-function distanceToRectangle(edges, p) {
-  const inside = edges.every(edge => {
-    const relative = relativeTo(edge, p);
-    return cross(edge.x, edge.y, relative.x, relative.y) >= 0;
-  });
+function distanceToPolygon(edges, p) {
+  // Native measured contours can be concave. A ray crossing test preserves their notches.
+  let inside = false;
+  for (const edge of edges) {
+    const a = edge.start, b = segmentPoint(edge, edge.length);
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < a.x + (p.y - a.y) * (b.x - a.x) / (b.y - a.y)) inside = !inside;
+  }
   return inside ? 0 : Math.min(...edges.map(edge => distance(p, segmentProjection(edge, p))));
 }
 
-function rectangleSegments({ vertices }) {
+function polygonSegments({ vertices }) {
   const corners = vertices.map(vertex => ({ x: vertex.xMilliInches, y: vertex.yMilliInches }));
   return corners.map((corner, index) => segment(corner, corners[(index + 1) % corners.length]));
 }
@@ -110,11 +112,13 @@ function circleExtrema(circle, reference) {
 // Coherency links and final placement still go through the native validator.
 export function measureOfficialRoundFormationBoundV1({
   leader, follower, targets, blockers, coherencyRangeMilliInches, terrainRectangles = [],
-  includeRectangularBases = false,
+  includeRectangularBases = false, includeMeasuredBases = false, board,
 }) {
+  const handlesPolygon = shape => (includeRectangularBases && shape === 'rectangle')
+    || (includeMeasuredBases && ['measured_contour', 'orthogonal_cross', 'oval'].includes(shape));
   if (leader.shape !== 'round' || follower.shape !== 'round'
     || targets.some(target => target.shape !== 'round'
-      && !(includeRectangularBases && target.shape === 'rectangle'))) return null;
+      && !handlesPolygon(target.shape))) return null;
   const radius = follower.radiusMilliInches;
   const within = { ...point(leader), radius: coherencyRangeMilliInches
     + leader.radiusMilliInches - radius + tolerance };
@@ -125,26 +129,26 @@ export function measureOfficialRoundFormationBoundV1({
     return distance(circle, within) < circle.radius + within.radius ? [circle] : [];
   });
   const outsideRectangles = [];
-  const orientedRectangles = [];
+  const orientedPolygons = [];
   const orientedEdges = [];
   const forbiddenRectangles = terrainRectangles.map(bounds => ({ bounds, expansion: radius - tolerance }));
-  if (includeRectangularBases) {
+  if (includeRectangularBases || includeMeasuredBases) {
     for (const { footprint, minimumGapMilliInches = 0 } of blockers) {
-      if (footprint.shape !== 'rectangle') continue;
+      if (!handlesPolygon(footprint.shape)) continue;
       const clearance = minimumGapMilliInches > 0 ? minimumGapMilliInches - 0.5 : -tolerance;
       const expansion = radius + clearance;
-      if (footprint.rotationDegrees % 90 === 0) {
+      if (footprint.shape === 'rectangle' && footprint.rotationDegrees % 90 === 0) {
         const xs = footprint.vertices.map(vertex => vertex.xMilliInches);
         const ys = footprint.vertices.map(vertex => vertex.yMilliInches);
         forbiddenRectangles.push({ bounds: { minX: Math.min(...xs), maxX: Math.max(...xs),
           minY: Math.min(...ys), maxY: Math.max(...ys) }, expansion });
         continue;
       }
-      // The canonical rectangle vertices are counterclockwise. The outside
+      // The canonical contour vertices are counterclockwise. The outside
       // boundary consists of translated sides joined by arcs at the vertices.
-      const edges = rectangleSegments(footprint);
-      if (distanceToRectangle(edges, within) >= within.radius + expansion) continue;
-      orientedRectangles.push({ edges, expansion });
+      const edges = polygonSegments(footprint);
+      if (distanceToPolygon(edges, within) >= within.radius + expansion) continue;
+      orientedPolygons.push({ edges, expansion });
       orientedEdges.push(...edges.map(edge => ({
         ...edge, start: offset(edge.start, edge.y * expansion, -edge.x * expansion),
       })));
@@ -165,7 +169,10 @@ export function measureOfficialRoundFormationBoundV1({
     }
   }
   const edges = outsideRectangles.flatMap(rectangleBoundaries);
-  const axisSegments = orientedEdges.length || targets.some(target => target.shape === 'rectangle')
+  const boardBounds = board && { minX: radius - tolerance, maxX: board.width - radius + tolerance,
+    minY: radius - tolerance, maxY: board.height - radius + tolerance };
+  if (boardBounds) edges.push(...rectangleBoundaries(boardBounds));
+  const axisSegments = orientedEdges.length || targets.some(target => handlesPolygon(target.shape))
     ? edges.map(edge => segment(edgePoint(edge, edge.min), edgePoint(edge, edge.max))) : [];
   const boundaries = [within, ...outside];
   const intersections = boundaries.flatMap((circle, index) =>
@@ -175,16 +182,18 @@ export function measureOfficialRoundFormationBoundV1({
   intersections.push(...orientedEdges.flatMap((edge, index) =>
     orientedIntersections(edge, boundaries, [...axisSegments, ...orientedEdges.slice(index + 1)])));
   const feasible = position => distance(position, within) <= within.radius + epsilon
+    && (!boardBounds || position.x >= boardBounds.minX - epsilon && position.x <= boardBounds.maxX + epsilon
+      && position.y >= boardBounds.minY - epsilon && position.y <= boardBounds.maxY + epsilon)
     && outside.every(circle => distance(position, circle) >= circle.radius - epsilon)
     && outsideRectangles.every(({ minX, maxX, minY, maxY }) =>
       position.x <= minX + epsilon || position.x >= maxX - epsilon
       || position.y <= minY + epsilon || position.y >= maxY - epsilon)
-    && orientedRectangles.every(({ edges, expansion }) => distanceToRectangle(edges, position) >= expansion - epsilon);
+    && orientedPolygons.every(({ edges, expansion }) => distanceToPolygon(edges, position) >= expansion - epsilon);
   let minimum = Infinity;
   let positions = [];
   for (const target of targets) {
     const center = point(target);
-    const targetEdges = target.shape === 'rectangle' ? rectangleSegments(target) : [];
+    const targetEdges = handlesPolygon(target.shape) ? polygonSegments(target) : [];
     const references = targetEdges.length ? targetEdges.map(edge => edge.start) : [center];
     const candidates = references.flatMap(reference => [
       ...boundaries.flatMap(circle => circleExtrema(circle, reference)),
@@ -192,7 +201,7 @@ export function measureOfficialRoundFormationBoundV1({
         Math.max(edge.min, Math.min(edge.max, reference[edge.axis === 'x' ? 'y' : 'x'])))),
       ...orientedEdges.map(edge => segmentProjection(edge, reference)),
     ]);
-    // A rectangle's closest feature is a corner or the interior of a side.
+    // A polygon's closest feature is a corner or the interior of a side.
     // For side minima, include crossings and circle extrema along the side normal.
     const sideCandidates = targetEdges.flatMap(edge => [
       ...orientedIntersections(edge, boundaries, [...axisSegments, ...orientedEdges]),
@@ -201,7 +210,7 @@ export function measureOfficialRoundFormationBoundV1({
     ]);
     for (const position of [center, ...candidates, ...sideCandidates, ...intersections]) {
       if (!feasible(position)) continue;
-      const separation = Math.max(0, targetEdges.length ? distanceToRectangle(targetEdges, position) - radius
+      const separation = Math.max(0, targetEdges.length ? distanceToPolygon(targetEdges, position) - radius
         : distance(position, center) - radius - target.radiusMilliInches);
       if (separation < minimum - epsilon) positions = [];
       if (separation <= minimum + epsilon) positions.push(position);

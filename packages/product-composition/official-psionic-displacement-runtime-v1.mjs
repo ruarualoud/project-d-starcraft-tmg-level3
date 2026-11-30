@@ -195,5 +195,5 @@ export function createOfficialPsionicDisplacementRuntimeV1({ context, source, pr
     if (!expected || !isDeepStrictEqual(expected.action, action)) throw Error('PSIONIC_DISPLACEMENT_ACTION_STALE');
     return expected.result;
   }
-  return Object.freeze({ descriptor, split, prepare, apply, pending, continuation, enumerate, instantiate });
+  return Object.freeze({ descriptor, split, prepare, apply, pending, continuation, continuationState, enumerate, instantiate });
 }
