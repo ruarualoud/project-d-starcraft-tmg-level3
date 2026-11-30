@@ -6,13 +6,13 @@
 Ticket 23 / Slice 249；整体 33/36；剩余 248、249、250。
 状态日期：2026-11-30。本页由 coordination/current-development.json 生成，不追加历史。
 
-Wave4 人人对战工程房 v29 已接完本轮三项。来源可用记录需要 16 个新增原子，已接 16 个，剩余 0 个。Firebat、Detonation 和 Bloodshard Blink 的五个能力 ID 均已映射实际执行器。500／2000 分的 Web 双席五轮终局及独立冷重放沿用 v28，两场分别为第 168／248 签。v29 的改动以短签名棋位验收。Firebat 盖板按 190 × 60 mm 工程估算，四条记录的 39 个来源定义继续隔离。
+Wave4 人人工程房 v30 选入 117/119 条建军记录。感染歌利亚与感染攻城坦克共 23 个定义复用原型，印刷 CP 按等量 BM 支付。Alarak 的 Bane Blades 已修正至战斗阶段。原先 39 个来源阻断解除 24 个，仅 Archon 的 15 个定义仍隔离。计入 Alarak 后新增原子累计已接 16/18。
 
 运行限制：本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。
 
 | 工作 | 实现 | 产品交接 | 真实产出 | 策略效果 |
 |---|---|---|---|---|
-| Wave4 人人更新：12/18 原子，Slayer 随队落点与绕障 | 部分完成 | 部分完成 | 不适用 | 不适用 |
+| Wave4 人人更新：感染机械与 Alarak 阶段勘误 | 部分完成 | 部分完成 | 不适用 | 不适用 |
 | Wave4 W4-01 候选与旧版兼容 | 已实现 | 已通过 | 已产出 | 不适用 |
 | 开发环境六项改进 | 已实现 | 已通过 | 不适用 | 不适用 |
 | WikiSkill | 已实现 | 部分完成 | 已产出 | 未能证明 |
@@ -23,10 +23,11 @@ Wave4 人人对战工程房 v29 已接完本轮三项。来源可用记录需要
 | T27/S272 军表与 Plan／Teach，P0–P6 验收 3/7 | 部分完成 | 部分完成 | 部分完成 | 未测效果 |
 
 下一步：
-1. 本轮人人对战工程原子已收尾。39 条阻断定义等待可核对的新来源。
+1. Alarak 整卡还需绑定底座，并接入友军承伤支付及受伤时献祭。Archon 的 15 个定义按用户指示暂缓。
 
 ## Navigation
 
+- 查看 39 个原阻断 ID 的裁定、剩余隔离与感染机械支付：[v30 玩家裁定](docs/development/wave4/player-source-rulings.zh-CN.md)
 - 查看 Wave4 人人对战 16 项原子、实际消费者与两场终局：[v29 工程房收尾](docs/development/wave4/pvp-data-candidate.zh-CN.md)
 - 查看 Reaver Shuttle 的施放、专属轮末部署、放弃及清理：[Reaver Shuttle 接线](docs/development/wave4/reaver-shuttle.zh-CN.md)
 - 查看三种 Scarab 远程、近战与 HITS 闪避结算：[Scarab Nimble 接线](docs/development/wave4/scarab-nimble.zh-CN.md)

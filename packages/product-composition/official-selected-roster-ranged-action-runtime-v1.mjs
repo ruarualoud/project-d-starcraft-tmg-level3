@@ -1,3 +1,4 @@
+import { wave4RulesRecordKey } from '../source-data/wave4-player-source-rulings-v1.mjs';
 import { alternateOfficialPhaseActivationV1 } from '../rule-atoms/official-phase-activation-availability-v1.mjs';
 import {hasOfficialDeclaredAttackBeforeCasualtyPolicyV1} from '../rule-atoms/official-before-casualty-batch-v1.mjs';
 import { readOfficialBeforeEvadeReactionModifierV1 } from './official-reaction-family-adapter-v1.mjs';
@@ -2044,7 +2045,7 @@ export function inspectOfficialSelectedRosterRangedTargetGeometryV1({ state, pie
   if (!isOfficialSiegeModeWeaponEligibleV1(state, piece, profile.weaponName)) {
     fail("SELECTED_RANGED_MODE_WEAPON_UNAVAILABLE");
   }
-  if (spotterModelId !== undefined && (profile.recordKey !== 'army_units:siege_tank'
+  if (spotterModelId !== undefined && (wave4RulesRecordKey(profile.recordKey) !== 'army_units:siege_tank'
     || profile.weaponName !== 'Shock Cannon')) throw Error('COORDINATED_STRIKE_WEAPON_UNAVAILABLE');
   const origin = spotterModelId === undefined ? null
     : resolveOfficialCoordinatedStrikeOriginV1(state, piece.id, spotterModelId);

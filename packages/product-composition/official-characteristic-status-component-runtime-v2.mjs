@@ -1,3 +1,4 @@
+import { WAVE4_PLAYER_RULINGS_RELEASE } from '../source-data/wave4-player-source-rulings-v1.mjs';
 import {hasOfficialTerranChargeImpactPolicyV1} from '../rule-atoms/official-terran-charge-impact-grant-v1.mjs';
 import {createOfficialTerranChargeImpactRuntimeV1} from './official-terran-charge-impact-runtime-v1.mjs';
 import {createOfficialScarabDetonationRuntimeV1} from './official-scarab-detonation-v1.mjs';
@@ -270,6 +271,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   }
   const sourcePhasePolicy = spatialState?.officialAbilitySourcePhasePolicy !== undefined
     ? createOfficialAbilitySourcePhasePolicyV1({ dataset: context.dataset,
+      wave4PlayerRulings: context.manifest.releaseId === WAVE4_PLAYER_RULINGS_RELEASE,
       includeInlineCardPhases: spatialState.officialAbilitySourcePhasePolicy.version === '1.1.0' }) : null;
   if (sourcePhasePolicy && !isDeepStrictEqual(sourcePhasePolicy, spatialState.officialAbilitySourcePhasePolicy)) {
     throw Error('CHARACTERISTIC_ABILITY_PHASE_POLICY_MISMATCH');

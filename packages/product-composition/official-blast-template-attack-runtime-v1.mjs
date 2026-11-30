@@ -1,3 +1,4 @@
+import { wave4RulesRecordKey } from '../source-data/wave4-player-source-rulings-v1.mjs';
 import {stageOfficialBeforeCasualtyContinuationV1} from './official-before-casualty-runtime-v1.mjs';
 import {hasOfficialTemplateBeforeCasualtyPolicyV1} from '../rule-atoms/official-before-casualty-batch-v1.mjs';
 import { hasOfficialRangedDeclarationPolicyV1, OFFICIAL_RANGED_DECLARATION_POLICY_V1 } from '../rule-atoms/official-ranged-declaration-keywords-v1.mjs';
@@ -93,7 +94,7 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
   const runtimeVersion = flamerCoverage ? '2.5.0' : beforeCasualty ? '2.4.0' : capturesLungeTarget ? '2.3.0' : survivingDeclaredModels ? '2.2.0' : preservesTargetDeclaration ? '2.1.0' : declarationKeywords ? '2.0.0' : currentCoordinatedStrike ? '1.9.0' : coordinatedStrike ? '1.8.0' : indomitableBatches || modeBoundTargeting ? '1.7.0' : armourReactionSupported ? '1.6.0' : adaptiveBatchOrder ? '1.5.0' : batchOrderChoice ? '1.4.0' : armourChoiceSupported ? '1.3.0' : pointDefenseChoiceSupported ? '1.2.0' : precisionChoiceSupported ? '1.1.0' : '1.0.0';
   const asset = coverageRuntime ? clone(initialState.officialBlastTemplateGeometryAsset) : null;
   if (!asset && !flamerCoverage || flamerCoverage && !rangedRuntime) fail('TEMPLATE_ATTACK_SOURCE_REQUIRED');
-  const routes = initialState.pieces.filter(piece => piece.officialUnitRecordKey === asset?.scope.recordKey)
+  const routes = initialState.pieces.filter(piece => wave4RulesRecordKey(piece.officialUnitRecordKey) === asset?.scope.recordKey)
     .map(piece => ({ pieceId: piece.id, profileKey: piece.officialUnitRecordKey + '::assault::' + asset.scope.weaponName,
       weaponName: asset.scope.weaponName }));
   const reactionAdapter = initialState.officialReactionFamilySourceBundle
@@ -288,7 +289,7 @@ export function createOfficialBlastTemplateAttackRuntimeV1({ state: initialState
     const { coverage, source } = inspectCoverage(declaration);
     const batches = batchOrderChoice ? resolveOfficialTemplateBatchOrderV13({ state, batches: coverage.result.batches,
       batchOrderUnitIds: parameters.batchOrderUnitIds }) : coverage.result.batches;
-    const profileKey = asset.scope.recordKey + '::assault::' + asset.scope.weaponName;
+    const profileKey = state.pieces.find(piece => piece.id === pieceId).officialUnitRecordKey + '::assault::' + asset.scope.weaponName;
     const parent = { schema: 'starcraft_tmg_blast_template_attack_checkpoint_v1',
       round: Number(state.round), phase: state.phase, sideKey: state.activeSideKey, pieceId, profileKey,
       sourceProfileHash: source.profile.profileHash, geometryAssetHash: asset.assetHash,

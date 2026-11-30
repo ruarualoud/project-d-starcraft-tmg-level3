@@ -1,3 +1,4 @@
+import { wave4WeaponPhase, WAVE4_ALARAK_BLADES_ID } from './wave4-player-source-rulings-v1.mjs';
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
 import { isDeepStrictEqual } from 'node:util';
@@ -35,11 +36,12 @@ const PHASE_POLICY = Object.freeze({ schema: 'starcraft_tmg_ability_source_phase
 const CARD_PHASE_POLICY = Object.freeze({ ...PHASE_POLICY, version: '1.1.0',
   precedence: 'explicit_source_phase_then_card_phase_tag_then_description' });
 
-export function createOfficialAbilitySourcePhasePolicyV1({ dataset, includeInlineCardPhases = false } = {}) {
+export function createOfficialAbilitySourcePhasePolicyV1({ dataset, includeInlineCardPhases = false, wave4PlayerRulings = false } = {}) {
   if (![dataset?.datasetHash, dataset?.sourceSnapshotHash].every(value => /^[a-f0-9]{64}$/u.test(value))) {
     throw Error('ABILITY_SOURCE_PHASE_DATASET_REQUIRED');
   }
   const body = { ...(includeInlineCardPhases ? CARD_PHASE_POLICY : PHASE_POLICY),
+    ...(wave4PlayerRulings ? { wave4PlayerRulings: true } : {}),
     normalizedDatasetHash: dataset.datasetHash, sourceSnapshotHash: dataset.sourceSnapshotHash };
   return freezeDeep({ ...body, policyHash: hashStarcraftTmgContract(body) });
 }
@@ -47,7 +49,8 @@ export function createOfficialAbilitySourcePhasePolicyV1({ dataset, includeInlin
 function verifySourcePhasePolicy(policy, expected) {
   const fixed = Object.fromEntries(Object.keys(PHASE_POLICY).map(key => [key, policy?.[key]]));
   const version = policy?.version === CARD_PHASE_POLICY.version ? CARD_PHASE_POLICY : PHASE_POLICY;
-  if (!isDeepStrictEqual(fixed, version)
+  if (policy?.wave4PlayerRulings !== undefined && policy.wave4PlayerRulings !== true
+    || !isDeepStrictEqual(fixed, version)
     || ![policy?.normalizedDatasetHash, policy?.sourceSnapshotHash].every(value => /^[a-f0-9]{64}$/u.test(value))
     || policy.policyHash !== hashStarcraftTmgContract(without(policy, ['policyHash']))
     || expected && !isDeepStrictEqual(policy, expected)) fail('ABILITY_SOURCE_PHASE_POLICY_INVALID');
@@ -257,7 +260,7 @@ export function createOfficialAbilityEffectIrCatalogueV1(input = {}) {
   const sourcePhasePolicy = input.sourcePhasePolicy;
   const includeInlineCardPhases = sourcePhasePolicy?.version === CARD_PHASE_POLICY.version;
   if (sourcePhasePolicy !== undefined) verifySourcePhasePolicy(sourcePhasePolicy,
-    createOfficialAbilitySourcePhasePolicyV1({ dataset, includeInlineCardPhases }));
+    createOfficialAbilitySourcePhasePolicyV1({ dataset, includeInlineCardPhases, wave4PlayerRulings: sourcePhasePolicy.wave4PlayerRulings }));
   const semanticVersion = catalogueVersion(sourcePhasePolicy);
   const identities = identityMaps(input.identityCatalogue, dataset);
   if (input.sourceDefinitionIds !== undefined && !Array.isArray(input.sourceDefinitionIds)) {
@@ -298,7 +301,8 @@ export function createOfficialAbilityEffectIrCatalogueV1(input = {}) {
         const inlinePhase = includeInlineCardPhases && collectionId === 'tactical_cards'
           ? inlineCardPhase(feature.description) : undefined;
         const explicitPhase = String(feature.phase || '').trim();
-        const phase = phaseKind(explicitPhase || inlinePhase, feature.description, sourcePhasePolicy);
+        const phaseField = sourcePhasePolicy?.wave4PlayerRulings ? wave4WeaponPhase(record, feature) : explicitPhase;
+        const phase = phaseKind(phaseField || inlinePhase, feature.description, sourcePhasePolicy);
         const hooks = timingHooks(feature, kind);
         const role = runtimeRole(feature, kind, hooks);
         const families = effectFamilies(feature, kind, phase);
@@ -325,7 +329,9 @@ export function createOfficialAbilityEffectIrCatalogueV1(input = {}) {
           activationKind: kind,
           runtimeRole: role,
           phase,
-          ...(sourcePhasePolicy ? { phaseOrigin: explicitPhase
+          ...(sourcePhasePolicy?.wave4PlayerRulings && explicitPhase && phaseField !== explicitPhase
+            ? { phaseOrigin: 'reviewed_source_correction', printedPhase: explicitPhase }
+            : sourcePhasePolicy ? { phaseOrigin: explicitPhase
             ? 'explicit_source_field' : inlinePhase ? 'explicit_card_phase_tag' : 'description_inference' } : {}),
           timingHooks: hooks,
           effectFamilies: families,
@@ -456,7 +462,11 @@ export function verifyOfficialAbilityEffectIrCatalogueV1(catalogue) {
       !== "starcraft_tmg_official_ability_effect_definition_ir_v1"
       || catalogue.sourcePhasePolicy && (entry.semanticVersion !== catalogue.semanticVersion
         || !['explicit_source_field', 'description_inference',
-          ...(catalogue.semanticVersion === '1.4.0' ? ['explicit_card_phase_tag'] : [])].includes(entry.phaseOrigin))
+          ...(catalogue.semanticVersion === '1.4.0' ? ['explicit_card_phase_tag'] : []),
+          ...(catalogue.sourcePhasePolicy.wave4PlayerRulings && entry.definitionId === WAVE4_ALARAK_BLADES_ID
+            && entry.phase === 'combat' && entry.printedPhase === 'Cobmbat Phase'
+            && wave4WeaponPhase(entry, { name: entry.definitionName, phase: entry.printedPhase }) === 'Combat Phase'
+            ? ['reviewed_source_correction'] : [])].includes(entry.phaseOrigin))
       || !["unit", "faction_card", "tactical_card"].includes(
         entry.sourceProductKind)
       || !ACTIVATION_KINDS.has(entry.activationKind)

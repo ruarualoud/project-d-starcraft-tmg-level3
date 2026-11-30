@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { WAVE4_NATIVE_INFESTED_RECORDS } from '../packages/source-data/wave4-player-source-rulings-v1.mjs';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -13,7 +14,7 @@ import {createWave4PvpScopedTableV1,WAVE4_VERIFIED_ABILITY_SCOPE,WAVE4_DIRECTED_
   WAVE4_SIEGE_DETONATION_ABILITY_SCOPE,WAVE4_INFESTED_TURRET_ABILITY_SCOPE,WAVE4_STUKOV_COMBAT_ABILITY_SCOPE,WAVE4_FIRE_WALL_ABILITY_SCOPE,
   WAVE4_REAVER_ABILITY_SCOPE,WAVE4_ROSTER_ABILITY_SCOPE,WAVE4_PYLON_ABILITY_SCOPE,WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,
   WAVE4_CREEP_ABILITY_SCOPE,WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE,WAVE4_PHASE_PASS_ABILITY_SCOPE,WAVE4_PHASE_PRISM_ABILITY_SCOPE,WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE,
-  WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE,WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE,WAVE4_COMBINED_ABILITY_SCOPE,
+  WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE,WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE,WAVE4_COMBINED_ABILITY_SCOPE,WAVE4_PLAYER_RULINGS_SCOPE,
   hasWave4TokenRoundEndScope,hasWave4CreepScope,hasWave4RosterAbilityScope}
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import {loadWave3HumanMatchSetupsV1,wave3HumanMapConfiguration} from '../packages/product-composition/wave3-human-match-v1.mjs';
@@ -28,7 +29,8 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const engineeringRoot=path.join(root,'build/wave4-web')+path.sep;
 const directory=path.resolve(process.argv[2]),webRoot=path.resolve(process.argv[3]);
 assert.ok(directory.startsWith(engineeringRoot)&&webRoot.startsWith(engineeringRoot));
-const newRoomAbilityScope=process.argv.includes('--wave4-human-abilities')?WAVE4_COMBINED_ABILITY_SCOPE
+const newRoomAbilityScope=process.argv.includes('--v29-abilities')?WAVE4_COMBINED_ABILITY_SCOPE
+  :process.argv.includes('--wave4-human-abilities')?WAVE4_PLAYER_RULINGS_SCOPE
   :process.argv.includes('--token-round-end-fire-wall-abilities')?WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE
   :process.argv.includes('--token-leading-coherency-abilities')?WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE
   :process.argv.includes('--token-round-end-abilities')?WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE
@@ -55,47 +57,58 @@ const newRoomAbilityScope=process.argv.includes('--wave4-human-abilities')?WAVE4
   :process.argv.includes('--terrain-abilities')?WAVE4_TERRAIN_ABILITY_SCOPE
   :process.argv.includes('--certified-abilities')?WAVE4_CERTIFIED_ABILITY_SCOPE
   :process.argv.includes('--directed-abilities')?WAVE4_DIRECTED_ABILITY_SCOPE
-  :process.argv.includes('--verified-abilities')?WAVE4_VERIFIED_ABILITY_SCOPE:WAVE4_COMBINED_ABILITY_SCOPE;
-const [legacyInputs,creepInputs,tokenInputs,wave3]=await Promise.all([compileWave4PvpDataCandidate(root),
+  :process.argv.includes('--verified-abilities')?WAVE4_VERIFIED_ABILITY_SCOPE:WAVE4_PLAYER_RULINGS_SCOPE;
+const [legacyInputs,creepInputs,tokenInputs,rulingInputs,wave3]=await Promise.all([compileWave4PvpDataCandidate(root),
   compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true}),
-  compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true,includeReviewedBurrow:true}),loadWave3HumanMatchSetupsV1(root)]);
-const releases=[legacyInputs,creepInputs,tokenInputs];
+  compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true,includeReviewedBurrow:true}),
+  compileWave4PvpDataCandidate(root,{includeBattlefieldAssets:true,includeReviewedBurrow:true,includePlayerRulings:true}),loadWave3HumanMatchSetupsV1(root)]);
+const releases=[legacyInputs,creepInputs,tokenInputs,rulingInputs];
 for(const input of releases){
   assert.equal(legacyInputs.dataset.datasetHash,input.dataset.datasetHash);
-  assert.deepEqual(legacyInputs.artifacts.armyBuilder.catalogueSelection,input.artifacts.armyBuilder.catalogueSelection);
+  if(input!==rulingInputs)assert.deepEqual(legacyInputs.artifacts.armyBuilder.catalogueSelection,input.artifacts.armyBuilder.catalogueSelection);
 }
-const inputsForScope=scope=>hasWave4TokenRoundEndScope(scope)?tokenInputs:hasWave4CreepScope(scope)?creepInputs:legacyInputs;
+const inputsForScope=scope=>scope===WAVE4_PLAYER_RULINGS_SCOPE?rulingInputs:hasWave4TokenRoundEndScope(scope)?tokenInputs:hasWave4CreepScope(scope)?creepInputs:legacyInputs;
 const inputs=inputsForScope(newRoomAbilityScope);
-const {context,dataset,snapshot}=inputs;
-const armyBuilder=context.resources.armyBuilder;
-const scope=new Set(armyBuilder.catalogueSelection.selectedRecordKeys);
+const {context,dataset}=inputs;
 const sourceHash=context.manifest.manifestHash,officialDatasetHash=dataset.datasetHash;
-const catalog=projectOfficialProductCatalogueV1({dataset,snapshot,sourceBinding:{releaseSourceHash:sourceHash}});
-catalog.units=catalog.units.filter(row=>scope.has('army_units:'+row.id));
-catalog.cards=catalog.cards.filter(row=>scope.has('tactical_cards:'+row.id));
 const firebatSource=inputs.firebatBaseSource;
 const {ref:firebatPhotoRef,byteLength:firebatPhotoLength,byteHash:firebatPhotoHash}=firebatSource.productImage;
 const firebatPhotoPath='/starcraft-tmg-level3/media/v1/firebat-product-'+firebatPhotoHash+'.png';
 const firebatPhoto=await fs.readFile(path.join(root,firebatPhotoRef));
 assert.equal(firebatPhoto.length,firebatPhotoLength);
 assert.equal(createHash('sha256').update(firebatPhoto).digest('hex'),firebatPhotoHash);
-for(const [records,prefix] of [[catalog.units,'army_units'],[catalog.cards,'tactical_cards']]){
-  for(const row of records){
-    const recordKey=prefix+':'+row.id;
-    if(inputs.historicalDataset.recordsByKey[recordKey]||row.frontUrl)continue;
-    row.releaseMedia=recordKey===firebatSource.recordKey?{
-      status:'reviewed_product_photo',path:firebatPhotoPath,byteHash:firebatPhotoHash,
-    }:{status:'source_unavailable'};
+function buildCatalogue(input) {
+  const { context, dataset, snapshot } = input;
+  const armyBuilder=context.resources.armyBuilder;
+  const scope=new Set(armyBuilder.catalogueSelection.selectedRecordKeys);
+  const sourceHash=context.manifest.manifestHash;
+  const catalog=projectOfficialProductCatalogueV1({dataset,snapshot,sourceBinding:{releaseSourceHash:sourceHash}});
+  catalog.units=catalog.units.filter(row=>scope.has('army_units:'+row.id));
+  catalog.cards=catalog.cards.filter(row=>scope.has('tactical_cards:'+row.id));
+  for(const [records,prefix] of [[catalog.units,'army_units'],[catalog.cards,'tactical_cards']]){
+    for(const row of records){
+      const recordKey=prefix+':'+row.id;
+      if(input.historicalDataset.recordsByKey[recordKey]||row.frontUrl)continue;
+      row.releaseMedia=recordKey===firebatSource.recordKey?{
+        status:'reviewed_product_photo',path:firebatPhotoPath,byteHash:firebatPhotoHash,
+      }:{status:'source_unavailable'};
+    }
   }
+  catalog.source.recordCounts={units:catalog.units.length,cards:catalog.cards.length,gameCards:catalog.gameCards.length};
+  const {eligibilityMatrix}=armyBuilder.armyResourceBudgetDataBundle.factionArmyEligibilityDataBundle;
+  catalog.eligibleUnitIdsByFactionCard=Object.fromEntries(catalog.cards.filter(row=>row.isFactionCard).map(card=>[
+    card.id,eligibilityMatrix.filter(row=>row.factionRecordKey==='tactical_cards:'+card.id&&row.eligible
+      &&row.candidateKind==='unit'&&scope.has(row.candidateRecordKey)).map(row=>row.candidateRecordKey.split(':')[1]),
+  ]));
+  if (input === rulingInputs) {
+    for (const unit of catalog.units.filter(row => Object.hasOwn(WAVE4_NATIVE_INFESTED_RECORDS, 'army_units:'+row.id))) {
+      for (const upgrade of unit.upgrades) upgrade.activation = upgrade.activation.replace(/Command Points?/gi,'Biomass');
+    }
+  }
+  return catalog;
 }
-const roomUnitMedia=Object.fromEntries(catalog.units.filter(row=>row.releaseMedia)
-  .map(row=>['army_units:'+row.id,row.releaseMedia]));
-catalog.source.recordCounts={units:catalog.units.length,cards:catalog.cards.length,gameCards:catalog.gameCards.length};
-const {eligibilityMatrix}=armyBuilder.armyResourceBudgetDataBundle.factionArmyEligibilityDataBundle;
-catalog.eligibleUnitIdsByFactionCard=Object.fromEntries(catalog.cards.filter(row=>row.isFactionCard).map(card=>[
-  card.id,eligibilityMatrix.filter(row=>row.factionRecordKey==='tactical_cards:'+card.id&&row.eligible
-    &&row.candidateKind==='unit'&&scope.has(row.candidateRecordKey)).map(row=>row.candidateRecordKey.split(':')[1]),
-]));
+const catalogues = new Map(releases.map(input => [input.context.manifest.releaseId, buildCatalogue(input)]));
+const catalogueFor = setup => catalogues.get(setup.releaseSelection.releaseId);
 const setups=['Skirmish','Standard'].map(scale=>{
   const base=wave3.find(row=>row.scale===scale);
   const missionRecordKey=scale==='Skirmish'?'faction_cards:mission_hold_position__skirmish_':'faction_cards:mission_hold_position';
@@ -148,12 +161,12 @@ async function reopen(roomId,newRecord){
   return job;
 }
 const lobby=createHumanRosterLobby({directory:path.join(directory,'lineups'),prefix:PRODUCT_PREFIX,setupFor,
-  setupPayload:setup=>({setup,catalogue:{...catalog,source:{...catalog.source,releaseSourceHash:setup.sourceHash}}}),
+  setupPayload:setup=>({setup,catalogue:catalogueFor(setup)}),
   async compile(_id,side,{army},setup){
     const {context}=inputsForScope(setup.releaseSelection.abilityScope);
     const armyBuilder=context.resources.armyBuilder;
     if(army?.officialDatasetHash!==officialDatasetHash)throw Error('PRODUCT_ROSTER_SELECTION_SOURCE_MISMATCH');
-    const recipe=manualArmyRecipeV1(army,catalog,side,setup.minerals,{savedUpgradeNames:true});
+    const recipe=manualArmyRecipeV1(army,catalogueFor(setup),side,setup.minerals,{savedUpgradeNames:true});
     buildOfficialRoomArmyAuditV1(armyBuilder,side,recipe,{dataset,releaseContext:context,scaleId:setup.scale,mineralBudget:setup.minerals,
       ...(setup.scale==='Standard'?{armySpendPolicy:OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY}:{})});
     return recipe;
@@ -188,7 +201,7 @@ const server=await createRosterWorkspaceServerV1({root,webRoot,dataDirectory:dir
         &&candidate.dataset.datasetHash===datasetHash)){
         return json({ok:false,reason:'WAVE4_MEDIA_RELEASE_MISMATCH'},404);
       }
-      return json({ok:true,releaseId,datasetHash,units:roomUnitMedia});
+      return json({ok:true,releaseId,datasetHash,units:Object.fromEntries(catalogues.get(releaseId).units.filter(row=>row.releaseMedia).map(row=>['army_units:'+row.id,row.releaseMedia]))});
     }
     if(pathname===firebatPhotoPath&&method==='GET')return {
       status:200,headers:{'content-type':'image/png','content-length':firebatPhoto.length,
@@ -206,7 +219,7 @@ const server=await createRosterWorkspaceServerV1({root,webRoot,dataDirectory:dir
     }
     if(pathname==='/starcraft-tmg-level3/roster-planning/v1/match-setup'&&method==='GET'){
       const setup=setupFor(request.headers['x-starcraft-match-setup']);
-      return setup?json({ok:true,catalogue:catalog,setup}):json({ok:false,reason:'PRODUCT_SETUP_UNKNOWN'},422);
+      return setup?json({ok:true,catalogue:catalogueFor(setup),setup}):json({ok:false,reason:'PRODUCT_SETUP_UNKNOWN'},422);
     }
     const found=pathname.match(/\/rooms\/(product-wave4-pvp-[0-9a-f-]{36})(?:\/|$)/u);
     if(found&&pathname.endsWith('/provider-key'))return json({ok:true,provider:{configured:false,usedFor:[],liveEnabled:false}});

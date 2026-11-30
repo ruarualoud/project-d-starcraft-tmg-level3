@@ -19,6 +19,9 @@
       "status": "in_progress",
       "evidenceRefs": [
         "coordination/wave4/ability-wiring-progress.json",
+        "docs/development/wave4/evidence/player-source-rulings.public.json",
+        "docs/development/wave4/evidence/pvp-data-candidate-player-rulings.public.json",
+        "docs/development/wave4/evidence/player-source-rulings-web.public.json",
         "docs/development/wave4/evidence/slayer-placement-rectangular-target.public.json",
         "docs/development/wave4/evidence/slayer-placement-rectangular-target-web.public.json",
         "docs/development/wave4/detonation-consume-wiring.zh-CN.md",
@@ -1734,7 +1737,7 @@
   ],
   "deliveryPolicy": {
     "partialComponentsDoNotCompleteGoal": true,
-    "preserveSourceHolds": 39,
+    "preserveSourceHolds": 15,
     "estimatedTurretBaseMillimetres": 80,
     "estimatedTurretGeometryIsOfficial": false,
     "models": false,
@@ -1744,10 +1747,7 @@
     "productionPublish": false
   },
   "next": [
-    "继续 Slayer 的 PLACE 和 Seek Bloodshed，补齐更多底座、障碍与队形的方向证明。",
-    "核对 Infested Detonation 尚未覆盖的模型移除入口和原后继。",
-    "继续正式几何和 Firebat 模板的来源核对。190 × 60 mm 为工程估算。",
-    "依据准入结果继续完整发布选择、新军表覆盖与媒体，39 条来源继续隔离。"
+    "Alarak 整卡还需绑定底座，并接入友军承伤支付及受伤时献祭。Archon 的 15 个定义按用户指示暂缓。"
   ],
-  "updatedAt": "2026-11-30T09:13:41.405Z"
+  "updatedAt": "2026-11-30T11:53:06.358Z"
 }

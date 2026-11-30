@@ -1,3 +1,4 @@
+import { wave4WeaponPhase } from './wave4-player-source-rulings-v1.mjs';
 import { hashStarcraftTmgContract } from "../authoritative-engine/referee-crypto-v1.mjs";
 import { verifyCommandCenterSnapshot } from "../rule-atoms/official-live-source-snapshots-v1.mjs";
 import {
@@ -87,8 +88,8 @@ function squadProfile(value) {
   }).sort((left, right) => left.tier - right.tier);
 }
 
-function weaponProfile(upgrade) {
-  if (String(upgrade?.phase || "") !== "Combat Phase" || String(upgrade?.activation || "").trim()) {
+function weaponProfile(record, upgrade) {
+  if (String(wave4WeaponPhase(record, upgrade) || "") !== "Combat Phase" || String(upgrade?.activation || "").trim()) {
     return null;
   }
   const description = String(upgrade.description || "").replace(/\r\n/gu, "\n").normalize("NFC");
@@ -119,7 +120,7 @@ function weaponProfile(upgrade) {
 
 function profileFromRecord(record) {
   const payload = record.payload;
-  const combatWeapons = (payload.upgrades || []).map(weaponProfile).filter(Boolean)
+  const combatWeapons = (payload.upgrades || []).map(upgrade => weaponProfile(record, upgrade)).filter(Boolean)
     .sort((left, right) => left.weaponName.localeCompare(right.weaponName));
   const profile = {
     recordKey: record.recordKey,

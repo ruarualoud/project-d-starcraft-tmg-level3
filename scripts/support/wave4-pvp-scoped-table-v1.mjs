@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { WAVE4_NATIVE_INFESTED_RECORDS } from '../../packages/source-data/wave4-player-source-rulings-v1.mjs';
 import {prepareOfficialCurrentProductFirstRoundV1} from '../../packages/product-composition/official-first-round-setup-v1.mjs';
 import {createOfficialReleaseRosterStateV2} from '../../packages/product-composition/official-release-roster-state-v2.mjs';
 import {OFFICIAL_TAL_DARIM_PYLON_OVERWATCH_ID,OFFICIAL_TAL_DARIM_PYLON_WEAPON_ID} from '../../packages/rule-atoms/official-overwatch-attack-policy-v1.mjs';
@@ -66,8 +67,10 @@ export const WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE='scoped_native_abilities_v26';
 export const WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE='scoped_native_abilities_v27';
 export const WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE='scoped_native_abilities_v28';
 export const WAVE4_COMBINED_ABILITY_SCOPE='scoped_native_abilities_v29';
+export const WAVE4_PLAYER_RULINGS_SCOPE='scoped_native_abilities_v30';
+const combinedAbilities=scope=>scope===WAVE4_COMBINED_ABILITY_SCOPE||scope===WAVE4_PLAYER_RULINGS_SCOPE;
 export const hasWave4TokenRoundEndScope=scope=>scope===WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE
-  ||scope===WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE||scope===WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE||scope===WAVE4_COMBINED_ABILITY_SCOPE;
+  ||scope===WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE||scope===WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE||combinedAbilities(scope);
 const hasWave4PhasePrismScope=scope=>scope===WAVE4_PHASE_PRISM_ABILITY_SCOPE||hasWave4TokenRoundEndScope(scope);
 export const hasWave4PhasePassScope=scope=>scope===WAVE4_PHASE_PASS_ABILITY_SCOPE||hasWave4PhasePrismScope(scope);
 export const hasWave4SlayerElevatedScope=scope=>scope===WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE||hasWave4PhasePassScope(scope);
@@ -93,7 +96,7 @@ export const hasWave4DirectedAbilityScope=scope=>[
   WAVE4_RESERVE_AURA_ABILITY_SCOPE,WAVE4_TIMING_ABILITY_SCOPE,WAVE4_TACTICS_ABILITY_SCOPE,WAVE4_CREEP_ABILITY_SCOPE,
   WAVE4_COCOON_ABILITY_SCOPE,WAVE4_ROACHLING_ABILITY_SCOPE,WAVE4_SLAYER_ELEVATED_ABILITY_SCOPE,WAVE4_PHASE_PASS_ABILITY_SCOPE,
   WAVE4_PHASE_PRISM_ABILITY_SCOPE,WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE,WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE,
-  WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE,WAVE4_COMBINED_ABILITY_SCOPE,
+  WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE,WAVE4_COMBINED_ABILITY_SCOPE,WAVE4_PLAYER_RULINGS_SCOPE,
 ].includes(scope);
 export const WAVE4_PVP_COCOON_DEFINITION_IDS=Object.freeze([
   OFFICIAL_COCOON_MORPH_DEFINITION_ID,OFFICIAL_COCOON_RESPAWN_DEFINITION_ID,
@@ -242,7 +245,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   const scarabScope=reaver||!rosterBound&&expanded&&!skirmish;
   const flamer=siege||abilityScope===WAVE4_FIREBAT_ABILITY_SCOPE;
   const slayerElevated=hasWave4SlayerElevatedScope(abilityScope);
-  const slayerPolicy=abilityScope===WAVE4_COMBINED_ABILITY_SCOPE?OFFICIAL_SLAYER_MEASURED_DIRECTIONS_POLICY:slayerElevated?OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY
+  const slayerPolicy=combinedAbilities(abilityScope)?OFFICIAL_SLAYER_MEASURED_DIRECTIONS_POLICY:slayerElevated?OFFICIAL_SLAYER_ELEVATED_DIRECTIONS_POLICY
     :flamer||abilityScope===WAVE4_COMPOUND_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_COMPOUND_TERRAIN_POLICY
     :abilityScope===WAVE4_FORMATION_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_FORMATION_TERRAIN_POLICY
     :abilityScope===WAVE4_TERRAIN_ABILITY_SCOPE?OFFICIAL_SLAYER_TERRAIN_DIRECTIONS_POLICY
@@ -253,7 +256,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   if(flamer&&(rosterBound||!skirmish))characteristicDefinitionIds.push(OFFICIAL_FIREBAT_STIMPACK_ID);
   if(fireWall)characteristicDefinitionIds.push(OFFICIAL_INCINERATOR_GAUNTLETS_ID);
   if(siege)characteristicDefinitionIds.push(...siegeDefinitionIds);
-  const combined=abilityScope===WAVE4_COMBINED_ABILITY_SCOPE;
+  const combined=combinedAbilities(abilityScope);
   const defiler=combined&&ownsUnit('defiler');
   const instinctive=combined&&candidates.some(candidate=>candidate.factionRecordKey==='tactical_cards:zagara_s_swarm');
   const darkSwarmId='unit:defiler/dark-swarm-assault-phase@1';
@@ -353,6 +356,21 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   if(defiler)dependencies.push('unit:defiler/consume-any-phase@1','unit:defiler/plague-assault-phase@1','unit:defiler/gestate-dark-swarm-movement-phase@1');
   const weaponDefinitionIds=turret?[WAVE4_PVP_TURRET_DEFINITIONS.weapon]:[];
   if(pylon)weaponDefinitionIds.push(WAVE4_PVP_PYLON_DEFINITIONS.weapon);
+  if (abilityScope === WAVE4_PLAYER_RULINGS_SCOPE) {
+    for (const recordKey of Object.keys(WAVE4_NATIVE_INFESTED_RECORDS)) {
+      if (!opening.pieces.some(piece => piece.officialUnitRecordKey === recordKey)) continue;
+      const features = inputs.dataset.recordsByKey[recordKey].payload.upgrades;
+      for (const { definitionId, sourceRef } of inputs.inventory.definitions.filter(row => row.recordKey === recordKey)) {
+        const feature = features[sourceRef.index];
+        if (feature.name === 'Devastating Charge') (sets.meleeModifierDefinitionIds ??= []).push(definitionId);
+        else if (feature.activation.startsWith('<Reaction>')) sets.reactionDefinitionIds.push(definitionId);
+        else if (feature.description.startsWith('RANGE:')) {
+          if (feature.phase === 'Combat Phase') (sets.meleeWeaponDefinitionIds ??= []).push(definitionId);
+          else dependencies.push(definitionId);
+        } else characteristicDefinitionIds.push(definitionId);
+      }
+    }
+  }
   const tokenRoundEndIds=[
     ...(adeptTransfer?[WAVE4_TOKEN_ROUND_END_DEFINITIONS.adept]:[]),
     ...(watchersTransfer?[WAVE4_TOKEN_ROUND_END_DEFINITIONS.watchers,WAVE4_TOKEN_ROUND_END_DEFINITIONS.farsight]:[]),
@@ -362,7 +380,8 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     ...(flamer?OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS:[]),...(siege?siegeWeaponIds:[]),
     ...weaponDefinitionIds,...tokenRoundEndIds];
   if(flamer){
-    const holds=new Set(inputs.inventory.definitions.filter(row=>row.sourceHolds.length).map(row=>row.definitionId));
+    const holds=new Set(abilityScope === WAVE4_PLAYER_RULINGS_SCOPE ? inputs.sourceAdmission.heldDefinitionIds
+      : inputs.inventory.definitions.filter(row=>row.sourceHolds.length).map(row=>row.definitionId));
     assert.ok(sourceDefinitionIds.every(id=>!holds.has(id)),'WAVE4_SCOPED_TABLE_SOURCE_HELD');
   }
   const scoped=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds,characteristicDefinitionIds,...sets,

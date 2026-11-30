@@ -1,3 +1,4 @@
+import { WAVE4_NATIVE_INFESTED_RECORDS } from '../source-data/wave4-player-source-rulings-v1.mjs';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { verifyOfficialStukovArmyPolicyV1, allowsOfficialStukovArmyPurchaseV1 } from '../source-data/official-stukov-army-policy-v1.mjs';
 const withoutHash = value => Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'conversionHash'));
@@ -30,7 +31,12 @@ export function readOfficialFactionUnitConversionV1(piece) {
 
 export function quoteOfficialFactionUnitResourceConversionV1(state, pieceId, sourceKind, cost) {
   if (sourceKind !== 'unit_feature' || cost.resourceType !== 'CP') return cost;
-  const binding = readOfficialFactionUnitConversionV1(state.pieces?.find(piece => piece.id === pieceId));
+  const piece = state.pieces?.find(piece => piece.id === pieceId);
+  if (piece && Object.hasOwn(WAVE4_NATIVE_INFESTED_RECORDS, piece.officialUnitRecordKey)
+    && state.officialAbilitySourcePhasePolicy?.wave4PlayerRulings) {
+    return { ...cost, printedResourceType: 'CP', resourceType: 'BM' };
+  }
+  const binding = readOfficialFactionUnitConversionV1(piece);
   if (!binding) return cost;
   return { ...cost, printedResourceType: cost.resourceType, resourceType: binding.policy.effectiveResourceType,
     factionUnitConversion: { pieceId, conversionHash: binding.conversionHash,

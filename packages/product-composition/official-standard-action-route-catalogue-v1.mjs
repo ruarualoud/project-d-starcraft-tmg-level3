@@ -1,3 +1,4 @@
+import { wave4WeaponPhase } from '../source-data/wave4-player-source-rulings-v1.mjs';
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
 import { getOfficialCurrentProductRecord } from
@@ -160,7 +161,7 @@ export function createOfficialStandardActionRouteCatalogueV1(input = {}) {
       return {
         routeId: `${piece.id}:card:${sourceFeatureHash.slice(0, 16)}`,
         pieceId: piece.id, sourceKind: "official_card_feature",
-        featureName, phase: phaseKind(feature.phase),
+        featureName, phase: phaseKind(wave4WeaponPhase(record, feature)),
         activationKind: activationKind(feature), sourceFeatureHash,
         routeStatus: existingExecutorId
           ? "existing_bounded_runtime" : "unsupported_explicit",

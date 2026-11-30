@@ -252,18 +252,38 @@ const wave4EngineeringBaseReferences = Object.freeze({
 });
 export const OFFICIAL_WAVE4_ENGINEERING_BASE_REFERENCE_KEYS = Object.freeze(Object.keys(wave4EngineeringBaseReferences));
 
+const infestedBaseReferences = {
+  "army_units:infested_goliath": {
+    "recordHash": "5e43361c17465b2fc11ab1546bb61816f764a59d1123f1afc3442ecf7773822c",
+    "payloadHash": "93f97b0819b093d169ce5ed1e3f85679a18c32222fd7db5ea67e722ee41a11f8",
+    "referenceKey": "army_units:goliath",
+    "diameter": 80,
+    "referencePage": 7,
+    "sourceId": "terran_p2p"
+  },
+  "army_units:infested_siege_tank": {
+    "recordHash": "52e4d6ce9f8b366dd4b7c1508f143d3277c41b63ed5ba3782e0296dfa21dd81a",
+    "payloadHash": "5301b2aa8b8e75abf70d3e547911650c0159d9c3ee9eb7b4f512de7e0736ead0",
+    "referenceKey": "army_units:siege_tank",
+    "diameter": 150,
+    "referencePage": 1,
+    "sourceId": "terran_w2",
+    "sourceHash": "63126ddbe922457f21a903ce186a6257aa5f20a932ba35f484f759b2ac62608e"
+  }
+};
+
 function engineeringReferenceSource(bundle, recordKey, sourceRecordHash, payloadHash) {
-  const spec = wave4EngineeringBaseReferences[recordKey];
+  const spec = wave4EngineeringBaseReferences[recordKey] ?? infestedBaseReferences[recordKey];
   const reference = bundle.profiles.find(row=>row.recordKey===spec?.referenceKey);
   if (!spec || sourceRecordHash!==spec.recordHash || payloadHash!==spec.payloadHash
     || reference?.baseShape!=='round' || reference.baseWidthMillimetres!==spec.diameter
-    || reference.baseDepthMillimetres!==spec.diameter || reference.p2pSource?.sourceId!=='protoss_p2p'
-    || reference.p2pSource.sourceContentHash!==OFFICIAL_MODEL_BASE_GEOMETRY_P2P_HASHES.protoss_p2p
+    || reference.baseDepthMillimetres!==spec.diameter || reference.p2pSource?.sourceId!==(spec.sourceId ?? 'protoss_p2p')
+    || reference.p2pSource.sourceContentHash!== (spec.sourceHash ?? OFFICIAL_MODEL_BASE_GEOMETRY_P2P_HASHES[spec.sourceId ?? 'protoss_p2p'])
     || reference.p2pSource.pdfPage!==spec.referencePage) fail('ENGINEERING_REFERENCE_BASE_SOURCE_INVALID',recordKey);
   return {schema:'starcraft_tmg_engineering_reference_base_source_v1',recordKey,sourceRecordHash,payloadHash,
     referenceRecordKey:reference.recordKey,referenceProfileHash:hashStarcraftTmgContract(reference),
     referenceP2pHash:reference.p2pSource.sourceContentHash,referencePage:spec.referencePage,
-    shape:'round',diameterMillimetres:spec.diameter,decisionRef:'docs/development/wave4/tal-darim-variant-bases.zh-CN.md',
+    shape:'round',diameterMillimetres:spec.diameter,decisionRef:infestedBaseReferences[recordKey] ? 'docs/development/wave4/player-source-rulings.zh-CN.md' : 'docs/development/wave4/tal-darim-variant-bases.zh-CN.md',
     officialPhysicalAuthority:false,usageScope:'conditional_engineering',productionRoomEligible:false,trainingTruth:false};
 }
 const ravenExtentDocument = 'projects/starcrafttmgbeta/databases/starcrafttmgbeta/documents/system_changelogs/uCBa37ipCfRcBLkdfyId';

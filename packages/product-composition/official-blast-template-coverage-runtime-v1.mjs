@@ -1,3 +1,4 @@
+import { wave4RulesRecordKey } from '../source-data/wave4-player-source-rulings-v1.mjs';
 import { hasOfficialRangedDeclarationPolicyV1, OFFICIAL_RANGED_DECLARATION_POLICY_V1 } from '../rule-atoms/official-ranged-declaration-keywords-v1.mjs';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { createOfficialModelBaseFootprintV1, createOfficialPhysicalFootprintV1,
@@ -108,7 +109,7 @@ export function createOfficialBlastTemplateCoverageRuntimeV1({ state, unitTarget
     if (currentAsset.assetHash !== asset.assetHash) fail('BLAST_TEMPLATE_GEOMETRY_BINDING_STALE');
     const piece = state.pieces.find(row => row.id === request.pieceId);
     const primary = state.pieces.find(row => row.id === request.primaryTargetUnitId);
-    if (!piece || !primary || piece.officialUnitRecordKey !== asset.scope.recordKey
+    if (!piece || !primary || wave4RulesRecordKey(piece.officialUnitRecordKey) !== asset.scope.recordKey
       || request.weaponName !== asset.scope.weaponName || !livePiece(primary)
       || liveModels(piece).length !== 1) fail('BLAST_TEMPLATE_CARRIER_OR_PRIMARY_INVALID');
     const primaryModel = liveModels(primary).find(row => row.id === request.primaryTargetModelId);

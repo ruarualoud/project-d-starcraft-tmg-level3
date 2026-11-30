@@ -1,6 +1,10 @@
 # Wave4 人人对战统一工程数据
 
-## v29 人人对战工程房收尾
+## v30 原生感染机械与 Alarak 阶段勘误
+
+新建工程房使用 v30 的 117/119 条建军记录。Infested Goliath 和 Infested Siege Tank 共 23 个定义接入现有消费者，以等量 BM 支付印刷 CP。Alarak 的 Bane Blades 按战斗阶段编译，整卡仍待底座与献祭接线。剩余 15 个来源隔离定义均属于 Archon。[玩家裁定与验收](player-source-rulings.zh-CN.md)
+
+## v29 人人对战工程房收尾（历史）
 
 119 条来源记录中选入 115 条。可用记录需要的新增规则原子已完成 **16/16**，本轮补齐其中 3 个，对应 5 个能力 ID。冻结差分共有 18 个所需原子，其中 2 个只由隔离记录使用。Alarak、Archon、Infested Goliath、Infested Siege Tank 共 39 个来源定义继续隔离。[逐 ID 台账与消费者导出](../../../coordination/wave4/ability-wiring-progress.json) · [准入计数](evidence/atom-admission-scope.public.json)
 
@@ -10,7 +14,7 @@
 | 移除伤亡前触发 Detonation | Infested Marine 与 Infested Trooper 共用伤亡保留和恢复执行器。新房同时绑定火墙、Disengage 和 Consume。 | v29 的 Disengage 先保留最后一个模型供双方反应，放弃后只移除一次。触发引爆、Consume 支付和火墙伤亡沿用已签专项。[v29 房间与移除回执](evidence/combined-ability-room.public.json) · [Consume](evidence/consume-web.public.json) · [火墙引爆](evidence/fire-wall-movement-detonation.public.json) |
 | Slayer 放置前选方向并标记攻击目标 | Bloodshard Blink 从自身 Blink 与 Warp Prism 的 Phase 两个 PLACE 入口使用同一队形校验和目标攻击加成。 | 同一挡墙和旋转 Raven 实测底座下，两种入口都完成双模型落点及冷重放。无遮挡时最近边距 1.001 英寸，有挡墙时实际落点为 4.795 英寸。落点仍需满足原生合法性及最近距离证明。[两种 PLACE 回执](evidence/slayer-placement-measured-target.public.json) |
 
-新建 Wave4 工程房默认使用 `scoped_native_abilities_v29`，也可显式指定 `--wave4-human-abilities`。火兵泪滴盖板长 190 mm、最宽 60 mm，仅作工程估算。Siege Tank 的 Shock Cannon 保留单独的 127 mm 圆形盖板以及主批、溅射和 Surge 结算。[Siege 终局逐批核对](evidence/pvp-siege-template-v28-terminal-audit.public.json)
+v29 工程房使用 `scoped_native_abilities_v29`，当前可显式指定 `--v29-abilities` 复核。火兵泪滴盖板长 190 mm、最宽 60 mm，仅作工程估算。Siege Tank 的 Shock Cannon 保留单独的 127 mm 圆形盖板以及主批、溅射和 Surge 结算。[Siege 终局逐批核对](evidence/pvp-siege-template-v28-terminal-audit.public.json)
 
 满额 500 分与 2000 分两间 v28 Web 原房均已打完五轮并由双方独立冷重放，分别在第 168 签以 1–2、第 248 签以 5–1 结束。v29 验收复用这两场，仅对本次改动签入短场景。生产发布、付费模型、K3、AI 对局及复盘继续暂停。[两间原房终局回执](evidence/pvp-engineering-closeout.public.json)
 

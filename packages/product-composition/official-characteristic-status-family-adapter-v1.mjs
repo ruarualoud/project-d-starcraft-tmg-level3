@@ -1,3 +1,4 @@
+import { wave4RulesRecordKey } from '../source-data/wave4-player-source-rulings-v1.mjs';
 import {readOfficialSourceGrantedBurrowRouteV1} from '../rule-atoms/official-source-granted-burrow-policy-v1.mjs';
 import { compileOfficialUniversalCarrierSpecV1 } from '../source-data/official-universal-carrier-source-v1.mjs';
 import {OFFICIAL_CORRODE_ARMOUR_ID} from '../source-data/official-corrode-armour-source-v1.mjs';
@@ -413,7 +414,7 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
     && text === 'After this Unit fully resolves an Action, it gains the HIDDEN Status.') {
     spec = { effectKind: 'hidden_after_action', actionKind: 'system_lifecycle',
       eventKind: 'action_completed', expiresAt: null };
-  } else if (name === 'Coordinated Strike' && definition.recordKey === 'army_units:siege_tank'
+  } else if (name === 'Coordinated Strike' && wave4RulesRecordKey(definition.recordKey) === 'army_units:siege_tank'
     && definition.activationKind === 'active'
     && text === 'Target a Friendly Non-Engaged Unit on the battlefield (Line of Sight is not required). When this Unit resolves a Ranged Attack using the Shock Cannon weapon profile this Round, it may choose to ignore the weapon\'s standard Range characteristic. If it does, it may target an Enemy Unit that is Within 8" of, and Visible to, a model of the selected Friendly Unit, treating that model as the acting model.') {
     spec = { effectKind: 'coordinated_strike', actionKind: 'active_ability',
@@ -428,15 +429,15 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
   } else if (name === "Shadow Strike" && definition.recordKey === "army_units:zeratul"
     && /^All Enemy Units Engaged with this Unit suffer HITS 4 \(1\)\.$/u.test(text.trim())) {
     spec = { effectKind: "automatic_hits_engaged", actionKind: "active_ability", hits: 4, damagePerHit: 1 };
-  } else if (name === "Mode Transformation" && definition.recordKey === "army_units:siege_tank"
+  } else if (name === "Mode Transformation" && wave4RulesRecordKey(definition.recordKey) === "army_units:siege_tank"
     && /gains or loses the SIEGE MODE Status\.[\s\S]+Size characteristic is treated as if it was 3\./u.test(text)) {
     spec = { effectKind: "mode_toggle", actionKind: "active_ability",
       modeStatusName: "siege_mode", effectiveSize: 3, expiresAt: null };
-  } else if (name === 'Aftershock Rounds' && definition.recordKey === 'army_units:siege_tank'
+  } else if (name === 'Aftershock Rounds' && wave4RulesRecordKey(definition.recordKey) === 'army_units:siege_tank'
     && /has the SIEGE MODE Status.+Damage characteristic is treated as equal to the Size characteristic of the current target Unit.+minimum of 1/isu.test(text)) {
     spec = { effectKind: 'target_size_damage', actionKind: 'query_modifier',
       requiresModeStatus: 'siege_mode', minimumDamage: 1 };
-  } else if (name === 'Heavy Plating' && definition.recordKey === 'army_units:siege_tank'
+  } else if (name === 'Heavy Plating' && wave4RulesRecordKey(definition.recordKey) === 'army_units:siege_tank'
     && /When this Unit resolves an Armour Roll, it gains TOUGH \(1\), provided it does not currently have the SIEGE MODE Status\./u.test(text)) {
     spec = { effectKind: 'conditional_tough', actionKind: 'query_modifier',
       excludedModeStatus: 'siege_mode', tough: 1 };
@@ -736,7 +737,7 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
     && /Acid Saliva weapon gains Surge Type: Light, and S Dice: D3\+1/iu.test(text)) {
     spec = { effectKind: "passive_weapon_surge", actionKind: "query_modifier",
       weaponScope: ["acid saliva"], surgeTypes: ["light"], surgeDice: "D3+1" };
-  } else if (name === 'Point Blank' && definition.recordKey === 'army_units:siege_tank'
+  } else if (name === 'Point Blank' && wave4RulesRecordKey(definition.recordKey) === 'army_units:siege_tank'
     && definition.activationKind === 'passive'
     && text === 'While this Unit has the SIEGE MODE Status, it cannot target Enemy Units it is Engaged with.') {
     spec = { effectKind: 'ranged_engaged_target_prohibition', actionKind: 'query_modifier', requiresModeStatus: 'siege_mode' };
@@ -769,7 +770,7 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
     spec = { effectKind: "slugthrower", actionKind: "query_modifier",
       weaponScope: ["c-14 rifle"], rangeMilliInches: 8000,
       keyword: "anti_evade", value: 1 };
-  } else if (name === 'Large' && (definition.recordKey === 'army_units:siege_tank'
+  } else if (name === 'Large' && (wave4RulesRecordKey(definition.recordKey) === 'army_units:siege_tank'
     || definition.definitionId === 'unit:reaver/large-any-phase@1' && definition.recordKey === 'army_units:reaver')
     && definition.activationKind === 'passive'
     && text === 'When this Unit\'s Leading Model moves, it cannot pass through physical gaps smaller than 3" wide, regardless of its size. If the Leading Model\'s path of travel passes through, or any model in this Unit ends its movement on a Size 0 or Size 1 Impassible Terrain piece (excluding Tokens) during any movement action, that terrain piece is immediately removed from the game.') {
@@ -2785,7 +2786,7 @@ export function projectOfficialCharacteristicStatusFamilyModifiersV1(
   const targetLocks = activeEffects(targetPiece).filter((entry) => entry.effectKind === "target_lock"
       && entry.sourceSideKey === piece.sideKey
       && entry.targetPieceId === context.targetPieceId
-      && piece.officialUnitRecordKey === entry.friendlyRecordKey
+      && wave4RulesRecordKey(piece.officialUnitRecordKey) === entry.friendlyRecordKey
       && normalized(weaponName) === normalized(entry.weaponScope));
   const guardianSources = targetPiece ? (state.pieces || []).filter((source) => (
     source.sideKey === targetPiece.sideKey && activePiece(source)

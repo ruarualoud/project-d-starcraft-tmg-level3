@@ -1,3 +1,4 @@
+import { wave4RulesRecordKey } from '../source-data/wave4-player-source-rulings-v1.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { getOfficialAttackProfileV3 } from '../source-data/official-attack-profile-catalogue-v1.mjs';
@@ -39,9 +40,9 @@ export function createOfficialRangedDeclarationReactionRuntimeV1({ state: initia
 
   function ownsUnit(state, piece) {
     if (numeric && routes.some(route => route.recordKey === piece?.officialUnitRecordKey && !route.requiresSiegeMode)) return true;
-    return piece?.officialUnitRecordKey === 'army_units:siege_tank' && (piece.statuses || [])
+    return wave4RulesRecordKey(piece?.officialUnitRecordKey) === 'army_units:siege_tank' && (piece.statuses || [])
       .some(status => (typeof status === 'string' ? status : status.statusName) === 'siege_mode')
-      && routes.some(route => (piece.selectedUpgradeNames || []).includes(route.abilityName));
+      && routes.some(route => route.recordKey === piece.officialUnitRecordKey && (piece.selectedUpgradeNames || []).includes(route.abilityName));
   }
   function attackKind(state, pieceId) {
     return routes.some(route => route.recordKey === state.pieces.find(piece => piece.id === pieceId)?.officialUnitRecordKey
@@ -126,7 +127,7 @@ export function createOfficialRangedDeclarationReactionRuntimeV1({ state: initia
         .filter(row => row.actionType === 'pass_reaction_family_window' || row.sourceInstanceId === piece.id)
         .map(row => ({ reactionAbilityName: row.actionType === 'pass_reaction_family_window' ? 'pass' : row.abilityName,
           paymentCardInstanceIds: row.parameterSchema.paymentCardInstanceIds?.const || [] }))
-        : ['pass', ...routes.map(route => route.abilityName)].map(reactionAbilityName => ({ reactionAbilityName, paymentCardInstanceIds: [] }));
+        : ['pass', ...routes.filter(route => route.recordKey === piece.officialUnitRecordKey).map(route => route.abilityName)].map(reactionAbilityName => ({ reactionAbilityName, paymentCardInstanceIds: [] }));
       for (const selection of available) {
         const choice = selection.reactionAbilityName;
         let projected;

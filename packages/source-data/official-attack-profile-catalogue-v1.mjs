@@ -1,3 +1,4 @@
+import { wave4WeaponPhase } from './wave4-player-source-rulings-v1.mjs';
 import { assertOfficialReleaseSourceV2 } from "./official-release-context-v2.mjs";
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
@@ -175,7 +176,7 @@ function parseRange(value, context) {
 
 function parseAttackProfile(record, upgrade, allowTemplates = false, reviewedKind) {
   if (reviewedKind !== undefined && reviewedKind !== 'weapon') return null;
-  const phaseText = String(upgrade?.phase || "");
+  const phaseText = String(wave4WeaponPhase(record, upgrade) || "");
   if (!["Assault Phase", "Combat Phase"].includes(phaseText)
     || String(upgrade?.activation || "").trim()) {
     return null;

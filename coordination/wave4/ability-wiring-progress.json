@@ -1,5 +1,27 @@
 {
   "schema": "starcraft_tmg_wave4_ability_wiring_progress_v1",
+  "activePlayerSourceAdmission": {
+    "abilityScope": "scoped_native_abilities_v30",
+    "frozenHeldDefinitions": 39,
+    "resolvedSourceDefinitions": 24,
+    "remainingHeldDefinitions": 15,
+    "remainingHeldRecordKeys": [
+      "army_units:archon"
+    ],
+    "runtimePendingRecords": [
+      "army_units:alarak"
+    ],
+    "builderSelectedRecords": 117,
+    "sourceRecords": 119,
+    "implementedAtoms": 16,
+    "requiredBySourceReviewedRecords": 18,
+    "newAtomsInSlice": 0,
+    "evidenceRefs": [
+      "docs/development/wave4/evidence/pvp-data-candidate-player-rulings.public.json",
+      "docs/development/wave4/evidence/player-source-rulings.public.json",
+      "docs/development/wave4/evidence/player-source-rulings-web.public.json"
+    ]
+  },
   "inventoryRef": "content/source-releases/wave4-20261127/abilities/ability-diff.json",
   "inventoryHash": "c922fc85ecafdbe88597dae454b3263727f9732d12f639d297fbabdec87a7543",
   "sourceReviewHash": "95d69e9f69a7b162c9b62525c2601b3567feddbbe60d161f5fbe55fff5802c1c",
@@ -343,11 +365,11 @@
     }
   ],
   "next": [
-    "39 条来源隔离项仅在取得可核对的新来源后重审。"
+    "Alarak 整卡还需绑定底座，并接入友军承伤支付及受伤时献祭。Archon 的 15 个定义按用户指示暂缓。"
   ],
   "modelCalls": 0,
   "trainingTruth": false,
-  "inventoryRole": "Initial frozen difference snapshot. Current per-ID execution and implemented atoms are recorded here; counts are not inferred from catalogue availability.",
+  "inventoryRole": "Frozen source comparison and historical gates. activePlayerSourceAdmission records current player rulings and the current hold count.",
   "nativeTimingGate": {
     "passedDefinitions": 11,
     "signedPrimaryReceipts": 68,

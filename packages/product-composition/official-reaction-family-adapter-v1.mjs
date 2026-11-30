@@ -695,6 +695,11 @@ const LEGACY_REVIEWED_REACTION_COMPONENTS_V2 = Object.freeze({
 // identity and exact source text remain independent from the frozen Wave3 rows.
 const REVIEWED_REACTION_COMPONENTS_V2 = Object.freeze({
   ...LEGACY_REVIEWED_REACTION_COMPONENTS_V2,
+  ...Object.fromEntries(['shaped-blast','smart-shells'].map(name => [
+    'unit:infested_siege_tank/'+name+'-assault-phase@1',
+    Object.freeze({ ...LEGACY_REVIEWED_REACTION_COMPONENTS_V2['unit:siege_tank/'+name+'-assault-phase@1'],
+      recordKey: 'army_units:infested_siege_tank' }),
+  ])),
   ...OFFICIAL_ADDED_STATUS_REACTIONS_V1,
   ...OFFICIAL_TERRAN_CHARGE_COMPONENTS_V1,
   ...OFFICIAL_DETONATION_REACTION_COMPONENTS_V1,
