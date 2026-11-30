@@ -1,0 +1,209 @@
+{
+  "schema": "starcraft_tmg_wave4_detonation_weapon_sequence_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/stukov-units/detonation-sequence-crv0Yf",
+  "results": [
+    {
+      "id": "dead-source",
+      "attempt": 1,
+      "woundedAttacker": true,
+      "unitKey": "infested_trooper",
+      "roomId": "wave4-detonation-sequence-dead-source-1",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-sequence-crv0Yf/dead-source-1",
+      "signedActions": 7,
+      "stateHash": "b3296017403e861c083e921595c42a208ad095e67ee64be56e887cc540d4419b",
+      "coverageSatisfied": true,
+      "attackerDestroyed": true,
+      "sequenceSlotActuallySuspended": true,
+      "originalDiceAndCasualtyOrderPreserved": true,
+      "supplyExactlyOnce": true,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 5,
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "stackDepth": 1
+        },
+        {
+          "revision": 6,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 7,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        }
+      ],
+      "coldReplay": true,
+      "idempotencyVerified": true
+    },
+    {
+      "id": "surviving-source",
+      "attempt": 0,
+      "woundedAttacker": false,
+      "unitKey": "infested_trooper",
+      "roomId": "wave4-detonation-sequence-surviving-source-0",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-sequence-crv0Yf/surviving-source-0",
+      "signedActions": 8,
+      "stateHash": "bfb38f6d769bd7045f241d3415c1e3b48f695d59a758447396e60e71393491ac",
+      "coverageSatisfied": true,
+      "attackerDestroyed": false,
+      "sequenceSlotActuallySuspended": true,
+      "originalDiceAndCasualtyOrderPreserved": true,
+      "supplyExactlyOnce": true,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 5,
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "stackDepth": 1
+        },
+        {
+          "revision": 6,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 7,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 8,
+          "actionType": "finish_ranged_attack_sequence",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "coldReplay": true,
+      "idempotencyVerified": true
+    }
+  ],
+  "controls": [
+    {
+      "id": "dead-source",
+      "attempt": 0,
+      "woundedAttacker": true,
+      "unitKey": "infested_trooper",
+      "roomId": "wave4-detonation-sequence-dead-source-0",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-sequence-crv0Yf/dead-source-0",
+      "signedActions": 8,
+      "stateHash": "533d7cc5de37be2d92dbe03bcb2d18b285782bc1dacc2c3ac0b1de34b82ce98a",
+      "coverageSatisfied": false,
+      "attackerDestroyed": false,
+      "sequenceSlotActuallySuspended": true,
+      "originalDiceAndCasualtyOrderPreserved": true,
+      "supplyExactlyOnce": true,
+      "trace": [
+        {
+          "revision": 1,
+          "actionType": "ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "actionType": "ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "actionType": "ranged_attack",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 5,
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_trooper/detonation-any-phase@1",
+          "stackDepth": 1
+        },
+        {
+          "revision": 6,
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 7,
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 8,
+          "actionType": "finish_ranged_attack_sequence",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "coldReplay": true,
+      "idempotencyVerified": true
+    }
+  ],
+  "newGameAtomsImplemented": 0,
+  "fullMatchAdmission": false,
+  "sourceHeldDefinitions": 39,
+  "modelCalls": 0,
+  "trainingTruth": false
+}
