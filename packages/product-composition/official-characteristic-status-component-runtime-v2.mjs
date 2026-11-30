@@ -4150,8 +4150,12 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     if (hiddenLossReactions?.pending(state)) throw Error('HIDDEN_LOSS_REACTION_CONTINUATION_REQUIRED');
     if (closeRanksReactions && displacement.pending(state)) throw Error('PSIONIC_DISPLACEMENT_CLOSE_RANKS_CONTINUATION_REQUIRED');
     if (!friendlySupplyLossReaction?.descriptor.seekBloodshedScope && !bloodshardBlink && !scarabDetonation && !shuttleBeacon && !reaverLargeMovement && !terranChargeImpact && !addedCardStatusReaction && !wave4AddedActiveCards && !talDarimThresholds && !firebatStimpack && !hasOfficialTemplateBeforeCasualtyPolicyV1(state) && !(corrodeArmour&&includeCorrodeRoundCleanup) && !infantryPrecision && !stukovInfestation && !battlefieldModifierBundle?.routes.some(route=>route.effectKind==='stukov_creep') && !guardianShield && !ourMindsAsOne && !khalasGift && !executorsWill && !forceWallTraversal && !feedback && !farsight && !scourgeQueen && !zagaraBroodmother && !poisonousEssence && !overwatch && !sabotageDronePhaseEnd && !holoRoundEnd && !unitLifecycleAdapter && !bileUpgrades && !psionicRoundEnd && !hiddenLossReactions && !targetedMeleeCritical && !markedTargetFirstWeapon && !vilelingFoundation && !defilerMeleeFoundation && !markerAreas && !coordinatedStrike && !stationaryFirstRanged && !plasmaArmourSource && !alloyArmourSource && !superStimpack && !commandoStimpack && !chargeDeclaration) throw Error('CHARACTERISTIC_UNIT_LIFECYCLE_CONSUMER_REQUIRED');
+    const schedulingSharedTokenRoundEnd = state.phase === 'cleanup' && psionicRoundEnd?.scheduledEffects
+      && request.sharedTokenRoundEndPolicyHash === psionicRoundEnd.descriptor.policyHash;
     if (psionicRoundEnd && request.eventKind === 'round_end'
-      && (psionicRoundEnd.pending(state) || psionicRoundEnd.hasOutstanding(state))) throw Error('PSIONIC_TRANSFER_ROUND_END_CHOICES_REQUIRED');
+      && (psionicRoundEnd.pending(state) || (!schedulingSharedTokenRoundEnd && psionicRoundEnd.hasOutstanding(state)))) {
+      throw Error('PSIONIC_TRANSFER_ROUND_END_CHOICES_REQUIRED');
+    }
     const prepared = psionicRoundEnd && request.eventKind === 'cleanup_and_refresh' ? psionicRoundEnd.cleanup(state) : state;
     const result = router.dispatch({ operation: 'lifecycle', state: prepared, request });
     const observeCleanup = request.eventKind === 'cleanup_and_refresh'

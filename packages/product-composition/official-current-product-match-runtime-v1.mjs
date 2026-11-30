@@ -1224,7 +1224,9 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
       return { state: clone(transition.state), events: clone(transition.events) };
     }
     if (source.actionType === LIFECYCLE_ACTION_TYPES.END_OF_ROUND) {
-      const transitioned = applyAbilityLifecycle(runtimes.ability, state, "round_end");
+      const sharedTokenRoundEndPolicyHash = input.engineeringRoundScope?.tokenRoundEndPolicyHash;
+      const transitioned = applyAbilityLifecycle(runtimes.ability, state, "round_end",
+        sharedTokenRoundEndPolicyHash ? { sharedTokenRoundEndPolicyHash } : {});
       const next = clone(transitioned.state);
       advanceRoundEndChoices(next, timedLife, tokenRoundEnd);
       return { state: next, events: clone(transitioned.events) };
