@@ -89,6 +89,8 @@ v25 在军表实际购买 Artanis 时绑定 Phase Prism。单位生命周期适�
 
 三个 Web 专项工程房分别实签正常换位、火墙后存活换位及入场前被消灭。390 px 手机可直接提交原生的目标模型和落点字段。独立服务重启后从桌面与手机恢复两席，7 个动作的签名状态哈希逐一匹配，新增签名 0。[Web 双席实签](evidence/phase-prism-fire-wall-web.public.json) · [独立双席冷重放](evidence/phase-prism-fire-wall-cold.public.json)
 
+工程数据候选 v3 为轮末落点加入 Deep Tunnel 的 Ravager Burrow。先验证 Wave3 原快照，再确认两版 Ravager 的原始记录哈希和规则内容哈希一致，沿用原确认单据的 32 mm。圆形直径是 Wave3 已记录的解释。候选保持 115 条选入记录，四张军表通过来源和合法性校验。[轮末落点候选回执](evidence/pvp-data-candidate-token-round-end.public.json)
+
 两间工程房已继续完成 Move、真实攻击与第二轮任务计分，进入第三轮。500 分 Slayer 的 Particle Disruptors 移除一个 Firebat 模型，Firebat 随后完成 Perdition Flamethrower 攻击。2000 分 Infested Marine 的 Infested C-14 Rifle 完成攻击结算。检查点分别在第 52 和 54 个签名动作，两房当时的比分均为 0–0。结算沿用各房首次开局时冻结的能力配置。
 
 两席在桌面和手机布局恢复各自身份。后续动作由浏览器测试经对应席位的 Web API 提交，每步走预览、显式确认、控制租约和签名结算。运行 `--combat-checkpoint` 可只读核对已签名攻击，运行 `--continue-match` 可从原签名进度推至终局。第三轮检查点保留用于复核。Firebat 的模板估算与正式几何继续待核。[双席实战检查点](evidence/pvp-engineering-web-combat.public.json)

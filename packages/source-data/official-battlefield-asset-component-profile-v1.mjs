@@ -1,7 +1,7 @@
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
 import { getOfficialReleaseModelBaseGeometryBundleV2 } from './official-model-base-geometry-data-bundle-v1.mjs';
-import { getOfficialCurrentProductRecord } from './official-command-center-adapter-v1.mjs';
+import { getOfficialCurrentProductRecord, verifyOfficialCommandCenterDataset } from './official-command-center-adapter-v1.mjs';
 
 export const OFFICIAL_BATTLEFIELD_ASSET_COMPONENT_PROFILE_SCHEMA =
   "starcraft_tmg_official_battlefield_asset_component_profile_v1";
@@ -238,15 +238,24 @@ export function verifyOfficialBattlefieldAssetComponentProfileV2(profile) {
   return true;
 }
 
-export function extendOfficialBattlefieldAssetComponentProfileWithBurrowV2({ context, profile, confirmation }) {
+export function extendOfficialBattlefieldAssetComponentProfileWithBurrowV2({ context, profile, confirmation,
+  historicalSource }) {
   verifyOfficialBattlefieldAssetComponentProfileV2(profile);
   const geometry = getOfficialReleaseModelBaseGeometryBundleV2(context);
   const record = getOfficialCurrentProductRecord(context.dataset, 'army_units:ravager');
+  const reusedSource = confirmation?.sourceDatasetHash !== geometry.normalizedDatasetHash && historicalSource;
+  if (reusedSource) {
+    verifyOfficialCommandCenterDataset(reusedSource);
+    const historical = getOfficialCurrentProductRecord(reusedSource.dataset, record.recordKey);
+    if (historical.sourceRecordHash !== record.sourceRecordHash || historical.payloadHash !== record.payloadHash) {
+      fail('BATTLEFIELD_ASSET_BURROW_HISTORICAL_RECORD_CHANGED');
+    }
+  }
   if (profile.normalizedDatasetHash !== geometry.normalizedDatasetHash
     || profile.sourceSnapshotHash !== geometry.sourceSnapshotHash
     || profile.modelBaseGeometryBundleHash !== geometry.bundleHash
     || confirmation?.schema !== 'starcraft_tmg_user_confirmed_component_dimension_v1'
-    || confirmation.sourceDatasetHash !== geometry.normalizedDatasetHash
+    || confirmation.sourceDatasetHash !== (reusedSource ? reusedSource.dataset.datasetHash : geometry.normalizedDatasetHash)
     || confirmation.componentKind !== 'ravager_burrow'
     || confirmation.recordKey !== record.recordKey || confirmation.abilityName !== 'Deep Tunnel'
     || confirmation.authority !== 'user_confirmation' || !confirmation.sourceText || !confirmation.sourceDate
@@ -263,6 +272,7 @@ export function extendOfficialBattlefieldAssetComponentProfileWithBurrowV2({ con
     baseDiameterMm: confirmation.dimensionMm, authority: 'user_confirmed_component_dimension',
     sourceUrl: 'project-d:user-confirmation/' + confirmation.sourceDate + '/deep-tunnel',
     confirmationHash: confirmation.confirmationHash, sourceText: confirmation.sourceText,
+    ...(reusedSource ? { confirmationSourceDatasetHash: confirmation.sourceDatasetHash } : {}),
     shapeAuthority: 'developer_interpretation_as_round_base_diameter',
     userExplicitlyConfirmedShape: confirmation.shapeAsserted === true,
     recordKey: record.recordKey, abilityName: 'Deep Tunnel',

@@ -15,15 +15,16 @@ import {createOfficialArmyBuilderQueryPortV1} from '../packages/roster-strategis
 import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
 import {verifyOfficialBlastTemplateGeometryAssetV1} from '../packages/product-composition/official-blast-template-coverage-runtime-v1.mjs';
 import {createOfficialBattlefieldAssetComponentProfileV1,createOfficialBattlefieldAssetComponentProfileV2,
-  getOfficialReleaseBattlefieldAssetComponentProfileV2}
+  extendOfficialBattlefieldAssetComponentProfileWithBurrowV2,getOfficialReleaseBattlefieldAssetComponentProfileV2}
   from '../packages/source-data/official-battlefield-asset-component-profile-v1.mjs';
 import {atomicWrite} from './lib/development-context.mjs';
 
 export const WAVE4_PVP_DATA_CANDIDATE_DIRECTORY='build/wave4-web/pvp-data-candidate-v1';
 
-export async function compileWave4PvpDataCandidate(root,{includeBattlefieldAssets=false}={}){
-  const version=includeBattlefieldAssets?'v2':'v1';
-  const directory=includeBattlefieldAssets?'build/wave4-web/pvp-data-candidate-v2':WAVE4_PVP_DATA_CANDIDATE_DIRECTORY;
+export async function compileWave4PvpDataCandidate(root,{includeBattlefieldAssets=false,includeReviewedBurrow=false}={}){
+  assert.ok(!includeReviewedBurrow||includeBattlefieldAssets);
+  const version=includeReviewedBurrow?'v3':includeBattlefieldAssets?'v2':'v1';
+  const directory=`build/wave4-web/pvp-data-candidate-${version}`;
   const releaseId='wave4-u98-c88-r50-pvp-data-engineering-'+version;
   const baseInputs=await compileWave4Firebat(root,{releaseId,directory});
   const inputs=await compileWave4Reaver(root,{baseInputs,includeScarabGeometry:true,includeTalDarimVariantGeometry:true});
@@ -73,6 +74,14 @@ export async function compileWave4PvpDataCandidate(root,{includeBattlefieldAsset
   if(includeBattlefieldAssets){
     artifacts.battlefieldAssets=createOfficialBattlefieldAssetComponentProfileV2({context,
       legacyProfile:createOfficialBattlefieldAssetComponentProfileV1(),references:inputs.componentReferences});
+    if(includeReviewedBurrow){
+      const [confirmation,historicalSnapshot]=await Promise.all([
+        read('content/source-releases/wave3-20261116-deep-tunnel-dimension-v1.json'),
+        read('content/source-releases/wave4-20261127/compatibility/wave3-snapshot.json'),
+      ]);
+      artifacts.battlefieldAssets=extendOfficialBattlefieldAssetComponentProfileWithBurrowV2({context,
+        profile:artifacts.battlefieldAssets,confirmation,historicalSource:{dataset:historical,snapshot:historicalSnapshot}});
+    }
     rebuiltComponents.battlefieldAssets={ref:directory+'/battlefieldAssets.json',
       version:artifacts.battlefieldAssets.semanticVersion,
       integrity:{field:'profileHash',value:artifacts.battlefieldAssets.profileHash}};
@@ -181,7 +190,7 @@ export function createWave4PvpCocoonStandardRosters(){
   ];
 }
 
-async function verifyCandidate(root,inputs,{includeBattlefieldAssets=false}={}){
+async function verifyCandidate(root,inputs,{includeBattlefieldAssets=false,includeReviewedBurrow=false}={}){
   const {context,artifacts,inventory,directory,read}=inputs;
   const builder=artifacts.armyBuilder;
   const recordSelection=builder.catalogueSelection;
@@ -202,6 +211,14 @@ async function verifyCandidate(root,inputs,{includeBattlefieldAssets=false}={}){
     assert.equal(profile.componentEvidence.creep_tumor.baseDiameterMm,28);
     battlefieldAssetGeometry={profileHash:profile.profileHash,modelBaseGeometryBundleHash:geometry.bundleHash,
       creepTumorDiameterMillimetres:profile.componentEvidence.creep_tumor.baseDiameterMm};
+    if(includeReviewedBurrow){
+      const burrow=profile.componentEvidence.ravager_burrow;
+      assert.equal(burrow.baseDiameterMm,32);
+      assert.equal(burrow.authority,'user_confirmed_component_dimension');
+      assert.equal(burrow.confirmationSourceDatasetHash,inputs.historicalDataset.datasetHash);
+      assert.equal(burrow.userExplicitlyConfirmedShape,false);
+      battlefieldAssetGeometry.ravagerBurrow=burrow;
+    }
   }
   const dimensions=Object.fromEntries(['firebat','reaver','scarab','solarite_scarab','phasing_scarab','slayer__stalker_','tal_darim_pylon']
     .map(key=>[key,geometry.profiles.find(profile=>profile.recordKey==='army_units:'+key).baseWidthMillimetres]));
@@ -244,13 +261,15 @@ async function verifyCandidate(root,inputs,{includeBattlefieldAssets=false}={}){
     artifactResolverVerified:true,formalGeometryRequiresDirectAuthority:true,fullMatchAdmission:false,
     webRoomFactoryVerified:false,modelCalls:0,trainingTruth:false,
   };
-  const evidenceFile=includeBattlefieldAssets?'pvp-data-candidate-creep.public.json':'pvp-data-candidate.public.json';
+  const evidenceFile=includeReviewedBurrow?'pvp-data-candidate-token-round-end.public.json'
+    :includeBattlefieldAssets?'pvp-data-candidate-creep.public.json':'pvp-data-candidate.public.json';
   await atomicWrite(path.join(root,'docs/development/wave4/evidence',evidenceFile),JSON.stringify(proof,null,2)+'\n');
   console.log(JSON.stringify({status:proof.status,releaseId:proof.releaseId,selectedRecords:proof.selectedRecords,verifiedRosters:rosterChecks.length}));
 }
 
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-  const options={includeBattlefieldAssets:process.argv.includes('--creep-displacement')};
+  const includeReviewedBurrow=process.argv.includes('--token-round-end');
+  const options={includeBattlefieldAssets:includeReviewedBurrow||process.argv.includes('--creep-displacement'),includeReviewedBurrow};
   await verifyCandidate(root,await compileWave4PvpDataCandidate(root,options),options);
 }
