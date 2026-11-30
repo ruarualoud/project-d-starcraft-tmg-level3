@@ -123,6 +123,8 @@ v28 Builder 复核 21 条媒体绑定。500 分原房的第 29 签副本供战�
 
 2000 分原房在第 7 签经 Cocoon 变形生成 Ravager。军表中另一个 Ravager 在第 12 签设置 Burrow，第 22 签完成 Plasma Discharge 攻击并造成一名伤亡，第 42 签按同一 Burrow 完成轮末摆放。第 44 签清理，第 46 签进入第二轮。[2000 分原房首轮](evidence/pvp-token-round-end-fire-wall-standard-round-one-web.public.json)
 
+同一 2000 分原房第 55 签支付 1 CP 切换到 Siege Mode。第 69 签先结算 Roachling 溅射，覆盖一名模型，投 1 骰，未触发 Surge。Corpser 主批覆盖两名模型，投 6 骰，固定 Surge 2。防守席沿用已签骰池，第 71 签确认移除一名模型并扣 1 Supply，武器和声明各收尾一次。核对至第 72 签。[原房首发 Shock Cannon](evidence/pvp-token-round-end-fire-wall-standard-siege-web.public.json)
+
 同一 500 分原房在第三轮出现 Firebat 的 Run 落点与仍在棋面的矩形火墙重叠。验收脚本按实际底座和旋转后的标记轮廓筛选全队落点。修正后的四模型 Run 在第 86 签触发火墙，前态哈希等于第 85 签的后态哈希。第 90 签结算 4 点伤害、两名伤亡和 1 Supply，随后由幸存两名 Firebat 在第 91 签重排并完成 Run。[第三轮续签](evidence/pvp-token-round-end-fire-wall-run-continuation-skirmish.public.json)
 
 Infested Trooper 和 Infested Marine 的末模型在 Disengage 无法落位时，各从两签原生前缀接续 Web 实签。原生表单发起 Disengage，Detonation 与其伤亡选择结清后各移除末模型一次。Marine 扣 1 Supply，Trooper 扣 0。两房共 12 签，独立只读冷重放保持原终态哈希及执行器签名，新增签名 0。[末模型 Web 实签](evidence/detonation-disengage-last-web.public.json) · [独立冷重放](evidence/detonation-disengage-last-web-cold.public.json)
