@@ -235,6 +235,11 @@
         "docs/development/wave4/evidence/fire-wall-roachling-web.public.json"
       ],
       "exit": "Every admitted changed definition has source binding, actual consumer and Native successor/recovery evidence; source holds remain explicit.",
+      "engineeringFirebatTemplate": {
+        "dimensionsMillimetres": [190, 60],
+        "engineeringOnly": true,
+        "evidenceRef": "docs/development/wave4/evidence/pvp-engineering-closeout.public.json"
+      },
       "engineeringSiegeTemplate": {
         "abilityScope": "scoped_native_abilities_v9",
         "newGameAtoms": 0,
@@ -641,6 +646,7 @@
       "id": "T28-W4-03",
       "title": "完整发布、建军、房间与媒体",
       "status": "partial",
+      "engineeringCloseoutRef": "docs/development/wave4/evidence/pvp-engineering-closeout.public.json",
       "engineeringDataEvidence": [
         "docs/development/wave4/pvp-data-candidate.zh-CN.md",
         "docs/development/wave4/evidence/pvp-data-candidate-token-round-end.public.json",
@@ -1227,6 +1233,7 @@
       "id": "T28-W4-04",
       "title": "500/2000分 Web 双席人人对战",
       "status": "partial",
+      "engineeringCloseoutRef": "docs/development/wave4/evidence/pvp-engineering-closeout.public.json",
       "dependsOn": [
         "T28-W4-02",
         "T28-W4-03"

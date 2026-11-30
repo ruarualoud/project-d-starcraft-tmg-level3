@@ -139,6 +139,12 @@ v28 的满额 2000 分原房在第五轮第 248 签以 5–1 结束。三发 Sho
 
 从同一 2000 分原房的 248 张签名回执逐骰复核三发 Shock Cannon。七批均按实际覆盖数校验，主批加 4 骰及固定 Surge，溅射按覆盖数投骰且无 Surge。核对盖板声明、原骰续接、伤亡签名方及武器收尾。另用 Firebat 的消费者核对第 80／83 签的普通批与 FT 主批。独立双席冷重放与原房报告逐字段一致。[v28 双模板结算审计](evidence/pvp-siege-template-v28-terminal-audit.public.json)
 
+### v28 工程候选收尾
+
+冻结同一套 115 条数据记录，继续隔离四个记录下的 39 个来源定义。只读收尾核对两套满额军表、导入导出、冻结的发布与任务、原房终局、双席冷重放以及 Builder 和战桌媒体。新增签名为 0，沿用既有两场整局。Firebat FT 按 190 × 60 mm 工程估算，近战使用已有双席专项证明，远程使用 2000 分原房回执。Shock Cannon 保持 Ø127 mm，感染炮塔底座 Ø80 mm 仍为工程估算。[收尾校验结果](evidence/pvp-engineering-closeout.public.json)
+
+工程大厅使用 `--token-round-end-fire-wall-abilities` 选择 v28。整版准入仍有 Slayer 其他目标和障碍、Infested Detonation 剩余移除入口，以及 Firebat 模板的完整交互范围。后续按实际变更检查对应入口，复用 v28 的整局证据。生产发布保持暂停。
+
 Infested Trooper 和 Infested Marine 的末模型在 Disengage 无法落位时，各从两签原生前缀接续 Web 实签。原生表单发起 Disengage，Detonation 与其伤亡选择结清后各移除末模型一次。Marine 扣 1 Supply，Trooper 扣 0。两房共 12 签，独立只读冷重放保持原终态哈希及执行器签名，新增签名 0。[末模型 Web 实签](evidence/detonation-disengage-last-web.public.json) · [独立冷重放](evidence/detonation-disengage-last-web-cold.public.json)
 
 Khassar 四个原生专项共 38 签，补齐 Marine 在委托 Fight 中的 Detonation，以及 Trooper 在委托射击、Charge IMPACT 和原委托者阵亡时的 Detonation。各案独立冷重放，原伤亡顺序、委托收尾和 Supply 扣减一致。[四个委托原签](evidence/detonation-khassar-alternate-infantry.public.json)
