@@ -6332,12 +6332,13 @@
       "khassarOriginalActorDeathNativeVerified": true,
       "khassarAlternateInfantryEvidenceRef": "docs/development/wave4/evidence/detonation-khassar-alternate-infantry.public.json",
       "webKhassarSuccessorVerified": true,
-      "declaredAttackNativeVerified": false,
+      "declaredAttackNativeVerified": true,
       "targetReactionNativeVerified": true,
       "webDeclaredTargetSuccessorVerified": false,
       "webTargetReactionSuccessorVerified": true,
       "trooperTargetEvidenceRef": "docs/development/wave4/evidence/detonation-target-trooper.public.json",
       "trooperTargetWebEvidenceRef": "docs/development/wave4/evidence/detonation-target-trooper-web.public.json",
+      "trooperDeclarationEvidenceRef": "docs/development/wave4/evidence/detonation-declaration-trooper.public.json",
       "bileNativeVerified": false,
       "droneNativeVerified": true,
       "webDelayedSuccessorVerified": true,
@@ -6617,6 +6618,14 @@
       "nativeEvidenceRef": "docs/development/wave4/evidence/detonation-target-trooper.public.json",
       "webEvidenceRef": "docs/development/wave4/evidence/detonation-target-trooper-web.public.json",
       "coldEvidenceRef": "docs/development/wave4/evidence/detonation-target-trooper-web-cold.public.json"
+    },
+    "trooperDeclaration": {
+      "nativeCases": 3,
+      "nativeSignedActions": 27,
+      "nativeColdReplayVerified": true,
+      "auditedShockCannonShots": 2,
+      "nativeEvidenceRef": "docs/development/wave4/evidence/detonation-declaration-trooper.public.json",
+      "siegeAuditEvidenceRef": "docs/development/wave4/evidence/pvp-siege-template-trooper-declaration-audit.public.json"
     },
     "evidenceRefs": [
       "docs/development/wave4/evidence/detonation-declaration.public.json",

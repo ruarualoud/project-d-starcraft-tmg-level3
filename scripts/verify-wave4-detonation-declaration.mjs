@@ -12,6 +12,9 @@ import {atomicWrite} from './lib/development-context.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),inputs=await loadWave4StukovUnitInputs(root),resume=process.argv.find(a=>a.startsWith('--resume='))?.slice(9);
 const directory=resume?path.resolve(root,resume):await fs.mkdtemp(path.join(root,'build/wave4-web/stukov-units/detonation-declaration-'));
 assert.ok(directory.startsWith(path.join(root,'build/wave4-web/stukov-units/detonation-declaration-')));
+const trooper=process.argv.includes('--trooper');
+const unitKey=trooper?'infested_trooper':'infested_marine';
+const detonationId='unit:'+unitKey+'/detonation-any-phase@1';
 const results=[],controls=[];
 function parameters(s,d,scene){const schema=d.parameterSchema||d.sourceDomain.parameterSchema;
  if(d.actionType==='declare_ranged_attack'){const row=d.constraints.choices.find(r=>r.reactionAbilityName===scene.scenario.declarationAbility);assert.ok(row);
@@ -27,7 +30,8 @@ for(const spec of [{id:'head-shot',declarationAbility:'Head Shot',numeric:true},
  const caseDirectory=path.join(directory,spec.id+'-'+attempt),roomId='wave4-detonation-declaration-'+spec.id+'-'+attempt;
  const saved=await fs.readFile(path.join(caseDirectory,'result.public.json'),'utf8').then(JSON.parse).catch(e=>{if(e.code==='ENOENT')return null;throw e;});
  if(saved){if(saved.coverageSatisfied){results.push(saved);break;}controls.push(saved);continue;}
- const scene=spec.numeric?createWave4DetonationHeadShotScene(inputs):await createWave4DetonationTemplateScene(inputs,{root,declarationAbility:spec.declarationAbility,beforeCasualtyPolicyVersion:'1.5.0'});
+ const scene=spec.numeric?createWave4DetonationHeadShotScene(inputs,{unitKey})
+  :await createWave4DetonationTemplateScene(inputs,{root,unitKey,declarationAbility:spec.declarationAbility,beforeCasualtyPolicyVersion:'1.5.0'});
  scene.scenario.declarationAbility=spec.declarationAbility;
  const bound=await bindWave4TurretRoom({inputs,...scene,directory:caseDirectory});assert.equal(bound.runtime.descriptor.runtimeVersion,'3.236.0');
  let native=bound.open(),expected;const trace=[],frames=new Map();
@@ -42,7 +46,8 @@ for(const spec of [{id:'head-shot',declarationAbility:'Head Shot',numeric:true},
    if(s.log.some(l=>l.events?.some(e=>e.type==='ranged_attack'&&e.pieceId==='attacker'))&&!s.pendingOfficialRangedAttackDeclaration&&!s.pendingOfficialBlastTemplateAttack&&!s.pendingOfficialAutomaticHits&&!stack.length)break;
    const menu=bound.runtime.enumerate(s);let d,c;
    if(head.stateRevision===0){d=menu.parameterDomains.find(d=>d.actionType==='declare_ranged_attack');assert.ok(d,'ACTUAL_DECLARATION_REQUIRED');}
-   else if(stack.at(-1)?.stage==='reaction')d=menu.parameterDomains.find(d=>d.effectKind==='before_casualty_detonation');
+   else if(stack.at(-1)?.stage==='reaction')d=menu.parameterDomains.find(d=>d.effectKind==='before_casualty_detonation'
+    &&(!trooper||d.definitionId===detonationId));
    d||=menu.parameterDomains.find(d=>d.actionType==='pass_reaction_family_window');
    d||=menu.parameterDomains[0];
    const cs=menu.candidates.filter(c=>c.isEnabled!==false);c=cs.find(c=>c.selectedBatchUnitId==='defender')||cs[0];assert.ok(d||c,'DECLARATION_DETONATION_SUCCESSOR_REQUIRED');
@@ -62,11 +67,13 @@ for(const spec of [{id:'head-shot',declarationAbility:'Head Shot',numeric:true},
   for(const p of s.pieces)assert.equal(s.supplyLossLedger.entries.filter(e=>e.unitId===p.id).reduce((n,e)=>n+e.currentSupplyBefore-e.currentSupplyAfter,0),scene.state.pieces.find(i=>i.id===p.id).currentSupply-p.currentSupply);
  }finally{native.close();}
  native=bound.open();try{await native.restoreDependencies(roomId,bound.authority);const b=await native.store.loadReplayBundle(roomId),journal=b.privateJournal.filter(r=>r.payload.type==='accepted_transition').map(r=>r.payload.payload.receipt),replay=native.engine.replay({initialEnvelope:b.initialEnvelope,journal});assert.equal(replay.ok,true);assert.deepEqual(replay.envelope,expected.envelope);}finally{native.close();}
- const coverageSatisfied=frames.size>0&&expected.envelope.state.pieces.find(p=>p.id==='attacker').isDestroyed;
- const result={...spec,attempt,roomId,directoryRef:path.relative(root,caseDirectory),signedActions:expected.stateRevision,stateHash:expected.envelope.stateHash,coverageSatisfied,trace,
+ const coverageSatisfied=frames.size>0&&expected.envelope.state.pieces.find(p=>p.id==='attacker').isDestroyed
+  &&(!trooper||trace.some(row=>row.definitionId===detonationId));
+ const result={...spec,...(trooper?{unitKey}:{}),attempt,roomId,directoryRef:path.relative(root,caseDirectory),signedActions:expected.stateRevision,stateHash:expected.envelope.stateHash,coverageSatisfied,trace,
   frames:[...frames.values()].map(f=>({hostKind:f.hostKind,activationContext:f.activationContext,rows:f.rows})),attackerDestroyed:expected.envelope.state.pieces.find(p=>p.id==='attacker').isDestroyed,
   originalDiceAndCasualtyOrderPreserved:true,declarationPaymentAndCompletionExactlyOnce:true,deadAttackerHasNoActivationWindow:true,supplyExactlyOnce:true,coldReplay:true,idempotencyVerified:true};
  await atomicWrite(path.join(caseDirectory,'result.public.json'),JSON.stringify(result,null,2));if(!coverageSatisfied){controls.push(result);assert.ok(attempt<7,'DECLARATION_COVERAGE_NOT_REACHED');continue;}results.push(result);break;
 }
-await atomicWrite(path.join(root,'docs/development/wave4/evidence/detonation-declaration.public.json'),JSON.stringify({schema:'starcraft_tmg_wave4_detonation_declaration_v1',status:'passed_scoped',runRef:path.relative(root,directory),results,controls,
- policyVersion:'1.5.0',rootRuntimeVersion:'3.236.0',newGameAtomsImplemented:0,implementedCumulativeAtoms:6,sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false},null,2));
+const report=trooper?'detonation-declaration-trooper.public.json':'detonation-declaration.public.json';
+await atomicWrite(path.join(root,'docs/development/wave4/evidence',report),JSON.stringify({schema:'starcraft_tmg_wave4_detonation_declaration_v1',status:'passed_scoped',runRef:path.relative(root,directory),results,controls,
+ policyVersion:'1.5.0',rootRuntimeVersion:'3.236.0',newGameAtomsImplemented:0,...(trooper?{}:{implementedCumulativeAtoms:6}),sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false},null,2));

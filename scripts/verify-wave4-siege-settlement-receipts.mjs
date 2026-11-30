@@ -9,7 +9,8 @@ import { verifyWave4SiegeSettlements } from './support/wave4-siege-settlement-wi
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidenceDirectory = path.join(root, 'docs/development/wave4/evidence');
-const sources = [
+const trooperDeclaration = process.argv.includes('--trooper-declaration');
+const sources = trooperDeclaration ? [{ name: 'detonation-declaration-trooper' }] : [
   { name: 'pvp-siege-template-printed-native', verifyUnmodifiedPool: true },
   { name: 'firebat-siege-template-coexistence' },
   { name: 'detonation-declaration' },
@@ -318,10 +319,11 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
     }
   }
 }
-assert.equal(results.length, 21);
-assert.equal(verifiedShots.size, 21);
+assert.equal(results.length, trooperDeclaration ? 2 : 21);
+assert.equal(verifiedShots.size, trooperDeclaration ? 2 : 21);
 const report = { schema: 'starcraft_tmg_wave4_siege_settlement_receipts_v1', status: 'verified_existing_scope_receipts',
   verifiedDistinctShots: verifiedShots.size, results, sourceHeldDefinitions: 39, fullMatchAdmission: false, newGameAtoms: 0 };
-const output = path.join(evidenceDirectory, 'pvp-siege-template-settlement-audit.public.json');
+const output = path.join(evidenceDirectory, trooperDeclaration ? 'pvp-siege-template-trooper-declaration-audit.public.json'
+  : 'pvp-siege-template-settlement-audit.public.json');
 await atomicWrite(output, JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({ evidenceRef: path.relative(root, output), verifiedShots: verifiedShots.size }));

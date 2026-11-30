@@ -2,8 +2,8 @@ import {createWave4StukovUnitScene} from './wave4-stukov-unit-room-v1.mjs';
 import {createOfficialReleaseRosterStateV2} from '../../packages/product-composition/official-release-roster-state-v2.mjs';
 import {declareWave3EngineeringCoherencyV1} from './wave3-room-boundary-fixture-v1.mjs';
 import {DETONATION_IDS} from './wave4-detonation-room-v1.mjs';
-export function createWave4DetonationHeadShotScene(inputs,{woundedAttacker=true,beforeCasualtyPolicyVersion='1.5.0'}={}){
- const template=createWave4StukovUnitScene(inputs,{phase:'assault',preactivateMarine:false}),characteristics=['unit:infested_marine/live-for-the-swarm-any-phase@1'],
+export function createWave4DetonationHeadShotScene(inputs,{woundedAttacker=true,beforeCasualtyPolicyVersion='1.5.0',unitKey='infested_marine'}={}){
+ const template=createWave4StukovUnitScene(inputs,{phase:'assault',preactivateMarine:false}),characteristics=['unit:'+unitKey+'/live-for-the-swarm-any-phase@1'],
   headshot='unit:nova_stealth_mode/head-shot-assault-phase@1',weapon='unit:nova_stealth_mode/c-20a-canister-rifle-assault-phase@1',
   sourceDefinitionIds=[...DETONATION_IDS,...characteristics,headshot,weapon];
  const unit=(id,key)=>({unitInstanceId:id,recordKey:'army_units:'+key,compositionKind:'small',upgrades:[]});
@@ -13,7 +13,7 @@ export function createWave4DetonationHeadShotScene(inputs,{woundedAttacker=true,
   candidatesBySide:{player1:{sideKey:'player1',scaleId:'Standard',mineralBudget:2000,factionRecordKey:'tactical_cards:nova_covert_ops',
     tacticalCardRecordKeys:['tactical_cards:barracks'],units:[unit('attacker','nova_stealth_mode')]},
    player2:{sideKey:'player2',scaleId:'Standard',mineralBudget:2000,factionRecordKey:'tactical_cards:stukov_s_forces',
-    tacticalCardRecordKeys:['tactical_cards:healing_pathogen'],units:[unit('defender','infested_marine'),unit('survivor','stukov')]}}});
+    tacticalCardRecordKeys:['tactical_cards:healing_pathogen'],units:[unit('defender',unitKey),unit('survivor','stukov')]}}});
  const keys=['round','phase','stage','activeSideKey','firstPlayerSideKey','phaseFirstActorByRound','firstPassSideByPhase','engagementScale','armyBuildingEngagementScale',
   'board','officialModelGapTransitPolicy','officialMissionRuntimeDescriptor','officialMissionSupplyProfile','supplyLossLedger'];
  const state={...Object.fromEntries(keys.filter(k=>k in template.state).map(k=>[k,structuredClone(template.state[k])])),...built.state,log:[]},

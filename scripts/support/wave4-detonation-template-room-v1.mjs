@@ -9,7 +9,7 @@ import {OFFICIAL_TEMPLATE_ADAPTIVE_BATCH_ORDER_POLICY_V13} from '../../packages/
 import {OFFICIAL_FAQ_REACTION_POLICY_V13} from '../../packages/rule-atoms/official-faq-reaction-policy-v13.mjs';
 import {OFFICIAL_FIREBAT_FLAMER_DEFINITION_IDS} from '../../packages/source-data/official-firebat-source-v1.mjs';
 export async function createWave4DetonationTemplateScene(inputs,{root,woundedAttacker=true,spilloverFirst=false,declarationAbility=null,
- beforeCasualtyPolicyVersion='1.2.0',firebatCoexist=false}={}){
+ beforeCasualtyPolicyVersion='1.2.0',firebatCoexist=false,unitKey='infested_marine'}={}){
  const template=createWave4StukovUnitScene(inputs,{phase:'assault',preactivateMarine:false});
  const characteristics=['unit:siege_tank/mode-transformation-movement-phase@1'];
  const declarationId=declarationAbility?'unit:siege_tank/'+declarationAbility.toLowerCase().replaceAll(' ','-')+'-assault-phase@1':null;
@@ -26,7 +26,8 @@ export async function createWave4DetonationTemplateScene(inputs,{root,woundedAtt
   candidatesBySide:{player1:{sideKey:'player1',scaleId:'Standard',mineralBudget:2000,factionRecordKey:'tactical_cards:terran_armed_forces',
     tacticalCardRecordKeys:['tactical_cards:armory'],units:[unit('attacker','siege_tank',[{upgradeName:'Mode Transformation'},...(declarationAbility?[{upgradeName:declarationAbility}]:[])])]},
    player2:{sideKey:'player2',scaleId:'Standard',mineralBudget:2000,factionRecordKey:'tactical_cards:stukov_s_forces',
-    tacticalCardRecordKeys:['tactical_cards:healing_pathogen'],units:[unit('defender','infested_marine'),unit('spillover','infested_trooper')]}}});
+    tacticalCardRecordKeys:['tactical_cards:healing_pathogen'],units:[unit('defender',unitKey),
+      unit('spillover',unitKey==='infested_marine'?'infested_trooper':'infested_marine')]}}});
  const keys=['round','phase','stage','activeSideKey','firstPlayerSideKey','phaseFirstActorByRound','firstPassSideByPhase',
   'engagementScale','armyBuildingEngagementScale','board','officialModelGapTransitPolicy','officialMissionRuntimeDescriptor','officialMissionSupplyProfile','supplyLossLedger'];
  const state={...Object.fromEntries(keys.filter(k=>k in template.state).map(k=>[k,structuredClone(template.state[k])])),...built.state,
