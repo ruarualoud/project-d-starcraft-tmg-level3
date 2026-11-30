@@ -135,6 +135,8 @@ v28 Builder 复核 21 条媒体绑定。500 分原房的第 29 签副本供战�
 
 v28 的 500 分原房在第五轮第 168 签以 1–2 结束。两次火墙伤害分别在第 90、129 签结清，第二次移除余下的两名 Firebat。独立服务恢复桌面与 390 px 两席，签名终态、比分、攻击和火墙回执逐字段一致，新增签名 0。[500 分原房整局](evidence/pvp-engineering-web-token-round-end-fire-wall-match-skirmish.public.json) · [独立双席冷重放](evidence/pvp-engineering-web-token-round-end-fire-wall-terminal-replay-skirmish.public.json)
 
+v28 的满额 2000 分原房在第五轮第 248 签以 5–1 结束。三发 Shock Cannon 共七批。第三发第 185 签先结清 Ravager 溅射，覆盖 1 个模型、投 1 骰且无 Surge。第 187 签的 Roachling 主批覆盖 3 模型、投 7 骰、固定 Surge 3，防守席沿原骰移除三个召唤模型，Supply 扣 0。独立服务恢复桌面与 390 px 两席，终态、比分、Shock Cannon 和 Firebat FT 结算均与原房逐字段一致，新增签名 0。[2000 分原房整局](evidence/pvp-engineering-web-token-round-end-fire-wall-full-budget-match-standard.public.json) · [独立双席冷重放](evidence/pvp-engineering-web-token-round-end-fire-wall-full-budget-terminal-replay-standard.public.json)
+
 Infested Trooper 和 Infested Marine 的末模型在 Disengage 无法落位时，各从两签原生前缀接续 Web 实签。原生表单发起 Disengage，Detonation 与其伤亡选择结清后各移除末模型一次。Marine 扣 1 Supply，Trooper 扣 0。两房共 12 签，独立只读冷重放保持原终态哈希及执行器签名，新增签名 0。[末模型 Web 实签](evidence/detonation-disengage-last-web.public.json) · [独立冷重放](evidence/detonation-disengage-last-web-cold.public.json)
 
 Khassar 四个原生专项共 38 签，补齐 Marine 在委托 Fight 中的 Detonation，以及 Trooper 在委托射击、Charge IMPACT 和原委托者阵亡时的 Detonation。各案独立冷重放，原伤亡顺序、委托收尾和 Supply 扣减一致。[四个委托原签](evidence/detonation-khassar-alternate-infantry.public.json)
