@@ -81,6 +81,8 @@ v23 满额 2000 分原房第 48 签实付 1 BM 切入 Siege Mode，第 57 签结
 
 第五轮第 157 签声明第四发 Shock Cannon。第 159 签的溅射批覆盖一个模型，投 1 骰且无 Surge；第 162 签的主批覆盖两个模型，按 BT+4 投 6 骰并使用固定 Surge 2。两批均无伤亡，主批结清后武器和声明各收尾一次。2000 分原房第 173 签以 0–3 结束。独立服务从桌面与 390 px 手机恢复双席，四发炮击的批次、终态与比分逐字段一致，新增签名 0。[原房终局](evidence/pvp-engineering-web-slayer-elevated-full-budget-match-standard.public.json) · [独立冷重放](evidence/pvp-engineering-web-slayer-elevated-full-budget-terminal-replay-standard.public.json)
 
+同场四发共六批都按各自目标核对 Aftershock Rounds。Size 3 的 Slayer 主批和 Tal’darim Pylon 溅射每个确认伤害骰均为 3 点；Size 2 的 Adept 和 Zealot 批次均为 2 点。[逐批伤害审计](evidence/pvp-siege-template-settlement-audit.public.json)
+
 v23 500 分原房第 86–91 签完成 Fire it Up。先结算普通射击的 2 点伤害，再结算覆盖两个模型的 FT 主批。FT 主批投 2 骰，固定 Surge 2，最终 0 伤害，武器收尾一次。检查点核对至第 100 签。[500 分两类射击回执](evidence/pvp-engineering-web-slayer-elevated-fire-it-up-skirmish.public.json)
 
 同一 500 分原房第五轮第 174 签以 0–0 结束。独立服务从桌面与 390 px 手机恢复两席，终态、盖板、火墙、比分和原房逐字段一致，新增签名 0。两种规模均完成 v23 工程房的原房整局和终局冷重放。[500 分原房终局](evidence/pvp-engineering-web-slayer-elevated-match-skirmish.public.json) · [独立冷重放](evidence/pvp-engineering-web-slayer-elevated-terminal-replay-skirmish.public.json)

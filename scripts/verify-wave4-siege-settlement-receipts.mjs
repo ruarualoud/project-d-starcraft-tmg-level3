@@ -51,7 +51,7 @@ const sources = [
   { name: 'pvp-engineering-web-slayer-elevated-full-budget-siege-spillover-standard', web: true, checkpoint: true,
     attackRevision: 120, siegeModeRevision: 48, verifyUnmodifiedPool: true },
   { name: 'pvp-engineering-web-slayer-elevated-full-budget-match-standard', web: true, attackRevision: 157,
-    siegeModeRevision: 48, verifyUnmodifiedPool: true, exactTerminalReplay: true,
+    siegeModeRevision: 48, verifyTargetSize: true, verifyUnmodifiedPool: true, exactTerminalReplay: true,
     coldReplayRef: 'pvp-engineering-web-slayer-elevated-full-budget-terminal-replay-standard.public.json' },
 ];
 
@@ -259,13 +259,15 @@ for (const { name, web, verifyTargetSize, verifyUnmodifiedPool, requiresManualCa
         casualty.applyingSeatKey = casualty.applyingSeatKey === 'player1' ? 'player2' : 'player1';
         assert.throws(() => verifyWave4SiegeSettlements(changedSigner, options), /signed by the affected unit owner/);
       }
-      const aftershockTargets = verifyTargetSize ? settlement.batches.map(batch => {
-        const target = head.envelope.state.pieces.find(piece => piece.id === batch.targetId);
-        const resolved = findShockCannon(receipts, event => event.attackResolutionHash === batch.attackResolutionHash);
-        const { damagePerDie, totalDamage } = resolved.stages.damage;
-        assert.equal(damagePerDie, Math.max(1, target.sizeCharacteristic));
-        return { targetId: target.id, mainTarget: batch.mainTarget, size: target.sizeCharacteristic, damagePerDie, totalDamage };
-      }) : [];
+      const aftershockTargets = verifyTargetSize ? completed.flatMap(shot => shot.batches).filter(batch => !batch.skipped)
+        .map(batch => {
+          const target = head.envelope.state.pieces.find(piece => piece.id === batch.targetId);
+          const resolved = receipts[batch.revision - 1].events.find(event =>
+            event.type === 'ranged_attack' && event.attackResolutionHash === batch.attackResolutionHash);
+          const { damagePerDie, totalDamage } = resolved.stages.damage;
+          assert.equal(damagePerDie, Math.max(1, target.sizeCharacteristic));
+          return { targetId: target.id, mainTarget: batch.mainTarget, size: target.sizeCharacteristic, damagePerDie, totalDamage };
+        }) : [];
       if (verifyTargetSize) assert.equal(new Set(aftershockTargets.map(target => target.size)).size, 2);
       if (web) {
         if (checkpoint) assert.equal(evidence.status, 'verified_signed_combat_checkpoint');

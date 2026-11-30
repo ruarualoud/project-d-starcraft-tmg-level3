@@ -1857,6 +1857,50 @@
         "resourceType": "BM",
         "resourceCost": 1
       },
+      "aftershockTargets": [
+        {
+          "targetId": "player1-unit-1",
+          "mainTarget": true,
+          "size": 3,
+          "damagePerDie": 3,
+          "totalDamage": 6
+        },
+        {
+          "targetId": "player1-unit-7",
+          "mainTarget": true,
+          "size": 2,
+          "damagePerDie": 2,
+          "totalDamage": 8
+        },
+        {
+          "targetId": "special:2:tal_darim_pylon:2",
+          "mainTarget": false,
+          "size": 3,
+          "damagePerDie": 3,
+          "totalDamage": 3
+        },
+        {
+          "targetId": "player1-unit-3",
+          "mainTarget": true,
+          "size": 2,
+          "damagePerDie": 2,
+          "totalDamage": 6
+        },
+        {
+          "targetId": "player1-unit-7",
+          "mainTarget": false,
+          "size": 2,
+          "damagePerDie": 2,
+          "totalDamage": 0
+        },
+        {
+          "targetId": "player1-unit-4",
+          "mainTarget": true,
+          "size": 2,
+          "damagePerDie": 2,
+          "totalDamage": 2
+        }
+      ],
       "attackerDestroyed": false,
       "settlement": {
         "pieceId": "player2-unit-9",
