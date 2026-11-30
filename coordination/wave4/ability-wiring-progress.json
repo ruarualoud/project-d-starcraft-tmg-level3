@@ -504,6 +504,7 @@
         "openingSignedActions": 5,
         "firstRoundSignedCheckpointRevision": 39,
         "firstRoundEvidenceRef": "docs/development/wave4/evidence/pvp-token-round-end-fire-wall-skirmish-round-one-web.public.json",
+        "thirdRoundRunContinuationEvidenceRef": "docs/development/wave4/evidence/pvp-token-round-end-fire-wall-run-continuation-skirmish.public.json",
         "leaderReplanSignedActions": 27,
         "leaderReplanWebFormSignedActions": 4,
         "leaderReplanColdReplayVerified": true,

@@ -553,7 +553,7 @@ function roachlingCocoonMatchIntent(state,domains,enemy){
     &&piece.officialUnitRecordKey==='army_units:roach').map(piece=>piece.id));
   for(const domain of domains.filter(row=>row.actionType==='deploy'&&reserve.has(row.pieceId))){
     const witness=wave4PvpEntryWitness(domain,(raw,parameters)=>
-      instantiateOfficialSelectedRosterSpatialActionV1(state,raw,parameters),enemy?liveModels(enemy)[0]:null,{required:false});
+      previewMatchSpatial(state,raw,parameters),enemy?liveModels(enemy)[0]:null,{required:false});
     if(witness)return {domain,parameters:witness.parameters};
   }
   return null;
@@ -756,6 +756,23 @@ async function advanceRound(pages,prior){
 
 const onTable=piece=>piece.isOnField&&!piece.isDestroyed;
 const liveModels=piece=>piece.models.filter(model=>model.isOnField!==false&&!model.isDestroyed);
+function clearOfBattlefieldTokens(state,piece,placements){
+  const footprints=state.board.tokens.filter(row=>!row.isRemoved).map(row=>createOfficialBattlefieldTokenPhysicalFootprintV1(row));
+  return placements.every(position=>{
+    const model=piece.models.find(row=>row.id===position.modelId);
+    const left=createOfficialModelBaseFootprintV1({piece,model,position,dataBundle:state.officialModelBaseGeometryDataBundle});
+    return footprints.every(right=>!evaluateOfficialPhysicalFootprintRelationV1({left,right}).overlappingInteriors);
+  });
+}
+function previewMatchSpatial(state,domain,parameters){
+  const prepared=instantiateOfficialSelectedRosterSpatialActionV1(state,domain,parameters);
+  const {pieceId,spatialPlan}=prepared.action;
+  if(tokenFireWallScope&&state.board.tokens.some(row=>!row.isRemoved)
+    &&!clearOfBattlefieldTokens(state,state.pieces.find(row=>row.id===pieceId),spatialPlan.finalModelPositions)){
+    throw Error('TOKEN_MODEL_END_OVERLAP_PROHIBITED');
+  }
+  return prepared;
+}
 function firebatMatchIntent(state,domains) {
   const firebat=state.pieces.find(row=>onTable(row)&&row.sideKey===state.activeSideKey
     &&row.officialUnitRecordKey==='army_units:firebat'&&row.selectedUpgradeNames.includes('Need A Light?'));
@@ -809,7 +826,7 @@ function fullBudgetSiegeReserveIntent(state,domains,enemy){
   const domain=domains.find(row=>row.actionType==='deploy'&&row.pieceId===tank?.id);
   if(!domain)return null;
   const witness=wave4PvpEntryWitness(domain,(raw,parameters)=>
-    instantiateOfficialSelectedRosterSpatialActionV1(state,raw,parameters),enemy?liveModels(enemy)[0]:null,{required:false});
+    previewMatchSpatial(state,raw,parameters),enemy?liveModels(enemy)[0]:null,{required:false});
   return witness?{domain,parameters:witness.parameters}:null;
 }
 function tokenLeadingMatchIntent(state,domains,enemy){
@@ -832,13 +849,7 @@ function tokenLeadingMatchIntent(state,domains,enemy){
           prepareOfficialTokenLeadingUnitPlacementV1({state,pieceId:piece.id,tokenId,placementPlan,
             ...(contract.definitionId==='unit:adept/psionic-transfer-movement-phase@1'&&usesWave3FaqClarifications(state)
               ?{shadeEffectHash:effectHash}:{})});
-          const clear=placements.every((position,index)=>{
-            const left=createOfficialModelBaseFootprintV1({piece,model:models[index],position,dataBundle:state.officialModelBaseGeometryDataBundle});
-            return state.board.tokens.filter(row=>!row.isRemoved).every(row=>!evaluateOfficialPhysicalFootprintRelationV1({
-              left,right:createOfficialBattlefieldTokenPhysicalFootprintV1(row),
-            }).overlappingInteriors);
-          });
-          if(clear)return {domain:roundEnd,parameters:{choice:'place',placementPlan}};
+          if(clearOfBattlefieldTokens(state,piece,placements))return {domain:roundEnd,parameters:{choice:'place',placementPlan}};
         }catch(error){
           if(!/^(MODEL_BASE_GEOMETRY_|UNIT_LIFECYCLE_|SPECIAL_TERRAIN_)/u.test(error.message))throw error;
         }
@@ -852,7 +863,7 @@ function tokenLeadingMatchIntent(state,domains,enemy){
       &&row.sideKey===state.activeSideKey&&row.isInReserves);
     const entry=domains.find(row=>row.actionType==='deploy'&&row.pieceId===reserve?.id);
     if(!entry)return null;
-    const witness=wave4PvpEntryWitness(entry,(raw,parameters)=>instantiateOfficialSelectedRosterSpatialActionV1(state,raw,parameters),
+    const witness=wave4PvpEntryWitness(entry,(raw,parameters)=>previewMatchSpatial(state,raw,parameters),
       enemy?liveModels(enemy)[0]:null,{required:false});
     return witness?{domain:entry,parameters:witness.parameters}:null;
   }
@@ -926,10 +937,10 @@ function forwardMove(state,domain,actor,enemy,{proximity=false}={}){
             rotationDegrees:model.baseRotationDegrees||0}))};
         try{
           if(summonRuntime)summonRuntime.instantiate(state,summonDomain,parameters);
-          else instantiateOfficialSelectedRosterSpatialActionV1(state,raw,parameters);
+          else previewMatchSpatial(state,raw,parameters);
           return parameters;
         }
-        catch(error){if(!/^(SELECTED_SPATIAL_|MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_|FORCE_WALL_)/u.test(error.message))throw error;}
+        catch(error){if(!/^(SELECTED_SPATIAL_|MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_|FORCE_WALL_|TOKEN_MODEL_END_OVERLAP_PROHIBITED)/u.test(error.message))throw error;}
       }
     }
   }
@@ -1021,7 +1032,7 @@ async function advanceMatch(pages,prior){
       const reserve=s.pieces.find(row=>row.sideKey===side&&row.officialUnitRecordKey===recordKey&&row.isInReserves);
       const entry=domains.find(row=>row.actionType==='deploy'&&row.pieceId===reserve?.id);
       if(entry){
-        const witness=wave4PvpEntryWitness(entry,(raw,intent)=>instantiateOfficialSelectedRosterSpatialActionV1(s,raw,intent),
+        const witness=wave4PvpEntryWitness(entry,(raw,intent)=>previewMatchSpatial(s,raw,intent),
           side==='player2'&&testZealot?liveModels(testZealot)[0]:null,{required:false});
         if(witness){
           domain=entry;
@@ -1114,7 +1125,10 @@ async function advanceMatch(pages,prior){
       seats[side]=await reenter(pages[side],seats[side],id);
       await applyPylonEntry(pages[side],id,domain,special.pylonEntry);
       sessionLeases.delete(side);
-    }else await applyProposal(pages[side],seats[side],id,proposal,head.stateRevision,sessionLeases);
+    }else {
+      try{await applyProposal(pages[side],seats[side],id,proposal,head.stateRevision,sessionLeases);}
+      catch(error){throw Error(`WAVE4_WEB_MATCH_PROPOSAL_FAILED:${prior.scale}:${head.stateRevision}:${type}`,{cause:error});}
+    }
     console.log(JSON.stringify({scale:prior.scale,revision:head.stateRevision+1,round:s.round,phase:s.phase,side,actionType:type}));
   }
   throw Error('WAVE4_WEB_MATCH_NOT_COMPLETED:'+prior.scale);

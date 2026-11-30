@@ -1,0 +1,19 @@
+{
+  "schema": "starcraft_tmg_wave4_pvp_token_overlap_continuation_v1",
+  "status": "verified_signed_continuation",
+  "directoryRef": "build/wave4-web/token-wall-v28-skirmish-CcfCME",
+  "roomId": "product-wave4-pvp-1280036c-f62f-425f-a736-2126e5e4336d",
+  "abilityScope": "scoped_native_abilities_v28",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "fromRevision": 85,
+  "toRevision": 86,
+  "priorStateHash": "183a399f8762e18573538e08220d527797d819da4ccfe51a8392c513034c3a41",
+  "stateHash": "b8a447a436dcf6dbbec76aaf1ee37be4f79774b827a39981ecc8519f8f532585",
+  "sideKey": "player1",
+  "actionType": "run",
+  "finalModelCount": 4,
+  "spatialPlanHash": "9a291493478505640bbfb1482a2dd833845c8e6f7cdfaa3cb978ab2601dc2912",
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

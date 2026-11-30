@@ -449,7 +449,7 @@ export function wave4PvpEntryWitness(domain,check,toward=null,{required=true}={}
   for(const row of candidates){
     try{check(raw,row.parameters);return row;}
     catch(error){
-      if(!/^(SELECTED_SPATIAL_|MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_|FORCE_WALL_)/u.test(error.message))throw error;
+      if(!/^(SELECTED_SPATIAL_|MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_|FORCE_WALL_|TOKEN_MODEL_END_OVERLAP_PROHIBITED)/u.test(error.message))throw error;
       rejected.add(error.message.split(':')[0]);
     }
   }
