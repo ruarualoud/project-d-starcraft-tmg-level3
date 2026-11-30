@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import {assertStandardRoleplayPromptEnvelopeV1} from './standard-roleplay-wire-v1.mjs';
 import { assertProviderDnsRecoveryV1 } from './provider-network-resilience-v1.mjs';
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -59,7 +60,7 @@ const SUCCESS_RECEIPT_FIELDS = new Set([
   "dnsAddressSetHash", "dnsRecovery",
   "tlsServerName", "tlsCertificateVerificationDisabled", "redirectFollowed",
   "proxyUsed", "physicalAttempts", "automaticRetries", "startedAt",
-  "finishedAt", "trainingTruth", "receiptHash",
+  "finishedAt", "trainingTruth", "receiptHash", "promptEnvelope",
 ]);
 const USAGE_FIELDS = new Set([
   "inputUnits", "outputUnits", "totalUnits", "inputCacheHitUnits",
@@ -360,6 +361,7 @@ export function createStarcraftTmgProviderEgressWorkerPortV1(options = {}) {
       exactFields(message.value.usageReceipt.providerProfileRef, REF_FIELDS,
         "Provider Worker profile ref");
       const { receiptHash, ...receiptBody } = message.value.usageReceipt;
+      assertStandardRoleplayPromptEnvelopeV1(message.value.usageReceipt.promptEnvelope);
       assertProviderDnsRecoveryV1(message.value.usageReceipt.dnsRecovery);
       const usage = message.value.usageReceipt.usage;
       const reportedModel = message.value.usageReceipt.reportedModel;

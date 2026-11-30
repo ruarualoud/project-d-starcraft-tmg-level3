@@ -5,6 +5,7 @@ import { createSqliteOfficialReleaseStoreV1 } from '../source-data/sqlite-offici
 import { createOfficialReleaseManifestV2, createOfficialReleaseResolverV2, bindOfficialReleaseRulesRuntimeV2, verifyOfficialReleaseManifestV2 }
   from '../source-data/official-release-context-v2.mjs';
 import { createOfficialReleaseMatchRuntimeV2 } from './official-current-product-match-runtime-v1.mjs';
+import { withBattleCorrectionRuntimeV1 } from './battle-correction-runtime-v1.mjs';
 import {createOfficialRoomRosterDisclosureDataBundleV1} from '../source-data/official-roster-disclosure-data-bundle-v1.mjs';
 import { buildOfficialRoomArmyAuditV1, prepareOfficialStandardReleaseOpeningV2, OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY } from './official-standard-room-factory-v1.mjs';
 import { prepareOfficialSkirmish500ReleaseOpeningV2 } from './official-skirmish-500-room-factory-v1.mjs';
@@ -78,13 +79,17 @@ export async function loadWave3MatchBoardFactoryV1({root, setup}) {
   if (source.manifestHash !== setup.sourceHash) throw Error('PRODUCT_ROOM_RELEASE_SOURCE_CHANGED');
   const context = await resolveRelease(source, load, 'area_ability_inputs');
   const sourceRevision = await load(source.source.sourceRevisionRef);
-  function prepare({roomId, recipes, mapConfiguration}) {
+  function prepare({roomId, recipes, mapConfiguration, matchMode}) {
     const standard = setup.scale === 'Standard';
     const buildOpening = standard ? prepareOfficialStandardReleaseOpeningV2 : prepareOfficialSkirmish500ReleaseOpeningV2;
-    return buildOpening({releaseContext: context, releaseMatchVersion: setup.version, dataset: context.dataset,
+    const opening = buildOpening({releaseContext: context, releaseMatchVersion: setup.version, dataset: context.dataset,
       snapshot: context.snapshot, roomId, recipes, mapConfiguration,
       missionRecordKey: setup.missionRecordKey, deploymentRecordKey: setup.deploymentRecordKey,
       ...(standard ? {armySpendPolicy: OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY} : {})});
+    // Persist the enabled rule path with newly prepared state. Existing sealed
+    // states keep their original domains and replay semantics.
+    return { ...opening, state: { ...opening.state, officialCombatBatchPolicyVersion: 1, officialBattleSettlementDetailsVersion: 1,
+      ...(matchMode === "human_vs_human" ? { officialBattleCorrectionVersion: 1 } : {}) } };
   }
   let rosterBundle;
   function auditArmy(side,recipe) {
@@ -95,7 +100,8 @@ export async function loadWave3MatchBoardFactoryV1({root, setup}) {
       ...(setup.scale==='Standard'?{armySpendPolicy:OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY}:{})});
   }
   function bind(state) {
-    const runtime = createOfficialReleaseMatchRuntimeV2({context, state, candidateVersion: setup.version});
+    const nativeRuntime = createOfficialReleaseMatchRuntimeV2({context, state, candidateVersion: setup.version});
+    const runtime = state.officialBattleCorrectionVersion === 1 ? withBattleCorrectionRuntimeV1(nativeRuntime) : nativeRuntime;
     const descriptor = runtime.descriptor;
     const ref = 'room-runtime/' + descriptor.runtimeHash;
     const manifest = createOfficialReleaseManifestV2({releaseId: source.releaseId, dataset: context.dataset,
@@ -123,7 +129,7 @@ export async function openWave3HumanMatch({root, record, roomStore, refereeCrypt
   const {manifest} = context;
   const engine = createStarcraftTmgAuthoritativeEngine({rulesRuntime, refereeCrypto});
   const roomRuntime = createStarcraftTmgRoomRuntime({authorityEngine: engine, roomStore, checkpointInterval: 8,
-    characterReleaseChannel: 'development_internal'});
+    characterReleaseChannel: 'development_internal', unitCardRecords: context.dataset.recordsByKey});
   const serverSeatPlan = [{label: 'human', seatKey: 'player1', principalType: 'human', roleMode: 'player'}];
   if(record.lineupId) serverSeatPlan.push({label:'guest',seatKey:'player2',principalType:'human',roleMode:'player'});
   const {unitsVersion, cardsVersion, rulesVersion} = context.dataset.dataVersions;

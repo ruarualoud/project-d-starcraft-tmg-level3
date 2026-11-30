@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises';
+import path from 'node:path';
+import {randomBytes,randomUUID} from 'node:crypto';
+import {createProductCompanionProviderSettingsV1,createProductCompanionChoiceStoreV1} from '../packages/secure-provider-runtime/product-companion-provider-settings-v1.mjs';
+import {createProductRoomCredentialStoreV1} from '../packages/secure-provider-runtime/product-room-credential-store-v1.mjs';
+import {createStarcraftTmgPrivatePayloadCodec} from '../packages/room-store/room-store-v1.mjs';
+import {createWave3OpenAICompanionProfileV1} from '../content/provider/wave3-openai-companion-profile-v1.mjs';
+import {STARCRAFT_TMG_TICKET_23_LIVE_ADJUTANT_FLASH_PROVIDER_PROFILE_V1 as ds} from '../content/provider/ticket-23-live-provider-profiles-v1.mjs';
+
+const directory=path.resolve('build/playtest-web/companion-provider-selection',randomUUID());
+await mkdir(directory,{recursive:true});
+const codec=createStarcraftTmgPrivatePayloadCodec({key:randomBytes(32).toString('base64'),keyId:'synthetic-provider-selection'});
+const profiles=[{type:'openai',label:'OpenAI',profile:createWave3OpenAICompanionProfileV1()},{type:'deepseek',label:'DeepSeek',profile:ds}];
+const providers=profiles.map(p=>({...p,credentialStore:createProductRoomCredentialStoreV1({directory:path.join(directory,p.type),codec,roomId:'offline-provider-room',providerId:p.profile.provider})}));
+const choices=createProductCompanionChoiceStoreV1(path.join(directory,'choices'));
+const make=()=>createProductCompanionProviderSettingsV1({providers,defaultProviderType:'openai',choiceStore:choices});
+let settings=make();await settings.restore();
+const keys={p1o:'sk-synthetic-player-one-openai-1234',p2o:'sk-synthetic-player-two-openai-1234',p1d:'synthetic-player-one-deepseek-value',p2d:'synthetic-player-two-deepseek-value'};
+let factoryCalls=0;
+async function probe(seat,expectedType,expectedKey){
+  return settings.use(seat,'companion',async(ingress,choice)=>{
+    factoryCalls++;const material=await ingress();
+    try{assert.equal(choice.type,expectedType);assert(material.credentialBytes.equals(Buffer.from(expectedKey)));}
+    finally{material.credentialBytes.fill(0);}
+    return {type:choice.type,async close(){}};
+  },provider=>{assert.equal(provider.type,expectedType);return provider.type;});
+}
+assert.throws(()=>settings.use('player1','postgame-learning',()=>{throw Error('MUST_NOT_REACH_OTHER_PROVIDER');},()=>{}),/CREDENTIAL_PURPOSE_REQUIRED/);
+await settings.replace('player1',keys.p1o,{remember:true});
+await settings.replace('player2',keys.p2o,{remember:true});
+await probe('player1','openai',keys.p1o);await probe('player2','openai',keys.p2o);
+await settings.select('player2','deepseek');
+assert.equal(settings.status('player1').providerType,'openai');
+assert.equal(settings.status('player2').configured,false);
+const before=factoryCalls;
+await assert.rejects(probe('player2','deepseek',keys.p2d),/PRODUCT_USER_KEY_REQUIRED/);
+assert.equal(factoryCalls,before,'Missing DeepSeek key must not invoke a factory or reuse OpenAI');
+await settings.replace('player2',keys.p2d,{remember:true,providerType:'deepseek'});
+await probe('player2','deepseek',keys.p2d);
+await settings.replace('player1',keys.p1d,{remember:true,providerType:'deepseek'});
+await probe('player1','deepseek',keys.p1d);
+await settings.select('player1','openai');
+await probe('player1','openai',keys.p1o);
+assert.equal(settings.status('player1').availableProviders.filter(p=>p.persisted).length,2);
+await assert.rejects(settings.select('player1','https://unapproved.invalid'),/NOT_APPROVED/);
+await assert.rejects(settings.replace('player1','not-an-openai-key',{remember:true}),/OPENAI_API_KEY_REQUIRED/);
+assert.equal(settings.status('player1').providerType,'openai');
+await settings.close();settings=make();await settings.restore();
+assert.equal(settings.status('player1').providerType,'openai');assert.equal(settings.status('player2').providerType,'deepseek');
+await probe('player1','openai',keys.p1o);await probe('player2','deepseek',keys.p2d);
+const sealed=await readFile(path.join(directory,'openai','player1.sealed.json'),'utf8');
+assert(!Object.values(keys).some(key=>sealed.includes(key)));
+await mkdir(path.join(directory,'wrong-provider'));
+await copyFile(path.join(directory,'deepseek','player2.sealed.json'),path.join(directory,'wrong-provider','player2.sealed.json'));
+const wrong=createProductRoomCredentialStoreV1({directory:path.join(directory,'wrong-provider'),codec,roomId:'offline-provider-room',providerId:profiles[0].profile.provider});
+await assert.rejects(wrong.read('player2'),/SAVED_CREDENTIAL_UNREADABLE/);
+await settings.close();
+await writeFile(path.join(directory,'choices','player2.json'),JSON.stringify({providerType:'unapproved'}));
+settings=make();await settings.restore();
+assert.equal(settings.status('player2').configured,false);
+assert.equal(settings.status('player2').savedProviderError,'PRODUCT_PROVIDER_SELECTION_UNREADABLE');
+assert.throws(()=>settings.use('player2','companion',()=>{throw Error('MUST_NOT_REACH_FACTORY');},()=>{}),/SELECTION_UNREADABLE/);
+await settings.select('player2','deepseek');await probe('player2','deepseek',keys.p2d);
+await settings.replace('player2',null);
+assert.equal(settings.status('player2').configured,false);
+await settings.select('player2','openai');await probe('player2','openai',keys.p2o);
+await settings.close();
+const report={passed:true,realProviderCalls:0,checks:['companion keys cannot be reused by opponent or learning paths','two seats use their own keys','provider selection is seat-local','missing provider key cannot fall back','both provider keys survive switching and restart','revoke only selected provider key','provider-bound encryption rejects copied ciphertext','invalid selection fails closed','unapproved providers and invalid OpenAI keys rejected'],factoryCalls};
+await writeFile(path.join(directory,'report.public.json'),JSON.stringify(report,null,2)+'\n');
+console.log(JSON.stringify({...report,evidence:path.relative(process.cwd(),directory)}));

@@ -121,14 +121,14 @@ export function openWave3EngineeringStoreV1({ directory, filename, readOnly = fa
   }
 }
 
-export function openWave3EngineeringRoomV1({ directory, filename, rulesRuntime, readOnly = false }) {
+export function openWave3EngineeringRoomV1({ directory, filename, rulesRuntime, unitCardRecords, readOnly = false }) {
   const privateKey = createPrivateKey({ key: Buffer.from('302e020100300506032b657004220420' + '5a'.repeat(32), 'hex'),
     format: 'der', type: 'pkcs8' });
   const engine = createStarcraftTmgAuthoritativeEngine({ rulesRuntime, cryptoOptions: {
     privateKey, hmacSecret: Buffer.alloc(32, 0x44), keyId: 't28-engineering-only', trustLevel: 'development_fixture',
   } });
   const store = openWave3EngineeringStoreV1({ directory, filename, readOnly });
-  const room = createStarcraftTmgRoomRuntime({ authorityEngine: engine, roomStore: store });
+  const room = createStarcraftTmgRoomRuntime({ authorityEngine: engine, roomStore: store, unitCardRecords });
   const memoryCredentials = filename === ':memory:' ? new Map() : null;
   async function prepare({ roomId, credential, choice, select, parameters, kind = 'parameterized' }, aggregate) {
     const input = { roomId, seatToken: credential.seatToken };

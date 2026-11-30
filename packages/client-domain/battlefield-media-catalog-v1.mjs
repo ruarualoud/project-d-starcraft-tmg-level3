@@ -1,4 +1,4 @@
-import { wave3UnitMedia, wave3VoiceEvents } from "./wave3-battlefield-media-v1.mjs";
+import { wave3PortraitSubjects, wave3UnitMedia, wave3VoiceEvents } from "./wave3-battlefield-media-v1.mjs";
 
 const PUBLIC_ROOT = "/assets/client/battlefield/unit-comms/public-fallback";
 const INTERNAL_PORTRAIT_ROOT =
@@ -98,10 +98,15 @@ export function resolveStarcraftTmgBattlefieldUnitMediaV1(unitId, options = {}) 
   const originalMedia = developmentInternal || userAuthorizedPublic;
   if (!originalMedia && !UNIT_KEYS.includes(unitKey)) return null;
   const binding = wave3UnitMedia[unitKey];
+  const subject = originalMedia ? wave3PortraitSubjects[unitKey] : null;
+  const artwork = `/assets/client/battlefield/wave3/units/${unitKey}`;
+  const usesUnitArtwork = Boolean(subject && !subject.useCharacterClip);
   const clip = INTERNAL_PREFIXES[binding.channel]
     ? `${INTERNAL_PORTRAIT_ROOT}/${binding.channel}-animated.webp`
     : `/assets/client/battlefield/wave3/comms/${binding.channel}.webp`;
-  const artwork = `/assets/client/battlefield/wave3/units/${unitKey}`;
+  const portraitArt = subject?.sc2
+    ? `/assets/client/battlefield/wave3/comms/${unitKey}-sc2.${subject.sc2}`
+    : artwork + ".webp";
   const sounds = wave3VoiceEvents[binding.voice];
   const voice = sounds ? Object.fromEntries(
     ["selected", "confirm", "damaged", "destroyed"].map(intent => [
@@ -111,15 +116,21 @@ export function resolveStarcraftTmgBattlefieldUnitMediaV1(unitId, options = {}) 
   return Object.freeze({
     schemaVersion: "starcraft_tmg_battlefield_unit_media_v1",
     unitKey,
-    neutralPortraitPath: originalMedia ? clip : `${PUBLIC_ROOT}/${unitKey}-neutral.webp`,
-    activePortraitPath: originalMedia ? clip : `${PUBLIC_ROOT}/${unitKey}-active.webp`,
+    neutralPortraitPath: originalMedia ? (usesUnitArtwork ? artwork + ".webp" : clip) : `${PUBLIC_ROOT}/${unitKey}-neutral.webp`,
+    activePortraitPath: originalMedia ? (usesUnitArtwork ? portraitArt : clip) : `${PUBLIC_ROOT}/${unitKey}-active.webp`,
     identityPortraitPath: originalMedia ? artwork + ".webp" : null,
     unitCardPath: originalMedia ? artwork + "-card.webp" : null,
-    communicationChannel: originalMedia ? binding.channel : null,
-    voiceChannel: originalMedia ? binding.voice : null,
-    sharedCommunication: originalMedia && binding.channel !== unitKey,
-    portraitAnimated: originalMedia,
-    voice: originalMedia ? voice : null,
+    communicationChannel: originalMedia ? (usesUnitArtwork ? unitKey : binding.channel) : null,
+    voiceChannel: originalMedia && !subject?.silent ? binding.voice : null,
+    sharedCommunication: originalMedia && !usesUnitArtwork && binding.channel !== unitKey,
+    portraitAnimated: originalMedia && !usesUnitArtwork,
+    portraitPresentation: subject ? Object.freeze({
+      kind: subject.kind,
+      accent: subject.accent,
+      source: !usesUnitArtwork ? "game_clip" : subject.sc2 ? "sc2_art" : "unit_card_art",
+      position: subject.position ?? "center",
+    }) : null,
+    voice: originalMedia && !subject?.silent ? voice : null,
     releaseChannel: developmentInternal
       ? "development_internal" : userAuthorizedPublic ? "public_user_authorized" : "public",
     rightsGatePassedForPublicDistribution: !developmentInternal,

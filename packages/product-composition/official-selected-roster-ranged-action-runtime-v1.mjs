@@ -1219,10 +1219,21 @@ function createCasualtyStrategyBatchFromOwnedState(snapshot) {
     },
   });
 }
+function availableBatchModelIds(state, piece, profile, pending) {
+  const models = contributingModelIdsFor(state, piece, profile);
+  if (!pending) return models;
+  if (pending.usedProfileKeys.includes(profile.profileKey)) return [];
+  if (effectById(profile, "attack-effect:sidearm-v1")) return models;
+  return models.filter(modelId => !pending.ordinaryModelIdsUsed.includes(modelId));
+}
+
 function profilesAllowedByPending(state, piece, profiles) {
   const pending = pendingSequence(state);
   if (!pending) return profiles;
   if (pending.pieceId !== piece.id) return [];
+  if (state.officialCombatBatchPolicyVersion === 1) {
+    return profiles.filter(profile => availableBatchModelIds(state, piece, profile, pending).length > 0);
+  }
   const ordinaryUsed = new Set(pending.ordinaryModelIdsUsed);
   return profiles.filter((profile) => {
     if (pending.usedProfileKeys.includes(profile.profileKey)) return false;
@@ -1230,6 +1241,13 @@ function profilesAllowedByPending(state, piece, profiles) {
     return contributingModelIdsFor(state, piece, profile).some((id) => (
       !ordinaryUsed.has(id)));
   });
+}
+function optionalRangedBatchModels(state, piece, profile) {
+  if (effectById(profile, "attack-effect:sidearm-v1")) return new Set(contributingModelIdsFor(state, piece, profile));
+  const pending = pendingSequence(state);
+  return new Set(activeProfilesFor(state, piece).profiles
+    .filter(other => other.profileKey !== profile.profileKey && !effectById(other, "attack-effect:sidearm-v1"))
+    .flatMap(other => availableBatchModelIds(state, piece, other, pending)));
 }
 function graphHasUnitPair(graph, leftUnitId, rightUnitId) {
   return graph.modelEdges.some((edge) => (
@@ -1472,7 +1490,7 @@ function maximumRangeFor(profile, characteristicModifiers, rangedModifiers) {
     longRangeSuppressed: characteristicModifiers.longRangeAllowed === false };
 }
 function candidateGeometry(state, piece, target, profile, characteristicModifiers,
-  rangedModifiers, physicalGeometry = null, actingOrigin = null, bombard = null) {
+  rangedModifiers, physicalGeometry = null, actingOrigin = null, bombard = null, attackerModelIds = null) {
   const pairs = [];
   const measuringPiece = actingOrigin?.piece || piece;
   const firingModelId = actingOrigin ? activeModels(piece)[0]?.id : null;
@@ -1484,7 +1502,10 @@ function candidateGeometry(state, piece, target, profile, characteristicModifier
   const hiddenTarget = !bombard && hasOfficialHiddenRangedAndEvadePolicyV1(state) && statusNamed(target, 'hidden')
     && !projectOfficialCharacteristicStatusFamilyModifiersV1(state.officialCharacteristicStatusFamilySourceBundle,
       state, { pieceId: target.id, context: { attackerPieceId: piece.id, targetPieceId: target.id, attackKind: 'ranged' } }).hiddenSuppressedByDetection;
-  const contributingModelIds = new Set(contributingModelIdsFor(state, piece, profile));
+  const available = state.officialCombatBatchPolicyVersion === 1 && !actingOrigin
+    ? availableBatchModelIds(state, piece, profile, pendingSequence(state))
+    : contributingModelIdsFor(state, piece, profile);
+  const contributingModelIds = new Set(attackerModelIds || available);
   const measuringModels = actingOrigin ? [actingOrigin.model]
     : activeModels(piece).filter(entry => contributingModelIds.has(entry.id));
   const modelPairs = measuringModels.flatMap((attackerModel) => activeModels(target).map((targetModel) => (
@@ -2003,9 +2024,10 @@ function planAttackResolution(state, piece, target, profile, geometry, targetPro
 function previewContextKey(sideKey, pieceId, targetId, profileKey, choices = {}, attackMode) {
   return JSON.stringify([sideKey, pieceId, targetId,
     profileKey, choices.pointDefenseSourcePieceIds || [],
-    choices.pointDefenseRemovedDieIds || [], ...(attackMode ? [attackMode] : [])]);
+    choices.pointDefenseRemovedDieIds || [], ...(attackMode ? [attackMode] : []),
+    ...(choices.attackerModelIds ? [choices.attackerModelIds] : [])]);
 }
-function geometryForProfile(state, piece, target, profile, physicalGeometry, attackMode) {
+function geometryForProfile(state, piece, target, profile, physicalGeometry, attackMode, attackerModelIds) {
   const characteristicModifiers = state.officialCharacteristicStatusFamilySourceBundle
     ? projectOfficialCharacteristicStatusFamilyModifiersV1(
       state.officialCharacteristicStatusFamilySourceBundle, state,
@@ -2020,7 +2042,7 @@ function geometryForProfile(state, piece, target, profile, physicalGeometry, att
     ) : {};
   const bombard = attackMode === 'bombard' ? resolveOfficialBombardTargetingContextV1(state, piece, target, profile) : null;
   return candidateGeometry(state, piece, target, profile,
-    characteristicModifiers, rangedModifiers, physicalGeometry, null, bombard);
+    characteristicModifiers, rangedModifiers, physicalGeometry, null, bombard, attackerModelIds);
 }
 
 export function inspectOfficialSelectedRosterRangedTargetGeometryV1({ state, pieceId, targetUnitId, profileKey, spotterModelId, attackMode }) {
@@ -2076,7 +2098,8 @@ function contextFor(state, sideKey, piece, target, profileKey, shared = {}) {
   }
   const targetProfile = resolveOfficialEffectiveCombatProfileV1(state, target);
   observe("ranged_preview_geometry_started");
-  const geometry = geometryForProfile(state, piece, target, profile, shared.physicalGeometry, shared.attackMode);
+  const geometry = geometryForProfile(state, piece, target, profile, shared.physicalGeometry,
+    shared.attackMode, shared.pointDefenseChoices?.attackerModelIds);
   observe("ranged_preview_geometry_completed");
   observe("ranged_preview_plan_started");
   const attack = planAttackResolution(
@@ -2094,6 +2117,8 @@ function contextFor(state, sideKey, piece, target, profileKey, shared = {}) {
   return context;
 }
 function domainFor(state, sideKey, piece, profile, targets, attackMode) {
+  const hasModelChoice = state.officialCombatBatchPolicyVersion === 1 && !attackMode && !readOfficialOverwatchAttackGrantV1(state);
+  const optionalModels = hasModelChoice ? optionalRangedBatchModels(state, piece, profile) : null;
   const pointDefenseSourceIds = [...new Set(targets.flatMap((entry) => (
     entry.context.profileForBatch.attackPoolRemoval
       .pointDefenseAvailableSourcePieceIds || [])))].sort();
@@ -2113,6 +2138,11 @@ function domainFor(state, sideKey, piece, profile, targets, attackMode) {
     parameterSchema: { type: "object", required: ["targetUnitId", ...(attackMode ? ['attackMode'] : [])],
       ...(attackMode ? { attackMode: { const: attackMode } } : {}),
       targetUnitId: { enum: targets.map((entry) => entry.target.id).sort() },
+      ...(hasModelChoice ? {
+        attackerModelIds: { type: "array", minItems: 1, uniqueItems: true, items: { enum: [...new Set(
+          targets.flatMap(entry => entry.context.geometry.eligibleAttackerModelIds),
+        )].sort() } },
+      } : {}),
       pointDefenseSourcePieceIds: { type: "array", uniqueItems: true,
         items: { enum: pointDefenseSourceIds }, default: [] },
       pointDefenseRemovedDieIds: { type: "array", uniqueItems: true,
@@ -2123,6 +2153,8 @@ function domainFor(state, sideKey, piece, profile, targets, attackMode) {
         attackPlanHash: entry.context.mechanicalPlan.planHash,
         chance: clone(entry.context.mechanicalPlan.chance),
         eligibleAttackerModelIds: entry.context.geometry.eligibleAttackerModelIds,
+        ...(optionalModels ? { requiredAttackerModelIds: entry.context.geometry.eligibleAttackerModelIds
+          .filter(modelId => !optionalModels.has(modelId)) } : {}),
         visibleTargetModelIds: entry.context.geometry.visibleTargetModelIds,
         targetEngaged: entry.context.engagement.targetEngaged,
         highGroundEvadeEligible: entry.context.highGroundEvadeEligible,
@@ -2389,7 +2421,8 @@ function instantiateRangedFromVerifiedState(
     || domain.executorVersion !== OFFICIAL_SELECTED_ROSTER_RANGED_ACTION_RUNTIME_VERSION
     || !object(parameters)
     || Object.keys(parameters).some((key) => !["targetUnitId",
-      "pointDefenseSourcePieceIds", "pointDefenseRemovedDieIds", "attackMode"].includes(key))) {
+      "pointDefenseSourcePieceIds", "pointDefenseRemovedDieIds", "attackMode",
+      ...(domain.parameterSchema?.attackerModelIds ? ["attackerModelIds"] : [])].includes(key))) {
     fail("SELECTED_RANGED_PARAMETER_DOMAIN_INVALID");
   }
   const enumeration = preparedEnumeration
@@ -2416,17 +2449,28 @@ function instantiateRangedFromVerifiedState(
     (parameters.pointDefenseRemovedDieIds || []).map(String))].sort();
   const targetPlan = domain.constraints.targetPlans.find((entry) => (
     entry.targetUnitId === targetUnitId));
+  const requestedModelIds = parameters.attackerModelIds;
+  if (requestedModelIds !== undefined && (!Array.isArray(requestedModelIds) || requestedModelIds.length === 0
+    || new Set(requestedModelIds).size !== requestedModelIds.length
+    || requestedModelIds.some(id => !targetPlan.eligibleAttackerModelIds.includes(id))
+    || targetPlan.requiredAttackerModelIds?.some(id => !requestedModelIds.includes(id)))) {
+    fail("SELECTED_RANGED_BATCH_MODELS_INVALID", targetUnitId);
+  }
+  const attackerModelIds = requestedModelIds === undefined ? undefined : [...requestedModelIds].sort();
   const pointDefenseChoice = targetPlan.pointDefenseChoice;
   if (pointDefenseSourcePieceIds.some((id) => (
     !pointDefenseChoice.availableSourcePieceIds.includes(id)))
     || pointDefenseRemovedDieIds.some((id) => (
       !pointDefenseChoice.removableDieIds.includes(id)))
+    || (attackerModelIds && pointDefenseRemovedDieIds.some(die =>
+      !attackerModelIds.some(id => die.startsWith(id + ":attack:"))))
     || pointDefenseRemovedDieIds.length
       > pointDefenseSourcePieceIds.length
         * pointDefenseChoice.maximumDiceRemovedPerSelectedSource) {
     fail("SELECTED_RANGED_POINT_DEFENSE_PARAMETER_INVALID");
   }
   const canonicalParameters = { targetUnitId,
+    ...(attackerModelIds ? { attackerModelIds } : {}),
     pointDefenseSourcePieceIds, pointDefenseRemovedDieIds, ...(domain.attackMode ? { attackMode: domain.attackMode } : {}) };
   const contextState = plainRangedDataTree(parameters)
     ? nativeContextStateForEnumeration(state, enumeration) : state;
@@ -3113,7 +3157,7 @@ function advanceRangedBatch(state, action, piece, profile, modelIds, completedBa
   const sequence = seal({
     schema: 'starcraft_tmg_official_current_product_ranged_sequence_v1',
     sideKey: action.sideKey, pieceId: piece.id, round: Number(state.round), phase: state.phase,
-    usedProfileKeys: [...new Set([...(priorSequence?.usedProfileKeys || []), profile.profileKey])].sort(),
+    usedProfileKeys: [...(priorSequence?.usedProfileKeys || []), profile.profileKey].sort(),
     ordinaryModelIdsUsed: sidearm ? priorOrdinaryModelIds
       : [...new Set([...priorOrdinaryModelIds, ...modelIds])].sort(),
     sidearmProfileKeysUsed: [...new Set([...(priorSequence?.sidearmProfileKeysUsed || []),

@@ -9,6 +9,7 @@ import { createTicket27RosterRoomProcessHostV1 } from './support/ticket27-roster
 import { createRosterPlanningSecureDeliberationFactoryV1 } from '../packages/roster-planning-workspace/roster-planning-secure-deliberation-factory-v1.mjs';
 import {createProductCompanionLiveProviderV1} from '../packages/secure-provider-runtime/companion-live-provider-v1.mjs';
 import {createWave3OpenAICompanionProfileV1,estimateWave3OpenAICompanionUsageV1} from '../content/provider/wave3-openai-companion-profile-v1.mjs';
+import {STARCRAFT_TMG_TICKET_23_LIVE_ADJUTANT_FLASH_PROVIDER_PROFILE_V1 as deepseekCompanionProfile} from '../content/provider/ticket-23-live-provider-profiles-v1.mjs';
 
 import { createSlice249LearningRoomRouterV1 } from './support/slice249-learning-room-router-v1.mjs';
 
@@ -62,18 +63,21 @@ async function main(){
   const learningFile=arg('learning-config-file',null);
   const learningDefinitions=learningFile?JSON.parse(await readFile(path.resolve(learningFile),'utf8')).definitions:[];
   const companionProvider=arg('companion-provider',null);
-  if(companionProvider&&companionProvider!=='openai')throw Error('PRODUCT_COMPANION_PROVIDER_NOT_APPROVED');
+  if(companionProvider&&!['openai','deepseek'].includes(companionProvider))throw Error('PRODUCT_COMPANION_PROVIDER_NOT_APPROVED');
   const companionProfile=companionProvider==='openai'
-    ? createWave3OpenAICompanionProfileV1(arg('companion-model','gpt-5.4-mini')):null;
+    ?createWave3OpenAICompanionProfileV1(arg('companion-model','gpt-5.4-mini'))
+    :companionProvider==='deepseek'?deepseekCompanionProfile:null;
+  const companionProviderChoices=[{type:'openai',label:'OpenAI',profile:createWave3OpenAICompanionProfileV1(arg('openai-model',companionProvider==='openai'?arg('companion-model','gpt-5.4-mini'):'gpt-5.4-mini'))},
+    {type:'deepseek',label:'DeepSeek',profile:deepseekCompanionProfile}];
   // An explicit cumulative ceiling grants a new trial without erasing the
   // previous dispatches or changing the frozen model/profile identity.
   const companionMaxDispatches=Number(arg('companion-max-dispatches','3'));
   if(!Number.isSafeInteger(companionMaxDispatches)||companionMaxDispatches<1||companionMaxDispatches>100)
     throw Error('PRODUCT_COMPANION_DISPATCH_LIMIT_INVALID');
   const handle=await createStarcraftProductServerV1({dataDirectory,learningDefinitions,
-    ...(companionProfile?{companionProfile,companionMaxDispatches,
-      companionProviderFactory:options=>createProductCompanionLiveProviderV1({...options,providerProfile:companionProfile,maxDispatches:companionMaxDispatches,
-        usagePricer:estimateWave3OpenAICompanionUsageV1})}:{}),
+    ...(companionProfile?{companionProfile,companionMaxDispatches,companionProviderChoices,defaultCompanionProviderType:companionProvider,
+      companionProviderFactory:options=>{const selectedProfile=options.providerProfile||companionProfile;return createProductCompanionLiveProviderV1({...options,providerProfile:selectedProfile,maxDispatches:companionMaxDispatches,
+        usagePricer:selectedProfile.provider==='openai-api-direct'?estimateWave3OpenAICompanionUsageV1:null});}}:{}),
     offlineWave3MatchVersion:wave3Candidate,
     webRoot:path.resolve(arg('web-root',path.join(ROOT,'apps/starcraft-tmg-expo/dist-product'))),
     fixtureRoot:arg('fixture-root',recovery?.fixtureRoot ?? ROOT),mapConfiguration,

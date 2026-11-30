@@ -1,4 +1,5 @@
 import {
+  bindStarcraftTmgClientDomainPortsV1,
   confirmStarcraftTmgTrustedRoleAgentPreviewV1,
   STARCRAFT_TMG_CLIENT_DOMAIN_INTERFACE,
 } from "./client-domain-v1.mjs";
@@ -766,6 +767,7 @@ export function createStarcraftTmgRoleAgentSessionClientV1(options = {}) {
   });
 
   const client = Object.freeze({ bootstrap, read, dispatch, subscribe });
+  bindStarcraftTmgClientDomainPortsV1(client, host);
   ROLE_AGENT_PRIVATE_SESSION_READERS.set(client, () => privateSession);
   return client;
 }

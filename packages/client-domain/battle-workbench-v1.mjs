@@ -196,6 +196,25 @@ function locationFor(piece, models) {
   return "undeployed";
 }
 
+function cardAbilityRows(piece, source) {
+  const card = source.unitCardRecords?.[piece.officialUnitRecordKey];
+  if (card?.recordType !== "unit") return [];
+  const installed = new Set(upgradeRows(piece).filter(row => row.selected).map(row => normalizedName(row.name)));
+  return rows(card.payload?.upgrades).filter(ability => {
+    const activation = text(ability.activation);
+    const name = normalizedName(ability.name);
+    const linkedName = normalizedName(ability.linkedTo);
+    if (!activation || !name || !text(ability.description)) return false;
+    const included = !linkedName && (number(ability.costS) ?? 0) === 0 && (number(ability.costL) ?? 0) === 0;
+    return included || installed.has(name) || installed.has(linkedName);
+  }).map(ability => ({
+    name: text(ability.name),
+    trigger: text(ability.activation).replace(/[<>]/g, "").replace(/\s+/g, " "),
+    phase: text(ability.phase),
+    description: text(ability.description),
+  }));
+}
+
 function unitRows(state, source = {}) {
   return rows(state.pieces).map((piece, index) => {
     const id = text(piece.id) || `piece-${index + 1}`;
@@ -262,6 +281,7 @@ function unitRows(state, source = {}) {
       selectedUpgrades: rows(piece.selectedUpgrades).map((entry) => clone(entry)),
       weapons,
       abilities: rows(piece.abilities).map((entry) => clone(entry)),
+      cardAbilities: cardAbilityRows(piece, source),
       models,
       profileSource: combatProfile
         ? "authority_state_official_profile_bundles" : "viewer_piece_inline",

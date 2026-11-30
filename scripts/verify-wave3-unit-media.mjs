@@ -31,18 +31,42 @@ const ids=Object.keys(proof.units);
 const keys=new Set(JSON.stringify(dataset).match(/army_units:[a-z0-9_]+/g));
 assert.deepEqual(new Set(ids.map(id=>'army_units:'+id)),keys);
 const artHashes=new Set();
+const exclusivePortraits=new Set();
 for(const [id,record] of Object.entries(proof.units)){
   const m=resolve('army_units:'+id,{releaseChannel:'development_internal'});
   assert.equal(m.unitKey,id);
   assert.equal(sha(await bytes(m.unitCardPath)),record.cardSha256);
   assert.equal(sha(await bytes(m.identityPortraitPath)),record.portraitSha256);
   artHashes.add(record.portraitSha256);
-  const clip=await bytes(m.activePortraitPath);
-  assert.equal(sha(clip),proof.animations[m.communicationChannel].sha256);
-  assert.equal(frames(clip),proof.animations[m.communicationChannel].frames);
-  assert(frames(clip)>1);
-  assert(m.voice?.selected.length>0);
-  for(const ref of Object.values(m.voice).flat()){
+  const portrait=await bytes(m.activePortraitPath);
+  const subject=m.portraitPresentation;
+  if (m.portraitAnimated) {
+    const source=proof.animations[m.communicationChannel];
+    assert.equal(sha(portrait),source.sha256);
+    assert.equal(frames(portrait),source.frames);
+    assert(frames(portrait)>1);
+  } else if (subject?.source==="sc2_art") {
+    const source=proof.sc2PortraitArt[id];
+    assert.equal(m.activePortraitPath,source.path);
+    assert.equal(sha(portrait),source.sha256);
+  } else {
+    assert.equal(subject?.source,"unit_card_art");
+    assert.equal(m.activePortraitPath,m.identityPortraitPath);
+  }
+  if (m.sharedCommunication) {
+    assert.equal(m.communicationChannel,"nova");
+    assert(["assault","stealth"].includes(subject?.kind));
+  } else {
+    assert.equal(m.communicationChannel,id);
+    assert(!exclusivePortraits.has(m.activePortraitPath),"borrowed portrait: "+id);
+    exclusivePortraits.add(m.activePortraitPath);
+  }
+  if (id==="zagara" || id==="bile_launcher") {
+    assert.equal(subject?.kind,id==="zagara"?"hero":"structure");
+    assert.equal(m.voice,null);
+  }
+  if (m.voice) assert(m.voice.selected.length>0);
+  for(const ref of Object.values(m.voice??{}).flat()){
     const audio=await bytes(ref);
     assert.equal(audio.toString('ascii',0,4),'OggS');
     if(ref.includes('/wave3/'))assert.equal(sha(audio),proof.audio[path.basename(ref)].sha256);
@@ -51,4 +75,4 @@ for(const [id,record] of Object.entries(proof.units)){
   assert.equal(resolve(id)?.identityPortraitPath??null,null);
 }
 assert.equal(artHashes.size,ids.length);
-console.log(JSON.stringify({units:ids.length,distinctUnitArt:artHashes.size,communications:Object.keys(proof.animations).length,checkedFiles:files.size}));
+console.log(JSON.stringify({units:ids.length,distinctUnitArt:artHashes.size,exclusivePortraits:exclusivePortraits.size+1,sc2Stills:Object.keys(proof.sc2PortraitArt).length,checkedFiles:files.size}));

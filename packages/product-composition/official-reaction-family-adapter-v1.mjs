@@ -1654,6 +1654,11 @@ function apply(bundle, stateInput, request = {}, copyOwnedPassState = null) {
     events.push({ type: "reaction_ability_resolved", sideKey: action.sideKey,
       definitionId: route.definitionId, sourceInstanceId: instance.sourceInstanceId,
       effectKind: route.effectKind, effectHash: effect.effectHash,
+      ...(state.officialBattleSettlementDetailsVersion === 1 ? {
+        abilityName: route.abilityName, triggerKind: window.triggerKind, effectDuration: effect.effectDuration ?? null,
+        rollEffect: Object.fromEntries(["tough", "dodge", "damageReduction", "evadeThreshold", "maximumWeaponDamage"]
+          .filter(key => typeof effect[key] === "number").map(key => [key, effect[key]])),
+      } : {}),
       triggerHash: window.triggerHash, trainingTruth: false });
   }
   closeOrAdvanceWindow(state, window, events);

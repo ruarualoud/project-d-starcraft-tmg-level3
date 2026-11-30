@@ -2103,8 +2103,19 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
       developmentSubset: false, trainingTruth: false };
   }
   function assertRangedContinuationOwner(state, entry) {
+    const sequence = state.pendingCurrentProductRangedSequence;
     if (!exclusiveRangedContinuation || entry.sourceRuntimeKind === 'ranged'
-      || !(state.pendingCurrentProductRangedCasualtyChoice || state.pendingCurrentProductRangedSequence)) return;
+      || !(state.pendingCurrentProductRangedCasualtyChoice || sequence)) return;
+    const source = entry.sourceAction;
+    // An eligible ranged domain can become a precision hit roll during
+    // instantiation. The precision executor revalidates the whole nested
+    // attack, including the target and its membership in this sequence.
+    if (!state.pendingCurrentProductRangedCasualtyChoice
+      && sequence?.round === state.round && sequence.phase === state.phase
+      && entry.sourceRuntimeKind === 'precision'
+      && source?.actionType === 'roll_ranged_attack_hit_pool' && source.delegateKind === 'ranged'
+      && entry.sideKey === sequence.sideKey && entry.pieceId === sequence.pieceId
+      && source.attackAction?.pieceId === sequence.pieceId) return;
     const menu = enumerate(state, {sideKey: entry.sideKey});
     const admitted = [...menu.candidates,...menu.parameterDomains].some(option => option.sourceRuntimeKind === entry.sourceRuntimeKind);
     if (!admitted) throw Error('RELEASE_RANGED_CONTINUATION_REQUIRED');

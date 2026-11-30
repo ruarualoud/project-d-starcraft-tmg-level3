@@ -129,6 +129,54 @@ const COMPANION_PRODUCT_CONVERSATION_ID = /^[A-Za-z0-9._:-]{1,160}$/u;
 // scrubbed from every error surface through the shared credential registry.
 const COMPANION_PRODUCT_INGRESS = new WeakMap();
 const HOSTED_PHYSICAL_INGRESS = new WeakMap();
+const CLIENT_LIFECYCLE_ATTACHMENT = new WeakMap();
+
+// A role wrapper inherits only the ports of the domain it actually wraps.
+export function bindStarcraftTmgClientDomainPortsV1(wrapper, domain) {
+  const companion = COMPANION_PRODUCT_INGRESS.get(domain);
+  if (companion) COMPANION_PRODUCT_INGRESS.set(wrapper, companion);
+  const seat = HOSTED_PHYSICAL_INGRESS.get(domain);
+  if (seat) HOSTED_PHYSICAL_INGRESS.set(wrapper, seat);
+}
+
+export function setStarcraftTmgClientLifecycleAttachedV1(domain, attached) {
+  CLIENT_LIFECYCLE_ATTACHMENT.get(domain)?.(attached);
+}
+
+// Browser persistence belongs to the product server's scoped HttpOnly cookie.
+// The provider sees only a tab locator and the normal scrubbed bootstrap result.
+export function createStarcraftTmgBrowserRoomResumeClientV1({ clientDomain, bootstrap, fetchImpl = globalThis.fetch }) {
+  const path = (roomId, tabId) => `/starcraft-tmg-level3/product/v1/rooms/${encodeURIComponent(roomId)}/web-seat/${encodeURIComponent(tabId)}`;
+  const request = (roomId, tabId, seatToken) => fetchImpl(path(roomId, tabId), {
+    method: "POST",
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: { "x-starcraft-web-seat": "1", ...(seatToken ? { authorization: `Bearer ${seatToken}` } : {}) },
+    signal: AbortSignal.timeout(15_000),
+  });
+  async function remember(roomId, tabId) {
+    const invoke = HOSTED_PHYSICAL_INGRESS.get(clientDomain);
+    return invoke?.(async (binding) => ({
+      ok: binding.roomId === roomId && (await request(roomId, tabId, binding.seatToken)).ok,
+    }));
+  }
+  async function resume(roomId, tabId, surface, locale, isCurrent) {
+    try {
+      const response = await request(roomId, tabId);
+      if (response.status >= 500 || response.status === 429) return { retry: true };
+      if (!response.ok) return { retry: false };
+      const { ok, seatToken } = await response.json();
+      if (ok !== true || !ACCESS_TOKEN_PATTERN.test(seatToken) || !isCurrent()) return { retry: false };
+      return {
+        retry: false,
+        result: await bootstrap({ route: { roomId }, principal: { seatToken }, surface, locale }),
+      };
+    } catch {
+      return { retry: true };
+    }
+  }
+  return Object.freeze({ remember, resume });
+}
 
 // Only this narrow facade may attach the current seat credential to a physical
 // operation. Components never receive or persist the credential.
@@ -154,8 +202,7 @@ export function createStarcraftTmgLearningProductClientV1({clientDomain,baseUrl=
     if(!['GET','POST'].includes(method)||parts.length>2||!/^[A-Za-z0-9%._~:-]*$/.test(parts[0])
       ||(parts.length===2&&!['step','run','pause','resume','rollback'].includes(parts[1])))
       return {ok:false,reason:'LEARNING_OPERATION_INVALID'};
-    let invoke=HOSTED_PHYSICAL_INGRESS.get(clientDomain);
-    if(!invoke&&COMPANION_PRODUCT_MOUNTED_DOMAINS.size===1){const [mounted]=COMPANION_PRODUCT_MOUNTED_DOMAINS;invoke=HOSTED_PHYSICAL_INGRESS.get(mounted);}
+    const invoke=HOSTED_PHYSICAL_INGRESS.get(clientDomain);
     if(!invoke)return {ok:false,reason:'CLIENT_DOMAIN_NOT_MOUNTED'};
     return invoke(async({roomId,seatToken})=>{
       const url=baseUrl+'/starcraft-tmg-level3/product/v1/learning'+(suffix?'/'+suffix:'')+'?roomId='+encodeURIComponent(roomId);
@@ -167,11 +214,8 @@ export function createStarcraftTmgLearningProductClientV1({clientDomain,baseUrl=
 }
 
 export function createStarcraftTmgProductRoomKeyClientV1({clientDomain,baseUrl='',fetchImpl=globalThis.fetch}) {
-  async function request(method,apiKey,remember=false) {
-    let invoke=HOSTED_PHYSICAL_INGRESS.get(clientDomain);
-    if(!invoke&&COMPANION_PRODUCT_MOUNTED_DOMAINS.size===1){
-      const [mounted]=COMPANION_PRODUCT_MOUNTED_DOMAINS;invoke=HOSTED_PHYSICAL_INGRESS.get(mounted);
-    }
+  async function request(method,apiKey,remember=false,providerType) {
+    const invoke=HOSTED_PHYSICAL_INGRESS.get(clientDomain);
     if(!invoke)return {ok:false,reason:'CLIENT_DOMAIN_NOT_MOUNTED'};
     return invoke(async({roomId,seatToken})=>{
       const result=await fetchImpl(`${baseUrl}/starcraft-tmg-level3/product/v1/rooms/${encodeURIComponent(roomId)}/provider-key`,{
@@ -180,19 +224,9 @@ export function createStarcraftTmgProductRoomKeyClientV1({clientDomain,baseUrl='
       return result.json();
     });
   }
-  return Object.freeze({read:()=>request('GET'),replace:(apiKey,{remember=false}={})=>request('POST',apiKey,remember),revoke:()=>request('DELETE')});
+  return Object.freeze({read:()=>request('GET'),selectProvider:providerType=>request('POST',undefined,false,providerType),
+    replace:(apiKey,{remember=false,providerType}={})=>request('POST',apiKey,remember,providerType),revoke:({providerType}={})=>request('DELETE',undefined,false,providerType)});
 }
-// The product mounts the Client Domain behind the role-Agent session client,
-// which wraps the base domain in a NEW frozen object (the exact four-operation
-// interface is preserved, so wrappers cannot be distinguished by shape). The
-// ingress above is identity-keyed on the base object, so a wrapper presented
-// by the app cannot resolve it directly. Every created domain is therefore
-// recorded here; when a presented object carries no direct ingress, the
-// dispatcher falls back to the ingress of the UNIQUE mounted domain and fails
-// closed on zero or ambiguous mounts. The privileged closure (binding +
-// credential handoff) never leaves the domain factory either way.
-const COMPANION_PRODUCT_MOUNTED_DOMAINS = new Set();
-
 export class StarcraftTmgCompanionProductTransportError extends Error {
   constructor(code, message, details = {}) {
     super(message);
@@ -213,11 +247,7 @@ export function dispatchStarcraftTmgTrustedCompanionProductV1(
   clientDomain,
   input = {},
 ) {
-  let ingress = COMPANION_PRODUCT_INGRESS.get(clientDomain);
-  if (!ingress && COMPANION_PRODUCT_MOUNTED_DOMAINS.size === 1) {
-    const [mounted] = COMPANION_PRODUCT_MOUNTED_DOMAINS;
-    ingress = COMPANION_PRODUCT_INGRESS.get(mounted);
-  }
+  const ingress = COMPANION_PRODUCT_INGRESS.get(clientDomain);
   if (!ingress) {
     throw new TypeError("Client Domain does not expose the trusted companion product ingress");
   }
@@ -653,6 +683,8 @@ const INTENT_KEYS = Object.freeze({
   revalidate_authority: ["type"],
   load_legal_space: ["type"],
   load_battle_workbench: ["type"],
+  read_model_los: ["type", "sourceModelId", "targetModelId"],
+  read_combat_timeline: ["type"],
   preview_finite: ["type", "actionKey"],
   preview_parameterized: ["type", "domainId", "parameters"],
   confirm_and_apply_preview: ["type", "previewId"],
@@ -1356,6 +1388,29 @@ function expectedPreviewEntry(legalSpace, proposal) {
   )) || null;
 }
 
+const STAGED_PREVIEW_ACTIONS = {
+  fight: new Set(["declare_melee_attack_before_target_reaction", "roll_melee_attack_hit_pool"]),
+  ranged_attack: new Set(["declare_ranged_attack_before_target_reaction", "roll_ranged_attack_hit_pool"]),
+};
+
+function matchesParameterizedPreviewAction(action, entry, sideKey) {
+  const matchesActor = candidate => candidate.sideKey === sideKey
+    && (entry.pieceId === undefined || candidate.pieceId === entry.pieceId);
+  let candidate = action;
+  for (let depth = 0; depth < 8; depth++) {
+    if (!object(candidate) || !matchesActor(candidate)) return false;
+    if (candidate.actionType === entry.actionType) return true;
+    if (!Object.hasOwn(STAGED_PREVIEW_ACTIONS, entry.actionType)
+      || !STAGED_PREVIEW_ACTIONS[entry.actionType].has(candidate.actionType)) return false;
+    // A target reaction or staged hit pool still binds the underlying attack.
+    const source = candidate.sourceAction ?? candidate.attackAction;
+    const sourceHash = candidate.sourceAction != null ? candidate.sourceActionHash : candidate.attackActionHash;
+    if (!object(source) || sourceHash !== contractHash(source)) return false;
+    candidate = source;
+  }
+  return false;
+}
+
 function validPreviewResponse(preview, proposal, legalSpace, projection, roomId) {
   const identity = projectionAuthorityIdentity(projection, roomId);
   const expectedEntry = expectedPreviewEntry(legalSpace, proposal);
@@ -1407,10 +1462,7 @@ function validPreviewResponse(preview, proposal, legalSpace, projection, roomId)
   return core.proposal.kind === "parameterized"
     && core.proposal.domainId === proposal.domainId
     && object(core.proposal.parameters)
-    && core.action.actionType === expectedEntry.actionType
-    && core.action.sideKey === identity.sideKey
-    && (expectedEntry.pieceId === undefined
-      || core.action.pieceId === expectedEntry.pieceId)
+    && matchesParameterizedPreviewAction(core.action, expectedEntry, identity.sideKey)
     && (expectedEntry.confirmationClass === undefined
       || core.confirmationPolicy.baseClass === expectedEntry.confirmationClass);
 }
@@ -1658,6 +1710,10 @@ function validateIntent(
   }
   assertExactKeys(input, INTENT_KEYS[input.type], "intent");
   const intent = { type: input.type };
+  if (input.type === "read_model_los") {
+    intent.sourceModelId = nonEmpty(input.sourceModelId, "intent.sourceModelId");
+    intent.targetModelId = nonEmpty(input.targetModelId, "intent.targetModelId");
+  }
   if (input.type === "preview_finite") intent.actionKey = nonEmpty(input.actionKey, "intent.actionKey");
   if (input.type === "preview_parameterized") {
     intent.domainId = nonEmpty(input.domainId, "intent.domainId");
@@ -3269,6 +3325,44 @@ export function createStarcraftTmgClientDomain(options = {}) {
     }
   }
 
+  async function readCombatTimeline() {
+    const blocked = ensureOperational();
+    if (blocked) return rejection(blocked);
+    const room = internal.roomProjection?.room;
+    try {
+      const result = await request("read_combat_timeline", { expectedStateRevision: room.stateRevision });
+      const timeline = result?.timeline;
+      const currentRoom = internal.roomProjection?.room;
+      if (!result?.ok || !Array.isArray(timeline?.entries)) return rejection(result?.reason || "COMBAT_TIMELINE_RESPONSE_INVALID");
+      if (room.roomId !== timeline.roomId || room.stateRevision !== timeline.stateRevision
+        || room.stateHash !== timeline.stateHash || currentRoom?.stateHash !== timeline.stateHash
+        || currentRoom?.roomId !== timeline.roomId) return rejection("REVISION_CONFLICT");
+      return deepFreeze({ ok: true, outcome: "combat_timeline_read", timeline: clone(timeline), view: read() });
+    } catch {
+      return rejection("COMBAT_TIMELINE_UNAVAILABLE");
+    }
+  }
+
+  async function readModelLineOfSight(intent) {
+    const blocked = ensureOperational();
+    if (blocked) return rejection(blocked);
+    const { sourceModelId, targetModelId } = intent;
+    const room = internal.roomProjection?.room;
+    try {
+      const result = await request("read_model_los", { sourceModelId, targetModelId,
+        expectedStateRevision: currentStateRevision() });
+      const line = result?.lineOfSight;
+      const currentRoom = internal.roomProjection?.room;
+      if (!result?.ok || !line) return rejection(result?.reason || "MODEL_LOS_RESPONSE_INVALID");
+      if (room?.roomId !== line.roomId || room?.stateRevision !== line.stateRevision || room?.stateHash !== line.stateHash
+        || currentRoom?.roomId !== line.roomId || currentRoom?.stateRevision !== line.stateRevision
+        || line.sourceModelId !== sourceModelId || line.targetModelId !== targetModelId) return rejection("REVISION_CONFLICT");
+      return deepFreeze({ ok: true, outcome: "model_los_read", lineOfSight: clone(line), view: read() });
+    } catch {
+      return rejection("MODEL_LOS_UNAVAILABLE");
+    }
+  }
+
   function proposalFromIntent(intent) {
     if (!internal.legalSpace) throw Object.assign(new Error("current LegalSpace must be loaded"), { code: "LEGAL_SPACE_REQUIRED" });
     if (Number(internal.legalSpace.stateRevision) !== currentStateRevision()) {
@@ -4047,6 +4141,8 @@ export function createStarcraftTmgClientDomain(options = {}) {
     if (intent.type === "revalidate_authority") return revalidateAuthority();
     if (intent.type === "load_legal_space") return loadLegalSpace();
     if (intent.type === "load_battle_workbench") return loadBattleWorkbench();
+    if (intent.type === "read_combat_timeline") return readCombatTimeline();
+    if (intent.type === "read_model_los") return readModelLineOfSight(intent);
     if (intent.type === "preview_finite" || intent.type === "preview_parameterized") return previewIntent(intent);
     if (intent.type === "confirm_and_apply_preview") return confirmAndApply(intent);
     if (intent.type === "claim_control") return obtainControlLease({
@@ -4072,6 +4168,7 @@ export function createStarcraftTmgClientDomain(options = {}) {
   }
 
   function dispatch(intent) {
+    if (["read_model_los", "read_combat_timeline"].includes(intent?.type)) return performDispatch(intent);
     if (intent?.type === "load_battle_workbench") {
       const run = auxiliaryReadQueue.then(
         () => performDispatch(intent),
@@ -4090,9 +4187,12 @@ export function createStarcraftTmgClientDomain(options = {}) {
     return () => listeners.delete(listener);
   }
 
+  let lifecycleAttached = options.startLifecycleDetached !== true;
   function bindLifecycle() {
-    if (lifecycleUnsubscribe) lifecycleUnsubscribe();
-    lifecycleUnsubscribe = lifecycle.subscribe((snapshot) => {
+    lifecycleUnsubscribe?.();
+    lifecycleUnsubscribe = null;
+    if (!lifecycleAttached) return;
+    const onLifecycleChange = (snapshot) => {
       const wasOperational = operationalLifecycle(internal.lifecycle);
       const isOperational = operationalLifecycle(snapshot);
       publish({
@@ -4107,7 +4207,12 @@ export function createStarcraftTmgClientDomain(options = {}) {
       if (!wasOperational && isOperational && binding) {
         void enqueue(() => refreshProjection("lifecycle_resumed"));
       }
-    });
+    };
+    lifecycleUnsubscribe = lifecycle.subscribe(onLifecycleChange);
+    const snapshot = lifecycle.read();
+    if (snapshot.online !== internal.lifecycle.online || snapshot.visibility !== internal.lifecycle.visibility) {
+      onLifecycleChange(snapshot);
+    }
   }
 
   async function exchangeBootstrapAccess(roomId, access) {
@@ -4340,7 +4445,11 @@ export function createStarcraftTmgClientDomain(options = {}) {
     enqueue(() => confirmTrustedRoleAgentPreview(input)));
   COMPANION_PRODUCT_INGRESS.set(clientDomain, (input) =>
     enqueue(() => performTrustedCompanionProductOperation(input)));
-  COMPANION_PRODUCT_MOUNTED_DOMAINS.add(clientDomain);
+  CLIENT_LIFECYCLE_ATTACHMENT.set(clientDomain, attached => {
+    if (lifecycleAttached === attached) return;
+    lifecycleAttached = attached;
+    if (binding || sourceLocalizationEnabled) bindLifecycle();
+  });
   HOSTED_PHYSICAL_INGRESS.set(clientDomain, execute => enqueue(async () => {
     if (!binding || !bindingCredential) return { ok: false, reason: 'SEAT_BINDING_REQUIRED' };
     try { return deepFreeze(clone(await execute({ roomId: binding.roomId, seatToken: bindingCredential }))); }

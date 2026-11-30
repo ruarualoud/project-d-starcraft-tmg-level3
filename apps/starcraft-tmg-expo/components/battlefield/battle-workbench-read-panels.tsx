@@ -55,6 +55,10 @@ export function BattleWorkbenchReadPanel({
   panel,
   snapshot,
   selectedPieceId,
+  selectedModelId,
+  liveUnit,
+  workbenchError,
+  onRetryWorkbench,
   zh,
   threatMode = "stationary_fire",
   selectedThreatWeaponId = null,
@@ -69,6 +73,10 @@ export function BattleWorkbenchReadPanel({
   panel: Panel;
   snapshot: Record<string, any> | null;
   selectedPieceId: string | null;
+  selectedModelId?: string | null;
+  liveUnit?: { name: string; remainingWounds: number | null };
+  workbenchError?: string;
+  onRetryWorkbench?: () => void;
   zh: boolean;
   threatMode?: WorkbenchThreatMode;
   selectedThreatWeaponId?: string | null;
@@ -83,7 +91,22 @@ export function BattleWorkbenchReadPanel({
   const [probabilityOpen, setProbabilityOpen] = React.useState(false);
   const [predictedOpen, setPredictedOpen] = React.useState(false);
   if (!snapshot) {
-    return <Text style={styles.empty}>{zh ? "正在读取当前修订的作战工作台…" : "Loading the current-revision battle workbench…"}</Text>;
+    return (
+      <View style={styles.card}>
+        {panel === "unit" && liveUnit && (
+          <>
+            <Text style={styles.title}>{liveUnit.name}</Text>
+            {liveUnit.remainingWounds !== null && <Text style={styles.fact}>{zh ? "所选模型剩余血量" : "Selected model wounds remaining"} {liveUnit.remainingWounds}</Text>}
+          </>
+        )}
+        <Text accessibilityLiveRegion="polite" style={styles.empty}>{workbenchError
+          ? (zh ? "暂时无法加载单位和战局资料。" : "Battle details could not load.")
+          : (zh ? "正在读取当前修订的作战工作台…" : "Loading the current-revision battle workbench…")}</Text>
+        {workbenchError && onRetryWorkbench && <Pressable style={styles.sheetButton} onPress={onRetryWorkbench}>
+          <Text style={styles.choiceText}>{zh ? "重试读取资料" : "Retry battle details"}</Text>
+        </Pressable>}
+      </View>
+    );
   }
   if (panel === "threat") {
     const threat = snapshot.threat;
@@ -277,7 +300,6 @@ export function BattleWorkbenchReadPanel({
         {!(palette.actions || []).length && !(palette.unsupported || []).length && (
           <Text style={styles.empty}>{zh ? "当前修订没有 Token/Marker 合法动作；规则生命周期类型仍完整列于上方。" : "No Token/Marker action is legal at this revision; the complete lifecycle verb set remains listed above."}</Text>
         )}
-        <WriteSheetCard snapshot={snapshot} zh={zh} onOpenActions={onOpenActions} />
       </ScrollView>
     );
   }
@@ -285,20 +307,37 @@ export function BattleWorkbenchReadPanel({
     const unit = snapshot.units?.find((entry: any) => (
       entry.id === selectedPieceId || entry.models?.some((model: any) => model.id === selectedPieceId)
     )) || null;
-    if (!unit) return <Text style={styles.empty}>{zh ? "在战场上选择一个单位查看资料。" : "Select a battlefield unit to inspect it."}</Text>;
+    if (!unit) return <Text style={styles.empty}>{zh ? "点战场上的棋子，或在部署面板选择编队后查看单位资料。"
+      : "Select a model on the board or open a reserve group's unit details."}</Text>;
+    const locationNames: Record<string, [string, string]> = {
+      battlefield: ["在场", "On the board"], reserve: ["预备队", "In reserve"],
+      undeployed: ["未部署", "Undeployed"], destroyed: ["已离场", "Destroyed"],
+    };
+    const focusedModel = unit.models?.find((model: any) => model.id === selectedModelId)
+      ?? (unit.models?.length === 1 ? unit.models[0] : null);
+    const statuses = [...new Set([...(unit.statuses ?? []), ...(focusedModel?.statuses ?? [])])].join("、");
+    const shownAbilities = unit.cardAbilities?.length ? unit.cardAbilities : unit.abilities ?? [];
     return (
       <ScrollView style={styles.scroll} nestedScrollEnabled>
-        <View style={styles.card}>
+        <View style={styles.card} testID="battlefield-unit-details">
           <View style={styles.titleRow}><Text style={styles.title}>{unit.name}</Text><StatusPill status={unit.inspectionCoverage} /></View>
-          <Text style={styles.meta}>{unit.faction || "unknown faction"} · {unit.location} · {unit.currentModels}/{unit.maxModels} models</Text>
+          <Text style={styles.meta}>{[unit.faction, unit.unitType, locationNames[unit.location]?.[zh ? 0 : 1],
+            zh ? `${unit.currentModels}/${unit.maxModels} 个模型` : `${unit.currentModels}/${unit.maxModels} models`].filter(Boolean).join(" · ")}</Text>
           <View style={styles.grid}>
-            <Text style={styles.fact}>HP/model {value(unit.hpPerModel)}</Text>
-            <Text style={styles.fact}>Shield/model {value(unit.shieldPerModel)}</Text>
-            <Text style={styles.fact}>Damage {value(unit.damage)}</Text>
-            <Text style={styles.fact}>Remaining {value(unit.remainingDurability)}</Text>
-            <Text style={styles.fact}>Supply {value(unit.currentSupply)}</Text>
-            <Text style={styles.fact}>Minerals {value(unit.mineralCost)}</Text>
+            <Text style={styles.fact}>{zh ? "每模型血量" : "HP/model"} {value(unit.hpPerModel)}</Text>
+            <Text style={styles.fact}>{zh ? "每模型护盾" : "Shield/model"} {value(unit.shieldPerModel)}</Text>
+            <Text style={styles.fact}>{zh ? "编队伤害标记" : "Unit damage"} {value(unit.damage)}</Text>
+            <Text style={styles.fact}>{zh ? "编队剩余耐久" : "Unit durability"} {value(unit.remainingDurability)}</Text>
+            <Text style={styles.fact}>{zh ? "护甲" : "Armour"} {value(unit.stats?.armor)}</Text>
+            <Text style={styles.fact}>{zh ? "规避" : "Evade"} {value(unit.stats?.evade)}</Text>
+            <Text style={styles.fact}>{zh ? "速度" : "Speed"} {value(unit.stats?.speed)}</Text>
+            <Text style={styles.fact}>{zh ? "补给" : "Supply"} {value(unit.currentSupply)}</Text>
+            {unit.base?.widthMm != null && <Text style={styles.fact}>{zh ? "底盘" : "Base"} {unit.base.widthMm === unit.base.depthMm && unit.base.shape === "round"
+              ? `⌀${unit.base.widthMm} mm` : `${unit.base.widthMm}×${value(unit.base.depthMm)} mm`}</Text>}
           </View>
+          {focusedModel && <Text style={styles.row}>{zh ? "所选模型" : "Selected model"} · {focusedModel.id}
+            {focusedModel.remainingWounds == null ? "" : ` · ${zh ? "剩余血量" : "Wounds remaining"} ${focusedModel.remainingWounds}`}</Text>}
+          <Text style={styles.row}>{zh ? "状态" : "Status"} · {statuses || (zh ? "无状态标记" : "No status markers")}</Text>
         </View>
         <View style={styles.card}>
           <Text style={styles.subtitle}>{zh ? "已装升级" : "Installed upgrades"}</Text>
@@ -308,9 +347,32 @@ export function BattleWorkbenchReadPanel({
           {!(unit.upgrades || []).some((entry: any) => entry.selected) && <Text style={styles.muted}>None projected</Text>}
         </View>
         <View style={styles.card}>
-          <Text style={styles.subtitle}>{zh ? "武器与能力" : "Weapons & abilities"}</Text>
-          {(unit.weapons || []).map((entry: any) => <Text key={entry.id} style={styles.row}>• {entry.name} · range {value(entry.range)} · hit {value(entry.hit)} · dmg {value(entry.dmg)}</Text>)}
-          {(unit.abilities || []).map((entry: any, index: number) => <Text key={entry.id || index} style={styles.row}>• {value(entry.name || entry.id || entry.effect)}</Text>)}
+          <Text style={styles.subtitle}>{zh ? "武器" : "Weapons"}</Text>
+          {(unit.weapons || []).map((entry: any) => (
+            <View key={entry.id}>
+              <Text style={styles.row}>{entry.name}</Text>
+              <Text style={styles.meta}>{[
+                `${zh ? "射程" : "Range"} ${value(entry.range)}`,
+                `${zh ? "攻击次数" : "RoA"} ${value(entry.roa)}`,
+                `${zh ? "命中" : "Hit"} ${value(entry.hit)}`,
+                `${zh ? "伤害" : "Damage"} ${value(entry.dmg)}`,
+                entry.target, entry.surge ? `Surge ${entry.surge}` : null,
+              ].filter(Boolean).join(" · ")}</Text>
+            </View>
+          ))}
+        </View>
+        <View style={styles.card} testID="battlefield-unit-abilities">
+          <Text style={styles.subtitle}>{zh ? "技能说明" : "Abilities"}</Text>
+          {shownAbilities.length === 0 && <Text style={styles.muted}>{zh ? "当前卡源无可显示的技能说明。" : "No ability descriptions in this card source."}</Text>}
+          {shownAbilities.map((entry: any, index: number) => {
+            const timing = [entry.phase, entry.trigger].filter(Boolean).join(" · ");
+            const description = entry.description ?? entry.rulesText ?? entry.text;
+            return <View key={entry.id || index}>
+              <Text style={styles.row}>{value(entry.name || entry.id || entry.effect)}</Text>
+              {timing ? <Text style={styles.meta}>{timing}</Text> : null}
+              {typeof description === "string" && description.length > 0 && <Text style={styles.row}>{description}</Text>}
+            </View>;
+          })}
         </View>
         <Pressable onPress={() => setProbabilityOpen((value) => !value)} style={styles.sheetButton}>
           <Text style={styles.choiceText}>{zh ? "打开对抗概率" : "Open matchup probability"}</Text>
@@ -324,7 +386,6 @@ export function BattleWorkbenchReadPanel({
         )}
         <RulesQuickViewCard snapshot={snapshot} selectedPieceId={selectedPieceId}
           zh={zh} onOpenRules={onOpenRules} />
-        <WriteSheetCard snapshot={snapshot} zh={zh} onOpenActions={onOpenActions} />
         <Text style={styles.boundary}>Viewer-scoped authoritative projection · r{value(snapshot.stateRevision)} · client mutation disabled</Text>
       </ScrollView>
     );
@@ -356,7 +417,6 @@ export function BattleWorkbenchReadPanel({
         onPreviewFinite={onPreviewFinite} canPreview={canPreview} />
       <RulesQuickViewCard snapshot={snapshot} selectedPieceId={selectedPieceId}
         zh={zh} onOpenRules={onOpenRules} />
-      <WriteSheetCard snapshot={snapshot} zh={zh} onOpenActions={onOpenActions} />
       <Text style={styles.boundary}>Server-owned forecast and exact room-pinned rules · no client scoring calculation or compatibility fallback</Text>
     </ScrollView>
   );
@@ -444,37 +504,6 @@ function RulesQuickViewCard({ snapshot, selectedPieceId, zh, onOpenRules }: {
         style={[styles.sheetButton, (!quick.rulesIdentity?.rulesDisplayRef || !onOpenRules)
           && styles.disabled]}>
         <Text style={styles.choiceText}>{zh ? "打开房间锁定规则" : "Open room-pinned rules"}</Text>
-      </Pressable>
-    </View>
-  );
-}
-
-function WriteSheetCard({ snapshot, zh, onOpenActions }: {
-  snapshot: Record<string, any>;
-  zh: boolean;
-  onOpenActions?: () => void;
-}) {
-  const sheet = snapshot.writeSheet;
-  if (!sheet || sheet.coverage === "not_loaded") return null;
-  const fields = Object.values(sheet.fields || {}) as any[];
-  return (
-    <View style={styles.card}>
-      <View style={styles.titleRow}>
-        <Text style={styles.subtitle}>{zh ? "权威对战写表" : "Authoritative battle sheet"}</Text>
-        <StatusPill status="LegalSpace" />
-      </View>
-      <View style={styles.grid}>
-        {fields.map((entry) => (
-          <View key={entry.field} style={styles.writeCell}>
-            <Text style={styles.fact}>{entry.field}</Text>
-            <Text style={styles.meta}>{entry.currentLegalActionCount} current actions</Text>
-          </View>
-        ))}
-      </View>
-      <Text style={styles.boundary}>{zh ? "伤害、护盾、伤亡、状态、部署、计分和 Token/Marker 都由规则动作写回；禁止直接改数字。" : "Damage, shields, casualties, status, deployment, score and Token/Marker are written by rules actions; direct number edits are disabled."}</Text>
-      <Pressable disabled={sheet.coverage === "quarantined"} onPress={onOpenActions}
-        style={[styles.sheetButton, sheet.coverage === "quarantined" && styles.disabled]}>
-        <Text style={styles.choiceText}>{zh ? "打开权威 Actions" : "Open authoritative Actions"}</Text>
       </Pressable>
     </View>
   );
@@ -659,7 +688,6 @@ const styles = StyleSheet.create({
   sheetButton: { minHeight: 44, justifyContent: "center", alignItems: "center", marginBottom: 8, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: "#a78bfa", backgroundColor: "#312e81" },
   sheet: { borderRadius: 10, padding: 11, marginBottom: 8, backgroundColor: "#1e1b4b", borderWidth: 1, borderColor: "#a78bfa", gap: 7 },
   probabilityRow: { borderTopWidth: 1, borderTopColor: "#3730a3", paddingTop: 7, gap: 3 },
-  writeCell: { minWidth: 100, padding: 6, borderRadius: 6, backgroundColor: "#020617" },
   unsupported: { borderRadius: 10, padding: 11, marginBottom: 8, borderWidth: 1, borderColor: "#ef4444", backgroundColor: "#450a0a", gap: 5 },
   disabled: { opacity: 0.45 },
   boundary: { color: "#94a3b8", fontSize: 10, lineHeight: 16 },

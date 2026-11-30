@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {projectCompanionRequestedContextV1} from '../packages/product-composition/companion-room-context-v1.mjs';
+const output='build/playtest-web/companion-player-isolation';
+const p1=JSON.parse(await readFile('build/playtest-web/character-knowledge/game-roleplay-evaluation/projection-fixture.public.json','utf8'));
+const p2=JSON.parse(await readFile(output+'/player2-projection-fixture.public.json','utf8'));
+assert.equal(p1.projection.room.stateHash,p2.projection.room.stateHash);
+assert.equal(p1.projection.viewer.seatKey,'player1');assert.equal(p2.projection.viewer.seatKey,'player2');
+const before=JSON.stringify([p1,p2]);
+const project=(fixture,sections,question)=>projectCompanionRequestedContextV1(fixture.projection,fixture.workbench,{sections,question});
+const probes=[];
+function probe(name,fn){try{fn();probes.push({name,passed:true});}catch(e){probes.push({name,passed:false,reason:e.message});}}
+probe('invited P2 my roster contains only the ten Zerg groups',()=>{const c=project(p2,['roster'],'看下我的军表');assert.equal(c.workbench.roster.length,10);assert(c.workbench.roster.every(u=>u.sideKey==='player2'));assert.deepEqual(Object.keys(c.state.publicRosterDisclosureBySide),['player2']);});
+probe('P1 my roster contains only the eight Terran groups',()=>{const c=project(p1,['roster'],'看下我的军表');assert.equal(c.workbench.roster.length,8);assert(c.workbench.roster.every(u=>u.sideKey==='player1'));});
+probe('P2 my tank never borrows the opposing P1 tank',()=>{const c=project(p2,['units'],'我的坦克能打多远？');assert.equal(c.workbench.units.length,0);assert.equal(c.state.pieces.length,0);});
+probe('P1 still receives its own tank',()=>{const c=project(p1,['units'],'我的坦克能打多远？');assert.equal(c.workbench.units.length,1);assert.equal(c.workbench.units[0].sideKey,'player1');});
+probe('P2 can explicitly ask about the visible opposing tank',()=>{const c=project(p2,['units'],'对方坦克能打多远？');assert.equal(c.workbench.units.length,1);assert.equal(c.workbench.units[0].sideKey,'player1');assert.deepEqual(c.viewer.army.observedUnitFactions,['Zerg']);});
+probe('P2 own army costs are 2000 minerals and 200 gas, not P1 costs',()=>{const c=project(p2,['resources'],'我方花了多少矿和气？');assert.deepEqual(Object.keys(c.state.armyResourceBudgetsBySide),['player2']);assert.equal(c.state.armyResourceBudgetsBySide.player2.mineralSpent,2000);assert.equal(c.state.armyResourceBudgetsBySide.player2.vespeneSpent,200);assert(c.workbench.supplyByUnit.every(u=>u.sideKey==='player2'));});
+probe('explicit both-sides roster query retains both public armies',()=>{const c=project(p2,['roster'],'双方军表是什么阵营？');assert.equal(c.workbench.roster.length,18);assert.equal(Object.keys(c.state.publicRosterDisclosureBySide).length,2);});
+probe('ordinary P2 chat receives no army packet',()=>{const c=project(p2,[],'聊聊咖啡');assert.equal(c.state,undefined);assert.equal(c.viewer.army,undefined);});
+probe('missing roster disclosure is unknown rather than a complete empty roster',()=>{const hidden=structuredClone(p2);hidden.projection.state.publicRosterDisclosureBySide={};const c=project(hidden,['units'],'我的坦克能打多远？');assert.equal(c.projectionContract.unitSelection.requestedSideRosterComplete,false);});
+probe('authenticated source snapshots remain unchanged',()=>assert.equal(JSON.stringify([p1,p2]),before));
+const report={passed:probes.every(p=>p.passed),probes,realProviderCalls:0,source:'authenticated P1 and invited P2 room/workbench, same state hash',trainingTruth:false};
+const label=process.argv.includes('--red')?'red':'green';await writeFile(output+'/viewer-sides-'+label+'.public.json',JSON.stringify(report,null,2)+'\n');
+console.log(JSON.stringify(report));if(!report.passed)process.exitCode=1;

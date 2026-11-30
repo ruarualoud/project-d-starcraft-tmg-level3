@@ -1,9 +1,13 @@
 import { classifyCompanionProviderOutputV1, resolveCompanionProviderOutputBudgetV1 } from '../companion-backend-module-v1/provider-output-budget-v1.mjs';
+import {SHARED_MATCHUP_CHOICE_WIRE_PACK_V1,SHARED_MATCHUP_STRATEGY_WIRE_PACK_V1,STANDARD_MATCHUP_WIRE_PACK_V1,STANDARD_ROLEPLAY_WIRE_PACK_V1,nativeStandardRoleplayMessagesV1} from './standard-roleplay-wire-v1.mjs';
 const clone = value => structuredClone(value);
 function ensure(condition, code, detail) { if (!condition) throw Object.assign(new Error(code), {code, detail}); }
 const LIVE_ALLOWED_CHANNELS = Object.freeze(['companion_reply']);
 const LIVE_OUTPUT_BUDGET = resolveCompanionProviderOutputBudgetV1({allowedChannels:[...LIVE_ALLOWED_CHANNELS]});
 const STORY_OUTPUT_BUDGET = resolveCompanionProviderOutputBudgetV1({allowedChannels:[...LIVE_ALLOWED_CHANNELS],textFloorUnits:1024,ceilingUnits:1536});
+// Reasoning and the visible sealed reply share the API completion allowance.
+// Preserve the existing text/envelope budget and reserve bounded reasoning room.
+const STANDARD_OUTPUT_UNITS = STORY_OUTPUT_BUDGET.maxOutputUnits + 2048;
 const isLoreStory = request => ['lore_story','lore_relationship'].includes(request.metadata?.responseMode)
   && request.metadata?.loreLibraryRef?.id === 'starcraft-tmg.kerrigan-lore';
 const isStandardRoleplay=request=>request.metadata?.responseMode==='standard_roleplay'
@@ -13,6 +17,9 @@ export const LIVE_ADAPTER_NETWORK = "isolated_worker_https_egress";
 
 export function liveProviderRequestFromCompanion(request, maxPromptBytes=1024*1024) {
   const story = isLoreStory(request);
+  const standard = isStandardRoleplay(request);
+  const sharedStrategy = request.metadata?.responseMode === 'matchup_strategy';
+  const structuredMatchup = standard && request.metadata?.structuredMatchupReply === true;
   const reference = request.metadata?.responseMode === 'lore_reference'
     && request.metadata?.loreLibraryRef?.id === 'starcraft-tmg.kerrigan-lore';
   const promptNodes = request.messages.map((message, index) => ({
@@ -32,15 +39,20 @@ export function liveProviderRequestFromCompanion(request, maxPromptBytes=1024*10
     schemaVersion: "starcraft_tmg_direct_provider_request_v1",
     requestId: String(request.requestId),
     intent: "chat",
-    promptPack: "companion_group_chat_live_v1",
+    promptPack: sharedStrategy ? SHARED_MATCHUP_STRATEGY_WIRE_PACK_V1
+      : structuredMatchup && request.metadata.sharedStrategyChoice === true ? SHARED_MATCHUP_CHOICE_WIRE_PACK_V1
+      : structuredMatchup ? STANDARD_MATCHUP_WIRE_PACK_V1
+      : standard ? STANDARD_ROLEPLAY_WIRE_PACK_V1 : "companion_group_chat_live_v1",
     promptNodes,
     userMessage,
     responseContract: {
       allowedChannels: [...LIVE_ALLOWED_CHANNELS],
       decisionCandidateSource: "forbidden",
     },
-    maxOutputUnits: (story||isStandardRoleplay(request) ? STORY_OUTPUT_BUDGET : LIVE_OUTPUT_BUDGET).maxOutputUnits,
+    maxOutputUnits: standard || sharedStrategy ? STANDARD_OUTPUT_UNITS
+      : (story ? STORY_OUTPUT_BUDGET : LIVE_OUTPUT_BUDGET).maxOutputUnits,
   };
+  if(standard || sharedStrategy)nativeStandardRoleplayMessagesV1(promptNodes);
   const byteLength = Buffer.byteLength(JSON.stringify(body), "utf8");
   ensure(byteLength <= maxPromptBytes,
     "LIVE_PROVIDER_REQUEST_TOO_LARGE", { byteLength });

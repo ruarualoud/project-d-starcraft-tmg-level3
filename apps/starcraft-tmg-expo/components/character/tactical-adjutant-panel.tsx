@@ -238,6 +238,7 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
   const [providerConsent, setProviderConsent] = useState(false);
   const [providerKeyDraft, setProviderKeyDraft] = useState("");
   const [providerSubmitting, setProviderSubmitting] = useState(false);
+  const [chatEraIds, setChatEraIds] = useState<Record<string, string>>({});
   // Ephemeral per-mount receipt of a catalogue load the user performed in
   // this window. The backend projection intentionally exposes no
   // `profilesLoaded` flag (derivedStatus() returns "session_required"
@@ -511,6 +512,7 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
     try {
       const result = await companionProduct.openOrResume({
         packageIds: effectiveChatSelection,
+        eraIds: Object.fromEntries(effectiveChatSelection.filter(id => chatEraIds[id]).map(id => [id, chatEraIds[id]])),
       });
       if (result?.ok) {
         patchChat({ conversation: result, mentionPackageIds: [] });
@@ -1995,7 +1997,7 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
       <Text style={styles.chatStatusMeta}>{!roomProvider
         ? (zh ? '正在读取本席设置…' : 'Reading your seat settings…')
         : !roomProvider.enabled ? (zh ? '服务尚未开启模型调用。' : 'Model requests are disabled.')
-        : !roomProvider.configured ? (zh ? '请在战桌顶部「本房 AI」输入你的 Key。' : 'Enter your key in Room AI above the battlefield.')
+        : !roomProvider.configured ? (zh ? '请在战桌顶部「本席副官 AI」输入你的 Key。' : 'Enter your key in My adjutant AI above the battlefield.')
         : roomProvider.remainingDispatches === 0 ? (zh ? '本轮试用次数已用完；历史仍保留。' : 'This trial is used up; history is preserved.')
         : Number.isSafeInteger(roomProvider.remainingDispatches)
           ? (zh ? `已连接 · 剩余 ${roomProvider.remainingDispatches} 次请求` : `Connected · ${roomProvider.remainingDispatches} requests left`)
@@ -2940,6 +2942,8 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
           {messages.length ? messages.slice(-16).map((message: any) => {
             const isUser = message.participantId === conversation.userParticipantId;
             const identity = chatParticipantIdentity(conversation, message.participantId);
+            const displayContent = !isUser && message.knowledge?.responseMode === "standard_roleplay" && !String(message.content).includes("`")
+              ? String(message.content).replaceAll("\\n\\n", "\n\n") : message.content;
             return (
               <View
                 key={message.turnId}
@@ -2967,13 +2971,13 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
                       : (zh ? `时代 ${identity.eraId || "—"}` : `era ${identity.eraId || "—"}`)}
                   </Text>
                 </View>
-                <Text style={styles.messageText}>{message.content}</Text>
+                <Text style={styles.messageText}>{displayContent}</Text>
                 {message.source?.origin==='character_card'&&<Text style={styles.chatStatusMeta}>
                   {zh?'开场白 · 来自角色卡，非模型生成':'Greeting · authored in the character card, not generated'}
                 </Text>}
                 {!!message.knowledge?.sources?.length && <View testID={`companion-chat-sources-${message.turnSequence}`}>
                   <Text style={styles.chatStatusMeta}>{zh ? '本次参考资料（回复措辞为角色演绎）' : 'Sources supplied for this reply (phrasing is roleplay)'}</Text>
-                  {message.knowledge.sources.filter((source: any) => /^https:\/\//u.test(source.url || '')).map((source: any) => <Pressable key={source.id}
+                  {message.knowledge.sources.filter((source: any) => /^https?:\/\//u.test(source.url || '')).map((source: any) => <Pressable key={source.id}
                     accessibilityRole="link" onPress={() => { void Linking.openURL(source.url); }}>
                     <Text style={styles.chatStatusMeta}>{source.title} ↗</Text>
                   </Pressable>)}
@@ -3150,6 +3154,19 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
                 );
               })}
             </View>
+            {effectiveChatSelection.map(packageId => {
+              const entry = COMPANION_CATALOGUE_V1.entries.find((row: any) => companionPackageIdFromCharacterId(row.characterId) === packageId);
+              if (!entry) return null;
+              const eras = entry.pack.eras;
+              const selectedEra = chatEraIds[packageId] || eras.find((era: any) => era.defaultSelected)?.personaState || eras[0]?.personaState;
+              return <View key={packageId} style={styles.gapCard} testID={`companion-chat-era-${entry.characterId.split('.')[1]}`}>
+                <Text style={styles.fieldLabel}>{zh ? entry.displayNameZh + ' · 故事时代' : entry.displayName + ' · Story era'}</Text>
+                <View style={styles.choiceRow}>{eras.map((era: any) => <ChoiceButton key={era.personaState}
+                  active={selectedEra === era.personaState} disabled={chat.busy || !companionProduct}
+                  label={zh ? era.titleZh : era.title} onPress={() => setChatEraIds(current => ({...current, [packageId]: era.personaState}))}
+                  testID={`companion-chat-era-${entry.characterId.split('.')[1]}-${era.knowledgeRank}`} />)}</View>
+              </View>;
+            })}
             <Text style={styles.sectionMeta}>
               {zh
                 ? `已选 ${effectiveChatSelection.length}/${MAX_CHAT_COMPANIONS}：发言顺序为确定性选择顺序，之后轮转。`

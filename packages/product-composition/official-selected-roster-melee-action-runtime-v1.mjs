@@ -28,7 +28,7 @@ import { assertOfficialSiegeModeActionAllowedV1, isOfficialSiegeModeWeaponEligib
   "../rule-atoms/official-status-stay-in-play-rules-kernel-v1.mjs";
 import { canonicalOfficialGapInputsV1, officialGapInputContractV1 } from './official-selected-roster-spatial-parameter-contract-v1.mjs';
 import { canonicalOfficialSelectedRosterAttackAllocationsV1 as canonicalAllocations,
-  createOfficialSelectedRosterFightParameterSchemaV1 }
+  canAssignCloseCombatDiceV1, createOfficialSelectedRosterFightParameterSchemaV1 }
   from "./official-selected-roster-attack-allocation-contract-v1.mjs";
 import { canonicalOfficialSelectedRosterChargeParametersV1 } from
   "./official-selected-roster-charge-parameter-contract-v1.mjs";
@@ -1040,6 +1040,20 @@ function fightingRanks(state, piece, graph) {
   return { fightingModelIds, supportingModelIds,
     contributingModelIds: [...fightingModelIds, ...supportingModelIds].sort() };
 }
+function fightTargetRanks(state, piece, graph, targetUnitIds) {
+  if (state.officialCombatBatchPolicyVersion !== 1) return null;
+  const targetsByModel = new Map(activeModels(piece).map(model => [model.id, []]));
+  for (const targetId of targetUnitIds) {
+    const modelEdges = graph.modelEdges.filter(edge => (
+      (edge.leftUnitId === piece.id || edge.rightUnitId === piece.id)
+      && enemyUnitId(edge, piece.id) === targetId
+    ));
+    const targetRanks = fightingRanks(state, piece, { ...graph, modelEdges });
+    for (const modelId of targetRanks.contributingModelIds) targetsByModel.get(modelId).push(targetId);
+  }
+  return [...targetsByModel].filter(([, targets]) => targets.length > 0)
+    .map(([modelId, targetUnitIds]) => ({ modelId, targetUnitIds }));
+}
 function applyCloseRanksGeometry(stateInput, pieceId, geometry, events = []) {
   const state = applyGeometry(stateInput, pieceId, geometry);
   const piece = state.pieces.find(row => row.id === pieceId);
@@ -1146,6 +1160,8 @@ function fightContext(state, sideKey, piece, catalogueV2, profileKey) {
 function fightDomain(state, sideKey, piece, catalogueV2, profileKey) {
   const context = fightContext(state, sideKey, piece, catalogueV2, profileKey);
   const ranks = fightingRanks(state, piece, context.graph);
+  const targetRanks = fightTargetRanks(state, piece, context.graph, context.targetUnitIds);
+  const contributingModelIds = targetRanks?.map(row => row.modelId) ?? ranks.contributingModelIds;
   const characteristic = state.officialCharacteristicStatusFamilySourceBundle
     ? projectOfficialCharacteristicStatusFamilyModifiersV1(
       state.officialCharacteristicStatusFamilySourceBundle, state,
@@ -1179,10 +1195,10 @@ function fightDomain(state, sideKey, piece, catalogueV2, profileKey) {
       printedRateOfAttack: context.profile.rateOfAttack,
       declineCloseRanksFightingModelIds: ranks.fightingModelIds,
       declineCloseRanksSupportingModelIds: ranks.supportingModelIds,
-      declineCloseRanksContributingModelIds: ranks.contributingModelIds,
+      declineCloseRanksContributingModelIds: contributingModelIds,
       declineCloseRanksEffectiveRateOfAttack: effectiveRateOfAttack,
-      declineCloseRanksAttackDice:
-        ranks.contributingModelIds.length * effectiveRateOfAttack,
+      declineCloseRanksAttackDice: contributingModelIds.length * effectiveRateOfAttack,
+      ...(targetRanks ? { declineCloseRanksTargetRanks: targetRanks } : {}),
       sourceProfileHash: context.profile.profileHash,
       ...(characteristic.weaponHitPenalty ? { printedHitThreshold: context.profile.hitThreshold,
         weaponHitPenalty: characteristic.weaponHitPenalty,
@@ -1212,6 +1228,7 @@ function fightDomain(state, sideKey, piece, catalogueV2, profileKey) {
     body.constraints.declineCloseRanksSupportingModelIds = [];
     body.constraints.declineCloseRanksContributingModelIds = [];
     body.constraints.declineCloseRanksAttackDice = 0;
+    if (targetRanks) body.constraints.declineCloseRanksTargetRanks = [];
   }
   return seal(body, "domainId");
 }
@@ -1422,13 +1439,13 @@ function instantiateFight(state, domain, parameters, catalogueV2) {
   const initial = fightContext(
     state, domain.sideKey, piece, catalogueV2, domain.profileKey);
   const projection = closeRanksProjection(state, piece, initial.graph, parameters);
-  const ranks = fightingRanks(projection.state,
-    projection.state.pieces.find((entry) => entry.id === piece.id), projection.graph);
-  if (ranks.contributingModelIds.length === 0) {
-    fail("SELECTED_MELEE_FIGHT_RANK_EMPTY");
-  }
+  const projectedPiece = projection.state.pieces.find((entry) => entry.id === piece.id);
+  const ranks = fightingRanks(projection.state, projectedPiece, projection.graph);
   const targetUnitIds = graphEnemyUnitIds(projection.graph, piece.id)
     .filter((unitId) => initial.targetUnitIds.includes(unitId));
+  const targetRanks = fightTargetRanks(projection.state, projectedPiece, projection.graph, targetUnitIds);
+  const contributingModelIds = targetRanks?.map(row => row.modelId) ?? ranks.contributingModelIds;
+  if (contributingModelIds.length === 0) fail("SELECTED_MELEE_FIGHT_RANK_EMPTY");
   const characteristic = state.officialCharacteristicStatusFamilySourceBundle
     ? projectOfficialCharacteristicStatusFamilyModifiersV1(
       state.officialCharacteristicStatusFamilySourceBundle, projection.state,
@@ -1437,9 +1454,12 @@ function instantiateFight(state, domain, parameters, catalogueV2) {
     ) : {};
   const effectiveRateOfAttack = Math.max(0, Number(initial.profile.rateOfAttack)
     + Number(characteristic.rateOfAttackModifier || 0));
-  const attackDice = ranks.contributingModelIds.length * effectiveRateOfAttack;
+  const attackDice = contributingModelIds.length * effectiveRateOfAttack;
   const allocations = canonicalAllocations(parameters.allocations,
     targetUnitIds, attackDice, "SELECTED_MELEE_FIGHT_ALLOCATION_INVALID");
+  if (targetRanks && !canAssignCloseCombatDiceV1(targetRanks, effectiveRateOfAttack, allocations)) {
+    fail("SELECTED_MELEE_TARGET_RANK_ALLOCATION_INVALID");
+  }
   const surgeTargetUnitId = String(parameters.surgeTargetUnitId || "");
   const emerged = requiresOfficialBurrowedCloseRanksV1(state, piece);
   const attackState = emerged ? projection.state : state;
@@ -1479,7 +1499,7 @@ function instantiateFight(state, domain, parameters, catalogueV2) {
     attackEngagementGraphHash: projection.graph.graphHash,
     fightingModelIds: ranks.fightingModelIds,
     supportingModelIds: ranks.supportingModelIds,
-    contributingModelIds: ranks.contributingModelIds,
+    contributingModelIds,
     printedRateOfAttack: initial.profile.rateOfAttack,
     effectiveRateOfAttack,
     attackDice, allocations,

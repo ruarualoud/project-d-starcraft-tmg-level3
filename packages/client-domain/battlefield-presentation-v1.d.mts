@@ -50,6 +50,7 @@ export interface BattlefieldPlacementV1 extends BattlefieldPointV1 {
 }
 export interface BattlefieldActionV1 {
   actionKey: string; actionType: string; pieceId: string | null; label: string;
+  isDeployment?: boolean;
   confirmationClass: string | null;
 }
 export type BattlefieldParameterSupport =
@@ -73,6 +74,7 @@ export interface BattlefieldModelProfileV1 {
 }
 export interface BattlefieldParameterDomainV1 {
   domainId: string; parameterKind: string | null; actionType: string;
+  isDeployment?: boolean;
   pieceId: string | null; label: string; support: BattlefieldParameterSupport;
   modelIds: readonly string[];
   modelStartPoints: Readonly<Record<string, BattlefieldPointV1>>;

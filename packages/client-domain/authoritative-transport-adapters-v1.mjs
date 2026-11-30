@@ -7,6 +7,8 @@ const BASE_OPERATIONS = new Set([
   "read_room",
   "read_legal_space",
   "read_battle_workbench",
+  "read_model_los",
+  "read_combat_timeline",
   "preview_action",
   "confirm_preview",
   "claim_control",
@@ -67,6 +69,13 @@ export function createInMemoryStarcraftTmgAuthoritativeTransportAdapter(options 
     if (request.operation === "read_room") return runtime.readRoom({ ...shared, ...payload });
     if (request.operation === "read_legal_space") return runtime.legalSpace(shared);
     if (request.operation === "read_battle_workbench") return runtime.readBattleWorkbench(shared);
+    if (request.operation === "read_combat_timeline") return runtime.readCombatTimeline({
+      ...shared, expectedStateRevision: payload.expectedStateRevision,
+    });
+    if (request.operation === "read_model_los") return runtime.readModelLineOfSight({
+      ...shared, sourceModelId: payload.sourceModelId, targetModelId: payload.targetModelId,
+      expectedStateRevision: payload.expectedStateRevision,
+    });
     if (request.operation === "preview_action") return runtime.previewAction({ ...shared, proposal: payload.proposal, candidateId: payload.candidateId });
     if (request.operation === "confirm_preview") return runtime.confirmPreview({
       ...shared,
@@ -111,6 +120,8 @@ function endpointFor(request) {
     read_room: { method: "GET", path: `${room}?includeJournal=false` },
     read_legal_space: { method: "POST", path: `${room}/legal-space` },
     read_battle_workbench: { method: "GET", path: `${room}/workbench` },
+    read_model_los: { method: "POST", path: `${room}/model-los` },
+    read_combat_timeline: { method: "POST", path: `${room}/combat-timeline` },
     preview_action: { method: "POST", path: `${room}/preview` },
     confirm_preview: { method: "POST", path: `${room}/confirm` },
     claim_control: { method: "POST", path: `${room}/control-lease` },

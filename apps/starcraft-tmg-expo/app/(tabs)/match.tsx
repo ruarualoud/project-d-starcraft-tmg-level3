@@ -129,6 +129,7 @@ export default function MatchScreen() {
   const capabilities = new Set<string>(
     Array.isArray(viewer.capabilities) ? viewer.capabilities.map(String) : [],
   );
+  const resumingSeat = !connection.roomId && roomAccess.status === "capturing";
   const connectedAndOperational = connection.canRequestAuthoritativeIntent
     && pendingAction === null;
   const canRefresh = Boolean(connection.roomId) && connection.visible
@@ -181,8 +182,9 @@ export default function MatchScreen() {
       blocked: ["连接被拒绝", "Connection blocked"],
       unavailable: ["暂时不可用", "Temporarily unavailable"],
     };
+    if (resumingSeat) return zh ? "正在恢复原席位" : "Reconnecting to your seat";
     return labels[connection.status]?.[zh ? 0 : 1] || connection.status;
-  }, [connection.status, zh]);
+  }, [connection.status, resumingSeat, zh]);
   const statusColor = STATUS_COLOR[connection.status] || "#94a3b8";
 
   const runRefresh = async () => {
@@ -337,7 +339,7 @@ export default function MatchScreen() {
       </View>
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        {(!connection.roomId || showLobby) && <ProductMatchLobby onEntered={() => {
+        {((!connection.roomId && !resumingSeat) || showLobby) && <ProductMatchLobby onEntered={() => {
           setShowLobby(false); setSurface("battle");
         }} />}
         {connection.roomId && <Pressable onPress={() => setShowLobby(value => !value)}

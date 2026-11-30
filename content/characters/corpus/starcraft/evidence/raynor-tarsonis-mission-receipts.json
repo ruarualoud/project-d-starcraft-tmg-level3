@@ -1,0 +1,781 @@
+{
+  "schemaVersion": "raynor-public-sc1-research-receipt-v1",
+  "observedAt": "2026-11-28",
+  "primaryOrigin": "https://downloader.battle.net/download/getLegacy?product=STAR&locale=en-US&os=WIN",
+  "algorithmSource": "extract-sc1-primary-mission-receipts.mjs; Mark Adler blast adaptation notice preserved in extractor",
+  "locatorConvention": "String/trigger/action ordinals one-based; byte offsets zero-based",
+  "downloadBudget": {
+    "limitBytes": 67108864,
+    "priorPayloadBytes": 4194304,
+    "currentPayloadBytes": 1048576,
+    "cumulativePayloadBytes": 5242880,
+    "verifiedPieces": [
+      {
+        "piece": 2629,
+        "bytes": 262144,
+        "sha1": "d639bb1eedbd7b18692149f215f072c5f0098175"
+      },
+      {
+        "piece": 4943,
+        "bytes": 262144,
+        "sha1": "1d61eb8db8b7ee7416f5275c1f8600b0687479d0"
+      },
+      {
+        "piece": 4558,
+        "bytes": 262144,
+        "sha1": "2a7547ce12cfa8b37b5446e68fba002103d2ef0c"
+      },
+      {
+        "piece": 4566,
+        "bytes": 262144,
+        "sha1": "58adaeecbd48daa128ec0ebe4494435573ca83b4"
+      }
+    ]
+  },
+  "maps": [
+    {
+      "missionKey": "terran11",
+      "resource": "campaign\\terran\\terran11\\staredit\\scenario.chk",
+      "archive": "Common\\Starcraft.mpq",
+      "bytes": 176258,
+      "sha256": "1b55e907af8c4c5c6c5e0adcc775b8fe82e263d7afb9eba70ded40d11d5e412c",
+      "dialogueStringCount": 21,
+      "selectedStrings": [
+        {
+          "id": 10,
+          "offset": 133870,
+          "utf8Bytes": 66,
+          "sha256": "af249db057f6bd36e9c3591fa95297f88d9c18b3c9990c34c5e47849ac38068a"
+        },
+        {
+          "id": 12,
+          "offset": 133956,
+          "utf8Bytes": 213,
+          "sha256": "62aff7582f674263e3e1db124c34ed29b2b666c6c1c1283f141bfae587051e04"
+        },
+        {
+          "id": 15,
+          "offset": 134205,
+          "utf8Bytes": 68,
+          "sha256": "b275a44ba1f68d6cc8a9880908b24e78d32478ef1afe7de2eb0ed87b4c008215"
+        },
+        {
+          "id": 18,
+          "offset": 134326,
+          "utf8Bytes": 72,
+          "sha256": "a0ef80f2a75f5c37d7fe535f5cdf4ef418cdfa18ff02f4e74a4d7edbd3abca4a"
+        },
+        {
+          "id": 19,
+          "offset": 134399,
+          "utf8Bytes": 106,
+          "sha256": "ff967d2f195cbcf98bce73715ed25b0d6278e7d9369546b804b5fe502f269b73"
+        },
+        {
+          "id": 20,
+          "offset": 134506,
+          "utf8Bytes": 65,
+          "sha256": "f9d8ec207cf7ab813fe9e82b54268f0807c1701e54c511ba7611a0713ef51d35"
+        },
+        {
+          "id": 21,
+          "offset": 134572,
+          "utf8Bytes": 67,
+          "sha256": "5dc21aa8bb1b7762e0e143c0c827ccb0deb3ce82301eefcf342fc846938d3e18"
+        },
+        {
+          "id": 22,
+          "offset": 134640,
+          "utf8Bytes": 119,
+          "sha256": "d0b213c5940bc6ab192979f1084b1a041a11e26f934626cfb31af1fc71056be9"
+        },
+        {
+          "id": 23,
+          "offset": 134760,
+          "utf8Bytes": 102,
+          "sha256": "0935514803b366e5b14bea6ab2f124558ec2a4d3ec1f69eca42b085eb0901918"
+        },
+        {
+          "id": 25,
+          "offset": 134957,
+          "utf8Bytes": 140,
+          "sha256": "6f0957e17e63731cc05aaa7b080dcd2437e80ab0807c4688bf41f62adeb986c9"
+        },
+        {
+          "id": 26,
+          "offset": 135098,
+          "utf8Bytes": 204,
+          "sha256": "75871c09199d0949469dfeb1871512b866b30d041b8d82ed83763028781f10e5"
+        },
+        {
+          "id": 27,
+          "offset": 135303,
+          "utf8Bytes": 165,
+          "sha256": "60cf37feaf4b7509b7e6bcc4332a12360bab65cead691f19f1932983f3f84376"
+        },
+        {
+          "id": 28,
+          "offset": 135469,
+          "utf8Bytes": 73,
+          "sha256": "bd003605ec13c3caaa49c0b368054a82acc02228865934975567f4049174657f"
+        },
+        {
+          "id": 29,
+          "offset": 135543,
+          "utf8Bytes": 50,
+          "sha256": "f6673b549518dafe6b419e5aa5ad779c4bd7d7a42209c9154d6775dbec4918c9"
+        },
+        {
+          "id": 30,
+          "offset": 135594,
+          "utf8Bytes": 91,
+          "sha256": "4c118b34157d2c1e4334a2886240d21e8d500bc8a6ff5aaf0cd6868208e9090d"
+        },
+        {
+          "id": 31,
+          "offset": 135686,
+          "utf8Bytes": 49,
+          "sha256": "fd2491a83501935a4d8c0d27cf5cad5b82eeef60dedd3cc507cfc2cfabb707ef"
+        },
+        {
+          "id": 35,
+          "offset": 135911,
+          "utf8Bytes": 391,
+          "sha256": "e1c202e0bc0de9450faa64b2fa7ea2e687a5ea689c211b617efa8e58f0d3a8f5"
+        },
+        {
+          "id": 36,
+          "offset": 136303,
+          "utf8Bytes": 555,
+          "sha256": "ce0748c1120268a488e3c0701e67fa9cf8cdcb43a19340207f14ee557687e719"
+        },
+        {
+          "id": 37,
+          "offset": 136859,
+          "utf8Bytes": 76,
+          "sha256": "cadf0d134df8259306aef457703e6ff3d37257a91a093e3e0819282b4e47ed4f"
+        },
+        {
+          "id": 38,
+          "offset": 136936,
+          "utf8Bytes": 69,
+          "sha256": "c011e0a2923f474cc3a88bb8fee4752853b5f7cda3f0c8c0a656c6a3b24169fe"
+        },
+        {
+          "id": 39,
+          "offset": 137006,
+          "utf8Bytes": 122,
+          "sha256": "cf32291706d41f07a51f1a79536a92ba3e4ef77c9c22b28bcd7bb1d5912550d8"
+        }
+      ],
+      "selectedActions": [
+        {
+          "section": "TRIG",
+          "trigger": 1,
+          "action": 5,
+          "type": 7,
+          "stringId": 10,
+          "wavId": 17,
+          "unitId": 106,
+          "player": 0,
+          "number": 0,
+          "offset": 140916
+        },
+        {
+          "section": "TRIG",
+          "trigger": 1,
+          "action": 6,
+          "type": 7,
+          "stringId": 12,
+          "wavId": 44,
+          "unitId": 16,
+          "player": 0,
+          "number": 0,
+          "offset": 140948
+        },
+        {
+          "section": "TRIG",
+          "trigger": 1,
+          "action": 7,
+          "type": 7,
+          "stringId": 15,
+          "wavId": 66,
+          "unitId": 27,
+          "player": 0,
+          "number": 200,
+          "offset": 140980
+        },
+        {
+          "section": "TRIG",
+          "trigger": 1,
+          "action": 8,
+          "type": 7,
+          "stringId": 18,
+          "wavId": 70,
+          "unitId": 19,
+          "player": 0,
+          "number": 0,
+          "offset": 141012
+        },
+        {
+          "section": "TRIG",
+          "trigger": 1,
+          "action": 9,
+          "type": 7,
+          "stringId": 19,
+          "wavId": 74,
+          "unitId": 27,
+          "player": 0,
+          "number": 0,
+          "offset": 141044
+        },
+        {
+          "section": "TRIG",
+          "trigger": 1,
+          "action": 10,
+          "type": 7,
+          "stringId": 20,
+          "wavId": 83,
+          "unitId": 16,
+          "player": 0,
+          "number": 0,
+          "offset": 141076
+        },
+        {
+          "section": "TRIG",
+          "trigger": 1,
+          "action": 11,
+          "type": 7,
+          "stringId": 21,
+          "wavId": 76,
+          "unitId": 19,
+          "player": 0,
+          "number": 0,
+          "offset": 141108
+        },
+        {
+          "section": "TRIG",
+          "trigger": 1,
+          "action": 12,
+          "type": 7,
+          "stringId": 22,
+          "wavId": 89,
+          "unitId": 27,
+          "player": 0,
+          "number": 0,
+          "offset": 141140
+        },
+        {
+          "section": "TRIG",
+          "trigger": 1,
+          "action": 13,
+          "type": 7,
+          "stringId": 23,
+          "wavId": 91,
+          "unitId": 16,
+          "player": 0,
+          "number": 0,
+          "offset": 141172
+        },
+        {
+          "section": "TRIG",
+          "trigger": 3,
+          "action": 6,
+          "type": 7,
+          "stringId": 35,
+          "wavId": 42,
+          "unitId": 19,
+          "player": 0,
+          "number": 0,
+          "offset": 145748
+        },
+        {
+          "section": "TRIG",
+          "trigger": 3,
+          "action": 7,
+          "type": 7,
+          "stringId": 36,
+          "wavId": 48,
+          "unitId": 16,
+          "player": 0,
+          "number": 0,
+          "offset": 145780
+        },
+        {
+          "section": "TRIG",
+          "trigger": 3,
+          "action": 8,
+          "type": 7,
+          "stringId": 37,
+          "wavId": 56,
+          "unitId": 19,
+          "player": 0,
+          "number": 0,
+          "offset": 145812
+        },
+        {
+          "section": "TRIG",
+          "trigger": 7,
+          "action": 2,
+          "type": 7,
+          "stringId": 38,
+          "wavId": 163,
+          "unitId": 0,
+          "player": 0,
+          "number": 0,
+          "offset": 155220
+        },
+        {
+          "section": "TRIG",
+          "trigger": 7,
+          "action": 3,
+          "type": 7,
+          "stringId": 39,
+          "wavId": 14,
+          "unitId": 27,
+          "player": 0,
+          "number": 0,
+          "offset": 155252
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 4,
+          "type": 8,
+          "stringId": 25,
+          "wavId": 78,
+          "unitId": 0,
+          "player": 3,
+          "number": 0,
+          "offset": 167292
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 6,
+          "type": 8,
+          "stringId": 26,
+          "wavId": 81,
+          "unitId": 0,
+          "player": 2,
+          "number": 0,
+          "offset": 167356
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 8,
+          "type": 8,
+          "stringId": 27,
+          "wavId": 121,
+          "unitId": 0,
+          "player": 0,
+          "number": 500,
+          "offset": 167420
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 9,
+          "type": 8,
+          "stringId": 28,
+          "wavId": 86,
+          "unitId": 0,
+          "player": 2,
+          "number": 0,
+          "offset": 167452
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 11,
+          "type": 8,
+          "stringId": 29,
+          "wavId": 122,
+          "unitId": 0,
+          "player": 0,
+          "number": 0,
+          "offset": 167516
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 13,
+          "type": 8,
+          "stringId": 30,
+          "wavId": 124,
+          "unitId": 0,
+          "player": 1,
+          "number": 0,
+          "offset": 167580
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 14,
+          "type": 8,
+          "stringId": 31,
+          "wavId": 161,
+          "unitId": 0,
+          "player": 0,
+          "number": 0,
+          "offset": 167612
+        }
+      ],
+      "victoryActions": [
+        {
+          "section": "TRIG",
+          "trigger": 1,
+          "action": 16,
+          "type": 1,
+          "stringId": 0,
+          "wavId": 0,
+          "unitId": 0,
+          "player": 0,
+          "number": 0,
+          "offset": 141268,
+          "conditions": [
+            {
+              "condition": 1,
+              "type": 2,
+              "locationId": 0,
+              "player": 19,
+              "amount": 0,
+              "unitId": 231,
+              "comparison": 1
+            }
+          ]
+        }
+      ],
+      "canonLinkage": {
+        "status": "official_campaign_registered_static",
+        "tableLinks": [
+          {
+            "tblArchive": "Common\\BrooDat.mpq",
+            "tblResource": "arr\\mapdata.tbl",
+            "tblSha256": "ab4715c36e3af0062fffa5308953ef8c40850790144523b90ccd19529862f15b",
+            "tblId": 11,
+            "tblByteOffset": 362,
+            "datResource": "arr\\mapdata.dat",
+            "datSha256": "06ce3127b9c77739f32ad606637943f022e5d0344afcf1e978494449ace37967",
+            "datIndex": 10,
+            "datByteOffset": 40
+          },
+          {
+            "tblArchive": "Common\\StarDat.mpq",
+            "tblResource": "arr\\mapdata.tbl",
+            "tblSha256": "504a6f1250cc425255ffb98985af803403a75e6e5f9bc9f4f2da1b2f1279580f",
+            "tblId": 11,
+            "tblByteOffset": 296,
+            "datResource": "arr\\mapdata.dat",
+            "datSha256": "473a07e1d68b01e24d3e8aac95bc72de9100bc60efe8d53ea900e54386360b93",
+            "datIndex": 10,
+            "datByteOffset": 40
+          }
+        ],
+        "limitation": "Verified official distributed static tables, not observed full campaign execution or every patch override."
+      }
+    },
+    {
+      "missionKey": "terran12",
+      "resource": "campaign\\terran\\terran12\\staredit\\scenario.chk",
+      "archive": "Common\\Starcraft.mpq",
+      "bytes": 205202,
+      "sha256": "2a3efca711b5a75ffd0ea569802fe0bd4dbfcfbfa0b0f308d897c0dca698fd7d",
+      "dialogueStringCount": 13,
+      "selectedStrings": [
+        {
+          "id": 11,
+          "offset": 174083,
+          "utf8Bytes": 357,
+          "sha256": "b53e031d60af45ee8adc144b2335a228a5bf356bf887fdf50158934a9874f8fd"
+        },
+        {
+          "id": 12,
+          "offset": 174441,
+          "utf8Bytes": 75,
+          "sha256": "aada13c3fa468ea7114d7b9c760d7f2aa3c7e164cde8459752c4d2779c5763f3"
+        },
+        {
+          "id": 14,
+          "offset": 174567,
+          "utf8Bytes": 285,
+          "sha256": "5adf047ff5e3235654e5eaef64f4f9992c7eecf4d4fab0cea637cfd684371d3d"
+        },
+        {
+          "id": 15,
+          "offset": 174853,
+          "utf8Bytes": 141,
+          "sha256": "aa46a915681a1da148b9f38c6e24864af2c0c5b41074853ab006d76b42f4b5d3"
+        },
+        {
+          "id": 16,
+          "offset": 174995,
+          "utf8Bytes": 32,
+          "sha256": "b7cb84f578225cb981b2cd1560d2b80f80f6cc83ab982d50cae19095fbf8f435"
+        },
+        {
+          "id": 17,
+          "offset": 175028,
+          "utf8Bytes": 147,
+          "sha256": "c37bc6b2a8263259241c998d46a4138502768873ef09b3de4436b5571425ba46"
+        },
+        {
+          "id": 19,
+          "offset": 175202,
+          "utf8Bytes": 21,
+          "sha256": "ad5e65b2d2dabe78504bea92ac80612a9de632179d92181c6f0f81c178c0f2e0"
+        },
+        {
+          "id": 20,
+          "offset": 175224,
+          "utf8Bytes": 112,
+          "sha256": "4043997b85acafd78190402fd02883aa1d21c8bed1a2408b29f4262acbb7ffd4"
+        },
+        {
+          "id": 22,
+          "offset": 175347,
+          "utf8Bytes": 38,
+          "sha256": "bebea88b8be1d41e7ab074049651c103178a0d51e347763066b9e6a5dd9b0a71"
+        },
+        {
+          "id": 23,
+          "offset": 175386,
+          "utf8Bytes": 233,
+          "sha256": "e232d5de4e34cb86e085e911a7ac835ed4cd6f3bc38030b1b1cf2d7d7dccb4dc"
+        },
+        {
+          "id": 25,
+          "offset": 175646,
+          "utf8Bytes": 61,
+          "sha256": "ff1643d62c9025b3eb0d4dd0755d323b42dd4804b84d533affcc28cc92bd21b2"
+        },
+        {
+          "id": 26,
+          "offset": 175708,
+          "utf8Bytes": 30,
+          "sha256": "53eff0a659de5bda889a4fae604cadf43d24e4eb690f85a4a918715d705e14c1"
+        },
+        {
+          "id": 27,
+          "offset": 175739,
+          "utf8Bytes": 173,
+          "sha256": "49779615c7a78bf753914ed63b330b8c7e9f28d62a0a1e93f0c05e06c500d994"
+        }
+      ],
+      "selectedActions": [
+        {
+          "section": "TRIG",
+          "trigger": 3,
+          "action": 4,
+          "type": 7,
+          "stringId": 11,
+          "wavId": 18,
+          "unitId": 19,
+          "player": 0,
+          "number": 0,
+          "offset": 184228
+        },
+        {
+          "section": "TRIG",
+          "trigger": 3,
+          "action": 5,
+          "type": 7,
+          "stringId": 12,
+          "wavId": 24,
+          "unitId": 19,
+          "player": 0,
+          "number": 0,
+          "offset": 184260
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 4,
+          "type": 8,
+          "stringId": 14,
+          "wavId": 40,
+          "unitId": 0,
+          "player": 3,
+          "number": 0,
+          "offset": 196236
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 7,
+          "type": 8,
+          "stringId": 15,
+          "wavId": 48,
+          "unitId": 0,
+          "player": 1,
+          "number": 0,
+          "offset": 196332
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 8,
+          "type": 8,
+          "stringId": 16,
+          "wavId": 68,
+          "unitId": 0,
+          "player": 3,
+          "number": 0,
+          "offset": 196364
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 12,
+          "type": 8,
+          "stringId": 17,
+          "wavId": 69,
+          "unitId": 0,
+          "player": 2,
+          "number": 750,
+          "offset": 196492
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 13,
+          "type": 8,
+          "stringId": 19,
+          "wavId": 70,
+          "unitId": 0,
+          "player": 1,
+          "number": 0,
+          "offset": 196524
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 14,
+          "type": 8,
+          "stringId": 20,
+          "wavId": 71,
+          "unitId": 0,
+          "player": 2,
+          "number": 0,
+          "offset": 196556
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 15,
+          "type": 8,
+          "stringId": 22,
+          "wavId": 72,
+          "unitId": 0,
+          "player": 1,
+          "number": 0,
+          "offset": 196588
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 16,
+          "type": 8,
+          "stringId": 23,
+          "wavId": 73,
+          "unitId": 0,
+          "player": 2,
+          "number": 1500,
+          "offset": 196620
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 18,
+          "type": 8,
+          "stringId": 25,
+          "wavId": 74,
+          "unitId": 0,
+          "player": 3,
+          "number": 0,
+          "offset": 196684
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 19,
+          "type": 8,
+          "stringId": 26,
+          "wavId": 75,
+          "unitId": 0,
+          "player": 1,
+          "number": 0,
+          "offset": 196716
+        },
+        {
+          "section": "MBRF",
+          "trigger": 1,
+          "action": 22,
+          "type": 8,
+          "stringId": 27,
+          "wavId": 77,
+          "unitId": 0,
+          "player": 3,
+          "number": 0,
+          "offset": 196812
+        }
+      ],
+      "victoryActions": [
+        {
+          "section": "TRIG",
+          "trigger": 2,
+          "action": 1,
+          "type": 1,
+          "stringId": 0,
+          "wavId": 0,
+          "unitId": 0,
+          "player": 0,
+          "number": 0,
+          "offset": 181732,
+          "conditions": [
+            {
+              "condition": 1,
+              "type": 2,
+              "locationId": 0,
+              "player": 17,
+              "amount": 0,
+              "unitId": 127,
+              "comparison": 1
+            }
+          ]
+        }
+      ],
+      "canonLinkage": {
+        "status": "official_campaign_registered_static",
+        "tableLinks": [
+          {
+            "tblArchive": "Common\\BrooDat.mpq",
+            "tblResource": "arr\\mapdata.tbl",
+            "tblSha256": "ab4715c36e3af0062fffa5308953ef8c40850790144523b90ccd19529862f15b",
+            "tblId": 12,
+            "tblByteOffset": 387,
+            "datResource": "arr\\mapdata.dat",
+            "datSha256": "06ce3127b9c77739f32ad606637943f022e5d0344afcf1e978494449ace37967",
+            "datIndex": 11,
+            "datByteOffset": 44
+          },
+          {
+            "tblArchive": "Common\\StarDat.mpq",
+            "tblResource": "arr\\mapdata.tbl",
+            "tblSha256": "504a6f1250cc425255ffb98985af803403a75e6e5f9bc9f4f2da1b2f1279580f",
+            "tblId": 12,
+            "tblByteOffset": 321,
+            "datResource": "arr\\mapdata.dat",
+            "datSha256": "473a07e1d68b01e24d3e8aac95bc72de9100bc60efe8d53ea900e54386360b93",
+            "datIndex": 11,
+            "datByteOffset": 44
+          }
+        ],
+        "limitation": "Verified official distributed static tables, not observed full campaign execution or every patch override."
+      }
+    }
+  ],
+  "copyrightScope": "Hashes and action positions only. No raw maps, long dialogue, private keys or signed CDN metadata saved.",
+  "campaignRoutingReceipt": "sc1-primary-mission-public-manifest-2026-11-28.json#campaignRouting"
+}

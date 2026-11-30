@@ -175,6 +175,8 @@ export type StarcraftTmgClientIntent =
   | { type: "refresh" }
   | { type: "load_legal_space" }
   | { type: "load_battle_workbench" }
+  | { type: "read_combat_timeline" }
+  | { type: "read_model_los"; sourceModelId: string; targetModelId: string }
   | { type: "preview_finite"; actionKey: string }
   | {
       type: "preview_parameterized";
@@ -362,7 +364,13 @@ export interface StarcraftTmgExpoClientRuntime {
   roleAgentSessionKind: string;
   secureProviderSessionKind: string;
   lifecycleKind: string;
+  setLifecycleAttached(attached: boolean): void;
   clientDomain: StarcraftTmgClientDomain;
+  browserSeat: {
+    remember(roomId: string, tabId: string): Promise<{ ok: boolean } | undefined>;
+    resume(roomId: string, tabId: string, surface: "expo_web" | "expo_native", locale: string,
+      isCurrent: () => boolean): Promise<{ retry: boolean; result?: StarcraftTmgClientResult }>;
+  } | null;
   secureProviderSession: StarcraftTmgSecureProviderSession | null;
   trainingTruth: false;
 }
@@ -427,6 +435,7 @@ export function createStarcraftTmgExpoClientRuntime(options: {
   projectionNamespace?: string;
   maxProjectionBytes?: number;
   allowHeadlessFallback?: boolean;
+  startLifecycleDetached?: boolean;
   enableCharacterPresentation?: boolean;
   enableSourceLocalization?: boolean;
   enableRoleAgentSession?: boolean;

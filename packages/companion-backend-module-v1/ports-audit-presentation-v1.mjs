@@ -524,6 +524,11 @@ export function createCompanionProviderGateway(options = {}) {
   let externalNetworkAttemptsUnknown = 0;
   let paidInferencePerformed = 0;
   let paidInferenceUnknown = 0;
+  const scopedAccounting = new Map();
+  const emptyAccounting = () => ({ calls: 0, promptTokens: 0, completionTokens: 0,
+    reportedCostUnits: 0, externalNetworkAttemptsKnown: 0, externalNetworkAttemptsUnknown: 0,
+    paidInferencePerformed: 0, paidInferenceUnknown: 0 });
+  const scopeKey = scope => JSON.stringify([String(scope?.roomId || ""), String(scope?.seatKey || "")]);
 
   function audit(kind, subject) {
     if (auditLog) auditLog.record(kind, { gatewayId, ...subject });
@@ -560,6 +565,10 @@ export function createCompanionProviderGateway(options = {}) {
       request = createCompanionProviderRequest(requestInput);
     }
     calls += 1;
+    const accountingKey = scopeKey(request.metadata);
+    if (!scopedAccounting.has(accountingKey)) scopedAccounting.set(accountingKey, emptyAccounting());
+    const scoped = scopedAccounting.get(accountingKey);
+    scoped.calls += 1;
     const requestHash = hashStarcraftTmgContract(request);
     audit("provider.request", {
       requestId: request.requestId,
@@ -616,6 +625,13 @@ export function createCompanionProviderGateway(options = {}) {
     }
     if (accounting.paidInference === "performed") paidInferencePerformed += 1;
     if (accounting.paidInference === "unknown") paidInferenceUnknown += 1;
+    scoped.promptTokens += response.usage.promptTokens;
+    scoped.completionTokens += response.usage.completionTokens;
+    scoped.reportedCostUnits += accounting.reportedCostUnits;
+    if (typeof accounting.externalNetworkAttempts === "number") scoped.externalNetworkAttemptsKnown += accounting.externalNetworkAttempts;
+    else scoped.externalNetworkAttemptsUnknown += 1;
+    if (accounting.paidInference === "performed") scoped.paidInferencePerformed += 1;
+    if (accounting.paidInference === "unknown") scoped.paidInferenceUnknown += 1;
     const responseHash = hashStarcraftTmgContract(response);
     audit("provider.response", {
       requestId: request.requestId,
@@ -649,7 +665,14 @@ export function createCompanionProviderGateway(options = {}) {
     return deepFreeze({ ok: true, gatewayId, requestId: request.requestId, request, response, receipt });
   }
 
-  function stats() {
+  function stats(scope) {
+    // Unscoped totals are for operators. Public callers supply authenticated room/seat bindings.
+    if (scope !== undefined) {
+      const own = scopedAccounting.get(scopeKey(scope)) || emptyAccounting();
+      return deepFreeze({ gatewayId, ...own, directModuleNetworkAttempts: 0,
+        externalNetworkAttempts: own.externalNetworkAttemptsUnknown > 0 ? "unknown" : own.externalNetworkAttemptsKnown,
+        providerInjected: provider !== null });
+    }
     return deepFreeze({
       gatewayId,
       calls,

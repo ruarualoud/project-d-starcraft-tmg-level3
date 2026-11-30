@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 
 import { TacticalAdjutantPanel } from "./tactical-adjutant-panel";
+import { useLevel3ClientDomain } from "@/lib/level3/client-domain-provider";
 
 /**
  * Floating companion window chrome. The collapsed state shrink-wraps a
@@ -12,6 +13,16 @@ import { TacticalAdjutantPanel } from "./tactical-adjutant-panel";
  * panel or loses draft state.
  */
 export function TacticalAdjutantDock() {
+  const { connection, view } = useLevel3ClientDomain();
+  const projection = view.roomProjection;
+  // Recovery credentials and ordinary revisions keep the same private chat;
+  // changing its room, seat or match must discard every cached panel state.
+  const scope = JSON.stringify([connection.roomId || null, projection?.viewer?.seatKey || null,
+    projection?.matchBinding?.bindingHash || null]);
+  return <ScopedTacticalAdjutantDock key={scope} />;
+}
+
+function ScopedTacticalAdjutantDock() {
   const { height, width } = useWindowDimensions();
   const [expanded, setExpanded] = useState(false);
   const dockWidth = Math.min(440, Math.max(300, width - 24));

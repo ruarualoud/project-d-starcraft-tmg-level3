@@ -198,8 +198,11 @@ for(const binding of manifest.cards){
   const broadStory=selectStandardWorldInfoV1({snapshot:builtin,eraRank,history:[{role:'user',content:'给我讲讲你的故事'}]});
   const eligible=builtin.card.data.character_book.entries.filter(row=>row.enabled
     &&Number(row.extensions.projectD?.knownFromRank??0)<=eraRank&&Number(row.extensions.projectD?.spoilerRank??0)<=eraRank);
-  assert.deepEqual(broadStory.selected.map(row=>row.id),eligible.map(row=>String(row.id)),
-    'A broad story question supplies the complete era-eligible built-in memories without requiring a character name');
+  if(builtin.card.data.extensions.projectD.contentStatus==='scene_corpus'){
+    assert.deepEqual(broadStory.selected.map(row=>row.id),['story_overview.'+original.characterId],
+      'A broad story uses the reviewed overview; specific scenes are selected by topic without recursive biography flooding');
+  }else assert.deepEqual(broadStory.selected.map(row=>row.id),eligible.map(row=>String(row.id)),
+    'Legacy cards retain their original world-info semantics');
   const built=assembleStandardRoleplayPromptV1({snapshot:builtin,eraRank,history:[{role:'user',content:'讲讲你和雷诺的故事'}]});
   assert(built.worldInfo.selected.every(row=>Number(row.entry.extensions.projectD?.knownFromRank??0)<=eraRank));
   assert(!built.messages.some(row=>row.content.includes('originalPresentationPack')));

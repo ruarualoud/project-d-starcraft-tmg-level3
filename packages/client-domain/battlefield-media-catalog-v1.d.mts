@@ -8,6 +8,12 @@ export interface StarcraftTmgBattlefieldVoicePathsV1 {
   damaged: readonly string[];
   destroyed: readonly string[];
 }
+export interface StarcraftTmgBattlefieldPortraitPresentationV1 {
+  kind: "unit" | "hero" | "structure" | "summon" | "variant" | "assault" | "stealth";
+  accent: string;
+  source: "game_clip" | "sc2_art" | "unit_card_art";
+  position: "top" | "center" | "right";
+}
 export interface StarcraftTmgBattlefieldUnitMediaV1 {
   schemaVersion: "starcraft_tmg_battlefield_unit_media_v1";
   unitKey: string;
@@ -19,6 +25,7 @@ export interface StarcraftTmgBattlefieldUnitMediaV1 {
   voiceChannel: string | null;
   sharedCommunication: boolean;
   portraitAnimated: boolean;
+  portraitPresentation: Readonly<StarcraftTmgBattlefieldPortraitPresentationV1> | null;
   voice: StarcraftTmgBattlefieldVoicePathsV1 | null;
   releaseChannel: StarcraftTmgBattlefieldMediaReleaseChannelV1;
   rightsGatePassedForPublicDistribution: boolean;

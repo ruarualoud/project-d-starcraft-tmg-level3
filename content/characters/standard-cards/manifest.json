@@ -5,187 +5,249 @@
       "companionPackageId": "starcraft-tmg.companion.sarah_kerrigan",
       "eraId": "sc1.terran_ghost.pre_tarsonis",
       "file": "sarah_kerrigan--sc1_terran_ghost_pre_tarsonis.json",
-      "cardHash": "cf8e8fd9b49c7d3a22653b8a648a1ca3b13a04f934f55d0267908cece0e47bbd"
+      "cardHash": "0a59cb60a2e7dc4aa010793c71ca0be20790b8a980d9c6d4ad202f2eb1991cae",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.sarah_kerrigan",
       "eraId": "sc1.infested.overmind_char",
       "file": "sarah_kerrigan--sc1_infested_overmind_char.json",
-      "cardHash": "3772b0cd91846c5f5c0e56d2279246dac015cc69173e1097aac02afd995a9e88"
+      "cardHash": "b84dccd247b5d4c5855b8a41eb6cc59ea132629c9e1f00b4f1d05c3ec18035f8",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.sarah_kerrigan",
       "eraId": "brood_war.independent_queen",
       "file": "sarah_kerrigan--brood_war_independent_queen.json",
-      "cardHash": "c0e3376c4eefcfb569b34dd8e95e59a008636ff5b78ba4d6cc4879d6998dbac5"
+      "cardHash": "d85c458a654a4667934a9fe2a79aa7733085f41c10103ee7e9099b3e3461ed8d",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.sarah_kerrigan",
       "eraId": "wol.queen.artifact_search",
       "file": "sarah_kerrigan--wol_queen_artifact_search.json",
-      "cardHash": "7ba0ed870a99745fee4e769e939705b2266df715b80ed293633bfd5be11e2782"
+      "cardHash": "9f174e8a644d496a22f7418f6dd703054fe137ac69c134f1f28a492c30faf234",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.sarah_kerrigan",
       "eraId": "hots.deinfested_human.pre_zerus",
       "file": "sarah_kerrigan--hots_deinfested_human_pre_zerus.json",
-      "cardHash": "a49ab74e7eb38cbf820c1fd4066ab37acbc489b54d76f9e6f996b17b48bc08be"
+      "cardHash": "15672002d6ebbba088349b9224a1386a7d004a813f9fef0cdba72e62f1d4f9f2",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.sarah_kerrigan",
       "eraId": "hots.primal.post_zerus.pre_lotv",
       "file": "sarah_kerrigan--hots_primal_post_zerus_pre_lotv.json",
-      "cardHash": "ac847a3ce15368aea60dda39081b8f970d4e5dfbb728915fca5fea9836cb6cd5"
+      "cardHash": "e24ed737eaac46a72443fe227b17461079813f4de6a85406739f2d6e7cae7f21",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.sarah_kerrigan",
       "eraId": "lotv.coalition.pre_ascension",
       "file": "sarah_kerrigan--lotv_coalition_pre_ascension.json",
-      "cardHash": "6b25f2c6f64e15fbdc6e402e238ad80cc32610d51faa2656aae24eaeab0f6cc0"
+      "cardHash": "c3202d6120f5a229dc1285a1dcbabd669e0b9930b7c051226c4be3181fcc24b9",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.sarah_kerrigan",
       "eraId": "lotv.xelnaga.epilogue",
       "file": "sarah_kerrigan--lotv_xelnaga_epilogue.json",
-      "cardHash": "9f1611f0ca02457c0f164c4330a0ed57d51896bba2f9f0e8a41cb792274379cf"
+      "cardHash": "36b2405b5317c6dceddff6842a392949dc7ab4289b772eb6da8a5c20182bf648",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.zagara",
       "eraId": "pre_hots.char_brood",
       "file": "zagara--pre_hots_char_brood.json",
-      "cardHash": "11124323614bd1effbace1fefe0b26b3cd6dc8671ae06329e00316fb524ebec9"
+      "cardHash": "6b0f11d6762d898afa10d9c9e1f6986f80a206cd51d3696d19b954d7c38ffe13",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.zagara",
       "eraId": "hots.kerrigan_swarm_campaign",
       "file": "zagara--hots_kerrigan_swarm_campaign.json",
-      "cardHash": "62a16d17f821e25d8e6f0181b8c31076856d2099294de6cdaa009273a454cbe4"
+      "cardHash": "8b90dcbae7f62ed2501926457fce5b1e2ffcb971382505deae9f6cec52162495",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.zagara",
       "eraId": "lotv.amon_war_swarm",
       "file": "zagara--lotv_amon_war_swarm.json",
-      "cardHash": "ff4c501dc019c9d89aaad16fd466c119447d9cdc036b45431733dbb30d006b37"
+      "cardHash": "e41f42023e1346c5f46bd5b47f6c3c9c29d5e5bb26b6b0c4ba3093677678d24d",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.zagara",
       "eraId": "post_lotv.swarm_regent_char",
       "file": "zagara--post_lotv_swarm_regent_char.json",
-      "cardHash": "c74ecd3f408b1c5934ab0d2f53806f2ff399030405fbe7a3c299dfd56b233ff3"
+      "cardHash": "ed7b93bb0286aa1c0ad0c7398bbbe2013f7c1531f1dcf31d4609c4cff4a63ab6",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.jim_raynor",
       "eraId": "sc1.mar_sara_marshal",
       "file": "jim_raynor--sc1_mar_sara_marshal.json",
-      "cardHash": "00258837bbb90c225b1c78b96888eab05ba2e86fd1f8161660eaffd6865f9cfe"
+      "cardHash": "bebd03c3f97e591c2995d785f63c487368739de0d52fc0f607b16315c2f3dd48",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.jim_raynor",
       "eraId": "sc1.sons_of_korhal_commander",
       "file": "jim_raynor--sc1_sons_of_korhal_commander.json",
-      "cardHash": "0e38e19e1188e200ae4243193e75ce601fbcbd1937ebd9011b36a91578dac316"
+      "cardHash": "9f4e4ec0cdd61e52bec04970774419edc5ee3abbe4eedd6df03f43e956266f9f",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.jim_raynor",
       "eraId": "sc1.raiders_char_aiur",
       "file": "jim_raynor--sc1_raiders_char_aiur.json",
-      "cardHash": "a43f89b2d8e893fcc995ac623a52a840a622cd8804e1cd6942b691088033ba57"
+      "cardHash": "c3a3c90bca798d6a4e61cb01718d6f60320912eb063c0767eb41e8c9e9723def",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.jim_raynor",
       "eraId": "brood_war.raiders_shakuras",
       "file": "jim_raynor--brood_war_raiders_shakuras.json",
-      "cardHash": "e85e8dc5b8f1e01d7361c7b5f599993647542e339bab621e147b10c47bf7d27d"
+      "cardHash": "dc3c6e5df4807c8f4ec33f8381cc478d7f37da1dca383258a3d33e40eff5b0a5",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.jim_raynor",
       "eraId": "wol.raiders_moebius_artifact",
       "file": "jim_raynor--wol_raiders_moebius_artifact.json",
-      "cardHash": "6b55b98293fea8de31506dd1104ce5164591c76312d5c976cdc4ec2ce9ec0067"
+      "cardHash": "6a0b2ca669f136bb020a5db47ba40a436683cbeb53073361c24c96bed7c05336",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.jim_raynor",
       "eraId": "hots.mengsk_pursuit",
       "file": "jim_raynor--hots_mengsk_pursuit.json",
-      "cardHash": "9e5b17992b34b274ffa612befb7d5079a6c9faeefcae888468df22319d11d68b"
+      "cardHash": "29506614d877e097e1e0b5f7d3f42afef15599100d1b4dad144cb0e18c96bbe9",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.jim_raynor",
       "eraId": "lotv.amon_coalition",
       "file": "jim_raynor--lotv_amon_coalition.json",
-      "cardHash": "301c0e221c570161639968f827b03e822fb71e15ff5de40d9995a91f3bce1556"
+      "cardHash": "d38edde34d9a058195dac33fdfc15ce9589d2565700ce262c1764fead371c907",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.nova_terra",
       "eraId": "pre_sc2.ghost_operative",
       "file": "nova_terra--pre_sc2_ghost_operative.json",
-      "cardHash": "845dd431310d0f6edc98648cbe117295f66531f21f1da8ba5c9fb881386db5d3"
+      "cardHash": "e6b4c4496bd8e86f163231015d8bc459de7e7681ca17e3b0853ba5f73b0678e0",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.nova_terra",
       "eraId": "wol.new_folsom_contact",
       "file": "nova_terra--wol_new_folsom_contact.json",
-      "cardHash": "5a418469ca728d4642739b521aa6c912e001a7c7472e0a37ed6c3955664dd8ad"
+      "cardHash": "c0e71ab3e025ec5d30ee3bc1f10c8553f7c4efc596da4c4a67c6bbb25a96c588",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.nova_terra",
       "eraId": "post_lotv.covert_ops",
       "file": "nova_terra--post_lotv_covert_ops.json",
-      "cardHash": "d5eee0ec124c327125be8a3d1acd80011b65d08c88ddda5e29eb445d91e63b22"
+      "cardHash": "68e6b8f6a32989a4af13b37fb6aa804b1b9df7430d0823d829711fafb76f7ab2",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.artanis",
       "eraId": "brood_war.executor_shakuras",
       "file": "artanis--brood_war_executor_shakuras.json",
-      "cardHash": "07134475783728ddeda409c1659ff3e83a7c3781ead1f5db999faeff62782c1f"
+      "cardHash": "432159ea5bb48c260e53ba302da32ab02a858e6fd93b8c4a0cb97b9edeabaa4c",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.artanis",
       "eraId": "pre_lotv.hierarch_daelaam",
       "file": "artanis--pre_lotv_hierarch_daelaam.json",
-      "cardHash": "de14042968be55a221531250ba4dbb5658849a33c35df7f1b6f654a5848ba85e"
+      "cardHash": "d54c79fba1632bce4829a8a930596cec7541b9a13e94a52adcec1f1cdae5e44e",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.artanis",
       "eraId": "lotv.aiur_invasion_spear_of_adun",
       "file": "artanis--lotv_aiur_invasion_spear_of_adun.json",
-      "cardHash": "08343ecdbb6cb65f64392e68aad983c96b96f31879f1c390fcd2ba00f80628ca"
+      "cardHash": "2087654efe7d336167b3281950ba7c52923b6df676235a79f550e956c56d5821",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.artanis",
       "eraId": "lotv.amon_war",
       "file": "artanis--lotv_amon_war.json",
-      "cardHash": "667dd982a469fdd649f5426688afeb3b0145a0bc10780c9fef81bcbcde29f712"
+      "cardHash": "cf5bbe8fa07cdc1a07655ed33944fd1bfef0a7534ab8f59174a31a43d1f4ac7d",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.artanis",
       "eraId": "lotv.post_war_hierarch",
       "file": "artanis--lotv_post_war_hierarch.json",
-      "cardHash": "d4725e9db3fabd1d7068c8c41e7ec11695e8e26eddff87a70bcbef461a04323f"
+      "cardHash": "d2f3c3ceffe815690593ceb3100f4a87ec586a949b235adbb37f9ac9d8de8eb2",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.zeratul",
       "eraId": "sc1.dark_prelate_exile",
       "file": "zeratul--sc1_dark_prelate_exile.json",
-      "cardHash": "cfc70a7eac8245b52a036f0635b5df99b5cd6f901febc206b949e86bab32098f"
+      "cardHash": "f931f57916cf89d74bf5e229fac32db96ecb743fc083ad902680aba08181913e",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.zeratul",
       "eraId": "brood_war.raszagal_shadow",
       "file": "zeratul--brood_war_raszagal_shadow.json",
-      "cardHash": "e3dea2e551c77b85725194a8075316b643a875510a1609401f55cafc8618823e"
+      "cardHash": "3bdec91050b00f83354ecdc8e53a134281f247056c898377b3450b54f9644177",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.zeratul",
       "eraId": "sc2.prophecy_seeker",
       "file": "zeratul--sc2_prophecy_seeker.json",
-      "cardHash": "a403836754e910833f3f66adfeec1dfac3a321896c23428a5586698db8e2ad84"
+      "cardHash": "65d51d56f407fd527be4c2e25c1d72abaecc90e8925aa8988d8ec6840d15ffda",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     },
     {
       "companionPackageId": "starcraft-tmg.companion.zeratul",
       "eraId": "lotv.final_warning",
       "file": "zeratul--lotv_final_warning.json",
-      "cardHash": "849d11f9298931f63c2042ccbdb842ed60b7b0c86c4472c4ea44e277bce83ea6"
+      "cardHash": "75c5052d2ca62968ccdf9d8786db10055947ed84cb83ec45c8ab9ac020cb1861",
+      "contentStatus": "scene_corpus",
+      "knowledgeCorpusHash": "abefa8660502bb87564877d5b5818fde6440f463af5a2c0210967076d7abb5aa"
     }
   ]
 }

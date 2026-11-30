@@ -1,4 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
+import { enemyUnitIds, inspectOfficialMultiModelCasualtySelectionV1, legalNextEngagedCasualties, targetEdges }
+  from "./official-multi-model-casualty-selection-v1.mjs";
+export { inspectOfficialMultiModelCasualtySelectionV1 } from "./official-multi-model-casualty-selection-v1.mjs";
 
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
@@ -124,59 +127,6 @@ function targetLedger(piece) {
   return { ...body, targetLedgerHash: hashStarcraftTmgContract(body) };
 }
 
-function targetEdges(graph, targetPieceId, activeModelIds) {
-  const active = new Set(activeModelIds);
-  return graph.modelEdges.filter((edge) => (
-    edge.leftUnitId === targetPieceId && active.has(edge.leftModelId)
-      || edge.rightUnitId === targetPieceId && active.has(edge.rightModelId)
-  ));
-}
-
-function targetModelId(edge, targetPieceId) {
-  return edge.leftUnitId === targetPieceId ? edge.leftModelId : edge.rightModelId;
-}
-
-function enemyUnitId(edge, targetPieceId) {
-  return edge.leftUnitId === targetPieceId ? edge.rightUnitId : edge.leftUnitId;
-}
-
-function enemyUnitIds(edges, targetPieceId) {
-  return [...new Set(edges.map((edge) => enemyUnitId(edge, targetPieceId)))].sort();
-}
-
-function casualtyTier(modelId, edges, targetPieceId) {
-  const contacts = edges.filter((edge) => targetModelId(edge, targetPieceId) === modelId);
-  if (contacts.length === 0) return 1;
-  return contacts.some((edge) => Number(edge.horizontalBaseGapMilliInches) === 0) ? 3 : 2;
-}
-
-function legalNextEngagedCasualties(graph, targetPieceId, remainingModelIds) {
-  const edges = targetEdges(graph, targetPieceId, remainingModelIds);
-  const currentEnemyUnitIds = enemyUnitIds(edges, targetPieceId);
-  const rows = remainingModelIds.map((modelId) => {
-    const afterIds = remainingModelIds.filter((id) => id !== modelId);
-    const afterEnemyUnitIds = enemyUnitIds(
-      targetEdges(graph, targetPieceId, afterIds),
-      targetPieceId,
-    );
-    return {
-      modelId,
-      tier: casualtyTier(modelId, edges, targetPieceId),
-      preservesAllEngagements: currentEnemyUnitIds.every((id) => (
-        afterEnemyUnitIds.includes(id)
-      )),
-    };
-  });
-  const preserving = rows.filter((row) => row.preservesAllEngagements);
-  if (preserving.length === 0) {
-    return rows.map((row) => row.modelId).sort((left, right) => left.localeCompare(right));
-  }
-  const minimumTier = Math.min(...preserving.map((row) => row.tier));
-  return preserving.filter((row) => row.tier === minimumTier)
-    .map((row) => row.modelId)
-    .sort((left, right) => left.localeCompare(right));
-}
-
 function enumerateSequences(input) {
   if (input.casualtyCount === 0) return [[]];
   const results = [];
@@ -209,46 +159,6 @@ function permutationCountUpperBound(candidateCount, casualtyCount) {
     count *= BigInt(candidateCount - index);
   }
   return count;
-}
-
-// One prefix evaluator for model guidance, tool validation and final execution.
-// The caller supplies the current Rules-owned contract, never model-made edges.
-export function inspectOfficialMultiModelCasualtySelectionV1({
-  targetPieceId, selectionContract, casualtyModelIds = [], complete = true,
-}) {
-  const contract = selectionContract;
-  if (!object(contract) || !String(targetPieceId || '')
-    || !Array.isArray(contract.candidateModelIds)
-    || !Number.isSafeInteger(contract.casualtyCount)
-    || !Array.isArray(contract.relevantModelEdges)) {
-    fail('MULTI_MODEL_CASUALTY_SELECTION_CONTRACT_INVALID');
-  }
-  const graph = {modelEdges: contract.relevantModelEdges};
-  let remaining = [...contract.candidateModelIds];
-  const next = () => contract.orderedRemovalRequired
-    ? legalNextEngagedCasualties(graph, targetPieceId, remaining)
-    : [...remaining];
-  const reject = (code, index, allowedValues) => freezeDeep({
-    valid:false, code, invalidIndex:index, legalNextModelIds:allowedValues,
-    acceptedPrefix:Array.isArray(casualtyModelIds) ? casualtyModelIds.slice(0,index ?? 0) : [],
-    remainingChoices:remaining, casualtyCount:contract.casualtyCount,
-    trainingTruth:false,
-  });
-  if (!Array.isArray(casualtyModelIds)
-    || casualtyModelIds.length > contract.casualtyCount
-    || (complete && casualtyModelIds.length !== contract.casualtyCount)) {
-    return reject('casualty_count_invalid', null, next());
-  }
-  for (const [index, modelId] of casualtyModelIds.entries()) {
-    const allowed = next();
-    if (!remaining.includes(modelId)) return reject('casualty_model_not_remaining', index, allowed);
-    if (!allowed.includes(modelId)) return reject('casualty_removal_order_invalid', index, allowed);
-    remaining = remaining.filter(id => id !== modelId);
-  }
-  return freezeDeep({valid:true, acceptedPrefix:[...casualtyModelIds],
-    legalNextModelIds:casualtyModelIds.length < contract.casualtyCount ? next() : [],
-    remainingChoices:remaining, casualtyCount:contract.casualtyCount,
-    complete:casualtyModelIds.length === contract.casualtyCount, trainingTruth:false});
 }
 
 function selectionBody(domain, casualtyModelIdsInput) {

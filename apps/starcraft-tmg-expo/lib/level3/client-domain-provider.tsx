@@ -216,7 +216,7 @@ interface Level3ClientDomainContextValue {
   companionProduct: StarcraftTmgCompanionProductClient;
   hostedPhysical: { operate(taskId: string, operation: 'delegate' | 'complete' | 'dispute', reason?: string): Promise<any> };
   learningProduct: { request(method: 'GET'|'POST', suffix?: string, body?: unknown): Promise<any> };
-  productRoomKey: { read(): Promise<any>; replace(key: string,options?:{remember?:boolean}): Promise<any>; revoke(): Promise<any> };
+  productRoomKey: { read(): Promise<any>; selectProvider(providerType:string):Promise<any>; replace(key: string,options?:{remember?:boolean;providerType?:string}): Promise<any>; revoke(options?:{providerType?:string}): Promise<any> };
   bindRoom(input: BindRoomInput): Promise<StarcraftTmgClientResult>;
   ingestRoomUrl(url: string): Promise<RoomAccessIngressResult>;
   dispatch(intent: StarcraftTmgClientIntent): Promise<StarcraftTmgClientResult>;
@@ -294,6 +294,34 @@ const INITIAL_ROOM_ACCESS: RoomAccessIngressView = Object.freeze({
   credentialPersisted: false,
 });
 
+const BROWSER_SEAT_TAB_KEY = "sc-active-room-tab";
+
+function readBrowserRoomTab(): { roomId: string; tabId: string } | null {
+  try {
+    const saved = JSON.parse(window.sessionStorage.getItem(BROWSER_SEAT_TAB_KEY) || "null");
+    if (/^product-[a-z0-9-]{1,120}$/u.test(saved?.roomId)
+      && /^[a-f0-9-]{36}$/u.test(saved?.tabId)) return { roomId: saved.roomId, tabId: saved.tabId };
+  } catch {
+    // Some browser policies disable sessionStorage.
+  }
+  return null;
+}
+
+function browserRoomTabForUrl(rawUrl: string | null) {
+  if (Platform.OS !== "web") return null;
+  const saved = readBrowserRoomTab();
+  if (!saved) return null;
+  try {
+    const url = new URL(rawUrl || window.location.href);
+    if (url.origin !== window.location.origin || url.hash) return null;
+    if (/^\/(?:\(tabs\)\/)?match\/?$/u.test(url.pathname)
+      || url.pathname === `/room/${saved.roomId}`) return saved;
+  } catch {
+    // A malformed URL still goes through the normal ingress checks.
+  }
+  return null;
+}
+
 function createProductRuntime(): StarcraftTmgExpoClientRuntime {
   const web = Platform.OS === "web";
   // Network authority is unknown until NetInfo reports. Starting offline is
@@ -332,6 +360,7 @@ function createProductRuntime(): StarcraftTmgExpoClientRuntime {
     enableRoleAgentSession: web,
     enableSecureProviderSession: web,
     allowHeadlessFallback: true,
+    startLifecycleDetached: true,
   });
 }
 
@@ -340,8 +369,13 @@ export function Level3ClientDomainProvider({ children }: PropsWithChildren) {
   if (!runtimeRef.current) runtimeRef.current = createProductRuntime();
 
   const runtime = runtimeRef.current;
+  useEffect(() => {
+    runtime.setLifecycleAttached(true);
+    return () => runtime.setLifecycleAttached(false);
+  }, [runtime]);
   const clientDomain = runtime.clientDomain;
   const secureProviderSession = runtime.secureProviderSession;
+  const browserSeat = runtime.browserSeat;
   const companionProductRef = useRef<StarcraftTmgCompanionProductClient | null>(
     null,
   );
@@ -409,16 +443,16 @@ export function Level3ClientDomainProvider({ children }: PropsWithChildren) {
   );
 
   useEffect(() => {
-    const roomId = view.roomProjection?.room?.roomId;
+    const roomId = view.locator?.roomId;
     if (!roomId?.startsWith('product-') || !connection.online || !connection.visible) return;
+    const canProbe = (phase: string) => ['ready', 'offline_read_only', 'unavailable'].includes(phase);
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
     let controller: AbortController | null = null;
     const poll = async () => {
       try {
         const current = clientDomain.read();
-        if (current.phase !== 'ready' || current.pendingPreview
-          || current.roomProjection?.room?.roomId !== roomId) return;
+        if (!canProbe(current.phase) || current.locator?.roomId !== roomId) return;
         controller = new AbortController();
         const timeout = setTimeout(() => controller?.abort(), 15_000);
         let version;
@@ -431,9 +465,10 @@ export function Level3ClientDomainProvider({ children }: PropsWithChildren) {
         const latest = clientDomain.read();
         if (!stopped && version.ok === true && version.roomId === roomId
           && Number.isSafeInteger(version.stateRevision)
-          && latest.phase === 'ready' && !latest.pendingPreview
-          && latest.roomProjection?.room?.roomId === roomId
-          && version.stateRevision > latest.roomProjection.room.stateRevision) {
+          && canProbe(latest.phase) && latest.locator?.roomId === roomId
+          && latest.roomProjection?.viewer?.seatKey === current.roomProjection?.viewer?.seatKey
+          && (latest.phase !== 'ready'
+            || version.stateRevision > (latest.roomProjection?.room?.stateRevision ?? -1))) {
           await clientDomain.dispatch({ type: 'refresh' });
         }
       } catch {
@@ -446,7 +481,7 @@ export function Level3ClientDomainProvider({ children }: PropsWithChildren) {
     };
     void poll();
     return () => { stopped = true; clearTimeout(timer); controller?.abort(); };
-  }, [clientDomain, view.roomProjection?.room?.roomId, connection.online, connection.visible]);
+  }, [clientDomain, view.locator?.roomId, connection.online, connection.visible]);
 
   const bindRoom = useCallback(
     async ({ roomId, locale }: BindRoomInput) => {
@@ -580,6 +615,17 @@ export function Level3ClientDomainProvider({ children }: PropsWithChildren) {
           surface: runtime.surface,
           locale: browserLanguage(),
         });
+        if (browserSeat && result.ok && parsed.access && Platform.OS === "web"
+          && parsed.locator.roomId.startsWith("product-") && clientDomain.read().roomProjection?.viewer?.seatKey) {
+          try {
+            const tabId = window.crypto.randomUUID();
+            const saved = await browserSeat.remember(parsed.locator.roomId, tabId);
+            if (saved?.ok) window.sessionStorage.setItem(BROWSER_SEAT_TAB_KEY,
+              JSON.stringify({ roomId: parsed.locator.roomId, tabId }));
+          } catch {
+            // An active seat still works when the browser denies persistence.
+          }
+        }
         if (!result.ok) {
           // Keep a fingerprint only for in-flight and completed ingestion.
           // A transient failure must not trap a still-unconsumed capability.
@@ -611,11 +657,12 @@ export function Level3ClientDomainProvider({ children }: PropsWithChildren) {
       ingressQueueRef.current = queued;
       return queued;
     },
-    [clientDomain, runtime.surface],
+    [browserSeat, clientDomain, runtime.surface],
   );
 
   useEffect(() => {
     let active = true;
+    let restoreTimer: ReturnType<typeof setTimeout> | undefined;
     const acceptIfRoomUrl = (url: string | null) => {
       if (active && url && isStarcraftTmgRoomAccessCandidate(url)) {
         void ingestRoomUrl(url);
@@ -623,7 +670,8 @@ export function Level3ClientDomainProvider({ children }: PropsWithChildren) {
     };
     const settleInitialUrl = (url: string | null) => {
       if (!active) return;
-      if (url && isStarcraftTmgRoomAccessCandidate(url)) {
+      const saved = browserSeat ? browserRoomTabForUrl(url) : null;
+      if (!saved && url && isStarcraftTmgRoomAccessCandidate(url)) {
         void ingestRoomUrl(url).then((result) => {
           if (!active) return;
           setInitialRoomUrl({
@@ -644,6 +692,33 @@ export function Level3ClientDomainProvider({ children }: PropsWithChildren) {
             credentialPersisted: false,
           });
         });
+        return;
+      }
+      if (saved && browserSeat) {
+        setRoomAccess({ ...INITIAL_ROOM_ACCESS, status: "capturing", roomId: saved.roomId });
+        const isCurrent = () => active && seenUrlFingerprintsRef.current.size === 0;
+        const restore = async () => {
+          if (!isCurrent()) return;
+          const outcome = await browserSeat.resume(saved.roomId, saved.tabId, runtime.surface, browserLanguage(), isCurrent);
+          if (!isCurrent()) return;
+          if (outcome.retry) {
+            restoreTimer = setTimeout(() => void restore(), 5_000);
+            return;
+          }
+          const accepted = outcome.result?.ok === true;
+          const current = clientDomain.read();
+          if (!accepted && (!current.locator?.roomId || current.phase === "authentication_required")) {
+            try { window.sessionStorage.removeItem(BROWSER_SEAT_TAB_KEY); } catch {}
+          }
+          setRoomAccess({
+            ...INITIAL_ROOM_ACCESS,
+            status: accepted ? "bound" : "rejected",
+            roomId: saved.roomId,
+            errorCode: accepted ? null : outcome.result?.rejection?.code ?? "WEB_SEAT_SESSION_UNAVAILABLE",
+          });
+          setInitialRoomUrl({ checked: true, errorCode: null });
+        };
+        void restore();
         return;
       }
       setInitialRoomUrl({ checked: true, errorCode: null });
@@ -674,9 +749,10 @@ export function Level3ClientDomainProvider({ children }: PropsWithChildren) {
     });
     return () => {
       active = false;
+      if (restoreTimer) clearTimeout(restoreTimer);
       subscription.remove();
     };
-  }, [ingestRoomUrl]);
+  }, [browserSeat, clientDomain, ingestRoomUrl, runtime.surface]);
   const dispatch = useCallback(
     (intent: StarcraftTmgClientIntent) => clientDomain.dispatch(intent),
     [clientDomain],

@@ -1,12 +1,16 @@
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {COMPANION_CATALOGUE_V1} from '../content/characters/companion-catalogue-v1.mjs';
 import {KERRIGAN_LORE_KNOWLEDGE_V1} from '../content/characters/kerrigan-lore-knowledge-v1.mjs';
 import {readStandardCharacterCardV1} from '../packages/companion-backend-module-v1/standard-roleplay-v1.mjs';
+import {readCharacterKnowledgeCorpusV1,applyCharacterKnowledgeProfileV1} from '../packages/character-agent/character-knowledge-corpus-v1.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const directory=path.join(root,'content/characters/standard-cards');
+let knowledgeCorpus=null;
+try{knowledgeCorpus=readCharacterKnowledgeCorpusV1(await readFile(path.join(root,'content/characters/corpus/starcraft/character-knowledge-v1.json'),'utf8'));}
+catch(error){if(error.code!=='ENOENT')throw error;}
 await mkdir(directory,{recursive:true});
 const clone=v=>JSON.parse(JSON.stringify(v));
 const factRanks={
@@ -76,6 +80,7 @@ for(const entry of COMPANION_CATALOGUE_V1.entries){
     }
   }
   for(const era of pack.eras){
+    const hasKnowledge=knowledgeCorpus?.corpus.profiles.some(profile=>profile.characterId===entry.characterId&&profile.eraId===era.personaState);
     const cardId='starcraft-tmg.standard-card.'+slug+'.'+era.personaState;
     const aliases=pack.identity.aliases.filter(alias=>!(slug==='sarah_kerrigan'&&era.knowledgeRank<20&&alias==='Queen of Blades')
       &&!(slug==='artanis'&&era.knowledgeRank<50&&alias==='Hierarch Artanis')
@@ -87,7 +92,7 @@ for(const entry of COMPANION_CATALOGUE_V1.entries){
     const examples=slug==='sarah_kerrigan'
       ? '<START>\n{{user}}: 从你和吉姆雷诺的相遇开始吧。\n{{char}}: 我在安提加主星执行一次任务时，第一次认识了吉姆。\n<START>\n{{user}}: 你们初遇时说了什么？\n{{char}}: 那段原话，我不能准确复述。'
       : '<START>\n{{user}}: 你是谁？\n{{char}}: '+identityReplies[slug]+'\n<START>\n{{user}}: 我想听你讲自己的经历。\n{{char}}: 你想从哪一段说起？';
-    const card={spec:'chara_card_v3',spec_version:'3.0',data:{name,nickname:name,
+    let card={spec:'chara_card_v3',spec_version:'3.0',data:{name,nickname:name,
       description:`{{char}}是星际争霸中的${name}（${pack.identity.displayName}）。别名：${aliases.join('、')}。当前身份与时代：${era.titleZh}。`,
       personality,scenario:`{{char}}与{{user}}正在通讯频道交谈，可以聊往事、人物关系或讨论已公开的当前战局。当前角色时代为${era.titleZh}，不掌握之后时代的事件结局。`,
       first_mes:greetings[slug],mes_example:examples,
@@ -97,16 +102,19 @@ for(const entry of COMPANION_CATALOGUE_V1.entries){
       alternate_greetings:['{{user}}，你想从哪一段开始谈？'],group_only_greetings:['{{user}}，我在听。轮到我时，我会说出自己的看法。'],
       tags:[...pack.tags,'Character Card V3','Project D'],creator:'Project D',character_version:'2.0.0',
       source:sources.map(source=>source.url),assets:[],
-        character_book:{name:name+' · 世界书',description:'原资料完整保留；运行时按关键词、预算与时代扩展选择整条内容。',scan_depth:2,token_budget:4096,recursive_scanning:true,extensions:{},entries:books.map(book=>({...clone(book),keys:[...new Set([...book.keys,...storyKeys])]}))},
+      character_book:{name:name+' · 世界书',description:'原资料完整保留；运行时按关键词、预算与时代扩展选择整条内容。',scan_depth:2,token_budget:4096,recursive_scanning:true,extensions:{},entries:books.map(book=>({...clone(book),keys:[...new Set([...book.keys,...storyKeys])]}))},
       extensions:{projectD:{cardId,characterId:entry.characterId,companionPackageId:'starcraft-tmg.companion.'+slug,
         eraId:era.personaState,eraRank:era.knowledgeRank,originalPresentationPack:clone(pack),
+        contentStatus:'legacy_summary_only',
         ...(slug==='sarah_kerrigan'?{loreAudit:{libraryId:KERRIGAN_LORE_KNOWLEDGE_V1.libraryId,version:KERRIGAN_LORE_KNOWLEDGE_V1.version,
           sources:clone(KERRIGAN_LORE_KNOWLEDGE_V1.sources),unknownTopics:clone(KERRIGAN_LORE_KNOWLEDGE_V1.unknownTopics)}}:{}),
         rulesAuthority:'external_rules_service',roomMutationAuthority:false,trainingTruth:false}},
     }};
+    if(hasKnowledge)card=applyCharacterKnowledgeProfileV1(card,knowledgeCorpus,{characterId:entry.characterId,eraId:era.personaState});
     const snapshot=readStandardCharacterCardV1(card),filename=slug+'--'+era.personaState.replace(/[^a-z0-9_-]/giu,'_')+'.json';
     await writeFile(path.join(directory,filename),snapshot.serialized);
-    manifest.push({companionPackageId:'starcraft-tmg.companion.'+slug,eraId:era.personaState,file:filename,cardHash:snapshot.cardHash});
+    manifest.push({companionPackageId:'starcraft-tmg.companion.'+slug,eraId:era.personaState,file:filename,cardHash:snapshot.cardHash,
+      contentStatus:hasKnowledge?'scene_corpus':'legacy_summary_only',...(hasKnowledge?{knowledgeCorpusHash:knowledgeCorpus.corpusHash}:{})});
   }
 }
 await writeFile(path.join(directory,'manifest.json'),JSON.stringify({schemaVersion:'project_d.standard_character_card_manifest.v1',cards:manifest},null,2)+'\n');

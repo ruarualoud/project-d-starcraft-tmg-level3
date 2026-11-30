@@ -182,6 +182,35 @@ export const wave3UnitMedia = {
   }
 };
 
+// Presentation labels describe the portrait subject. The army record remains authoritative.
+export const wave3PortraitSubjects = Object.freeze({
+  adept: { kind: "unit", accent: "#67e8f9", sc2: "webp" },
+  auto_turret: { kind: "summon", accent: "#fbbf24", silent: true },
+  bile_launcher: { kind: "structure", accent: "#bef264", silent: true },
+  corpser__roach_: { kind: "variant", accent: "#86efac" },
+  holo_decoy: { kind: "summon", accent: "#a5f3fc", silent: true },
+  immortal: { kind: "unit", accent: "#93c5fd", sc2: "webp", position: "top" },
+  kerrigan_swarm_raptor__zergling_: { kind: "variant", accent: "#fbbf24" },
+  nerazim_watchers__adept_: { kind: "variant", accent: "#c4b5fd" },
+  nova_assault_mode: { kind: "assault", accent: "#fda4af", useCharacterClip: true },
+  nova_stealth_mode: { kind: "stealth", accent: "#93c5fd", useCharacterClip: true },
+  omega_worm: { kind: "structure", accent: "#fdba74" },
+  point_defense_drone: { kind: "summon", accent: "#7dd3fc", silent: true },
+  praetor_guard__zealot_: { kind: "variant", accent: "#fde68a" },
+  pylon: { kind: "structure", accent: "#a5b4fc" },
+  raptor__zergling_: { kind: "variant", accent: "#fda4af" },
+  ravager: { kind: "unit", accent: "#f0abfc", sc2: "webp" },
+  raynor_s_raider__marine_: { kind: "variant", accent: "#7dd3fc" },
+  roachling: { kind: "summon", accent: "#86efac" },
+  sabotage_drone: { kind: "summon", accent: "#fdba74", silent: true },
+  spec_ops_marauder__marauder_: { kind: "variant", accent: "#c4b5fd" },
+  swarmling__zergling_: { kind: "variant", accent: "#86efac" },
+  twilight_templar__high_templar_: { kind: "variant", accent: "#f9a8d4" },
+  vile__roach_: { kind: "variant", accent: "#d8b4fe" },
+  vileling__zergling_: { kind: "variant", accent: "#c4b5fd" },
+  zagara: { kind: "hero", accent: "#f0abfc", sc2: "png", position: "right", silent: true },
+});
+
 export const wave3VoiceEvents = {
   "marauder": {
     "selected": [

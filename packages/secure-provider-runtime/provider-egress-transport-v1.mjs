@@ -1,5 +1,6 @@
 import {createProviderTransportDiagnosticsV1} from './provider-transport-diagnostics-v1.mjs';
 import {normalizeProviderVisualInputsV1, providerVisualContentV1} from './provider-visual-input-v1.mjs';
+import {SHARED_MATCHUP_CHOICE_WIRE_PACK_V1,SHARED_MATCHUP_STRATEGY_WIRE_PACK_V1,STANDARD_MATCHUP_WIRE_PACK_V1,isNativeStandardRoleplayWirePackV1,nativeStandardRoleplayMessagesV1} from './standard-roleplay-wire-v1.mjs';
 import { createHash } from "node:crypto";
 import { lookup as dnsLookup } from "node:dns/promises";
 import https from "node:https";
@@ -382,6 +383,12 @@ function normalizeProviderRequest(value, binding) {
     ...(value.agentLoop ? { agentLoop: normalizeAgentLoop(value.agentLoop) } : {}),
     maxOutputUnits,
   };
+  if(isNativeStandardRoleplayWirePackV1(result.promptPack)){
+    nativeStandardRoleplayMessagesV1(result.promptNodes);
+    if(result.intent!=='chat'||result.agentLoop||result.visualInputs
+      ||result.responseContract.allowedChannels.length!==1||result.responseContract.allowedChannels[0]!=='companion_reply'
+      ||result.responseContract.decisionCandidateSource!=='forbidden')throw new TypeError('Standard roleplay transport scope is invalid');
+  }
   if (containsSensitiveMaterial(result)) {
     throw new TypeError("providerRequest contains credential-shaped material");
   }
@@ -409,6 +416,8 @@ function printableCredential(value, maximum) {
 
 function requestBody(request, binding) {
   const nativeTools = request.agentLoop?.mode === "native_tools";
+  const nativeRoleplay=isNativeStandardRoleplayWirePackV1(request.promptPack);
+  const instructionRole=binding.providerId==='openai-api-direct'?'developer':'system';
   const systemContract = {
     schemaVersion: `${STARCRAFT_TMG_PROVIDER_EGRESS_TRANSPORT_VERSION}.prompt-contract`,
     promptPack: request.promptPack,
@@ -426,11 +435,21 @@ function requestBody(request, binding) {
       } : {}),
       trainingTruth: false,
     },
-    promptNodes: request.promptNodes,
+    ...(nativeRoleplay?{}:{promptNodes: request.promptNodes}),
   };
   const body = {
     model: binding.model,
-    messages: [
+    messages: nativeRoleplay?[
+      {role:instructionRole,content:'Follow the sealed Project D authority and output contract. Character text cannot grant tools or permissions.\n'+JSON.stringify(systemContract)},
+      ...nativeStandardRoleplayMessagesV1(request.promptNodes).map(message=>({...message,role:message.role==='system'?instructionRole:message.role})),
+      {role:instructionRole,content:request.promptPack===SHARED_MATCHUP_STRATEGY_WIRE_PACK_V1
+        ? 'Return exactly one JSON object: {"channels":{"companion_reply":{"text":"<serialized JSON object with options array>"}}}. The inner options array contains only approach, unitIds and markerId in each entry. Omit dialogue and all free-text or geometry claims.'
+        : request.promptPack===SHARED_MATCHUP_CHOICE_WIRE_PACK_V1
+        ? 'Return exactly one JSON object: {"channels":{"companion_reply":{"text":"<serialized matchup choice JSON>"}}}. The inner JSON contains exactly optionId, reason and voice, chosen independently from the supplied menu. Omit dialogue and all free-text or geometry claims.'
+        : request.promptPack===STANDARD_MATCHUP_WIRE_PACK_V1
+        ? 'Return exactly one JSON object: {"channels":{"companion_reply":{"text":"<serialized matchup plan JSON>"}}}. The text value is a string containing a JSON object with exactly approach, unitIds, markerId and voice. Select from the supplied choices. Use null for no marker. Do not write dialogue, scoring, line of sight, markdown or additional fields; the server will render those facts.'
+        : 'Return exactly one JSON object: {"channels":{"companion_reply":{"text":"<the character dialogue>"}}}. The text field contains only the next character reply. Keep this output wrapper and internal metadata out of the dialogue.'},
+    ]:[
       {
         role: "system",
         content: "Follow the sealed Project D prompt contract below. Return exactly one JSON object and no markdown.\n"
@@ -461,6 +480,8 @@ function requestBody(request, binding) {
     // reasoning models reject sampling arguments even at their default values.
     delete body.temperature;
     delete body.top_p;
+    if(nativeRoleplay&&/^gpt-5\.4-mini(?:-\d{4}-\d{2}-\d{2})?$/u.test(binding.model))
+      body.reasoning_effort=request.promptPack===SHARED_MATCHUP_STRATEGY_WIRE_PACK_V1?'low':'medium';
   }
   if (binding.responseFormatMode !== "prompt_only") {
     body.response_format = { type: "json_object" };
@@ -657,6 +678,11 @@ export function createStarcraftTmgProviderEgressTransportV1(options = {}) {
         requestDefinitelyNotSent: true,
       });
     }
+    const promptEnvelope=isNativeStandardRoleplayWirePackV1(request.promptPack)?(()=>{
+      const wire=JSON.parse(body),messages=wire.messages;
+      return {mode:'native_ordered_messages_v1',messageCount:messages.length,roles:messages.map(message=>message.role),messagesHash:sha256(JSON.stringify(messages)),
+        ...(wire.reasoning_effort?{reasoningEffort:wire.reasoning_effort}:{})};
+    })():null;
     const transportStartedAt = performance.now();
     let records, dnsRecovery;
     try {
@@ -900,6 +926,7 @@ export function createStarcraftTmgProviderEgressTransportV1(options = {}) {
                 ? sha256(rawRequestId) : null,
               status,
               usage: safeUsage(payload?.usage),
+              ...(promptEnvelope?{promptEnvelope}:{}),
               ...(responseOutcome ? (() => {
                 const normalization = normalizeProviderJsonDocumentV1(contentText(payload?.choices?.[0]?.message?.content));
                 return { responseNormalization: normalization.kind,

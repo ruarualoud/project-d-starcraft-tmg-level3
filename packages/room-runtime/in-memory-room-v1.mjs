@@ -1,4 +1,6 @@
 import { randomBytes } from "node:crypto";
+import { COMBAT_TIMELINE_JOURNAL_WINDOW, combatTimelineContextV1, projectCombatTimelineV1 } from "./combat-timeline-v1.mjs";
+import { evaluateNativeSpecialTerrainLosEntriesV1 } from "../rule-atoms/official-special-terrain-rules-kernel-v1.mjs";
 import {
   createStarcraftTmgAuthoritativeEngine,
   hashStarcraftTmgContract,
@@ -214,6 +216,71 @@ export function starcraftTmgVisibleRosterSideKeysV2(state, seatKey = null) {
   return { alliedSideKeys, visiblePrivateSideKeys };
 }
 
+function battleAbilityBlocks(state, seatKey) {
+  if (!seatKey) return [];
+  const selectedRoutes = state.officialSelectedRosterAbilitySourceBundle?.routes ?? [];
+  const reactionRoutes = state.officialReactionFamilySourceBundle?.routes ?? [];
+  const lifecycleRoutes = state.officialUnitLifecycleFamilySourceBundle?.routes ?? [];
+  const activeRoutes = [...selectedRoutes,
+    ...(state.officialCharacteristicStatusFamilySourceBundle?.routes ?? []),
+    ...(state.officialRelocationFamilySourceBundle?.routes ?? []), ...lifecycleRoutes];
+  const isRepeatable = route => /\bREPEATABLE\b/iu.test(`${route.activationText ?? ""} ${route.sourceText ?? ""}`);
+  const cards = state.cardResources?.[seatKey] ?? [];
+  const cardIds = new Set(cards.map(card => card.cardInstanceId));
+  const paymentByEffect = new Map();
+  for (const { events } of state.log ?? []) {
+    const reaction = events?.find(event => event.type === "reaction_ability_resolved" && event.sideKey === seatKey);
+    if (!reaction?.effectHash) continue;
+    const paid = events.filter(event => event.type === "reaction_resource_paid")
+      .flatMap(event => event.exhaustedCardInstanceIds ?? []).filter(id => cardIds.has(id));
+    if (paid.length) paymentByEffect.set(reaction.effectHash, [...new Set(paid)]);
+  }
+  const blocks = new Map();
+  function block(sourceId, abilityName, reason, paidCardInstanceIds = []) {
+    if (typeof sourceId === "string" && typeof abilityName === "string") {
+      const key = JSON.stringify([sourceId, abilityName]);
+      const linkedCards = [...new Set([...(blocks.get(key)?.paidCardInstanceIds ?? []), ...paidCardInstanceIds])];
+      blocks.set(key, { sourceId, abilityName, reason, ...(linkedCards.length ? { paidCardInstanceIds: linkedCards } : {}) });
+    }
+  }
+  const activeUses = [
+    ...(state.activeAbilityUseHistory ?? []).map(use => ({
+      use, route: activeRoutes.find(row => (row.routeId ?? row.definitionId) === use.routeId),
+    })),
+    ...(state.unitLifecycleUseHistory ?? []).map(use => ({
+      use, route: lifecycleRoutes.find(row => row.definitionId === use.definitionId),
+    })),
+  ];
+  for (const { use, route } of activeUses) {
+    if (use.sideKey !== seatKey || !route) continue;
+    const sourceId = use.sourceInstanceId ?? use.pieceId;
+    const name = use.abilityName ?? route.abilityName;
+    if (route.oncePerGame === true) block(sourceId, name, "used_this_game");
+    else if ((!use.definitionId || route.actionKind === "active_ability") && use.round === state.round && !isRepeatable(route)) {
+      block(sourceId, name, "used_this_round");
+    }
+  }
+  for (const use of state.officialReactionHistory ?? []) {
+    if (use.sideKey !== seatKey) continue;
+    const route = reactionRoutes.find(row => row.definitionId === use.definitionId);
+    const paid = paymentByEffect.get(use.effectHash);
+    if (route?.oncePerGame === true) block(use.sourceInstanceId, use.abilityName, "used_this_game", paid);
+    else if (route && use.round === state.round && !isRepeatable(route)) {
+      block(use.sourceInstanceId, use.abilityName, "used_this_round", paid);
+    }
+  }
+  for (const card of cards) {
+    if (card.readiness !== "exhausted") continue;
+    for (const route of [...activeRoutes, ...reactionRoutes]) {
+      if (route.sourceKind === "card_feature" && (route.sourceCardInstanceId === card.cardInstanceId
+        || route.recordKey === card.officialCardRecordKey)) {
+        block(card.cardInstanceId, route.abilityName, "card_exhausted");
+      }
+    }
+  }
+  return [...blocks.values()];
+}
+
 export function projectStarcraftTmgStateForViewerV2(state, seatKey = null) {
   const projection = clone(state);
   if (!seatKey) projection.cardResources = {};
@@ -295,9 +362,12 @@ export function projectStarcraftTmgStateForViewerV3(state, seatKey = null) {
   // V2 owns the frozen seat/private-field semantics. The browser-safe shared
   // V3 shape is the final network boundary and recursively drops any field
   // that has not been explicitly reviewed for viewer visibility.
-  return projectStarcraftTmgViewerStateShapeV3(
-    projectStarcraftTmgStateForViewerV2(bounded, seatKey),
-  );
+  const viewer = projectStarcraftTmgStateForViewerV2(bounded, seatKey);
+  if (seatKey) {
+    const blocks = battleAbilityBlocks(state, seatKey);
+    if (blocks.length) viewer.battleAbilityBlocks = blocks;
+  }
+  return projectStarcraftTmgViewerStateShapeV3(viewer);
 }
 
 function withoutPrivateRosterChoice(entry) {
@@ -1208,6 +1278,62 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
     }
   }
 
+  async function readCombatTimeline(input = {}) {
+    const aggregate = await load(input.roomId);
+    if (!aggregate) return rejection("ROOM_NOT_FOUND");
+    try {
+      authenticate(aggregate, input.seatToken, "read_room");
+    } catch (error) {
+      return rejection(error.code || "AUTHENTICATION_REQUIRED");
+    }
+    if (input.expectedStateRevision !== aggregate.stateRevision) return rejection("REVISION_CONFLICT");
+    const cursor = Math.max(0, aggregate.publicJournalSequence - COMBAT_TIMELINE_JOURNAL_WINDOW);
+    const journal = await roomStore.readJournal(aggregate.roomId, "public", cursor);
+    if (!journal) return rejection("ROOM_NOT_FOUND");
+    const state = aggregate.envelope.state;
+    const pending = state.pendingCurrentProductRangedSequence ?? state.pendingOfficialMeleeSidearmSequence;
+    const sequence = pending?.round === state.round && pending.phase === state.phase ? pending : null;
+    return { ok: true, timeline: projectCombatTimelineV1(journal, roomSummary(aggregate), sequence, combatTimelineContextV1(state)) };
+  }
+
+  async function readModelLineOfSight(input = {}) {
+    const aggregate = await load(input.roomId);
+    if (!aggregate) return rejection("ROOM_NOT_FOUND");
+    let grant;
+    try {
+      grant = authenticate(aggregate, input.seatToken, "read_room");
+    } catch (error) {
+      return rejection(error.code || "AUTHENTICATION_REQUIRED");
+    }
+    if (input.expectedStateRevision !== aggregate.stateRevision) return rejection("REVISION_CONFLICT");
+    const { sourceModelId, targetModelId } = input;
+    if (!sourceModelId || !targetModelId || sourceModelId === targetModelId) return rejection("MODEL_LOS_PAIR_INVALID");
+    const state = aggregate.envelope.state;
+    const projectedState = projectOwnedState(state, grant.seatKey);
+    const unitOf = modelId => projectedState.pieces?.find(piece => piece.isOnField === true
+      && piece.isDestroyed !== true && piece.models?.some(model => model.id === modelId
+        && model.isOnField !== false && model.isDestroyed !== true))?.id;
+    const actorUnitId = unitOf(sourceModelId);
+    const targetUnitId = unitOf(targetModelId);
+    if (!actorUnitId || !targetUnitId) return rejection("MODEL_LOS_PAIR_INVALID");
+    let result = null;
+    try {
+      const rows = evaluateNativeSpecialTerrainLosEntriesV1({
+        state, dataBundle: state.officialTerrainLosDataBundle, isolatePairFailures: true,
+        queries: [{ queryId: "inspect_pair", actorUnitId, attackerModelId: sourceModelId, targetUnitId, targetModelId }],
+      });
+      result = rows[0]?.result || null;
+    } catch (error) {
+      // A state without the frozen native LOS rules cannot establish visibility.
+      if (!(error instanceof Error) || !error.code) throw error;
+    }
+    return { ok: true, lineOfSight: { sourceModelId, targetModelId, roomId: aggregate.roomId,
+      stateRevision: aggregate.stateRevision, stateHash: aggregate.envelope.stateHash,
+      visible: result?.visible ?? null, distanceMilliInches: result?.modelEdgeDistanceMilliInches ?? null,
+      blockingTerrainIds: result?.blockingTerrainIds || [],
+    } };
+  }
+
   async function readBattleWorkbench(input = {}) {
     const aggregate = await load(input.roomId);
     if (!aggregate) return rejection("ROOM_NOT_FOUND", { roomId: input.roomId || "" });
@@ -1273,6 +1399,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
         attackProfileCatalogue: aggregate.envelope.state.officialAttackProfileCatalogueV2
           || aggregate.envelope.state.officialAttackProfileCatalogue,
         actionRouteCatalogue: aggregate.envelope.state.officialActionRouteCatalogue,
+        unitCardRecords: options.unitCardRecords,
       },
       includeThreat: true,
       includeProbability: true,
@@ -1300,6 +1427,10 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
       occurredAt: input.occurredAt || now(),
     });
     if (!result.ok) return commitRejection(aggregate, grant, "preview", result);
+    if (result.preview.core.action?.executorId === "starcraft-tmg-local-battle-correction-v1"
+      && (grant.authority.principalType !== "human" || grant.authority.roleMode !== "player")) {
+      return rejection("BATTLE_CORRECTION_REQUIRES_HUMAN_PLAYER");
+    }
     const next = { ...aggregate, previews: { ...aggregate.previews } };
     next.previews[result.preview.previewId] = {
       preview: result.preview,
@@ -1752,6 +1883,8 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
     readRoom,
     legalSpace,
     readBattleWorkbench,
+    readModelLineOfSight,
+    readCombatTimeline,
     previewAction,
     confirmPreview,
     claimControl,

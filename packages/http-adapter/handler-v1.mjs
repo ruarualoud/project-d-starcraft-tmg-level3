@@ -30,6 +30,8 @@ const BASE_ENDPOINTS = Object.freeze([
   "GET /starcraft-tmg-level3/api/v1/rooms/:roomId",
   "POST /starcraft-tmg-level3/api/v1/rooms/:roomId/legal-space",
   "GET /starcraft-tmg-level3/api/v1/rooms/:roomId/workbench",
+  "POST /starcraft-tmg-level3/api/v1/rooms/:roomId/model-los",
+  "POST /starcraft-tmg-level3/api/v1/rooms/:roomId/combat-timeline",
   "POST /starcraft-tmg-level3/api/v1/rooms/:roomId/preview",
   "POST /starcraft-tmg-level3/api/v1/rooms/:roomId/confirm",
   "POST /starcraft-tmg-level3/api/v1/rooms/:roomId/control-lease",
@@ -360,7 +362,7 @@ export function createStarcraftTmgLevel3HttpAdapter(options = {}) {
       });
     }
 
-    const roomMatch = endpoint.match(/^rooms\/([^/]+)(?:\/(join|invites|invite-exchange|recovery-tickets|recovery-exchange|legal-space|workbench|preview|confirm|control-lease|apply|replay|historical-rules|character-presentation|character-persona|character-spoiler-access))?$/);
+    const roomMatch = endpoint.match(/^rooms\/([^/]+)(?:\/(join|invites|invite-exchange|recovery-tickets|recovery-exchange|legal-space|workbench|model-los|combat-timeline|preview|confirm|control-lease|apply|replay|historical-rules|character-presentation|character-persona|character-spoiler-access))?$/);
     if (!roomMatch) return failure(404, endpoint, "NOT_FOUND");
     const roomId = decodeRoomId(roomMatch[1]);
     if (!roomId) return failure(400, endpoint, "INVALID_ROOM_ID");
@@ -414,6 +416,22 @@ export function createStarcraftTmgLevel3HttpAdapter(options = {}) {
       result = await runtime.legalSpace({ roomId, seatToken });
     } else if (operation === "workbench" && method === "GET") {
       result = await runtime.readBattleWorkbench({ roomId, seatToken });
+    } else if (operation === "combat-timeline" && method === "POST") {
+      const rejectedFields = unexpectedBodyFields(body, ["expectedStateRevision"]);
+      if (rejectedFields.length) return failure(400, endpoint, "CLIENT_AUTHORITY_FIELD_REJECTED", { rejectedFields });
+      if (!Number.isSafeInteger(body.expectedStateRevision) || body.expectedStateRevision < 0) {
+        return failure(400, endpoint, "COMBAT_TIMELINE_REVISION_INVALID");
+      }
+      result = await runtime.readCombatTimeline({ roomId, seatToken, expectedStateRevision: body.expectedStateRevision });
+    } else if (operation === "model-los" && method === "POST") {
+      const { sourceModelId, targetModelId, expectedStateRevision } = body;
+      const rejectedFields = unexpectedBodyFields(body, ["sourceModelId", "targetModelId", "expectedStateRevision"]);
+      if (rejectedFields.length) return failure(400, endpoint, "CLIENT_AUTHORITY_FIELD_REJECTED", { rejectedFields });
+      if (![sourceModelId, targetModelId].every(id => typeof id === "string" && id.length > 0 && id.length <= 256)
+        || !Number.isSafeInteger(expectedStateRevision) || expectedStateRevision < 0) {
+        return failure(400, endpoint, "MODEL_LOS_PAIR_INVALID");
+      }
+      result = await runtime.readModelLineOfSight({ roomId, seatToken, sourceModelId, targetModelId, expectedStateRevision });
     } else if (operation === "preview" && method === "POST") {
       result = await runtime.previewAction({ roomId, seatToken, proposal: body.proposal, candidateId: body.candidateId });
     } else if (operation === "confirm" && method === "POST") {

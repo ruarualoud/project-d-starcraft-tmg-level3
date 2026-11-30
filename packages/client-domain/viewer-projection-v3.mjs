@@ -64,7 +64,7 @@ export const STARCRAFT_TMG_VIEWER_STATE_V3_FIELDS = Object.freeze([
   "selectedDeployment", "scores", "scoringResolvedThisPhase", "scoringCleanupProgress",
   "supplyDestroyedThisRound", "supplyLossLedger", "terminal", "terminalReason",
   "gameOver", "winner", "omittedRules", "log", "gameClock",
-  "manualAdjudicationUsed", "eligibleForTraining", "trainingTruth",
+  "manualAdjudicationUsed", "eligibleForTraining", "trainingTruth", "officialBattleCorrectionVersion", "pendingBattleCorrection",
   "rulesProcedureMode", "pendingAction", "pendingAbility", "pendingAttack",
   "pendingLifeSupportReaction", "pendingProvisionalRuling",
   "pendingRangedAttackSequence", "pendingRestorationReaction", "pendingRulesDispute",
@@ -132,7 +132,7 @@ export const STARCRAFT_TMG_VIEWER_STATE_V3_FIELDS = Object.freeze([
   "officialSupplyPoolDataBundle", "officialTerrainLosDataBundle",
   "officialUnitCardSupplyDataBundle", "officialUnitCompositionUpgradeDataBundle",
   "officialUnitDestructionLifecycleDataBundle", "finalReserveDestructionLedger",
-  "hiddenBurrowedHistory", "armyCardOpenInformationBySide", "cardResources",
+  "hiddenBurrowedHistory", "armyCardOpenInformationBySide", "cardResources", "battleAbilityBlocks",
   "armyBuildingConfigurationBySide", "armyResourceBudgetsBySide",
   "unitCompositionSelectionsBySide", "unitUpgradeSelectionsBySide",
   "armyCompositionUpgradeAuditsBySide", "ownTeamArmyRostersBySide",
@@ -516,8 +516,23 @@ function field(fieldName, value, state) {
       evidenceKeys, (child, key) => key === "units" && Array.isArray(child)
         ? child.map((unit) => pick(unit, unitKeys)) : clone(child)));
   }
+  if (fieldName === "pendingBattleCorrection") {
+    const keys = new Set(["kind", "pieceId", "reason", "before", "after"]);
+    return pick(value, new Set(["proposer", "reviewer", "correction"]), (child, key) => key === "correction"
+      ? pick(child, keys, (detail, label) => ["before", "after"].includes(label) && object(detail)
+        ? pick(detail, new Set(["x", "y"])) : clone(detail)) : clone(child));
+  }
+  if (fieldName === "cardResources") {
+    const keys = new Set(["id", "cardInstanceId", "sideKey", "cardName", "cardKind",
+      "resourceType", "resource", "readiness", "face", "officialCardRecordKey"]);
+    return participantMap(value, state, cards => Array.isArray(cards) ? cards.map(card => ({ ...generic(card), ...pick(card, keys) })) : []);
+  }
+  if (fieldName === "battleAbilityBlocks") {
+    const keys = new Set(["sourceId", "abilityName", "reason", "paidCardInstanceIds"]);
+    return Array.isArray(value) ? value.map(row => pick(row, keys)) : [];
+  }
   if (["scores", "colourByPlayer", "controllerByDraft", "submissionsByPlayer",
-    "armyCardOpenInformationBySide", "cardResources", "armyBuildingConfigurationBySide",
+    "armyCardOpenInformationBySide", "armyBuildingConfigurationBySide",
     "unitCompositionSelectionsBySide",
     "unitUpgradeSelectionsBySide", "armyCompositionUpgradeAuditsBySide"
   ].includes(fieldName)) return participantMap(value, state);

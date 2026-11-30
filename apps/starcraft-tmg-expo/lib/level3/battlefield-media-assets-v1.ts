@@ -6,6 +6,7 @@ import {
   type StarcraftTmgBattlefieldMapAssetKeyV2,
   type StarcraftTmgBattlefieldMapVisualPresetIdV2,
   type StarcraftTmgBattlefieldMediaReleaseChannelV1,
+  type StarcraftTmgBattlefieldPortraitPresentationV1,
   type StarcraftTmgBattlefieldVoicePathsV1,
 } from "../../../../packages/client-domain/battlefield-media-catalog-v1.mjs";
 
@@ -191,6 +192,7 @@ export function starcraftTmgBattlefieldUnitMediaAssetsV1(unitId: unknown): {
   neutralPortrait: PortraitSource;
   activePortrait: PortraitSource;
   portraitAnimated: boolean;
+  portraitPresentation: Readonly<StarcraftTmgBattlefieldPortraitPresentationV1> | null;
   identityPortrait: PortraitSource | null;
   unitCard: PortraitSource | null;
   sharedCommunication: boolean;
@@ -226,6 +228,7 @@ export function starcraftTmgBattlefieldUnitMediaAssetsV1(unitId: unknown): {
     neutralPortrait: originalNeutral ? { uri: originalNeutral } : fallback.neutral,
     activePortrait: originalActive ? { uri: originalActive } : fallback.active,
     portraitAnimated: Boolean(originalActive && media.portraitAnimated),
+    portraitPresentation: originalActive ? media.portraitPresentation : null,
     voice: selectedChannel !== "public"
       ? resolvedVoicePaths(media.voice)
       : null,

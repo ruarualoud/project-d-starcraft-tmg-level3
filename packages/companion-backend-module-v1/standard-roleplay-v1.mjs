@@ -1,4 +1,5 @@
 import {hashStarcraftTmgClientContract as hash} from '../client-domain/portable-contract-hash-v1.mjs';
+import {characterKnowledgeScopeReasonV1} from './character-knowledge-scope-v1.mjs';
 
 // Exchange contract: Character Card V2/V3. Raw data is never reconstructed
 // from a reduced internal persona. Runtime choices are explicit and receipted.
@@ -85,6 +86,12 @@ function decorators(content){
   return {content:lines.join('\n'),directives};
 }
 
+export function standardWorldInfoScopeReasonV1({snapshot,entry,eraRank=Infinity}){
+  const project=snapshot.card.data.extensions.projectD||{};
+  return characterKnowledgeScopeReasonV1(entry.extensions.projectD||{},{eraRank,
+    characterId:project.characterId,knowledgeScope:project.knowledgeScope});
+}
+
 export function selectStandardWorldInfoV1({snapshot,history=[],eraRank=Infinity,seed='',authorsNoteEnabled=false,preset=STANDARD_ROLEPLAY_PRESET_V1}) {
   const book=snapshot.card.data.character_book;
   if(!book)return freeze({selected:[],omissions:[],tokensUsed:0,scanDepth:preset.scanDepth,recursiveScanning:preset.recursiveScanning});
@@ -98,7 +105,8 @@ export function selectStandardWorldInfoV1({snapshot,history=[],eraRank=Infinity,
     for(const key of ['knownFromRank','spoilerRank'])if(scope[key]!==undefined&&(!Number.isFinite(Number(scope[key]))||Number(scope[key])<0))
       fail('STANDARD_WORLD_INFO_ERA_RANK_INVALID',{id,field:key});
     if([2,3].includes(extension.position)&&!authorsNoteEnabled){omissions.push({id,reason:'authors_note_disabled'});continue;}
-    if(Number(scope.knownFromRank??0)>eraRank||Number(scope.spoilerRank??0)>eraRank){omissions.push({id,reason:'era'});continue;}
+    const scopeReason=standardWorldInfoScopeReasonV1({snapshot,entry,eraRank});
+    if(scopeReason){omissions.push({id,reason:scopeReason});continue;}
     const parsed=decorators(entry.content);
     if(parsed.directives.includes('@@dont_activate')){omissions.push({id,reason:'decorator_dont_activate'});continue;}
     if(parsed.directives.some(value=>!['@@activate','@@dont_activate'].includes(value)))
@@ -197,9 +205,12 @@ function exampleMessages(text,context) {
 }
 
 export function assembleStandardRoleplayPromptV1({snapshot,userName='指挥官',persona='',history=[],eraRank=Infinity,
-  seed='',platformInstructions='',memoryContext='',roomContext='',authorsNote=null,preset=STANDARD_ROLEPLAY_PRESET_V1}) {
+  seed='',platformInstructions='',memoryContext='',roomContext='',strategyGuidance='',authorsNote=null,
+  worldInfoHistory=history,includeWorldInfo=true,preset=STANDARD_ROLEPLAY_PRESET_V1}) {
   const data=snapshot.card.data;
-  const worldInfo=selectStandardWorldInfoV1({snapshot,history,eraRank,seed,authorsNoteEnabled:Boolean(authorsNote?.content),preset});
+  const worldInfo=includeWorldInfo
+    ? selectStandardWorldInfoV1({snapshot,history:worldInfoHistory,eraRank,seed,authorsNoteEnabled:Boolean(authorsNote?.content),preset})
+    : {selected:[],omissions:[{reason:'tabletop_only'}],tokensUsed:0};
   const outlets={};for(const row of worldInfo.selected.filter(row=>row.position==='outlet'))outlets[row.outletName]=(outlets[row.outletName]||'')+row.content+'\n';
   const usedOutlets=new Set();
   const base={char:snapshot.spec==='chara_card_v3'&&data.nickname?data.nickname:data.name,user:userName,description:data.description,personality:data.personality,scenario:data.scenario,
@@ -220,6 +231,7 @@ export function assembleStandardRoleplayPromptV1({snapshot,userName='指挥官',
   add('main_prompt','system',main);addInfo('before_char');add('persona','system',expand(persona));
   add('description','system',expand(data.description));add('personality','system',expand(data.personality));add('scenario','system',expand(data.scenario));
   addInfo('after_char');add('session_memory','system',memoryContext);add('requested_room_context','system',roomContext);
+  add('strategy_guidance','system',strategyGuidance);
   addInfo('before_examples');
   for(const message of exampleMessages(data.mes_example,base))add('chat_examples',message.role,message.content);
   addInfo('after_examples');
@@ -243,5 +255,7 @@ export function assembleStandardRoleplayPromptV1({snapshot,userName='指挥官',
     omissions:[...worldInfo.omissions,...worldInfo.selected.filter(row=>row.position==='outlet'&&!usedOutlets.has(row.outletName)).map(row=>({id:row.id,reason:'outlet_not_referenced'}))]};
   return freeze({messages,worldInfo:emittedWorldInfo,receipt:{cardRef:{id:data.extensions.projectD?.cardId||'card-'+snapshot.cardHash.slice(0,24),version:data.character_version,hash:snapshot.cardHash,spec:snapshot.spec},
     presetId:preset.id,layers,creatorNotesInPrompt:false,unknownFieldsPreserved:true,cardFieldsTruncated:false,
+    ...(data.extensions.projectD?.knowledgeCorpusRef?{knowledgeCorpusRef:data.extensions.projectD.knowledgeCorpusRef,
+      knowledgeScopeHash:hash(data.extensions.projectD.knowledgeScope||{})}:{}),
     estimatedWorldInfoUnits:worldInfo.tokensUsed,roomMutationAuthority:false,trainingTruth:false}});
 }

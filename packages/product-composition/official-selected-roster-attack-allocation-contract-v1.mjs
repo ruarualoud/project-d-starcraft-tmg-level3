@@ -24,6 +24,29 @@ export function canonicalOfficialSelectedRosterAttackAllocationsV1(
   return rows;
 }
 
+// Match requested dice to eligible contributing-model slots. Reassigning an
+// already matched die preserves a flexible model for the target that needs it.
+export function canAssignCloseCombatDiceV1(modelOptions, dicePerModel, allocations) {
+  const slots = modelOptions.flatMap(({ targetUnitIds }) =>
+    Array.from({ length: dicePerModel }, () => targetUnitIds));
+  const requested = allocations.flatMap(({ targetUnitId, dice }) =>
+    Array.from({ length: dice }, () => targetUnitId));
+  if (requested.length > slots.length) return false;
+  const assigned = Array(slots.length).fill(-1);
+  function assign(die, visited) {
+    for (const [slot, eligible] of slots.entries()) {
+      if (visited.has(slot) || !eligible.includes(requested[die])) continue;
+      visited.add(slot);
+      if (assigned[slot] === -1 || assign(assigned[slot], visited)) {
+        assigned[slot] = die;
+        return true;
+      }
+    }
+    return false;
+  }
+  return requested.every((_, die) => assign(die, new Set()));
+}
+
 export function describeOfficialSelectedRosterFightParameterFieldsV1(domain) {
   if (domain?.parameterKind !== 'official_selected_roster_fight_v1'
     || domain.parameterSchema?.allocationUnit !== 'attack_die') return {};

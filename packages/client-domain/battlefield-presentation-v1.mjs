@@ -402,6 +402,22 @@ function battlefieldEntrySegment(segment) {
     return { segmentId, side, startInches, endInches };
 }
 
+const DEPLOYMENT_EFFECTS = {
+    resolve_relocation_ability: new Set(["entry_edge_place", "friendly_anchor_place", "non_entry_edge_deploy"]),
+    resolve_protoss_unique_ability: new Set(["non_entry_edge_ground_deploy"]),
+    resolve_unit_lifecycle_ability: new Set(["phase_prism_swap"]),
+    resolve_unit_lifecycle_consumer: new Set(["omega_network_deploy", "pylon_warp_conduit_deploy", "reserve_indicator_deploy"]),
+};
+
+function isDeploymentAction(value) {
+    for (let current = value; current; current = record(current.sourceDomain) ?? record(current.sourceAction)) {
+        if (current.actionType === "deploy"
+            || (Object.hasOwn(DEPLOYMENT_EFFECTS, current.actionType)
+                && DEPLOYMENT_EFFECTS[current.actionType].has(current.effectKind))) return true;
+    }
+    return false;
+}
+
 function parameterDomainFrom(value) {
     const domainId = text(value.domainId);
     if (!domainId)
@@ -430,6 +446,7 @@ function parameterDomainFrom(value) {
         domainId,
         parameterKind: text(value.parameterKind) || null,
         actionType: text(value.actionType) || "parameterized_action",
+        isDeployment: isDeploymentAction(value),
         pieceId: text(value.pieceId) || null,
         label: delegatedMovement
             ? `${text(value.abilityName) || text(value.actionType)} · ${text(value.pieceId)} → ${delegatedMovement.pieceId}`
@@ -654,6 +671,7 @@ export function projectStarcraftTmgBattlefieldPresentationV1(input) {
         return {
             actionKey: text(entry.actionKey),
             actionType: text(action.actionType) || "action",
+            isDeployment: isDeploymentAction(action),
             pieceId: text(action.pieceId) || null,
             label: actionLabel(action),
             confirmationClass: text(entry.confirmationClass) || null,

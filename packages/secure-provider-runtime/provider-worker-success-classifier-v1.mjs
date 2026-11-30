@@ -1,4 +1,5 @@
 import { assertProviderDnsRecoveryV1 } from './provider-network-resilience-v1.mjs';
+import {assertStandardRoleplayPromptEnvelopeV1} from './standard-roleplay-wire-v1.mjs';
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
 import { containsStarcraftTmgOnlineCredentialMaterialV1 } from
@@ -21,7 +22,7 @@ const RECEIPT_FIELDS = new Set([
   "dnsAddressSetHash", "dnsRecovery", "tlsServerName",
   "tlsCertificateVerificationDisabled", "redirectFollowed", "proxyUsed",
   "physicalAttempts", "automaticRetries", "startedAt", "finishedAt",
-  "trainingTruth", "receiptHash", "responseNormalization", "responseNormalizationEvidence",
+  "trainingTruth", "receiptHash", "responseNormalization", "responseNormalizationEvidence", "promptEnvelope",
 ]);
 const USAGE_FIELDS = new Set([
   "inputUnits", "outputUnits", "totalUnits", "inputCacheHitUnits",
@@ -62,6 +63,7 @@ export function assertStarcraftTmgProviderWorkerSuccessV1(
     fail("PROVIDER_SUCCESS_OUTPUT_SIZE_REJECTED");
   }
   const { receiptHash, ...receiptBody } = receipt;
+  assertStandardRoleplayPromptEnvelopeV1(receipt.promptEnvelope);
   assertProviderDnsRecoveryV1(receipt.dnsRecovery);
   if (!HASH.test(String(receiptHash || ""))
     || receiptHash !== hashStarcraftTmgContract(receiptBody)) {

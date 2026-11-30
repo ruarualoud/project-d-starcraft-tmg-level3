@@ -11,6 +11,7 @@ import { createSqliteStarcraftTmgRoomStore } from '../../packages/room-store/sql
 import { createSqliteStarcraftTmgHostedBotSeatStoreV1 } from '../../packages/online-agent-session/sqlite-hosted-bot-seat-store-v1.mjs';
 import { createSqliteStarcraftTmgMatchDecisionJournalV1 } from '../../packages/online-agent-session/sqlite-match-decision-journal-v1.mjs';
 import { createStarcraftTmgLiveOpponentProviderStackV1 } from '../../packages/online-agent-session/live-opponent-provider-stack-v1.mjs';
+import { createStarcraftTmgRosterTurnPlanSeedV1 } from '../../packages/online-agent-session/roster-plan-turn-plan-bridge-v1.mjs';
 import { STARCRAFT_TMG_TICKET_23_LIVE_FLASH_PROVIDER_PROFILE_V1 } from '../../content/provider/ticket-23-live-provider-profiles-v1.mjs';
 import { OFFICIAL_STANDARD_2000_ROOM_RECIPES_V1 } from '../../packages/product-composition/official-standard-room-factory-v1.mjs';
 import { createStarcraftTmgCompanionProductModuleV1, companionProductPackageInputFromCatalogueEntryV1,
@@ -22,6 +23,7 @@ import { STARCRAFT_TMG_HOSTED_BOT_SEAT_API_PREFIX, STARCRAFT_TMG_HOSTED_BOT_SEAT
 import { createOfficialCompetitiveMapConfiguratorV1 } from '../../packages/product-composition/official-competitive-map-configurator-v1.mjs';
 import { createProductRoomCredentialsV1 } from '../../packages/secure-provider-runtime/product-room-credentials-v1.mjs';
 import {createProductRoomCredentialStoreV1} from '../../packages/secure-provider-runtime/product-room-credential-store-v1.mjs';
+import {createProductCompanionProviderSettingsV1,createProductCompanionChoiceStoreV1} from '../../packages/secure-provider-runtime/product-companion-provider-settings-v1.mjs';
 import { createProductCompanionLiveProviderV1, readProductCompanionDispatchUsageV1 } from '../../packages/secure-provider-runtime/companion-live-provider-v1.mjs';
 
 export const PRODUCT_PREFIX = '/starcraft-tmg-level3/product/v1';
@@ -29,6 +31,41 @@ const clone = value => structuredClone(value);
 const fail = reason => { throw Object.assign(new Error(reason), { code: reason }); };
 const response = (value, status=200) => ({status, response:value});
 const bearer = headers => String(headers?.authorization || '').replace(/^Bearer /u,'');
+const WEB_SEAT_COOKIE = 'sc_room_seat';
+const SEAT_BEARER = /^[A-Za-z0-9_-]{43}$/u;
+
+async function webSeatSession(request, item, roomId, tabId, origin) {
+  const { method, pathname, headers } = request;
+  if (method !== 'POST') return response({ ok: false, reason: 'METHOD_NOT_ALLOWED' }, 405);
+  if (!origin || headers?.origin !== origin || headers?.['x-starcraft-web-seat'] !== '1') {
+    return response({ ok: false, reason: 'WEB_SEAT_ORIGIN_REJECTED' }, 403);
+  }
+  const cookieScope = `Path=${pathname}; HttpOnly; SameSite=Strict${origin.startsWith('https:') ? '; Secure' : ''}`;
+  const withCookie = (reply, value) => ({ ...reply, headers: { 'set-cookie': `${WEB_SEAT_COOKIE}=${value}; ${cookieScope}` } });
+  const denied = () => response({ ok: false, reason: 'WEB_SEAT_SESSION_UNAVAILABLE' }, 401);
+  const aad = `starcraft-browser-seat:${origin}:${roomId}:${tabId}`;
+  const starting = Boolean(headers.authorization);
+  let seatToken = bearer(headers);
+  if (!starting) {
+    const cookie = String(headers.cookie || '').split(/;\s*/u).find(value => value.startsWith(WEB_SEAT_COOKIE + '='));
+    const encoded = cookie?.slice(WEB_SEAT_COOKIE.length + 1);
+    if (!encoded || !/^[A-Za-z0-9_-]{1,1400}$/u.test(encoded)) return denied();
+    try {
+      ({ seatToken } = item.privatePayloadCodec.decode(Buffer.from(encoded, 'base64url').toString('utf8'), aad));
+    } catch {
+      return denied();
+    }
+  }
+  if (!SEAT_BEARER.test(seatToken)) return denied();
+  const auth = await item.fixture.roomRuntime.readRoom({ roomId, seatToken });
+  const viewer = auth.projection?.viewer;
+  if (!auth.ok || !['player1', 'player2'].includes(viewer?.seatKey) || !viewer.capabilities?.includes('apply')) {
+    return denied();
+  }
+  if (!starting) return response({ ok: true, seatToken });
+  const sealed = item.privatePayloadCodec.encode({ seatToken }, aad);
+  return withCookie(response({ ok: true }), Buffer.from(sealed, 'utf8').toString('base64url'));
+}
 async function save(file, value) {
   await writeFile(file+'.pending', JSON.stringify(value)+'\n', {mode:0o600});
   await rename(file+'.pending',file);
@@ -116,7 +153,14 @@ export async function createStarcraftProductRoomHostV1(input) {
       const credentialStore=input.companionProfile?.provider==='openai-api-direct'&&record.matchMode==='human_vs_human'
         ?createProductRoomCredentialStoreV1({directory:path.join(directory,'companion-credentials'),codec:privatePayloadCodec,
           roomId:record.roomId,providerId:input.companionProfile.provider}):null;
-      const userKeys=createProductRoomCredentialsV1({credentialStore});
+      const providerChoices=record.matchMode==='human_vs_human'?input.companionProviderChoices:null;
+      const userKeys=providerChoices?.length?createProductCompanionProviderSettingsV1({
+        providers:providerChoices.map(choice=>({...choice,credentialStore:createProductRoomCredentialStoreV1({
+          directory:path.join(directory,'companion-credentials',choice.type==='openai'?'':'deepseek'),
+          codec:privatePayloadCodec,roomId:record.roomId,providerId:choice.profile.provider})})),
+        defaultProviderType:input.defaultCompanionProviderType||'openai',
+        choiceStore:createProductCompanionChoiceStoreV1(path.join(directory,'companion-provider-settings')),
+      }):createProductRoomCredentialsV1({credentialStore});
       await userKeys.restore();
       const companionFactory=input.companionProviderFactory||createProductCompanionLiveProviderV1;
       const fixture=record.releaseSetup
@@ -164,8 +208,9 @@ export async function createStarcraftProductRoomHostV1(input) {
           const seat=request.metadata?.seatKey;
           if(request.metadata?.roomId!==record.roomId)return {ok:false,reason:'PRODUCT_COMPANION_ROOM_MISMATCH'};
           try {
-            return await userKeys.use(seat,'companion',credentialIngress=>companionProvider||companionFactory({
-              dataDirectory:path.join(directory,'companion-provider',seat),credentialIngress}),
+            return await userKeys.use(seat,'companion',(credentialIngress,choice)=>companionProvider||companionFactory({
+              dataDirectory:path.join(directory,'companion-provider',seat,...(choice?.type==='deepseek'?['deepseek']:[])),
+              ...(choice?{providerProfile:choice.profile}:{}),credentialIngress}),
             provider=>provider.complete(request));
           } catch(error) {
             if(String(error.code||'').startsWith('PRODUCT_'))return {ok:false,reason:error.code};
@@ -174,25 +219,60 @@ export async function createStarcraftProductRoomHostV1(input) {
         }};
       const companion=createStarcraftTmgCompanionProductModuleV1({roomRuntime:fixture.roomRuntime,
         persistence,provider:scopedCompanion,packages,assetCatalog:companionPortraitAssetCatalogV1(),
+        enableSharedStrategy: record.matchMode === 'human_vs_human',
+        async readAdvisoryPlan(projection) {
+          let saved;
+          try { saved = JSON.parse(await readFile(path.join(directory, 'pregame-plans.json'), 'utf8')); }
+          catch (error) {
+            return { status: error.code === 'ENOENT' ? 'no_published_plan' : 'plan_unavailable' };
+          }
+          const seatKey = projection.viewer.seatKey;
+          const own = saved?.[seatKey];
+          if (!own) return { status: 'no_published_plan' };
+          try {
+            const { planSpec, origin } = createStarcraftTmgRosterTurnPlanSeedV1({
+              rosterPlan: own.plan, sessionReceipt: own.sessionReceipt, priorPlans: own.priorPlans,
+              roomProjection: projection, scope: { gameId: 'starcraft-tmg', roomId: record.roomId,
+                matchBindingHash: projection.matchBinding.bindingHash, seatKey },
+            });
+            const bounded = rows => rows.slice(0, 8).map(text => text.slice(0, 350));
+            return { status: 'published_plan_bound', planHash: origin.rosterPlanHash,
+              objective: planSpec.objective.slice(0, 600), strategicApproach: bounded(planSpec.strategicApproach),
+              activationPriorities: bounded(planSpec.activationPriorities), reservePolicy: bounded(planSpec.reservePolicy),
+              reviseIf: bounded(planSpec.reviseIf), contingencies: bounded(planSpec.contingencies) };
+          } catch {
+            return { status: 'plan_binding_rejected' };
+          }
+        },
         standardRoleplayCards,globalWorldbookEntries:[],worldbookRecursionDepth:2});
       const adapter=createStarcraftTmgLevel3HttpAdapter({roomRuntime:fixture.roomRuntime,assetRoot:root});
-      const item={record,fixture,adapter,companion,persistence,roomStore,botStore,journal,
+      const item={record,fixture,adapter,companion,persistence,roomStore,botStore,journal,privatePayloadCodec,
+        providerTypes:providerChoices?.map(choice=>choice.type)||[],
         withLearningService:(seat,factory,operation)=>userKeys.use(seat,'postgame-learning',factory,operation),
-        providerStatus:async seat=>({...userKeys.status(seat),ownerSeat:seat,
-          providerId:input.companionProfile?.provider||'deepseek-openai-compatible-direct',
-          model:input.companionProfile?.model||'deepseek-flash',
-          enabled:input.liveEnabled!==false||Boolean(input.companionProviderFactory||companionProvider),
-          maxDispatches:input.companionMaxDispatches??null,
-          ...(input.companionProfile&&Number.isFinite(input.companionMaxDispatches)
-            ? await readProductCompanionDispatchUsageV1({dataDirectory:path.join(directory,'companion-provider',seat),
-              providerProfile:input.companionProfile,maxDispatches:input.companionMaxDispatches}):{}),
-          usedFor:record.matchMode==='user_vs_agent'&&seat==='player1'?['companion','opponent']:['companion']}),
-        async setUserKey(seat,apiKey,{remember=false}={}){
-          if(input.companionProfile?.provider==='openai-api-direct'&&apiKey!==null&&record.matchMode!=='human_vs_human')
+        providerStatus:async seat=>{
+          const settings=userKeys.status(seat);
+          let choice=null;try{choice=userKeys.selection?.(seat)||null;}catch{}
+          const profile=userKeys.selection?choice?.profile:input.companionProfile;
+          return {...settings,ownerSeat:seat,
+            providerId:userKeys.selection?settings.providerId:input.companionProfile?.provider||'deepseek-openai-compatible-direct',
+            model:userKeys.selection?settings.model:input.companionProfile?.model||'deepseek-flash',
+            enabled:input.liveEnabled!==false||Boolean(input.companionProviderFactory||companionProvider),
+            maxDispatches:input.companionMaxDispatches??null,
+            ...(profile&&Number.isFinite(input.companionMaxDispatches)
+              ?await readProductCompanionDispatchUsageV1({dataDirectory:path.join(directory,'companion-provider',seat,...(choice?.type==='deepseek'?['deepseek']:[])),
+                providerProfile:profile,maxDispatches:input.companionMaxDispatches}):{}),
+            usedFor:record.matchMode==='user_vs_agent'&&seat==='player1'?['companion','opponent']:['companion']};
+        },
+        async selectProvider(seat,type){
+          if(!userKeys.select)fail('PRODUCT_COMPANION_PROVIDER_NOT_APPROVED');
+          await userKeys.select(seat,type);return item.providerStatus(seat);
+        },
+        async setUserKey(seat,apiKey,{remember=false,providerType}={}){
+          if(!userKeys.selection&&input.companionProfile?.provider==='openai-api-direct'&&apiKey!==null&&record.matchMode!=='human_vs_human')
             fail('PRODUCT_OPENAI_HUMAN_COMPANION_ONLY');
-          if(input.companionProfile?.provider==='openai-api-direct'&&apiKey!==null&&!/^sk-[A-Za-z0-9_-]{16,}$/.test(apiKey.trim()))
+          if(!userKeys.selection&&input.companionProfile?.provider==='openai-api-direct'&&apiKey!==null&&!/^sk-[A-Za-z0-9_-]{16,}$/.test(apiKey.trim()))
             fail('PRODUCT_OPENAI_API_KEY_REQUIRED');
-          await userKeys.replace(seat,apiKey,{remember});
+          await userKeys.replace(seat,apiKey,{remember,...(providerType!==undefined?{providerType}:{})});
           if(seat==='player1'&&apiKey!==null)await item.startAI();
           return item.providerStatus(seat);
         },
@@ -441,6 +521,13 @@ export async function createStarcraftProductRoomHostV1(input) {
         throw error;
       }
     }
+    const browserSeat=pathname.match(new RegExp('^'+PRODUCT_PREFIX+'/rooms/(product-[a-z0-9-]+)/web-seat/([a-f0-9-]{36})$','u'));
+    if (browserSeat) {
+      const [, roomId, tabId] = browserSeat;
+      const item = await get(roomId);
+      return item ? webSeatSession(request, item, roomId, tabId, origin)
+        : response({ ok: false, reason: 'ROOM_NOT_FOUND' }, 404);
+    }
     const productMatch=pathname.match(new RegExp('^'+PRODUCT_PREFIX+'/rooms/([^/]+)/(open|invite|revision|provider-key)$'));
     const roomMatch=pathname.match(/\/rooms\/([^/]+)/u);
     const roomId=productMatch?.[1]||roomMatch?.[1]||body.roomId||query.roomId;
@@ -462,15 +549,21 @@ export async function createStarcraftProductRoomHostV1(input) {
         ||!viewer.capabilities?.includes('apply'))
         return response({ok:false,reason:'AUTHENTICATION_REQUIRED'},401);
       if(!['GET','POST','DELETE'].includes(method))return response({ok:false,reason:'METHOD_NOT_ALLOWED'},405);
-      if(Object.keys(body).some(k=>method!=='POST'||!['apiKey','remember'].includes(k))
-        ||(method==='POST'&&(typeof body.apiKey!=='string'||body.remember!==undefined&&typeof body.remember!=='boolean')))
+      const selectionOnly=method==='POST'&&typeof body.providerType==='string'&&Object.keys(body).length===1;
+      const allowedFields=method==='POST'?['apiKey','remember','providerType']:method==='DELETE'?['providerType']:[];
+      if(Object.keys(body).some(k=>!allowedFields.includes(k))
+        ||(method==='POST'&&!selectionOnly&&(typeof body.apiKey!=='string'||body.remember!==undefined&&typeof body.remember!=='boolean'))
+        ||body.providerType!==undefined&&!['openai','deepseek'].includes(body.providerType))
         return response({ok:false,reason:'PRODUCT_CREDENTIAL_FIELDS_INVALID'},400);
+      if(item.providerTypes.length&&['POST','DELETE'].includes(method)&&!body.providerType)
+        return response({ok:false,reason:'PRODUCT_PROVIDER_TYPE_REQUIRED'},400);
       try {
-        const provider=method==='GET'?await item.providerStatus(viewer.seatKey):
-          await item.setUserKey(viewer.seatKey,method==='DELETE'?null:body.apiKey,{remember:body.remember===true});
+        const provider=method==='GET'?await item.providerStatus(viewer.seatKey):selectionOnly
+          ?await item.selectProvider(viewer.seatKey,body.providerType)
+          :await item.setUserKey(viewer.seatKey,method==='DELETE'?null:body.apiKey,{remember:body.remember===true,providerType:body.providerType});
         return response({ok:true,provider});
       } catch(error){
-        if(['PRODUCT_API_KEY_INVALID','PRODUCT_OPENAI_API_KEY_REQUIRED','PRODUCT_OPENAI_HUMAN_COMPANION_ONLY'].includes(error.code))return response({ok:false,reason:error.code},400);
+        if(['PRODUCT_API_KEY_INVALID','PRODUCT_OPENAI_API_KEY_REQUIRED','PRODUCT_OPENAI_HUMAN_COMPANION_ONLY','PRODUCT_COMPANION_PROVIDER_NOT_APPROVED'].includes(error.code))return response({ok:false,reason:error.code},400);
         throw error;
       }
     }

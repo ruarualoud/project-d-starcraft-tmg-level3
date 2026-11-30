@@ -326,6 +326,9 @@ export function createStarcraftTmgCompanionProductModuleV1(options = {}) {
     companionBackend: backend,
     knowledgeLibraries: options.knowledgeLibraries || [],
     standardRoleplayCards: options.standardRoleplayCards || [],
+    enableSharedStrategy: options.enableSharedStrategy === true,
+    enableTacticalPreferences: options.enableTacticalPreferences,
+    readAdvisoryPlan: options.readAdvisoryPlan,
     now,
     ...(typeof options.createId === "function" ? { createId: options.createId } : {}),
     ...(options.contextTokenBudget !== undefined
@@ -387,7 +390,7 @@ export function createStarcraftTmgCompanionProductModuleV1(options = {}) {
       || room.projection.viewer.roleMode === "public_observer") {
       return { rejection: rejection("COMPANION_AUTHORITY_BINDING_INVALID") };
     }
-    return { roomId: String(roomId || ""), seatToken };
+    return { roomId: String(roomId || ""), seatToken, seatKey: room.projection.viewer.seatKey };
   }
 
   async function memorySummary(conversation) {
@@ -432,8 +435,8 @@ export function createStarcraftTmgCompanionProductModuleV1(options = {}) {
     });
   }
 
-  function providerStatus() {
-    const stats = backend.providerGateway.stats();
+  function providerStatus(scope) {
+    const stats = backend.providerGateway.stats(scope);
     if (!providerAdapter) {
       return deepFreeze({
         state: "unavailable",
@@ -451,14 +454,14 @@ export function createStarcraftTmgCompanionProductModuleV1(options = {}) {
     });
   }
 
-  function statusBody() {
+  function statusBody(scope) {
     return deepFreeze({
       ok: true,
       schemaVersion: `${STARCRAFT_TMG_COMPANION_PRODUCT_MODULE_VERSION}.status`,
       module: STARCRAFT_TMG_COMPANION_PRODUCT_MODULE_VERSION,
       registeredPackages: backend.registry.count(),
       maximumCompanions: MAX_COMPANIONS,
-      provider: providerStatus(),
+      provider: providerStatus(scope),
       persistence: backend.persistenceGateway.durabilityDeclaration(),
       packagePromotions: {
         reloaded: (packagePromotionsReloaded || []).length,
@@ -526,7 +529,7 @@ export function createStarcraftTmgCompanionProductModuleV1(options = {}) {
       if (method === "GET" && segments[0] === "status") {
         const auth = await authority(roomId, seatToken);
         if (auth.rejection) return envelope(auth.rejection, 401);
-        return envelope(statusBody());
+        return envelope(statusBody(auth));
       }
       if (method === "GET" && segments[0] === "catalogue") {
         const auth = await authority(roomId, seatToken);

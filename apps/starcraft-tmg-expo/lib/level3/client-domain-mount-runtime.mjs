@@ -2,7 +2,9 @@ import {
   createHttpStarcraftTmgAuthoritativeTransportAdapter,
 } from "../../../../packages/client-domain/authoritative-transport-adapters-v1.mjs";
 import {
+  createStarcraftTmgBrowserRoomResumeClientV1,
   createStarcraftTmgClientDomain,
+  setStarcraftTmgClientLifecycleAttachedV1,
   STARCRAFT_TMG_CLIENT_DOMAIN_INTERFACE,
 } from "../../../../packages/client-domain/client-domain-v1.mjs";
 import {
@@ -220,6 +222,7 @@ export function createStarcraftTmgExpoClientRuntime(options = {}) {
     ...(sourceProjectionPort ? { sourceProjectionPort } : {}),
     now: options.now,
     createId: options.createId,
+    startLifecycleDetached: options.startLifecycleDetached,
   });
   const roleAgentSessionEnabled = options.enableRoleAgentSession === true;
   const roleAgentTransport = roleAgentSessionEnabled
@@ -280,7 +283,15 @@ export function createStarcraftTmgExpoClientRuntime(options = {}) {
       ? "authenticated_binary_ingress_session_memory_only"
       : "not_mounted",
     lifecycleKind: lifecycleMount.lifecycleKind,
+    setLifecycleAttached: attached => setStarcraftTmgClientLifecycleAttachedV1(baseClientDomain, attached),
     clientDomain,
+    browserSeat: platform === "web" && (sameOriginWeb || baseUrl === options.windowRef?.location?.origin)
+      ? createStarcraftTmgBrowserRoomResumeClientV1({
+        clientDomain: baseClientDomain,
+        bootstrap: clientDomain.bootstrap,
+        fetchImpl: options.fetchImpl,
+      })
+      : null,
     secureProviderSession,
     trainingTruth: false,
   });

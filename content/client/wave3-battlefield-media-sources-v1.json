@@ -354,6 +354,32 @@
       "portraitSha256": "677f4d2e3ff07ced4d9a55492c834b2d0638d003beab4b261b7400d33b748fe1"
     }
   },
+  "sc2PortraitArt": {
+    "adept": {
+      "path": "/assets/client/battlefield/wave3/comms/adept-sc2.webp",
+      "source": "https://static.wikia.nocookie.net/starcraft/images/d/d7/AdeptNormal_SC2-LotV_Portrait.JPG",
+      "sourceTitle": "StarCraft II multiplayer Adept portrait still",
+      "sha256": "66771c81c99e63a3d1370362ba066ab420a14f4126554b519721c4973cf44f87"
+    },
+    "ravager": {
+      "path": "/assets/client/battlefield/wave3/comms/ravager-sc2.webp",
+      "source": "https://static.wikia.nocookie.net/starcraft/images/3/3a/Ravager_SC2-LotV_Head3.jpg",
+      "sourceTitle": "StarCraft II default Ravager portrait still",
+      "sha256": "afc0608d5b2073c11c255261d32121bf2e0e29e1171474e5abfcc4ae0595f68b"
+    },
+    "immortal": {
+      "path": "/assets/client/battlefield/wave3/comms/immortal-sc2.webp",
+      "source": "https://static.wikia.nocookie.net/starcraft/images/3/34/Immortal_SC2_Head2.jpg",
+      "sourceTitle": "StarCraft II: Wings of Liberty Immortal portrait still",
+      "sha256": "bb97c9eb01e8979181b6a2675825ee9cbb920fa6a6e45821b2c4433adec8b7a8"
+    },
+    "zagara": {
+      "path": "/assets/client/battlefield/wave3/comms/zagara-sc2.png",
+      "source": "https://bnetcmsus-a.akamaihd.net/cms/content_entry_media/J43PSKP4TE1R1443057457780.png",
+      "sourceTitle": "Blizzard Co-op Commanders article Zagara render, framing right",
+      "sha256": "5eb7c68cfd72a23a90de573f7bd697a8a543cc0ae33b0f94e51f85ab9f67e0d0"
+    }
+  },
   "animations": {
     "defiler": {
       "file": "Defiler_SCR_HeadAnim.gif",
