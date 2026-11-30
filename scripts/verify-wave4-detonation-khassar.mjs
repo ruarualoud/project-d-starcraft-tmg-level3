@@ -10,6 +10,7 @@ import {inspectOfficialMultiModelCasualtySelectionV1} from '../packages/rule-ato
 import {atomicWrite} from './lib/development-context.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),inputs=await loadWave4StukovUnitInputs(root);
 const resume=process.argv.find(a=>a.startsWith('--resume='))?.slice(9);
+const alternateInfantry=process.argv.includes('--alternate-infantry');
 const directory=resume?path.resolve(root,resume):await fs.mkdtemp(path.join(root,'build/wave4-web/stukov-units/detonation-khassar-'));
 assert.ok(directory.startsWith(path.join(root,'build/wave4-web/stukov-units/detonation-khassar-')));
 const results=[],controls=[],parentKeys={shot:'pendingOfficialKhassarShot',fight:'pendingOfficialKhassarFight',charge:'pendingOfficialKhassarCharge'};
@@ -34,14 +35,20 @@ function parameters(s,d){const schema=d.parameterSchema||d.sourceDomain.paramete
  if(d.actionType==='resolve_impact')return{allocations:schema.eligibleModels.map(m=>({modelId:m.modelId,targetUnitId:'defender',dice:m.impactDice}))};
  return timingParameters(d);
 }
-for(const spec of [
+const cases=alternateInfantry?[
+ {id:'marine-fight-recipient-dies',kind:'fight',use:true,unitKey:'infested_marine'},
+ {id:'trooper-shot-recipient-dies',kind:'shot',use:true,unitKey:'infested_trooper'},
+ {id:'trooper-charge-recipient-dies',kind:'charge',use:true,unitKey:'infested_trooper'},
+ {id:'trooper-shot-actor-dies',kind:'shot',use:true,unitKey:'infested_trooper',woundedRecipient:false,woundedActor:true},
+]:[
  {id:'shot-recipient-dies',kind:'shot',use:true},
  {id:'shot-recipient-survives',kind:'shot',use:true,woundedRecipient:false},
  {id:'shot-declined',kind:'shot',use:false},
  {id:'fight-recipient-dies',kind:'fight',use:true,unitKey:'infested_trooper'},
  {id:'charge-recipient-dies',kind:'charge',use:true},
  {id:'shot-actor-dies',kind:'shot',use:true,woundedRecipient:false,woundedActor:true},
-])for(let attempt=0;attempt<8;attempt++){
+];
+for(const spec of cases)for(let attempt=0;attempt<8;attempt++){
  const caseDirectory=path.join(directory,spec.id+'-'+attempt),roomId='wave4-detonation-khassar-'+spec.id+'-'+attempt;
  const saved=await fs.readFile(path.join(caseDirectory,'result.public.json'),'utf8').then(JSON.parse).catch(e=>{if(e.code==='ENOENT')return null;throw e;});
  if(saved){if(saved.coverageSatisfied){results.push(saved);break;}controls.push(saved);continue;}
@@ -86,12 +93,14 @@ for(const spec of [
  }finally{native.close();}
  const s=expected.envelope.state,recipient=s.pieces.find(p=>p.id==='recipient'),actor=s.pieces.find(p=>p.id==='actor'),
   coverageSatisfied=frames.size>0&&recipient.isDestroyed===Boolean(spec.use&&spec.woundedRecipient!==false)&&actor.isDestroyed===Boolean(spec.use&&spec.woundedActor);
+ if(alternateInfantry&&coverageSatisfied)assert.ok(trace.some(row=>row.definitionId==='unit:'+spec.unitKey+'/detonation-any-phase@1'));
  const result={...spec,attempt,roomId,directoryRef:path.relative(root,caseDirectory),signedActions:expected.stateRevision,stateHash:expected.envelope.stateHash,coverageSatisfied,
   recipientDestroyed:recipient.isDestroyed,actorDestroyed:actor.isDestroyed,trace,frames:[...frames.values()].map(f=>({hostKind:f.hostKind,activationContext:f.activationContext,rows:f.rows})),
   originalAttackAndCasualtyOrderPreserved:true,sourceCardExhaustedExactlyOnce:true,originalActorActivationCompleted:true,postActionNonLethalDamageSettled:true,supplyExactlyOnce:true,coldReplay:true,idempotencyVerified:true};
  await atomicWrite(path.join(caseDirectory,'result.public.json'),JSON.stringify(result,null,2));
  if(!coverageSatisfied){controls.push(result);assert.ok(attempt<7,'KHASSAR_DETONATION_COVERAGE_NOT_REACHED');continue;}results.push(result);break;
 }
-await atomicWrite(path.join(root,'docs/development/wave4/evidence/detonation-khassar.public.json'),JSON.stringify({schema:'starcraft_tmg_wave4_detonation_khassar_v1',status:'passed_scoped',runRef:path.relative(root,directory),
- policyVersion:'1.4.0',rootRuntimeVersion:'3.235.0',oldPolicyCombinationRejected:true,results,controls,newGameAtomsImplemented:0,implementedCumulativeAtoms:6,
+const report=alternateInfantry?'detonation-khassar-alternate-infantry.public.json':'detonation-khassar.public.json';
+await atomicWrite(path.join(root,'docs/development/wave4/evidence',report),JSON.stringify({schema:'starcraft_tmg_wave4_detonation_khassar_v1',status:'passed_scoped',runRef:path.relative(root,directory),
+ policyVersion:'1.4.0',rootRuntimeVersion:'3.235.0',oldPolicyCombinationRejected:true,results,controls,newGameAtomsImplemented:0,...(alternateInfantry?{}:{implementedCumulativeAtoms:6}),
  otherRemovalHostsPending:true,fullMatchAdmission:false,sourceHeldDefinitions:39,modelCalls:0,trainingTruth:false},null,2));

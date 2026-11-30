@@ -123,6 +123,8 @@ v28 Builder 复核 21 条媒体绑定。500 分原房的第 29 签副本供战�
 
 Infested Trooper 和 Infested Marine 的末模型在 Disengage 无法落位时，各从两签原生前缀接续 Web 实签。原生表单发起 Disengage，Detonation 与其伤亡选择结清后各移除末模型一次。Marine 扣 1 Supply，Trooper 扣 0。两房共 12 签，独立只读冷重放保持原终态哈希及执行器签名，新增签名 0。[末模型 Web 实签](evidence/detonation-disengage-last-web.public.json) · [独立冷重放](evidence/detonation-disengage-last-web-cold.public.json)
 
+Khassar 四个原生专项共 38 签，补齐 Marine 在委托 Fight 中的 Detonation，以及 Trooper 在委托射击、Charge IMPACT 和原委托者阵亡时的 Detonation。各案独立冷重放，原伤亡顺序、委托收尾和 Supply 扣减一致。[四个委托原签](evidence/detonation-khassar-alternate-infantry.public.json)
+
 v27 的 2000 分 Web 原房双方都花满预算。桌面席导出与重导后，房主服务默认值切回 v19，390 px 受邀席仍由准备房的冻结 v27 Builder 提交。独立服务恢复双席时保留同一候选、同一棋面及 Ravager 的 Squadron 来源定义。[v27 满额建房与双席恢复](evidence/pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json)
 
 v27 原房第三轮从第 77 签续打时，Reaver 的 Siege Triangulation 触发位移模型归属校验。位移查询与执行现在从签名几何计划读取实际移动单位。第 78 签由桌面席确认，移动单位为 Solarite Scarab，行动来源仍记录为 Reaver。该签的前态哈希与第 77 签一致。[v27 原房第 78 签](evidence/pvp-reaver-child-displacement-v27-original-web.public.json)
