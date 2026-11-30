@@ -12,6 +12,7 @@ import { timingParameters } from './support/wave4-timing-room-v1.mjs';
 import { DETONATION_IDS } from './support/wave4-detonation-room-v1.mjs';
 import { OFFICIAL_BEFORE_CASUALTY_FIRE_WALL_POLICY_V1 } from '../packages/rule-atoms/official-before-casualty-batch-v1.mjs';
 import { OFFICIAL_FAQ_REACTION_POLICY_V13 } from '../packages/rule-atoms/official-faq-reaction-policy-v13.mjs';
+import { inspectOfficialMultiModelCasualtySelectionV1 } from '../packages/rule-atoms/official-multi-model-casualty-resolution-kernel-v1.mjs';
 import { OFFICIAL_INCINERATOR_GAUNTLETS_ID } from '../packages/source-data/official-firebat-source-v1.mjs';
 import { createOfficialReleaseRosterStateV2, refreshOfficialReleaseRosterDerivedStateV2 }
   from '../packages/product-composition/official-release-roster-state-v2.mjs';
@@ -27,7 +28,8 @@ const directory=await fs.mkdtemp(path.join(root,'build/wave4-web/reaver/scarab-d
 const only=process.argv.find(arg=>arg.startsWith('--case='))?.slice(7);
 const linkedTriggerPair=process.argv.includes('--linked-trigger-pair');
 const linkedParent=linkedTriggerPair||process.argv.includes('--linked-parent');
-if(infestedDetonation)assert.ok(!only&&!linkedParent);
+const infestedCharge=infestedDetonation&&only==='solarite_scarab-explosive-charge';
+if(infestedDetonation)assert.ok((!only||infestedCharge)&&!linkedParent);
 else if(linkedTriggerPair)assert.equal(only,undefined);
 else if(linkedParent)assert.equal(only,'phasing_scarab-proximity-detonation');
 const variants=[
@@ -41,12 +43,23 @@ cases.push({...variants[0],trigger:'explosive-charge',failedCharge:true});
 const roster=(sideKey,faction,card,unitInstanceId,unit,upgrades=[])=>({sideKey,scaleId:'Standard',mineralBudget:2000,
   factionRecordKey:'tactical_cards:'+faction,tacticalCardRecordKeys:['tactical_cards:'+card],
   units:[{unitInstanceId,recordKey:'army_units:'+unit,compositionKind:'small',upgrades}]});
+function poolParameters(domain,state){
+  if(!domain.parameterSchema.required.includes('casualtyModelIds'))return timingParameters(domain);
+  const {targetPieceId,casualtyDomain}=state.pendingAction?.casualtyDomain?state.pendingAction:state.pendingOfficialAutomaticHits;
+  const selectionContract=casualtyDomain.selectionContract,casualtyModelIds=[];
+  while(casualtyModelIds.length<selectionContract.casualtyCount){
+    const next=inspectOfficialMultiModelCasualtySelectionV1({targetPieceId,selectionContract,casualtyModelIds,complete:false});
+    assert.ok(next.valid&&next.legalNextModelIds.length);
+    casualtyModelIds.push(next.legalNextModelIds[0]);
+  }
+  return {casualtyModelIds};
+}
 const results=[];
 for(const spec of cases){
   const id=spec.unit+'-'+spec.trigger+(spec.outOfRange?'-out-of-range':spec.failedCharge?'-failed':'');
   if(only&&id!==only)continue;
   if(linkedTriggerPair&&!['phasing_scarab-proximity-detonation','solarite_scarab-explosive-charge'].includes(id))continue;
-  if(infestedDetonation&&id!=='solarite_scarab-proximity-detonation')continue;
+  if(infestedDetonation&&!infestedCharge&&id!=='solarite_scarab-proximity-detonation')continue;
   const charge=spec.trigger==='explosive-charge';
   const triggerExpected=!spec.outOfRange&&!spec.failedCharge;
   const firstSide=charge?'player1':'player2';
@@ -167,7 +180,7 @@ for(const spec of cases){
       const rolling=await current();
       if(rolling.envelope.state.pendingOfficialMeleePoolChoice)assert.equal(rolling.envelope.state.pieces.find(row=>row.id==='scarab').isOnField,true);
       await completeWave3MeleePoolsV1({directory:caseDirectory,native,runtime,roomId,credentials,
-        operationPrefix:'pools',selectPoolParameters:timingParameters});
+        operationPrefix:'pools',selectPoolParameters:poolParameters});
     }
     if(infestedDetonation){
       const outstanding=state=>state.officialBeforeCasualtyContinuations?.length;
@@ -182,7 +195,7 @@ for(const spec of cases){
           phase:state.phase,side:state.activeSideKey,stage:state.officialBeforeCasualtyContinuations.at(-1).stage,
           finite:finite.map(row=>row.actionType)}));
         await native.commit({roomId,credential:credentials[state.activeSideKey],operationKey:'detonation-'+head.stateRevision,
-          ...(next?{select:row=>row.domainId===next.domainId,parameters:()=>timingParameters(next)}:{kind:'finite',select:()=>true})});
+          ...(next?{select:row=>row.domainId===next.domainId,parameters:()=>poolParameters(next,state)}:{kind:'finite',select:()=>true})});
       }
       assert.ok(!outstanding((await current()).envelope.state));
     }
@@ -193,7 +206,8 @@ for(const spec of cases){
     assert.equal(settled.pendingOfficialSummonedAction,undefined);
     if(!spec.failedCharge){
       assert.equal(settled.selectedRosterActivationWindow,undefined);
-      assert.equal(settled.activeSideKey,charge?'player2':'player1');
+      if(infestedCharge)assert.equal(settled.pieces.find(row=>row.id==='enemy').isDestroyed,true);
+      assert.equal(settled.activeSideKey,charge&&!infestedCharge?'player2':'player1');
     }
   }finally{native.close();}
   const cold=bound.open({readOnly:true});
@@ -213,6 +227,14 @@ for(const spec of cases){
     if(spec.failedCharge)assert.ok(events.some(event=>event.type==='charge_failed'));
     let infestedDetonationWitness;
     if(infestedDetonation){
+      if(charge){
+        const chargeEvents=events.filter(event=>event.type==='charge_succeeded'&&event.pieceId==='scarab');
+        assert.equal(chargeEvents.length,1);
+        const required=events.findIndex(event=>event.type==='scarab_detonation_attack_required'
+          &&event.opportunities.some(row=>row.definitionId===definitionId));
+        assert.ok(required>events.indexOf(chargeEvents[0])&&attack>required);
+        assert.equal(events[removed].resumeSideKey,'player1');
+      }
       const interrupted=events.findIndex(event=>event.type==='before_casualty_batch_interrupted'&&event.targetPieceId==='enemy');
       const reactionReceipt=journal.find(receipt=>receipt.events.some(event=>
         event.type==='reaction_ability_resolved'&&event.definitionId===DETONATION_IDS[0]));
@@ -249,7 +271,8 @@ for(const spec of cases){
   }finally{cold.close();}
 }
 assert.ok(results.length);
-const report=infestedDetonation?path.join(root,'docs/development/wave4/evidence/scarab-infested-detonation-native.public.json')
+const report=infestedCharge?path.join(root,'docs/development/wave4/evidence/scarab-infested-detonation-charge-native.public.json')
+  :infestedDetonation?path.join(root,'docs/development/wave4/evidence/scarab-infested-detonation-native.public.json')
   :linkedTriggerPair?path.join(root,'docs/development/wave4/evidence/scarab-trigger-pair-linked-native.public.json')
   :linkedParent?path.join(root,'docs/development/wave4/evidence/scarab-proximity-linked-native.public.json')
   :only?path.join(directory,'result.public.json'):path.join(root,'docs/development/wave4/evidence/scarab-detonation.public.json');

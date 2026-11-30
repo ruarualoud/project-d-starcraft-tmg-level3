@@ -1,0 +1,44 @@
+{
+  "schema": "starcraft_tmg_wave4_scarab_detonation_v1",
+  "status": "passed_scoped",
+  "infestedDetonation": true,
+  "results": [
+    {
+      "id": "solarite_scarab-explosive-charge",
+      "definitionId": "unit:solarite_scarab/explosive-charge-assault-phase@1",
+      "roomId": "wave4-solarite_scarab-explosive-charge",
+      "directoryRef": "build/wave4-web/reaver/scarab-detonation-XqjPtO/solarite_scarab-explosive-charge",
+      "signedActions": 10,
+      "infestedDetonationWitness": {
+        "definitionId": "unit:infested_marine/detonation-any-phase@1",
+        "originalCasualtySelectionRetained": true,
+        "originalDiceRetained": true,
+        "scarabRemovedByReaction": true,
+        "completionAfterOriginalAttack": true,
+        "reactionRevision": 8,
+        "biomassPaid": 1,
+        "scarabPieceId": "scarab",
+        "scarabModelId": "scarab-model-1",
+        "weaponName": "Solarite Blast",
+        "targetPieceId": "enemy",
+        "originalCasualtyModelIds": [
+          "enemy-model-2",
+          "enemy-model-4",
+          "enemy-model-6",
+          "enemy-model-3",
+          "enemy-model-5",
+          "enemy-model-1"
+        ],
+        "originalResolutionHash": "4f04d31af5d5e5741ebf89d207bb0f1c9512ec191296142acc8c390edf944943",
+        "targetSupplyLost": 2
+      },
+      "actualAttack": true,
+      "stateHash": "59984e196e13c1c3988807c86383d0835f9c182331c8ed3f99ad13eb9a63d451",
+      "readOnlyColdReplay": true
+    }
+  ],
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

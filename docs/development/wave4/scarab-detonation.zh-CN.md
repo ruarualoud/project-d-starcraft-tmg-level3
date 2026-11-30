@@ -27,3 +27,5 @@ Phasing Scarab 的 Web 专项房从敌方 Ground 单位在 1.8 英寸结束激�
 专项使用当前 Wave4 发布、伤亡前策略 1.10.0 和声明的初始站位与损耗。Infested Marine 结束激活后触发 Solarite Blast。防守席封存原骰和六个待结算伤亡模型，再付 1 BM 发动 Detonation。HITS 先移除 Scarab，原 Solarite Blast 继续按同一结算哈希移除这六个模型，扣 2 Supply，强制攻击只收尾一次。九签独立冷重放。该组合复用伤亡保留、近战恢复和 Scarab 强制攻击消费者，新增规则原子 0。[原生签名回执](evidence/scarab-infested-detonation-native.public.json)
 
 Web 从上述六签前缀开始，由 390 px 防守席付款并结清 HITS，共续签三次。Scarab 先被反应移除，原攻击哈希、封存伤亡名单及 Supply 与原生回执相符。桌面和手机分别恢复并重放成功。[双席 Web 回执](evidence/scarab-infested-detonation-web.public.json)
+
+Explosive Charge 通过一个十签原生专项。冲锋成功触发 Solarite Blast，防守席按接战规则逐个选定伤亡，第 8 签实付 1 BM 发动 Detonation。Scarab 被 HITS 移除后，原攻击按已签骰值和六个伤亡模型结清，扣 2 Supply。两条后继均完成，余下的 Reaver 所属席恢复行动。终态独立冷重放一致，沿用现有近战和伤亡前消费者。[冲锋原生回执](evidence/scarab-infested-detonation-charge-native.public.json)

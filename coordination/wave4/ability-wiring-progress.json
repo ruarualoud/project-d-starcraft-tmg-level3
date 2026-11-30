@@ -6078,7 +6078,9 @@
       "scarabProximityEvidenceRefs": [
         "docs/development/wave4/evidence/scarab-infested-detonation-native.public.json",
         "docs/development/wave4/evidence/scarab-infested-detonation-web.public.json"
-      ]
+      ],
+      "scarabExplosiveChargeNativeVerified": true,
+      "scarabExplosiveChargeNativeEvidenceRef": "docs/development/wave4/evidence/scarab-infested-detonation-charge-native.public.json"
     },
     {
       "definitionId": "unit:infested_trooper/detonation-any-phase@1",
