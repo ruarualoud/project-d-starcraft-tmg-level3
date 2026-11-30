@@ -19,10 +19,11 @@ const builderEvidence=process.argv.find(arg=>arg.startsWith('--builder-evidence=
 if(builderEvidence)assert.ok(selectedOpening&&/^pvp-builder-media-web-v\d+\.public\.json$/u.test(builderEvidence));
 const opening=await read(path.join(directory,selectedOpening??'pvp-engineering-web-firebat-skirmish.public.json'));
 if(selectedOpening)assert.equal(opening.abilityScope,service.newRoomAbilityScope);
-assert.equal(opening.status,'passed_scoped_web');
+assert.ok(['passed_scoped_web','verified_signed_media_checkpoint'].includes(opening.status));
 assert.equal(opening.sourceHash,service.sourceHash);
-const {roomId,stateHash,signedActions,roachlingSummon}=opening.results[0];
-const firebatSeat=roachlingSummon?'player1':'player2';
+const {roomId,stateHash,signedActions,roachlingSummon,deployments}=opening.results[0];
+const firebatSeat=deployments?.find(row=>row.recordKey==='army_units:firebat')?.side??(roachlingSummon?'player1':'player2');
+const slayerSeat=deployments?.find(row=>row.recordKey==='army_units:slayer__stalker_')?.side??(deployments?null:'player1');
 const inheritedUnits=roachlingSummon?[
   {recordKey:'army_units:corpser__roach_',label:/^Corpser.* · player2$/u,
     modelIds:[roachlingSummon.parentPieceId+'-model-1']},
@@ -82,8 +83,9 @@ try{
         return url.origin===service.origin||['blob:','data:'].includes(url.protocol)?route.continue():route.abort();
       });
       const headers={authorization:'Bearer '+seats[seatKey].seatToken};
+      const roomRequest={headers,timeout:240000};
       const getProjection=async()=>{
-        const response=await page.request.get(api,{headers});
+        const response=await page.request.get(api,roomRequest);
         assert.equal(response.ok(),true);
         const {result}=await response.json();
         assert.equal(result.projection.viewer.seatKey,seatKey);
@@ -93,7 +95,7 @@ try{
       };
       const before=await getProjection();
       const {releaseBinding}=before.matchBinding;
-      const recovery=await page.request.post(api+'/recovery-tickets',{headers,data:{}});
+      const recovery=await page.request.post(api+'/recovery-tickets',{...roomRequest,data:{}});
       assert.equal(recovery.ok(),true);
       const {result:{recovery:{recoveryToken}}}=await recovery.json();
       const mediaRequest=page.waitForResponse(response=>new URL(response.url()).pathname==='/starcraft-tmg-level3/media/v1/release-units');
@@ -154,20 +156,20 @@ try{
       if(roachlingSummon){
         const roachlingMedia=resolveStarcraftTmgBattlefieldUnitMediaV1('army_units:roachling',{releaseChannel:'public_user_authorized'});
         await verifyLocalSelectionVoice(page,roachlingMedia.voice.selected);
-      }else{
-        await page.getByRole('button',{name:/^Slayer.* · player1$/u}).first().click();
+      }else if(slayerSeat){
+        await page.getByRole('button',{name:new RegExp('^Slayer.* · '+slayerSeat+'$','u')}).first().click();
         assert.match(await label.innerText(),/^(官方卡图未提供|Official card image unavailable)$/u);
       }
       if(checkLocalBgm)await verifyLocalBgm(page);
       const after=await getProjection();
       assert.deepEqual(after.state,before.state);
-      const replay=await page.request.get(api+'/replay',{headers});
+      const replay=await page.request.get(api+'/replay',roomRequest);
       assert.equal(replay.ok(),true);
       const {result}=await replay.json();
       assert.equal(result.matchesCurrent,true);
       views.push({seatKey,viewportWidth:viewport.width,firebatPhotoLoaded:true,
         ...(roachlingSummon?{inheritedUnitMedia:displayedInheritedUnits,selectionVoicePlayed:true}
-          :{slayerSourceLabelVisible:true}),
+          :slayerSeat?{slayerSourceLabelVisible:true}:{}),
         ...(checkLocalBgm?{localBgmLoopAndPauseVerified:true}:{}),
         stateHashUnchanged:true,replayMatchesCurrent:true});
     }finally{await page.close();}

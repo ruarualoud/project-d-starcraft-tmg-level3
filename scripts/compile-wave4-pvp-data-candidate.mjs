@@ -170,10 +170,12 @@ export function createWave4PvpRoachlingSkirmishRosters(){
     ])];
 }
 
-export function createWave4PvpFireWallTokenSkirmishRosters(){
+export function createWave4PvpFireWallTokenSkirmishRosters({watchers=false}={}){
   const [firebat]=createWave4PvpCocoonSkirmishRosters();
-  return [firebat,roster('player2','Skirmish',500,'nerazim',['gateway'],[
-    unit('adept','adept','small',['Guidance']),unit('zealot','zealot'),unit('stalker','stalker'),
+  return [firebat,roster('player2','Skirmish',500,'nerazim',watchers?['gateway','observer']:['gateway'],[
+    ...(watchers?[unit('watchers','nerazim_watchers__adept_'),unit('sentry','sentry')]
+      :[unit('adept','adept','small',['Guidance']),unit('zealot','zealot')]),
+    unit('stalker','stalker'),
   ])];
 }
 

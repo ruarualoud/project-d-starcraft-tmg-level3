@@ -32,8 +32,10 @@ const fireWallRoundEnd = process.argv.includes('--fire-wall-round-end');
 const fireWallProbe = fireWallRoundEnd || process.argv.includes('--fire-wall-probe');
 const fireWallLethal = process.argv.includes('--fire-wall-lethal');
 const fireWallReplan = process.argv.includes('--fire-wall-replan');
+const fireWallWatchers = process.argv.includes('--fire-wall-watchers');
 const setup = setups.find(row => row.scale === (fireWallReplan ? 'Skirmish' : 'Standard'));
-const candidates = fireWallReplan ? createWave4PvpFireWallTokenSkirmishRosters() : createWave4PvpCocoonStandardRosters();
+const candidates = fireWallReplan ? createWave4PvpFireWallTokenSkirmishRosters({ watchers: fireWallWatchers })
+  : createWave4PvpCocoonStandardRosters();
 if (fireWallProbe && !fireWallReplan) candidates[0] = createWave4PvpRosterCandidates({ siegeTemplateDemo: true, fireWallDemo: true })
   .find(row => row.sideKey === 'player1' && row.scaleId === 'Standard');
 const recipes = Object.fromEntries(candidates.map(row => [row.sideKey, {
@@ -48,6 +50,7 @@ assert.ok(!webRoot || !resume && !originalV26 && path.resolve(webRoot).startsWit
 assert.ok(!fireWallProbe || !originalV26 && (!webRoot || fireWallRoundEnd));
 assert.ok(!fireWallLethal || fireWallRoundEnd && !webRoot && !resume);
 assert.ok(!fireWallReplan || fireWallRoundEnd && !fireWallLethal && !resume);
+assert.ok(!fireWallWatchers || fireWallReplan);
 const abilityScope = originalV26 ? WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE
   : fireWallRoundEnd ? WAVE4_TOKEN_ROUND_END_FIRE_WALL_ABILITY_SCOPE : WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE;
 const directory = resume ? path.resolve(root, resume) : await fs.mkdtemp(runPrefix);
@@ -64,8 +67,9 @@ opening.board.terrain = [];
 const scene = createWave4PvpScopedTableV1({ inputs, opening, candidates, abilityScope });
 const source = scene.state.officialPsionicTransferSourceBundle;
 const routes = [
-  { recordKey: 'army_units:adept', sideKey: 'player1', tokenKind: 'shade', type: 'set_psionic_transfer_shade',
-    definitionId: WAVE4_TOKEN_ROUND_END_DEFINITIONS.adept, x: 10, y: 10, payment: 'PE' },
+  { recordKey: fireWallWatchers ? 'army_units:nerazim_watchers__adept_' : 'army_units:adept',
+    sideKey: 'player1', tokenKind: 'shade', type: 'set_psionic_transfer_shade',
+    definitionId: WAVE4_TOKEN_ROUND_END_DEFINITIONS[fireWallWatchers ? 'watchers' : 'adept'], x: 10, y: 10, payment: 'PE' },
   { recordKey: 'army_units:ravager', sideKey: 'player2', tokenKind: 'ravager_burrow', type: 'set_deep_tunnel_burrow',
     definitionId: WAVE4_TOKEN_ROUND_END_DEFINITIONS.ravager, x: 37, y: 23, payment: 'BM' },
 ];
@@ -73,7 +77,9 @@ if (fireWallProbe) {
   routes.splice(fireWallReplan ? 1 : 0, 1);
   Object.assign(routes[0], { sideKey: 'player2', x: 10, y: 10 });
 }
-assert.deepEqual(source.definitions.map(row => row.definitionId), routes.map(row => row.definitionId));
+assert.deepEqual(source.definitions.map(row => row.definitionId).sort(), [
+  ...routes.map(row => row.definitionId), ...(fireWallWatchers ? [WAVE4_TOKEN_ROUND_END_DEFINITIONS.farsight] : []),
+].sort());
 const blocked = inputs.inventory.definitions.filter(row => row.sourceHolds.length);
 assert.equal(blocked.length, 39);
 assert.ok(blocked.every(row => !scene.sourceDefinitionIds.includes(row.definitionId)));
@@ -405,8 +411,9 @@ try {
     schema: 'starcraft_tmg_wave4_shared_token_round_end_v1', status: 'passed_scoped',
     abilityScope, roomId, directoryRef: path.relative(root, directory),
     ...(fireWallRoundEnd ? { scale: setup.scale,
-      budgetBySide: Object.fromEntries(Object.entries(final.envelope.state.armyResourceBudgetsBySide)
-        .map(([side, { mineralBudget, mineralSpent }]) => [side, { mineralBudget, mineralSpent }])) } : {}),
+      budgetBySide: Object.fromEntries(Object.entries(final.envelope.state.armyCompositionUpgradeAuditsBySide)
+        .map(([side, { armyResourceBudgetResult: { mineralSpent, mineralUnspent } }]) =>
+          [side, { mineralBudget: mineralSpent + mineralUnspent, mineralSpent }])) } : {}),
     releaseId: inputs.context.manifest.releaseId, sourceHash: inputs.context.manifest.manifestHash,
     sourceBundleHash: source.bundleHash, choices, signedActions: final.stateRevision, stateHash: final.envelope.stateHash,
     ...(webRoot ? { webActions, twoSeatsRecovered: true } : {}),
@@ -414,7 +421,7 @@ try {
     coldReplayVerified: true, sourceHeldDefinitions: 39, newGameAtoms: 0, fullMatchAdmission: false, modelCalls: 0,
   };
   const evidenceFile = fireWallRoundEnd ? `token-round-end-fire-wall-${fireWallLethal ? 'lethal' : fireWallReplan
-    ? `replan-${webRoot ? 'web' : 'native'}` : webRoot ? 'web' : 'native'}.public.json`
+    ? `${fireWallWatchers ? 'watchers-' : ''}replan-${webRoot ? 'web' : 'native'}` : webRoot ? 'web' : 'native'}.public.json`
     : webRoot ? 'token-round-end-web.public.json'
     : originalV26 ? 'token-round-end-native-v26.public.json' : 'token-round-end-native.public.json';
   await atomicWrite(path.join(root, 'docs/development/wave4/evidence', evidenceFile), JSON.stringify(result, null, 2) + '\n');

@@ -1,0 +1,33 @@
+{
+  "schema": "starcraft_tmg_wave4_v28_skirmish_round_one_web_v1",
+  "status": "verified_signed_first_round",
+  "directoryRef": "build/wave4-web/token-wall-v28-skirmish-CcfCME",
+  "roomId": "product-wave4-pvp-1280036c-f62f-425f-a736-2126e5e4336d",
+  "sourceHash": "847be0bb98282eb152c75cba0264f2733e4409c84a3c13ff54e76ba057343818",
+  "abilityScope": "scoped_native_abilities_v28",
+  "scale": "Skirmish",
+  "openingRevision": 5,
+  "openingStateHash": "e1725323301595016c07770980d0c3537aabdad69aec0469170096e23295240c",
+  "stateRevision": 39,
+  "stateHash": "67746fc69a8f17032fb787df3ef33332be3f3a9430911801c893b540b29f40ad",
+  "attack": {
+    "weapon": "Quad K12",
+    "attackerPieceId": "player1-unit-2",
+    "targetPieceId": "player2-unit-1",
+    "attackerSeatKey": "player1",
+    "defenderSeatKey": "player2",
+    "attackRevision": 19,
+    "defenderCasualtyRevision": 20
+  },
+  "token": {
+    "tokenId": "psionic-shade-2d041339a45fa54b4c3ec003",
+    "ownerSeatKey": "player2",
+    "definitionId": "unit:adept/psionic-transfer-movement-phase@1",
+    "setRevision": 6,
+    "placeRevision": 34,
+    "cleanupRevision": 36
+  },
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0
+}

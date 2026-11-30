@@ -113,7 +113,13 @@ v28 的 500 分对阵双方花满。桌面席导入、导出和重导军表后�
 
 500 分另用 Adept 原领队剩 1 伤口的专项棋面。轮末第 20 签触发火墙，结算 5 点伤害，移除领队在内的两名模型。390 px 席第 25 签另选领队并提交两名幸存者的落点，既付的 1 PE 保持原扣款。27 签独立冷重放一致。[领队重排](evidence/token-round-end-fire-wall-replan-web.public.json)
 
+Nerazim Watchers 的原生 500 分专项也实签了 Shade、火墙伤亡及第 25 签领队重排，27 签独立冷重放一致。Incinerator Gauntlets 的轮末 SET 由原有火墙执行器调用 HITS，再交回共享轮末摆放队列。合计完成 13／16 个有准入来源的新增规则原子，整版准入仍待完成。[Watchers 原生重排](evidence/token-round-end-fire-wall-watchers-replan-native.public.json)
+
+v28 Builder 复核 21 条媒体绑定。500 分原房的第 29 签副本供战桌媒体独立恢复。桌面和 390 px 席均加载 Firebat 商品照，11 条单位媒体状态与 Builder 一致。本地 BGM 实际循环并暂停，两席查看前后的棋面与重放相同。[Builder 媒体](evidence/pvp-builder-media-web-v28.public.json) · [战桌媒体](evidence/pvp-battlefield-media-web-v28.public.json)
+
 2000 分双方各花满 2000 矿，Builder 保留传入的卡牌、编队规模和升级。桌面 Terran 军表同时选用 Firebat 与 Siege Tank，手机 Zerg 军表选用 Ravager、Corpser 与 Cocoon。默认改回 v19 后，双方仍在同一 v28 原房恢复，Ravager 的 32 mm Burrow 和 Squadron 继续绑定。[2000 分发布选择](evidence/pvp-token-round-end-fire-wall-standard-release-selection-web.public.json)
+
+同一 2000 分原房完成六签开局。桌面席部署四名 Firebat，390 px 席部署三名 Corpser，再通过原生落点表单支付 2 BM 召唤三名 Roachling。双席恢复同一开局签名。500 分原房的第 19 签是 Quad K12 射击，第 20 签由防守席确认伤亡。Adept 第 6 签设置 Shade，第 34 签完成同一标记的整队摆放，第 36 签完成清理，第 39 签打开第二轮。[2000 分原房开局](evidence/pvp-engineering-web-token-round-end-fire-wall-full-budget-standard.public.json) · [500 分原房首轮](evidence/pvp-token-round-end-fire-wall-skirmish-round-one-web.public.json)
 
 v27 的 2000 分 Web 原房双方都花满预算。桌面席导出与重导后，房主服务默认值切回 v19，390 px 受邀席仍由准备房的冻结 v27 Builder 提交。独立服务恢复双席时保留同一候选、同一棋面及 Ravager 的 Squadron 来源定义。[v27 满额建房与双席恢复](evidence/pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json)
 

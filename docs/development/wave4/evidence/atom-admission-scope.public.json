@@ -58,8 +58,8 @@
       ]
     }
   ],
-  "implementedNewGameAtoms": 12,
-  "remainingNonHeldAtoms": 4,
+  "implementedNewGameAtoms": 13,
+  "remainingNonHeldAtoms": 3,
   "frozenDenominatorUnchanged": true,
   "nativeActionsAdded": 0,
   "fullMatchAdmission": false,
