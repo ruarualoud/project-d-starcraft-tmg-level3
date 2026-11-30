@@ -17,22 +17,25 @@ export function describeOfficialReserveBeaconPlacementParameterFieldsV1(domain, 
 }
 
 function completePlacementFields(models, title) {
+  const placementPlan = describeOfficialCompleteModelPlacementFieldV1(models, title, {allowRotation: true});
+  return placementPlan ? {placementPlan} : {};
+}
+
+export function describeOfficialCompleteModelPlacementFieldV1(models, title, {allowRotation = false} = {}) {
   if (!Array.isArray(models) || !models.length ||
-    models.some(id => typeof id !== 'string' || !id) || new Set(models).size !== models.length) return {};
+    models.some(id => typeof id !== 'string' || !id) || new Set(models).size !== models.length) return undefined;
   const modelChoice = {type: 'string', enum: [...models]};
   return {
-    placementPlan: {
-      type: 'object', title, required: ['leadingModelId', 'placements'],
-      properties: {
-        leadingModelId: modelChoice,
-        placements: {
-          type: 'array', minItems: models.length, maxItems: models.length,
-          items: {
-            type: 'object', required: ['modelId', 'xMilliInches', 'yMilliInches'],
-            properties: {
-              modelId: modelChoice, xMilliInches: {type: 'integer'}, yMilliInches: {type: 'integer'},
-              rotationDegrees: {type: 'number'},
-            },
+    type: 'object', title, required: ['leadingModelId', 'placements'],
+    properties: {
+      leadingModelId: modelChoice,
+      placements: {
+        type: 'array', minItems: models.length, maxItems: models.length,
+        items: {
+          type: 'object', required: ['modelId', 'xMilliInches', 'yMilliInches'],
+          properties: {
+            modelId: modelChoice, xMilliInches: {type: 'integer'}, yMilliInches: {type: 'integer'},
+            ...(allowRotation ? {rotationDegrees: {type: 'number'}} : {}),
           },
         },
       },

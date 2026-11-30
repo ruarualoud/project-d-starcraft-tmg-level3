@@ -606,7 +606,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
   const projection = view.roomProjection || {};
   const releaseId = projection.matchBinding?.releaseBinding?.releaseId;
   const releaseDatasetHash = projection.matchBinding?.releaseBinding?.normalizedDatasetHash;
-  const mediaBindingKey = projection.room?.roomId?.startsWith("product-wave4-pvp-")
+  const wave4Pvp = projection.room?.roomId?.startsWith("product-wave4-pvp-") === true;
+  const mediaBindingKey = wave4Pvp
     && typeof releaseId === "string" && typeof releaseDatasetHash === "string"
     ? `${releaseId}:${releaseDatasetHash}` : null;
   useEffect(() => {
@@ -1768,6 +1769,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                       onPress={() => { setNativeDomainId(domain.domainId); setSelectedDomainId(null); setDraft(null); }} />
                     {nativeDomainId === domain.domainId && <NativeActionForm key={domain.domainId}
                       domain={domain.raw}
+                      wave4Pvp={wave4Pvp}
                       reserveModelIds={domain.pieceId ? ownReserveModelIds.get(domain.pieceId) : undefined}
                       modelIds={scene.models.filter(model => model.pieceId === domain.pieceId && model.kind === "model").map(model => model.id)}
                       tokenIds={scene.tokens.flatMap(token => token.sourceTokenId ? [token.sourceTokenId] : [])}

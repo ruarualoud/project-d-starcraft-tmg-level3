@@ -107,6 +107,8 @@ v27 为实购 Ravager 或 Cocoon 路线产生的 Ravager 绑定已有的 4 英�
 
 v27 的 2000 分 Web 原房双方都花满预算。桌面席导出与重导后，房主服务默认值切回 v19，390 px 受邀席仍由准备房的冻结 v27 Builder 提交。独立服务恢复双席时保留同一候选、同一棋面及 Ravager 的 Squadron 来源定义。[v27 满额建房与双席恢复](evidence/pvp-token-leading-coherency-full-budget-standard-release-selection-web.public.json)
 
+另一间满额 2000 分 Web 工程棋位由桌面席在第 3 签付 1 PE 设置 Shade，第 20 签摆放四名 Adept 模型；390 px 手机席在第 5 签付 1 BM 设置 Burrow，第 23 签摆放 Ravager。四次均由各自席位填入原生表单、预览并确认。两席清理后重进，独立原生引擎冷重放 25 个签名动作与终态一致。[v27 两席表单原签](evidence/token-round-end-web.public.json)
+
 两间工程房已继续完成 Move、真实攻击与第二轮任务计分，进入第三轮。500 分 Slayer 的 Particle Disruptors 移除一个 Firebat 模型，Firebat 随后完成 Perdition Flamethrower 攻击。2000 分 Infested Marine 的 Infested C-14 Rifle 完成攻击结算。检查点分别在第 52 和 54 个签名动作，两房当时的比分均为 0–0。结算沿用各房首次开局时冻结的能力配置。
 
 两席在桌面和手机布局恢复各自身份。后续动作由浏览器测试经对应席位的 Web API 提交，每步走预览、显式确认、控制租约和签名结算。运行 `--combat-checkpoint` 可只读核对已签名攻击，运行 `--continue-match` 可从原签名进度推至终局。第三轮检查点保留用于复核。Firebat 的模板估算与正式几何继续待核。[双席实战检查点](evidence/pvp-engineering-web-combat.public.json)

@@ -31,7 +31,7 @@ const labels: Record<string, string> = {
   convertedFailedHitDieIndices: '用 PRECISION 转为命中的骰',
 };
 const choices: Record<string, string> = { top: '上边', bottom: '下边', left: '左边', right: '右边',
-  skip: '跳过',
+  place: '摆位', skip: '跳过',
   success: '成功', failure: '失败', distance_shortfall: '距离不足', declared_target_spread: '已声明目标相距过远',
   decline: '不整队', move: '整队移动', placed: '摆位', casualty: '无法摆位（交规则验证）', true: '是', false: '否' };
 function Button({ text, onPress, active = false, disabled = false, testID }: {
@@ -99,18 +99,19 @@ function Field({ name, descriptor: d, value, onChange, names, pickPoint }: {
         ? (milli ? Math.round(Number(text) * 1000) : Number(text)) : text)} /></View>;
 }
 
-export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tokenIds, disabled, onPreview, onPickPoint }: {
+export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tokenIds, wave4Pvp, disabled, onPreview, onPickPoint }: {
   domain: Record<string, unknown>; names: Record<string, string>; modelIds?: string[]; reserveModelIds?: string[];
-  tokenIds?: string[]; disabled: boolean;
+  tokenIds?: string[]; wave4Pvp?: boolean; disabled: boolean;
   onPreview: (parameters: Record<string, unknown>) => void;
   onPickPoint: (callback: (point: Point) => void) => void;
 }) {
-  const form = useMemo(() => describeNativeActionFormV1(domain, {modelIds, reserveModelIds, tokenIds}),
-    [domain, modelIds, reserveModelIds, tokenIds]);
+  const form = useMemo(() => describeNativeActionFormV1(domain, {modelIds, reserveModelIds, tokenIds, wave4Pvp}),
+    [domain, modelIds, reserveModelIds, tokenIds, wave4Pvp]);
   const displayNames = useMemo(() => {
     const summonModels: string[] = form.fields.placementPlan?.properties?.leadingModelId?.enum ?? [];
-    const modelLabel = form.reserveBeaconPlacement ? '预备队模型' : '召唤模型';
-    const summonNames = Object.fromEntries(summonModels.map((id, index) => [id, `${modelLabel} ${index + 1}`]));
+    const modelLabel = form.reserveBeaconPlacement ? '预备队模型' : form.roundEndPlacement ? '模型' : '召唤模型';
+    const summonNames = Object.fromEntries(summonModels.map((id, index) => [id,
+      (form.roundEndPlacement && names[id]) || `${modelLabel} ${index + 1}`]));
     return {...names, ...summonNames, ...nativeCasualtyOptionLabelsV1(form, names)};
   }, [form, names]);
   const [values, setValues] = useState<Record<string, any>>(() => nativeActionFormDefaultsV1(form));
@@ -125,6 +126,7 @@ export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tok
     {Object.entries(form.fields).map(([key, original]) => {
       const forOutcome = form.chargeFieldOutcomes?.[key];
       if (forOutcome && values.outcome !== forOutcome) return null;
+      if (form.roundEndPlacement && key === 'placementPlan' && values.choice !== 'place') return null;
       if(form.disengageRemoval && values.leadingOutcome === 'casualty' && ['path','placements'].includes(key))return null;
       const d = key === 'paymentCardInstanceIds' && form.paymentsByChoice
         ? { enum: form.paymentsByChoice[values.choice ?? 'default'] || [] } : original as Descriptor;

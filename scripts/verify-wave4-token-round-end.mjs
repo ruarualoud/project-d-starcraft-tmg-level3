@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
 import { compileWave4PvpDataCandidate, createWave4PvpCocoonStandardRosters } from './compile-wave4-pvp-data-candidate.mjs';
 import { loadWave3HumanMatchSetupsV1, wave3HumanMapConfiguration } from '../packages/product-composition/wave3-human-match-v1.mjs';
 import { prepareOfficialStandardEngineeringOpeningV1, OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY }
@@ -11,6 +13,9 @@ import { createWave4PvpScopedTableV1, WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE, WAVE4
   from './support/wave4-pvp-scoped-table-v1.mjs';
 import { bindWave4TurretRoom } from './support/wave4-turret-room-v1.mjs';
 import { declareWave3EngineeringCoherencyV1 } from './support/wave3-room-boundary-fixture-v1.mjs';
+import { fillWave4NativeFormUiV1 } from './support/wave4-native-form-ui-v1.mjs';
+import { createStarcraftTmgLevel3HttpAdapter, STARCRAFT_TMG_LEVEL3_API_PREFIX } from '../packages/http-adapter/handler-v1.mjs';
+import { createRosterWorkspaceServerV1 } from './serve-ticket-27-slice-271-roster-workspace-v1.mjs';
 import { atomicWrite } from './lib/development-context.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -26,11 +31,13 @@ const recipes = Object.fromEntries(candidates.map(row => [row.sideKey, {
 }]));
 const runPrefix = path.join(root, 'build/wave4-web/token-round-end-');
 const resume = process.argv.find(arg => arg.startsWith('--resume-round-end='))?.slice('--resume-round-end='.length);
+const webRoot = process.argv.find(arg => arg.startsWith('--web='))?.slice('--web='.length);
 const originalV26 = process.argv.includes('--v26');
+assert.ok(!webRoot || !resume && !originalV26 && path.resolve(webRoot).startsWith(path.join(root, 'build/wave4-web') + path.sep));
 const abilityScope = originalV26 ? WAVE4_TOKEN_ROUND_END_ABILITY_SCOPE : WAVE4_TOKEN_LEADING_COHERENCY_ABILITY_SCOPE;
 const directory = resume ? path.resolve(root, resume) : await fs.mkdtemp(runPrefix);
 assert.ok(directory.startsWith(runPrefix) && /^token-round-end-[a-z0-9]{6}$/iu.test(path.basename(directory)));
-const roomId = 'wave4-' + path.basename(directory);
+const roomId = webRoot ? 'product-wave4-pvp-' + randomUUID() : 'wave4-' + path.basename(directory);
 const opening = prepareOfficialStandardEngineeringOpeningV1({
   releaseContext: inputs.context, dataset: inputs.dataset, snapshot: inputs.snapshot, roomId, recipes,
   mapConfiguration: wave3HumanMapConfiguration(setup), deploymentRecordKey: setup.deploymentRecordKey,
@@ -69,6 +76,9 @@ assert.equal(bound.runtime.descriptor.engineeringRoundScope.tokenRoundEndPolicyH
   scene.state.officialPsionicTransferRoundEndPolicy.policyHash);
 const native = bound.open();
 let final;
+let browser;
+let server;
+const webActions = [];
 const choices = [];
 const begin = 'begin_psionic_transfer_round_end';
 const choose = 'choose_psionic_transfer_round_end';
@@ -79,6 +89,71 @@ try {
   const seats = await native.create(roomId, bound.authority);
   const head = () => native.store.loadRoom(roomId);
   const legal = h => bound.runtime.enumerate(h.envelope.state, { matchBinding: h.envelope.matchBinding });
+  const pages = new Map();
+  const recover = async (page, side) => {
+    const { recovery } = await native.room.issueSeatRecovery({ roomId, seatToken: seats[side].seatToken });
+    await page.goto('about:blank');
+    const exchange = page.waitForResponse(row => row.url().endsWith('/recovery-exchange') && row.request().method() === 'POST');
+    await page.goto(server.origin + '/room/' + roomId + '#recovery=' + encodeURIComponent(recovery.recoveryToken));
+    const { credential } = (await (await exchange).json()).result;
+    assert.equal(credential.seatKey, side);
+    seats[side] = credential;
+    await page.getByTestId('battlefield-map-contract-v1').waitFor();
+  };
+  if (webRoot) {
+    const adapter = createStarcraftTmgLevel3HttpAdapter({ roomRuntime: native.room, assetRoot: root });
+    server = await createRosterWorkspaceServerV1({ root, webRoot: path.resolve(webRoot), dataDirectory: directory,
+      lazyWorkspace: true, port: 0, liveEnabled: false,
+      productHandler: request => request.pathname.startsWith(STARCRAFT_TMG_LEVEL3_API_PREFIX + '/') ? adapter.handle(request) : null });
+    browser = await chromium.launch({ headless: true,
+      ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : {}) });
+    for (const [side, width] of [['player1', 1500], ['player2', 390]]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      page.setDefaultTimeout(240000);
+      await page.route('**/*', route => {
+        const url = new URL(route.request().url());
+        return url.origin === server.origin || ['data:', 'blob:'].includes(url.protocol) ? route.continue() : route.abort();
+      });
+      pages.set(side, page);
+    }
+  }
+  async function applyThroughForm(before, domain, intent) {
+    const { state, stateHash } = before.envelope;
+    const sideKey = state.activeSideKey;
+    const page = pages.get(sideKey);
+    const responseFor = endpoint => page.waitForResponse(row =>
+      row.url().endsWith('/' + endpoint) && row.request().method() === 'POST');
+    await recover(page, sideKey);
+    await page.getByRole('button', { name: /^(行动|Actions)$/u }).click();
+    const loaded = responseFor('legal-space');
+    await page.getByRole('button', { name: 'Load LegalSpace', exact: true }).click();
+    const { legalSpace } = (await (await loaded).json()).result;
+    const publicDomain = legalSpace.parameterDomains.find(row =>
+      row.actionType === domain.actionType && row.pieceId === domain.pieceId);
+    assert.ok(publicDomain, 'The active seat did not receive the token parameter domain');
+    await page.getByTestId('native-domain-' + publicDomain.domainId).getByRole('button', { name: '设置行动', exact: true }).click();
+    const form = page.getByTestId('native-action-form');
+    const fields = await fillWave4NativeFormUiV1(form, publicDomain, intent, state, { wave4Pvp: true });
+    const dimensions = await form.evaluate(el => ({ clientWidth: el.clientWidth, scrollWidth: el.scrollWidth }));
+    assert.ok(dimensions.scrollWidth <= dimensions.clientWidth + 1);
+    const previewResponse = responseFor('preview');
+    await form.getByRole('button', { name: '预览此行动', exact: true }).click();
+    const response = await previewResponse;
+    assert.deepEqual(response.request().postDataJSON().proposal.parameters, intent);
+    const preview = (await response.json()).result;
+    assert.equal(preview.ok, true, preview.reason || preview.message);
+    assert.equal(preview.preview.core.confirmationPolicy.requiresExplicitHuman, true);
+    assert.equal((await head()).envelope.stateHash, stateHash);
+    const applied = responseFor('apply');
+    await page.getByRole('button', { name: '确认并应用', exact: true }).click();
+    const result = (await (await applied).json()).result;
+    assert.equal(result.ok, true, result.reason || result.message);
+    const after = await head();
+    assert.equal(after.stateRevision, before.stateRevision + 1);
+    webActions.push({ actionType: domain.actionType, sideKey, revision: after.stateRevision,
+      viewportWidth: page.viewportSize().width, ...dimensions, ...fields });
+    return result;
+  }
   async function act(actionType, { pieceId, parameters = () => ({}) } = {}) {
     const h = await head();
     const state = h.envelope.state;
@@ -88,7 +163,9 @@ try {
       && (actionType !== 'choose_first_actor' || row.sourceAction.chosenFirstActorSideKey === (state.phase === 'movement' ? 'player1' : state.firstPlayerSideKey)));
     assert.ok(domain || candidate, JSON.stringify({ revision: h.stateRevision, actionType, pieceId,
       domains: menu.parameterDomains.map(row => row.actionType), finite: menu.candidates.map(row => row.actionType) }));
-    const result = await native.commit({ roomId, credential: seats[state.activeSideKey ?? state.firstPlayerSideKey],
+    const tokenFormAction = actionType === choose || routes.some(route => route.type === actionType);
+    const result = webRoot && tokenFormAction ? await applyThroughForm(h, domain, parameters(domain))
+      : await native.commit({ roomId, credential: seats[state.activeSideKey ?? state.firstPlayerSideKey],
       operationKey: 'signed-' + h.stateRevision, kind: domain ? 'parameterized' : 'finite',
       select: domain ? row => row.domainId === domain.domainId : row => row.action.actionType === actionType
         && (!pieceId || row.action.pieceId === pieceId)
@@ -167,7 +244,12 @@ try {
   assert.equal(state.currentProductMatchLifecycle.step, 'determine_initiative');
   assert.deepEqual(state.pendingPsionicTransferEffects, []);
   assert.ok(choices.every(row => !state.board.tokens.some(token => token.tokenId === row.tokenId)));
-} finally { native.close(); }
+  for (const [side, page] of pages) await recover(page, side);
+} finally {
+  await browser?.close();
+  await server?.close();
+  native.close();
+}
 
 const cold = bound.open({ readOnly: true });
 try {
@@ -175,6 +257,15 @@ try {
   const bundle = await cold.store.loadReplayBundle(roomId);
   const journal = bundle.privateJournal.filter(row => row.payload.type === 'accepted_transition').map(row => row.payload.payload.receipt);
   assert.ok(journal.every(receipt => receipt.refereeSignature));
+  if (webRoot) {
+    assert.equal(webActions.length, 4);
+    for (const { revision, sideKey, actionType } of webActions) {
+      const receipt = journal[revision - 1];
+      assert.equal(receipt.applyingSeatKey, sideKey);
+      assert.equal(receipt.action.actionType, actionType);
+      assert.ok(receipt.confirmationProofHash);
+    }
+  }
   for (const [index, choice] of choices.entries()) {
     const paid = journal.find(receipt => receipt.events.some(event => event.pieceId === choice.pieceId && event.tokenId === choice.tokenId
       && event.resourceType === routes.find(route => route.pieceId === choice.pieceId).payment && event.resourceCost === 1));
@@ -193,9 +284,11 @@ try {
     abilityScope, roomId, directoryRef: path.relative(root, directory),
     releaseId: inputs.context.manifest.releaseId, sourceHash: inputs.context.manifest.manifestHash,
     sourceBundleHash: source.bundleHash, choices, signedActions: final.stateRevision, stateHash: final.envelope.stateHash,
+    ...(webRoot ? { webActions, twoSeatsRecovered: true } : {}),
     coldReplayVerified: true, sourceHeldDefinitions: 39, newGameAtoms: 0, fullMatchAdmission: false, modelCalls: 0,
   };
-  const evidenceFile = originalV26 ? 'token-round-end-native-v26.public.json' : 'token-round-end-native.public.json';
+  const evidenceFile = webRoot ? 'token-round-end-web.public.json'
+    : originalV26 ? 'token-round-end-native-v26.public.json' : 'token-round-end-native.public.json';
   await atomicWrite(path.join(root, 'docs/development/wave4/evidence', evidenceFile), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
 } finally { cold.close(); }

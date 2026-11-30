@@ -4,7 +4,8 @@ import { describeOfficialSelectedRosterFightParameterFieldsV1,describeOfficialSe
 import { describeOfficialSelectedRosterChargeParameterFieldsV1, describeOfficialChargeResolutionFieldsV1 } from '../product-composition/official-selected-roster-charge-parameter-contract-v1.mjs';
 import { describeOfficialRelocationParameterFieldsV1 } from '../product-composition/official-relocation-parameter-contract-v1.mjs';
 import { describeOfficialSelectedRosterSpatialParameterFieldsV1 } from '../product-composition/official-selected-roster-spatial-parameter-contract-v1.mjs';
-import { describeOfficialReserveBeaconPlacementParameterFieldsV1, describeOfficialSummonedMoveParameterFieldsV1,
+import { describeOfficialCompleteModelPlacementFieldV1, describeOfficialReserveBeaconPlacementParameterFieldsV1,
+  describeOfficialSummonedMoveParameterFieldsV1,
   describeOfficialSummonPlacementParameterFieldsV1 } from '../product-composition/official-summon-placement-parameter-contract-v1.mjs';
 
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -29,8 +30,8 @@ function normalize(field) {
   return ['integer', 'number', 'boolean', 'string'].includes(field.type) ? field : null;
 }
 
-/** @param {any} outer @param {{modelIds?: string[], tokenIds?: string[], reserveModelIds?: string[]}} [options] */
-export function describeNativeActionFormV1(outer, {modelIds = [], tokenIds = [], reserveModelIds = []} = {}) {
+/** @param {any} outer @param {{modelIds?: string[], tokenIds?: string[], reserveModelIds?: string[], wave4Pvp?: boolean}} [options] */
+export function describeNativeActionFormV1(outer, {modelIds = [], tokenIds = [], reserveModelIds = [], wave4Pvp = false} = {}) {
   const domain = outer?.constraints?.delegateDomain || outer || {};
   const schema = domain.parameterSchema || {};
   const resolution = describeOfficialChargeResolutionFieldsV1(domain, {modelIds});
@@ -54,6 +55,18 @@ export function describeNativeActionFormV1(outer, {modelIds = [], tokenIds = [],
     fields.templateCenter = { type: 'object', required: ['xInches', 'yInches'],
       properties: { xInches: center.xInches, yInches: center.yInches } };
   }
+  const tokenPlacement = wave4Pvp && domain.parameterKind === 'official_psionic_transfer_token_placement_v1';
+  if (tokenPlacement && schema.coordinate?.coordinateUnit === 'milli-inch'
+    && Array.isArray(schema.paymentCardInstanceIds?.choices)) {
+    fields.coordinate = point;
+    fields.paymentCardInstanceIds = {enum: schema.paymentCardInstanceIds.choices};
+  }
+  const roundEndPlacement = wave4Pvp && domain.parameterKind === 'official_psionic_transfer_round_end_choice_v1'
+    && schema.choice?.enum?.includes('place') && schema.placementPlan?.type === 'complete_model_placement_plan'
+    && schema.placementPlan.requiredWhen?.choice === 'place' && schema.placementPlan.coordinateUnit === 'milli-inch';
+  if (roundEndPlacement) {
+    fields.placementPlan = describeOfficialCompleteModelPlacementFieldV1(schema.placementPlan.exactModelIds, '轮末摆位');
+  }
   const tokens = schema.tokenDisplacements;
   if (tokens?.type === 'array' && tokens.items?.tokenId?.type === 'current_source_token_handle'
     && tokens.items?.coordinate?.coordinateUnit === 'milli-inch') {
@@ -71,7 +84,8 @@ export function describeNativeActionFormV1(outer, {modelIds = [], tokenIds = [],
   const conditional = resolution ? schema.outcome.flatMap(value => {
     const keys = value === 'success' ? schema.successRequires : schema.failureRequires;
     return keys?.length ? [{when: {field: 'outcome', value}, required: keys}] : [];
-  }) : schema.conditionalRequiredFields || [];
+  }) : roundEndPlacement ? [{when: {field: 'choice', value: 'place'}, required: ['placementPlan']}]
+    : schema.conditionalRequiredFields || [];
   /** @type {Record<string,string>|null} */
   const chargeFieldOutcomes = resolution ? {path: 'success', placements: 'success', tokenDisplacements: 'success', failureProof: 'failure'} : null;
   for (const row of conditional) for (const key of row.required || []) {
@@ -79,7 +93,7 @@ export function describeNativeActionFormV1(outer, {modelIds = [], tokenIds = [],
   }
   return {
     domainId: outer?.domainId, required, fields: normalized, conditional, chargeFieldOutcomes,
-    disengageRemoval, reserveBeaconPlacement: Boolean(reservePlacement.placementPlan),
+    disengageRemoval, reserveBeaconPlacement: Boolean(reservePlacement.placementPlan), roundEndPlacement,
     casualtyOptions: Array.isArray(domain.constraints?.legalSelections)
       ? domain.constraints.legalSelections.map(row => ({selectionHash: row.selectionHash,
         casualtyModelIds: [...row.casualtyModelIds], remainingModelIds: [...row.remainingModelIds]})) : [],
@@ -119,6 +133,7 @@ export function compileNativeActionFormValuesV1(form, values) {
   for (const [key, value] of Object.entries(values)) {
     if (!form.fields[key] || value === undefined) continue;
     if (form.chargeFieldOutcomes?.[key] && values.outcome !== form.chargeFieldOutcomes[key]) continue;
+    if (form.roundEndPlacement && key === 'placementPlan' && values.choice !== 'place') continue;
     parameters[key] = structuredClone(value);
   }
   for (const [key, field] of Object.entries(form.fields)) {
