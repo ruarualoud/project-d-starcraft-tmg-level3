@@ -5,9 +5,9 @@ import {bindWave4TokenBoard} from './wave4-token-board-v1.mjs';
 import {DETONATION_IDS} from './wave4-detonation-room-v1.mjs';
 import {createOfficialSpecialUnitPieceV1} from '../../packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs';
 export const BILE_ID='unit:ravager/corrosive-bile-movement-phase@1',DRONE_ID='unit:sabotage_drone/have-a-nice-day-assault-phase@1',GRIFFIN_ID='card:nova_covert_ops/griffin-support-any@1';
-export function createWave4DetonationDelayedScene(inputs,{kind='bile',beforeCasualtyPolicyVersion='1.6.0',protectDroneSource=false,targetInstanceId='defender',bileDefenderKey='infested_marine'}={}){
+export function createWave4DetonationDelayedScene(inputs,{kind='bile',beforeCasualtyPolicyVersion='1.6.0',protectDroneSource=false,targetInstanceId='defender',bileDefenderKey='infested_marine',droneDefenderKey='infested_trooper'}={}){
  const drone=kind==='drone',template=createWave4StukovUnitScene(inputs,{phase:'movement',preactivateMarine:false}),
-  targetKey=drone?'infested_trooper':bileDefenderKey,characteristics=drone?[DRONE_ID]:['unit:'+targetKey+'/live-for-the-swarm-any-phase@1'],
+  targetKey=drone?droneDefenderKey:bileDefenderKey,characteristics=drone?[DRONE_ID]:['unit:'+targetKey+'/live-for-the-swarm-any-phase@1'],
   plating='card:armory/vehicle-plating-any@2',
   sourceDefinitionIds=[...DETONATION_IDS,...characteristics,...(drone?[GRIFFIN_ID,'unit:sabotage_drone/structure-any-phase@1']:[BILE_ID]),...(protectDroneSource?[plating]:[])],unit=(id,key)=>({unitInstanceId:id,recordKey:'army_units:'+key,compositionKind:'small',upgrades:[]});
  const built=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds,includeBeforeCasualtyBatch:true,beforeCasualtyPolicyVersion,

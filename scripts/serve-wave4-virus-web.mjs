@@ -107,9 +107,17 @@ const specs=specsPath?await read(path.resolve(specsPath))
   ?sourceResult.results.filter(row=>row.kind==='storm'&&row.unitKey==='infested_trooper'&&row.use).map(proof=>({
     id:proof.id,flow:'detonation-storm-photon',definitionId:'unit:infested_trooper/detonation-any-phase@1',
     minimumContinuationDepth:1,phoneSide:'player2',
+  })) :stormPhotonSource&&process.argv.includes('--marine-photon')
+  ?sourceResult.results.filter(row=>row.kind==='photon'&&row.unitKey==='infested_marine'&&row.use).map(proof=>({
+    id:proof.id,flow:'detonation-storm-photon',definitionId:'unit:infested_marine/detonation-any-phase@1',
+    minimumContinuationDepth:1,phoneSide:'player1',
   })) :delayedSource&&process.argv.includes('--trooper-bile')
   ?sourceResult.results.filter(row=>row.kind==='bile'&&row.unitKey==='infested_trooper'&&row.use).map(proof=>({
     id:proof.id,flow:'detonation-delayed',definitionId:'unit:infested_trooper/detonation-any-phase@1',
+    minimumContinuationDepth:1,phoneSide:'player2',requireOriginalSourceDeath:true,
+  })) :delayedSource&&process.argv.includes('--marine-drone')
+  ?sourceResult.results.filter(row=>row.kind==='drone'&&row.unitKey==='infested_marine'&&row.use).map(proof=>({
+    id:proof.id,flow:'detonation-delayed',definitionId:'unit:infested_marine/detonation-any-phase@1',
     minimumContinuationDepth:1,phoneSide:'player2',requireOriginalSourceDeath:true,
   })) :sourceResult.schema==='starcraft_tmg_wave4_detonation_outside_v1'&&process.argv.includes('--trooper-seeker')
   ?sourceResult.results.filter(row=>row.unitKey==='infested_trooper'&&row.use).map(proof=>({

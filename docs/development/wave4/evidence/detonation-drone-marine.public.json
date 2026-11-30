@@ -1,0 +1,911 @@
+{
+  "schema": "starcraft_tmg_wave4_detonation_delayed_v1",
+  "status": "passed_scoped",
+  "runRef": "build/wave4-web/stukov-units/detonation-delayed-THWmY6",
+  "results": [
+    {
+      "id": "drone-use",
+      "kind": "drone",
+      "use": true,
+      "attempt": 0,
+      "armoryControl": false,
+      "unitKey": "infested_marine",
+      "identitySelection": {
+        "schema": "starcraft_tmg_wave4_fixture_match_identity_v1",
+        "scope": "development branch coverage; not a production fairness audit",
+        "matchId": "wave4-drone-armour-boundary-32",
+        "bindingHash": "026881e8396867cbfc15f278ae1c8fc6d385ed84af750fec52a18cb824b22864",
+        "prefixStateHash": "be0c6047f6bf22353aecd26a0e6165ad6be8878bef344481914cafba040efd2c",
+        "prefixRevision": 11,
+        "proposalHash": "1eb954212482d98a6b37aa303b1e231125bc43811876cf7d6e21b2ecb95a4947",
+        "predictedFirstArmourRolls": [
+          2,
+          6,
+          4,
+          6,
+          6
+        ],
+        "identitiesInspected": 33,
+        "selectedBeforePersistentRoomCreation": true,
+        "productRandomnessUnchanged": true,
+        "trainingTruth": false,
+        "probeSetupAcceptedActions": 11
+      },
+      "roomId": "wave4-detonation-delayed-drone-use-0",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-delayed-THWmY6/drone-use-0",
+      "signedActions": 31,
+      "stateHash": "4f308afb38b57cf37f17740997c9b8024fe085e2a50557a7c4dbd811edb653ef",
+      "coverageSatisfied": true,
+      "trace": [
+        {
+          "revision": 1,
+          "round": 1,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "card:nova_covert_ops/griffin-support-any@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "finish_activation",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 5,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 6,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 7,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 8,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 9,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 10,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "begin_sabotage_drone_phase_end",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 11,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_sabotage_drone_source",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 12,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 13,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 14,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 15,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 16,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 17,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_reaction_family_ability",
+          "definitionId": "unit:infested_marine/detonation-any-phase@1",
+          "stackDepth": 1
+        },
+        {
+          "revision": 18,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 19,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 20,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 21,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "complete_sabotage_drone_phase_end",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 22,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 23,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 24,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 25,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "determine_current_product_mission_marker_control",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 26,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "score_mission",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 27,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "check_mission_end_game",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 28,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_end_of_round_effects",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 29,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_cleanup_refresh",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 30,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_next_round_initiative",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 31,
+          "round": 2,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "frames": [
+        {
+          "hostKind": "automatic_hits",
+          "rows": [
+            {
+              "targetPieceId": "special:1:sabotage_drone",
+              "targetProfile": {
+                "recordKey": "army_units:sabotage_drone",
+                "sourceRecordHash": "dc0f4088847feea1afefc1866f790d7dea5cddc47922b1b185176a07625ff3cc",
+                "payloadHash": "09a68fdc2079dbc63b0fd560c9f7a3e267b137a2d1910a42be4f11bb0ff2f1c7",
+                "unitId": "sabotage_drone",
+                "unitName": "Sabotage Drone",
+                "faction": "Terran",
+                "combatTags": [
+                  "armoured",
+                  "ground",
+                  "mechanical"
+                ],
+                "armourThreshold": 6,
+                "evadeThreshold": 6,
+                "hitPoints": 3,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 1,
+                    "maximumModels": 1,
+                    "supply": 0
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [],
+                "weaponlessCombatProfileAllowed": true
+              },
+              "attackResolutionHash": "ee76e0fd3190f6e3198fcb2649a5c9d138adabbabdf6a453e2b1b7d37e38d364",
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "d30a2d714553c2f2919c68355a5dca0eee2962a40862260e750e0a1b2f9b8b87",
+                "selectionHash": "ca4e9bf2ae655594e28c9e6286dd1e34c90816ae93d9c003e7759cf21cb2fd42",
+                "targetPieceId": "special:1:sabotage_drone",
+                "casualtyModelIds": [],
+                "remainingModelIds": [
+                  "special:1:sabotage_drone-model-1"
+                ],
+                "remainingEngagedEnemyUnitIds": [],
+                "postDamageMarker": 2,
+                "targetDestroyed": false,
+                "discardedOverflowDamage": 0,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "5a247fb33f57c747bc76251f07a30e30adcea267ec9bb152b93641b817561a40"
+              },
+              "reservationHash": "7b031ca4f7ab4ac240fce5302cc45d3a68f0a6be38e554ca50b16fb46bc5188c"
+            },
+            {
+              "targetPieceId": "zz-defender",
+              "targetProfile": {
+                "recordKey": "army_units:infested_marine",
+                "sourceRecordHash": "12e5f075acc27dd49959dbb084697a60fc50da8ae27f7f1574f518d09e803d20",
+                "payloadHash": "0a5124e81cdcdc61bcc4a52bd31bef1645b3b9b9d62cd4fbb64747a2aba1db87",
+                "unitId": "infested_marine",
+                "unitName": "Infested Marine",
+                "faction": "Zerg",
+                "combatTags": [
+                  "biological",
+                  "ground",
+                  "infested",
+                  "light"
+                ],
+                "armourThreshold": 4,
+                "evadeThreshold": 6,
+                "hitPoints": 2,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": 1,
+                    "maximumModels": 3,
+                    "supply": 1
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 4,
+                    "maximumModels": 6,
+                    "supply": 2
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [
+                  {
+                    "weaponName": "Strike",
+                    "linkedTo": "-",
+                    "costSmall": 0,
+                    "costLarge": 0,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 1,
+                    "hitThreshold": 4,
+                    "damage": 1,
+                    "surge": null,
+                    "behaviorText": "",
+                    "sourceTextHash": "70daa49c72839e258072250089247bf5b0c1b5af201432420c3f02f5844443e2"
+                  },
+                  {
+                    "weaponName": "Wild Mutation",
+                    "linkedTo": "Infested C-14 Rifle",
+                    "costSmall": 1,
+                    "costLarge": 1,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 2,
+                    "hitThreshold": 3,
+                    "damage": 1,
+                    "surge": "Armoured (D3+1)",
+                    "behaviorText": "",
+                    "sourceTextHash": "5835866f890df4296e8971d909a65062bb9e55a5e03656a8d1a773331ee50fb7"
+                  }
+                ],
+                "weaponlessCombatProfileAllowed": false
+              },
+              "attackResolutionHash": "2565b9bfbb0da49b21953010726158bd4efbc5f9d736ebcc575d534de2a2b243",
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "361b5c484cf647715260c8bc7a47273bc49c20e210d24a6255334e983c635aca",
+                "selectionHash": "",
+                "targetPieceId": "zz-defender",
+                "casualtyModelIds": [
+                  "zz-defender-model-1",
+                  "zz-defender-model-2",
+                  "zz-defender-model-3",
+                  "zz-defender-model-4",
+                  "zz-defender-model-5"
+                ],
+                "remainingModelIds": [
+                  "zz-defender-model-6"
+                ],
+                "remainingEngagedEnemyUnitIds": [],
+                "postDamageMarker": 1,
+                "targetDestroyed": false,
+                "discardedOverflowDamage": 0,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "d47cdbc1bc753cc10697c154f18af0fc9be705c74c6cdc4e74272ddf22b4a7b8"
+              },
+              "reservationHash": "1faee7f32adb2a9e21c30235ea9e247ab93bb26f9c2da0fda57478184d0fb22c"
+            }
+          ],
+          "activationContext": {
+            "activeSideKey": "player1",
+            "activationId": null
+          }
+        }
+      ],
+      "sourceId": "special:1:sabotage_drone",
+      "sourceKilledByDetonation": true,
+      "actualMovementProducer": true,
+      "fullNativeRound": true,
+      "scope": "actual R1 start, Movement producer, Assault-end effect, scoring and cleanup through R2 Movement",
+      "originalDiceAndCasualtyOrderPreserved": true,
+      "supplyExactlyOnce": true,
+      "idempotencyVerified": true,
+      "coldReplay": true
+    },
+    {
+      "id": "drone-decline",
+      "kind": "drone",
+      "use": false,
+      "attempt": 0,
+      "armoryControl": false,
+      "unitKey": "infested_marine",
+      "roomId": "wave4-detonation-delayed-drone-decline-0",
+      "directoryRef": "build/wave4-web/stukov-units/detonation-delayed-THWmY6/drone-decline-0",
+      "signedActions": 29,
+      "stateHash": "b6ed5a173f90c9d0fa599861f62c60024c037228493e72b3e29c6381d37f77e0",
+      "coverageSatisfied": true,
+      "trace": [
+        {
+          "revision": 1,
+          "round": 1,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 2,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 3,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "resolve_unit_lifecycle_ability",
+          "definitionId": "card:nova_covert_ops/griffin-support-any@1",
+          "stackDepth": 0
+        },
+        {
+          "revision": 4,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "finish_activation",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 5,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 6,
+          "round": 1,
+          "phase": "movement",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 7,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 8,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 9,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 10,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "begin_sabotage_drone_phase_end",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 11,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_sabotage_drone_source",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 12,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 13,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 14,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "roll_automatic_hits_armour_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 15,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "resolve_automatic_hits_evade_pool",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 16,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "choose_automatic_hits_casualties",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 17,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 18,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "pass_reaction_family_window",
+          "definitionId": null,
+          "stackDepth": 1
+        },
+        {
+          "revision": 19,
+          "round": 1,
+          "phase": "assault",
+          "actionType": "complete_sabotage_drone_phase_end",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 20,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "choose_first_actor",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 21,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 22,
+          "round": 1,
+          "phase": "combat",
+          "actionType": "pass",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 23,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "determine_current_product_mission_marker_control",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 24,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "score_mission",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 25,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "check_mission_end_game",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 26,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_end_of_round_effects",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 27,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_cleanup_refresh",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 28,
+          "round": 1,
+          "phase": "cleanup",
+          "actionType": "resolve_current_product_next_round_initiative",
+          "definitionId": null,
+          "stackDepth": 0
+        },
+        {
+          "revision": 29,
+          "round": 2,
+          "phase": "start_of_round",
+          "actionType": "resolve_mission_start_of_round",
+          "definitionId": null,
+          "stackDepth": 0
+        }
+      ],
+      "frames": [
+        {
+          "hostKind": "automatic_hits",
+          "rows": [
+            {
+              "targetPieceId": "defender",
+              "targetProfile": {
+                "recordKey": "army_units:infested_marine",
+                "sourceRecordHash": "12e5f075acc27dd49959dbb084697a60fc50da8ae27f7f1574f518d09e803d20",
+                "payloadHash": "0a5124e81cdcdc61bcc4a52bd31bef1645b3b9b9d62cd4fbb64747a2aba1db87",
+                "unitId": "infested_marine",
+                "unitName": "Infested Marine",
+                "faction": "Zerg",
+                "combatTags": [
+                  "biological",
+                  "ground",
+                  "infested",
+                  "light"
+                ],
+                "armourThreshold": 4,
+                "evadeThreshold": 6,
+                "hitPoints": 2,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": 1,
+                    "maximumModels": 3,
+                    "supply": 1
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 4,
+                    "maximumModels": 6,
+                    "supply": 2
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [
+                  {
+                    "weaponName": "Strike",
+                    "linkedTo": "-",
+                    "costSmall": 0,
+                    "costLarge": 0,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 1,
+                    "hitThreshold": 4,
+                    "damage": 1,
+                    "surge": null,
+                    "behaviorText": "",
+                    "sourceTextHash": "70daa49c72839e258072250089247bf5b0c1b5af201432420c3f02f5844443e2"
+                  },
+                  {
+                    "weaponName": "Wild Mutation",
+                    "linkedTo": "Infested C-14 Rifle",
+                    "costSmall": 1,
+                    "costLarge": 1,
+                    "range": "engagement",
+                    "targetTags": [
+                      "ground"
+                    ],
+                    "rateOfAttack": 2,
+                    "hitThreshold": 3,
+                    "damage": 1,
+                    "surge": "Armoured (D3+1)",
+                    "behaviorText": "",
+                    "sourceTextHash": "5835866f890df4296e8971d909a65062bb9e55a5e03656a8d1a773331ee50fb7"
+                  }
+                ],
+                "weaponlessCombatProfileAllowed": false
+              },
+              "attackResolutionHash": "d023c7822d6ef8a42732e4cd753f72e6f80660491205c663b90bf75a727c621c",
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "9c472b3b922b1fb3ef0637664f9d95b6d02b8f064fb26478d7c5eadc1a373650",
+                "selectionHash": "",
+                "targetPieceId": "defender",
+                "casualtyModelIds": [
+                  "defender-model-1",
+                  "defender-model-2",
+                  "defender-model-3",
+                  "defender-model-4",
+                  "defender-model-5",
+                  "defender-model-6"
+                ],
+                "remainingModelIds": [],
+                "remainingEngagedEnemyUnitIds": [],
+                "postDamageMarker": 0,
+                "targetDestroyed": true,
+                "discardedOverflowDamage": 0,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "af43e3f4bf0ce3499f649da4ded41d744a292ecb7cd79b41980a5ef697800064"
+              },
+              "reservationHash": "0df72ca4a43dd0286b60a6f3e6b3dfa571c44dbe3be82c815ebb66a54eccaff3"
+            },
+            {
+              "targetPieceId": "special:1:sabotage_drone",
+              "targetProfile": {
+                "recordKey": "army_units:sabotage_drone",
+                "sourceRecordHash": "dc0f4088847feea1afefc1866f790d7dea5cddc47922b1b185176a07625ff3cc",
+                "payloadHash": "09a68fdc2079dbc63b0fd560c9f7a3e267b137a2d1910a42be4f11bb0ff2f1c7",
+                "unitId": "sabotage_drone",
+                "unitName": "Sabotage Drone",
+                "faction": "Terran",
+                "combatTags": [
+                  "armoured",
+                  "ground",
+                  "mechanical"
+                ],
+                "armourThreshold": 6,
+                "evadeThreshold": 6,
+                "hitPoints": 3,
+                "shield": 0,
+                "squadProfile": [
+                  {
+                    "tier": 1,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  },
+                  {
+                    "tier": 2,
+                    "minimumModels": 1,
+                    "maximumModels": 1,
+                    "supply": 0
+                  },
+                  {
+                    "tier": 3,
+                    "minimumModels": null,
+                    "maximumModels": null,
+                    "supply": 0
+                  }
+                ],
+                "combatWeapons": [],
+                "weaponlessCombatProfileAllowed": true
+              },
+              "attackResolutionHash": "52e75d9066bb9694e7e87b2d391b1255fd9dc13dfbce7cfb74df5d3e7531d194",
+              "casualty": {
+                "schema": "starcraft_tmg_official_current_product_casualty_resolution_v1",
+                "domainHash": "e26342e4d6ecc718be5b20879d1be68d0fc9782f80cbf1dc8ed651f02463c8ca",
+                "selectionHash": "d7986eeab80fd619d68d157fd3474fb372d4a39e2d4463bf4346d032726caa1d",
+                "targetPieceId": "special:1:sabotage_drone",
+                "casualtyModelIds": [
+                  "special:1:sabotage_drone-model-1"
+                ],
+                "remainingModelIds": [],
+                "remainingEngagedEnemyUnitIds": [],
+                "postDamageMarker": 0,
+                "targetDestroyed": true,
+                "discardedOverflowDamage": 1,
+                "shieldedBefore": false,
+                "shieldedAfter": false,
+                "trainingTruth": false,
+                "resolutionHash": "41f024e58cf6e4c14303407e88357e268a22da8be9e8281501575d4c43c2bc85"
+              },
+              "reservationHash": "99bee267934271bf05babc21c13414a50d8ecc46a9830aa5a91fd32e72d8a9d6"
+            }
+          ],
+          "activationContext": {
+            "activeSideKey": "player1",
+            "activationId": null
+          }
+        }
+      ],
+      "sourceId": "special:1:sabotage_drone",
+      "sourceKilledByDetonation": false,
+      "actualMovementProducer": true,
+      "fullNativeRound": true,
+      "scope": "actual R1 start, Movement producer, Assault-end effect, scoring and cleanup through R2 Movement",
+      "originalDiceAndCasualtyOrderPreserved": true,
+      "supplyExactlyOnce": true,
+      "idempotencyVerified": true,
+      "coldReplay": true
+    }
+  ],
+  "controls": [],
+  "newGameAtomsImplemented": 0,
+  "sourceHeldDefinitions": 39,
+  "fullMatchAdmission": false,
+  "modelCalls": 0,
+  "trainingTruth": false
+}

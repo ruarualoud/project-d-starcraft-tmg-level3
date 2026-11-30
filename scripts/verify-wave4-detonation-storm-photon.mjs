@@ -17,9 +17,12 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),input
 console.log(JSON.stringify({kind,directoryRef:path.relative(root,directory)}));
 assert.ok(['storm','photon'].includes(kind));assert.ok(directory.startsWith(path.join(root,'build/wave4-web/stukov-units/detonation-'+kind+'-')));
 const storm=kind==='storm',trooperStorm=process.argv.includes('--trooper-storm');
-assert.ok(!trooperStorm||storm);
+const marinePhoton=process.argv.includes('--marine-photon');
+assert.ok((!trooperStorm||storm)&&(!marinePhoton||!storm));
 const stormDefenderKey=trooperStorm?'infested_trooper':'infested_marine';
-const sceneFor=options=>storm?createWave4DetonationStormPhotonScene(inputs,{kind,stormDefenderKey,...options}):createWave4DetonationPhotonScene(inputs,options),
+const photonActorKey=marinePhoton?'infested_marine':'infested_trooper';
+const sceneFor=options=>storm?createWave4DetonationStormPhotonScene(inputs,{kind,stormDefenderKey,...options})
+ :createWave4DetonationPhotonScene(inputs,{actorKey:photonActorKey,...options}),
  old=sceneFor({beforeCasualtyPolicyVersion:'1.6.0'});
 assert.throws(()=>createOfficialCharacteristicStatusComponentRuntimeV2({context:inputs.context,spatialState:old.state,
  definitionIds:old.characteristicRuntimeDefinitionIds,sourceDefinitionIds:old.sourceDefinitionIds,...old.runtimeOptions}),/BEFORE_CASUALTY_EXTERNAL_HITS_OWNER_NOT_ADMITTED/);
@@ -65,8 +68,10 @@ for(const use of [true,false])for(let attempt=0;attempt<8;attempt++){
      d=menu.parameterDomains.find(d=>d.pieceId==='actor'&&d.actionType==='resolve_unit_lifecycle_consumer'&&d.definitionId===VENTRAL_ID);
      if(d){const actor=s.pieces.find(p=>p.id==='actor'),raw=d.sourceDomain||d,c=raw.constraints.markerCoordinate,
        x=Math.round(c.x*1000-actor.models[0].baseWidthInches*500),y=Math.round(c.y*1000);
-      p={placementPlan:{leadingModelId:actor.models[0].id,placements:actor.models.map((m,i)=>({modelId:m.id,xMilliInches:x+Math.round((m.baseWidthInches+0.05)*1000*(i===2?0.5:i)),
-       yMilliInches:y+(i===2?Math.round((m.baseDepthInches+0.05)*1000*Math.sqrt(3)/2):0),rotationDegrees:0}))}};}
+      const offsets=marinePhoton?[[0,0],[1,0],[0.5,1],[1.5,1],[0,2],[1,2]]:[[0,0],[1,0],[0.5,1]];
+      p={placementPlan:{leadingModelId:actor.models[0].id,placements:actor.models.map((m,i)=>({modelId:m.id,
+       xMilliInches:x+Math.round((m.baseWidthInches+0.05)*1000*offsets[i][0]),
+       yMilliInches:y+Math.round((m.baseDepthInches+0.05)*1000*Math.sqrt(3)/2*offsets[i][1]),rotationDegrees:0}))}};}
     }
    }
    if(!d&&s.pendingOfficialReactionWindow)d=(s.pendingOfficialReactionWindow.triggerKind==='reserve_entered_non_entry'
@@ -96,14 +101,14 @@ for(const use of [true,false])for(let attempt=0;attempt<8;attempt++){
   for(const original of scene.state.pieces)assert.equal(losses.filter(e=>e.unitId===original.id).reduce((n,e)=>n+e.supplyDelta,0),original.currentSupply-s.pieces.find(p=>p.id===original.id).currentSupply);
  }finally{native.close();}
  const s=expected.envelope.state,events=s.log.flatMap(l=>l.events||[]),sourceKilledByDetonation=events.some(e=>e.type==='automatic_hits_damage'&&e.targetId==='actor'&&e.sourceDefinitionId==='unit:'+stormDefenderKey+'/detonation-any-phase@1'&&e.casualtyModelIds.length),
- counterTargetKilledByDetonation=events.some(e=>e.type==='automatic_hits_damage'&&e.targetId==='defender'&&e.sourceDefinitionId==='unit:infested_trooper/detonation-any-phase@1'&&e.casualtyModelIds.length),
+ counterTargetKilledByDetonation=events.some(e=>e.type==='automatic_hits_damage'&&e.targetId==='defender'&&e.sourceDefinitionId==='unit:'+photonActorKey+'/detonation-any-phase@1'&&e.casualtyModelIds.length),
  coverageSatisfied=frames.size>0&&(!use||(storm?sourceKilledByDetonation:counterTargetKilledByDetonation));
  if(coverageSatisfied){native=bound.open();try{await native.restoreDependencies(roomId,bound.authority);const b=await native.store.loadReplayBundle(roomId),journal=b.privateJournal.filter(r=>r.payload.type==='accepted_transition').map(r=>r.payload.payload.receipt),replay=native.engine.replay({initialEnvelope:b.initialEnvelope,journal});assert.equal(replay.ok,true);assert.deepEqual(replay.envelope,expected.envelope);}finally{native.close();}}
- const result={id,kind,use,...(trooperStorm?{unitKey:stormDefenderKey}:{}),attempt,roomId,originalSourcePlanHash:[...frames.values()][0]?.hostData?.parent?.sourcePlanHash,directoryRef:path.relative(root,caseDirectory),signedActions:expected.stateRevision,stateHash:expected.envelope.stateHash,coverageSatisfied,trace,
+ const result={id,kind,use,...(trooperStorm?{unitKey:stormDefenderKey}:marinePhoton?{unitKey:photonActorKey}:{}),attempt,roomId,originalSourcePlanHash:[...frames.values()][0]?.hostData?.parent?.sourcePlanHash,directoryRef:path.relative(root,caseDirectory),signedActions:expected.stateRevision,stateHash:expected.envelope.stateHash,coverageSatisfied,trace,
   frames:[...frames.values()].map(f=>({hostKind:f.hostKind,rows:f.rows,activationContext:f.activationContext})),sourceKilledByDetonation,counterTargetKilledByDetonation,
   actualMovementProducer:true,fullNativeRound:true,originalDiceAndCasualtyOrderPreserved:true,supplyExactlyOnce:true,idempotencyVerified:true,coldReplay:coverageSatisfied};
  await atomicWrite(path.join(caseDirectory,'result.public.json'),JSON.stringify(result,null,2));if(!coverageSatisfied){controls.push(result);assert.ok(attempt<7,'STORM_PHOTON_COVERAGE_NOT_REACHED');continue;}results.push(result);break;
 }
-const report='detonation-'+kind+(trooperStorm?'-trooper':'')+'.public.json';
+const report='detonation-'+kind+(trooperStorm?'-trooper':marinePhoton?'-marine':'')+'.public.json';
 await atomicWrite(path.join(root,'docs/development/wave4/evidence',report),JSON.stringify({schema:'starcraft_tmg_wave4_detonation_'+kind+'_v1',status:'passed_scoped',runRef:path.relative(root,directory),results,controls,
- newGameAtomsImplemented:0,...(trooperStorm?{}:{implementedCumulativeAtoms:6}),sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false},null,2));
+ newGameAtomsImplemented:0,...(trooperStorm||marinePhoton?{}:{implementedCumulativeAtoms:6}),sourceHeldDefinitions:39,fullMatchAdmission:false,modelCalls:0,trainingTruth:false},null,2));

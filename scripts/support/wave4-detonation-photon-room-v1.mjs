@@ -5,9 +5,9 @@ import {bindWave4TokenBoard} from './wave4-token-board-v1.mjs';
 import {getOfficialReleaseBattlefieldAssetComponentProfileV2} from '../../packages/source-data/official-battlefield-asset-component-profile-v1.mjs';
 import {DETONATION_IDS} from './wave4-detonation-room-v1.mjs';
 export const PHOTON_ID='card:overcharged_nexus/photon-overcharge-any@1',VENTRAL_ID='card:overlord/ventral-sacs-any@1';
-export function createWave4DetonationPhotonScene(inputs,{beforeCasualtyPolicyVersion='1.7.0'}={}){
+export function createWave4DetonationPhotonScene(inputs,{beforeCasualtyPolicyVersion='1.7.0',actorKey='infested_trooper'}={}){
  const template=createWave4StukovUnitScene(inputs,{phase:'movement',preactivateMarine:false}),
-  live='unit:infested_trooper/live-for-the-swarm-any-phase@1',
+  live='unit:'+actorKey+'/live-for-the-swarm-any-phase@1',
   sourceDefinitionIds=[...DETONATION_IDS,live,PHOTON_ID,VENTRAL_ID],
   unit=(id,key)=>({unitInstanceId:id,recordKey:'army_units:'+key,compositionKind:'small',upgrades:[]}),
   built=createOfficialReleaseRosterStateV2({context:inputs.context,sourceDefinitionIds,includeBeforeCasualtyBatch:true,beforeCasualtyPolicyVersion,
@@ -16,7 +16,7 @@ export function createWave4DetonationPhotonScene(inputs,{beforeCasualtyPolicyVer
    includeArmourOrdinals:true,armourRollOrdinalPolicyVersion:beforeCasualtyPolicyVersion==='1.7.0'?'1.1.0':'1.0.0',includeMelee:true,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true,
    candidatesBySide:{player1:{sideKey:'player1',scaleId:'Standard',mineralBudget:2000,
     factionRecordKey:'tactical_cards:stukov_s_forces',tacticalCardRecordKeys:['tactical_cards:healing_pathogen','tactical_cards:overlord'],
-    units:[unit('actor','infested_trooper'),unit('builder','ravager')]},
+    units:[unit('actor',actorKey),unit('builder','ravager')]},
    player2:{sideKey:'player2',scaleId:'Standard',mineralBudget:2000,factionRecordKey:'tactical_cards:daelaam',
     tacticalCardRecordKeys:['tactical_cards:overcharged_nexus'],units:[unit('defender','zealot')]}}}),
   keys=['round','firstPassSideByPhase','scores','gameOver','terminal','engagementScale','armyBuildingEngagementScale',
