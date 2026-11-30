@@ -500,8 +500,12 @@
           "player2": 500
         },
         "openingSignedActions": 5,
+        "leaderReplanSignedActions": 27,
+        "leaderReplanWebFormSignedActions": 4,
+        "leaderReplanColdReplayVerified": true,
         "releaseSelectionEvidenceRef": "docs/development/wave4/evidence/pvp-token-round-end-fire-wall-skirmish-release-selection-web.public.json",
-        "openingEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-skirmish.public.json"
+        "openingEvidenceRef": "docs/development/wave4/evidence/pvp-engineering-web-token-round-end-fire-wall-skirmish.public.json",
+        "leaderReplanEvidenceRef": "docs/development/wave4/evidence/token-round-end-fire-wall-replan-web.public.json"
       },
       "fullMatchAdmission": false
     },
@@ -6265,6 +6269,10 @@
         {
           "file": "packages/product-composition/official-fire-wall-movement-v1.mjs",
           "exportName": "createOfficialFireWallOverlapPolicyV1"
+        },
+        {
+          "file": "packages/product-composition/official-psionic-transfer-round-end-v1.mjs",
+          "exportName": "createOfficialPsionicTransferRoundEndRuntimeV1"
         }
       ],
       "evidenceRefs": [
@@ -6326,10 +6334,14 @@
         "docs/development/wave4/evidence/phase-prism-fire-wall-native.public.json",
         "docs/development/wave4/evidence/phase-prism-fire-wall-web.public.json",
         "docs/development/wave4/evidence/phase-prism-fire-wall-cold.public.json",
-        "docs/development/wave4/evidence/pvp-engineering-web-slayer-elevated-fire-wall-replan-skirmish.public.json"
+        "docs/development/wave4/evidence/pvp-engineering-web-slayer-elevated-fire-wall-replan-skirmish.public.json",
+        "docs/development/wave4/evidence/token-round-end-fire-wall-native.public.json",
+        "docs/development/wave4/evidence/token-round-end-fire-wall-web.public.json",
+        "docs/development/wave4/evidence/token-round-end-fire-wall-lethal.public.json",
+        "docs/development/wave4/evidence/token-round-end-fire-wall-replan-web.public.json"
       ],
       "remaining": [
-        "round_end_token_leader_set_hosts_still_pending"
+        "round_end_nerazim_watchers_shade_host"
       ],
       "allConsumersVerified": false,
       "fullAtomAdmission": false,
