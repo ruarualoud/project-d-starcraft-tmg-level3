@@ -124,7 +124,7 @@ export function createWave4LegacyOverwatchControlScene(inputs) {
 }
 
 export async function bindWave4TurretRoom({ inputs, state, sourceDefinitionIds, runtimeOptions, scenario, directory, humanConfirmed = false, humanParameterConstraints=false, roundControl = false, roundDefinitionIds,
-  characteristicRuntimeDefinitionIds=['unit:infested_missile_turret/detection-any-phase@1'],runtimeInitialState=state,expectedNativeRuntimeHash }) {
+  characteristicRuntimeDefinitionIds=['unit:infested_missile_turret/detection-any-phase@1'],runtimeInitialState=state,expectedNativeRuntimeHash, writeArtifacts = true }) {
   const restoredInitial=runtimeInitialState!==state;
   if(restoredInitial){
     const scarabTimedLife = scenario?.verifiedScarabTimedLifePrefix === true;
@@ -172,11 +172,13 @@ export async function bindWave4TurretRoom({ inputs, state, sourceDefinitionIds, 
       version: runtime.descriptor.runtimeVersion, integrity: { field: 'runtimeHash', value: runtime.descriptor.runtimeHash } } } });
   const context = { ...inputs.context, manifest };
   const authority = createWave3ComponentEngineeringAuthorityV1({ context, state, scenario });
-  await fs.mkdir(directory, { recursive: true });
-  for (const [name,value] of Object.entries({ authority, runtime: runtime.descriptor, scope: { sourceDefinitionIds, runtimeOptions, scenario, roundControl, ...(roundDefinitionIds ? {roundDefinitionIds} : {}), characteristicRuntimeDefinitionIds,
-    ...(humanParameterConstraints?{humanConfirmed:true,humanParameterConstraints:true}:{}),
-    ...(restoredInitial?{runtimeInitialState,expectedNativeRuntimeHash,humanConfirmed}:{} ) } })) {
-    await atomicWrite(path.join(directory,name+'.json'),JSON.stringify(value,null,2)+'\n');
+  if (writeArtifacts) {
+    await fs.mkdir(directory, { recursive: true });
+    for (const [name,value] of Object.entries({ authority, runtime: runtime.descriptor, scope: { sourceDefinitionIds, runtimeOptions, scenario, roundControl, ...(roundDefinitionIds ? {roundDefinitionIds} : {}), characteristicRuntimeDefinitionIds,
+      ...(humanParameterConstraints?{humanConfirmed:true,humanParameterConstraints:true}:{}),
+      ...(restoredInitial?{runtimeInitialState,expectedNativeRuntimeHash,humanConfirmed}:{} ) } })) {
+      await atomicWrite(path.join(directory,name+'.json'),JSON.stringify(value,null,2)+'\n');
+    }
   }
   return { context, authority, runtime, open: (options = {}) => openWave3EngineeringRoomV1({ directory, filename: 'room.sqlite',
     rulesRuntime: bindOfficialReleaseRulesRuntimeV2({ context, runtime: runtimeFor() }), ...options }) };

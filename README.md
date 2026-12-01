@@ -2,6 +2,8 @@
 
 This is the fixed development root for the shared Web/App StarCraft TMG battle and Kerrigan Adjutant platform.
 
+For the Wave4 v31 local human-vs-bot test room, see the [offline quick start](docs/development/wave4/human-bot-v31.zh-CN.md).
+
 New authority, room, Agent, data, Skill, learning, client, verifier, and evidence work belongs here. Repository-root StarCraft code is currently a read-only legacy Adapter; no integration becomes authoritative without an explicit gate and parity evidence.
 
 Current tracer bullet:

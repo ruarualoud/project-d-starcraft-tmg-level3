@@ -4,7 +4,7 @@ import {
   applyStarcraftTmgAction,
   enumerateStarcraftTmgLegalActions,
   normalizeStarcraftTmgState,
-} from "../../../scripts/starcraft-tmg-rules-v0.mjs";
+} from "./legacy-rules-adapter-v1.mjs";
 import {
   canonicalStarcraftTmgJson,
   createStarcraftTmgRefereeCrypto,
