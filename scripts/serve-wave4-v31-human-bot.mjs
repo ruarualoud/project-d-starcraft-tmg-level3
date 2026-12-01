@@ -9,8 +9,8 @@ import { PRODUCT_PREFIX, webSeatSession } from './support/starcraft-product-room
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import { parseArgs } from 'node:util';
-import { gunzipSync } from 'node:zlib';
-import { verifyOfficialReleaseManifestV2 } from '../packages/source-data/official-release-context-v2.mjs';
+import { loadWave4V31FrozenReleaseV1 } from './support/wave4-v31-frozen-release-v1.mjs';
+import { createWave4ReleaseUnitMediaV1 } from './support/wave4-release-unit-media-v1.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createWave4PvpScopedTableV1, WAVE4_ALARAK_SCOPE } from './support/wave4-pvp-scoped-table-v1.mjs';
@@ -28,16 +28,31 @@ import { EMPOWER, WAVE, WRATH } from '../packages/source-data/official-alarak-so
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values: options } = parseArgs({ options: {
   'web-root': { type: 'string' }, 'rebuild-web': { type: 'boolean' }, port: { type: 'string', default: '0' },
+  'artifact-root': { type: 'string' },
   help: { type: 'boolean', short: 'h' },
 } });
 if (options.help) {
-  console.log('Usage: node scripts/serve-wave4-v31-human-bot.mjs [--port <0–65535>] [--web-root <existing-export>] [--rebuild-web]');
+  console.log('Usage: node scripts/serve-wave4-v31-human-bot.mjs [--artifact-root <dir>] [--port <0–65535>] [--web-root <existing-export>] [--rebuild-web]');
   process.exit(0);
 }
 if (!/^\d+$/u.test(options.port) || Number(options.port) > 65535) throw Error('INVALID_PORT');
 if (options['web-root'] && options['rebuild-web']) throw Error('WEB_ROOT_AND_REBUILD_ARE_MUTUALLY_EXCLUSIVE');
 
-const directory = path.join(root, 'build/wave4-web/human-bot-v31');
+const localDirectory = path.join(root, 'build/wave4-web/human-bot-v31');
+const pinnedDirectoryFile = path.join(localDirectory, 'artifact-root.txt');
+const requestedDirectory = options['artifact-root'] || process.env.STARCRAFT_TMG_TEST_ARTIFACT_ROOT
+  || (await fs.readFile(pinnedDirectoryFile, 'utf8').catch(error => {
+    if (error.code === 'ENOENT') return '';
+    throw error;
+  })).trim();
+const directory = requestedDirectory ? path.resolve(requestedDirectory) : localDirectory;
+if (directory.startsWith('/Volumes/')) {
+  const volume = directory.split('/').slice(0, 3).join('/');
+  const mountParent = await fs.stat(path.dirname(volume));
+  const mounted = await fs.stat(volume).catch(() => null);
+  if (!mounted || mounted.dev === mountParent.dev) throw Error('WAVE4_ARTIFACT_VOLUME_NOT_MOUNTED:' + volume);
+}
+await fs.mkdir(directory, { recursive: true });
 const webRoot = options['web-root'] ? path.resolve(options['web-root']) : path.join(directory, 'web');
 const app = path.join(root, 'apps/starcraft-tmg-expo');
 
@@ -55,7 +70,10 @@ async function prepareWeb() {
     throw Error('Expo dependencies are required. Run pnpm -C apps/starcraft-tmg-expo install --frozen-lockfile first.');
   });
   await fs.mkdir(directory, { recursive: true });
-  const css = path.join(directory, 'static.css');
+  // Metro watches this small generated file in the worktree. The Web export
+  // and room run data can live entirely on the external artifact drive.
+  await fs.mkdir(localDirectory, { recursive: true });
+  const css = path.join(localDirectory, 'static.css');
   const env = { ...process.env, CI: '1', EXPO_OFFLINE: '1', EXPO_NO_DOTENV: '1', NODE_ENV: 'production',
     PROJECT_D_LOCAL_WEB_EXPORT: '1', EXPO_PUBLIC_STARCRAFT_TMG_LOCAL_WEB_EXPORT: '1',
     EXPO_PUBLIC_STARCRAFT_TMG_MEDIA_RELEASE_CHANNEL: 'development_internal', PROJECT_D_STATIC_WEB_CSS_INPUT: css,
@@ -79,28 +97,18 @@ async function prepareWeb() {
   await fs.writeFile(stamp, 'complete\n');
 }
 
-async function loadFrozenRelease() {
-  const bytes = await fs.readFile(new URL('../content/source-releases/wave4-20261127/human-bot-v31-runtime.json.gz', import.meta.url));
-  const { payload, payloadHash } = JSON.parse(gunzipSync(bytes));
-  assert.equal(hashStarcraftTmgContract(payload), payloadHash, 'WAVE4_V31_RUNTIME_HASH_MISMATCH');
-  const { manifest, resources, ...selection } = payload;
-  verifyOfficialReleaseManifestV2(manifest);
-  assert.equal(manifest.manifestHash, '0adde6a6f9123bc148cba76ad07808f5607fe0794b74a5a6d12286a6ef493aa2');
-  const read = async ref => JSON.parse(await fs.readFile(path.join(root, ref), 'utf8'));
-  const [dataset, snapshot] = await Promise.all([read(manifest.source.datasetRef), read(manifest.source.snapshotRef)]);
-  assert.equal(dataset.datasetHash, manifest.source.datasetHash);
-  assert.equal(snapshot.snapshotHash, manifest.source.snapshotHash);
-  return { ...selection, dataset, snapshot, read,
-    context: { manifest, resources, dataset, snapshot, allowEngineeringEstimatedGeometry: true } };
-}
-
-const inputs = await loadFrozenRelease();
+const inputs = await loadWave4V31FrozenReleaseV1(root);
+const handleReleaseUnitMedia = await createWave4ReleaseUnitMediaV1({ root, inputs,
+  gameMediaDirectory: path.join(directory, 'unit-media') });
 await prepareWeb();
 const recipes=Object.fromEntries(['player1','player2'].map((side,i)=>[side,{factionRecordKey:'tactical_cards:tal_darim',
   tacticalCardRecordKeys:['tactical_cards:forge','tactical_cards:templar_archives','tactical_cards:gateway'],
   units:['alarak','zealot'].map(key=>({unitInstanceId:key+i,recordKey:'army_units:'+key,compositionKind:'small',upgradeNames:[]}))}]));
 const setup = (await loadWave3HumanMatchSetupsV1(root)).find(row => row.scale === 'Standard');
 const roomId = 'product-wave4-pvp-' + randomUUID();
+const runDirectory = path.join(directory, 'runs', roomId);
+await fs.mkdir(runDirectory, { recursive: true, mode: 0o700 });
+const journalFile = path.join(runDirectory, 'bot.public.jsonl');
 function tableFor(recipes) {
   const candidates = Object.entries(recipes).map(([sideKey, recipe]) => ({ ...recipe, sideKey, scaleId: 'Standard',
     mineralBudget: 2000, units: recipe.units.map(({ upgradeNames, ...row }) =>
@@ -195,6 +203,8 @@ const json=(response,status=200,headers)=>({status,response,headers});
 const server=await createRosterWorkspaceServerV1({root,webRoot,
   dataDirectory:directory,lazyWorkspace:true,liveEnabled:false,port:Number(options.port),async productHandler(request){
     const {pathname,method,headers}=request;
+    const releaseMedia = handleReleaseUnitMedia(request);
+    if (releaseMedia) return releaseMedia;
     if(pathname==='/'+access&&method==='GET'){
       const result=await room.room.issueSeatRecovery({roomId,seatToken:seats.player2.seatToken});
       assert.equal(result.ok,true);
@@ -232,9 +242,11 @@ async function drive(){
   if(after.stateRevision>before.stateRevision) {
     const last=after.envelope.state.log.at(-1);
     if (proposedDefinition) chosen.add(proposedDefinition);
-    console.log('bot-committed', JSON.stringify({ revision: after.stateRevision, action: last?.action?.actionType ?? null,
+    const receipt = { revision: after.stateRevision, action: last?.action?.actionType ?? null,
       side: before.envelope.state.activeSideKey, previousPhase: before.envelope.state.phase,
-      nextSide: after.envelope.state.activeSideKey, stateHash: after.envelope.stateHash }));
+      nextSide: after.envelope.state.activeSideKey, stateHash: after.envelope.stateHash };
+    await fs.appendFile(journalFile, JSON.stringify(receipt) + '\n', { mode: 0o600 });
+    console.log('bot-committed', JSON.stringify(receipt));
   } else if (!driven.ok) {
     pausedRevision = after.stateRevision;
     console.log('bot-paused', JSON.stringify({ reason: driven.reason, revision: pausedRevision }));
@@ -252,5 +264,7 @@ async function stop(){
   room.close();
 }
 for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>void stop());
-console.log('ready', JSON.stringify({ roomId, release: bound.context.manifest.releaseId, scope: WAVE4_ALARAK_SCOPE,
-  p1: 'offline_bot', p2: 'human', providerCalls: 0, durability: 'process_memory', entry: server.origin + '/' + access }));
+const run = { roomId, release: bound.context.manifest.releaseId, scope: WAVE4_ALARAK_SCOPE,
+  p1: 'offline_bot', p2: 'human', providerCalls: 0, durability: 'process_memory', artifactDirectory: runDirectory };
+await fs.writeFile(path.join(runDirectory, 'run.public.json'), JSON.stringify(run, null, 2) + '\n');
+console.log('ready', JSON.stringify({ ...run, entry: server.origin + '/' + access }));

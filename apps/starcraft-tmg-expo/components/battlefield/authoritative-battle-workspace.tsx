@@ -51,6 +51,7 @@ import {
   mediaUri,
   randomStarcraftTmgPresentationMediaEntryV1,
   readStarcraftTmgReleaseUnitMediaV1,
+  starcraftTmgReleaseUnitVoiceV1,
   starcraftTmgBattlefieldMapOverlaySourceV1,
   starcraftTmgBattlefieldMapSourceV2,
   starcraftTmgBattlefieldUnitMediaAssetsV1,
@@ -415,10 +416,35 @@ function basePolygonPoints(base: BattlefieldModelV1 | BattlefieldPlacementV1) {
   return projectModelBaseOutlineV1(base)?.map(point => point.xMilliInches + "," + point.yMilliInches).join(" ");
 }
 
+const WAVE4_MODEL_MARKS: Readonly<Record<string, string>> = {
+  'army_units:alarak': 'AL',
+  'army_units:firebat': 'FB',
+  'army_units:infested_goliath': 'IG',
+  'army_units:infested_marine': 'IM',
+  'army_units:infested_missile_turret': 'MT',
+  'army_units:infested_siege_tank': 'IS',
+  'army_units:infested_trooper': 'IT',
+  'army_units:phasing_scarab': 'PS',
+  'army_units:reaver': 'RV',
+  'army_units:scarab': 'SC',
+  'army_units:slayer__stalker_': 'SL',
+  'army_units:solarite_scarab': 'SS',
+  'army_units:stukov': 'SK',
+  'army_units:tal_darim_pylon': 'TP',
+};
+
+const GAME_EFFECT_LABELS = {
+  scarab_impact: ["试听 Scarab 爆炸", "Preview Scarab impact"],
+  goliath_cannon: ["试听歌利亚机炮", "Preview Goliath cannon"],
+  turret_select: ["试听人族导弹塔选中音", "Preview Terran turret selection"],
+  siege_cannon: ["试听人族坦克炮", "Preview Terran tank cannon"],
+} as const;
+
 function modelGlyph(
   model: BattlefieldModelV1,
   zoom: number,
   boardHeightMilliInches: number,
+  media: ReturnType<typeof starcraftTmgBattlefieldUnitMediaAssetsV1>,
   onSelect?: (model: BattlefieldModelV1) => void,
   casualtyMark?: "eligible" | "selected",
 ) {
@@ -441,7 +467,8 @@ function modelGlyph(
     );
   }
   const fill = model.destroyed ? "#450a0a" : `${color}77`;
-  const media = starcraftTmgBattlefieldUnitMediaAssetsV1(model.officialUnitRecordKey ?? model.unitId);
+  const hasGameCounterpart = media?.gameCounterpart === true;
+  const unitMark = (!media || hasGameCounterpart) && model.officialUnitRecordKey ? WAVE4_MODEL_MARKS[model.officialUnitRecordKey] : undefined;
   const portraitWidth = model.baseWidthMilliInches * 0.84;
   const portraitDepth = model.baseDepthMilliInches * 0.84;
   const portraitClipId = `battlefield-portrait-clip-${model.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
@@ -457,6 +484,7 @@ function modelGlyph(
     return <Ellipse cx={cx} cy={cy} rx={width / 2} ry={depth / 2} transform={rotation} {...paint} />;
   };
   const showOverviewLabel = zoom <= 1.5 && /-model-1$/u.test(model.id);
+  const labelWidth = unitMark ? Math.max(3000, model.label.length * 325 + 400) : 3000;
   const overviewLabelOffset = model.yMilliInches > boardHeightMilliInches / 2
     ? (model.baseDepthMilliInches / 2) + 760
     : -((model.baseDepthMilliInches / 2) + 760);
@@ -525,7 +553,12 @@ function modelGlyph(
           )}
         </>
       )}
-      <Circle cx={model.xMilliInches} cy={model.yMilliInches} r={90} fill={color} />
+      {unitMark ? (
+        <SvgText id={`battlefield-model-mark-${model.id}`} x={0} y={Math.min(width, depth) * (hasGameCounterpart ? 0.37 : 0.12)}
+          transform={`translate(${cx} ${cy}) scale(1 -1)`} textAnchor="middle" fill="#f8fafc"
+          stroke="#020617" strokeWidth={30} fontSize={Math.min(width, depth) * 0.36} fontWeight="800"
+          pointerEvents="none">{unitMark}</SvgText>
+      ) : <Circle cx={model.xMilliInches} cy={model.yMilliInches} r={90} fill={color} />}
       {showOverviewLabel && (
         <G transform={`translate(${model.xMilliInches} ${model.yMilliInches}) scale(1 -1)`}>
           <Line
@@ -538,9 +571,9 @@ function modelGlyph(
             strokeDasharray="180 120"
           />
           <Rect
-            x={-1500}
+            x={-labelWidth / 2}
             y={overviewLabelOffset - 360}
-            width={3000}
+            width={labelWidth}
             height={720}
             rx={220}
             fill="#020617dd"
@@ -685,7 +718,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
   const [casualtyDraft, setCasualtyDraft] = useState<{ key: string; ids: string[] } | null>(null);
   const [selectedModelId, setSelectedModelId] = useState<string | null>(null);
   const [releaseUnitMedia, setReleaseUnitMedia] = useState<{
-    key: string; units: Awaited<ReturnType<typeof readStarcraftTmgReleaseUnitMediaV1>>;
+    key: string; media: Awaited<ReturnType<typeof readStarcraftTmgReleaseUnitMediaV1>>;
   } | null>(null);
   const [selectedDomainId, setSelectedDomainId] = useState<string | null>(null);
   const [nativeDomainId, setNativeDomainId] = useState<string | null>(null);
@@ -759,8 +792,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     if (!mediaBindingKey || !connection.online) return;
     const controller = new AbortController();
     void readStarcraftTmgReleaseUnitMediaV1(releaseId, releaseDatasetHash, controller.signal)
-      .then(units => {
-        if (!controller.signal.aborted) setReleaseUnitMedia({ key: mediaBindingKey, units });
+      .then(media => {
+        if (!controller.signal.aborted) setReleaseUnitMedia({ key: mediaBindingKey, media });
       })
       .catch(() => {});
     return () => controller.abort();
@@ -772,6 +805,11 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     setShowAuthoritativeTerrain(scene.terrain.length <= 100);
   }, [projection.room?.roomId, scene.board.mapSeedId]);
   const productState = projection.state || {};
+  const boundMedia = mediaBindingKey && releaseUnitMedia?.key === mediaBindingKey ? releaseUnitMedia.media : null;
+  const gameMediaFor = (recordKey?: string | null) => recordKey ? boundMedia?.gameMedia[recordKey] : undefined;
+  const mediaForUnit = (recordKey: string | null | undefined, unitId: unknown) => (
+    starcraftTmgBattlefieldUnitMediaAssetsV1(recordKey ?? unitId, gameMediaFor(recordKey))
+  );
   const armyBudgets = productState.armyResourceBudgetsBySide || {};
   const roomPieces = Array.isArray(productState.pieces) ? productState.pieces : [];
   const unitNames: Record<string, string> = Object.fromEntries(roomPieces.map((piece: any) => [piece.id, piece.name || piece.unitName || piece.id]));
@@ -781,7 +819,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
       action?.sourcePieceId, source?.pieceId, source?.actorPieceId, source?.sourcePieceId].filter(Boolean);
     const unit = roomPieces.find((piece: any) => keys.includes(piece.id));
     if (!unit) return undefined;
-    const media = starcraftTmgBattlefieldUnitMediaAssetsV1(unit.officialUnitRecordKey ?? unit.unitId);
+    const media = mediaForUnit(unit.officialUnitRecordKey, unit.unitId);
     return media ? (
       <ExpoImage testID="battlefield-action-unit-icon" style={styles.actionUnitIcon}
         source={media.identityPortrait ?? media.neutralPortrait} contentFit="cover" />
@@ -1158,9 +1196,10 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
   const movementMaximum = movingDomain?.maxDistanceMilliInches ?? deploymentLimit;
   const draftOutsideRange = movementUsed !== null && movementMaximum != null && movementUsed * 1000 > movementMaximum;
   const selectedMedia = selectedModel
-    ? starcraftTmgBattlefieldUnitMediaAssetsV1(selectedModel.officialUnitRecordKey ?? selectedModel.unitId) : null;
-  const selectedReleaseMedia = mediaBindingKey && releaseUnitMedia?.key === mediaBindingKey && selectedModel?.officialUnitRecordKey
-    ? releaseUnitMedia.units[selectedModel.officialUnitRecordKey] : null;
+    ? mediaForUnit(selectedModel.officialUnitRecordKey, selectedModel.unitId) : null;
+  const selectedGameMedia = gameMediaFor(selectedModel?.officialUnitRecordKey);
+  const selectedReleaseMedia = selectedModel?.officialUnitRecordKey
+    ? boundMedia?.units[selectedModel.officialUnitRecordKey] : null;
   const selectedProductPhoto = selectedReleaseMedia?.status === "reviewed_product_photo"
     ? mediaUri(selectedReleaseMedia.path) : null;
   const selectedPieceId = selectedModel?.pieceId || roomPieces.find((piece: any) =>
@@ -1253,21 +1292,37 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     voicePlayer.volume = Math.min(1, mediaVolume + 0.25);
   }, [bgmPlayer, bgmLoops, mediaVolume, voicePlayer]);
 
+  const playUnitAudio = async (source: string) => {
+    voicePlayer.pause();
+    voicePlayer.replace(source);
+    await voicePlayer.seekTo(0);
+    voicePlayer.play();
+  };
   const playUnitVoice = async (
     model: BattlefieldModelV1 | null | undefined,
     intent: "selected" | "confirm" | "damaged" | "destroyed",
     allowWhileEnabling = false,
   ) => {
     if ((!voicesEnabled && !allowWhileEnabling) || !model) return;
-    const media = starcraftTmgBattlefieldUnitMediaAssetsV1(model.officialUnitRecordKey ?? model.unitId);
-    const sources = media?.voice?.[intent] || [];
+    const gameVoice = starcraftTmgReleaseUnitVoiceV1(gameMediaFor(model.officialUnitRecordKey));
+    const media = mediaForUnit(model.officialUnitRecordKey, model.unitId);
+    const sources = (gameVoice ?? media?.voice)?.[intent] || [];
     if (!sources.length) return;
     const source = randomStarcraftTmgPresentationMediaEntryV1(sources);
     if (!source) return;
-    voicePlayer.pause();
-    voicePlayer.replace(source);
-    await voicePlayer.seekTo(0);
-    voicePlayer.play();
+    await playUnitAudio(source);
+  };
+
+  const previewSelectedGameEffect = async () => {
+    const effect = selectedGameMedia?.effect;
+    const source = effect && mediaUri(effect.path);
+    if (!source) return;
+    await setAudioModeAsync({
+      playsInSilentMode: true,
+      interruptionMode: "mixWithOthers",
+      shouldPlayInBackground: false,
+    });
+    await playUnitAudio(source);
   };
 
   const selectModel = (model: BattlefieldModelV1, panel: WorkspaceDetailPanel = "unit") => {
@@ -2248,6 +2303,22 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
         )}
         <View style={styles.mediaCopy}>
           <Text style={styles.panelTitle}>{selectedModel?.label || (zh ? "未选择单位" : "No unit selected")}</Text>
+          {selectedGameMedia && (
+            <Text style={styles.metaText} testID="battlefield-game-media-source">
+              {selectedGameMedia.game} · {selectedGameMedia.portraitDerivation === "tabletop_icon"
+                ? (zh ? "区别图标 · 战桌动效" : "Variant icon · tabletop motion")
+                : selectedGameMedia.portraitDerivation === "tabletop_photo"
+                  ? (zh ? "单位照片 · 战桌动效" : "Unit photo · tabletop motion")
+                : selectedGameMedia.portraitDerivation === "tabletop_loop"
+                  ? (zh ? "游戏原图 · 自制动图" : "In-game still · custom animation")
+                : selectedGameMedia.animated && selectedGameMedia.visualKind === "unit_sprite"
+                ? (zh ? "游戏单位动画" : "In-game unit animation")
+                : selectedGameMedia.animated ? (zh ? "游戏动态头像" : "In-game animated portrait")
+                : selectedGameMedia.portraitPath ? (zh ? "游戏原图 · 战桌动效" : "In-game still · tabletop motion")
+                  : (zh ? "游戏音频" : "In-game audio")}
+              {selectedGameMedia.match === "game_variant" ? (zh ? " · 游戏原型" : " · Game counterpart") : ""}
+            </Text>
+          )}
           {selectedMedia?.portraitPresentation?.source === "sc2_art" && (
             <Text style={styles.metaText}>{zh ? "星际争霸 II 原图 · 战桌动效" : "StarCraft II artwork · tabletop motion"}</Text>
           )}
@@ -2275,6 +2346,10 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
         </View>
         <View style={styles.mediaControls}>
           <Button compact label={voicesEnabled ? (zh ? "关闭语音" : "Mute voice") : (zh ? "开启语音" : "Enable voice")} onPress={toggleVoices} />
+          {selectedGameMedia?.effect && (
+            <Button compact label={GAME_EFFECT_LABELS[selectedGameMedia.effect.kind][zh ? 0 : 1]}
+              onPress={previewSelectedGameEffect} />
+          )}
           <Button compact label={zh ? "游戏原声" : "Game soundtrack"} onPress={showSoundtracks} />
           {soundtrackChoices && battlefieldSoundtrack.map(track => {
             const installed = installedTracks.includes(track.id);
@@ -2572,6 +2647,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                 )}
                 {scene.models.map((model) => modelGlyph(
                   model, zoom, scene.heightMilliInches,
+                  mediaForUnit(model.officialUnitRecordKey, model.unitId),
                   tableTool ? picked => selectToolPoint(picked, picked) : boardCasualties ? pickCasualty
                     : selectedDomain ? undefined : picked => nativeTargetPicker.current
                       ? selectNativeAttackTarget(picked) : selectModel(picked),

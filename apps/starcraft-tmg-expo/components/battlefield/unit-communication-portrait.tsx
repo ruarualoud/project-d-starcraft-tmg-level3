@@ -27,10 +27,12 @@ export function UnitCommunicationPortrait({
   const [artUnavailable, setArtUnavailable] = useState(false);
   const progress = useRef(new Animated.Value(0)).current;
   const subject = media.portraitPresentation;
-  const animateArtwork = Boolean(subject && subject.source !== "game_clip");
+  const animateArtwork = Boolean(subject && !media.portraitAnimated);
+  const tracksMotion = animateArtwork || media.portraitAnimated;
+  const staticPortrait = artUnavailable || (media.portraitAnimated && (!visible || reduceMotion));
 
   useEffect(() => {
-    if (!animateArtwork) return;
+    if (!tracksMotion) return;
     if (Platform.OS === "web") {
       const query = window.matchMedia("(prefers-reduced-motion: reduce)");
       const update = () => setReduceMotion(query.matches);
@@ -47,7 +49,7 @@ export function UnitCommunicationPortrait({
       active = false;
       subscription.remove();
     };
-  }, [animateArtwork]);
+  }, [tracksMotion]);
 
   useEffect(() => {
     if (!animateArtwork || !visible || reduceMotion) return;
@@ -75,12 +77,13 @@ export function UnitCommunicationPortrait({
         }]}
       >
         <Image
-          source={artUnavailable ? media.neutralPortrait : media.activePortrait}
+          source={staticPortrait ? media.neutralPortrait : media.activePortrait}
           contentFit="cover"
-          contentPosition={artUnavailable ? "center" : subject?.position ?? "center"}
-          style={[styles.image, !artUnavailable && subject?.position === "right" && styles.rightCrop]}
+          contentPosition={staticPortrait ? "center" : subject?.position ?? "center"}
+          style={[styles.image, !staticPortrait && subject?.position === "right" && styles.rightCrop]}
           accessibilityLabel={label + " communication portrait"}
-          onError={animateArtwork && !artUnavailable ? () => setArtUnavailable(true) : undefined}
+          autoplay={visible && !reduceMotion}
+          onError={!staticPortrait ? () => setArtUnavailable(true) : undefined}
         />
       </Animated.View>
       {subject && (

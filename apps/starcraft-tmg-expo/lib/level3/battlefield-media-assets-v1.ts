@@ -176,21 +176,74 @@ export function mediaUri(path: string) {
   return origin ? new URL(path, `${origin}/`).href : null;
 }
 
+const releaseGameEffectKinds = ["scarab_impact", "goliath_cannon", "turret_select", "siege_cannon"] as const;
+const releaseGamePortraitDerivations = ["tabletop_loop", "tabletop_icon", "tabletop_photo"] as const;
+
+export type ReleaseGameUnitMediaV1 = {
+  kind: StarcraftTmgBattlefieldPortraitPresentationV1["kind"];
+  game: string;
+  match: "exact_unit" | "game_variant";
+  identityPath: string | null;
+  portraitPath: string | null;
+  animated: boolean;
+  visualKind: "unit_sprite" | "portrait";
+  portraitDerivation: (typeof releaseGamePortraitDerivations)[number] | null;
+  effect: { kind: (typeof releaseGameEffectKinds)[number]; path: string } | null;
+  voice: StarcraftTmgBattlefieldVoicePathsV1;
+};
+
+function readReleaseGameMedia(rows: unknown): Record<string, ReleaseGameUnitMediaV1> {
+  if (!rows || typeof rows !== "object" || Array.isArray(rows)) return {};
+  const kinds = new Set(["unit", "hero", "variant", "structure", "summon"]);
+  const image = /^\/starcraft-tmg-level3\/media\/v1\/game\/[a-f0-9]{64}\.webp$/u;
+  const audio = /^\/starcraft-tmg-level3\/media\/v1\/game\/[a-f0-9]{64}\.(?:ogg|m4a)$/u;
+  const entries: [string, ReleaseGameUnitMediaV1][] = [];
+  for (const [key, row] of Object.entries(rows)) {
+    if (!/^army_units:[a-z0-9_]+$/u.test(key) || !row || !kinds.has(row.kind)
+      || typeof row.game !== "string" || !row.game.trim()
+      || !["exact_unit", "game_variant"].includes(row.match) || typeof row.animated !== "boolean") continue;
+    const pathIsImage = (value: unknown) => typeof value === "string" && image.test(value);
+    const hasPortrait = pathIsImage(row.identityPath) && pathIsImage(row.portraitPath);
+    const paths = (event: keyof StarcraftTmgBattlefieldVoicePathsV1): string[] => {
+      const values = row.voice?.[event];
+      return Array.isArray(values) ? values.filter((value: unknown): value is string => (
+        typeof value === "string" && audio.test(value))).slice(0, 6) : [];
+    };
+    entries.push([key, { kind: row.kind, game: row.game, match: row.match,
+      identityPath: hasPortrait ? row.identityPath : null, portraitPath: hasPortrait ? row.portraitPath : null,
+      animated: hasPortrait && row.animated,
+      portraitDerivation: releaseGamePortraitDerivations.includes(row.portraitDerivation) ? row.portraitDerivation : null,
+      effect: releaseGameEffectKinds.includes(row.effect?.kind)
+        && typeof row.effect?.path === "string" && audio.test(row.effect.path)
+        ? { kind: row.effect.kind, path: row.effect.path } : null,
+      visualKind: row.visualKind === "unit_sprite" ? "unit_sprite" : "portrait",
+      voice: { selected: paths("selected"), confirm: paths("confirm"),
+        damaged: paths("damaged"), destroyed: paths("destroyed") } }]);
+  }
+  return Object.fromEntries(entries);
+}
+
+type ReleaseUnitMediaV1 = {
+  units: Record<string, ReleaseMedia>;
+  gameMedia: Record<string, ReleaseGameUnitMediaV1>;
+};
+
 export async function readStarcraftTmgReleaseUnitMediaV1(
   releaseId: string,
   datasetHash: string,
   signal: AbortSignal,
-): Promise<Record<string, ReleaseMedia>> {
+): Promise<ReleaseUnitMediaV1> {
+  const empty = { units: {}, gameMedia: {} };
   const url = mediaUri("/starcraft-tmg-level3/media/v1/release-units");
-  if (!url) return {};
+  if (!url) return empty;
   const request = new URL(url);
   request.searchParams.set("releaseId", releaseId);
   request.searchParams.set("datasetHash", datasetHash);
   const response = await fetch(request.href, { signal, credentials: "omit" });
-  if (!response.ok) return {};
+  if (!response.ok) return empty;
   const data = await response.json();
   if (data?.releaseId !== releaseId || data.datasetHash !== datasetHash
-    || !data.units || typeof data.units !== "object" || Array.isArray(data.units)) return {};
+    || !data.units || typeof data.units !== "object" || Array.isArray(data.units)) return empty;
   const entries: [string, ReleaseMedia][] = [];
   for (const [recordKey, value] of Object.entries(data.units)) {
     if (!/^army_units:[a-z0-9_]+$/u.test(recordKey) || !value || typeof value !== "object") continue;
@@ -203,7 +256,8 @@ export async function readStarcraftTmgReleaseUnitMediaV1(
       entries.push([recordKey, { status: "reviewed_product_photo", path: row.path, byteHash: row.byteHash }]);
     }
   }
-  return Object.fromEntries(entries);
+  return { units: Object.fromEntries(entries),
+    gameMedia: releaseChannel() === "public" ? {} : readReleaseGameMedia(data.gameMedia) };
 }
 
 function resolvedVoicePaths(
@@ -218,7 +272,7 @@ function resolvedVoicePaths(
   return Object.values(resolved).some((paths) => paths.length > 0) ? resolved : null;
 }
 
-export function starcraftTmgBattlefieldUnitMediaAssetsV1(unitId: unknown): {
+export function starcraftTmgBattlefieldUnitMediaAssetsV1(unitId: unknown, game?: ReleaseGameUnitMediaV1): {
   unitKey: string;
   neutralPortrait: PortraitSource;
   activePortrait: PortraitSource;
@@ -231,8 +285,26 @@ export function starcraftTmgBattlefieldUnitMediaAssetsV1(unitId: unknown): {
   voiceChannel: string | null;
   voice: StarcraftTmgBattlefieldVoicePathsV1 | null;
   releaseChannel: StarcraftTmgBattlefieldMediaReleaseChannelV1;
+  gameCounterpart?: boolean;
 } | null {
   const selectedChannel = releaseChannel();
+  if (game?.identityPath && game.portraitPath && selectedChannel !== "public") {
+    const identity = mediaUri(game.identityPath);
+    const portrait = mediaUri(game.portraitPath);
+    if (identity && portrait) {
+      const unitKey = String(unitId).replace(/^army_units:/u, "");
+      const voice = resolvedVoicePaths(game.voice);
+      return {
+        unitKey, identityPortrait: { uri: identity }, neutralPortrait: { uri: identity },
+        activePortrait: { uri: portrait }, portraitAnimated: game.animated,
+        unitCard: null, sharedCommunication: false, communicationChannel: unitKey,
+        voiceChannel: voice ? unitKey : null, voice, releaseChannel: selectedChannel,
+        gameCounterpart: game.match === "game_variant",
+        portraitPresentation: { kind: game.kind, accent: "#67e8f9", position: "center",
+          source: game.portraitDerivation ? "tabletop_motion" : game.animated ? "game_clip" : "game_still" },
+      };
+    }
+  }
   const media = resolveStarcraftTmgBattlefieldUnitMediaV1(unitId, {
     releaseChannel: selectedChannel,
   });
@@ -265,6 +337,10 @@ export function starcraftTmgBattlefieldUnitMediaAssetsV1(unitId: unknown): {
       : null,
     releaseChannel: originalActive ? selectedChannel : "public",
   };
+}
+
+export function starcraftTmgReleaseUnitVoiceV1(game: ReleaseGameUnitMediaV1 | undefined) {
+  return game && releaseChannel() !== "public" ? resolvedVoicePaths(game.voice) : null;
 }
 
 const BATTLEFIELD_MAP_OVERLAY_SOURCES: Record<string, number> = {
