@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { loadWave4GameMediaPackV1 } from './wave4-game-media-pack-v1.mjs';
 
-export async function createWave4ReleaseUnitMediaV1({ root, inputs, gameMediaDirectory }) {
+export async function createWave4ReleaseUnitMediaV1({ root, inputs, gameMediaDirectory, roomReleaseBinding }) {
   const { context, dataset, historicalDataset, firebatBaseSource } = inputs;
   const { ref, byteLength, byteHash } = firebatBaseSource.productImage;
   const bytes = await readFile(path.join(root, ref));
@@ -12,8 +12,15 @@ export async function createWave4ReleaseUnitMediaV1({ root, inputs, gameMediaDir
   assert.equal(createHash('sha256').update(bytes).digest('hex'), byteHash);
   const photoPath = `/starcraft-tmg-level3/media/v1/firebat-product-${byteHash}.png`;
   const photo = { status: 'reviewed_product_photo', path: photoPath, byteHash };
-  const { releaseId } = context.manifest;
+  const baseReleaseId = context.manifest.releaseId;
+  const releaseId = roomReleaseBinding?.releaseId ?? baseReleaseId;
   const { datasetHash } = dataset;
+  if (roomReleaseBinding) {
+    const authoredPrefix = baseReleaseId + '-authored-simulation-';
+    assert.equal(roomReleaseBinding.normalizedDatasetHash, datasetHash, 'WAVE4_MEDIA_ROOM_DATASET_MISMATCH');
+    assert.ok(releaseId === baseReleaseId || (typeof releaseId === 'string' && releaseId.startsWith(authoredPrefix)
+      && /^[a-f0-9]{12}$/u.test(releaseId.slice(authoredPrefix.length))), 'WAVE4_MEDIA_ROOM_RELEASE_MISMATCH');
+  }
   const selected = context.resources.armyBuilder.catalogueSelection.selectedRecordKeys;
   const unitKeys = Object.keys(dataset.recordsByKey).filter(key => key.startsWith('army_units:'));
   const game = await loadWave4GameMediaPackV1(gameMediaDirectory, unitKeys);

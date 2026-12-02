@@ -86,6 +86,10 @@ export async function loadWave4GameMediaPackV1(directory, allowedUnitKeys) {
     if (entry.portraitDerivation !== undefined && (!portraitPath || !portraitDerivations.has(entry.portraitDerivation))) {
       throw Error('WAVE4_GAME_MEDIA_PORTRAIT_DERIVATION_INVALID:' + key);
     }
+    if (entry.selectedAudioSource !== undefined && (typeof entry.selectedAudioSource !== 'string'
+      || !entry.selectedAudioSource.trim() || entry.selectedAudioSource.length > 120)) {
+      throw Error('WAVE4_GAME_MEDIA_SELECTED_SOURCE_INVALID:' + key);
+    }
     const voice = {};
     for (const event of voiceEvents) {
       const refs = entry.voice?.[event] ?? [];
@@ -103,6 +107,7 @@ export async function loadWave4GameMediaPackV1(directory, allowedUnitKeys) {
     if (!portraitPath && !effect && !Object.values(voice).some(rows => rows.length)) continue;
     unitMedia.set(key, { kind: entry.kind, game: entry.game, match: entry.match, identityPath, portraitPath,
       portraitDerivation: entry.portraitDerivation ?? null, effect,
+      selectedAudioSource: voice.selected.length ? entry.selectedAudioSource ?? null : null,
       visualKind: entry.visualKind === 'unit_sprite' ? 'unit_sprite' : 'portrait',
       animated: portraitPath ? assets.get(portraitPath).animated : false, voice });
   }

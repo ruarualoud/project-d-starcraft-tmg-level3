@@ -189,6 +189,7 @@ export type ReleaseGameUnitMediaV1 = {
   visualKind: "unit_sprite" | "portrait";
   portraitDerivation: (typeof releaseGamePortraitDerivations)[number] | null;
   effect: { kind: (typeof releaseGameEffectKinds)[number]; path: string } | null;
+  selectedAudioSource: string | null;
   voice: StarcraftTmgBattlefieldVoicePathsV1;
 };
 
@@ -216,6 +217,8 @@ function readReleaseGameMedia(rows: unknown): Record<string, ReleaseGameUnitMedi
       effect: releaseGameEffectKinds.includes(row.effect?.kind)
         && typeof row.effect?.path === "string" && audio.test(row.effect.path)
         ? { kind: row.effect.kind, path: row.effect.path } : null,
+      selectedAudioSource: typeof row.selectedAudioSource === "string" && row.selectedAudioSource.length <= 120
+        ? row.selectedAudioSource : null,
       visualKind: row.visualKind === "unit_sprite" ? "unit_sprite" : "portrait",
       voice: { selected: paths("selected"), confirm: paths("confirm"),
         damaged: paths("damaged"), destroyed: paths("destroyed") } }]);

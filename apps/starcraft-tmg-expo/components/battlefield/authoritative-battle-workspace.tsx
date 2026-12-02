@@ -1198,6 +1198,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
   const selectedMedia = selectedModel
     ? mediaForUnit(selectedModel.officialUnitRecordKey, selectedModel.unitId) : null;
   const selectedGameMedia = gameMediaFor(selectedModel?.officialUnitRecordKey);
+  const selectedGameEffect = selectedGameMedia?.effect;
+  const availableGamePreview = selectedGameEffect?.path || selectedGameMedia?.voice.selected[0];
   const selectedReleaseMedia = selectedModel?.officialUnitRecordKey
     ? boundMedia?.units[selectedModel.officialUnitRecordKey] : null;
   const selectedProductPhoto = selectedReleaseMedia?.status === "reviewed_product_photo"
@@ -1313,9 +1315,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     await playUnitAudio(source);
   };
 
-  const previewSelectedGameEffect = async () => {
-    const effect = selectedGameMedia?.effect;
-    const source = effect && mediaUri(effect.path);
+  const previewSelectedGameAudio = async () => {
+    const source = availableGamePreview && mediaUri(availableGamePreview);
     if (!source) return;
     await setAudioModeAsync({
       playsInSilentMode: true,
@@ -2319,6 +2320,11 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               {selectedGameMedia.match === "game_variant" ? (zh ? " · 游戏原型" : " · Game counterpart") : ""}
             </Text>
           )}
+          {selectedGameMedia?.selectedAudioSource && (
+            <Text style={styles.metaText} testID="battlefield-game-selection-audio-source">
+              {zh ? "点选音来源" : "Selection audio source"} · {selectedGameMedia.selectedAudioSource}
+            </Text>
+          )}
           {selectedMedia?.portraitPresentation?.source === "sc2_art" && (
             <Text style={styles.metaText}>{zh ? "星际争霸 II 原图 · 战桌动效" : "StarCraft II artwork · tabletop motion"}</Text>
           )}
@@ -2346,9 +2352,11 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
         </View>
         <View style={styles.mediaControls}>
           <Button compact label={voicesEnabled ? (zh ? "关闭语音" : "Mute voice") : (zh ? "开启语音" : "Enable voice")} onPress={toggleVoices} />
-          {selectedGameMedia?.effect && (
-            <Button compact label={GAME_EFFECT_LABELS[selectedGameMedia.effect.kind][zh ? 0 : 1]}
-              onPress={previewSelectedGameEffect} />
+          {availableGamePreview && (
+            <Button compact label={selectedGameEffect
+              ? GAME_EFFECT_LABELS[selectedGameEffect.kind][zh ? 0 : 1]
+              : (zh ? "试听点选音" : "Preview selection audio")}
+              onPress={previewSelectedGameAudio} />
           )}
           <Button compact label={zh ? "游戏原声" : "Game soundtrack"} onPress={showSoundtracks} />
           {soundtrackChoices && battlefieldSoundtrack.map(track => {

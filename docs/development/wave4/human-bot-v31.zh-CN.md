@@ -58,9 +58,22 @@ Web 导出写入该目录的 `web/`，每个测试房的公开启动摘要和机
 
 阿拉纳克、斯托科夫、感染坦克和感染导弹塔使用游戏原图制作通讯循环，感染歌利亚使用 Purification 官方单位照片。阿拉纳克的选中、移动确认和遇袭提示来自《星际争霸 II》，斯托科夫的已接入录音来自《风暴英雄》。三种 Scarab 的棋子和通讯头像各用独立的颜色与符号，普通型为金色菱形，Phasing 为蓝色双箭头，Solarite 为橙色爆芒。
 
-点选感染载具或 Scarab 后可在通讯栏试听对应音效。感染载具的试听标注基础人族型号，三种 Scarab 共用经典版命中爆炸采样。试听在本机播放，单独触发，便于听清音效和区分单位选中语音。
+点选单位后，通讯栏可以试听选中音或该单位可用的独立音效。塔达林水晶塔的点选音来自《星际争霸 II》标准神族水晶塔，感染导弹塔使用普通人族导弹塔的音效，感染坦克使用同游戏战役感染型的点选录音。界面单列这些点选音的来源。三种 Scarab 使用经典版的命中爆炸采样。[Wave4 逐单位素材核对](battlefield-media-inventory.zh-CN.md)
 
 战桌的「游戏原声」面板从 `soundtrack/` 读取 `terran-one.mp3`、`protoss-one.mp3`、`zerg-one.mp3`。当前外接盘上三首为游戏录音版，文件哈希与原录音归档逐一一致，播放时长分别约为 8:53、8:53、8:38。文件来源和哈希记录于外接盘的 `soundtrack/sources.public.json`。可以分别启用单位语音和播放 BGM。[游戏录音归档](https://www.protoman.com/Music/Music/StarCraft/) [发行版曲目](https://macphersonrecords.com/starcraft)
+
+## 机机房只读观战加载素材
+
+先按上节导出新版 Web。下面的命令从机机房输出的目录读取 `room.sqlite` 和房间绑定，素材仍从 Lenovo 的 `unit-media/` 和 `soundtrack/` 加载。第二个参数是已导出的 Web 目录，`0` 会给这次观战分配独立端口。
+
+```bash
+node scripts/serve-dual-authored-room-observer-v1.mjs \
+  "/实际路径/rooms/authored-房号" \
+  "/Volumes/Lenovo/ProjectD-Codex/wave4-v31-human-test/web" 0 \
+  --artifact-root "/Volumes/Lenovo/ProjectD-Codex/wave4-v31-human-test"
+```
+
+打开终端输出的 `observerUrl`。观战者在棋盘点选，两座塔的来源和试听在棋盘下方。观战服务按原房发布 ID 和数据哈希匹配媒体。作者流程派生的发布 ID 仍须匹配原始 v31 数据哈希，客户端只能查询当前观战房的已绑定发布。SQLite 以只读方式打开，所有请求使用公开观战视角。
 
 冻结装载器读取已提交的 v31 组件包、源数据和快照。维护者如需重新生成组件包，可在备齐历史编译产物的工程工作树运行 `node scripts/pack-wave4-v31-human-bot-release.mjs`，并核对生成的发布清单哈希。
 

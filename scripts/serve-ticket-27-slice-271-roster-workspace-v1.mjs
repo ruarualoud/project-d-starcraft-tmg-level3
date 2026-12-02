@@ -9,7 +9,7 @@
 // Keychain→isolated Worker attachment itself makes zero Provider calls; paid
 // requests require a subsequent explicit Generate action in the Web UI.
 
-import { battlefieldSoundtrack } from '../packages/client-domain/battlefield-soundtrack-v1.mjs';
+import { createBattlefieldSoundtrackHttpV1 } from './support/battlefield-soundtrack-http-v1.mjs';
 import http from "node:http";
 import {compileFrozenWave3SkillRefreshV1} from '../packages/strategy-skills/wave3-frozen-skill-refresh-v1.mjs';
 import {createSqliteStarcraftTmgStrategyReleaseStoreV1} from '../packages/strategy-skills/sqlite-strategy-release-store-v1.mjs';
@@ -216,23 +216,12 @@ export async function createRosterWorkspaceServerV1(input = {}) {
     return scopedModules.get(key);
   }
   if (!input.lazyWorkspace) await getModule();
+  const serveSoundtrack = createBattlefieldSoundtrackHttpV1(dataDirectory);
   const server = http.createServer(async (request, response) => {
     try {
       const origin = `http://${request.headers.host || "127.0.0.1"}`;
       const url = new URL(request.url || "/", origin);
-      if (url.pathname === "/assets/soundtrack/catalog.json") {
-        const tracks = await Promise.all(battlefieldSoundtrack.map(async track => {
-          const local = await stat(path.join(dataDirectory, "soundtrack", track.id + ".mp3"))
-            .then(info => info.isFile() && info.size > 0, () => false);
-          return { id: track.id, installed: local };
-        }));
-        sendJson(response, 200, { tracks });
-        return;
-      }
-      const recording = battlefieldSoundtrack.find(track => track.localPath === url.pathname);
-      if (recording && await serveFile(response, {
-        root: path.join(dataDirectory, "soundtrack"), relativePath: recording.id + ".mp3",
-      })) return;
+      if (await serveSoundtrack({ pathname: url.pathname, method: request.method }, response)) return;
       const hasBody = ["POST", "PUT", "PATCH"].includes(
         request.method || "GET");
       const standardCardUpload=request.method==='PUT'
