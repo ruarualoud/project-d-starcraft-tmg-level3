@@ -26,6 +26,20 @@ const runtimeId = 'official-psionic-transfer-runtime-v1';
 const version = '1.0.0';
 const recordKey = 'army_units:nerazim_watchers__adept_';
 const transferId = 'unit:nerazim_watchers__adept_/psionic-transfer-movement-phase@1';
+const adeptTransferId = 'unit:adept/psionic-transfer-movement-phase@1';
+const shadeBaseCost = Object.freeze({resourceType: 'PE', resourceCost: 1});
+
+// Rules enumeration already carries modified quotes. Older frozen domains omit
+// the unchanged quote, so recover it from the same source used to build the route.
+export function getOfficialShadePaymentQuoteV1(domain) {
+  if (domain?.parameterKind !== 'official_psionic_transfer_token_placement_v1'
+    || domain.actionType !== 'set_psionic_transfer_shade'
+    || ![transferId, adeptTransferId].includes(domain.definitionId)) return null;
+  return domain.constraints?.resourceCostsByChoice?.default ?? {
+    resourceType: shadeBaseCost.resourceType, printedResourceCost: shadeBaseCost.resourceCost,
+    effectiveResourceCost: shadeBaseCost.resourceCost, resourceCostReduction: 0,
+  };
+}
 const farsightId = 'unit:nerazim_watchers__adept_/nerazim-farsight-any-phase@1';
 const transferText = 'Set a Shade token Wholly Within 12" of any model in this Unit. At the End of the Round, the controlling player may set all models of this Unit in Coherency, treating the Shade token as the Leading Model. The Shade token has DISPLACEMENT.';
 const farsightText = `While Enemy Units are Within 6" of this Unit's Shade token, they lose HIDDEN Status.`;
@@ -51,7 +65,7 @@ export function createOfficialPsionicTransferSourceV1({ catalogue }) {
     normalizedDatasetHash: catalogue.normalizedDatasetHash, recordKey,
     definitions: definitions.map(row => ({ definitionId: row.definitionId, sourceFeatureHash: row.sourceFeatureHash,
       sourceText: row.sourceText, runtimeRole: row.runtimeRole })),
-    resourceType: 'PE', resourceCost: 1, tokenKind: 'shade', whollyWithinMilliInches: 12000,
+    ...shadeBaseCost, tokenKind: 'shade', whollyWithinMilliInches: 12000,
     farsightRangeMilliInches: 6000, displacement: true, roundEndChoice: true,
     displacementConsumerReady: false, roundEndConsumerReady: false, trainingTruth: false }, 'bundleHash');
 }
@@ -62,10 +76,10 @@ export function createOfficialTokenLeadingTransferSourceV2({ catalogue, includeP
   const watchers = includePsionicTransfer ? createOfficialPsionicTransferSourceV1({ catalogue }) : null;
   const definitions = [...(watchers?.definitions || [])];
   const routes = watchers ? [{ recordKey, definitionId: transferId, tokenKind: 'shade',
-    actionType: 'set_psionic_transfer_shade', resourceType: 'PE', resourceCost: 1,
+    actionType: 'set_psionic_transfer_shade', ...shadeBaseCost,
     farsightDefinitionId: farsightId, farsightRangeMilliInches: 6000 }] : [];
   if (includeAdept) {
-    const id = 'unit:adept/psionic-transfer-movement-phase@1';
+    const id = adeptTransferId;
     const row = catalogue.definitions.find(entry => entry.definitionId === id);
     if (!row || row.recordKey !== 'army_units:adept' || row.sourceText !== transferText.replace('in Coherency', 'In Coherency')
       || row.phase !== 'movement' || row.activationKind !== 'active' || row.activationText !== '<Active>\n(1 Psionic Energy)') {
@@ -74,7 +88,7 @@ export function createOfficialTokenLeadingTransferSourceV2({ catalogue, includeP
     definitions.push({ definitionId: id, sourceFeatureHash: row.sourceFeatureHash, sourceText: row.sourceText,
       sourceKind: row.sourceKind, runtimeRole: row.runtimeRole });
     routes.push({ recordKey: row.recordKey, definitionId: id, tokenKind: 'shade', actionType: 'set_psionic_transfer_shade',
-      resourceType: 'PE', resourceCost: 1 });
+      ...shadeBaseCost });
   }
   if (includeDeepTunnel) {
     const id = 'unit:ravager/deep-tunnel-movement-phase@1';

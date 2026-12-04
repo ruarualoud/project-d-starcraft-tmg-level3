@@ -1,3 +1,4 @@
+import {getOfficialShadePaymentQuoteV1} from '../product-composition/official-psionic-transfer-runtime-v1.mjs';
 import {assertSameOfficialQueryReleaseV2} from '../source-data/official-release-context-v2.mjs';
 import {compileMeleeProbabilityQueryParametersV1} from './melee-probability-query-parameters-v1.mjs';
 import { hashStarcraftTmgContract } from
@@ -406,7 +407,20 @@ function finiteActions(legalSpace) {
   }));
 }
 
-export function projectStarcraftTmgSpatialParameterDomainsV1(legalSpace) {
+function shadePaymentProjection(domain, state) {
+  const quote = getOfficialShadePaymentQuoteV1(domain);
+  if (!quote) return {};
+  const choices = domain.parameterSchema.paymentCardInstanceIds.choices;
+  const ids = new Set(choices.flat());
+  const cards = (state?.cardResources?.[domain.sideKey] || []).filter(card => ids.has(card.cardInstanceId));
+  return { constraints: {...clone(domain.constraints), resourceCostsByChoice: {default: clone(quote)}},
+    assetPayment: {cards: [...ids].map(id => ({cardInstanceId: id,
+      cardName: cards.find(card => card.cardInstanceId === id)?.cardName ?? null})),
+      singleCardChoices: choices.filter(choice => choice.length === 1).flat(),
+      legalCombinationCount: choices.length, selectionOwnedBySeat: true} };
+}
+
+export function projectStarcraftTmgSpatialParameterDomainsV1(legalSpace, viewerState) {
   return (legalSpace.parameterDomains || []).map((domain) => ({
     domainId: domain.domainId,
     parameterKind: domain.parameterKind || null,
@@ -434,6 +448,7 @@ export function projectStarcraftTmgSpatialParameterDomainsV1(legalSpace) {
     parameterSchema: clone(domain.parameterSchema),
     unitRepositionProcedure: clone(domain.unitRepositionProcedure || null),
     constraints: clone(domain.constraints),
+    ...shadePaymentProjection(domain, viewerState),
     confirmationClass: domain.confirmationClass,
     proposalTemplate: {
       kind: "parameterized",
@@ -579,7 +594,9 @@ export function createStarcraftTmgSpatialActionQueryRuntimeV1(options = {}) {
     const binding = authority(input, options);
     const legalSpace = input.legalSpace;
     const finite = finiteActions(legalSpace);
-    const domains = projectStarcraftTmgSpatialParameterDomainsV1(legalSpace);
+    const domains = projectStarcraftTmgSpatialParameterDomainsV1(legalSpace, input.roomProjection?.state).map(domain =>
+      domain.effectKind === "set_special_unit"
+        ? {...domain, setPlacementPolicy: "set_requires_clear_token_bases_v1"} : domain);
     const actionCapabilityReference=projectNativeActionCapabilityReferenceV1(input.roomProjection?.state);
     const suggestions = (legalSpace.searchSuggestions || []).map((entry) => ({
       suggestionId: entry.suggestionId,

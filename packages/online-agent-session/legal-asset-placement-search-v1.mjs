@@ -15,7 +15,8 @@ import { getOfficialBattlefieldAssetComponentFootprintV1 } from
   "../source-data/official-battlefield-asset-component-profile-v1.mjs";
 import {createOfficialSelectedRosterRangedQueryBatchV1} from
   "../product-composition/official-selected-roster-ranged-action-runtime-v1.mjs";
-import { createOwnedOfficialBattlefieldAssetInstantiationStateV1 } from
+import { createOwnedOfficialBattlefieldAssetInstantiationStateV1,
+  prepareOfficialTokenLeadingOriginPlacementV1 } from
   "../product-composition/official-battlefield-asset-family-adapter-v1.mjs";
 
 export const STARCRAFT_TMG_LEGAL_ASSET_PLACEMENT_SEARCH_VERSION =
@@ -611,6 +612,23 @@ function specialUnitPlacementOrder(state,source,generated) {
 
 function candidatePrefilterFailure(state, source, contract, candidate) {
   if(candidate.geometryRejection)return candidate.geometryRejection;
+  if (contract.shade) {
+    // Current and legacy transfer routes use different terrain geometry. Check
+    // the same rule as the producing route before full action instantiation.
+    const currentGeometry = state.officialPsionicTransferSourceBundle?.schema
+      === "starcraft_tmg_token_leading_transfer_source_v2";
+    try {
+      prepareOfficialTokenLeadingOriginPlacementV1(state, source.pieceId,
+        candidate.coordinate, "shade", currentGeometry);
+      return null;
+    } catch (error) {
+      const code = String(error.message).split(":")[0];
+      if (["BATTLEFIELD_ASSET_FULL_BASE_OUTSIDE_BATTLEFIELD",
+        "BATTLEFIELD_ASSET_TOKEN_OVERLAPS_MODEL", "BATTLEFIELD_ASSET_TOKEN_OVERLAPS_TOKEN",
+        "BATTLEFIELD_ASSET_TOKEN_OVERLAPS_TERRAIN", "BATTLEFIELD_ASSET_SHADE_WHOLE_BASE_RANGE_REQUIRED"].includes(code)) return code;
+      throw error;
+    }
+  }
   const footprint = footprintForProfile(candidate.coordinate,
     contract.physicalProfile);
   if (!footprint) return null;
@@ -1034,7 +1052,13 @@ export function searchStarcraftTmgLegalAssetPlacementOptionsV1(input = {}) {
     physicalTokenProfileAvailable: generated.physicalTokenProfileAvailable,
     missingPhysicalProfileHandledByExactRulesFiltering:
       !generated.physicalTokenProfileAvailable,
-    placementOptions: options,
+    // Instantiation used a witness payment to prove geometry. The seat supplies
+    // its own legal payment when it commits the selected Shade position.
+    placementOptions: contract.shade ? options.map(option => {
+      const { paymentCardInstanceIds, ...geometryParameters } = option.canonicalParameters;
+      return {...option, canonicalParameters: geometryParameters,
+        requiresSeatPaymentSelection: true};
+    }) : options,
     optionCount: options.length,
     attemptedCandidateCount,
     prefilteredCandidateCount,

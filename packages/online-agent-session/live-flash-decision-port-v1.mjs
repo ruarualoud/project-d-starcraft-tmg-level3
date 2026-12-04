@@ -557,6 +557,11 @@ function placementRequestForPlanner(choiceKey, candidateId, searchRequest, query
   };
 }
 
+function actionAssetPlacementRequest(choiceKey, candidateId, plan) {
+  const intent = plan.assetPlacementSearchRequest ?? plan.deferredAssetPlacementIntent ?? {};
+  return placementRequestForPlanner(choiceKey, candidateId, intent, 'legal_asset_placement_options');
+}
+
 function placementSearchLedger(choice, extra = null) {
   const groups = new Map(), results = new Map();
   const history = choice.placementSearchFailures || [];
@@ -1606,6 +1611,9 @@ function selectedActionResourceContract(actionSpace, candidateId) {
     actionType: action?.actionType || null,
     abilityName: action?.abilityName || null,
     costs,
+    ...(action?.assetPayment ? {paymentCards: clone(action.assetPayment.cards),
+      singleCardChoices: clone(action.assetPayment.singleCardChoices),
+      legalCombinationCount: action.assetPayment.legalCombinationCount} : {}),
     sourceCardExhaustedOnCommit,
     sourceInstanceId,
     rulesAuthority: true,
@@ -2583,6 +2591,7 @@ export function projectStarcraftTmgPlanningActionSpaceForPromptV1(
       supply: clone(entry.constraints?.supply || null),
       resourceCostsByChoice:
         normalizedResourceCostsByChoice(entry),
+      ...(entry.assetPayment ? {assetPayment: clone(entry.assetPayment)} : {}),
       parameterContract: (() => {
         const contract = compileStarcraftTmgActionParameterContractV1(entry);
         return { selectableChoices: contract.selectableChoices,
@@ -3445,6 +3454,8 @@ function normalizePlannerOutput(raw, input, queryReceipts = []) {
     ...(measured ? {formationIntentSource:{kind:'model_selected_measured_deployment',
       evidenceRef:measured.evidenceRef,actionHash:measured.actionHash}} : {}),
     ...(reusedFormation ? {formationIntentSource: clone(reusedFormation.formationIntentSource)} : {}),
+    ...(object(raw.deferredAssetPlacementIntent)
+      ? {deferredAssetPlacementIntent: clone(raw.deferredAssetPlacementIntent)} : {}),
     assetPlacementSearchRequest: object(raw.assetPlacementSearchRequest)
       ? clone(raw.assetPlacementSearchRequest) : null,
     requiredEvidence: candidateEvidenceRequirements(input).find((entry) =>
@@ -3622,6 +3633,21 @@ function exactAssetPlacementReceipt(queryReceipts, domainId) {
       && entry?.result?.domainId === domainId
       && Array.isArray(entry?.result?.placementOptions)
       && entry.result.placementOptions.length > 0) || null;
+}
+
+function unsignedAssetChoiceLostAnchor(choice) {
+  const plan = choice.plannerResult;
+  if (choice.stage !== "action" || choice.status !== "generating" || choice.completedDecision
+    || !plan || plan.assetPlacementSearchRequest || plan.deferredAssetPlacementIntent
+    || Object.values(choice.attempts || {}).some(a => a.status !== "completed")) return false;
+  const receipt = exactAssetPlacementReceipt(choice.queryReceipts, plan.recommendedCandidateId);
+  const attempt = choice.attempts?.[choice.plannerResultAttemptKey];
+  if (!receipt || !attempt?.safeOutput) return false;
+  const raw = responseParts(attempt.safeOutput).planning;
+  return raw?.assetPlacementSearchRequested === false &&
+    Number.isSafeInteger(raw.assetPreferredX) && Number.isSafeInteger(raw.assetPreferredY) &&
+    (receipt.result.preferredAnchor?.xMilliInches !== raw.assetPreferredX ||
+      receipt.result.preferredAnchor?.yMilliInches !== raw.assetPreferredY);
 }
 
 function exactInstantiationReceipt(queryReceipts, domainId) {
@@ -5240,7 +5266,7 @@ export function bindStarcraftTmgFormationSelectionV1(raw, queryReceipts,
   return normalized;
 }
 
-function bindAssetPlacementSelection(raw, queryReceipts) {
+function bindAssetPlacementSelection(raw, queryReceipts, actionSpace) {
   if (!object(raw) || !object(raw.proposal)
     || raw.proposal.kind !== "parameterized") return raw;
   const normalized = clone(raw);
@@ -5280,12 +5306,20 @@ function bindAssetPlacementSelection(raw, queryReceipts) {
         "ACTION_ASSET_PLACEMENT_THREAT_CLAIM_CONTRADICTS_PROJECTION"),
     );
   }
-  normalized.proposal = {
-    kind: "parameterized",
-    domainId,
-    parameters: clone(option.canonicalParameters),
-  };
+  const domain = actionSpace?.parameterDomains?.find(entry => entry.domainId === domainId);
+  const parameters = clone(option.canonicalParameters);
+  if (domain?.assetPayment || option.requiresSeatPaymentSelection) {
+    const requested = selection.paymentCardInstanceIds ?? normalized.proposal.parameters?.paymentCardInstanceIds;
+    const choices = domain?.parameterSchema?.paymentCardInstanceIds?.choices || [];
+    const legal = Array.isArray(requested) && new Set(requested).size === requested.length
+      && choices.find(row => row.length === requested.length && row.every(card => requested.includes(card)));
+    if (!legal) throw correctionError("ACTION_ASSET_PAYMENT_SELECTION_REQUIRED",
+      "Select a legal paymentCardInstanceIds set for the chosen placement.");
+    parameters.paymentCardInstanceIds = clone(legal);
+  }
+  normalized.proposal = {kind: "parameterized", domainId, parameters};
   normalized.assetPlacementSelection = {
+    ...(domain?.assetPayment ? {paymentCardInstanceIds: clone(parameters.paymentCardInstanceIds)} : {}),
     placementOptionId: option.placementOptionId,
     placementReceiptHash: receipt.queryReceiptHash,
     coordinate: clone(option.coordinate),
@@ -5310,6 +5344,10 @@ function bindExactInstantiatedProposal(raw, queryReceipts, planner) {
   const domainId = String(planner?.recommendedCandidateId || "");
   const receipt = exactInstantiationReceipt(queryReceipts, domainId);
   if (!receipt) return raw;
+  // A previous geometry probe may use a different payment at this same position.
+  // Keep the seat's bound pair for definitive Native instantiation on submission.
+  if (Array.isArray(raw.assetPlacementSelection?.paymentCardInstanceIds)
+    && raw.proposal?.domainId === domainId) return raw;
   const submitted = object(raw.proposal) ? raw.proposal : null;
   if (submitted?.kind === "finite") return raw;
   const explicitCandidateRefs = [
@@ -6132,15 +6170,24 @@ function mapPlanningSubmission(raw, input) {
       formationObjectives: clone(result.formationObjectives || []),
     };
   }
-  if (result.assetPlacementSearchRequested === true) {
-    result.assetPlacementSearchRequest = {
-      preferredAnchor: {
-        xMilliInches: Number(result.assetPreferredX),
-        yMilliInches: Number(result.assetPreferredY),
-      },
-      maximumOptions: Number(result.assetMaximumOptions),
+  const assetDomain = input.spatialActionSpace?.parameterDomains?.find(
+    domain => domain.domainId === result.recommendedCandidateId);
+  if (result.assetPlacementSearchRequested === true
+    || (result.assetPlacementSearchRequested === false && isAssetPlacementDomain(assetDomain))) {
+    const x = result.assetPreferredX, y = result.assetPreferredY;
+    if ((x != null || y != null) && !(Number.isSafeInteger(x) && Number.isSafeInteger(y))) {
+      throw correctionError("ASSET_PLACEMENT_ANCHOR_PAIR_REQUIRED",
+        "Provide both preferred coordinates in milli-inches, or set both to null for no preference.");
+    }
+    const intent = {
+      ...(x != null ? {preferredAnchor: {xMilliInches: x, yMilliInches: y}} : {}),
       tacticalPurpose: String(result.assetTacticalPurpose || ""),
     };
+    if (result.assetPlacementSearchRequested) {
+      result.assetPlacementSearchRequest = {...intent, maximumOptions: Number(result.assetMaximumOptions)};
+    } else {
+      result.deferredAssetPlacementIntent = intent;
+    }
   }
   for (const field of [
     "formationSearchRequested", "formationPreferredX", "formationPreferredY",
@@ -6656,6 +6703,7 @@ function mapDecisionSubmission(raw, input, choice, currentAttemptKey = null) {
   } else if (selection.kind === "asset") {
     result.assetPlacementSelection = {
       placementOptionId: String(selection.optionId || ""),
+      paymentCardInstanceIds: clone(selection.paymentCardInstanceIds),
       publicReason: String(selection.publicReason || ""),
     };
   } else if (selection.kind === "parameters") {
@@ -6724,7 +6772,7 @@ function normalizeSubmittedAction(attempt, input, choice) {
   const formationBoundAction = bindStarcraftTmgFormationSelectionV1(
     plannerBoundAction, choice.queryReceipts, input.spatialObservation);
   const assetBoundAction = bindAssetPlacementSelection(formationBoundAction,
-    choice.queryReceipts);
+    choice.queryReceipts, input.spatialActionSpace);
   const boundAction = bindExactInstantiatedProposal(assetBoundAction,
     choice.queryReceipts, choice.plannerResult);
   const selected = actionIndex(input.spatialActionSpace).find((entry) =>
@@ -7065,9 +7113,9 @@ function planningSubmissionTool(input) {
           minItems: 0,
           maxItems: 8,
         },
-        assetPlacementSearchRequested: { type: "boolean" },
-        assetPreferredX: { type: "integer", description: "Preferred X coordinate in integer milli-inches: 1000 = 1 inch. For example, 24000 means 24 inches; 24 means 0.024 inch. Use the current spatial observation board coordinate system and dimensions; values are never automatically rescaled." },
-        assetPreferredY: { type: "integer", description: "Preferred Y coordinate in integer milli-inches: 1000 = 1 inch. For example, 24000 means 24 inches; 24 means 0.024 inch. Use the current spatial observation board coordinate system and dimensions; values are never automatically rescaled." },
+        assetPlacementSearchRequested: { type: "boolean", description: "False defers the search. On an asset placement, Action will still search around your supplied anchor and return alternatives. The anchor is a preference, never a committed placement. Use null for both coordinates when you have no map preference. True also applies your requested option budget." },
+        assetPreferredX: { type: ["integer", "null"], description: "Preferred X coordinate in integer milli-inches: 1000 = 1 inch. For example, 24000 means 24 inches; 24 means 0.024 inch. Use the current spatial observation board coordinate system and dimensions; values are never automatically rescaled." },
+        assetPreferredY: { type: ["integer", "null"], description: "Preferred Y coordinate in integer milli-inches: 1000 = 1 inch. For example, 24000 means 24 inches; 24 means 0.024 inch. Use the current spatial observation board coordinate system and dimensions; values are never automatically rescaled." },
         assetMaximumOptions: { type: "integer", minimum: 1, maximum: 8 },
         assetTacticalPurpose: strictString(0, 2_000),
         lifecycleAssessment: lifecycleSubmissionSchema(input),
@@ -7106,6 +7154,11 @@ function actionSelectionContract(input, choice, queryReceipts) {
   const asset = exactAssetPlacementReceipt(queryReceipts, selected.id);
   if (asset) return {
     kind: "asset",
+    ...(selected.action.assetPayment ? {
+      paymentChoices: selected.action.parameterSchema.paymentCardInstanceIds.choices,
+      paymentCardInstanceIds: selected.action.assetPayment.cards.map(card => card.cardInstanceId),
+      maximumPaymentCards: Math.max(...selected.action.parameterSchema.paymentCardInstanceIds.choices.map(row => row.length)),
+    } : {}),
     optionIds: asset.result.placementOptions
       .map((entry) => entry.placementOptionId),
   };
@@ -8501,6 +8554,10 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       toolSchemaIsTheOutputShape: nativeTools,
     },
     requirements: [
+      ...(planning && input.spatialObservation?.tokens?.some(token => token.label === "creep_tumor")
+        && input.spatialActionSpace?.parameterDomains?.some(domain => domain.effectKind === "creep_token_place")
+        ? ["Compare placing another Creep Tumor with your best other legal action. Use the existing tumors’ visible centers and base sizes when explaining which area the additional placement could cover. Account for exhausting its source. Identify any geometry that still needs a Rules query."]
+        : []),
       "All formationPreferredX/Y, assetPreferredX/Y and preferredAnchor coordinates are integer milli-inches: 1000 = 1 inch; 24000 = 24 inches, while 24 = 0.024 inch. Use current-spatial-observation.board for origin, axes and dimensions. Coordinates are never automatically rescaled.",
       "If an exact current Native formation receipt already matches this selected candidate and you retain its computational intent, formationSearchRequested=false reuses that original receipt and its recorded anchor, option limit and weighted objectives. To change those inputs, request a new search explicitly. A reused intent is Host-attributed to the source receipt, not a new model-authored plan.",
       ...(planning && memoryQueryAvailable && experienceQueryAvailable ? ["In addition to same-match history questions, retrieve_match_memory accepts a conditionalExperienceIndex handle in text for a strategy question. Keep conditionalExperiences separate from recorded events: check its conditions and reviseIf; these are unvalidated cross-match research interpretations, not Rules facts or demonstrated improvements."] : []),
@@ -8516,7 +8573,7 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       `When an exact ${STARCRAFT_TMG_FORMATION_SOLVER_TOOL_NAME} receipt is present, compare its measured geometry, tacticalMetrics and relationshipComparison; the requested objective weights guide local packing only and are not a strategic ranking, then choose exactly one formationOptionId. relationshipComparison is the Host's hypothetical post-placement view and includes every visible enemy Unit as well as requested objectives. Any enemyStationaryThreatProfileCount above zero means that enemy has at least one spatially covering stationary weapon profile; use its current-round lifecycle fields before describing immediate exposure. Any enemyStationaryThreatUnknownProfileKeys or enemyCurrentRoundStationaryThreatUnknownProfileKeys means range/target eligibility is present but line of sight is unresolved; never describe that option as outside the fire band, no current threat, zero exposure or safe. Read incomingStationaryFireEstimate when present: compare expected casualties, every exact legal removed-model list, lost occupied positions/formation reach, lost ranged contributors, exact current Fighting/Supporting losses, marker-by-marker control changes, probability of Supply reduction/zero, Supply freed for later deployment, VP awarded, and every exact reaction choice/cost against objective or scoring gain. Read incomingMoveThenFireEstimate too: a reachable current-round row is a live threat even while legal path and post-move line of sight remain conditional; a reachable next-round row is future planning pressure, not an immediate legal action. Unknown path or line of sight is never safety or zero risk. A Ranged Attack itself never includes movement. Current Supply—not raw model count—controls marker strength. Explain the tradeoff between mission progress, combat opportunities and exposure using the stated conditions. Use movementDistances for the selected endpoint and its comparison reference. movementComparison describes the measured distance change; tradeoff explains why to move there over holding or the other endpoint. Tempo alone explains an activation, not its destination. A small move, a retreat, or an uncertain future benefit may be deliberate. Advance and control objectives guide the sample of leader endpoints; follower orientation alone does not prove progress. Preserve unknown probability as uncertainty and give one concise publicReason. Leave slotAssignments empty to accept the Host's complete canonical identity assignment and per-slot public reasons; only submit assignments when a specific model identity must occupy a specific compatible slot, in which case cover every slot and model exactly once. Do not mix slots across options or hand-write replacement coordinates; the Host binds and revalidates the chosen formation.`,
       "When a formation comparison includes Native deltas, the baseline is the current frozen pre-action position and the projection is that option. A positive base-edge distance delta means farther; a negative value means closer. These are geometry changes, not victory points or proof of strategic benefit. Missing Native baselines or deltas remain unknown, never invented as zero.",
       "For any formation action, paymentChoicesForDecision lists exact minimal-card legal payments separately from spatial options when payment applies. Choose one paymentCardInstanceIds set from that list in the Action selection; choose [] only when no payment is required. The Host validates the chosen set against the full Rules domain and reinstantiates the final position-plus-payment action.",
-      "When an exact legal_asset_placement_options receipt is present, compare every returned option's tacticalMetrics and relationshipComparison before choosing exactly one placementOptionId. incomingCurrentRoundStationaryProfileCount and incomingCurrentRoundMoveThenFireProfileCount are current-round exposure after phase/activation/pass gates. incomingStationaryProfileCount and incomingMoveThenFireProfileCount are broader geometric planning bands and may be next-round pressure. Unknown hypothetical line of sight remains uncertainty, never safety. Compare the low-fire, objective, route and preferred-anchor facets instead of assuming the preferred anchor is best. Return assetPlacementSelection with that ID and one concise publicReason naming accepted current and future exposure, objective/route effect and plan continuity. Never call an option permanently safe or unthreatened when its selected relationshipComparison reports future profiles. Do not hand-write a replacement coordinate; the Host binds and revalidates the selected option.",
+      "When an exact legal_asset_placement_options receipt is present, compare every returned option's tacticalMetrics and relationshipComparison before choosing exactly one placementOptionId. incomingCurrentRoundStationaryProfileCount and incomingCurrentRoundMoveThenFireProfileCount are current-round exposure after phase/activation/pass gates. incomingStationaryProfileCount and incomingMoveThenFireProfileCount are broader geometric planning bands and may be next-round pressure. Unknown hypothetical line of sight remains uncertainty, never safety. Compare the low-fire, objective, route and preferred-anchor facets instead of assuming the preferred anchor is best. When assetPayment is present, select the paymentCardInstanceIds yourself from the current Rules menu. The search establishes geometry only. Compare the cost of exhausting the selected cards against ending activation. Return assetPlacementSelection with that ID and one concise publicReason naming accepted current and future exposure, objective/route effect and plan continuity. Never call an option permanently safe or unthreatened when its selected relationshipComparison reports future profiles. Do not hand-write a replacement coordinate; the Host binds and revalidates the selected option.",
       "Treat selectedActionIdentity as Rules-owned. The central currentGoal, selectedReason, plan and purpose must name its abilityName when one exists and preserve every applicable effectContract fact, including sourceText, targetKind, resultKind/resultAssetKind, immediateEffect, ongoingEffect and delayedEffect. forbiddenSubstitution states what this action is not. You may compare or reject another ability, but never describe that other ability or another effect family as the action being selected, activated, used or placed.",
       "When selectedActionIdentity.effectContract.futurePlanRequirement.required is true, submit a futureActionPlans item bound to the selected candidate. Continue keeps the existing strategy and persists only these bound items; revise replaces the plan. Name the intended consumer Unit, earliest timing, action, route/target, purpose, benefit and risk evidence, prerequisites, cancellation conditions and fallback. A vague reservePolicy sentence is not an executable future plan. This is a structure requirement, not a Host preference for using the capability.",
       "Treat selectedActionResourceContract and resourceCostsByChoice as Rules-owned. State every nonzero effective resource cost accurately. Never call a positive BM, CP or PE cost zero, free, or unspent; Supply is a separate contract.",
@@ -9414,6 +9471,15 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
 
   async function stageChoice(match, input, authorityValue) {
     const candidate = choiceFrom(input, match, authorityValue);
+    const prior = match.decisions[candidate.choiceKey];
+    if (prior && unsignedAssetChoiceLostAnchor(prior)) {
+      // A completed model reply can still be unsigned. Keep its paid attempts and
+      // old menu intact, and resume the replacement comparison under a stable key.
+      candidate.supersedesAssetChoice = prior.choiceKey;
+      candidate.choiceKey = `choice-${hashStarcraftTmgContract({
+        supersedes: prior.choiceKey, reason: "asset_placement_anchor_handoff_v1",
+      })}`;
+    }
     if (match.decisions[candidate.choiceKey]) {
       return { match, choice: match.decisions[candidate.choiceKey] };
     }
@@ -11410,55 +11476,71 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
           });
           continue;
         }
-        if (selected?.kind === "parameterized"
-          && isAssetPlacementDomain(selected.action)
-          && !exactAssetPlacementReceipt(choice.queryReceipts, selected.id)) {
-          const searchRequest = choice.plannerResult
-            .assetPlacementSearchRequest || {};
-          const placementRequest = placementRequestForPlanner(choice.choiceKey,
-            selected.id, searchRequest, 'legal_asset_placement_options');
-          const placementQuery = await queryPlacementOnce(input, choice,
-            placementRequest);
-          const receipt = placementQuery.receipts.find((entry) =>
-            entry.queryKind === "legal_asset_placement_options") || null;
-          if (receipt?.status !== "exact"
-            || !Array.isArray(receipt?.result?.placementOptions)
-            || receipt.result.placementOptions.length < 1) {
-            const recovery = await returnPlacementSearchToPlanner(match, choice,
-              attempt, selected, placementRequest, placementQuery, receipt, input);
-            match = recovery.match;
-            choice = match.decisions[choice.choiceKey];
-            if (recovery.exhausted) {
-              return rejection("LIVE_DECISION_PROVIDER_OUTPUT_INVALID", "High", {
-                  choiceKey: choice.choiceKey,
-                  reason: recovery.reason || "PLACEMENT_SEARCH_REPEATED_WITHOUT_NEW_INTENT",
-                  automaticProviderRetryPerformed: false,
-                  projection: publicProjection(match),
-                });
-            }
+        if (selected?.kind === "parameterized" && isAssetPlacementDomain(selected.action)) {
+          const placementRequest = actionAssetPlacementRequest(choice.choiceKey, selected.id, choice.plannerResult);
+          const priorAsset = exactAssetPlacementReceipt(choice.queryReceipts, selected.id);
+          const expectedAnchor = placementRequest.arguments.preferredAnchor;
+          const recordedKey = choice.assetPlacementQueryKeys?.[priorAsset?.queryReceiptHash];
+          const requestKey = placementSearchKey(placementRequest);
+          const sameIntent = priorAsset && (recordedKey ? recordedKey === requestKey
+            : !expectedAnchor || (priorAsset.result.preferredAnchor?.xMilliInches === expectedAnchor.xMilliInches
+              && priorAsset.result.preferredAnchor?.yMilliInches === expectedAnchor.yMilliInches));
+          if (priorAsset && !sameIntent) {
+            match = await commitChoice(match, choice.choiceKey, draft => {
+              const current = draft.decisions[choice.choiceKey];
+              const stale = current.queryReceipts.filter(r => r.queryKind === "legal_asset_placement_options"
+                && r.result?.domainId === selected.id);
+              current.supersededAssetReceipts = [...(current.supersededAssetReceipts || []), ...stale];
+              current.queryReceipts = current.queryReceipts.filter(r => !stale.includes(r));
+            });
             continue;
           }
-          match = await commitChoice(match, choice.choiceKey, (draft) => {
-            const current = draft.decisions[choice.choiceKey];
-            const known = new Set(current.queryReceipts.map((entry) =>
-              entry.queryReceiptHash));
-            for (const entry of placementQuery.receipts) {
-              if (!known.has(entry.queryReceiptHash)) {
-                known.add(entry.queryReceiptHash);
-                current.queryReceipts.push(entry);
+          if (!priorAsset) {
+            const placementQuery = await queryPlacementOnce(input, choice,
+              placementRequest);
+            const receipt = placementQuery.receipts.find((entry) =>
+              entry.queryKind === "legal_asset_placement_options") || null;
+            if (receipt?.status !== "exact"
+              || !Array.isArray(receipt?.result?.placementOptions)
+              || receipt.result.placementOptions.length < 1) {
+              const recovery = await returnPlacementSearchToPlanner(match, choice,
+                attempt, selected, placementRequest, placementQuery, receipt, input);
+              match = recovery.match;
+              choice = match.decisions[choice.choiceKey];
+              if (recovery.exhausted) {
+                return rejection("LIVE_DECISION_PROVIDER_OUTPUT_INVALID", "High", {
+                    choiceKey: choice.choiceKey,
+                    reason: recovery.reason || "PLACEMENT_SEARCH_REPEATED_WITHOUT_NEW_INTENT",
+                    automaticProviderRetryPerformed: false,
+                    projection: publicProjection(match),
+                  });
               }
+              continue;
             }
-            if (attempt?.status === "completed"
-              && !current.processedAttemptKeys.includes(attempt.attemptKey)) {
-              current.processedAttemptKeys.push(attempt.attemptKey);
-            }
-            current.queryRounds += 1;
-            current.warnings.push(...placementQuery.warnings,
-              `HOST_REQUIRED_ASSET_PLACEMENT_OPTIONS_READY:${
-                receipt.result.placementOptions.length}`);
-            current.status = "generating";
-          });
-          continue;
+            match = await commitChoice(match, choice.choiceKey, (draft) => {
+              const current = draft.decisions[choice.choiceKey];
+              const known = new Set(current.queryReceipts.map((entry) =>
+                entry.queryReceiptHash));
+              for (const entry of placementQuery.receipts) {
+                if (!known.has(entry.queryReceiptHash)) {
+                  known.add(entry.queryReceiptHash);
+                  current.queryReceipts.push(entry);
+                }
+              }
+              if (attempt?.status === "completed"
+                && !current.processedAttemptKeys.includes(attempt.attemptKey)) {
+                current.processedAttemptKeys.push(attempt.attemptKey);
+              }
+              current.assetPlacementQueryKeys = {...current.assetPlacementQueryKeys,
+                [receipt.queryReceiptHash]: requestKey};
+              current.queryRounds += 1;
+              current.warnings.push(...placementQuery.warnings,
+                `HOST_REQUIRED_ASSET_PLACEMENT_OPTIONS_READY:${
+                  receipt.result.placementOptions.length}`);
+              current.status = "generating";
+            });
+            continue;
+          }
         }
       }
       const needsCall = !attempt || attempt.status !== "completed"
