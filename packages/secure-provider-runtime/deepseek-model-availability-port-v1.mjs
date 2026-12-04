@@ -5,7 +5,7 @@ import {
 export const STARCRAFT_TMG_DEEPSEEK_MODEL_AVAILABILITY_PORT_VERSION =
   "starcraft_tmg_deepseek_model_availability_port_v1";
 
-const OFFICIAL_BASE_URL = "https://api.deepseek.com";
+const OPENAI_PROVIDER = "openai-api-direct";
 const PROVIDER_ID = "deepseek-openai-compatible-direct";
 const MODEL = /^[A-Za-z0-9._:/-]{1,240}$/u;
 
@@ -21,9 +21,9 @@ function reason(error) {
     ? value : "MODEL_AVAILABILITY_FAILED";
 }
 
-function validateRequest(input) {
+function validateRequest(input, providerId) {
   const model = String(input?.model || "").trim();
-  if (input?.providerId !== PROVIDER_ID || !MODEL.test(model)
+  if (input?.providerId !== providerId || !MODEL.test(model)
     || input?.paidGenerationAllowed !== false) {
     throw Object.assign(new TypeError("model availability request is invalid"), {
       code: "MODEL_AVAILABILITY_REQUEST_INVALID",
@@ -48,7 +48,16 @@ function ids(payload) {
   return result.sort((left, right) => left.localeCompare(right));
 }
 
-export function createStarcraftTmgDeepSeekModelAvailabilityPortV1(options = {}) {
+export function createStarcraftTmgModelAvailabilityPortV1(options = {}) {
+  const providerId = options.providerId ?? PROVIDER_ID;
+  if (![PROVIDER_ID, OPENAI_PROVIDER].includes(providerId)) {
+    throw new TypeError("Unsupported model availability provider");
+  }
+  const openAI = providerId === OPENAI_PROVIDER;
+  if (openAI && typeof options.credentialIngress !== "function") {
+    throw new TypeError("OPENAI_CREDENTIAL_INGRESS_REQUIRED");
+  }
+  const endpoint = openAI ? "https://api.openai.com/v1/models" : "https://api.deepseek.com/models";
   const request = options.fetch || globalThis.fetch;
   const credentialIngress = options.credentialIngress
     || (() => readStarcraftTmgDeepSeekCredentialFromKeychainV1());
@@ -61,7 +70,7 @@ export function createStarcraftTmgDeepSeekModelAvailabilityPortV1(options = {}) 
   async function check(input = {}) {
     let credentialBytes = null;
     let requestStarted = false;
-    const model = validateRequest(input);
+    const model = validateRequest(input, providerId);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -73,7 +82,7 @@ export function createStarcraftTmgDeepSeekModelAvailabilityPortV1(options = {}) 
         });
       }
       requestStarted = true;
-      const response = await request(`${OFFICIAL_BASE_URL}/models`, {
+      const response = await request(endpoint, {
         method: "GET",
         redirect: "error",
         signal: controller.signal,
@@ -91,11 +100,11 @@ export function createStarcraftTmgDeepSeekModelAvailabilityPortV1(options = {}) 
         return freeze({
           ok: false,
           available: false,
-          reason: `DEEPSEEK_MODELS_HTTP_${response.status}`,
-          providerId: PROVIDER_ID,
+          reason: `${openAI ? "OPENAI" : "DEEPSEEK"}_MODELS_HTTP_${response.status}`,
+          providerId,
           requestedModel: model,
           httpStatus: response.status,
-          endpoint: `${OFFICIAL_BASE_URL}/models`,
+          endpoint,
           requestMethod: "GET",
           paidGenerationAllowed: false,
           providerRequests: 1,
@@ -118,11 +127,11 @@ export function createStarcraftTmgDeepSeekModelAvailabilityPortV1(options = {}) 
           ok: true,
           available: modelIds.includes(model),
           reason: modelIds.includes(model) ? null : "REQUESTED_MODEL_NOT_LISTED",
-          providerId: PROVIDER_ID,
+          providerId,
           requestedModel: model,
           observedModelIds: modelIds,
           httpStatus: response.status,
-          endpoint: `${OFFICIAL_BASE_URL}/models`,
+          endpoint,
           requestMethod: "GET",
           paidGenerationAllowed: false,
           providerRequests: 1,
@@ -143,9 +152,9 @@ export function createStarcraftTmgDeepSeekModelAvailabilityPortV1(options = {}) 
         available: false,
         reason: error?.name === "AbortError"
           ? "MODEL_AVAILABILITY_TIMEOUT" : reason(error),
-        providerId: PROVIDER_ID,
+        providerId,
         requestedModel: model,
-        endpoint: `${OFFICIAL_BASE_URL}/models`,
+        endpoint,
         requestMethod: "GET",
         paidGenerationAllowed: false,
         providerRequests: requestStarted ? 1 : 0,
@@ -164,9 +173,10 @@ export function createStarcraftTmgDeepSeekModelAvailabilityPortV1(options = {}) 
   return freeze({
     check,
     descriptor: freeze({
-      version: STARCRAFT_TMG_DEEPSEEK_MODEL_AVAILABILITY_PORT_VERSION,
-      providerId: PROVIDER_ID,
-      endpoint: `${OFFICIAL_BASE_URL}/models`,
+      version: openAI ? "starcraft_tmg_openai_model_availability_port_v1"
+        : STARCRAFT_TMG_DEEPSEEK_MODEL_AVAILABILITY_PORT_VERSION,
+      providerId,
+      endpoint,
       requestMethod: "GET",
       paidGenerationAllowed: false,
       credentialPersistence: "none",
@@ -174,3 +184,5 @@ export function createStarcraftTmgDeepSeekModelAvailabilityPortV1(options = {}) 
     }),
   });
 }
+
+export {createStarcraftTmgModelAvailabilityPortV1 as createStarcraftTmgDeepSeekModelAvailabilityPortV1};

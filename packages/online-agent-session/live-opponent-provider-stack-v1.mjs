@@ -14,7 +14,7 @@ import { hashStarcraftTmgContract } from
 import { createStarcraftTmgSecureProviderAttachmentControlV1,
   STARCRAFT_TMG_PROVIDER_DISCLOSURE_NOTICE_VERSION } from
   "../secure-provider-runtime/credential-attachment-control-v1.mjs";
-import { createStarcraftTmgDeepSeekModelAvailabilityPortV1 } from
+import { createStarcraftTmgModelAvailabilityPortV1 } from
   "../secure-provider-runtime/deepseek-model-availability-port-v1.mjs";
 import { createStarcraftTmgDurableProviderGatewayRuntimeV1 } from
   "../secure-provider-runtime/durable-provider-gateway-runtime-v1.mjs";
@@ -155,6 +155,16 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
 
   const profiles = options.providerProfiles
     || STARCRAFT_TMG_TICKET_23_LIVE_PROVIDER_PROFILES_V1;
+  const providerId = profiles[0]?.provider;
+  const openAI = providerId === "openai-api-direct";
+  if ((!openAI && providerId !== "deepseek-openai-compatible-direct")
+    || !profiles.every(profile => profile.provider === providerId)) {
+    throw new TypeError("One supported provider per seat is required");
+  }
+  if (openAI && (!profiles.every(profile => profile.baseUrl === "https://api.openai.com/v1")
+      || typeof options.credentialIngress !== "function")) {
+    throw new TypeError("OpenAI requires its official endpoint and an explicit credential ingress");
+  }
   const providerInteractionMode = options.providerInteractionMode
     || "native_tools";
   if (!["native_tools", "json_channels_v1"].includes(
@@ -163,6 +173,8 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
   }
   const requestOutputLimit = options.requestOutputLimit
     ?? STARCRAFT_TMG_LIVE_REQUEST_OUTPUT_LIMIT;
+  const registryOutputLimit = Math.max(requestOutputLimit,
+    options.maxRecoveryOutputUnits ?? requestOutputLimit);
   const transportTimeoutMs = Number(options.transportTimeoutMs ?? 300_000);
   // The supervisor must allow the worker's own timeout receipt to return.
   // Explicit caller deadlines remain authoritative; the default gets grace.
@@ -221,14 +233,14 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
   const registry = createStarcraftTmgProviderProfileRegistryV1({
     entries: profiles.map((providerProfile) => ({
       providerProfile,
-      // Strict tools use the beta route; JSON channels use the standard route.
+      // Only DeepSeek native tools require the beta route.
       // The exact egress path remains server-owned and is recorded per attempt.
-      completionPath: providerInteractionMode === "native_tools"
+      completionPath: !openAI && providerInteractionMode === "native_tools"
         ? "/beta/chat/completions" : "/chat/completions",
       transportTimeoutMs,
-      requestOutputLimit,
+      requestOutputLimit: registryOutputLimit,
     })),
-    allowedProviders: ["deepseek-openai-compatible-direct"],
+    allowedProviders: [providerId],
   });
   const workerPort = createStarcraftTmgProviderEgressWorkerPortV1({
     providerProfileRegistry: registry,
@@ -278,7 +290,7 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
       maxTurns: Number(options.maxProviderCalls || 1_024),
       maxInputUnitsPerTurn: Number(options.maxInputUnitsPerTurn
         || STARCRAFT_TMG_PROVIDER_INPUT_RESERVATION_LIMIT_UNITS),
-      maxOutputUnitsPerTurn: Number(options.maxOutputUnitsPerTurn || requestOutputLimit),
+      maxOutputUnitsPerTurn: Number(options.maxOutputUnitsPerTurn || registryOutputLimit),
       // Match the server-owned egress deadline. A shorter supervisor timer
       // marks an in-flight request timed out before transport can settle it.
       timeoutMs: supervisorTimeoutMs,
@@ -296,7 +308,7 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
       return scopedSupervisor.sendTurn(input, context);
     },
     readState(input) { return scopedSupervisor.readState(input, context); },
-  }, {file:options.experimentQuotaStopFile,providerId:"deepseek"}));
+  }, {file: options.experimentQuotaStopFile, providerId: openAI ? "openai" : "deepseek"}));
   await durableGateway.initialize({
     recoveryIdempotencyKeyHash: hashStarcraftTmgContract({
       roomId,
@@ -307,7 +319,8 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
     }),
     recoveredAt: new Date(now()).toISOString(),
   });
-  const availabilityPort = createStarcraftTmgDeepSeekModelAvailabilityPortV1({
+  const availabilityPort = createStarcraftTmgModelAvailabilityPortV1({
+    providerId,
     credentialIngress: options.credentialIngress,
   });
   const decisionStore = createSqliteStarcraftTmgLiveDecisionStoreV1({
@@ -315,6 +328,21 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
   });
   const decisionPort = createStarcraftTmgLiveFlashDecisionPortV1({
     deploymentChoiceReviewVersion: options.deploymentChoiceReviewVersion,
+    decisionChangeReviewPolicyVersion: options.decisionChangeReviewPolicyVersion,
+    comparisonPolicy: options.comparisonPolicy,
+    readRetainedPromptArtifact: options.readRetainedPromptArtifact,
+    observeLocalDecisionFailure: options.observeLocalDecisionFailure,
+    assaultPriorityEvidenceCache: options.assaultPriorityEvidenceCache,
+    focusAssaultPriorityOnChanges: options.focusAssaultPriorityOnChanges,
+    enableChangedRangedPair: options.enableChangedRangedPair,
+    requireChangedRangedPair: options.requireChangedRangedPair,
+    prefetchChangedRangedPair: options.prefetchChangedRangedPair,
+    checkFirstActorPerspective: options.checkFirstActorPerspective,
+    bindFirstActorEvidence: options.bindFirstActorEvidence,
+    followUpMenuEvidenceMode: options.followUpMenuEvidenceMode,
+    maxQueriesPerRound: options.maxQueriesPerRound,
+    maxRecoveryOutputUnits: options.maxRecoveryOutputUnits,
+    ...(openAI ? {costAccountingMode: "provider_usage_only"} : {}),
     strategyHarnessPort: options.strategyHarnessPort || null,
     providerSupervisor: supervisor,
     providerAttemptObserver: {
