@@ -1,5 +1,20 @@
 const record = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
+export function planningSelectionInstructions(submitTool) {
+  if (submitTool?.function.parameters.properties.actionSelection) {
+    return {
+      compare: "Compare finite actions and measured deployments as choices available on this turn. Their reference types describe how to submit them.",
+      select: "Submit the choice your comparison favors in submit_planning.actionSelection. For a measured placement use kind=measured and its row evidenceRef. For a finite action use kind=finite and its candidate ID. For a new parameterization use kind=domain and its candidate ID. candidateComparisons records the evaluation of those choices. The Action stage consumes the submitted selection.",
+      formation: "For a selected measured placement, leave formationSearchRequested false to use its existing row. For a domain requiring a new formation, set formationSearchRequested true and provide a tacticalPurpose plus weighted formationObjectives with visible targetIds.",
+    };
+  }
+  return {
+    compare: "A ready finite Pass has no priority over a parameterized choice: request a placement to evaluate it.",
+    select: "The Planner selects exactly one current-action-index id in planning.recommendedCandidateId (recommendedCandidateId in submit_planning). candidateComparisons lists alternatives and is not the selection. The Action stage consumes that selection.",
+    formation: "For a formation action, set formationSearchRequested and provide a tacticalPurpose plus weighted formationObjectives with visible targetIds; the Host runs the spatial solver once.",
+  };
+}
+
 export function createPlanningSelectionIndex(actions, measuredRows = []) {
   const index = new Map();
   for (const { id, kind } of actions) {

@@ -6,8 +6,8 @@ import {gunzipSync} from 'node:zlib';
 import {inspectOpeningDeploymentComparisonV1,validateOpeningPassComparisonV1,projectStarcraftTmgSubmittedPlanningV1} from '../packages/online-agent-session/live-flash-decision-port-v1.mjs';
 import {prepareDualAuthoredMatch} from '../packages/product-composition/dual-authored-match-v1.mjs';
 
-import {DEPLOYMENT_COMPARISON_VERSION,projectDeploymentSurveyForPlanning} from '../packages/online-agent-session/deployment-comparison-v1.mjs';
-import {reserveWindowFacts, assessReserveComparison, reservePlanItem} from '../packages/online-agent-session/reserve-window-comparison-v1.mjs';
+import {DEPLOYMENT_COMPARISON_VERSION,projectDeploymentSurveyForPlanning,measuredDeploymentDistanceConflict} from '../packages/online-agent-session/deployment-comparison-v1.mjs';
+import {applyReserveFieldEdit, reserveWindowFacts, assessReserveComparison, reservePlanItem} from '../packages/online-agent-session/reserve-window-comparison-v1.mjs';
 import {validateLifecycleAssessment} from '../packages/online-agent-session/live-flash-decision-port-v1.mjs';
 import {createStarcraftTmgTurnPlanRuntimeV1} from '../packages/online-agent-session/turn-plan-runtime-v1.mjs';
 
@@ -52,9 +52,47 @@ assert.throws(()=>reserveCheck({...modelComparison,immediatePassBenefit:{basis:'
 const lastWindow={...reserveInput,roomProjection:{...reserveInput.roomProjection,state:{round:5,phase:'movement',officialMissionSupplyProfile:{gameLengthRounds:5}}}};
 assert.equal(reserveWindowFacts(lastWindow).nextOrdinaryRound,null);
 assert.throws(()=>reserveCheck(modelComparison,lastWindow));
-reserveCheck({...modelComparison,laterUse:null,immediatePassBenefit:{basis:'last_ordinary_window',payoff:'Accept permanently forgoing this unit to avoid exposure.'}},lastWindow);
+reserveCheck({...modelComparison,laterUse:null,immediatePassBenefit:{basis:'last_ordinary_window',sourceId:'objective',deploymentRisk:'Putting this reserve near the objective opens an enemy exchange before the game ends.',payoff:'Keep the reserve out of the potential exchange at the unscored objective.'}},lastWindow);
 reserveCheck({...modelComparison,laterUse:null},reserveInput,{action:deploy},{measuredDeploymentRef:'upper'});
 assert.throws(()=>reserveCheck(modelComparison,reserveInput,{action:deploy},{measuredDeploymentRef:'right'}));
+const firstWindow={...reserveInput,roomProjection:{...reserveInput.roomProjection,state:{...reserveInput.roomProjection.state,
+  firstPlayerSideKey:'player1',firstPassSideByPhase:{},players:{player2:{passedPhases:{}}}}},
+  spatialObservation:{units:[{unitId:'screen',sideRelation:'own'}]}};
+const timingUse={actor:'screen',targetId:'objective',order:'own_side_first',nextAssaultAction:'Move the screen to block the approach before the opponent can occupy it.',condition:'The approach stays open until assault.'};
+const immediate={basis:'current_first_pass_opportunity',payoff:'Keep the screen first in assault so it can block the route.',timingUse};
+const immediateCheck=(benefit,ctx=firstWindow)=>reserveCheck({...modelComparison,laterUse:null,immediatePassBenefit:benefit},ctx);
+immediateCheck(immediate);
+immediateCheck({...immediate,payoff:'Deploying has no tactical benefit here. The screen acting first closes the route.'});
+for(const payoff of ['Taking this first pass provides no tactical or timing benefit over deploying the Roach now.','现在先过没有任何战术收益。'])
+  assert.throws(()=>immediateCheck({...immediate,payoff}),{code:'PLANNER_RESERVE_WINDOW_COMPARISON_INVALID'});
+assert.throws(()=>immediateCheck({...immediate,timingUse:{...timingUse,nextAssaultAction:'Re-evaluate whether a reserve deployment or future movement should be used.'}}));
+assert.throws(()=>immediateCheck({basis:immediate.basis,payoff:'Preserve tempo if that matters.'}));
+assert.throws(()=>immediateCheck({...immediate,timingUse:{...timingUse,actor:'unused-reserve'}}));
+assert.throws(()=>immediateCheck(immediate,{...firstWindow,roomProjection:{...firstWindow.roomProjection,state:{...firstWindow.roomProjection.state,firstPassSideByPhase:{movement:'player2'}}}}));
+const incoming={...reserveInput,deploymentComparison:{...reserveInput.deploymentComparison,rows:reserveInput.deploymentComparison.rows.map((r,i)=>i===0?{...r,weapons:{exposedStationary:[['enemy',['gun']]]}}:r)}};
+const shelter={basis:'current_incoming_weapon_band',sourceId:'enemy',deploymentRisk:'This entry lies in the stationary gun band.',payoff:'Deny the measured shot at the reserve.'};
+immediateCheck(shelter,incoming);
+assert.throws(()=>immediateCheck({...shelter,sourceId:'unmeasured'},incoming));
+assert.throws(()=>reserveCheck({...modelComparison,choiceReason:'Passing preserves the entire movement-phase action set for potential later sequencing.'}));
+reserveCheck({...modelComparison,choiceReason:'Passing does not preserve the movement-phase action set. Use the reserve at the next window on the stated trigger.'});
+const markerRow={target:'mission-marker-4',unitGap:8082};
+const markerSurvey={baseline:{'mission-marker-4':{gap:4651}}};
+assert.match(measuredDeploymentDistanceConflict(markerSurvey,markerRow,'Deploy the Adept with an exact anchor at mission-marker-4.'),/8.082/);
+assert.equal(measuredDeploymentDistanceConflict(markerSurvey,markerRow,'The Adept cannot reach mission-marker-4 and lands 8.082 inches away.'),null);
+assert.equal(measuredDeploymentDistanceConflict(markerSurvey,markerRow,'There is already a friendly anchor at mission-marker-4.'),null);
+assert.equal(measuredDeploymentDistanceConflict(markerSurvey,markerRow,'The anchor at mission-marker-3 is an alternative.'),null);
+const emptyMarker={baseline:{'mission-marker-1':{empty:true}}}, roachRow={target:'mission-marker-1',unitGap:8313};
+assert.match(measuredDeploymentDistanceConflict(emptyMarker,roachRow,'This improves the lane to mission-marker-1 by 8313 milli-inches.'),/no numeric baseline/);
+assert.equal(measuredDeploymentDistanceConflict(emptyMarker,roachRow,'This establishes first presence, 8.313 inches away.'),null);
+const retainedRaw={actionSelection:{kind:'domain',ref:'unit-a'},reserveComparison:modelComparison,plan:{currentGoal:'Screen this entry.'}};
+const local={key:'receipt-a',raw:retainedRaw,field:'actionSelection',measuredRef:'upper'};
+const edit={reserveEditKey:local.key,field:local.field,value:{kind:'measured',ref:'upper'},reason:'The reserve still screens this entry.'};
+assert.deepEqual(applyReserveFieldEdit(edit,local),{...retainedRaw,actionSelection:edit.value});
+assert.deepEqual(retainedRaw.actionSelection,{kind:'domain',ref:'unit-a'});
+assert.throws(()=>applyReserveFieldEdit({...edit,value:{kind:'measured',ref:'right'}},local));
+assert.throws(()=>applyReserveFieldEdit({...edit,reserveEditKey:'old'},local));
+const combined={...local,field:'reserveFields',fields:['deployNow','otherPlacements']};
+assert.throws(()=>applyReserveFieldEdit({...edit,field:'reserveFields',value:{deployNow:'Move closer',otherPlacements:[],choiceReason:'replace strategy'}},combined));
 const lifecycle={currentPhase:'movement',acknowledgesForfeitedCurrentActions:true,forfeitedCurrentActionTypes:['deploy'],plannedFollowUpActions:[]};
 validateLifecycleAssessment(lifecycle,reserveInput,'pass');
 for(const actionType of ['pass','deploy']) assert.throws(()=>validateLifecycleAssessment({...lifecycle,plannedFollowUpActions:[{phase:'movement',actionType,evidence:'Later in this movement phase'}]},reserveInput,'pass'),{code:'DECISION_MOVEMENT_WINDOW_CLOSED'});
@@ -86,6 +124,10 @@ assert.deepEqual(coverage.rows.slice(0,2).map(r=>r.teamGapReduction),[3000,0]);
 assert.deepEqual(coverage.sampledCoverage,{exactPlacements:2,placementsWithOpponentMeasurements:2,outgoingAfterMoveBandRefs:['upper'],scope:coverage.sampledCoverage.scope});
 assert.equal(projectDeploymentSurveyForPlanning({...survey,baseline:{}}).rows[0].teamGapAfter,null);
 assert.equal(projectDeploymentSurveyForPlanning({...survey,baseline:{objective:{empty:true}}}).rows[0].teamGapAfter,6000);
+const emptyFirst=projectDeploymentSurveyForPlanning({...survey,baseline:{objective:{empty:true}},rows:[{...survey.rows[0],improvedArmyGaps:{objective:6000}}]}).rows[0];
+assert.deepEqual([emptyFirst.teamGapBefore,emptyFirst.teamGapAfter,emptyFirst.teamGapReduction],[null,6000,null]);
+assert.deepEqual(emptyFirst.nearestTeamGapAfterByObjective,{objective:6000});
+assert.equal(Object.hasOwn(emptyFirst,'improvedArmyGaps'),false);
 assert.equal(Object.hasOwn(survey.rows[0],'teamGapAfter'),false);
 
 const witness={queryKind:'space.solve_formation',status:'exact',queryReceiptHash:'123456789abc'.repeat(5)+'0000',

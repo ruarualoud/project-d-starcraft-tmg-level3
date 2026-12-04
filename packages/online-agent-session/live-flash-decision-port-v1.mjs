@@ -3,9 +3,9 @@ import {firstActorOptionEvidence, firstActorOptionEvidenceIssue, firstActorFactW
 import {candidateEvidenceFacts, candidateFactCitationIssue} from './candidate-evidence-facts-v1.mjs';
 import {changedAssaultMatchupsV1, readAssaultPriorityEvidenceV1} from './assault-priority-evidence-v1.mjs';
 import {DECISION_CHANGE_REVIEW_V1,projectDecisionChangeReviewV1,decisionReviewSnapshotFromRetainedPromptV1,decisionChangeReviewSubmissionSchemaV1,validateDecisionChangeReviewV1,DECISION_CHANGE_REVIEW_INSTRUCTION_V1,selectLastStrategicReviewChoiceV1} from './decision-change-review-v1.mjs';
-import {createPlanningSelectionIndex, planningSelectionSchema, resolvePlanningSelection} from './planning-action-selection-v1.mjs';
-import {DEPLOYMENT_COMPARISON_VERSION,collectDeploymentSurvey,boundDeploymentSurvey,deploymentPassEvidence,citesDeploymentEvidence,projectDeploymentSurveyForPlanning,measuredDeploymentSelection,deploymentPurposeReview,deploymentSurveyInstruction} from './deployment-comparison-v1.mjs';
-import {reserveWindowFacts, reserveComparisonSchema, assessReserveComparison, reservePlanItem} from './reserve-window-comparison-v1.mjs';
+import {createPlanningSelectionIndex, planningSelectionInstructions, planningSelectionSchema, resolvePlanningSelection} from './planning-action-selection-v1.mjs';
+import {DEPLOYMENT_COMPARISON_VERSION,collectDeploymentSurvey,boundDeploymentSurvey,sharedReserveEvaluations,missingDeploymentComparisons,citesDeploymentEvidence,projectDeploymentSurveyForPlanning,measuredDeploymentSelection,deploymentPurposeReview,deploymentSurveyInstruction} from './deployment-comparison-v1.mjs';
+import {reserveWindowFacts, reserveComparisonSchema, assessReserveComparison, reservePlanItem, RESERVE_FIELD_TOOL, applyReserveFieldEdit, reserveFieldTool} from './reserve-window-comparison-v1.mjs';
 import {MOVEMENT_OPPORTUNITY_VERSION,proposeMovementOpportunity,movementOpportunityOutcome,decisionBoardMarkers} from './movement-opportunity-v1.mjs';
 import {projectRelationshipTerrain} from './relationship-observation-terrain-v1.mjs';
 import {reuseStarcraftTmgFormationIntentV1} from './existing-formation-intent-v1.mjs';
@@ -120,7 +120,7 @@ const PROVIDER_INTERACTION_MODES = new Set([
 const ACTION_SHAPE_NORMALIZATION_VERSION =
   "starcraft_tmg_live_action_shape_normalization_v84_small_move_basis";
 const PLANNER_SHAPE_NORMALIZATION_VERSION =
-  "starcraft_tmg_live_planner_shape_normalization_v56_executable_movement_comparison";
+  "starcraft_tmg_live_planner_shape_normalization_v58_shared_reserve_comparison";
 export const STARCRAFT_TMG_MAX_SEMANTIC_CORRECTION_ROUNDS_PER_CHOICE = 3;
 const NATIVE_QUERY_KINDS = STARCRAFT_TMG_SPATIAL_QUERY_KINDS_V1;
 const HOST_DEFERRED_QUERY_KINDS = new Set([
@@ -718,7 +718,65 @@ function firstActorPhaseRepairInput(input, choice) {
   return {...source,raw:calls[0].arguments};
 }
 
+function reserveRepairBinding(input, receipts) {
+  const survey = boundDeploymentSurvey(input);
+  if (!survey || survey.authority.seatKey !== input.scope?.seatKey) return null;
+  return hashStarcraftTmgContract({authority:survey.authority,rows:survey.rows,actionSpace:input.spatialActionSpace.actionSpaceHash,
+    receipts:receipts.map(r=>r.queryReceiptHash)});
+}
+
+function localEditFromFullSubmission(raw,repair) {
+  if (!repair || !raw?.actionSelection || typeof raw.reconsiderationReason!=='string' || !raw.reconsiderationReason.trim()) return null;
+  const retained = repair.field==='actionSelection'
+    ? {kind:'measured',ref:repair.measuredRef} : repair.raw.actionSelection;
+  const sameSelection=retained.kind===raw.actionSelection.kind && retained.ref===raw.actionSelection.ref;
+  if (sameSelection && raw.assessment?.verdict!=='revise') {
+    const values=Object.fromEntries(repair.fields.map(field=>[field,
+      field==='actionSelection' ? raw.actionSelection : field==='reserveComparison' ? raw.reserveComparison
+      : field==='passJustification' ? {immediatePassBenefit:raw.reserveComparison?.immediatePassBenefit,laterUse:raw.reserveComparison?.laterUse}
+      : raw.reserveComparison?.[field]]));
+    const edit={reserveEditKey:repair.key,field:repair.field,reason:raw.reconsiderationReason,
+      value:repair.field==='reserveFields' ? values : values[repair.field]};
+    return edit;
+  }
+  return null;
+}
+
+export function reserveFieldRepairSource(input, choice, attempt, error) {
+  const calls = attempt.safeOutput?.providerTurn?.toolCalls;
+  if (attempt.status !== 'completed' || attempt.stage !== 'planning' || calls?.length !== 1 ||
+    ![NATIVE_PLANNING_SUBMIT_TOOL_NAME,RESERVE_FIELD_TOOL].includes(calls[0].name)) return null;
+  const binding = reserveRepairBinding(input,choice.queryReceipts || []);
+  if (!binding) return null;
+  let raw = calls[0].arguments;
+  const edit = calls[0].name === RESERVE_FIELD_TOOL ? raw : localEditFromFullSubmission(raw,input.reserveFieldRepair);
+  if (edit) {
+    try { raw = applyReserveFieldEdit(edit,input.reserveFieldRepair); } catch { return null; }
+  }
+  if (!raw?.actionSelection || !raw.plan) return null;
+  let field = error.reserveRepairField, measuredRef = null;
+  if (error.code === 'PLANNER_FORMATION_INTENT_REQUIRED' && raw.actionSelection.kind === 'domain' && raw.formationSearchRequested === false) {
+    const placement = input.deploymentComparison.rows.find(row=>row.status==='exact' && row.evidenceRef===raw.reserveComparison?.nowRef && row.candidateId===raw.actionSelection.ref);
+    if (!placement) return null;
+    field='actionSelection';
+    measuredRef=placement.evidenceRef;
+  }
+  if (!field) return null;
+  const fields=error.reserveRepairFields || [field];
+  const key = hashStarcraftTmgContract({attempt:attempt.attemptKey,binding,field,fields,measuredRef,raw});
+  return {key,attemptKey:attempt.attemptKey,outputHash:hashStarcraftTmgContract(attempt.safeOutput),
+    binding,field,fields,measuredRef,raw:clone(raw),detail:error.message};
+}
+
 function decisionInputForChoice(input, choice) {
+  if (choice?.deploymentComparison) input={...input,deploymentComparison:choice.deploymentComparison};
+  const source = choice?.reserveFieldRepair;
+  if (source && source.binding === reserveRepairBinding(input,choice.queryReceipts || [])) {
+    const attempt=choice.attempts?.[source.attemptKey];
+    if (attempt?.status==='completed' && source.outputHash===hashStarcraftTmgContract(attempt.safeOutput) &&
+      source.key===hashStarcraftTmgContract({attempt:source.attemptKey,binding:source.binding,field:source.field,fields:source.fields,measuredRef:source.measuredRef,raw:source.raw}))
+      input={...input,reserveFieldRepair:source};
+  }
   if (choice?.bindFirstActorEvidence) {
     input = {...input,firstActorOptionRows:firstActorOptionEvidence(input,choice),
       firstActorPhaseRepair:firstActorPhaseRepairInput(input,choice), firstActorFollowUpScope:choice.firstActorFollowUpScope};
@@ -741,7 +799,6 @@ function decisionInputForChoice(input, choice) {
       input={...input, followUpRepair:{...source,raw:calls[0].arguments}};
     }
   }
-  if (choice?.deploymentComparison) input={...input,deploymentComparison:choice.deploymentComparison};
   if (choice?.movementOpportunity) input={...input,movementOpportunity:choice.movementOpportunity};
   const certainFailedCharges = inspectStarcraftTmgCertainFailedChargeCandidatesV1({
     spatialActionSpace: input.spatialActionSpace,
@@ -2693,7 +2750,7 @@ export function inspectOpeningDeploymentComparisonV1(input, queryReceipts = []) 
   const openingRound = Number(input.roomProjection.state.round) === 1;
   const instruction = openingRound ? situation + openingComparisonInstruction
     : 'Compare a phase Pass to a current deployment or unit move of your choice. Select a domain from the current index, request formation search with your tactical purpose and objectives, and examine the returned endpoint or bounded miss. If waiting is preferable, cite its evidenceRef in the same candidate comparison and describe the opportunity given up. The prior activation and ability timing alone do not evaluate a current movement endpoint.';
-  return { instruction:survey && evidence.length ? 'Compare the measured reserve-entry-coverage rows with the Plan and waiting. Its evidenceRefs bind to the corresponding candidate evaluations.' : evidence.length
+  return { instruction:survey && evidence.length ? 'Compare the measured reserve-entry-coverage rows with the Plan and waiting. Use reserveComparison for both branches. Each evaluated row binds directly to its unit and entry.' : evidence.length
     ? 'Use the listed current evidence to compare alternatives. To Pass, cite its evidenceRef in that candidate evaluation and explain what waiting gains and what is lost if this Pass closes the movement phase. You can keep reserves or choose any current action.' : instruction,
     evidence,openingRound,reserves:domains.filter(d=>d.actionType==='deploy').map(d=>({candidateId:d.domainId,pieceId:d.pieceId,
       availableSupply:d.constraints?.supply?.available??null,requestedSupply:d.constraints?.supply?.requestedSupply??null,
@@ -2718,17 +2775,24 @@ export function validateMovementPassFacts(input,selected,statements,receipts) {
 }
 
 export function validateOpeningPassComparisonV1(input, selected, comparisons, receipts) {
-  if (selected?.action?.actionType !== 'pass') return;
+  const type = selected?.action?.actionType;
+  const survey = boundDeploymentSurvey(input);
+  if (survey?.rows.some(r=>r.status==='exact') && ['pass','deploy'].includes(type)) {
+    const missing=missingDeploymentComparisons(survey,comparisons);
+    if (missing.length) {
+      const error = correctionError('PLANNER_RESERVE_COST_AND_ENTRY_COMPARISON_UNBOUND',
+        'The shared comparison still needs '+missing.join(' and ')+'. Keep existing valid rows and add your evaluation of the missing alternative. The same evidence is required for either choice.');
+      error.reserveRepairField = 'otherPlacements';
+      throw error;
+    }
+    return;
+  }
+  if (type !== 'pass') return;
   const opening = inspectOpeningDeploymentComparisonV1(input, receipts);
   if (!opening) return;
   if (!opening.evidence.length) {
     throw correctionError(opening.openingRound ? 'PLANNER_OPENING_DEPLOYMENT_UNEXAMINED'
       : 'PLANNER_MOVEMENT_PASS_OPTION_UNEXAMINED', opening.instruction);
-  }
-  const survey=boundDeploymentSurvey(input);
-  if (survey && !deploymentPassEvidence(survey,comparisons)) {
-    throw correctionError('PLANNER_RESERVE_COST_AND_ENTRY_COMPARISON_UNBOUND',
-      'The submitted comparisons do not cover the available Supply costs and entry segments. Choose again on game value: a current measured deployment can use its row directly, or choose another legal action. If waiting still wins your comparison, cite the measured low/high cost and two available entries on their units. The correction itself supplies no tempo, board presence or scoring benefit.');
   }
   if (!opening.evidence.some(entry => comparisons.some(c => c.candidateId === entry.candidateId
     && citesDeploymentEvidence(c,entry.evidenceRef)))) {
@@ -2993,14 +3057,21 @@ function normalizePlannerOutput(raw, input, queryReceipts = []) {
       throw correctionError("PLANNER_INFORMATION_NEED_INVALID", String(index));
     }
   }
-  if (!Array.isArray(raw.candidateComparisons)
-    || actions.length > 1 && raw.candidateComparisons.length < 1) {
+  const pass = actions.find(entry=>entry.action?.actionType==='pass');
+  const selected = actions.find(entry=>entry.id===recommendedCandidateId);
+  const survey = boundDeploymentSurvey(input);
+  let candidateComparisons = raw.candidateComparisons;
+  if (survey && ['pass','deploy'].includes(selected?.action?.actionType) && Array.isArray(candidateComparisons)) {
+    candidateComparisons = sharedReserveEvaluations(survey,pass?.id,raw.reserveComparison,candidateComparisons);
+  }
+  if (!Array.isArray(candidateComparisons)
+    || actions.length > 1 && candidateComparisons.length < 1) {
     throw correctionError("PLANNER_CANDIDATE_COMPARISONS_REQUIRED");
   }
   const compared = new Set();
   const validComparisons = [];
   let ignoredStaleComparisonCount = 0;
-  for (const [index, comparison] of raw.candidateComparisons.entries()) {
+  for (const [index, comparison] of candidateComparisons.entries()) {
     const candidateId = String(comparison?.candidateId || "");
     const current = actions.some((entry) => entry.id === candidateId);
     if (!current) {
@@ -3030,10 +3101,26 @@ function normalizePlannerOutput(raw, input, queryReceipts = []) {
     throw correctionError("PLANNER_SELECTED_CANDIDATE_NOT_COMPARED",
       recommendedCandidateId);
   }
-  const pass = actions.find((entry) => entry.action?.actionType === "pass");
-  const selected = actions.find((entry) => entry.id === recommendedCandidateId);
-  validateOpeningPassComparisonV1(input, selected, validComparisons, queryReceipts);
-  const reserveComparison = assessReserveComparison(input, selected, raw, validComparisons, correctionError);
+  let reserveComparison, reserveIssue;
+  try {
+    reserveComparison = assessReserveComparison(input,selected,raw,validComparisons,correctionError);
+  } catch (error) {
+    if (!error.reserveRepairField) throw error;
+    reserveIssue=error;
+  }
+  try {
+    validateOpeningPassComparisonV1(input,selected,validComparisons,queryReceipts);
+  } catch (error) {
+    if (!reserveIssue || !error.reserveRepairField) throw error;
+    if (reserveIssue.reserveRepairField !== 'reserveComparison' && reserveIssue.reserveRepairField !== error.reserveRepairField) {
+      const issues=[reserveIssue,error].map(e=>({code:e.code,field:e.reserveRepairField,detail:e.message}));
+      const combined=correctionError('PLANNER_RESERVE_FIELDS_INVALID',issues.map(i=>i.detail).join(' '),issues);
+      combined.reserveRepairField='reserveFields';
+      combined.reserveRepairFields=[...new Set([...(reserveIssue.reserveRepairFields || [reserveIssue.reserveRepairField]),error.reserveRepairField])];
+      throw combined;
+    }
+  }
+  if (reserveIssue) throw reserveIssue;
   let futureAmendment = raw.futureActionPlanAmendment;
   if (reserveComparison && selected.action.actionType === 'pass') {
     const item = reservePlanItem(reserveComparison, recommendedCandidateId);
@@ -5690,12 +5777,12 @@ function responseParts(output) {
     ? output.providerTurn.toolCalls : [];
   const terminalCalls = nativeCalls.filter((call) => new Set([
     NATIVE_PLANNING_SUBMIT_TOOL_NAME,
-    PHASE_GOAL_PATCH_TOOL, FOLLOW_UP_PATCH_TOOL,
+    PHASE_GOAL_PATCH_TOOL, FOLLOW_UP_PATCH_TOOL, RESERVE_FIELD_TOOL,
     NATIVE_DECISION_SUBMIT_TOOL_NAME,
   ]).has(String(call?.name || "")));
   const terminal = terminalCalls.length === 1 && nativeCalls.length === 1
     ? {
-      name: [PHASE_GOAL_PATCH_TOOL,FOLLOW_UP_PATCH_TOOL].includes(terminalCalls[0].name) ? NATIVE_PLANNING_SUBMIT_TOOL_NAME : String(terminalCalls[0].name),
+      name: [PHASE_GOAL_PATCH_TOOL,FOLLOW_UP_PATCH_TOOL,RESERVE_FIELD_TOOL].includes(terminalCalls[0].name) ? NATIVE_PLANNING_SUBMIT_TOOL_NAME : String(terminalCalls[0].name),
       arguments: clone(terminalCalls[0].arguments || {}),
       issue: terminalCalls[0].argumentIssue
         ? String(terminalCalls[0].argumentIssue) : null,
@@ -5720,7 +5807,7 @@ function responseParts(output) {
         || (object(output?.assessment) && (object(output?.plan)
           || output?.planUpdateMode === "field_delta_v1")) ? output : null;
   const planningEnvelope = object(channels.planning) ? channels : output;
-  const planning = nativeCalls.length===1 && nativeCalls[0].name===FOLLOW_UP_PATCH_TOOL && terminal?.name===NATIVE_PLANNING_SUBMIT_TOOL_NAME
+  const planning = nativeCalls.length===1 && [FOLLOW_UP_PATCH_TOOL,RESERVE_FIELD_TOOL].includes(nativeCalls[0].name) && terminal?.name===NATIVE_PLANNING_SUBMIT_TOOL_NAME
     ? terminal.arguments : planningPayload ? projectStarcraftTmgPlanningEnvelopeV1(planningPayload, planningEnvelope) : null;
   const decisionPayload = terminal?.name === NATIVE_DECISION_SUBMIT_TOOL_NAME
     && object(terminal.arguments) ? terminal.arguments
@@ -6029,6 +6116,22 @@ function bindPlannerCandidateReference(raw, input) {
 export function projectStarcraftTmgSubmittedPlanningV1(raw, input,
   { terminal = false } = {}) {
 
+  const repair=input.reserveFieldRepair;
+  if (raw && Object.hasOwn(raw,'reserveEditKey')) {
+    const edited=applyReserveFieldEdit(raw,repair);
+    const mapped=mapPlanningSubmission(edited,input);
+    mapped.plannerGoalContract.reserveRepair={mode:'keep',field:repair.field,sourceKey:repair.key,reason:raw.reason};
+    return mapped;
+  }
+  if (repair && raw?.actionSelection) {
+    if (typeof raw.reconsiderationReason!=='string' || !raw.reconsiderationReason.trim())
+      throw correctionError('PLANNER_RESERVE_RECONSIDERATION_REASON_REQUIRED','For a new full proposal explain your board or plan reason; the local edit remains available.');
+    const edit = localEditFromFullSubmission(raw,repair);
+    if (edit) return projectStarcraftTmgSubmittedPlanningV1(edit,input,{terminal:true});
+    const mapped=mapPlanningSubmission(raw,input);
+    mapped.plannerGoalContract.reserveRepair={mode:'reconsider',sourceKey:repair.key,reason:raw.reconsiderationReason};
+    return mapped;
+  }
   if (raw && Object.hasOwn(raw,'followUpSourceAttemptKey')) {
     const source=input.followUpRepair;
     const next=raw.plannedFollowUpActions;
@@ -6763,6 +6866,7 @@ function planningSubmissionTool(input) {
       strict: true,
       parameters: strictObject({
         ...selectionFields,
+        ...(input.reserveFieldRepair ? {reconsiderationReason:strictString(1,1200,{description:'What board evidence or plan tradeoff warrants reconsidering the retained choice? A form error alone does not change the board.'})} : {}),
         ...(reserveWindow ? {reserveComparison:reserveComparisonSchema(reserveWindow)} : {}),
         currentGoalSource: strictString(1, 32, {
           enum: ["plan.currentGoal"],
@@ -6791,14 +6895,14 @@ function planningSubmissionTool(input) {
         },
         candidateComparisons: {
           type: "array",
-          description: "When more than one candidate exists, include the selected candidate ID with an evidence-based evaluation. For a measured placement use the unit candidateId from its receipt. This array includes the selected action as well as any alternatives you compare; alternatives alone are incomplete.",
+          description: reserveWindow ? 'For deploy or Pass use reserveComparison for the shared alternatives. This array can be empty. Use it for additional candidate-specific evaluations or other actions.' : "When more than one candidate exists, include the selected candidate ID with an evidence-based evaluation. For a measured placement use the unit candidateId from its receipt. This array includes the selected action as well as any alternatives you compare; alternatives alone are incomplete.",
           items: strictObject({
             candidateId: strictString(1, 200, { enum: ids }),
             ...(input.candidateEvidenceFacts?.length ? {citedFactIds:{type:'array',items:{type:'string',enum:input.candidateEvidenceFacts.map(f=>f.factId)},
               description:input.candidateFactCitationScope === 'menu'
                 ? 'Cite any current fact used in this comparison, including evidence about the alternative. Use [] if none.'
                 : 'Facts used for this candidate. Use [] if none.'}} : {}),
-            ...(reserveRefs.length ? {reserveEntryRefs:{type:'array',items:{type:'string',enum:reserveRefs},
+            ...(!reserveWindow && reserveRefs.length ? {reserveEntryRefs:{type:'array',items:{type:'string',enum:reserveRefs},
               description:'Pick the compared reserve-entry-coverage rows belonging to this candidate. Use [] for unrelated actions.'}} : {}),
             ...(input.firstActorPerspectives ? {opensFor:strictString(1, 16, {enum:['self','opponent'],
               description:'Who takes the first activation under this candidate, from the deciding seat.'})} : {}),
@@ -6808,7 +6912,7 @@ function planningSubmissionTool(input) {
             } : {}),
             evaluation: strictString(1, 2_000),
           }),
-          minItems: input.firstActorPerspectives ? 2 : comparisonMinimum,
+          minItems: input.firstActorPerspectives ? 2 : reserveWindow ? 0 : comparisonMinimum,
           maxItems: Math.max(1, Math.min(64, ids.length)),
         },
         formationSearchRequested: { type: "boolean" },
@@ -7124,7 +7228,7 @@ function nativeAgentLoop(choice, input, queryReceipts, stage,
     tools: (stage === 'planning' && !forceTerminal && choice.requireChangedRangedPair && !choice.changedRangedPrefetch &&
         choice.stageQueryRounds === 0 && !queryReceipts.some(r => r.queryKind === changedPairKind)
       ? [createStarcraftTmgNativeSpatialQueryToolV1({name:NATIVE_QUERY_TOOL_NAME,queryKinds:[changedPairKind]})]
-      : [...(forceTerminal ? [] : boundedInteractiveTools), ...phaseGoalTool, ...followUpTool, terminalTool]).map(deepSeekStrictTool),
+      : [...(forceTerminal ? [] : boundedInteractiveTools), ...phaseGoalTool, ...followUpTool, ...(stage==='planning' ? reserveFieldTool(input.reserveFieldRepair,terminalTool.function.parameters.properties.reserveComparison) : []), terminalTool]).map(deepSeekStrictTool),
     continuationMessages: compactProviderContinuationMessages(choice, stage, input.spatialObservation),
   };
 }
@@ -8149,9 +8253,12 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
   const experienceQueryAvailable = Boolean(match.strategySkillSnapshot?.experienceSnapshot);
   const nativeLoop = nativeAgentLoop(choice, input, queryReceipts, stage,
     memoryQueryAvailable && planning, forceTerminal, experienceQueryAvailable);
-  const repairTools = nativeTools && planning && choice.planningRepairProtocolVersion === 2
+  const selectionGuidance = planningSelectionInstructions(nativeTools
+    ? nativeLoop.tools.find(tool => tool.function.name === NATIVE_PLANNING_SUBMIT_TOOL_NAME)
+    : null);
+  const repairTools = nativeTools && planning && (choice.planningRepairProtocolVersion === 2 || input.reserveFieldRepair)
     ? nativeLoop.tools.map(tool => tool.function.name).filter(name =>
-      name === FOLLOW_UP_PATCH_TOOL || name === PHASE_GOAL_PATCH_TOOL) : [];
+      name === FOLLOW_UP_PATCH_TOOL || name === PHASE_GOAL_PATCH_TOOL || name === RESERVE_FIELD_TOOL) : [];
   const repairSubmission = repairTools.length ? {
     mode: providerInteractionMode, preferredTools: repairTools,
     fullReplanTool: NATIVE_PLANNING_SUBMIT_TOOL_NAME,
@@ -8266,14 +8373,14 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       "All formationPreferredX/Y, assetPreferredX/Y and preferredAnchor coordinates are integer milli-inches: 1000 = 1 inch; 24000 = 24 inches, while 24 = 0.024 inch. Use current-spatial-observation.board for origin, axes and dimensions. Coordinates are never automatically rescaled.",
       "If an exact current Native formation receipt already matches this selected candidate and you retain its computational intent, formationSearchRequested=false reuses that original receipt and its recorded anchor, option limit and weighted objectives. To change those inputs, request a new search explicitly. A reused intent is Host-attributed to the source receipt, not a new model-authored plan.",
       ...(planning && memoryQueryAvailable && experienceQueryAvailable ? ["In addition to same-match history questions, retrieve_match_memory accepts a conditionalExperienceIndex handle in text for a strategy question. Keep conditionalExperiences separate from recorded events: check its conditions and reviseIf; these are unvalidated cross-match research interpretations, not Rules facts or demonstrated improvements."] : []),
-      ...(planning ? ["Declare currentGoalSource as plan.currentGoal and write the current intention only in plan.currentGoal, not assessment. With verdict continue, this intention advances while the established strategic plan remains unchanged; use revise for a strategic change. Derive a fresh intention from the current phase and action index. previousDecisionGoal was authored for an earlier decision. A ready finite Pass has no priority over a parameterized choice: request a placement to evaluate it. Distinguish delaying one unit by activating another from an ordinary Pass which forfeits all remaining activations for your side in this phase. plan-progress-facts separates the original arrival forecast from accepted actions and current Supply; it is factual evidence, never an enforced schedule or a strategy preference."] : []),
+      ...(planning ? [`Declare currentGoalSource as plan.currentGoal and write the current intention only in plan.currentGoal, not assessment. With verdict continue, this intention advances while the established strategic plan remains unchanged; use revise for a strategic change. Derive a fresh intention from the current phase and action index. previousDecisionGoal was authored for an earlier decision. ${selectionGuidance.compare} Distinguish delaying one unit by activating another from an ordinary Pass which forfeits all remaining activations for your side in this phase. plan-progress-facts separates the original arrival forecast from accepted actions and current Supply; it is factual evidence, never an enforced schedule or a strategy preference.`] : []),
       ...(planning && object(input.planState?.plan) ? ["Use planUpdateMode field_delta_v1. The Host retains the complete existing strategic plan; do not reproduce it or its audit hashes. Submit this decision's currentGoal and current reflection/comparisons. Null or omitted plan fields retain their exact prior values; [] explicitly clears an array on revise. Supply changed strategic fields with verdict revise. Supply opponentModel only when publishing a fresh complete belief snapshot; null keeps old beliefs dated. No strategic branch is forbidden or preferred by this transport protocol."] : []),
       planning
-        ? "The Planner selects exactly one current-action-index id in planning.recommendedCandidateId (recommendedCandidateId in submit_planning). candidateComparisons lists alternatives and is not the selection. The Action stage consumes that selection."
+        ? selectionGuidance.select
         : "Use exactly the Planner's recommended candidate. Submit only model-owned choices; the Host constructs the finite or parameterized proposal.",
       "For a Unit reposition, give a physical path only for the nominated Leading Model; the remaining models do not travel paths under the rules and must each receive an explicit final placement through the domain's placements field.",
       planning
-        ? `Do not request ${STARCRAFT_TMG_FORMATION_SOLVER_TOOL_NAME}, legal asset-placement options, final parameter instantiation, legal_full_path_movement or coherency_after_candidate_placement during Planning. Those require a selected candidate and complete Host-owned parameters. mission_marker_control with no candidate checks current native qualification/control, not future VP. Select the best current candidate from current relationships first. For a formation action, set formationSearchRequested and provide a tacticalPurpose plus weighted formationObjectives with visible targetIds; the Host runs the spatial solver once.`
+        ? `Do not request ${STARCRAFT_TMG_FORMATION_SOLVER_TOOL_NAME}, legal asset-placement options, final parameter instantiation, legal_full_path_movement or coherency_after_candidate_placement during Planning. Those require a selected candidate and complete Host-owned parameters. mission_marker_control with no candidate checks current native qualification/control, not future VP. Select the best current candidate from current relationships first. ${selectionGuidance.formation}`
         : "Use the exact Host-supplied formation or asset-placement options for the selected candidate; do not restart a broad placement search in the Action stage.",
       `When an exact ${STARCRAFT_TMG_FORMATION_SOLVER_TOOL_NAME} receipt is present, compare its measured geometry, tacticalMetrics and relationshipComparison; the requested objective weights guide local packing only and are not a strategic ranking, then choose exactly one formationOptionId. relationshipComparison is the Host's hypothetical post-placement view and includes every visible enemy Unit as well as requested objectives. Any enemyStationaryThreatProfileCount above zero means that enemy has at least one spatially covering stationary weapon profile; use its current-round lifecycle fields before describing immediate exposure. Any enemyStationaryThreatUnknownProfileKeys or enemyCurrentRoundStationaryThreatUnknownProfileKeys means range/target eligibility is present but line of sight is unresolved; never describe that option as outside the fire band, no current threat, zero exposure or safe. Read incomingStationaryFireEstimate when present: compare expected casualties, every exact legal removed-model list, lost occupied positions/formation reach, lost ranged contributors, exact current Fighting/Supporting losses, marker-by-marker control changes, probability of Supply reduction/zero, Supply freed for later deployment, VP awarded, and every exact reaction choice/cost against objective or scoring gain. Read incomingMoveThenFireEstimate too: a reachable current-round row is a live threat even while legal path and post-move line of sight remain conditional; a reachable next-round row is future planning pressure, not an immediate legal action. Unknown path or line of sight is never safety or zero risk. A Ranged Attack itself never includes movement. Current Supply—not raw model count—controls marker strength. Explain the tradeoff between mission progress, combat opportunities and exposure using the stated conditions. Use movementDistances for the selected endpoint and its comparison reference. movementComparison describes the measured distance change; tradeoff explains why to move there over holding or the other endpoint. Tempo alone explains an activation, not its destination. A small move, a retreat, or an uncertain future benefit may be deliberate. Advance and control objectives guide the sample of leader endpoints; follower orientation alone does not prove progress. Preserve unknown probability as uncertainty and give one concise publicReason. Leave slotAssignments empty to accept the Host's complete canonical identity assignment and per-slot public reasons; only submit assignments when a specific model identity must occupy a specific compatible slot, in which case cover every slot and model exactly once. Do not mix slots across options or hand-write replacement coordinates; the Host binds and revalidates the chosen formation.`,
       "When a formation comparison includes Native deltas, the baseline is the current frozen pre-action position and the projection is that option. A positive base-edge distance delta means farther; a negative value means closer. These are geometry changes, not victory points or proof of strategic benefit. Missing Native baselines or deltas remain unknown, never invented as zero.",
@@ -8414,6 +8521,12 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       ...(input.candidateEvidenceFacts?.length ? [makeNode('candidate-evidence-facts', 'scoped-rules-evidence', 'host', {
         coverage: 'Retained observations only. An unlisted outcome is unknown.', facts: input.candidateEvidenceFacts
       })] : []),
+      ...(input.reserveFieldRepair ? [makeNode('retained-reserve-field','retained-model-submission','host',{
+        fields:input.reserveFieldRepair.fields, originalSelection:input.reserveFieldRepair.raw.actionSelection,
+        goal:input.reserveFieldRepair.raw.plan.currentGoal, comparison:input.reserveFieldRepair.raw.reserveComparison,
+        issue:input.reserveFieldRepair.detail, samePlacementRef:input.reserveFieldRepair.measuredRef,
+        instruction:'Keep this choice with correct_reserve_field. If you choose to reconsider it, give your strategic reason in submit_planning.'
+      })] : []),
       ...(input.followUpRepair ? [makeNode('retained-follow-up-correction','retained-model-submission','host',{
         priorFollowUps:input.followUpRepair.raw.lifecycleAssessment.plannedFollowUpActions,
         candidateId:input.followUpRepair.candidateId,sourceAttemptKey:input.followUpRepair.attemptKey
@@ -8505,7 +8618,7 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
         ownFieldedUnits:(input.spatialObservation.units || []).filter(unit=>unit.sideRelation==='own').length,
         nextOrdinaryDeployment: {round:reserveWindowFacts(input)?.nextOrdinaryRound ?? null,phase:'movement',seat:input.roomProjection.viewer?.seatKey,
           conditionalOn:'Match continues, unit remains in reserve, Supply and an exact legal deployment at that time. Special effects need their own proven source and timing.'},
-        comparisonInstruction:'Compare what an actual deployment changes now with what waiting could change. Use reserveComparison for this tradeoff even if deploying. For a conditional reserve plan name an observable trigger, beneficiary and fallback. Do not duplicate that plan in plan.futureActionPlans. Pass only for an immediate payoff may relinquish future value explicitly.',
+        comparisonInstruction:'Compare what an actual deployment changes now with what waiting could change. Use reserveComparison for this tradeoff even if deploying. For a conditional reserve plan name an observable trigger, beneficiary and fallback. Do not duplicate that plan in plan.futureActionPlans. An immediate first-pass claim must compare the marker holder before and after, identify the next assault action whose order matters and state its prerequisite. An independently useful laterUse can justify Pass without an immediate payoff.',
         unitFinishActivationAvailable:actionIndex(input.spatialActionSpace).some(a=>a.action?.actionType==='finish_activation'),
         previousSeatDecisionRevision:input.planState?.lastAssessment?.authority?.stateRevision??null,
         currentRevision:input.roomProjection?.room?.stateRevision
@@ -11461,8 +11574,12 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
             activeInput,
             choice.queryReceipts);
         } catch (error) {
-          const correction = await recordSemanticCorrection(match, choice,
-            attempt, error);
+          const reserveRepair = reserveFieldRepairSource(activeInput,choice,attempt,error);
+          const correction = await recordSemanticCorrection(match, choice,attempt,error,current=>{
+            if (reserveRepair) current.reserveFieldRepair=reserveRepair;
+            else if (error.code!=='PLANNER_RESERVE_RECONSIDERATION_REASON_REQUIRED' && error.code!=='PLANNER_RESERVE_FIELD_REPAIR_INVALID')
+              delete current.reserveFieldRepair;
+          });
           match = correction.match;
           if (correction.exhausted) {
             return rejection("LIVE_DECISION_PLANNER_DID_NOT_CONVERGE", "High", {

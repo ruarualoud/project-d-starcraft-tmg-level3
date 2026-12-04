@@ -145,7 +145,10 @@ export function projectDeploymentSurveyForPlanning(survey) {
     const before = Number.isFinite(baseline?.gap) ? baseline.gap : null;
     const after = !Number.isFinite(row.unitGap) ? null
       : before !== null ? Math.min(before, row.unitGap) : baseline?.empty ? row.unitGap : null;
-    return { ...row, teamGapBefore: before, teamGapAfter: after,
+    // Stored surveys use improvedArmyGaps for the resulting distances, including first presence.
+    const {improvedArmyGaps, ...placement} = row;
+    return { ...placement, nearestTeamGapAfterByObjective: improvedArmyGaps ?? row.nearestTeamGapAfterByObjective ?? {},
+      teamGapBefore: before, teamGapAfter: after,
       teamGapReduction: before !== null && after !== null ? before - after : null };
   });
   const exact = rows.filter(row => row.status === "exact");
@@ -155,6 +158,31 @@ export function projectDeploymentSurveyForPlanning(survey) {
     outgoingAfterMoveBandRefs: exact.filter(row => row.weapons?.afterMoveBand?.length).map(row => row.evidenceRef),
     scope: "Only the measured placements and opponent pairs. An after-move weapon band is conditional geometry."
   } };
+}
+
+// Check affirmative descriptions of the measured endpoint only. A target identifies
+// the objective being measured, not a placement on that objective.
+export function measuredDeploymentDistanceConflict(survey, row, description) {
+  if (typeof description !== 'string' || !Number.isFinite(row.unitGap)) return null;
+  const before = survey.baseline?.[row.target]?.gap;
+  const reduction = Number.isFinite(before) ? Math.max(0, before - row.unitGap) : null;
+  for (const clause of description.split(/(?<=[.!?])\s+|[;。；！？]/u)) {
+    const markers = clause.match(/mission-marker-\d+/giu) || [];
+    if (markers.some(id => id.toLowerCase() !== row.target)) continue;
+    // Conditional possibilities and explicitly negated placements are not assertions.
+    if (/\b(?:not|never|cannot|can't|wouldn't)\b[^,;]{0,50}(?:anchor|land|reach)|(?:并未|不能|无法|未能)(?:到达|抵达|落在)/iu.test(clause)) continue;
+    const at = /(?:\b(?:anchor|lands?|placed) (?:exactly |directly )?(?:at|on) |\bit reaches |(?:落点位于|直接落在|抵达))\s*(mission-marker-\d+)/iu.exec(clause);
+    const existingAnchor = at && /(?:\b(?:already|existing|previous|friendly unit)\b|原有|已有)[^,;]{0,48}$/iu.test(clause.slice(0,at.index));
+    if (at && !existingAnchor && at[1].toLowerCase() === row.target && row.unitGap > 0)
+      return 'The selected unit ends '+(row.unitGap/1000)+' inches from '+row.target+'. That marker names the measurement target. Describe the actual endpoint and the measured contest flag.';
+    const gain = /\b(?:improv\w*|reduc\w*|shorten\w*|clos\w*)\b[^,;.!?]{0,90}\bby\s+(\d+(?:\.\d+)?)\s*(milli[- ]?inches|inches|inch\b|[″"])/iu.exec(clause);
+    if (!gain || !/\b(?:gap|distance|marker|lane|approach)\b/iu.test(clause)) continue;
+    const scale=/^milli/iu.test(gain[2])?1:1000;
+    const precision=scale / 10 ** (gain[1].split('.')[1]?.length || 0);
+    if (reduction === null || Math.abs(Number(gain[1])*scale-reduction)>precision/2)
+      return 'The measured remaining distance is '+(row.unitGap/1000)+' inches. The verified reduction in the nearest friendly gap is '+(reduction===null?'unavailable because there is no numeric baseline':(reduction/1000)+' inches')+'. Compare first presence or positioning using those facts.';
+  }
+  return null;
 }
 
 export function measuredDeploymentSelection(input,candidateId,ref,purpose) {
@@ -172,15 +200,49 @@ export function citesDeploymentEvidence(comparison,ref) {
     || String(comparison.evaluation || comparison.reason || '').includes(ref));
 }
 
-export function deploymentPassEvidence(survey,comparisons) {
+// Each evaluated row already identifies a candidate and a placement at the frozen revision.
+export function sharedReserveEvaluations(survey, passId, comparison, candidateComparisons) {
+  if (!Array.isArray(comparison?.otherPlacements)) return candidateComparisons;
+  const rows = new Map(survey.rows.filter(r=>r.status==='exact').map(r=>[r.evidenceRef,r]));
+  const byId = new Map(candidateComparisons.filter(c=>typeof c?.candidateId==='string')
+    .map(c=>[c.candidateId,{...c,reserveEntryRefs:[]}]));
+  const seen = new Set();
+  function add(id, evaluation, ref) {
+    const previous = byId.get(id);
+    if (!previous) byId.set(id,{candidateId:id,evaluation,reserveEntryRefs:ref?[ref]:[]});
+    else if (ref) previous.reserveEntryRefs.push(ref);
+  }
+  const focal = {ref:comparison.nowRef,evaluation:comparison.deployNow};
+  for (const item of [focal,...comparison.otherPlacements]) {
+    const row = rows.get(item?.ref);
+    if (!row || typeof item.evaluation!=='string' || !item.evaluation.trim()) {
+      const error = new Error('Use distinct current measured refs with a tactical evaluation. nowRef is already included.');
+      error.code = 'PLANNER_RESERVE_COMPARISON_ROW_INVALID';
+      error.reserveRepairField = item===focal ? 'reserveComparison' : 'otherPlacements';
+      throw error;
+    }
+    if (seen.has(item.ref)) continue;
+    seen.add(item.ref);
+    add(row.candidateId,item.evaluation,item.ref);
+  }
+  if (passId && typeof comparison.waitInstead==='string' && comparison.waitInstead.trim()) add(passId,comparison.waitInstead,null);
+  return [...byId.values()];
+}
+
+export function missingDeploymentComparisons(survey, comparisons) {
   const witnessed=survey.rows.filter(r=>r.status==='exact' && r.actualEntry===r.entry);
-  const cited=witnessed.filter(r=>comparisons.some(c=>c.candidateId===r.candidateId
-    && citesDeploymentEvidence(c,r.evidenceRef)));
-  // Minimum and maximum price expose the opportunity to reserve Supply and to spend it.
+  const cited=witnessed.filter(r=>comparisons.some(c=>c.candidateId===r.candidateId && citesDeploymentEvidence(c,r.evidenceRef)));
   const costs=witnessed.map(r=>r.cost).filter(Number.isFinite);
-  const required=costs.length?[Math.min(...costs),Math.max(...costs)]:[];
-  return required.every(cost=>cited.some(r=>r.cost===cost)) &&
-    new Set(cited.map(r=>r.actualEntry)).size>=Math.min(2,new Set(witnessed.map(r=>r.actualEntry)).size);
+  const extremes=costs.length ? [...new Set([Math.min(...costs),Math.max(...costs)])] : [];
+  const missing=extremes.filter(cost=>!cited.some(r=>r.cost===cost)).map(cost=>'a measured '+cost+' Supply placement');
+  const entries=[...new Set(witnessed.map(r=>r.actualEntry))];
+  const used=new Set(cited.map(r=>r.actualEntry));
+  if (used.size<Math.min(2,entries.length)) missing.push('another actual entry from '+entries.filter(e=>!used.has(e)).join(', '));
+  return missing;
+}
+
+export function deploymentPassEvidence(survey,comparisons) {
+  return missingDeploymentComparisons(survey,comparisons).length===0;
 }
 
 export function deploymentPurposeReview(survey,planner,receipt) {
@@ -199,9 +261,9 @@ export function deploymentPurposeReview(survey,planner,receipt) {
       const opponents=edges.filter(e=>e.relation==='opposed');
       const targets=key=>opponents.filter(e=>e[key]?.length).map(e=>e.targetId);
       return {optionId:o.formationOptionId,entry:o.canonicalParameters?.entrySegmentId??null,
-        improvedArmyGaps:improvements,currentStationaryTargets:targets('currentRoundStationaryThreatProfileKeys'),
+        nearestTeamGapAfterByObjective:improvements,currentStationaryTargets:targets('currentRoundStationaryThreatProfileKeys'),
         moveThenAttackBands:targets('moveThenAttackProfileKeys'),incomingStationaryBands:targets('enemyCurrentRoundStationaryThreatProfileKeys')};
     }),instruction:'Compare the stated purpose with these specific endpoints, including coverage, reserve timing and exposure. Retain the deployment when those tradeoffs support it. A marker that cannot be contested now settles only the immediate-control part of the purpose.'};
 }
 
-export const deploymentSurveyInstruction='An ordinary phase Pass forfeits all remaining movement actions for your side this phase, including reserve deployment. Compare waiting against the Plan, another lane and a cheaper unit. Distances are in milli-inches. baseline is the nearest existing friendly base per objective; improvedArmyGaps gives its new minimum when this sampled unit improves it. currentThreats describes the existing army; compare it to the new unit’s outgoing and incoming weapon bands. nearestFriendlyCenters is center-to-center proximity to an existing friendly model, without any assumed support effect. Empty lists cover measured pairs only. afterMoveBand is conditional geometry, not an available shot; future control, support, survival and VP remain uncertain. Each row samples one formation. Check actualEntry; other anchors, targets, formations and reserve combinations remain open. To take a measured deployment, choose actionSelection.kind=measured with the row evidenceRef as ref, state your purpose in plan.currentGoal, and leave formationSearchRequested false. For a different formation choose kind=domain with its candidate ID and request a search with your objectives and preferredAnchor. For a finite action choose kind=finite and its current ID. For Pass, select the compared rows in each unit’s candidateComparisons.reserveEntryRefs. Cover the least and greatest witnessed Supply costs and two witnessed entries when available. Explain what waiting retains and which positional opportunity it gives up if the phase closes. Spending all Supply is optional.';
+export const deploymentSurveyInstruction='An ordinary phase Pass forfeits all remaining movement actions for your side this phase, including reserve deployment. Compare waiting against the Plan, another lane and a cheaper unit. Distances are in milli-inches. unitGap is the deployed unit’s distance to the objective AFTER placement. nearestTeamGapAfterByObjective contains resulting distances for objectives gaining a nearer or first friendly base. Only teamGapReduction measures distance saved (teamGapBefore minus teamGapAfter). An empty board has no numeric starting distance: describe first board presence and the remaining distance; never claim that remaining distance as a reduction. currentThreats describes the existing army; compare it to the new unit’s outgoing and incoming weapon bands. nearestFriendlyCenters is center-to-center proximity to an existing friendly model, without any assumed support effect. Empty lists cover measured pairs only. afterMoveBand is conditional geometry, not an available shot; future control, support, survival and VP remain uncertain. Each row samples one formation. Check actualEntry; other anchors, targets, formations and reserve combinations remain open. To take a measured deployment, choose actionSelection.kind=measured with the row evidenceRef as ref, state your purpose in plan.currentGoal, and leave formationSearchRequested false. For a different formation choose kind=domain with its candidate ID and request a search with your objectives and preferredAnchor. For a finite action choose kind=finite and its current ID. For either deployment or Pass use the same reserveComparison: evaluate nowRef in deployNow, evaluate waiting in waitInstead, and add the other measured placements you considered in otherPlacements. Cover the least and greatest witnessed Supply costs and two actual entries when available. Compare game consequences, not the cost of filling the form. Explain what waiting retains and which positional opportunity it gives up if the phase closes. Spending all Supply is optional.';

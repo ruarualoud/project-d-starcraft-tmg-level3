@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {collectDeploymentSurvey,deploymentPassEvidence,deploymentSurveyPlan,
+import {sharedReserveEvaluations,collectDeploymentSurvey,deploymentPassEvidence,deploymentSurveyPlan,
   deploymentPurposeReview,boundDeploymentSurvey,measuredDeploymentSelection} from '../packages/online-agent-session/deployment-comparison-v1.mjs';
 import {projectDecisionGoalsForPromptV1,validateOpeningPassComparisonV1} from '../packages/online-agent-session/live-flash-decision-port-v1.mjs';
 
@@ -49,6 +49,19 @@ validateOpeningPassComparisonV1(active,pass,cited,[]);
 const structured=[survey.rows[0],survey.rows[3]].map(r=>({candidateId:r.candidateId,evaluation:'Compare the position and reserve timing.',reserveEntryRefs:[r.evidenceRef]}));
 validateOpeningPassComparisonV1(active,pass,structured,[]);
 assert.throws(()=>validateOpeningPassComparisonV1(active,pass,structured.map(r=>({...r,candidateId:'cheap'})),[]));
+// Choosing Pass or the deployment must not change what counts as comparing the alternatives.
+const focal=survey.rows[0], alternate=survey.rows[3];
+const shared={nowRef:focal.evidenceRef,deployNow:'Establish an upper screen.',waitInstead:'Wait for the opposing screen.',
+  otherPlacements:[{ref:focal.evidenceRef,evaluation:'The same upper screen.'},{ref:alternate.evidenceRef,evaluation:'Compare the heavier right approach.'}]};
+for (const selected of [pass,{action:{actionType:'deploy',pieceId:focal.unit}}]) {
+  const joined=sharedReserveEvaluations(survey,'pass',shared,[]);
+  validateOpeningPassComparisonV1(active,selected,joined,[]);
+  assert.deepEqual(joined.find(row=>row.candidateId===focal.candidateId).reserveEntryRefs,[focal.evidenceRef]);
+  const incomplete=sharedReserveEvaluations(survey,'pass',{...shared,otherPlacements:[shared.otherPlacements[0]]},[]);
+  assert.throws(()=>validateOpeningPassComparisonV1(active,selected,incomplete,[]),{code:'PLANNER_RESERVE_COST_AND_ENTRY_COMPARISON_UNBOUND'});
+}
+assert.throws(()=>sharedReserveEvaluations(survey,'pass',{...shared,otherPlacements:[{ref:'stale',evaluation:'Wrong board.'}]},[]),
+  {code:'PLANNER_RESERVE_COMPARISON_ROW_INVALID'});
 const sampled=measuredDeploymentSelection(active,'cheap',survey.rows[0].evidenceRef,'screen a second lane');
 assert.equal(sampled.actionHash,survey.rows[0].actionHash);
 assert.equal(sampled.search.tacticalPurpose,'screen a second lane');
