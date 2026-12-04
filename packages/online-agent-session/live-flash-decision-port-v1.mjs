@@ -1,3 +1,4 @@
+import {collectDeploymentPeerEvidence} from './deployment-peer-evidence-v1.mjs';
 import {publicRolledHitPoolV1} from '../client-domain/viewer-projection-v3.mjs';
 import {firstActorOptionEvidence, firstActorOptionEvidenceIssue, firstActorFactWeights, firstActorPerspectiveIssue, firstActorPerspectiveRows, pendingChangedRangedPair, changedPairKind} from './changed-ranged-pair-query-v1.mjs';
 import {candidateEvidenceFacts, candidateFactCitationIssue} from './candidate-evidence-facts-v1.mjs';
@@ -6,6 +7,11 @@ import {DECISION_CHANGE_REVIEW_V1,projectDecisionChangeReviewV1,decisionReviewSn
 import {createPlanningSelectionIndex, planningSelectionInstructions, planningSelectionSchema, resolvePlanningSelection} from './planning-action-selection-v1.mjs';
 import {DEPLOYMENT_COMPARISON_VERSION,collectDeploymentSurvey,boundDeploymentSurvey,sharedReserveEvaluations,missingDeploymentComparisons,citesDeploymentEvidence,projectDeploymentSurveyForPlanning,measuredDeploymentSelection,deploymentPurposeReview,deploymentSurveyInstruction} from './deployment-comparison-v1.mjs';
 import {reserveWindowFacts, reserveComparisonSchema, assessReserveComparison, reservePlanItem, uniqueReservePlans, RESERVE_FIELD_TOOL, applyReserveFieldEdit, reserveFieldTool} from './reserve-window-comparison-v1.mjs';
+import {DEPLOYMENT_CHOICE_REVIEW_V1, deploymentChoiceQuestions, isReserveUnitChoice,
+  readDeploymentChoiceReview} from './deployment-choice-review-v1.mjs';
+import {BOUND_DEPLOYMENT_REVIEW_V2, boundDeploymentRows, boundDeploymentFields, readBoundDeploymentReview} from './bound-deployment-review-v2.mjs';
+import {firstDeploymentFactsVersion, firstDeploymentFacts, deploymentFactReviewSchema, readFirstDeploymentFacts, renderDeploymentEvidence} from './deployment-first-plan-facts-v1.mjs';
+import {currentDeploymentProbe, deploymentEffectOutcomes, isDeploymentReachProbe, perspectiveEffectOutcomes} from './deployment-probe-reading-v1.mjs';
 import {MOVEMENT_OPPORTUNITY_VERSION,proposeMovementOpportunity,movementOpportunityOutcome,decisionBoardMarkers} from './movement-opportunity-v1.mjs';
 import {projectRelationshipTerrain} from './relationship-observation-terrain-v1.mjs';
 import {reuseStarcraftTmgFormationIntentV1} from './existing-formation-intent-v1.mjs';
@@ -769,7 +775,35 @@ export function reserveFieldRepairSource(input, choice, attempt, error) {
     binding,field,fields,measuredRef,raw:clone(raw),detail:error.message};
 }
 
-function decisionInputForChoice(input, choice) {
+function decisionInputForChoice(input, choice, planningAttemptKey = null) {
+  const replayFirst = Boolean(planningAttemptKey && choice?.firstDeploymentFactAttemptKeys?.includes(planningAttemptKey));
+  if (replayFirst) choice = {...choice,stage:'planning'};
+  const firstFacts = choice?.deploymentChoiceReviewVersion === firstDeploymentFactsVersion
+    && (replayFirst || (!choice.firstDeploymentPlanAccepted && Boolean(choice.deploymentPeerEvidence)));
+  if (firstFacts || choice?.deploymentChoiceReviewVersion === BOUND_DEPLOYMENT_REVIEW_V2) {
+    const rows = boundDeploymentRows(input, choice);
+    const supplied = choice.deploymentPeerEvidence?.conditionalAssaultProbe;
+    if (choice.stage === 'planning' && (firstFacts ? supplied : isDeploymentReachProbe(supplied))
+      && isReserveUnitChoice(input) && !rows) throw new Error('PLANNER_DEPLOYMENT_PROBE_ROWS_INVALID');
+    if (replayFirst && !rows) throw new Error('PLANNER_DEPLOYMENT_PROBE_ROWS_INVALID');
+    if (rows) {
+      input = {...input,boundDeploymentRows:rows};
+      if (firstFacts) {
+        const table = firstDeploymentFacts(rows,supplied,choice.authority,input.spatialObservation);
+        if (!table || (replayFirst && table.observation.observedFactRef !== choice.firstDeploymentObservationRef))
+          throw new Error('PLANNER_DEPLOYMENT_PROBE_BINDING_INVALID');
+        input.firstDeploymentFacts = table;
+      } else if (isDeploymentReachProbe(supplied)) {
+        const probe = currentDeploymentProbe(supplied,rows,choice.authority,input.spatialObservation);
+        if (!probe) throw new Error('PLANNER_DEPLOYMENT_PROBE_BINDING_INVALID');
+        input.deploymentProbe = probe;
+      }
+    }
+  }
+  if (choice?.deploymentChoiceReviewVersion === DEPLOYMENT_CHOICE_REVIEW_V1
+      && choice.stage === 'planning' && isReserveUnitChoice(input)) {
+    input = {...input, deploymentChoiceReviewRequired:true};
+  }
   if (choice?.deploymentComparison) input={...input,deploymentComparison:choice.deploymentComparison};
   const source = choice?.reserveFieldRepair;
   if (source && source.binding === reserveRepairBinding(input,choice.queryReceipts || [])) {
@@ -2963,6 +2997,9 @@ function normalizePlannerOutput(raw, input, queryReceipts = []) {
   }
   const actions = actionIndex(input.spatialActionSpace);
   const recommendedCandidateId = String(raw.recommendedCandidateId || "");
+  const firstReview = input.firstDeploymentFacts
+    ? readFirstDeploymentFacts(raw,input.firstDeploymentFacts,recommendedCandidateId,correctionError) : null;
+  if (firstReview) raw = renderDeploymentEvidence(raw,input,firstReview,correctionError);
   const existingPlan = input.planState?.plan || null;
   const publicPlanSummary = object(raw.publicPlanSummary)
     ? JSON.stringify(raw.publicPlanSummary)
@@ -3335,6 +3372,10 @@ function normalizePlannerOutput(raw, input, queryReceipts = []) {
       opponentModelSnapshot: plannerOpponentModelSnapshot(raw, input),
     } : {}),
     assessment: clone(raw.assessment),
+    ...(input.boundDeploymentRows ? {deploymentChoiceReview:
+      firstReview ?? readBoundDeploymentReview(raw, input.boundDeploymentRows, recommendedCandidateId, correctionError, input.deploymentProbe)} : {}),
+    ...(input.deploymentChoiceReviewRequired
+      ? {deploymentChoiceReview:readDeploymentChoiceReview(raw, correctionError)} : {}),
     ...(object(raw.plannerGoalContract) ? {
       plannerGoalContract: clone(raw.plannerGoalContract),
     } : {}),
@@ -3344,7 +3385,9 @@ function normalizePlannerOutput(raw, input, queryReceipts = []) {
       futureActionPlanAmendment: clone(futureAmendment),
     } : {}),
     reconstructedPlanRevision,
-    ...(input.decisionChangeReview ? {decisionChangeReview: validateDecisionChangeReviewV1(raw, input.decisionChangeReview)} : {}),
+    ...(input.decisionChangeReview ? {decisionChangeReview: validateDecisionChangeReviewV1(
+      raw, input.decisionChangeReview, input.boundDeploymentRows?.find(row => row.candidateId === recommendedCandidateId),
+    )} : {}),
     informationNeeds: Array.isArray(raw.informationNeeds)
       ? clone(raw.informationNeeds) : [],
     candidateComparisons: validComparisons,
@@ -6286,9 +6329,11 @@ export function selectStarcraftTmgPlannerLocalReplayAttemptV1(choice, input, {
           && attempt.localPlannerSemanticReplayVersion
             !== PLANNER_SHAPE_NORMALIZATION_VERSION);
   });
-  const currentInput = decisionInputForChoice(input, choice);
+  let ordinaryInput;
   const valid = candidates.find((key) => {
     try {
+      const currentInput = choice.firstDeploymentFactAttemptKeys?.includes(key)
+        ? decisionInputForChoice(input, choice, key) : (ordinaryInput ??= decisionInputForChoice(input, choice));
       const parts = responseParts(choice.attempts[key].safeOutput);
       normalizePlannerOutput(projectStarcraftTmgSubmittedPlanningV1(
         parts.planning, currentInput, { terminal: Boolean(parts.terminal) }),
@@ -6315,7 +6360,7 @@ export function applyStarcraftTmgPlanningPromptRepairRecoveryV1(
       !== choice.authority.spatialActionSpaceHash) {
     throw new Error("LIVE_DECISION_PROMPT_REPAIR_AUTHORITY_CHANGED");
   }
-  const currentInput = decisionInputForChoice(input, choice);
+  let ordinaryInput;
   const history = [];
   let lastRejected = null;
   for (const key of choice.attemptKeys || []) {
@@ -6323,6 +6368,8 @@ export function applyStarcraftTmgPlanningPromptRepairRecoveryV1(
     if (attempt?.status !== "completed" || attempt.stage !== "planning") continue;
     const parts = responseParts(attempt.safeOutput);
     if (!object(parts.planning)) continue;
+    const currentInput = choice.firstDeploymentFactAttemptKeys?.includes(key)
+      ? decisionInputForChoice(input, choice, key) : (ordinaryInput ??= decisionInputForChoice(input, choice));
     try {
       normalizePlannerOutput(projectStarcraftTmgSubmittedPlanningV1(
         parts.planning, currentInput, { terminal: Boolean(parts.terminal) }),
@@ -6717,6 +6764,23 @@ function currentReactionWindowForForecast(input) {
     oneReactionPerPlayerPerActivation: ability?.constraints?.oneReactionPerPlayerPerActivation ?? null};
 }
 
+// Use the same privacy-filtered, typed roll that appears in the player's prompt.
+export function projectLiveDecisionChangeReviewV1(input, baseline, choice) {
+  let reactionHitRoll = null;
+  if (choice.includeRecentPublicActions && choice.includePublicHitResults
+      && currentReactionWindowForForecast(input)) {
+    const recent = recentPublicActions(input.roomProjection.state, true);
+    const lastAction = recent.findLast(row => row.actionType !== 'pass_reaction_family_window');
+    if (lastAction?.logId && lastAction.sideKey && lastAction.sideKey !== input.scope.seatKey
+        && lastAction.rolledHitPools?.length) {
+      reactionHitRoll = lastAction;
+    }
+  }
+  return projectDecisionChangeReviewV1({
+    input, baseline, actions: actionIndex(input.spatialActionSpace), reactionHitRoll,
+  });
+}
+
 function followUpMenuEvidence(input, selectedId) {
   const candidates = selectedId ? [selectedId] : actionIndex(input.spatialActionSpace).map(row => row.id);
   const checked = [];
@@ -6870,6 +6934,24 @@ function planningSubmissionTool(input) {
       parameters: strictObject({
         ...selectionFields,
         ...(input.reserveFieldRepair ? {reconsiderationReason:strictString(1,1200,{description:'What board evidence or plan tradeoff warrants reconsidering the retained choice? A form error alone does not change the board.'})} : {}),
+        ...(input.firstDeploymentFacts ? {deploymentChoiceReview:deploymentFactReviewSchema(input.firstDeploymentFacts,strictObject,strictString)}
+          : input.boundDeploymentRows ? {deploymentChoiceReview:strictObject({...Object.fromEntries(
+          Object.entries(boundDeploymentFields).map(([key,description]) => [key,
+            key === 'selectedRow' ? strictString(1,32,{description,enum:['A','B','other_current_choice']})
+            : key === 'payoffStatus' ? strictString(1,32,{description,enum:['measured','conditional','unresolved']})
+            : strictString(1,320,{description})])), ...(input.deploymentProbe ? {
+              evidenceRef:strictString(64,64,{enum:[input.deploymentProbe.evidenceRef]}),
+              observedEffect:strictString(1,64,{enum:input.deploymentProbe.roles ? perspectiveEffectOutcomes : deploymentEffectOutcomes,description:'Report the referee observation at its tested scope, independently of your selected row.'}),
+              choiceBasis:strictString(1,32,{enum:['deny_this_contact','allow_this_contact','other_priority','unresolved'],description:'Use deny or allow for a certified target-level consequence you intend. You may prioritize a different board or resource benefit; name it in marginalPayoff.'}),
+              ...(input.deploymentProbe.roles ? Object.fromEntries(['chargeActorId','chargeTargetId','selectedExposure'].map(key => [key,
+                key === 'selectedExposure' ? strictString(1,32,{enum:['opponent_can_engage','opponent_cannot_engage','untested']})
+                  : strictString(1,180,{enum:[input.deploymentProbe.roles.chargeActor.unitId,input.deploymentProbe.roles.chargeTarget.unitId,...input.boundDeploymentRows.map(row=>row.unitId)]})])) : {}),
+            } : {})}) } : {}),
+        ...(input.deploymentChoiceReviewRequired ? {
+          deploymentChoiceReview:strictObject(Object.fromEntries(
+            Object.entries(deploymentChoiceQuestions).map(([key, description]) =>
+              [key, strictString(1, 1400, {description})]))),
+        } : {}),
         ...(reserveWindow ? {reserveComparison:reserveComparisonSchema(reserveWindow)} : {}),
         currentGoalSource: strictString(1, 32, {
           enum: ["plan.currentGoal"],
@@ -8450,6 +8532,26 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       currentCorrections: clone((choice.warnings || []).slice(
         Number(choice.activeWarningStartIndex || 0))),
     }),
+    ...(planning && input.firstDeploymentFacts ? [
+      makeNode('deployment-choice-review','planning-instruction','host',{
+        placements:input.firstDeploymentFacts.placements, observation:input.firstDeploymentFacts.observation,
+        instruction:'Both listed placements passed Rules. Choose any current candidate. Cite the fact you prioritize and the competing fact you weighed. Interpret contact only for the named attacker, target, roll and tested scope. For a listed selection, use current fact references in assessment.evidenceFor/evidenceAgainst and publicPlanSummary.visibleFacts/calculations. Each listed candidate comparison evaluation is a single fact reference for that placement or the common observation. Put your intentions in the plan. Other current choices use outside_pair.',
+      }),
+    ] : planning && input.boundDeploymentRows ? [
+      makeNode('deployment-choice-review','planning-instruction','host',{
+        field:'deploymentChoiceReview',rows:input.boundDeploymentRows,fields:boundDeploymentFields,
+        ...(input.deploymentProbe ? {conditionalEvidence:{evidenceRef:input.deploymentProbe.evidenceRef,
+          ...input.deploymentProbe.observation,...(input.deploymentProbe.roles ? {roles:input.deploymentProbe.roles,placements:input.deploymentProbe.displayRows} : {})},
+          evidenceInstruction:'Report the scoped outcome in observedEffect. Use the short marginalPayoff field to say how that evidence bears on your choice, or name the competing benefit you prioritize. Receipt facts do not set the recommended candidate.'} : {}),
+        instruction:'Compare these two distinct unit placements. Each row binds a single reserve unit to one Rules-witnessed layout. The host supplies their model counts and remaining supply. Give brief public grounds; rely on the row facts and distinguish any inferred screen value from measured outcomes. Other current candidates remain available.',
+      }),
+    ] : []),
+    ...(planning && input.deploymentChoiceReviewRequired ? [
+      makeNode('deployment-choice-review', 'planning-instruction', 'host', {
+        field:'deploymentChoiceReview', questions:deploymentChoiceQuestions,
+        instruction:'Give a concise public comparison in the first planning submission. Use the current evidence and label remaining uncertainty. You may keep or change the original preference.',
+      }),
+    ] : []),
     ...((choice.parameterRecoveryHistory || []).length ? [makeNode(
       "current-decision-recovery", "typed-current-failure", "host", {
         failures: clone(choice.parameterRecoveryHistory.slice(-3)),
@@ -8611,6 +8713,9 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       'latest-placement-search-handoff', 'unexecuted-intent-and-query-result', 'host',
       { ...clone(choice.latestPlacementSearchHandoff),
         searchCoverageInstruction: "For ordinary deploy, the solver samples across every listed entry segment and allowed inward depth, including blocker-boundary gaps. preferredAnchor only prioritizes these samples and adds a clamped sample; it does not restrict the search to the prose region. Changing tacticalPurpose alone does not change computation. If all generated samples were examined, moving the preferred anchor may repeat the same sampled geometry; do not describe that as an unsearched region. Reweighting objectives cannot repair a rejected leader entry path. This remains bounded search evidence, not proof that the full continuous domain is impossible." })] : []),
+    ...(!input.firstDeploymentFacts && choice.deploymentPeerEvidence && choice.deploymentPeerEvidence.authority.stateHash === input.roomProjection?.room?.stateHash
+      && choice.deploymentPeerEvidence.authority.spatialActionSpaceHash === input.spatialActionSpace?.actionSpaceHash
+      ? [makeNode('deployment-placement-comparison', 'bounded-native-comparison', 'host', choice.deploymentPeerEvidence)] : []),
     ...(planning && boundDeploymentSurvey(input) ? [makeNode('reserve-entry-coverage','bounded-native-comparison','host',
       {...projectDeploymentSurveyForPlanning(input.deploymentComparison),currentPhasePass:{
         candidateId:phaseLifecycleContract(input).currentActions.find(action=>action.actionType==='pass')?.candidateId ?? null,
@@ -9232,6 +9337,9 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
           ...(['scoped','consequences'].includes(options.comparisonPolicy) ? {candidateFactCitationScope: 'menu'} : {})} : {}),
       movementOpportunityPolicy:MOVEMENT_OPPORTUNITY_VERSION,
       deploymentComparisonPolicy:DEPLOYMENT_COMPARISON_VERSION,
+      ...(isReserveUnitChoice(input) && [undefined,DEPLOYMENT_CHOICE_REVIEW_V1,BOUND_DEPLOYMENT_REVIEW_V2,firstDeploymentFactsVersion].includes(options.deploymentChoiceReviewVersion)
+        ? {deploymentChoiceReviewVersion:options.deploymentChoiceReviewVersion === DEPLOYMENT_CHOICE_REVIEW_V1
+          ? DEPLOYMENT_CHOICE_REVIEW_V1 : firstDeploymentFactsVersion} : {}),
       stage: "planning",
       plannerResult: null,
       attemptKeys: [],
@@ -10346,7 +10454,25 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
     const crossed = [];
     while (true) {
       choice = match.decisions[choice.choiceKey];
-      if (choice.deploymentComparisonPolicy===DEPLOYMENT_COMPARISON_VERSION && !choice.deploymentComparison
+      if (choice.stage === 'planning' && choice.status === 'generating' && !choice.plannerResult
+          && !choice.deploymentPeerEvidence && !choice.deploymentComparison && choice.queryReceipts?.length
+          && (choice.deploymentComparisonPolicy !== DEPLOYMENT_COMPARISON_VERSION || choice.attemptKeys.length > 0)) {
+        const peer = await collectDeploymentPeerEvidence(input, choice, async request =>
+          (await runQueries(input, [request])).receipts[0]);
+        if (peer) {
+          match = await commitChoice(match, choice.choiceKey, draft => {
+            const current = draft.decisions[choice.choiceKey];
+            current.deploymentPeerEvidence = peer.summary;
+            if (peer.receipt && !current.queryReceipts.some(r => r.queryReceiptHash === peer.receipt.queryReceiptHash)) {
+              current.queryReceipts.push(peer.receipt);
+              current.formationQueryRequestKeys = {...current.formationQueryRequestKeys,
+                [peer.receipt.queryReceiptHash]: placementSearchKey(peer.request)};
+            }
+          });
+          choice = match.decisions[choice.choiceKey];
+        }
+      }
+      if (choice.deploymentComparisonPolicy===DEPLOYMENT_COMPARISON_VERSION && !choice.deploymentComparison && !choice.deploymentPeerEvidence
         && choice.stage==='planning' && !choice.attemptKeys.length) {
         const comparison=await collectDeploymentSurvey(input,choice.authority,async request=>
           (await runQueries(input,[request])).receipts[0]);
@@ -11500,7 +11626,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
           }
           continue;
         }
-        const activeInput = decisionInputForChoice(input, choice);
+        const activeInput = decisionInputForChoice(input, choice, attempt.attemptKey);
         const submittedCandidateId = String(
           parts.planning.recommendedCandidateId || "");
         const submittedTargetUnitId = String(
@@ -11609,6 +11735,13 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
             const key=placementSearchKey(req);
             const i=current.queryReceipts.findIndex(r=>current.formationQueryRequestKeys?.[r.queryReceiptHash]===key);
             if (i>=0) current.queryReceipts.push(...current.queryReceipts.splice(i,1));
+          }
+          if (current.deploymentChoiceReviewVersion === firstDeploymentFactsVersion && !current.firstDeploymentPlanAccepted) {
+            current.firstDeploymentPlanAccepted = true;
+            if (activeInput.firstDeploymentFacts) {
+              current.firstDeploymentObservationRef = activeInput.firstDeploymentFacts.observation.observedFactRef;
+              current.firstDeploymentFactAttemptKeys = current.attemptKeys.filter(key => current.attempts[key]?.stage === 'planning');
+            }
           }
           current.plannerResult = clone(plannerResult);
           current.plannerResultAttemptKey = attempt.attemptKey;
@@ -11846,7 +11979,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
         const artifact=attempt?await options.readRetainedPromptArtifact(attempt.promptArtifactHash):null;
         if(artifact)baseline=decisionReviewSnapshotFromRetainedPromptV1(artifact,match.scope,previous.authority);
       }
-      const projected=projectDecisionChangeReviewV1({input,baseline,actions:actionIndex(input.spatialActionSpace)});
+      const projected=projectLiveDecisionChangeReviewV1(input,baseline,choice);
       match=await commitChoice(match,choice.choiceKey,draft=>{const current=draft.decisions[choice.choiceKey];current.decisionChangeReviewContext=projected.context;current.decisionReviewSnapshot=projected.snapshot;});
       choice=match.decisions[choice.choiceKey];
     }

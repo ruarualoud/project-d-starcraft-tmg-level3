@@ -314,6 +314,7 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
     filename: path.join(dataDirectory, "live-decisions.sqlite"),
   });
   const decisionPort = createStarcraftTmgLiveFlashDecisionPortV1({
+    deploymentChoiceReviewVersion: options.deploymentChoiceReviewVersion,
     strategyHarnessPort: options.strategyHarnessPort || null,
     providerSupervisor: supervisor,
     providerAttemptObserver: {

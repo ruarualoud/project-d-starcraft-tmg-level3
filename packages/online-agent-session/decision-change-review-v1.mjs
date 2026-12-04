@@ -28,7 +28,7 @@ function nearestOwnUnits(unit,snapshot){
   return Number.isFinite(gap)?{unitId:own.unitId,straightRoundBaseGapMilliInches:Math.round(gap),provesLineOfSight:false,provesLegalChargeOrAttack:false}:null;}).filter(Boolean).sort((a,b)=>a.straightRoundBaseGapMilliInches-b.straightRoundBaseGapMilliInches);
  return rows.slice(0,2);
 }
-export function projectDecisionChangeReviewV1({input,baseline=null,actions}){
+export function projectDecisionChangeReviewV1({input,baseline=null,actions,reactionHitRoll=null}){
  const current=projectDecisionReviewSnapshotV1(input),a=current.authority;
  if(baseline){const {snapshotHash,...body}=baseline;need(hash(body)===snapshotHash,'DECISION_REVIEW_BASELINE_INTEGRITY_INVALID');need(['roomId','seatKey','matchBindingHash'].every(k=>baseline.authority[k]===a[k])&&baseline.authority.stateRevision<=a.stateRevision,'DECISION_REVIEW_BASELINE_SCOPE_MISMATCH');}
  const facts=[];const add=(kind,subject,before,after,material=true,extra={})=>{const body={kind,subject,before,after,material,...extra};facts.push({...body,factId:'review-fact-'+hash(body).slice(0,20)});};
@@ -48,6 +48,11 @@ export function projectDecisionChangeReviewV1({input,baseline=null,actions}){
  // On first installation expose the existing opposing formations without
  // claiming they just deployed. Later forced continuations do not advance baseline.
  if(!baseline)for(const u of current.units.filter(u=>u.relation==='opponent'))add('current_visible_opponent',u.unitId,null,compactUnit(u),false,{nearestOwnVisibleUnits:nearestOwnUnits(u,current)});
+ // This is an observed roll in the acting seat's public log. Conversion,
+ // prevention, damage and the value of spending a reaction remain open.
+ if (reactionHitRoll) {
+   add('observed_opponent_hit_roll', reactionHitRoll.logId, null, reactionHitRoll);
+ }
  need(facts.length<=128,'DECISION_REVIEW_FACT_CAPACITY_EXCEEDED');
  const plan=input.planState?.plan||null,assumptions=(plan?.assumptions||[]).map((text,i)=>({assumptionRef:'plan-assumption-'+i,text}));if(!assumptions.length)assumptions.push({assumptionRef:'plan-objective',text:plan?.objective||'Establish a current plan using visible evidence.'});
  const candidates=actions.map(x=>({candidateId:x.id,actionType:x.action?.actionType,pieceId:x.action?.pieceId??null}));
@@ -63,7 +68,7 @@ export function decisionChangeReviewSubmissionSchemaV1(context){
  return obj({contextHash:{type:'string',enum:[context.contextHash]},menu:obj({candidateCount:{type:'integer'},nonPassCandidateCount:{type:'integer'},deployUnitCount:{type:'integer'}}),impacts:{type:'array',minItems:1,maxItems:24,items:obj({factIds:{type:'array',items:{type:'string',enum:ids},minItems:1,maxItems:128},assumptionRef:{type:'string',enum:assumptions},impact:{type:'string',enum:['supports','weakens','invalidates','no_material_effect']},reason:str})},decisionEffect:{type:'string',enum:['retain_plan','tactical_adjustment','revise_plan','complete','abandon']},reason:str,nextCheck:str});
 }
 export const DECISION_CHANGE_REVIEW_INSTRUCTION_V1='Review the supplied visible changes before final planning. Link each material fact to an existing plan assumption (or objective), explain its effect, compare the selected candidate with at least one current alternative when alternatives exist, and decide retain, tactical adjustment or strategic revision. Continuing is allowed with a concrete reason. Keep currentGoal committed to the selected candidate and its exact acting piece, not another candidate; a different unit’s Rules receipt is not evidence for the selected unit. Missing threat evidence is uncertainty, not positive support for safety or an opponent-response prediction. Do not infer legal attacks or safety from geometric gaps; request Rules evidence only when it can change this decision. The menu counts are exact current facts, not a tactical ranking. Reuse valid same-authority receipts. Do not run a second reviewer or automatically search every formation.';
-export function validateDecisionChangeReviewV1(raw,context){
+export function validateDecisionChangeReviewV1(raw,context,selectedDeploymentRow){
  if(!context)return null;
  const fields=[['assessment.evidenceFor',(raw.assessment?.evidenceFor||[]).join(' ')],['candidateComparisons', (raw.candidateComparisons||[]).map(x=>x.evaluation||x.reason||'').join(' ')],['publicPlanSummary.visibleFacts',typeof raw.publicPlanSummary==='object'?(raw.publicPlanSummary?.visibleFacts||[]).join(' '):'']];
  if(context.menu.nonPassCandidateCount>1)for(const [field,value]of fields){
@@ -79,12 +84,27 @@ export function validateDecisionChangeReviewV1(raw,context){
  const goal=String(raw.plan?.currentGoal??raw.assessment?.currentGoal??'');
  if(selected?.actionType==='deploy'&&selected.pieceId){
   const commitments=[];
+  const selectedName = selectedDeploymentRow?.candidateId === selected.candidateId
+    && selectedDeploymentRow.unitId === selected.pieceId ? selectedDeploymentRow.unitName : null;
   for(const pieceId of new Set([...context.candidates.map(c=>c.pieceId),...(context.visibleOwnUnitIds||[])].filter(Boolean))){
    const escaped=Array.from(pieceId).map(c=>'\\^$.*+?()[]{}|'.includes(c)?'\\'+c:c).join('');
    const pattern=new RegExp('\\bdeploy(?:ment)?(?:\\s+(?:the|reserve|candidate|unit|for|of|now)){0,7}\\s+'+escaped+'(?=$|[\\s,.;:])|部署(?:预备队|预备|候选|单位|选项|编号|的|为|\\s){0,10}'+escaped+'(?=$|[\\s,.;:，。；])','ig');
-   for(const match of goal.matchAll(pattern)){const prefix=goal.slice(0,match.index).split(/[.!?。；;\n]/).at(-1);if(!/\b(?:not|never|cannot|if|unless)\b|不是|并非|不要|如果|若/i.test(prefix))commitments.push({pieceId,index:match.index});}
+   // A display name may also be a sibling squad's instance ID. An explicitly
+   // marked ID still identifies that exact squad regardless of its display name.
+   const idPrefix = '(?:\\bdeploy(?:ment)?(?:\\s+(?:the|reserve|candidate|unit|for|of|now)){0,7}\\s+|部署(?:预备队|预备|候选|单位|的|为|\\s){0,10})';
+   const idMarker = '(?:(?:instance(?:\\s+id)?|piece\\s*id|unit\\s*id|id|实例编号|编号)\\s*[:=：]?\\s*`?|`)';
+   const explicitPattern = new RegExp(idPrefix + idMarker + escaped + '(?:`|(?=$|[\\s,.;:，。；]))', 'ig');
+   const expressions = selectedName ? [[explicitPattern, true], [pattern, false]] : [[pattern, false]];
+   for (const [expression, explicit] of expressions) {
+    for (const match of goal.matchAll(expression)) {
+     const prefix = goal.slice(0,match.index).split(/[.!?。；;\n]/).at(-1);
+     if (/\b(?:not|never|cannot|if|unless)\b|不是|并非|不要|如果|若/i.test(prefix)) continue;
+     const namedSelectedUnit = !explicit && selectedName?.toLowerCase() === pieceId.toLowerCase();
+     commitments.push({pieceId:namedSelectedUnit ? selected.pieceId : pieceId,index:match.index,explicit});
+    }
+   }
   }
-  commitments.sort((a,b)=>a.index-b.index);
+  commitments.sort((a,b)=>a.index-b.index || Number(b.explicit)-Number(a.explicit));
   need(!commitments.length||commitments[0].pieceId===selected.pieceId,'PLANNER_CURRENT_GOAL_ACTOR_MISMATCH',selected.pieceId);
  }
  if(context.mode==='light')return{schemaVersion:DECISION_CHANGE_REVIEW_V1,contextHash:context.contextHash,mode:'light',factsChecked:true,modelReviewRequired:false,trainingTruth:false};

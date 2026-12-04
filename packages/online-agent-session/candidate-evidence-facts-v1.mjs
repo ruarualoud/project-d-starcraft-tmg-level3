@@ -37,6 +37,18 @@ export function candidateEvidenceFacts(input, choice) {
         ...(choice.comparisonPolicy==='consequences' && domain.actionType==='deploy' && supply.poolRequirementSatisfied===true &&
           supply.requestedSupply>=0 && supply.available>=supply.requestedSupply ? {remainingIfDeployed:supply.available-supply.requestedSupply} : {})}, authority.legalSpaceHash);
     }
+    const peer = choice.deploymentPeerEvidence;
+    const sampled = peer && peer.authority?.spatialActionSpaceHash === space.actionSpaceHash
+      && peer.rows.find(row => row.candidateId === domain.domainId && row.unitId === domain.pieceId && row.status === 'checked');
+    if (sampled && receipts.some(r => r.queryReceiptHash === sampled.receiptHash
+      && r.result?.domainId === domain.domainId && r.result.formationOptions?.some(o => o.actionHash === sampled.actionHash))) {
+      add(domain.domainId, 'sampled_deployment', 'checked', {
+        pieceId:domain.pieceId, actionHash:sampled.actionHash, anchor:sampled.anchor,
+        ...(sampled.footprint ? {footprint:sampled.footprint} : {}),
+        remainingIfDeployed:sampled.remainingSupplyIfDeployed, markerQualifications:sampled.markers,
+        observedOpponents:sampled.opponents,
+      }, sampled.receiptHash);
+    }
     const matches = receipts.filter(receipt => receipt.queryKind === 'instantiate_parameterized_action' &&
       receipt.result?.domainId === domain.domainId && receipt.result.proposalAccepted === true &&
       receipt.result.action?.actionType === domain.actionType && receipt.result.action?.pieceId === domain.pieceId);
