@@ -7406,6 +7406,16 @@ function actionSubmissionTool(input, choice, queryReceipts) {
   };
 }
 
+function shadeFinishAlternative(choice, input, receipts) {
+  if (choice.shadeReconsideration || !choice.plannerResult) return null;
+  const actions = actionIndex(input.spatialActionSpace);
+  const shade = actions.find(row => row.id === choice.plannerResult.recommendedCandidateId)?.action;
+  if (!shade?.assetPayment || !exactAssetPlacementReceipt(receipts, shade.domainId)) return null;
+  const finish = actions.filter(row => row.action?.actionType === "finish_activation"
+    && row.action.pieceId === shade.pieceId);
+  return finish.length === 1 ? finish[0].id : null;
+}
+
 function nativeAgentLoop(choice, input, queryReceipts, stage,
   memoryQueryAvailable = false, forceTerminal = false,
   experienceQueryAvailable = false) {
@@ -7481,6 +7491,12 @@ function nativeAgentLoop(choice, input, queryReceipts, stage,
       },
     },
   }] : [])];
+  const finishId = stage === "action" && shadeFinishAlternative(choice, input, queryReceipts);
+  const finishTool = finishId ? [{type: "function", function: {
+    name: "reconsider_shade_placement", strict: true,
+    description: "After seeing the exact Shade positions and card cost, you may return to Planning to finish the same Adept's activation instead. Explain the tradeoff. No action or card is committed.",
+    parameters: strictObject({candidateId: strictString(1,200,{enum:[finishId]}), reason: strictString(1,2000)}),
+  }}] : [];
   const singlePairQuestion = choice.comparisonPolicy==='consequences' && choice.changedRangedPair && choice.firstActorPerspectives;
   const boundedInteractiveTools = singlePairQuestion
     ? (stage==='planning' && !choice.changedRangedPrefetch && !choice.queryRounds
@@ -7492,7 +7508,7 @@ function nativeAgentLoop(choice, input, queryReceipts, stage,
     tools: (stage === 'planning' && !forceTerminal && choice.requireChangedRangedPair && !choice.changedRangedPrefetch &&
         choice.stageQueryRounds === 0 && !queryReceipts.some(r => r.queryKind === changedPairKind)
       ? [createStarcraftTmgNativeSpatialQueryToolV1({name:NATIVE_QUERY_TOOL_NAME,queryKinds:[changedPairKind]})]
-      : [...(forceTerminal ? [] : boundedInteractiveTools), ...phaseGoalTool, ...followUpTool, ...(stage==='planning' ? reserveFieldTool(input.reserveFieldRepair,terminalTool.function.parameters.properties.reserveComparison,terminalTool.function.parameters.properties.lifecycleAssessment) : []), terminalTool]).map(deepSeekStrictTool),
+      : [...(forceTerminal ? [] : boundedInteractiveTools), ...phaseGoalTool, ...followUpTool, ...finishTool, ...(stage==='planning' ? reserveFieldTool(input.reserveFieldRepair,terminalTool.function.parameters.properties.reserveComparison,terminalTool.function.parameters.properties.lifecycleAssessment) : []), terminalTool]).map(deepSeekStrictTool),
     continuationMessages: compactProviderContinuationMessages(choice, stage, input.spatialObservation),
   };
 }
@@ -8657,7 +8673,7 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       `When an exact ${STARCRAFT_TMG_FORMATION_SOLVER_TOOL_NAME} receipt is present, compare its measured geometry, tacticalMetrics and relationshipComparison; the requested objective weights guide local packing only and are not a strategic ranking, then choose exactly one formationOptionId. relationshipComparison is the Host's hypothetical post-placement view and includes every visible enemy Unit as well as requested objectives. Any enemyStationaryThreatProfileCount above zero means that enemy has at least one spatially covering stationary weapon profile; use its current-round lifecycle fields before describing immediate exposure. Any enemyStationaryThreatUnknownProfileKeys or enemyCurrentRoundStationaryThreatUnknownProfileKeys means range/target eligibility is present but line of sight is unresolved; never describe that option as outside the fire band, no current threat, zero exposure or safe. Read incomingStationaryFireEstimate when present: compare expected casualties, every exact legal removed-model list, lost occupied positions/formation reach, lost ranged contributors, exact current Fighting/Supporting losses, marker-by-marker control changes, probability of Supply reduction/zero, Supply freed for later deployment, VP awarded, and every exact reaction choice/cost against objective or scoring gain. Read incomingMoveThenFireEstimate too: a reachable current-round row is a live threat even while legal path and post-move line of sight remain conditional; a reachable next-round row is future planning pressure, not an immediate legal action. Unknown path or line of sight is never safety or zero risk. A Ranged Attack itself never includes movement. Current Supply—not raw model count—controls marker strength. Explain the tradeoff between mission progress, combat opportunities and exposure using the stated conditions. Use movementDistances for the selected endpoint and its comparison reference. movementComparison describes the measured distance change; tradeoff explains why to move there over holding or the other endpoint. Tempo alone explains an activation, not its destination. A small move, a retreat, or an uncertain future benefit may be deliberate. Advance and control objectives guide the sample of leader endpoints; follower orientation alone does not prove progress. Preserve unknown probability as uncertainty and give one concise publicReason. Leave slotAssignments empty to accept the Host's complete canonical identity assignment and per-slot public reasons; only submit assignments when a specific model identity must occupy a specific compatible slot, in which case cover every slot and model exactly once. Do not mix slots across options or hand-write replacement coordinates; the Host binds and revalidates the chosen formation.`,
       "When a formation comparison includes Native deltas, the baseline is the current frozen pre-action position and the projection is that option. A positive base-edge distance delta means farther; a negative value means closer. These are geometry changes, not victory points or proof of strategic benefit. Missing Native baselines or deltas remain unknown, never invented as zero.",
       "For any formation action, paymentChoicesForDecision lists exact minimal-card legal payments separately from spatial options when payment applies. Choose one paymentCardInstanceIds set from that list in the Action selection; choose [] only when no payment is required. The Host validates the chosen set against the full Rules domain and reinstantiates the final position-plus-payment action.",
-      "When an exact legal_asset_placement_options receipt is present, compare every returned option's tacticalMetrics and relationshipComparison before choosing exactly one placementOptionId. incomingCurrentRoundStationaryProfileCount and incomingCurrentRoundMoveThenFireProfileCount are current-round exposure after phase/activation/pass gates. incomingStationaryProfileCount and incomingMoveThenFireProfileCount are broader geometric planning bands and may be next-round pressure. Unknown hypothetical line of sight remains uncertainty, never safety. Compare the low-fire, objective, route and preferred-anchor facets instead of assuming the preferred anchor is best. When assetPayment is present, select the paymentCardInstanceIds yourself from the current Rules menu. The search establishes geometry only. Compare the cost of exhausting the selected cards against ending activation. Return assetPlacementSelection with that ID and one concise publicReason naming accepted current and future exposure, objective/route effect and plan continuity. Never call an option permanently safe or unthreatened when its selected relationshipComparison reports future profiles. Do not hand-write a replacement coordinate; the Host binds and revalidates the selected option.",
+      "When an exact legal_asset_placement_options receipt is present, compare every returned option's tacticalMetrics and relationshipComparison before choosing exactly one placementOptionId. incomingCurrentRoundStationaryProfileCount and incomingCurrentRoundMoveThenFireProfileCount are current-round exposure after phase/activation/pass gates. incomingStationaryProfileCount and incomingMoveThenFireProfileCount are broader geometric planning bands and may be next-round pressure. Unknown hypothetical line of sight remains uncertainty, never safety. Compare the low-fire, objective, route and preferred-anchor facets instead of assuming the preferred anchor is best. When assetPayment is present, select the paymentCardInstanceIds yourself from the current Rules menu. The search establishes geometry only. If reconsider_shade_placement is offered, you may use it instead of submit_decision to revisit ending activation without payment after seeing the positions. Compare the cost of exhausting the selected cards against ending activation. Return assetPlacementSelection with that ID and one concise publicReason naming accepted current and future exposure, objective/route effect and plan continuity. Never call an option permanently safe or unthreatened when its selected relationshipComparison reports future profiles. Do not hand-write a replacement coordinate; the Host binds and revalidates the selected option.",
       "Treat selectedActionIdentity as Rules-owned. The central currentGoal, selectedReason, plan and purpose must name its abilityName when one exists and preserve every applicable effectContract fact, including sourceText, targetKind, resultKind/resultAssetKind, immediateEffect, ongoingEffect and delayedEffect. forbiddenSubstitution states what this action is not. You may compare or reject another ability, but never describe that other ability or another effect family as the action being selected, activated, used or placed.",
       "When selectedActionIdentity.effectContract.futurePlanRequirement.required is true, submit a futureActionPlans item bound to the selected candidate. Continue keeps the existing strategy and persists only these bound items; revise replaces the plan. Name the intended consumer Unit, earliest timing, action, route/target, purpose, benefit and risk evidence, prerequisites, cancellation conditions and fallback. A vague reservePolicy sentence is not an executable future plan. This is a structure requirement, not a Host preference for using the capability.",
       "Treat selectedActionResourceContract and resourceCostsByChoice as Rules-owned. State every nonzero effective resource cost accurately. Never call a positive BM, CP or PE cost zero, free, or unspent; Supply is a separate contract.",
@@ -8894,6 +8910,11 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
     ] : []),
     ...(!planning ? [makeNode("planner-output", "plan-authority", "planner",
       choice.plannerResult)] : []),
+    ...(choice.shadeReconsideration ? [makeNode("shade-reconsideration", "seat-decision", "agent", {
+      earlierComparison: choice.shadeReconsideration.plannerResult.candidateComparisons,
+      proposedAlternative: choice.shadeReconsideration.candidateId,
+      reason: choice.shadeReconsideration.reason,
+    })] : []),
     makeNode("current-query-receipts", "typed-query-results", "rules_or_math",
       projectedQueryReceipts),
     ...(incomingFireFacts ? [makeNode("current-incoming-fire-facts",
@@ -11669,6 +11690,26 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
         }
       }
       const nativeTurn = attempt.safeOutput?.providerTurn;
+      const reconsider = nativeTurn?.toolCalls?.length === 1 && nativeTurn.toolCalls[0];
+      if (stage === "action" && reconsider?.name === "reconsider_shade_placement"
+        && typeof reconsider.arguments?.candidateId === "string"
+        && reconsider.arguments.candidateId === shadeFinishAlternative(choice, input, choice.queryReceipts)
+        && typeof reconsider.arguments.reason === "string" && reconsider.arguments.reason.trim()) {
+        match = await commitChoice(match, choice.choiceKey, draft => {
+          const current = draft.decisions[choice.choiceKey];
+          current.shadeReconsideration = {plannerResult: clone(current.plannerResult),
+            candidateId: reconsider.arguments.candidateId, reason: reconsider.arguments.reason,
+            sourceAttemptKey: attempt.attemptKey};
+          current.processedAttemptKeys.push(attempt.attemptKey);
+          current.stage = "planning";
+          current.plannerResult = null;
+          current.stageQueryRounds = 0;
+          current.stageCorrectionRounds = 0;
+          current.providerContinuationMessages = [];
+          current.status = "generating";
+        });
+        continue;
+      }
       const parts = responseParts(attempt.safeOutput);
       if (nativeTurn?.finishReason === "length"
         || nativeTurn?.issue === "output_truncated"
