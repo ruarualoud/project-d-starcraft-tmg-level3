@@ -46,14 +46,13 @@ export function currentDeploymentProbe(probe, rows, authority, observation = nul
     || !Number.isInteger(body.roll) || !Number.isInteger(body.distanceBudgetMilliInches)) return null;
   for (const [i, row] of rows.entries()) {
     const outcome = body.outcomes[i];
-    if (outcome.actionHash !== row.actionHash || outcome.unitId !== row.unitId || outcome.ref !== row.ref
+    if (!outcome || outcome.actionHash !== row.actionHash || outcome.unitId !== row.unitId || outcome.ref !== row.ref
       || !/^[a-f0-9]{64}$/.test(outcome.certificateHash)) return null;
     if (outcome.status === 'reachable' ? outcome.completeFormationApplied !== true
       : outcome.status !== 'unreachable' || !Number.isInteger(outcome.possibleLeaders) || outcome.possibleLeaders < 1
         || outcome.excludedLeaders !== outcome.possibleLeaders || outcome.completeTargetEndpointCover !== true) return null;
   }
   const reachable = body.outcomes.filter(outcome => outcome.status === 'reachable');
-  if (reachable.length !== 1) return null;
   if (body.version === 'deployment_reachability_v2') {
     const attacker = observation?.units?.find(unit => unit.unitId === body.attacker);
     const target = observation?.units?.find(unit => unit.unitId === body.target);
@@ -63,8 +62,12 @@ export function currentDeploymentProbe(probe, rows, authority, observation = nul
       chargeTarget:{unitId:target.unitId,name:target.unitName,side:target.sideKey}};
     const displayRows = body.outcomes.map((outcome,i) => ({ref:outcome.ref, deployedUnit:rows[i].unitName,
       deploymentLegal:true, opponentCanEngageOurTarget:outcome.status === 'reachable'}));
-    return {evidenceRef,roles,displayRows,finding:'opponent_can_engage_our_target_only_after_'+reachable[0].ref,observation:body};
+    let finding = 'opponent_cannot_engage_our_target_after_either';
+    if (reachable.length === 1) finding = 'opponent_can_engage_our_target_only_after_' + reachable[0].ref;
+    if (reachable.length === 2) finding = 'opponent_can_engage_our_target_after_both';
+    return {evidenceRef,roles,displayRows,finding,observation:body};
   }
+  if (reachable.length !== 1) return null;
   return {evidenceRef, finding:'only_' + reachable[0].ref + '_reaches_target', observation:body};
 }
 
