@@ -42,6 +42,27 @@ const compare = [{candidateId:deploy.domainId,reserveEntryRefs:['upper']}];
 const laterUse = {currentPlacementRef:'upper',windowRound:2,targetId:'objective',trigger:'If the enemy commits its screen to the objective',alreadyDeployedOutcome:'The unit already on the upper entry would take the screen volley before it could switch flanks.',onTriggerPreference:'held_reserve',advantage:'Use the uncovered entry without taking the screen volley.',fallback:'Take the covered entry if the screen holds.'};
 const modelComparison = {nowRef:'upper',deployNow:'Advance now by 3 inches.',waitInstead:'Give up one approach and preserve the opportunity to avoid the screen.',choiceReason:'Protect this reserve from the screen.',immediatePassBenefit:null,laterUse};
 const reserveCheck = (value,ctx=reserveInput,action=pass,extra={})=>assessReserveComparison(ctx,action,{reserveComparison:value,...extra},compare,(code,detail)=>Object.assign(new Error(detail),{code}));
+// Replay the cross-room failure on a measured deployment with another legal unit at the same entry.
+const openingBoard={...reserveInput,spatialObservation:{...reserveInput.spatialObservation,stateHash:room.stateHash,coverage:{visibleModelCount:0}},
+  deploymentComparison:{...reserveInput.deploymentComparison,rows:[...reserveInput.deploymentComparison.rows,
+    {...reserveInput.deploymentComparison.rows[0],candidateId:'unit-b',unit:'reserve-b',evidenceRef:'other-unit'}]}};
+const chosenDeploy={id:deploy.domainId,action:{actionType:'deploy'}};
+const reviewChoice=(reason,ctx=openingBoard)=>reserveCheck({...modelComparison,choiceReason:reason},ctx,chosenDeploy);
+for (const reason of ['Only this Siege Tank placement is legal; none of the other reserve units can legally deploy from this entry.',
+  'The referee confirmed that the enemy Raptor can already charge our Stalker after this deployment, while the alternative completely prevents that charge.'])
+  assert.throws(()=>reviewChoice(reason),e=>e.reserveRepairField==='choiceReason');
+for (const reason of ['I prefer this deployment. Another unit is also legal.',
+  'This is not the only legal placement.', 'Only this unit can legally deploy at the proposed exact coordinates.',
+  'If an opposing Raptor deploys later, it might charge a unit on this lane.',
+  'The referee has not confirmed the enemy can charge our unit.'])
+  reviewChoice(reason);
+reviewChoice('This is the only legal deployment.',{...openingBoard,deploymentComparison:reserveInput.deploymentComparison});
+assert.throws(()=>reserveCheck(modelComparison,openingBoard,chosenDeploy,{publicPlanSummary:{visibleFacts:['Only this Siege Tank placement is legal.']}}),{code:'PLANNER_DEPLOYMENT_PUBLIC_FACT_CONTRADICTED'});
+reserveCheck(modelComparison,openingBoard,chosenDeploy,{publicPlanSummary:{visibleFacts:['More than one legal deployment is available.']}});
+const crossRow={...modelComparison,otherPlacements:[{ref:'other-unit',evaluation:'The reserve is the only legal deployment.'}]};
+assert.throws(()=>reserveCheck(crossRow,openingBoard,chosenDeploy),e=>e.reserveRepairField==='otherPlacements');
+reviewChoice('The enemy can now charge our unit.',{...openingBoard,spatialObservation:{...openingBoard.spatialObservation,stateHash:'different-board'}});
+reviewChoice('The enemy can now charge our unit.',{...openingBoard,spatialObservation:{...openingBoard.spatialObservation,units:[{unitId:'enemy',sideRelation:'opponent'}]}});
 assert.equal(reserveWindowFacts(reserveInput).nextOrdinaryRound,2);
 assert.equal(reservePlanItem(reserveCheck(modelComparison),'pass').intendedUnitId,'reserve-a');
 for (const advantage of ['Deploying this unit in round 2 provides no benefit over deploying it now.','Waiting has no incremental advantage over the same deployment now.','等待反而更差。','留兵没有额外收益。']) {

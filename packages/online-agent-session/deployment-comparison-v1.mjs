@@ -185,6 +185,34 @@ export function measuredDeploymentDistanceConflict(survey, row, description) {
   return null;
 }
 
+// Compare affirmative current claims with positive evidence. A bounded miss or a
+// future opponent arrival cannot establish what another placement rules out.
+export function measuredDeploymentFactConflict(input, survey, row, description) {
+  if (typeof description !== 'string' || !row || !description.trim()) return null;
+  const alternative = row.actualEntry && survey.rows.find(other => other.status === 'exact'
+    && other.evidenceRef && other.unit && other.unit !== row.unit && other.actualEntry === row.actualEntry
+    && other.target === row.target);
+  const observation = input.spatialObservation;
+  const empty = observation?.stateHash === survey.authority.stateHash
+    && observation?.coverage?.visibleModelCount === 0 && observation.units?.length === 0;
+  for (const clause of description.split(/[.;!?。；！？]/u)) {
+    if (/\b(?:if|unless|might|could later|previously thought|had assumed)\b|如果|假设|若对方|此前以为/iu.test(clause)) continue;
+    if (alternative) {
+      const exclusive = /\b(?:only this [^,]{0,60}(?:placement|deployment|unit) is legal|(?:is|as) the (?:only|sole) (?:exact |legal |verified |top[- ]entry )*(?:placement|deployment)|(?:no|none of the) other (?:reserve )?units? can legally deploy)|(?:唯一(?:合法|可合法)(?:的)?(?:部署|入场)|其他(?:所有)?(?:预备队|单位)(?:均|都)?(?:无法|不能)合法(?:部署|入场))/iu;
+      const narrower = /\b(?:except|at (?:these|the proposed|this exact) coordinates|at (?:this|the) (?:exact |same )?anchor|(?:deployment|placement) (?:that|which|with|for)|for (?:this|the selected) (?:unit|formation|tank))\b|仅就该坐标|这个精确锚点|对该单位而言/iu;
+      if (exclusive.test(clause) && !narrower.test(clause) && !/\b(?:not|never) (?:the )?(?:only|sole)\b|并非唯一|不是唯一/iu.test(clause))
+        return 'Another unit, '+alternative.unit+', also has a referee-checked deployment from '+row.actualEntry+' toward '+row.target+' (receipt '+alternative.evidenceRef+'). Compare their consequences at the measured scope.';
+    }
+    if (empty) {
+      const affirmative = /\b(?:enemy|oppos(?:ing|ition)|opponent.s?)\b[^,.;]{0,100}\b(?:can (?:already |now )?|is (?:already )?able to )(?:charge|engage)\b|(?:敌方|对手)[^，。]{0,32}(?:已能|现在能|可以立即)(?:冲锋|接敌)/iu;
+      const denied = /\b(?:not confirmed|not established|not shown|no evidence|no proof|cannot confirm|unknown whether|does not (?:mean|prove|confirm|establish)(?: that)?)\b|尚未确认|没有证据|并未证实/iu;
+      if (affirmative.test(clause) && !denied.test(clause))
+        return 'The current seat observation contains zero fielded models. Deploying this reserve adds no opposing attacker. A later enemy arrival is conditional; this placement does not verify an enemy charge.';
+    }
+  }
+  return null;
+}
+
 export function measuredDeploymentSelection(input,candidateId,ref,purpose) {
   const survey=boundDeploymentSurvey(input);
   const row=survey?.rows.find(r=>r.candidateId===candidateId && r.evidenceRef===ref && r.status==='exact');

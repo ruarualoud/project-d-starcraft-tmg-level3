@@ -1,4 +1,4 @@
-import {boundDeploymentSurvey, measuredDeploymentDistanceConflict} from './deployment-comparison-v1.mjs';
+import {boundDeploymentSurvey, measuredDeploymentDistanceConflict, measuredDeploymentFactConflict} from './deployment-comparison-v1.mjs';
 
 export function reserveWindowFacts(input) {
   const survey = boundDeploymentSurvey(input);
@@ -162,13 +162,35 @@ export function assessReserveComparison(input, selected, raw, comparisons, rejec
     fail('Compare a measured position for the unit you selected to deploy.', 'nowRef');
   if (type==='deploy' && raw.measuredDeploymentRef && raw.measuredDeploymentRef!==row.evidenceRef)
     fail('Compare the actual selected measured placement in nowRef.', 'nowRef');
-  const descriptions = type==='deploy' ? ['deployNow','choiceReason'] : ['deployNow'];
-  const distanceIssues = descriptions.map(field=>({field,detail:measuredDeploymentDistanceConflict(input.deploymentComparison,row,comparison[field])})).filter(i=>i.detail);
-  if (distanceIssues.length) {
-    const error=reject('PLANNER_RESERVE_WINDOW_COMPARISON_INVALID',distanceIssues[0].detail);
-    error.reserveRepairFields=distanceIssues.map(i=>i.field);
-    error.reserveRepairField=distanceIssues.length>1 ? 'reserveFields' : distanceIssues[0].field;
+  const survey = input.deploymentComparison;
+  const fields = ['deployNow','waitInstead','choiceReason'];
+  const issues = [];
+  for (const field of fields) {
+    const description = comparison[field];
+    const describesEndpoint = field==='deployNow' || (type==='deploy' && field==='choiceReason');
+    const detail = measuredDeploymentFactConflict(input,survey,row,description)
+      || (describesEndpoint && measuredDeploymentDistanceConflict(survey,row,description));
+    if (detail) issues.push({field,detail});
+  }
+  for (const other of Array.isArray(comparison.otherPlacements) ? comparison.otherPlacements : []) {
+    if (!other) continue;
+    const placement = facts.rows.find(r=>r.evidenceRef===other.ref);
+    const detail = measuredDeploymentFactConflict(input,survey,placement,other.evaluation);
+    if (detail) { issues.push({field:'otherPlacements',detail}); break; }
+  }
+  if (issues.length) {
+    const error=reject('PLANNER_RESERVE_WINDOW_COMPARISON_INVALID',issues.map(i=>i.detail).join(' '));
+    error.reserveRepairFields=issues.map(i=>i.field);
+    error.reserveRepairField=issues.length>1 ? 'reserveFields' : issues[0].field;
     throw error;
+  }
+  // A comparison may also be copied into the public record as a purported fact.
+  // These fields are outside the retained comparison and need a fresh submission.
+  for (const text of [raw.plan?.currentGoal,raw.publicPlanSummary?.plan,raw.publicPlanSummary?.purpose,
+    raw.publicPlanSummary?.visibleFacts,raw.publicPlanSummary?.calculations,raw.assessment?.evidenceFor,
+    raw.assessment?.evidenceAgainst].flat()) {
+    const detail = measuredDeploymentFactConflict(input,survey,row,text);
+    if (detail) throw reject('PLANNER_DEPLOYMENT_PUBLIC_FACT_CONTRADICTED',detail);
   }
   if (type==='pass') {
     const selectingActor=/\b(?:current (?:legal )?menu (?:only )?(?:exposes|offers|lists) (?:only )?first[- ]actor selection|select(?:ing)? player[12] (?:as (?:the )?first actor|keeps? the current initiative))\b|当前(?:唯一|仅有|只提供)(?:的)?(?:有限动作|行动)?(?:是|为)?选(?:择)?先手/iu;
