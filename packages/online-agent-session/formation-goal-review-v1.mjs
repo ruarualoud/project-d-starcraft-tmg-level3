@@ -1,7 +1,9 @@
 import {hashStarcraftTmgContract as hash} from '../authoritative-engine/referee-crypto-v1.mjs';
 
-export function formationReceiptMatchesRequestV1(receipt,request,{recordedKey,currentKey}={}) {
-  if(recordedKey)return recordedKey===currentKey;
+export function formationReceiptMatchesRequestV1(receipt,request,{recordedKey,currentKey,compatibleRecordedKeys=[],requiredSolverVersion}={}) {
+  if(requiredSolverVersion && receipt?.result?.schemaVersion !== requiredSolverVersion)return false;
+  if(recordedKey)return recordedKey===currentKey
+    || receipt?.status==='exact'&&Array.isArray(compatibleRecordedKeys)&&compatibleRecordedKeys.includes(recordedKey);
   const result=receipt?.result;
   if(!result)return false;
   if(request.preferredAnchor&&hash(request.preferredAnchor)!==hash(result.preferredAnchor))return false;

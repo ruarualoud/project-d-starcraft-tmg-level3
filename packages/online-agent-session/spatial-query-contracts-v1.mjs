@@ -1,5 +1,6 @@
 // One vocabulary for model tools, Host binding and Rules adapters. A contract
 // describes what is computed, not a strategic instruction or future guarantee.
+import { DARK_SWARM_MODEL_OVERLAP } from './native-shade-point-rejection-v1.mjs';
 import { isOfficialSpatialRejectionCodeV1 } from '../rule-atoms/official-spatial-proposal-error-v1.mjs';
 import { STATIC_FORMATION_OBJECTIVE_CONTRACT_V1, STATIC_FORMATION_OBJECTIVES_CONTRACT_V1,
   STATIC_FORMATION_JOINT_SEARCH_DEFAULTS_V1 } from './formation-intent-contract-v1.mjs';
@@ -102,6 +103,9 @@ export const STARCRAFT_TMG_SPATIAL_QUERY_CONTRACTS_V1 = Object.freeze({
   attack_probability: contract("delegated", true, "advisory_estimate",
     "One current ranged or explicit single-target melee attack: damage, casualties, currentSupplyBefore/After and survivor/loss distributions belong to targetUnitId, NOT attackerUnitId. To measure my unit surviving an enemy attack, choose the enemy as attacker and my unit as target on an explicitly selected legal conditional scene/domain. The reverse direction measures a different question. Optional melee reactions are excluded",
     "The attacker's own survival, automatic mutual melee exchange, charge reach/probability, multi-target melee Precision policy, automatic return-fire, sequential combined volleys, guaranteed casualties or future enemy choice"),
+  'assault.inspect_changed_pair': contract('delegated', false, 'exact',
+    'Read checked ordinary direct-shot geometry for the changed enemy and the named friendly unit if either side takes first actor. Arguments {enemyUnitId,ownUnitId} must match the offered pair.',
+    'Other targets, special firing origins, damage or an opponent response'),
   fire_zone_exchange: contract("delegated", false, "advisory_estimate",
     "Separate current ranged attacks plus scoped movement forecasts; each attack has its own conditional damage/loss distribution",
     "Return-fire damage/survival, joint or sequential combined attack losses, whole-game utility or current action legality. Received-damage fields are unmeasured, not zero. Use an explicitly selected response scene and attack_probability for a single conditional enemy attack"),
@@ -172,7 +176,9 @@ export function canReportSpatialCandidateRejectionV1(kind) {
 export function validSpatialCandidateRejectionV1(kind, result) {
   return canReportSpatialCandidateRejectionV1(kind) && result?.proposalAccepted === false
     && typeof result.domainId === 'string' && result.domainId.length > 0
-    && result.scope === 'supplied_candidate_only' && isOfficialSpatialRejectionCodeV1(result.reason)
+    && result.scope === 'supplied_candidate_only'
+    && (isOfficialSpatialRejectionCodeV1(result.reason) || result.reason === 'BATTLEFIELD_ASSET_TOKEN_OVERLAPS_MODEL'
+      || (kind === 'instantiate_parameterized_action' && result.reason === DARK_SWARM_MODEL_OVERLAP))
     && /^[0-9a-f]{64}$/u.test(result.proposalHash)
     && Object.keys(result).every(key => ['domainId', 'proposalHash', 'proposalAccepted', 'scope', 'reason'].includes(key));
 }
@@ -190,6 +196,9 @@ export function inspectStarcraftTmgSpatialQueryResultV1(kind, response) {
     return response.rulesAuthority === true && validSpatialCandidateRejectionV1(kind, r)
       ? null : "spatial_candidate_rejection_invalid";
   }
+  if (kind === 'assault.inspect_changed_pair' && (r.status !== 'checked' || r.scope !== 'ordinary_direct_shot'
+      || r.directions?.length !== 2 || r.otherTargets !== 'not_checked'
+      || r.directions.some(d => !['cannot_target','geometry_allows','unknown'].includes(d.relation)))) return 'changed_ranged_pair_result_invalid';
   if (kind === "space.inspect_relationships" && !Array.isArray(r.relationships)) return "relationship_query_result_invalid";
   if (["space.solve_formation", "legal_formation_options", "legal_asset_placement_options"].includes(kind)) {
     const options = kind === "legal_asset_placement_options" ? r.placementOptions : r.formationOptions;

@@ -123,6 +123,14 @@ export function createWave4LegacyOverwatchControlScene(inputs) {
   scenario:{kind:'legacy_auto_turret_current_snapshot_native_control',fullMatchAdmission:false,modelCalls:0}};
 }
 
+export function createWave4ScopedNativeRuntime({inputs,runtimeInitialState,characteristicRuntimeDefinitionIds,sourceDefinitionIds,runtimeOptions,roundControl,roundDefinitionIds}) {
+  const nativeActions = createOfficialCharacteristicStatusComponentRuntimeV2({ context: inputs.context,
+      spatialState: runtimeInitialState, definitionIds: characteristicRuntimeDefinitionIds, sourceDefinitionIds, ...runtimeOptions });
+    const source=roundControl ? createOfficialEngineeringScopedRoundRuntimeV1({ context: inputs.context, state:runtimeInitialState, nativeActions,
+      definitionIds: roundDefinitionIds || inputs.scope.definitionIds }) : nativeActions;
+  return source;
+}
+
 export async function bindWave4TurretRoom({ inputs, state, sourceDefinitionIds, runtimeOptions, scenario, directory, humanConfirmed = false, humanParameterConstraints=false, roundControl = false, roundDefinitionIds,
   characteristicRuntimeDefinitionIds=['unit:infested_missile_turret/detection-any-phase@1'],runtimeInitialState=state,expectedNativeRuntimeHash }) {
   const restoredInitial=runtimeInitialState!==state;
@@ -154,10 +162,7 @@ export async function bindWave4TurretRoom({ inputs, state, sourceDefinitionIds, 
       throw Error('WAVE4_SIGNED_GENERATED_PREFIX_RUNTIME_INITIAL_REQUIRED');
   }
   const sourceRuntimeFor = () => {
-    const nativeActions = createOfficialCharacteristicStatusComponentRuntimeV2({ context: inputs.context,
-      spatialState: runtimeInitialState, definitionIds: characteristicRuntimeDefinitionIds, sourceDefinitionIds, ...runtimeOptions });
-    const source=roundControl ? createOfficialEngineeringScopedRoundRuntimeV1({ context: inputs.context, state:runtimeInitialState, nativeActions,
-      definitionIds: roundDefinitionIds || inputs.scope.definitionIds }) : nativeActions;
+    const source=createWave4ScopedNativeRuntime({inputs,runtimeInitialState,characteristicRuntimeDefinitionIds,sourceDefinitionIds,runtimeOptions,roundControl,roundDefinitionIds});
     if(restoredInitial&&source.descriptor.runtimeHash!==expectedNativeRuntimeHash)throw Error('WAVE4_RUNTIME_INITIAL_BINDING_MISMATCH');
     return source;
   };

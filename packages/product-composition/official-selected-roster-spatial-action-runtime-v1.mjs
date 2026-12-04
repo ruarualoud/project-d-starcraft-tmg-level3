@@ -1,3 +1,4 @@
+import { assertOfficialReserveArrivalOutsideOpponentZoneV1 } from '../rule-atoms/official-summon-rules-kernel-v1.mjs';
 import { OFFICIAL_SEEK_BLOODSHED_ID, hasOfficialSlayerTerrainDirectionsV1, hasOfficialSlayerCertifiedDirectionsV1, hasOfficialSlayerCompoundTerrainV1,
   hasOfficialSlayerDirectedActionsV1, hasOfficialSlayerElevatedDirectionsV1, officialSlayerFormationTerrainV1 }
   from './official-slayer-bloodshard-v1.mjs';
@@ -100,7 +101,7 @@ import { officialRectangleUnionCoversBasesV1 } from
 
 export const OFFICIAL_SELECTED_ROSTER_SPATIAL_ACTION_RUNTIME_ID =
   "starcraft-tmg-official-selected-roster-spatial-action-runtime-v1";
-export const OFFICIAL_SELECTED_ROSTER_SPATIAL_ACTION_RUNTIME_VERSION = "1.6.0";
+export const OFFICIAL_SELECTED_ROSTER_SPATIAL_ACTION_RUNTIME_VERSION = "1.6.2";
 export const OFFICIAL_SELECTED_ROSTER_SPATIAL_PARAMETER_KIND =
   "official_selected_roster_spatial_path_v1";
 export const OFFICIAL_SELECTED_ROSTER_SPATIAL_PLAN_SCHEMA =
@@ -850,6 +851,15 @@ function domainFor(state, sideKey, piece, actionType, context) {
       engagedEnemyUnitIds: context.engagement.enemyUnitIds,
       engagementHash: context.engagement.engagementHash || null,
       entrySegments: actionType === "deploy" ? entrySegments(state, sideKey, piece, supply) : [],
+      ...(actionType === "deploy" ? { reserveDeploymentEnemyZones: {
+        scope: "all_final_model_bases", appliesToExistingFieldedUnits: false,
+        sourceSection: "core:5.6",
+        sideKey: sideKey === "player1" ? "player2" : "player1",
+        rectangles: state.officialDeploymentGeometryBinding.entryEdgesByPlayer[
+          sideKey === "player1" ? "player2" : "player1"].segments.map(edge => ({
+            segmentId: edge.segmentId, ...clone(edge.zoneRectangle),
+          })),
+      } } : {}),
       supply: actionType === "deploy" ? supply : null,
       modelBaseGeometryDataBundleHash:
         state.officialModelBaseGeometryDataBundle.bundleHash,
@@ -1308,20 +1318,14 @@ export function assertOfficialRavenReserveEntryClearanceV1(state, piece, placeme
   }
 }
 
-function assertOutsideEnemyDeploymentZone(state, piece, placements) {
-  const enemySide = piece.sideKey === 'player1' ? 'player2' : 'player1';
-  const zones = state.officialDeploymentGeometryBinding.entryEdgesByPlayer[enemySide].segments.map(edge => {
-    const { xMin, xMax, yMin, yMax } = edge.zoneRectangle;
-    return createOfficialPhysicalFootprintV1({ objectId: edge.segmentId, kind: 'terrain', shape: 'rectangle',
-      center: { xMilliInches: milli((xMin + xMax) / 2), yMilliInches: milli((yMin + yMax) / 2) },
-      widthMilliInches: milli(xMax - xMin), depthMilliInches: milli(yMax - yMin), rotationDegrees: 0 });
-  });
-  for (const position of placements) {
-    const model = piece.models.find(entry => entry.id === position.modelId);
-    const footprint = modelFootprintAt(state, piece, model, position);
-    if (zones.some(zone => physicalInteriorsOverlap(footprint, zone))) {
-      fail('SELECTED_SPATIAL_DEPLOY_ENEMY_ZONE_OF_INFLUENCE', model.id);
-    }
+export function assertOfficialReserveDeploymentOutsideEnemyZoneV1(state, piece, placements) {
+  const rows=placements.map(position=>({modelId:position.modelId,
+    footprint:modelFootprintAt(state,piece,piece.models.find(model=>model.id===position.modelId),position)}));
+  try { assertOfficialReserveArrivalOutsideOpponentZoneV1(state,piece.sideKey,rows); }
+  catch(error) {
+    if(String(error.message).startsWith('SUMMON_OPPONENT_ZONE_OF_INFLUENCE:'))
+      fail('SELECTED_SPATIAL_DEPLOY_ENEMY_ZONE_OF_INFLUENCE',String(error.message).split(':').slice(1).join(':'));
+    throw error;
   }
 }
 
@@ -1914,9 +1918,11 @@ function instantiateSpatialGeometry(state, domain, parameters, preserveWaypoints
   const placements = canonicalPlacements(domain, leadingModelId,
     parameters.placements, endpoint);
   const crossedForceWallTokenIds = assertForceWallTraversal(state, piece, leadingModel, path, placements);
-  if (localEntry) {
-    assertUnitEntryElevation(state,segment,placements);
-    assertOutsideEnemyDeploymentZone(state, piece, placements);
+  if (localEntry) assertUnitEntryElevation(state,segment,placements);
+  // Every reserve deployment has the same opposing-zone restriction,
+  // including ordinary table edges. Validate every final model base.
+  if (domain.actionType === 'deploy') {
+    assertOfficialReserveDeploymentOutsideEnemyZoneV1(state, piece, placements);
   }
   assertOfficialRavenReserveEntryClearanceV1(state, piece, placements, segment);
   const large = prepareLargeTerrainRemoval(state, piece, leadingModel, path, placements);
@@ -3584,6 +3590,7 @@ export function createOfficialSelectedRosterSpatialActionRuntimeV1(state) {
     activeSpeedAndDisengageModifiersApplied: true,
     afterActionAbilityWindowIntegrated: true,
     legalSpacePreviewApplyAndQueryShareInstantiation: true,
+    opposingZoneCheckedForEveryReserveModel: true,
     sourceRefreshPerformed: false,
     productionRoomEligible: false,
     rulesTruth: "official_selected_roster_spatial_runtime",
@@ -3641,9 +3648,9 @@ export function checkOfficialSelectedRosterDeployLeaderPathV1(state, domain, par
   assertForceWallTraversal(state, piece, leadingModel, path, placements);
   const large = prepareLargeTerrainRemoval(state, piece, leadingModel, path, placements);
   assertOfficialRavenReserveEntryClearanceV1(state, piece, placements, segment);
+  if (segment.kind === 'unit_base_perimeter') assertUnitEntryElevation(state, segment, placements);
+  assertOfficialReserveDeploymentOutsideEnemyZoneV1(state, piece, placements);
   if (segment.kind === 'unit_base_perimeter') {
-    assertUnitEntryElevation(state, segment, placements);
-    assertOutsideEnemyDeploymentZone(state, piece, placements);
     specialTerrainResult(large.state, piece, 'move', domain, leadingModel.id, path, placements, parameters, modelGaps);
   } else {
     deployTerrainResult(large.state, piece, { leadingModelId: leadingModel.id, canonicalPath: path }, placements);

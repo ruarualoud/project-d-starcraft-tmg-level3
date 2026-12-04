@@ -1,3 +1,4 @@
+import { isDarkSwarmPointDomain } from './native-shade-point-rejection-v1.mjs';
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/transition-v1.mjs";
 import { projectStarcraftTmgThreatActionWindowV1 } from
@@ -8,8 +9,12 @@ import { projectStarcraftTmgIncomingStationaryFireEstimateV1 } from
   "./legal-formation-search-v1.mjs";
 import { projectOfficialOmegaWormPieceV1 } from
   "../product-composition/official-selected-roster-ability-runtime-v1.mjs";
+import { getOfficialModelBaseGeometryProfileV1 } from
+  '../source-data/official-model-base-geometry-data-bundle-v1.mjs';
 import { getOfficialBattlefieldAssetComponentFootprintV1 } from
   "../source-data/official-battlefield-asset-component-profile-v1.mjs";
+import {createOfficialSelectedRosterRangedQueryBatchV1} from
+  "../product-composition/official-selected-roster-ranged-action-runtime-v1.mjs";
 import { createOwnedOfficialBattlefieldAssetInstantiationStateV1 } from
   "../product-composition/official-battlefield-asset-family-adapter-v1.mjs";
 
@@ -115,7 +120,7 @@ function footprintGap(left, right) {
 function footprintForProfile(coordinate, profile) {
   if (!object(profile)) return null;
   const extent = tokenHalfExtents(profile);
-  if (String(profile.baseShape || profile.shape || "round") === "square") {
+  if (["square","rectangle","rectangular"].includes(String(profile.baseShape || profile.shape || "round"))) {
     return rectangleFootprint(coordinate, extent.x, extent.y);
   }
   return roundFootprint(coordinate, Math.max(extent.x, extent.y));
@@ -570,7 +575,42 @@ function pointSegmentDistance(point, startValue, endValue) {
   });
 }
 
+// An inscribed circle stays within a rotated model base. Its distance is a
+// conservative rejection bound; Native still verifies the complete footprints.
+function specialUnitPlacementOrder(state,source,generated) {
+  const radius=Math.min(generated.extent.x,generated.extent.y);
+  const occupied=(state.pieces||[]).filter(activePiece).flatMap(piece=>
+    (piece.models||[]).filter(model=>model.isDestroyed!==true&&model.isOnField!==false)
+      .map(model=>({point:worldPoint(model),radius:Math.min(model.baseWidthInches,model.baseDepthInches)*500,
+        enemy:piece.sideKey!==source.sideKey}))).filter(model=>model.point&&Number.isFinite(model.radius));
+  const objectives=[...(state.board?.missionMarkers||[]),...(state.board?.markers||[])]
+    .filter(m=>m.isRemoved!==true).map(markerCoordinate).filter(Boolean);
+  const gap=Number(source.constraints?.minimumEnemyGapMilliInchesExclusive||0);
+  const eligible=[],discarded=[];
+  for(const candidate of generated.candidates){
+    const at=candidate.coordinate;
+    let enemyClearance=Infinity,rejection=null;
+    for(const model of occupied){
+      const separation=pointDistance(at,model.point)-radius-model.radius;
+      if(model.enemy)enemyClearance=Math.min(enemyClearance,separation);
+      if(separation < -2 || model.enemy&&gap>0&&separation<gap-2){
+        rejection=separation < -2 ? 'MODEL_BASE_GEOMETRY_PLACEMENT_OVERLAP' : 'UNIT_LIFECYCLE_ENEMY_SEPARATION_REQUIRED';break;
+      }
+    }
+    if(rejection){discarded.push({...candidate,geometryRejection:rejection});continue;}
+    eligible.push({candidate,anchor:pointDistance(at,generated.preferred),enemyClearance,
+      objective:Math.min(Infinity,...objectives.map(point=>pointDistance(at,point)))});
+  }
+  const anchor=[...eligible].sort((a,b)=>a.anchor-b.anchor);
+  const objective=[...eligible].sort((a,b)=>a.objective-b.objective||a.anchor-b.anchor);
+  const clearance=[...eligible].sort((a,b)=>b.enemyClearance-a.enemyClearance||a.anchor-b.anchor);
+  const ordered=new Set();
+  for(let i=0;i<eligible.length;i++)for(const list of [anchor,objective,clearance])ordered.add(list[i].candidate);
+  return [...ordered,...discarded];
+}
+
 function candidatePrefilterFailure(state, source, contract, candidate) {
+  if(candidate.geometryRejection)return candidate.geometryRejection;
   const footprint = footprintForProfile(candidate.coordinate,
     contract.physicalProfile);
   if (!footprint) return null;
@@ -657,11 +697,17 @@ function candidatePrefilterFailure(state, source, contract, candidate) {
 }
 
 function placementKind(source) {
+  if (isDarkSwarmPointDomain(source)) return 'coordinate';
+  if(source.actionType==='set_psionic_transfer_shade'
+    &&source.parameterKind==='official_psionic_transfer_token_placement_v1'
+    &&source.parameterSchema?.coordinate?.coordinateUnit==='milli-inch')return 'coordinate';
   if (source.actionType === "resolve_battlefield_asset_ability"
     && source.parameterSchema?.coordinate?.type
       === "world_point_milli_inches") {
     return "coordinate";
   }
+  if (source.actionType === 'resolve_unit_lifecycle_ability' && source.effectKind === 'set_special_unit'
+    && source.parameterSchema?.coordinate?.type === 'world_point_milli_inches') return 'coordinate';
   if (source.actionType === "resolve_unit_lifecycle_ability"
     && source.effectKind === "spawn_creep_tumor"
     && source.parameterSchema?.coordinate?.type === "world_point_milli_inches") {
@@ -684,10 +730,20 @@ export function isStarcraftTmgAssetPlacementDomainV1(domain) {
 
 function placementContract(source, state) {
   const kind = placementKind(source);
+  if (isDarkSwarmPointDomain(source)) {
+    return { kind, coordinateOnly: true, physicalProfile: getOfficialBattlefieldAssetComponentFootprintV1(
+      state.officialBattlefieldAssetComponentProfile, 'dark_swarm') };
+  }
+  if(source.actionType==='set_psionic_transfer_shade'&&kind==='coordinate')
+    return {kind,physicalProfile:source.constraints?.tokenProfile,shade:true};
   if (kind === "parent_contact_coordinate") {
     return { kind: "coordinate", parentBaseContactRequired: true,
       physicalProfile: getOfficialBattlefieldAssetComponentFootprintV1(
         state.officialBattlefieldAssetComponentProfile, "creep_tumor") };
+  }
+  if (kind === 'coordinate' && source.effectKind === 'set_special_unit' && source.constraints?.createdUnitRecordKey) {
+    const physicalProfile=getOfficialModelBaseGeometryProfileV1(state.officialModelBaseGeometryDataBundle,source.constraints.createdUnitRecordKey);
+    return {kind,physicalProfile,specialUnit:true};
   }
   if (kind === "coordinate") return { kind,
     physicalProfile: source.constraints?.physicalTokenProfile };
@@ -720,7 +776,8 @@ function payments(domain) {
   const rows = Array.isArray(rowsByChoice?.default)
     ? rowsByChoice.default
     : object(rowsByChoice) ? Object.values(rowsByChoice).flat() : [];
-  const direct = domain.parameterSchema?.paymentCardInstanceIds?.enum;
+  const direct = domain.parameterSchema?.paymentCardInstanceIds?.enum
+    ||domain.parameterSchema?.paymentCardInstanceIds?.choices;
   const first = rows.find(Array.isArray)
     || (Array.isArray(direct) ? direct.find(Array.isArray) : null);
   return first ? [...new Set(first.map(String))].sort() : [];
@@ -743,7 +800,9 @@ function candidateGenerator(state, domain, request, contract) {
   }
   const physicalTokenProfile = contract.physicalProfile;
   const extent = tokenHalfExtents(physicalTokenProfile);
-  const preferred = preferredAnchor(request, width, height);
+  const caster = contract.coordinateOnly && state.pieces?.find(piece => piece.id === source.pieceId);
+  const casterPoint = caster && worldPoint(caster.models?.find(model => model.isOnField !== false && !model.isDestroyed));
+  const preferred = worldPoint(request?.preferredAnchor) || casterPoint || preferredAnchor(request, width, height);
   const candidates = new Map();
   const add = (point, sourceCandidateKind) => {
     const coordinate = worldPoint(point);
@@ -789,6 +848,8 @@ function candidateGenerator(state, domain, request, contract) {
   }
 
   ring(preferred, [0, 1_500, 3_000, 6_000], "preferred_anchor_neighborhood");
+
+  if (casterPoint) ring(casterPoint, [2_000, 3_000, 4_000, 5_000], "active_unit_neighborhood");
 
   const entrySegments = state.officialDeploymentGeometryBinding
     ?.entryEdgesByPlayer?.[source.sideKey]?.segments || [];
@@ -867,9 +928,13 @@ export function searchStarcraftTmgLegalAssetPlacementOptionsV1(input = {}) {
     throw new TypeError("LEGAL_ASSET_PLACEMENT_SEARCH_INPUT_INVALID");
   }
   // All candidates belong to this one read-only query. Own the complete state
-  // once so native source validators can reuse immutable verified data without
-  // trusting/fixing/freezing the caller's mutable Room aggregate or old results.
-  state = createOwnedOfficialBattlefieldAssetInstantiationStateV1(state);
+  // once through the existing Native ranged batch when its catalogue is bound.
+  // Composed instantiation then reuses that private immutable provenance instead
+  // of rescanning the entire state at every ranged enumeration. Asset actions
+  // still pass complete Native instantiation with the unchanged candidate budget.
+  state = object(state.officialAttackProfileCatalogueV2)
+    ? createOfficialSelectedRosterRangedQueryBatchV1(state, {sideKey: domain.sideKey}).snapshot
+    : createOwnedOfficialBattlefieldAssetInstantiationStateV1(state);
   const contract = placementContract(source, state);
   if (!contract) {
     throw new TypeError("LEGAL_ASSET_PLACEMENT_DOMAIN_UNSUPPORTED");
@@ -883,9 +948,9 @@ export function searchStarcraftTmgLegalAssetPlacementOptionsV1(input = {}) {
   const maximumCandidateAttempts = Number.isSafeInteger(requestedAttempts)
     ? Math.max(1, Math.min(20_000, requestedAttempts)) : DEFAULT_MAX_ATTEMPTS;
   const generated = candidateGenerator(state, source, request, contract);
-  const baseParameters = {
-    activeUnitId: String(source.parameterSchema.activeUnitId?.const
-      || source.pieceId),
+  const baseParameters = contract.coordinateOnly ? {} : {
+    ...(contract.shade?{}:{activeUnitId: String(source.parameterSchema.activeUnitId?.const
+      || source.pieceId)}),
     paymentCardInstanceIds: payments(source),
   };
   const candidatePool = [];
@@ -893,9 +958,11 @@ export function searchStarcraftTmgLegalAssetPlacementOptionsV1(input = {}) {
   let attemptedCandidateCount = 0;
   let prefilteredCandidateCount = 0;
   let instantiatedCandidateCount = 0;
-  for (const candidate of generated.candidates) {
+  const orderedCandidates=contract.specialUnit ? specialUnitPlacementOrder(state,source,generated) : generated.candidates;
+  const exactPoolTarget = contract.specialUnit || contract.coordinateOnly ? maximumOptions * 2 : DEFAULT_STRATEGIC_CANDIDATE_POOL;
+  for (const candidate of orderedCandidates) {
     if (attemptedCandidateCount >= maximumCandidateAttempts
-      || candidatePool.length >= DEFAULT_STRATEGIC_CANDIDATE_POOL) break;
+      || candidatePool.length >= exactPoolTarget) break;
     attemptedCandidateCount += 1;
     const prefilterFailure = candidatePrefilterFailure(
       state, source, contract, candidate);
@@ -931,9 +998,7 @@ export function searchStarcraftTmgLegalAssetPlacementOptionsV1(input = {}) {
         rulesAuthority: true,
         trainingTruth: false,
       };
-      const tactical = projectStarcraftTmgAssetPlacementMetricsV1({
-        state, domain, coordinate: candidate.coordinate,
-      }) || {};
+      const tactical = tacticalPlacementProjection(state,source,contract,candidate) || {};
       candidatePool.push({ ...optionCore,
         placementOptionId: hashStarcraftTmgContract(optionCore),
         relationshipComparison: clone(tactical.relationshipComparison || null),
@@ -979,6 +1044,7 @@ export function searchStarcraftTmgLegalAssetPlacementOptionsV1(input = {}) {
       exactInstantiationCount: instantiatedCandidateCount,
       maximumCandidateAttempts,
       maximumOptions,
+      ...(contract.specialUnit?{exactPoolTarget,candidateOrder:'anchor_objective_enemy_clearance_interleaved'}:{}),
       strategicCandidatePoolCount: candidatePool.length,
       candidateGenerationDeterministic: true,
       cheapGeometryPrefilterOnlyRejects: true,

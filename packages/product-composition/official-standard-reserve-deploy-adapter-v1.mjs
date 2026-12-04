@@ -1,3 +1,4 @@
+import { assertOfficialReserveArrivalOutsideOpponentZoneV1 } from '../rule-atoms/official-summon-rules-kernel-v1.mjs';
 import { isDeepStrictEqual } from "node:util";
 
 import { hashStarcraftTmgContract } from
@@ -24,7 +25,7 @@ import { verifyOfficialStandardActionRouteCatalogueV1 } from
 
 export const OFFICIAL_STANDARD_RESERVE_DEPLOY_ADAPTER_ID =
   "official-standard-reserve-deploy-adapter-v1";
-export const OFFICIAL_STANDARD_RESERVE_DEPLOY_ADAPTER_VERSION = "1.0.0";
+export const OFFICIAL_STANDARD_RESERVE_DEPLOY_ADAPTER_VERSION = "1.0.1";
 export const OFFICIAL_STANDARD_RESERVE_DEPLOY_PARAMETER_KIND =
   "official_standard_reserve_deploy_path_v1";
 export const OFFICIAL_STANDARD_RESERVE_DEPLOY_PLAN_SCHEMA =
@@ -371,21 +372,14 @@ function placementProjection(state, pieceId, positions) {
   return { state: projected, actor };
 }
 function assertOutsideOpponentZone(state, sideKey, result) {
-  const opponentEntries = Object.entries(
-    state.officialDeploymentGeometryBinding.entryEdgesByPlayer || {},
-  ).filter(([key]) => key !== sideKey).flatMap(([, entry]) => entry.segments || []);
-  for (const placement of result.placements) {
-    const footprintBounds = bounds(placement.footprint);
-    for (const segment of opponentEntries) {
-      const rectangle = segment.zoneRectangle;
-      const zone = { minX: milli(rectangle.xMin), maxX: milli(rectangle.xMax),
-        minY: milli(rectangle.yMin), maxY: milli(rectangle.yMax) };
-      if (boundsOverlap(footprintBounds, zone, -TOLERANCE)) {
-        fail("STANDARD_DEPLOY_ENEMY_ZONE_OF_INFLUENCE", placement.modelId);
-      }
-    }
+  try { assertOfficialReserveArrivalOutsideOpponentZoneV1(state,sideKey,result.placements); }
+  catch(error) {
+    if(String(error.message).startsWith('SUMMON_OPPONENT_ZONE_OF_INFLUENCE:'))
+      fail('STANDARD_DEPLOY_ENEMY_ZONE_OF_INFLUENCE',String(error.message).split(':').slice(1).join(':'));
+    throw error;
   }
 }
+
 function assertLeadingPathClear(state, piece, model, start, endpoint, geometryBundle) {
   const startFootprint = createOfficialModelBaseFootprintV1({ piece, model,
     dataBundle: geometryBundle, position: { ...start, rotationDegrees: 0 } });

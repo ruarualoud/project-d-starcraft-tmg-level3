@@ -1,7 +1,8 @@
-import { Worker } from "node:worker_threads";
+import {withMovementBaseline} from './movement-decision-evidence-v1.mjs';
+import { Worker, getEnvironmentData } from "node:worker_threads";
 import { availableParallelism } from "node:os";
 import { acquireStarcraftTmgCpuAdmissionV1 } from "./shared-cpu-admission-v1.mjs";
-import { projectStarcraftTmgFormationRelationshipComparisonV1 } from
+import { projectStarcraftTmgFormationRelationshipComparisonV1, STARCRAFT_TMG_LEGAL_FORMATION_SEARCH_VERSION } from
   "./legal-formation-search-v1.mjs";
 
 export async function compareStarcraftTmgFormationBatchInWorkersV1(
@@ -22,6 +23,9 @@ export async function compareStarcraftTmgFormationBatchInWorkersV1(
     requestedWorkers: Math.min(jobs.length, 4, Math.max(1, availableParallelism())),
     family: "formation_comparison", observeProgress: observe });
   const workerCount = admission.workerCount;
+  const sourceLoader = getEnvironmentData('starcraft-tmg.frozen-source-loader');
+  const solverUrl = import.meta.resolve('./legal-formation-search-v1.mjs');
+  const spatialRulesUrl = import.meta.resolve('../product-composition/official-selected-roster-spatial-action-runtime-v1.mjs');
   const results = new Array(jobs.length);
   const workers = [];
   const failures = [];
@@ -46,7 +50,8 @@ export async function compareStarcraftTmgFormationBatchInWorkersV1(
     };
     try {
       worker = new Worker(new URL("./formation-comparison-worker-v1.mjs", import.meta.url), {
-        workerData: { state, profileCpu: profileCpu === true }, execArgv: [],
+        workerData: { state, profileCpu: profileCpu === true, solverUrl, spatialRulesUrl },
+        execArgv: sourceLoader ? ['--import', sourceLoader] : [],
       });
       workers.push(worker);
     } catch (error) {
@@ -60,8 +65,10 @@ export async function compareStarcraftTmgFormationBatchInWorkersV1(
       if (message.cpuProfileSummary) observe({ stage: "formation_comparison_cpu_profile",
         index: currentJob, ...message.cpuProfileSummary });
       observe({ stage: "worker_comparison_completed", index: currentJob,
+        solverVersion: message.solverVersion ?? null,
         startedAtMs: message.startedAtMs, completedAtMs: message.completedAtMs });
-      if (message.ok === true) results[currentJob] = message.result;
+      if (message.ok === true && message.solverVersion === STARCRAFT_TMG_LEGAL_FORMATION_SEARCH_VERSION)
+        results[currentJob] = message.result;
       else failures.push({ index: currentJob,
         code: String(message.code || "WORKER_COMPARISON_FAILED") });
       currentJob = null;
@@ -85,7 +92,7 @@ export async function compareStarcraftTmgFormationBatchInWorkersV1(
           || "WORKER_UNDISPATCHED" });
       results[index] = projectStarcraftTmgFormationRelationshipComparisonV1(jobs[index]);
     }
-    return results;
+    return results.map((row,index)=>withMovementBaseline(row,jobs[index].baseline));
   } finally {
     await Promise.all(workers.map(worker => worker.terminate().catch(() => {})));
     await admission.release();

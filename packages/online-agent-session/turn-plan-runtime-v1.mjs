@@ -1,5 +1,6 @@
 import { assertSameOfficialQueryReleaseV2 } from '../source-data/official-release-context-v2.mjs';
 import { SPATIAL_RECEIPT_STATUSES_V1 } from './spatial-query-contracts-v1.mjs';
+import { reservePlanItem } from './reserve-window-comparison-v1.mjs';
 import { spatialQueryAuthorityRejectionV1 } from './spatial-query-receipt-contract-v1.mjs';
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/transition-v1.mjs";
@@ -481,6 +482,23 @@ function proposalInActionSpace(proposal, actionSpace) {
   return false;
 }
 
+// A completed tactical goal may still leave its unit's after-action window open.
+function isVerifiedActivationClosure(state, input, authorityValue, proposal) {
+  if (state.plan.status !== "completed" || state.lastAssessment?.verdict !== "complete"
+    || authorityValue.effectiveActingSideKey !== state.scope.seatKey || authorityValue.ownPassedCurrentPhase
+    || proposal?.kind !== "parameterized" || !object(proposal.parameters)
+    || Object.keys(proposal.parameters).length) return false;
+  const domain = input.spatialActionSpace.parameterDomains?.find(entry => entry.domainId === proposal.domainId);
+  if (domain?.actionType !== "finish_activation" || domain.parameterKind !== "official_selected_roster_finish_activation_v1"
+    || domain.sideKey !== state.scope.seatKey || domain.constraints?.windowStage !== "after_action") return false;
+  return input.intent?.queryReceipts?.some(receipt => receipt.queryKind === "instantiate_parameterized_action"
+    && receipt.status === "exact" && receipt.rulesAuthority === true && receipt.result?.proposalAccepted === true
+    && receipt.result.domainId === domain.domainId && receipt.result.action?.actionType === "finish_activation"
+    && receipt.result.action.sideKey === domain.sideKey && receipt.result.action.pieceId === domain.pieceId
+    && receipt.authority?.seatKey === domain.sideKey && receipt.authority.stateRevision === authorityValue.stateRevision
+    && receipt.authority.stateHash === authorityValue.stateHash);
+}
+
 function queryRefs(receipts, authorityValue, input) {
   return (Array.isArray(receipts) ? receipts : []).map((receipt) => {
     if (!object(receipt)
@@ -914,13 +932,23 @@ export function createStarcraftTmgTurnPlanRuntimeV1(options = {}) {
       const candidate = (input.spatialActionSpace.parameterDomains || []).find(
         entry => entry.domainId === amendment?.candidateId);
       const domain = candidate?.sourceDomain || candidate;
+      const reserve = amendment?.reserveComparison;
+      const ownPass = reserve && input.spatialActionSpace.finiteActions?.some(entry =>
+        entry.candidateId === amendment.candidateId && entry.action?.actionType === 'pass'
+        && entry.action.sideKey === state.scope.seatKey && entry.action.phase === 'movement');
+      const reserveBound = ownPass && reserve.seat === state.scope.seatKey
+        && reserve.sourceRound === (input.roomProjection?.state?.round ?? authorityValue.round)
+        && reserve.laterUse?.windowRound === reserve.sourceRound + 1
+        && input.spatialActionSpace.parameterDomains?.some(entry => entry.actionType === 'deploy' && entry.pieceId === reserve.laterUse.unitId)
+        && amendment.futureActionPlans?.length === 1
+        && hashStarcraftTmgContract(amendment.futureActionPlans[0]) === hashStarcraftTmgContract(reservePlanItem(reserve, amendment.candidateId));
       if (!object(amendment)
         || amendment.schemaVersion
           !== "starcraft_tmg_bounded_future_action_plan_amendment_v1"
         || normalized.verdict !== "continue" || amendment.modelVerdict !== "continue"
         || amendment.strategicPlanReplacementAllowed !== false
         || amendment.basePlanHash !== sourcePlan.planHash
-        || !domain?.effectContract?.futurePlanRequirement?.required
+        || !(reserve ? reserveBound : domain?.effectContract?.futurePlanRequirement?.required)
         || ["roomId", "matchBindingHash", "stateRevision", "stateHash",
           "legalSpaceHash"].some(key => amendment.authority?.[key]
             !== authorityValue[key])
@@ -1042,10 +1070,10 @@ export function createStarcraftTmgTurnPlanRuntimeV1(options = {}) {
       || state.lastAssessment?.authority?.stateHash !== authorityValue.stateHash) {
       throw new TypeError("a current PlanAssessment is required before a decision");
     }
-    if (state.plan.status !== "active") {
+    const proposal = clone(input.intent?.proposal);
+    if (state.plan.status !== "active" && !isVerifiedActivationClosure(state, input, authorityValue, proposal)) {
       throw new TypeError("the agent seat is not active for an ActionIntent");
     }
-    const proposal = clone(input.intent?.proposal);
     if (!proposalInActionSpace(proposal, input.spatialActionSpace)) {
       throw new TypeError("ActionIntent proposal is absent from current ActionSpace");
     }

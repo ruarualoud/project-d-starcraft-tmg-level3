@@ -1,3 +1,22 @@
+import {publicRolledHitPoolV1} from '../client-domain/viewer-projection-v3.mjs';
+import {firstActorOptionEvidence, firstActorOptionEvidenceIssue, firstActorFactWeights, firstActorPerspectiveIssue, firstActorPerspectiveRows, pendingChangedRangedPair, changedPairKind} from './changed-ranged-pair-query-v1.mjs';
+import {candidateEvidenceFacts, candidateFactCitationIssue} from './candidate-evidence-facts-v1.mjs';
+import {changedAssaultMatchupsV1, readAssaultPriorityEvidenceV1} from './assault-priority-evidence-v1.mjs';
+import {DECISION_CHANGE_REVIEW_V1,projectDecisionChangeReviewV1,decisionReviewSnapshotFromRetainedPromptV1,decisionChangeReviewSubmissionSchemaV1,validateDecisionChangeReviewV1,DECISION_CHANGE_REVIEW_INSTRUCTION_V1,selectLastStrategicReviewChoiceV1} from './decision-change-review-v1.mjs';
+import {createPlanningSelectionIndex, planningSelectionSchema, resolvePlanningSelection} from './planning-action-selection-v1.mjs';
+import {DEPLOYMENT_COMPARISON_VERSION,collectDeploymentSurvey,boundDeploymentSurvey,deploymentPassEvidence,citesDeploymentEvidence,projectDeploymentSurveyForPlanning,measuredDeploymentSelection,deploymentPurposeReview,deploymentSurveyInstruction} from './deployment-comparison-v1.mjs';
+import {reserveWindowFacts, reserveComparisonSchema, assessReserveComparison, reservePlanItem} from './reserve-window-comparison-v1.mjs';
+import {MOVEMENT_OPPORTUNITY_VERSION,proposeMovementOpportunity,movementOpportunityOutcome,decisionBoardMarkers} from './movement-opportunity-v1.mjs';
+import {projectRelationshipTerrain} from './relationship-observation-terrain-v1.mjs';
+import {reuseStarcraftTmgFormationIntentV1} from './existing-formation-intent-v1.mjs';
+import {classifyStarcraftTmgPlacementArgumentRepairV1} from './placement-query-argument-repair-v1.mjs';
+import {reactionPaymentChoicesForPromptV1, projectReactionPaymentNodeV1, planReactionPaymentPromptRetryV1} from './reaction-payment-prompt-recovery-v1.mjs';
+import {projectExactGeometryVectorsV3} from './exact-geometry-vectors-v3.mjs';
+import {planGeometryVectorPromptRetryV1,projectCurrentQueryReceiptsWithGeometryVectorsV3} from './geometry-vector-prompt-recovery-v1.mjs';
+import {projectMapQueryReceiptForPromptV1,planMapQueryPromptRetryV1} from './map-query-prompt-recovery-v1.mjs';
+import {projectDecisionGoalsForPromptV1, isMovementOption, movementDistances, movementEndpointFacts, smallMovementReview,
+  compareMovementSelection} from './movement-decision-evidence-v1.mjs';
+export {projectDecisionGoalsForPromptV1} from './movement-decision-evidence-v1.mjs';
 import {compactStrategyEntry} from '../strategy-skills/strategy-prompt-entry-v1.mjs';
 import { projectFormationMetricsForDecisionV1 } from "./formation-decision-facts-v1.mjs";
 import { projectPostgameExperienceIndexV1 } from "../strategy-skills/postgame-experience-memory-v1.mjs";
@@ -21,6 +40,7 @@ import { normalizeProviderJsonDocumentV1 } from
   "../secure-provider-runtime/provider-response-outcome-v1.mjs";
 import { STARCRAFT_TMG_LIVE_OUTPUT_CAPACITY_POLICY_VERSION,
   planStarcraftTmgOutputCapacityRecoveryV1,
+  selectStarcraftTmgChoiceOutputLimitV1,
   effectiveStarcraftTmgSemanticCorrectionsV1 } from
   "./live-output-capacity-policy-v1.mjs";
 import {
@@ -63,9 +83,14 @@ import {
   applyStarcraftTmgParameterFailureRecoveryV1,
   planStarcraftTmgLegacyParameterReplanV1,
   planStarcraftTmgRelocationPlannerRecoveryV1,
-  applyStarcraftTmgRelocationPlannerRecoveryV1,
+  applyStarcraftTmgRelocationPlannerRecoveryV1, savedPointPlacementCorrectionV1,
   applyStarcraftTmgLegacyParameterReplanV1,
 } from "./action-parameter-contract-v1.mjs";
+
+import { DARK_SWARM_MODEL_OVERLAP } from './native-shade-point-rejection-v1.mjs';
+import {planSavedShadePlacementRequeryV1} from './shade-placement-query-recovery-v1.mjs';
+import {planShadeParameterExhaustionReplanV1,applyShadeParameterExhaustionReplanV1,isShadePlannerAttemptInvalidatedV1,planShadePlannerResurrectionRepairV1,applyShadePlannerResurrectionRepairV1} from './shade-parameter-planner-handoff-v1.mjs';
+import {planStarcraftTmgFormationQueryRecoveryV1} from './formation-query-recovery-v1.mjs';
 
 export const STARCRAFT_TMG_LIVE_FLASH_DECISION_PORT_VERSION =
   "starcraft_tmg_live_flash_decision_port_v1";
@@ -82,18 +107,20 @@ const INDEPENDENT_READONLY_QUERY_KINDS = new Set(
   STARCRAFT_TMG_INDEPENDENT_READONLY_QUERY_KINDS_V1,
 );
 const NATIVE_PLANNING_SUBMIT_TOOL_NAME = "submit_planning";
+const FOLLOW_UP_PATCH_TOOL = "correct_planning_follow_ups";
+const PHASE_GOAL_PATCH_TOOL = "correct_first_actor_goal";
 const NATIVE_DECISION_SUBMIT_TOOL_NAME = "submit_decision";
 const PROMPT_POLICY_VERSION =
-  "starcraft_tmg_planner_action_spatial_intent_solver_v61_explicit_planner_selection";
+  "starcraft_tmg_planner_action_spatial_intent_solver_v75_small_move_opportunity_cost";
 const JSON_CHANNEL_PROMPT_POLICY_VERSION =
-  "starcraft_tmg_planner_action_spatial_intent_solver_v62_json_explicit_planner_selection";
+  "starcraft_tmg_planner_action_spatial_intent_solver_v76_json_small_move_opportunity_cost";
 const PROVIDER_INTERACTION_MODES = new Set([
   "native_tools", "json_channels_v1",
 ]);
 const ACTION_SHAPE_NORMALIZATION_VERSION =
-  "starcraft_tmg_live_action_shape_normalization_v80_threat_verb_scope";
+  "starcraft_tmg_live_action_shape_normalization_v84_small_move_basis";
 const PLANNER_SHAPE_NORMALIZATION_VERSION =
-  "starcraft_tmg_live_planner_shape_normalization_v53_threat_verb_scope";
+  "starcraft_tmg_live_planner_shape_normalization_v56_executable_movement_comparison";
 export const STARCRAFT_TMG_MAX_SEMANTIC_CORRECTION_ROUNDS_PER_CHOICE = 3;
 const NATIVE_QUERY_KINDS = STARCRAFT_TMG_SPATIAL_QUERY_KINDS_V1;
 const HOST_DEFERRED_QUERY_KINDS = new Set([
@@ -163,7 +190,9 @@ const SELECTED_ACTION_EFFECT_CLAIM_PATTERNS = Object.freeze({
   force_field_place:
     /\bforce\s+field\s+(?:token|barrier)\b|力场(?:标记|屏障)/iu,
   reserve_deploy_indicator:
-    /\breserve[- ]deploy\s+(?:beacon|indicator)\b|\bfaction\s+indicator\b|预备队部署(?:信标|指示物)|势力指示物/iu,
+    // Faction Indicator is shared with Scanner Sweep. Only a distinctive
+    // reserve-entry effect can contradict a detection-indicator contract.
+    /\breserve[- ]deploy\s+(?:beacon|indicator)\b|\bdeploy(?:s|ed|ing)?\s+(?:(?:one|a|an)\s+)?(?:ground\s+)?unit\s+from\s+reserves\b|\b(?:ground\s+)?unit\s+(?:(?:may|can|will)\s+)?deploy(?:s|ed|ing)?\s+from\s+reserves\b|预备队部署(?:信标|指示物)|从预备队部署/iu,
   shade_token_place:
     /\bshade\s+token\b|\bshade\s+displacement\b|暗影(?:标记|位移)/iu,
   omega_network:
@@ -477,14 +506,14 @@ function placementSearchFacts(choice) {
   return entries;
 }
 
-function placementSearchKey(request) {
+function placementSearchKey(request, solverVersion = STARCRAFT_TMG_LEGAL_FORMATION_SEARCH_VERSION) {
   const args = clone(request.arguments);
   // This sentence is retained in the strategic record, but the formation
   // solver never uses it to produce geometry. Rewording it is not new work.
   if (FORMATION_QUERY_KINDS.has(request.queryKind)) delete args.tacticalPurpose;
   return hashStarcraftTmgContract({ queryKind: request.queryKind,
     ...(FORMATION_QUERY_KINDS.has(request.queryKind) ? {
-      solverVersion: STARCRAFT_TMG_LEGAL_FORMATION_SEARCH_VERSION,
+      solverVersion,
     } : {}),
     arguments: args });
 }
@@ -514,6 +543,7 @@ function placementRequestForPlanner(choiceKey, candidateId, searchRequest, query
     queryKind,
     arguments: {
       domainId: candidateId, maximumOptions: Number(searchRequest.maximumOptions || 4),
+      ...([16,96].includes(searchRequest.maximumCandidateAttempts) ? {maximumCandidateAttempts:searchRequest.maximumCandidateAttempts} : {}),
       ...(object(searchRequest.preferredAnchor) ? {preferredAnchor: clone(searchRequest.preferredAnchor)} : {}),
       tacticalPurpose: String(searchRequest.tacticalPurpose || ''),
       ...(FORMATION_QUERY_KINDS.has(queryKind) ? {formationObjectives: clone(searchRequest.formationObjectives || [])} : {}),
@@ -659,7 +689,60 @@ function planPlacementHandoffRecovery(choice, input) {
   };
 }
 
+
+export function firstActorPhaseRepairSource(choice, attempt, issues) {
+  if (!choice.bindFirstActorEvidence || !issues?.length || !issues.every(i =>
+    i.code==='PLANNER_SELECTED_ACTION_IDENTITY_CONTRADICTED' &&
+    ['assessment.currentGoal','plan.currentGoal'].includes(i.field) &&
+    i.claimedEffectKind?.startsWith('first_actor_phase_') && i.expectedEffectKind?.startsWith('first_actor_phase_'))) return null;
+  const calls = attempt.safeOutput?.providerTurn?.toolCalls;
+  if (calls?.length !== 1 || calls[0].name !== NATIVE_PLANNING_SUBMIT_TOOL_NAME) return null;
+  const raw = calls[0].arguments;
+  if (raw?.currentGoalSource !== 'plan.currentGoal' || !raw.plan?.currentGoal ||
+      !choice.firstActorPerspectives?.some(r=>r.candidateId===raw.recommendedCandidateId)) return null;
+  return {attemptKey:attempt.attemptKey,candidateId:raw.recommendedCandidateId,
+    queryReceiptHash:choice.changedRangedPrefetch?.receiptHash,rawHash:hashStarcraftTmgContract(raw)};
+}
+
+function firstActorPhaseRepairInput(input, choice) {
+  const source = choice.firstActorPhaseRepair;
+  if (!source || !choice.bindFirstActorEvidence ||
+      !source.queryReceiptHash || source.queryReceiptHash!==choice.changedRangedPrefetch?.receiptHash ||
+      !['roomId','matchBindingHash','seatKey','stateRevision','stateHash','legalSpaceHash'].every(key =>
+        choice.authority?.[key] !== undefined && choice.authority[key] === input.spatialActionSpace?.authority?.[key]) ||
+      choice.authority.seatKey!==input.scope?.seatKey) return null;
+  const attempt = choice.attempts[source.attemptKey];
+  const calls = attempt?.safeOutput?.providerTurn?.toolCalls;
+  if (attempt?.status!=='completed' || calls?.length!==1 || calls[0].name!==NATIVE_PLANNING_SUBMIT_TOOL_NAME ||
+      hashStarcraftTmgContract(calls[0].arguments)!==source.rawHash) return null;
+  return {...source,raw:calls[0].arguments};
+}
+
 function decisionInputForChoice(input, choice) {
+  if (choice?.bindFirstActorEvidence) {
+    input = {...input,firstActorOptionRows:firstActorOptionEvidence(input,choice),
+      firstActorPhaseRepair:firstActorPhaseRepairInput(input,choice), firstActorFollowUpScope:choice.firstActorFollowUpScope};
+  }
+  if (['scoped','consequences'].includes(choice?.comparisonPolicy)) input = {...input, candidateEvidenceFacts: candidateEvidenceFacts(input, choice),
+    candidateFactCitationScope: choice.candidateFactCitationScope ?? 'candidate'};
+  if (choice?.verifyFollowUpMenu === true) input = {...input, verifyFollowUpMenu: true,
+    scopedFollowUpForecast: choice.scopedFollowUpForecast === true};
+  if (choice?.followUpRepair && choice.comparisonPolicy === 'consequences') {
+    const source=choice.followUpRepair;
+    const attempt=choice.attempts?.[source.attemptKey];
+    const calls=attempt?.safeOutput?.providerTurn?.toolCalls;
+    if (attempt?.status==='completed' && calls?.length===1 && calls[0].name===NATIVE_PLANNING_SUBMIT_TOOL_NAME &&
+        hashStarcraftTmgContract(calls[0].arguments)===source.rawHash && calls[0].arguments.recommendedCandidateId===source.candidateId &&
+        choice.authority.seatKey===input.scope?.seatKey &&
+        ['roomId','matchBindingHash','seatKey','stateHash','stateRevision','legalSpaceHash','spatialObservationHash'].every(k=>
+          choice.authority[k]!==undefined && choice.authority[k]===input.spatialActionSpace?.authority?.[k]) &&
+        choice.authority.spatialActionSpaceHash===input.spatialActionSpace?.actionSpaceHash &&
+        hashStarcraftTmgContract(choice.queryReceipts.map(r=>r.queryReceiptHash))===source.receiptsHash) {
+      input={...input, followUpRepair:{...source,raw:calls[0].arguments}};
+    }
+  }
+  if (choice?.deploymentComparison) input={...input,deploymentComparison:choice.deploymentComparison};
+  if (choice?.movementOpportunity) input={...input,movementOpportunity:choice.movementOpportunity};
   const certainFailedCharges = inspectStarcraftTmgCertainFailedChargeCandidatesV1({
     spatialActionSpace: input.spatialActionSpace,
     spatialObservation: input.spatialObservation,
@@ -685,6 +768,9 @@ function decisionInputForChoice(input, choice) {
       !unavailable.has(String(entry.domainId))),
   };
   return { ...input, spatialActionSpace, legalSpace,
+    ...(input.candidateEvidenceFacts && unavailable.size ? {
+      candidateEvidenceFacts: input.candidateEvidenceFacts.filter(fact => !unavailable.has(fact.candidateId))
+    } : {}),
     hostPlacementSearchResults: searchFacts,
     hostCandidateExclusions: certainFailedCharges.map((entry) => ({
       candidateId: entry.candidateId,
@@ -771,6 +857,14 @@ function selectedActionIdentity(actionSpace, candidateId) {
     actionType: String(action?.actionType || "unknown"),
     pieceId: action?.pieceId || null,
     abilityName: action?.abilityName || null,
+    ...(action?.actionType === 'choose_first_actor' ? {chosenFirstActorSideKey:action.chosenFirstActorSideKey,...(action.phase ? {phase:action.phase} : {})} : {}),
+    ...(action?.actionType === "pass" ? { actionBoundary: {
+      scope: "current_phase_for_side", forfeitsRemainingCurrentPhaseActions: true,
+      finishesOnlyOneUnitActivation: false,
+    } } : action?.actionType === "finish_activation" ? { actionBoundary: {
+      scope: "current_unit_activation", forfeitsRemainingCurrentPhaseActions: false,
+      finishesOnlyOneUnitActivation: true,
+    } } : {}),
     effectKind: action?.effectKind || null,
     effectContract: clone(action?.effectContract
       || SELECTED_ACTION_EFFECT_CONTRACTS[action?.effectKind] || null),
@@ -888,6 +982,15 @@ function claimedAbilityAfterActionVerb(fragment, abilityNames) {
   return null;
 }
 
+function declaredFirstActorPhase(opening) {
+  const leadingPhase = /^(?:choose|select)\s+(?:(?:the|current)\s+)*(movement|assault|combat)(?:[- ]phase)?\s+(?:first[- ]actor|opening|first activation)\b/iu.exec(opening);
+  if (leadingPhase) return leadingPhase[1].toLowerCase();
+  const trailingPhase = /^(?:choose|select)\s+(?:player\s*[12]|p[12]|self|the opponent)\s+(?:(?:as\s+)?(?:the\s+)?first actor|to act first)\s+(?:in|for)\s+(?:the\s+)?(movement|assault|combat)\s+phase\b/iu.exec(opening);
+  if (trailingPhase) return trailingPhase[1].toLowerCase();
+  const chinese = /^(?:选择|指定|让)\s*(?:(?:我方|对方|己方|P[12])\s*(?:在)?\s*)?(移动|突击|战斗)阶段(?:的)?(?:先动|先手|先行)/iu.exec(opening);
+  return chinese ? {移动:'movement',突击:'assault',战斗:'combat'}[chinese[1]] : null;
+}
+
 export function inspectStarcraftTmgSelectedActionIdentityClaimsV1(input = {}) {
   const candidateId = String(input.candidateId || "");
   const selectedIdentity = selectedActionIdentity(
@@ -898,6 +1001,77 @@ export function inspectStarcraftTmgSelectedActionIdentityClaimsV1(input = {}) {
   }
   const fragments = selectedActionIdentityClaimFragments(input.value,
     input.stage === "planning" ? "planning" : "action", candidateId);
+  const firstActor = selectedIdentity.chosenFirstActorSideKey;
+  if (firstActor) {
+    const contradictions = [];
+    for (const entry of fragments) {
+      if (!/^(?:assessment\.currentGoal|plan\.currentGoal|publicPlanSummary\.(?:plan|purpose|currentGoal)|selectedReason|intent\.(?:currentGoal|purpose)|publicDecisionSummary\.(?:plan|purpose))$/u.test(entry.field)) continue;
+      const opening = entry.text.split(/[.!?。！？]/u, 1)[0];
+      if (/\b(?:if|unless|could|might|next round|next phase)\b|如果|假如|若|下回合|下一阶段/iu.test(opening)) continue;
+      const claimedPhase = declaredFirstActorPhase(opening);
+      if (claimedPhase && selectedIdentity.phase && claimedPhase !== selectedIdentity.phase) {
+        contradictions.push({field:entry.field, text:entry.text,
+          claimedEffectKind:'first_actor_phase_'+claimedPhase, expectedEffectKind:'first_actor_phase_'+selectedIdentity.phase});
+      }
+      const claim = /^(?:choose|select)\s+(?:player\s*|p)([12])\s+(?:(?:as\s+)?(?:the\s+)?(?:assault[- ]phase\s+)?first actor\b|to act first\b)|^(?:选择|让)\s*(?:玩家|席位|P)\s*([12])\s*(?:先动|先行动|先手)/iu.exec(opening);
+      if (!claim) continue;
+      const claimed = 'player' + (claim[1] || claim[2]);
+      if (claimed !== firstActor) contradictions.push({field:entry.field,text:entry.text,
+        claimedEffectKind:'first_actor_'+claimed,expectedEffectKind:'first_actor_'+firstActor});
+    }
+    return freeze({status:contradictions.length ? 'contradicted' : 'consistent', selectedIdentity,
+      identityBinding:'rules_candidate_id', checkedClaims:fragments, contradictions,
+      selectedIdentityMentioned:contradictions.length === 0 && fragments.some(f => f.text.includes(firstActor)),
+      correctionIssues:contradictions.map(c => ({...c,
+        code:input.stage==='planning'?'PLANNER_SELECTED_ACTION_IDENTITY_CONTRADICTED':'ACTION_SELECTED_ACTION_IDENTITY_CONTRADICTED',
+        selectedActionIdentity:clone(selectedIdentity),correctionScope:'selected_action_factual_claims',
+        repairInstruction:c.expectedEffectKind.startsWith('first_actor_phase_')
+          ? 'Update the current goal to match the selected first-actor candidate in the '+selectedIdentity.phase+' phase.'
+          : 'The selected candidate assigns the first activation to '+firstActor+'. Match the stated intention and candidate ID; the first-player marker is separate.'}))});
+  }
+  if (selectedIdentity.actionType === "pass") {
+    const unitFinish = /(?:^|[^a-z])(?:closes?|finish(?:es|ing)?|ends?|completes?)[ ]+(?:only[ ]+)?(?:(?:the|this)[ ]+)?(?!(?:side|phase|turn|army|player[12]?)['’]s)[\p{L}\p{N}_-]+['’]s[ ]+(?:movement[ ]+|current[ ]+)?activation(?:$|[^a-z])|(?:current|legal)[ ]+finish_activation|(?:结束|完成|收尾)(?:当前|这支|该)?(?:单位|编队)(?:的)?(?:移动)?激活/iu;
+    const contradictions = fragments.filter(entry =>
+      [...String(entry.text).matchAll(new RegExp(unitFinish.source, "giu"))]
+        .some(match => !effectClaimIsNegated(entry.text, match.index))).map(entry => ({
+        field:entry.field,text:entry.text,claimedEffectKind:'unit_finish_activation',
+        expectedEffectKind:'phase_pass',
+      }));
+    const menu = phasePassMenuFacts(input.spatialActionSpace);
+    const summary = input.stage === "planning" ? parsedPublicPlanSummary(input.value?.publicPlanSummary)
+      : input.value?.publicDecisionSummary;
+    const facts = Array.isArray(summary?.visibleFacts)
+      ? summary.visibleFacts.map((text, index) => ({field: "visibleFacts." + index, text: String(text)})) : [];
+    const initiativeChoice = /\b(?:only|select(?:ing)?|use|execute|choose)\s+(?:(?:the|only|single|live|current|finite|player[12])\s+){0,6}(?:choose_first_actor\b|initiative[- ](?:choice|continuation|option)\b)|(?:当前唯一(?:的)?(?:有限)?(?:行动|选项)(?:是|为)|本手选择)(?:选择)?先动方/iu;
+    const noOtherChoice = /\b(?:menu|index|space)\s+(?:shows?|exposes?|offers?|contains?|has)\s+(?:only\s+(?:a\s+)?pass\b|no\s+(?:(?:competing|current|legal)\s+)*non[- ]pass\s+(?:action|option|candidate)s?\b)|(?:当前|本手)(?:合法)?(?:菜单|选项)(?:里)?(?:仅有|只有|仅剩)(?:跳过|放弃|pass)/iu;
+    const kinds = [
+      [initiativeChoice, "choose_first_actor"],
+      ...(menu && (menu.finiteActionTypes.some(type => type !== "pass")
+        || Object.keys(menu.parameterizedOptionCounts).some(type => type !== "pass"))
+        ? [[noOtherChoice, "no_current_non_pass_options"]] : []),
+    ];
+    for (const entry of [...fragments, ...facts]) {
+      for (const [pattern, kind] of kinds) {
+        const match = pattern.exec(entry.text);
+        if (!match || effectClaimIsNegated(entry.text, match.index)) continue;
+        const clause = entry.text.slice(0, match.index).split(/[.!?;。！？；]/u).at(-1);
+        if (/\b(?:previous(?:ly)?|prior|last turn|if|next phase)\b[^,，]{0,72}$|(?:前一手|上一手|上一步|如果|若)[^，]{0,32}$/iu.test(clause)) continue;
+        contradictions.push({field:entry.field, text:entry.text, claimedEffectKind:kind, expectedEffectKind:"phase_pass"});
+      }
+    }
+    return freeze({status:contradictions.length?'contradicted':'consistent',
+      identityBinding:'rules_candidate_id',selectedIdentity,
+      selectedIdentityMentioned:true,checkedClaims:fragments,contradictions,
+      correctionIssues:contradictions.map(entry=>({
+        code:input.stage==='planning'?'PLANNER_SELECTED_ACTION_IDENTITY_CONTRADICTED':'ACTION_SELECTED_ACTION_IDENTITY_CONTRADICTED',
+        field:entry.field,claimText:entry.text,
+        claimedEffectKind:entry.claimedEffectKind,expectedEffectKind:entry.expectedEffectKind,
+        selectedActionIdentity:clone(selectedIdentity),correctionScope:'selected_action_factual_claims',
+        currentMenu:menu,
+        repairInstruction:'The selected candidate is a phase Pass and forfeits this side’s remaining actions in the current phase. Check currentMenu for available action types, including options that require parameters. Compare the opportunity cost, then keep Pass or select another current candidate.',
+      })),
+    });
+  }
   const abilityNames = [...new Set((input.spatialActionSpace?.parameterDomains || [])
     .filter((entry) => entry.actionType === selectedIdentity.actionType
       && String(entry.abilityName || "").trim())
@@ -2239,11 +2413,23 @@ function currentRangedContributionOverview(actionSpace, spatialObservation) {
 }
 
 export function projectStarcraftTmgPlanningActionSpaceForPromptV1(
-  actionSpace, spatialObservation = null,
+  actionSpace, spatialObservation = null, opportunity = null,
 ) {
+  const authority=actionSpace?.authority;
+  const verified=opportunity?.status==='verified_options' && opportunity.options?.length
+    && ['roomId','seatKey','stateRevision','stateHash','legalSpaceHash'].every(k=>
+      authority?.[k]!==undefined && authority[k]===opportunity.authority?.[k])
+    && actionSpace.parameterDomains?.some(d=>d.domainId===opportunity.candidateId)
+    ? opportunity : null;
   return freeze({
     schemaVersion:
       `${STARCRAFT_TMG_LIVE_FLASH_DECISION_PORT_VERSION}.planning-action-index`,
+    ...(verified ? {currentExecutableComparison:{
+      provisionalCandidateId:verified.fallback.candidateId,provisionalActionType:verified.fallback.actionType,
+      verifiedCandidateId:verified.candidateId,pieceId:verified.pieceId,targetId:verified.targetId,
+      layouts:verified.options.length,eligibleToContest:verified.options.filter(row=>row.eligibleToContest===true).length,
+      unknownQualification:verified.options.filter(row=>row.eligibleToContest===null).length,
+      evidenceRef:verified.evidenceRef,instruction:'Both candidate IDs can be recommended now. Compare their tactical outcomes. The formation candidate already has executable layouts; selecting a layout takes place during Action.'}} : {}),
     authority: clone(actionSpace?.authority || null),
     finiteActions: (actionSpace?.finiteActions || []).map((entry) => ({
       candidateId: entry.candidateId,
@@ -2256,6 +2442,9 @@ export function projectStarcraftTmgPlanningActionSpaceForPromptV1(
     })),
     parameterDomains: (actionSpace?.parameterDomains || []).map((entry) => ({
       domainId: entry.domainId,
+      candidateId: entry.domainId,
+      ...(verified?.candidateId===entry.domainId ? {verifiedLayoutCount:verified.options.length,
+        formationEvidenceRef:verified.evidenceRef} : {}),
       parameterKind: entry.parameterKind || null,
       actionType: entry.actionType || null,
       authorityActionType: entry.authorityActionType || null,
@@ -2287,7 +2476,7 @@ export function projectStarcraftTmgPlanningActionSpaceForPromptV1(
           unavailableChoices: contract.unavailableChoices,
           targetUnitIds: clone(contract.fieldContracts.targetUnitId?.enum || null),
           paymentCombinationsByChoice: contract.paymentCombinationsByChoice,
-          noPaymentCombinationMeansUnavailable: true,
+          noPaymentCombinationMeansUnavailable: contract.noPaymentCombinationMeansUnavailable,
           rulesInstantiationRequired: true };
       })(),
       strategicImmediateValue:
@@ -2359,7 +2548,8 @@ function threatCorrectionIssues(threatClaims, code) {
 // Consumed by the real persistence path. Historical findings are regression
 // guards, not new verdicts, strategy recommendations, or Rules authority.
 export function buildStarcraftTmgSemanticCorrectionFeedbackV1({
-  stage, correction, issues = [], history = [],
+  stage, correction, issues = [], history = [], typedPlanningSelection = false,
+  resolvePlanningToolFromMenu = false,
   providerInteractionMode = "native_tools",
 } = {}) {
   const code = String(correction || "DECISION_SEMANTIC_CORRECTION_REQUIRED")
@@ -2399,12 +2589,23 @@ export function buildStarcraftTmgSemanticCorrectionFeedbackV1({
       ? { mode: providerInteractionMode,
         requiredChannel: planning ? "planning" : "decision",
         outputFormat: "one_json_object_using_declared_channel" }
+      : planning && resolvePlanningToolFromMenu
+        ? { mode: providerInteractionMode, toolSource: 'current_native_tool_menu' }
       : { mode: providerInteractionMode,
         requiredTool: planning ? NATIVE_PLANNING_SUBMIT_TOOL_NAME
           : NATIVE_DECISION_SUBMIT_TOOL_NAME },
     ...(planning && code === "PLANNER_CANDIDATE_SELECTION_REQUIRED" ? {
-      missingFields: ["planning.recommendedCandidateId"],
-      fieldRepair: "Keep supported plan, assessment and receipts. Select one current-action-index id and set planning.recommendedCandidateId inside the planning object. The Host will not choose an action from your prose or alternatives.",
+      missingFields: [typedPlanningSelection ? "planning.actionSelection" : "planning.recommendedCandidateId"],
+      fieldRepair: typedPlanningSelection ? "Set actionSelection to one current typed reference in the declared tool. Keep supported plan, assessment and receipts." : "Keep supported plan, assessment and receipts. Select one current-action-index id and set planning.recommendedCandidateId inside the planning object. The Host will not choose an action from your prose or alternatives.",
+    } : {}),
+    ...(planning && code === 'PLANNER_SELECTED_CANDIDATE_NOT_COMPARED' ? {
+      selectedComparisonRepair: {
+        candidateId: String(correction).slice(code.length + 1),
+        requiredField: 'planning.candidateComparisons',
+        selectedRowRequired: true,
+        instruction: 'Include a row with candidateId exactly equal to recommendedCandidateId and your evidence-based evaluation of that selected action. Rows for rejected alternatives do not satisfy this requirement. Keep the current intention consistent with that selected action; do not copy a completed earlier intention. Do not invent evidence or change your selection just to satisfy this field.',
+        modelAuthoredEvaluationRequired: true,
+      },
     } : {}),
     strategyRecommendationProvided: false,
     rulesAuthority: false, mayOverrideRules: false, trainingTruth: false,
@@ -2427,7 +2628,133 @@ export function describeStarcraftTmgFormationIntentCorrectionV1({
     + "an action absent from the current index.";
 }
 
-function validateLifecycleAssessment(value, input, candidateId) {
+function currentMovementComparisonDomains(input) {
+  const state = input.roomProjection?.state;
+  const round = Number(state?.round);
+  if (!Number.isInteger(round) || round < 1 || state.phase !== 'movement'
+    || !Array.isArray(input.spatialObservation?.units)) return [];
+  const space = input.spatialActionSpace || {};
+  if (!space.finiteActions?.some(entry => entry.action?.actionType === 'pass')) return [];
+  return (space.parameterDomains || []).filter(domain =>
+    domain.actionType === 'deploy' || (round > 1 && domain.actionType === 'move'));
+}
+
+const openingComparisonInstruction =
+  'Compare deploying a reserve Unit now with waiting through this movement phase, including the cost if the opponent also passes. '
+  + 'Select a reserve Unit of your choice using its deploy candidate ID and submit formationSearchRequested=true, formationTacticalPurpose and weighted formationObjectives with visible targetIds. '
+  + 'The Host will test that intent and return the placement evidence to Planning before committing an action. You may then deploy, change the choice, or Pass. '
+  + 'To Pass, cite a listed evidenceRef in the evaluation for that deploy candidate, explain the tactical benefit of waiting and what opportunity it gives up, and record how this affects the Plan. '
+  + 'If the opening timing changes, revise the Plan. A bounded miss only describes the searched placement.';
+
+export function inspectOpeningDeploymentComparisonV1(input, queryReceipts = []) {
+  const domains = currentMovementComparisonDomains(input);
+  if (!domains.length) return null;
+  const room = input.roomProjection.room;
+  const evidence = [];
+  for (const domain of domains) {
+    const receipt = exactFormationReceipt(queryReceipts, domain.domainId);
+    if (receipt && receipt.authority?.roomId === room?.roomId
+      && receipt.authority?.stateRevision === room?.stateRevision
+      && receipt.authority?.stateHash === room?.stateHash
+      && receipt.authority?.legalSpaceHash === input.legalSpace?.legalSpaceHash
+      && receipt.authority?.seatKey === input.roomProjection.viewer?.seatKey) {
+      evidence.push({ candidateId: domain.domainId, pieceId: domain.pieceId,
+        optionCount: receipt.result.formationOptions.length,
+        evidenceRef: receipt.queryReceiptHash.slice(0, 12), status: 'exact' });
+    }
+  }
+  for (const failure of input.hostPlacementSearchResults || []) {
+    if (failure.queryReceiptHash && failure.reason === 'RULES_QUERY_NO_LEGAL_FORMATION_OPTION'
+      && FORMATION_QUERY_KINDS.has(failure.queryKind)
+      && failure.solverVersion === failure.currentSolverVersion
+      && domains.some(domain => domain.domainId === failure.candidateId)) {
+      evidence.push({ candidateId: failure.candidateId, optionCount: 0,
+        evidenceRef: failure.queryReceiptHash.slice(0, 12), status: failure.status,
+        reason: failure.reason, provesNoLegalAction: false });
+    }
+  }
+  const extra=input.movementOpportunity;
+  if (extra && ['bounded_miss','unknown'].includes(extra.status) && extra.evidenceRef
+    && domains.some(d=>d.domainId===extra.candidateId)
+    && ['roomId','stateRevision','stateHash'].every(k=>room?.[k]===extra.authority?.[k])
+    && extra.authority?.seatKey===input.roomProjection.viewer?.seatKey
+    && extra.authority?.legalSpaceHash===input.legalSpace?.legalSpaceHash)
+    evidence.push({candidateId:extra.candidateId,optionCount:null,evidenceRef:extra.evidenceRef,status:extra.status,provesNoLegalAction:false});
+  const survey=boundDeploymentSurvey(input);
+  if (survey) for (const row of survey.rows) {
+    if (row.evidenceRef && domains.some(d=>d.domainId===row.candidateId))
+      evidence.push({candidateId:row.candidateId,pieceId:row.unit,evidenceRef:row.evidenceRef,
+        optionCount:row.status==='exact'?1:null,status:row.status});
+  }
+  const fielded = input.spatialObservation.units.some(unit => unit.sideRelation === 'own');
+  const situation = fielded
+    ? 'You already have units on the battlefield. A parameterized deploy is a current legal choice and requires a formation. If recommending an ordinary Pass, inspect one current reserve alternative. '
+    : 'Your own force is off table. ';
+  const openingRound = Number(input.roomProjection.state.round) === 1;
+  const instruction = openingRound ? situation + openingComparisonInstruction
+    : 'Compare a phase Pass to a current deployment or unit move of your choice. Select a domain from the current index, request formation search with your tactical purpose and objectives, and examine the returned endpoint or bounded miss. If waiting is preferable, cite its evidenceRef in the same candidate comparison and describe the opportunity given up. The prior activation and ability timing alone do not evaluate a current movement endpoint.';
+  return { instruction:survey && evidence.length ? 'Compare the measured reserve-entry-coverage rows with the Plan and waiting. Its evidenceRefs bind to the corresponding candidate evaluations.' : evidence.length
+    ? 'Use the listed current evidence to compare alternatives. To Pass, cite its evidenceRef in that candidate evaluation and explain what waiting gains and what is lost if this Pass closes the movement phase. You can keep reserves or choose any current action.' : instruction,
+    evidence,openingRound,reserves:domains.filter(d=>d.actionType==='deploy').map(d=>({candidateId:d.domainId,pieceId:d.pieceId,
+      availableSupply:d.constraints?.supply?.available??null,requestedSupply:d.constraints?.supply?.requestedSupply??null,
+      poolRequirementSatisfied:d.constraints?.supply?.poolRequirementSatisfied??null})) };
+
+}
+
+export function validateMovementPassFacts(input,selected,statements,receipts) {
+  if (selected?.action?.actionType!=='pass') return;
+  const witness=inspectOpeningDeploymentComparisonV1(input,receipts)?.evidence.find(e=>e.status==='exact'&&e.optionCount>0);
+  if (!witness) return;
+  const claim=/\b(?:pass(?:ing)?|wait(?:ing)?)\s+(?:is|remains|was)\s+(?:the\s+)?only\s+(?:(?:confirmed|current|available|legal|executable|verified|movement[- ]phase)\s+)*(?:action|option|choice)\b(?!\s+(?:that|which|to|for)\b)|(?:pass|跳过|过牌|等待)(?:是|仍是|仍然是)(?:当前|本阶段|移动阶段|已确认|合法|可执行|可用|的){0,6}唯一(?:当前|本阶段|移动阶段|已确认|合法|可执行|可用|的){0,6}(?:行动|动作|选项)/iu;
+  for (const s of statements) {
+    if(typeof s!=='string')continue;
+    for(const clause of s.split(/[.;!?。；！？]/u)) {
+      if(!/\bonly\b|唯一/iu.test(clause)||/\b(?:if|previously thought|would be)\b|假如|如果|曾以为/iu.test(clause))continue;
+      if(claim.test(clause))throw correctionError('MOVEMENT_PASS_OTHER_EXECUTABLE_OPTION_CONFIRMED',
+        'The current Native receipt '+witness.evidenceRef+' confirms '+witness.optionCount+
+        ' executable formations for '+witness.pieceId+'. You may keep Pass. Explain why waiting is preferable while acknowledging this legal alternative.');
+    }
+  }
+}
+
+export function validateOpeningPassComparisonV1(input, selected, comparisons, receipts) {
+  if (selected?.action?.actionType !== 'pass') return;
+  const opening = inspectOpeningDeploymentComparisonV1(input, receipts);
+  if (!opening) return;
+  if (!opening.evidence.length) {
+    throw correctionError(opening.openingRound ? 'PLANNER_OPENING_DEPLOYMENT_UNEXAMINED'
+      : 'PLANNER_MOVEMENT_PASS_OPTION_UNEXAMINED', opening.instruction);
+  }
+  const survey=boundDeploymentSurvey(input);
+  if (survey && !deploymentPassEvidence(survey,comparisons)) {
+    throw correctionError('PLANNER_RESERVE_COST_AND_ENTRY_COMPARISON_UNBOUND',
+      'The submitted comparisons do not cover the available Supply costs and entry segments. Choose again on game value: a current measured deployment can use its row directly, or choose another legal action. If waiting still wins your comparison, cite the measured low/high cost and two available entries on their units. The correction itself supplies no tempo, board presence or scoring benefit.');
+  }
+  if (!opening.evidence.some(entry => comparisons.some(c => c.candidateId === entry.candidateId
+    && citesDeploymentEvidence(c,entry.evidenceRef)))) {
+    throw correctionError(opening.openingRound ? 'PLANNER_OPENING_PASS_COMPARISON_UNBOUND'
+      : 'PLANNER_MOVEMENT_PASS_COMPARISON_UNBOUND',
+      'Compare Pass with the searched current option in candidateComparisons. Cite its evidenceRef in that candidate evaluation and explain the tradeoff: '
+        + JSON.stringify(opening.evidence));
+  }
+}
+
+function successorForLifecycle(input, candidateId) {
+  const search = input.preexecutionSearch?.result;
+  const successor = search?.hypotheses?.find(entry => entry.candidateId === candidateId)?.successor;
+  if (!input.verifyFollowUpMenu) return successor;
+  const authority = input.spatialActionSpace?.authority;
+  if (!authority || successor?.status !== 'exact' || successor.rulesAuthority !== true
+      || successor.candidateId !== candidateId || successor.preStateHash !== authority.stateHash
+      || search.stateHash !== authority.stateHash || search.stateRevision !== authority.stateRevision
+      || search.legalSpaceHash !== authority.legalSpaceHash || !successor.nextPhase
+      || !Array.isArray(successor.controlledSeatNextFiniteActionTypes)
+      || !Array.isArray(successor.controlledSeatNextParameterizedActionTypes)) return null;
+  const {successorHash, ...body} = successor;
+  return successorHash === hashStarcraftTmgContract(body) ? successor : null;
+}
+
+export function validateLifecycleAssessment(value, input, candidateId) {
   if (!object(value)) {
     throw correctionError("DECISION_LIFECYCLE_ASSESSMENT_REQUIRED");
   }
@@ -2459,6 +2786,7 @@ function validateLifecycleAssessment(value, input, candidateId) {
   }
   const followUps = Array.isArray(value.plannedFollowUpActions)
     ? value.plannedFollowUpActions : [];
+  const successor = successorForLifecycle(input, candidateId);
   const phaseByOrdinaryAction = new Map();
   for (const phase of lifecycle.phaseSequence) {
     for (const actionType of phase.phaseActionTypes) {
@@ -2480,14 +2808,44 @@ function validateLifecycleAssessment(value, input, candidateId) {
       throw correctionError("DECISION_FOLLOW_UP_EVIDENCE_REQUIRED",
         String(index));
     }
+    if (input.firstActorFollowUpScope === 'remaining_round' && selected.actionType === 'choose_first_actor'
+        && phase === currentPhase && actionType === selected.actionType) {
+      throw correctionError('DECISION_FIRST_ACTOR_ALREADY_CHOSEN_FOR_PHASE',
+        'Both branches consume this phase’s opener choice. List a supported follow-up after it, or leave plannedFollowUpActions empty.');
+    }
+    if (selected.actionType === 'pass' && currentPhase === 'movement' && phase === currentPhase
+      && (actionType === 'pass' || forfeited.includes(actionType))) {
+      throw correctionError('DECISION_MOVEMENT_WINDOW_CLOSED',
+        'This seat cannot take that ordinary follow-up in this round after Pass. Use [] for unknown follow-ups. A future ordinary deployment belongs in reserveComparison.laterUse with its later round.');
+    }
+    if (input.scopedFollowUpForecast) {
+      const condition = String(followUp.requiredFutureCondition || '').trim();
+      const checked = successor?.nextPhase === phase && (
+        successor.controlledSeatNextFiniteActionTypes.includes(actionType)
+        || successor.controlledSeatNextParameterizedActionTypes.includes(actionType));
+      if (followUp.basis === 'checked_immediate_action_type' && !checked) {
+        throw correctionError('DECISION_FOLLOW_UP_NOT_IN_CHECKED_MENU', String(index));
+      }
+      if (followUp.basis !== 'checked_immediate_action_type'
+          && (followUp.basis !== 'conditional_forecast' || !condition)) {
+        throw correctionError('DECISION_FOLLOW_UP_CONDITION_REQUIRED',
+          'A proposed follow-up without checked successor support needs a future condition. An empty list is valid.');
+      }
+    }
     const allowed = phaseByOrdinaryAction.get(actionType);
     if (allowed && !allowed.includes(phase)) {
       throw correctionError("DECISION_FUTURE_ACTION_PHASE_INVALID",
         `${actionType}:${phase}:allowed=${allowed.join("|")}`);
     }
   }
-  const successor = input.preexecutionSearch?.result?.hypotheses?.find((entry) =>
-    entry.candidateId === candidateId)?.successor || null;
+  if (input.scopedFollowUpForecast) {
+    const cited = value.successorEvidenceRef;
+    const claimsChecked = followUps.some(entry => entry.basis === 'checked_immediate_action_type');
+    if ((cited || claimsChecked) && (!successor || cited !== successor.successorHash)) {
+      throw correctionError('DECISION_FOLLOW_UP_RECEIPT_MISMATCH',
+        'Cite the checked successor receipt for the selected candidate. For an unchecked forecast use an empty reference.');
+    }
+  }
   if (PHASE_CONTROL_ACTIONS.has(selected.actionType)
     && successor?.status === "exact") {
     if (value.successorEvidenceRef !== successor.successorHash) {
@@ -2499,7 +2857,8 @@ function validateLifecycleAssessment(value, input, candidateId) {
       ...(successor.controlledSeatNextParameterizedActionTypes || []),
     ]);
     for (const followUp of followUps.filter((entry) =>
-      entry?.phase === successor.nextPhase)) {
+      entry?.phase === successor.nextPhase
+      && (!input.scopedFollowUpForecast || entry.basis === 'checked_immediate_action_type'))) {
       if (!immediateTypes.has(followUp.actionType)) {
         throw correctionError("DECISION_SUCCESSOR_ACTION_NOT_EXPOSED",
           `${successor.nextPhase}:${followUp.actionType}`);
@@ -2513,7 +2872,17 @@ function validateLifecycleAssessment(value, input, candidateId) {
       value.acknowledgesForfeitedCurrentActions === true,
     forfeitedCurrentActionTypes: forfeited,
     plannedFollowUpActions: clone(followUps),
-    successorEvidenceRef: value.successorEvidenceRef || null,
+    successorEvidenceRef: input.verifyFollowUpMenu ? successor?.successorHash ?? null
+      : value.successorEvidenceRef || null,
+    ...(input.verifyFollowUpMenu ? {immediateFollowUpMenuChecks: followUps.map(({phase, actionType}) => {
+      let status = 'not_checked';
+      if (successor && phase === successor.nextPhase) {
+        const present = successor.controlledSeatNextFiniteActionTypes.includes(actionType)
+          || successor.controlledSeatNextParameterizedActionTypes.includes(actionType);
+        status = present ? 'action_type_present' : 'action_type_absent';
+      }
+      return {phase, actionType, status};
+    })} : {}),
     opportunityCostSummary: text(value.opportunityCostSummary,
       "No unverified future action is used as the basis of this decision."),
     rulesAuthority: false,
@@ -2648,12 +3017,41 @@ function normalizePlannerOutput(raw, input, queryReceipts = []) {
     compared.add(candidateId);
     validComparisons.push(clone(comparison));
   }
+  const perspectiveIssue = firstActorPerspectiveIssue(input.firstActorPerspectives, validComparisons);
+  if (perspectiveIssue) {
+    throw correctionError('PLANNER_FIRST_ACTOR_PERSPECTIVE_MISMATCH',
+      JSON.stringify(perspectiveIssue));
+  }
+  const citationIssue = candidateFactCitationIssue(input.candidateEvidenceFacts, validComparisons, input.candidateFactCitationScope);
+  if (citationIssue) throw correctionError('PLANNER_CANDIDATE_FACT_REFERENCE_INVALID',JSON.stringify(citationIssue));
+  const evidenceIssue = firstActorOptionEvidenceIssue(input.firstActorOptionRows,validComparisons);
+  if (evidenceIssue) throw correctionError('PLANNER_FIRST_ACTOR_EVIDENCE_NOT_BOUND',JSON.stringify(evidenceIssue));
   if (actions.length > 1 && !compared.has(recommendedCandidateId)) {
     throw correctionError("PLANNER_SELECTED_CANDIDATE_NOT_COMPARED",
       recommendedCandidateId);
   }
   const pass = actions.find((entry) => entry.action?.actionType === "pass");
   const selected = actions.find((entry) => entry.id === recommendedCandidateId);
+  validateOpeningPassComparisonV1(input, selected, validComparisons, queryReceipts);
+  const reserveComparison = assessReserveComparison(input, selected, raw, validComparisons, correctionError);
+  let futureAmendment = raw.futureActionPlanAmendment;
+  if (reserveComparison && selected.action.actionType === 'pass') {
+    const item = reservePlanItem(reserveComparison, recommendedCandidateId);
+    if (raw.plan?.futureActionPlans?.some(entry => entry.enablingCandidateId === recommendedCandidateId && entry.actionType === 'deploy'))
+      throw correctionError('PLANNER_RESERVE_PLAN_DOUBLE_TIMING',
+        'Specify the reserve plan only in reserveComparison.laterUse. The verified window and your trigger are saved together.');
+    if (item) {
+      for (const plan of [normalizedPlan, normalizedPlanRevision].filter(Boolean)) {
+        plan.futureActionPlans = [...(plan.futureActionPlans || []).filter(e => e.planItemId !== item.planItemId), item];
+      }
+      if (existingPlan && raw.assessment.verdict === 'continue') {
+        futureAmendment = {schemaVersion:'starcraft_tmg_bounded_future_action_plan_amendment_v1',
+          candidateId:recommendedCandidateId, basePlanHash:existingPlan.planHash, authority:boundDeploymentSurvey(input).authority,
+          reserveComparison, futureActionPlans:[item], modelVerdict:'continue', strategicPlanReplacementAllowed:false,trainingTruth:false};
+      }
+    }
+  }
+  validateMovementPassFacts(input,selected,[publicPlanSummary,validComparisons.find(c=>c.candidateId===recommendedCandidateId)?.evaluation],queryReceipts);
   const threatClaims = inspectStarcraftTmgFormationThreatClaimsV1({
     raw, queryReceipts,
     spatialObservation: input.spatialObservation,
@@ -2802,8 +3200,22 @@ function normalizePlannerOutput(raw, input, queryReceipts = []) {
       );
     }
   }
-  const formationSearchRequest = object(raw.formationSearchRequest)
+  let formationSearchRequest = object(raw.formationSearchRequest)
     ? clone(raw.formationSearchRequest) : null;
+  const measured=raw.measuredDeploymentRef ? measuredDeploymentSelection(input,recommendedCandidateId,
+    raw.measuredDeploymentRef,raw.plan?.currentGoal || raw.assessment?.currentGoal || raw.publicPlanSummary?.purpose) : null;
+  if (raw.measuredDeploymentRef && (!measured || formationSearchRequest)) {
+    throw correctionError('PLANNER_MEASURED_DEPLOYMENT_REFERENCE_INVALID',
+      'Choose the measured placement by its receipt with a currentGoal and formationSearchRequested=false, or choose the domain and request another formation.');
+  }
+  if (measured) formationSearchRequest=measured.search;
+  const reusedFormation = !formationSearchRequest && selected?.kind === "parameterized"
+    && isFormationPlacementDomain(selected.action)
+    ? reuseStarcraftTmgFormationIntentV1({
+      authority: currentAuthority(input, scope(input.scope)),
+      candidateId: recommendedCandidateId, queryReceipts,hostReceiptHash:input.movementOpportunity?.receiptHash,
+    }) : null;
+  if (reusedFormation) formationSearchRequest = clone(reusedFormation.formationSearchRequest);
   if (selected?.kind === "parameterized"
     && isFormationPlacementDomain(selected.action)) {
     if (!formationSearchRequest
@@ -2837,10 +3249,12 @@ function normalizePlannerOutput(raw, input, queryReceipts = []) {
       plannerGoalContract: clone(raw.plannerGoalContract),
     } : {}),
     planRevision: normalizedPlanRevision,
-    ...(raw.futureActionPlanAmendment ? {
-      futureActionPlanAmendment: clone(raw.futureActionPlanAmendment),
+    ...(reserveComparison ? {reserveComparison} : {}),
+    ...(futureAmendment ? {
+      futureActionPlanAmendment: clone(futureAmendment),
     } : {}),
     reconstructedPlanRevision,
+    ...(input.decisionChangeReview ? {decisionChangeReview: validateDecisionChangeReviewV1(raw, input.decisionChangeReview)} : {}),
     informationNeeds: Array.isArray(raw.informationNeeds)
       ? clone(raw.informationNeeds) : [],
     candidateComparisons: validComparisons,
@@ -2849,6 +3263,9 @@ function normalizePlannerOutput(raw, input, queryReceipts = []) {
     } : {}),
     ignoredStaleComparisonCount,
     formationSearchRequest,
+    ...(measured ? {formationIntentSource:{kind:'model_selected_measured_deployment',
+      evidenceRef:measured.evidenceRef,actionHash:measured.actionHash}} : {}),
+    ...(reusedFormation ? {formationIntentSource: clone(reusedFormation.formationIntentSource)} : {}),
     assetPlacementSearchRequest: object(raw.assetPlacementSearchRequest)
       ? clone(raw.assetPlacementSearchRequest) : null,
     requiredEvidence: candidateEvidenceRequirements(input).find((entry) =>
@@ -4431,6 +4848,9 @@ export function bindStarcraftTmgFormationSelectionV1(raw, queryReceipts,
     throw correctionError("ACTION_FORMATION_OPTION_SELECTION_REQUIRED",
       domainId);
   }
+  const movementComparison = compareMovementSelection(receipt.result.formationOptions, option,
+    selection.movementComparison, correctionError, [selection.publicReason, normalized.selectedReason,
+      normalized.scoreOrPositionValue],spatialObservation,selection.slotAssignments);
   const declaredPayments = receipt.result.legalPaymentChoices || [];
   const recoveredPayments = declaredPayments.length ? null
     : projectStarcraftTmgFormationPaymentsV1(undefined,
@@ -4629,6 +5049,7 @@ export function bindStarcraftTmgFormationSelectionV1(raw, queryReceipts,
     relationshipComparison: clone(option.relationshipComparison || null),
     anchor: clone(option.anchor),
     publicReason: overallReason,
+    ...(movementComparison ? {movementComparison} : {}),
     hostDefaultAssignmentUsed,
     slotAssignments: rationales.map((entry) => ({
       slotId: entry.slotId,
@@ -5062,6 +5483,7 @@ function normalizeDecision(raw, input, match, queryReceipts, providerTrace) {
   const selectedReason = text(raw.selectedReason
     || raw.publicDecisionSummary?.purpose,
   "Selected from the current Rules-owned ActionSpace after comparing visible options.");
+  validateMovementPassFacts(input,selected,[selectedReason,raw.publicDecisionSummary?.purpose,...strings(raw.publicDecisionSummary?.visibleFacts)],queryReceipts);
   const scoreOrPositionValue = text(raw.scoreOrPositionValue
     || raw.publicDecisionSummary?.scoreOrPositionValue,
   "Best current bounded position, objective, and resource value.");
@@ -5268,11 +5690,12 @@ function responseParts(output) {
     ? output.providerTurn.toolCalls : [];
   const terminalCalls = nativeCalls.filter((call) => new Set([
     NATIVE_PLANNING_SUBMIT_TOOL_NAME,
+    PHASE_GOAL_PATCH_TOOL, FOLLOW_UP_PATCH_TOOL,
     NATIVE_DECISION_SUBMIT_TOOL_NAME,
   ]).has(String(call?.name || "")));
   const terminal = terminalCalls.length === 1 && nativeCalls.length === 1
     ? {
-      name: String(terminalCalls[0].name),
+      name: [PHASE_GOAL_PATCH_TOOL,FOLLOW_UP_PATCH_TOOL].includes(terminalCalls[0].name) ? NATIVE_PLANNING_SUBMIT_TOOL_NAME : String(terminalCalls[0].name),
       arguments: clone(terminalCalls[0].arguments || {}),
       issue: terminalCalls[0].argumentIssue
         ? String(terminalCalls[0].argumentIssue) : null,
@@ -5284,6 +5707,10 @@ function responseParts(output) {
         ? "multiple_terminal_submissions"
         : "terminal_submission_mixed_with_query_tools",
     } : null;
+  if (output?.providerTurn?.finishReason === 'length' || output?.providerTurn?.issue === 'output_truncated'
+    || terminal?.issue === 'output_truncated') {
+    return {planning:null, decision:null, queries:[], terminal};
+  }
   const channels = object(output?.channels) ? output.channels : {};
   const planningPayload = terminal?.name === NATIVE_PLANNING_SUBMIT_TOOL_NAME
     && object(terminal.arguments) ? terminal.arguments
@@ -5293,9 +5720,8 @@ function responseParts(output) {
         || (object(output?.assessment) && (object(output?.plan)
           || output?.planUpdateMode === "field_delta_v1")) ? output : null;
   const planningEnvelope = object(channels.planning) ? channels : output;
-  const planning = planningPayload
-    ? projectStarcraftTmgPlanningEnvelopeV1(planningPayload, planningEnvelope)
-    : null;
+  const planning = nativeCalls.length===1 && nativeCalls[0].name===FOLLOW_UP_PATCH_TOOL && terminal?.name===NATIVE_PLANNING_SUBMIT_TOOL_NAME
+    ? terminal.arguments : planningPayload ? projectStarcraftTmgPlanningEnvelopeV1(planningPayload, planningEnvelope) : null;
   const decisionPayload = terminal?.name === NATIVE_DECISION_SUBMIT_TOOL_NAME
     && object(terminal.arguments) ? terminal.arguments
     : object(channels.decision) ? channels.decision
@@ -5360,11 +5786,10 @@ function responseParts(output) {
 function bindLifecycleEvidence(value, input, candidateId) {
   const result = clone(value || {});
   result.currentPhase = String(input.roomProjection?.state?.phase || "unknown");
-  const successor = input.preexecutionSearch?.result?.hypotheses?.find((entry) =>
-    entry.candidateId === candidateId)?.successor || null;
+  const successor = successorForLifecycle(input, candidateId);
   if (successor?.status === "exact") {
     result.successorEvidenceRef = successor.successorHash;
-  } else if (!String(result.successorEvidenceRef || "").trim()) {
+  } else if (input.verifyFollowUpMenu || !String(result.successorEvidenceRef || "").trim()) {
     result.successorEvidenceRef = null;
   }
   return result;
@@ -5392,10 +5817,24 @@ function plannerOpponentModelSnapshot(raw, input) {
 function mapPlanningSubmission(raw, input) {
   if (!object(raw)) return raw;
   const result = clone(raw);
+  if (Object.hasOwn(result, "actionSelection")) {
+    if (Object.hasOwn(result, "recommendedCandidateId") || Object.hasOwn(result, "measuredDeploymentRef")) {
+      throw correctionError("PLANNER_SELECTION_PROTOCOL_CONFLICT", "Submit one typed actionSelection.");
+    }
+    const index = createPlanningSelectionIndex(actionIndex(input.spatialActionSpace),
+      boundDeploymentSurvey(input)?.rows || []);
+    let selection;
+    try { selection = resolvePlanningSelection(result.actionSelection, index); }
+    catch (error) { throw correctionError("PLANNER_SELECTION_REFERENCE_INVALID", error.message); }
+    result.recommendedCandidateId = selection.candidateId;
+    if (selection.measuredDeploymentRef) result.measuredDeploymentRef = selection.measuredDeploymentRef;
+    delete result.actionSelection;
+  }
   const submissionFields = planningSubmissionTool(input).function.parameters.properties;
   const envelopeConflicts = (Array.isArray(result.hostPlanningEnvelopeConflicts)
     ? result.hostPlanningEnvelopeConflicts : []).filter(field =>
       Object.hasOwn(submissionFields, field)
+      || field === 'recommendedCandidateId' || field === 'measuredDeploymentRef'
       || Object.hasOwn(submissionFields.assessment.properties, field));
   delete result.hostPlanningEnvelopeConflicts;
   if (envelopeConflicts.length) throw correctionError("PLANNER_ENVELOPE_VALUE_CONFLICT", envelopeConflicts.join(","));
@@ -5589,9 +6028,41 @@ function bindPlannerCandidateReference(raw, input) {
 
 export function projectStarcraftTmgSubmittedPlanningV1(raw, input,
   { terminal = false } = {}) {
+
+  if (raw && Object.hasOwn(raw,'followUpSourceAttemptKey')) {
+    const source=input.followUpRepair;
+    const next=raw.plannedFollowUpActions;
+    if (!source || raw.followUpSourceAttemptKey!==source.attemptKey || raw.recommendedCandidateId!==source.candidateId ||
+        !Array.isArray(next) || next.length>8 || !source.raw?.lifecycleAssessment ||
+        Object.keys(raw).some(key=>!['followUpSourceAttemptKey','recommendedCandidateId','plannedFollowUpActions'].includes(key)) ||
+        hashStarcraftTmgContract(source.raw)!==source.rawHash) throw correctionError('PLANNER_FOLLOW_UP_PATCH_NOT_BOUND');
+    const original=clone(source.raw);
+    original.lifecycleAssessment.plannedFollowUpActions=clone(next);
+    const mapped=mapPlanningSubmission(original,input);
+    mapped.plannerGoalContract.followUpRepair={sourceAttemptKey:source.attemptKey,sourceRawHash:source.rawHash,
+      comparisonsHash:hashStarcraftTmgContract(original.candidateComparisons)};
+    return mapped;
+  }
+  if (raw && Object.hasOwn(raw,'phaseGoalSourceAttemptKey')) {
+    const source = input.firstActorPhaseRepair;
+    const corrected = raw.correctedCurrentGoal;
+    if (!source || raw.phaseGoalSourceAttemptKey!==source.attemptKey ||
+        raw.recommendedCandidateId!==source.candidateId || typeof corrected!=='string' ||
+        !corrected.trim() || corrected.length>2000 || !source.raw?.plan ||
+        hashStarcraftTmgContract(source.raw)!==source.rawHash) {
+      throw correctionError('PLANNER_PHASE_GOAL_PATCH_NOT_BOUND');
+    }
+    const original = clone(source.raw);
+    original.plan.currentGoal = corrected.trim();
+    const mapped = mapPlanningSubmission(original,input);
+    mapped.plannerGoalContract.phaseGoalRepair = {sourceAttemptKey:source.attemptKey,sourceRawHash:source.rawHash,
+      originalGoal:source.raw.plan.currentGoal,correctedGoal:mapped.plan.currentGoal,
+      comparisonsHash:hashStarcraftTmgContract(original.candidateComparisons)};
+    return mapped;
+  }
   raw = bindPlannerCandidateReference(raw, input);
   const structuredSubmission = object(raw)
-    && (Object.hasOwn(raw, "formationSearchRequested")
+    && (Object.hasOwn(raw, "actionSelection") || Object.hasOwn(raw, "formationSearchRequested")
       || Object.hasOwn(raw, "assetPlacementSearchRequested")
       || Object.hasOwn(raw, "currentGoalSource"));
   return terminal || structuredSubmission
@@ -5702,6 +6173,7 @@ export function selectStarcraftTmgPlannerLocalReplayAttemptV1(choice, input, {
   const candidates = [...(choice.attemptKeys || [])].reverse().filter((key) => {
     const attempt = choice.attempts?.[key];
     return attempt?.status === "completed"
+      && !isShadePlannerAttemptInvalidatedV1(choice,key)
       && object(responseParts(attempt.safeOutput).planning)
       && (scopedKeys ? scopedKeys.has(key)
         : !hasConsumedPlacementResult(choice, key, input)
@@ -5754,6 +6226,7 @@ export function applyStarcraftTmgPlanningPromptRepairRecoveryV1(
       const correction = error.correction || error.code;
       const feedback = buildStarcraftTmgSemanticCorrectionFeedbackV1({
         stage: "planning", correction,
+        typedPlanningSelection: providerInteractionMode === "native_tools" && Boolean(boundDeploymentSurvey(currentInput)),
         issues: error.correctionIssues || [], history, providerInteractionMode,
       });
       history.push({ stage: "planning", sourceAttemptKey: key, correction,
@@ -5983,6 +6456,7 @@ function mapDecisionSubmission(raw, input, choice, currentAttemptKey = null) {
       slotAssignments: clone(selection.slotAssignments || []),
       paymentCardInstanceIds: clone(selection.paymentCardInstanceIds || []),
       publicReason: String(selection.publicReason || ""),
+      ...(selection.movementComparison ? {movementComparison:clone(selection.movementComparison)} : {}),
     };
   } else if (selection.kind === "asset") {
     result.assetPlacementSelection = {
@@ -6121,35 +6595,82 @@ function deepSeekStrictTool(tool) {
   return result;
 }
 
+function currentReactionWindowForForecast(input) {
+  const space = input.spatialActionSpace;
+  const domains = (space.parameterDomains || []).filter(d =>
+    d.parameterKind === 'official_reaction_family_choice_v1'
+    || d.actionType === 'pass_reaction_family_window');
+  const first = domains[0];
+  if (!first?.constraints?.triggerKind || !first.constraints.activationId
+      || domains.some(d => d.sideKey !== space.authority?.seatKey
+        || d.constraints?.activationId !== first.constraints.activationId
+        || d.constraints?.triggerKind !== first.constraints.triggerKind)) return null;
+  const ability = domains.find(d => d.actionType === 'resolve_reaction_family_ability');
+  return {respondingSeat: first.sideKey, triggerKind: first.constraints.triggerKind,
+    activationId: first.constraints.activationId, candidates: domains.map(d => d.domainId),
+    oneReactionPerPlayerPerActivation: ability?.constraints?.oneReactionPerPlayerPerActivation ?? null};
+}
+
+function followUpMenuEvidence(input, selectedId) {
+  const candidates = selectedId ? [selectedId] : actionIndex(input.spatialActionSpace).map(row => row.id);
+  const checked = [];
+  for (const candidateId of candidates) {
+    const next = successorForLifecycle(input, candidateId);
+    if (!next) continue;
+    checked.push({
+      candidateId, successorHash: next.successorHash, nextPhase: next.nextPhase,
+      nextActiveSideKey: next.nextActiveSideKey, controlledSeatActsNext: next.controlledSeatActsNext,
+      actionTypes: [...new Set([...next.controlledSeatNextFiniteActionTypes,
+        ...next.controlledSeatNextParameterizedActionTypes])],
+    });
+  }
+  const window = input.scopedFollowUpForecast && currentReactionWindowForForecast(input);
+  return {scope: 'controlled_seat_immediate_menu_after_selected_action',
+    unlistedCandidateStatus: 'not_checked', checked, ...(window ? {currentReactionWindow: window} : {})};
+}
+
 function lifecycleSubmissionSchema(input) {
   const lifecycle = phaseLifecycleContract(input);
   const actionTypes = [...new Set(lifecycle.currentActions
     .map((entry) => entry.actionType).filter(Boolean))];
   const phases = lifecycle.phaseSequence.map((entry) => entry.phase)
     .filter(Boolean);
+  const passCosts=boundDeploymentSurvey(input) ? lifecycle.currentNonPassActionTypes : actionTypes;
   return strictObject({
     currentPhase: strictString(1, 120, { enum: [lifecycle.currentPhase] }),
     acknowledgesForfeitedCurrentActions: { type: "boolean" },
     forfeitedCurrentActionTypes: {
       type: "array",
-      items: actionTypes.length
-        ? strictString(1, 160, { enum: actionTypes }) : strictString(1, 160),
+      ...(boundDeploymentSurvey(input) ? {description:'For a movement phase Pass list every remaining non-Pass action type given up now. Use [] when the selected action forfeits none.'} : {}),
+      items: passCosts.length
+        ? strictString(1, 160, { enum: passCosts }) : strictString(1, 160),
       minItems: 0,
       maxItems: Math.max(1, actionTypes.length),
       uniqueItems: true,
     },
     plannedFollowUpActions: {
       type: "array",
+      ...(boundDeploymentSurvey(input) ? {description:'Follow-ups in the remainder of this round only. After a movement Pass this seat has no ordinary actions in this movement phase. A conditional deployment in another round goes in reserveComparison.laterUse.'} : {}),
+      ...(input.firstActorFollowUpScope === 'remaining_round' ? {
+        description: 'Actions after this selection during the remaining round. Either opener consumes this phase’s choose_first_actor. Leave empty if a later action is unknown.'
+      } : {}),
       items: strictObject({
         phase: phases.length
           ? strictString(1, 120, { enum: phases }) : strictString(1, 120),
         actionType: strictString(1, 160),
         evidence: strictString(1, 2_000),
+        ...(input.scopedFollowUpForecast ? {
+          basis: strictString(1, 64, {enum: input.followUpMenuEvidence?.checked.length
+            ? ['conditional_forecast', 'checked_immediate_action_type'] : ['conditional_forecast']}),
+          requiredFutureCondition: {...strictString(0, 800), description: 'For a conditional forecast, name the future event or observation that would make it available. The current choice alone establishes no later priority.'},
+        } : {}),
       }),
       minItems: 0,
       maxItems: 8,
     },
-    successorEvidenceRef: strictString(0, 160),
+    successorEvidenceRef: input.followUpMenuEvidence
+      ? strictString(0, 160, {enum: ['', ...input.followUpMenuEvidence.checked.map(row => row.successorHash)]})
+      : strictString(0, 160),
     opportunityCostSummary: strictString(1, 2_000),
   });
 }
@@ -6227,6 +6748,12 @@ function planningSubmissionTool(input) {
     .flatMap((entry) => Object.keys(sourceActionDomain(entry.action)
       ?.constraints?.eligibleTargetModelIdsByUnitId || {})))].sort();
   const comparisonMinimum = ids.length > 1 ? 1 : 0;
+  const survey = boundDeploymentSurvey(input);
+  const reserveRefs = (survey?.rows || []).filter(row => row.evidenceRef).map(row => row.evidenceRef);
+  const reserveWindow = reserveWindowFacts(input);
+  const selectionFields = survey && ids.length
+    ? { actionSelection: planningSelectionSchema(createPlanningSelectionIndex(actionIndex(input.spatialActionSpace), survey.rows)) }
+    : { recommendedCandidateId: strictString(1, 200, { enum: ids }) };
   return {
     type: "function",
     function: {
@@ -6235,7 +6762,8 @@ function planningSubmissionTool(input) {
         "Finish the Planner stage. Select one current candidate and submit plan changes, reflection, comparison, lifecycle and evidence summaries. With an existing plan use field_delta_v1: keep unchanged fields null, write the current intention in currentGoal, and change strategic fields only with verdict revise. Continue retains strategy and can append required current-candidate futureActionPlans. Do not copy the source plan. This does not execute an action.",
       strict: true,
       parameters: strictObject({
-        recommendedCandidateId: strictString(1, 200, { enum: ids }),
+        ...selectionFields,
+        ...(reserveWindow ? {reserveComparison:reserveComparisonSchema(reserveWindow)} : {}),
         currentGoalSource: strictString(1, 32, {
           enum: ["plan.currentGoal"],
           description: "plan.currentGoal is the single model-authored current intention; assessment has no separate currentGoal.",
@@ -6248,6 +6776,7 @@ function planningSubmissionTool(input) {
           strictString(1, 32, { enum: ["field_delta_v1"] }) } : {}),
         plan: planSubmissionSchema(input),
         assessment: assessmentSubmissionSchema(),
+        ...(input.decisionChangeReview?.mode === 'full' ? {decisionChangeReview: decisionChangeReviewSubmissionSchemaV1(input.decisionChangeReview)} : {}),
         informationNeeds: {
           type: "array",
           items: strictObject({
@@ -6262,16 +6791,29 @@ function planningSubmissionTool(input) {
         },
         candidateComparisons: {
           type: "array",
+          description: "When more than one candidate exists, include the selected candidate ID with an evidence-based evaluation. For a measured placement use the unit candidateId from its receipt. This array includes the selected action as well as any alternatives you compare; alternatives alone are incomplete.",
           items: strictObject({
             candidateId: strictString(1, 200, { enum: ids }),
+            ...(input.candidateEvidenceFacts?.length ? {citedFactIds:{type:'array',items:{type:'string',enum:input.candidateEvidenceFacts.map(f=>f.factId)},
+              description:input.candidateFactCitationScope === 'menu'
+                ? 'Cite any current fact used in this comparison, including evidence about the alternative. Use [] if none.'
+                : 'Facts used for this candidate. Use [] if none.'}} : {}),
+            ...(reserveRefs.length ? {reserveEntryRefs:{type:'array',items:{type:'string',enum:reserveRefs},
+              description:'Pick the compared reserve-entry-coverage rows belonging to this candidate. Use [] for unrelated actions.'}} : {}),
+            ...(input.firstActorPerspectives ? {opensFor:strictString(1, 16, {enum:['self','opponent'],
+              description:'Who takes the first activation under this candidate, from the deciding seat.'})} : {}),
+            ...(input.firstActorOptionRows ? {
+              evidenceRef:strictString(1,100,{enum:input.firstActorOptionRows.map(r=>r.evidenceRef)}),
+              weight:strictString(1,32,{enum:firstActorFactWeights,description:'Your assessment of the cited facts for choosing this candidate. Give your tactical reason and any conditions in evaluation.'})
+            } : {}),
             evaluation: strictString(1, 2_000),
           }),
-          minItems: comparisonMinimum,
+          minItems: input.firstActorPerspectives ? 2 : comparisonMinimum,
           maxItems: Math.max(1, Math.min(64, ids.length)),
         },
         formationSearchRequested: { type: "boolean" },
-        formationPreferredX: { type: "integer" },
-        formationPreferredY: { type: "integer" },
+        formationPreferredX: { type: "integer", description: "Preferred X coordinate in integer milli-inches: 1000 = 1 inch. For example, 24000 means 24 inches; 24 means 0.024 inch. Use the current spatial observation board coordinate system and dimensions; values are never automatically rescaled." },
+        formationPreferredY: { type: "integer", description: "Preferred Y coordinate in integer milli-inches: 1000 = 1 inch. For example, 24000 means 24 inches; 24 means 0.024 inch. Use the current spatial observation board coordinate system and dimensions; values are never automatically rescaled." },
         formationMaximumOptions: { type: "integer", minimum: 1, maximum: 8 },
         formationTacticalPurpose: strictString(0, 2_000),
         formationObjectives: {
@@ -6289,8 +6831,8 @@ function planningSubmissionTool(input) {
           maxItems: 8,
         },
         assetPlacementSearchRequested: { type: "boolean" },
-        assetPreferredX: { type: "integer" },
-        assetPreferredY: { type: "integer" },
+        assetPreferredX: { type: "integer", description: "Preferred X coordinate in integer milli-inches: 1000 = 1 inch. For example, 24000 means 24 inches; 24 means 0.024 inch. Use the current spatial observation board coordinate system and dimensions; values are never automatically rescaled." },
+        assetPreferredY: { type: "integer", description: "Preferred Y coordinate in integer milli-inches: 1000 = 1 inch. For example, 24000 means 24 inches; 24 means 0.024 inch. Use the current spatial observation board coordinate system and dimensions; values are never automatically rescaled." },
         assetMaximumOptions: { type: "integer", minimum: 1, maximum: 8 },
         assetTacticalPurpose: strictString(0, 2_000),
         lifecycleAssessment: lifecycleSubmissionSchema(input),
@@ -6314,6 +6856,8 @@ function actionSelectionContract(input, choice, queryReceipts) {
   const formation = exactFormationReceipt(queryReceipts, selected.id);
   if (formation) return {
     kind: "formation",
+    movementOptions:formation.result.formationOptions.filter(isMovementOption),
+    smallMoveOptions:formation.result.formationOptions.filter(o=>smallMovementReview(o,input.spatialObservation)).map(o=>o.formationOptionId),
     optionIds: formation.result.formationOptions
       .map((entry) => entry.formationOptionId),
     slotIds: [...new Set(formation.result.formationOptions.flatMap((entry) =>
@@ -6448,6 +6992,20 @@ function actionSubmissionTool(input, choice, queryReceipts) {
         selection: strictObject({
           kind: strictString(1, 32, { enum: [selection.kind] }),
           optionId: optionSchema,
+          ...(selection.movementOptions?.length ? {movementComparison: strictObject({
+            reference: strictString(1, 200, {enum:['current_position', ...selection.optionIds]}),
+            targetId: strictString(1, 300, {enum:[...new Set(selection.movementOptions.flatMap(option => {
+              const rows = movementDistances(option);
+              return rows.length ? rows.map(r => r.targetId) : ['unmeasured'];
+            }))]}),
+            direction: strictString(1, 32, {enum:['closer','farther','unchanged','unknown']}),
+            ...(selection.movementOptions?.length ? {
+              smallMoveBasis:strictString(1,64,{enum:['verified_state_change','measured_distance_only','conditional_purpose_only','not_a_small_move'],
+                description:'Classify a shift at most 0.100 inches across the whole unit. Distance alone is positional and future pressure is conditional. Small options with default assignments: '+JSON.stringify(selection.smallMoveOptions)}),
+              opportunityCost:strictString(0,2000,{description:'For a small move, explain what standing or another legal endpoint would preserve or achieve.'}),
+            } : {}),
+            tradeoff: strictString(1, 2000, {description:'Why choose this endpoint over the reference? State the tactical benefit, opportunity cost or a conditional purpose.'}),
+          })} : {}),
           slotAssignments: {
             type: "array",
             items: strictObject({
@@ -6486,8 +7044,28 @@ function nativeAgentLoop(choice, input, queryReceipts, stage,
   const terminalTool = stage === "planning"
     ? planningSubmissionTool(input)
     : actionSubmissionTool(input, choice, queryReceipts);
+
+  const followUpTool = stage==='planning' && input.followUpRepair ? [{
+    type:'function',function:{name:FOLLOW_UP_PATCH_TOOL,strict:true,
+      description:'Correct only the retained plannedFollowUpActions. The same decision and comparison will be revalidated. Use submit_planning to reconsider the choice.',
+      parameters:strictObject({
+        followUpSourceAttemptKey:strictString(1,250,{enum:[input.followUpRepair.attemptKey]}),
+        recommendedCandidateId:strictString(1,200,{enum:[input.followUpRepair.candidateId]}),
+        plannedFollowUpActions:lifecycleSubmissionSchema(input).properties.plannedFollowUpActions
+      })}
+  }] : [];
+  const phaseGoalTool = stage==='planning' && input.firstActorPhaseRepair ? [{
+    type:'function',function:{name:PHASE_GOAL_PATCH_TOOL,strict:true,
+      description:'Correct only the phase goal of your retained planning submission. Your original choice, evidence, and candidate comparisons will be reused and revalidated. Use submit_planning for a new decision.',
+      parameters:strictObject({
+        phaseGoalSourceAttemptKey:strictString(1,250,{enum:[input.firstActorPhaseRepair.attemptKey]}),
+        recommendedCandidateId:strictString(1,200,{enum:[input.firstActorPhaseRepair.candidateId]}),
+        correctedCurrentGoal:strictString(1,2000)
+      })}
+  }] : [];
   const exposedQueryKinds = NATIVE_QUERY_KINDS.filter((kind) =>
-    !HOST_DEFERRED_QUERY_KINDS.has(kind)
+    (kind !== changedPairKind || (stage === 'planning' && choice.changedRangedPair && !choice.changedRangedPrefetch && !queryReceipts.some(r => r.queryKind === kind)))
+      && !HOST_DEFERRED_QUERY_KINDS.has(kind)
       && !(stage === "planning"
         && PLANNING_POST_SELECTION_QUERY_KINDS.has(kind)));
   const interactiveTools = [createStarcraftTmgNativeSpatialQueryToolV1({
@@ -6535,12 +7113,19 @@ function nativeAgentLoop(choice, input, queryReceipts, stage,
       },
     },
   }] : [])];
+  const singlePairQuestion = choice.comparisonPolicy==='consequences' && choice.changedRangedPair && choice.firstActorPerspectives;
+  const boundedInteractiveTools = singlePairQuestion
+    ? (stage==='planning' && !choice.changedRangedPrefetch && !choice.queryRounds
+      ? [createStarcraftTmgNativeSpatialQueryToolV1({name:NATIVE_QUERY_TOOL_NAME,queryKinds:[changedPairKind]})] : [])
+    : interactiveTools;
   return {
     mode: "native_tools",
     toolChoice: "required",
-    tools: [...(forceTerminal ? [] : interactiveTools), terminalTool]
-      .map(deepSeekStrictTool),
-    continuationMessages: compactProviderContinuationMessages(choice, stage),
+    tools: (stage === 'planning' && !forceTerminal && choice.requireChangedRangedPair && !choice.changedRangedPrefetch &&
+        choice.stageQueryRounds === 0 && !queryReceipts.some(r => r.queryKind === changedPairKind)
+      ? [createStarcraftTmgNativeSpatialQueryToolV1({name:NATIVE_QUERY_TOOL_NAME,queryKinds:[changedPairKind]})]
+      : [...(forceTerminal ? [] : boundedInteractiveTools), ...phaseGoalTool, ...followUpTool, terminalTool]).map(deepSeekStrictTool),
+    continuationMessages: compactProviderContinuationMessages(choice, stage, input.spatialObservation),
   };
 }
 
@@ -6595,7 +7180,25 @@ function jsonAgentQueryInterface(nativeLoop, stage) {
   };
 }
 
-function compactProviderContinuationMessages(choice, stage) {
+function relationshipTerrainRetry(choice,input,key) {
+  const attempt=choice?.attempts?.[key];
+  if(!key||input.retryApproved!==true||key!==input.retryOnlyAttemptKey||key!==choice.attemptKeys?.at(-1)
+    ||choice.relationshipTerrainRetry||choice.status!=='provider_failed_requires_explicit_retry'||choice.stage!=='planning'
+    ||attempt?.status!=='provider_failed_after_possible_egress'||attempt.failure!=='provider_http_rejected'||attempt.providerHttpStatus!==400)return null;
+  for(const message of choice.providerContinuationMessages||[]) {
+    if(message.role!=='tool'||typeof message.content!=='string')continue;
+    let old;try{old=JSON.parse(message.content);}catch{continue;}
+    if(old.queryKind!=='space.inspect_relationships')continue;
+    const receipt=choice.queryReceipts?.find(q=>q.queryReceiptHash===old.queryReceiptHash&&q.queryKind===old.queryKind);
+    if(!receipt||receipt.result?.authority?.seatKey!==choice.authority.seatKey)continue;
+    const next=compactQueryReceiptForPrompt(receipt,input.spatialObservation);
+    if(next?.result?.nodes?.terrain?.encoding!=='terrain_rectangles_from_current_observation_v1')continue;
+    const saved=Buffer.byteLength(message.content)-Buffer.byteLength(JSON.stringify(next));
+    if(saved>0)return {sourceAttemptKey:key,receiptHash:receipt.queryReceiptHash,savedToolBytes:saved,paidRepliesPreserved:true};
+  }
+  return null;
+}
+function compactProviderContinuationMessages(choice, stage, spatialObservation) {
   return clone(choice.providerContinuationMessages || []).map((message) => {
     if (message?.role !== "tool"
       || typeof message.content !== "string") return message;
@@ -6606,7 +7209,8 @@ function compactProviderContinuationMessages(choice, stage) {
           String(receipt?.queryKind || "")))) {
         return {
           ...message,
-          content: JSON.stringify(compactQueryReceiptForPrompt(receipt)),
+          content: JSON.stringify(compactQueryReceiptForPrompt(receipt.queryKind==='space.inspect_relationships'
+            ? choice.queryReceipts?.find(q=>q.queryReceiptHash===receipt.queryReceiptHash)||receipt : receipt, spatialObservation)),
         };
       }
       return {
@@ -6646,7 +7250,29 @@ function compactArmyResourceBudgetsForDecisionPrompt(budgets) {
         .map((field) => [field, clone(budget[field])]))]));
 }
 
-export function projectStarcraftTmgLiveDecisionRoomProjectionV1(projection) {
+function recentPublicActions(state, includeHitResults) {
+  if (!Array.isArray(state.log)) return [];
+  const fields = ['actionType', 'sideKey', 'pieceId', 'targetId', 'weaponName', 'abilityName'];
+  return state.log.slice(-6).filter(row => row?.round === state.round && row.phase === state.phase
+    && typeof row.action?.actionType === 'string').map(row => {
+      const pools = includeHitResults && Array.isArray(row.events) ? row.events.flatMap(event => {
+        const pool = publicRolledHitPoolV1(event);
+        if (!pool) return [];
+        return [{faces: pool.hitRolls, hitsBeforeConversions: pool.failedHitDieIndices
+          ? pool.hitRolls.length - pool.failedHitDieIndices.length : null,
+          ...(typeof event.targetId === 'string' && event.targetId !== row.action.targetId ? {targetId: event.targetId} : {}),
+          ...(typeof event.pieceId === 'string' && event.pieceId !== row.action.pieceId ? {pieceId: event.pieceId} : {}),
+        }];
+      }) : [];
+      return {logId: row.id, round: row.round, phase: row.phase,
+        ...Object.fromEntries(fields.filter(key => typeof row.action[key] === 'string')
+          .map(key => [key, row.action[key]])),
+        ...(pools.length ? {rolledHitPools: pools} : {}),
+      };
+    });
+}
+
+export function projectStarcraftTmgLiveDecisionRoomProjectionV1(projection, {includeRecentActions = false, includeHitResults = false} = {}) {
   const state = object(projection?.state) ? projection.state : {};
   return {
     schemaVersion: `${STARCRAFT_TMG_LIVE_FLASH_DECISION_PORT_VERSION}.room-projection`,
@@ -6659,6 +7285,7 @@ export function projectStarcraftTmgLiveDecisionRoomProjectionV1(projection) {
       .map((field) => [field, field === "armyResourceBudgetsBySide"
         ? compactArmyResourceBudgetsForDecisionPrompt(state[field])
         : clone(state[field])])),
+    ...(includeRecentActions ? {recentPublicActions: recentPublicActions(state, includeHitResults)} : {}),
     omittedFromPrompt: [
       "duplicate_piece_geometry_projected_by_spatial_observation",
       "frozen_rules_and_gameplay_data_bundles",
@@ -6670,7 +7297,23 @@ export function projectStarcraftTmgLiveDecisionRoomProjectionV1(projection) {
   };
 }
 
-function compactLegalSpace(legalSpace) {
+function phasePassMenuFacts(space) {
+  const finite = space?.finiteActions || [];
+  if (!finite.some(entry => entry.action?.actionType === "pass")) return null;
+  const domains = space.parameterDomains || [];
+  const counts = {};
+  for (const entry of domains) counts[entry.actionType] = (counts[entry.actionType] || 0) + 1;
+  return {
+    finiteActionTypes: finite.map(entry => entry.action?.actionType || "unknown"),
+    parameterizedOptionCounts: counts,
+    totalCurrentOptions: finite.length + domains.length,
+    passEffect: "Forfeit this side's remaining actions in the current phase.",
+    parameterizedOptionsAreCurrentChoicesRequiringInstantiation: true,
+  };
+}
+
+function compactLegalSpace(legalSpace, spatialActionSpace) {
+  const passMenu = phasePassMenuFacts(spatialActionSpace);
   return {
     schemaVersion: `${STARCRAFT_TMG_LIVE_FLASH_DECISION_PORT_VERSION}.legal-space-ref`,
     roomId: legalSpace?.roomId || null,
@@ -6680,6 +7323,7 @@ function compactLegalSpace(legalSpace) {
     legalSpaceHash: legalSpace?.legalSpaceHash || null,
     finiteActionCount: legalSpace?.finiteActions?.length || 0,
     parameterDomainCount: legalSpace?.parameterDomains?.length || 0,
+    ...(passMenu ? { phasePassMenu: passMenu } : {}),
     actionBodiesProjectedBySpatialActionSpace: true,
     exactRulesInstantiationRequiredForParameterizedAction: true,
     trainingTruth: false,
@@ -6979,6 +7623,8 @@ function compactSpatialObservation(observation) {
     impassable: entry?.impassable ?? null,
     controlSideKey: entry?.controlSideKey || null,
   });
+  const retainedView = observation.schemaVersion ===
+    STARCRAFT_TMG_LIVE_FLASH_DECISION_PORT_VERSION + ".compact-spatial-observation";
   const modelsByUnit = new Map();
   for (const model of observation.models || []) {
     if (!modelsByUnit.has(model.unitId)) modelsByUnit.set(model.unitId, model);
@@ -7001,8 +7647,8 @@ function compactSpatialObservation(observation) {
       printedCoherencyState: clone(entry.printedCoherencyState || null),
       activationStatus: {
         activatedPhases:
-          clone(representative?.status?.activatedPhases || {}),
-        combatEngaged: representative?.status?.combatEngaged === true,
+          clone(representative?.status?.activatedPhases ?? (retainedView ? entry.activationStatus?.activatedPhases : null) ?? {}),
+        combatEngaged: (representative?.status?.combatEngaged ?? (retainedView && entry.activationStatus?.combatEngaged)) === true,
       },
     };
   });
@@ -7013,7 +7659,7 @@ function compactSpatialObservation(observation) {
     footprint: compactFootprint(entry.footprint),
     fullyInsideBattlefield: entry.fullyInsideBattlefield ?? null,
     elevation: entry.elevation ?? null,
-    statuses: clone(entry.status?.statuses || []),
+    statuses: clone(entry.status?.statuses ?? (retainedView ? entry.statuses : null) ?? []),
     condition: clone(entry.condition || null),
     geometryStatus: entry.geometryStatus || null,
   }));
@@ -7036,8 +7682,8 @@ function compactSpatialObservation(observation) {
     terrain: encodeStarcraftTmgGeometryColumnReuseV2(
       (observation.terrain || []).map(compactBoardObject)),
     tokens: (observation.tokens || []).map(compactBoardObject),
-    markers: (observation.markers || []).map(compactBoardObject),
-    objectiveState: clone(observation.objectiveState || null),
+    markers: decisionBoardMarkers(observation.markers).map(compactBoardObject),
+    objectiveState: observation.objectiveState ? {...clone(observation.objectiveState),markerCount:decisionBoardMarkers(observation.markers).filter(m=>m.kind==='mission_marker').length} : null,
     coverage: clone(observation.coverage || null),
     queryCapabilities: clone(observation.queryCapabilities || null),
     unitRepositionSemantics:
@@ -7059,12 +7705,19 @@ export function projectStrategyHarnessForPromptV1(context) {
       : observation) };
 }
 
-export function compactQueryReceiptForPrompt(receipt) {
+export function compactQueryReceiptForPrompt(receipt, spatialObservation) {
+  return projectExactGeometryVectorsV3(compactQueryReceiptBeforeVectors(receipt, spatialObservation));
+}
+
+function compactQueryReceiptBeforeVectors(receipt, spatialObservation) {
+  if(receipt?.queryKind==='map.inspect')return projectMapQueryReceiptForPromptV1(receipt);
   if (object(receipt)
     && receipt.queryKind === "space.inspect_relationships"
     && object(receipt.result)) {
     const result = receipt.result;
     const overviewScope = (result.scope?.subjectUnitIds?.length || 0) > 1;
+    const terrainFacts=projectStarcraftTmgTerrainFactsForPromptV1(clone(result.nodes?.terrain||[]));
+    const terrainReference=projectRelationshipTerrain(terrainFacts,result.authority,spatialObservation);
     // These are small scoped facts, not a heavyweight geometry tree. Keep
     // unknown-profile lists and future/current horizon qualifiers intact;
     // dropping them makes "unresolved" look like an empty threat set.
@@ -7190,9 +7843,7 @@ export function compactQueryReceiptForPrompt(receipt) {
             // the unit node is only an identity/supply cross-reference.
           })),
           objectives: clone(result.nodes?.objectives || []),
-          terrain: encodeStarcraftTmgGeometryColumnReuseV2(
-            projectStarcraftTmgTerrainFactsForPromptV1(
-              clone(result.nodes?.terrain || []))),
+          terrain: terrainReference||encodeStarcraftTmgGeometryColumnReuseV2(terrainFacts),
         },
         relationships,
         unitEnvelopeAndCoherencyInSpatialObservation: true,
@@ -7249,6 +7900,7 @@ export function compactQueryReceiptForPrompt(receipt) {
     });
     return {
       formationOptionId: option.formationOptionId,
+      ...(isMovementOption(option) ? {movementDistances:movementDistances(option),standingComparison:movementEndpointFacts(option)} : {}),
       patternId: option.patternId || null,
       solverPolicyId: option.solverPolicyId || null,
       formationObjectives: clone(option.formationObjectives || []),
@@ -7258,6 +7910,14 @@ export function compactQueryReceiptForPrompt(receipt) {
         hypotheticalProjection:
           option.relationshipComparison.hypotheticalProjection === true,
         intent: option.relationshipComparison.intent || null,
+        // Keep Native's comparison to the current position. Losing this table
+        // made a legal near-stationary layout look like unqualified progress.
+        ...(Object.hasOwn(option.relationshipComparison, 'baselineRelationshipGraphHash')
+          ? { baselineRelationshipGraphHash: option.relationshipComparison.baselineRelationshipGraphHash } : {}),
+        ...(Object.hasOwn(option.relationshipComparison, 'projectedRelationshipGraphHash')
+          ? { projectedRelationshipGraphHash: option.relationshipComparison.projectedRelationshipGraphHash } : {}),
+        ...(Object.hasOwn(option.relationshipComparison, 'deltas')
+          ? { deltas: clone(option.relationshipComparison.deltas) } : {}),
         relationships: clone((
           option.relationshipComparison.relationships || []
         ).slice(0, 24)),
@@ -7464,6 +8124,14 @@ function makeNode(nodeId, nodeType, authority, content) {
   return freeze({ ...body, nodeHash: hashStarcraftTmgContract(body) });
 }
 
+function firstActorEvidenceForPrompt(evidence, comparisonPolicy) {
+  if (!comparisonPolicy) return evidence;
+  const {interpretation, comparisonInstruction, comparisonFocus, optionalQuery, instruction, ...facts} = evidence;
+  if (facts.currentMarkerHolder) facts.markerHolderAfterEitherSelection = facts.currentMarkerHolder;
+  if (facts.currentCheck) facts.currentCheckScope = 'current listed units and ordinary weapons';
+  return facts;
+}
+
 function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
   memoryQueryAvailable = false, forceTerminal = false,
   terminalForceReason = null, strategyHarness = null) {
@@ -7471,9 +8139,39 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
   const providerInteractionMode = interactionMode(match.providerInteractionMode);
   const nativeTools = providerInteractionMode === "native_tools";
   const policyVersion = promptPolicyVersion(providerInteractionMode);
+  if (choice.showFollowUpMenuEvidence && choice.verifyFollowUpMenu) {
+    input = {...input, verifyFollowUpMenu: true, scopedFollowUpForecast: choice.scopedFollowUpForecast === true};
+    input.followUpMenuEvidence = followUpMenuEvidence(input,
+      planning ? null : choice.plannerResult?.recommendedCandidateId);
+  }
+  const openingComparison = planning && inspectOpeningDeploymentComparisonV1(input, queryReceipts);
+  const decisionGoals = planning ? projectDecisionGoalsForPromptV1(input) : null;
   const experienceQueryAvailable = Boolean(match.strategySkillSnapshot?.experienceSnapshot);
   const nativeLoop = nativeAgentLoop(choice, input, queryReceipts, stage,
     memoryQueryAvailable && planning, forceTerminal, experienceQueryAvailable);
+  const repairTools = nativeTools && planning && choice.planningRepairProtocolVersion === 2
+    ? nativeLoop.tools.map(tool => tool.function.name).filter(name =>
+      name === FOLLOW_UP_PATCH_TOOL || name === PHASE_GOAL_PATCH_TOOL) : [];
+  const repairSubmission = repairTools.length ? {
+    mode: providerInteractionMode, preferredTools: repairTools,
+    fullReplanTool: NATIVE_PLANNING_SUBMIT_TOOL_NAME,
+  } : null;
+  const repairInstruction = repairSubmission
+    ? 'To keep your selected plan and comparisons, call ' + repairTools.join(' or ')
+      + ' for its declared field. To reconsider the choice or its comparison, call '
+      + NATIVE_PLANNING_SUBMIT_TOOL_NAME + '. Submit one tool call.'
+    : null;
+  if (repairSubmission) {
+    const message = nativeLoop.continuationMessages.at(-1);
+    if (message?.role === 'user') {
+      let feedback;
+      try { feedback = JSON.parse(message.content); } catch { /* Free-text history has no protocol. */ }
+      if (feedback?.schemaVersion === 'starcraft_tmg_semantic_correction_feedback_v1'
+          && feedback.stage === stage) {
+        message.content = JSON.stringify({...feedback, submissionProtocol: repairSubmission});
+      }
+    }
+  }
   const selectedId = choice.plannerResult?.recommendedCandidateId || null;
   // Only native Tools deliver receipt-bearing tool messages separately. JSON
   // channels must retain their receipts in the artifact; agentLoop is null.
@@ -7481,9 +8179,8 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
     ? continuationReceiptHashes(choice) : new Set();
   const promptQueryReceipts = queryReceipts.filter((entry) =>
     !continuedReceiptHashes.has(entry.queryReceiptHash));
-  const projectedQueryReceipts =
-    deduplicateStarcraftTmgSpatialPromptReceiptsV1(
-      promptQueryReceipts.map(compactQueryReceiptForPrompt));
+  const projectedQueryReceipts = projectCurrentQueryReceiptsWithGeometryVectorsV3(
+    promptQueryReceipts,receipt=>compactQueryReceiptBeforeVectors(receipt,input.spatialObservation));
   const postPlacementFacts = planning ? null
     : postPlacementPredictionFacts(input, choice, queryReceipts);
   const incomingFireFacts = currentIncomingFireFacts(input, queryReceipts);
@@ -7508,12 +8205,14 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       currentGoalSource: "plan.currentGoal",
       currentGoalProtocolVersion: "single_current_goal_v1",
       assessmentGoalOwnedByHostProjection: true,
+      candidateComparisonsMustIncludeSelectedCandidate: true,
     } : {}),
     actionMustConsumePlannerCandidate: !planning,
     stageOutputRequiredAfterQueries: true,
-    terminalSubmissionTool: nativeTools ? planning
+    ...(repairSubmission ? {planningRepairSubmission: repairSubmission} : {}),
+    terminalSubmissionTool: repairTools[0] ?? (nativeTools ? planning
       ? NATIVE_PLANNING_SUBMIT_TOOL_NAME : NATIVE_DECISION_SUBMIT_TOOL_NAME
-      : null,
+      : null),
     terminalSubmissionChannel: nativeTools ? null : stage,
     providerInteractionMode,
     queryMode: forceTerminal
@@ -7532,19 +8231,19 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
   }, "contractHash");
   const instructions = {
     task: planning
-      ? "Assess or establish the match plan, identify information needs, compare current candidates, and recommend exactly one current candidate. Do not instantiate or execute it yet."
+      ? "Assess or establish the match plan, identify information needs, compare current candidates including the selected candidate itself, and recommend exactly one current candidate. Do not instantiate or execute it yet."
       : "Consume the planner's selected current candidate, instantiate it when parameterized, and produce one auditable ActionIntent.",
     output: {
       protocol: !nativeTools
         ? forceTerminal
           ? `Return exactly one JSON object with only the ${stage} object. Repair syntax if needed, retain uncertainty, and do not request further evidence.`
           : `Return exactly one JSON object with either query_requests.requests (read-only evidence queries) or a ${stage} object (terminal submission), never both. No markdown or hidden reasoning.`
-        : forceTerminal
+        : repairInstruction ?? (forceTerminal
         ? terminalForceReason === "terminal_tool_argument_format_repair"
           ? "The previous terminal tool arguments were malformed JSON. Preserve the selected plan and supported facts, regenerate only one concise valid argument object, JSON-escape quotes, backslashes and newlines, and call only the declared stage-specific strict submit tool."
           : "The query safety ceiling is reached. Call only the declared stage-specific strict submit tool, preserve uncertainty explicitly, and do not invent missing evidence."
-        : "Every turn must call exactly one declared tool. Use query tools while material evidence is missing; finish by calling only the stage-specific strict submit tool.",
-      queryRound: !nativeTools
+        : "Every turn must call exactly one declared tool. Use query tools while material evidence is missing; finish by calling only the stage-specific strict submit tool."),
+      queryRound: repairSubmission ? "Use the retained evidence for the correction." : !nativeTools
         ? forceTerminal
           ? terminalForceReason === "repeated_query_no_new_evidence"
             ? "The previous query returned no new evidence. Submit the stage object using the existing receipts and state any remaining uncertainty."
@@ -7555,16 +8254,19 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
           ? "No query tool is exposed during format repair. Reuse the existing plan and receipts; change only JSON syntax and concision."
           : "No query tool is available after the safety ceiling; preserve every unresolved item as uncertainty in the terminal submission."
         : `Use ${NATIVE_QUERY_TOOL_NAME} according to each kind's scope: geometry and native qualification are exact; probability/fire exchange are advisory; unknown is not zero. None awards VP or guarantees a future outcome. Use ${NATIVE_SKILL_TOOL_NAME} only when the default frozen Skill excerpts do not answer the strategy question.${memoryQueryAvailable && planning ? experienceQueryAvailable ? ` Use ${NATIVE_MEMORY_TOOL_NAME} for missing same-match history or conditional research experiences indexed by handle; research interpretations are not recorded match events.` : ` Use ${NATIVE_MEMORY_TOOL_NAME} only when the fixed same-match working summary does not answer a history question.` : ""}`,
-      terminalTool: nativeTools ? planning
+      ...(repairSubmission ? {planningRepairSubmission: repairSubmission} : {}),
+      terminalTool: repairTools[0] ?? (nativeTools ? planning
         ? NATIVE_PLANNING_SUBMIT_TOOL_NAME : NATIVE_DECISION_SUBMIT_TOOL_NAME
-        : null,
+        : null),
       terminalChannel: nativeTools ? null : stage,
       canonicalActionOwnedByHost: true,
       toolSchemaIsTheOutputShape: nativeTools,
     },
     requirements: [
+      "All formationPreferredX/Y, assetPreferredX/Y and preferredAnchor coordinates are integer milli-inches: 1000 = 1 inch; 24000 = 24 inches, while 24 = 0.024 inch. Use current-spatial-observation.board for origin, axes and dimensions. Coordinates are never automatically rescaled.",
+      "If an exact current Native formation receipt already matches this selected candidate and you retain its computational intent, formationSearchRequested=false reuses that original receipt and its recorded anchor, option limit and weighted objectives. To change those inputs, request a new search explicitly. A reused intent is Host-attributed to the source receipt, not a new model-authored plan.",
       ...(planning && memoryQueryAvailable && experienceQueryAvailable ? ["In addition to same-match history questions, retrieve_match_memory accepts a conditionalExperienceIndex handle in text for a strategy question. Keep conditionalExperiences separate from recorded events: check its conditions and reviseIf; these are unvalidated cross-match research interpretations, not Rules facts or demonstrated improvements."] : []),
-      ...(planning ? ["Declare currentGoalSource as plan.currentGoal and write the current intention only in plan.currentGoal, not assessment. With verdict continue, this intention advances while the established strategic plan remains unchanged; use revise for a strategic change. Reconcile the current intention with the selected candidate and the current authority. plan-progress-facts separates the original arrival forecast from accepted actions and current Supply; it is factual evidence, never an enforced schedule or a strategy preference."] : []),
+      ...(planning ? ["Declare currentGoalSource as plan.currentGoal and write the current intention only in plan.currentGoal, not assessment. With verdict continue, this intention advances while the established strategic plan remains unchanged; use revise for a strategic change. Derive a fresh intention from the current phase and action index. previousDecisionGoal was authored for an earlier decision. A ready finite Pass has no priority over a parameterized choice: request a placement to evaluate it. Distinguish delaying one unit by activating another from an ordinary Pass which forfeits all remaining activations for your side in this phase. plan-progress-facts separates the original arrival forecast from accepted actions and current Supply; it is factual evidence, never an enforced schedule or a strategy preference."] : []),
       ...(planning && object(input.planState?.plan) ? ["Use planUpdateMode field_delta_v1. The Host retains the complete existing strategic plan; do not reproduce it or its audit hashes. Submit this decision's currentGoal and current reflection/comparisons. Null or omitted plan fields retain their exact prior values; [] explicitly clears an array on revise. Supply changed strategic fields with verdict revise. Supply opponentModel only when publishing a fresh complete belief snapshot; null keeps old beliefs dated. No strategic branch is forbidden or preferred by this transport protocol."] : []),
       planning
         ? "The Planner selects exactly one current-action-index id in planning.recommendedCandidateId (recommendedCandidateId in submit_planning). candidateComparisons lists alternatives and is not the selection. The Action stage consumes that selection."
@@ -7573,7 +8275,8 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       planning
         ? `Do not request ${STARCRAFT_TMG_FORMATION_SOLVER_TOOL_NAME}, legal asset-placement options, final parameter instantiation, legal_full_path_movement or coherency_after_candidate_placement during Planning. Those require a selected candidate and complete Host-owned parameters. mission_marker_control with no candidate checks current native qualification/control, not future VP. Select the best current candidate from current relationships first. For a formation action, set formationSearchRequested and provide a tacticalPurpose plus weighted formationObjectives with visible targetIds; the Host runs the spatial solver once.`
         : "Use the exact Host-supplied formation or asset-placement options for the selected candidate; do not restart a broad placement search in the Action stage.",
-      `When an exact ${STARCRAFT_TMG_FORMATION_SOLVER_TOOL_NAME} receipt is present, compare its measured geometry, tacticalMetrics and relationshipComparison; the requested objective weights guide local packing only and are not a strategic ranking, then choose exactly one formationOptionId. relationshipComparison is the Host's hypothetical post-placement view and includes every visible enemy Unit as well as requested objectives. Any enemyStationaryThreatProfileCount above zero means that enemy has at least one spatially covering stationary weapon profile; use its current-round lifecycle fields before describing immediate exposure. Any enemyStationaryThreatUnknownProfileKeys or enemyCurrentRoundStationaryThreatUnknownProfileKeys means range/target eligibility is present but line of sight is unresolved; never describe that option as outside the fire band, no current threat, zero exposure or safe. Read incomingStationaryFireEstimate when present: compare expected casualties, every exact legal removed-model list, lost occupied positions/formation reach, lost ranged contributors, exact current Fighting/Supporting losses, marker-by-marker control changes, probability of Supply reduction/zero, Supply freed for later deployment, VP awarded, and every exact reaction choice/cost against objective or scoring gain. Read incomingMoveThenFireEstimate too: a reachable current-round row is a live threat even while legal path and post-move line of sight remain conditional; a reachable next-round row is future planning pressure, not an immediate legal action. Unknown path or line of sight is never safety or zero risk. A Ranged Attack itself never includes movement. Current Supply—not raw model count—controls marker strength. Explain the tradeoff between mission progress, combat opportunities and exposure using the stated conditions. Geometric enemy clearance is not safety or strategic value; advance describes follower orientation around the leader, not whole-unit movement toward a target. Preserve unknown probability as uncertainty and give one concise publicReason. Leave slotAssignments empty to accept the Host's complete canonical identity assignment and per-slot public reasons; only submit assignments when a specific model identity must occupy a specific compatible slot, in which case cover every slot and model exactly once. Do not mix slots across options or hand-write replacement coordinates; the Host binds and revalidates the chosen formation.`,
+      `When an exact ${STARCRAFT_TMG_FORMATION_SOLVER_TOOL_NAME} receipt is present, compare its measured geometry, tacticalMetrics and relationshipComparison; the requested objective weights guide local packing only and are not a strategic ranking, then choose exactly one formationOptionId. relationshipComparison is the Host's hypothetical post-placement view and includes every visible enemy Unit as well as requested objectives. Any enemyStationaryThreatProfileCount above zero means that enemy has at least one spatially covering stationary weapon profile; use its current-round lifecycle fields before describing immediate exposure. Any enemyStationaryThreatUnknownProfileKeys or enemyCurrentRoundStationaryThreatUnknownProfileKeys means range/target eligibility is present but line of sight is unresolved; never describe that option as outside the fire band, no current threat, zero exposure or safe. Read incomingStationaryFireEstimate when present: compare expected casualties, every exact legal removed-model list, lost occupied positions/formation reach, lost ranged contributors, exact current Fighting/Supporting losses, marker-by-marker control changes, probability of Supply reduction/zero, Supply freed for later deployment, VP awarded, and every exact reaction choice/cost against objective or scoring gain. Read incomingMoveThenFireEstimate too: a reachable current-round row is a live threat even while legal path and post-move line of sight remain conditional; a reachable next-round row is future planning pressure, not an immediate legal action. Unknown path or line of sight is never safety or zero risk. A Ranged Attack itself never includes movement. Current Supply—not raw model count—controls marker strength. Explain the tradeoff between mission progress, combat opportunities and exposure using the stated conditions. Use movementDistances for the selected endpoint and its comparison reference. movementComparison describes the measured distance change; tradeoff explains why to move there over holding or the other endpoint. Tempo alone explains an activation, not its destination. A small move, a retreat, or an uncertain future benefit may be deliberate. Advance and control objectives guide the sample of leader endpoints; follower orientation alone does not prove progress. Preserve unknown probability as uncertainty and give one concise publicReason. Leave slotAssignments empty to accept the Host's complete canonical identity assignment and per-slot public reasons; only submit assignments when a specific model identity must occupy a specific compatible slot, in which case cover every slot and model exactly once. Do not mix slots across options or hand-write replacement coordinates; the Host binds and revalidates the chosen formation.`,
+      "When a formation comparison includes Native deltas, the baseline is the current frozen pre-action position and the projection is that option. A positive base-edge distance delta means farther; a negative value means closer. These are geometry changes, not victory points or proof of strategic benefit. Missing Native baselines or deltas remain unknown, never invented as zero.",
       "For any formation action, paymentChoicesForDecision lists exact minimal-card legal payments separately from spatial options when payment applies. Choose one paymentCardInstanceIds set from that list in the Action selection; choose [] only when no payment is required. The Host validates the chosen set against the full Rules domain and reinstantiates the final position-plus-payment action.",
       "When an exact legal_asset_placement_options receipt is present, compare every returned option's tacticalMetrics and relationshipComparison before choosing exactly one placementOptionId. incomingCurrentRoundStationaryProfileCount and incomingCurrentRoundMoveThenFireProfileCount are current-round exposure after phase/activation/pass gates. incomingStationaryProfileCount and incomingMoveThenFireProfileCount are broader geometric planning bands and may be next-round pressure. Unknown hypothetical line of sight remains uncertainty, never safety. Compare the low-fire, objective, route and preferred-anchor facets instead of assuming the preferred anchor is best. Return assetPlacementSelection with that ID and one concise publicReason naming accepted current and future exposure, objective/route effect and plan continuity. Never call an option permanently safe or unthreatened when its selected relationshipComparison reports future profiles. Do not hand-write a replacement coordinate; the Host binds and revalidates the selected option.",
       "Treat selectedActionIdentity as Rules-owned. The central currentGoal, selectedReason, plan and purpose must name its abilityName when one exists and preserve every applicable effectContract fact, including sourceText, targetKind, resultKind/resultAssetKind, immediateEffect, ongoingEffect and delayedEffect. forbiddenSubstitution states what this action is not. You may compare or reject another ability, but never describe that other ability or another effect family as the action being selected, activated, used or placed.",
@@ -7621,6 +8324,8 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       "The model cannot confirm, apply, mutate, or override Rules-owned truth.",
     ],
   };
+  const reactionPayments = planning ? reactionPaymentChoicesForPromptV1(input.spatialActionSpace?.parameterDomains, input.spatialActionSpace?.finiteActions) : null;
+  const promptNode = (id, type, authority, content) => makeNode(id, type, authority, projectReactionPaymentNodeV1(id, content, reactionPayments));
   const nodes = [
     makeNode("live-decision-policy", "platform", "host", instructions),
     ...(planning ? [makeNode("strategy-skill-snapshot", "strategy-advisory", "frozen_match", {
@@ -7661,15 +8366,25 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
         mayOverrideRules: false,
       })] : []),
     makeNode("player-room-projection", "player-view", "room_service",
-      projectStarcraftTmgLiveDecisionRoomProjectionV1(input.roomProjection)),
+      projectStarcraftTmgLiveDecisionRoomProjectionV1(input.roomProjection,
+        {includeRecentActions: choice.includeRecentPublicActions === true, includeHitResults: choice.includePublicHitResults === true})),
     makeNode("current-legal-space", "rules", "rules_service",
-      compactLegalSpace(input.legalSpace)),
+      compactLegalSpace(input.legalSpace, input.spatialActionSpace)),
     ...(currentRangedCasualtyResolutionEvidence(input)
       ? [makeNode(currentRangedCasualtyResolutionEvidence(input).attackKind === "melee"
         ? "current-melee-casualty-resolution" : "current-ranged-casualty-resolution", "rules-observation",
         "rules_service", currentRangedCasualtyResolutionEvidence(input))]
       : []),
-    makeNode("round-phase-lifecycle", "rules", "rules_service",
+    ...(input.followUpMenuEvidence ? [makeNode("follow-up-menu-evidence",
+      "bounded-successor-observation", "host", {
+        ...input.followUpMenuEvidence,
+        ...(input.scopedFollowUpForecast ? {forecastFields: {
+          basis: 'Use checked_immediate_action_type for an action type in the checked immediate menu, or conditional_forecast for a later possibility.',
+          requiredFutureCondition: 'For a conditional forecast, name the future event or state change that would make this seat eligible. Otherwise use an empty string.',
+        }} : {}),
+        instruction: "The current menu establishes choices for this decision. For a planned follow-up, cite the checked successor for the chosen candidate when available. If its immediate menu is not_checked, leave the list empty or state a conditional forecast and the future condition it requires. Use an empty successorEvidenceRef for an unchecked menu.",
+      })] : []),
+    promptNode("round-phase-lifecycle", "rules", "rules_service",
       phaseLifecycleContract(input)),
     makeNode("opponent-prediction-timing", "derived-lifecycle-facts", "host",
       projectStarcraftTmgOpponentPredictionTimingFactsV1({
@@ -7678,7 +8393,7 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       })),
     makeNode("current-spatial-observation", "rules-observation", "rules_service",
       compactSpatialObservation(input.spatialObservation)),
-    makeNode("required-evidence-by-candidate", "host-evidence-policy", "host", {
+    promptNode("required-evidence-by-candidate", "host-evidence-policy", "host", {
       candidates: candidateEvidenceRequirements(input).filter((entry) =>
         planning || entry.candidateId === selectedId),
       exactBeforeApplyIsHostEnforced: true,
@@ -7686,16 +8401,62 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       noQueryReceiptMayBeInvented: true,
       mutationAuthority: false,
     }),
-    makeNode(planning ? "current-action-index" : "planner-selected-action",
+    promptNode(planning ? "current-action-index" : "planner-selected-action",
       "rules", "rules_service", planning
         ? projectStarcraftTmgPlanningActionSpaceForPromptV1(
-          input.spatialActionSpace, input.spatialObservation)
+          input.spatialActionSpace, input.spatialObservation,choice.movementOpportunity)
         : selectedActionSpace(input.spatialActionSpace, selectedId)),
     ...(planning ? [
       makeNode("same-match-memory", "same-match-advisory", "match_journal",
-        input.matchMemory || null),
+        decisionGoals.matchMemory),
       makeNode("turn-plan-state", "same-match-advisory", "turn_plan_runtime",
-        input.planState || null),
+        decisionGoals.planState),
+      ...(input.candidateEvidenceFacts?.length ? [makeNode('candidate-evidence-facts', 'scoped-rules-evidence', 'host', {
+        coverage: 'Retained observations only. An unlisted outcome is unknown.', facts: input.candidateEvidenceFacts
+      })] : []),
+      ...(input.followUpRepair ? [makeNode('retained-follow-up-correction','retained-model-submission','host',{
+        priorFollowUps:input.followUpRepair.raw.lifecycleAssessment.plannedFollowUpActions,
+        candidateId:input.followUpRepair.candidateId,sourceAttemptKey:input.followUpRepair.attemptKey
+      })] : []),
+      ...(choice.comparisonPolicy === 'consequences' && choice.firstActorPerspectives && choice.changedRangedPair &&
+          !choice.changedRangedPrefetch && !choice.queryRounds ? [makeNode('available-rules-question','optional-rules-query','host',{
+        queryKind:changedPairKind,arguments:{enemyUnitId:choice.changedRangedPair.enemyUnitId,ownUnitId:choice.changedRangedPair.ownUnitId},
+        scope:'Current ordinary shots and, when applicable, one short approach by the changed opposing unit.',remaining:1
+      })] : []),
+      ...(choice.comparisonPolicy === 'shared' ? [makeNode('candidate-comparison', 'decision-guidance', 'host',
+        'In the existing comparison, explain what changes for your objective between the chosen option and a plausible alternative. If the known effects are tied, give your tie-break. Qualify conclusions that depend on an unchecked outcome or another actor’s choice.')] : []),
+      ...(input.decisionChangeReview ? [makeNode('decision-change-review','visible-change-review','host',{...input.decisionChangeReview,instruction:DECISION_CHANGE_REVIEW_INSTRUCTION_V1,...(!nativeTools&&input.decisionChangeReview.mode==='full'?{submissionSchema:decisionChangeReviewSubmissionSchemaV1(input.decisionChangeReview)}:{})})] : []),
+      ...(choice.assaultPriorityEvidence ? [makeNode('assault-first-actor-consequences',
+        'visible-immediate-rules-options', 'host', firstActorEvidenceForPrompt({
+          evidence: choice.assaultPriorityEvidence,
+          ...(input.firstActorPerspectives ? {decidingSeat:input.scope.seatKey,
+            currentMarkerHolder:input.roomProjection.state.firstPlayerSideKey,
+            currentPhase:input.roomProjection.state.phase,
+            interpretation:'opensFor is from your seat. Giving the opponent the first activation lets them act before you. Keep the current goal in the phase shown. The direct-shot check is for the current positions only. When comparing who opens, identify any conditional benefit of responding second and which part is still unknown. Choosing an opener leaves the first-player marker with its holder.'} : {}),
+          firstActorChoices: input.firstActorOptionRows || input.firstActorPerspectives || input.spatialActionSpace.finiteActions.map(c => ({
+            candidateId:c.candidateId, firstActor:c.action.chosenFirstActorSideKey
+          })),
+          ...(choice.changedRangedPair ? {
+            pair: choice.changedRangedPair,
+            ...(choice.requireChangedRangedPair && !choice.changedRangedPrefetch ? {firstRoundProtocol:"Check this one pair once, then choose either first actor. If the lookup fails, retain unknown."} : {}),
+            currentCheck: queryReceipts.find(r => r.queryKind === changedPairKind)?.result
+              || (choice.changedRangedPrefetch || queryReceipts.some(r => r.queryKind === changedPairKind) ? {status:'unknown'} : {status:'not_checked'}),
+            ...(queryReceipts.some(r => r.queryKind===changedPairKind && r.result?.conditionalRun) ? {
+              comparisonInstruction:'Compare the concrete opportunity from acting first with the option kept by acting second. Identify the unit and what could change after the opponent acts, when supported. A Run witness shows a conditional possibility only. Unchecked alternatives remain unknown. Either opener may be selected.'
+            } : {}),
+            ...(input.firstActorOptionRows ? {comparisonInstruction:'For each firstActorChoices row, cite that row’s evidenceRef, weigh it from your seat and explain in evaluation what happens to the named unit if you choose that opener. If you discount a verified conditional opportunity, explain what must happen and why you give it little weight. Compare both options; either may be chosen. Unknown does not establish absence.'} : {}),
+            ...(input.firstActorPhaseRepair ? {goalCorrection:{sourceAttemptKey:input.firstActorPhaseRepair.attemptKey,
+              candidateId:input.firstActorPhaseRepair.candidateId,priorGoal:input.firstActorPhaseRepair.raw.plan.currentGoal,
+              priorComparisons:input.firstActorPhaseRepair.raw.candidateComparisons,
+              instruction:'Use correct_first_actor_goal to repair only the current goal. Use submit_planning if you actually reconsider the tradeoff.'}} : {}),
+            optionalQuery: choice.changedRangedPrefetch ? 'Read currentCheck for the one host lookup already attempted. Keep any unknown or unexamined target unresolved. Explain how the checked relation affects choosing either first actor.' : 'When this pair matters, query assault.inspect_changed_pair with its enemyUnitId and ownUnitId. Treat not_checked and unknown as unresolved. A checked cannot_target excludes that named ordinary shot now. Other targets and special attacks remain unexamined. Use the result when comparing both first actors.'
+          } : {}),
+          ...(choice.changedAssaultMatchups?.length ? {
+            changedUnitMatchups: choice.changedAssaultMatchups,
+            comparisonFocus: 'Use the changed-unit matchup in comparing the candidates. Explain why gaining or conceding that particular first shot matters to your current goal, or what reason remains when neither unit can shoot the other. You may keep either candidate.'
+          } : {}),
+          instruction: 'Compare the immediate visible ranged opportunities for both first actors against the current objective. Consider the recently changed opposing unit and the specific friendly unit it threatens or cannot currently target. Listed hit dice are rolled dice, not damage. An opportunity is optional. Other kinds of actions are unexamined. Unknown evidence leaves the question open. Keeping the same first actor is valid. Use continue with retain_plan or tactical_adjustment, and revise with revise_plan for a strategic change.'
+        }, choice.comparisonPolicy))] : []),
       makeNode("plan-progress-facts", "derived-same-view-facts", "host",
         projectStarcraftTmgPlanProgressFactsV1(input)),
       makeNode("asynchronous-preexecution", "hypothetical-advisory",
@@ -7733,6 +8494,26 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       'latest-placement-search-handoff', 'unexecuted-intent-and-query-result', 'host',
       { ...clone(choice.latestPlacementSearchHandoff),
         searchCoverageInstruction: "For ordinary deploy, the solver samples across every listed entry segment and allowed inward depth, including blocker-boundary gaps. preferredAnchor only prioritizes these samples and adds a clamped sample; it does not restrict the search to the prose region. Changing tacticalPurpose alone does not change computation. If all generated samples were examined, moving the preferred anchor may repeat the same sampled geometry; do not describe that as an unsearched region. Reweighting objectives cannot repair a rejected leader entry path. This remains bounded search evidence, not proof that the full continuous domain is impossible." })] : []),
+    ...(planning && boundDeploymentSurvey(input) ? [makeNode('reserve-entry-coverage','bounded-native-comparison','host',
+      {...projectDeploymentSurveyForPlanning(input.deploymentComparison),currentPhasePass:{
+        candidateId:phaseLifecycleContract(input).currentActions.find(action=>action.actionType==='pass')?.candidateId ?? null,
+        actionType:'pass',scope:'current_phase_for_side',
+        forfeitsOwnRemainingMovement:phaseLifecycleContract(input).currentNonPassActionTypes,
+        canDeployAgainThisMovementPhaseAfterPass:false,
+        firstPassAlreadyTakenBy:input.roomProjection.state.firstPassSideByPhase?.movement ?? null,
+        currentFirstPlayerMarkerHolder:input.roomProjection.state.firstPlayerSideKey ?? null,
+        ownFieldedUnits:(input.spatialObservation.units || []).filter(unit=>unit.sideRelation==='own').length,
+        nextOrdinaryDeployment: {round:reserveWindowFacts(input)?.nextOrdinaryRound ?? null,phase:'movement',seat:input.roomProjection.viewer?.seatKey,
+          conditionalOn:'Match continues, unit remains in reserve, Supply and an exact legal deployment at that time. Special effects need their own proven source and timing.'},
+        comparisonInstruction:'Compare what an actual deployment changes now with what waiting could change. Use reserveComparison for this tradeoff even if deploying. For a conditional reserve plan name an observable trigger, beneficiary and fallback. Do not duplicate that plan in plan.futureActionPlans. Pass only for an immediate payoff may relinquish future value explicitly.',
+        unitFinishActivationAvailable:actionIndex(input.spatialActionSpace).some(a=>a.action?.actionType==='finish_activation'),
+        previousSeatDecisionRevision:input.planState?.lastAssessment?.authority?.stateRevision??null,
+        currentRevision:input.roomProjection?.room?.stateRevision
+      },instruction:deploymentSurveyInstruction})] : []),
+    ...(openingComparison ? [makeNode('opening-deployment-comparison',
+      'uncommitted-opening-alternatives', 'host', openingComparison)] : []),
+    ...(choice.movementOpportunity ? [makeNode('movement-opportunity','bounded-native-comparison','host',{
+      ...clone(choice.movementOpportunity),instruction:'Compare these measured options with the provisional fallback. You may keep either choice, revise your intention or take another current action. Use formationSearchRequested=false to reuse the latest exact result for its domain, or repeat the earlier computational intent to retain its exact options. Qualification is conditional on this endpoint. No VP has been awarded. An unknown search leaves other placements open.'})] : []),
     ...(choice.pendingFormationGoalReview ? [makeNode(
       'formation-goal-review','native-conditional-marker-facts','host',
       clone(choice.pendingFormationGoalReview))] : []),
@@ -7745,7 +8526,7 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
           ? forceTerminal
             ? `Submit only a concise ${stage} JSON object now; preserve uncertainty and existing evidence.`
             : `Return query_requests.requests for missing read-only evidence or submit the final ${stage} JSON object. Never combine the two channels.`
-          : forceTerminal
+          : repairInstruction ?? (forceTerminal
           ? terminalForceReason === "terminal_tool_argument_format_repair"
             ? `Repair only the previous malformed JSON arguments. Preserve the selected plan and evidence, use concise JSON-escaped strings, and call only the strict ${planning
               ? NATIVE_PLANNING_SUBMIT_TOOL_NAME
@@ -7755,7 +8536,7 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
               : NATIVE_DECISION_SUBMIT_TOOL_NAME} tool now.`
           : `Use ${NATIVE_QUERY_TOOL_NAME} for exact game evidence and ${NATIVE_SKILL_TOOL_NAME} for additional frozen strategy excerpts. After all material evidence is available, call only the strict ${planning
             ? NATIVE_PLANNING_SUBMIT_TOOL_NAME
-            : NATIVE_DECISION_SUBMIT_TOOL_NAME} tool.`),
+            : NATIVE_DECISION_SUBMIT_TOOL_NAME} tool.`)),
     }),
   ];
   const receipt = seal({
@@ -7843,7 +8624,7 @@ function publicProjection(record) {
     promptPack: record.promptPack,
     budget: clone(record.budget),
     usage: {...clone(record.usage),costAccountingMode:record.costAccountingMode??'token_price_estimate',
-      ...(record.costAccountingMode==='subscription_usage_only'?{estimatedCostCnyMicros:null,currencyEstimateAvailable:false}:{})},
+      ...(['subscription_usage_only','provider_usage_only'].includes(record.costAccountingMode)?{estimatedCostCnyMicros:null,currencyEstimateAvailable:false}:{})},
     decisionCount: Object.values(record.decisions)
       .filter((entry) => entry.status === "completed").length,
     unresolvedCommitUnknownCount: Object.values(record.decisions)
@@ -7887,9 +8668,9 @@ export function createInMemoryStarcraftTmgLiveDecisionStoreV1() {
 
 export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
   const costAccountingMode=options.costAccountingMode??'token_price_estimate';
-  if(!['token_price_estimate','subscription_usage_only'].includes(costAccountingMode))
+  if(!['token_price_estimate','subscription_usage_only','provider_usage_only'].includes(costAccountingMode))
     throw new TypeError('Unsupported live cost accounting mode');
-  const estimateTurnCost=costAccountingMode==='subscription_usage_only'?()=>0:estimateCnyMicros;
+  const estimateTurnCost=['subscription_usage_only','provider_usage_only'].includes(costAccountingMode)?()=>0:estimateCnyMicros;
   const providerSupervisor = options.providerSupervisor;
   const providerAttemptObserver = options.providerAttemptObserver || null;
   const providerCompletedResponsePort = options.providerCompletedResponsePort || null;
@@ -8322,6 +9103,17 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       authority: clone(authorityValue),
       actionIndex: clone(actionIndex(input.spatialActionSpace)),
       currentPlan: clone(input.planState?.plan || null),
+      ...(options.comparisonPolicy === 'consequences' ? {verifyFollowUpMenu: true,
+        ...(options.followUpMenuEvidenceMode === 'record_only' ? {} : {showFollowUpMenuEvidence: true}),
+        ...(!options.followUpMenuEvidenceMode ? {includeRecentPublicActions: true, includePublicHitResults: true} : {}),
+        ...(!options.followUpMenuEvidenceMode || options.followUpMenuEvidenceMode === 'scoped_forecast'
+          ? {scopedFollowUpForecast: true} : {})} : {}),
+      ...(['facts','shared','scoped','consequences'].includes(options.comparisonPolicy) && actionIndex(input.spatialActionSpace).length > 1
+        ? {comparisonPolicy: options.comparisonPolicy,
+          ...(options.comparisonPolicy === 'consequences' ? {planningRepairProtocolVersion: 2} : {}),
+          ...(['scoped','consequences'].includes(options.comparisonPolicy) ? {candidateFactCitationScope: 'menu'} : {})} : {}),
+      movementOpportunityPolicy:MOVEMENT_OPPORTUNITY_VERSION,
+      deploymentComparisonPolicy:DEPLOYMENT_COMPARISON_VERSION,
       stage: "planning",
       plannerResult: null,
       attemptKeys: [],
@@ -8353,6 +9145,14 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       draft.decisions[candidate.choiceKey] = candidate;
     });
     return { match: next, choice: next.decisions[candidate.choiceKey] };
+  }
+
+  function choiceOutputLimit(match, input, choice) {
+    return selectStarcraftTmgChoiceOutputLimitV1(choice, {
+      baseOutputLimit: requestOutputLimit ?? match.selectedProfile.maxOutputUnits,
+      maxRecoveryOutputUnits: options.maxRecoveryOutputUnits,
+      retryOnlyAttemptKey: input.retryOnlyAttemptKey, retryApproved: input.retryApproved,
+    });
   }
 
   async function providerCall(match, input, choice, stage) {
@@ -8406,7 +9206,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
         inputReservationLimit: STARCRAFT_TMG_PROVIDER_INPUT_RESERVATION_LIMIT_UNITS,
       });
     }
-    const maxOutputUnits = requestOutputLimit ?? match.selectedProfile.maxOutputUnits;
+    const maxOutputUnits = choiceOutputLimit(match, input, choice);
     const startedAt = instant(now(), "now");
     const projectedMicros = estimateTurnCost(inputUnits,
       maxOutputUnits, startedAt, match.selectedProfile.model);
@@ -8711,6 +9511,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
           roomProjection: input.roomProjection,
           legalSpace: input.legalSpace,
           spatialObservation: input.spatialObservation,
+          changedRangedPair: input.changedRangedPair,
           requests: bounded,
         });
         if (!Array.isArray(batchReplies) || batchReplies.length !== bounded.length) {
@@ -8726,6 +9527,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
           roomProjection: input.roomProjection,
           legalSpace: input.legalSpace,
           spatialObservation: input.spatialObservation,
+          changedRangedPair: input.changedRangedPair,
           request,
         });
         const rejection = spatialQueryReceiptRejectionV1({ input, request, receipt });
@@ -8993,6 +9795,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       actionProviderCalls: attempts.filter((entry) =>
         entry.stage === "action").length,
       plannerLedDecision: Boolean(choice.plannerResult),
+      ...(choice.decisionChangeReviewContext ? {decisionChangeReviewPolicyVersion:DECISION_CHANGE_REVIEW_V1,decisionChangeReviewMode:choice.decisionChangeReviewContext.mode,decisionChangeReviewContextHash:choice.decisionChangeReviewContext.contextHash} : {}),
       queryReceiptCount: choice.queryReceipts.length,
       nativeToolContinuationUsed:
         (choice.providerContinuationMessages || []).length > 0,
@@ -9111,7 +9914,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
     });
   }
 
-  async function recordSemanticCorrection(match, choice, attempt, error) {
+  async function recordSemanticCorrection(match, choice, attempt, error, finalize = null) {
     const correction = String(error?.correction || error?.code
       || "DECISION_SEMANTIC_CORRECTION_REQUIRED").slice(0, 1_000);
     const failureSignature = hashStarcraftTmgContract({
@@ -9132,6 +9935,22 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       }
       if (correction.startsWith("PLACEMENT_SEARCH_REPEATED_WITHOUT_NEW_INTENT:")) {
         current.placementSearchRepeatCount = placementSearchRepeatCount(current) + 1;
+      }
+      if (current.comparisonPolicy === 'consequences' && attempt.stage==='planning') {
+        const calls=attempt.safeOutput?.providerTurn?.toolCalls;
+        if (calls?.length===1 && calls[0].name===NATIVE_PLANNING_SUBMIT_TOOL_NAME) {
+          delete current.followUpRepair;
+          if (correction.split(':',1)[0]==='DECISION_FIRST_ACTOR_ALREADY_CHOSEN_FOR_PHASE') {
+            const raw=calls[0].arguments;
+            current.followUpRepair={attemptKey:attempt.attemptKey,candidateId:raw.recommendedCandidateId,
+              rawHash:hashStarcraftTmgContract(raw), receiptsHash:hashStarcraftTmgContract(current.queryReceipts.map(r=>r.queryReceiptHash))};
+          }
+        }
+      }
+      if (current.bindFirstActorEvidence && attempt.stage==='planning') {
+        const source=firstActorPhaseRepairSource(current,attempt,error?.correctionIssues);
+        if (source) current.firstActorPhaseRepair=source;
+        else if (!attempt.safeOutput?.providerTurn?.toolCalls?.some(call=>call.name===PHASE_GOAL_PATCH_TOOL)) delete current.firstActorPhaseRepair;
       }
       current.semanticCorrectionRounds =
         Number(current.semanticCorrectionRounds || 0) + 1;
@@ -9171,6 +9990,9 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       const feedback = buildStarcraftTmgSemanticCorrectionFeedbackV1({
         stage: attempt.stage, correction,
         issues: error?.correctionIssues || [], history: feedbackHistory,
+        resolvePlanningToolFromMenu: current.planningRepairProtocolVersion === 2
+          && Boolean(current.followUpRepair || current.firstActorPhaseRepair),
+        typedPlanningSelection: providerInteractionMode === "native_tools" && Boolean(current.deploymentComparison),
         providerInteractionMode,
       });
       current.providerContinuationMessages.push({ role: "user",
@@ -9183,6 +10005,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
         || current.stageCorrectionRounds - consumedPlannerReplayStageBaseline(current) >= maxToolRounds
         || current.repeatedSemanticFailureCount >= 2
         ? "provider_output_invalid" : "generating";
+      finalize?.(current);
     });
     const current = match.decisions[choice.choiceKey];
     return {
@@ -9207,8 +10030,29 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       : runQueries(input, [request]);
   }
 
+  async function returnPlacementArgumentErrorToPlanner(match, choice, request, query, receipt, repair) {
+    const plannerAttempt=choice.attempts[repair.plannerAttemptKey];
+    const corrected=await recordSemanticCorrection(match,choice,plannerAttempt,
+      correctionError('PLACEMENT_QUERY_ARGUMENTS_REQUIRE_REPAIR',
+        'The formation request contains identifiers not resolved as currently positioned geometry targets. This is not evidence that the action is illegal or that every named Unit ID is nonexistent. Use the exact availableTargets facts to correct your own target IDs or revise your own objective/action. Do not invent positions. No geometry was evaluated, no identifiers were rewritten, and no strategy or substitute action was selected by the Host.',
+        [{code:receipt.reason,field:'planning.formationObjectives',facts:repair}]), current=>{
+          const recordedAt=instant(now(),'now');
+          current.placementArgumentRepairs=[...(current.placementArgumentRepairs||[]),{...clone(repair),recordedAt}];
+          current.failedPlannerResults=[...(current.failedPlannerResults||[]),{plannerResult:clone(current.plannerResult),reason:receipt.reason,queryReceiptHash:receipt.queryReceiptHash,recordedAt}];
+          const known=new Set(current.queryReceipts.map(r=>r.queryReceiptHash));
+          for(const entry of query.receipts||[]){if(!known.has(entry.queryReceiptHash)){known.add(entry.queryReceiptHash);current.queryReceipts.push(clone(entry));}}
+          current.queryRounds+=1;current.stageQueryRounds+=1;
+          current.stage='planning';current.plannerResult=null;
+          current.warnings.push(...(query.warnings||[]),'HOST_QUERY_ARGUMENT_REPAIR_RETURNED_TO_PLANNER:'+receipt.queryReceiptHash);
+        });
+    return {match:corrected.match,exhausted:corrected.exhausted,
+      reason:corrected.exhausted?'PLACEMENT_QUERY_ARGUMENT_REPAIR_DID_NOT_CONVERGE':null};
+  }
+
   async function returnPlacementSearchToPlanner(match, choice, attempt,
-    selected, request, query, receipt) {
+    selected, request, query, receipt, input) {
+    const argumentRepair=classifyStarcraftTmgPlacementArgumentRepairV1({choice,authority:currentAuthority(input,match.scope),request,receipt});
+    if(argumentRepair)return returnPlacementArgumentErrorToPlanner(match,choice,request,query,receipt,argumentRepair);
     // Only a typed bounded search miss can be answered by a different tactical
     // choice. A stale snapshot, missing receipt or implementation fault is not
     // evidence that there is no space and must not be cached as such.
@@ -9335,10 +10179,81 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       ok: true, idempotentReplay: false, choiceKey: choice.choiceKey }) });
   }
 
+  async function reviewMovementOpportunity(match,input,choice,selected,attempt,provisional=choice.plannerResult) {
+    if (choice.deploymentComparison?.rows.some(r=>r.status==='exact') && ['pass','deploy'].includes(selected?.action?.actionType)) return null;
+    if ((choice.movementOpportunityPolicy && choice.movementOpportunityPolicy !== MOVEMENT_OPPORTUNITY_VERSION) || choice.movementOpportunity
+      || attempt?.status === 'provider_call_may_have_started') return null;
+    // A pre-policy choice may already have returned its Native formation to the seat for review.
+    // Preserve that completed comparison when resuming an already paid plan.
+    if (!choice.movementOpportunityPolicy && (choice.openingDeploymentPreview || choice.formationGoalReviews?.length)) return null;
+    const plan = proposeMovementOpportunity(input, selected, choice.queryReceipts);
+    if (!plan) return null;
+    const request = placementRequestForPlanner(choice.choiceKey,plan.domainId,plan.search,STARCRAFT_TMG_FORMATION_SOLVER_TOOL_NAME);
+    const key = placementSearchKey(request);
+    const existing = choice.queryReceipts.find(r=>choice.formationQueryRequestKeys?.[r.queryReceiptHash]===key);
+    const fallbackReceipt=exactFormationReceipt(choice.queryReceipts,selected.id);
+    const fallback={candidateId:selected.id,actionType:selected.action.actionType,
+      statedReason:provisional?.candidateComparisons?.find(item=>item.candidateId===selected.id)?.evaluation??null,
+      formationSearchRequest:provisional?.formationSearchRequest??null,
+      evidenceRef:fallbackReceipt?.queryReceiptHash?.slice(0,12)??null,
+      optionIds:(fallbackReceipt?.result.formationOptions||[]).map(o=>o.formationOptionId)};
+    // Reserve the single read before dispatch. A cold restart after this write
+    // retains the unknown outcome and the legal fallback, without repeating the read.
+    match=await commitChoice(match,choice.choiceKey,draft=>{
+      const current=draft.decisions[choice.choiceKey];
+      current.movementOpportunityPolicy=MOVEMENT_OPPORTUNITY_VERSION;
+      current.movementOpportunity={...movementOpportunityOutcome(plan,null),fallback,authority:clone(choice.authority),
+        evidenceRef:key.slice(0,12),status:'unknown',reason:'no_completed_local_result'};
+      current.stage='planning'; current.plannerResult=null; current.providerContinuationMessages=[];
+      if (attempt?.status==='completed'&&!current.processedAttemptKeys.includes(attempt.attemptKey))
+        current.processedAttemptKeys.push(attempt.attemptKey);
+    });
+    const query=existing?{receipts:[existing],warnings:[]}:await queryPlacementOnce(input,choice,request);
+    const receipt=query.receipts[0];
+    return commitChoice(match,choice.choiceKey,draft=>{
+      const current=draft.decisions[choice.choiceKey];
+      const outcome=movementOpportunityOutcome(plan,receipt);
+      current.movementOpportunity={...outcome,authority:clone(choice.authority),fallback,
+        evidenceRef:outcome.evidenceRef||key.slice(0,12),reason:receipt?.reason||query.warnings[0]||null};
+      if (receipt&&!current.queryReceipts.some(r=>r.queryReceiptHash===receipt.queryReceiptHash))
+        current.queryReceipts.push(clone(receipt));
+      if (receipt?.status==='exact') current.formationQueryRequestKeys={
+        ...current.formationQueryRequestKeys,[receipt.queryReceiptHash]:key};
+      current.queryRounds+=Number(!existing&&!query.reusedSearchFailure);
+      current.warnings.push(...query.warnings);
+    });
+  }
+
   async function generate(match, input, choice) {
     const crossed = [];
     while (true) {
       choice = match.decisions[choice.choiceKey];
+      if (choice.deploymentComparisonPolicy===DEPLOYMENT_COMPARISON_VERSION && !choice.deploymentComparison
+        && choice.stage==='planning' && !choice.attemptKeys.length) {
+        const comparison=await collectDeploymentSurvey(input,choice.authority,async request=>
+          (await runQueries(input,[request])).receipts[0]);
+        if (comparison) {
+          match=await commitChoice(match,choice.choiceKey,draft=>{
+            draft.decisions[choice.choiceKey].deploymentComparison=comparison;
+          });
+          choice=match.decisions[choice.choiceKey];
+        }
+      }
+      // Reconsume an already persisted typed argument refusal once, retaining
+      // every paid reply, query receipt, warning and correction counter.
+      if(choice.status==='provider_output_invalid'&&choice.stage==='action'
+        &&choice.placementToolFailure&&!semanticCorrectionExhausted(choice,maxSemanticCorrectionRounds)){
+        const receipt=choice.placementToolFailure.receipt;
+        const request=placementRequestForPlanner(choice.choiceKey,choice.plannerResult?.recommendedCandidateId,
+          choice.plannerResult?.formationSearchRequest||{},choice.placementToolFailure.queryKind);
+        const repair=classifyStarcraftTmgPlacementArgumentRepairV1({choice,authority:currentAuthority(input,match.scope),request,receipt});
+        if(repair){
+          const recovered=await returnPlacementArgumentErrorToPlanner(match,choice,request,{receipts:[receipt],warnings:[]},receipt,repair);
+          match=recovered.match;choice=match.decisions[choice.choiceKey];
+          if(recovered.exhausted)return rejection('LIVE_DECISION_PROVIDER_OUTPUT_INVALID','High',{choiceKey:choice.choiceKey,reason:recovered.reason,automaticProviderRetryPerformed:false,projection:publicProjection(match)});
+          continue;
+        }
+      }
       const policyRepair = planPlacementPolicyRepair(choice, input,
         maxSemanticCorrectionRounds, maxToolRounds);
       if (policyRepair) {
@@ -9411,6 +10326,106 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
         });
         choice = match.decisions[choice.choiceKey];
       }
+      const pointFailure = choice.parameterRecoveryHistory?.at(-1)?.reason;
+      if (choice.status === 'provider_output_invalid' && ['BATTLEFIELD_ASSET_TOKEN_OVERLAPS_MODEL', DARK_SWARM_MODEL_OVERLAP].includes(pointFailure)) {
+        const saved=choice.attempts?.[choice.attemptKeys?.at(-1)];
+        const selected=responseParts(saved?.safeOutput).decision;
+        let parameters;
+        if(selected?.selection?.kind==='parameters'){try{parameters=JSON.parse(selected.selection.parametersJson);}catch{}}
+        const recovery=planSavedShadePlacementRequeryV1(choice,currentAuthority(input,match.scope),parameters);
+        if(recovery){
+          const darkSwarm = pointFailure === DARK_SWARM_MODEL_OVERLAP;
+          const recordKey = darkSwarm ? 'darkSwarmPlacementQueryRecovery' : 'shadePlacementQueryRecovery';
+          const validation=await runQueries(input,[{requestId:darkSwarm ? 'revalidate-settled-dark-swarm-overlap-v1' : 'revalidate-settled-shade-overlap-v2',
+            queryKind:'instantiate_parameterized_action',arguments:{domainId:recovery.domainId,parameters:recovery.parameters}}]);
+          const receipt=validation.receipts[0];
+          const domain=choice.actionIndex.find(row=>row.id===recovery.domainId)?.action;
+          const corrected=planStarcraftTmgParameterFailureRecoveryV1({domain,parameters,receipt,
+            history:choice.parameterRecoveryHistory.slice(0,-1),maximumRounds:recovery.priorFailure.maximumRounds});
+          match=await commitChoice(match,choice.choiceKey,draft=>{
+            const current=draft.decisions[choice.choiceKey],recordedAt=instant(now(),'now');
+            current[recordKey]={...recovery,recordedAt,freshReceipt:clone(receipt||null),
+              corrected:corrected.kind==='rules_geometry_rejected'&&corrected.action==='repair_same_choice'};
+            if(receipt&&!current.queryReceipts.some(row=>row.queryReceiptHash===receipt.queryReceiptHash))current.queryReceipts.push(clone(receipt));
+            current.warnings.push(...validation.warnings);
+            if(current[recordKey].corrected){
+              current.parameterRecoveryHistory[current.parameterRecoveryHistory.length-1]={...corrected,
+                attemptKey:recovery.attemptKey,recordedAt:recovery.priorFailure.recordedAt,locallyReclassifiedAt:recordedAt};
+              current.providerContinuationMessages.push({role:'user',content:JSON.stringify(corrected.feedback)});
+              current.status='generating';
+            }
+          });
+          choice=match.decisions[choice.choiceKey];
+        }
+      }
+      if(choice.status==='provider_output_invalid' && choice.parameterRecoveryHistory?.at(-1)?.reason==='MODEL_BASE_GEOMETRY_PLACEMENT_OVERLAP'){
+        const last=choice.attempts?.[choice.attemptKeys?.at(-1)];
+        const selected=responseParts(last?.safeOutput).decision;
+        let parameters;
+        if(selected?.selection?.kind==='parameters'){
+          try{parameters=JSON.parse(selected.selection.parametersJson);}catch{}
+        }
+        const correction=savedPointPlacementCorrectionV1(choice,currentAuthority(input,match.scope),parameters);
+        if(correction){
+          match=await commitChoice(match,choice.choiceKey,draft=>{
+            const current=draft.decisions[choice.choiceKey];
+            current.pointPlacementCorrection={...correction,recordedAt:instant(now(),'now')};
+            current.providerContinuationMessages.push({role:'user',content:JSON.stringify(correction.feedback)});
+            current.status='generating';
+          });
+          choice=match.decisions[choice.choiceKey];
+        }
+      }
+      const shadePlannerHandoff=planShadeParameterExhaustionReplanV1(choice,currentAuthority(input,match.scope));
+      if(shadePlannerHandoff){
+        match=await commitChoice(match,choice.choiceKey,draft=>{
+          applyShadeParameterExhaustionReplanV1(draft.decisions[choice.choiceKey],shadePlannerHandoff,instant(now(),'now'));
+        });
+        choice=match.decisions[choice.choiceKey];
+      }
+      const failedPlacement=choice.parameterRecoveryHistory?.at(-1);
+      const specialDomain=choice.actionIndex.find(entry=>entry.id===failedPlacement?.domainId)?.action;
+      if(choice.status==='provider_output_invalid' && !choice.specialPlacementSearchHandoff && choice.plannerResult
+        &&failedPlacement?.action==='needs_attention' && failedPlacement.reason==='MODEL_BASE_GEOMETRY_PLACEMENT_OVERLAP'
+        &&specialDomain?.effectKind==='set_special_unit' && isAssetPlacementDomain(specialDomain)
+        &&choice.attempts[failedPlacement.attemptKey]?.status==='completed'
+        &&choice.processedAttemptKeys.includes(failedPlacement.attemptKey)
+        &&JSON.stringify(choice.authority)===JSON.stringify(currentAuthority(input,match.scope))){
+        match=await commitChoice(match,choice.choiceKey,draft=>{
+          const current=draft.decisions[choice.choiceKey],recordedAt=instant(now(),'now');
+          current.specialPlacementSearchHandoff={queryReceiptHash:failedPlacement.queryReceiptHash,recordedAt};
+          current.failedPlannerResults=[...(current.failedPlannerResults??[]),{plannerResult:current.plannerResult,reason:failedPlacement.reason,recordedAt}];
+          current.plannerResult=null;current.stage='planning';current.status='generating';current.stageQueryRounds=0;current.stageCorrectionRounds=0;
+          current.providerContinuationMessages.push({role:'user',content:'The proposed point overlaps a model. Legal asset placement search now supports your special unit. Specify the strategic placement objective and preferred anchor if retaining this plan; the Native query produces exact candidate points. You may select another current action.'});
+        });
+        choice=match.decisions[choice.choiceKey];
+      }
+      const failedQuery=choice.placementToolFailure,plannedPlacement=choice.actionIndex.find(entry=>entry.id===choice.plannerResult?.recommendedCandidateId);
+      if(choice.status==='provider_output_invalid' && choice.stage==='action' && !choice.specialPlacementQueryRecovery
+        && failedQuery?.queryKind==='legal_asset_placement_options' && failedQuery.reason==='LEGAL_ASSET_PLACEMENT_DOMAIN_UNSUPPORTED'
+        && failedQuery.receipt?.failureStage==='search_current_rules_asset_placement_domain'
+        && failedQuery.receipt.authority?.stateHash===choice.authority.stateHash
+        && plannedPlacement?.action?.effectKind==='set_special_unit' && isAssetPlacementDomain(plannedPlacement.action)
+        && choice.attemptKeys.every(key=>choice.attempts[key]?.status==='completed')
+        && choice.processedAttemptKeys.includes(choice.plannerResultAttemptKey)
+        && JSON.stringify(choice.authority)===JSON.stringify(currentAuthority(input,match.scope))){
+        match=await commitChoice(match,choice.choiceKey,draft=>{
+          const current=draft.decisions[choice.choiceKey];
+          current.specialPlacementQueryRecovery={reason:failedQuery.reason,queryReceiptHash:failedQuery.receipt.queryReceiptHash,
+            plannerAttemptKey:current.plannerResultAttemptKey,recordedAt:instant(now(),'now')};
+          current.status='generating';
+        });
+        choice=match.decisions[choice.choiceKey];
+      }
+      const formationQueryRecovery=planStarcraftTmgFormationQueryRecoveryV1(choice,currentAuthority(input,match.scope));
+      if(formationQueryRecovery){
+        match=await commitChoice(match,choice.choiceKey,draft=>{
+          const current=draft.decisions[choice.choiceKey];
+          current.formationQueryRecovery={...formationQueryRecovery,recordedAt:instant(now(),'now')};
+          current.status='generating';
+        });
+        choice=match.decisions[choice.choiceKey];
+      }
       const relocationPlannerRecovery=planStarcraftTmgRelocationPlannerRecoveryV1(choice,{
         retryApproved:input.retryApproved,authority:currentAuthority(input,match.scope)});
       if(relocationPlannerRecovery) {
@@ -9450,7 +10465,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       }
       const capacityRecovery = planStarcraftTmgOutputCapacityRecoveryV1(choice, {
         baselineOutputUnits: match.selectedProfile.maxOutputUnits,
-        requestOutputLimit: requestOutputLimit ?? match.selectedProfile.maxOutputUnits,
+        requestOutputLimit: choiceOutputLimit(match,input,choice),
         retryApproved: input.retryApproved,
       });
       if (capacityRecovery) {
@@ -9592,7 +10607,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
         && (stoppedForCapacity?.finishReason === "length"
           || stoppedForCapacity?.issue === "output_truncated")
         && !truncatedPromptRepair
-        && (requestOutputLimit ?? match.selectedProfile.maxOutputUnits)
+        && choiceOutputLimit(match,input,choice)
           <= Number(attempt.requestedMaxOutputUnits
             ?? match.selectedProfile.maxOutputUnits)) {
         return rejection("LIVE_DECISION_PROVIDER_OUTPUT_TRUNCATED", "High", {
@@ -9626,7 +10641,8 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
           projection: publicProjection(match),
         });
       }
-      const replayablePlannerKey = pendingSearchReplayKey || (!choice.plannerResult
+      const namedTerrainRetry=relationshipTerrainRetry(choice,input,input.retryOnlyAttemptKey);
+      const replayablePlannerKey = pendingSearchReplayKey || (!namedTerrainRetry && !choice.plannerResult
         && !shouldPreferStarcraftTmgPromptRepairOverPlannerReplayV1(choice, {
           retryApproved: input.retryApproved,
           promptPolicyVersion: promptPolicyVersion(interactionMode(
@@ -9681,7 +10697,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
         }) : [];
       const locallyValidReplay = replayableCompletedCandidates.find((entry) => {
         try {
-          normalizeSubmittedAction(entry.candidate, input, choice);
+          normalizeSubmittedAction(entry.candidate, decisionInputForChoice(input, choice), choice);
           return true;
         } catch {
           return false;
@@ -9865,14 +10881,28 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       if (choice.status === "retry_ready"
         || input.retryApproved === true
           && EXPLICIT_RETRY_CHOICE_STATUSES.has(choice.status)) {
+        const terrainRetry=namedTerrainRetry;
+        const reactionPromptRepair = await planReactionPaymentPromptRetryV1(choice, {retryApproved:input.retryApproved, retryOnlyAttemptKey:input.retryOnlyAttemptKey, authority:currentAuthority(input,match.scope), readArtifact:options.readRetainedPromptArtifact});
+        const mapPromptRepair=planMapQueryPromptRetryV1(choice,{retryApproved:input.retryApproved,
+          retryOnlyAttemptKey:input.retryOnlyAttemptKey,authority:currentAuthority(input,match.scope)});
+        const geometryPromptRepair=planGeometryVectorPromptRetryV1(choice,{retryApproved:input.retryApproved,
+          retryOnlyAttemptKey:input.retryOnlyAttemptKey,authority:currentAuthority(input,match.scope),projectReceipt:compactQueryReceiptForPrompt,projectReceiptWithoutVectors:compactQueryReceiptBeforeVectors});
         match = await commitChoice(match, choice.choiceKey, (draft) => {
           const current = draft.decisions[choice.choiceKey];
           current.status = "generating";
-          current.stageQueryRounds = 0;
-          current.stageCorrectionRounds = 0;
-          current.lastSemanticFailureSignature = null;
-          current.repeatedSemanticFailureCount = 0;
-          current.proposalValidationRounds = 0;
+          if(terrainRetry){current.relationshipTerrainRetry=terrainRetry;}else if(reactionPromptRepair){
+            current.reactionPaymentPromptRetry = {...reactionPromptRepair, recordedAt:instant(now(), 'now')};
+          }else if(mapPromptRepair){
+            current.mapQueryPromptRetry={...mapPromptRepair,recordedAt:instant(now(),'now')};
+          }else if(geometryPromptRepair){
+            current.geometryVectorPromptRetry={...geometryPromptRepair,recordedAt:instant(now(),'now')};
+          }else{
+            current.stageQueryRounds = 0;
+            current.stageCorrectionRounds = 0;
+            current.lastSemanticFailureSignature = null;
+            current.repeatedSemanticFailureCount = 0;
+            current.proposalValidationRounds = 0;
+          }
           current.retryCycle = Number(current.retryCycle || 0) + 1;
           current.warnings.push(`EXPLICIT_RETRY_CYCLE:${current.retryCycle}`);
         });
@@ -9933,19 +10963,58 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
           if (!formationReceiptMatchesRequestV1(priorFormation, request.arguments, {
             recordedKey: choice.formationQueryRequestKeys?.[priorFormation.queryReceiptHash],
             currentKey: placementSearchKey(request),
+            requiredSolverVersion: isMovementOption(priorFormation.result)
+              ? STARCRAFT_TMG_LEGAL_FORMATION_SEARCH_VERSION : undefined,
+            compatibleRecordedKeys: (STARCRAFT_TMG_LEGAL_FORMATION_SEARCH_VERSION === 'starcraft_tmg_legal_formation_search_v18'
+              ? ['starcraft_tmg_legal_formation_search_v17','starcraft_tmg_legal_formation_search_v16']
+              : STARCRAFT_TMG_LEGAL_FORMATION_SEARCH_VERSION === 'starcraft_tmg_legal_formation_search_v13_pinned_relocation_payment_movement_v2'
+                ? ['starcraft_tmg_legal_formation_search_v13_pinned_relocation_payment_v1'] : [])
+              .map(version => placementSearchKey(request,version)),
           })) {
             match = await commitChoice(match, choice.choiceKey, draft => {
               const current = draft.decisions[choice.choiceKey];
               const stale = current.queryReceipts.filter(r => FORMATION_QUERY_KINDS.has(r.queryKind)
                 && r.result?.domainId === selected.id);
               current.supersededFormationReceipts = [...(current.supersededFormationReceipts || []),
-                ...stale.map(receipt => ({receipt: clone(receipt), reason: 'planner_computational_intent_changed'}))];
+                ...stale.map(receipt => ({receipt: clone(receipt), reason: isMovementOption(priorFormation.result) && priorFormation.result.schemaVersion !== STARCRAFT_TMG_LEGAL_FORMATION_SEARCH_VERSION
+                  ? 'movement_search_version_changed' : 'planner_computational_intent_changed'}))];
               current.queryReceipts = current.queryReceipts.filter(r => !stale.includes(r));
             });
             continue;
           }
         }
-        const formationGoalReview = projectFormationGoalReviewV1({
+        if (priorFormation && (!attempt || choice.processedAttemptKeys.includes(attempt.attemptKey))) {
+          const reviewed=await reviewMovementOpportunity(match,input,choice,selected,attempt);
+          if (reviewed) {match=reviewed;continue;}
+        }
+        // Revisit a first deployment or an unexamined Pass after Rules returns the actual formation.
+        // History and the options are saved together so a cold restart can resume this comparison.
+        if (!choice.deploymentComparison?.rows.some(r=>r.status==='exact') && !choice.openingDeploymentPreview && actionType === 'deploy' && priorFormation
+          && currentMovementComparisonDomains(input).length
+          && (!input.spatialObservation.units.some(unit => unit.sideRelation === 'own')
+            || choice.semanticCorrectionFeedbackHistory?.some(entry =>
+              String(entry.correction || '').startsWith('PLANNER_OPENING_DEPLOYMENT_UNEXAMINED')))) {
+          match = await commitChoice(match, choice.choiceKey, draft => {
+            const current = draft.decisions[choice.choiceKey];
+            current.openingDeploymentPreview = { candidateId: selected.id,
+              receiptHash: priorFormation.queryReceiptHash, plannerResult: clone(current.plannerResult) };
+            current.stage = 'planning';
+            current.plannerResult = null;
+            current.providerContinuationMessages = [];
+            current.stageQueryRounds = 0;
+            current.stageCorrectionRounds = 0;
+            current.status = 'generating';
+          });
+          continue;
+        }
+        const adopted=choice.plannerResult.formationIntentSource?.kind==='model_selected_measured_deployment'
+          ? choice.plannerResult.formationIntentSource : null;
+        if (adopted && priorFormation && !(priorFormation.result.formationOptions?.length===1
+          && priorFormation.result.formationOptions[0].actionHash===adopted.actionHash)) {
+          return rejection('MEASURED_DEPLOYMENT_REPRODUCTION_MISMATCH','High',
+            {choiceKey:choice.choiceKey,evidenceRef:adopted.evidenceRef,automaticProviderRetryPerformed:false});
+        }
+        const formationGoalReview = !adopted && projectFormationGoalReviewV1({
           planner: choice.plannerResult,
           receipt: exactFormationReceipt(choice.queryReceipts, selected?.id),
           history: choice.formationGoalReviews || [],
@@ -9957,7 +11026,8 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
               ...clone(formationGoalReview), plannerResult: clone(current.plannerResult),
               recordedAt: instant(now(), 'now'),
             }];
-            current.pendingFormationGoalReview = clone(formationGoalReview);
+            const purpose=deploymentPurposeReview(choice.deploymentComparison,choice.plannerResult,priorFormation);
+            current.pendingFormationGoalReview = {...clone(formationGoalReview),...(purpose?{purposeReview:purpose}:{})};
             current.stage = 'planning'; current.plannerResult = null;
             current.providerContinuationMessages = [];
             current.stageQueryRounds = 0; current.stageCorrectionRounds = 0;
@@ -10007,7 +11077,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
             || !Array.isArray(receipt?.result?.formationOptions)
             || receipt.result.formationOptions.length < 1) {
             const recovery = await returnPlacementSearchToPlanner(match, choice,
-              attempt, selected, formationRequest, formationQuery, receipt);
+              attempt, selected, formationRequest, formationQuery, receipt, input);
             match = recovery.match;
             choice = match.decisions[choice.choiceKey];
             if (recovery.exhausted) {
@@ -10061,7 +11131,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
             || !Array.isArray(receipt?.result?.placementOptions)
             || receipt.result.placementOptions.length < 1) {
             const recovery = await returnPlacementSearchToPlanner(match, choice,
-              attempt, selected, placementRequest, placementQuery, receipt);
+              attempt, selected, placementRequest, placementQuery, receipt, input);
             match = recovery.match;
             choice = match.decisions[choice.choiceKey];
             if (recovery.exhausted) {
@@ -10377,6 +11447,10 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
             continue;
           }
         }
+        if (submittedCandidate?.action?.actionType==='pass') {
+          const reviewed=await reviewMovementOpportunity(match,activeInput,choice,submittedCandidate,attempt,parts.planning);
+          if (reviewed) {match=reviewed;continue;}
+        }
         let plannerResult;
         try {
           plannerResult = normalizePlannerOutput(
@@ -10405,6 +11479,15 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
         match = await commitChoice(match, choice.choiceKey, (draft) => {
           const current = draft.decisions[choice.choiceKey];
           current.stage = "action";
+          // Restore the exact prior fallback if Planning explicitly retained its
+          // computational intent in a domain with two independently sampled receipts.
+          if (current.movementOpportunity && plannerResult.formationSearchRequest) {
+            const req=placementRequestForPlanner(choice.choiceKey,plannerResult.recommendedCandidateId,
+              plannerResult.formationSearchRequest,STARCRAFT_TMG_FORMATION_SOLVER_TOOL_NAME);
+            const key=placementSearchKey(req);
+            const i=current.queryReceipts.findIndex(r=>current.formationQueryRequestKeys?.[r.queryReceiptHash]===key);
+            if (i>=0) current.queryReceipts.push(...current.queryReceipts.splice(i,1));
+          }
           current.plannerResult = clone(plannerResult);
           current.plannerResultAttemptKey = attempt.attemptKey;
           current.plannerEvidenceReceiptHashes = current.queryReceipts
@@ -10597,7 +11680,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
   async function generateWithAuthorizedTransportRecovery(match, input, choice) {
     while (true) {
       const result = await generate(match, input, choice);
-      if (input.retryApproved !== true
+      if (input.retryApproved !== true || input.retryOnlyAttemptKey!==undefined
         || !['provider_transport_failed', 'provider_transport_timeout'].includes(result?.reason)) return result;
       // The Provider has settled this attempt as failed. Never resend a live
       // commit-unknown request, a rule/format error, or a quota/auth rejection.
@@ -10631,6 +11714,74 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
     }
   }
 
+  async function prepareDecisionChangeReview(match, input, choice) {
+    if (options.decisionChangeReviewPolicyVersion !== DECISION_CHANGE_REVIEW_V1) return {match,input,choice};
+    if (!choice.decisionChangeReviewContext) {
+      const previous=selectLastStrategicReviewChoiceV1(match.decisions,choice.authority.stateRevision,choice.choiceKey);
+      let baseline=previous?.decisionReviewSnapshot||null;
+      if(!baseline&&previous&&typeof options.readRetainedPromptArtifact==='function'){
+        const attempt=Object.values(previous.attempts||{}).filter(a=>a.stage==='planning'&&a.status==='completed'&&a.promptArtifactHash).at(-1);
+        const artifact=attempt?await options.readRetainedPromptArtifact(attempt.promptArtifactHash):null;
+        if(artifact)baseline=decisionReviewSnapshotFromRetainedPromptV1(artifact,match.scope,previous.authority);
+      }
+      const projected=projectDecisionChangeReviewV1({input,baseline,actions:actionIndex(input.spatialActionSpace)});
+      match=await commitChoice(match,choice.choiceKey,draft=>{const current=draft.decisions[choice.choiceKey];current.decisionChangeReviewContext=projected.context;current.decisionReviewSnapshot=projected.snapshot;});
+      choice=match.decisions[choice.choiceKey];
+    }
+    const context=choice.decisionChangeReviewContext;
+    if(choice.plannerResult&&choice.plannerResult.decisionChangeReview?.contextHash!==context.contextHash){
+      match=await commitChoice(match,choice.choiceKey,draft=>{const current=draft.decisions[choice.choiceKey];current.failedPlannerResults=[...(current.failedPlannerResults||[]),{reason:'decision_change_review_policy_requires_current_review',plannerResult:clone(current.plannerResult)}];current.plannerResult=null;current.stage='planning';current.status='generating';current.stageQueryRounds=0;current.stageCorrectionRounds=0;current.warnings.push('CURRENT_CHANGE_REVIEW_REQUIRED_OLD_REPLIES_RETAINED');});
+      choice=match.decisions[choice.choiceKey];
+    }
+    if (!choice.plannerResult && !choice.assaultPriorityEvidence && options.assaultPriorityEvidenceCache) {
+      const evidence = readAssaultPriorityEvidenceV1(input, options.assaultPriorityEvidenceCache);
+      if (evidence) {
+        match = await commitChoice(match, choice.choiceKey, draft => {
+          const current = draft.decisions[choice.choiceKey];
+          current.assaultPriorityEvidence = evidence;
+          if (options.checkFirstActorPerspective) current.firstActorPerspectives = firstActorPerspectiveRows(input);
+          if (options.bindFirstActorEvidence && current.firstActorPerspectives) {
+            current.bindFirstActorEvidence = true;
+            current.firstActorFollowUpScope = 'remaining_round';
+          }
+          if (options.enableChangedRangedPair && evidence.reason === 'no_prepared_evidence') {
+            current.changedRangedPair = pendingChangedRangedPair(input, context);
+            current.requireChangedRangedPair = Boolean(current.changedRangedPair && options.requireChangedRangedPair);
+          }
+          if (options.focusAssaultPriorityOnChanges) {
+            current.changedAssaultMatchups = changedAssaultMatchupsV1(evidence, context);
+          }
+        });
+        choice = match.decisions[choice.choiceKey];
+      }
+    }
+    const preparedInput = {...input, decisionChangeReview:clone(context), changedRangedPair:choice.changedRangedPair,
+      firstActorPerspectives:choice.firstActorPerspectives};
+    if (options.prefetchChangedRangedPair && choice.changedRangedPair && !choice.plannerResult
+        && !choice.attemptKeys?.length && !choice.changedRangedPrefetch
+        && !choice.queryReceipts.some(r => r.queryKind === changedPairKind)) {
+      // Reserve the one host lookup at this revision before starting the worker.
+      // Recovery can continue with uncertainty if execution stopped during the lookup.
+      match = await commitChoice(match, choice.choiceKey, draft => {
+        draft.decisions[choice.choiceKey].changedRangedPrefetch = {status:'unknown', reason:'lookup_interrupted'};
+      });
+      const {enemyUnitId, ownUnitId} = choice.changedRangedPair;
+      const outcome = await runQueries(preparedInput, [{
+        requestId:'host-changed-assault-pair', queryKind:changedPairKind, arguments:{enemyUnitId, ownUnitId}
+      }]);
+      match = await commitChoice(match, choice.choiceKey, draft => {
+        const current = draft.decisions[choice.choiceKey];
+        const receipt = outcome.receipts.find(r => r.queryKind === changedPairKind);
+        if (receipt) current.queryReceipts.push(receipt);
+        current.changedRangedPrefetch = receipt
+          ? {status:receipt.status, receiptHash:receipt.queryReceiptHash}
+          : {status:'unknown', reason:'no_valid_receipt'};
+      });
+      choice = match.decisions[choice.choiceKey];
+    }
+    return {match,choice,input:preparedInput};
+  }
+
   async function decide(input = {}) {
     let scopeValue;
     try {
@@ -10645,19 +11796,47 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       const authorityValue = currentAuthority(input, scopeValue);
       const staged = await stageChoice(match, input, authorityValue);
       match = staged.match;
-      const choice = staged.choice;
+      let choice = staged.choice;
+      if(choice.plannerResult&&isShadePlannerAttemptInvalidatedV1(choice,choice.plannerResultAttemptKey)
+        &&typeof options.readRetainedPromptArtifact==='function'){
+        const failed=choice.attempts?.[choice.attemptKeys?.at(-1)];
+        const retained=failed?.promptArtifactHash?await options.readRetainedPromptArtifact(failed.promptArtifactHash):null;
+        const repair=planShadePlannerResurrectionRepairV1(choice,authorityValue,retained);
+        if(repair){
+          match=await commitChoice(match,choice.choiceKey,draft=>applyShadePlannerResurrectionRepairV1(draft.decisions[choice.choiceKey],repair,instant(now(),'now')));
+          choice=match.decisions[choice.choiceKey];
+        }
+      }
+      if(input.retryOnlyAttemptKey!==undefined){
+        const key=choice.attemptKeys?.at(-1), attempt=choice.attempts?.[key];
+        if(input.retryApproved!==true || !key || input.retryOnlyAttemptKey!==key)
+          return rejection('LIVE_DECISION_RETRY_ATTEMPT_MISMATCH','High',{choiceKey:choice.choiceKey,automaticRetryPerformed:false});
+        const limit=choiceOutputLimit(match,input,choice);
+        const capacity=choice.status==='provider_output_invalid' && attempt?.status==='completed'
+          && (planStarcraftTmgOutputCapacityRecoveryV1(choice,{retryApproved:true,requestOutputLimit:limit,baselineOutputUnits:match.selectedProfile.maxOutputUnits})
+            || choice.outputCapacityRecoveries?.some(r=>r.capacityAttemptKeys.includes(key) && r.requestOutputLimit===limit && limit>attempt.requestedMaxOutputUnits));
+        const transport=choice.status==='provider_failed_requires_explicit_retry' && attempt?.status==='provider_failed_after_possible_egress'
+          && (['provider_transport_failed','provider_transport_timeout'].includes(attempt.failure)
+            || relationshipTerrainRetry(choice,input,key)
+            || await planReactionPaymentPromptRetryV1(choice,{retryApproved:true,retryOnlyAttemptKey:key,authority:authorityValue,readArtifact:options.readRetainedPromptArtifact})
+            || planMapQueryPromptRetryV1(choice,{retryApproved:true,retryOnlyAttemptKey:key,authority:authorityValue})
+            || planGeometryVectorPromptRetryV1(choice,{retryApproved:true,retryOnlyAttemptKey:key,authority:authorityValue,projectReceipt:compactQueryReceiptForPrompt,projectReceiptWithoutVectors:compactQueryReceiptBeforeVectors}));
+        if(!capacity && !transport)return rejection('LIVE_DECISION_RETRY_ATTEMPT_MISMATCH','High',{choiceKey:choice.choiceKey,automaticRetryPerformed:false});
+      }
       if (choice.status === "completed") {
         return freeze({ ...clone(choice.completedDecision), ok: true,
           idempotentReplay: true, choiceKey: choice.choiceKey });
       }
       const singleton = await completeCurrentSingleton(match, input, choice);
       if (singleton) return singleton.decision;
+      ({match,input,choice}=await prepareDecisionChangeReview(match,input,choice));
       if (!inFlight.has(choice.choiceKey)) {
         inFlight.set(choice.choiceKey, generateWithAuthorizedTransportRecovery(match, clone(input), choice)
           .finally(() => inFlight.delete(choice.choiceKey)));
       }
       return await inFlight.get(choice.choiceKey);
     } catch (error) {
+      try {const observed=options.observeLocalDecisionFailure?.({error,scopeKey:scopeValue?.scopeKey});if(observed&&typeof observed.then==='function')Promise.resolve(observed).catch(()=>undefined);} catch { /* A private diagnostic observer cannot change the verdict. */ }
       return rejection(error?.code || "LIVE_DECISION_REQUEST_INVALID",
         error?.severity || "Medium", {
           ...(scopeValue ? { scopeKey: scopeValue.scopeKey } : {}),

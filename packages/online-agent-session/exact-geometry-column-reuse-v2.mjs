@@ -5,7 +5,8 @@ import { encodeStarcraftTmgGeometryTableV1, decodeStarcraftTmgGeometryTableV1 }
 // never accepted as proof that two geometry fields are interchangeable.
 export function encodeStarcraftTmgGeometryColumnReuseV2(records) {
   const original = encodeStarcraftTmgGeometryTableV1(records);
-  if (Array.isArray(original)) return original;
+  // Native rows may already be encoded or may refer to a checked observation table.
+  if (original?.encoding !== 'exact_geometry_columns_v1') return original;
   let reusedCount = 0;
   const groups = original.groups.map(group => {
     const firstByValues = new Map();

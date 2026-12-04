@@ -310,6 +310,12 @@ function delegatedResult(binding, queryKind, response, args) {
     return unknownResult(binding,queryKind,'ABILITY_TIMING_SOURCE_MISMATCH',{findingSeverity:'High',adapterResponseRetained:false});
   }
   const domain = args?.currentLegalSpaceDomain;
+  if (queryKind === 'assault.inspect_changed_pair') {
+    const directions = response.result?.directions || [];
+    if (![args.enemyUnitId,args.ownUnitId].every(id => directions.some(d => d.shooterId === id
+        && d.targetId === (id === args.ownUnitId ? args.enemyUnitId : args.ownUnitId))))
+      return unknownResult(binding,queryKind,'changed_ranged_pair_identity_mismatch');
+  }
   if (domain && queryKind !== "mission_marker_control"
     && response.result?.domainId !== domain.domainId) {
     return unknownResult(binding, queryKind, "rules_query_domain_mismatch", {
@@ -446,6 +452,14 @@ export function createStarcraftTmgSpatialActionQueryRuntimeV1(options = {}) {
     ? options.rulesQueryBatch : null;
   const observeQueryDiagnostic = typeof options.observeQueryDiagnostic === "function"
     ? options.observeQueryDiagnostic : null;
+  const observeQueryLifecycle = typeof options.observeQueryLifecycle === "function" ? options.observeQueryLifecycle : null;
+  function observeLifecycle(binding,queryKind,stage,extra={}) {
+    try {const result=observeQueryLifecycle?.(deepFreeze({schemaVersion:'starcraft_tmg_spatial_query_lifecycle_v1',
+      operation:'spatial_query_lifecycle',roomId:binding.roomId,seatKey:binding.seatKey,stateRevision:binding.stateRevision,
+      stateHash:binding.stateHash,queryKind,stage,...extra,rulesAuthority:false,mutationAuthority:false,trainingTruth:false}));
+      if(result&&typeof result.then==='function')Promise.resolve(result).catch(()=>undefined);
+    } catch { /* Observability must not change a Rules receipt. */ }
+  }
   const configuredMaximumScopes = Number(options.maximumCachedScopes || 64);
   const maximumCachedScopes = Number.isSafeInteger(configuredMaximumScopes)
     ? Math.max(1, Math.min(1_024, configuredMaximumScopes)) : 64;
@@ -620,6 +634,16 @@ export function createStarcraftTmgSpatialActionQueryRuntimeV1(options = {}) {
     const request = object(input.request) ? input.request : {};
     const queryKind = String(request.queryKind || request.kind || "unknown");
     const args = object(request.arguments) ? request.arguments : {};
+    if (queryKind === 'assault.inspect_changed_pair') {
+      const pair = input.changedRangedPair;
+      const visible = input.spatialObservation?.units || [];
+      if (!pair || binding.sceneScope?.kind !== 'live_room' || binding.stateHash !== pair.stateHash
+          || Object.keys(args).length !== 2 || args.enemyUnitId !== pair.enemyUnitId || args.ownUnitId !== pair.ownUnitId
+          || !visible.some(u => u.unitId === args.ownUnitId && u.sideKey === binding.seatKey)
+          || !visible.some(u => u.unitId === args.enemyUnitId && u.sideRelation === 'opponent')) {
+        return unknownResult(binding,queryKind,'changed_ranged_pair_scope_mismatch');
+      }
+    }
     const cacheKey = hashStarcraftTmgContract({ binding, queryKind, args });
     const cacheable = DIRECT_QUERY_KINDS.has(queryKind)
       || (DELEGATED_QUERY_KINDS.has(queryKind) && Boolean(rulesQuery));
@@ -757,6 +781,7 @@ export function createStarcraftTmgSpatialActionQueryRuntimeV1(options = {}) {
               }
             }
           }
+          observeLifecycle(binding,queryKind,'query_started');
           const response = await delegate(deepFreeze({
             schemaVersion:
               `${STARCRAFT_TMG_SPATIAL_ACTION_QUERY_RUNTIME_VERSION}.request`,
@@ -768,6 +793,7 @@ export function createStarcraftTmgSpatialActionQueryRuntimeV1(options = {}) {
             trainingTruth: false,
           }));
           const receipt = delegatedResult(binding, queryKind, response, delegatedArguments);
+          observeLifecycle(binding,queryKind,'query_completed',{elapsedMs:Math.round(performance.now()-delegatedStartedAt)});
           observeDelegatedDiagnostic(binding, queryKind, response, receipt,
             delegatedStartedAt);
           rememberCompleted(snapshot, cacheKey, receipt);
@@ -778,6 +804,7 @@ export function createStarcraftTmgSpatialActionQueryRuntimeV1(options = {}) {
               findingSeverity: "Medium",
               message: String(error?.message || error),
             });
+          observeLifecycle(binding,queryKind,'query_failed');
           rememberCompleted(snapshot, cacheKey, receipt);
           return receipt;
         } finally {

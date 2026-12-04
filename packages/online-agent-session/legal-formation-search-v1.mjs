@@ -1,3 +1,4 @@
+import {resolveStarcraftTmgNativeDeployPrefixDomainV1} from './native-deploy-prefix-domain-v1.mjs';
 import {chargeCriticalEndpointCandidatesV1} from './charge-critical-endpoints-v1.mjs';
 import {proveOfficialChargeClosestPositionV1} from '../rule-atoms/official-charge-closest-position-proof-v1.mjs';
 import {projectOfficialMatchHorizonV1,projectOfficialActionHorizonV1} from '../rule-atoms/official-match-horizon-projection-v1.mjs';
@@ -37,7 +38,7 @@ import { buildStarcraftTmgTacticalRelationshipGraphV1 } from
 import { createStarcraftTmgModelObstacleRoutePlannerV1 } from
   "./model-obstacle-route-planner-v1.mjs";
 import { applyOfficialSelectedRosterSpatialActionV1, checkOfficialSelectedRosterDeployLeaderPathV1,
-  resolveOfficialSelectedRosterDeployStartV1,
+  resolveOfficialSelectedRosterDeployStartV1, assertOfficialReserveDeploymentOutsideEnemyZoneV1,
   OFFICIAL_SELECTED_ROSTER_SPATIAL_ACTION_RUNTIME_ID } from
   "../product-composition/official-selected-roster-spatial-action-runtime-v1.mjs";
 import { STARCRAFT_TMG_FORMATION_OBJECTIVE_KINDS,
@@ -45,7 +46,7 @@ import { STARCRAFT_TMG_FORMATION_OBJECTIVE_KINDS,
 export { STARCRAFT_TMG_FORMATION_OBJECTIVE_KINDS } from './formation-intent-contract-v1.mjs';
 
 export const STARCRAFT_TMG_LEGAL_FORMATION_SEARCH_VERSION =
-  "starcraft_tmg_legal_formation_search_v13";
+  "starcraft_tmg_legal_formation_search_v18";
 
 export const STARCRAFT_TMG_FORMATION_SOLVER_TOOL_NAME =
   "space.solve_formation";
@@ -674,6 +675,30 @@ function targetsForObjective(index, objective, sideKey) {
     return index.filter((entry) => entry.kind === "mission_marker");
   }
   return [];
+}
+
+// Explicit identifiers are exact room identities, never fuzzy aliases. Reject
+// the whole query before candidate generation rather than silently dropping a
+// misspelled subset and turning its objective into a constant score.
+function assertFormationObjectiveTargets(index, objectives, sideKey) {
+  for (const [objectiveIndex, objective] of objectives.entries()) {
+    const unknownTargetIds = (objective.targetIds || []).filter(id =>
+      !index.some(entry => entry.ids.includes(id)));
+    if (!unknownTargetIds.length) continue;
+    const error = new Error('FORMATION_OBJECTIVE_TARGETS_UNKNOWN');
+    error.code = 'FORMATION_OBJECTIVE_TARGETS_UNKNOWN';
+    error.repairContext = {
+      kind: 'formation_objective_targets', objectiveIndex,
+      objectiveKind: objective.kind, unknownTargetIds,
+      availableTargets: [...index].sort((a,b) =>
+        Number(b.kind === 'mission_marker') - Number(a.kind === 'mission_marker'))
+        .slice(0,128).map(entry => ({ids: [...entry.ids], kind: entry.kind,
+          sideKey: entry.sideKey})),
+      exactIdentifiersRequired: true, identifiersRewritten: false,
+      geometryEvaluationAttempted: false, strategyRecommendationProvided: false,
+    };
+    throw error;
+  }
 }
 
 function targetEdgeDistance(footprint, target) {
@@ -1465,7 +1490,7 @@ function relocationAbilityConstraints(state, domain) {
 function boundedRelocationAbilityCandidates(state, domain, request) {
   const source = sourceDomain(domain);
   const constraints = relocationAbilityConstraints(state, domain);
-  return relocationCandidates({ ...source, constraints }, request).map((entry) => ({
+  return relocationCandidatesFromConstraints(constraints, request).map((entry) => ({
     ...entry,
     parameters: {
       leadingModelId: entry.parameters.leadingModelId,
@@ -1513,7 +1538,7 @@ function selfPlaceAbilityCandidates(state, domain, request) {
       Math.round(Number(state.board.heightInches) * 1000),
   };
   const representativePayment = firstPaymentSelection(source);
-  return relocationCandidates({ ...source, constraints }, request)
+  return relocationCandidatesFromConstraints(constraints, request)
     .map((candidate) => ({
       ...candidate,
       patternId: `self-place:${candidate.patternId}`,
@@ -1664,9 +1689,64 @@ function relocationAbilityCandidates(state, domain, request) {
   throw new TypeError("LEGAL_FORMATION_RELOCATION_EFFECT_UNSUPPORTED");
 }
 
-function relocationCandidates(domain, request) {
-  const source = sourceDomain(domain);
+// Sample different leader destinations before local packing exhausts the option limit.
+// Each group can contribute one Native-accepted option; failed probes leave the
+// original lattice and narrow-corridor translations available as fallbacks.
+function movementDestinationSamples(source, request, targets, objectives, local) {
   const constraints = source.constraints;
+  const leader = constraints.modelProfiles?.[0];
+  const start = leader?.startPoint;
+  const maximum = constraints.maxDistanceMilliInches;
+  if (!start || !local.length || !(maximum > 1)) return local;
+  const preferred = preferredAnchor(request, constraints);
+  const distance = p => Math.hypot(p.xMilliInches - start.xMilliInches,
+    p.yMilliInches - start.yMilliInches);
+  const explicitTargets = objectives.filter(o => ['advance', 'control_objective',
+    'maximize_engagement', 'surround_target'].includes(o.kind))
+    .sort((a,b) => b.weight - a.weight)
+    .flatMap(o => targetsForObjective(targets, o, source.sideKey)
+      .filter(t => t.point && distance(t.point) > 1)
+      .sort((a,b) => distance(a.point) - distance(b.point)));
+  const points = [...new Map(explicitTargets.map(t => [
+    t.point.xMilliInches + ':' + t.point.yMilliInches, t.point])).values()];
+  const target = points[0] || preferred;
+  const bearing = p => Math.atan2(p.yMilliInches - start.yMilliInches,
+    p.xMilliInches - start.xMilliInches);
+  const samples = [];
+  function sample(group, angle, reach) {
+    for (const offset of [0, 0.25, -0.25, 0.5, -0.5]) {
+      for (const scale of [1, 0.88]) {
+        const radius = Math.min(maximum - 1, reach) * scale;
+        if (radius < 1) continue;
+        const anchor = {
+          xMilliInches: Math.round(start.xMilliInches + radius * Math.cos(angle + offset)),
+          yMilliInches: Math.round(start.yMilliInches + radius * Math.sin(angle + offset)),
+        };
+        samples.push({anchor, movementSampleGroup: group,
+          patternId: 'movement-' + group + '-' + offset + '-' + scale,
+          parameters: {leadingModelId:leader.modelId, path:[anchor], placements:[]}});
+      }
+    }
+  }
+  const primary = bearing(target);
+  const toward = points.length ? Math.min(maximum, distance(target)) : maximum;
+  const preferredSample = {...local[0], movementSampleGroup:'preferred'};
+  if (distance(preferred) > 1 || !points.length || request.maximumOptions !== 1)
+    samples.push(preferredSample);
+  sample('long', primary, toward);
+  sample('intermediate', primary, toward / 2);
+  sample('alternate', points[1] ? bearing(points[1]) : primary + Math.PI / 2, maximum);
+  sample('opposite-flank', primary - Math.PI / 2, maximum);
+  return [...samples, ...local];
+}
+
+function relocationCandidates(domain, request) {
+  return relocationCandidatesFromConstraints(sourceDomain(domain).constraints, request);
+}
+
+// Prepared relocation profiles belong to this exact state. Do not unwrap a
+// composed domain again here: its inner source still has the unprepared constraints.
+function relocationCandidatesFromConstraints(constraints, request) {
   const profiles = constraints.modelProfiles;
   const preferred = preferredAnchor(request, constraints);
   const start = profiles[0]?.startPoint;
@@ -3039,6 +3119,17 @@ function solveGeneratedCandidateIntent(state, source, candidate, request,
     blockers: searchContext.blockers,
     targetIndex: searchContext.targetIndex,
     diagnostic: searchContext.diagnostic,
+    placementAllowed: source.actionType === "deploy" ? ({profile,point,rotationDegrees}) => {
+      try {
+        assertOfficialReserveDeploymentOutsideEnemyZoneV1(state, actor, [{
+          modelId: profile.modelId, ...point, rotationDegrees,
+        }]);
+        return true;
+      } catch (error) {
+        if (error?.reasonCode === "SELECTED_SPATIAL_DEPLOY_ENEMY_ZONE_OF_INFLUENCE") return false;
+        throw error;
+      }
+    } : undefined,
     minimumEnemyGapMilliInchesExclusive:
       source.constraints?.minimumEnemyGapMilliInchesExclusive,
   });
@@ -3678,6 +3769,13 @@ export function projectStarcraftTmgFormationRelationshipComparisonV1({
             && Number.isFinite(entry.minimumBaseEdgeDistanceMilliInches)
             ? entry.minimumBaseEdgeDistanceMilliInches
               - before.minimumBaseEdgeDistanceMilliInches : null,
+          baselineEligibleToContest: before?.markerQualification?.eligibleToContest ?? null,
+          currentRoundOutgoingProfileDelta: Number.isInteger(before?.currentRoundStationaryThreatProfileCount)
+            && Number.isInteger(entry.currentRoundStationaryThreatProfileCount)
+            ? entry.currentRoundStationaryThreatProfileCount - before.currentRoundStationaryThreatProfileCount : null,
+          currentRoundIncomingProfileDelta: Number.isInteger(before?.enemyCurrentRoundStationaryThreatProfileCount)
+            && Number.isInteger(entry.enemyCurrentRoundStationaryThreatProfileCount)
+            ? entry.enemyCurrentRoundStationaryThreatProfileCount - before.enemyCurrentRoundStationaryThreatProfileCount : null,
           engagementChanged: before && "engaged" in entry
             ? before.engaged !== entry.engaged : null,
           visibleModelPairDelta: before
@@ -3764,6 +3862,10 @@ function searchLegalFormationOptions(input, compareFormation) {
   const candidateRequest = source.actionType === "use_active_ability"
     ? selfPlaceSearchRequest(state, domain, request) : request;
   const blockers = blockingFootprints(state, source.pieceId);
+  const normalizedObjectives = normalizeFormationObjectives(request);
+  const intentTargetIndex = formationIntentTargetIndex(state, blockers);
+  assertFormationObjectiveTargets(intentTargetIndex, normalizedObjectives,
+    (state.pieces || []).find(piece => piece.id === source.pieceId)?.sideKey);
   const packingDiagnostics = { leaderFootprintRejected: 0, leaderOutOfBounds: 0,
     leaderNoSurface: 0, leaderBlockedByModelOrTerrain: 0, followerUnplaceable: 0,
     maxFollowersPlaced: 0, sourceRangeRejected: 0 };
@@ -3782,12 +3884,11 @@ function searchLegalFormationOptions(input, compareFormation) {
       : source.actionType === "resolve_unit_lifecycle_consumer"
         ? lifecycleConsumerCandidates(state, domain, request, packingDiagnostics)
         : [...guidedMovementCandidates(state, source, request, blockers),
-          ...relocationCandidates(domain, request)];
+          ...movementDestinationSamples(source, request, intentTargetIndex, normalizedObjectives,
+            relocationCandidates(domain, request))];
   progress(generated.complete === false ? "candidate_generation_started" : "candidate_generation_complete", {
     generatedCandidateCount: generated.length,
   });
-  const normalizedObjectives = normalizeFormationObjectives(request);
-  const intentTargetIndex = formationIntentTargetIndex(state, blockers);
   const options = [];
   const failureCounts = new Map();
   let baselineRelationshipGraph = null;
@@ -3817,11 +3918,13 @@ function searchLegalFormationOptions(input, compareFormation) {
   let duplicateExactActionCount = 0;
   const attemptedGeometry = new Set();
   const acceptedActionKeys = new Set();
+  const acceptedMovementGroups = new Set();
   const equivalentActionIntents = new Map();
   let examinedGeneratedCandidateCount = 0;
   const generatedIntentKeys = new Set();
   // Query-local cache: a rejected leader entry path cannot be fixed by moving
   // followers. Use Native's exact prefix before expensive full-squad packing.
+  const nativeDeployPrefix = resolveStarcraftTmgNativeDeployPrefixDomainV1(state, source);
   const deployPathChecks = new Map();
   let deployPathRejected = 0;
 
@@ -3829,15 +3932,38 @@ function searchLegalFormationOptions(input, compareFormation) {
   // existing obstacle router after a real path-collision rejection, then send
   // its candidate through the SAME full Rules instantiation. Never replace a
   // valid direct path, infer impossibility, or reinterpret a place as a move.
+  // Use a declared payment to validate geometry. The acting seat chooses its
+  // actual cards from this domain before the final Rules instantiation.
+  const requiresRelocationPayment = source.actionType === "resolve_relocation_ability"
+    && source.parameterSchema?.required?.includes("paymentCardInstanceIds");
+  if (requiresRelocationPayment && !source.parameterSchema.paymentCardInstanceIds?.enum?.length) {
+    throw new TypeError("LEGAL_FORMATION_RELOCATION_PAYMENT_MISSING");
+  }
+  const relocationPayment = requiresRelocationPayment ? firstPaymentSelection(source) : null;
   const movementRoutePlanners = new Map();
   const movementRouting = { version: 'ordinary-movement-detour-v1',
     directPathRejected: 0, routeRequests: 0, routedCandidates: 0,
     acceptedDetours: 0, unknownReasons: {} };
+  const successfulDeployInstantiations = new Map();
+  let successfulDeployCacheHits = 0;
   function instantiateWithMovementDetour(candidate) {
-    attemptedGeometry.add(hashStarcraftTmgContract(candidate.parameters));
+    if (relocationPayment && !Object.hasOwn(candidate.parameters, "paymentCardInstanceIds")) {
+      candidate = { ...candidate, parameters: { ...candidate.parameters,
+        paymentCardInstanceIds: relocationPayment } };
+    }
+    const parameterHash = hashStarcraftTmgContract(candidate.parameters);
+    attemptedGeometry.add(parameterHash);
+    // Query-local, successful Native deploy results only. Different advisory
+    // policies retain their labels and counters while identical Rules inputs
+    // reuse a deep copy. Failures, other actions and other states never reuse.
+    if (nativeDeployPrefix && successfulDeployInstantiations.has(parameterHash)) {
+      successfulDeployCacheHits += 1;
+      return { candidate, instantiated: clone(successfulDeployInstantiations.get(parameterHash)) };
+    }
     try {
-      return { candidate, instantiated: instantiate(state, domain,
-        candidate.parameters, clone(input.instantiateOptions || {})) };
+      const instantiated = instantiate(state, domain, candidate.parameters, clone(input.instantiateOptions || {}));
+      if (nativeDeployPrefix) successfulDeployInstantiations.set(parameterHash, clone(instantiated));
+      return { candidate, instantiated };
     } catch (directError) {
       const code = String(directError?.message || directError).split(':')[0];
       if (!['move', 'run', 'disengage'].includes(source.actionType)
@@ -3889,6 +4015,7 @@ function searchLegalFormationOptions(input, compareFormation) {
     const next = candidateIterator.next();
     if (next.done) break;
     const generatedCandidate = next.value;
+    if (acceptedMovementGroups.has(generatedCandidate.movementSampleGroup)) continue;
     examinedGeneratedCandidateCount += 1;
     if (examinedGeneratedCandidateCount <= 5
       || examinedGeneratedCandidateCount % 25 === 0) {
@@ -3907,14 +4034,13 @@ function searchLegalFormationOptions(input, compareFormation) {
       continue;
     }
     if (generatedIntentKey) generatedIntentKeys.add(generatedIntentKey);
-    if (source.actionType === "deploy"
-      && source.executorId === OFFICIAL_SELECTED_ROSTER_SPATIAL_ACTION_RUNTIME_ID) {
+    if (nativeDeployPrefix) {
       const p = generatedCandidate.parameters;
       const pathKey = JSON.stringify([p.leadingModelId, p.entrySegmentId,
         p.entryAlongEdgeMilliInches, p.path]);
       if (!deployPathChecks.has(pathKey)) {
         try {
-          checkOfficialSelectedRosterDeployLeaderPathV1(state, source, p);
+          checkOfficialSelectedRosterDeployLeaderPathV1(state, nativeDeployPrefix.domain, p);
           deployPathChecks.set(pathKey, null);
         } catch (error) {
           deployPathChecks.set(pathKey, String(error?.message || error).split(":")[0]);
@@ -4078,6 +4204,7 @@ function searchLegalFormationOptions(input, compareFormation) {
         profiles);
       options.push(option);
       acceptedActionKeys.add(actionKey);
+      if (generatedCandidate.movementSampleGroup) acceptedMovementGroups.add(generatedCandidate.movementSampleGroup);
     } catch (error) {
       const code = String(error?.message || error).split(":")[0];
       failureCounts.set(code, Number(failureCounts.get(code) || 0) + 1);
@@ -4136,7 +4263,10 @@ function searchLegalFormationOptions(input, compareFormation) {
       examinedGeneratedCandidateCount,
       exactInstantiationCount: instantiatedCandidateCount,
       packingDiagnostics: clone(packingDiagnostics),
-      deployPathPrecheck: { uniquePaths: deployPathChecks.size, rejectedCandidates: deployPathRejected },
+      deployPathPrecheck: { uniquePaths: deployPathChecks.size, rejectedCandidates: deployPathRejected,
+        nativeDomainResolution: nativeDeployPrefix?.source || null,
+        successfulFullInstantiationCount: successfulDeployInstantiations.size,
+        successfulFullInstantiationReuses: successfulDeployCacheHits },
       maximumCandidateAttempts,
       maximumOptions,
       candidateGenerationDeterministic: true,

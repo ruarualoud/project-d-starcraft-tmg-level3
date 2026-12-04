@@ -61,3 +61,24 @@ export function planStarcraftTmgOutputCapacityRecoveryV1(choice, options = {}) {
     automaticRetryAllowed: false,
   };
 }
+
+/** Ordinary calls keep the seat default. Only the failed choice can spend a larger response allowance. */
+export function selectStarcraftTmgChoiceOutputLimitV1(choice, options = {}) {
+  const base = options.baseOutputLimit;
+  const ceiling = options.maxRecoveryOutputUnits;
+  if (!Number.isSafeInteger(ceiling) || ceiling <= base) return base;
+  const recorded = (choice.outputCapacityRecoveries || []).map(r => r.requestOutputLimit)
+    .filter(n => Number.isSafeInteger(n) && n <= ceiling);
+  const current = Math.max(base, ...recorded);
+  const key = choice.attemptKeys?.at(-1);
+  const attempt = choice.attempts?.[key];
+  if (!key || key !== options.retryOnlyAttemptKey || options.retryApproved !== true
+    || choice.status !== 'provider_output_invalid' || attempt?.status !== 'completed') return current;
+  const previous = attempt.requestedMaxOutputUnits ?? base;
+  if (!Number.isSafeInteger(previous) || previous <= 0) return current;
+  const next = Math.min(ceiling, Math.max(current, previous * 2));
+  const evidence = planStarcraftTmgOutputCapacityRecoveryV1(choice, {
+    retryApproved:true, requestOutputLimit:next, baselineOutputUnits:base,
+  });
+  return evidence ? next : current;
+}
