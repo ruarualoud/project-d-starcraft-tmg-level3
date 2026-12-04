@@ -3,8 +3,8 @@ const record = (value) => value !== null && typeof value === "object" && !Array.
 export function planningSelectionInstructions(submitTool) {
   if (submitTool?.function.parameters.properties.actionSelection) {
     return {
-      compare: "Compare finite actions and measured deployments as choices available on this turn. Their reference types describe how to submit them.",
-      select: "Submit the choice your comparison favors in submit_planning.actionSelection. For a measured placement use kind=measured and its row evidenceRef. For a finite action use kind=finite and its candidate ID. For a new parameterization use kind=domain and its candidate ID. candidateComparisons records the evaluation of those choices. The Action stage consumes the submitted selection.",
+      compare: "Read current-movement-choices for this decision. Compare ending your movement phase with placing a specific unit now. A previously resolved first-actor decision gives no additional action here.",
+      select: "Use the same ref from current-movement-choices for the action you evaluate and the action you submit. Write the chosen ref in actionSelection.ref. The Action stage consumes exactly that choice.",
       formation: "For a selected measured placement, leave formationSearchRequested false to use its existing row. For a domain requiring a new formation, set formationSearchRequested true and provide a tacticalPurpose plus weighted formationObjectives with visible targetIds.",
     };
   }
@@ -32,7 +32,25 @@ export function createPlanningSelectionIndex(actions, measuredRows = []) {
   return index;
 }
 
+export function currentMovementChoices(actions, rows) {
+  const choices = rows.filter(row => row.status === "exact" && row.evidenceRef).map(row => ({
+    ref:row.evidenceRef, action:"deploy", unit:row.unit, entry:row.actualEntry,
+    supply:row.cost, objective:row.target, gapMilliInches:row.unitGap,
+  }));
+  for (const {id,kind,action} of actions) {
+    choices.push({ref:id, action:action.actionType, unit:action.pieceId ?? null,
+      ...(action.actionType === "pass" ? {effect:"End your remaining ordinary actions this movement phase."}
+        : kind === "parameterized" ? {requiresParameters:true} : {})});
+  }
+  return {choices, instruction:"Choose by game effect. Each measured placement can be taken now. Parameterized options allow a different placement or action."};
+}
+
 export function planningSelectionSchema(index, { immediate = false } = {}) {
+  if (!immediate) {
+    return {type:"object", properties:{ref:{type:"string",enum:[...index.keys()],
+      description:"Copy the ref of your preferred current movement choice."}},
+      required:["ref"], additionalProperties:false};
+  }
   const branches = [];
   function add(kind, sourceKind, extra = {}) {
     const refs = [...index].filter(([, row]) => row.kind === sourceKind).map(([ref]) => ref);
@@ -42,12 +60,9 @@ export function planningSelectionSchema(index, { immediate = false } = {}) {
   }
   add("measured", "measured");
   add("finite", "finite");
-  if (immediate) {
-    add("exact_parameters", "domain", { parametersJson: { type: "string", description: "Canonical JSON object for a new parameterization; the rules engine must instantiate it." } });
-    add("search", "domain", { purpose: { type: "string", description: "Describe the additional measurement needed. This choice requests a search." } });
-  } else {
-    add("domain", "domain");
-  }
+  add("exact_parameters", "domain", { parametersJson: { type: "string", description: "Canonical JSON object for a new parameterization; the rules engine must instantiate it." } });
+  add("search", "domain", { purpose: { type: "string", description: "Describe the additional measurement needed. This choice requests a search." } });
+
   return { anyOf: branches, description: "Choose a measured placement by its receipt ref, a finite action by its ID, or a domain to supply new parameters. Use only the fields of the selected kind." };
 }
 
@@ -55,6 +70,8 @@ export function resolvePlanningSelection(selection, index, { immediate = false }
   if (!record(selection)) throw new Error("Expected a typed planning selection");
   const { kind, ref } = selection;
   const row = index.get(ref);
+  // Saved proposals can also include their original kind. Validate it when supplied.
+  if (!immediate && row && Object.keys(selection).length === 1 && Object.hasOwn(selection,"ref")) return row;
   const direct = immediate && (kind === "exact_parameters" || kind === "search");
   if (!row || (direct ? "domain" : kind) !== row.kind || (immediate && kind === "domain")) {
     throw new Error("Reference does not belong to the selected action kind");

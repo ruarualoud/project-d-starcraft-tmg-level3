@@ -152,7 +152,17 @@ export function projectDeploymentSurveyForPlanning(survey) {
       teamGapReduction: before !== null && after !== null ? before - after : null };
   });
   const exact = rows.filter(row => row.status === "exact");
-  return { ...survey, rows, sampledCoverage: {
+  // Only compare endpoints measured against the same marker. Equal gaps share a rank.
+  const gapsByMarker = {};
+  for (const row of exact) {
+    if (row.target && Number.isSafeInteger(row.unitGap))
+      (gapsByMarker[row.target] ??= []).push({ref:row.evidenceRef,unit:row.unit,gapMilliInches:row.unitGap});
+  }
+  for (const group of Object.values(gapsByMarker)) {
+    group.sort((a,b)=>a.gapMilliInches-b.gapMilliInches);
+    for (const item of group) item.fartherThanNearestMilliInches=item.gapMilliInches-group[0].gapMilliInches;
+  }
+  return { ...survey, rows, gapsByMarker, sampledCoverage: {
     exactPlacements: exact.length,
     placementsWithOpponentMeasurements: exact.filter(row => row.enemyPairsMeasured > 0).length,
     outgoingAfterMoveBandRefs: exact.filter(row => row.weapons?.afterMoveBand?.length).map(row => row.evidenceRef),
@@ -185,10 +195,83 @@ export function measuredDeploymentDistanceConflict(survey, row, description) {
   return null;
 }
 
+// Each alternative has its own measured endpoint. nowRef identifies the focal
+// endpoint even when another row offers the same unit at a different entry.
+export function comparedPlacementFacts(row, focal) {
+  return {ref:row.evidenceRef, unit:row.unit, entry:row.actualEntry, target:row.target,
+    remainingMilliInches:row.unitGap,
+    gapDeltaFromNowMilliInches:row.target && row.target===focal.target && Number.isSafeInteger(row.unitGap) && Number.isSafeInteger(focal.unitGap)
+      ? row.unitGap-focal.unitGap : null, supply:row.cost, supplyDeltaFromNow:row.cost-focal.cost};
+}
+
+// The evaluation belongs to this alternative. Only adjudicate current geometric
+// comparisons with a known target and baseline. Threat, future reach and
+// comparisons to a third placement remain separate tactical judgments.
+function endpointOrderConflict(row, focal, text) {
+  const delta=comparedPlacementFacts(row,focal).gapDeltaFromNowMilliInches;
+  if (delta==null) return null;
+  for (const part of text.split(/[,;。；，！？]|(?<=[.!?])\s+|\b(?:but|whereas)\b/iu)) {
+    const markerIds=Array.from(part.matchAll(/\b(?:mission[- ])?marker[- ](\d+)\b/giu),m=>'mission-marker-'+m[1]);
+    if (markerIds.some(id=>id!==row.target)) continue;
+    const relation=/\b(closer|nearer|farther|further|equidistant|same (?:remaining )?(?:gap|distance))\b/iu.exec(part);
+    if (!relation || /\b(?:if|could|might|would|not|never|no longer|cannot)\b/iu.test(part)) continue;
+    if (!markerIds.length && !/\b(?:measured|remaining gap|distance|endpoint|focal|selected placement)\b/iu.test(part)) continue;
+    // A comparative with a different explicit baseline/subject cannot be
+    // interpreted as row versus nowRef.
+    const rhs=/\bthan\s+(?:the\s+)?(.+)/iu.exec(part);
+    const focalName=focal.unit?.replaceAll('_',' ');
+    if (rhs && !/^(?:focal|selected|chosen|nowRef)\b/iu.test(rhs[1]) &&
+        !(focalName && rhs[1].toLowerCase().startsWith(focalName))) continue;
+    const subject=part.slice(0,relation.index).trim().toLowerCase();
+    if (focal.unit!==row.unit && focalName && (subject.startsWith(focalName+' ') || subject.startsWith('the '+focalName+' '))) continue;
+    if (/\b(?:enemy|opponent|threat|transport|cover|support)\b/iu.test(part.slice(relation.index)) && !rhs) continue;
+    const direction=/^(?:closer|nearer)$/iu.test(relation[1]) ? -1 : /^(?:farther|further)$/iu.test(relation[1]) ? 1 : 0;
+    if (Math.sign(delta)!==direction)
+      return row.unit+' ends '+row.unitGap+' milli-inches from '+row.target+'; '+focal.unit+' at nowRef ends '+focal.unitGap+
+        ' from the same marker. This alternative is '+(delta===0?'equally distant':Math.abs(delta)+' milli-inches '+(delta>0?'farther':'closer'))+
+        '. Use the measured order and explain any separate tactical preference.';
+  }
+  return null;
+}
+
+function placementComparisonConflict(survey, row, focal, text) {
+  const describe = r => r.unit+' at '+r.actualEntry+' ('+r.evidenceRef+'), '+r.cost+' Supply';
+  const evidence = 'Measured alternative: '+describe(row)+'. Selected comparison nowRef: '+describe(focal)+'.';
+  const focalEntry = /\b(?:focal|selected)\s+((?:red|blue)-entry-\d+)\b/iu.exec(text);
+  if (focalEntry && focalEntry[1].toLowerCase()!==focal.actualEntry)
+    return evidence+' Use the actual focal entry. Identify a different comparison explicitly when discussing another row.';
+  const measured = survey.rows.filter(r=>r.status==='exact' && Number.isFinite(r.cost));
+  const words = s => s.toLowerCase().replace(/[_-]/gu,' ');
+  const namedUnit = fragment => measured.find(r=>(' '+words(fragment).replace(/[^a-z0-9 ]/gu,' ')+' ').includes(' '+words(r.unit)+' '));
+  const relation = /\b(?:(less|more|the same|equal)\s+supply(?:\s+cost)?\b|(?:lower|higher|same)\s+supply\s+cost\b|(?:less|more) costly in supply\b|cheaper(?=\s+than\b))/giu;
+  for (const clause of text.split(/[;。；！？]|(?<=[.!?])\s+/u)) {
+    for (const match of clause.matchAll(relation)) {
+      const before = clause.slice(0,match.index), after = clause.slice(match.index+match[0].length);
+      if (/\b(?:if|unless|might|would)\b/iu.test(clause) || /\b(?:no|not|never|without)\b[^,]{0,24}$/iu.test(before)) continue;
+      const explicit = /^\s+(?:than|as|to)\s+([^,.;]+)/iu.exec(after);
+      if (explicit && /^(?:necessary|needed|required|before)\b/iu.test(explicit[1])) continue;
+      const rhs = explicit && namedUnit(explicit[1].split(/\b(?:and|but|while|which)\b/iu)[0]);
+      if (explicit && !rhs && !/^(?:(?:the|this|our)\s+)*(?:focal|selected|chosen|nowRef)\b/iu.test(explicit[1])) continue;
+      const lhsContext = before.split(/[,;]|\b(?:while|but|whereas)\b/iu).at(-1);
+      const explicitSubject = /^\s*(?:the\s+)?([a-z_ -]{1,45}?)\s+(?:spends?|costs?|has|is|uses?)\s*$/iu.exec(lhsContext);
+      const subject = explicitSubject && namedUnit(explicitSubject[1]) || row;
+      const base = rhs || focal;
+      const direction = /^(?:cheap|less|lower)/iu.test(match[0]) ? -1 : /^(?:more|higher)/iu.test(match[0]) ? 1 : 0;
+      if (Math.sign(subject.cost-base.cost)!==direction)
+        return evidence+' The measured Supply costs for '+subject.unit+' and '+base.unit+' are '+subject.cost+' and '+base.cost+'. Reassess the positional tradeoff at those costs.';
+    }
+  }
+  return null;
+}
+
 // Compare affirmative current claims with positive evidence. A bounded miss or a
 // future opponent arrival cannot establish what another placement rules out.
-export function measuredDeploymentFactConflict(input, survey, row, description) {
+export function measuredDeploymentFactConflict(input, survey, row, description, focal) {
   if (typeof description !== 'string' || !row || !description.trim()) return null;
+  if (focal) {
+    const conflict = placementComparisonConflict(survey,row,focal,description) || endpointOrderConflict(row,focal,description);
+    if (conflict) return conflict;
+  }
   const alternative = row.actualEntry && survey.rows.find(other => other.status === 'exact'
     && other.evidenceRef && other.unit && other.unit !== row.unit && other.actualEntry === row.actualEntry
     && other.target === row.target);
@@ -230,15 +313,25 @@ export function citesDeploymentEvidence(comparison,ref) {
 
 // Each evaluated row already identifies a candidate and a placement at the frozen revision.
 export function sharedReserveEvaluations(survey, passId, comparison, candidateComparisons) {
-  if (!Array.isArray(comparison?.otherPlacements)) return candidateComparisons;
   const rows = new Map(survey.rows.filter(r=>r.status==='exact').map(r=>[r.evidenceRef,r]));
-  const byId = new Map(candidateComparisons.filter(c=>typeof c?.candidateId==='string')
-    .map(c=>[c.candidateId,{...c,reserveEntryRefs:[]}]));
+  const byId = new Map();
+  for (const comparison of candidateComparisons) {
+    if (typeof comparison?.candidateId !== 'string') continue;
+    const row = rows.get(comparison.candidateId);
+    const id = row?.candidateId ?? comparison.candidateId;
+    const entry = byId.get(id) ?? {...comparison,candidateId:id,reserveEntryRefs:[]};
+    if (row && typeof comparison.evaluation === 'string' && comparison.evaluation.trim()) {
+      (entry.placementEvaluations ??= []).push({ref:row.evidenceRef,evaluation:comparison.evaluation});
+      entry.reserveEntryRefs.push(row.evidenceRef);
+    }
+    byId.set(id,entry);
+  }
+  if (!Array.isArray(comparison?.otherPlacements)) return [...byId.values()];
   const seen = new Set();
   function add(id, evaluation, ref) {
     const previous = byId.get(id);
     if (!previous) byId.set(id,{candidateId:id,evaluation,reserveEntryRefs:ref?[ref]:[]});
-    else if (ref) previous.reserveEntryRefs.push(ref);
+    else if (ref && !previous.reserveEntryRefs.includes(ref)) previous.reserveEntryRefs.push(ref);
   }
   const focal = {ref:comparison.nowRef,evaluation:comparison.deployNow};
   for (const item of [focal,...comparison.otherPlacements]) {
@@ -294,4 +387,4 @@ export function deploymentPurposeReview(survey,planner,receipt) {
     }),instruction:'Compare the stated purpose with these specific endpoints, including coverage, reserve timing and exposure. Retain the deployment when those tradeoffs support it. A marker that cannot be contested now settles only the immediate-control part of the purpose.'};
 }
 
-export const deploymentSurveyInstruction='An ordinary phase Pass forfeits all remaining movement actions for your side this phase, including reserve deployment. Compare waiting against the Plan, another lane and a cheaper unit. Distances are in milli-inches. unitGap is the deployed unit’s distance to the objective AFTER placement. nearestTeamGapAfterByObjective contains resulting distances for objectives gaining a nearer or first friendly base. Only teamGapReduction measures distance saved (teamGapBefore minus teamGapAfter). An empty board has no numeric starting distance: describe first board presence and the remaining distance; never claim that remaining distance as a reduction. currentThreats describes the existing army; compare it to the new unit’s outgoing and incoming weapon bands. nearestFriendlyCenters is center-to-center proximity to an existing friendly model, without any assumed support effect. Empty lists cover measured pairs only. afterMoveBand is conditional geometry, not an available shot; future control, support, survival and VP remain uncertain. Each row samples one formation. Check actualEntry; other anchors, targets, formations and reserve combinations remain open. To take a measured deployment, choose actionSelection.kind=measured with the row evidenceRef as ref, state your purpose in plan.currentGoal, and leave formationSearchRequested false. For a different formation choose kind=domain with its candidate ID and request a search with your objectives and preferredAnchor. For a finite action choose kind=finite and its current ID. For either deployment or Pass use the same reserveComparison: evaluate nowRef in deployNow, evaluate waiting in waitInstead, and add the other measured placements you considered in otherPlacements. Cover the least and greatest witnessed Supply costs and two actual entries when available. Compare game consequences, not the cost of filling the form. Explain what waiting retains and which positional opportunity it gives up if the phase closes. Spending all Supply is optional.';
+export const deploymentSurveyInstruction='An ordinary phase Pass forfeits all remaining movement actions for your side this phase, including reserve deployment. Compare waiting against the Plan and the measured alternatives across units and lanes. Use the actual Supply cost of each row; the minimum can be tied. Distances are in milli-inches. gapsByMarker orders measured endpoints at each marker from near to far, with ties and excess distance above the nearest. This ranks distance alone. unitGap is the deployed unit’s distance to the objective AFTER placement. nearestTeamGapAfterByObjective contains resulting distances for objectives gaining a nearer or first friendly base. Only teamGapReduction measures distance saved (teamGapBefore minus teamGapAfter). An empty board has no numeric starting distance: describe first board presence and the remaining distance; never claim that remaining distance as a reduction. currentThreats describes the existing army; compare it to the new unit’s outgoing and incoming weapon bands. nearestFriendlyCenters is center-to-center proximity to an existing friendly model, without any assumed support effect. Empty lists cover measured pairs only. afterMoveBand is conditional geometry, not an available shot; future control, support, survival and VP remain uncertain. Each row samples one formation. Check actualEntry; other anchors, targets, formations and reserve combinations remain open. To take a measured deployment, use the row evidenceRef as actionSelection.ref, state your purpose in plan.currentGoal, and leave formationSearchRequested false. For a different formation use the domain candidate ID and request a search with your objectives and preferredAnchor. For a finite action use its current action ID. For either deployment or Pass use the same reserveComparison: evaluate nowRef in deployNow, evaluate waiting in waitInstead, and add the other measured placements you considered in otherPlacements. Cover the least and greatest witnessed Supply costs and two actual entries when available. Compare game consequences, not the cost of filling the form. Explain what waiting retains and which positional opportunity it gives up if the phase closes. Spending all Supply is optional.';

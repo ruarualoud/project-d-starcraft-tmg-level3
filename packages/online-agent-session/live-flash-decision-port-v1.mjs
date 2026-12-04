@@ -4,8 +4,8 @@ import {firstActorOptionEvidence, firstActorOptionEvidenceIssue, firstActorFactW
 import {candidateEvidenceFacts, candidateFactCitationIssue} from './candidate-evidence-facts-v1.mjs';
 import {changedAssaultMatchupsV1, readAssaultPriorityEvidenceV1} from './assault-priority-evidence-v1.mjs';
 import {DECISION_CHANGE_REVIEW_V1,projectDecisionChangeReviewV1,decisionReviewSnapshotFromRetainedPromptV1,decisionChangeReviewSubmissionSchemaV1,validateDecisionChangeReviewV1,DECISION_CHANGE_REVIEW_INSTRUCTION_V1,selectLastStrategicReviewChoiceV1} from './decision-change-review-v1.mjs';
-import {createPlanningSelectionIndex, planningSelectionInstructions, planningSelectionSchema, resolvePlanningSelection} from './planning-action-selection-v1.mjs';
-import {DEPLOYMENT_COMPARISON_VERSION,collectDeploymentSurvey,boundDeploymentSurvey,sharedReserveEvaluations,missingDeploymentComparisons,citesDeploymentEvidence,projectDeploymentSurveyForPlanning,measuredDeploymentSelection,deploymentPurposeReview,deploymentSurveyInstruction} from './deployment-comparison-v1.mjs';
+import {currentMovementChoices, createPlanningSelectionIndex, planningSelectionInstructions, planningSelectionSchema, resolvePlanningSelection} from './planning-action-selection-v1.mjs';
+import {DEPLOYMENT_COMPARISON_VERSION,collectDeploymentSurvey,boundDeploymentSurvey,sharedReserveEvaluations,missingDeploymentComparisons,citesDeploymentEvidence,projectDeploymentSurveyForPlanning,measuredDeploymentFactConflict,measuredDeploymentSelection,deploymentPurposeReview,deploymentSurveyInstruction} from './deployment-comparison-v1.mjs';
 import {reserveWindowFacts, reserveComparisonSchema, assessReserveComparison, reservePlanItem, uniqueReservePlans, RESERVE_FIELD_TOOL, applyReserveFieldEdit, reserveFieldTool} from './reserve-window-comparison-v1.mjs';
 import {DEPLOYMENT_CHOICE_REVIEW_V1, deploymentChoiceQuestions, isReserveUnitChoice,
   readDeploymentChoiceReview} from './deployment-choice-review-v1.mjs';
@@ -731,14 +731,18 @@ function reserveRepairBinding(input, receipts) {
     receipts:receipts.map(r=>r.queryReceiptHash)});
 }
 
-function localEditFromFullSubmission(raw,repair) {
+function localEditFromFullSubmission(raw,repair,input) {
   if (!repair || !raw?.actionSelection || typeof raw.reconsiderationReason!=='string' || !raw.reconsiderationReason.trim()) return null;
   const retained = repair.field==='actionSelection'
     ? {kind:'measured',ref:repair.measuredRef} : repair.raw.actionSelection;
-  const sameSelection=retained.kind===raw.actionSelection.kind && retained.ref===raw.actionSelection.ref;
+  if (repair.field==='movementChoice') return null;
+  const index = createPlanningSelectionIndex(actionIndex(input.spatialActionSpace),boundDeploymentSurvey(input)?.rows || []);
+  try { resolvePlanningSelection(raw.actionSelection,index); }
+  catch (error) { throw correctionError('PLANNER_SELECTION_REFERENCE_INVALID',error.message); }
+  const sameSelection=retained.ref===raw.actionSelection.ref;
   if (sameSelection && raw.assessment?.verdict!=='revise') {
     const values=Object.fromEntries(repair.fields.map(field=>[field,
-      field==='actionSelection' ? raw.actionSelection : field==='reserveComparison' ? raw.reserveComparison
+      field==='actionSelection' ? {kind:'measured',ref:raw.actionSelection.ref} : field==='plannedFollowUpActions' ? raw.lifecycleAssessment?.plannedFollowUpActions : field==='reserveComparison' ? raw.reserveComparison
       : field==='forfeitedCurrentActionTypes' ? raw.lifecycleAssessment?.forfeitedCurrentActionTypes
       : field==='passJustification' ? {immediatePassBenefit:raw.reserveComparison?.immediatePassBenefit,laterUse:raw.reserveComparison?.laterUse}
       : raw.reserveComparison?.[field]]));
@@ -749,6 +753,22 @@ function localEditFromFullSubmission(raw,repair) {
   return null;
 }
 
+function retainComparedPlacements(raw, repair, input) {
+  const old = repair?.raw?.reserveComparison;
+  const next = raw.reserveComparison;
+  if (!old || !next || old.nowRef !== next.nowRef || !Array.isArray(old.otherPlacements) || !Array.isArray(next.otherPlacements)) return raw;
+  const supplied = new Set(next.otherPlacements.map(p=>p?.ref));
+  const survey = boundDeploymentSurvey(input);
+  if (!survey) return raw;
+  const focal = survey.rows.find(r=>r.status==='exact' && r.evidenceRef===next.nowRef);
+  const retained = old.otherPlacements.filter(item=>{
+    if (!item?.ref || supplied.has(item.ref) || typeof item.evaluation!=='string' || !item.evaluation.trim()) return false;
+    const row = survey.rows.find(r=>r.status==='exact' && r.evidenceRef===item.ref);
+    return row && !measuredDeploymentFactConflict(input,survey,row,item.evaluation,focal);
+  });
+  return {...raw,reserveComparison:{...next,otherPlacements:[...next.otherPlacements,...retained]}};
+}
+
 export function reserveFieldRepairSource(input, choice, attempt, error) {
   const calls = attempt.safeOutput?.providerTurn?.toolCalls;
   if (attempt.status !== 'completed' || attempt.stage !== 'planning' || calls?.length !== 1 ||
@@ -756,13 +776,16 @@ export function reserveFieldRepairSource(input, choice, attempt, error) {
   const binding = reserveRepairBinding(input,choice.queryReceipts || []);
   if (!binding) return null;
   let raw = calls[0].arguments;
-  const edit = calls[0].name === RESERVE_FIELD_TOOL ? raw : localEditFromFullSubmission(raw,input.reserveFieldRepair);
+  let edit;
+  try { edit = calls[0].name === RESERVE_FIELD_TOOL ? raw : localEditFromFullSubmission(raw,input.reserveFieldRepair,input); }
+  catch { return null; }
   if (edit) {
     try { raw = applyReserveFieldEdit(edit,input.reserveFieldRepair); } catch { return null; }
   }
   if (!raw?.actionSelection || !raw.plan) return null;
+  raw=retainComparedPlacements(raw,input.reserveFieldRepair,input);
   let field = error.reserveRepairField, measuredRef = null;
-  if (error.code === 'PLANNER_FORMATION_INTENT_REQUIRED' && raw.actionSelection.kind === 'domain' && raw.formationSearchRequested === false) {
+  if (error.code === 'PLANNER_FORMATION_INTENT_REQUIRED' && (!raw.actionSelection.kind || raw.actionSelection.kind === 'domain') && raw.formationSearchRequested === false) {
     const placement = input.deploymentComparison.rows.find(row=>row.status==='exact' && row.evidenceRef===raw.reserveComparison?.nowRef && row.candidateId===raw.actionSelection.ref);
     if (!placement) return null;
     field='actionSelection';
@@ -2334,8 +2357,6 @@ export function isStarcraftTmgFormationIntentReadyV1(selected,
 }
 
 function candidateEvidenceRequirements(input) {
-  const preexecution = new Map((input.preexecutionSearch?.result?.hypotheses
-    || []).map((entry) => [entry.candidateId, entry.successor || null]));
   return actionIndex(input.spatialActionSpace).map((entry) => {
     const actionType = String(entry.action?.actionType || "unknown");
     const exactBeforeApply = entry.kind === "parameterized"
@@ -2358,7 +2379,7 @@ function candidateEvidenceRequirements(input) {
     if (/move|run|deploy|charge|attack|fight/u.test(actionType)) {
       usefulQueries.push("mission_marker_control");
     }
-    const successor = preexecution.get(entry.id);
+    const successor = PHASE_CONTROL_ACTIONS.has(actionType) ? successorForLifecycle(input, entry.id) : null;
     return {
       candidateId: entry.id,
       kind: entry.kind,
@@ -2841,16 +2862,33 @@ export function validateOpeningPassComparisonV1(input, selected, comparisons, re
 function successorForLifecycle(input, candidateId) {
   const search = input.preexecutionSearch?.result;
   const successor = search?.hypotheses?.find(entry => entry.candidateId === candidateId)?.successor;
-  if (!input.verifyFollowUpMenu) return successor;
   const authority = input.spatialActionSpace?.authority;
-  if (!authority || successor?.status !== 'exact' || successor.rulesAuthority !== true
+  const menuHash = input.legalSpace?.legalSpaceHash ?? authority?.legalSpaceHash;
+  if (!authority?.stateHash || !Number.isSafeInteger(authority.stateRevision) || !menuHash
+      || (authority.legalSpaceHash && authority.legalSpaceHash !== menuHash)
+      || successor?.status !== 'exact' || successor.rulesAuthority !== true
       || successor.candidateId !== candidateId || successor.preStateHash !== authority.stateHash
       || search.stateHash !== authority.stateHash || search.stateRevision !== authority.stateRevision
-      || search.legalSpaceHash !== authority.legalSpaceHash || !successor.nextPhase
+      || search.legalSpaceHash !== menuHash || !successor.nextPhase
       || !Array.isArray(successor.controlledSeatNextFiniteActionTypes)
       || !Array.isArray(successor.controlledSeatNextParameterizedActionTypes)) return null;
   const {successorHash, ...body} = successor;
   return successorHash === hashStarcraftTmgContract(body) ? successor : null;
+}
+
+// A forecast may use an action printed for the phase, offered now, or exposed
+// by a checked successor. Its name alone never proves it will be available.
+function followUpTypesByPhase(lifecycle, checkedMenus) {
+  const byPhase = new Map();
+  function include(phase, types) {
+    if (!phase) return;
+    if (!byPhase.has(phase)) byPhase.set(phase, new Set());
+    for (const type of types) if (type && type !== 'unknown') byPhase.get(phase).add(type);
+  }
+  for (const row of lifecycle.phaseSequence) include(row.phase, row.phaseActionTypes);
+  for (const row of lifecycle.currentActions) include(row.phase, [row.actionType]);
+  for (const row of checkedMenus) include(row.nextPhase, row.actionTypes);
+  return byPhase;
 }
 
 export function validateLifecycleAssessment(value, input, candidateId) {
@@ -2888,14 +2926,11 @@ export function validateLifecycleAssessment(value, input, candidateId) {
   const followUps = Array.isArray(value.plannedFollowUpActions)
     ? value.plannedFollowUpActions : [];
   const successor = successorForLifecycle(input, candidateId);
-  const phaseByOrdinaryAction = new Map();
-  for (const phase of lifecycle.phaseSequence) {
-    for (const actionType of phase.phaseActionTypes) {
-      const phases = phaseByOrdinaryAction.get(actionType) || [];
-      phases.push(phase.phase);
-      phaseByOrdinaryAction.set(actionType, phases);
-    }
-  }
+  const nextActionTypes = successor ? [
+    ...successor.controlledSeatNextFiniteActionTypes, ...successor.controlledSeatNextParameterizedActionTypes,
+  ] : [];
+  const checkedMenus = successor ? [{nextPhase: successor.nextPhase, actionTypes: nextActionTypes}] : [];
+  const followUpTypes = followUpTypesByPhase(lifecycle, checkedMenus);
   for (const [index, followUp] of followUps.entries()) {
     if (!object(followUp)) {
       throw correctionError("DECISION_FOLLOW_UP_INVALID", String(index));
@@ -2916,27 +2951,27 @@ export function validateLifecycleAssessment(value, input, candidateId) {
     }
     if (selected.actionType === 'pass' && currentPhase === 'movement' && phase === currentPhase
       && (actionType === 'pass' || forfeited.includes(actionType))) {
-      throw correctionError('DECISION_MOVEMENT_WINDOW_CLOSED',
+      const error=correctionError('DECISION_MOVEMENT_WINDOW_CLOSED',
         'This seat cannot take that ordinary follow-up in this round after Pass. Use [] for unknown follow-ups. A future ordinary deployment belongs in reserveComparison.laterUse with its later round.');
+      if (boundDeploymentSurvey(input)) error.reserveRepairField='plannedFollowUpActions';
+      throw error;
     }
-    if (input.scopedFollowUpForecast) {
-      const condition = String(followUp.requiredFutureCondition || '').trim();
-      const checked = successor?.nextPhase === phase && (
-        successor.controlledSeatNextFiniteActionTypes.includes(actionType)
-        || successor.controlledSeatNextParameterizedActionTypes.includes(actionType));
-      if (followUp.basis === 'checked_immediate_action_type' && !checked) {
+    if (followUp.basis === 'checked_immediate_action_type') {
+      if (successor?.nextPhase !== phase || !nextActionTypes.includes(actionType)) {
         throw correctionError('DECISION_FOLLOW_UP_NOT_IN_CHECKED_MENU', String(index));
       }
-      if (followUp.basis !== 'checked_immediate_action_type'
-          && (followUp.basis !== 'conditional_forecast' || !condition)) {
-        throw correctionError('DECISION_FOLLOW_UP_CONDITION_REQUIRED',
-          'A proposed follow-up without checked successor support needs a future condition. An empty list is valid.');
-      }
+    } else if (input.scopedFollowUpForecast && (followUp.basis !== 'conditional_forecast'
+        || !String(followUp.requiredFutureCondition || '').trim())) {
+      throw correctionError('DECISION_FOLLOW_UP_CONDITION_REQUIRED',
+        'A proposed follow-up without checked successor support needs a future condition. An empty list is valid.');
     }
-    const allowed = phaseByOrdinaryAction.get(actionType);
-    if (allowed && !allowed.includes(phase)) {
-      throw correctionError("DECISION_FUTURE_ACTION_PHASE_INVALID",
-        `${actionType}:${phase}:allowed=${allowed.join("|")}`);
+    if (!followUpTypes.get(phase)?.has(actionType)) {
+      const knownElsewhere = [...followUpTypes.values()].some(types => types.has(actionType));
+      const error = correctionError(knownElsewhere
+        ? 'DECISION_FUTURE_ACTION_PHASE_INVALID' : 'DECISION_FOLLOW_UP_ACTION_TYPE_UNKNOWN',
+        'Use a board action type listed for this phase or leave plannedFollowUpActions empty. Put review intentions in assessment.nextDecisionFocus. The selected action and strategy can be retained.');
+      if (boundDeploymentSurvey(input)) error.reserveRepairField = 'plannedFollowUpActions';
+      throw error;
     }
   }
   if (input.scopedFollowUpForecast) {
@@ -2973,8 +3008,7 @@ export function validateLifecycleAssessment(value, input, candidateId) {
       value.acknowledgesForfeitedCurrentActions === true,
     forfeitedCurrentActionTypes: forfeited,
     plannedFollowUpActions: clone(followUps),
-    successorEvidenceRef: input.verifyFollowUpMenu ? successor?.successorHash ?? null
-      : value.successorEvidenceRef || null,
+    successorEvidenceRef: successor?.successorHash ?? null,
     ...(input.verifyFollowUpMenu ? {immediateFollowUpMenuChecks: followUps.map(({phase, actionType}) => {
       let status = 'not_checked';
       if (successor && phase === successor.nextPhase) {
@@ -3101,8 +3135,9 @@ function normalizePlannerOutput(raw, input, queryReceipts = []) {
   const selected = actions.find(entry=>entry.id===recommendedCandidateId);
   const survey = boundDeploymentSurvey(input);
   let candidateComparisons = raw.candidateComparisons;
-  if (survey && ['pass','deploy'].includes(selected?.action?.actionType) && Array.isArray(candidateComparisons)) {
-    candidateComparisons = sharedReserveEvaluations(survey,pass?.id,raw.reserveComparison,candidateComparisons);
+  if (survey && Array.isArray(candidateComparisons)) {
+    const reserve = ['pass','deploy'].includes(selected?.action?.actionType) ? raw.reserveComparison : null;
+    candidateComparisons = sharedReserveEvaluations(survey,pass?.id,reserve,candidateComparisons);
   }
   if (!Array.isArray(candidateComparisons)
     || actions.length > 1 && candidateComparisons.length < 1) {
@@ -3146,6 +3181,17 @@ function normalizePlannerOutput(raw, input, queryReceipts = []) {
     reserveComparison = assessReserveComparison(input,selected,raw,validComparisons,correctionError);
   } catch (error) {
     if (!error.reserveRepairField) throw error;
+    if (selected?.action?.actionType==='pass' && ['passJustification','choiceReason','waitInstead'].includes(error.reserveRepairField)) {
+      try { validateLifecycleAssessment(raw.lifecycleAssessment,input,recommendedCandidateId); }
+      catch (lifecycleError) {
+        if (lifecycleError.code==='DECISION_MOVEMENT_WINDOW_CLOSED') {
+          const conflict=correctionError('PLANNER_MOVEMENT_CHOICE_CONFLICT',
+            'Your selected Pass ends movement, but your plan continues with an ordinary movement action. Select an evaluated placement if you intend to deploy now, or choose Pass with its concrete incremental benefit and legal follow-ups. '+error.message);
+          conflict.reserveRepairField='movementChoice';
+          throw conflict;
+        }
+      }
+    }
     reserveIssue=error;
   }
   try {
@@ -5920,11 +5966,7 @@ function bindLifecycleEvidence(value, input, candidateId) {
   const result = clone(value || {});
   result.currentPhase = String(input.roomProjection?.state?.phase || "unknown");
   const successor = successorForLifecycle(input, candidateId);
-  if (successor?.status === "exact") {
-    result.successorEvidenceRef = successor.successorHash;
-  } else if (input.verifyFollowUpMenu || !String(result.successorEvidenceRef || "").trim()) {
-    result.successorEvidenceRef = null;
-  }
+  result.successorEvidenceRef = successor?.successorHash ?? null;
   return result;
 }
 
@@ -6165,16 +6207,16 @@ export function projectStarcraftTmgSubmittedPlanningV1(raw, input,
   const repair=input.reserveFieldRepair;
   if (raw && Object.hasOwn(raw,'reserveEditKey')) {
     const edited=applyReserveFieldEdit(raw,repair);
-    const mapped=mapPlanningSubmission(edited,input);
+    const mapped=mapPlanningSubmission(retainComparedPlacements(edited,repair,input),input);
     mapped.plannerGoalContract.reserveRepair={mode:'keep',field:repair.field,sourceKey:repair.key,reason:raw.reason};
     return mapped;
   }
   if (repair && raw?.actionSelection) {
     if (typeof raw.reconsiderationReason!=='string' || !raw.reconsiderationReason.trim())
       throw correctionError('PLANNER_RESERVE_RECONSIDERATION_REASON_REQUIRED','For a new full proposal explain your board or plan reason; the local edit remains available.');
-    const edit = localEditFromFullSubmission(raw,repair);
+    const edit = localEditFromFullSubmission(raw,repair,input);
     if (edit) return projectStarcraftTmgSubmittedPlanningV1(edit,input,{terminal:true});
-    const mapped=mapPlanningSubmission(raw,input);
+    const mapped=mapPlanningSubmission(retainComparedPlacements(raw,repair,input),input);
     mapped.plannerGoalContract.reserveRepair={mode:'reconsider',sourceKey:repair.key,reason:raw.reconsiderationReason};
     return mapped;
   }
@@ -6799,12 +6841,14 @@ function followUpMenuEvidence(input, selectedId) {
     unlistedCandidateStatus: 'not_checked', checked, ...(window ? {currentReactionWindow: window} : {})};
 }
 
-function lifecycleSubmissionSchema(input) {
+export function lifecycleSubmissionSchema(input) {
   const lifecycle = phaseLifecycleContract(input);
   const actionTypes = [...new Set(lifecycle.currentActions
     .map((entry) => entry.actionType).filter(Boolean))];
-  const phases = lifecycle.phaseSequence.map((entry) => entry.phase)
-    .filter(Boolean);
+  const checked = (input.followUpMenuEvidence || followUpMenuEvidence(input)).checked;
+  const typesByPhase = followUpTypesByPhase(lifecycle, checked);
+  const phases = [...typesByPhase.keys()];
+  const followUpTypes = [...new Set([...typesByPhase.values()].flatMap(types => [...types]))].sort();
   const passCosts=boundDeploymentSurvey(input) ? lifecycle.currentNonPassActionTypes : actionTypes;
   return strictObject({
     currentPhase: strictString(1, 120, { enum: [lifecycle.currentPhase] }),
@@ -6827,7 +6871,8 @@ function lifecycleSubmissionSchema(input) {
       items: strictObject({
         phase: phases.length
           ? strictString(1, 120, { enum: phases }) : strictString(1, 120),
-        actionType: strictString(1, 160),
+        actionType: {...strictString(1, 160, followUpTypes.length ? {enum: followUpTypes} : {}),
+          description: 'Use a board action type for this phase. Keep review intentions in assessment.nextDecisionFocus. If there is no supported follow-up, use an empty list.'},
         evidence: strictString(1, 2_000),
         ...(input.scopedFollowUpForecast ? {
           basis: strictString(1, 64, {enum: input.followUpMenuEvidence?.checked.length
@@ -6836,11 +6881,10 @@ function lifecycleSubmissionSchema(input) {
         } : {}),
       }),
       minItems: 0,
-      maxItems: 8,
+      maxItems: followUpTypes.length ? 8 : 0,
     },
-    successorEvidenceRef: input.followUpMenuEvidence
-      ? strictString(0, 160, {enum: ['', ...input.followUpMenuEvidence.checked.map(row => row.successorHash)]})
-      : strictString(0, 160),
+    successorEvidenceRef: {...strictString(0, 160, {enum: ['', ...checked.map(row => row.successorHash)]}),
+      description: 'Use an empty string unless citing a checked successor of your selected action. The host binds the final receipt.'},
     opportunityCostSummary: strictString(1, 2_000),
   });
 }
@@ -6921,8 +6965,10 @@ function planningSubmissionTool(input) {
   const survey = boundDeploymentSurvey(input);
   const reserveRefs = (survey?.rows || []).filter(row => row.evidenceRef).map(row => row.evidenceRef);
   const reserveWindow = reserveWindowFacts(input);
-  const selectionFields = survey && ids.length
-    ? { actionSelection: planningSelectionSchema(createPlanningSelectionIndex(actionIndex(input.spatialActionSpace), survey.rows)) }
+  const index = survey && ids.length ? createPlanningSelectionIndex(actionIndex(input.spatialActionSpace),survey.rows) : null;
+  const comparisonRefs = index ? [...index.keys()] : ids;
+  const selectionFields = index
+    ? { actionSelection: planningSelectionSchema(index) }
     : { recommendedCandidateId: strictString(1, 200, { enum: ids }) };
   return {
     type: "function",
@@ -6980,9 +7026,9 @@ function planningSubmissionTool(input) {
         },
         candidateComparisons: {
           type: "array",
-          description: reserveWindow ? 'For deploy or Pass use reserveComparison for the shared alternatives. This array can be empty. Use it for additional candidate-specific evaluations or other actions.' : "When more than one candidate exists, include the selected candidate ID with an evidence-based evaluation. For a measured placement use the unit candidateId from its receipt. This array includes the selected action as well as any alternatives you compare; alternatives alone are incomplete.",
+          description: reserveWindow ? 'Use refs from current-movement-choices, including individual measured placements. Evaluations in reserveComparison already count. Add any other comparisons here.' : "When more than one candidate exists, include the selected candidate ID with an evidence-based evaluation. For a measured placement use the unit candidateId from its receipt. This array includes the selected action as well as any alternatives you compare; alternatives alone are incomplete.",
           items: strictObject({
-            candidateId: strictString(1, 200, { enum: ids }),
+            candidateId: strictString(1, 200, { enum: comparisonRefs }),
             ...(input.candidateEvidenceFacts?.length ? {citedFactIds:{type:'array',items:{type:'string',enum:input.candidateEvidenceFacts.map(f=>f.factId)},
               description:input.candidateFactCitationScope === 'menu'
                 ? 'Cite any current fact used in this comparison, including evidence about the alternative. Use [] if none.'
@@ -6998,7 +7044,7 @@ function planningSubmissionTool(input) {
             evaluation: strictString(1, 2_000),
           }),
           minItems: input.firstActorPerspectives ? 2 : reserveWindow ? 0 : comparisonMinimum,
-          maxItems: Math.max(1, Math.min(64, ids.length)),
+          maxItems: Math.max(1, Math.min(64, comparisonRefs.length)),
         },
         formationSearchRequested: { type: "boolean" },
         formationPreferredX: { type: "integer", description: "Preferred X coordinate in integer milli-inches: 1000 = 1 inch. For example, 24000 means 24 inches; 24 means 0.024 inch. Use the current spatial observation board coordinate system and dimensions; values are never automatically rescaled." },
@@ -8596,6 +8642,8 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
         }} : {}),
         instruction: "The current menu establishes choices for this decision. For a planned follow-up, cite the checked successor for the chosen candidate when available. If its immediate menu is not_checked, leave the list empty or state a conditional forecast and the future condition it requires. Use an empty successorEvidenceRef for an unchecked menu.",
       })] : []),
+    ...(planning && boundDeploymentSurvey(input) ? [promptNode("current-movement-choices","rules-observation","host",
+      currentMovementChoices(actionIndex(input.spatialActionSpace),input.deploymentComparison.rows))] : []),
     promptNode("round-phase-lifecycle", "rules", "rules_service",
       phaseLifecycleContract(input)),
     makeNode("opponent-prediction-timing", "derived-lifecycle-facts", "host",
@@ -8631,7 +8679,9 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
         goal:input.reserveFieldRepair.raw.plan.currentGoal, comparison:input.reserveFieldRepair.raw.reserveComparison,
         ...(input.reserveFieldRepair.fields.includes('forfeitedCurrentActionTypes') ? {previouslyListed:input.reserveFieldRepair.raw.lifecycleAssessment?.forfeitedCurrentActionTypes,requiredByMenu:phaseLifecycleContract(input).currentNonPassActionTypes} : {}),
         issue:input.reserveFieldRepair.detail, samePlacementRef:input.reserveFieldRepair.measuredRef,
-        instruction:'Keep this choice with correct_reserve_field. If you choose to reconsider it, give your strategic reason in submit_planning.'
+        instruction:input.reserveFieldRepair.field==='movementChoice'
+          ? 'Re-select the action whose effect you intend. Use submit_planning for either branch. Rows evaluated against the same nowRef are retained; supply a row again to revise its evaluation.'
+          : 'Use submit_planning to change your choice, or correct_reserve_field to amend the indicated fields of your existing choice.'
       })] : []),
       ...(input.followUpRepair ? [makeNode('retained-follow-up-correction','retained-model-submission','host',{
         priorFollowUps:input.followUpRepair.raw.lifecycleAssessment.plannedFollowUpActions,
