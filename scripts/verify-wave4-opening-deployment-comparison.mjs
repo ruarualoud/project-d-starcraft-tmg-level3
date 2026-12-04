@@ -7,7 +7,7 @@ import {inspectOpeningDeploymentComparisonV1,validateOpeningPassComparisonV1,pro
 import {prepareDualAuthoredMatch} from '../packages/product-composition/dual-authored-match-v1.mjs';
 
 import {DEPLOYMENT_COMPARISON_VERSION,projectDeploymentSurveyForPlanning,measuredDeploymentDistanceConflict} from '../packages/online-agent-session/deployment-comparison-v1.mjs';
-import {applyReserveFieldEdit, reserveWindowFacts, assessReserveComparison, reservePlanItem} from '../packages/online-agent-session/reserve-window-comparison-v1.mjs';
+import {applyReserveFieldEdit, reserveWindowFacts, assessReserveComparison, reservePlanItem, uniqueReservePlans} from '../packages/online-agent-session/reserve-window-comparison-v1.mjs';
 import {validateLifecycleAssessment} from '../packages/online-agent-session/live-flash-decision-port-v1.mjs';
 import {createStarcraftTmgTurnPlanRuntimeV1} from '../packages/online-agent-session/turn-plan-runtime-v1.mjs';
 
@@ -39,11 +39,38 @@ assert.throws(()=>projectStarcraftTmgSubmittedPlanningV1({...old,hostPlanningEnv
 assert.throws(()=>projectStarcraftTmgSubmittedPlanningV1({...old,actionSelection:{kind:'finite',ref:'pass'}},scoped),{code:'PLANNER_SELECTION_PROTOCOL_CONFLICT'});
 const reserveInput = {...scoped,deploymentComparison:{...survey,rows:survey.rows.map(r=>({...r,unit:'reserve-a',actualEntry:'entry1'}))}};
 const compare = [{candidateId:deploy.domainId,reserveEntryRefs:['upper']}];
-const laterUse = {currentPlacementRef:'upper',windowRound:2,targetId:'objective',trigger:'If the enemy commits its screen to the objective',advantage:'Use the uncovered entry without taking the screen volley.',fallback:'Take the covered entry if the screen holds.'};
+const laterUse = {currentPlacementRef:'upper',windowRound:2,targetId:'objective',trigger:'If the enemy commits its screen to the objective',alreadyDeployedOutcome:'The unit already on the upper entry would take the screen volley before it could switch flanks.',onTriggerPreference:'held_reserve',advantage:'Use the uncovered entry without taking the screen volley.',fallback:'Take the covered entry if the screen holds.'};
 const modelComparison = {nowRef:'upper',deployNow:'Advance now by 3 inches.',waitInstead:'Give up one approach and preserve the opportunity to avoid the screen.',choiceReason:'Protect this reserve from the screen.',immediatePassBenefit:null,laterUse};
 const reserveCheck = (value,ctx=reserveInput,action=pass,extra={})=>assessReserveComparison(ctx,action,{reserveComparison:value,...extra},compare,(code,detail)=>Object.assign(new Error(detail),{code}));
 assert.equal(reserveWindowFacts(reserveInput).nextOrdinaryRound,2);
 assert.equal(reservePlanItem(reserveCheck(modelComparison),'pass').intendedUnitId,'reserve-a');
+for (const advantage of ['Deploying this unit in round 2 provides no benefit over deploying it now.','Waiting has no incremental advantage over the same deployment now.','等待反而更差。','留兵没有额外收益。']) {
+  assert.throws(()=>reserveCheck({...modelComparison,laterUse:{...laterUse,advantage}}),e=>e.reserveRepairField==='passJustification');
+}
+for (const onTriggerPreference of ['equivalent','unknown','already_deployed'])
+  assert.throws(()=>reserveCheck({...modelComparison,laterUse:{...laterUse,onTriggerPreference}}),e=>e.reserveRepairField==='passJustification');
+assert.throws(()=>reserveCheck({...modelComparison,laterUse:{...laterUse,alreadyDeployedOutcome:laterUse.advantage}}));
+reserveCheck({...modelComparison,choiceReason:'Pass because deploying at the upper entry has no advantage against the screen. The reserve can enter the other lane on the trigger.'});
+reserveCheck({...modelComparison,waitInstead:'Waiting has no benefit this phase. If the screen commits, the held reserve can use the other flank.'});
+reserveCheck({...modelComparison,laterUse:{...laterUse,advantage:'No immediate benefit. When their screen commits, enter outside its volley.'}});
+assert.throws(()=>reserveCheck({...modelComparison,choiceReason:'Spending this activation on a reserve deployment would forfeit all remaining movement-phase actions on this side.'}),e=>e.reserveRepairField==='choiceReason');
+reserveCheck({...modelComparison,choiceReason:'A reserve deployment would not forfeit all remaining movement-phase actions. Waiting here lets the reserve avoid the screen volley.'});
+assert.throws(()=>reserveCheck({...modelComparison,choiceReason:'The current legal menu only exposes first-actor selection as the finite decision.'}),{code:'PLANNER_RESERVE_SELECTED_ACTION_MISMATCH'});
+assert.throws(()=>reserveCheck({...modelComparison,waitInstead:'Passing forfeits current movement, which is strictly worse than taking any legal reserve entry now.'}),e=>e.reserveRepairField==='waitInstead');
+reserveCheck({...modelComparison,waitInstead:'Passing loses immediate presence. If the enemy commits, the reserve can avoid the screen volley.'});
+const sameLane={...laterUse,trigger:'If round 2 opens with the same lane pressure',advantage:'Holding preserves the option to react to the opponent’s first movement choices when the contest is clearer.'};
+assert.throws(()=>reserveCheck({...modelComparison,laterUse:sameLane}),e=>e.reserveRepairField==='passJustification');
+reserveCheck({...modelComparison,laterUse:{...sameLane,trigger:'The lane remains open when our transport arrives.',advantage:'Embark in the transport from the entry to reach the flank. A clearer route alone would not change this.'}});
+const canonicalItem=reservePlanItem(reserveCheck(modelComparison),'pass');
+const otherItem={...canonicalItem,planItemId:'a-different-target',targetOrRoute:'objective-10'};
+const alias={...canonicalItem,planItemId:'my-deploy',enablingCandidateId:deploy.domainId,earliestTiming:'Round 2 movement phase if still legal',targetOrRoute:'objective toward the open flank'};
+for (const status of ['committed','needs_information'])
+  assert.deepEqual(uniqueReservePlans([{...alias,status},canonicalItem]),[canonicalItem]);
+const distinctTarget=reservePlanItem({...reserveCheck(modelComparison),laterUse:{...laterUse,unitId:'reserve-a',targetId:'another-entry'}},'pass');
+assert.notEqual(distinctTarget.planItemId,canonicalItem.planItemId);
+const otherRound={...alias,earliestTiming:'Round 3 movement'};
+const otherUnit={...alias,intendedUnitId:'another-unit'};
+assert.deepEqual(uniqueReservePlans([alias,canonicalItem,otherItem,otherRound,otherUnit]),[canonicalItem,otherItem,otherRound,otherUnit]);
 for (const later of [{...laterUse,windowRound:1},{...laterUse,currentPlacementRef:'other-seat-row'},{...laterUse,targetId:'unknown'},{...laterUse,trigger:''}])
   assert.throws(()=>reserveCheck({...modelComparison,laterUse:later}),{code:'PLANNER_RESERVE_WINDOW_COMPARISON_INVALID'});
 assert.throws(()=>reserveCheck({...modelComparison,laterUse:null,immediatePassBenefit:{basis:'current_incoming_weapon_band',payoff:'Avoid fire'}}));
@@ -62,6 +89,8 @@ const timingUse={actor:'screen',targetId:'objective',order:'own_side_first',next
 const immediate={basis:'current_first_pass_opportunity',payoff:'Keep the screen first in assault so it can block the route.',timingUse};
 const immediateCheck=(benefit,ctx=firstWindow)=>reserveCheck({...modelComparison,laterUse:null,immediatePassBenefit:benefit},ctx);
 immediateCheck(immediate);
+const immediateOnly=reserveCheck({...modelComparison,laterUse:{...laterUse,onTriggerPreference:'equivalent'},immediatePassBenefit:immediate},firstWindow);
+assert.equal(immediateOnly.laterUse,null);
 immediateCheck({...immediate,payoff:'Deploying has no tactical benefit here. The screen acting first closes the route.'});
 for(const payoff of ['Taking this first pass provides no tactical or timing benefit over deploying the Roach now.','现在先过没有任何战术收益。'])
   assert.throws(()=>immediateCheck({...immediate,payoff}),{code:'PLANNER_RESERVE_WINDOW_COMPARISON_INVALID'});
@@ -95,6 +124,15 @@ const combined={...local,field:'reserveFields',fields:['deployNow','otherPlaceme
 assert.throws(()=>applyReserveFieldEdit({...edit,field:'reserveFields',value:{deployNow:'Move closer',otherPlacements:[],choiceReason:'replace strategy'}},combined));
 const lifecycle={currentPhase:'movement',acknowledgesForfeitedCurrentActions:true,forfeitedCurrentActionTypes:['deploy'],plannedFollowUpActions:[]};
 validateLifecycleAssessment(lifecycle,reserveInput,'pass');
+const missed={...lifecycle,forfeitedCurrentActionTypes:[]};
+assert.throws(()=>validateLifecycleAssessment(missed,reserveInput,'pass'),e=>e.reserveRepairField==='forfeitedCurrentActionTypes');
+const missingSource={key:'s',field:'forfeitedCurrentActionTypes',raw:{actionSelection:{kind:'finite',ref:'pass'},plan:{currentGoal:'Hold the entry'},reserveComparison:modelComparison,lifecycleAssessment:missed}};
+const submitted={reserveEditKey:'s',field:missingSource.field,value:['deploy'],reason:'I give up deployment if I wait.'};
+const corrected=applyReserveFieldEdit(submitted,missingSource);
+assert.deepEqual(corrected,{...missingSource.raw,lifecycleAssessment:lifecycle});
+assert.deepEqual(missingSource.raw.lifecycleAssessment,missed);
+assert.throws(()=>validateLifecycleAssessment({...lifecycle,forfeitedCurrentActionTypes:['deploy','invented']},reserveInput,'pass'));
+assert.throws(()=>applyReserveFieldEdit({...submitted,plan:{}},missingSource));
 for(const actionType of ['pass','deploy']) assert.throws(()=>validateLifecycleAssessment({...lifecycle,plannedFollowUpActions:[{phase:'movement',actionType,evidence:'Later in this movement phase'}]},reserveInput,'pass'),{code:'DECISION_MOVEMENT_WINDOW_CLOSED'});
 const afterFirstPass={...reserveInput,roomProjection:{...reserveInput.roomProjection,state:{round:1,phase:'movement',firstPassSideByPhase:{movement:'player2'}}}};
 assert.throws(()=>reserveCheck({...modelComparison,choiceReason:'Pass is better because the correction specifically requires acknowledging forfeiture.'}));

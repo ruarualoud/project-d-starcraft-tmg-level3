@@ -1,6 +1,6 @@
 import { assertSameOfficialQueryReleaseV2 } from '../source-data/official-release-context-v2.mjs';
 import { SPATIAL_RECEIPT_STATUSES_V1 } from './spatial-query-contracts-v1.mjs';
-import { reservePlanItem } from './reserve-window-comparison-v1.mjs';
+import { reservePlanItem, uniqueReservePlans } from './reserve-window-comparison-v1.mjs';
 import { spatialQueryAuthorityRejectionV1 } from './spatial-query-receipt-contract-v1.mjs';
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/transition-v1.mjs";
@@ -332,7 +332,7 @@ function normalizePlanAssessment(value, authorityValue, plan) {
 
 function normalizeFutureActionPlans(value) {
   if (!Array.isArray(value)) return [];
-  return value.slice(0, 16).map((entry, index) => {
+  return uniqueReservePlans(value).slice(0, 16).map((entry, index) => {
     if (!object(entry)) {
       throw new TypeError(`plan.futureActionPlans[${index}] is invalid`);
     }
@@ -966,7 +966,7 @@ export function createStarcraftTmgTurnPlanRuntimeV1(options = {}) {
       const byId = new Map(normalizeFutureActionPlans(sourcePlan.futureActionPlans)
         .map(entry => [entry.planItemId, entry]));
       for (const entry of supplied) byId.set(entry.planItemId, entry);
-      futureActionPlans = [...byId.values()];
+      futureActionPlans = reserve ? uniqueReservePlans([...byId.values()]) : [...byId.values()];
       if (futureActionPlans.length > 16) {
         throw new TypeError("future action plan amendment exceeds the current plan schema");
       }

@@ -48,8 +48,10 @@ export function reserveComparisonSchema(facts) {
     currentPlacementRef:{...enums(facts.rows.map(row=>row.evidenceRef)),description:'Select a measured placement for the unit you would retain. This single selection identifies both the unit and its present alternative.'},
     windowRound:{type:'integer',enum:[facts.nextOrdinaryRound]},
     targetId:enums(facts.targets),
-    trigger:words('Observable board change at this target which would make later deployment preferable.'),
-    advantage:words('What this specific reserve can achieve on that trigger compared with deploying it now.'),
+    trigger:words('Name the observable event or deadline at the target that changes what the unit can do. Reaching the next menu or seeing a clearer board by itself gives neither branch a tactical advantage.'),
+    alreadyDeployedOutcome:words('At that same window, if this unit had taken currentPlacementRef now and the trigger happened, what could it do or suffer?'),
+    advantage:words('Under the same trigger, what extra opportunity or avoided loss does keeping this unit in reserve buy? State explicitly if it buys none.'),
+    onTriggerPreference:enums(['held_reserve','already_deployed','equivalent','unknown']),
     fallback:words('What to do if the trigger or legal deployment does not materialize.'),
   })];
   const payoff = words('State the incremental board or timing advantage over nowRef, and why it merits giving up that deployment. Name the affected action. A qualifying rule or the absence of immediate VP alone supplies no advantage.');
@@ -73,7 +75,7 @@ export function reserveComparisonSchema(facts) {
         deploymentRisk:words('What specific harm becomes possible if the measured unit is placed now? Bind it to the identified public source and distinguish conditional exposure from a guaranteed hit.')}));
     }
   }
-  return {description:'Compare the deploy and defer branches, then choose using actionSelection. If your conclusion favors a measured deployment, select kind=measured and its row ref. If it favors Pass, choose its finite id and leave same-movement follow-ups empty. A laterUse is a conditional plan for the specific unit in currentPlacementRef. Null laterUse on Pass relinquishes all claimed later value and requires an immediatePassBenefit. For an unrelated action use null.',anyOf:[
+  return {description:'Movement Pass ends this seat’s remaining movement this phase. An ordinary deployment spends its Supply and activation. It does not declare a phase Pass. The next legal menu depends on the successor state. Compare these two branches before choosing actionSelection. If your conclusion favors a measured deployment, select kind=measured and its row ref. If it favors Pass, choose its finite id and leave same-movement follow-ups empty. A laterUse is a conditional plan for the specific unit in currentPlacementRef. Null laterUse on Pass relinquishes all claimed later value and requires an immediatePassBenefit. For an unrelated action use null.',anyOf:[
     objectSchema({nowRef:enums(facts.rows.map(row=>row.evidenceRef)),
       otherPlacements:{type:'array',maxItems:facts.rows.length,items:objectSchema({
         ref:enums(facts.rows.map(row=>row.evidenceRef)), evaluation:words('What does this placement change relative to the focal placement and waiting?')
@@ -98,6 +100,45 @@ function disclaimsPayoff(payoff) {
       || /^\s*(?:if\b|unless\b|如果|若)/iu.test(before) || /^\s*(?:if\b|unless\b)/iu.test(after)) return false;
     return true;
   });
+}
+
+// The compared time is the future window on both branches. No immediate VP is compatible with a later gain.
+function deniesWaitingAdvantage(text, comparisonField=false) {
+  const clauses = text.split(/[.;!?。；！？]/u);
+  return clauses.some(clause => {
+    if (comparisonField && !/(?:\b(?:wait(?:ing)?|pass(?:ing)?|deferr(?:al|ing)|holding)\b|留兵|等待|先过|延后部署)/iu.test(clause)) return false;
+    const denial = /\b(?:no|zero|without)\s+(?:(?:net|additional|actual|incremental|tactical|positional|real|concrete|extra|meaningful)\s+)*(?:benefit|advantage|gain|value|payoff)\b|(?:没有|并无|毫无|无|不产生)(?:任何|额外|实际|具体|净|战术|增量)*(?:收益|优势|好处)/iu.exec(clause);
+    if (denial) {
+      const before = clause.slice(0,denial.index), after = clause.slice(denial.index+denial[0].length);
+      if (/^\s*(?:now\b|this (?:turn|phase)\b|right now\b|in (?:the|this) current (?:turn|phase)\b)/iu.test(after)
+        || /(?:当下|眼下|本阶段|现在)[^，。]{0,8}$/u.test(before)) return false;
+      const subjects=before.match(/\b(?:wait(?:ing)?|pass(?:ing)?|holding|deploy(?:ing|ment)?|plac(?:ing|ement))\b|留兵|等待|先过|部署|上场/giu) || [];
+      const last=subjects.at(-1) || '';
+      if (comparisonField && !/^(?:wait(?:ing)?|pass(?:ing)?|holding|留兵|等待|先过)$/iu.test(last)) return false;
+      // A criticism of the deploy-now alternative (or an unmet condition) is not a denial of the held branch.
+      if (!/(?:deploy(?:ing|ment)?|place(?:ment)?|部署|上场)\s*(?:now|immediately|现在|立即)[^,，]*$/iu.test(before)
+        && !/^\s*(?:to|from|for) (?:deploying|placing) (?:it |this unit )?now\b/iu.test(after)
+        && !/^\s*(?:unless|if)\b/iu.test(after) && !/^\s*(?:if|unless)\b/iu.test(before)
+        && !/(?:立即|现在)(?:上场|部署)[^,，]*$/u.test(before)) return true;
+    }
+    return /\b(?:wait(?:ing)?|holding(?: the reserve)?|deferring|passing) (?:is|would be|remains) (?:strictly |clearly )?(?:worse|inferior|no better than deploying now)\b|(?:等待|留兵|推迟部署)(?:反而|只会|会|明显|严格)*(?:更差|更亏|更劣)/iu.test(clause);
+  });
+}
+
+// Reject a reversed rule even when the separate forfeiture list is complete.
+function claimsDeploymentIsPass(text) {
+  const claim=/\b(?:reserve )?deploy(?:ment|ing(?: (?:it|this (?:unit|reserve)|the unit)(?: now)?)?)?\s+(?:(?:would|will|does|automatically|itself)\s+)*(?:forfeit|close|end|consume)s?\s+(?:(?:all|our|its|the|side.s|own|other|remaining|current)\s+)+(?:movement[- ]phase actions|movement actions|movement phase)\b|(?:一次|普通|现在|本次)(?:部署|上场)(?:本身|就|会|将|直接)*(?:结束|关闭|放弃)(?:我方|己方|本方)?(?:本阶段全部移动行动|剩余移动行动|移动阶段)/iu;
+  return text.split(/[.!?;。；！？]/u).some(sentence=>claim.test(sentence) && !/^\s*(?:if|unless)\b/iu.test(sentence));
+}
+
+function waitsOnlyForClarity(later) {
+  // An unchanged lane can still be useful at a real deadline. Require both the
+  // unchanged condition and a payoff limited to choosing when more is known.
+  const unchanged=/\b(?:same lane pressure|(?:lane|entry|route|deployment) (?:remains?|stays?|is still) (?:open|legal)|lane remains the main scoring fight)\b|(?:路线|入口|部署)(?:仍然|依然|仍|继续)(?:开放|可用|合法)/iu;
+  const vagueChoice=/\b(?:clearer|more information|better timing|react to (?:the |our )?opponent.s (?:first )?movement choices)\b|(?:更明朗|更清晰|更多信息|再作决定)/iu;
+  const postpones=/^(?:holding (?:it |this unit )?(?:in reserve )?(?:preserves?|keeps?) (?:the |our )?option|(?:it )?avoids? spending the current movement[- ]phase action on a drop|(?:留兵|等待)(?:只|可以|能)?(?:保留选择|等到局势更))/iu;
+  const claims=later.advantage.split(/[.;!?。；！？]|\b(?:so that|thereby|which allows|allowing|in order to|and then)\b/iu).map(v=>v.trim()).filter(Boolean);
+  return unchanged.test(later.trigger) && vagueChoice.test(later.advantage) && claims.length>0 && claims.every(v=>postpones.test(v));
 }
 
 export function assessReserveComparison(input, selected, raw, comparisons, reject) {
@@ -129,12 +170,38 @@ export function assessReserveComparison(input, selected, raw, comparisons, rejec
     error.reserveRepairField=distanceIssues.length>1 ? 'reserveFields' : distanceIssues[0].field;
     throw error;
   }
-  const later = comparison.laterUse;
+  if (type==='pass') {
+    const selectingActor=/\b(?:current (?:legal )?menu (?:only )?(?:exposes|offers|lists) (?:only )?first[- ]actor selection|select(?:ing)? player[12] (?:as (?:the )?first actor|keeps? the current initiative))\b|当前(?:唯一|仅有|只提供)(?:的)?(?:有限动作|行动)?(?:是|为)?选(?:择)?先手/iu;
+    const hasActorChoice=input.spatialActionSpace.finiteActions?.some(e=>e.action?.actionType==='choose_first_actor');
+    if (!hasActorChoice && selectingActor.test(comparison.choiceReason))
+      throw reject('PLANNER_RESERVE_SELECTED_ACTION_MISMATCH','Your selected finite ref is movement Pass. The current menu has no choose_first_actor action. The goal and comparison describe a different decision. Submit a fresh comparison of the actual actions. You may choose Pass with a concrete advantage, a measured placement, or another legal action.');
+    const worseThanDeploy=/\b(?:strictly worse|inferior) than (?:taking (?:any|a) (?:legal )?reserve entry|deploying (?:it |the unit )?now)\b|(?:严格劣于|明确不如)(?:本轮|现在)(?:直接)?部署/iu;
+    if (deniesWaitingAdvantage(comparison.waitInstead,true) || worseThanDeploy.test(comparison.waitInstead))
+      fail('Your waitInstead comparison says waiting is worse or gives no advantage. Reconcile the selected choice against the same deployment, distinguishing an immediate cost from a later conditional gain, or reconsider the selection.', 'waitInstead');
+  }
+  let later = comparison.laterUse;
   const retainedPlacement = facts.rows.find(r=>r.evidenceRef===later?.currentPlacementRef);
   if (later != null && (facts.nextOrdinaryRound === null || later.windowRound !== facts.nextOrdinaryRound ||
       !retainedPlacement || !facts.targets.includes(later.targetId) ||
       !['trigger','advantage','fallback'].every(k=>filled(later[k]))))
     fail('Bind laterUse to a reserve unit, visible target and the next own ordinary movement round; give a trigger, incremental benefit and fallback.', 'laterUse');
+  if (type==='pass' && later) {
+    const supported = later.onTriggerPreference==='held_reserve' && filled(later.alreadyDeployedOutcome)
+      && later.alreadyDeployedOutcome.trim().toLowerCase()!==later.advantage.trim().toLowerCase()
+      && !deniesWaitingAdvantage(later.advantage) && !waitsOnlyForClarity(later);
+    if (!supported) {
+      if (!comparison.immediatePassBenefit)
+        fail('Compare both outcomes at the same later trigger. Name what holding this unit gains over having deployed it at currentPlacementRef. An unchanged open lane, an unknown difference or a stated lack of benefit cannot support waiting by itself. You can keep Pass with a concrete benefit or reconsider the action.', 'passJustification');
+      // An independently supported immediate payoff can justify Pass without an unsupported future commitment.
+      later=null;
+    }
+  }
+  if (type==='pass') {
+    const reversed=['choiceReason','deployNow','waitInstead'].find(field=>claimsDeploymentIsPass(comparison[field]));
+    if (reversed) fail('Deploy spends the selected unit and its activation. Pass gives up every remaining ordinary movement action for this seat this phase. Recompare the two legal choices with these effects.',reversed);
+  }
+  if (type==='pass' && !comparison.immediatePassBenefit && deniesWaitingAdvantage(comparison.choiceReason,true))
+    fail('Your selected reason says waiting has no advantage. Recompare the actions and explain the benefit you actually rely on, or choose the alternative.', 'choiceReason');
   if (type==='pass' && (!later || comparison.immediatePassBenefit != null)) {
     const benefit = comparison.immediatePassBenefit;
     const supported = benefit?.basis === 'current_incoming_weapon_band'
@@ -192,12 +259,40 @@ export function assessReserveComparison(input, selected, raw, comparisons, rejec
 export function reservePlanItem(comparison, candidateId) {
   const later=comparison?.laterUse;
   if (!later) return null;
-  return {planItemId:'reserve-deploy-'+comparison.seat+'-'+later.unitId,status:'conditional',
+  const id='reserve-deploy-'+comparison.seat+'-'+later.unitId;
+  return {planItemId:later.onTriggerPreference ? id+'-r'+later.windowRound+'-'+encodeURIComponent(later.targetId) : id,status:'conditional',
     enablingCandidateId:candidateId,intendedUnitId:later.unitId,actionType:'deploy',
     earliestTiming:'Round '+later.windowRound+' own movement, if the match continues and the live legal menu exposes this unit.',
     targetOrRoute:later.targetId,purpose:later.advantage,benefitEvidenceRefs:[later.currentPlacementRef],riskEvidenceRefs:[comparison.nowRef],
     prerequisites:[later.trigger,'Recheck the unit, supply and exact legal placement at this window.'],
     cancelIf:['The observed trigger or legal deployment is absent at the stated window.'],fallback:later.fallback};
+}
+
+// A hand-authored plan can describe the same ordinary deployment using the unit's candidate ID
+// while the verified reserve plan names the enabling Pass. Merge by unit, movement window and target.
+export function uniqueReservePlans(entries) {
+  const verified=new Map();
+  for (const e of entries) {
+    if (e?.actionType!=='deploy' || typeof e.planItemId!=='string' || !e.planItemId.startsWith('reserve-deploy-')) continue;
+    const timing=/^Round (\d+) own movement, if the match continues and the live legal menu exposes this unit\.$/u.exec(e.earliestTiming);
+    if (timing) verified.set(e,{round:Number(timing[1]),target:e.targetOrRoute});
+  }
+  if (!verified.size) return entries;
+  const preferred=[...verified.keys()].reverse();
+  return entries.filter(entry=>{
+    if (entry?.actionType!=='deploy' || !['conditional','committed','needs_information'].includes(entry.status)) return true;
+    const timing=String(entry.earliestTiming);
+    const round=/\bround\s+(\d+)\b|第\s*(\d+)\s*(?:轮|回合)/iu.exec(timing);
+    if (!round || !/\bmovement\b|移动/u.test(timing.toLowerCase())) return true;
+    const target=String(entry.targetOrRoute).toLowerCase();
+    const tokens=target.split(/[^a-z0-9_-]+/u);
+    const canonical=preferred.find(e=>{
+      const key=verified.get(e);
+      return e.intendedUnitId===entry.intendedUnitId && key.round===Number(round[1]||round[2])
+        && (target===String(key.target).toLowerCase() || tokens.includes(String(key.target).toLowerCase()));
+    });
+    return !canonical || entry===canonical;
+  });
 }
 
 export const RESERVE_FIELD_TOOL = 'correct_reserve_field';
@@ -225,7 +320,12 @@ export function applyReserveFieldEdit(edit, source) {
       throw repairError('Only the indicated fields of this proposal may be changed.');
     for (const field of fields) {
       const value=structuredClone(values[field]);
-      if (field==='passJustification') {
+      if (field==='forfeitedCurrentActionTypes') {
+        if (!raw.lifecycleAssessment || !Array.isArray(value) || !value.length || value.some(v=>typeof v!=='string'))
+          throw repairError('Confirm the action types forfeited by the retained Pass.');
+        raw.lifecycleAssessment.forfeitedCurrentActionTypes=value;
+        raw.lifecycleAssessment.acknowledgesForfeitedCurrentActions=true;
+      } else if (field==='passJustification') {
         if (!value || Object.keys(value).length!==2 || !Object.hasOwn(value,'immediatePassBenefit') || !Object.hasOwn(value,'laterUse'))
           throw repairError('Supply the immediate payoff and/or the conditional next-window use for the retained Pass.');
         Object.assign(raw.reserveComparison,value);
@@ -236,11 +336,12 @@ export function applyReserveFieldEdit(edit, source) {
   return raw;
 }
 
-export function reserveFieldTool(source, reserveSchema) {
+export function reserveFieldTool(source, reserveSchema, lifecycleSchema) {
   if (!source || !reserveSchema) return [];
   const fields=reserveSchema.anyOf[0].properties;
   const fieldSchema = field => field==='actionSelection'
     ? objectSchema({kind:enums(['measured']),ref:enums([source.measuredRef])})
+    : field==='forfeitedCurrentActionTypes' ? lifecycleSchema?.properties.forfeitedCurrentActionTypes
     : field==='passJustification' ? objectSchema({immediatePassBenefit:fields.immediatePassBenefit,laterUse:fields.laterUse})
     : field==='reserveComparison' ? reserveSchema : fields[field];
   const value=source.field==='reserveFields' ? objectSchema(Object.fromEntries(source.fields.map(f=>[f,fieldSchema(f)]))) : fieldSchema(source.field);

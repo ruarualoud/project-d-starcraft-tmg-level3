@@ -5,7 +5,7 @@ import {changedAssaultMatchupsV1, readAssaultPriorityEvidenceV1} from './assault
 import {DECISION_CHANGE_REVIEW_V1,projectDecisionChangeReviewV1,decisionReviewSnapshotFromRetainedPromptV1,decisionChangeReviewSubmissionSchemaV1,validateDecisionChangeReviewV1,DECISION_CHANGE_REVIEW_INSTRUCTION_V1,selectLastStrategicReviewChoiceV1} from './decision-change-review-v1.mjs';
 import {createPlanningSelectionIndex, planningSelectionInstructions, planningSelectionSchema, resolvePlanningSelection} from './planning-action-selection-v1.mjs';
 import {DEPLOYMENT_COMPARISON_VERSION,collectDeploymentSurvey,boundDeploymentSurvey,sharedReserveEvaluations,missingDeploymentComparisons,citesDeploymentEvidence,projectDeploymentSurveyForPlanning,measuredDeploymentSelection,deploymentPurposeReview,deploymentSurveyInstruction} from './deployment-comparison-v1.mjs';
-import {reserveWindowFacts, reserveComparisonSchema, assessReserveComparison, reservePlanItem, RESERVE_FIELD_TOOL, applyReserveFieldEdit, reserveFieldTool} from './reserve-window-comparison-v1.mjs';
+import {reserveWindowFacts, reserveComparisonSchema, assessReserveComparison, reservePlanItem, uniqueReservePlans, RESERVE_FIELD_TOOL, applyReserveFieldEdit, reserveFieldTool} from './reserve-window-comparison-v1.mjs';
 import {MOVEMENT_OPPORTUNITY_VERSION,proposeMovementOpportunity,movementOpportunityOutcome,decisionBoardMarkers} from './movement-opportunity-v1.mjs';
 import {projectRelationshipTerrain} from './relationship-observation-terrain-v1.mjs';
 import {reuseStarcraftTmgFormationIntentV1} from './existing-formation-intent-v1.mjs';
@@ -120,7 +120,7 @@ const PROVIDER_INTERACTION_MODES = new Set([
 const ACTION_SHAPE_NORMALIZATION_VERSION =
   "starcraft_tmg_live_action_shape_normalization_v84_small_move_basis";
 const PLANNER_SHAPE_NORMALIZATION_VERSION =
-  "starcraft_tmg_live_planner_shape_normalization_v58_shared_reserve_comparison";
+  "starcraft_tmg_live_planner_shape_normalization_v59_conditional_reserve_outcomes";
 export const STARCRAFT_TMG_MAX_SEMANTIC_CORRECTION_ROUNDS_PER_CHOICE = 3;
 const NATIVE_QUERY_KINDS = STARCRAFT_TMG_SPATIAL_QUERY_KINDS_V1;
 const HOST_DEFERRED_QUERY_KINDS = new Set([
@@ -733,6 +733,7 @@ function localEditFromFullSubmission(raw,repair) {
   if (sameSelection && raw.assessment?.verdict!=='revise') {
     const values=Object.fromEntries(repair.fields.map(field=>[field,
       field==='actionSelection' ? raw.actionSelection : field==='reserveComparison' ? raw.reserveComparison
+      : field==='forfeitedCurrentActionTypes' ? raw.lifecycleAssessment?.forfeitedCurrentActionTypes
       : field==='passJustification' ? {immediatePassBenefit:raw.reserveComparison?.immediatePassBenefit,laterUse:raw.reserveComparison?.laterUse}
       : raw.reserveComparison?.[field]]));
     const edit={reserveEditKey:repair.key,field:repair.field,reason:raw.reconsiderationReason,
@@ -2837,15 +2838,17 @@ export function validateLifecycleAssessment(value, input, candidateId) {
     .sort();
   if (selected.actionType === "pass"
     && lifecycle.passCanForfeitCurrentActions) {
-    if (value.acknowledgesForfeitedCurrentActions !== true) {
-      throw correctionError("DECISION_PASS_FORFEITURE_NOT_ACKNOWLEDGED",
-        lifecycle.currentNonPassActionTypes.join(","));
-    }
-    const missing = lifecycle.currentNonPassActionTypes.filter((entry) =>
-      !forfeited.includes(entry));
-    if (missing.length) {
-      throw correctionError("DECISION_PASS_FORFEITURE_INCOMPLETE",
-        missing.join(","));
+    const missing = lifecycle.currentNonPassActionTypes.filter(type=>!forfeited.includes(type));
+    const unconfirmed = value.acknowledgesForfeitedCurrentActions !== true;
+    const reservePass = Boolean(boundDeploymentSurvey(input));
+    const extra = reservePass && forfeited.some(type=>!lifecycle.currentNonPassActionTypes.includes(type));
+    if (unconfirmed || missing.length || extra) {
+      const code = unconfirmed ? 'DECISION_PASS_FORFEITURE_NOT_ACKNOWLEDGED' : 'DECISION_PASS_FORFEITURE_INCOMPLETE';
+      const error = correctionError(code, reservePass
+        ? 'Confirm the forfeited action types from this menu: '+lifecycle.currentNonPassActionTypes.join(', ')
+        : (unconfirmed ? lifecycle.currentNonPassActionTypes : missing).join(','));
+      if (reservePass) error.reserveRepairField='forfeitedCurrentActionTypes';
+      throw error;
     }
   }
   const followUps = Array.isArray(value.plannedFollowUpActions)
@@ -3124,12 +3127,12 @@ function normalizePlannerOutput(raw, input, queryReceipts = []) {
   let futureAmendment = raw.futureActionPlanAmendment;
   if (reserveComparison && selected.action.actionType === 'pass') {
     const item = reservePlanItem(reserveComparison, recommendedCandidateId);
-    if (raw.plan?.futureActionPlans?.some(entry => entry.enablingCandidateId === recommendedCandidateId && entry.actionType === 'deploy'))
+    if (!item && raw.plan?.futureActionPlans?.some(entry => entry.enablingCandidateId === recommendedCandidateId && entry.actionType === 'deploy'))
       throw correctionError('PLANNER_RESERVE_PLAN_DOUBLE_TIMING',
         'Specify the reserve plan only in reserveComparison.laterUse. The verified window and your trigger are saved together.');
     if (item) {
       for (const plan of [normalizedPlan, normalizedPlanRevision].filter(Boolean)) {
-        plan.futureActionPlans = [...(plan.futureActionPlans || []).filter(e => e.planItemId !== item.planItemId), item];
+        plan.futureActionPlans = uniqueReservePlans([...(plan.futureActionPlans || []), item]);
       }
       if (existingPlan && raw.assessment.verdict === 'continue') {
         futureAmendment = {schemaVersion:'starcraft_tmg_bounded_future_action_plan_amendment_v1',
@@ -7228,7 +7231,7 @@ function nativeAgentLoop(choice, input, queryReceipts, stage,
     tools: (stage === 'planning' && !forceTerminal && choice.requireChangedRangedPair && !choice.changedRangedPrefetch &&
         choice.stageQueryRounds === 0 && !queryReceipts.some(r => r.queryKind === changedPairKind)
       ? [createStarcraftTmgNativeSpatialQueryToolV1({name:NATIVE_QUERY_TOOL_NAME,queryKinds:[changedPairKind]})]
-      : [...(forceTerminal ? [] : boundedInteractiveTools), ...phaseGoalTool, ...followUpTool, ...(stage==='planning' ? reserveFieldTool(input.reserveFieldRepair,terminalTool.function.parameters.properties.reserveComparison) : []), terminalTool]).map(deepSeekStrictTool),
+      : [...(forceTerminal ? [] : boundedInteractiveTools), ...phaseGoalTool, ...followUpTool, ...(stage==='planning' ? reserveFieldTool(input.reserveFieldRepair,terminalTool.function.parameters.properties.reserveComparison,terminalTool.function.parameters.properties.lifecycleAssessment) : []), terminalTool]).map(deepSeekStrictTool),
     continuationMessages: compactProviderContinuationMessages(choice, stage, input.spatialObservation),
   };
 }
@@ -8524,6 +8527,7 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       ...(input.reserveFieldRepair ? [makeNode('retained-reserve-field','retained-model-submission','host',{
         fields:input.reserveFieldRepair.fields, originalSelection:input.reserveFieldRepair.raw.actionSelection,
         goal:input.reserveFieldRepair.raw.plan.currentGoal, comparison:input.reserveFieldRepair.raw.reserveComparison,
+        ...(input.reserveFieldRepair.fields.includes('forfeitedCurrentActionTypes') ? {previouslyListed:input.reserveFieldRepair.raw.lifecycleAssessment?.forfeitedCurrentActionTypes,requiredByMenu:phaseLifecycleContract(input).currentNonPassActionTypes} : {}),
         issue:input.reserveFieldRepair.detail, samePlacementRef:input.reserveFieldRepair.measuredRef,
         instruction:'Keep this choice with correct_reserve_field. If you choose to reconsider it, give your strategic reason in submit_planning.'
       })] : []),
@@ -8613,6 +8617,7 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
         actionType:'pass',scope:'current_phase_for_side',
         forfeitsOwnRemainingMovement:phaseLifecycleContract(input).currentNonPassActionTypes,
         canDeployAgainThisMovementPhaseAfterPass:false,
+        ordinaryDeployDeclaresMovementPass:false,
         firstPassAlreadyTakenBy:input.roomProjection.state.firstPassSideByPhase?.movement ?? null,
         currentFirstPlayerMarkerHolder:input.roomProjection.state.firstPlayerSideKey ?? null,
         ownFieldedUnits:(input.spatialObservation.units || []).filter(unit=>unit.sideRelation==='own').length,
