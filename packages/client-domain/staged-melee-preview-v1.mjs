@@ -7,6 +7,25 @@ const sortedRows=(rows,model)=>Array.isArray(rows)&&rows.length&&rows.every(r=>r
 export function matchesStarcraftTmgStagedMeleePreviewActionV1(action,entry,parameters){
   const impact=entry?.actionType==='resolve_impact'&&entry.parameterKind==='official_selected_roster_impact_allocation_v1',
     fight=entry?.actionType==='fight'&&entry.parameterKind==='official_selected_roster_fight_v1';
+  if(fight&&action?.actionType==='declare_melee_attack_before_target_reaction') {
+    const source=action.sourceAction;
+    const plan=source?.meleePlan;
+    const canonical=plan?.canonicalParameters;
+    const allocations=sortedRows(parameters?.allocations,false);
+    if(!allocations||!canonical||!Array.isArray(action.targetUnitIds))return false;
+    const targets=allocations.map(row=>row.targetUnitId).sort();
+    return action.executorId==='starcraft-tmg-melee-target-reaction-v1'
+      &&source.actionType==='fight'&&action.sourceActionHash===hash(source)
+      &&[action,source].every(row=>row.pieceId===entry.pieceId&&row.sideKey===entry.sideKey
+        &&row.phase===entry.phase&&row.weaponName===entry.weaponName)
+      &&plan.domainId===(entry.sourceDomain?.domainId??entry.domainId)&&plan.profileKey===entry.profileKey
+      &&plan.fightPlanHash===hash(body(plan,'fightPlanHash'))
+      &&same(allocations,sortedRows(plan.allocations,false))
+      &&same(targets,[...action.targetUnitIds].sort())&&targets.includes(action.targetId)
+      &&Object.entries(parameters).every(([key,value])=>key==='allocations'
+        ?same(allocations,sortedRows(canonical.allocations,false))
+        :['surgeTargetUnitId','criticalTargetUnitId'].includes(key)?same(value||null,canonical[key]||null):same(value,canonical[key]));
+  }
   if((!impact&&!fight)||action?.actionType!=='roll_melee_attack_hit_pool')return false;
   if(!parameters||!Array.isArray(parameters.allocations)||!sortedRows(parameters.allocations,impact)
     ||(entry.parameterSchema?.required||[]).some(k=>!Object.hasOwn(parameters,k)))return false;

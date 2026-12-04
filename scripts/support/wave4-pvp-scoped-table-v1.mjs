@@ -215,7 +215,7 @@ export function wave4PhasePassHandoffBinding(scope){
   return hasWave4PhasePassScope(scope)?{officialPhasePassHandoff:OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1}:{};
 }
 
-export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilityScope}){
+export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilityScope,playerRepairs=false}){
   const skirmish=opening.engagementScale==='Skirmish';
   assert.ok(skirmish||opening.engagementScale==='Standard');
   const directed=hasWave4DirectedAbilityScope(abilityScope);
@@ -382,6 +382,13 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
       else characteristicDefinitionIds.push(id);
     }
   }
+  if(playerRepairs){
+    const repairedImpactUnits=['artanis','ravager','vile__roach_','defiler'].filter(ownsUnit);
+    const repairedImpactIds=repairedImpactUnits.map(id=>`unit:${id}/devastating-charge-assault-phase@1`);
+    if(repairedImpactIds.length)sets.meleeModifierDefinitionIds=[...new Set([
+      ...(sets.meleeModifierDefinitionIds??[]),...repairedImpactIds,
+    ])];
+  }
   const tokenRoundEndIds=[
     ...(adeptTransfer?[WAVE4_TOKEN_ROUND_END_DEFINITIONS.adept]:[]),
     ...(watchersTransfer?[WAVE4_TOKEN_ROUND_END_DEFINITIONS.watchers,WAVE4_TOKEN_ROUND_END_DEFINITIONS.farsight]:[]),
@@ -404,7 +411,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     ...(turret?{includeHiddenRangedAndEvade:true,includeDetectionHiddenLoss:true}:{}),
     ...(scanner?{includeIndicatorDetectionHiddenLoss:true}:{}),
     ...(defiler?{includePlague:true,includeGestateDarkSwarm:true,includeDarkSwarmLifecycle:true,includeBattlefieldDisplacement:true,
-      consumePaymentScope:'numeric_and_template_attack_target_reaction'}:{}),
+      consumePaymentScope:playerRepairs&&!siege?'numeric_attack_target_reaction':'numeric_and_template_attack_target_reaction'}:{}),
     ...(includeNativeCreepDisplacement?{includeNativeCreepDisplacement:true}:{}),
     ...(tokenRoundEnd?{
       includeAdeptTransfer:adeptTransfer,includePsionicTransfer:watchersTransfer,includeDeepTunnel:deepTunnel,
@@ -413,6 +420,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
       includePsionicTransferOutsideActivationReactions:timing,
     }:{}),
     ...(stukov?{includeRepeatedActivationIdentity:true,includeImpactAllocation:Boolean(sets.meleeModifierDefinitionIds||terranCharge)}:{}),
+    ...(playerRepairs&&(defiler||sets.meleeModifierDefinitionIds?.length)?{includeImpactAllocation:true}:{}),
     ...(talDarim?{includeTalDarimThresholds:true}:{}),
     includeMelee:true,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true});
   const roster=state=>state.pieces.map(({id,sideKey,officialUnitRecordKey,selectedUpgradeNames,models})=>({
@@ -421,6 +429,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   })).sort((left,right)=>left.id.localeCompare(right.id));
   assert.deepEqual(roster(scoped.state),roster(opening),'WAVE4_SCOPED_TABLE_ROSTER_SOURCE_MISMATCH');
   const state=prepareOfficialCurrentProductFirstRoundV1({...opening,...scoped.state,
+    ...(playerRepairs?{officialPvpShuttleEndsActivation:true}:{}),
     ...(creepPlacement.length&&!includeNativeCreepDisplacement?{
       officialBattlefieldAssetComponentProfile:getOfficialReleaseBattlefieldAssetComponentProfileV2(inputs.context),
     }:{}),

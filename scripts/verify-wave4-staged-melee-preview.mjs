@@ -30,6 +30,15 @@ for(const [type,v]of Object.entries(fixtures)){const a=v.preview.core.action,e=v
     check(type+': resealed plan target rejected',()=>{const b=structuredClone(a);editAttack(b,x=>x.impactPlan.targets[0].targetUnitId='other');assert.equal(matches(b,e,p),false);});
     check(type+': resealed hit threshold rejected',()=>{const b=structuredClone(a);editAttack(b,x=>x.impactPlan.effectiveHitThreshold++);assert.equal(matches(b,e,p),false);});
   }else{
+    let hitStage=a;
+    while(hitStage.sourceAction)hitStage=hitStage.sourceAction;
+    const source=hitStage.attackAction;
+    const targetUnitIds=source.meleePlan.allocations.map(row=>row.targetUnitId);
+    const declaration={actionType:'declare_melee_attack_before_target_reaction',executorId:'starcraft-tmg-melee-target-reaction-v1',
+      pieceId:source.pieceId,sideKey:source.sideKey,phase:source.phase,weaponName:source.weaponName,
+      targetId:targetUnitIds[0],targetUnitIds,sourceAction:source,sourceActionHash:hash(source)};
+    check('fight: target reaction declaration accepted',()=>assert.equal(matches(declaration,e,p),true));
+    check('fight: unrelated reaction target rejected',()=>assert.equal(matches({...declaration,targetId:'other'},e,p),false));
     check(type+': different weapon rejected',()=>assert.equal(matches(a,{...e,weaponName:'other'},p),false));
     check(type+': different profile rejected',()=>assert.equal(matches(a,{...e,profileKey:'other'},p),false));
     check(type+': different close ranks rejected',()=>assert.equal(matches(a,e,{...p,closeRanksMode:'move'}),false));

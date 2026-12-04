@@ -69,7 +69,7 @@ export function createHumanRosterLobby({directory, prefix, setupFor, setupPayloa
         s.roomId=await findRoom(s.id);
         if(s.roomId) await save(s);
       }
-      if(!op && method==='GET') return reply(200,{ok:true,lineup:projection(s,side)});
+      if(!op && method==='GET') return reply(200,{ok:true,lineup:projection(s,side)},{'cache-control':'private, no-store'});
       if(op==='setup' && method==='GET' && setupPayload){
         const binding=frozenSetup(s);
         return binding?reply(200,{ok:true,...setupPayload(binding)},{'cache-control':'private, no-store'})

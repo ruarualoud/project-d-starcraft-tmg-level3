@@ -16,6 +16,10 @@ export function rosterValidationMessage(reason:string, cards:TacticalCard[], lan
   if(reason==='LINEUP_RELEASE_CHANGED'||reason==='PRODUCT_ROSTER_SELECTION_SOURCE_MISMATCH') return lang==='zh'
     ? '这份军表与准备房间的版本不一致，请从本房间重新打开军表编辑。'
     : 'This roster uses a different release. Reopen the builder from this lobby.';
+  const slot=reason.match(/^ARMY_SLOT_CAPACITY_EXCEEDED:(Core|Elite|Support|Hero|Air|Other)$/i)?.[1];
+  if(slot) return lang==='zh'
+    ? `${slot} 名额不足。编队占用的名额等于它的初始补给。请调整该类编队规模，或选择能增加该类名额的指挥卡。`
+    : `Not enough ${slot} slots. A unit occupies slots equal to its starting Supply. Change the unit size or select a command card that adds those slots.`;
   if(reason.startsWith('BATTLEFIELD_')||reason.startsWith('CHARACTERISTIC_')||reason.startsWith('PRODUCT_ROOM_')) return lang==='zh'
     ? '开局服务暂时无法准备战桌。请保留现有军表，稍后刷新双方状态重试。'
     : 'The match service could not prepare the battlefield. Keep your rosters and refresh the seats to retry.';

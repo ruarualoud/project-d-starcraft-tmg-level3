@@ -132,7 +132,12 @@ export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tok
       (form.roundEndPlacement && names[id]) || `${modelLabel} ${index + 1}`]));
     return {...names, ...summonNames, ...nativeCasualtyOptionLabelsV1(form, names)};
   }, [form, names]);
-  const [values, setValues] = useState<Record<string, any>>(() => nativeActionFormDefaultsV1(form));
+  const actionKind = (domain.constraints as {delegateDomain?:Record<string,unknown>}|undefined)?.delegateDomain ?? domain;
+  const flamerFight = actionKind.parameterKind === 'official_firebat_flamer_fight_v1'
+    || actionKind.actionType === 'firebat_flamer_fight';
+  const [values, setValues] = useState<Record<string, any>>(() => ({
+    ...nativeActionFormDefaultsV1(form), ...(flamerFight ? {allocations:[]} : {}),
+  }));
   const [optional, setOptional] = useState<string[]>([]);
   const required = [...new Set([...form.required, ...form.conditional.flatMap((row: any) =>
     values[row.when?.field] === row.when?.value ? row.required : [])])];
@@ -146,19 +151,23 @@ export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tok
     declineCloseRanksTargetRanks?: { modelId: string; targetUnitIds: string[] }[];
     targetPlans?: { targetUnitId: string; eligibleAttackerModelIds: string[]; requiredAttackerModelIds?: string[] }[];
   } | undefined;
-  const baseBudget = values.closeRanksMode === "decline" ? constraints?.declineCloseRanksAttackDice : undefined;
+  const flamerModel = flamerFight ? values.attackerModelId : undefined;
+  const contributingModels = constraints?.declineCloseRanksContributingModelIds ?? [];
+  const dicePerModel = constraints?.declineCloseRanksEffectiveRateOfAttack ?? 0;
+  const nativeBudget = values.closeRanksMode === "decline" ? constraints?.declineCloseRanksAttackDice : undefined;
+  const baseBudget = nativeBudget === undefined ? undefined
+    : Math.max(0, nativeBudget - (contributingModels.includes(flamerModel) ? dicePerModel : 0));
   const allocations: { targetUnitId: string; dice: number }[] = Array.isArray(values.allocations) ? values.allocations : [];
   const bloodshardTargets = new Set(constraints?.bloodshardTargetUnitIds);
   const targetChoices = (form.fields.allocations as Descriptor | undefined)?.items?.properties?.targetUnitId?.enum ?? [];
-  const bonusDice = (constraints?.declineCloseRanksContributingModelIds?.length ?? 0)
+  const bonusDice = contributingModels.filter(id => id !== flamerModel).length
     * (constraints?.bloodshardBonusPerContributingModel ?? 0);
   const markedAllocation = allocations.find(row => bloodshardTargets.has(row.targetUnitId));
   const flexibleBonus = targetChoices.length > 1 ? bonusDice : 0;
   const budget = baseBudget == null ? undefined : baseBudget + (markedAllocation ? flexibleBonus : 0);
   const budgetFor = (targetUnitId: string) => baseBudget == null ? undefined
     : baseBudget + ((markedAllocation || bloodshardTargets.has(targetUnitId)) ? flexibleBonus : 0);
-  const rankOptions = constraints?.declineCloseRanksTargetRanks;
-  const dicePerModel = constraints?.declineCloseRanksEffectiveRateOfAttack ?? 0;
+  const rankOptions = constraints?.declineCloseRanksTargetRanks?.filter(row => row.modelId !== flamerModel);
   const allocated = allocations.reduce((sum, row) => sum + row.dice, 0);
   const currentDice = (targetUnitId: string) => allocations.find(row => row.targetUnitId === targetUnitId)?.dice ?? 0;
   const canAddDice = (targetUnitId: string, added: number) => {
@@ -285,6 +294,11 @@ export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tok
         names={displayNames} pickPoint={onPickPoint} onChange={next => setValues(old => {
           const updated = { ...old, [key]: next };
           if (key === 'choice') delete updated.paymentCardInstanceIds;
+          if (flamerFight && key === 'attackerModelId' && old.attackerModelId !== next) {
+            updated.allocations = [];
+            delete updated.surgeTargetUnitId;
+            delete updated.criticalTargetUnitId;
+          }
           if (key === "closeRanksMode" && old.closeRanksMode !== next) {
             updated.allocations = [];
             delete updated.surgeTargetUnitId;

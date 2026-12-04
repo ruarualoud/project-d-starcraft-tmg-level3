@@ -14,9 +14,9 @@ type Lineup = {id:string;setupId:string;side:string;ready:boolean;submitted:bool
   releaseSelection?:EngineeringReleaseSelection};
 type Preset = {id:string;label:string};
 type Setup = {id:string;minerals:number;scale:string;mission:string;officialDatasetHash:string;presets:Preset[]};
-async function api(route:string,body?:unknown){
+async function api(route:string,body?:unknown,signal?:AbortSignal){
   const r=await fetch((process.env.EXPO_PUBLIC_STARCRAFT_TMG_API_ORIGIN || '')+prefix+route,{
-    credentials:'include',method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},
+    credentials:'include',signal,method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},
     body:body===undefined?undefined:JSON.stringify(body)});
   const data=await r.json();if(!r.ok||!data.ok)throw Error(data.reason||data.error||String(r.status));return data;
 }
@@ -56,6 +56,28 @@ export default function PrepareMatch(){
     }
     load().catch(e=>{if(active)setError(e.message);});return ()=>{active=false;};
   },[id,catalogueSource.officialDatasetHash]);
+  useEffect(()=>{
+    if(!id||!state?.submitted||state.ready||busy)return;
+    let active=true;
+    let pending: AbortController|undefined;
+    const refresh=async()=>{
+      if(pending||typeof document!=='undefined'&&document.visibilityState==='hidden')return;
+      const controller=new AbortController();pending=controller;
+      const timeout=setTimeout(()=>controller.abort(),10_000);
+      try {
+        const response=await api(base,undefined,controller.signal);
+        if(active)setState(current=>current?.id===id&&!current.ready?response.lineup:current);
+      } catch { /* Keep the last confirmed lineup during a transient disconnect. */ }
+      finally {clearTimeout(timeout);pending=undefined;}
+    };
+    void refresh();
+    const timer=setInterval(()=>void refresh(),4_000);
+    if(typeof document!=='undefined')document.addEventListener('visibilitychange',refresh);
+    return ()=>{
+      active=false;clearInterval(timer);pending?.abort();
+      if(typeof document!=='undefined')document.removeEventListener('visibilitychange',refresh);
+    };
+  },[base,id,state?.submitted,state?.ready,busy]);
   async function perform(fn:()=>Promise<void>){setBusy(true);setError('');try{await fn();}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}}
   const own=armyLists.filter(a=>a.mineralsLimit===setup?.minerals && (a.officialDatasetHash??catalogueSource.officialDatasetHash)===setup?.officialDatasetHash);
   const selectedArmy=own.find(a=>a.id===choice);

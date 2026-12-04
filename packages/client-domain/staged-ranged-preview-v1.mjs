@@ -6,7 +6,34 @@ import {matchesStarcraftTmgStagedMeleePreviewActionV1} from './staged-melee-prev
 // This does not instantiate attacks or infer any Rules outcome in the client.
 export function matchesStarcraftTmgParameterizedPreviewActionV1(action,entry,parameters){
   if(action&&entry&&action.actionType===entry.actionType)return true;
+  if(['declare_ranged_attack_before_target_reaction','declare_melee_attack_before_target_reaction'].includes(action?.actionType)
+    &&action.executorId==='starcraft-tmg-characteristic-status-component-v2'){
+    const source=action.sourceAction;
+    if(action.sourceRuntimeKind!=='target_reaction'||!source||action.sourceActionHash!==hash(source)
+      ||['actionType','pieceId','sideKey','phase'].some(key=>source[key]!==action[key]))return false;
+    action=source;
+  }
   if(matchesStarcraftTmgStagedMeleePreviewActionV1(action,entry,parameters))return true;
+  if(action?.actionType==='declare_ranged_attack_before_target_reaction') {
+    const source=action.sourceAction;
+    const plan=source?.rangedPlan;
+    const selected=entry?.constraints?.targetPlans?.find(row=>row.targetUnitId===parameters?.targetUnitId);
+    const choices=plan?.canonicalParameters;
+    const {rangedPlanHash,...planBody}=plan??{};
+    return entry?.actionType==='ranged_attack'
+      &&entry.parameterKind==='official_selected_roster_ranged_target_v1'
+      &&action.executorId==='starcraft-tmg-attack-target-reaction-v1'
+      &&source?.actionType==='ranged_attack'&&action.sourceActionHash===hash(source)
+      &&[action,source].every(row=>row.pieceId===entry.pieceId&&row.sideKey===entry.sideKey
+        &&row.phase===entry.phase&&row.weaponName===entry.weaponName&&row.targetId===parameters?.targetUnitId)
+      &&!!selected&&plan?.profileKey===entry.profileKey&&plan.domainId===(entry.sourceDomain?.domainId??entry.domainId)
+      &&plan.targetUnitId===selected.targetUnitId&&rangedPlanHash===hash(planBody)&&!!choices
+      &&hash(choices.attackerModelIds??[])===hash([...(parameters?.attackerModelIds??[])].sort())
+      &&hash(choices.pointDefenseSourcePieceIds??[])===hash([...(parameters?.pointDefenseSourcePieceIds??[])].sort())
+      &&hash(choices.pointDefenseRemovedDieIds??[])===hash([...(parameters?.pointDefenseRemovedDieIds??[])].sort())
+      &&(choices.attackerModelIds?.length||choices.pointDefenseSourcePieceIds?.length||choices.pointDefenseRemovedDieIds?.length
+        ? true : plan.attackPlanHash===selected.attackPlanHash);
+  }
   if(entry?.actionType!=='ranged_attack'||entry.parameterKind!=='official_selected_roster_ranged_target_v1'
     ||action?.actionType!=='roll_ranged_attack_hit_pool')return false;
   let stage=action;

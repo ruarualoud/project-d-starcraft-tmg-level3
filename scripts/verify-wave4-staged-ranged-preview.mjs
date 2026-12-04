@@ -23,6 +23,24 @@ check('different weapon domain rejected',()=>assert.equal(matches(action,{...ent
 check('resealed forged parent target rejected',()=>{const a=structuredClone(action);staged(a,s=>{s.attackAction.targetId='other';s.attackActionHash=hash(s.attackAction);});assert.equal(matches(a,entry,parameters),false);});
 check('resealed changed attack plan rejected',()=>{const a=structuredClone(action);staged(a,s=>{s.attackAction.rangedPlan.attackPlanHash=hash('other');s.attackActionHash=hash(s.attackAction);});assert.equal(matches(a,entry,parameters),false);});
 check('zero-Precision staged plan rejected',()=>{const a=structuredClone(action);staged(a,s=>{s.precisionValue=0;});assert.equal(matches(a,entry,parameters),false);});
+let hitStage = action;
+while (hitStage.sourceAction) hitStage = hitStage.sourceAction;
+const source = hitStage.attackAction;
+const declaration = {
+  actionType: 'declare_ranged_attack_before_target_reaction',
+  executorId: 'starcraft-tmg-attack-target-reaction-v1',
+  pieceId: source.pieceId, sideKey: source.sideKey, phase: source.phase,
+  weaponName: source.weaponName, targetId: source.targetId,
+  sourceAction: source, sourceActionHash: hash(source),
+};
+check('Wave4 target reaction declaration matches the selected attack',()=>assert.equal(matches(declaration,entry,parameters),true));
+const wrappedDeclaration={actionType:declaration.actionType,pieceId:declaration.pieceId,sideKey:declaration.sideKey,
+  phase:declaration.phase,executorId:'starcraft-tmg-characteristic-status-component-v2',sourceRuntimeKind:'target_reaction',
+  sourceAction:declaration,sourceActionHash:hash(declaration)};
+check('Wave4 characteristic wrapper matches the selected attack',()=>assert.equal(matches(wrappedDeclaration,entry,parameters),true));
+check('changed characteristic wrapper seal rejected',()=>assert.equal(matches({...wrappedDeclaration,sourceActionHash:'wrong'},entry,parameters),false));
+check('target reaction declaration rejects a changed weapon',()=>assert.equal(matches({...declaration,weaponName:'Other'},entry,parameters),false));
+check('target reaction declaration rejects changed batch selection',()=>assert.equal(matches(declaration,entry,{...parameters,attackerModelIds:['different-model']}),false));
 await atomicWrite(path.join(root,'docs/development/wave4/evidence/tal-darim-staged-preview.public.json'),JSON.stringify({
   schema:'starcraft_tmg_wave4_staged_ranged_preview_v1',status:'passed_component',cases,sourceRoomId:row.roomId,
   nativeRulesChanged:false,newSignedActions:0,modelCalls:0,trainingTruth:false},null,2)+'\n');

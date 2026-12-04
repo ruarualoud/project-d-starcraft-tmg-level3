@@ -138,8 +138,25 @@ const read=async file=>JSON.parse(await fs.readFile(file,'utf8'));
 const entryId=lineupId=>'product-wave4-pvp-'+lineupId;
 const roomDirectory=id=>path.join(directory,'rooms',id);
 const rooms=new Map();
+const recentIdleRoomLimit=2;
+function evictIdleRooms(){
+  const idle=[...rooms].filter(([,entry])=>entry.active===0&&entry.native)
+    .sort(([,a],[,b])=>a.lastUsed-b.lastUsed);
+  for(const [id,entry] of idle.slice(0,Math.max(0,idle.length-recentIdleRoomLimit))){
+    rooms.delete(id);
+    entry.native.close();
+  }
+}
+async function withRoom(roomId,use,newRecord){
+  const pending=reopen(roomId,newRecord);
+  const entry=rooms.get(roomId);
+  entry.active++;
+  try{return await use(await pending);}
+  finally{entry.active--;entry.lastUsed=Date.now();evictIdleRooms();}
+}
 async function reopen(roomId,newRecord){
-  if(rooms.has(roomId))return rooms.get(roomId);
+  if(rooms.has(roomId))return rooms.get(roomId).job;
+  const entry={active:0,lastUsed:Date.now(),native:null,job:null};
   const job=(async()=>{
     const target=roomDirectory(roomId),file=path.join(target,'lineup-source.json');
     const first=newRecord||await read(file);
@@ -154,17 +171,21 @@ async function reopen(roomId,newRecord){
       ...(standard?{armySpendPolicy:OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY}:{})});
     const candidates=Object.entries(recipes).map(([sideKey,recipe])=>({...recipe,sideKey,scaleId:setup.scale,mineralBudget:setup.minerals,
       units:recipe.units.map(({upgradeNames,...unit})=>({...unit,upgrades:upgradeNames.map(upgradeName=>({upgradeName}))}))}));
-    const scene=createWave4PvpScopedTableV1({inputs,opening,candidates,abilityScope:first.abilityScope});
+    const scene=createWave4PvpScopedTableV1({inputs,opening,candidates,abilityScope:first.abilityScope,
+      playerRepairs:first.playerRepairs===true});
     const bound=await bindWave4TurretRoom({inputs,directory:target,...scene,humanConfirmed:true,
       humanParameterConstraints:hasWave4RosterAbilityScope(first.abilityScope)||scene.runtimeOptions.includeReleaseBeaconLifecycle===true});
     const native=bound.open();
     try{
       const seats=await native.create(roomId,bound.authority);
       if(newRecord)await atomicWrite(file,JSON.stringify(newRecord,null,2)+'\n');
-      return {native,seats,http:createStarcraftTmgLevel3HttpAdapter({roomRuntime:native.room,assetRoot:root})};
+      const result={native,seats,http:createStarcraftTmgLevel3HttpAdapter({roomRuntime:native.room,assetRoot:root})};
+      entry.native=native;
+      return result;
     }catch(error){native.close();throw error;}
   })().catch(error=>{rooms.delete(roomId);throw error;});
-  rooms.set(roomId,job);
+  entry.job=job;
+  rooms.set(roomId,entry);
   return job;
 }
 const lobby=createHumanRosterLobby({directory:path.join(directory,'lineups'),prefix:PRODUCT_PREFIX,setupFor,
@@ -181,7 +202,8 @@ const lobby=createHumanRosterLobby({directory:path.join(directory,'lineups'),pre
   async start(lineup){
     const roomId=entryId(lineup.id);
     const abilityScope=lineup.releaseSelection?.abilityScope??undefined;
-    await reopen(roomId,{setupId:lineup.setupId,sourceHash:lineup.sourceHash,recipes:{player1:lineup.player1.recipe,player2:lineup.player2.recipe},
+    await withRoom(roomId,()=>undefined,{setupId:lineup.setupId,sourceHash:lineup.sourceHash,recipes:{player1:lineup.player1.recipe,player2:lineup.player2.recipe},
+      ...(abilityScope===WAVE4_ALARAK_SCOPE?{playerRepairs:true}:{}),
       ...(abilityScope?{abilityScope}:{})});
     return {roomId};
   },
@@ -191,10 +213,11 @@ const lobby=createHumanRosterLobby({directory:path.join(directory,'lineups'),pre
     catch(error){if(error.code!=='ENOENT')throw error;return null;}
   },
   async enter(roomId,side){
-    const {native,seats}=await reopen(roomId);
-    const recovered=await native.room.issueSeatRecovery({roomId,seatToken:seats[side].seatToken});
-    assert.equal(recovered.ok,true);
-    return server.origin+'/room/'+roomId+'#recovery='+encodeURIComponent(recovered.recovery.recoveryToken);
+    return withRoom(roomId,async({native,seats})=>{
+      const recovered=await native.room.issueSeatRecovery({roomId,seatToken:seats[side].seatToken});
+      assert.equal(recovered.ok,true);
+      return server.origin+'/room/'+roomId+'#recovery='+encodeURIComponent(recovered.recovery.recoveryToken);
+    });
   },
 });
 await fs.mkdir(directory,{recursive:true,mode:0o700});
@@ -247,7 +270,7 @@ const server=await createRosterWorkspaceServerV1({root,webRoot,dataDirectory:dir
       const isAuthorityRoute = pathname.startsWith('/starcraft-tmg-level3/api/v1/');
       if (tabId || readsRevision || readsProvider || isAuthorityRoute) {
         try {
-          const {native, http} = await reopen(roomId);
+          return await withRoom(roomId,async({native,http})=>{
           if (tabId) return webSeatSession({request, roomRuntime: native.room,
             privatePayloadCodec: browserSeatCodec, roomId, tabId, origin: server.origin});
           if (readsProvider) {
@@ -259,12 +282,11 @@ const server=await createRosterWorkspaceServerV1({root,webRoot,dataDirectory:dir
             return json({ok:true,provider:{ownerSeat:viewer.seatKey,configured:false,enabled:false,usedFor:[],liveEnabled:false}});
           }
           if (readsRevision) {
-            const read = await native.room.readRoom({roomId});
-            if (!read.ok) return json({ok:false,reason:read.reason},409);
-            const {stateRevision, stateHash} = read.projection.room;
-            return json({ok:true,roomId,stateRevision,stateHash});
+            const revision = await native.room.readPublicRoomRevision(roomId);
+            return json(revision, revision.ok ? 200 : 409);
           }
           return http.handle(request);
+          });
         } catch (error) {
           if (error.code === 'ENOENT') return json({ok:false,reason:'ROOM_UNKNOWN'},404);
           throw error;
@@ -279,8 +301,9 @@ const service={origin:server.origin,liveEnabled:false,setups:setups.map(row=>({i
 await atomicWrite(path.join(directory,'service.json'),JSON.stringify(service,null,2)+'\n');
 console.log(JSON.stringify({...service,status:'ready'}));
 async function stop(){
-  for(const result of await Promise.allSettled(rooms.values()))if(result.status==='fulfilled')result.value.native.close();
   await server.close();
+  for(const result of await Promise.allSettled([...rooms.values()].map(entry=>entry.job)))
+    if(result.status==='fulfilled')result.value.native.close();
 }
 process.on('SIGTERM',()=>void stop());
 process.on('SIGINT',()=>void stop());

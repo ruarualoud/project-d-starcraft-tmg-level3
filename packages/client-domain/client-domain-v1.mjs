@@ -3643,6 +3643,8 @@ export function createStarcraftTmgClientDomain(options = {}) {
       if (!control?.ok) {
         return control;
       }
+      const applyContext = { projection: internal.roomProjection, pendingPreview: internal.pendingPreview,
+        controlLease: controlLeaseReference, idempotencyKey: attempt.idempotencyKey };
       publish({ phase: "applying", rejection: null });
       const applied = await request("apply_action", {
         previewId: attempt.previewId,
@@ -3663,14 +3665,10 @@ export function createStarcraftTmgClientDomain(options = {}) {
         } else publish({ phase: "ready" });
         return rejection(applied?.reason || "APPLY_REJECTED");
       }
-      if (!validApplyResponseBeforeRefresh(applied, {
-        projection: internal.roomProjection,
-        pendingPreview: internal.pendingPreview,
-        controlLease: controlLeaseReference,
-        idempotencyKey: attempt.idempotencyKey,
-      })) {
-        await refreshProjection("invalid_apply_response_recovery");
-        return rejection("RECEIPT_RESPONSE_INVALID", { authoritativeOutcomeUncertain: true }, "recovering");
+      if (!validApplyResponseBeforeRefresh(applied, applyContext)) {
+        const recovery = await refreshProjection("invalid_apply_response_recovery");
+        if (!recovery.ok) return recovery;
+        return rejection("RECEIPT_RESPONSE_INVALID", { authoritativeOutcomeUncertain: true }, "ready");
       }
       const refreshed = await refreshProjection("accepted_receipt");
       if (!refreshed.ok) return refreshed;
@@ -3685,7 +3683,7 @@ export function createStarcraftTmgClientDomain(options = {}) {
         return rejection("RECEIPT_RESPONSE_INVALID", {
           authoritativeOutcomeUncertain: true,
           postApplyProjectionMismatch: true,
-        }, "recovering");
+        }, "ready");
       }
       const reference = receiptReference(applied.receipt);
       const view = publish({ lastReceipt: reference, pendingPreview: null, rejection: null });

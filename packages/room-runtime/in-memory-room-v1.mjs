@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { COMBAT_TIMELINE_JOURNAL_WINDOW, combatTimelineContextV1, projectCombatTimelineV1 } from "./combat-timeline-v1.mjs";
 import { evaluateNativeSpecialTerrainLosEntriesV1 } from "../rule-atoms/official-special-terrain-rules-kernel-v1.mjs";
+import { resolveOfficialEffectiveCombatProfileV1 } from "../product-composition/official-characteristic-status-family-adapter-v1.mjs";
 import {
   createStarcraftTmgAuthoritativeEngine,
   hashStarcraftTmgContract,
@@ -1218,6 +1219,14 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
     return exchangeInvite(input);
   }
 
+  async function readPublicRoomRevision(roomId) {
+    const aggregate = await load(roomId);
+    return aggregate ? {
+      ok: true, roomId: aggregate.roomId, stateRevision: aggregate.stateRevision,
+      stateHash: aggregate.envelope.stateHash,
+    } : rejection("ROOM_NOT_FOUND", { roomId });
+  }
+
   async function readRoom(input = {}) {
     const aggregate = await load(input.roomId);
     if (!aggregate) return rejection("ROOM_NOT_FOUND", { roomId: input.roomId || "" });
@@ -1386,6 +1395,13 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
       roomProjection: projection,
       legalSpace: currentLegalSpace,
     });
+    const ruleState = aggregate.envelope.state;
+    const hitPointRecords = new Set((ruleState.officialCharacteristicStatusFamilySourceBundle?.routes ?? [])
+      .filter(route => route.effectKind === 'hit_points_modifier').map(route => route.recordKey));
+    const effectiveHitPointsByPieceId = Object.fromEntries((ruleState.pieces ?? [])
+      .filter(piece => hitPointRecords.has(piece.officialUnitRecordKey)
+        && ruleState.officialCombatProfileBundle?.profilesByRecordKey?.[piece.officialUnitRecordKey])
+      .map(piece => [piece.id, resolveOfficialEffectiveCombatProfileV1(ruleState, piece).hitPoints]));
     const snapshot = projectStarcraftTmgBattleWorkbenchV1({
       roomProjection: projection,
       legalSpace: currentLegalSpace,
@@ -1396,6 +1412,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
         modelBaseGeometryBundle: aggregate.envelope.state.officialModelBaseGeometryDataBundle,
         combatProfileBundle: aggregate.envelope.state.officialCombatProfileBundle
           || aggregate.envelope.state.officialGameplayDataBundle?.combatProfileBundle,
+        effectiveHitPointsByPieceId,
         attackProfileCatalogue: aggregate.envelope.state.officialAttackProfileCatalogueV2
           || aggregate.envelope.state.officialAttackProfileCatalogue,
         actionRouteCatalogue: aggregate.envelope.state.officialActionRouteCatalogue,
@@ -1881,6 +1898,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
     recoverSeat,
     joinRoom,
     readRoom,
+    readPublicRoomRevision,
     legalSpace,
     readBattleWorkbench,
     readModelLineOfSight,

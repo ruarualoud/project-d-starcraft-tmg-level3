@@ -236,6 +236,8 @@ function unitRows(state, source = {}) {
         ? { speed: text(movementProfile.sourceValue) } : {}),
     } : {};
     const stats = { ...officialStats, ...(object(piece.stats) ? clone(piece.stats) : {}) };
+    const effectiveHp = number(source.effectiveHitPointsByPieceId?.[id]);
+    if (effectiveHp !== null) stats.hp = effectiveHp;
     const hpPerModel = number(stats.hp ?? piece.hp ?? piece.hitPoints);
     const shieldPerModel = number(stats.shield ?? piece.shield) ?? 0;
     const currentModels = Math.max(0, Math.trunc(number(piece.currentModels) ?? models.length));

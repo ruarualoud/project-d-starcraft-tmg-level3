@@ -2,7 +2,8 @@ import { allowsOfficialSpawnRoundSpecialAbilityV1 } from '../rule-atoms/official
 import { listOfficialOnFieldModelFootprintsV1, assertOfficialTokenPlacementSpaceV1 }
   from './official-battlefield-token-placement-space-v1.mjs';
 import { isOfficialUnitVisibleForActiveAbilityV1 } from './official-characteristic-status-family-adapter-v1.mjs';
-import { assertOfficialSelectedRosterSpecialAbilityWindowV1, openOfficialSelectedRosterSpecialAbilityWindowV1 }
+import { assertOfficialSelectedRosterSpecialAbilityWindowV1, finishOfficialSelectedRosterActivationV1,
+  openOfficialSelectedRosterSpecialAbilityWindowV1 }
   from './official-selected-roster-ability-runtime-v1.mjs';
 import { quoteOfficialUnitAbilityModifiersV1, consumeOfficialUnitAbilityModifiersV1 } from './official-unit-ability-payment-modifiers-v1.mjs';
 import { canOfficialUnitBeAbilityTargetV1 } from '../rule-atoms/official-decoy-rules-v1.mjs';
@@ -1492,7 +1493,10 @@ function apply(bundle, stateInput, request = {}) {
   const events = [];
   pay(state, route, action, events);
   applyEffect(state, route, action, actor, events);
-  if (ownsReviewedMovementActivation(state, route) && !isReserveAbilitySource(actor, route)) {
+  if (state.officialPvpShuttleEndsActivation===true&&route.definitionId===OFFICIAL_REAVER_SHUTTLE_DEFINITION_ID) {
+    actor.activatedPhases={...actor.activatedPhases,movement:true};
+    events.push(finishOfficialSelectedRosterActivationV1(state,actor,'movement'));
+  } else if (ownsReviewedMovementActivation(state, route) && !isReserveAbilitySource(actor, route)) {
     openOfficialSelectedRosterSpecialAbilityWindowV1(state, actor.sideKey, actor.id, 'movement');
   }
   state.battlefieldAssetUseHistory = state.battlefieldAssetUseHistory || [];

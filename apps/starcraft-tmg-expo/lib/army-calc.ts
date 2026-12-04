@@ -48,11 +48,11 @@ export function computeArmyState(army: ArmyList, cards: TacticalCard[]): ArmySta
   if (army.factionCardId) addSlots(army.factionCardId);
   army.tacticalCardIds.forEach(addSlots);
 
-  // Slots used by roster (each unit takes 1 slot)
+  // Native roster admission derives occupied slots from starting Supply.
   const slotsUsed = emptySlots();
   army.roster.forEach(u => {
     if (slotsUsed[u.unitType] !== undefined) {
-      slotsUsed[u.unitType] += 1;
+      slotsUsed[u.unitType] += Number.isSafeInteger(u.supply) && u.supply >= 0 ? u.supply : 1;
     }
   });
 
