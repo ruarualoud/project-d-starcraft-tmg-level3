@@ -215,7 +215,31 @@ export function wave4PhasePassHandoffBinding(scope){
   return hasWave4PhasePassScope(scope)?{officialPhasePassHandoff:OFFICIAL_EXPLICIT_PHASE_PASS_HANDOFF_V1}:{};
 }
 
-export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilityScope,playerRepairs=false}){
+export function selectWave4PvpImpactDefinitions({inputs,opening,candidates,cocoon}){
+  const unitRecords=new Set(opening.pieces.map(piece=>piece.officialUnitRecordKey));
+  if(cocoon)unitRecords.add('army_units:ravager');
+  const cardRecords=new Set(candidates.flatMap(candidate=>[candidate.factionRecordKey,...candidate.tacticalCardRecordKeys]));
+  const {armyBuilder,abilityIdentities}=inputs.context.resources;
+  const admittedRecords=new Set(armyBuilder.catalogueSelection.selectedRecordKeys);
+  const heldDefinitions=new Set(inputs.sourceAdmission.heldDefinitionIds);
+  const routes={meleeModifierDefinitionIds:[],characteristicDefinitionIds:[],battlefieldModifierDefinitionIds:[]};
+  for(const {definitionId,recordKey,sourceIndex} of abilityIdentities.definitions){
+    if(!admittedRecords.has(recordKey)||heldDefinitions.has(definitionId))continue;
+    const {payload}=inputs.dataset.recordsByKey[recordKey];
+    if(unitRecords.has(recordKey)){
+      const name=payload.upgrades[sourceIndex].name;
+      if(name==='Devastating Charge'||name==='My Life for Aiur')routes.meleeModifierDefinitionIds.push(definitionId);
+      else if(['Adrenal Overload','Broodmother','Biological Structure'].includes(name))routes.characteristicDefinitionIds.push(definitionId);
+    }else if(cardRecords.has(recordKey)){
+      const name=payload.boosts[sourceIndex].name;
+      if(name==='Extended Claws')routes.characteristicDefinitionIds.push(definitionId);
+      if(name==='Malevolent Matriarch')routes.battlefieldModifierDefinitionIds.push(definitionId);
+    }
+  }
+  return routes;
+}
+
+export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilityScope,playerRepairs=false,rosterImpactRoutes=false}){
   const skirmish=opening.engagementScale==='Skirmish';
   assert.ok(skirmish||opening.engagementScale==='Standard');
   const directed=hasWave4DirectedAbilityScope(abilityScope);
@@ -382,7 +406,14 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
       else characteristicDefinitionIds.push(id);
     }
   }
-  if(playerRepairs){
+  if(rosterImpactRoutes){
+    const impact=selectWave4PvpImpactDefinitions({inputs,opening,candidates,cocoon});
+    for(const id of impact.characteristicDefinitionIds)
+      if(!characteristicDefinitionIds.includes(id))characteristicDefinitionIds.push(id);
+    for(const key of ['meleeModifierDefinitionIds','battlefieldModifierDefinitionIds']){
+      if(impact[key].length)sets[key]=[...new Set([...(sets[key]??[]),...impact[key]])];
+    }
+  }else if(playerRepairs){
     const repairedImpactUnits=['artanis','ravager','vile__roach_','defiler'].filter(ownsUnit);
     const repairedImpactIds=repairedImpactUnits.map(id=>`unit:${id}/devastating-charge-assault-phase@1`);
     if(repairedImpactIds.length)sets.meleeModifierDefinitionIds=[...new Set([
@@ -421,6 +452,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
     }:{}),
     ...(stukov?{includeRepeatedActivationIdentity:true,includeImpactAllocation:Boolean(sets.meleeModifierDefinitionIds||terranCharge)}:{}),
     ...(playerRepairs&&(defiler||sets.meleeModifierDefinitionIds?.length)?{includeImpactAllocation:true}:{}),
+    ...(rosterImpactRoutes&&(terranCharge||sets.meleeModifierDefinitionIds?.length)?{includeImpactAllocation:true}:{}),
     ...(talDarim?{includeTalDarimThresholds:true}:{}),
     includeMelee:true,includeAbilitySourcePhases:true,includeCharacteristicConsumers:true,canonicalResourceTypes:true});
   const roster=state=>state.pieces.map(({id,sideKey,officialUnitRecordKey,selectedUpgradeNames,models})=>({
@@ -430,6 +462,7 @@ export function createWave4PvpScopedTableV1({inputs,opening,candidates,abilitySc
   assert.deepEqual(roster(scoped.state),roster(opening),'WAVE4_SCOPED_TABLE_ROSTER_SOURCE_MISMATCH');
   const state=prepareOfficialCurrentProductFirstRoundV1({...opening,...scoped.state,
     ...(playerRepairs?{officialPvpShuttleEndsActivation:true}:{}),
+    ...(rosterImpactRoutes?{officialChargeImpactEffectOwnersV1:true}:{}),
     ...(creepPlacement.length&&!includeNativeCreepDisplacement?{
       officialBattlefieldAssetComponentProfile:getOfficialReleaseBattlefieldAssetComponentProfileV2(inputs.context),
     }:{}),

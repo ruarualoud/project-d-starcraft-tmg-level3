@@ -172,7 +172,7 @@ async function reopen(roomId,newRecord){
     const candidates=Object.entries(recipes).map(([sideKey,recipe])=>({...recipe,sideKey,scaleId:setup.scale,mineralBudget:setup.minerals,
       units:recipe.units.map(({upgradeNames,...unit})=>({...unit,upgrades:upgradeNames.map(upgradeName=>({upgradeName}))}))}));
     const scene=createWave4PvpScopedTableV1({inputs,opening,candidates,abilityScope:first.abilityScope,
-      playerRepairs:first.playerRepairs===true});
+      playerRepairs:first.playerRepairs===true,rosterImpactRoutes:first.rosterImpactRoutes===true});
     const bound=await bindWave4TurretRoom({inputs,directory:target,...scene,humanConfirmed:true,
       humanParameterConstraints:hasWave4RosterAbilityScope(first.abilityScope)||scene.runtimeOptions.includeReleaseBeaconLifecycle===true});
     const native=bound.open();
@@ -203,7 +203,7 @@ const lobby=createHumanRosterLobby({directory:path.join(directory,'lineups'),pre
     const roomId=entryId(lineup.id);
     const abilityScope=lineup.releaseSelection?.abilityScope??undefined;
     await withRoom(roomId,()=>undefined,{setupId:lineup.setupId,sourceHash:lineup.sourceHash,recipes:{player1:lineup.player1.recipe,player2:lineup.player2.recipe},
-      ...(abilityScope===WAVE4_ALARAK_SCOPE?{playerRepairs:true}:{}),
+      ...(abilityScope===WAVE4_ALARAK_SCOPE?{playerRepairs:true,rosterImpactRoutes:true}:{}),
       ...(abilityScope?{abilityScope}:{})});
     return {roomId};
   },
