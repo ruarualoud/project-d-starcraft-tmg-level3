@@ -1,0 +1,100 @@
+{
+  "sourceHead": "225418eaea1cc853f2d53de6b4be5508f82d4d5b",
+  "priorSourceHead": "7930e3a00ad56bda4ad64713a84c3457ad238ed4",
+  "preEditCommit": "c4a5976ac02baf7e4b13f96a7bc190be8e829a0f",
+  "priorWorkingSHA256": "9c9d0dc925f7e0ab24550533c375d4a21430bd4558d084698a423fda9d8c16ab",
+  "trackedRemovals": [],
+  "sources": [
+    {
+      "gitPath": "scripts/verify-wave4-pvp-engineering-web-v1.mjs",
+      "bytes": 105668,
+      "sha256": "447660f7de3363024458e52a7f2d8430b2f6c945d0ca1702748dc2973268e153",
+      "objectSHA256": "447660f7de3363024458e52a7f2d8430b2f6c945d0ca1702748dc2973268e153",
+      "encryptedSource": false
+    },
+    {
+      "gitPath": "preservation/wave4-web/probes/baseline-catalogue.mjs.gpg",
+      "bytes": 18178,
+      "sha256": "f71ef6e52e11989442a21e36b0ff0170fdf7eab75abe5d131795e1f95bc28109",
+      "objectSHA256": "e371f42258d1cee60770c7f409c8c4acd9908229189f1960a40bd0685de07565",
+      "encryptedSource": true
+    },
+    {
+      "gitPath": "preservation/wave4-web/probes/slayer-spatial-diagnostic.mjs",
+      "bytes": 198005,
+      "sha256": "4eb17d78adc46a445ada6ceeb44290801ab9193a3b53c6c48369c43a44b08c84",
+      "objectSHA256": "4eb17d78adc46a445ada6ceeb44290801ab9193a3b53c6c48369c43a44b08c84",
+      "encryptedSource": false
+    },
+    {
+      "gitPath": "preservation/wave4-web/probes/slayer-elevation-probe.mjs",
+      "bytes": 3728,
+      "sha256": "838c4f1235f4684281e66169c17fd5b7e23a833643e5a98f003df1f4d56083f3",
+      "objectSHA256": "838c4f1235f4684281e66169c17fd5b7e23a833643e5a98f003df1f4d56083f3",
+      "encryptedSource": false
+    },
+    {
+      "gitPath": "preservation/wave4-web/probes/slayer-elevation-v7-probe.mjs",
+      "bytes": 4052,
+      "sha256": "14281b24c8f07624fb4d95b3170589a5b3c7a5be85ffe827c7399fda1ad78948",
+      "objectSHA256": "14281b24c8f07624fb4d95b3170589a5b3c7a5be85ffe827c7399fda1ad78948",
+      "encryptedSource": false
+    },
+    {
+      "gitPath": "preservation/wave4-web/probes/slayer-standard6-route-probe.mjs",
+      "bytes": 3492,
+      "sha256": "e9fd86e97a581b5985ad18938eaf7c44f50bcceac12f5cc061e04e549601685d",
+      "objectSHA256": "e9fd86e97a581b5985ad18938eaf7c44f50bcceac12f5cc061e04e549601685d",
+      "encryptedSource": false
+    },
+    {
+      "gitPath": "preservation/wave4-web/recovery/observe-fixed-entry.mjs",
+      "bytes": 641,
+      "sha256": "8e873a7e331954c6f236f4b9f02819fd13ae1e6064b3a3889dd6c9b684b84643",
+      "objectSHA256": "8e873a7e331954c6f236f4b9f02819fd13ae1e6064b3a3889dd6c9b684b84643",
+      "encryptedSource": false
+    },
+    {
+      "gitPath": "preservation/wave4-web/recovery/prepare-shared.py",
+      "bytes": 1058,
+      "sha256": "87c5b06a5c1a1d2734f82f5efe097f0cc362e0bfe3de280e4c03bddec56b3995",
+      "objectSHA256": "87c5b06a5c1a1d2734f82f5efe097f0cc362e0bfe3de280e4c03bddec56b3995",
+      "encryptedSource": false
+    },
+    {
+      "gitPath": "preservation/wave4-web/recovery/seal-room.py",
+      "bytes": 4354,
+      "sha256": "f2c16bd3cfc0397c5bcc7b94d4192fbbb3908bbc3d7e01650f7fe0124ef25db5",
+      "objectSHA256": "f2c16bd3cfc0397c5bcc7b94d4192fbbb3908bbc3d7e01650f7fe0124ef25db5",
+      "encryptedSource": false
+    },
+    {
+      "gitPath": "preservation/wave4-web/recovery/search-isolation.mjs.gpg",
+      "bytes": 1202,
+      "sha256": "279f4db83f09a67d688fbb5f8996a740fd5e446d2855a702e749fe85c8f5422e",
+      "objectSHA256": "b2046b56e8777d51e8e909a1129a59af011867d505ce75330dc6f754ef61d4b1",
+      "encryptedSource": true
+    },
+    {
+      "gitPath": "preservation/wave4-web/recovery/start-at-allocation.py",
+      "bytes": 555,
+      "sha256": "b9d9d2cbbaa30adbbd873b02888079285f7792281f5aa41c4534522bb62c5488",
+      "objectSHA256": "b9d9d2cbbaa30adbbd873b02888079285f7792281f5aa41c4534522bb62c5488",
+      "encryptedSource": false
+    },
+    {
+      "gitPath": "preservation/wave4-web/recovery/start-consumer.py.gpg",
+      "bytes": 1092,
+      "sha256": "53ca91b0d3dac7002f2bc2dd86ea61cdcaa08869f8825c34b6566480a02d1534",
+      "objectSHA256": "e3dd16f0204ddecb9508f9453e0a349385bb62931d3730bdf10b8fd7bf5c9e65",
+      "encryptedSource": true
+    },
+    {
+      "gitPath": "preservation/wave4-web/recovery/verify-consumers.py",
+      "bytes": 1116,
+      "sha256": "3d8ccd11e59641a27a8f3829bf5957c31f07fc0dd8bb45853a4575b4e9b6e138",
+      "objectSHA256": "3d8ccd11e59641a27a8f3829bf5957c31f07fc0dd8bb45853a4575b4e9b6e138",
+      "encryptedSource": false
+    }
+  ]
+}
