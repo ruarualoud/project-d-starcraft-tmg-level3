@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import {buildStarcraftTmgLivePromptArtifactV1 as build, projectStarcraftTmgSubmittedPlanningV1 as project,validateOpeningPassComparisonV1 as checkOpening} from '../../code/packages/online-agent-session/live-flash-decision-port-v1.mjs';
+import {assessReserveComparison as checkReserve} from '../../code/packages/online-agent-session/reserve-window-comparison-v1.mjs';
+import {decodeStarcraftTmgLiveDecisionRecordV1 as decode} from '../../code/packages/online-agent-session/sqlite-live-decision-store-v1.mjs';
+import {decodeStarcraftTmgGeometryColumnReuseV2 as decodeGeometry} from '../../code/packages/online-agent-session/exact-geometry-column-reuse-v2.mjs';
+const read=p=>JSON.parse(fs.readFileSync(p));
+const B=read('treatment.prompt.json'), info=read('paired-inputs.public.json'), A=read('../phase-a/player1/'+info.sourceHash+'.prompt.json');
+const repl=read('worker-reply.private.json');const call=repl.output.providerTurn.toolCalls[0];assert.equal(call.name,'submit_planning');assert.equal(call.argumentIssue??null,null);assert.equal(repl.output.providerTurn.finishReason,'tool_calls');
+const d=new DatabaseSync('../phase-a/player1/live-decisions.sqlite',{readOnly:true});const m=decode(d.prepare('select record_json from sc_live_decision_records').get().record_json);d.close();
+const c=m.decisions[A.receipt.choiceKey];const first=c.attempts[c.plannerResultAttemptKey].safeOutput.providerTurn.toolCalls[0].arguments, next=call.arguments;
+const nodes=Object.fromEntries(A.nodes.map(n=>[n.nodeId,n.content]));const obs=nodes['current-spatial-observation'];
+const finite=c.actionIndex.filter(a=>a.kind==='finite').map(a=>({candidateId:a.id,action:a.action})),domains=c.actionIndex.filter(a=>a.kind==='parameterized').map(a=>a.action);
+const input={scope:m.scope,roomProjection:nodes['player-room-projection'],legalSpace:{...nodes['current-legal-space'],finiteActions:finite,parameterDomains:domains},spatialActionSpace:{authority:nodes['current-action-index'].authority,actionSpaceHash:c.authority.spatialActionSpaceHash,finiteActions:finite,parameterDomains:domains},spatialObservation:{...obs,...obs.authority,terrain:decodeGeometry(obs.terrain)},matchMemory:nodes['same-match-memory'],planState:nodes['turn-plan-state'],preexecutionSearch:nodes['asynchronous-preexecution'],deploymentComparison:c.deploymentComparison};
+const receipts=A.receipt.queryReceiptHashes.map(k=>{const r=c.queryReceipts.find(s=>s.queryReceiptHash===k);assert.ok(r);return r});
+const choice={...c,providerContinuationMessages:A.agentLoop.continuationMessages,plannerResult:null,warnings:nodes['agent-stage'].currentCorrections};
+const node=(p,key)=>p.nodes.find(n=>n.nodeId===key);
+const normal=build(m,input,choice,A.receipt.round,receipts,'planning',true).artifact;
+assert.deepEqual(node(normal,'live-decision-policy').content,node(B,'live-decision-policy').content);
+assert.deepEqual(normal.agentLoop.tools,B.agentLoop.tools);
+const legacy=build(m,{...input,deploymentComparison:null},{...choice,deploymentComparison:null},A.receipt.round,receipts,'planning',true).artifact;
+assert.ok(legacy.agentLoop.tools.find(t=>t.function.name==='submit_planning').function.parameters.properties.recommendedCandidateId);
+assert.deepEqual(node(legacy,'live-decision-policy').content,node(A,'live-decision-policy').content);
+function run(raw){
+ const out=project(raw,input,'native_tools');const pick=c.actionIndex.find(a=>a.id===out.recommendedCandidateId);assert.ok(pick);
+ const validate=fun=>{try{fun();return 'passed'}catch(e){if(!e.code)throw e;return e.code;}};
+ return {action:pick.action.actionType,piece:pick.action.pieceId??null,comparedUnits:out.candidateComparisons.filter(c=>c.candidateId!==pick.id).length,matchedOpeningEvidence:validate(()=>checkOpening(input,pick,out.candidateComparisons,receipts)),reserveJustification:validate(()=>checkReserve(input,pick,out,out.candidateComparisons,(code,msg)=>Object.assign(new Error(msg),{code}))),quotedBenefit:raw.reserveComparison.immediatePassBenefit,laterUse:raw.reserveComparison.laterUse,choiceReason:raw.reserveComparison.choiceReason,goal:raw.plan.currentGoal};
+}
+const ab={reportedModel:repl.usageReceipt.reportedModel,reportedUsage:repl.usageReceipt.usage,attempts:repl.usageReceipt.physicalAttempts,room:read('settlement.public.json').room,frozenState:A.receipt.stateHash,toolSchemasSame:true,promptGuidanceMatchesProductFactory:true,legacyGuidanceMatchesOriginal:true,old:run(first),treatment:run(next)};fs.writeFileSync('verified.public.json',JSON.stringify(ab,null,2)+'\n',{mode:0o600});console.log(JSON.stringify({A:[ab.old.action,ab.old.matchedOpeningEvidence,ab.old.reserveJustification],B:[ab.treatment.action,ab.treatment.matchedOpeningEvidence,ab.treatment.reserveJustification],room:ab.room}));

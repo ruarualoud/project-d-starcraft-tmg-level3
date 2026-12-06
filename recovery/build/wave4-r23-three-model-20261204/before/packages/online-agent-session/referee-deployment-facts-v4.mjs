@@ -1,0 +1,110 @@
+// For a witnessed pair the referee owns observed outcomes and receipt identity.
+// The model owns its choice, relative priorities and the effect on its plan.
+export const refereeDeploymentFactsVersion = 'deployment_referee_facts_v4';
+const assessmentFields = ['changedAssumptions','opponentModelUpdates','unresolvedRisks','nextDecisionFocus'];
+const record = properties => ({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
+const owns = (obj,key) => Object.hasOwn(obj ?? {},key);
+
+export function refereeDeploymentSchema(schema, successorRefs) {
+  const fields = schema.properties;
+  const ordinary = {};
+  for (const key of assessmentFields) {
+    ordinary[key] = fields.assessment.properties[key];
+    delete fields.assessment.properties[key];
+  }
+  fields.assessment.required = Object.keys(fields.assessment.properties);
+  for (const key of ['publicPlanSummary','lifecycleAssessment','decisionChangeReview']) {
+    if (!fields[key]) continue;
+    ordinary[key] = fields[key];
+    delete fields[key];
+  }
+  ordinary.lifecycleAssessment.properties.successorEvidenceRef = {type:'string',enum:['',...new Set(successorRefs)]};
+  schema.required = Object.keys(fields);
+  const review = ordinary.decisionChangeReview?.properties;
+  for (const branch of fields.deploymentDecision.anyOf) {
+    const props = branch.properties;
+    if (props.priority) {
+      delete props.selectedContact;
+      delete props.alternativeContact;
+      if (review) {
+        const {factIds,assumptionRef,impact} = review.impacts.items.properties;
+        props.reflection = record({decisionEffect:review.decisionEffect,
+          impacts:{...review.impacts,items:record({factIds,assumptionRef,impact})}});
+      }
+    } else {
+      props.ordinary = record(ordinary);
+    }
+    branch.required = Object.keys(props);
+  }
+}
+
+// Plans can still express strategic preferences and future contingencies. Catch
+// the specific unconditional current-menu claims observed escaping into prose.
+function contradictsWitnessedAlternatives(value) {
+  if (Array.isArray(value)) return value.some(contradictsWitnessedAlternatives);
+  if (value && typeof value === 'object') return Object.values(value).some(contradictsWitnessedAlternatives);
+  if (typeof value !== 'string') return false;
+  return value.split(/[.!?。；;！？]/u).some(clause => {
+    if (/\b(?:if|unless|might|could|previously|assumed|next round|later|not the only)\b|如果|假设|并非唯一|不是唯一/u.test(clause.toLowerCase())) return false;
+    return /\bno (?:other|alternative) (?:current |currently )?(?:legal|available) (?:actions?|deployments?|choices?) (?:exists?|remains?|is available)\s*$|\b(?:exactly|only) one (?:current |reserve |exact |verified |legal )*(?:deployment|deploy) (?:option|candidate)(?: that is (?:exact|legal)[^,;]*)?\s*$|(?:当前|目前)(?:没有其他合法动作|只有一个合法部署)(?:可选)?\s*$/iu.test(clause.trim());
+  });
+}
+
+export function expandRefereeDeployment(raw,input,error) {
+  const decision = raw.deploymentDecision;
+  const fail = message => { throw error('PLANNER_DEPLOYMENT_REFEREE_FIELDS',message); };
+  if (!decision || typeof decision.choice !== 'string') fail('Select a current deploymentDecision.choice.');
+  if (!raw.assessment || Object.keys(raw.assessment).some(k => !['verdict','health'].includes(k)) ||
+      [...assessmentFields,'publicPlanSummary','decisionChangeReview','lifecycleAssessment','successorEvidenceRef',
+        'selectedContact','alternativeContact'].some(k => owns(raw,k)) ||
+      ['selectedContact','alternativeContact'].some(k => owns(decision,k)))
+    fail('The referee supplies the measured outcomes, assessment evidence, public summary and successor reference.');
+  if (contradictsWitnessedAlternatives(raw))
+    throw error('PLANNER_DEPLOYMENT_MENU_CONTRADICTION','Both witnessed deployments are current alternatives.');
+  const selected = input.deploymentPair.find(row => row.placement === decision.choice);
+  const {ordinary,reflection,...choice} = decision;
+  const result = {...raw,assessment:{...raw.assessment},deploymentDecision:choice};
+  const context = input.decisionChangeReview;
+  const full = context?.mode === 'full';
+  if (!selected) {
+    if (input.deploymentPair.some(row => row.candidateId === decision.choice)) fail('Use the measured placement entry for this unit.');
+    const keys = [...assessmentFields,'publicPlanSummary','lifecycleAssessment',...(full ? ['decisionChangeReview'] : [])];
+    if (!ordinary || owns(decision,'reflection') || Object.keys(ordinary).length !== keys.length ||
+        keys.some(k => !owns(ordinary,k))) fail('Other candidates use their ordinary planning evidence.');
+    for (const k of assessmentFields) result.assessment[k] = ordinary[k];
+    result.publicPlanSummary = ordinary.publicPlanSummary;
+    result.lifecycleAssessment = ordinary.lifecycleAssessment;
+    if (full) result.decisionChangeReview = ordinary.decisionChangeReview;
+    return result;
+  }
+  if (owns(decision,'ordinary') || full !== owns(decision,'reflection'))
+    fail('Use only the measured choice, its competing priorities and the required change review.');
+  const other = input.deploymentPair.find(row => row !== selected);
+  const observation = input.firstDeploymentFacts.observation;
+  choice.selectedContact = selected.status;
+  choice.alternativeContact = other.status;
+  const scope = observation.scope;
+  const check = 'Recheck the tested contact when positions, initiative or the roll change.';
+  Object.assign(result.assessment,{changedAssumptions:[],opponentModelUpdates:[],unresolvedRisks:[scope],nextDecisionFocus:check});
+  if (full) {
+    if (!reflection || Object.keys(reflection).length !== 2 || !owns(reflection,'decisionEffect') || !Array.isArray(reflection.impacts))
+      fail('Specify the plan effect and its cited impacts.');
+    const impacts = reflection.impacts.map(item => {
+      if (!item || Object.keys(item).length !== 3 || !['assumptionRef','factIds','impact'].every(k => owns(item,k)) ||
+          !Array.isArray(item.factIds)) fail('Use the current fact references, assumption and impact.');
+      const facts = item.factIds.map(id => context.facts.find(f => f.factId === id));
+      if (facts.some(f => !f)) fail('Use observed change facts from the current revision.');
+      const reason = facts.map(f => f.kind + ' (' + f.subject + ')').join(', ') +
+        ' / ' + item.assumptionRef + ' / ' + item.impact;
+      return {...item,reason};
+    });
+    result.decisionChangeReview = {contextHash:context.contextHash,menu:context.menu,impacts,
+      decisionEffect:reflection.decisionEffect,nextCheck:check};
+    result.assessment.changedAssumptions = impacts.filter(i => ['weakens','invalidates'].includes(i.impact)).map(i => i.reason);
+  }
+  result.publicPlanSummary = {plan:raw.plan?.currentGoal,risk:scope,reviseIf:[check]};
+  result.lifecycleAssessment = {currentPhase:input.roomProjection?.state?.phase,
+    acknowledgesForfeitedCurrentActions:false,forfeitedCurrentActionTypes:[],plannedFollowUpActions:[],
+    successorEvidenceRef:null,opportunityCostSummary:'Selecting '+selected.unitName+' for this deployment forgoes the competing '+other.unitName+' placement on this action.'};
+  return result;
+}

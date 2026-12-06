@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';import {get,read,write,seal} from './cases.mjs';
+import {buildStarcraftTmgSemanticCorrectionFeedbackV1 as feedbackFor,buildStarcraftTmgLivePromptArtifactV1 as build} from '../../code/packages/online-agent-session/live-flash-decision-port-v1.mjs';
+const step=Number(process.argv[2]),turn=Number(process.argv[3]),x=get(step),dir=x.outDir;
+const p=read(dir+'/prompt-'+turn+'.json'),last=read(dir+'/turn-'+turn+'.response.json');
+const verdict=x.judge(last.output);assert.ok(!verdict.accepted&&verdict.issue.code);
+const history=p.agentLoop.continuationMessages.filter(m=>m.role==='user').map(m=>{try{return JSON.parse(m.content)}catch{return {}}}).filter(m=>m.schemaVersion==='starcraft_tmg_semantic_correction_feedback_v1').map(m=>({stage:'planning',correction:m.current.correction||m.current.code,issues:m.current.issues}));
+const correction=verdict.issue.code+':'+verdict.issue.detail;assert.ok(history.length+1<3);assert.ok(!history.some(h=>h.correction===correction));
+const msg=feedbackFor({stage:'planning',correction,issues:verdict.issue.issues,history,typedPlanningSelection:true,providerInteractionMode:'native_tools'});
+const b=structuredClone(p);b.agentLoop.continuationMessages.push({role:'user',content:JSON.stringify(msg)});
+const stage=x.nodes['agent-stage'],choice={...x.choice,providerContinuationMessages:b.agentLoop.continuationMessages,warnings:[...x.choice.warnings,...history.map(h=>'SEMANTIC_CORRECTION_REQUIRED:'+h.correction),'SEMANTIC_CORRECTION_REQUIRED:'+correction],semanticCorrectionRounds:history.length+1,stageCorrectionRounds:history.length+1,semanticCorrectionFeedbackHistory:[...history,{stage:'planning',correction,issues:msg.current.issues}]};
+const fresh=build(x.m,x.input,choice,p.receipt.round+1,x.receipts,'planning',true,stage.terminalSubmissionForced,stage.terminalForceReason).artifact;
+const j=b.nodes.findIndex(n=>n.nodeId==='agent-stage');b.nodes[j]=fresh.nodes.find(n=>n.nodeId==='agent-stage');assert.ok(b.nodes[j].content.currentCorrections.some(s=>s.includes(verdict.issue.code)));
+b.receipt.round++;b.receipt.nodeHashes=b.nodes.map(n=>n.nodeHash);b.receipt=seal(b.receipt,'receiptHash');Object.assign(b,seal(b,'promptArtifactHash'));write(dir+'/prompt-'+(turn+1)+'.json',b);console.log(step,'correction',verdict.issue.code,turn+1);

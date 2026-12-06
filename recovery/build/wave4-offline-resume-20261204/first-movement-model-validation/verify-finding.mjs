@@ -1,0 +1,21 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';
+import {assessReserveComparison} from '../code/packages/online-agent-session/reserve-window-comparison-v1.mjs';
+import {hashStarcraftTmgContract as hash} from '../code/packages/authoritative-engine/referee-crypto-v1.mjs';
+import {decodeStarcraftTmgLiveDecisionRecordV1 as decode} from '../code/packages/online-agent-session/sqlite-live-decision-store-v1.mjs';
+const dir='phase-a',seat='player1';const folder=path.join(dir,seat);
+const db=new DatabaseSync(path.join(folder,'live-decisions.sqlite'),{readOnly:true});
+const choice=Object.values(decode(db.prepare('select record_json from sc_live_decision_records').get().record_json).decisions)[0];
+const a=choice.attempts[choice.plannerResultAttemptKey],actual=a.safeOutput.providerTurn.toolCalls[0].arguments;assert.equal(a.status,'completed');
+const {promptArtifactHash,...body}=JSON.parse(fs.readFileSync(path.join(folder,a.promptArtifactHash+'.prompt.json')));assert.equal(hash(body),promptArtifactHash);
+const ns=Object.fromEntries(body.nodes.map(n=>[n.nodeId,n.content]));const inpt={roomProjection:ns['player-room-projection'],spatialObservation:ns['current-spatial-observation'],legalSpace:ns['current-legal-space'],deploymentComparison:ns['reserve-entry-coverage']};
+const menu=inpt.deploymentComparison;const opt=choice.actionIndex.find(v=>v.id===actual.actionSelection.ref);assert.equal(opt.action.actionType,'pass');
+const feedback=body.agentLoop.continuationMessages.filter(m=>m.role==='user').at(-1).content;assert.ok(feedback.includes('A correction supplies no game benefit'));
+const measured=body.agentLoop.tools.find(t=>t.function.name==='submit_planning').function.parameters.properties.actionSelection.anyOf.find(s=>s.properties.kind.enum[0]==='measured').properties.ref.enum;
+const roach=menu.rows.find(r=>r.evidenceRef===actual.reserveComparison.nowRef&&r.status==='exact');assert.ok(measured.includes(roach.evidenceRef));assert.equal(roach.unit,'roach');
+const check=(raw)=>{try{const result=assessReserveComparison(inpt,opt,raw,raw.candidateComparisons,(code,msg)=>Object.assign(new Error(msg),{code}));assert.ok(result);return 'accepted';}catch(e){if(e.code!=='PLANNER_RESERVE_WINDOW_COMPARISON_INVALID')throw e;return 'rejected';}};
+const noPayoff=structuredClone(actual);noPayoff.reserveComparison.immediatePassBenefit.payoff='';const nullPayoff=structuredClone(actual);nullPayoff.reserveComparison.immediatePassBenefit=null;
+const real=check(actual),empty=check(noPayoff),absent=check(nullPayoff);assert.deepEqual([real,empty,absent],['accepted','rejected','rejected']);
+const journal=p=>{const db=new DatabaseSync(p,{readOnly:true});try{return db.prepare("select payload_json from sc_public_journal where json_extract(payload_json,'$.type')='accepted_transition'").all().map(row=>JSON.parse(row.payload_json).payload)}finally{db.close()}};
+const original=journal('original/room.sqlite'),scratch=journal(dir+'/room.sqlite');assert.equal(scratch.length,2);for(let i=0;i<2;i++){assert.equal(scratch[i].postStateHash,original[i].postStateHash);assert.equal(hash(scratch[i].action),hash(original[i].action))}
+const safe={sourceCommit:'34f2786454a95490641f86f8d1b592e1a3d55db7',revision:2,preHash:scratch[1].postStateHash,signedPrefixActions:scratch.map(v=>v.action.actionType),sameActionAndStateForFirstTwo:true,correctiveReply:a.attemptKey,promptArtifactHash,choices:{measured:measured.length,units:new Set(menu.rows.filter(v=>v.status==='exact').map(v=>v.unit)).size},nowOption:{unit:roach.unit,cost:roach.cost,target:roach.target,entry:roach.actualEntry,unitGap:roach.unitGap},selected:'pass',choiceReason:actual.reserveComparison.choiceReason,benefit:actual.reserveComparison.immediatePassBenefit,laterUse:actual.reserveComparison.laterUse,modelInputOutput:[a.usage.inputUnits,a.usage.outputUnits],test:{real,empty,absent},stoppedBeforeSigning:true};
+fs.writeFileSync(dir+'/finding.public.json',JSON.stringify(safe,null,2)+'\n',{mode:0o600});console.log(JSON.stringify({test:safe.test,now:safe.nowOption,choices:safe.choices,revision:2}));db.close();

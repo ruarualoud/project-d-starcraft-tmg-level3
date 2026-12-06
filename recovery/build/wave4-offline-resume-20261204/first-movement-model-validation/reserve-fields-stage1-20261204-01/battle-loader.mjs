@@ -1,0 +1,12 @@
+import '../loader.mjs';
+import {registerHooks} from 'node:module';
+import {isMainThread,setEnvironmentData} from 'node:worker_threads';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+if(isMainThread)setEnvironmentData('starcraft-tmg.frozen-source-loader',import.meta.url);
+const manifest=JSON.parse(fs.readFileSync(new URL('planner.public.json',import.meta.url)));
+const files=new Map(Object.entries(manifest.files).map(([file,sha])=>[new URL('../../code/'+file,import.meta.url).href,{file,sha}]));
+registerHooks({load(url,ctx,next){const row=files.get(url);if(!row)return next(url,ctx);
+ const source=fs.readFileSync(new URL('./pinned-planner/'+manifest.commit+'/'+row.file,import.meta.url));
+ if(createHash('sha256').update(source).digest('hex')!==row.sha)throw Error('Committed planner source mismatch: '+row.file);
+ return {format:'module',source,shortCircuit:true};}});

@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';import fs from 'node:fs/promises';import path from 'node:path';import {gzipSync} from 'node:zlib';
+export async function run(ctx){const {D,src,scene,completed,env,engine,grant,legal}=ctx;const choice=completed.record.decisions[completed.choiceKey];
+const old=choice.queryReceipts.find(q=>q.queryKind==='space.solve_formation'&&q.status==='exact');const primary=old.result;const alt=src.spatialActionSpace.parameterDomains.find(d=>d.pieceId==='sentry');assert.equal(primary.pieceId,'player2-exact-repair-1');assert(alt);
+const request={requestId:'deployment-comparison-alternative',queryKind:'space.solve_formation',arguments:{domainId:alt.domainId,preferredAnchor:primary.preferredAnchor,formationObjectives:primary.formationIntent.objectives,maximumOptions:1,maximumCandidateAttempts:16,tacticalPurpose:'Compare a reserve deployment at the same preferred anchor and with the same objectives.'}};
+const {createStarcraftTmgSpatialActionQueryRuntimeV1:createQ}=await ctx.local('packages/online-agent-session/spatial-action-query-runtime-v1.mjs');
+await fs.writeFile(path.join(D,'state','native-legal.private.gz'),gzipSync(JSON.stringify(legal)),{mode:0o600});
+console.log('legal inspection',Object.keys(legal),legal.parameterDomains?.length,legal.parameterDomains?.filter(d=>d.domainId===alt.domainId).map(d=>[d.domainId,d.pieceId,d.sideKey]),src.legalSpace.parameterDomains?.length,Object.keys(scene.rulesQueryAdapter));
+const fresh=createQ({seatKey:'player2',rulesRuntime:ctx.bound,rulesQuery:scene.rulesQueryAdapter.query,assertCurrentAuthority:scene.rulesQueryAdapter.assertCurrentAuthority,rulesQueryBatch:scene.rulesQueryAdapter.queryBatch});
+console.log('running fresh native query');const start=performance.now(),receipt=await fresh.query({...src,legalSpace:legal,request}),ms=performance.now()-start;
+await fs.writeFile(path.join(D,'state','alternative-receipt.private.gz'),gzipSync(JSON.stringify({request,receipt,ms})),{mode:0o600});
+console.log('query',receipt.status,receipt.reason??'',receipt.result?.formationOptions?.length,ms,receipt.repairContext?.reason??'');
+if(receipt.status==='exact'){const rows=[];for(const q of [old,receipt]){const o=q.result.formationOptions[0];const p=engine.preview({envelope:env,seatAuthority:grant('player2'),proposal:{kind:'parameterized',domainId:q.result.domainId,parameters:o.canonicalParameters}});assert.ok(p.ok,p.reason);rows.push({unit:q.result.pieceId,domainId:q.result.domainId,actionHash:o.actionHash,entry:o.canonicalParameters.entrySegmentId,anchor:o.anchor,previewId:p.preview.previewId});console.log('native deployment preview',q.result.pieceId,o.anchor,o.actionHash,p.preview.previewId);}await fs.writeFile(path.join(D,'previews.public.json'),JSON.stringify({stateHash:env.stateHash,revision:23,rows},null,2));}
+return 'wait';
+}

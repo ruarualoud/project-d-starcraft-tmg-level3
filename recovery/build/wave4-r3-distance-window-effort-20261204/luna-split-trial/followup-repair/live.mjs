@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {read,write,hash} from '../../../fixture.mjs';
+import {finishPrompt,assemble} from '../split.mjs';
+import {judge} from '../validate.mjs';
+import {invoice} from './wire.mjs';
+const archived=name=>read(new URL('../split-projected-'+name+'.json',import.meta.url));
+const firstCall=archived('first.response').output.providerTurn.toolCalls[0];
+const prompt=finishPrompt(archived('first.prompt'),firstCall);
+const prior=archived('finish.prompt');
+assert.deepEqual(prior.nodes,prompt.nodes);
+assert.deepEqual(prior.agentLoop.continuationMessages,prompt.agentLoop.continuationMessages);
+assert.deepEqual(prior.receipt,prompt.receipt);
+const comparison=structuredClone(prompt);
+const fields=a=>a.agentLoop.tools.find(t=>t.function.name==='complete_current_plan').function.parameters.properties;
+const follow=fields(comparison).followUp.properties;
+assert.deepEqual(follow.successorEvidenceRef.enum,['']);
+assert.deepEqual(follow.plannedFollowUpActions.items.properties.actionType.enum,['deploy','pass','resolve_relocation_ability']);
+assert.ok(fields(comparison).reviseSelection);
+for(const key of ['successorEvidenceRef','plannedFollowUpActions'])follow[key]=fields(prior).followUp.properties[key];
+delete comparison.promptArtifactHash;
+const {promptArtifactHash,...oldBody}=prior;
+assert.deepEqual(oldBody,comparison);
+console.log('Matched board, tools, candidates, receipts, skills, history and saved provisional choice; changed only two follow-up fields.');
+if(!process.argv.includes('--live'))process.exit(0);
+const result=await invoice(prompt,'split-finish');
+const calls=result.output?.providerTurn?.toolCalls??[];
+const out={model:result.usageReceipt?.reportedModel,effort:result.usageReceipt?.sentReasoningEffort,usage:result.usageReceipt?.usage??result.output?.usage,physicalAttempts:result.usageReceipt?.physicalAttempts,toolCalls:calls.map(c=>c.name),stateHash:prompt.receipt.stateHash,provisional:firstCall.arguments,roomWrites:0};
+if(calls.length===1&&calls[0].name==='complete_current_plan'){
+ const details=calls[0].arguments;
+ const plan=assemble(firstCall.arguments,details);
+ const grade=judge(plan,prompt);
+ Object.assign(out,{revised:details.reviseSelection,finalRef:plan.actionSelection.ref,rawFollowUp:details.followUp,accepted:grade.accepted,code:grade.code??null,fields:grade.fields,reason:grade.reason,choice:grade.choice,normalizedFollowUp:grade.actual?.lifecycleAssessment,reviewFocus:plan.assessment.nextDecisionFocus});
+}
+const outPath=new URL('./live.public.json',import.meta.url);
+if(fs.existsSync(outPath))assert.deepEqual(JSON.stringify(read(outPath)),JSON.stringify(out));else write(outPath,out);
+console.log(JSON.stringify({accepted:out.accepted,code:out.code,finalRef:out.finalRef,tools:out.toolCalls,physicalAttempts:out.physicalAttempts}));

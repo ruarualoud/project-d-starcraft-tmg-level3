@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {read,hash,c,first,loadFrame} from '../../../fixture.mjs';
+import {judge} from '../validate.mjs';
+import {toolTest,projectStarcraftTmgSubmittedPlanningV1 as project,normalizeTest,reserveFieldRepairSource,validateLifecycleAssessment as assess} from '/Users/rualoud/Downloads/codex_project/project-d/build/wave4-offline-resume-20261204/code/packages/online-agent-session/live-flash-decision-port-v1.mjs';
+import {applyReserveFieldEdit,reserveFieldTool} from '/Users/rualoud/Downloads/codex_project/project-d/build/wave4-offline-resume-20261204/code/packages/online-agent-session/reserve-window-comparison-v1.mjs';
+const {input,p}=loadFrame(first);
+const output=[];
+const refs=new Set(input.spatialActionSpace.parameterDomains.map(d=>d.actionType));
+const schema=toolTest(input).function.parameters.properties;
+const contract=schema.lifecycleAssessment.properties;
+assert.deepEqual(new Set(contract.plannedFollowUpActions.items.properties.actionType.enum),new Set(['pass',...refs]));
+assert.deepEqual(contract.successorEvidenceRef.enum,['']);
+for(const slot of ['full-projected-next','split-projected-finish']){
+ const dir=import.meta.dirname+'/../';
+ const raw=read(dir+slot+'.plan.json'),prompt=read(dir+slot+'.prompt.json');
+ const old=read(dir+slot+'.grade.json').actual;
+ const reject=judge(raw,prompt);
+ assert.equal(reject.code,'DECISION_FOLLOW_UP_ACTION_TYPE_UNKNOWN',JSON.stringify(reject));
+ assert.deepEqual(reject.fields,['plannedFollowUpActions']);
+ const attack=structuredClone(raw);attack.lifecycleAssessment.plannedFollowUpActions=[];
+ const reference=judge(attack,prompt);assert.equal(reference.accepted,true);assert.equal(reference.actual.lifecycleAssessment.successorEvidenceRef,null);
+ const error=Object.assign(new Error(reject.reason),{code:reject.code,reserveRepairField:reject.fields[0]});
+ const attempt={status:'completed',stage:'planning',attemptKey:slot,safeOutput:{providerTurn:{toolCalls:[{name:'submit_planning',arguments:raw}]}}};
+ const source=reserveFieldRepairSource(input,{queryReceipts:[]},attempt,error);assert.equal(source.field,'plannedFollowUpActions');
+ const edit={reserveEditKey:source.key,field:source.field,value:[],reason:'The original nextDecisionFocus already retains the reassessment. The frozen menu establishes no chosen follow-up.'};
+ const nativeTool=reserveFieldTool(source,schema.reserveComparison,schema.lifecycleAssessment)[0];assert.equal(nativeTool.function.parameters.properties.field.enum[0],source.field);
+ const updated=applyReserveFieldEdit(edit,source);assert.deepEqual(updated,attack);
+ const repairInput={...input,reserveFieldRepair:source};
+ const fixed=normalizeTest(project(edit,repairInput,{terminal:true}),repairInput,[]);
+ assert.deepEqual(fixed.assessment,old.assessment);assert.deepEqual(fixed.reserveComparison,old.reserveComparison);
+ assert.deepEqual(fixed.reconstructedPlanRevision,old.reconstructedPlanRevision);
+ assert.equal(fixed.recommendedCandidateId,old.recommendedCandidateId);assert.equal(fixed.lifecycleAssessment.successorEvidenceRef,null);
+ assert.deepEqual(fixed.lifecycleAssessment.plannedFollowUpActions,[]);
+ assert.equal(fixed.plannerGoalContract.reserveRepair.mode,'keep');assert.equal(fixed.plannerGoalContract.reserveRepair.field,source.field);
+ assert.match(fixed.assessment.nextDecisionFocus,/reassess|inspect/i);
+ const checked=raw.lifecycleAssessment;
+ // Independently verify that a real, conditional board action still passes for this specific frozen deployment.
+ assert.equal(assess({...checked,plannedFollowUpActions:[{phase:'movement',actionType:'deploy',evidence:'Conditional on the next legal window allowing another deployment.'}],successorEvidenceRef:''},input,fixed.recommendedCandidateId).plannedFollowUpActions[0].actionType,'deploy');
+ output.push({slot,candidate:raw.actionSelection.ref,refMatched:fixed.recommendedCandidateId===old.recommendedCandidateId,previouslyAccepted:true,originalAfterFix:reject.code,localField:source.field,afterEditAccepted:true,followUps:fixed.lifecycleAssessment.plannedFollowUpActions,successorReceipt:fixed.lifecycleAssessment.successorEvidenceRef,reviewFocus:fixed.assessment.nextDecisionFocus,retainedReserveComparisonHash:hash(fixed.reserveComparison),queryReceiptHashes:prompt.receipt.queryReceiptHashes,roomWrites:0});
+}
+fs.writeFileSync(import.meta.dirname+'/after.public.json',JSON.stringify({roomId:c.authority.roomId,revision:c.authority.stateRevision,stateHash:c.authority.stateHash,modelCalls:0,results:output},null,2));
+console.log(output.map(v=>[v.slot,v.originalAfterFix,v.afterEditAccepted,v.successorReceipt,v.candidate]));

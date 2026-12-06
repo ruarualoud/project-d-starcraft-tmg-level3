@@ -1,0 +1,10 @@
+import fs from 'node:fs';import { DatabaseSync } from 'node:sqlite';
+import {createStarcraftTmgPrivatePayloadCodec as codec} from '../code/packages/room-store/room-store-v1.mjs';
+import {decodeStarcraftTmgLiveDecisionRecordV1 as decode} from '../code/packages/online-agent-session/sqlite-live-decision-store-v1.mjs';
+const h=JSON.parse(fs.readFileSync('original/host.private.json')); const db=new DatabaseSync('original/room.sqlite',{readOnly:true}); const c=codec({key:h.storeKey,keyId:h.roomId+'-store'}),pre='room:'+h.roomId+':';const row=db.prepare('select * from sc_rooms').get();let agg=c.decode(row.aggregate_cipher,pre+'aggregate');let cp=c.decode(db.prepare('select checkpoint_cipher from sc_checkpoints where state_revision=2').get().checkpoint_cipher,pre+'checkpoint:2');
+console.log('agg',Object.keys(agg),'envelope',Object.keys(agg.envelope),'cp',Object.keys(cp),'identity',Object.keys(JSON.parse(fs.readFileSync('original/opening.public.json')).identity.seats.player1));
+for(const x of db.prepare('select sequence,payload_json from sc_public_journal').all()) {let a=JSON.parse(x.payload_json);console.log('pub',x.sequence,a.type,Object.keys(a.payload||{}).slice(0,18))}
+for(const tab of ['sc_private_journal','sc_checkpoints','sc_seat_recovery','sc_idempotency'])console.log(tab,db.prepare('select count(1) as n from '+tab).get().n)
+const seat=new DatabaseSync('original/player1/live-decisions.sqlite',{readOnly:true});const r=decode(seat.prepare('select record_json from sc_live_decision_records').get().record_json);
+for(const d of Object.values(r.decisions))console.log('decision',d.authority.stateRevision,d.attemptKeys.map(k=>{let a=d.attempts[k];return [a.stage,a.safeOutput?.providerTurn?.toolCalls[0]?.name,a.promptArtifactHash?.slice(0,8)]}),'fields',Object.keys(d).join(','));
+for(const x of db.prepare('select * from sc_private_journal').all().slice(0,12)){let a=c.decode(x.payload_cipher,pre+'private:'+x.sequence);console.log('priv',x.sequence,a.type,Object.keys(a.payload||{}).slice(0,16));}

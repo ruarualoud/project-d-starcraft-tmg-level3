@@ -1,0 +1,195 @@
+// For a witnessed pair the referee owns observed outcomes and receipt identity.
+// The model owns its choice, relative priorities and the effect on its plan.
+export const refereeDeploymentFactsVersion = 'deployment_referee_facts_v4';
+export const placementTradeoffVersion = 'deployment_placement_tradeoff_v5';
+const assessmentFields = ['changedAssumptions','opponentModelUpdates','unresolvedRisks','nextDecisionFocus'];
+const record = properties => ({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
+const owns = (obj,key) => Object.hasOwn(obj ?? {},key);
+
+// The referee bounds factual claims. The seat decides how much the measured
+// difference matters and can select either exact placement.
+function contactWeights(selected, other) {
+  if (selected.status === other.status) return [selected.status === 'reachable'
+    ? 'same_tested_exposure' : 'same_tested_protection'];
+  return selected.status === 'reachable'
+    ? ['accept_exposure_for_other_gain', 'exposure_immaterial_to_goal']
+    : ['protect_target_decisive', 'protect_target_secondary', 'protection_immaterial_to_goal'];
+}
+
+const benefitField = row => ({type:'string',enum:Object.keys(row.benefits)});
+
+function comparisonFields(selected, other, rows) {
+  const byPlacement = Object.fromEntries(rows.map(row => {
+    const alternative = row === selected ? other : selected;
+    return [row.placement, {...record({gain:benefitField(row), forgo:benefitField(alternative)}),
+      description:row.unitName + ' at this exact placement: choose a gain and a benefit forgone from the competing placement.'}];
+  }));
+  return {byPlacement:record(byPlacement),
+    contactWeight:{type:'string',enum:contactWeights(selected,other),
+      description:'How the certified opponent-to-target contact comparison bears on your choice, within the tested scope.'},
+    reason:{type:'string',minLength:1,maxLength:480,
+      description:'Briefly explain why the chosen gain is worth its cost and risk for your current goal. Say what the tested contact difference or tie changes for you.'}};
+}
+
+function readPlacementTradeoff(decision, selected, other, rows, error) {
+  const fail = message => { throw error('PLANNER_DEPLOYMENT_PLACEMENT_TRADEOFF',message); };
+  const {byPlacement,contactWeight,reason} = decision;
+  if (!byPlacement || typeof byPlacement !== 'object' || Array.isArray(byPlacement) ||
+      Object.keys(byPlacement).length !== rows.length || !rows.every(row => owns(byPlacement,row.placement)))
+    fail('Compare gains and costs for both exact placement IDs on the current board.');
+  for (const row of rows) {
+    const entry = byPlacement[row.placement];
+    const alternative = row === selected ? other : selected;
+    if (!entry || Object.keys(entry).length !== 2 || !owns(row.benefits,entry.gain) ||
+        !owns(alternative.benefits,entry.forgo)) fail('Bind each gain and forgone benefit to the corresponding side.');
+  }
+  if (!contactWeights(selected,other).includes(contactWeight)) fail('Weight the verified contact comparison for the selected placement.');
+  if (typeof reason !== 'string' || !reason.trim() || [...reason].length > 480) fail('Give a short decision reason for this pair.');
+  if (owns(decision,'priority') || owns(decision,'counterweight')) fail('Express the competing benefits once in the placement comparison.');
+  return {byPlacement,contactWeight,reason};
+}
+
+export function refereeDeploymentSchema(schema, successorRefs, changeContext, tradeoffRows) {
+  const fields = schema.properties;
+  const ordinary = {};
+  for (const key of assessmentFields) {
+    ordinary[key] = fields.assessment.properties[key];
+    delete fields.assessment.properties[key];
+  }
+  fields.assessment.required = Object.keys(fields.assessment.properties);
+  for (const key of ['publicPlanSummary','lifecycleAssessment','decisionChangeReview']) {
+    if (!fields[key]) continue;
+    ordinary[key] = fields[key];
+    delete fields[key];
+  }
+  ordinary.lifecycleAssessment.properties.successorEvidenceRef = {type:'string',enum:['',...new Set(successorRefs)]};
+  schema.required = Object.keys(fields);
+  const review = ordinary.decisionChangeReview?.properties;
+  for (const branch of fields.deploymentDecision.anyOf) {
+    const props = branch.properties;
+    if (props.priority) {
+      delete props.selectedContact;
+      delete props.alternativeContact;
+      if (tradeoffRows) {
+        const selected = tradeoffRows.find(row => row.placement === props.choice.enum[0]);
+        const other = tradeoffRows.find(row => row !== selected);
+        delete props.priority;
+        delete props.counterweight;
+        Object.assign(props,comparisonFields(selected,other,tradeoffRows));
+      }
+      if (review) {
+        const {factIds,assumptionRef,impact} = review.impacts.items.properties;
+        const impacts = {...review.impacts,items:record({factIds,assumptionRef,impact})};
+        const material = changeContext?.facts?.filter(fact => fact.material) ?? [];
+        if (material.length && material.length <= impacts.maxItems) {
+          const checks = Object.fromEntries(material.map(fact => [fact.factId, {
+            ...record({assumptionRef,impact}),
+            description: [fact.kind, fact.after?.name ?? fact.subject].join(' / '),
+          }]));
+          props.reflection = record({decisionEffect:review.decisionEffect,material:record(checks),
+            additionalImpacts:{...impacts,minItems:0,maxItems:impacts.maxItems-material.length}});
+        } else {
+          props.reflection = record({decisionEffect:review.decisionEffect,impacts});
+        }
+      }
+    } else {
+      props.ordinary = record(ordinary);
+    }
+    branch.required = Object.keys(props);
+  }
+}
+
+// Plans can still express strategic preferences and future contingencies. Catch
+// the specific unconditional current-menu claims observed escaping into prose.
+function contradictsWitnessedAlternatives(value) {
+  if (Array.isArray(value)) return value.some(contradictsWitnessedAlternatives);
+  if (value && typeof value === 'object') return Object.values(value).some(contradictsWitnessedAlternatives);
+  if (typeof value !== 'string') return false;
+  return value.split(/[.!?。；;！？]/u).some(clause => {
+    if (/\b(?:if|unless|might|could|previously|assumed|next round|later|not the only)\b|如果|假设|并非唯一|不是唯一/u.test(clause.toLowerCase())) return false;
+    return /\bno (?:other|alternative) (?:current |currently )?(?:legal|available) (?:actions?|deployments?|choices?) (?:exists?|remains?|is available)\s*$|\b(?:exactly|only) one (?:current |reserve |exact |verified |legal )*(?:deployment|deploy) (?:option|candidate)(?: that is (?:exact|legal)[^,;]*)?\s*$|(?:当前|目前)(?:没有其他合法动作|只有一个合法部署)(?:可选)?\s*$/iu.test(clause.trim());
+  });
+}
+
+export function expandRefereeDeployment(raw,input,error) {
+  const decision = raw.deploymentDecision;
+  const fail = message => { throw error('PLANNER_DEPLOYMENT_REFEREE_FIELDS',message); };
+  if (!decision || typeof decision.choice !== 'string') fail('Select a current deploymentDecision.choice.');
+  if (!raw.assessment || Object.keys(raw.assessment).some(k => !['verdict','health'].includes(k)) ||
+      [...assessmentFields,'publicPlanSummary','decisionChangeReview','lifecycleAssessment','successorEvidenceRef',
+        'selectedContact','alternativeContact'].some(k => owns(raw,k)) ||
+      ['selectedContact','alternativeContact'].some(k => owns(decision,k)))
+    fail('The referee supplies the measured outcomes, assessment evidence, public summary and successor reference.');
+  if (contradictsWitnessedAlternatives(raw))
+    throw error('PLANNER_DEPLOYMENT_MENU_CONTRADICTION','Both witnessed deployments are current alternatives.');
+  if (owns(raw,'placementTradeoff')) fail('Supply the placement comparison only in deploymentDecision.');
+  const selected = input.deploymentPair.find(row => row.placement === decision.choice);
+  const {ordinary,reflection,...choice} = decision;
+  const result = {...raw,assessment:{...raw.assessment},deploymentDecision:choice};
+  const context = input.decisionChangeReview;
+  const full = context?.mode === 'full';
+  if (!selected) {
+    if (input.deploymentPair.some(row => row.candidateId === decision.choice)) fail('Use the measured placement entry for this unit.');
+    const keys = [...assessmentFields,'publicPlanSummary','lifecycleAssessment',...(full ? ['decisionChangeReview'] : [])];
+    if (!ordinary || owns(decision,'reflection') || Object.keys(ordinary).length !== keys.length ||
+        keys.some(k => !owns(ordinary,k))) fail('Other candidates use their ordinary planning evidence.');
+    for (const k of assessmentFields) result.assessment[k] = ordinary[k];
+    result.publicPlanSummary = ordinary.publicPlanSummary;
+    result.lifecycleAssessment = ordinary.lifecycleAssessment;
+    if (full) result.decisionChangeReview = ordinary.decisionChangeReview;
+    return result;
+  }
+  if (owns(decision,'ordinary') || full !== owns(decision,'reflection'))
+    fail('Use only the measured choice, its competing priorities and the required change review.');
+  const other = input.deploymentPair.find(row => row !== selected);
+  if (input.placementTradeoffRequired) {
+    const comparison = readPlacementTradeoff(decision,selected,other,input.deploymentPair,error);
+    result.placementTradeoff = {choice:selected.placement,...comparison};
+    for (const field of Object.keys(comparison)) delete choice[field];
+    choice.priority = comparison.byPlacement[selected.placement].gain;
+    choice.counterweight = comparison.byPlacement[selected.placement].forgo;
+  }
+  const observation = input.firstDeploymentFacts.observation;
+  choice.selectedContact = selected.status;
+  choice.alternativeContact = other.status;
+  const scope = observation.scope;
+  const check = 'Recheck the tested contact when positions, initiative or the roll change.';
+  Object.assign(result.assessment,{changedAssumptions:[],opponentModelUpdates:[],unresolvedRisks:[scope],nextDecisionFocus:check});
+  if (full) {
+    if (!reflection || !owns(reflection,'decisionEffect')) fail('Specify how the current facts affect the plan.');
+    let submitted = reflection.impacts;
+    if (owns(reflection,'material')) {
+      const required = context.facts.filter(fact => fact.material);
+      const checked = reflection.material;
+      if (Object.keys(reflection).length !== 3 || !checked || typeof checked !== 'object' || Array.isArray(checked)
+          || Object.keys(checked).length !== required.length || !Array.isArray(reflection.additionalImpacts)
+          || !required.every(fact => owns(checked,fact.factId)))
+        fail('Assess each listed material fact for the current board.');
+      submitted = required.map(fact => {
+        const item = checked[fact.factId];
+        if (!item || Object.keys(item).length !== 2 || !owns(item,'assumptionRef') || !owns(item,'impact'))
+          fail('Choose the assumption and effect for each material fact.');
+        return {factIds:[fact.factId],assumptionRef:item.assumptionRef,impact:item.impact};
+      }).concat(reflection.additionalImpacts);
+    } else if (Object.keys(reflection).length !== 2 || !Array.isArray(submitted)) {
+      fail('Specify the plan effect and its cited impacts.');
+    }
+    const impacts = submitted.map(item => {
+      if (!item || Object.keys(item).length !== 3 || !['assumptionRef','factIds','impact'].every(k => owns(item,k)) ||
+          !Array.isArray(item.factIds)) fail('Use the current fact references, assumption and impact.');
+      const facts = item.factIds.map(id => context.facts.find(f => f.factId === id));
+      if (facts.some(f => !f)) fail('Use observed change facts from the current revision.');
+      const reason = facts.map(f => f.kind + ' (' + f.subject + ')').join(', ') +
+        ' / ' + item.assumptionRef + ' / ' + item.impact;
+      return {...item,reason};
+    });
+    result.decisionChangeReview = {contextHash:context.contextHash,menu:context.menu,impacts,
+      decisionEffect:reflection.decisionEffect,nextCheck:check};
+    result.assessment.changedAssumptions = impacts.filter(i => ['weakens','invalidates'].includes(i.impact)).map(i => i.reason);
+  }
+  result.publicPlanSummary = {plan:raw.plan?.currentGoal,risk:scope,reviseIf:[check]};
+  result.lifecycleAssessment = {currentPhase:input.roomProjection?.state?.phase,
+    acknowledgesForfeitedCurrentActions:false,forfeitedCurrentActionTypes:[],plannedFollowUpActions:[],
+    successorEvidenceRef:null,opportunityCostSummary:'Selecting '+selected.unitName+' for this deployment forgoes the competing '+other.unitName+' placement on this action.'};
+  return result;
+}

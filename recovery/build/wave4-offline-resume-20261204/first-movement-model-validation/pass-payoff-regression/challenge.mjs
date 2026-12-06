@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import {get,write} from './cases.mjs';
+const trials=[];
+function check(x,label,fn,expected){const o=structuredClone(x.prevOutput);const raw=o.providerTurn.toolCalls[0].arguments;fn(raw);const result=x.judge(o);assert.equal(result.accepted,expected,label+' '+result.issue?.detail);trials.push({label,accepted:result.accepted,code:result.issue?.code??null});}
+const empty=get(3),mid=get(18);
+check(empty,'empty board, unsupported first Pass',()=>{},false);
+check(empty,'archived explicit no benefit',r=>{r.reserveComparison.deployNow='A first friendly base can enter 8.313 inches from marker 1.';r.reserveComparison.immediatePassBenefit.payoff='Taking this first pass provides no tactical or timing benefit over deploying the Roach now.'},false);
+check(mid,'original next-round Roach plan on its own',r=>{r.reserveComparison.immediatePassBenefit=null},true);
+check(empty,'empty board, legal conditional reserve plan',r=>{const c=r.reserveComparison;c.deployNow='Deploying now establishes first presence, 8.313 inches from marker 1.';c.immediatePassBenefit=null;c.laterUse={currentPlacementRef:c.nowRef,windowRound:2,targetId:'mission-marker-1',trigger:'If the opponent commits a screen to the first entry before round 2, reassess the open approach to marker 1.',advantage:'Keep the Roach off the screened approach and enter on the uncovered route if the next legal menu confirms it.',fallback:'If both approaches are covered, remeasure and deploy on the safer legal entry.'};},true);
+check(mid,'first Pass for a visible unit',r=>{r.reserveComparison.laterUse=null;r.reserveComparison.immediatePassBenefit={basis:'current_first_pass_opportunity',payoff:'Keep control of the assault order so Goliath can pressure a lane before the rival screens it.',timingUse:{actor:'goliath',targetId:'mission-marker-3',order:'own_side_first',nextAssaultAction:'Use the Goliath before the screen to pressure the approach if its legal assault options permit.',condition:'The approach to marker 3 remains open and the Goliath has a legal activation.'}};},true);
+write('challenges-final.json',trials);console.log(trials);
