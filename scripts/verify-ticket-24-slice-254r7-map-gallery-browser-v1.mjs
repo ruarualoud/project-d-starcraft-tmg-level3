@@ -7,13 +7,7 @@
  * -> react-native-web via esbuild, same approach as the 254-R5 gate), serves
  * the unmodified map art from one loopback origin, and captures named
  * desktop (1500x1050) and 390px touch (390x844) screenshots for a
- * representative set of the twenty certified semantic maps:
- *
- *   - lost-temple      (Brood War jungle, mask-traced exemplar)
- *   - circuit-breakers (Brood War space platform, topology-anchored)
- *   - destination      (Brood War badlands, topology-anchored)
- *   - metalopolis      (StarCraft II technology, topology-anchored)
- *   - abyssal-reef     (StarCraft II alien, topology-anchored)
+ * all twenty certified semantic maps.
  *
  * Every capture asserts the rendered SVG region-glyph count equals the
  * binding's authored region count (real UI, not a mock), plus no horizontal
@@ -46,12 +40,42 @@ const REPORT_PATH = path.join(BUILD_ROOT, "map-gallery-report.json");
 const MAPS = [
   { seedId: "sc1_lost_temple_v1", slug: "lost-temple",
     theme: "Brood War jungle (mask-traced)" },
+  { seedId: "sc1_fighting_spirit_1_4_v1", slug: "fighting-spirit",
+    theme: "Brood War jungle (topology-anchored)" },
   { seedId: "sc1_circuit_breakers_v1", slug: "circuit-breakers",
     theme: "Brood War space platform (topology-anchored)" },
+  { seedId: "sc1_python_1_3_v1", slug: "python",
+    theme: "Brood War jungle (topology-anchored)" },
+  { seedId: "sc1_blue_storm_1_2_v1", slug: "blue-storm",
+    theme: "Brood War twilight (topology-anchored)" },
+  { seedId: "sc1_tau_cross_1_1_v1", slug: "tau-cross",
+    theme: "Brood War ice (topology-anchored)" },
   { seedId: "sc1_destination_1_1_v1", slug: "destination",
     theme: "Brood War badlands (topology-anchored)" },
+  { seedId: "sc1_heartbreak_ridge_2_2_v1", slug: "heartbreak-ridge",
+    theme: "Brood War ice (topology-anchored)" },
+  { seedId: "sc1_andromeda_1_2_v1", slug: "andromeda",
+    theme: "Brood War space platform (topology-anchored)" },
+  { seedId: "sc1_match_point_1_4_v1", slug: "match-point",
+    theme: "Brood War space platform (topology-anchored)" },
   { seedId: "sc2_metalopolis_v1", slug: "metalopolis",
     theme: "StarCraft II technology (topology-anchored)" },
+  { seedId: "sc2_shakuras_plateau_2_0_v1", slug: "shakuras-plateau",
+    theme: "StarCraft II protoss plateau (topology-anchored)" },
+  { seedId: "sc2_xelnaga_caverns_v1", slug: "xelnaga-caverns",
+    theme: "StarCraft II Xel'Naga (topology-anchored)" },
+  { seedId: "sc2_daybreak_v1", slug: "daybreak",
+    theme: "StarCraft II temple (topology-anchored)" },
+  { seedId: "sc2_cloud_kingdom_v1", slug: "cloud-kingdom",
+    theme: "StarCraft II sky temple (topology-anchored)" },
+  { seedId: "sc2_antiga_shipyard_v1", slug: "antiga-shipyard",
+    theme: "StarCraft II shipyard (topology-anchored)" },
+  { seedId: "sc2_ohana_v1", slug: "ohana",
+    theme: "StarCraft II tropical (topology-anchored)" },
+  { seedId: "sc2_whirlwind_v1", slug: "whirlwind",
+    theme: "StarCraft II desert (topology-anchored)" },
+  { seedId: "sc2_frost_le_v1", slug: "frost",
+    theme: "StarCraft II ice (topology-anchored)" },
   { seedId: "sc2_abyssal_reef_le_v1", slug: "abyssal-reef",
     theme: "StarCraft II alien (topology-anchored)" },
 ];
