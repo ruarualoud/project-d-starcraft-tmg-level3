@@ -106,6 +106,7 @@ function compileEntry(value, { allowedProviders, allowedPorts }) {
       path,
     },
     model: profile.model,
+    ...(profile.extensions?.sendReasoningEffort === true ? {reasoningEffort:profile.reasoningEffort} : {}),
     temperature: profile.temperature,
     topP: profile.topP,
     maxContextUnits: profile.contextBudget,
@@ -134,6 +135,7 @@ function compileEntry(value, { allowedProviders, allowedPorts }) {
     ...policyBody,
     policyHash: hashStarcraftTmgContract(policyBody),
   });
+  if (profile.extensions?.sendReasoningEffort === true) assertStarcraftTmgProviderEgressBindingV1(egressBinding);
   return freeze({ profile, profileRef, egressBinding });
 }
 

@@ -67,6 +67,42 @@ export function inspectOfficialDarkSwarmPlacementBindingsV1(current) {
   });
 }
 
+function createPlacementToken(current, domain, canonicalParameters, source, profile, actor) {
+  return createOfficialBattlefieldTokenV1({ registry: current.officialBattlefieldTokenMarkerRegistry,
+    tokenId: 'dark-swarm-' + hash({ domainId: domain.domainId, canonicalParameters }).slice(0, 24), tokenKind: source.tokenKind,
+    coordinate: { x: canonicalParameters.coordinate.xMilliInches / 1000, y: canonicalParameters.coordinate.yMilliInches / 1000 },
+    baseShape: profile.baseShape, baseDiameterMm: profile.baseDiameterMm, createdByPieceId: actor.id, createdRound: Number(current.round) });
+}
+
+// A query owns a single immutable board. Use the native token constructor,
+// base-edge measurement and occupancy predicate before composing an action.
+// Visibility and the activation window still require full instantiation.
+export function createOfficialDarkSwarmGeometryPrefilterV1(current, domain, profile) {
+  const source = current.officialDarkSwarmPlacementSourceBundle;
+  const actor = current.pieces.find(piece => piece.id === domain.pieceId);
+  const bases = liveModels(actor).map(model => createOfficialModelBaseFootprintV1({
+    piece: actor, model, dataBundle: current.officialModelBaseGeometryDataBundle,
+  }));
+  return coordinate => {
+    try {
+      const token = createPlacementToken(current, domain, {coordinate}, source, profile, actor);
+      const footprint = createOfficialDisplacementTokenFootprintV1(token);
+      if (!bases.some(right => evaluateOfficialPhysicalFootprintRelationV1({
+        left: footprint, right,
+      }).minimumSeparationMilliInches <= source.rangeMilliInches)) {
+        return 'DARK_SWARM_PLACEMENT_RANGE_EXCEEDED';
+      }
+      assertOfficialUnoccupiedTokenPlacementV1(current, footprint, 'DARK_SWARM_TOKEN');
+      return null;
+    } catch (error) {
+      const code = error.message.split(':')[0];
+      if (['BATTLEFIELD_TOKEN_COORDINATE_INVALID', 'DARK_SWARM_TOKEN_OVERLAPS_MODEL',
+        'DARK_SWARM_TOKEN_OVERLAPS_TOKEN', 'DARK_SWARM_TOKEN_OVERLAPS_TERRAIN'].includes(code)) return code;
+      throw error;
+    }
+  };
+}
+
 export function createOfficialDarkSwarmPlacementRuntimeV1({ context, source, state }) {
   if (!isDeepStrictEqual(source, state.officialDarkSwarmPlacementSourceBundle)
     || !isDeepStrictEqual(getOfficialReleaseBattlefieldAssetComponentProfileV2(context), state.officialBattlefieldAssetComponentProfile)) {
@@ -109,10 +145,7 @@ export function createOfficialDarkSwarmPlacementRuntimeV1({ context, source, sta
       throw Error('DARK_SWARM_SEMANTIC_COORDINATE_REQUIRED');
     }
     const actor = current.pieces.find(piece => piece.id === domain.pieceId), canonicalParameters = structuredClone(parameters);
-    const token = createOfficialBattlefieldTokenV1({ registry: current.officialBattlefieldTokenMarkerRegistry,
-      tokenId: 'dark-swarm-' + hash({ domainId: domain.domainId, canonicalParameters }).slice(0, 24), tokenKind: source.tokenKind,
-      coordinate: { x: parameters.coordinate.xMilliInches / 1000, y: parameters.coordinate.yMilliInches / 1000 },
-      baseShape: profile.baseShape, baseDiameterMm: profile.baseDiameterMm, createdByPieceId: actor.id, createdRound: Number(current.round) });
+    const token = createPlacementToken(current, domain, canonicalParameters, source, profile, actor);
     const footprint = createOfficialDisplacementTokenFootprintV1(token);
     assertOfficialUnoccupiedTokenPlacementV1(current, footprint, 'DARK_SWARM_TOKEN');
     const projected = projectOfficialRangedTerrainForLosV1(current).projected;

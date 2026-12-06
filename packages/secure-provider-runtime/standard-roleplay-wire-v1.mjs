@@ -27,5 +27,5 @@ export function assertStandardRoleplayPromptEnvelopeV1(value){
     ||!Number.isSafeInteger(value.messageCount)||value.messageCount<3||value.messageCount!==value.roles.length
     ||value.roles.some(role=>!['system','developer','user','assistant'].includes(role))
     ||!/^[a-f0-9]{64}$/u.test(value.messagesHash||'')
-    ||value.reasoningEffort!==undefined&&!['low','medium'].includes(value.reasoningEffort))invalid();
+    ||value.reasoningEffort!==undefined&&!['none','low','medium','high','xhigh'].includes(value.reasoningEffort))invalid();
 }

@@ -414,6 +414,19 @@ function printableCredential(value, maximum) {
     && value.every((byte) => byte >= 0x21 && byte <= 0x7e);
 }
 
+// Stateless replay of the visible conversation. Keep tool call IDs, arguments,
+// outputs and tool order intact when translating Chat history into Responses items.
+function responsesInput(messages) {
+  return messages.flatMap(message=>{
+    if (message.role==='tool') return [{type:'function_call_output',call_id:message.tool_call_id,output:message.content}];
+    if (!message.tool_calls) return [message];
+    const items=message.content ? [{role:'assistant',content:message.content}] : [];
+    for (const call of message.tool_calls) items.push({type:'function_call',call_id:call.id,
+      name:call.function.name,arguments:call.function.arguments});
+    return items;
+  });
+}
+
 function requestBody(request, binding) {
   const nativeTools = request.agentLoop?.mode === "native_tools";
   const nativeRoleplay=isNativeStandardRoleplayWirePackV1(request.promptPack);
@@ -466,6 +479,18 @@ function requestBody(request, binding) {
     top_p: binding.topP,
     [binding.maxOutputField]: request.maxOutputUnits,
   };
+  if (binding.providerId==='openai-api-direct' && binding.endpoint.path==='/v1/responses') {
+    if (!nativeTools || nativeRoleplay || request.visualInputs?.length)
+      throw new StarcraftTmgProviderEgressError("PROVIDER_REQUEST_CONTRACT_REJECTED",{requestDefinitelyNotSent:true});
+    const choice=request.agentLoop.toolChoice;
+    return JSON.stringify({model:binding.model,input:responsesInput(body.messages),
+      tools:request.agentLoop.tools.map(tool=>({type:'function',...tool.function})),
+      tool_choice:typeof choice==='string' ? choice : {type:'function',name:choice.function.name},
+      parallel_tool_calls:false,max_output_tokens:request.maxOutputUnits,store:false,
+      ...(binding.reasoningEffort!==undefined ? {reasoning:{effort:binding.reasoningEffort}} : {})});
+  }
+  if (nativeTools && binding.providerId==='openai-api-direct' && binding.reasoningEffort && binding.reasoningEffort!=='none')
+    throw new StarcraftTmgProviderEgressError("OPENAI_REASONED_TOOLS_REQUIRE_RESPONSES",{requestDefinitelyNotSent:true});
   if (nativeTools) {
     body.tools = request.agentLoop.tools;
     body.tool_choice = request.agentLoop.toolChoice;
@@ -480,7 +505,8 @@ function requestBody(request, binding) {
     // reasoning models reject sampling arguments even at their default values.
     delete body.temperature;
     delete body.top_p;
-    if(nativeRoleplay&&/^gpt-5\.4-mini(?:-\d{4}-\d{2}-\d{2})?$/u.test(binding.model))
+    if(binding.reasoningEffort!==undefined) body.reasoning_effort=binding.reasoningEffort;
+    else if(nativeRoleplay&&/^gpt-5\.4-mini(?:-\d{4}-\d{2}-\d{2})?$/u.test(binding.model))
       body.reasoning_effort=request.promptPack===SHARED_MATCHUP_STRATEGY_WIRE_PACK_V1?'low':'medium';
   }
   if (binding.responseFormatMode !== "prompt_only") {
@@ -569,7 +595,7 @@ function safeUsage(value = {}) {
   const cacheBreakdownValid = Number.isSafeInteger(cacheHit) && cacheHit >= 0
     && Number.isSafeInteger(cacheMiss) && cacheMiss >= 0
     && cacheHit + cacheMiss === inputUnits;
-  const reasoning = Number(value.completion_tokens_details?.reasoning_tokens);
+  const reasoning = Number(value.completion_tokens_details?.reasoning_tokens ?? value.output_tokens_details?.reasoning_tokens);
   const reasoningValid = Number.isSafeInteger(reasoning) && reasoning >= 0
     && reasoning <= outputUnits;
   return freeze({
@@ -678,6 +704,9 @@ export function createStarcraftTmgProviderEgressTransportV1(options = {}) {
         requestDefinitelyNotSent: true,
       });
     }
+    // A successful receipt witnesses the serialized parameter, including for native tools.
+    const explicitWire=binding.reasoningEffort===undefined ? null : JSON.parse(body);
+    const sentReasoningEffort=explicitWire?.reasoning?.effort ?? explicitWire?.reasoning_effort;
     const promptEnvelope=isNativeStandardRoleplayWirePackV1(request.promptPack)?(()=>{
       const wire=JSON.parse(body),messages=wire.messages;
       return {mode:'native_ordered_messages_v1',messageCount:messages.length,roles:messages.map(message=>message.role),messagesHash:sha256(JSON.stringify(messages)),
@@ -883,6 +912,28 @@ export function createStarcraftTmgProviderEgressTransportV1(options = {}) {
               rawPayload.fill(0);
               for (const chunk of chunks) chunk.fill(0);
             }
+            if (binding.providerId === "openai-api-direct" && binding.endpoint.path === "/v1/responses") {
+              const items = Array.isArray(payload?.output) ? payload.output : [];
+              const calls = items.filter(item => item?.type === "function_call");
+              const call = calls[0];
+              if (payload?.object !== "response" || payload?.status !== "completed" || calls.length !== 1
+                || (call.status !== undefined && call.status !== "completed") || !request.agentLoop.tools.some(tool=>tool.function.name===call.name)
+                || typeof call.call_id !== "string" || !call.call_id
+                || typeof call.arguments !== "string"
+                || items.some(item => !["reasoning", "function_call", "message"].includes(item?.type)
+                  || (item.type === "message" && (!Array.isArray(item.content)
+                    || item.content.some(part => part?.type !== "output_text"))))) {
+                const exhausted = payload?.incomplete_details?.reason === "max_output_tokens";
+                fail(new StarcraftTmgProviderEgressError(exhausted
+                  ? "PROVIDER_RESPONSE_OUTPUT_TRUNCATED" : "PROVIDER_RESPONSE_CONTRACT_REJECTED",
+                  { requestMayHaveBeenSent: true, physicalAttempts, status }));
+                return;
+              }
+              payload = {model:payload.model, usage:payload.usage, choices:[{
+                finish_reason:"tool_calls", message:{tool_calls:[{type:"function", id:call.call_id,
+                  function:{name:call.name, arguments:call.arguments}}]},
+              }]};
+            }
             const responseOutcome = options.captureResponseOutcome === true
               ? captureProviderResponseOutcomeV1(payload, request, binding, now) : null;
             let output;
@@ -916,6 +967,7 @@ export function createStarcraftTmgProviderEgressTransportV1(options = {}) {
               egressPolicyHash: binding.policyHash,
               providerId: binding.providerId,
               requestedModel: binding.model,
+              ...(sentReasoningEffort!==undefined ? {sentReasoningEffort} : {}),
               reportedModel,
               ...(providerSystemFingerprint
                 && providerSystemFingerprint.length <= 240 ? {

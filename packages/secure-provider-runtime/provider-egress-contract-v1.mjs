@@ -34,7 +34,7 @@ const TRANSPORT_MILESTONE_FIELDS = new Set([
 const REF_FIELDS = new Set(["id", "version", "hash"]);
 const POLICY_FIELDS = new Set([
   "schemaVersion", "providerProfileRef", "providerId", "endpoint", "model",
-  "temperature", "topP", "maxContextUnits", "maxOutputUnits", "timeoutMs",
+  "temperature", "topP", "reasoningEffort", "maxContextUnits", "maxOutputUnits", "timeoutMs",
   "responseFormatMode", "maxOutputField", "dnsPolicy",
   "tlsCertificateVerificationDisabled", "redirectsAllowed", "proxyAllowed",
   "customAuthorizationHeadersAllowed", "physicalAttempts",
@@ -229,6 +229,9 @@ export function assertStarcraftTmgProviderEgressBindingV1(value) {
   if (model === "administrator_must_select") {
     throw new TypeError("Provider egress model is not configured");
   }
+  if (body.reasoningEffort !== undefined && (providerId !== 'openai-api-direct' ||
+      !['none','low','medium','high','xhigh'].includes(body.reasoningEffort)))
+    throw new TypeError('Unsupported explicit OpenAI reasoning effort');
   boundedNumber(body.temperature, "temperature", 0, 2);
   boundedNumber(body.topP, "topP", 0, 1);
   integer(body.maxContextUnits, "egress maxContextUnits", 2_000_000);

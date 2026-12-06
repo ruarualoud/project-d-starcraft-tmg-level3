@@ -22,7 +22,7 @@ const RECEIPT_FIELDS = new Set([
   "dnsAddressSetHash", "dnsRecovery", "tlsServerName",
   "tlsCertificateVerificationDisabled", "redirectFollowed", "proxyUsed",
   "physicalAttempts", "automaticRetries", "startedAt", "finishedAt",
-  "trainingTruth", "receiptHash", "responseNormalization", "responseNormalizationEvidence", "promptEnvelope",
+  "trainingTruth", "receiptHash", "responseNormalization", "responseNormalizationEvidence", "promptEnvelope", "sentReasoningEffort",
 ]);
 const USAGE_FIELDS = new Set([
   "inputUnits", "outputUnits", "totalUnits", "inputCacheHitUnits",
@@ -79,7 +79,8 @@ export function assertStarcraftTmgProviderWorkerSuccessV1(
     || !HASH.test(String(receipt.egressPolicyHash || ""))) {
     fail("PROVIDER_SUCCESS_PROFILE_BINDING_REJECTED");
   }
-  if (receipt.providerId !== binding.providerId
+  if (receipt.sentReasoningEffort !== binding.reasoningEffort
+    || receipt.providerId !== binding.providerId
     || receipt.requestedModel !== binding.model
     || !(receipt.reportedModel === null
       || MODEL.test(String(receipt.reportedModel || "")))

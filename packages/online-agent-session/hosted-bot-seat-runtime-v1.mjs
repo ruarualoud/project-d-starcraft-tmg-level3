@@ -1052,6 +1052,22 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
         return deepFreeze({ ok: false, reason: "BOT_RETRY_REQUIRES_EXPLICIT_DRIVE",
           projection: project(record, true) });
       }
+      // A cached, unsigned selection must be reconsidered when its SET contract changes.
+      // A persisted apply request has already taken the idempotent recovery path above.
+      const pending = record.inflight;
+      const pendingDomain = pending?.stage === "decision_selected" && authorityValue.spatialActionSpace.parameterDomains
+        .find(domain => domain.domainId === pending.decision?.proposal?.domainId);
+      if (pendingDomain?.setPlacementPolicy === "set_requires_clear_token_bases_v1"
+        && pending.authority.stateHash === authorityValue.projection.room.stateHash
+        && pending.authority.stateRevision === authorityValue.projection.room.stateRevision
+        && pending.authority.legalSpaceHash === authorityValue.legalSpace.legalSpaceHash
+        && pending.authority.spatialActionSpaceHash !== authorityValue.spatialActionSpace.actionSpaceHash) {
+        record = await persist(record, {inflight: null, driveStatus: "reconsidering_unsigned_set",
+          supersededSetSelections: [...(record.supersededSetSelections || []), {
+            authority: pending.authority, proposal: pending.decision.proposal,
+            reason: "set_placement_contract_changed", replacementActionSpaceHash: authorityValue.spatialActionSpace.actionSpaceHash,
+          }]});
+      }
       if (record.inflight?.stage === "decision_selected") {
         const inflightAuthority = record.inflight.authority || {};
         if (inflightAuthority.stateRevision

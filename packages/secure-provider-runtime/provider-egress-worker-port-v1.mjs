@@ -60,7 +60,7 @@ const SUCCESS_RECEIPT_FIELDS = new Set([
   "dnsAddressSetHash", "dnsRecovery",
   "tlsServerName", "tlsCertificateVerificationDisabled", "redirectFollowed",
   "proxyUsed", "physicalAttempts", "automaticRetries", "startedAt",
-  "finishedAt", "trainingTruth", "receiptHash", "promptEnvelope",
+  "finishedAt", "trainingTruth", "receiptHash", "promptEnvelope", "sentReasoningEffort",
 ]);
 const USAGE_FIELDS = new Set([
   "inputUnits", "outputUnits", "totalUnits", "inputCacheHitUnits",
@@ -394,6 +394,7 @@ export function createStarcraftTmgProviderEgressWorkerPortV1(options = {}) {
         || message.value.usageReceipt.egressPolicyHash !== record.binding.policyHash
         || !HASH.test(message.value.usageReceipt.egressPolicyHash)
         || message.value.usageReceipt.providerId !== record.binding.providerId
+        || message.value.usageReceipt.sentReasoningEffort !== record.binding.reasoningEffort
         || message.value.usageReceipt.requestedModel !== record.binding.model
         || !(reportedModel === null || MODEL.test(reportedModel))
         || !(message.value.usageReceipt.providerRequestIdHash === null

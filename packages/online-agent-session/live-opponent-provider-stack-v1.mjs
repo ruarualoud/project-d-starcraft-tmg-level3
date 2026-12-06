@@ -235,7 +235,9 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
       providerProfile,
       // Only DeepSeek native tools require the beta route.
       // The exact egress path remains server-owned and is recorded per attempt.
-      completionPath: !openAI && providerInteractionMode === "native_tools"
+      completionPath: openAI && providerInteractionMode === "native_tools"
+        && providerProfile.extensions?.sendReasoningEffort===true && providerProfile.reasoningEffort!=='none'
+        ? "/responses" : !openAI && providerInteractionMode === "native_tools"
         ? "/beta/chat/completions" : "/chat/completions",
       transportTimeoutMs,
       requestOutputLimit: registryOutputLimit,
