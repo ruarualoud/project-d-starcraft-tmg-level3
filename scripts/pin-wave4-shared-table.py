@@ -51,8 +51,7 @@ def publish(export, media):
                 raise ValueError("Published resource digest mismatch")
             return final
         with tempfile.TemporaryDirectory(prefix=".publish-", dir=CACHE) as workspace:
-            stage = Path(workspace, "artifact")
-            stage.mkdir()
+            stage = Path(workspace)
             web = stage / "web"
             subprocess.run(["cp", "-cR", export, web], check=True)
             (web / "assets").mkdir(exist_ok=True)
