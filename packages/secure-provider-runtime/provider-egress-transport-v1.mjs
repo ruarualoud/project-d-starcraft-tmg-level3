@@ -466,6 +466,28 @@ function requestBody(request, binding) {
     top_p: binding.topP,
     [binding.maxOutputField]: request.maxOutputUnits,
   };
+  if (binding.providerId === "openai-api-direct" && binding.endpoint.path === "/v1/responses") {
+    // The first-plan experiment has no previous tool calls or reasoning items.
+    // Continuations require their own round-trip contract.
+    const loop = request.agentLoop;
+    if (!nativeTools || nativeRoleplay || request.visualInputs?.length
+      || loop.continuationMessages.length || loop.toolChoice !== "required"
+      || loop.tools.length !== 1 || loop.tools[0].function.name !== "submit_planning") {
+      throw new StarcraftTmgProviderEgressError("PROVIDER_REQUEST_CONTRACT_REJECTED", {
+        requestDefinitelyNotSent: true,
+      });
+    }
+    return JSON.stringify({
+      model: binding.model,
+      input: body.messages,
+      ...(binding.reasoningEffort ? {reasoning:{effort:binding.reasoningEffort}} : {}),
+      tools: loop.tools.map(tool => ({ type: "function", ...tool.function })),
+      tool_choice: "required",
+      parallel_tool_calls: false,
+      max_output_tokens: request.maxOutputUnits,
+      store: false,
+    });
+  }
   if (nativeTools) {
     body.tools = request.agentLoop.tools;
     body.tool_choice = request.agentLoop.toolChoice;
@@ -564,12 +586,13 @@ function safeUsage(value = {}) {
   const outputUnits = integer(value.completion_tokens ?? value.output_tokens);
   const totalUnits = Math.max(integer(value.total_tokens),
     inputUnits + outputUnits);
-  const cacheHit = Number(value.prompt_cache_hit_tokens);
-  const cacheMiss = Number(value.prompt_cache_miss_tokens);
+  const cached = value.input_tokens_details?.cached_tokens ?? value.prompt_tokens_details?.cached_tokens;
+  const cacheHit = Number(value.prompt_cache_hit_tokens ?? cached);
+  const cacheMiss = Number(value.prompt_cache_miss_tokens ?? (Number.isSafeInteger(cached) ? inputUnits - cached : NaN));
   const cacheBreakdownValid = Number.isSafeInteger(cacheHit) && cacheHit >= 0
     && Number.isSafeInteger(cacheMiss) && cacheMiss >= 0
     && cacheHit + cacheMiss === inputUnits;
-  const reasoning = Number(value.completion_tokens_details?.reasoning_tokens);
+  const reasoning = Number(value.completion_tokens_details?.reasoning_tokens ?? value.output_tokens_details?.reasoning_tokens);
   const reasoningValid = Number.isSafeInteger(reasoning) && reasoning >= 0
     && reasoning <= outputUnits;
   return freeze({
@@ -882,6 +905,28 @@ export function createStarcraftTmgProviderEgressTransportV1(options = {}) {
             } finally {
               rawPayload.fill(0);
               for (const chunk of chunks) chunk.fill(0);
+            }
+            if (binding.providerId === "openai-api-direct" && binding.endpoint.path === "/v1/responses") {
+              const items = Array.isArray(payload?.output) ? payload.output : [];
+              const calls = items.filter(item => item?.type === "function_call");
+              const call = calls[0];
+              if (payload?.status !== "completed" || calls.length !== 1
+                || (call.status !== undefined && call.status !== "completed") || call.name !== "submit_planning"
+                || typeof call.call_id !== "string" || !call.call_id
+                || typeof call.arguments !== "string"
+                || items.some(item => !["reasoning", "function_call", "message"].includes(item?.type)
+                  || (item.type === "message" && (!Array.isArray(item.content)
+                    || item.content.some(part => part?.type !== "output_text"))))) {
+                const exhausted = payload?.incomplete_details?.reason === "max_output_tokens";
+                fail(new StarcraftTmgProviderEgressError(exhausted
+                  ? "PROVIDER_RESPONSE_OUTPUT_TRUNCATED" : "PROVIDER_RESPONSE_CONTRACT_REJECTED",
+                  { requestMayHaveBeenSent: true, physicalAttempts, status }));
+                return;
+              }
+              payload = {model:payload.model, usage:payload.usage, choices:[{
+                finish_reason:"tool_calls", message:{tool_calls:[{type:"function", id:call.call_id,
+                  function:{name:call.name, arguments:call.arguments}}]},
+              }]};
             }
             const responseOutcome = options.captureResponseOutcome === true
               ? captureProviderResponseOutcomeV1(payload, request, binding, now) : null;

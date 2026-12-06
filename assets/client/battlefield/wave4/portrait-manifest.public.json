@@ -1,0 +1,121 @@
+{
+  "schemaVersion": "starcraft_tmg_wave4_official_presentation_sources_v1",
+  "articleUrl": "https://starcraft-tmg.com/pl/newsy/zasady/double-the-action-with-the-new-starcraft-tabletop-miniatures-game-2-player-starter-set",
+  "productUrl": "https://starcraft-tmg.com/pl/sklep/pre-orders/starcraft-two-player-starter-set-purification",
+  "retrievedAt": "2026-12-02T22:19:31.915Z",
+  "sourceAltTextIsNotIdentityAuthority": true,
+  "visualIdentityVerified": true,
+  "rights": "Copyright Archon Studio and Blizzard Entertainment, as shown in originals.",
+  "items": [
+    {
+      "key": "stukov",
+      "file": "product-7.jpg",
+      "crop": [
+        65,
+        295,
+        305,
+        620
+      ],
+      "kind": "hero",
+      "recordKey": "army_units:stukov",
+      "url": "https://starcraft-tmg.com/files/thumbs/products/STARCRAFT%C2%AE%20TWO%20PLAYER%20STARTER%20SET%20-%20PURIFICATION/Starter%207.jpg/736_736_crop.jpg?ts=1794216789&pn=product-gallery",
+      "sourceSha256": "c14cacf8bdbcd68ab1712e6c82eadaab882655ac3a4a3cbfb10f6d6db5d411b9",
+      "sourceArticleOrProduct": "https://starcraft-tmg.com/pl/sklep/pre-orders/starcraft-two-player-starter-set-purification",
+      "portraitPath": "/assets/client/battlefield/wave4/units/stukov.png",
+      "portraitSha256": "4e3b5cbbc99a09d129d3da9f4d1098e9470c2473995fb0db8bded51bf402cfe0",
+      "transform": "rectangular crop and aspect-preserving padding only; no generated content"
+    },
+    {
+      "key": "infested_marine",
+      "file": "product-4.jpg",
+      "crop": [
+        65,
+        145,
+        275,
+        390
+      ],
+      "kind": "unit",
+      "recordKey": "army_units:infested_marine",
+      "url": "https://starcraft-tmg.com/files/thumbs/products/STARCRAFT%C2%AE%20TWO%20PLAYER%20STARTER%20SET%20-%20PURIFICATION/Starter%203.jpg/736_736_crop.jpg?ts=1794216802&pn=product-gallery",
+      "sourceSha256": "291ff0870834faa290d8174af0d638a0ab41d3fb3ec50e361fc00f9296326837",
+      "sourceArticleOrProduct": "https://starcraft-tmg.com/pl/sklep/pre-orders/starcraft-two-player-starter-set-purification",
+      "portraitPath": "/assets/client/battlefield/wave4/units/infested_marine.png",
+      "portraitSha256": "cceca48ba8ae2f5c84130c4ecd636a95e434d5776589a49cd9a3668e694caaa6",
+      "transform": "rectangular crop and aspect-preserving padding only; no generated content"
+    },
+    {
+      "key": "slayer__stalker_",
+      "file": "photo-07.webp",
+      "crop": [
+        1090,
+        145,
+        1780,
+        980
+      ],
+      "kind": "variant",
+      "recordKey": "army_units:slayer__stalker_",
+      "url": "https://starcraft-tmg.com/files/scaled-thumbs/news/double-the-action-with-the-new-starcraft-tabletop-miniatures-game-2-player-starter-set/7%20w4%20-%20content%20-%2016x9.png.jpg/1920_1080.webp?ts=1795704275",
+      "sourceSha256": "0fb32aba092c6df61d6324f104325cc0214e226c3d1f36e0b98a89a2c84c201a",
+      "sourceArticleOrProduct": "https://starcraft-tmg.com/pl/newsy/zasady/double-the-action-with-the-new-starcraft-tabletop-miniatures-game-2-player-starter-set",
+      "portraitPath": "/assets/client/battlefield/wave4/units/slayer__stalker_.png",
+      "portraitSha256": "e46aa8d5a8c75a6e9f908fae8e50066a29a96311743f6307da3333224d1db53f",
+      "transform": "rectangular crop and aspect-preserving padding only; no generated content"
+    },
+    {
+      "key": "tal_darim_pylon",
+      "file": "product-8.jpg",
+      "crop": [
+        315,
+        95,
+        650,
+        625
+      ],
+      "kind": "structure",
+      "recordKey": "army_units:tal_darim_pylon",
+      "url": "https://starcraft-tmg.com/files/thumbs/products/STARCRAFT%C2%AE%20TWO%20PLAYER%20STARTER%20SET%20-%20PURIFICATION/Starter%208.jpg/736_736_crop.jpg?ts=1794216816&pn=product-gallery",
+      "sourceSha256": "4f75d604520460e5aa37680eed40aa1ca026bc76679e8903e729b53a39eddc59",
+      "sourceArticleOrProduct": "https://starcraft-tmg.com/pl/sklep/pre-orders/starcraft-two-player-starter-set-purification",
+      "portraitPath": "/assets/client/battlefield/wave4/units/tal_darim_pylon.png",
+      "portraitSha256": "941f1871672c0da3c9b58b720147cb12e9168fa831a4bf215d16c35b0583a663",
+      "transform": "rectangular crop and aspect-preserving padding only; no generated content"
+    },
+    {
+      "key": "alarak",
+      "file": "product-8.jpg",
+      "crop": [
+        20,
+        305,
+        325,
+        625
+      ],
+      "kind": "hero",
+      "recordKey": "army_units:alarak",
+      "url": "https://starcraft-tmg.com/files/thumbs/products/STARCRAFT%C2%AE%20TWO%20PLAYER%20STARTER%20SET%20-%20PURIFICATION/Starter%208.jpg/736_736_crop.jpg?ts=1794216816&pn=product-gallery",
+      "sourceSha256": "4f75d604520460e5aa37680eed40aa1ca026bc76679e8903e729b53a39eddc59",
+      "sourceArticleOrProduct": "https://starcraft-tmg.com/pl/sklep/pre-orders/starcraft-two-player-starter-set-purification",
+      "portraitPath": "/assets/client/battlefield/wave4/units/alarak.png",
+      "portraitSha256": "8b71b310b2c99e2030903713e69d1c904236dfe0b14adf2cb29dedcca33af129",
+      "transform": "rectangular crop and aspect-preserving padding only; no generated content"
+    },
+    {
+      "key": "infested_missile_turret",
+      "file": "product-7.jpg",
+      "crop": [
+        310,
+        145,
+        685,
+        625
+      ],
+      "kind": "structure",
+      "recordKey": "army_units:infested_missile_turret",
+      "url": "https://starcraft-tmg.com/files/thumbs/products/STARCRAFT%C2%AE%20TWO%20PLAYER%20STARTER%20SET%20-%20PURIFICATION/Starter%207.jpg/736_736_crop.jpg?ts=1794216789&pn=product-gallery",
+      "sourceSha256": "c14cacf8bdbcd68ab1712e6c82eadaab882655ac3a4a3cbfb10f6d6db5d411b9",
+      "sourceArticleOrProduct": "https://starcraft-tmg.com/pl/sklep/pre-orders/starcraft-two-player-starter-set-purification",
+      "portraitPath": "/assets/client/battlefield/wave4/units/infested_missile_turret.png",
+      "portraitSha256": "ddd04c242d87d2282b7240fafc39de368ea8046911241c6407f470f1f82a8f34",
+      "transform": "rectangular crop and aspect-preserving padding only; no generated content"
+    }
+  ],
+  "rulesAuthority": false,
+  "trainingTruth": false
+}

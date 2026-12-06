@@ -63,7 +63,7 @@ const USAGE_FIELDS = new Set([
   "finishedAt",
   "receiptHash",
 ]);
-const GATEWAY_RESULT_FIELDS = new Set(["output", "usageReceipt"]);
+const GATEWAY_RESULT_FIELDS = new Set(["output", "usageReceipt", "providerEvidence"]);
 const SENSITIVE_KEY_PATTERN = /(?:api.?key|authorization|bearer|cookie|credential|secret|access.?token|refresh.?token)/iu;
 const SENSITIVE_VALUE_PATTERN = /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}|\bsk-[A-Za-z0-9_-]{12,}|(?:api[_-]?key|authorization|credential|secret)\s*[:=]\s*[^\s,;}]{6,}/iu;
 // The isolated worker admits up to 1 MiB. Its bounded 64 KiB content may
@@ -594,6 +594,7 @@ export function createStarcraftTmgProviderGatewaySupervisorV1(options = {}) {
         ok: true,
         output: clone(output),
         usageReceipt: record.usageReceipt,
+        ...(record.providerEvidence ? {providerEvidence:record.providerEvidence} : {}),
         turn: projectTurn(record),
         receipt: record.completionReceipt,
         state,
@@ -694,6 +695,18 @@ export function createStarcraftTmgProviderGatewaySupervisorV1(options = {}) {
           messageExposed: false,
         }),
       });
+    }
+    if (outcome.value.providerEvidence !== undefined) {
+      const facts = outcome.value.providerEvidence;
+      if (!object(facts) || typeof facts.reportedModel !== "string"
+        || !/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,239}$/.test(facts.reportedModel)
+        || Object.keys(facts).some(k => !["reportedModel","inputCacheHitUnits","reasoningOutputUnits"].includes(k))
+        || [[facts.inputCacheHitUnits,usageReceipt.inputUnits],[facts.reasoningOutputUnits,usageReceipt.outputUnits]].some(
+          ([value,limit]) => value !== undefined && (!Number.isSafeInteger(value) || value < 0 || value > limit))) {
+        return finalize(record,"failed",{failure:deepFreeze({code:"unsafe_provider_result",retryable:false,messageExposed:false}),
+          usageReceipt,chargedUnits:usageReceipt.totalUnits});
+      }
+      record.providerEvidence = deepFreeze(clone(facts));
     }
     let current;
     try {

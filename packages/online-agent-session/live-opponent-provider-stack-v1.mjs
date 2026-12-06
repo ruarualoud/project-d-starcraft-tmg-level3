@@ -171,6 +171,11 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
     providerInteractionMode)) {
     throw new TypeError("providerInteractionMode is invalid");
   }
+  if (openAI && providerInteractionMode === "native_tools"
+    && profiles.some(profile => /^gpt-6\.2-sol(?:-\d{4}-\d{2}-\d{2})?$/u.test(profile.model)
+      && profile.extensions?.nativeToolProtocol !== "responses_first_plan_v1")) {
+    throw new TypeError("SOL_NATIVE_TOOLS_REQUIRE_RESPONSES_PROFILE");
+  }
   const requestOutputLimit = options.requestOutputLimit
     ?? STARCRAFT_TMG_LIVE_REQUEST_OUTPUT_LIMIT;
   const registryOutputLimit = Math.max(requestOutputLimit,
@@ -235,8 +240,11 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
       providerProfile,
       // Only DeepSeek native tools require the beta route.
       // The exact egress path remains server-owned and is recorded per attempt.
-      completionPath: !openAI && providerInteractionMode === "native_tools"
-        ? "/beta/chat/completions" : "/chat/completions",
+      completionPath: providerInteractionMode === "native_tools" && openAI
+        && providerProfile.extensions?.nativeToolProtocol === "responses_first_plan_v1"
+        ? "/responses"
+        : !openAI && providerInteractionMode === "native_tools"
+          ? "/beta/chat/completions" : "/chat/completions",
       transportTimeoutMs,
       requestOutputLimit: registryOutputLimit,
     })),

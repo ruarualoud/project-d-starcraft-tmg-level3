@@ -34,7 +34,7 @@ const TRANSPORT_MILESTONE_FIELDS = new Set([
 const REF_FIELDS = new Set(["id", "version", "hash"]);
 const POLICY_FIELDS = new Set([
   "schemaVersion", "providerProfileRef", "providerId", "endpoint", "model",
-  "temperature", "topP", "maxContextUnits", "maxOutputUnits", "timeoutMs",
+  "temperature", "topP", "maxContextUnits", "maxOutputUnits", "timeoutMs", "reasoningEffort",
   "responseFormatMode", "maxOutputField", "dnsPolicy",
   "tlsCertificateVerificationDisabled", "redirectsAllowed", "proxyAllowed",
   "customAuthorizationHeadersAllowed", "physicalAttempts",
@@ -214,6 +214,8 @@ export function assertStarcraftTmgProviderEgressBindingV1(value) {
       && body.maxOutputField !== "max_completion_tokens"
     || body.dnsPolicy
       !== "all_answers_must_be_globally_routable_then_pin_one_answer"
+    || (body.reasoningEffort !== undefined && (body.providerId !== "openai-api-direct" || body.endpoint.path !== "/v1/responses"
+      || !["low","medium","high","xhigh","max"].includes(body.reasoningEffort)))
     || body.physicalAttempts !== 1 || body.automaticRetryAllowed !== false
     || body.redirectsAllowed !== false || body.proxyAllowed !== false
     || body.customAuthorizationHeadersAllowed !== false

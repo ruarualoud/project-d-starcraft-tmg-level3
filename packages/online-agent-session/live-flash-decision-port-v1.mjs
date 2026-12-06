@@ -9695,6 +9695,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       attempt.safeOutput = clone(result.output);
       attempt.outputHash = hashStarcraftTmgContract(result.output);
       attempt.reportedModel = reportedModel;
+      if (result.providerEvidence) attempt.providerEvidence = clone(result.providerEvidence);
       attempt.queryRoundLimit = queryRoundLimit;
       attempt.terminalSubmissionForced = forceTerminal;
       current.status = "generating";
@@ -10887,6 +10888,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
               previousUsage:clone(charged),source:recovered.source,at:instant(now(),'now')};
             saved.status='completed';saved.safeOutput=clone(recovered.result.output);saved.outputHash=hashStarcraftTmgContract(saved.safeOutput);
             saved.usage=used;saved.reportedModel=recovered.result.providerEvidence?.reportedModel||null;
+            if(recovered.result.providerEvidence) saved.providerEvidence=clone(recovered.result.providerEvidence);
             saved.completedAt=recovered.settledAt||instant(now(),'now');current.status='generating';
             current.processedAttemptKeys=current.processedAttemptKeys.filter(key=>key!==saved.attemptKey);
             current.warnings.push('LOCAL_PROVIDER_COMPLETED_RESPONSE_RECOVERED');

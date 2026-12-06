@@ -634,6 +634,11 @@ export function createStarcraftTmgDurableProviderGatewayRuntimeV1(options = {}) 
       });
     return freeze({
       output: clone(workerResult.output),
+      ...(providerReceipt.reportedModel ? {providerEvidence:{
+        reportedModel:providerReceipt.reportedModel,
+        ...(usage.inputCacheHitUnits !== undefined ? {inputCacheHitUnits:usage.inputCacheHitUnits} : {}),
+        ...(usage.reasoningOutputUnits !== undefined ? {reasoningOutputUnits:usage.reasoningOutputUnits} : {}),
+      }} : {}),
       usageReceipt: createStarcraftTmgProviderGatewayUsageReceiptV1({
         reservation,
         status: "completed",

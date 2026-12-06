@@ -106,6 +106,8 @@ function compileEntry(value, { allowedProviders, allowedPorts }) {
       path,
     },
     model: profile.model,
+    ...(profile.provider === "openai-api-direct" && path === "/v1/responses"
+      && profile.extensions?.explicitResponsesEffort === true ? {reasoningEffort:profile.reasoningEffort} : {}),
     temperature: profile.temperature,
     topP: profile.topP,
     maxContextUnits: profile.contextBudget,
