@@ -16,7 +16,8 @@ import {
   createOfficialBattlefieldTokenV1,
 } from "../rule-atoms/official-battlefield-token-marker-rules-kernel-v1.mjs";
 import {
-  createOfficialPhysicalFootprintV1,
+  createOfficialPhysicalFootprintV1, createOfficialBattlefieldTokenPhysicalFootprintV1,
+  doOfficialPhysicalFootprintsOverlapV1,
   createOfficialModelBaseFootprintV1,
   evaluateOfficialBaseMeasurementV1,
   evaluateOfficialCoherencyPlacementV1, evaluateOfficialPsionicTransferSetCoherencyV1,
@@ -1602,6 +1603,16 @@ function placementResolution(state, pieceInput, placementPlan, options = {}) {
     dataBundle: state.officialModelBaseGeometryDataBundle });
   if (geometry.casualtyModelIds.length !== 0 || geometry.inCoherency !== true) {
     fail("UNIT_LIFECYCLE_ALL_MODELS_MUST_BE_PLACED_IN_COHERENCY");
+  }
+  // A special-unit SET has no leading-model movement endpoint for Displacement.
+  if (options.effectKind === "set_special_unit") {
+    for (const token of state.board?.tokens || []) {
+      if (token.isRemoved || !token.ownBase) continue;
+      const blocker = createOfficialBattlefieldTokenPhysicalFootprintV1(token);
+      if (geometry.placements.some(row => doOfficialPhysicalFootprintsOverlapV1(row.footprint, blocker))) {
+        fail("UNIT_LIFECYCLE_SET_OVERLAPS_TOKEN", token.tokenId);
+      }
+    }
   }
   const positions = new Map(geometry.placements.map((entry) => [entry.modelId, entry]));
   for (const model of piece.models) {

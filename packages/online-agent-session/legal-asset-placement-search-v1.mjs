@@ -1,3 +1,5 @@
+import { createOfficialDarkSwarmGeometryPrefilterV1 } from
+  '../product-composition/official-dark-swarm-placement-v1.mjs';
 import { isDarkSwarmPointDomain } from './native-shade-point-rejection-v1.mjs';
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/transition-v1.mjs";
@@ -610,7 +612,34 @@ function specialUnitPlacementOrder(state,source,generated) {
   return [...ordered,...discarded];
 }
 
+// Compare each sampled approach to the seat's own anchor. Take turns across
+// approach families so dense lattice points cannot crowd out caster-relative
+// or existing-token choices before Native checks visibility.
+function orderPlacementFamilies(candidates) {
+  const families = Map.groupBy(candidates, candidate => candidate.sourceCandidateKind);
+  const ordered = [];
+  for (let index = 0; ordered.length < candidates.length; index++) {
+    for (const family of families.values()) {
+      if (index < family.length) ordered.push(family[index]);
+    }
+  }
+  return ordered;
+}
+
+function selectDarkSwarmOptions(pool, limit, preferred) {
+  const ranked = [...pool].sort((a, b) =>
+    pointDistance(a.coordinate, preferred) - pointDistance(b.coordinate, preferred)
+    || a.placementOptionId.localeCompare(b.placementOptionId));
+  const families = Map.groupBy(ranked, option => option.sourceCandidateKind);
+  const representatives = [...families.values()].map(family => family[0]);
+  return [...new Set([...representatives, ...ranked])].slice(0, limit).map((option, i) => ({
+    ...option, selectionFacet: i === 0 ? 'closest_to_preferred_anchor'
+      : representatives.includes(option) ? 'closest_verified_in_sampling_family' : 'anchor_distance_alternative',
+  }));
+}
+
 function candidatePrefilterFailure(state, source, contract, candidate) {
+  if (contract.darkSwarmPrefilter) return contract.darkSwarmPrefilter(candidate.coordinate);
   if(candidate.geometryRejection)return candidate.geometryRejection;
   if (contract.shade) {
     // Current and legacy transfer routes use different terrain geometry. Check
@@ -749,8 +778,10 @@ export function isStarcraftTmgAssetPlacementDomainV1(domain) {
 function placementContract(source, state) {
   const kind = placementKind(source);
   if (isDarkSwarmPointDomain(source)) {
-    return { kind, coordinateOnly: true, physicalProfile: getOfficialBattlefieldAssetComponentFootprintV1(
-      state.officialBattlefieldAssetComponentProfile, 'dark_swarm') };
+    const physicalProfile = getOfficialBattlefieldAssetComponentFootprintV1(
+      state.officialBattlefieldAssetComponentProfile, 'dark_swarm');
+    return { kind, coordinateOnly: true, physicalProfile,
+      darkSwarmPrefilter: createOfficialDarkSwarmGeometryPrefilterV1(state, source, physicalProfile) };
   }
   if(source.actionType==='set_psionic_transfer_shade'&&kind==='coordinate')
     return {kind,physicalProfile:source.constraints?.tokenProfile,shade:true};
@@ -801,6 +832,42 @@ function payments(domain) {
   return first ? [...new Set(first.map(String))].sort() : [];
 }
 
+// Older planner records carry the target in tacticalPurpose. Only bind a
+// single affirmative marker reference which exists on this board. Coordinates
+// supplied by the seat take precedence over this compatibility path.
+function shadeSearchAnchor(state, source, request) {
+  const explicit = worldPoint(request.preferredAnchor);
+  if (explicit) return {coordinate: explicit, source: 'seat_coordinate'};
+  const purpose = String(request.tacticalPurpose || '').normalize('NFKC');
+  const mentions = [...purpose.matchAll(/(?:\b(?:mission[\s_-]+)?(?:marker|objective)[\s_#-]*(\d+)\b|(?:任务点|目标点|任务标记)\s*(\d+)|(\d+)\s*号(?:任务)?点)/giu)];
+  const ids = new Set(mentions.map(m => 'mission-marker-' + Number(m[1] ?? m[2] ?? m[3])));
+  const excluded = mentions.some(m => {
+    const clause = purpose.slice(0, m.index).split(/[.;:!?，。；！？]/u).at(-1);
+    return /(?:\b(?:avoid|ignore|abandon|leave|instead of|rather than|away from|not|excluding)\b|避开|远离|放弃|不要|不去)[^,，]*$/iu.test(clause);
+  });
+  const directed = mentions.some(m => {
+    const before = purpose.slice(0, m.index).split(/[.;:!?，。；！？]/u).at(-1).trim();
+    const after = purpose.slice(m.index + m[0].length).trimStart();
+    if (!before && !after) return true;
+    if (/^(?:is not|不是目标|无需支援)/iu.test(after)) return false;
+    return /(?:\b(?:support|approach|toward[s]?|cover|contest|secure|target(?:ing)?|stage|staging|place|deploy|reinforce|anchor|advance)\b|支援|接近|靠近|部署|推进|前往|争夺|掩护)[^.;:!?，。；！？]*$/iu.test(before)
+      || /^(?:(?:lane|approach|staging)\b|方向|通道|路线)/iu.test(after)
+      || /^(?:near|at|around|by)$/iu.test(before);
+  });
+  if (directed && !excluded && ids.size === 1) {
+    const [id] = ids;
+    const markers = [...(state.board?.missionMarkers || []), ...(state.board?.markers || [])];
+    const live = markers.find(m => !m.isRemoved && (m.id ?? m.markerId) === id);
+    const coordinate = live && markerCoordinate(live);
+    if (coordinate) return {coordinate, source: 'seat_named_mission_marker', markerId: id};
+  }
+  const piece = state.pieces.find(p => p.id === source.pieceId);
+  const model = piece?.models?.find(m => !m.isDestroyed && m.isOnField !== false);
+  const coordinate = worldPoint(model);
+  if (!coordinate) throw new Error('BATTLEFIELD_ASSET_SHADE_SOURCE_UNAVAILABLE');
+  return {coordinate, source: 'caster_position'};
+}
+
 function preferredAnchor(request, width, height) {
   const supplied = worldPoint(request?.preferredAnchor);
   return supplied || {
@@ -820,7 +887,9 @@ function candidateGenerator(state, domain, request, contract) {
   const extent = tokenHalfExtents(physicalTokenProfile);
   const caster = contract.coordinateOnly && state.pieces?.find(piece => piece.id === source.pieceId);
   const casterPoint = caster && worldPoint(caster.models?.find(model => model.isOnField !== false && !model.isDestroyed));
-  const preferred = worldPoint(request?.preferredAnchor) || casterPoint || preferredAnchor(request, width, height);
+  const shadeAnchor = contract.shade ? shadeSearchAnchor(state, source, request) : null;
+  const preferred = shadeAnchor?.coordinate || worldPoint(request.preferredAnchor) || casterPoint
+    || preferredAnchor(request, width, height);
   const candidates = new Map();
   const add = (point, sourceCandidateKind) => {
     const coordinate = worldPoint(point);
@@ -867,7 +936,7 @@ function candidateGenerator(state, domain, request, contract) {
 
   ring(preferred, [0, 1_500, 3_000, 6_000], "preferred_anchor_neighborhood");
 
-  if (casterPoint) ring(casterPoint, [2_000, 3_000, 4_000, 5_000], "active_unit_neighborhood");
+  if (casterPoint) ring(casterPoint, [2_000, 3_000, 4_000, 5_000], "caster_placement_neighborhood");
 
   const entrySegments = state.officialDeploymentGeometryBinding
     ?.entryEdgesByPlayer?.[source.sideKey]?.segments || [];
@@ -931,7 +1000,7 @@ function candidateGenerator(state, domain, request, contract) {
       add({ xMilliInches: x, yMilliInches: y }, "bounded_battlefield_lattice");
     }
   }
-  return { candidates: [...candidates.values()], preferred, width, height,
+  return { candidates: [...candidates.values()], preferred, shadeAnchor, width, height,
     extent, physicalTokenProfileAvailable: object(physicalTokenProfile) };
 }
 
@@ -976,20 +1045,30 @@ export function searchStarcraftTmgLegalAssetPlacementOptionsV1(input = {}) {
   let attemptedCandidateCount = 0;
   let prefilteredCandidateCount = 0;
   let instantiatedCandidateCount = 0;
-  const orderedCandidates=contract.specialUnit ? specialUnitPlacementOrder(state,source,generated) : generated.candidates;
-  const exactPoolTarget = contract.specialUnit || contract.coordinateOnly ? maximumOptions * 2 : DEFAULT_STRATEGIC_CANDIDATE_POOL;
+  const compareAcrossFamilies = Boolean(contract.shade || contract.darkSwarmPrefilter);
+  const exactPoolTarget = contract.specialUnit || contract.coordinateOnly || contract.shade ? maximumOptions * 2 : DEFAULT_STRATEGIC_CANDIDATE_POOL;
+  const noteFailure = code => failureCounts.set(code, (failureCounts.get(code) || 0) + 1);
+  const passesPrefilter = candidate => {
+    attemptedCandidateCount++;
+    const failure = candidatePrefilterFailure(state, source, contract, candidate);
+    if (!failure) return true;
+    prefilteredCandidateCount++;
+    noteFailure(failure);
+    return false;
+  };
+  let orderedCandidates;
+  if (compareAcrossFamilies) {
+    const nearest = [...generated.candidates].sort((a, b) =>
+      pointDistance(a.coordinate, generated.preferred) - pointDistance(b.coordinate, generated.preferred));
+    const eligible = nearest.slice(0, maximumCandidateAttempts).filter(passesPrefilter);
+    orderedCandidates = orderPlacementFamilies(eligible);
+  } else {
+    const ordered = contract.specialUnit ? specialUnitPlacementOrder(state, source, generated) : generated.candidates;
+    orderedCandidates = ordered.slice(0, maximumCandidateAttempts);
+  }
   for (const candidate of orderedCandidates) {
-    if (attemptedCandidateCount >= maximumCandidateAttempts
-      || candidatePool.length >= exactPoolTarget) break;
-    attemptedCandidateCount += 1;
-    const prefilterFailure = candidatePrefilterFailure(
-      state, source, contract, candidate);
-    if (prefilterFailure) {
-      prefilteredCandidateCount += 1;
-      failureCounts.set(prefilterFailure,
-        Number(failureCounts.get(prefilterFailure) || 0) + 1);
-      continue;
-    }
+    if (candidatePool.length >= exactPoolTarget) break;
+    if (!compareAcrossFamilies && !passesPrefilter(candidate)) continue;
     const parameters = contract.kind === "coordinate"
       ? { ...clone(baseParameters), coordinate: clone(candidate.coordinate) }
       : { ...clone(baseParameters),
@@ -1027,8 +1106,8 @@ export function searchStarcraftTmgLegalAssetPlacementOptionsV1(input = {}) {
       failureCounts.set(code, Number(failureCounts.get(code) || 0) + 1);
     }
   }
-  const selectedOptions = selectStarcraftTmgStrategicAssetPlacementOptionsV1(
-    candidatePool, maximumOptions, generated.preferred);
+  const selectOptions = contract.darkSwarmPrefilter ? selectDarkSwarmOptions : selectStarcraftTmgStrategicAssetPlacementOptionsV1;
+  const selectedOptions = selectOptions(candidatePool, maximumOptions, generated.preferred);
   const omegaEstimateCache = new Map();
   const options = selectedOptions.map((option) => {
     const riskProjection = omegaIncomingRiskProjection(
@@ -1048,6 +1127,7 @@ export function searchStarcraftTmgLegalAssetPlacementOptionsV1(input = {}) {
     pieceId: source.pieceId,
     effectKind: source.effectKind || null,
     preferredAnchor: generated.preferred,
+    ...(generated.shadeAnchor ? {searchAnchor: generated.shadeAnchor} : {}),
     physicalTokenHalfExtentsMilliInches: generated.extent,
     physicalTokenProfileAvailable: generated.physicalTokenProfileAvailable,
     missingPhysicalProfileHandledByExactRulesFiltering:
@@ -1068,6 +1148,8 @@ export function searchStarcraftTmgLegalAssetPlacementOptionsV1(input = {}) {
       exactInstantiationCount: instantiatedCandidateCount,
       maximumCandidateAttempts,
       maximumOptions,
+      ...(compareAcrossFamilies ? { candidateOrder: 'anchor_distance_then_sampling_family',
+        geometrySurvivorCount: orderedCandidates.length, exactPoolTarget } : {}),
       ...(contract.specialUnit?{exactPoolTarget,candidateOrder:'anchor_objective_enemy_clearance_interleaved'}:{}),
       strategicCandidatePoolCount: candidatePool.length,
       candidateGenerationDeterministic: true,
@@ -1075,7 +1157,8 @@ export function searchStarcraftTmgLegalAssetPlacementOptionsV1(input = {}) {
       everySurvivorStillRequiresExactRulesInstantiation: true,
       strategyRequestOrOptionBudgetReducedForPerformance: false,
       betterOptionMayExist:
-        attemptedCandidateCount < generated.candidates.length,
+        attemptedCandidateCount < generated.candidates.length
+        || (compareAcrossFamilies && instantiatedCandidateCount < orderedCandidates.length),
       returnedMaximumMeansObservedBoundedCandidatePoolOnly: true,
       globalContinuousMaximumCertified: false,
       returnedOptionsAreStrategicallyDiverse: true,
