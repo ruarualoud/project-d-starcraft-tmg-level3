@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>波兰首轮 · 星际争霸战桌</title>
+<link rel="stylesheet" href="./search-replay.css">
+<script defer src="./search-replay-data.js"></script><script defer src="./search-replay-media.js"></script><script defer src="./search-budget-data.js"></script><script defer src="./search-replay.js"></script><script defer src="./search-budget.js"></script>
+<script defer src="./live-table.js"></script></head>
+<body>
+<header><div class="mast"><a href="./index.html">Battle Lab</a><span>/</span> 星际争霸桌面战棋</div><a id="pairing" target="_blank" rel="noreferrer">赛事对阵 ↗</a></header>
+<main>
+<section class="intro"><div><p class="eyebrow">POLISH CHAMPIONSHIP &nbsp; / &nbsp; ROUND 01</p><h1>波兰首轮<span>战桌回放</span></h1><p id="subtitle"></p><a href="http://127.0.0.1:18946/desk?scene=equipped">实装双表 · 从第一手部署开始 ↗</a>　<a href="http://127.0.0.1:18945/desk?scene=r2">在本回放的规则下试走 ↗</a></div><div id="score" aria-live="polite"></div></section>
+<div class="layout">
+<section class="table" id="mainTable"><div class="sectionbar"><h2>战场</h2><span id="geometry"></span></div>
+<div class="transport"><div class="sectionbar"><strong id="step"></strong><span id="clock"></span></div>
+<label for="seek" class="sr">回放步数</label><input id="seek" type="range" value="0" min="0" step="1">
+<div class="controls"><button id="prev">← 上一步</button><button id="next">下一步 →</button><label>跳至 <select id="jump" aria-label="跳至关键节点"></select></label><a id="playFromStep" href="http://127.0.0.1:18945/desk?scene=opening">从这一步进原战桌 ↗</a></div></div>
+<div class="board-scroll"><svg id="board" role="group" aria-label="双方部署、模型位置、地形及五个目标点"></svg></div>
+<div class="legend"><span><b class="dot one"></b>人族</span><span><b class="dot two"></b>神族</span><span>◎ 目标点</span><span>▧ 地形</span><button id="zoom" aria-pressed="false">放大战场</button></div>
+<div class="unit-inspector"><img id="unitPortrait" hidden alt=""><div><strong id="selected">点击模型查看单位</strong><p id="formation"></p></div></div>
+</section>
+<aside><section class="pane"><div class="sectionbar"><h2>当前行动</h2><span id="who"></span></div><h3 id="action"></h3><p id="actor"></p><div id="events"></div><div id="rolls"></div><details><summary>当前局面哈希</summary><code id="hash" style="overflow-wrap:anywhere"></code></details></section>
+<section class="pane"><h2>本回放规则下的人族独胜区间</h2><strong class="prob" id="prob"></strong><figure class="trajectory"><svg id="boundsChart" viewBox="0 0 220 32" preserveAspectRatio="none" role="img" aria-label="逐步胜率区间，斜纹表示未知"></svg><figcaption>从开局到终局 · 斜纹为未知，绿线为已确定的值</figcaption></figure><p id="why"></p><p id="delta"></p><p id="coverage"></p></section>
+<section class="pane"><div class="sectionbar"><h2>关键走法</h2><select id="key" aria-label="选择关键一步"></select></div><div id="fork"></div></section>
+</aside></div>
+<div class="lower"><section class="pane"><h2>比赛录像对照</h2><p id="setting"></p><p id="human"></p><a id="video" target="_blank" rel="noreferrer"></a><div class="rosterlinks" id="filmLists"></div><p id="historical"></p><p id="receipt" class="incidental"></p></section>
+<section class="pane"><h2>参赛军表</h2><div id="armies"></div></section></div>
+<section class="pane" id="reversePanel" hidden><h2>从终局往回找</h2><div id="regression"></div></section>
+<section class="pane" id="budgetPanel" hidden><div class="sectionbar"><h2>固定双表预算搜索</h2><label>起点 <select id="budgetJob"></select></label><a href="#mainTable" id="budgetOrigin">在主线查看起点 ↑</a></div>
+<p id="budgetSummary"></p><p id="budgetGaps"></p>
+<div class="budget-controls"><button id="budgetPrev">← 分支上一步</button><label>分支步数 <input id="budgetSeek" type="range" min="0" value="0" step="1"></label><button id="budgetNext">分支下一步 →</button><strong id="budgetStep"></strong><label><input type="checkbox" id="detailView" checked>编队近景</label></div>
+<div id="budgetBoards"></div><p id="budgetDice"></p></section>
+</main>
+</body></html>

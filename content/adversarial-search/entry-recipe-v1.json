@@ -1,0 +1,377 @@
+{
+  "schema": "starcraft-search-legal-entry-recipe/v1",
+  "releaseId": "wave4-u98-c88-r50-pvp-data-engineering-v5",
+  "rulesRuntimeHash": "21770aa1315e88789d31d51c010ce848093ee41c53ac2557d8bd00cc1d2c9636",
+  "source": "extracted from this version verified Native prefix; recipe is action intent, not a state or a receipt",
+  "steps": [
+    {
+      "actionType": "resolve_mission_start_of_round",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "choose_first_actor",
+      "chosenFirstActorSideKey": "player1",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "deploy",
+      "pieceId": "attacker",
+      "kind": "parameterized",
+      "parameters": {
+        "leadingModelId": "attacker-model-1",
+        "entrySegmentId": "red-entry-1",
+        "entryAlongEdgeMilliInches": 10800,
+        "path": [
+          {
+            "xMilliInches": 10800,
+            "yMilliInches": 31100,
+            "elevation": "ground",
+            "supportTerrainIds": [],
+            "rotationDegrees": 0
+          }
+        ],
+        "placements": []
+      },
+      "rolls": []
+    },
+    {
+      "actionType": "finish_activation",
+      "pieceId": "attacker",
+      "kind": "parameterized",
+      "parameters": {},
+      "rolls": []
+    },
+    {
+      "actionType": "deploy",
+      "pieceId": "defender",
+      "kind": "parameterized",
+      "parameters": {
+        "leadingModelId": "defender-model-1",
+        "entrySegmentId": "blue-entry-1",
+        "entryAlongEdgeMilliInches": 10800,
+        "path": [
+          {
+            "xMilliInches": 10800,
+            "yMilliInches": 4900,
+            "elevation": "ground",
+            "supportTerrainIds": [],
+            "rotationDegrees": 0
+          }
+        ],
+        "placements": []
+      },
+      "rolls": []
+    },
+    {
+      "actionType": "finish_activation",
+      "pieceId": "defender",
+      "kind": "parameterized",
+      "parameters": {},
+      "rolls": []
+    },
+    {
+      "actionType": "pass",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "pass",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "choose_first_actor",
+      "chosenFirstActorSideKey": "player1",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "pass",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "pass",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "choose_first_actor",
+      "chosenFirstActorSideKey": "player1",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "pass",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "pass",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "determine_current_product_mission_marker_control",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "score_mission",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "check_mission_end_game",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "resolve_current_product_end_of_round_effects",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "resolve_current_product_cleanup_refresh",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "resolve_current_product_next_round_initiative",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": [
+        6,
+        6,
+        1,
+        1
+      ]
+    },
+    {
+      "actionType": "resolve_mission_start_of_round",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "choose_first_actor",
+      "chosenFirstActorSideKey": "player1",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "move",
+      "pieceId": "attacker",
+      "kind": "parameterized",
+      "parameters": {
+        "leadingModelId": "attacker-model-1",
+        "path": [
+          {
+            "xMilliInches": 10800,
+            "yMilliInches": 25100,
+            "elevation": "ground",
+            "supportTerrainIds": [],
+            "rotationDegrees": 0
+          }
+        ],
+        "placements": []
+      },
+      "rolls": []
+    },
+    {
+      "actionType": "finish_activation",
+      "pieceId": "attacker",
+      "kind": "parameterized",
+      "parameters": {},
+      "rolls": []
+    },
+    {
+      "actionType": "move",
+      "pieceId": "defender",
+      "kind": "parameterized",
+      "parameters": {
+        "leadingModelId": "defender-model-1",
+        "path": [
+          {
+            "xMilliInches": 10800,
+            "yMilliInches": 10900,
+            "elevation": "ground",
+            "supportTerrainIds": [],
+            "rotationDegrees": 0
+          }
+        ],
+        "placements": []
+      },
+      "rolls": []
+    },
+    {
+      "actionType": "finish_activation",
+      "pieceId": "defender",
+      "kind": "parameterized",
+      "parameters": {},
+      "rolls": []
+    },
+    {
+      "actionType": "pass",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "pass",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "choose_first_actor",
+      "chosenFirstActorSideKey": "player1",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "pass",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "pass",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "choose_first_actor",
+      "chosenFirstActorSideKey": "player1",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "pass",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "pass",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "determine_current_product_mission_marker_control",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "score_mission",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "check_mission_end_game",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "resolve_current_product_end_of_round_effects",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "resolve_current_product_cleanup_refresh",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "resolve_current_product_next_round_initiative",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "resolve_mission_start_of_round",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "choose_first_actor",
+      "chosenFirstActorSideKey": "player1",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "move",
+      "pieceId": "attacker",
+      "kind": "parameterized",
+      "parameters": {
+        "leadingModelId": "attacker-model-1",
+        "path": [
+          {
+            "xMilliInches": 10800,
+            "yMilliInches": 19100,
+            "elevation": "ground",
+            "supportTerrainIds": [],
+            "rotationDegrees": 0
+          }
+        ],
+        "placements": []
+      },
+      "rolls": []
+    },
+    {
+      "actionType": "finish_activation",
+      "pieceId": "attacker",
+      "kind": "parameterized",
+      "parameters": {},
+      "rolls": []
+    },
+    {
+      "actionType": "pass",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "pass",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    },
+    {
+      "actionType": "choose_first_actor",
+      "chosenFirstActorSideKey": "player1",
+      "kind": "finite",
+      "parameters": null,
+      "rolls": []
+    }
+  ]
+}

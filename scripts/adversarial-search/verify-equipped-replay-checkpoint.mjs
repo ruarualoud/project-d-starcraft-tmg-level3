@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {inflateRawSync} from 'node:zlib';
+import {directory,writeJson} from './poland-budget-root.mjs';
+import {restoreEquippedPolandRoom} from './poland-equipped-room.mjs';
+import {createEquippedReplayReader,verifiedEquippedStep} from './poland-equipped-history.mjs';
+import {readVerifiedPosition} from './poland-verified-positions.mjs';
+
+const revision=Number(process.argv[2]??64);
+const step=verifiedEquippedStep(revision);
+assert(step,'Choose a cold-verified source step');
+const {room}=restoreEquippedPolandRoom();
+const reader=createEquippedReplayReader(room);
+const prepared=reader.at(revision);
+const started=performance.now();
+const restored=readVerifiedPosition(room.engine,room.initial,step.receipt);
+const restoreMilliseconds=Math.round(performance.now()-started);
+assert(restored);
+assert.deepEqual(restored,prepared);
+assert.equal(restored.stateHash,step.receipt.postStateHash);
+assert.equal(restored.journalHeadHash,step.receipt.journalHash);
+const path=new URL('equipped-match/verified/positions/'+revision+'.deflate',directory);
+const bytes=fs.readFileSync(path);
+const changed=JSON.parse(inflateRawSync(bytes));
+changed.state.scores.player1+=1;
+assert.equal(room.engine.verifyCheckpoint(changed,room.initial.matchBinding).ok,false);
+const result={revision,binding:restored.matchBindingHash,state:restored.stateHash,journal:restored.journalHeadHash,
+  checkpointBytes:bytes.length,restoreMilliseconds,alteredScoreRejected:true,trainingTruth:false};
+writeJson(new URL('equipped-match/checkpoint-'+revision+'.public.json',directory),result);
+console.log(result);

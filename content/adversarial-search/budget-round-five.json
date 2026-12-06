@@ -1,0 +1,18 @@
+{
+  "schema": "fixed-match-search/v1",
+  "matchup": "poland-r1-acropolis",
+  "rootRevision": 198,
+  "depth": 45,
+  "goal": "player1",
+  "markers": [
+    2,
+    4
+  ],
+  "formations": [
+    "wedge"
+  ],
+  "responses": [
+    "contest",
+    "hold"
+  ]
+}

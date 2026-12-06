@@ -1,0 +1,14 @@
+body.live-mode main > :not(#liveTable) { display:none; }
+#liveTable[hidden],#liveTable [hidden] { display:none; }
+#liveTable h1 { font-size:clamp(1.65rem,4vw,3rem); margin:.4em 0 0; }
+.live-layout { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(285px,1fr); gap:14px; align-items:start; }
+.live-toolbar,.live-tools,.live-inline { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:.65rem 0; }
+.live-controls>label,.live-controls #liveGeometry>label { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin:.45rem 0; }
+.live-toolbar input,.live-controls input[type=number] { width:5.4rem; }
+.live-controls select { max-width:77%; } .live-controls textarea,.live-controls pre { width:100%; box-sizing:border-box; white-space:pre-wrap; overflow-wrap:anywhere; }
+.live-controls pre { max-height:12em; overflow:auto; font-size:.72rem; }
+#liveBoard { width:100%; display:block; background:#192a2c; aspect-ratio:1.5; }
+#liveStatus { min-height:1.5em; color:#eedf97; } #liveSamples { display:grid; gap:4px; max-height:17em; overflow:auto; }
+#liveSamples button { text-align:left; } #liveSamples [aria-pressed=true] { border-color:#ead17b; }
+#liveApply { background:#315450; } #liveApply:disabled { opacity:.45; }
+@media (max-width:850px) { .live-layout { grid-template-columns:1fr; } }

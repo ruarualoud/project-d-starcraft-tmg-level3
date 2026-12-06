@@ -1,0 +1,191 @@
+{
+  "event": "2026 波兰冠军赛",
+  "round": 1,
+  "roundUrl": "https://championshub.app/starcraft/events/865c8da9-9462-4918-9d5c-9ddb22b5d6ea/round/22d93c12-327f-4ebb-bed4-a13cb9adfb16",
+  "video": "https://www.youtube.com/watch?v=pqa9jF_6AOw",
+  "historicalMap": {"number": 5, "seconds": 523},
+  "historicalResult": {"result": "draw", "scores": null, "seconds": 1629},
+  "observations": [
+    {"round": 1, "seconds": 744, "note": "BonkTable 说他把掠夺者往回撤，以避开不朽者的射程。"},
+    {"round": 2, "seconds": 972, "note": "据 BonkTable 解说，Renon 用塔萨达尔布墙，进一步挡住人族接近坡道的路线。"},
+    {"round": 3, "seconds": 1173, "note": "BonkTable 回顾陆战队集火塔萨达尔后，塔萨达尔剩一点生命并撤出雷诺的射程。"},
+    {"round": 4, "seconds": 1429, "note": "据解说，渡鸦和陆战队开始向不朽者所在方向移动。"},
+    {"round": 5, "seconds": 1589, "note": "解说指出，神族用一队狂热者接战掠夺者。"}
+  ],
+  "chapters": {
+    "terran": 116,
+    "protoss": 366,
+    "movement": [
+      521,
+      842,
+      1057,
+      1297,
+      1488
+    ],
+    "assault": [
+      741,
+      955,
+      1164,
+      1412,
+      1585
+    ]
+  },
+  "sides": {
+    "player1": {
+      "name": "Mass Von BonkTable",
+      "url": "https://championshub.app/starcraft/events/865c8da9-9462-4918-9d5c-9ddb22b5d6ea/round/22d93c12-327f-4ebb-bed4-a13cb9adfb16?submission=c79adb56-bab8-4c11-b752-4a47c1d7671c",
+      "faction": "nova_covert_ops",
+      "missions": ["Fire in the Sky", "Gather the Resources"],
+      "deployments": ["Breach", "Meeting Engagement"],
+      "cards": [
+        "academy",
+        "barracks",
+        "barracks__proxy_",
+        "barracks__tech_lab_",
+        "engineering_bay",
+        "orbital_command"
+      ],
+      "assets": [
+        "Auto-Turret",
+        "Sabotage Drone"
+      ],
+      "units": [
+        [
+          "marauder",
+          "large",
+          370,
+          "Veteran of Tarsonis",
+          "Laser Targeting Systems"
+        ],
+        [
+          "marauder",
+          "small",
+          180,
+          "Laser Targeting Systems"
+        ],
+        [
+          "marauder",
+          "small",
+          180,
+          "Laser Targeting Systems"
+        ],
+        [
+          "marine",
+          "large",
+          270,
+          "AGG-12",
+          "Rocket Launcher"
+        ],
+        [
+          "marine",
+          "large",
+          270,
+          "AGG-12",
+          "Rocket Launcher"
+        ],
+        [
+          "medic",
+          "small",
+          120
+        ],
+        [
+          "medic",
+          "small",
+          120
+        ],
+        [
+          "raven",
+          "small",
+          210,
+          "Internal Tech Module",
+          "Seeker Missile"
+        ],
+        [
+          "jim_raynor",
+          "small",
+          280,
+          "C-14 Rifle"
+        ]
+      ]
+    },
+    "player2": {
+      "name": "Renon",
+      "url": "https://championshub.app/starcraft/events/865c8da9-9462-4918-9d5c-9ddb22b5d6ea/round/22d93c12-327f-4ebb-bed4-a13cb9adfb16?submission=e39e388a-25d4-41ef-ae51-b62a95120a5d",
+      "faction": "daelaam",
+      "missions": ["Fire in the Sky", "Hold Position"],
+      "deployments": ["Meeting Engagement", "Acropolis"],
+      "cards": [
+        "warp_prism",
+        "twilight_council",
+        "observer",
+        "power_field",
+        "overcharged_nexus",
+        "gateway"
+      ],
+      "units": [
+        [
+          "tassadar",
+          "small",
+          230
+        ],
+        [
+          "sentry",
+          "small",
+          150,
+          "Hallucination"
+        ],
+        [
+          "immortal",
+          "small",
+          320,
+          "For the Ancients",
+          "Shield Overcharge"
+        ],
+        [
+          "stalker",
+          "small",
+          180,
+          "Path of Shadows"
+        ],
+        [
+          "stalker",
+          "small",
+          180,
+          "Path of Shadows"
+        ],
+        [
+          "adept",
+          "small",
+          180,
+          "Glaive Strike"
+        ],
+        [
+          "adept",
+          "small",
+          180,
+          "Glaive Strike"
+        ],
+        [
+          "zealot",
+          "small",
+          200,
+          "Leg Enhancements",
+          "Zealous Round"
+        ],
+        [
+          "zealot",
+          "small",
+          200,
+          "Leg Enhancements",
+          "Zealous Round"
+        ],
+        [
+          "zealot",
+          "small",
+          180,
+          "Zealous Round"
+        ]
+      ]
+    }
+  }
+}

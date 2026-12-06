@@ -1,0 +1,1977 @@
+{
+  "plan": "de0a7958",
+  "route": "adversarial-search",
+  "baseline": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+  "upstreamHandoff": "fce5678a",
+  "rescueEntries": 317,
+  "sourceFiles": 280,
+  "heldFiles": 37,
+  "deletedPaths": [],
+  "protected": [
+    {
+      "path": "apps/starcraft-tmg-battle-lab/index.html",
+      "sha256": "e6cf2ff9358323f09713b90850775a5af20fa08cd07af06ee9055b9e52a70782",
+      "bytes": 14519,
+      "change": " M",
+      "gitBlob": "d479222add7d698805ab61e73e8a157ccf59af80"
+    },
+    {
+      "path": "apps/starcraft-tmg-battle-lab/live-table.css",
+      "sha256": "4b17c230bc50a545a448390e169c375c317b7817a0016ddc6a5cdee5926775ef",
+      "bytes": 1334,
+      "change": "??",
+      "gitBlob": "a3bc9e93c5f181d25f136f5da10c83f6f61aa63f"
+    },
+    {
+      "path": "apps/starcraft-tmg-battle-lab/live-table.js",
+      "sha256": "f12e33bf440e3ac6d7a094bd9197a872b9530fddca087aeb186bb50a55d08116",
+      "bytes": 317,
+      "change": "??",
+      "gitBlob": "d03b36a4f331a106e980b973d40ae3094d01b0b3"
+    },
+    {
+      "path": "apps/starcraft-tmg-battle-lab/player-impact.js",
+      "sha256": "894dd407d89e3e06735362c20396409985ca529d2a120b7c666cdc061a2c7cc6",
+      "bytes": 2228,
+      "change": "??",
+      "gitBlob": "df7feba4f9056627db8adaf08524766d6733eb82"
+    },
+    {
+      "path": "apps/starcraft-tmg-battle-lab/player-search.css",
+      "sha256": "3619933ff076065cbdfcb4a0f2fec3fd7c3e06cf8049e17413def36d8ae9626f",
+      "bytes": 2101,
+      "change": "??",
+      "gitBlob": "88c676952716d5f70fedef9234b1c851011c8f30"
+    },
+    {
+      "path": "apps/starcraft-tmg-battle-lab/player-search.html",
+      "sha256": "55def004cca7669fb6d96f8595863639cf2ba02b5cb3e8a4d513f0757532f941",
+      "bytes": 2036,
+      "change": "??",
+      "gitBlob": "31c95c33e7ff18a7adcbaf740ca8f88927adb8f1"
+    },
+    {
+      "path": "apps/starcraft-tmg-battle-lab/player-search.js",
+      "sha256": "969ae3bfcccdaa7239ef3e17be7500366a4c1d639d9bcc7701db847611874558",
+      "bytes": 254457,
+      "change": "??",
+      "gitBlob": "03757670006a7d7e22b4328a5d83a0e278aaef60"
+    },
+    {
+      "path": "apps/starcraft-tmg-battle-lab/search-budget-data.js",
+      "sha256": "b5e9a2044ecdaa4efb264838bb5fb7df542fc2a3f6a48109f003c16e233bb367",
+      "bytes": 296600,
+      "change": "??",
+      "gitBlob": "882cfa0fbf84d441a8e9982f6faff04bc6ccc346"
+    },
+    {
+      "path": "apps/starcraft-tmg-battle-lab/search-budget.js",
+      "sha256": "ac28949d133883e48fc48381c97d1969ccc8c1f123a8a427b9deb54e2ab62b34",
+      "bytes": 7250,
+      "change": "??",
+      "gitBlob": "49b2066f574663990bc5711f535984be83fcf5cc"
+    },
+    {
+      "path": "apps/starcraft-tmg-battle-lab/search-replay-data.js",
+      "sha256": "8c4d6fe4348d4782353a1f42ad962e0eeb9b5870f85f4e63474bf442521b7572",
+      "bytes": 245625,
+      "change": "??",
+      "gitBlob": "cad0678396098fc5b77dba62bf7ab3c3e4056f84"
+    },
+    {
+      "path": "apps/starcraft-tmg-battle-lab/search-replay-media.js",
+      "sha256": "10ef3c5d98429e7e77228ec1f741f6c78871c6f90c6170add15688e347f5c34b",
+      "bytes": 6988,
+      "change": "??",
+      "gitBlob": "98d71908228070dfc4f8d01a79c79c0a8855a6b1"
+    },
+    {
+      "path": "apps/starcraft-tmg-battle-lab/search-replay.css",
+      "sha256": "bd5e6a401bc287a4c42cd08a8d999114fc60882a8be8ef9e3d7c3974a054bc46",
+      "bytes": 6348,
+      "change": "??",
+      "gitBlob": "7500e81923492c6d831107ea26342d231f3bfd40"
+    },
+    {
+      "path": "apps/starcraft-tmg-battle-lab/search-replay.html",
+      "sha256": "3d52072fabda3dda5118b7a7096bca16ae614b77d77bdf7407904da04fb7e138",
+      "bytes": 4467,
+      "change": "??",
+      "gitBlob": "b628afb57d2b35082317954b99f3ece228d45ad7"
+    },
+    {
+      "path": "apps/starcraft-tmg-battle-lab/search-replay.js",
+      "sha256": "b3a03aa94854bf597a5b1398ccd1a1593fc178f61bdcdfa82da7117a1c1b5f53",
+      "bytes": 29208,
+      "change": "??",
+      "gitBlob": "429dd3c13de8925179d8ed40fcde812b84e0e48f"
+    },
+    {
+      "path": "content/adversarial-search/budget-opening.json",
+      "sha256": "859d8e09b931d0aaca0469a678c3f455d6bc18a362abdcad704453f93c6c5a47",
+      "bytes": 263,
+      "change": "??",
+      "gitBlob": "7f6e969575a6f1d09c97e288cb1217c2479777c6"
+    },
+    {
+      "path": "content/adversarial-search/budget-round-five.json",
+      "sha256": "17cfc7ad7a6e6c35674a9f986d217e47a58074bb23daf19a67a4a334eaeaf8fc",
+      "bytes": 251,
+      "change": "??",
+      "gitBlob": "4360c98be70181da689290a610d671794f8f861e"
+    },
+    {
+      "path": "content/adversarial-search/entry-recipe-v1.json",
+      "sha256": "870ec435148a9209c7a08bd0103862adb52ee71e2e1af9cff749ff75f431b4be",
+      "bytes": 8539,
+      "change": "??",
+      "gitBlob": "d31a0de4bc28fcbfc3fb92404f94a32197d356db"
+    },
+    {
+      "path": "content/adversarial-search/poland-r1.json",
+      "sha256": "7291c5198cd5cc7136c6041172ec60b25d2141a43965f15ef156ed5875d41610",
+      "bytes": 4594,
+      "change": "??",
+      "gitBlob": "b656ec190d82c60951bb7094e433790051ccb0fd"
+    },
+    {
+      "path": "docs/development/adversarial-search/README.zh-CN.md",
+      "sha256": "89d1ca23621dbb971f6a2e4521ea9ea26d7e08222ba38c57ac276575218eafa4",
+      "bytes": 5191,
+      "change": "??",
+      "gitBlob": "62208eb7513d6f3220d4310590665f4fecfdd2b7"
+    },
+    {
+      "path": "docs/development/adversarial-search/deployment-to-outcome.zh-CN.md",
+      "sha256": "65c52854aaa9f8c16f610e44c151f91e66b7032204279f0821b201b5505eddbf",
+      "bytes": 55416,
+      "change": "??",
+      "gitBlob": "1706dc9fb937e63764bbe8c7fdadfb7325cf330d"
+    },
+    {
+      "path": "docs/development/adversarial-search/fixed-budget.zh-CN.md",
+      "sha256": "809eae512d233b03d58a1dffa16884ae49c8308246b3a0b6dfeafd7bb525d337",
+      "bytes": 13973,
+      "change": "??",
+      "gitBlob": "5b6a6698070b7f7fa165c9db2178dd9cca133240"
+    },
+    {
+      "path": "docs/development/adversarial-search/fixed-pair-acceptance.zh-CN.md",
+      "sha256": "ecf19f0dde48b65ae0e8180362dbd769856480dec7e97af26bacbb50c15c01c8",
+      "bytes": 189080,
+      "change": "??",
+      "gitBlob": "4fefd8aa99ce7ab824325f122ccb924bd4221404"
+    },
+    {
+      "path": "docs/development/adversarial-search/full-match-roadmap.zh-CN.md",
+      "sha256": "eecd592122823b69ed0b7277c85ea97997b50fc5262a98453201ba0ef8498195",
+      "bytes": 6064,
+      "change": "??",
+      "gitBlob": "2c5513c42fc2b836e3033a72be41025173219120"
+    },
+    {
+      "path": "docs/development/adversarial-search/full-match.zh-CN.md",
+      "sha256": "c6fcab17229f427913f352b038a977375f359aef62193f2340b86baab40d0434",
+      "bytes": 5657,
+      "change": "??",
+      "gitBlob": "6f9f5a97bde106df69519363cfa340f63ad733a0"
+    },
+    {
+      "path": "docs/development/adversarial-search/operable-table.zh-CN.md",
+      "sha256": "21a329c19cdb9e17d27e69e5ec28c33b9daa3bf74175dffcc1d5ccd902174a47",
+      "bytes": 4891,
+      "change": "??",
+      "gitBlob": "0dc973ef7154bd9197eb9e65ab4ef66b855f93b5"
+    },
+    {
+      "path": "docs/development/adversarial-search/poland-r1.zh-CN.md",
+      "sha256": "38eac11e361910137f0ada72de30f34f610dc61069a34cddba7012da9e9eaa22",
+      "bytes": 15658,
+      "change": "??",
+      "gitBlob": "b3e6bb656c2d08fedbe766ef26ccb8263d1e7a11"
+    },
+    {
+      "path": "docs/development/adversarial-search/report.zh-CN.md",
+      "sha256": "2bf765610fe1d53da586f040a5e3fc43a57d9966fbe657017173d75f6f033444",
+      "bytes": 9140,
+      "change": "??",
+      "gitBlob": "b6819a2df4f16c5f0e823a05d10b6b23d3f06ac4"
+    },
+    {
+      "path": "docs/development/adversarial-search/scope.zh-CN.md",
+      "sha256": "7044261a26c5ab52c7f11ca45809841c6ed9ee3bc7040cbd5c8617d63726684f",
+      "bytes": 3042,
+      "change": "??",
+      "gitBlob": "08652f7a96db342f01b06f3923bd50d1870108c4"
+    },
+    {
+      "path": "docs/development/adversarial-search/search-acceptance-checklist.zh-CN.md",
+      "sha256": "477d8cf7344ba30830cf81f99296680e1946ed5036401555befd4865bbdb41b7",
+      "bytes": 13654,
+      "change": "??",
+      "gitBlob": "07c50c6a3be276f1e6a7878a6b2419544039a882"
+    },
+    {
+      "path": "docs/development/adversarial-search/search-implementation-guide.zh-CN.md",
+      "sha256": "5c6efd0ca3eb66a27d856ea15f23d819afc9ab808ab48266e6114031ea51f4e9",
+      "bytes": 28288,
+      "change": "??",
+      "gitBlob": "25ce91bc5018d59e9663fc62c706b3bec5a84409"
+    },
+    {
+      "path": "scripts/adversarial-search/adapter.mjs",
+      "sha256": "26a5e674d12a902f42e884932deb558ec4b4d32fd16f1aa74f435e84b7416e15",
+      "bytes": 8262,
+      "change": "??",
+      "gitBlob": "6eb462f7eb01166df128353c548470cf4f95c3a9"
+    },
+    {
+      "path": "scripts/adversarial-search/audit-chance-omission.mjs",
+      "sha256": "0c33967d5607ff45d591b8b6831ffba30e4c905857213f52a6e4b100150c8c79",
+      "bytes": 4502,
+      "change": "??",
+      "gitBlob": "db4e28ffc8cc544c36b74514d45ea1cd60b18d8e"
+    },
+    {
+      "path": "scripts/adversarial-search/build-reverse.mjs",
+      "sha256": "c20996f25062692def16f4863e271a9e6bc3adef30430cf80f1825ef19ee7683",
+      "bytes": 1633,
+      "change": "??",
+      "gitBlob": "e23a0ee79537d48b9bed581a97341ec2fba7232a"
+    },
+    {
+      "path": "scripts/adversarial-search/check-poland-original-action-graph.mjs",
+      "sha256": "9dd3adaff777c40d43abe74daa8574b7bf4e92eada6b6f7cc4aa9c624b951b57",
+      "bytes": 2150,
+      "change": "??",
+      "gitBlob": "ea5883dfec81da9c13b9b7b238163fd61f35874b"
+    },
+    {
+      "path": "scripts/adversarial-search/check-poland-original-graph-replay.mjs",
+      "sha256": "c96ae5ebb727eb7cbffc3985e3fd37d1caf5b5f574f9a58eee63b0c6e43d84a3",
+      "bytes": 25910,
+      "change": "??",
+      "gitBlob": "28f285b896dfb39107b9c5df69bf87cee995531e"
+    },
+    {
+      "path": "scripts/adversarial-search/check-poland-original-player-draft.mjs",
+      "sha256": "606479e4650702d58b5ba48113c4a28c86757d6cd7a1c0a7941a01d07f27b082",
+      "bytes": 6428,
+      "change": "??",
+      "gitBlob": "0f40b4645a4b3fae5394955be20d3801908da59c"
+    },
+    {
+      "path": "scripts/adversarial-search/check-poland-photon-formations.mjs",
+      "sha256": "10a73f65e0be84ff1e4064535ced0c8909dd1172eabf7f10e04b6501c46fe61b",
+      "bytes": 4088,
+      "change": "??",
+      "gitBlob": "3d2c05b590508c82d33e1cbc67a4429e076707b7"
+    },
+    {
+      "path": "scripts/adversarial-search/check-poland-photon-opening-input.mjs",
+      "sha256": "7bf91888f1a6e19065d94a513e8ded63be518c3feb4c5c5c63f5c461d52e8424",
+      "bytes": 4156,
+      "change": "??",
+      "gitBlob": "184a983f6c528cb1d20ef139cbf4df56a6755c8a"
+    },
+    {
+      "path": "scripts/adversarial-search/close.mjs",
+      "sha256": "92a73a6dd9e7e6e344b256e60ad9e29792640ed74383beecd14cd0cc1ddfe7d9",
+      "bytes": 4150,
+      "change": "??",
+      "gitBlob": "cdd287c38ced39889296bce2ca4f7ebc60bc7b00"
+    },
+    {
+      "path": "scripts/adversarial-search/delivery.mjs",
+      "sha256": "33c68e54f442dd45541cad437eca4659f6f45e6cbe4dc1cd86287b935201e96f",
+      "bytes": 4760,
+      "change": "??",
+      "gitBlob": "e685f1fb8e609140d93e96aa61672006c8297f4b"
+    },
+    {
+      "path": "scripts/adversarial-search/entry-recipe.mjs",
+      "sha256": "4a170232271cf9c094079d7c0b2cda78338bb74a70cb45a970207d9ee5e59fa0",
+      "bytes": 1323,
+      "change": "??",
+      "gitBlob": "30250f176f8e99f9cf388fb86e1617550e6e81d2"
+    },
+    {
+      "path": "scripts/adversarial-search/fixed-budget-job.mjs",
+      "sha256": "e49b9568d89b996bf4a40f0d2c8356a67007422121a94927d40219d1247f283d",
+      "bytes": 4924,
+      "change": "??",
+      "gitBlob": "0f4428515d929390cc9b0f661e3527c43733e904"
+    },
+    {
+      "path": "scripts/adversarial-search/freeze-sources.mjs",
+      "sha256": "ed9bcb41aa483fa91aeb835f6082daaee6ec827cbcc0c060958df2bfe5358e71",
+      "bytes": 1458,
+      "change": "??",
+      "gitBlob": "d042d2bec9d24941e7ad9da6ad415e703a00935a"
+    },
+    {
+      "path": "scripts/adversarial-search/match-audit.mjs",
+      "sha256": "630001b1b8306d1e61da4c68d92436b1cc769ae83704f88715889198ccbb9c5d",
+      "bytes": 9616,
+      "change": "??",
+      "gitBlob": "c7339f28e5025c81c29cb088198beae4cc30cd18"
+    },
+    {
+      "path": "scripts/adversarial-search/match-host.mjs",
+      "sha256": "c0691c6cfc479cf91905e6df762b2c58db92749cc74f595b18b4b781a9155b8c",
+      "bytes": 6831,
+      "change": "??",
+      "gitBlob": "83c57cf7a31a1167580825879a4646ee45abca7b"
+    },
+    {
+      "path": "scripts/adversarial-search/match-portfolio.mjs",
+      "sha256": "aad48d9fff1a3dbc926f44ec2783271d2ee8ff56f22565f9b74e85903cb86fb4",
+      "bytes": 2008,
+      "change": "??",
+      "gitBlob": "359f28c0a9e93840513569e91678b8a1a46e46cc"
+    },
+    {
+      "path": "scripts/adversarial-search/match-replay.mjs",
+      "sha256": "010054899a2e81162fad96c90a4019424f3306de077f721df7f27f0ae71a5792",
+      "bytes": 2089,
+      "change": "??",
+      "gitBlob": "bae4a4e20c48299b099c17e35d1023278849b3a2"
+    },
+    {
+      "path": "scripts/adversarial-search/match-search.mjs",
+      "sha256": "f7a019817227dabe4ce17b234b1bb2e1d523e6ce6a96efe40b90c35debb92f34",
+      "bytes": 2741,
+      "change": "??",
+      "gitBlob": "e57427186ec3806bf0ef497b758bc44f5dabd131"
+    },
+    {
+      "path": "scripts/adversarial-search/native-oracle.mjs",
+      "sha256": "7a86451dc3d4ff7882e85f05c77ef0482865a35c7f19e06be27c9f5a3083e382",
+      "bytes": 2256,
+      "change": "??",
+      "gitBlob": "ddef2b85a07fe146066f05ff2a69e0eb98d8c2b7"
+    },
+    {
+      "path": "scripts/adversarial-search/observe-storage.mjs",
+      "sha256": "7e5d485325b3b1bf0aaa2d905833221b102f0c300170ec8894de38893c211f89",
+      "bytes": 1169,
+      "change": "??",
+      "gitBlob": "d187cf41606b125235dcfa9dc7029199144ff22f"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-activate-recovered-tree.mjs",
+      "sha256": "37af5f27d3c8ed3f32a08e2917b0ce5bee5263d9fce6935eb13716f51197dd82",
+      "bytes": 6224,
+      "change": "??",
+      "gitBlob": "194f950c8e185af090067614b7a47adbfc0e9f2c"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit-auto-grid.mjs",
+      "sha256": "80ee32f5c0c01957640e42f45f1093d7b57c609095e3a37bd0efda64c11cd4b7",
+      "bytes": 5226,
+      "change": "??",
+      "gitBlob": "dbc4dd4ed1167412b39109ceda673fc887672e5e"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit-deployment-endpoints.mjs",
+      "sha256": "80ce8e0188eb4171e57db3deb88e99a83da909b709e918ad0652a72c75d15d05",
+      "bytes": 5969,
+      "change": "??",
+      "gitBlob": "31aa9de25b1ae23e2b879129c9e53bff580d3dbe"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit-edge-lock-table.mjs",
+      "sha256": "84e9c8b2a84ccdd69a1f915408cdd57ae1f543149aeee064a859f019d5926ffc",
+      "bytes": 7056,
+      "change": "??",
+      "gitBlob": "b685f4e41742669b0e16aecae4ca5db5e6b280a2"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit-handoff-pair.mjs",
+      "sha256": "f9b38290306f97e6a555b69a2f231c215600a3370912ee9b177bcebec1935874",
+      "bytes": 3186,
+      "change": "??",
+      "gitBlob": "c63f9c032a135bdc206d4caf11d1a0c29e293225"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit-joint-member-grid.mjs",
+      "sha256": "cad3d003f5acdcd96cf2e57d7cc25d954028e131722d9cf470d1a819b87a4916",
+      "bytes": 7227,
+      "change": "??",
+      "gitBlob": "7512aa3c140c0058e8f04b03b832419672fc88b3"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit-member-grid.mjs",
+      "sha256": "9374a0ae9cd639fd74ee59910b988a5350e458ab95235dd0da87f78d55daef03",
+      "bytes": 4195,
+      "change": "??",
+      "gitBlob": "f3d80736116ee9ff8621608c3215688e9af63299"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit-opening-activation.mjs",
+      "sha256": "b773c98e8927ac794317c41c92c58b04030c5a80d675638e35ce9be0c46c0a8b",
+      "bytes": 9617,
+      "change": "??",
+      "gitBlob": "12eed7ba3e0cfab514215d8eac1b0e717b8b4973"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit-opening-bound-requirements.mjs",
+      "sha256": "d244d4f1d74870cb1cfe3ec53643ce090e9220c589e596c472ba995123103fda",
+      "bytes": 5323,
+      "change": "??",
+      "gitBlob": "9a18eb96495f380f05cf2849494f6f1c0e3f2fec"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit-opening-coverage.mjs",
+      "sha256": "3371e8deee04ecf5ce6da8e1578b0c1767d9e70edf21e3a3fcd9165cc812eabe",
+      "bytes": 5274,
+      "change": "??",
+      "gitBlob": "b41e80e5d75890c6e4e56cbb3d09bb0b4a556fe1"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit-opening-grid-bound.mjs",
+      "sha256": "07c62a9368f814d4c5d05d0ed0700f6458d6580ec3caa95cf86127d28acfb92b",
+      "bytes": 2461,
+      "change": "??",
+      "gitBlob": "b25a8b8256873a97f69eda596c027d3595627d0c"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit-opening-spatial-replies.mjs",
+      "sha256": "26b82c353a4716074c0a07299cde74c6255f15ecad8920226526b5ec2236c015",
+      "bytes": 5282,
+      "change": "??",
+      "gitBlob": "286dfcb7fde5c1d73eb9bf5f88474bdcb27aa724"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit-opening-windows.mjs",
+      "sha256": "0d29ee7e6f4610706535fe9d0d603276dbc18c923e5868d128a8fbe815365120",
+      "bytes": 7488,
+      "change": "??",
+      "gitBlob": "c2d41d9c30cf8890ad5d92975178990990bc0948"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit-original-action-graph.mjs",
+      "sha256": "5f0ff78775bbd85e449abfff1959a581f6d9189958a927dbb8cc578286accfaa",
+      "bytes": 28755,
+      "change": "??",
+      "gitBlob": "d3740d4fdba8ff2c203f0758a32d0101a27feec5"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit-original-deployment-coverage.mjs",
+      "sha256": "eda51860b599983deca2cce9e9fc44669e61823ab382ee072a91513f4cae1c52",
+      "bytes": 4472,
+      "change": "??",
+      "gitBlob": "c8cb78187c8a387a355902999a96061d6d7cff19"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit-scenario-classes.mjs",
+      "sha256": "770b61875e068f2519e237369d05a525de4002af916110572e1b31cdf3d5d2db",
+      "bytes": 15569,
+      "change": "??",
+      "gitBlob": "91eacb2f3c4ff0138fbf63f930a9b0fc6af1e14d"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-audit.mjs",
+      "sha256": "1e03496e8427401b810716f6f6ad20d080913925f682b270c9792f818b4f27ec",
+      "bytes": 5334,
+      "change": "??",
+      "gitBlob": "a2b968076e607161175bbd1abf06b896e8a6459b"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-autonomous-opening-evidence.mjs",
+      "sha256": "4dfac057520a95e3c92174ffc7c0f2a50e759eaf45c90f3d8d370913b20f451a",
+      "bytes": 11050,
+      "change": "??",
+      "gitBlob": "61a9abefe70269ade2b44ee9830e2774097b54ca"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-board-media.mjs",
+      "sha256": "3c04a35283db1a46d23bef8f969ead1c81458bdffe60dde10686e7f2bfcaba67",
+      "bytes": 3181,
+      "change": "??",
+      "gitBlob": "b1141dd664ac13a5a98e3ae92e9ec7ff592ff84c"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-bound-alternative-budget.mjs",
+      "sha256": "4ca5d6470efb2ac25c6ed8018586d2ea1eb7673cd997fe197d9efcfa8dea3678",
+      "bytes": 3829,
+      "change": "??",
+      "gitBlob": "841043778e519c49e6a57175e90ab4ef26774ab5"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-bound-study.mjs",
+      "sha256": "cfaca55fd3534992bc933697b3bccabb66be62e4f84db2f546f3d8854a70e427",
+      "bytes": 3098,
+      "change": "??",
+      "gitBlob": "7be9ac183bc2ba69ed76652083823f2bc0bda4e3"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-branch-room.mjs",
+      "sha256": "e2c4f1baff380af932ec22a827f3c6d45d75e095b24e3df079e2865e3765a213",
+      "bytes": 8005,
+      "change": "??",
+      "gitBlob": "ade73c493be34b61797c0248cf675ab6239bd37d"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-branch-values.mjs",
+      "sha256": "0aaada476047590e6acdcc71a4c3a908b0deeb628b27f9b509485492efcb9d66",
+      "bytes": 13233,
+      "change": "??",
+      "gitBlob": "af5bad687b6ce078e1b9fe11e90ad33c35249c92"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-branches.mjs",
+      "sha256": "2fd80132b12f6da6daa1e8cb853dafc3793596eb3cea0c89393ed35c1b9633f5",
+      "bytes": 11468,
+      "change": "??",
+      "gitBlob": "4e8fc49c1963395f3e4c795ce7ea0807d5986cb9"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-budget-audit.mjs",
+      "sha256": "6ee39c4b23cd12c28f838c2a7df2c6947c9faade57de30ec68128052747c778f",
+      "bytes": 6901,
+      "change": "??",
+      "gitBlob": "25d45de427914692673ef3d9663cddf350fb5a68"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-budget-challenge.mjs",
+      "sha256": "9d03df03a9097e3eed7e42eed8ef66959e37eb9e192bc31a2b68a8f59a49f6fe",
+      "bytes": 5502,
+      "change": "??",
+      "gitBlob": "bc9e01c1e3c3330b4865c1aa5c073d64b2c52952"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-budget-dice.mjs",
+      "sha256": "a60cb3959600e1812af9f72cd084fd284659c48539e6e193f63b08f84c0bb791",
+      "bytes": 2574,
+      "change": "??",
+      "gitBlob": "311ebd752a6513a9435106238d7e0a9d653a11b0"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-budget-policy.mjs",
+      "sha256": "40c85ea5bccccc2b31ea68c7d5852d6098351bf67e92039e3e960eaad723aadd",
+      "bytes": 6588,
+      "change": "??",
+      "gitBlob": "39cfb016b3055ddefb733fb8d0d12912de4059ac"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-budget-report.mjs",
+      "sha256": "4053d6b6e6353f3846f0a6a174c820e4268af186d88864b63915b255fc1c1988",
+      "bytes": 11319,
+      "change": "??",
+      "gitBlob": "87161737762234afe2754bd041a5d7d32bf33997"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-budget-root.mjs",
+      "sha256": "ae4992c44b3140a49f15b68a30ad2cec867fd102dbf6fbaf768fc15e3bd054dd",
+      "bytes": 2474,
+      "change": "??",
+      "gitBlob": "0c1a118c73ac6a17b259204e5713607a917ee44b"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-budget-status.mjs",
+      "sha256": "379fd08bd88dea6f2e299473c7d75eaff8ceb32e4b400d2a8e73f4b0dd3b4683",
+      "bytes": 1364,
+      "change": "??",
+      "gitBlob": "2056132c6825a43c3b2526d246dad542a052498e"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-budget.mjs",
+      "sha256": "16ca5a45bc8381cfcbb1df52d8a588b14e5efa84cd0ce06f22564d5ae7d8b84c",
+      "bytes": 6304,
+      "change": "??",
+      "gitBlob": "32f598fb05575fe3d23aa7c3574d1596c2fefa02"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-casualty-budget.mjs",
+      "sha256": "664cf668a18b18431cdcebea4f44d6211721f2963578a5814c27ffc7111bcb2a",
+      "bytes": 3930,
+      "change": "??",
+      "gitBlob": "a3664f698b0fc13ac17f27ef9d309b5510b068d7"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-casualty-choices.mjs",
+      "sha256": "a93fad8492d6b6c6cf57e6cdc10c57f0b356b3fdb509e7661eea3da61a9f46e2",
+      "bytes": 4460,
+      "change": "??",
+      "gitBlob": "9d050699b6870872999ea5b73b0813bd4cc272ab"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-casualty-evidence.mjs",
+      "sha256": "e1065ac3415985267da3a4c9ee3579cd7b937c18adc794c419b65d0115e3fdb4",
+      "bytes": 6314,
+      "change": "??",
+      "gitBlob": "e8a9f37a82634bdead3f37d9ece190d25bcc21e6"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-certified-deployment-grid.mjs",
+      "sha256": "8669785c1384e63ce32aa7888ef6434b44cdbdb49ca891192494546446a24538",
+      "bytes": 13436,
+      "change": "??",
+      "gitBlob": "ee15d3e52d05809296fdf202fb14af57be4263cb"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-certify-line-menus.mjs",
+      "sha256": "411b8511c8ac44955b21d8bf6b9ab140d5cce92c753af5e3bb5b9a5b11d1f58d",
+      "bytes": 24222,
+      "change": "??",
+      "gitBlob": "b2b8942b6b6d8065cb224174f97fe644bbfddd85"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-certify-only-actions.mjs",
+      "sha256": "e6fd3822387001cc9ae6268e97e6cda87e807135288dc170cd89d2f952221c1f",
+      "bytes": 4908,
+      "change": "??",
+      "gitBlob": "e3d94b63e1007b60d919a465ca443cfcc25bfecd"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-check-elimination-boundary.mjs",
+      "sha256": "2c467f24f8a8988a75c272857273a3fe66b0b4fbf358ccf001ffc414443e2e5a",
+      "bytes": 3913,
+      "change": "??",
+      "gitBlob": "d274ae8ba9dbf147591881c4a79a91187c3e2ce2"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-check-grid-fork.mjs",
+      "sha256": "78674bfd9bbc994e151b5979128f0de0f2431dd0e4308e0ee8bad9474588840c",
+      "bytes": 3484,
+      "change": "??",
+      "gitBlob": "9e6a7d9a6ad1237c4f2300fd8937c17cae8cfcf3"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-check-score-endings.mjs",
+      "sha256": "c6d6115b325e44b2267d797a6e5fe88aa98b64eda249ca7159d61417f274f456",
+      "bytes": 5724,
+      "change": "??",
+      "gitBlob": "6889f0fe92535fa0c4b065d07f30ff3fa57ca371"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-combat-events.mjs",
+      "sha256": "f6213d070b64c915cf33cc541c264c27a02bf961850f98c53c75ba0c822c46de",
+      "bytes": 685,
+      "change": "??",
+      "gitBlob": "cb19485b3e2f12170a62f0c768d3559ed866dcd5"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-compare-coordinate-replies.mjs",
+      "sha256": "2d8c6f541528538ba79ae4e94b536de77fe808b60defd0766e0404fed4f18575",
+      "bytes": 7813,
+      "change": "??",
+      "gitBlob": "00436d06076ecc45e9e6a035858a9fc820752d9d"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-complete-finite-fork.mjs",
+      "sha256": "467c5f5b3cefd720d582cf9005fba4a758d25f52e751465ab5d7338fde1b09a2",
+      "bytes": 17123,
+      "change": "??",
+      "gitBlob": "c15a0a94c79294aa127f5732380686bfe5790101"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-continue-line.mjs",
+      "sha256": "1896fb164eeef485a78be3fab125792068a91740a15e516aadf51912fad08f55",
+      "bytes": 7138,
+      "change": "??",
+      "gitBlob": "5d452db54fc1f8001c6dec44ab284dbf216329eb"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-coordinate-budget.mjs",
+      "sha256": "b65f1a17acdcde74c80c2ea1125b4a98e76929cb3be961c617cfc8b6bb5ee529",
+      "bytes": 9704,
+      "change": "??",
+      "gitBlob": "3fa7549c3f5dfeb9adf358e96ddc347e6a09746d"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-coordinate-reply-evidence.mjs",
+      "sha256": "52f289687745a71a206a08182e62aec42f63937b6cd11807f169cb5f4ce6cf24",
+      "bytes": 11760,
+      "change": "??",
+      "gitBlob": "3a4408d82d2bb6bd62d69d83c8bf148b8cc3b9f4"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-coordinate-reply-inputs.mjs",
+      "sha256": "13f166a38316138509d893068dc3631006733264ad963f6c420bd7b8b23e2554",
+      "bytes": 1668,
+      "change": "??",
+      "gitBlob": "5be423963e5bfd37132a484efdf14a2af7ccd652"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-counterplay-evidence.mjs",
+      "sha256": "7dca346fa404cc92f9d392ec224cf5f5912129c32c5a6c2e66252d53f7b8c098",
+      "bytes": 8246,
+      "change": "??",
+      "gitBlob": "33a786236940bcd2dcbb9c67da6c01e9f5d59eec"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-cross-reply-input.mjs",
+      "sha256": "93d22ced566cb2f9f43fc2cdf0be6debd785b849458fe2d41a917c6e08cbfbe6",
+      "bytes": 9110,
+      "change": "??",
+      "gitBlob": "5e63c38d97340661c9fb012973f66ec6247c2f0f"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-decision-space.mjs",
+      "sha256": "a04f780847993920d9ce731138232700df5bf48829ac571bf06e964a7b206563",
+      "bytes": 1559,
+      "change": "??",
+      "gitBlob": "4ad5a442e427a33e6f05ab32568f36af484599ea"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-defence-continuations.mjs",
+      "sha256": "1cc926d4053cdb01d37025b66b3f52ef59dba644d6f9a6cf437290ebeaf8bc91",
+      "bytes": 8762,
+      "change": "??",
+      "gitBlob": "bd8fcccc1a0afb92c19dcc0bc2d73c8d55d9c717"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-defence-evidence.mjs",
+      "sha256": "6590365d34b3083ccdbc0c54a36fb62ddf396a6d41c49cf2ae9bccfab3cc959b",
+      "bytes": 1532,
+      "change": "??",
+      "gitBlob": "267dd3655c713076d55f7404f90d901aba63bee2"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-defence-outcomes.mjs",
+      "sha256": "924968ba82c31196b34a4d68b060d5000e8644d39ed7ee59c230100c7408bdbe",
+      "bytes": 3493,
+      "change": "??",
+      "gitBlob": "65c1d7afae91efeb21494b9c545efa02feecf89e"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-defence-table-check.mjs",
+      "sha256": "9510ad351837d052aa887d1c05ba942bed036aa2eee0ff8e649d2c6e96f1849e",
+      "bytes": 3545,
+      "change": "??",
+      "gitBlob": "2440b5a3b889c287a7fb9d6c267af33293543e3c"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-defence-trials.mjs",
+      "sha256": "02ecfc6bc16cc76848f812f9ca21281142724a2de746ffdb6bda54eff503a9bd",
+      "bytes": 7353,
+      "change": "??",
+      "gitBlob": "48ad73ce05f79ea04fef99ee5a48dc212827ce6d"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-deployment-endpoints.mjs",
+      "sha256": "36980379c9c41b1e02e1e4a0d7d46529d88f6604be4ee68a4dbd1cf9f97530f4",
+      "bytes": 5899,
+      "change": "??",
+      "gitBlob": "e5b19f6c22397b116648aec6062ae1b901dc7a10"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-deployment-grid.mjs",
+      "sha256": "7ff2c444984e84633e11e80ab3294f669d7e3b037d306e7212e50ae8b2dda405",
+      "bytes": 4474,
+      "change": "??",
+      "gitBlob": "aaedf974d02439d9b4df4b92fb8e33b4e8c83545"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-deployment-grid.test.mjs",
+      "sha256": "54b4a745a0c73072ffe6eefa100830e01d4fca1b0a18096dbe8d8980b1b7d88b",
+      "bytes": 2600,
+      "change": "??",
+      "gitBlob": "29e10cc00fb6e213b5dfeeacc0790ec3bf863c31"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-deployment-member-grid.mjs",
+      "sha256": "27e9356a159a99ec87ea893a2c3c4e565885d91affdd487f8ae0fbf1ce35e166",
+      "bytes": 6309,
+      "change": "??",
+      "gitBlob": "ac6e9464009d7d013f26b57c0a42b60d7c2c8054"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-edge-lock-study.mjs",
+      "sha256": "71731fe05350d720be2350fae7e947d6c720ce6639bc45c81b7bf3ca54ace8ca",
+      "bytes": 11777,
+      "change": "??",
+      "gitBlob": "01a44f6a667f686eeba7e7e3e260d9dafc7d9369"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-ending-abilities.mjs",
+      "sha256": "e0702e994c3e5441184e9aca988995212585b192eeb8decf21bfb39913ff7cea",
+      "bytes": 4705,
+      "change": "??",
+      "gitBlob": "9474047acefedbddc17d037ffea7abb6b8e7ba73"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-ending-live-edges.mjs",
+      "sha256": "31075397fde1ce25c7fec2624d3e2f210f6251ff4ac8bad8e3cd9dc8969b2d45",
+      "bytes": 3041,
+      "change": "??",
+      "gitBlob": "8faa733eeb390d3ce49fe8413e78c818871a6103"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-ending-menu.mjs",
+      "sha256": "b0b024f1e5e6ce014c3ebd1f9e041b61a0bef8843e951cf0ab7e8805ec18a9a2",
+      "bytes": 10177,
+      "change": "??",
+      "gitBlob": "e1670be8ce1967e4dff98d70be564dd81560dd1a"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-ending-orders.mjs",
+      "sha256": "15b1cd585b783eae35320122515580b72bf8a1e94aedba9d2d5a425a89228fa7",
+      "bytes": 9241,
+      "change": "??",
+      "gitBlob": "5b5dc6a18d5b36c1c28b493354a1bb545366049f"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-ending-prefix.mjs",
+      "sha256": "68b7a16b6d2c54902d70d48cc4a8690da3c5b015c14ed60e40d630314e523edb",
+      "bytes": 3366,
+      "change": "??",
+      "gitBlob": "0d18266a2ef1f80052e9e5bc710fb3b8a548544f"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-ending-subtree.mjs",
+      "sha256": "e337191d01c32c4175456745e51a1ab4ce3182ff9813f44a555005137530e23a",
+      "bytes": 1191,
+      "change": "??",
+      "gitBlob": "3483c8cd9cfd40a28a1adad561e127b4f90fdb22"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-ending-tree-evidence.mjs",
+      "sha256": "17ccb256c3092f5e453fb0e25b8e393a9f6dfacdb0590f458d15b50faf276d8d",
+      "bytes": 15569,
+      "change": "??",
+      "gitBlob": "e020fc4704dee33bfc2a3cf8cbf776428af4c9f7"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-ending-tree.mjs",
+      "sha256": "a24fc56217328257af50f270e848d0950b0a75912bc121cf4c7d5941ad7cf20b",
+      "bytes": 17193,
+      "change": "??",
+      "gitBlob": "11f99daf31c68dd97484f5e0d0530031ff74f807"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-entry-candidates.mjs",
+      "sha256": "15904cb76f742c3c8e57c909f7211ed734564e5a71d2397bf31d77e4ceed8541",
+      "bytes": 2198,
+      "change": "??",
+      "gitBlob": "01d9ed272ab08707c06848f34c705c4fe75d231d"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-envelope-codec.mjs",
+      "sha256": "090d2789d362dbbf8769e532ed6a64d2b5f7bf3882d4e7ea33f6f01f59974e7e",
+      "bytes": 3305,
+      "change": "??",
+      "gitBlob": "e9138eeb7578890786583de5970b8db60a15b20e"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-equipped-audit.mjs",
+      "sha256": "1891c294b97be6eb49c52b0952334c82d48b549784b2d777347c7e506d861f79",
+      "bytes": 6134,
+      "change": "??",
+      "gitBlob": "7b06332bbe387cfbb46340710ec08df126c1565c"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-equipped-history.mjs",
+      "sha256": "4c3bcb5e86495b6b08bbd113bd89baff88989718f596cc5448cbb2e200989e43",
+      "bytes": 8855,
+      "change": "??",
+      "gitBlob": "7580a581c1161e68668fd39f36ac3527c2375387"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-equipped-regression.mjs",
+      "sha256": "246a9c4d2d507b1344689a063005ce63749ee6b0a575690b1737066c237c6641",
+      "bytes": 7826,
+      "change": "??",
+      "gitBlob": "2c94c130acb039438b658d1a9d1900d7f217e214"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-equipped-release.mjs",
+      "sha256": "3a12625069be92c1a905bdb2c3a8012ab0b0b571458a6d8cb679659813706f63",
+      "bytes": 5360,
+      "change": "??",
+      "gitBlob": "18e6d3ec61dd84d1af410778e00cfa4c940d7bba"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-equipped-room-v1.mjs",
+      "sha256": "08226deecdc1ff9c2d3772bbb9c88933730170a8f0595e6c45dfff34acd4d137",
+      "bytes": 7032,
+      "change": "??",
+      "gitBlob": "ab1942ebf9e9493e82792631bb0e31a4c4f9d60f"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-equipped-room.mjs",
+      "sha256": "14fd57c10f711720dda50fed76cf8e994f18cc6e25806a5877062b3891170825",
+      "bytes": 7354,
+      "change": "??",
+      "gitBlob": "5b56cc836f5eff3f99b8b2ee646d617e4019f502"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-equipped-timing.mjs",
+      "sha256": "81affce5b4f8696cb7a7eb3621c894e52a2ee79f6c6892393780e13b42e9da34",
+      "bytes": 11068,
+      "change": "??",
+      "gitBlob": "22c2f224784a307350716bc5df60df7f69c79114"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-expand-activation.mjs",
+      "sha256": "64fe10964daa7022905d34c51a765aab5835299916389000c0a58d8cdfe4d63a",
+      "bytes": 8481,
+      "change": "??",
+      "gitBlob": "971bcb711a0e5f81c6a872d8f2f825c8a3a345fe"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-export.mjs",
+      "sha256": "a58f702e9f67dcadab41ff0bdba5388aa7f1af965db9dc13d1e0e9c696a2d824",
+      "bytes": 6681,
+      "change": "??",
+      "gitBlob": "faffa5847589342dd64be2de2a56853646b6c286"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-finite-choice-requests.mjs",
+      "sha256": "d5576db3dfbc0b85cbbc2e1cbc9d611b3ebeb3252cab37da17224c9de669c552",
+      "bytes": 10890,
+      "change": "??",
+      "gitBlob": "ed27a6068184c9520a8a49da8e35eecc11becad7"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-finite-dice.mjs",
+      "sha256": "329e0a67a75dbd086d1e0b4d54c94694b90b62c1071ef5b5f01d7e6f96e79491",
+      "bytes": 1068,
+      "change": "??",
+      "gitBlob": "d4d8ffbe25e6c3456d0c08ebc0f0ea5aed938d30"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-first-opponent-turn.mjs",
+      "sha256": "f9e295153cbe3cfe15504c9286a13a2df53bee4f035550ded1fb055f8697f2d9",
+      "bytes": 7888,
+      "change": "??",
+      "gitBlob": "ece3867a87168ce440891d1981b534c8f962b697"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-fixed-pair-progress.mjs",
+      "sha256": "e3fabeb3dcd0e1401d383852d4b00a86b0ea35bb62f6b3b13f5b25f4c3895507",
+      "bytes": 59761,
+      "change": "??",
+      "gitBlob": "b3bafb80bf527f21f1444dbad2295a541c6acb19"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-fixed-pair-status-table.mjs",
+      "sha256": "992f031fd410706b4874409174ff89286bedb54a54dabe5d19c3045cdfeb612f",
+      "bytes": 78691,
+      "change": "??",
+      "gitBlob": "84dc4a25699a5590a1ca57743d3577a2dc32142d"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-forced-ending-choice.mjs",
+      "sha256": "d56eab184becb3ea6efb162bdcfb9c44701f4461b261a0ca424b47c08aa07c33",
+      "bytes": 8619,
+      "change": "??",
+      "gitBlob": "8552db3a74ec91a707224ad4db4b9de1a98111e8"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-forced-payments.mjs",
+      "sha256": "557c302dcb6ffa525b9bf0b0d3961f9d5d9d3b3acbda5136b906adc6cfae3f09",
+      "bytes": 6476,
+      "change": "??",
+      "gitBlob": "50a0d81e08d49a99eadd1d0a83ec130587ce6b31"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-forced-score-tail.mjs",
+      "sha256": "9e8803c556f622108d0eb1bff278c6c76a37e3fe3cf9520154e43ce15280ecb1",
+      "bytes": 3283,
+      "change": "??",
+      "gitBlob": "d6f42547ef39c492dad1c7d0c265bd03b6620456"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-formation-grid.mjs",
+      "sha256": "b6f32371d1e1164c108545c4519e738a2982fb497e1eea0fb0c936a1509c99d2",
+      "bytes": 2003,
+      "change": "??",
+      "gitBlob": "cb34db91ad3786c5db4ce9a0eea586b7892ff2f2"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-generated-roster.mjs",
+      "sha256": "862c80c152b9ac942dcf20cb8b30f22c0c6ff64b0e12fd08f48ffd0c6f7b3f52",
+      "bytes": 2352,
+      "change": "??",
+      "gitBlob": "85c013e9354c961429310a7bba0549f1b89b20ab"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-grid-bound.mjs",
+      "sha256": "93d9d922a34e1dc8ab594be9f683a06ed70e188616003e0fde1257a6d7c958f7",
+      "bytes": 7000,
+      "change": "??",
+      "gitBlob": "d6c113604345d93efde0b6fe2459ae8742f15fd3"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-hit-pool-evidence.mjs",
+      "sha256": "ef3bc73aaefa855db8bfc4cf21d9a06d9d19a96cf4006acf7fb098e24c29c439",
+      "bytes": 9378,
+      "change": "??",
+      "gitBlob": "a415bc1eb0d207f668f0b14201c704a6b301c356"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-initialize-opening-job.mjs",
+      "sha256": "2028f2b77a5760eccf9d39fac66008d6138c986872a7c9ed1390389207405daa",
+      "bytes": 4807,
+      "change": "??",
+      "gitBlob": "b940d312fb4e304dd40cf3b8ebfe955f7ca2a409"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-joint-member-grid.mjs",
+      "sha256": "17d9447bbc32ccac8e523864375e62b3ea777df185dc437bc50dfb65b1b53846",
+      "bytes": 2828,
+      "change": "??",
+      "gitBlob": "6927c7e2f56ead96695fb937a2d130f0fd1ec5a3"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-line-progress.mjs",
+      "sha256": "2eed7668d20dc52503e8baf6a0f87465fb659c87f371382fda25a7d3e1762523",
+      "bytes": 1561,
+      "change": "??",
+      "gitBlob": "7657249e387c955c752f15d6aca449278abf263b"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-long-jobs.mjs",
+      "sha256": "b11775897db156bc35aa2a717b10fd6261c4f8977387008be52b2fcc15f4dd8e",
+      "bytes": 6963,
+      "change": "??",
+      "gitBlob": "3def4528defbf9206d1424089eae452801e3467a"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-long-policy.mjs",
+      "sha256": "b6e64a55ffd1d8d264b966131df1575ac5e7ddc3a0d70361416bd12191457f2f",
+      "bytes": 2998,
+      "change": "??",
+      "gitBlob": "7f8c575d73571e49600eb75724c2233ec0eccd97"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-long-search.mjs",
+      "sha256": "5867910bdd46dff376a6e109653e5277310c3b52c8c6e0fd2efee674f6ee8d72",
+      "bytes": 9186,
+      "change": "??",
+      "gitBlob": "5c5e83f3181c4aadc255309d33e062e07e9bd4db"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-long-value.mjs",
+      "sha256": "4c422a9827a9fcc3f5e62edebb9ff1996d7a68dde585d3bc1ab609a21b53317e",
+      "bytes": 4874,
+      "change": "??",
+      "gitBlob": "1cc901da230973b4de7db59a540f62a44a12f274"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-marker-approaches.mjs",
+      "sha256": "62082064aaae43ade09acb0f88fc79acb138706144d7372a5edac430e260b691",
+      "bytes": 5037,
+      "change": "??",
+      "gitBlob": "0ddb69162e3685b0e746cc95445c038d0aaeab77"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-marker-move.mjs",
+      "sha256": "a42db9ff1028f15281f26606d9256c28067845ac818aecd3ff1ffc8b8558c671",
+      "bytes": 2251,
+      "change": "??",
+      "gitBlob": "af3e40a7bff8fb6716d6a59cf0748a460c6ef6ef"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-match-opening-replies.mjs",
+      "sha256": "28f52226276ad884784a1f999a07595ddc7d1d17c647ea911e9387b3480dbdd7",
+      "bytes": 13488,
+      "change": "??",
+      "gitBlob": "53158ecd6c9848b20835dea30347a749ced3fab4"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-match-regression.mjs",
+      "sha256": "a9ffd394385c27ec0be911e21e8870962828b9ab3090d53b09d7016340bbf128",
+      "bytes": 3326,
+      "change": "??",
+      "gitBlob": "a108d075dd3a28d2627c62584af1ee4f18933519"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-native-deployment-proposals.mjs",
+      "sha256": "2980b0921d2c6846cf77b7274f053c834ec482aceb439bd4c90006ffebf2f612",
+      "bytes": 7211,
+      "change": "??",
+      "gitBlob": "ade8c976c998cbf74e4e134e55ca6040d2982baa"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-nearby-positions.mjs",
+      "sha256": "98d4bf3344faeb5bc524ec763fa70ca8a0c8326b826ba4bc97ffdf82fdfe8f4b",
+      "bytes": 3378,
+      "change": "??",
+      "gitBlob": "e6bcf3edb1a5082b2f67bb5932ccfa5ffbed78e7"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-occupied-deployment-grid.mjs",
+      "sha256": "9a57613ef0b56ad7648a021fb05b256e042b7695ad8e259b05052e154507ab3f",
+      "bytes": 5677,
+      "change": "??",
+      "gitBlob": "cbc5deb28b2b915ef34d2803e6df94f0cf9ebdca"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-occupied-formation-evidence.mjs",
+      "sha256": "7390f21976d00d7f736349dcf62754be307c94a4d1752383d92a6fb49374f53a",
+      "bytes": 5151,
+      "change": "??",
+      "gitBlob": "deb5cc6106579b30795d980b132b62e9279bf488"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-only-action.mjs",
+      "sha256": "c93cb312a1a8b06b12e0274c3d33f1bfd023e82f130089d92a8d1c879f9a0bd9",
+      "bytes": 3848,
+      "change": "??",
+      "gitBlob": "cdfb76cf5a471d24a06f88e4af0cf82797707a37"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-opening-coverage.mjs",
+      "sha256": "d044328d863f1df89f987f2b8c708f6b6e52b034f9350768bdfcc7b88dffa815",
+      "bytes": 6665,
+      "change": "??",
+      "gitBlob": "583fc00babc1ec2e65cccfc0f246d5e2f193ab6f"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-opening-entry-coverage.mjs",
+      "sha256": "a1e2d60ef1d1830dc823386f6868a741df62c30bbe302cc5e1871a8e5b81fe35",
+      "bytes": 2908,
+      "change": "??",
+      "gitBlob": "0e230ed4a70dc500662b168e454f8dbefaa6fb59"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-opening-grid-store.mjs",
+      "sha256": "19cabb9b0a0cbf8ed6d2febb3524b89983a05c1053a879089d21c4e34b572749",
+      "bytes": 13117,
+      "change": "??",
+      "gitBlob": "4fed471a0fb81c9a79f3f05a27d35cc6a8522e2a"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-opening-handoff-evidence.mjs",
+      "sha256": "c2ebf34fe17d6d5b311b6114465a259b5a2cb9dcfa222159d9fa2ffa524227cc",
+      "bytes": 7121,
+      "change": "??",
+      "gitBlob": "1019ee7a7bbf95d36c220bcd209d85dc652d3abe"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-opening-handoff.mjs",
+      "sha256": "146757ee86dde3c9f2fdfdafbf345b7c51d7ac10bbcb0b0ce422989c2634f003",
+      "bytes": 9207,
+      "change": "??",
+      "gitBlob": "5cce81a44a12b1dd8b03e1bc75b3594874eac89f"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-opening-reply-requests.mjs",
+      "sha256": "463be4f3f2e8300fe48cf1e1330a609c78db45f0831ff8118deb21c1222c2f21",
+      "bytes": 21595,
+      "change": "??",
+      "gitBlob": "bed51cd28b8c836d8c17dfff8cc4b9df19eadf68"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-opening-status-abilities.mjs",
+      "sha256": "c94cf7329ee9b022fbda8ee986fcde443e903502e85e84cbd4666b0612b11385",
+      "bytes": 6699,
+      "change": "??",
+      "gitBlob": "fa12dca9b55df5f5efb4de6525f5f30cbf8ca483"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-opening-status-budget.mjs",
+      "sha256": "2a952ce871a470e5cdc6620a10609d28806690d93c237252a74aefd82c923061",
+      "bytes": 2997,
+      "change": "??",
+      "gitBlob": "f4a3efe0e83d638b64c50a7cdc7d244e5f398e2f"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-opening-support-evidence.mjs",
+      "sha256": "a3920bf62b5bb762b721753141c78c4c31ec13a7e523117df25054c0bef7897e",
+      "bytes": 3031,
+      "change": "??",
+      "gitBlob": "d130ac84ffa7302c1f485474d5f954691bdae0e9"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-opening-support.mjs",
+      "sha256": "87b101d2dfdd683b8ef30ecff9613dccef584820564cb7286f6234f5ca31f54f",
+      "bytes": 6634,
+      "change": "??",
+      "gitBlob": "54cbf6eb48d5cf24729f2843bfc9e3348d02bfc1"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-opponent-budgets.mjs",
+      "sha256": "c451acc5a3b81e27b0c63f0f1d29d5dc3de82aaa80816013c1f4a3e5372aac57",
+      "bytes": 1458,
+      "change": "??",
+      "gitBlob": "f4bc45914e0db43347019018d7c12835f845173b"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-opponent-position-grid.mjs",
+      "sha256": "1591ff461fcab94232390930b60c9055bf93d849b7eed6c9dc83186dfc1b7247",
+      "bytes": 5372,
+      "change": "??",
+      "gitBlob": "f1cff42bef72a7d36e31be05a2cbd3511d6d7d24"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-action-graph.mjs",
+      "sha256": "ad252548f387a1d77850d95b587aed0efdf15029936afe722dd7e68563f647ee",
+      "bytes": 35585,
+      "change": "??",
+      "gitBlob": "babff07ae2bc189d5434a79f707d5a105448a316"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-bound-proof.mjs",
+      "sha256": "d7b5792542c1b25b9cd59911a6df526f9c0fa7f4395e252b636386677cb533a9",
+      "bytes": 7546,
+      "change": "??",
+      "gitBlob": "5b5f77340d2be20aabb90682326b8f3579a55404"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-choice-key.mjs",
+      "sha256": "453c7c7568d603a684b710a7778c11ae1eea13c65bf1553f588060488780e6e7",
+      "bytes": 1010,
+      "change": "??",
+      "gitBlob": "4406f98160eda7ee25d7311c3af6aed8f90e978f"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-choice-requests.mjs",
+      "sha256": "c57eeadc4ca633cb7aa608655d0d9dcd314b0ba296406f65cc2cc415dacb93e5",
+      "bytes": 10679,
+      "change": "??",
+      "gitBlob": "d637101b85a6c8610570be64ed412681fe9c1307"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-deployment-coverage.mjs",
+      "sha256": "9f92b52edc86525b4b5b3be8bcf39be723ec897b8c68e8be2c8ff6fd90fe116f",
+      "bytes": 20532,
+      "change": "??",
+      "gitBlob": "5056ec3c4877cdb6201f5e29f8cd2bee4d0b822d"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-graph-replay.mjs",
+      "sha256": "741951111d0425481faba7de6abbc2d6583e4f42ac9fcbaa9f5d0696e0b52e25",
+      "bytes": 19608,
+      "change": "??",
+      "gitBlob": "cd6bb1373e88a1b0286291591d7d17c87abd55f0"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-hit-demand.mjs",
+      "sha256": "43184649d648db2fd0315fd4df6946b9990ab3499ca198b7864c214767f7f436",
+      "bytes": 11842,
+      "change": "??",
+      "gitBlob": "6319ef95ce99ed205ee194b40b49e5157521ea9c"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-inputs.mjs",
+      "sha256": "c14475a2c9360c98df93e8c4be827d87e4c09b66b7900ec97c9a43b0e0622041",
+      "bytes": 2831,
+      "change": "??",
+      "gitBlob": "caf7e4f7c35f82de2df45d8e7bf9f4e0455496a2"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-line-ledger.mjs",
+      "sha256": "3c6600bb572af17b8ecc57ff097903c39469dbf6e0e7f8e8e8b334ec5d66af44",
+      "bytes": 4860,
+      "change": "??",
+      "gitBlob": "8dd84c9a12b9839acb455b1df381d41be2507d4a"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-menu-proof.mjs",
+      "sha256": "1fae063df3e1eedce5f8013289a5052566b13bb9294442ea80a08e5e81446c7c",
+      "bytes": 2783,
+      "change": "??",
+      "gitBlob": "8ec95fccc02309d5702bd4e2aa63cc1d95d69e2f"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-opening-replies.mjs",
+      "sha256": "4918d0f99f33116fb4747faa2eb9b3dc9232c48608493f2000ac1791d28f6aa2",
+      "bytes": 10781,
+      "change": "??",
+      "gitBlob": "33c7f8bc917dd127a873793c7018c29ea4948d03"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-player-draft.mjs",
+      "sha256": "4512777bb7d22a6fdbfb515bfe2a2092f44ffedabb6da02b06b24d45f725f73a",
+      "bytes": 7436,
+      "change": "??",
+      "gitBlob": "36b408f6c063a2d98216764b06be3517ec2779b3"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-reply-replay.mjs",
+      "sha256": "9d4bfccf4775e22eb156e0423c234744bfa85bb226d7ec489a7301a3d77cf2be",
+      "bytes": 24780,
+      "change": "??",
+      "gitBlob": "af52813bce22b84d36af98588362b071255d8458"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-spatial-budget.mjs",
+      "sha256": "c3c28ac8fa386fbaa3605be55ee0c493c662ead2b85934ca213808de4cd99a09",
+      "bytes": 8673,
+      "change": "??",
+      "gitBlob": "557627906d4f36664d97ee5cc4e905739999890f"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-spatial-replies.mjs",
+      "sha256": "22d4fb069c24c2c3827352d9f10ed55144abe2033af502895925c3766416338c",
+      "bytes": 8167,
+      "change": "??",
+      "gitBlob": "24b36d922b1ec902636ec992af6e8bef907406de"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-table-deployment.mjs",
+      "sha256": "7fe10b250a0b06130c984a877a86804eb6aea67279abd809f60fdf145bb329c3",
+      "bytes": 18342,
+      "change": "??",
+      "gitBlob": "27f8d294958c8d9024c22eb4b80fe7fce512555d"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-original-transition.mjs",
+      "sha256": "b6ead987ea61fc0f7407319272f9653899d0d50de0521c2992a1f3bd4b0f2037",
+      "bytes": 4314,
+      "change": "??",
+      "gitBlob": "5defc60f4878c464ba7018a09a44158d0343fc1b"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-payment-evidence.mjs",
+      "sha256": "ee8b809946b3567073c608c292f0d6eaec18482d33489edbb2021eca175268be",
+      "bytes": 5507,
+      "change": "??",
+      "gitBlob": "21f6a56c0aa49d8edb18ea48c9512dd3b077872b"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-payment-table-choices.mjs",
+      "sha256": "f0faee28d5f7194bd97f564eb9a7c80e7404cc3e08f61429e6c9fcf77754e755",
+      "bytes": 3263,
+      "change": "??",
+      "gitBlob": "f785039bee3c1c9c6b0dc392fe6fd7bf013157e1"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-photon-armour-outcomes.mjs",
+      "sha256": "cb5948e12f65138e852c8392b2382069c9a50d55dcf4bbf09af0e55930e8e60d",
+      "bytes": 5432,
+      "change": "??",
+      "gitBlob": "693c0b1ad1258fdfd41714bbbadf8fe282ec271a"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-photon-dice-branches.mjs",
+      "sha256": "67cc2feedfc430390f3c8a7b8b7d0dba127564653b896bc13a1c43006e2ea14c",
+      "bytes": 15436,
+      "change": "??",
+      "gitBlob": "18d8290f8d8ffd07c3a5ca685c5c363513991240"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-photon-dice-lines.mjs",
+      "sha256": "29a90f57f42b0b0a4af20913cfefa0f6245712a61b221a04303d4e3cb7140b71",
+      "bytes": 5108,
+      "change": "??",
+      "gitBlob": "29031ec11cf0c92dd7fe1af3ba1a5a328713d0f4"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-photon-opening-comparison.mjs",
+      "sha256": "a8b7325efed6c76636c14edb8667d991f5d17a6959bb2b74ce8c7d99f02503af",
+      "bytes": 6279,
+      "change": "??",
+      "gitBlob": "e07685a0dfcc639f800e8ef689d947ed33db0008"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-photon-opening-inputs.mjs",
+      "sha256": "0103bba4d7854f5e3c5e37fb0fd83232bea9f8ca1351d8212f76b695142415bf",
+      "bytes": 4590,
+      "change": "??",
+      "gitBlob": "95441071111903baac542a5e7dc0805882f85db4"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-photon-paired-lines.mjs",
+      "sha256": "228255292f510a38f18e2a8f26b9dc59924632fad9de30c458064fbb93da9459",
+      "bytes": 11100,
+      "change": "??",
+      "gitBlob": "944593ebaec48ec0c5ed776fd802fd9f9d6cd4b2"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-photon-source-evidence.mjs",
+      "sha256": "c008898addc1b0f0c1187198734b01339114ef50870a875edc09a2c694d7462a",
+      "bytes": 17037,
+      "change": "??",
+      "gitBlob": "2e917c96a7af424db18e630866af4dc70dd50c6e"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-photon-source-line.mjs",
+      "sha256": "c8a61a1325107aee4f6affd9efcab8573e0859aebe9e124197526826e65ac980",
+      "bytes": 8289,
+      "change": "??",
+      "gitBlob": "4e67b6e4578df4ef7fe8bb3054fe46a2f430c990"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-play.mjs",
+      "sha256": "ee529de7a378fb384a987bc05fb5f772a577996a3df7796546a99fea5a9fb761",
+      "bytes": 4126,
+      "change": "??",
+      "gitBlob": "66486d88e5c843eb365919b779ebaab2d7de59cf"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-player-analysis.mjs",
+      "sha256": "6ae199363cf8c59a4c00edf26b57d21fdfb19c27d90d71df5da47528277178f6",
+      "bytes": 1038,
+      "change": "??",
+      "gitBlob": "1c356276095b94bcd40621779339ce538b90e357"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-player-draft-worker.mjs",
+      "sha256": "2cc603f92d2d531503fbdd94e49f1428e8ced918cc8945616977ffa60c068812",
+      "bytes": 983,
+      "change": "??",
+      "gitBlob": "0a13ad127d545a69b04e33cd8da044d6e3a19c38"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-player-room.mjs",
+      "sha256": "3b179d07c05a496586ba7b2979a40e373d95808fa7b4d86c1684ec4439c85b90",
+      "bytes": 31382,
+      "change": "??",
+      "gitBlob": "eecfe19b22f116dd01daeccf39e3430f1f839b17"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-player-service.mjs",
+      "sha256": "ec38482a8089fae251a4f89e8fb3c0792535a7b52799502241e99b45ab6d97c8",
+      "bytes": 39893,
+      "change": "??",
+      "gitBlob": "de60697c623cf37e85f1ffd259e4e112a7c4b554"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-policy.mjs",
+      "sha256": "e0376d9291d3834c81ef5c1079b5268b124e7b2d2c734f4455bdc080180fedaf",
+      "bytes": 5031,
+      "change": "??",
+      "gitBlob": "f9d7c5eb6e4ae82a827bc42353ec2a2aa3269020"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-queue-deployment-replies.mjs",
+      "sha256": "440cedea844e7596abffb77d59d8bd45771de1b5baecb45b10c3500750bf0e0a",
+      "bytes": 3451,
+      "change": "??",
+      "gitBlob": "efc6ba7a80cafca368ec653932b8b7a3e9ff1b11"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-queue-support-lines.mjs",
+      "sha256": "3031002e8bf08e133b6afebee04063ac101d8f1eb38cb1f50a5c11bd8ae69d2a",
+      "bytes": 4100,
+      "change": "??",
+      "gitBlob": "ff98854b0f6a473541925bd25387c7b6f2ae6c53"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-reaction-armour-comparison.mjs",
+      "sha256": "ef66dcc5a25865c10e256301bff3fee234d60c14fb7cec169d8c4ed8b4d98362",
+      "bytes": 9167,
+      "change": "??",
+      "gitBlob": "6a64e43924ddcb3d5c5cc7eab9dd74b9dadf0fe6"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-rebuild-tree.mjs",
+      "sha256": "afeb241fdbeb9c7c8d8267b9e5f190a24a377ad6b22cd6fdf395cb6efef331f2",
+      "bytes": 8219,
+      "change": "??",
+      "gitBlob": "a915ffe05cec58f9c759d92090307f0ccc8c28d3"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-recorded-choice.mjs",
+      "sha256": "3de0e46a8ae4984820d981515243b9e0f880258b94ce37a8385e39a72bfc903c",
+      "bytes": 4714,
+      "change": "??",
+      "gitBlob": "e1daeb75f434895b4bbc039844a2a61ed8e319bc"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-recorded-values.mjs",
+      "sha256": "1fcb42697d7fc7ef91a7d5fd01b51a76c9e53d189ffb3d61463aff30358842b1",
+      "bytes": 25810,
+      "change": "??",
+      "gitBlob": "538a72895c0a5043a4f4dd9d8d8b76367d37c266"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-recover-reply-receipt.mjs",
+      "sha256": "d0c1e82e9beeb938b4d26100998f910c48c4dba5d83e362f6645b86951037528",
+      "bytes": 5364,
+      "change": "??",
+      "gitBlob": "5a45301baf4f3e0b79563313ff92c3738328d8ab"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-refine-terminal-reply.mjs",
+      "sha256": "0073dec8600bf8a92e1f612ac9afd6df3ea5fe715ffa39f749d3fc19bc9ab2e1",
+      "bytes": 13316,
+      "change": "??",
+      "gitBlob": "8ecf3c05696dbb5c564f07160ddb4cd773899e76"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-regress.mjs",
+      "sha256": "e837314d65b02f31b34f63a1cad010325fe78f8a27f5d78da0185bffbf5b44c6",
+      "bytes": 1560,
+      "change": "??",
+      "gitBlob": "88a11ac09d0b4a3c8ea78fab560e01b3985227c5"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-release-profile.mjs",
+      "sha256": "5345defd44e07f81453d328029323fce0cdb7bd361b78989e044751552ed6018",
+      "bytes": 1202,
+      "change": "??",
+      "gitBlob": "f079ac9c1266d01045298c4ac8bd41a8bcc149ce"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-relocation-budget.test.mjs",
+      "sha256": "d7d019f33bfc9ce4dff48dcd3ed6968eb16d34180ec6bdf7fccf365a93f4be30",
+      "bytes": 2616,
+      "change": "??",
+      "gitBlob": "4e225a89e93c8ea76096c3d864f6377d44f722c6"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-repair-line-checkpoint.mjs",
+      "sha256": "a929f42f422aef2375066fae6dae9feaefbf68bfa3a01c221de5926d50c5ff87",
+      "bytes": 5739,
+      "change": "??",
+      "gitBlob": "606e45f8cea4f2dc297a4036536d842f6d51b4cd"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-replay-ending-tree.mjs",
+      "sha256": "0728b35ad3850913550378a728110af38bfab6ec2d06bb904fc4e29ef65c09a8",
+      "bytes": 3965,
+      "change": "??",
+      "gitBlob": "d42750413219ed5b71f936d966829dec876b962f"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-replay-indexed-tree.mjs",
+      "sha256": "92a0c92a55e099b401be0f92f85be759bef661943ed53265a3a61116f1e32721",
+      "bytes": 11705,
+      "change": "??",
+      "gitBlob": "7cd60c23cb6a5ab4b481a6224c5ab4231eb28744"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-replay-opening-prefix.mjs",
+      "sha256": "75757f3c5deef12b2e23016d078373e3c47a470b4f16b752d46489ed00fe4e16",
+      "bytes": 6638,
+      "change": "??",
+      "gitBlob": "e9b1de56f3bc874378028f357d651e59b3121208"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-replay-opening-source.mjs",
+      "sha256": "24c3225e1eee170bc102efa1622d8e504107bf7b8fa505f07fbcaf54ba84b3c3",
+      "bytes": 5222,
+      "change": "??",
+      "gitBlob": "e728e4d9687bd33f73894f9b7250c6b469fac0be"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-replay.mjs",
+      "sha256": "3c7d23b41225682815d7fb5714d0e883b3cc362936081ef62988e042b18621ee",
+      "bytes": 5822,
+      "change": "??",
+      "gitBlob": "71af545e14a785b608ef4201c00bc55aeefd77f9"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-restore-line-head.mjs",
+      "sha256": "1d7be081e470aa84117412b5af40994fddcd163bd3efbe77f5f87843981ced0a",
+      "bytes": 2719,
+      "change": "??",
+      "gitBlob": "fbce3f36886fcb41e60437dd06a4ba920dbf81a7"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-reverse-route.mjs",
+      "sha256": "f9173e2a01b26510725d7f18d503ef6aaee6e5ee3e865f747bf1c19887ab75e3",
+      "bytes": 2656,
+      "change": "??",
+      "gitBlob": "32d2a669b4fb7936a71d1fe32f697957f637ec97"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-revised-action-inputs.mjs",
+      "sha256": "a03243160fd198eec6f58bdc78b928169a31a35837208247122f0eca4b876ba3",
+      "bytes": 8853,
+      "change": "??",
+      "gitBlob": "6949c9957c7a469abb79b8182c237970561e591a"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-revised-entry-reactions.mjs",
+      "sha256": "5216401eeefdbbe8f9490ff2f552a74ac55c02f9caa5cc4e231f5ece8f2644a0",
+      "bytes": 14120,
+      "change": "??",
+      "gitBlob": "538e543bee87930a811a78fcd285974e2f302f94"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-revised-nearby-actions.mjs",
+      "sha256": "76f8f578f139472ded8c8088a64518befd39d90ddd7b25a7e9be8d3f6a66fc07",
+      "bytes": 5351,
+      "change": "??",
+      "gitBlob": "fb7579ca04017b80761a3a9a3852385b90c80b0e"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-revised-opening-replies.mjs",
+      "sha256": "0ff8f8c1fa65bb604354a9ce5dd482df19dcf153490adbdefb1aa7bd49f05deb",
+      "bytes": 18874,
+      "change": "??",
+      "gitBlob": "201913b33e52c27c0e8c929578294cbf3d06731c"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-revised-search-menus.mjs",
+      "sha256": "73bab582df225fd95f4394439de986b210202bdda7ae17b0da9bdd206a2e1105",
+      "bytes": 4180,
+      "change": "??",
+      "gitBlob": "3562a8df222209fe3d3d0189a0da98029c58d90b"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-revised-search-values.mjs",
+      "sha256": "7e85adb5ceb84f724a4c5dfebefe1e158fe72f6d7bd488fecd23524a7f1a9404",
+      "bytes": 15433,
+      "change": "??",
+      "gitBlob": "a2a622486d36984823176d90bb38f1abfeda372a"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-route-evidence.mjs",
+      "sha256": "00b2c669f8dd7aa249ecf0d60897a51cc1ae74d40b61e275b54cbb0d21de6298",
+      "bytes": 3013,
+      "change": "??",
+      "gitBlob": "c3f716c30eb4e4a7014f127b75a46bc472a4cd49"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-scenario-lead.mjs",
+      "sha256": "45bcc4db0eedb9228ce3490eefb7d99e8fa7abd903b5dfb5636672820f55109a",
+      "bytes": 4159,
+      "change": "??",
+      "gitBlob": "219283204f322f4c07be9098c43b7e3a4be63a8d"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-scenario.mjs",
+      "sha256": "4dc3206c16bfcc0507e17165e487bc83ad12969271a5d017ffc7bf550863fad2",
+      "bytes": 432,
+      "change": "??",
+      "gitBlob": "d24ee569c3a456a008dae9af2d979528a725feac"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-score-deployments.mjs",
+      "sha256": "db3a3ef93110e51b8849646f97ad145204eb5e825f8c6d66123d988e3e7a9265",
+      "bytes": 12381,
+      "change": "??",
+      "gitBlob": "cef97d6d8e1e501db4f1d78b48d4d5bdbbca5958"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-score-guided-deployment.mjs",
+      "sha256": "a1ffa705e5f1ea517a7daeaf8287cc65855323ec7ea6955aa65d169fe49e3fd5",
+      "bytes": 7054,
+      "change": "??",
+      "gitBlob": "c9374695c4442ec18f360e9e6ebea0741a76b27e"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-score-opening-comparison.mjs",
+      "sha256": "fe2f1bf431f5c50886446ed9894e8f9f0ed881bf8101b6ddc2c81271d2fc2dbe",
+      "bytes": 12623,
+      "change": "??",
+      "gitBlob": "28145f65a9e3beb505cee809ca1238300edd15f4"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-score-original-line.mjs",
+      "sha256": "4704a3551ba766ccc544643ba64e70a585b5923e3b34c2b35c24fae5e753ae59",
+      "bytes": 37204,
+      "change": "??",
+      "gitBlob": "5f4d80ae729408518839941c254f3fcf06e35117"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-score-reply-evidence.mjs",
+      "sha256": "7490043866f064ddf9a10fdfba85a0ddd490babbee481dcd625b425a143c1781",
+      "bytes": 4401,
+      "change": "??",
+      "gitBlob": "d93d2b3c4faae7e9de16d87f4795554ef1c69bb5"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-score-task-runner.mjs",
+      "sha256": "ca8872df0c71a9648b80f7143a2568a6015577aba5e213c31ca54ff3eddc8639",
+      "bytes": 9238,
+      "change": "??",
+      "gitBlob": "58ab5756df0826dd0f49ac8581b0e328c8fae2f4"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-score-tasks.mjs",
+      "sha256": "01623ca42e279e95a47f5c054b862d5317c5056c48a67debb393075999aec676",
+      "bytes": 8864,
+      "change": "??",
+      "gitBlob": "10e41177f4ce383c9f517782f9d1f813cde3ea09"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-score-trial-replies.mjs",
+      "sha256": "e80cb046b12d97a93402950969a2fd5da8620b076cb852ef96c9d85d0e8caf3d",
+      "bytes": 10189,
+      "change": "??",
+      "gitBlob": "7b00ec9e5dfbc320cd54cad685810fb2aeacf974"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-search-casualty-replies.mjs",
+      "sha256": "c4c89695e9d2d4c23b4b145d22f05b6050a1cc23d0e7dd2886c41f0f52a44fe3",
+      "bytes": 5541,
+      "change": "??",
+      "gitBlob": "4da3260eb685bfcd98e7341387aba67c72742a21"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-search-coordinate-actions.mjs",
+      "sha256": "b3b794bfc6d6f50a84b8907b637220b84faffada0cc1356ddb1704496747c3f7",
+      "bytes": 8059,
+      "change": "??",
+      "gitBlob": "5efed3c822ac68c7f26adbb4eb7b5273fdc2fd44"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-search-crossed-formation.mjs",
+      "sha256": "97cad7b560370f3f80a7434f4eb818d4796a91b85ed489dae84c9760bd22736a",
+      "bytes": 7939,
+      "change": "??",
+      "gitBlob": "68ebde5ccbde72d0434c6566b534ff235c20e184"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-search-final-supply.mjs",
+      "sha256": "aa6fbda6758161474a85380008b1fbb9886c5c770ed047a0a1b68e602b2d79a7",
+      "bytes": 8370,
+      "change": "??",
+      "gitBlob": "61f33a53ecb454d58d683f84a07f210e317a6882"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-search-first-opponent.mjs",
+      "sha256": "68497fdc9d9cfc13ce73469fd6674553a2757d556cd3d1ac32eeed37e481318a",
+      "bytes": 11916,
+      "change": "??",
+      "gitBlob": "ca49669fc8b8048cd5c0893030e369eb15d28a6d"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-search-opening-grid.mjs",
+      "sha256": "d51dd3809d32d622f175b30ffd092f980816fccf39501f9d899a7a95a0e41f41",
+      "bytes": 11334,
+      "change": "??",
+      "gitBlob": "bc4f571829b92fcdaf589e5045371036fc847b1c"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-search-opening-reactions.mjs",
+      "sha256": "f53ac5a44fcab8aaf07c4a546e33b927ea2e8a300110d9c1aed2f1e6be6c1649",
+      "bytes": 36856,
+      "change": "??",
+      "gitBlob": "fa65ca8dad43c918d3e7e3702c863d6e394104c7"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-search-receipt.mjs",
+      "sha256": "5025e9f08df9efbf115b4673ea9bde4009fe30f3d6bf7676ab3b0ce78072c656",
+      "bytes": 3721,
+      "change": "??",
+      "gitBlob": "8a70f2acc0888db501cddbe217efcaa09d049810"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-search-score-counterplay.mjs",
+      "sha256": "0268fd84da4003b6b878be26b949ff40c013588f078f0629a43a26ba4f3037c9",
+      "bytes": 18325,
+      "change": "??",
+      "gitBlob": "72b2d308416e3255c7e6611a4c931a202784a4d3"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-search-tough-replies.mjs",
+      "sha256": "fb66e9f57406a92d3df626e443a156e829550131e29319ecb9c734cceadee4f2",
+      "bytes": 5122,
+      "change": "??",
+      "gitBlob": "ffe8312076da8bd55538dce11c0ba88c7d620ef4"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-search.mjs",
+      "sha256": "06c3acb357f14af00ba5e4c5753f1c8f5f16c6abf23f66a89f99fbedc3c2ef28",
+      "bytes": 5460,
+      "change": "??",
+      "gitBlob": "d77a381adcd67750b6cc074ceea9dae2f45c1349"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-seed-opening-units.mjs",
+      "sha256": "325aed95566059902191ff5f1c9386d9c71f7136caeb2318996b572643251b2b",
+      "bytes": 4429,
+      "change": "??",
+      "gitBlob": "a5c7201ed7d5ef37612f2868c803561b0af8ba21"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-serial-search.mjs",
+      "sha256": "d28c5a72753fc6e7783fe523745b59499750bac1b93694befb24e96a78654792",
+      "bytes": 40647,
+      "change": "??",
+      "gitBlob": "1332dd14fcd9564dc5b4fe7ade952416ffa62ee7"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-setup.mjs",
+      "sha256": "69fdfee26fa6a18536420fb9aba06b5c8797ff4afe65d37fbf997de011d75662",
+      "bytes": 3123,
+      "change": "??",
+      "gitBlob": "5992e2b9b9a4208d379de1fe50e0f468db0dfe83"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-step-backup.mjs",
+      "sha256": "b3a9aee70e0c2222b773e6923c2f1807be920c83b02387fb5881c618cad073c5",
+      "bytes": 4922,
+      "change": "??",
+      "gitBlob": "70df10b8d05d257c1fbcbf97c2147c5570b3c4b0"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-table-opening-replies.mjs",
+      "sha256": "f2c049aeb796ef57411f1897ec5d354c57708395998cdf19d9a6152a7d58f98a",
+      "bytes": 30353,
+      "change": "??",
+      "gitBlob": "7a3b49abbdea05bd6ba07099208d749682c0fb05"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-table-search.mjs",
+      "sha256": "4eb239e9cbe1a76176265b04670452be5d168b5de0d8a3d8a27c13506b516340",
+      "bytes": 6915,
+      "change": "??",
+      "gitBlob": "76e17ee680538617a77eb0fd874fadc975fddb2e"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-table-server.mjs",
+      "sha256": "a77a1d5fde702737ef34b278ac29cb6a3b54f73e9e79461ec8d2fef223e83bd3",
+      "bytes": 2594,
+      "change": "??",
+      "gitBlob": "0c6dce8359cdf0c535e73bafbf77eed987db879d"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-table-worker.mjs",
+      "sha256": "832bb2a4279ebc1a2f1433ae567b2b801e92ccd9217c7c766d9ecee9b98f4da0",
+      "bytes": 8228,
+      "change": "??",
+      "gitBlob": "0e009582183ae0452c37f57f73abbc64048ceb08"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-terminal-classes.mjs",
+      "sha256": "53b0731abbe299ef70b17b01dd0d72be0847a5b9e4163c8211f456e57b75ce9f",
+      "bytes": 3050,
+      "change": "??",
+      "gitBlob": "8571cffaa8b78491ee9ee7ae512c562886693226"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-terminal-coverage.mjs",
+      "sha256": "2cb3a14684313d6044cde6dced0855f820a4e281dc6cd3d2cdde59592ca3b327",
+      "bytes": 6083,
+      "change": "??",
+      "gitBlob": "d23fadcd38d08ab1e6e12be8c59bb950361f6a06"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-terminal-outcome.mjs",
+      "sha256": "005995f74ff5fb445eb50a8cdb29170e69cd5fc536832d61411ea301d4ee8554",
+      "bytes": 1277,
+      "change": "??",
+      "gitBlob": "49de471981a722c8d0473b8170b42c4de210a7a3"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-terminal-scenarios.mjs",
+      "sha256": "a5a5113e6360dd9e9b7a42b28c42c8b6d354af078df5bc1f27ffe6434c549d89",
+      "bytes": 16449,
+      "change": "??",
+      "gitBlob": "95a60567f238831a36afeba4df0e75adcafb55b9"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-tree-transition.mjs",
+      "sha256": "eba8628c5387268a4242e58a4006a374cc6cdc52b640e7ba71b3a456d9753971",
+      "bytes": 4350,
+      "change": "??",
+      "gitBlob": "c0690d6ebf0f4963af07324897835def2b23bbbb"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-verified-positions.mjs",
+      "sha256": "a471983871e0fc2c3837d0e0c68980788e19c7bc72565ccbac1c3c8a53e29a65",
+      "bytes": 2031,
+      "change": "??",
+      "gitBlob": "853318df358a3e43fcbef272a41159604b4d25ef"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-verify-deployment-score-handoff.mjs",
+      "sha256": "0a7586f69c5548f1ac8555eaeae3154f2e650e31c6ae5572d2840f47bb310cef",
+      "bytes": 3869,
+      "change": "??",
+      "gitBlob": "964508a1ab2ea7926cef396123735e3aa2079501"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-verify-grid-bound.mjs",
+      "sha256": "082c9387b85f50ab307ca19929b5051040bfd5e16ada9857bc1ef96922e48b5e",
+      "bytes": 2825,
+      "change": "??",
+      "gitBlob": "cbd5262f088fa5a41676c3bd2ca0bbaa85e515ff"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-verify-original-bound.mjs",
+      "sha256": "bd0623e1f5c0f8534cad3cc5172cf3681f1a7f27a697add36650d535bdd6b202",
+      "bytes": 3918,
+      "change": "??",
+      "gitBlob": "9350a8c5078eb8cdf4131a9803198d26a338dabb"
+    },
+    {
+      "path": "scripts/adversarial-search/poland-widen-replies.mjs",
+      "sha256": "3c5e61e2429b1314d3e474ef98a999afc1b8cf66b854ad345ea071814fb3c8f9",
+      "bytes": 16385,
+      "change": "??",
+      "gitBlob": "e93cb2889e2432438dbb4b7c6c3940d1bc79f2df"
+    },
+    {
+      "path": "scripts/adversarial-search/prepare-opening.mjs",
+      "sha256": "88d84b64a43c3b4dce958992c345a580d276cf654c6f7485b52667a59147cc20",
+      "bytes": 4699,
+      "change": "??",
+      "gitBlob": "b31252e8567a90c13f2ac47d22c799b53b8ede97"
+    },
+    {
+      "path": "scripts/adversarial-search/prepare.mjs",
+      "sha256": "f2765aec68b929d49fd0018496eef11cb12e39bf3c5bd4d207c24425b30016ab",
+      "bytes": 6736,
+      "change": "??",
+      "gitBlob": "036d57a27711f79cef21d471cc03d2baf42fd10a"
+    },
+    {
+      "path": "scripts/adversarial-search/replay.mjs",
+      "sha256": "455286a0a4d06ca8c67641e00b8a6a18561400c3c334f71bbbb965607e82bf4a",
+      "bytes": 4169,
+      "change": "??",
+      "gitBlob": "d83bdb616a0db82c185e6ebc711c06c304b2821b"
+    },
+    {
+      "path": "scripts/adversarial-search/report.mjs",
+      "sha256": "71652de5e74ba841d005aa62f272a07cc44f277c0ef5f4df454b5bcf543c1786",
+      "bytes": 11924,
+      "change": "??",
+      "gitBlob": "ecd533b0e136b758c8724f4eaa6f2d7b15fc0b15"
+    },
+    {
+      "path": "scripts/adversarial-search/run-cli.mjs",
+      "sha256": "31a72e7efab1dadced523a451854a31609138c36ae13ada83a5768f7921c2c23",
+      "bytes": 1526,
+      "change": "??",
+      "gitBlob": "7c4ad5bc6ebe94d5b983e86fd84bf87d31ead707"
+    },
+    {
+      "path": "scripts/adversarial-search/run.mjs",
+      "sha256": "1859e299e9cf59019789f6cfb5cd0d45dbfa7dbc6d030dc2b9f642bc27ff79e6",
+      "bytes": 8097,
+      "change": "??",
+      "gitBlob": "e99468d60102433119791b10f8207e8986d06fe7"
+    },
+    {
+      "path": "scripts/adversarial-search/terminal-probe.mjs",
+      "sha256": "dfaa78075a7a35299043b2d41f67ae311526b207d9d1cf45baf4842b4d2e2709",
+      "bytes": 1916,
+      "change": "??",
+      "gitBlob": "dfc4c1650dec9b8ed8744bd0dc4e4b797d8e124a"
+    },
+    {
+      "path": "scripts/adversarial-search/verify-equipped-attack-resume.mjs",
+      "sha256": "acd95474ffd4b835a21f2ce4e26dd2421b9bbde24718d8110b69daeea91a78fd",
+      "bytes": 2529,
+      "change": "??",
+      "gitBlob": "7b87e1f96722aa7c63a4747e388cacde69f07866"
+    },
+    {
+      "path": "scripts/adversarial-search/verify-equipped-followup-shot.mjs",
+      "sha256": "cc4ad2880aca00b5f4bb571ffcfd9d0f7b37e01253d7278c8c1db55a7480ce53",
+      "bytes": 2997,
+      "change": "??",
+      "gitBlob": "cf669411df53815a15fd6171bdf08082ab5127db"
+    },
+    {
+      "path": "scripts/adversarial-search/verify-equipped-player-study.mjs",
+      "sha256": "11842317275cfe41c5ce3762509e67b8615ac71885d548001df99a23c3f77787",
+      "bytes": 2705,
+      "change": "??",
+      "gitBlob": "524151e06f0912fc7d37f4458cc4bdc6c295e1b1"
+    },
+    {
+      "path": "scripts/adversarial-search/verify-equipped-replay-checkpoint.mjs",
+      "sha256": "b51d83b89d57329b7d5daed27949b3457df675c78e99f1e64cb5f5375d8a0bd0",
+      "bytes": 1645,
+      "change": "??",
+      "gitBlob": "b84e0354b77a96f4429259a464e9d1627b1185e4"
+    },
+    {
+      "path": "scripts/adversarial-search/verify-query-cache.mjs",
+      "sha256": "650a1fdf51ba7f134cb6e369c9eab30183ebf321100ada6fe1897703a288a383",
+      "bytes": 1333,
+      "change": "??",
+      "gitBlob": "467a826c85961d1b17b60e64002da6fced1cf7ef"
+    }
+  ],
+  "heldCounts": {
+    "replay_media_private_archive": 22,
+    "restricted_signing_material": 2,
+    "shared_ownership_review": 13
+  }
+}
