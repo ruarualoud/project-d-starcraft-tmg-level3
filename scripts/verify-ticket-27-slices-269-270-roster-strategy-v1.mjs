@@ -1150,6 +1150,138 @@ if (process.argv.includes("--s272-budget-floor-feedback-only")) {
       + "and the selectedCandidateId copy rule in the sealed "
       + "response-schema node and the user message (fail-first: pre-1.4.2 "
       + "nodes carry neither)");
+
+  // Scenario 5 (the persistent-underspend class closing attempts 4 and 5,
+  // runtime pre-1.4.3 red): when every proposals round stays severely
+  // underspent, the pre-integration runtime closes draft at 1,190/2,000 even
+  // though one bounded Rules-backed budget-branch query (Codex 411a349,
+  // cherry-picked) seeded from the best legal candidate finds 24/24
+  // Rules-legal branches, five of them meeting the formal floor with a best
+  // of 1,840/2,000 (offline probe s272-branch-query-probe-v1.mjs). The
+  // branch candidates must join the evaluated set with full Rules/spend/
+  // mutation/provenance receipts; the Agent (this branch-aware scripted
+  // stand-in, reading only the sealed evaluated-candidates node exactly as
+  // the live model would) selects the best compliant branch; the host never
+  // ranks. The 2,000-point target is pursued, not replaced by the 90%
+  // floor: the receipt reports the checked range, truncation and best legal
+  // spend, and never claims exact-budget impossibility.
+  const branchAwareComparison = (request) => {
+    const node = (request.promptNodes || []).find((entry) => (
+      entry.nodeType === "evaluated-candidates"));
+    const candidates = node?.content.candidates || [];
+    const legal = candidates.filter((entry) => (
+      entry.legalityStatus === "legal"));
+    const compliant = legal.filter((entry) => (
+      entry.meetsFormalBudgetFloor === true));
+    const branchCompliant = compliant.filter((entry) => entry.budgetBranch);
+    const pool = branchCompliant.length > 0 ? branchCompliant : compliant;
+    const chosen = (pool.length > 0 ? pool : legal).slice().sort(
+      (left, right) => right.mineralSpent - left.mineralSpent)[0];
+    const nearCapAvailable = legal.some((entry) => entry.nearCap === true);
+    const justificationNeeded = nearCapAvailable && chosen.nearCap !== true;
+    const firstUnit = chosen.units[0];
+    const purposes = [
+      { componentKind: "faction_card",
+        recordKey: "tactical_cards:terran_armed_forces",
+        instanceId: "player1-faction",
+        publicPurposeText: "faction anchor", scoringRole: "support" },
+      { componentKind: "unit", recordKey: firstUnit.recordKey,
+        instanceId: firstUnit.unitInstanceId,
+        publicPurposeText: "lead marker holder",
+        scoringRole: "primary_scorer" }];
+    if (firstUnit.upgrades.length > 0) {
+      purposes.push({ componentKind: "upgrade",
+        recordKey: firstUnit.recordKey,
+        instanceId: `${firstUnit.unitInstanceId}-upgrade-1`,
+        publicPurposeText: "first upgrade extends the block",
+        scoringRole: "counter" });
+    }
+    return {
+      schemaVersion: ROSTER_STRATEGIST_DELIBERATION_SCHEMA,
+      roundKind: "comparison_selection",
+      comparison: {
+        basisTexts: ["Rules legality is mandatory",
+          "the chosen candidate is the highest-spend Rules-legal compliant "
+            + "option offered by the sealed evaluated-candidates node"],
+        tradeoffTexts: ["persistent model underspends are superseded only "
+          + "by Rules-verdict branch receipts, never by host preference"],
+        selectedCandidateId: chosen.candidateId },
+      componentPurposes: purposes,
+      deploymentConcept: {
+        deploymentConceptText: "Marines central, Goliaths flank",
+        activationOrderStatus: "declared",
+        activationOrder: [{ ordinal: 1,
+          unitInstanceId: firstUnit.unitInstanceId, phase: "movement" }],
+        reinforcementPolicyText: "reserve units enter round 2 at own edge",
+        threatTradeText: "trade Marine models for marker control time",
+        objectiveControlText: "hold two central markers through round 4" },
+      resourceUtilization: {
+        nearCapCandidateAvailable: nearCapAvailable,
+        selectedCandidateNearCap: chosen.nearCap === true,
+        unspentBudgetAcknowledgedLost: true,
+        budgetFloorCandidateAvailable: compliant.length > 0,
+        selectedCandidateMeetsBudgetFloor:
+          chosen.meetsFormalBudgetFloor === true,
+        retainedResourceJustificationStatus: justificationNeeded
+          ? "declared" : "not_applicable",
+        retainedResourceJustificationText: justificationNeeded
+          ? "declined the near-cap option because the sealed branch "
+            + "candidate is the compliant highest-utilization legal build "
+            + "with the documented mutation provenance"
+          : "" },
+      lossResourceBudget: {
+        lossBudgetStatus: "declared",
+        plannedLossBudget: [{ resourceKind: "supply", window: "round:2",
+          plannedMaximumLoss: 4 }] },
+      publicSummaryText: "selected the best Rules-legal budget-branch "
+        + "candidate offered with full verdict and mutation provenance",
+    };
+  };
+  const scenario5Requests = [];
+  const scenario5 = await miniStrategist.planRoster(
+    { ...miniSessionInput, sessionId: "ticket27-s272-budget-feedback-mini-5" },
+    { deliberation: miniMock({
+      candidate_proposals: () => attempt4Proposals(),
+      comparison_selection: branchAwareComparison,
+    }, scenario5Requests) });
+  const scenario5Query = scenario5.sessionReceipt?.budgetBranchQuery;
+  miniCheck(scenario5Requests.map((entry) => entry.roundKind).join(">")
+      === "strategy_foundation>candidate_proposals>candidate_proposals>"
+        + "comparison_selection"
+    && scenario5.plan.planStatus === "active"
+    && scenario5.plan.budgetAcceptance?.status === "met"
+    && scenario5.plan.budgetAcceptance?.mineralSpent === 1840
+    && scenario5.plan.rosterCandidate?.candidateId
+      .startsWith("budget-branch-")
+    && scenario5.plan.rosterCandidate?.legalityStatus === "legal"
+    && verifyRosterPlanRoundTripV1(scenario5.plan) === true,
+    "the persistent-underspend session must close active on a Rules-legal "
+      + "budget-branch candidate at the probe-verified best 1,840/2,000 "
+      + "(fail-first: the pre-1.4.3 runtime has no branch query and closes "
+      + "draft at 1,190/2,000 — got status "
+      + `${scenario5.plan.planStatus} at `
+      + `${scenario5.plan.budgetAcceptance?.mineralSpent})`);
+  miniCheck(scenario5Query
+    && scenario5Query.present === true
+    && scenario5Query.sourceCandidateId === "cand-b-marker-hammer"
+    && scenario5Query.sourceMineralSpent === 1190
+    && scenario5Query.evaluatedMutationCount === 24
+    && scenario5Query.branchesReturned === 24
+    && scenario5Query.bestLegalMineralSpent === 1840
+    && scenario5Query.exactBudgetBranchFound === false
+    && scenario5Query.exactBudgetImpossibilityClaimed === false
+    && scenario5Query.truncated === true
+    && scenario5Query.strategyRankingPerformed === false
+    && scenario5Query.hostBranchRankingPerformed === false
+    && scenario5Query.providerCalls === 0
+    && /^[a-f0-9]{64}$/u.test(String(scenario5Query.receiptHash || ""))
+    && verifyRosterStrategistSessionReceiptV1(scenario5.sessionReceipt)
+      === true,
+    "the session receipt must honestly bind the checked branch range "
+      + "(24 evaluated, 24 Rules-legal, truncated), the best legal spend "
+      + "1,840 toward the 2,000 target, no exact-budget-impossibility "
+      + "claim and no host ranking (fail-first: pre-1.4.3 receipts carry "
+      + `no budgetBranchQuery — got ${JSON.stringify(scenario5Query ?? null)})`);
   process.stdout.write(`${JSON.stringify({
     schema: "ticket27_s272_budget_floor_feedback_report_v1",
     ok: true,
