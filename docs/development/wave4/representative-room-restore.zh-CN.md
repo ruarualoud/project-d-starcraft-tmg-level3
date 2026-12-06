@@ -14,3 +14,5 @@
 本次代表房的原生签名链从 r0 到 r5。两席均看到 1261 × 842 的地图、一个 Alarak 模型和六个陆战队模型，各自的重放哈希与 r5 相同。[房间与双席结果](evidence/restored-alarak-dual-seat.public.json)
 
 搜索隔离战桌及历史观战静态处理器已从与代表房相同的固定导出读取房间 HTML、JavaScript 与素材，并逐一核对 SHA-256。可使用 `--assets-only` 单独复核该资源入口。[两个实际入口的哈希回执](evidence/shared-table-entry.public.json)
+
+同一份固定导出随后接入历史 r27 房的隔离只读副本。实际观战浏览器载入战桌并显示 35 个模型，公开修订和状态哈希与 r27 恢复回执一致。

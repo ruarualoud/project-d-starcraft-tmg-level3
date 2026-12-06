@@ -31,5 +31,9 @@
     ]
   },
   "searchDeskStatus": 200,
-  "scope": "Existing search desk and historical observer static routes; no historical database opened"
+  "historicalObserver": {
+    "revision": 27,
+    "stateHash": "62bfa8dfbda64439a6c2c7c0066a12e56d656d9aabfabe84d0e83c284dab9f2b",
+    "visibleModels": 35
+  }
 }
