@@ -23,7 +23,7 @@ blobs=[z.split()[0] for z in info.splitlines() if z.split()[1]==b'blob']
 with subprocess.Popen(['git','-C',str(sc),'cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE) as pr:
  for oid in blobs:
   pr.stdin.write(oid+b'\n');pr.stdin.flush();h=pr.stdout.readline().split();assert h[0]==oid; raw=pr.stdout.read(int(h[2])); assert len(raw)==int(h[2]) and pr.stdout.read(1)==b'\n'
-  if helpers.pattern.search(raw) or re.search(rb'"(?:hmacSecret|storeKey|aws_secret_access_key)"\s*:\s*"[A-Za-z0-9_+/=-]{28,}"',raw):raise SystemExit('Credential-like literal in unpushed blob '+oid.decode())
+  if helpers.has_secret(raw) or re.search(rb'"(?:hmacSecret|storeKey|aws_secret_access_key)"\s*:\s*"[A-Za-z0-9_+/=-]{28,}"',raw):raise SystemExit('Credential-like literal in unpushed blob '+oid.decode())
  pr.stdin.close();assert pr.wait()==0
 print('verified new blob contents',len(blobs),'branches',len(jobs),flush=True)
 existing={h[1]:h[0] for h in (row.split() for row in git('ls-remote','origin',*jobs).decode().splitlines())}

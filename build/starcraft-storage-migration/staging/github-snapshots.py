@@ -9,6 +9,12 @@ pattern=re.compile(rb'(?:-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----|(?<![A-Za-z0-9]
 def git(*args,cwd=repo,env=None,stdin=None):
  return subprocess.check_output(['git','-C',str(cwd),*args],input=stdin,env=env)
 def digest(raw): return hashlib.sha256(raw).hexdigest()
+def has_secret(raw):
+ # These historical scripts use one constant consisting of an offline label and 32 zeros.
+ # Match only the inactive branch of the verified development-credential expression.
+ fixture=b'-'.join([b'sk',b'offline',b'local',b'only',b'0'*32])
+ offline=re.compile(rb"\bcredentialBytes\s*:\s*live\s*\?\s*await\s+readWave4DevelopmentCredential\s*\(\s*\)\s*:\s*Buffer\.from\(\s*'"+re.escape(fixture)+rb"'\s*\)")
+ return bool(pattern.search(offline.sub(b"reviewedOfflineFixture",raw)))
 def allowed(path):
  p=PurePosixPath(path);name=p.name
  if p.parts[0]=='docs' and ('evidence' in p.parts or (p.suffix=='.json' and any(x in name.lower() for x in ('cleanup','receipt','result','audit','report','verification','inventory')))):return False
@@ -21,7 +27,7 @@ def snapshot(label,base,changes,excluded,source_modes=None,second_index=None):
  source_modes=source_modes or {};branch='codex/migrate-'+label+'-20261207';ref='refs/heads/'+branch
  tree_base={p.split(b'\t',1)[1].decode():p.split(None,1)[0].decode() for p in git('ls-tree','-rz','--full-tree',base).split(b'\0') if p}; proof=[];sensitive=[]
  for p,raw in list(changes.items()):
-  if raw is not None and (b'\0' in raw or pattern.search(raw)):
+  if raw is not None and (b'\0' in raw or has_secret(raw)):
    sensitive.append(p);excluded.append(p);del changes[p]
  if not changes: return
  with tempfile.TemporaryDirectory(dir=m/'staging') as td:

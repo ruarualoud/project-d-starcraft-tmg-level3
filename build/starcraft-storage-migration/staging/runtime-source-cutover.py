@@ -26,7 +26,7 @@ for fp in sorted(census.glob('*.jsonl.gz')):
     raw=source.read_bytes()
     if hashlib.sha256(raw).hexdigest()!=h:held.append([repo_path,'changed since inventory']);continue
     oid=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
-    bad=u.pattern.search(raw) or danger.search(raw) or b'\0' in raw
+    bad=u.has_secret(raw) or danger.search(raw) or b'\0' in raw
     hash_to_git[h]=(oid,not bad)
    oid,safe=hash_to_git[h]
    if oid in reachable:mapped.append([base+'/'+name,h,oid,'upstream']);continue
