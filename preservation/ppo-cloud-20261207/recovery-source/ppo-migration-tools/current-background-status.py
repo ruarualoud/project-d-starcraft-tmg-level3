@@ -24,9 +24,11 @@ games={'originalA':{'thread':'6b12a61b-1324-83ea-a6e8-8a94ddbd0037','room':ab['A
        'originalB':{'thread':'6b12bee4-d044-83e9-a5d1-9705689d7002','room':ab['B']['room'],'revision':136,'lastVerifiedState':'paused','lastVerifiedWriterRunning':False,'lastVerifiedQueue':0,'freshProcessHeartbeat':False,'fixedCheckpoint':ab['B']['commit'],'fixedRecoveryEnvelope':ab['preservation']['fixedCommit']}}
 archiveWork={'thread':'6b152296-584c-83ea-a6a5-46f6f4bcf037','workerRun':retry['workerRun'],'latestConfirmedLiveReplyUtc':retry['receivedUtc'],'confirmedBy':'new encrypted rolling-slot response and full fixed-object GET','lastSlot':retry['slot']}
 intake=b/'receipts/ai-new/ai-offline-reports-02.hf-fixed.json'
-if intake.is_file():
-    ai=get(intake)
-    if ai['slot']>archiveWork['lastSlot']:archiveWork.update(latestConfirmedLiveReplyUtc=ai['verifiedAt'],lastSlot=ai['slot'])
+for seat in ('ai-new','wave3'):
+    for receipt in (b/'receipts'/seat).glob('*.hf-fixed.json'):
+        row=get(receipt)
+        if row.get('workerRun')==archiveWork['workerRun'] and row['slot']>archiveWork['lastSlot']:
+            archiveWork.update(latestConfirmedLiveReplyUtc=row['verifiedAt'],lastSlot=row['slot'])
 out={'asOfUTC':datetime.now(timezone.utc).isoformat(),'plan':'de0a7958','registeredPPO':dict(declared=len(registered),verifiedObjects=len(fixed),verifiedBytes=sum(fixed.values()),verifiedHF=hfCount,verifiedOSS=ossCount,stagedOnly=staging,queuedWithoutRemote=waiting),'games':games,'archiveWorker':archiveWork,'backgroundTransfer':transfer,
      'controller':{'method':'read_thread, wait_threads, send_message_to_thread and codex cloud status','durableRead':'host unavailable on direct read and wait; no readable local match; CLI task status returned not found','authorizedHangzhouSignerOnTheseWorkers':'unconfirmed','activeTransport':'existing signed private HF archive worker'},
      'aiFirstFixed':get(b/'receipts/ai-new/hf-fixed-results.json').get('ai-trial-public-20261207'),'aiSupplement':get(intake) if intake.is_file() else None,

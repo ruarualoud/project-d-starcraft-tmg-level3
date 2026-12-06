@@ -87,6 +87,17 @@ def collect(name):
                 checked.update(requestedPath=declared,storedUnderCipherHashWithShortSuffix=True)
             if batch in out:assert all(out[batch][k]==checked[k] for k in ('bytes','sha256','path','commit'))
             out[batch]=checked
+        if seat=='ai-new':
+            for pinned in receipt.parent.glob('*.hf-fixed.json'):
+                row=load(pinned);batch=row['batch'];req=reference(seat,batch)
+                assert row['repo']==req['dataset'] and row['path']==req['objectPath']
+                assert row['sha256']==req['sha256'] and row['bytes']==req['bytes'] and row['fullGetVerified']
+                assert re.fullmatch('[0-9a-f]{40}',row['commit'])
+                check={k:row[k] for k in ('batch','bytes','sha256','path','commit','repo','fullGetVerified')}
+                check['idempotency']={'verified':bool(row.get('duplicateProbe')),'addedObjects':0 if row.get('duplicateProbe') else None}
+                if batch in out:
+                    assert all(out[batch][k]==check[k] for k in ('commit','bytes','sha256','path'))
+                out[batch]=check
         write(receipt,out)
         print(seat,len(out),'pinned',sum(row['bytes'] for row in out.values()),'bytes',flush=True)
 def wave_return():

@@ -38,6 +38,9 @@ data['r446RemoteRetry']=optional(r/'ppo-legacy-r446-01.cloud-retry.json')
 data['registeredBatchCoverage']={'declared':len(data['ownedBatches']),
     'verified':sum(bool(row['fixedHF'] or row['ossRestore']) for row in data['ownedBatches']),
     'bytes':sum(row['bytes'] for row in data['ownedBatches'] if row['fixedHF'] or row['ossRestore'])}
+data['latestProtectedCode']=optional(r/'github-final-archive-tools.json') or optional(r/'github-archive-tools.json')
+data['crossSeatEvidence']='receipts/ppo/cross-seat-archive.json'
+data['r446TwoSeatEvidence']='receipts/ppo/cold-proof-discovery.json'
 dest=r/'route-cutover.json'
 with tempfile.NamedTemporaryFile(dir=r,mode='w',delete=False) as out:
  json.dump(data,out,ensure_ascii=False,indent=2);out.flush();os.fsync(out.fileno())

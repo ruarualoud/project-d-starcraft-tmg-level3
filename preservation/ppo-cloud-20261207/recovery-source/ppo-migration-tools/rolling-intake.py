@@ -29,11 +29,11 @@ def main():
     with (w/'hf-lease/rolling-slots.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         boot=lib['permit']('rolling')
-        assert req['dataset']==boot['repo'] and req['objectPath'].startswith(boot['prefixes'][seat])
+        assert req['dataset']==boot['repo'] and req['objectPath'].startswith(boot['prefixes']['old-wave1' if seat=='old-table-observer' else seat].rstrip('/')+'/')
         previous=w/'hf-lease'/('rolling-slot-'+str(n-1)+'.response.gpg')
         slot=core['decoded'](previous.read_bytes())['next']
         assert slot['slot']==n
-        body=dict(seat=seat,batch=batch,bytes=req['bytes'],sha256=sha,objectPath=req['objectPath'],category='approved-gpg')
+        body=dict(seat='old-wave1' if seat=='old-table-observer' else seat,batch=batch,bytes=req['bytes'],sha256=sha,objectPath=req['objectPath'],category='approved-gpg')
         raw=json.dumps(body,separators=(',',':')).encode().ljust(2048,b' ');assert len(raw)==2048
         before=core['utc']();http=core['submit'](slot['req'],raw)
         raw=core['poll'](slot['grant'],bool,deadline)
@@ -55,7 +55,9 @@ def main():
         if dest.exists():
             prior=lib['load'](dest)
             assert all(row[k]==prior[k] for k in ('commit','sha256','bytes','path'))
-            if n!=prior['slot']:receipt['firstSlot']=prior.get('firstSlot',prior['slot'])
+            if n!=prior['slot']:
+                receipt['firstSlot']=prior.get('firstSlot',prior['slot'])
+                receipt['firstAddedObjects']=prior.get('firstAddedObjects',prior['addedObjects'])
         lib['write'](dest,receipt)
         print(batch,'fixed',row['commit'],'slot',n,'added',row['addedObjects'],flush=True)
 if __name__=='__main__':main()

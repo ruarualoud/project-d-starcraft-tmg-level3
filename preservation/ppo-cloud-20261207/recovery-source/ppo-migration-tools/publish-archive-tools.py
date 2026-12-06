@@ -1,5 +1,5 @@
 """Publish the reviewed offline checks and bounded worker client on the existing protection branch."""
-import hashlib,json,os,re,subprocess
+import hashlib,json,os,re,subprocess,sys
 from datetime import datetime,timezone
 from pathlib import Path
 w=Path(__file__).resolve().parent;r=w.parent/'receipts/ppo'
@@ -11,6 +11,12 @@ def git(store,*args,data=None):return subprocess.check_output(['git','--git-dir'
 url=subprocess.check_output(['git','-C',str(repo),'remote','get-url','origin'],text=True).strip()
 assert url in ('git@github.com:ruarualoud/project-d-starcraft-tmg-level3.git','https://github.com/ruarualoud/project-d-starcraft-tmg-level3.git')
 names=['hf-seat-transfer.py','probe-fixed-on-worker.py','rolling-intake.py','current-background-status.py','cutover-status.py','deliver.py','finish-source-holds.py','publish-archive-tools.py']
+final=sys.argv[1:]==['--final-readback']
+assert not sys.argv[1:] or final
+label='final-archive-tools' if final else 'archive-tools'
+if final:
+    parent=json.loads((r/'github-archive-tools.json').read_bytes())['commit']
+    names+=['hf-read-results.py','close-wave1-readback.py']
 git(bare,'read-tree',parent)
 rows=[]
 for name in names:
@@ -21,7 +27,7 @@ for name in names:
     git(bare,'update-index','--add','--cacheinfo','100644,'+oid+','+key)
     rows.append(dict(path=key,bytes=len(data),sha256=hashlib.sha256(data).hexdigest()))
 tree=git(bare,'write-tree').decode().strip()
-dest=w/'archive-tools.identity.json'
+dest=w/(label+'.identity.json')
 if dest.exists():
     saved=json.loads(dest.read_bytes());assert saved['tree']==tree;commit=saved['commit']
 else:
@@ -36,5 +42,5 @@ for row in rows:
     buf=git(remote,'cat-file','blob',commit+':'+row['path'])
     assert len(buf)==row['bytes'] and hashlib.sha256(buf).hexdigest()==row['sha256']
 j=dict(commit=commit,parent=parent,ref=ref,remoteFetchVerified=True,rows=rows,at=datetime.now(timezone.utc).isoformat())
-tmp=r/'github-archive-tools.new';tmp.write_text(json.dumps(j,indent=2));tmp.replace(r/'github-archive-tools.json')
+tmp=r/('github-'+label+'.new');tmp.write_text(json.dumps(j,indent=2));tmp.replace(r/('github-'+label+'.json'))
 print(commit,len(rows),'remote source blobs checked')
