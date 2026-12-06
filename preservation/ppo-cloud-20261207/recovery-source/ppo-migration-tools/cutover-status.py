@@ -30,6 +30,14 @@ for p in sorted((b/'intake/ppo').glob('*.request.json')):
  data['ownedBatches'].append(row)
 data['remaining']={'history':'Discoveries are logical source bytes, including restore duplicates, signed checkpoints and trial disk images. Spatial capacity is not an independent backup. Unread or unverified historical sources remain retained.',
  'nativeAIndependentTwoSeat':optional(r/'cloud-a-final.json'),'trainingRuns':0,'notes':'Select encrypted, vetted HF data; otherwise use private OSS. Account secrets excluded.'}
+data['githubRecoverySources']=optional(r/'github-recovery-sources.json')
+data['githubRecoveredHolds']=optional(r/'github-source-holds.json')
+data['historicalQueue']=optional(r/'historical-queue.json')
+data['backgroundStatus']=optional(r/'background-recovery.json')
+data['r446RemoteRetry']=optional(r/'ppo-legacy-r446-01.cloud-retry.json')
+data['registeredBatchCoverage']={'declared':len(data['ownedBatches']),
+    'verified':sum(bool(row['fixedHF'] or row['ossRestore']) for row in data['ownedBatches']),
+    'bytes':sum(row['bytes'] for row in data['ownedBatches'] if row['fixedHF'] or row['ossRestore'])}
 dest=r/'route-cutover.json'
 with tempfile.NamedTemporaryFile(dir=r,mode='w',delete=False) as out:
  json.dump(data,out,ensure_ascii=False,indent=2);out.flush();os.fsync(out.fileno())

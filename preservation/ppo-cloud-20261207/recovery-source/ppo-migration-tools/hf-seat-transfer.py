@@ -8,6 +8,7 @@ w=Path(__file__).resolve().parent;b=w.parent;root=w.parents[2]
 parser=argparse.ArgumentParser()
 parser.add_argument('seat',choices=['ppo','old-table-observer','wave3','ai-new'])
 parser.add_argument('--batch')
+parser.add_argument('--rolling-slot',type=int,choices=range(1,17))
 a=parser.parse_args()
 os.umask(0o077)
 def read(p):return json.loads(p.read_bytes())
@@ -18,10 +19,17 @@ def safe_write(path,obj):
     tmp=path.with_suffix('.new')
     tmp.write_text(json.dumps(obj,indent=2));os.replace(tmp,path)
 def load_permits():
-    enc=(w/'hf-lease'/(a.seat+'.b64')).read_bytes()
+    if a.rolling_slot:
+        assert a.batch
+        cipher=(w/'hf-lease'/('rolling-slot-'+str(a.rolling_slot)+'.response.gpg')).read_bytes()
+    else:
+        cipher=base64.b64decode((w/'hf-lease'/(a.seat+'.b64')).read_bytes())
     gpg=['gpg','--homedir',str(root/'build/gscm2'),'--batch','--pinentry-mode','loopback','--passphrase-file',str(root/'build/starcraft-r27-oss-restore-20261206/key/r27-openpgp.passphrase'),'--decrypt']
-    data=subprocess.check_output(gpg,input=base64.b64decode(enc),stderr=subprocess.DEVNULL)
+    data=subprocess.check_output(gpg,input=cipher,stderr=subprocess.DEVNULL)
     obj=json.loads(gzip.decompress(data)) if data.startswith(b'\x1f\x8b') else json.loads(data)
+    if a.rolling_slot:
+        assert obj['version']==1 and obj['slot']==a.rolling_slot and obj['batch']==a.batch
+        return [dict(obj['put'],batch=a.batch,sha256=obj['sha256'],bytes=obj['bytes'])]
     assert obj['version']==1 and len({v['batch'] for v in obj['items']})==len(obj['items'])
     return sorted(obj['items'],key=lambda x:x['bytes'])
 def send(x):
