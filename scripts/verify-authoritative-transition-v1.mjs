@@ -12,7 +12,8 @@ import {
   loadStarcraftTmgData,
 } from "../../scripts/starcraft-tmg-rules-v0.mjs";
 const LEVEL3_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PROJECT_ROOT = path.resolve(LEVEL3_ROOT, "..");
+// Detached Level3 worktrees can use the source repository for their historical sample data.
+const PROJECT_ROOT = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(LEVEL3_ROOT, "..");
 const REPORT_PATH = path.join(LEVEL3_ROOT, "build", "authoritative-transition-v1", "report.json");
 const OCCURRED_AT = "2026-08-24T00:00:00.000Z";
 
@@ -169,12 +170,15 @@ async function main() {
   });
 
   await check("journal_replays_and_tampering_is_detected", () => {
-    const replayed = engine.replay({ initialEnvelope, journal: [applied.receipt] });
-    assert(replayed.ok, `valid replay rejected: ${replayed.reason || "unknown"}`);
-    assert(replayed.envelope.stateHash === applied.envelope.stateHash, "replay final state mismatch");
     const tampered = { ...applied.receipt, events: [...applied.receipt.events, { type: "forged" }] };
-    const rejected = engine.replay({ initialEnvelope, journal: [tampered] });
-    assert(!rejected.ok && rejected.reason === "SIGNATURE_INVALID", `expected SIGNATURE_INVALID, got ${rejected.reason}`);
+    for (const options of [{}, {reuseVerifiedPrefix: false}]) {
+      const replayed = engine.replay({ initialEnvelope, journal: [applied.receipt], ...options });
+      assert(replayed.ok, `valid replay rejected: ${replayed.reason || "unknown"}`);
+      assert(replayed.envelope.stateHash === applied.envelope.stateHash, "replay final state mismatch");
+      assert(replayed.envelope.journalHeadHash === applied.receipt.journalHash, "replay journal head mismatch");
+      const rejected = engine.replay({ initialEnvelope, journal: [tampered], ...options });
+      assert(!rejected.ok && rejected.reason === "SIGNATURE_INVALID", `expected SIGNATURE_INVALID, got ${rejected.reason}`);
+    }
   });
 
   const report = {

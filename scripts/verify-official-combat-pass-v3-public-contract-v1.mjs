@@ -129,3 +129,19 @@ assert.throws(
   () => applyOfficialCombatPassV3(missingPhaseChoice, action),
   /COMBAT_PASS_V3_ACTION_STALE/u,
 );
+
+const engaged = stateFixture();
+engaged.pieces[1].models[0].xInches = 11;
+const combatPass = () => enumerateOfficialCombatPassV3Actions(engaged, {
+  sideKey: "player1", includeDisabled: true,
+})[0];
+assert.deepEqual(combatPass().details.remainingEngagedUnitIds, ["p1-unit"]);
+engaged.pieces[0].officialMorphActivationLock = { round: engaged.round };
+const lockedPass = combatPass();
+assert.equal(lockedPass.isEnabled, true);
+assert.deepEqual(lockedPass.details.engagedUnitIds, ["p1-unit", "p2-unit"]);
+assert.deepEqual(lockedPass.details.remainingEngagedUnitIds, []);
+assert.equal(applyOfficialCombatPassV3(engaged, executableAction(lockedPass)).state.activeSideKey, "player2");
+engaged.pieces[0].officialMorphActivationLock.round--;
+assert.equal(combatPass().disabledReason, "COMBAT_PASS_ENGAGED_UNIT_REMAINS");
+assert.throws(() => applyOfficialCombatPassV3(engaged, executableAction(lockedPass)), /COMBAT_PASS_V3_ACTION_STALE/u);

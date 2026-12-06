@@ -1,0 +1,21 @@
+--- a/packages/product-composition/official-human-confirmed-runtime-v1.mjs
++++ b/packages/product-composition/official-human-confirmed-runtime-v1.mjs
+@@ -39,11 +39,14 @@
+   // caller mutating its state cannot invalidate the precomputed native menu.
+   function bindParameterQuery(state, sideKey) {
+     const snapshot=createNativeParameterQuerySnapshot(state);
+-    const domains=new Map(source.enumerate(snapshot,{sideKey}).parameterDomains.map(original=>{
+-      const wrapped=wrap(original);
+-      return [wrapped.domainId,{original,wrapped}];
+-    }));
++    // Own the snapshot immediately; enumerate only if a parameter is queried.
++    // Finite-only menus must not trigger an unused unbound parameter query.
++    let domains;
+     return (domain,parameters)=>{
++      domains ??= new Map(source.enumerate(snapshot,{sideKey}).parameterDomains.map(original=>{
++        const wrapped=wrap(original);
++        return [wrapped.domainId,{original,wrapped}];
++      }));
+       const row=domains.get(domain.domainId);
+       if (!row || !isDeepStrictEqual(row.wrapped,domain)) throw Error('HUMAN_CONFIRMED_DOMAIN_STALE');
+       return source.instantiate(snapshot,row.original,parameters);

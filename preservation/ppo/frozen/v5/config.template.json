@@ -1,0 +1,18 @@
+{
+  "batch": "cloud-selfplay-20261205-pair01",
+  "encoderVersion": "starcraft_seat_knowledge_features_v5",
+  "historySamplePrefixBytes": 37784070,
+  "historySamplePrefixSha256": "4e4fe605afa0d4e8c86ffacd386aeae55f06118ca472a3dfca19a3eff6647d9b",
+  "isolatedRoom": "<isolated copy>",
+  "lane": "A",
+  "maxArchiveSeconds": 43200,
+  "oldEncoderVersion": "starcraft_seat_knowledge_features_v2",
+  "originalRoom": "<local restored original room>",
+  "originalRuntimePackageSha256": "51b61844109b8f9c3de085aa9f4caf559c03d3eda97a66824f8bfd1504f451e1",
+  "prepDirectory": "<local overlay root>",
+  "previousFixedCommit": "52b6170fd4b4fcc9dcd3c7fcaa6871d9ab61d2dc",
+  "previousRevision": 257,
+  "room": "ppo-v31-0a8c24c7-65ae-4903-98cf-e2f8e18aaa71",
+  "runId": "406be18db4ad0c37e43a060ab8d3924d",
+  "startRevision": 258
+}

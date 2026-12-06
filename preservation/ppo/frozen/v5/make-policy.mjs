@@ -1,0 +1,15 @@
+import fs from 'node:fs/promises';import path from 'node:path';import {createHash} from 'node:crypto';import assert from 'node:assert/strict';import {fileURLToPath} from 'node:url';
+import {verifyPolicy,sealPolicy} from './runtime/starcraft-tmg-level3/packages/ppo/actor-critic-v1.mjs';
+import {hashStarcraftTmgContract as hash} from './runtime/starcraft-tmg-level3/packages/authoritative-engine/referee-crypto-v1.mjs';
+const root=path.dirname(fileURLToPath(import.meta.url)),cfg=JSON.parse(await fs.readFile(path.join(root,'config.safe.json')));
+const raw=await fs.readFile(path.join(cfg.originalRoom,'behavior-checkpoint.json')),old=JSON.parse(raw);verifyPolicy(old);assert.equal(old.encoderVersion,cfg.oldEncoderVersion);
+const sha=b=>createHash('sha256').update(b).digest('hex'),weightBytes=p=>Buffer.from(JSON.stringify({actor:p.actor,critic:p.critic}));
+const storage=weightBytes(old),values=[...old.actor.weights,...old.critic.weights],binary=Buffer.alloc(values.length*8);values.forEach((x,i)=>binary.writeDoubleLE(x,i*8));
+const sourceHashes={};for(const name of ['packages/ppo/player-knowledge-v2.mjs','packages/ppo/knowledge-features-v2.mjs','packages/ppo/decision-port-v1.mjs','packages/ppo/friendly-unit-projection-v5.mjs','scripts/support/starcraft-ppo-v31-host-v1.mjs'])sourceHashes[name]=sha(await fs.readFile(path.join(root,'runtime/starcraft-tmg-level3',name)));
+const identity={schema:'starcraft_behavior_segment_v1',room:cfg.room,previousRevision:257,startRevision:258,previousFixedCommit:cfg.previousFixedCommit,oldEncoderVersion:cfg.oldEncoderVersion,encoderVersion:cfg.encoderVersion,candidateVersion:old.freeze.candidateVersion,oldPolicyId:old.policyId,freezeHash:hash(old.freeze),weights:{storageSha256:sha(storage),float64LESha256:sha(binary),scalarCount:values.length,storageBytes:storage.length},historySamplePrefixBytes:cfg.historySamplePrefixBytes,historySamplePrefixSha256:cfg.historySamplePrefixSha256,originalRuntimePackageSha256:cfg.originalRuntimePackageSha256,projectionSourceSha256:sourceHashes};
+const segmentId=hash(identity),policy=sealPolicy({...old,encoderVersion:cfg.encoderVersion,behaviorSegment:{schema:identity.schema,segmentId,startRevision:258,previousRevision:257,previousFixedCommit:cfg.previousFixedCommit,oldPolicyId:old.policyId,oldEncoderVersion:old.encoderVersion}});verifyPolicy(policy);
+assert.notEqual(policy.policyId,old.policyId);assert.deepEqual(weightBytes(policy),storage);assert.deepEqual(policy.freeze,old.freeze);
+const dest=path.join(root,'payload');await fs.mkdir(dest,{recursive:true,mode:0o700});
+await fs.writeFile(path.join(dest,'behavior-v2.json'),raw);await fs.writeFile(path.join(dest,'behavior-v5.json'),JSON.stringify(policy)+'\n');
+await fs.writeFile(path.join(root,'segment-identity.safe.json'),JSON.stringify({...identity,segmentId,newPolicyId:policy.policyId},null,2)+'\n');
+console.log(JSON.stringify({segmentId,oldPolicyId:old.policyId,newPolicyId:policy.policyId,weightsUnchanged:true,freezeUnchanged:true}));
