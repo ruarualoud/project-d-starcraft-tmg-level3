@@ -1,0 +1,32 @@
+{
+  "baseCommit": "47f4b1d3f15801378c4dc9fbb55128455c21a594",
+  "files": {
+    "packages/online-agent-session/bound-deployment-review-v2.mjs": "69e68d9b3a4a7f268a70bb9fb7480dccc31c9f093dd3cddc79881049d2c2f416",
+    "packages/online-agent-session/candidate-evidence-facts-v1.mjs": "b022d46a468418da005048b98febdbaeafa6b0c3fea63acaff4275177aeaef27",
+    "packages/online-agent-session/decision-change-review-v1.mjs": "c8adfd1f09191def5f27e4d3ecdd4389102467cd8d89be7d402a7410dd32bd91",
+    "packages/online-agent-session/deployment-choice-review-v1.mjs": "7690679283a8c1dca96017a018968ca25c117d5475d20e8e7d8b8d2b3c1dab2c",
+    "packages/online-agent-session/deployment-comparison-v1.mjs": "75aaae9da2025f97483c06f61835d860b67221c79a1f571e59df1154902d9cec",
+    "packages/online-agent-session/deployment-fire-direction-v1.mjs": "f47a433944b9e22a32e61f177688f2a5ca5053c7a1cae88fec77ddea0e286d66",
+    "packages/online-agent-session/deployment-first-plan-facts-v1.mjs": "d421d8f425d772f66c8c25b868e310f9a3291fc3eb9f622b74b60a4f497011ec",
+    "packages/online-agent-session/deployment-pair-submission-v2.mjs": "d71e0ca74b61b08eac7498c579cc403da5747545e3df6765d4cb34a0467da858",
+    "packages/online-agent-session/deployment-peer-evidence-v1.mjs": "fec33081560d0b7b7ac8d86c50090bee256b1d3860171f5fcd1402b66ecef825",
+    "packages/online-agent-session/deployment-probe-reading-v1.mjs": "905003cbfe48b5d47dd9c7d09907a594cbbc1c464b77f61eec4c66c55c5e3fdb",
+    "packages/online-agent-session/hosted-bot-seat-runtime-v1.mjs": "9d30bbeb6dbc2764eb7f03d37bacfeaebe22b3372a0ab2ebf05fe61594eecbae",
+    "packages/online-agent-session/legal-asset-placement-search-v1.mjs": "1a657f7b570ebae5fb9f99f0385ca829373d677fc410e948a0e135dac627fcdb",
+    "packages/online-agent-session/live-flash-decision-port-v1.mjs": "13c404bd7cecdcde4fd2bfbf985f6a20c6dca5abf8d908b61ff38bb65adc5fc6",
+    "packages/online-agent-session/live-opponent-provider-stack-v1.mjs": "d0ec1542bd83bbe88f99359afca8491215e70ca3c2b940c4c21932887169f4a3",
+    "packages/online-agent-session/planning-action-selection-v1.mjs": "6521e020ad0b2b47192d5f2f898098946d7e0d3ad2d2b1677ee53fb1c7138e4a",
+    "packages/online-agent-session/player-spatial-observation-v1.mjs": "a36bf546d6b68d6b7ab4248b9ff5c6234362d8b0d9e0ae8b0aae933f455b9117",
+    "packages/online-agent-session/referee-deployment-facts-v4.mjs": "5c7f2db753055fc02251b2bde1ffbd91b2e34084ad66f96c1a1c20f874b75e30",
+    "packages/online-agent-session/reserve-window-comparison-v1.mjs": "6fa3cc6bd767691adbddb2003ff0d8cabae96a4737eae704beebfbc3092dfba2",
+    "packages/online-agent-session/spatial-action-query-runtime-v1.mjs": "9b67b8c2b6ff641bd5daa5cc5ac1c3f788d186b049556015073271b7c13418db",
+    "packages/online-agent-session/turn-plan-runtime-v1.mjs": "8034e8674794ea770a547cef2855f0d46a99a4d16a922a8287afc7d175e51604",
+    "packages/product-composition/official-dark-swarm-placement-v1.mjs": "58fd39ddf82783a0f5b6309c9f406bed780aac01ff2e4d6a33072c5019040a7f",
+    "packages/product-composition/official-psionic-transfer-runtime-v1.mjs": "368aa39c6f5ea7dd5bafb643f3407f6f6b40fd96be5ca674dd5d7898753de6a0",
+    "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs": "3d6b7a0618608f62101af76d6fe666c7cb4b4410861e5a9aa86c21fe28f81725",
+    "packages/secure-provider-runtime/deepseek-model-availability-port-v1.mjs": "ebb707f1b53647feddda37c65a3c2b0947e00b6a18e9ce80cbd27e798b98bb29"
+  },
+  "loaderAliasSha256": "cd6be4b1adbd240f0b554a0e472278d3f9eecdee2d4311643745407f9e3084f1",
+  "sha256": "2c3b3671dccedf96e38c9a9aa5869c2b880b7f34ef984825f9671d2cfe4d17da",
+  "snapshot": "2c3b3671dccedf96e38c9a9aa5869c2b880b7f34"
+}

@@ -312,21 +312,21 @@ function axisRectangle(value, id, kind) {
   return null;
 }
 
-function roundFootprint(value, id, kind) {
-  const source = object(value.footprint) ? value.footprint : value;
+function roundFootprint(value, id, kind, source) {
   const center = object(source.center) ? source.center
-    : object(source.coordinate) ? source.coordinate : source;
+    : object(source.centre) ? source.centre
+    : source.coordinate ?? value.coordinate ?? source;
   const x = finite(center.xMilliInches
     ?? milliFromInches(center.xInches ?? center.x));
   const y = finite(center.yMilliInches
     ?? milliFromInches(center.yInches ?? center.y));
+  const diameterMm = finite(source.diameterMillimeters ?? value.baseDiameterMm);
   let radius = finite(source.radiusMilliInches);
   if (radius === null) radius = milliFromInches(source.radiusInches);
   if (radius === null) {
     const diameter = finite(source.diameterMilliInches)
-      ?? milliFromInches(source.diameterInches)
-      ?? (finite(source.diameterMillimeters) === null ? null
-        : Math.round((Number(source.diameterMillimeters) / 25.4) * 1000));
+      ?? milliFromInches(source.diameterInches ?? value.baseDiameterInches)
+      ?? (diameterMm === null ? null : Math.round(diameterMm / 25.4 * 1000));
     radius = diameter === null ? null : Math.round(diameter / 2);
   }
   if (x === null || y === null || radius === null || radius <= 0) return null;
@@ -336,6 +336,7 @@ function roundFootprint(value, id, kind) {
     shape: "round",
     center: { xMilliInches: x, yMilliInches: y },
     radiusMilliInches: radius,
+    ...(kind === "token" && diameterMm > 0 ? {diameterMillimeters: diameterMm} : {}),
   };
 }
 
@@ -343,11 +344,12 @@ function boardObject(value, kind, board) {
   const id = String(value.id || value.terrainId || value.markerId
     || value.tokenId || (value.number === undefined ? ""
       : `${kind}-${value.number}`));
-  const declaredShape = String(value.footprint?.shape || value.shape || "")
-    .toLowerCase();
-  const footprint = declaredShape === "round" || value.radiusInches !== undefined
-    || value.diameterInches !== undefined || value.diameterMillimeters !== undefined
-    ? roundFootprint(value, id, kind) : axisRectangle(value, id, kind);
+  const source = value.footprint ?? (kind === "token" ? value.rulesFootprint : null) ?? value;
+  const declaredShape = String(source.shape || value.baseShape || value.shape || "").toLowerCase();
+  const isRound = declaredShape === "round" || declaredShape === "circle"
+    || value.radiusInches !== undefined || value.diameterInches !== undefined
+    || value.diameterMillimeters !== undefined;
+  const footprint = isRound ? roundFootprint(value, id, kind, source) : axisRectangle(value, id, kind);
   const bounds = footprint?.shape === "round" ? {
     minXMilliInches: footprint.center.xMilliInches - footprint.radiusMilliInches,
     maxXMilliInches: footprint.center.xMilliInches + footprint.radiusMilliInches,

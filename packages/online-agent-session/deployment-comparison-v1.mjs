@@ -1,3 +1,4 @@
+import { deploymentFireRelations, deploymentFireDirectionConflict } from './deployment-fire-direction-v1.mjs';
 import {decisionBoardMarkers} from './movement-opportunity-v1.mjs';
 
 export const DEPLOYMENT_COMPARISON_VERSION = 'reserve_entry_comparison_v1';
@@ -146,8 +147,8 @@ export function projectDeploymentSurveyForPlanning(survey) {
     const after = !Number.isFinite(row.unitGap) ? null
       : before !== null ? Math.min(before, row.unitGap) : baseline?.empty ? row.unitGap : null;
     // Stored surveys use improvedArmyGaps for the resulting distances, including first presence.
-    const {improvedArmyGaps, ...placement} = row;
-    return { ...placement, nearestTeamGapAfterByObjective: improvedArmyGaps ?? row.nearestTeamGapAfterByObjective ?? {},
+    const {improvedArmyGaps, weapons, ...placement} = row;
+    return { ...placement, fireRelations: deploymentFireRelations(row), nearestTeamGapAfterByObjective: improvedArmyGaps ?? row.nearestTeamGapAfterByObjective ?? {},
       teamGapBefore: before, teamGapAfter: after,
       teamGapReduction: before !== null && after !== null ? before - after : null };
   });
@@ -162,10 +163,18 @@ export function projectDeploymentSurveyForPlanning(survey) {
     group.sort((a,b)=>a.gapMilliInches-b.gapMilliInches);
     for (const item of group) item.fartherThanNearestMilliInches=item.gapMilliInches-group[0].gapMilliInches;
   }
-  return { ...survey, rows, gapsByMarker, sampledCoverage: {
+  // Current on-table measurements are stored per opponent with lists of
+  // friendly shooters. Preserve the difference between an empty and an unknown result.
+  const currentThreats = Object.fromEntries(Object.entries(survey.currentThreats || {}).map(([targetUnitId, bands]) => [
+    targetUnitId, bands === null ? null : Object.entries(bands).flatMap(([kind, shooters]) =>
+      shooters.map(shooterUnitId => ({shooterUnitId, targetUnitId, measurement: {
+        stationary: 'stationary', afterMoveBand: 'after_move_band', unresolved: 'unresolved_stationary',
+      }[kind]}))),
+  ]));
+  return { ...survey, currentThreats, rows, gapsByMarker, sampledCoverage: {
     exactPlacements: exact.length,
     placementsWithOpponentMeasurements: exact.filter(row => row.enemyPairsMeasured > 0).length,
-    outgoingAfterMoveBandRefs: exact.filter(row => row.weapons?.afterMoveBand?.length).map(row => row.evidenceRef),
+    outgoingAfterMoveBandRefs: exact.filter(row => row.fireRelations.some(f => f.measurement === 'after_move_band' && f.shooterUnitId === row.unit)).map(row => row.evidenceRef),
     scope: "Only the measured placements and opponent pairs. An after-move weapon band is conditional geometry."
   } };
 }
@@ -268,6 +277,8 @@ function placementComparisonConflict(survey, row, focal, text) {
 // future opponent arrival cannot establish what another placement rules out.
 export function measuredDeploymentFactConflict(input, survey, row, description, focal) {
   if (typeof description !== 'string' || !row || !description.trim()) return null;
+  const fireConflict = deploymentFireDirectionConflict(input, row, description);
+  if (fireConflict) return fireConflict;
   if (focal) {
     const conflict = placementComparisonConflict(survey,row,focal,description) || endpointOrderConflict(row,focal,description);
     if (conflict) return conflict;
@@ -387,4 +398,4 @@ export function deploymentPurposeReview(survey,planner,receipt) {
     }),instruction:'Compare the stated purpose with these specific endpoints, including coverage, reserve timing and exposure. Retain the deployment when those tradeoffs support it. A marker that cannot be contested now settles only the immediate-control part of the purpose.'};
 }
 
-export const deploymentSurveyInstruction='An ordinary phase Pass forfeits all remaining movement actions for your side this phase, including reserve deployment. Compare waiting against the Plan and the measured alternatives across units and lanes. Use the actual Supply cost of each row; the minimum can be tied. Distances are in milli-inches. gapsByMarker orders measured endpoints at each marker from near to far, with ties and excess distance above the nearest. This ranks distance alone. unitGap is the deployed unit’s distance to the objective AFTER placement. nearestTeamGapAfterByObjective contains resulting distances for objectives gaining a nearer or first friendly base. Only teamGapReduction measures distance saved (teamGapBefore minus teamGapAfter). An empty board has no numeric starting distance: describe first board presence and the remaining distance; never claim that remaining distance as a reduction. currentThreats describes the existing army; compare it to the new unit’s outgoing and incoming weapon bands. nearestFriendlyCenters is center-to-center proximity to an existing friendly model, without any assumed support effect. Empty lists cover measured pairs only. afterMoveBand is conditional geometry, not an available shot; future control, support, survival and VP remain uncertain. Each row samples one formation. Check actualEntry; other anchors, targets, formations and reserve combinations remain open. To take a measured deployment, use the row evidenceRef as actionSelection.ref, state your purpose in plan.currentGoal, and leave formationSearchRequested false. For a different formation use the domain candidate ID and request a search with your objectives and preferredAnchor. For a finite action use its current action ID. For either deployment or Pass use the same reserveComparison: evaluate nowRef in deployNow, evaluate waiting in waitInstead, and add the other measured placements you considered in otherPlacements. Cover the least and greatest witnessed Supply costs and two actual entries when available. Compare game consequences, not the cost of filling the form. Explain what waiting retains and which positional opportunity it gives up if the phase closes. Spending all Supply is optional.';
+export const deploymentSurveyInstruction='An ordinary phase Pass forfeits all remaining movement actions for your side this phase, including reserve deployment. Compare waiting against the Plan and the measured alternatives across units and lanes. Use the actual Supply cost of each row; the minimum can be tied. Distances are in milli-inches. gapsByMarker orders measured endpoints at each marker from near to far, with ties and excess distance above the nearest. This ranks distance alone. unitGap is the deployed unit’s distance to the objective AFTER placement. nearestTeamGapAfterByObjective contains resulting distances for objectives gaining a nearer or first friendly base. Only teamGapReduction measures distance saved (teamGapBefore minus teamGapAfter). An empty board has no numeric starting distance: describe first board presence and the remaining distance; never claim that remaining distance as a reduction. currentThreats describes the existing army; compare it to the new unit’s outgoing and incoming weapon bands. nearestFriendlyCenters is center-to-center proximity to an existing friendly model, without any assumed support effect. Empty lists cover measured pairs only. Each fireRelations entry names its shooterUnitId and targetUnitId. after_move_band describes conditional reach after the shooter moves; future control, support, survival and VP remain uncertain. Each row samples one formation. Check actualEntry; other anchors, targets, formations and reserve combinations remain open. To take a measured deployment, use the row evidenceRef as actionSelection.ref, state your purpose in plan.currentGoal, and leave formationSearchRequested false. For a different formation use the domain candidate ID and request a search with your objectives and preferredAnchor. For a finite action use its current action ID. For either deployment or Pass use the same reserveComparison: evaluate nowRef in deployNow, evaluate waiting in waitInstead, and add the other measured placements you considered in otherPlacements. Cover the least and greatest witnessed Supply costs and two actual entries when available. Compare game consequences, not the cost of filling the form. Explain what waiting retains and which positional opportunity it gives up if the phase closes. Spending all Supply is optional.';
