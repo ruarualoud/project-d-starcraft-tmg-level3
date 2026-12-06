@@ -32,6 +32,12 @@ for s in seats:
   j=read(f);h,n=identify(j)
   if h not in objects or not j.get('fullIndependentGET') or n!=objects[h]['bytes'] or j.get('downloadedBytes')!=n:errors.append(f.name);continue
   objects[h]['verified'].append('OSS')
+ for f in d.glob('*.upload-confirmed.json'):
+  j=read(f);h=j.get('sourceCipherSha256')
+  if (h in objects and j.get('batch') in objects[h]['batches'] and j.get('bytes')==objects[h]['bytes']
+      and j.get('remoteHEAD')==200 and j.get('etag') and j.get('bucket')=='sc-backup-test-qlrzr029sk'
+      and j.get('region')=='oss-cn-hangzhou' and j.get('objectKey')=='starcraft/v1/objects/'+h):
+   objects[h]['stage']=True
  f=d/'hf-fixed-results.json'
  if f.is_file():
   record_hf(s,read(f).items())
@@ -79,11 +85,20 @@ names={'ai-new':'AI 新表和公共资料','old-table-observer':'旧表和 Wave1
 t=doc['totals']
 lines=['# StarCraft 六席迁移','',doc['asOf'],'',
        f"已登记 {t['registered']['objects']} 个不同密文包，已从目的地完整读回并校验 {t['verified']['objects']} 个（{t['verified']['bytes']:,} 字节）。",
-       f"其中杭州 OSS {t['ossVerified']['objects']} 个，私有 Hugging Face {t['hfVerified']['objects']} 个。云端暂存、尚未验回 {t['stagedOnly']['objects']} 个。",'',
-       '| 资料 | 登记 | 已验回 | 云端仅暂存 | 在传或待传 | 已验回 MB |','|---|---:|---:|---:|---:|---:|']
+       f"其中杭州 OSS {t['ossVerified']['objects']} 个，私有 Hugging Face {t['hfVerified']['objects']} 个。另有 {t['stagedOnly']['objects']} 个已收到整包上传确认，正在等目的地验回。",'',
+       '| 资料 | 登记 | 已验回 | 已传齐待验 | 在传或待传 | 已验回 MB |','|---|---:|---:|---:|---:|---:|']
 for seat,row in doc['seats'].items():
  lines.append(f"| {names.get(seat,seat)} | {row['registered']['objects']} | {row['verified']['objects']} | {row['stagedOnly']['objects']} | {row['incompleteOrWaiting']['objects']} | {row['verified']['bytes']/1e6:.2f} |")
 lines+=['',f"未整包验回的对象中，{doc['partialReceipts']['objects']} 个已有 OSS 分片回执，共 {doc['partialReceipts']['bytes']:,} 字节。",
         '','统计使用本机已有回执，不产生公网下载。表内字节按密文 SHA-256 去重。本机加密暂存仍归入待传。此前单独验过的 r27 原房、GitHub 代码和正在盘点的历史资料单列。']
+src=receipts/'ai-new/closed-runtime-code-coverage.json'
+if src.is_file():
+ s=read(src);lines+=['',f"GitHub 已覆盖 {s['roots']} 个 AI 实验目录中的 {s['paths']:,} 条源码路径，本次补推 {s['newlyPublishedPaths']} 条。"]
+historical=receipts/'ai-new/common-census/summary.json'
+if historical.is_file():
+ c=read(historical);lines.append(f"公共历史目录盘点进度为 {c['rootsDone']}/{c['rootsPlanned']}。")
+images=receipts/'old-table-observer/wave1-854-hf-member-verification.json'
+if images.is_file():
+ i=read(images);lines.append(f"两份旧战报的 {i['verifiedImages']} 张图已完成逐图核对，云端验回 {i['ciphertextBytes']:,} 字节，本机本次新增下载 {i['newLocalDownloadBytes']} 字节。")
 publish(out.with_suffix('.md'),'\n'.join(lines)+'\n')
 print(doc['asOf'],doc['totals'], 'unmatched receipts',errors);print([(s,v['verified']['objects'],v['registered']['objects']) for s,v in doc['seats'].items()])
