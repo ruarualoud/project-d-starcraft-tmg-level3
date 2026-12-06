@@ -75,7 +75,7 @@ import { assertOfficialSelectedRosterCoreActionWindowV1, assertOfficialSelectedR
 
 export const OFFICIAL_UNIT_LIFECYCLE_FAMILY_ADAPTER_ID =
   "official-unit-lifecycle-family-adapter-v1";
-export const OFFICIAL_UNIT_LIFECYCLE_FAMILY_ADAPTER_VERSION = "1.0.1";
+export const OFFICIAL_UNIT_LIFECYCLE_FAMILY_ADAPTER_VERSION = "1.0.2";
 export const OFFICIAL_UNIT_LIFECYCLE_FAMILY_BUNDLE_SCHEMA =
   "starcraft_tmg_official_unit_lifecycle_family_source_bundle_v1";
 export const OFFICIAL_UNIT_LIFECYCLE_FAMILY_PARAMETER_KIND =
@@ -1602,6 +1602,11 @@ function placementResolution(state, pieceInput, placementPlan, options = {}) {
     dataBundle: state.officialModelBaseGeometryDataBundle });
   if (geometry.casualtyModelIds.length !== 0 || geometry.inCoherency !== true) {
     fail("UNIT_LIFECYCLE_ALL_MODELS_MUST_BE_PLACED_IN_COHERENCY");
+  }
+  // Transport and all other reserve consumers must not bypass the arrival
+  // restriction. Shade/fielded placements and Morph are not reserve arrivals.
+  if (pieceInput.isInReserves === true && pieceInput.isOnField !== true) {
+    assertOfficialReserveArrivalOutsideOpponentZoneV1(state, pieceInput.sideKey, geometry.placements);
   }
   const positions = new Map(geometry.placements.map((entry) => [entry.modelId, entry]));
   for (const model of piece.models) {

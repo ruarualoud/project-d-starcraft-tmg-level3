@@ -146,19 +146,20 @@ function normalizeRequest(value, binding, contractRef, maximumInputBytes) {
 }
 
 function requestBody(binding, contract, request) {
+  const openai = binding.endpointDialect === "openai_responses_v1";
   return freeze({
     model: binding.model,
     instructions: request.instructions,
     input: request.input,
-    reasoning: { effort: "none" },
-    temperature: binding.temperature,
-    top_p: binding.topP,
+    reasoning: { effort: openai ? "low" : "none" },
+    ...(openai ? { store: false } : { temperature: binding.temperature, top_p: binding.topP }),
     max_output_tokens: request.maxOutputUnits,
     stream: false,
     text: {
       format: {
         type: "json_schema",
         name: contract.schemaName,
+        ...(openai ? { strict: true } : {}),
         schema: clone(contract.providerSchema),
       },
     },
@@ -248,7 +249,7 @@ function normalizeSendResult(value) {
   return value;
 }
 
-function parseResponse(result, contract, request, capabilityReceiptHash = null) {
+function parseResponse(result, contract, request, dialect, version, capabilityReceiptHash = null) {
   const contractRef = outputContractRefStarcraftTmgV1(contract);
   const payload = result.payload;
   const payloadHash = hashStarcraftTmgContract(payload);
@@ -355,7 +356,7 @@ function parseResponse(result, contract, request, capabilityReceiptHash = null) 
   }
   const receiptBody = {
     schemaVersion:
-      `${STARCRAFT_TMG_DEEPSEEK_RESPONSES_JSON_SCHEMA_ADAPTER_VERSION}.success`,
+      `${version}.success`,
     requestId: request.requestId,
     roleRef: clone(request.roleRef),
     outputContractRef: contractRef,
@@ -364,7 +365,7 @@ function parseResponse(result, contract, request, capabilityReceiptHash = null) 
       ? hashStarcraftTmgContract(payload.id) : null,
     requestedModel: result.transportReceipt.requestedModel || null,
     reportedModel: typeof payload.model === "string" ? payload.model : null,
-    endpointDialect: "deepseek_responses_v1",
+    endpointDialect: dialect,
     startedAt: result.transportReceipt.startedAt,
     requestBodyHash: result.transportReceipt.requestBodyHash,
     transportReceiptHash: result.transportReceipt.receiptHash,
@@ -381,7 +382,7 @@ function parseResponse(result, contract, request, capabilityReceiptHash = null) 
     usageReceipt: { ...receiptBody,
       receiptHash: hashStarcraftTmgContract(receiptBody) },
     localValidationReceipt: {
-      schemaVersion: `${STARCRAFT_TMG_DEEPSEEK_RESPONSES_JSON_SCHEMA_ADAPTER_VERSION}.local-validation`,
+      schemaVersion: `${version}.local-validation`,
       outputContractRef: contractRef,
       valueHash: validation.valueHash,
       schemaHash: validation.schemaHash,
@@ -394,6 +395,14 @@ function parseResponse(result, contract, request, capabilityReceiptHash = null) 
 
 export function createStarcraftTmgDeepSeekResponsesJsonSchemaAdapterV1(
   options = {}) {
+  return createResponsesAdapter(options, "deepseek_responses_v1", STARCRAFT_TMG_DEEPSEEK_RESPONSES_JSON_SCHEMA_ADAPTER_VERSION);
+}
+
+export function createOpenAIResponsesJsonSchemaAdapterV1(options = {}) {
+  return createResponsesAdapter(options, "openai_responses_v1", "starcraft_tmg_openai_responses_json_schema_adapter_v1");
+}
+
+function createResponsesAdapter(options, dialect, version) {
   const send = options.send;
   const now = typeof options.now === "function"
     ? options.now : () => new Date().toISOString();
@@ -407,6 +416,7 @@ export function createStarcraftTmgDeepSeekResponsesJsonSchemaAdapterV1(
 
   async function invoke({ binding, contract, request, signal,
     capabilityReceiptHash = null, probe = false }) {
+    if (binding.endpointDialect !== dialect) throw new TypeError("Structured adapter and binding differ");
     const body = requestBody(binding, contract, request);
     const bodyBytes = Buffer.byteLength(JSON.stringify(body), "utf8");
     if (bodyBytes > (probe ? maxProbeBytes : maxInputBytes)
@@ -440,7 +450,7 @@ export function createStarcraftTmgDeepSeekResponsesJsonSchemaAdapterV1(
           : "STRUCTURED_PROVIDER_AMBIGUOUS_SEND"),
         { ...details, capabilityReceiptHash });
     }
-    return parseResponse(result, contract, request, capabilityReceiptHash);
+    return parseResponse(result, contract, request, dialect, version, capabilityReceiptHash);
   }
 
   async function complete(input = {}) {
@@ -516,8 +526,8 @@ export function createStarcraftTmgDeepSeekResponsesJsonSchemaAdapterV1(
   function metadata() {
     return freeze({
       schemaVersion:
-        `${STARCRAFT_TMG_DEEPSEEK_RESPONSES_JSON_SCHEMA_ADAPTER_VERSION}.metadata`,
-      endpointDialect: "deepseek_responses_v1",
+        `${version}.metadata`,
+      endpointDialect: dialect,
       capability: "responses_json_schema",
       localSchemaValidationRequired: true,
       capabilityReceiptRequiredBeforeProduction: true,

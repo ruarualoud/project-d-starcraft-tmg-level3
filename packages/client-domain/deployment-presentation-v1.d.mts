@@ -1,0 +1,1 @@
+export function projectBoundDeploymentPresentationV1(binding?: any): {sideColors:Record<string,string>; zones:{segmentId:string;sideKey:string;colour:string;color:string;xMilliInches:number;yMilliInches:number;widthMilliInches:number;heightMilliInches:number}[];diagnostics:string[]};

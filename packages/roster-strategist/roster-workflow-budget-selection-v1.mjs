@@ -30,7 +30,7 @@ export async function resolveRosterWorkflowBudgetSelectionV1({decision,draft,sta
   }
   let candidateInput,candidatePointer;
   if(exactSelection){
-    const saved=rosterAuditedCandidateSourceV1(value);
+    const saved=rosterAuditedCandidateSourceV1(value,{sourceId:original.id});
     if(!saved)fail('ROSTER_WORKFLOW_CANDIDATE_SOURCE_KIND_INVALID');
     ({candidateInput,candidatePointer}=saved);
     const changed=['sideKey','factionRecordKey','scaleId','mineralBudget']
@@ -39,6 +39,9 @@ export async function resolveRosterWorkflowBudgetSelectionV1({decision,draft,sta
     // This is a historical PROPOSAL from this Run, never a current Rules
     // verdict. Copying it is safe only because the commit re-audits it.
   }else{
+    if(value.operation!=='builder_branches')fail('ROSTER_WORKFLOW_BRANCH_SOURCE_KIND_INVALID',{
+      sourceEvidenceNumber:selection.sourceEvidenceNumber,observedOperation:value.operation,
+      instruction:'A branch selection needs a numbered builder_branches receipt and one of its actual branch IDs. For a complete independently audited roster use rosterCandidateSelection with its audit number, or explicitly select a different source. Confirm your choice; no substitution has been applied.'});
     const factualBindings=Object.fromEntries(Object.entries(original.bindings??{}).filter(([key])=>key!=='plan'));
     const privateBaseline=value?.request?.candidateInput;
     const sourceMatches=value?.receipt?.sourceCandidateHash===hash(draft.candidateInput)
@@ -47,7 +50,6 @@ export async function resolveRosterWorkflowBudgetSelectionV1({decision,draft,sta
     if(!rosterWorkflowBindingsMatchV1(factualBindings,state.scope)||!sourceMatches)
       fail('ROSTER_WORKFLOW_BRANCH_SOURCE_STALE',{
         instruction:'This branch belongs to another factual candidate/rules/source. Select a current Builder branch or propose explicit edits; Plan-only wording does not invalidate the same factual candidate.'});
-    if(value.operation!=='builder_branches')fail('ROSTER_WORKFLOW_BRANCH_SOURCE_KIND_INVALID');
     const index=value.receipt.branches.findIndex(b=>b.branchId===selection.branchId),branch=value.receipt.branches[index];
     if(!branch)fail('ROSTER_WORKFLOW_BRANCH_NOT_FOUND');
     candidateInput=branch.candidateInput;candidatePointer=`/receipt/branches/${index}/candidateInput`;

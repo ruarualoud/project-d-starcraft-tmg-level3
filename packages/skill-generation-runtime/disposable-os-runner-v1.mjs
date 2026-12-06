@@ -1,8 +1,10 @@
 import { spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
+import { constants as fsConstants } from "node:fs";
 import {
   access,
   chmod,
+  copyFile,
   link,
   lstat,
   mkdir,
@@ -365,7 +367,9 @@ async function stageRuntimeTree(runtimeTree, targetRoot) {
   await mapLimited(leaves, 64, async (entry) => {
     const source = path.join(runtimeTree.sourceRoot, entry.path);
     const target = path.join(targetRoot, entry.path);
-    if (entry.type === "file") await link(source, target);
+    if (entry.type === "file" && runtimeTree.cloneStagedFiles) {
+      await copyFile(source, target, fsConstants.COPYFILE_FICLONE | fsConstants.COPYFILE_EXCL);
+    } else if (entry.type === "file") await link(source, target);
     else if (entry.type === "symlink") await symlink(entry.target, target);
     else fail("ISOLATION_RUNTIME_TREE_ENTRY_INVALID", entry.path);
   });
@@ -1007,7 +1011,7 @@ export function verifyDisposableOsMediatedJobReceiptV1(value, attestation) {
   return value;
 }
 
-export function createDisposableOsSkillRunnerV1({ repositoryRoot }) {
+export function createDisposableOsSkillRunnerV1({ repositoryRoot, cloneStagedFiles = false }) {
   const requestedRoot = assertAbsoluteSafePath(repositoryRoot,
     "ISOLATION_REPOSITORY_ROOT_INVALID");
   let attestation;
@@ -1030,7 +1034,7 @@ export function createDisposableOsSkillRunnerV1({ repositoryRoot }) {
       }
       verifiedRuntimeTrees.set(cacheKey, runtimeTree);
     }
-    return runtimeTree;
+    return cloneStagedFiles ? { ...runtimeTree, cloneStagedFiles: true } : runtimeTree;
   }
 
   async function qualify() {

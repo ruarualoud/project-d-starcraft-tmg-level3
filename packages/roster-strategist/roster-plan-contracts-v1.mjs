@@ -219,7 +219,9 @@ export function createRosterPlanProvenanceV1(input = {}) {
   })).sort((left, right) => left.skillId.localeCompare(right.skillId));
   const body = {
     schema: ROSTER_PLAN_PROVENANCE_SCHEMA,
-    sourceLockHash: hash64(input.sourceLockHash, "ROSTER_PLAN_PROVENANCE_INVALID"),
+    ...(input.sourceLockHash != null
+      ? {sourceLockHash:hash64(input.sourceLockHash, "ROSTER_PLAN_PROVENANCE_INVALID")}
+      : {sourceRevisionHash:hash64(input.sourceRevisionHash, "ROSTER_PLAN_PROVENANCE_INVALID")}),
     sourceSnapshotHash: hash64(input.sourceSnapshotHash, "ROSTER_PLAN_PROVENANCE_INVALID"),
     normalizedDatasetHash: hash64(input.normalizedDatasetHash, "ROSTER_PLAN_PROVENANCE_INVALID"),
     officialRulesVersion: nonEmpty(input.officialRulesVersion, "ROSTER_PLAN_PROVENANCE_INVALID"),
@@ -243,7 +245,7 @@ export function createRosterPlanProvenanceV1(input = {}) {
     sourceRefreshPerformed: false,
     trainingTruth: false,
   };
-  exactKeys(body, ["schema", "sourceLockHash", "sourceSnapshotHash",
+  exactKeys(body, ["schema", input.sourceLockHash != null ? "sourceLockHash" : "sourceRevisionHash", "sourceSnapshotHash",
     "normalizedDatasetHash", "officialRulesVersion", "officialUnitsVersion",
     "officialCardsVersion", "unitCompositionUpgradeDataBundleHash",
     "armyResourceBudgetDataBundleHash", "factionArmyEligibilityDataBundleHash",

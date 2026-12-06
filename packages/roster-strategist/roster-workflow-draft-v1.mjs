@@ -30,7 +30,7 @@ const sectionSchemas={
     plannedLossBudget:arr(obj({resourceKind:str,window:str,plannedMaximumLoss:integer}))}),
   componentPurposes:arr(purposeSchema),
   componentPurposeEdits:{...obj({upsert:arr(purposeSchema),remove:arr(purposeIdentitySchema)}),
-    description:'LOCAL keyed edits of componentPurposes. Untouched records remain exact. Identity is componentKind+recordKey+instanceId. Set componentPurposes=null when using this field. The legacy componentPurposes array still REPLACES the whole collection.'},
+    description:'LOCAL keyed edits of componentPurposes. Untouched records remain exact. Use componentKind+recordKey+instanceId for explicit removal. A unit upsert with its actual roster recordKey corrects the existing purpose for the same instanceId in place. Set componentPurposes=null when using this field. The legacy componentPurposes array still REPLACES the whole collection.'},
   deploymentConcept:obj({deploymentConceptText:str,activationOrderStatus:en(['declared','unknown']),
     activationOrder:arr(obj({ordinal:{...integer,minimum:1},unitInstanceId:str,phase:str})),
     reinforcementPolicyText:str,threatTradeText:str,objectiveControlText:str}),
@@ -234,7 +234,7 @@ export function rosterWorkflowPlanRecordLossesV1({plan,mutation}){
   }
   return losses;
 }
-function editPlanRecords(current,patch,spec,section){
+function editPlanRecords(current,patch,spec,section,rosterUnits){
   const identity=row=>JSON.stringify(spec.identity.map(key=>row[key]));
   if(Array.isArray(patch)){
     if(new Set(patch.map(identity)).size!==patch.length)fail('ROSTER_WORKFLOW_PLAN_RECORD_DUPLICATE_EDIT',{section});
@@ -247,7 +247,14 @@ function editPlanRecords(current,patch,spec,section){
     touched.add(key);records.delete(key);
   }
   for(const row of patch.upsert){
-    const key=identity(row);
+    let key=identity(row);
+    // A Plan has at most one unit purpose per instance. A correction matching
+    // the selected army replaces the stale type in its original slot.
+    if(section==='componentPurposes'&&row.componentKind==='unit'&&!records.has(key)
+      &&rosterUnits.get(row.instanceId)?.recordKey===row.recordKey){
+      const previous=current.find(item=>item.componentKind==='unit'&&item.instanceId===row.instanceId);
+      if(previous&&records.has(identity(previous)))key=identity(previous);
+    }
     if(touched.has(key))fail('ROSTER_WORKFLOW_PLAN_RECORD_DUPLICATE_EDIT',{section,identity:row});
     touched.add(key);records.set(key,spec.create(row));
   }
@@ -341,7 +348,7 @@ export function applyRosterWorkflowDraftV1({draft,expectedRevision,mutation,publ
   if(patch.publicSummaryText!==null)sections.publicSummaryText=patch.publicSummaryText;
   if(!sections.publicSummaryText)fail('ROSTER_WORKFLOW_INITIAL_PLAN_INTENT_REQUIRED');
   const factories={scoreRoute:createRosterScoreRouteV1,deploymentConcept:createRosterDeploymentConceptV1,
-    ...Object.fromEntries(Object.entries(recordCollections).map(([section,spec])=>[section,v=>editPlanRecords(sections[section]??[],v,spec,section)]))};
+    ...Object.fromEntries(Object.entries(recordCollections).map(([section,spec])=>[section,v=>editPlanRecords(sections[section]??[],v,spec,section,byId)]))};
   for(const [key,factory] of Object.entries(factories))if(patch[key]!==null)sections[key]=factory(patch[key]);
   const loss=patch.lossResourceBudget??sections.lossResourceBudget;
   const retainedLossExplanation=loss&&loss.lossConsequencesText==null

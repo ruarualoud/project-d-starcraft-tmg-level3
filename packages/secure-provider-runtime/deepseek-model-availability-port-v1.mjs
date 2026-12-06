@@ -21,9 +21,9 @@ function reason(error) {
     ? value : "MODEL_AVAILABILITY_FAILED";
 }
 
-function validateRequest(input) {
+function validateRequest(input, providerId) {
   const model = String(input?.model || "").trim();
-  if (input?.providerId !== PROVIDER_ID || !MODEL.test(model)
+  if (input?.providerId !== providerId || !MODEL.test(model)
     || input?.paidGenerationAllowed !== false) {
     throw Object.assign(new TypeError("model availability request is invalid"), {
       code: "MODEL_AVAILABILITY_REQUEST_INVALID",
@@ -49,6 +49,10 @@ function ids(payload) {
 }
 
 export function createStarcraftTmgDeepSeekModelAvailabilityPortV1(options = {}) {
+  const openAI=options.providerId==='openai-api-direct';
+  if(openAI && !options.credentialIngress)throw new TypeError('OPENAI_CREDENTIAL_INGRESS_REQUIRED');
+  const providerId=openAI ? 'openai-api-direct' : PROVIDER_ID;
+  const endpoint=(openAI ? 'https://api.openai.com/v1' : OFFICIAL_BASE_URL)+'/models';
   const request = options.fetch || globalThis.fetch;
   const credentialIngress = options.credentialIngress
     || (() => readStarcraftTmgDeepSeekCredentialFromKeychainV1());
@@ -61,7 +65,7 @@ export function createStarcraftTmgDeepSeekModelAvailabilityPortV1(options = {}) 
   async function check(input = {}) {
     let credentialBytes = null;
     let requestStarted = false;
-    const model = validateRequest(input);
+    const model = validateRequest(input,providerId);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -73,7 +77,7 @@ export function createStarcraftTmgDeepSeekModelAvailabilityPortV1(options = {}) 
         });
       }
       requestStarted = true;
-      const response = await request(`${OFFICIAL_BASE_URL}/models`, {
+      const response = await request(endpoint, {
         method: "GET",
         redirect: "error",
         signal: controller.signal,
@@ -91,11 +95,11 @@ export function createStarcraftTmgDeepSeekModelAvailabilityPortV1(options = {}) 
         return freeze({
           ok: false,
           available: false,
-          reason: `DEEPSEEK_MODELS_HTTP_${response.status}`,
-          providerId: PROVIDER_ID,
+          reason: `${openAI?'OPENAI':'DEEPSEEK'}_MODELS_HTTP_${response.status}`,
+          providerId,
           requestedModel: model,
           httpStatus: response.status,
-          endpoint: `${OFFICIAL_BASE_URL}/models`,
+          endpoint: endpoint,
           requestMethod: "GET",
           paidGenerationAllowed: false,
           providerRequests: 1,
@@ -118,11 +122,11 @@ export function createStarcraftTmgDeepSeekModelAvailabilityPortV1(options = {}) 
           ok: true,
           available: modelIds.includes(model),
           reason: modelIds.includes(model) ? null : "REQUESTED_MODEL_NOT_LISTED",
-          providerId: PROVIDER_ID,
+          providerId,
           requestedModel: model,
           observedModelIds: modelIds,
           httpStatus: response.status,
-          endpoint: `${OFFICIAL_BASE_URL}/models`,
+          endpoint: endpoint,
           requestMethod: "GET",
           paidGenerationAllowed: false,
           providerRequests: 1,
@@ -143,9 +147,9 @@ export function createStarcraftTmgDeepSeekModelAvailabilityPortV1(options = {}) 
         available: false,
         reason: error?.name === "AbortError"
           ? "MODEL_AVAILABILITY_TIMEOUT" : reason(error),
-        providerId: PROVIDER_ID,
+        providerId,
         requestedModel: model,
-        endpoint: `${OFFICIAL_BASE_URL}/models`,
+        endpoint: endpoint,
         requestMethod: "GET",
         paidGenerationAllowed: false,
         providerRequests: requestStarted ? 1 : 0,
@@ -165,8 +169,8 @@ export function createStarcraftTmgDeepSeekModelAvailabilityPortV1(options = {}) 
     check,
     descriptor: freeze({
       version: STARCRAFT_TMG_DEEPSEEK_MODEL_AVAILABILITY_PORT_VERSION,
-      providerId: PROVIDER_ID,
-      endpoint: `${OFFICIAL_BASE_URL}/models`,
+      providerId,
+      endpoint: endpoint,
       requestMethod: "GET",
       paidGenerationAllowed: false,
       credentialPersistence: "none",

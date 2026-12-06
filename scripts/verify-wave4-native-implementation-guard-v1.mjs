@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';import fs from 'node:fs/promises';import path from 'node:path';
+import {fingerprintNativeCodeV1 as fingerprint} from './support/wave4-native-implementation-fingerprint-v1.mjs';
+import {assertFrozenWave4RoomsMatchReleaseV1 as guard,assertPersistedWave4RoomReleaseV1 as readGuard} from './support/wave4-frozen-match-release-guard-v1.mjs';
+const root=path.resolve(import.meta.dirname,'..'),base=path.join(root,'build/wave4-hosted-agent/stukov-taldarim-dual-authored');
+const folder=await fs.mkdtemp(path.join(base,'watch/native-pin-fixture-'));
+await fs.mkdir(path.join(folder,'native'),{recursive:true});
+await fs.writeFile(path.join(folder,'native/kernel.mjs'),'export const rule=1;');
+const first=await fingerprint(folder,['native']);
+await fs.writeFile(path.join(folder,'native/._kernel.mjs'),'metadata');
+assert.equal((await fingerprint(folder,['native'])).implementationHash,first.implementationHash);
+await fs.writeFile(path.join(folder,'native/kernel.mjs'),'export const rule=2;');
+const changed=await fingerprint(folder,['native']);assert.notEqual(changed.implementationHash,first.implementationHash);
+await assert.rejects(fingerprint(folder,['../']),/NATIVE_CODE_PATH_OUTSIDE_ROOT/);
+await fs.writeFile(path.join(folder,'native/zero.mjs'),Buffer.from([0]));
+await assert.rejects(fingerprint(folder,['native']),/NATIVE_CODE_ZERO_BYTE/);
+const roomId='authored-2e06ce5dea965b596e78ba81c980e78957d044ed';
+const opening=JSON.parse(await fs.readFile(path.join(base,'rooms',roomId,'opening.public.json'),'utf8'));
+const saved={roomId,manifestHash:opening.release.manifestHash};
+assert.equal(guard([saved],saved.manifestHash).releaseMatches,true);
+assert.throws(()=>guard([saved],changed.implementationHash),error=>error.message.startsWith('WAVE4_FROZEN_MATCH_RELEASE_MISMATCH')&&error.details.providerCallsAllowed===false);
+assert.equal((await readGuard(base,saved.manifestHash)).releaseMatches,true);
+await assert.rejects(readGuard(base,changed.implementationHash),/WAVE4_FROZEN_MATCH_RELEASE_MISMATCH/);
+const output={passed:true,codeByteChangeAltersFingerprint:true,appleDoubleIgnored:true,outsideRootRejected:true,zeroByteRejected:true,
+ actualSavedRoomGuarded:roomId,releaseMismatchRejectedBeforeProvider:true,providerCalls:0,roomMutationCalls:0,fixtureDirectory:folder,trainingTruth:false};
+await fs.writeFile(path.join(base,'watch/native-implementation-guard-regression.public.json'),JSON.stringify(output,null,2)+'\n');console.log(JSON.stringify(output));

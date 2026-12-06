@@ -170,6 +170,33 @@ function outputText(payload) {
   return message.content[0].text;
 }
 
+export function readRosterOpenAIPublicOutput(payload){
+  const items=Array.isArray(payload?.output)?payload.output:[];
+  const messages=items.filter(item=>item?.type==='message');
+  const counts={messages:messages.length,completed:0,final:0,commentary:0,outputText:0,refusals:0};
+  for(const m of messages){
+    if(m.status==='completed')counts.completed++;
+    if(m.phase==='final_answer')counts.final++;
+    if(m.phase==='commentary')counts.commentary++;
+    for(const part of Array.isArray(m.content)?m.content:[]){
+      if(part?.type==='refusal')counts.refusals++;
+      if(part?.type==='output_text')counts.outputText++;
+    }
+  }
+  const stopped=reason=>({text:null,reason,counts});
+  if(counts.refusals)return stopped('refusal');
+  if(items.some(i=>!['reasoning','message'].includes(i?.type)))return stopped('unexpected_output_item');
+  if(messages.some(m=>m.role!=='assistant'||m.status!=='completed'))return stopped('unfinished_message');
+  const final=messages.filter(m=>m.phase!=='commentary');
+  if(final.length!==1||final[0].phase!=null&&final[0].phase!=='final_answer'
+    ||messages.length>1&&final[0].phase!=='final_answer')return stopped('ambiguous_final_message');
+  const parts=final[0].content;
+  if(!Array.isArray(parts)||!parts.length||parts.some(p=>p?.type!=='output_text'||typeof p.text!=='string'))
+    return stopped('missing_final_text');
+  const text=parts.map(p=>p.text).join('');
+  return text.trim()?{text,counts}:stopped('empty_final_text');
+}
+
 export async function createRosterPlanningSecureDeliberationFactoryV1(
   options = {}) {
   const profile = options.profile
@@ -246,7 +273,7 @@ export async function createRosterPlanningSecureDeliberationFactoryV1(
       return reconcileStarcraftTmgProviderDispatchV1(input);
     },
     async createForRun({ sessionId, runKind, planHash = null, retryDispatch = null,
-      control, onEvent, recoverNetworkDispatch = null, phaseAuthority = null } = {}) {
+      control, onEvent, recoverNetworkDispatch = null, phaseAuthority = null, seatStrategy=null } = {}) {
       if (closed || !String(sessionId || "").trim()) {
         fail("ROSTER_WORKSPACE_SECURE_WORKER_CLOSED");
       }
@@ -320,18 +347,22 @@ export async function createRosterPlanningSecureDeliberationFactoryV1(
             : request.providerInputEncodingVersion || 'same_request_evidence_v1');
           const providerInstructionsVersion = retryDispatch && !retryConsumed
             ? retryDispatch.providerInstructionsVersion || 'legacy_v1' : 'role_scoped_v3';
+          const openAI=profile.provider==='openai-api-direct';
+          const skillContext=seatStrategy ? JSON.stringify(seatStrategy) : '';
+          const defaultOutput=profile.extensions?.defaultOutputUnits??binding.maxOutputUnits;
+          const outputLimit=Math.min(Number(request.maxOutputUnits)||defaultOutput,binding.maxOutputUnits);
+          if(request.minimumOutputUnits>outputLimit)fail('ROSTER_WORKSPACE_OUTPUT_CAPACITY_UNAVAILABLE');
           const body = {
             model: binding.model,
             instructions: projectRosterProviderInstructionsV1({request,runKind,phaseAuthority,
-              version:providerInstructionsVersion}),
+              version:providerInstructionsVersion}) + (skillContext ? '\nSeat strategy guidance (subject to Rules):\n'+skillContext : ''),
             input: encoding.input,
-            reasoning: { effort: "none" },
-            temperature: binding.temperature, top_p: binding.topP,
-            max_output_tokens: Math.min(Number(request.maxOutputUnits)
-              || binding.maxOutputUnits, binding.maxOutputUnits),
+            reasoning: { effort: openAI ? "low" : "none" },
+            ...(openAI ? {store:false} : {temperature:binding.temperature,top_p:binding.topP}),
+            max_output_tokens: outputLimit,
             stream: false,
             text: { format: { type: "json_schema",
-              name: format.schemaName, schema: clone(format.schema) } },
+              name: format.schemaName, schema: clone(format.schema), ...(openAI ? {strict:true} : {}) } },
           };
           const started = Date.now();
           let dispatch = {
@@ -340,7 +371,11 @@ export async function createRosterPlanningSecureDeliberationFactoryV1(
             sessionId, runKind: runKind || "run", planHash,
             roundKind: request.roundKind, roundIndex: request.roundIndex,
             contextHash: request.contextHash,
-            requestBodyHash: hashStarcraftTmgContract(body),
+            requestBodyHash: hashStarcraftTmgContract(body),maxOutputUnits:outputLimit,
+            ...(openAI?{publicOutputEnvelopeVersion:3}:{}),
+            ...(seatStrategy ? {seatKey:seatStrategy.seatKey,skillContextHash:hashStarcraftTmgContract(skillContext),
+              skillLayers:Object.entries(seatStrategy.projections).map(([role,p])=>({role,skillId:p.skillId,hash:p.skillHash,
+                steps:p.guidance.flatMap(g=>g.steps??[]).length}))} : {}),
             inputEncodingVersion: encoding.version,
             providerInstructionsVersion,
             inputCharactersBeforeEncoding: encoding.beforeCharacters,
@@ -385,6 +420,7 @@ export async function createRosterPlanningSecureDeliberationFactoryV1(
           };
           const recordPreEgress = async () => {
             try {
+              if (options.recordRequestEvidence) await options.recordRequestEvidence({dispatch:clone(dispatch),body:clone(body)});
               await recordDispatch("reserved");
               await recordDispatch("sending", { costStatus: "unknown" });
             } catch (cause) {
@@ -467,6 +503,9 @@ export async function createRosterPlanningSecureDeliberationFactoryV1(
                 requestId: `roster-${runKind || 'run'}-${randomUUID()}`, sessionId, runKind: old.runKind, planHash,
                 roundKind: old.roundKind, roundIndex: old.roundIndex, contextHash: old.contextHash,
                 requestBodyHash: old.requestBodyHash, outputContractRef: clone(old.outputContractRef),
+                ...(old.maxOutputUnits?{maxOutputUnits:old.maxOutputUnits}:{}),
+                ...(old.publicOutputEnvelopeVersion?{publicOutputEnvelopeVersion:old.publicOutputEnvelopeVersion}:{}),
+                ...(old.seatKey?{seatKey:old.seatKey,skillContextHash:old.skillContextHash,skillLayers:clone(old.skillLayers)}:{}),
                 inputEncodingVersion: old.inputEncodingVersion,
                 inputCharactersBeforeEncoding: old.inputCharactersBeforeEncoding,
                 inputCharactersAfterEncoding: old.inputCharactersAfterEncoding,
@@ -560,15 +599,20 @@ export async function createRosterPlanningSecureDeliberationFactoryV1(
               providerStatus: safeCode(payload?.status),
               providerErrorCode: safeCode(payload?.error?.code),
               providerErrorType: safeCode(payload?.error?.type),
-              contextLengthExceeded: /context.{0,24}(length|limit)|maximum.{0,24}token|too.{0,8}many.{0,8}token/iu
+              contextLengthExceeded: payload?.error?.code==='context_length_exceeded'||/context.{0,24}(length|limit)|maximum.{0,24}token|too.{0,8}many.{0,8}token/iu
                 .test(String(payload?.error?.message || "")) };
             await recordDispatch("response_rejected", { rejection });
             await failure("ROSTER_WORKSPACE_PROVIDER_RESPONSE_REJECTED", null,
               { providerRejection: rejection });
           }
           if (!usage) await failure("ROSTER_WORKSPACE_PROVIDER_USAGE_UNKNOWN");
-          const rawText = outputText(payload);
-          if (!rawText) await failure("ROSTER_WORKSPACE_OUTPUT_MISSING");
+          const envelope=openAI?readRosterOpenAIPublicOutput(payload):null;
+          const rawText=openAI?envelope.text:outputText(payload);
+          if(!rawText){
+            const code=envelope?.reason==='refusal'?'ROSTER_WORKSPACE_PROVIDER_REFUSAL':'ROSTER_WORKSPACE_OUTPUT_MISSING';
+            await failure(code,null,envelope?{publicOutputEnvelopeVersion:3,providerOutputReason:envelope.reason,
+              providerOutputShape:envelope.counts}:{});
+          }
           // Only reached after the completed-status and usage guards above.
           const normalized = normalizeProviderJsonDocumentV1(rawText, {allowOuterContainerSuffix:true});
           let decoded;
@@ -598,7 +642,10 @@ export async function createRosterPlanningSecureDeliberationFactoryV1(
           }
           let output;
           try { output = publicOutput(decoded); }
-          catch { await failure("ROSTER_WORKSPACE_HIDDEN_OUTPUT_REJECTED"); }
+          catch (error) {
+            if(error.code!=='ROSTER_WORKSPACE_HIDDEN_OUTPUT_REJECTED')throw error;
+            await failure(error.code);
+          }
           // Keep a syntactically complete, public Provider reply even if its
           // raw shape differs from the strict contract. The Strategist's
           // versioned alias/envelope normalizer runs next, followed by its

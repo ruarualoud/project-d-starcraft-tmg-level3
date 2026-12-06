@@ -293,17 +293,21 @@ function areaFrom(value, index, kind, diagnostics) {
         footprintCells = valid ? cells.map(({minXMilliInches, maxXMilliInches, minYMilliInches, maxYMilliInches}) =>
             ({minXMilliInches, maxXMilliInches, minYMilliInches, maxYMilliInches})) : [];
     }
+    const nonphysicalIndicator = kind === "marker" && value.physicalPresence === false
+        && value.visualIconMayHaveCssSize === true && value.visualSizeAffectsRulesGeometry === false;
     const geometryRenderable = Boolean(point && shape && width && depth &&
         (footprintCells === undefined || footprintCells.length));
     if (!point)
         diagnostics.push(`${kind}:${id}:coordinate_missing`);
-    if (!geometryRenderable)
+    if (!geometryRenderable && !nonphysicalIndicator)
         diagnostics.push(`${kind}:${id}:geometry_unknown_fail_closed`);
     if (!point)
         return null;
     return {
         id,
         kind,
+        ...(nonphysicalIndicator ? { nonphysicalIndicator: true,
+            indicatorRole: text(value.markerRole) || null, sideKey: text(value.sideKey) || null } : {}),
         ...(kind === "token" && text(value.tokenId) ? { sourceTokenId: text(value.tokenId) } : {}),
         label: text(value.name)
             || text(value.label)
@@ -704,13 +708,23 @@ export function projectStarcraftTmgBattlefieldPresentationV1(input) {
     const missionMarkers = rows(board?.missionMarkers).length
         ? rows(board.missionMarkers)
         : rows(record(state?.officialMissionMarkerPlacement)?.missionMarkers);
-    const markers = areas([
+    const markerRows = [
         ...(missionMarkers.length ? [] : rows(board?.centerMarkers)),
         ...rows(board?.markers),
         ...missionMarkers,
         ...rows(board?.effectMarkers),
         ...rows(state?.officialBattlefieldMarkers),
-    ], "marker");
+    ];
+    // Unit-attached status records have no independent table coordinate. Bind
+    // their labels to the actual target models instead of reporting a missing base.
+    const spatialMarkers = markerRows.filter(marker => {
+        if (marker.markerType !== "status" || !text(marker.targetPieceId) || pointFrom(marker)) return true;
+        for (const model of models.filter(model => model.pieceId === marker.targetPieceId)) {
+            model.statuses = [...new Set([...model.statuses, text(marker.label)].filter(Boolean))];
+        }
+        return false;
+    });
+    const markers = areas(spatialMarkers, "marker");
     const tokens = areas([
         ...rows(board?.tokens),
         ...rows(state?.officialBattlefieldTokens),

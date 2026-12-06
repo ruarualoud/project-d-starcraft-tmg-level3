@@ -1,4 +1,6 @@
 import { normalizeAuthorityState } from '../authoritative-engine/transition-v1.mjs';
+import {compileOfficialPremadeMapRoomSourceV1,getOfficialPremadeMapRoomSeedV1} from './official-premade-map-room-source-v1.mjs';
+import {createOfficialPremadeMapConfiguratorV1} from './official-premade-map-configurator-v1.mjs';
 import { projectOfficialProductCatalogueV1 } from '../source-data/official-product-catalogue-projection-v1.mjs';
 import { loadWave3MatchBoardFactoryV1, wave3HumanMapConfiguration } from './wave3-human-match-v1.mjs';
 import { createOfficialRoomRosterDisclosureDataBundleV1 } from '../source-data/official-roster-disclosure-data-bundle-v1.mjs';
@@ -108,6 +110,8 @@ import { auditRosterPlanVpReceiptsV1 } from
 import { collectRosterClaimRepairBacklogV1 } from
   "../roster-strategist/roster-claim-repair-backlog-v1.mjs";
 
+import {resolveDualAuthoredMatchRelease,prepareDualAuthoredMatch} from './dual-authored-match-v1.mjs';
+
 export const ROSTER_PLANNING_PRODUCT_MODULE =
   "packages/product-composition/roster-planning-product-module-v1.mjs";
 export const ROSTER_PLANNING_PRODUCT_MODULE_VERSION = "1.0.0";
@@ -176,6 +180,29 @@ export function roomMapMatchesPlanBinding(roomMap, mapBinding,
   } catch {
     return false;
   }
+}
+
+// The official premade compiler includes the destination room's terrain-approval
+// reference in its compilation hash. Verify BOTH compilations from the frozen
+// setup and compare every compiler field except that per-room receipt and hash.
+export function premadeRoomMatchesPlanningMapV1({configuration,planningRoomId,roomId,mapSummary,roomState,roomMap}){
+  if(!configuration||configuration.semanticTerrain||!getOfficialPremadeMapRoomSeedV1(configuration.seedId)
+    ||!planningRoomId||!roomId||roomState?.officialCompetitiveMapRoomFreeze?.roomId!==roomId
+    ||!roomMap?.roomFreezeHash||roomMap.roomFreezeHash!==roomState.board?.competitiveMapRoomFreezeSummary?.roomFreezeHash
+    ||!competitiveMapRoomSummaryAdmittedV1(roomMap)||roomMap.mutationAfterRoomCreationAllowed!==false
+    ||roomMap.backgroundRulesAuthority!==false)return false;
+  const compile=id=>{
+    const setup=createOfficialPremadeMapConfiguratorV1().prepareRoomConfiguration(configuration,{roomId:id});
+    return compileOfficialPremadeMapRoomSourceV1(setup).compilation;
+  };
+  const {compilationHash:oldHash,terrainAuthoringApprovalReference:oldApproval,...before}=compile(planningRoomId);
+  const {compilationHash:newHash,terrainAuthoringApprovalReference:newApproval,...after}=compile(roomId);
+  if(!oldApproval||!newApproval||oldHash!==mapSummary?.mapBinding?.compilationHash
+    ||newHash!==roomMap.compilationHash||!isDeepStrictEqual(before,after))return false;
+  const current=createPregameMapEvidencePortV1({sourceState:roomState}).summarizeMap({queryId:'accepted-room-terrain-approval'});
+  if(current.mapBinding.roomFreezeHash!==roomMap.roomFreezeHash)return false;
+  const original=projectPregameMapPhysicalFactsV1(mapSummary),actual=projectPregameMapPhysicalFactsV1(current);
+  return Boolean(original&&actual&&actual.compilationHash===newHash&&isDeepStrictEqual({...original,compilationHash:newHash},actual));
 }
 
 export function rosterPlanMatchesSelectedBudgetV1(plan, mineralBudget) {
@@ -302,7 +329,7 @@ export async function createRosterPlanningProductModuleV1(input = {}) {
 
   // ---- frozen Rules/source/Skill infrastructure (read-only, 0 Provider cost)
   const release = input.releaseResolver
-    ? await input.releaseResolver.resolve({ releaseId: input.releaseId, purpose: 'planning' })
+    ? await input.releaseResolver.resolve({ releaseId: input.releaseId, purpose: input.simulation===true?'simulation_planning':'planning' })
     : null;
   if (input.releaseId && !input.releaseResolver) {
     throw Object.assign(Error('ROSTER_RELEASE_RESOLVER_REQUIRED'), { code: 'ROSTER_RELEASE_RESOLVER_REQUIRED' });
@@ -336,6 +363,7 @@ export async function createRosterPlanningProductModuleV1(input = {}) {
   ];
   const laboratorySources = createPlanningLaboratorySourceStoreV1({
     directory: path.join(dataDirectory, 'laboratory-sources'),
+    ...(input.simulation===true ? {verifyAuthority:release.resources.roomFactory.verifyAuthority} : {}),
   });
   function pinnedAuthority(options) {
     const construction = {
@@ -417,7 +445,7 @@ export async function createRosterPlanningProductModuleV1(input = {}) {
     observeQueryBatchDiagnostic: input.observeQueryBatchDiagnostic,
   });
   const laboratoryCore = createLaboratoryCore();
-  const pack = await loadPortableFoundationalStrategyPackV2({
+  const pack = input.simulation===true ? await release.resources.roomFactory.loadVerifiedSkills(release.resources.strategySkills) : await loadPortableFoundationalStrategyPackV2({
     root, manifest: release ? release.resources.strategySkills : packManifest });
 
   // Per-run laboratory facade: identical to the Slice 269-270 live-runner
@@ -586,6 +614,8 @@ export async function createRosterPlanningProductModuleV1(input = {}) {
     if(retained)assertRosterDecisionRunScopeV1(retained.scope,scope);
     const port=deliberationFactory?.createForRun
       ?await createRosterWorkflowProviderBoundaryV1({factory:deliberationFactory,sessionId:runId,runKind:'teach-framework',planHash,onEvent,networkRecoveryPolicy,
+        ...(input.simulation===true ? {seatStrategy:{seatKey:setup.sideKey,projections:createStrategist({laboratory}).selectSkillRoute({
+          ownFactionRecordKey:setup.factionRecordKey,opponentFactionRecordKey:setup.opponentFactionRecordKey}).projections}} : {}),
         dispatchJournalFile:path.join(directory,'provider-dispatches.jsonl')})
       :{deliberate:async()=>{throw Error('ROSTER_DECISION_PROVIDER_UNAVAILABLE');}};
     const resources={
@@ -639,7 +669,7 @@ export async function createRosterPlanningProductModuleV1(input = {}) {
   // arm identity in the session's immutable presetComparison record.
   const presetAudit = buildOfficialRoomArmyAuditV1(bundle, "player1",
     referenceArmyRecipes.player1,
-    { dataset: source.dataset });
+    { dataset: source.dataset, ...(input.simulation===true ? {armySpendPolicy:OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY} : {}) });
   const presetPlan = createPresetRosterNoPregamePlanV1({
     planId: "preset-standard-2000-player1-s272-comparison",
     sideKey: "player1",
@@ -673,6 +703,7 @@ export async function createRosterPlanningProductModuleV1(input = {}) {
     fixture: {
       planningReferenceArmies: clone(planningReferenceArmies),
       sourceLockHash: bundle.sourceLockHash,
+      ...(release ? {sourceRevisionHash:release.manifest.source.sourceRevisionHash} : {}),
       sourceSnapshotHash: bundle.sourceSnapshotHash,
       normalizedDatasetHash: bundle.normalizedDatasetHash,
       officialRulesVersion: bundle.officialRulesVersion,
@@ -718,6 +749,7 @@ export async function createRosterPlanningProductModuleV1(input = {}) {
           teachSessionId) }) : null;
   const decisionJourney=await createRosterDecisionProductJourneyV1({
     directory:path.join(dataDirectory,'decision-product-journeys'),openWorkflow:openDecisionWorkflow,
+    dualAuthoredRoomsAvailable:typeof input.roomLaunchPort?.launchDualAuthored==='function',
     async readLaunchDraft({runId,seed}){
       const opponentSide=seed.setup.sideKey==='player1'?'player2':'player1';
       if(referenceArmyRecipes[opponentSide]?.factionRecordKey!==seed.setup.opponentFactionRecordKey)
@@ -786,7 +818,7 @@ export async function createRosterPlanningProductModuleV1(input = {}) {
         ownFactionRecordKey:setup.factionRecordKey,opponentFactionRecordKey:setup.opponentFactionRecordKey});
       const ports=builderPort.portDescriptor();
       const provenance=createRosterPlanProvenanceV1({
-        sourceLockHash:bundle.sourceLockHash,sourceSnapshotHash:bundle.sourceSnapshotHash,
+        sourceLockHash:bundle.sourceLockHash,sourceRevisionHash:release?.manifest.source.sourceRevisionHash,sourceSnapshotHash:bundle.sourceSnapshotHash,
         normalizedDatasetHash:bundle.normalizedDatasetHash,officialRulesVersion:bundle.officialRulesVersion,
         officialUnitsVersion:bundle.officialUnitsVersion,officialCardsVersion:bundle.officialCardsVersion,
         unitCompositionUpgradeDataBundleHash:ports.unitCompositionUpgradeDataBundleHash,
@@ -802,8 +834,9 @@ export async function createRosterPlanningProductModuleV1(input = {}) {
   const http = createRosterPlanningWorkspaceHttpAdapterV1({ service,
     decisionJourney,
     iterativeJourney,
-    ...(typeof input.roomLaunchPort?.launch === "function"
-      ? { launchRoom: launchAgentSelectedRoom, launchPresetRoom, launchDecisionWorkflowRoom } : {}),
+    ...(typeof input.roomLaunchPort?.launch === "function" ? {launchRoom:launchAgentSelectedRoom, launchPresetRoom} : {}),
+    ...((typeof input.roomLaunchPort?.launch==='function'||typeof input.roomLaunchPort?.launchDualAuthored==='function')
+      ? {launchDecisionWorkflowRoom} : {}),
   });
 
   async function prepareAgentSelectedTeachPromotion(iterativeSessionId,
@@ -1129,21 +1162,30 @@ export async function createRosterPlanningProductModuleV1(input = {}) {
   // against the source Room metadata before passing it here. The normal live
   // launch still goes through readAccepted/current-draft admission above.
   async function prepareAcceptedDecisionWorkflowPlanForRoom({ bundle, workflowId, expectedRevision,
-    roomRuntime, roomId, seatToken, scope } = {}) {
+    roomRuntime, roomId, seatToken, scope, expectedSeat='player1', expectedRelease } = {}) {
     if (typeof roomRuntime?.readRoom !== 'function' || !roomId || !seatToken
-      || scope?.roomId !== roomId || scope?.seatKey !== 'player1')
+      || scope?.roomId !== roomId || !['player1','player2'].includes(expectedSeat) || scope?.seatKey !== expectedSeat)
       roomLaunchFail('ROSTER_DECISION_ROOM_HANDOFF_INPUT_INVALID');
     if (!bundle || bundle.workflowId !== workflowId
       || bundle.draftRevision !== expectedRevision
-      || !frozenMapConfiguration?.seedId || bundle.plan?.sideKey !== 'player1'
+      || !frozenMapConfiguration?.seedId || bundle.plan?.sideKey !== expectedSeat
       || bundle.plan?.provenance?.missionBinding?.mapTopologyHash !== mapTopologyHash)
       roomLaunchFail('ROSTER_DECISION_ROOM_SNAPSHOT_BINDING_MISMATCH');
     const read = await roomRuntime.readRoom({ roomId, seatToken });
     if (!read?.ok || !read.projection) roomLaunchFail('ROSTER_DECISION_ROOM_READ_FAILED');
+    if (expectedRelease && (read.projection.matchBinding?.releaseBinding?.manifestHash!==expectedRelease.manifestHash ||
+      read.projection.matchBinding?.releaseBinding?.normalizedDatasetHash!==expectedRelease.datasetHash))
+      roomLaunchFail('DUAL_AUTHORED_ROOM_RELEASE_MISMATCH');
     const mapSummary = mapEvidencePort.summarizeMap({ queryId: 'accepted-workflow-room-binding' });
-    if (!roomMapMatchesPlanBinding(read.projection.state?.board?.competitiveMapRoomFreezeSummary,
-      mapSummary.mapBinding, { roomState: read.projection.state, mapSummary }))
-      roomLaunchFail('ROSTER_DECISION_ROOM_MAP_BINDING_MISMATCH');
+    const roomMap=read.projection.state?.board?.competitiveMapRoomFreezeSummary;
+    if (!roomMapMatchesPlanBinding(roomMap,mapSummary.mapBinding,{roomState:read.projection.state,mapSummary})){
+      const opening=await roomRuntime.roomStore?.loadInitialEnvelope?.(roomId);
+      if(!opening||opening.matchBinding?.roomId!==roomId||opening.matchBinding.bindingHash!==scope.matchBindingHash
+        ||opening.matchBinding.bindingHash!==read.projection.matchBinding?.bindingHash
+        ||!premadeRoomMatchesPlanningMapV1({configuration:frozenMapConfiguration,
+          planningRoomId:authority.state.officialCompetitiveMapRoomFreeze?.roomId,roomId,mapSummary,roomMap,roomState:opening.state}))
+        roomLaunchFail('ROSTER_DECISION_ROOM_MAP_BINDING_MISMATCH');
+    }
     const seed = createStarcraftTmgRosterTurnPlanSeedV1({ rosterPlan: bundle.plan,
       sessionReceipt: bundle.sessionReceipt, roomProjection: read.projection, scope });
     return Object.freeze({ plan: clone(bundle.plan), sessionReceipt: clone(bundle.sessionReceipt),
@@ -1169,7 +1211,40 @@ export async function createRosterPlanningProductModuleV1(input = {}) {
         return request.preparePregameRosterPlans(room);
       }});
   }
+  async function launchDualAuthoredRoom(workflowId, options) {
+    if ((options.matchMode && options.matchMode !== 'agent_vs_agent') || !options.opponentWorkflowId)
+      roomLaunchFail('DUAL_AUTHORED_AGENT_PAIR_REQUIRED');
+    const releaseBinding = await resolveDualAuthoredMatchRelease({resolver:input.releaseResolver,releaseId:input.releaseId,simulation:input.simulation===true});
+    if (releaseBinding.manifestHash !== release?.manifest.manifestHash)
+      roomLaunchFail('DUAL_AUTHORED_RELEASE_BINDING_MISMATCH');
+    const pair = await prepareDualAuthoredMatch({journey:decisionJourney,
+      workflowIds:{player1:workflowId,player2:options.opponentWorkflowId},
+      revisions:{player1:options.expectedRevision,player2:options.opponentExpectedRevision},
+      mapConfiguration:frozenMapConfiguration,release:releaseBinding,matchInstanceId:options.matchInstanceId});
+    if (typeof input.roomLaunchPort?.launchDualAuthored !== 'function')
+      roomLaunchFail('DUAL_AUTHORED_ROOM_HOST_UNAVAILABLE');
+    const recipes = Object.fromEntries(Object.entries(pair.bundles).map(([seat,b])=>[seat,candidateRoomRecipe(b.candidateInput)]));
+    const launched = await input.roomLaunchPort.launchDualAuthored({launchKey:pair.launchKey,identity:pair.identity,recipes,
+      candidateInputs:Object.fromEntries(Object.entries(pair.bundles).map(([seat,b])=>[seat,clone(b.candidateInput)])),
+      async preparePregameRosterPlans({roomRuntime,roomId,seats}) {
+        const result = await Promise.all(Object.entries(pair.bundles).map(async ([seat,bundle])=>{
+          if (!seats?.[seat]?.seatToken || seats[seat].scope?.seatKey!==seat)
+            roomLaunchFail('DUAL_AUTHORED_ROOM_SEAT_MISSING');
+          const prepared=await prepareAcceptedDecisionWorkflowPlanForRoom({bundle,workflowId:bundle.workflowId,
+            expectedRevision:bundle.draftRevision,roomRuntime,roomId,seatToken:seats[seat].seatToken,scope:seats[seat].scope,
+            expectedSeat:seat,expectedRelease:releaseBinding});
+          return [seat,prepared];
+        }));
+        return Object.fromEntries(result);
+      }});
+    if (!launched?.roomId || !launched.joinUrl || launched.launchKey!==pair.launchKey)
+      roomLaunchFail('DUAL_AUTHORED_ROOM_RECEIPT_MISMATCH');
+    return {roomId:launched.roomId,joinUrl:launched.joinUrl,matchMode:'agent_vs_agent',
+      seats:pair.identity.seats,release:releaseBinding,launchKey:pair.launchKey,trainingTruth:false};
+  }
+
   async function launchDecisionWorkflowRoom(workflowId, options = {}) {
+    if (Object.hasOwn(options,'opponentWorkflowId')) return launchDualAuthoredRoom(workflowId,options);
     const matchMode = options.matchMode || "agent_vs_agent";
     if (!["agent_vs_agent", "user_vs_agent", "human_vs_human"].includes(matchMode))
       roomLaunchFail("ROSTER_ROOM_MATCH_MODE_INVALID");

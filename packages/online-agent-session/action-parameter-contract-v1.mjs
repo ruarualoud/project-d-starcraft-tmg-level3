@@ -1,5 +1,6 @@
 import {inspectOfficialMultiModelCasualtySelectionV1} from
   '../rule-atoms/official-multi-model-casualty-resolution-kernel-v1.mjs';
+import { DARK_SWARM_MODEL_OVERLAP, isDarkSwarmPointDomain } from './native-shade-point-rejection-v1.mjs';
 import { isDeepStrictEqual } from "node:util";
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/transition-v1.mjs";
@@ -168,7 +169,7 @@ export function compileStarcraftTmgActionParameterContractV1(value) {
       && Array.isArray(schema.placements?.modelIds),
     selectableChoices: clone(selectableChoices), unavailableChoices,
     paymentCombinationsByChoice: byChoice ? clone(byChoice) : null,
-    noPaymentCombinationMeansUnavailable: true,
+    noPaymentCombinationMeansUnavailable: Boolean(byChoice) || required.includes('paymentCardInstanceIds'),
     emptyPaymentCombinationMustBeExplicit: [[]],
     fullyEnumerated, finiteOptions,
     rulesInstantiationRequired: true, doesNotProveProposalLegal: true,
@@ -454,7 +455,19 @@ export function planStarcraftTmgParameterFailureRecoveryV1({ domain, parameters,
     &&receipt?.reason==='RELOCATION_EDGE_DISTANCE_EXCEEDED'
     &&context?.doesNotProveProposalLegal===true
     &&context?.relocationGeometryDescription?.schema==='starcraft_tmg_official_non_entry_edge_deploy_description_v1';
-  const recoverableGeometry=geometry||relocationGeometry;
+  const nativeDomain=sourceDomain(domain);
+  const pointPlacement=issue.valid && receipt?.mayRepairSameChoice===true && receipt.findingSeverity==='Medium'
+    && receipt.failureStage==='instantiate_current_rules_domain' && receipt.safeFailureClass==='typed_rules_error'
+    && (['MODEL_BASE_GEOMETRY_PLACEMENT_OVERLAP','BATTLEFIELD_ASSET_TOKEN_OVERLAPS_MODEL'].includes(receipt.reason)
+      || (isDarkSwarmPointDomain(nativeDomain) && receipt.reason === DARK_SWARM_MODEL_OVERLAP))
+    && receipt.result?.proposalAccepted===false
+    && receipt.result?.domainId===nativeDomain?.domainId && context?.doesNotProveProposalLegal===true
+    && (isDarkSwarmPointDomain(nativeDomain) || nativeDomain?.parameterSchema?.coordinate?.type==='world_point_milli_inches'
+      || (nativeDomain?.actionType==='set_psionic_transfer_shade'
+        && nativeDomain?.parameterKind==='official_psionic_transfer_token_placement_v1'
+        && nativeDomain?.parameterSchema?.coordinate?.coordinateUnit==='milli-inch'))
+    && Number.isSafeInteger(parameters?.coordinate?.xMilliInches) && Number.isSafeInteger(parameters?.coordinate?.yMilliInches);
+  const recoverableGeometry=geometry||relocationGeometry||pointPlacement;
   const fieldIssues = typed ? issue.fieldIssues : [];
   const failureSignature = hashStarcraftTmgContract({ domainId: domain?.domainId || null,
     reason: receipt?.reason || "validation_receipt_missing",
@@ -484,8 +497,10 @@ export function planStarcraftTmgParameterFailureRecoveryV1({ domain, parameters,
         : "Correct the listed parameter fields only. Preserve supported intent. [] payment combinations means unavailable; only [[]] permits empty payment. Every new proposal still requires Rules validation." }
       : recoverableGeometry ? { failureCode: receipt.reason,
         geometryRepairContext: clone(context),
+        ...(pointPlacement ? {rejectedCoordinate:clone(parameters.coordinate)} : {}),
         instruction: action === "replan"
           ? "The submitted position does not satisfy the current Native action geometry. Re-evaluate the spatial intent and current alternatives through the Planner, preserving the exact failure and prior goal. A static formation proves only its reported static constraints; it does not prove this action can reach that position. Do not default to Pass."
+          : pointPlacement ? "The submitted center overlaps a model base. Read the visible board positions and base sizes. Choose another center within the ability range and validate the exact point through Native before submitting."
           : "Use the submitted path, model base and current distance/coherency limits to repair this candidate's geometry. Keep unsupported conclusions unknown; only a new exact Rules receipt can accept it." } : null,
     resolved: false, mayApply: false, trainingTruth: false });
 }
@@ -560,4 +575,22 @@ export function applyStarcraftTmgRelocationPlannerRecoveryV1(choice,recovery,rec
     nativeGeometry:recovery.geometryDescription,
     instruction:'The previous position fails the selected action edge/distance constraint. Re-evaluate the plan using current Native action domains. A static formation result does not prove Warp In reachability. You may keep the action with a different admissible plan or choose another current action; the Host chooses neither. Previous queries, paid answers and failure counters are retained. Another invalid action proposal stops this explicit recovery.'})});
   choice.warnings.push('EXPLICIT_RELOCATION_PLANNER_RECOVERY:history_preserved');
+}
+
+// Older runs classified a rejected point placement as an unknown authority error.
+// Redeliver the same Native failure once without charging it a second validation round.
+export function savedPointPlacementCorrectionV1(choice, authority, parameters) {
+  const last = choice.parameterRecoveryHistory?.at(-1);
+  if (choice.status !== 'provider_output_invalid' || choice.stage !== 'action' || choice.pointPlacementCorrection
+    || last?.kind !== 'unclassified_authority_or_rules_failure' || last.action !== 'needs_attention'
+    || last.reason !== 'MODEL_BASE_GEOMETRY_PLACEMENT_OVERLAP' || !parameters?.coordinate
+    || !isDeepStrictEqual(choice.authority, authority) || !last.attemptKey || last.attemptKey !== choice.attemptKeys?.at(-1)
+    || !choice.processedAttemptKeys.includes(last.attemptKey) || choice.attempts[last.attemptKey]?.status !== 'completed') return null;
+  const receipt = choice.queryReceipts.find(row => row.queryReceiptHash === last.queryReceiptHash);
+  const domain = choice.actionIndex.find(row => row.id === last.domainId)?.action;
+  if (!domain || !receipt || receipt.result?.domainId !== domain.domainId) return null;
+  const corrected = planStarcraftTmgParameterFailureRecoveryV1({domain,parameters,receipt,
+    history:choice.parameterRecoveryHistory.slice(0,-1),maximumRounds:last.maximumRounds});
+  if (corrected.action !== 'repair_same_choice' || corrected.kind !== 'rules_geometry_rejected') return null;
+  return {attemptKey:last.attemptKey,queryReceiptHash:last.queryReceiptHash,feedback:corrected.feedback};
 }

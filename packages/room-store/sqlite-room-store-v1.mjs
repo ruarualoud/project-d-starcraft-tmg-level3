@@ -289,6 +289,28 @@ export function createSqliteStarcraftTmgRoomStore(options = {}) {
           insertIdempotency.run(roomId, item.keyHash, codec.encode(item.result, `room:${roomId}:idempotency:${item.keyHash}`));
         }
       }
+      if (bundle.priorCheckpoint) {
+        // This is the immediately preceding authoritative Envelope, supplied in
+        // the SAME CAS as its next accepted transition. No historical overwrite.
+        const cp = bundle.priorCheckpoint, envelope = currentAggregate.envelope;
+        if (next.stateRevision !== observed.stateRevision + 1
+          || cp.roomId !== roomId || cp.stateRevision !== envelope.stateRevision
+          || cp.matchBindingHash !== envelope.matchBindingHash
+          || cp.stateHash !== envelope.stateHash || cp.journalHeadHash !== envelope.journalHeadHash
+          || cp.privateJournalSequence !== envelope.privateJournalSequence
+          || JSON.stringify(cp.state) !== JSON.stringify(envelope.state)) {
+          throw new Error('prior checkpoint does not match the authoritative pre-transition Envelope');
+        }
+        const existing = database.prepare('SELECT checkpoint_cipher FROM sc_checkpoints WHERE room_id = ? AND state_revision = ?').get(roomId, cp.stateRevision);
+        if (existing) {
+          const persisted = codec.decode(existing.checkpoint_cipher, `room:${roomId}:checkpoint:${cp.stateRevision}`);
+          if (JSON.stringify(persisted) !== JSON.stringify(cp)) throw new Error('prior checkpoint conflicts with persisted checkpoint');
+        } else {
+          database.prepare('INSERT INTO sc_checkpoints (room_id, state_revision, private_sequence, checkpoint_cipher, checkpoint_hash) VALUES (?, ?, ?, ?, ?)')
+            .run(roomId, cp.stateRevision, observed.privateJournalSequence,
+              codec.encode(cp, `room:${roomId}:checkpoint:${cp.stateRevision}`), String(cp.checkpointHash || ''));
+        }
+      }
       if (bundle.checkpoint) {
         database.prepare(`
           INSERT INTO sc_checkpoints (room_id, state_revision, private_sequence, checkpoint_cipher, checkpoint_hash)
@@ -361,14 +383,21 @@ export function createSqliteStarcraftTmgRoomStore(options = {}) {
     throw new Error(`unsupported journal view: ${view}`);
   }
 
-  async function loadReplayBundle(roomIdInput) {
+  function checkpointRevisionLimit(options) {
+    const value = options.maximumCheckpointStateRevision;
+    if (value === undefined) return Number.MAX_SAFE_INTEGER;
+    if (!Number.isSafeInteger(value) || value < -1) throw new Error('invalid maximumCheckpointStateRevision');
+    return value;
+  }
+
+  async function loadReplayBundle(roomIdInput, replayOptions = {}) {
     const roomId = String(roomIdInput || "");
     const row = selectReplayRoom.get(roomId);
     if (!row) return null;
     const checkpointRow = database.prepare(`
       SELECT state_revision, private_sequence, checkpoint_cipher, checkpoint_hash
-        FROM sc_checkpoints WHERE room_id = ? ORDER BY state_revision DESC LIMIT 1
-    `).get(roomId);
+        FROM sc_checkpoints WHERE room_id = ? AND state_revision <= ? ORDER BY state_revision DESC LIMIT 1
+    `).get(roomId, checkpointRevisionLimit(replayOptions));
     const latestCheckpoint = checkpointRow
       ? codec.decode(checkpointRow.checkpoint_cipher, `room:${roomId}:checkpoint:${checkpointRow.state_revision}`)
       : null;
@@ -381,14 +410,14 @@ export function createSqliteStarcraftTmgRoomStore(options = {}) {
     };
   }
 
-  async function loadOwnedReplayBundle(roomIdInput) {
+  async function loadOwnedReplayBundle(roomIdInput, replayOptions = {}) {
     const roomId = String(roomIdInput || "");
     const row = selectReplayRoom.get(roomId);
     if (!row) return null;
     const checkpointRow = database.prepare(`
       SELECT state_revision, private_sequence, checkpoint_cipher, checkpoint_hash
-        FROM sc_checkpoints WHERE room_id = ? ORDER BY state_revision DESC LIMIT 1
-    `).get(roomId);
+        FROM sc_checkpoints WHERE room_id = ? AND state_revision <= ? ORDER BY state_revision DESC LIMIT 1
+    `).get(roomId, checkpointRevisionLimit(replayOptions));
     const privateJournal = database.prepare(`SELECT sequence, payload_cipher
       FROM sc_private_journal WHERE room_id = ? ORDER BY sequence`).all(roomId)
       .map(entry => ({ sequence: Number(entry.sequence),

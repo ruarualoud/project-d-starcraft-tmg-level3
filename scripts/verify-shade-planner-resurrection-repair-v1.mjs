@@ -1,0 +1,22 @@
+import {planGeometryVectorPromptRetryV1 as planGeometry} from '../packages/online-agent-session/geometry-vector-prompt-recovery-v1.mjs';
+import assert from 'node:assert/strict';import fs from 'node:fs/promises';
+import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
+import {isShadePlannerAttemptInvalidatedV1 as invalid,planShadePlannerResurrectionRepairV1 as plan,applyShadePlannerResurrectionRepairV1 as apply} from '../packages/online-agent-session/shade-parameter-planner-handoff-v1.mjs';
+import {selectStarcraftTmgPlannerLocalReplayAttemptV1 as select,compactQueryReceiptForPrompt} from '../packages/online-agent-session/live-flash-decision-port-v1.mjs';
+const base=new URL('../build/wave4-hosted-agent/stukov-taldarim-dual-authored/',import.meta.url),choice=JSON.parse(await fs.readFile(new URL('watch/shade-planner-resurrection-fixture.public.json',base),'utf8'));
+const last=choice.attempts[choice.attemptKeys.at(-1)];const artifact=JSON.parse(await fs.readFile(new URL('rooms/authored-2e06ce5dea965b596e78ba81c980e78957d044ed/player2/'+last.promptArtifactHash+'.prompt.json',base),'utf8'));
+assert.equal(invalid(choice,choice.plannerResultAttemptKey),true);assert.equal(invalid(choice,choice.attemptKeys.at(-2)),false);assert.equal(select(choice,{}),null);
+const repair=plan(choice,choice.authority,artifact);assert.ok(repair);assert.equal(repair.recoveredStageQueryRoundFloor,1);
+for(const mutate of [c=>c.status='completed',c=>c.authority.stateRevision++,c=>c.shadeParameterExhaustionReplan.localPlannerResurrectionRepair={},c=>c.attempts[c.attemptKeys.at(-1)].status='provider_call_may_have_started']){const c=structuredClone(choice);mutate(c);assert.equal(plan(c,choice.authority,artifact),null);}
+const tampered=structuredClone(artifact);tampered.agentLoop.continuationMessages=[];assert.equal(plan(choice,choice.authority,tampered),null);
+const wrong=structuredClone(artifact);wrong.nodes.find(n=>n.nodeId==='player-room-projection').content.room.stateHash='stale';const {promptArtifactHash,...body}=wrong;wrong.promptArtifactHash=hash(body);const wrongChoice=structuredClone(choice);wrongChoice.attempts[wrongChoice.attemptKeys.at(-1)].promptArtifactHash=wrong.promptArtifactHash;assert.equal(plan(wrongChoice,wrongChoice.authority,wrong),null);
+const result=structuredClone(choice);apply(result,repair,'test');assert.equal(result.plannerResult,null);assert.equal(result.status,'provider_failed_requires_explicit_retry');assert.equal(result.stage,'planning');assert.equal(result.stageQueryRounds,1);assert.deepEqual(result.providerContinuationMessages,artifact.agentLoop.continuationMessages);
+for(const k of ['attempts','attemptKeys','processedAttemptKeys','proposalValidationRounds','parameterRecoveryHistory','queryRounds','semanticCorrectionRounds'])assert.deepEqual(result[k],choice[k],k);
+assert.equal(plan(result,result.authority,artifact),null);assert.throws(()=>apply(result,repair,'again'));
+const geo=JSON.parse(await fs.readFile(new URL('watch/geometry-prompt-retry-fixture.public.json',base),'utf8'));
+const projection=JSON.parse(await fs.readFile(new URL('watch/geometry-vector-projection-fixture.public.json',base),'utf8'));
+result.mapQueryPromptRetry=geo.mapQueryPromptRetry;result.queryReceipts=geo.queryReceipts;
+for(const k of result.attemptKeys)result.attempts[k].promptByteLength=geo.attempts[k].promptByteLength;
+const byHash=new Map(projection.receipts.map(r=>[r.queryReceiptHash,r]));
+assert.ok(planGeometry(result,{retryApproved:true,retryOnlyAttemptKey:result.attemptKeys.at(-1),authority:result.authority,projectReceipt:compactQueryReceiptForPrompt,projectReceiptWithoutVectors:r=>byHash.get(r.queryReceiptHash)}));
+console.log(JSON.stringify({stage:'shade_planner_resurrection_repair_passed',invalidatedPlannerExcluded:true,originalPromptHashVerified:true,originalMessages:result.providerContinuationMessages.length,recoveredStageQueryRounds:result.stageQueryRounds,preservedParameterFailureRounds:result.proposalValidationRounds,providerCalls:0}));

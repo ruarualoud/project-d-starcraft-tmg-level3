@@ -214,6 +214,7 @@ import { OFFICIAL_SELECTED_ROSTER_RANGED_PARAMETER_KIND } from "../product-compo
 import { OFFICIAL_SELECTED_ROSTER_FIGHT_PARAMETER_KIND } from "../product-composition/official-selected-roster-melee-action-runtime-v1.mjs";
 import { verifyOfficialArmyBuilderQueryPortDescriptorV1 } from
   "./army-builder-query-port-v1.mjs";
+import {OFFICIAL_MATCH_MISSION_SCORING_PROFILE_V2_SCHEMA,verifyOfficialMatchGameplayDataBundleV2} from "../source-data/official-match-gameplay-data-bundle-v2.mjs";
 import { verifyOfficialMissionScoringProfileV1 } from
   "../source-data/official-gameplay-data-bundle-v1.mjs";
 import { evaluateOfficialHypotheticalCoherencySnapshotV1 } from
@@ -1911,7 +1912,22 @@ export function createPregameSceneLaboratoryV1(input = {}) {
       if (!object(profile)) {
         fail("profile_not_frozen_in_source_state");
       }
-      verifyOfficialMissionScoringProfileV1(profile);
+      let markerRules=profile;
+      if(profile.schema===OFFICIAL_MATCH_MISSION_SCORING_PROFILE_V2_SCHEMA) {
+        const bundle=sourceState.officialGameplayDataBundle;
+        verifyOfficialMatchGameplayDataBundleV2(bundle);
+        const effect=bundle.selectedMissionEffect;
+        const rules=effect.scoring.objectiveRules;
+        const affinity=(...names)=>rules.find(r=>r.kind==='marker_affinity_control_vp'
+          && r.timing==='end_of_round_scoring' && r.affinityRelativeToActor?.length===names.length
+          && names.every(name=>r.affinityRelativeToActor.includes(name)));
+        const own=affinity('neutral','own'),enemy=affinity('opponent');
+        if(!own||!enemy||rules.length!==2||own.startsRound!==enemy.startsRound)
+          fail('marker_affinity_scoring_projection_unavailable');
+        markerRules={allMissionMarkersActivated:effect.setup.initialMarkerState==='activated',
+          markerScoringStartsRound:own.startsRound,neutralOrOwnAffinityMarkerVp:own.vpPerControlledMarker,
+          opponentAffinityMarkerVp:enemy.vpPerControlledMarker,sourceTextHash:effect.source.sourceTextHash};
+      } else verifyOfficialMissionScoringProfileV1(profile);
       profileProjection = freezeDeep({
         recordKey: profile.recordKey,
         missionId: profile.missionId,
@@ -1920,15 +1936,15 @@ export function createPregameSceneLaboratoryV1(input = {}) {
         gameLengthRounds: profile.gameLengthRounds,
         startingSupply: profile.startingSupply,
         extraSupplyPerRound: profile.extraSupplyPerRound,
-        allMissionMarkersActivated: profile.allMissionMarkersActivated === true,
+        allMissionMarkersActivated: markerRules.allMissionMarkersActivated === true,
         destroyedEnemySupplyVpPerSupply: profile.destroyedEnemySupplyVpPerSupply,
-        markerScoringStartsRound: profile.markerScoringStartsRound,
-        neutralOrOwnAffinityMarkerVp: profile.neutralOrOwnAffinityMarkerVp,
-        opponentAffinityMarkerVp: profile.opponentAffinityMarkerVp,
+        markerScoringStartsRound: markerRules.markerScoringStartsRound,
+        neutralOrOwnAffinityMarkerVp: markerRules.neutralOrOwnAffinityMarkerVp,
+        opponentAffinityMarkerVp: markerRules.opponentAffinityMarkerVp,
         specialLeadWinThreshold: profile.specialLeadWinThreshold,
         finalTiebreaker: profile.finalTiebreaker ?? null,
         sourceText: clone(profile.sourceText),
-        sourceTextHash: profile.sourceTextHash,
+        sourceTextHash: markerRules.sourceTextHash,
         missionScoringProfileHash: profile.missionScoringProfileHash,
       });
     } catch (error) {

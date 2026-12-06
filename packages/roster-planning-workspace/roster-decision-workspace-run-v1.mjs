@@ -1,3 +1,5 @@
+import {selectRosterCurrentMapSourcesV1} from '../roster-strategist/roster-map-evidence-sources-v1.mjs';
+import {needsRosterVespeneExceptionV1,verifyRosterVespeneEvidenceV1} from '../roster-strategist/roster-vespene-policy-v1.mjs';
 import {prepareRosterResourceOptionsV1,assessRosterResourceChoiceV1} from '../roster-strategist/roster-resource-choice-v1.mjs';
 import {createRosterConstructionAfterInquiryV1,rosterConstructionInquiryReturnV1} from '../roster-strategist/roster-construction-inquiry-return-v1.mjs';
 import {createRosterWorkflowCandidatePreviewV1,createRosterWorkflowCandidatePreviewWorkV1} from '../roster-strategist/roster-workflow-candidate-preview-v1.mjs';
@@ -333,6 +335,8 @@ export function assertRosterDecisionRunScopeV1(retainedScope,scope){
   });
 }
 
+import {prepareRosterExactBudgetOptionsV1,rosterExactBudgetAuthorInputsV1} from '../roster-strategist/roster-workflow-exact-budget-options-v1.mjs';
+
 export async function createRosterDecisionWorkspaceRunV1({directory,workflowStore,laboratory,deliberation,sessionId,scope,
   builderPort,createDraftContext,createCandidateLaboratory,resources,onRequest,onReply,onTool,loadRetainedOfflineReply,shouldStopReadQuery,blindOpponent=false}) {
   const store=workflowStore??createRosterDecisionWorkflowStoreV1({directory});
@@ -380,6 +384,7 @@ export async function createRosterDecisionWorkspaceRunV1({directory,workflowStor
     // actually read current candidate budget view, without rebinding that old
     // receipt or pretending the new options are a strategic recommendation.
     const currentBudget=assignment.role==='roster_workflow_strategy_decision'&&current?budgetView(current):null;
+    const exactBudgetInputs=currentBudget?await rosterExactBudgetAuthorInputsV1({state:current,readArtifact:store.get}):{};
     const completedInputs=current?await projectRosterCompletedInquiryInputsV1({state:current,
       work:current.work.find(w=>w.id===assignment.workId),readArtifact:store.get}):{};
     const completedInquiryInputs={};
@@ -407,7 +412,7 @@ export async function createRosterDecisionWorkspaceRunV1({directory,workflowStor
       ...(currentBudget?{currentBudgetOptions:{source:'evidence',evidenceId:currentBudget.id,
         evidenceNumber:current.evidence.findIndex(e=>e.id===currentBudget.id)+1,pointer:'',status:'read',
         value:await store.get(currentBudget.artifactRef)}}:{}),
-      ...completedInquiryInputs,
+      ...exactBudgetInputs,...completedInquiryInputs,
       ...(directory?{questionEvidenceDirectory:{source:'literal',value:directory}}:{})};
     const inputs=repeated?projectRosterExperimentProgressInputsV1({inputs:baseInputs,progress:repeated}):baseInputs;
     return executeRole(assignment.role==='roster_workflow_experiment_planner'
@@ -442,6 +447,39 @@ export async function createRosterDecisionWorkspaceRunV1({directory,workflowStor
     await tool.restore({workflowState:state});
   }
   await workflow.dispatch({type:'reconcile_comparison_authorizations'});
+  async function ensureFrozenDeploymentEvidence(){
+    const current=await workflow.inspect();
+    if(!current.draftRef||!current.work.some(w=>w.reviewDomain==='map_and_arrival'
+      &&w.draftRevision===current.draftRevision&&rosterWorkflowBindingsMatchV1(w.bindings,current.scope)))return null;
+    const directory=current.evidence.filter(e=>e.title?.startsWith('map_deployment:'));
+    const existing=await selectRosterCurrentMapSourcesV1({directory,scope:current.scope,readArtifact:store.get});
+    if(existing.length)return {evidenceId:existing[0].entry.id,artifactRef:existing[0].entry.artifactRef,reused:true};
+    // A public frozen board is a read-only input to map review. This separate
+    // discovery receipt never executes, changes or approves an author's method.
+    const bindings=Object.fromEntries(['army','rules','map','source','releaseManifest'].filter(k=>current.scope[k]).map(k=>[k,current.scope[k]]));
+    const namespace='discovery:deployment:'+hash(bindings),id=namespace+':geometry';
+    const scheduled=current.work.find(w=>w.id===id);
+    if(!scheduled){
+      const work=compileRosterWorkflowExperimentV1({scope:bindings,namespace,order:{orderId:'frozen-deployment-discovery',
+        purpose:'Read the frozen deployment board for the current map review.',
+        experimentScope:{kind:'rules_resource_check',decisionQuestion:'What are the exact frozen entry edges and deployment zones?',
+          decisionImpact:'Provide the board input to an independent review. Arrival remains a separate observation.',
+          participantUnitIds:[],scenarioDescription:'Read-only current frozen deployment geometry.',
+          stopPredicate:'Return one deployment receipt.',collectScenarioExperience:false,hypothesisTest:null},
+        scenarioAssumptions:[],stopAndReturnToModelWhen:'Return the actual geometry or its unsupported status.',
+        steps:[{stepId:'geometry',operation:'map_deployment',argumentsJson:'{}',bindings:[],guards:[],
+          publicReason:'Read frozen deployment geometry without choosing an opening line or claiming future arrival.'}]}});
+      await workflow.dispatch({type:'enqueue',work});
+    }
+    if(!scheduled||scheduled.status==='ready')await workflow.dispatch({type:'run_ready',concurrency:1,workIds:[id]});
+    const completed=await workflow.inspect();
+    await publishRosterWorkflowCompletedToolSourcesV1({state:{...completed,work:completed.work.filter(w=>w.id===id)},
+      readArtifact:store.get,publish:workflow.dispatch});
+    const updated=await workflow.inspect(),entry=updated.evidence.find(e=>e.id==='tool:'+id);
+    const rows=entry?await selectRosterCurrentMapSourcesV1({directory:[entry],scope:updated.scope,readArtifact:store.get}):[];
+    return rows.length?{evidenceId:entry.id,artifactRef:entry.artifactRef,reused:false}
+      :{workId:id,status:updated.work.find(w=>w.id===id)?.status,artifactRef:null};
+  }
   async function publishDraft(){
     const current=await workflow.inspect();if(!current.draftRef)return;
     const draft=await store.get(current.draftRef),prefix=`draft:r${draft.revision}`;
@@ -574,7 +612,17 @@ export async function createRosterDecisionWorkspaceRunV1({directory,workflowStor
       &&w.status==='evidence_ready'&&w.draftRevision===current.draftRevision&&!w.reviewDependencyReuse))
       reviews.push({workId:work.id,resultRef:work.resultRef,value:(await store.get(work.resultRef)).value});
     reviews.push(...reused);
-    return {current,readiness,assignments,reused,assessment:{...assessRosterWorkflowFinalReviewsV1({state:current,readiness,reviews}),reviewReuseInvalidations:invalidated}};
+    const verifiedVespeneReviewRefs=[];
+    const facts=readiness.mechanicalFacts.resourceAllocation;
+    if(needsRosterVespeneExceptionV1(facts)){
+      const component=assignments.find(item=>item.reviewDomain==='component_choices');
+      const review=reviews.find(row=>(row.appliesToWorkId??row.workId)===component?.id);
+      const check=review?.value.checks?.find(item=>item.checkId==='resource_allocation:opportunity_cost');
+      if(component?.inputs.review.value.vespenePolicyVersion===1
+        &&await verifyRosterVespeneEvidenceV1({state:current,facts,check,readArtifact:store.get}))
+        verifiedVespeneReviewRefs.push(review.resultRef);
+    }
+    return {current,readiness,assignments,reused,assessment:{...assessRosterWorkflowFinalReviewsV1({state:current,readiness,reviews,verifiedVespeneReviewRefs}),reviewReuseInvalidations:invalidated}};
   }
   async function progressFinalReviews(){
     const ownerMerge=projectRosterUnissuedReviewOwnerMergeV1({state:await workflow.inspect()});
@@ -992,6 +1040,18 @@ export async function createRosterDecisionWorkspaceRunV1({directory,workflowStor
         &&!rosterDecisionInquiryDispatchV1(outcome.decision).dispatch;
       const constructionReadiness=constructionNoop?await assessReadiness(state):null;
       const needsConstructionRepair=Boolean(constructionReadiness?.mechanicalBlockers.length);
+      if(work.repairGeneration===3&&work.draftRevision===state.draftRevision
+        &&rosterWorkflowBindingsMatchV1(work.bindings,state.scope)&&outcome.code==='ROSTER_PLAN_LOSS_BUDGET_INVALID'){
+        const id=work.id+':loss-budget-status-v1';
+        const decision=(await store.get(work.resultRef)).value.decisions[0];
+        const loss=decision?.mutation?.plan?.lossResourceBudget,call=work.operationState?.calls?.at(-1);
+        if(!state.work.some(w=>w.id===id)&&loss?.lossBudgetStatus==='declared'&&loss.plannedLossBudget?.length===0
+          &&call?.requestRef&&!(await store.get(call.requestRef)).comparisonOwnerCriterionState?.lossBudgetRowVersion){
+          await workflow.dispatch({type:'enqueue',work:[{id,role:work.role,bindings:work.bindings,draftRevision:state.draftRevision,
+            repairGeneration:4,inputs:{...work.inputs,localFailure:{source:'literal',value:{originalDecision:decision,outcome,
+              instruction:'The unchanged source audit and full roster remain available. The former form let a declared loss budget have zero rows. Confirm or revise your own pending joint edit with a valid loss budget. A concrete cap must include the quantity, resource and window. All remaining validation and old attempts are preserved.'}}}}]});
+        }
+      }
       if(!(['builder_rejected','draft_input_rejected'].includes(outcome.status)||needsConstructionRepair)
         ||state.work.some(w=>w.id===repairId)||(work.repairGeneration||0)>=3)continue;
       await workflow.dispatch({type:'enqueue',work:[{id:repairId,role:work.role,bindings:scope,draftRevision:state.draftRevision,
@@ -1682,7 +1742,9 @@ export async function createRosterDecisionWorkspaceRunV1({directory,workflowStor
         title:`Support source ${i}`,kind:'official_source',bindings,conditions:['Frozen source support data'],value:row});
       return route;
     },
+    ensureFrozenDeploymentEvidence,
     async prepareContext(){
+      await ensureFrozenDeploymentEvidence();
       // Before ANY saved author result can be applied, quarantine obsolete
       // calculations and hand their exact corrected queries back to the author.
       await workflow.dispatch({type:'reconcile_calculation_results'});
@@ -1701,6 +1763,7 @@ export async function createRosterDecisionWorkspaceRunV1({directory,workflowStor
       const needsBudgetFacts=draft?.mode==='editable'&&draft.candidateInput.units.length>0
         &&Number.isSafeInteger(spent)&&spent<draft.candidateInput.mineralBudget;
       const budgetPrefix=needsBudgetFacts?budgetNamespace(current):null;
+      if(budgetPrefix&&budgetView(current))await prepareRosterExactBudgetOptionsV1({state:current,draft,verdict,builderPort,dispatch:workflow.dispatch});
       if(budgetPrefix&&!current.work.some(w=>w.id===`${budgetPrefix}:budget`)){
         const factualScope=Object.fromEntries(['army','rules','source'].map(key=>[key,current.scope[key]]));
         const work=compileRosterWorkflowExperimentV1({scope:factualScope,namespace:budgetPrefix,order:{orderId:'current-budget-discovery-v2',

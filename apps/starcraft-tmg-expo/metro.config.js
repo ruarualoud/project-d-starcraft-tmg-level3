@@ -24,6 +24,11 @@ config.watchFolders = [...new Set([
   sharedPackages,
   sharedAssets,
   sharedExecutableContent,
+  require("node:fs").realpathSync(sharedPackages),
+  require("node:fs").realpathSync(sharedAssets),
+  require("node:fs").realpathSync(sharedExecutableContent),
+  // Read-only linked content can import packages from its source worktree.
+  path.resolve(require("node:fs").realpathSync(sharedExecutableContent), "../packages"),
 ])];
 config.resolver.nodeModulesPaths = [
   path.resolve(__dirname, "node_modules"),

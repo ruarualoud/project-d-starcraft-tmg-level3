@@ -147,9 +147,24 @@ export function isRosterInventoryClaimAssignmentV1(assignment){
 function inventoryUnitSubjects(units){
   return units.map((unit,i)=>({handle:'unit'+i,kind:'unit',unitInstanceId:unit.unitInstanceId,
     recordKey:unit.recordKey,name:unit.unitName,compositionInstanceId:unit.unitInstanceId+'-composition',
-    upgradeInstanceIds:(unit.upgrades??[]).map(u=>u.upgradeInstanceId)}));
+    upgradeInstanceIds:(unit.upgrades??[]).map(u=>u.upgradeInstanceId),
+    purchasedProfiles:(unit.upgrades??[]).filter(u=>u.purchasableUpgradeProfileId)
+      .map(u=>({profileId:u.purchasableUpgradeProfileId,instanceId:u.upgradeInstanceId,sourcePointer:u.upgradeProfilePointer}))}));
 }
 export function resolveRosterInventoryComponentSubjectV1(purpose,subjects){
+  if(purpose?.componentKind==='upgrade'){
+    const matches=subjects.flatMap(s=>(s.purchasedProfiles??[]).filter(p=>p.profileId===purpose.recordKey).map(p=>({s,p})));
+    if(matches.length){
+      const addressed=subjects.some(s=>s.unitInstanceId===purpose.instanceId||s.upgradeInstanceIds?.includes(purpose.instanceId)
+        ||s.cardInstanceId===purpose.instanceId||s.factionId===purpose.instanceId);
+      const candidates=addressed?matches.filter(({s,p})=>purpose.instanceId===p.instanceId||purpose.instanceId===s.unitInstanceId):matches;
+      if(candidates.length!==1)return null;
+      const {s,p}=candidates[0];
+      return {kind:'selected_upgrade_profile_identity_v1',componentKind:'upgrade',subject:s.handle,
+        recordKey:purpose.recordKey,fromInstanceId:purpose.instanceId,toInstanceId:s.unitInstanceId,
+        upgradeInstanceId:p.instanceId,sourcePointer:p.sourcePointer};
+    }
+  }
   if(['composition','upgrade'].includes(purpose?.componentKind)){
     const matches=subjects.filter(s=>s.kind==='unit'&&s.recordKey===purpose.recordKey
       &&(purpose.componentKind==='composition'
@@ -162,14 +177,26 @@ export function resolveRosterInventoryComponentSubjectV1(purpose,subjects){
       recordKey:purpose.recordKey};
   }
   const kind=purpose?.componentKind==='tactical_card'?'card':purpose?.componentKind==='unit'?'unit':purpose?.componentKind==='faction_card'?'faction':null;
-  if(kind==='faction'){const matches=subjects.filter(s=>s.kind===kind&&s.recordKey===purpose.recordKey
-    &&[s.recordKey,s.factionId].includes(purpose.instanceId));return matches.length===1?{kind:'selected_faction_identity',subject:matches[0].handle,fromInstanceId:purpose.instanceId,toInstanceId:matches[0].factionId,recordKey:purpose.recordKey}:null;}
+  if(kind==='faction'){
+    const claimedId=purpose.instanceId;
+    const assignedElsewhere=subjects.some(s=>s.kind!==kind&&(s.unitInstanceId===claimedId||s.cardInstanceId===claimedId));
+    const matches=subjects.filter(s=>{
+      if(s.kind!==kind||s.recordKey!==purpose.recordKey)return false;
+      if(claimedId===s.recordKey||claimedId===s.factionId)return true;
+      return !assignedElsewhere&&['player1','player2'].includes(s.sideKey)
+        &&(claimedId==='faction:'+s.sideKey||claimedId===s.sideKey+'-faction');
+    });
+    if(matches.length!==1)return null;
+    return {kind:'selected_faction_identity',subject:matches[0].handle,fromInstanceId:claimedId,
+      toInstanceId:matches[0].factionId,recordKey:purpose.recordKey};
+  }
   if(!kind)return null;
   const exact=subjects.filter(s=>(s.unitInstanceId??s.cardInstanceId)===purpose.instanceId);
   if(exact.length)return exact.length===1&&exact[0].kind===kind&&exact[0].recordKey===purpose.recordKey
     ?{kind:'exact_instance',subject:exact[0].handle,fromInstanceId:purpose.instanceId,toInstanceId:purpose.instanceId,recordKey:purpose.recordKey}:null;
-  if(kind!=='card'||purpose.instanceId!==purpose.recordKey)return null;
-  const matches=subjects.filter(s=>s.kind==='card'&&s.recordKey===purpose.recordKey);
+  if(kind!=='card')return null;
+  const matches=subjects.filter(s=>s.kind==='card'&&s.recordKey===purpose.recordKey
+    &&(purpose.instanceId===purpose.recordKey||purpose.instanceId===s.cardId));
   return matches.length===1?{kind:'unique_card_record_alias',subject:matches[0].handle,
     fromInstanceId:purpose.instanceId,toInstanceId:matches[0].cardInstanceId,recordKey:purpose.recordKey}:null;
 }
@@ -200,11 +227,13 @@ export async function rosterInventoryRequestIdentityRecoveryV1({work,readArtifac
   }
   const faction=native.audit?.armyResourceBudgetResult?.factionCard;
   const factionPurposes=Object.values(saved.inputs).filter(x=>x.source==='evidence'&&x.status==='read'&&x.value?.componentKind==='faction_card');
-  const factionSubjects=faction?[{handle:'faction',kind:'faction',recordKey:faction.recordKey,factionId:faction.cardId}]:[];
+  const factionSubjects=faction?[{handle:'faction',kind:'faction',sideKey:native.summary?.sideKey,recordKey:faction.recordKey,factionId:faction.cardId},
+    ...(native.audit?.units??[]).map(u=>({kind:'unit',unitInstanceId:u.unitInstanceId})),
+    ...input.value.map(c=>({kind:'card',cardInstanceId:c.cardInstanceId}))]:[];
   const factionBindings=factionPurposes.map(x=>resolveRosterInventoryComponentSubjectV1(x.value,factionSubjects));
   if(factionBindings.length&&factionBindings.every(Boolean)&&factionBindings.some(b=>work.failure.detail.endsWith(': '+b.fromInstanceId))
     &&!work.requestShapeRecoveries?.some(r=>r.kind==='inventory_selected_faction_identity_v1'))return {kind:'inventory_selected_faction_identity_v1',originalFailure:copy(work.failure),originalInputRef:work.inputRef,nativeInventoryRef:source.artifactRef,identityBindings:factionBindings,historyReset:false,providerReplayed:false,nativeReplayed:false,planRewritten:false};
-  const subjects=input.value.map((c,i)=>({handle:'card'+i,kind:'card',cardInstanceId:c.cardInstanceId,recordKey:c.recordKey}));
+  const subjects=input.value.map((c,i)=>({handle:'card'+i,kind:'card',cardInstanceId:c.cardInstanceId,cardId:c.cardId,recordKey:c.recordKey}));
   const purposes=Object.values(saved.inputs).filter(x=>x.source==='evidence'&&x.status==='read'&&x.value?.componentKind==='tactical_card');
   const bindings=purposes.map(x=>resolveRosterInventoryComponentSubjectV1(x.value,subjects));
   if(!bindings.length||bindings.some(b=>!b))return null;
@@ -241,10 +270,10 @@ export function prepareRosterInventoryClaimsV1(request,{assignment,directory,cor
     values[handle]=copy(unit);
   }
   for(const [i,card]of cards.entries()){
-    const handle='card'+i;subjects.push({handle,kind:'card',cardInstanceId:card.cardInstanceId,recordKey:card.recordKey,name:card.cardName});
+    const handle='card'+i;subjects.push({handle,kind:'card',cardInstanceId:card.cardInstanceId,cardId:card.cardId,recordKey:card.recordKey,name:card.cardName});
     values[handle]={...copy(card),sourcePointer:assignment.inputs.currentCards.pointer+'/'+i};
   }
-  if(facts.factionCard?.recordKey){subjects.push({handle:'faction',kind:'faction',recordKey:facts.factionCard.recordKey,factionId:facts.factionCard.cardId,name:facts.factionCard.factionName});
+  if(facts.factionCard?.recordKey){subjects.push({handle:'faction',kind:'faction',sideKey:facts.summary?.sideKey,recordKey:facts.factionCard.recordKey,factionId:facts.factionCard.cardId,name:facts.factionCard.factionName});
     values.faction={...copy(facts.factionCard),sourcePointer:facts.factionCardPointer};}
   for(const subject of subjects)subject.allowedFields=copy(fieldsByKind[subject.kind]);
   const upgrades=[...new Set(facts.units.flatMap(u=>(u.upgrades??[]).map(a=>a.upgradeName)))].sort()

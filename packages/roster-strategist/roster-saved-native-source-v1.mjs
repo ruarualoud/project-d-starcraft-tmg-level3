@@ -1,6 +1,7 @@
 // Saved evidence is immutable data, not a dependency on its producer's queue
 // lifetime. Future fromStepId dependencies remain ordinary work dependencies.
 import {isDeepStrictEqual} from 'node:util';
+import {hashStarcraftTmgContract as hash} from '../authoritative-engine/referee-crypto-v1.mjs';
 import {rosterWorkflowReceiptPointerV1} from './roster-decision-workflow-v1.mjs';
 const current=(entry,scope)=>entry&&Object.entries(entry.bindings??{}).every(([k,v])=>scope[k]===v);
 export function resolveRosterSavedNativeSourceV1({directory,number,scope,resultPointer}){
@@ -16,6 +17,35 @@ export function resolveRosterSavedNativeSourceV1({directory,number,scope,resultP
     pointer:rosterWorkflowReceiptPointerV1(resultPointer).replace(/^\/value(?=\/|$)/u,'')}};
 }
 
+// Some branch queries use the current formal roster implicitly. Their receipts
+// attest its hash and the next cursor but do not contain /request/candidateInput.
+export async function resolveRosterBranchBaselineBindingV1({state,work,readArtifact}){
+  const request=work.inputs?.request?.value,authority=request?.builderCandidateAuthority;
+  const query=authority?.query,old=work.inputs?.binding0;
+  if(work.role!=='roster_workflow_tool'||request?.operation!=='builder_branches'
+    ||query?.operation!==request.operation||!query.baseEvidenceNumber||authority.version!==1
+    ||old?.source!=='evidence'||old.pointer!=='/request/candidateInput'
+    ||!isDeepStrictEqual(request.bindings,[{name:'binding0',pointer:'/candidateInput'}])
+    ||!current(work,state.scope))return null;
+  const selected=state.evidence[query.baseEvidenceNumber-1],source=state.evidence.find(e=>e.id===old.id);
+  const draft=state.evidence.find(e=>e.id==='draft:r'+state.draftRevision+':summary');
+  const author=state.evidence[authority.sourceDecision?.evidenceNumber-1];
+  if(!selected?.id.startsWith('tool')||selected.id.replace(/^tool-view:/u,'tool:')!==old.id
+    ||author?.id!==authority.sourceDecision?.evidenceId||author?.artifactRef!==authority.sourceDecision?.artifactRef
+    ||![selected,source,draft,author].every(e=>e?.availability==='available'&&current(e,state.scope)))return null;
+  const [body,summary,decision]=await Promise.all([source,draft,author].map(e=>readArtifact(e.artifactRef)));
+  if(!decision.decisions?.some(d=>isDeepStrictEqual(d.nextInvestigation?.candidateQuery,query))
+    ||body?.operation!=='builder_branches'||body.status!=='completed'
+    ||body.request?.candidateInput!==undefined||body.receipt?.schema!=='starcraft_tmg_roster_budget_branch_query_v1'
+    ||!summary?.candidateInput||summary.revision!==state.draftRevision)return null;
+  const {receiptHash,...receipt}=body.receipt;
+  if(hash(receipt)!==receiptHash||receipt.sourceCandidateHash!==state.scope.army
+    ||hash(summary.candidateInput)!==receipt.sourceCandidateHash)return null;
+  return {name:'binding0',before:structuredClone(old),after:{source:'evidence',id:draft.id,pointer:'/candidateInput'},
+    selectedEvidenceId:selected.id,selectedArtifactRef:selected.artifactRef,receiptArtifactRef:source.artifactRef,
+    draftArtifactRef:draft.artifactRef,sourceCandidateHash:receipt.sourceCandidateHash};
+}
+
 // Upgrade only an UNISSUED old compiled binding whose exact author work order,
 // original producer and immutable full receipt all still agree. Never revive
 // retired goals, rewrite sent requests, rerun old tools or manufacture success.
@@ -25,6 +55,14 @@ export async function projectRosterSavedNativeSourceRepairsV1({state,readArtifac
   const retired=w=>w.supersededByGoalId||w.supersededByWorkId||w.branchReturnRef
     ||w.comparisonClosureRef||w.calculationInvalidation||w.reviewRepairSupersession||w.comparisonAuthorizationSuperseded;
   for(const work of state.work){
+    if(work.status==='needs_repair'&&work.failure?.code==='ROSTER_WORKFLOW_EVIDENCE_NOT_READY'
+      &&work.failure.dispatchOutcome==='not_dispatched'&&work.failure.detail?.input==='binding0'
+      &&work.failure.detail.result?.status==='path_missing'&&!work.attempt&&!work.dispatchKey
+      &&!work.inputRef&&!work.resultRef&&!work.operationState&&!retired(work)){
+      const change=await resolveRosterBranchBaselineBindingV1({state,work,readArtifact:read});
+      if(change){repairs.push({workId:work.id,originalStatus:work.status,originalFailure:structuredClone(work.failure),
+        changes:[change],queryReexecuted:false,oldRequestRewritten:false,acceptanceGranted:false});continue;}
+    }
     // The old selector compiler overwrote the immutable evidence-body root
     // with the /value wrapper used only by future WORK results. Repair only
     // the exact unissued source-path failure and original saved model choice.

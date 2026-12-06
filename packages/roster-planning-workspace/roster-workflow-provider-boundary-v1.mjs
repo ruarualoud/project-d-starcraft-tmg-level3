@@ -107,7 +107,7 @@ export async function createRosterWorkflowProviderBoundaryV1({factory,onEvent,di
       if(dispatchJournalFile){
         await loadJournal();
         await fs.mkdir(path.dirname(dispatchJournalFile),{recursive:true});
-        await fs.appendFile(dispatchJournalFile,JSON.stringify({at:event.at??new Date().toISOString(),dispatch})+'\n');
+        await fs.appendFile(dispatchJournalFile,JSON.stringify({at:event.at??new Date().toISOString(),dispatch})+'\n',{flush:true});
         rememberDispatch(dispatch);
       }
       dispatches.set(dispatch.contextHash,dispatch);

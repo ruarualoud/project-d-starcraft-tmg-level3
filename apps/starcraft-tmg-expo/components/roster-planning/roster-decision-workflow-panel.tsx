@@ -19,6 +19,8 @@ export function RosterDecisionWorkflowPanel({ initialWorkflow, lang, onError, on
   const [openedTrace, setOpenedTrace] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [matchMode, setMatchMode] = useState<'user_vs_agent' | 'human_vs_human' | 'agent_vs_agent'>('user_vs_agent');
+  const [opponents,setOpponents]=useState<any[]>([]);
+  const [opponentId,setOpponentId]=useState('');
   const [section, setSection] = useState('publicSummaryText');
   const zh = lang !== 'en', id = workflow.workflowId;
   useEffect(() => {
@@ -27,7 +29,14 @@ export function RosterDecisionWorkflowPanel({ initialWorkflow, lang, onError, on
       if (reading) return; reading = true;
       try {
         const result = await rosterPlanningClient.readWorkflow(id);
-        if (alive) setWorkflow(result.workflow);
+        if (!alive) return;
+        const current=result.workflow;
+        setWorkflow(current);
+        if(current.dualAuthoredRoomsAvailable&&current.formalPlanAccepted){
+          const {workflows}=await rosterPlanningClient.listWorkflows();
+          if(alive)setOpponents(workflows.filter(w=>w.status==='accepted'&&w.mode==='editable'&&w.setup.sideKey!==current.setup.sideKey
+            &&w.setup.factionRecordKey===current.setup.opponentFactionRecordKey&&w.setup.opponentFactionRecordKey===current.setup.factionRecordKey));
+        }
       } catch (error) { if (alive) onError(error); }
       finally { reading = false; }
     };
@@ -42,6 +51,7 @@ export function RosterDecisionWorkflowPanel({ initialWorkflow, lang, onError, on
     } catch (error) { onError(error); }
     finally { setBusy(false); }
   }
+  const dual = workflow.dualAuthoredRoomsAvailable === true;
   async function showTrace() {
     setTab('trace');
     try { setTrace((await rosterPlanningClient.workflowTrace(id)).trace); }
@@ -113,7 +123,33 @@ export function RosterDecisionWorkflowPanel({ initialWorkflow, lang, onError, on
       </>}
       <Text style={s.muted}>{zh ? `待处理工作 ${active.length} · 实际证据 ${workflow.evidenceCount}` : `${active.length} pending · ${workflow.evidenceCount} evidence records`}</Text>
       {active.slice(0, 8).map((work: any) => <Text key={work.id} style={s.small}>{work.role} · {work.status}</Text>)}
-      {workflow.readyForRelease && <View style={s.card}>
+      {dual && workflow.setup.sideKey==='player1' && <Pressable style={s.button} disabled={busy}
+        onPress={async()=>{setBusy(true);
+          try{const {workflow:other}=await rosterPlanningClient.createWorkflow({...workflow.setup,sideKey:'player2',
+            factionRecordKey:workflow.setup.opponentFactionRecordKey,opponentFactionRecordKey:workflow.setup.factionRecordKey});
+            setWorkflow(other);setOpponentId('');onChanged?.();}
+          catch(error){onError(error);}finally{setBusy(false);}
+        }}><Text style={s.buttonText}>{zh?'新建对手席位空表':'Create an empty opponent roster'}</Text></Pressable>}
+      {dual && workflow.readyForRelease && <Pressable style={s.button} disabled={busy}
+        onPress={async()=>{setBusy(true);try{await rosterPlanningClient.acceptWorkflow(id,workflow.draftRevision);
+          setWorkflow((await rosterPlanningClient.readWorkflow(id)).workflow);onChanged?.();}
+          catch(error){onError(error);}finally{setBusy(false);}
+        }}><Text style={s.buttonText}>{zh?'发布本席军表和计划':'Publish this roster and plan'}</Text></Pressable>}
+      {dual && workflow.formalPlanAccepted && <View style={s.card}>
+        <Text style={s.title}>{zh?'选择已发布的对手军表':'Choose a published opponent roster'}</Text>
+        {opponents.map(other=><Pressable key={other.workflowId} style={[s.tab,opponentId===other.workflowId&&s.selected]}
+          onPress={()=>setOpponentId(other.workflowId)}><Text style={s.small}>{other.workflowId} · r{other.draftRevision}</Text></Pressable>)}
+        {!opponents.length&&<Text style={s.muted}>{zh?'等待对手席位发布。':'Waiting for an opponent to publish.'}</Text>}
+        <Pressable disabled={busy||!opponentId} style={[s.button,!opponentId&&s.disabled]} onPress={async()=>{
+          setBusy(true);try{const other=(await rosterPlanningClient.readWorkflow(opponentId)).workflow;
+            const [p1,p2]=workflow.setup.sideKey==='player1'?[workflow,other]:[other,workflow];
+            const {match}=await rosterPlanningClient.launchWorkflowRoom(p1.workflowId,'agent_vs_agent',{
+              expectedRevision:p1.draftRevision,opponentExpectedRevision:p2.draftRevision,opponentWorkflowId:p2.workflowId});
+            await Linking.openURL(match.joinUrl);
+          }catch(error){onError(error);}finally{setBusy(false);}
+        }}><Text style={s.buttonText}>{zh?'双席写表开房':'Start the dual-authored match'}</Text></Pressable>
+      </View>}
+      {!dual && workflow.readyForRelease && <View style={s.card}>
         <Text style={s.title}>{zh ? '用这份军表开始对局' : 'Play this roster'}</Text>
         <View style={s.tabs}>{([
           ['user_vs_agent', zh ? '我对 AI' : 'Human vs AI'],
@@ -132,7 +168,7 @@ export function RosterDecisionWorkflowPanel({ initialWorkflow, lang, onError, on
             finally { setBusy(false); }
           }}><Text style={s.buttonText}>{busy ? (zh ? '正在准备房间…' : 'Preparing…') : (zh ? '开始对局' : 'Start match')}</Text></Pressable>
       </View>}
-      {!workflow.readyForRelease && <Text style={s.muted}>{zh ? '计划尚未完成，不会自动启动对战。' : 'Plan is not ready; battle will not start automatically.'}</Text>}
+      {!workflow.formalPlanAccepted && !workflow.readyForRelease && <Text style={s.muted}>{zh ? '计划尚未完成，不会自动启动对战。' : 'Plan is not ready; battle will not start automatically.'}</Text>}
     </ScrollView>
   </View>;
 }

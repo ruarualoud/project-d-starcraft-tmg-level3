@@ -558,6 +558,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
       })
     : null;
   const checkpointInterval = Math.max(1, Number(options.checkpointInterval || 16));
+  const replayLastTransition = options.replayLastTransition === true;
   const inviteTtlMs = boundedTtl(options.inviteTtlMs, 15 * 60 * 1000, "inviteTtlMs");
   const recoveryTtlMs = boundedTtl(options.recoveryTtlMs, 10 * 60 * 1000, "recoveryTtlMs");
   const statesFromOwnedReads = new WeakSet();
@@ -1584,6 +1585,10 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
       ? authorityEngine.createCheckpoint(applied.envelope)
       : null;
     const checkpoint = checkpointResult?.ok ? checkpointResult.checkpoint : null;
+    const priorCheckpointResult = replayLastTransition && checkpoint
+      ? authorityEngine.createCheckpoint(aggregate.envelope) : null;
+    if (priorCheckpointResult && !priorCheckpointResult.ok) return priorCheckpointResult;
+    const priorCheckpoint = priorCheckpointResult?.checkpoint || null;
     try {
       await roomStore.commit(aggregate.roomId, { roomRevision: aggregate.roomRevision, stateRevision: aggregate.stateRevision }, {
         nextAggregate: next,
@@ -1592,6 +1597,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
         recoveryUpdates: [],
         idempotencyRecords: [{ keyHash: idempotencyHash, result: { requestHash, result: responseResult } }],
         checkpoint,
+        priorCheckpoint,
       });
       return deepFreeze({ ...responseResult, room: roomSummary(next), checkpoint: checkpoint ? { checkpointHash: checkpoint.checkpointHash, stateRevision: checkpoint.stateRevision } : null, idempotentReplay: false });
     } catch (error) {
@@ -1606,22 +1612,32 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
     if (input.seatToken) {
       try { grant = authenticate(aggregate, input.seatToken, "read_room"); } catch (error) { return rejection(error.code, { message: error.message }); }
     }
+    const replayOptions = replayLastTransition
+      ? { maximumCheckpointStateRevision: aggregate.stateRevision - 1 } : {};
     const bundle = typeof roomStore.loadOwnedReplayBundle === "function"
-      ? await roomStore.loadOwnedReplayBundle(aggregate.roomId)
-      : await roomStore.loadReplayBundle(aggregate.roomId);
-    if (bundle.latestCheckpoint) {
-      const checkpointVerification = authorityEngine.verifyCheckpoint(bundle.latestCheckpoint, aggregate.envelope.matchBinding);
+      ? await roomStore.loadOwnedReplayBundle(aggregate.roomId, replayOptions)
+      : await roomStore.loadReplayBundle(aggregate.roomId, replayOptions);
+    // Older store adapters may ignore the optional bound. Fall back to a full
+    // replay rather than accept a current-state checkpoint with an empty tail.
+    const checkpoint = replayLastTransition && bundle.latestCheckpoint?.stateRevision >= aggregate.stateRevision
+      ? null : bundle.latestCheckpoint;
+    if (checkpoint) {
+      const checkpointVerification = authorityEngine.verifyCheckpoint(checkpoint, aggregate.envelope.matchBinding);
       if (!checkpointVerification.ok) return checkpointVerification;
     }
     const receipts = bundle.privateJournal
       .filter((entry) => entry.payload.type === "accepted_transition")
       .map((entry) => entry.payload.payload.receipt);
-    const tailReceipts = bundle.latestCheckpoint
-      ? receipts.slice(Number(bundle.latestCheckpoint.privateJournalSequence || 0))
+    const tailReceipts = checkpoint
+      ? receipts.slice(Number(checkpoint.privateJournalSequence || 0))
       : receipts;
+    if (replayLastTransition && aggregate.stateRevision > bundle.initialEnvelope.stateRevision
+      && (!tailReceipts.length || tailReceipts.at(-1)?.postStateRevision !== aggregate.stateRevision)) {
+      return rejection("REPLAY_LAST_TRANSITION_REQUIRED");
+    }
     const replay = authorityEngine.replay({
       initialEnvelope: bundle.initialEnvelope,
-      checkpoint: bundle.latestCheckpoint || undefined,
+      checkpoint: checkpoint || undefined,
       journal: tailReceipts,
     });
     if (!replay.ok) return replay;
@@ -1642,7 +1658,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
         && replay.envelope.stateRevision === aggregate.envelope.stateRevision
         && replay.envelope.journalHeadHash === aggregate.envelope.journalHeadHash,
       receiptCount: receipts.length,
-      checkpointUsedForVerification: Boolean(bundle.latestCheckpoint),
+      checkpointUsedForVerification: Boolean(checkpoint),
       replayedTailReceiptCount: tailReceipts.length,
       trainingTruth: false,
     });

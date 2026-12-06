@@ -63,7 +63,7 @@ export function missingRosterReviewObligationFieldsV1({assignment,request}){
 // Publication returns an append-only authoritative registry snapshot. Other roles
 // may publish between this request's initial snapshot and its own publication.
 // Synchronize discovery metadata only; this does not grant any source-body read.
-function synchronizePublishedDirectory(directory,entry,errorCode){
+export function synchronizePublishedDirectory(directory,entry,errorCode){
   const authoritative=entry.evidenceDirectory;
   if(!Array.isArray(authoritative)||directory.length>authoritative.length
     ||new Set(authoritative.map(row=>row.id)).size!==authoritative.length
@@ -268,13 +268,14 @@ export async function prepareRosterMapReviewNavigationV1({request,directory,scop
   const entries=[];
   for(const {entry,operation,pointer,proofScope} of await selectRosterCurrentMapSourcesV1({directory,scope,readArtifact})){
     entries.push({evidenceNumber:entry.number,operation,sourceKind:entry.kind,
-      reads:[{evidenceNumber:entry.number,pointer},{evidenceNumber:entry.number,pointer:'/receipt/mapBinding'},
-        {evidenceNumber:entry.number,pointer:'/toolProofScope'}],
+      reads:[...(operation==='map_summary' ? ['/receipt/battlefield','/receipt/missionMarkers','/receipt/accessPoints',
+        '/receipt/layoutMaterialization','/receipt/reachabilityCertification'] : [pointer]),
+        '/receipt/mapBinding','/toolProofScope'].map(address=>({evidenceNumber:entry.number,pointer:address})),
       proofScope,bodyRead:false});
   }
-  return {...request,promptNodes:[...request.promptNodes,{kind:'map_geometry_source_navigation',version:1,
+  return {...request,promptNodes:[...request.promptNodes,{kind:'map_geometry_source_navigation',version:2,
     workId:assigned.workId,domainId:reviewScope.domainId,entries,evidenceBodiesRead:false,acceptanceGranted:false,
-    instruction:'These are registered completed map geometry receipts with current army/rules/map/source bindings, not official rule text or an experiment request. Read the exact source addresses for the selected map/deployment coordinates and proof limits. Geometry does NOT prove unit route legality, arrival round, joint control or future VP. Empty entries means no matching saved geometry was indexed here, not that the map is impossible or a new experiment is authorized. Other saved sources remain searchable with their actual kind. Review only the assigned current claims; any new experimental scope returns to the strategy owner.'}]};
+    instruction:'These are registered completed map geometry receipts with current army/rules/map/source bindings, not official rule text or an experiment request. Read only the fields needed for the current claim. For map_summary, the whole /receipt may include a very large terrain array. Request a concrete terrain element or field if relevant. Send outstanding reads with the read action, then submit finish with decisions and no pending reads. Geometry does NOT prove unit route legality, arrival round, joint control or future VP. Empty entries means no matching saved geometry was indexed here, not that the map is impossible or a new experiment is authorized. Other saved sources remain searchable with their actual kind. Review only the assigned current claims; any new experimental scope returns to the strategy owner.'}]};
 }
 
 // A failed strategic answer is not the current decision template. Keep the

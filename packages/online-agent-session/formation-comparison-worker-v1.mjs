@@ -1,6 +1,6 @@
 import { parentPort, workerData } from "node:worker_threads";
 import { Session } from "node:inspector";
-import { projectStarcraftTmgFormationRelationshipComparisonV1 } from
+import { projectStarcraftTmgFormationRelationshipComparisonV1, STARCRAFT_TMG_LEGAL_FORMATION_SEARCH_VERSION } from
   "./legal-formation-search-v1.mjs";
 
 // Only a private, read-only snapshot and pure Rules/geometry functions live in
@@ -79,6 +79,9 @@ parentPort.on("message", async ({ jobId, job }) => {
   const profiler = await startDiagnosticProfiler();
   const threadCpuStart = currentThreadCpuClock();
   try {
+    if (workerData.solverUrl !== import.meta.resolve('./legal-formation-search-v1.mjs')
+      || workerData.spatialRulesUrl !== import.meta.resolve('../product-composition/official-selected-roster-spatial-action-runtime-v1.mjs'))
+      throw new Error('FORMATION_COMPARISON_SOURCE_MISMATCH');
     const result = projectStarcraftTmgFormationRelationshipComparisonV1({
       ...job, state,
       observeProgress: event => {
@@ -89,6 +92,7 @@ parentPort.on("message", async ({ jobId, job }) => {
     });
     const cpuProfileSummary = await stopDiagnosticProfiler(profiler);
     parentPort.postMessage({ jobId, ok: true, result, startedAtMs, diagnostics, cpuProfileSummary,
+      solverVersion:STARCRAFT_TMG_LEGAL_FORMATION_SEARCH_VERSION,
       completedAtMs: Date.now() });
   } catch (error) {
     const cpuProfileSummary = await stopDiagnosticProfiler(profiler);

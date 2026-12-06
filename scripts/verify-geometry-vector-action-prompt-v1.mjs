@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';import fs from 'node:fs/promises';
+import {compactQueryReceiptForPrompt} from '../packages/online-agent-session/live-flash-decision-port-v1.mjs';
+import {restoreExactGeometryVectorsV3 as restore,projectExactGeometryVectorsV3 as project} from '../packages/online-agent-session/exact-geometry-vectors-v3.mjs';
+import {deduplicateStarcraftTmgSpatialPromptReceiptsV1 as dedup} from '../packages/online-agent-session/spatial-query-prompt-projection-v1.mjs';
+import {projectCurrentQueryReceiptsWithGeometryVectorsV3 as pipeline} from '../packages/online-agent-session/geometry-vector-prompt-recovery-v1.mjs';
+const root=new URL('../build/wave4-hosted-agent/stukov-taldarim-dual-authored/watch/',import.meta.url);
+const fixture=JSON.parse(await fs.readFile(new URL('geometry-prompt-retry-fixture.public.json',root),'utf8'));
+const original=JSON.stringify(fixture.queryReceipts),compactBase=r=>restore(compactQueryReceiptForPrompt(r));
+assert.throws(()=>dedup(fixture.queryReceipts.map(compactQueryReceiptForPrompt)),TypeError);
+const result=pipeline(fixture.queryReceipts,compactBase);
+assert.deepEqual(restore(result),dedup(fixture.queryReceipts.map(compactBase)));
+assert.deepEqual(result.map(r=>r.queryReceiptHash),fixture.queryReceipts.map(r=>r.queryReceiptHash));
+assert.equal(JSON.stringify(fixture.queryReceipts),original);
+const rel=result.find(r=>r.queryKind==='space.inspect_relationships');assert.equal(rel.result.nodes.terrain.encoding,'exact_geometry_vectors_v3');assert.equal(rel.result.nodes.terrain.recordCount,1804);
+assert.equal(result.find(r=>r.queryKind==='map.inspect').result.terrain.recordCount,1804);
+console.log(JSON.stringify({stage:'geometry_vector_action_prompt_passed',oldTypeErrorReproduced:true,legacyDedupPrecedesVectorEncoding:true,nativeReceiptsUnchanged:true,recordsPerGeometryTable:1804,providerCalls:0}));

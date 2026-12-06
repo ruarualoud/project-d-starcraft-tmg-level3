@@ -65,6 +65,7 @@ async function send<T>(method: string, subpath: string, body?: unknown, setupId?
 }
 
 export interface WorkspaceSessionSetup {
+  sideKey?: "player1" | "player2";
   factionRecordKey: string;
   opponentFactionRecordKey: string;
   engagementScale: string;
@@ -86,9 +87,11 @@ function clientOperations(request: <T>(method:string, subpath:string, body?:unkn
   matchSetup: () => request<{setup:RosterMatchSetup; catalogue:DataPackage & {
     source:{officialDatasetHash:string;releaseSourceHash?:string;dataVersions:{unitsVersion:string;cardsVersion:string;rulesVersion:string}}
   }}>('GET','match-setup'),
-  launchWorkflowRoom: (id: string, matchMode: 'user_vs_agent' | 'human_vs_human' | 'agent_vs_agent') =>
+  acceptWorkflow: (id:string, expectedRevision:number) => request<{workflow:any}>('POST', 'workflows/'+encodeURIComponent(id)+'/accept', {expectedRevision}),
+  launchWorkflowRoom: (id: string, matchMode: 'user_vs_agent' | 'human_vs_human' | 'agent_vs_agent',
+    opponent?: {opponentWorkflowId:string; expectedRevision:number; opponentExpectedRevision:number}) =>
     request<{ match: { roomId: string; joinUrl: string } }>('POST',
-      'workflows/' + encodeURIComponent(id) + '/launch-room', { matchMode }),
+      'workflows/' + encodeURIComponent(id) + '/launch-room', { matchMode, ...opponent }),
   health: () => request<{ descriptor: any }>('GET', 'health'),
   listWorkflows: () => request<{ workflows: any[] }>('GET', 'workflows'),
   createWorkflow: (setup: WorkspaceSessionSetup, candidateInput?: unknown, planningEntry: 'balanced' | 'card_synergy' | 'restructure' = 'balanced') =>

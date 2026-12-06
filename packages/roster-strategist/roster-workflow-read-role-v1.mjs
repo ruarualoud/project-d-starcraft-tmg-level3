@@ -1,11 +1,14 @@
+import {prepareRosterAuthorPurchaseLibraryV1, expandRosterAuthorPurchaseReadsV1, unreadRosterPurchaseRulesV1, unpackRosterMatchupChoiceV1} from './roster-author-purchase-library-v1.mjs';
+import {hasRosterVespeneComparisonSourcesV1} from './roster-vespene-policy-v1.mjs';
 import {rosterConstructionInquiryReturnV1,projectRosterConstructionInquiryAssignmentV1,focusRosterConstructionInquiryRequestV1} from './roster-construction-inquiry-return-v1.mjs';
 import {prepareRosterConstructionCommandV1} from './roster-workflow-construction-command-v1.mjs';
 import {rosterBuilderAuditGroupDeliveredReadsV1} from './roster-builder-audit-groups-v1.mjs';
 import {projectRosterReadPhaseV1,rosterReadPhaseCorrectionCoveredV1} from './roster-role-phase-contract-v1.mjs';
 import {projectRosterBuilderMethodAssignmentV1} from './roster-builder-inquiry-v1.mjs';
+import {projectRosterAdjacentBuilderPagesV1} from './roster-builder-page-comparison-v1.mjs';
 import {projectRosterInactiveSpatialScopeV1} from './roster-workflow-fact-inquiry-v1.mjs';
 import {projectRosterReviewOpponentContextV1} from './roster-opponent-knowledge-v1.mjs';
-import {projectRosterFinalFactPolicyAssignmentV1,prepareRosterFinalFactReviewRequestV1,rosterFinalFactReviewErrorsV1,projectRosterFinalFactAssessmentV1} from './roster-final-fact-policy-v1.mjs';
+import {projectRosterFinalFactPolicyAssignmentV1,prepareRosterFinalFactReviewRequestV1,rosterFinalFactReviewErrorsV1,projectRosterFinalFactAssessmentV1,prepareRosterRubricQuoteRepairV1,projectRosterRubricQuoteRepairRecoveryV1} from './roster-final-fact-policy-v1.mjs';
 import {projectRosterOperationStepFeedbackRecoveryV1} from './roster-operation-step-repair-v1.mjs';
 import {rosterReviewErrorCheckIdV1} from './roster-workflow-review-repair-v1.mjs';
 import {projectRosterEmptyCandidateFieldsV1} from './roster-comparison-candidate-choice-v1.mjs';
@@ -34,13 +37,13 @@ import {prepareRosterClosureFactReviewRequestV1} from './roster-comparison-closu
 import {prepareRosterSourceReviewRequestV1,projectRosterScopedCoverageFormRecoveryV1,
   projectRosterScopedCoverageCheckIdentityV1} from './roster-source-review-presentation-v1.mjs';
 import {prepareRosterAtomicReviewRequestV1} from './roster-atomic-review-v1.mjs';
-import {prepareRosterAssignedQuestionRequestV1,projectRosterAssignedQuestionOutputV1} from './roster-review-question-identity-v1.mjs';
+import {prepareRosterAssignedQuestionRequestV1,projectRosterAssignedQuestionOutputV1,unpackRosterAssignedReviewTableV1} from './roster-review-question-identity-v1.mjs';
 import {isRosterInventoryClaimAssignmentV1,prepareRosterInventoryClaimsV1,projectRosterInventoryClaimsV1} from './roster-inventory-claims-v1.mjs';
 import {prepareRosterInquiryPremiseRequestV1} from './roster-inquiry-premise-boundary-v1.mjs';
 import {projectRosterReviewProofContextV1,rosterReviewProofCitationErrorsV1} from './roster-review-proof-context-v1.mjs';
 import {publishRosterHostProjectionContextV1,rosterHostProjectionCitationGapV1} from './roster-host-projection-context-v1.mjs';
 import {projectRosterReviewObligationsV1,finalizeRosterRoleRequestV1,prepareRosterRoleCapabilityContextV1,prepareRosterRoleSourceNavigationV1,prepareRosterMapReviewNavigationV1,prepareRosterAuthorDecisionViewV1,
-  rosterRoleReplyCommunicationErrorsV1,quarantineRosterCommunicationV1} from './roster-role-communication-v1.mjs';
+  rosterRoleReplyCommunicationErrorsV1,quarantineRosterCommunicationV1,synchronizePublishedDirectory} from './roster-role-communication-v1.mjs';
 import {ROSTER_WORKFLOW_EXPERIMENT_ORDER_SCHEMA_V1,compileRosterWorkflowExperimentV1,resolveRosterWorkflowNativeSelectionV1} from './roster-workflow-laboratory-v1.mjs';
 import {ROSTER_WORKFLOW_DRAFT_MUTATION_SCHEMA_V1,projectRosterWorkflowDraftArgumentsV1} from './roster-workflow-draft-v1.mjs';
 import {resolveRosterWorkflowBudgetSelectionV1} from './roster-workflow-budget-selection-v1.mjs';
@@ -55,15 +58,15 @@ import {rosterWorkflowChoiceContractV1} from './roster-workflow-graph-v1.mjs';
 import {rosterClosedMethodReturnsControlV1} from './roster-workflow-control-progress-v1.mjs';
 import {rosterToolContractDirectoryV1,projectRosterDelegatedToolPresentationV1,
   rosterInvestigationCapabilityContractV1,rosterInvestigationCapabilityErrorV1} from './roster-tool-proof-scope-v1.mjs';
-import {ROSTER_WORKFLOW_INPUT_DELIVERY_VERSION_V1} from './roster-workflow-input-delivery-v1.mjs';
+import {ROSTER_WORKFLOW_INPUT_DELIVERY_VERSION_V1,ROSTER_WORKFLOW_DICTIONARY_DELIVERY_V1,ROSTER_WORKFLOW_MAP_DELIVERY_V1} from './roster-workflow-input-delivery-v1.mjs';
 import {focusRosterWorkflowCorrectionRequestV1,focusRosterDomainReviewRequestV1,rosterLocalRepairDeliveryV1} from './roster-workflow-correction-context-v1.mjs';
 import {prepareRosterStrategyRepairRequestV1,projectRosterStrategyRepairOutputV1,projectRosterPlanSourceReadContractV1,projectRosterStrategyRepairContinuationV1,rosterStrategyRepairNodeV1,rosterInquiryCorrectionErrorsV1,rosterStrategyOriginalResponseFormatV1} from './roster-workflow-semantic-repair-v1.mjs';
 import {prepareRosterAuthorCommandV1,projectRosterAuthorCommandV1,projectRosterAssignedLedgerRecoveryV1} from './roster-workflow-author-command-v1.mjs';
 import {projectRosterCatalogueEnvelopeV1} from './roster-workflow-role-envelope-v1.mjs';
 import {prepareRosterNativeChoiceCommandV1} from './roster-native-choice-command-v1.mjs';
 import {prepareRosterWorkOrderEditCommandV1,projectRosterSavedWorkOrderPreparationV1,projectRosterMapArgumentFeedbackRecoveryV1,projectRosterTemporalBindingFeedbackRecoveryV1} from './roster-work-order-edit-command-v1.mjs';
-import {prepareRosterExperimentOperationCommandV1} from './roster-experiment-operation-command-v1.mjs';
-import {prepareRosterComparisonOwnerCriterionV1,prepareRosterComparisonSemanticsViewV1} from './roster-comparison-intent-v1.mjs';
+import {prepareRosterExperimentOperationCommandV1,boundRosterSourceRuleInquiryV1} from './roster-experiment-operation-command-v1.mjs';
+import {projectConstructionClaimPathRecoveryV1,prepareRosterComparisonOwnerCriterionV1,prepareRosterComparisonSemanticsViewV1} from './roster-comparison-intent-v1.mjs';
 import {projectRosterRuntimeParameterInputV1,projectRosterToolParameterFeedbackRecoveryV1,rosterToolParameterNeedsGeometryV1} from './roster-tool-parameter-command-v1.mjs';
 import {prepareRosterComparisonQuoteRequestV1} from './roster-comparison-quote-selection-v1.mjs';
 import {rosterComparisonObservationCoverageErrorsV1} from './roster-comparison-observation-sources-v1.mjs';
@@ -84,7 +87,7 @@ import {rosterSourceReviewRepairStageV1,rosterSourceRepairInformationErrorV1,
   projectRosterSourceConditionProgressV1,createRosterSourceInterpretationReturnV1} from './roster-experiment-source-repair-v1.mjs';
 import {projectRosterCurrentResourcePolicyCorrectionV1,projectRosterCurrentResourcePolicyAssignmentV1,rosterWorkflowPlanAuthoringContractV1,rosterWorkflowResourceChoiceContractV1} from './roster-workflow-readiness-v1.mjs';
 import {projectArmyBuilderMenuSourceCoverageV1,projectArmyBuilderResourceOptionsV1} from './army-builder-query-port-v1.mjs';
-import {projectRosterWorkflowQuestionRouteV1,createRosterWorkflowAuthorDecisionReturnV1} from './roster-workflow-question-routing-v1.mjs';
+import {projectRosterWorkflowQuestionRouteV1,createRosterWorkflowAuthorDecisionReturnV1,projectRosterAnsweredCoverageReturnV1} from './roster-workflow-question-routing-v1.mjs';
 import {serializeRosterWorkOrderFailureV1,createRosterWorkOrderCapabilityReturnV1,projectRosterQueuedEnvironmentReturnV1,rosterRepeatedWorkOrderFailureV1,isRosterImmutableScopeReturnV1} from './roster-workflow-order-failure-v1.mjs';
 import {projectRosterOriginalInvestigationInputsV1} from './roster-workflow-experiment-owner-v1.mjs';
 import {prepareRosterToolRepairMethodRequestV1} from './roster-workflow-tool-return-v1.mjs';
@@ -109,6 +112,7 @@ import {ROSTER_REVIEW_DATA_QUESTION_SCHEMA_V1,ROSTER_REVIEW_DATA_QUESTION_INSTRU
   rosterReviewOriginalQuestionCoverageErrorV1,rosterScopedInquiryReviewErrorsV1,rosterCarriedQuestionResolutionErrorsV1,rosterAuthoredChoiceSourceErrorV1,
   rosterPendingAuthorChoiceErrorV1,rosterWorkflowAuthoredSubjectV1,rosterReviewDataQuestionInstructionV1,
   rosterAuthoredChoiceRequirementV1} from './roster-review-data-questions-v1.mjs';
+import {rosterInitialRetentionSubmissionErrorsV1} from './roster-review-data-questions-v1.mjs';
 import {createStarcraftTmgOutputContractV1,outputContractRefStarcraftTmgV1,
   validateStarcraftTmgProviderJsonSchemaValueV1 as validate}
   from '../structured-generation/output-contract-registry-v1.mjs';
@@ -217,8 +221,8 @@ export async function projectRosterUnissuedReadRoleRecoveryV1({state,work,readAr
   // the append-only registry fix; retain failures, counters and source bindings.
   const directoryPreparationFailure=work?.status==='needs_repair'
     &&['ROSTER_SOURCE_NAVIGATION_NUMBER_MISMATCH','ROSTER_CAPABILITY_CONTEXT_NUMBER_MISMATCH'].includes(work.failure?.code)
-    &&work.failure?.dispatchOutcome==='unknown'&&!work.failure?.providerDispatch
-    &&!work.interruptionRecoveries?.some(r=>r.engineeringChangeId==='e186-append-only-directory-snapshot');
+    &&['not_dispatched','unknown'].includes(work.failure?.dispatchOutcome)&&!work.failure?.providerDispatch&&!work.failure?.providerRejection
+    &&!work.interruptionRecoveries?.some(r=>r.engineeringChangeId==='focused-append-only-directory-v2');
   // This exact contract-size failure occurs before pending/Provider. Permit
   // the existing source-qualified continuation proof below on later turns too;
   // old paid replies/corrections remain consumed, never reissued.
@@ -229,6 +233,14 @@ export async function projectRosterUnissuedReadRoleRecoveryV1({state,work,readAr
     &&work.operationState.calls?.length===work.operationState.turn
     &&!work.failure.providerDispatch&&!work.failure.providerRejection
     &&!work.interruptionRecoveries?.some(r=>r.engineeringChangeId==='e247-schema-transport-capacity');
+  // A torn derived read page can stop assembly of the next request. Only a
+  // completed read continuation may resume, after every delivered page has
+  // passed the store's original content-address check.
+  const restoredReadPages=work?.status==='needs_repair'
+    &&work.failure?.code==='ROSTER_WORKFLOW_ARTIFACT_CORRUPTED'
+    &&work.failure.dispatchOutcome==='unknown'&&!work.failure.providerDispatch&&!work.failure.providerRejection
+    &&work.operationState?.deliveredReads?.length>0
+    &&!work.interruptionRecoveries?.some(r=>r.dispatchKey===work.dispatchKey);
   const interruptedDispatch=work?.status==='needs_repair'
     &&work.failure?.code==='DISPATCH_OUTCOME_UNKNOWN'
     &&work.failure.dispatchKey===work.dispatchKey;
@@ -259,6 +271,50 @@ export async function projectRosterUnissuedReadRoleRecoveryV1({state,work,readAr
     const input=await readArtifact(work.inputRef);
     if(input.workId!==work.id||input.role!==work.role||!isDeepStrictEqual(input.bindings,work.bindings))return null;
     const op=work.operationState,prior=state.events.findLast(e=>e.type==='result_saved'&&e.workId===work.id);
+    if(savedReplyLocalFailure&&work.failure.code==='ROSTER_WORKFLOW_SOURCE_CONFIRMATION_PROJECTION_INVALID'
+      &&op?.evidenceDelivery?.originalReplyRef===work.failure.detail?.originalReplyRef
+      &&op.evidenceDelivery.reads?.length&&!work.interruptionRecoveries?.some(r=>r.dispatchKey===work.dispatchKey)){
+      const call=op.calls?.find(c=>c.replyRef===op.evidenceDelivery.originalReplyRef);
+      if(call){
+        const [request,reply]=await Promise.all([readArtifact(call.requestRef),readArtifact(call.replyRef)]);
+        const sent=request.promptNodes?.find(n=>n.kind==='workflow_role_assignment');
+        if(sent?.workId===work.id&&request.purchaseChoiceForm&&reply.receipt?.providerSchemaValid===true
+          &&reply.receipt.contextHash===request.contextHash&&isDeepStrictEqual(call.receipt,reply.receipt)
+          &&!projectRosterStrategyRepairOutputV1({request,output:projectCompletedSyntaxReply(reply).output}).errors.length){
+          return {version:1,kind:'read_role_before_provider',workId:work.id,dispatchKey:work.dispatchKey,inputRef:work.inputRef,
+            previousReplyRef:call.replyRef,reason:'retained_purchase_sources_ready_for_author_confirmation',
+            engineeringChangeId:'purchase_source_confirmation_projection_v1',providerReplayed:false};
+        }
+      }
+    }
+    if(savedReplyLocalFailure&&work.failure.code==='checks.map is not a function'&&work.role==='roster_workflow_final_review'
+      &&op?.correction?.originalReplyRef&&op.calls?.length===op.turn&&op.calls.at(-1)?.replyRef===op.correction.originalReplyRef){
+      const failedCall=op.calls.at(-1),failedRequest=await readArtifact(failedCall.requestRef),failedReply=await readArtifact(failedCall.replyRef);
+      if(failedRequest.assignedQuestionReviewState?.selectionSchemaVersion===3
+        &&failedRequest.assignedQuestionReviewState.workId===work.id&&failedReply.output?.action==='read'
+        &&failedReply.output.checks&& !Array.isArray(failedReply.output.checks)
+        &&op.correction.errors?.some(e=>e.code==='assigned_question_table_operation')
+        &&failedReply.receipt?.contextHash===failedRequest.contextHash&&isDeepStrictEqual(failedCall.receipt,failedReply.receipt)
+        &&!work.interruptionRecoveries?.some(r=>r.dispatchKey===work.dispatchKey)){
+        return {version:1,kind:'read_role_before_provider',workId:work.id,dispatchKey:work.dispatchKey,inputRef:work.inputRef,
+          previousReplyRef:failedCall.replyRef,reason:'invalid_named_read_table_needs_single_operation_correction',
+          engineeringChangeId:'handle_undecoded_review_table_v1',providerReplayed:false};
+      }
+      const resume=state.events.findLast(e=>e.workId===work.id&&e.type==='resume_role_correction');
+      const failed=state.events.findLast(e=>e.workId===work.id&&e.type==='work_failed'&&e.sequence<dispatch.sequence);
+      if(resume&&failed?.failure?.dispatchOutcome==='completed_invalid'&&failed.sequence<resume.sequence&&resume.sequence<dispatch.sequence){
+        const call=op.calls.at(-1),saved=await readArtifact(call.requestRef),paid=await readArtifact(call.replyRef);
+        if(saved.assignedQuestionReviewState?.selectionSchemaVersion===3&&saved.assignedQuestionReviewState.workId===work.id
+          &&paid.receipt?.contextHash===saved.contextHash&&isDeepStrictEqual(call.receipt,paid.receipt)
+          &&!unpackRosterAssignedReviewTableV1(saved,paid.output).errors.length
+          &&!work.interruptionRecoveries?.some(r=>r.dispatchKey===work.dispatchKey)){
+          return {version:1,kind:'read_role_before_provider',workId:work.id,dispatchKey:work.dispatchKey,inputRef:work.inputRef,
+            previousReplyRef:call.replyRef,reason:'saved_table_before_preparing_authorized_correction',
+            engineeringChangeId:'named_review_feedback_decode_v1',providerReplayed:false,nativeReplayed:false,
+            countersReset:false,historyReset:false,factsApproved:false};
+        }
+      }
+    }
     // A process may exit AFTER persisting the reply and BEFORE consuming it.
     // Prove this durable boundary independently of the exception message.
     // Revalidate the original reply locally; never resend the external request.
@@ -294,7 +350,7 @@ export async function projectRosterUnissuedReadRoleRecoveryV1({state,work,readAr
     // The new generic saved-reply proof does not remove previously qualified
     // preparation/rejection recoveries below. Unclassified failures still stop.
     if(savedReplyLocalFailure&&!typedPreparationFailure&&!rejectedCommandFailure
-      &&!savedEnvelopeFailure&&!valueFeedbackPreparationFailure&&!directoryPreparationFailure&&!schemaPreparationFailure)return null;
+      &&!savedEnvelopeFailure&&!valueFeedbackPreparationFailure&&!directoryPreparationFailure&&!schemaPreparationFailure&&!restoredReadPages)return null;
     if(rejectedCommandFailure||savedEnvelopeFailure){
       // This read role saved a complete paid reply BEFORE the local command
       // rejection crashed. Re-enter only that reply's postprocessing, never
@@ -334,6 +390,10 @@ export async function projectRosterUnissuedReadRoleRecoveryV1({state,work,readAr
       if(result.continuation!==true||(prior.providerReplyRef??result.value?.originalReplyRef)!==last.replyRef)return null;
       const [request,reply]=await Promise.all([readArtifact(last.requestRef),readArtifact(last.replyRef)]);
       if(rosterRoleReplyCommunicationErrorsV1(request,reply).length)return null;
+      if(restoredReadPages){
+        if(result.value?.status!=='evidence_reads_pending_recheck'||result.value.originalReplyRef!==last.replyRef)return null;
+        for(const ref of new Set(op.deliveredReads.map(row=>row.resultRef)))await readArtifact(ref);
+      }
       if(valueFeedbackPreparationFailure&&(projectRosterReviewObligationsV1(input)!==null
         ||op.correction?.originalReplyRef!==last.replyRef||!op.correction?.errors?.length))return null;
       if(typedPreparationFailure){
@@ -348,13 +408,14 @@ export async function projectRosterUnissuedReadRoleRecoveryV1({state,work,readAr
       }
       previousReplyRef=last.replyRef;reason='next_dispatch_after_saved_continuation';
     }
-    if((typedPreparationFailure||valueFeedbackPreparationFailure)&&!previousReplyRef)return null;
+    if((typedPreparationFailure||valueFeedbackPreparationFailure||restoredReadPages)&&!previousReplyRef)return null;
     return {version:1,kind:'read_role_before_provider',workId:work.id,dispatchKey:work.dispatchKey,
       inputRef:work.inputRef,reason,previousReplyRef,providerReplayed:false,nativeReplayed:false,
       ...(typedPreparationFailure?{engineeringChangeId:'typed_command_feedback_v958'}:{}),
       ...(valueFeedbackPreparationFailure?{engineeringChangeId:'c12-non-review-value-feedback-boundary'}:{}),
-      ...(directoryPreparationFailure?{engineeringChangeId:'e186-append-only-directory-snapshot'}:{}),
+      ...(directoryPreparationFailure?{engineeringChangeId:'focused-append-only-directory-v2'}:{}),
       ...(schemaPreparationFailure?{engineeringChangeId:'e247-schema-transport-capacity'}:{}),
+      ...(restoredReadPages?{engineeringChangeId:'verified_immutable_read_pages_v1'}:{}),
       countersReset:false,historyReset:false,factsApproved:false};
   }catch{return null;}
 }
@@ -415,12 +476,12 @@ export function projectRosterWorkflowInertEnvelopeV1(output,schema,recordField,d
 export const projectRosterReadPreparationV1=projectRosterReadPhaseV1;
 // First delivery and saved-reply revalidation share field ownership, harmless
 // envelope handling and phase separation in exactly the same order.
-function projectReadRoleTransport({role,output,schema,decisionField,directory=[]}){
+function projectReadRoleTransport({role,output,schema,decisionField,directory=[],request}){
   const ownership=projectReadRoleFieldOwnership(output,schema,role);
   const redundant=projectSchemaDuplicateFieldsV1(ownership.output,schema);
   const envelope=projectRosterWorkflowInertEnvelopeV1(redundant.output,schema,decisionField,directory);
   const preparation=projectRosterReadPreparationV1({role,output:envelope.output,schema});
-  const inquiry=projectRosterInactiveSpatialScopeV1(preparation.output);
+  const inquiry=projectRosterInactiveSpatialScopeV1(preparation.output,request);
   return {output:inquiry.output,preparation,
     projection:[...ownership.projection,...redundant.projection,...envelope.projection,...preparation.projection,...inquiry.projection]};
 }
@@ -461,6 +522,172 @@ export {reviewObligationHandles as projectRosterWorkflowReviewObligationHandlesV
 // One extra correction after this concrete feedback source fix, not a generic
 // reset of exhausted work. A request already carrying v2 cannot renew it.
 export function projectRosterWorkflowFeedbackRecoveryV1({work,reply,request,sourceRequest}){
+  const baseline=request?.promptNodes?.find(n=>n.kind==='local_contract_feedback');
+  const correction=work?.operationState?.correction;
+  const patchAssignment=request?.promptNodes?.find(n=>n.kind==='workflow_role_assignment'&&n.role==='roster_workflow_final_review');
+  const patch=request?.promptNodes?.find(n=>n.kind==='review_semantic_repair'&&n.operationChoiceVersion===1);
+  if(work.role==='roster_workflow_final_review'&&work.status==='needs_repair'&&work.failure?.dispatchOutcome==='completed_invalid'
+    &&!work.operationState?.pending&&patchAssignment?.workId===work.id&&patch&&reply?.output?.command?.action==='repair'
+    &&request.responseFormat.outputContractRef?.id==='roster.workflow_review_semantic_repair'
+    &&correction?.originalReplyRef===work.operationState.calls.at(-1)?.replyRef){
+    const handles={entries:request.roleCommunication?.reviewHandles??[]};
+    const updated=prepareRosterAssignedQuestionRequestV1(request,{assignment:work,handles});
+    const menu=updated.promptNodes.find(n=>n.kind==='assigned_question_patch_selection')?.bindings??[];
+    const coverage=correction.errors.find(e=>e.code==='inquiry_review_predicate_coverage');
+    const scoped=handles.entries.find(h=>h.checkId==='question_coverage');
+    if(scoped&&coverage?.missingQuestions?.length===1&&!coverage.duplicateQuestions?.length
+      &&correction.errors.every(e=>['inquiry_review_predicate_coverage','inquiry_review_unassigned_blocker'].includes(e.code))
+      &&menu.some(b=>b.checkId===scoped.handle&&b.question===coverage.missingQuestions[0])
+      &&reply.output.command.checkPatches.some(p=>p.checkId===scoped.handle&&p.replacement.dataQuestions?.length
+        &&!p.replacement.dataQuestions.some(q=>q.question===coverage.missingQuestions[0])))
+      return {workId:work.id,originalReplyRef:correction.originalReplyRef,repairKind:'scoped_source_patch_question',
+        feedbackVersion:1,recoveryKey:hash({workId:work.id,kind:'scoped_source_patch_question',version:1}),
+        instruction:'The source review repair form omitted the author-assigned coverage question. Its replacement check now selects that exact observation. Independently evaluate whether the reported blocker prevents this observation. Preserve any separate opening-line concern and its limitations in reasons or the source-fidelity check. No fact or release granted.'};
+    const missing=correction.errors.filter(e=>e.code==='carried_question_resolution_missing');
+    if(missing.length&&missing.every(e=>menu.some(b=>b.question===e.question&&handles.entries.some(h=>h.handle===b.checkId&&h.checkId===e.checkId)
+      &&reply.output.command.checkPatches.some(p=>p.checkId===b.checkId&&!p.replacement?.dataQuestions?.some(q=>q.question===b.question)))))
+      return {workId:work.id,originalReplyRef:correction.originalReplyRef,repairKind:'assigned_question_patch_selection',
+        feedbackVersion:1,recoveryKey:hash({workId:work.id,kind:'assigned_question_patch_selection',version:1}),
+        instruction:'The previous patch form accepted a follow-up request in place of an assigned question. The revised form identifies the carried questions. Classify each under its exact handle and keep every remaining objection. Choose a real current Plan assertion and authoritative evidence for factual gaps. One new correction using the revised form; all release criteria and prior records remain in force.'};
+  }
+  if(request?.responseFormat?.outputContractRef?.id==='roster.workflow_bound_review_patch'
+    &&request.responseFormat.outputContractRef.version==='1.0.0'&&patchAssignment?.workId===work.id&&patch
+    &&work.status==='needs_repair'&&work.failure?.dispatchOutcome==='completed_invalid'&&!work.operationState.pending
+    &&correction?.originalReplyRef===work.operationState.calls.at(-1)?.replyRef){
+    const menu=request.promptNodes.find(n=>n.kind==='assigned_question_patch_selection'&&n.version===1)?.bindings??[];
+    const rows=reply?.output?.command?.checkPatches??[];
+    const crossed=rows.filter(p=>p.replacement?.dataQuestions?.length===1&&menu.some(b=>b.checkId===p.checkId
+      &&b.question!==p.replacement.dataQuestions[0].question)&&menu.some(b=>b.checkId!==p.checkId&&b.question===p.replacement.dataQuestions[0].question));
+    if(crossed.some(p=>correction.errors.some(e=>e.code==='carried_question_resolution_missing'
+      &&menu.some(b=>b.checkId===p.checkId&&b.question===e.question))))
+      return {workId:work.id,originalReplyRef:correction.originalReplyRef,repairKind:'bound_patch_question_pair',
+        feedbackVersion:2,recoveryKey:hash({workId:work.id,kind:'bound_patch_question_pair',version:2}),
+        instruction:'The old form let one carried check select a different assigned question. The corrected form binds each replacement to its own original. Give fresh, independently justified answers for the affected checks. Use the delivered current Plan declarations and primary-source pointers for factual objections; a prior review is only an opinion. Preserve all actual gaps. One changed-form review only.'};
+  }
+  const aliases=request?.assignedQuestionReviewState;
+  if(aliases?.selectionSchemaVersion===2&&work?.role==='roster_workflow_final_review'&&aliases.workId===work.id
+    &&work.status==='needs_repair'&&work.failure?.dispatchOutcome==='completed_invalid'&&!work.operationState.pending
+    &&correction?.originalReplyRef===work.operationState.calls?.at(-1)?.replyRef&&reply?.output?.action==='finish'
+    &&aliases.identities.length<=12&&aliases.bindings.some(b=>reply.output.checks.some(r=>r.checkId===b.handle)
+      &&reply.output.checks.some(r=>r.checkId===b.checkId))
+    &&correction.errors?.some(e=>e.code==='assigned_question_projected_check_missing')){
+    return {workId:work.id,originalReplyRef:correction.originalReplyRef,repairKind:'assigned_question_named_slots',
+      feedbackVersion:3,recoveryKey:hash({workId:work.id,repairKind:'assigned_question_named_slots',version:3}),
+      instruction:'The prior form offered two aliases for the same check. Fill each named slot independently, including the general continuity check. Preserve actual claims, unresolved facts, reasons and evidence; no judgment is inferred from a duplicate.'};
+  }
+  const assigned=request?.assignedQuestionReviewState;
+  if(assigned?.version===1&&!assigned.selectionSchemaVersion&&work?.role==='roster_workflow_final_review'
+    &&assigned.workId===work.id&&work.status==='needs_repair'&&work.failure?.dispatchOutcome==='completed_invalid'
+    &&!work.operationState.pending&&correction?.originalReplyRef===work.operationState.calls?.at(-1)?.replyRef
+    &&request.responseFormat?.outputContractRef?.version==='1.0.0'&&reply?.output?.action==='finish'
+    &&correction?.errors?.some(e=>e.code==='assigned_question_requires_single_selection'
+      &&assigned.bindings.some(b=>b.handle===e.checkId||b.checkId===e.checkId)
+      &&reply.output.checks?.some(c=>c.checkId===e.checkId&&c.dataQuestions?.length!==1))
+    &&correction.errors.every(e=>['assigned_question_requires_single_selection','schema'].includes(e.code))){
+    return {workId:work.id,originalReplyRef:correction.originalReplyRef,repairKind:'assigned_question_selection_form',
+      feedbackVersion:2,recoveryKey:hash({workId:work.id,repairKind:'assigned_question_selection_form',version:2}),
+      instruction:'The previous form permitted an empty question row for a bound check. The new full review form requires one classified row even for a resolved question. Submit every assigned check, preserving unresolved facts and source limits. The model supplies every judgment, classification, reason and evidence selection.'};
+  }
+  const wire=baseline?.originalOutput?.decisions?.[0];
+  const questionForm=request?.promptNodes?.find(n=>n.kind==='author_question_state_contract');
+  if(questionForm&&!questionForm.pairSchemaVersion&&work.role==='roster_workflow_strategy_decision'
+    &&work.status==='needs_repair'&&work.failure?.dispatchOutcome==='completed_invalid'&&!work.operationState.pending
+    &&request.promptNodes.some(n=>n.kind==='workflow_role_assignment'&&n.workId===work.id&&n.role===work.role)
+    &&correction?.originalReplyRef===work.operationState.calls?.at(-1)?.replyRef
+    &&correction?.errors?.length&&correction.errors.every(e=>e.code==='author_question_state_invalid')
+    &&reply?.output?.command?.decisions?.some(d=>d.dataQuestions?.some(q=>q.questionState
+      &&!questionForm.questionStates?.some(s=>s.knowledge===q.questionState.knowledge&&s.decisionRole===q.questionState.decisionRole)))){
+    return {workId:work.id,originalReplyRef:correction.originalReplyRef,repairKind:'author_question_state_pairs',
+      feedbackVersion:2,recoveryKey:hash({workId:work.id,repairKind:'author_question_state_pairs',version:2}),
+      instruction:'The prior form offered independent knowledge and decisionRole enums with invalid combinations. Select one valid paired state for each question, based on actual evidence and unresolved dependency. The host does not choose the state. Prior replies and unresolved questions remain in the ledger.'};
+  }
+  if(work?.role==='roster_workflow_strategy_decision'&&work.status==='needs_repair'
+    &&work.failure?.dispatchOutcome==='completed_invalid'&&!work.operationState.pending
+    &&request.promptNodes.some(n=>n.kind==='strategy_semantic_repair'&&n.version===2)
+    &&wire?.nextStep?.kind==='investigate'&&!Object.hasOwn(wire,'disposition')
+    &&sourceRequest?.constructionCommandState?.version===1
+    &&work.operationState.calls.some(c=>c.replyRef===baseline.originalReplyRef)
+    &&sourceRequest.promptNodes.some(n=>n.kind==='workflow_role_assignment'&&n.workId===work.id&&n.role===work.role)
+    &&correction?.errors?.length&&correction.errors.every(e=>e.code==='semantic_patch_write_and_read_mixed')
+    &&reply.output?.action==='authorize_inquiry'&&reply.output.reads?.length){
+    const source=projectRosterStrategyRepairOutputV1({request:sourceRequest,output:baseline.originalOutput});
+    if(!source.errors.length&&source.output?.decisions?.[0]?.disposition==='investigate')return {
+      workId:work.id,originalReplyRef:correction.originalReplyRef,repairKind:'construction_repair_source',feedbackVersion:1,
+      recoveryKey:hash({workId:work.id,repairKind:'construction_repair_source',version:1}),
+      originalPaidReplyPreserved:true,newCorrectiveProviderRequest:true,nativeReplayed:false,finalApprovalGranted:false,
+      instruction:'The previous repair form displayed the construction wire as the decision. The current form uses the original author decision and question ledger. Submit read-only requests first for any sources you need. Confirm your own next operation separately after the reads. No experiment or revision was approved.'};
+  }
+  const constructionPath=projectConstructionClaimPathRecoveryV1({work,request,reply});
+  if(constructionPath)return constructionPath;
+  const rubricRepair=projectRosterRubricQuoteRepairRecoveryV1({work,request,reply});
+  if(rubricRepair)return rubricRepair;
+  const oldReview=request?.promptNodes?.find(n=>n.kind==='review_semantic_repair');
+  const oldOwner=request?.comparisonOwnerCriterionState;
+  if(work.role==='roster_workflow_strategy_decision'&&work.status==='needs_repair'
+    &&work.failure?.dispatchOutcome==='completed_invalid'&&!work.operationState.pending&&oldOwner?.version===1
+    &&!oldOwner.exclusiveUnassignedClosure&&request.responseFormat?.outputContractRef?.version==='1.0.0'
+    &&request.promptNodes.some(n=>n.kind==='workflow_role_assignment'&&n.workId===work.id&&n.role===work.role)
+    &&!request.promptNodes.some(n=>n.kind==='comparison_closure_contract')
+    &&request.responseFormat?.schema?.properties?.decision?.anyOf?.some(v=>v.properties?.comparisonClosureRequest)
+    &&correction?.originalReplyRef===work.operationState.calls?.at(-1)?.replyRef
+    &&correction?.errors?.some(e=>e.code==='comparison_closure_requires_explicit_scoped_choice')
+    &&correction.errors.every(e=>['comparison_closure_requires_explicit_scoped_choice','finish_requires_role_decisions_only'].includes(e.code))
+    &&reply?.output?.decision?.comparisonClosureRequest)return {
+      workId:work.id,originalReplyRef:correction.originalReplyRef,repairKind:'unassigned_comparison_owner',
+      feedbackVersion:1,recoveryKey:hash({workId:work.id,repairKind:'unassigned_comparison_owner',version:1}),
+      instruction:'The old wire offered closure without an assigned comparison and allowed reads in a decide submission. The new form matches the actual scope. Select one authorized author operation. All observations, prior proposals, fees, draft gates and remaining questions are preserved.'};
+  if(work.role==='roster_workflow_strategy_decision'&&work.status==='needs_repair'
+    &&work.failure?.dispatchOutcome==='completed_invalid'&&!work.operationState.pending
+    &&oldOwner?.exclusiveUnassignedClosure===1&&!oldOwner.scopedMutationVersion
+    &&request.responseFormat?.outputContractRef?.version==='1.1.0'
+    &&request.promptNodes.some(n=>n.kind==='workflow_role_assignment'&&n.workId===work.id&&n.role===work.role)
+    &&correction?.originalReplyRef===work.operationState.calls?.at(-1)?.replyRef
+    &&correction?.errors?.length&&correction.errors.every(e=>e.code==='revise_requires_mutation_otherwise_null')
+    &&reply?.output?.command?.decision?.disposition==='revise'&&reply.output.command.decision.mutation===null)return {
+      workId:work.id,originalReplyRef:correction.originalReplyRef,repairKind:'owner_revision_requires_edit',
+      feedbackVersion:1,recoveryKey:hash({workId:work.id,repairKind:'owner_revision_requires_edit',version:1}),
+      instruction:'The previous wire allowed revise with an empty mutation. The new schema matches the existing semantic gate. Author your actual edits or choose a non-revision operation. Preserve earlier strategic statements and evidence; no edit will be inferred from them.'};
+  if(work.role==='roster_workflow_strategy_decision'&&work.status==='needs_repair'
+    &&work.failure?.dispatchOutcome==='completed_invalid'&&!work.operationState.pending&&oldOwner?.version===1
+    &&!oldOwner.exclusiveUnassignedClosure&&request.responseFormat?.outputContractRef?.version==='1.0.0'
+    &&request.promptNodes.some(n=>n.kind==='workflow_role_assignment'&&n.workId===work.id&&n.role===work.role)
+    &&!request.promptNodes.some(n=>n.kind==='comparison_closure_contract')
+    &&(request.responseFormat.schema.properties.decisions?.items?.properties?.comparisonClosureRequest
+      ||request.responseFormat.schema.properties.decision?.anyOf?.some(v=>v.properties?.comparisonClosureRequest)
+        &&!request.responseFormat.schema.properties.questionUpdates)
+    &&correction?.originalReplyRef===work.operationState.calls?.at(-1)?.replyRef&&correction?.errors?.length
+    &&correction.errors.every(e=>['finish_requires_role_decisions_only','comparison_closure_requires_explicit_scoped_choice'].includes(e.code))
+    &&reply?.output?.reads?.length&&(reply.output.action==='finish'&&reply.output.decisions?.length
+      ||reply.output.action==='decide'&&reply.output.decision))return {
+      workId:work.id,originalReplyRef:correction.originalReplyRef,repairKind:'owner_alternate_operation_form',
+      feedbackVersion:1,recoveryKey:hash({workId:work.id,repairKind:'owner_alternate_operation_form',version:1}),
+      instruction:'The detailed author form or shortened question-ledger form allowed a finish/decision together with source reads. The revised form covers both layouts. Read sources or submit a distinct authored decision and its concrete edit. The old decision remains an unapplied proposal. All costs and source gates are retained.'};
+  const pagePair=request?.promptNodes?.find(n=>n.kind==='adjacent_builder_page_measurements');
+  const proof=request?.promptNodes?.find(n=>n.kind==='workflow_role_assignment'&&n.workId===work.id)?.inputs.reviewProofContext?.value;
+  if(work?.role==='roster_workflow_final_review'&&work.status==='needs_repair'
+    &&work.failure?.dispatchOutcome==='completed_invalid'&&!work.operationState.pending
+    &&oldReview?.operationChoiceVersion===1&&!oldReview.sourceCitationVersion&&pagePair&&proof
+    &&proof.entries.some(e=>e.evidenceNumber===pagePair.latest.evidenceNumber)
+    &&!proof.entries.some(e=>e.evidenceNumber===pagePair.previous.evidenceNumber)
+    &&correction?.originalReplyRef&&work.operationState.calls?.at(-1)?.replyRef===correction.originalReplyRef
+    &&correction.errors?.length&&correction.errors.every(e=>e.code==='review_subject_is_not_evidence'
+      &&proof.subjectEvidenceNumbers.includes(e.evidenceNumber))
+    &&reply?.output?.command?.action==='repair')return {
+      workId:work.id,originalReplyRef:correction.originalReplyRef,repairKind:'review_adjacent_page_source',
+      feedbackVersion:1,recoveryKey:hash({workId:work.id,repairKind:'review_adjacent_page_source',version:1}),
+      instruction:'The assigned source review mentioned two adjacent pages but its original proof directory contained only the latest. Both numbered original sources are now available. Read any missing source and make your own independent judgment. A proposal cannot prove its own conclusion. Preserve earlier failures, charges and all review gates.'};
+
+  if(work?.role==='roster_workflow_final_review'&&work.status==='needs_repair'
+    &&work.failure?.dispatchOutcome==='completed_invalid'&&!work.operationState.pending
+    &&oldReview&&!oldReview.operationChoiceVersion&&request.responseFormat?.outputContractRef?.version==='1.0.2'
+    &&request.promptNodes.some(n=>n.kind==='workflow_role_assignment'&&n.workId===work.id&&n.role===work.role)
+    &&correction?.originalReplyRef&&work.operationState.calls?.at(-1)?.replyRef===correction.originalReplyRef
+    &&correction.errors?.length&&correction.errors.every(e=>e.code==='review_patch_read_and_write_mixed')
+    &&reply?.output?.action==='repair'&&reply.output.checkPatches?.length&&reply.output.reads?.length)return {
+      workId:work.id,originalReplyRef:correction.originalReplyRef,repairKind:'review_exclusive_operation',
+      feedbackVersion:1,recoveryKey:hash({workId:work.id,repairKind:'review_exclusive_operation',version:1}),
+      originalPaidReplyPreserved:true,newCorrectiveProviderRequest:true,nativeReplayed:false,finalApprovalGranted:false,
+      instruction:'The old review form mixed a source-read request with substantive check replacements. The revised form separates those operations. Read missing original evidence or choose a patch that cites actual delivered Native sources. Verify the exact comparison and reject unsupported claims. Retain all past judgments and charges. One new reviewer correction; no pending verdict is accepted.'};
   const stepRecovery=projectRosterOperationStepFeedbackRecoveryV1({work,reply,request});if(stepRecovery)return stepRecovery;
   const sourceRepair=rosterStrategyRepairNodeV1(request),sourceProgress=request?.promptNodes?.find(n=>n.kind==='immutable_read_progress');
   if(work?.role==='roster_workflow_strategy_decision'&&work.status==='needs_repair'&&!work.operationState?.pending
@@ -677,6 +904,20 @@ export function projectRosterWorkflowFeedbackRecoveryV1({work,reply,request,sour
       recoveryKey:hash({workId:work.id,repairKind:'comparison_review_scope_selection',version:1}),
       additionalInvalidResultLimit:1,historyReset:false,originalPaidReplyPreserved:true,
       newCorrectiveProviderRequest:true,nativeReplayed:false,finalApprovalGranted:false};
+  if(work.role==='roster_workflow_strategy_decision'&&errors.length
+    &&errors.every(e=>e.code==='returned_review_concern_owner_response_missing')
+    &&request?.responseFormat?.outputContractRef?.id==='roster.owner_criterion_command'
+    &&request.responseFormat.outputContractRef.version==='1.4.0'&&reply?.output?.command?.decisions?.length===1){
+    const {comparisonOwnerCriterionState,...prior}=request;
+    const upgraded=comparisonOwnerCriterionState?.originalResponseFormat&&prepareRosterComparisonOwnerCriterionV1({
+      ...prior,responseFormat:comparisonOwnerCriterionState.originalResponseFormat});
+    if(upgraded?.responseFormat?.outputContractRef?.version==='1.5.0'
+      &&errors.every(e=>e.questions?.length&&e.questions.every(q=>upgraded.comparisonOwnerCriterionState.assignedQuestions.includes(q))))return {
+      workId:work.id,originalReplyRef:work.operationState.correction.originalReplyRef,repairKind:'bound_returned_author_questions',
+      feedbackVersion:'1.5.0',recoveryKey:hash({workId:work.id,repairKind:'bound_returned_author_questions',version:1}),
+      additionalInvalidResultLimit:1,historyReset:false,originalPaidReplyPreserved:true,
+      newCorrectiveProviderRequest:true,nativeReplayed:false,finalApprovalGranted:false};
+  }
   const assignedLedgerRecovery=projectRosterAssignedLedgerRecoveryV1({work,request});
   if(assignedLedgerRecovery)return assignedLedgerRecovery;
   const authorWire=rosterStrategyRepairNodeV1(request);
@@ -997,7 +1238,7 @@ export function projectRosterCompletedReadRecoveryV1({state,work,reply,request,d
   const syntax=projectCompletedSyntaxReply(reply),envelope=projectRosterCatalogueEnvelopeV1({output:syntax.output,
     enabled:Boolean(request.responseFormat.schema.properties.catalogueQueries)});
   const sourceUnion=projectRosterQuestionSourceUnionV1(envelope.output,readRoleDecisionField(work.role));
-  const transport=projectReadRoleTransport({role:work.role,output:sourceUnion.output,
+  const transport=projectReadRoleTransport({role:work.role,output:sourceUnion.output,request,
     schema:request.responseFormat.schema,decisionField:readRoleDecisionField(work.role),directory});
   const preparation=transport.preparation;
   if(rosterReadPhaseCorrectionCoveredV1(errors,preparation)
@@ -1014,9 +1255,162 @@ export function projectRosterCompletedReadRecoveryV1({state,work,reply,request,d
     providerReplayed:false,nativeReplayed:false,finalApprovalGranted:false};
 }
 
+function validNewIntent(delta,decision,wholeDraft){
+  // At initial creation the actual previous Plan is null. A populated mutation section
+  // supplies its new value; later revisions must still describe both existing intents.
+  const section=/^\/plan\/([A-Za-z]+)$/.exec(delta.intentPath)?.[1];
+  const initial=wholeDraft?.revision===0&&wholeDraft.plan===null&&section
+    &&Object.hasOwn(decision.mutation?.plan??{},section)&&decision.mutation.plan[section]!=null;
+  return Boolean(delta.intentPath.trim()&&(delta.beforeIntent.trim()||initial)&&delta.afterIntent.trim()
+    &&delta.decisionConsequence.trim()&&delta.beforeIntent!==delta.afterIntent);
+}
+// Older repair requests embedded the keyed review's decoded wire rows before
+// Host-bound question text was restored. Recover only an unchanged inherited
+// row from its own content-addressed parent. All verdict fields remain authored.
+async function projectInheritedReviewQuestions({request,wire,output,operation,readArtifact}){
+  const unchanged={output,projection:[]};
+  if(request?.responseFormat?.outputContractRef?.id!=='roster.workflow_review_semantic_repair'
+    ||wire?.command?.action!=='repair'||!output?.checks?.some(c=>c.dataQuestions?.some(q=>q.question===null)))return unchanged;
+  const feedback=request.promptNodes.find(n=>n.kind==='local_contract_feedback');
+  const source=operation?.calls?.find(c=>c.replyRef===feedback?.originalReplyRef);
+  if(!source)return unchanged;
+  const [parent,paid]=await Promise.all([readArtifact(source.requestRef),readArtifact(source.replyRef)]);
+  const assignment=r=>r.promptNodes.find(n=>n.kind==='workflow_role_assignment');
+  const here=assignment(request),there=assignment(parent);
+  if(parent.assignedQuestionReviewState?.selectionSchemaVersion!==3||!here||!there||here.workId!==there.workId
+    ||here.role!==there.role||request.sessionId!==parent.sessionId||!isDeepStrictEqual(here.scope,there.scope)
+    ||paid.receipt?.contextHash!==parent.contextHash||paid.receipt.receiptHash!==source.receipt?.receiptHash)return unchanged;
+  const table=unpackRosterAssignedReviewTableV1(parent,projectCompletedSyntaxReply(paid).output);
+  if(table.errors.length)return unchanged;
+  const prior=projectRosterProviderOutputReferencesV1({request:parent,output:table.output});
+  if(prior.errors.length||!isDeepStrictEqual(prior.output,feedback.originalOutput))return unchanged;
+  const bound=projectRosterAssignedQuestionOutputV1({request:parent,wireOutput:prior.output,output:prior.output});
+  if(bound.errors.length)return unchanged;
+  const replaced=new Set(wire.command.checkPatches.map(patch=>patch.checkId));
+  const next=structuredClone(output),projection=[];
+  for(const [index,row] of next.checks.entries()){
+    if(replaced.has(row.checkId)||row.dataQuestions?.length!==1||row.dataQuestions[0].question!==null)continue;
+    const before=prior.output.checks.find(c=>c.checkId===row.checkId);
+    const question=bound.output.checks.find(c=>c.checkId===row.checkId)?.dataQuestions?.[0]?.question;
+    if(!isDeepStrictEqual(row,before)||typeof question!=='string'||!question.length)continue;
+    row.dataQuestions[0].question=question;
+    projection.push({rule:'host_inherited_question_identity_v1',checkId:row.checkId,
+      to:'/checks/'+index+'/dataQuestions/0/question',sourceReplyRef:source.replyRef,semanticApprovalGranted:false});
+  }
+  return {output:next,projection};
+}
+
+export async function projectRosterInheritedQuestionRecoveryV1({state,work,request,reply,readArtifact}){
+  const op=work.operationState,ref=op?.correction?.originalReplyRef,assignment=request.promptNodes?.find(n=>n.kind==='workflow_role_assignment');
+  if(work.role!=='roster_workflow_final_review'||work.status!=='needs_repair'||work.failure?.dispatchOutcome!=='completed_invalid'
+    ||op?.pending||!ref||op.calls.at(-1)?.replyRef!==ref||!assignment||assignment.workId!==work.id
+    ||reply.receipt?.contextHash!==request.contextHash||!Object.entries(work.bindings??{}).every(([k,v])=>state.scope[k]===v&&assignment.scope[k]===v))return null;
+  const errors=op.correction.errors;
+  if(!errors?.length||!errors.every(e=>e.code==='schema'&&e.issues?.length&&e.issues.every(i=>i.code==='type_string_required'
+    &&/^\$\.checks\[\d+\]\.dataQuestions\[0\]\.question$/.test(i.path))))return null;
+  const wire=projectCompletedSyntaxReply(reply).output;
+  const mapped=projectRosterStrategyRepairOutputV1({request,output:wire});
+  if(mapped.errors.length)return null;
+  const inherited=await projectInheritedReviewQuestions({request,wire,output:mapped.output,operation:op,readArtifact});
+  if(!inherited.projection.length||!validate(rosterStrategyOriginalResponseFormatV1(request).schema,inherited.output).ok)return null;
+  return {workId:work.id,originalReplyRef:ref,repairKind:'inherited_review_question_identity',
+    instruction:'Restore only the exact Host-assigned question text of an unchanged inherited review row from its verified parent call. Recheck the paid patch with its original evidence and all release gates.',
+    revalidationKey:hash({ref,kind:'inherited_review_question_identity',version:1}),projection:inherited.projection,
+    providerReplayed:false,nativeReplayed:false,finalApprovalGranted:false};
+}
+
 export function projectRosterWorkflowSavedSchemaRevalidationV1({state,work,reply,request,directory=[]}){
   const recoveredSyntax=projectCompletedSyntaxReply(reply),priorSyntaxErrors=work?.operationState?.correction?.errors??[];
   const sourceAssignment=request?.promptNodes?.find(n=>n.kind==='workflow_role_assignment');
+  if(work?.role==='roster_workflow_final_review'&&work.status==='needs_repair'&&!work.operationState?.pending
+    &&work.failure?.dispatchOutcome==='completed_invalid'&&sourceAssignment?.workId===work.id
+    &&request.scopedCoverageCheckIdentity?.obligationCount===1&&request.assignedQuestionReviewState?.selectionSchemaVersion===3
+    &&work.operationState.correction?.originalReplyRef
+    &&priorSyntaxErrors.some(e=>e.code==='assigned_question_wire_schema'&&e.issues?.length===1
+      &&e.issues[0].path==='$.checks[0].checkId'&&e.issues[0].code==='additional_property_forbidden')
+    &&priorSyntaxErrors.every(e=>['assigned_question_wire_schema','schema'].includes(e.code))
+    &&Object.entries(work.bindings??{}).every(([k,v])=>sourceAssignment.scope[k]===v&&state.scope[k]===v)){
+    const table=unpackRosterAssignedReviewTableV1(request,recoveredSyntax.output);
+    const bound=projectRosterAssignedQuestionOutputV1({request,wireOutput:table.output,output:table.output});
+    if(!table.errors.length&&!bound.errors.length&&bound.projection.length===1)return {
+      workId:work.id,originalReplyRef:work.operationState.correction.originalReplyRef,repairKind:'single_named_coverage_check',
+      revalidationKey:hash({ref:work.operationState.correction.originalReplyRef,kind:'single_named_coverage_check',version:1}),
+      instruction:'Restore the sole assigned coverage identity from its named slot, then recheck the original verdict, evidence and reads through normal independent review.',
+      providerReplayed:false,nativeReplayed:false,finalApprovalGranted:false};
+  }
+  if(work?.role==='roster_workflow_experiment_planner'&&work.status==='needs_repair'
+    &&work.failure?.dispatchOutcome==='completed_invalid'&&!work.operationState?.pending
+    &&sourceAssignment?.workId===work.id&&priorSyntaxErrors.length
+    &&priorSyntaxErrors.every(e=>e.code==='native_fact_source_missing_from_conclusion')
+    &&request.promptNodes?.some(n=>n.kind==='experiment_operation_command'&&n.builderPageEvidence?.length)
+    &&Object.entries(work.bindings??{}).every(([k,v])=>sourceAssignment.scope[k]===v&&state.scope[k]===v)){
+    const mapped=projectRosterStrategyRepairOutputV1({request,output:recoveredSyntax.output});
+    const union=mapped.projection.find(p=>p.rule==='explicit_builder_page_citation_union');
+    if(!mapped.errors.length&&union&&priorSyntaxErrors.every(e=>union.added.includes(e.number)))return {
+      workId:work.id,originalReplyRef:work.operationState.correction.originalReplyRef,repairKind:'explicit_builder_page_citation_union',
+      revalidationKey:hash({ref:work.operationState.correction.originalReplyRef,kind:'explicit_builder_page_citation_union'}),
+      instruction:'Include the original receipt explicitly selected by this author in its parent citation list. Check the same paid reply for actual reads and independent interpretation.',
+      providerReplayed:false,nativeReplayed:false,finalApprovalGranted:false};
+  }
+  if(work?.role==='roster_workflow_final_review'&&work.status==='needs_repair'&&!work.operationState?.pending
+    &&work.failure?.dispatchOutcome==='completed_invalid'&&sourceAssignment?.workId===work.id
+    &&Object.entries(work.bindings).every(([k,v])=>state.scope[k]===v&&sourceAssignment.scope[k]===v)
+    &&priorSyntaxErrors.some(e=>e.code==='assigned_question_table_operation')
+    &&priorSyntaxErrors.every(e=>['assigned_question_table_operation','schema'].includes(e.code))){
+    const read=unpackRosterAssignedReviewTableV1(request,recoveredSyntax.output);
+    if(read.projection.some(p=>p.rule==='named_review_requested_read_before_findings')){
+      const ref=work.operationState.correction.originalReplyRef;
+      return {workId:work.id,originalReplyRef:ref,repairKind:'named_review_read_before_findings',
+        revalidationKey:hash([ref,'named_review_read_before_findings']),providerReplayed:false,nativeReplayed:false,
+        finalApprovalGranted:false,instruction:'Deliver the original requested rule reads. Keep the provisional needs_evidence rows in the paid record; no finding is approved. The reviewer judges after delivery.'};
+    }
+  }
+  const subject=rosterWorkflowAuthoredSubjectV1(sourceAssignment);
+  if(subject?.kind==='initial_retention'&&work.status==='needs_repair'&&!work.operationState.pending
+    &&work.failure?.dispatchOutcome==='completed_invalid'&&work.id===sourceAssignment.workId
+    &&Object.entries(work.bindings).every(([k,v])=>state.scope[k]===v&&sourceAssignment.scope[k]===v)
+    &&priorSyntaxErrors.length&&priorSyntaxErrors.every(err=>{
+      const q=reply.output?.command?.checkPatches?.flatMap(p=>p.replacement?.dataQuestions??[])
+        .find(q=>q.question===err.question&&q.classification==='authored_choice');
+      return err.code==='authored_choice_requires_current_plan_source'&&q
+        &&!rosterAuthoredChoiceSourceErrorV1({question:q,entries:directory,draftRevision:state.draftRevision,subject,checkId:err.checkId});
+    })){
+    const ref=work.operationState.correction.originalReplyRef;
+    return {workId:work.id,originalReplyRef:ref,repairKind:'initial_retention_decision_source',
+      revalidationKey:hash([ref,subject.evidenceId,'initial_retention_decision_source_v1']),
+      instruction:'Recheck the paid independent review using the assigned authorDecision as the source of its stated retention choice. Keep all original findings, required evidence, tactical checks and acceptance gates.',
+      providerReplayed:false,nativeReplayed:false,finalApprovalGranted:false};
+  }
+  const beforeDraft=sourceAssignment?.inputs?.wholeDraft?.value;
+  if(work?.role==='roster_workflow_strategy_decision'&&work.status==='needs_repair'&&!work.operationState?.pending
+    &&work.failure?.dispatchOutcome==='completed_invalid'&&sourceAssignment?.workId===work.id&&work.operationState?.correction?.originalReplyRef
+    &&request?.comparisonOwnerCriterionState?.assignedQuestions?.length&&priorSyntaxErrors.length
+    &&priorSyntaxErrors.every(e=>['author_original_question_coverage','returned_review_concern_owner_response_missing'].includes(e.code))
+    &&Object.entries(work.bindings).every(([k,v])=>state.scope[k]===v&&sourceAssignment.scope[k]===v)){
+    const projected=projectRosterStrategyRepairOutputV1({request,output:recoveredSyntax.output});
+    const rows=projected.output?.decisions?.[0]?.dataQuestions;
+    if(!projected.errors.length&&projected.projection.some(p=>p.rule==='identical_author_slot_echo')
+      &&request.comparisonOwnerCriterionState.assignedQuestions.every(q=>rows?.filter(r=>r.question===q).length===1))return {
+      workId:work.id,originalReplyRef:work.operationState.correction.originalReplyRef,repairKind:'identical_author_slot_echo',
+      revalidationKey:hash({replyRef:work.operationState.correction.originalReplyRef,repairKind:'identical_author_slot_echo'}),
+      reason:'Every echoed row exactly matches a signed named slot, including evidence, reason and classification; no question selector refers to the echo. Recheck the saved reply through all semantic gates. Conflicting answers stay unresolved.',
+      providerReplayed:false,nativeReplayed:false,finalApprovalGranted:false};
+  }
+  if(work?.role==='roster_workflow_strategy_decision'&&work.status==='needs_repair'&&!work.operationState?.pending
+    &&work.failure?.dispatchOutcome==='completed_invalid'&&sourceAssignment?.workId===work.id
+    &&work.draftRevision===0&&state.draftRevision===0&&beforeDraft?.revision===0&&beforeDraft.plan===null
+    &&work.operationState?.correction?.originalReplyRef&&priorSyntaxErrors.length
+    &&priorSyntaxErrors.every(e=>e.code==='strategy_delta_requires_distinct_intents_and_consequence')
+    &&Object.entries(work.bindings).every(([k,v])=>state.scope[k]===v&&sourceAssignment.scope[k]===v)){
+    const mapped=projectRosterStrategyRepairOutputV1({request,output:recoveredSyntax.output});
+    const d=mapped.output?.decisions?.[0];
+    if(!mapped.errors.length&&mapped.output.decisions.length===1&&d?.disposition==='revise'&&d.strategicChanges?.length
+      &&d.strategicChanges.every(delta=>validNewIntent(delta,d,beforeDraft)))return {
+      workId:work.id,originalReplyRef:work.operationState.correction.originalReplyRef,repairKind:'empty_initial_plan_intent',
+      revalidationKey:hash({replyRef:work.operationState.correction.originalReplyRef,repairKind:'empty_initial_plan_intent'}),
+      instruction:'The original Plan is null. Recheck the saved first revision against its authored new sections; keep all Builder and strategy gates.',
+      providerReplayed:false,nativeReplayed:false,finalApprovalGranted:false};
+  }
   if(work?.status==='needs_repair'&&work.failure?.dispatchOutcome==='completed_invalid'&&!work.operationState?.pending
     &&work.operationState?.correction?.originalReplyRef&&priorSyntaxErrors.length
     &&recoveredSyntax.projection.some(p=>p.normalizationKind==='completed_author_container_v1')
@@ -1070,7 +1464,7 @@ export function projectRosterWorkflowSavedSchemaRevalidationV1({state,work,reply
       if(resolved)resolvedKind='host_bound_explicit_new_question_v1';
     }else if(work.role==='roster_workflow_strategy_decision'&&priorErrors.every(e=>e.code==='investigation_spatial_scope_invalid')){
       const mapped=projectRosterAuthorCommandV1({request,output:syntax.output});
-      const projected=projectRosterInactiveSpatialScopeV1(mapped.output);
+      const projected=projectRosterInactiveSpatialScopeV1(mapped.output,request);
       resolved=!mapped.errors.length&&projected.projection.length>0
         &&projected.output.decisions.every(d=>!rosterDecisionInvestigationErrorV1(d,{
           requiredProofContractVersion:2,requiredCandidateQueryVersion:1}));
@@ -1830,6 +2224,17 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
         assignment=await projectRosterComparisonCandidateAuditsV1({assignment,state,readArtifact:store.get});
     }
     const directory=assignment.evidenceDirectory.map((entry,index)=>({number:index+1,...entry}));
+    const publishFocused=control.publishContext&& (async(value,metadata)=>{
+      const published=await control.publishContext(value,{...metadata,includeDirectory:true});
+      if(published.evidenceDirectory){
+        synchronizePublishedDirectory(directory,published,'ROSTER_SOURCE_NAVIGATION_NUMBER_MISMATCH');
+      }else if(!directory.some(e=>e.id===published.id&&e.number===published.evidenceNumber)){
+        if(published.evidenceNumber!==directory.length+1)throw Error('ROSTER_SOURCE_NAVIGATION_NUMBER_MISMATCH');
+        directory.push({...published,number:published.evidenceNumber});
+      }
+      const {evidenceDirectory,...source}=published;
+      return source;
+    });
     // The old compiler rejected a batch solely because its declared participants
     // included several independent single-unit queries. Recompile the retained
     // UNISSUED order rather than ask an editor that cannot change batch scope.
@@ -1906,6 +2311,8 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
     if(!operation.pending&&!operation.revalidateReplyRef){
       const returned=createRosterWorkOrderCapabilityReturnV1({assignment,directory})
         ??await projectRosterQueuedEnvironmentReturnV1({assignment,state:await store.load(),directory,readArtifact:store.get})
+        ??(assignment.role==='roster_workflow_experiment_planner'&&assignment.inputs.sourceReview
+          ?await projectRosterAnsweredCoverageReturnV1({assignment,state:await store.load(),directory,readArtifact:store.get}):null)
         ??createRosterWorkflowAuthorDecisionReturnV1({assignment,directory,route:questionRoute});
       if(returned){
         operation.controlReturns=[...(operation.controlReturns??[]),structuredClone(returned.value.coordination)];
@@ -1954,6 +2361,12 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
     const sourceReviewVersion=assignment.inputs.review?.value?.experimentalSourceReviewVersion;
     const assignedSourceReview=assignment.role==='roster_workflow_final_review'
       &&Number.isSafeInteger(sourceReviewVersion)&&sourceReviewVersion>=2;
+    const canComparePages=assignment.role==='roster_workflow_strategy_decision'
+      ||assignment.inputs.builderCandidateAuthority?.value?.query?.operation==='builder_branches'
+      ||['roster_workflow_fact_summary','roster_workflow_final_review'].includes(assignment.role);
+    const builderPageComparison=canComparePages?await projectRosterAdjacentBuilderPagesV1({
+      directory,scope:assignment.scope,readArtifact:ref=>store.get(ref)}):null;
+    let reviewComparisonPages=[];
     if(assignedSourceReview&&!pendingRetry&&!operation.revalidateReplyRef){
       if(assignment.inputs.question?.value?.scope==='one_added_scope_condition'){
         const context=projectRosterSourceCorrectionTargetContextV1({state:await store.load(),workId:assignment.workId});
@@ -1961,6 +2374,14 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
       }
       const proof=await projectRosterReviewProofContextV1({state:{evidence:assignment.evidenceDirectory,scope:assignment.scope},
         inputs:assignment.inputs,readArtifact:store.get});
+      if(builderPageComparison&&proof.entries.some(e=>e.evidenceNumber===builderPageComparison.latest.evidenceNumber)){
+        reviewComparisonPages=[builderPageComparison.previous,builderPageComparison.latest];
+        for(const page of reviewComparisonPages){
+          if(!proof.entries.some(e=>e.evidenceNumber===page.evidenceNumber))proof.entries.push({
+            sourceEvidenceId:page.evidenceId,evidenceNumber:page.evidenceNumber,kind:'tool_receipt',validity:'current',
+            operation:'builder_branches',status:'completed',read:{evidenceNumber:page.evidenceNumber,pointer:page.sourcePointer}});
+        }
+      }
       assignment={...assignment,inputs:{...assignment.inputs,reviewProofContext:{source:'literal',value:proof}}};
     }
     const scopedDirectory=catalogueEnabled||assignedSourceReview||assignment.role==='roster_workflow_fact_summary'
@@ -2059,6 +2480,7 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
       evidenceId:e.id,evidenceNumber:e.number,title:e.title,validity:e.validity,
       bodyRead:directlyRead(e)}));
     assignedReferences.forEach(e=>visibleNumbers.add(e.evidenceNumber));
+    reviewComparisonPages.forEach(page=>visibleNumbers.add(page.evidenceNumber));
     const publicDirectory=directory.filter(e=>e.validity==='current'
       &&(!scopedDirectory||directlyRead(e)||visibleNumbers.has(e.number))).map(projectRosterCatalogueEntryV1);
     const historicalDirectory=directory.filter(e=>e.validity!=='current'
@@ -2082,9 +2504,12 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
         // A compact same-request reference belongs to THAT saved request,
         // not today's prompt. Compare and present its resolved execution view
         // just as for the current reply; the immutable paid wire stays intact.
-        const priorReferences=projectRosterProviderOutputReferencesV1({request:saved,
-          output:projectCompletedSyntaxReply(correctionReply).output});
-        if(!priorReferences.errors.length)correctionOutput=priorReferences.output;
+        const savedTable=unpackRosterAssignedReviewTableV1(saved,projectCompletedSyntaxReply(correctionReply).output);
+        const priorReferences=projectRosterProviderOutputReferencesV1({request:saved,output:savedTable.output});
+        if(!savedTable.errors.length&&!priorReferences.errors.length){
+          const identity=projectRosterAssignedQuestionOutputV1({request:saved,wireOutput:priorReferences.output,output:priorReferences.output});
+          correctionOutput=identity.errors.length?priorReferences.output:identity.output;
+        }
         if(rosterStrategyRepairNodeV1(saved)||saved.authorQuestionState?.version===1||saved.comparisonOwnerCriterionState?.version===1){
           const patched=projectRosterStrategyRepairOutputV1({request:saved,output:correctionOutput});
           // Standalone typed commands have no prior full-role feedback node.
@@ -2101,8 +2526,9 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
           // reply and prevents the per-step repair form from being built.
           // The comparison author repairs its wire fields. The derived
           // hypothesis belongs to the Host execution view, not that schema.
-          const repairOutput=saved.comparisonOwnerCriterionState?.version===1
-            ?(patched.wireOutput??patched.output):patched.output;
+          const inherited=await projectInheritedReviewQuestions({request:saved,wire:priorReferences.output,output:patched.output,operation,readArtifact:store.get});
+          const repairOutput=saved.comparisonOwnerCriterionState?.version===1&&!saved.constructionCommandState
+            ?(patched.wireOutput??patched.output):inherited.output;
           correctionOutput=patched.errors.length?(rejectedOperationWire
             ?(priorReferences.errors.length?correctionReply.output:priorReferences.output)
             :(saved.strategyRepairState?.originalOutput
@@ -2110,7 +2536,21 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
               ??correctionReply.output)):repairOutput;
           authorRepairContinuation=projectRosterStrategyRepairContinuationV1({request:saved,reply:correctionReply,
             correction:operation.correction,projection:patched});
-          if(authorRepairContinuation)correctionOutput=authorRepairContinuation.originalOutput;
+          if(authorRepairContinuation){
+            correctionOutput=authorRepairContinuation.originalOutput;
+            // Older feedback embedded the construction wire (nextStep) instead of
+            // the strategic decision. Recover its meaning only from its own call.
+            if(correctionOutput?.decisions?.some(d=>d.nextStep)){
+              const origin=operation.calls.find(c=>c.replyRef===authorRepairContinuation.originalReplyRef);
+              if(origin){
+                const [source,paid]=await Promise.all([store.get(origin.requestRef),store.get(origin.replyRef)]);
+                if(source.constructionCommandState?.version===1&&hash(paid.output)===hash(correctionOutput)){
+                  const decoded=projectRosterStrategyRepairOutputV1({request:source,output:paid.output});
+                  if(!decoded.errors.length)correctionOutput=decoded.output;
+                }
+              }
+            }
+          }
           if(patched.errors.length&&rosterStrategyRepairNodeV1(saved)?.kind==='review_semantic_repair'){
             const baseline=saved.promptNodes.find(n=>n.kind==='local_contract_feedback');
             // A patch protocol error is NOT a replacement for the source issue
@@ -2292,7 +2732,10 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
     assignment={...assignment,inputs:{...assignment.inputs,authoritativeDecisionFacts:{source:'literal',value:authoritativeFacts}}};
     assignment={...assignment,inputs:projectRosterFactScopeInputsV1({inputs:assignment.inputs,packet:authoritativeFacts})};
     const presentedInputs=projectRosterFactScopeInputsV1({inputs:incomingAuthor?.inputs??handles?.inputs??assignment.inputs,packet:authoritativeFacts});
-    const promptNodes=[authoritativeFacts,...(comparisonFactBoundary?[comparisonFactBoundary]:[]),{kind:'workflow_role_assignment',workId:assignment.workId,role:assignment.role,
+    const retentionRubric=assignment.inputs.review?.value?.domainId==='initial_retention'
+      ?{kind:'initial_retention_rubric_scope',version:2,items:assignment.inputs.review.value.obligations.map(({checkId,question})=>({checkId,question})),
+        instruction:'Each supplied rubric is a reviewer task. Only its own check reports a disposition about that task. In dataQuestions name concrete open factual or author prerequisites for THIS check; do not copy other rubric questions as necessary_fact or author_decision. A later condition belongs in conditions. Keep every real source conflict and independent verdict. If a prerequisite crosses checks, identify the specific observable, choice or contradiction and why it matters now. For an unresolved prerequisite essential today choose a non-supported verdict and identify the exact missing input. If current sources establish the premise, cite them and record when new evidence should reopen it as a future condition. The author receives real current gaps; correct inconsistent labels in your own review.'}:null;
+    const promptNodes=[authoritativeFacts,...(comparisonFactBoundary?[comparisonFactBoundary]:[]),...(retentionRubric?[retentionRubric]:[]),{kind:'workflow_role_assignment',workId:assignment.workId,role:assignment.role,
       scope:assignment.scope,inputs:presentedInputs,acceptanceGranted:false},
       ...(incomingAuthor?[incomingAuthor.node,{kind:'historical_assignment_context',version:1,
         assignments:incomingAuthor.history,currentRoleRestrictions:false,
@@ -2315,8 +2758,13 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
       fullOriginalReadGranted:false,newRulesExecution:false,strategyApproved:false,
       instruction:'Shared exact Builder quantities for the registered sources read/assigned to this role. Base composition price excludes selected upgrades; totalMineralCost includes them. The factGroups.slots value shows baseCapacity BEFORE tactical cards, each card grant, and used versus TOTAL capacity after cards; never compare used to baseCapacity alone. Groups are exact source selections plus stated arithmetic, not a new audit. Use the supplied after-minus-before differences instead of reconstructing them from narrative. A prior author/reviewer cannot override these operands. They do not select an army, value a strategy, spend the freed budget, or prove a future battle outcome. Original sources and absent fields remain exactly as saved; null is not zero.'}]:[]),
     ...(rejectedCandidateContract?[rejectedCandidateContract]:[]),
+    ...([1,2].includes(assignment.inputs.returnedReviewConcerns?.value?.version)
+      ?[{kind:'returned_review_concern_owner',...assignment.inputs.returnedReviewConcerns.value}]:[]),
     ...(questionRoute?[{kind:'typed_question_route',route:questionRoute.kind,
       factualQuestions:questionRoute.facts,authorDecisions:questionRoute.authorDecisions,
+      ...(questionRoute.kind==='returned_scope_reconciliation'?{returnedConcerns:questionRoute.returnedConcerns,
+        scopeDecisionId:questionRoute.scopeDecisionId,priorScopeReturnId:questionRoute.priorScopeReturnId,
+        reconciliationInstruction:questionRoute.instruction}:{}),
       instruction:'These lanes reflect explicit classifications, not Host factual judgments. Resolve only factualQuestions in a fact role; authorDecisions remain pending for the strategic author and are not tool queries. A missing rule, payment, geometry or adopted numerical premise stays a necessary fact. No lane grants release.'}]:[]),
      ...(handles?[{kind:'review_obligation_handles',version:2,
       instruction:'Short checkId handles identify exactly the supplied questions, not evidence or verdicts. Host maps them back to the immutable original obligations; causal history is retained outside this choice payload.'}]:[]),
@@ -2331,6 +2779,7 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
     ...(planAuthoring?[planAuthoring]:[]),
     ...(resourceChoice?[resourceChoice]:[]),
     ...(builderMenuCoverage?[builderMenuCoverage]:[]),
+      ...(builderPageComparison?[builderPageComparison]:[]),
     ...(builderResourceOptions?[builderResourceOptions]:[]),
     ...(designStage?[designStage]:[]),
     ...(sourceRepairStage?[sourceRepairStage]:[]),
@@ -2391,7 +2840,7 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
         reason:'proof_capability_unsupported',capabilityDiagnostic:operation.authorDecisionHandoff.capabilityDiagnostic,
         deliveredCapabilityContract:operation.authorDecisionHandoff.deliveredCapabilityContract}:{}),
       instruction:(operation.authorDecisionHandoff.reason==='proof_capability_unsupported'
-        ?'The prior authorization requests a proof unavailable from the delivered tool contracts. This is a METHOD/CLAIM decision, not malformed JSON. Keep the exact unanswered predicates. Choose a genuinely different supported necessary inquiry, make an actual evidence-supported Plan revision that removes or changes its dependence on the unproved claim, or report workflowBlocker with the missing capability/input. Retain/refute only with a supported trade-off and the appropriate scoped review; an unmeasured fact is not refuted. Relabeling a question, changing stopWhen, repeating initialization or accepting the same unknown as decided_here does not create proof. No whole-match simulation is authorized. '
+        ?'The prior authorization was rejected against the capabilities in its original request. Check the CURRENT investigation_capability_contract. If a newly available offer covers your exact claim, select its required participants, horizon and assumptions explicitly. Otherwise this is a METHOD/CLAIM decision. Keep the exact unanswered predicates. Choose a genuinely different supported necessary inquiry, make an actual evidence-supported Plan revision that removes or changes its dependence on the unproved claim, or report workflowBlocker with the missing capability/input. Retain/refute only with a supported trade-off and the appropriate scoped review; an unmeasured fact is not refuted. Relabeling a question, changing stopWhen, repeating initialization or accepting the same unknown as decided_here does not create proof. No whole-match simulation is authorized. '
         :'')+(operation.authorDecisionHandoff.scopeDiagnostic?'The same-question scope conflict is a rejected author proposal, not a demand to keep a mistaken historical method. The original question remains open; the recorded typed scope is not proof and cannot silently be overwritten. Distinguish independent legs from a joint future witness using the delivered capability diagnostic. Choose a supported separately scoped observation, a justified claim/classification decision, an actual Plan revision, or a concrete capability blocker. Do not authorize the same unsupported joint query or force a no-op rewrite merely to leave this state. ':'')+'YOU are the strategic owner receiving these choices, not the correction formatter. Make one fresh retain/revise/investigate decision against currentArmyAuthority and the whole current Plan. The old decision is rejected, including its factual assertions; the old classifications are provisional. Preserve every original question exactly once, but explicitly re-evaluate it. Retain is a real decision and requires no no-op mutation. Use decided_here to state the choice you make NOW and its evidence/trade-off, not to approve an unresolved fact. If evidence truly prevents a choice, identify and authorize the precise necessary_fact. Do not delegate to an unnamed other owner or repeat the whole experiment. A current partial roster remains partial even if an unadopted candidate was audited at full budget. '+ROSTER_DECIDED_HERE_INSTRUCTION_V1}]:[]),
     {kind:'citation_access',directlyReadEvidenceNumbers:directory.filter(directlyRead).map(e=>e.number),
       instruction:'These evidence numbers have actually been delivered to THIS role. A Teach proposal may cite other sources, but its citation does not mean you read that original source. Cite the Teach as a proposal, or explicitly read the original before asserting its content.'},
@@ -2474,7 +2923,7 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
       instruction:'If a read requests only immutable bodies already delivered NOW, reading closes and the next operation must be a scoped method/decision or an honest unresolved control return. This does not approve evidence, erase questions or allow unlimited retries. Do not reread identical sources.'});
     if(isReview)request.userMessage='Review only the supplied obligations. Read exact necessary evidence first (checks empty), or finish with exactly one check per obligation checkId (reads empty). supported requires actual source evidence; conditional is for an explicitly justified future contingency, never an untested rules, map, payment or probability claim. Use needs_evidence or requires_revision for missing proof or a false claim. Preserve every necessary unresolved fact in requiredData regardless of the verdict label; the host routes these gaps to investigation and cannot release them. Never clear requiredData merely to satisfy a verdict label. Optional improvements are not necessary missing facts: explain that distinction. Preserve reasonable risks and reject unsupported allegations. Do not change the army or Plan. Public reasons only.';
     if(isComparisonDesign)request.userMessage='This is experiment PURPOSE/DESIGN before execution, not general Teach or a verdict about which choice wins. Read the assigned sources/capability catalogue as needed (proposals empty, comparisonDesignReturn=null), then finish with ONE valid proposal containing comparisonPurpose OR a sourced design return (reads and catalogueQueries empty). '+ROSTER_COMPARISON_DESIGN_RETURN_INSTRUCTION_V1+' '+designStage.instruction+' Select ONE meaningful comparison from the original Teach or justify a concrete re-scope. expectedBenefit states an unmeasured direction/metric; numbers require actually read evidence and explicit hypothetical conditions, never an invented measured gain. mechanismSteps must reach observationEndpoint AFTER the mechanism can create value. meaningfulDifference says what result would change the choice, not a Host score. Specify both decision consequences and invalidation conditions. Correct author_decision feedback by making the missing design choice; requesting the same author choice again is not a revision. Army/Plan remains unchanged by this role. Public reasons only.';
-    if(authoringSubject)request.userMessage='Review only the assigned PRE-EXECUTION checks. Validate frozen premises and executable bounded conditions, not final strategy or post-observation adoption. Read exact necessary sources, then return one check per checkId. The exact proposedDesign, not the battle Plan, owns hypothetical declarations. Retain real missing measurement inputs or capabilities. A result is not required before running the test, and the eventual roster winner remains a future_condition. Do not invent results, edit the Plan or approve a full-match rehearsal. Public reasons only.';
+    if(authoringSubject&&authoringSubject.kind!=='initial_retention')request.userMessage='Review only the assigned PRE-EXECUTION checks. Validate frozen premises and executable bounded conditions, not final strategy or post-observation adoption. Read exact necessary sources, then return one check per checkId. The exact proposedDesign, not the battle Plan, owns hypothetical declarations. Retain real missing measurement inputs or capabilities. A result is not required before running the test, and the eventual roster winner remains a future_condition. Do not invent results, edit the Plan or approve a full-match rehearsal. Public reasons only.';
     if(isReview&&scopedClosure)request.userMessage='Review only the supplied OPTIONAL-COMPARISON CLOSURE checks. Read exact necessary sources first (checks empty), or finish with one check per supplied checkId (reads empty). Judge the actual decisionBasis and whyNoFurtherEvidenceNeeded, not merely whether their quoted numbers exist. Use requires_revision for a false or contradictory relied-on reason; needs_evidence for a precise missing local prerequisite. supported requires evidence-backed local reasoning. A current draft is still a proposal and a previous reviewer is fallible. Do not edit the army or Plan, approve the whole Plan, or repeat all global unknowns in local checks. Public reasons only.';
     if(isReview&&assignment.inputs.comparisonPremises?.value)request.userMessage+=' '+assignment.inputs.comparisonPremises.value.instruction;
     if(classifiedReview)request.userMessage=request.userMessage.replaceAll('requiredData','dataQuestions')+' '+questionInstruction;
@@ -2556,11 +3005,10 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
       instruction:'A rejected check and a rejected repair attempt have separate responsibilities. local_contract_feedback.errors keeps the original check defects; repairAttempt, when present, reports only the last patch protocol failure. Use the scoped per-check repair operations; a read prepares but never completes the correction. All original source and semantic checks remain required.'});
     if(!isRosterInventoryClaimAssignmentV1(assignment)&&!pendingRetry&&!operation.revalidateReplyRef&&(operation.correction||operation.authorDecisionHandoff||incomingAuthor||(isDecision&&sourceConfirmation)
       ||assignment.inputs.comparisonControlSeed?.value||rosterConstructionInquiryReturnV1(assignment))){
-      const focused=await focusRosterWorkflowCorrectionRequestV1({request,publishContext:control.publishContext,directory,
+      const focused=await focusRosterWorkflowCorrectionRequestV1({request,publishContext:publishFocused,directory,
         previousDeliveredReads:readContext.previousDeliveredReads});
       request=focused.request;
-      if(focused.source&&!directory.some(e=>e.id===focused.source.id))
-        directory.push({...focused.source,number:focused.source.evidenceNumber});
+
       // Every typed owner return uses the same context projection at the
       // product entry. Repair preparation is a separate concern: without
       // feedback it does not turn the owner decision into a correction turn.
@@ -2578,10 +3026,9 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
         ??prepareRosterWorkOrderEditCommandV1(request,{sourceStateIdentities:readContext.sourceStateIdentities})??request;
       request=prepareRosterInquiryPremiseRequestV1(request);
       if(isExperiment){
-        const focused=await focusRosterWorkflowCorrectionRequestV1({request,publishContext:control.publishContext,directory});
+        const focused=await focusRosterWorkflowCorrectionRequestV1({request,publishContext:publishFocused,directory});
         request=focused.request;
-        if(focused.source&&!directory.some(e=>e.id===focused.source.id))
-          directory.push({...focused.source,number:focused.source.evidenceNumber});
+
       }
       if(closedMethodReturn){
         const closed=makeContract('experiment_closed_method_return',obj({...contract.providerSchema.properties,
@@ -2593,7 +3040,7 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
           outputContractRef:outputContractRefStarcraftTmgV1(closed),schema:closed.providerSchema};
         request.userMessage='This method was closed without reauthorization by its strategic owner. Reconcile the returned decision and ORIGINAL necessary question using saved sources only; workOrders=[] and no new experiment. Choose read/catalogue only while the existing preparation window permits, otherwise conclude with actual citations. An unknown arrival round is not an answered arrival fact; a declined method is not global impossibility or an unavailable capability. Preserve every necessary unresolved predicate and source limitation. A source-backed answer still needs independent review. Do not restart the stopped method, edit the army/Plan or simulate future turns. Public rationale only.';
       }
-      if(isExperiment&&!rosterStrategyRepairNodeV1(request))request=prepareRosterExperimentOperationCommandV1(request,{sourceStateIdentities:readContext.sourceStateIdentities})??request;
+      if(isExperiment&&!rosterStrategyRepairNodeV1(request))request=prepareRosterExperimentOperationCommandV1(request,{sourceStateIdentities:readContext.sourceStateIdentities,requiredOutputContract:operation.requiredOutputContract})??request;
       if(isReview&&!rosterStrategyRepairNodeV1(request))request=prepareRosterComparisonQuoteRequestV1(request)??request;
       request=prepareRosterAuthorQuestionStateV1(request);
       request=prepareRosterLossBudgetBasisV1(request);
@@ -2601,10 +3048,9 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
       request=await prepareRosterRoleSourceNavigationV1({request,directory,publishContext:control.publishContext});
       if(isReview){
         request=await prepareRosterMapReviewNavigationV1({request,directory,scope:assignment.scope,readArtifact:store.get});
-        const focused=await focusRosterDomainReviewRequestV1({request,directory,publishContext:control.publishContext});
+        const focused=await focusRosterDomainReviewRequestV1({request,directory,publishContext:publishFocused});
         request=focused.request;
-        if(focused.source&&!directory.some(e=>e.id===focused.source.id))
-          directory.push({...focused.source,number:focused.source.evidenceNumber});
+
       }
       request=prepareRosterAtomicReviewRequestV1(request,{directory});
       request=prepareRosterFinalFactReviewRequestV1(request);
@@ -2614,7 +3060,7 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
         correction:operation.correction,originalOutput:correctionReply?.output??null});
       request=prepareRosterRoleResponsibilityV1(request);
       request=await prepareRosterAuthorDecisionViewV1({request,directory,readArtifact:store.get});
-      request=prepareRosterComparisonOwnerCriterionV1(request);
+      request=prepareRosterComparisonOwnerCriterionV1(request,{directory});
       request=prepareRosterComparisonSemanticsViewV1(request);
       if(readContext.sourceStateIdentities?.length){
         const assigned=request.promptNodes.find(n=>n.kind==='delegated_scene_identities')?.scenes??[];
@@ -2624,11 +3070,21 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
           instruction:'Exact Host identity comparison only, not a game result. A false sameAsAssignedScene means these read fields describe another scene; do not use its phase/menu/positions to assert facts about your assigned scene. It can still answer questions explicitly about that other scene. Read/inspect the explicitly selected assigned source if that fact is needed; reuse already saved matching receipts. No field is changed, full-source read granted, successful measurement inferred, or strategic conclusion selected.'});
       }
       request=prepareRosterConstructionCommandV1(request);
-      const inquiryFocus=await focusRosterConstructionInquiryRequestV1({request,publishContext:control.publishContext,directory});
+      const inquiryFocus=await focusRosterConstructionInquiryRequestV1({request,publishContext:publishFocused,directory});
       request=inquiryFocus.request;
-      if(inquiryFocus.source&&!directory.some(e=>e.id===inquiryFocus.source.id))
-        directory.push({...inquiryFocus.source,number:inquiryFocus.source.evidenceNumber});
+
       request=finalizeRosterRoleRequestV1(request,{assignment,handles,directory});
+      if(isReview)request=prepareRosterRubricQuoteRepairV1(request);
+    }
+    if(isDecision&&!pendingRetry&&!operation.revalidateReplyRef&&factState.draftRef){
+      const formalDraft=await store.get(factState.draftRef);
+      request=await prepareRosterAuthorPurchaseLibraryV1({request,directory,readArtifact:store.get,editable:formalDraft.mode==='editable'});
+    }
+    const delivery=operation.contextReflows?.at(-1)?.inputDeliveryVersion;
+    if(!pendingRetry&&!operation.revalidateReplyRef&&[ROSTER_WORKFLOW_DICTIONARY_DELIVERY_V1,ROSTER_WORKFLOW_MAP_DELIVERY_V1].includes(delivery)){
+      const promptNodes=request.promptNodes.map(n=>n.kind==='workflow_input_delivery'?{...n,version:delivery}:n);
+      request={...request,promptNodes,providerInputEncodingVersion:'roster_evidence_dictionary_v1',
+        contextHash:hash({previous:request.contextHash,promptNodes,inputEncoding:'roster_evidence_dictionary_v1'})};
     }
     if(pendingRetry){
       request=await store.get(operation.pending.requestRef);
@@ -2714,7 +3170,12 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
     const deliveredRoleInputs=localRepairDelivery?.inputs??assignment.inputs;
     const deliveredRoleReads=localRepairDelivery?.reads??collected;
     const syntax=projectCompletedSyntaxReply(reply);
-    const references=projectRosterProviderOutputReferencesV1({request:replyRequest,output:syntax.output});
+    const purchaseChoice = unpackRosterMatchupChoiceV1(replyRequest,syntax.output);
+    if (request === replyRequest) request = purchaseChoice.request;
+    else if (request.purchaseChoiceForm) request = {...request,responseFormat:request.purchaseChoiceForm.originalFormat};
+    replyRequest = purchaseChoice.request;
+    const reviewTable=unpackRosterAssignedReviewTableV1(replyRequest,purchaseChoice.output);
+    const references=projectRosterProviderOutputReferencesV1({request:replyRequest,output:reviewTable.output});
     const semanticRepair=request.inventoryVerificationState?.version===1
       ?projectRosterInventoryClaimsV1({request,output:references.output}):(revalidatingSavedReply
       ?projectRosterSavedWorkOrderPreparationV1({request,output:references.output}):null)
@@ -2731,16 +3192,18 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
       if(operation.consecutiveCorrections>=(operation.correctionLimit??3))throw Object.assign(Error('ROSTER_WORKFLOW_ROLE_CORRECTION_NOT_CONVERGED'),{dispatchOutcome:'completed_invalid'});
       return {kind:'interpretation',value:{status:'needs_local_correction',errors:extractionErrors},conditions:['inventory extraction not accepted'],continuation:true};
     }
-    const questionIdentity=projectRosterAssignedQuestionOutputV1({request:replyRequest,wireOutput:semanticRepair.wireOutput??references.output,output:semanticRepair.output});
+    const inherited=await projectInheritedReviewQuestions({request:replyRequest,wire:references.output,
+      output:semanticRepair.output,operation,readArtifact:store.get});
+    const questionIdentity=projectRosterAssignedQuestionOutputV1({request:replyRequest,wireOutput:semanticRepair.wireOutput??references.output,output:inherited.output});
     const sourceUnion=projectRosterQuestionSourceUnionV1(questionIdentity.output,decisionField);
     const sourcePreparation=projectRosterPlanSourceReadContractV1({request:replyRequest,output:sourceUnion.output,schema:providerSchema});
     providerSchema=sourcePreparation.validationSchema;
-    const transport=projectReadRoleTransport({role:assignment.role,output:sourceUnion.output,
+    const transport=projectReadRoleTransport({role:assignment.role,output:sourceUnion.output,request:replyRequest,
       schema:providerSchema,decisionField,directory});
     const preparation=transport.preparation;
     let output=transport.output;
-    const errors=[...references.errors,...semanticRepair.errors,...questionIdentity.errors,...sourcePreparation.errors],argumentProjection=[],
-      outputProjection=[...syntax.projection,...references.projection,...semanticRepair.projection,...questionIdentity.projection,...sourceUnion.projection,...sourcePreparation.projection,...transport.projection],failedWorkOrders=[];
+    const errors=[...reviewTable.errors,...references.errors,...semanticRepair.errors,...questionIdentity.errors,...sourcePreparation.errors],argumentProjection=[],
+      outputProjection=[...syntax.projection,...reviewTable.projection,...references.projection,...semanticRepair.projection,...inherited.projection,...questionIdentity.projection,...sourceUnion.projection,...sourcePreparation.projection,...transport.projection],failedWorkOrders=[];
     if(isReview){
       const identity=projectRosterScopedCoverageCheckIdentityV1({request:replyRequest,output,schema:providerSchema});
       output=identity.output;providerSchema=identity.validationSchema;outputProjection.push(...identity.projection);
@@ -2852,6 +3315,15 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
     const checked=semanticRepair.errors.length&&output===null?{ok:false,issues:[]}:validate(providerSchema,output);
     if(!checked.ok&&checked.issues.length)errors.push({code:'schema',issues:checked.issues});
     const lookup=n=>directory.find(e=>e.number===n);
+    if (purchaseChoice.invalid) errors.push({code:'matchup_choice_invalid',instruction:'Identify the exact topic used or explain non-use.'});
+    if (purchaseChoice.choice) {
+      const {source} = purchaseChoice.choice;
+      const delivered = [...deliveredRoleReads,...Object.values(deliveredRoleInputs)];
+      if (source && !delivered.some(row=>row.status==='read' && row.evidenceId===lookup(source.evidenceNumber)?.id
+        && (row.pointer==='' || row.pointer===source.pointer || source.pointer.startsWith(row.pointer+'/'))))
+        errors.push({code:'evidence_not_read',number:source.evidenceNumber,requiredPointer:source.pointer,sourceError:'author_selected_matchup_topic'});
+      outputProjection.push({rule:'author_matchup_choice_v1',...purchaseChoice.choice});
+    }
     const decisions=(isDecision||isTeach&&!isComparisonDesign)&&checked.ok
       ?output[decisionField].map(d=>projectRosterReviewDataQuestionsV1(d,{allowDecidedHere:isDecision})):output?.[decisionField];
     let sourceInterpretationDispute=null;
@@ -2879,7 +3351,7 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
       if(authoredQuestions.length){
         const current=await store.load();
         for(const {question,checkId} of authoredQuestions){
-          const error=rosterAuthoredChoiceSourceErrorV1({question,entries:directory,draftRevision:current.draftRevision,subject:authoringSubject});
+          const error=rosterAuthoredChoiceSourceErrorV1({question,checkId,entries:directory,draftRevision:current.draftRevision,subject:authoringSubject});
           if(error)errors.push({...error,...(typeof checkId==='string'?{checkId}:{})});
         }
       }
@@ -2927,6 +3399,20 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
           if(error)errors.push(error);
           errors.push(...rosterStrategyProgressErrorsV1({
             contract:replyRequest.promptNodes.find(n=>n.kind==='strategy_progress_contract'),decision}));
+          const gasChoice=replyRequest.promptNodes.find(n=>n.kind==='resource_allocation_decision_contract');
+          if(gasChoice?.retainedAllocationRequiresSources&&decision.disposition==='retain'
+            &&!decision.nextInvestigation&&!decision.workflowBlocker&&!decision.comparisonDesignRequest&&!decision.comparisonClosureRequest){
+            const evidenceRefs=(decision.evidenceNumbers??[]).map(lookup).filter(Boolean).map(e=>({id:e.id,artifactRef:e.artifactRef}));
+            if(!await hasRosterVespeneComparisonSourcesV1({state:await store.load(),facts:gasChoice.resourceFacts,evidenceRefs,readArtifact:store.get}))
+              errors.push({code:'retained_vespene_combination_unproven',instruction:'The current editable army is below its gas target. Revise using a chosen legal full-gas configuration and matching Plan, or substantiate this exact lower-gas combination with its full-gas comparator receipt, source of its tactical advantage and public comparison. A source read or inquiry is available if needed. Independent review remains required.'});
+          }
+          const returned=replyRequest.promptNodes.find(n=>n.kind==='returned_review_concern_owner'&&[1,2].includes(n.version));
+          if(returned&&['retain','record_facts'].includes(decision.disposition)&&!decision.nextInvestigation
+            &&(!decision.workflowBlocker||returned.version>=2)){
+            const missing=returned.concerns.filter(question=>(decision.dataQuestions??[]).filter(q=>q.question===question).length!==1);
+            if(missing.length)errors.push({code:'returned_review_concern_owner_response_missing',questions:missing,
+              instruction:'Record your disposition for the exact returned concerns using the original question text. On a numbered form use newQuestions if the concern has no existing number. Alternatively make a concrete Plan edit or a distinct bounded inquiry. A retain which merely repeats the original geometry questions does not resolve this handoff.'});
+          }
           const repeatedCandidate=await rosterRejectedCandidateQueryErrorV1({request:replyRequest,decision,readArtifact:store.get});
           if(repeatedCandidate)errors.push(repeatedCandidate);
         }
@@ -2961,8 +3447,7 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
             instruction:'Name the actual before/after strategic intent or adopted premise and its decision consequence. If only recording new evidence, choose record_facts with mutation=null; do not manufacture a strategy change.'});
           if(d.disposition!=='revise'&&d.strategicChanges.length)errors.push({code:'non_revision_requires_no_strategy_delta',
             instruction:'record_facts/retain/investigate do not edit strategic intent: strategicChanges=[] and mutation=null. If an actual strategic change is proposed, use revise and explain its before/after consequence.'});
-          for(const delta of d.strategicChanges)if(!delta.intentPath.trim()||!delta.beforeIntent.trim()||!delta.afterIntent.trim()
-            ||!delta.decisionConsequence.trim()||delta.beforeIntent===delta.afterIntent)
+          for(const delta of d.strategicChanges)if(!validNewIntent(delta,d,assignment.inputs.wholeDraft?.value))
             errors.push({code:'strategy_delta_requires_distinct_intents_and_consequence',instruction:'Give a nonempty actual intentPath, distinct beforeIntent/afterIntent and their decisionConsequence; a private snapshot note is not a strategic change.'});
           if(d.disposition==='record_facts'&&!d.evidenceNumbers.length)errors.push({code:'record_facts_requires_actual_sources',
             instruction:'Cite the exact delivered source numbers for the observation you are recording, or use retain for an unchanged strategy without a new factual record. Available but unread sources must be read first.'});
@@ -2980,6 +3465,8 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
           const current=await store.load();
           errors.push(...rosterFinalFactReviewErrorsV1({request:replyRequest,checks:decisions,draft:await store.get(current.draftRef),lookup}));
         }
+        const rubric=replyRequest.promptNodes.find(n=>n.kind==='initial_retention_rubric_scope'&&[1,2].includes(n.version));
+        errors.push(...rosterInitialRetentionSubmissionErrorsV1({rubric,checks:decisions}));
         errors.push(...rosterScopedInquiryReviewErrorsV1({inputs:assignment.inputs,checks:decisions}));
         errors.push(...rosterCarriedQuestionResolutionErrorsV1({inputs:assignment.inputs,checks:decisions}));
         const premiseContract=assignment.inputs.comparisonPremises?.value;
@@ -3008,21 +3495,46 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
       }
       for(const read of output.reads)if(!lookup(read.evidenceNumber))errors.push({code:'evidence_number_invalid',number:read.evidenceNumber,
         assignedReferences,instruction:'This number does not exist. Choose the exact evidenceNumber in assigned_evidence_references/available_evidence_directory, or search the catalogue. Do not derive numbers from sourceResultRef or other hashes.'});
-      if(isDecision)for(const decision of decisions)if(decision.mutation?.rosterBranchSelection||decision.mutation?.rosterCandidateSelection){
-        const current=await store.load();
-        try{await resolveRosterWorkflowBudgetSelectionV1({decision,draft:await store.get(current.draftRef),
-          state:current,work:{operationState:operation},store,assignmentInputs:deliveredRoleInputs});}
-        catch(error){
-          const selectedRead=error.code==='ROSTER_WORKFLOW_BRANCH_CANDIDATE_NOT_DELIVERED'?error.detail?.read:null;
-          if(selectedRead&&lookup(selectedRead.evidenceNumber)&&typeof selectedRead.pointer==='string')
-            errors.push({code:'evidence_not_read',number:selectedRead.evidenceNumber,requiredPointer:selectedRead.pointer,
-              sourceError:error.code,instruction:error.detail.instruction});
-          else errors.push({code:error.code??error.message,detail:error.detail??null});
+      if (isDecision) {
+        const library = replyRequest.promptNodes.find(node => node.kind === 'roster_author_purchase_library');
+        const selections = new Set();
+        for (const decision of decisions) {
+          const edit = decision.mutation;
+          if (!edit) continue;
+          let units = edit.unitsToUpsert ?? [];
+          let cards = edit.tacticalCardRecordKeys ?? [];
+          if (edit.rosterBranchSelection || edit.rosterCandidateSelection) {
+            const current = await store.load();
+            try {
+              const resolved = await resolveRosterWorkflowBudgetSelectionV1({decision, draft:await store.get(current.draftRef),
+                state:current, work:{operationState:operation}, store, assignmentInputs:deliveredRoleInputs});
+              units = resolved.candidateInput.units;
+              cards = resolved.candidateInput.tacticalCardRecordKeys;
+            } catch (error) {
+              const needed = error.code === 'ROSTER_WORKFLOW_BRANCH_CANDIDATE_NOT_DELIVERED' && error.detail?.read;
+              if (needed && lookup(needed.evidenceNumber) && typeof needed.pointer === 'string') {
+                errors.push({code:'evidence_not_read',number:needed.evidenceNumber,requiredPointer:needed.pointer,
+                  sourceError:error.code,instruction:error.detail.instruction});
+              } else errors.push({code:error.code ?? error.message,detail:error.detail ?? null});
+              continue;
+            }
+          }
+          if (output.action !== 'finish' || decision.disposition !== 'revise') continue;
+          for (const unit of units) selections.add(unit.recordKey);
+          for (const card of cards) selections.add(card);
+        }
+        const delivered = [...deliveredRoleReads, ...Object.values(deliveredRoleInputs)];
+        const hasRead = handle => delivered.some(row => row.status === 'read'
+          && row.evidenceId === lookup(handle.evidenceNumber)?.id && (row.pointer === '' || row.pointer === handle.pointer));
+        for (const source of unreadRosterPurchaseRulesV1(library, [...selections], hasRead)) {
+          errors.push({code:'evidence_not_read',number:source.evidenceNumber,requiredPointer:source.pointer,
+            sourceError:'selected_purchase_rules',recordKey:source.recordKey,
+            instruction:'Review the official rules supplied for this selected purchase and confirm or revise your army and Plan.'});
         }
       }
       const hypothesisAssessments=isExperiment?output.conclusion?.hypothesisAssessments??[]:[];
       if(isExperiment&&output.conclusion){
-        const verified=await verifyRosterNativeFactsV1({conclusion:output.conclusion,
+        const verified=await verifyRosterNativeFactsV1({conclusion:output.conclusion,printedRuleInquiry:boundRosterSourceRuleInquiryV1(replyRequest),
           required:Boolean(assignment.inputs.preflightPrerequisites),lookup,lookupById:id=>directory.find(e=>e.id===id),readArtifact:store.get,
           currentScope:assignment.scope,
           deliveredReads:[...deliveredRoleReads,...Object.values(deliveredRoleInputs),...rosterBuilderAuditGroupDeliveredReadsV1(replyRequest)],
@@ -3034,6 +3546,7 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
         errors.push(...verified.errors);
         // Host-owned facts are attached only after equality/source/read checks,
         // never copied from a model-authored receipt or accepted reviewer prose.
+        operation.verifiedPrintedRuleCitations=verified.printedRules??[];
         operation.verifiedNativeFacts=verified.facts;
         operation.verifiedControlDiagnostics=verified.diagnostics;
       }
@@ -3351,11 +3864,17 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
         {...operation.correctionRecovery,validatedReplyRef:replyRef,completedAtTurn:operation.turn}];
       delete operation.correctionRecovery;
     }
+    const purchaseLibrary = replyRequest.promptNodes.find(node => node.kind === 'roster_author_purchase_library');
+    const requestedReads = output.reads ?? [];
+    const expandedReads = output.action === 'read' || mixedReadOnly
+      ? expandRosterAuthorPurchaseReadsV1(purchaseLibrary, requestedReads) : requestedReads;
+    if (expandedReads.length > requestedReads.length) outputProjection.push({rule:'paired_purchase_sources_v1',
+      requested:output.reads, additionalSources:expandedReads.slice(output.reads.length)});
     if(replyCatalogueEnabled&&(output.action==='catalogue'||mixedReadOnly)){
       operation.catalogueSearches??=[];
       const unique=new Map(output.catalogueQueries.map(query=>[JSON.stringify(query),query]));
       const fresh=[...unique.values()].filter(query=>!operation.catalogueSearches.some(old=>JSON.stringify(old.query)===JSON.stringify(query)));
-      const freshReads=mixedReadOnly?output.reads.filter(r=>!operation.reads.some(old=>old.evidenceId===lookup(r.evidenceNumber).id&&old.pointer===r.pointer)):[];
+      const freshReads=mixedReadOnly?expandedReads.filter(r=>!operation.reads.some(old=>old.evidenceId===lookup(r.evidenceNumber).id&&old.pointer===r.pointer)):[];
       if(!fresh.length&&!freshReads.length){
         if(!pendingConclusionRepair)operation.consecutiveCorrections=0;
         operation.readPreparationReturnRequired={reason:'repeated_immutable_read_only_request',originalReplyRef:replyRef,
@@ -3380,7 +3899,7 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
           :'Only directory metadata retrieved; role has not completed the experiment'],continuation:true};
     }
     if(output.action==='read'||repeatedReadOnlyPayload){
-      const fresh=output.reads.filter(r=>!operation.reads.some(old=>old.evidenceId===lookup(r.evidenceNumber).id&&old.pointer===r.pointer));
+      const fresh=expandedReads.filter(r=>!operation.reads.some(old=>old.evidenceId===lookup(r.evidenceNumber).id&&old.pointer===r.pointer));
       if(!fresh.length){
         if(repeatedReadOnlyPayload)operation.readPreparationReturnRequired={
           reason:'completed_reads_in_closed_preparation_window',originalReplyRef:replyRef,
@@ -3445,7 +3964,8 @@ export function createRosterWorkflowReadRoleExecutorV1({deliberation,store,sessi
       ...(!isExperiment?{evidenceRefs:f.evidenceNumbers.map(n=>({id:lookup(n).id,artifactRef:lookup(n).artifactRef}))}:{})})),
       ...(isExperiment?{unresolvedQuestions:output.unresolvedQuestions,failedWorkOrders,
         experimentConclusion:output.conclusion?{...output.conclusion,
-          nativeFacts:(output.conclusion.nativeFacts??[]).filter(claim=>!(operation.verifiedControlDiagnostics??[])
+          ...(operation.verifiedPrintedRuleCitations?.length?{printedRuleCitations:structuredClone(operation.verifiedPrintedRuleCitations)}:{}),
+          nativeFacts:(output.conclusion.nativeFacts??[]).filter(claim=>![...(operation.verifiedControlDiagnostics??[]),...(operation.verifiedPrintedRuleCitations??[])]
             .some(d=>d.evidenceNumber===claim.evidenceNumber&&d.pointer===claim.pointer)),
           verifiedNativeFacts:structuredClone(operation.verifiedNativeFacts??[]),
           verifiedControlDiagnostics:structuredClone(operation.verifiedControlDiagnostics??[]),

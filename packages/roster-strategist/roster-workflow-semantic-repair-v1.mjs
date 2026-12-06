@@ -1,3 +1,4 @@
+import {unpackRosterMatchupChoiceV1} from './roster-author-purchase-library-v1.mjs';
 import {projectRosterConstructionCommandV1} from './roster-workflow-construction-command-v1.mjs';
 import {projectRosterAuthorQuestionStateV1,projectRosterSavedAuthorQuestionsV1} from './roster-author-question-state-v1.mjs';
 import {projectRosterComparisonOwnerCriterionV1} from './roster-comparison-intent-v1.mjs';
@@ -178,6 +179,11 @@ function projectInactiveCommandFieldsV1({request,output}){
 }
 
 export function projectRosterStrategyRepairOutputV1({request,output}){
+  if(request.purchaseChoiceForm){
+    const choice=unpackRosterMatchupChoiceV1(request,output);
+    if(choice.invalid)return {output,errors:[{code:'matchup_choice_invalid'}],projection:[]};
+    return projectRosterStrategyRepairOutputV1({request:choice.request,output:choice.output});
+  }
   if(request.constructionCommandState?.version===1){
     const compiled=projectRosterConstructionCommandV1({request,output});if(compiled.errors.length)return compiled;
     const mapped=projectRosterStrategyRepairOutputV1({request:compiled.request,output:compiled.output});

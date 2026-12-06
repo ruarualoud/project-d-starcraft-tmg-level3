@@ -25,15 +25,17 @@ export function materializeStrategyFieldPatchV2({ before, proposal, findings, pr
 
 export function createStrategyStructuredWorkflowV2(options) {
   const base = createStrategyStructuredWorkflowV1(options);
-  async function produceAxis(axis) {
+  async function produceAxis(axis, {sourceCorrection=null,historicalReviewRounds=0,amendInterruptedReview=null}={}) {
     const history = []; let policy = null;
     for (const stage of STRATEGY_ROLE_ORDER_V1) {
       const kind = ['proposer', 'generator'].includes(stage) ? 'policy' : 'notes';
       const artifact = await base.role({ axis, stage, kind, history, currentPolicy: policy });
       history.push(artifact); if (kind === 'policy') policy = artifact.value.policy;
     }
+    const amendment=await amendInterruptedReview?.({axis,policy});
+    if(amendment){verifySeal(amendment);policy=amendment.policy;history.push(amendment);}
     const priorHashes = [hash(policy)];
-    for (let round = 0; round <= 2; round++) {
+    for (let round = 0; ; round++) {
       const host = options.sourceReviewFindingsForPolicy?.(policy) || null;
       if (host) {
         verifySeal(host);
@@ -43,7 +45,9 @@ export function createStrategyStructuredWorkflowV2(options) {
           || host.value.findings.some(f => f.ruleRefs.some(ref => !refs.has(ref)))) fail('STRATEGY_HOST_REVIEW_BINDING_DRIFT');
         history.push(host);
       }
-      const modelReview = await base.role({ axis, stage: 'source-review', kind: 'review', round, history, currentPolicy: policy });
+      const currentOnly=typeof sourceCorrection==='function'&&round>=historicalReviewRounds;
+      const modelReview=await base.role({axis,stage:currentOnly?'current-source-audit':'source-review',
+        kind:'review',round:amendment?round+1:round,history:currentOnly?[]:history,currentPolicy:policy});
       const review = host ? seal({ schema: 'strategy_combined_review_v2', modelReview, hostReview: host,
         value: { findings: [...modelReview.value.findings, ...host.value.findings],
           limitations: [...modelReview.value.limitations, ...host.value.limitations] },
@@ -52,7 +56,14 @@ export function createStrategyStructuredWorkflowV2(options) {
       if (!review.value.findings.length) return seal({ schema: 'strategy_axis_candidate_v2', axis, policy,
         roleArtifacts: history, repairRounds: round, modelReviewHasNoOpenFindings: true,
         sourceReviewIndependentlyVerified: false, runtimeAccepted: false, trainingTruth: false });
-      if (round === 2) fail('STRATEGY_REPAIR_BUDGET_EXHAUSTED', { axis, reviewHash: review.hash });
+      if(round>=2){
+        if(!sourceCorrection)fail('STRATEGY_REPAIR_BUDGET_EXHAUSTED',{axis,reviewHash:review.hash});
+        const {record,patch}=await sourceCorrection({axis,policy,review});
+        verifySeal(record);verifySeal(patch);
+        assertStrategyLocalizedRepairV1(policy,patch.policy,review.value.findings,priorHashes);
+        policy=patch.policy;priorHashes.push(hash(policy));history.push(record);
+        continue;
+      }
       const proposal = await base.role({ axis, stage: 'targeted-repair', kind: 'policy', round, history,
         currentPolicy: policy, findings: review.value.findings });
       const patch = materializeStrategyFieldPatchV2({ before: policy, proposal: proposal.value.policy,

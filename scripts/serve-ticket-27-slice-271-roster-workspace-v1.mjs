@@ -198,6 +198,7 @@ export async function createRosterWorkspaceServerV1(input = {}) {
     referenceArmyRecipes: input.referenceArmyRecipes,
     releaseResolver: input.releaseResolver,
     releaseId: input.releaseId,
+    simulation: input.simulation===true,
     deliberationFactory: input.deliberationFactory || null,
     roomLaunchPort: input.roomLaunchPort || null,
     enableIterativeDraft: Boolean(input.deliberationFactory

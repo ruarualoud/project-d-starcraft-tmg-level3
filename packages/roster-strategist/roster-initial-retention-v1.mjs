@@ -1,5 +1,6 @@
 // The initial author may decline an unnecessary experiment. Review that actual
 // choice without inventing a design, a measured result or another author reply.
+import {isDeepStrictEqual} from 'node:util';
 import {rosterWorkflowBindingsMatchV1} from './roster-decision-workflow-v1.mjs';
 import {isRosterWorkflowNonRevisionOutcomeV1} from './roster-workflow-decision-records-v1.mjs';
 import {rosterPendingQuestionWorkV1,rosterReviewCheckPassedV1} from './roster-review-data-questions-v1.mjs';
@@ -105,11 +106,28 @@ export async function assessRosterInitialRetentionV1({state,cycleId,readArtifact
     // confirmations followed by unrelated Plan fact corrections.
     consecutiveFailedReviewCount=passed?0:consecutiveFailedReviewCount+1;
   }
+  // A user-approved continuation belongs to this exact review, current Plan
+  // and feedback owner. Its one review consumes the grant even if it fails.
+  const grant=owner.inputs?.comparisonReviewAuthorization?.value;
+  const prior=grant?.stage==='initial_retention'?state.work.find(w=>w.id===grant.sourceReviewId):null;
+  const grantOwner=state.work.find(w=>w.id===grant?.authorWorkId);
+  const comparison=owner.inputs?.openingComparisonReturn?.value;
+  const sameReviewOwner=owner.id===grantOwner?.id||Boolean(comparison?.version===1&&grantOwner
+    &&owner.reconsidersDecisionOf===grantOwner.id&&comparison.sourceWorkId===grantOwner.id
+    &&comparison.sourceResultRef===grantOwner.resultRef&&comparison.sourceOutcomeRef===grantOwner.draftOutcomeRef
+    &&grantOwner.status==='evidence_ready'&&rosterWorkflowBindingsMatchV1(grantOwner.bindings,state.scope)
+    &&isDeepStrictEqual(grant,grantOwner.inputs?.comparisonReviewAuthorization?.value));
+  const authorizedReview=Boolean(prior?.status==='evidence_ready'&&prior.initialRetentionCycleId===cycleId
+    &&grant.authorizationId&&grant.version===1&&grant.cycleId===cycleId&&grant.additionalReviewLimit===1
+    &&prior.resultRef===grant.sourceReviewResultRef&&grant.authorWorkId===prior.id+':decision'&&sameReviewOwner
+    &&owner.inputs.initialRetentionReview?.id==='role:'+prior.id&&prior.reviewRound===grant.previousReviewCount
+    &&grant.previousReviewCount===completedReviewCount&&grant.expectedDraftRevision===state.draftRevision
+    &&grant.expectedPlanHash===state.scope.plan&&rosterWorkflowBindingsMatchV1(prior.bindings,state.scope));
   return {version:1,cycleId,authorWorkId:owner.id,authorResultRef:owner.resultRef,authorOutcomeRef:owner.draftOutcomeRef,
     heldComparison:rosterHeldInitialRetentionComparisonV1({state,cycleId,authorWorkId:owner.id}),
     initialQuestion:structuredClone(question),teacherWorkId:teacher.id,reviewId:review?.id??owner.id+':retention-review',
     reviewResultRef:review?.resultRef??null,reviewStatus:review?.status??null,checks:structuredClone(checks),
-    completedReviewCount,consecutiveFailedReviewCount,accepted,stopped:!accepted&&consecutiveFailedReviewCount>=3,
+    completedReviewCount,consecutiveFailedReviewCount,accepted,stopped:!accepted&&consecutiveFailedReviewCount>=3&&!authorizedReview,
     status:accepted?'accepted':review?.status==='evidence_ready'?'rejected':review?'reviewing':'required',
     unresolvedHypotheses:structuredClone(decision.optionalData??decision.dataQuestions?.filter(q=>q.classification==='optional_probe')??[]),
     comparisonEvidenceStatus:'not_proven',strategyImprovementProven:false,acceptanceGranted:false};
@@ -119,11 +137,17 @@ export async function createRosterInitialRetentionReviewV1({state,draft,cycleId,
   const source=await assessRosterInitialRetentionV1({state,cycleId,readArtifact});
   if(!source||source.authorWorkId!==authorWorkId||source.stopped)throw Error('ROSTER_EXACT_INITIAL_RETENTION_REQUIRED');
   if(source.reviewStatus)return null;
+  const owner=state.work.find(w=>w.id===authorWorkId);
+  const feedback=owner?.inputs?.initialRetentionReview;
+  const prior=feedback?.source==='evidence'&&state.work.find(w=>w.initialRetentionCycleId===cycleId
+    &&w.draftRevision===draft.revision&&w.status==='evidence_ready'&&w.resultRef
+    &&'role:'+w.id===feedback.id&&rosterWorkflowBindingsMatchV1(w.bindings,state.scope));
   return {id:source.reviewId,role:'roster_workflow_final_review',bindings:state.scope,draftRevision:state.draftRevision,
     initialRetentionCycleId:cycleId,initialRetentionOf:authorWorkId,initialRetentionResultRef:source.authorResultRef,
     initialRetentionOutcomeRef:source.authorOutcomeRef,reviewRound:source.completedReviewCount+1,
     inputs:{review:{source:'literal',value:{domainId:'initial_retention',requirementClassificationVersion:1,
-      obligations:structuredClone(ROSTER_INITIAL_RETENTION_CHECKS_V1),instruction:'只审初始作者有依据地不做新实验这一选择。原Teach、作者理由和当前Plan均是待审核文本，不是事实批准。未测仍未测；必要事实仍须解决。三个check须逐一有来源supported才能关闭本局部调度，不授权对局或整个Plan通过。'}},
+      obligations:structuredClone(ROSTER_INITIAL_RETENTION_CHECKS_V1),instruction:'只审初始作者有依据地不做新实验这一选择。原Teach、作者理由和当前Plan均是待审核文本，不是事实批准。未测仍未测；必要事实仍须解决。三个check分别核对当前取舍、依赖的已有事实、延期比较的理由与重开条件。对“为什么延期以及何时重开”本身有来源时可支持该理由，未来胜负和未测差异仍保持未知。判 initial_retention_scope 时，指出引用的作者理由、替代选择和重开条件。若证据足以支持今天暂缓，supported 可以与描述未来风险的 conditions 并存。若延期理由本身仍有前提未证，写明哪项前提以及它怎样改变今天的决定，按原证据尺度判定。dataQuestions 的标签表示当前处理状态。先用原件回答每个本地问题，再据此分类：原件已答用 answered_fact；作者已经作出的取舍用 authored_choice；只有以后局势变化才触发的判断用 future_condition。necessary_fact 仅列本次保留仍依赖且尚未核实的事实，author_decision 仅列作者现在还须作出的决定。若确有缺口，点明缺哪项、为什么当前选择依赖它，保留缺口和相应判定。若有 previousRetentionFeedback，逐一核对其中待补问题、原理由与这次作者回应。若仍须在开局前解决，指出本版 Plan 的具体主张、缺少的事实和可核查的方法；若问题已有回答或只影响后续选择，写明来源与当前分类。保留前次意见作为历史。三个check须逐一有来源supported才能关闭本局部调度，不授权对局或整个Plan通过。'}},
+      ...(prior?{previousRetentionFeedback:{source:'evidence',id:feedback.id,pointer:'',scopeUsage:'historical_reference'}}:{}),
       authorDecision:{source:'evidence',id:'role:'+authorWorkId,pointer:''},
       originalTeach:{source:'evidence',id:'role:'+source.teacherWorkId,pointer:'',scopeUsage:'historical_reference'},
       wholeDraft:projectRosterWorkflowAuthorDraftInputV1(draft),
@@ -131,13 +155,18 @@ export async function createRosterInitialRetentionReviewV1({state,draft,cycleId,
 }
 
 export function createRosterInitialRetentionFeedbackV1(source){
+  const concerns=[...new Set(source.checks.filter(check=>check.verdict!=='supported')
+    .flatMap(check=>(check.dataQuestions??[]).filter(q=>['necessary_fact','author_decision'].includes(q.classification))
+      .map(q=>q.question)))];
   return {id:source.reviewId+':decision',inputs:{
+    ...(concerns.length?{returnedReviewConcerns:{source:'literal',value:{version:2,sourceResultRef:source.reviewResultRef,concerns,
+      instruction:'逐项处理上一轮独立复核留下的必答问题。对当前依赖而缺少的事实，用具体的 nextInvestigation 委托可执行查询；若已得到实测，读原始回执并说明边界。对策略取舍明确作出选择并写明触发条件。保留旧表不能替代这些答案。'}}}:{}),
     initialComparisonQuestion:{source:'literal',value:structuredClone(source.initialQuestion)},
     strategicHypothesisCycle:{source:'literal',value:{id:source.cycleId,version:4}},
     initialRetentionReview:{source:'evidence',id:'role:'+source.reviewId,pointer:''},
     previousOwnerDecision:{source:'evidence',id:'role:'+source.authorWorkId,pointer:''}},
     question:{goal:'回应独立审核对本次保留选择提出的具体问题，不重启整个Teach。',
-      instruction:'阅读原作者、审核与当前完整军表/Plan。审核也是可反驳意见：按来源纠正错误前提、实际修改Plan/可改军表、针对必要事实授权查询，或有具体收益/代价/风险理由地保留。若新实验确实值得才用comparisonDesignRequest；没有新结果不得宣称已测或更优。保留未测假设与重开条件，不以相同未变理由无限重复。'}};
+      instruction:'阅读原作者、审核与当前完整军表/Plan。审核也是可反驳意见：按来源纠正错误前提、实际修改Plan/可改军表、针对必要事实授权查询，或有具体收益/代价/风险理由地保留。若新实验确实值得才用comparisonDesignRequest；没有新结果不得宣称已测或更优。对于反复出现的地图或规则疑问，指出当前依赖该事实的计划原句并调查，或引用当前计划和原件解释为何只影响将来的选择。给出实际收益、代价和重开时可观察到的条件。'}};
 }
 
 // A later prose revision invalidates approval of that Plan, not the existence

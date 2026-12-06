@@ -18,6 +18,9 @@ const requiredComponents = {
   planning: ['armyBuilder', 'roomFactory', 'rulesRuntime', 'geometry', 'missions', 'abilityIdentities', 'strategySkills'],
   battle: ['rulesRuntime', 'geometry', 'missions', 'abilityIdentities'],
 };
+for (const purpose of ['planning','battle']) {
+  requiredComponents['simulation_'+purpose] = [...new Set([...requiredComponents[purpose], 'simulationAdmission', 'roomFactory', 'armyBuilder'])];
+}
 function freeze(value) {
   if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
   for (const child of Object.values(value)) freeze(child);
@@ -67,6 +70,7 @@ export function verifyOfficialReleaseManifestV2(manifest) {
     }
   }
   if (manifest.status === 'available') {
+    if (manifest.components.simulationAdmission) fail('SIMULATION_RELEASE_USE_REQUIRED');
     const missing = requiredComponents.battle.filter(key => !manifest.components[key]);
     if (missing.length) fail('OFFICIAL_RELEASE_COMPONENTS_MISSING', missing);
   }
@@ -87,6 +91,9 @@ export function createOfficialReleaseResolverV2({ store, loadArtifact }) {
     const manifest = verifyOfficialReleaseManifestV2(store.readRelease(selectedId));
     if (binding && binding.manifestHash !== manifest.manifestHash) fail('OFFICIAL_RELEASE_BINDING_CONFLICT');
     if (!binding && manifest.status === 'retired') fail('OFFICIAL_RELEASE_RETIRED', selectedId);
+    const simulation = purpose.startsWith('simulation_');
+    if (simulation && (manifest.status !== 'candidate' || !manifest.components.simulationAdmission)) fail('SIMULATION_RELEASE_REQUIRED');
+    if (manifest.components.simulationAdmission && !simulation && ['planning','battle'].includes(purpose)) fail('SIMULATION_RELEASE_USE_REQUIRED');
     const missing = requiredComponents[purpose].filter(key => !manifest.components[key]);
     if (missing.length) fail('OFFICIAL_RELEASE_COMPONENTS_MISSING', missing);
     if (purpose === 'battle' && manifest.status !== 'available') fail('OFFICIAL_RELEASE_NOT_AVAILABLE', selectedId);
@@ -144,7 +151,11 @@ export function createOfficialReleaseResolverV2({ store, loadArtifact }) {
         fail('OFFICIAL_RELEASE_COMPONENT_CONTENT_MISMATCH', name);
       }
     }
-    const context = { manifest, ...source, resources };
+    if (simulation && (resources.simulationAdmission?.purpose !== 'dual_authored_simulation'
+      || resources.simulationAdmission.datasetHash !== source.dataset.datasetHash
+      || resources.simulationAdmission.geometryBundleHash !== resources.geometry.bundleHash
+      || resources.simulationAdmission.officialCompetitiveEligible !== false)) fail('SIMULATION_ADMISSION_MISMATCH');
+    const context = { manifest, ...source, resources, ...(simulation ? {allowEngineeringEstimatedGeometry:true} : {}) };
     if (hasRavenGeometry) {
       const { getOfficialReleaseModelBaseGeometryBundleV2 } = await import('./official-model-base-geometry-data-bundle-v1.mjs');
       getOfficialReleaseModelBaseGeometryBundleV2(context);
@@ -160,6 +171,8 @@ export function createOfficialReleaseResolverV2({ store, loadArtifact }) {
     setDefault({ releaseId, purpose = 'catalogue', expectedGeneration }) {
       const manifest = verifyOfficialReleaseManifestV2(store.readRelease(releaseId));
       if (!Object.hasOwn(requiredComponents, purpose)) fail('OFFICIAL_RELEASE_PURPOSE_INVALID', purpose);
+      if (purpose.startsWith('simulation_') && (manifest.status!=='candidate'||!manifest.components.simulationAdmission)) fail('SIMULATION_RELEASE_REQUIRED');
+      if (manifest.components.simulationAdmission && ['planning','battle'].includes(purpose)) fail('SIMULATION_RELEASE_USE_REQUIRED');
       const missing = requiredComponents[purpose].filter(key => !manifest.components[key]);
       if (missing.length) fail('OFFICIAL_RELEASE_COMPONENTS_MISSING', missing);
       if (manifest.status === 'retired' || (purpose === 'battle' && manifest.status !== 'available')) {
@@ -211,6 +224,8 @@ export function bindOfficialReleaseRulesRuntimeV2({ context, runtime }) {
     fail('OFFICIAL_RELEASE_RUNTIME_VERSION_MISMATCH');
   }
   const { runtimeHash, ...runtimeBody } = runtime.descriptor;
+  if (manifest.components.simulationAdmission && (context.resources?.rulesRuntime?.owns?.(runtime) !== true
+    || runtimeHash !== hashStarcraftTmgContract(runtimeBody))) fail('SIMULATION_RELEASE_RUNTIME_MISMATCH');
   if (expectedRuntime.integrity?.field === 'runtimeHash'
     && (runtimeHash !== expectedRuntime.integrity.value
       || runtimeHash !== hashStarcraftTmgContract(runtimeBody))) {

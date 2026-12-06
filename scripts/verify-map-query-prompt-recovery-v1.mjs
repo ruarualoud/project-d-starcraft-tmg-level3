@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {projectMapQueryReceiptForPromptV1 as project,restoreMapQueryReceiptForPromptV1 as restore,planMapQueryPromptRetryV1 as plan} from '../packages/online-agent-session/map-query-prompt-recovery-v1.mjs';
+const choice=JSON.parse(await fs.readFile(process.argv[2],'utf8')),key=choice.attemptKeys.at(-1),raw=choice.queryReceipts[0],before=structuredClone(choice);
+const projected=project(raw);assert.deepEqual(restore(projected),raw);assert.deepEqual(project(projected),projected);assert.deepEqual(choice,before);assert.equal(restore(projected).result.terrain.length,1804);
+const options={retryApproved:true,retryOnlyAttemptKey:key,authority:choice.authority},retry=plan(choice,options);assert.ok(retry);assert.equal(retry.validationCountersPreserved,true);assert.ok(retry.projectedToolBytes<retry.originalToolBytes*0.75);
+assert.equal(plan(choice,{...options,retryApproved:false}),null);assert.equal(plan(choice,{...options,retryOnlyAttemptKey:'other'}),null);assert.equal(plan(choice,{...options,authority:{...choice.authority,stateRevision:14}}),null);
+for(const status of [401,403,429])assert.equal(plan({...choice,attempts:{...choice.attempts,[key]:{...choice.attempts[key],providerHttpStatus:status}}},options),null);
+assert.equal(plan({...choice,mapQueryPromptRetry:retry},options),null);assert.equal(plan({...choice,attempts:{...choice.attempts,[key]:{...choice.attempts[key],promptByteLength:retry.projectedToolBytes}}},options),null);assert.equal(plan({...choice,queryReceipts:[]},options),null);
+console.log(JSON.stringify({test:'lossless map prompt and exact authorized retry',sourceAttemptKey:key,rawToolBytes:retry.originalToolBytes,projectedToolBytes:retry.projectedToolBytes,terrainCount:1804,lossless:true,idempotent:true,unknownUsagePreserved:true,unapprovedStaleAuthQuotaRepeatedCasesRejected:true,providerCalls:0}));

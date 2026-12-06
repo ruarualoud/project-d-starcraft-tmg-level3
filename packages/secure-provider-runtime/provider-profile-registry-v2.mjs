@@ -73,7 +73,7 @@ function compileEntry(value, allowedProviders) {
     maxContextUnits: profile.contextBudget,
     maxOutputUnits: profile.outputBudget,
     timeoutMs: profile.timeoutMs,
-    endpointDialect: "deepseek_responses_v1",
+    endpointDialect: profile.provider === "openai-api-direct" ? "openai_responses_v1" : "deepseek_responses_v1",
     structuredOutputCapabilities: ["responses_json_schema"],
     schemaSubsetVersion: STARCRAFT_TMG_JSON_SCHEMA_SUBSET_VERSION,
   });
@@ -111,7 +111,7 @@ export function createStarcraftTmgProviderProfileRegistryV2(options = {}) {
     return freeze({
       schemaVersion: `${STARCRAFT_TMG_PROVIDER_PROFILE_REGISTRY_V2_VERSION}.metadata`,
       entryCount: records.size,
-      endpointDialects: ["deepseek_responses_v1"],
+      endpointDialects: [...new Set([...records.values()].map(record => record.egressBinding.endpointDialect))],
       structuredOutputCapabilities: ["responses_json_schema"],
       silentFallbackAllowed: false,
       automaticRetryAllowed: false,

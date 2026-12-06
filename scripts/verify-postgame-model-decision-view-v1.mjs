@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {compilePostgameWholeGameEvidenceV1 as compile} from '../packages/strategy-skills/postgame-whole-game-evidence-v1.mjs';
+// A contract fixture, not an executed game or a Native verification receipt.
+const receipt={journalHash:'a'.repeat(64),preStateHash:'b'.repeat(64),postStateHash:'c'.repeat(64),preStateRevision:0,postStateRevision:1,preGameClock:{round:1,phase:'movement'},action:{actionType:'pass',sideKey:'player1',phase:'movement'},events:[{type:'phase_passed',sideKey:'player1'}]};
+const explanation={receiptHash:receipt.journalHash,postStateHash:receipt.postStateHash,postStateRevision:1,modelDecision:true,playerViewRef:'views/pre-action.json',playerViewAuthority:'saved_pre_action_model_request_and_legal_menu',observationHash:'d'.repeat(64),legalSpaceHash:'e'.repeat(64),publicDecisionSummary:{plan:'A model claim, not Native fact.'},rejectedAlternatives:[{candidateId:'alternative',reason:'original public reason'}]};
+const input={id:'contract-fixture',source:{ancestryGroup:'fixture',ref:'fixture'},segments:[{directory:'fixture',receipts:[receipt],actions:[explanation],terminal:{terminal:true,replayMatchesCurrent:true,finalStateHash:receipt.postStateHash,journalTailHash:receipt.journalHash}}],mission:{gameLengthRounds:5},rosters:{},environmentFacts:{modelCalls:1}};
+const game=compile(input),turn=game.timeline[0];
+assert.equal(turn.decisionView?.ref,explanation.playerViewRef);assert.equal(turn.decisionView.authority,explanation.playerViewAuthority);assert.equal(turn.decisionView.selectedActionOutcomeIncluded,false);assert.equal(turn.originalOutcomeWasAvailableAtDecisionTime,false);
+assert.equal(turn.interpretation.authority,'historical_model_explanation_not_native_fact');assert.equal(turn.executedAction.actionType,'pass');assert.deepEqual(turn.publicDecisionTrace.rejectedAlternatives,explanation.rejectedAlternatives);
+const offline=compile({...input,segments:[{...input.segments[0],actions:[{...explanation,modelDecision:false,decisionSource:'offline_deterministic_policy',playerViewAuthority:undefined}]}]});assert.equal(offline.timeline[0].decisionView.authority,'saved_pre_action_seat_projection_and_legal_menu');assert.deepEqual(offline.timeline[0].publicDecisionTrace.rejectedAlternatives,[]);
+assert.throws(()=>compile({...input,segments:[{...input.segments[0],terminal:{terminal:false}}]}),/WHOLE_GAME_TERMINAL_REQUIRED/);
+console.log('F7 model view retained; public explanation separated from Native facts; offline semantics and real-terminal requirement preserved.');

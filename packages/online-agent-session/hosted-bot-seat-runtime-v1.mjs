@@ -1,3 +1,4 @@
+import {runHostedStageWithLifecycleV1} from './hosted-stage-lifecycle-v1.mjs';
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/transition-v1.mjs";
 import { resolveStarcraftTmgEffectiveActingSideV1 } from
@@ -511,27 +512,10 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
   let runtimeClosed = false;
 
   async function observeStage(record, operation, task) {
-    if (!stageObserver) return task();
-    const started = performance.now();
-    try {
-      return await task();
-    } finally {
-      // Diagnostic metadata only: never pass task inputs/results, credentials,
-      // model messages or timing observations into the decision material.
-      try {
-        stageObserver({
-          schemaVersion: "starcraft_tmg_hosted_bot_stage_observation_v1",
-          roomId: record.scope.roomId,
-          seatKey: record.scope.seatKey,
-          lastObservedStateRevision: record.lastObservedStateRevision ?? null,
-          operation,
-          elapsedMs: Math.round(performance.now() - started),
-          recordedAt: new Date().toISOString(),
-        });
-      } catch {
-        // An optional observer cannot alter the action or its failure contract.
-      }
-    }
+    return runHostedStageWithLifecycleV1({record, operation, task,
+      observeStage: stageObserver,
+      observeLifecycle: typeof options.observeStageLifecycle === 'function'
+        ? options.observeStageLifecycle : null});
   }
 
   async function persist(record, update = {}) {
@@ -1173,6 +1157,7 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
         matchMode: record.matchMode || configuredMatchMode,
         promptPack: record.promptPack || configuredPromptPack,
         retryApproved: input.retry === true,
+        ...(input.retryOnlyAttemptKey===undefined?{}:{retryOnlyAttemptKey:input.retryOnlyAttemptKey}),
         rulesAuthority: "external_rules_service",
         credentialMaterialIncluded: false,
         confirmationAuthority: false,

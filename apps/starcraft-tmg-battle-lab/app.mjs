@@ -10,10 +10,11 @@ import {
 } from "../../packages/client-domain/battlefield-media-catalog-v1.mjs";
 
 const NS = "http://www.w3.org/2000/svg";
+const readonlyObserver = new URLSearchParams(location.search).get('observer') === '1';
 const runtime = createStarcraftTmgBattleLabRuntime({
   baseUrl: globalThis.BATTLE_LAB_API_ORIGIN || "",
-  enableRoleAgentSession: true,
-  enableSecureProviderSession: true,
+  enableRoleAgentSession: !readonlyObserver,
+  enableSecureProviderSession: !readonlyObserver,
 });
 const AGENT_MODE_INTENTS = Object.freeze({
   tutor: Object.freeze(["explain", "chat"]),
@@ -301,7 +302,7 @@ function renderBoard(view) {
     fill: "#07121b", stroke: "#47677a", "stroke-width": 120,
   });
   const map = svgElement("image", {
-    href: mapMedia.path,
+    href: scene.board?.mapArtAssetPath || mapMedia.path,
     x: 0,
     y: 0,
     width: scene.widthMilliInches,
@@ -883,14 +884,16 @@ document.addEventListener("click", async (event) => {
       });
       notify(result.ok ? "Authoritative room projection bound" : `Blocked: ${result.rejection?.code || "bind failed"}`);
       if (result.ok) {
-        hostedBotPollingEnabled = true;
+        hostedBotPollingEnabled = !readonlyObserver;
         hostedBotNextPollAt = 0;
-        await invoke({ type: "load_battle_workbench" }, "Battle workbench loaded");
-        await refreshHostedBotSeat();
+        if (!readonlyObserver) {
+          await invoke({ type: "load_battle_workbench" }, "Battle workbench loaded");
+          await refreshHostedBotSeat();
+        }
       }
     } else if (command === "refresh") {
       const result = await invoke({ type: "refresh" }, "Projection refreshed");
-      if (result.ok) await invoke({ type: "load_battle_workbench" }, "Battle workbench refreshed");
+      if (result.ok && !readonlyObserver) await invoke({ type: "load_battle_workbench" }, "Battle workbench refreshed");
     }
     else if (command === "legal") {
       const result = await invoke({ type: "load_legal_space" }, "LegalSpace loaded");

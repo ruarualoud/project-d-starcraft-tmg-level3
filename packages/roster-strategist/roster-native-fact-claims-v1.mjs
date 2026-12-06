@@ -6,7 +6,7 @@ import {projectRosterEvidencePathNavigationV1} from './roster-evidence-path-navi
 import {resolveRosterReceiptViewPointerV1,projectRosterReceiptViewFactHandlesV1,projectRosterReceiptLeafReadHandlesV1,projectRosterReceiptViewCitationContractV1} from './roster-workflow-receipt-view-v1.mjs';
 import {verifyArmyBuilderRejectionReceiptV1} from './army-builder-query-port-v1.mjs';
 import {hashStarcraftTmgContract as hash} from '../authoritative-engine/referee-crypto-v1.mjs';
-import {projectRosterExperimentOperationCommandV1} from './roster-experiment-operation-command-v1.mjs';
+import {projectRosterExperimentOperationCommandV1,boundRosterSourceRuleInquiryV1} from './roster-experiment-operation-command-v1.mjs';
 import {projectRosterActionEligibilityV1,projectRosterActionUnavailableDirectoryV1} from './roster-action-eligibility-view-v1.mjs';
 import {projectRosterWorkflowStateReferenceV1,projectRosterParticipantCheckStateScopeV1} from './roster-workflow-state-reference-v1.mjs';
 import {classifyPregameBoundedArrivalObservationV1} from './pregame-bounded-arrival-control-v1.mjs';
@@ -216,6 +216,37 @@ async function nativeMissingPathNavigation({entry,pointer,lookupById,readArtifac
     instruction:'This exact Native address does not exist; it is NOT an unread existing value. Do not request the same missing path again. Read the listed existing parent/keys or choose an actual source field using the published source handles; Host does not choose a replacement. Navigation is not proof of a value, capability absence or question coverage. Keep original unknowns, source identity and independent review.'};
 }
 
+// A generated fact summary may be wrong. Navigate through its explicit
+// citations to the original Builder page; never certify the summary itself.
+async function builderSummarySources({entry,pointer,summary,lookupById,readArtifact}){
+  if(entry.kind!=='interpretation'||pointer!=='/findings'||!Array.isArray(summary?.findings)
+    ||!summary.modelInterpretationNotRulesTruth)return null;
+  const pages=new Map();
+  for(const ref of summary.findings.flatMap(f=>f.evidenceRefs??[])){
+    const visible=lookupById?.(ref.id);
+    if(visible?.kind!=='tool_receipt'||visible.validity!=='current'||visible.artifactRef!==ref.artifactRef)continue;
+    let source=visible,body=await readArtifact(visible.artifactRef);
+    if(body?.schema==='roster_workflow_receipt_view_v1'){
+      source=lookupById?.(body.evidenceId);
+      if(source?.validity!=='current'||source.kind!=='tool_receipt')continue;
+      body=await readArtifact(source.artifactRef);
+    }
+    if(pages.has(source.id)||body?.operation!=='builder_branches'||body.status!=='completed'
+      ||body.receipt?.schema!=='starcraft_tmg_roster_budget_branch_query_v1')continue;
+    const {receiptHash,...receipt}=body.receipt;
+    if(hash(receipt)!==receiptHash||!Array.isArray(receipt.branches))continue;
+    const spendValues=new Map();
+    for(const [i,branch] of receipt.branches.entries())if(!spendValues.has(branch.mineralSpent))
+      spendValues.set(branch.mineralSpent,{value:branch.mineralSpent,pointer:'/receipt/branches/'+i+'/mineralSpent'});
+    pages.set(source.id,{evidenceNumber:source.number,evidenceId:source.id,artifactRef:source.artifactRef,
+      baseline:{value:receipt.sourceMineralSpent,pointer:'/receipt/sourceMineralSpent'},
+      spent:[...spendValues.values()],branches:receipt.branches.length,bodyRead:false});
+  }
+  if(!pages.size)return null;
+  return {version:1,kind:'builder_page_summary_sources',requestedPointer:pointer,pages:[...pages.values()],
+    claimApproved:false,nativeFactEligible:false,instruction:'The findings are a model interpretation. Read and cite the original Builder receipt at the listed evidenceNumber and exact field pointers. Compare each page result with its sourceMineralSpent to answer whether legal higher-spend armies exist. A comparison with the previous page answers a different question. The fact role reports measured values; suitability and adoption belong to the strategic author. A navigation entry is not a completed read.'};
+}
+
 export async function projectRosterNativeFactSourceNavigationV1({entry,pointer,lookupById,readArtifact,currentScope}){
   if(!entry)return null;
   // Addressability and currency are different failures. Reading the same
@@ -234,6 +265,8 @@ export async function projectRosterNativeFactSourceNavigationV1({entry,pointer,l
     observationKind:'rules_rejection',combatResultProduced:false,
     instruction:'This verified original Rules receipt proves only that its exact candidate was rejected for the recorded reason. Cite an actual /queryRepair/nativeRejection or /detail/nativeAudit status/rejectionKind/rulesErrorCode/rulesErrorDetail/rulesAuthority/candidateHash field with its exact value. It proves no combat output, no global impossibility of substitutions and no strategic inferiority. Unknown/transport/addressing failures do not prove illegality. Do not rerun the same rejected candidate merely to cite its rejection; keep the original scope and independent coverage review.'};
   const raw=await readArtifact(entry.artifactRef),view=raw.kind==='tool_receipt'?raw.value:raw;
+  const summaryNavigation=await builderSummarySources({entry,pointer,summary:view,lookupById,readArtifact});
+  if(summaryNavigation)return summaryNavigation;
   if(pointer==='/stateRef'||pointer?.startsWith('/stateRef/')){
     const source=view?.schema==='roster_workflow_receipt_view_v1'?lookupById?.(view.evidenceId):entry;
     const sourceRaw=source?.validity==='current'?await readArtifact(source.artifactRef):null;
@@ -331,6 +364,20 @@ export async function projectRosterDiagnosticFeedbackRecoveryV1({state,work,repl
   const errors=work?.operationState?.correction?.errors??[];
   const output=reply?.output,conclusion=output?.conclusion??output?.command?.conclusion;
   if(work?.role==='roster_workflow_experiment_planner'&&work.status==='needs_repair'
+    &&work.failure?.dispatchOutcome==='completed_invalid'&&!work.operationState?.pending
+    &&work.operationState?.correction?.originalReplyRef&&conclusion&&errors.length
+    &&errors.every(e=>e.code==='native_fact_requires_current_executed_receipt'&&e.pointer==='/findings')
+    &&!request?.promptNodes?.some(n=>n.kind==='experiment_operation_command'&&n.builderPageEvidence?.length)){
+    const directory=state.evidence.map((e,i)=>({...e,number:i+1,
+      validity:Object.entries(e.bindings??{}).every(([k,v])=>state.scope[k]===v)?'current':'stale'}));
+    const nav=await Promise.all(errors.map(error=>refreshRosterNativeFactNavigationV1({error,directory,readArtifact,currentScope:state.scope})));
+    if(nav.every(e=>e.sourceNavigation?.kind==='builder_page_summary_sources'))return {
+      workId:work.id,originalReplyRef:work.operationState.correction.originalReplyRef,repairKind:'builder_page_summary_sources',
+      recoveryKey:hash({workId:work.id,kind:'builder_page_summary_sources',version:2}),
+      instruction:nav[0].instruction,additionalInvalidResultLimit:1,historyReset:false,originalPaidReplyPreserved:true,
+      newCorrectiveProviderRequest:true,nativeReplayed:false,finalApprovalGranted:false};
+  }
+  if(work?.role==='roster_workflow_experiment_planner'&&work.status==='needs_repair'
     &&!work.operationState?.pending&&work.operationState?.correction?.originalReplyRef
     &&(output?.action==='conclude'||output?.command?.kind==='conclude')
     &&errors.length&&errors.every(e=>e.code==='evidence_not_read'
@@ -382,8 +429,43 @@ export async function projectRosterDiagnosticFeedbackRecoveryV1({state,work,repl
     additionalInvalidResultLimit:1,historyReset:false,originalPaidReplyPreserved:true,
     newCorrectiveProviderRequest:true,nativeReplayed:false,finalApprovalGranted:false};
 }
-export async function verifyRosterNativeFactsV1({conclusion,required=false,lookup,lookupById,readArtifact,isRead,currentScope,deliveredReads=[]}){
-  const errors=[],facts=[],diagnostics=[];
+// A frozen rule read can answer a printed-rule question without inventing an
+// executed effect. It remains a source citation even when transported in the
+// legacy source_value field shared with computed observations.
+export async function projectFrozenRosterRuleCitationV1({claim,entry,conclusion,readArtifact}){
+  if(claim.kind!=='source_value'||Object.hasOwn(claim,'expectedValueJson')||claim.pointer!=='/rule'
+    ||entry?.kind!=='official_source'||entry.validity!=='current'||entry.availability!=='available'
+    ||!entry.id.startsWith('support-source:')||!conclusion.evidenceNumbers.includes(entry.number))return null;
+  const raw=await readArtifact(entry.artifactRef);
+  if(!raw?.rule||!raw.recordKey||!raw.sourceRecordHash
+    ||entry.id!=='support-source:'+raw.recordKey+':'+raw.sourceRecordHash
+    ||raw.referenceId!=='support-rule:'+raw.recordKey)return null;
+  return {evidenceNumber:entry.number,evidenceId:entry.id,artifactRef:entry.artifactRef,pointer:claim.pointer,
+    recordKey:raw.recordKey,sourceRecordHash:raw.sourceRecordHash,purpose:claim.purpose,
+    classification:'printed_rule_text',observedValue:raw.rule,nativeExecution:false};
+}
+export async function projectRosterPrintedRuleRevalidationV1({state,work,request,reply,readArtifact}){
+  const correction=work?.operationState?.correction,errors=correction?.errors;
+  if(work?.role!=='roster_workflow_experiment_planner'||work.status!=='needs_repair'
+    ||work.operationState.pending||work.failure?.dispatchOutcome!=='completed_invalid'
+    ||!errors?.length||!errors.every(e=>e.code==='native_fact_requires_current_executed_receipt')
+    ||!boundRosterSourceRuleInquiryV1(request))return null;
+  const result=reply.output?.command?projectRosterExperimentOperationCommandV1({request,output:reply.output}):{output:reply.output};
+  const conclusion=result.output?.conclusion;
+  if(result.errors?.length||!conclusion||result.output.action!=='conclude')return null;
+  for(const error of errors){
+    const claim=conclusion.nativeFacts?.find(f=>f.evidenceNumber===error.number&&f.pointer===error.pointer);
+    const entry=state.evidence[error.number-1];
+    if(!claim||!entry||!Object.entries(entry.bindings??{}).every(([k,v])=>state.scope[k]===v)
+      ||!work.operationState.deliveredReads?.some(r=>r.evidenceId===entry.id&&r.pointer===claim.pointer)
+      ||!await projectFrozenRosterRuleCitationV1({claim,entry:{...entry,number:error.number,validity:'current'},conclusion,readArtifact}))return null;
+  }
+  return {workId:work.id,originalReplyRef:correction.originalReplyRef,repairKind:'printed_rule_citation',
+    revalidationKey:hash({replyRef:correction.originalReplyRef,kind:'printed_rule_citation',version:1}),
+    instruction:'Recheck the original delivered frozen source citation as printed text for the authorized printed-rule question. Preserve model output, fees and evidence. No game effect, army or Plan is approved here.'};
+}
+export async function verifyRosterNativeFactsV1({conclusion,required=false,lookup,lookupById,readArtifact,isRead,currentScope,deliveredReads=[],printedRuleInquiry=false}){
+  const errors=[],facts=[],diagnostics=[],printedRules=[];
   const wasDelivered=(entry,pointer,value)=>isRead(entry.number,pointer)
     ||rosterDeliveredValueCoverageV1({rows:deliveredReads,evidenceId:entry.id,pointer,value});
   if(!conclusion)return {errors,facts,diagnostics};
@@ -412,6 +494,11 @@ export async function verifyRosterNativeFactsV1({conclusion,required=false,looku
         classification:'control_diagnostic',nativeFactEligible:false,questionAnswered:false,
         independentlyVerifiedValue:true,causalInterpretationApproved:false});
       continue;
+    }
+    const printed=printedRuleInquiry&&!required&&await projectFrozenRosterRuleCitationV1({claim:observation,entry,conclusion,readArtifact});
+    if(printed){
+      if(!wasDelivered(entry,pointer,printed.observedValue)){bad('evidence_not_read',{requiredPointer:pointer});continue;}
+      printedRules.push(printed);continue;
     }
     const negative=await nativeRejectionSource({entry,pointer,readArtifact});
     if(negative){
@@ -503,5 +590,5 @@ export async function verifyRosterNativeFactsV1({conclusion,required=false,looku
       sourceSchema:body.schema??body.receipt?.schema??null,
       independentlyVerifiedValue:true,questionCoverageApproved:false});
   }
-  return {errors,facts,diagnostics};
+  return {errors,facts,diagnostics,...(printedRules.length?{printedRules}:{})};
 }

@@ -18,6 +18,7 @@ export function compilePostgameWholeGameEvidenceV1({id,source,segments,mission,r
    need(r.journalHash&&r.preStateHash&&r.postStateHash&&r.action&&Array.isArray(r.events),'WHOLE_GAME_NATIVE_RECEIPT_REQUIRED');
    need(!prior||(prior.postStateHash===r.preStateHash&&prior.postStateRevision===r.preStateRevision),'WHOLE_GAME_NATIVE_GAP');
    const a=explanations.get(r.journalHash);
+   const offline=a?.modelDecision===false&&a?.decisionSource==='offline_deterministic_policy';
    need(!a||(a.postStateHash===r.postStateHash&&a.postStateRevision===r.postStateRevision),'WHOLE_GAME_EXPLANATION_BINDING');
    const handle=id+'/action-'+(timeline.length+1);let semantic=r.action;
    while(semantic.sourceAction&&typeof semantic.sourceAction==='object')semantic=semantic.sourceAction;
@@ -26,22 +27,26 @@ export function compilePostgameWholeGameEvidenceV1({id,source,segments,mission,r
     actualAction:{appliedAction:r.action},actualOutcome:{events:r.events,postStateHash:r.postStateHash}});
    let planRef=null;
    if(a?.plan){planRef=hash(a.plan);planVersions[planRef]=clone(a.plan);}
-   const interpretation=a?{authority:'historical_model_explanation_not_native_fact',planRef,
+   const interpretation=a?{authority:offline?'historical_offline_policy_explanation_not_native_fact':a.modelDecision===false?'historical_host_explanation_not_native_fact':'historical_model_explanation_not_native_fact',planRef,
     publicDecisionSummary:clone(a.publicDecisionSummary||null),
     intent:pick(a.intent,['currentGoal','purpose','decisionSummary','planContinuity','expectedOwnOutcome','expectedEffects','predictedOpponentResponses','tradeoffs','nextDecisionFocus','unitIds','skillsUsed']),
     assessment:pick(a.assessment,['verdict','health','continuitySummary','currentGoal']),planRevision:clone(a.planRevision||null)}:null;
    const spatial=semantic.spatialPlan||{};
    const entry={handle,source:{decisionId:handle,ref:source.ref,ancestryGroup:source.ancestryGroup,segment:si,
     journalHash:r.journalHash,preStateRevision:r.preStateRevision,postStateRevision:r.postStateRevision,preStateHash:r.preStateHash,postStateHash:r.postStateHash},
+    ...(a?.playerViewRef?{decisionView:{ref:a.playerViewRef,observationHash:a.observationHash,legalSpaceHash:a.legalSpaceHash,
+     authority:a.playerViewAuthority||'saved_pre_action_seat_projection_and_legal_menu',selectedActionOutcomeIncluded:false}}:{}),
     observedFacts:facts,geometry:pick(spatial,['canonicalPath','finalModelPositions','entrySegmentId']),interpretation,
     ...(environmentFacts?{executedAction:clone(semantic),publicDecisionTrace:a?{
      queryReceipts:clone(a.decisionMaterialEvidence?.queryReceipts||a.intent?.queryReceipts||[]),
      candidateComparisons:clone(a.plannerResult?.candidateComparisons||[]),
      informationNeeds:clone(a.plannerResult?.informationNeeds||[]),
      selectedReason:clone(a.selectedReason||null),risk:clone(a.risk||null),
-     rejectedAlternatives:clone(a.intent?.rejectedAlternatives||[]),
-     queryResultAvailability:toolEvidence.length?'selected_recorded_queries_available_as_separate_research_pages':'receipt_references_only_not_full_query_outputs',
-     authority:'saved_public_model_decision_not_native_fact',hiddenChainOfThoughtIncluded:false,
+     rejectedAlternatives:offline?[]:clone(a.rejectedAlternatives||a.intent?.rejectedAlternatives||[]),
+     ...(offline?{alternativeEvidence:{kind:'unranked_legal_menu_inventory',
+      offeredActionTypes:clone(a.offeredActionTypes||a.rejectedAlternatives||[]),valueRankingAvailable:false}}:{}),
+     queryResultAvailability:a?.playerViewRef?'saved_decision_view_with_any_recorded_query_evidence':toolEvidence.length?'selected_recorded_queries_available_as_separate_research_pages':'receipt_references_only_not_full_query_outputs',
+     authority:offline?'saved_public_offline_policy_decision_not_native_fact':a.modelDecision===false?'saved_public_host_decision_not_native_fact':'saved_public_model_decision_not_native_fact',hiddenChainOfThoughtIncluded:false,
     }:null}:{}),originalOutcomeWasAvailableAtDecisionTime:false};
    timeline.push(entry);const round=clock.round;
    if(!rounds.has(round))rounds.set(round,{round,actionHandles:[],bySeat:{player1:[],player2:[]}});
@@ -86,7 +91,7 @@ export function projectWholeGameLearningOverviewV1(g){assertPostgameWholeGameEvi
  factionBySeat:g.factionBySeat,armyConfigurationsBySeat:g.armyConfigurationsBySeat,terminal:g.terminal,knownEngineeringIssues:g.knownEngineeringIssues,planVersions:g.planVersions,
  ...(g.environmentFacts?{environmentFacts:g.environmentFacts}:{}),
  rounds:g.rounds,actionCount:g.timeline.length,
- timeline:g.timeline.map(t=>({handle:t.handle,round:t.observedFacts.context.round,phase:t.observedFacts.context.phase,
+ timeline:g.timeline.map(t=>({handle:t.handle,...(t.decisionView?{decisionView:clone(t.decisionView)}:{}),round:t.observedFacts.context.round,phase:t.observedFacts.context.phase,
   decision:t.observedFacts.decision,events:t.observedFacts.events.map(e=>e.type==='mission_victory_points_scored'?clone(e):Object.fromEntries(Object.entries(e).filter(([k,v])=>!/(?:Hash|trainingTruth|rulesTruth)$/.test(k)&&(v===null||['string','number','boolean'].includes(typeof v))))),
   interpretation:t.interpretation?{authority:t.interpretation.authority,planRef:t.interpretation.planRef,
    intent:pick(t.interpretation.intent,['currentGoal','expectedOwnOutcome']),

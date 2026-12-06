@@ -58,6 +58,38 @@ import {prepareRosterToolParameterCommandV1} from './roster-tool-parameter-comma
 import {PREGAME_MAP_WORKFLOW_CONTRACTS_V1} from './pregame-map-evidence-port-v1.mjs';
 import {SINGLE_UNIT_TEMPORAL_INPUT,SINGLE_UNIT_TEMPORAL_BINDING_CONTRACT,
   inspectSingleUnitTemporalBindingsV1} from './pregame-single-unit-temporal-v1.mjs';
+function singleDeploymentGuard(order,error){
+  const step=order?.steps?.[0];
+  if(error?.dispatchOutcome!=='not_dispatched'||order?.steps?.length!==1
+    ||order.completionStepId!==step.stepId||step.operation!=='map_deployment')return false;
+  return error.code==='ROSTER_WORKFLOW_TOOL_BINDING_SOURCE_AMBIGUOUS'
+    &&step.guards?.some(g=>typeof g.fromStepId==='string'&&Number.isSafeInteger(g.fromEvidenceNumber))
+    ||error.code==='ROSTER_WORKFLOW_TOOL_BINDING_NOT_PRIOR_STEP'
+      &&step.bindings?.some(b=>b.argumentPointer==='/contextRef'&&b.fromStepId===step.stepId);
+}
+
+export function boundRosterDeploymentGuardEditV1(request){
+  const form=request?.promptNodes?.find(n=>n.kind==='work_order_edit_command');
+  return Boolean(form&&singleDeploymentGuard(form.retainedOrder,form.currentRejection));
+}
+
+function limitDeploymentGuardSchema(schema,order){
+  const command=schema.properties.command.anyOf.find(b=>b.properties.kind.enum.includes('patch'));
+  const edits=command.properties.stepEdits.anyOf.find(b=>b.type==='object');
+  const upsert=edits.properties.upsert.items.properties;
+  const map=upsert.step.anyOf.find(b=>b.properties.operation.enum.length===1&&b.properties.operation.enum[0]==='map_deployment');
+  if(!map)throw Error('ROSTER_DEPLOYMENT_EDIT_SCHEMA_MISSING');
+  map.properties.stepId.enum=[order.steps[0].stepId];
+  // This single retained step has no earlier candidate-construction step.
+  map.properties.contextSource=map.properties.contextSource.anyOf.find(b=>b.properties.kind.enum.includes('formal_draft'));
+  const guards=map.properties.guards;
+  const evidence=clone(guards.items),priorStep=clone(guards.items);
+  evidence.properties.fromStepId.enum=[''];evidence.properties.fromEvidenceNumber.minimum=1;
+  priorStep.properties.fromStepId.enum=[order.steps[0].stepId];priorStep.properties.fromEvidenceNumber.enum=[0];
+  guards.items={anyOf:[evidence,priorStep]};
+  upsert.step=map;
+}
+
 export function prepareRosterWorkOrderEditCommandV1(request,{sourceStateIdentities=[]}={}){
   const parameters=prepareRosterToolParameterCommandV1(request);if(parameters)return parameters;
   if(request.roundKind!=='roster_workflow_experiment_planner')return null;
@@ -106,11 +138,13 @@ export function prepareRosterWorkOrderEditCommandV1(request,{sourceStateIdentiti
   const hostStepKindSchema=operationCommandSchema(editSchema);
   const schema=rosterHostStepKindWireSchemaV1(hostStepKindSchema);
   const hasHypothesis=candidateChoices.some(choice=>choice.opponentHypothesis);
-  const version=hasHypothesis?'3.14.0':'3.13.0';
+  const deploymentGuard=singleDeploymentGuard(order,task?.error);
+  if(deploymentGuard)limitDeploymentGuardSchema(schema,order);
+  const version=deploymentGuard?'3.15.0':hasHypothesis?'3.14.0':'3.13.0';
   const contract=createStarcraftTmgOutputContractV1({id:'roster.work_order_edit_command',version,
     schemaName:'roster_work_order_edit_command_v1',providerSchema:schema,modelOwnedFields:Object.keys(schema.properties),
     hostOwnedFields:['step.kind','orderId','experimentScope','retainedSteps','executionReceipts'],
-    mapperRef:{id:'roster.work_order_edit_command',version,hash:hash(hasHypothesis?'roster.work_order_edit_command.v3.14.hypothetical_opponent':'roster.work_order_edit_command.v3.13.single_temporal_parameters')},
+    mapperRef:{id:'roster.work_order_edit_command',version,hash:hash(deploymentGuard?'roster.work_order_edit_command.v3.15.deployment_guard':hasHypothesis?'roster.work_order_edit_command.v3.14.hypothetical_opponent':'roster.work_order_edit_command.v3.13.single_temporal_parameters')},
     semanticValidatorRef:{id:'roster.workflow_read_role_semantics',version:'1.0.0',hash:hash('roster.workflow_read_role_semantics.v1')},
     description:'Explicit incremental edit of one unexecuted compile-failed method; original compiler and Native gates unchanged.'});
   const node={kind:'work_order_edit_command',version:2,commandFormVersion:1,positionContractVersion:3,mapArgumentContractVersion:2,repairOrigin,orderId:order.orderId,
@@ -163,6 +197,7 @@ export function prepareRosterWorkOrderEditCommandV1(request,{sourceStateIdentiti
   const nodes=request.promptNodes.map(n=>repairOrigin==='local_selection_validation'&&n.kind==='local_contract_feedback'
     ?Object.fromEntries([...Object.entries(n).filter(([key])=>key!=='originalOutput'),['originalOutputRetainedByHost',true]]) :n);
   node.instruction=rosterHostStepKindInstructionV1(node.instruction);
+  if(deploymentGuard)node.instruction+=' Compare the delivered currentMapGeometry and currentMapBinding to the original question first. Use read/conclude if the saved geometry already covers it. To repair the single retained map_deployment step, select the formal draft; the step cannot supply its own input. An evidence guard selects fromEvidenceNumber OR fromStepId. For an existing receipt use its positive evidence number and an empty fromStepId string. For a step use its actual ID and fromEvidenceNumber zero. The string "none" denotes a step name. Choose the intended guard and real source/pointer/value, read the sources, or conclude with a concrete limitation. No execution or guard removal is inferred.';
   const next={...request,strategyRepairState:{hostStepKindSchema,originalResponseFormat:clone(request.responseFormat),editSchema,failedOrder:clone(order),
       repairOrigin,...(inline?{originalOutput:clone(inline.originalOutput)}:{}),
       ...(preparation?{preparation:clone(preparation)}:{})},
@@ -229,6 +264,10 @@ export function projectRosterWorkOrderEditCommandV1({request,output,preparationO
   }
   const internal=request.strategyRepairState?.hostStepKindSchema;
   if(internal){
+    if(request.responseFormat.outputContractRef?.version==='3.15.0'){
+      const checked=validate(request.responseFormat.schema,output);
+      if(!checked.ok)return {output:null,projection:[],errors:[{code:'work_order_edit_schema',issues:checked.issues}]};
+    }
     const kinds=projectRosterHostStepKindsV1(internal,output);
     if(kinds.errors.length)return {output:null,projection:kinds.projection,errors:kinds.errors};
     const mapped=projectRosterWorkOrderEditCommandV1({request:{...request,responseFormat:{...request.responseFormat,schema:internal},

@@ -7,7 +7,7 @@ const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 async function publishTemporaryFile(temp,destination,bytes) {
   let writeCompleted=false;
   try{
-    await fs.writeFile(temp,bytes,{flag:'wx',mode:0o600});
+    await fs.writeFile(temp,bytes,{flag:'wx',mode:0o600,flush:true});
     writeCompleted=true;
     await fs.rename(temp,destination);
   }catch(error){
@@ -46,10 +46,11 @@ export function createRosterDecisionWorkflowStoreV1({directory}) {
       if(bytes===undefined)throw Error('ROSTER_WORKFLOW_UNSERIALIZABLE_ARTIFACT');
       const ref=digest(bytes);
       await fs.mkdir(payloads,{recursive:true});
-      // Link a complete payload into its stable name; no reader sees a partial
-      // file. Same content is reused; refs are storage addresses, not approval.
+      // Reuse only bytes that still match this content address after a remount.
       const destination=path.join(payloads,`${ref}.json`);
-      try{await fs.access(destination);return ref;}catch(error){if(error.code!=='ENOENT')throw error;}
+      try{
+        if(digest(await fs.readFile(destination))===ref)return ref;
+      }catch(error){if(error.code!=='ENOENT')throw error;}
       const temp=path.join(payloads,`payload-${randomUUID()}.tmp`);
       await publishTemporaryFile(temp,destination,bytes);
       return ref;

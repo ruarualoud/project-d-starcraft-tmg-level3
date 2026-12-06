@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {ROSTER_INITIAL_RETENTION_CHECKS_V1 as items} from '../packages/roster-strategist/roster-initial-retention-v1.mjs';
+import {rosterInitialRetentionSubmissionErrorsV1 as check} from '../packages/roster-strategist/roster-review-data-questions-v1.mjs';
+const original=JSON.parse(await readFile(process.argv[2],'utf8')).value.checks;
+const rubric={version:2,items};
+assert.ok(original.every(c=>c.verdict==='supported'));
+assert.ok(check({rubric,checks:original}).some(e=>e.code==='retention_rubric_used_as_cross_check_prerequisite'));
+const fact={question:'Does the replacement keep this roster within its gas cap?',classification:'necessary_fact'};
+const row={checkId:items[0].checkId,verdict:'needs_evidence',dataQuestions:[fact]};
+assert.deepEqual(check({rubric,checks:[row]}),[]);
+assert.ok(check({rubric,checks:[{...row,verdict:'supported'}]}).some(e=>e.code==='retention_support_with_unresolved_prerequisite'));
+assert.deepEqual(check({rubric,checks:[{...row,verdict:'supported',dataQuestions:[{...fact,classification:'future_condition'}]}]}),[]);
+assert.deepEqual(check({rubric:{version:1,items},checks:[{...row,verdict:'supported'}]}),[]);
+console.log('Original contradictory retention review rejected. Supported future conditions, concrete missing evidence and historical contract behaviour passed.');

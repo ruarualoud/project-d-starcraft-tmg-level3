@@ -2,6 +2,7 @@ import {projectRosterStrategyRepairOutputV1,rosterStrategyRepairNodeV1,rosterStr
 import {validateStarcraftTmgProviderJsonSchemaValueV1 as validate} from '../structured-generation/output-contract-registry-v1.mjs';
 import {rosterInvestigationCapabilityErrorV1} from './roster-tool-proof-scope-v1.mjs';
 import {isDeepStrictEqual} from 'node:util';
+import {projectRosterInactiveSpatialScopeV1} from './roster-workflow-fact-inquiry-v1.mjs';
 import {rosterInvestigationScopeContinuityErrorV1} from './roster-investigation-scope-continuity-v1.mjs';
 
 // One owner transition, shared by live execution and cold product resume. It is
@@ -18,10 +19,12 @@ export async function projectRosterAuthorDecisionHandoffV1({role,operation,store
   const [request,reply]=await Promise.all([store.get(call.requestRef),store.get(call.replyRef)]);
   if(request.roundKind!==role||reply.providerFailure)return null;
   const repair=rosterStrategyRepairNodeV1(request);
-  const projected=repair?projectRosterStrategyRepairOutputV1({request,output:reply.output}):{output:reply.output,errors:[]};
+  const wrapped=repair||request.constructionCommandState||request.authorQuestionState||request.comparisonOwnerCriterionState;
+  const projected=wrapped?projectRosterStrategyRepairOutputV1({request,output:reply.output}):{output:reply.output,errors:[]};
   const schema=rosterStrategyOriginalResponseFormatV1(request).schema;
   if(projected.errors?.length||!validate(schema,projected.output).ok)return null;
-  const output=projected.output;
+  // Compare with the same evidence scope the live validator received.
+  const output=projectRosterInactiveSpatialScopeV1(projected.output,request).output;
   if(output.action!=='finish'||output.decisions?.length!==1)return null;
   const decision=output.decisions[0],questions=decision.dataQuestions;
   let capabilityDiagnostic=null,deliveredCapabilityContract=null,scopeDiagnostic=null;

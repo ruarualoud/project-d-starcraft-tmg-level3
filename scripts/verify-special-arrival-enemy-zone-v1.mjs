@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import fs from 'node:fs/promises';import path from 'node:path';import {gunzipSync} from 'node:zlib';
+import {planOfficialNonEntryEdgeDeployV1 as nonEntry} from '../packages/product-composition/official-relocation-family-adapter-v1.mjs';
+import {prepareOfficialReserveBeaconPlacementV1 as beacon} from '../packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs';
+import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
+const folder=path.resolve(import.meta.dirname,'../build/wave4-hosted-agent/stukov-taldarim-dual-authored/watch/official-deployment-audit');const {state}=JSON.parse(gunzipSync(await fs.readFile(path.join(folder,'r4-native-state.json.gz'))));const before=hash(state),piece=state.pieces.find(p=>p.id==='infested_marine');
+const plan=coordinates=>({leadingModelId:piece.models[0].id,placements:coordinates.map(([x,y],i)=>({modelId:piece.models[i].id,xMilliInches:x,yMilliInches:y,rotationDegrees:0}))});
+const bad=plan([[3000,2000],[1400,2000],[4600,2000],[3000,3600],[1400,3600],[4600,3600]]),good=plan([[12000,2000],[10400,2000],[13600,2000],[12000,3600],[10400,3600],[13600,3600]]);
+assert.throws(()=>nonEntry({state,pieceId:piece.id,sourceDefinitionId:'regression-existing-native-domain',parameters:{...bad,edgeSide:'bottom'}}),/RELOCATION_ENEMY_ZONE_OF_INFLUENCE_PROHIBITED/);
+const legal=nonEntry({state,pieceId:piece.id,sourceDefinitionId:'regression-existing-native-domain',parameters:{...good,edgeSide:'bottom'}});assert.equal(legal.geometryPlan.enemyZoneOfInfluenceChecked,true);
+const marker=point=>({physicalPresence:false,sideKey:piece.sideKey,coordinate:point});assert.throws(()=>beacon(state,piece,marker({x:3.63,y:2}),bad),/SUMMON_OPPONENT_ZONE_OF_INFLUENCE/);const b=beacon(state,piece,marker({x:12.63,y:2}),good);assert.equal(b.zone.opponentZoneOfInfluenceExcluded,true);assert.equal(hash(state),before);
+const output={passed:true,actualR4ReserveUnit:true,fullSixModelNonEntryConsumer:true,sharedLifecycleReservePlacementConsumer:true,illegalZoneRejected:true,legalBottomEntryPreserved:true,sourceStateUnchanged:true,providerCalls:0,roomMutationCalls:0,trainingTruth:false};await fs.writeFile(path.join(folder,'special-arrival-zone-regression.public.json'),JSON.stringify(output,null,2)+'\n');console.log(JSON.stringify(output));

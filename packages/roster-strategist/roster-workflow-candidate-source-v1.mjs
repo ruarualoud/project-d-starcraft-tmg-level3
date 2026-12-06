@@ -3,7 +3,13 @@ import {compareRosterBuilderAuditNumericFactsV1,projectRosterBuilderAuditNumeric
 
 // Exact saved proposal, not permission to reuse its historical audit as current.
 // Discovery and selection share this projection; Native rechecks on every edit.
-export function rosterAuditedCandidateSourceV1(value){
+export function rosterAuditedCandidateSourceV1(value,{sourceId}={}){
+  if(sourceId?.startsWith('resource-full-gas:v1:')&&value?.candidateInput
+    &&value.audit?.schema==='starcraft_tmg_army_builder_roster_verdict_v1'&&value.audit.status==='legal'
+    &&value.audit.candidateHash===hash(value.candidateInput)){
+    const {verdictHash,...body}=value.audit;
+    if(hash(body)===verdictHash)return {candidateInput:value.candidateInput,candidatePointer:'/candidateInput',historicalAudit:value.audit};
+  }
   if(value?.operation==='builder_audit'
     &&value.receipt?.schema==='starcraft_tmg_army_builder_roster_verdict_v1'
     &&value.receipt.status==='legal'&&value.request?.candidateInput)

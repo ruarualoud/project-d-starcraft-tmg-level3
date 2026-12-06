@@ -444,7 +444,13 @@ export function Level3ClientDomainProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     const roomId = view.locator?.roomId;
-    if (!roomId?.startsWith('product-') || !connection.online || !connection.visible) return;
+    const publicAuthoredObserver = view.roomProjection?.viewer?.roleMode === 'public_observer'
+      && roomId?.startsWith('authored-');
+    if ((!roomId?.startsWith('product-') && !publicAuthoredObserver)
+      || !connection.online || !connection.visible) return;
+    const revisionPath = publicAuthoredObserver
+      ? `/starcraft-tmg-level3/observer/v1/rooms/${encodeURIComponent(roomId!)}/presentation`
+      : `/starcraft-tmg-level3/product/v1/rooms/${encodeURIComponent(roomId!)}/revision`;
     const canProbe = (phase: string) => ['ready', 'offline_read_only', 'unavailable'].includes(phase);
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
@@ -457,7 +463,7 @@ export function Level3ClientDomainProvider({ children }: PropsWithChildren) {
         const timeout = setTimeout(() => controller?.abort(), 15_000);
         let version;
         try {
-          const response = await fetch(`${process.env.EXPO_PUBLIC_STARCRAFT_TMG_API_ORIGIN || ''}/starcraft-tmg-level3/product/v1/rooms/${encodeURIComponent(roomId)}/revision`,
+          const response = await fetch(`${process.env.EXPO_PUBLIC_STARCRAFT_TMG_API_ORIGIN || ''}${revisionPath}`,
             { signal: controller.signal, headers: { accept: 'application/json' } });
           if (!response.ok) return;
           version = await response.json();
@@ -481,7 +487,7 @@ export function Level3ClientDomainProvider({ children }: PropsWithChildren) {
     };
     void poll();
     return () => { stopped = true; clearTimeout(timer); controller?.abort(); };
-  }, [clientDomain, view.locator?.roomId, connection.online, connection.visible]);
+  }, [clientDomain, view.locator?.roomId, view.roomProjection?.viewer?.roleMode, connection.online, connection.visible]);
 
   const bindRoom = useCallback(
     async ({ roomId, locale }: BindRoomInput) => {

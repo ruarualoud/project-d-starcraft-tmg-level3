@@ -7,6 +7,8 @@ import { ARMY_BUILDER_ROSTER_VERDICT_SCHEMA,
 export const ROSTER_EXACT_BUDGET_REPAIR_SEARCH_V1 =
   "starcraft_tmg_roster_exact_budget_repair_search_v1";
 
+import {boundedFullGasAdditionsV1} from './roster-resource-choice-v1.mjs';
+
 const clone = (value) => structuredClone(value);
 const integer = (value) => value === null || value === undefined
   || value === "" ? null : Number.isSafeInteger(Number(value))
@@ -124,8 +126,8 @@ export function searchRosterExactBudgetRepairsV1(input = {}) {
   const ratio = menu.scale.vespeneRatio;
   const gasBudget = Math.floor(source.mineralBudget * ratio.numerator
     / ratio.denominator);
-  const cardSets = cardAdditions(menu, source.tacticalCardRecordKeys,
-    gasBudget);
+  const lockCards=input.lockTacticalCards===true;
+  const cardSets = lockCards ? [[]] : cardAdditions(menu, source.tacticalCardRecordKeys,gasBudget);
   const packages = packageChoices(menu).filter((entry) =>
     entry.mineralCost > 0 && entry.mineralCost <= shortfall);
   const maxMatches = Math.min(Math.max(integer(input.maximumMatches) ?? 3, 1),
@@ -229,7 +231,7 @@ export function searchRosterExactBudgetRepairsV1(input = {}) {
       excludedOperations: ['remove_unit', 'replace_tactical_card',
         'change_existing_composition', 'change_existing_upgrades',
         'specialist_assignment', 'unknown_price_package', 'composition_with_over_12_upgrades'],
-      bounds: { maximumAddedUnits: maxAddedUnits, maximumAddedCards: 3,
+      bounds: { maximumAddedUnits: maxAddedUnits, maximumAddedCards: lockCards ? 0 : 3,
         maximumMatches: maxMatches, maximumBuilderEvaluations: maxBuilderEvaluations,
         maximumMenuNodes: maxMenuNodes },
       emptyResultMeaning: 'No certified completion within this additive scope; replacing existing selections remains possible.' },
@@ -243,4 +245,58 @@ export function searchRosterExactBudgetRepairsV1(input = {}) {
   };
   return Object.freeze({ ...body,
     receiptHash: hashStarcraftTmgContract(body) });
+}
+
+// Search the two target resources together. Cards can expand army slots, so a
+// mineral-only neighborhood with a small card limit may miss a legal completion.
+export function searchRosterJointBudgetRepairsV1({sourceCandidateInput:source,armyBuilderPort:port,verdict}){
+  if(verdict?.status!=='legal'||verdict.candidateHash!==hashStarcraftTmgContract(source))
+    throw Error('ROSTER_JOINT_REPAIR_SOURCE_MISMATCH');
+  const menu=port.enumerateArmyBuildingChoices({factionRecordKey:source.factionRecordKey,
+    scaleId:source.scaleId,mineralBudget:source.mineralBudget});
+  const ratio=menu.scale.vespeneRatio,limit=Math.floor(source.mineralBudget*ratio.numerator/ratio.denominator);
+  const selected=new Set(source.tacticalCardRecordKeys);
+  const exclusive=(menu.armyBuildingConstraints??[]).filter(rule=>rule.kind==='exactly_one_tactical_group'
+    &&rule.factionRecordKey===source.factionRecordKey&&rule.recordKeys.some(key=>selected.has(key)));
+  const offers=menu.tacticalCandidates.filter(card=>!selected.has(card.recordKey)
+    &&!exclusive.some(rule=>rule.recordKeys.includes(card.recordKey)))
+    .map(card=>({recordKey:card.recordKey,purchaseCost:{amount:card.vespeneGasCost}}));
+  const cardSets=boundedFullGasAdditionsV1(offers,limit-verdict.summary.vespeneSpent);
+  const removals=[null,...source.units.flatMap((unit,u)=>(unit.upgrades??[]).map((upgrade,i)=>({u,i,
+    unitInstanceId:unit.unitInstanceId,upgradeName:upgrade.upgradeName}))).slice(0,3)];
+  const matches=[],sameDeckAlternatives=[],trials=[];
+  for(const addedCards of cardSets){
+    for(const removal of removals){
+      if(trials.length>=8||matches.length>=2)break;
+      const candidate=clone(source);
+      candidate.tacticalCardRecordKeys.push(...addedCards);
+      if(removal)candidate.units[removal.u].upgrades.splice(removal.i,1);
+      const audit=port.evaluateRosterCandidate(candidate);
+      const trial={addedCards:[...addedCards],removedUpgrade:removal?{unitInstanceId:removal.unitInstanceId,
+        upgradeName:removal.upgradeName}:null,baselineStatus:audit.status,baselineCandidateHash:audit.candidateHash,
+        nativeVerdictHash:audit.verdictHash??null};
+      trials.push(trial);
+      if(audit.status!=='legal'||audit.summary.vespeneSpent!==limit)continue;
+      const result=searchRosterExactBudgetRepairsV1({sourceCandidateInput:candidate,armyBuilderPort:port,
+        lockTacticalCards:true,maximumMatches:2,maximumBuilderEvaluations:10,maximumMenuNodes:24000});
+      trial.searchReceiptHash=result.receiptHash;
+      trial.exactSearchTruncated=result.searchTruncated;
+      if(result.matches.length){
+        const [first,...others]=result.matches.map(match=>({...match,vespeneSpent:limit,
+          removedUpgrade:trial.removedUpgrade,addedTacticalCardRecordKeys:[...addedCards,...match.addedTacticalCardRecordKeys]}));
+        matches.push(first);
+        sameDeckAlternatives.push(...others);
+        break;
+      }
+    }
+    if(trials.length>=8||matches.length>=2)break;
+  }
+  const distinctCardSets=matches.length;
+  if(matches.length===1&&sameDeckAlternatives.length)matches.push(sameDeckAlternatives[0]);
+  const body={distinctCardSets,sourceCandidateHash:verdict.candidateHash,sourceMineralSpent:verdict.summary.mineralSpent,
+    mineralBudget:source.mineralBudget,vespeneTarget:limit,menuReceiptHash:menu.receiptHash,
+    searchScope:{kind:'bounded_joint_resource_completion',maximumCardSets:8,maximumRebaselines:8,
+      maximumExistingUpgradeRemovalsPerCandidate:1,maximumExistingUpgradesConsidered:3,maximumMatches:2},
+    trials,matches,exhaustive:false,strategyRankingPerformed:false};
+  return {...body,receiptHash:hashStarcraftTmgContract(body)};
 }

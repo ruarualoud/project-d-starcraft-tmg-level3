@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-01T02:17:19.960Z",
   "ticket": 23,
   "slice": 249,
   "completion": "33/36",
@@ -9,9 +9,48 @@
     249,
     250
   ],
-  "summary": "Wave4 人人工程房 v31 选入 118/119 条建军记录。Alarak 的 8 个定义已接入，含友军承伤支付与受伤献祭，当前已裁定范围累计接入 18/18 个新增原子。500／2000 分双席已核对建军，2000 分可携 Alarak 进入原生房。仅 Archon 的 15 个定义暂缓。",
-  "runPolicy": "本分支仅推进Wave4人人对战，按Wave3模式补齐数据、规则、建军、房间、媒体和Web双席；使用5484及build/wave4-web，按可验证成果提交推送。其他同步开发线不在本分支展开；付费模型、K3、AI对局、复盘与生产发布继续暂停。",
+  "summary": "本外接盘分支已通过 v31 托管双席定点验收：P1 三条、P2 一条签名动作，r4 冷恢复和重放一致。独立房的 LiveFlash 在 r1 生成首个规划提示词，实际模型调用 0。此前 r235 离线自然终局另有报告。",
+  "runPolicy": "本会话仅操作外接盘 LLM 机机隔离房；真实付费请求及生产发布暂停。",
   "items": [
+    {
+      "id": "wave4-offline-agent-f7-input",
+      "title": "v31具名离线机机与F7只读输入（外接盘）",
+      "implementation": {
+        "status": "implemented",
+        "note": "显式同版双席CLI Host和离线决策端口；既有Native预览/确认/签名/骰子/幂等/重放，未改规则内核。",
+        "evidence": [
+          "scripts/support/wave4-agent-match-host-v1.mjs",
+          "scripts/support/wave4-offline-decision-v1.mjs",
+          "scripts/verify-wave4-agent-match-f7-v1.mjs"
+        ]
+      },
+      "productHandoff": {
+        "status": "partial",
+        "note": "v31 CLI 离线整局与两席托管定点通过，LiveFlash 首个规划请求已生成；真实模型基线及 Web 启动待验。",
+        "evidence": [
+          "docs/development/wave4/agent-match-f7-acceptance.zh-CN.md",
+          "build/wave4-agent-f7/88391446-0908-4191-804e-75ab10cb4173/result.public.json",
+          "docs/development/wave4/hosted-agent-p6.zh-CN.md"
+        ]
+      },
+      "liveOutput": {
+        "status": "produced",
+        "note": "235实签、P1 0:P2 5、第5轮自然终局，11随机揭示；双席与公开包r0重放一致，冷验新增0动作。235来源页及四种上下文投影完成，Provider调用0。",
+        "evidence": [
+          "build/wave4-agent-f7/88391446-0908-4191-804e-75ab10cb4173/result.public.json",
+          "build/wave4-agent-f7/88391446-0908-4191-804e-75ab10cb4173/replay-bundle.public.json",
+          "build/wave4-agent-f7/88391446-0908-4191-804e-75ab10cb4173/whole-game.public.json",
+          "build/wave4-agent-f7/88391446-0908-4191-804e-75ab10cb4173/f7-review.public.json"
+        ]
+      },
+      "strategyEffect": {
+        "status": "not_measured",
+        "note": "确定性弱策略/预摆删减场景；缺模型v31 Skill/Plan与独立留出集，四路学习、组合与MCTS训练闭环未验；无资产提升。",
+        "evidence": [
+          "build/wave4-agent-f7/88391446-0908-4191-804e-75ab10cb4173/f7-review.public.json"
+        ]
+      }
+    },
     {
       "id": "wave4-ability-diff",
       "title": "Wave4 人人工程房逐 ID 接线（Archon 暂缓）",
@@ -1216,9 +1255,20 @@
     }
   ],
   "next": [
-    "Archon 的 15 个能力定义按用户指示暂缓。"
+    "接续 v31 双席的 Skill/Plan 来源与版本绑定，从具名开局检查首个带技能的规划请求。真实模型调用与生产发布仍暂停。",
+    "搜索和 PPO 分别在各自的外接盘会话继续。"
   ],
   "navigation": [
+    {
+      "when": "接续 P6 托管席位与模型规划请求",
+      "title": "v31 托管机机与首个规划请求",
+      "path": "docs/development/wave4/hosted-agent-p6.zh-CN.md"
+    },
+    {
+      "when": "查看本独立外接盘分支的范围、终局验收、证据与续验命令",
+      "title": "Wave4离线机机与F7输入验收",
+      "path": "docs/development/wave4/agent-match-f7-acceptance.zh-CN.md"
+    },
     {
       "when": "查看 Alarak 的工程底座、四种承伤支付和原生 Run",
       "title": "Alarak 定点验收",
@@ -1558,6 +1608,6 @@
     "currentSourceReview": "content/source-releases/wave3-20261124-raven-assembly/source.json"
   },
   "activeWork": {
-    "id": "T28-W4-02"
+    "id": "T23/S249"
   }
 }

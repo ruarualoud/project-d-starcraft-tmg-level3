@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';import fs from 'node:fs/promises';import path from 'node:path';import {recordActualPhaseScreenshotV1 as record} from './support/actual-phase-screenshot-capture-v1.mjs';
+const root=path.resolve(import.meta.dirname,'..'),watch=path.join(root,'build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch');
+const pending=JSON.parse(await fs.readFile(path.join(watch,'phase-screenshot.pending.public.json'),'utf8'));assert.equal(pending.revision,1,'Regression uses actual r1 capture, not the latest game state');
+const source=path.join(watch,'R01-start-ended-r0001-human-board.jpg');
+const directory=await fs.mkdtemp(path.join(watch,'screenshot-recorder-regression-')),screenshot=path.join(directory,'actual-r1-board.jpg');await fs.copyFile(source,screenshot);await fs.writeFile(path.join(directory,'phase-screenshot.pending.public.json'),JSON.stringify(pending));
+const current={roomId:pending.roomId,revision:pending.revision,stateHash:pending.stateHash};let authority=current;
+const request={directory,...current,screenshot,captureMethod:'cua_tab_screenshot',observedCaption:pending.roomId+' ONE BRIDGE TOO CLOSE R1 movement r1 '+pending.stateHash,readCurrent:async()=>authority};
+const first=await record(request);assert.ok(first.ok);assert.equal(first.reused,false);assert.equal(first.receipt.capture.actualHumanTable,true);assert.equal(first.receipt.capture.capturedBy,'cua_repl');assert.ok(first.receipt.capture.byteLength>1000);const immutable=await fs.readFile(first.archive,'utf8');
+const again=await record(request);assert.equal(again.reused,true);assert.equal(await fs.readFile(first.archive,'utf8'),immutable);
+const ack=JSON.parse(await fs.readFile(path.join(directory,'phase-screenshot.ack.public.json'),'utf8'));assert.equal(ack.screenshotSha256,first.receipt.capture.screenshotSha256);
+authority={...current,revision:15};await assert.rejects(record(request),/NATIVE_AUTHORITY_MISMATCH/);authority=current;
+await assert.rejects(record({...request,observedCaption:'another room r1 '+current.stateHash}),/CAPTION_AUTHORITY_REQUIRED/);
+await assert.rejects(record({...request,revision:2,observedCaption:current.roomId+' r2 '+current.stateHash}),/PENDING_MISMATCH/);
+await assert.rejects(record({...request,screenshot:source}),/PATH_REQUIRED/);
+await assert.rejects(record({...request,captureMethod:'synthetic_svg'}),/CUA_CAPTURE_METHOD_REQUIRED/);
+const bad=path.join(directory,'fake.jpg');await fs.writeFile(bad,Buffer.alloc(1200,32));await assert.rejects(record({...request,screenshot:bad}),/JPEG_REQUIRED/);
+const changed={...JSON.parse(immutable),capture:{...ack,screenshotSha256:'0'.repeat(64)}};await fs.writeFile(first.archive,JSON.stringify(changed));await assert.rejects(record(request),/ARCHIVE_CONFLICT/);assert.equal(await fs.readFile(first.archive,'utf8'),JSON.stringify(changed));
+const result={schemaVersion:'wave4_actual_screenshot_recorder_regression_v1',actualSourceJpeg:source,sourceRevision:1,sourceStateHash:pending.stateHash,hashAndMetadataArchivedBeforeAck:true,idempotentArchiveImmutable:true,staleNativeWrongCaptionWrongPendingOutsidePathNonCuaNonJpegAndConflictingArchiveRejected:true,testOnlyFixtureDirectory:directory,sourceRoomWrites:0,providerCalls:0,trainingTruth:false};await fs.writeFile(path.join(watch,'actual-screenshot-recorder-regression.public.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));

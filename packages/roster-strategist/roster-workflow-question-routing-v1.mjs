@@ -1,5 +1,6 @@
 // Task routing consumes explicit classified obligations, never question-text
 // heuristics. A control return is not an LLM reply, a Native receipt or approval.
+import {isDeepStrictEqual} from 'node:util';
 import {rosterPendingQuestionWorkV1,rosterHasScopedInquiryV1,rosterScopedInquiryPredicatesV1} from './roster-review-data-questions-v1.mjs';
 import {rosterSourceReviewRepairStageV1} from './roster-experiment-source-repair-v1.mjs';
 
@@ -17,6 +18,31 @@ function unassignedReviewQuestionReturn(inputs,{facts,authorDecisions,source,sta
     authorizedPredicates:structuredClone(authorized),unassignedQuestions:structuredClone(unassigned)}:null;
 }
 
+// A retained strategic response returns control to the original fact owner. Match
+// the exact prior scope objection and its review origins before reconciling.
+function returnedScopeReview(inputs,route){
+  const scope=inputs.returnedQuestionScope?.value,decision=inputs.strategyResolution;
+  if(scope?.version!==1||scope.originalGoalId!==inputs.experimentLifecycle?.value?.goalId
+    ||decision?.source!=='evidence'||decision.status!=='read'||decision.validity!=='current'
+    ||decision.evidenceId!=='role:'+scope.completedStrategicDecisionId
+    ||decision.value?.decisions?.length!==1)return null;
+  const answer=decision.value.decisions[0];
+  if(!['retain','record_facts'].includes(answer.disposition)||answer.nextInvestigation!==null)return null;
+  const previous=Object.entries(inputs).filter(([key,input])=>/^returnedQuestionFact\d+$/.test(key)&&input.source==='evidence'&&input.status==='read'&&input.validity==='current')
+    .map(([,input])=>input).find(input=>{
+      const old=input.value?.coordination;
+      if(old?.kind!=='review_scope_authorization_return'||input.evidenceId!=='role:'+old.originalAssignmentWorkId)return false;
+      const prior=old.diagnostic?.questions;
+      return prior?.length===route.unassignedQuestions.length&&route.unassignedQuestions.every(row=>prior.some(q=>q.question===row.question
+        &&q.origins?.length&&isDeepStrictEqual(q.origins,row.origins)));
+    });
+  if(!previous)return null;
+  return {kind:'returned_scope_reconciliation',source:route.source,
+    facts:route.facts.filter(q=>route.authorizedPredicates.includes(q.question)),authorDecisions:route.authorDecisions,
+    returnedConcerns:route.unassignedQuestions,scopeDecisionId:decision.evidenceId,priorScopeReturnId:previous.evidenceId,
+    instruction:'The strategic owner has returned these exact review concerns. Reconcile saved sources against only the originally delegated factual predicates. Distinguish the map geometry from proof that the Plan can use it. Preserve any open route/arrival or author question. This handoff authorizes no additional predicate or measurement and does not accept the parent Plan.'};
+}
+
 export function projectRosterWorkflowQuestionRouteV1(inputs={}){
   const stage=rosterSourceReviewRepairStageV1(inputs);
   if(stage?.phase==='missing_fact_investigation'){
@@ -25,7 +51,7 @@ export function projectRosterWorkflowQuestionRouteV1(inputs={}){
     // semantic relevance is for the strategic owner, never a Host keyword test.
     const scopeReturn=unassignedReviewQuestionReturn(inputs,{facts:stage.necessaryQuestions,
       authorDecisions:stage.authorDecisions,source:'source_review',stage});
-    if(scopeReturn)return scopeReturn;
+    if(scopeReturn)return returnedScopeReview(inputs,scopeReturn)??scopeReturn;
   }
   if(stage)return {kind:stage.phase==='review_classification_conflict'?'review_conflict':stage.necessaryQuestions?.length?'fact_query'
     :stage.authorDecisions?.length?'author_decision':'source_correction',
@@ -51,7 +77,7 @@ export function projectRosterWorkflowQuestionRouteV1(inputs={}){
       }
     }
     const scopeReturn=unassignedReviewQuestionReturn(inputs,{facts,authorDecisions,source:'domain_review'});
-    if(scopeReturn)return scopeReturn;
+    if(scopeReturn)return returnedScopeReview(inputs,scopeReturn)??scopeReturn;
     return {kind:facts.length?'fact_query':authorDecisions.length?'author_decision':'source_correction',
       facts,authorDecisions,source:'domain_review'};
   }
@@ -61,6 +87,47 @@ export function projectRosterWorkflowQuestionRouteV1(inputs={}){
     facts:inquiry.necessaryQuestions.map(question=>({question})),
     authorDecisions:structuredClone(inquiry.authorDecisions??[]),source:'explicit_decision'};
   return null;
+}
+
+// A negative coverage verdict may coexist with fully answered assigned facts.
+// Keep that verdict and its rationale, and route the authored decision back to
+// its owner only after every material assertion has independent source support.
+export async function projectRosterAnsweredCoverageReturnV1({assignment,state,directory,readArtifact}){
+  if(assignment.role!=='roster_workflow_experiment_planner')return null;
+  const work=state.work.find(w=>w.id===assignment.workId);
+  if(!work?.experimentReviewOf||!work.inputs.sourceReview)return null;
+  const review=state.work.find(w=>'role:'+w.id===work.inputs.sourceReview.id);
+  const current=w=>w?.status==='evidence_ready'&&w.resultRef&&Object.entries(w.bindings).every(([k,v])=>state.scope[k]===v);
+  if(!current(review)||review.experimentSourceReviewOf!==work.experimentReviewOf||review.sourceFidelityMode!=='atomic_claims_v1')return null;
+  const inquiry=review.inputs.question?.value,questions=inquiry?.necessaryQuestions;
+  if(inquiry?.schema!=='roster_factual_inquiry_question_v1'||!questions?.length||!review.materialClaims?.length)return null;
+  const checked=(await readArtifact(review.resultRef)).value.checks;
+  if(checked?.length!==1)return null;
+  const coverage=checked[0],answers=coverage.dataQuestions??[];
+  if(coverage.checkId!=='question_coverage'||coverage.verdict!=='requires_revision'||!coverage.publicReason?.trim()
+    ||coverage.requiredData?.length||coverage.requiredDecisions?.length||answers.length!==questions.length
+    ||!questions.every(q=>answers.filter(a=>a.question===q&&a.classification==='answered_fact'&&a.evidenceNumbers?.length).length===1))return null;
+  const decisions=questions.map(q=>inquiry.decisionRelevance?.find(row=>row.question===q)?.reason);
+  if(decisions.some(reason=>!reason?.trim()))return null;
+  const verified=new Map();
+  for(const claim of review.materialClaims){
+    const batch=state.work.find(w=>w.id===claim.reviewId);
+    if(!current(batch)||!claim.checkBinding?.checkId)return null;
+    if(!verified.has(batch.id))verified.set(batch.id,(await readArtifact(batch.resultRef)).value.checks);
+    const evidence=verified.get(batch.id)?.find(c=>c.checkId===claim.checkBinding.checkId);
+    if(evidence?.verdict!=='supported')return null;
+  }
+  const source=directory.find(e=>e.id==='role:'+review.id);
+  if(!source)return null;
+  const publicReason='All explicitly delegated facts were recorded as answered by independent coverage review and every material claim passed source review. The reviewer nevertheless requires revision. The original author owns the stated Plan decision. Resolve the following review objection against the actual Plan: '+coverage.publicReason;
+  return {kind:'proposal',value:{publicReason,workOrders:[],failedWorkOrders:[],unresolvedQuestions:[...new Set(decisions)],
+    experimentConclusion:{status:'strategy_required',answer:publicReason,evidenceNumbers:[source.number],
+      evidenceRefs:[{id:source.id,artifactRef:source.artifactRef}],conditions:[coverage.publicReason],hypothesisAssessments:[],acceptanceGranted:false},
+    coordination:{kind:'author_decision_return',version:1,origin:'deterministic_task_router',originalAssignmentWorkId:work.id,
+      source:'answered_scope_with_unresolved_review',ownerRole:'roster_workflow_strategy_decision',sourceReviewResultRef:review.resultRef,
+      questions:decisions.map((question,i)=>({question,originalFactualQuestion:questions[i],reviewReason:coverage.publicReason})),
+      coverageVerdict:coverage.verdict,factApprovalGranted:false,planApprovalGranted:false,hostAuthoredPlanValues:false},
+    modelInterpretationNotRulesTruth:false,acceptanceGranted:false},conditions:['Original negative verdict preserved; strategic decision pending.']};
 }
 
 export function createRosterWorkflowAuthorDecisionReturnV1({assignment,directory,route}){

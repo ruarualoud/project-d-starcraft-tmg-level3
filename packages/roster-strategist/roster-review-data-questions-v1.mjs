@@ -4,6 +4,21 @@ import {rosterFinalFactCheckPassedV1,ROSTER_FINAL_FACT_POLICY_V1} from './roster
 // to historical review replies live here.
 import {createRosterWorkflowGraphV1} from './roster-workflow-graph-v1.mjs';
 const clone=v=>structuredClone(v);
+export function rosterInitialRetentionSubmissionErrorsV1({rubric,checks}){
+  if(!rubric)return [];
+  const errors=[];
+  for(const check of checks){
+    const pending=(check.dataQuestions??[]).filter(q=>['necessary_fact','author_decision'].includes(q.classification));
+    const misplaced=pending.filter(q=>rubric.items.some(item=>item.checkId!==check.checkId&&item.question===q.question));
+    if(misplaced.length)errors.push({code:'retention_rubric_used_as_cross_check_prerequisite',checkId:check.checkId,
+      questions:misplaced.map(q=>q.question),instruction:rubric.instruction});
+    if(rubric.version>=2&&check.verdict==='supported'&&pending.length&&!misplaced.length)
+      errors.push({code:'retention_support_with_unresolved_prerequisite',checkId:check.checkId,
+        questions:pending.map(q=>q.question),instruction:rubric.instruction});
+  }
+  return errors;
+}
+
 // Recover exact task ownership from product work links, including cold-resumed
 // reviews whose saved `question` contains generic task prose only. This is
 // provenance and scope, never a semantic reclassification of a saved verdict.
@@ -224,6 +239,12 @@ export const ROSTER_COMPARISON_VALUE_QUESTION_SCHEMA_V1={
 export const ROSTER_REVIEW_DATA_QUESTION_INSTRUCTION_V1=
   'Classify every follow-up in dataQuestions: necessary_fact means an UNRESOLVED factual/tool prerequisite REQUIRED by the original obligation under its declared current experiment. author_decision means a REQUIRED choice or declaration the strategic author still must make, such as the intended score schedule, loss contingency, activation order or whether to adopt an alternative; it stays unresolved and blocks release, but is not a measurement a tool can invent. authored_choice means the choice is ALREADY declared in the CURRENT Plan: cite the actual current Plan block in this question evidenceNumbers and state its concrete declaration/conditions in publicReason. Rules/Skill alone do not prove it was authored. Retaining a supported existing declaration is valid; do not make a no-op edit, ask a tool to choose it again, or turn that intent into measured future results. A pending mutation is not yet an authored saved choice. If choosing it needs an external fact, separately name that precise necessary_fact and its decision relevance. An authored conditional target is not an observed future result. answered_fact preserves an original current-fact question that you have ALREADY ANSWERED from actually delivered sources. For answered_fact, state the answer in publicReason and put its actual source numbers in THIS question evidenceNumbers (nonempty). Host mechanically derives the parent review-source union from your explicit selections; parent evidenceNumbers can hold other general sources without duplicating every question source. Use evidenceNumbers=[] for a question with no cited source. Do not request the same answered investigation again. That declaration is not automatic fact approval: independent source/coverage review still applies. future_condition includes future own/enemy choices, random/availability contingencies and realization of a conditional plan, retained as premises rather than guaranteed outcomes; optional_probe means a useful additional strategic experiment NOT necessary to answer the actual obligation. For necessary_fact, explain the adopted current claim or explicit acceptance criterion that still needs it. Do not invent a combined-value claim, require a played future match for a target schedule, or demand global optimality. Give the original question and publicReason for each classification. Do not mark an unmeasured/current missing map/footprint feasibility, rules, payment or adopted probability claim answered merely to pass. A specifically authorized experiment still needs its promised measurements. Local cost is not a measured benefit, and an unquantified disclaimer alone is not strategic justification. Preserve supplied questions verbatim in their appropriate lane: answered questions remain traceable as answered_fact, not as unresolved necessary_fact. No keyword-based Host reclassification, deletion, invented fact, new tactical policy or strategy approval.';
 export function rosterWorkflowAuthoredSubjectV1(assignment){
+  const retention=assignment?.inputs?.authorDecision;
+  if(assignment?.role==='roster_workflow_final_review'&&assignment.inputs.review?.value?.domainId==='initial_retention'
+    &&retention?.source==='evidence'&&retention.value?.decisions?.length===1
+    &&retention.value.decisions[0].disposition==='retain'&&typeof retention.evidenceId==='string')
+    return {kind:'initial_retention',version:1,evidenceId:retention.evidenceId,
+      instruction:'Use the exact assigned authorDecision as evidence of the choice to retain or defer further comparison. Cite current Plan sections for tactics, the Builder for legality and native observations for measured outcomes. Judge the merits of the stated choice independently.'};
   const valueReview=assignment?.inputs?.review?.value?.domainId==='comparison_decision_value';
   const input=valueReview?assignment?.inputs?.proposedDecision:assignment?.inputs?.proposedDesign;
   if(assignment?.role!=='roster_workflow_final_review'
@@ -239,6 +260,7 @@ export function rosterWorkflowAuthoredSubjectV1(assignment){
     instruction:'The assigned immutable proposedDesign owns its experimental choices. It need not be copied into the battle Plan. Validate the actual declared conditions, not merely their source identity. Post-observation roster adoption remains a later strategic decision; it is not a prerequisite of authorizing a test.'};
 }
 export function rosterReviewDataQuestionInstructionV1(subject,adjudication=null,localObligation=null){
+  if(subject?.kind==='initial_retention')return ROSTER_REVIEW_DATA_QUESTION_INSTRUCTION_V1+' '+subject.instruction;
   if(subject?.kind==='comparison_question')return 'This is question admission before design. authored_choice cites the exact assigned proposedDecision for an ALREADY declared preference or branch, even if not adopted into the battle Plan. Judge whether that choice is justified separately: an explicit but inadequate choice is requires_revision with its actual defect, not a request to declare it again. necessary_fact is a missing prerequisite rule/source; author_decision is an actually missing choice; answered_fact needs read evidence. experiment_measurement names only the declared outcome with targetPath=/decisionPolicy/observableRelevance and remains owed at execution, not required before admission. Other classifications use targetPath=null. Preserve genuine future conditions separately. Old reviews are not authority; do not add other scenes or invent an outcome. No automatic strategy or Plan approval.';
   if(adjudication?.kind==='comparison_adjudication_contract'&&adjudication.version===2)
     return 'This is optional-comparison closure, NOT completion of all previously proposed measurements. The original purpose remains immutable and unmeasured observations remain unmeasured. For each check, dataQuestions contains only a local prerequisite actually needed by that check; name the exact retained premise and why the missing fact or choice changes THIS decision. globalPendingQuestions remain unchanged in the saved author ledger outside this review: do not copy them into local checks merely to preserve them, and never mark them resolved here. necessary_fact means a missing relied-on local fact; author_decision means a missing local author choice; answered_fact cites its actual read source and answer; authored_choice cites the current Plan declaration; future_condition preserves an actual contingency; optional_probe is not mandatory closure evidence. Preserve exact locally owned question text. A selected stop/retain choice is not simultaneously an unresolved choice unless the author actually leaves it undecided. Do not infer impossibility from full budget or one rejected candidate. Identify whose measured value is higher, which configuration was measured, and whether that same subject-minus-reference exceeds the threshold before judging the stated reason. A failed opposite-direction predicate does not negate a true forward predicate; no swap is mandated, but a retention reason must account for the actual benefit and opportunity cost. Missing combined-volley/survival evidence is not proof of inferiority. Reject false local premises; do not invent evidence or select strategy for the author. Whole-Plan release and global unknowns remain separately blocked.';
@@ -261,9 +283,11 @@ export function rosterAuthoredChoiceRequirementV1({question,subject}){
   }:{code:'authored_choice_requires_current_plan_source',question,
     instruction:'Read and cite the CURRENT draft Plan block containing this declaration, then state the actual choice and its conditions. Rules, Skill, a proposed edit or an older Plan do not prove the current author choice. If this is a required current Plan choice and is not yet authored, keep author_decision for the author. A historical method decision or a declined optional experiment is not automatically a current Plan declaration: use answered_fact only for what the recorded decision actually says, or optional_probe if it remains optional and unperformed. Do not invent a selected method from a decision to defer it, or require copying laboratory administration into the battle Plan. Reclassify only this question with its actual reason and sources; do not change strategy merely to satisfy this source-category check. This check verifies source identity only; independent review still checks the claim and strategic adequacy.'};
 }
-export function rosterAuthoredChoiceSourceErrorV1({question,entries,draftRevision,subject}){
+export function rosterAuthoredChoiceSourceErrorV1({question,entries,draftRevision,subject,checkId}){
   if(question.classification!=='authored_choice')return null;
   const selected=new Set(question.evidenceNumbers??[]);
+  if(subject?.kind==='initial_retention'&&['initial_retention_premises','initial_retention_scope'].includes(checkId)
+    &&entries.some((e,i)=>e.id===subject.evidenceId&&selected.has(e.number??i+1)))return null;
   if(['comparison_design','comparison_question'].includes(subject?.kind)){
     const hasDesign=entries.some((entry,index)=>selected.has(entry.number??index+1)&&entry.id===subject.evidenceId);
     return hasDesign?null:rosterAuthoredChoiceRequirementV1({question:question.question,subject});

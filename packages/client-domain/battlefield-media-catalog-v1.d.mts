@@ -11,7 +11,7 @@ export interface StarcraftTmgBattlefieldVoicePathsV1 {
 export interface StarcraftTmgBattlefieldPortraitPresentationV1 {
   kind: "unit" | "hero" | "structure" | "summon" | "variant" | "assault" | "stealth";
   accent: string;
-  source: "game_clip" | "sc2_art" | "unit_card_art";
+  source: "game_clip" | "sc2_art" | "unit_card_art" | "official_miniature_photo";
   position: "top" | "center" | "right";
 }
 export interface StarcraftTmgBattlefieldUnitMediaV1 {

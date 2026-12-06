@@ -26,7 +26,7 @@ const CAPABILITIES = new Set([
   "prompt_only",
 ]);
 const DIALECTS = new Set([
-  "deepseek_responses_v1", "openai_chat_completions_v1",
+  "deepseek_responses_v1", "openai_responses_v1", "openai_chat_completions_v1",
 ]);
 const RESULTS = new Set([
   "accepted_schema_valid", "unsupported", "refused", "incomplete",
@@ -126,7 +126,7 @@ export function createStarcraftTmgProviderCapabilityReceiptV1(input = {}) {
   const endpointDialect = oneOf(
     input.endpointDialect, DIALECTS, "endpointDialect");
   if (capability === "responses_json_schema"
-    && endpointDialect !== "deepseek_responses_v1") {
+    && !["deepseek_responses_v1", "openai_responses_v1"].includes(endpointDialect)) {
     throw new TypeError("Capability and endpoint dialect do not match");
   }
   const body = {

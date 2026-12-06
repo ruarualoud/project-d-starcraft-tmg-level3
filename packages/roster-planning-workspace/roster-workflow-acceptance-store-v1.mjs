@@ -13,7 +13,28 @@ export async function publishRosterWorkflowAcceptanceFileV1(directory,bundle){
     // Atomic, exclusive publication: no reader can see a partial JSON and an
     // existing immutable result is never replaced. If acknowledgement is lost
     // after link(), the normal accept/read path finds the complete same bundle.
-    await fs.link(temporary,path.join(directory,'acceptance.json'));
+    const destination=path.join(directory,'acceptance.json');
+    try{await fs.link(temporary,destination);}
+    catch(e){
+      if(!['ENOTSUP','EOPNOTSUPP','EPERM'].includes(e.code))throw e;
+      try{await fs.access(destination);throw Object.assign(Error('Acceptance already published'),{code:'EEXIST'});}
+      catch(exists){if(exists.code!=='ENOENT')throw exists;}
+      const stage=temporary+'.dir',published=destination+'.published';
+      await fs.mkdir(stage,{mode:0o700});
+      try{
+        await fs.copyFile(temporary,path.join(stage,'snapshot.json'));
+        try{await fs.rename(stage,published);}
+        catch(conflict){
+          if(['EEXIST','ENOTEMPTY'].includes(conflict.code))throw Object.assign(Error('Acceptance already published'),{code:'EEXIST'});
+          throw conflict;
+        }
+        // The immutable directory owns publication. Keep the historical file path for archive consumers.
+        await fs.rename(temporary,destination);
+      }finally{
+        await fs.unlink(path.join(stage,'snapshot.json')).catch(err=>{if(err.code!=='ENOENT')throw err;});
+        await fs.rmdir(stage).catch(err=>{if(err.code!=='ENOENT')throw err;});
+      }
+    }
   }finally{
     // Only this invocation's fresh temporary link; never remove the accepted
     // destination or a pre-existing path rejected by exclusive creation.

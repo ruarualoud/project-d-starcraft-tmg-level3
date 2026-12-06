@@ -22,6 +22,26 @@ export function prepareRosterConstructionCommandV1(request){
   const dp=decision.properties, alternatives=[];
   const add=(kind,properties)=>alternatives.push(object({kind:{type:'string',minLength:1,maxLength:32,enum:[kind]},...properties}));
   const mutation=payload(dp.mutation), investigation=payload(dp.nextInvestigation), blocker=payload(dp.workflowBlocker);
+  const shape=investigation?.properties.proofContract?.properties.obligations;
+  const boundedRouteForm=shape?.items?.properties.spatialScope&&request.promptNodes.some(n=>
+    n.kind==='investigation_capability_contract'&&n.boundedMarkerRouteVersion===1)
+    &&request.promptNodes.some(n=>n.kind==='strategy_author_handoff'&&n.capabilityDiagnostic?.unmetProofObligations?.some(o=>
+      o.observation==='route_feasibility'&&o.roundScope?.kind==='bounded_rounds'));
+  if(boundedRouteForm){
+    const other=shape.items,plainRoute=clone(other),timedRoute=clone(other);
+    other.properties.observation.enum=other.properties.observation.enum.filter(v=>v!=='route_feasibility');
+    for(const variant of [plainRoute,timedRoute])variant.properties.observation.enum=['route_feasibility'];
+    plainRoute.properties.roundScope.properties.kind.enum=['current_state','not_applicable'];
+    timedRoute.properties.roundScope.properties.kind.enum=['bounded_rounds'];
+    timedRoute.properties.proofRequirement.enum=['conditional_witness'];
+    timedRoute.properties.opponentAssumption={type:'string',minLength:1,maxLength:64,
+      enum:['no_actions_except_legal_pass_and_phase_choices','other_or_unspecified']};
+    timedRoute.required.push('opponentAssumption');
+    timedRoute.properties.spatialScope=payload(timedRoute.properties.spatialScope);
+    timedRoute.properties.spatialScope.properties.relation.enum=['single_unit_single_target'];
+    for(const k of ['unitIds','markerIds'])timedRoute.properties.spatialScope.properties[k].maxItems=1;
+    shape.items={anyOf:[other,plainRoute,timedRoute]};
+  }
   if(mutation&&dp.strategicChanges)add('revise',{mutation:clone(mutation),strategicChanges:{...clone(dp.strategicChanges),minItems:1},
     ...(dp.nextInvestigation?{nextInvestigation:clone(dp.nextInvestigation)}:{}),
     ...(dp.comparisonClosureRequest?{comparisonClosureRequest:clone(dp.comparisonClosureRequest)}:{})});
@@ -34,7 +54,7 @@ export function prepareRosterConstructionCommandV1(request){
   const common=Object.fromEntries(Object.entries(dp).filter(([k])=>!slots.includes(k)));
   const wire=object({...common,nextStep:{anyOf:alternatives}});
   if(single)schema.properties.decision={anyOf:[wire,{type:'null'}]};else schema.properties.decisions.items=wire;
-  const version='1.0.0',contract=createStarcraftTmgOutputContractV1({id:'roster.workflow_construction_command',version,
+  const version=boundedRouteForm?'1.2.0':'1.0.0',contract=createStarcraftTmgOutputContractV1({id:'roster.workflow_construction_command',version,
     schemaName:'roster_workflow_construction_command_v1',providerSchema:schema,
     modelOwnedFields:Object.keys(schema.properties),hostOwnedFields:['artifactRef','acceptanceGranted','constructionStage'],
     mapperRef:{id:'roster.construction_command',version,hash:hash('roster.construction_command.v1.0.0')},
@@ -47,7 +67,8 @@ export function prepareRosterConstructionCommandV1(request){
       decisionRequiredFields:clone(wire.required),allowedOperations:alternatives.map(a=>a.properties.kind.enum[0]),instruction},
       instruction:instruction+' '+(tail>=0?n.instruction.slice(tail):'Preserve the numbered question ledger and assigned proof scopes; this changes only the submitted operation interface.')};
   });
-  promptNodes.push({kind:'construction_next_operation',version:1,requirement:clone(requirement),instruction});
+  promptNodes.push({kind:'construction_next_operation',version:1,requirement:clone(requirement),instruction,
+    ...(boundedRouteForm?{boundedRouteFormVersion:2,routeInstruction:'If you request a bounded marker route, select exactly one current unit and marker, and declare no_actions_except_legal_pass_and_phase_choices. You may instead choose another inquiry, revise, or report a blocker.'}:{})});
   return {...request,promptNodes,userMessage:instruction,
     constructionCommandState:{version:1,decisionShape:single?'single':'multiple',originalResponseFormat:clone(request.responseFormat),
       originalUserMessage:request.userMessage},responseContract:contract,
@@ -138,6 +159,16 @@ export function projectRosterConstructionCommandV1({request,output}){
   const compile=(value,path)=>{
     if(value===null)return null;
     const {nextStep,...common}=value,{kind,...parameters}=nextStep;
+    if(request.promptNodes.some(n=>n.kind==='construction_next_operation'&&n.boundedRouteFormVersion===2)){
+      for(const obligation of parameters.nextInvestigation?.proofContract?.obligations??[]){
+        if(!Object.hasOwn(obligation,'opponentAssumption'))continue;
+        const assumption=obligation.opponentAssumption;
+        delete obligation.opponentAssumption;
+        if(assumption==='no_actions_except_legal_pass_and_phase_choices'&&!obligation.conditions.includes(assumption))
+          obligation.conditions.push(assumption);
+        projection.push({rule:'author_selected_temporal_opponent_condition',assumption,hostSelectedStrategy:false});
+      }
+    }
     const empty=Object.fromEntries(slots.filter(k=>k in original.properties).map(k=>[k,k==='strategicChanges'?[]:null]));
     const disposition=kind==='revise'?'revise':kind==='investigate'?'investigate':'retain';
     projection.push({from:path+'/nextStep',rule:'construction_semantic_operation_v1',kind,

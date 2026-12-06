@@ -1123,6 +1123,7 @@ export function createRosterPlanningWorkspaceServiceV1(input = {}) {
       deliberation: deliberationAvailability(),
       versionPins: {
         sourceLockHash: fixture.sourceLockHash,
+        ...(fixture.sourceRevisionHash ? {sourceRevisionHash:fixture.sourceRevisionHash} : {}),
         sourceSnapshotHash: fixture.sourceSnapshotHash,
         normalizedDatasetHash: fixture.normalizedDatasetHash,
         officialRulesVersion: fixture.officialRulesVersion,
@@ -1731,6 +1732,7 @@ export function createRosterPlanningWorkspaceServiceV1(input = {}) {
         session.setup.opponentInformationBoundary,
       versionPins: {
         sourceLockHash: fixture.sourceLockHash,
+        ...(fixture.sourceRevisionHash ? {sourceRevisionHash:fixture.sourceRevisionHash} : {}),
         sourceSnapshotHash: fixture.sourceSnapshotHash,
         normalizedDatasetHash: fixture.normalizedDatasetHash,
         officialRulesVersion: fixture.officialRulesVersion,
@@ -3490,6 +3492,7 @@ export function createRosterPlanningWorkspaceServiceV1(input = {}) {
         ? session.lockedRoster.baselinePlan.presetBinding.presetSource : null,
       fixture: {
         sourceLockHash: fixture.sourceLockHash,
+        ...(fixture.sourceRevisionHash ? {sourceRevisionHash:fixture.sourceRevisionHash} : {}),
         sourceSnapshotHash: fixture.sourceSnapshotHash,
         normalizedDatasetHash: fixture.normalizedDatasetHash,
         officialRulesVersion: fixture.officialRulesVersion,

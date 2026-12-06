@@ -314,6 +314,22 @@ export async function authorizeRosterComparisonContinuationV1({run,state,draft,p
     return {scheduled:[],authorWorkId:existing.id,alreadyAuthorized:true};
   }
   const cycle=await assessRosterProductHypothesisCycleV1({state,draft,readArtifact:run.readArtifact});
+  const retained=cycle.initialRetentionReturn;
+  if(retained?.reviewResultRef===policy.sourceReviewResultRef){
+    if(!retained.stopped||retained.status!=='rejected')fail('ROSTER_COMPARISON_NOT_AT_STOPPED_REVIEW');
+    const input=createRosterInitialRetentionFeedbackV1(retained);
+    if(state.work.some(w=>w.id===input.id))fail('ROSTER_COMPARISON_AUTHOR_ALREADY_SCHEDULED');
+    const grant={version:1,stage:'initial_retention',authorizationId:policy.authorizationId,
+      cycleId:cycle.id,authorWorkId:input.id,sourceReviewId:retained.reviewId,sourceReviewResultRef:retained.reviewResultRef,
+      previousReviewCount:retained.completedReviewCount,additionalReviewLimit:1,
+      expectedDraftRevision:draft.revision,expectedPlanHash:state.scope.plan};
+    input.inputs.comparisonReviewAuthorization={source:'literal',value:grant};
+    input.inputs.originalTeach={source:'evidence',id:'role:'+retained.teacherWorkId,pointer:'',scopeUsage:'historical_reference'};
+    input.question.instruction+=' 使用本次已有证据逐条回应最后审核。说明原比较的双方案、影响的取舍、接受的风险和可观察的重开条件；缺失的必要事实保留为缺失。';
+    await run.requestDecision(input);
+    return {scheduled:[input.id],authorWorkId:input.id,stage:grant.stage,alreadyAuthorized:false,
+      previousReviewCount:grant.previousReviewCount,additionalReviewLimit:1};
+  }
   const valueReview=state.work.find(w=>w.comparisonValueReviewCycleId===cycle.id
     &&w.resultRef===policy.sourceReviewResultRef);
   if(valueReview){

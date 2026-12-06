@@ -222,7 +222,7 @@ function spatialObservationInput(args){
   }
   return input;
 }
-const queryOperations={has:isRosterReadOnlyObservationV1};
+const queryOperations={has:operation=>operation==='map_deployment'||isRosterReadOnlyObservationV1(operation)};
 // Plan prose does not change the measured frozen scene. All other declared
 // dependencies stay in force; the exact source/parent/arguments below also bind
 // the physical army, terrain, phase, resources and query-specific choices.
@@ -325,6 +325,9 @@ function queryObservationIdentity({operation,descriptor,args,contextRef}){
 }
 export function isReusableRosterQueryReceiptV1(operation,receipt){
   if(!queryOperations.has(operation))return false;
+  if(operation==='map_deployment')return receipt?.schemaVersion==='starcraft_tmg_pregame_map_evidence_port_v1'
+    &&receipt.queryKind==='deployment_geometry'&&receipt.resultStatus==='certified_deployment_geometry'
+    &&receipt.mutatesRoomState===false&&Boolean(receipt.mapBinding?.roomFreezeHash&&receipt.deploymentGeometry?.bindingHash);
   if(['probability','threat_exchange'].includes(operation)
     &&receipt?.queryImplementationVersion!==PREGAME_COMBAT_QUERY_IMPLEMENTATION_VERSION)return false;
   if(operation==='bounded_joint_temporal'){
@@ -393,8 +396,12 @@ export async function findCompletedRosterQueryObservationV1(input){
     if(value?.operation!==operation
       ||!['completed','returned_to_model'].includes(value.status)
       ||!isReusableRosterQueryReceiptV1(operation,value.receipt)
-      ||value.receipt.laboratoryVersion!==descriptor.version
-      ||!sameScope(value.receipt,descriptor)
+      ||(operation==='map_deployment'
+        ?!scope?.map||work.bindings?.map!==scope.map||work.bindings?.army!==scope.army
+          ||!scope.releaseManifest||value.receipt.releaseBinding?.manifestHash!==scope.releaseManifest
+          ||value.receipt.releaseBinding?.runtimeHash!==descriptor.rulesRuntimeHash
+          ||value.receipt.mapBinding?.sourceStateHash!==descriptor.sourceStateHash
+        :value.receipt.laboratoryVersion!==descriptor.version||!sameScope(value.receipt,descriptor))
       ||!isDeepStrictEqual(queryObservationIdentity({operation,descriptor,args:value.request,contextRef:value.contextRef}),identity))continue;
     return {receipt:clone(value.receipt),
       originalWorkId:value.queryReuse?.originalWorkId??work.id,

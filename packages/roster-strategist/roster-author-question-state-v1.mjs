@@ -22,10 +22,10 @@ export const questionStates=[
     'An explicit author choice in this reply with reasons and conditions. Changing saved Plan intent still requires a structured mutation.'],
 ];
 export function authorQuestionStateSchema(){
-  const choices=index=>({type:'string',minLength:1,maxLength:65536,
-    enum:[...new Set(questionStates.map(row=>row[index]))]});
-  return {...obj({knowledge:choices(0),decisionRole:choices(1)}),
-    description:'Choose knowledge status AND its role in the current decision. Use one exact pair listed in questionStates; the mapper rejects all other combinations. An unresolved fact is not automatically a release-blocking prerequisite. The prior ledger label is not an instruction to preserve that dependency.'};
+  const values=options=>({type:'string',minLength:1,maxLength:65536,enum:options});
+  const kinds=[...new Set(questionStates.map(row=>row[0]))];
+  return {anyOf:kinds.map(knowledge=>obj({knowledge:values([knowledge]),
+    decisionRole:values(questionStates.filter(row=>row[0]===knowledge).map(row=>row[1]))}))};
 }
 
 
@@ -48,7 +48,7 @@ export function prepareRosterAuthorQuestionStateV1(request){
   for(const [k,v]of Object.entries(s.properties??{}))walk(v,path+'/properties/'+k);
   if(s.items)walk(s.items,path+'/items');for(const [i,v]of (s.anyOf??[]).entries())walk(v,path+'/anyOf/'+i);
  };walk(schema,'');if(!paths.length)return request;
- const version='1.0.0',contract=createStarcraftTmgOutputContractV1({id:'roster.workflow_author_question_state',version,
+ const version='1.1.0',contract=createStarcraftTmgOutputContractV1({id:'roster.workflow_author_question_state',version,
   schemaName:'roster_workflow_author_question_state_v1',providerSchema:schema,
   modelOwnedFields:Object.keys(schema.properties),hostOwnedFields:['artifactRef','acceptanceGranted'],
   mapperRef:{id:'roster.author_question_state',version,hash:hash('roster.author_question_state.v1')},
@@ -56,7 +56,7 @@ export function prepareRosterAuthorQuestionStateV1(request){
   description:'Explicit author knowledge and current decision dependency; exact legacy ledger mapping with unchanged source/semantic/release checks.'});
  const instruction='For every question emitted in THIS response schema, provide questionState={knowledge,decisionRole}, not classification. Select one exact listed pair. Existing ledger labels in context are history/semantic names, not instructions to preserve them. Decide separately whether the evidence answers the fact and whether the CURRENT adopted decision depends on that answer. An unknown future condition is not automatically a current prerequisite; a genuinely required legality/payment/adopted factual premise cannot be waived. Keep each question, rationale, citations and uncertainty. Host only maps your explicit pair, never answers or approves it. Required unresolved work still needs its authorized next step. All original evidence, permissions and release checks remain.';
  return {...request,authorQuestionState:{version:1,originalResponseFormat:clone(request.responseFormat),questionSchemaPaths:paths},
-  promptNodes:[...request.promptNodes,{kind:'author_question_state_contract',version:1,
+  promptNodes:[...request.promptNodes,{kind:'author_question_state_contract',version:1,pairSchemaVersion:2,
    questionStates:questionStates.map(([knowledge,decisionRole,classification,meaning])=>({knowledge,decisionRole,ledgerClassification:classification,meaning})),instruction}],
   userMessage:request.userMessage+'\n'+instruction,
   responseFormat:{kind:'provider_strict_json_schema',schemaName:contract.schemaName,outputContractRef:outputContractRefStarcraftTmgV1(contract),schema}};

@@ -1,3 +1,4 @@
+import {resolveWave4BattlefieldUnitMediaV1} from './wave4-battlefield-media-v1.mjs';
 import { wave3PortraitSubjects, wave3UnitMedia, wave3VoiceEvents } from "./wave3-battlefield-media-v1.mjs";
 
 const PUBLIC_ROOT = "/assets/client/battlefield/unit-comms/public-fallback";
@@ -91,6 +92,8 @@ export const STARCRAFT_TMG_BATTLEFIELD_MEDIA_POLICY_V1 = Object.freeze({
 });
 
 export function resolveStarcraftTmgBattlefieldUnitMediaV1(unitId, options = {}) {
+  const wave4 = resolveWave4BattlefieldUnitMediaV1(unitId, options);
+  if (wave4) return wave4;
   const unitKey = normalizeUnitKey(unitId);
   if (!unitKey) return null;
   const developmentInternal = options.releaseChannel === "development_internal";

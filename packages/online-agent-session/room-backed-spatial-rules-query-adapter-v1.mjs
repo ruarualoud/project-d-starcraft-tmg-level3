@@ -1,3 +1,5 @@
+import {queryChangedRangedPair,inspectConditionalRunForPair} from './changed-ranged-pair-query-v1.mjs';
+import {exactNativeShadePointRejectionV1} from './native-shade-point-rejection-v1.mjs';
 import { assertOfficialReleaseQueryBindingV2, assertSameOfficialQueryReleaseV2 } from '../source-data/official-release-context-v2.mjs';
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/transition-v1.mjs";
@@ -514,6 +516,19 @@ export function createStarcraftTmgRoomBackedSpatialRulesQueryAdapterV1(
       });
     }
     const args = object(request.arguments) ? request.arguments : {};
+    if (queryKind === 'assault.inspect_changed_pair') {
+      const state = aggregate.envelope.state;
+      if (options.enableChangedRangedPair !== true || authority.sceneScope?.kind !== 'live_room' ||
+          ![args.enemyUnitId,args.ownUnitId].every(id => state.pieces.some(p => p.id === id && p.isOnField && !p.isDestroyed)))
+        return unknown(authority,queryKind,'changed_ranged_pair_unavailable');
+      const result = await queryChangedRangedPair(state,authority,args);
+      if (result.status !== 'checked') return unknown(authority,queryKind,result.reason,{elapsedMs:result.elapsedMs});
+      if (options.enableConditionalRunWitness === true) {
+        const conditionalRun=await inspectConditionalRunForPair(state,authority,args,result);
+        return freeze({ok:true,authority:clone(authority),queryKind,precision:'exact',result:{...result,conditionalRun},rulesAuthority:true});
+      }
+      return freeze({ok:true, authority:clone(authority), queryKind, precision:'exact', result, rulesAuthority:true});
+    }
     if(queryKind==='ranged_activation_probability') {
       const expectedArguments=clone(STARCRAFT_TMG_SPATIAL_QUERY_CONTRACTS_V1[queryKind].arguments);
       const issue=inspectRangedActivationQueryArgumentsV1(args);
@@ -772,7 +787,8 @@ export function createStarcraftTmgRoomBackedSpatialRulesQueryAdapterV1(
           try { options.observeQueryBatchDiagnostic?.(freeze({
             schemaVersion: "starcraft_tmg_formation_query_diagnostic_v1",
             operation: "formation_query", roomId: authority.roomId, seatKey,
-            stateRevision: authority.stateRevision, ...event,
+            stateRevision: authority.stateRevision, stateHash: authority.stateHash,
+            queryKind, domainId: domain.domainId, ...event,
             observedAtMs: event.observedAtMs ?? Date.now(), receivedAtMs: Date.now(),
             rulesAuthority: false, trainingTruth: false,
           })); } catch { /* diagnostics never reject geometry */ }
@@ -842,6 +858,14 @@ export function createStarcraftTmgRoomBackedSpatialRulesQueryAdapterV1(
           trainingTruth: false,
         });
       } catch (error) {
+        if (error.code === 'FORMATION_OBJECTIVE_TARGETS_UNKNOWN') {
+          return unknown(authority, queryKind, error.code, {
+            failureStage: 'validate_query_arguments',
+            safeFailureClass: 'query_arguments_invalid',
+            geometryEvaluationAttempted: false,
+            repairContext: clone(error.repairContext), mayRepairSameChoice: true,
+          });
+        }
         return unknown(authority, queryKind, safeCode(error), {
           failureStage: "search_current_rules_domain",
           safeFailureClass: safeFailureClass(error),
@@ -989,11 +1013,13 @@ export function createStarcraftTmgRoomBackedSpatialRulesQueryAdapterV1(
       if (invalid && !(error instanceof OfficialSpatialProposalRejectionV1
         && error.reasonCode === 'SELECTED_SPATIAL_GAP_INPUT_HOST_DERIVED')) return invalid;
       const repairContext = invalid?.repairContext ?? describeStarcraftTmgActionParameterRepairContextV1(domain, proposal, failureCode, safeFailureDetail(error));
-      if (error instanceof OfficialSpatialProposalRejectionV1 && canReportSpatialCandidateRejectionV1(queryKind)) {
+      const spatialRejectionReason = error instanceof OfficialSpatialProposalRejectionV1
+        ? error.reasonCode : exactNativeShadePointRejectionV1(domain,error);
+      if (spatialRejectionReason && canReportSpatialCandidateRejectionV1(queryKind)) {
         return freeze({
           ok: true, queryKind, authority: clone(authority), precision: 'exact', rulesAuthority: true,
           result: { proposalAccepted: false, domainId: domain.domainId, scope: 'supplied_candidate_only',
-            reason: error.reasonCode, proposalHash: hashStarcraftTmgContract(suppliedProposal) },
+            reason: spatialRejectionReason, proposalHash: hashStarcraftTmgContract(suppliedProposal) },
           repairContext, source: STARCRAFT_TMG_ROOM_BACKED_SPATIAL_RULES_QUERY_ADAPTER_VERSION,
           mutationAuthority: false, confirmationAuthority: false, applyAuthority: false, trainingTruth: false,
         });

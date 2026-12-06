@@ -1,7 +1,7 @@
 // The complete immutable laboratory root, not just its identity, survives a
 // product restart. Existing sessions never silently rebuild a damaged root.
 import { closeSync, fsyncSync, linkSync, mkdirSync, openSync, readFileSync,
-  unlinkSync, writeFileSync } from 'node:fs';
+  renameSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
@@ -17,7 +17,17 @@ function freeze(value) {
   return Object.freeze(value);
 }
 
-export function createPlanningLaboratorySourceStoreV1({ directory }) {
+function linklessPublish(staging,temporary,published) {
+  const payload=path.join(staging,'snapshot.gz');
+  renameSync(temporary,payload);
+  try {renameSync(staging,published);}
+  catch(e) {
+    unlinkSync(payload);
+    if(!['ENOTEMPTY','EEXIST'].includes(e.code))throw e;
+  }
+}
+
+export function createPlanningLaboratorySourceStoreV1({ directory, verifyAuthority=verifyOfficialStandardRoomInitialStateAuthorityV1 }) {
   if (typeof directory !== 'string' || !directory.trim()) {
     throw new Error('PLANNING_LAB_SOURCE_DIRECTORY_REQUIRED');
   }
@@ -36,7 +46,7 @@ export function createPlanningLaboratorySourceStoreV1({ directory }) {
       if (envelope.schema !== SCHEMA || hash(envelope.scope) !== scopeHash) {
         throw new Error('SOURCE_SCOPE_MISMATCH');
       }
-      verifyOfficialStandardRoomInitialStateAuthorityV1(envelope.authority);
+      verifyAuthority(envelope.authority);
       return freeze(envelope.authority);
     } catch (cause) {
       throw Object.assign(new Error('PLANNING_LAB_SOURCE_SNAPSHOT_INVALID', { cause }), {
@@ -51,10 +61,11 @@ export function createPlanningLaboratorySourceStoreV1({ directory }) {
       const scopeHash = hash(scope);
       if (loaded.has(scopeHash)) return loaded.get(scopeHash);
       const file = path.join(root, `${scopeHash}.json.gz`);
-      let authority = read(file, scopeHash);
+      const published=file+'.published';
+      let authority = read(file, scopeHash) ?? read(path.join(published,'snapshot.gz'),scopeHash);
       if (!authority) {
         authority = create();
-        verifyOfficialStandardRoomInitialStateAuthorityV1(authority);
+        verifyAuthority(authority);
         const bytes = gzipSync(JSON.stringify({ schema: SCHEMA, scope, authority }));
         mkdirSync(root, { recursive: true, mode: 0o700 });
         const temporary = path.join(root, `.${scopeHash}.${randomUUID()}.tmp`);
@@ -68,10 +79,20 @@ export function createPlanningLaboratorySourceStoreV1({ directory }) {
           // If two constructors race, both consume the first complete snapshot.
           linkSync(temporary, file);
         } catch (error) {
-          if (error.code !== 'EEXIST') throw error;
-          authority = read(file, scopeHash);
+          if (['ENOTSUP','EOPNOTSUPP','EPERM'].includes(error.code)) {
+            const staging=temporary+'.dir';
+            mkdirSync(staging,{mode:0o700});
+            try {
+              // A nonempty directory cannot replace a concurrently published one on exFAT.
+              linklessPublish(staging,temporary,published);
+            } finally {
+              try { rmdirSync(staging); } catch (e) { if(e.code!=='ENOENT')throw e; }
+            }
+            authority=read(path.join(published,'snapshot.gz'),scopeHash);
+          } else if (error.code==='EEXIST') authority=read(file,scopeHash);
+          else throw error;
           if (!authority) throw new Error('PLANNING_LAB_SOURCE_PUBLICATION_LOST');
-        } finally { unlinkSync(temporary); }
+        } finally { try { unlinkSync(temporary); } catch(e) { if(e.code!=='ENOENT') throw e; } }
       }
       authority = freeze(authority);
       loaded.set(scopeHash, authority);

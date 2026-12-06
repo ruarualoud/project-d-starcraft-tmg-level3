@@ -11,7 +11,14 @@ export async function projectRosterDecisionFactSlotsV1({state,readArtifact,reads
   const packet={kind:'authoritative_decision_facts',version:1,draftRef:state.draftRef,
     bindings:copy(state.scope),policy:copy(ROSTER_FACT_POLICY_V1),slots:[],missing:[]};
   if(!entry||Object.entries(entry.bindings??{}).some(([k,v])=>state.scope[k]!==v)){
-    packet.missing.push({source:id,reason:'current_builder_not_available'});return packet;}
+    const draft=state.draftRef ? await readArtifact(state.draftRef) : null;
+    if(!entry&&draft?.mode==='editable'&&draft.revision===state.draftRevision
+      &&draft.candidateInput?.units?.length===0&&draft.candidateInput?.tacticalCardRecordKeys?.length===0){
+      packet.emptyDraft={candidateInput:copy(draft.candidateInput),draftRef:state.draftRef,
+        nativeAuditAvailable:false,authorMaySelectPurchases:true,
+        instruction:'当前可编辑军表为空，尚无所购单位或战术卡可作整军审计。请根据当前席位的 Builder 菜单选择单位、卡与升级，提交结构化候选和初步 Plan。'};
+    }else packet.missing.push({source:id,reason:'current_builder_not_available'});
+    return packet;}
   const audit=await readArtifact(entry.artifactRef);
   if(!Array.isArray(audit?.audit?.units)||audit.readOnly!==true||audit.clientSuppliedLegalityAccepted!==false){
     packet.missing.push({source:id,reason:'not_native_builder_audit'});return packet;}

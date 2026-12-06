@@ -1,3 +1,5 @@
+import {retainedPurchaseChoiceProjectionV1} from '../roster-strategist/roster-author-purchase-library-v1.mjs';
+import {selectRosterCurrentDiscoveryReceiptsV1} from '../roster-strategist/roster-frozen-task-inputs-v1.mjs';
 import {rosterOpponentIsUnknownV1,rosterImportedExperienceHasFrozenOpponentV1} from '../roster-strategist/roster-opponent-knowledge-v1.mjs';
 import {rosterResourceChoiceRequestV1} from '../roster-strategist/roster-resource-choice-v1.mjs';
 import {projectRosterConstructionInquiryRecoveryV1} from '../roster-strategist/roster-construction-inquiry-return-v1.mjs';
@@ -14,12 +16,32 @@ import {createReadStream} from 'node:fs';
 import {isDeepStrictEqual} from 'node:util';
 import {isExplicitlyRecoverableProviderDispatchV1,isExplicitLatestProviderRetryV1,matchesReturnedRosterProviderReplyV1} from '../secure-provider-runtime/provider-dispatch-recovery-v1.mjs';
 import {createInterface} from 'node:readline';
+import {rosterExactBudgetRecoveryV1} from '../roster-strategist/roster-workflow-exact-budget-options-v1.mjs';
 import {encodeRosterProviderInputV1} from '../roster-strategist/roster-prompt-evidence-encoding-v1.mjs';
 
+async function continuitySnapshotRecovery(state,work,request,readArtifact){
+  if(work.reviewDomain!=='plan_continuity'||work.draftRevision!==state.draftRevision
+    ||work.failure?.dispatchOutcome!=='completed_invalid'||work.operationState?.pending
+    ||request?.assignedQuestionReviewState?.selectionSchemaVersion!==3)return null;
+  const inputs=request.promptNodes?.find(n=>n.kind==='workflow_role_assignment'&&n.workId===work.id)?.inputs;
+  const errors=work.operationState?.correction?.errors??[];
+  if(!inputs||inputs.currentBoardReadScope||!errors.some(e=>e.code==='final_fact_source_required')
+    ||!errors.every(e=>['final_fact_claim_not_current','final_fact_source_required'].includes(e.code)))return null;
+  const {snapshot}=selectRosterCurrentDiscoveryReceiptsV1({evidence:state.evidence,scope:state.scope});
+  if(!snapshot)return null;
+  const body=await readArtifact(snapshot.artifactRef);
+  if(body.status!=='completed'||body.operation!=='inspect'||body.toolProofScope?.operation!=='inspect'
+    ||!body.receipt?.board?.missionMarkers?.length)return null;
+  return {workId:work.id,originalReplyRef:work.operationState.correction.originalReplyRef,
+    repairKind:'continuity_current_board_sources',recoveryKey:'continuity-current-board-v1:'+work.id+':'+snapshot.artifactRef,
+    instruction:'Read the current setup board, deployment rules and mission data now delivered under the same immutable source numbers. Evaluate each carried question against the exact current Plan. Cite original sources for any actual factual conflict; preserve real geometry gaps, untested hypotheses, and unsupported routes. Markers and setup fields alone do not prove arrival.'};
+}
 export function rosterProductConstructionTeachInputV1(work){
   return {source:'evidence',id:'role:'+work.id,pointer:'',
     scopeUsage:work.status==='superseded'?'historical_reference':'current_dependency'};
 }
+
+import {supplyRosterExternalRouteObservationV1} from '../roster-strategist/roster-external-route-observation-v1.mjs';
 
 export async function reconcileRosterProductOwnerBoundaryV1({run,readiness}){
   // Only the source-qualified, once-only reconsideration constructor may
@@ -29,22 +51,25 @@ export async function reconcileRosterProductOwnerBoundaryV1({run,readiness}){
 }
 import {projectRosterProviderInstructionsV1} from './roster-planning-secure-deliberation-factory-v1.mjs';
 import {rosterWorkflowTransportResumeWorkV1} from './roster-workflow-provider-boundary-v1.mjs';
-import {projectRosterCompletedReadRecoveryV1,projectRosterWorkflowSavedSchemaRevalidationV1,projectRosterWorkflowFeedbackRecoveryV1} from '../roster-strategist/roster-workflow-read-role-v1.mjs';
+import {projectRosterInheritedQuestionRecoveryV1,projectRosterCompletedReadRecoveryV1,projectRosterWorkflowSavedSchemaRevalidationV1,projectRosterWorkflowFeedbackRecoveryV1} from '../roster-strategist/roster-workflow-read-role-v1.mjs';
 import {projectRosterCommandEnvelopeRecoveryV1} from '../roster-strategist/roster-decision-envelope-v1.mjs';
 import {projectRosterAuthorDecisionHandoffV1} from '../roster-strategist/roster-workflow-author-handoff-v1.mjs';
-import {projectRosterNativeRejectionRevalidationV1,projectRosterDiagnosticFeedbackRecoveryV1,projectRosterControlDiagnosticsRevalidationV1,projectRosterParticipantBindingRevalidationV1} from '../roster-strategist/roster-native-fact-claims-v1.mjs';
+import {projectRosterPrintedRuleRevalidationV1,projectRosterNativeRejectionRevalidationV1,projectRosterDiagnosticFeedbackRecoveryV1,projectRosterControlDiagnosticsRevalidationV1,projectRosterParticipantBindingRevalidationV1} from '../roster-strategist/roster-native-fact-claims-v1.mjs';
 import {requestRosterHypothesisCycleV1,assessRosterProductHypothesisCycleV1,rosterProductHypothesisCycleIdV1,
   progressRosterProductComparisonV1,authorizeRosterComparisonContinuationV1} from './roster-hypothesis-cycle-v1.mjs';
 import {createRosterWorkflowAcceptanceV1,rosterWorkflowAcceptanceMatchesDraftV1} from './roster-workflow-acceptance-v1.mjs';
 import {publishRosterWorkflowAcceptanceFileV1} from './roster-workflow-acceptance-store-v1.mjs';
 import {projectRosterWorkflowReadDeliveryRecoveryV1} from '../roster-strategist/roster-workflow-read-context-v1.mjs';
 import {createRosterWorkflowGraphV1} from '../roster-strategist/roster-workflow-graph-v1.mjs';
-import {ROSTER_WORKFLOW_INPUT_DELIVERY_VERSION_V1,rosterWorkflowCanReflowInputV1} from '../roster-strategist/roster-workflow-input-delivery-v1.mjs';
+import {ROSTER_WORKFLOW_INPUT_DELIVERY_VERSION_V1,ROSTER_WORKFLOW_DICTIONARY_DELIVERY_V1,ROSTER_WORKFLOW_MAP_DELIVERY_V1,rosterWorkflowCanReflowInputV1,rosterWorkflowContextLimitRejectionV1} from '../roster-strategist/roster-workflow-input-delivery-v1.mjs';
+import {rosterMapTerrainDirectoryV1} from '../roster-strategist/roster-workflow-review-context-v1.mjs';
 import {projectRosterReadOnlyToolFixV1} from '../roster-strategist/roster-read-only-query-recovery-v1.mjs';
 import {projectRosterSavedMenuSelectorRecoveryV1} from '../roster-strategist/roster-workflow-laboratory-v1.mjs';
 import {projectRosterCandidateMultiplicityRecoveryV1} from '../roster-strategist/roster-workflow-candidate-context-v1.mjs';
 import {projectRosterComparisonParticipantRevalidationV1} from '../roster-strategist/roster-comparison-participant-preflight-v1.mjs';
-import {projectRosterMapOfferRecoveryV1} from '../roster-strategist/roster-tool-proof-scope-v1.mjs';
+import {boundRosterDeploymentGuardEditV1} from '../roster-strategist/roster-work-order-edit-command-v1.mjs';
+import {boundRosterSourceRuleInquiryV1,boundRosterExperimentBuilderOperation,boundRosterExperimentMarkerRoute,boundRosterExperimentMapFacts,boundRosterMapAndCurrentLegality} from '../roster-strategist/roster-experiment-operation-command-v1.mjs';
+import {projectRosterBoundedRouteFeedbackV1,projectRosterMapOfferRecoveryV1} from '../roster-strategist/roster-tool-proof-scope-v1.mjs';
 import {projectRosterBudgetOwnerRecoveryV1} from '../roster-strategist/roster-workflow-readiness-v1.mjs';
 import {projectRosterComparisonResourceRevalidationV1} from '../roster-strategist/roster-comparison-owner-choice-v1.mjs';
 import {projectRosterBuilderChoiceFeedbackRecoveryV1} from '../roster-strategist/roster-author-question-contract-v1.mjs';
@@ -59,7 +84,7 @@ function decodeTraceRecord(line,lineNumber){
   }catch{/* Retain original bytes on disk; expose the gap without inventing its contents. */}
   return {kind:'trace_record_unreadable',lineNumber,byteLength:Buffer.byteLength(line),contentRecovered:false};
 }
-export async function createRosterDecisionProductJourneyV1({directory,openWorkflow,prepareSeed,prepareExisting,liveAvailable,readConditionalExperiences,prepareConditionalExperienceImport,readLaunchDraft}){
+export async function createRosterDecisionProductJourneyV1({directory,openWorkflow,prepareSeed,prepareExisting,liveAvailable,readConditionalExperiences,prepareConditionalExperienceImport,readLaunchDraft,dualAuthoredRoomsAvailable=false}){
   await fs.mkdir(directory,{recursive:true});
   const active=new Map(),runs=new Map(),terminalErrors=new Map();
   const folder=id=>{if(!validId(id))fail('ROSTER_DECISION_JOURNEY_ID_INVALID',400);return path.join(directory,id);};
@@ -79,6 +104,7 @@ export async function createRosterDecisionProductJourneyV1({directory,openWorkfl
       // new record into it, truncate it, or pretend to recover its contents.
       const separator=size&&tail[0]!==10?'\n':'';
       await file.writeFile(separator+JSON.stringify({at:new Date().toISOString(),...value})+'\n');
+      await file.sync();
     }finally{await file.close();}
   }
   async function providerDispatches(id,state,contexts){
@@ -150,7 +176,7 @@ export async function createRosterDecisionProductJourneyV1({directory,openWorkfl
       ?{code:'ROSTER_DECISION_RECONCILIATION_REQUIRED',stoppedReviewDomains:[strategyCycle.comparisonStop],previousFailure:recordedFailure}
       :recordedFailure;
     return {schema:'roster_decision_product_journey_v1',workflowId:id,status:active.has(id)?'running':formalPlanAccepted?'accepted':blocked?'blocked':metadata.status==='running'?'interrupted':metadata.status,
-      running:active.has(id),pauseRequested:active.get(id)?.stop===true,setup:metadata.seed.setup,mode:metadata.seed.mode,
+      dualAuthoredRoomsAvailable,running:active.has(id),pauseRequested:active.get(id)?.stop===true,setup:metadata.seed.setup,mode:metadata.seed.mode,
       draftRevision:state.draftRevision,draft,progress:metadata.progress??null,failure,
       interrupted:metadata.status==='running'&&!active.has(id),
       work:state.work.map(work=>({id:work.id,role:work.role,status:work.status,failure:work.failure??null})),
@@ -226,9 +252,13 @@ export async function createRosterDecisionProductJourneyV1({directory,openWorkfl
     try{return await execute({ownership});}
     finally{held=false;runs.delete(id);await release();}
   }
+  async function supplyExternalRouteObservation(id,{report,sourceResultRef}){
+    return withWorkflowWriter(id,async()=>supplyRosterExternalRouteObservationV1({run:await open(id,await record(id)),report,sourceResultRef}));
+  }
   async function readAcceptanceFile(id){
-    return readJson(path.join(folder(id),'acceptance.json')).catch(error=>{
-      if(error.code==='ENOENT')return null;throw error;});
+    const file=path.join(folder(id),'acceptance.json');
+    try{return await readJson(file);}catch(e){if(e.code!=='ENOENT')throw e;}
+    return readJson(path.join(file+'.published','snapshot.json')).catch(e=>{if(e.code==='ENOENT')return null;throw e;});
   }
   async function readAccepted(id){
     const metadata=await record(id),bundle=await readAcceptanceFile(id);
@@ -244,6 +274,22 @@ export async function createRosterDecisionProductJourneyV1({directory,openWorkfl
       fail('ROSTER_DECISION_ACCEPTANCE_STALE_REVISION');
     }
     return bundle;
+  }
+  async function readAcceptedAuthoredSeat(id,{seatKey,expectedRevision}) {
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1)
+      fail('ROSTER_DECISION_ACCEPTANCE_REVISION_REQUIRED',400);
+    const metadata=await record(id);
+    const seed=metadata.seed;
+    if (metadata.origin?.kind==='existing_revision' || seed.mode!=='editable'
+      || seed.setup.sideKey!==seatKey || seed.candidateInput.sideKey!==seatKey
+      || seed.candidateInput.units.length!==0 || seed.candidateInput.tacticalCardRecordKeys.length!==0)
+      fail('ROSTER_DECISION_EMPTY_AUTHORED_SEAT_REQUIRED');
+    const accepted=await readAccepted(id);
+    if (accepted.draftRevision!==expectedRevision || accepted.sessionReceipt.mode!=='editable'
+      || accepted.plan.sideKey!==seatKey || accepted.candidateInput.sideKey!==seatKey
+      || accepted.candidateInput.factionRecordKey!==seed.setup.factionRecordKey)
+      fail('ROSTER_DECISION_AUTHORED_SEAT_BINDING_MISMATCH');
+    return {setup:structuredClone(seed.setup),accepted};
   }
   async function acknowledgeAcceptance(id,metadata,bundle){
     // The immutable accepted artifact is authoritative. A crash after its
@@ -329,6 +375,12 @@ export async function createRosterDecisionProductJourneyV1({directory,openWorkfl
       const ref=work.operationState?.correction?.originalReplyRef;if(!ref)continue;
       const call=work.operationState.calls.findLast(c=>c.replyRef===ref);if(!call)continue;
       const [reply,request]=await Promise.all([run.readArtifact(ref),run.readArtifact(call.requestRef)]);
+      if(retainedPurchaseChoiceProjectionV1({work,request,reply}) && !metadata.schemaRevalidations?.some(row=>row.kind==='purchase_choice_inner_form' && row.replyRef===ref)){
+        await run.revalidateRoleReply({workId:work.id,reason:'purchase_choice_inner_form'});
+        const record={kind:'purchase_choice_inner_form',workId:work.id,replyRef:ref,at:new Date().toISOString()};
+        metadata.schemaRevalidations=[...(metadata.schemaRevalidations??[]),record];await save(metadata.workflowId,metadata);
+        await event(metadata.workflowId,record);recovered++;continue;
+      }
       const envelope=await projectRosterCommandEnvelopeRecoveryV1({state,work,readArtifact:run.readArtifact})
         ??await projectRosterInventoryClaimRecoveryV1({state,work,readArtifact:run.readArtifact})
         ??projectRosterCompletedReadRecoveryV1({state,work,reply,request,
@@ -350,6 +402,17 @@ export async function createRosterDecisionProductJourneyV1({directory,openWorkfl
         await save(metadata.workflowId,metadata);await event(metadata.workflowId,{kind:'strategy_author_handoff',...record});
         recovered++;continue;
       }
+      const assignment=request.promptNodes.find(n=>n.kind==='workflow_role_assignment');
+      const empty=assignment?.inputs?.draft?.value?.candidateInput;
+      const openingRecoveryKey='initial_purchase_authority:'+ref;
+      if(work.id==='product:initial-army-and-plan' && empty?.units?.length===0 && empty.tacticalCardRecordKeys?.length===0
+        && work.failure?.dispatchOutcome==='completed_invalid' && !request.promptNodes.some(n=>n.kind==='initial_purchase_authority')
+        &&work.operationState.correction.errors.some(e=>e.code==='author_choice_requires_author_action'||e.code==='investigation_proof_claim_path' && e.planClaimPath==='/plan')
+        &&!metadata.feedbackRecoveries?.some(row=>row.recoveryKey===openingRecoveryKey)){
+        await run.resumeRoleCorrection({workId:work.id,reason:'The opening author now receives the explicit draft-before-audit purchase contract. Submit the actual author choice or select specific missing evidence. Keep the prior retain response and all costs.'});
+        metadata.feedbackRecoveries=[...(metadata.feedbackRecoveries??[]),{recoveryKey:openingRecoveryKey,workId:work.id,at:new Date().toISOString()}];
+        await save(metadata.workflowId,metadata);recovered++;continue;
+      }
       const delivery=await projectRosterWorkflowReadDeliveryRecoveryV1({state,work,store:{get:run.readArtifact}});
       if(delivery&&!metadata.feedbackRecoveries?.some(record=>record.recoveryKey===delivery.recoveryKey)){
         await run.resumeRoleCorrection({workId:work.id,
@@ -359,22 +422,30 @@ export async function createRosterDecisionProductJourneyV1({directory,openWorkfl
         await save(metadata.workflowId,metadata);await event(metadata.workflowId,{kind:'read_delivery_recovery_queued',...record});
         recovered++;continue;
       }
-      const plan=await projectRosterSavedProposalRecoveryV1({state,work,readArtifact:run.readArtifact})
+      const plan=await projectRosterInheritedQuestionRecoveryV1({state,work,request,reply,readArtifact:run.readArtifact})
+        ??await projectRosterSavedProposalRecoveryV1({state,work,readArtifact:run.readArtifact})
          ??await projectRosterHostStepKindRecoveryV1({state,work,readArtifact:run.readArtifact})
          ??await projectRosterEmptyCandidateRecoveryV1({state,work,readArtifact:run.readArtifact})
         ??await projectRosterInventoryClaimRecoveryV1({state,work,readArtifact:run.readArtifact})
         ??projectRosterWorkflowSavedSchemaRevalidationV1({state,work,reply,request,
         directory:state.evidence.map((entry,index)=>({...entry,number:index+1}))})
+        ??await projectRosterPrintedRuleRevalidationV1({state,work,request,reply,readArtifact:run.readArtifact})
         ??await projectRosterNativeRejectionRevalidationV1({state,work,reply,readArtifact:run.readArtifact})
         ??await projectRosterControlDiagnosticsRevalidationV1({state,work,reply,request,readArtifact:run.readArtifact})
         ??await projectRosterParticipantBindingRevalidationV1({state,work,reply,request,readArtifact:run.readArtifact})
         ??await projectRosterComparisonParticipantRevalidationV1({state,work,readArtifact:run.readArtifact})
         ??projectRosterComparisonResourceRevalidationV1({state,work,reply,request});
       if(!plan){
-        const sourceRequest=work.operationState.correction.errors?.every(e=>e.code==='unchanged_investigation_authorization')
-          ?await run.readArtifact(work.operationState.calls[0].requestRef):undefined;
+        const baseline=request.promptNodes?.find(n=>n.kind==='local_contract_feedback');
+        const sourceCall=work.operationState.correction.errors?.every(e=>e.code==='unchanged_investigation_authorization')
+          ?work.operationState.calls[0]:baseline?.originalOutput?.decisions?.[0]?.nextStep
+            ?work.operationState.calls.find(c=>c.replyRef===baseline.originalReplyRef):null;
+        const sourceRequest=sourceCall?await run.readArtifact(sourceCall.requestRef):undefined;
         const feedback=await run.refreshBuilderRejectionDiagnostics?.({workId:work.id,request})
+          ??await continuitySnapshotRecovery(state,work,request,run.readArtifact)
+          ??projectRosterBoundedRouteFeedbackV1({state,work,request,descriptor:run.tools()})
           ??await projectRosterMapOfferRecoveryV1({state,work,request,descriptor:run.tools(),readArtifact:run.readArtifact})
+          ??await rosterExactBudgetRecoveryV1({state,work,request,readArtifact:run.readArtifact})
           ??await projectRosterBudgetCapabilityRecoveryV1({state,work,request,readArtifact:run.readArtifact})
           ??projectRosterConstructionInquiryRecoveryV1({state,work,request})
           ??projectRosterBudgetOwnerRecoveryV1({state,work,request})
@@ -382,7 +453,7 @@ export async function createRosterDecisionProductJourneyV1({directory,openWorkfl
           ??await projectRosterDiagnosticFeedbackRecoveryV1({state,work,reply,request,readArtifact:run.readArtifact})
           ??projectRosterWorkflowFeedbackRecoveryV1({work,reply,request,sourceRequest});
         if(!feedback||metadata.feedbackRecoveries?.some(r=>r.recoveryKey===feedback.recoveryKey))continue;
-          const reason=['construction_inquiry_scope','construction_inquiry_context','construction_inquiry_instruction','map_proof_offer_registration','budget_search_capability','budget_author_responsibility','builder_candidate_choice_handoff','plan_source_read_phase','operation_step_parameters'].includes(feedback.repairKind)?feedback.instruction
+          const reason=['scoped_source_patch_question','bound_patch_question_pair','assigned_question_patch_selection','continuity_current_board_sources','assigned_question_named_slots','assigned_question_selection_form','author_question_state_pairs','native_exact_budget_options','owner_alternate_operation_form','owner_revision_requires_edit','unassigned_comparison_owner','review_adjacent_page_source','review_exclusive_operation','review_rubric_quote_ownership','construction_plan_claim_section','builder_page_summary_sources','bounded_marker_route','construction_repair_source','construction_inquiry_scope','construction_inquiry_context','construction_inquiry_instruction','map_proof_offer_registration','budget_search_capability','budget_author_responsibility','builder_candidate_choice_handoff','plan_source_read_phase','operation_step_parameters'].includes(feedback.repairKind)?feedback.instruction
             :feedback.repairKind==='scoped_coverage_form'
             ?'C12 coverage form repair: the old wire schema allowed an empty dataQuestions table although semantic coverage required every authorized observation. The current form explicitly requires the same local observation identities, including answered ones. Fill each classification, publicReason and actual evidenceNumbers yourself; prose alone does not classify it. One corrected review only, no source approval, new experiment, Native replay, historical rewrite or renewed recovery under form v1. Parent questions remain with their owner.'
             :feedback.repairKind==='native_missing_path_feedback'
@@ -399,6 +470,8 @@ export async function createRosterDecisionProductJourneyV1({directory,openWorkfl
             ?'P2/P3/P5 product repair: the Web/App facade now exposes the existing Native bounded_arrival_control and bounded_unit_temporal methods. Read the CURRENT descriptor; the previous missing-offer list is historical, not current capability truth. The rejected reply also mixed disposition=revise and a non-null mutation with workflowBlocker, whose command requires retain/mutation=null/nextInvestigation=null. Choose your next operation explicitly: an actual independent revision with workflowBlocker=null and necessary questions preserved, a supported inquiry, or a supported external blocker without mutation. The temporal tool only proves a bounded single-unit conditional arrival, not earliest arrival, a whole-army schedule, guaranteed control or future VP. One author correction after this concrete source fix; no host-selected roster/strategy, edited paid reply, automatic answer, Native replay, counter/fee reset or renewed grant under the new diagnostic.'
             :feedback.repairKind==='inquiry_selection_feedback'
             ?'C12 exact inquiry-selection feedback now shows the actual selected predicate and its current classification, available necessary-fact addresses and the first append address. The old stopped correction omitted this distinction and excluded the selected answered question from focus. One author correction only: explicitly choose a genuinely new necessary question or make the intended structured draft/Plan decision; preserve the already answered candidate audit. A preliminary conditional Plan need not await final-budget release, but Host selects neither roster nor strategy. Preserve old calls, questions, counters and fees; no Native replay, automatic answer, new global Teach or renewed grant under selection v1.'
+            :feedback.repairKind==='bound_returned_author_questions'
+            ?'The prior free-text form omitted or paraphrased a returned question. Use the fixed assignedAnswers slots for the exact original and returned questions. Author the classification, source-backed reason, and your decision. Select or revise your own opening, authorize a useful bounded inquiry, or state a specific remaining blocker. The source verdict and prior replies are preserved; no experiment or acceptance is implied.'
             :feedback.repairKind==='author_exact_question_merge'
             ?'P2/P5 actual A ledger contract repair: old command preserved every numbered entry but offered no way to merge exact duplicate predicates rejected by coverage. One explicit author merge may choose classification/reason/sources; Host only preserves originals and remaps references. Different predicates, conflicting operations and competing proof obligations cannot be silently merged. No question/fact/Plan approval, edited paid reply, Native replay or counter/fee reset. Current merge-version requests cannot renew this grant.'
             :feedback.repairKind==='comparison_review_scope_selection'
@@ -465,7 +538,7 @@ export async function createRosterDecisionProductJourneyV1({directory,openWorkfl
         recovered++;continue;
       }
       if(!plan||metadata.schemaRevalidations?.some(r=>r.revalidationKey===plan.revalidationKey))continue;
-       const reason=['candidate_host_empty_fields','comparison_resource_fact_identity'].includes(plan.repairKind)?plan.instruction:plan.repairKind==='premise_aggregate_author_handoff'
+       const reason=['named_review_read_before_findings','initial_retention_decision_source','inherited_review_question_identity','candidate_host_empty_fields','comparison_resource_fact_identity','empty_initial_plan_intent','printed_rule_citation','single_named_coverage_check','explicit_builder_page_citation_union'].includes(plan.repairKind)?plan.instruction:plan.repairKind==='premise_aggregate_author_handoff'
          ?'P5 review responsibility repair: exact supported aggregate labels cannot override a reviewer-rejected premise/tradeoff. Host derives rejection from the unchanged detailed findings and returns it to the strategic author rather than asking the reviewer to duplicate the rejection. Revalidate the saved paid reply once through ordinary schema, source and quote checks. No evidence, Plan, strategy or closure approval; no new Provider/Native call, counter reset or history rewrite. The author must address the retained rejection.'
          :plan.repairKind==='comparison_participant_arm_scope'
          ?'C12 concrete participant-gate repair: configuration replacements use the explicit actor union across arms, v6 measurement subjects remain required in their own arm, and frozen opponent upgrade aliases come from the same bound Native source rather than an own-faction-only menu. The unchanged paid reply now passes this deterministic check. Revalidate it ONCE through the original request and all ordinary schema/read/semantic gates. No participant insertion, altered reply, strategy approval, Provider/Native replay, counter reset or renewed recovery under diagnostic v3.'
@@ -606,20 +679,31 @@ export async function createRosterDecisionProductJourneyV1({directory,openWorkfl
     const state=await run.inspect();
     const work=state.work.filter(w=>w.status==='needs_repair'&&w.operationState?.pending
       &&w.failure?.code==='ROSTER_WORKSPACE_PROVIDER_RESPONSE_REJECTED'
-      &&!w.operationState.contextReflows?.some(r=>r.inputDeliveryVersion===ROSTER_WORKFLOW_INPUT_DELIVERY_VERSION_V1));
+      &&!w.operationState.contextReflows?.some(r=>r.inputDeliveryVersion===ROSTER_WORKFLOW_MAP_DELIVERY_V1));
     if(!work.length)return 0;
     const contexts=new Set(work.map(w=>w.operationState.pending.contextHash));
     const {latest}=await providerDispatches(metadata.workflowId,state,contexts);
     let count=0;
     for(const w of work){
       const dispatch=latest.get(w.operationState.pending.contextHash);
-      if(dispatch?.status!=='response_rejected'||dispatch.rejection?.httpStatus!==400
-        ||dispatch.rejection.contextLengthExceeded!==true)continue;
+      if(dispatch?.status!=='response_rejected'||!rosterWorkflowContextLimitRejectionV1(dispatch.rejection))continue;
       const request=await run.readArtifact(w.operationState.pending.requestRef);
-      if(!rosterWorkflowCanReflowInputV1({operationState:w.operationState,request,
-        inputDeliveryVersion:ROSTER_WORKFLOW_INPUT_DELIVERY_VERSION_V1}))continue;
-      await run.reflowProviderContext({workId:w.id,dispatch,inputDeliveryVersion:ROSTER_WORKFLOW_INPUT_DELIVERY_VERSION_V1,
-        reason:'Rebuild only the explicitly context-rejected older input with shared source directories and exact child reads; retain original request, sources, counters and unknown fee. Never retry identical current-version input.'});
+      const current=request.promptNodes?.find(n=>n.kind==='workflow_input_delivery')?.version;
+      let inputDeliveryVersion=current===ROSTER_WORKFLOW_INPUT_DELIVERY_VERSION_V1
+        ?ROSTER_WORKFLOW_DICTIONARY_DELIVERY_V1:ROSTER_WORKFLOW_INPUT_DELIVERY_VERSION_V1;
+      if(current===ROSTER_WORKFLOW_DICTIONARY_DELIVERY_V1){
+        const assignment=request.promptNodes.find(n=>n.kind==='workflow_role_assignment');
+        if(!Object.entries(assignment?.inputs??{}).some(([k,v])=>/^currentMapGeometry\d+$/u.test(k)
+          &&v.source==='evidence'&&v.pointer==='/receipt'&&rosterMapTerrainDirectoryV1(v.value)))continue;
+        inputDeliveryVersion=ROSTER_WORKFLOW_MAP_DELIVERY_V1;
+      }
+      if(!rosterWorkflowCanReflowInputV1({operationState:w.operationState,request,inputDeliveryVersion}))continue;
+      if(inputDeliveryVersion===ROSTER_WORKFLOW_DICTIONARY_DELIVERY_V1){
+        const compact=encodeRosterProviderInputV1(request,'roster_evidence_dictionary_v1');
+        if(!Number.isFinite(dispatch.inputCharactersAfterEncoding)||compact.afterCharacters>=dispatch.inputCharactersAfterEncoding)continue;
+      }
+      await run.reflowProviderContext({workId:w.id,dispatch,inputDeliveryVersion,
+        reason:'Rebuild the explicitly context-rejected older input under a changed delivery contract. Retain original request, sources, semantic counters and unknown fee. No identical replay.'});
       await event(metadata.workflowId,{kind:'capacity_rejected_input_reflowed',workId:w.id,
         originalRequestId:dispatch.requestId,originalContextHash:dispatch.contextHash,
         originalCostStatus:dispatch.costStatus,historyReset:false,nativeReplay:false});count++;
@@ -672,10 +756,48 @@ export async function createRosterDecisionProductJourneyV1({directory,openWorkfl
       const metadata=await record(id),run=await open(id,metadata),state=await run.inspect();
       const work=state.work.find(w=>w.id===policy.workId),contextHash=work?.operationState?.pending?.contextHash;
       if(!contextHash)fail('ROSTER_INCOMPLETE_OUTPUT_RECOVERY_NOT_PENDING');
-      let matched=null;
+      if(policy.targetContract.id==='roster.work_order_edit_command'&&policy.targetContract.version==='3.15.0'){
+        const original=await run.readArtifact(work.operationState.pending.requestRef);
+        if(!boundRosterDeploymentGuardEditV1(original))return null;
+      }
+      if(policy.targetContract.id==='roster.experiment_operation_command'&&['1.18.0','1.18.1'].includes(policy.targetContract.version)){
+        const original=await run.readArtifact(work.operationState.pending.requestRef);
+        if(!boundRosterExperimentBuilderOperation(original))return null;
+      }
+      if(policy.targetContract.id==='roster.experiment_operation_command'&&policy.targetContract.version==='1.22.0'){
+        const original=await run.readArtifact(work.operationState.pending.requestRef);
+        if(!boundRosterSourceRuleInquiryV1(original))return null;
+      }
+      if(policy.targetContract.id==='roster.experiment_operation_command'&&policy.targetContract.version==='1.19.0'){
+        const original=await run.readArtifact(work.operationState.pending.requestRef);
+        if(!boundRosterExperimentMarkerRoute(original))return null;
+      }
+      if(policy.targetContract.id==='roster.experiment_operation_command'&&policy.targetContract.version==='1.21.0'){
+        const original=await run.readArtifact(work.operationState.pending.requestRef);
+        if(!boundRosterMapAndCurrentLegality(original))return null;
+      }
+      if(policy.targetContract.id==='roster.experiment_operation_command'&&policy.targetContract.version==='1.20.0'){
+        const original=await run.readArtifact(work.operationState.pending.requestRef);
+        if(!boundRosterExperimentMapFacts(original))return null;
+      }
+      let matched=null,unreadable=null;
+      const requestId=work.failure?.providerDispatch?.requestId;
       const lines=createInterface({input:createReadStream(path.join(folder(id),'trace.jsonl')),crlfDelay:Infinity});
-      for await(const line of lines){if(!line.trim())continue;const entry=JSON.parse(line);
-        if(entry.kind==='provider_event'&&entry.value?.failedOutputRecord?.contextHash===contextHash)matched=entry.value;}
+      for await(const line of lines){
+        if(!line.trim())continue;
+        let entry;
+        try{entry=JSON.parse(line);}catch(error){unreadable=error;continue;}
+        if(entry.kind==='request'&&entry.contextHash===contextHash&&/^[0-9a-f-]{36}$/u.test(entry.traceId??'')){
+          const traced=await readJson(path.join(folder(id),entry.traceId+'.json'));
+          if(isDeepStrictEqual(traced.request,await run.readArtifact(work.operationState.pending.requestRef))){
+            // An earlier unrelated trace gap cannot hide events AFTER this exact request.
+            matched=null;unreadable=null;
+          }
+        }
+        if(entry.kind==='provider_event'&&entry.value?.dispatchRequestId===requestId&&(entry.value?.failedOutputRecord?.contextHash===contextHash
+          ||['ROSTER_WORKSPACE_OUTPUT_MISSING','ROSTER_WORKSPACE_HIDDEN_OUTPUT_REJECTED'].includes(work.failure?.code)&&entry.value?.type==='round_failed'
+            &&entry.value.dispatchRequestId===work.failure.providerDispatch?.requestId&&entry.value.code===work.failure.code))matched=entry.value;}
+      if(unreadable)throw unreadable;
       if(!matched)fail('ROSTER_INCOMPLETE_OUTPUT_RECORD_MISSING');
       const recovery=await run.reprepareIncompleteOutput({workId:work.id,event:matched,engineeringChangeId:policy.engineeringChangeId,
         targetContract:policy.targetContract,reason:policy.reason});
@@ -730,6 +852,17 @@ export async function createRosterDecisionProductJourneyV1({directory,openWorkfl
     for(const work of current){
       if(entry.stop)return;
       const pending=work.operationState.pending,dispatch=latest.get(pending.contextHash);
+      if(!dispatch&&work.failure?.code==='ROSTER_WORKFLOW_PROVIDER_DISPATCH_JOURNAL_UNREADABLE'
+        &&work.failure.dispatchOutcome==='not_dispatched'&&!work.operationState.retryProviderDispatch){
+        const files=[path.join(directory,'..','decision-workflows',id,'provider-dispatches.jsonl'),
+          path.join(folder(id),'trace.jsonl')];
+        const [byteHash,traceHash]=await Promise.all(files.map(async file=>createHash('sha256').update(await fs.readFile(file)).digest('hex')));
+        await run.reconcileObservedUnissuedRequest({workId:work.id,expectedRequestRef:pending.requestRef,
+          expectedContextHash:pending.contextHash,reason:'Both readable durable journals contain no dispatch for the request stopped at the pre-send journal guard.',
+          observation:{kind:'verified_dispatch_journal_preflight_v1',workId:work.id,dispatchKey:work.dispatchKey,
+            requestRef:pending.requestRef,providerJournal:{contextHash:pending.contextHash,byteHash,traceHash,matchingDispatches:[]}}});
+        continue;
+      }
       if(!dispatch)continue;
       const saved=await retainedReturnedProviderReply(id,{dispatch,readRequest:()=>run.readArtifact(pending.requestRef)});
       if(!saved||entry.stop)continue;
@@ -900,10 +1033,30 @@ export async function createRosterDecisionProductJourneyV1({directory,openWorkfl
           // it does not rerun or waive those three failed audit rounds.
           const comparisonRepairPending=!strategyCycle.comparisonResolved&&!strategyCycle.comparisonStopped
             &&Boolean(strategyCycle.comparisonPurposeWorkId);
-          metadata.progress.deferredStoppedReviewDomains=comparisonRepairPending?assessment.stoppedReviewDomains:[];
+          // A stopped verdict for this revision still blocks release. Let the new
+          // resource author finish building a different army under the full-gas goal.
+          const resourceRepairPending=assessment.pendingVespeneConstruction
+            &&assessment.stoppedReviewDomains.every(item=>item.domain==='component_choices');
+          const draftRepairPending=comparisonRepairPending||resourceRepairPending;
+          metadata.progress.deferredStoppedReviewDomains=draftRepairPending?assessment.stoppedReviewDomains:[];
           const failureGraph=createRosterWorkflowGraphV1(step.state);
           const blockingFailures=step.state.work.filter(w=>failureGraph.isBlockingFailure(w.id));
-          if(assessment.stoppedReviewDomains.length&&!comparisonRepairPending||strategyCycle.comparisonStopped||blockingFailures.length){
+          // An already-paid, rejected fact answer or initial retention review for this allocation
+          // cannot prevent the independent resource author from reading its Native
+          // candidates or submitting a revision. No failed work is retried or
+          // accepted here; if the author retains the old army the stop still applies.
+          const budgetWriter=resourceRepairPending&&step.state.work.find(w=>w.draftRevision===step.state.draftRevision
+            &&w.role==='roster_workflow_strategy_decision'&&w.inputs?.resourceOptions?.id?.startsWith('resource-additions:v2:')
+            &&(failureGraph.canRun(w.id)||failureGraph.canContinue(w.id)));
+          const independentBudgetRepair=budgetWriter&&blockingFailures.every(w=>{
+            const priorRetentionReview=w.role==='roster_workflow_final_review'&&w.draftRevision===budgetWriter.draftRevision
+              &&Boolean(w.initialRetentionCycleId)&&w.inputs?.review?.value?.domainId==='initial_retention';
+            return (w.role==='roster_workflow_experiment_planner'||priorRetentionReview)
+              &&w.failure?.dispatchOutcome==='completed_invalid'&&!w.operationState?.pending
+              &&w.failure.code==='ROSTER_WORKFLOW_ROLE_CORRECTION_NOT_CONVERGED';
+          });
+          if(assessment.stoppedReviewDomains.length&&!draftRepairPending||strategyCycle.comparisonStopped
+            ||blockingFailures.length&&!independentBudgetRepair){
             if(await revalidateRepairedSchemaReplies(run,metadata))continue;
             if(await resumeCapacityRejectedInputs(run,metadata))continue;
             metadata.status='blocked';metadata.failure={code:'ROSTER_DECISION_RECONCILIATION_REQUIRED',
@@ -991,7 +1144,7 @@ export async function createRosterDecisionProductJourneyV1({directory,openWorkfl
     descriptor:()=>({workflow:'P0-P6',available:true,liveGenerationAvailable:liveAvailable(),
       sameDecisionRun:true,legacyJourneyCalled:false,pauseAfterCurrentOperation:true,
       temporalReadPauseAtNativeBoundary:true,roomLaunchAvailable:false}),
-    create,registerExisting,read,start,withWorkflowWriter,recoverProvider,reprepareIncompleteOutput,recoverUnrecordedRejectedRequest,recoverComparison,reconsiderCapabilities,handoffNoProgress,accept,readAccepted,
+    create,registerExisting,read,start,withWorkflowWriter,supplyExternalRouteObservation,recoverProvider,reprepareIncompleteOutput,recoverUnrecordedRejectedRequest,recoverComparison,reconsiderCapabilities,handoffNoProgress,accept,readAccepted,readAcceptedAuthoredSeat,
     async close(){const entries=[...active.values()];for(const entry of entries)entry.stop=true;
       await Promise.allSettled(entries.map(entry=>entry.task));},
     async pause(id){await record(id);const entry=active.get(id);if(entry)entry.stop=true;return read(id);},
@@ -1046,15 +1199,18 @@ export async function prepareRosterProductNextStageV1(run,metadata){
       inputs:{menu:{source:'evidence',id:'product:builder-menu',pointer:''}},
       question:{goal:fixedRoster
         ?`根据冻结Skill、地图、任务和对手参照，为当前已审计的 ${draft.candidateInput.mineralBudget} 矿固定军表制定初步Plan。Plan与公开理由使用中文。`
-        :`根据冻结Skill、地图、任务和对手参照形成可修改军表与初步Plan，最终必须合法满${draft.candidateInput.mineralBudget}矿。Plan与公开理由使用中文。`,
-        mode:fixedRoster?'军表不可修改；Plan同等深入审视。':'允许逐步选单位／卡／升级，同时形成并修订获胜方式和Plan。',
+        :`根据冻结Skill、地图、任务和对手参照形成可修改军表与初步Plan，最终须合法满${draft.candidateInput.mineralBudget}矿，默认花满原生气上限。只有经过独立核实、在本场优于可信满气对照的低气组合可例外。Plan与公开理由使用中文。`,
+        mode:fixedRoster?'军表不可修改；Plan同等深入审视。':'从空表和本席 Builder 菜单选择单位、战术卡和升级，目标是首份提交的军表就达到矿物目标并花满气，同时写出相应 Plan。可先查菜单、读原文和预审组合。若本次仍交部分表，具体说明已比较的补法、未满原因和下次可执行的购买或替换。',
         scope:'先读必要Skill和真实来源。公开说明用途、备选、地图路线、对手假设与反制。未执行的到达／支付／伤亡不写成事实，缺必要证据则提出具体工具调查。不能复制旧Plan、把快照已固定当战略理由或把草稿当最终产物。',
         opponent:metadata.seed.setup.opponentFactionRecordKey}});return;
   }
   // A user-required resource choice is generation work, not a strategic
   // reviewer veto. Run prepares exact Native facts; the ordinary author decides.
   if(readiness.mechanicalReady&&readiness.generationReady===false){
-    if(!readiness.activeWork.length&&readiness.resourceChoice.status==='author_choice_required'
+    // A read-only inquiry can still be inspecting an obsolete partial candidate.
+    // The scheduler serializes draft mutations and binds each result to its revision.
+    const authorBusy=readiness.activeWork.some(work=>work.role==='roster_workflow_strategy_decision');
+    if(!authorBusy&&readiness.resourceChoice.status==='author_choice_required'
       &&!state.work.some(work=>work.id===readiness.resourceChoice.workId))
       await run.requestDecision(rosterResourceChoiceRequestV1(readiness.resourceChoice));
     return;
@@ -1115,7 +1271,7 @@ export async function prepareRosterProductNextStageV1(run,metadata){
             ?readiness.mechanicalFacts.resourceAllocation.vespene.target:null,
           instruction:'Host/Builder owns measurements and legality, not unit choices or Plan prose. These are current unfinished product requirements, not optional future work and not a strategy score. You own completing the permitted army/Plan. Use the preserved early Teach and meaningful alternatives to make a reasoned construction step; necessary factual questions remain queryable. Broader final critique follows construction, so do not await that later stage to choose your current units/cards/upgrades.'}}},
       question:{goal:'完成交付给你的当前军表与Plan建设缺项，保留已有有依据策略并实际通过修改端口提交。不要仅把缺项归为“工程问题／后续Builder”后保留不变；工具不替你选军表、补卡牌用途或制定激活计划。',
-        permission:draft.mode==='fixed'?'军表严格不变；完善Plan中的用途、顺序、条件与依据。':'允许分步添加、替换单位／卡／升级，并同步修改Plan；最终成品达到要求的矿物分数；气不必花满，可以在比较合法选项后给出充分理由保留余额。中间草案可不足，不必穷举或证明全局最优才推进；确实无法完成须指出有证据的具体限制，不能冒称完成。',
+        permission:draft.mode==='fixed'?'军表严格不变；完善Plan中的用途、顺序、条件与依据。':'有预算缺口时，先比较当前合法可增编的单位、已有编队扩编、卡或升级，以及满额组合，选择适合本场的一项并实际提交对应军表与 Plan。若只改 Plan 或先查证，指出哪笔购买取决于该结果。矿物须满额；气默认花满，仅在独立验证少气方案在本场优于可信满气对照时可留余。一次有界搜索未找到组合时，可调整已有军表再审计。',
         evidence:'先复用已交付事实和早期Teach，只有影响当前选择的缺失事实才调查。未知的事实不能手写补齐；未来对手选择用明确条件与应对，不要求未来对局已经发生。公开说明本轮改变什么、为何改变或为何确实无法推进。',
         acceptance:'中间修订不等于最终验收。建设缺项完成后仍经完整Teach、策略比较与受影响审核；不得以清空未知、合法性或文字增长宣称策略更优。'}});
     return;

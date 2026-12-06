@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import fs from 'node:fs/promises';import path from 'node:path';import {gunzipSync} from 'node:zlib';
+import {assertOfficialReserveDeploymentOutsideEnemyZoneV1 as standard} from '../packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs';
+import {assertOfficialReserveArrivalOutsideOpponentZoneV1 as special} from '../packages/rule-atoms/official-summon-rules-kernel-v1.mjs';
+import {createOfficialModelBaseFootprintV1 as base} from '../packages/rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs';
+const folder=path.resolve(import.meta.dirname,'../build/wave4-hosted-agent/stukov-taldarim-dual-authored/watch/official-deployment-audit');const {state}=JSON.parse(gunzipSync(await fs.readFile(path.join(folder,'r4-native-state.json.gz'))));const piece=state.pieces.find(p=>p.id==='infested_marine'),model=piece.models[0];const row={modelId:model.id,xMilliInches:6630,yMilliInches:18000,rotationDegrees:0};
+assert.equal(Math.round(model.baseWidthInches*1000),1260);
+assert.throws(()=>standard(state,piece,[row]),error=>String(error.message).startsWith('SELECTED_SPATIAL_DEPLOY_ENEMY_ZONE_OF_INFLUENCE'));
+assert.throws(()=>special(state,piece.sideKey,[{...row,footprint:base({piece,model,dataBundle:state.officialModelBaseGeometryDataBundle,position:row})}]),/SUMMON_OPPONENT_ZONE_OF_INFLUENCE/);
+for(const point of [{xMilliInches:6631,yMilliInches:18000},{xMilliInches:27500,yMilliInches:29500}]){const r={...row,...point};assert.doesNotThrow(()=>standard(state,piece,[r]));assert.doesNotThrow(()=>special(state,piece.sideKey,[{...r,footprint:base({piece,model,dataBundle:state.officialModelBaseGeometryDataBundle,position:r})}]));}
+const output={passed:true,actualSavedBaseWidthMilliInches:1260,exactBoundaryTouchRejected:true,oneMilliInchClearanceAccepted:true,circleOutsideRectangleCornerAccepted:true,ordinaryAndSpecialUseSamePredicate:true,providerCalls:0,roomMutationCalls:0,trainingTruth:false};await fs.writeFile(path.join(folder,'deployment-zone-boundary-regression.public.json'),JSON.stringify(output,null,2)+'\n');console.log(JSON.stringify(output));

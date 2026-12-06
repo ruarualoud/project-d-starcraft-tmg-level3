@@ -29,9 +29,44 @@ export function internRosterTeachPromptEvidenceV1(projected, options = {}) {
   return intern(projected, '');
 }
 
+function compactRosterEvidence(source){
+  const key='$v',counts=new Map(),byValue=new Map(),values=[];
+  let collision=false;
+  function count(value){
+    if(value===null||typeof value!=='string'&&typeof value!=='object')return;
+    if(typeof value==='object'){
+      if(Object.hasOwn(value,key))collision=true;
+      for(const child of Object.values(value))count(child);
+    }
+    const text=JSON.stringify(value);
+    if(text.length>=40)counts.set(text,(counts.get(text)||0)+1);
+  }
+  count(source);
+  if(collision)return null;
+  function encode(value){
+    if(value===null||typeof value!=='string'&&typeof value!=='object')return value;
+    const text=JSON.stringify(value);
+    const shared=counts.get(text)>1;
+    if(shared&&byValue.has(text))return {[key]:byValue.get(text)};
+    const result=typeof value==='string'?value:Array.isArray(value)?value.map(encode)
+      :Object.fromEntries(Object.entries(value).map(([name,v])=>[name,encode(v)]));
+    if(!shared)return result;
+    const index=values.length;values.push(result);byValue.set(text,index);
+    return {[key]:index};
+  }
+  const body=encode(source);
+  return {...body,inputEncoding:{version:'roster_evidence_dictionary_v1',values,
+    instruction:'A singleton object with $v is an exact copy of inputEncoding.values at that zero-based index. Expand nested references recursively. Logical source paths refer to the expanded request. Use the original values and evidence numbers in your response. All distinct facts, queries, reads and source references are preserved.'}};
+}
+
 export function encodeRosterProviderInputV1(request, version = request.providerInputEncodingVersion || 'same_request_evidence_v1') {
   const source = providerSource(request);
   const original = JSON.stringify(source);
+  if(version==='roster_evidence_dictionary_v1'){
+    const compact=compactRosterEvidence(source);
+    const input=compact?JSON.stringify(compact):original;
+    return {input,version,beforeCharacters:original.length,afterCharacters:input.length};
+  }
   if (version === 'verbatim_v1') return { input: original, version,
     beforeCharacters: original.length, afterCharacters: original.length };
   if (version !== 'same_request_evidence_v1' && version !== ROSTER_FIRST_AUTHOR_INPUT_ENCODING_V1)
@@ -52,6 +87,12 @@ export function encodeRosterProviderInputV1(request, version = request.providerI
 // an unchanged value, not a missing field to be guessed. Decode transport only;
 // the caller still applies its full schema, ownership, source and Rules checks.
 export function projectRosterProviderOutputReferencesV1({request,output}){
+  if(request.providerInputEncodingVersion==='roster_evidence_dictionary_v1'){
+    const hasWireKey=value=>value!==null&&typeof value==='object'
+      &&(Object.hasOwn(value,'$v')||Object.values(value).some(hasWireKey));
+    if(hasWireKey(output))return {output:null,projection:[],errors:[{code:'roster_transport_reference_written',
+      instruction:'Use the expanded source value or a numbered evidence citation in the decision.'}]};
+  }
   const kind='same_request_evidence_reference_v1',handles=[];
   const visit=(value,fn)=>{if(!value||typeof value!=='object')return;
     if(value.kind===kind){fn(value);return;}for(const child of Object.values(value))visit(child,fn);};

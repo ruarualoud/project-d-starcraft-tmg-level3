@@ -184,7 +184,7 @@ const AREA_KEYS = new Set([
   "size", "characteristic", "coverType", "elevation", "effectiveSize",
   "blocksLineOfSight", "blocksPlacement", "impassable", "landingAllowed",
   "standableHorizontalSurface", "stayInPlay", "endsWhenSourceDestroyed",
-  "physicalPresence", "statusEffectHash", "terrainHash", "markerHash", "tokenHash",
+  "physicalPresence", "visualIconMayHaveCssSize", "visualSizeAffectsRulesGeometry", "blocksMovement", "statusEffectHash", "terrainHash", "markerHash", "tokenHash",
   "rulesTruth", "trainingTruth", "coordinate", "center", "centre", "point", "footprint",
   "originalFootprint", "footprintCells", "rulesFootprint", "rulesFootprintMilliInches", "baseGeometry",
   "elevationSurface", "vertices", "openings", "accessPoints", "engagementGeometry",
@@ -375,6 +375,23 @@ function action(value) {
   ));
 }
 
+export function publicRolledHitPoolV1(event) {
+  if (event?.type !== 'ranged_precision_hit_pool_rolled' && event?.type !== 'melee_hit_pool_rolled') return null;
+  const faces = event.hitRolls;
+  if (!Array.isArray(faces) || !faces.length
+      || !faces.every(face => Number.isInteger(face) && face >= 1 && face <= 6)) return null;
+  const failed = event.failedHitDieIndices;
+  const validFailures = Array.isArray(failed) && new Set(failed).size === failed.length
+    && failed.every(index => Number.isInteger(index) && index >= 0 && index < faces.length);
+  return {type: event.type, hitRolls: [...faces],
+    ...(validFailures ? {failedHitDieIndices: [...failed]} : {})};
+}
+
+function projectLogEvent(event) {
+  const rolled = publicRolledHitPoolV1(event);
+  return rolled ? {...action(event), ...rolled} : action(event);
+}
+
 function generic(value) {
   if (Array.isArray(value)) return value.map((entry) => object(entry) ? generic(entry) : clone(entry));
   if (!object(value)) return clone(value);
@@ -472,8 +489,10 @@ function field(fieldName, value, state) {
         ? pick(child, PHASE_KEYS) : clone(child))]));
   }
   if (fieldName === "log") return Array.isArray(value) ? value.map((entry) => (
-    pick(entry, LOG_KEYS, (child, key) => ["action", "events", "details", "result"].includes(key)
-      ? action(child) : clone(child)))) : [];
+    pick(entry, LOG_KEYS, (child, key) => {
+      if (key === "events" && Array.isArray(child)) return child.map(projectLogEvent);
+      return ["action", "events", "details", "result"].includes(key) ? action(child) : clone(child);
+    }))) : [];
   if (["pendingAction", "pendingAbility", "pendingAttack", "pendingLifeSupportReaction",
     "pendingProvisionalRuling", "pendingRangedAttackSequence", "pendingRestorationReaction",
     "pendingRulesDispute"].includes(fieldName)) {

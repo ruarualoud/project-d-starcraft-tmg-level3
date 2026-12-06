@@ -17,6 +17,22 @@ export function assertRosterWorkflowDispatchAllowedV1(shouldStop,stage,detail){
 export function projectRosterObservedUnissuedRequestV1({work,request,observation}){
   const p=work?.operationState?.pending,op=work?.operationState;
   const c=observation?.controller,s=observation?.session,j=observation?.providerJournal;
+  // The boundary loads its durable dispatch history before calling the provider.
+  if(observation?.kind==='verified_dispatch_journal_preflight_v1'){
+    const validDigest=h=>/^[a-f0-9]{64}$/u.test(h??'');
+    if(!p||p.phase!=='provider_entered'||work.status!=='needs_repair'||op.retryProviderDispatch||op.revalidateReplyRef
+      ||work.failure?.code!=='ROSTER_WORKFLOW_PROVIDER_DISPATCH_JOURNAL_UNREADABLE'
+      ||work.failure.dispatchOutcome!=='not_dispatched'||work.failure.providerDispatch||work.failure.providerRejection
+      ||request.contextHash!==p.contextHash||request.roundKind!==work.role||request.roundIndex!==op.turn+1
+      ||op.calls?.some(call=>call.requestRef===p.requestRef)||observation.workId!==work.id
+      ||observation.dispatchKey!==work.dispatchKey||observation.requestRef!==p.requestRef
+      ||j?.contextHash!==p.contextHash||j.matchingDispatches?.length!==0
+      ||!validDigest(j.byteHash)||!validDigest(j.traceHash))return null;
+    return {version:1,kind:'read_role_observed_before_provider',workId:work.id,
+      dispatchKey:work.dispatchKey,inputRef:work.inputRef,requestRef:p.requestRef,contextHash:p.contextHash,
+      observationKind:observation.kind,providerReplayed:false,nativeReplayed:false,
+      countersReset:false,historyReset:false,factsApproved:false};
+  }
   // A retired in-process verification attempt can release its scheduling
   // barrier only with a Host observation of that exact local adapter exit.
   // This does not reopen the old writer or reinterpret a transport failure.

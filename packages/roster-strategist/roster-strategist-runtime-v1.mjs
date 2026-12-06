@@ -324,7 +324,7 @@ function skillGuidanceProjection(skill) {
       title: entry.title ?? null,
       when: clone(entry.when || []),
       objective: entry.objective ?? null,
-      steps: clone(entry.steps || []),
+      steps: clone(entry.steps ?? entry.decisionProcedure ?? []),
       alternatives: clone(entry.alternatives || []),
       opponentBranches: clone(entry.opponentBranches || []),
       risk: entry.risk ?? null,

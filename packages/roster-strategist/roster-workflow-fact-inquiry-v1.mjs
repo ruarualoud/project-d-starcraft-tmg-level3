@@ -67,7 +67,9 @@ export const ROSTER_SPATIAL_PROOF_OBSERVATIONS_V2=['current_action_arrival','arr
 // Normalize only an inactive protocol field. The selected observation/proof,
 // original question and decision consequences stay authored and unchanged.
 // Source geometry is never promoted to a route, arrival or control witness.
-export function projectRosterInactiveSpatialScopeV1(output){
+const boundedRoute=o=>o.observation==='route_feasibility'&&o.roundScope?.kind==='bounded_rounds';
+export function projectRosterInactiveSpatialScopeV1(output,request=null){
+  const scopedRoutes=request?.promptNodes?.some(n=>n.kind==='investigation_capability_contract'&&n.boundedMarkerRouteVersion===1);
   if(!Array.isArray(output?.decisions))return {output,projection:[]};
   const next=clone(output),projection=[];
   for(const [i,decision]of next.decisions.entries()){
@@ -75,7 +77,7 @@ export function projectRosterInactiveSpatialScopeV1(output){
     if(contract?.version!==2||!Array.isArray(contract.obligations))continue;
     for(const [j,obligation]of contract.obligations.entries()){
       if(!Object.hasOwn(proofRequirements,obligation.observation)
-        ||ROSTER_SPATIAL_PROOF_OBSERVATIONS_V2.includes(obligation.observation)
+        ||ROSTER_SPATIAL_PROOF_OBSERVATIONS_V2.includes(obligation.observation)||scopedRoutes&&boundedRoute(obligation)
         ||obligation.spatialScope===null||obligation.spatialScope===undefined)continue;
       projection.push({to:'/decisions/'+i+'/nextInvestigation/proofContract/obligations/'+j+'/spatialScope',
         original:clone(obligation.spatialScope),value:null,observation:obligation.observation,
@@ -102,7 +104,7 @@ export const ROSTER_NEXT_INVESTIGATION_SCHEMA_V4={anyOf:[{
   ...clone(ROSTER_NEXT_INVESTIGATION_SCHEMA_V3.anyOf[0]),properties:{
     ...clone(ROSTER_NEXT_INVESTIGATION_SCHEMA_V3.anyOf[0].properties),proofContract:ROSTER_INVESTIGATION_PROOF_CONTRACT_SCHEMA_V2},
 },{type:'null'}]};
-export const ROSTER_INVESTIGATION_PROOF_INSTRUCTION_V2='Use proofContract version=2. For arrival/control identify the EXACT unitIds, markerIds and spatialScope.relation. A single unit means all its actual models; a multi-unit gunline is an explicit set of unit IDs. Independent legs, especially from different hypothetical states, do NOT prove one simultaneous joint state. An unresolved aggregate stays with its author. Do not silently narrow an original joint claim to fit a single-unit tool. For other observations spatialScope=null; Host discards a supplied inactive spatialScope as protocol metadata while preserving its raw value. map_geometry/source_fact reads map geometry only: it does not establish any route witness, arrival round or marker control. Those stronger claims remain unproved until separately supported; prose about a desired future route is not a measured result. The observation/proof/round/conditions and decision-consequence requirements below still apply; only the protocol version and explicit spatial scope are upgraded. ';
+export const ROSTER_INVESTIGATION_PROOF_INSTRUCTION_V2='Use proofContract version=2. For arrival/control identify the EXACT unitIds, markerIds and spatialScope.relation. A single unit means all its actual models; a multi-unit gunline is an explicit set of unit IDs. Independent legs, especially from different hypothetical states, do NOT prove one simultaneous joint state. An unresolved aggregate stays with its author. Do not silently narrow an original joint claim to fit a single-unit tool. For a bounded_rounds route_feasibility witness to one marker, supply the exact unit and marker in spatialScope when investigation_capability_contract advertises boundedMarkerRouteVersion=1. All other non-arrival/non-control observations use spatialScope=null; Host discards a supplied inactive spatialScope as protocol metadata while preserving its raw value. map_geometry/source_fact reads map geometry only: it does not establish any route witness, arrival round or marker control. Those stronger claims remain unproved until separately supported; prose about a desired future route is not a measured result. The observation/proof/round/conditions and decision-consequence requirements below still apply; only the protocol version and explicit spatial scope are upgraded. ';
 export const ROSTER_INVESTIGATION_PROOF_INSTRUCTION_V1='Every new authorized inquiry has proofContract version=1 with exactly one obligation for each selected questionNumber. Bind the original ledger question to a /plan/ claim, observation kind, required proof, explicit conditions and roundScope; say how supported/refuted results affect YOUR choice. source_rule needs source_fact; current_legality/marker_control/contextual_supply/deployment_capacity/candidate_audit need state_verdict; route_feasibility/arrival_round need conditional_witness or proven_bound; current_action_arrival needs conditional_witness in current_state and only asks about the selected current action; earliest_arrival needs optimality_proof; combat_estimate/resource_arithmetic need quantitative_observation; conditional_comparison needs paired_comparison. contextual_supply names the unit and actual Native context; deployment_capacity means the current side deployment pool, not marker eligibility or control. Do not replace either with arithmetic on guessed values. arrival_round/earliest_arrival need bounded_rounds and an explicit throughRound; other horizons must honestly match the question. A legal witness does not prove earliest arrival, no candidate is not impossibility, and capability discovery is not current legality. An inconclusive/unsupported result returns the exact pending obligation to its owner, never converts it to refuted or approved. This contract requests evidence; it does not assert tool support, authorize a whole match, fabricate future VP, or approve a Plan.';
 
 function proofContractError(next,requiredVersion){
@@ -125,7 +127,7 @@ function proofContractError(next,requiredVersion){
     const detail={questionNumber:obligation.questionNumber,planClaimPath:obligation.planClaimPath};
     if(contract.version===2){
       const spatial=obligation.spatialScope,required=ROSTER_SPATIAL_PROOF_OBSERVATIONS_V2.includes(obligation.observation);
-      if(required!==Boolean(spatial)||spatial&&(['unitIds','markerIds'].some(k=>new Set(spatial[k]).size!==spatial[k].length)
+      if((required&&!spatial||!required&&spatial&&!boundedRoute(obligation))||spatial&&(['unitIds','markerIds'].some(k=>new Set(spatial[k]).size!==spatial[k].length)
         ||spatial.relation==='single_unit_single_target'&&(spatial.unitIds.length!==1||spatial.markerIds.length!==1)))
         return {code:'investigation_spatial_scope_invalid',...detail,instruction:ROSTER_INVESTIGATION_PROOF_INSTRUCTION_V2};
     }

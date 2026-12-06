@@ -30,7 +30,7 @@ const SEND_FIELDS = new Set([
 const ENDPOINT_FIELDS = new Set(["protocol", "hostname", "port", "path"]);
 const BODY_FIELDS = new Set([
   "model", "instructions", "input", "reasoning", "temperature", "top_p",
-  "max_output_tokens", "stream", "text",
+  "max_output_tokens", "stream", "text", "store",
 ]);
 const ID = /^[A-Za-z0-9._:-]{8,200}$/u;
 const MAX_REQUEST_BYTES = STARCRAFT_TMG_PROVIDER_EGRESS_MAX_REQUEST_BYTES;
@@ -87,16 +87,21 @@ function normalizeSendRequest(value, binding) {
   }
   exactFields(value.body, BODY_FIELDS, "Structured egress body");
   const body = clone(value.body);
+  const openai = binding.endpointDialect === "openai_responses_v1";
+  const validSettings = openai
+    ? body.store === false && body.text?.format?.strict === true && body.reasoning?.effort === "low"
+      && !Object.hasOwn(body, "temperature") && !Object.hasOwn(body, "top_p")
+    : !Object.hasOwn(body, "store") && body.temperature === binding.temperature
+      && body.top_p === binding.topP && body.reasoning?.effort === "none";
   if (body.model !== binding.model || body.stream !== false
-    || body.reasoning?.effort !== "none"
+    || !validSettings
     || body.max_output_tokens < 1
     || body.max_output_tokens > binding.maxOutputUnits
     || body.text?.format?.type !== "json_schema"
     || typeof body.text.format.name !== "string"
     || !object(body.text.format.schema)
     || typeof body.instructions !== "string" || !body.instructions
-    || typeof body.input !== "string" || !body.input
-    || body.temperature !== binding.temperature || body.top_p !== binding.topP) {
+    || typeof body.input !== "string" || !body.input) {
     throw new TypeError("Structured egress body violates binding");
   }
   return freeze({

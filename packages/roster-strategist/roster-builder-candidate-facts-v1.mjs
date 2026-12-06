@@ -21,12 +21,20 @@ function auditSource(value){
     &&audit.audit?.schema==='starcraft_tmg_official_complete_army_composition_upgrade_audit_v1'
     ?{audit,pointer}:null;
 }
-function unitCostRows(budget,pointer){
+function unitCostRows(budget,pointer,selectedUnits,auditPointer){
   if(!Array.isArray(budget?.unitRows))return null;
   return budget.unitRows.map((unit,index)=>{
     const upgrades=Array.isArray(budget.upgradeRows)?budget.upgradeRows
       .map((row,i)=>({row,pointer:pointer+'/upgradeRows/'+i+'/mineralCost'}))
       .filter(({row})=>row.unitInstanceId===unit.unitInstanceId):null;
+    const selectedIndex=selectedUnits?.findIndex(row=>row.unitInstanceId===unit.unitInstanceId&&row.recordKey===unit.recordKey)??-1;
+    const purchased=selectedUnits?.[selectedIndex]?.selectedUpgrades??[];
+    const upgradeIdentity=row=>{
+      const index=purchased.findIndex(item=>item.upgradeInstanceId===row.upgradeInstanceId&&item.upgradeName===row.upgradeName);
+      if(!purchased[index]?.purchasableUpgradeProfileId)return {};
+      return {purchasableUpgradeProfileId:purchased[index].purchasableUpgradeProfileId,
+        upgradeProfilePointer:auditPointer+'/units/'+selectedIndex+'/selectedUpgrades/'+index+'/purchasableUpgradeProfileId'};
+    };
     const baseMineralCost=numeric(unit.mineralCost)?unit.mineralCost:null;
     const upgradeMineralCost=upgrades?.every(({row})=>numeric(row.mineralCost))
       ?upgrades.reduce((sum,{row})=>sum+row.mineralCost,0):null;
@@ -40,7 +48,7 @@ function unitCostRows(budget,pointer){
         operands:[{pointer:pointer+'/unitRows/'+index+'/mineralCost',value:baseMineralCost},
           ...(upgrades??[]).map(({row,pointer})=>({pointer,value:numeric(row.mineralCost)?row.mineralCost:null}))]},
       upgrades:upgrades?.map(({row,pointer})=>({upgradeInstanceId:row.upgradeInstanceId,
-        upgradeName:row.upgradeName,mineralCost:row.mineralCost,sourcePointer:pointer}))??null};
+        upgradeName:row.upgradeName,...upgradeIdentity(row),mineralCost:row.mineralCost,sourcePointer:pointer}))??null};
   });
 }
 
@@ -54,7 +62,7 @@ export function projectRosterBuilderAuditNumericFactsV1({value,evidence={}}){
     summary:clone(audit.summary??{}),summaryPointer:pointer+'/summary',
     factGroups:projectRosterBuilderAuditGroupsV1({audit,pointer}),
     budget:projectBudget(budget),budgetPointer:budget?pointer+'/audit/armyResourceBudgetResult':null,
-    units:unitCostRows(budget,pointer+'/audit/armyResourceBudgetResult'),
+    units:unitCostRows(budget,pointer+'/audit/armyResourceBudgetResult',audit.audit.units,pointer+'/audit'),
     factionCard:budget?.factionCard?clone(budget.factionCard):null,
     factionCardPointer:budget?.factionCard?pointer+'/audit/armyResourceBudgetResult/factionCard':null,
     derivation:'Native summary copied exactly; full unit purchase cost = base composition + all selected upgrades.',

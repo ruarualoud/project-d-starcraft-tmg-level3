@@ -12,6 +12,7 @@ import {
   type LayoutChangeEvent,
 } from "react-native";
 import { Image as ExpoImage } from "expo-image";
+import { projectBoundDeploymentPresentationV1 } from "../../../../packages/client-domain/deployment-presentation-v1.mjs";
 import { battlefieldSoundtrack } from "../../../../packages/client-domain/battlefield-soundtrack-v1.mjs";
 import { nativePlaguePaymentSummaryV1 } from "../../../../packages/client-domain/native-action-form-v1.mjs";
 import { setAudioModeAsync, useAudioPlayer } from "expo-audio";
@@ -316,6 +317,18 @@ function sceneViewBox(
 }
 
 function areaGlyph(area: BattlefieldAreaV1, denseTerrain = false) {
+  if (area.nonphysicalIndicator) {
+    // Display icon only: no occupied base, collision shape, or inferred aura.
+    return <G key={`${area.kind}:${area.id}`} testID="battlefield-nonphysical-indicator" pointerEvents="none"
+      transform={`translate(${area.xMilliInches} ${area.yMilliInches})`}>
+      <Circle r={500} fill="#fbbf2433" stroke="#fbbf24" strokeWidth={90} strokeDasharray="160 100" />
+      <Line x1={-750} y1={0} x2={750} y2={0} stroke="#fbbf24" strokeWidth={70} />
+      <Line x1={0} y1={-750} x2={0} y2={750} stroke="#fbbf24" strokeWidth={70} />
+      <G transform="scale(1 -1)"><SvgText x={0} y={-900} textAnchor="middle" fill="#fde68a" stroke="#07111f" strokeWidth={25} fontSize={700}>
+        {area.indicatorRole === "detection_aura" ? "SCAN · 非实体标记" : area.label}
+      </SvgText></G>
+    </G>;
+  }
   if (!area.geometryRenderable || !area.shape
     || !area.widthMilliInches || !area.depthMilliInches) {
     if (area.kind === "marker") {
@@ -421,8 +434,9 @@ function modelGlyph(
   boardHeightMilliInches: number,
   onSelect?: (model: BattlefieldModelV1) => void,
   casualtyMark?: "eligible" | "selected",
+  boundSideColors?: Record<string, string>,
 ) {
-  const color = sideColor(model.sideKey);
+  const color = boundSideColors?.[model.sideKey] || sideColor(model.sideKey);
   const polygon = basePolygonPoints(model);
   if (!model.geometryRenderable || !model.baseShape
     || !model.baseWidthMilliInches || !model.baseDepthMilliInches
@@ -676,7 +690,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
 } = {}) {
   const { lang } = useI18n();
   const zh = lang === "zh";
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const { view, connection, dispatch } = useLevel3ClientDomain();
   const nativeTargetPicker = useRef<{ allowed: string[]; select: (pieceId: string) => void } | null>(null);
   const [resourceCardFilter, setResourceCardFilter] = useState<string | null>(null);
@@ -772,6 +786,30 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     setShowAuthoritativeTerrain(scene.terrain.length <= 100);
   }, [projection.room?.roomId, scene.board.mapSeedId]);
   const productState = projection.state || {};
+  const observerScope = projection.viewer?.roleMode === "public_observer" && Platform.OS === "web" && scene.roomId
+    ? `${scene.roomId}:${scene.stateRevision}:${scene.stateHash}` : null;
+  const [observerPresentation, setObserverPresentation] = useState<{ scope: string; data: any } | null>(null);
+  useEffect(() => {
+    if (!observerScope) return;
+    const controller = new AbortController();
+    void fetch(`/starcraft-tmg-level3/observer/v1/rooms/${encodeURIComponent(scene.roomId!)}/presentation`, { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (!controller.signal.aborted && data?.ok === true && data.roomId === scene.roomId
+          && data.stateRevision === scene.stateRevision && data.stateHash === scene.stateHash)
+          setObserverPresentation({ scope: observerScope, data });
+      }).catch(() => {});
+    return () => controller.abort();
+  }, [observerScope, scene.roomId, scene.stateRevision, scene.stateHash]);
+  const observerGeometry = observerPresentation?.scope === observerScope ? observerPresentation.data : null;
+  // Frozen public deployment geometry is visible to spectators as well as players.
+  const deploymentBinding = Object.keys(productState.officialDeploymentGeometryBinding?.entryEdgesByPlayer || {}).length
+    ? productState.officialDeploymentGeometryBinding : observerGeometry || {};
+  const deploymentDisplay = projectBoundDeploymentPresentationV1(deploymentBinding);
+  const frozenEntryEdges = Object.entries(deploymentBinding.entryEdgesByPlayer || {})
+    .flatMap(([sideKey, binding]: [string, any]) => (binding.segments || []).filter((edge: any) =>
+      [edge.startCoordinate?.x, edge.startCoordinate?.y, edge.endCoordinate?.x, edge.endCoordinate?.y].every(Number.isFinite))
+      .map((edge: any) => ({ ...edge, sideKey, colour: binding.colour })));
   const armyBudgets = productState.armyResourceBudgetsBySide || {};
   const roomPieces = Array.isArray(productState.pieces) ? productState.pieces : [];
   const unitNames: Record<string, string> = Object.fromEntries(roomPieces.map((piece: any) => [piece.id, piece.name || piece.unitName || piece.id]));
@@ -853,10 +891,11 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     && capabilities.has("confirm")
     && capabilities.has("apply");
   const timelineRoom = projection.room;
-  const timeline = combatTimeline?.roomId === timelineRoom?.roomId ? combatTimeline : null;
+  const timelineSource = viewer.roleMode === "public_observer" ? observerGeometry?.combatTimeline : combatTimeline;
+  const timeline = timelineSource?.roomId === timelineRoom?.roomId ? timelineSource as CombatTimeline : null;
   const currentTimeline = timeline?.stateRevision === timelineRoom?.stateRevision ? timeline : null;
   useEffect(() => {
-    if (!timelineRoom?.roomId || !connection.canRequestAuthoritativeIntent || !connection.visible || !connection.online) return;
+    if (viewer.roleMode === "public_observer" || !timelineRoom?.roomId || !connection.canRequestAuthoritativeIntent || !connection.visible || !connection.online) return;
     let live = true;
     let retry: ReturnType<typeof setTimeout>;
     setCombatTimelineLoading(true);
@@ -873,7 +912,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     };
     readTimeline(0);
     return () => { live = false; clearTimeout(retry); };
-  }, [timelineRoom?.roomId, timelineRoom?.stateRevision, connection.canRequestAuthoritativeIntent,
+  }, [viewer.roleMode, timelineRoom?.roomId, timelineRoom?.stateRevision, connection.canRequestAuthoritativeIntent,
     connection.visible, connection.online, dispatch]);
   const hasCurrentLegalSpace = Boolean(view.legalSpace
     && view.legalSpace.stateRevision === projection.room?.stateRevision);
@@ -1030,9 +1069,14 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     pan.x,
     pan.y,
   );
-  const boardHeight = windowWidth >= 980
+  const naturalBoardHeight = windowWidth >= 980
     ? 560
     : clamp((windowWidth - 56) * (scene.heightMilliInches / scene.widthMilliInches), 260, 430);
+  // Public spectators need a complete overview below the persistent app header.
+  // SVG meet preserves the world aspect ratio; this never changes Rules geometry.
+  const boardHeight = viewer.roleMode === "public_observer"
+    ? Math.min(naturalBoardHeight, Math.max(260, windowHeight - 340))
+    : naturalBoardHeight;
   const desktop = windowWidth >= 980;
   const pathPoints = selectedDomain ? draft?.path || [] : [];
   const placementPoints = selectedDomain ? draft?.placements || [] : [];
@@ -2337,6 +2381,12 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
         </View>
       </View>
 
+      {viewer.roleMode === "public_observer" && <View testID="public-observer-room-fingerprint">
+        <Text selectable style={styles.observerNote}>{scene.roomId}</Text>
+        <Text selectable style={styles.observerNote}>{productState.selectedDeployment?.profile?.name || scene.board.scenarioMapName} · 第 {productState.round} 轮 · {PHASE_NAMES[productState.phase]?.[0] ?? productState.phase} · r{scene.stateRevision} · P1 {productState.scores?.player1 ?? "—"} : {productState.scores?.player2 ?? "—"} P2</Text>
+        <Text selectable style={styles.observerNote}>State {scene.stateHash}</Text>
+      </View>}
+
       {desktop ? matchContractCard : null}
 
       {!operational && (
@@ -2435,6 +2485,16 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
           </View>
           {desktop ? threatModeStrip : null}
           {desktop ? mapContractLine : null}
+          {viewer.roleMode === "public_observer" && <View testID="observer-board-caption">
+            <Text style={styles.observerNote}>{productState.selectedDeployment?.profile?.name || scene.board.scenarioMapName} · R{productState.round} {PHASE_NAMES[productState.phase]?.[0] ?? productState.phase} · r{scene.stateRevision} · P1 {productState.scores?.player1 ?? "—"}:{productState.scores?.player2 ?? "—"} P2</Text>
+            <Text selectable style={styles.observerNote}>{scene.stateHash}</Text>
+            {observerGeometry?.officialRulesAudit?.passed === false && <Text testID="observer-official-rules-invalid" style={[styles.observerNote, {color: "#fda4af"}]}>
+              规则审计未通过：r{observerGeometry.officialRulesAudit.earliestInvalidRevision} 预备队部署进入敌方影响区。本房保留原棋谱，只读核查。
+            </Text>}
+          </View>}
+          {deploymentDisplay.zones.length > 0 && <Text testID="deployment-influence-legend" style={styles.observerNote}>
+            {zh ? "虚线色带：本席 6″ 影响区，禁止敌方预备队在其中结束部署；不限制场上单位移动。" : "Dashed bands: assigned 6″ zones of influence; opposing Reserves cannot end deployment inside. Fielded units may move through."}
+          </Text>}
           <Pressable
             accessibilityRole="imagebutton"
             ref={boardRef}
@@ -2496,7 +2556,30 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                 ))}
                 {showAuthoritativeTerrain && scene.terrain.map((area) => (
                   areaGlyph(area, scene.terrain.length > 100)))}
+                {deploymentDisplay.zones.map(zone => <Rect key={`zone-${zone.sideKey}-${zone.segmentId}`}
+                  testID={`deployment-influence-${zone.sideKey}-${zone.segmentId}`} pointerEvents="none"
+                  x={zone.xMilliInches} y={zone.yMilliInches} width={zone.widthMilliInches} height={zone.heightMilliInches}
+                  fill={zone.color} fillOpacity={0.13} stroke={zone.color} strokeWidth={70} strokeOpacity={0.65} strokeDasharray="280 180" />)}
+                {frozenEntryEdges.map((edge: any) => <G key={edge.segmentId} pointerEvents="none">
+                  <Line x1={edge.startCoordinate.x * 1000} y1={edge.startCoordinate.y * 1000}
+                    x2={edge.endCoordinate.x * 1000} y2={edge.endCoordinate.y * 1000}
+                    stroke={edge.colour === "red" ? "#fb7185" : "#38bdf8"} strokeWidth={260} />
+                  <G transform={`translate(${(edge.startCoordinate.x + edge.endCoordinate.x) * 500} ${(edge.startCoordinate.y + edge.endCoordinate.y) * 500 - (edge.side === "top" ? 1100 : 0)}) scale(1 -1)`}>
+                    <SvgText x={edge.side === "left" ? 800 : edge.side === "right" ? -800 : 0} y={0}
+                      textAnchor={edge.side === "left" ? "start" : edge.side === "right" ? "end" : "middle"}
+                      fill={edge.colour === "red" ? "#fda4af" : "#7dd3fc"} stroke="#07111f" strokeWidth={30} fontSize={1000}>
+                      {edge.sideKey === "player1" ? "P1" : "P2"} {edge.segmentId}
+                    </SvgText>
+                  </G>
+                </G>)}
                 {scene.markers.map((area) => areaGlyph(area))}
+                {scene.markers.map(area => {
+                  const marker = (productState.board?.missionMarkers || []).find((row: any) => row.id === area.id);
+                  return marker && Number.isSafeInteger(marker.number) ? <G key={`mission-label-${area.id}`} pointerEvents="none"
+                    transform={`translate(${area.xMilliInches} ${area.yMilliInches}) scale(1 -1)`}>
+                    <SvgText x={0} y={380} textAnchor="middle" fill="#fef3c7" stroke="#07111f" strokeWidth={45} fontSize={1100} fontWeight="700">{marker.number}</SvgText>
+                  </G> : null;
+                })}
                 {scene.tokens.map((area) => areaGlyph(area))}
                 {selectedModel && movementOptions.map(domain => domain.maxDistanceMilliInches !== null
                   && domain.maxDistanceMilliInches > 0 && (
@@ -2579,6 +2662,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                     ? casualtyIds.includes(model.id) ? "selected"
                       : casualtyChoices?.next.includes(model.id) ? "eligible" : undefined
                     : nativeTargetPicker.current?.allowed.includes(model.pieceId) ? "eligible" : undefined,
+                  deploymentDisplay.sideColors,
                 ))}
                 {scene.unitAnchors.map((anchor) => (
                   <G key={anchor.id}>
@@ -2651,8 +2735,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
           {!desktop ? threatModeStrip : null}
 
           <View style={styles.legendRow}>
-            <Text style={styles.legendText}>{zh ? "蓝：P1" : "Blue: P1"}</Text>
-            <Text style={styles.legendText}>{zh ? "红：P2" : "Red: P2"}</Text>
+            <Text style={styles.legendText}>{deploymentDisplay.sideColors.player1 === "#ef4444" ? (zh ? "红：P1" : "Red: P1") : (zh ? "蓝：P1" : "Blue: P1")}</Text>
+            <Text style={styles.legendText}>{deploymentDisplay.sideColors.player2 === "#38bdf8" ? (zh ? "蓝：P2" : "Blue: P2") : (zh ? "红：P2" : "Red: P2")}</Text>
             <Text style={styles.legendText}>{zh ? "灰虚线：草稿" : "Gray dash: draft"}</Text>
             <Text style={styles.legendText}>{zh ? "青：密封 Preview" : "Cyan: sealed Preview"}</Text>
             <Text style={styles.legendText}>{zh ? "威胁参考默认关闭，仅显示投影中的印刷射程" : "Threat reference defaults off; projected printed range only"}</Text>
@@ -3476,6 +3560,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
 }
 
 const styles = StyleSheet.create({
+  observerNote: { color: "#cbd5e1", fontSize: 11, lineHeight: 15, fontFamily: "monospace" },
   shell: { borderRadius: 16, padding: 16, backgroundColor: "#07111f", borderWidth: 1, borderColor: "#164e63", gap: 12 },
   titleRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
   titleCopy: { flex: 1 },

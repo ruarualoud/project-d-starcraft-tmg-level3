@@ -15,6 +15,9 @@ import { useLevel3ClientDomain } from "@/lib/level3/client-domain-provider";
 export function TacticalAdjutantDock() {
   const { connection, view } = useLevel3ClientDomain();
   const projection = view.roomProjection;
+  // Anonymous table observers have no seat-scoped companion grant. Do not
+  // mount a withheld companion panel over their read-only battlefield.
+  if (projection?.viewer?.roleMode === "public_observer") return null;
   // Recovery credentials and ordinary revisions keep the same private chat;
   // changing its room, seat or match must discard every cached panel state.
   const scope = JSON.stringify([connection.roomId || null, projection?.viewer?.seatKey || null,

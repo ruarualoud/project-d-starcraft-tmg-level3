@@ -13,11 +13,56 @@ import {projectRosterEmptyCandidateFieldsV1,rosterComparisonCandidateChoicesV1,r
 import {createStarcraftTmgOutputContractV1,outputContractRefStarcraftTmgV1,
    validateStarcraftTmgHostJsonSchemaValueV1 as validate} from '../structured-generation/output-contract-registry-v1.mjs';
 import {rosterBuilderAuditGroupChoicesV1,rosterBuilderAuditGroupConclusionSchemaV1,projectRosterBuilderAuditGroupConclusionV1} from './roster-builder-audit-groups-v1.mjs';
+import {isDeepStrictEqual} from 'node:util';
 const clone=structuredClone;
+export function boundRosterExperimentBuilderOperation(request){
+  const inputs=request.promptNodes?.find(n=>n.kind==='workflow_role_assignment')?.inputs;
+  const method=inputs?.builderMethodContract?.value,authority=inputs?.builderCandidateAuthority?.value;
+  if(method?.version!==1||authority?.version!==1||authority.formalMutation!==false
+    ||!authority.sourceDecision?.artifactRef||!['builder_branches','builder_audit'].includes(method.operation)
+    ||method.operation!==authority.query?.operation||!isDeepStrictEqual(method.authorQuery,authority.query)
+    ||!method.hostOwned?.includes('candidateInput')||!method.hostOwned.includes('candidateEdits'))return null;
+  return method.operation;
+}
 const obj=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
 const tag=kind=>({type:'string',minLength:1,maxLength:64,enum:[kind]});
+export function boundRosterExperimentMarkerRoute(request){
+  const inputs=request.promptNodes?.find(n=>n.kind==='workflow_role_assignment')?.inputs;
+  const proof=inputs?.question?.value?.authorization?.proofContract;
+  if(proof?.version!==2||proof.obligations?.length!==1)return null;
+  const o=proof.obligations[0],s=o.spatialScope;
+  if(o.observation!=='route_feasibility'||o.proofRequirement!=='conditional_witness'
+    ||o.roundScope?.kind!=='bounded_rounds'||!Number.isSafeInteger(o.roundScope.throughRound)
+    ||s?.relation!=='single_unit_single_target'||s.unitIds?.length!==1||s.markerIds?.length!==1
+    ||!o.conditions?.includes('no_actions_except_legal_pass_and_phase_choices'))return null;
+  return {unitId:s.unitIds[0],markerId:s.markerIds[0],throughRound:o.roundScope.throughRound};
+}
+export function boundRosterExperimentMapFacts(request){
+  const assignment=request.promptNodes?.find(n=>n.kind==='workflow_role_assignment');
+  const proof=assignment?.inputs.question?.value?.authorization?.proofContract;
+  if(proof?.version!==2||proof.obligations?.length!==1||!assignment.scope?.map)return false;
+  const [item]=proof.obligations;
+  return item.observation==='map_geometry'&&item.proofRequirement==='source_fact'
+    &&item.roundScope?.kind==='not_applicable'&&item.spatialScope===null;
+}
+export function boundRosterSourceRuleInquiryV1(request){
+  const input=request.promptNodes?.find(n=>n.kind==='workflow_role_assignment')?.inputs;
+  const authorization=input?.question?.value?.authorization,proof=authorization?.proofContract;
+  if(proof?.version!==2||authorization.candidateQuery||proof.obligations?.length!==1)return false;
+  const [o]=proof.obligations;
+  return o.observation==='source_rule'&&o.proofRequirement==='source_fact'
+    &&o.roundScope?.kind==='not_applicable'&&o.spatialScope===null;
+}
+export function boundRosterMapAndCurrentLegality(request){
+  const a=request.promptNodes?.find(n=>n.kind==='workflow_role_assignment'),proof=a?.inputs.question?.value?.authorization?.proofContract;
+  if(!a?.scope?.map||proof?.version!==2||proof.obligations?.length!==2)return false;
+  const geometry=proof.obligations.find(o=>o.observation==='map_geometry'&&o.proofRequirement==='source_fact'&&o.roundScope?.kind==='not_applicable');
+  const legality=proof.obligations.find(o=>o.observation==='current_legality'&&o.proofRequirement==='state_verdict'&&o.roundScope?.kind==='current_state');
+  return Boolean(geometry&&legality&&geometry.planClaimPath==='/plan/deploymentConcept'
+    &&legality.planClaimPath===geometry.planClaimPath&&geometry.spatialScope===null&&legality.spatialScope===null);
+}
 const nonempty=schema=>({...clone(schema),minItems:1});
-function workOrdersWithNativeSelection(schema,delegatedControl,sceneChoices,candidateChoices){
+function workOrdersWithNativeSelection(schema,delegatedControl,sceneChoices,candidateChoices,boundBuilder,markerRoute,mapFacts,mapAndLegality,sourceRules){
   const orders=nonempty(schema),steps=orders.items.properties.steps,original=clone(steps.items);
   const other=clone(original);
   other.properties.operation.enum=other.properties.operation.enum.filter(kind=>kind!=='native_action');
@@ -25,22 +70,55 @@ function workOrdersWithNativeSelection(schema,delegatedControl,sceneChoices,cand
   const sceneStep=rosterComparisonCandidateStepSchemaV1(rosterSavedSceneStepSchemaV1(other,sceneChoices,4),candidateChoices);
   const semanticStep=rosterSemanticParameterStepSchemaV1(sceneStep,sceneChoices);
   steps.items={anyOf:[...(semanticStep.anyOf??[semanticStep]),rosterNativeSelectionStepSchemaV1(original)]};
+  if(markerRoute||mapFacts||mapAndLegality){
+    // Prerequisite sources and the single Native measurement. The temporal
+    // evaluator itself applies the move/deploy/phase actions of its witness.
+    const operations=new Set(mapAndLegality?['map_summary','map_deployment','inspect','scenario','spatial','native_action']:mapFacts?['map_summary','map_deployment']:['inspect','scenario','map_summary','map_deployment','bounded_unit_temporal']);
+    steps.items.anyOf=steps.items.anyOf.filter(s=>s.properties?.operation?.enum?.every(o=>operations.has(o)));
+  }
+  if(sourceRules){
+    const setupOps=new Set(['reference_rosters','builder_choices','candidate_context']);
+    steps.items.anyOf=steps.items.anyOf.filter(s=>s.properties?.operation?.enum?.every(o=>setupOps.has(o)));
+  }
+  if(boundBuilder){
+    const variants=steps.items.anyOf.filter(s=>s.properties?.kind?.enum?.[0]===boundBuilder+'_parameters');
+    if(variants.length!==1)throw Error('ROSTER_BOUND_BUILDER_SCHEMA_MISSING');
+    const step=variants[0],params=step.properties.parameters;
+    for(const key of ['candidateInput','candidateEdits'])delete params.properties[key];
+    params.required=Object.keys(params.properties);
+    if(!params.required.length){
+      delete step.properties.parameters;
+      step.required=step.required.filter(k=>k!=='parameters');
+    }
+    steps.items=step;
+  }
   if(delegatedControl){
     delete orders.items.properties.experimentScope;
     orders.items.required=orders.items.required.filter(key=>key!=='experimentScope');
   }
   return orders;
 }
-export function prepareRosterExperimentOperationCommandV1(request,{sourceStateIdentities=[]}={}){
+export function prepareRosterExperimentOperationCommandV1(request,{sourceStateIdentities=[],requiredOutputContract=null}={}){
   if(request.roundKind!=='roster_workflow_experiment_planner'||request.strategyRepairState)return null;
   const props=request.responseFormat?.schema?.properties;
   if(!props?.workOrders||!props.action?.enum)return null;
   const actions=new Set(props.action.enum),variants=[];
   const delegatedControl=rosterDelegatedMethodControlV1(request);
+  const boundBuilder=(!requiredOutputContract||['1.18.0','1.18.1','1.23.0'].includes(requiredOutputContract.version))
+    &&boundRosterExperimentBuilderOperation(request);
+  const markerRoute=(!requiredOutputContract||requiredOutputContract.version==='1.19.0')
+    &&boundRosterExperimentMarkerRoute(request);
+  const mapFacts=(!requiredOutputContract||requiredOutputContract.version==='1.20.0')&&boundRosterExperimentMapFacts(request);
+  const mapAndLegality=(!requiredOutputContract||requiredOutputContract.version==='1.21.0')&&boundRosterMapAndCurrentLegality(request);
+  const sourceRules=(!requiredOutputContract||requiredOutputContract.version==='1.22.0')&&boundRosterSourceRuleInquiryV1(request);
   const sceneChoices=rosterSavedSceneChoicesV1(request,{sourceStateIdentities});
   const candidateChoices=rosterComparisonCandidateChoicesV1(request);
   const builderGroups=rosterBuilderAuditGroupChoicesV1(request);
   const feedback=request.promptNodes.find(n=>n.kind==='local_contract_feedback');
+  const pageSources=(!requiredOutputContract||requiredOutputContract.version==='1.23.0')
+    &&boundBuilder==='builder_branches'&&feedback?.errors?.length===1
+    &&feedback.errors[0].sourceNavigation?.kind==='builder_page_summary_sources'
+    ?feedback.errors[0].sourceNavigation.pages:null;
   const original=feedback?.originalOutput;
   // Only the exact unexecuted operation-tag conflict has a confirmable batch.
   // Other compile/scope/legality failures require their original repair route.
@@ -51,15 +129,34 @@ export function prepareRosterExperimentOperationCommandV1(request,{sourceStateId
     ?clone(original):null);
   if(actions.has('read'))variants.push(obj({kind:tag('read'),reads:nonempty(props.reads),catalogueQueries:clone(props.catalogueQueries)}));
   if(actions.has('catalogue'))variants.push(obj({kind:tag('catalogue'),catalogueQueries:nonempty(props.catalogueQueries)}));
-  if(actions.has('finish'))variants.push(obj({kind:tag('submit_work_orders'),workOrders:workOrdersWithNativeSelection(props.workOrders,delegatedControl,sceneChoices,candidateChoices)}));
+  if(actions.has('finish'))variants.push(obj({kind:tag('submit_work_orders'),workOrders:workOrdersWithNativeSelection(props.workOrders,delegatedControl,sceneChoices,candidateChoices,boundBuilder,markerRoute,mapFacts,mapAndLegality,sourceRules)}));
   if(retained)variants.push(obj({kind:tag('submit_retained_work_orders')}));
-  if(actions.has('conclude'))variants.push(obj({kind:tag('conclude'),conclusion:rosterBuilderAuditGroupConclusionSchemaV1(props.conclusion.anyOf.find(s=>s.type!=='null'),builderGroups)}));
+  if(actions.has('conclude')){
+    const conclusion=rosterBuilderAuditGroupConclusionSchemaV1(props.conclusion.anyOf.find(s=>s.type!=='null'),builderGroups);
+    if(pageSources?.length){
+      const items=conclusion.properties.nativeFacts.items.anyOf;
+      const sourceValue=items.find(s=>s.properties?.kind?.enum?.includes('source_value'));
+      const candidates=pageSources.map(page=>{
+        const row=clone(sourceValue);
+        row.properties.evidenceNumber={...row.properties.evidenceNumber,minimum:page.evidenceNumber,maximum:page.evidenceNumber};
+        row.properties.pointer={...row.properties.pointer,enum:[page.baseline.pointer,...page.spent.map(s=>s.pointer),
+          '/receipt/startOffset','/receipt/nextOffset','/receipt/truncated','/receipt/evaluatedMutationCount']};
+        return row;
+      });
+      conclusion.properties.nativeFacts.items=candidates.length===1?candidates[0]:{anyOf:candidates};
+    }
+    variants.push(obj({kind:tag('conclude'),conclusion}));
+  }
   if(!variants.length)return null;
   const hostStepKindSchema=obj({publicReason:clone(props.publicReason),unresolvedQuestions:clone(props.unresolvedQuestions),
     command:variants.length===1?variants[0]:{anyOf:variants}});
   const schema=rosterHostStepKindWireSchemaV1(hostStepKindSchema);
   const hasHypothesis=candidateChoices.some(choice=>choice.opponentHypothesis);
-  const version=hasHypothesis?'1.17.0':'1.16.0';
+  const ordinaryVersion=hasHypothesis?'1.17.0':'1.16.0';
+  const expandedVersion=hasHypothesis?'1.17.1':'1.16.1';
+  const expand=requiredOutputContract?.id==='roster.experiment_operation_command'
+    &&requiredOutputContract.version===expandedVersion;
+  const version=pageSources?.length?'1.23.0':sourceRules?'1.22.0':mapAndLegality?'1.21.0':mapFacts?'1.20.0':markerRoute?'1.19.0':boundBuilder?(requiredOutputContract?.version==='1.18.0'?'1.18.0':'1.18.1'):expand?expandedVersion:ordinaryVersion;
   const contract=createStarcraftTmgOutputContractV1({id:'roster.experiment_operation_command',version,
     schemaName:'roster_experiment_operation_command_v1',providerSchema:schema,modelOwnedFields:Object.keys(schema.properties),
     hostOwnedFields:['step.kind','retainedWorkOrders','artifactRef','acceptanceGranted',...(delegatedControl?['experimentScope','comparisonBinding']:[])],
@@ -91,7 +188,31 @@ export function prepareRosterExperimentOperationCommandV1(request,{sourceStateId
     .replace('Every new workOrder must retain its declared experimentScope, source bindings, comparison purpose and stop boundary. ', 'No new work order is permitted in this turn. ');
   node.instruction+=' '+ROSTER_SEMANTIC_PARAMETER_INSTRUCTION_V1+' '+ROSTER_SEMANTIC_CONTEXT_INSTRUCTION_V2+' '+ROSTER_SEMANTIC_COMPARISON_INSTRUCTION_V3;
   node.instruction=rosterHostStepKindInstructionV1(node.instruction);
-  const next={...request,strategyRepairState:{hostStepKindSchema,originalResponseFormat:clone(request.responseFormat),
+  if(boundBuilder){
+    node.boundBuilderOperation=boundBuilder;
+    node.instruction='The strategic author bound this investigation to '+boundBuilder+'. Select one command from allowedCommands. Check the current author question and the receipts for this delegation first. If the author requested one page and that page has returned, conclude with its numbered Native evidence and return further pagination to the strategic author. A nextOffset is a cursor, not permission to read another page. If the authorized observation is still missing, use the prior receipt for the starting cursor and submit only the authorized Builder operation with its technical parameters. Preserve the exact candidate and pagination policy. The host supplies candidateInput and candidateEdits from the saved author selection. Omit both fields. If the needed source is missing, use read or catalogue. Return factual observations only after Native receipts, or return the unresolved question to the author. Keep public rationale concise. Return one final structured JSON response.';
+  }
+  if(pageSources?.length){
+    node.builderPageEvidence=pageSources;
+    node.instruction='The authorized page was executed. For its budget observations choose only the numbered original fields in builderPageEvidence. Check the actual difference from the source roster; report the separate comparison with the prior page only if needed. Read the selected fields before concluding. Which roster to adopt is the author’s choice.';
+  }
+  if(markerRoute){
+    node.markerRoute=markerRoute;
+    node.instruction='Investigate the exact authorized single-unit route in markerRoute. Read available Native receipts and use map_summary or map_deployment for geometry and entry. Inspect the frozen source, use its firstRoundInitialization if required, then invoke bounded_unit_temporal using the same candidate, unit, marker, horizon and opponent condition. If a prerequisite needs an observation, submit only the preliminary steps and wait. Choose finite search bounds and a legal reference. An inconclusive search stays unknown; a preparation result does not answer the original question.';
+  }
+  if(mapFacts){
+    node.instruction='Read the frozen map summary and deployment areas for this assigned map. Reuse matching delivered receipts. Request only the missing map_summary or map_deployment through submit_work_orders. Cite observed geometry and the seat-specific entry or constraints. Static map data cannot establish arrival time, a legal path or future control; return any remaining uncertainty to the strategic author. Keep the work order and public explanation concise.';
+  }
+  if(mapAndLegality){
+    node.mapAndCurrentLegality=true;
+    node.instruction='Resolve only the authorized frozen map geometry and the current deployment legality. Reuse existing Native receipts. Start with missing map_summary/map_deployment or inspect the exact current decision menu. If setup needs initialization or an explicit legal representative action, use the saved scene and actual menu, then stop for observation. Distinguish static entry geometry, a legal current action, and unmeasured later arrival. Return any unanswered condition explicitly. Submit one concise operation.';
+  }
+  if(sourceRules){
+    node.sourceRuleInquiry=true;
+    node.instruction='Read the official text for the candidate you select to answer the authorized rules question. Use catalogue to locate the frozen unit, card, or rules section, then read its numbered original fields. Menu prices alone do not establish abilities. For candidate or roster identification only, the existing reference_rosters, builder_choices and candidate_context steps are available. Conclude concisely with the actual effect, payment/timing and conditions the source establishes, or name the still-missing field. Do not design a battle to answer a printed rule.';
+  }
+  if(expand)node.instruction+=' The prior response ended at its output limit. Submit one concise, bounded operation. If observations are needed, choose a read or a preliminary work order that stops for observation.';
+  const next={...request,...(expand||mapAndLegality||sourceRules?{maxOutputUnits:8192,minimumOutputUnits:8192}:{}),strategyRepairState:{hostStepKindSchema,originalResponseFormat:clone(request.responseFormat),
       ...(retained?{originalOutput:retained}:{}),...(savedConfirmation?{savedProposalConfirmation:clone(savedConfirmation)}:{}),experimentOperationCommand:true},
     promptNodes:[...request.promptNodes.map(n=>savedConfirmation&&n.kind==='evidence_delivery_handoff'
       ?{...Object.fromEntries(Object.entries(n).filter(([key])=>key!=='pendingProposal')),pendingProposalRetainedByHost:true}
@@ -139,11 +260,23 @@ export function projectRosterExperimentOperationCommandV1({request,output}){
   const grouped=projectRosterBuilderAuditGroupConclusionV1({request,conclusion:result.conclusion});
   if(grouped.errors.length)return {output:null,projection:[],errors:grouped.errors};
   result.conclusion=grouped.conclusion;sceneProjection.push(...grouped.projection);
+  if(sceneNode?.builderPageEvidence?.length&&result.conclusion){
+    const allowed=new Set(sceneNode.builderPageEvidence.map(p=>p.evidenceNumber));
+    const citations=(result.conclusion.nativeFacts??[]).filter(f=>f.kind==='source_value'&&allowed.has(f.evidenceNumber));
+    const added=[...new Set(citations.map(f=>f.evidenceNumber))].filter(n=>!result.conclusion.evidenceNumbers.includes(n));
+    if(added.length){
+      result.conclusion.evidenceNumbers.push(...added);
+      sceneProjection.push({rule:'explicit_builder_page_citation_union',added,originalReplyUnchanged:true});
+    }
+  }
   // Saved paid requests without this version keep their exact historical wire.
   if(command.kind==='submit_work_orders'&&[1,2].includes(request.promptNodes.find(n=>n.kind==='experiment_operation_command')?.nativeActionStepVersion)){
     for(const order of result.workOrders)for(let i=0;i<order.steps.length;i++){
       if(order.steps[i].operation!=='native_action'){
-        const semantic=projectRosterSemanticParameterStepV1(order.steps[i],sceneNode?.semanticParameterVersion,sceneChoices);
+        const step=order.steps[i];
+        const compiledStep=sceneNode?.boundBuilderOperation==='builder_audit'&&step.operation==='builder_audit'
+          &&!Object.hasOwn(step,'parameters')?{...step,parameters:{}}:step;
+        const semantic=projectRosterSemanticParameterStepV1(compiledStep,sceneNode?.semanticParameterVersion,sceneChoices);
          if(semantic.errors.length)return {output:null,projection:[],errors:semantic.errors};
          sceneProjection.push(...semantic.projection);
          const candidate=projectRosterComparisonCandidateStepV1(semantic.step,[1,2].includes(sceneNode?.comparisonCandidateChoiceVersion)?sceneNode.comparisonCandidateChoices:[]);

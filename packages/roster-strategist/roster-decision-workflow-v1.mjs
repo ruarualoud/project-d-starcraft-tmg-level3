@@ -1,3 +1,4 @@
+import {retainedPurchaseChoiceProjectionV1} from './roster-author-purchase-library-v1.mjs';
 import {hashStarcraftTmgContract as hash} from '../authoritative-engine/referee-crypto-v1.mjs';
 import {PREGAME_MAP_EVIDENCE_PORT_V1} from './pregame-map-evidence-port-v1.mjs';
 import {rosterImportedExperienceHasFrozenOpponentV1} from "./roster-opponent-knowledge-v1.mjs";
@@ -16,6 +17,7 @@ import {projectRosterUnissuedReviewOwnerMergeV1} from './roster-review-owner-v1.
 // per Run. Tool/model adapters own execution; this module neither invents Rules
 // facts nor ranks strategies, edits armies or grants final acceptance.
 import {rosterReviewUnissuedV1} from './roster-review-reuse-v1.mjs';
+import {projectRosterWorkflowReviewContextV1} from './roster-workflow-review-context-v1.mjs';
 import {parseRosterTeachEvidencePathV1} from './roster-teach-typed-evidence-v1.mjs';
 import {rosterBuilderFactRecheckMatchesV1} from './roster-builder-fact-review-recheck-v1.mjs';
 import {projectRosterCompletedComparisonNavigationV1} from './roster-comparison-navigation-settlement-v1.mjs';
@@ -32,9 +34,9 @@ import {createRosterWorkflowGraphV1,rosterWorkflowChoiceScopeReturnV1,rosterWork
 import {projectRosterWorkflowReceiptReadNavigationV1,projectRosterCurrentReceiptReadViewV1,resolveRosterReceiptViewPointerV1} from './roster-workflow-receipt-view-v1.mjs';
 import {rosterPendingQuestionWorkV1} from './roster-review-data-questions-v1.mjs';
 import {projectRosterWorkflowToolChoiceV1,projectRosterEmptyFormationChoiceV1} from './roster-workflow-tool-choice-v1.mjs';
-import {rosterWorkflowCanReflowInputV1} from './roster-workflow-input-delivery-v1.mjs';
+import {rosterWorkflowCanReflowInputV1,rosterWorkflowContextLimitRejectionV1} from './roster-workflow-input-delivery-v1.mjs';
 import {recoverRosterWorkflowBatchSummaryOwnersV1} from './roster-workflow-batch-summary-v1.mjs';
-import {projectRosterSavedNativeSourceRepairsV1} from './roster-saved-native-source-v1.mjs';
+import {projectRosterSavedNativeSourceRepairsV1,resolveRosterBranchBaselineBindingV1} from './roster-saved-native-source-v1.mjs';
 import {rosterSourceReviewRepairMembersV1,rosterSourceReviewRevisionBlocksRepairV1,
   projectRosterSourceReviewLineageRestorationV1} from './roster-source-review-repair-handoff-v1.mjs';
 import {rosterReviewRequestShapeRecoveryV1} from './roster-workflow-review-repair-v1.mjs';
@@ -259,7 +261,7 @@ export async function createRosterDecisionWorkflowV1({store,execute,
     // The supplied reconciler owns the precise saved-input/reply proof. Do not
     // duplicate its exception allowlist here and silently suppress valid proof.
     // No proof leaves a failed work item exactly stopped (below).
-    &&(w.operationState?.pending?.phase==='prepared'||w.failure?.dispatchOutcome==='unknown'||w.failure?.code==='DISPATCH_OUTCOME_UNKNOWN'
+    &&(w.operationState?.pending?.phase==='prepared'||['unknown','not_dispatched'].includes(w.failure?.dispatchOutcome)||w.failure?.code==='DISPATCH_OUTCOME_UNKNOWN'
       &&w.failure.dispatchKey===w.dispatchKey);
   if(state?.work.some(interrupted)){
     let changed=false;
@@ -714,6 +716,11 @@ export async function createRosterDecisionWorkflowV1({store,execute,
       throw Object.assign(Error('ROSTER_WORKFLOW_ROLE_NO_PROGRESS'),{
         dispatchOutcome:'completed_no_progress',detail:clone(closedCycle)});
     }
+    const baseline=await resolveRosterBranchBaselineBindingV1({state,work,readArtifact:store.get});
+    if(baseline){
+      work.inputs[baseline.name]=baseline.after;
+      event('builder_branch_baseline_resolved',{workId:work.id,...baseline});
+    }
     const inputs={};
     for(const [name,input] of Object.entries(work.inputs)){
       if(input.source==='assumption'||input.source==='literal')inputs[name]=clone(input);
@@ -1112,6 +1119,21 @@ export async function createRosterDecisionWorkflowV1({store,execute,
     }
     if(command.type==='reconcile_unissued_input_failures'){
       const routed=[];
+      // Older builds read frontier.ownerWorkId on a normal strategy task before
+      // entering the role executor. Check its exact frozen assignment and the
+      // absence of the mandatory provider checkpoint before re-queuing.
+      for(const w of state.work.filter(row=>row.role==='roster_workflow_strategy_decision'&&row.status==='needs_repair'&&fresh(row)
+        &&row.failure?.code==="Cannot read properties of undefined (reading 'ownerWorkId')"
+        &&!row.operationState&&!row.resultRef&&row.inputRef&&!row.failure.providerDispatch&&!row.investigationOwnerId
+        &&!row.failureHistory?.some(h=>h.reason==='ordinary_strategy_frontier_context'))){
+        const saved=await store.get(w.inputRef);
+        if(saved.workId!==w.id||saved.role!==w.role||saved.inputs.investigationFrontier||!persistedEqual(saved.scope,state.scope))continue;
+        await projectRosterWorkflowReviewContextV1({assignment:saved,state,readArtifact:store.get});
+        w.failureHistory=[...(w.failureHistory??[]),{failure:clone(w.failure),inputRef:w.inputRef,reason:'ordinary_strategy_frontier_context'}];
+        w.failure=null;w.status='ready';routed.push(w.id);
+        event('unissued_strategy_context_reconciled',{workId:w.id,inputRef:w.inputRef,providerReplayed:false});
+        refresh();await checkpoint();
+      }
       for(const work of state.work.filter(w=>w.status==='needs_repair'&&fresh(w)
         &&w.failure?.dispatchOutcome==='not_dispatched'&&!w.operationState?.pending)){
         if(work.failure.code==='ROSTER_WORKFLOW_INPUT_PATH_MISSING'){
@@ -1959,6 +1981,7 @@ export async function createRosterDecisionWorkflowV1({store,execute,
       op.incompleteOutputRecoveries=[...(op.incompleteOutputRecoveries??[]),{...recovery,incompleteEventRef}];
       // Count the received request, preserve its separate usage record, and
       // require the changed contract before another dispatch. Never parse it.
+      if(recovery.consumedUnsentRetry)delete op.retryProviderDispatch;
       op.turn=request.roundIndex;op.pending=null;op.requiredOutputContract=clone(command.targetContract);
       work.failure=null;work.status='ready';
       event('incomplete_output_reprepared',{workId:work.id,incompleteEventRef,...recovery});
@@ -1972,7 +1995,7 @@ export async function createRosterDecisionWorkflowV1({store,execute,
         ||work.failure?.code!=='ROSTER_WORKSPACE_PROVIDER_RESPONSE_REJECTED'
         ||!command.reason
         ||dispatch?.status!=='response_rejected'||dispatch.rejection?.httpStatus!==400
-        ||dispatch.rejection.contextLengthExceeded!==true||!dispatch.requestId||!dispatch.requestBodyHash
+        ||!rosterWorkflowContextLimitRejectionV1(dispatch.rejection)||!dispatch.requestId||!dispatch.requestBodyHash
         ||dispatch.contextHash!==pending.contextHash||dispatch.roundKind!==work.role||dispatch.roundIndex!==op.turn+1
         ||op.contextReflows?.some(r=>r.inputDeliveryVersion===command.inputDeliveryVersion))
         fail('ROSTER_WORKFLOW_CONTEXT_REFLOW_INVALID',command.workId);
@@ -2295,7 +2318,15 @@ export async function createRosterDecisionWorkflowV1({store,execute,
           historyReset:false,additionalInvalidResultsGranted:0,providerReplay:false});
         await checkpoint();return {id:work.id,status:work.status};
       }
-      const completedLocalFailure=work?.failure?.dispatchOutcome==='completed_invalid'
+      let repairedBeforeDispatch=false;
+      if(command.type==='revalidate_role_reply' && command.reason==='purchase_choice_inner_form'
+        &&work?.failure?.code==='$.properties.command must be nullable, uniquely tagged, or closed disjoint object variants'
+        &&!work.operationState?.pending){
+        const call=work.operationState.calls?.find(item=>item.replyRef===work.operationState.correction?.originalReplyRef);
+        if(call?.replyRef)repairedBeforeDispatch=retainedPurchaseChoiceProjectionV1({work,
+          request:await store.get(call.requestRef),reply:await store.get(call.replyRef)});
+      }
+      const completedLocalFailure=repairedBeforeDispatch||work?.failure?.dispatchOutcome==='completed_invalid'
         ||work?.failure?.dispatchOutcome==='completed_no_progress'
           &&['ROSTER_WORKFLOW_ROLE_READS_NOT_CONVERGED','ROSTER_WORKFLOW_ROLE_CATALOGUE_NOT_CONVERGED',
             'ROSTER_WORKFLOW_ROLE_NO_PROGRESS'].includes(work.failure.code);

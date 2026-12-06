@@ -72,7 +72,7 @@ export async function runDirectLoop({ task, callModel, toolPort, limits = LOOP_L
   });
   return seal(result);
 }
-export async function prepareDshLoop(root, { sessionPolicy = 'legacy-v1' } = {}) {
+export async function prepareDshLoop(root, { sessionPolicy = 'legacy-v1', existingProjection } = {}) {
   if (!['legacy-v1', 'phased-v1'].includes(sessionPolicy)) fail('DSH_SESSION_POLICY_UNSUPPORTED');
   // Re-attest the pinned contents before every cache lookup. A changed root,
   // runtime tree, worker or config selects a different immutable preparation.
@@ -83,13 +83,13 @@ export async function prepareDshLoop(root, { sessionPolicy = 'legacy-v1' } = {})
   const inspected = await inspectDisposableRuntimeTreeV1({ repositoryRoot: root, sourceRoot: pinned.runtimeRoot });
   if (inspected.manifestHash !== pinned.receipt.runtimeTreeHash) fail('PINNED_RUNTIME_CONTENT_DRIFT');
   const entrySource = await readFile(new URL("./dsh-worker.mjs", import.meta.url), "utf8");
-  const identity = hash({ root, runtimeRoot: pinned.runtimeRoot, sessionPolicy,
+  const identity = hash({ root, runtimeRoot: pinned.runtimeRoot, sessionPolicy, existingProjection: existingProjection ?? null,
     runtimeTreeHash: pinned.receipt.runtimeTreeHash, entryHash: hash(entrySource), configHash: hash(config) });
-  return preparedRuntimes.get(identity, () => prepareAttestedDshLoop(root, pinned, entrySource, sessionPolicy));
+  return preparedRuntimes.get(identity, () => prepareAttestedDshLoop(root, pinned, entrySource, sessionPolicy, existingProjection));
 }
-async function prepareAttestedDshLoop(root, pinned, entrySource, sessionPolicy) {
-  const projection = await prepareExecutionProjection(root, pinned);
-  const runner = createDisposableOsSkillRunnerV1({ repositoryRoot: root });
+async function prepareAttestedDshLoop(root, pinned, entrySource, sessionPolicy, existingProjection) {
+  const projection = await prepareExecutionProjection(root, pinned, {existingProjection});
+  const runner = createDisposableOsSkillRunnerV1({ repositoryRoot: root, cloneStagedFiles: Boolean(existingProjection) });
   const attestation = await runner.attest();
   return Object.freeze({
     binding: seal({ runtimeTreeHash: pinned.receipt.runtimeTreeHash, executionProjection: projection.receipt,

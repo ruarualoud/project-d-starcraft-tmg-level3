@@ -1,3 +1,4 @@
+import { assertOfficialReserveArrivalOutsideOpponentZoneV1 } from '../rule-atoms/official-summon-rules-kernel-v1.mjs';
 import { assertOfficialSelectedRosterRunReadyV1 } from './official-selected-roster-spatial-action-runtime-v1.mjs';
 import { WRATH } from '../source-data/official-alarak-source-v1.mjs';
 import { alarakPaymentChoices, payAlarakDamage, highlordLostSupply } from './official-alarak-payment-v1.mjs';
@@ -51,7 +52,7 @@ import { projectOfficialHorizontalCoherencyV1 } from
 
 export const OFFICIAL_RELOCATION_FAMILY_ADAPTER_ID =
   "official-relocation-family-adapter-v1";
-export const OFFICIAL_RELOCATION_FAMILY_ADAPTER_VERSION = "1.2.0";
+export const OFFICIAL_RELOCATION_FAMILY_ADAPTER_VERSION = "1.2.1";
 export const OFFICIAL_LEAPING_STRIKE_DEFINITION_ID = 'unit:kerrigan/leaping-strike-assault-phase@1';
 export const OFFICIAL_REAVER_SIEGE_TRIANGULATION_DEFINITION_ID = 'unit:reaver/siege-triangulation-assault-phase@1';
 export const OFFICIAL_REAVER_CHILD_CONTINUATION_ATOM = 'rule-atom:wave4/summoned-child-action-continuation@1';
@@ -1406,18 +1407,13 @@ function anchorConstraint(state, route, actor, leadingPlacement, leadingModel, p
   }
 }
 function enemyZoneCheck(state, actor, placements) {
-  const zones = Object.entries(state.officialDeploymentGeometryBinding
-    ?.entryEdgesByPlayer || {}).filter(([sideKey]) => sideKey !== actor.sideKey)
-    .flatMap(([, value]) => (value?.segments || []).map((segment) => segment.zoneRectangle));
-  for (const placement of placements) {
-    const model = liveModels(actor).find((entry) => entry.id === placement.modelId);
-    const footprint = footprintAt(state, actor, model, placement);
-    if (zones.some((zone) => footprintOverlap(footprint, {
-      shape: "rectangle", vertices: rectangleVertices({
-        minX: milli(zone.xMin), maxX: milli(zone.xMax),
-        minY: milli(zone.yMin), maxY: milli(zone.yMax),
-      }),
-    }))) fail("RELOCATION_ENEMY_ZONE_OF_INFLUENCE_PROHIBITED", model.id);
+  const rows=placements.map(placement=>({modelId:placement.modelId,
+    footprint:footprintAt(state,actor,liveModels(actor).find(model=>model.id===placement.modelId),placement)}));
+  try { assertOfficialReserveArrivalOutsideOpponentZoneV1(state,actor.sideKey,rows); }
+  catch(error) {
+    if(String(error.message).startsWith('SUMMON_OPPONENT_ZONE_OF_INFLUENCE:'))
+      fail('RELOCATION_ENEMY_ZONE_OF_INFLUENCE_PROHIBITED',String(error.message).split(':').slice(1).join(':'));
+    throw error;
   }
 }
 
@@ -1620,7 +1616,6 @@ function instantiate(bundle, state, domain, parameters = {}, committedSet = fals
         if(maximumTargetDistanceFromSource({shape:'round',center:segment.center,radiusMilliInches:segment.radiusMilliInches},leader)
           > domain.constraints.maxDistanceMilliInches+TOLERANCE)fail('RELOCATION_EDGE_DISTANCE_EXCEEDED');
         assertUnitEntryElevation(state,segment,placements);
-        enemyZoneCheck(state,actor,placements);
         entrySource=unitEntryReceipt(segment,projectOfficialDeploymentSupplyV1(state,actor.sideKey,actor.id).requestedSupply);
       }else edgeConstraint(state, actor, leadingPlacement, leadingModel, segment.side,
         domain.constraints.maxDistanceMilliInches, segment);
@@ -1634,8 +1629,10 @@ function instantiate(bundle, state, domain, parameters = {}, committedSet = fals
       }
       edgeConstraint(state, actor, leadingPlacement, leadingModel, edgeSide,
         domain.constraints.maxDistanceMilliInches);
-      enemyZoneCheck(state, actor, placements);
     }
+    // Every reserve arrival, including table-edge and friendly-anchor variants,
+    // shares the same full-base check. Already-fielded relocations are unaffected.
+    if (actor.isInReserves === true && actor.isOnField !== true) enemyZoneCheck(state, actor, placements);
     const projected = projectGeometry(state, actor, placements, ignoredTerrainIds);
     const assaultPlace = bundle.schema === currentBundleSchema && state.phase === 'assault'
       && route.effectKind === 'direct_place' && !route.minimumEnemyGapMilliInchesExclusive;

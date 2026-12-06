@@ -136,7 +136,12 @@ function investigationOffers(operation,queryKind){
   if(operation==='bounded_arrival_control')return [offer('current_action_arrival','conditional_witness'),
     offer('marker_control','state_verdict')];
   if(operation==='bounded_joint_temporal')return [offer('arrival_round','conditional_witness',['bounded_rounds']),offer('marker_control','state_verdict',['bounded_rounds'])];
-  if(operation==='bounded_unit_temporal')return [offer('arrival_round','conditional_witness',['bounded_rounds'])];
+  if(operation==='bounded_unit_temporal')return [offer('arrival_round','conditional_witness',['bounded_rounds']),{
+    ...offer('route_feasibility','conditional_witness',['bounded_rounds']),
+    spatialScope:{relations:['single_unit_single_target'],singleCallUnits:1,singleCallMarkers:1},
+    requiredCondition:'no_actions_except_legal_pass_and_phase_choices',
+    equivalentCondition:'no opponent actions except legal pass/phase choices',
+    instruction:'One named unit to one marker via a finite Native action path under this opponent assumption. Search exhaustion is unknown. Only a returned witness and its action path support this conditional claim.'}];
   if(operation==='mission_scoring')return [offer('source_rule','source_fact',['not_applicable'])];
   if(['builder_audit','candidate_context'].includes(operation))return [offer('candidate_audit','state_verdict',['not_applicable','current_state'])];
   if(operation==='compare_armies')return [offer('candidate_audit','state_verdict',['not_applicable','current_state']),
@@ -156,7 +161,8 @@ export function rosterInvestigationCapabilityContractV1(descriptor,{sourceReadAv
       ...(offer.proofScope?{proofScope:withDescriptorInputScope(offer.proofScope,row)}:{})})));
   if(sourceReadAvailable)offers.push({operation:'read_evidence',observation:'source_rule',
     proofRequirement:'source_fact',roundKinds:['not_applicable']});
-  return {kind:'investigation_capability_contract',version:1,returnProtocolVersion:1,mapProofVersion:1,spatialScopeVersion:1,source:'current_executable_descriptor',offers,
+  return {kind:'investigation_capability_contract',version:1,
+    ...(offers.some(o=>o.operation==='bounded_unit_temporal'&&o.observation==='route_feasibility')?{boundedMarkerRouteVersion:1}:{}),returnProtocolVersion:1,mapProofVersion:1,spatialScopeVersion:1,source:'current_executable_descriptor',offers,
     mapProofInstruction:'map_geometry/source_fact reads the bound footprint, terrain, entry edges, coordinate axes and marker positions only. map_summary/map_deployment do NOT measure route feasibility. map_route/map_access/roster_route can seek footprint-clearance witnesses under their stated inputs, NOT whole-unit current action legality, arrival rounds, control or future VP. Match the actual question and stop point; do not relabel geometry as a legal-arrival proof.',
     toolResultsAlreadyObserved:false,factsApproved:false,acceptanceGranted:false,
     noOfferMeaning:'No registered current method for this precise proof/horizon, not a game-rule impossibility or proof that no solution exists.',
@@ -171,6 +177,9 @@ export function rosterInvestigationCapabilityErrorV1({decision,contract}){
     instruction:'The current executor proof offers were not delivered. Repair that engineering handoff; do not infer support from historical descriptions or ask the model to invent an offer.'};
   const unsupported=proof.obligations.filter(o=>!contract.offers.some(offer=>offer.observation===o.observation
     &&offer.proofRequirement===o.proofRequirement&&offer.roundKinds.includes(o.roundScope.kind)
+    &&(!offer.requiredCondition||(o.conditions?.includes(offer.requiredCondition)||Boolean(offer.equivalentCondition)&&o.conditions?.includes(offer.equivalentCondition))
+      &&o.spatialScope?.relation==='single_unit_single_target'
+      &&o.spatialScope.unitIds?.length===1&&o.spatialScope.markerIds?.length===1)
     &&(!o.spatialScope||offer.spatialScope?.relations.includes(o.spatialScope.relation))
     // The numeric horizon is part of the delivered executable offer. Matching
     // only the label bounded_rounds previously admitted any future round.
@@ -187,6 +196,27 @@ export function rosterInvestigationCapabilityErrorV1({decision,contract}){
 // A concrete missing-offer correction is not saved-reply acceptance. Retain the
 // old malformed/latest response and let its author choose again with CURRENT
 // capabilities. Product metadata consumes the key once, without clearing fees.
+export function projectRosterBoundedRouteFeedbackV1({state,work,request,descriptor}){
+  const op=work.operationState,stop=op?.noProgressStop,prior=request.promptNodes?.find(n=>n.kind==='investigation_capability_contract');
+  const missingForm=prior?.boundedMarkerRouteVersion===1&&request.constructionCommandState?.version===1
+    &&!request.promptNodes.some(n=>n.kind==='construction_next_operation'&&n.boundedRouteFormVersion);
+  const missingAssumptionForm=request.promptNodes.some(n=>n.kind==='construction_next_operation'&&n.boundedRouteFormVersion===1);
+  if(work.role!=='roster_workflow_strategy_decision'||work.status!=='needs_repair'||op.pending
+    ||stop?.reason!=='unsupported_proof_reauthorized'||!prior||prior.boundedMarkerRouteVersion&&!missingForm&&!missingAssumptionForm
+    ||request.promptNodes.find(n=>n.kind==='workflow_role_assignment')?.workId!==work.id
+    ||Object.entries(work.bindings).some(([k,v])=>state.scope[k]!==v)
+    ||!rosterInvestigationCapabilityContractV1(descriptor)?.boundedMarkerRouteVersion)return null;
+  const obligations=op.correction?.errors?.flatMap(e=>e.unmetProofObligations??[]);
+  if(!obligations?.length||!obligations.every(o=>o.observation==='route_feasibility'
+    &&o.proofRequirement==='conditional_witness'&&o.roundScope.kind==='bounded_rounds'))return null;
+  if(missingForm&&!obligations.every(o=>o.spatialScope===null))return null;
+  if(missingAssumptionForm&&!obligations.every(o=>o.spatialScope?.relation==='single_unit_single_target'
+    &&o.spatialScope.unitIds.length===1&&o.spatialScope.markerIds.length===1))return null;
+  const version=missingAssumptionForm?3:missingForm?2:1;
+  return {workId:work.id,repairKind:'bounded_marker_route',feedbackVersion:version,
+    recoveryKey:hash({workId:work.id,bindings:work.bindings,version,kind:'bounded_marker_route'}),
+    instruction:'The current bounded_unit_temporal offer now accepts a route_feasibility conditional witness for ONE named unit and ONE named marker. If this is your intended claim, supply the exact spatialScope and explicitly include no_actions_except_legal_pass_and_phase_choices in conditions. The limited experiment must still initialize a legal scene and return a Native path. Otherwise keep your actual unresolved question or revise your Plan. No past inquiry or route is approved.'};
+}
 export async function projectRosterMapOfferRecoveryV1({state,work,request,descriptor,readArtifact}){
   if(work?.role!=='roster_workflow_strategy_decision'||work.status!=='needs_repair'
     ||work.operationState?.pending||work.failure?.dispatchOutcome!=='completed_invalid')return null;

@@ -11,6 +11,23 @@ import {selectRosterCurrentMapSourcesV1} from './roster-map-evidence-sources-v1.
 import {selectRosterCurrentDiscoveryReceiptsV1} from './roster-frozen-task-inputs-v1.mjs';
 import {collectRosterWorkflowAppliedDecisionsV1,projectRosterWorkflowDecisionOutcomeScopeV1} from './roster-workflow-decision-records-v1.mjs';
 const matches=(bindings,scope)=>Object.entries(bindings??{}).every(([key,value])=>scope[key]===value);
+// Large frozen maps have individually addressable Native terrain rows. Give
+// reviewers exact scalar/geometry fields and pointers to the original rows.
+export function rosterMapTerrainDirectoryV1(receipt){
+  if(receipt?.schemaVersion!=='starcraft_tmg_pregame_map_evidence_port_v1'||receipt.queryKind!=='summarize_map'
+    ||!Array.isArray(receipt.terrain)||JSON.stringify(receipt.terrain).length<=65536)return null;
+  const groups=new Map();
+  for(const [index,cell] of receipt.terrain.entries()){
+    const id=cell.terrainGroupId??null;
+    if(!groups.has(id))groups.set(id,[]);
+    const ranges=groups.get(id),last=ranges.at(-1);
+    if(last&&last[1]===index-1)last[1]=index;
+    else ranges.push([index,index]);
+  }
+  return {pointer:'/receipt/terrain',rowCount:receipt.terrain.length,bodyRead:false,
+    groups:[...groups].map(([terrainGroupId,indexRanges])=>({terrainGroupId,indexRanges})),
+    instruction:'Use the same evidence number and /receipt/terrain/<zero-based row>/... to read exact terrain cells. These inclusive index ranges locate groups only. The cell contents and their footprints are available on demand and have not been delivered here.'};
+}
 export async function projectRosterWorkflowReviewContextV1({assignment,state,readArtifact}){
   const work=state.work.find(w=>w.id===(assignment.workId??assignment.id));if(!work)return {};
   const domain=work.reviewDomain??assignment.inputs.review?.value?.domainId;
@@ -20,6 +37,13 @@ export async function projectRosterWorkflowReviewContextV1({assignment,state,rea
   const closureConsumer=['roster_workflow_final_review','roster_workflow_local_teach',
     'roster_workflow_strategy_decision','roster_workflow_experiment_planner'].includes(work.role);
   if(!continuity&&domain!=='component_choices'&&!closureConsumer)return {};
+  const obligations=assignment.inputs.question?.value?.authorization?.proofContract?.obligations??[];
+  const scopedGeometry=Boolean(obligations.some(o=>o.observation==='map_geometry')
+    ||assignment.inputs.failedObservation?.value?.operation==='map_deployment'
+    ||assignment.inputs.task?.value?.originalWork?.operation==='map_deployment'
+    ||assignment.inputs.returnedQuestionScope||assignment.inputs.investigationFrontier
+    ||assignment.inputs.review?.value?.experimentalSourceReviewVersion||work.reviewDomain==='map_and_arrival'
+    ||work.reviewDomain==='plan_continuity'||assignment.inputs.task?.value?.failedOrder?.steps?.some(step=>step.operation==='map_deployment'));
   const inputs={},byId=new Map(state.evidence.map((e,i)=>[e.id,{...e,number:i+1}]));
   const cache=new Map(),read=ref=>{if(!cache.has(ref))cache.set(ref,readArtifact(ref));return cache.get(ref);};
   const source=(entry,pointer,value)=>({source:'evidence',evidenceId:entry.id,evidenceNumber:entry.number,
@@ -29,7 +53,28 @@ export async function projectRosterWorkflowReviewContextV1({assignment,state,rea
   // Exact source delivery, shared by author/Teach and the responsible reviewer.
   // Section selection follows frozen source headings, never an invented rules value.
   const deploymentConsumer=['roster_workflow_strategy_decision','roster_workflow_local_teach'].includes(work.role)
-    ||work.role==='roster_workflow_final_review'&&domain==='map_and_arrival';
+    ||work.role==='roster_workflow_final_review'&&['map_and_arrival','plan_continuity','initial_retention'].includes(domain);
+  if(deploymentConsumer||scopedGeometry){
+    for(const entry of byId.values()){
+      if(!entry.id.startsWith('external-route-observation:')||!isDeepStrictEqual(entry.bindings,state.scope))continue;
+      const observed=await read(entry.artifactRef);
+      if(observed.schema!=='roster_external_route_observation_v1'||observed.draftRef!==state.draftRef)continue;
+      inputs['externalRouteRows'+entry.number]=source(entry,'/rows',observed.rows);
+      for(const row of observed.rows){
+        const original=byId.get(row.receiptId);
+        if(!original||!isDeepStrictEqual(original.bindings,state.scope))continue;
+        const raw=await read(original.artifactRef);
+        if(raw.receiptHash!==row.receiptHash||raw.sourceStateHash!==state.scope.source)continue;
+        const fields=raw.witness?['/outcome','/witness/arrivalRound','/witness/sideControls']:['/outcome','/search/negativeReachabilityProven'];
+        for(const pointer of fields){
+          const value=pointer.slice(1).split('/').reduce((v,k)=>v[k],raw);
+          inputs['externalRoute'+original.number+pointer.replaceAll('/','_')]=source(original,pointer,value);
+        }
+      }
+      inputs.externalRouteReviewBoundary={source:'literal',value:{authorSelectedLine:observed.authorSelectedLine,
+        instruction:'Review only the specific unit, entry, target, horizon and opponent/initiative assumptions witnessed in the supplied receipt. Whether the actual deploymentConcept commits to that line is a separate author choice. A retain or an engineering query alone does not write it into the Plan; when a concrete line matters identify the actual saved Plan field.'}};
+    }
+  }
   if(deploymentConsumer){
     const delivered=[];
     for(const entry of byId.values()){
@@ -50,6 +95,22 @@ export async function projectRosterWorkflowReviewContextV1({assignment,state,rea
     }
     if(snapshot){const body=await read(snapshot.artifactRef);
       if(body.operation==='inspect'&&body.receipt){
+        if(body.status==='completed'&&body.toolProofScope?.operation==='inspect'&&body.receipt.board){
+          for(const key of ['widthInches','heightInches','accessPoints','missionMarkers','missionMarkerControlGeometry']){
+            if(Object.hasOwn(body.receipt.board,key))inputs['currentBoard_'+key]=source(snapshot,'/receipt/board/'+key,body.receipt.board[key]);
+          }
+          if(work.inputs.initialRetentionReview||domain==='initial_retention'){
+            const activationOrder=assignment.inputs.wholeDraft?.value?.plan?.deploymentConcept?.activationOrder??[];
+            for(const step of activationOrder){
+              const i=(body.receipt.availableUnits??[]).findIndex(u=>u.unitId===step.unitInstanceId);
+              if(i>=0&&body.receipt.availableUnits[i].deploymentPoolRequirement)
+                inputs['openingSupply'+i]=source(snapshot,'/receipt/availableUnits/'+i+'/deploymentPoolRequirement',
+                  body.receipt.availableUnits[i].deploymentPoolRequirement);
+            }
+          }
+          inputs.currentBoardReadScope={source:'literal',value:{version:1,originalEvidenceNumber:snapshot.number,
+            instruction:'These are exact current inspection fields. Empty accessPoints describes only the setup snapshot. Markers and board bounds do not establish legal entry positions, a path, simultaneous arrival or points. Compare each historical question to an exact CURRENT Plan declaration. For a factual blocker identify the actual adopted claim and the relevant original; read additional geometry or rules if needed. Future choices and hypothetical tests remain recorded on their original terms.'}};
+        }
         for(const [name,key]of [['currentSupplySnapshotPhase','phase'],['currentSupplySnapshotRound','round'],
           ['currentSupplySnapshot','deploymentSupplyBySide'],['currentSupplySnapshotScope','deploymentSupplyScope']])
           if(Object.hasOwn(body.receipt,key))inputs[name]=source(snapshot,'/receipt/'+key,body.receipt[key]);
@@ -60,6 +121,20 @@ export async function projectRosterWorkflowReviewContextV1({assignment,state,rea
   }
   const continuityReview=work.role==='roster_workflow_final_review'&&domain==='plan_continuity'
     &&work.draftRevision===state.draftRevision&&matches(work.bindings,state.scope);
+  const frontier=work.inputs?.investigationFrontier?.value;
+  if(work.role==='roster_workflow_strategy_decision'&&frontier?.ownerWorkId&&frontier.ownerWorkId===work.investigationOwnerId){
+    const owner=state.work.find(w=>w.id===frontier.ownerWorkId&&w.resultRef&&matches(w.bindings,state.scope));
+    const handoff=owner&&(await read(owner.resultRef)).value?.coordination;
+    const returnedRows=handoff?.kind==='review_scope_authorization_return'?handoff.diagnostic?.questions
+      :handoff?.kind==='author_decision_return'&&handoff.source==='answered_scope_with_unresolved_review'
+        ?handoff.questions:null;
+    if(returnedRows?.length){
+      const concerns=returnedRows.map(q=>q.question);
+      inputs.returnedReviewConcerns={source:'literal',value:{version:2,originalGoalId:frontier.goalId,
+        sourceOwnerId:owner.id,sourceResultRef:owner.resultRef,concerns,
+        instruction:'Resolve the returned review concern as its strategic owner. To retain, including when filing a capability or external-input blocker, classify EACH exact returned concern in dataQuestions, using newQuestions on the numbered owner form if absent. Explain with the current Plan and available original evidence whether you actually rely on the disputed opening. A static board cannot execute a specified route. You may instead revise the actual Plan, authorize a distinct necessary observation, or identify a concrete blocker. A statement that the map exists does not answer a different question about your chosen line. No new measurement is authorized by this handoff.'}};
+    }
+  }
   const dispositionSourceRefs=new Set();
   if(continuityReview){
     const obligations=(work.inputs.carriedQuestionHistory?.value?.entries??work.inputs.review.value.obligations)
@@ -145,11 +220,19 @@ export async function projectRosterWorkflowReviewContextV1({assignment,state,rea
   if(ownerDependencies.length)inputs.reviewOwnerSourceDependencies={source:'literal',value:{version:1,
     entries:ownerDependencies,reviewOpinionsAreFacts:false,authorizesExperiment:false,acceptanceGranted:false,
     instruction:'These are the exact current review-return dependencies and their registered source references, not additional tasks or approved conclusions. Fact bodies delivered below retain their original proof limits. A review opinion does not override a tool source or the current Plan; missing or mismatched sources are not replaced with an old positive result.'}};
-  if(mapAuthor||ownerSourceRefs.size||continuityReview&&dispositionSourceRefs.size){
+  if(scopedGeometry||mapAuthor||ownerSourceRefs.size||continuityReview&&dispositionSourceRefs.size){
     const rows=(await selectRosterCurrentMapSourcesV1({directory:[...byId.values()],scope:state.scope,readArtifact:read}))
-      .filter(row=>mapAuthor||ownerSourceRefs.has(row.entry.artifactRef)||dispositionSourceRefs.has(row.entry.artifactRef));
+      .filter(row=>mapAuthor||scopedGeometry&&row.operation==='map_deployment'||ownerSourceRefs.has(row.entry.artifactRef)||dispositionSourceRefs.has(row.entry.artifactRef));
     for(const [index,row]of rows.entries()){
-      inputs[`currentMapGeometry${index}`]=source(row.entry,row.pointer,row.geometry);
+      const terrainDirectory=row.operation==='map_summary'&&rosterMapTerrainDirectoryV1(row.geometry);
+      if(terrainDirectory){
+        for(const [field,value] of Object.entries(row.geometry)){
+          if(field==='terrain'||field==='mapBinding')continue;
+          inputs['currentMapGeometry'+index+'_'+field]=source(row.entry,row.pointer+'/'+field,value);
+        }
+        inputs['currentMapTerrainDirectory'+index]={source:'literal',value:{...terrainDirectory,
+          evidenceNumber:row.entry.number,evidenceId:row.entry.id,artifactRef:row.entry.artifactRef}};
+      }else inputs['currentMapGeometry'+index]=source(row.entry,row.pointer,row.geometry);
       inputs[`currentMapBinding${index}`]=source(row.entry,'/receipt/mapBinding',row.mapBinding);
       inputs[`currentMapProofScope${index}`]=source(row.entry,'/toolProofScope',row.proofScope);
     }
@@ -175,8 +258,8 @@ export async function projectRosterWorkflowReviewContextV1({assignment,state,rea
         instruction:'These currentPlan_* inputs are exact empty arrays from the CURRENT immutable Plan structure. They are present and delivered, not omitted text to search for in another source; a draft summary is not the full Plan. Judge whether the current author left a required strategy section undeclared using the assigned obligation. Empty does not mean approved, sufficient, Rules truth, or an instruction to invent a counterplan. Nonempty sections remain at their existing exact member sources.'}};
     }
   }
-  if(continuity){
-    for(const section of ['scoreRoute','lossResourceBudget','deploymentConcept']){
+  if(continuity||scopedGeometry){
+    for(const section of (continuity?['scoreRoute','lossResourceBudget','deploymentConcept']:['scoreRoute','deploymentConcept'])){
       const entry=byId.get(`draft:r${state.draftRevision}:plan:${section}`);
       if(entry&&matches(entry.bindings,state.scope))inputs[`currentPlan_${section}`]=source(entry,'',await read(entry.artifactRef));
     }

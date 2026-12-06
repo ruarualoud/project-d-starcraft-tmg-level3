@@ -72,7 +72,7 @@ function normalizeInput(input) {
     throw new TypeError("structuredOutputCapabilities are invalid");
   }
   const endpointDialect = String(input.endpointDialect || "");
-  if (endpointDialect !== "deepseek_responses_v1"
+  if (!["deepseek_responses_v1", "openai_responses_v1"].includes(endpointDialect)
     || !capabilities.includes("responses_json_schema")) {
     throw new TypeError("Provider endpoint dialect lacks JSON Schema capability");
   }
@@ -92,6 +92,10 @@ function normalizeInput(input) {
   if (endpoint.protocol !== "https:") {
     throw new TypeError("Provider endpoint must use HTTPS");
   }
+  const openai = providerId === "openai-api-direct";
+  if (openai !== (endpointDialect === "openai_responses_v1")
+    || (openai && (endpoint.hostname !== "api.openai.com" || endpoint.port !== 443
+      || endpoint.path !== "/v1/responses"))) throw new TypeError("OpenAI Responses endpoint drift");
   const schemaSubsetVersion = String(input.schemaSubsetVersion || "");
   if (schemaSubsetVersion !== STARCRAFT_TMG_JSON_SCHEMA_SUBSET_VERSION) {
     throw new TypeError("Provider schema subset is unsupported");

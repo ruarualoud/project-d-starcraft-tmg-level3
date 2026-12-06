@@ -25,7 +25,7 @@ async function limited(values, operation) {
     while (next < values.length) { const item = values[next++]; await operation(item); }
   }));
 }
-export async function prepareExecutionProjection(repositoryRoot, pinned) {
+export async function prepareExecutionProjection(repositoryRoot, pinned, {existingProjection} = {}) {
   const full = await inspectDisposableRuntimeTreeV1({ repositoryRoot, sourceRoot: pinned.runtimeRoot });
   if (full.manifestHash !== pinned.receipt.runtimeTreeHash) fail('PINNED_RUNTIME_CONTENT_DRIFT');
   const { manifest, omitted } = projectRuntimeManifest(full.manifest);
@@ -34,12 +34,18 @@ export async function prepareExecutionProjection(repositoryRoot, pinned) {
   // inspecting file contents. No overwrite, recursive deletion, or mutation of
   // the original vendor artifact. These cache generations are ignored assets.
   const stagingParent = path.join(repositoryRoot, 'vendor/dsh-execution-projections-v1');
-  await mkdir(stagingParent, { recursive: true, mode: 0o700 });
-  const sourceRoot = await realpath(await mkdtemp(path.join(stagingParent, manifestHash.slice(0, 12) + '-')));
-  await limited(manifest.entries.filter(e => e.type === 'directory'), e => mkdir(path.join(sourceRoot, e.path), { recursive: true, mode: 0o755 }));
-  await limited(manifest.entries.filter(e => e.type !== 'directory'), e => e.type === 'file'
-    ? link(path.join(pinned.runtimeRoot, e.path), path.join(sourceRoot, e.path))
-    : symlink(e.target, path.join(sourceRoot, e.path)));
+  let sourceRoot;
+  if (existingProjection) {
+    sourceRoot = await realpath(existingProjection);
+    if (path.dirname(sourceRoot) !== await realpath(stagingParent)) fail('EXECUTION_PROJECTION_LOCATION_INVALID');
+  } else {
+    await mkdir(stagingParent, { recursive: true, mode: 0o700 });
+    sourceRoot = await realpath(await mkdtemp(path.join(stagingParent, manifestHash.slice(0, 12) + '-')));
+    await limited(manifest.entries.filter(e => e.type === 'directory'), e => mkdir(path.join(sourceRoot, e.path), { recursive: true, mode: 0o755 }));
+    await limited(manifest.entries.filter(e => e.type !== 'directory'), e => e.type === 'file'
+      ? link(path.join(pinned.runtimeRoot, e.path), path.join(sourceRoot, e.path))
+      : symlink(e.target, path.join(sourceRoot, e.path)));
+  }
   const inspected = await inspectDisposableRuntimeTreeV1({ repositoryRoot, sourceRoot });
   if (inspected.manifestHash !== manifestHash) fail('EXECUTION_PROJECTION_CONTENT_DRIFT');
   return { sourceRoot, manifestHash, receipt: seal({ version: 'dsh-execution-projection-v1',

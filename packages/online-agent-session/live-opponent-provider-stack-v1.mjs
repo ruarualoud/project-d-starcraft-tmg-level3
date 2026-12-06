@@ -155,6 +155,8 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
 
   const profiles = options.providerProfiles
     || STARCRAFT_TMG_TICKET_23_LIVE_PROVIDER_PROFILES_V1;
+  const openAI=profiles.length>0&&profiles.every(p=>p.provider==='openai-api-direct'&&p.baseUrl==='https://api.openai.com/v1');
+  if(openAI&&!options.credentialIngress)throw Error('OPENAI_CREDENTIAL_INGRESS_REQUIRED');
   const providerInteractionMode = options.providerInteractionMode
     || "native_tools";
   if (!["native_tools", "json_channels_v1"].includes(
@@ -163,6 +165,7 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
   }
   const requestOutputLimit = options.requestOutputLimit
     ?? STARCRAFT_TMG_LIVE_REQUEST_OUTPUT_LIMIT;
+  const registryOutputLimit = Math.max(requestOutputLimit, options.maxRecoveryOutputUnits ?? requestOutputLimit);
   const transportTimeoutMs = Number(options.transportTimeoutMs ?? 300_000);
   // The supervisor must allow the worker's own timeout receipt to return.
   // Explicit caller deadlines remain authoritative; the default gets grace.
@@ -223,12 +226,12 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
       providerProfile,
       // Strict tools use the beta route; JSON channels use the standard route.
       // The exact egress path remains server-owned and is recorded per attempt.
-      completionPath: providerInteractionMode === "native_tools"
+      completionPath: !openAI && providerInteractionMode === "native_tools"
         ? "/beta/chat/completions" : "/chat/completions",
       transportTimeoutMs,
-      requestOutputLimit,
+      requestOutputLimit: registryOutputLimit,
     })),
-    allowedProviders: ["deepseek-openai-compatible-direct"],
+    allowedProviders: [openAI ? "openai-api-direct" : "deepseek-openai-compatible-direct"],
   });
   const workerPort = createStarcraftTmgProviderEgressWorkerPortV1({
     providerProfileRegistry: registry,
@@ -278,7 +281,7 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
       maxTurns: Number(options.maxProviderCalls || 1_024),
       maxInputUnitsPerTurn: Number(options.maxInputUnitsPerTurn
         || STARCRAFT_TMG_PROVIDER_INPUT_RESERVATION_LIMIT_UNITS),
-      maxOutputUnitsPerTurn: Number(options.maxOutputUnitsPerTurn || requestOutputLimit),
+      maxOutputUnitsPerTurn: Number(options.maxOutputUnitsPerTurn || registryOutputLimit),
       // Match the server-owned egress deadline. A shorter supervisor timer
       // marks an in-flight request timed out before transport can settle it.
       timeoutMs: supervisorTimeoutMs,
@@ -296,7 +299,7 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
       return scopedSupervisor.sendTurn(input, context);
     },
     readState(input) { return scopedSupervisor.readState(input, context); },
-  }, {file:options.experimentQuotaStopFile,providerId:"deepseek"}));
+  }, {file:options.experimentQuotaStopFile,providerId:openAI?"openai":"deepseek"}));
   await durableGateway.initialize({
     recoveryIdempotencyKeyHash: hashStarcraftTmgContract({
       roomId,
@@ -308,13 +311,28 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
     recoveredAt: new Date(now()).toISOString(),
   });
   const availabilityPort = createStarcraftTmgDeepSeekModelAvailabilityPortV1({
-    credentialIngress: options.credentialIngress,
+    credentialIngress: options.credentialIngress,providerId:openAI?"openai-api-direct":"deepseek-openai-compatible-direct",
   });
   const decisionStore = createSqliteStarcraftTmgLiveDecisionStoreV1({
     filename: path.join(dataDirectory, "live-decisions.sqlite"),
   });
   const decisionPort = createStarcraftTmgLiveFlashDecisionPortV1({
     strategyHarnessPort: options.strategyHarnessPort || null,
+    observeLocalDecisionFailure: options.observeLocalDecisionFailure,
+    readRetainedPromptArtifact: options.readRetainedPromptArtifact,
+    assaultPriorityEvidenceCache: options.assaultPriorityEvidenceCache,
+    focusAssaultPriorityOnChanges: options.focusAssaultPriorityOnChanges,
+    enableChangedRangedPair: options.enableChangedRangedPair,
+    requireChangedRangedPair: options.requireChangedRangedPair,
+    prefetchChangedRangedPair: options.prefetchChangedRangedPair,
+    checkFirstActorPerspective: options.checkFirstActorPerspective,
+    bindFirstActorEvidence: options.bindFirstActorEvidence,
+    comparisonPolicy: options.comparisonPolicy,
+    followUpMenuEvidenceMode: options.followUpMenuEvidenceMode,
+    maxQueriesPerRound: options.maxQueriesPerRound,
+    decisionChangeReviewPolicyVersion: options.decisionChangeReviewPolicyVersion,
+    maxRecoveryOutputUnits: options.maxRecoveryOutputUnits,
+    ...(openAI ? {costAccountingMode:"provider_usage_only"} : {}),
     providerSupervisor: supervisor,
     providerAttemptObserver: {
       observe(input) { return durableGateway.observeAttempt(input); },

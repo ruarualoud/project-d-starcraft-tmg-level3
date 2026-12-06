@@ -30,6 +30,7 @@ const ROLE_TASKS = Object.freeze({
   proposer: 'Propose one complete conditional policy for the host axis using the full reasoning history.',
   generator: 'Materialize one complete policy, preserving all supported constraints and unresolved limitations.',
   'source-review': 'Independently check each policy field against sources and decision alternatives. Emit actionable findings; an empty list is not host acceptance.',
+  'current-source-audit': 'Independently audit the complete currentPolicy for this axis against the frozen rules. Inspect every field and cross-check relevant exceptions. A material finding changes the legality, timing, score, information available or the practical choice in a concrete position. Quote the EXACT current phrase and provide the precise source ref and conflicting condition. If an omission is alleged, first check the decision procedure and the other fields. Distinguish an outright rule, a mission-specific condition and a conditional strategy. Report real defects even if earlier opinions were favorable. Put evidence limits or optional wording improvements in limitations. An empty list is permitted only after inspecting the whole policy. Write in Chinese.',
   'targeted-repair': 'Correct only allowedRepairFields using the full negative review history. Do not change unaffected policy fields or return a prior failed version.',
   'decision-consumer': 'Treat evaluationPrompt.objective as the binding goal for this one-transition drill and choose the candidate that best advances its ordered metrics; do not replace it with a broader game goal. Use the supplied candidate strategy on this player-view case, compare every supplied candidate, and do not assume rules-legal means strategically preferred.',
 });
@@ -72,7 +73,16 @@ function validateRoleValue(input, axis, kind, value, contract) {
     if (value.policy.caseIds.some(id => !input.workspace.developmentCases
       .find(c => c.caseId === id)?.policyAxes.includes(axis))) fail('STRATEGY_CASE_AXIS_MISMATCH');
   } else if (kind === 'notes') value.observations.forEach(o => assertRefs(o.ruleRefs));
-  else if (kind === 'review') value.findings.forEach(f => assertRefs(f.ruleRefs));
+  else if (kind === 'review') {
+    const faction=input.contract.scope?.ownFaction;
+    const view=faction&&input.workspace.factionEvidence?.[faction];
+    for(const finding of value.findings){
+      const contextual=view?.profile&&Array.isArray(view.eligible)?'factionEvidence:'+faction:null;
+      const printed=finding.ruleRefs.filter(ref=>ref!==contextual);
+      if(printed.length!==finding.ruleRefs.length&&!printed.length)fail('STRATEGY_SOURCE_REF_INVALID');
+      assertRefs(printed);
+    }
+  }
 }
 
 // Cases are optional evidence links, not policy content. A model may mention a
@@ -125,6 +135,15 @@ export function normalizeStrategyRoleSourceRefsV1({ input, kind, value }) {
     matches.push(ref);
     byTokens.set(key, matches);
   }
+  const printedSections=new Map();
+  for(const source of input.workspace.fullFrozenSources.sources){
+    const doc=source.ref.match(/^(core\.[^.]+)\.items\./u);
+    const title=source.title?.split(' / ').at(-1);
+    const section=title?.match(/^(\d+(?:\.\d+){2,})\s/u);
+    if(!doc||!section)continue;
+    const alias=doc[1]+'.items.'+section[1];
+    printedSections.set(alias,[...(printedSections.get(alias)??[]),source.ref]);
+  }
   const replacements = [];
   const developmentCaseIds = new Set(input.workspace.developmentCases
     .map(testCase => testCase.caseId));
@@ -135,7 +154,7 @@ export function normalizeStrategyRoleSourceRefsV1({ input, kind, value }) {
       misplacedCaseRefs.push({ path: `${path}[${index}]`, caseId: ref });
       return [];
     }
-    const matches = byTokens.get(tokenKey(ref)) || [];
+    const matches = byTokens.get(tokenKey(ref)) ?? printedSections.get(ref) ?? [];
     if (matches.length !== 1) return ref;
     replacements.push({ path: `${path}[${index}]`, providerRef: ref,
       frozenSourceRef: matches[0] });
@@ -165,6 +184,44 @@ export function normalizeStrategyRoleSourceRefsV1({ input, kind, value }) {
     semanticAcceptanceInherited: false, runtimeAccepted: false,
     trainingTruth: false,
   }) };
+}
+
+// A teaching observation is optional evidence. When its citation cannot be
+// resolved, quarantine the whole observation and preserve the original output.
+export function retainTraceableReviewCitations(input,value){
+  const refs=new Set(input.workspace.fullFrozenSources.sources.map(s=>s.ref));
+  const faction=input.contract.scope?.ownFaction;
+  const view=faction&&input.workspace.factionEvidence?.[faction];
+  const supplemental=view?.profile&&Array.isArray(view.eligible)?'factionEvidence:'+faction:null;
+  const omitted=[];
+  const findings=value.findings.map((finding,index)=>{
+    const kept=finding.ruleRefs.filter(ref=>refs.has(ref)||ref===supplemental);
+    if(kept.length===finding.ruleRefs.length)return finding;
+    if(!kept.some(ref=>refs.has(ref)))fail('STRATEGY_REVIEW_REQUIRES_TRACEABLE_SOURCE');
+    omitted.push({index,findingHash:hash(finding),unresolved:finding.ruleRefs.filter(ref=>!kept.includes(ref))});
+    return {...finding,ruleRefs:kept};
+  });
+  if(!omitted.length)return {value,receipt:null};
+  const next={...value,findings};
+  return {value:next,receipt:seal({schema:'strategy_review_secondary_ref_quarantine_v1',inputHash:input.hash,
+    beforeHash:hash(value),afterHash:hash(next),omitted,findingsRemoved:0,replacementCitations:0,
+    providerRegenerationCalls:0,semanticAcceptanceInherited:false,trainingTruth:false})};
+}
+
+export function retainTraceableTeachingNotes(input,value){
+  const refs=new Set(input.workspace.fullFrozenSources.sources.map(row=>row.ref));
+  const omitted=[],observations=[];
+  for(const [index,observation] of value.observations.entries()){
+    const missing=observation.ruleRefs.filter(ref=>!refs.has(ref));
+    if(missing.length)omitted.push({index,observationHash:hash(observation),missing});
+    else observations.push(observation);
+  }
+  if(!omitted.length)return {value,receipt:null};
+  if(!observations.length)fail('STRATEGY_TEACHING_NOTES_NO_TRACEABLE_OBSERVATION');
+  const next={...value,observations};
+  return {value:next,receipt:seal({schema:'strategy_untraceable_teaching_observations_v1',
+    inputHash:input.hash,beforeHash:hash(value),afterHash:hash(next),omitted,
+    providerRegenerationCalls:0,replacementCitations:0,semanticAcceptanceInherited:false,trainingTruth:false})};
 }
 
 export function assertStrategyLocalizedRepairV1(before, after, findings, priorHashes = []) {
@@ -199,7 +256,7 @@ export function inspectStrategyDispatchV1(input) {
 // journal and pinned DSH executable. There is no fallback to direct/raw JSON,
 // no network/key lookup here, and the online opponent does not load this DSH.
 export function createStrategyStructuredWorkflowV1({ input, store, dsh, providerAdapter,
-  capabilityReceiptRegistry, egressBinding, executionPolicy, priceUsage }) {
+  capabilityReceiptRegistry, egressBinding, executionPolicy, priceUsage, omitUntraceableTeachingNotes=false, bindExactFactionScope=false,refocusInterruptedTeach=null }) {
   const plan = inspectStrategyDispatchV1(input);
   if (typeof dsh?.run !== 'function' || typeof store?.release !== 'function'
     || !executionPolicy || !Number.isSafeInteger(executionPolicy.maxOutputUnits)) fail('STRATEGY_RUNTIME_PORTS_REQUIRED');
@@ -236,20 +293,56 @@ export function createStrategyStructuredWorkflowV1({ input, store, dsh, provider
   async function role({ axis, stage, kind, round = 0, history = [], currentPolicy = null, findings = [], evaluationPrompt = null }) {
     if (!input.contract.requiredAxes.includes(axis) || !contracts[kind]) fail('STRATEGY_ROLE_INVALID');
     const stageKind = ['proposer', 'generator', 'targeted-repair'].includes(stage) ? 'policy'
-      : stage === 'source-review' ? 'review' : stage === 'decision-consumer' ? 'decision' : 'notes';
+      : ['source-review','current-source-audit'].includes(stage) ? 'review' : stage === 'decision-consumer' ? 'decision' : 'notes';
     if (!ROLE_TASKS[stage] || stageKind !== kind || (evaluationPrompt && kind !== 'decision')) fail('STRATEGY_ROLE_INVALID');
-    const payload = JSON.stringify({ workspace: input.workspace, hostTask: { axis, stage, round, kind,
-      instruction: ROLE_TASKS[stage], allowedRepairFields: [...new Set(findings.map(f => f.field))] },
-      currentPolicy, findings, completeRoleHistory: history, evaluationPrompt });
+    const auditWorkspace = stage === 'current-source-audit' && input.workspace.priorPolicies
+      ? Object.fromEntries(Object.entries(input.workspace).filter(([k]) => k !== 'priorPolicies')) : input.workspace;
+    let key = `strategy-role.${hash({ input: input.hash, axis, stage, round,
+      evaluation: evaluationPrompt ? { case: evaluationPrompt.hash, policy: hash(currentPolicy) } : null,
+      ...(stage === 'decision-consumer'
+        ? { decisionConsumerProtocol: 'objective-bound-v2' } : {}) }).slice(0, 48)}`;
+    const interrupted=stage==='teach'&&refocusInterruptedTeach
+      ?await refocusInterruptedTeach({axis,original:store.artifact?.(key)}):null;
+    if(interrupted)key='strategy-refocused-teach.'+interrupted.hash.slice(0,48);
+    const hostTask={axis,stage,round,kind,instruction:ROLE_TASKS[stage],
+      ...(interrupted?{sourceFocusedLesson:interrupted}:{}),
+      allowedRepairFields:[...new Set(findings.map(f=>f.field))]};
+    const buildPayload=task=>JSON.stringify({workspace:auditWorkspace,hostTask:task,
+      currentPolicy,findings,completeRoleHistory:history,evaluationPrompt});
+    let payload=buildPayload(hostTask);
+    if(bindExactFactionScope && input.contract.scope?.family==='faction'){
+      const saved=store.artifact?.(key);
+      // Already charged roles retain their exact original invocation identity.
+      if(!saved || saved.payloadHash!==hash(payload)){
+        const faction=input.contract.scope.ownFaction, evidence=auditWorkspace.factionEvidence?.[faction];
+        if(!evidence?.profile||!auditWorkspace.fullFrozenSources.sources.some(s=>s.ref==='source:'+faction))
+          fail('STRATEGY_FACTION_SCOPE_SOURCE_MISSING');
+        payload=buildPayload({...hostTask,scope:input.contract.scope,ownFactionSource:'source:'+faction,
+          ownFactionName:evidence.profile.factionName,
+          instruction:hostTask.instruction+' Work on this exact subfaction and axis. Explain how at least one source-backed faction card, eligible package or named unit changes the decision, an alternative and the response to the opponent. Use exact fullFrozenSources refs; ground the faction distinction in its own card or associated unit/card, and keep source-only abilities conditional on the legal engine menu. General rules are available in the dependency. Do not restate general advice as the faction contribution.'});
+        if(stage==='current-source-audit'&&(!saved||saved.payloadHash!==hash(payload))){
+          const sourceRefs=new Set(['source:'+faction,...(currentPolicy?.ruleRefs??[])]);
+          const printed=auditWorkspace.fullFrozenSources.sources.filter(s=>s.card&&sourceRefs.has(s.ref));
+          const packet=JSON.parse(payload);
+          packet.printedCardsForThisPolicy=printed.map(({ref,recordHash,card})=>({ref,recordHash,card}));
+          packet.hostTask.auditScope='Inspect all fields. Use the printed cards reproduced at the end, including every boost. Report only a material problem that remains in the text. Confirm any claim that a permission is missing against the full cited card. Treat limits reported by a dated implementation report as applying to that report unless independently confirmed for this release.';
+          payload=JSON.stringify(packet);
+        }
+      }
+    }
+    if (axis === 'phase_tempo' && input.contract.scope?.ownFaction === 'tactical_cards:stukov_s_forces') {
+      const packet = JSON.parse(payload);
+      packet.hostTask.phasePassCheck = 'Distinguish delaying one unit by activating another from an ordinary Pass. Verify against the frozen rules that Pass gives up all remaining activations for this side in this phase. Describe the opportunity cost and next-phase initiative separately.';
+      const clarified = JSON.stringify(packet);
+      const saved = store.artifact?.(key);
+      if (!saved || saved.payloadHash === hash(clarified)) payload = clarified;
+    }
     if (Buffer.byteLength(payload, 'utf8') > STRATEGY_CONTEXT_LIMIT_BYTES_V1) fail('STRATEGY_CONTEXT_TOO_LARGE');
     const capability = capabilityReceiptRegistry.resolve({ providerProfileRef: egressBinding.providerProfileRef,
       outputContractRef: outputContractRefStarcraftTmgV1(contracts[kind]), capability: 'responses_json_schema' });
     if (capability?.ok !== true || !capability.capabilityReceipt?.receiptHash) fail('CAPABILITY_RECEIPT_NOT_FOUND');
-    const key = `strategy-role.${hash({ input: input.hash, axis, stage, round,
-      evaluation: evaluationPrompt ? { case: evaluationPrompt.hash, policy: hash(currentPolicy) } : null,
-      ...(stage === 'decision-consumer'
-        ? { decisionConsumerProtocol: 'objective-bound-v2' } : {}) }).slice(0, 48)}`;
     const body = { inputHash: input.hash, axis, stage, round, kind, payloadHash: hash(payload),
+      ...(interrupted?{retainedPredecessor:interrupted.interruptedRoleHash}:{}),
       contractHash: contracts[kind].contractHash, executionPolicyHash: policyRef.hash,
       capabilityReceiptHash: capability.capabilityReceipt.receiptHash };
     let lease = store.acquire(key, body), recoveryParent = null, recoveryKind = null;
@@ -262,21 +355,25 @@ export function createStrategyStructuredWorkflowV1({ input, store, dsh, provider
         && lease.artifact.kind === 'notes' && !lease.artifact.outcome?.candidateRef;
       const decisionSchemaRecovery = lease.artifact.code === 'STRATEGY_DECISION_LOCAL_REPAIR_NOT_APPLICABLE'
         && lease.artifact.kind === 'decision' && !lease.artifact.outcome?.candidateRef;
-      if (!caseIdRecovery && !notesSchemaRecovery && !decisionSchemaRecovery) {
+      const notesRefRecovery=omitUntraceableTeachingNotes && kind==='notes'
+        && lease.artifact.code==='STRATEGY_SOURCE_REF_INVALID' && lease.artifact.outcome?.candidateRef;
+      const reviewRefRecovery=bindExactFactionScope&&kind==='review'&&lease.artifact.code==='STRATEGY_SOURCE_REF_INVALID'&&lease.artifact.outcome?.candidateRef;
+      const policyRefRecovery=bindExactFactionScope&&kind==='policy'&&lease.artifact.code==='STRATEGY_SOURCE_REF_INVALID'&&lease.artifact.outcome?.candidateRef;
+      if (!caseIdRecovery && !notesSchemaRecovery && !decisionSchemaRecovery && !notesRefRecovery && !reviewRefRecovery && !policyRefRecovery) {
         fail(lease.artifact.code, { quarantineHash: lease.artifact.hash });
       }
       recoveryParent = lease.artifact;
-      const recoveryFamily = caseIdRecovery
+      const recoveryFamily = policyRefRecovery?'strategy-role-policy-ref-recovery.' : reviewRefRecovery?'strategy-role-review-ref-recovery.' : notesRefRecovery ? 'strategy-role-teach-ref-recovery.' : caseIdRecovery
         ? 'strategy-role-case-id-recovery.'
         : notesSchemaRecovery
           ? 'strategy-role-notes-schema-recovery.'
           : 'strategy-role-decision-schema-recovery.';
-      recoveryKind = caseIdRecovery ? 'policy_case_ids'
+      recoveryKind = policyRefRecovery?'saved_policy_refs' : reviewRefRecovery?'saved_review_refs' : notesRefRecovery ? 'saved_teach_refs' : caseIdRecovery ? 'policy_case_ids'
         : notesSchemaRecovery ? 'saved_notes_schema' : 'saved_decision_schema';
       const recoveryInput = {
         originalRoleKey: key, quarantineHash: recoveryParent.hash,
         inputHash: input.hash, axis, stage, round,
-        ...((notesSchemaRecovery || decisionSchemaRecovery) ? { recoveryKind } : {}),
+        ...((notesSchemaRecovery || decisionSchemaRecovery || notesRefRecovery || reviewRefRecovery || policyRefRecovery) ? { recoveryKind } : {}),
       };
       lease = store.acquire(recoveryFamily + recoveryParent.hash.slice(0, 48), recoveryInput);
       if (lease.cached) {
@@ -300,11 +397,15 @@ export function createStrategyStructuredWorkflowV1({ input, store, dsh, provider
       if (result.calls !== 1 || structuredResult?.status !== 'accepted') fail('STRATEGY_DSH_ROLE_INCOMPLETE');
       const sourceNormalized = normalizeStrategyRoleSourceRefsV1({ input,
         kind, value: result.final });
+      const notes=omitUntraceableTeachingNotes&&kind==='notes'
+        ? retainTraceableTeachingNotes(input,sourceNormalized.value)
+        : bindExactFactionScope&&kind==='review'?retainTraceableReviewCitations(input,sourceNormalized.value)
+        : {value:sourceNormalized.value,receipt:null};
       const caseNormalized = kind === 'policy'
         ? normalizeStrategyPolicyCaseIdsV1({ input, axis,
           value: sourceNormalized.value })
-        : { value: sourceNormalized.value, receipt: null };
-      const normalizationReceipts = [sourceNormalized.receipt,
+        : { value: notes.value, receipt: null };
+      const normalizationReceipts = [sourceNormalized.receipt,notes.receipt,
         caseNormalized.receipt].filter(Boolean);
       const normalized = { value: caseNormalized.value,
         receipt: normalizationReceipts.length === 0 ? null
@@ -316,7 +417,7 @@ export function createStrategyStructuredWorkflowV1({ input, store, dsh, provider
               runtimeAccepted: false, trainingTruth: false }) };
       validateRoleValue(input, axis, kind, normalized.value, contracts[kind]);
       let recoveryTransitionRef = null;
-      if (['saved_notes_schema', 'saved_decision_schema'].includes(recoveryKind)) {
+      if (['saved_notes_schema', 'saved_decision_schema','saved_teach_refs','saved_review_refs','saved_policy_refs'].includes(recoveryKind)) {
         const transition = seal({
           schema: 'strategy_role_quarantine_local_recovery_transition_v2',
           originalRoleKey: key,
@@ -332,7 +433,7 @@ export function createStrategyStructuredWorkflowV1({ input, store, dsh, provider
           runtimeAccepted: false,
           trainingTruth: false,
         });
-        const transitionId = (recoveryKind === 'saved_notes_schema'
+        const transitionId = (recoveryKind === 'saved_policy_refs'?'strategy-role-policy-ref-transition.' : recoveryKind === 'saved_review_refs'?'strategy-role-review-ref-transition.' : recoveryKind === 'saved_teach_refs' ? 'strategy-role-teach-ref-transition.' : recoveryKind === 'saved_notes_schema'
           ? 'strategy-role-notes-schema-transition.'
           : 'strategy-role-decision-schema-transition.')
           + recoveryParent.hash.slice(0, 48);

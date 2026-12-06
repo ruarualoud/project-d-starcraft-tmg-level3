@@ -1,3 +1,4 @@
+import {ROSTER_VESPENE_POLICY_V1,applyRosterVespeneTargetV1,needsRosterVespeneExceptionV1} from './roster-vespene-policy-v1.mjs';
 import {rosterConstructionInquiryReturnV1} from './roster-construction-inquiry-return-v1.mjs';
 import {ROSTER_PLAN_FACT_SECTIONS_V1} from './roster-plan-synchronization-v1.mjs';
 import {withRosterFinalFactPolicyV1} from './roster-final-fact-policy-v1.mjs';
@@ -25,7 +26,7 @@ export const ROSTER_WORKFLOW_REVIEW_DOMAINS_V1=Object.freeze([
   {id:'plan_continuity',question:'Army/Plan versions, named roles, ordering, contingencies and replan triggers agree; no missing block or unresolved engineering claim is hidden.'},
 ]);
 
-const RESOURCE_ALLOCATION_QUESTION='Review minerals and vespene separately against the current Native budget. The requested mineral total remains a construction target; gas is an upper limit, not a mandatory spending target. The user explicitly allows retaining unused gas when a bounded comparison of relevant legal additions or replacements gives a sufficient strategic reason. Decide whether a card is worth its actual cost, eligibility, role, synergy and displacement for this army and Plan. Do not force a purchase to exhaust gas; do not infer that adding a card necessarily displaces units, or that an empty affordable-addition page rules out replacements. The author may change cards or keep them, with honest source-backed premises and a clear choice. Fixed armies remain unchanged. No exhaustive alternatives, global optimum or future victory proof. Missing rationale returns to the author; factual errors remain errors.';
+const RESOURCE_ALLOCATION_QUESTION='Review minerals and vespene separately using the current Native budget. Complete the requested mineral target. '+ROSTER_VESPENE_POLICY_V1;
 // Current inventory and purchase restrictions are factual premises, not
 // conditional strategic benefits. Keep these independently visible so a
 // detailed rationale cannot discharge a contradictory selected-unit claim.
@@ -68,11 +69,14 @@ export function scopeRosterWorkflowResourceReviewV1(assignment){
   review.obligations=obligations;job.inputs.reviewScope.value.obligations=structuredClone(obligations);
   return job;
 }
-export function assessRosterWorkflowResourceReviewV1({assignment,value}){
+export function assessRosterWorkflowResourceReviewV1({assignment,value,resultRef,verifiedVespeneReviewRefs=[]}){
   const expected=scopeRosterWorkflowResourceReviewV1(assignment).inputs.review.value.obligations.map(o=>o.checkId);
   const checks=(value?.checks??[]).filter(c=>isResourceReviewId(c.checkId));
+  const exceptionRequired=needsRosterVespeneExceptionV1(assignment.inputs.mechanics?.value?.resourceAllocation);
+  const gasSatisfied=!exceptionRequired||assignment.inputs.review.value.vespenePolicyVersion===1
+    &&typeof resultRef==='string'&&verifiedVespeneReviewRefs.includes(resultRef);
   return {expectedCheckIds:expected,checks:structuredClone(checks),
-    passed:checks.length===expected.length&&expected.every(id=>checks.filter(c=>c.checkId===id).length===1
+    passed:gasSatisfied&&checks.length===expected.length&&expected.every(id=>checks.filter(c=>c.checkId===id).length===1
       &&rosterReviewCheckPassedV1(checks.find(c=>c.checkId===id)))};
 }
 // New review work uses explicit existing checks. Saved/paid work keeps the
@@ -81,7 +85,7 @@ function withCurrentResourceReviewContract(inputs,{state,readiness}){
   if(inputs.review?.value?.domainId!=='component_choices')return inputs;
   const obligations=[...inputs.review.value.obligations.filter(o=>o.checkId!=='resource_allocation'
     &&!o.checkId.startsWith('resource_allocation:')), ...resourceReviewObligations()];
-  return {...inputs,review:{...inputs.review,value:{...inputs.review.value,resourceAllocationReviewVersion:2,obligations}},
+  return {...inputs,review:{...inputs.review,value:{...inputs.review.value,resourceAllocationReviewVersion:2,vespenePolicyVersion:1,obligations}},
     reviewScope:{source:'literal',value:rosterReviewScopeV1({state,readiness,domainId:'component_choices',obligations})}};
 }
 function resourceAmount(value){
@@ -105,17 +109,16 @@ function projectResourceAllocation(draft,verdict){
   const positive=value=>typeof value==='number'?value>0
     :Number.isFinite(value?.numerator)&&Number.isFinite(value?.denominator)&&value.denominator>0&&value.numerator>0;
   const gasLimit=resourceAmount(budget.vespeneLimit),gasSpent=resourceAmount(budget.vespeneSpent);
-  return withResourceAmounts({version:5,constructionTargetVersion:3,source:'current_native_builder_audit',sourceAuditResultHash:verdict.auditResultHash,
+  return applyRosterVespeneTargetV1(withResourceAmounts({version:6,constructionTargetVersion:4,source:'current_native_builder_audit',sourceAuditResultHash:verdict.auditResultHash,
     sourcePointer:'/audit/armyResourceBudgetResult',rosterEditsAllowed:draft.mode==='editable',
     minerals:{budget:copy(budget.mineralBudget),spent:copy(budget.mineralSpent),unspent:copy(budget.mineralUnspent),
       targetRequired:true,targetMet:budget.mineralSpent===draft.candidateInput.mineralBudget,
       unspentDisposition:copy(budget.mineralUnspentDisposition)},
     vespene:{limit:copy(budget.vespeneLimit),spent:copy(budget.vespeneSpent),unspent:copy(budget.vespeneUnspent),
-      unspentDisposition:copy(budget.vespeneUnspentDisposition),exhaustionRequired:false,
-      targetRequired:false,target:null,targetMet:null,retentionAllowedWithReason:true,
+      unspentDisposition:copy(budget.vespeneUnspentDisposition),
       limitFullyUsed:gasLimit===null||gasSpent===null?null:gasSpent===gasLimit},
     requiresOpportunityExplanation:positive(budget.mineralUnspent)||positive(budget.vespeneUnspent),
-    instruction:RESOURCE_ALLOCATION_QUESTION,strategyApprovalGranted:false});
+    instruction:RESOURCE_ALLOCATION_QUESTION,strategyApprovalGranted:false}));
 }
 
 
@@ -123,16 +126,25 @@ function projectResourceAllocation(draft,verdict){
 // paid replies, facts and counters are immutable; an in-flight request is never reflowed here.
 export function projectRosterCurrentResourcePolicyAssignmentV1(assignment){
   if(!['roster_workflow_strategy_decision','roster_workflow_local_teach','roster_workflow_final_review'].includes(assignment?.role))return assignment;
-  const next=structuredClone(assignment);let affected=false;
-  const updateFacts=facts=>{if(!facts?.vespene)return;affected=true;Object.assign(facts,{version:5,constructionTargetVersion:3,instruction:RESOURCE_ALLOCATION_QUESTION});Object.assign(facts.vespene,{targetRequired:false,exhaustionRequired:false,target:null,targetMet:null,retentionAllowedWithReason:true});};
+  const next=structuredClone(assignment);
+  let affected=next.role==='roster_workflow_strategy_decision'&&next.inputs?.wholeDraft?.value?.mode==='editable';
+  const updateFacts=facts=>{
+    if(!facts?.vespene)return;
+    Object.assign(facts,withResourceAmounts(facts),{version:6,constructionTargetVersion:4,instruction:RESOURCE_ALLOCATION_QUESTION});
+    applyRosterVespeneTargetV1(facts);
+    affected=true;
+  };
   for(const key of ['requirements','completionObligations','mechanics']){
-    const value=next.inputs?.[key]?.value;if(!value||typeof value!=='object')continue;
-    if(Array.isArray(value.mechanicalBlockers)){const old=value.mechanicalBlockers.length;value.mechanicalBlockers=value.mechanicalBlockers.filter(b=>b.code!=='requested_vespene_target_unmet');if(old!==value.mechanicalBlockers.length)affected=true;}
-    updateFacts(value.mechanicalFacts?.resourceAllocation);updateFacts(value.resourceAllocation);
-    if(Object.hasOwn(value,'requestedVespeneTarget'))value.requestedVespeneTarget=null;
+    const value=next.inputs?.[key]?.value;
+    if(!value||typeof value!=='object')continue;
+    updateFacts(value.mechanicalFacts?.resourceAllocation);
+    updateFacts(value.resourceAllocation);
+    const gas=(value.mechanicalFacts?.resourceAllocation??value.resourceAllocation)?.vespene;
+    if(gas&&Object.hasOwn(value,'requestedVespeneTarget'))value.requestedVespeneTarget=gas.target;
   }
   if(affected){
-    next.inputs.currentResourcePolicy={source:'literal',value:{version:3,source:'explicit_user_requirement_update_2026_11_04',gasExhaustionRequired:false,reasonedGasRetentionAllowed:true,mineralsTargetUnchanged:true,factsApproved:false,instruction:RESOURCE_ALLOCATION_QUESTION}};
+    next.inputs.currentResourcePolicy={source:'literal',value:{version:4,source:'user_vespene_target_2026_12_01',
+      defaultFullVespene:true,verifiedStrengthExceptionAllowed:true,factsApproved:false,instruction:RESOURCE_ALLOCATION_QUESTION}};
     // This is the recognized Host construction assignment, never model-authored Plan text.
     if(next.inputs.completionObligations?.value?.stage==='construct_army_and_plan'&&next.inputs.question?.source==='literal'){
       const original=next.inputs.question.value;
@@ -146,7 +158,7 @@ export function projectRosterCurrentResourcePolicyAssignmentV1(assignment){
 // error ledger and model-authored reasons remain immutable historical material.
 export function projectRosterCurrentResourcePolicyCorrectionV1(correction,assignment){
   const current=assignment?.inputs?.currentResourcePolicy?.value;
-  if(!correction||current?.version<3||current?.gasExhaustionRequired!==false)return correction;
+  if(!correction||current?.version!==3||current.gasExhaustionRequired!==false)return correction;
   const next=structuredClone(correction),retired=[];
   const projectErrors=errors=>(errors??[]).flatMap(error=>{
     if(error.code!=='construction_required_work_has_no_next_step')return [error];
@@ -187,12 +199,13 @@ export function rosterWorkflowResourceChoiceContractV1(assignment){
     requiredDimensions:['budget_facts','declared_choice','opportunity_cost'],
     ...(separateChecks?{reviewCheckIds:Object.fromEntries(RESOURCE_REVIEW_DIMENSIONS_V2.map(d=>[d.dimension,'resource_allocation:'+d.dimension]))}:{}),
     resourceFacts:withResourceAmounts(facts),
+    retainedAllocationRequiresSources:author&&inputs.resourceOptions?.value?.version===2&&needsRosterVespeneExceptionV1(facts),
     resourceAmountConvention:'vespene.amounts contains gas quantities already evaluated by Host from the exact Native fields. For a rational field divide its own numerator by its own denominator ONCE. The standalone spent field is already a gas quantity; do not divide it again, or treat another field\'s numerator as a gas limit. Original rational fields remain attached for provenance. Null means unavailable, never zero. Use the amounts for public budget prose; this calculation neither grants legality nor chooses how to spend.',
-    forceResourceExhaustion:false,hostSelectsPurchase:false,globalOptimalityRequired:false,
+    defaultFullVespene:true,verifiedStrengthExceptionAllowed:true,hostSelectsPurchase:false,globalOptimalityRequired:false,
     acceptanceGranted:false,
     instruction:(separateChecks?'Return a separate existing check for each supplied resource dimension using its exact assigned short handle; no aggregate check can replace them. ':'Within the existing resource-allocation/component obligation, distinguish three independent dimensions in publicReason; do not add unassigned checkIds. ')
       +'(1) actual Native costs/limits/lost remainder; (2) what the CURRENT author actually chose; (3) why that choice serves the current goal under its conditions and credible alternatives at a defensible cost. Passing (1) or (2) does not pass (3). Cite the relevant current Plan text, not merely a block containing unrelated mineral totals. If the choice/rationale is missing, return requires_revision plus author_decision. If it is already declared but inadequately justified, retain authored_choice as an authorship fact and return requires_revision for the actual defect; do not ask to declare the same choice again. A missing external price/eligibility/effect is necessary_fact only when it changes this decision. A facts tool never ranks strategy.',
-    adequateBasis:'For an editable army, compare a relevant legal card/addition/replacement with source-backed cost/eligibility/effect; decide whether to change the army or retain unused gas by weighing the marginal benefit for actual units, opponent, map/score route, resource/slot/activation constraints and any actual displacement. Qualitative conditional judgment is allowed; invented numerical benefits are not. An empty bounded menu does not prove global infeasibility; inspect a concrete relevant addition or replacement, or report the evidenced constraint without calling the army complete. Fixed armies instead explain their imposed allocation and feasible Plan adaptations, without reselecting units/cards. Reuse sufficient prior reasoning; no obligatory experiment, winner, prescribed purchase, exhaustive search or repeated wording edits.',
+    adequateBasis:ROSTER_VESPENE_POLICY_V1,
     calibration:[
       {case:'The author names affordable alternatives and their real abilities, but rejects every ADDITION by asserting it must displace a current card without a source for that constraint.',verdict:'requires_revision',classification:'authored_choice',
         reason:'Listing and describing alternatives is not proof of a purchase restriction. Check the applicable restriction or the exact addition candidate separately, then judge its benefit/cost. Neither an author assertion nor another reviewer repeating it is Rules evidence; do not infer legality merely from spare gas.'},
@@ -202,10 +215,10 @@ export function rosterWorkflowResourceChoiceContractV1(assignment){
         reason:'Correct accounting and legality do not supply the missing gas choice rationale.'},
       {case:'The author explicitly retains unused gas because no source/tool ranks an alternative as better, without considering any relevant option.',verdict:'requires_revision',classification:'authored_choice',
         reason:'The choice exists, but absence of evidence of superiority is not evidence of inferiority or opportunity-cost analysis. The author must weigh the relevant option; a tool need not choose it.'},
-      {case:'The author retains unused gas after comparing a relevant legal option with source-backed costs and effects and explaining why keeping the current cards serves the Plan better.',verdict:'supported',classification:'authored_choice',
-        reason:'Unused gas alone is not a defect. Retention may pass this strategic-adequacy check when its premises and trade-off are sufficient; it does not bypass other facts or Plan reviews.'}
+      {case:'A cheaper combination has a verified tactical advantage over a legal full-gas configuration under the current conditions, with both sources cited.',verdict:'supported',classification:'authored_choice',
+        reason:'Only that verified advantage permits this exception.'}
     ],
-    resultBoundary:'These are calibration examples, not game facts or preselected purchases. Apply the real sources, actual Plan and Host construction targets. Keep a reasonable concluded comparison; optional experiments need not expand to finish the global budget. Editable construction still meets the mineral target; unused gas requires a justified allocation decision, while fixed armies remain unchanged. Never invent a purchase or a full-budget audit.'};
+    resultBoundary:'These are calibration examples, not game facts or preselected purchases. Apply the real sources, actual Plan and Host construction targets. Keep a reasonable concluded comparison; optional experiments need not expand to finish the global budget. Editable construction still meets the mineral target; unused gas requires independently verified strength against a legal full-gas configuration, while fixed armies remain unchanged. Never invent a purchase or a full-budget audit.'};
 }
 
 // A missing intended schedule/budget/order belongs to the Plan author, not to
@@ -238,8 +251,8 @@ export function rosterWorkflowPlanAuthoringContractV1(assignment){
   const allocation=assignment.inputs.requirements?.value?.mechanicalFacts?.resourceAllocation;
   if(allocation?.requiresOpportunityExplanation)actions.push({intentPath:'/publicSummaryText',mutationSection:'/plan/publicSummaryText',
     ownerAction:'explain_resource_allocation',resourceFacts:structuredClone(allocation),
-    hostSelectsCandidate:false,forcedVespeneSpend:false,
-    instruction:'Preserve the army/Plan construction goal. Check the resource allocation decision in the Plan publicSummaryText and relevant component purposes. If the current Plan already explains it adequately, cite and retain that reasoning without another wording revision or repeated experiment. Otherwise author the missing choice. '+RESOURCE_ALLOCATION_QUESTION});
+    hostSelectsCandidate:false,defaultFullVespene:true,
+    instruction:'Preserve the army/Plan construction goal. Check the resource allocation decision in the Plan publicSummaryText and relevant component purposes. Use a legal full-gas army by default. A current cheaper combination needs the separately verified exception. Reuse its actual original evidence when available. '+RESOURCE_ALLOCATION_QUESTION});
   if(!actions.length)return null;
   return {kind:'current_plan_authoring_responsibility',version:6,budgetCompletionVersion:3,resourceAllocationVersion:4,
     ownerRole:'roster_workflow_strategy_decision',
@@ -388,7 +401,7 @@ export function createRosterWorkflowReviewAssignmentsV1({state,readiness,evidenc
     const id=`final-review:r${state.draftRevision}:${domain.id}`;
     let inputs={reviewScope:{source:'literal',value:rosterReviewScopeV1({state,readiness,domainId:domain.id,obligations})},
       review:{source:'literal',value:{domainId:domain.id,obligations,requirementClassificationVersion:1,
-      ...(domain.id==='component_choices'?{resourceAllocationReviewVersion:2,componentGroundingVersion:1,atomicReviewVersion:1,componentCoverageVersion:1}:{}),
+      ...(domain.id==='component_choices'?{resourceAllocationReviewVersion:2,vespenePolicyVersion:1,componentGroundingVersion:1,atomicReviewVersion:1,componentCoverageVersion:1}:{}),
       ...(['opponent_and_counters','component_choices'].includes(domain.id)?{participantContextVersion:1}:{}),
       ...(domain.id==='plan_continuity'?{carriedQuestionResolutionVersion:2}:{}),
       ...(domain.id==='combat_and_losses'?{lossClaimBasisVersion:1}:{}),
@@ -419,7 +432,8 @@ export function createRosterWorkflowReviewAssignmentsV1({state,readiness,evidenc
     // the next existing review round, retaining the old result and all fees.
     const groundingUpgrade=domain.id==='component_choices'&&latest?.status==='evidence_ready'
       &&latest.resultRef&&!latest.operationState?.pending&&(latest.reviewRound??1)<3
-      &&(latest.inputs?.review?.value?.componentGroundingVersion!==1||latest.inputs?.review?.value?.atomicReviewVersion!==1||upgradeCoverageMissing(latest.inputs,readiness));
+      &&(latest.inputs?.review?.value?.componentGroundingVersion!==1||latest.inputs?.review?.value?.atomicReviewVersion!==1||upgradeCoverageMissing(latest.inputs,readiness)
+        ||needsRosterVespeneExceptionV1(readiness.mechanicalFacts.resourceAllocation)&&latest.inputs?.review?.value?.vespenePolicyVersion!==1);
     const participantUpgrade=['opponent_and_counters','component_choices'].includes(domain.id)&&latest?.status==='evidence_ready'
       &&latest.resultRef&&!latest.operationState?.pending&&(latest.reviewRound??1)<3
       &&inputs.frozenParticipantSource&&participantContextMissing(latest.inputs,state);
@@ -512,7 +526,7 @@ export function createRosterWorkflowReviewResolutionV1({state,assessment,readine
     groupId:nextRosterReviewOwnerGroupIdV1(state),groups:pending,readiness}));
   return jobs;
 }
-export function assessRosterWorkflowFinalReviewsV1({state,readiness,reviews}){
+export function assessRosterWorkflowFinalReviewsV1({state,readiness,reviews,verifiedVespeneReviewRefs=[]}){
   const expected=createRosterWorkflowReviewAssignmentsV1({state,readiness});
   const issues=[],selectedReviews=[];
   for(const item of expected){
@@ -537,6 +551,10 @@ export function assessRosterWorkflowFinalReviewsV1({state,readiness,reviews}){
     // Older rounds and local source/closure reviews remain immutable history,
     // not additional current-domain approvals. Keep exact reuse proofs intact.
     selectedReviews.push(review);
+    if(item.reviewDomain==='component_choices'&&needsRosterVespeneExceptionV1(readiness.mechanicalFacts.resourceAllocation)
+      &&(item.inputs.review.value.vespenePolicyVersion!==1||!verifiedVespeneReviewRefs.includes(review.resultRef)))
+      issues.push({workId:item.id,checkId:'resource_allocation:opportunity_cost',code:'low_vespene_strength_unverified',
+        publicReason:ROSTER_VESPENE_POLICY_V1});
     for(const error of rosterCarriedQuestionResolutionErrorsV1({inputs:item.inputs,checks:review.value.checks??[]}))
       issues.push({workId:item.id,...error});
     for(const obligation of item.inputs.review.value.obligations){
@@ -555,6 +573,8 @@ export function assessRosterWorkflowFinalReviewsV1({state,readiness,reviews}){
   const allDomainsPresent=expected.length===ROSTER_WORKFLOW_REVIEW_DOMAINS_V1.length;
   return {schema:'roster_workflow_final_assessment_v1',draftRevision:state.draftRevision,
     mechanicalBlockers:readiness.mechanicalBlockers,semanticIssues:issues,activeWork:readiness.activeWork,
+    pendingVespeneConstruction:needsRosterVespeneExceptionV1(readiness.mechanicalFacts.resourceAllocation)
+      &&readiness.resourceChoice?.complete===false,
     workflowBlockers:structuredClone(readiness.workflowBlockers??[]),
     reviewRefs:selectedReviews.map(r=>({workId:r.workId,resultRef:r.resultRef,
       ...(r.reuseProof?{appliesToWorkId:r.appliesToWorkId,reuseProof:structuredClone(r.reuseProof)}:{})})),
@@ -608,7 +628,16 @@ export function assessRosterWorkflowReadinessV1({draft,verdict,state=null,work=s
     const missingUnits=draft.candidateInput.units.filter(u=>!purposes.some(p=>p.componentKind==='unit'
       &&p.instanceId===u.unitInstanceId&&p.recordKey===u.recordKey)).map(u=>u.unitInstanceId);
     const missingCards=draft.candidateInput.tacticalCardRecordKeys.filter(key=>!purposes.some(p=>p.componentKind==='tactical_card'&&p.recordKey===key));
-    if(missingUnits.length)add('unit_purposes_missing',{unitInstanceIds:missingUnits});
+    if(missingUnits.length){
+      const identityMismatches=draft.candidateInput.units.flatMap((unit,unitIndex)=>{
+        if(!missingUnits.includes(unit.unitInstanceId))return [];
+        return purposes.flatMap((purpose,purposeIndex)=>purpose.componentKind==='unit'&&purpose.instanceId===unit.unitInstanceId
+          ?[{instanceId:unit.unitInstanceId,expectedRecordKey:unit.recordKey,actualPurposeRecordKey:purpose.recordKey,
+            rosterPointer:'/candidateInput/units/'+unitIndex,planPointer:'/plan/componentPurposes/'+purposeIndex}]:[]);
+      });
+      add('unit_purposes_missing',{unitInstanceIds:missingUnits,...(identityMismatches.length?{identityMismatches,
+        instruction:'The Plan rows exist for these instance IDs but name a different unit type from the actual roster. Match both identifiers and write a suitable purpose for the actual unit. An identical instanceId alone does not cover it.'}:{})});
+    }
     if(missingCards.length)add('card_purposes_missing',{recordKeys:missingCards});
     for(const [section,field] of [['scoreRoute','scheduleStatus'],['lossResourceBudget','lossBudgetStatus'],['deploymentConcept','activationOrderStatus']]){
       if(!draft.plan[section]||draft.plan[section][field]==='unknown')add('plan_section_not_declared',{section,field});
