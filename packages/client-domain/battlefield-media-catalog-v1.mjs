@@ -40,7 +40,7 @@ const BATTLEFIELD_MAP_MEDIA = Object.freeze([
   })));
 
 const UNIT_KEYS = Object.freeze([
-  "marine", "marauder", "medic", "goliath",
+  "marine", "marauder", "medic", "goliath", "raynor",
   "zergling", "roach", "hydralisk", "queen",
 ]);
 const INTERNAL_PREFIXES = Object.freeze({
@@ -56,6 +56,7 @@ function normalizeUnitKey(value) {
   const candidate = String(value || "").trim().toLowerCase();
   if (UNIT_KEYS.includes(candidate)) return candidate;
   if (candidate.includes("marine")) return "marine";
+  if (candidate.includes("raynor")) return "raynor";
   if (candidate.includes("zergling")) return "zergling";
   if (candidate.includes("roach")) return "roach";
   return null;

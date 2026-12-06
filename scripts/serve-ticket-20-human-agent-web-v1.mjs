@@ -171,6 +171,9 @@ async function readRequestBody(request) {
 }
 
 async function main() {
+  const evidenceRootArgument = process.argv.find((entry) => entry.startsWith("--evidence-root="));
+  const evidenceRoot = evidenceRootArgument
+    ? path.resolve(evidenceRootArgument.slice("--evidence-root=".length)) : ROOT;
   const liveMode = process.argv.includes("--live");
   const evidenceProfileArgument = process.argv.find((entry) =>
     entry.startsWith("--evidence-profile="));
@@ -284,6 +287,7 @@ async function main() {
   }
   const fixture = await createTicket20HumanAgentDemoFixtureV1({
     root: ROOT,
+    evidenceRoot,
     roomId,
     roomProfile: liveMode ? "standard_2000_live" : "standard_2000",
     mapConfiguration: liveMode && evidenceProfile === "ticket24-slice258" ? {
@@ -362,11 +366,12 @@ async function main() {
   }
   const roomAdapter = createStarcraftTmgLevel3HttpAdapter({
     roomRuntime: fixture.roomRuntime,
+    roomSetupPort: fixture.productRoomSetup,
     assetRoot: ROOT,
     mapConfigurationPort: createOfficialCompetitiveMapConfiguratorV1(),
   });
   const learning = await createTicket20LearningConsoleFixtureV1({
-    root: ROOT,
+    root: evidenceRoot,
     fixture,
   });
   const server = http.createServer(async (request, response) => {

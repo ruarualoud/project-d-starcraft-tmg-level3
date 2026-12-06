@@ -1,0 +1,109 @@
+{
+  "schema": "starcraft_tmg_official_source_instance_labels_v1",
+  "mapId": "skirmish-d3-1",
+  "sourceArtSha256": "96116ac46786cfbbd259055e811687d51f3df30a6095876b7f67c2505318cc80",
+  "coordinateSpace": "source_pixels_top_left",
+  "review": "Explicit source silhouette candidates viewed against the unchanged embedded official layout. Thin branches remain polygons, not bounding boxes. The cyan/blue wall junction and two paired shrub junctions receive distinct assembly labels. Shrubs A/B stay unresolved. No Size, gameplay opening, terrain group, or Room authority is inferred; this is not final ART approval.",
+  "instances": [
+    {"instanceId":"geyser-north","pieceCandidates":["Vespene Geyser"]},
+    {"instanceId":"head-south","pieceCandidates":["Head Statue"]},
+    {"instanceId":"shard-west","pieceCandidates":["Statue Shard"]},
+    {"instanceId":"banner-south","pieceCandidates":["Protoss Banner"]},
+    {"instanceId":"obelisk-east","pieceCandidates":["Temple Obelisk"]},
+    {"instanceId":"shrubs-north-1","pieceCandidates":["Shrubs A","Shrubs B"]},
+    {"instanceId":"shrubs-north-2","pieceCandidates":["Shrubs A","Shrubs B"]},
+    {"instanceId":"shrubs-south-1","pieceCandidates":["Shrubs A","Shrubs B"]},
+    {"instanceId":"shrubs-south-2","pieceCandidates":["Shrubs A","Shrubs B"]},
+    {"instanceId":"wall-1-southeast","pieceCandidates":["Wall Set 1"]},
+    {"instanceId":"wall-2-northwest","pieceCandidates":["Wall Set 2"]},
+    {"instanceId":"wall-3-northeast","pieceCandidates":["Wall Set 3"]},
+    {"instanceId":"wall-4-northeast","pieceCandidates":["Wall Set 4"]},
+    {"instanceId":"wall-5-southwest","pieceCandidates":["Wall Set 5"]},
+    {"instanceId":"wall-6-west","pieceCandidates":["Wall Set 6"]}
+  ],
+  "outlineReplacements": [
+    {
+      "instanceId":"geyser-north",
+      "ringsSourcePixels":[[[282,44],[286,33],[296,27],[304,26],[307,21],[317,21],[325,24],[329,34],[329,42],[335,49],[339,60],[339,72],[335,81],[337,87],[330,92],[321,93],[316,88],[304,83],[299,78],[289,77],[281,72],[277,62],[278,53]]],
+      "reviewNote":"Three visible vent masses share one external silhouette; dark vent shading is not cut out as a movement opening."
+    },
+    {
+      "instanceId":"head-south",
+      "ringsSourcePixels":[[[539,668],[549,668],[557,675],[561,682],[563,696],[573,704],[574,713],[582,725],[586,735],[581,746],[590,749],[592,760],[581,765],[572,762],[565,769],[553,764],[545,766],[539,758],[528,756],[524,746],[528,736],[529,726],[533,717],[529,710],[537,707],[538,695],[533,691],[538,685]]],
+      "reviewNote":"External statue base and projections only; neighbouring plant and shadow are not part of the statue."
+    },
+    {
+      "instanceId":"shard-west",
+      "ringsSourcePixels":[[[168,433],[177,429],[180,421],[190,418],[197,422],[201,415],[209,416],[215,411],[221,419],[229,427],[237,431],[244,438],[232,448],[222,463],[213,456],[207,450],[195,449],[189,442],[178,443],[169,439]]],
+      "reviewNote":"Outer silhouette of the shard; surface carving is not automatically a passable gap."
+    },
+    {
+      "instanceId":"banner-south",
+      "ringsSourcePixels":[[[418,611],[423,614],[426,609],[431,611],[433,615],[437,611],[440,614],[434,628],[432,635],[437,646],[431,649],[427,645],[421,650],[416,647],[420,633],[421,625],[417,617]]],
+      "reviewNote":"The narrow banner base uses its visible outline, not a rectangular token."
+    },
+    {
+      "instanceId":"obelisk-east",
+      "ringsSourcePixels":[[[672,426],[673,418],[678,416],[681,426],[687,428],[685,432],[694,434],[696,438],[689,441],[681,440],[681,446],[678,454],[674,454],[670,443],[661,441],[657,437],[663,432],[670,432]]],
+      "reviewNote":"Four protruding feet follow the red top-view object; no height is inferred from red."
+    },
+    {
+      "instanceId":"shrubs-north-1",
+      "ringsSourcePixels":[[[303,94],[307,94],[312,108],[316,122],[321,114],[326,104],[327,98],[331,96],[332,101],[328,110],[322,120],[320,126],[325,131],[328,139],[333,142],[332,150],[328,153],[326,145],[320,137],[316,132],[311,138],[307,143],[302,145],[297,143],[303,136],[311,129],[311,120],[307,110]]],
+      "reviewNote":"Northern crossed stem silhouette, ending at the authored junction with the second shrub; A/B is not quota-assigned."
+    },
+    {
+      "instanceId":"shrubs-north-2",
+      "ringsSourcePixels":[[[309,139],[313,139],[311,150],[304,158],[301,163],[303,174],[300,188],[294,194],[290,194],[289,188],[293,179],[295,168],[287,176],[278,185],[265,192],[260,190],[263,186],[275,179],[284,170],[293,160],[296,150],[293,145],[296,141],[301,151],[304,153]]],
+      "reviewNote":"Southern fork of the northern pair, with separate assembly identity and an unchanged unknown terrain group."
+    },
+    {
+      "instanceId":"shrubs-south-1",
+      "ringsSourcePixels":[[[558,558],[564,557],[561,565],[558,577],[553,588],[552,593],[557,600],[561,610],[562,617],[558,620],[552,616],[549,609],[544,604],[540,611],[536,621],[536,628],[531,630],[529,624],[531,614],[537,603],[540,599],[534,592],[526,579],[531,572],[537,580],[542,590],[546,594],[549,583],[553,571]]],
+      "reviewNote":"Upper southern crossed shrub, excluding the orange wall and the lower shrub."
+    },
+    {
+      "instanceId":"shrubs-south-2",
+      "ringsSourcePixels":[[[542,615],[547,615],[544,627],[548,634],[547,642],[543,648],[548,654],[554,661],[556,666],[552,670],[548,665],[543,657],[540,655],[537,659],[535,667],[531,670],[528,666],[531,656],[533,649],[532,644],[525,640],[518,634],[517,629],[521,627],[525,634],[535,639],[538,638],[541,631],[539,624]]],
+      "reviewNote":"Lower southern shrub stops before the statue; A/B and GRASS keyword remain unassigned."
+    },
+    {
+      "instanceId":"wall-1-southeast",
+      "ringsSourcePixels":[[[427,468],[432,466],[438,470],[449,475],[456,477],[469,477],[476,482],[484,483],[491,489],[504,493],[514,499],[519,507],[529,511],[535,519],[548,523],[557,527],[566,529],[569,535],[569,544],[573,553],[568,558],[558,557],[550,553],[542,551],[532,545],[525,545],[513,539],[502,536],[493,529],[484,526],[474,521],[465,515],[455,511],[451,506],[446,503],[446,492],[436,484],[429,481],[425,475]]],
+      "reviewNote":"Jagged orange wall silhouette follows the source, not its diagonal bounding box."
+    },
+    {
+      "instanceId":"wall-2-northwest",
+      "ringsSourcePixels":[[[254,198],[259,196],[264,201],[274,205],[276,211],[283,215],[282,224],[286,231],[287,240],[293,249],[293,257],[301,268],[301,278],[308,284],[319,288],[327,287],[337,290],[341,295],[353,298],[363,306],[369,311],[375,325],[376,338],[383,351],[384,357],[381,360],[376,357],[370,346],[363,341],[362,333],[352,327],[345,324],[332,320],[327,322],[320,317],[310,313],[300,307],[291,304],[286,295],[282,287],[281,276],[276,267],[274,255],[269,245],[267,235],[262,232],[260,221],[253,216],[249,207]]],
+      "reviewNote":"Bent pink wall with thin end spur retained; no grouping with the isolated red wall."
+    },
+    {
+      "instanceId":"wall-3-northeast",
+      "ringsSourcePixels":[[[490,288],[500,284],[507,272],[516,259],[526,248],[537,242],[551,239],[561,240],[572,236],[581,237],[587,243],[590,243],[597,253],[589,265],[580,266],[566,264],[555,266],[543,268],[534,276],[527,286],[519,294],[515,303],[507,309],[491,309],[486,304],[488,295]]],
+      "reviewNote":"Cyan bent wall terminates at the visible junction with Wall Set4; the source gap under the bend is preserved."
+    },
+    {
+      "instanceId":"wall-4-northeast",
+      "ringsSourcePixels":[[[597,253],[590,243],[587,234],[588,225],[585,216],[587,207],[584,197],[584,186],[586,178],[584,169],[583,160],[585,148],[585,137],[584,126],[587,114],[586,102],[585,93],[589,86],[600,81],[609,81],[618,82],[627,79],[637,80],[646,82],[655,83],[660,87],[668,88],[674,94],[670,101],[664,106],[654,107],[645,105],[633,105],[624,108],[613,105],[605,108],[605,121],[604,132],[605,145],[604,156],[607,169],[607,180],[605,190],[608,198],[611,208],[612,218],[611,231],[613,243],[606,250]]],
+      "reviewNote":"Blue L wall keeps the elbow and open interior distinct; it shares only an edge with the cyan wall."
+    },
+    {
+      "instanceId":"wall-5-southwest",
+      "ringsSourcePixels":[[[161,579],[169,571],[178,565],[188,563],[200,564],[210,567],[222,567],[234,569],[243,574],[248,581],[251,589],[250,601],[249,612],[250,623],[248,634],[250,645],[249,659],[248,672],[248,684],[246,697],[245,707],[243,715],[244,725],[243,738],[239,745],[234,747],[229,741],[230,731],[228,721],[226,711],[224,699],[225,688],[225,675],[224,664],[223,651],[224,638],[225,626],[224,613],[225,602],[228,595],[218,595],[208,597],[196,595],[184,596],[176,593],[170,589]]],
+      "reviewNote":"Lime L wall external silhouette and long inner clearance; shadows and nearby plants remain outside."
+    },
+    {
+      "instanceId":"wall-6-west",
+      "ringsSourcePixels":[[[89,280],[96,272],[108,266],[122,264],[135,265],[149,267],[157,273],[168,278],[165,285],[158,290],[144,290],[129,292],[113,292],[102,291],[97,286]]],
+      "reviewNote":"Isolated red short wall, with no implicit link to the larger northwest wall."
+    }
+  ],
+  "instanceSeparators": [
+    {"instances":["shrubs-north-1","shrubs-north-2"],"lineSourcePixels":[[292,140],[318,140]],"positiveSideInstance":"shrubs-north-2","reviewNote":"Label the visible connecting stem between the two crossed shrub centres; retain their full source union, without choosing A/B."},
+    {"instances":["shrubs-south-1","shrubs-south-2"],"lineSourcePixels":[[524,616],[563,616]],"positiveSideInstance":"shrubs-south-2","reviewNote":"Separate the two southern branch centres at their connecting stem, preserving the whole pair union."}
+  ],
+  "rulesAuthorityGranted": false,
+  "roomAdmitted": false,
+  "trainingTruth": false,
+  "fullVisualOutlineApproval": false
+}

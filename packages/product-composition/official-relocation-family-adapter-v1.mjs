@@ -9,6 +9,8 @@ import {
 } from "../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs";
 import { projectOfficialContextualSupplyValueV1 } from
   "../rule-atoms/official-contextual-supply-projection-v1.mjs";
+import { deriveOfficialSemanticSurfaceSupportV1 } from
+  "../rule-atoms/official-semantic-surface-support-v1.mjs";
 import { alternateOfficialPhaseActivationV1 } from
   "../rule-atoms/official-phase-activation-availability-v1.mjs";
 import { verifyOfficialAbilityEffectIrCatalogueV1 } from
@@ -838,9 +840,16 @@ function supportAndGrass(state, actor, placements) {
     if (!isDeepStrictEqual(actualSupports, placement.supportTerrainIds)) {
       fail("RELOCATION_TERRAIN_SUPPORT_MISMATCH", placement.modelId);
     }
+    const semanticSurface = deriveOfficialSemanticSurfaceSupportV1(state,
+      footprint);
+    if (semanticSurface && !isDeepStrictEqual(
+      semanticSurface.supportTerrainIds, actualSupports)) {
+      fail("RELOCATION_SEMANTIC_BOARD_SUPPORT_DRIFT", placement.modelId);
+    }
     const highest = actualSupports.reduce((value, id) => Math.max(value,
       Number(state.board.terrain.find((entry) => entry.id === id)?.size || 0)), 0);
-    const expectedElevation = highest >= 3 ? "high" : highest >= 1 ? "mid" : "ground";
+    const expectedElevation = semanticSurface?.elevation
+      || (highest >= 3 ? "high" : highest >= 1 ? "mid" : "ground");
     if (placement.elevation !== expectedElevation) {
       fail("RELOCATION_TERRAIN_ELEVATION_MISMATCH", placement.modelId);
     }

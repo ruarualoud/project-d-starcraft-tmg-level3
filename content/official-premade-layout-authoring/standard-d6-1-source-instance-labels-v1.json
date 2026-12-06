@@ -1,0 +1,31 @@
+{
+  "schema": "starcraft_tmg_official_source_instance_labels_v1",
+  "mapId": "standard-d6-1",
+  "sourceArtSha256": "2819cbf3a2bee2b8ca440fcfe615e942236fa5e0a1440add604b080eaf19a1d6",
+  "coordinateSpace": "source_pixels_top_left",
+  "review": "Source-pixel authoring after the three-round automatic segmentation loop stopped. Cuts label assembly instances, not runtime terrain groups. No variant quota, Size, LOS or movement attribute is assigned.",
+  "outlineReplacements": [
+    {
+      "instanceId": "wall-3-nw",
+      "ringsSourcePixels": [[[185,94],[201,91],[207,108],[219,116],[235,126],[247,138],[251,153],[254,174],[259,185],[246,197],[240,203],[231,197],[229,188],[232,174],[233,165],[226,153],[218,144],[207,137],[196,130],[190,122],[187,108]]],
+      "reviewNote": "Complete cyan bent wall follows the original enlarged source outline, replacing the captured 460-pixel fragment. No alpha warping or GrabCut retry. Interior gaps remain unassigned terrain semantics."
+    }
+  ],
+  "instanceSeparators": [
+    {"instances":["wall-2-west","wall-6-west"],"lineSourcePixels":[[370,424],[434,396]],"positiveSideInstance":"wall-2-west","reviewNote":"Visible red upright/pink long-wall junction; retain the original pair union."},
+    {"instances":["wall-2-east","wall-6-east"],"lineSourcePixels":[[822,437],[893,457]],"positiveSideInstance":"wall-6-east","reviewNote":"Visible pink long-wall/red upright junction; retain the original pair union."},
+    {"instances":["shrubs-nw-1","shrubs-nw-2"],"lineSourcePixels":[[117,342],[166,323]],"positiveSideInstance":"shrubs-nw-2","reviewNote":"Two branch centres split at their connecting stem; A/B identity stays unresolved."},
+    {"instances":["shrubs-west-1","shrubs-west-2"],"lineSourcePixels":[[291,390],[306,456]],"positiveSideInstance":"shrubs-west-1","reviewNote":"Two horizontal shrub branches split at the intervening connecting stem; no pixel removal."},
+    {"instances":["shrubs-east-1","shrubs-east-2"],"lineSourcePixels":[[933,392],[953,460]],"positiveSideInstance":"shrubs-east-1","reviewNote":"Two horizontal shrub branches split at their connecting stem; no 4/4 variant quota."},
+    {"instances":["shrubs-se-1","shrubs-se-2"],"lineSourcePixels":[[1082,496],[1151,478]],"positiveSideInstance":"shrubs-se-2","reviewNote":"Two diagonal shrub branches split at their connecting stem; original union retained."}
+  ],
+  "explicitOverlapOwners": [
+    {"instances":["shrubs-east-1","wall-2-east"],"owner":"wall-2-east","expectedSharedPixels":5,"reviewNote":"Five captured junction pixels belong to the visible pink wall, not the neighbouring green stem; union unchanged."}
+  ],
+  "independentSourceLandmarks": [
+    {"instanceId":"wall-3-nw","foreground":[[195,104],[200,119],[217,132],[237,145],[246,166],[242,189]],"background":[[179,102],[215,155],[264,164],[221,191]]}
+  ],
+  "rulesAuthorityGranted": false,
+  "roomAdmitted": false,
+  "trainingTruth": false
+}

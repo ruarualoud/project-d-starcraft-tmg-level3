@@ -131,6 +131,22 @@ export function SemanticMapTerrainLayer({
         ) : (
           <View style={[styles.boardArt, styles.boardArtPlaceholder]} />
         )}
+        {showArt && binding.art.overlays?.map((overlay) => {
+          const rect = overlay.rectangleNormalized;
+          return (
+            <Image key={overlay.overlayId}
+              testID={`semantic-map-art-overlay-${overlay.overlayId}`}
+              source={{ uri: overlay.assetPath }} resizeMode="stretch"
+              style={{ position: "absolute",
+                left: `${rect.xMin / 10}%`,
+                top: `${(1000 - rect.yMax) / 10}%`,
+                width: `${(rect.xMax - rect.xMin) / 10}%`,
+                height: `${(rect.yMax - rect.yMin) / 10}%`,
+                transform: overlay.flipX ? [{ scaleX: -1 }] : undefined,
+                opacity: 0.82 }}
+              accessibilityLabel={`${binding.displayName} ${overlay.overlayId}`} />
+          );
+        })}
         <Svg width="100%" height="100%" viewBox="0 0 1000 1000"
           // Shared normalized-to-screen mapping: the authored 0..1000 system
           // stretches per-axis onto the same board rectangle as the stretched
@@ -180,10 +196,10 @@ export function SemanticMapTerrainLayer({
                     accessibilityLabel={`${region.label} · ${semanticClassLabel(klass, lang)}`}
                     {...common}
                     strokeWidth={isSelected
-                      ? region.geometry.widthNormalized
-                      : region.geometry.widthNormalized * 0.72} />
+                      ? region.geometry.widthNormalized * 0.3
+                      : region.geometry.widthNormalized * 0.16} />
                   <Circle cx={end.x} cy={1000 - end.y}
-                    r={region.geometry.widthNormalized * 0.28}
+                    r={region.geometry.widthNormalized * 0.08}
                     fill={isSelected ? "#ffffff" : token.stroke} />
                 </React.Fragment>
               );

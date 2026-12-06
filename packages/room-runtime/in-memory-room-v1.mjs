@@ -483,7 +483,13 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
   const recoveryTtlMs = boundedTtl(options.recoveryTtlMs, 10 * 60 * 1000, "recoveryTtlMs");
 
   async function load(roomId) {
-    return roomStore.loadRoom(String(roomId || ""));
+    const aggregate = await roomStore.loadRoom(String(roomId || ""));
+    // A persisted Envelope is a read snapshot. Room mutations replace it with
+    // the Authority result; grants/previews/leases remain mutable aggregate
+    // fields. Freezing this full JSON graph enables request-local validation
+    // reuse without trusting a caller's claimed hash on mutable state.
+    if (aggregate?.envelope) deepFreeze(aggregate.envelope);
+    return aggregate;
   }
 
   function authenticate(aggregate, seatToken, capability = null) {

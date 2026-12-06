@@ -1,0 +1,56 @@
+// Native ground-level stone-wall clusters, not another raised central temple.
+// The four old small hand capsules omitted the north/south runs. Annotation
+// follows the registered native grid; dark tile motifs remain ordinary ground.
+const walls = [
+  ["west", [[617,443],[633,443],[648,454],[654,457],[654,471],
+    [642,479],[649,487],[654,497],[651,511],[648,516],
+    [652,526],[655,539],[651,546],[650,555],[650,565],
+    [639,574],[625,574],[615,564],[608,559],[611,548],
+    [615,541],[614,531],[607,528],[607,518],[617,508],
+    [614,499],[608,493],[610,482],[616,476],[607,468],
+    [607,459],[610,451]]],
+  ["east", [[900,443],[914,441],[926,452],[932,456],
+    [932,466],[925,475],[931,483],[928,493],[921,499],
+    [928,509],[932,516],[931,526],[925,532],[930,541],
+    [932,552],[928,561],[922,568],[911,576],[896,574],
+    [885,566],[878,560],[880,550],[885,542],[879,531],
+    [879,520],[887,509],[883,501],[879,492],[881,482],
+    [889,474],[880,467],[881,455],[891,451]]],
+  ["north", [[706,385],[722,382],[737,390],[746,389],
+    [756,381],[770,378],[783,385],[793,391],[800,391],
+    [811,384],[822,385],[829,394],[826,403],[819,408],
+    [803,413],[792,409],[780,405],[771,411],[763,417],
+    [748,410],[736,403],[728,409],[717,407],[704,402]]],
+  ["south", [[706,605],[718,598],[732,599],[744,608],
+    [752,606],[764,600],[777,600],[790,608],[799,605],
+    [811,600],[824,600],[830,609],[828,618],[819,622],
+    [804,621],[790,616],[780,623],[767,629],[754,623],
+    [741,615],[733,623],[721,620],[705,617]]],
+];
+
+export const ART_INVENTORY = Object.freeze({
+  seedId: "sc1_andromeda_1_2_v1",
+  familyId: "playable_ground_stone_wall_clusters",
+  annotationRevision: 6, pixelSize: { width: 1536, height: 1024 },
+  pixelOrigin: "top_left",
+  artSha256: "e773d5068e2eeb7c1197f7c65472c17f8a5615db0d717657638c1bb62307731a",
+  sourceClassesReplaced: ["impassable_structure"],
+  regions: walls.map(([side, pixelRing]) => ({
+    regionId: `art_native_central_stone_${side}`,
+    sourceRegionId: `native_central_stone_${side}`,
+    label: `Central ${side} stone wall`, pixelRing,
+    expectedSemanticClass: "impassable_structure",
+    rulesSemantics: "blocks_movement_and_placement",
+    rasterResolutionMilliInches: 125,
+    note: "Complete ground-level native stone run. Small indentations remain in the ring; central paving is not high ground. This is a tabletop wall-cluster interpretation, not a separate contour around every decorative stone.",
+  })),
+  accesses: [], exclusions: [], completeSemanticClasses: [],
+  fullMapInventoryComplete: false,
+  annotationRevisionEvidence: {
+    sourceBlind: false, assetUnchanged: true,
+    nativeGrid: "build/ticket-24-andromeda-playable-area-native-review-v1/central-stone-native-grid-registered-v2.png",
+    priorFullBaseRed: "build/ticket-24-andromeda-playable-area-blocker-red-v1/report.json",
+    nativeSemanticInterpretation: "Four contiguous ground-level rock-wall runs around ordinary central paving; distant decoration and high rim artwork are outside this replacement scope.",
+  },
+  rulesAuthority: false, trainingTruth: false,
+});

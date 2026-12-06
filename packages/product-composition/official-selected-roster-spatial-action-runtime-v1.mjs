@@ -15,6 +15,8 @@ import {
   evaluateOfficialPhysicalFootprintRelationV1,
   evaluateOfficialSweptPhysicalFootprintCollisionV1,
 } from "../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs";
+import { deriveOfficialSemanticSurfaceSupportV1 } from
+  "../rule-atoms/official-semantic-surface-support-v1.mjs";
 import { projectOfficialContextualSupplyValueV1 } from
   "../rule-atoms/official-contextual-supply-projection-v1.mjs";
 import { OFFICIAL_RESERVE_DEPLOY_V5_ACTION_ATOM_IDS } from
@@ -38,6 +40,12 @@ import {
 } from "./official-selected-roster-ability-runtime-v1.mjs";
 import { projectOfficialBattlefieldAssetFamilyModifiersV1 } from
   "./official-battlefield-asset-family-adapter-v1.mjs";
+import { resolveOfficialLogicalGrassRemovalV1 } from
+  "./official-logical-terrain-groups-v1.mjs";
+import { resolveOfficialLogicalTerrainSurfaceCoverageV1 } from
+  "./official-logical-terrain-surface-geometry-v1.mjs";
+import { officialRectangleUnionCoversBasesV1 } from
+  "../rule-atoms/official-footprint-rectangle-union-geometry-v1.mjs";
 
 export const OFFICIAL_SELECTED_ROSTER_SPATIAL_ACTION_RUNTIME_ID =
   "starcraft-tmg-official-selected-roster-spatial-action-runtime-v1";
@@ -204,6 +212,10 @@ function terrainRectangle(terrain) {
   }
   return { minX, maxX, minY, maxY };
 }
+function terrainPhysicalFootprints(terrain) {
+  return (terrain.footprintCells || [terrain.footprint]).map((footprint, index) =>
+    terrainPhysicalFootprint({ ...terrain, id: `${terrain.id}:geometry-${index}`, footprint }));
+}
 function terrainPhysicalFootprint(terrain) {
   const rectangle = terrainRectangle(terrain);
   return createOfficialPhysicalFootprintV1({
@@ -285,7 +297,8 @@ function segmentIntersectsRectangle(start, end, rectangle, expansion = 0) {
   return to >= 0 && from <= 1;
 }
 function segmentBlockedByTerrain(start, end, terrain) {
-  return segmentIntersectsRectangle(start, end, terrainRectangle(terrain), 0);
+  return (terrain.footprintCells || [terrain.footprint]).some(footprint =>
+    segmentIntersectsRectangle(start, end, terrainRectangle({ ...terrain, footprint }), 0));
 }
 function pointRectangleDistance(value, rectangle) {
   const x = Math.max(rectangle.minX, Math.min(value.xMilliInches, rectangle.maxX));
@@ -878,13 +891,13 @@ function deployTerrainResult(state, piece, path) {
   for (const terrain of (state.board?.terrain || []).filter((entry) => (
     entry.isRemoved !== true && entry.isDestroyed !== true
   ))) {
-    const pathIntersects = pathSweepsFootprint(
+    const pathIntersects = terrainPhysicalFootprints(terrain).some(footprint => pathSweepsFootprint(
       state,
       piece,
       leadingModel,
       path.canonicalPath.points,
-      terrainPhysicalFootprint(terrain),
-    );
+      footprint,
+    ));
     const kind = String(terrain.terrainKind || "ordinary").toLowerCase();
     if (pathIntersects && kind === "grass") grassRemovedTerrainIds.push(terrain.id);
     if (pathIntersects && (kind === "impassable"
@@ -895,9 +908,14 @@ function deployTerrainResult(state, piece, path) {
       size: Number(terrain.size), pathIntersects,
       grassRemoved: grassRemovedTerrainIds.includes(terrain.id) });
   }
+  const removal = resolveOfficialLogicalGrassRemovalV1(state, grassRemovedTerrainIds);
+  if (removal.logicalGrassRemoval) {
+    const removed = new Set(removal.grassRemovedTerrainIds);
+    interactions.forEach(row => { row.grassRemoved = removed.has(row.terrainId); });
+  }
   return seal({ schema: "starcraft_tmg_selected_deploy_terrain_result_v1",
     pieceId: piece.id, interactions,
-    grassRemovedTerrainIds: grassRemovedTerrainIds.sort(),
+    ...removal,
     currentScenarioAccessPointTransitionRequired: false,
     fullLeadingBaseSwept: true,
     rulesTruth: "official_selected_roster_deploy_terrain_adapter",
@@ -1011,24 +1029,68 @@ function specialTerrainResult(state, piece, actionType, domain, leadingModelId,
   const grassRemoved = new Set();
   const interactions = [];
   const leadingModel = piece.models.find((entry) => entry.id === leadingModelId);
+  const logicalSweep = resolveOfficialLogicalTerrainSurfaceCoverageV1(state,
+    path.points.map(value => modelFootprintAt(state, piece, leadingModel, value)));
+  const logicalEndpoints = new Map(placements.map(placement => {
+    const model = piece.models.find(entry => entry.id === placement.modelId);
+    return [placement.modelId, resolveOfficialLogicalTerrainSurfaceCoverageV1(state,
+      [modelFootprintAt(state, piece, model, placement)])];
+  }));
+  // A native top port belongs to the physical incline, not to every stripe
+  // of the adjacent platform. Admit only the exact connected surface union
+  // and the declared segment; proximity cannot exempt an unrelated blocker.
+  const nativeTopTraversals = new Map();
+  if (logicalSweep) for (const use of accessPointUses.filter(use => use.accessPointId)) {
+    const owner = state.board.terrain.find(row => row.id === use.terrainId);
+    if (owner?.terrainKind !== "ramp" || !owner.footprintCells
+      || owner.overlayRole !== "premade_profile_actual_cell") continue;
+    const port = agreementEntries.find(entry => entry.terrainId === owner.id).accessPoints
+      .find(entry => entry.accessPointId === use.accessPointId);
+    if (port.role !== "top") continue;
+    const portRect = terrainRectangle({ id: port.accessPointId, footprint: port.footprint });
+    const connected = new Set(state.board.terrain.filter(row => row.isRemoved !== true && row.isDestroyed !== true
+      && row.overlayRole === "premade_profile_actual_cell" && row.standableHorizontalSurface === true
+      && row.heightTier === "high_ground" && (row.footprintCells || [row.footprint]).some(cell => {
+        const r = terrainRectangle({ id: row.id, footprint: cell });
+        return r.minX <= portRect.maxX + TOLERANCE && r.maxX >= portRect.minX - TOLERANCE
+          && r.minY <= portRect.maxY + TOLERANCE && r.maxY >= portRect.minY - TOLERANCE;
+      })).map(row => row.terrainGroupId));
+    if (!connected.size) fail("SELECTED_SPATIAL_NATIVE_RAMP_TOP_SURFACE_REQUIRED", port.accessPointId);
+    connected.add(owner.terrainGroupId);
+    const cells = state.board.terrain.filter(row => connected.has(row.terrainGroupId)
+      && row.isRemoved !== true && row.isDestroyed !== true).flatMap(row => row.footprintCells || [row.footprint]);
+    const segmentBases = [path.points[use.segmentIndex], path.points[use.segmentIndex + 1]]
+      .map(value => modelFootprintAt(state, piece, leadingModel, value));
+    if (!officialRectangleUnionCoversBasesV1(cells, segmentBases)) {
+      fail("SELECTED_SPATIAL_NATIVE_RAMP_TOP_SWEEP_UNSUPPORTED", port.accessPointId);
+    }
+    nativeTopTraversals.set(use.segmentIndex, connected);
+  }
   for (const terrain of (state.board.terrain || []).filter((entry) => (
     entry.isRemoved !== true && entry.isDestroyed !== true
   ))) {
     const rectangle = terrainRectangle(terrain);
-    const terrainFootprint = terrainPhysicalFootprint(terrain);
+    const terrainFootprints = terrainPhysicalFootprints(terrain);
     const kind = String(terrain.terrainKind || "ordinary").toLowerCase();
-    const pathIntersects = pathSweepsFootprint(
-      state, piece, leadingModel, path.points, terrainFootprint,
-    );
+    const pathIntersects = terrainFootprints.some(footprint => pathSweepsFootprint(
+      state, piece, leadingModel, path.points, footprint,
+    ));
     const endpointModelIds = placements.filter((placement) => {
       const model = piece.models.find((entry) => entry.id === placement.modelId);
-      return evaluateOfficialPhysicalFootprintRelationV1({
+      return terrainFootprints.some(footprint => evaluateOfficialPhysicalFootprintRelationV1({
         left: modelFootprintAt(state, piece, model, placement),
-        right: terrainFootprint,
-      }).overlappingInteriors;
+        right: footprint,
+      }).overlappingInteriors);
     }).map((entry) => entry.modelId).sort();
     const supportedEndpointModelIds = placements.filter((placement) => {
       const model = piece.models.find((entry) => entry.id === placement.modelId);
+      const logicalSurface = logicalEndpoints.get(placement.modelId)?.groups.find(group =>
+        group.covered && group.terrainGroupId === terrain.terrainGroupId);
+      if (logicalSurface) return placement.elevation === logicalSurface.elevation
+        && terrainFootprints.some(footprint => evaluateOfficialPhysicalFootprintRelationV1({
+          left: modelFootprintAt(state, piece, model, placement), right: footprint,
+        }).minimumSeparationMilliInches <= TOLERANCE)
+        && placement.supportTerrainIds.includes(terrain.id);
       return footprintWhollyInsideRectangle(
         modelFootprintAt(state, piece, model, placement), rectangle,
       )
@@ -1039,17 +1101,29 @@ function specialTerrainResult(state, piece, actionType, domain, leadingModelId,
       grassRemoved.add(terrain.id);
     }
     const accessUsed = accessPointUses.some((entry) => entry.terrainId === terrain.id);
+    const sameLogicalSurfaceSweep = logicalSweep?.groups.some(group => group.covered
+      && group.terrainGroupId === terrain.terrainGroupId
+      && path.points.every(value => value.elevation === group.elevation)) === true;
     const raptorElevationOverrideUsed = accessPointUses.some((entry) => (
       entry.sourceFeature === "Raptor Strain"
-        && pathSweepsFootprint(state, piece, leadingModel, [
+        && terrainFootprints.some(footprint => pathSweepsFootprint(state, piece, leadingModel, [
           path.points[entry.segmentIndex],
           path.points[entry.segmentIndex + 1],
-        ], terrainFootprint)
+        ], footprint))
     ));
+    const nativeTopSurfaceSweep = nativeTopTraversals.size > 0
+      && path.points.slice(1).every((to, index) => {
+        const from = path.points[index];
+        if (!terrainFootprints.some(footprint => pathSweepsFootprint(state, piece, leadingModel, [from, to], footprint))) return true;
+        if (nativeTopTraversals.get(index)?.has(terrain.terrainGroupId)) return true;
+        return from.elevation === to.elevation && resolveOfficialLogicalTerrainSurfaceCoverageV1(state,
+          [from,to].map(value => modelFootprintAt(state, piece, leadingModel, value)))?.groups
+          .some(group => group.covered && group.elevation === from.elevation && group.terrainGroupId === terrain.terrainGroupId);
+      });
     const pathBlocked = (kind === "impassable" && pathIntersects
       && !(raptorStrain && Number(terrain.size) <= 4))
       || (kind === "ordinary" && Number(terrain.size) >= 2 && pathIntersects
-        && !accessUsed && !raptorElevationOverrideUsed);
+        && !accessUsed && !raptorElevationOverrideUsed && !sameLogicalSurfaceSweep && !nativeTopSurfaceSweep);
     if (pathBlocked) fail("SELECTED_SPATIAL_TERRAIN_PATH_BLOCKED", terrain.id);
     if (endpointModelIds.some((modelId) => !supportedEndpointModelIds.includes(modelId))
       && kind !== "grass") {
@@ -1058,6 +1132,7 @@ function specialTerrainResult(state, piece, actionType, domain, leadingModelId,
     interactions.push({ terrainId: terrain.id, terrainKind: kind,
       size: Number(terrain.size), pathIntersects, pathBlocked,
       endpointModelIds, supportedEndpointModelIds, accessUsed,
+      ...(logicalSweep ? { sameLogicalSurfaceSweep, nativeTopSurfaceSweep } : {}),
       raptorStrainUsed: raptorStrain
         && ((kind === "impassable" && pathIntersects)
           || raptorElevationOverrideUsed),
@@ -1073,21 +1148,36 @@ function specialTerrainResult(state, piece, actionType, domain, leadingModelId,
       actualSupportByModel.get(placement.modelId))) {
       fail("SELECTED_SPATIAL_TERRAIN_SUPPORT_DECLARATION_MISMATCH", placement.modelId);
     }
+    const model = piece.models.find((entry) => entry.id === placement.modelId);
+    const semanticSurface = deriveOfficialSemanticSurfaceSupportV1(state,
+      modelFootprintAt(state, piece, model, placement));
+    if (semanticSurface && !isDeepStrictEqual(
+      semanticSurface.supportTerrainIds, actualSupportByModel.get(placement.modelId))) {
+      fail("SELECTED_SPATIAL_SEMANTIC_BOARD_SUPPORT_DRIFT", placement.modelId);
+    }
     const highest = placement.supportTerrainIds.reduce((value, terrainId) => (
       Math.max(value, Number(state.board.terrain.find((entry) => (
         entry.id === terrainId
       ))?.size || 0))
     ), 0);
-    const expectedElevation = highest >= 3 ? "high" : highest >= 1 ? "mid" : "ground";
+    const expectedElevation = semanticSurface?.elevation
+      || (highest >= 3 ? "high" : highest >= 1 ? "mid" : "ground");
     if (placement.elevation !== expectedElevation) {
       fail("SELECTED_SPATIAL_TERRAIN_ELEVATION_MISMATCH", placement.modelId);
     }
+  }
+  const removal = resolveOfficialLogicalGrassRemovalV1(state, [...grassRemoved]);
+  if (removal.logicalGrassRemoval) {
+    const removed = new Set(removal.grassRemovedTerrainIds);
+    interactions.forEach(row => { row.grassRemoved = removed.has(row.terrainId); });
   }
   const body = {
     schema: "starcraft_tmg_selected_roster_terrain_movement_result_v1",
     semanticVersion: "1.0.0", pieceId: piece.id, actionType, leadingModelId,
     pathHash: hashStarcraftTmgContract(path), interactions,
-    accessPointUses, grassRemovedTerrainIds: [...grassRemoved].sort(),
+    accessPointUses, ...removal,
+    ...(logicalSweep ? { logicalSurfaceSweep: logicalSweep,
+      logicalSurfaceEndpoints: Object.fromEntries(logicalEndpoints) } : {}),
     coherencyRangeMilliInches: domain.constraints.coherencyRangeMilliInches,
     fullLeadingBaseSwept: true, allEndpointBasesChecked: true,
     raptorStrainObserved: raptorStrain,
@@ -1191,6 +1281,8 @@ export function validateOfficialSelectedRosterRelocationGeometryV1(input = {}) {
     specialTerrainPlanHash: terrainPlan.planHash,
     terrainResultHash: terrainPlan.result.resultHash,
     grassRemovedTerrainIds: terrainPlan.result.grassRemovedTerrainIds,
+    ...(terrainPlan.result.logicalGrassRemoval
+      ? { logicalGrassRemoval: terrainPlan.result.logicalGrassRemoval } : {}),
     fullBaseBoundaryAndSweptPathChecked: true,
     completeFormationPlacementChecked: true,
     terrainElevationAndAccessChecked: true,
@@ -1291,6 +1383,9 @@ export function instantiateOfficialSelectedRosterSpatialActionV1(
     grassRemovedTerrainIds: domain.actionType === "deploy"
       ? terrainResult.grassRemovedTerrainIds
       : terrainResult.result.grassRemovedTerrainIds,
+    ...((domain.actionType === "deploy" ? terrainResult : terrainResult.result).logicalGrassRemoval
+      ? { logicalGrassRemoval: (domain.actionType === "deploy"
+        ? terrainResult : terrainResult.result).logicalGrassRemoval } : {}),
     crossedForceFieldTokenIds: crossedForceFieldTokenIdsValue,
     forceFieldsRemovedBySizeThreeOrHigher:
       crossedForceFieldTokenIdsValue.length > 0,
@@ -1415,7 +1510,15 @@ export function applyOfficialSelectedRosterSpatialActionV1(
   }
   for (const terrainId of actionInput.spatialPlan.grassRemovedTerrainIds) {
     const terrain = state.board.terrain.find((entry) => entry.id === terrainId);
-    if (terrain) terrain.isRemoved = true;
+    if (terrain) {
+      terrain.isRemoved = true;
+      if (actionInput.spatialPlan.logicalGrassRemoval) terrain.removedBy = {
+        rule: "official_grass_movement_or_endpoint", actorUnitId: piece.id,
+        round: Number(state.round), phase: state.phase,
+        logicalTerrainGroupId: terrain.terrainGroupId || null,
+        policy: actionInput.spatialPlan.logicalGrassRemoval.policy,
+      };
+    }
   }
   const removedForceFieldTokenIds = actionInput.spatialPlan.crossedForceFieldTokenIds || [];
   if (removedForceFieldTokenIds.length > 0) {
@@ -1442,6 +1545,8 @@ export function applyOfficialSelectedRosterSpatialActionV1(
     speedAllowanceInches: actionInput.spatialPlan.speedAllowanceInches,
     modelPositionCount: positions.size,
     grassRemovedTerrainIds: clone(actionInput.spatialPlan.grassRemovedTerrainIds),
+    ...(actionInput.spatialPlan.logicalGrassRemoval
+      ? { logicalGrassRemoval: clone(actionInput.spatialPlan.logicalGrassRemoval) } : {}),
     removedForceFieldTokenIds: clone(removedForceFieldTokenIds),
     movementActivated: piece.activatedPhases.movement === true,
     assaultActivated: piece.activatedPhases.assault === true,

@@ -1,3 +1,5 @@
+import { normalizeOfficialRectangleUnionFootprintCellsV1 } from
+  "./official-footprint-rectangle-union-geometry-v1.mjs";
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
 import { verifyOfficialTerrainLosDataBundleV1 } from
@@ -75,6 +77,7 @@ function terrainBody(terrain) {
   return { schema: terrain.schema, id: terrain.id,
     terrainKind: terrain.terrainKind, size: terrain.size,
     footprint: terrain.footprint,
+    ...(terrain.footprintCells ? { footprintCells: terrain.footprintCells } : {}),
     standableHorizontalSurface: terrain.standableHorizontalSurface,
     setupAgreement: terrain.setupAgreement,
     rulesTruth: terrain.rulesTruth, trainingTruth: terrain.trainingTruth };
@@ -83,6 +86,7 @@ function agreementBody(agreement) {
   return { schema: agreement.schema,
     footprintAgreed: agreement.footprintAgreed,
     footprintHash: agreement.footprintHash,
+    ...(agreement.footprintCellsHash ? { footprintCellsHash: agreement.footprintCellsHash } : {}),
     openingDenominatorComplete: agreement.openingDenominatorComplete,
     openings: agreement.openings,
     agreedDuringBattlefieldSetup: agreement.agreedDuringBattlefieldSetup,
@@ -123,6 +127,14 @@ function verifyTerrain(raw) {
   }
   const footprint = rectangle(raw.footprint,
     "TERRAIN_LOS_TERRAIN_FOOTPRINT_INVALID", terrainId);
+  const footprintCells = raw.footprintCells === undefined ? undefined
+    : normalizeOfficialRectangleUnionFootprintCellsV1(raw.footprintCells, footprint);
+  if (footprintCells && (terrainKind !== "ramp"
+    || JSON.stringify(footprintCells) !== JSON.stringify(raw.footprintCells)
+    || raw.setupAgreement.footprintCellsHash !== hashStarcraftTmgContract(footprintCells))
+    || !footprintCells && raw.setupAgreement.footprintCellsHash !== undefined) {
+    fail("TERRAIN_LOS_UNION_PROFILE_INVALID", terrainId);
+  }
   if (raw.setupAgreement.footprintHash !== hashStarcraftTmgContract(footprint)
     || !Array.isArray(raw.setupAgreement.openings)) {
     fail("TERRAIN_LOS_SETUP_AGREEMENT_INVALID", terrainId);
@@ -134,6 +146,7 @@ function verifyTerrain(raw) {
     fail("TERRAIN_LOS_OPENING_ID_DUPLICATE", terrainId);
   }
   return { terrainId, terrainKind, size, footprint, openings,
+    ...(footprintCells ? { footprintCells } : {}),
     standableHorizontalSurface: raw.standableHorizontalSurface === true,
     terrainHash: raw.terrainHash };
 }
@@ -141,6 +154,8 @@ function verifyTerrain(raw) {
 export function createOfficialTerrainPieceV1(input = {}) {
   const footprint = rectangle(input.footprint,
     "TERRAIN_LOS_TERRAIN_FOOTPRINT_INVALID", String(input.id || ""));
+  const footprintCells = input.footprintCells === undefined ? undefined
+    : normalizeOfficialRectangleUnionFootprintCellsV1(input.footprintCells, footprint);
   const openings = (input.openings || []).map((entry) => ({
     openingId: String(entry.openingId || "").trim(),
     footprint: rectangle(entry.footprint,
@@ -151,6 +166,7 @@ export function createOfficialTerrainPieceV1(input = {}) {
   const agreementBodyValue = {
     schema: "starcraft_tmg_terrain_setup_agreement_v1",
     footprintAgreed: true, footprintHash: hashStarcraftTmgContract(footprint),
+    ...(footprintCells ? { footprintCellsHash: hashStarcraftTmgContract(footprintCells) } : {}),
     openingDenominatorComplete: true, openings,
     agreedDuringBattlefieldSetup: true, trainingTruth: false,
   };
@@ -161,6 +177,7 @@ export function createOfficialTerrainPieceV1(input = {}) {
     id: String(input.id || "").trim(),
     terrainKind: String(input.terrainKind || "ordinary").toLowerCase(),
     size: Number(input.size), footprint,
+    ...(footprintCells ? { footprintCells } : {}),
     standableHorizontalSurface: input.standableHorizontalSurface === true,
     setupAgreement, rulesTruth: "official_core_terrain_setup_agreement",
     trainingTruth: false,

@@ -145,7 +145,7 @@ const AREA_KEYS = new Set([
   "standableHorizontalSurface", "stayInPlay", "endsWhenSourceDestroyed",
   "physicalPresence", "statusEffectHash", "terrainHash", "markerHash", "tokenHash",
   "rulesTruth", "trainingTruth", "coordinate", "center", "point", "footprint",
-  "originalFootprint", "rulesFootprint", "rulesFootprintMilliInches", "baseGeometry",
+  "originalFootprint", "footprintCells", "rulesFootprint", "rulesFootprintMilliInches", "baseGeometry",
   "elevationSurface", "vertices", "openings", "accessPoints", "engagementGeometry",
   "missionMarkerControlGeometry", "specialTerrainAgreement", "terrainElevationAgreement",
   "setupAgreement",
@@ -301,7 +301,7 @@ function area(value) {
   return pick(value, AREA_KEYS, (child, key) => {
     if (["coordinate", "center", "point"].includes(key)) return pick(child, POINT_KEYS);
     if (AREA_CHILDREN.has(key)) return area(child);
-    if (["vertices", "openings", "accessPoints"].includes(key)) {
+    if (["vertices", "openings", "accessPoints", "footprintCells"].includes(key)) {
       return Array.isArray(child) ? child.map(area) : [];
     }
     return object(child) ? area(child) : clone(child);

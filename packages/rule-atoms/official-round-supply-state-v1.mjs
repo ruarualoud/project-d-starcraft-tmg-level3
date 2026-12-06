@@ -2,6 +2,9 @@ import { isDeepStrictEqual } from "node:util";
 
 import { hashStarcraftTmgContract } from "../authoritative-engine/referee-crypto-v1.mjs";
 import { verifyOfficialGameplayDataBundleV1 } from "../source-data/official-gameplay-data-bundle-v1.mjs";
+import { OFFICIAL_MATCH_GAMEPLAY_DATA_BUNDLE_V2_SCHEMA,
+  verifyOfficialMatchGameplayDataBundleV2 } from
+  "../source-data/official-match-gameplay-data-bundle-v2.mjs";
 
 export const OFFICIAL_ROUND_SUPPLY_STATE_SCHEMA =
   "starcraft_tmg_official_round_supply_state_v1";
@@ -42,7 +45,13 @@ function runtimeHash(value) {
 export function createOfficialRoundSupplyStateV1(input = {}) {
   const state = input.state;
   const gameplayDataBundle = input.gameplayDataBundle;
-  verifyOfficialGameplayDataBundleV1(gameplayDataBundle);
+  // Current Skirmish factories use the mission-IR V2 bundle. Verify its
+  // native contract; do not relabel/cast it into the legacy Standard bundle.
+  if (gameplayDataBundle?.schema === OFFICIAL_MATCH_GAMEPLAY_DATA_BUNDLE_V2_SCHEMA) {
+    verifyOfficialMatchGameplayDataBundleV2(gameplayDataBundle);
+  } else {
+    verifyOfficialGameplayDataBundleV1(gameplayDataBundle);
+  }
   if (!object(state) || !Array.isArray(state.pieces)) fail("ROUND_SUPPLY_STATE_INVALID");
   const round = Number(state.round);
   const mission = gameplayDataBundle.missionScoringProfile;

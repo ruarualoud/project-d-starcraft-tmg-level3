@@ -19,8 +19,8 @@ import { createOfficialMultiModelCasualtyResolutionKernelV1 } from
   "../rule-atoms/official-multi-model-casualty-resolution-kernel-v1.mjs";
 import { projectOfficialContextualSupplyValueV1 } from
   "../rule-atoms/official-contextual-supply-projection-v1.mjs";
-import { resolveOfficialMissionMarkerControlV2 } from
-  "../rule-atoms/official-mission-marker-control-kernel-v1.mjs";
+import { resolveOfficialCurrentProductMissionMarkerControlV1 } from
+  "./official-current-product-mission-marker-control-v1.mjs";
 import {
   OFFICIAL_RANGED_ATTACK_V6_ACTION_ATOM_IDS,
 } from "../rule-atoms/official-ranged-attack-executor-v6.mjs";
@@ -61,6 +61,8 @@ import {
   consumeOfficialProtossUniqueFirstWeaponEffectV1,
   projectOfficialProtossUniqueFamilyModifiersV1,
 } from "./official-protoss-unique-family-adapter-v1.mjs";
+import { adaptOfficialLogicalGroundTerrainLosV1 } from
+  "./official-logical-ground-terrain-los-adapter-v1.mjs";
 
 export const OFFICIAL_SELECTED_ROSTER_RANGED_ACTION_RUNTIME_ID =
   "starcraft-tmg-official-selected-roster-ranged-action-runtime-v1";
@@ -267,7 +269,7 @@ function projectMissionMarkerControl(state) {
   try {
     const projected = clone(state);
     projected.phase = "cleanup";
-    const resolution = resolveOfficialMissionMarkerControlV2({
+    const resolution = resolveOfficialCurrentProductMissionMarkerControlV1({
       state: projected,
       terrainLosDataBundle: projected.officialTerrainLosDataBundle,
       matchBinding: {
@@ -1098,11 +1100,13 @@ function terrainAsOrdinaryForLos(state) {
 }
 function lineOfSightFor(state, attacker, attackerModel, target, targetModel,
   adapted = terrainAsOrdinaryForLos(state)) {
-  const result = evaluateOfficialElevatedLineOfSightV1({
+  const inheritedResult = evaluateOfficialElevatedLineOfSightV1({
     state: adapted.projected, attacker, attackerModelId: attackerModel.id,
     target, targetModelId: targetModel.id,
     dataBundle: state.officialTerrainLosDataBundle,
   });
+  const result = adaptOfficialLogicalGroundTerrainLosV1({ state, attacker, attackerModel,
+    target, targetModel, inheritedResult });
   return seal({
     schemaVersion: "starcraft_tmg_selected_roster_ranged_los_v1",
     result, elevatedLineOfSightResultHash: result.resultHash,

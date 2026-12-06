@@ -186,6 +186,9 @@ export interface StarcraftTmgClientView {
 }
 
 export type StarcraftTmgClientIntent =
+  | { type: "create_room"; setupId: string; scenarioRef: string;
+      rosterRefs: { player1: string; player2: string }; mapConfiguration: Record<string, unknown>;
+      surface: "expo_web" | "expo_native"; locale: string }
   | { type: "refresh" }
   | { type: "load_legal_space" }
   | { type: "load_battle_workbench" }

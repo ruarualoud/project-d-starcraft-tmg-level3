@@ -25,8 +25,8 @@ import { createOfficialSupplyLossLedgerV1 } from
   "../rule-atoms/official-supply-loss-ledger-v1.mjs";
 import { OFFICIAL_MISSION_MARKER_CONTROL_ATOM_IDS } from
   "../rule-atoms/official-mission-marker-control-executor-v1.mjs";
-import { resolveOfficialMissionMarkerControlV2 } from
-  "../rule-atoms/official-mission-marker-control-kernel-v1.mjs";
+import { resolveOfficialCurrentProductMissionMarkerControlV1 } from
+  "./official-current-product-mission-marker-control-v1.mjs";
 import {
   composeOfficialCurrentProductActionRuntimeV1,
   verifyOfficialCurrentProductActionRuntimeCompositionV1,
@@ -512,7 +512,7 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
         fail("CURRENT_PRODUCT_MATCH_MISSION_CONTROL_DUPLICATE");
       }
       if (controlEvents.length === 0) {
-        const resolution = resolveOfficialMissionMarkerControlV2({
+        const resolution = resolveOfficialCurrentProductMissionMarkerControlV1({
           state: currentState,
           terrainLosDataBundle: currentState.officialTerrainLosDataBundle,
           matchBinding: options.matchBinding,
@@ -629,7 +629,7 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
     if (source.preStateHash !== hashStarcraftTmgContract(currentState)) {
       fail("CURRENT_PRODUCT_MATCH_MISSION_CONTROL_STALE");
     }
-    const expected = resolveOfficialMissionMarkerControlV2({
+    const expected = resolveOfficialCurrentProductMissionMarkerControlV1({
       state: currentState,
       terrainLosDataBundle: currentState.officialTerrainLosDataBundle,
       matchBinding: options.matchBinding,

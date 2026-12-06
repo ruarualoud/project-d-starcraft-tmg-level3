@@ -578,6 +578,7 @@ export function createStarcraftTmgCompanionProductClientV1(options = {}) {
 const SURFACES = new Set(["expo_web", "expo_native", "battle_lab", "verifier"]);
 const ACCESS_KINDS = new Set(["invite", "recovery"]);
 const INTENT_KEYS = Object.freeze({
+  create_room: ["type", "setupId", "scenarioRef", "rosterRefs", "mapConfiguration", "surface", "locale"],
   refresh: ["type"],
   revalidate_authority: ["type"],
   load_legal_space: ["type"],
@@ -1582,6 +1583,18 @@ function validateIntent(
   }
   assertExactKeys(input, INTENT_KEYS[input.type], "intent");
   const intent = { type: input.type };
+  if (input.type === "create_room") {
+    intent.setupId = nonEmpty(input.setupId, "intent.setupId");
+    intent.scenarioRef = nonEmpty(input.scenarioRef, "intent.scenarioRef");
+    assertExactKeys(input.rosterRefs, ["player1", "player2"], "intent.rosterRefs");
+    intent.rosterRefs = { player1: nonEmpty(input.rosterRefs.player1, "intent.rosterRefs.player1"),
+      player2: nonEmpty(input.rosterRefs.player2, "intent.rosterRefs.player2") };
+    if (!object(input.mapConfiguration)) throw Object.assign(new Error("intent.mapConfiguration must be an object"), { code: "CLIENT_INPUT_INVALID" });
+    intent.mapConfiguration = clone(input.mapConfiguration);
+    intent.surface = String(input.surface || "expo_web");
+    if (!SURFACES.has(intent.surface)) throw Object.assign(new Error("unsupported client surface"), { code: "CLIENT_INPUT_INVALID" });
+    intent.locale = String(input.locale || "en").slice(0, 32);
+  }
   if (input.type === "preview_finite") intent.actionKey = nonEmpty(input.actionKey, "intent.actionKey");
   if (input.type === "preview_parameterized") {
     intent.domainId = nonEmpty(input.domainId, "intent.domainId");
@@ -3944,6 +3957,36 @@ export function createStarcraftTmgClientDomain(options = {}) {
     }
   }
 
+  async function createAndBindRoom(intent) {
+    if (!operationalLifecycle(lifecycle.read())) return rejection("NETWORK_UNAVAILABLE", { operation: "create_room", requestSent: false });
+    const previousPhase = internal.phase;
+    publish({ phase: "creating_room", rejection: null });
+    let created;
+    try {
+      created = await transport.execute({ operation: "create_room", payload: {
+        setupId: intent.setupId, scenarioRef: intent.scenarioRef,
+        rosterRefs: intent.rosterRefs, mapConfiguration: intent.mapConfiguration,
+      } });
+    } catch (error) {
+      const code = String(error?.code || "TRANSPORT_FAILED");
+      return rejection(code, { operation: "create_room", automaticRetryAllowed: false,
+        creationOutcomeUncertain: RECOVERABLE_TRANSPORT_CODES.has(code),
+        ...safeErrorDetails(error, sensitiveValues) }, previousPhase);
+    }
+    if (!created?.ok) return rejection(created?.reason || "ROOM_CREATION_REJECTED", {}, previousPhase);
+    const credential = created.credential;
+    if (!created.roomId || typeof credential?.seatToken !== "string" || !credential.seatToken) {
+      return rejection("CLIENT_CREATED_ROOM_CREDENTIAL_MISSING", { roomCreated: true, automaticRetryAllowed: false }, previousPhase);
+    }
+    // Consume the server credential inside the same serialized operation.
+    // Calling the public bootstrap() here would enqueue behind ourselves.
+    sensitiveValues.add(credential.seatToken);
+    const bound = await performBootstrap({ route: { roomId: created.roomId },
+      principal: { seatToken: credential.seatToken }, surface: intent.surface, locale: intent.locale });
+    if (!bound.ok) return deepFreeze({ ...bound, roomCreated: true, roomId: created.roomId });
+    return success("room_created_and_bound", { roomCreated: true, roomId: created.roomId });
+  }
+
   async function performDispatch(intentInput) {
     let intent;
     try {
@@ -3955,6 +3998,7 @@ export function createStarcraftTmgClientDomain(options = {}) {
     } catch (error) {
       return rejection(error.code || "CLIENT_INPUT_INVALID", safeErrorDetails(error));
     }
+    if (intent.type === "create_room") return createAndBindRoom(intent);
     if (intent.type === "refresh_source_localization") {
       return refreshSourceLocalization("explicit_dispatch");
     }

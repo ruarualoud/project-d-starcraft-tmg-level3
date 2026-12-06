@@ -2,8 +2,14 @@ export const STARCRAFT_TMG_CLIENT_TRANSPORT_VERSION = "starcraft_tmg_client_tran
 export const STARCRAFT_TMG_CLIENT_CHARACTER_TRANSPORT_EXTENSION_VERSION =
   "starcraft_tmg_client_transport_v1.character_presentation_v2";
 export const STARCRAFT_TMG_CLIENT_HTTP_API_PREFIX = "/starcraft-tmg-level3/api/v1";
+// Standard-2000 native maps already produce valid >4 MiB viewer projections
+// (Standard1: 4,651,972 bytes). Share the wire/cache ceiling so a successful
+// read can be persisted without dropping physical terrain or frozen facts.
+// This bounds application payloads, not prompts, strategy or roster points.
+export const STARCRAFT_TMG_CLIENT_AUTHORITATIVE_PAYLOAD_LIMIT_BYTES = 16 * 1024 * 1024;
 
 const BASE_OPERATIONS = new Set([
+  "create_room",
   "read_room",
   "read_legal_space",
   "read_battle_workbench",
@@ -47,7 +53,7 @@ function assertRequest(request, characterPresentationEnabled = false) {
     && !(characterPresentationEnabled && CHARACTER_OPERATIONS.has(request.operation))) {
     throw new StarcraftTmgClientTransportError("TRANSPORT_OPERATION_UNSUPPORTED", `unsupported operation: ${request.operation || ""}`);
   }
-  required(request.roomId, "roomId");
+  if (request.operation !== "create_room") required(request.roomId, "roomId");
   return request;
 }
 
@@ -62,6 +68,11 @@ export function createInMemoryStarcraftTmgAuthoritativeTransportAdapter(options 
   const characterPresentationEnabled = options.enableCharacterPresentation === true;
   async function execute(input = {}) {
     const request = assertRequest(input, characterPresentationEnabled);
+    if (request.operation === "create_room") {
+      // Creating a Room requires server-owned setup composition. A client
+      // runtime alone must not turn payload.initialState into authority.
+      throw new StarcraftTmgClientTransportError("TRANSPORT_CREATION_HOST_REQUIRED", "room creation requires the product HTTP host");
+    }
     const shared = { roomId: request.roomId, seatToken: request.seatToken || "" };
     const payload = request.payload || {};
     if (request.operation === "read_room") return runtime.readRoom({ ...shared, ...payload });
@@ -108,6 +119,7 @@ export function createInMemoryStarcraftTmgAuthoritativeTransportAdapter(options 
 function endpointFor(request) {
   const room = `rooms/${encodeURIComponent(request.roomId)}`;
   return {
+    create_room: { method: "POST", path: "rooms" },
     read_room: { method: "GET", path: `${room}?includeJournal=false` },
     read_legal_space: { method: "POST", path: `${room}/legal-space` },
     read_battle_workbench: { method: "GET", path: `${room}/workbench` },
@@ -152,7 +164,8 @@ export function createHttpStarcraftTmgAuthoritativeTransportAdapter(options = {}
   if (typeof fetchImpl !== "function") throw new TypeError("fetchImpl is required");
   const baseUrl = safeBaseUrl(options.baseUrl);
   const apiPrefix = String(options.apiPrefix || STARCRAFT_TMG_CLIENT_HTTP_API_PREFIX).replace(/\/+$/, "");
-  const maxResponseBytes = Math.max(1024, Number(options.maxResponseBytes || 4 * 1024 * 1024));
+  const maxResponseBytes = Math.max(1024, Number(options.maxResponseBytes
+    || STARCRAFT_TMG_CLIENT_AUTHORITATIVE_PAYLOAD_LIMIT_BYTES));
   const timeoutMs = Math.max(250, Number(options.timeoutMs || 15_000));
   // A replay re-executes the receipt tail after the latest signed checkpoint.
   // That is intentionally more expensive than an ordinary room read or
@@ -161,13 +174,14 @@ export function createHttpStarcraftTmgAuthoritativeTransportAdapter(options = {}
   // uncertain mutation merely because the generic request budget is short.
   const replayTimeoutMs = Math.max(timeoutMs,
     Number(options.replayTimeoutMs || 120_000));
+  const creationTimeoutMs = Math.max(timeoutMs, Number(options.creationTimeoutMs || 120_000));
   const characterPresentationEnabled = options.enableCharacterPresentation === true;
 
   async function execute(input = {}) {
     const request = assertRequest(input, characterPresentationEnabled);
     const endpoint = endpointFor(request);
     const headers = { accept: "application/json" };
-    if (request.seatToken) headers.authorization = `Bearer ${request.seatToken}`;
+    if (request.operation !== "create_room" && request.seatToken) headers.authorization = `Bearer ${request.seatToken}`;
     if (request.operation === "apply_action" && request.payload?.idempotencyKey) {
       headers["idempotency-key"] = request.payload.idempotencyKey;
     }
@@ -178,7 +192,7 @@ export function createHttpStarcraftTmgAuthoritativeTransportAdapter(options = {}
     }
     const controller = typeof AbortController === "function" ? new AbortController() : null;
     const requestTimeoutMs = request.operation === "read_replay"
-      ? replayTimeoutMs : timeoutMs;
+      ? replayTimeoutMs : request.operation === "create_room" ? creationTimeoutMs : timeoutMs;
     const timeout = controller
       ? setTimeout(() => controller.abort(), requestTimeoutMs) : null;
     if (controller) init.signal = controller.signal;

@@ -21,10 +21,17 @@ import {
   createOfficialCompetitiveMapSemanticGeometryCatalogueV1,
   getOfficialCompetitiveMapSemanticGeometryV1,
   semanticRegionAreaSquareInchesV1,
+  SEMANTIC_GEOMETRY_EXCLUSIVE_CELL_OWNERSHIP_POLICY,
+  SEMANTIC_GEOMETRY_COVERING_CELL_INTERSECTION_POLICY,
+  SEMANTIC_GEOMETRY_NATIVE_SOURCE_PIXEL_BOUNDARY_POLICY,
   verifyOfficialCompetitiveMapSemanticGeometryBindingV1,
 } from "./official-competitive-map-semantic-geometry-v1.mjs";
 import { createOfficialTerrainPieceV1 } from
   "../rule-atoms/official-terrain-los-rules-kernel-v1.mjs";
+import { verifyOfficialPremadeTerrainAuthoringAgreementV1,
+  validateOfficialPremadeTerrainAttributesV1,
+  createOfficialPremadeSizeGuardedTerrainPieceV1 } from
+  "./official-premade-terrain-authoring-agreement-v1.mjs";
 import { createOfficialSpecialTerrainAgreementV1 } from
   "../rule-atoms/official-special-terrain-rules-kernel-v1.mjs";
 import {
@@ -39,6 +46,14 @@ export const OFFICIAL_COMPETITIVE_MAP_SEMANTIC_RULES_GEOMETRY_V1_SCHEMA =
 export const OFFICIAL_COMPETITIVE_MAP_SEMANTIC_TERRAIN_CERTIFICATE_V1_SCHEMA =
   "starcraft_tmg_official_competitive_map_semantic_terrain_certificate_v1";
 export const OFFICIAL_COMPETITIVE_MAP_SEMANTIC_RULES_ADAPTER_VERSION = "1.0.0";
+export const SEMANTIC_RULES_FINE_IMPASSABLE_VERSION = "1.1.0";
+export const SEMANTIC_RULES_FINE_HIGH_SURFACE_VERSION = "1.2.0";
+export const SEMANTIC_RULES_AUTHORED_APPROACH_VERSION = "1.3.0";
+export const SEMANTIC_RULES_AUTHORED_APPROACH_POLICY = "authored_ground_high_endpoints_v1";
+export const SEMANTIC_RULES_EXCLUSIVE_CELL_OWNERSHIP_VERSION = "1.4.0";
+export const SEMANTIC_RULES_COVERING_CELL_INTERSECTION_VERSION = "1.5.0";
+export const SEMANTIC_RULES_FINE_PASSABLE_COVERING_VERSION = "1.6.0";
+export const SEMANTIC_RULES_NATIVE_SOURCE_CELLS_VERSION = "1.7.0";
 
 // Declared rasterization resolution of the authored contours into the
 // axis-aligned cell geometry the Rules engine consumes. 0.25in is inside the
@@ -79,6 +94,7 @@ const TOLERANCE = 1; // milli-inch
 const MAX_CELLS_PER_REGION = 4000;
 const COVERAGE_RATIO_BOUNDS = Object.freeze({ covering: [0.6, 1.75],
   inscribed: [0.55, 1.0] });
+const PREMADE_PROFILE_POLICY = "accepted_premade_per_group_v1";
 
 function fail(code, detail = "") {
   throw new Error(detail ? `${code}:${detail}` : code);
@@ -130,10 +146,96 @@ function pointInPolygon(point, rings) {
     && !rings.slice(1).some((hole) => pointInRing(point, hole));
 }
 
+// Sutherland–Hodgman clipping against the convex cell. Signed boundary
+// integration also handles concave rings; subtract hole intersections from
+// the outer intersection, not five point samples. Translate to the local
+// cell before integrating to avoid cancellation at large world coordinates.
+function clippedRingArea(ring, x0, y0, x1, y1) {
+  let polygon = ring.map(p => ({ x: p.x - x0, y: p.y - y0 }));
+  for (const [axis, limit, lower] of [
+    ["x", 0, true], ["x", x1 - x0, false],
+    ["y", 0, true], ["y", y1 - y0, false],
+  ]) {
+    const clipped = [];
+    const inside = p => lower ? p[axis] >= limit : p[axis] <= limit;
+    for (let index = 0; index < polygon.length; index++) {
+      const a = polygon[index], b = polygon[(index + 1) % polygon.length];
+      const aInside = inside(a), bInside = inside(b);
+      if (aInside) clipped.push(a);
+      if (aInside !== bInside) {
+        const t = (limit - a[axis]) / (b[axis] - a[axis]);
+        clipped.push({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) });
+      }
+    }
+    polygon = clipped;
+    if (polygon.length < 3) return 0;
+  }
+  let area = 0;
+  for (let index = 0; index < polygon.length; index++) {
+    const a = polygon[index], b = polygon[(index + 1) % polygon.length];
+    area += a.x * b.y - b.x * a.y;
+  }
+  return Math.abs(area / 2);
+}
+function polygonCellHasPositiveArea(rings, x0, y0, x1, y1) {
+  const outerArea = clippedRingArea(rings[0], x0, y0, x1, y1);
+  if (outerArea <= 1e-8) return false;
+  const holesArea = rings.slice(1).reduce((sum, hole) =>
+    sum + clippedRingArea(hole, x0, y0, x1, y1), 0);
+  // Milli-inch squared numerical tolerance, not a claim about infinitesimal
+  // source areas. Tangent/edge-only contact does not occupy a whole cell.
+  return outerArea - holesArea > 1e-8;
+}
+
 // ── Cell rasterization + maximal-run rectangle merge ──────────────────────
 
+// The binding already validates integer cell-edge rings against the original
+// ART dimensions. Scan their row runs, preserving holes, then transform every
+// boundary on the same global axes. No image reads, local resampling, dilation
+// or bbox substitution. Merge uses the existing rectangle-union helper.
+function nativeSourcePixelCells(region, binding) {
+  if (region.rasterResolutionMilliInches !== undefined) {
+    fail("SEMANTIC_RULES_NATIVE_PIXEL_RASTER_POLICY_CONFLICT", region.regionId);
+  }
+  const rings = region.geometry.sourcePixelRings;
+  if (!rings?.length) fail("SEMANTIC_RULES_NATIVE_PIXEL_RINGS_MISSING", region.regionId);
+  const width = binding.art.pixelSize.width; const height = binding.art.pixelSize.height;
+  const widthMilli = Math.round(binding.battlefield.widthInches * 1000);
+  const heightMilli = Math.round(binding.battlefield.heightInches * 1000);
+  const ys = rings[0].map(point => point[1]);
+  const cells = [];
+  for (let y = Math.min(...ys); y < Math.max(...ys); y += 1) {
+    const intersections = [];
+    for (const ring of rings) for (let i = 0; i < ring.length; i += 1) {
+      const a = ring[i]; const b = ring[(i + 1) % ring.length];
+      if ((a[1] > y + 0.5) !== (b[1] > y + 0.5)) intersections.push(a[0]);
+    }
+    intersections.sort((a, b) => a - b);
+    if (intersections.length % 2) fail("SEMANTIC_RULES_NATIVE_PIXEL_SCANLINE_INVALID", region.regionId);
+    for (let i = 0; i + 1 < intersections.length; i += 2) {
+      const left = intersections[i]; const right = intersections[i + 1];
+      if (left === right) continue;
+      const cell = milliRect(left / width * widthMilli, right / width * widthMilli,
+        (1 - (y + 1) / height) * heightMilli, (1 - y / height) * heightMilli);
+      if (cell.minXMilliInches >= cell.maxXMilliInches || cell.minYMilliInches >= cell.maxYMilliInches) {
+        fail("SEMANTIC_RULES_NATIVE_PIXEL_BELOW_MILLI_PRECISION", region.regionId);
+      }
+      cells.push(cell);
+    }
+  }
+  const merged = mergeAdjacentRectangles(cells);
+  if (!merged.length || merged.length > MAX_CELLS_PER_REGION) {
+    fail("SEMANTIC_RULES_CELL_DENOMINATOR_INVALID", region.regionId);
+  }
+  return merged;
+}
+
 function rasterizeRegion(region, binding, sampling) {
-  const resolution = SEMANTIC_RULES_CELL_RESOLUTION_MILLI_INCHES;
+  if (binding.review.sourcePixelBoundaryPolicy === SEMANTIC_GEOMETRY_NATIVE_SOURCE_PIXEL_BOUNDARY_POLICY) {
+    return nativeSourcePixelCells(region, binding);
+  }
+  const resolution = region.rasterResolutionMilliInches
+    ?? SEMANTIC_RULES_CELL_RESOLUTION_MILLI_INCHES;
   const widthMilli = Math.round(binding.battlefield.widthInches * 1000);
   const heightMilli = Math.round(binding.battlefield.heightInches * 1000);
   const scaleX = widthMilli / binding.normalizedSpace.width;
@@ -149,11 +251,22 @@ function rasterizeRegion(region, binding, sampling) {
     Math.ceil((Math.max(...ys) * scaleY) / resolution));
   const columns = maxX - minX + 1;
   const rows = maxY - minY + 1;
-  if (columns <= 0 || rows <= 0 || columns * rows > 4 * MAX_CELLS_PER_REGION) {
+  // Sample-budget units must track two-axis raster density. Explicit125
+  // samples four times as many points as250 over the same physical bounds;
+  // keep the existing physical-area budget and emitted-rectangle cap, rather
+  // than accidentally rejecting a supported fine surface solely for density.
+  const sampleBudget = 4 * MAX_CELLS_PER_REGION
+    * (SEMANTIC_RULES_CELL_RESOLUTION_MILLI_INCHES / resolution) ** 2;
+  if (columns <= 0 || rows <= 0 || columns * rows > sampleBudget) {
     fail("SEMANTIC_RULES_RASTER_BOUNDS_INVALID", region.regionId);
   }
   const inside = (mx, my) => pointInPolygon(
     { x: mx / scaleX, y: my / scaleY }, rings);
+  const positiveAreaCovering = sampling === "covering"
+    && binding.review.coveringCellIntersectionPolicy
+      === SEMANTIC_GEOMETRY_COVERING_CELL_INTERSECTION_POLICY;
+  const milliRings = positiveAreaCovering ? rings.map(ring => ring.map(point =>
+    ({ x: point.x * scaleX, y: point.y * scaleY }))) : null;
   const filled = [];
   for (let row = 0; row < rows; row += 1) {
     const line = new Array(columns).fill(false);
@@ -162,6 +275,10 @@ function rasterizeRegion(region, binding, sampling) {
       const y0 = (minY + row) * resolution;
       const x1 = x0 + resolution;
       const y1 = y0 + resolution;
+      if (positiveAreaCovering) {
+        line[column] = polygonCellHasPositiveArea(milliRings, x0, y0, x1, y1);
+        continue;
+      }
       const samples = [
         [(x0 + x1) / 2, (y0 + y1) / 2], [x0, y0], [x1, y0], [x0, y1], [x1, y1],
       ];
@@ -277,9 +394,16 @@ function compileAccessPoint(ramp, linkedCells, binding, blockingCells = null,
   }));
   const distanceToCells = (end) => Math.min(...linkedCells.map((cell) => (
     pointRectDistanceMilli(end, cell))));
-  const highEnd = distanceToCells(ends[0]) <= distanceToCells(ends[1])
-    ? ends[0] : ends[1];
+  const authoredApproach = ramp.geometry.approachPolicy === SEMANTIC_RULES_AUTHORED_APPROACH_POLICY;
+  const highEnd = authoredApproach ? ends[1]
+    : distanceToCells(ends[0]) <= distanceToCells(ends[1]) ? ends[0] : ends[1];
   const groundEnd = highEnd === ends[0] ? ends[1] : ends[0];
+  if (authoredApproach && (distanceToCells(highEnd) > TOLERANCE
+    || blockingCells?.some(cell => pointInsideCell(groundEnd.xMilliInches,
+      groundEnd.yMilliInches, cell))
+    || impassableCells?.some(cell => segmentIntersectsRectMilli(groundEnd, highEnd, cell)))) {
+    fail("SEMANTIC_RULES_AUTHORED_APPROACH_INVALID", ramp.regionId);
+  }
   const half = widthMilli / 2;
   const widthMilliBoard = Math.round(binding.battlefield.widthInches * 1000);
   const heightMilliBoard = Math.round(binding.battlefield.heightInches * 1000);
@@ -306,7 +430,7 @@ function compileAccessPoint(ramp, linkedCells, binding, blockingCells = null,
   if (reachMilli > linkageBoundMilli) {
     fail("SEMANTIC_RULES_RAMP_DISCONNECTED", ramp.regionId);
   }
-  let approachOutside = {
+  let approachOutside = authoredApproach ? { ...groundEnd } : {
     xMilliInches: Math.max(0, Math.min(widthMilliBoard,
       groundEnd.xMilliInches + Math.round((groundEnd.xMilliInches
         - highEnd.xMilliInches) * 2))),
@@ -324,7 +448,7 @@ function compileAccessPoint(ramp, linkedCells, binding, blockingCells = null,
   // impassable cell; keep the extrapolated point only when nothing works, so
   // a genuinely waterlocked ramp still fails the audit closed. Previously
   // passing ramps have dry straight approaches and are unaffected.
-  if (blockingCells && impassableCells) {
+  if (!authoredApproach && blockingCells && impassableCells) {
     const openStanding = (p) => !blockingCells.some((cell) => (
       pointInsideCell(p.xMilliInches, p.yMilliInches, cell)));
     const crosses = (a, b) => impassableCells.some((cell) => (
@@ -363,7 +487,272 @@ function compileAccessPoint(ramp, linkedCells, binding, blockingCells = null,
         y: fixed(highEnd.yMilliInches / 1000) },
     ],
     groundApproachPathMilli: [approachOutside, highEnd],
+    ...(authoredApproach ? { approachPolicy: SEMANTIC_RULES_AUTHORED_APPROACH_POLICY } : {}),
   };
+}
+
+// ── Explicit cell ownership for shared source edges ──────────────────────
+
+function subtractRectangle(rect, cut) {
+  const x0 = Math.max(rect.minXMilliInches, cut.minXMilliInches);
+  const x1 = Math.min(rect.maxXMilliInches, cut.maxXMilliInches);
+  const y0 = Math.max(rect.minYMilliInches, cut.minYMilliInches);
+  const y1 = Math.min(rect.maxYMilliInches, cut.maxYMilliInches);
+  if (x0 >= x1 || y0 >= y1) return [rect];
+  // Four disjoint pieces exactly preserve rect minus its intersection.
+  const pieces = [];
+  if (rect.minXMilliInches < x0) pieces.push(milliRect(
+    rect.minXMilliInches, x0, rect.minYMilliInches, rect.maxYMilliInches));
+  if (x1 < rect.maxXMilliInches) pieces.push(milliRect(
+    x1, rect.maxXMilliInches, rect.minYMilliInches, rect.maxYMilliInches));
+  if (rect.minYMilliInches < y0) pieces.push(milliRect(
+    x0, x1, rect.minYMilliInches, y0));
+  if (y1 < rect.maxYMilliInches) pieces.push(milliRect(
+    x0, x1, y1, rect.maxYMilliInches));
+  return pieces;
+}
+
+function subtractRectangles(rects, cuts) {
+  return rects.flatMap(rect => {
+    // Filter against the original rectangle; every resulting piece stays
+    // inside it. Avoid expensive clipping against unrelated map regions.
+    const relevant = cuts.filter(cut => cut.minXMilliInches < rect.maxXMilliInches
+      && cut.maxXMilliInches > rect.minXMilliInches
+      && cut.minYMilliInches < rect.maxYMilliInches
+      && cut.maxYMilliInches > rect.minYMilliInches);
+    return relevant.reduce((pieces, cut) => (
+      pieces.flatMap(piece => subtractRectangle(piece, cut))), [rect]);
+  });
+}
+
+function mergeAdjacentRectangles(rects) {
+  const mergeAxis = (entries, axis) => {
+    const other = axis === "X" ? "Y" : "X";
+    const min = `min${axis}MilliInches`, max = `max${axis}MilliInches`;
+    const otherMin = `min${other}MilliInches`, otherMax = `max${other}MilliInches`;
+    const sorted = entries.slice().sort((a, b) => a[otherMin] - b[otherMin]
+      || a[otherMax] - b[otherMax] || a[min] - b[min] || a[max] - b[max]);
+    const merged = [];
+    for (const rect of sorted) {
+      const previous = merged.at(-1);
+      if (previous && previous[otherMin] === rect[otherMin]
+        && previous[otherMax] === rect[otherMax] && previous[max] === rect[min]) {
+        previous[max] = rect[max];
+      } else merged.push({ ...rect });
+    }
+    return merged;
+  };
+  let merged = rects;
+  for (;;) {
+    const next = mergeAxis(mergeAxis(merged, "Y"), "X");
+    if (next.length === merged.length) return next.sort((a, b) => (
+      a.minYMilliInches - b.minYMilliInches || a.minXMilliInches - b.minXMilliInches
+        || a.maxYMilliInches - b.maxYMilliInches || a.maxXMilliInches - b.maxXMilliInches));
+    merged = next;
+  }
+}
+
+function replaceOwnedCells(region, cells) {
+  if (!cells.length || cells.length > MAX_CELLS_PER_REGION) {
+    fail("SEMANTIC_RULES_CELL_OWNERSHIP_DENOMINATOR_INVALID", region.regionId);
+  }
+  region.footprintCells = cells;
+  region.footprint = rectsBounds(cells);
+  region.cellRectCount = cells.length;
+  region.cellAreaSquareInches = rectsAreaSquareInches(cells);
+}
+
+function assignExclusiveCellOwnership(regions, binding) {
+  // Arbitration is for raster halos on shared source edges, never for
+  // hiding overlapping authored terrain. The existing source audit stays.
+  const separation = auditSemanticGeometryClassSeparationV1(binding);
+  if (!separation.overlapFree) {
+    fail("SEMANTIC_RULES_CELL_OWNERSHIP_SOURCE_CONFLICT", separation.violations[0]);
+  }
+  // Keep inscribed high cells WHOLE: Room cliff and gate consumers rebuild
+  // their declared125/250 grid. Partial high cells would break that contract.
+  const protectedHigh = regions.filter(region => (
+    region.rulesClassification.standableHorizontalSurface))
+    .flatMap(region => region.footprintCells);
+  const priority = { impassable_structure: 0, impassable_water: 1, impassable_void: 2 };
+  const blockers = regions.filter(region => region.rulesClassification.terrainKind === "impassable")
+    .sort((a, b) => priority[a.semanticClass] - priority[b.semanticClass]
+      || (a.regionId < b.regionId ? -1 : a.regionId > b.regionId ? 1 : 0));
+  const ownedBlockers = [];
+  for (const region of blockers) {
+    const cells = mergeAdjacentRectangles(subtractRectangles(region.footprintCells,
+      [...protectedHigh, ...ownedBlockers]));
+    replaceOwnedCells(region, cells);
+    ownedBlockers.push(...cells);
+  }
+  for (const region of regions) {
+    if (region.rulesClassification.terrainKind === "impassable"
+      || region.rulesClassification.standableHorizontalSurface) continue;
+    replaceOwnedCells(region, mergeAdjacentRectangles(
+      subtractRectangles(region.footprintCells, ownedBlockers)));
+  }
+}
+
+function premadeProfileClassification(definition, semanticClass) {
+  const attributes = validateOfficialPremadeTerrainAttributesV1(definition.attributes, definition.instanceId);
+  const compatible = attributes.terrainKind === "ordinary"
+    ? attributes.heightTier === "ground_level" && !attributes.standableHorizontalSurface
+      ? semanticClass === "ordinary_cover"
+      : attributes.heightTier === "mid_ground" && attributes.standableHorizontalSurface
+        && [1, 2].includes(attributes.size)
+        ? semanticClass === "ordinary_cover"
+      : attributes.heightTier === "high_ground" && attributes.standableHorizontalSurface
+        && attributes.size >= 3 && semanticClass === "standable_high_ground"
+    : attributes.terrainKind === "ramp"
+      ? attributes.size === 1 && attributes.heightTier === "mid_ground"
+        && attributes.standableHorizontalSurface && semanticClass === "ordinary_cover"
+    : attributes.heightTier === "ground_level" && !attributes.standableHorizontalSurface
+      && (attributes.terrainKind === "grass" ? semanticClass === "grass_sight"
+        : attributes.terrainKind === "impassable"
+          && ["impassable_structure", "impassable_water", "impassable_void"].includes(semanticClass));
+  if (!compatible) fail("SEMANTIC_RULES_PREMADE_PROFILE_CLASS_SHAPE_UNSUPPORTED", definition.instanceId);
+  // An image hole is not an agreed opening. Explicit openings need their
+  // separate geometry contract before this adapter may execute them.
+  if (attributes.openingsPolicy !== "no_openings_agreed") {
+    fail("SEMANTIC_RULES_PREMADE_OPENING_GEOMETRY_REQUIRED", definition.instanceId);
+  }
+  return { ...attributes, cellSampling: SEMANTIC_RULES_CLASSIFICATION_V1[semanticClass].cellSampling,
+    rulesSemantics: "explicit_premade_setup_terrain_agreement" };
+}
+
+// Authoring derives only the display class from an explicit definition. The
+// same classifier below remains responsible for supported Rules shapes;
+// images, component names and class defaults never supply missing attributes.
+export function semanticClassForOfficialPremadeTerrainDefinitionV1(definition) {
+  const attributes = validateOfficialPremadeTerrainAttributesV1(definition?.attributes, definition?.instanceId);
+  const semanticClass = attributes.terrainKind === "ordinary"
+    ? attributes.heightTier === "high_ground" ? "standable_high_ground" : "ordinary_cover"
+    : attributes.terrainKind === "grass" ? "grass_sight"
+      : attributes.terrainKind === "impassable" ? "impassable_structure"
+        : attributes.terrainKind === "ramp" ? "ordinary_cover" : null;
+  premadeProfileClassification(definition, semanticClass);
+  return semanticClass;
+}
+
+function acceptedPremadeProfiles(binding, input) {
+  if (input.terrainAgreement === undefined && input.terrainRegionInstances === undefined) return null;
+  const instances = input.terrainRegionInstances;
+  if (!object(instances)) fail("SEMANTIC_RULES_PREMADE_REGION_INSTANCE_MAP_REQUIRED");
+  if (binding.review.sourcePixelBoundaryPolicy !== SEMANTIC_GEOMETRY_NATIVE_SOURCE_PIXEL_BOUNDARY_POLICY) {
+    fail("SEMANTIC_RULES_PREMADE_NATIVE_SOURCE_REQUIRED");
+  }
+  const polygons = binding.regions.filter(r => r.geometry.kind === "polygon");
+  if (Object.keys(instances).length !== polygons.length || polygons.some(r => !Object.hasOwn(instances, r.regionId))) {
+    fail("SEMANTIC_RULES_PREMADE_REGION_INSTANCE_DENOMINATOR_MISMATCH");
+  }
+  verifyOfficialPremadeTerrainAuthoringAgreementV1(input.terrainAgreement, {
+    mapId: binding.seedId, sourceArtSha256: binding.art.sha256,
+    instanceIds: [...new Set(Object.values(instances))],
+  });
+  const definitions = new Map(input.terrainAgreement.definitions.map(d => [d.instanceId, d]));
+  return new Map(polygons.map(r => {
+    const definition = definitions.get(instances[r.regionId]);
+    return [r.regionId, { definition, classification: premadeProfileClassification(definition, r.semanticClass) }];
+  }));
+}
+
+function uniquePremadeAccessPoints(ports, detail) {
+  const byId = new Map();
+  for (const port of ports) {
+    if (byId.has(port.accessPointId) && JSON.stringify(byId.get(port.accessPointId)) !== JSON.stringify(port)) {
+      fail("SEMANTIC_RULES_PREMADE_GROUP_ACCESS_CONFLICT", detail);
+    }
+    byId.set(port.accessPointId, port);
+  }
+  return [...byId.values()].sort((a, b) => a.accessPointId.localeCompare(b.accessPointId));
+}
+
+function groupPremadeTerrainRegions(regions) {
+  const groups = new Map();
+  for (const region of regions) {
+    const previous = groups.get(region.terrainGroupId);
+    if (!previous) { groups.set(region.terrainGroupId, clone(region)); continue; }
+    if (previous.semanticClass !== region.semanticClass
+      || JSON.stringify(previous.rulesClassification) !== JSON.stringify(region.rulesClassification)) {
+      fail("SEMANTIC_RULES_PREMADE_GROUP_CLASS_CONFLICT", region.terrainGroupId);
+    }
+    previous.sourceRegionIds.push(...region.sourceRegionIds);
+    previous.terrainInstanceIds = [...new Set([...previous.terrainInstanceIds, ...region.terrainInstanceIds])];
+    previous.footprintCells.push(...region.footprintCells);
+    previous.polygonAreaSquareInches = fixed(previous.polygonAreaSquareInches + region.polygonAreaSquareInches);
+    if (region.accessPoints) previous.accessPoints = [...(previous.accessPoints || []), ...region.accessPoints];
+  }
+  return [...groups.values()].map(region => {
+    // Grouping changes piece identity, not already-compiled geometry. Retain
+    // each source component's actual rectangles without another resampling
+    // or merge; the Room tests their union, never the bounding envelope.
+    const cells = region.footprintCells;
+    const cellArea = rectsAreaSquareInches(cells);
+    const accessPoints = uniquePremadeAccessPoints(region.accessPoints || [], region.terrainGroupId);
+    // A bounding envelope may span a hole. Metadata ports must intersect
+    // actual source cells; full-base traversal is still a separate Room gate.
+    for (const port of accessPoints) if (!cells.some(cell => (
+      port.footprint.minXMilliInches < cell.maxXMilliInches
+      && port.footprint.maxXMilliInches > cell.minXMilliInches
+      && port.footprint.minYMilliInches < cell.maxYMilliInches
+      && port.footprint.maxYMilliInches > cell.minYMilliInches))) {
+      fail("SEMANTIC_RULES_PREMADE_ACCESS_OUTSIDE_SOURCE_UNION", port.accessPointId);
+    }
+    return { ...region, regionId: region.terrainGroupId,
+      ...(region.accessPoints !== undefined ? { accessPoints } : {}),
+      footprint: rectsBounds(cells), footprintCells: cells, cellRectCount: cells.length,
+      cellAreaSquareInches: cellArea,
+      coverageRatio: region.polygonAreaSquareInches > 0 ? fixed(cellArea / region.polygonAreaSquareInches) : 1 };
+  });
+}
+
+function verifyCompiledPremadeProfiles(geometry) {
+  const agreement = geometry.terrainAuthoringAgreement;
+  const instances = geometry.terrainRegionInstances;
+  if (agreement === undefined && instances === undefined && geometry.classificationPolicy === undefined) return;
+  if (geometry.classificationPolicy !== PREMADE_PROFILE_POLICY || !geometry.sourcePixelCellGeometry || !object(instances)) {
+    fail("SEMANTIC_RULES_PREMADE_PROFILE_POLICY_INVALID");
+  }
+  verifyOfficialPremadeTerrainAuthoringAgreementV1(agreement, { mapId: geometry.seedId,
+    sourceArtSha256: geometry.sourcePixelCellGeometry.artSha256, instanceIds: [...new Set(Object.values(instances))] });
+  const definitions = new Map(agreement.definitions.map(d => [d.instanceId, d]));
+  const seen = new Set();
+  const groupIds = new Set();
+  for (const region of geometry.regions) {
+    if (region.regionId !== region.terrainGroupId || groupIds.has(region.terrainGroupId)
+      || !Array.isArray(region.sourceRegionIds) || !region.sourceRegionIds.length
+      || !Array.isArray(region.terrainInstanceIds) || !region.terrainInstanceIds.length) {
+      fail("SEMANTIC_RULES_PREMADE_COMPILED_GROUP_INVALID", region.regionId);
+    }
+    groupIds.add(region.terrainGroupId);
+    const represented = new Set();
+    for (const id of region.sourceRegionIds) {
+      const definition = definitions.get(instances[id]);
+      if (seen.has(id) || !definition || definition.terrainGroupId !== region.terrainGroupId
+        || JSON.stringify(region.rulesClassification) !== JSON.stringify(premadeProfileClassification(definition, region.semanticClass))) {
+        fail("SEMANTIC_RULES_PREMADE_COMPILED_PROFILE_MISMATCH", id);
+      }
+      seen.add(id); represented.add(definition.instanceId);
+    }
+    if (region.terrainInstanceIds.length !== represented.size || region.terrainInstanceIds.some(id => !represented.has(id))) {
+      fail("SEMANTIC_RULES_PREMADE_COMPILED_INSTANCE_MISMATCH", region.regionId);
+    }
+    const expectedPorts = uniquePremadeAccessPoints([...represented].flatMap(id => definitions.get(id).accessPoints || []),
+      region.terrainGroupId);
+    if (JSON.stringify(region.accessPoints || []) !== JSON.stringify(expectedPorts)) {
+      fail("SEMANTIC_RULES_PREMADE_COMPILED_ACCESS_MISMATCH", region.regionId);
+    }
+  }
+  if (seen.size !== Object.keys(instances).length || groupIds.size !== agreement.counts.groups) {
+    fail("SEMANTIC_RULES_PREMADE_COMPILED_DENOMINATOR_MISMATCH");
+  }
+}
+
+// These legacy class-only point/path/LOS hints lack model Size, Flying,
+// agreed opening and full-base context. Use actual Room Rules queries for a
+// per-piece profile instead of returning a wrong class-default conclusion.
+function requireLegacyClassQueryContext(geometry) {
+  if (geometry.terrainAuthoringAgreement) fail("SEMANTIC_RULES_PROFILE_QUERY_REQUIRES_ROOM_RULES_CONTEXT");
 }
 
 // ── Compile: binding → versioned Rules geometry ───────────────────────────
@@ -371,10 +760,16 @@ function compileAccessPoint(ramp, linkedCells, binding, blockingCells = null,
 export function compileOfficialCompetitiveMapSemanticRulesGeometryV1(input = {}) {
   const binding = input.binding;
   verifyOfficialCompetitiveMapSemanticGeometryBindingV1(binding);
-  const regions = [];
+  const cellOwnershipPolicy = binding.review.impassableCellOwnershipPolicy;
+  const coveringPolicy = binding.review.coveringCellIntersectionPolicy;
+  const nativeSource = binding.review.sourcePixelBoundaryPolicy
+    === SEMANTIC_GEOMETRY_NATIVE_SOURCE_PIXEL_BOUNDARY_POLICY;
+  const profiles = acceptedPremadeProfiles(binding, input);
+  let regions = [];
   for (const region of binding.regions) {
     if (region.geometry.kind !== "polygon") continue;
-    const classification = SEMANTIC_RULES_CLASSIFICATION_V1[region.semanticClass];
+    const profile = profiles?.get(region.regionId);
+    const classification = profile?.classification || SEMANTIC_RULES_CLASSIFICATION_V1[region.semanticClass];
     if (!classification) {
       fail("SEMANTIC_RULES_CLASSIFICATION_MISSING", region.semanticClass);
     }
@@ -384,12 +779,21 @@ export function compileOfficialCompetitiveMapSemanticRulesGeometryV1(input = {})
       label: region.label,
       semanticClass: region.semanticClass,
       rulesClassification: clone(classification),
+      ...(profile ? { terrainGroupId: profile.definition.terrainGroupId,
+        terrainInstanceIds: [profile.definition.instanceId], sourceRegionIds: [region.regionId],
+        ...(profile.definition.accessPoints !== undefined
+          ? { accessPoints: clone(profile.definition.accessPoints) } : {}) } : {}),
+      ...(region.rasterResolutionMilliInches === 125
+        ? { cellResolutionMilliInches: 125 } : {}),
       polygonAreaSquareInches: semanticRegionAreaSquareInchesV1(region, binding),
       cellAreaSquareInches: rectsAreaSquareInches(cells),
       cellRectCount: cells.length,
       footprint: rectsBounds(cells),
       footprintCells: cells,
     });
+  }
+  if (cellOwnershipPolicy === SEMANTIC_GEOMETRY_EXCLUSIVE_CELL_OWNERSHIP_POLICY) {
+    assignExclusiveCellOwnership(regions, binding);
   }
   const ramps = binding.regions.filter((entry) => (
     entry.semanticClass === "ramp_access"));
@@ -401,6 +805,12 @@ export function compileOfficialCompetitiveMapSemanticRulesGeometryV1(input = {})
     region.rulesClassification.terrainKind === "impassable"
   )).flatMap((region) => region.footprintCells);
   for (const region of regions) {
+    if (!region.rulesClassification.standableHorizontalSurface) continue;
+    // A setup-agreed ordinary physical surface does not promise ground
+    // access. Keep its exact top without inventing a ramp; the movement
+    // runtime still checks Size, whole-base support and elevation transitions.
+    // Classic landscape bindings retain their existing required ramp policy.
+    if (profiles?.has(region.regionId)) { region.accessPoints ||= []; continue; }
     if (region.semanticClass !== "standable_high_ground") continue;
     region.accessPoints = ramps.filter((ramp) => (
       ramp.linkedRegionId === region.regionId)).map((ramp) => (
@@ -421,15 +831,41 @@ export function compileOfficialCompetitiveMapSemanticRulesGeometryV1(input = {})
         `${region.regionId}:${region.coverageRatio}`);
     }
   }
+  if (profiles) regions = groupPremadeTerrainRegions(regions);
+  const rasterAdapterVersion = regions.some(region => region.cellResolutionMilliInches === 125
+      && ["grass_sight", "ordinary_cover"].includes(region.semanticClass))
+      ? SEMANTIC_RULES_FINE_PASSABLE_COVERING_VERSION
+      : coveringPolicy ? SEMANTIC_RULES_COVERING_CELL_INTERSECTION_VERSION
+      : cellOwnershipPolicy ? SEMANTIC_RULES_EXCLUSIVE_CELL_OWNERSHIP_VERSION
+      : ramps.some(ramp => ramp.geometry.approachPolicy === SEMANTIC_RULES_AUTHORED_APPROACH_POLICY)
+      ? SEMANTIC_RULES_AUTHORED_APPROACH_VERSION
+      : regions.some(region => region.cellResolutionMilliInches === 125
+      && region.semanticClass === "standable_high_ground")
+      ? SEMANTIC_RULES_FINE_HIGH_SURFACE_VERSION
+      : regions.some(region => region.cellResolutionMilliInches === 125)
+        ? SEMANTIC_RULES_FINE_IMPASSABLE_VERSION
+        : OFFICIAL_COMPETITIVE_MAP_SEMANTIC_RULES_ADAPTER_VERSION;
   const body = {
     schema: OFFICIAL_COMPETITIVE_MAP_SEMANTIC_RULES_GEOMETRY_V1_SCHEMA,
-    version: OFFICIAL_COMPETITIVE_MAP_SEMANTIC_RULES_ADAPTER_VERSION,
+    version: nativeSource ? SEMANTIC_RULES_NATIVE_SOURCE_CELLS_VERSION : rasterAdapterVersion,
+    ...(nativeSource ? { rasterAdapterVersion, sourcePixelCellGeometry: {
+      policy: SEMANTIC_GEOMETRY_NATIVE_SOURCE_PIXEL_BOUNDARY_POLICY,
+      artSha256: binding.art.sha256, pixelSize: clone(binding.art.pixelSize),
+      coordinateQuantumMilliInches: 1, maximumEdgeRoundingErrorMilliInches: 0.5,
+      boundaryTransform: "original_art_pixel_edges_to_shared_global_milli_inch_axes_nearest_rounding",
+      imagePixelsReadAtRuntime: false,
+    } } : {}),
     seedId: binding.seedId,
     bindingHash: binding.bindingHash,
     bindingGeometryHash: binding.geometryHash,
     battlefield: clone(binding.battlefield),
-    cellResolutionMilliInches: SEMANTIC_RULES_CELL_RESOLUTION_MILLI_INCHES,
+    cellResolutionMilliInches: nativeSource ? 1 : SEMANTIC_RULES_CELL_RESOLUTION_MILLI_INCHES,
+    ...(cellOwnershipPolicy ? { impassableCellOwnershipPolicy: cellOwnershipPolicy } : {}),
+    ...(coveringPolicy ? { coveringCellIntersectionPolicy: coveringPolicy } : {}),
     classificationByClass: clone(SEMANTIC_RULES_CLASSIFICATION_V1),
+    ...(profiles ? { classificationPolicy: PREMADE_PROFILE_POLICY,
+      terrainAuthoringAgreement: clone(input.terrainAgreement),
+      terrainRegionInstances: clone(input.terrainRegionInstances) } : {}),
     cliffEdgeSemantics: "cliff_edge polylines compile into the linked standable region's elevation-crossing contract: ground<->high movement is legal only through a declared access point",
     regions,
     totals: {
@@ -454,17 +890,92 @@ export function compileOfficialCompetitiveMapSemanticRulesGeometryV1(input = {})
 }
 
 export function verifyOfficialCompetitiveMapSemanticRulesGeometryV1(geometry) {
+  const nativeSource = Boolean(geometry?.sourcePixelCellGeometry);
   if (!object(geometry)
     || geometry.schema !== OFFICIAL_COMPETITIVE_MAP_SEMANTIC_RULES_GEOMETRY_V1_SCHEMA
     || geometry.semanticRulesGeometryHash !== hashStarcraftTmgContract(
       without(geometry, ["semanticRulesGeometryHash"]))
     || geometry.cellResolutionMilliInches
-      !== SEMANTIC_RULES_CELL_RESOLUTION_MILLI_INCHES
+      !== (nativeSource ? 1 : SEMANTIC_RULES_CELL_RESOLUTION_MILLI_INCHES)
     || geometry.runtimePixelInferenceUsed !== false
     || geometry.trainingTruth !== false
     || !Array.isArray(geometry.regions) || geometry.regions.length === 0) {
     fail("SEMANTIC_RULES_GEOMETRY_INVALID");
   }
+  const native = geometry.sourcePixelCellGeometry;
+  if (nativeSource && (geometry.version !== SEMANTIC_RULES_NATIVE_SOURCE_CELLS_VERSION
+    || native.policy !== SEMANTIC_GEOMETRY_NATIVE_SOURCE_PIXEL_BOUNDARY_POLICY
+    || !/^[a-f0-9]{64}$/u.test(String(native.artSha256 || ""))
+    || !Number.isSafeInteger(native.pixelSize?.width) || native.pixelSize.width <= 0
+    || !Number.isSafeInteger(native.pixelSize?.height) || native.pixelSize.height <= 0
+    || native.coordinateQuantumMilliInches !== 1 || native.maximumEdgeRoundingErrorMilliInches !== 0.5
+    || native.imagePixelsReadAtRuntime !== false
+    || ![OFFICIAL_COMPETITIVE_MAP_SEMANTIC_RULES_ADAPTER_VERSION,
+      SEMANTIC_RULES_FINE_IMPASSABLE_VERSION, SEMANTIC_RULES_FINE_HIGH_SURFACE_VERSION,
+      SEMANTIC_RULES_AUTHORED_APPROACH_VERSION, SEMANTIC_RULES_EXCLUSIVE_CELL_OWNERSHIP_VERSION,
+      SEMANTIC_RULES_COVERING_CELL_INTERSECTION_VERSION, SEMANTIC_RULES_FINE_PASSABLE_COVERING_VERSION]
+      .includes(geometry.rasterAdapterVersion))
+    || !nativeSource && (geometry.version === SEMANTIC_RULES_NATIVE_SOURCE_CELLS_VERSION
+      || geometry.rasterAdapterVersion !== undefined)) {
+    fail("SEMANTIC_RULES_NATIVE_PIXEL_GEOMETRY_POLICY_INVALID");
+  }
+  const policyVersion = nativeSource ? geometry.rasterAdapterVersion : geometry.version;
+  const fineRegions = geometry.regions.filter(region =>
+    region.cellResolutionMilliInches !== undefined);
+  const hasFineHighSurface = fineRegions.some(region =>
+    region.semanticClass === "standable_high_ground");
+  const hasFinePassableCovering = fineRegions.some(region =>
+    ["grass_sight", "ordinary_cover"].includes(region.semanticClass));
+  const expectedCoveringVersion = hasFinePassableCovering
+    ? SEMANTIC_RULES_FINE_PASSABLE_COVERING_VERSION
+    : SEMANTIC_RULES_COVERING_CELL_INTERSECTION_VERSION;
+  const authoredAccesses = geometry.regions.flatMap(region => region.accessPoints || [])
+    .filter(access => access.approachPolicy !== undefined);
+  const hasAuthoredApproach = authoredAccesses.length > 0;
+  const coveringPolicy = geometry.coveringCellIntersectionPolicy;
+  const hasPositiveAreaCovering = coveringPolicy
+    === SEMANTIC_GEOMETRY_COVERING_CELL_INTERSECTION_POLICY;
+  if (coveringPolicy !== undefined && !hasPositiveAreaCovering
+    || hasPositiveAreaCovering !== (policyVersion === expectedCoveringVersion)
+    || hasFinePassableCovering && !hasPositiveAreaCovering) {
+    fail("SEMANTIC_RULES_COVERING_INTERSECTION_POLICY_INVALID");
+  }
+  const cellOwnershipPolicy = geometry.impassableCellOwnershipPolicy;
+  const hasExclusiveOwnership = cellOwnershipPolicy === SEMANTIC_GEOMETRY_EXCLUSIVE_CELL_OWNERSHIP_POLICY;
+  if (cellOwnershipPolicy !== undefined && !hasExclusiveOwnership
+    || hasExclusiveOwnership && policyVersion !== (hasPositiveAreaCovering
+      ? expectedCoveringVersion : SEMANTIC_RULES_EXCLUSIVE_CELL_OWNERSHIP_VERSION)
+    || !hasExclusiveOwnership && policyVersion === SEMANTIC_RULES_EXCLUSIVE_CELL_OWNERSHIP_VERSION) {
+    fail("SEMANTIC_RULES_CELL_OWNERSHIP_POLICY_INVALID");
+  }
+  const expectedAuthoredVersion = hasPositiveAreaCovering
+    ? expectedCoveringVersion : hasExclusiveOwnership
+    ? SEMANTIC_RULES_EXCLUSIVE_CELL_OWNERSHIP_VERSION : SEMANTIC_RULES_AUTHORED_APPROACH_VERSION;
+  if (hasAuthoredApproach && (policyVersion !== expectedAuthoredVersion
+      || authoredAccesses.some(access => access.approachPolicy !== SEMANTIC_RULES_AUTHORED_APPROACH_POLICY
+        || access.groundApproachPathMilli?.length !== 2))
+    || !hasAuthoredApproach && policyVersion === SEMANTIC_RULES_AUTHORED_APPROACH_VERSION) {
+    fail("SEMANTIC_RULES_AUTHORED_APPROACH_POLICY_INVALID");
+  }
+  const expectedFineVersion = hasPositiveAreaCovering ? expectedCoveringVersion
+    : hasExclusiveOwnership ? SEMANTIC_RULES_EXCLUSIVE_CELL_OWNERSHIP_VERSION
+    : hasAuthoredApproach ? SEMANTIC_RULES_AUTHORED_APPROACH_VERSION : hasFineHighSurface
+    ? SEMANTIC_RULES_FINE_HIGH_SURFACE_VERSION : SEMANTIC_RULES_FINE_IMPASSABLE_VERSION;
+  if (fineRegions.length && (nativeSource || policyVersion !== expectedFineVersion
+    || fineRegions.some(region => region.cellResolutionMilliInches !== 125
+      || !(region.rulesClassification?.terrainKind === "impassable"
+          && region.rulesClassification?.standableHorizontalSurface === false
+        || hasFineHighSurface && region.semanticClass === "standable_high_ground"
+          && region.rulesClassification?.terrainKind === "ordinary"
+          && region.rulesClassification?.standableHorizontalSurface === true
+        || hasPositiveAreaCovering && ["grass_sight", "ordinary_cover"].includes(region.semanticClass)
+          && region.rulesClassification?.standableHorizontalSurface === false
+          && region.rulesClassification?.cellSampling === "covering"
+          && region.rulesClassification?.terrainKind === (region.semanticClass === "grass_sight"
+            ? "grass" : "ordinary"))))) {
+    fail("SEMANTIC_RULES_FINE_REGION_RESOLUTION_INVALID");
+  }
+  verifyCompiledPremadeProfiles(geometry);
   return true;
 }
 
@@ -478,14 +989,17 @@ export function createOfficialSemanticTerrainBoardRowsV1(geometry) {
   verifyOfficialCompetitiveMapSemanticRulesGeometryV1(geometry);
   return geometry.regions.map((region) => {
     const classification = region.rulesClassification;
-    const losPiece = createOfficialTerrainPieceV1({
+    const terrainInput = {
       id: region.regionId,
       terrainKind: classification.terrainKind,
       size: classification.size,
       footprint: region.footprint,
       standableHorizontalSurface: classification.standableHorizontalSurface,
       openings: [],
-    });
+    };
+    const losPiece = geometry.terrainAuthoringAgreement
+      ? createOfficialPremadeSizeGuardedTerrainPieceV1({ ...terrainInput, attributes: classification })
+      : createOfficialTerrainPieceV1(terrainInput);
     return {
       ...clone(losPiece),
       id: region.regionId,
@@ -512,6 +1026,8 @@ export function createOfficialSemanticTerrainBoardRowsV1(geometry) {
         ? [["ground", "high"]] : [],
       semanticRegionId: region.regionId,
       semanticClass: region.semanticClass,
+      ...(region.terrainGroupId ? { terrainGroupId: region.terrainGroupId,
+        terrainInstanceIds: [...region.terrainInstanceIds], sourceRegionIds: [...region.sourceRegionIds] } : {}),
       footprintCells: clone(region.footprintCells),
       terrainHash: losPiece.terrainHash,
       isRemoved: false,
@@ -734,7 +1250,7 @@ export function certifyOfficialCompetitiveMapSemanticTerrainV1(input = {}) {
     region.rulesClassification.terrainKind === "impassable"
   )).flatMap((region) => region.footprintCells.map((cell) => ({
     regionId: region.regionId, cell })));
-  const accessTopology = geometry.regions.filter((region) => (
+  let accessTopology = geometry.regions.filter((region) => (
     region.semanticClass === "standable_high_ground"
   )).map((region) => {
     const ramps = binding.regions.filter((entry) => (
@@ -774,10 +1290,26 @@ export function certifyOfficialCompetitiveMapSemanticTerrainV1(input = {}) {
     // physical surface). Default remains the per-cell rows.
     terrainPieces: input.reachabilityTerrainPieces
       || reachabilityBlockerRows(geometry),
+    ...(input.exactSemanticReachability === true ? {
+      exactSemanticTargets: true,
+      exactHighGroundRegions: geometry.regions.filter((region) => (
+        region.semanticClass === "standable_high_ground"
+        || geometry.sourcePixelCellGeometry?.policy === "original_art_integer_pixel_edges_v1"
+          && region.rulesClassification.standableHorizontalSurface === true)).map((region) => ({
+        regionId: region.regionId,
+        ...(geometry.sourcePixelCellGeometry?.policy === "original_art_integer_pixel_edges_v1" ? {
+          nativeSourcePixelGeometryPolicy: "original_art_integer_pixel_edges_v1", cellResolutionMilliInches: 1,
+          elevation: region.rulesClassification.heightTier === "mid_ground" ? "mid" : "high",
+        } : {}),
+        ...(region.cellResolutionMilliInches ? {
+          cellResolutionMilliInches: region.cellResolutionMilliInches } : {}),
+        footprintCells: clone(region.footprintCells) })),
+    } : {}),
     // Opt-in ramp portals (elevation changes only through access points) so
     // platform-dominant maps (e.g. Andromeda decks) audit their true
     // connectivity. Absent = ground-layer-only audit, unchanged.
     elevationPortals: input.elevationPortals,
+    physicalClearancePolicy: input.physicalClearancePolicy,
     diagnosticSink: input.reachabilityDiagnosticSink,
     baseProfiles: input.baseProfiles,
     entryEdgesBySide: input.entryEdgesBySide,
@@ -852,6 +1384,25 @@ export function certifyOfficialCompetitiveMapSemanticTerrainV1(input = {}) {
     throw error;
   }
   const boardRows = createOfficialSemanticTerrainBoardRowsV1(geometry);
+  const nativeSurfaces = geometry.sourcePixelCellGeometry?.policy === "original_art_integer_pixel_edges_v1";
+  if (nativeSurfaces) {
+    const portals = input.elevationPortals || [];
+    accessTopology = geometry.regions.filter(region => region.rulesClassification.heightTier === "high_ground"
+      && region.rulesClassification.standableHorizontalSurface === true).map(region => {
+      const audits = portals.filter(portal => portal.toRegionId === region.regionId).map(top => {
+        const basePorts = portals.filter(portal => portal.fromRegionId === null && portal.toRegionId === top.fromRegionId);
+        const entryReachableBaseIds = reachabilityAudit.baseProfileAudits.filter(base =>
+          base.elevationPortalAudits?.some(port => port.portalId === top.portalId && port.usable)
+          && basePorts.some(source => base.elevationPortalAudits?.some(port => port.portalId === source.portalId && port.usable))
+          && base.sideAudits.every(side => side.reachableNativeSurfaceRegionIds?.includes(region.regionId)))
+          .map(base => base.baseId);
+        return { accessPointId: top.portalId, linkedRegionId: region.regionId,
+          sourceRampRegionId: top.fromRegionId, baseAccessPointIds: basePorts.map(port => port.portalId),
+          entryReachableBaseIds, groundMidHighRouteCertified: entryReachableBaseIds.length > 0 };
+      });
+      return { regionId: region.regionId, accessPointCount: audits.length, audits };
+    });
+  }
   const ledgerRows = createOfficialSemanticHeightTierLedgerRowsV1(geometry);
   let terrainHeightTierLedger = null;
   let missionMarkerPlacement = null;
@@ -874,7 +1425,8 @@ export function certifyOfficialCompetitiveMapSemanticTerrainV1(input = {}) {
     bindingGeometryHash: binding.geometryHash,
     semanticRulesGeometryHash: geometry.semanticRulesGeometryHash,
     battlefield: clone(binding.battlefield),
-    cellResolutionMilliInches: SEMANTIC_RULES_CELL_RESOLUTION_MILLI_INCHES,
+    cellResolutionMilliInches: geometry.cellResolutionMilliInches,
+    ...(geometry.sourcePixelCellGeometry ? { sourcePixelCellGeometry: clone(geometry.sourcePixelCellGeometry) } : {}),
     classificationByClass: clone(SEMANTIC_RULES_CLASSIFICATION_V1),
     decompositionByRegion: geometry.regions.map((region) => ({
       regionId: region.regionId,
@@ -888,7 +1440,8 @@ export function certifyOfficialCompetitiveMapSemanticTerrainV1(input = {}) {
     terrainPieces: boardRows,
     heightTierLedgerRows: ledgerRows,
     accessTopology,
-    everyStandableHighGroundReachableThroughDeclaredRamp: true,
+    everyStandableHighGroundReachableThroughDeclaredRamp: nativeSurfaces
+      ? accessTopology.every(region => region.audits.some(audit => audit.groundMidHighRouteCertified)) : true,
     classSeparation: { overlapFree: true,
       auditedPairs: "impassable x standable/cover/grass + impassable x impassable" },
     spatialReachabilityAudit: reachabilityAudit,
@@ -1039,6 +1592,7 @@ function pointInCellEntry(point, entry) {
 
 export function querySemanticMapTerrainEffectV1(geometry, coordinate) {
   verifyOfficialCompetitiveMapSemanticRulesGeometryV1(geometry);
+  requireLegacyClassQueryContext(geometry);
   const point = inchesToMilliPoint(coordinate);
   const hits = geometry.regions.map((region) => ({
     regionId: region.regionId, semanticClass: region.semanticClass,
@@ -1072,6 +1626,7 @@ export function querySemanticMapTerrainEffectV1(geometry, coordinate) {
 
 export function evaluateSemanticMapMovementLegalityV1(geometry, input = {}) {
   verifyOfficialCompetitiveMapSemanticRulesGeometryV1(geometry);
+  requireLegacyClassQueryContext(geometry);
   const path = (input.path || []).map(inchesToMilliPoint);
   if (path.length < 2 || path.length > 64) {
     fail("SEMANTIC_RULES_QUERY_PATH_INVALID", String(path.length));
@@ -1144,6 +1699,7 @@ export function evaluateSemanticMapMovementLegalityV1(geometry, input = {}) {
 
 export function evaluateSemanticMapLineOfSightV1(geometry, input = {}) {
   verifyOfficialCompetitiveMapSemanticRulesGeometryV1(geometry);
+  requireLegacyClassQueryContext(geometry);
   const attacker = {
     point: inchesToMilliPoint(input.attacker),
     supportedRegionId: input.attacker?.supportedRegionId

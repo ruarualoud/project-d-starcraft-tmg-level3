@@ -1,0 +1,16 @@
+{
+  "schema": "starcraft_tmg_official_source_instance_labels_v1",
+  "mapId": "standard-d6-1",
+  "sourceArtSha256": "2819cbf3a2bee2b8ca440fcfe615e942236fa5e0a1440add604b080eaf19a1d6",
+  "coordinateSpace": "source_pixels_top_left",
+  "review": "Incremental source-label correction only. Input is the saved explicit-source-authoring v1 geometry/mask manifest; do not repeat the earlier outline or six pair partitions. The enlarged original image places the shared junction pixels on the orange Wall Set 1.",
+  "outlineReplacements": [],
+  "instanceSeparators": [],
+  "explicitOverlapOwners": [
+    {"instances":["wall-1-nw","wall-3-nw"],"owner":"wall-1-nw","expectedSharedPixels":84,"reviewNote":"Explicit orange/cyan junction ownership in the enlarged original source, preserving all existing union pixels and separate assembly-instance labels. Not terrain grouping or a collision-gap agreement."}
+  ],
+  "independentSourceLandmarks": [],
+  "rulesAuthorityGranted": false,
+  "roomAdmitted": false,
+  "trainingTruth": false
+}

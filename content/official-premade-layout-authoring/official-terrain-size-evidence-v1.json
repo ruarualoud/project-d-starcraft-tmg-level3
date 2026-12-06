@@ -1,0 +1,37 @@
+{
+  "schema": "starcraft_tmg_official_premade_terrain_size_evidence_v1",
+  "version": "1.0.0",
+  "sourceCaptureRefreshed": false,
+  "entries": [
+    {
+      "piece": "Head Statue",
+      "size": 1,
+      "source": {
+        "document": "StarCraft-TMG_EN.pdf",
+        "sha256": "27639c562e6db9777dd9ba984d0c9f9b581841ec30166848e021f893cd00ea54",
+        "printedPage": 17,
+        "pdfPage": 19,
+        "scope": "explicit statue-head tutorial example; other terrain attributes not supplied"
+      }
+    },
+    {
+      "piece": "Lost Temple Ramp",
+      "size": 1,
+      "source": {
+        "document": "StarCraft-TMG_EN.pdf",
+        "sha256": "27639c562e6db9777dd9ba984d0c9f9b581841ec30166848e021f893cd00ea54",
+        "printedPage": 57,
+        "pdfPage": 59,
+        "scope": "explicit ramp Size1/MID GROUND; complete plateau/ramp/access authoring still required"
+      }
+    }
+  ],
+  "unassignedRuleKindFact": {
+    "terrainKind": "grass",
+    "size": 2,
+    "sourcePrintedPage": 17,
+    "notAutomaticallyMappedTo": ["Shrubs A", "Shrubs B"]
+  },
+  "rulesAuthorityGranted": false,
+  "trainingTruth": false
+}

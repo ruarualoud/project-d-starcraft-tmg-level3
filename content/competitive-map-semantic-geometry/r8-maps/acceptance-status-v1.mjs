@@ -121,7 +121,7 @@ export const R8_MAP_ACCEPTANCE_STATUS_V1 = Object.freeze({
     "seedId": "sc2_daybreak_v1",
     "corpus": "r8-4",
     "status": "preview_passed_with_advisories",
-    "bindingHash": "333608807ff3888f3bee29664dc1ab261f30e96baa128155216119610d81bdce",
+    "bindingHash": "021d070da63cf9e32f1e2b660edce7327ee20a2d30a43f35e7c343a8809e05a9",
     "hardFails": [],
     "symmetricAbsence": [
       "topology-zone-centre:ground_size3plus",

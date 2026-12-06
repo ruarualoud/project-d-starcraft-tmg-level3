@@ -1,5 +1,7 @@
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
+import { normalizeOfficialRectangleUnionFootprintCellsV1, officialRectangleUnionCoversBasesV1 } from
+  "./official-footprint-rectangle-union-geometry-v1.mjs";
 import { verifyOfficialTerrainLosDataBundleV1 } from
   "../source-data/official-terrain-los-data-bundle-v1.mjs";
 import { certifyOfficialFlyingRulePlanV1 } from
@@ -88,6 +90,7 @@ function terrainBody(terrain) {
   return { schema: terrain.schema, id: terrain.id,
     terrainKind: terrain.terrainKind, size: terrain.size,
     footprint: terrain.footprint,
+    ...(terrain.footprintCells ? { footprintCells: terrain.footprintCells } : {}),
     standableHorizontalSurface: terrain.standableHorizontalSurface,
     setupAgreement: terrain.setupAgreement,
     rulesTruth: terrain.rulesTruth, trainingTruth: terrain.trainingTruth };
@@ -96,6 +99,7 @@ function setupAgreementBody(agreement) {
   return { schema: agreement.schema,
     footprintAgreed: agreement.footprintAgreed,
     footprintHash: agreement.footprintHash,
+    ...(agreement.footprintCellsHash ? { footprintCellsHash: agreement.footprintCellsHash } : {}),
     openingDenominatorComplete: agreement.openingDenominatorComplete,
     openings: agreement.openings,
     agreedDuringBattlefieldSetup: agreement.agreedDuringBattlefieldSetup,
@@ -107,6 +111,8 @@ function verifyTerrainPiece(raw) {
   const size = Number(raw?.size);
   const footprint = rectangle(raw?.footprint,
     "SPECIAL_TERRAIN_FOOTPRINT_INVALID", terrainId);
+  const footprintCells = raw?.footprintCells === undefined ? undefined
+    : normalizeOfficialRectangleUnionFootprintCellsV1(raw.footprintCells, footprint);
   if (!terrainId || raw?.schema !== "starcraft_tmg_official_terrain_piece_v1"
     || !["ordinary", "grass", "impassable", "ramp"].includes(terrainKind)
     || !Number.isSafeInteger(size) || size < 0 || size > 9
@@ -125,6 +131,7 @@ function verifyTerrainPiece(raw) {
     fail("SPECIAL_TERRAIN_PIECE_INVALID", terrainId);
   }
   return { terrainId, terrainKind, size, footprint,
+    ...(footprintCells ? { footprintCells } : {}),
     standableHorizontalSurface: raw.standableHorizontalSurface === true,
     terrainHash: raw.terrainHash, raw };
 }
@@ -333,7 +340,7 @@ function verifyContext(state) {
     const entry = agreementById.get(terrainId);
     if (entry.terrainKind !== terrainPiece.terrainKind
       || entry.accessPoints.some((accessPoint) => (
-        !rectanglesOverlap(accessPoint.footprint, terrainPiece.footprint)
+        !(terrainPiece.footprintCells || [terrainPiece.footprint]).some(cell => rectanglesOverlap(accessPoint.footprint, cell))
         || !entry.adjacentElevationPairs.some((pair) => (
           pair.join(":") === accessPoint.connects.join(":")
         ))
@@ -413,7 +420,10 @@ function adaptedGapState(state, context) {
 }
 function adaptedLineOfSightState(state, context) {
   const clone = structuredClone(state);
-  clone.board.terrain = context.terrain.map((terrain) => (
+  clone.board.terrain = context.terrain.flatMap((terrain) => (
+    terrain.footprintCells ? terrain.footprintCells.map((footprint, index) =>
+      createOfficialTerrainPieceV1({ id: `${terrain.terrainId}:sight-cell-${index + 1}`, terrainKind: "ordinary",
+        size: terrain.size, footprint, standableHorizontalSurface: terrain.standableHorizontalSurface, openings: [] })) :
     terrain.terrainKind === "ordinary" ? structuredClone(terrain.raw)
       : createOfficialTerrainPieceV1({ id: terrain.terrainId, terrainKind: "ordinary",
         size: terrain.size, footprint: terrain.footprint,
@@ -509,11 +519,11 @@ function evaluateMovement(input, context, profile) {
   const terrainInteractions = [];
   for (const terrain of context.terrain) {
     const agreementEntry = context.agreementById.get(terrain.terrainId);
-    const pathIntersects = pathSweepsRectangle(path, leading.radiusMilliInches,
-      terrain.footprint);
+    const actualCells = terrain.footprintCells || [terrain.footprint];
+    const pathIntersects = actualCells.some(cell => pathSweepsRectangle(path, leading.radiusMilliInches, cell));
     const endpointModelIds = placements.filter((entry) => (
-      pointRectangleDistance(entry.point, terrain.footprint)
-        < entry.radiusMilliInches - TOLERANCE
+      actualCells.some(cell => pointRectangleDistance(entry.point, cell)
+        < entry.radiusMilliInches - TOLERANCE)
     )).map((entry) => entry.modelId);
     if (terrain.terrainKind === "impassable"
       && ((!flying && pathIntersects) || endpointModelIds.length > 0)) {
@@ -532,10 +542,10 @@ function evaluateMovement(input, context, profile) {
         )) used.add(accessPointId);
       }
       accessPointIdsUsedForTransit = [...used].sort();
-      const startInside = pointInside(path[0], terrain.footprint);
-      const endInside = pointInside(path.at(-1), terrain.footprint);
+      const startInside = actualCells.some(cell => pointInside(path[0], cell));
+      const endInside = actualCells.some(cell => pointInside(path.at(-1), cell));
       const insidePathPoints = path.filter((entry) => (
-        pointInside(entry, terrain.footprint)
+        actualCells.some(cell => pointInside(entry, cell))
       ));
       const requiredAccessPointCount = terrain.terrainKind === "ramp"
         ? startInside && endInside ? 0 : startInside || endInside ? 1 : 2
@@ -554,7 +564,10 @@ function evaluateMovement(input, context, profile) {
       for (const modelId of endpointModelIds) {
         const placement = placements.find((entry) => entry.modelId === modelId);
         if (placement.elevation !== "mid"
-          || !placement.supportTerrainIds.includes(terrain.terrainId)) {
+          || !placement.supportTerrainIds.includes(terrain.terrainId)
+          || terrain.footprintCells && !officialRectangleUnionCoversBasesV1(terrain.footprintCells, [{
+            shape: "round", center: placement.point, radiusMilliInches: placement.radiusMilliInches,
+          }])) {
           fail("SPECIAL_TERRAIN_RAMP_ENDPOINT_INVALID", modelId);
         }
       }

@@ -27,7 +27,7 @@
  */
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -47,6 +47,89 @@ import {
 } from "../packages/product-composition/official-competitive-map-semantic-geometry-v1.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// Concrete Daybreak source false-green: two native tops overlap, while the
+// public source audit checked only pairs containing an impassable region.
+// This mode does not run the historical catalogue or any Rules/Room gate.
+if (process.argv.includes("--captured-high-source-overlap")) {
+  const captured = JSON.parse(readFileSync(path.join(ROOT,
+    "build/ticket-24-native-paired-source-exclusion-green-v1/layer-b-binding.json"), "utf8"));
+  const ids = ["native_pad_northeast", "native_pad_east_middle"];
+  const regions = ids.map(id => captured.regions.find(region => region.regionId === id));
+  assert.ok(regions.every(region => region?.semanticClass === "standable_high_ground"));
+  const rawSchema = "starcraft_tmg_competitive_map_semantic_geometry_binding_v1";
+  const bind = entries => createOfficialCompetitiveMapSemanticGeometryBindingV1({
+    ...captured, schema: rawSchema, regions: entries });
+  const directory = path.join(ROOT, "build/ticket-24-captured-high-source-overlap-v1");
+  mkdirSync(directory, { recursive: true });
+  const result = auditSemanticGeometryClassSeparationV1(bind(regions));
+  writeFileSync(path.join(directory, result.overlapFree ? "red.json" : "green.json"),
+    JSON.stringify({ capturedBindingHash: captured.bindingHash,
+      regionIds: ids, sourceAudit: result, fullMapAcceptance: false,
+      providerCalls: 0, roomMutations: 0 }, null, 2));
+  assert.equal(result.overlapFree, false, "captured overlapping high tops must reject");
+  assert.deepEqual(result.violations, [ids.join(" x ")]);
+  assert.equal(auditSemanticGeometryClassSeparationV1(bind([
+    regions[0], { ...regions[1], semanticClass: "grass_sight" },
+  ])).overlapFree, true, "high/grass layering remains permitted");
+  const ring = points => ({ kind: "polygon", rings: [points.map(([x, y]) => ({ x, y }))] });
+  assert.equal(auditSemanticGeometryClassSeparationV1(bind([
+    { ...regions[0], geometry: ring([[200,100],[200,200],[100,200],[100,100]]) },
+    { ...regions[1], geometry: ring([[200,100],[300,100],[300,200],[200,200]]) },
+  ])).overlapFree, true, "touching high boundaries are not overlapping area");
+  console.log(JSON.stringify({ ok: true, capturedBindingHash: captured.bindingHash,
+    focusedChecksPassed: 3, fullMapAcceptance: false, providerCalls: 0 }));
+  process.exit(0);
+}
+// Narrow regression for the captured Ohana self-crossing authoring source.
+// This mode never executes the historical twenty-map catalogue gate below.
+if (process.argv.includes("--simple-ring-authoring")) {
+  const { buildMapRawBinding } = await import(
+    "./support/ticket-24-slice-254r8-4-map-authoring-v1.mjs");
+  const { SPEC } = await import("./support/r8-4-map-specs/ohana-shore-candidate-v7.mjs");
+  const { OHANA_SEMANTIC_GEOMETRY_V7: captured } = await import(
+    "../build/ticket-24-ohana-v7-shore-adaptation-v1/candidate-binding.mjs");
+  const legacy = createOfficialCompetitiveMapSemanticGeometryBindingV1(captured);
+  const before = JSON.stringify(captured);
+  let rejection;
+  assert.throws(() => buildMapRawBinding(SPEC, captured.regions,
+    { requireSimpleRings: true }), error => {
+    rejection = error.simpleRingReport;
+    return /^MAP_SOURCE_POLYGON_NOT_SIMPLE:/u.test(error.message)
+      && rejection?.issues.some(issue => issue.regionId === "plateau_tr"
+        && issue.kind === "nonadjacent_edge_intersection"
+        && issue.edgeIndices[0] === 4 && issue.edgeIndices[1] === 11);
+  }, "isolated authoring must reject the captured TR self-crossing before rasterization");
+  assert.equal(JSON.stringify(captured), before, "preflight must not rewrite old source");
+  assert.equal(createOfficialCompetitiveMapSemanticGeometryBindingV1(captured)
+    .bindingHash, legacy.bindingHash, "legacy frozen source remains readable unchanged");
+  const candidateFile = process.argv.find(arg => arg.startsWith("--candidate-file="))
+    ?.slice("--candidate-file=".length);
+  let repaired = null;
+  if (candidateFile) {
+    const filename = path.resolve(ROOT, candidateFile);
+    assert.ok(filename.startsWith(path.join(ROOT, "build") + path.sep)
+      && path.basename(filename) === "candidate-binding.mjs");
+    const exports = await import(filename);
+    const raw = Object.values(exports).find(value => value?.seedId === captured.seedId);
+    assert.ok(raw, "repaired candidate must be the same map");
+    const strict = buildMapRawBinding({ ...SPEC, bindingVersion: raw.version,
+      art: raw.art, review: raw.review, ambiguities: raw.review.ambiguities },
+    raw.regions, { requireSimpleRings: true });
+    repaired = createOfficialCompetitiveMapSemanticGeometryBindingV1(strict);
+    assert.equal(repaired.bindingHash,
+      createOfficialCompetitiveMapSemanticGeometryBindingV1(raw).bindingHash);
+  }
+  const report = { schema: "ticket24_simple_ring_authoring_regression_v1",
+    capturedBindingHash: legacy.bindingHash, capturedRejection: rejection,
+    repairedBindingHash: repaired?.bindingHash || null,
+    legacySourceUnchanged: true, providerCalls: 0, roomMutations: 0,
+    trainingTruth: false };
+  const directory = path.join(ROOT, "build/ticket-24-ohana-simple-ring-regression-v1");
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(path.join(directory, "report.json"), JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ ok: true, ...report }, null, 2));
+  process.exit(0);
+}
 const checks = [];
 function check(id, fn) {
   const result = fn();

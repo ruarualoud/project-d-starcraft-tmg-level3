@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Image,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -8,43 +9,47 @@ import {
   TextInput,
   View,
 } from "react-native";
-import Svg, { Circle, Polyline, Rect } from "react-native-svg";
+import Svg, { Circle, Path, Polyline, Rect } from "react-native-svg";
 
 import { useI18n } from "@/lib/i18n";
+import { useLevel3ClientDomain } from "@/lib/level3/client-domain-provider";
 
 const API_PREFIX = "/starcraft-tmg-level3/api/v1";
 
-type EraFilter = "all" | "brood_war" | "starcraft_2";
+type EraFilter = "all" | "official_tmg" | "brood_war" | "starcraft_2";
 
 function cycle<T>(values: readonly T[], current: T): T {
   const index = values.indexOf(current);
   return values[(index + 1) % values.length];
 }
 
-function TinyButton({ active = false, label, onPress }: {
+function TinyButton({ active = false, disabled = false, label, onPress }: {
   active?: boolean;
+  disabled?: boolean;
   label: string;
   onPress(): void;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [styles.tinyButton, active && styles.tinyButtonActive,
-        pressed && styles.pressed]}
+        pressed && styles.pressed, disabled && { opacity: 0.4 }]}
     >
       <Text style={styles.tinyButtonText}>{label}</Text>
     </Pressable>
   );
 }
 
-function topologyPreview(map: any, preview: any) {
+function topologyPreview(map: any, preview: any, current: boolean, selectedInstanceId: string | null) {
   const width = Number(map?.battlefield?.widthInches || 54);
   const height = Number(map?.battlefield?.heightInches || 36);
   const elements = Array.isArray(map?.elements) ? map.elements : [];
   const lanes = Array.isArray(map?.passages) ? map.passages : [];
   const zones = Array.isArray(map?.zones) ? map.zones : [];
-  const rulesTerrain = Array.isArray(preview?.rulesTerrain)
+  const rulesTerrain = current && Array.isArray(preview?.rulesTerrain)
     ? preview.rulesTerrain : [];
   return (
     <View style={[styles.topologyFrame, { aspectRatio: width / height }]}
@@ -52,6 +57,17 @@ function topologyPreview(map: any, preview: any) {
       <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}>
         <Rect x={0} y={0} width={width} height={height} fill="#071521"
           stroke="#38bdf8" strokeWidth={0.18} />
+        {(preview?.sourceOutlines || []).flatMap((outline: any) => (
+          outline.sourcePixelGeometry.map((component: any, index: number) => (
+            <Path key={`source:${outline.instanceId}:${index}`}
+              d={component.rings.map((ring: number[][]) => ring.map(([x, y], vertex: number) => (
+                `${vertex ? "L" : "M"}${x / map.artAsset.pixelSize.width * width},${y / map.artAsset.pixelSize.height * height}`
+              )).join(" ") + " Z").join(" ")}
+              fill={outline.instanceId === selectedInstanceId ? "#38bdf844" : "#22d3ee10"}
+              fillRule="evenodd" stroke={outline.instanceId === selectedInstanceId ? "#e0f2fe" : "#67c3d4"}
+              strokeWidth={outline.instanceId === selectedInstanceId ? 0.12 : 0.06} />
+          ))
+        ))}
         {elements.map((element: any) => {
           const footprint = element.artFootprint || {};
           const centre = footprint.centre || {};
@@ -82,19 +98,21 @@ function topologyPreview(map: any, preview: any) {
             y={height - Number(footprint.yMax || 0)}
             width={Number(footprint.xMax || 0) - Number(footprint.xMin || 0)}
             height={Number(footprint.yMax || 0) - Number(footprint.yMin || 0)}
-            fill="#f59e0b55" stroke="#fde68a" strokeWidth={0.14} />;
+            fill="#f59e0b25" stroke="none" />;
         })}
       </Svg>
     </View>
   );
 }
 
-export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
+export function CompetitiveMapConfigurator({ boundMapSeedId = null, onRoomCreated }: {
   boundMapSeedId?: string | null;
+  onRoomCreated?(): void;
 }) {
   const { lang } = useI18n();
   const zh = lang === "zh";
   const baseUrl = process.env.EXPO_PUBLIC_STARCRAFT_TMG_API_ORIGIN || "";
+  const { dispatch } = useLevel3ClientDomain();
   const [catalogue, setCatalogue] = useState<any>(null);
   const [selectedSeedId, setSelectedSeedId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -102,6 +120,13 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
   const [elementSelections, setElementSelections] = useState<Record<string, any>>({});
   const [passageSelections, setPassageSelections] = useState<Record<string, any>>({});
   const [preview, setPreview] = useState<any>(null);
+  const [previewCurrent, setPreviewCurrent] = useState(false);
+  const [nativeDraft, setNativeDraft] = useState<any>(null);
+  const [setupEdits, setSetupEdits] = useState<Record<string, any>>({});
+  const [selectedInstanceId, setSelectedInstanceId] = useState<string | null>(null);
+  const [setupProfiles, setSetupProfiles] = useState<any[]>([]);
+  const [selectedSetupId, setSelectedSetupId] = useState<string | null>(null);
+  const [createdRoomId, setCreatedRoomId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -120,6 +145,14 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
       setCatalogue(next);
       setSelectedSeedId((current) => current || boundMapSeedId
         || next.maps[0]?.seedId || null);
+      const setupsResponse = await fetch(`${baseUrl}${API_PREFIX}/room-setups`, {
+        headers: { accept: "application/json" },
+      });
+      const setupsBody = await setupsResponse.json();
+      if (!setupsResponse.ok || !Array.isArray(setupsBody?.result?.catalogue?.profiles)) {
+        throw new Error(setupsBody?.result?.reason || "ROOM_SETUP_CATALOGUE_UNAVAILABLE");
+      }
+      setSetupProfiles(setupsBody.result.catalogue.profiles);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
     } finally {
@@ -137,6 +170,13 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
   }), [catalogue?.maps, era, query]);
   const selectedMap = (catalogue?.maps || []).find((map: any) => (
     map.seedId === selectedSeedId)) || null;
+  const officialPremade = selectedMap?.mapSourceFamily === "official_tmg_premade";
+  const compatibleProfiles = setupProfiles.filter((profile: any) => (
+    profile.scale === selectedMap?.engagementScale
+    && profile.battlefield.widthInches === selectedMap?.battlefield.widthInches
+    && profile.battlefield.heightInches === selectedMap?.battlefield.heightInches
+  ));
+  const selectedProfile = compatibleProfiles.find((profile: any) => profile.setupId === selectedSetupId);
   const useClassicArtVariant = Boolean(selectedMap?.classicArtVariant
     && selectedMap.classicArtVariant.sourceRestrictedLaneIds.some((laneId: string) => (
       passageSelections[laneId]?.passageMode === "preserve_source_clearance")));
@@ -146,6 +186,12 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
   useEffect(() => {
     if (!selectedMap) return;
     setPreview(null);
+    setPreviewCurrent(false);
+    setNativeDraft(null);
+    setSetupEdits({});
+    setSelectedInstanceId(null);
+    setSelectedSetupId(null);
+    setCreatedRoomId(null);
     setElementSelections(Object.fromEntries(selectedMap.elements.map((entry: any) => [
       entry.elementId,
       { elementId: entry.elementId,
@@ -169,7 +215,8 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
           headers: { "content-type": "application/json", accept: "application/json" },
           body: JSON.stringify({ seedId: selectedMap.seedId,
             elementSelections: Object.values(elementSelections),
-            passageSelections: Object.values(passageSelections) }),
+            passageSelections: Object.values(passageSelections),
+            ...(officialPremade ? { terrainSetup: { valuesByInstance: setupEdits } } : {}) }),
         });
       const body = await response.json();
       if (!response.ok || !body?.result?.preview) {
@@ -177,11 +224,37 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
           || "MAP_CONFIGURATOR_PREVIEW_REJECTED");
       }
       setPreview(body.result.preview);
+      setPreviewCurrent(true);
+      if (body.result.preview.terrainAgreementDraft) setNativeDraft(body.result.preview.terrainAgreementDraft);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
     } finally {
       setBusy(false);
     }
+  };
+
+  const editTerrain = (instanceId: string, field: string, value: unknown) => {
+    setSetupEdits(current => ({ ...current, [instanceId]: field === "terrainGroupId"
+      ? { ...current[instanceId], terrainGroupId: value }
+      : { ...current[instanceId], attributes: { ...current[instanceId]?.attributes, [field]: value } } }));
+    setPreviewCurrent(false);
+  };
+  const createRoom = async () => {
+    if (busy || createdRoomId || !selectedProfile || !previewCurrent
+      || nativeDraft?.counts.completeDefinitions !== nativeDraft?.counts.instances) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await dispatch({ type: "create_room", setupId: selectedProfile.setupId,
+        scenarioRef: selectedProfile.scenarioRef, rosterRefs: selectedProfile.rosterRefs,
+        mapConfiguration: { seedId: selectedMap.seedId, terrainSetup: { valuesByInstance: setupEdits } },
+        surface: Platform.OS === "web" ? "expo_web" : "expo_native", locale: zh ? "zh" : "en" });
+      if (result.roomCreated === true && typeof result.roomId === "string") setCreatedRoomId(result.roomId);
+      if (!result.ok) throw new Error(result.rejection?.code || "ROOM_CREATION_FAILED");
+      onRoomCreated?.();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : String(caught));
+    } finally { setBusy(false); }
   };
 
   if (!catalogue) {
@@ -192,8 +265,8 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
 
   return (
     <View style={styles.shell} testID="competitive-map-configurator">
-      <Text style={styles.eyebrow}>SC1 + SC2 · TWO-LAYER MAP CONFIGURATOR</Text>
-      <Text style={styles.title}>{zh ? "经典地图与权威桌面地形" : "Classic maps and authoritative tabletop terrain"}</Text>
+      <Text style={styles.eyebrow}>TMG + SC1 + SC2 · TWO-LAYER MAP CONFIGURATOR</Text>
+      <Text style={styles.title}>{zh ? "官方布局与经典地图" : "Official layouts and classic maps"}</Text>
       <Text style={styles.copy}>{zh
         ? "地图图像只负责展示；黄色规则地形、任务可达性和完整底盘边界由编译器独立计算。预览不会改变当前房间。"
         : "Map art is display-only. The yellow Rules terrain, task reachability and complete-base boundary are compiled independently. Preview never mutates the current room."}</Text>
@@ -205,9 +278,10 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
         <TextInput value={query} onChangeText={setQuery}
           placeholder={zh ? "搜索地图 / 规模" : "Search map / scale"}
           placeholderTextColor="#64748b" style={styles.search} />
-        {(["all", "brood_war", "starcraft_2"] as const).map((value) => (
+        {(["all", "official_tmg", "brood_war", "starcraft_2"] as const).map((value) => (
           <TinyButton key={value} active={era === value}
             label={value === "all" ? (zh ? "全部" : "All")
+              : value === "official_tmg" ? (zh ? "官方 TMG" : "Official TMG")
               : value === "brood_war" ? "SC1" : "SC2"}
             onPress={() => setEra(value)} />
         ))}
@@ -215,16 +289,19 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
       <ScrollView horizontal showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.mapList}>
         {maps.map((map: any) => (
-          <Pressable key={map.seedId} onPress={() => setSelectedSeedId(map.seedId)}
+          <Pressable key={map.seedId} disabled={busy} onPress={() => setSelectedSeedId(map.seedId)}
             style={[styles.mapCard, map.seedId === selectedSeedId && styles.mapCardActive]}>
             <Image source={{ uri: `${baseUrl}${map.artAsset.path}` }}
               resizeMode="cover" style={styles.mapThumb} />
             <Text style={styles.mapName}>{map.displayName}</Text>
-            <Text style={styles.mapMeta}>{map.gameEra === "brood_war" ? "SC1" : "SC2"} · {map.engagementScale} · {map.battlefield.widthInches}×36in</Text>
+            <Text style={styles.mapMeta}>{map.gameEra === "official_tmg" ? "TMG"
+              : map.gameEra === "brood_war" ? "SC1" : "SC2"} · {map.engagementScale} · {map.battlefield.widthInches}×{map.battlefield.heightInches}in</Text>
             <Text style={map.formalTaskRoomEligible ? styles.ready : styles.previewOnly}>
               {map.formalTaskRoomEligible
                 ? (zh ? "任务几何可认证" : "Task geometry certified")
-                : (zh ? "仅拓扑预览" : "Topology preview only")}
+                : map.mapSourceFamily === "official_tmg_premade"
+                  ? (zh ? "属性与房间待验收" : "Setup and Room admission pending")
+                  : (zh ? "仅拓扑预览" : "Topology preview only")}
             </Text>
           </Pressable>
         ))}
@@ -235,12 +312,14 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
             <Image source={{ uri: `${baseUrl}${selectedArtPath}` }}
               resizeMode="contain"
               style={[styles.mapArt, { aspectRatio:
-                selectedMap.battlefield.widthInches / 36 }]} />
+                selectedMap.battlefield.widthInches / selectedMap.battlefield.heightInches }]} />
             <Text style={styles.layerCaption}>{zh ? "展示层 · 无规则权威" : "ART LAYER · NO RULES AUTHORITY"}</Text>
           </View>
           <View style={styles.previewPane}>
-            {topologyPreview(selectedMap, preview)}
-            <Text style={styles.layerCaption}>{zh ? "拓扑 + 编译规则层" : "TOPOLOGY + COMPILED RULES LAYER"}</Text>
+            {topologyPreview(selectedMap, preview, previewCurrent, selectedInstanceId)}
+            <Text style={styles.layerCaption}>{officialPremade
+              ? (zh ? "原轮廓候选 · 配置完整前不生效" : "NATIVE CONTOUR CANDIDATE · INACTIVE UNTIL SETUP")
+              : (zh ? "拓扑 + 编译规则层" : "TOPOLOGY + COMPILED RULES LAYER")}</Text>
           </View>
         </View>
         <View style={styles.contract}>
@@ -252,13 +331,101 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
           {preview && <Text style={styles.contractText} testID="map-preview-receipt">
             {preview.actualCounts.total} terrain · {preview.compensatingTerrainPieceIds.length} compensation · {preview.roomCertificationEligible ? "room ready" : "preview only"} · {preview.compilationHash}
           </Text>}
+          {preview?.terrainAgreementDraft && <Text style={styles.contractText}>
+            {zh ? "完整地形定义" : "Complete terrain definitions"}: {preview.terrainAgreementDraft.counts.completeDefinitions}/{preview.terrainAgreementDraft.counts.instances}
+            {" · "}{zh ? "Size 待配置" : "Unconfigured Size"}: {preview.terrainAgreementDraft.counts.unknownSizes}
+          </Text>}
+          {!previewCurrent && preview && <Text style={styles.previewOnly}>{zh
+            ? "属性已改动，旧编译层已隐藏；重新预览后才能提交。"
+            : "Setup changed; old compiled layer hidden. Preview again before creating."}</Text>}
         </View>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>{zh ? "地图元素：美术与规则独立" : "Map elements: art and Rules are independent"}</Text>
+          <Text style={styles.sectionTitle}>{officialPremade
+            ? (zh ? "官方原图：轮廓与属性分开" : "Official source: contours and attributes are separate")
+            : (zh ? "地图元素：美术与规则独立" : "Map elements: art and Rules are independent")}</Text>
           <TinyButton label={busy ? (zh ? "编译中…" : "Compiling…")
-            : (zh ? "编译权威预览" : "Compile authoritative preview")}
-            onPress={() => void compilePreview()} />
+            : officialPremade ? nativeDraft ? (zh ? "更新规则预览" : "Update setup preview")
+              : (zh ? "查看源轮廓" : "Preview native contours")
+              : (zh ? "编译权威预览" : "Compile authoritative preview")}
+            disabled={busy} onPress={() => void compilePreview()} />
         </View>
+        {officialPremade && nativeDraft && <>
+          {preview?.recommendedTerrainSetup && <>
+            <Text style={styles.copy}>{zh
+              ? "推荐电子约定并非官方逐件属性：已知官方 Size 保留，其余数值可修改。默认草丛用 Grass（固定 Size2），直立物件不推断可站顶部。坡台需单独配置真实表面和入口。"
+              : "Electronic recommendations are not official per-piece attributes. Known official Sizes are retained; other values are editable. Shrubs use Grass (fixed Size2); upright pieces do not infer walkable tops. Temple surfaces and ports still need authoring."}</Text>
+            <TinyButton disabled={busy} label={zh ? "填入推荐预设（保留手动修改）" : "Apply recommendations (keep manual edits)"}
+              onPress={() => {
+                const values = preview.recommendedTerrainSetup.valuesByInstance;
+                setSetupEdits(current => ({ ...current, ...Object.fromEntries(Object.entries(values).map(([id, row]: [string, any]) => (
+                  [id, { ...row, ...current[id], attributes: { ...row.attributes, ...current[id]?.attributes } }]
+                ))) }));
+                setPreviewCurrent(false);
+              }} />
+            {!!preview.recommendedTerrainSetup.pendingSurfaceInstanceIds.length && <Text style={styles.previewOnly}>
+              {zh ? "待单独配置表面/入口：" : "Surface/access authoring required: "}
+              {preview.recommendedTerrainSetup.pendingSurfaceInstanceIds.join(", ")}
+            </Text>}
+          </>}
+          <Text style={styles.copy}>{zh
+            ? "逐件约定属性；未填写保持未知。同一实物的组件可共用分组 ID，不按碰撞矩形重复计数。Size 不是英寸，界面缩放不会改变实物尺寸。选择一件可高亮原轮廓。"
+            : "Agree attributes per physical piece; blanks remain unknown. Components of one piece may share a group ID. Size is not inches; zoom never changes physical dimensions. Select a piece to highlight its source contour."}</Text>
+          <View style={styles.controlList}>
+            {nativeDraft.entries.map((entry: any) => {
+              const edit = setupEdits[entry.instanceId] || {};
+              const attributes = { ...entry.attributes, ...edit.attributes };
+              const fields = [
+                { key: "terrainKind", label: zh ? "类型" : "Kind", values: [null, "ordinary", "grass", "impassable", "ramp"] },
+                { key: "heightTier", label: zh ? "高度" : "Height", values: [null, "ground_level", "mid_ground", "high_ground"] },
+                { key: "standableHorizontalSurface", label: zh ? "可站表面" : "Standable", values: [null, false, true] },
+                { key: "blocksPlacement", label: zh ? "阻止摆放" : "Blocks placement", values: [null, false, true] },
+                { key: "openingsPolicy", label: zh ? "开口约定" : "Openings", values: [null, "no_openings_agreed", "explicit_openings_agreed"] },
+              ];
+              return <View key={entry.instanceId} style={styles.controlRow}>
+                <View style={styles.controlCopy}>
+                  <TinyButton active={selectedInstanceId === entry.instanceId} label={entry.instanceId}
+                    disabled={busy} onPress={() => setSelectedInstanceId(entry.instanceId)} />
+                  <Text style={styles.controlMeta}>{entry.pieceCandidates.join(" / ")}</Text>
+                  <TextInput style={styles.search} editable={!busy}
+                    accessibilityLabel={`${entry.instanceId} terrain group`}
+                    placeholder={zh ? "实物分组 ID（必填）" : "Physical group ID (required)"}
+                    placeholderTextColor="#64748b"
+                    value={edit.terrainGroupId ?? entry.terrainGroupId ?? ""}
+                    onChangeText={value => editTerrain(entry.instanceId, "terrainGroupId", value)} />
+                </View>
+                <TextInput style={[styles.search, { minWidth: 70, flexGrow: 0 }]} editable={!busy}
+                  accessibilityLabel={`${entry.instanceId} Size`}
+                  placeholder="Size 0–9" placeholderTextColor="#64748b" keyboardType="number-pad"
+                  value={attributes.size === null ? "" : String(attributes.size)}
+                  onChangeText={value => { if (/^[0-9]?$/.test(value)) editTerrain(entry.instanceId, "size", value === "" ? null : Number(value)); }} />
+                {fields.map(field => <TinyButton key={field.key} disabled={busy}
+                  label={`${field.label}: ${attributes[field.key] === null ? (zh ? "待定" : "unknown")
+                    : attributes[field.key] === true ? (zh ? "是" : "yes")
+                      : attributes[field.key] === false ? (zh ? "否" : "no") : attributes[field.key]}`}
+                  onPress={() => editTerrain(entry.instanceId, field.key, cycle(field.values, attributes[field.key]))} />)}
+              </View>;
+            })}
+          </View>
+          <Text style={styles.sectionTitle}>{zh ? "新房间：明确选择规模、任务与军表" : "New room: choose scale, scenario and armies"}</Text>
+          <Text style={styles.copy}>{zh
+            ? "只列与原布局规模和实际桌面尺寸一致的配置。现有 500/2000 分是示例预算，不是规模的全部能力；没有官方 Grand 布局，不跨档拉伸。新房自动 AI 挂席尚未接通。"
+            : "Only matching source scale and physical board profiles are listed. 500/2000 are example budgets, not all supported scale limits. No official Grand layout is invented or stretched. Automatic AI seats in new rooms are not yet connected."}</Text>
+          {compatibleProfiles.map((profile: any) => <View key={profile.setupId} style={styles.controlRow}>
+            <TinyButton disabled={busy || Boolean(createdRoomId)} active={selectedSetupId === profile.setupId}
+              label={`${profile.scale} · ${profile.mineralBudget} · ${profile.battlefield.widthInches}×${profile.battlefield.heightInches}in`}
+              onPress={() => setSelectedSetupId(profile.setupId)} />
+            <View style={styles.controlCopy}>
+              <Text style={styles.controlMeta}>{profile.scenarioRef}</Text>
+              <Text style={styles.controlMeta}>P1 {profile.rosterRefs.player1} · P2 {profile.rosterRefs.player2}</Text>
+            </View>
+          </View>)}
+          {!compatibleProfiles.length && <Text style={styles.previewOnly}>{zh ? "当前宿主没有此规模的工厂配置。" : "No factory profile for this scale on this host."}</Text>}
+          <TinyButton disabled={busy || Boolean(createdRoomId) || !selectedProfile || !previewCurrent
+            || nativeDraft.counts.completeDefinitions !== nativeDraft.counts.instances}
+            label={zh ? "确认上述配置，新建并进入房间" : "Confirm this setup; create and enter room"}
+            onPress={() => void createRoom()} />
+          {createdRoomId && <Text selectable style={styles.ready}>{zh ? "已创建（不会重复创建）" : "Created (will not create again)"}: {createdRoomId}</Text>}
+        </>}
         <View style={styles.controlList}>
           {selectedMap.elements.map((entry: any) => {
             const value = elementSelections[entry.elementId];
@@ -283,8 +450,10 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
             </View>;
           })}
         </View>
-        <Text style={styles.sectionTitle}>{zh ? "通道展示模式" : "Passage display modes"}</Text>
-        <Text style={styles.copy}>{zh
+        {!officialPremade && <Text style={styles.sectionTitle}>{zh ? "通道展示模式" : "Passage display modes"}</Text>}
+        <Text style={styles.copy}>{officialPremade ? (zh
+          ? "原生轮廓不是已批准的规则地形。未配置属性保留待定；完整显式配置可通过同一服务预览，正式房间还须绑定任务与军表。"
+          : "Native contours are not approved Rules terrain. Unconfigured attributes stay pending; explicit complete setup previews use the same service. Room admission still needs tasks and rosters.") : zh
           ? "窄道选项会列出无法直线通过的底盘；它只改变展示/披露，不会偷偷改变规则几何。"
           : "A narrow option lists bases that cannot transit straight. It changes display/disclosure only and never silently changes Rules geometry."}</Text>
         <View style={styles.controlList}>

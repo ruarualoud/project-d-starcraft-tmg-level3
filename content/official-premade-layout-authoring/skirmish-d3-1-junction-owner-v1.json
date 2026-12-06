@@ -1,0 +1,13 @@
+{
+  "schema": "starcraft_tmg_official_source_instance_labels_v1",
+  "mapId": "skirmish-d3-1",
+  "sourceArtSha256": "96116ac46786cfbbd259055e811687d51f3df30a6095876b7f67c2505318cc80",
+  "coordinateSpace": "source_pixels_top_left",
+  "review": "One captured source-mask collision at the upper tip of the southern shrub and orange wall. Assign only that shared pixel to the wall; preserve the pair union and all other fourteen native geometry records. Not an automatic segmentation retry or terrain-group merge.",
+  "explicitOverlapOwners": [
+    {"instances":["shrubs-south-1","wall-1-southeast"],"owner":"wall-1-southeast","expectedSharedPixels":1,"reviewNote":"The visible orange wall terminus owns the single shared pixel; the neighbouring green branch begins outside it."}
+  ],
+  "rulesAuthorityGranted": false,
+  "roomAdmitted": false,
+  "trainingTruth": false
+}

@@ -378,7 +378,7 @@ export default function MatchScreen() {
           </>
         )}
         {surface === "maps" && (
-          <CompetitiveMapConfigurator boundMapSeedId={boundMapSeedId} />
+          <CompetitiveMapConfigurator boundMapSeedId={boundMapSeedId} onRoomCreated={() => setSurface("battle")} />
         )}
         {surface === "room" && (
           <>

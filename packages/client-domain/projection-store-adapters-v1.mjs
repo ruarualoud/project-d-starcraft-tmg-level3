@@ -1,3 +1,6 @@
+import { STARCRAFT_TMG_CLIENT_AUTHORITATIVE_PAYLOAD_LIMIT_BYTES } from
+  "./authoritative-transport-adapters-v1.mjs";
+
 export const STARCRAFT_TMG_PROJECTION_STORE_VERSION = "starcraft_tmg_projection_store_v1";
 
 function safeKey(value) {
@@ -47,7 +50,8 @@ export function createAsyncStorageStarcraftTmgProjectionStoreAdapter(options = {
     if (!storage || typeof storage[method] !== "function") throw new TypeError(`asyncStorage.${method} is required`);
   }
   const namespace = String(options.namespace || "@project-d/starcraft-tmg/client-projection/v1");
-  const maxBytes = Math.max(1024, Number(options.maxBytes || 4 * 1024 * 1024));
+  const maxBytes = Math.max(1024, Number(options.maxBytes
+    || STARCRAFT_TMG_CLIENT_AUTHORITATIVE_PAYLOAD_LIMIT_BYTES));
   const storageKey = (key) => `${namespace}/${safeKey(key)}`;
   async function load(key) {
     const serialized = await storage.getItem(storageKey(key));

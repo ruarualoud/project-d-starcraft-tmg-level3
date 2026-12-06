@@ -505,7 +505,10 @@ export function projectStarcraftTmgBattlefieldPresentationV1(input) {
         diagnostics.push(`unit_anchor:${pieceId}:model_coordinates_unavailable`);
     }
     const areas = (value, kind) => rows(value)
-        .map((entry, index) => areaFrom(entry, index, kind, diagnostics))
+        .flatMap((entry, index) => kind === "terrain" && Array.isArray(entry.footprintCells)
+            ? entry.footprintCells.map((footprint, cell) => areaFrom({ ...entry, footprint,
+                id: `${entry.id}:footprint-cell-${cell + 1}` }, index, kind, diagnostics))
+            : [areaFrom(entry, index, kind, diagnostics)])
         .filter((entry) => Boolean(entry));
     const finiteActions = rows(legalSpace?.finiteActions).map((entry) => {
         const action = record(entry.action) || {};
@@ -531,12 +534,17 @@ export function projectStarcraftTmgBattlefieldPresentationV1(input) {
         || visualPresetId)
         || resolveStarcraftTmgBattlefieldMapMediaV2("lost_temple_inspired_v1");
     const terrain = areas(board?.terrain, "terrain");
+    // A current Rules marker collection takes precedence over the frozen
+    // setup snapshot and the legacy demo's center circle. Do not render three
+    // copies of one task marker, or a Standard demo center on a Skirmish board.
+    const missionMarkers = rows(board?.missionMarkers).length
+        ? rows(board.missionMarkers)
+        : rows(record(state?.officialMissionMarkerPlacement)?.missionMarkers);
     const markers = areas([
-        ...rows(board?.centerMarkers),
+        ...(missionMarkers.length ? [] : rows(board?.centerMarkers)),
         ...rows(board?.markers),
-        ...rows(board?.missionMarkers),
+        ...missionMarkers,
         ...rows(board?.effectMarkers),
-        ...rows(record(state?.officialMissionMarkerPlacement)?.missionMarkers),
         ...rows(state?.officialBattlefieldMarkers),
     ], "marker");
     const tokens = areas([
@@ -563,7 +571,8 @@ export function projectStarcraftTmgBattlefieldPresentationV1(input) {
                 .filter((entry) => typeof entry?.assetPath === "string")
                 .map((entry) => ({ overlayId: text(entry.overlayId),
                     assetPath: entry.assetPath, sha256: text(entry.sha256),
-                    rectangleNormalized: { ...entry.rectangleNormalized } }))),
+                    rectangleNormalized: { ...entry.rectangleNormalized },
+                    ...(entry.flipX === true ? { flipX: true } : {}) }))),
             engagementScale: text(mapManifest?.engagementScale)
                 || mapMedia?.engagementScale || null,
             visualPresetId: mapMedia?.visualPresetId || null,

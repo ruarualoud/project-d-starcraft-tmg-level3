@@ -618,7 +618,15 @@ export function Level3ClientDomainProvider({ children }: PropsWithChildren) {
     };
   }, [ingestRoomUrl]);
   const dispatch = useCallback(
-    (intent: StarcraftTmgClientIntent) => clientDomain.dispatch(intent),
+    async (intent: StarcraftTmgClientIntent) => {
+      const result = await clientDomain.dispatch(intent);
+      if (intent.type === "create_room" && result.roomCreated === true && typeof result.roomId === "string") {
+        setRoomAccess({ status: result.ok ? "bound" : "rejected", roomId: result.roomId,
+          accessKind: null, ignoredClaims: [], errorCode: result.rejection?.code || null,
+          duplicateIgnored: false, credentialPersisted: false });
+      }
+      return result;
+    },
     [clientDomain],
   );
   const secureProvider = useSyncExternalStore<StarcraftTmgSecureProviderView | null>(

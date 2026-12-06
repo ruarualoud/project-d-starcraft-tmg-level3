@@ -565,6 +565,9 @@ function compactProviderProjection(projection = {}) {
 }
 
 async function main() {
+  const evidenceRootArgument = process.argv.find((entry) => entry.startsWith("--evidence-root="));
+  const evidenceRoot = evidenceRootArgument
+    ? path.resolve(evidenceRootArgument.slice("--evidence-root=".length)) : ROOT;
   const forkPreflightOnly = process.argv.includes("--fork-preflight-only");
   const webBundle = forkPreflightOnly ? {
     status: "skipped_for_rules_only_fork_preflight",
@@ -694,6 +697,7 @@ async function main() {
   });
   const fixture = await createTicket20AgentAgentDemoFixtureV1({
     root: ROOT,
+    evidenceRoot,
     roomId,
     roomProfile: "standard_2000_live",
     mapConfiguration: {
@@ -1083,6 +1087,7 @@ async function main() {
 
   const roomAdapter = createStarcraftTmgLevel3HttpAdapter({
     roomRuntime: fixture.roomRuntime,
+    roomSetupPort: fixture.productRoomSetup,
     assetRoot: ROOT,
     mapConfigurationPort: createOfficialCompetitiveMapConfiguratorV1(),
   });

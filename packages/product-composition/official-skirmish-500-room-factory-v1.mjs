@@ -186,6 +186,8 @@ import { createOfficialCompetitiveMapTabletopAdapterCatalogueV1 } from
   "./official-competitive-map-tabletop-adapter-v1.mjs";
 import { createOfficialCompetitiveMapSeedCatalogueV1 } from
   "./official-competitive-map-seed-catalogue-v1.mjs";
+import { compileOfficialPremadeMapRoomSourceV1, getOfficialPremadeMapRoomSeedV1 } from
+  "./official-premade-map-room-source-v1.mjs";
 import { resolveOfficialStarcraft2MapGalleryArtAssetV1 } from
   "./official-starcraft-2-map-gallery-v1.mjs";
 
@@ -441,8 +443,11 @@ export function createOfficialSkirmish500RoomInitialStateAuthorityV1(input = {})
     })),
   });
   const draftBundle = createOfficialMissionDeploymentDraftDataBundleV1({ dataset });
+  // An explicit frozen Skirmish deployment must survive the product route;
+  // omitted input keeps the historical CHAR PLAINS state byte-identical.
+  const deploymentRecordKey = String(input.deploymentRecordKey || DEPLOYMENT_RECORD_KEY);
   const draft = completeOfficialRoomDraftV1(
-    draftBundle, MISSION_RECORD_KEY, DEPLOYMENT_RECORD_KEY, "Skirmish");
+    draftBundle, MISSION_RECORD_KEY, deploymentRecordKey, "Skirmish");
   const geometryBundle = createOfficialDeploymentGeometryDataBundleV1({
     dataset, missionDeploymentDraftDataBundle: draftBundle,
   });
@@ -478,43 +483,53 @@ export function createOfficialSkirmish500RoomInitialStateAuthorityV1(input = {})
       fail("SKIRMISH_500_ROOM_MAP_CONFIGURATION_REQUIRES_SEMANTIC_TERRAIN",
         String(mapConfiguration.seedId || ""));
     }
-    const adapterCatalogue =
-      createOfficialCompetitiveMapTabletopAdapterCatalogueV1();
-    competitiveMapCompilation = compileOfficialCompetitiveMapTwoLayerV1({
-      adapterCatalogue,
-      seedId: mapConfiguration.seedId,
-      elementSelections: mapConfiguration.elementSelections || [],
-      passageSelections: mapConfiguration.passageSelections || [],
-    });
+    let adapterCatalogue;
+    if (getOfficialPremadeMapRoomSeedV1(mapConfiguration.seedId)) {
+      const source = compileOfficialPremadeMapRoomSourceV1({
+        seedId: mapConfiguration.seedId, semanticTerrain,
+      });
+      adapterCatalogue = source.adapterCatalogue;
+      competitiveMapCompilation = source.compilation;
+      competitiveMapMetadata = source.metadata;
+    } else {
+      adapterCatalogue = createOfficialCompetitiveMapTabletopAdapterCatalogueV1();
+      competitiveMapCompilation = compileOfficialCompetitiveMapTwoLayerV1({
+        adapterCatalogue,
+        seedId: mapConfiguration.seedId,
+        elementSelections: mapConfiguration.elementSelections || [],
+        passageSelections: mapConfiguration.passageSelections || [],
+      });
+      const seedEntry = createOfficialCompetitiveMapSeedCatalogueV1().seeds
+        .find((entry) => entry.seedId === competitiveMapCompilation.seedId);
+      if (!seedEntry) {
+        fail("SKIRMISH_500_ROOM_COMPETITIVE_MAP_GALLERY_ENTRY_MISSING",
+          competitiveMapCompilation.seedId);
+      }
+      const classicRestrictedVariant = competitiveMapCompilation.artLayer
+        .routeTreatments.some((entry) => (
+          entry.restrictionDisclosureRequired === true));
+      const artAsset = seedEntry.gameEra === "brood_war"
+        ? resolveOfficialBroodWarMapGalleryArtAssetV1(seedEntry.seedId, {
+          classicRestrictedVariant,
+        })
+        : resolveOfficialStarcraft2MapGalleryArtAssetV1(seedEntry.seedId);
+      competitiveMapMetadata = {
+        displayName: seedEntry.displayName,
+        gameEra: seedEntry.gameEra,
+        artAssetPath: artAsset.path,
+      };
+    }
     if (competitiveMapCompilation.engagementScale !== "Skirmish") {
       fail("SKIRMISH_500_ROOM_COMPETITIVE_MAP_SCALE_MISMATCH",
         competitiveMapCompilation.seedId);
     }
-    const seedEntry = createOfficialCompetitiveMapSeedCatalogueV1().seeds
-      .find((entry) => entry.seedId === competitiveMapCompilation.seedId);
-    if (!seedEntry) {
-      fail("SKIRMISH_500_ROOM_COMPETITIVE_MAP_GALLERY_ENTRY_MISSING",
-        competitiveMapCompilation.seedId);
-    }
-    const classicRestrictedVariant = competitiveMapCompilation.artLayer
-      .routeTreatments.some((entry) => (
-        entry.restrictionDisclosureRequired === true));
-    const artAsset = seedEntry.gameEra === "brood_war"
-      ? resolveOfficialBroodWarMapGalleryArtAssetV1(seedEntry.seedId, {
-        classicRestrictedVariant,
-      })
-      : resolveOfficialStarcraft2MapGalleryArtAssetV1(seedEntry.seedId);
-    competitiveMapMetadata = {
-      displayName: seedEntry.displayName,
-      gameEra: seedEntry.gameEra,
-      artAssetPath: artAsset.path,
-    };
     semanticRoomFreezeResult =
       certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1({
         adapterCatalogue,
         compilation: competitiveMapCompilation,
         roomId,
         semanticTerrain,
+        dataset,
         participantIds: [...SIDE_KEYS],
         deploymentGeometryBinding: geometryBinding,
         deploymentGeometryDataBundle: geometryBundle,
@@ -554,8 +569,9 @@ export function createOfficialSkirmish500RoomInitialStateAuthorityV1(input = {})
       mapSeedId: competitiveMapCompilation?.seedId,
       mapDisplayName: competitiveMapMetadata?.displayName,
       mapGameEra: competitiveMapMetadata?.gameEra,
+      mapSourceFamily: competitiveMapMetadata?.mapSourceFamily,
       mapArtAssetPath: competitiveMapMetadata?.artAssetPath,
-      mapArtOverlays: semanticTerrain?.binding?.art?.overlays,
+      mapArtOverlays: mapConfiguration.semanticTerrain?.binding?.art?.overlays,
       engagementScale: competitiveMapCompilation?.engagementScale,
       visualPresetId: competitiveMapCompilation?.artLayer.visualPresetId
         || input.visualPresetId,
@@ -1067,7 +1083,10 @@ export function createOfficialSkirmish500RoomInitialStateAuthorityV1(input = {})
     schema: OFFICIAL_SKIRMISH_500_ROOM_FACTORY_SCHEMA,
     version: OFFICIAL_SKIRMISH_500_ROOM_FACTORY_VERSION,
     source: "server_factory",
-    setupId: String(input.setupId || "official-skirmish-500-hold-char-plains-v1"),
+    setupId: String(input.setupId || (deploymentRecordKey === DEPLOYMENT_RECORD_KEY
+      ? "official-skirmish-500-hold-char-plains-v1"
+      : `official-skirmish-500-hold-${draft.selectedDeployment.profile.name
+        .toLowerCase().replace(/[^a-z0-9]+/gu, "-")}-v1`)),
     state, dataVersion: versionFor(dataset), dependencies,
     serverSeatPlan: clone(input.serverSeatPlan || [
       { label: "host", seatKey: "player1", roleMode: "supervisor",
@@ -1087,7 +1106,7 @@ export function createOfficialSkirmish500RoomInitialStateAuthorityV1(input = {})
         sideKey, registry.rostersByPlayer[sideKey].rosterHash,
       ])),
       selectedMissionRecordKey: MISSION_RECORD_KEY,
-      selectedDeploymentRecordKey: DEPLOYMENT_RECORD_KEY,
+      selectedDeploymentRecordKey: deploymentRecordKey,
       battlefield: clone(geometryBinding.battlefield),
       balancedTerrainCertificateHash: terrainArtifacts.certificate.certificateHash,
       balancedTerrainPieceCount: terrainArtifacts.terrainPieces.length,
@@ -1205,7 +1224,11 @@ export function verifyOfficialSkirmish500RoomInitialStateAuthorityV1(authority) 
       without(authority, ["receiptHash"]))
     || state?.engagementScale !== "Skirmish"
     || state?.mission?.recordKey !== MISSION_RECORD_KEY
-    || state?.selectedDeployment?.profile?.recordKey !== DEPLOYMENT_RECORD_KEY
+    || state?.selectedDeployment?.profile?.engagementScale !== "Skirmish"
+    || state?.selectedDeployment?.profile?.recordKey
+      !== state?.officialDeploymentGeometryBinding?.deploymentRecordKey
+    || evidence?.selectedDeploymentRecordKey
+      !== state?.selectedDeployment?.profile?.recordKey
     || state?.board?.widthInches !== 36 || state?.board?.heightInches !== 36
     || state?.board?.terrain?.length !== expectedTerrainPieceCount
     || !terrainCertificateOk

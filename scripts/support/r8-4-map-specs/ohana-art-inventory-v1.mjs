@@ -1,0 +1,37 @@
+// Independent review annotations drawn from the saved display-v4 pixels,
+// not from the semantic binding, compiler cells or mission target positions.
+// Candidate interpretations only: never runtime geometry or Rules authority.
+export const ART_INVENTORY = Object.freeze({
+  schema: "ticket24_art_region_review_inventory_v1",
+  seedId: "sc2_ohana_v1",
+  artSha256: "f2a38dc01cca5a71c08190e46ee86892da30b8697d9edaec38e822e20d05eda6",
+  pixelSize: { width: 1254, height: 1254 },
+  pixelOrigin: "top_left",
+  fullMapInventoryComplete: false,
+  interpretation: "visible tiled horizontal top and retaining cliff; candidate high surface pending full topology review",
+  regions: [
+    { regionId: "art_north_mid_tiled_top", label: "north-central tiled top",
+      expectedSemanticClass: "standable_high_ground",
+      // Inner tiled rim; descending southeast paving is not included as top.
+      pixelRing: [[400,85],[423,65],[459,57],[500,62],[541,70],[566,92],
+        [571,121],[558,163],[539,190],[524,211],[516,231],[495,249],
+        [478,231],[461,213],[435,202],[416,207],[404,188],[405,160],[399,137],[395,117]],
+      note: "Distinct visible top east of TL; ground/high access and connecting paving must be classified separately, not inherited from the old source." },
+    { regionId: "art_south_mid_east_tiled_top", label: "south-central east tiled top",
+      expectedSemanticClass: "standable_high_ground",
+      pixelRing: [[740,990],[767,998],[786,1023],[798,1060],[807,1090],
+        [805,1120],[795,1152],[778,1174],[743,1190],[710,1192],[680,1177],
+        [653,1154],[643,1132],[643,1110],[651,1090],[674,1065],[690,1038],
+        [706,1014],[721,998]],
+      note: "Visible platform east of the small BC platform; west/northwest descending paving excluded. Check potential overreach of existing BR separately." },
+    { regionId: "art_east_lower_tiled_top", label: "east lower coastal tiled top",
+      expectedSemanticClass: "standable_high_ground",
+      pixelRing: [[1135,677],[1168,695],[1187,723],[1190,760],[1186,802],
+        [1172,842],[1142,873],[1109,886],[1072,881],[1041,868],[1011,850],
+        [985,830],[977,810],[987,790],[1016,771],[1045,752],[1073,729],
+        [1098,700],[1115,682]],
+      note: "Retaining cliff bounds a visible tiled top above the BR north ramp. Upper road, southwest paving and foliage are not assumed to be the same surface." },
+  ],
+  rulesAuthority: false,
+  trainingTruth: false,
+});

@@ -30,6 +30,12 @@ export const SEMANTIC_TERRAIN_CLASSES_V1 = Object.freeze([
   "grass_sight",
   "ordinary_cover",
 ]);
+export const SEMANTIC_GEOMETRY_EXCLUSIVE_CELL_OWNERSHIP_POLICY =
+  "exclusive_inscribed_high_structure_water_v1";
+export const SEMANTIC_GEOMETRY_COVERING_CELL_INTERSECTION_POLICY =
+  "positive_area_polygon_cell_v1";
+export const SEMANTIC_GEOMETRY_NATIVE_SOURCE_PIXEL_BOUNDARY_POLICY =
+  "original_art_integer_pixel_edges_v1";
 
 const POLYGON_CLASSES = new Set([
   "impassable_water", "impassable_void", "impassable_structure",
@@ -140,27 +146,80 @@ function ringsCross(left, right) {
   return false;
 }
 
-function normalizeRegion(raw) {
+function normalizeNativeSourcePixelRings(geometry, context, regionId) {
+  if (!Array.isArray(geometry.sourcePixelRings) || geometry.sourcePixelRings.length < 1) {
+    fail("SEMANTIC_GEOMETRY_NATIVE_PIXEL_RINGS_REQUIRED", regionId);
+  }
+  const rings = geometry.sourcePixelRings.map((ring) => {
+    if (!Array.isArray(ring) || ring.length < 3) {
+      fail("SEMANTIC_GEOMETRY_NATIVE_PIXEL_RING_TOO_SMALL", regionId);
+    }
+    const points = ring.map((point) => {
+      if (!Array.isArray(point) || point.length !== 2 || !point.every(Number.isSafeInteger)
+        || point[0] < 0 || point[1] < 0 || point[0] > context.width || point[1] > context.height) {
+        fail("SEMANTIC_GEOMETRY_NATIVE_PIXEL_POINT_INVALID", regionId);
+      }
+      return [...point];
+    });
+    for (let i = 0; i < points.length; i += 1) {
+      const a = points[i]; const b = points[(i + 1) % points.length];
+      if ((a[0] === b[0]) === (a[1] === b[1])) {
+        fail("SEMANTIC_GEOMETRY_NATIVE_PIXEL_EDGE_NOT_AXIS_ALIGNED", regionId);
+      }
+    }
+    const pixelArea = Math.abs(points.reduce((sum, p, i) => {
+      const next = points[(i + 1) % points.length];
+      return sum + p[0] * next[1] - next[0] * p[1];
+    }, 0) / 2);
+    if (pixelArea < 1) fail("SEMANTIC_GEOMETRY_NATIVE_PIXEL_RING_DEGENERATE", regionId);
+    return points;
+  });
+  return { sourcePixelRings: rings, normalizedRings: rings.map(ring => ring.map(([x, y]) => ({
+    x: fixed(x / context.width * 1000), y: fixed((1 - y / context.height) * 1000),
+  }))) };
+}
+
+function normalizeRegion(raw, allowFineCovering = false, nativeSourceContext = null) {
   const regionId = String(raw?.regionId || "").trim();
   const semanticClass = String(raw?.semanticClass || "").trim();
   if (!regionId || !SEMANTIC_TERRAIN_CLASSES_V1.includes(semanticClass)) {
     fail("SEMANTIC_GEOMETRY_REGION_INVALID", regionId || semanticClass);
+  }
+  // Optional source-bound precision for thin polygons or narrow high
+  // surfaces. Fine grass/cover requires the explicit positive-area policy.
+  // Do not add a
+  // default field: existing authored bindings retain their exact hashes.
+  const resolution = raw.rasterResolutionMilliInches;
+  if (resolution !== undefined && (resolution !== 125
+    || !["impassable_water", "impassable_void", "impassable_structure",
+      "standable_high_ground", ...(allowFineCovering ? ["grass_sight", "ordinary_cover"] : [])]
+      .includes(semanticClass) || raw.geometry?.kind !== "polygon")) {
+    fail("SEMANTIC_GEOMETRY_REGION_RASTER_RESOLUTION_INVALID", regionId);
   }
   const geometry = raw.geometry;
   const regionByIdNote = String(raw?.reviewNote || "");
   const normalized = { regionId, label: String(raw?.label || regionId),
     semanticClass, rulesSemantics: String(raw?.rulesSemantics || ""),
     artEvidence: String(raw?.artEvidence || ""), reviewNote: regionByIdNote,
-    linkedRegionId: raw?.linkedRegionId ? String(raw.linkedRegionId) : null };
+    linkedRegionId: raw?.linkedRegionId ? String(raw.linkedRegionId) : null,
+    ...(resolution === 125 ? { rasterResolutionMilliInches: 125 } : {}) };
   if (geometry?.kind === "polygon") {
     if (!POLYGON_CLASSES.has(semanticClass)) {
       fail("SEMANTIC_GEOMETRY_CLASS_SHAPE_MISMATCH", regionId);
     }
-    const rings = (geometry.rings || []).map((ring, index) => {
-      const points = (ring || []).map((point) => normalizePoint(point,
-        "SEMANTIC_GEOMETRY_RING_POINT_INVALID", `${regionId}:${index}`));
+    const native = nativeSourceContext
+      ? normalizeNativeSourcePixelRings(geometry, nativeSourceContext, regionId) : null;
+    if (!native && geometry.sourcePixelRings !== undefined) {
+      fail("SEMANTIC_GEOMETRY_NATIVE_PIXEL_POLICY_REQUIRED", regionId);
+    }
+    const suppliedRings = geometry.rings?.map((ring, index) => (ring || []).map(point => normalizePoint(point,
+      "SEMANTIC_GEOMETRY_RING_POINT_INVALID", `${regionId}:${index}`)));
+    if (native && suppliedRings && JSON.stringify(suppliedRings) !== JSON.stringify(native.normalizedRings)) {
+      fail("SEMANTIC_GEOMETRY_NATIVE_PIXEL_TRANSFORM_MISMATCH", regionId);
+    }
+    const rings = (native ? native.normalizedRings : suppliedRings || []).map((points) => {
       if (points.length < 3) fail("SEMANTIC_GEOMETRY_RING_TOO_SMALL", regionId);
-      if (Math.abs(ringAreaNormalized(points)) < 1) {
+      if (native ? Math.abs(ringAreaNormalized(points)) <= 0 : Math.abs(ringAreaNormalized(points)) < 1) {
         fail("SEMANTIC_GEOMETRY_RING_DEGENERATE", regionId);
       }
       return points;
@@ -172,7 +231,8 @@ function normalizeRegion(raw) {
         fail("SEMANTIC_GEOMETRY_HOLE_OUTSIDE_OUTER", regionId);
       }
     }
-    return { ...normalized, geometry: { kind: "polygon", rings } };
+    return { ...normalized, geometry: { kind: "polygon", rings,
+      ...(native ? { sourcePixelRings: native.sourcePixelRings } : {}) } };
   }
   if (geometry?.kind === "polyline") {
     if (semanticClass !== "cliff_edge") {
@@ -191,14 +251,20 @@ function normalizeRegion(raw) {
       "SEMANTIC_GEOMETRY_PATH_POINT_INVALID", regionId));
     const widthNormalized = Number(geometry.widthNormalized);
     const connects = geometry.connects;
+    const approachPolicy = geometry.approachPolicy;
     if (path.length < 2 || !Number.isFinite(widthNormalized)
       || widthNormalized <= 0 || widthNormalized > 200
       || JSON.stringify(connects) !== JSON.stringify(["ground", "high"])) {
       fail("SEMANTIC_GEOMETRY_CONNECTOR_INVALID", regionId);
     }
+    if (approachPolicy !== undefined && (approachPolicy !== "authored_ground_high_endpoints_v1"
+      || path.length !== 2)) {
+      fail("SEMANTIC_GEOMETRY_CONNECTOR_APPROACH_POLICY_INVALID", regionId);
+    }
     return { ...normalized,
       geometry: { kind: "connector", path, widthNormalized: fixed(widthNormalized),
-        connects: ["ground", "high"] } };
+        connects: ["ground", "high"],
+        ...(approachPolicy ? { approachPolicy } : {}) } };
   }
   fail("SEMANTIC_GEOMETRY_KIND_UNKNOWN", `${regionId}:${geometry?.kind}`);
 }
@@ -318,6 +384,7 @@ export function createOfficialCompetitiveMapSemanticGeometryBindingV1(raw) {
       || !/^[a-f0-9]{64}$/u.test(String(entry?.sha256 || ""))
       || ![rect?.xMin, rect?.xMax, rect?.yMin, rect?.yMax].every(
         (value) => Number.isFinite(value) && value >= 0 && value <= 1000)
+      || (entry.flipX !== undefined && typeof entry.flipX !== "boolean")
       || rect.xMin >= rect.xMax || rect.yMin >= rect.yMax) {
       fail("SEMANTIC_GEOMETRY_ART_OVERLAY_INVALID", seedId);
     }
@@ -325,7 +392,8 @@ export function createOfficialCompetitiveMapSemanticGeometryBindingV1(raw) {
       assetPath: String(entry.assetPath), sha256: String(entry.sha256),
       rectangleNormalized: { xMin: fixed(rect.xMin),
         xMax: fixed(rect.xMax), yMin: fixed(rect.yMin),
-        yMax: fixed(rect.yMax) } };
+        yMax: fixed(rect.yMax) },
+      ...(entry.flipX === true ? { flipX: true } : {}) };
   }) : [];
   if (artOverlays.length > 0 && (!/^[a-f0-9]{64}$/u.test(
     String(art.sha256 || ""))
@@ -339,7 +407,19 @@ export function createOfficialCompetitiveMapSemanticGeometryBindingV1(raw) {
     || raw.battlefield?.origin !== "bottom_left") {
     fail("SEMANTIC_GEOMETRY_COORDINATE_SPACE_INVALID", seedId);
   }
-  const regions = (raw.regions || []).map(normalizeRegion);
+  const sourcePixelPolicy = raw.review?.sourcePixelBoundaryPolicy;
+  if (sourcePixelPolicy !== undefined
+    && sourcePixelPolicy !== SEMANTIC_GEOMETRY_NATIVE_SOURCE_PIXEL_BOUNDARY_POLICY) {
+    fail("SEMANTIC_GEOMETRY_NATIVE_PIXEL_POLICY_INVALID", seedId);
+  }
+  if (sourcePixelPolicy && !/^[a-f0-9]{64}$/u.test(String(art.sha256 || ""))) {
+    fail("SEMANTIC_GEOMETRY_NATIVE_PIXEL_ART_HASH_REQUIRED", seedId);
+  }
+  const nativeSourceContext = sourcePixelPolicy
+    ? { width: art.pixelSize.width, height: art.pixelSize.height } : null;
+  const allowFineCovering = raw.review?.coveringCellIntersectionPolicy
+    === SEMANTIC_GEOMETRY_COVERING_CELL_INTERSECTION_POLICY;
+  const regions = (raw.regions || []).map(region => normalizeRegion(region, allowFineCovering, nativeSourceContext));
   if (regions.length < 1
     || new Set(regions.map((entry) => entry.regionId)).size !== regions.length) {
     fail("SEMANTIC_GEOMETRY_REGION_DENOMINATOR_INVALID", seedId);
@@ -361,9 +441,24 @@ export function createOfficialCompetitiveMapSemanticGeometryBindingV1(raw) {
     || !Array.isArray(review.ambiguities)) {
     fail("SEMANTIC_GEOMETRY_REVIEW_BLOCK_INVALID", seedId);
   }
+  const cellOwnershipPolicy = review.impassableCellOwnershipPolicy;
+  if (cellOwnershipPolicy !== undefined
+    && cellOwnershipPolicy !== SEMANTIC_GEOMETRY_EXCLUSIVE_CELL_OWNERSHIP_POLICY) {
+    fail("SEMANTIC_GEOMETRY_CELL_OWNERSHIP_POLICY_INVALID", seedId);
+  }
+  const coveringPolicy = review.coveringCellIntersectionPolicy;
+  if (coveringPolicy !== undefined
+    && coveringPolicy !== SEMANTIC_GEOMETRY_COVERING_CELL_INTERSECTION_POLICY) {
+    fail("SEMANTIC_GEOMETRY_COVERING_INTERSECTION_POLICY_INVALID", seedId);
+  }
+  const rimSelectionPolicy = review.localRampRimSelectionPolicy;
+  if (rimSelectionPolicy !== undefined
+    && rimSelectionPolicy !== "forward_ground_high_connector_v1") {
+    fail("SEMANTIC_GEOMETRY_LOCAL_RAMP_RIM_POLICY_INVALID", seedId);
+  }
   const body = {
     schema: OFFICIAL_COMPETITIVE_MAP_SEMANTIC_GEOMETRY_V1_SCHEMA,
-    version: "1.0.0",
+    version: nativeSourceContext ? "1.1.0" : "1.0.0",
     seedId,
     displayName: String(raw.displayName || seedId),
     gameEra: String(raw.gameEra || ""),
@@ -371,7 +466,7 @@ export function createOfficialCompetitiveMapSemanticGeometryBindingV1(raw) {
       pixelSize: { width: art.pixelSize.width, height: art.pixelSize.height },
       origin: "top_left", generatedOriginal: art.generatedOriginal === true,
       ...(artOverlays.length > 0 ? { sha256: art.sha256,
-        overlays: artOverlays } : {}) },
+        overlays: artOverlays } : nativeSourceContext ? { sha256: art.sha256 } : {}) },
     normalizedSpace: { width: 1000, height: 1000, origin: "bottom_left" },
     battlefield: { widthInches: Number(raw.battlefield.widthInches),
       heightInches: Number(raw.battlefield.heightInches), origin: "bottom_left" },
@@ -383,6 +478,13 @@ export function createOfficialCompetitiveMapSemanticGeometryBindingV1(raw) {
       method: String(review.method || ""),
       runtimePixelInference: false,
       contourToleranceNormalized: Number(review.contourToleranceNormalized),
+      ...(nativeSourceContext ? { sourcePixelBoundaryPolicy: sourcePixelPolicy } : {}),
+      ...(cellOwnershipPolicy !== undefined
+        ? { impassableCellOwnershipPolicy: cellOwnershipPolicy } : {}),
+      ...(coveringPolicy !== undefined
+        ? { coveringCellIntersectionPolicy: coveringPolicy } : {}),
+      ...(rimSelectionPolicy !== undefined
+        ? { localRampRimSelectionPolicy: rimSelectionPolicy } : {}),
       sourceTopologyAnchors: [...(review.sourceTopologyAnchors || [])],
       ambiguities: [...review.ambiguities] },
     counts: {
@@ -422,7 +524,9 @@ export function verifyOfficialCompetitiveMapSemanticGeometryBindingV1(binding) {
 }
 
 // Class separation review: impassable polygon area may not overlap any
-// standable/cover/grass polygon. Cliff edges and ramp connectors are linear
+// standable/cover/grass polygon; separately authored high surfaces may not
+// overlap each other. High/grass/cover layering remains legal. Cliff edges
+// and ramp connectors are linear
 // and intentionally touch their linked high-ground region. Containment inside
 // a reviewed HOLE of the other polygon is legal (e.g. a temple wall standing
 // in the jungle ring's measured clearing, or an island inside a lake).
@@ -470,6 +574,22 @@ export function auditSemanticGeometryClassSeparationV1(binding) {
         impassable[b].geometry.rings[0],
         impassable[b].geometry.rings.slice(1))) {
         violations.push(`${impassable[a].regionId} x ${impassable[b].regionId}`);
+      }
+    }
+  }
+  const highs = others.filter(entry => entry.semanticClass === "standable_high_ground");
+  for (let a = 0; a < highs.length; a += 1) {
+    const left = highs[a], leftBounds = ringBounds(left.geometry.rings[0]);
+    for (let b = a + 1; b < highs.length; b += 1) {
+      const right = highs[b], rightBounds = ringBounds(right.geometry.rings[0]);
+      // A common boundary (zero area), unlike overlapping tops, is legal.
+      if (Math.min(leftBounds.xMax, rightBounds.xMax)
+          <= Math.max(leftBounds.xMin, rightBounds.xMin)
+        || Math.min(leftBounds.yMax, rightBounds.yMax)
+          <= Math.max(leftBounds.yMin, rightBounds.yMin)) continue;
+      if (polygonsOverlap(left.geometry.rings[0], left.geometry.rings.slice(1),
+        right.geometry.rings[0], right.geometry.rings.slice(1))) {
+        violations.push(`${left.regionId} x ${right.regionId}`);
       }
     }
   }

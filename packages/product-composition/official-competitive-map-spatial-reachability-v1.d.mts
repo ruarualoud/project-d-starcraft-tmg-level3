@@ -33,3 +33,25 @@ export function auditOfficialCompetitiveMapSpatialReachabilityV1(input: {
 export function verifyOfficialCompetitiveMapSpatialReachabilityV1(
   audit: unknown,
 ): true;
+export function measureOfficialCompetitiveMapSpatialOpportunityV1(input: {
+  seedId: string;
+  battlefield: Readonly<{ widthInches: number; heightInches: number }>;
+  terrainPieces: readonly Readonly<Record<string, unknown>>[];
+  baseProfiles: readonly Readonly<Record<string, unknown>>[];
+  entryEdgesBySide: Readonly<Record<string, {
+    segments: readonly Readonly<Record<string, unknown>>[];
+  }>>;
+  missionMarkers: readonly Readonly<Record<string, unknown>>[];
+  areaTargets?: readonly Readonly<Record<string, unknown>>[];
+  exactSemanticTargets: true;
+  exactHighGroundRegions: readonly Readonly<Record<string, unknown>>[];
+  physicalClearancePolicy: "canonical_round_or_circumcircle_grid250_v1";
+  elevationPortals: readonly Readonly<{
+    portalId: string;
+    regionId: string;
+    groundCoordinate: Readonly<{ x: number; y: number }>;
+    highCoordinate: Readonly<{ x: number; y: number }>;
+    widthInches: number;
+    approachPath: readonly Readonly<{ x: number; y: number }>[];
+  }>[];
+}): Readonly<Record<string, unknown>>;

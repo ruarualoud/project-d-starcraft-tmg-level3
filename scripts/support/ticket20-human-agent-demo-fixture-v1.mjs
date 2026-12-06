@@ -8,6 +8,10 @@ import { STARCRAFT_TMG_TICKET_18_PORTABLE_STRATEGY_PACK_V2 } from
   "../../content/skill-generation/ticket-18-portable-strategy-pack-v2.mjs";
 import { createStarcraftTmgAuthoritativeEngine } from
   "../../packages/authoritative-engine/transition-v1.mjs";
+import { restoreStarcraftTmgFrozenMatchDependenciesV1 as registerResumedMatchDependencies } from
+  "../../packages/authoritative-engine/restore-frozen-match-dependencies-v1.mjs";
+import { createOfficialProductRoomSetupPortV1 } from
+  "../../packages/product-composition/official-product-room-setup-port-v1.mjs";
 import {
   createStarcraftTmgMatchDecisionContinuityV1,
 } from "../../packages/online-agent-session/match-decision-continuity-v1.mjs";
@@ -68,62 +72,6 @@ function ensure(condition, code, details = {}) {
   if (!condition) throw Object.assign(new Error(code), { code, ...details });
 }
 
-function registerResumedMatchDependencies(authorityEngine, binding,
-  initialStateAuthority, rulesRuntime) {
-  const supplied = initialStateAuthority.dependencies || {};
-  for (const kind of ["sourceSnapshot", "dataSnapshot", "geometryArtifact"]) {
-    const expected = binding.dependencies?.[kind];
-    ensure(expected && supplied[kind]?.content !== undefined,
-      "TICKET20_DEMO_RESUME_DEPENDENCY_UNAVAILABLE", { kind });
-    authorityEngine.registerDependency({ kind,
-      artifactId: expected.artifactId,
-      contentHash: expected.contentHash,
-      content: supplied[kind].content });
-  }
-  const generated = {
-    rulesArtifact: { kind: "rules-artifact",
-      rulesVersion: rulesRuntime.descriptor.rulesVersion,
-      rulesRuntimeBinding: binding.rulesRuntimeBinding },
-    executorArtifact: { kind: "executor-artifact",
-      authorityVersion: "starcraft_tmg_authority_v2",
-      rulesRuntimeHash: binding.rulesRuntimeBinding.runtimeHash,
-      catalogueHash: binding.rulesRuntimeBinding.catalogueHash,
-      executorManifest: rulesRuntime.descriptor.executorManifest },
-  };
-  for (const [kind, content] of Object.entries(generated)) {
-    const expected = binding.dependencies?.[kind];
-    ensure(expected, "TICKET20_DEMO_RESUME_DEPENDENCY_UNAVAILABLE", { kind });
-    authorityEngine.registerDependency({ kind,
-      artifactId: expected.artifactId,
-      contentHash: expected.contentHash,
-      content });
-  }
-  const expectedSchema = binding.dependencies?.actionSchema;
-  const actionSchema = Array.from({ length: 128 }, (_, index) => ({
-    kind: "action-schema",
-    schemaVersion: `hybrid_legal_space_v${index + 1}`,
-  })).find((content) => hash(content) === expectedSchema?.contentHash);
-  ensure(actionSchema, "TICKET20_DEMO_RESUME_ACTION_SCHEMA_UNAVAILABLE");
-  authorityEngine.registerDependency({ kind: "actionSchema",
-    artifactId: expectedSchema.artifactId,
-    contentHash: expectedSchema.contentHash,
-    content: actionSchema });
-  const display = binding.rulesDisplayBinding;
-  const rulesDisplay = `# Historical rules display\n\nFrozen rules version: `
-    + `${rulesRuntime.descriptor.rulesVersion}\n\nThis development artifact preserves `
-    + "the rules identity used by the match.";
-  authorityEngine.registerDependency({ kind: "rulesDisplay",
-    artifactId: display.artifactId,
-    contentHash: display.artifactHash,
-    mediaType: display.mediaType,
-    locale: display.locale,
-    content: rulesDisplay });
-  const verified = authorityEngine.verifyFrozenDependencies(binding);
-  ensure(verified.ok, "TICKET20_DEMO_RESUME_DEPENDENCY_QUARANTINED", {
-    reason: verified.reason,
-    quarantine: verified.quarantine,
-  });
-}
 
 function exactSupply(profile, currentModels) {
   const tier = profile.squadProfile.find((row) => row.minimumModels !== null
@@ -529,19 +477,22 @@ export function createTicket20DeterministicSkillGuidedDecisionPortV1(
 export async function createTicket20HumanAgentDemoFixtureV1(options = {}) {
   const root = path.resolve(options.root || path.join(
     path.dirname(fileURLToPath(import.meta.url)), "../.."));
+  // Code/assets and previously frozen production evidence may live in
+  // different worktrees. Never search for or regenerate a missing receipt.
+  const evidenceRoot = path.resolve(options.evidenceRoot || root);
   const roomId = String(options.roomId || "ticket20-human-agent-demo");
   const occurredAt = String(options.occurredAt
     || "2026-09-11T16:00:00.000Z");
   const now = typeof options.now === "function"
     ? options.now : () => new Date().toISOString();
   const loaded = await loadFormalFoundationalStrategyPackV1({
-    root,
+    root: evidenceRoot,
     manifest: STARCRAFT_TMG_TICKET_18_FOUNDATIONAL_STRATEGY_PACK_V1,
   });
-  const source = await loadOfficialDevelopmentTrancheSourceLockFixtureV1({ root });
+  const source = await loadOfficialDevelopmentTrancheSourceLockFixtureV1({ root: evidenceRoot });
   ensure(source.dataset.datasetHash === loaded.manifest.sourceBinding.dataset,
     "TICKET20_DEMO_DATASET_DRIFT");
-  const report11 = JSON.parse(await readFile(path.join(root,
+  const report11 = JSON.parse(await readFile(path.join(evidenceRoot,
     "build/ticket-11-rule-atoms-v1/official-dispute-resolution-rules-rule-slice-v1-report.json"),
   "utf8"));
   const get = (recordKey) => getOfficialCurrentProductRecord(source.dataset,
@@ -684,7 +635,7 @@ export async function createTicket20HumanAgentDemoFixtureV1(options = {}) {
       sourceBinding: loaded.manifest.sourceBinding,
       factionRecords: [terranCard, zergCard],
       sources: loaded.entries[0].skill.sourcePacket?.sources
-        || JSON.parse(await readFile(path.join(root,
+        || JSON.parse(await readFile(path.join(evidenceRoot,
           "build/ticket-18-faction-production-v1/terran_armed_forces-input.json"),
         "utf8")).frozenSources.prompt.sources,
     });
@@ -938,6 +889,11 @@ export async function createTicket20HumanAgentDemoFixtureV1(options = {}) {
     roomId,
     authorityEngine,
     roomRuntime,
+    productRoomSetup: createOfficialProductRoomSetupPortV1({
+      dataset: source.dataset, snapshot: source.snapshot,
+      existingRoomId: roomId, existingRoomRuntime: roomRuntime,
+      refereeCrypto: options.refereeCrypto, now,
+    }),
     rulesRuntime,
     createdRoom,
     botRuntime,
@@ -969,7 +925,7 @@ export async function createTicket20AgentAgentDemoFixtureV1(options = {}) {
   const now = typeof options.now === "function"
     ? options.now : () => new Date().toISOString();
   const portable = await loadPortableFoundationalStrategyPackV2({
-    root: path.resolve(options.root || path.join(
+    root: path.resolve(options.evidenceRoot || options.root || path.join(
       path.dirname(fileURLToPath(import.meta.url)), "../..")),
     manifest: STARCRAFT_TMG_TICKET_18_PORTABLE_STRATEGY_PACK_V2,
   });

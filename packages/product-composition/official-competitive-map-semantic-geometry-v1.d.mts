@@ -18,6 +18,10 @@ export type SemanticTerrainClassV1 =
   | "ordinary_cover";
 
 export const SEMANTIC_TERRAIN_CLASSES_V1: readonly SemanticTerrainClassV1[];
+export const SEMANTIC_GEOMETRY_EXCLUSIVE_CELL_OWNERSHIP_POLICY:
+  "exclusive_inscribed_high_structure_water_v1";
+export const SEMANTIC_GEOMETRY_COVERING_CELL_INTERSECTION_POLICY:
+  "positive_area_polygon_cell_v1";
 
 export interface SemanticGeometryPointV1 {
   readonly x: number;
@@ -42,6 +46,8 @@ export interface SemanticGeometryRegionV1 {
   readonly artEvidence: string;
   readonly reviewNote: string;
   readonly linkedRegionId: string | null;
+  /** Fine grass/cover requires the explicit positive-area covering policy. */
+  readonly rasterResolutionMilliInches?: 125;
   readonly geometry: SemanticGeometryShapeV1;
 }
 
@@ -56,6 +62,15 @@ export interface SemanticGeometryBindingV1 {
     pixelSize: Readonly<{ width: number; height: number }>;
     origin: "top_left";
     generatedOriginal: boolean;
+    overlays?: readonly Readonly<{
+      overlayId: string;
+      assetPath: string;
+      sha256: string;
+      rectangleNormalized: Readonly<{
+        xMin: number; xMax: number; yMin: number; yMax: number;
+      }>;
+      flipX?: true;
+    }>[];
   }>;
   readonly normalizedSpace: Readonly<{
     width: 1000; height: 1000; origin: "bottom_left";
@@ -71,6 +86,8 @@ export interface SemanticGeometryBindingV1 {
     method: string;
     runtimePixelInference: false;
     contourToleranceNormalized: number;
+    impassableCellOwnershipPolicy?: typeof SEMANTIC_GEOMETRY_EXCLUSIVE_CELL_OWNERSHIP_POLICY;
+    coveringCellIntersectionPolicy?: typeof SEMANTIC_GEOMETRY_COVERING_CELL_INTERSECTION_POLICY;
     sourceTopologyAnchors: readonly string[];
     ambiguities: readonly string[];
   }>;

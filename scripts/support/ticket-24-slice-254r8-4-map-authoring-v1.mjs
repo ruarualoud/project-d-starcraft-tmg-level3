@@ -54,6 +54,8 @@ function polygonRegion(regionId, label, semanticClass, rings, extra = {}) {
     artEvidence: extra.artEvidence || "",
     reviewNote: extra.reviewNote || "",
     linkedRegionId: extra.linkedRegionId || null,
+    ...(extra.rasterResolutionMilliInches === 125
+      ? { rasterResolutionMilliInches: 125 } : {}),
     geometry: { kind: "polygon", rings } };
 }
 function polylineRegion(regionId, label, pathPoints, linkedRegionId, extra = {}) {
@@ -72,7 +74,8 @@ function rampRegion(regionId, label, pathPoints, widthNormalized, linkedRegionId
     reviewNote: extra.reviewNote || "",
     linkedRegionId,
     geometry: { kind: "connector", path: pathPoints, widthNormalized,
-      connects: ["ground", "high"] } };
+      connects: ["ground", "high"],
+      ...(extra.approachPolicy ? { approachPolicy: extra.approachPolicy } : {}) } };
 }
 function cliffRunsFromRing(ring, rampCentres, clearanceNorm) {
   const excluded = ring.map(([x, y]) => rampCentres.some(([rx, ry]) => (
@@ -95,6 +98,32 @@ function cliffRunsFromRing(ring, rampCentres, clearanceNorm) {
     runs.push(current);
   }
   return runs.filter((run) => run.length >= 2);
+}
+function reviewedRampRimHint(ramp, ring) {
+  // Legacy reviewed centre stays byte-identical. An explicit connector has
+  // no centre field: derive its actual first contact with this measured rim,
+  // rather than inventing a midpoint or changing the connector endpoints.
+  if (Array.isArray(ramp.centre)) return ramp.centre;
+  if (!Array.isArray(ramp.path) || ramp.path.length < 2) {
+    throw new Error(`R8-4 ramp rim hint missing: ${ramp.regionId}`);
+  }
+  for (let p = 0; p < ramp.path.length - 1; p += 1) {
+    const [ax, ay] = ramp.path[p], [bx, by] = ramp.path[p + 1];
+    const dx = bx - ax, dy = by - ay, contacts = [];
+    for (let r = 0; r < ring.length; r += 1) {
+      const [cx, cy] = ring[r], [ex, ey] = ring[(r + 1) % ring.length];
+      const sx = ex - cx, sy = ey - cy, determinant = dx * sy - dy * sx;
+      if (Math.abs(determinant) < 1e-9) continue;
+      const qx = cx - ax, qy = cy - ay;
+      const t = (qx * sy - qy * sx) / determinant;
+      const u = (qx * dy - qy * dx) / determinant;
+      if (t >= -1e-9 && t <= 1 + 1e-9 && u >= -1e-9 && u <= 1 + 1e-9) {
+        contacts.push({ t, point: [ax + t * dx, ay + t * dy] });
+      }
+    }
+    if (contacts.length) return contacts.sort((a, b) => a.t - b.t)[0].point;
+  }
+  throw new Error(`R8-4 authored ramp has no measured rim contact: ${ramp.regionId}`);
 }
 function autoRampPath(component, centreNorm, inwardNorm = 15, outwardNorm = 40) {
   const ring = component.outer;
@@ -230,8 +259,11 @@ export function runMapMeasures(spec) {
       minCells: measure.minCells ?? 12,
       epsilon: measure.epsilon ?? 6 });
     out[key] = { predicateText: measure.text, grid, components,
-      picked: (measure.pick || []).map((index, order) => ({
-        name: measure.names[order], component: components[index] })),
+      picked: (measure.pick === "all"
+        ? components.map(component => component.index) : measure.pick || [])
+        .map((index, order) => ({
+          name: measure.pick === "all" ? `${measure.namePrefix}${index}`
+            : measure.names[order], component: components[index] })),
       gridHash: sha256(Buffer.from(grid)) };
   }
   return out;
@@ -241,17 +273,17 @@ export function buildMapRegions(spec, measures) {
   const regions = [];
   const byId = {};
   const put = (region) => { regions.push(region); byId[region.regionId] = region; };
-  const rampCentresByTarget = {};
+  const rampsByTarget = {};
   for (const ramp of spec.ramps || []) {
-    if (!rampCentresByTarget[ramp.linked]) rampCentresByTarget[ramp.linked] = [];
-    rampCentresByTarget[ramp.linked].push(ramp.centre);
+    if (!rampsByTarget[ramp.linked]) rampsByTarget[ramp.linked] = [];
+    rampsByTarget[ramp.linked].push(ramp);
   }
   for (const step of spec.regions) {
     if (step.kind === "measured") {
       const measure = measures[step.measureKey];
-      const picked = step.only
-        ? measure.picked.filter((entry) => step.only.includes(entry.name))
-        : measure.picked;
+      const picked = measure.picked.filter((entry) => (
+        (!step.only || step.only.includes(entry.name))
+          && (!step.exclude || !step.exclude.includes(entry.name))));
       for (const { name, component } of picked) {
         const targetName = step.namePrefix ? `${step.namePrefix}${name}` : name;
         const rings = step.dilateNorm || step.insetNorm
@@ -270,12 +302,14 @@ export function buildMapRegions(spec, measures) {
             })]
             : rings, {
           rulesSemantics: step.rulesSemantics,
+          rasterResolutionMilliInches: step.rasterResolutionMilliInches,
           artEvidence: `measured (predicate ${step.measureKey}: ${measure.predicateText}); component #${component.index}, ${component.size} cells${step.dilateNorm ? `, dilated ${step.dilateNorm} norm to a capsule for reliable 0.25in covering rasterization` : ""}`,
           reviewNote: step.reviewNote || "",
         }));
         if (step.semanticClass === "standable_high_ground") {
           const runs = cliffRunsFromRing(component.outer,
-            rampCentresByTarget[targetName] || [],
+            (rampsByTarget[targetName] || []).map(ramp =>
+              reviewedRampRimHint(ramp, component.outer)),
             spec.rampClearanceNorm ?? 45);
           runs.forEach((run, index) => {
             put(polylineRegion(`${targetName}_cliff_${index + 1}`,
@@ -288,7 +322,8 @@ export function buildMapRegions(spec, measures) {
       put(polygonRegion(step.regionId, step.label, step.semanticClass,
         step.rings, {
           rulesSemantics: step.rulesSemantics,
-          artEvidence: step.artEvidence, reviewNote: step.reviewNote || "" }));
+          artEvidence: step.artEvidence, reviewNote: step.reviewNote || "",
+          rasterResolutionMilliInches: step.rasterResolutionMilliInches }));
     } else if (step.kind === "handPolyline") {
       put(polylineRegion(step.regionId, step.label, step.path,
         step.linkedRegionId, { artEvidence: step.artEvidence,
@@ -299,7 +334,7 @@ export function buildMapRegions(spec, measures) {
     if (Array.isArray(ramp.path)) {
       put(rampRegion(ramp.regionId, ramp.label, ramp.path,
         ramp.widthNormalized, ramp.linked, { artEvidence: ramp.artEvidence,
-          reviewNote: ramp.reviewNote || "" }));
+          reviewNote: ramp.reviewNote || "", approachPolicy: ramp.approachPolicy }));
       continue;
     }
     const target = measures[ramp.measureKey]?.picked.find((entry) => (
@@ -322,7 +357,119 @@ export function buildMapRegions(spec, measures) {
   return regions;
 }
 
-export function buildMapRawBinding(spec, regions) {
+// Offline-only, opt-in source admission. Legacy content/Rooms keep their
+// original normalization and identity; no runtime geometry is repaired here.
+// Integer thousandths match the source normalizer's three-decimal precision.
+export function auditMapSourceSimpleRingsV1(regions) {
+  const issues = [];
+  let polygonCount = 0;
+  let ringCount = 0;
+  const equal = (a, b) => a[0] === b[0] && a[1] === b[1];
+  const orient = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1])
+    - (b[1] - a[1]) * (c[0] - a[0]);
+  const onSegment = (p, a, b) => orient(a, b, p) === 0
+    && p[0] >= Math.min(a[0], b[0]) && p[0] <= Math.max(a[0], b[0])
+    && p[1] >= Math.min(a[1], b[1]) && p[1] <= Math.max(a[1], b[1]);
+  const intersects = (a, b, c, d) => {
+    const abC = orient(a, b, c); const abD = orient(a, b, d);
+    const cdA = orient(c, d, a); const cdB = orient(c, d, b);
+    return Math.sign(abC) * Math.sign(abD) < 0
+        && Math.sign(cdA) * Math.sign(cdB) < 0
+      || abC === 0 && onSegment(c, a, b)
+      || abD === 0 && onSegment(d, a, b)
+      || cdA === 0 && onSegment(a, c, d)
+      || cdB === 0 && onSegment(b, c, d);
+  };
+  const inside = (point, ring) => {
+    let hit = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const a = ring[i]; const b = ring[j];
+      if ((a[1] > point[1]) !== (b[1] > point[1])
+        && point[0] < (b[0] - a[0]) * (point[1] - a[1])
+          / (b[1] - a[1]) + a[0]) hit = !hit;
+    }
+    return hit;
+  };
+  for (const region of regions) {
+    if (region.geometry.kind !== "polygon") continue;
+    polygonCount += 1;
+    const rings = region.geometry.rings.map(raw => {
+      const ring = raw.map(point => [
+        Math.round(Number(point[0] ?? point.x) * 1000),
+        Math.round(Number(point[1] ?? point.y) * 1000),
+      ]);
+      // An explicit terminal closure is a representation, not an extra edge.
+      if (ring.length > 1 && equal(ring[0], ring.at(-1))) ring.pop();
+      return ring;
+    });
+    ringCount += rings.length;
+    for (const [ringIndex, ring] of rings.entries()) {
+      const add = (kind, details = {}) => issues.push({ regionId: region.regionId,
+        ringIndex, kind, ...details });
+      if (ring.length < 3 || ring.some(point => point.some(value =>
+        !Number.isFinite(value) || value < 0 || value > 1000000))) {
+        add("invalid_ring_points"); continue;
+      }
+      for (let i = 0; i < ring.length; i += 1) {
+        const next = (i + 1) % ring.length;
+        if (equal(ring[i], ring[next])) add("zero_length_edge", { edgeIndices: [i] });
+        const previous = ring[(i + ring.length - 1) % ring.length];
+        if (orient(previous, ring[i], ring[next]) === 0
+          && (previous[0] - ring[i][0]) * (ring[next][0] - ring[i][0])
+            + (previous[1] - ring[i][1]) * (ring[next][1] - ring[i][1]) > 0) {
+          add("adjacent_edge_backtrack", { edgeIndices:
+            [(i + ring.length - 1) % ring.length, i] });
+        }
+        for (let j = i + 1; j < ring.length; j += 1) {
+          if (j === next || i === 0 && j === ring.length - 1) continue;
+          if (intersects(ring[i], ring[next], ring[j], ring[(j + 1) % ring.length])) {
+            add("nonadjacent_edge_intersection", { edgeIndices: [i, j],
+              edges: [[ring[i], ring[next]], [ring[j], ring[(j + 1) % ring.length]]]
+                .map(edge => edge.map(point => point.map(value => value / 1000))) });
+          }
+        }
+      }
+    }
+    // Simple individual rings are insufficient: holes cannot touch/cross the
+    // exterior, intersect one another, or be nested under this outer-minus-holes contract.
+    if (rings.some(ring => ring.length < 3
+      || ring.some(point => point.some(value => !Number.isFinite(value))))) continue;
+    for (let hole = 1; hole < rings.length; hole += 1) {
+      if (!inside(rings[hole][0], rings[0])) issues.push({ regionId: region.regionId,
+        ringIndex: hole, kind: "hole_outside_exterior" });
+      for (let other = 0; other < hole; other += 1) {
+        const left = rings[other]; const right = rings[hole];
+        let crossing = null;
+        for (let i = 0; i < left.length && !crossing; i += 1) {
+          for (let j = 0; j < right.length; j += 1) {
+            if (intersects(left[i], left[(i + 1) % left.length],
+              right[j], right[(j + 1) % right.length])) { crossing = [i, j]; break; }
+          }
+        }
+        if (crossing) issues.push({ regionId: region.regionId, ringIndex: hole,
+          otherRingIndex: other, kind: "ring_boundary_intersection", edgeIndices: crossing });
+        else if (other > 0 && (inside(left[0], right) || inside(right[0], left))) {
+          issues.push({ regionId: region.regionId, ringIndex: hole,
+            otherRingIndex: other, kind: "nested_holes" });
+        }
+      }
+    }
+  }
+  return { schema: "offline_map_source_simple_rings_v1", version: "1.0.0",
+    polygonCount, ringCount, certified: issues.length === 0, issues,
+    runtimeGeometryChanged: false, trainingTruth: false };
+}
+
+export function buildMapRawBinding(spec, regions, { requireSimpleRings = false } = {}) {
+  if (requireSimpleRings) {
+    const report = auditMapSourceSimpleRingsV1(regions);
+    if (!report.certified) {
+      const first = report.issues[0];
+      const error = new Error(`MAP_SOURCE_POLYGON_NOT_SIMPLE:${first.regionId}:${first.ringIndex}:${first.kind}`);
+      error.simpleRingReport = report;
+      throw error;
+    }
+  }
   return {
     schema: "starcraft_tmg_competitive_map_semantic_geometry_binding_v1",
     version: spec.bindingVersion || "2.0.0",
@@ -335,10 +482,15 @@ export function buildMapRawBinding(spec, regions) {
     rulesAuthorityBeforeIntegration: false,
     trainingTruth: false,
     review: {
-      authoredAt: REVIEW_DATE, author: REVIEW_AUTHOR,
-      method: "cv_candidate_human_reviewed_r8-4",
+      authoredAt: spec.review?.authoredAt || REVIEW_DATE,
+      author: spec.review?.author || REVIEW_AUTHOR,
+      method: spec.review?.method || "cv_candidate_human_reviewed_r8-4",
       runtimePixelInference: false,
       contourToleranceNormalized: 16,
+      ...(spec.review?.impassableCellOwnershipPolicy !== undefined
+        ? { impassableCellOwnershipPolicy: spec.review.impassableCellOwnershipPolicy } : {}),
+      ...(spec.review?.coveringCellIntersectionPolicy !== undefined
+        ? { coveringCellIntersectionPolicy: spec.review.coveringCellIntersectionPolicy } : {}),
       sourceTopologyAnchors: [],
       ambiguities: [...spec.ambiguities],
     },
@@ -397,7 +549,7 @@ export function buildLayerA(spec, rawBinding, measures) {
     battlefield: structuredClone(rawBinding.battlefield),
     partitions,
     review: {
-      authoredAt: REVIEW_DATE, author: REVIEW_AUTHOR,
+      authoredAt: rawBinding.review.authoredAt, author: rawBinding.review.author,
       method: rawBinding.review.method,
       toolchain: "ticket-24-slice-254r8-2-measure-kit-v1",
       candidateContoursOnly: "visual classes carry no rules semantics",
@@ -415,10 +567,43 @@ async function main() {
   const args = process.argv.slice(2);
   const slug = args[args.indexOf("--map") + 1];
   if (!slug) throw new Error("--map <slug> required");
+  const option = name => args.find(arg => arg.startsWith(`--${name}=`))
+    ?.slice(name.length + 3);
+  const specFile = option("spec-file");
+  const candidateDir = option("output-dir");
+  const candidateExport = option("candidate-export");
+  const measurementsFile = option("measurements-file");
+  if (specFile || candidateDir || candidateExport) {
+    if (!specFile || !candidateDir || !candidateExport
+      || !path.resolve(ROOT, specFile).startsWith(path.join(ROOT, "scripts") + path.sep)
+      || !path.resolve(ROOT, candidateDir).startsWith(path.join(ROOT, "build") + path.sep)
+      || !/^[A-Z_]+_SEMANTIC_GEOMETRY_V\d+$/.test(candidateExport)
+      || args.includes("--write-content")) {
+      throw new Error("R8_4_ISOLATED_CANDIDATE_ARGUMENTS_INVALID");
+    }
+  }
   const specModule = await import(
-    path.join(ROOT, "scripts/support/r8-4-map-specs", `${slug}.mjs`));
+    specFile ? path.resolve(ROOT, specFile)
+      : path.join(ROOT, "scripts/support/r8-4-map-specs", `${slug}.mjs`));
   const spec = specModule.default || specModule.SPEC;
-  const measures = runMapMeasures(spec);
+  if (candidateExport && sha256(readFileSync(path.resolve(ROOT,
+    spec.art.assetPath.replace(/^\//, "")))) !== spec.art.sha256) {
+    throw new Error("R8_4_CANDIDATE_ART_SOURCE_MISMATCH");
+  }
+  let measures;
+  if (measurementsFile) {
+    if (!candidateExport || !path.resolve(ROOT, measurementsFile)
+      .startsWith(path.join(ROOT, "build") + path.sep)) {
+      throw new Error("R8_4_MEASUREMENT_RESUME_ARGUMENT_INVALID");
+    }
+    const saved = JSON.parse(readFileSync(path.resolve(ROOT, measurementsFile), "utf8"));
+    if (saved.schema !== "ticket24_offline_author_measurements_snapshot_v1"
+      || saved.seedId !== spec.seedId || saved.bindingVersion !== spec.bindingVersion
+      || saved.artSha256 !== spec.art.sha256) {
+      throw new Error("R8_4_MEASUREMENT_RESUME_INPUT_MISMATCH");
+    }
+    measures = saved.measures;
+  } else measures = runMapMeasures(spec);
   if (args.includes("--survey")) {
     for (const [key, measure] of Object.entries(measures)) {
       console.log(`\n== ${slug} / ${key}: ${measure.components.length} components ==`);
@@ -434,16 +619,48 @@ async function main() {
     }
     return;
   }
+  const dir = candidateDir ? path.resolve(ROOT, candidateDir) : path.join(OUT_ROOT, slug);
+  if (candidateExport) {
+    // Preserve expensive source measurement BEFORE downstream authoring can
+    // fail. Reuse is explicit and limited to the same frozen spec version/ART;
+    // changing measurement input requires a new version, not silent recovery.
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, "measurement-snapshot.json"), JSON.stringify({
+      schema: "ticket24_offline_author_measurements_snapshot_v1",
+      seedId: spec.seedId, bindingVersion: spec.bindingVersion,
+      artSha256: spec.art.sha256, measurementsReused: Boolean(measurementsFile),
+      measures,
+    }, (key, value) => key === "grid" || key === "cells" ? null : value, 2));
+  }
   const regions = buildMapRegions(spec, measures);
-  const raw = buildMapRawBinding(spec, regions);
+  let raw;
+  try {
+    raw = buildMapRawBinding(spec, regions, { requireSimpleRings: Boolean(candidateExport) });
+  } catch (error) {
+    if (error.simpleRingReport) {
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(path.join(dir, "simple-ring-preflight.json"),
+        JSON.stringify({ ...error.simpleRingReport, seedId: spec.seedId,
+          artSha256: spec.art.sha256 }, null, 2));
+    }
+    throw error;
+  }
   const binding = createOfficialCompetitiveMapSemanticGeometryBindingV1(raw);
   const layerA = buildLayerA(spec, raw, measures);
-  const dir = path.join(OUT_ROOT, slug);
   mkdirSync(dir, { recursive: true });
+  if (candidateExport) writeFileSync(path.join(dir, "simple-ring-preflight.json"),
+    JSON.stringify({ ...auditMapSourceSimpleRingsV1(binding.regions),
+      seedId: spec.seedId, artSha256: spec.art.sha256,
+      bindingHash: binding.bindingHash }, null, 2));
   writeFileSync(path.join(dir, "layer-b-binding.json"),
     JSON.stringify(binding, null, 2));
   writeFileSync(path.join(dir, "layer-a-art-partition.json"),
     JSON.stringify(layerA, null, 2));
+  if (candidateExport) {
+    writeFileSync(path.join(dir, "candidate-binding.mjs"),
+      "// Isolated offline authoring output; no runtime image inference or gallery promotion.\n"
+      + `export const ${candidateExport} = Object.freeze(${JSON.stringify(raw, null, 2)});\n`);
+  }
   if (args.includes("--write-content")) {
     mkdirSync(CONTENT_DIR, { recursive: true });
     const constBase = slug.replace(/-/g, "_").toUpperCase();

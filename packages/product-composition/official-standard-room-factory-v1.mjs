@@ -103,6 +103,8 @@ import { createOfficialCompetitiveMapTabletopAdapterCatalogueV1 } from
   "./official-competitive-map-tabletop-adapter-v1.mjs";
 import { createOfficialCompetitiveMapSeedCatalogueV1 } from
   "./official-competitive-map-seed-catalogue-v1.mjs";
+import { compileOfficialPremadeMapRoomSourceV1, getOfficialPremadeMapRoomSeedV1 } from
+  "./official-premade-map-room-source-v1.mjs";
 import { resolveOfficialStarcraft2MapGalleryArtAssetV1 } from
   "./official-starcraft-2-map-gallery-v1.mjs";
 import { createOfficialStandardActionRouteCatalogueV1 } from
@@ -656,33 +658,44 @@ export function createOfficialStandardRoomInitialStateAuthorityV1(input = {}) {
   if (mapConfiguration) {
     const roomId = String(input.roomId || "").trim();
     if (!roomId) fail("STANDARD_ROOM_COMPETITIVE_MAP_ROOM_ID_REQUIRED");
-    const adapterCatalogue =
-      createOfficialCompetitiveMapTabletopAdapterCatalogueV1();
-    competitiveMapCompilation = compileOfficialCompetitiveMapTwoLayerV1({
-      adapterCatalogue,
-      seedId: mapConfiguration.seedId,
-      elementSelections: mapConfiguration.elementSelections || [],
-      passageSelections: mapConfiguration.passageSelections || [],
-    });
-    const seedEntry = createOfficialCompetitiveMapSeedCatalogueV1().seeds
-      .find((entry) => entry.seedId === competitiveMapCompilation.seedId);
-    if (!seedEntry) {
-      fail("STANDARD_ROOM_COMPETITIVE_MAP_GALLERY_ENTRY_MISSING",
-        competitiveMapCompilation.seedId);
+    const semanticTerrain = object(mapConfiguration.semanticTerrain)
+      ? mapConfiguration.semanticTerrain : null;
+    let adapterCatalogue;
+    if (getOfficialPremadeMapRoomSeedV1(mapConfiguration.seedId)) {
+      const source = compileOfficialPremadeMapRoomSourceV1({
+        seedId: mapConfiguration.seedId, semanticTerrain,
+      });
+      adapterCatalogue = source.adapterCatalogue;
+      competitiveMapCompilation = source.compilation;
+      competitiveMapMetadata = source.metadata;
+    } else {
+      adapterCatalogue = createOfficialCompetitiveMapTabletopAdapterCatalogueV1();
+      competitiveMapCompilation = compileOfficialCompetitiveMapTwoLayerV1({
+        adapterCatalogue,
+        seedId: mapConfiguration.seedId,
+        elementSelections: mapConfiguration.elementSelections || [],
+        passageSelections: mapConfiguration.passageSelections || [],
+      });
+      const seedEntry = createOfficialCompetitiveMapSeedCatalogueV1().seeds
+        .find((entry) => entry.seedId === competitiveMapCompilation.seedId);
+      if (!seedEntry) {
+        fail("STANDARD_ROOM_COMPETITIVE_MAP_GALLERY_ENTRY_MISSING",
+          competitiveMapCompilation.seedId);
+      }
+      const classicRestrictedVariant = competitiveMapCompilation.artLayer
+        .routeTreatments.some((entry) => (
+          entry.restrictionDisclosureRequired === true));
+      const artAsset = seedEntry.gameEra === "brood_war"
+        ? resolveOfficialBroodWarMapGalleryArtAssetV1(seedEntry.seedId, {
+          classicRestrictedVariant,
+        })
+        : resolveOfficialStarcraft2MapGalleryArtAssetV1(seedEntry.seedId);
+      competitiveMapMetadata = {
+        displayName: seedEntry.displayName,
+        gameEra: seedEntry.gameEra,
+        artAssetPath: artAsset.path,
+      };
     }
-    const classicRestrictedVariant = competitiveMapCompilation.artLayer
-      .routeTreatments.some((entry) => (
-        entry.restrictionDisclosureRequired === true));
-    const artAsset = seedEntry.gameEra === "brood_war"
-      ? resolveOfficialBroodWarMapGalleryArtAssetV1(seedEntry.seedId, {
-        classicRestrictedVariant,
-      })
-      : resolveOfficialStarcraft2MapGalleryArtAssetV1(seedEntry.seedId);
-    competitiveMapMetadata = {
-      displayName: seedEntry.displayName,
-      gameEra: seedEntry.gameEra,
-      artAssetPath: artAsset.path,
-    };
     // Ticket 24 / Slice 254-R8-11: opt-in semantic-map terrain route. When
     // the caller pins a registered semantic binding, the room freeze
     // certifies the SAME-version semantic map terrain (authored art-true
@@ -690,8 +703,6 @@ export function createOfficialStandardRoomInitialStateAuthorityV1(input = {}) {
     // whose quadrant/centre/fire-lane invariants are category-specific to
     // rectangular premade arrangements. The default path is byte-identical
     // when `semanticTerrain` is absent.
-    const semanticTerrain = object(mapConfiguration.semanticTerrain)
-      ? mapConfiguration.semanticTerrain : null;
     if (semanticTerrain) {
       semanticRoomFreezeResult =
         certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1({
@@ -699,6 +710,7 @@ export function createOfficialStandardRoomInitialStateAuthorityV1(input = {}) {
           compilation: competitiveMapCompilation,
           roomId,
           semanticTerrain,
+          dataset,
           participantIds: [...SIDE_KEYS],
           deploymentGeometryBinding: geometryBinding,
           deploymentGeometryDataBundle: geometryBundle,
@@ -752,6 +764,7 @@ export function createOfficialStandardRoomInitialStateAuthorityV1(input = {}) {
     mapSeedId: competitiveMapCompilation?.seedId,
     mapDisplayName: competitiveMapMetadata?.displayName,
     mapGameEra: competitiveMapMetadata?.gameEra,
+    mapSourceFamily: competitiveMapMetadata?.mapSourceFamily,
     mapArtAssetPath: competitiveMapMetadata?.artAssetPath,
     mapArtOverlays: mapConfiguration?.semanticTerrain?.binding?.art?.overlays,
     engagementScale: competitiveMapCompilation?.engagementScale,

@@ -8,6 +8,8 @@ import {
 } from "../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs";
 import { deriveOfficialModelSurfacePlacementV2 } from
   "../rule-atoms/official-engagement-graph-v2.mjs";
+import { deriveOfficialSemanticSurfaceSupportV1 } from
+  "../rule-atoms/official-semantic-surface-support-v1.mjs";
 import { projectOfficialHorizontalCoherencyV1 } from
   "../product-composition/official-characteristic-status-family-adapter-v1.mjs";
 import { createOfficialUnitLifecycleFamilyAdapterV1 } from
@@ -368,12 +370,16 @@ function minimumEnemyGapFailure(footprint, blocker, input = {}) {
 function availablePackedFootprint(footprint, state, blockers, selected,
   hardConstraints = {}) {
   if (!footprintInsideBattlefield(footprint, state)) return false;
+  const candidateBounds = footprintBounds(footprint);
   for (const blocker of blockers) {
-    const relation = evaluateOfficialPhysicalFootprintRelationV1({
+    // Disjoint bounding boxes cannot contain intersecting model bases.
+    // Keep the exact relation for all potentially overlapping footprints;
+    // enemy minimum-gap rules are independent and remain checked below.
+    if (boundsMayOverlap(candidateBounds, blocker.bounds)
+      && evaluateOfficialPhysicalFootprintRelationV1({
       left: footprint,
       right: blocker.footprint,
-    });
-    if (relation.overlappingInteriors) return false;
+    }).overlappingInteriors) return false;
     if (minimumEnemyGapFailure(footprint, blocker, hardConstraints)) {
       return false;
     }
@@ -905,7 +911,8 @@ function solveIntentFormationRows(input) {
       input.minimumEnemyGapMilliInchesExclusive,
   };
   if (!availablePackedFootprint(leaderFootprint, state, blockers, [],
-    hardConstraints)) {
+    hardConstraints) || (input.placementAllowed
+      && !input.placementAllowed(leaderProfile, leaderPoint, 0))) {
     return null;
   }
   const selected = [{ profile: leaderProfile, footprint: leaderFootprint,
@@ -965,7 +972,8 @@ function solveIntentFormationRows(input) {
       for (const rotationDegrees of rotations) {
         const footprint = footprintAt(profile, entry.point, rotationDegrees);
         if (!availablePackedFootprint(footprint, state, blockers, selected,
-          hardConstraints)) {
+          hardConstraints) || (input.placementAllowed
+            && !input.placementAllowed(profile, entry.point, rotationDegrees))) {
           continue;
         }
         candidates.push({
@@ -1431,6 +1439,46 @@ function relocationCandidates(domain, request) {
     right.anchor.xMilliInches - preferred.xMilliInches,
     right.anchor.yMilliInches - preferred.yMilliInches,
   ) || left.patternId.localeCompare(right.patternId));
+}
+
+// A caller may propose a route, but only current Rules can authorize it.
+// Keep its waypoints/access-point declarations together with the complete
+// endpoint layout instead of replacing the route with a straight segment.
+function pathBoundFormationCandidates(source, request) {
+  const path = request.leadingPath;
+  if (!new Set(["move", "run", "disengage"]).has(source.actionType)
+    || !Array.isArray(path) || path.length < 1 || path.length > 64
+    || path.some(p => !object(p)
+      || !Number.isSafeInteger(p.xMilliInches)
+      || !Number.isSafeInteger(p.yMilliInches)
+      || !new Set(["ground", "mid", "high"]).has(p.elevation))
+    || (request.formationElevation !== undefined
+      && (!new Set(["ground", "mid", "high"]).has(request.formationElevation)
+        || request.formationElevation !== path.at(-1).elevation))) {
+    throw new TypeError("LEGAL_FORMATION_LEADING_PATH_INVALID");
+  }
+  return TRANSFORMS.map(transform => ({
+    parameters: { leadingModelId: source.constraints.modelProfiles[0].modelId,
+      path: clone(path), placements: [],
+      elevationTransitions: clone(request.elevationTransitions || []) },
+    patternId: `provided-path-${transform.id}`,
+    anchor: { xMilliInches: path.at(-1).xMilliInches,
+      yMilliInches: path.at(-1).yMilliInches },
+    modelProfiles: source.constraints.modelProfiles,
+    fixedLeadingPath: true,
+  }));
+}
+
+function formationSurfaceAt(state, actor, profile, point, rotationDegrees) {
+  const semantic = deriveOfficialSemanticSurfaceSupportV1(state,
+    footprintAt(profile, point, rotationDegrees));
+  if (semantic) return semantic;
+  const model = actor.models.find(m => m.id === profile.modelId);
+  return deriveOfficialModelSurfacePlacementV2({ ...state, pieces: [{ ...actor,
+    models: [{ ...model, xInches: point.xMilliInches / 1000,
+      yInches: point.yMilliInches / 1000,
+      baseRotationDegrees: rotationDegrees }] }] },
+  { pieceId: actor.id, modelId: profile.modelId });
 }
 
 function chargeResolutionCandidates(state, domain, request) {
@@ -2251,11 +2299,26 @@ function solveGeneratedCandidateIntent(state, source, candidate, request,
     targetIndex: searchContext.targetIndex,
     minimumEnemyGapMilliInchesExclusive:
       source.constraints?.minimumEnemyGapMilliInchesExclusive,
+    ...(candidate.fixedLeadingPath && request.formationElevation ? {
+      placementAllowed: (profile, point, rotation) => formationSurfaceAt(
+        state, actor, profile, point, rotation).elevation
+          === request.formationElevation,
+    } : {}),
   });
   if (!solved) return null;
   const parameters = clone(candidate.parameters);
-  const rows = solved.rows;
-  if (object(parameters.placementPlan)) {
+  const rows = candidate.fixedLeadingPath ? solved.rows.map(row => {
+    const profile = profiles.find(p => p.modelId === row.modelId);
+    const surface = formationSurfaceAt(state, actor, profile, row, row.rotationDegrees);
+    return { ...row, elevation: surface.elevation,
+      supportTerrainIds: [...surface.supportTerrainIds] };
+  }) : solved.rows;
+  if (candidate.fixedLeadingPath) {
+    if (rows[0].elevation !== parameters.path.at(-1).elevation) return null;
+    parameters.leadingModelId = rows[0].modelId;
+    parameters.path.at(-1).supportTerrainIds = [...rows[0].supportTerrainIds];
+    parameters.placements = rows.slice(1);
+  } else if (object(parameters.placementPlan)) {
     parameters.placementPlan.leadingModelId = rows[0].modelId;
     parameters.placementPlan.placements = rows;
   } else if (source.actionType === "resolve_relocation_ability") {
@@ -2899,7 +2962,9 @@ export function searchStarcraftTmgLegalFormationOptionsV1(input = {}) {
     ?? DEFAULT_MAX_ATTEMPTS);
   const maximumCandidateAttempts = Number.isSafeInteger(requestedAttempts)
     ? Math.max(1, Math.min(20_000, requestedAttempts)) : DEFAULT_MAX_ATTEMPTS;
-  const generated = source.actionType === "deploy"
+  const generated = request.leadingPath !== undefined
+    ? pathBoundFormationCandidates(source, request)
+    : source.actionType === "deploy"
     ? deployCandidates(domain, request)
     : source.actionType === "resolve_charge"
       ? chargeResolutionCandidates(state, domain, request)

@@ -54,12 +54,18 @@ import { compileOfficialCompetitiveMapSemanticRulesGeometryV1,
   certifyOfficialCompetitiveMapSemanticTerrainV1,
   createOfficialSemanticHeightTierLedgerRowsV1,
   snapSemanticMapPreviewCoordinateV1,
+  verifyOfficialCompetitiveMapSemanticRulesGeometryV1,
   verifyOfficialCompetitiveMapSemanticTerrainCertificateV1 } from
   "./official-competitive-map-semantic-rules-adapter-v1.mjs";
 import { getOfficialCompetitiveMapTabletopAdapterV1 } from
   "./official-competitive-map-tabletop-adapter-v1.mjs";
+import { certifyOfficialSemanticRampAdmissionV1,
+  verifyOfficialSemanticRampAdmissionV1 } from
+  "./official-semantic-ramp-admission-v1.mjs";
 import { SEMANTIC_RULES_CELL_RESOLUTION_MILLI_INCHES } from
   "./official-competitive-map-semantic-rules-adapter-v1.mjs";
+import { CANONICAL_ROUND_CLEARANCE_GRID250_V1 } from
+  "./official-competitive-map-spatial-reachability-v1.mjs";
 
 export const OFFICIAL_COMPETITIVE_MAP_SEMANTIC_ROOM_FREEZE_V1_SCHEMA =
   "starcraft_tmg_competitive_map_semantic_room_freeze_v1";
@@ -67,6 +73,18 @@ export const OFFICIAL_COMPETITIVE_MAP_SEMANTIC_ROOM_FREEZE_V1_VERSION = "1.0.0";
 export const SEMANTIC_ROOM_OVERLAY_V1_SCHEMA =
   "starcraft_tmg_ticket_24_r8_9_semantic_room_overlay_receipt_v1";
 export const SEMANTIC_ROOM_OVERLAY_V1_VERSION = "1.0.0";
+export const SEMANTIC_ROOM_OVERLAY_EXACT_GATE_CELLS_V2 =
+  "exact_gate_cells_v2";
+export const SEMANTIC_ROOM_OVERLAY_LOCAL_RAMP_CORRIDOR_V3 =
+  "local_ramp_corridor_v3_1";
+export const SEMANTIC_ROOM_OVERLAY_V2_SCHEMA =
+  "starcraft_tmg_ticket_24_semantic_room_overlay_receipt_v2";
+export const SEMANTIC_ROOM_OVERLAY_V2_VERSION = "2.0.0";
+export const SEMANTIC_ROOM_OVERLAY_V3_SCHEMA =
+  "starcraft_tmg_ticket_24_semantic_room_overlay_receipt_v3";
+export const SEMANTIC_ROOM_OVERLAY_V3_VERSION = "3.1.0";
+export const SEMANTIC_ROOM_PREMADE_PROFILE_OVERLAY_V1_SCHEMA =
+  "starcraft_tmg_official_premade_profile_room_overlay_v1";
 
 const CELL = SEMANTIC_RULES_CELL_RESOLUTION_MILLI_INCHES; // 250 milli-inch
 const GATE_MARGIN_MILLI = 1000; // 1in safety margin around the ramp capsule
@@ -112,17 +130,67 @@ function rectBounds(rects) {
     Math.min(...rects.map((entry) => entry.minYMilliInches)),
     Math.max(...rects.map((entry) => entry.maxYMilliInches)));
 }
+function pointRectDistance(point, rect) {
+  return Math.hypot(
+    Math.max(rect.minXMilliInches - point.xMilliInches, 0,
+      point.xMilliInches - rect.maxXMilliInches),
+    Math.max(rect.minYMilliInches - point.yMilliInches, 0,
+      point.yMilliInches - rect.maxYMilliInches));
+}
+function pointSegmentDistance(point, start, end) {
+  const dx = end.xMilliInches - start.xMilliInches;
+  const dy = end.yMilliInches - start.yMilliInches;
+  const lengthSquared = dx * dx + dy * dy;
+  if (lengthSquared === 0) return Math.hypot(point.xMilliInches
+    - start.xMilliInches, point.yMilliInches - start.yMilliInches);
+  const ratio = Math.max(0, Math.min(1,
+    ((point.xMilliInches - start.xMilliInches) * dx
+      + (point.yMilliInches - start.yMilliInches) * dy) / lengthSquared));
+  return Math.hypot(point.xMilliInches - start.xMilliInches - ratio * dx,
+    point.yMilliInches - start.yMilliInches - ratio * dy);
+}
+function segmentIntersectsRect(start, end, rect) {
+  const dx = end.xMilliInches - start.xMilliInches;
+  const dy = end.yMilliInches - start.yMilliInches;
+  let minimum = 0;
+  let maximum = 1;
+  for (const [direction, offset] of [
+    [-dx, start.xMilliInches - rect.minXMilliInches],
+    [dx, rect.maxXMilliInches - start.xMilliInches],
+    [-dy, start.yMilliInches - rect.minYMilliInches],
+    [dy, rect.maxYMilliInches - start.yMilliInches],
+  ]) {
+    if (direction === 0) { if (offset < 0) return false; continue; }
+    const ratio = offset / direction;
+    if (direction < 0) minimum = Math.max(minimum, ratio);
+    else maximum = Math.min(maximum, ratio);
+    if (minimum > maximum) return false;
+  }
+  return maximum >= 0 && minimum <= 1;
+}
+function segmentRectDistance(start, end, rect) {
+  if (segmentIntersectsRect(start, end, rect)) return 0;
+  const corners = [
+    { xMilliInches: rect.minXMilliInches, yMilliInches: rect.minYMilliInches },
+    { xMilliInches: rect.maxXMilliInches, yMilliInches: rect.minYMilliInches },
+    { xMilliInches: rect.maxXMilliInches, yMilliInches: rect.maxYMilliInches },
+    { xMilliInches: rect.minXMilliInches, yMilliInches: rect.maxYMilliInches },
+  ];
+  return Math.min(pointRectDistance(start, rect), pointRectDistance(end, rect),
+    ...corners.map((corner) => pointSegmentDistance(corner, start, end)));
+}
 
-// Expand a region's merged cell rectangles back to the 0.25in grid.
+// Expand exact merged rectangles at the region's explicit compiled precision.
 function regionGridCells(region) {
+  const step = region.cellResolutionMilliInches ?? CELL;
   const cells = [];
   for (const rect of region.footprintCells) {
-    for (let column = rect.minXMilliInches / CELL;
-      column < rect.maxXMilliInches / CELL; column += 1) {
-      for (let row = rect.minYMilliInches / CELL;
-        row < rect.maxYMilliInches / CELL; row += 1) {
-        cells.push({ column, row, rect: milliRect(column * CELL, (column + 1) * CELL,
-          row * CELL, (row + 1) * CELL) });
+    for (let column = rect.minXMilliInches / step;
+      column < rect.maxXMilliInches / step; column += 1) {
+      for (let row = rect.minYMilliInches / step;
+        row < rect.maxYMilliInches / step; row += 1) {
+        cells.push({ column, row, rect: milliRect(column * step, (column + 1) * step,
+          row * step, (row + 1) * step) });
       }
     }
   }
@@ -138,7 +206,7 @@ function rimCellsOf(cells) {
 }
 
 // Merge remaining rim cells into row-run rectangles (fewer pieces).
-function rowRunMerge(cells) {
+function rowRunMerge(cells, step = CELL) {
   const byRow = new Map();
   for (const cell of cells) {
     const row = byRow.get(cell.row) || [];
@@ -152,16 +220,37 @@ function rowRunMerge(cells) {
     let previous = sorted[0];
     for (const column of sorted.slice(1)) {
       if (column !== previous + 1) {
-        rects.push(milliRect(start * CELL, (previous + 1) * CELL, row * CELL,
-          (row + 1) * CELL));
+        rects.push(milliRect(start * step, (previous + 1) * step, row * step,
+          (row + 1) * step));
         start = column;
       }
       previous = column;
     }
-    rects.push(milliRect(start * CELL, (previous + 1) * CELL, row * CELL,
-      (row + 1) * CELL));
+    rects.push(milliRect(start * step, (previous + 1) * step, row * step,
+      (row + 1) * step));
   }
   return rects;
+}
+
+// Exact union for a gate's assigned 0.25in cells. Merge horizontal runs
+// vertically by span even when each row has several disjoint runs; the
+// older reachability-view helper only merges consecutive array entries and
+// would emit many unnecessary one-row terrain pieces for a curved rim.
+function mergeGateCellsExactRectsV2(cells, step = CELL) {
+  const merged = [];
+  const tailBySpan = new Map();
+  for (const run of rowRunMerge(cells, step)) {
+    const span = `${run.minXMilliInches}:${run.maxXMilliInches}`;
+    const previous = tailBySpan.get(span);
+    if (previous && previous.maxYMilliInches === run.minYMilliInches) {
+      previous.maxYMilliInches = run.maxYMilliInches;
+    } else {
+      const rect = { ...run };
+      merged.push(rect);
+      tailBySpan.set(span, rect);
+    }
+  }
+  return merged;
 }
 
 function boardRow(piece, extra) {
@@ -181,6 +270,9 @@ function boardRow(piece, extra) {
     semanticRegionId: extra.semanticRegionId,
     semanticClass: extra.semanticClass,
     overlayRole: extra.overlayRole,
+    ...(extra.terrainGroupId ? { terrainGroupId: extra.terrainGroupId,
+      terrainInstanceIds: clone(extra.terrainInstanceIds),
+      sourceRegionIds: clone(extra.sourceRegionIds) } : {}),
     isRemoved: false,
     rulesTruth: piece.rulesTruth,
     trainingTruth: false,
@@ -190,23 +282,44 @@ function boardRow(piece, extra) {
 export function buildOfficialSemanticRoomTerrainOverlayV1(input = {}) {
   const binding = input.binding;
   const geometry = input.geometry;
+  const overlayCompilerVersion = input.overlayCompilerVersion || "legacy_v1";
+  if (!["legacy_v1", SEMANTIC_ROOM_OVERLAY_EXACT_GATE_CELLS_V2,
+    SEMANTIC_ROOM_OVERLAY_LOCAL_RAMP_CORRIDOR_V3]
+    .includes(overlayCompilerVersion)) {
+    fail("SEMANTIC_ROOM_OVERLAY_COMPILER_VERSION_UNSUPPORTED",
+      overlayCompilerVersion);
+  }
+  const localRampCorridor = overlayCompilerVersion
+    === SEMANTIC_ROOM_OVERLAY_LOCAL_RAMP_CORRIDOR_V3;
+  const exactGateCells = overlayCompilerVersion !== "legacy_v1";
   if (!binding || !geometry
     || geometry.schema
       !== "starcraft_tmg_official_competitive_map_semantic_rules_geometry_v1"
     || geometry.bindingHash !== binding.bindingHash) {
     fail("SEMANTIC_ROOM_OVERLAY_INPUT_INVALID");
   }
+  const premadeProfile = Boolean(geometry.terrainAuthoringAgreement);
+  if (premadeProfile) verifyOfficialCompetitiveMapSemanticRulesGeometryV1(geometry);
+  // Native coordinate quantum is not a navigation grid. The legacy rim
+  // expansion can overshoot native high cells at250milli; do not admit that
+  // unimplemented representation under a precise native-cell receipt.
+  if (!premadeProfile && geometry.sourcePixelCellGeometry && geometry.regions.some(region =>
+    region.rulesClassification.standableHorizontalSurface)) {
+    fail("SEMANTIC_ROOM_NATIVE_HIGH_PRECISION_NOT_IMPLEMENTED");
+  }
   const rows = [];
   const agreementEntries = [];
   const ledgerRows = [];
   const gateIndex = [];
-  const pushPiece = (id, { terrainKind, size, heightTier, standable, footprint,
+  const pushPiece = (id, { terrainKind, size, heightTier, standable, footprint, footprintCells,
     blocksPlacement, accessPoints = [], adjacentElevationPairs = [],
-    semanticRegionId, semanticClass, overlayRole }) => {
+    semanticRegionId, semanticClass, overlayRole, terrainGroupId,
+    terrainInstanceIds, sourceRegionIds }) => {
     const piece = createOfficialTerrainPieceV1({ id, terrainKind, size,
-      footprint, standableHorizontalSurface: standable, openings: [] });
+      footprint, ...(footprintCells ? { footprintCells } : {}), standableHorizontalSurface: standable, openings: [] });
     rows.push(boardRow(piece, { heightTier, blocksPlacement, accessPoints,
-      adjacentElevationPairs, semanticRegionId, semanticClass, overlayRole }));
+      adjacentElevationPairs, semanticRegionId, semanticClass, overlayRole,
+      terrainGroupId, terrainInstanceIds, sourceRegionIds }));
     agreementEntries.push({ terrainId: id, terrainKind,
       adjacentElevationPairs,
       accessPoints: accessPoints.map((entry) => ({
@@ -217,6 +330,57 @@ export function buildOfficialSemanticRoomTerrainOverlayV1(input = {}) {
   for (const region of geometry.regions) {
     const classification = region.rulesClassification;
     const kind = classification.terrainKind;
+    if (premadeProfile) {
+      const agreedOrdinaryTop = kind === "ordinary" && classification.standableHorizontalSurface === true
+        && (classification.heightTier === "high_ground" && classification.size >= 3
+          || classification.heightTier === "mid_ground" && [1, 2].includes(classification.size));
+      const agreedRamp = kind === "ramp" && classification.size === 1
+        && classification.heightTier === "mid_ground" && classification.standableHorizontalSurface === true;
+      if (!agreedOrdinaryTop && !agreedRamp && (classification.heightTier !== "ground_level" || classification.standableHorizontalSurface)
+        || (region.accessPoints || []).length && !agreedRamp) {
+        fail("SEMANTIC_ROOM_PREMADE_PROFILE_HEIGHT_ACCESS_UNSUPPORTED", region.regionId);
+      }
+      if (classification.openingsPolicy !== "no_openings_agreed"
+        || kind === "grass" && classification.size !== 2
+        || kind === "impassable" && classification.size < 2) {
+        fail("SEMANTIC_ROOM_PREMADE_PROFILE_RULES_CONFLICT", region.regionId);
+      }
+      if (agreedRamp) {
+        const id = `${region.regionId}:physical-ramp`;
+        pushPiece(id, { terrainKind: "ramp", size: 1, heightTier: "mid_ground", standable: true,
+          footprint: region.footprint, footprintCells: region.footprintCells, blocksPlacement: classification.blocksPlacement,
+          accessPoints: region.accessPoints, adjacentElevationPairs: region.accessPoints.map(port => port.connects),
+          semanticRegionId: region.regionId, semanticClass: region.semanticClass,
+          overlayRole: "premade_profile_actual_cell", terrainGroupId: region.terrainGroupId,
+          terrainInstanceIds: region.terrainInstanceIds, sourceRegionIds: region.sourceRegionIds });
+        for (const accessPoint of region.accessPoints) gateIndex.push({ gatePieceId: id,
+          regionId: region.regionId, accessPointId: accessPoint.accessPointId, role: accessPoint.role,
+          connects: clone(accessPoint.connects), accessPointFootprint: inchesRect(accessPoint.footprint),
+          exactUnionRectangleCount: region.footprintCells.length, nativeRamp: true });
+        region.footprintCells.forEach((cell, index) => ledgerRows.push({ terrainPieceId: `${region.regionId}:cell-${index + 1}`,
+          heightTier: "mid_ground", footprint: inchesRect(cell), impassable: false }));
+        continue;
+      }
+      // The frozen kernels consume rectangles, not a polygon's bounding
+      // envelope. Each existing actual cell becomes a kernel row carrying
+      // the exact agreed values and its logical group membership. Never
+      // reinterpret an ordinary Size2 wall as class-default Size1 cover.
+      region.footprintCells.forEach((cell, index) => {
+        pushPiece(`${region.regionId}:profile-cell-${index + 1}`, {
+          terrainKind: kind, size: classification.size,
+          heightTier: classification.heightTier,
+          standable: classification.standableHorizontalSurface,
+          footprint: cell, blocksPlacement: classification.blocksPlacement,
+          adjacentElevationPairs: kind === "impassable" ? [["ground", "high"]] : [],
+          semanticRegionId: region.regionId, semanticClass: region.semanticClass,
+          overlayRole: "premade_profile_actual_cell", terrainGroupId: region.terrainGroupId,
+          terrainInstanceIds: region.terrainInstanceIds, sourceRegionIds: region.sourceRegionIds });
+        ledgerRows.push({ terrainPieceId: `${region.regionId}:cell-${index + 1}`,
+          heightTier: classification.heightTier, footprint: inchesRect(cell),
+          impassable: kind === "impassable" });
+      });
+      continue;
+    }
     if (kind === "impassable") {
       region.footprintCells.forEach((cell, index) => {
         pushPiece(`${region.regionId}:blk-${index + 1}`, {
@@ -255,6 +419,7 @@ export function buildOfficialSemanticRoomTerrainOverlayV1(input = {}) {
       continue;
     }
     if (region.semanticClass === "standable_high_ground") {
+      const regionStep = region.cellResolutionMilliInches ?? CELL;
       const cells = regionGridCells(region);
       const rim = rimCellsOf(cells);
       const accessPoints = region.accessPoints || [];
@@ -287,8 +452,8 @@ export function buildOfficialSemanticRoomTerrainOverlayV1(input = {}) {
       const gateMembers = (ordinal) => rim.map((cell, index) => index)
         .filter((index) => assignedGate[index] === ordinal);
       const centerDistanceTo = (cell, footprint) => {
-        const x = cell.column * CELL + CELL / 2;
-        const y = cell.row * CELL + CELL / 2;
+        const x = cell.column * regionStep + regionStep / 2;
+        const y = cell.row * regionStep + regionStep / 2;
         return Math.hypot(
           Math.max(footprint.minXMilliInches - x, 0, x - footprint.maxXMilliInches),
           Math.max(footprint.minYMilliInches - y, 0, y - footprint.maxYMilliInches));
@@ -343,7 +508,74 @@ export function buildOfficialSemanticRoomTerrainOverlayV1(input = {}) {
           fail("SEMANTIC_ROOM_OVERLAY_GATE_UNREACHABLE",
             `${region.regionId}:${accessPoint.accessPointId}`);
         }
-        const gateFootprint = rectBounds(cellsForGate.map((cell) => cell.rect));
+        // The legacy single bounding rectangle over-covers a concave rim.
+        // V2 partitions the exact assigned cell union; one rectangle owns
+        // the access point, while the remaining standable surface rectangles
+        // carry no duplicate access identity.
+        // V3 treats the authored high-side ramp mouth as the ONLY passage.
+        // V2 assigned the entire inflated access capsule to the gate, then
+        // made every non-anchor rectangle a large ordinary blocker. That
+        // blocked the real ramp while opening an unrelated thin rectangle.
+        const rampMouth = accessPoint.groundApproachPathMilli?.at(-1);
+        const authoredConnector = binding.regions.find((entry) => (
+          entry.regionId === accessPoint.sourceRampRegionId
+            && entry.semanticClass === "ramp_access"));
+        const authoredPathMilli = authoredConnector?.geometry?.path?.map(
+          (point) => ({
+            xMilliInches: Math.round(point.x * binding.battlefield.widthInches
+              * 1000 / binding.normalizedSpace.width),
+            yMilliInches: Math.round(point.y * binding.battlefield.heightInches
+              * 1000 / binding.normalizedSpace.height),
+          })) || [];
+        // The compiler's selected high endpoint may lie well inside the
+        // platform. The physical gate is at the connector's rim crossing,
+        // not necessarily near that endpoint. Only already-assigned rim
+        // cells within the authored connector's width may become the gate.
+        const localCells = localRampCorridor ? cellsForGate.filter((cell) => (
+          authoredPathMilli.slice(1).some((end, index) => (
+            segmentRectDistance(authoredPathMilli[index], end, cell.rect)
+              <= Math.max(regionStep, accessPoint.gateWidthMilliInches / 2)
+            // A concave ground pocket has another rim behind the mouth.
+            // Its opposite face is not part of this ground-to-high passage.
+            && (binding.review.localRampRimSelectionPolicy
+              !== "forward_ground_high_connector_v1"
+              || ((cell.rect.minXMilliInches + cell.rect.maxXMilliInches) / 2
+                  - authoredPathMilli[index].xMilliInches)
+                * (end.xMilliInches - authoredPathMilli[index].xMilliInches)
+                + ((cell.rect.minYMilliInches + cell.rect.maxYMilliInches) / 2
+                  - authoredPathMilli[index].yMilliInches)
+                * (end.yMilliInches - authoredPathMilli[index].yMilliInches) >= 0)))
+        )) : cellsForGate;
+        if (localRampCorridor && (!rampMouth || authoredPathMilli.length < 2
+          || localCells.length === 0)) {
+          fail("SEMANTIC_ROOM_OVERLAY_LOCAL_RAMP_MOUTH_MISSING",
+            `${region.regionId}:${accessPoint.accessPointId}`);
+        }
+        const gateRects = localRampCorridor
+          ? [rectBounds(localCells.map((cell) => cell.rect))]
+          : exactGateCells ? mergeGateCellsExactRectsV2(cellsForGate, regionStep)
+          : [rectBounds(cellsForGate.map((cell) => cell.rect))];
+        const anchor = localRampCorridor ? { rect: gateRects[0], index: 0 }
+          : exactGateCells
+          ? gateRects.map((rect, index) => ({ rect, index }))
+            .filter(({ rect }) => rectsIntersect(rect, accessPoint.footprint))
+            .sort((left, right) => {
+              const shortSide = (entry) => Math.min(
+                entry.rect.maxXMilliInches - entry.rect.minXMilliInches,
+                entry.rect.maxYMilliInches - entry.rect.minYMilliInches);
+              const area = (entry) => (
+                (entry.rect.maxXMilliInches - entry.rect.minXMilliInches)
+                * (entry.rect.maxYMilliInches - entry.rect.minYMilliInches));
+              return shortSide(right) - shortSide(left)
+                || area(right) - area(left)
+                || left.index - right.index;
+            })[0]
+          : { rect: gateRects[0], index: 0 };
+        if (!anchor) {
+          fail("SEMANTIC_ROOM_OVERLAY_GATE_ANCHOR_MISSING",
+            `${region.regionId}:${accessPoint.accessPointId}`);
+        }
+        const gateFootprint = anchor.rect;
         const gateId = `${region.regionId}:gate-${gateOrdinal + 1}`;
         pushPiece(gateId, {
           terrainKind: "ordinary", size: Math.max(3, classification.size),
@@ -359,15 +591,41 @@ export function buildOfficialSemanticRoomTerrainOverlayV1(input = {}) {
           adjacentElevationPairs: [["ground", "high"]],
           semanticRegionId: region.regionId, semanticClass: region.semanticClass,
           overlayRole: "ramp_gate" });
+        if (exactGateCells && !localRampCorridor) {
+          gateRects.forEach((rect, index) => {
+            if (index === anchor.index) return;
+            pushPiece(`${gateId}:surface-${index + 1}`, {
+              terrainKind: "ordinary", size: Math.max(3, classification.size),
+              heightTier: "high_ground", standable: true, footprint: rect,
+              blocksPlacement: false,
+              semanticRegionId: region.regionId,
+              semanticClass: region.semanticClass,
+              overlayRole: "ramp_gate_surface" });
+          });
+        }
         gateIndex.push({ gatePieceId: gateId, regionId: region.regionId,
           accessPointId: accessPoint.accessPointId,
           sourceRampRegionId: accessPoint.sourceRampRegionId,
           gateFootprint: inchesRect(gateFootprint),
+          ...(exactGateCells ? { assignedCellCount: cellsForGate.length,
+            surfacePieceCount: gateRects.length,
+            gateWidthMilliInches: accessPoint.gateWidthMilliInches } : {}),
+          ...(localRampCorridor ? { authoredMouthMilli: clone(rampMouth),
+            localSelectionPolicy: binding.review.localRampRimSelectionPolicy
+              || "assigned_rim_near_authored_connector_v3_1",
+            localCellCount: localCells.length,
+            localGateBoundingCellCount: rim.filter((cell) => (
+              rectsIntersect(cell.rect, gateFootprint))).length } : {}),
           accessPointFootprint: inchesRect(accessPoint.footprint),
           groundApproachPath: clone(accessPoint.groundApproachPath) });
       });
-      const remaining = rim.filter((cell, index) => assignedGate[index] === -1);
-      rowRunMerge(remaining).forEach((rect, index) => {
+      const remaining = rim.filter((cell, index) => localRampCorridor
+        ? !gateIndex.some((gate) => gate.regionId === region.regionId
+          && rectsIntersect(cell.rect, milliRect(
+            gate.gateFootprint.xMin * 1000, gate.gateFootprint.xMax * 1000,
+            gate.gateFootprint.yMin * 1000, gate.gateFootprint.yMax * 1000)))
+        : assignedGate[index] === -1);
+      rowRunMerge(remaining, regionStep).forEach((rect, index) => {
         pushPiece(`${region.regionId}:rim-${index + 1}`, {
           terrainKind: "impassable", size: 2, heightTier: "high_ground",
           standable: false, footprint: rect, blocksPlacement: true,
@@ -394,14 +652,43 @@ export function buildOfficialSemanticRoomTerrainOverlayV1(input = {}) {
     return acc;
   }, {});
   const receiptBody = {
-    schema: SEMANTIC_ROOM_OVERLAY_V1_SCHEMA,
-    version: SEMANTIC_ROOM_OVERLAY_V1_VERSION,
+    schema: premadeProfile ? SEMANTIC_ROOM_PREMADE_PROFILE_OVERLAY_V1_SCHEMA
+      : localRampCorridor ? SEMANTIC_ROOM_OVERLAY_V3_SCHEMA
+      : exactGateCells ? SEMANTIC_ROOM_OVERLAY_V2_SCHEMA : SEMANTIC_ROOM_OVERLAY_V1_SCHEMA,
+    version: premadeProfile ? "1.0.0" : localRampCorridor ? SEMANTIC_ROOM_OVERLAY_V3_VERSION
+      : exactGateCells ? SEMANTIC_ROOM_OVERLAY_V2_VERSION : SEMANTIC_ROOM_OVERLAY_V1_VERSION,
+    ...(exactGateCells ? { overlayCompilerVersion } : {}),
     seedId: binding.seedId,
     bindingHash: binding.bindingHash,
     bindingGeometryHash: binding.geometryHash,
     semanticRulesGeometryHash: geometry.semanticRulesGeometryHash,
     artAssetPath: binding.art?.assetPath || null,
-    cellResolutionMilliInches: CELL,
+    cellResolutionMilliInches: premadeProfile ? geometry.cellResolutionMilliInches : CELL,
+    ...(premadeProfile ? {
+      terrainProfilePolicy: "accepted_premade_group_rectangle_overlay_v1",
+      authoringApprovalReference: geometry.terrainAuthoringAgreement.approvalReference,
+      sourcePixelCellGeometry: clone(geometry.sourcePixelCellGeometry),
+      logicalTerrainGroupCount: geometry.regions.length,
+      logicalTerrainGroups: geometry.regions.map(region => ({
+        terrainGroupId: region.terrainGroupId, terrainInstanceIds: clone(region.terrainInstanceIds),
+        sourceRegionIds: clone(region.sourceRegionIds),
+        rectangularRulesPieceIds: rows.filter(row => row.terrainGroupId === region.terrainGroupId).map(row => row.id),
+      })),
+      groupLifecycleAndWholeGroupSightNotCertified: true,
+      ...(geometry.regions.some(region => region.rulesClassification.standableHorizontalSurface) ? {
+        standableSurfacePolicy: "complete_base_and_rigid_sweep_inside_logical_surface_union_v1",
+        nativeCellsNotExpandedIntoLegacyRimGrid: true,
+        groundAccessOrHeightTransitionNotGrantedBySurface: true,
+        wholeGroupElevatedSightNotCertified: true,
+      } : {}),
+    } : {}),
+    ...(geometry.regions.some(region => region.semanticClass === "standable_high_ground"
+      && region.cellResolutionMilliInches) ? {
+      highSurfaceCellResolutions: geometry.regions.filter(region =>
+        region.semanticClass === "standable_high_ground").map(region => ({
+        regionId: region.regionId,
+        cellResolutionMilliInches: region.cellResolutionMilliInches ?? CELL })),
+    } : {}),
     gateMarginMilliInches: GATE_MARGIN_MILLI,
     pieceCounts, boardTerrainPieceCount: rows.length,
     accessPointCount: gateIndex.length,
@@ -522,17 +809,44 @@ function mergeCellsMaximalRects(cells) {
 }
 
 export function semanticReachabilityTerrainViewV1(geometry, markers = [],
-  maxTurningDiameterInches = 4.25) {
+  maxTurningDiameterInches = 4.25, options = {}) {
+  if (options.exactMarkerSupport === true) {
+    // V2 target reachability searches real same-elevation legal centres near
+    // the marker. It needs no synthetic rectangle containing marker centre:
+    // use the exact high-ground pieces and leave the legacy merge unchanged.
+    return semanticReachabilityTerrainViewV1(geometry, [],
+      maxTurningDiameterInches);
+  }
   const pieces = [];
+  const agreedNativeProfile = geometry.classificationPolicy === "accepted_premade_per_group_v1"
+    && geometry.sourcePixelCellGeometry?.policy === "original_art_integer_pixel_edges_v1";
   for (const region of geometry.regions) {
     const classification = region.rulesClassification;
-    if (classification.terrainKind === "impassable") {
+    // Native ordinary_cover is a display class, not the legacy Size1
+    // scatter preset. Forward explicit upright Size2+ profiles to the same
+    // task blocker contract used by actual deployment, preserving every
+    // source cell and its ordinary kind/Size rather than promoting it to
+    // impassable or replacing its concave outline with a bounding box.
+    const uprightNativeBlocker = agreedNativeProfile
+      && classification.terrainKind === "ordinary" && classification.size >= 2
+      && classification.standableHorizontalSurface !== true;
+    if (classification.terrainKind === "impassable" || uprightNativeBlocker) {
       region.footprintCells.forEach((cell, index) => {
         pieces.push({ terrainPieceId: `${region.regionId}:blk-${index + 1}`,
-          size: Math.max(2, classification.size), terrainKind: "impassable",
+          size: uprightNativeBlocker ? classification.size : Math.max(2, classification.size),
+          terrainKind: classification.terrainKind,
           footprint: inchesRect(cell), standableHorizontalSurface: false,
           accessPoints: [] });
       });
+      continue;
+    }
+    if (agreedNativeProfile && classification.standableHorizontalSurface === true) {
+      region.footprintCells.forEach((cell, index) => pieces.push({
+        terrainPieceId: `${region.regionId}:surface-${index + 1}`,
+        size: classification.size, terrainKind: classification.terrainKind,
+        footprint: inchesRect(cell), standableHorizontalSurface: true,
+        groundLayerBlocked: true, accessPoints: [],
+      }));
       continue;
     }
     if (region.semanticClass === "standable_high_ground") {
@@ -639,15 +953,9 @@ export function certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1(input = {})
   }
   const roomId = String(input.roomId || "").trim();
   if (!roomId) fail("SEMANTIC_ROOM_FREEZE_ROOM_ID_REQUIRED");
-  const binding = createOfficialCompetitiveMapSemanticGeometryBindingV1(
-    input.semanticTerrain?.binding);
-  verifyOfficialCompetitiveMapSemanticGeometryBindingV1(binding);
+  const { binding, geometry, overlay } = compileOfficialSemanticRoomTerrainInputV1(input.semanticTerrain);
   if (binding.seedId !== compilation.seedId) {
     fail("SEMANTIC_ROOM_FREEZE_BINDING_SEED_MISMATCH", binding.seedId);
-  }
-  const pinnedHash = String(input.semanticTerrain?.bindingHash || "");
-  if (pinnedHash && pinnedHash !== binding.bindingHash) {
-    fail("SEMANTIC_ROOM_FREEZE_BINDING_HASH_MISMATCH", binding.seedId);
   }
   const geometryBinding = input.deploymentGeometryBinding;
   verifyOfficialDeploymentGeometryBindingV1(geometryBinding,
@@ -656,8 +964,6 @@ export function certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1(input = {})
     || geometryBinding.battlefield.heightInches !== binding.battlefield.heightInches) {
     fail("COMPETITIVE_MAP_ROOM_SCALE_MISMATCH");
   }
-  const geometry = compileOfficialCompetitiveMapSemanticRulesGeometryV1({ binding });
-  const overlay = buildOfficialSemanticRoomTerrainOverlayV1({ binding, geometry });
   const adapter = getOfficialCompetitiveMapTabletopAdapterV1(adapterCatalogue,
     compilation.seedId);
 
@@ -676,9 +982,10 @@ export function certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1(input = {})
   // Official spatial reachability + class separation + access topology via
   // the semantic terrain certificate (adapter, official_task_geometry
   // authority). Mission markers and entry edges are official and strict;
-  // generic quarter probes are certification-harness targets snapped to the
-  // nearest open ground (recorded, bounded by the 3in control distance —
-  // beyond that the quarter is genuinely unreachable and we fail closed).
+  // Legacy quarter probes are certification-harness point targets snapped
+  // to nearby ground; a failed point probe does NOT prove the whole quarter
+  // unreachable. The explicit whole_base_area_v1 policy below uses the real
+  // scoring area and records reachable full-base witnesses instead.
   // Ticket 24 / Slice 254-R8-12 (additive opt-in, default byte-identical):
   // small-board maps whose nominal quarter point legitimately lands inside a
   // large authored impassable feature (e.g. Blue Storm's space void) may pin
@@ -693,8 +1000,30 @@ export function certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1(input = {})
     fail("SEMANTIC_ROOM_FREEZE_QUARTER_PROBE_SNAP_LIMIT_INVALID",
       String(input.quarterProbeSnapLimitInches));
   }
+  // Native surfaces use the same exact union as physical Rules, not a
+  // legacy raster-high approximation. Whole-quarter scoring is unchanged.
+  const nativePremade = geometry.classificationPolicy === "accepted_premade_per_group_v1"
+    && geometry.sourcePixelCellGeometry?.policy === "original_art_integer_pixel_edges_v1";
+  const quarterTargetPolicy = input.semanticTerrain?.quarterTargetPolicy
+    || (nativePremade ? "whole_base_area_v1" : "legacy_control_probe_v1");
+  if (!["legacy_control_probe_v1", "whole_base_area_v1"].includes(quarterTargetPolicy)
+    || quarterTargetPolicy === "whole_base_area_v1"
+      && !nativePremade && ![SEMANTIC_ROOM_OVERLAY_EXACT_GATE_CELLS_V2,
+        SEMANTIC_ROOM_OVERLAY_LOCAL_RAMP_CORRIDOR_V3]
+        .includes(input.semanticTerrain?.overlayCompilerVersion)) {
+    fail("SEMANTIC_ROOM_QUARTER_TARGET_POLICY_INVALID", quarterTargetPolicy);
+  }
   const quarterProbes = missionQuarterTargets(geometryBinding.battlefield)
     .map((target) => {
+      if (quarterTargetPolicy === "whole_base_area_v1") {
+        const { widthInches: w, heightInches: h } = geometryBinding.battlefield;
+        const xMin = target.coordinate.x < w / 2 ? 0 : w / 2;
+        const yMin = target.coordinate.y < h / 2 ? 0 : h / 2;
+        return { ...target, areaFootprint: { xMin, xMax: xMin + w / 2,
+          yMin, yMax: yMin + h / 2 },
+          originalCoordinate: clone(target.coordinate),
+          snappedToNearestOpenGroundByInches: 0 };
+      }
       const snapped = snapSemanticMapPreviewCoordinateV1(geometry,
         target.coordinate, { openRadiusInches: 0 }).coordinate;
       const snapDistanceInches = fixed(Math.hypot(
@@ -709,35 +1038,72 @@ export function certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1(input = {})
         originalCoordinate: clone(target.coordinate),
         snappedToNearestOpenGroundByInches: snapDistanceInches };
     });
+  const exactHighReachability = nativePremade || [SEMANTIC_ROOM_OVERLAY_EXACT_GATE_CELLS_V2,
+    SEMANTIC_ROOM_OVERLAY_LOCAL_RAMP_CORRIDOR_V3].includes(
+    input.semanticTerrain?.overlayCompilerVersion);
   const terrainView = semanticReachabilityTerrainViewV1(geometry, markers,
     Math.max(...adapter.baseProfiles.map((profile) => {
       const widthMm = Number(profile.widthMm);
       const depthMm = Number(profile.depthMm ?? profile.widthMm);
       return (profile.shape === "round" ? Math.max(widthMm, depthMm)
         : Math.hypot(widthMm, depthMm)) / 25.4;
-    })));
+    })), { exactMarkerSupport: exactHighReachability });
   // Elevation portals from the compiled ramp gates: ground end = the
-  // certified ground approach start; high end = the gate piece centre (the
-  // standable rim band the kernel proved traversable). Width from the gate.
-  const elevationPortals = overlay.gateIndex.map((gate) => ({
+  // authored ground approach start; high end = the selected gate-piece centre.
+  // The spatial audit still has to prove a legal centre on each side. Under
+  // exact-cell partitioning, use the authored access width, not the thin
+  // rectangle chosen to carry the access-point identity.
+  const elevationPortals = overlay.gateIndex.flatMap((gate) => {
+    if (gate.nativeRamp) {
+      const incline = geometry.regions.find(region => region.regionId === gate.regionId);
+      const port = incline.accessPoints.find(port => port.accessPointId === gate.accessPointId);
+      const intersects = cell => cell.minXMilliInches <= port.footprint.maxXMilliInches
+        && cell.maxXMilliInches >= port.footprint.minXMilliInches
+        && cell.minYMilliInches <= port.footprint.maxYMilliInches
+        && cell.maxYMilliInches >= port.footprint.minYMilliInches;
+      const highRegions = gate.role === "top" ? geometry.regions.filter(region =>
+        region.rulesClassification.heightTier === "high_ground"
+        && region.rulesClassification.standableHorizontalSurface === true
+        && region.footprintCells.some(intersects)) : [];
+      if (gate.role === "top" && highRegions.length !== 1) {
+        fail("SEMANTIC_ROOM_NATIVE_RAMP_TOP_ADJACENCY_INVALID", gate.accessPointId);
+      }
+      const coordinate = { x: fixed((port.footprint.minXMilliInches + port.footprint.maxXMilliInches) / 2000),
+        y: fixed((port.footprint.minYMilliInches + port.footprint.maxYMilliInches) / 2000) };
+      return [{ portalId: gate.accessPointId, regionId: gate.role === "base" ? incline.regionId : highRegions[0].regionId,
+        fromRegionId: gate.role === "base" ? null : incline.regionId,
+        toRegionId: gate.role === "base" ? incline.regionId : highRegions[0].regionId,
+        groundCoordinate: coordinate, highCoordinate: coordinate,
+        nativePortFootprint: clone(port.footprint),
+        nativeTransitionCells: gate.role === "top" ? [...incline.footprintCells, ...highRegions[0].footprintCells] : null,
+        widthInches: fixed(Math.max(port.footprint.maxXMilliInches - port.footprint.minXMilliInches,
+          port.footprint.maxYMilliInches - port.footprint.minYMilliInches) / 1000) }];
+    }
+    return [{
     portalId: gate.accessPointId,
     regionId: gate.regionId,
     groundCoordinate: clone(gate.groundApproachPath[0]),
     highCoordinate: {
       x: fixed((gate.gateFootprint.xMin + gate.gateFootprint.xMax) / 2),
       y: fixed((gate.gateFootprint.yMin + gate.gateFootprint.yMax) / 2) },
-    widthInches: fixed(Math.min(
-      gate.gateFootprint.xMax - gate.gateFootprint.xMin,
-      gate.gateFootprint.yMax - gate.gateFootprint.yMin)) }));
+    widthInches: gate.gateWidthMilliInches
+      ? fixed(gate.gateWidthMilliInches / 1000)
+      : fixed(Math.min(
+        gate.gateFootprint.xMax - gate.gateFootprint.xMin,
+        gate.gateFootprint.yMax - gate.gateFootprint.yMin)) }];
+  });
   const semanticTerrainCertificate = certifyOfficialCompetitiveMapSemanticTerrainV1({
     binding, semanticRulesGeometry: geometry,
     auditAuthority: "official_task_geometry",
+    exactSemanticReachability: exactHighReachability,
+    physicalClearancePolicy: input.semanticTerrain?.physicalClearancePolicy
+      || (nativePremade ? CANONICAL_ROUND_CLEARANCE_GRID250_V1 : undefined),
     baseProfiles: adapter.baseProfiles,
     entryEdgesBySide: geometryBinding.entryEdgesByPlayer,
     missionMarkers: markers,
     areaTargets: quarterProbes.map(({ targetId, targetKind, coordinate,
-      accessDistanceInches }) => ({ targetId, targetKind, coordinate,
-      accessDistanceInches })),
+      accessDistanceInches, areaFootprint }) => ({ targetId, targetKind, coordinate,
+      accessDistanceInches, ...(areaFootprint ? { areaFootprint } : {}) })),
     reachabilityTerrainPieces: terrainView.pieces,
     elevationPortals,
     reachabilityDiagnosticSink: input.reachabilityDiagnosticSink,
@@ -747,6 +1113,26 @@ export function certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1(input = {})
   const spatialReachabilityAudit =
     semanticTerrainCertificate.spatialReachabilityAudit;
   const previewPolicy = semanticTerrainCertificate.previewCertificationPolicy;
+  // The V3 local gate is an opt-in authoring candidate. The coarse task graph
+  // does not prove that a real base can clear each gate. A caller's path list
+  // is only a proposal: re-run every gate in both directions against frozen
+  // unit/base data and the official Special Terrain Rules before Room freeze.
+  let semanticRampAdmission = null;
+  if (input.semanticTerrain?.overlayCompilerVersion
+    === SEMANTIC_ROOM_OVERLAY_LOCAL_RAMP_CORRIDOR_V3) {
+    if (!input.semanticTerrain?.rampAdmissionRoutes || !input.dataset) {
+      const error = new Error("SEMANTIC_ROOM_V3_RAMP_CLEARANCE_NOT_CERTIFIED");
+      Object.defineProperty(error, "reachabilityAudit", {
+        value: spatialReachabilityAudit, enumerable: false });
+      throw error;
+    }
+    semanticRampAdmission = certifyOfficialSemanticRampAdmissionV1({
+      binding, overlay, semanticTerrainCertificate,
+      terrainHeightTierLedger, deploymentGeometryBinding: geometryBinding,
+      dataset: input.dataset,
+      candidateRoutes: input.semanticTerrain.rampAdmissionRoutes,
+    });
+  }
 
   // Room setup plan + terrainArtifacts in the exact shapes the factory
   // consumes (terrainBoardRows + board layers + evidence).
@@ -812,11 +1198,19 @@ export function certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1(input = {})
 
   const terrainArtifacts = {
     certificate,
-    terrainPieces: overlay.rows.map((row) => createOfficialTerrainPieceV1({
+    terrainPieces: overlay.rows.map((row) => ({ ...createOfficialTerrainPieceV1({
       id: row.id, terrainKind: row.terrainKind, size: row.size,
       footprint: row.footprint,
+      ...(row.footprintCells ? { footprintCells: clone(row.footprintCells) } : {}),
       standableHorizontalSurface: row.standableHorizontalSurface,
-      openings: [] })),
+      openings: [] }),
+    // Both room factories spread these runtime records into BoardRows. The
+    // kernel factory intentionally drops composition metadata, so preserve
+    // the setup-authored physical group here rather than losing it again.
+    ...(row.terrainGroupId ? { terrainGroupId: row.terrainGroupId,
+      terrainInstanceIds: clone(row.terrainInstanceIds), sourceRegionIds: clone(row.sourceRegionIds),
+      semanticRegionId: row.semanticRegionId, semanticClass: row.semanticClass,
+      overlayRole: row.overlayRole } : {}) })),
     specialTerrainAgreement: overlay.agreement,
     terrainHeightTierLedger,
     missionMarkerPlacement,
@@ -836,6 +1230,8 @@ export function certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1(input = {})
     setupPlan, setupPlanHash: hashStarcraftTmgContract(setupPlan),
     semanticTerrainCertificate,
     semanticTerrainCertificateHash: semanticTerrainCertificate.certificateHash,
+    ...(semanticRampAdmission ? { semanticRampAdmission,
+      semanticRampAdmissionHash: semanticRampAdmission.admissionHash } : {}),
     missionSpatialReachabilityAudit: spatialReachabilityAudit,
     missionSpatialReachabilityAuditHash: spatialReachabilityAudit.auditHash,
     terrainHeightTierLedgerHash: terrainHeightTierLedger.ledgerHash,
@@ -861,7 +1257,12 @@ export function certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1(input = {})
       spatialReachabilityAudit.spatialReachabilityCertified,
     chassisMatrix: clone(semanticTerrainCertificate.chassisMatrix),
     elevationPortalCount: elevationPortals.length,
+    ...(spatialReachabilityAudit.physicalClearancePolicy ? {
+      physicalClearancePolicy: spatialReachabilityAudit.physicalClearancePolicy } : {}),
     markerSupportMergesInAuditView: clone(terrainView.markerSupportMerges),
+    ...(quarterTargetPolicy === "whole_base_area_v1" ? {
+      quarterTargetPolicy, quarterAreaTargets: quarterProbes.map(probe => ({
+        targetId: probe.targetId, areaFootprint: clone(probe.areaFootprint) })) } : {}),
     quarterProbeAdjustments: quarterProbes
       .filter((probe) => probe.snappedToNearestOpenGroundByInches > 0)
       .map((probe) => ({ targetId: probe.targetId,
@@ -881,6 +1282,29 @@ export function certifyAndFreezeOfficialCompetitiveMapSemanticRoomV1(input = {})
   const freeze = freezeDeep({ ...freezeBody,
     roomFreezeHash: hashStarcraftTmgContract(freezeBody) });
   return { freeze, terrainArtifacts, setupPlan, overlay };
+}
+
+// One input seam shared by offline authoring and the actual Room freeze.
+// A geometry binding does not contain per-piece agreement: forwarding that
+// record and its complete source-instance mapping is mandatory when present.
+// This function prepares geometry only; deployment/mission/adapter admission,
+// lifecycle, Replay and Web remain responsibilities of the full freeze path.
+export function compileOfficialSemanticRoomTerrainInputV1(semanticTerrain = {}) {
+  const raw = semanticTerrain.binding;
+  const binding = raw?.schema === "starcraft_tmg_official_competitive_map_semantic_geometry_v1"
+    ? raw : createOfficialCompetitiveMapSemanticGeometryBindingV1(raw);
+  verifyOfficialCompetitiveMapSemanticGeometryBindingV1(binding);
+  const pinnedHash = String(semanticTerrain.bindingHash || "");
+  if (pinnedHash && pinnedHash !== binding.bindingHash) {
+    fail("SEMANTIC_ROOM_FREEZE_BINDING_HASH_MISMATCH", binding.seedId);
+  }
+  const geometry = compileOfficialCompetitiveMapSemanticRulesGeometryV1({ binding,
+    ...(semanticTerrain.terrainAgreement !== undefined || semanticTerrain.terrainRegionInstances !== undefined
+      ? { terrainAgreement: semanticTerrain.terrainAgreement,
+        terrainRegionInstances: semanticTerrain.terrainRegionInstances } : {}) });
+  const overlay = buildOfficialSemanticRoomTerrainOverlayV1({ binding, geometry,
+    overlayCompilerVersion: semanticTerrain.overlayCompilerVersion });
+  return { binding, geometry, overlay };
 }
 
 export function verifyOfficialCompetitiveMapSemanticRoomFreezeV1(freeze,
@@ -916,12 +1340,31 @@ export function verifyOfficialCompetitiveMapSemanticRoomFreezeV1(freeze,
     || !Array.isArray(freeze.quarterProbeAdjustments)
     || freeze.semanticTerrainCertificateHash
       !== freeze.semanticTerrainCertificate?.certificateHash
+    || (freeze.overlayReceipt?.overlayCompilerVersion
+      === SEMANTIC_ROOM_OVERLAY_LOCAL_RAMP_CORRIDOR_V3
+      && freeze.semanticRampAdmissionHash
+        !== freeze.semanticRampAdmission?.admissionHash)
     || freeze.overlayReceipt?.overlayHash !== hashStarcraftTmgContract(
       without(freeze.overlayReceipt || {}, ["overlayHash"]))) {
     fail("SEMANTIC_ROOM_FREEZE_INVALID", String(freeze?.seedId || ""));
   }
   verifyOfficialCompetitiveMapSemanticTerrainCertificateV1(
     freeze.semanticTerrainCertificate);
+  if (freeze.overlayReceipt?.overlayCompilerVersion
+    === SEMANTIC_ROOM_OVERLAY_LOCAL_RAMP_CORRIDOR_V3) {
+    verifyOfficialSemanticRampAdmissionV1(freeze.semanticRampAdmission,
+      { bindingHash: freeze.semanticBindingHash });
+    if (freeze.semanticRampAdmission.overlayHash
+      !== freeze.overlayReceipt.overlayHash
+      || freeze.semanticRampAdmission.semanticTerrainCertificateHash
+        !== freeze.semanticTerrainCertificateHash
+      || freeze.semanticRampAdmission.terrainHeightTierLedgerHash
+        !== freeze.terrainHeightTierLedgerHash
+      || freeze.semanticRampAdmission.deploymentGeometryBindingHash
+        !== freeze.deploymentGeometryBindingHash) {
+      fail("SEMANTIC_ROOM_RAMP_ADMISSION_BINDING_MISMATCH", freeze.seedId);
+    }
+  }
   if (input.deploymentGeometryBinding) {
     verifyOfficialDeploymentGeometryBindingV1(input.deploymentGeometryBinding,
       input.deploymentGeometryDataBundle);

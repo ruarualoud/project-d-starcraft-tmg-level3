@@ -6,6 +6,8 @@ import {
   evaluateOfficialPhysicalFootprintRelationV1,
   isOfficialPhysicalFootprintInsideBoardV1,
 } from "./official-model-base-geometry-rules-kernel-v1.mjs";
+import { deriveOfficialSemanticSurfaceSupportV1 } from
+  "./official-semantic-surface-support-v1.mjs";
 
 export const OFFICIAL_ENGAGEMENT_GRAPH_V2_SCHEMA = "starcraft_tmg_official_engagement_graph_v2";
 export const OFFICIAL_ENGAGEMENT_GEOMETRY_INPUT_V2_SCHEMA =
@@ -273,13 +275,16 @@ export function deriveOfficialModelSurfacePlacementV2(state, request = {}) {
   const terrain = normalizeTerrain(state.board);
   const terrainById = new Map(terrain.map((entry) => [entry.terrainId, entry]));
   const accessPoints = normalizeAccessPoints(state.board, terrainById);
-  const supportTerrainIds = terrain
+  const semanticSurface = deriveOfficialSemanticSurfaceSupportV1(state,
+    modelFootprint);
+  const supportTerrainIds = semanticSurface?.supportTerrainIds || terrain
     .filter((entry) => entry.elevationSurface && modelBaseTouchesFootprint(
       modelFootprint, entry, entry.terrainId, "terrain",
     ))
     .map((entry) => entry.terrainId)
     .sort((left, right) => left.localeCompare(right));
-  const elevation = elevationForSupportTerrainIds(supportTerrainIds, terrainById);
+  const elevation = semanticSurface?.elevation
+    || elevationForSupportTerrainIds(supportTerrainIds, terrainById);
   const adjacentAccessPointIds = combatTag === "flying" ? [] : accessPoints
     .filter((entry) => (
       entry.connectsElevations.includes(elevation)
@@ -352,7 +357,9 @@ function normalizeModels(state, boardWidth, boardHeight, terrain, accessPoints) 
       })) {
         fail("ENGAGEMENT_V2_MODEL_OUTSIDE_BOARD", modelId);
       }
-      const derivedSupportTerrainIds = terrain
+      const semanticSurface = deriveOfficialSemanticSurfaceSupportV1(state,
+        modelFootprint);
+      const derivedSupportTerrainIds = semanticSurface?.supportTerrainIds || terrain
         .filter((entry) => entry.elevationSurface && modelBaseTouchesFootprint(
           modelFootprint, entry, entry.terrainId, "terrain",
         ))
@@ -366,7 +373,8 @@ function normalizeModels(state, boardWidth, boardHeight, terrain, accessPoints) 
       if (!isDeepStrictEqual(declaredSupportTerrainIds, derivedSupportTerrainIds)) {
         fail("ENGAGEMENT_V2_ELEVATION_SUPPORT_MISMATCH", modelId);
       }
-      const derivedElevation = elevationForSupportTerrainIds(derivedSupportTerrainIds, terrainById);
+      const derivedElevation = semanticSurface?.elevation
+        || elevationForSupportTerrainIds(derivedSupportTerrainIds, terrainById);
       const declaredElevation = normalizeElevation(model.elevation);
       if (combatTag === "ground"
         && (!ELEVATIONS.includes(declaredElevation) || declaredElevation !== derivedElevation)) {

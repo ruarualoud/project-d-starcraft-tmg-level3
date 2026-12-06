@@ -118,10 +118,11 @@ export function cleanGridMajority(grid, passes = 1) {
   return current;
 }
 
-export function components4(grid, minCells = 24) {
-  const seen = new Uint8Array(GRID * GRID);
+export function components4(grid, minCells = 24, dimensions = {}) {
+  const width = dimensions.width ?? GRID; const height = dimensions.height ?? GRID;
+  const seen = new Uint8Array(width * height);
   const out = [];
-  for (let start = 0; start < GRID * GRID; start += 1) {
+  for (let start = 0; start < width * height; start += 1) {
     if (!grid[start] || seen[start]) continue;
     const cells = [];
     const queue = [start];
@@ -129,11 +130,11 @@ export function components4(grid, minCells = 24) {
     for (let q = 0; q < queue.length; q += 1) {
       const cell = queue[q];
       cells.push(cell);
-      const cx = cell % GRID; const cy = Math.floor(cell / GRID);
+      const cx = cell % width; const cy = Math.floor(cell / width);
       for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
         const nx = cx + dx; const ny = cy + dy;
-        if (nx < 0 || ny < 0 || nx >= GRID || ny >= GRID) continue;
-        const next = ny * GRID + nx;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        const next = ny * width + nx;
         if (grid[next] && !seen[next]) { seen[next] = 1; queue.push(next); }
       }
     }
@@ -215,6 +216,88 @@ function cellCenterNorm(cell) {
   return [(cell % GRID) * 5 + 2.5, 1000 - (Math.floor(cell / GRID) * 5 + 2.5)];
 }
 
+// Exact union boundary for explicitly opted-in native authoring masks. Walking
+// cell centres loses thin necks and can backtrack along the image border. Cell
+// edges keep the mask's area; a right turn resolves diagonal corner contacts.
+// No DP, dilation, class inference or physical-clearance policy is involved.
+function cellEdgeComponent(component, dimensions = {}) {
+  const width = dimensions.width ?? GRID; const height = dimensions.height ?? GRID;
+  const sourcePixels = dimensions.sourcePixels === true;
+  const edges = [], outgoing = new Map();
+  const key = (x, y) => `${x},${y}`;
+  const add = (x, y, nx, ny, direction) => {
+    const edge = { from: [x, y], to: [nx, ny], direction, id: edges.length };
+    edges.push(edge);
+    const at = key(x, y);
+    if (!outgoing.has(at)) outgoing.set(at, []);
+    outgoing.get(at).push(edge);
+  };
+  for (const cell of component.cells) {
+    const x = cell % width, y = Math.floor(cell / width);
+    const has = (xx, yy) => xx >= 0 && yy >= 0 && xx < width && yy < height
+      && component.cells.has(yy * width + xx);
+    if (!has(x, y - 1)) add(x, y, x + 1, y, 0);
+    if (!has(x + 1, y)) add(x + 1, y, x + 1, y + 1, 1);
+    if (!has(x, y + 1)) add(x + 1, y + 1, x, y + 1, 2);
+    if (!has(x - 1, y)) add(x, y + 1, x, y, 3);
+  }
+  const visited = new Set(), loops = [];
+  const priority = [1, 0, 3, 2];
+  for (const start of edges) {
+    if (visited.has(start.id)) continue;
+    const ring = [];
+    let edge = start;
+    while (true) {
+      if (visited.has(edge.id)) throw new Error("CELL_EDGE_BOUNDARY_REUSED_EDGE");
+      visited.add(edge.id);
+      ring.push(edge.from);
+      if (key(...edge.to) === key(...start.from)) break;
+      const choices = (outgoing.get(key(...edge.to)) || [])
+        .filter(next => !visited.has(next.id))
+        .sort((a, b) => priority.indexOf((a.direction - edge.direction + 4) % 4)
+          - priority.indexOf((b.direction - edge.direction + 4) % 4));
+      if (!choices.length) throw new Error("CELL_EDGE_BOUNDARY_NOT_CLOSED");
+      edge = choices[0];
+    }
+    const area = ring.reduce((sum, [x, y], i) => {
+      const [nx, ny] = ring[(i + 1) % ring.length];
+      return sum + x * ny - nx * y;
+    }, 0) / 2;
+    const corners = ring.filter(([x, y], i) => {
+      const [px, py] = ring[(i + ring.length - 1) % ring.length];
+      const [nx, ny] = ring[(i + 1) % ring.length];
+      return (x - px) * (ny - y) !== (y - py) * (nx - x);
+    }).map(([x, y]) => sourcePixels ? [x, y] : [x * 5, 1000 - y * 5]);
+    loops.push({ area, ring: corners });
+  }
+  const outer = loops.filter(loop => loop.area > 0);
+  if (outer.length !== 1 || loops.some(loop => loop.area === 0)) {
+    throw new Error("CELL_EDGE_BOUNDARY_REQUIRES_EXPLICIT_COMPONENT_SPLIT");
+  }
+  const anchor = [...component.cells].sort((a, b) => a - b)[Math.floor(component.size / 2)];
+  return { ...component, anchorNormalized: sourcePixels
+    ? [anchor % width + 0.5, Math.floor(anchor / width) + 0.5] : cellCenterNorm(anchor),
+    outer: outer[0].ring, holes: loops.filter(loop => loop.area < 0).map(loop => loop.ring),
+    epsilonUsed: 0, boundaryPolicy: "cell_edges_v1" };
+}
+
+// Same cell-edge walk on an explicitly dimensioned native mask. Integer pixel
+// edges preserve shared instance boundaries; no per-crop resampling, filtering,
+// hole filling or dropped components. Legacy200-grid callers remain unchanged.
+export function measureNativeCellEdgeMaskV1(grid, width, height) {
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0
+    || grid.length !== width * height) throw new Error("NATIVE_CELL_EDGE_MASK_DIMENSIONS_INVALID");
+  const components = components4(grid, 1, { width, height })
+    .map(component => cellEdgeComponent(component, { width, height, sourcePixels: true }));
+  const occupiedCells = grid.reduce((sum, value) => sum + (value ? 1 : 0), 0);
+  const polygonArea = components.reduce((sum, component) => sum + ringAreaNorm2(component.outer)
+    - component.holes.reduce((area, ring) => area + ringAreaNorm2(ring), 0), 0);
+  if (polygonArea !== occupiedCells) throw new Error("NATIVE_CELL_EDGE_MASK_AREA_NOT_PRESERVED");
+  return { components: components.map(component => ({ rings: [component.outer, ...component.holes],
+    occupiedCells: component.size })), occupiedCells, polygonArea,
+    coordinateSpace: { width, height, origin: "top_left", unit: "source_pixel_edge" } };
+}
+
 // One-pass measurement: 4-connected components over the (cleaned) grid,
 // ownership map, enclosed background components (holes), Moore-traced and
 // DP-simplified normalized rings. Hole ownership follows the R8-1
@@ -225,6 +308,11 @@ export function measureComponents(grid, options = {}) {
   const minCells = options.minCells ?? 24;
   const minHoleCells = options.minHoleCells ?? 6;
   const comps = components4(grid, minCells);
+  if (options.boundaryPolicy === "cell_edges_v1") {
+    if (epsilon !== 0) throw new Error("CELL_EDGE_EXACT_BOUNDARY_REQUIRES_ZERO_EPSILON");
+    // Exact mode preserves every hole, including ones below the legacy filter.
+    return comps.map(cellEdgeComponent);
+  }
   const ownerByCell = new Map();
   for (const comp of comps) {
     for (const cell of comp.cells) ownerByCell.set(cell, comp.index);

@@ -233,7 +233,7 @@ function normalizeAuthorityState(input, stateRevision = 0) {
   // Core 8.9 Cleanup, and start-of-round procedures are all Rules-owned
   // phases, so the authority seam must preserve them instead of silently
   // translating them to Movement.
-  if (["army_building", "pre_game", "cleanup", "start_of_round"].includes(input?.phase)) {
+  if (["army_building", "pre_game", "setup", "cleanup", "start_of_round"].includes(input?.phase)) {
     state.phase = input.phase;
     state.activeSideKey = input.activeSideKey === null ? null : state.activeSideKey;
   }
@@ -793,6 +793,37 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
   const now = typeof options.now === "function" ? options.now : () => new Date().toISOString();
   const crypto = options.refereeCrypto || createStarcraftTmgRefereeCrypto(options.cryptoOptions || {});
   const dependencyRegistry = new Map();
+  const validatedImmutableEnvelopes = new WeakMap();
+  const immutableJsonNodes = new WeakSet();
+
+  // Object.freeze on only the outer object does not make its state immutable.
+  // Cache only complete plain JSON data graphs with frozen data properties;
+  // accessors, mutable descendants and unusual prototypes take the old path.
+  function isImmutableJsonSnapshot(value, visiting = new WeakSet()) {
+    if (value === null || ["string", "boolean"].includes(typeof value)) return true;
+    if (typeof value === "number") return Number.isFinite(value);
+    if (!value || typeof value !== "object" || !Object.isFrozen(value)) return false;
+    if (immutableJsonNodes.has(value)) return true;
+    if (visiting.has(value)) return false;
+    const prototype = Object.getPrototypeOf(value);
+    if (Array.isArray(value) ? prototype !== Array.prototype
+      : prototype !== Object.prototype && prototype !== null) return false;
+    visiting.add(value);
+    const descriptors = Object.getOwnPropertyDescriptors(value);
+    const keys = Array.isArray(value)
+      ? Array.from({ length: value.length }, (_, index) => String(index)) : Object.keys(value);
+    for (const key of keys) {
+      const property = descriptors[key];
+      if (!property || !Object.hasOwn(property, "value")
+        || !isImmutableJsonSnapshot(property.value, visiting)) {
+        visiting.delete(value);
+        return false;
+      }
+    }
+    visiting.delete(value);
+    immutableJsonNodes.add(value);
+    return true;
+  }
   const genesisJournalHash = hashStarcraftTmgContract({
     schemaVersion: `${STARCRAFT_TMG_AUTHORITY_VERSION}.journal-genesis`,
     rulesVersion,
@@ -1008,8 +1039,15 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
     if (!HASH_PATTERN.test(String(envelope.stateHash || "")) || !HASH_PATTERN.test(String(envelope.journalHeadHash || ""))) {
       throw new AuthorityError("PROPOSAL_INVALID", "envelope hash is invalid");
     }
+    const validated = validatedImmutableEnvelopes.get(envelope);
+    if (validated) return clone(validated);
     const state = normalizeAuthorityState(envelope.state, stateRevision);
     if (hashStarcraftTmgContract(state) !== envelope.stateHash) throw new AuthorityError("SIGNATURE_INVALID", "envelope state hash does not match state");
+    if (isImmutableJsonSnapshot(envelope)) {
+      // Keep returned Rules input isolated and mutable just as before. The
+      // cached normalized view itself never escapes or changes hash identity.
+      validatedImmutableEnvelopes.set(envelope, deepFreeze(clone(state)));
+    }
     return state;
   }
 
