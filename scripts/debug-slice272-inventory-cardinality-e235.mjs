@@ -1,0 +1,31 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {projectRosterInventoryClaimsV1 as project} from '../packages/roster-strategist/roster-inventory-claims-v1.mjs';
+const out=process.argv[2],phase=process.argv[3],read=p=>fs.readFile(p,'utf8').then(JSON.parse);
+const c=await read(out+'/case.json'),a=c.base+'/workspace/decision-workflows/'+c.id+'/artifacts/';
+const q=await read(a+c.requestRef+'.json'),r=await read(a+c.replyRef+'.json');
+const report={phase,checks:[],providerCalls:0,nativeCalls:0};
+try {
+ const actual=project({request:q,output:r.output});
+ report.actualVerdict=actual.output.checks[0]?.verdict;
+ report.conflicts=actual.verification?.comparisons.filter(x=>x.status!=='matched');
+ assert.deepEqual(actual.errors,[]);
+ assert.equal(actual.output.checks[0].verdict,'supported','4 small Marine units are a subset, not the whole 9-unit army');
+ report.checks.push('saved exact reply correctly compares named subgroup count to Native');
+ if(phase==='red')throw Error('Bug did not reproduce');
+ const group=actual.verification.comparisons.find(x=>x.quote==='Marine小×4');
+ assert.equal(group.actual,4);assert.equal(group.expected,4);assert.equal(group.sourceSubject,'roster');assert.equal(group.nativeCountProjection.memberPointers.length,4);
+ const probe=(quote,expected)=>{const request=structuredClone(q),output=structuredClone(r.output);request.inventoryVerificationState.passages[0].text+=' '+quote;output.claims[0]={...output.claims[0],quote,expectedValueJson:JSON.stringify(expected)};return project({request,output});};
+ assert.equal(probe('Marine小×5',5).output.checks[0].verdict,'requires_revision');
+ assert.equal(probe('全军共4单位',4).output.checks[0].verdict,'requires_revision');
+ assert.equal(probe('全军共9单位',9).output.checks[0].verdict,'supported');
+ assert(probe('Marine小×4',5).errors.some(e=>e.code==='inventory_claim_literal_quantity'));
+ report.checks.push('false subgroup/whole-army claims still fail; quote value cannot drift');
+ const changed=structuredClone(q);changed.inventoryVerificationState.values.unit1.compositionKind='large';
+ const changedResult=project({request:changed,output:r.output});assert.equal(changedResult.verification.comparisons.find(x=>x.quote==='Marine小×4').actual,3);
+ assert.equal(probe('Marauder大×1',1).output.checks[0].verdict,'supported');
+ report.checks.push('group derived from actual record/composition, not hardcoded Marine count');
+ const unchangedBefore=JSON.stringify(r.output);project({request:q,output:r.output});assert.equal(JSON.stringify(r.output),unchangedBefore);
+ report.status='passed';
+} catch(e){report.status='failed';report.failure={message:e.message,stack:e.stack};process.exitCode=1;}
+await fs.writeFile(out+'/'+phase+'.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));

@@ -1,0 +1,393 @@
+{
+  "repo": "microsoft/SkillOpt",
+  "commit": "ccfdcdf7ab50456e2556200499f2bccf1e1b43b2",
+  "license": "MIT",
+  "purpose": "Pinned original algorithm source; provider/environment integration is external; not an installed distribution or full runtime",
+  "files": [
+    {
+      "path": "skillopt/__init__.py",
+      "bytes": 728,
+      "gitBlobSha1": "d370c6ec8967940ebab6b98a6ad204ceb3d99f22",
+      "sha256": "acde34f209004e93450198fbcc4cf5f161e5079c53e5e38492d934e42347995c",
+      "expectedGitBlobSha1": "d370c6ec8967940ebab6b98a6ad204ceb3d99f22"
+    },
+    {
+      "path": "skillopt/datasets/__init__.py",
+      "bytes": 324,
+      "gitBlobSha1": "3aa2eb812096510db7636180c48989e72bf8d801",
+      "sha256": "39a907e5207f3daa2477a4b3f9b01395fbadd43918f22ecdb8d4c132958467e7",
+      "expectedGitBlobSha1": "3aa2eb812096510db7636180c48989e72bf8d801"
+    },
+    {
+      "path": "skillopt/datasets/base.py",
+      "bytes": 18879,
+      "gitBlobSha1": "668f201bf794ad13f10f432123aac1184d6347c2",
+      "sha256": "82a68f80271fadb4947f49b81a27cf03af08af61ed85d5326381a7955d0da48b",
+      "expectedGitBlobSha1": "668f201bf794ad13f10f432123aac1184d6347c2"
+    },
+    {
+      "path": "skillopt/engine/__init__.py",
+      "bytes": 303,
+      "gitBlobSha1": "b876e7049a78267f5933c0a34b55bea85384a5c3",
+      "sha256": "ef54fb8adc9731d16ec85321959437a41df1ba9c88114a424fa4da12df2a82db",
+      "expectedGitBlobSha1": "b876e7049a78267f5933c0a34b55bea85384a5c3"
+    },
+    {
+      "path": "skillopt/engine/trainer.py",
+      "bytes": 120739,
+      "gitBlobSha1": "d96026c3ee4bd277ea7c159e7d2075dac1692b38",
+      "sha256": "556d99745f8207c2fcfba909a6181afaed6c2b06f199fd9a197182d9efbf387f",
+      "expectedGitBlobSha1": "d96026c3ee4bd277ea7c159e7d2075dac1692b38"
+    },
+    {
+      "path": "skillopt/envs/__init__.py",
+      "bytes": 36,
+      "gitBlobSha1": "ecd0aaa0070abad0489a3afe8385b528b539d452",
+      "sha256": "a3e66f90175f614a239a4f1264569cefdc6f8c7c62f4204986119d9c8f605621",
+      "expectedGitBlobSha1": "ecd0aaa0070abad0489a3afe8385b528b539d452"
+    },
+    {
+      "path": "skillopt/envs/base.py",
+      "bytes": 12297,
+      "gitBlobSha1": "243c2b78a9a86be9121f4d8ef357da46a8f1b2fa",
+      "sha256": "ea8c650e8bce460be047a03183cf17fbc49b436345cd1b1484093f763c6c64d7",
+      "expectedGitBlobSha1": "243c2b78a9a86be9121f4d8ef357da46a8f1b2fa"
+    },
+    {
+      "path": "skillopt/envs/task_output.py",
+      "bytes": 1890,
+      "gitBlobSha1": "439485bd9ec765e740f009afa8f7d03ef543f8ea",
+      "sha256": "b01698910e0c69f2db5bb77003a7b10fd6b3c2e98e2c839d48b75cadbcd0327a",
+      "expectedGitBlobSha1": "439485bd9ec765e740f009afa8f7d03ef543f8ea"
+    },
+    {
+      "path": "skillopt/evaluation/__init__.py",
+      "bytes": 428,
+      "gitBlobSha1": "bb89670e70be7aebf7fa9c47df195546e6838864",
+      "sha256": "1d34dd85f77152bca307443ec0ad4609cdc0f8fb0d68638d1e1235d2e5bbc854",
+      "expectedGitBlobSha1": "bb89670e70be7aebf7fa9c47df195546e6838864"
+    },
+    {
+      "path": "skillopt/evaluation/gate.py",
+      "bytes": 7267,
+      "gitBlobSha1": "10461a98756ebacbf7d5a8bbdc67657950e2c199",
+      "sha256": "3c2405f13288e97f53afa0bdfc0752ba6917c51edd1904a810deb4b5a1a81bef",
+      "expectedGitBlobSha1": "10461a98756ebacbf7d5a8bbdc67657950e2c199"
+    },
+    {
+      "path": "skillopt/gradient/__init__.py",
+      "bytes": 542,
+      "gitBlobSha1": "0b05ef84899b091d199216e23003ec2501668af4",
+      "sha256": "570b2e37e2ca7a82b76ee0a0054cd8ecd849a55552d83dab1f7029be099fc43d",
+      "expectedGitBlobSha1": "0b05ef84899b091d199216e23003ec2501668af4"
+    },
+    {
+      "path": "skillopt/gradient/aggregate.py",
+      "bytes": 10487,
+      "gitBlobSha1": "14f0cd978f35afe579913c9b5677a803bbce9e70",
+      "sha256": "332d1aa261e8a0969a95d327b67436c153bba74dde27f312c650eae3cff5cd39",
+      "expectedGitBlobSha1": "14f0cd978f35afe579913c9b5677a803bbce9e70"
+    },
+    {
+      "path": "skillopt/gradient/reflect.py",
+      "bytes": 27728,
+      "gitBlobSha1": "67bdbbefce2c5bc2c9b13eb4972acfa742b86db5",
+      "sha256": "4e46aa9628f724144ea54b712f4ddc4a7a670c001a0a61ef997871dd13399cb7",
+      "expectedGitBlobSha1": "67bdbbefce2c5bc2c9b13eb4972acfa742b86db5"
+    },
+    {
+      "path": "skillopt/model/common.py",
+      "bytes": 8360,
+      "gitBlobSha1": "cb91f415bac236125e433b8fd81ad1a163096721",
+      "sha256": "436b54b3faa418a533477645e650d6cd08384645dbab0dc6b23199658ba21780",
+      "expectedGitBlobSha1": "cb91f415bac236125e433b8fd81ad1a163096721"
+    },
+    {
+      "path": "skillopt/optimizer/__init__.py",
+      "bytes": 628,
+      "gitBlobSha1": "c9e690bb447c8738af3f7ac7370a839b5018f80b",
+      "sha256": "5f18d2f2fbcd469ef7ff64705fbb6b883102b28cccee7353af21e8bb36b8749b",
+      "expectedGitBlobSha1": "c9e690bb447c8738af3f7ac7370a839b5018f80b"
+    },
+    {
+      "path": "skillopt/optimizer/appendix.py",
+      "bytes": 6269,
+      "gitBlobSha1": "25092606ccf5a22ab48b93a6e705bc914385e53b",
+      "sha256": "220c373fd1e0bb14f47b99a51ff7c712dfc9387c6107f4fae3f89f9102ca4f9c",
+      "expectedGitBlobSha1": "25092606ccf5a22ab48b93a6e705bc914385e53b"
+    },
+    {
+      "path": "skillopt/optimizer/clip.py",
+      "bytes": 3980,
+      "gitBlobSha1": "a2ed965f7c81c18426e82e2fd49e589b0952a92f",
+      "sha256": "0c1060799884eb32e131000299ae78af094ee375d9c81c3dd1e1e2c78bd3c728",
+      "expectedGitBlobSha1": "a2ed965f7c81c18426e82e2fd49e589b0952a92f"
+    },
+    {
+      "path": "skillopt/optimizer/lr_autonomous.py",
+      "bytes": 3543,
+      "gitBlobSha1": "ceb66e5ce469cde9244b6336f5d093279c253d54",
+      "sha256": "8ce459602b548c495825af9fba9621fcb5066b798876cdd0306b5d4ed48d2b68",
+      "expectedGitBlobSha1": "ceb66e5ce469cde9244b6336f5d093279c253d54"
+    },
+    {
+      "path": "skillopt/optimizer/meta_skill.py",
+      "bytes": 2959,
+      "gitBlobSha1": "6e34ff10d90655bb620d3e63b1d2041338616a5c",
+      "sha256": "a9b02bded86aca1575bf8647d85c55808fbe12162b5de69ca91c3ef2b7424b6d",
+      "expectedGitBlobSha1": "6e34ff10d90655bb620d3e63b1d2041338616a5c"
+    },
+    {
+      "path": "skillopt/optimizer/rewrite.py",
+      "bytes": 2015,
+      "gitBlobSha1": "f8b062baaeced20d11ae5281dae4bfe659b26b53",
+      "sha256": "d5606e7859d9a36e34b3d870fd1d9f8172f3cdc97cfd2160610c3fed2de3f158",
+      "expectedGitBlobSha1": "f8b062baaeced20d11ae5281dae4bfe659b26b53"
+    },
+    {
+      "path": "skillopt/optimizer/scheduler.py",
+      "bytes": 4454,
+      "gitBlobSha1": "50d1072771b70dcd572cc977f9d92622c6295a1f",
+      "sha256": "791b81b6d7e3de974d6a9d4a9e69636bf2a442019a19c039dc7e2e0ff26b894a",
+      "expectedGitBlobSha1": "50d1072771b70dcd572cc977f9d92622c6295a1f"
+    },
+    {
+      "path": "skillopt/optimizer/select.py",
+      "bytes": 162,
+      "gitBlobSha1": "fc49eeb06bd21e88b924f3d71b1c39ea7655f485",
+      "sha256": "e675ebfe4c79627c944e6aa90de6542f85deaf948054c1cfe1b8876ec8442dab",
+      "expectedGitBlobSha1": "fc49eeb06bd21e88b924f3d71b1c39ea7655f485"
+    },
+    {
+      "path": "skillopt/optimizer/skill.py",
+      "bytes": 7609,
+      "gitBlobSha1": "69229f94fe782b895c0f5034e6408ce0ac38f16c",
+      "sha256": "a165d2b0975ae735c71be35a8a1d7a74c4dc756bdc89c122510f4e3896919a52",
+      "expectedGitBlobSha1": "69229f94fe782b895c0f5034e6408ce0ac38f16c"
+    },
+    {
+      "path": "skillopt/optimizer/skill_aware.py",
+      "bytes": 8897,
+      "gitBlobSha1": "de39427ed0cc85fa1e716363a22140c91090b2d6",
+      "sha256": "ea37beb95056ac52a61167153a2e05b05692d55fbe2b3bcfb039516801f0b418",
+      "expectedGitBlobSha1": "de39427ed0cc85fa1e716363a22140c91090b2d6"
+    },
+    {
+      "path": "skillopt/optimizer/slow_update.py",
+      "bytes": 16890,
+      "gitBlobSha1": "ba05b750731a0a6cee392f56d5a611593c3a2f0a",
+      "sha256": "fc195c1691711b0a00799f6f9ef33ca7feb78ff34fc195e9aab876c4f8b32a58",
+      "expectedGitBlobSha1": "ba05b750731a0a6cee392f56d5a611593c3a2f0a"
+    },
+    {
+      "path": "skillopt/optimizer/update_modes.py",
+      "bytes": 4914,
+      "gitBlobSha1": "e2dc22d0a417be7aebf35a468d31c7415dde0e6d",
+      "sha256": "37c15553afd820a94216caadfe80d29a9cbfca7c01dacee3b628e439830d8841",
+      "expectedGitBlobSha1": "e2dc22d0a417be7aebf35a468d31c7415dde0e6d"
+    },
+    {
+      "path": "skillopt/prompts/__init__.py",
+      "bytes": 1893,
+      "gitBlobSha1": "af1bc58a538094c8bea9eb55f602c10030e7e1b0",
+      "sha256": "50c017a18c35d990bf24d5efa4019aaa13bb3ef8db0e2b50dcab5c923a376455",
+      "expectedGitBlobSha1": "af1bc58a538094c8bea9eb55f602c10030e7e1b0"
+    },
+    {
+      "path": "skillopt/prompts/analyst_error.md",
+      "bytes": 1951,
+      "gitBlobSha1": "af1c0c5e559b155ab952f0b820a5e2c00acbe4ff",
+      "sha256": "40eaf561c7fdbdfc1c7a1febd9f7c3540270ca6d5e7e0a8798c7c90b8d303200",
+      "expectedGitBlobSha1": "af1c0c5e559b155ab952f0b820a5e2c00acbe4ff"
+    },
+    {
+      "path": "skillopt/prompts/analyst_error_full_rewrite.md",
+      "bytes": 1258,
+      "gitBlobSha1": "5d7e2c53d4e486b1dabfc40b9e7222eec58aa030",
+      "sha256": "a81389ca63e75f13d6aca4d2f01cd6825a364e9cca833f316de125014a2f7365",
+      "expectedGitBlobSha1": "5d7e2c53d4e486b1dabfc40b9e7222eec58aa030"
+    },
+    {
+      "path": "skillopt/prompts/analyst_error_rewrite.md",
+      "bytes": 1934,
+      "gitBlobSha1": "1d34d0e07f6427f44b15401bef433e2208da06e2",
+      "sha256": "c393358b2be63d49bc8400944f17bcfb45f58aed5959cf6a46c2e1c1caefcd1b",
+      "expectedGitBlobSha1": "1d34d0e07f6427f44b15401bef433e2208da06e2"
+    },
+    {
+      "path": "skillopt/prompts/analyst_success.md",
+      "bytes": 1646,
+      "gitBlobSha1": "f79336d115185600d145baf5c0eff74a5afb3254",
+      "sha256": "0ffc8f85e13af2b14e1b9f3307a44d30ecf60e9d803ccb9190fdd9785e43fabc",
+      "expectedGitBlobSha1": "f79336d115185600d145baf5c0eff74a5afb3254"
+    },
+    {
+      "path": "skillopt/prompts/analyst_success_full_rewrite.md",
+      "bytes": 1219,
+      "gitBlobSha1": "eabfcf58a6a047e070f4eb67eaaecf3a02414e66",
+      "sha256": "359a7481e348a89d51e5c7ee60a3d4d1d7a5ce7fdd8193d490c64f2667aeec55",
+      "expectedGitBlobSha1": "eabfcf58a6a047e070f4eb67eaaecf3a02414e66"
+    },
+    {
+      "path": "skillopt/prompts/analyst_success_rewrite.md",
+      "bytes": 1408,
+      "gitBlobSha1": "1291b6dc03488c0fe27fb4409fdc42abe8a05a2c",
+      "sha256": "758bfe107d15ba1b5318f7191ea9e965fb09982b12599d62fee9db0d823f22f0",
+      "expectedGitBlobSha1": "1291b6dc03488c0fe27fb4409fdc42abe8a05a2c"
+    },
+    {
+      "path": "skillopt/prompts/lr_autonomous.md",
+      "bytes": 745,
+      "gitBlobSha1": "81d1bc07535f5316150623ff8d4ffe7e4a8c5e17",
+      "sha256": "667c78c7873a28fae0e6f47c5c6ed556d76dfe337c74da986757c9e4fadb1f0e",
+      "expectedGitBlobSha1": "81d1bc07535f5316150623ff8d4ffe7e4a8c5e17"
+    },
+    {
+      "path": "skillopt/prompts/merge_failure.md",
+      "bytes": 1422,
+      "gitBlobSha1": "e448999b762a03052e495b89cdc9ba520d660224",
+      "sha256": "071313895da226840164ccda6e7f01d5f849ea128037d3f337cddab66ae799db",
+      "expectedGitBlobSha1": "e448999b762a03052e495b89cdc9ba520d660224"
+    },
+    {
+      "path": "skillopt/prompts/merge_failure_full_rewrite.md",
+      "bytes": 1099,
+      "gitBlobSha1": "0b5c20b4995989dbd683b07ac0e7fc559ee56413",
+      "sha256": "adef4b6e8f0b1d7cf992e4bd9a34f633375b122cc054477c305a228627ec79ae",
+      "expectedGitBlobSha1": "0b5c20b4995989dbd683b07ac0e7fc559ee56413"
+    },
+    {
+      "path": "skillopt/prompts/merge_failure_rewrite.md",
+      "bytes": 1059,
+      "gitBlobSha1": "f86c079a739e395ded6b9a1e315f700ec45b7f4c",
+      "sha256": "e9cd2289d8515bca4561e52d3c8da14a2fe97d1b2e77d50f0d34f2fb257326c1",
+      "expectedGitBlobSha1": "f86c079a739e395ded6b9a1e315f700ec45b7f4c"
+    },
+    {
+      "path": "skillopt/prompts/merge_final.md",
+      "bytes": 1398,
+      "gitBlobSha1": "5dd8be1c3e2562759c34f4bd9cf83b1c4bae8581",
+      "sha256": "b2c7b452032fbbe3b223e877b766ea6202775d685c3b32e68956a402e775b84b",
+      "expectedGitBlobSha1": "5dd8be1c3e2562759c34f4bd9cf83b1c4bae8581"
+    },
+    {
+      "path": "skillopt/prompts/merge_final_full_rewrite.md",
+      "bytes": 1053,
+      "gitBlobSha1": "9976a460af21e8f3c93178517f5d12cab5376631",
+      "sha256": "21ee282d5720dd07dcea9ddd3cce2de893adeeed51518a0c241590130f1635bd",
+      "expectedGitBlobSha1": "9976a460af21e8f3c93178517f5d12cab5376631"
+    },
+    {
+      "path": "skillopt/prompts/merge_final_rewrite.md",
+      "bytes": 926,
+      "gitBlobSha1": "7fe3e29437ebd42673a8f01847e1cc99be76ee8e",
+      "sha256": "6a79e19eebe2fbbe20f93a6b864c7c157388bbae168980154c0cdac452bbdfe4",
+      "expectedGitBlobSha1": "7fe3e29437ebd42673a8f01847e1cc99be76ee8e"
+    },
+    {
+      "path": "skillopt/prompts/merge_success.md",
+      "bytes": 1121,
+      "gitBlobSha1": "a467bb1605a08b3c3e7414689ab3b8e2823ae89e",
+      "sha256": "6b816bcf5526d31164b779921f3c8c847541bf92fbe26c6a38b555eb3b753712",
+      "expectedGitBlobSha1": "a467bb1605a08b3c3e7414689ab3b8e2823ae89e"
+    },
+    {
+      "path": "skillopt/prompts/merge_success_full_rewrite.md",
+      "bytes": 1103,
+      "gitBlobSha1": "a508c0da306b4e3a0b242bfb2b64145e671d574e",
+      "sha256": "8f1339cd57ed41af82f8ac7675891a9a58412b5c7ef4e6762a12ad8caad347ca",
+      "expectedGitBlobSha1": "a508c0da306b4e3a0b242bfb2b64145e671d574e"
+    },
+    {
+      "path": "skillopt/prompts/merge_success_rewrite.md",
+      "bytes": 1006,
+      "gitBlobSha1": "e8238939aa0f0b4056127321690513aa661c716d",
+      "sha256": "2b293d9a16da199cade8bdade560b12553577ad66aacb0f9de3ae979aa150ab7",
+      "expectedGitBlobSha1": "e8238939aa0f0b4056127321690513aa661c716d"
+    },
+    {
+      "path": "skillopt/prompts/meta_skill.md",
+      "bytes": 1755,
+      "gitBlobSha1": "f094973c90bfbad191405fbbb922f45422ceb62e",
+      "sha256": "b2bab7f7635cd2a94348de6adf15ceaa247ddabd0a2a8bb7c53eab5cfca7deba",
+      "expectedGitBlobSha1": "f094973c90bfbad191405fbbb922f45422ceb62e"
+    },
+    {
+      "path": "skillopt/prompts/ranking.md",
+      "bytes": 999,
+      "gitBlobSha1": "05575a74a6a02ab3124a77ba756215f52fbc3372",
+      "sha256": "8bf37725b7b328d8d54af7a8fb173179bdd0f02b57399ed2cc7a5b5d25edea8a",
+      "expectedGitBlobSha1": "05575a74a6a02ab3124a77ba756215f52fbc3372"
+    },
+    {
+      "path": "skillopt/prompts/ranking_rewrite.md",
+      "bytes": 647,
+      "gitBlobSha1": "065787a04ffdce66ad0eaf4b1d8ce159578f46f1",
+      "sha256": "2ff8c755188704352cb7dd5c57bbce66c506145a5a5cd212b8881bd09d608031",
+      "expectedGitBlobSha1": "065787a04ffdce66ad0eaf4b1d8ce159578f46f1"
+    },
+    {
+      "path": "skillopt/prompts/rewrite_skill.md",
+      "bytes": 1234,
+      "gitBlobSha1": "78f26880598f0dd2b50bc45dfebb8a9822620dea",
+      "sha256": "2da412ee1d92ab32e59f8a33e2816a2c315edef5e2906d7628d8d093ae0dc68a",
+      "expectedGitBlobSha1": "78f26880598f0dd2b50bc45dfebb8a9822620dea"
+    },
+    {
+      "path": "skillopt/prompts/slow_update.md",
+      "bytes": 2998,
+      "gitBlobSha1": "38b1c66a385f8b19c2d9203a3003926598a66a0c",
+      "sha256": "7f6f97d2283a370ad072a91ad61e152551f4f4eb4f519c9a1c5c60679b4782f2",
+      "expectedGitBlobSha1": "38b1c66a385f8b19c2d9203a3003926598a66a0c"
+    },
+    {
+      "path": "skillopt/scheduler/__init__.py",
+      "bytes": 283,
+      "gitBlobSha1": "9378ee683d3d6fc5d4676eb7c7c96f74df248d13",
+      "sha256": "0b5dde163078007b9c45b14db83d2fb676d62d11bc81df90155a50f1d73d0623",
+      "expectedGitBlobSha1": "9378ee683d3d6fc5d4676eb7c7c96f74df248d13"
+    },
+    {
+      "path": "skillopt/types.py",
+      "bytes": 10383,
+      "gitBlobSha1": "674a0a67ee884ef2722c98b2be296b743026e16f",
+      "sha256": "f8f425c44f352255dd36a5bd6438ae0aafbc671d5e84af349ccb32c9674fddfa",
+      "expectedGitBlobSha1": "674a0a67ee884ef2722c98b2be296b743026e16f"
+    },
+    {
+      "path": "skillopt/utils/__init__.py",
+      "bytes": 224,
+      "gitBlobSha1": "d59520e0dd3880a139f05d544eca157a19c8d00c",
+      "sha256": "7a2f608332c095057fa82173f4841dee1d6f9f7a127b35a4770bf418319bc5f0",
+      "expectedGitBlobSha1": "d59520e0dd3880a139f05d544eca157a19c8d00c"
+    },
+    {
+      "path": "skillopt/utils/console.py",
+      "bytes": 1098,
+      "gitBlobSha1": "ed8036e93a41d594a738f74d6471a1dca1d58ba9",
+      "sha256": "211f0f4370b28044f826f04df10ea84388879432471166add335fef66e5f8869",
+      "expectedGitBlobSha1": "ed8036e93a41d594a738f74d6471a1dca1d58ba9"
+    },
+    {
+      "path": "skillopt/utils/json_utils.py",
+      "bytes": 9485,
+      "gitBlobSha1": "f9695156ea760ba1aca4f8fe1b033198d4f68818",
+      "sha256": "77d06263ab9dd6537c52c80a7cd4614d2a0362ed933407725a032bb095738589",
+      "expectedGitBlobSha1": "f9695156ea760ba1aca4f8fe1b033198d4f68818"
+    },
+    {
+      "path": "skillopt/utils/reproducibility.py",
+      "bytes": 17919,
+      "gitBlobSha1": "f3d601ff91ac2c776a550154dd3124774651df30",
+      "sha256": "beedab4cae61bc705b179c57d09ddad981add5c912c8b5c5cbeefa05de88c547",
+      "expectedGitBlobSha1": "f3d601ff91ac2c776a550154dd3124774651df30"
+    },
+    {
+      "path": "skillopt/utils/scoring.py",
+      "bytes": 920,
+      "gitBlobSha1": "df5d1fe08e2b6e191833d0f80a551e7d7763dce3",
+      "sha256": "f5756974a6d0f62f45bc408cc18ea13376eb1ab6592a351e8722d53860fcb8e9",
+      "expectedGitBlobSha1": "df5d1fe08e2b6e191833d0f80a551e7d7763dce3"
+    }
+  ]
+}

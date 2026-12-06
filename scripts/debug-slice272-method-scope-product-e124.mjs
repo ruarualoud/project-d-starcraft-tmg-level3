@@ -1,0 +1,41 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {gzipSync,gunzipSync} from 'node:zlib';
+import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
+import {createRosterDecisionWorkspaceRunV1} from '../packages/roster-planning-workspace/roster-decision-workspace-run-v1.mjs';
+const nav=JSON.parse(await fs.readFile('build/e123-live-current.json')),source=nav.workflowDirectory;
+const c=JSON.parse(gunzipSync(await fs.readFile('build/slice272-method-boundary-e124-LcOnk7/checkpoint.json.gz')));
+const out=await fs.mkdtemp('build/slice272-method-scope-product-e124-');let state=c.state,memory=new Map(c.memory),stop=false;
+const getOriginal=async ref=>JSON.parse(await fs.readFile(source+'/artifacts/'+ref+'.json'));
+const store={load:async()=>structuredClone(state),save:async s=>{state=structuredClone(s);},get:async ref=>memory.has(ref)?structuredClone(memory.get(ref)):getOriginal(ref),put:async v=>{const ref=hash(v);memory.set(ref,structuredClone(v));return ref;}};
+const originalHash=hash((await fs.readFile(source+'/workflow.json')).toString()),draft=state.draftRef;
+const report={checks:[],providerCalls:0,nativeCalls:0,injectedReplies:0,originalWrites:0};
+const originalRequest=await getOriginal('ad4f4cf58c20dc8167b768ea41cc7ea30cf3a803926caa7c110d2ffd268d0eac');
+const question=originalRequest.promptNodes.find(n=>n.kind==='workflow_role_assignment').inputs.question.value;
+const order=structuredClone((await getOriginal('592b4b9f9a58dc7e8d10d7ff1a31b751e4b7f6f5a45619291eca26ecf5658f50')).value.workOrders[0]);
+const step=order.steps.find(s=>s.operation==='bounded_joint_temporal'),args=JSON.parse(step.argumentsJson);args.participants[0].markerId='mission-marker-2';step.argumentsJson=JSON.stringify(args);
+for(const s of order.steps)s.kind='tool';
+const make=()=>createRosterDecisionWorkspaceRunV1({workflowStore:store,scope:state.scope,sessionId:'e124-method-scope-product',laboratory:{labDescriptor:()=>({sourceStateHash:state.scope.source,rulesRuntimeHash:state.scope.rules}),queryJointTemporal:()=>{report.nativeCalls++;assert.fail('No Native query may execute');}},shouldStopReadQuery:()=>stop,onReply:()=>{stop=true;},deliberation:{deliberate:async request=>{
+ report.injectedReplies++;assert.equal(report.injectedReplies,1,'No corrective model loop');
+ assert.ok(request.promptNodes.some(n=>n.kind==='role_responsibility_boundary'));
+ const output={publicReason:'工程注入：错误替换作者授权的目标',unresolvedQuestions:[...question.necessaryQuestions],command:{kind:'submit_work_orders',workOrders:[order]}};
+ return {output,receipt:{providerKind:'offline_engineering_injection',paidProviderCall:false,contextHash:request.contextHash,roundKind:request.roundKind,sessionId:request.sessionId,roundIndex:request.roundIndex,outputHash:hash(output),outputContractRef:request.responseFormat.outputContractRef}};
+}}});
+try{
+ const originalWork=state.work.find(w=>w.id===nav.parentMethodId),id='e124-method-scope-product-probe';let run=await make();
+ await run.enqueue([{id,role:originalWork.role,bindings:state.scope,inputs:{...structuredClone(originalWork.inputs),question:{source:'literal',value:question}}}]);
+ await run.advance({concurrency:1,priorityComparisonPurposeWorkId:id});
+ const work=state.work.find(w=>w.id===id);assert.equal(work.status,'evidence_ready',JSON.stringify({status:work.status,failure:work.failure,correction:work.operationState?.correction?.errors}));
+ const value=(await store.get(work.resultRef)).value;
+ assert.equal(value.coordination.kind,'method_scope_authorization_return');assert.equal(value.experimentConclusion.status,'strategy_required');
+ assert.equal(value.workOrders.length,0);assert.equal(value.failedWorkOrders.length,0);assert.equal(value.rejectedScopeProposals.length,1);
+ assert.ok(value.coordination.originalReplyRef);assert.deepEqual(value.unresolvedQuestions,question.necessaryQuestions);
+ assert.equal(state.draftRef,draft);assert.equal(report.injectedReplies,1);assert.equal(report.nativeCalls,0);
+ assert.ok(!state.work.some(w=>w.experimentOwnerId===id&&w.role==='roster_workflow_tool'));
+ report.checks.push('same-product-outside-target-returns-owner-not-parameter-repair-or-query');
+ const ref=work.resultRef;state=JSON.parse(JSON.stringify(state));run=await make();const cold=(await run.inspect()).work.find(w=>w.id===id);
+ assert.equal(cold.resultRef,ref);assert.equal(cold.operationState.controlReturns.at(-1).kind,'method_scope_authorization_return');
+ assert.equal(hash((await fs.readFile(source+'/workflow.json')).toString()),originalHash);
+ report.checks.push('cold-recovery-keeps-original-proposal-and-unresolved-question-without-replay');report.pass=true;
+}catch(e){report.pass=false;report.error=e.message;report.stack=e.stack?.split('\n').slice(0,6);process.exitCode=1;}
+await fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));await fs.writeFile(out+'/checkpoint.json.gz',gzipSync(JSON.stringify({state,memory:[...memory]})));console.log(JSON.stringify({out,...report}));

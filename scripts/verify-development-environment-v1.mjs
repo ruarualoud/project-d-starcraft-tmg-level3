@@ -10,6 +10,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { navigationBudgets, validateNavigation } from "./lib/development-context.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const checks = [];
@@ -56,20 +57,7 @@ record(
 
 // --- 2. Compact CURRENT_WORK / AGENTS navigation ----------------------------
 
-const compactBudgets = [
-  {
-    path: "CURRENT_WORK.md",
-    maxLines: 120,
-    maxBytes: 16384,
-    requiredSnippets: ["## Active phase", "## Navigation"],
-  },
-  {
-    path: "AGENTS.md",
-    maxLines: 120,
-    maxBytes: 8192,
-    requiredSnippets: ["CURRENT_WORK.md"],
-  },
-];
+const compactBudgets = navigationBudgets;
 
 for (const budget of compactBudgets) {
   const absolute = resolve(repositoryRoot, budget.path);
@@ -85,9 +73,7 @@ for (const budget of compactBudgets) {
   );
   record(
     `compact navigation: ${budget.path}`,
-    lineCount <= budget.maxLines &&
-      byteCount <= budget.maxBytes &&
-      missing.length === 0,
+    validateNavigation(text, budget).ok,
     `${lineCount} line(s), ${byteCount} byte(s)` +
       (missing.length > 0 ? `, missing ${missing.join(", ")}` : ""),
   );

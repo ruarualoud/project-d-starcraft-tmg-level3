@@ -1,0 +1,9 @@
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';
+import {createSqliteStarcraftTmgPostgameReviewStoreV2 as open} from '../packages/strategy-skills/sqlite-postgame-review-store-v2.mjs';
+import {createPostgameLearningProductV1} from '../packages/strategy-skills/postgame-learning-product-v1.mjs';
+const [out,phase]=process.argv.slice(2);const before=JSON.parse(await fs.readFile('build/ticket-23-slice-249-f6-four-routes-v1/RH/fixture-before-vista-repair.json','utf8'));
+const good=JSON.parse(await fs.readFile('build/ticket-23-slice-249-f6-four-routes-v1/RH/definition.json','utf8'));
+let store=open({filename:out+'/'+phase+'.sqlite'});let calls=0;
+const product=createPostgameLearningProductV1({store,definitions:{read:async name=>name==='bad'?{...before.parent.definition,id:'bad'}:{...good,id:'good'}},methods:{advance(){calls++;throw Error('NOT_CALLED_DURING_REGISTRATION')}},evaluationMatrix:{}});
+try{if(phase==='red'){await product.start({id:'bad',definitionId:'bad',route:'RH'});await fs.writeFile(out+'/red.json',JSON.stringify({reproduced:true,bug:'overlapping VISTA development and selection accepted at product start',calls}));}
+else{await assert.rejects(product.start({id:'bad',definitionId:'bad',route:'RH'}),/LEARNING_VISTA_DEVELOPMENT_SELECTION_LEAK/);assert.equal(await store.load('bad'),null);const r=await product.start({id:'good',definitionId:'good',route:'RH'});assert.equal(r.status,'running');assert.equal(calls,0);store.close();store=open({filename:out+'/'+phase+'.sqlite',readOnly:true});assert.deepEqual(await store.load('good'),r);await fs.writeFile(out+'/result.json',JSON.stringify({status:'passed',checks:['same invalid definition rejected at outer start before any method','disjoint train/selection/final accepted and cold persisted'],realModelCalls:0,nativeActions:0}));}console.log(phase+' passed');}finally{store.close();}

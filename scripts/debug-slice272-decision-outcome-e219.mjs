@@ -1,0 +1,31 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {projectRosterWorkflowReviewContextV1} from '../packages/roster-strategist/roster-workflow-review-context-v1.mjs';
+import * as records from '../packages/roster-strategist/roster-workflow-decision-records-v1.mjs';
+const out=process.argv[2],label=process.argv[3];
+const read=p=>fs.readFile(p,'utf8').then(JSON.parse);
+const c=await read(out+'/case.json'),dir=c.base+'/workspace/decision-workflows/'+c.id;
+const readArtifact=ref=>read(dir+'/artifacts/'+ref+'.json');
+const state=await read(dir+'/workflow.json'),work=state.work.find(w=>w.id===c.reviewId);
+const report={status:'running',checks:[],providerCalls:0,nativeCalls:0,productionWrites:0};
+try{
+ const input=await projectRosterWorkflowReviewContextV1({state,assignment:{workId:work.id,role:work.role,inputs:work.inputs},readArtifact});
+ const rows=input.currentQuestionDispositionContext.value.entries.filter(r=>r.sourceWorkId===c.authorId);
+ await fs.writeFile(out+'/'+label+'-projection.json',JSON.stringify({version:input.currentQuestionDispositionContext.value.version,rows},null,2));
+ assert.equal(rows.length,5,'The actual author saved four conditions and one retained choice');
+ assert(rows.every(r=>r.decisionRecordedForCurrentDraft===true),'A saved current retain is recorded although it did not mutate the draft');
+ assert(rows.every(r=>r.draftMutatedByDecision===false));
+ report.checks.push('actual current retain is recorded without claiming a mutation');
+ const owner=state.work.find(w=>w.id===c.authorId),outcome=await readArtifact(owner.draftOutcomeRef),result=await readArtifact(owner.resultRef);
+ const decision=result.value.decisions[0];
+ const project=records.projectRosterWorkflowDecisionOutcomeScopeV1;
+ const changed={...state,scope:{...state.scope,plan:'another-plan'}};
+ assert.equal(project({state:changed,work:owner,outcome,decision}).decisionRecordedForCurrentDraft,false);
+ const forged=structuredClone(outcome);forged.decision.publicReason+=' forged';
+ assert.equal(project({state,work:owner,outcome:forged,decision}).decisionRecordedForCurrentDraft,false);
+ report.checks.push('changed Plan scope and a mismatched saved decision remain unrecorded');
+ assert(rows.every(r=>!Object.hasOwn(r,'appliedToCurrentDraft')));
+ report.checks.push('ambiguous mutation-only flag removed from version2 role metadata');
+ report.status='passed';
+}catch(e){report.status='failed';report.failure={message:e.message,stack:e.stack};process.exitCode=1;}
+await fs.writeFile(out+'/'+label+'.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));

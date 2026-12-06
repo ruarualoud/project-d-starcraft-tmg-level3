@@ -1,0 +1,49 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "B组：从空军表到正式Plan的实际路径",
+    "locale": "zh-CN",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {"id": "draft", "label": "写表、查证与版本修订"},
+    {"id": "release", "label": "条件收尾与正式验收"}
+  ],
+  "mainPath": ["empty", "inquiry", "r1", "r2", "r3", "r4", "r5"],
+  "semanticChecks": {
+    "allowedRoots": ["empty"],
+    "allowedTerminals": ["accepted"],
+    "requiredPaths": [{"from": "inquiry", "to": "accepted"}],
+    "requiredEdges": [{"from": "retain", "to": "accepted"}]
+  },
+  "nodes": [
+    {"id":"empty","lane":"draft","col":0,"type":"frontend","label":"空表与空Plan","sublabel":"同产品入口，r0","tag":"event 2","width":154},
+    {"id":"inquiry","lane":"draft","col":1,"type":"backend","label":"初始策略与查证","sublabel":"私有候选、工具、回交","tag":"正式提交前","width":154},
+    {"id":"r1","lane":"draft","col":2,"type":"database","label":"首次联合提交","sublabel":"2000矿／8单位／r1","tag":"event 1844","width":154},
+    {"id":"r2","lane":"draft","col":3,"type":"backend","label":"Teach修订Plan","sublabel":"军表保留，Plan r2","tag":"event 1949","width":154},
+    {"id":"r3","lane":"draft","col":4,"type":"backend","label":"调查后再修订","sublabel":"军表保留，Plan r3","tag":"event 3246","width":154},
+    {"id":"r4","lane":"draft","col":5,"type":"backend","label":"纠正比较范围","sublabel":"历史测量不冒充当前","tag":"event 4655 · r4","width":154},
+    {"id":"r5","lane":"release","col":5,"type":"database","label":"保存Plan r5","sublabel":"说明条件替换预案","tag":"event 5409","width":154},
+    {"id":"closure","lane":"release","col":4,"type":"security","label":"结束可选比较","sublabel":"未测仍未测，不造结果","tag":"event 5567","width":154},
+    {"id":"reviews","lane":"release","col":3,"type":"security","label":"六域独立终审","sublabel":"五域完成，组件待核","tag":"r5真实审核","width":154},
+    {"id":"retain","lane":"release","col":2,"type":"backend","label":"读原件后保留","sublabel":"自动纠错，组件复审过","tag":"event 6192","width":154},
+    {"id":"accepted","lane":"release","col":1,"type":"database","label":"正式产物已保存","sublabel":"HTTP 200 · accepted","tag":"非策略优越性证明","width":154}
+  ],
+  "edges": [
+    {"id":"e01","from":"empty","to":"inquiry","role":"main"},
+    {"id":"e02","from":"inquiry","to":"r1","role":"main"},
+    {"id":"e03","from":"r1","to":"r2","role":"main"},
+    {"id":"e04","from":"r2","to":"r3","role":"main"},
+    {"id":"e05","from":"r3","to":"r4","role":"main"},
+    {"id":"e06","from":"r4","to":"r5","role":"main"},
+    {"id":"e07","from":"r5","to":"closure","role":"main"},
+    {"id":"e08","from":"closure","to":"reviews","role":"main"},
+    {"id":"e09","from":"reviews","to":"retain","label":"仅组件补查","role":"main"},
+    {"id":"e10","from":"retain","to":"accepted","label":"修发布集合误拦","role":"main"}
+  ],
+  "cards": [
+    {"dot":"cyan","title":"真实产物","items":["2000矿／150气；8单位、31模型、13 Supply。","r1至r5军表未变；后续修改集中于Plan与证据边界。"]},
+    {"dot":"amber","title":"证据边界","items":["图中节点汇总实际事件；完整请求、工具与纠错仍保留原件。","经历工程修复才完成，不宣称无人干预稳定或策略更优。"]}
+  ]
+}

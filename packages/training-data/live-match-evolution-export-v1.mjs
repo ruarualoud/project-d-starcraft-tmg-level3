@@ -1,3 +1,6 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import {createDiskTrainingStepStore,writeBoundedTrainingJson,verifyBoundedTrainingJson} from "./bounded-training-artifacts-v1.mjs";
 import { createStarcraftTmgPlayerViewTrajectoryCompilerV1 } from
   "./player-view-trajectory-v1.mjs";
 import { createStarcraftTmgTrainingExportRuntimeV1 } from
@@ -292,12 +295,30 @@ export function createStarcraftTmgLiveMatchEvolutionExportV1(options = {}) {
     if (!object(input.experimentCell)) {
       throw new TypeError("experimentCell is required");
     }
-    const trajectory = await compiler.compile({
+    const directory = input.artifactDirectory || null;
+    if(directory) await fs.mkdir(directory,{recursive:true,mode:0o700});
+    const storage = directory ? createDiskTrainingStepStore(path.join(directory,"steps")) : null;
+    const checkpointPath = directory ? path.join(directory,"trajectory-checkpoint.json") : null;
+    const inputHash = directory ? hashStarcraftTmgContract({roomId,episodeId,decisionBindings:input.decisionBindings||[],experimentCell:input.experimentCell,splitIdentity:input.splitIdentity||null,...(input.decisionOriginsByRevision?{decisionOriginsByRevision:input.decisionOriginsByRevision}:{})}) : null;
+    const saved = checkpointPath ? await fs.readFile(checkpointPath,"utf8").then(JSON.parse).catch(error=>{if(error.code==="ENOENT")return null;throw error;}) : null;
+    if (input.resumeCompiledOnly === true && !saved) {
+      throw Error("TERMINAL_COMPILED_CHECKPOINT_REQUIRED");
+    }
+    await input.onProgress?.({stage:"loading_replay_bundle",completed:0,total:null});
+    let trajectory;
+    if(saved){
+      const current = await options.roomStore.loadRoom(roomId);
+      if(saved.inputHash!==inputHash || current.envelope.stateHash!==saved.header.sourceLineage.finalStateHash)throw Error("TERMINAL_EXPORT_CHECKPOINT_BINDING_MISMATCH");
+      trajectory=Object.freeze({...saved.header,steps:storage.reopen(saved.stepCount)});compiler.verify(trajectory);
+      await input.onProgress?.({stage:"compiled_checkpoint_restored",completed:saved.stepCount,total:saved.stepCount});
+    }else trajectory = await compiler.compile({
+      stepStorage: storage, onProgress: input.onProgress,
       roomId,
       episodeId,
       splitIdentity: splitIdentity(input.splitIdentity,
         input.experimentCell, episodeId),
       decisionBindings: clone(input.decisionBindings || []),
+      decisionOriginsByRevision: clone(input.decisionOriginsByRevision || null),
       versionedStrategySkillRefsBySeat:
         versionedSkillRefsBySeat(input.experimentCell),
       experimentCell: clone(input.experimentCell),
@@ -308,6 +329,8 @@ export function createStarcraftTmgLiveMatchEvolutionExportV1(options = {}) {
         code: "LIVE_MATCH_EVOLUTION_EPISODE_NOT_TERMINAL",
       });
     }
+    if(checkpointPath&&!saved){const header={...trajectory};delete header.steps;await fs.writeFile(checkpointPath,JSON.stringify({inputHash,stepCount:trajectory.steps.length,header}),{mode:0o600});}
+    await input.onProgress?.({stage:"compiled",completed:trajectory.steps.length,total:trajectory.steps.length});
     const audit = governance.auditTrajectory(trajectory);
     if (!audit.passed) {
       throw Object.assign(new Error(
@@ -322,17 +345,16 @@ export function createStarcraftTmgLiveMatchEvolutionExportV1(options = {}) {
       independentApproval: input.independentApproval || null,
       infrastructureFailure: input.infrastructureFailure === true,
     });
-    const ndjson = exportRuntime.exportNdjson(trajectory);
-    const muzero = exportRuntime.exportMuzero(trajectory);
-    const rlds = exportRuntime.exportRlds(trajectory);
-    const roundTrips = {
-      ndjson: exportRuntime.verifyRoundTrip(trajectory,
-        exportRuntime.importNdjson(ndjson)),
-      muzero: exportRuntime.verifyRoundTrip(trajectory,
-        exportRuntime.importMuzero(muzero)),
-      rlds: exportRuntime.verifyRoundTrip(trajectory,
-        exportRuntime.importRlds(rlds)),
-    };
+    let exports, roundTrips, streamed;
+    if(directory){
+      streamed=await exportRuntime.exportToDirectory(trajectory,directory,input.onProgress);roundTrips=streamed.roundTrips;
+    }else{
+      const ndjson=exportRuntime.exportNdjson(trajectory),muzero=exportRuntime.exportMuzero(trajectory),rlds=exportRuntime.exportRlds(trajectory);
+      exports={ndjson,muzero,rlds};roundTrips={
+        ndjson:exportRuntime.verifyRoundTrip(trajectory,exportRuntime.importNdjson(ndjson)),
+        muzero:exportRuntime.verifyRoundTrip(trajectory,exportRuntime.importMuzero(muzero)),
+        rlds:exportRuntime.verifyRoundTrip(trajectory,exportRuntime.importRlds(rlds))};
+    }
     const reviewEpisode = buildReviewEpisode(trajectory,
       input.experimentCell, input.reviewContext);
     const summary = deepFreeze({
@@ -374,17 +396,32 @@ export function createStarcraftTmgLiveMatchEvolutionExportV1(options = {}) {
       automaticTrainingApproval: false,
       trainingTruth: false,
     });
+    if(directory){
+      const files={trajectory:'trajectory.json.gz',...streamed.files,audit:'leak-audit.json',eligibility:'eligibility.json',roundTrips:'round-trips.json',postgameReviewEpisode:'postgame-review-episode.json',summary:'summary.json'};
+      await writeBoundedTrainingJson(path.join(directory,files.trajectory),trajectory);
+      await verifyBoundedTrainingJson(path.join(directory,files.trajectory),trajectory,'steps');
+      for(const [key,value] of Object.entries({audit,eligibility,roundTrips,postgameReviewEpisode:reviewEpisode}))await fs.writeFile(path.join(directory,files[key]),JSON.stringify(value)+'\n',{mode:0o600});
+      const result={...summary,files:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,input.artifactRelativePrefix?path.posix.join(input.artifactRelativePrefix,v):v])),fileEncodings:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,v.endsWith('.gz')?'gzip':'utf8'])),boundedMemoryExport:true};
+      await fs.writeFile(path.join(directory,files.summary)+'.partial',JSON.stringify(result,null,2)+'\n',{mode:0o600});
+      await fs.rename(path.join(directory,files.summary)+'.partial',path.join(directory,files.summary));
+      await input.onProgress?.({stage:'complete',completed:trajectory.steps.length,total:trajectory.steps.length});
+      return deepFreeze({summary:result,files,trainingTruth:false});
+    }
+
     return deepFreeze({
       summary,
       trajectory,
       audit,
       eligibility,
-      exports: { ndjson, muzero, rlds },
+      exports,
       reviewEpisode,
       roundTrips,
       trainingTruth: false,
     });
   }
 
-  return Object.freeze({ compile });
+  return Object.freeze({ compile, compileToDirectory: (input) => {
+    if (!input?.artifactDirectory) throw new TypeError("artifactDirectory is required");
+    return compile(input);
+  } });
 }

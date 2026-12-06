@@ -1,0 +1,79 @@
+{
+  "repository": "AgenticEI/VISTA",
+  "commit": "62eab4e6c4d6b413a7a8d653fe6e9ba1f5c50486",
+  "purpose": "read_only_original_reference_no_install",
+  "files": [
+    {
+      "path": "LICENSE",
+      "bytes": 11357,
+      "gitBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7047,
+      "gitBlob": "1c21f13e80642aa2bd624dd1af9a7c7c149819a5",
+      "sha256": "7ba50917672829ac1641ecaae0915f6cff1ccd52e67cd26a1507bd6970acbc18"
+    },
+    {
+      "path": "meta_harness/loop.py",
+      "bytes": 33651,
+      "gitBlob": "0b26107de3749fc384cfcf842cc21340bb0f49ff",
+      "sha256": "585a031cfbba4e52a630118f8d7c62bece9f40c73150b56a40df6a4278be2448"
+    },
+    {
+      "path": "meta_harness/evaluation.py",
+      "bytes": 38589,
+      "gitBlob": "b1bab2280f41fee5e1eb36b24c56a49db1cffc3e",
+      "sha256": "d45f878c024b82d072674faa4123541b59332a88194177389bace710cbbb89c1"
+    },
+    {
+      "path": "meta_harness/selection.py",
+      "bytes": 5083,
+      "gitBlob": "c7abeb4300d32c08d83df12216d5844f9ec180ee",
+      "sha256": "287094e4ed644551c613979a4779f6a85de9cd44a0aec9fee2669275df5ca9a3"
+    },
+    {
+      "path": "meta_harness/storage.py",
+      "bytes": 23322,
+      "gitBlob": "e0eb521833d9c4557182e54f025bf9d4c0b13337",
+      "sha256": "53ba5a3947ee6f58f1df20d920a917be08778419dafb34c32bacab518c6d7818"
+    },
+    {
+      "path": "meta_harness/meta_mcp.py",
+      "bytes": 11965,
+      "gitBlob": "3c0de75898ee130b2b88fb1179d3140d462cbf6f",
+      "sha256": "2fccb7a58260cab2537b844da5b2b0c06d3fa5bdce76abdebc857223781e285d"
+    },
+    {
+      "path": "meta_harness/compose.py",
+      "bytes": 3187,
+      "gitBlob": "a7a312d00b7d57e2e53dff10e44b4b5fbea29e67",
+      "sha256": "42f7bdd124825fb334836de9c4d3d61ba7085b7736dca64dd4e94be1c66d0b6b"
+    },
+    {
+      "path": "meta_harness/assets/skills/evolve-harness/SKILL.md",
+      "bytes": 8592,
+      "gitBlob": "aff7e3bbe52aa986acb54bf461138dbd9ffc3c76",
+      "sha256": "9d8f05159124154bcb4f3b34018329435d76a066118a37acd1793a63d4ea2453"
+    },
+    {
+      "path": "harnesses/libero_pro_h0_min/HARNESS.json",
+      "bytes": 627,
+      "gitBlob": "b7076d415eb08db9f968452f285ad8e4dc405f03",
+      "sha256": "0b8ad8eae4cbb056120201c77dc30545522f0253a5a6fc69c623645b47151efc"
+    },
+    {
+      "path": "harnesses/libero_pro_h0_min/policy.py",
+      "bytes": 3278,
+      "gitBlob": "bdbfc425563c085805eba31366c790e93884ac7b",
+      "sha256": "6fa09ec965ec44dbaeb76101d3ebea35c6001ed193bd290dd48aac12a6553d02"
+    },
+    {
+      "path": "robots/libero/harness_adapter.py",
+      "bytes": 20260,
+      "gitBlob": "abd3c36e9daa7781d588ff14534ac296ef99e646",
+      "sha256": "51c263e6be94d2c38f2650b56bd9828da2acf3c7c6dd4049d967f9f369b0218e"
+    }
+  ]
+}

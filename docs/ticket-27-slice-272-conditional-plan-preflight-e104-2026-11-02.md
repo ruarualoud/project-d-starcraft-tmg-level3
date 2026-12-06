@@ -1,0 +1,11 @@
+# E104：已声明的条件范围不应强制再次改策略
+
+T27/S272 P1/P5。C真实9b738a1d中，执行能力/事实/作者判据一致均supported，四条Plan用途为conditional且无必要事实或作者未决。rosterComparisonGroundingCheckPassedV1却将所有plan_target强制supported，排出未派发的strategic-scope:decision。源头是旧严格预审口径与当前事实/策略职责不一致，不是新的数值错误。
+
+统一准入继续保留必答事实、明确requires_revision、场景对齐及价值判据的严格要求；Plan目标的有条件支持按通用审核规则处理，条件原文传至实验和后续决策，不升为整体战略证明。仅同草案/同设计/同审核、零派发的纯条件回交可通过已有持久化reconcile退休；已调用、缺失来源、真正必要事项不得退休。原始审核不改、无新费用权限或Plan通过。
+
+先以原C同Product断点RED；再一次验证实际准入、反例边界、旧任务安全退休、执行请求送达原条件与冷恢复。未通过前C/D不调用模型。
+
+## 已完成工程证据
+RED djIg2X真实复现 comparisonPreflightAccepted=false；一次GREEN CQCatU三门全部passed：同条件准入与必要未知/明确否决/已派发等反例、真实Product旧回交退休及新实验请求、冷恢复同准入且不重复作者。0Provider/Native/原C写，已过不重跑。
+生产只改grounding-v1与redesign-v1两个模块：Plan用途有条件支持采用已有通用规则；统一reconcile仅退休同源且从未派发的误拦回交。实际原件/条件/Army/Plan不改，价值与场景严格门不放宽，实验请求仍保留designPreflight来源入口供读取。不是把限制删掉或批准最终Plan。

@@ -1,5 +1,5 @@
-import { hashStarcraftTmgContract } from
-  "../authoritative-engine/referee-crypto-v1.mjs";
+import { hashBoundedTrainingJson as hashStarcraftTmgContract } from
+  "./bounded-training-artifacts-v1.mjs";
 import { projectStarcraftTmgStateForViewerV3 } from
   "../room-runtime/in-memory-room-v1.mjs";
 
@@ -70,7 +70,7 @@ function withoutHiddenReasoning(value) {
 }
 
 function identityBody(value) {
-  const body = clone(value);
+  const body = { ...value };
   delete body.contentIdentity;
   return body;
 }
@@ -181,6 +181,47 @@ function normalizedVersionedSkillRefs(value, field) {
   }));
 }
 
+// Online intent reports semantic IDs (skillsUsed); the frozen experiment seat
+// owns versions. Resolve only against that seat, never the current registry.
+export function bindDecisionStrategySkillRefsV1(references = [], versionedSkillRefs = []) {
+  const available = normalizedVersionedSkillRefs(versionedSkillRefs,
+    "versionedStrategySkillRefs");
+  const byId = new Map(available.map((entry) => [entry.id, entry]));
+  if (byId.size !== available.length) throw new Error("duplicate frozen Skill identity");
+  const claimed = references.map((entry) => {
+    if (typeof entry === "string") {
+      const separator = entry.lastIndexOf("@");
+      if (separator === -1) {
+        const frozen = byId.get(entry);
+        if (!frozen) throw new Error("semantic Skill ID absent from frozen seat");
+        return { ...frozen, sourceShape: "decision_trace_semantic_id_frozen_seat" };
+      }
+      if (separator < 1 || separator === entry.length - 1) {
+        throw new Error("compact strategy Skill reference is invalid");
+      }
+      return { id: entry.slice(0, separator), version: null,
+        hash: entry.slice(separator + 1), sourceShape: "decision_trace_compact_ref" };
+    }
+    return { id: required(entry.id, "strategySkillRef.id"),
+      version: entry.version ? required(entry.version, "strategySkillRef.version") : null,
+      hash: required(entry.hash, "strategySkillRef.hash"), sourceShape: "typed_ref" };
+  });
+  const used = claimed.map((entry) => {
+    if (!available.length) return entry;
+    const frozen = byId.get(entry.id);
+    if (!frozen || frozen.hash !== entry.hash
+      || (entry.version && entry.version !== frozen.version)) {
+      throw new Error("decision trace Skill ref differs from frozen seat");
+    }
+    return { ...entry, version: frozen.version };
+  });
+  if (new Set(used.map((entry) => entry.id)).size !== used.length) {
+    throw new Error("duplicate decision Skill identity");
+  }
+  // A model may cite a subset. Loaded Skills are not proof it used all of them.
+  return { used, available };
+}
+
 function safeDecisionBinding(value, receipt, versionedSkillRefs = []) {
   if (!object(value)) return null;
   if (value.stateRevision !== undefined
@@ -194,38 +235,8 @@ function safeDecisionBinding(value, receipt, versionedSkillRefs = []) {
     && value.legalSpaceHash !== receipt.legalSpaceHash) {
     throw new Error("decision binding LegalSpace does not match receipt");
   }
-  const traceStrategySkillRefs = (value.strategySkillRefs || []).map((entry) => {
-    if (typeof entry === "string") {
-      const separator = entry.lastIndexOf("@");
-      if (separator < 1 || separator === entry.length - 1) {
-        throw new Error("compact strategy Skill reference is invalid");
-      }
-      return {
-        id: entry.slice(0, separator),
-        version: null,
-        hash: entry.slice(separator + 1),
-        sourceShape: "decision_trace_compact_ref",
-      };
-    }
-    return {
-      id: required(entry.id, "strategySkillRef.id"),
-      version: entry.version
-        ? required(entry.version, "strategySkillRef.version") : null,
-      hash: required(entry.hash, "strategySkillRef.hash"),
-      sourceShape: "typed_ref",
-    };
-  });
-  const typed = normalizedVersionedSkillRefs(versionedSkillRefs,
-    "versionedStrategySkillRefs");
-  if (typed.length > 0) {
-    const traceIdentities = new Set(traceStrategySkillRefs.map((entry) =>
-      `${entry.id}@${entry.hash}`));
-    if (typed.length !== traceStrategySkillRefs.length
-      || typed.some((entry) =>
-        !traceIdentities.has(`${entry.id}@${entry.hash}`))) {
-      throw new Error("decision trace Skill refs differ from experiment cell");
-    }
-  }
+  const skillRefs = bindDecisionStrategySkillRefsV1(value.strategySkillRefs || [],
+    versionedSkillRefs);
   if (value.seatKey && value.seatKey !== receipt.applyingSeatKey) {
     throw new Error("decision binding seat does not match receipt");
   }
@@ -247,7 +258,9 @@ function safeDecisionBinding(value, receipt, versionedSkillRefs = []) {
     continuityContextHash: value.continuityContextHash || null,
     turnPlanHash: value.turnPlanHash || null,
     actionIntentHash: value.actionIntentHash || null,
-    strategySkillRefs: typed.length > 0 ? typed : traceStrategySkillRefs,
+    strategySkillRefs: skillRefs.used,
+    availableStrategySkillRefs: skillRefs.available,
+    strategySkillUsageBasis: "agent_reported_not_causal_proof",
     publicDecisionSummary: withoutHiddenReasoning(
       value.publicDecisionSummary || null,
     ),
@@ -597,9 +610,11 @@ export function createStarcraftTmgPlayerViewTrajectoryCompilerV1(
 ) {
   const authorityEngine = options.authorityEngine;
   const roomStore = options.roomStore;
-  assertCompilerPorts(authorityEngine, roomStore);
 
   async function compile(input = {}) {
+    // Verification of an already compiled trajectory is pure. Only a fresh
+    // replay needs the Rules engine and full replay-store capability.
+    assertCompilerPorts(authorityEngine, roomStore);
     const roomId = required(input.roomId, "roomId");
     const episodeId = required(input.episodeId || roomId, "episodeId");
     const bundle = await roomStore.loadReplayBundle(roomId);
@@ -618,8 +633,10 @@ export function createStarcraftTmgPlayerViewTrajectoryCompilerV1(
     ) ? input.versionedStrategySkillRefsBySeat : {};
     let envelope = clone(bundle.initialEnvelope);
     let firstLegalSpace = null;
-    const stepDrafts = [];
-    const stepFactStates = [];
+    const steps = [];
+    const previousBySeat = new Map();
+    const finalState = bundle.currentAggregate.envelope.state;
+    let lastStep = null;
 
     for (const [stepIndex, source] of sourceReceipts.entries()) {
       const receipt = source.receipt;
@@ -669,7 +686,7 @@ export function createStarcraftTmgPlayerViewTrajectoryCompilerV1(
         || replayed.envelope.stateHash !== receipt.postStateHash) {
         throw new Error(`accepted transition ${stepIndex} cannot be replayed`);
       }
-      stepDrafts.push({
+      const draft = {
         schemaVersion: STARCRAFT_TMG_PLAYER_VIEW_STEP_VERSION,
         episodeId,
         stepIndex,
@@ -691,6 +708,9 @@ export function createStarcraftTmgPlayerViewTrajectoryCompilerV1(
           receipt,
           versionedStrategySkillRefsBySeat[receipt.applyingSeatKey] || [],
         ),
+        ...(input.decisionOriginsByRevision?.[receipt.preStateRevision]
+          ? {decisionOrigin:clone(input.decisionOriginsByRevision[receipt.preStateRevision])}
+          : {}),
         outcome: {
           postStateHash: receipt.postStateHash,
           events: clone(receipt.events || []),
@@ -710,33 +730,12 @@ export function createStarcraftTmgPlayerViewTrajectoryCompilerV1(
         isLast: stepIndex === sourceReceipts.length - 1,
         eligibleForTraining: false,
         trainingTruth: false,
-      });
-      stepFactStates.push({
-        preState: clone(envelope.state),
-        postState: clone(replayed.envelope.state),
-        receipt,
-      });
-      envelope = replayed.envelope;
-    }
-
-    const current = bundle.currentAggregate.envelope;
-    if (envelope.stateRevision !== current.stateRevision
-      || envelope.stateHash !== current.stateHash
-      || envelope.journalHeadHash !== current.journalHeadHash) {
-      throw new Error("trajectory replay does not match the current Room state");
-    }
-    const finalState = envelope.state;
-    const steps = [];
-    const previousBySeat = new Map();
-    for (const [index, draft] of stepDrafts.entries()) {
-      const facts = stepFactStates[index];
-      const targets = rewardTargets(facts.preState, facts.postState,
-        finalState, draft.toPlay);
-      const isTerminal = facts.postState.terminal === true
-        || facts.postState.gameOver === true;
+      };
+      const isTerminal = replayed.envelope.state.terminal === true
+        || replayed.envelope.state.gameOver === true;
       const recurrent = recurrentStateEncoding(
         draft,
-        steps.at(-1) || null,
+        lastStep,
         previousBySeat,
       );
       const step = withContentIdentity({
@@ -744,14 +743,14 @@ export function createStarcraftTmgPlayerViewTrajectoryCompilerV1(
         actionEncoding: sampledActionEncoding(draft),
         recurrentState: recurrent.encoding,
         targets: {
-          ...targets,
-          chance: chanceTarget(facts.receipt,
+          ...rewardTargets(envelope.state, replayed.envelope.state, finalState, draft.toPlay),
+          chance: chanceTarget(receipt,
             envelope.matchBinding.rngSchemeId),
           rewardFactsReceipt: {
-            preStateHash: facts.receipt.preStateHash,
-            postStateHash: facts.receipt.postStateHash,
-            eventsHash: facts.receipt.eventsHash,
-            journalHash: facts.receipt.journalHash,
+            preStateHash: receipt.preStateHash,
+            postStateHash: receipt.postStateHash,
+            eventsHash: receipt.eventsHash,
+            journalHash: receipt.journalHash,
           },
           targetFieldsAreNotActorInput: true,
         },
@@ -759,13 +758,24 @@ export function createStarcraftTmgPlayerViewTrajectoryCompilerV1(
         isTruncated: draft.isLast && !isTerminal,
         discount: isTerminal ? 0 : 1,
       }, "trajectory_step");
-      steps.push(step);
+      if (input.stepStorage) input.stepStorage.append(step);
+      else steps.push(step);
+      lastStep = step;
       previousBySeat.set(draft.toPlay, {
         stepHash: step.contentIdentity.hash,
         stateRevision: draft.revision.before,
         publicHistory: recurrent.nextState.publicHistory,
       });
+      envelope = replayed.envelope;
+      await input.onProgress?.({stage:"replay",completed:stepIndex+1,total:sourceReceipts.length});
     }
+    const current = bundle.currentAggregate.envelope;
+    if (envelope.stateRevision !== current.stateRevision
+      || envelope.stateHash !== current.stateHash
+      || envelope.journalHeadHash !== current.journalHeadHash) {
+      throw new Error("trajectory replay does not match the current Room state");
+    }
+    const outputSteps = input.stepStorage ? input.stepStorage.seal() : steps;
     const trajectory = withContentIdentity({
       schemaVersion: STARCRAFT_TMG_PLAYER_VIEW_TRAJECTORY_VERSION,
       gameId: "starcraft-tmg",
@@ -795,7 +805,7 @@ export function createStarcraftTmgPlayerViewTrajectoryCompilerV1(
         acceptedTransitionCount: sourceReceipts.length,
         deterministicReplayMatchesCurrent: true,
       },
-      steps,
+      steps: outputSteps,
       terminal: {
         terminal: finalState.terminal === true || finalState.gameOver === true,
         winnerSeat: normalizeWinner(finalState.winner),

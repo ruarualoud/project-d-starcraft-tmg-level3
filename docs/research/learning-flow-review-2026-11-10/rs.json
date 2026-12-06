@@ -1,0 +1,215 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "RS · 当前局部编辑路线",
+    "locale": "zh-CN",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "lane-0",
+      "label": "输入与分析"
+    },
+    {
+      "id": "lane-1",
+      "label": "局部产物"
+    },
+    {
+      "id": "lane-2",
+      "label": "编译与评价"
+    },
+    {
+      "id": "lane-3",
+      "label": "选择与回用"
+    }
+  ],
+  "mainPath": [
+    "rs-1",
+    "rs-2",
+    "rs-3",
+    "rs-4",
+    "rs-5",
+    "rs-6",
+    "rs-7",
+    "rs-8",
+    "rs-9"
+  ],
+  "nodes": [
+    {
+      "id": "rs-1",
+      "lane": "lane-0",
+      "col": 0,
+      "type": "database",
+      "label": "1. 读取轨迹与Skill",
+      "sublabel": "工程：仅交开发集材料",
+      "tag": "已实现",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rs-2",
+      "lane": "lane-0",
+      "col": 1,
+      "type": "backend",
+      "label": "2. 定位决策问题",
+      "sublabel": "模型：具体选择与条件假设",
+      "tag": "局部已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rs-3",
+      "lane": "lane-0",
+      "col": 2,
+      "type": "messagebus",
+      "label": "3. 编排配对实验",
+      "sublabel": "工程：原案与替代案",
+      "tag": "局部已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rs-4",
+      "lane": "lane-1",
+      "col": 2,
+      "type": "backend",
+      "label": "4. 解释实验发现",
+      "sublabel": "模型：限定场景与对手",
+      "tag": "旧审核仍在",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rs-5",
+      "lane": "lane-1",
+      "col": 3,
+      "type": "backend",
+      "label": "5. 提出局部编辑",
+      "sublabel": "模型：修改理由或保留",
+      "tag": "局部已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rs-6",
+      "lane": "lane-2",
+      "col": 3,
+      "type": "database",
+      "label": "6. 合成候选版本",
+      "sublabel": "工程：语义编辑与来源",
+      "tag": "局部已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rs-7",
+      "lane": "lane-2",
+      "col": 4,
+      "type": "cloud",
+      "label": "7. 新执行独立评价",
+      "sublabel": "模型执行；工程测量",
+      "tag": "共用已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rs-8",
+      "lane": "lane-3",
+      "col": 4,
+      "type": "security",
+      "label": "8. 保留或回退",
+      "sublabel": "工程：证据不足不晋升",
+      "tag": "保留已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rs-9",
+      "lane": "lane-3",
+      "col": 5,
+      "type": "frontend",
+      "label": "9. 下一轮策略输入",
+      "sublabel": "模型：使用选定Skill",
+      "tag": "整链待测",
+      "width": 168,
+      "height": 88
+    }
+  ],
+  "edges": [
+    {
+      "id": "rs-step-1",
+      "from": "rs-1",
+      "to": "rs-2",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rs-step-2",
+      "from": "rs-2",
+      "to": "rs-3",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rs-step-3",
+      "from": "rs-3",
+      "to": "rs-4",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rs-step-4",
+      "from": "rs-4",
+      "to": "rs-5",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rs-step-5",
+      "from": "rs-5",
+      "to": "rs-6",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rs-step-6",
+      "from": "rs-6",
+      "to": "rs-7",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rs-step-7",
+      "from": "rs-7",
+      "to": "rs-8",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rs-step-8",
+      "from": "rs-8",
+      "to": "rs-9",
+      "role": "main",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "本地当前实现",
+      "items": [
+        "discover → 成对实验 → judge → propose。",
+        "原始工具数值与模型判断分开保存。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "尚未等价原论文",
+      "items": [
+        "批次合并、编辑步长、拒绝缓冲与慢更新未齐。",
+        "旧judge可凭High阻塞，需区分事实与策略判断。"
+      ]
+    }
+  ]
+}

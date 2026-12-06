@@ -1,3 +1,4 @@
+import { starcraftTmgVisibleRosterSideKeysV2 } from "../room-runtime/in-memory-room-v1.mjs";
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
 
@@ -115,6 +116,7 @@ function inspectActorValue(value, path, findings) {
 function auditSeatProjection(step, findings) {
   const state = step.actorInput?.viewerState;
   const seatKey = step.toPlay;
+  const { visiblePrivateSideKeys } = starcraftTmgVisibleRosterSideKeysV2(state, seatKey);
   const privateMapFields = [
     "cardResources",
     "armyBuildingConfigurationBySide",
@@ -125,10 +127,11 @@ function auditSeatProjection(step, findings) {
   ];
   for (const field of privateMapFields) {
     const map = state?.[field];
-    if (object(map) && Object.keys(map).some((key) => key !== seatKey)) {
+    const allowed = field === "cardResources" ? new Set([seatKey]) : visiblePrivateSideKeys;
+    if (object(map) && Object.keys(map).some((key) => !allowed.has(key))) {
       findings.push(finding("OPPONENT_SEAT_MAP_LEAK", "High",
         `$.steps[${step.stepIndex}].actorInput.viewerState.${field}`,
-        "seat-private map contains another seat"));
+        "seat-private map exceeds the authoritative roster visibility policy"));
     }
   }
   for (const [index, entry] of (step.actorInput?.publicHistoryPrefix || [])

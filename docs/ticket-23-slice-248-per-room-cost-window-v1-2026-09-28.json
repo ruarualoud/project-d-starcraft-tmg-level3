@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "ticket23_slice248_per_room_cost_window_v1",
+  "resetRecordedAtUtc": "2026-09-27T22:37:29Z",
+  "purpose": "Prospective experiment reporting only; never changes actual Provider charges, durable usage, match budgets, or historical receipts.",
+  "notificationStepCny": 100,
+  "rooms": {
+    "noPregamePlan": {
+      "roomId": "ticket23-slice248-aa-20260926182512804",
+      "runStamp": "20260926182512804",
+      "progressUpdatedAtUtc": "2026-09-27T15:15:08.386Z",
+      "baselineRevision": 148,
+      "baselineProviderCalls": 427,
+      "baselineEstimatedCostCny": 68.216123,
+      "lastObserved": {
+        "recordedAtUtc": "2026-09-27T22:37:29Z",
+        "revision": 148,
+        "providerCalls": 427,
+        "estimatedCostCny": 68.216123,
+        "incrementalProviderCalls": 0,
+        "incrementalEstimatedCostCny": 0
+      },
+      "nextIncrementalNoticeCny": 100
+    },
+    "agentSelectedRosterWithPlan": {
+      "roomId": "ticket23-slice248-aa-20260927061507239",
+      "runStamp": "20260927061507239",
+      "progressUpdatedAtUtc": "2026-09-28T03:02:55.037Z",
+      "baselineRevision": 109,
+      "baselineProviderCalls": 326,
+      "baselineEstimatedCostCny": 43.187439,
+      "lastObserved": {
+        "recordedAtUtc": "2026-09-28T03:02:55.037Z",
+        "revision": 113,
+        "providerCalls": 346,
+        "estimatedCostCny": 49.13753,
+        "incrementalProviderCalls": 20,
+        "incrementalEstimatedCostCny": 5.950091,
+        "source": "runner_failure_and_both_seat_durable_usage_after_r113_path_blocked_charge"
+      },
+      "versionedDevelopmentBranch": {
+        "branchRoomId": "ticket23-slice248-aa-20260927061507239-charge-v2-fork",
+        "sourceRevision": 113,
+        "branchRevision": 5,
+        "sourceEstimatedCostAtForkCny": 49.13753,
+        "branchProviderCalls": 17,
+        "branchEstimatedCostCny": 4.553975,
+        "combinedEstimatedCostCny": 53.691505,
+        "incrementalEstimatedCostCny": 10.504066,
+        "nextIncrementalNoticeCny": 100,
+        "productionRoomEligible": false,
+        "source": "versioned_branch_progress_and_failed_attempt_durable_provider_usage"
+      },
+      "allVersionedBranchesAtR6": {
+        "recordedAtUtc": "2026-09-28T18:56:31Z",
+        "rootRoomEstimatedCostCny": 49.13753,
+        "chargeV2BranchEstimatedCostCny": 45.012529,
+        "otherSiblingEstimatedCostCny": 1.533948,
+        "activeChargeV5BranchRevision": 6,
+        "activeChargeV5BranchActions": 5,
+        "activeChargeV5BranchProviderCalls": 30,
+        "activeChargeV5BranchEstimatedCostCny": 5.167183,
+        "allBBranchesEstimatedCostCny": 100.85119,
+        "incrementalSinceIndependentBaselineCny": 57.663751,
+        "nextIncrementalNoticeCny": 100,
+        "source": "root_room_frozen_cost_plus_each_branch_own_progress_and_prior_sibling_cost",
+        "productionRoomEligible": false
+      },
+      "allVersionedBranchesAtR8BlockedChoice": {
+        "recordedAtUtc": "2026-09-28T19:13:42.564Z",
+        "rootRoomEstimatedCostCny": 49.13753,
+        "chargeV2BranchEstimatedCostCny": 45.012529,
+        "otherSiblingEstimatedCostCny": 1.533948,
+        "activeChargeV5BranchRevision": 8,
+        "activeChargeV5BranchActions": 7,
+        "activeChargeV5BranchProviderCalls": 40,
+        "activeChargeV5BranchEstimatedCostCny": 6.512125,
+        "allBBranchesEstimatedCostCny": 102.196132,
+        "incrementalSinceIndependentBaselineCny": 59.008693,
+        "nextIncrementalNoticeCny": 100,
+        "source": "blocked runner failure and branch durable provider usage; includes six paid calls after r8 without a new accepted action",
+        "productionRoomEligible": false
+      },
+      "nextIncrementalNoticeCny": 100
+    }
+  },
+  "priorReportingWindow": {
+    "recordedAtUtc": "2026-09-27T16:03:28Z",
+    "noPregamePlan": {
+      "baselineRevision": 148,
+      "baselineProviderCalls": 427,
+      "baselineEstimatedCostCny": 68.216123,
+      "incrementalProviderCallsAtReset": 0,
+      "incrementalEstimatedCostCnyAtReset": 0
+    },
+    "agentSelectedRosterWithPlan": {
+      "baselineRevision": 91,
+      "baselineProviderCalls": 254,
+      "baselineEstimatedCostCny": 32.81057,
+      "incrementalProviderCallsAtReset": 68,
+      "incrementalEstimatedCostCnyAtReset": 9.709068
+    }
+  },
+  "latestClosedReportingWindow": {
+    "resetRecordedAtUtc": "2026-09-27T17:32:46Z",
+    "closedAtUtc": "2026-09-27T19:38:37Z",
+    "noPregamePlan": {
+      "baselineProviderCalls": 427,
+      "baselineEstimatedCostCny": 68.216123,
+      "incrementalProviderCallsAtClose": 0,
+      "incrementalEstimatedCostCnyAtClose": 0
+    },
+    "agentSelectedRosterWithPlan": {
+      "baselineProviderCalls": 322,
+      "baselineEstimatedCostCny": 42.519638,
+      "incrementalProviderCallsAtClose": 4,
+      "incrementalEstimatedCostCnyAtClose": 0.667801
+    }
+  },
+  "justClosedReportingWindow": {
+    "resetRecordedAtUtc": "2026-09-27T19:38:37Z",
+    "closedAtUtc": "2026-09-27T22:37:29Z",
+    "noPregamePlan": {
+      "baselineProviderCalls": 427,
+      "baselineEstimatedCostCny": 68.216123,
+      "incrementalProviderCallsAtClose": 0,
+      "incrementalEstimatedCostCnyAtClose": 0
+    },
+    "agentSelectedRosterWithPlan": {
+      "baselineProviderCalls": 326,
+      "baselineEstimatedCostCny": 43.187439,
+      "incrementalProviderCallsAtClose": 0,
+      "incrementalEstimatedCostCnyAtClose": 0
+    }
+  },
+  "reportingRule": "For each room independently, incremental calls and estimated CNY are max(0, the current cumulative progress value minus that room's frozen baseline). Notify when that room's incremental estimate crosses each CNY 100 multiple. Never sum rooms to trigger a notice."
+}

@@ -1,0 +1,30 @@
+import fs from 'node:fs/promises';import path from 'node:path';import zlib from 'node:zlib';import assert from 'node:assert/strict';
+import {hash} from '../packages/skill-production/common.mjs';
+import {createSqliteStarcraftTmgPostgameReviewStoreV2 as open} from '../packages/strategy-skills/sqlite-postgame-review-store-v2.mjs';
+import {createPostgameLearningProductV1} from '../packages/strategy-skills/postgame-learning-product-v1.mjs';
+import {createPostgameLearningMethodsV1} from '../packages/strategy-skills/postgame-learning-methods-v1.mjs';
+import {createPostgameLearningAssetServiceV1} from '../packages/strategy-skills/postgame-learning-assets-v1.mjs';
+import {normalizePostgameLearningContextV1} from '../packages/strategy-skills/postgame-development-feedback-v1.mjs';
+import {projectSkillOptFeedbackConversationV1} from '../packages/strategy-skills/postgame-skillopt-product-adapter-v1.mjs';
+import {createVistaEvolutionRuntimeV1} from '../packages/strategy-skills/vista-evolution-runtime-v1.mjs';
+import {compileVistaPolicyProgramV1} from '../packages/strategy-skills/vista-planner-policy-v1.mjs';
+const out=path.resolve(process.argv[2]);const json=async p=>JSON.parse(await fs.readFile(p));let store=open({filename:out+'/whole-game-product.sqlite'});const report=await json(out+'/whole-game-product-result.json');delete report.error;report.status='running';
+try{const saved=await store.load('whole-game-study');assert.equal(saved.phase,'evaluation');const definition=saved.definition;const game=definition.learningContext.wholeGames[0];
+ const bad=structuredClone(definition);bad.evaluation.player1.cases=[{id:'leak',source:{...game.lineageSources[0],ref:'prefix',stateHash:'prefix'}}];
+ const reject=createPostgameLearningProductV1({store,definitions:{read:async()=>bad},methods:{advance:async()=>{throw Error('UNEXPECTED_METHOD')}},evaluationMatrix:{}});await assert.rejects(reject.start({id:'leak',definitionId:bad.id,route:'RW'}),/LEARNING_TRAIN_FINAL_SOURCE_LEAK/);
+ const forged=structuredClone(game);forged.timeline.pop();assert.throws(()=>normalizePostgameLearningContextV1({...definition.learningContext,wholeGames:[forged]}));
+ report.checks.push('unread future citation, prefix/final evaluation leakage and modified evidence refused');
+ const records=await json('build/ticket-23-slice-249-three-goals-20261111/saved-native-feedback-source.json');
+ const conversation=projectSkillOptFeedbackConversationV1({record:records[0],definition:{metric:{kind:'window_target'},horizon:records[0].input.horizon,taskDescription:'whole game engineering'},measured:{hard:0,soft:0},learningContext:definition.learningContext});
+ const consumed=JSON.parse(conversation[0].content).learningContext.wholeGames[0];assert.equal(consumed.timeline.length,394);assert.equal(consumed.rounds.length,5);assert.equal(consumed.terminal.terminal,true);
+ await fs.writeFile(out+'/skillopt-conversation.json.gz',zlib.gzipSync(JSON.stringify(conversation)));
+ report.checks.push('original SkillOpt consumed conversation contains all 394 action summaries, five rounds, mission, plan versions and labelled engineering limitations');
+ let vistaCalls=0;const meta={send:async req=>{vistaCalls++;assert.equal(req.learningContext.wholeGames[0].timeline.length,394);await fs.writeFile(out+'/vista-prompt.json.gz',zlib.gzipSync(JSON.stringify(req)));return {retain:{reason:'工程注入，仅验证全局材料，不声明策略改善。'}};}};
+ const setup={store,metaPort:meta,developmentPort:{},evaluationMatrix:{}};let vista=createVistaEvolutionRuntimeV1(setup);
+ await vista.start({id:'whole-game-vista',ownerSeat:'player1',baselineBundle:definition.baselines.player1,baselineProgram:compileVistaPolicyProgramV1({instructions:'',memory:'',skillOrder:[],beforePlanning:[]}),development:[{handle:'dev',ancestryGroup:game.source.ancestryGroup}],evaluation:{subjectSeat:'player1',cases:[{source:{ancestryGroup:'hidden'}}],seeds:[1],horizon:{kind:'round_end',maxActions:100},criterion:{primary:'score'},opponentBundle:definition.baselines.player2},roundLimit:1,learningContext:definition.learningContext});
+ assert.equal((await vista.advance('whole-game-vista')).status,'complete');
+ store.close();store=open({filename:out+'/whole-game-product.sqlite'});vista=createVistaEvolutionRuntimeV1({...setup,store,metaPort:{send(){throw Error('COLD_REPURCHASE')}}});assert.equal((await vista.advance('whole-game-vista')).status,'complete');assert.equal(vistaCalls,1);
+ report.checks.push('VISTA actual Meta receives complete index -> semantic retain -> saved successor -> cold read without new request');
+
+ report.status='passed';report.roundDelivery=await Promise.all([1,2,3,4,5].map(async round=>{const req=JSON.parse(zlib.gunzipSync(await fs.readFile(out+'/wiki-round-'+round+'-prompt.json.gz')));return {round,actions:req.sources.length,bytes:Buffer.byteLength(JSON.stringify(req))};}));
+}catch(e){report.status='failed';report.error=e.stack;process.exitCode=1;}finally{store.close();await fs.writeFile(out+'/whole-game-remaining-result.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));}

@@ -1,0 +1,177 @@
+{
+  "schemaVersion": "ticket27_slice272_agent_selected_teach_cost_window_v1",
+  "resetRecordedAtUtc": "2026-09-27T22:37:29Z",
+  "purpose": "Independent prospective Teach/review model-use reporting for the fresh 2000-point Agent-selected roster; actual Provider billing and retained usage remain unchanged.",
+  "notificationStepCny": 100,
+  "iterativeSessionId": "iterative-standard-2000-fresh-b-v1",
+  "teachSessionId": "agent-selected-teach-standard-2000-fresh-b-v2",
+  "zeroCallPreflightSessionId": "agent-selected-teach-standard-2000-fresh-b-v1",
+  "baselineProviderCalls": 12,
+  "baselineInputUnits": 218362,
+  "baselineOutputUnits": 78552,
+  "baselineEstimatedCostCnyRange": {
+    "offPeak": 0.546510,
+    "peak": 1.093018,
+    "providerInvoiceAuthoritative": false
+  },
+  "lastObserved": {
+    "recordedAtUtc": "2026-09-29T13:05:07Z",
+    "scope": "aggregate_settled_D_calls_across_teach_sessions",
+    "latestTeachSessionId": "agent-selected-teach-standard-2000-fresh-c-v1",
+    "providerCalls": 24,
+    "inputUnits": 429718,
+    "inputCacheHitUnits": 115328,
+    "inputCacheMissUnits": 314390,
+    "outputUnits": 141338,
+    "estimatedCostCnyRange": {
+      "offPeak": 1.058459,
+      "peak": 2.116916,
+      "providerInvoiceAuthoritative": false
+    },
+    "attemptsScope": "historical_fresh_b_session_only; fresh_c_settled_teach_and_review_shards_and_unreconciled_attempts_are_listed_below",
+    "attempts": [
+      { "providerCalls": 2, "inputUnits": 59055, "outputUnits": 10051,
+        "estimatedOffPeakCny": 0.110681,
+        "endingFailure": "ROSTER_WORKSPACE_OUTPUT_UNPARSEABLE" },
+      { "providerCalls": 3, "inputUnits": 95331, "outputUnits": 19916,
+        "estimatedOffPeakCny": 0.148127,
+        "endingFailure": "ROSTER_TEACH_ROLE_OUTPUT_SCHEMA_INVALID" },
+      { "providerCalls": 1, "inputUnits": 13728, "outputUnits": 32768,
+        "estimatedOffPeakCny": 0.171201,
+        "endingFailure": "ROSTER_WORKSPACE_PROVIDER_OUTPUT_INCOMPLETE" },
+      { "providerCalls": 1, "inputUnits": 13799, "outputUnits": 6457,
+        "estimatedOffPeakCny": 0.031747,
+        "result": "locked_roster_teach_plan_active_review_pending" },
+      { "providerCalls": 1, "inputUnits": 8514, "outputUnits": 1793,
+        "estimatedOffPeakCny": 0.018372,
+        "result": "final_review_two_high_four_other_findings" },
+      { "providerCalls": 1, "inputUnits": 5074, "outputUnits": 2228,
+        "estimatedOffPeakCny": 0.016633,
+        "result": "source_bound_claim_repair_version_2_review_pending" },
+      { "providerCalls": 1, "inputUnits": 9213, "outputUnits": 2087,
+        "estimatedOffPeakCny": 0.020471,
+        "result": "version_2_review_two_high_four_other_findings" },
+      { "providerCalls": 1, "inputUnits": 4139, "outputUnits": 1251,
+        "estimatedOffPeakCny": 0.010671,
+        "result": "source_bound_claim_repair_version_3" },
+      { "providerCalls": 1, "inputUnits": 9509, "outputUnits": 2001,
+        "estimatedOffPeakCny": 0.018607,
+        "result": "version_3_review_one_high_finding_convergence_stopped" },
+      { "providerCalls": 1, "inputUnits": 6808, "outputUnits": 337,
+        "estimatedOffPeakCny": 0.009637,
+        "result": "new_cycle_component_purpose_repair_version_4" },
+      { "providerCalls": 1, "inputUnits": 9723, "outputUnits": 1764,
+        "estimatedOffPeakCny": 0.015167,
+        "result": "new_cycle_version_4_review_one_high_five_other_findings" },
+      { "providerCalls": 1, "inputUnits": 3483, "outputUnits": 665,
+        "estimatedOffPeakCny": 0.007071,
+        "result": "new_cycle_version_5_reinforcement_policy_repair" },
+      { "providerCalls": 1, "inputUnits": 12340, "outputUnits": 12893,
+        "estimatedOffPeakCny": 0.076694,
+        "result": "comprehensive_version_5_review_three_high_fifty_other_findings" }
+    ],
+    "status": "fresh_c_four_round_teach_planned; source_review_shards_1_to_4_retained; shard_5_ambiguous_dispatch_recovery_exhausted",
+    "incrementalProviderCalls": 12,
+    "incrementalEstimatedCostCnyRange": {
+      "offPeak": 0.511949,
+      "peak": 1.023898
+    }
+  },
+  "postResetTeachSessions": [
+    {
+      "teachSessionId": "agent-selected-teach-standard-2000-fresh-c-v1",
+      "iterativeSessionId": "iterative-standard-2000-fresh-c-v1",
+      "status": "planned_source_review_pending",
+      "settledProviderCalls": 4,
+      "inputUnits": 122040,
+      "inputCacheHitUnits": 30464,
+      "inputCacheMissUnits": 91576,
+      "outputUnits": 33997,
+      "estimatedCostCnyRange": {
+        "offPeak": 0.273808,
+        "peak": 0.547616,
+        "providerInvoiceAuthoritative": false
+      }
+    }
+  ],
+  "postResetReviewShards": [
+    {
+      "teachSessionId": "agent-selected-teach-standard-2000-fresh-c-v1",
+      "planHash": "3ad66383b724247fa32626d04a904829cdfe30f7101d7799e1391467eadd4445",
+      "status": "shards_1_to_4_retained_of_7; aggregate_review_incomplete",
+      "settledProviderCalls": 4,
+      "inputUnits": 56962,
+      "inputCacheHitUnits": 1536,
+      "inputCacheMissUnits": 55426,
+      "outputUnits": 13130,
+      "estimatedCostCnyRange": {
+        "offPeak": 0.129572,
+        "peak": 0.259144,
+        "providerInvoiceAuthoritative": false
+      },
+      "retainedShardIndices": [1, 2, 3, 4],
+      "capacityOverflowAcceptedOnShard1": 2
+    }
+  ],
+  "unreconciledProviderAttempts": [
+    {
+      "teachSessionId": "agent-selected-teach-standard-2000-fresh-c-v1",
+      "kind": "final_source_review",
+      "code": "ROSTER_WORKSPACE_PROVIDER_OUTPUT_INCOMPLETE",
+      "outcome": "Provider returned incomplete; no completed-review retained artifact or durable usage receipt was written by the review CLI",
+      "possiblyBilledCalls": 1,
+      "usageAndCostKnown": false,
+      "excludedFromSettledEstimateButNotAssumedFree": true
+    },
+    {
+      "teachSessionId": "agent-selected-teach-standard-2000-fresh-c-v1",
+      "kind": "final_source_review_shard_5_initial_dispatch",
+      "code": "ROSTER_WORKSPACE_AMBIGUOUS_DISPATCH_STOP",
+      "transportReceiptHash": "265a866eb547d162329b536a56c252bf465e7700111c3d1f4bb83973a6dda60a",
+      "requestMayHaveBeenSent": true,
+      "possiblyBilledCalls": 1,
+      "usageAndCostKnown": false,
+      "excludedFromSettledEstimateButNotAssumedFree": true
+    },
+    {
+      "teachSessionId": "agent-selected-teach-standard-2000-fresh-c-v1",
+      "kind": "final_source_review_shard_5_explicit_recovery_dispatch",
+      "code": "ROSTER_WORKSPACE_AMBIGUOUS_DISPATCH_STOP",
+      "transportReceiptHash": "f8604a3054aec733335f86be3efc1d12668687baecf5f6b704cf63637ab824c8",
+      "requestMayHaveBeenSent": true,
+      "possiblyBilledCalls": 1,
+      "usageAndCostKnown": false,
+      "excludedFromSettledEstimateButNotAssumedFree": true,
+      "furtherExplicitRecoveryBlocked": true
+    }
+  ],
+  "priorReportingWindow": {
+    "resetRecordedAtUtc": "2026-09-27T18:17:45Z",
+    "closedAtUtc": "2026-09-27T19:38:37Z",
+    "baselineProviderCalls": 0,
+    "baselineEstimatedCostCny": 0,
+    "providerCallsAtClose": 8,
+    "inputUnitsAtClose": 190427,
+    "outputUnitsAtClose": 70985,
+    "incrementalEstimatedCostCnyRangeAtClose": {
+      "offPeak": 0.480128,
+      "peak": 0.960256
+    }
+  },
+  "justClosedReportingWindow": {
+    "resetRecordedAtUtc": "2026-09-27T19:38:37Z",
+    "closedAtUtc": "2026-09-27T22:37:29Z",
+    "baselineProviderCalls": 8,
+    "baselineEstimatedCostCnyRange": {
+      "offPeak": 0.480128,
+      "peak": 0.960256
+    },
+    "incrementalProviderCallsAtClose": 4,
+    "incrementalEstimatedCostCnyRangeAtClose": {
+      "offPeak": 0.066382,
+      "peak": 0.132762
+    }
+  },
+  "nextIncrementalNoticeCny": 100,
+  "reportingRule": "D includes Teach, claim-repair and source-review calls across all Teach sessions, independent of C iterative roster generation and A/B/E match rooms. Settled calls are accumulated against D's own frozen baseline; incomplete or ambiguous attempts stay separately visible until reconciled and are never assumed free. Notify at each new CNY 100 threshold; do not sum streams."
+}

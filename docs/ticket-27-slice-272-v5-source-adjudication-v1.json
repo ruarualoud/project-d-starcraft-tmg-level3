@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "ticket27_slice272_v5_source_adjudication_v1",
+  "planHash": "58388c55c0958da330ee36f455f7b11ba778d3897df8c78627af7572e8e5fbc3",
+  "sourceReviewHash": "ffff07138c112007913dc89fe16f9cb9d94be2be00b160e13854f8a6d5f9ce32",
+  "authority": "local_source_bound_adjudication_not_rules_truth",
+  "decisions": [
+    {
+      "claimPath": "deploymentConcept.deploymentConceptText",
+      "effectiveSeverity": "medium",
+      "publicReason": "The cited opening split is a conditional plan, not a claim of exact placement. The same frozen claim expressly requires an actual-board check before commitment.",
+      "counterEvidence": [
+        {
+          "claimPath": "deploymentConcept.deploymentConceptText",
+          "claimQuote": "Every route length above is a certified base-access witness, not an exact move or formation proof, so treat each arrival-round marker claim as conditional on the actual board and re-check before committing."
+        }
+      ]
+    },
+    {
+      "claimPath": "deploymentConcept.reinforcementPolicyText",
+      "effectiveSeverity": "medium",
+      "publicReason": "The plan does not promise a replacement after losing the marker-one Marine: it expressly permits conceding that marker for the round.",
+      "counterEvidence": [
+        {
+          "claimPath": "deploymentConcept.reinforcementPolicyText",
+          "claimQuote": "the marker it was meant to hold must be covered by an already-arrived unit or conceded for that round."
+        }
+      ]
+    },
+    {
+      "claimPath": "componentPurposes.u-marine-1",
+      "effectiveSeverity": "medium",
+      "publicReason": "The Marine is only the standing screen from round three; the earlier Goliath screen is conditional and explicitly absent when the temple axis is contested.",
+      "counterEvidence": [
+        {
+          "claimPath": "deploymentConcept.reinforcementPolicyText",
+          "claimQuote": "if the temple axis is contested, the marker-1 pair fights from the marker itself and no separate rear screen is claimed for that round."
+        }
+      ]
+    }
+  ],
+  "trainingTruth": false
+}

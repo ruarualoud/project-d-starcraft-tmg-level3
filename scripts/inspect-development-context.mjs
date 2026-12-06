@@ -1,7 +1,10 @@
 // Bounded, read-only development context. No process, network or Provider calls.
 import fs from 'node:fs/promises';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { boundedOutput, compareDevelopmentWorkIds, readBounded, readJson, renderCurrent, validateProgress }
+  from './lib/development-context.mjs';
+import { summarizeProductBoundary } from './lib/product-boundary-check.mjs';
 
 const worktree = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const projectRoot = basename(dirname(worktree)) === '.worktrees'
@@ -21,35 +24,55 @@ function clip(text, bytes) {
   return `${result}\n[excerpt shortened]`;
 }
 
-async function readPrefix(path, maximumBytes) {
-  const file = await fs.open(path, 'r');
-  try {
-    const stat = await file.stat();
-    const buffer = Buffer.alloc(Math.min(stat.size, maximumBytes));
-    let offset = 0;
-    while (offset < buffer.length) {
-      const { bytesRead } = await file.read(buffer, offset, buffer.length - offset, offset);
-      if (bytesRead === 0) break;
-      offset += bytesRead;
+const stateFile = 'coordination/current-development.json';
+
+export async function inspectDevelopmentStatus({ goalId } = {}) {
+  const state = validateProgress(await readJson(join(worktree, stateFile)));
+  const active = state.activeWork || { id: `T${state.ticket}/S${state.slice}` };
+  const result = { activeWorkId: active.id, next: clip(state.next[0], 2000),
+    runPolicy: clip(state.runPolicy, 1500), stateRef: stateFile };
+  if (goalId !== undefined) {
+    result.goal = { id: goalId, relation: compareDevelopmentWorkIds(active.id, goalId) };
+  }
+  if (active.boundaryRef) {
+    result.boundaryRef = active.boundaryRef;
+    try {
+      const base = await fs.realpath(join(worktree, 'build'));
+      const file = await fs.realpath(join(worktree, active.boundaryRef));
+      const canonicalWorktree = await fs.realpath(worktree);
+      if (base !== join(canonicalWorktree, 'build') || !file.startsWith(base + sep)) {
+        throw Error('DEVELOPMENT_BOUNDARY_OUTSIDE_WORKTREE_BUILD');
+      }
+      result.boundary = summarizeProductBoundary(await readJson(file));
+    } catch (error) {
+      result.boundary = { status: 'unavailable', reason: error.code || error.message };
     }
-    return { bytes: stat.size, bytesRead: offset, truncated: stat.size > offset,
-      text: new TextDecoder('utf-8').decode(buffer.subarray(0, offset), { stream: stat.size > offset }) };
-  } finally { await file.close(); }
+  }
+  boundedOutput(result, 8192);
+  return result;
 }
 
 export async function inspectDevelopmentContext() {
   const sources = [];
   let current;
   try {
-    const source = await readPrefix(join(worktree, 'CURRENT_WORK.md'), 12 * 1024);
-    current = source.text;
+    const source = await readBounded(join(worktree, 'CURRENT_WORK.md'), 16 * 1024);
+    try {
+      const state = await readJson(join(worktree, 'coordination/current-development.json'));
+      current = renderCurrent(state);
+      sources.push({ file: 'coordination/current-development.json', authoritative: true,
+        generatedMarkdownMatches: current === source.text });
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      current = source.text;
+    }
     sources.push({ file: 'CURRENT_WORK.md', bytes: source.bytes, bytesRead: source.bytesRead,
       truncated: source.truncated });
   } catch (error) { current = `CURRENT_WORK.md unavailable: ${error.code}`; }
   const excerpts = {};
   for (const name of ['PROJECT_MEMORY.md', 'TASKS.md']) {
     try {
-      const source = await readPrefix(join(projectRoot, name), 64 * 1024);
+      const source = await readBounded(join(projectRoot, name), 64 * 1024);
       // Select complete recent bullet records only. Never interpret a partial tail as a complete entry.
       const text = source.truncated
         ? source.text.slice(0, Math.max(0, source.text.lastIndexOf('\n- '))) : source.text;
@@ -81,6 +104,12 @@ export async function inspectDevelopmentContext() {
   return result;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  console.log(JSON.stringify(await inspectDevelopmentContext(), null, 2));
+if (typeof process !== 'undefined' && process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const args = process.argv.slice(2);
+  if (args.length === 0) console.log(JSON.stringify(await inspectDevelopmentContext(), null, 2));
+  else if (args[0] === '--status' && (args.length === 1 || args.length === 3 && args[1] === '--goal')) {
+    console.log(boundedOutput(await inspectDevelopmentStatus({ goalId: args[2] }), 8192));
+  } else {
+    throw Error('Usage: inspect-development-context.mjs [--status [--goal T27/S272]]');
+  }
 }

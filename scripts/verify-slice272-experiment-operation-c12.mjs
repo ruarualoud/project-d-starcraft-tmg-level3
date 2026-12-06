@@ -1,0 +1,53 @@
+// Reproduce B d84c6d's read-tagged executable proposal. No paid/Native calls.
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {prepareRosterStrategyRepairRequestV1,projectRosterStrategyRepairOutputV1} from '../packages/roster-strategist/roster-workflow-semantic-repair-v1.mjs';
+import {projectRosterProviderOutputReferencesV1} from '../packages/roster-strategist/roster-prompt-evidence-encoding-v1.mjs';
+import {projectRosterWorkflowFeedbackRecoveryV1} from '../packages/roster-strategist/roster-workflow-read-role-v1.mjs';
+import {validateStarcraftTmgProviderJsonSchemaValueV1 as validate} from '../packages/structured-generation/output-contract-registry-v1.mjs';
+const root=new URL('../',import.meta.url).pathname;
+const dir=root+'build/slice272-product-generation-v645-UqljZ4/workspace/decision-workflows/decision-a171b8e1-b2f6-480d-a74b-20cd9ea86ef7';
+const get=async ref=>JSON.parse(await fs.readFile(dir+'/artifacts/'+ref+'.json','utf8'));
+const bytes=await fs.readFile(dir+'/workflow.json','utf8'),state=JSON.parse(bytes);
+const work=state.work.find(w=>w.id.endsWith('method:d84c6d7aa1ebf6ec'));
+const call=work.operationState.calls.at(-1),request=await get(call.requestRef),reply=await get(call.replyRef);
+const original=projectRosterProviderOutputReferencesV1({request,output:reply.output}).output;
+const input=structuredClone(request);
+input.promptNodes.find(n=>n.kind==='local_contract_feedback').originalOutput=structuredClone(original);
+const out=await fs.mkdtemp(root+'build/slice272-experiment-operation-c12-');
+const report={providerCalls:0,nativeCalls:0,productionWrites:0,sourceRequest:call.requestRef,sourceReply:call.replyRef};
+try{
+  assert.equal(original.action,'read');assert.equal(original.reads.length,0);assert.equal(original.workOrders.length,2);
+  const next=prepareRosterStrategyRepairRequestV1(input);
+  assert(next.responseFormat.schema.properties.command,'actual mixed read/workOrders failure must use exclusive typed commands, not repeat the failed flat envelope');
+  const wire={publicReason:'提交保留的实验单，由原编译器继续核验。',unresolvedQuestions:original.unresolvedQuestions,
+    command:{kind:'submit_retained_work_orders'}};
+  assert.equal(validate(next.responseFormat.schema,wire).ok,true);
+  const projected=projectRosterStrategyRepairOutputV1({request:next,output:wire});
+  assert.deepEqual(projected.errors,[]);assert.equal(projected.output.action,'finish');
+  assert.deepEqual(projected.output.workOrders,original.workOrders);
+  assert.deepEqual(projected.output.unresolvedQuestions,original.unresolvedQuestions);
+  assert.equal(projected.output.conclusion,null);
+  assert.equal(validate(next.responseFormat.schema,{...wire,command:{kind:'read',reads:[],workOrders:original.workOrders}}).ok,false);
+  assert.equal(projectRosterStrategyRepairOutputV1({request:next,output:reply.output}).output,null,'old contradictory reply must NOT be promoted to execution');
+  const read={...wire,command:{kind:'read',reads:[{evidenceNumber:1,pointer:''}],catalogueQueries:[]}};
+  assert.equal(validate(next.responseFormat.schema,read).ok,true);
+  assert.deepEqual(projectRosterStrategyRepairOutputV1({request:next,output:read}).output.workOrders,[]);
+  const normal=structuredClone(input);normal.promptNodes=normal.promptNodes.filter(n=>n.kind!=='local_contract_feedback');
+  const fresh=prepareRosterStrategyRepairRequestV1(normal);
+  assert(fresh.responseFormat.schema.properties.command,'new ordinary experiment calls also use the same contract');
+  assert.equal(validate(fresh.responseFormat.schema,wire).ok,false,'no saved proposal means no confirmation command');
+  const finish={...wire,command:{kind:'submit_work_orders',workOrders:original.workOrders}};
+  assert.equal(validate(fresh.responseFormat.schema,finish).ok,true);
+  assert.deepEqual(projectRosterStrategyRepairOutputV1({request:fresh,output:finish}).output.workOrders,original.workOrders);
+  const restricted=structuredClone(normal);restricted.responseFormat.schema.properties.action.enum=['conclude'];
+  const closed=prepareRosterStrategyRepairRequestV1(restricted);
+  assert.equal(validate(closed.responseFormat.schema,finish).ok,false,'closed method cannot gain execution permission');
+  const recovery=projectRosterWorkflowFeedbackRecoveryV1({work,reply,request});
+  assert.equal(recovery?.repairKind,'experiment_operation_command');
+  assert.equal(recovery.additionalInvalidResultLimit,1);assert.equal(recovery.historyReset,false);
+  assert.equal(projectRosterWorkflowFeedbackRecoveryV1({work,reply,request:next}),null,'new command cannot renew the old-contract grant');
+  assert.equal(await fs.readFile(dir+'/workflow.json','utf8'),bytes);
+  report.status='passed';report.originalOrders=2;report.oldReplyNotExecuted=true;report.unknownsRetained=true;
+}catch(error){report.status='failed';report.assertion=error.message;process.exitCode=1;}
+await fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));console.log(JSON.stringify({out,...report}));

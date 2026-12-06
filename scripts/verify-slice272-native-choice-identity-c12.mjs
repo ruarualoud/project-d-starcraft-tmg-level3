@@ -1,0 +1,46 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {projectRosterNativeChoiceCommandV1} from '../packages/roster-strategist/roster-native-choice-command-v1.mjs';
+import {resolveRosterComparisonBindingV1} from '../packages/roster-strategist/roster-comparison-observation-v1.mjs';
+import {createRosterWorkflowChoiceObservationV1} from '../packages/roster-planning-workspace/roster-workflow-choice-observation-v1.mjs';
+import {projectRosterWorkflowSavedSchemaRevalidationV1} from '../packages/roster-strategist/roster-workflow-read-role-v1.mjs';
+const root=path.resolve(import.meta.dirname,'..'),out=await fs.mkdtemp(path.join(root,'build/slice272-native-choice-identity-c12-'));
+const base=path.join(root,'build/slice272-product-generation-v645-UqljZ4/workspace/decision-workflows/decision-a171b8e1-b2f6-480d-a74b-20cd9ea86ef7');
+const read=ref=>fs.readFile(path.join(base,'artifacts',ref+'.json'),'utf8').then(JSON.parse);
+const request=await read('3209682f7402208125756d8c5c8936b4a3e9dc87f55585b90e486f04d8b5f411');
+const reply=await read('6d701c981f746ed566f83ffee44967017e8e5ffa9c2d86fd38596daf4c827e8e');
+const bytes=await fs.readFile(path.join(base,'workflow.json'),'utf8'),state=JSON.parse(bytes);
+const work=state.work.find(w=>w.failure),delegation=request.promptNodes.find(n=>n.kind==='pending_operation_choice_contract').delegatedComparison;
+const source=state.evidence[153],purpose=(await read(source.artifactRef)).proposals[0].comparisonPurpose;
+const args={scope:state.scope,evidenceDirectory:state.evidence.map((e,i)=>({...e,number:i+1})),delegatedComparison:delegation,
+  comparisonPurpose:{status:'read',evidenceId:source.id,evidenceNumber:154,value:purpose}};
+const report={status:'running',checks:[],providerCalls:0,nativeCalls:0,productionWrites:0};
+try{
+  const projected=projectRosterNativeChoiceCommandV1({request,output:reply.output});assert.deepEqual(projected.errors,[]);
+  const order=projected.output.workOrders[0];
+  const binding=resolveRosterComparisonBindingV1({...args,order});
+  assert.deepEqual(binding.observationStepIds,['selected-native-action']);assert.equal(binding.stage,'baseline');
+  assert.equal(binding.sourceApproved,false);assert.equal(binding.inheritedFromWorkId,delegation.targetWorkId);
+  const selection=JSON.parse(order.steps[0].argumentsJson).selection;
+  assert.equal(selection.sourceEvidenceNumber,reply.output.selection.sourceEvidenceNumber);
+  assert.equal(selection.index,reply.output.selection.index);
+  assert.deepEqual(selection.parameters,JSON.parse(reply.output.selection.parametersJson));
+  const expectedScope=structuredClone(request.strategyRepairState.nativeChoiceOrder.experimentScope);expectedScope.comparisonBinding=null;
+  assert.deepEqual(order.experimentScope,expectedScope);
+  const pending=state.work.find(w=>w.id===delegation.targetWorkId),pendingResult=await read(pending.resultRef);
+  const observed=createRosterWorkflowChoiceObservationV1({work:pending,choice:pendingResult.value});
+  assert.equal(observed.inputs.nativeChoiceTemplate.value.experimentScope.comparisonBinding,null,'New producer must not create a stale local step reference');
+  report.checks.push('same paid source/index/parameters compile; only copied parent identity is inherited; new observation template also correct');
+  const conflicting=structuredClone(request);conflicting.strategyRepairState.nativeChoiceOrder.experimentScope.comparisonBinding.arm='alternative';
+  const wrong=projectRosterNativeChoiceCommandV1({request:conflicting,output:reply.output});
+  assert.throws(()=>resolveRosterComparisonBindingV1({...args,order:wrong.output.workOrders[0]}),e=>e.code==='ROSTER_COMPARISON_BINDING_INVALID');
+  const recovery=projectRosterWorkflowSavedSchemaRevalidationV1({work,reply,request});
+  assert.equal(recovery?.repairKind,'native_choice_local_comparison_identity');assert.equal(recovery.providerReplayed,false);
+  const pendingWork=structuredClone(work);pendingWork.operationState.pending={requestRef:'in-flight'};
+  assert.equal(projectRosterWorkflowSavedSchemaRevalidationV1({work:pendingWork,reply,request}),null);
+  assert.equal(await fs.readFile(path.join(base,'workflow.json'),'utf8'),bytes);
+  report.checks.push('actual different arm remains rejected; only exact saved failure can revalidate, no in-flight retry/source mutation');
+  report.status='passed';
+}catch(error){report.status='failed';report.error={message:error.message,code:error.code,detail:error.detail};process.exitCode=1;}
+await fs.writeFile(path.join(out,'result.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({out,...report}));

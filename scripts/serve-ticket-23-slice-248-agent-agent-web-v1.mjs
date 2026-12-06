@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+import { projectCompletedAgentDriveResultV1 } from '../packages/online-agent-session/completed-drive-progress-v1.mjs';
+import { createKimiCodeLiveOpponentProviderStackV1 } from '../packages/online-agent-session/kimi-code-live-opponent-provider-stack-v1.mjs';
+import { isOfficialUnchangedRuntimeContinuationV1 } from '../packages/room-runtime/unchanged-runtime-continuation-v1.mjs';
+
+import { TICKET23_AGENT_AGENT_MAX_APPLIED_ACTIONS_V1 } from
+  "./support/ticket23-agent-agent-execution-limits-v1.mjs";
 
 import http from "node:http";
 import { generateKeyPairSync, randomBytes, timingSafeEqual } from "node:crypto";
@@ -26,7 +32,7 @@ import { createSqliteStarcraftTmgHostedBotSeatStoreV1 } from
   "../packages/online-agent-session/sqlite-hosted-bot-seat-store-v1.mjs";
 import { createSqliteStarcraftTmgMatchDecisionJournalV1 } from
   "../packages/online-agent-session/sqlite-match-decision-journal-v1.mjs";
-import { prepareVersionedRoomMemoryHandoffV1 } from
+import { prepareVersionedRoomMemoryHandoffV1, readReplayedPrefixTurnPlanV1 } from
   "../packages/online-agent-session/versioned-room-memory-handoff-v1.mjs";
 import { createOfficialCompetitiveMapConfiguratorV1 } from
   "../packages/product-composition/official-competitive-map-configurator-v1.mjs";
@@ -48,6 +54,8 @@ import { createSqliteStarcraftTmgRoomStore } from
   "../packages/room-store/sqlite-room-store-v1.mjs";
 import { createStarcraftTmgLiveMatchEvolutionExportV1 } from
   "../packages/training-data/live-match-evolution-export-v1.mjs";
+import { inspectTerminalDecisionHistoryV1 } from
+  "../packages/training-data/terminal-decision-history-v1.mjs";
 import { createTicket20AgentAgentDemoFixtureV1 } from
   "./support/ticket20-human-agent-demo-fixture-v1.mjs";
 import { resolveOfficialDevelopmentTrancheFixtureRootV1 } from
@@ -178,7 +186,29 @@ function sameActionIdentity(left, right) {
 async function loadForkSource(sourceDirectory, throughRevision) {
   const sourcePrivate = JSON.parse(await readFile(path.join(sourceDirectory,
     "runner-private.json"), "utf8"));
+  let decisionPlanning = null;
+  if (sourcePrivate.plannedMode === "decision_workflow") {
+    const snapshot = JSON.parse(await readFile(path.join(sourceDirectory,
+      "decision-pregame-snapshot.json"), "utf8"));
+    if (snapshot.workflowId !== sourcePrivate.plannedSessionId
+      || snapshot.draftRevision !== sourcePrivate.decisionDraftRevision
+      || snapshot.plan?.planHash !== sourcePrivate.plannedPlanHash
+      || sourcePrivate.opponentPlannedSessionId) {
+      throw new Error("SLICE248_FORK_DECISION_SNAPSHOT_MISMATCH");
+    }
+    decisionPlanning = { snapshot,
+      referenceArmyRecipes: sourcePrivate.referenceArmyRecipes,
+      mapConfiguration: sourcePrivate.mapConfiguration,
+      currentProductRuntimeVariant: sourcePrivate.currentProductRuntimeVariant,
+      player1Provider: sourcePrivate.player1Provider };
+  }
   const sourceRunId = path.basename(sourceDirectory);
+  // A zero-prefix restart reuses only the verified opening configuration.
+  // It must not hydrate old battle decisions, dice, positions or turn memory.
+  if (throughRevision === 0) return {
+    sourceRunId, sourceRoomId: sourcePrivate.roomId, sourceDirectory,
+    receipts: [], sourceActions: [], decisionPlanning,
+  };
   const sourceStore = createSqliteStarcraftTmgRoomStore({
     filename: path.join(sourceDirectory, "room.sqlite"),
     privatePayloadCodec: createStarcraftTmgPrivatePayloadCodec({
@@ -206,7 +236,7 @@ async function loadForkSource(sourceDirectory, throughRevision) {
       .sort((left, right) => Number(left.postStateRevision)
         - Number(right.postStateRevision));
     return { sourceRunId, sourceRoomId: sourcePrivate.roomId,
-      sourceDirectory, receipts, sourceActions };
+      sourceDirectory, receipts, sourceActions, decisionPlanning };
   } finally {
     sourceStore.close();
   }
@@ -237,7 +267,15 @@ async function seedForkContinuity({ fixture, roomId, forkSource, fork }) {
     if (!room?.ok || !legal?.ok) {
       throw new Error(`SLICE265_FORK_MEMORY_AUTHORITY_FAILED:${sideKey}`);
     }
-    const sourcePlan = source.planRevision || {};
+    const sourcePlan = readReplayedPrefixTurnPlanV1({
+      sourceDirectory: forkSource.sourceDirectory,
+      sourceRoomId: forkSource.sourceRoomId,
+      sourceMatchBindingHash: forkSource.receipts.at(-1).matchBindingHash,
+      sourceStateHash: forkSource.receipts.at(-1).postStateHash,
+      sourceStateRevision: fork.throughStateRevision,
+      sourceReceiptHash: source.receiptHash,
+      targetProjection: room.projection, targetScope: binding.scope,
+    });
     const sourceIntent = source.intent || {};
     const planId = `fork-prefix-${sideKey}-${fork.sourceRunId}-r${
       fork.throughStateRevision}`;
@@ -246,6 +284,7 @@ async function seedForkContinuity({ fixture, roomId, forkSource, fork }) {
       roomProjection: room.projection,
       legalSpace: legal.legalSpace,
       turnPlan: {
+        ...sourcePlan,
         planId,
         sourcePlanId: sourcePlan.planId || null,
         objective: sourcePlan.objective || sourceIntent.purpose || null,
@@ -683,6 +722,16 @@ async function main() {
     || !Array.isArray(admissionManifest.intermediatePlanArtifactPaths))) {
     throw new Error("SLICE272_REVIEWED_PLAN_ADMISSION_MANIFEST_INVALID");
   }
+  const decisionWorkflowArgument = process.argv.find(entry => entry.startsWith('--pregame-decision-workflow-id='));
+  const requestedDecisionWorkflowId = decisionWorkflowArgument?.slice('--pregame-decision-workflow-id='.length) || null;
+  const decisionRevisionArgument = process.argv.find(entry => entry.startsWith('--pregame-decision-revision='));
+  const expectedDecisionRevision = decisionRevisionArgument ? Number(decisionRevisionArgument.split('=')[1]) : undefined;
+  const referenceRecipesArgument = process.argv.find(entry => entry.startsWith('--pregame-reference-army-recipes-json='));
+  const requestedReferenceRecipes = referenceRecipesArgument ? JSON.parse(referenceRecipesArgument.slice('--pregame-reference-army-recipes-json='.length)) : null;
+  if (requestedDecisionWorkflowId && (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/u.test(requestedDecisionWorkflowId)
+    || !Number.isSafeInteger(expectedDecisionRevision) || expectedDecisionRevision < 1)
+    || !requestedDecisionWorkflowId && (decisionRevisionArgument || referenceRecipesArgument))
+    throw new Error('SLICE272_DECISION_WORKFLOW_ARGUMENTS_INVALID');
   const plannedSessionArgument = process.argv.find((entry) =>
     entry.startsWith("--pregame-roster-session-id="));
   const requestedPlannedSessionId = plannedSessionArgument
@@ -707,27 +756,31 @@ async function main() {
   const autoDriveOnLaunch = process.argv.includes("--auto-drive-on-launch");
   const pregameStartupAt = Date.now();
   const reportPregameStartup = (stage) => {
-    if (!requestedAgentSelected) return;
+    if (!requestedAgentSelected && !requestedDecisionWorkflowId && !requestedResumeDirectory) return;
     process.stdout.write(`${JSON.stringify({
       schemaVersion: "ticket27_slice272_pregame_startup_progress_v1",
       stage,
+      operation: requestedResumeDirectory ? "resume" : "create",
       elapsedMs: Date.now() - pregameStartupAt,
       providerCalls: 0,
       trainingTruth: false,
     })}\n`);
   };
+  reportPregameStartup("configuration_loading");
   if (Boolean(agentSelectedIterativeSessionId)
     !== Boolean(agentSelectedTeachSessionId)
     || (admissionManifest && (agentSelectedIterativeArgument
       || agentSelectedTeachArgument))
     || (requestedAgentSelected && (requestedPlannedSessionId
       || requestedResumeDirectory))
-    || (autoDriveOnLaunch && (!requestedAgentSelected
+    || (requestedDecisionWorkflowId && (requestedPlannedSessionId || requestedAgentSelected
+      || requestedResumeDirectory || admissionManifest))
+    || (autoDriveOnLaunch && ((!requestedAgentSelected && !requestedDecisionWorkflowId)
       || requestedResumeDirectory))) {
     throw new Error("SLICE272_AGENT_SELECTED_PREGAME_MODE_INVALID");
   }
   if (pregamePreflightOnly && !requestedPlannedSessionId
-    && !requestedAgentSelected) {
+    && !requestedAgentSelected && !requestedDecisionWorkflowId) {
     throw new Error("SLICE272_PREGAME_PREFLIGHT_SESSION_REQUIRED");
   }
   const versionedForkDirectory = requestedResumeDirectory
@@ -762,7 +815,7 @@ async function main() {
     && (requestedForkSourceDirectory === LIVE_ROOT
       || !requestedForkSourceDirectory.startsWith(`${LIVE_ROOT}${path.sep}`)
       || !Number.isSafeInteger(forkThroughRevision)
-      || forkThroughRevision < 1)) {
+      || forkThroughRevision < 0)) {
     throw new Error("SLICE265_FORK_SOURCE_INVALID");
   }
   const forkSource = requestedForkSourceDirectory
@@ -836,21 +889,23 @@ async function main() {
       const singletonIdentityRecovery = forkReceipt.schemaVersion
         === "ticket23_slice248_singleton_identity_recovery_v1"
         && forkReceipt.recoveryKind === "singleton_summon_identity_v6";
+      const unchangedRuntimeRecovery = isOfficialUnchangedRuntimeContinuationV1(forkReceipt);
+      const currentBoundaryRecovery = singletonIdentityRecovery || unchangedRuntimeRecovery;
       if (!trustedSourceDirectory(sourceDirectory)
         || forkPrivate.targetRoomId !== forkReceipt.targetRoomId
         || forkPrivate.sourceRoomId !== forkReceipt.sourceRoomId
         || forkReceipt.targetStateRevision !== (legalPrefixRecovery
-          || singletonIdentityRecovery ? 0 : 1)
+          || currentBoundaryRecovery ? 0 : 1)
         || (legalPrefixRecovery && (forkPrivate.recoveryKind
           !== forkReceipt.recoveryKind || forkReceipt.sameLogicalRoomId !== true
           || forkReceipt.sourceRoomId !== forkReceipt.targetRoomId
           || forkReceipt.sourceStateRevision >= forkReceipt.sourceCurrentStateRevision
           || forkReceipt.excludedFirstStateRevision !== forkReceipt.sourceStateRevision + 1
           || !forkReceipt.excludedReceiptHashes?.length))
-        || (singletonIdentityRecovery && (forkPrivate.recoveryKind
+        || (currentBoundaryRecovery && (forkPrivate.recoveryKind
           !== forkReceipt.recoveryKind || forkReceipt.sameLogicalRoomId !== true
           || forkReceipt.sourceRoomId !== forkReceipt.targetRoomId
-          || forkReceipt.sourceStateRevision !== forkReceipt.sourceCurrentStateRevision
+          || (!unchangedRuntimeRecovery && forkReceipt.sourceStateRevision !== forkReceipt.sourceCurrentStateRevision)
           || forkReceipt.physicalLiveBoardUnchanged !== true
           || forkReceipt.originalAcceptedHistoryPreserved !== true
           || !forkReceipt.sourceJournalHeadHash))
@@ -895,7 +950,7 @@ async function main() {
         "charge_cross_section_v4", "charge_round_path_v5"]
         .includes(targetRuntimeVariant)
         && !(legalPrefixRecovery && targetRuntimeVariant === "base_current_v1")
-        && !(singletonIdentityRecovery && targetRuntimeVariant === "singleton_identity_v6")) {
+        && !(currentBoundaryRecovery && targetRuntimeVariant === "singleton_identity_v6")) {
         throw new Error("SLICE248_VERSIONED_FORK_RUNTIME_VARIANT_INVALID");
       }
       versionedFork = { ...forkReceipt, sourceDirectory,
@@ -924,14 +979,24 @@ async function main() {
   }
   const plannedSessionId = requestedResumeDirectory
     ? privateState.plannedSessionId || null
-    : requestedAgentSelected
-      ? agentSelectedTeachSessionId : requestedPlannedSessionId;
+    : forkSource?.decisionPlanning?.snapshot.workflowId
+      || requestedDecisionWorkflowId || (requestedAgentSelected
+      ? agentSelectedTeachSessionId : requestedPlannedSessionId);
   const plannedMode = requestedResumeDirectory
     ? privateState.plannedMode || "workspace_session"
-    : requestedAgentSelected ? "agent_selected_teach" : "workspace_session";
+    : requestedDecisionWorkflowId || forkSource?.decisionPlanning ? "decision_workflow"
+      : requestedAgentSelected ? "agent_selected_teach" : "workspace_session";
   if (requestedPlanRevisionHash && !plannedSessionId) {
     throw new Error("SLICE272_PLAN_REVISION_REQUIRES_ORIGINAL_PLAN");
   }
+  const player1ProviderArg = process.argv.find(x => x.startsWith('--player1-provider='))?.slice('--player1-provider='.length);
+  const player1Provider = player1ProviderArg || privateState?.player1Provider
+    || forkSource?.decisionPlanning?.player1Provider || 'deepseek';
+  if (!['deepseek','kimi_code'].includes(player1Provider)
+    || (requestedResumeDirectory && player1Provider !== (privateState?.player1Provider || 'deepseek')))
+    throw new Error('SLICE248_PLAYER1_PROVIDER_INVALID');
+  if (player1Provider === 'kimi_code' && providerInteractionMode !== 'json_channels_v1')
+    throw new Error('SLICE248_KIMI_REQUIRES_JSON_CHANNELS');
   const roomId = privateState?.roomId || `ticket23-slice248-aa-${runId}`;
   if (!privateState) {
     const keyPair = generateKeyPairSync("ed25519");
@@ -949,8 +1014,14 @@ async function main() {
       resumeCredentials: null,
       plannedSessionId,
       plannedMode,
+      player1Provider,
+      decisionDraftRevision: forkSource?.decisionPlanning?.snapshot.draftRevision
+        ?? expectedDecisionRevision ?? null,
+      referenceArmyRecipes: forkSource?.decisionPlanning?.referenceArmyRecipes
+        || requestedReferenceRecipes,
       plannedPlanHash: null,
-      currentProductRuntimeVariant: requestedRuntimeVariant || "singleton_identity_v6",
+      currentProductRuntimeVariant: forkSource?.decisionPlanning?.currentProductRuntimeVariant
+        || requestedRuntimeVariant || "singleton_identity_v6",
       apiCredentialStored: false,
       trainingTruth: false,
     };
@@ -1021,7 +1092,7 @@ async function main() {
       seedId: "sc1_lost_temple_v1",
       elementSelections: [], passageSelections: [],
     }
-    : mapConfigurationFileArgument
+    : forkSource?.decisionPlanning?.mapConfiguration || (mapConfigurationFileArgument
       ? JSON.parse(await readFile(path.resolve(ROOT,
         mapConfigurationFileArgument.slice(
           "--pregame-map-configuration-file=".length)), "utf8"))
@@ -1029,11 +1100,11 @@ async function main() {
       ? JSON.parse(mapConfigurationArgument.slice(
         "--pregame-map-configuration-json=".length))
       : { seedId: "sc1_lost_temple_v1",
-        elementSelections: [], passageSelections: [] };
+        elementSelections: [], passageSelections: [] });
   if (typeof mapConfiguration?.seedId !== "string"
     || !mapConfiguration.seedId
-    || !Array.isArray(mapConfiguration.elementSelections)
-    || !Array.isArray(mapConfiguration.passageSelections)) {
+    || (mapConfiguration.elementSelections !== undefined && !Array.isArray(mapConfiguration.elementSelections))
+    || (mapConfiguration.passageSelections !== undefined && !Array.isArray(mapConfiguration.passageSelections))) {
     throw new Error("SLICE272_PREGAME_MAP_CONFIGURATION_INVALID");
   }
   if (!requestedResumeDirectory) {
@@ -1061,6 +1132,7 @@ async function main() {
         overrideRoot: process.env.TICKET27_S271_FIXTURE_ROOT || null,
       }),
       dataDirectory: rosterPlanDataDirectory,
+      referenceArmyRecipes: privateState.referenceArmyRecipes || undefined,
       mapConfiguration,
       enableIterativeDraft: requestedAgentSelected,
       ...(requestedAgentSelected ? {
@@ -1105,7 +1177,20 @@ async function main() {
   let agentSelectedHandoff = null;
   let agentSelectedPriorPlans = [];
   let plannedSession = null;
-  if (plannedSessionId && plannedMode === "agent_selected_teach") {
+  if (plannedSessionId && plannedMode === 'decision_workflow') {
+    const snapshotPath = path.join(dataDirectory, 'decision-pregame-snapshot.json');
+    const accepted = requestedResumeDirectory
+      ? JSON.parse(await readFile(snapshotPath, 'utf8'))
+      : forkSource?.decisionPlanning?.snapshot
+        || await plannedProduct.prepareDecisionWorkflowRoomLaunch(plannedSessionId,
+          { expectedRevision: privateState.decisionDraftRevision });
+    if (accepted.workflowId !== plannedSessionId || accepted.draftRevision !== privateState.decisionDraftRevision
+      || requestedResumeDirectory && accepted.plan.planHash !== privateState.plannedPlanHash)
+      throw new Error('SLICE272_DECISION_WORKFLOW_SNAPSHOT_MISMATCH');
+    plannedSession = { status: 'planned', plan: accepted.plan,
+      candidates: [{ candidate: accepted.plan.rosterCandidate, candidateInput: accepted.candidateInput }] };
+    if (!requestedResumeDirectory) await writeFile(snapshotPath, JSON.stringify(accepted), { mode: 0o600 });
+  } else if (plannedSessionId && plannedMode === "agent_selected_teach") {
     let plan;
     let candidateInput;
     if (requestedResumeDirectory) {
@@ -1243,12 +1328,21 @@ async function main() {
     },
     ...(plannedRecipe ? {
       standard2000Recipes: { player1: plannedRecipe,
-        player2: OFFICIAL_STANDARD_2000_ROOM_RECIPES_V1.player2 },
+        player2: privateState.referenceArmyRecipes?.player2 || OFFICIAL_STANDARD_2000_ROOM_RECIPES_V1.player2 },
       armySpendPolicy: OFFICIAL_STANDARD_ROOM_UNSPENT_LOST_POLICY,
       ...(!requestedResumeDirectory ? {
         preparePregameRosterPlans: async ({ roomRuntime,
           roomId: currentRoomId, seats }) => {
-          preparedPregamePlan = requestedAgentSelected
+          preparedPregamePlan = plannedMode === 'decision_workflow'
+            ? forkSource?.decisionPlanning
+            ? await plannedProduct.prepareAcceptedDecisionWorkflowPlanForRoom({
+              bundle: forkSource.decisionPlanning.snapshot, workflowId: plannedSessionId,
+              expectedRevision: privateState.decisionDraftRevision, roomRuntime, roomId: currentRoomId,
+              seatToken: seats.player1.seatToken, scope: seats.player1.scope })
+            : await plannedProduct.prepareDecisionWorkflowPlanForRoom({ workflowId: plannedSessionId,
+              expectedRevision: privateState.decisionDraftRevision, roomRuntime, roomId: currentRoomId,
+              seatToken: seats.player1.seatToken, scope: seats.player1.scope })
+            : requestedAgentSelected
             ? await plannedProduct.prepareAgentSelectedTeachPlanForRoom({
               iterativeSessionId: agentSelectedIterativeSessionId,
               teachSessionId: agentSelectedTeachSessionId,
@@ -1279,7 +1373,7 @@ async function main() {
       // the same reviewed plan and existing machine-seat bridge as A and B.
       preparePregameRosterPlans: prepareOpponentPlanForRoom,
     } : {}),
-    maxAppliedActions: 180,
+    maxAppliedActions: TICKET23_AGENT_AGENT_MAX_APPLIED_ACTIONS_V1,
     enableSpatialPreexecution: true,
     autoDriveIntervalMs: 2_500,
     attachBot: false,
@@ -1313,7 +1407,30 @@ async function main() {
   }
   const fork = forkSource ? await replayForkPrefix({
     fixture, roomId, forkSource,
-  }) : null;
+  }) : versionedFork ? null : privateState.fork || null;
+  // A versioned storage epoch already contains the accepted current state.
+  // Its root credential record may still describe an older prefix fork; that
+  // is ancestry, not a prefix replayed into this epoch. Memory and cost use
+  // versionedFork below, without copying or relabelling those old actions.
+  if (requestedResumeDirectory && fork && plannedMode === "decision_workflow"
+    && fork.planContinuityVersion !== "full-prefix-plan-v1") {
+    const current = await fixture.roomRuntime.readRoom({ roomId,
+      seatToken: fixture.createdRoom.credentials.human.seatToken });
+    if (current?.projection?.room?.stateRevision !== fork.throughStateRevision
+      || path.basename(fork.sourceRunId || "") !== fork.sourceRunId) {
+      throw new Error("SLICE248_FORK_PLAN_REPAIR_REQUIRES_PREFIX_BOUNDARY");
+    }
+    const source = await loadForkSource(path.join(LIVE_ROOT, fork.sourceRunId),
+      fork.throughStateRevision);
+    fork.continuitySeeds = await seedForkContinuity({ fixture, roomId,
+      forkSource: source, fork });
+    fork.planContinuityVersion = "full-prefix-plan-v1";
+    privateState.fork = fork;
+    await writeFile(path.join(dataDirectory, "fork-provenance.json"),
+      JSON.stringify(fork), { mode: 0o600 });
+    await writeFile(path.join(dataDirectory, "runner-private.json"),
+      JSON.stringify(privateState), { mode: 0o600 });
+  }
   const memoryHandoff = versionedFork && !versionedForkPreflightOnly
     ? await prepareVersionedRoomMemoryHandoffV1({
       sourceDirectory: versionedFork.sourceDirectory,
@@ -1329,6 +1446,8 @@ async function main() {
         ? { legalPrefixRecovery: versionedFork } : {}),
       ...(versionedFork.schemaVersion === "ticket23_slice248_singleton_identity_recovery_v1"
         ? { singletonIdentityRecovery: versionedFork } : {}),
+      ...(isOfficialUnchangedRuntimeContinuationV1(versionedFork)
+        ? { unchangedRuntimeRecovery: versionedFork } : {}),
       roomRuntime: fixture.roomRuntime,
       targetContinuities: {
         player1: fixture.player1Continuity,
@@ -1388,10 +1507,11 @@ async function main() {
     try { roomStore.close(); } catch {}
     return;
   }
-  if (fork) {
+  if (forkSource) {
     fork.continuitySeeds = await seedForkContinuity({
       fixture, roomId, forkSource, fork,
     });
+    fork.planContinuityVersion = "full-prefix-plan-v1";
     privateState.fork = fork;
     await writeFile(path.join(dataDirectory, "fork-provenance.json"),
       `${JSON.stringify(fork, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
@@ -1421,8 +1541,8 @@ async function main() {
       seatToken: fixture.createdRoom.credentials.human.seatToken });
     if (!plan || plan.pregamePlanOrigin?.rosterPlanHash
       !== privateState.plannedPlanHash
-      || plan.pregameRosterArrivalSchedule?.entries?.length
-        !== plannedRecipe.units.length
+      || (plannedMode !== "decision_workflow" && plan.pregameRosterArrivalSchedule?.entries?.length
+        !== plannedRecipe.units.length)
       || roomRead?.projection?.room?.stateRevision !== 0) {
       throw new Error("SLICE272_PREGAME_PREFLIGHT_BINDING_FAILED");
     }
@@ -1431,7 +1551,8 @@ async function main() {
       roomId, dataDirectory, plannedSessionId,
       plannedPlanHash: privateState.plannedPlanHash,
       rosterUnitCount: plannedRecipe.units.length,
-      botArrivalCount: plan.pregameRosterArrivalSchedule.entries.length,
+      botArrivalCount: plan.pregameRosterArrivalSchedule?.entries?.length ?? null,
+      conditionalPlan: plannedMode === "decision_workflow",
       roomStateRevision: roomRead.projection.room.stateRevision,
       providerCalls: 0, providerStacksCreated: false,
       webServerCreated: false, trainingTruth: false,
@@ -1559,6 +1680,16 @@ async function main() {
     return;
   }
   if (forkPreflightOnly) {
+    // A zero-prefix restart has no historical decision to seed continuity.
+    // Persist the newly room-bound opening Plans before closing the preflight;
+    // otherwise a valid r0 Room cannot pass its first cold resume.
+    if (fork?.throughStateRevision === 0) {
+      await fixture.orchestrator.start();
+      const openingPlan = fixture.player1TurnPlanRuntime.read({ scope: fixture.player1Scope }).plan;
+      if (plannedSession && openingPlan?.pregamePlanOrigin?.rosterPlanHash !== privateState.plannedPlanHash) {
+        throw new Error("SLICE248_ZERO_PREFIX_OPENING_PLAN_NOT_PERSISTED");
+      }
+    }
     const roomRead = await fixture.roomRuntime.readRoom({ roomId,
       seatToken: fixture.createdRoom.credentials.human.seatToken });
     process.stdout.write(`${JSON.stringify({
@@ -1583,11 +1714,15 @@ async function main() {
     try { roomStore.close(); } catch {}
     return;
   }
+  reportPregameStartup("provider_stacks_starting");
   const providerStacks = {
-    player1: await createStarcraftTmgLiveOpponentProviderStackV1({
+    player1: await (player1Provider === "kimi_code"
+      ? createKimiCodeLiveOpponentProviderStackV1
+      : createStarcraftTmgLiveOpponentProviderStackV1)({
       roomId, seatKey: "player1",
       providerProfiles: [STARCRAFT_TMG_TICKET_23_LIVE_FLASH_PROVIDER_PROFILE_V1],
       allowUnstartedProfileReselection: true,
+      experimentQuotaStopFile: process.env.PROJECT_D_DS_QUOTA_STOP_FILE || undefined,
       providerInteractionMode,
       allowFailedInteractionModeMigration,
       matchBinding: fixture.createdRoom.matchBinding,
@@ -1606,6 +1741,7 @@ async function main() {
       roomId, seatKey: "player2",
       providerProfiles: [STARCRAFT_TMG_TICKET_23_LIVE_FLASH_PROVIDER_PROFILE_V1],
       allowUnstartedProfileReselection: true,
+      experimentQuotaStopFile: process.env.PROJECT_D_DS_QUOTA_STOP_FILE || undefined,
       providerInteractionMode,
       allowFailedInteractionModeMigration,
       matchBinding: fixture.createdRoom.matchBinding,
@@ -1621,6 +1757,7 @@ async function main() {
       maxProviderCalls: 1_024,
     }),
   };
+  reportPregameStartup("provider_stacks_ready");
   providerPorts.player1 = providerStacks.player1.decisionPort;
   providerPorts.player2 = providerStacks.player2.decisionPort;
   const evolutionExportRuntime =
@@ -1664,10 +1801,35 @@ async function main() {
           severity: "High",
         });
       }
-      const compiled = await evolutionExportRuntime.compile({
+      await writeFile(path.join(dataDirectory,"terminal-export-progress.json"),JSON.stringify({stage:"loading_durable_history",at:new Date().toISOString(),completed:0,total:orchestratorResult.state.stateRevision}),{mode:0o600});
+      const decisionBindings = [];
+      for (const seatKey of SEATS) {
+        const scope = seatKey === "player1" ? fixture.player1Scope : fixture.botScope;
+        const runtime = seatKey === "player1" ? fixture.player1Runtime : fixture.botRuntime;
+        const read = await runtime.read({scope});
+        const normalizedScope = (read.projection?.bot || read.projection)?.scope;
+        const record = await botStores[seatKey].load(normalizedScope?.scopeKey);
+        decisionBindings.push(...(record?.traces || []));
+      }
+      decisionBindings.sort((a,b)=>a.stateRevision-b.stateRevision);
+      const expected = Number(orchestratorResult.state.stateRevision);
+      const decisionHistory = inspectTerminalDecisionHistoryV1({roomId,
+        stateRevision:expected,decisionBindings,fork,
+        publicJournal:(await roomStore.readJournal(roomId,"public",0))
+          .map(entry=>entry.payload)});
+      await writeFile(path.join(dataDirectory,"terminal-decision-history.json"),
+        JSON.stringify(decisionHistory),{mode:0o600});
+      const directory = path.join(dataDirectory, "training");
+      const compiled = await evolutionExportRuntime.compileToDirectory({
+        artifactDirectory: directory,
+        artifactRelativePrefix: "training",
+        onProgress: async progress => {
+          await writeFile(path.join(dataDirectory,"terminal-export-progress.json"), JSON.stringify({...progress,at:new Date().toISOString(),heapUsedBytes:process.memoryUsage().heapUsed,rssBytes:process.memoryUsage().rss}), {mode:0o600});
+        },
         roomId,
         episodeId: `${roomId}:terminal`,
-        decisionBindings: orchestratorResult.trajectory,
+        decisionBindings,
+        decisionOriginsByRevision: decisionHistory.decisionOriginsByRevision,
         experimentCell: orchestratorResult.experimentCell,
         reviewContext: {
           evaluationSplit: "development",
@@ -1680,43 +1842,7 @@ async function main() {
         },
         requireTerminal: true,
       });
-      const directory = path.join(dataDirectory, "training");
-      await mkdir(directory, { recursive: true, mode: 0o700 });
-      const files = {
-        trajectory: "training/trajectory.json",
-        ndjson: "training/trajectory.ndjson",
-        muzero: "training/trajectory.muzero.json",
-        rlds: "training/trajectory.rlds.json",
-        audit: "training/leak-audit.json",
-        eligibility: "training/eligibility.json",
-        roundTrips: "training/round-trips.json",
-        postgameReviewEpisode: "training/postgame-review-episode.json",
-        summary: "training/summary.json",
-      };
-      await Promise.all([
-        writeFile(path.join(dataDirectory, files.trajectory),
-          `${JSON.stringify(compiled.trajectory)}\n`, { mode: 0o600 }),
-        writeFile(path.join(dataDirectory, files.ndjson),
-          compiled.exports.ndjson, { mode: 0o600 }),
-        writeFile(path.join(dataDirectory, files.muzero),
-          `${JSON.stringify(compiled.exports.muzero)}\n`, { mode: 0o600 }),
-        writeFile(path.join(dataDirectory, files.rlds),
-          `${JSON.stringify(compiled.exports.rlds)}\n`, { mode: 0o600 }),
-        writeFile(path.join(dataDirectory, files.audit),
-          `${JSON.stringify(compiled.audit, null, 2)}\n`, { mode: 0o600 }),
-        writeFile(path.join(dataDirectory, files.eligibility),
-          `${JSON.stringify(compiled.eligibility, null, 2)}\n`, { mode: 0o600 }),
-        writeFile(path.join(dataDirectory, files.roundTrips),
-          `${JSON.stringify(compiled.roundTrips, null, 2)}\n`, { mode: 0o600 }),
-        writeFile(path.join(dataDirectory, files.postgameReviewEpisode),
-          `${JSON.stringify(compiled.reviewEpisode, null, 2)}\n`, { mode: 0o600 }),
-      ]);
-      evolutionExportSummary = {
-        ...compiled.summary,
-        files,
-      };
-      await writeFile(path.join(dataDirectory, files.summary),
-        `${JSON.stringify(evolutionExportSummary, null, 2)}\n`, { mode: 0o600 });
+      evolutionExportSummary = compiled.summary;
       return evolutionExportSummary;
     })();
     try {
@@ -1805,11 +1931,7 @@ async function main() {
         driveJob.startedAt = new Date().toISOString();
         try {
           const result = await driveOne({ retry });
-          driveJob.result = {
-            status: result.status,
-            appliedActionCount: result.appliedActionCount,
-            failureAccounting: result.failureAccounting,
-          };
+          driveJob.result = projectCompletedAgentDriveResultV1(result);
           driveJob.status = "completed";
         } catch (error) {
           driveJob.failure = {
@@ -2087,6 +2209,13 @@ async function main() {
           sendJson(response, 409, { ok: false,
             reason: "A2A_AUTO_DRIVE_ALREADY_RUNNING" });
           return;
+        }
+        if (requestBody.body.exportOnly === true) {
+          const terminal = await fixture.orchestrator.read();
+          if (terminal.state?.terminal !== true || !["running","paused","completed"].includes(terminal.status)) {
+            sendJson(response,409,{ok:false,reason:"TERMINAL_EXPORT_REQUIRES_COMPLETED_ROOM"});
+            return;
+          }
         }
         const job = queueDrive({
           retry: retryProviderOnResume || requestBody.body.retry === true,

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "policy": "开发报告元数据，不影响模型决策或规则；未知条件保留未知，不能据此宣称策略提升。",
+  "experiments": [
+    {
+      "id": "historical-wiki-r3-assault",
+      "start": {
+        "round": 3,
+        "phase": "assault",
+        "boundary": "during"
+      },
+      "end": {
+        "round": 3,
+        "phase": "unknown",
+        "boundary": "unknown"
+      },
+      "phasesCompleted": [],
+      "memory": "fresh_memory_frozen_roster_plans；不是历史会话完整续接",
+      "dice": "分支比较种子；跨历史原动作不假定骰子相同",
+      "consumers": [
+        "offline paired evaluation"
+      ],
+      "evidence": [
+        "build/ticket-23-slice-249-method-alignment-20261112/decision-evidence-repair/REPORT.zh-CN.md"
+      ],
+      "cleanEvidence": false,
+      "note": "旧评价起点含工程污染；终点未在本次重新核验，保留未知。",
+      "coverage": "partial_round",
+      "fullRound": false,
+      "strategyImprovementProven": false
+    },
+    {
+      "id": "observed-value-v1",
+      "kind": "historical_observation",
+      "sourceGames": [
+        "daybreak",
+        "daelaam"
+      ],
+      "actions": 854,
+      "rounds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "diagnosticOnlyRounds": [
+        5
+      ],
+      "consumers": [
+        "offline study → readCase"
+      ],
+      "notAdopted": [
+        "online Memento reward",
+        "Q update",
+        "policy selection"
+      ],
+      "evidence": [
+        "build/ticket-23-slice-249-method-alignment-20261112/observed-value-v1/result.json"
+      ],
+      "strategyImprovementProven": false
+    }
+  ]
+}

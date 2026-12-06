@@ -1,0 +1,67 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {gzipSync,gunzipSync} from 'node:zlib';
+import {createRosterDecisionWorkspaceRunV1} from '../packages/roster-planning-workspace/roster-decision-workspace-run-v1.mjs';
+import {projectRosterStrategyRepairOutputV1} from '../packages/roster-strategist/roster-workflow-semantic-repair-v1.mjs';
+import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
+import {loadOfficialDevelopmentTrancheSourceLockFixtureV1} from './support/official-development-tranche-source-lock-fixture-v1.mjs';
+import {createOfficialUnitCompositionUpgradeDataBundleV1} from '../packages/source-data/official-unit-composition-upgrade-data-bundle-v1.mjs';
+import {createOfficialArmyBuilderQueryPortV1} from '../packages/roster-strategist/army-builder-query-port-v1.mjs';
+const root=new URL('../',import.meta.url).pathname,copy=structuredClone;
+const source=JSON.parse(await fs.readFile(root+'build/e145-current.json')).workflowDirectory;
+const seed=root+'build/slice272-review-owner-dependencies-e145-w0uGPq/before-product.json.gz';
+const out=await fs.mkdtemp(root+'build/slice272-author-state-e146-');
+const report={checks:[],providerCalls:0,nativeCalls:0,injectedReplies:0,originalWrites:0,builderAudits:0};
+const digest=v=>createHash('sha256').update(v).digest('hex'),originalHash=digest(await fs.readFile(source+'/workflow.json'));
+let state,memory,captured=null,stop=false,mode='capture',injected=null;
+{const b=JSON.parse(gunzipSync(await fs.readFile(seed)));state=b.state;memory=new Map(b.memory);}
+const targetId='review-resolution:r29:decision',oldDraft=state.draftRef;
+const get=async ref=>memory.has(ref)?copy(memory.get(ref)):JSON.parse(await fs.readFile(source+'/artifacts/'+ref+'.json'));
+const store={load:async()=>copy(state),save:async s=>{state=copy(s)},get,put:async v=>{const ref=digest(JSON.stringify(v));memory.set(ref,copy(v));return ref;}};
+const env=JSON.parse(await fs.readFile(root+'build/slice272-product-generation-v645-SHfF8N/product-environment.json'));
+const frozen=await loadOfficialDevelopmentTrancheSourceLockFixtureV1({root:env.fixtureRoot});
+const realBuilder=createOfficialArmyBuilderQueryPortV1({unitCompositionUpgradeDataBundle:createOfficialUnitCompositionUpgradeDataBundleV1({dataset:frozen.dataset})});
+const builderPort={...realBuilder,evaluateRosterCandidate:c=>{report.builderAudits++;return realBuilder.evaluateRosterCandidate(c);}};
+const make=()=>createRosterDecisionWorkspaceRunV1({workflowStore:store,builderPort,scope:state.scope,sessionId:'e146-author-question-state',laboratory:{labDescriptor:()=>({sourceStateHash:state.scope.source,rulesRuntimeHash:state.scope.rules})},shouldStopReadQuery:()=>stop,onRequest:r=>{captured=copy(r);if(mode==='capture')stop=true;},onReply:()=>{stop=true;},deliberation:{deliberate:async r=>{assert.equal(mode,'inject');report.injectedReplies++;return {output:copy(injected),receipt:{providerKind:'offline_e146_injection',paidProviderCall:false,contextHash:r.contextHash,roundKind:r.roundKind,sessionId:r.sessionId,roundIndex:r.roundIndex,outputHash:hash(injected),outputContractRef:r.responseFormat.outputContractRef}};}}});
+const save=()=>fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));
+const mark=async name=>{report.checks.push(name);await save();console.log(name);};
+const capture=async run=>{mode='capture';stop=false;captured=null;await run.advance({concurrency:1,priorityComparisonPurposeWorkId:targetId});assert.equal(captured?.roleCommunication.workId,targetId);};
+const states=[['unresolved_fact','required_for_current_decision','necessary_fact'],['unresolved_fact','conditional_future','future_condition'],['unresolved_fact','optional_investigation','optional_probe'],['answered_from_sources','answer_available','answered_fact'],['author_choice','choice_still_required','author_decision'],['author_choice','already_declared_in_plan','authored_choice'],['author_choice','chosen_now','decided_here']];
+const wire=output=>{const r=copy(output);for(const d of r.decisions??[])for(const q of d.dataQuestions){const row=states.find(x=>x[2]===q.classification);assert.ok(row);delete q.classification;q.questionState={knowledge:row[0],decisionRole:row[1]};}return r;};
+try{
+ let run=await make();await capture(run);
+ await fs.writeFile(out+'/initial-request.json.gz',gzipSync(JSON.stringify(captured)));
+ assert.equal(captured.authorQuestionState?.version,1,'Initial Product author still has only classification, while correction has explicit knowledge/decisionRole');
+ const original=await get('2087e9c0fca19d855eee673989009f7469d0fa2f1a34950951eafd89b93f8933');
+ injected=wire(original.output);
+ const mapped=projectRosterStrategyRepairOutputV1({request:captured,output:injected});assert.deepEqual(mapped.errors,[]);assert.deepEqual(mapped.output,original.output);
+ for(const [knowledge,decisionRole,classification]of states){const r=copy(injected);r.decisions[0].dataQuestions[0].questionState={knowledge,decisionRole};const p=projectRosterStrategyRepairOutputV1({request:captured,output:r});assert.deepEqual(p.errors,[]);assert.equal(p.output.decisions[0].dataQuestions[0].classification,classification);}
+ const bad=copy(injected);bad.decisions[0].dataQuestions[0].questionState={knowledge:'answered_from_sources',decisionRole:'conditional_future'};assert.ok(projectRosterStrategyRepairOutputV1({request:captured,output:bad}).errors.length);
+ const conflict=copy(injected);conflict.decisions[0].dataQuestions[0].classification='answered_fact';assert.ok(projectRosterStrategyRepairOutputV1({request:captured,output:conflict}).errors.length);
+ const oldRequest=await get('f5600fe91f1ef60f133166243dcd9fd474f7c5be418f1591aefe4df6e867f59d');assert.deepEqual(projectRosterStrategyRepairOutputV1({request:oldRequest,output:original.output}).output,original.output);
+ await mark('actual-initial-product-gap-seven-explicit-pairs-invalid-pair-and-immutable-legacy');
+ const first=copy(captured);await fs.writeFile(out+'/cold.json.gz',gzipSync(JSON.stringify({state,memory:[...memory]})));
+ {const b=JSON.parse(gunzipSync(await fs.readFile(out+'/cold.json.gz')));state=b.state;memory=new Map(b.memory);}
+ run=await make();await capture(run);assert.deepEqual(captured.authorQuestionState,first.authorQuestionState);assert.deepEqual(captured.responseFormat,first.responseFormat);
+ await mark('cold-initial-product-same-wire-contract-and-original-ledger');
+ mode='inject';stop=false;await run.advance({concurrency:1,priorityComparisonPurposeWorkId:targetId});
+ let done=state.work.find(x=>x.id===targetId);assert.equal(done.operationState.correction,null);assert.ok(done.operationState.evidenceDelivery);assert.equal(state.draftRef,oldDraft);
+ await fs.writeFile(out+'/after-first.json.gz',gzipSync(JSON.stringify({state,memory:[...memory]})));
+ await capture(run);await fs.writeFile(out+'/confirmation-request.json.gz',gzipSync(JSON.stringify(captured)));
+ assert.equal(captured.responseFormat.outputContractRef.id,'roster.workflow_author_command');assert.equal(captured.strategyRepairState.questionStateVersion,1);
+ assert.equal(captured.promptNodes.find(n=>n.kind==='strategy_semantic_repair').stage,'source_confirmation');
+ assert.deepEqual(captured.strategyRepairState.originalOutput,original.output);
+ const {dataQuestions,...decision}=copy(original.output.decisions[0]);
+ injected={action:'decide',publicReason:original.output.publicReason,reads:[],catalogueQueries:[],questionUpdates:[],newQuestions:[],decision};
+ if(captured.responseFormat.schema.properties.questionMerges)injected.questionMerges=[];
+ const cm=projectRosterStrategyRepairOutputV1({request:captured,output:injected});assert.deepEqual(cm.errors,[]);assert.deepEqual(cm.output.decisions[0].dataQuestions,dataQuestions);
+ mode='inject';stop=false;await run.advance({concurrency:1,priorityComparisonPurposeWorkId:targetId});
+ done=state.work.find(x=>x.id===targetId);assert.equal(done.operationState.correction,null);assert.ok(done.resultRef);const result=await get(done.resultRef);assert.equal(result.kind,'proposal');
+ assert.equal(state.draftRevision,30,JSON.stringify(done.draftOutcome??done.failure));assert.ok(report.builderAudits>0);assert.deepEqual((await get(state.draftRef)).candidateInput,(await get(oldDraft)).candidateInput);
+ const assessment=await run.finalAssessment();assert.equal(assessment.readyForRelease,false);assert.ok(assessment.semanticIssues.length);
+ await fs.writeFile(out+'/final-assessment.json',JSON.stringify(assessment,null,2));await fs.writeFile(out+'/after-submit.json.gz',gzipSync(JSON.stringify({state,memory:[...memory]})));
+ assert.equal(digest(await fs.readFile(source+'/workflow.json')),originalHash);assert.deepEqual((await get('2087e9c0fca19d855eee673989009f7469d0fa2f1a34950951eafd89b93f8933')).output,original.output);
+ await mark('same-product-first-reply-source-confirmation-joint-submit-necessary-gates-production-unchanged');report.pass=true;
+}catch(e){await fs.writeFile(out+'/failure-state.json.gz',gzipSync(JSON.stringify({state,memory:[...memory]})));report.pass=false;report.error={message:e.message,code:e.code,stack:e.stack?.split('\n').slice(0,5)};process.exitCode=1;}
+await save();console.log(JSON.stringify({out,...report}));

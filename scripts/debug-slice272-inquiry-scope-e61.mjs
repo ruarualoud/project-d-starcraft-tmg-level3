@@ -1,0 +1,45 @@
+// Concrete D: a still-unexecuted inquiry changed a joint obligation into one independent leg.
+import fs from 'node:fs/promises';import path from 'node:path';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+import {createRosterDecisionWorkspaceRunV1} from '../packages/roster-planning-workspace/roster-decision-workspace-run-v1.mjs';
+const root=path.resolve(import.meta.dirname,'..'),copy=structuredClone;
+const source=root+'/build/slice272-product-generation-v645-SHfF8N/workspace/decision-workflows/decision-92f6d019-8033-4b31-8d80-25900e9892f3';
+const bytes=await fs.readFile(source+'/workflow.json'),original=JSON.parse(bytes),out=await fs.mkdtemp(root+'/build/slice272-inquiry-scope-e61-');
+const memory=new Map(),get=async ref=>memory.has(ref)?copy(memory.get(ref)):JSON.parse(await fs.readFile(source+'/artifacts/'+ref+'.json','utf8'));
+let state=copy(original),stop=false,request=null;
+const report={status:'running',checks:[],providerCalls:0,nativeCalls:0,productionWrites:0};
+const target=state.work.find(w=>w.investigationFor&&state.work.find(a=>a.id===w.investigationFor)?.resultRef==='89868964eb260c7bcf398bca8c5350b8bd538b31ab14e4d61bddf7facda2ca8c');
+const save=()=>fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));
+try{
+ assert.ok(target);assert.equal(target.status,'ready');assert.ok(!target.operationState?.calls?.length);
+ const descriptor=state.work.findLast(w=>w.inputs?.tools?.value?.laboratory).inputs.tools.value;
+ const store={load:async()=>copy(state),save:async next=>{state=copy(next);},get,put:async value=>{const ref=createHash('sha256').update(JSON.stringify(value)).digest('hex');memory.set(ref,copy(value));return ref;}};
+ const deny=()=>{report.nativeCalls++;assert.fail('No Native/Builder');},participants=await get(state.evidence.findLast(e=>e.id.startsWith('participant-source:')).artifactRef);
+ const restore=async({receipt})=>assert.equal(typeof receipt.branchStateHash,'string');
+ const laboratory={...Object.fromEntries(descriptor.operations.map(o=>[o.method,deny])),labDescriptor:()=>copy(descriptor.laboratory),readParticipantConfigurations:()=>copy(participants),describeComparisonInterventions:()=>copy(descriptor.nativeInterventions),describeMapQueries:()=>copy(descriptor.mapQueries),captureComparisonSnapshot:deny,restoreHypotheticalBranch:restore,restoreNativeActionBranch:restore,restoreFormationSelectionBranch:restore,restoreProjectedScenarioBranch:restore};
+ const make=()=>createRosterDecisionWorkspaceRunV1({workflowStore:store,scope:state.scope,sessionId:'e61-inquiry-scope',shouldStopReadQuery:()=>stop,laboratory,builderPort:{evaluateRosterCandidate:deny,enumerateArmyBuildingChoices:deny},createDraftContext:deny,createCandidateLaboratory:deny,onRequest:r=>{request=copy(r);stop=true;},deliberation:{deliberate:async()=>{report.providerCalls++;assert.fail('Must return scope change before a method model');}}});
+ let run=await make();await run.advance({concurrency:1,priorityComparisonPurposeWorkId:target.id});
+ let returned=state.work.find(w=>w.id===target.id);report.after={status:returned.status,resultRef:returned.resultRef,requestPrepared:Boolean(request)};
+ assert.equal(returned.status,'evidence_ready','changed proof scope reached model instead of returning to author');
+ const body=await get(returned.resultRef);assert.equal(body.value.experimentConclusion.status,'strategy_required');assert.equal(body.value.scopeContinuityReturn.code,'investigation_same_question_scope_changed');
+ assert.deepEqual(body.value.workOrders,[]);assert.equal(report.providerCalls,0);assert.equal(report.nativeCalls,0);assert.equal(request,null);assert.equal(state.draftRef,original.draftRef);
+ assert.deepEqual(state.work.find(w=>w.id===target.investigationFor),original.work.find(w=>w.id===target.investigationFor));
+ report.checks.push('actual product returns unexecuted D scope drift to author without Provider/Native or rewriting old decision');await save();
+ const author=state.work.find(w=>w.investigationOwnerId===target.id&&w.role==='roster_workflow_strategy_decision');assert.ok(author,'actual author continuation missing');assert.equal(author.status,'ready');
+ stop=true;run=await make();const cold=await run.inspect();assert.equal(cold.work.find(w=>w.id===target.id).resultRef,returned.resultRef);assert.equal(cold.work.find(w=>w.id===author.id).status,'ready');assert.equal(cold.acceptanceGranted,false);
+ report.checks.push('cold reopen retains typed return, queues original author, no draft or acceptance change');await save();
+ stop=false;await run.advance({concurrency:1,priorityComparisonPurposeWorkId:author.id});assert.equal(request.roleCommunication.workId,author.id);
+ const contract=request.promptNodes.find(n=>n.kind==='investigation_continuation_contract');assert.ok(contract?.proofScopeLineage?.length);
+ await fs.writeFile(out+'/engineering-author-request.json',JSON.stringify(request));
+ const {rosterDecisionInvestigationErrorV1}=await import('../packages/roster-strategist/roster-workflow-fact-inquiry-v1.mjs');
+ const prior=(await get(original.work.find(w=>w.id===target.investigationFor).resultRef)).value.decisions[0];
+ assert.equal(rosterDecisionInvestigationErrorV1(prior,{continuation:contract})?.code,'investigation_same_question_scope_changed');
+ const independent=copy(prior),n=independent.dataQuestions.length+1;independent.dataQuestions.push({question:'Only Marine 1 current-action conditional control at the two named markers',classification:'optional_probe',publicReason:'Separate bounded observation; parent joint future claim remains unresolved.',evidenceNumbers:[]});independent.nextInvestigation.questionNumbers=[n];independent.nextInvestigation.proofContract.obligations[0].questionNumber=n;
+ assert.equal(rosterDecisionInvestigationErrorV1(independent,{continuation:contract}),null);assert.equal(independent.dataQuestions[0].classification,'necessary_fact');
+ const same=copy(prior),anchor=contract.proofScopeLineage.find(x=>x.proof.spatialScope?.unitIds.length===4);assert.ok(anchor);same.nextInvestigation.proofContract.obligations[0]=copy(anchor.proof);same.nextInvestigation.decisionToEnable+=' New exact observation, no scope replacement.';
+ const restricted={...copy(contract),proofScopeLineage:[anchor]};assert.equal(rosterDecisionInvestigationErrorV1(same,{continuation:restricted}),null);
+ report.checks.push('real author request delivers scope history; repeated joint-to-single drift rejected, explicitly separate optional probe allowed, unchanged exact scope allowed');
+ const {projectRosterInvestigationContinuationV1}=await import('../packages/roster-strategist/roster-workflow-fact-inquiry-v1.mjs');
+ const other=copy(original);other.work.find(w=>w.id===target.investigationFor).bindings={...other.scope,plan:'other'};const context=await projectRosterInvestigationContinuationV1({state:other,workId:target.investigationFor,readArtifact:get});assert.equal(context,null,'different current binding must not inherit obligation');
+ report.checks.push('different binding cannot inherit same-question obligation');report.status='passed';
+}catch(error){report.status='failed';report.error={message:error.message,code:error.code,detail:error.detail,stack:error.stack?.split('\n').slice(0,8)};process.exitCode=1;}
+assert.deepEqual(await fs.readFile(source+'/workflow.json'),bytes);await save();console.log(JSON.stringify({out,...report}));

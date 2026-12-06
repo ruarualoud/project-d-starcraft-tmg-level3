@@ -1,0 +1,63 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {createRosterDecisionWorkspaceRunV1} from '../packages/roster-planning-workspace/roster-decision-workspace-run-v1.mjs';
+import {createRosterWorkflowReviewResolutionV1} from '../packages/roster-strategist/roster-workflow-readiness-v1.mjs';
+const root=new URL('../',import.meta.url).pathname;
+const source=root+'build/slice272-product-generation-v645-SHfF8N/workspace/decision-workflows/decision-92f6d019-8033-4b31-8d80-25900e9892f3';
+const out=await fs.mkdtemp(root+'build/slice272-mixed-review-owner-e110-');
+const bytes=await fs.readFile(source+'/workflow.json'),original=JSON.parse(bytes),copy=structuredClone;
+let state=copy(original);const memory=new Map(),report={status:'running',checks:[],providerCalls:0,nativeCalls:0,productionWrites:0};
+const owners=original.work.filter(w=>w.draftRevision===25&&w.reviewResolutionOwnerVersion===1&&w.status==='ready');
+const issues=owners.flatMap(w=>w.inputs.reviewIssues.value),readiness=owners[0]?.inputs.requirements.value;
+const get=async ref=>memory.has(ref)?copy(memory.get(ref)):JSON.parse(await fs.readFile(source+'/artifacts/'+ref+'.json','utf8'));
+const store={load:async()=>copy(state),save:async s=>{state=copy(s)},get,put:async value=>{const ref=createHash('sha256').update(JSON.stringify(value)).digest('hex');memory.set(ref,copy(value));return ref;}};
+try{
+  assert.equal(owners.length,2,'Exact unissued mixed-round fixture required');
+  const fresh=copy(original);fresh.work=fresh.work.filter(w=>!owners.some(o=>o.id===w.id));
+  const jobs=createRosterWorkflowReviewResolutionV1({state:fresh,assessment:{activeWork:[],semanticIssues:issues},readiness});
+  await fs.writeFile(out+'/fresh-jobs.json',JSON.stringify(jobs));
+  assert.equal(jobs.length,1,'One draft with mixed review rounds must have ONE strategic owner');
+  const expectedDomains=new Set(owners.flatMap(o=>o.reviewResolutionDomains));
+  assert.deepEqual(new Set(jobs[0].reviewResolutionDomains),expectedDomains);
+  assert.deepEqual(jobs[0].inputs.reviewResolutionAuthorization.value.domains.map(x=>[x.domain,x.reviewRound]),owners.flatMap(o=>o.inputs.reviewResolutionAuthorization.value.domains).map(x=>[x.domain,x.reviewRound]));
+  report.checks.push('mixed-round producer preserves all domains and their own counters in one author');
+  const descriptor=state.work.findLast(w=>w.inputs?.tools?.value?.laboratory).inputs.tools.value;
+  const participants=await get(state.evidence.findLast(e=>e.id.startsWith('participant-source:')).artifactRef);
+  const deny=()=>{report.nativeCalls++;assert.fail('Native execution is forbidden');};
+  const restore=async({receipt})=>assert.equal(typeof receipt.branchStateHash,'string');
+  const laboratory={...Object.fromEntries(descriptor.operations.map(o=>[o.method,deny])),labDescriptor:()=>copy(descriptor.laboratory),readParticipantConfigurations:()=>copy(participants),describeComparisonInterventions:()=>copy(descriptor.nativeInterventions),describeMapQueries:()=>copy(descriptor.mapQueries),restoreHypotheticalBranch:restore,restoreNativeActionBranch:restore,restoreFormationSelectionBranch:restore,restoreProjectedScenarioBranch:restore};
+  let stop=false,captured;
+  const make=()=>createRosterDecisionWorkspaceRunV1({workflowStore:store,scope:state.scope,sessionId:'e110-mixed-review-owner',laboratory,builderPort:{evaluateRosterCandidate:deny},createDraftContext:deny,shouldStopReadQuery:()=>stop,onRequest:r=>{captured=copy(r);stop=true;},deliberation:{deliberate:()=>{report.providerCalls++;assert.fail('Provider call is forbidden');}}});
+  let run=await make();await run.resolveFinalReviews();
+  const merged=state.work.filter(w=>w.draftRevision===25&&w.reviewResolutionOwnerVersion===1&&!['superseded','evidence_ready'].includes(w.status));
+  assert.equal(merged.length,1);const owner=merged[0];
+  assert.deepEqual(new Set(owner.reviewResolutionDomains),expectedDomains);
+  for(const old of owners){const saved=state.work.find(w=>w.id===old.id);assert.equal(saved.status,'superseded');assert.equal(saved.supersededBy,owner.id);assert.deepEqual(saved.inputs,old.inputs);}
+  for(const old of original.work.filter(w=>!owners.some(o=>o.id===w.id))){const now=state.work.find(w=>w.id===old.id);assert.equal(now.resultRef,old.resultRef);assert.deepEqual(now.operationState?.calls,old.operationState?.calls);}
+  assert.equal(state.draftRef,original.draftRef);assert.equal(state.acceptanceGranted,false);
+  await fs.writeFile(out+'/checkpoint.json',JSON.stringify(state));report.checks.push('same Product atomically merges unissued owners while retaining original evidence and draft');
+  await run.advance({concurrency:1,priorityComparisonPurposeWorkId:owner.id});
+  assert.equal(captured.roleCommunication.workId,owner.id);
+  const assignment=captured.promptNodes.find(n=>n.kind==='workflow_role_assignment');
+  assert.equal(assignment.inputs.wholeDraft.value.plan.planHash,original.scope.plan);
+  assert.deepEqual(new Set(assignment.inputs.reviewResolutionAuthorization.value.domains.map(d=>d.domain)),expectedDomains);
+  assert.equal(assignment.inputs.reviewIssues.value.length,issues.length);
+  await fs.writeFile(out+'/request.json',JSON.stringify(captured));report.checks.push('actual Product request delivers whole Plan and all mixed-round obligations');
+  const checkpoint=copy(state);run=await make();const n=state.events.length;await run.resolveFinalReviews();assert.equal(state.events.length,n);
+  stop=false;captured=null;await run.advance({concurrency:1,priorityComparisonPurposeWorkId:owner.id});
+  assert.equal(captured.roleCommunication.workId,owner.id);assert.deepEqual(state.work.find(w=>w.id===owner.id).inputs,checkpoint.work.find(w=>w.id===owner.id).inputs);
+  await fs.writeFile(out+'/cold-request.json',JSON.stringify(captured));report.checks.push('cold Product retains one owner without duplicate schedule or model call');
+  const after=copy(state),done=after.work.find(w=>w.id===owner.id);done.status='evidence_ready';done.operationState=null;done.resultRef='injected-author-result';done.draftOutcomeRef='injected-retained-outcome';
+  const rechecks=createRosterWorkflowReviewResolutionV1({state:after,assessment:{activeWork:[],semanticIssues:issues},readiness});
+  for(const d of owner.inputs.reviewResolutionAuthorization.value.domains){const w=rechecks.find(x=>x.reviewDomain===d.domain);assert.ok(w);assert.equal(w.reviewRound,d.reviewRound+1);}
+  const {projectRosterUnissuedReviewOwnerMergeV1}=await import('../packages/roster-strategist/roster-review-owner-v1.mjs');
+  const issued=copy(original);issued.work.find(w=>w.id===owners[0].id).attempt=1;
+  assert.equal(projectRosterUnissuedReviewOwnerMergeV1({state:issued}),null);
+  const tampered=copy(original);tampered.work.find(w=>w.id===owners[0].id).inputs.reviewResolutionAuthorization.value.domains[0].reviewId='wrong';
+  assert.equal(projectRosterUnissuedReviewOwnerMergeV1({state:tampered}),null);
+  report.checks.push('each domain advances its own review counter; issued or wrong-source owners cannot merge');
+  assert.equal(report.providerCalls,0);assert.equal(report.nativeCalls,0);report.status='passed';
+}catch(error){report.status='failed';report.error={message:error.message,stack:error.stack?.split('\n').slice(0,6)};process.exitCode=1;}
+assert.deepEqual(await fs.readFile(source+'/workflow.json'),bytes);
+await fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));console.log(JSON.stringify({out,...report}));

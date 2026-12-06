@@ -1,0 +1,15 @@
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';
+import * as context from '../packages/roster-strategist/roster-workflow-read-context-v1.mjs';
+import {projectRosterWorkflowSavedSchemaRevalidationV1} from '../packages/roster-strategist/roster-workflow-read-role-v1.mjs';
+const out=process.argv[2],read=p=>fs.readFile(p,'utf8').then(JSON.parse),c=await read(out+'/case.json'),dir=c.base+'/workspace/decision-workflows/'+c.id;
+const state=await read(dir+'/workflow.json'),work=state.work.find(w=>w.id===c.workId),request=await read(dir+'/artifacts/'+c.requestRef+'.json'),reply=await read(dir+'/artifacts/'+c.replyRef+'.json'),input=await read(dir+'/artifacts/'+c.inputRef+'.json'),directory=input.evidenceDirectory.map((e,i)=>({...e,number:i+1}));
+const progress=context.projectRosterReadRequestProgressV1({request,reads:reply.output.reads,directory});
+assert.equal(progress.notDelivered.length,0);assert.equal(progress.alreadyDelivered.length,5);
+if(process.argv.includes('--red')){assert.equal(projectRosterWorkflowSavedSchemaRevalidationV1({state,work,request,reply,directory}),null);assert.deepEqual(work.operationState.correction.errors,[{code:'finish_requires_role_decisions_only'}]);await fs.writeFile(out+'/red.json',JSON.stringify({status:'reproduced',alreadyDelivered:progress.alreadyDelivered,failedCorrectionCount:work.operationState.consecutiveCorrections,replyRef:c.replyRef}));console.log('RED actual known-source finish cannot recover');}
+else{if(!process.argv.includes('--recovery-only')){const p=context.projectRosterCompletedReadAnnotationsV1({request,output:reply.output,decisionField:'checks',directory});assert.deepEqual(p.output.reads,[]);assert.deepEqual(p.output.checks,reply.output.checks);assert.equal(p.output.checks[0].verdict,'requires_revision');assert.equal(p.projection.length,1);
+const unread=structuredClone(request);unread.promptNodes=unread.promptNodes.filter(n=>n.kind!=='exact_read_results');assert.equal(context.projectRosterCompletedReadAnnotationsV1({request:unread,output:reply.output,decisionField:'checks',directory}).projection.length,0);
+const pureRead={...reply.output,checks:[]};assert.equal(context.projectRosterCompletedReadAnnotationsV1({request,output:pureRead,decisionField:'checks',directory}).projection.length,0);
+const unknown={...reply.output,reads:[...reply.output.reads,{evidenceNumber:999999,pointer:''}]};assert.deepEqual(context.projectRosterCompletedReadAnnotationsV1({request,output:unknown,decisionField:'checks',directory}).output.reads,[{evidenceNumber:999999,pointer:''}]);
+}
+const recovery=projectRosterWorkflowSavedSchemaRevalidationV1({state,work,request,reply,directory});assert.equal(recovery.repairKind,'completed_read_annotations_v1');assert.equal(recovery.providerReplayed,false);
+await fs.writeFile(out+'/local.json',JSON.stringify({status:'passed',checks:['exact already-delivered reads removed without changing factual rejection','fetch-only/not-delivered and read-only payload remain unchanged','unknown source remains required','exact saved reply recovery offered'],recovery},null,2));console.log('GREEN 4');}

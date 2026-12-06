@@ -1,3 +1,6 @@
+import path from "node:path";
+import { access } from "node:fs/promises";
+import {mapBoundedTrainingArray,writeBoundedTrainingJson,writeBoundedTrainingNdjson,verifyBoundedTrainingJson,verifyBoundedTrainingNdjson} from "./bounded-training-artifacts-v1.mjs";
 import { spawnSync } from "node:child_process";
 
 import { hashStarcraftTmgContract } from
@@ -49,19 +52,19 @@ function checkStepOrder(steps, episodeId) {
   });
 }
 
-function learnerRecord(step) {
+function makeLearnerRecord(step, copy) {
   return {
     stepIndex: step.stepIndex,
     toPlay: step.toPlay,
     observation: {
-      actorInput: clone(step.actorInput),
-      recurrentState: clone(step.recurrentState),
+      actorInput: copy(step.actorInput),
+      recurrentState: copy(step.recurrentState),
     },
-    action: clone(step.actionEncoding),
-    behaviourPolicy: clone(step.actionEncoding.behaviourPolicy),
-    searchPolicy: clone(step.actionEncoding.searchPolicy),
+    action: copy(step.actionEncoding),
+    behaviourPolicy: copy(step.actionEncoding.behaviourPolicy),
+    searchPolicy: copy(step.actionEncoding.searchPolicy),
     reward: step.targets.scalarReward,
-    rewardVector: clone(step.targets.rewardVector),
+    rewardVector: copy(step.targets.rewardVector),
     valueTarget: step.targets.valueTarget,
     discount: step.discount,
     isFirst: step.isFirst,
@@ -73,11 +76,16 @@ function learnerRecord(step) {
       step.actionEncoding.selectedParameterDomain?.domainId || null,
     parameterDomainHash:
       step.actionEncoding.selectedParameterDomainHash || null,
-    originalStep: clone(step),
+    originalStep: copy(step),
     eligibleForTraining: false,
     trainingTruth: false,
   };
 }
+
+function learnerRecord(step) { return makeLearnerRecord(step, clone); }
+// Streaming serializers/verifiers only read these values. Keep the private
+// view bounded to its current row; public in-memory exports still own copies.
+function learnerRecordView(step) { return makeLearnerRecord(step, value => value); }
 
 function validateLearnerRecord(record, step, index) {
   const expected = learnerRecord(step);
@@ -138,6 +146,48 @@ export function createStarcraftTmgTrainingExportRuntimeV1(options = {}) {
       trainingTruth: false,
     }];
     return `${rows.map((row) => JSON.stringify(row)).join("\n")}\n`;
+  }
+
+
+  async function exportToDirectory(trajectory, directory, onProgress = () => {}) {
+    requireTrajectory(trajectory);
+    const header = {...trajectory};delete header.steps;
+    const count=trajectory.steps.length;
+    const rows=mapBoundedTrainingArray(new Array(count+2),(_,index)=>index===0?{
+      schemaVersion:STARCRAFT_TMG_TRAINING_NDJSON_VERSION,recordType:'episode_header',episode:header,trainingTruth:false
+    }:index===count+1?{
+      schemaVersion:STARCRAFT_TMG_TRAINING_NDJSON_VERSION,recordType:'episode_footer',episodeId:trajectory.episodeId,stepCount:count,trajectoryHash:trajectory.contentIdentity.hash,trainingTruth:false
+    }:{schemaVersion:STARCRAFT_TMG_TRAINING_NDJSON_VERSION,recordType:'step',step:trajectory.steps[index-1],trainingTruth:false});
+    const files={ndjson:'trajectory.ndjson.gz',muzero:'trajectory.muzero.json.gz',rlds:'trajectory.rlds.json.gz'};
+    const roundTrips={};
+    // Final filenames are atomically published by the bounded writer. A restart
+    // verifies their actual contents against this trajectory, then reuses them.
+    // Partial files are never accepted. Existing source conflicts remain errors;
+    // do not overwrite a different episode or erase the previous evidence.
+    async function completeFormat(kind,write,verifyFile){
+      const file=path.join(directory,files[kind]);
+      const reused=await access(file).then(()=>true,error=>{
+        if(error.code==='ENOENT')return false;throw error;
+      });
+      if(!reused)await write(file);
+      roundTrips[kind]=await verifyFile(file);
+      await onProgress({stage:kind,completed:count,total:count,reused});
+    }
+    await completeFormat('ndjson',file=>writeBoundedTrainingNdjson(file,rows),
+      file=>verifyBoundedTrainingNdjson(file,rows));
+    const muzero={schemaVersion:STARCRAFT_TMG_TRAINING_MUZERO_VERSION,interfaceKind:'player_view_recurrent_sampled_action',episode:header,
+      records:mapBoundedTrainingArray(trajectory.steps,learnerRecordView),stepCount:count,trajectoryHash:trajectory.contentIdentity.hash,
+      unsampledParameterizedActionsAreNotIllegal:true,behaviourProbabilityMayBeUnknown:true,eligibleForTraining:false,trainingTruth:false};
+    await completeFormat('muzero',file=>writeBoundedTrainingJson(file,muzero),
+      file=>verifyBoundedTrainingJson(file,muzero,'records'));
+    const rlds={schemaVersion:STARCRAFT_TMG_TRAINING_RLDS_VERSION,episodeMetadata:header,
+      steps:mapBoundedTrainingArray(trajectory.steps,step=>{const record=learnerRecordView(step);return {
+       observation:record.observation,action:record.action,reward:record.reward,discount:record.discount,
+       is_first:record.isFirst,is_last:record.isLast,is_terminal:record.isTerminal,is_truncated:record.isTruncated,_starcraftTmg:record};}),
+      trajectoryHash:trajectory.contentIdentity.hash,compatibility:'RLDS Episode/Step semantics without requiring TensorFlow',eligibleForTraining:false,trainingTruth:false};
+    await completeFormat('rlds',file=>writeBoundedTrainingJson(file,rlds),
+      file=>verifyBoundedTrainingJson(file,rlds,'steps'));
+    return {files,roundTrips,compression:'gzip'};
   }
 
   function importNdjson(bytes) {
@@ -431,6 +481,7 @@ export function createStarcraftTmgTrainingExportRuntimeV1(options = {}) {
   return Object.freeze({
     exportEnvelope,
     exportMuzero,
+    exportToDirectory,
     exportNdjson,
     exportParquet,
     exportRlds,

@@ -1,0 +1,63 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
+import {projectRosterActionEligibilityV1} from '../packages/roster-strategist/roster-action-eligibility-view-v1.mjs';
+import {projectRosterCurrentReceiptReadViewV1,resolveRosterReceiptViewPointerV1} from '../packages/roster-strategist/roster-workflow-receipt-view-v1.mjs';
+import {verifyRosterNativeFactsV1} from '../packages/roster-strategist/roster-native-fact-claims-v1.mjs';
+import {createRosterDecisionWorkspaceRunV1} from '../packages/roster-planning-workspace/roster-decision-workspace-run-v1.mjs';
+const root=path.resolve(import.meta.dirname,'..'),copy=structuredClone;
+const dir=path.join(root,'build/slice272-product-generation-v645-SHfF8N/workspace/decision-workflows/decision-92f6d019-8033-4b31-8d80-25900e9892f3');
+const out=await fs.mkdtemp(path.join(root,'build/slice272-action-subject-e25-'));
+const bytes=await fs.readFile(path.join(dir,'workflow.json')),original=JSON.parse(bytes);
+const id='product:after-teach:r23:subject-v1:investigation:method:baeffc3cd572df44:strategy-frontier:investigation:method:d343f8964c2cf433:strategy-frontier:investigation:strategy-frontier:investigation:order-repair0:strategy-frontier:investigation';
+const get=ref=>fs.readFile(path.join(dir,'artifacts',ref+'.json'),'utf8').then(JSON.parse);
+const report={status:'running',checks:[],providerCalls:0,nativeCalls:0,productionWrites:0};
+try{
+  const source=await get('3c1fe6233c22bee76b1446c396b8163df5d4d446e966cca1114742459a83e38b');
+  const oldView=await get(original.evidence[1454].artifactRef);
+  const originalHash=hash(source),viewHash=hash(oldView);
+  const eligibility=projectRosterActionEligibilityV1(source);
+  const move=eligibility.actions.find(r=>r.pieceId==='player1-marine-1'&&r.actionType==='move');
+  assert.equal(move.subjectState?.onTable,false,'Disabled move must carry its same-source unit presence, not an ambiguous battlefield code alone');
+  assert.equal(move.subjectState.deploymentStatus,'in_reserves_awaiting_legal_deploy');
+  const index=source.receipt.availableUnits.findIndex(u=>u.unitId==='player1-marine-1');
+  assert.equal(move.subjectState.readPointer,`/receipt/availableUnits/${index}`);
+  const duplicate=copy(source);duplicate.receipt.availableUnits.push(copy(duplicate.receipt.availableUnits[index]));
+  assert.equal(projectRosterActionEligibilityV1(duplicate).actions.find(r=>r.pieceId===move.pieceId&&r.actionType==='move').subjectState,null);
+  const missing=copy(source);missing.receipt.availableUnits=missing.receipt.availableUnits.filter(u=>u.unitId!==move.pieceId);
+  assert.equal(projectRosterActionEligibilityV1(missing).actions.find(r=>r.pieceId===move.pieceId&&r.actionType==='move').subjectState,null);
+  const current=projectRosterCurrentReceiptReadViewV1({view:oldView,source,sourceArtifactRef:original.evidence[1453].artifactRef});
+  const disabled=current.actionUnavailableDirectory.find(r=>r.pieceId===move.pieceId&&r.actionType==='move');
+  assert.deepEqual(disabled.subjectState,move.subjectState);
+  const pointer=`/actionUnavailableDirectory/${disabled.index}/disabledReason`;
+  assert.equal(resolveRosterReceiptViewPointerV1(oldView,pointer),`/receipt/actionSpace/actionAvailability/disabledActions/${disabled.index}/disabledReason`);
+  const directory=original.evidence.map((e,i)=>({...e,number:i+1,validity:Object.entries(e.bindings??{}).every(([k,v])=>original.scope[k]===v)?'current':'historical'}));
+  const conclusion={status:'blocked',evidenceNumbers:[1455],nativeFacts:[{evidenceNumber:1455,pointer,expectedValueJson:JSON.stringify(disabled.disabledReason),purpose:'Current unit action disabled; no successor claim'}]};
+  const verify=c=>verifyRosterNativeFactsV1({conclusion:c,lookup:n=>directory[n-1],lookupById:id=>directory.find(e=>e.id===id),readArtifact:get,isRead:()=>true,currentScope:original.scope});
+  const exact=await verify(conclusion);assert.deepEqual(exact.errors,[]);assert.equal(exact.facts.length,1);assert.equal(exact.facts[0].questionCoverageApproved,false);
+  const wrong=copy(conclusion);wrong.nativeFacts[0].expectedValueJson='"MAP_MISSING"';assert((await verify(wrong)).errors.some(e=>e.code==='native_fact_value_mismatch'));
+  const whole=copy(conclusion);whole.nativeFacts[0].pointer='/actionUnavailableDirectory';whole.nativeFacts[0].expectedValueJson=JSON.stringify(oldView.actionUnavailableDirectory);
+  assert((await verify(whole)).errors.some(e=>e.code==='native_fact_receipt_view_metadata'));
+  assert.equal(hash(source),originalHash);assert.equal(hash(oldView),viewHash);
+  report.checks.push('同源单位状态/旧视图刷新/精确原因别名成立；重名或缺单位不猜；错值与整目录仍拒绝，未批准语义');
+  let state=copy(original);state.events=[];const saved=copy(state.work.find(w=>w.id===id)),memory=new Map();let captured;
+  const store={load:async()=>copy(state),save:async s=>{state=copy(s);},get:async ref=>memory.has(ref)?copy(memory.get(ref)):get(ref),put:async value=>{const ref=hash(value);memory.set(ref,copy(value));return ref;}};
+  const make=()=>createRosterDecisionWorkspaceRunV1({workflowStore:store,scope:state.scope,sessionId:'e25-action-subject',
+    laboratory:{labDescriptor:()=>copy(saved.inputs.tools.value.laboratory)},builderPort:{evaluateRosterCandidate(){report.nativeCalls++;assert.fail('No Native');}},
+    createDraftContext(){assert.fail('No draft mutation');},onRequest:async request=>{captured=copy(request);await fs.writeFile(path.join(out,'request.json'),JSON.stringify(request,null,2)+'\n');throw Object.assign(new Error('E25_CAPTURE_ONLY'),{code:'E25_CAPTURE_ONLY'});},
+    deliberation:{deliberate(){report.providerCalls++;assert.fail('No Provider');}}});
+  const run=await make();await run.advance({concurrency:1}).catch(e=>{if(e.code!=='E25_CAPTURE_ONLY')throw e;});assert(captured);
+  const feedback=captured.promptNodes.find(n=>n.kind==='local_contract_feedback');
+  const selected=feedback.errors.find(e=>e.number===1455&&e.pointer===pointer);
+  assert.equal(selected.sourceNavigation.selectedActionContext.subjectState.onTable,false);
+  assert.equal(selected.sourceNavigation.selectedActionContext.subjectState.deploymentStatus,'in_reserves_awaiting_legal_deploy');
+  assert(feedback.errors.some(e=>e.pointer==='/stateRef/stateHash'&&e.sourceNavigation?.kind==='host_state_identity_only'));
+  assert.deepEqual(state.work.find(w=>w.id===id).operationState.calls,saved.operationState.calls);
+  assert.equal(state.draftRef,original.draftRef);assert.equal(state.acceptanceGranted,false);
+  const beforeCold=copy(state);const cold=await make();const inspected=await cold.inspect();assert.deepEqual(inspected.work.find(w=>w.id===id).operationState,beforeCold.work.find(w=>w.id===id).operationState);
+  assert.equal(report.providerCalls,0);assert.equal(report.nativeCalls,0);
+  report.checks.push('同Product纠错输入收到原选中项主体状态与身份/事实分类，旧回复/账/稿和冷构造不变');report.status='passed';
+}catch(error){report.status='failed';report.error={message:error.message,code:error.code,stack:error.stack?.split('\n').slice(0,8)};process.exitCode=1;}
+assert.deepEqual(await fs.readFile(path.join(dir,'workflow.json')),bytes);
+await fs.writeFile(path.join(out,'result.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({out,...report}));

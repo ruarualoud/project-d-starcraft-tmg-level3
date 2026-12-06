@@ -1,0 +1,46 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": { "title": "军表与 Plan：真实产品执行流程（尚未完成端到端验收）", "locale": "zh-CN", "quality_profile": "showcase" },
+  "lanes": [
+    { "id": "select", "label": "B–F 从头写表 · 军表与初步 Plan 共同迭代" },
+    { "id": "publish", "label": "完整 Plan · A 固定军表与 B–F 共用的审核能力" },
+    { "id": "recover", "label": "异常恢复 · 不替模型选择战略", "variant": "exception" }
+  ],
+  "mainPath": ["input", "draft", "queries", "earlyteach", "revise", "handoff", "arrival"],
+  "nodes": [
+    { "id": "input", "lane": "select", "col": 0, "type": "frontend", "label": "冻结本局输入", "sublabel": "势力 · 地图 · 任务 · 2000分", "width": 140 },
+    { "id": "draft", "lane": "select", "col": 1, "type": "backend", "label": "军表＋初步 Plan", "sublabel": "临时选择 · 目的 · 胜利假设", "width": 140 },
+    { "id": "queries", "lane": "select", "col": 2, "type": "messagebus", "label": "选择工具查询", "sublabel": "路线 · 概率 · 场景 · 替换", "width": 140 },
+    { "id": "earlyteach", "lane": "select", "col": 3, "type": "backend", "label": "早期 Teach", "sublabel": "质疑当前军表和计划快照", "width": 140 },
+    { "id": "revise", "lane": "select", "col": 4, "type": "backend", "label": "保留或修改", "sublabel": "改表＋Plan / 只改 Plan", "width": 140 },
+    { "id": "handoff", "lane": "select", "col": 5, "type": "security", "label": "提交选定方案", "sublabel": "合法满分 · 地图证据", "width": 140 },
+    { "id": "arrival", "lane": "publish", "col": 5, "type": "security", "label": "审计进场安排", "sublabel": "人口 · 批次 · 单位身份", "width": 140 },
+    { "id": "fullplan", "lane": "publish", "col": 4, "type": "backend", "label": "生成完整 Plan", "sublabel": "承接已选战略与合法安排", "width": 140 },
+    { "id": "source", "lane": "publish", "col": 3, "type": "security", "label": "来源审核", "sublabel": "结论与证据对应 · 修正错引", "width": 140 },
+    { "id": "teach", "lane": "publish", "col": 2, "type": "backend", "label": "定量 Teach", "sublabel": "用途 · 替代 · 风险 · 反制", "width": 140 },
+    { "id": "ready", "lane": "publish", "col": 1, "type": "database", "label": "准出军表与 Plan", "sublabel": "当前版本通过后才可用于对局", "width": 140 },
+    { "id": "recovery", "lane": "recover", "col": 3, "type": "messagebus", "label": "对应阶段定点恢复", "sublabel": "格式·工具·来源·请求状态", "width": 140 }
+  ],
+  "edges": [
+    { "from": "input", "to": "draft", "label": "B–F" },
+    { "from": "draft", "to": "queries" },
+    { "from": "queries", "to": "earlyteach" },
+    { "from": "earlyteach", "to": "revise" },
+    { "from": "revise", "to": "handoff", "label": "准备提交" },
+    { "from": "revise", "to": "queries", "label": "继续取证或改表", "role": "return" },
+    { "from": "handoff", "to": "arrival" },
+    { "from": "arrival", "to": "fullplan" },
+    { "from": "input", "to": "fullplan", "label": "A固定军表", "role": "branch" },
+    { "from": "fullplan", "to": "source" },
+    { "from": "source", "to": "teach", "label": "当前证据可用" },
+    { "from": "teach", "to": "ready", "label": "无未解工程问题" },
+    { "from": "teach", "to": "fullplan", "label": "修订后重新审核", "role": "return" },
+    { "from": "source", "to": "recovery", "label": "对应问题", "role": "error" },
+    { "from": "recovery", "to": "source", "label": "原断点续接", "role": "return" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "A 与 B–F 的差别", "items": ["A 的军表固定，可修订计划与进场安排；B–F 在 Teach 后仍可重开军表。", "工具事实、规则权威、证据读取和结构化修订共用产品能力，不另造实验规则。"] },
+    { "dot": "amber", "title": "记录与验收", "items": ["每步记录输入、公开理由、查询回执、前后差异、费用与断点；推测不冒作事实。", "此图是代码流程说明，不是成功运行证明；当前最终 Plan 验收仍为 0/6。"] }
+  ]
+}

@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';import path from 'node:path';import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';import {createSqliteStarcraftTmgPostgameReviewStoreV2 as open} from '../packages/strategy-skills/sqlite-postgame-review-store-v2.mjs';
+import {createPostgamePairedProductRuntimeV1} from '../packages/strategy-skills/postgame-paired-product-runtime-v1.mjs';
+const out=path.resolve(process.argv[2]);await fs.mkdir(out,{recursive:true});const report={status:'running',realModelCalls:0,nativeActions:0};let store;
+try{const db=new DatabaseSync('build/ticket-23-slice-249-learning-utility-20261111/vista-product/review.sqlite',{readOnly:true});
+const rows=db.prepare('select record_json from sc_postgame_review_v2').all().map(r=>JSON.parse(r.record_json));db.close();
+const a=rows.find(r=>r.reviewId.endsWith(':baseline')&&r.result?.status==='completed'),b=rows.find(r=>r.reviewId.endsWith(':candidate')&&r.result?.status==='completed');
+store=open({filename:out+'/review.sqlite'});const pair=createPostgamePairedProductRuntimeV1({store,executor:{readExecution:async({executionKey})=>({...structuredClone(executionKey.endsWith(':baseline')?a.result:b.result),executionKey}),run:async()=>{throw Error('NATIVE_REPLAY_FORBIDDEN')}}});
+await pair.create({id:'wrong-phase-regression',source:a.input.source,subjectSeat:a.input.subjectSeat,bundles:{baseline:a.input.strategyBundle,candidate:b.input.strategyBundle,opponent:a.input.opponentBundle},controls:a.input.controls,horizon:a.input.horizon,criterion:{primary:'score',direction:'increase',minDelta:0,guards:[]},purpose:'ranged strategy must not be evaluated as movement Pass',opportunity:{schemaVersion:'postgame_strategy_opportunity_v1',phases:['assault'],actionTypes:['ranged_attack'],minimumDecisions:1}});
+await pair.step('wrong-phase-regression');const result=await pair.step('wrong-phase-regression');report.verdict=result.comparison.verdict;
+assert.equal(result.comparison.verdict,'inconclusive_strategy_not_covered');report.status='passed'}catch(e){report.status='failed';report.error=e.message;process.exitCode=1}finally{store?.close();await fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report))}

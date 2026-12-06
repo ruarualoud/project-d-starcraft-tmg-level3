@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { isOfficialUnchangedRuntimeContinuationV1 } from '../../packages/room-runtime/unchanged-runtime-continuation-v1.mjs';
 
 function readJson(filename) {
   return JSON.parse(readFileSync(filename, "utf8"));
@@ -56,7 +57,8 @@ export function resolveTicket23VersionedCostAncestryV1({ targetDirectory,
       && receipt.sourceCurrentStateRevision > receipt.sourceStateRevision)
       || (receipt.schemaVersion === "ticket23_slice248_singleton_identity_recovery_v1"
         && receipt.recoveryKind === "singleton_summon_identity_v6"
-        && receipt.sourceCurrentStateRevision === receipt.sourceStateRevision))
+        && receipt.sourceCurrentStateRevision === receipt.sourceStateRevision)
+      || isOfficialUnchangedRuntimeContinuationV1(receipt))
       && receipt.frozenSourceEstimatedCostCny === sourceProgress.estimatedCostCny
       ? receipt.frozenSourceEstimatedCostCny : null;
     // A correction returns the board to an earlier legal revision, NOT the

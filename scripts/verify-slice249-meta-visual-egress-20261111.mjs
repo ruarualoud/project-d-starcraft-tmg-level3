@@ -1,0 +1,32 @@
+import fs from 'node:fs/promises';import path from 'node:path';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {createHash} from 'node:crypto';
+import {createStarcraftTmgPrivatePayloadCodec} from '../packages/room-store/room-store-v1.mjs';
+import {createSqliteStarcraftTmgPostgameReviewStoreV2 as open} from '../packages/strategy-skills/sqlite-postgame-review-store-v2.mjs';
+import {createPostgameLearningProviderV1} from '../packages/strategy-skills/postgame-learning-provider-v1.mjs';
+import {createSandboxInjectedProviderV1} from './support/slice249-injected-provider-v1.mjs';
+const out=path.resolve(process.argv[2]);await fs.mkdir(out,{recursive:true});let port,store;
+const report={status:'running',realModelCalls:0,checks:[]};
+try {
+ const original=path.resolve('build/ticket-23-slice-248-standard-2000-aa-live-v1/repair-20261109-r1-known-enemy-a1');
+ const secret=JSON.parse(await fs.readFile(original+'/runner-private.json'));
+ const db=new DatabaseSync(original+'/room.sqlite',{readOnly:true});const row=db.prepare('select room_id,aggregate_cipher from sc_rooms').get();db.close();
+ const codec=createStarcraftTmgPrivatePayloadCodec({key:secret.storeEncryptionKeyBase64,keyId:JSON.parse(row.aggregate_cipher).keyId});
+ const agg=codec.decode(row.aggregate_cipher,'room:'+row.room_id+':aggregate');
+ const imageFile=path.resolve('build/ticket-23-slice-248-standard-2000-aa-live-v1/restart-20261110-daelaam-r1-v4/screenshots/0907-r149-room-next-agent-decision-complete-board-before.png');
+ const data=(await fs.readFile(imageFile)).toString('base64');const sha256=createHash('sha256').update(Buffer.from(data,'base64')).digest('hex');
+ const payload={ownerSeat:'player1',delivered:[{kind:'read',operationId:'real-saved-frame',result:{image:{mimeType:'image/png',data},sourceNote:'Existing frozen development PNG'}}],instruction:'Engineering visual handoff; retain.'};
+ let wire,sends=0;
+ const options={roomId:row.room_id,matchBinding:agg.envelope.matchBinding,seatKey:'player1',dataDirectory:out+'/provider',credentialIngress:async()=>({credentialBytes:Buffer.from('injected-not-a-live-key')}),spawnProcess:createSandboxInjectedProviderV1({answer:async req=>{sends++;return {channels:{learning:{retain:{reason:'工程验证不改变候选'}}}}},onWire:body=>{wire=body;}})};
+ store=open({filename:out+'/review.sqlite'});port=createPostgameLearningProviderV1({store,id:'visual-native-egress',sessionOptions:options});
+ const result=await port.send(payload);assert(result.retain);
+ await fs.writeFile(out+'/wire-summary.json',JSON.stringify({messageContentTypes:wire.messages.map(m=>({role:m.role,types:Array.isArray(m.content)?m.content.map(c=>c.type):['text']})),expectedImageSha256:sha256},null,2));
+ const images=wire.messages.flatMap(m=>Array.isArray(m.content)?m.content.filter(c=>c.type==='image_url'):[]);
+ assert.equal(images.length,1,'Meta PNG must reach actual provider image_url, not JSON text');
+ assert.equal(images[0].image_url.url,'data:image/png;base64,'+data);
+ const text=wire.messages.flatMap(m=>Array.isArray(m.content)?m.content.filter(c=>c.type==='text').map(c=>c.text):[m.content]).join('');
+ assert(!text.includes(data),'base64 must not be duplicated into text');
+ report.checks.push('actual Provider egress contains exactly one PNG visual input and labelled text reference');
+ await port.close();port=null;store.close();store=open({filename:out+'/review.sqlite'});
+ port=createPostgameLearningProviderV1({store,id:'visual-native-egress',sessionOptions:{...options,spawnProcess:()=>{throw Error('COLD_REBUY_FORBIDDEN')}}});
+ assert.deepEqual(await port.send(payload),result);assert.equal(sends,1);
+ report.checks.push('saved reply cold consumption has no resend');report.status='passed';
+}catch(e){report.status='failed';report.error={message:e.message,stack:e.stack};process.exitCode=1}finally{await port?.close();store?.close();await fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report))}

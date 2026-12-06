@@ -8,15 +8,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { chromium } from "playwright";
 
-import {
-  createStarcraftTmgPrivatePayloadCodec,
-} from "../packages/room-store/room-store-v1.mjs";
-import {
-  createSqliteStarcraftTmgRoomStore,
-} from "../packages/room-store/sqlite-room-store-v1.mjs";
+import { readTicket23PrivateReportJournalV1 } from "./support/ticket23-private-report-journal-v1.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPORT_ARGUMENT = process.argv.find((entry) => entry.startsWith("--report="));
+const ZH = process.argv.includes("--language=zh-CN");
+const SINGLE_DOCUMENT = process.argv.includes("--single-document");
+const LABEL = process.argv.find((entry) => entry.startsWith("--label="))?.slice(8) || "";
+const tr = (zh, en) => ZH ? zh : en;
 
 function fail(code, details = {}) {
   throw Object.assign(new Error(code), { code, ...details });
@@ -76,25 +75,13 @@ function chanceEvidence(receipt, index) {
   };
 }
 
-async function readChanceEvidence(runDirectory, report) {
+export async function readChanceEvidence(runDirectory, report) {
   const privatePath = path.join(runDirectory, "runner-private.json");
   const databasePath = path.join(runDirectory, "room.sqlite");
   if (!existsSync(privatePath) || !existsSync(databasePath)) {
     fail("MATCH_PRIVATE_CHANCE_EVIDENCE_UNAVAILABLE");
   }
-  const privateState = JSON.parse(await readFile(privatePath, "utf8"));
-  const runId = path.basename(runDirectory);
-  const codec = createStarcraftTmgPrivatePayloadCodec({
-    key: privateState.storeEncryptionKeyBase64,
-    keyId: `ticket23-slice247-room-store-${runId}`,
-    trustLevel: "development_persistent",
-  });
-  const store = createSqliteStarcraftTmgRoomStore({
-    filename: databasePath,
-    privatePayloadCodec: codec,
-  });
-  try {
-    const journal = await store.readJournal(privateState.roomId, "private", 0);
+  const journal = await readTicket23PrivateReportJournalV1(runDirectory, report.roomId);
     const accepted = (journal || []).map(acceptedTransition).filter(Boolean);
     if (accepted.length !== report.acceptance.authoritativeActionCount
       || accepted.length !== report.actions.length) {
@@ -114,9 +101,6 @@ async function readChanceEvidence(runDirectory, report) {
       }
       return chanceEvidence(receipt, offset + 1);
     }).filter(Boolean);
-  } finally {
-    store.close();
-  }
 }
 
 function parameterSummary(parameters) {
@@ -160,8 +144,9 @@ function chanceHtml(evidence) {
 
 function actionPage(action, evidence, runDirectory) {
   const summary = action.publicDecisionSummary || {};
-  const screenshotPath = path.join(runDirectory, String(action.screenshot || ""));
-  if (!action.screenshot || !existsSync(screenshotPath)) {
+  const screenshot = action.boardScreenshot || action.screenshot;
+  const screenshotPath = path.join(runDirectory, String(screenshot || ""));
+  if (!screenshot || !existsSync(screenshotPath)) {
     fail("MATCH_ACTION_SCREENSHOT_MISSING", { actionIndex: action.index });
   }
   const strategy = action.modelDecision ? `
@@ -169,8 +154,8 @@ function actionPage(action, evidence, runDirectory) {
       <strong>Public plan:</strong> ${escapeHtml(summary.plan || "—")}<br>
       <strong>Purpose:</strong> ${escapeHtml(summary.purpose || action.selectedReason || "—")}<br>
       <strong>Risk:</strong> ${escapeHtml(summary.risk || action.risk || "—")}
-      ${listHtml(summary.visibleFacts, 3)}
-      ${listHtml(summary.calculations, 3)}
+      ${listHtml(summary.visibleFacts, Infinity)}
+      ${listHtml(summary.calculations, Infinity)}
     </div>` : `
     <div class="strategy">
       <strong>Human/Host operation:</strong>
@@ -182,8 +167,8 @@ function actionPage(action, evidence, runDirectory) {
     <section class="action-page">
       <header>
         <div>
-          <h2>Action ${action.index}: ${escapeHtml(action.actionType)}</h2>
-          <div class="meta">Round ${action.round} / ${escapeHtml(action.phase)} · ${escapeHtml(action.actor)} / ${escapeHtml(action.sideKey)} · piece ${escapeHtml(action.pieceId || "—")}</div>
+          <h2>${tr("动作", "Action")} ${action.index}: ${escapeHtml(action.actionType)}</h2>
+          <div class="meta">${tr("回合", "Round")} ${action.round} / ${escapeHtml(action.phase)} · ${escapeHtml(action.actor)} / ${escapeHtml(action.sideKey)} · piece ${escapeHtml(action.pieceId || "—")}</div>
         </div>
         <div class="receipt">state r${action.postStateRevision}<br>receipt ${escapeHtml(shortHash(action.receiptHash))}<br>Replay ${action.replayMatchesCurrent ? "MATCH" : "NOT PROVEN"}</div>
       </header>
@@ -197,7 +182,7 @@ function actionPage(action, evidence, runDirectory) {
 const CSS = `
   @page { size: A4 landscape; margin: 8mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; color: #dceeff; background: #06101d; font-family: Inter, Arial, sans-serif; font-size: 9.5px; }
+  body { margin: 0; color: #dceeff; background: #06101d; font-family: "PingFang SC", "Noto Sans CJK SC", Inter, Arial, sans-serif; font-size: 9.5px; }
   .cover, .action-page { min-height: 190mm; padding: 7mm; background: linear-gradient(145deg, #06101d, #0a1d32); page-break-after: always; }
   .cover:last-child, .action-page:last-child { page-break-after: auto; }
   h1 { color: #5bd5ff; font-size: 26px; margin: 0 0 6mm; }
@@ -210,37 +195,65 @@ const CSS = `
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
   .card, .chance, .strategy { border: 1px solid #235d78; border-radius: 2mm; padding: 2.5mm; margin-top: 2.5mm; background: #0b2135; }
   .chance { border-color: #7a6f2a; background: #29250d; color: #fff3a2; }
-  .strategy { max-height: 38mm; overflow: hidden; line-height: 1.35; }
+  .strategy { line-height: 1.45; overflow-wrap: anywhere; }
   ul { margin: 1mm 0 0 5mm; padding: 0; }
-  .action-shot { display: block; width: 100%; max-height: 118mm; object-fit: contain; object-position: center; margin-top: 2.5mm; border: 1px solid #1b6688; background: #02070c; }
+  .action-shot { break-inside: avoid; display: block; width: 100%; max-height: 118mm; object-fit: contain; object-position: center; margin-top: 2.5mm; border: 1px solid #1b6688; background: #02070c; }
   table { width: 100%; border-collapse: collapse; }
   th, td { border-bottom: 1px solid #24445b; padding: 2mm; text-align: left; }
   th { color: #6fdcff; }
   a { color: #76deff; }
 `;
 
+function localizeReportBody(body) {
+  const pairs = [
+    ["Public plan:","公开计划："],["Purpose:","目的："],["Risk:","风险："],
+    ["Human/Host operation:","玩家／系统操作："],["Parameters:","参数："],
+    ["Authoritative dice/chance:","规则器实际骰子／随机结果："],
+    ["No chance resolution in this action.","本动作没有随机结算。"],
+    ["Terminal</strong>","终局</strong>"],["Winner / score</strong>","胜方／比分</strong>"],
+    ["Actions / screenshots</strong>","动作／截图</strong>"],["Agent usage</strong>","模型用量</strong>"],
+    ["Estimated cost</strong>","预估费用</strong>"],["Integrity</strong>","记录完整性</strong>"],
+    ["Round reports</h3>","分回合记录</h3>"],["<th>Round</th>","<th>回合</th>"],
+    ["<th>Actions</th>","<th>动作数</th>"],["<th>Range</th>","<th>动作范围</th>"],
+    ["<th>Scale</th>","<th>规模</th>"],["<th>Map</th>","<th>地图</th>"],
+    ["<th>Minerals</th>","<th>矿</th>"],["<th>Vespene</th>","<th>气</th>"],
+    ["<th>Units / terrain</th>","<th>单位／地形</th>"],["<th>Abilities</th>","<th>能力</th>"],
+    ["<th>Browser errors</th>","<th>浏览器错误</th>"],["<th>Training truth</th>","<th>训练真值</th>"],
+    ["PDF pages show public plan/reasoning only. Hidden chain-of-thought was neither requested nor stored. Exact machine-readable truth remains in report.json, actions.ndjson and chance-evidence.ndjson.","以下保留模型公开计划和决策理由原文，不含隐藏思维链。每步完整记录见 report.json、actions.ndjson；骰子结果见 chance-evidence.ndjson。英文模型原文未自动改写，以便核对。"],
+    ["Rules authority:","规则器权威执行："],["model decision:","模型决策："],
+    ["hidden chain-of-thought stored:","保存隐藏思维链："],["training truth:","训练真值："]
+  ];
+  for (const [from,to] of pairs) body=body.replaceAll(from,to);
+  return body;
+}
+
 function documentHtml(title, body) {
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${CSS}</style></head><body>${body}</body></html>`;
+  if (ZH) body = localizeReportBody(body);
+  return `<!doctype html><html lang="${ZH ? "zh-CN" : "en"}"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${CSS}</style></head><body>${body}</body></html>`;
 }
 
 function masterHtml(report, rounds, finalScreenshotUrl) {
   const acceptance = report.acceptance;
-  const agent = report.agent;
+  const agent = report.agent || report.agents?.combinedUsage;
+  if (!agent) fail("MATCH_REPORT_USAGE_UNAVAILABLE");
+  const models = report.agents?.selectedModels || null;
+  const matchKind = report.agents ? "A-A" : "H-A";
   const roundRows = rounds.map((round) => `
     <tr><td>${round.round}</td><td>${round.actions.length}</td><td>${escapeHtml(round.first)}–${escapeHtml(round.last)}</td><td>${escapeHtml(round.pdfName)}</td></tr>`).join("");
-  return documentHtml("StarCraft TMG H-A Evidence Index", `
+  return documentHtml(`${LABEL || "StarCraft TMG"} ${matchKind} ${tr("对局记录", "Evidence Index")}`, `
     <section class="cover">
-      <h1>StarCraft TMG · Standard 2000 H-A Evidence</h1>
+      <h1>${escapeHtml(LABEL || "StarCraft TMG")} · ${escapeHtml(acceptance.engagementScale)} ${matchKind} ${tr("对局记录", "Evidence")}</h1>
       <p>${escapeHtml(report.roomId)} · completed ${escapeHtml(report.completedAt)}</p>
       <div class="grid">
         <div class="card"><strong>Terminal</strong><br>Round ${acceptance.terminalRound}<br>${escapeHtml(acceptance.terminalReason)}</div>
         <div class="card"><strong>Winner / score</strong><br>${escapeHtml(acceptance.winner)}<br>${acceptance.finalScores.player1}–${acceptance.finalScores.player2}</div>
         <div class="card"><strong>Actions / screenshots</strong><br>${acceptance.authoritativeActionCount} / ${acceptance.screenshotCount}<br>Apply screenshots ${acceptance.everyObservedApplyHasScreenshot ? "complete" : "incomplete"}</div>
-        <div class="card"><strong>Agent usage</strong><br>${agent.providerCalls} calls<br>${agent.totalUnits.toLocaleString("en-US")} tokens</div>
-        <div class="card"><strong>Estimated cost</strong><br>CNY ${agent.estimatedCostCny.toFixed(6)}<br>budget CNY 80</div>
+        <div class="card"><strong>Agent usage</strong><br>${agent.providerCalls} calls<br>${Number(agent.totalUnits || 0).toLocaleString("en-US")} units</div>
+        <div class="card"><strong>Estimated cost</strong><br>CNY ${Number(agent.estimatedCostCny || 0).toFixed(6)}<br>${tr("估算费用，非服务商账单；K3订阅不套DS价格", "Estimate, not invoice; K3 subscription is not DS pricing")}</div>
         <div class="card"><strong>Integrity</strong><br>Agent replay ${acceptance.allAgentReplaysVerified ? "verified" : "not verified"}<br>Critical/High ${report.findings.criticalOrHigh.length}</div>
       </div>
-      <h3>Acceptance matrix</h3>
+      ${models ? `<p>${tr("双方模型", "Models")}: ${escapeHtml(JSON.stringify(models))}</p>` : ""}
+      <h3>${tr("验收数据", "Acceptance matrix")}</h3>
       <table>
         <tr><th>Scale</th><td>${escapeHtml(acceptance.engagementScale)}</td><th>Map</th><td>${escapeHtml(acceptance.map.mapDisplayName)}</td></tr>
         <tr><th>Minerals</th><td>${acceptance.mineralSpentBySide.player1} / ${acceptance.mineralSpentBySide.player2}</td><th>Vespene</th><td>${acceptance.vespeneSpentBySide.player1} / ${acceptance.vespeneSpentBySide.player2}</td></tr>
@@ -301,7 +314,7 @@ async function main() {
 
   const chance = await readChanceEvidence(runDirectory, report);
   const chanceByIndex = new Map(chance.map((entry) => [entry.index, entry]));
-  const outputDirectory = path.join(runDirectory, "evidence-pdf");
+  const outputDirectory = path.join(runDirectory, ZH ? "evidence-pdf-zh" : "evidence-pdf");
   await mkdir(outputDirectory, { recursive: true });
   const chancePath = path.join(outputDirectory, "chance-evidence.ndjson");
   await writeFile(chancePath, chance.map((entry) => JSON.stringify(entry))
@@ -325,7 +338,7 @@ async function main() {
 
   for (const round of rounds) {
     const html = documentHtml(
-      `StarCraft TMG H-A Round ${round.round}`,
+      `${LABEL || "StarCraft TMG"} ${tr("回合", "Round")} ${round.round}`,
       round.actions.map((action) => actionPage(
         action, chanceByIndex.get(action.index), runDirectory,
       )).join(""),
@@ -333,19 +346,24 @@ async function main() {
     await writeFile(path.join(outputDirectory, round.htmlName), html, "utf8");
   }
   const finalScreenshotPath = path.join(
-    runDirectory, report.acceptance.finalScreenshot);
+    runDirectory, report.actions.at(-1)?.boardScreenshot || report.acceptance.finalScreenshot);
   if (!existsSync(finalScreenshotPath)) fail("MATCH_FINAL_SCREENSHOT_MISSING");
-  const masterHtmlName = "ticket23-slice247-human-agent-master.html";
-  const masterPdfName = "ticket23-slice247-human-agent-master.pdf";
-  await writeFile(path.join(outputDirectory, masterHtmlName), masterHtml(
-    report, rounds, pathToFileURL(finalScreenshotPath).href,
-  ), "utf8");
+  const masterStem = report.agents ? "ticket23-slice248-agent-agent-master" : "ticket23-slice247-human-agent-master";
+  const masterHtmlName = `${masterStem}.html`;
+  const masterPdfName = `${masterStem}.pdf`;
+  let master = masterHtml(report, rounds, pathToFileURL(finalScreenshotPath).href);
+  if (SINGLE_DOCUMENT) {
+    const pages = rounds.map((round) => round.actions.map((action) => actionPage(
+      action, chanceByIndex.get(action.index), runDirectory)).join("")).join("");
+    master = master.replace("</body>", (ZH ? localizeReportBody(pages) : pages) + "</body>");
+  }
+  await writeFile(path.join(outputDirectory, masterHtmlName), master, "utf8");
 
   const browser = await chromium.launch({ headless: true });
   try {
     await renderPdf(browser, path.join(outputDirectory, masterHtmlName),
       path.join(outputDirectory, masterPdfName));
-    for (const round of rounds) {
+    for (const round of SINGLE_DOCUMENT ? [] : rounds) {
       await renderPdf(browser, path.join(outputDirectory, round.htmlName),
         path.join(outputDirectory, round.pdfName));
     }
@@ -354,13 +372,18 @@ async function main() {
   }
 
   const artifacts = [];
-  for (const filename of [masterPdfName, ...rounds.map((entry) => entry.pdfName),
+  for (const filename of [masterPdfName, ...(SINGLE_DOCUMENT ? [] : rounds.map((entry) => entry.pdfName)),
     "chance-evidence.ndjson"]) {
     const bytes = await readFile(path.join(outputDirectory, filename));
     artifacts.push({ filename, byteLength: bytes.length, sha256: sha256(bytes) });
   }
   const manifest = {
     schema: "ticket23_match_evidence_pdf_manifest_v1",
+    language: ZH ? "zh-CN" : "en",
+    singleDocument: SINGLE_DOCUMENT,
+    label: LABEL,
+    boardScreenshotPreferred: true,
+    publicNarrativeClipped: false,
     roomId: report.roomId,
     reportSchema: report.schema,
     actionCount: report.actions.length,
@@ -389,7 +412,7 @@ async function main() {
   }, null, 2)}\n`);
 }
 
-main().catch((error) => {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((error) => {
   process.stderr.write(`${error?.stack || error}\n`);
   process.exitCode = 1;
 });

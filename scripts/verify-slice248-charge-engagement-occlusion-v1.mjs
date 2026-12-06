@@ -1,0 +1,14 @@
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';import {gunzipSync} from 'node:zlib';
+import {evaluateOfficialChargeCompositeCrossSectionProofV1 as prove} from '../packages/rule-atoms/official-charge-composite-cross-section-proof-v1.mjs';
+import {enumerateOfficialSelectedRosterMeleeActionsV1 as enumerate,instantiateOfficialSelectedRosterMeleeActionV1 as instantiate} from '../packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs';
+import {searchStarcraftTmgLegalFormationOptionsV1 as search} from '../packages/online-agent-session/legal-formation-search-v1.mjs';
+import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
+const [capture,output]=process.argv.slice(2),c=JSON.parse(gunzipSync(await fs.readFile(capture)));const r={status:'running',providerCalls:0,originalRoomWrites:0,checks:[],stateRevision:c.stateRevision};const started=performance.now();
+try{assert.equal(hash(c.state),c.stateHash);r.proof=prove(c.state);assert(r.proof.allLegalChargePathsExcluded,'ORIGINAL_WALL_BLOCKED_ENGAGEMENT_NOT_COVERED');r.checks.push('Original r398 all target paths excluded with authoritative wall engagement coverage');
+const clear=structuredClone(c.state);clear.board.terrain=[];assert.equal(prove(clear).allLegalChargePathsExcluded,false);r.checks.push('Without walls the same target is not falsely ruled unreachable');
+const elevated=structuredClone(c.state);elevated.board.surfaces=[{id:'alternate-surface'}];assert.equal(prove(elevated).allLegalChargePathsExcluded,false);r.checks.push('Unsupported alternate elevation stays unknown');
+const domain=enumerate(c.state,{sideKey:'player1',includeDisabled:true}).parameterDomains.find(d=>d.actionType==='resolve_charge');
+const planner=Object.values(c.choice.attempts).map(x=>x.safeOutput).filter(x=>x?.formationSearchRequested===true).at(-1);
+const request={maximumOptions:planner.formationMaximumOptions,preferredAnchor:{xMilliInches:planner.formationPreferredX,yMilliInches:planner.formationPreferredY},tacticalPurpose:planner.formationTacticalPurpose,formationObjectives:planner.formationObjectives};
+const found=search({state:c.state,domain,request,instantiate});assert(found.optionCount>0);for(const opt of found.formationOptions){const a=instantiate(c.state,domain,opt.canonicalParameters);assert.equal(a.canonicalParameters.outcome,'failure');assert.deepEqual(a.canonicalParameters,opt.canonicalParameters);}r.options=found.formationOptions;r.checks.push('Original paid intent reaches Native accepted failure with existing roll; finite unknown is never promoted');assert.equal(hash(c.state),c.stateHash);r.status='passed';
+}catch(e){r.status='failed';r.error=e.message;}r.elapsedMs=performance.now()-started;await fs.writeFile(output,JSON.stringify(r,null,2));console.log(JSON.stringify({status:r.status,error:r.error,checks:r.checks,elapsedMs:r.elapsedMs}));process.exit(r.status==='passed'?0:1);

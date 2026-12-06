@@ -1,5 +1,7 @@
 import path from 'node:path';
-import { mkdir, mkdtemp, link, symlink, realpath } from 'node:fs/promises';
+import { mkdir, lstat, rename, rm, link, symlink, realpath } from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
+import { setTimeout as delay } from 'node:timers/promises';
 import { inspectDisposableRuntimeTreeV1 } from '../skill-generation-runtime/disposable-os-runner-v1.mjs';
 import { hash, seal, fail } from './common.mjs';
 
@@ -21,27 +23,65 @@ export function projectRuntimeManifest(original) {
 
 async function limited(values, operation) {
   let next = 0;
-  await Promise.all(Array.from({ length: Math.min(64, values.length) }, async () => {
+  const completed = await Promise.allSettled(Array.from({ length: Math.min(64, values.length) }, async () => {
     while (next < values.length) { const item = values[next++]; await operation(item); }
   }));
+  const failure = completed.find(result => result.status === 'rejected');
+  if (failure) throw failure.reason;
 }
+async function exists(file) {
+  try { await lstat(file); return true; }
+  catch (error) { if (error.code === 'ENOENT') return false; throw error; }
+}
+
+// SQLite releases the writer lock on process exit. Yield between attempts so a
+// concurrent builder in this same Node process can complete its asynchronous I/O.
+async function withBuildLock(filename, build) {
+  const database = new DatabaseSync(filename);
+  try {
+    while (true) {
+      try { database.exec('BEGIN IMMEDIATE'); break; }
+      catch (error) {
+        if (error.errcode !== 5 && error.errcode !== 6) throw error;
+        await delay(50);
+      }
+    }
+    await build();
+  } finally { database.close(); }
+}
+
 export async function prepareExecutionProjection(repositoryRoot, pinned) {
   const full = await inspectDisposableRuntimeTreeV1({ repositoryRoot, sourceRoot: pinned.runtimeRoot });
   if (full.manifestHash !== pinned.receipt.runtimeTreeHash) fail('PINNED_RUNTIME_CONTENT_DRIFT');
   const { manifest, omitted } = projectRuntimeManifest(full.manifest);
   const manifestHash = hash(manifest);
-  // Per-process immutable generation: no cache manifest is trusted without
-  // inspecting file contents. No overwrite, recursive deletion, or mutation of
-  // the original vendor artifact. These cache generations are ignored assets.
-  const stagingParent = path.join(repositoryRoot, 'vendor/dsh-execution-projections-v1');
-  await mkdir(stagingParent, { recursive: true, mode: 0o700 });
-  const sourceRoot = await realpath(await mkdtemp(path.join(stagingParent, manifestHash.slice(0, 12) + '-')));
-  await limited(manifest.entries.filter(e => e.type === 'directory'), e => mkdir(path.join(sourceRoot, e.path), { recursive: true, mode: 0o755 }));
-  await limited(manifest.entries.filter(e => e.type !== 'directory'), e => e.type === 'file'
-    ? link(path.join(pinned.runtimeRoot, e.path), path.join(sourceRoot, e.path))
-    : symlink(e.target, path.join(sourceRoot, e.path)));
-  const inspected = await inspectDisposableRuntimeTreeV1({ repositoryRoot, sourceRoot });
-  if (inspected.manifestHash !== manifestHash) fail('EXECUTION_PROJECTION_CONTENT_DRIFT');
+  const cache = path.join(await realpath(repositoryRoot), 'vendor/dsh-execution-projections-v2');
+  const identity = hash({ format: 2, parent: full.manifestHash, manifestHash,
+    platform: process.platform, architecture: process.arch, node: process.versions.node });
+  await mkdir(cache, { recursive: true, mode: 0o700 });
+  if (await realpath(cache) !== cache) fail('EXECUTION_PROJECTION_CACHE_PATH_INVALID');
+  const sourceRoot = path.join(cache, identity);
+  const verify = async (directory) => {
+    const inspected = await inspectDisposableRuntimeTreeV1({ repositoryRoot, sourceRoot: directory });
+    if (inspected.manifestHash !== manifestHash) fail('EXECUTION_PROJECTION_CONTENT_DRIFT');
+  };
+  if (!(await exists(sourceRoot))) {
+    await withBuildLock(path.join(cache, identity + '.lock.sqlite'), async () => {
+      if (await exists(sourceRoot)) return;
+      // An interrupted builder may have left only this unpublished staging directory.
+      const stage = path.join(cache, identity + '.building');
+      if (await exists(stage)) await rm(stage, { recursive: true });
+      await mkdir(stage, { mode: 0o700 });
+      await limited(manifest.entries.filter(e => e.type === 'directory'),
+        e => mkdir(path.join(stage, e.path), { recursive: true, mode: 0o755 }));
+      await limited(manifest.entries.filter(e => e.type !== 'directory'), e => e.type === 'file'
+        ? link(path.join(full.sourceRoot, e.path), path.join(stage, e.path))
+        : symlink(e.target, path.join(stage, e.path)));
+      await verify(stage);
+      await rename(stage, sourceRoot);
+    });
+  }
+  await verify(sourceRoot);
   return { sourceRoot, manifestHash, receipt: seal({ version: 'dsh-execution-projection-v1',
     parentRuntimeTreeHash: full.manifestHash, executionRuntimeTreeHash: manifestHash,
     parentEntries: full.manifest.entryCount, executionEntries: manifest.entryCount,

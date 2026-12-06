@@ -9,6 +9,9 @@ import {
   starcraftTmgBattlefieldMapMediaV1,
 } from "../../packages/client-domain/battlefield-media-catalog-v1.mjs";
 
+import { projectModelBaseOutlineV1, usesBattlefieldBaseOutlineV1 }
+  from "../../packages/client-domain/battlefield-presentation-v1.mjs";
+
 const NS = "http://www.w3.org/2000/svg";
 const runtime = createStarcraftTmgBattleLabRuntime({
   baseUrl: globalThis.BATTLE_LAB_API_ORIGIN || "",
@@ -205,7 +208,11 @@ function glyphForModel(model, preview = false) {
   const color = preview ? "#fbbf24" : model.sideKey === "player1" ? "#38bdf8" : "#fb7185";
   const width = model.baseWidthMilliInches || 700;
   const depth = model.baseDepthMilliInches || width;
-  const node = model.baseShape === "rectangle"
+  const polygon = projectModelBaseOutlineV1(model)?.map(point => point.xMilliInches + "," + point.yMilliInches).join(" ");
+  if (usesBattlefieldBaseOutlineV1(model.baseShape) && !polygon) {
+    return svgElement("g", { "data-model-id": model.id, "data-base-edge-valid": "false" });
+  }
+  const node = polygon ? svgElement("polygon", { points: polygon }) : model.baseShape === "rectangle"
     ? svgElement("rect", {
       x: model.xMilliInches - (width / 2), y: model.yMilliInches - (depth / 2),
       width, height: depth,
@@ -239,7 +246,7 @@ function glyphForModel(model, preview = false) {
         id: clipId,
         clipPathUnits: "userSpaceOnUse",
       });
-      const clipShape = model.baseShape === "rectangle"
+      const clipShape = polygon ? svgElement("polygon", { points: polygon }) : model.baseShape === "rectangle"
         ? svgElement("rect", {
           x: model.xMilliInches - (portraitWidth / 2),
           y: model.yMilliInches - (portraitDepth / 2),

@@ -21,7 +21,7 @@ const allowed = new Set(STARCRAFT_TMG_INDEPENDENT_READONLY_QUERY_KINDS_V1);
 const adapter = createStarcraftTmgRoomBackedSpatialRulesQueryAdapterV1({
   seatKey: workerData.seatKey,
   roomStore: { async loadRoom() { return aggregate; } },
-  rulesRuntime: { instantiate() { throw Error("READONLY_WORKER_INSTANTIATION_FORBIDDEN"); } },
+  rulesRuntime: { releaseBinding: aggregate.envelope.releaseBinding ?? null, instantiate() { throw Error("READONLY_WORKER_INSTANTIATION_FORBIDDEN"); } },
   observeChanceContext: event => chanceDiagnostics.push(event),
 });
 parentPort.on("message", async ({ jobId, request, fireExchangePart }) => {

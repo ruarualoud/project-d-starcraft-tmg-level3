@@ -1,0 +1,21 @@
+
+## 工程验收
+
+w66EtB RED同时复现三项；0bwoam唯一GREEN四门全部通过：实际1999转换/184控制检查摘要及非法来源边界；同Product方法请求实际送达；不重发Provider的原ff76cafb回复重验；冷恢复保留原稿、原计数与结果。0真实Provider、0Native、0原D写、0额外注入回复。
+
+原/receipt/witness=null在最终nativeFacts与verifiedNativeFacts中明确保留，未删字段凑通过。最终角色结论仍blocked，未批准Plan、未把部署推断当正确事实。测试只证明事实读取/交接，错误战略/能力推断须继续来源审核或原角色修订。原件和原费用全部保留。
+
+本轮生产diff仅pregame-temporal-outcome-v1.mjs：版本化已执行记录摘要；精确空见证状态与有原生身份的转换记录可选读；没有改变规则、动作、搜索参数或评估目标。新增仅针对实际bug的debug脚本与本报告。
+
+## 实际原D续步
+99175同原D在17:37:41Z完成原回复重验，7e6f7bfe/e9859/r26，原付费calls不增、原草案2a541123不变、无新Native。工具结果自动returned_to_owner，正常创建order0:returned-summary。随后只派发一次该真实事实汇总，等待它按当前原件区分起点状态和已执行记录，不把原模型部署推断视作事实。
+
+汇总30247c4d完成；父方法23587400在已有补读流程自行去掉不存在的/receipt/outcomeDiagnostics引用，没有新代码补丁。语义上的起点reserve→不能deploy推断仍在，已由正常产品生成source-review:v2的原句claim:2；仅派发该已有审核一次，未新增轮次/Native。精确恢复导航build/e122-live-current.json。E121之后当前4次完整Flash合计1171129units，未知旧费与所有原调用保留；原付费重验零新增模型。
+
+## 未收口：真实来源审核错误支持能力推断
+
+已有claim:2精确审核真实0fcd1df3返回supported，理由认为仅“本方法”范围足够解释起点reserve→deploy未达到。它收到的selectedSource只有起点2183（投影2240），没有收到同句所属结论已引用2228的成功执行摘要；来源目录可读不等于反证实际送达。原f831bfa6已有同起点首条deploy以及后续共同路径，因此这个支持理由不成立。
+
+原审a9fb34df目前仅evidence_reads_pending_recheck、conclusionAccepted=false，未确认通过；已要求99175在当前边界close，不再盲推。这次不是Native规则算错；E122已证新事实在方法入口，但原子来源审只投影作者本句所引的起点，关联反证未送达，评审又把作用域限定误当因果支持。下一P2/P3/P5需通用关联：从同一结论实际引用的时序来源中，按同baseStateHash和真实parent→state边关联执行事实，交到审查初始快照的角色；不可跨独立分支拼成功、不可扩成全局策略审。先工程证明原句/现有反证同产品送达与冷恢复，再恢复这条未确认的审核。不手改原reply/Plan，不重算Native，不再重复用同输入调评审。
+
+额外真实来源审112516units/7474ms；本轮合计5次完整Flash1283645units。上述来源审核仍未准出，不能当作事实已批准。

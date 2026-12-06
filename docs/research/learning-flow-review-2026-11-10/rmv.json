@@ -1,0 +1,215 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "RMV · 记忆与主动沙盒",
+    "locale": "zh-CN",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "lane-0",
+      "label": "输入与分析"
+    },
+    {
+      "id": "lane-1",
+      "label": "局部产物"
+    },
+    {
+      "id": "lane-2",
+      "label": "编译与评价"
+    },
+    {
+      "id": "lane-3",
+      "label": "选择与回用"
+    }
+  ],
+  "mainPath": [
+    "rmv-1",
+    "rmv-2",
+    "rmv-3",
+    "rmv-4",
+    "rmv-5",
+    "rmv-6",
+    "rmv-7",
+    "rmv-8",
+    "rmv-9"
+  ],
+  "nodes": [
+    {
+      "id": "rmv-1",
+      "lane": "lane-0",
+      "col": 0,
+      "type": "frontend",
+      "label": "1. 读局面与旧经验",
+      "sublabel": "模型：图像、规则投影、案例",
+      "tag": "真实试跑",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rmv-2",
+      "lane": "lane-0",
+      "col": 1,
+      "type": "backend",
+      "label": "2. 设计局部假设",
+      "sublabel": "模型：目的、测量与反证",
+      "tag": "真实试跑",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rmv-3",
+      "lane": "lane-0",
+      "col": 2,
+      "type": "messagebus",
+      "label": "3. 查证与绑定实验",
+      "sublabel": "工程：当前对象与测量范围",
+      "tag": "局部已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rmv-4",
+      "lane": "lane-1",
+      "col": 2,
+      "type": "backend",
+      "label": "4. 选择行动和意图",
+      "sublabel": "模型：合法菜单与公开理由",
+      "tag": "真实试跑",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rmv-5",
+      "lane": "lane-1",
+      "col": 3,
+      "type": "cloud",
+      "label": "5. 执行并重新观察",
+      "sublabel": "工程：双方合法轮次与事实",
+      "tag": "真实试跑",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rmv-6",
+      "lane": "lane-2",
+      "col": 3,
+      "type": "backend",
+      "label": "6. 反思这一段结果",
+      "sublabel": "模型：支持、未测与限制",
+      "tag": "真实试跑",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rmv-7",
+      "lane": "lane-2",
+      "col": 4,
+      "type": "database",
+      "label": "7. 保存条件经验",
+      "sublabel": "工程：观察与解释分栏",
+      "tag": "局部已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rmv-8",
+      "lane": "lane-3",
+      "col": 4,
+      "type": "security",
+      "label": "8. 独立评价与选择",
+      "sublabel": "冻结对手；新场景对照",
+      "tag": "部分已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rmv-9",
+      "lane": "lane-3",
+      "col": 5,
+      "type": "frontend",
+      "label": "9. 下一轮按需检索",
+      "sublabel": "模型：核对条件再应用",
+      "tag": "消费已测",
+      "width": 168,
+      "height": 88
+    }
+  ],
+  "edges": [
+    {
+      "id": "rmv-step-1",
+      "from": "rmv-1",
+      "to": "rmv-2",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rmv-step-2",
+      "from": "rmv-2",
+      "to": "rmv-3",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rmv-step-3",
+      "from": "rmv-3",
+      "to": "rmv-4",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rmv-step-4",
+      "from": "rmv-4",
+      "to": "rmv-5",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rmv-step-5",
+      "from": "rmv-5",
+      "to": "rmv-6",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rmv-step-6",
+      "from": "rmv-6",
+      "to": "rmv-7",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rmv-step-7",
+      "from": "rmv-7",
+      "to": "rmv-8",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rmv-step-8",
+      "from": "rmv-8",
+      "to": "rmv-9",
+      "role": "main",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "两个循环",
+      "items": [
+        "游戏行动顺序由规则决定。",
+        "学习窗口依次研究两席；同轮不泄漏候选。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "结论边界",
+      "items": [
+        "单路径观察不能证明优于未执行的替代案。",
+        "Memento 2理论保证尚未在本框架成立。"
+      ]
+    }
+  ]
+}

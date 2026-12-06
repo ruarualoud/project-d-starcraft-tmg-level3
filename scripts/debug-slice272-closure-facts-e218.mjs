@@ -1,0 +1,35 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {compileRosterComparisonPremisesV1,assessRosterComparisonPremisesV1} from '../packages/roster-strategist/roster-comparison-premises-v1.mjs';
+const out=process.argv[2],phase=process.argv[3],read=p=>fs.readFile(p,'utf8').then(JSON.parse),c=await read(out+'/case.json');
+const dir=c.base+'/workspace/decision-workflows/'+c.id,readArtifact=h=>read(dir+'/artifacts/'+h+'.json');
+const state=await read(dir+'/workflow.json'),work=state.work.find(w=>w.resultRef===c.reviewResultRef);
+const review=(await readArtifact(c.reviewResultRef)).value,report={status:'running',checks:[],providerCalls:0,nativeCalls:0};
+try{
+ const contract=await compileRosterComparisonPremisesV1({state,request:work.inputs.closureScope.value,readArtifact,factPolicyVersion:1});
+ assert.equal(contract.factPolicy?.version,1,'The closure producer must apply the existing fact/strategy policy');
+ if(phase==='red')throw Error('Bug not reproduced');
+ const audit=structuredClone(review.premiseAudit);for(const row of audit.rows)row.factClaims=[];
+ const premise=contract.premises.find(p=>p.text.includes('2000/2000'));
+ assert(premise,'Use an actual authored budget sentence');
+ const row=audit.rows.find(r=>r.premiseId===premise.premiseId);
+ row.factClaims=[{factId:'builder.army.mineralSpent',quote:premise.text,token:'2000'}];
+ const good=assessRosterComparisonPremisesV1({contract,audit,checks:review.checks});
+ assert.deepEqual(good.errors,[]);assert.equal(good.accepted,true);
+ assert(good.advisories.some(a=>a.premiseId==='/request/decisionBasis:3'));
+ assert(good.confirmedFacts.some(f=>f.factId==='builder.army.mineralSpent'&&!f.contradiction));
+ report.checks.push('actual historical-label disagreement retained as advisory; actual budget checked from Native source');
+ const badContract=structuredClone(contract),badAudit=structuredClone(audit);
+ const badPremise=badContract.premises.find(p=>p.premiseId===premise.premiseId);
+ badPremise.text=badPremise.text.replace('2000/2000','1999/2000');
+ badAudit.rows.find(r=>r.premiseId===premise.premiseId).factClaims[0]={factId:'builder.army.mineralSpent',quote:badPremise.text,token:'1999'};
+ const bad=assessRosterComparisonPremisesV1({contract:badContract,audit:badAudit,checks:review.checks});
+ assert.equal(bad.accepted,false);assert(bad.rejectedPremises.some(r=>r.claimed===1999&&r.actual===2000));
+ const missing=structuredClone(audit);missing.rows.find(r=>r.premiseId===premise.premiseId).factClaims[0].factId='invented-source';
+ assert(assessRosterComparisonPremisesV1({contract,audit:missing,checks:review.checks}).errors.length);
+ report.checks.push('false author budget and invented source remain rejected even when aggregate model labels pass');
+ const legacy=await compileRosterComparisonPremisesV1({state,request:work.inputs.closureScope.value,readArtifact});
+ assert.equal(legacy.factPolicy,undefined);assert.equal(assessRosterComparisonPremisesV1({contract:legacy,audit:review.premiseAudit,checks:review.checks}).accepted,false);
+ report.checks.push('old saved review is not relabelled or silently approved');report.status='passed';
+}catch(e){report.status='failed';report.failure={message:e.message,stack:e.stack};process.exitCode=1;}
+await fs.writeFile(out+'/'+phase+'.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));

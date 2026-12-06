@@ -1,0 +1,4 @@
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';import {normalizeProviderJsonDocumentV1} from '../packages/secure-provider-runtime/provider-response-outcome-v1.mjs';
+const out=process.argv[2],c=JSON.parse(await fs.readFile(out+'/case.json','utf8')),dir=c.base+'/workspace/decision-workflows/'+c.id;
+const reply=JSON.parse(await fs.readFile(dir+'/artifacts/'+c.replyRef+'.json','utf8')),raw=reply.providerFailure.rawText;
+const n=normalizeProviderJsonDocumentV1(raw,{allowOuterContainerSuffix:true});assert.equal(n.text,raw);assert.throws(()=>JSON.parse(n.text));await fs.writeFile(out+'/red.json',JSON.stringify({status:'reproduced',replyRef:c.replyRef,rawBytes:Buffer.byteLength(raw),mutationMembers:2,tailEmptyWouldOverwriteRealMutation:true}));console.log('RED malformed conclusion not recoverable; native JSON duplicate overwrite must be avoided');

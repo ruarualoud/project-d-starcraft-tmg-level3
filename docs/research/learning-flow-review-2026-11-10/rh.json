@@ -1,0 +1,215 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "RH · 混合路线（调度待接）",
+    "locale": "zh-CN",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "lane-0",
+      "label": "输入与分析"
+    },
+    {
+      "id": "lane-1",
+      "label": "局部产物"
+    },
+    {
+      "id": "lane-2",
+      "label": "编译与评价"
+    },
+    {
+      "id": "lane-3",
+      "label": "选择与回用"
+    }
+  ],
+  "mainPath": [
+    "rh-1",
+    "rh-2",
+    "rh-3",
+    "rh-4",
+    "rh-5",
+    "rh-6",
+    "rh-7",
+    "rh-8",
+    "rh-9"
+  ],
+  "nodes": [
+    {
+      "id": "rh-1",
+      "lane": "lane-0",
+      "col": 0,
+      "type": "backend",
+      "label": "1. 自有Wiki归纳",
+      "sublabel": "模型：本组证据与模式",
+      "tag": "组合待接",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rh-2",
+      "lane": "lane-0",
+      "col": 1,
+      "type": "backend",
+      "label": "2. 选择研究问题",
+      "sublabel": "模型：明确可改变的选择",
+      "tag": "组合待接",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rh-3",
+      "lane": "lane-0",
+      "col": 2,
+      "type": "cloud",
+      "label": "3. 主动沙盒探索",
+      "sublabel": "模型行动；工程记录测量",
+      "tag": "组件可复用",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rh-4",
+      "lane": "lane-1",
+      "col": 2,
+      "type": "backend",
+      "label": "4. 形成条件案例",
+      "sublabel": "模型：条件、收益与反例",
+      "tag": "组件可复用",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rh-5",
+      "lane": "lane-1",
+      "col": 3,
+      "type": "backend",
+      "label": "5. 局部Skill编辑",
+      "sublabel": "模型：据案例修改策略",
+      "tag": "组合待接",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rh-6",
+      "lane": "lane-2",
+      "col": 3,
+      "type": "database",
+      "label": "6. 提交联合资产",
+      "sublabel": "工程：Skill与记忆同版本",
+      "tag": "共用已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rh-7",
+      "lane": "lane-2",
+      "col": 4,
+      "type": "security",
+      "label": "7. 独立场景评价",
+      "sublabel": "冻结候选、对手与条件",
+      "tag": "部分已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rh-8",
+      "lane": "lane-3",
+      "col": 4,
+      "type": "database",
+      "label": "8. 整组选择或回退",
+      "sublabel": "工程：保留旧版亦为终态",
+      "tag": "保留已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rh-9",
+      "lane": "lane-3",
+      "col": 5,
+      "type": "frontend",
+      "label": "9. 下一代策略资产",
+      "sublabel": "模型：Skill与案例查询",
+      "tag": "整链待测",
+      "width": 168,
+      "height": 88
+    }
+  ],
+  "edges": [
+    {
+      "id": "rh-step-1",
+      "from": "rh-1",
+      "to": "rh-2",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rh-step-2",
+      "from": "rh-2",
+      "to": "rh-3",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rh-step-3",
+      "from": "rh-3",
+      "to": "rh-4",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rh-step-4",
+      "from": "rh-4",
+      "to": "rh-5",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rh-step-5",
+      "from": "rh-5",
+      "to": "rh-6",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rh-step-6",
+      "from": "rh-6",
+      "to": "rh-7",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rh-step-7",
+      "from": "rh-7",
+      "to": "rh-8",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rh-step-8",
+      "from": "rh-8",
+      "to": "rh-9",
+      "role": "main",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "公平对比要求",
+      "items": [
+        "从共同S0/M0起步，自行产生本组知识。",
+        "不能免费拼接其他路线已经得到的成果。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "论文对应",
+      "items": [
+        "这是本项目组合方案，没有对应单篇原论文。",
+        "有效性与额外成本均需实验，不预设更好。"
+      ]
+    }
+  ]
+}

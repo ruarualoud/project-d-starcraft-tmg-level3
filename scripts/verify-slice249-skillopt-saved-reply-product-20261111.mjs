@@ -1,0 +1,28 @@
+import fs from 'node:fs/promises';import path from 'node:path';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {DatabaseSync} from 'node:sqlite';
+import {hash} from '../packages/skill-production/common.mjs';
+import {createSkillOptOptimizerProviderPortV1} from '../packages/strategy-skills/postgame-skillopt-provider-port-v1.mjs';
+import {createPostgameLearningMethodsV1} from '../packages/strategy-skills/postgame-learning-methods-v1.mjs';
+import {createPostgameLearningProductV1} from '../packages/strategy-skills/postgame-learning-product-v1.mjs';
+import {createPostgameProductBranchExecutorV1} from '../packages/strategy-skills/postgame-product-branch-executor-v1.mjs';
+import {createSqliteStarcraftTmgPostgameReviewStoreV2 as openStore} from '../packages/strategy-skills/sqlite-postgame-review-store-v2.mjs';
+const [out,source,sourceStore]=process.argv.slice(2),id='three-goals-RS-20261111-v1',key='7741eb0e89a3db394f5f565f8a47cec714d955bdb0d69766d8ad541b73df197f';await fs.mkdir(out,{recursive:true});const report={status:'running',checks:[],realModelCalls:0,nativeActions:0};let store;
+try{
+ const originalOp=JSON.parse(await fs.readFile(source+'/provider/'+key+'.json'));const src=new DatabaseSync(sourceStore,{readOnly:true});const record=JSON.parse(src.prepare('select record_json from sc_postgame_review_v2 where review_id=?').get(id).record_json);const stage=record.stages.at(-1),handoff=JSON.parse(src.prepare('select record_json from sc_postgame_review_v2 where review_id=?').get(stage.id+':handoff').record_json);src.close();
+ const dir=path.join(out,'methods',hash(stage.id));await fs.mkdir(dir+'/calls',{recursive:true});await fs.mkdir(dir+'/provider',{recursive:true});
+ const sha=b=>createHash('sha256').update(b).digest('hex'),prefix=[];
+ for(const name of ['manifest.json','complete.json'])await fs.copyFile(source+'/'+name,dir+'/'+name);
+ for(const name of await fs.readdir(source+'/calls')){await fs.copyFile(source+'/calls/'+name,dir+'/calls/'+name);if(name!==key+'.json')prefix.push({name,sha:sha(await fs.readFile(source+'/calls/'+name))});}
+ await fs.copyFile(source+'/provider/'+key+'.json',dir+'/provider/'+key+'.json');
+ store=openStore({filename:out+'/learning.sqlite'});for(const r of [record,handoff]){const copy={...r,revision:0};assert((await store.commit(copy.reviewId,null,copy)).ok);}
+ let nativeBoundaries=0;const construct=()=>{const executor=createPostgameProductBranchExecutorV1({store,openBranch:async input=>{nativeBoundaries++;await fs.writeFile(out+'/new-native-input.json',JSON.stringify(input,null,2));throw Error('STOP_BEFORE_NEW_NATIVE');}});
+ const methods=createPostgameLearningMethodsV1({store,directory:out+'/methods',executor,optimizerFactory:async req=>createSkillOptOptimizerProviderPortV1({directory:req.directory,roomId:originalOp.semantic.roomId,seatKey:originalOp.semantic.seatKey,matchBinding:{bindingHash:originalOp.semantic.bindingHash},providerProfile:originalOp.providerProfile,credentialIngress:async()=>{throw Error('NO_NEW_PROVIDER_REQUEST')}})});
+ return createPostgameLearningProductV1({store,definitions:{read:async()=>record.definition},methods,evaluationMatrix:{}});};
+ let product=construct();const recovered=await product.advance(id);assert.equal(recovered.stageIndex,0);assert.equal(recovered.savedReplyRecoveries.length,1);assert.equal(recovered.savedReplyRecoveries[0].previousStage.evidence.summary.total_skips,1);assert.deepEqual(recovered.candidate,handoff.request.baselineBundle);assert.equal(nativeBoundaries,0);
+ const normalized=JSON.parse(await fs.readFile(dir+'/calls/'+key+'.json'));const body=JSON.parse(normalized.result.text);assert.equal(body.patch.edits.length,1);assert.equal(body.skillopt,undefined);assert.equal(normalized.result.usage.input_tokens,317007);assert.equal(normalized.result.usage.output_tokens,534);
+ const journal=JSON.parse(await fs.readFile(dir+'/saved-reply-recovery.json'));assert.equal(journal.status,'applied');assert.equal(journal.previousCompletion.outcome.result.total_skips,1);assert.equal(JSON.parse(await fs.readFile(dir+'/complete.json')).invalidatedByRecovery,journal.id);
+ report.checks.push('same_product_step_reconsumed_paid_reply_and_rewound_only_unpublished_method','original_reply_usage_and_previous_skip_preserved');await fs.writeFile(out+'/checkpoint.json',JSON.stringify(report,null,2));store.close();store=openStore({filename:out+'/learning.sqlite'});product=construct();
+ assert.equal((await product.read(id)).stageIndex,0);await assert.rejects(product.advance(id),/STOP_BEFORE_NEW_NATIVE/);assert.equal(nativeBoundaries,1);const next=JSON.parse(await fs.readFile(out+'/new-native-input.json'));assert(JSON.stringify(next.strategyBundle).includes('Evidence-grounded execution and marker preservation'));
+ for(const p of prefix)assert.equal(sha(await fs.readFile(dir+'/calls/'+p.name)),p.sha);
+ assert.equal((await store.load(handoff.reviewId)).result,null);assert.equal((await store.load(handoff.reviewId)).savedReplyHistory.length,1);
+ report.checks.push('cold_product_to_original_trainer_to_modified_skill_native_boundary','saved_rollouts_not_reexecuted_and_candidate_not_promoted');store.close();store=openStore({filename:out+'/learning.sqlite'});assert.equal((await store.load(id)).savedReplyRecoveries.length,1);assert.equal((await store.load(id)).stageIndex,0);report.checks.push('cold_pending_recovery_preserved');report.status='passed';
+}catch(e){report.status='failed';report.error={message:e.message,stack:e.stack};process.exitCode=1;}finally{store?.close();await fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));}

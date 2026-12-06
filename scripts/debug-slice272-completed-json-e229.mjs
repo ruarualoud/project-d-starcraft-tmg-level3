@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';
+import {recoverRosterCompletedAuthorJsonV1} from '../packages/roster-strategist/roster-completed-json-v1.mjs';
+import {projectRosterWorkflowSavedSchemaRevalidationV1} from '../packages/roster-strategist/roster-workflow-read-role-v1.mjs';
+const out=process.argv[2],read=p=>fs.readFile(p,'utf8').then(JSON.parse),c=await read(out+'/case.json'),dir=c.base+'/workspace/decision-workflows/'+c.id;
+const state=await read(dir+'/workflow.json'),work=state.work.find(w=>w.id===c.workId),reply=await read(dir+'/artifacts/'+c.replyRef+'.json'),request=await read(dir+'/artifacts/'+c.requestRef+'.json'),input=await read(dir+'/artifacts/'+c.inputRef+'.json'),raw=reply.providerFailure.rawText;
+const n=recoverRosterCompletedAuthorJsonV1(raw),output=JSON.parse(n.text),decision=output.decisions[0];
+assert(decision.mutation.plan.componentPurposeEdits.upsert.length===3);assert(decision.strategicChanges.length>0);assert(decision.mutation.plan.deploymentConcept.reinforcementPolicyText.includes('非玩家Entry Edge'));assert.equal(n.evidence.inactiveDuplicateMembers.length,2);
+assert.equal(recoverRosterCompletedAuthorJsonV1(raw.replace('"mutation":null}', '"mutation":{"conflicting":true}}')),null);
+assert.equal(recoverRosterCompletedAuthorJsonV1(raw.replace('"action":"finish"','"action":"retain"')),null);
+const recovery=projectRosterWorkflowSavedSchemaRevalidationV1({state,work,reply,request,directory:input.evidenceDirectory.map((e,i)=>({...e,number:i+1}))});assert.equal(recovery?.repairKind,'completed_author_container_v1');
+await fs.writeFile(out+'/normalized.json',JSON.stringify({output,evidence:n.evidence},null,2));await fs.writeFile(out+'/local.json',JSON.stringify({status:'passed',checks:['real edits and strategic changes survive duplicate inactive placeholders','conflicting nonempty duplicates refused','other operation not inferred','saved completed exact reply can be reconsumed'],recovery},null,2));console.log('GREEN 4');

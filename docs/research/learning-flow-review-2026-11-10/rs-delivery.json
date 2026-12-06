@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/Users/rualoud/Downloads/codex_project/project-d/starcraft-tmg-level3/.worktrees/ticket-27-slice-271-codex-integration/docs/research/learning-flow-review-2026-11-10/rs.json",
+  "output": "/Users/rualoud/Downloads/codex_project/project-d/starcraft-tmg-level3/.worktrees/ticket-27-slice-271-codex-integration/docs/research/learning-flow-review-2026-11-10/rs.html",
+  "specification": {
+    "sha256": "2058f23f5430a66b04092b2199a750ab33afe065b05345260f55cecd551e496d",
+    "bytes": 4472
+  },
+  "artifact": {
+    "sha256": "5cce65b4c78531e3159f15441da0c4d0d66018a7f45afc1f96937c46c59ed2f5",
+    "bytes": 809039
+  },
+  "validation": {
+    "checksPassed": 9,
+    "checkCount": 9,
+    "compositionProfile": "showcase",
+    "compositionStatus": "pass",
+    "errors": 0,
+    "warnings": 0
+  }
+}

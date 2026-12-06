@@ -3,7 +3,7 @@
 // This module is not selected by any production room or workspace default.
 import fs from 'node:fs/promises';
 import { spawn, execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { promisify, isDeepStrictEqual } from 'node:util';
 import { join, resolve, isAbsolute } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
@@ -12,6 +12,61 @@ import { validateStarcraftTmgProviderJsonSchemaValueV1 } from '../structured-gen
 
 const exec = promisify(execFile);
 const MODEL = 'kimi-code/k3';
+// A completed public response can be invalid JSON without being a transport
+// failure. Keep the exact text/identity for the existing workflow correction
+// boundary; never infer a decision from prose or resend a completed request.
+export function decodeKimiCodeJsonReplyV1({request,rawText}) {
+  const normalized=normalizeProviderJsonDocumentV1(rawText);
+  try{return {normalized,output:JSON.parse(normalized.text)};}
+  catch {
+    const code='ROSTER_WORKSPACE_OUTPUT_UNPARSEABLE';
+    throw Object.assign(Error(code),{code,failedOutputRecord:{
+      schema:'starcraft_tmg_roster_failed_provider_output_v1',
+      roundKind:request.roundKind,roundIndex:request.roundIndex,
+      contextHash:request.contextHash,
+      outputContractRef:structuredClone(request.responseFormat.outputContractRef),
+      rawText,normalizedText:normalized.text,normalizationKind:normalized.kind,
+      rawTextHash:hash(rawText),normalizedTextHash:hash(normalized.text),
+      transportReceiptHash:null}});
+  }
+}
+// Read only a caller-selected saved call. This recovers the old Adapter's
+// SyntaxError classification, not an incomplete/network request or a new reply.
+// The normal product reconcileProviderFailure operation owns state mutation.
+export async function readKimiCodeSavedCompletedFailureV1({prefix,request,dispatch}) {
+  if(dispatch?.providerKind!=='kimi_code_cli_acp_shadow'
+    ||dispatch.status!=='shadow_failed'||dispatch.costStatus!=='known'
+    ||dispatch.contextHash!==request?.contextHash||dispatch.sessionId!==request.sessionId
+    ||dispatch.roundKind!==request.roundKind||dispatch.roundIndex!==request.roundIndex
+    ||!isDeepStrictEqual(dispatch.outputContractRef,request.responseFormat?.outputContractRef))return null;
+  const [saved,terminal,checkpoint,rawText]=await Promise.all([
+    fs.readFile(prefix+'.request.private.json','utf8').then(JSON.parse),
+    fs.readFile(prefix+'.terminal.private.json','utf8').then(JSON.parse),
+    fs.readFile(prefix+'.public-progress.private.json','utf8').then(JSON.parse),
+    fs.readFile(prefix+'.response.private.txt','utf8')]);
+  if(!isDeepStrictEqual(saved,request)||terminal.failed!==false
+    ||terminal.acpStopReason!=='end_turn'||terminal.turnReason!=='completed'
+    ||terminal.promptReason!=='completed'||terminal.recordedModelRequests<1
+    ||terminal.sessionId!==dispatch.kimiSessionId||terminal.contextHash!==request.contextHash
+    ||!isDeepStrictEqual(terminal,dispatch.providerTerminal)
+    ||!isDeepStrictEqual(terminal.usage,dispatch.usage)
+    ||!Number.isSafeInteger(terminal.usage?.totalUnits)||terminal.usage.totalUnits<1
+    ||checkpoint.outcome!=='failed_complete_response'||checkpoint.contextHash!==request.contextHash
+    ||checkpoint.sessionId!==terminal.sessionId||checkpoint.publicTextHash!==hash(rawText)
+    ||checkpoint.publicCharacters!==rawText.length||checkpoint.publicBytes!==Buffer.byteLength(rawText))return null;
+  const normalized=normalizeProviderJsonDocumentV1(rawText);
+  try{JSON.parse(normalized.text);return null;}
+  catch(error){if(error.message!==dispatch.failure)return null;}
+  try{decodeKimiCodeJsonReplyV1({request,rawText});return null;}
+  catch(error){
+    if(error.code!=='ROSTER_WORKSPACE_OUTPUT_UNPARSEABLE'||!error.failedOutputRecord)throw error;
+    return {type:'round_failed',code:error.code,failedOutputRecord:error.failedOutputRecord,
+      roundKind:request.roundKind,roundIndex:request.roundIndex,paidProviderCall:true,
+      usage:structuredClone(terminal.usage),latencyMs:terminal.durationMs,receiptHash:null,
+      dispatchRequestId:dispatch.requestId,at:checkpoint.recordedAt,
+      recoveredFromSavedCompletedResponse:true};
+  }
+}
 // Only protocol metadata is projected. Never serialize message/thought bodies or
 // arbitrary provider error messages (which can contain request data/credentials).
 export function summarizeKimiCodeTerminalV1(wire, { sessionId, contextHash,
@@ -43,11 +98,22 @@ export function summarizeKimiCodeTerminalV1(wire, { sessionId, contextHash,
     usage, chargeStatus: usage ? 'usage_reported_money_unreported' : 'unknown',
     publicCharacters, hostAutomaticRetry: false, trainingTruth: false };
 }
+export function validateKimiCodeOutputBoundaryV1(schema,output,mode='provider_schema') {
+  if(mode==='live_decision_consumer')return {ok:null,issues:[],deferredTo:'live_flash_decision_port_v1'};
+  if(mode!=='provider_schema')throw Error('KIMI_OUTPUT_VALIDATION_INVALID');
+  return validateStarcraftTmgProviderJsonSchemaValueV1(schema,output);
+}
+
 export async function createKimiCodeShadowDeliberationV1({ directory, instructions,
   executable = '/Users/rualoud/.kimi-code/bin/kimi', maxCalls = 4,
-  timeoutMs = 600000, onProgress = async () => {} }) {
+  timeoutMs = 600000, onProgress = async () => {}, maxCompletionTokens,
+  outputValidation = "provider_schema" }) {
+  if (!["provider_schema", "live_decision_consumer"].includes(outputValidation)) throw Error("KIMI_OUTPUT_VALIDATION_INVALID");
   if (!isAbsolute(directory) || !instructions || !Number.isInteger(maxCalls) || maxCalls < 1) {
     throw Error('KIMI_SHADOW_CONFIG_INVALID');
+  }
+  if (maxCompletionTokens !== undefined && (!Number.isSafeInteger(maxCompletionTokens) || maxCompletionTokens < 1)) {
+    throw Error('KIMI_MAX_COMPLETION_TOKENS_INVALID');
   }
   await fs.mkdir(directory);
   // Project profiles are resolved from the nearest Git root, not arbitrary cwd.
@@ -69,7 +135,11 @@ export async function createKimiCodeShadowDeliberationV1({ directory, instructio
   ].join('\n'), { flag: 'wx', mode: 0o600 });
   const stderr = await fs.open(join(directory, 'acp.stderr.private.log'), 'wx', 0o600);
   const child = spawn(executable, ['--model', MODEL, 'acp'],
-    { cwd: directory, stdio: ['pipe', 'pipe', stderr.fd] });
+    { cwd: directory, stdio: ['pipe', 'pipe', stderr.fd],
+      // This is the documented native Kimi-provider completion limit, separate
+      // from context capacity. Unspecified callers keep their existing config.
+      env: maxCompletionTokens === undefined ? process.env : { ...process.env,
+        KIMI_MODEL_MAX_COMPLETION_TOKENS: String(maxCompletionTokens) } });
   let nextId = 0, closed = false, buffer = '', active = null, logicalCalls = 0;
   const pending = new Map(), sessions = new Set(), results = [], interruptions = [];
   // Streaming notifications and the caller's atomic report writes must not race.
@@ -191,8 +261,9 @@ export async function createKimiCodeShadowDeliberationV1({ directory, instructio
   } catch (error) { child.kill('SIGTERM'); await exited; await stderr.close(); throw error; }
 
   const factory = {
-    availability: () => ({ available: !closed, kind: 'kimi_code_cli_acp_shadow', modelVersion: 'k3', paidProvider: true }),
-    async createForRun({ sessionId, runKind, planHash, control, onEvent }) {
+    availability: () => ({ available: !closed, kind: 'kimi_code_cli_acp_shadow', modelVersion: 'k3', paidProvider: true, supportsExplicitProviderHandoff: true }),
+    async createForRun({ sessionId, runKind, planHash, control, onEvent, retryDispatch = null }) {
+      let handoffConsumed = false;
       return {
         descriptor: () => ({ kind: 'kimi_code_cli_acp_shadow', modelVersion: 'k3',
           promptVersion: 'roster_existing_prompt_via_kimi_acp_shadow_v1', trainingTruth: false }),
@@ -201,18 +272,42 @@ export async function createKimiCodeShadowDeliberationV1({ directory, instructio
           if (logicalCalls >= maxCalls) throw Error('KIMI_SHADOW_AUTHORIZED_CALLS_EXHAUSTED');
           const format = request.responseFormat;
           if (!format?.schema || !format.outputContractRef) throw Error('KIMI_SHADOW_OUTPUT_CONTRACT_REQUIRED');
-          const session = prepared || await newSession(); prepared = null;
-          const turn = ++logicalCalls, prefix = join(directory, 'turn-' + String(turn).padStart(2, '0'));
           const modelInput = JSON.stringify({ promptPack: request.promptPack, promptNodes: request.promptNodes,
             userMessage: request.userMessage, responseContract: request.responseContract });
           const prompt = JSON.stringify({ input: JSON.parse(modelInput), outputJsonSchema: format.schema,
             outputInstruction: 'Return exactly one JSON object matching outputJsonSchema. The host executes evidenceRequests through the existing read-only evidence interface; do not execute external tools.' });
+          const requestBodyHash=hash({model:'k3',instructions,prompt});
+          let providerHandoff,providerRetry;
+          if (retryDispatch) {
+            const target=retryDispatch.providerHandoff;
+            const sameProvider=!target&&retryDispatch.providerKind==='kimi_code_cli_acp_shadow'
+              &&retryDispatch.requestBodyHash===requestBodyHash;
+            if(handoffConsumed||retryDispatch.explicitSingleRetry!==true||!retryDispatch.retryAuthorizationId
+              ||!retryDispatch.requestId||!retryDispatch.requestBodyHash
+              ||retryDispatch.retryOfRequestId||retryDispatch.retryOfNotSentRequestId
+              ||!sameProvider&&(target?.providerKind!=='kimi_code_cli_acp_shadow'||target.modelVersion!=='k3')
+              ||retryDispatch.contextHash!==request.contextHash||retryDispatch.sessionId!==sessionId
+              ||request.sessionId!==sessionId||retryDispatch.roundKind!==request.roundKind
+              ||retryDispatch.roundIndex!==request.roundIndex
+              ||!isDeepStrictEqual(retryDispatch.outputContractRef,format.outputContractRef))
+              throw Error('KIMI_PROVIDER_HANDOFF_INVALID');
+            const lineage={version:1,previousRequestId:retryDispatch.requestId,
+              previousRequestBodyHash:retryDispatch.requestBodyHash,originalCostStatus:retryDispatch.costStatus,
+              authorizationId:retryDispatch.retryAuthorizationId,logicalRequestUnchanged:true};
+            if(sameProvider)providerRetry={...lineage,wireBodyPreserved:true};
+            else providerHandoff={...lineage,target:structuredClone(target),wireBodyPreserved:false};
+            handoffConsumed=true;
+          }
+          const session = prepared || await newSession(); prepared = null;
+          const turn = ++logicalCalls, prefix = join(directory, 'turn-' + String(turn).padStart(2, '0'));
           await fs.writeFile(prefix + '.request.private.json', JSON.stringify(request), { flag: 'wx', mode: 0o600 });
           let dispatch = { schemaVersion: 'starcraft_tmg_provider_dispatch_record_v1',
             requestId: 'kimi-shadow-' + randomUUID(), sessionId, runKind, planHash,
             roundKind: request.roundKind, roundIndex: request.roundIndex, contextHash: request.contextHash,
-            requestBodyHash: hash({ model: 'k3', instructions, prompt }), outputContractRef: format.outputContractRef,
+            requestBodyHash, outputContractRef: format.outputContractRef,
             providerKind: 'kimi_code_cli_acp_shadow', kimiSessionId: session.sessionId,
+            ...(providerHandoff?{providerHandoff}:{}),...(providerRetry?{providerRetry}:{}),
+            ...(retryDispatch?{retryOfRequestId:retryDispatch.requestId}:{}),
             status: 'reserved', costStatus: 'not_sent' };
           const record = async (status, extra = {}) => { dispatch = { ...dispatch, ...extra, status };
             await onEvent?.({ type: 'provider_dispatch', dispatch, at: new Date().toISOString() }); };
@@ -246,14 +341,17 @@ export async function createKimiCodeShadowDeliberationV1({ directory, instructio
             if (!rawText.trim()) throw Object.assign(Error('ROSTER_WORKSPACE_KIMI_EMPTY_RESPONSE'), {
               code: 'ROSTER_WORKSPACE_KIMI_EMPTY_RESPONSE', terminal });
             if (end.stopReason !== 'end_turn' || toolEvents) throw Error('KIMI_SHADOW_INCOMPLETE_OR_TOOL_USE');
-            const normalized = normalizeProviderJsonDocumentV1(rawText), output = JSON.parse(normalized.text);
-            const validation = validateStarcraftTmgProviderJsonSchemaValueV1(format.schema, output);
+            const {normalized,output}=decodeKimiCodeJsonReplyV1({request,rawText});
+            const validation = validateKimiCodeOutputBoundaryV1(format.schema,output,outputValidation);
             const receipt = { providerKind: 'kimi_code_cli_acp_shadow', modelVersion: 'k3', promptVersion: request.promptPack,
+              sessionId: request.sessionId, roundIndex: request.roundIndex,
               roundKind: request.roundKind, contextHash: request.contextHash, outputHash: hash(output),
+              ...(providerHandoff?{providerHandoff}:{}),...(providerRetry?{providerRetry}:{}),
               outputContractRef: format.outputContractRef, providerSchemaValid: validation.ok,
-              providerSchemaIssueCount: validation.issues.length, usage, latencyMs: Date.now() - started,
+              providerSchemaIssueCount: validation.deferredTo ? null : validation.issues.length, usage, latencyMs: Date.now() - started,
               kimiSessionId: session.sessionId, recordedModelRequests: terminal.recordedModelRequests, nativeTools: [],
-              providerStrictSchemaEnforced: false, schemaCheckedLocally: true, trainingTruth: false };
+              providerStrictSchemaEnforced: false, schemaCheckedLocally: !validation.deferredTo,
+              ...(validation.deferredTo ? {validationDeferredTo:validation.deferredTo}:{}), trainingTruth: false };
             receipt.receiptHash = hash(receipt);
             await fs.writeFile(prefix + '.receipt.private.json', JSON.stringify({ receipt, validation,
               normalizationKind: normalized.kind, stopReason: end.stopReason, firstOutputAt: active.firstOutputAt }, null, 2), { flag: 'wx', mode: 0o600 });
@@ -268,6 +366,11 @@ export async function createKimiCodeShadowDeliberationV1({ directory, instructio
             results.push(receipt); await progress({ type: 'prompt_completed', turn, receipt });
             return { output, receipt };
           } catch (error) {
+            const promptTimeout=!active.responseEnded&&error.message==='KIMI_ACP_TIMEOUT:session/prompt';
+            if(promptTimeout){
+              error.providerOriginalFailure=error.message;
+              error.code='ROSTER_WORKSPACE_AMBIGUOUS_DISPATCH_STOP';
+            }
             await checkpoint(active, active.responseEnded ? 'failed_complete_response' : 'interrupted', true);
             interruptions.push({ turn, ...active.lastCheckpoint,
               checkpointFailure: active.checkpointFailure || null,
@@ -276,11 +379,15 @@ export async function createKimiCodeShadowDeliberationV1({ directory, instructio
             await onEvent?.({ type: 'round_failed', roundKind: request.roundKind,
               roundIndex: request.roundIndex, replayed: false,
               code: error.code || 'ROSTER_WORKSPACE_KIMI_INTERRUPTED',
+              ...(error.failedOutputRecord?{failedOutputRecord:error.failedOutputRecord}:{}),
               usage: active.terminal?.usage || null,
               paidProviderCall: active.terminal?.usage ? true : null,
               latencyMs: Date.now() - started, dispatchRequestId: dispatch.requestId,
               at: new Date().toISOString() });
-            await record('shadow_failed', { failure: String(error.message).slice(0, 500) });
+            await record(error.failedOutputRecord?'completed_invalid':promptTimeout?'ambiguous':'shadow_failed', { failure: String(error.message).slice(0, 500),
+              ...(active.terminal?{providerTerminal:active.terminal}:{}),
+              ...(promptTimeout?{costStatus:'unknown',transportFailure:{kind:'kimi_acp_prompt_timeout',
+                requestDefinitelyNotSent:false,completeResponseReceived:false}}:{}) });
             throw error;
           } finally { active = null; await rpc('session/close', { sessionId: session.sessionId }).catch(() => {}); sessions.delete(session.sessionId); }
         },

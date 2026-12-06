@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "postgame_method_source_lock_v1",
+  "createdAt": "2026-11-10T10:35:17.993Z",
+  "sources": [
+    {
+      "repo": "microsoft/SkillOpt",
+      "commit": "ccfdcdf7ab50456e2556200499f2bccf1e1b43b2",
+      "url": "https://github.com/microsoft/SkillOpt/commit/ccfdcdf7ab50456e2556200499f2bccf1e1b43b2",
+      "date": "2026-11-07T12:57:48Z"
+    },
+    {
+      "repo": "AgenticEI/VISTA",
+      "commit": "62eab4e6c4d6b413a7a8d653fe6e9ba1f5c50486",
+      "url": "https://github.com/AgenticEI/VISTA/commit/62eab4e6c4d6b413a7a8d653fe6e9ba1f5c50486",
+      "date": "2026-10-28T11:46:47Z"
+    }
+  ],
+  "papers": [
+    {
+      "method": "WikiSkill",
+      "version": "2608.27454v1",
+      "runtime": "paper_reimplementation_pending"
+    },
+    {
+      "method": "Memento2",
+      "version": "2512.22716v3",
+      "runtime": "paper_reimplementation_pending"
+    }
+  ],
+  "rulesAuthority": "existing_product_only",
+  "implementedRoutes": 0
+}

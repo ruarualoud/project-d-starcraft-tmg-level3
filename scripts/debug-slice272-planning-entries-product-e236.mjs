@@ -1,0 +1,53 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {createRosterPlanningProductModuleV1} from '../packages/product-composition/roster-planning-product-module-v1.mjs';
+import {ROSTER_PLANNING_WORKSPACE_API_PREFIX as prefix} from '../packages/roster-planning-workspace/roster-planning-workspace-http-v1.mjs';
+import {compileRosterWorkflowExperimentV1} from '../packages/roster-strategist/roster-workflow-laboratory-v1.mjs';
+import {ROSTER_WORKFLOW_DRAFT_MUTATION_SCHEMA_V1,projectRosterWorkflowDraftArgumentsV1} from '../packages/roster-strategist/roster-workflow-draft-v1.mjs';
+import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
+import {RosterWorkflowDispatchPause} from '../packages/roster-strategist/roster-workflow-dispatch-control-v1.mjs';
+const consume=process.argv.includes('--consume');const final=consume||process.argv.includes('--final');const remaining=final||process.argv.includes('--remaining');
+const root=process.cwd(),out=process.argv[2],read=p=>fs.readFile(p,'utf8').then(JSON.parse),c=await read(out+'/case.json'),base=c.base+'/workspace/decision-workflows/'+c.id,art=base+'/artifacts/',original=await fs.readFile(base+'/workflow.json'),state=JSON.parse(original),draft=await read(art+c.draftRef+'.json'),env=await read(c.base+'/product-environment.json'),meta=await read(c.base+'/workspace/decision-product-journeys/'+c.id+'/journey.json');
+const report={status:'running',checks:[],paidCalls:0,injectedReplies:0},requests=[];let product;
+const save=()=>fs.writeFile(out+'/product.json',JSON.stringify(report,null,2));
+try{
+ const input={root,fixtureRoot:env.fixtureRoot,mapConfiguration:env.mapConfiguration,referenceArmyRecipes:env.referenceArmyRecipes,dataDirectory:out+'/product/workspace',deliberationFactory:{availability:()=>({available:true,paidProvider:false,modelVersion:'offline-e236'}),createForRun:async()=>({deliberate:async request=>{
+  const assignment=request.promptNodes.find(n=>n.kind==='workflow_role_assignment');requests.push({role:request.roundKind,workId:assignment.workId});
+  await fs.writeFile(out+'/request-'+requests.length+'.json',JSON.stringify(request));
+  if(assignment.workId!=='product:initial-army-and-plan'||report.injectedReplies)throw new RosterWorkflowDispatchPause('e236-next-operation-boundary');
+  const whole=assignment.inputs.wholeDraft.value;assert.equal(whole.planningOptions.selected,'restructure');
+  const m={unitsToUpsert:draft.candidateInput.units.map(u=>({unitInstanceId:u.unitInstanceId,recordKey:u.recordKey,compositionKind:u.compositionKind,upgradeSelections:u.upgrades.map(v=>({...v,nominatedModelId:v.nominatedModelId??null}))})),unitIdsToRemove:[],tacticalCardRecordKeys:draft.candidateInput.tacticalCardRecordKeys,retainedSectionReasons:[],rosterBranchSelection:null,rosterCandidateSelection:null,plan:Object.fromEntries(Object.keys(ROSTER_WORKFLOW_DRAFT_MUTATION_SCHEMA_V1.properties.plan.properties).map(k=>[k,structuredClone(draft.plan[k]??null)]))};
+  const output={action:'finish',publicReason:'工程注入历史文本，仅检验同步与事实审查；不是新生成策略。',reads:[],catalogueQueries:[],decisions:[{disposition:'revise',publicReason:'工程注入：补入最后Marine，并携带已定位的旧Plan段落以验证事实检查覆盖。',evidenceNumbers:[],alternatives:['保留建设中军表'],nextInvestigation:null,workflowBlocker:null,comparisonDesignRequest:null,comparisonClosureRequest:null,dataQuestions:[],strategicChanges:[{intentPath:'publicSummaryText',beforeIntent:'尚无Plan',afterIntent:m.plan.publicSummaryText,decisionConsequence:'建立与补齐军表共同提交的初稿；旧段落为工程错误注入，仍须事实审查'}],mutation:projectRosterWorkflowDraftArgumentsV1(m).mutation}]};
+  report.injectedReplies++;return {output,receipt:{providerKind:'offline_engineering_injection',paidProviderCall:false,contextHash:request.contextHash,roundKind:request.roundKind,sessionId:request.sessionId,roundIndex:request.roundIndex,outputHash:hash(output),outputContractRef:request.responseFormat.outputContractRef}};
+ }})}};
+ product=await createRosterPlanningProductModuleV1(input);
+ const http=async(method,suffix,body)=>{const r=await product.handle({method,pathname:prefix+suffix,...(body?{body}:{})});assert(r.response?.ok,JSON.stringify(r));return r.response;};
+ const oldSummary=state.evidence.find(e=>e.id==='draft:r5:summary'),r5=await read(art+oldSummary.artifactRef+'.json');
+ const created=remaining&&!consume?{workflow:{workflowId:(await read(out+'/product.json')).workflowId}}:await http('POST','/workflows',{mode:'editable',setup:meta.seed.setup,candidateInput:r5.candidateInput,planningEntry:'restructure'});const id=created.workflow.workflowId;report.workflowId=id;await save();
+ let run=await product.openDecisionWorkflow({runId:id,setup:meta.seed.setup,candidateInput:r5.candidateInput});
+ if(!consume){
+ const before=await run.inspect(),medic=draft.candidateInput.units.filter(u=>u.recordKey==='army_units:medic').at(-1).unitInstanceId;
+ const order={orderId:'planning-options',purpose:'工程验证显式候选重构，不判断策略优劣',experimentScope:{kind:'rules_resource_check',decisionQuestion:'删一Medic后能否产生真实合法补位；不同卡牌组合能否审计？',decisionImpact:'验证新入口共用产品工具',participantUnitIds:[],scenarioDescription:'候选审计，无对局',stopPredicate:'三份候选查询返回',collectScenarioExperience:false,hypothesisTest:null},scenarioAssumptions:[],stopAndReturnToModelWhen:'候选返回',steps:[
+ {stepId:'restructure',operation:'builder_branches',argumentsJson:JSON.stringify({candidateInput:draft.candidateInput,candidateEdits:{unitIdsToRemove:[medic]},excludedNewUnitRecordKeys:['army_units:medic'],preserveUnitIds:draft.candidateInput.units.filter(u=>u.recordKey==='army_units:medic'&&u.unitInstanceId!==medic).map(u=>u.unitInstanceId),maximumEvaluations:24,generationPolicy:'mixed_breadth_first_v4'}),bindings:[],guards:[],publicReason:'移除明确单位后由Native有限补位'},
+ ...['dropship','factory'].map(name=>({stepId:name,operation:'builder_audit',argumentsJson:JSON.stringify({candidateInput:draft.candidateInput,candidateEdits:{tacticalCardEdits:{add:['tactical_cards:'+name]}}}),bindings:[],guards:[],publicReason:'验证不同能力卡组合的候选合法性；不等于已使用能力'}))]};
+ const namespace=final?'e236-capacity':remaining?'e236-constrained':'e236-options';if(remaining)order.steps=order.steps.slice(0,1);
+ if(final)order.steps=[{stepId:'explicit-replacement',operation:'builder_audit',argumentsJson:JSON.stringify({candidateInput:draft.candidateInput,candidateEdits:{unitIdsToRemove:[medic],tacticalCardEdits:{add:['tactical_cards:dropship']},unitsToUpsert:[{unitInstanceId:'e236-replacement-marine',recordKey:'army_units:marine',compositionKind:'small',upgrades:[{upgradeName:'Rocket Launcher'}]}]}}),bindings:[],guards:[],publicReason:'明确用200矿Marine+Rocket替换200矿Medic配装，新增Dropship提供Core容量；只是工程候选，不是模型选定策略'}];
+ await run.enqueue(compileRosterWorkflowExperimentV1({scope:before.scope,namespace,order}));await run.advance({concurrency:1});
+ const queried=await run.inspect();const results=[];for(const step of order.steps){const w=queried.work.find(w=>w.id===namespace+':'+step.stepId);assert.equal(w.status,'evidence_ready',JSON.stringify(w.failure));const result=await run.readArtifact(w.resultRef);results.push({step:step.stepId,ref:w.resultRef,result});}
+ if(final){const replacement=results[0];assert.equal(replacement.result.value.receipt.status,'legal');assert.equal(replacement.result.value.receipt.summary.mineralSpent,2000);await fs.writeFile(out+'/explicit-replacement.json',JSON.stringify(replacement));results.splice(0,results.length,...await read(out+'/candidate-results-constrained.json'));report.checks.push('真实Native验证：移除一Medic＋Dropship容量＋Marine/Rocket，2000矿160气，保留两Medic');}
+ else if(remaining)results.push(...(await read(out+'/candidate-results.json')).slice(1));
+ if(!final)await fs.writeFile(out+'/candidate-results'+(remaining?'-constrained':'')+'.json',JSON.stringify(results));
+ const branches=results[0].result.value.receipt.branches;assert(branches.length&&branches.every(b=>!b.candidateInput.units.some(u=>u.unitInstanceId===medic)&&b.candidateInput.units.filter(u=>u.recordKey==='army_units:medic').length===2));
+ for(const row of results.slice(1))assert.equal(row.result.value.receipt.status,'legal',JSON.stringify(row.result.value));
+ const constraints=results[0].result.value.receipt.searchScope.bounds;assert.deepEqual(constraints.excludedNewUnitRecordKeys,['army_units:medic']);for(const b of branches)for(const id of constraints.preserveUnitIds)assert.deepEqual(b.candidateInput.units.find(u=>u.unitInstanceId===id),draft.candidateInput.units.find(u=>u.unitInstanceId===id));
+ report.checks.push('约束补位保留两Medic且不改变其配装；首个有限页1930矿不冒充无解；两条卡牌组合原审计复用');await save();
+ }else{report.checks.push(...(await read(out+'/product-consumption-fixture-failure.json')).checks);await save();}
+ await http('POST','/workflows/'+id+'/run');let current;const started=Date.now();do{await new Promise(r=>setTimeout(r,300));current=(await http('GET','/workflows/'+id)).workflow;}while(current.running&&Date.now()-started<120000);await product.closeDecisionWorkflows();
+ const after=await run.inspect(),committed=await run.currentDraft();await fs.writeFile(out+'/committed-draft.json',JSON.stringify(committed));
+ assert.equal(committed.revision,1,JSON.stringify(current.failure));assert.equal(committed.planSynchronization.currentNativeFacts.summary.startingSupply,11);assert(committed.planSynchronization.lastRosterChange.unitChanges.some(u=>u.kind==='added'));assert(requests.some(r=>r.role==='roster_workflow_local_teach'),'HTTP must reach successor Teach');
+ report.checks.push('HTTP实际作者请求包含重构入口，原生提交产生当前事实/具体差异并自动到Teach后继');await save();
+ await run.requestFinalReviews();const reviews=await run.inspect(),inv=reviews.work.find(w=>w.inputs?.atomicReviewItem?.value?.checkId==='component_facts:selected_inventory');assert(inv);for(const section of ['deploymentConcept','lossResourceBudget','invalidationTriggers'])assert(Object.values(inv.inputs).some(i=>i.id==='draft:r1:plan:'+section));
+ report.checks.push('正式审核父域和库存子项均收到部署、损失及重规划原文');await save();
+ product=null;const coldProduct=await createRosterPlanningProductModuleV1({...input,deliberationFactory:null});product=coldProduct;const cold=(await coldProduct.handle({method:'GET',pathname:prefix+'/workflows/'+id})).response.workflow;assert.equal(cold.draft.planningEntry,'restructure');assert.deepEqual(cold.draft.planSynchronization,committed.planSynchronization);assert.equal(hash((await fs.readFile(base+'/workflow.json')).toString()),hash(original.toString()));
+ report.checks.push('产品冷恢复保留入口、差异、原生事实和待审核范围；原r9未改');report.status='passed';
+}catch(e){report.status='failed';report.error={message:e.message,stack:e.stack};process.exitCode=1;}finally{await product?.closeDecisionWorkflows();report.requests=requests;await save();console.log(JSON.stringify(report));}

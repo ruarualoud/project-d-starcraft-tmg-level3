@@ -8,7 +8,7 @@ name: development-environment-guardrail
 on:
   push:
     branches:
-      - codex/starcraft-integration-20260921
+      - 'codex/**'
   pull_request:
 
 permissions:
@@ -29,3 +29,6 @@ jobs:
 
       - name: Run the focused environment verifier
         run: node scripts/verify-development-environment-v1.mjs
+
+      - name: Verify current source and generated view
+        run: node scripts/verify-development-navigation.mjs

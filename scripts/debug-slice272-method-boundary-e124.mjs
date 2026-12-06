@@ -1,0 +1,38 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {gzipSync,gunzipSync} from 'node:zlib';
+import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
+import {createRosterDecisionWorkspaceRunV1} from '../packages/roster-planning-workspace/roster-decision-workspace-run-v1.mjs';
+const nav=JSON.parse(await fs.readFile('build/e123-live-current.json')),source=nav.workflowDirectory;
+const prior='build/slice272-role-authority-e124-rsIgHh',out=await fs.mkdtemp('build/slice272-method-boundary-e124-');
+const c=JSON.parse(gunzipSync(await fs.readFile(prior+'/checkpoint.json.gz')));let state=c.state,memory=new Map(c.memory),stop=false,captured;
+const original=async ref=>JSON.parse(await fs.readFile(source+'/artifacts/'+ref+'.json'));
+const store={load:async()=>structuredClone(state),save:async s=>{state=structuredClone(s);},get:async ref=>memory.has(ref)?structuredClone(memory.get(ref)):original(ref),put:async v=>{const ref=hash(v);memory.set(ref,structuredClone(v));return ref;}};
+const report={checks:[],providerCalls:0,nativeCalls:0,originalWrites:0};
+const baselineHash=hash((await fs.readFile(source+'/workflow.json')).toString());
+const make=()=>createRosterDecisionWorkspaceRunV1({workflowStore:store,scope:state.scope,sessionId:'e124-method-isolated',laboratory:{labDescriptor:()=>({sourceStateHash:state.scope.source,rulesRuntimeHash:state.scope.rules})},shouldStopReadQuery:()=>stop,onRequest:r=>{captured=structuredClone(r);stop=true;},deliberation:{deliberate:async()=>{report.providerCalls++;assert.fail('Capture only');}}});
+try{
+ const paid=await original('ad4f4cf58c20dc8167b768ea41cc7ea30cf3a803926caa7c110d2ffd268d0eac');const a=paid.promptNodes.find(n=>n.kind==='workflow_role_assignment');
+ assert.ok(a.inputs.strategicHypothesisChallenge?.value,'Actual historical input demonstrates strategic challenge inline');
+ const originalWork=state.work.find(w=>w.id===nav.parentMethodId),id='e124-method-boundary-probe';
+ let run=await make();await run.enqueue([{id,role:originalWork.role,bindings:state.scope,inputs:structuredClone(originalWork.inputs)}]);
+ await run.advance({concurrency:1,priorityComparisonPurposeWorkId:id});
+ assert.equal(captured?.roundKind,'roster_workflow_experiment_planner');
+ const actual=captured.promptNodes.find(n=>n.kind==='workflow_role_assignment');
+ assert.equal(actual.inputs.localObligation.value.assignedTask.workId,id);
+ assert.equal(actual.inputs.localObligation.value.newExperimentAuthority,'existing_delegated_scope_only');
+ assert.equal(actual.inputs.strategicHypothesisChallenge.source,'deferred_context');
+ const handle=actual.inputs.strategicHypothesisChallenge,e=state.evidence[handle.evidenceNumber-1];
+ const saved=await store.get(e.artifactRef);
+ assert.ok(saved.inputs.strategicHypothesisChallenge.value,'Deferred input remains exactly readable, not deleted');
+ assert.ok(captured.promptNodes.some(n=>n.kind==='role_responsibility_boundary'));
+ report.checks.push('same-product-method-keeps-own-task-and-retrievable-strategic-background');
+ await fs.writeFile(out+'/request.json.gz',gzipSync(JSON.stringify(captured)));
+ await fs.writeFile(out+'/checkpoint.json.gz',gzipSync(JSON.stringify({state,memory:[...memory]})));
+ const requestRef=state.work.find(w=>w.id===id).operationState?.pending?.requestRef;
+ state=JSON.parse(JSON.stringify(state));stop=true;run=await make();const cold=(await run.inspect()).work.find(w=>w.id===id);
+ assert.equal(cold.operationState?.pending?.requestRef,requestRef);
+ assert.equal(hash((await fs.readFile(source+'/workflow.json')).toString()),baselineHash);
+ report.checks.push('cold-product-preserves-method-request-and-original-D');report.pass=true;
+}catch(e){report.pass=false;report.error=e.message;report.stack=e.stack?.split('\n').slice(0,7);process.exitCode=1;}
+await fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));console.log(JSON.stringify({out,...report}));

@@ -34,6 +34,23 @@ export function resolveTicket23AgentAgentInteractionModeV1({
       evidenceDirectory, "seats", seatKey, "provider",
       "live-decisions.sqlite")));
     if (bothPresent) break;
+    const prefixPath = path.join(evidenceDirectory, "fork-provenance.json");
+    const runnerPath = path.join(evidenceDirectory, "runner-private.json");
+    if (existsSync(prefixPath) && existsSync(runnerPath)) {
+      const prefix = JSON.parse(readFileSync(prefixPath, "utf8"));
+      const runner = JSON.parse(readFileSync(runnerPath, "utf8"));
+      if (!prefix.sourceRunId || path.basename(prefix.sourceRunId) !== prefix.sourceRunId
+        || prefix.sourceRunId === "." || prefix.sourceRunId === ".."
+        || prefix.sourceRoomId !== runner.fork?.sourceRoomId
+        || prefix.sourceRunId !== runner.fork?.sourceRunId
+        || prefix.throughStateRevision !== runner.fork?.throughStateRevision
+        || (expectedRoomId && runner.roomId !== expectedRoomId)) {
+        fail("SLICE248_RESUME_INTERACTION_MODE_ANCESTRY_INVALID");
+      }
+      expectedRoomId = prefix.sourceRoomId;
+      evidenceDirectory = path.join(path.dirname(evidenceDirectory), prefix.sourceRunId);
+      continue;
+    }
     const privatePath = path.join(evidenceDirectory, "fork-private.json");
     const receiptPath = path.join(evidenceDirectory, "fork-receipt.json");
     if (!existsSync(privatePath) || !existsSync(receiptPath)) {

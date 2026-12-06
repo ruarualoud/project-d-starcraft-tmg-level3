@@ -1,0 +1,39 @@
+// Concrete D review-resolution/old-command confusion; no paid calls or original writes.
+import fs from 'node:fs/promises';import path from 'node:path';import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {focusRosterWorkflowCorrectionRequestV1} from '../packages/roster-strategist/roster-workflow-correction-context-v1.mjs';
+import {createRosterDecisionWorkspaceRunV1} from '../packages/roster-planning-workspace/roster-decision-workspace-run-v1.mjs';
+import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
+const root=path.resolve(import.meta.dirname,'..'),copy=structuredClone,source=root+'/build/slice272-product-generation-v645-SHfF8N/workspace/decision-workflows/decision-92f6d019-8033-4b31-8d80-25900e9892f3',out=await fs.mkdtemp(root+'/build/slice272-review-method-boundary-e72-');
+const bytes=await fs.readFile(source+'/workflow.json'),original=JSON.parse(bytes),memory=new Map();let state=copy(original),captured,stop=false,mode='capture';
+const report={status:'running',checks:[],providerCalls:0,nativeCalls:0,productionWrites:0,injectedReplies:0};
+const get=async ref=>memory.has(ref)?copy(memory.get(ref)):JSON.parse(await fs.readFile(source+'/artifacts/'+ref+'.json','utf8'));
+const store={load:async()=>copy(state),save:async v=>{state=copy(v)},get,put:async v=>{const ref=createHash('sha256').update(JSON.stringify(v)).digest('hex');memory.set(ref,copy(v));return ref}};
+const target=state.work.find(w=>w.id==='review-resolution:r24:map_and_arrival:order-repair0'),parent=state.work.find(w=>w.id===target.orderRepairOf);
+const publish=async value=>{const artifactRef=await store.put(value);return {id:'fixture-context:'+artifactRef,artifactRef,evidenceNumber:99001,kind:'interpretation',title:'exact background'};};
+try{
+ if(process.argv[2]!=='--product-only'){const old=await get(parent.operationState.calls.at(-1).requestRef),focused=await focusRosterWorkflowCorrectionRequestV1({request:copy(old),directory:old.roleCommunication.evidenceNumbers,publishContext:publish});
+ const context=focused.request.promptNodes.find(n=>n.kind==='fact_method_context');assert.ok(context,'Final-review fact method bypasses current-assignment isolation');assert.equal(context.assignmentKind,'final_review_resolution');
+ const inputs=focused.request.promptNodes.find(n=>n.kind==='workflow_role_assignment').inputs,prior=old.promptNodes.find(n=>n.kind==='workflow_role_assignment').inputs;
+ assert.deepEqual(inputs.reviewIssues,prior.reviewIssues);assert.deepEqual(inputs.localObligation,prior.localObligation);
+ for(const [key,value]of Object.entries(prior))if(/^priorInvestigation(?:Conclusion|Review)\d+$|^completedInquiryDecision\d+$/u.test(key)){assert.equal(inputs[key].bodyOmitted,true,key);const body=await get(focused.source.artifactRef);assert.deepEqual(body.inputs[key],value);}
+ for(const row of inputs.priorInvestigationEvidence.value.controlReturns)if(row.originalQuestion)assert.equal(row.originalQuestion.currentExecutionAuthority,false);
+ report.checks.push('真实D审核入口保持当前reviewIssues，旧结论/命令精确可读且无执行权限');}
+ const descriptor=state.work.findLast(w=>w.inputs?.tools?.value?.laboratory).inputs.tools.value,participants=await get(state.evidence.findLast(e=>e.id.startsWith('participant-source:')).artifactRef),number=state.evidence.findIndex(e=>e.id==='draft:r24:plan:scoreRoute')+1;
+ const deny=()=>{report.nativeCalls++;assert.fail('Unexpected Native/Builder')},restore=async({receipt})=>assert.equal(typeof receipt.branchStateHash,'string');
+ const laboratory={...Object.fromEntries(descriptor.operations.map(o=>[o.method,deny])),labDescriptor:()=>copy(descriptor.laboratory),readParticipantConfigurations:()=>copy(participants),describeComparisonInterventions:()=>copy(descriptor.nativeInterventions),describeMapQueries:()=>copy(descriptor.mapQueries),restoreHypotheticalBranch:restore,restoreNativeActionBranch:restore,restoreFormationSelectionBranch:restore,restoreProjectedScenarioBranch:restore};
+ const make=()=>createRosterDecisionWorkspaceRunV1({workflowStore:store,scope:state.scope,sessionId:'e72-review-method',laboratory,builderPort:{evaluateRosterCandidate:deny},createDraftContext:deny,shouldStopReadQuery:()=>stop,onRequest:r=>{captured=copy(r);if(mode==='capture')stop=true},onReply:()=>{stop=true},deliberation:{deliberate:async r=>{
+  report.injectedReplies++;assert.notEqual(mode,'capture');const output={action:mode==='read'?'read':'conclude',publicReason:'ENGINEERING FIXTURE: preserve failed query and current review scope; no proof of future control.',reads:mode==='read'?[{evidenceNumber:number,pointer:''}]:[],catalogueQueries:[],stepEdits:null,completionStepId:null,conclusion:mode==='read'?null:{status:'strategy_required',answer:'ENGINEERING FIXTURE: saved scoreRoute is an authored intent. The unexecuted old inspection proposal does not answer the current joint-control predicate. Return the choice of an authorized bounded method or Plan revision to its owner; no arrival/control is proven.',evidenceNumbers:[number],nativeFacts:[],conditions:['No Native execution or whole-army future rehearsal.'],hypothesisAssessments:[]},unresolvedQuestions:mode==='read'?[]:['Current review asks whole-army round-2 control, which the failed saved-source read has not measured; owner must choose an applicable bounded method or revise the claim.']};
+  return {output,receipt:{providerKind:'offline_injection',paidProviderCall:false,contextHash:r.contextHash,roundKind:r.roundKind,sessionId:r.sessionId,roundIndex:r.roundIndex,outputHash:hash(output),outputContractRef:r.responseFormat.outputContractRef}};
+ }}});
+ let run=await make();await run.advance({concurrency:1,priorityComparisonPurposeWorkId:target.id});
+ assert.equal(captured.roleCommunication.workId,target.id);const current=captured.promptNodes.find(n=>n.kind==='fact_method_context');assert.equal(current.assignmentKind,'final_review_resolution');
+ const a=captured.promptNodes.find(n=>n.kind==='workflow_role_assignment');assert.equal(a.inputs.localObligation.value.goalWorkId,parent.id);assert.deepEqual(a.inputs.localObligation.value.originalGoal.inputs.reviewIssues,parent.inputs.reviewIssues);assert.equal(captured.responseFormat.schemaName,'roster_work_order_edit_command_v1');
+ report.checks.push('同Product修复子任务沿typed graph继承正确审核目标与原错误，不从ID/文本猜测');
+ mode='read';stop=false;run=await make();await run.advance({concurrency:1,priorityComparisonPurposeWorkId:target.id});assert.equal(state.work.find(w=>w.id===target.id).status,'needs_model_choice');
+ mode='conclude';stop=false;run=await make();await run.advance({concurrency:1,priorityComparisonPurposeWorkId:target.id});const after=state.work.find(w=>w.id===target.id);assert.equal(after.status,'evidence_ready',JSON.stringify({failure:after.failure,correction:after.operationState.correction}));
+ const result=await get(after.resultRef);await fs.writeFile(out+'/result-artifact.json',JSON.stringify(result));assert.equal(state.draftRef,original.draftRef);assert.deepEqual(state.work.find(w=>w.id===parent.id),parent);
+ const saved=copy(after);run=await make();assert.deepEqual((await run.inspect()).work.find(w=>w.id===target.id),saved);
+ report.checks.push('真实证据读→明确strategy_required回交→持久/冷恢复；旧失败/草案/原审核不变，Native0');report.status='passed';
+}catch(error){report.status='failed';report.error={message:error.message,code:error.code,stack:error.stack?.split('\n').slice(0,8)};process.exitCode=1;}
+assert.deepEqual(await fs.readFile(source+'/workflow.json'),bytes);if(captured)await fs.writeFile(out+'/request.json',JSON.stringify(captured));await fs.writeFile(out+'/checkpoint.json',JSON.stringify(state));await fs.mkdir(out+'/artifacts',{recursive:true});for(const [ref,value]of memory)await fs.writeFile(out+'/artifacts/'+ref+'.json',JSON.stringify(value));await fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));console.log(JSON.stringify({directory:out,...report}));

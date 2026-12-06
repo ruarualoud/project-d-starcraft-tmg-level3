@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 
+import { TICKET23_AGENT_AGENT_MAX_APPLIED_ACTIONS_V1 } from
+  "./support/ticket23-agent-agent-execution-limits-v1.mjs";
+
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { appendFile, copyFile, mkdir, readFile, readdir, rename, writeFile } from
@@ -17,17 +20,19 @@ import { isStarcraftTmgTransientControlPlaneReadFailureV1,
   "../packages/online-agent-session/durable-agent-action-boundary-v1.mjs";
 import { isStarcraftTmgHistoricalResumeFindingV1 } from
   "../packages/online-agent-session/decision-recovery-policy-v1.mjs";
-import { advanceCompletedDriveProgressV1 } from
+import { advanceCompletedDriveProgressV1, hasInitializedRoundCheckpointV1 } from
   "../packages/online-agent-session/completed-drive-progress-v1.mjs";
 import { resolveTicket23AgentAgentInteractionModeV1 } from
   "./support/ticket23-agent-agent-resume-interaction-mode-v1.mjs";
 import { resolveTicket23VersionedCostAncestryV1 } from
   "./support/ticket23-agent-agent-cost-ancestry-v1.mjs";
+import { inspectTerminalActionAccountingV1 } from
+  "../packages/training-data/terminal-decision-history-v1.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SERVER = path.join(ROOT,
   "scripts/serve-ticket-23-slice-248-agent-agent-web-v1.mjs");
-const MAX_ACTIONS = 512;
+const MAX_ACTIONS = TICKET23_AGENT_AGENT_MAX_APPLIED_ACTIONS_V1;
 const MATCH_TIMEOUT_MS = 36 * 60 * 60_000;
 const SEATS = Object.freeze(["player1", "player2"]);
 const BLOCKING_SEVERITIES = new Set(["Critical", "High"]);
@@ -371,7 +376,7 @@ async function main() {
   ensure(!hasPregameConfiguration || (!resumeDirectory && !forkSourceDirectory),
     "SLICE272_PREGAME_MODE_CANNOT_RESUME_OR_FORK");
   ensure(!forkSourceDirectory || Number.isSafeInteger(forkThroughRevision)
-    && forkThroughRevision > 0, "SLICE265_FORK_REVISION_INVALID");
+    && forkThroughRevision >= 0, "SLICE265_FORK_REVISION_INVALID");
   const checkpointArgument = process.argv.find((entry) =>
     entry.startsWith("--checkpoint-after-additional-actions="));
   const checkpointAfterAdditionalActions = checkpointArgument
@@ -632,13 +637,23 @@ async function main() {
   }
 
   async function captureReviewViews(seatKey, actionType, revision,
-    phase = "applied") {
+    phase = "applied", terminal = false) {
     const board = await captureElement(
       page.locator('[aria-label^="战场；"], [aria-label^="Battlefield;"]'),
       seatKey, actionType, revision, "complete-board", phase);
-    const control = await captureElement(
-      page.getByTestId("agent-agent-match-control"), seatKey, actionType,
-      revision, "agent-control", phase);
+    const controlLocator = page.getByTestId("agent-agent-match-control");
+    // A terminal Rules receipt needs no further action controls. Refreshing
+    // the page can remount their status reader while the terminal export is
+    // busy. Keep the actual page evidence without making that optional UI
+    // prevent receipt accounting/export. Nonterminal controls remain required.
+    const control = terminal && !await controlLocator.first().isVisible()
+      ? { screenshot: await capture(seatKey, actionType, revision,
+        `${phase}-terminal-control-unavailable`),
+        captureMode: "full_page_terminal_fallback",
+        warning: { code: "TERMINAL_ACTION_CONTROL_UNAVAILABLE",
+          authoritativeTerminal: true, actionReexecuted: false } }
+      : await captureElement(controlLocator, seatKey, actionType,
+        revision, "agent-control", phase);
     return {
       boardScreenshot: board.screenshot,
       controlScreenshot: control.screenshot,
@@ -666,7 +681,8 @@ async function main() {
       const screenshot = await capture(seatKey, actionType,
         trace.postStateRevision);
       const reviewViews = await captureReviewViews(seatKey, actionType,
-        trace.postStateRevision);
+        trace.postStateRevision, "applied", manifestValue.state?.terminal === true
+          || manifestValue.state?.gameOver === true);
       observeTiming("capture_applied_action", captureStarted, {
         stateRevision: trace.postStateRevision,
       });
@@ -924,28 +940,49 @@ async function main() {
     await mkdir(path.join(outputDirectory, "screenshots"), {
       recursive: true, mode: 0o700,
     });
+    // Resume owns its accumulated evidence; a fork prefix is only seeded
+    // when this branch has not recorded any actions yet.
+    if (entry.resumed) {
+      const actionPath = path.join(outputDirectory, "actions.ndjson");
+      if (actions.length === 0 && existsSync(actionPath)) {
+        actions.push(...(await readFile(actionPath, "utf8")).split(/\n/u)
+          .filter(Boolean).map((line) => JSON.parse(line)));
+      }
+    }
     if (entry.fork && actions.length === 0) {
-      const sourceRows = (await readFile(path.join(forkSourceDirectory,
+      const prefixSourceDirectory = forkSourceDirectory || entry.fork.sourceDirectory
+        || path.join(path.dirname(resumeDirectory), entry.fork.sourceRunId);
+      const prefixThroughRevision = forkThroughRevision || entry.fork.throughStateRevision;
+      const sourceRows = (await readFile(path.join(prefixSourceDirectory,
         "actions.ndjson"), "utf8")).split(/\n/u).filter(Boolean)
         .map((line) => JSON.parse(line)).filter((row) =>
-          Number(row.postStateRevision) <= forkThroughRevision);
+          Number(row.postStateRevision) <= prefixThroughRevision);
       const transitionByRevision = new Map(entry.fork.replayedTransitions.map(
         (transition) => [Number(transition.sourceStateRevision), transition]));
+      const copiedPrefixScreenshots = new Map();
       for (const row of sourceRows) {
         const transition = transitionByRevision.get(
           Number(row.postStateRevision));
         if (!transition) continue;
-        let screenshot = null;
-        if (row.screenshot) {
-          const sourceScreenshot = path.join(forkSourceDirectory,
-            row.screenshot);
+        const screenshots = {};
+        for (const field of ["screenshot", "boardScreenshot", "controlScreenshot",
+          "preActionScreenshot", "preActionBoardScreenshot", "preActionControlScreenshot"]) {
+          screenshots[field] = null;
+          if (!row[field]) continue;
+          if (copiedPrefixScreenshots.has(row[field])) {
+            screenshots[field] = copiedPrefixScreenshots.get(row[field]);
+            continue;
+          }
+          const sourceScreenshot = path.join(prefixSourceDirectory, row[field]);
           if (existsSync(sourceScreenshot)) {
             screenshotCount += 1;
-            screenshot = `screenshots/${String(screenshotCount).padStart(
+            const screenshot = `screenshots/${String(screenshotCount).padStart(
               4, "0")}-fork-r${String(row.postStateRevision).padStart(
-              3, "0")}-${path.basename(row.screenshot)}`;
+              3, "0")}-${path.basename(row[field])}`;
             await copyFile(sourceScreenshot, path.join(outputDirectory,
               screenshot));
+            screenshots[field] = screenshot;
+            copiedPrefixScreenshots.set(row[field], screenshot);
           }
         }
         actions.push({
@@ -954,7 +991,7 @@ async function main() {
           receiptHash: transition.branchJournalHash,
           postStateRevision: transition.branchStateRevision,
           postStateHash: transition.branchStateHash,
-          screenshot,
+          ...screenshots,
           screenshotObservedStateRevision: transition.branchStateRevision,
           historicalUiReconstructionRequired: false,
           providerCalls: 0,
@@ -974,11 +1011,6 @@ async function main() {
         });
     }
     if (entry.resumed) {
-      const actionPath = path.join(outputDirectory, "actions.ndjson");
-      if (existsSync(actionPath)) {
-        actions.push(...(await readFile(actionPath, "utf8")).split(/\n/u)
-          .filter(Boolean).map((line) => JSON.parse(line)));
-      }
       const files = await readdir(path.join(outputDirectory, "screenshots"));
       screenshotCount = files.reduce((maximum, filename) => Math.max(maximum,
         Number(/^(\d{4})-/u.exec(filename)?.[1] || 0)), 0);
@@ -1136,15 +1168,8 @@ async function main() {
     await progress("running", { manifest: current, roomId: entry.roomId });
     const checkpointTargetActionCount = checkpointAfterAdditionalActions === null
       ? null : initialRecordedActionCount + checkpointAfterAdditionalActions;
-    const requestedRoundInitialized = (manifestValue) => {
-      if (checkpointAfterRoundInitialized === null
-        || Number(manifestValue?.state?.round || 0)
-          < checkpointAfterRoundInitialized
-        || manifestValue?.state?.phase !== "movement") return false;
-      const latest = manifestValue?.recentAcceptedTransitions?.at(-1)
-        ?.receipt?.action;
-      return latest?.actionType === "choose_first_actor";
-    };
+    const requestedRoundInitialized = (manifestValue) =>
+      hasInitializedRoundCheckpointV1(manifestValue, checkpointAfterRoundInitialized);
     const deadline = Date.now() + MATCH_TIMEOUT_MS;
     let completedDriveProgress = { stateRevision: Number(current.room?.stateRevision || 0),
       actionCount: actionCount(current), noProgressCompletions: 0 };
@@ -1168,6 +1193,19 @@ async function main() {
         pageScreenshot: preActionScreenshot,
         ...preActionReviewViews,
       });
+      if (completedDriveProgress.halt) {
+        const stopped = { schema: "ticket23_slice248_agent_agent_web_pause_v1",
+          ticket: 23, slice: 248, roomId: entry.roomId,
+          stateRevision: current.room?.stateRevision ?? null,
+          actionCount: actionCount(current), ...completedDriveProgress.halt,
+          matchContinued: false };
+        await writeJsonAtomic(path.join(outputDirectory, "paused-drive.json"), stopped, 0o600);
+        await progress(stopped.status, { manifest: current, roomId: entry.roomId,
+          stopReason: stopped.reason, failureCodes: stopped.codes,
+          matchContinued: false });
+        process.stdout.write(JSON.stringify(stopped) + "\n");
+        return;
+      }
       await progress("running", { manifest: current, roomId: entry.roomId });
       if (completedDriveProgress.retryAfterMs > 0) {
         await sleep(completedDriveProgress.retryAfterMs);
@@ -1231,15 +1269,49 @@ async function main() {
     current = await manifest();
     ensure(current.state?.terminal === true || current.state?.gameOver === true,
       "SLICE248_MATCH_NOT_TERMINAL", { state: current.state });
+    if (!current.evolutionExport?.terminal) {
+      await progress("exporting",{manifest:current,roomId:entry.roomId});
+      // The authoritative game is already complete. Resume only its existing
+      // terminal export; never queue another player action or call a model.
+      const response = await fetch(entry.origin + "/__ticket23/a2a/drive", {
+        method:"POST", headers:{"content-type":"application/json",
+          "x-ticket23-runner-token":entry.runnerToken},
+        body:JSON.stringify({exportOnly:true}), signal:AbortSignal.timeout(300000),
+      });
+      const submitted=await response.json();
+      ensure(response.ok&&submitted.ok,"SLICE263_TERMINAL_EXPORT_RECOVERY_REJECTED",{status:response.status,reason:submitted.reason});
+      while(Date.now()<deadline){
+        let status;
+        try {
+          status=await driveStatus(300_000);
+        } catch (error) {
+          if (server?.processState?.exitObserved
+            || !isStarcraftTmgTransientControlPlaneReadFailureV1(error)) throw error;
+          // An observation failure does not cancel the already queued export.
+          // Poll the same job; never submit another job or replay on this path.
+          observeTiming("terminal_export_status_read_retry", performance.now(), {
+            jobId:submitted.job.jobId,code:error?.cause?.code||error?.code||error?.name,
+          });
+          await sleep(2000);
+          continue;
+        }
+        if(status.job?.jobId===submitted.job.jobId){
+          ensure(status.job.status!=="failed","SLICE263_TERMINAL_EXPORT_FAILED",{failure:status.job.failure});
+          if(status.job.status==="completed")break;
+        }
+        await sleep(2000);
+      }
+      current=await manifest();
+      await progress("exporting",{manifest:current,roomId:entry.roomId});
+    }
     await refreshObservedRoom();
     const finalScreenshot = await capture("room", "terminal",
       current.room?.stateRevision ?? actions.length, "final");
     const seatActionCounts = Object.fromEntries(SEATS.map((seatKey) => [seatKey,
       Number(botProjection(current, seatKey).actionCount || 0)]));
-    ensure(seatActionCounts.player1 + seatActionCounts.player2 === actions.length,
-      "SLICE248_ACTION_DENOMINATOR_MISMATCH", {
-        seatActionCounts, recorded: actions.length,
-      });
+    const actionAccounting=inspectTerminalActionAccountingV1({roomId:entry.roomId,
+      actions,seatActionCounts,decisionHistory:JSON.parse(await readFile(
+        path.join(outputDirectory,"terminal-decision-history.json"),"utf8"))});
     const strategyEvidence = summarizeStrategyEvidence(actions);
     const { formationEvidence, decisionMaterialCoverage } = strategyEvidence;
     const perSeatUsage = Object.fromEntries(SEATS.map((seatKey) => [seatKey,
@@ -1259,6 +1331,7 @@ async function main() {
     const report = {
       schema: "ticket23_slice248_agent_agent_web_report_v1",
       ok: true, ticket: 23, slice: 248,
+      actionAccounting,
       roomId: entry.roomId,
       startedAt,
       completedAt: new Date().toISOString(),

@@ -1,0 +1,55 @@
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+import {createRosterDecisionWorkspaceRunV1} from '../packages/roster-planning-workspace/roster-decision-workspace-run-v1.mjs';
+import {searchRosterWorkflowSourceCatalogueV1,describeRosterWorkflowCatalogueV1} from '../packages/roster-strategist/roster-workflow-catalogue-v1.mjs';
+import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
+const root=new URL('../',import.meta.url).pathname,source=root+'build/slice272-product-generation-v645-SHfF8N/workspace/decision-workflows/decision-92f6d019-8033-4b31-8d80-25900e9892f3';
+const out=await fs.mkdtemp(root+'build/slice272-catalogue-query-semantics-e107-'),id='final-review:r25:opponent_and_counters',copy=structuredClone;
+const bytes=await fs.readFile(source+'/workflow.json'),original=JSON.parse(bytes);let state=copy(original),memory=new Map();
+const report={status:'running',checks:[],providerCalls:0,nativeCalls:0,productionWrites:0,injectedReplies:0};
+const get=async ref=>memory.has(ref)?copy(memory.get(ref)):JSON.parse(await fs.readFile(source+'/artifacts/'+ref+'.json','utf8'));
+const store={load:async()=>copy(state),save:async value=>{state=copy(value)},get,put:async value=>{const ref=createHash('sha256').update(JSON.stringify(value)).digest('hex');memory.set(ref,copy(value));return ref;}};
+let captured,stop=false,mode='capture';
+try{
+ const work=state.work.find(w=>w.id===id);assert.equal(work.status,'needs_model_choice');
+ const oldSearch=work.operationState.catalogueSearches.find(q=>q.query.query==='stalker zealot adept sentry ability rule');assert(oldSearch);
+ const oldPage=await get(oldSearch.resultRef);assert.equal(oldPage.totalMatches,0);
+ const directory=state.evidence.map((e,i)=>({...e,number:i+1,validity:Object.entries(e.bindings??{}).every(([k,v])=>state.scope[k]===v)?'current':'stale'}));
+ const cache=new Map(),search=query=>searchRosterWorkflowSourceCatalogueV1(directory,query,{store,indexCache:cache});
+ const exact=await search(oldSearch.query),subjects=['stalker','zealot','adept','sentry'];
+ assert.equal(exact.totalMatches,0,'Do not silently split or broaden the original query');
+ for(const subject of subjects){const page=await search({...oldSearch.query,query:subject});assert(page.entries.some(e=>e.sourceRecordKey==='army_units:'+subject),subject+' frozen source must be discoverable');assert.equal(page.evidenceBodiesRead,false);}
+ const contract=describeRosterWorkflowCatalogueV1(directory);
+ assert.equal(contract.querySemantics?.matchMode,'normalized_substring','Actual multi-subject zero-match request was not told that the whole query must be one contiguous substring');
+ assert.equal(exact.queryDiagnostics.matchMode,'normalized_substring');
+ assert.equal(exact.queryDiagnostics.normalizedQuery,oldSearch.query.query);
+ assert.match(exact.queryDiagnostics.zeroMatchGuidance,/separate/i);
+ report.checks.push('Original compound query stays zero; independent subjects find real frozen sources; exact-match semantics and zero-result limits are explicit');
+ const descriptor=state.work.findLast(w=>w.inputs?.tools?.value?.laboratory).inputs.tools.value,participants=await get(state.evidence.findLast(e=>e.id.startsWith('participant-source:')).artifactRef);
+ const deny=()=>{report.nativeCalls++;assert.fail('No Native or Builder execution');},restore=async({receipt})=>assert.equal(typeof receipt.branchStateHash,'string');
+ const laboratory={...Object.fromEntries(descriptor.operations.map(o=>[o.method,deny])),labDescriptor:()=>copy(descriptor.laboratory),readParticipantConfigurations:()=>copy(participants),describeComparisonInterventions:()=>copy(descriptor.nativeInterventions),describeMapQueries:()=>copy(descriptor.mapQueries),restoreHypotheticalBranch:restore,restoreNativeActionBranch:restore,restoreFormationSelectionBranch:restore,restoreProjectedScenarioBranch:restore};
+ const output={action:'catalogue',publicReason:'E107 offline injection: query each subject independently under the exact-substring contract; navigation is not ability verification.',reads:[],checks:[],catalogueQueries:subjects.map(query=>({...oldSearch.query,query}))};
+ const make=()=>createRosterDecisionWorkspaceRunV1({workflowStore:store,scope:state.scope,sessionId:'e107-catalogue-contract',laboratory,builderPort:{evaluateRosterCandidate:deny},createDraftContext:deny,shouldStopReadQuery:()=>stop,onRequest:r=>{captured=copy(r);if(mode==='capture')stop=true;},onReply:()=>{stop=true;},deliberation:{deliberate:async request=>{assert.equal(mode,'inject');report.injectedReplies++;return {output:copy(output),receipt:{providerKind:'offline_injected_catalogue_query',paidProviderCall:false,contextHash:request.contextHash,roundKind:request.roundKind,sessionId:request.sessionId,roundIndex:request.roundIndex,outputHash:hash(output),outputContractRef:request.responseFormat.outputContractRef}};}}});
+ let run=await make();await run.advance({concurrency:1,priorityComparisonPurposeWorkId:id});
+ assert.equal(captured.roleCommunication.workId,id);
+ assert.equal(captured.promptNodes.find(n=>n.kind==='evidence_catalogue_search').querySemantics.matchMode,'normalized_substring');
+ assert.equal(state.work.find(w=>w.id===id).operationState.calls.length,work.operationState.calls.length);
+ await fs.writeFile(out+'/request.json',JSON.stringify(captured));
+ mode='inject';stop=false;await run.advance({concurrency:1,priorityComparisonPurposeWorkId:id});
+ const after=state.work.find(w=>w.id===id);assert.equal(after.status,'needs_model_choice');assert.equal(after.operationState.correction,null);
+ for(const subject of subjects){const q=after.operationState.catalogueSearches.find(q=>q.query.query===subject);assert(q);const page=await get(q.resultRef);assert(page.entries.some(e=>e.sourceRecordKey==='army_units:'+subject));assert.equal(page.evidenceBodiesRead,false);}
+ assert.equal(state.draftRef,original.draftRef);assert.equal(state.acceptanceGranted,false);
+ report.checks.push('Same Product receives the search contract, executes four explicit queries and preserves source IDs without approving claims or changing Plan');
+ await fs.writeFile(out+'/checkpoint.json',JSON.stringify(state));await fs.mkdir(out+'/artifacts');for(const[ref,value]of memory)await fs.writeFile(out+'/artifacts/'+ref+'.json',JSON.stringify(value));
+ state=JSON.parse(await fs.readFile(out+'/checkpoint.json','utf8'));memory=new Map();for(const f of await fs.readdir(out+'/artifacts'))memory.set(f.slice(0,-5),JSON.parse(await fs.readFile(out+'/artifacts/'+f,'utf8')));
+ run=await make();mode='capture';stop=false;captured=null;await run.advance({concurrency:1,priorityComparisonPurposeWorkId:id});
+ assert.equal(captured.promptNodes.find(n=>n.kind==='evidence_catalogue_search').querySemantics.matchMode,'normalized_substring');
+ const pages=captured.promptNodes.find(n=>n.kind==='catalogue_search_results').results;
+ for(const subject of subjects)assert(pages.some(p=>p.query.query===subject&&p.totalMatches>0&&!p.evidenceBodiesRead));
+ assert(pages.some(p=>p.query.query===oldSearch.query.query&&p.totalMatches===0));
+ assert.deepEqual(await get(oldSearch.resultRef),oldPage);
+ assert.equal(report.injectedReplies,1);assert.equal(report.nativeCalls,0);assert.equal(state.draftRef,original.draftRef);assert.equal(state.acceptanceGranted,false);
+ await fs.writeFile(out+'/cold-request.json',JSON.stringify(captured));
+ report.checks.push('Cold Product carries new navigable results and the unchanged original zero result; no factual approval, source rewriting or production mutation');
+ report.status='passed';
+}catch(e){report.status='failed';report.error={message:e.message,stack:e.stack?.split('\n').slice(0,7)};process.exitCode=1;}
+assert.deepEqual(await fs.readFile(source+'/workflow.json'),bytes);await fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));console.log(JSON.stringify({out,...report}));

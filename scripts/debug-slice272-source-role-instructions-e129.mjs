@@ -1,0 +1,21 @@
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';import {gunzipSync} from 'node:zlib';
+import {prepareRosterRoleResponsibilityV1} from '../packages/roster-strategist/roster-role-responsibility-v1.mjs';
+const root=new URL('../',import.meta.url),dir='build/slice272-source-role-remainder-e129-YCwJLl/';
+const saved=JSON.parse(gunzipSync(await fs.readFile(new URL(dir+'cold-same-authority-and-claim-recoverable-background-original-D-unchanged.json.gz',root)))).captured;
+const input=structuredClone(saved);
+input.promptNodes=input.promptNodes.filter(n=>n.kind!=='role_responsibility_boundary');
+input.userMessage=input.userMessage.slice(0,input.userMessage.lastIndexOf('\nThis is only local source-claim correction.'));
+const next=prepareRosterRoleResponsibilityV1(input),node=(r,k)=>r.promptNodes.find(n=>n.kind===k);
+assert.deepEqual(next.responseFormat,saved.responseFormat);
+assert.deepEqual(node(next,'workflow_role_assignment'),node(saved,'workflow_role_assignment'));
+assert.deepEqual(node(next,'source_review_repair_stage'),node(saved,'source_review_repair_stage'));
+assert.deepEqual(node(next,'authorized_inquiry_window').authorization,node(saved,'authorized_inquiry_window').authorization);
+assert.equal(node(next,'authorized_inquiry_window').currentExecutionAuthority,false);
+assert.equal(node(next,'authorized_inquiry_window').scopeUsage,'original_inquiry_context');
+assert.match(node(next,'experiment_evidence_window').instruction,/No work order or new observation is authorized/);
+assert.match(node(next,'inquiry_premise_boundary').instruction,/does not inherit their investigation/);
+const originalOther=input.promptNodes.filter(n=>!['experiment_evidence_window','authorized_inquiry_window','inquiry_premise_boundary'].includes(n.kind));
+assert.deepEqual(next.promptNodes.filter(n=>!['experiment_evidence_window','authorized_inquiry_window','inquiry_premise_boundary','role_responsibility_boundary'].includes(n.kind)),originalOther);
+const result={pass:true,checks:['saved-product-final-role-step-instructions-consistent','source-data-schema-and-author-claims-unchanged'],
+ providerCalls:0,nativeCalls:0,originalWrites:0};
+await fs.writeFile(new URL('build/e129-role-instruction-consistency.json',root),JSON.stringify(result,null,2));console.log(JSON.stringify(result));

@@ -1,0 +1,13 @@
+# E299：候选在角色接收与正式提交的交付判定一致
+
+T27/S272 P1/P5。真实原空表r13已经收到完整1860矿候选，角色校验读取assignment.inputs通过；Run正式提交只传work/store，旧共享resolver仅识别显式read记录，遗漏实际已发送的workflow_role_assignment.inputs。于是同一候选在提交端报ROSTER_WORKFLOW_BRANCH_CANDIDATE_NOT_DELIVERED，反复派作者。原付费请求/回复和拒绝原件不改。
+
+红灯证据：slice272-candidate-delivery-e299-yNtpGe/red-result.json，同一真实请求在角色传入inputs时通过、正式提交参数时拒绝；0模型。原生成收到暂停时最后在途回复改用显式单位编辑并成功提交r14/1860，仍缺140；这不是缺陷自行消失，原精确选择入口仍需修复。原流程保持暂停。
+
+生产者/消费者：read-role构造并保存实际发送requestRef；角色校验和Run.applyDecision共用budget-selection resolver。修复由resolver复用该work已完成调用的不可变真实Prompt中的workflow_role_assignment.inputs，只接受同来源且实际含完整精确candidateInput的read对象。目录、延迟正文、仅当前可读原件不构成已交付；仍须原作用域和Native重审。read-role改用实际deliveredRoleInputs，不用未经投影的assignment全集。正常、修订、保存答及冷恢复均沿共享resolver，无新Schema/提示词/模型角色。
+
+工程验证使用私有r13复现边界和原付费选择，不注入新的模型回复；原真实r14不回退。先检验完整发送体通过/只有目录仍拒绝，再正式Product消费→1860单次提交→实际Teach后继→冷恢复。只测试这个受影响边界一次，既有E288/E298工程证据不重跑。当前验证进程76034，结果以product-result.json为准，尚未声称通过。
+
+余项第二次暴露冷恢复真实缺口：夹具旧r14证据尾部移除后，已提交r14存在但summary未发布，正常Product启动没有补发，因此Teach等待不存在的草案输入。源修复在Run.synchronize检查当前已提交草案summary/Builder/Plan结构（Plan块原本为原子批次），缺项通过原publishDraft幂等补齐，冲突仍拒绝，不重做提交/模型/Native。原失败remaining-before-publication-fix.json保留；仅剩后继与冷恢复，第三次从已保存r14及已完成context/scoring续验，未重跑成功提交。
+
+最终受影响工程结果：remaining-source-fix-result.json通过。复用已过真实原答提交，正式Product自动到Teach；冷恢复保留同一r14与唯一提交、预算缺项和原生产字节。三源码哈希在release-evidence.json。首轮夹具未来证据冲突与第二轮真实冷发布缺口均留档；0真实模型，不把补验当最终准出。

@@ -1,0 +1,34 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {gunzipSync,gzipSync} from 'node:zlib';
+import {createOfficialCurrentProductMatchRuntimeV1} from '../packages/product-composition/official-current-product-match-runtime-v1.mjs';
+import {resolveOfficialDevelopmentTrancheFixtureRootV1,loadOfficialDevelopmentTrancheSourceLockFixtureV1} from './support/official-development-tranche-source-lock-fixture-v1.mjs';
+const out=process.argv[2],stage=process.argv[3]||'red';await fs.mkdir(out,{recursive:true});
+const report={status:'running',checks:[],realModelCalls:0,originalWrites:0};
+try {
+ const bytes=await fs.readFile('build/ticket-23-slice-249-three-goals-20261111/known-r208.json.gz');
+ const state=JSON.parse(gunzipSync(bytes)).state;
+ const {dataset}=await loadOfficialDevelopmentTrancheSourceLockFixtureV1({root:await resolveOfficialDevelopmentTrancheFixtureRootV1({root:process.cwd()})});
+ const initial=JSON.parse(gunzipSync(await fs.readFile(out+'/initial.json.gz')));
+ const runtime=createOfficialCurrentProductMatchRuntimeV1({state:initial.state,dataset});
+ assert.equal(state.round,3);assert.equal(state.pendingCurrentProductRangedSequence.round,2);
+ const legal=runtime.enumerate(state,{sideKey:state.activeSideKey});
+ report.menu=legal.parameterDomains.map(d=>({kind:d.sourceRuntimeKind,unit:d.pieceId}));
+ assert(legal.parameterDomains.some(d=>d.sourceRuntimeKind==='spatial'),'past-round sequence must not hide current movement/Run/charge choices');
+ assert(legal.parameterDomains.some(d=>d.sourceRuntimeKind==='ranged'&&d.pieceId!==state.pendingCurrentProductRangedSequence.pieceId),'past-round sequence must not lock other shooters');
+ report.checks.push('actual saved R3 state ignores historical R2 sequence in outer LegalSpace');
+ const current=JSON.parse(gunzipSync(await fs.readFile(out+'/current-sequence.json.gz')));
+ const own=runtime.enumerate(current,{sideKey:current.activeSideKey});
+ assert(own.parameterDomains.every(d=>d.sourceRuntimeKind==='ranged'));
+ const finish=own.candidates.find(c=>c.actionType==='finish_ranged_attack_sequence');assert(finish);
+ const after=runtime.apply(current,finish,{postRevision:9,matchBinding:initial.matchBinding}).state;
+ assert(!after.pendingCurrentProductRangedSequence);
+ assert(runtime.enumerate(after,{sideKey:after.activeSideKey}).parameterDomains.some(d=>d.sourceRuntimeKind!=='ranged'));
+ report.checks.push('genuine same-round weapon sequence remains exclusive; Native finish reaches next choices');
+ await fs.writeFile(out+'/cold-state.json.gz',gzipSync(JSON.stringify(after)));
+ const cold=JSON.parse(gunzipSync(await fs.readFile(out+'/cold-state.json.gz')));
+ assert.deepEqual(runtime.enumerate(cold,{sideKey:cold.activeSideKey}),runtime.enumerate(after,{sideKey:after.activeSideKey}));
+ assert.deepEqual(await fs.readFile('build/ticket-23-slice-249-three-goals-20261111/known-r208.json.gz'),bytes);
+ report.checks.push('cold menu identical; original source bytes unchanged');report.status='passed';
+}catch(e){report.status='failed';report.error={message:e.message,stack:e.stack};process.exitCode=1;}
+await fs.writeFile(out+'/'+stage+'.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));

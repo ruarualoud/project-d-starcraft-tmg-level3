@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "ticket27_slice272_generated_match_cost_window_v1",
+  "streamKey": "E",
+  "streamName": "generated_roster_with_plan_live_match",
+  "purpose": "Prospective cost reporting for the new Agent-selected 2000-point roster match only; distinct from A/B fixed-roster comparison, C roster generation, and D Teach/review.",
+  "roomId": "ticket23-slice248-aa-20260928191935713",
+  "runStamp": "20260928191935713",
+  "resetRecordedAtUtc": "2026-09-28T19:19:35.713Z",
+  "baselineRevision": 0,
+  "baselineProviderCalls": 0,
+  "baselineEstimatedCostCny": 0,
+  "notificationStepCny": 100,
+  "nextIncrementalNoticeCny": 100,
+  "lastObserved": {
+    "recordedAtUtc": "2026-09-29T08:33:52Z",
+    "revision": 10,
+    "providerCalls": 38,
+    "inputUnits": 3342862,
+    "outputUnits": 261762,
+    "incrementalProviderCalls": 38,
+    "incrementalEstimatedCostCny": 10.5358,
+    "source": "same-room Web manifest after r10 Terran deployment Apply/Replay and subsequent player1 Planner transport failure; conservative reserved usage"
+  },
+  "transportFailureAccounting": {
+    "status": "fourth_post_dispatch_failure_pending_network_recovery",
+    "observedPostDispatchFailures": 4,
+    "failedAttemptUsageKnown": false,
+    "failedAttemptProviderMayHaveBeenCalled": true,
+    "reportingTreatment": "Known settled usage is reported above; the unresolved failed dispatch is disclosed separately rather than silently treated as free or as an invoiced reply."
+  },
+  "providerInvoiceAuthoritative": false,
+  "reportingRule": "E costs are this exact generated-roster Room's durable Provider usage minus its own zero baseline. Never add E to A/B/C/D for a notice; notify on E's own new CNY 100 thresholds. No reset changes actual Provider billing or historical receipts."
+}

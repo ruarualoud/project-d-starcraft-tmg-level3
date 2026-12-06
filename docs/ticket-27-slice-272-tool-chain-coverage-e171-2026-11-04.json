@@ -1,0 +1,1011 @@
+{
+  "version": 1,
+  "createdAt": "2026-11-04T03:09:05.248Z",
+  "ticket": 27,
+  "slice": 272,
+  "scope": "Product tool input/return/role/recovery alignment; inventory is not acceptance",
+  "sourceFiles": [
+    "packages/roster-strategist/roster-workflow-laboratory-v1.mjs",
+    "packages/online-agent-session/spatial-query-contracts-v1.mjs",
+    "packages/roster-strategist/roster-workflow-operation-contracts-v1.mjs"
+  ],
+  "operationCount": 31,
+  "spatialSubqueryCount": 18,
+  "operations": [
+    {
+      "operation": "inspect",
+      "port": "describeQueryContext",
+      "auditStatus": "partial_product_proof",
+      "coveredSeam": "E169 explicit saved scene -> Native inspect -> parent -> cold recovery",
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "describeQueryContext",
+        "parentMode": "explicit_scene",
+        "contextCapable": true,
+        "branchCapable": true,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "reference_rosters",
+      "port": "readReferenceArmies",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "readReferenceArmies",
+        "parentMode": "candidate_root",
+        "contextCapable": true,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "mission_scoring",
+      "port": "missionScoringAuthority",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "missionScoringAuthority",
+        "parentMode": "candidate_root",
+        "contextCapable": true,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "math",
+      "port": "queryMath",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "queryMath",
+        "parentMode": "candidate_root",
+        "contextCapable": true,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "spatial",
+      "port": "querySpatial",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "querySpatial",
+        "parentMode": "scene_or_action_selection",
+        "contextCapable": true,
+        "branchCapable": true,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "probability",
+      "port": "queryProbability",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "queryProbability",
+        "parentMode": "explicit_scene",
+        "contextCapable": true,
+        "branchCapable": true,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "threat_exchange",
+      "port": "queryThreatExchange",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "queryThreatExchange",
+        "parentMode": "explicit_scene",
+        "contextCapable": true,
+        "branchCapable": true,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "bounded_arrival_control",
+      "port": "queryBoundedArrivalControl",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "queryBoundedArrivalControl",
+        "parentMode": "explicit_scene",
+        "contextCapable": true,
+        "branchCapable": true,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "bounded_unit_temporal",
+      "port": "querySingleUnitTemporal",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "querySingleUnitTemporal",
+        "parentMode": "explicit_scene",
+        "contextCapable": true,
+        "branchCapable": true,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "bounded_joint_temporal",
+      "port": "queryJointTemporal",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "queryJointTemporal",
+        "parentMode": "explicit_scene",
+        "contextCapable": true,
+        "branchCapable": true,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "scenario",
+      "port": "runScenarioBranch",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "runScenarioBranch",
+        "parentMode": "explicit_scene",
+        "contextCapable": true,
+        "branchCapable": true,
+        "producesPrivateState": true
+      }
+    },
+    {
+      "operation": "native_action",
+      "port": "runScenarioBranch",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "runScenarioBranch",
+        "parentMode": "native_selection",
+        "contextCapable": true,
+        "branchCapable": true,
+        "producesPrivateState": true
+      }
+    },
+    {
+      "operation": "formation_scene",
+      "port": "runFormationSelectionBranch",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "runFormationSelectionBranch",
+        "parentMode": "formation_selections",
+        "contextCapable": true,
+        "branchCapable": true,
+        "producesPrivateState": true
+      }
+    },
+    {
+      "operation": "project_scene",
+      "port": "runProjectedScenarioBranch",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "runProjectedScenarioBranch",
+        "parentMode": "explicit_scene",
+        "contextCapable": true,
+        "branchCapable": true,
+        "producesPrivateState": true
+      }
+    },
+    {
+      "operation": "compare_armies",
+      "port": "compareCandidatesSameState",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "compareCandidatesSameState",
+        "parentMode": "candidate_root",
+        "contextCapable": true,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "candidate_context",
+      "port": "createCandidateContext",
+      "auditStatus": "partial_product_proof",
+      "coveredSeam": "E169 authored own-arm selection -> Native audit -> caller -> cold recovery; unchanged opponent only",
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "createCandidateContext",
+        "parentMode": "candidate_input",
+        "contextCapable": false,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "compare_scenes",
+      "port": "compareSceneConditions",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "compareSceneConditions",
+        "parentMode": "explicit_scene",
+        "contextCapable": true,
+        "branchCapable": true,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "compare_observations",
+      "port": "compareRosterMeasuredObservationsV1",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "compareRosterMeasuredObservationsV1",
+        "parentMode": "receipt_selections",
+        "contextCapable": false,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "summarize_native_outcomes",
+      "port": "summarizeRosterNativePopulationV1",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "summarizeRosterNativePopulationV1",
+        "parentMode": "receipt_selections",
+        "contextCapable": false,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "math_mission_marker_schedule",
+      "port": "queryMath",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "queryMath",
+        "parentMode": "candidate_root",
+        "contextCapable": true,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "math_integer_sum",
+      "port": "queryMath",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "queryMath",
+        "parentMode": "candidate_root",
+        "contextCapable": true,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "math_budget_fit",
+      "port": "queryMath",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "queryMath",
+        "parentMode": "candidate_root",
+        "contextCapable": true,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "math_vp_schedule_delta",
+      "port": "queryMath",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "queryMath",
+        "parentMode": "candidate_root",
+        "contextCapable": true,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "map_summary",
+      "port": "summarizeMap",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "summarizeMap",
+        "parentMode": "candidate_root",
+        "contextCapable": true,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "map_deployment",
+      "port": "deploymentGeometry",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "deploymentGeometry",
+        "parentMode": "candidate_root",
+        "contextCapable": true,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "map_route",
+      "port": "routeToObjective",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "routeToObjective",
+        "parentMode": "candidate_root",
+        "contextCapable": true,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "map_access",
+      "port": "compareObjectiveAccess",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "compareObjectiveAccess",
+        "parentMode": "candidate_root",
+        "contextCapable": true,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "roster_route",
+      "port": "evaluateRosterRoute",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "evaluateRosterRoute",
+        "parentMode": "candidate_root",
+        "contextCapable": true,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "builder_audit",
+      "port": "evaluateRosterCandidate",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "evaluateRosterCandidate",
+        "parentMode": "candidate_input",
+        "contextCapable": false,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "builder_choices",
+      "port": "enumerateArmyBuildingChoices",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "enumerateArmyBuildingChoices",
+        "parentMode": "candidate_input",
+        "contextCapable": false,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    },
+    {
+      "operation": "builder_branches",
+      "port": "queryRosterBudgetBranches",
+      "auditStatus": "pending",
+      "coveredSeam": null,
+      "checklist": {
+        "inputOwnership": "shared_parent_policy_reviewed_other_parameters_pending",
+        "sourceAndUnits": "pending_whole_tool",
+        "compilerRuntimeParity": "pending_whole_tool",
+        "returnScope": "pending_whole_tool",
+        "stageConsumers": "pending_whole_tool",
+        "coldRecovery": "pending_whole_tool"
+      },
+      "sharedTransport": {
+        "port": "queryRosterBudgetBranches",
+        "parentMode": "candidate_input",
+        "contextCapable": false,
+        "branchCapable": false,
+        "producesPrivateState": false
+      }
+    }
+  ],
+  "spatialSubqueries": [
+    {
+      "name": "base_edge_distance",
+      "declaredDelivery": "direct",
+      "declaredPrecision": "exact",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "within_and_wholly_within",
+      "declaredDelivery": "direct",
+      "declaredPrecision": "exact",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "space.inspect_relationships",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "advisory_estimate",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "space.solve_formation",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "exact",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "space.solve_static_formation",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "advisory_estimate",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "legal_formation_options",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "exact",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "legal_asset_placement_options",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "exact",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "instantiate_parameterized_action",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "exact",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "legal_full_path_movement",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "exact",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "coherency_after_candidate_placement",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "exact",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "action_specific_threat",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "exact",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "attack_probability",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "advisory_estimate",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "fire_zone_exchange",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "advisory_estimate",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "ranged_activation_probability",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "advisory_estimate",
+      "status": "E170_targeted_product_proof_only",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "mission_marker_control",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "exact",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "contextual_supply_projection",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "exact",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "map.inspect",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "exact",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    },
+    {
+      "name": "map.route_access",
+      "declaredDelivery": "delegated",
+      "declaredPrecision": "advisory_estimate",
+      "status": "pending",
+      "notAnAcceptanceVerdict": true
+    }
+  ],
+  "stages": [
+    {
+      "name": "写表/成表Plan/联合修订",
+      "status": "pending_consumer_audit"
+    },
+    {
+      "name": "Teach/比较设计",
+      "status": "pending_consumer_audit"
+    },
+    {
+      "name": "方法首次提交/编辑",
+      "status": "E169_selected_seams_passed_other_operations_pending"
+    },
+    {
+      "name": "工具执行/场景回执",
+      "status": "E169_E170_selected_seams_passed_other_tools_pending"
+    },
+    {
+      "name": "事实汇总/审核/返回作者",
+      "status": "pending_semantic_scope_audit"
+    },
+    {
+      "name": "实战Planner/Action/Plan更新",
+      "status": "pending_consumer_audit"
+    },
+    {
+      "name": "复盘/经验/Skill检索",
+      "status": "pending_consumer_audit"
+    },
+    {
+      "name": "中断/已付费回复/冷恢复",
+      "status": "E168_and_E169_scoped_evidence_only"
+    }
+  ],
+  "repairs": [
+    {
+      "id": "E171-A",
+      "status": "product_scoped_passed",
+      "local": "build/slice272-scene-ownership-e171-uuDuFH/result.json",
+      "product": "build/slice272-scene-product-e171-iR0Df1/result.json",
+      "wholeToolsAccepted": 0
+    },
+    {
+      "id": "E171-B",
+      "status": "product_scoped_passed",
+      "local": "build/slice272-decision-version-e171-U20Gy1/result.json",
+      "syntheticArithmeticOnly": true,
+      "product": "build/slice272-decision-product-e171-DVD843/result.json"
+    }
+  ],
+  "sharedSourceReview": {
+    "at": "2026-11-04T05:34:35.947Z",
+    "status": "source_boundary_reviewed_not_full_runtime_acceptance",
+    "operations": 31,
+    "spatialQueries": 18,
+    "compilerAndRuntime": [
+      "Pregame-owned inspect/probability/threat/scenario and temporal validators used at compilation and Native execution",
+      "Spatial required fields/current-domain selectors originate in STARCRAFT_TMG_SPATIAL_QUERY_CONTRACTS_V1; actual Native validates resolved parameters",
+      "State/context ownership derives from operation registry; complete state reference resolves through one validator",
+      "Physical range accepted as explicit inch/mm; converted once to Native milli-inches",
+      "Observation identity covers query/scene/attacker/target/policy; mismatch remains unknown and preserves raw result"
+    ],
+    "consumers": {
+      "product": "HTTP /workflows -> decisionJourney -> openDecisionWorkflow -> shared laboratory",
+      "live": "createStarcraftTmgSceneQueryServiceV1 -> same room-backed adapter/runtime",
+      "experience": "conditionalExperiences reads saved observations; no new arithmetic added",
+      "legacy": "iterativeDraft requires explicit enableIterativeDraft=true; still callable legacy path, not deleted or certified equivalent"
+    },
+    "limitations": [
+      "No blanket rerun of 31 tools or 18 spatial queries",
+      "Legacy optional flow and replay/Skill promotion are not fully accepted by this audit",
+      "Arbitrary bound spatial required fields deserve a separate concrete reproduction; current E158 selections provide explicit Native fields"
+    ]
+  },
+  "spatialSourceContracts": [
+    {
+      "queryKind": "base_edge_distance",
+      "required": [],
+      "domain": false,
+      "proves": "One physical base-edge distance",
+      "doesNotProve": "LOS, control, path or attack legality"
+    },
+    {
+      "queryKind": "within_and_wholly_within",
+      "required": [],
+      "domain": false,
+      "proves": "Requested physical within/wholly-within geometry",
+      "doesNotProve": "LOS, control or action legality"
+    },
+    {
+      "queryKind": "space.inspect_relationships",
+      "required": [],
+      "domain": false,
+      "proves": "Current-board geometry; native marker eligibility/control separately labelled exact or unknown",
+      "doesNotProve": "Move/charge legality; forecasts are not executable actions"
+    },
+    {
+      "queryKind": "space.solve_formation",
+      "required": [
+        "domainId"
+      ],
+      "domain": true,
+      "proves": "Current-domain legal complete placements; comparisons retain their own precision",
+      "doesNotProve": "Global optimality or future enemy decisions"
+    },
+    {
+      "queryKind": "space.solve_static_formation",
+      "required": [
+        "unitId"
+      ],
+      "domain": false,
+      "proves": "Conditional static footprint/coherency witnesses at Agent-supplied points or bounded anchor regions. Optional relationshipConstraints require nearest base-edge distance intervals and/or unengaged units against ALL enemies; each admitted whole option carries Native relationshipAssessment. Without those explicit constraints, already-engaged combat snapshots are allowed",
+      "doesNotProve": "Arrival, path, action/reaction legality, cover, Creep, charge success, global feasibility/optimality or future enemy decisions"
+    },
+    {
+      "queryKind": "legal_formation_options",
+      "required": [],
+      "domain": true,
+      "proves": "Same complete-placement solver as space.solve_formation",
+      "doesNotProve": "Global optimality or future enemy decisions"
+    },
+    {
+      "queryKind": "legal_asset_placement_options",
+      "required": [],
+      "domain": true,
+      "proves": "Current-domain legal asset placements",
+      "doesNotProve": "Future safety or strategic value"
+    },
+    {
+      "queryKind": "instantiate_parameterized_action",
+      "required": [],
+      "domain": true,
+      "proves": "Exactly the supplied current-domain action and native prepared plans",
+      "doesNotProve": "Unqueried action, future result or control"
+    },
+    {
+      "queryKind": "legal_full_path_movement",
+      "required": [],
+      "domain": true,
+      "proves": "Supplied spatial action's native validated path and complete placement",
+      "doesNotProve": "Other paths, optimality or future control"
+    },
+    {
+      "queryKind": "coherency_after_candidate_placement",
+      "required": [],
+      "domain": true,
+      "proves": "Native complete spatial placement's coherency",
+      "doesNotProve": "Other units or future control"
+    },
+    {
+      "queryKind": "action_specific_threat",
+      "required": [],
+      "domain": true,
+      "proves": "Selected ranged/melee/charge action's native prepared plan; charge retains path evidence",
+      "doesNotProve": "Guaranteed damage, charge roll success or all future threats"
+    },
+    {
+      "queryKind": "attack_probability",
+      "required": [],
+      "domain": true,
+      "proves": "One current ranged or explicit single-target melee attack: damage, casualties, currentSupplyBefore/After and survivor/loss distributions belong to targetUnitId, NOT attackerUnitId. To measure my unit surviving an enemy attack, choose the enemy as attacker and my unit as target on an explicitly selected legal conditional scene/domain. The reverse direction measures a different question. Optional melee reactions are excluded",
+      "doesNotProve": "The attacker's own survival, automatic mutual melee exchange, charge reach/probability, multi-target melee Precision policy, automatic return-fire, sequential combined volleys, guaranteed casualties or future enemy choice"
+    },
+    {
+      "queryKind": "fire_zone_exchange",
+      "required": [],
+      "domain": false,
+      "proves": "Separate current ranged attacks plus scoped movement forecasts; each attack has its own conditional damage/loss distribution",
+      "doesNotProve": "Return-fire damage/survival, joint or sequential combined attack losses, whole-game utility or current action legality. Received-damage fields are unmeasured, not zero. Use an explicitly selected response scene and attack_probability for a single conditional enemy attack"
+    },
+    {
+      "queryKind": "ranged_activation_probability",
+      "required": [
+        "pieceId",
+        "sampleCount",
+        "seed",
+        "precisionPolicy",
+        "reactionPolicy",
+        "casualtyPolicy",
+        "finishPolicy"
+      ],
+      "domain": false,
+      "proves": "A declared single-unit ranged weapon sequence under explicit pass/Precision/casualty policies. Each next batch uses the actual Native survivor and consumed-weapon state; fixed-seed samples preserve uncertainty",
+      "doesNotProve": "Exact probabilities, optimal weapon order/defence, optional reactions or after-action abilities, future enemy turns, whole-game value or a guaranteed winner"
+    },
+    {
+      "queryKind": "mission_marker_control",
+      "required": [],
+      "domain": "optional_candidate",
+      "proves": "Native control at the selected snapshot: returns contestRangeMilliInches, markerRadiusMilliInches, lineOfSightPolicy and markerResults with eligible/ineligible units, current Supply totals and sticky-control outcome. These are computed outputs, not caller-supplied thresholds. Query {} for the selected state even without a current action domain; an optional supplied spatial candidate projects its successor only",
+      "doesNotProve": "Awarded VP; future arrival or enemy actions; candidate has not been applied"
+    },
+    {
+      "queryKind": "contextual_supply_projection",
+      "required": [
+        "unitIds"
+      ],
+      "domain": false,
+      "proves": "Per-unit current Native Supply by explicitly named context, including applied replacements, bonuses and floors",
+      "doesNotProve": "Marker eligibility/control, future arrival, different casualties or a different aura geometry"
+    },
+    {
+      "queryKind": "map.inspect",
+      "required": [],
+      "domain": false,
+      "proves": "Frozen native map footprints, surfaces, openings, access and task identities",
+      "doesNotProve": "An individual move, deployment or objective control"
+    },
+    {
+      "queryKind": "map.route_access",
+      "required": [],
+      "domain": false,
+      "proves": "Frozen base-profile route witness with explicit grid precision and unknowns",
+      "doesNotProve": "An exact current action path, negative route proof or objective control"
+    }
+  ]
+}

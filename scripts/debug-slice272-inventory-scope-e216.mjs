@@ -1,0 +1,35 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {projectRosterInventoryClaimsV1 as project,projectRosterInventoryClaimRecoveryV1 as recover} from '../packages/roster-strategist/roster-inventory-claims-v1.mjs';
+const out=process.argv[2],phase=process.argv[3],read=p=>fs.readFile(p,'utf8').then(JSON.parse);
+const c=await read(out+'/case.json'),a=c.base+'/workspace/decision-workflows/'+c.id+'/artifacts/';
+const q=await read(a+c.requestRef+'.json'),r=await read(a+c.replyRef+'.json');
+const report={phase,checks:[],providerCalls:0,nativeCalls:0};
+try{
+ const mapped=project({request:q,output:r.output});
+ report.errors=mapped.errors;
+ assert.deepEqual(mapped.errors,[],'A component rationale may explicitly assert whole-roster accounting');
+ if(phase==='red')throw Error('Bug not reproduced');
+ const global=mapped.verification.comparisons.filter(x=>x.subject==='roster'&&q.inventoryVerificationState.passages.find(p=>p.id===x.passageId)?.boundSubject);
+ assert.equal(global.length,18);assert(global.every(x=>x.status==='matched'));
+ assert.equal(mapped.output.checks[0].verdict,'supported');
+ report.checks.push('unchanged actual reply: all 18 global assertions compared to Native');
+ const probe=(claim)=>project({request:q,output:{...r.output,claims:r.output.claims.map((x,i)=>i===24?{...x,...claim}:x)}});
+ assert(probe({subject:'unit0'}).errors.some(x=>x.code==='inventory_claim_subject'));
+ assert(probe({subject:'roster',field:'startingSupply'}).errors.some(x=>x.code==='inventory_claim_subject'));
+ assert(probe({subject:'unknown'}).errors.some(x=>x.code==='inventory_claim_subject'));
+ assert(probe({quote:'a quote absent from the original Plan'}).errors.some(x=>x.code==='inventory_claim_quote'));
+ const numeric=probe({expectedValueJson:'1999'});assert.equal(numeric.errors.length,0);assert.equal(numeric.output.checks[0].verdict,'requires_revision');
+ const missing=structuredClone(q);delete missing.inventoryVerificationState.values.roster.mineralBudget;
+ assert(project({request:missing,output:r.output}).verification.comparisons.some(x=>x.status==='unavailable'));
+ report.checks.push('wrong subject, common unit field, invented quote, false value and absent fact retain rejection');
+ const state=await read(c.base+'/workspace/decision-workflows/'+c.id+'/workflow.json'),work=state.work.find(w=>w.id===c.workId),get=ref=>read(a+ref+'.json');
+ const recovered=await recover({state,work,readArtifact:get});assert.equal(recovered?.replyRef,c.replyRef);assert.equal(recovered.requestRef,c.requestRef);
+ assert.equal(await recover({state,work:{...work,inventoryClaimRecoveryHistory:[recovered]},readArtifact:get}),null);
+ assert.equal(await recover({state,work:{...work,operationState:{...work.operationState,pending:{phase:'provider_entered'}}},readArtifact:get}),null);
+ const changed={...state,evidence:state.evidence.map(e=>e.id===q.inventoryVerificationState.source.evidenceId?{...e,artifactRef:'b'.repeat(64)}:e)};
+ assert.equal(await recover({state:changed,work,readArtifact:get}),null);
+ report.checks.push('exact saved reply eligible once; pending dispatch and changed source rejected');
+ report.status='passed';
+}catch(e){report.status='failed';report.failure={message:e.message,stack:e.stack};process.exitCode=1;}
+await fs.writeFile(out+'/'+phase+'.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));

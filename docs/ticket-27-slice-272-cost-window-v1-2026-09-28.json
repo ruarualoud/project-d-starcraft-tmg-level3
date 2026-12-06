@@ -1,0 +1,245 @@
+{
+  "schemaVersion": "ticket27_slice272_cost_window_v1",
+  "resetRecordedAtUtc": "2026-09-29T09:05:08Z",
+  "purpose": "Independent prospective roster-generation cost reporting only; historical Provider usage and invoices remain unchanged. This reset affects C alone, not A/B/D/E.",
+  "streamKey": "C",
+  "streamName": "fresh_roster_generation",
+  "notificationStepCny": 100,
+  "sessionId": "iterative-standard-2000-fresh-b-v1",
+  "baselineRevision": 21,
+  "baselineProviderCalls": 19,
+  "baselineInputUnits": 594753,
+  "baselineOutputUnits": 38878,
+  "baselineEstimatedCostCnyRange": {
+    "offPeak": 0.864643,
+    "peak": 1.729286,
+    "providerInvoiceAuthoritative": false
+  },
+  "lastObserved": {
+    "recordedAtUtc": "2026-09-29T11:53:59Z",
+    "scope": "aggregate_across_C_sessions",
+    "paidReplies": 28,
+    "inputUnits": 843207,
+    "outputUnits": 56500,
+    "estimatedCostCnyRange": {
+      "offPeak": 1.231267,
+      "peak": 2.462534,
+      "providerInvoiceAuthoritative": false
+    },
+    "incrementalPaidReplies": 9,
+    "incrementalEstimatedCostCnyRange": {
+      "offPeak": 0.366624,
+      "peak": 0.733248
+    }
+  },
+  "postResetSessions": [
+    {
+      "sessionId": "iterative-standard-2000-fresh-c-v1",
+      "revision": 7,
+      "status": "paused",
+      "paidReplies": 9,
+      "inputUnits": 248454,
+      "outputUnits": 17622,
+      "estimatedCostCnyRange": {
+        "offPeak": 0.366624,
+        "peak": 0.733248,
+        "providerInvoiceAuthoritative": false
+      },
+      "builderLegalExact2000": true,
+      "rulesAuditedArrivalSchedule": true,
+      "publicArrivalUnitReferencesVerified": true,
+      "readyForMatch": false
+    }
+  ],
+  "closedReportingWindowAt20260929Utc": {
+    "resetRecordedAtUtc": "2026-09-28T18:29:29Z",
+    "closedAtUtc": "2026-09-29T09:05:08Z",
+    "baselineRevision": 21,
+    "baselineProviderCalls": 19,
+    "incrementalPaidRepliesAtClose": 0,
+    "incrementalEstimatedCostCnyRangeAtClose": {
+      "offPeak": 0,
+      "peak": 0
+    },
+    "evidenceScope": "No new C Provider dispatch was made in this work interval; last durable C observation is the unchanged r21/19-call receipt recorded 2026-09-28T18:29:29Z. This is a prospective reporting reset, not a fresh Provider invoice audit."
+  },
+  "closedReportingWindowAt182929Utc": {
+    "resetRecordedAtUtc": "2026-09-28T17:44:12Z",
+    "closedAtUtc": "2026-09-28T18:29:29Z",
+    "baselineRevision": 21,
+    "baselineProviderCalls": 19,
+    "baselineInputUnits": 594753,
+    "baselineOutputUnits": 38878,
+    "baselineEstimatedCostCnyRange": {
+      "offPeak": 0.864643,
+      "peak": 1.729286
+    },
+    "incrementalPaidRepliesAtClose": 0,
+    "incrementalEstimatedCostCnyRangeAtClose": {
+      "offPeak": 0,
+      "peak": 0
+    }
+  },
+  "closedReportingWindowAt174412Utc": {
+    "resetRecordedAtUtc": "2026-09-28T14:34:33Z",
+    "closedAtUtc": "2026-09-28T17:44:12Z",
+    "baselineRevision": 21,
+    "baselineProviderCalls": 19,
+    "baselineInputUnits": 594753,
+    "baselineOutputUnits": 38878,
+    "baselineEstimatedCostCnyRange": {
+      "offPeak": 0.864643,
+      "peak": 1.729286
+    },
+    "incrementalPaidRepliesAtClose": 0,
+    "incrementalEstimatedCostCnyRangeAtClose": {
+      "offPeak": 0,
+      "peak": 0
+    }
+  },
+  "closedReportingWindowAt143433Utc": {
+    "resetRecordedAtUtc": "2026-09-28T12:40:27Z",
+    "closedAtUtc": "2026-09-28T14:34:33Z",
+    "baselineRevision": 21,
+    "baselineProviderCalls": 19,
+    "baselineInputUnits": 594753,
+    "baselineOutputUnits": 38878,
+    "baselineEstimatedCostCnyRange": {
+      "offPeak": 0.864643,
+      "peak": 1.729286
+    },
+    "incrementalPaidRepliesAtClose": 0,
+    "incrementalEstimatedCostCnyRangeAtClose": {
+      "offPeak": 0,
+      "peak": 0
+    }
+  },
+  "priorReportingWindow": {
+    "resetRecordedAtUtc": "2026-09-27T17:32:46Z",
+    "closedAtUtc": "2026-09-27T19:38:37Z",
+    "baselineRevision": 13,
+    "baselineProviderCalls": 13,
+    "baselineInputUnits": 403429,
+    "baselineOutputUnits": 23649,
+    "baselineEstimatedCostCnyRange": {
+      "offPeak": 0.572191,
+      "peak": 1.144382
+    },
+    "incrementalPaidRepliesAtClose": 6,
+    "incrementalEstimatedCostCnyRangeAtClose": {
+      "offPeak": 0.292452,
+      "peak": 0.584904
+    }
+  },
+  "justClosedReportingWindow": {
+    "resetRecordedAtUtc": "2026-09-28T03:37:13Z",
+    "closedAtUtc": "2026-09-28T04:54:38Z",
+    "baselineRevision": 21,
+    "baselineProviderCalls": 19,
+    "baselineEstimatedCostCnyRange": {
+      "offPeak": 0.864643,
+      "peak": 1.729286
+    },
+    "incrementalPaidRepliesAtClose": 0,
+    "incrementalEstimatedCostCnyRangeAtClose": {
+      "offPeak": 0,
+      "peak": 0
+    }
+  },
+  "closedReportingWindowAt124027Utc": {
+    "resetRecordedAtUtc": "2026-09-28T11:06:55Z",
+    "closedAtUtc": "2026-09-28T12:40:27Z",
+    "baselineRevision": 21,
+    "baselineProviderCalls": 19,
+    "baselineInputUnits": 594753,
+    "baselineOutputUnits": 38878,
+    "baselineEstimatedCostCnyRange": {
+      "offPeak": 0.864643,
+      "peak": 1.729286
+    },
+    "incrementalPaidRepliesAtClose": 0,
+    "incrementalEstimatedCostCnyRangeAtClose": {
+      "offPeak": 0,
+      "peak": 0
+    }
+  },
+  "closedReportingWindowAt110655Utc": {
+    "resetRecordedAtUtc": "2026-09-28T04:54:38Z",
+    "closedAtUtc": "2026-09-28T11:06:55Z",
+    "baselineRevision": 21,
+    "baselineProviderCalls": 19,
+    "baselineInputUnits": 594753,
+    "baselineOutputUnits": 38878,
+    "baselineEstimatedCostCnyRange": {
+      "offPeak": 0.864643,
+      "peak": 1.729286
+    },
+    "incrementalPaidRepliesAtClose": 0,
+    "incrementalEstimatedCostCnyRangeAtClose": {
+      "offPeak": 0,
+      "peak": 0
+    }
+  },
+  "closedReportingWindowAt033713Utc": {
+    "resetRecordedAtUtc": "2026-09-28T00:53:12Z",
+    "closedAtUtc": "2026-09-28T03:37:13Z",
+    "baselineRevision": 21,
+    "baselineProviderCalls": 19,
+    "baselineEstimatedCostCnyRange": {
+      "offPeak": 0.864643,
+      "peak": 1.729286
+    },
+    "incrementalPaidRepliesAtClose": 0,
+    "incrementalEstimatedCostCnyRangeAtClose": {
+      "offPeak": 0,
+      "peak": 0
+    }
+  },
+  "precedingClosedReportingWindow": {
+    "resetRecordedAtUtc": "2026-09-27T23:42:43Z",
+    "closedAtUtc": "2026-09-28T00:53:12Z",
+    "baselineRevision": 21,
+    "baselineProviderCalls": 19,
+    "baselineEstimatedCostCnyRange": {
+      "offPeak": 0.864643,
+      "peak": 1.729286
+    },
+    "incrementalPaidRepliesAtClose": 0,
+    "incrementalEstimatedCostCnyRangeAtClose": {
+      "offPeak": 0,
+      "peak": 0
+    }
+  },
+  "previousClosedReportingWindow": {
+    "resetRecordedAtUtc": "2026-09-27T22:37:29Z",
+    "closedAtUtc": "2026-09-27T23:42:43Z",
+    "baselineRevision": 21,
+    "baselineProviderCalls": 19,
+    "baselineEstimatedCostCnyRange": {
+      "offPeak": 0.864643,
+      "peak": 1.729286
+    },
+    "incrementalPaidRepliesAtClose": 0,
+    "incrementalEstimatedCostCnyRangeAtClose": {
+      "offPeak": 0,
+      "peak": 0
+    }
+  },
+  "earlierClosedReportingWindow": {
+    "resetRecordedAtUtc": "2026-09-27T19:38:37Z",
+    "closedAtUtc": "2026-09-27T22:37:29Z",
+    "baselineRevision": 21,
+    "baselineProviderCalls": 19,
+    "baselineEstimatedCostCnyRange": {
+      "offPeak": 0.864643,
+      "peak": 1.729286
+    },
+    "incrementalPaidRepliesAtClose": 0,
+    "incrementalEstimatedCostCnyRangeAtClose": {
+      "offPeak": 0,
+      "peak": 0
+    }
+  },
+  "nextIncrementalNoticeCny": 100,
+  "reportingRule": "C is fresh roster generation only. Aggregate all new post-reset C sessions against the frozen r21/19-call baseline, including schedule and public-plan revision calls; do not add A/no-plan match, B/with-plan match, D/Teach, or E/generated-roster match costs. A/B/C/D/E each have separate reporting windows and CNY 100 notices. Reconcile each new C session against its last durable receipt before further paid dispatch; unknown usage must be disclosed rather than silently treated as zero."
+}

@@ -1,0 +1,215 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "RW · WikiSkill 路线",
+    "locale": "zh-CN",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "lane-0",
+      "label": "输入与分析"
+    },
+    {
+      "id": "lane-1",
+      "label": "局部产物"
+    },
+    {
+      "id": "lane-2",
+      "label": "编译与评价"
+    },
+    {
+      "id": "lane-3",
+      "label": "选择与回用"
+    }
+  ],
+  "mainPath": [
+    "rw-1",
+    "rw-2",
+    "rw-3",
+    "rw-4",
+    "rw-5",
+    "rw-6",
+    "rw-7",
+    "rw-8",
+    "rw-9"
+  ],
+  "nodes": [
+    {
+      "id": "rw-1",
+      "lane": "lane-0",
+      "col": 0,
+      "type": "database",
+      "label": "1. 冻结多局证据",
+      "sublabel": "工程：真实记录与原Skill",
+      "tag": "已实现",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rw-2",
+      "lane": "lane-0",
+      "col": 1,
+      "type": "backend",
+      "label": "2. 归纳条件知识",
+      "sublabel": "模型：成功模式、失败与限制",
+      "tag": "局部已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rw-3",
+      "lane": "lane-0",
+      "col": 2,
+      "type": "database",
+      "label": "3. 保存研究Wiki",
+      "sublabel": "工程：来源绑定与增量存储",
+      "tag": "局部已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rw-4",
+      "lane": "lane-1",
+      "col": 2,
+      "type": "backend",
+      "label": "4. 提出Skill修改",
+      "sublabel": "模型：读Wiki，给局部改写",
+      "tag": "局部已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rw-5",
+      "lane": "lane-1",
+      "col": 3,
+      "type": "messagebus",
+      "label": "5. 编译候选资产",
+      "sublabel": "工程：绑定原版与策略段落",
+      "tag": "局部已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rw-6",
+      "lane": "lane-2",
+      "col": 3,
+      "type": "cloud",
+      "label": "6. 隔离配对执行",
+      "sublabel": "模型行动；规则器结算",
+      "tag": "共用已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rw-7",
+      "lane": "lane-2",
+      "col": 4,
+      "type": "security",
+      "label": "7. 计算独立比较",
+      "sublabel": "工程：差值、范围与资格",
+      "tag": "共用已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rw-8",
+      "lane": "lane-3",
+      "col": 4,
+      "type": "database",
+      "label": "8. 保留或选择版本",
+      "sublabel": "工程：整包选择与回退",
+      "tag": "保留已测",
+      "width": 168,
+      "height": 88
+    },
+    {
+      "id": "rw-9",
+      "lane": "lane-3",
+      "col": 5,
+      "type": "frontend",
+      "label": "9. 下一局读取",
+      "sublabel": "模型：执行冻结Skill",
+      "tag": "网页待接",
+      "width": 168,
+      "height": 88
+    }
+  ],
+  "edges": [
+    {
+      "id": "rw-step-1",
+      "from": "rw-1",
+      "to": "rw-2",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rw-step-2",
+      "from": "rw-2",
+      "to": "rw-3",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rw-step-3",
+      "from": "rw-3",
+      "to": "rw-4",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rw-step-4",
+      "from": "rw-4",
+      "to": "rw-5",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rw-step-5",
+      "from": "rw-5",
+      "to": "rw-6",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rw-step-6",
+      "from": "rw-6",
+      "to": "rw-7",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rw-step-7",
+      "from": "rw-7",
+      "to": "rw-8",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rw-step-8",
+      "from": "rw-8",
+      "to": "rw-9",
+      "role": "main",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "结论如何形成",
+      "items": [
+        "Wiki保存解释；不是新规则。",
+        "策略有效须由新执行结果支持。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "与论文的差异",
+      "items": [
+        "目前为结构化章节编辑，非完整ReAct文件编辑。",
+        "原论文整份注入Skill；本项目采用摘要与查询。"
+      ]
+    }
+  ]
+}

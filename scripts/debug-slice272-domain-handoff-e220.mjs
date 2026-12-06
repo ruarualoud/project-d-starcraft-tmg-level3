@@ -1,0 +1,32 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {projectRosterWorkflowReviewContextV1} from '../packages/roster-strategist/roster-workflow-review-context-v1.mjs';
+const out=process.argv[2],label=process.argv[3],read=p=>fs.readFile(p,'utf8').then(JSON.parse);
+const c=await read(out+'/case.json'),dir=c.base+'/workspace/decision-workflows/'+c.id;
+const state=await read(dir+'/workflow.json'),readArtifact=ref=>read(dir+'/artifacts/'+ref+'.json');
+const work=state.work.find(w=>w.id===c.reviewId),assignment={workId:work.id,role:work.role,inputs:work.inputs};
+const report={status:'running',checks:[],providerCalls:0,nativeCalls:0,productionWrites:0};
+try{
+ const input=await projectRosterWorkflowReviewContextV1({state,assignment,readArtifact});
+ const context=input.currentDomainReviewContext?.value;
+ assert(context,'Continuity must receive the current domain interpretations');
+ const map=context.entries.find(r=>r.domainId==='map_and_arrival');
+ assert.equal(map?.availability,'delivered');assert.equal(map.reviewResultRef,'19e675b96f104ce5d41da66d019a76508c026b3c4395ac2231c3f618e16547c6');
+ const source=Object.values(input).find(v=>v.source==='evidence'&&v.evidenceId==='role:'+map.reviewWorkId&&v.pointer==='/checks/0');
+ const actual=await readArtifact(map.reviewResultRef);assert.deepEqual(source?.value,actual.value.checks[0]);
+ assert.equal(context.reviewOpinionsAreFacts,false);assert.equal(context.acceptanceGranted,false);
+ await fs.writeFile(out+'/'+label+'-projection.json',JSON.stringify({context,mapCheck:source.value},null,2));
+ report.checks.push('actual map-domain conclusion delivered to continuity with unchanged evidence and no automatic approval');
+ const pending=structuredClone(state),pm=pending.work.find(w=>w.id===map.reviewWorkId);pm.status='ready';pm.resultRef=null;
+ const next=await projectRosterWorkflowReviewContextV1({state:pending,assignment,readArtifact});
+ assert.equal(next.currentDomainReviewContext.value.entries.find(r=>r.domainId==='map_and_arrival').availability,'pending');
+ assert(!Object.values(next).some(v=>v.source==='evidence'&&v.evidenceId==='role:'+map.reviewWorkId));
+ report.checks.push('pending latest domain review does not fall back to an old positive judgment');
+ const wrong=structuredClone(state),wm=wrong.work.find(w=>w.id===map.reviewWorkId);wm.bindings={...wm.bindings,map:'wrong-map'};
+ const mismatch=await projectRosterWorkflowReviewContextV1({state:wrong,assignment,readArtifact});
+ assert.equal(mismatch.currentDomainReviewContext.value.entries.find(r=>r.domainId==='map_and_arrival').availability,'scope_mismatch');
+ assert(input.currentQuestionDispositionContext.value.entries.some(r=>r.sourceWorkId===c.authorId&&r.decisionRecordedForCurrentDraft));
+ report.checks.push('changed map scope rejected while original current author dispositions remain delivered');
+ report.status='passed';
+}catch(e){report.status='failed';report.failure={message:e.message,stack:e.stack};process.exitCode=1;}
+await fs.writeFile(out+'/'+label+'.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));

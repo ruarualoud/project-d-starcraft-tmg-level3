@@ -1,0 +1,70 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
+import {verifyRosterNativeFactsV1} from '../packages/roster-strategist/roster-native-fact-claims-v1.mjs';
+import {projectRosterWorkflowReceiptViewV1,projectRosterCurrentReceiptReadViewV1} from '../packages/roster-strategist/roster-workflow-receipt-view-v1.mjs';
+import {projectRosterExperimentSourceFactsV1} from '../packages/roster-strategist/roster-experiment-source-facts-v1.mjs';
+import {createRosterDecisionWorkspaceRunV1} from '../packages/roster-planning-workspace/roster-decision-workspace-run-v1.mjs';
+const root=new URL('../',import.meta.url).pathname,copy=structuredClone;
+const source=root+'build/slice272-product-generation-v645-SHfF8N/workspace/decision-workflows/decision-92f6d019-8033-4b31-8d80-25900e9892f3';
+const resume=process.argv[2]??null,out=resume??await fs.mkdtemp(root+'build/slice272-input-output-scene-e96-'),memory=new Map();
+const sceneRef='10b3f892a24ede7e2645dadb921e7a65ac023cfa1b710622a642e4b14dbeb2e2';
+const inspectRef='abfa7f15b5919c639fb9288e1592aca917697ca43e1a702c84997cf02b4c81fd';
+const get=async ref=>memory.has(ref)?copy(memory.get(ref)):JSON.parse(await fs.readFile(source+'/artifacts/'+ref+'.json','utf8'));
+const report=resume?JSON.parse(await fs.readFile(out+'/result.json','utf8')):{status:'running',checks:[],providerCalls:0,nativeCalls:0,injectedReplies:0,productionWrites:0};
+report.status='running';delete report.error;
+let state,bytes,captured;
+const save=async()=>{if(state)await fs.writeFile(out+'/checkpoint.json',JSON.stringify(state));await fs.mkdir(out+'/artifacts',{recursive:true});for(const[ref,v]of memory)await fs.writeFile(out+'/artifacts/'+ref+'.json',JSON.stringify(v));await fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));};
+const mark=async name=>{report.checks.push(name);await save();console.log(name);};
+try{
+ const raw=await get(sceneRef),body=raw.value,check=body.participantConfigurationCheck,idx=check.sceneParticipants.findIndex(p=>p.unitId==='player2-adept-6');
+ const pointer='/participantConfigurationCheck/sceneParticipants/'+idx+'/onTable';
+ const item={id:'source-scene',kind:'tool_receipt',validity:'current',artifactRef:sceneRef,number:1};
+ const claim={kind:'source_value',evidenceNumber:1,pointer,purpose:'ENGINEERING: actual input-state presence only; not a post-state blockage.'};
+ const conclusion={status:'strategy_required',answer:'ENGINEERING: distinguish input-state presence from the inspected successor; no current attack is denied by this input-state observation.',evidenceNumbers:[1],nativeFacts:[claim],conditions:['Exact pre-operation state only; not a post-operation capability verdict.'],hypothesisAssessments:[]};
+ const verify=(c=conclusion,entry=item,read=get)=>verifyRosterNativeFactsV1({conclusion:c,lookup:()=>entry,lookupById:()=>entry,readArtifact:read,isRead:()=>true,currentScope:{}});
+ if(!report.checks.includes('input-state-binding-and-views')){
+ const result=await verify();assert.equal(result.errors.length,0);
+ assert.equal(result.diagnostics[0].stateRef.stateHash,check.baseStateHash,'Input-state presence was incorrectly attached to the resulting scene identity');
+ assert.notEqual(result.diagnostics[0].stateRef.stateHash,body.stateRef.stateHash);
+ assert.equal(result.diagnostics[0].observedValue,false);assert.equal(result.diagnostics[0].stateScope.role,'operation_input');
+ const projected=projectRosterWorkflowReceiptViewV1({evidenceId:item.id,value:body});
+ const facts=projectRosterExperimentSourceFactsV1({evidence:item,value:body});
+ for(const value of [projected,facts]){assert.equal(value.participantConfigurationCheck.sceneStateScope.role,'operation_input');assert.equal(value.participantConfigurationCheck.sceneStateScope.stateRef.stateHash,check.baseStateHash);assert.equal(value.participantConfigurationCheck.sceneStateScope.sameAsResultState,false);assert.deepEqual(value.participantConfigurationCheck.sceneParticipants,check.sceneParticipants);}
+ const old=copy(projected);delete old.participantConfigurationCheck.sceneStateScope;
+ const refreshed=projectRosterCurrentReceiptReadViewV1({view:old,source:body,sourceArtifactRef:sceneRef});assert.deepEqual(refreshed.participantConfigurationCheck,projected.participantConfigurationCheck);
+ const inspect=await get(inspectRef);assert.equal(inspect.value.receipt.availableUnits.find(x=>x.unitId==='player2-adept-6').onTable,true);
+ const missing=copy(raw);delete missing.value.participantConfigurationCheck.baseStateHash;
+ assert.equal((await verify(conclusion,item,async()=>missing)).diagnostics[0].stateRef,null,'Absent input identity must not borrow the successor');
+ const stale=await verify(conclusion,{...item,validity:'stale'});assert.ok(stale.errors.length);
+ assert.deepEqual(await get(sceneRef),raw);await mark('input-state-binding-and-views');
+ }
+ bytes=await fs.readFile(source+'/workflow.json');const original=JSON.parse(bytes);state=resume?JSON.parse(await fs.readFile(out+'/checkpoint.json','utf8')):copy(original);
+ if(resume)for(const f of await fs.readdir(out+'/artifacts'))memory.set(f.slice(0,-5),JSON.parse(await fs.readFile(out+'/artifacts/'+f,'utf8')));
+ const id='review-resolution:r24:combat_and_losses:method:df868c88d381eaf7:source-revision:order0:scene-reduced-1:input-repair:repair-policy-owner:v1:investigation:method:f1fde130c697c84d';
+ const sceneId=id.slice(0,id.lastIndexOf(':method:'))+':order0:scene-attack';
+ const number=state.evidence.findIndex(e=>e.id==='tool:'+sceneId)+1;assert.ok(number>0);const sourceId=state.evidence[number-1].id,registeredRef=state.evidence[number-1].artifactRef;
+ assert.deepEqual(await get(registeredRef),body,'Registered tool body and work envelope must refer to the same actual receipt');
+ const descriptor=state.work.findLast(w=>w.inputs?.tools?.value?.laboratory).inputs.tools.value;
+ const participants=await get(state.evidence.findLast(e=>e.id.startsWith('participant-source:')).artifactRef);
+ const deny=()=>{report.nativeCalls++;assert.fail('No Native/Builder allowed');},restore=async({receipt})=>assert.equal(typeof receipt.branchStateHash,'string');
+ const laboratory={...Object.fromEntries(descriptor.operations.map(o=>[o.method,deny])),labDescriptor:()=>copy(descriptor.laboratory),readParticipantConfigurations:()=>copy(participants),describeComparisonInterventions:()=>copy(descriptor.nativeInterventions),describeMapQueries:()=>copy(descriptor.mapQueries),restoreHypotheticalBranch:restore,restoreNativeActionBranch:restore,restoreFormationSelectionBranch:restore,restoreProjectedScenarioBranch:restore};
+ const store={load:async()=>copy(state),save:async value=>{state=copy(value)},get,put:async value=>{const ref=createHash('sha256').update(JSON.stringify(value)).digest('hex');memory.set(ref,copy(value));return ref;}};
+ let mode='read',stop=false;
+ const make=()=>createRosterDecisionWorkspaceRunV1({workflowStore:store,scope:state.scope,sessionId:'e96-input-state',laboratory,builderPort:{evaluateRosterCandidate:deny},createDraftContext:deny,shouldStopReadQuery:()=>stop,onRequest:r=>{captured=copy(r)},onReply:()=>{stop=true},deliberation:{deliberate:async r=>{report.injectedReplies++;const selected=copy(conclusion);selected.evidenceNumbers=[number];selected.nativeFacts=[{...claim,evidenceNumber:number}];const output={publicReason:'ENGINEERING INJECTION: input state is not the resulting state.',unresolvedQuestions:mode==='read'?[]:['ENGINEERING FIXTURE: keep the selected Marine target and revise the attacker placement, or return that new scene choice to the author? Input-state absence cannot establish post-state unavailability.'],command:mode==='read'?{kind:'read',reads:[{evidenceNumber:number,pointer}],catalogueQueries:[]}:{kind:'conclude',conclusion:selected}};return {output,receipt:{providerKind:'offline_injection',paidProviderCall:false,contextHash:r.contextHash,roundKind:r.roundKind,sessionId:r.sessionId,roundIndex:r.roundIndex,outputHash:hash(output),outputContractRef:r.responseFormat.outputContractRef}};}}});
+ let run=await make(),work;
+ if(!report.checks.includes('product-read')){await run.advance({concurrency:1,priorityComparisonPurposeWorkId:id});await save();
+ work=state.work.find(w=>w.id===id);assert.equal(work.status,'needs_model_choice');assert.ok(work.operationState.reads.some(r=>r.evidenceId===sourceId&&r.pointer===pointer));await mark('product-read');}
+ mode='conclude';stop=false;run=await make();await run.advance({concurrency:1,priorityComparisonPurposeWorkId:id});await save();
+ work=state.work.find(w=>w.id===id);assert.equal(work.status,'evidence_ready',JSON.stringify({status:work.status,failure:work.failure,correction:work.operationState.correction}));
+ const resultBody=await get(work.resultRef);await fs.writeFile(out+'/role-result.json',JSON.stringify(resultBody));
+ const diagnostic=work.operationState.verifiedControlDiagnostics?.find(d=>d.sourceArtifactRef===registeredRef);
+ assert.ok(diagnostic,'Same product must persist Host-bound control diagnostics');assert.equal(diagnostic.stateRef.stateHash,check.baseStateHash);assert.equal(diagnostic.nativeFactEligible,false);assert.equal(diagnostic.questionAnswered,false);
+ assert.ok(JSON.stringify(captured.promptNodes).includes('operation_input'),'Actual role prompt must carry source state scope');
+ assert.equal(state.draftRef,original.draftRef);assert.equal(state.acceptanceGranted,false);await mark('product-control-handoff');
+ const prior=copy(work);await save();state=JSON.parse(await fs.readFile(out+'/checkpoint.json','utf8'));run=await make();assert.deepEqual((await run.inspect()).work.find(w=>w.id===id),prior);
+ assert.equal(report.providerCalls,0);assert.equal(report.nativeCalls,0);assert.deepEqual(await fs.readFile(source+'/workflow.json'),bytes);await mark('cold-recovery');
+ report.status='passed';
+}catch(error){report.status='failed';report.error={message:error.message,code:error.code,stack:error.stack?.split('\n').slice(0,7)};process.exitCode=1;}
+if(bytes)assert.deepEqual(await fs.readFile(source+'/workflow.json'),bytes);await save();if(captured)await fs.writeFile(out+'/request.json',JSON.stringify(captured));console.log(JSON.stringify({directory:out,...report}));

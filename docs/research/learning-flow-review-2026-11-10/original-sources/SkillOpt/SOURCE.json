@@ -1,0 +1,38 @@
+{
+  "repo": "microsoft/SkillOpt",
+  "commit": "ccfdcdf7ab50456e2556200499f2bccf1e1b43b2",
+  "license": "MIT",
+  "purpose": "Read-only integration reference; incomplete dependency closure, not installed or executed",
+  "files": [
+    {
+      "path": "skillopt/envs/base.py",
+      "bytes": 12297,
+      "sha256": "ea8c650e8bce460be047a03183cf17fbc49b436345cd1b1484093f763c6c64d7",
+      "url": "https://raw.githubusercontent.com/microsoft/SkillOpt/ccfdcdf7ab50456e2556200499f2bccf1e1b43b2/skillopt/envs/base.py"
+    },
+    {
+      "path": "skillopt/optimizer/clip.py",
+      "bytes": 3980,
+      "sha256": "0c1060799884eb32e131000299ae78af094ee375d9c81c3dd1e1e2c78bd3c728",
+      "url": "https://raw.githubusercontent.com/microsoft/SkillOpt/ccfdcdf7ab50456e2556200499f2bccf1e1b43b2/skillopt/optimizer/clip.py"
+    },
+    {
+      "path": "skillopt/gradient/aggregate.py",
+      "bytes": 10487,
+      "sha256": "332d1aa261e8a0969a95d327b67436c153bba74dde27f312c650eae3cff5cd39",
+      "url": "https://raw.githubusercontent.com/microsoft/SkillOpt/ccfdcdf7ab50456e2556200499f2bccf1e1b43b2/skillopt/gradient/aggregate.py"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 3259,
+      "sha256": "b6fe3c8ceea566ae8c28e94a3e33807e7681baf981db5fa4c580b2a4630a2056",
+      "url": "https://raw.githubusercontent.com/microsoft/SkillOpt/ccfdcdf7ab50456e2556200499f2bccf1e1b43b2/pyproject.toml"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1078,
+      "sha256": "9515a04280cf50ce154eb3ab8fa375c7cc5e6b45ea5cb23b7ff3830737020c15",
+      "url": "https://raw.githubusercontent.com/microsoft/SkillOpt/ccfdcdf7ab50456e2556200499f2bccf1e1b43b2/LICENSE"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {advanceCompletedDriveProgressV1 as advance} from '../packages/online-agent-session/completed-drive-progress-v1.mjs';
+const [capturePath,reportPath]=process.argv.slice(2),cap=JSON.parse(await fs.readFile(capturePath,'utf8'));
+const report={checks:[],modelCalls:0,roomMutations:0};
+try {
+ const observed=advance(cap.previous,cap.current);
+ assert.equal(observed.halt?.status,'paused','A quota-paused job must stop the runner, not count as engine stall.');
+ assert.equal(observed.noProgressCompletions,cap.previous.noProgressCompletions);
+ assert.equal(observed.halt.codes.includes('EXPERIMENT_DEEPSEEK_QUOTA_PAUSED'),true);
+ report.checks.push('captured quota pause preserved; no extra drive or stall increment');
+ const high=structuredClone(cap.current);
+ high.driveJob.result.failureAccounting.findings.push({code:'RULES_TEST_CONFLICT',occurredAt:high.driveJob.completedAt,stateRevision:13,severity:'High',integrationBlocking:true});
+ assert.equal(advance(cap.previous,high).halt.status,'blocked');
+ report.checks.push('fresh High remains blocked');
+ const stale=structuredClone(cap.current);
+ stale.driveJob.result.status='completed';
+ let tracked=cap.previous;
+ for(let i=0;i<2;i++)tracked=advance(tracked,stale);
+ assert.throws(()=>advance(tracked,stale),e=>e.code==='SLICE248_COMPLETED_DRIVES_WITHOUT_PROGRESS');
+ report.checks.push('old pause finding does not exempt real no-progress');
+ const dns=structuredClone(cap.current);
+ dns.driveJob.result.failureAccounting.findings=[{code:'provider_dns_resolution_failed',occurredAt:dns.driveJob.completedAt,stateRevision:13,severity:'Medium',integrationBlocking:false}];
+ const backedOff=advance(cap.previous,dns);
+ assert.equal(backedOff.halt,undefined);assert.equal(backedOff.retryAfterMs,5000);
+ report.checks.push('existing fresh DNS backoff retained');
+ const advanced=structuredClone(cap.current);advanced.stateRevision++;advanced.actionCount++;
+ const progressed=advance({...cap.previous,noProgressCompletions:2},advanced);
+ assert.equal(progressed.halt.status,'paused');assert.equal(progressed.noProgressCompletions,0);
+ report.checks.push('partial progress does not override explicit pause');
+ report.status='passed';
+}catch(e){report.status='failed';report.failure={code:e.code,message:e.message};process.exitCode=1;}
+await fs.writeFile(reportPath,JSON.stringify(report,null,2));console.log(JSON.stringify(report));

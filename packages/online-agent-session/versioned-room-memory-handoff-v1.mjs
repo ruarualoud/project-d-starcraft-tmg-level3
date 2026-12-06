@@ -1,4 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
+import { isOfficialUnchangedRuntimeContinuationV1 } from '../room-runtime/unchanged-runtime-continuation-v1.mjs';
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -71,13 +72,15 @@ function latestPlan(records) {
   return record;
 }
 
-function rebasePlan(record, targetProjection, targetScope, ancestry) {
+function rebasePlan(record, targetProjection, targetScope, ancestry,
+  { preserveFutureActionPlans = false } = {}) {
   const original = record.payload;
   const plan = {
     ...structuredClone(original),
     status: "reflection_required",
     revisionReason: "versioned_rules_fork_reassessment_required",
-    futureActionPlans: [],
+    futureActionPlans: preserveFutureActionPlans
+      ? structuredClone(original.futureActionPlans || []) : [],
     lastAssessmentRef: null,
     lastValidatedAuthority: null,
     forkSourcePlanRecordHash: record.recordHash,
@@ -109,6 +112,23 @@ function rebasePlan(record, targetProjection, targetScope, ancestry) {
     verifyStarcraftTmgRosterTurnPlanOriginV1(plan.pregamePlanOrigin);
   }
   return plan;
+}
+
+// A replayed same-rules prefix ends at a specific accepted outcome, not merely
+// a revision: an unsuccessful next decision may already have written memory
+// against that same revision. Never inherit that excluded suffix.
+export function readReplayedPrefixTurnPlanV1({ sourceDirectory, sourceRoomId,
+  sourceMatchBindingHash, sourceStateHash, sourceStateRevision, sourceReceiptHash,
+  targetProjection, targetScope }) {
+  if (!sourceReceiptHash) fail("FORK_SOURCE_MEMORY_PREFIX_UNAVAILABLE");
+  const sourceScope = scope(sourceRoomId, sourceMatchBindingHash, targetScope.seatKey);
+  const records = readSourceRecords(path.join(sourceDirectory, "seats",
+    targetScope.seatKey, "match-memory.sqlite"), sourceScope,
+  sourceStateRevision, null, sourceReceiptHash);
+  const record = latestPlan(records);
+  return rebasePlan(record, targetProjection, targetScope,
+    { sourceRoomId, sourceMatchBindingHash, sourceStateHash, sourceStateRevision },
+    { preserveFutureActionPlans: true });
 }
 
 function sourceQueryPort(records, sourceScope) {
@@ -200,7 +220,8 @@ export async function prepareVersionedRoomMemoryHandoffV1(input = {}) {
     targetContinuities, seatTokens } = input;
   let legalRecovery = input.legalPrefixRecovery || null;
   const identityRecovery = input.singletonIdentityRecovery || null;
-  const genesisRecovery = legalRecovery || identityRecovery;
+  const unchangedRuntimeRecovery = input.unchangedRuntimeRecovery || null;
+  const genesisRecovery = legalRecovery || identityRecovery || unchangedRuntimeRecovery;
   const initialRevision = genesisRecovery ? 0 : 1;
   if (!sourceDirectory || !targetDirectory || !sourceRoomId
     || !sourceMatchBindingHash || !sourceStateHash
@@ -210,6 +231,10 @@ export async function prepareVersionedRoomMemoryHandoffV1(input = {}) {
     || !targetContinuities || !seatTokens) fail("FORK_MEMORY_INPUT_INVALID");
   const ancestry = { sourceRoomId, sourceMatchBindingHash,
     sourceStateHash, sourceStateRevision };
+  if (unchangedRuntimeRecovery && (!isOfficialUnchangedRuntimeContinuationV1(unchangedRuntimeRecovery)
+    || sourceRoomId !== targetRoomId
+    || Object.entries(ancestry).some(([key,value]) => unchangedRuntimeRecovery[key] !== value)))
+    fail('FORK_UNCHANGED_RUNTIME_RECOVERY_BASIS_INVALID');
   if (identityRecovery && (identityRecovery.schemaVersion
       !== "ticket23_slice248_singleton_identity_recovery_v1"
     || identityRecovery.recoveryKind !== "singleton_summon_identity_v6"
@@ -258,10 +283,16 @@ export async function prepareVersionedRoomMemoryHandoffV1(input = {}) {
   for (const seatKey of SEATS) {
     const sourceScope = scope(sourceRoomId, sourceMatchBindingHash, seatKey);
     const records = readSourceRecords(path.join(sourceDirectory, "seats",
-      seatKey, "match-memory.sqlite"), sourceScope, sourceStateRevision,
+      seatKey, "match-memory.sqlite"), sourceScope,
+    unchangedRuntimeRecovery?.boundarySelection === "signed_historical_revision_v1"
+      && unchangedRuntimeRecovery.sourceApplyingSeatKey !== seatKey
+      ? sourceStateRevision - 1 : sourceStateRevision,
     lock?.seats?.[seatKey]?.lastSequence ?? null,
     legalRecovery?.sourceApplyingSeatKey === seatKey
-      ? legalRecovery.sourceJournalHeadHash : null);
+      ? legalRecovery.sourceJournalHeadHash
+      : unchangedRuntimeRecovery?.boundarySelection === "signed_historical_revision_v1"
+        && unchangedRuntimeRecovery.sourceApplyingSeatKey === seatKey
+        ? unchangedRuntimeRecovery.sourceJournalHeadHash : null);
     if (lock && (records.length !== lock.seats?.[seatKey]?.recordCount
       || records.at(-1).recordHash
         !== lock.seats?.[seatKey]?.lastRecordHash)) {
@@ -344,10 +375,14 @@ export async function prepareVersionedRoomMemoryHandoffV1(input = {}) {
           roomProjection: room.projection,
           event: { kind: "rules_repair_branch_opened", payload: {
             forkRecoveryEvidenceHash: recoveryEvidenceHash,
-            source: identityRecovery ? "verified_signed_current_boundary_and_identity_projection"
+            source: unchangedRuntimeRecovery ? (unchangedRuntimeRecovery.boundarySelection
+              ? 'verified_signed_historical_boundary_unchanged_state' : 'verified_signed_current_boundary_unchanged_state')
+              : identityRecovery ? "verified_signed_current_boundary_and_identity_projection"
               : "verified_signed_source_checkpoint_and_legal_prefix",
             sourceRoomId, sourceStateRevision, sourceStateHash,
-            resultSummary: identityRecovery
+            resultSummary: unchangedRuntimeRecovery
+              ? (unchangedRuntimeRecovery.boundarySelection ? 'Returned to the selected accepted boundary; later decisions and actions are excluded from memory. ' : '') + 'Continued the exact accepted battlefield and pending action under an explicit new runtime binding. No game action was replayed; positions, dice, resources and historical outcomes are unchanged.'
+              : identityRecovery
               ? "Continued the same accepted battlefield under nonreused singleton identities; archived only confirmed inactive collisions. No game action was replayed."
               : "Restored the exact legal prefix; invalid suffix excluded. This is recovery, not a new game action.",
             ...(identityRecovery ? {

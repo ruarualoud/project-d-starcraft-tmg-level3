@@ -1,0 +1,1208 @@
+{
+  "schema": "roster_plan_accepted_evidence_index_v1",
+  "generatedAt": "2026-11-02T15:06:18.828Z",
+  "scope": "只读索引；不重新审核、不修改接受记录、不代表策略优越性",
+  "products": [
+    {
+      "arm": "A",
+      "workflowId": "decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12",
+      "acceptedRevision": 5,
+      "acceptedAt": "2026-10-28T21:26:37.573Z",
+      "mode": "fixed",
+      "acceptancePath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-product-journeys/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/acceptance.json",
+      "draftPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/74f89e85017294079f74d4df44e84b4911ca836f57972f04567a87e6be5ebb2c.json",
+      "builderAuditPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/2f667029a6e9a5433a6b05aeef653a966aeedf3f5b9237e371edada8915c409e.json",
+      "historyPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/workflow.json",
+      "sourceOrigin": null,
+      "setup": {
+        "sideKey": "player1",
+        "factionRecordKey": "tactical_cards:terran_armed_forces",
+        "opponentFactionRecordKey": "tactical_cards:kerrigan_s_swarm",
+        "engagementScale": "Standard",
+        "mineralBudget": 2000,
+        "opponentInformationBoundary": "open_roster",
+        "missionBinding": {
+          "missionRecordKey": "faction_cards:mission_hold_position",
+          "deploymentRecordKey": "faction_cards:2NdngLtIeZAprsWr25hM",
+          "mapTopologyHash": "b14c397083cb11095f2c01ea2cca4ef1ae48529dd41fe912c001d0f85c95566b"
+        }
+      },
+      "armySummary": {
+        "sideKey": "player1",
+        "unitCount": 9,
+        "startingModelCount": 29,
+        "startingSupply": 11,
+        "selectedUpgradeCount": 14,
+        "mineralBudget": 2000,
+        "mineralSpent": 2000,
+        "mineralUnspent": 0,
+        "vespeneSpent": 120,
+        "scaleId": "Standard"
+      },
+      "comparisonResolutionKind": "reviewed_optional_retention",
+      "strategyImprovementProven": false,
+      "reviewResults": [
+        {
+          "domain": "component_choices",
+          "workId": "final-review:r5:component_choices",
+          "resultRef": "be7659bafd526c41af504cc8336061de54fd960b31acc64ffd7fc051b0d98e8c",
+          "resultPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/be7659bafd526c41af504cc8336061de54fd960b31acc64ffd7fc051b0d98e8c.json"
+        },
+        {
+          "domain": "scoring_and_timing",
+          "workId": "final-review:r5:scoring_and_timing",
+          "resultRef": "3f28fd2d97520d7ca9aae568473246873799bcf03ce07f25950ad5e356f99b32",
+          "resultPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/3f28fd2d97520d7ca9aae568473246873799bcf03ce07f25950ad5e356f99b32.json"
+        },
+        {
+          "domain": "map_and_arrival",
+          "workId": "final-review:r5:map_and_arrival",
+          "resultRef": "b260d75771b8866717c748f0931f00c6a5b2089fef7ceaa43efa4886ed7ef1ff",
+          "resultPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/b260d75771b8866717c748f0931f00c6a5b2089fef7ceaa43efa4886ed7ef1ff.json"
+        },
+        {
+          "domain": "combat_and_losses",
+          "workId": "final-review:r5:combat_and_losses",
+          "resultRef": "57869741e986a678fb02383b493bd94ee3c98176ab76ccced565dac2114c5a30",
+          "resultPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/57869741e986a678fb02383b493bd94ee3c98176ab76ccced565dac2114c5a30.json"
+        },
+        {
+          "domain": "opponent_and_counters",
+          "workId": "final-review:r5:opponent_and_counters",
+          "resultRef": "0ccd0c692d6a354141f3b37b6ea8f49648d4c0d89e2ea7a4538483e49f40ed9c",
+          "resultPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/0ccd0c692d6a354141f3b37b6ea8f49648d4c0d89e2ea7a4538483e49f40ed9c.json"
+        },
+        {
+          "domain": "plan_continuity",
+          "workId": "final-review:r5:plan_continuity",
+          "resultRef": "30ea25690c97c3127074351b5e356fa5cfaaf9b1e0cae5bc1a817052fecd3f87",
+          "resultPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/30ea25690c97c3127074351b5e356fa5cfaaf9b1e0cae5bc1a817052fecd3f87.json"
+        }
+      ],
+      "revisions": [
+        {
+          "revision": 0,
+          "event": 2,
+          "draftPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/8297e40b8957c66159349bec4ded0e8350343c3674709dc366006c963c48af49.json",
+          "authorWorkId": null,
+          "authorResultPath": null,
+          "requestPaths": [],
+          "publicReason": null,
+          "unitChanges": {
+            "added": [
+              "u_jim_raynor_1",
+              "u_goliath_1",
+              "u_marauder_1",
+              "u_marauder_2",
+              "u_marine_1",
+              "u_medic_1",
+              "u_medic_2",
+              "u_marine_2",
+              "u_medic_3"
+            ],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": true,
+          "changedPlanFields": []
+        },
+        {
+          "revision": 1,
+          "event": 140,
+          "draftPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/ee49b3674cda7da07b6748ce871feb7643ab2852f05315a743306289d1aca26e.json",
+          "authorWorkId": "product:initial-army-and-plan",
+          "authorResultPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/46431c8f5722463dc21d4a055e59eb390a85ae5496f6abd976e2f3651a11f7c1.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/ae4f1d5d21f45f978a4feb5e72441fa1096f9fd18e84ef8d4ae689441e7ab00e.json",
+            "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/3d57fd7934d75b72677d6d85144892b32e8445327dff037ee236ff7dc84e0b53.json"
+          ],
+          "publicReason": "当前草稿为 preset_immutable 军表，Plan 为空，且尚无 Builder 合法性审计。作为战略作者，我先建立一份与冻结军表一致的初步 Plan（中文），明确任务计分路线、部署与激活顺序、对手假设与反制、失效触发条件，并声明这是条件性意图而非已实现结果。军表不可修改，故不提出任何单位/升级变更；后续仍需 Builder 审计与地图/到达等必要事实。",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "schema",
+            "planId",
+            "planStatus",
+            "sideKey",
+            "presetRoster",
+            "planFabricated",
+            "hiddenChainOfThoughtIncluded",
+            "presetBinding",
+            "provenance",
+            "rosterCandidate",
+            "scoreRoute",
+            "lossResourceBudget",
+            "componentPurposes",
+            "deploymentConcept",
+            "opponentHypotheses",
+            "counterResponses",
+            "invalidationTriggers",
+            "comparisons",
+            "toolReceiptReferences",
+            "publicSummaryText",
+            "authorityBoundary",
+            "trainingTruth",
+            "budgetAcceptance"
+          ]
+        },
+        {
+          "revision": 2,
+          "event": 262,
+          "draftPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/9fbd175c858c38c75029a9f9336ebfa1bba7a355ed15c258aa7828e7e8cfc4f6.json",
+          "authorWorkId": "product:after-teach:r1:subject-v1",
+          "authorResultPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/306dd93638169913099d3298108c0b6e3006990a8003ccd5cf21268c349910c8.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/aca031185e09f8110f60f604f43bb876a89f24fade26f60aca6d4f459b094359.json",
+            "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/e7b02101a529c4304c5090b011ac25f6f9de4b98f015d83509059c5c2f5cca9f.json"
+          ],
+          "publicReason": "采纳 Teach 的保留项（计分框架、对手假设、失效触发、公开摘要）与质疑项，但以作者身份直接补齐两个机械阻塞的 Plan 声明，而不是继续把作者自己的选择退回为待查事实。计分权威（144）确认：5 轮、第 2 轮起标记计分、中立/己方 1 VP、敌方 2 VP、supply 每点 1 VP、领先 10+ 立即结束；标记亲和为 1/3 己方、2/4 敌方、5 中立。据此声明条件性目标 VP 日程（第 2 轮起每轮 2 VP 标记基线，第 3 轮起争取 3 VP，第 5 轮累计约 12 VP），并明确这是意图而非已实现 VP。损失预算按累计窗口约定声明：第 1–2 轮最多损失 3 模型、第 3–4 轮累计最多 8 模型、第 5 轮累计最多 12 模型，并声明 Medic 与大型 Marauder 为不可整队损失的关键单位；这是作者设定的可接受上限，不是预测伤亡。地图可达性（标记 5 与己方 1、3 的路线/到达窗口）与远程火力削弱效果仍是未测事实，保留为必要事实并授权一次有界地图路线查证；火力对比作为可选探针保留，不阻塞发布。军表为 preset_immutable，不改动。",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "scoreRoute",
+            "lossResourceBudget"
+          ]
+        },
+        {
+          "revision": 3,
+          "event": 2192,
+          "draftPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/21706b8fbf30976ca7351f4f20f109117e7812df3c9c85175d30d47c0017ef76.json",
+          "authorWorkId": "product:strategy-hypothesis:v1:397b0368ac0eb03b766e:question:decision",
+          "authorResultPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/a9ba733006adf958bae551e6b107b82cfda9e44a4b6f92f9e79d79fa99f7b30f.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/a83fdd1b3fb9e94a7d74c93e8d0d2b27aeb90861b55202efa12e4ae6acf32952.json",
+            "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/55c4ec85a3858fa80267eacafac5779439b7d7a4bff8acc155c29e30ca9af6ba.json",
+            "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/c7b48642f321aef5a10e9da6b3ba28dcc31bacbe4c6bafabb5144f1658aa6da5.json",
+            "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/f52b841bb8d80bd4b2944eb03e202ed13c652869219ead47036dabb0b4428ffe.json",
+            "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/e0979dea5a4eabbef6c5a681b75382bc0f38e9a7aeb244d2c6e1b7709caff470.json"
+          ],
+          "publicReason": "The prior authorization demanded a whole-army round-2 arrival proof that the delivered capability contract does not offer (route_feasibility/conditional_witness is only current_state; bounded_unit_temporal proves a single-unit conditional path, not a whole-army schedule). Rather than relabel the same question, I make the actual author decision the ledger still needs: keep the authored VP schedule and fallback as intent, but rewrite deploymentConcept/objectiveControlText so the marker-contest timing is explicitly conditional on measured arrival rather than asserted. The army is preset_immutable and unchanged. Questions 3 and 6 are word-for-word identical and are merged into one necessary fact answered by a supported bounded single-unit temporal witness plus map geometry.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "deploymentConcept"
+          ]
+        },
+        {
+          "revision": 4,
+          "event": 2409,
+          "draftPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/9da593edd9581915e2c97a61d14d44d5e1aed9a5e9682df0ee1d715585f4b635.json",
+          "authorWorkId": "product:strategy-hypothesis:v1:397b0368ac0eb03b766e:question:decision:followup:r3:decision",
+          "authorResultPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/1b6d963346d4e5d405644a0c39684a8b3df76712e715aabf649f3b58fe2cc967.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/d81be02ac146d6719b60fdb1d8c9a5dd0aee81758f41b7be6c98ba5e6c204437.json",
+            "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/8f10a53622922135f413d57f2be34615c93fa926f9c0fcfae4071b0e8d6e6983.json"
+          ],
+          "publicReason": "The authorized bounded inquiry returned and its source review confirms the promised observation within scope: frozen deployment geometry (273/358) plus certified grid route witnesses to markers 5/1/3 (202–219) plus a bounded single-unit Native temporal witness (313/314/355) showing u_marauder_1 reaching neutral marker 5 at arrivalRound 2, assault phase, unitQualifies true, sideControls true, conditional on the round-1 initiative branch and no opponent actions. That satisfies the stopWhen for the necessary map/arrival fact, so I do not re-authorize it. I accept the supported part and reject the overreach: the witness is single-unit, non-exhaustive, proves no earliest arrival, no whole-army schedule, no future control/VP and no opponent behaviour. Accordingly I revise the Plan so the marker-contest timing is stated as a measured conditional witness for the leading Marauder rather than an asserted whole-army schedule, and I record the measured arrival window as an explicit condition. The authored VP schedule, loss budget, component purposes, opponent hypotheses, counter responses and invalidation triggers are retained unchanged because nothing in the new evidence contradicts them. The army is preset_immutable and unchanged; Builder audit 475 confirms 2000/2000 minerals, 9 units, 11 starting supply. The Teach proposal to run a 'secure 1,3 then contest 5 vs rush 5' fixed-contest comparison stays an optional probe: no delivered measurement answers whole-army multi-round control/VP, and substituting a firepower metric would test mechanism while claiming control/score.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "deploymentConcept"
+          ]
+        },
+        {
+          "revision": 5,
+          "event": 3111,
+          "draftPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/74f89e85017294079f74d4df44e84b4911ca836f57972f04567a87e6be5ebb2c.json",
+          "authorWorkId": "review-resolution:r4:decision",
+          "authorResultPath": "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/9897a81053da3af54408e5bf9881b607cc6545f39e82d43f7db1a3d3170cdd01.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/58a3db252dfa9be64d2e3e1d326fb1b71ca70c42a9325d2f3599008470dfffde.json",
+            "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/49e473dc81c11e420cef77bf35d8e81f1c067f5f103396dd92cab8bcc48e1c2a.json",
+            "build/slice272-product-generation-v645-rXHPkv/workspace/decision-workflows/decision-934ec587-0bf9-46f5-ab4e-054ad9b39c12/artifacts/4e70f7b82be0c362ad90fd3808c0f3246f32f58fc7d31bb40b30d6671114dcef.json"
+          ],
+          "publicReason": "Accept the component_choices author-decision return (591) and resolve it by authoring the missing alternative/synergy justification into componentPurposes. Reject treating the existing role labels as sufficient: they name what each component does but not which concrete alternatives were considered and why they were rejected, nor the scenario in which the combination pays off. Reject commissioning a tool experiment: this is an author justification, not a measurable fact, and no registered measurement answers upgrade-vs-upgrade merit; the army is preset_immutable (526/527: 9 units, 29 models, 11 starting supply, 2000/2000 minerals, legal), so no unit, upgrade or card changes. Each rewritten purpose names the rejected alternative and the scenario-grounded synergy, grounded in the frozen opponent reference (106), the Hold Position scoring authority (144) and the map/arrival witnesses (273/358 deployment binding; 202–219 certified routes to markers 5/1/3; 313/314/355 conditional round-2 assault arrival of u_marauder_1 at marker 5). I keep the authored VP schedule (530), cumulative loss budget (531), deployment concept (544), opponent hypotheses, counter responses and invalidation triggers unchanged because the finding does not touch them and no delivered evidence contradicts them. Remaining unmeasured items (quantified firepower reduction before contact, the secure-1,3-then-contest-5 vs rush-5 fixed-contest comparison, other units' per-unit arrival windows) stay optional probes with reopen triggers, not necessary facts, because no adopted claim depends on them and no delivered metric answers whole-army multi-round control/VP.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "componentPurposes"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "B",
+      "workflowId": "resource-author-slice272-resource-author-c28-FQEHDv",
+      "acceptedRevision": 8,
+      "acceptedAt": "2026-10-29T18:19:54.424Z",
+      "mode": "editable",
+      "acceptancePath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-product-journeys/resource-author-slice272-resource-author-c28-FQEHDv/acceptance.json",
+      "draftPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/535b9d3dd57de28f9ab1abdc6f5a85c0d78e631d9dce28d6f5a068815ee1774c.json",
+      "builderAuditPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/88f8c39705589bcf0f1a0c0bc03df7ef71beecab5865aec7bded45451f9ef40c.json",
+      "historyPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/workflow.json",
+      "sourceOrigin": {
+        "kind": "existing_revision",
+        "sourceDraftRef": "535b9d3dd57de28f9ab1abdc6f5a85c0d78e631d9dce28d6f5a068815ee1774c",
+        "sourceRevision": 8,
+        "freshGeneration": false,
+        "originalHistoryPreserved": true
+      },
+      "setup": {
+        "sideKey": "player1",
+        "factionRecordKey": "tactical_cards:terran_armed_forces",
+        "opponentFactionRecordKey": "tactical_cards:kerrigan_s_swarm",
+        "engagementScale": "Standard",
+        "mineralBudget": 2000,
+        "opponentInformationBoundary": "open_roster",
+        "missionBinding": {
+          "missionRecordKey": "faction_cards:mission_hold_position",
+          "deploymentRecordKey": "faction_cards:2NdngLtIeZAprsWr25hM",
+          "mapTopologyHash": "b14c397083cb11095f2c01ea2cca4ef1ae48529dd41fe912c001d0f85c95566b"
+        }
+      },
+      "armySummary": {
+        "sideKey": "player1",
+        "unitCount": 8,
+        "startingModelCount": 31,
+        "startingSupply": 13,
+        "selectedUpgradeCount": 18,
+        "mineralBudget": 2000,
+        "mineralSpent": 2000,
+        "mineralUnspent": 0,
+        "vespeneSpent": 150,
+        "scaleId": "Standard"
+      },
+      "comparisonResolutionKind": "reviewed_optional_retention",
+      "strategyImprovementProven": false,
+      "reviewResults": [
+        {
+          "domain": "component_choices",
+          "workId": "final-review:r8:component_choices",
+          "resultRef": "fc5ae376c4aa3de2021ced80e87007866e3c9f992be337ed5f9310649fb0246c",
+          "resultPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/fc5ae376c4aa3de2021ced80e87007866e3c9f992be337ed5f9310649fb0246c.json"
+        },
+        {
+          "domain": "scoring_and_timing",
+          "workId": "final-review:r8:scoring_and_timing",
+          "resultRef": "70c4a53e55e6a08e5998835aab45f9ff4b38abb7fc7b3f73826b925ac1f3c65c",
+          "resultPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/70c4a53e55e6a08e5998835aab45f9ff4b38abb7fc7b3f73826b925ac1f3c65c.json"
+        },
+        {
+          "domain": "map_and_arrival",
+          "workId": "final-review:r8:map_and_arrival",
+          "resultRef": "df4335d70f3f46a387065532125a00ebe1dbc5c7d784aecd9c1beeb468cc3519",
+          "resultPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/df4335d70f3f46a387065532125a00ebe1dbc5c7d784aecd9c1beeb468cc3519.json"
+        },
+        {
+          "domain": "combat_and_losses",
+          "workId": "final-review:r8:combat_and_losses",
+          "resultRef": "1cf80472642bb9796431b15acc580b3a14f86f8d8facb6f5d9ece64164e6648d",
+          "resultPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/1cf80472642bb9796431b15acc580b3a14f86f8d8facb6f5d9ece64164e6648d.json"
+        },
+        {
+          "domain": "opponent_and_counters",
+          "workId": "final-review:r8:opponent_and_counters",
+          "resultRef": "82ed79be986377525bc0f24a149725a68587856ef5a6e381838704807506d604",
+          "resultPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/82ed79be986377525bc0f24a149725a68587856ef5a6e381838704807506d604.json"
+        },
+        {
+          "domain": "plan_continuity",
+          "workId": "final-review:r8:plan_continuity",
+          "resultRef": "f31f2c7908da9128027b03bd30f8fbfa6a873980a49b0786ac4269e08ff073d6",
+          "resultPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/f31f2c7908da9128027b03bd30f8fbfa6a873980a49b0786ac4269e08ff073d6.json"
+        }
+      ],
+      "revisions": [
+        {
+          "revision": 0,
+          "event": 2,
+          "draftPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/e58a375f9a24d5139aea51a2606847ac0845e3491cce4bf611b543a3557bf9da.json",
+          "authorWorkId": null,
+          "authorResultPath": null,
+          "requestPaths": [],
+          "publicReason": null,
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": true,
+          "changedPlanFields": []
+        },
+        {
+          "revision": 1,
+          "event": 1844,
+          "draftPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/c20f31d4b40263c61dfb79cd9399018afeb616c95e6b7297613d902e8457ede2.json",
+          "authorWorkId": "product:initial-army-and-plan:investigation:method:5776a02e90c5ebf6:strategy-frontier:investigation:method:7f9df3373df3c403:strategy-frontier:investigation:method:7dc6ccdfc58da6cb:strategy-frontier:investigation:method:35ce3a4c61964574:strategy-frontier:investigation:method:4cd09b81178a4492:strategy-frontier:investigation:method:42a3d691517c3e4c:strategy-frontier:investigation:method:e18bc35b7f2c650b:strategy-frontier:investigation:method:18fb1c32327dece2:strategy-frontier:investigation:method:288a9d8d1b0ef4c7:strategy-frontier:investigation:method:8b811cce36d311a9:strategy-frontier:investigation:method:0666cc3be2d8fa71:strategy-frontier:investigation:method:573f2849f9bbdfdc:strategy-frontier:investigation:method:be750024a03b5b6b:strategy-frontier:investigation:method:761d1c60368d7df5:strategy-frontier:investigation:method:4d4957e62090af12:strategy-frontier:investigation:method:33dba81600ff339a:strategy-frontier",
+          "authorResultPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/1ef919bf92b5afc2930b54f5ef4bd889a6b57a333a1a852cabab51df47a6ee71.json",
+          "requestPaths": [
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/f69ec1f1a2f4f6669ef185a3870000058c6e1151b44122c084e04d5e4cb7472c.json",
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/54cf5425054b3ddfb99ebe53b8056acb69bb8386a7d9fef4176a5e7624b9be8f.json"
+          ],
+          "publicReason": "I adopt the exact Native-legal branch compound:036b83f5004c246298a6 from evidence 429, whose candidate body I read at /receipt/branches/0/candidateInput: it keeps the legal baseline (2 large Marines with Combat Shield + Grenades - Frag + Rocket Launcher, 2 small Goliaths with Ares Targeting + Haywire + Scatter Missiles, Jim Raynor with C-14 rifle, 1 Medic with Advanced Medic Facilities + Stabilizer Medpacks + A-13 Flash Grenade Launcher) and its four cards, and adds a small Goliath, a small Marine, and Slugthrower on both large Marines, reaching exactly 2000 minerals. Evidence 422/423 confirm the baseline is legal at 1610 minerals with 390 unspent; evidence 429 labels this branch exact-budget (mineralSpent 2000, shortfall 0). The commit re-audits the branch with the current Builder, so the exact-2000 legality remains a pending necessary fact until that re-audit returns. I also write a preliminary Plan so the draft is not left unplanned.",
+          "unitChanges": {
+            "added": [
+              "marine-1",
+              "marine-2",
+              "goliath-1",
+              "goliath-2",
+              "jim-raynor",
+              "medic",
+              "player1-branch-a778b39cffc2",
+              "player1-branch-1a15f2f25a04"
+            ],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": true,
+          "changedPlanFields": [
+            "schema",
+            "planId",
+            "planStatus",
+            "sideKey",
+            "presetRoster",
+            "planFabricated",
+            "hiddenChainOfThoughtIncluded",
+            "presetBinding",
+            "provenance",
+            "rosterCandidate",
+            "scoreRoute",
+            "lossResourceBudget",
+            "componentPurposes",
+            "deploymentConcept",
+            "opponentHypotheses",
+            "counterResponses",
+            "invalidationTriggers",
+            "comparisons",
+            "toolReceiptReferences",
+            "publicSummaryText",
+            "authorityBoundary",
+            "trainingTruth",
+            "budgetAcceptance"
+          ]
+        },
+        {
+          "revision": 2,
+          "event": 1949,
+          "draftPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/3d286dc92341f6119eab65f380892364cbdd368f44a2c0ce409c004a83c64a00.json",
+          "authorWorkId": "product:after-teach:r1:subject-v1",
+          "authorResultPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/8eb967fd078bcc646d90d3831b86c74ed745ce31c81b0588bc91af48d35831a7.json",
+          "requestPaths": [
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/e5425b2cce9f92c6b7cac8c9cba2237ad3e72cb5b8b53fd24a36e59f6a74c5b9.json",
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/a250e149cc8fd3a249c3e843d1b16ee8e510a0997bc4f5a710cffdd98215cd45.json"
+          ],
+          "publicReason": "Teach's factual core is accepted: the current army is Builder-legal and exactly 2000 minerals (439), and the Plan's scheduleStatus/lossBudgetStatus/activationOrderStatus are author-owned gaps, not tool facts. I reject leaving those gaps unknown or sending them back as necessary_fact — they are my declarations to make now. I also reject the filler-unit comparison as a required gate: it is a genuine optional probe, but the current filler choice is defensible under the marker-control route and does not block a concrete Plan. I therefore revise the Plan to declare a conditional VP schedule, a cumulative loss budget, and an activation order, while retaining the army unchanged (no strategic reason to reselect; 439 confirms legality and exact spend). The declared schedule is an intent with premises and fallback, not observed future VP.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "scoreRoute",
+            "lossResourceBudget",
+            "deploymentConcept"
+          ]
+        },
+        {
+          "revision": 3,
+          "event": 3246,
+          "draftPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/e0c978baa3a68daf01bbd592cd323a0f5cc0d6ff0da3d8ac257142969c38bb96.json",
+          "authorWorkId": "review-resolution:r2:decision",
+          "authorResultPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/34632483c94ff28261708c7d6854d47edf62b600f9166e56f3976fca7beaaa2f.json",
+          "requestPaths": [
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/6a4aebbed54803d7fc498d5ca98059351140084810c68a384f33e0624f5dc7ce.json",
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/1bc513593a180874057b5382d1621245e20070bb689399fedcfa4e1bdcf0515a.json"
+          ],
+          "publicReason": "One joint decision: revise the Plan only, keeping the legal exactly-2000 army (474). The four returned domains are resolved together. Component choices (557): slot legality and exact budget are proven (474), but the Plan must state why the contested filler slots are preferred over alternatives — I add that reasoning to the two filler purposes and the deployment concept. Map/arrival (558): the reviewer's necessary facts are already answered by read current evidence — 54x36in battlefield and five marker coordinates (513), full-edge entry edges with 6in zones (515), a certified marine-1→mission-marker-1 route witness ~10in with no blocking terrain (526), and Hold Position scoring from round 2 at 1 VP neutral/own and 2 VP opponent-affinity (500). The remaining item is my author choice: I declare which markers the plan contests and how the 2/4/6/8 cumulative target follows from those affinities. Combat/losses (560/590): the fire_zone_exchange receipt (583, matched participant configurations) supplies the quantitative comparison — C-14 rifle 10.56 expected damage/casualties, Goliath Underbelly MG 4.14, Autocannon 3.64, Rocket Launcher 2.06, no single attack destroying the target (0/36, upper 9.64%). It does not prove return fire, combined volleys, weapon loss or future control, so I declare the loss-consequence model explicitly as an authored premise rather than a measurement. Opponent/counters (559): these sections are empty and are my author decision; I author hypotheses, responses and invalidation triggers grounded in the frozen reference (462) and real ability names from the capability directory (592), with no invented probabilities. Army retained: no evidence-backed reason to reselect, and the filler comparison remains an optional probe.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "componentPurposes",
+            "deploymentConcept",
+            "opponentHypotheses",
+            "counterResponses",
+            "invalidationTriggers"
+          ]
+        },
+        {
+          "revision": 4,
+          "event": 4655,
+          "draftPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/2b3a1aa94bbb1eda081f0303efd04eaef624c81b3ff6022ac220f2d86c22ca70.json",
+          "authorWorkId": "product:strategy-hypothesis:v1:0b18afbeb1afdbfcc493:purpose:v2:preflight:v1:strategic-scope:decision",
+          "authorResultPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/5c3b424094302ab180563b8958756ad7df9c1dd73971bda035c28a96d9a62190.json",
+          "requestPaths": [
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/5362f6796fc6dcc4ad6d6b9f0afbc34428b48e5d23c93d392b9a64be09f3702b.json",
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/1568fff327bd5b723a68f697f04f74f4d42877634f7da69a94f24361ce8e410d.json"
+          ],
+          "publicReason": "The preflight review (768) stopped the paired filler comparison with two unresolved checks: plan_target_1 (componentPurposes record 6 still cites 583's 4.14/3.64 expected damage as current-arm evidence, though 583 is a fire_zone_exchange over marine-1 + small Goliath + swarmling that omits the small Marine filler and is not the declared ranged_activation_probability endpoint) and delegated_choice_coverage (the freed 30 minerals/1 Supply re-spend is an author decision). I accept the reviewer's factual correction and reject the design's implicit claim that 583 is a current-arm baseline. I also reject re-running the same paired study now: the current Plan already keeps both fillers as real competing selections (594/595, exactly 2000 minerals, legal), and the marginal question is a preference between a third ranged platform and a sixth-model body, not a missing rules fact. Rather than spend another bounded experiment on a proxy that cannot price the 30-mineral/1-Supply substitution, I revise the Plan text only: correct record 6 to label 583 as historical context, and state the filler trade-off and the deferred re-spend explicitly. Army unchanged. The optional filler probe is deferred with a reopen trigger, not declared answered.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "componentPurposes"
+          ]
+        },
+        {
+          "revision": 5,
+          "event": 5409,
+          "draftPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/243faa0d795f73dce8a7c3e3c69eb50f033aaab22bbea4a9111814614b0b9dbb.json",
+          "authorWorkId": "review-resolution:r4:decision",
+          "authorResultPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/a0027c5b59c7b76ea3e8d7467e6ff8dfec8323dc75a6a18fa9c0377db3250f2b.json",
+          "requestPaths": [
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/c747c28e05ff7cb71f8a2f9042c48ee8c45ade561e36277d139f900519a3df54.json",
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/4f6106d2ebbe3b398685c1abf2e586b4388fd041e12980b056b1b301d34efe74.json"
+          ],
+          "publicReason": "The r4 review returns three domains. The map_and_arrival domain is answered by delivered Native receipts: every unit named in the deploymentConcept has a certified route witness and static footprint fit (marine-1→marker-1 630; marine-2→marker-3 665; jim-raynor/small marine/small goliath→marker-5 667/669/671; goliath-1→marker-1 rear 835; goliath-2→marker-3 rear 837; medic→marker-1 rear 839; static fits 673/675/677/679/841/843/845; joint marker-5 formation 712). These are conditional static/route witnesses only — exact move/deployment legality, earliest arrival, objective control and future VP remain future conditions, so I reject any reading that treats them as proof of scoring. The component_choices and plan_continuity domains return the same author_decision: how to re-spend the freed 30 minerals and 1 Supply if the small Marine ever replaces the small Goliath. That is a required author choice, not a measurement, and the current Plan (785) explicitly defers it. I now decide it: the current filler pair is retained (773 keeps both fillers at exactly 2000 minerals), and if a later author ever swaps the small Goliath for the small Marine, the freed 30 minerals and 1 Supply are re-spent on that small Marine's listed upgrades Combat Shield (20) + Grenades - Frag (10) = 30 minerals, 0 Supply, keeping the list legal and exactly 2000. This is a conditional contingency, not a current roster change. I therefore revise the Plan only: record 7's deferred sentence is replaced by the declared re-spend, and the deploymentConcept is qualified to state that its forward/rear/second-wave placement is supported only as a conditional static/route witness, not as proven arrival, control or VP. Army unchanged: 773 shows a legal exactly-2000-mineral list and no evidence-backed reason to reselect. The optional filler firepower probe stays an optional probe, not a release gate.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "componentPurposes",
+            "deploymentConcept"
+          ]
+        },
+        {
+          "revision": 6,
+          "event": 6227,
+          "draftPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/d5675b26ada8c505d06ef3f25157466b951c225962648d30049882e3b81b0844.json",
+          "authorWorkId": "resource-source-c28:B:r5",
+          "authorResultPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/5fbf748be50af82e8feeb5724a4bfee5b0cb584d41353932193b4fed39621323.json",
+          "requestPaths": [
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/f60885b42b345f3a824caca30aebf9f48297c49ba6a317eda86654b61bb6fe06.json",
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/726eea16b78b4b5bb5370553750408ad9243ad7b55ceeea217089fc34ec7cbf4.json",
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/77e7001fff418a126371d0caa06ea812d1cd094835478ce99aa40ab79683b00f.json"
+          ],
+          "publicReason": "本次任务是对已保存r5版本的定点修订：公开理由与修订文字使用中文，只读真实冻结规则，不强制花完气。当前Builder审计（879）显示矿物2000/2000、0未花，气已花150、上限200（2000/10）、剩50作废，军队合法且恰好满矿。四张战术卡气费分别为Barracks(Tech Lab) 45、Factory 35、Supply Depot 40、Armory 30，合计150，正好等于已花气；单位升级均以矿物计价，不消耗气。当前Plan的publicSummaryText（910）只陈述矿物目标，四张卡用途（892-895）只写槽位用途，均未说明气的取舍——这正是本任务要求补齐的作者选择，不是可测事实。我据此做一次Plan文字修订（军队不变）：publicSummaryText分别说明矿物与气的实际数字、四卡气费与协同、以及保留50点未花气的有据理由；四张卡用途补充气费与机会成本。不请求新实验：气费与上限已由879给出，剩余是对已读事实的作者权衡。",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "componentPurposes",
+            "publicSummaryText"
+          ]
+        },
+        {
+          "revision": 7,
+          "event": 6478,
+          "draftPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/ff73cfab3aecce24bbc4123d0434b135dd02344d64a6692d22275e8f95d942ab.json",
+          "authorWorkId": "resource-source-c29:B:r6",
+          "authorResultPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/509c8428b4f9532fde43f5fb0b163e9c336b586514e1565d9a3c0de9eca72560.json",
+          "requestPaths": [
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/59276e9d29a04578a17502c077f4254184fb05b73e96f378d347d02217353b40.json",
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/ea9681e404dc8abca1d89acb9aa27b74301e4b779ad5bd50a6431697b9c2f225.json",
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/3c97cbf0ec966e1401767cbb75b9e29431049dab9ed8a613756ba18ff9659690.json",
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/03972d9a3a3b091073e2ef878a06eee811b7799ad332ec38b0a5072f38249aea.json"
+          ],
+          "publicReason": "本轮核心是气体取舍：当前Builder审计（984）显示矿物2000/2000、未花0，气上限200、已花150、剩50作废；四张已选卡气费45+35+40+30=150，单位升级全部以矿物计价。已读的卡牌规则源（52 Barracks Tech Lab、57 Factory、78 Supply Depot、49 Armory）确认这些卡除槽位外还带主动/反应能力，因此不能只按槽位评估。作者选择：有据保留剩余50点未花气，不追加第二张Supply Depot，也不替换现有卡。理由：追加Supply Depot（气费40）虽在气上限内，但会新增一张重复卡，其槽位与能力对当前已满足的Core/Elite/Hero槽位包络没有边际作用，且会改变已声明的四卡协同与恰好2000矿结构；替换现有卡则需重新满足槽位与矿物约束，无证据表明更优。气是上限而非必须耗尽的目标，规则不要求花完。据此修订Plan文字（军队不变）：publicSummaryText与四张卡用途明确写出气费数字、协同、以及保留50气的机会成本理由。拒绝：强制花完气、无依据的卡/单位替换、把该选择当作待测事实再发实验。保留：军队（984合法且恰好2000矿）、scoreRoute/lossResourceBudget/deploymentConcept/对手假设与反制/失效触发（本轮未涉及且已有据）。",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "componentPurposes",
+            "publicSummaryText"
+          ]
+        },
+        {
+          "revision": 8,
+          "event": 6553,
+          "draftPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/535b9d3dd57de28f9ab1abdc6f5a85c0d78e631d9dce28d6f5a068815ee1774c.json",
+          "authorWorkId": "resource-source-c30:B:r7",
+          "authorResultPath": "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/b8cbd489f22ec5d8a0f961fbcf7884358fb8c54e29595839fa9d28882c8b8261.json",
+          "requestPaths": [
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/32f5141450945ddb2cfbb4b59690092b5891f08e66903fc9778b6fc7e5ccb8bd.json",
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/b0ea71fcbb8a616553d6c8f9d4514790bdd5bf9f880864b025c983e67ce74b4f.json",
+            "build/slice272-resource-author-c28-FQEHDv/workspace/decision-workflows/resource-author-slice272-resource-author-c28-FQEHDv/artifacts/590ec6022a1b57f8d941f9fa090129b1f385a6f2a929e47212fbf26b21175a7f.json"
+          ],
+          "publicReason": "本轮任务要求：围绕当前军表/Plan的气体取舍，选择至少一个真实相关、可负担的未选选项，读取完整效果并用Native审实际候选，再决定追加、替换或保留；不强制花光气。已读事实：当前Builder审计（1032）显示矿物2000/2000、未花0，气已花150/上限200、剩50作废；四张已选卡气费45+35+40+30=150，单位升级均以矿物计价。已读未选卡规则源：Academy（47，气35，Advanced Training：每轮一次友方Support单位CP技能减1，需Support槽2）、Barracks（50，气25，Go! Go! Go!，Core槽1）、Barracks Proxy（51，气40，Go! Go! Go!+Armed and Ready，Core槽2）、Dropship（54，气40，Strap in!+Ready For Dust-off，Core1/Support1）、Engineering Bay（55，气25，Infantry Weapons/Infantry Armor，Core槽1）、Orbital Command（69，气25，ComSat Station/Scanner Sweep，Core槽1）。这些选项均可在剩50气内追加，但当前军表已满足Core/Elite/Hero槽位包络，追加纯气体卡不改变矿物结构；其能力（额外移动、CP减费、部署/反部署、步兵暴击/坚韧、扫描）与已声明的标记控制路线存在条件性协同，但均需额外CP/时机/场景，且无证据表明替换现有四卡更优。作者选择：保留当前四卡与50点未花气，理由是有据的机会成本判断——追加卡对已满足槽位无边际作用，替换卡需重新满足槽位与恰好2000矿约束且无证据更优；气是上限而非必须耗尽目标。据此修订Plan文字（军队不变）：publicSummaryText与四张卡用途补充已评估的具体未选卡选项、其气费与能力、以及保留未花气的机会成本理由。拒绝：强制花完气、无依据的卡/单位替换、把该选择当作待测事实再发实验。保留：军队（1032合法且恰好2000矿）、scoreRoute/lossResourceBudget/deploymentConcept/对手假设与反制/失效触发（本轮未涉及且已有据）。",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "componentPurposes",
+            "publicSummaryText"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "C",
+      "workflowId": "decision-37ee784a-09e2-4719-b7ed-93ee954d71d2",
+      "acceptedRevision": 21,
+      "acceptedAt": "2026-11-02T03:23:58.617Z",
+      "mode": "editable",
+      "acceptancePath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-product-journeys/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/acceptance.json",
+      "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/9dbcdbfec6ea6b1b94d8c7bda2a0e8fcfe1bcb7efbd1c061a62cca2bf05a70fe.json",
+      "builderAuditPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/3234905a515d98366f9b97fccfffd68ed63de80f2aa5f74fb2269f9ba636a04a.json",
+      "historyPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/workflow.json",
+      "sourceOrigin": null,
+      "setup": {
+        "sideKey": "player1",
+        "factionRecordKey": "tactical_cards:terran_armed_forces",
+        "opponentFactionRecordKey": "tactical_cards:zerg_swarm",
+        "engagementScale": "Standard",
+        "mineralBudget": 2000,
+        "opponentInformationBoundary": "open_roster",
+        "missionBinding": {
+          "missionRecordKey": "faction_cards:mission_hold_position",
+          "deploymentRecordKey": "faction_cards:2NdngLtIeZAprsWr25hM",
+          "mapTopologyHash": "b14c397083cb11095f2c01ea2cca4ef1ae48529dd41fe912c001d0f85c95566b"
+        }
+      },
+      "armySummary": {
+        "sideKey": "player1",
+        "unitCount": 8,
+        "startingModelCount": 32,
+        "startingSupply": 11,
+        "selectedUpgradeCount": 27,
+        "mineralBudget": 2000,
+        "mineralSpent": 2000,
+        "mineralUnspent": 0,
+        "vespeneSpent": 170,
+        "scaleId": "Standard"
+      },
+      "comparisonResolutionKind": "reviewed_deferred_hypothesis",
+      "strategyImprovementProven": false,
+      "reviewResults": [
+        {
+          "domain": "component_choices",
+          "workId": "final-review:r21:component_choices",
+          "resultRef": "4976596c73e87caccb4df608f466359993d09a092619d29f7699c7d478ec23cb",
+          "resultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/4976596c73e87caccb4df608f466359993d09a092619d29f7699c7d478ec23cb.json"
+        },
+        {
+          "domain": "scoring_and_timing",
+          "workId": "final-review:r21:scoring_and_timing",
+          "resultRef": "3f030f08ad86de8cfbec3824a8f01ce3703794831b509f3027b793804e604b8f",
+          "resultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/3f030f08ad86de8cfbec3824a8f01ce3703794831b509f3027b793804e604b8f.json"
+        },
+        {
+          "domain": "map_and_arrival",
+          "workId": "final-review:r21:map_and_arrival",
+          "resultRef": "1eed06ac4a17654065b5ce19387d36601e0a9b0401f1d2ac155bbcbe54309e28",
+          "resultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/1eed06ac4a17654065b5ce19387d36601e0a9b0401f1d2ac155bbcbe54309e28.json"
+        },
+        {
+          "domain": "combat_and_losses",
+          "workId": "final-review:r21:combat_and_losses:round2",
+          "resultRef": "3f0fc75e6e583c0e5fc88ada56062df3d8092e9eefa03c60b5abb7d11d4d2ad9",
+          "resultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/3f0fc75e6e583c0e5fc88ada56062df3d8092e9eefa03c60b5abb7d11d4d2ad9.json"
+        },
+        {
+          "domain": "opponent_and_counters",
+          "workId": "final-review:r21:opponent_and_counters",
+          "resultRef": "590dcc1a3ca4142cefb2eb3065dd7e02be1c3d533e7536c217692d7a9d1f9276",
+          "resultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/590dcc1a3ca4142cefb2eb3065dd7e02be1c3d533e7536c217692d7a9d1f9276.json"
+        },
+        {
+          "domain": "plan_continuity",
+          "workId": "final-review:r21:plan_continuity",
+          "resultRef": "9e13ff1ab1c6808f832352a1beb108e4f8d74ab17be240e4b5a7c02ca59a9b18",
+          "resultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/9e13ff1ab1c6808f832352a1beb108e4f8d74ab17be240e4b5a7c02ca59a9b18.json"
+        }
+      ],
+      "revisions": [
+        {
+          "revision": 0,
+          "event": 2,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/aca99298bb6b847001bd75f0a9e603e0591487af5206b8b5a66cbb16196b2536.json",
+          "authorWorkId": null,
+          "authorResultPath": null,
+          "requestPaths": [],
+          "publicReason": null,
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": true,
+          "changedPlanFields": []
+        },
+        {
+          "revision": 1,
+          "event": 483,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/9f52e6c7a1f5e50ca8ccc5230b613c36ddc0f503897e096a5198200ef08250ab.json",
+          "authorWorkId": "product:initial-army-and-plan:investigation:method:5776a02e90c5ebf6:strategy-frontier:investigation:method:7f9df3373df3c403:strategy-frontier:investigation:decision",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/cbfc62ff715fbbb64f6e96af2fe65f0c7921de354a27d0b601d438e17e6dfd77.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/0914e62e1c5dcdfdbb04f033fc4574427bebde2b4e6575999d05698b790f6f61.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/0203760640df5d3ae0ec641291a07845e7c0429e6305c9b1e53933b320430516.json"
+          ],
+          "publicReason": "The authorized builder_audit executed and returned a legal verdict for the corrected candidate (evidence 155/156/167): 5 units, 23 starting models, 9 starting Supply, 19 upgrades, mineralSpent 1400 of 2000 with 600 unspent (lost), vespeneSpent 145. That answers the local predicate — a Builder-legal Terran roster basis with real costs and slot occupancy now exists. The 2000-mineral target is not met, so I commit this legal partial roster together with a matching preliminary Plan (the draft currently has no Plan at all, which is a mechanical blocker), and I keep the remaining 600-mineral fill as an explicit open author decision rather than inventing a final roster. I reject re-auditing the same candidate (already measured) and reject the bounded branch page as a final answer (its best branch still leaves 410 unspent and it is not a strategic ranking).",
+          "unitChanges": {
+            "added": [
+              "player1-marine-1",
+              "player1-marine-2",
+              "player1-goliath-1",
+              "player1-goliath-2",
+              "player1-medic"
+            ],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": true,
+          "changedPlanFields": [
+            "schema",
+            "planId",
+            "planStatus",
+            "sideKey",
+            "presetRoster",
+            "planFabricated",
+            "hiddenChainOfThoughtIncluded",
+            "presetBinding",
+            "provenance",
+            "rosterCandidate",
+            "scoreRoute",
+            "lossResourceBudget",
+            "componentPurposes",
+            "deploymentConcept",
+            "opponentHypotheses",
+            "counterResponses",
+            "invalidationTriggers",
+            "comparisons",
+            "toolReceiptReferences",
+            "publicSummaryText",
+            "authorityBoundary",
+            "trainingTruth",
+            "budgetAcceptance"
+          ]
+        },
+        {
+          "revision": 2,
+          "event": 625,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/7ce9eb6cb0d84446584266eb76d0d613048d9b01f46c91add584f130b84cc1e3.json",
+          "authorWorkId": "product:after-teach:r1:subject-v1",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/25264ea16797b36795d7efe4ba5d8e9d7257d4a23f74193ddb0200a0ed97041a.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/b41528fa0fab67d7b07755848450512b9721c452b1455001a0823f5819921cbc.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/cb6d52b45753ec38a3b0300c9e7ee8bfeb5172fa316afc951e8b792e9a65ab15.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/514553a218d17a5251040046fce27ec74e261b84989a99d6a4ba795f08e7b4ef.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/97283968f77654d876d4accfedac220248baf349a34c8bd83a1925264fab7ce1.json"
+          ],
+          "publicReason": "接受Teach的三项保留建议：条件性scoreRoute/lossResourceBudget/deploymentConcept、组件用途与低置信对手假设、失效触发与公开摘要，均如实标注未知，并与Builder审计176（1400/2000合法、600未花）及分支页204（无策略排序、无不可能性断言）一致。驳回Teach的investigate建议作为发布前提：Marine对Marauder/Goliath核心对比只是有界可选探针，不是证明合法性、支付或已采纳条件路线的必需项。真正阻塞的是我自己的作者决定（VP日程意图、损失窗口约定、激活顺序/增援政策）以及600矿填充。现依据任务计分权威207（第2轮起计分、中立/己方标记1VP、敌方标记2VP、领先10+立即结束）将缺失Plan字段声明为条件性意图。地图几何可行性问题保留为necessary_fact，但当前能力契约提供map_summary/map_deployment的map_geometry/source_fact读取，可读取冻结footprint、进场边与标记位置；因此不设能力阻塞，而将其保留为未解决必要事实，由后续读取推进。600矿填充仍为开放作者决定，不伪造填充、不声称最终。",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "scoreRoute",
+            "lossResourceBudget",
+            "deploymentConcept",
+            "publicSummaryText"
+          ]
+        },
+        {
+          "revision": 3,
+          "event": 888,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/9de80bae66952ed6e8d76063909820e80e55fedbfb93d01e2afadc1a1e98780e.json",
+          "authorWorkId": "product:after-teach:r2:subject-v1:investigation:decision",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/f3b3aa2a61ebad8168ba59fbd0fd6d83f632db28050928c8105b9657bcd76133.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/68542d77baed8f825baec63cec70edbf19bdf042108b28eb9b88a61fbdb37a7d.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/5823e346568b107ea6421751ebf15ed4c2cf3ca8fbab03fb36aff9464efa78ca.json"
+          ],
+          "publicReason": "地图几何调查已返回并复核：map_summary(262/273)给出54x36in战场、五个标记坐标(12,24)(42,12)(36,24)(18,12)(27,18)、空accessPoints、baseProfileIds与认证可达性；map_deployment(264/274)给出player1红方顶边y=36全宽进场段与6in ZoI(y30-36)、player2蓝方底边y=0全宽与ZoI(y0-6)、左下原点英寸坐标、标记归属1红2蓝3红4蓝5中立。两份回执均明确不证明逐单位行动合法性、最早到达、连续路线否定、控点或未来VP。因此deploymentConcept(235)自认“几何/进场边/标记距离未测”的前提已被事实纠正，但“Marine第二轮前到达并守住标记”的空间可行性结论仍属战略作者判断，不由几何回执证明。据此我修订Plan：把已交付的几何事实写入deploymentConcept与objectiveControlText，保留条件性scoreRoute与lossResourceBudget（与207计分规则、225累计上限算术自洽），保留军表不变（221证明1400/2000合法、600未花；204明确strategyRankingPerformed=false，无排序证据，不为凑预算改表）。600矿填充仍为作者决定，但本轮我明确选择：先以几何事实修正部署/控点表述，再在后续以有目的的选择填充预算；不伪造完成。Teach的保留结论被采纳，其把600矿填充当作可授权工具查证的做法被驳回（作者决定，非工具可测事实）。",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "deploymentConcept"
+          ]
+        },
+        {
+          "revision": 4,
+          "event": 986,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/7e8cf696e5b87f8a9f36bd64b18f25e4c3d8d7ae2d063b915f58dd67e083cba8.json",
+          "authorWorkId": "product:after-teach:r3:subject-v1",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/944d17c0f93d2bd2023b2a4a1b77e4d3b0a59141c1c1b7d17bbf8bb192472ea5.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/d296e717d30b8de82f36379d6592494770b0dc45c3b8dd024d8188a8b0fe6a23.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/903742f5a61b60e5db38b7ddef977477dd7b5bf6b16baf1d74e1c97a40376797.json"
+          ],
+          "publicReason": "Teach's retain conclusion is accepted: the current Plan's geometry, scoring schedule, loss caps and low-confidence opponent hypotheses are source-consistent conditional intent, and no read evidence ranks an alternative core. The one genuinely unfinished user-requested item is the 600-mineral fill. Builder branch page 204 is a bounded, unranked legality neighbourhood (strategyRankingPerformed=false, exactBudgetImpossibilityClaimed=false), so it cannot choose the fill for me, but it does expose legal constructive neighbours. I therefore make the author decision now rather than defer again: adopt the branch that adds a second Medic with Advanced Medic Facilities and A-13 Flash Grenade Launcher (compound:06c131d4e187fd158846, 1590/2000). Rationale: the Plan's stated sustain premise (Medic Stabilizer Medpacks keeping Marine models alive so marker control is not eroded) is currently single-point; a second Support body with Advanced Medic Facilities and the flash grenade launcher directly reinforces that premise and the anti-horde counter response, and it is a legal Builder-audited neighbour of the exact current candidate. This is a reasoned partial step, not a claim of optimality or of reaching 2000; 410 minerals remain an explicit open fill decision. The Marine-anchored core comparison stays an optional probe, not a release prerequisite.",
+          "unitChanges": {
+            "added": [
+              "player1-branch-9a9a5c9c2009"
+            ],
+            "removed": [],
+            "modified": [
+              "player1-medic"
+            ]
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "rosterCandidate",
+            "lossResourceBudget",
+            "componentPurposes",
+            "publicSummaryText"
+          ]
+        },
+        {
+          "revision": 5,
+          "event": 1076,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/852dd9a8ee049442d2d1b79fc77187d851a25686b445182ac05f0f6a5ee28a0c.json",
+          "authorWorkId": "product:complete:r4:requirements-v1:092f32da888e999e",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/c76be3a3292b3a61899860bbf7d24802dfbf4ed5b11b4383e9b9be1a1157aacf.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/490a8fe6f1ca1a4cd16605faff7f42798cee824b8e9c74773e333248d397c13c.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/085de8758429995b8f4fcc60a572d11565f34cb546d667fda8c23e15df342a50.json"
+          ],
+          "publicReason": "Adopt the Teach's retain of the conditional Plan sections (scoreRoute, lossResourceBudget, componentPurposes, deploymentConcept, opponentHypotheses, counterResponses) — they are authored intent consistent with scoring authority 355 and the frozen map geometry, and no read evidence ranks an alternative core. Reject the Teach's optional sustain-vs-volume probe as a release prerequisite: it is a useful but non-blocking comparison, and branch page 352 performs no strategy ranking. I now exercise my author decision on the remaining 410 minerals by adopting the exact audited branch compound:174367ac970ea4fdf27f (add second Medic small + A-13 Flash Grenade Launcher + Advanced Medic Facilities + Stabilizer Medpacks; 1810/2000), which strengthens the Plan's own sustain premise and anti-horde response with a fully-kitted redundant Support body rather than leaving the second Medic bare. This also resolves the missing unit-purpose blocker for player1-branch-9a9a5c9c2009. It is a partial step: 190 minerals remain unspent and stay an explicit open fill decision, not a claimed completion.",
+          "unitChanges": {
+            "added": [
+              "player1-branch-9a9a5c9c2009-2"
+            ],
+            "removed": [],
+            "modified": [
+              "player1-branch-9a9a5c9c2009"
+            ]
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "rosterCandidate",
+            "lossResourceBudget",
+            "componentPurposes",
+            "publicSummaryText"
+          ]
+        },
+        {
+          "revision": 6,
+          "event": 1176,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/7450b82c4ce3387a1062f8c0338350b36c81554c88258c41fa22605982a83c6c.json",
+          "authorWorkId": "product:complete:r5:requirements-v1:fba170bdfa1e50de",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/ccfbd530289686cdd2e5a8b7abc306646f35ed3fd34d5b45a0fa93b78900b66e.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/58e1f922233ccc56f9b2a3d07e758fb72389e658ae213457c8e9bb428fc2881a.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/22b858c267dc688bb513fcdd547b051f95cbc4ad82c737a4108ab859d1773ebe.json"
+          ],
+          "publicReason": "Accept Teach's retain of the conditional Plan sections and reject its optional sustain-vs-volume probe as a release gate. I exercise my author decision on the fill: adopt audited branch compound:5685724d2dc73287292f, adding A-13 Flash Grenade Launcher, Advanced Medic Facilities and Stabilizer Medpacks to the bare second Medic, reaching 1920/2000. This strengthens the Plan's stated sustain premise and anti-horde response with a fully-kitted redundant healing body and supplies the missing component purpose for player1-branch-9a9a5c9c2009-2. 80 minerals remain an explicit open fill decision, not a claimed completion.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": [
+              "player1-branch-9a9a5c9c2009-2"
+            ]
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "rosterCandidate",
+            "lossResourceBudget",
+            "componentPurposes",
+            "publicSummaryText"
+          ]
+        },
+        {
+          "revision": 7,
+          "event": 1368,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/1b007960a5767d2888f4fb25c459da5be0bc269ea5a256e555bc579907050aa3.json",
+          "authorWorkId": "product:complete:r6:requirements-v2:3640da40e6b93688:construction-progress-v1",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/2692cf098af9b6d84612b38c9c4dcef0c8bd588682b707863c398b022b74bc75.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/797c664193178fdf030dad3bb236b858333325b6972b7fde17d38ec48f3ccc93.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/b0d710dd7234a0880c8b610ef2436371f0943c1be72c99107024912bc2d4aa4f.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/14c25ee357fc47f41b0b809fccc844cf13d117612132d8d4099f14590c863ddc.json"
+          ],
+          "publicReason": "The 80-mineral shortfall is my own construction choice, and the previous retain was correctly rejected for leaving it unowned. I now make a concrete, audited revision: adopt the exact Builder-audited branch change_composition:player1-marine-1:army_units:marine:small (443/444), legal at 1840/2000. This is a deliberate strategic trade, not a budget-closing trick: three fully-kitted Medics (408, 423, 424) are redundant sustain for only two Marine squads, and Teach (452) correctly flags that redundancy as uncompared. Converting one large Marine squad to small frees 50 minerals and one Core slot, shifting spend from over-invested sustain toward a leaner scoring core while keeping both Marine squads, both Goliaths and all three Medics. The remaining 160-mineral gap stays an explicit open construction decision for the next step, not a claimed completion. I reject forcing an unaudited speculative addition to reach 2000, and I reject reading the bounded branch page as a strategy ranking (strategyRankingPerformed=false, exactBudgetImpossibilityClaimed=false). The sustain-vs-volume comparison remains an optional probe, not a release gate.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": [
+              "player1-marine-1"
+            ]
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "rosterCandidate",
+            "lossResourceBudget",
+            "publicSummaryText"
+          ]
+        },
+        {
+          "revision": 8,
+          "event": 1473,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/37f05fbd0a59a92ac90a92fcbfbcdf4751cffa0e50ab831baa53e4dce2dadb94.json",
+          "authorWorkId": "product:complete:r7:requirements-v2:7cb355d7268d202f",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/1b7b384b5a6181e07947e7815fc4fd0218834c044e917b2b7ce29de9cb537f2b.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/9149ca0e8a8df21ad024a66fcf27fca71f47eb623b7d65e194da655d6fe027b9.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/21f4685ad1fe5a973d36bb355ed480768928fe16ad69bf97d18b3a3c423ce4e3.json"
+          ],
+          "publicReason": "The current army is Builder-legal at 1840/2000 with 160 minerals unspent, and the user target requires reaching 2000. The current budget page (500) exposes a legal exact-budget branch: add a small Marine squad (branch 0, 2000/2000, exactBudget true). I adopt that branch because it directly completes the requested mineral target with a real scoring body that reinforces the Plan's stated marker-control and anti-horde intent, rather than leaving the target unmet. I also correct the two internal-consistency defects Teach (508) correctly identified: scoreRoute still says 'two large Marine squads' though the army has one small and one large Marine squad (463), and invalidationTriggers/0 still says '600 unspent minerals' though the audit shows 160 unspent (464). I reject the sustain-vs-volume comparison as a release gate — it is an optional probe, not a required fact, and the Plan's sustain premise is a conditional author intent that does not block construction. I reject reading the bounded branch page as a strategy ranking; it is a legal neighbourhood only. The 160-mineral fill is now resolved by the adopted branch; the remaining open items are conditional Plan intents (VP schedule, loss budget, activation order) that are already declared and do not require further measurement before this construction step.",
+          "unitChanges": {
+            "added": [
+              "player1-branch-1a15f2f25a04"
+            ],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "rosterCandidate",
+            "scoreRoute",
+            "lossResourceBudget",
+            "invalidationTriggers",
+            "publicSummaryText"
+          ]
+        },
+        {
+          "revision": 9,
+          "event": 1580,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/f379884a1386f957ec43d08834a8229821b3c9335a34ec6745a9fc08842b8e7b.json",
+          "authorWorkId": "product:complete:r8:requirements-v2:eb15634ef4c272e2",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/2d9d58605fc8c40c230f4b9e7d04112cc880225f6d62bf05d7c89090dde8b3cf.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/66ba0d0abd272bbf00a1a825785b20744d7d048cacb5b86ed90e14d7791921f1.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/5d12bd56f5d22e53166bed95fb975fafc186cf9e57ce2ddc0f728ad828f84bb3.json"
+          ],
+          "publicReason": "The current draft is Builder-legal at exactly 2000/2000 minerals (512), so the user's mineral target is met. Teach (554) raises two points: (1) a sustain-redundancy challenge to the three fully-kitted Medics, and (2) two stale Plan texts. I accept the stale-text challenge as a real internal-consistency defect and fix it now: scoreRoute (515) still says 'one small and two large Marine squads' though the army has one small + one large Marine squad plus a third small squad, and invalidationTriggers/0 (533) still says '160 unspent minerals' though the audit shows 0 unspent. I reject the sustain-vs-volume comparison as a release gate: it is an optional probe, not a required fact, and no read evidence ranks an alternative core; the Plan's sustain premise is a conditional author intent, not a proven error. I also add the missing component purpose for player1-branch-1a15f2f25a04 (the third Marine squad), which is the current mechanical blocker. The army is retained: it is legal, meets the mineral target, and no evidence ranks a replacement. Vespene is a separate upper limit (145/200 spent, 55 unspent, lost); the selected cards (Barracks Tech Lab, Factory, Armory, Academy) supply the Core/Elite/Support slots the units require, and no read evidence shows a useful gas option that would improve the plan, so justified retention of unused gas is valid.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "scoreRoute",
+            "componentPurposes",
+            "invalidationTriggers"
+          ]
+        },
+        {
+          "revision": 10,
+          "event": 1683,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/b7be7c4013529d94c49c16532f5bda52bc6b882b965e36721933d75eb2fa08a2.json",
+          "authorWorkId": "product:after-teach:r9:subject-v1",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/225b63a5d9b8583abeeef4877ef5fc5c881cee04d6569fc0921fbb5fe60abf22.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/324f7ed00d938f6ffab48e52c7fa9f8c75403572a1d4072119b0e5ab2883e25e.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/04d5fbfee73497f860fcf48c3d2e5ba92a5d8d5bdc8cc73339ef0c3e3a4a6e1d.json"
+          ],
+          "publicReason": "Teach r9 (600) correctly reports that the two r8 stale-text defects are already fixed in the current Plan: scoreRoute (561) reads 'one small and one large Marine squad plus a third small squad', and invalidationTriggers/0 (580) reads '0 unspent minerals (2000/2000 spent)'. The third-Marine purpose is present. So the retain proposal is accepted as a no-op and no text edit is warranted. The remaining sustain-redundancy challenge is a genuine but optional probe: three fully-kitted Medics for two Marine squads is uncompared against redirecting those minerals, but no read source ranks an alternative, the army is Builder-legal at 2000/2000 (558), and the mineral target is met. I therefore retain the army and Plan rather than force an unaudited edit. I do make one small, evidence-grounded local correction: componentPurposes/9 and /10 (572, 573) carry identical 'Second sustain body' text for two distinct Medics, which is a wording defect Teach flagged; I relabel them as distinct sustain bodies without changing the strategic intent. The sustain-vs-volume comparison stays an optional probe with its conditions and reopen trigger, not a release gate.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "componentPurposes"
+          ]
+        },
+        {
+          "revision": 11,
+          "event": 2231,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/5b4ba1b38ec91050838b18d00dca1feeeefdeeb4b46f34b155cd12382b23065e.json",
+          "authorWorkId": "review-resolution:r10:decision",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/afe92b2ecc0045c9c6edd866cf4137607ec54186f4bc94d7d4ce321e44b4e9b0.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/b122a21b1a0875aaf6c4204638bec62cf9569a4f88eb22a6d9a23cf4f9e9ac73.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/6fac22ebf25a1edeb7f91408cd78f51afc1052ba1e7440a5f932454d7cea0a3e.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/c4f971f5b35755b170e9be110539c0dcda14741d1fd920bb825bf80f7a5ff776.json"
+          ],
+          "publicReason": "The returned combat_and_losses finding is an author-decision return, not a missing measurement: the Plan's lossResourceBudget (608) declares only cumulative supply caps and no section states how model count, weapon availability, movement or marker control degrade under those losses. I resolve it now by authoring that declaration rather than sending it back to a laboratory. I revise deploymentConcept to add an explicit loss-impact treatment: losses are read as model removals that shrink the Marine squads' marker-contest footprint and ranged volume, can strip the nominated-model upgrades (AGG-12/Rocket Launcher) from the specific models carrying them, and reduce the number of bodies available to hold markers; the supply caps in lossResourceBudget are explicitly scoped as supply accounting only, not a claim that model/weapon/control degradation is separately budgeted. I also reconcile the stale publicSummaryText, which still describes 'one small and two large Marine squads' while the current army (603/604) has one small and one large Marine squad plus a third small squad, and I add the missing vespene rationale: 145/200 gas spent, 55 unspent and lost, with the selected cards (Barracks/Tech Lab, Factory, Armory, Academy) supplying the required Core/Elite/Support slots and no read source showing a useful gas option, so justified retention of unused gas is valid. The army is retained: Builder-legal at 2000/2000 (604), mineral target met, and no read evidence ranks a replacement. The sustain-vs-volume comparison remains an optional probe, not a release gate.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "deploymentConcept",
+            "publicSummaryText"
+          ]
+        },
+        {
+          "revision": 12,
+          "event": 2341,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/a55ecd96a6f26747c1379b8cb37c68e514ecf61a880bbd39d3b48c63083649cf.json",
+          "authorWorkId": "product:after-teach:r11:subject-v1",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/015781d34d24cf7343349a2951910d4a8226b272ad4db94e70e488035bc4351e.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/b0564dda177cbc13ce9f37ab128728f31e2bce1d36bb394a4277960cd64bc8a0.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/126fa89837ccdcc83dd944de77142a03e661bad244ba87197dd9f3c51ae5d3fe.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/9f1d15d8f81129f0e255a77b4a60fc05f1e22460336f3275d26ab5977554091c.json"
+          ],
+          "publicReason": "Teach r11 (711) raises one genuine internal-consistency defect and two supported retains. I accept the challenge: the current army (666/667) has three Marine squads (small, large, small) and three Medics, but deploymentConcept (684) still calls 'the two large Marine squads' the primary control element and its activationOrder lists only 5 of 8 units, omitting the third Marine and two Medics. That is a text/order defect fixable without new measurement, so I revise deploymentConcept to name all three Marine squads as the control element and complete the activation order to all 8 units. I retain scoreRoute (670), which already correctly describes one small + one large + a third small squad, and the two Medic purposes (681/682) plus lossResourceBudget (671) as conditional sustain intent — the third Medic's marginal value remains an uncompared optional probe, not a release gate. I retain invalidationTriggers/0 and publicSummaryText as already consistent with the 2000/2000, 0-unspent audit (667). The army is retained: Builder-legal at 2000/2000, mineral target met, no read evidence ranks a replacement.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "deploymentConcept"
+          ]
+        },
+        {
+          "revision": 13,
+          "event": 2847,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/8bb64ba76c0e8a220e623d1a326619edd7b208b0d04e89f25305c38f45cdf33c.json",
+          "authorWorkId": "review-resolution:r12:decision",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/5e1c41d68d441fa82421273ac6c8b844c46b5c7c6899e7e169c18146a51cfdf3.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/29a3179210287628eec405def462014a1980996fda39778a0ddc1e61348c27a3.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/cbeaf0964ca1ae70b05ccb7b3b794149cc8553fec26a42825590dec520fc73fb.json"
+          ],
+          "publicReason": "The only assigned open item is the component_choices author decision on the 55 unspent vespene. I resolve it now rather than deferring: the current army is Builder-legal at 2000/2000 minerals with 0 unspent (715), and the gas menu (104) shows the affordable options are slot cards — Barracks (Proxy) 40, Dropship 40, Supply Depot 40, Academy 35, Armory 30, Barracks 25, Engineering Bay 25, Orbital Command 25. The army already carries Barracks (Tech Lab), Factory, Armory and Academy, which supply the Core/Elite/Support capacity its three Marine squads, two Goliaths and three Medics actually occupy; every remaining gas option adds slot capacity the roster does not need, and swapping a card would displace capacity the current units depend on. So the marginal benefit of spending the last 55 gas is zero slot value for this configuration, while the cost is a card swap that would have to be re-audited and could break the current legal slot fit. I therefore retain the unused gas as lost, with the reason stated in the Plan summary rather than a bare 'no source ranks it better'. I also correct the one stale Plan text: publicSummaryText (750) still says 'no read source shows a useful gas option', which is now inaccurate — the menu was read and the options were weighed and rejected on role fit. I replace that clause with the concrete slot-capacity reasoning. No army change: the roster is legal, on target, and no read evidence ranks a replacement. The sustain-vs-volume comparison stays an optional probe, not a release gate.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "publicSummaryText"
+          ]
+        },
+        {
+          "revision": 14,
+          "event": 3376,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/0a985f479a3ef99bcc80d41ea293d23ef424dbd689df58c440f206748f9bb0ea.json",
+          "authorWorkId": "resource-source-c28:C:r13",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/32f196124437f8bdad3eae0d797d2bfe6906511f5a62d817e5e987225a5b2ee5.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/f3c9d5726f547368f3336630183ffc4fb60a174a4269ff813e996179289f3118.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/54a33c9a6195e19ce80a21f90e114d0dee3e4cd0147dd286790f56fc0d05ad78.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/8d5c883e12d89c1a36f46a460db19a41ea909d395e619e5ff9477f47ca2232a6.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/e273d2e1c4355d08f7fd9596b3cb7de99f2c961942f8c085594a90e727d654dd.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/ab65d0318336437d1129b904c87be4c5f5d51d8a2f4ef559293cb35575134fce.json"
+          ],
+          "publicReason": "采纳Teach r13的核心批评并修正事实前提：r12的publicSummaryText（814）把菜单中的战术卡仅当作槽位容量，但实际读取的卡牌原文（50/51/52/54/55/57/69/78/47/49）显示每张Terran战术卡都有真实主动/反应能力——Barracks(Tech Lab) Go! Go! Go!/Let's Have a Blast!、Factory Field Repair、Armory Vehicle Weapons/Vehicle Plating、Academy Advanced Training、Engineering Bay Infantry Weapons/Infantry Armor、Orbital Command ComSat/Scanner Sweep、Supply Depot Additional Supply Depots、Dropship Strap in!/Ready For Dust-off、Barracks(Proxy) Armed and Ready。菜单（104）只投影费用/槽位，不能支持“无效果”结论。据此重写publicSummaryText的气体段落：当前四张卡（Barracks Tech Lab/Factory/Armory/Academy）的能力直接服务本Plan（生物机动与反闪避、机械治疗、机械暴击/坚韧、支援CP减免），已覆盖所需槽位；55点未花气体不足以在不挤占现有卡的前提下再买一张有独立角色价值的卡，故有据保留为lost。这是基于真实效果与角色契合的权衡，不是“无工具排名”。军表不变：Builder合法2000/2000、0未花（778），无证据排序替代核心。其余Plan区块（scoreRoute 781、lossResourceBudget 782、componentPurposes 792/793、deploymentConcept 795、invalidationTriggers 800）与当前军表、冻结地图几何和计分权威（820）一致，保留。sustain-vs-volume比较仍为可选探针，非发布门槛。",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "publicSummaryText"
+          ]
+        },
+        {
+          "revision": 15,
+          "event": 4436,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/0384f27b4767aef4e5f14f2e929935f366f0f4b25328454f216d669a44386be3.json",
+          "authorWorkId": "review-resolution:r14:decision",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/8da747e71162be5f5daf3d2bd46aad421439f3e783f28432e2e438e417705341.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/ca828ed09a817cce1fefb757c62d59ba8693c1b81f6c6e78f3eff3805c1e2596.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/1ad3d0e63e10ffd3db395f56e27f48b3659880c8bed2e7ef926de7a73fb465c2.json"
+          ],
+          "publicReason": "Resolve the two returned review domains jointly. Map_and_arrival: the necessary fact is answered at the feasible-witness level by receipt 964 (bounded_unit_temporal witness_found for player1-marine-1 to mission-marker-1 through round 2, both initiative branches covered, from Native mission-start successor 13a003ab), with explicit limits (provesEarliestArrival=false, exhaustive=false, no whole-army schedule or realized VP). I accept that as a conditional single-unit witness and reject any demand for whole-army scheduling or future VP as a pre-game gate. Combat_and_losses: the Plan adopts no quantitative combat comparison, so no matching tool result is owed for an unasserted claim; I decide not to adopt one now, keeping combat content qualitative and conditional. The loss caps (3/6/9 cumulative through rounds 2/4/5, 846) are author-declared supply caps, not predicted casualties; I now author the missing loss-impact treatment into deploymentConcept.objectiveControlText: losses are model removals that shrink each Marine squad's marker-contest footprint and ranged volume, can strip nominated-model upgrades from the specific models carrying them, and reduce bodies available to hold markers, with the supply caps explicitly scoped as supply accounting only. Army retained: Builder-legal 2000/2000, 0 unspent (842), mineral target met, no read evidence ranks a replacement; the sustain-vs-volume probe stays an optional probe (the chosen alternative arm was illegal on Core slots, 902). Vespene 145/200 spent, 55 unspent and lost is already justified in publicSummaryText on effect-and-role-fit grounds. Only deploymentConcept is revised; all other sections retained with reasons.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "deploymentConcept"
+          ]
+        },
+        {
+          "revision": 16,
+          "event": 5383,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/d629799e3bb79574652b684075485cbef9131b8808a675b825c6ebcbef95703a.json",
+          "authorWorkId": "review-resolution:r15:decision",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/c64481f861147fa940845f5bb6fdfc10718c57e0e1d20946c0fe64217c82cfa7.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/861ce2967916058dbce25f8533676d374322a9c97ad72e9fe71aef8a77454d05.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/eef629d6f931cad6fb4071f33874f5904cbfae55d2b2b27993f462d03f1b69ca.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/dcbbfdff353224d8de70a84356fc418dc51f1085f73665e678d1fa36519a2c4d.json"
+          ],
+          "publicReason": "Resolve both returned author-decision domains with one atomic Plan revision. (1) component_choices: the reviewer is right that the four tactical-card purposes (989-992) state only slot capacity and that the third Marine purpose (995) claims 'anti-horde volume' without a source-backed effect. I rewrite all four card purposes to carry their real, read abilities and role fit (52 Barracks Tech Lab: Go! Go! Go!/Let's Have a Blast!; 57 Factory: Field Repair; 49 Armory: Vehicle Weapons/Vehicle Plating; 47 Academy: Advanced Training), and reframe the third Marine purpose to its actual contribution (a third scoring body that keeps marker contest alive after one squad is lost, with the same read Marine weapon set) rather than an unsourced anti-horde effect. I also weigh the affordable unselected gas cards against the selected four: Engineering Bay (55, Infantry Weapons/Armor), Orbital Command (69, ComSat/Scanner Sweep), Supply Depot (78, Additional Supply Depots), Barracks (50), Barracks Proxy (51), Dropship (54) all carry real abilities, but each would displace a selected card whose ability already serves this roster (biological mobility/anti-evade, mechanical heal, mechanical crit/toughness, support CP discount) and the roster's Core/Elite/Support occupancy is already covered; the 55 unspent gas is therefore retained as lost on effect-and-role-fit grounds, not on absence of effects. (2) combat_and_losses: I decide the declared cumulative supply caps (3/6/9 through rounds 2/4/5, 983) are adequate as supply accounting for a marker-contest plan that keeps three Marine squads and three Medics mutually supporting, and I keep the Plan's explicit no-quantitative-combat-comparison stance (996) with its model/weapon/control loss treatment. The army is retained: Builder-legal 2000/2000, 0 unspent (979), mineral target met, no read evidence ranks a replacement; the sustain-vs-volume probe stays an optional probe with its reopen trigger.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "componentPurposes",
+            "publicSummaryText"
+          ]
+        },
+        {
+          "revision": 17,
+          "event": 5630,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/fc1170020d7835a024b4e29cf4cec54f11e7207576ceea1fe8125c81d81453e8.json",
+          "authorWorkId": "final-review:r16:component_choices:round3:check:1:inventory-extraction:v1:author",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/20a83f5d6533742484eb5a9d867bb96aa03b473c0723fc167da8e2786be1ce6e.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/7a0a2d6f98d76636c88cbac29dbb7cf226ab5564a58e810b911bff3f3ef52927.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/73a6eae0a567cc1b7df5b512b5d5bdb94998da2ff08a76b8cc80382cf9428b47.json"
+          ],
+          "publicReason": "The inventory review identifies three Plan-text contradictions against the current Native inventory (1109): publicSummaryText (1148) and componentPurposes/11 (1125) claim the third Marine squad player1-branch-1a15f2f25a04 carries a full weapon upgrade set, but that unit has no upgrades; componentPurposes/0 (1114) claims player1-marine-1 has 9 models, but it is a small squad with 6. These are dependent Plan-claim defects, not a reason to change the army: the army is Builder-legal at 2000/2000 with 0 unspent (1109), and no read evidence ranks a replacement. I therefore correct only the dependent Plan text, preserving the strategic intent (three Marine scoring bodies, two Goliath anti-armor platforms, three Medic sustain bodies, four tactical cards) and all other sections unchanged. The third Marine's purpose is reframed to its actual sourced contribution: a bare small Marine squad providing a third scoring body and ranged volume, not a fully-kitted duplicate. The marine-1 purpose is corrected to 6 models. The summary is corrected to state the third squad is bare. The sustain-vs-volume probe remains an optional probe, not a release gate.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "componentPurposes",
+            "publicSummaryText"
+          ]
+        },
+        {
+          "revision": 18,
+          "event": 5854,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/056e5141adc98360ac03867921484afdbccd0c111432e6a168c2364400b71bf6.json",
+          "authorWorkId": "review-resolution:r17:inventory-and-purchase:decision",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/3e787d483ea86e2c2a566afb82b4eacfe53e92fb6f206695908a214b1c27d7dd.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/912d376a1e52c3c5d754e15c766e889da2f6e0333de2264193213d0cc978493f.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/6e336aba80e8eafdec864e42af55f0ff2a638a7fa932f9a191907f1f36098452.json"
+          ],
+          "publicReason": "Resolve both current component findings in one atomic Plan edit, army unchanged. (1) Inventory ambiguity: the summary's grouped squad/upgrade assertions cannot be bound to unitInstanceIds, so I rewrite publicSummaryText to name each unit explicitly — player1-marine-1 (small, 6 models, full AGG-12/Bayonet/Combat Shield/Grenades-Frag/Rocket Launcher/Slugthrower set), player1-marine-2 (large, 9 models, same full set), player1-branch-1a15f2f25a04 (bare small Marine, no upgrades), player1-goliath-1 and player1-goliath-2 (Ares-Class Targeting System/Haywire Missiles/Scatter Missiles), and player1-medic, player1-branch-9a9a5c9c2009, player1-branch-9a9a5c9c2009-2 (each Stabilizer Medpacks/A-13 Flash Grenade Launcher/Advanced Medic Facilities) — matching Native inventory 1166. (2) Purchase premise: the review is right that no rule or audit establishes that adding an affordable card must displace a selected card. I withdraw that unsupported displacement constraint and reframe the 55 unspent gas as an authored strategic choice: the four selected cards' read abilities (Go! Go! Go!/Let's Have a Blast!, Field Repair, Vehicle Weapons/Vehicle Plating, Advanced Training) already serve this roster's biological mobility/anti-evade, mechanical healing, mechanical crit/toughness and support CP discount, and the affordable unselected cards (Engineering Bay, Orbital Command, Supply Depot, Barracks, Barracks (Proxy), Dropship) each carry a real ability but no independent role this roster needs more than the current four, so the gas is retained as lost on role-fit/opportunity-cost grounds, not on a claimed purchase restriction. The army is retained: Builder-legal 2000/2000, 0 unspent (1166), mineral target met, no read evidence ranks a replacement; the sustain-vs-volume comparison remains an optional probe. All other Plan sections are retained unchanged.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "publicSummaryText"
+          ]
+        },
+        {
+          "revision": 19,
+          "event": 6564,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/ae1e17f97cab3cefb323b2a3397f6e1c4a0ea3b24b24d626457134d6548786a5.json",
+          "authorWorkId": "review-resolution:r18:round2:decision:repair",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/316d23e05d6339c667e0d7ad84139939b4155ea85e4caa2a75cea68a8ab66963.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/e3fac1e66a519afd2ef3f5e60e87fa4cfa0d02ad49c0a936a49ce8b3e43ca1f7.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/94048acf03816a274d1846d07ace5c4bad9414af8a7e15c4468113ee0b801e5b.json"
+          ],
+          "publicReason": "The prior joint draft was rejected only because the full-array replacement of opponentHypotheses and invalidationTriggers silently omitted existing records. I correct that mechanically by using the local edit fields (opponentHypothesisEdits, counterResponseEdits, invalidationTriggerEdits) with the corresponding full arrays set to null, and I explicitly name the intentional removals by identity: opp-vehicle-heavy and opp-horde are replaced by reference-bound hypotheses, and trig-vehicle-absent is replaced by a real disconfirmation of the frozen reference. The strategic substance is unchanged and remains sound: the configured frozen reference army (Kerrigan, Zergling, Corpser/Vile Roaches, Swarmling, Queen, Hydralisk, Raptor) is now named with its real abilities/timing, the anti-armor counter is reframed against the reference's armored Roaches/Queen, and any other archetype is labeled an explicitly optional counterfactual opponent. The army is retained: Builder-legal 2000/2000, 0 unspent (1217), mineral target met, and no read evidence ranks a replacement; the sustain-vs-volume comparison stays an optional probe. All other Plan sections are retained unchanged with reasons.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "opponentHypotheses",
+            "counterResponses",
+            "invalidationTriggers"
+          ]
+        },
+        {
+          "revision": 20,
+          "event": 7081,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/14575c6257c015d26308758f1b046ca8b7c695e95b930e19f9f1beef00f24128.json",
+          "authorWorkId": "review-resolution:r19:decision",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/9beff89c38a7325d404de71704e91688d4d20264c5b03bf55be60b8cbf96f763.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/a843c3a4f1183ca3cf4e1f0c2cec835068ba82f877b32e93ac45b0b3890987d2.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/e8fb3f55537c69b3e4eb3ffe69b988185d601ce23c7defac8c3402d8a44056d5.json"
+          ],
+          "publicReason": "Resolve the single assigned combat_and_losses author decision by declaring the multi-dimensional loss treatment the Plan was missing, without changing the army. The current /lossResourceBudget (1301) declares only cumulative supply caps (3/6/9 through rounds 2/4/5) with a cumulative_through_window convention, and /deploymentConcept (1314) carries only a partial loss note. The Native audit (1297) supplies the actual structure: 8 units, 32 starting models, 11 starting supply; each Goliath is 1 model / 2 supply and carries the whole anti-armor answer, each Marine squad is 6 or 9 models / 1 or 2 supply, each Medic is 3 models / 1 supply. I author the missing treatment now in one atomic Plan edit: losses are model removals shrinking each Marine squad's marker-contest footprint and ranged volume, can strip nominated-model upgrades (AGG-12/Rocket Launcher) from the specific models carrying them, a single Goliath casualty removes 2 supply and the entire anti-armor answer (the second Goliath is the redundancy), and the cumulative supply caps are explicitly supply accounting only, not predicted casualties. The army is retained: Builder-legal 2000/2000, 0 unspent (1297), mineral target met, no read evidence ranks a replacement. scoreRoute (1300), componentPurposes, opponentHypotheses, counterResponses and invalidationTriggers are retained as consistent with the current army and frozen map geometry. The sustain-vs-volume comparison stays an optional probe with its reopen trigger, not a release gate.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": false,
+          "changedPlanFields": [
+            "lossResourceBudget",
+            "deploymentConcept"
+          ]
+        },
+        {
+          "revision": 21,
+          "event": 7699,
+          "draftPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/9dbcdbfec6ea6b1b94d8c7bda2a0e8fcfe1bcb7efbd1c061a62cca2bf05a70fe.json",
+          "authorWorkId": "review-resolution:r20:decision",
+          "authorResultPath": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/b67e2ab2c62c009b1d124181fa7affd87a65e15b7e04fa9a56b6295ba7b6716c.json",
+          "requestPaths": [
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/3f11294637c23c6465d46a957a1cf499579989ba2cd3dfb994c0ee7a67b7d3c2.json",
+            "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/61d33e85d3fe78899e8fb7b958430d852cfe3611ecd292e3d861b4c11c413242.json"
+          ],
+          "publicReason": "The Engineering Bay legality prerequisite is answered by the Native audit (1439/1440): adding tactical_cards:engineering_bay to the current revision-20 army is legal, costs +25 vespene and +1 Core slot, no minerals, no duplicate/unique conflict, leaving 30 gas unspent. I now make the author choice the review demanded: I adopt the Engineering Bay addition. The review's substantive point is correct — the Plan's own component purposes make the three Marine squads the primary scorers and main ranged output, so Infantry Weapons (CRITICAL HIT 1) and Infantry Armor (TOUGH 1) on Biological units directly serve the adopted marker-contest/attrition route, and the earlier 'damage dealers are Mechanical-only' ground for preferring Armory over Engineering Bay is contradicted by the Plan itself. I also correct the displacement framing: the addition is weighed as an addition (no mineral cost, no unit displacement), not as a forced replacement. The army is otherwise retained: Builder-legal 2000/2000, 0 unspent, mineral target met; the remaining 30 gas is retained as lost on role-fit grounds after weighing the other affordable cards. All other Plan sections are retained unchanged with reasons.",
+          "unitChanges": {
+            "added": [],
+            "removed": [],
+            "modified": []
+          },
+          "cardSelectionChanged": true,
+          "changedPlanFields": [
+            "rosterCandidate",
+            "componentPurposes",
+            "publicSummaryText"
+          ]
+        }
+      ]
+    }
+  ],
+  "knownNarrativeConcerns": [
+    {
+      "arm": "B",
+      "revision": 8,
+      "quote": "Academy（气35，Advanced Training：每轮一次友方Support单位CP技能减1，需Support槽2）",
+      "issue": "现摘要将Support 2写为需要；原生来源armySlotsAdded.Support=2为提供容量。不可把原叙述当规则事实。",
+      "evidence": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/3234905a515d98366f9b97fccfffd68ed63de80f2aa5f74fb2269f9ba636a04a.json#/audit/armyResourceBudgetResult/tacticalCardRows/3/armySlotsAdded",
+      "impact": "已接受记录未修改；对原作者选择的具体影响尚未评估，不据此宣布整份Plan或所有事实通过。"
+    },
+    {
+      "arm": "C",
+      "revision": 21,
+      "quote": "it costs 25 vespene and 1 Core slot",
+      "issue": "Engineering Bay的25气是费用，Core 1是提供容量。原生规则计算正确，公开叙述的语义方向不准确。",
+      "evidence": "build/slice272-product-generation-v645-4NftZx/workspace/decision-workflows/decision-37ee784a-09e2-4719-b7ed-93ee954d71d2/artifacts/3234905a515d98366f9b97fccfffd68ed63de80f2aa5f74fb2269f9ba636a04a.json#/audit/armyResourceBudgetResult/tacticalCardRows/4",
+      "impact": "保留实际购卡/Native合法结果；此索引不回写模型叙述、不撤销原接受或批准新的事实表述。"
+    }
+  ],
+  "frozenSourceAlignment": [
+    {
+      "arm": "A",
+      "sourceLockHash": "1adbdb652fafc09d01887981a3ae86f69e65e1f1480d804156a8da1d4d1757a1",
+      "normalizedDatasetHash": "b2579b83bb9a77b6119730009725a34d4e828d92d302248243bab33863551067"
+    },
+    {
+      "arm": "B",
+      "sourceLockHash": "1adbdb652fafc09d01887981a3ae86f69e65e1f1480d804156a8da1d4d1757a1",
+      "normalizedDatasetHash": "b2579b83bb9a77b6119730009725a34d4e828d92d302248243bab33863551067"
+    },
+    {
+      "arm": "C",
+      "sourceLockHash": "1adbdb652fafc09d01887981a3ae86f69e65e1f1480d804156a8da1d4d1757a1",
+      "normalizedDatasetHash": "b2579b83bb9a77b6119730009725a34d4e828d92d302248243bab33863551067"
+    }
+  ]
+}

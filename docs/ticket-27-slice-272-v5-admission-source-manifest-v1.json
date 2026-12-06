@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "ticket27_slice272_admission_source_manifest_v1",
+  "iterativeSessionId": "iterative-standard-2000-fresh-b-v1",
+  "teachSessionId": "agent-selected-teach-standard-2000-fresh-b-v2",
+  "mapSeedId": "sc1_lost_temple_v1",
+  "planArtifactPath": "build/ticket-27-slice-272-iterative-live-v1/agent-selected-teach-f1047bc9848e12ef-cycle-component-purpose-20260929-claim-repair-v2.json",
+  "intermediatePlanArtifactPaths": [
+    "build/ticket-27-slice-272-iterative-live-v1/agent-selected-teach-f1047bc9848e12ef-claim-repair-v1.json",
+    "build/ticket-27-slice-272-iterative-live-v1/agent-selected-teach-f1047bc9848e12ef-claim-repair-v2.json",
+    "build/ticket-27-slice-272-iterative-live-v1/agent-selected-teach-f1047bc9848e12ef-cycle-component-purpose-20260929-claim-repair-v1.json"
+  ],
+  "sourceReviewArtifactPath": "build/ticket-27-slice-272-iterative-live-v1/agent-selected-teach-f1047bc9848e12ef-cycle-component-purpose-20260929-revised-review-v2.json",
+  "decisionRecordPath": "docs/ticket-27-slice-272-v5-source-adjudication-v1.json",
+  "adjudicatedReviewOutputPath": "build/ticket-27-slice-272-iterative-live-v1/agent-selected-teach-f1047bc9848e12ef-cycle-component-purpose-20260929-adjudicated-review-v1.json",
+  "admissionManifestOutputPath": "build/ticket-27-slice-272-iterative-live-v1/agent-selected-teach-f1047bc9848e12ef-cycle-component-purpose-20260929-room-admission-v1.json",
+  "trainingTruth": false
+}

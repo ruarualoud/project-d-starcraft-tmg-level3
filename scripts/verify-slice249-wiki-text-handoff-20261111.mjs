@@ -1,0 +1,35 @@
+import fs from 'node:fs/promises';import path from 'node:path';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';
+import {createSlice249LearningProductHostV1} from './support/slice249-learning-product-host-v1.mjs';
+import {createSandboxInjectedProviderV1} from './support/slice249-injected-provider-v1.mjs';
+import {createStarcraftTmgPrivatePayloadCodec} from '../packages/room-store/room-store-v1.mjs';
+import {resolvePostgameWikiNavigationChoiceV1} from '../packages/strategy-skills/postgame-wiki-navigation-v1.mjs';
+import {createPostgameLearningAssetServiceV1} from '../packages/strategy-skills/postgame-learning-assets-v1.mjs';
+import {hash} from '../packages/skill-production/common.mjs';
+const trial=path.resolve(process.argv[2]),out=trial+'/text-handle-product';await fs.mkdir(out,{recursive:true});
+const id='strategy-full-round-RW-v1',report={status:'running',checks:[],providerInjections:0,realModelCalls:0,nativeActions:0};let host;
+try{
+ const source=new DatabaseSync(trial+'/host/learning.sqlite',{readOnly:true});const rows=source.prepare('select * from sc_postgame_review_v2').all();
+ const db=new DatabaseSync(out+'/learning.sqlite');db.exec(source.prepare("select sql from sqlite_master where name='sc_postgame_review_v2'").get().sql.replace('CREATE TABLE ','CREATE TABLE IF NOT EXISTS '));for(const r of rows)db.prepare('insert or ignore into sc_postgame_review_v2 values(?,?,?,?)').run(r.review_id,r.revision,r.record_json,r.updated_at);db.close();source.close();
+ const parent=JSON.parse(rows.find(r=>r.review_id===id).record_json),childId=parent.pending.id,old=JSON.parse(rows.find(r=>r.review_id===childId).record_json);assert.equal(old.status,'paused_semantic_correction');
+ const assets=createPostgameLearningAssetServiceV1({store:{load:async key=>(rows.find(r=>r.review_id===key)?JSON.parse(rows.find(r=>r.review_id===key).record_json):null)}});const wiki=await assets.readWiki({wikiId:old.wikiRef.wikiId,scope:old.assetScope});
+ const review=JSON.parse(await fs.readFile(trial+'/fact-revision/review.json'));const definition=JSON.parse(await fs.readFile(trial+'/definition.json'));
+ const original=path.resolve('build/ticket-23-slice-248-standard-2000-aa-live-v1/repair-20261109-r1-known-enemy-a1'),secret=JSON.parse(await fs.readFile(original+'/runner-private.json'));
+ const rdb=new DatabaseSync(original+'/room.sqlite',{readOnly:true}),rr=rdb.prepare('select room_id,aggregate_cipher from sc_rooms').get();rdb.close();const codec=createStarcraftTmgPrivatePayloadCodec({key:secret.storeEncryptionKeyBase64,keyId:JSON.parse(rr.aggregate_cipher).keyId});const agg=codec.decode(rr.aggregate_cipher,'room:'+rr.room_id+':aggregate');
+ let crashed=false;const spawnProcess=createSandboxInjectedProviderV1({answer:async request=>{
+  report.providerInjections++;const p=request.promptNodes.find(n=>n.nodeType==='learning-role-input').content;assert.equal(p.role,'wiki_informed_skill_proposer');assert.equal(p.editMode,'semantic_value_patches_v2');assert.equal(p.learnerScope.ownerSeat,'player1');assert.deepEqual(p.learnerScope.editableSkillHandles,['skill-1','skill-2','skill-10']);
+  const input={skills:old.targetSkills,episodes:old.episodes,wiki,navigation:old.wikiNavigation,editMode:p.editMode,learnerScope:p.learnerScope,readingPolicy:p.readingPolicy};
+  assert.throws(()=>resolvePostgameWikiNavigationChoiceV1({...input,choice:old.wikiNavigation.lastError.choice}),/LEARNER_SCOPE/);
+  const material=p.delivered.find(d=>d.handle==='skill-10');assert(material);const targets=material.body.incrementalTargets.find(t=>t.sectionHandle==='procedure').textTargets.filter(t=>/steps\[/.test(t.label)).slice(0,2);assert.equal(targets.length,2);
+  const choice={operation:'edit',skillHandle:'skill-10',edits:targets.map((t,i)=>({sectionHandle:'procedure',patches:[{op:'replace_value',textHandle:t.handle,content:t.text+'（工程注入验证'+i+'）'}]})),wikiTopicHandles:[p.delivered.find(d=>d.kind==='wiki').handle],applicableWhen:['工程样例：当前Terran→Kerrigan'],reviseIf:['仅工程注入，无策略效果结论'],expectedBenefit:'证明文本句柄与本席编辑范围',knownRisk:'不是模型策略提升'};
+  assert.throws(()=>resolvePostgameWikiNavigationChoiceV1({...input,choice:{...choice,edits:[{sectionHandle:'procedure',patches:[{op:'replace_value',textHandle:'procedure:text-does-not-exist',content:'x'}]}]}}),/TEXT_HANDLE_UNKNOWN/);
+  await fs.writeFile(out+'/request-summary.json',JSON.stringify({scope:p.learnerScope,delivered:p.delivered.map(d=>d.handle),selected:targets,editMode:p.editMode},null,2));return {channels:{learning:choice}};
+ }});
+ const options={directory:out,fixtureRoot:process.cwd(),registeredDefinitions:[definition],registeredFactReviews:[review],bindingsBySeat:Object.fromEntries(['player1','player2'].map(s=>[s,{roomId:rr.room_id,matchBinding:agg.envelope.matchBinding}])),credentialIngress:async()=>({credentialBytes:Buffer.from('injected-not-a-live-key')}),authorize:()=>true,spawnProcess,hooks:{afterMethodSaved:async()=>{crashed=true;throw Error('SAVED_CHILD_BOUNDARY')}}};
+ host=await createSlice249LearningProductHostV1(options);await host.product.resume(id);try{await host.product.advance(id)}catch(e){if(e.message!=='SAVED_CHILD_BOUNDARY')throw e;}
+ assert(crashed);assert.equal(report.providerInjections,1);const doneChild=await host.store.load(childId);assert.equal(doneChild.wikiNavigation.correctionFailures,old.wikiNavigation.correctionFailures);assert.equal(doneChild.wikiNavigation.valueHandleRecovery.additionalAuthorCalls,1);for(const[k,v]of Object.entries(old.calls))if(v.request)assert.deepEqual(doneChild.calls[k],v);
+ report.checks.push('original paused product -> new owner scope and text handles -> one author choice -> merged section patches; wrong owner and nonexistent handle rejected; old calls/counts intact');
+ await host.close();host=null;host=await createSlice249LearningProductHostV1({...options,hooks:{},spawnProcess:()=>{throw Error('NO_PROVIDER_ON_COLD_FAN_IN')}});
+ const done=await host.product.advance(id);assert.equal(done.status,'paused');assert.equal(done.factRevisions.length,1);const changed=done.candidate.entries.filter(e=>hash(e.skill)!==hash(done.roundBaseline.entries.find(b=>b.skill.skillId===e.skill.skillId).skill));assert.equal(changed.length,1);assert.equal(changed[0].skill.skillId,'starcraft-tmg.matchup.terran_armed_forces-to-kerrigan_s_swarm');assert.equal(report.providerInjections,1);
+ report.checks.push('cold outer successor receives only own-scope candidate; other ten Skills unchanged; no rebuy or Native');
+ const check=new DatabaseSync(trial+'/host/learning.sqlite',{readOnly:true});for(const r of rows)assert.equal(check.prepare('select record_json from sc_postgame_review_v2 where review_id=?').get(r.review_id).record_json,r.record_json);check.close();report.checks.push('original real study byte-identical');report.status='passed';
+}catch(e){report.status='failed';report.error={message:e.message,stack:e.stack};process.exitCode=1;}finally{await host?.close();await fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));}

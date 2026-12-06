@@ -1,0 +1,42 @@
+// Concrete D: local continuation predicate was omitted from its coverage review.
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+import {createRosterDecisionWorkspaceRunV1} from '../packages/roster-planning-workspace/roster-decision-workspace-run-v1.mjs';
+import {hashStarcraftTmgContract as hash} from '../packages/authoritative-engine/referee-crypto-v1.mjs';
+import {assessRosterExperimentConclusionV1,createRosterExperimentSourceReviewV1} from '../packages/roster-strategist/roster-workflow-experiment-owner-v1.mjs';
+import {projectRosterWorkflowFactInquiryV1} from '../packages/roster-strategist/roster-workflow-fact-inquiry-v1.mjs';
+import {rosterScopedInquiryReviewErrorsV1} from '../packages/roster-strategist/roster-review-data-questions-v1.mjs';
+const root=new URL('../',import.meta.url).pathname,source=root+'build/slice272-product-generation-v645-SHfF8N/workspace/decision-workflows/decision-92f6d019-8033-4b31-8d80-25900e9892f3';
+const out=await fs.mkdtemp(root+'build/slice272-continuation-coverage-e76-'),bytes=await fs.readFile(source+'/workflow.json'),original=JSON.parse(bytes),copy=structuredClone,memory=new Map();let state=copy(original),stop=true,captured,mode='read';
+const ownerId='review-resolution:r24:map_and_arrival:method:7ecee55db6041226',oldId=ownerId+':source-review:v2',badBranch=ownerId+':source-revision',predicate=state.work.find(w=>w.id===ownerId).inputs.originalNecessaryQuestions.value[0],number=1780;
+const report={status:'running',checks:[],providerCalls:0,nativeCalls:0,productionWrites:0,injectedReplies:0};
+const get=async ref=>memory.has(ref)?copy(memory.get(ref)):JSON.parse(await fs.readFile(source+'/artifacts/'+ref+'.json','utf8'));
+const store={load:async()=>copy(state),save:async v=>{state=copy(v)},get,put:async v=>{const ref=createHash('sha256').update(JSON.stringify(v)).digest('hex');memory.set(ref,copy(v));return ref}};
+try{
+ const descriptor=state.work.findLast(w=>w.inputs?.tools?.value?.laboratory).inputs.tools.value,participants=await get(state.evidence.findLast(e=>e.id.startsWith('participant-source:')).artifactRef),deny=()=>{report.nativeCalls++;assert.fail('No Native/Builder execution allowed')},restore=async({receipt})=>assert.equal(typeof receipt.branchStateHash,'string');
+ const laboratory={...Object.fromEntries(descriptor.operations.map(o=>[o.method,deny])),labDescriptor:()=>copy(descriptor.laboratory),readParticipantConfigurations:()=>copy(participants),describeComparisonInterventions:()=>copy(descriptor.nativeInterventions),describeMapQueries:()=>copy(descriptor.mapQueries),restoreHypotheticalBranch:restore,restoreNativeActionBranch:restore,restoreFormationSelectionBranch:restore,restoreProjectedScenarioBranch:restore};
+ const make=()=>createRosterDecisionWorkspaceRunV1({workflowStore:store,scope:state.scope,sessionId:'e76-continuation-coverage',laboratory,builderPort:{evaluateRosterCandidate:deny},createDraftContext:deny,shouldStopReadQuery:()=>stop,onRequest:r=>{captured=copy(r)},onReply:()=>{stop=true},deliberation:{deliberate:async r=>{
+   report.injectedReplies++;const handle=r.roleCommunication.reviewHandles.find(h=>h.checkId==='question_coverage').handle;
+   const output={action:mode==='read'?'read':'finish',publicReason:'ENGINEERING INJECTION: test the unchanged local predicate and preserve the parent obligation; not a live judgment.',reads:mode==='read'?[{evidenceNumber:number,pointer:'/receipt/actionSpace/actionAvailability'}]:[],catalogueQueries:[],checks:mode==='read'?[]:[{checkId:handle,verdict:'supported',publicReason:'ENGINEERING INJECTION: this saved field is the scoped menu observation, not whole-army future arrival.',evidenceNumbers:[number],conditions:['Parent whole-squad R2 arrival/control remains pending with its strategic owner.'],dataQuestions:[{question:predicate,classification:'answered_fact',publicReason:'ENGINEERING INJECTION: the exact observed menu is saved in this receipt.',evidenceNumbers:[number]}]}]};
+   return {output,receipt:{providerKind:'offline_injection',paidProviderCall:false,contextHash:r.contextHash,roundKind:r.roundKind,sessionId:r.sessionId,roundIndex:r.roundIndex,outputHash:hash(output),outputContractRef:r.responseFormat.outputContractRef}};
+ }}});
+ let run=await make();await run.advance({concurrency:1});
+ const next=state.work.find(w=>w.sourceReviewRecheckOf===oldId&&w.status!=='superseded');assert.ok(next,'Product must return the omitted local-scope coverage to its reviewer before another experiment');
+ assert.equal(state.work.find(w=>w.id===badBranch).status,'superseded');assert.equal(state.work.find(w=>w.id===oldId).resultRef,original.work.find(w=>w.id===oldId).resultRef);
+ assert.deepEqual(next.inputs.question.value.necessaryQuestions,[predicate]);assert.equal(next.inputs.question.value.authorizationScope,'saved_continuation_predicates');
+ assert.deepEqual(state.work.find(w=>w.id==='review-resolution:r24:map_and_arrival').inputs.reviewIssues,original.work.find(w=>w.id==='review-resolution:r24:map_and_arrival').inputs.reviewIssues);
+ assert.equal(state.work.filter(w=>!original.work.some(o=>o.id===w.id)&&w.role==='roster_workflow_final_review').length,1,'Passed source checks must not be repeated');
+ report.checks.push('同Product发现缺范围→只重派覆盖审→保留来源五项和父级义务→退役未发调查');
+ mode='read';stop=false;await run.advance({concurrency:1,priorityComparisonPurposeWorkId:next.id});assert.equal(state.work.find(w=>w.id===next.id).status,'needs_model_choice');
+ const q=captured.promptNodes.find(n=>n.kind==='scoped_coverage_resolution_form');assert.deepEqual(q.questions,[predicate]);assert.equal(captured.scopedCoverageFormVersion,1);
+ mode='finish';stop=false;run=await make();await run.advance({concurrency:1,priorityComparisonPurposeWorkId:next.id});const after=state.work.find(w=>w.id===next.id);assert.equal(after.status,'evidence_ready',JSON.stringify({failure:after.failure,correction:after.operationState.correction}));
+ const assessment=await assessRosterExperimentConclusionV1({state,owner:state.work.find(w=>w.id===ownerId),store});assert.equal(assessment.acceptedForStrategy,true,JSON.stringify(assessment));
+ assert.equal(state.draftRef,original.draftRef);assert.equal(state.acceptanceGranted,false);assert.equal(state.work.find(w=>w.id===oldId).resultRef,original.work.find(w=>w.id===oldId).resultRef);
+ stop=true;run=await make();await run.advance({concurrency:1});const cold=await run.inspect();assert.equal(cold.work.find(w=>w.id===next.id).resultRef,after.resultRef);assert.equal(cold.work.find(w=>w.id===badBranch).status,'superseded');assert.equal(cold.acceptanceGranted,false);
+ report.checks.push('实际局部表单→原件读取→明确注入分类→结果保存/父级接受局部证据/冷恢复；全局未批准');
+ const wrong=(await get(original.work.find(w=>w.id===oldId).resultRef)).value.checks;assert.ok(rosterScopedInquiryReviewErrorsV1({inputs:next.inputs,checks:wrong}).some(e=>e.code==='inquiry_review_unassigned_blocker'));
+ const owner=state.work.find(w=>w.id===ownerId),forged=copy(owner);forged.inputs.originalNecessaryQuestions.value=['invented narrower predicate'];assert.equal(await projectRosterWorkflowFactInquiryV1({work:forged,state,readArtifact:get}),null);
+ const stale=copy(state);stale.work.find(w=>w.id===owner.methodContinuationOf).bindings={...owner.bindings,plan:'not-current'};assert.equal(await projectRosterWorkflowFactInquiryV1({work:owner,state:stale,readArtifact:get}),null);
+ const inflight=copy(original);inflight.work.find(w=>w.id===badBranch).operationState={pending:{synthetic:true}};assert.equal(await createRosterExperimentSourceReviewV1({state:inflight,owner:inflight.work.find(w=>w.id===ownerId),result:await get(owner.resultRef),store}),null);
+ report.checks.push('原真实越界回复拒绝；伪造/过期谓词不升级；在途消费者不替换');report.status='passed';
+}catch(error){report.status='failed';report.error={message:error.message,code:error.code,stack:error.stack?.split(String.fromCharCode(10)).slice(0,8)};process.exitCode=1;}
+assert.deepEqual(await fs.readFile(source+'/workflow.json'),bytes);if(captured)await fs.writeFile(out+'/request.json',JSON.stringify(captured));await fs.writeFile(out+'/checkpoint.json',JSON.stringify(state));await fs.mkdir(out+'/artifacts',{recursive:true});for(const [ref,value]of memory)await fs.writeFile(out+'/artifacts/'+ref+'.json',JSON.stringify(value));await fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));console.log(JSON.stringify({directory:out,...report}));
