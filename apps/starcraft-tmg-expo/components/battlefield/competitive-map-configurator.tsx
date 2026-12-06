@@ -8,9 +8,25 @@ import {
   TextInput,
   View,
 } from "react-native";
-import Svg, { Circle, Polyline, Rect } from "react-native-svg";
+import Svg, { Circle, G, Polyline, Rect, Image as SvgImage } from "react-native-svg";
 
 import { useI18n } from "@/lib/i18n";
+import {
+  MAP_BOUNDARY_ACCESS_STYLE_V1,
+  MAP_BOUNDARY_OPENING_STYLE_V1,
+  MAP_BOUNDARY_TREATMENT_STYLES_V1,
+  mapBoundaryDetailLineV1,
+  mapBoundaryPieceFromCompiledPreviewV1,
+  mapBoundaryTreatmentLabelV1,
+  treatmentForTerrainV1,
+  type MapBoundaryPieceV1,
+  type MapTerrainTreatmentV1,
+} from "@/lib/level3/map-boundary-v1";
+import { MapBoundaryLayerV1 } from "./map-boundary-layer";
+
+function treatmentFromPiece(piece: any): MapTerrainTreatmentV1 {
+  return treatmentForTerrainV1(piece || {});
+}
 
 const API_PREFIX = "/starcraft-tmg-level3/api/v1";
 
@@ -77,12 +93,58 @@ function topologyPreview(map: any, preview: any) {
         ))}
         {rulesTerrain.map((piece: any) => {
           const footprint = piece.footprint || {};
-          return <Rect key={`rules:${piece.terrainPieceId}`}
-            x={Number(footprint.xMin || 0)}
-            y={height - Number(footprint.yMax || 0)}
-            width={Number(footprint.xMax || 0) - Number(footprint.xMin || 0)}
-            height={Number(footprint.yMax || 0) - Number(footprint.yMin || 0)}
-            fill="#f59e0b55" stroke="#fde68a" strokeWidth={0.14} />;
+          const treatment = treatmentFromPiece(piece);
+          const style = MAP_BOUNDARY_TREATMENT_STYLES_V1[treatment];
+          const openings = Array.isArray(piece.openings) ? piece.openings : [];
+          const accessPoints = Array.isArray(piece.accessPoints) ? piece.accessPoints : [];
+          return <G key={`rules:${piece.terrainPieceId}`}>
+            <Rect
+              x={Number(footprint.xMin || 0)}
+              y={height - Number(footprint.yMax || 0)}
+              width={Number(footprint.xMax || 0) - Number(footprint.xMin || 0)}
+              height={Number(footprint.yMax || 0) - Number(footprint.yMin || 0)}
+              fill={style.fill} fillOpacity={style.fillOpacity}
+              stroke={style.stroke} strokeOpacity={style.strokeOpacity}
+              strokeWidth={0.14}
+              strokeDasharray={style.strokeDasharray ? "0.26 0.14" : undefined} />
+            {openings.map((opening: any) => {
+              const rect = opening.footprint || {};
+              return <Rect key={`topology-opening:${opening.openingId}`}
+                x={Number(rect.xMin || 0)}
+                y={height - Number(rect.yMax || 0)}
+                width={Number(rect.xMax || 0) - Number(rect.xMin || 0)}
+                height={Number(rect.yMax || 0) - Number(rect.yMin || 0)}
+                fill={MAP_BOUNDARY_OPENING_STYLE_V1.fill}
+                fillOpacity={MAP_BOUNDARY_OPENING_STYLE_V1.fillOpacity}
+                stroke={MAP_BOUNDARY_OPENING_STYLE_V1.stroke}
+                strokeWidth={0.1} strokeDasharray="0.2 0.12" />;
+            })}
+            {accessPoints.map((access: any) => {
+              const rect = access.footprint || {};
+              const approach = Array.isArray(access.groundApproachPath)
+                ? access.groundApproachPath : [];
+              return <G key={`topology-access:${access.accessPointId}`}>
+                {approach.length > 1 && (
+                  <Polyline
+                    points={approach.map((point: any) => (
+                      `${Number(point.x || 0)},${height - Number(point.y || 0)}`
+                    )).join(" ")}
+                    fill="none"
+                    stroke={MAP_BOUNDARY_ACCESS_STYLE_V1.approachStroke}
+                    strokeWidth={0.09} strokeDasharray="0.18 0.12" />
+                )}
+                <Rect
+                  x={Number(rect.xMin || 0)}
+                  y={height - Number(rect.yMax || 0)}
+                  width={Number(rect.xMax || 0) - Number(rect.xMin || 0)}
+                  height={Number(rect.yMax || 0) - Number(rect.yMin || 0)}
+                  fill={MAP_BOUNDARY_ACCESS_STYLE_V1.fill}
+                  fillOpacity={MAP_BOUNDARY_ACCESS_STYLE_V1.fillOpacity}
+                  stroke={MAP_BOUNDARY_ACCESS_STYLE_V1.stroke}
+                  strokeWidth={0.1} />
+              </G>;
+            })}
+          </G>;
         })}
       </Svg>
     </View>
@@ -104,6 +166,9 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
   const [preview, setPreview] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showBoundaries, setShowBoundaries] = useState(true);
+  const [selectedTerrainId, setSelectedTerrainId] = useState<string | null>(null);
+  const [hoveredTerrainId, setHoveredTerrainId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -146,6 +211,9 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
   useEffect(() => {
     if (!selectedMap) return;
     setPreview(null);
+    setSelectedTerrainId(null);
+    setHoveredTerrainId(null);
+    setShowBoundaries(true);
     setElementSelections(Object.fromEntries(selectedMap.elements.map((entry: any) => [
       entry.elementId,
       { elementId: entry.elementId,
@@ -183,6 +251,30 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
       setBusy(false);
     }
   };
+
+  const boundaryPieces: MapBoundaryPieceV1[] = useMemo(() => (
+    (Array.isArray(preview?.rulesTerrain) ? preview.rulesTerrain : [])
+      .map(mapBoundaryPieceFromCompiledPreviewV1)
+      .filter((piece): piece is MapBoundaryPieceV1 => Boolean(piece))
+  ), [preview?.rulesTerrain]);
+  const provenanceCounts = useMemo(() => {
+    const counts = { source: 0, compensation: 0, undisclosed: 0 };
+    for (const piece of boundaryPieces) {
+      if (piece.provenance.origin === "map_topology_candidate_rules_footprint") {
+        counts.source += 1;
+      } else if (piece.provenance.origin === "balanced_compensation_placement") {
+        counts.compensation += 1;
+      } else {
+        counts.undisclosed += 1;
+      }
+    }
+    return counts;
+  }, [boundaryPieces]);
+  const detailedTerrain = boundaryPieces.find((piece) => (
+    piece.pieceId === (hoveredTerrainId || selectedTerrainId)
+  )) || null;
+  const boardWidthMilli = Number(selectedMap?.battlefield?.widthInches || 54) * 1000;
+  const boardHeightMilli = Number(selectedMap?.battlefield?.heightInches || 36) * 1000;
 
   if (!catalogue) {
     return <View style={styles.shell}><Text style={styles.muted}>
@@ -232,11 +324,52 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
       {selectedMap && <>
         <View style={styles.previewGrid}>
           <View style={styles.previewPane}>
-            <Image source={{ uri: `${baseUrl}${selectedArtPath}` }}
-              resizeMode="contain"
-              style={[styles.mapArt, { aspectRatio:
-                selectedMap.battlefield.widthInches / 36 }]} />
-            <Text style={styles.layerCaption}>{zh ? "展示层 · 无规则权威" : "ART LAYER · NO RULES AUTHORITY"}</Text>
+            <View
+              style={[styles.mapArtFrame, { aspectRatio: boardWidthMilli / boardHeightMilli }]}
+              testID="gallery-map-art-frame"
+            >
+              <Svg
+                width="100%"
+                height="100%"
+                viewBox={`0 0 ${boardWidthMilli} ${boardHeightMilli}`}
+              >
+                <SvgImage
+                  id="gallery-map-art-image"
+                  href={{ uri: `${baseUrl}${selectedArtPath}` }}
+                  x={0}
+                  y={0}
+                  width={boardWidthMilli}
+                  height={boardHeightMilli}
+                  preserveAspectRatio="xMidYMid slice"
+                  opacity={0.88}
+                />
+                <G transform={`translate(0 ${boardHeightMilli}) scale(1 -1)`}>
+                  <Rect x={0} y={0} width={boardWidthMilli} height={boardHeightMilli}
+                    fill="none" stroke="#38bdf8" strokeWidth={140} />
+                  {showBoundaries && boundaryPieces.length > 0 && (
+                    <MapBoundaryLayerV1
+                      pieces={boundaryPieces}
+                      idPrefix="gallery-map-boundary"
+                      zoom={1}
+                      selectedPieceId={selectedTerrainId}
+                      hoveredPieceId={hoveredTerrainId}
+                      onSelectPiece={(piece) => setSelectedTerrainId(piece.pieceId)}
+                      onHoverPiece={(piece) => setHoveredTerrainId(piece?.pieceId || null)}
+                    />
+                  )}
+                </G>
+              </Svg>
+              {boundaryPieces.length === 0 && (
+                <View style={styles.overlayHint} pointerEvents="none">
+                  <Text style={styles.overlayHintText}>{zh
+                    ? "编译权威预览后，此处将叠加权威边界（美术保持可见）"
+                    : "Compile the authoritative preview to overlay authoritative boundaries here (art stays visible)"}</Text>
+                </View>
+              )}
+            </View>
+            <Text style={styles.layerCaption}>{zh
+              ? "美术层 + 权威边界叠加（半透明；像素永远不是规则依据）"
+              : "ART + AUTHORITATIVE BOUNDARY OVERLAY (semi-transparent; pixels never hold Rules authority)"}</Text>
           </View>
           <View style={styles.previewPane}>
             {topologyPreview(selectedMap, preview)}
@@ -253,6 +386,75 @@ export function CompetitiveMapConfigurator({ boundMapSeedId = null }: {
             {preview.actualCounts.total} terrain · {preview.compensatingTerrainPieceIds.length} compensation · {preview.roomCertificationEligible ? "room ready" : "preview only"} · {preview.compilationHash}
           </Text>}
         </View>
+        {boundaryPieces.length > 0 && (
+          <View style={styles.boundaryPanel} testID="gallery-boundary-panel">
+            <View style={styles.boundaryToolbar}>
+              <TinyButton
+                active={showBoundaries}
+                label={zh ? `权威边界 ${boundaryPieces.length}` : `Boundaries ${boundaryPieces.length}`}
+                onPress={() => setShowBoundaries((value) => !value)}
+              />
+              {(["impassable", "grass", "cover_size1", "high_ground"] as const).map((treatment) => {
+                const style = MAP_BOUNDARY_TREATMENT_STYLES_V1[treatment];
+                return (
+                  <View key={treatment} style={styles.legendItem}>
+                    <View style={[styles.legendSwatch, {
+                      backgroundColor: style.fill, borderColor: style.stroke,
+                    }]} />
+                    <Text style={styles.legendText}>{mapBoundaryTreatmentLabelV1(treatment, zh)}</Text>
+                  </View>
+                );
+              })}
+              <View style={styles.legendItem}>
+                <View style={[styles.legendSwatch, {
+                  backgroundColor: MAP_BOUNDARY_OPENING_STYLE_V1.fill,
+                  borderColor: MAP_BOUNDARY_OPENING_STYLE_V1.stroke,
+                }]} />
+                <Text style={styles.legendText}>{zh ? "开口" : "Opening"}</Text>
+              </View>
+              <View style={styles.legendItem}>
+                <View style={[styles.legendSwatch, {
+                  backgroundColor: MAP_BOUNDARY_ACCESS_STYLE_V1.fill,
+                  borderColor: MAP_BOUNDARY_ACCESS_STYLE_V1.stroke,
+                }]} />
+                <Text style={styles.legendText}>{zh ? "坡道 / 通道" : "Ramp / access"}</Text>
+              </View>
+            </View>
+            <Text style={styles.contractText} testID="gallery-provenance-disclosure">
+              {zh
+                ? `${provenanceCounts.source} 源自地图拓扑 · ${provenanceCounts.compensation} 中立平衡补偿（编译器显式字段披露）`
+                : `${provenanceCounts.source} source-derived · ${provenanceCounts.compensation} neutral compensation (explicit compiler field)`}
+            </Text>
+            <Text style={styles.detailLine} testID="gallery-terrain-detail">
+              {detailedTerrain
+                ? mapBoundaryDetailLineV1(detailedTerrain, zh)
+                : (zh
+                  ? "悬停或点选边界，或用下面的列表选择地形，查看名称/类型/Size/高度/通行性与通道。"
+                  : "Hover or tap a boundary, or use the list below, to inspect name/type/Size/height/passability and passages.")}
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator
+              contentContainerStyle={styles.terrainList}>
+              {boundaryPieces.map((piece) => (
+                <Pressable
+                  key={piece.pieceId}
+                  accessibilityRole="button"
+                  accessibilityLabel={mapBoundaryDetailLineV1(piece, zh)}
+                  onPress={() => setSelectedTerrainId(piece.pieceId)}
+                  style={({ pressed }) => [
+                    styles.terrainChip,
+                    selectedTerrainId === piece.pieceId && styles.terrainChipActive,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Text style={styles.terrainChipText}>
+                    {`${piece.label} · S${piece.size ?? "?"}${
+                      piece.provenance.origin === "balanced_compensation_placement" ? " ◇" : " ◆"}`}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        )}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>{zh ? "地图元素：美术与规则独立" : "Map elements: art and Rules are independent"}</Text>
           <TinyButton label={busy ? (zh ? "编译中…" : "Compiling…")
