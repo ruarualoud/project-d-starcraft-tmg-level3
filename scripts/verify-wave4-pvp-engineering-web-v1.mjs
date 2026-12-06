@@ -1058,17 +1058,17 @@ async function advanceMatch(pages,prior){
           parameters={targetUnitId:marked?.targetPieceId||(targets.includes(seekTarget?.id)?seekTarget.id:targets[0])};
         }
       }
-      if(!domain){
-        domain=domains.find(row=>row.actionType==='fight');
-        if(domain){
-          const raw=sourceDomain(domain),targetUnitId=raw.constraints.targetUnitIds[0];
-          const choose=key=>{
-            const ids=raw.parameterSchema.properties[key].enum;
-            return ids.includes(targetUnitId)?targetUnitId:ids[0];
-          };
-          parameters={closeRanksMode:'decline',allocations:[{targetUnitId,dice:raw.constraints.declineCloseRanksAttackDice}],
-            surgeTargetUnitId:choose('surgeTargetUnitId'),criticalTargetUnitId:choose('criticalTargetUnitId')};
-        }
+    }
+    if(!domain&&['assault','combat'].includes(s.phase)){
+      domain=domains.find(row=>row.actionType==='fight'&&sourceDomain(row).constraints.declineCloseRanksAttackDice>0);
+      if(domain){
+        const raw=sourceDomain(domain),targetUnitId=raw.constraints.targetUnitIds[0];
+        const choose=key=>{
+          const ids=raw.parameterSchema.properties[key].enum;
+          return ids.includes(targetUnitId)?targetUnitId:ids[0];
+        };
+        parameters={closeRanksMode:'decline',allocations:[{targetUnitId,dice:raw.constraints.declineCloseRanksAttackDice}],
+          surgeTargetUnitId:choose('surgeTargetUnitId'),criticalTargetUnitId:choose('criticalTargetUnitId')};
       }
     }
     if(!domain&&['movement','assault'].includes(s.phase)&&enemy){
