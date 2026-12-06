@@ -33,11 +33,11 @@ const NATIVE_MEMORY_TOOL_NAME = "retrieve_match_memory";
 const NATIVE_PLANNING_SUBMIT_TOOL_NAME = "submit_planning";
 const NATIVE_DECISION_SUBMIT_TOOL_NAME = "submit_decision";
 const PROMPT_POLICY_VERSION =
-  "starcraft_tmg_planner_action_spatial_intent_solver_v24";
+  "starcraft_tmg_planner_action_spatial_intent_solver_v28";
 const ACTION_SHAPE_NORMALIZATION_VERSION =
-  "starcraft_tmg_live_action_shape_normalization_v37";
+  "starcraft_tmg_live_action_shape_normalization_v38";
 const PLANNER_SHAPE_NORMALIZATION_VERSION =
-  "starcraft_tmg_live_planner_shape_normalization_v14";
+  "starcraft_tmg_live_planner_shape_normalization_v17";
 export const STARCRAFT_TMG_MAX_SEMANTIC_CORRECTION_ROUNDS_PER_CHOICE = 3;
 const NATIVE_QUERY_KINDS = Object.freeze([
   "space.inspect_relationships",
@@ -717,10 +717,29 @@ function falseFreeResourceClaim(fragment, resourceType, subjects) {
   });
 }
 
-function falseNoSourceCardExhaustionClaim(fragment) {
+function falseNoSourceCardExhaustionClaim(fragment, sourceInstanceId) {
   const value = String(fragment || "");
-  return /\b(?:no|without)\s+(?:source[- ]card\s+)?exhaust(?:ion|ing)?\b|\b(?:does|do|will)\s+not\s+exhaust\b|\bsource\s+card\s+(?:is|remains)\s+(?:ready|unexhausted)\b|(?:不|无需|不会)\s*(?:横置|耗竭|消耗)\s*(?:来源)?卡/u
-    .test(value);
+  const source = String(sourceInstanceId || "").toLowerCase();
+  const sourceCardClass = source.startsWith("faction:") ? "faction"
+    : /(?:^|[-:])tactical(?:[-:]|$)/u.test(source) ? "tactical" : null;
+  const negativeClaims = [
+    /\b(?:does|do|will)\s+not\s+exhaust\b(?:\s+(?:(?:an?|the|any|its)\s+)?(?:(source|faction|tactical)\s+)?cards?)?/giu,
+    /\b(?:no|without)\s+(?:(source|faction|tactical)\s+)?card\s+exhaust(?:ion|ing)?\b/giu,
+    /\bno\s+(?:(source|faction|tactical)\s+)?cards?\s+(?:(?:is|are)\s+)?exhausted\b/giu,
+    /\bsource\s+cards?\s+(?:is|remains)\s+(?:ready|unexhausted)\b/giu,
+    /\b(?:no|without)\s+exhaust(?:ion|ing)?\b/giu,
+  ];
+  for (const pattern of negativeClaims) {
+    for (const match of value.matchAll(pattern)) {
+      const namedClass = String(match[1] || "").toLowerCase();
+      // "No tactical card" does not contradict exhausting a faction card,
+      // and the reverse is equally true. An unqualified/source-card denial
+      // still fails closed against the Rules-owned selected source.
+      if (!namedClass || namedClass === "source"
+        || !sourceCardClass || namedClass === sourceCardClass) return true;
+    }
+  }
+  return /(?:不|无需|不会)\s*(?:横置|耗竭|消耗)\s*(?:来源)?卡/u.test(value);
 }
 
 function resourceContradictionDetail(entry) {
@@ -757,7 +776,8 @@ export function inspectStarcraftTmgSelectedActionResourceClaimsV1(input = {}) {
   ));
   if (resourceContract.sourceCardExhaustedOnCommit) {
     contradictions.push(...fragments.filter((entry) =>
-      falseNoSourceCardExhaustionClaim(entry.text)).map((entry) => ({
+      falseNoSourceCardExhaustionClaim(entry.text,
+        resourceContract.sourceInstanceId)).map((entry) => ({
       field: entry.field,
       text: entry.text,
       resourceType: "SOURCE_CARD",
@@ -1178,8 +1198,51 @@ function currentRangedContributionOverview(actionSpace, spatialObservation) {
 }
 
 export function projectStarcraftTmgPlanningActionSpaceForPromptV1(
-  actionSpace, spatialObservation = null,
+  actionSpace, spatialObservation = null, queryReceipts = [],
 ) {
+  const objectiveRelationships = (queryReceipts || []).flatMap((receipt) =>
+    receipt?.queryKind === "space.inspect_relationships"
+      && new Set(["exact", "advisory_estimate"]).has(receipt?.status)
+      ? receipt.result?.relationships || [] : [])
+    .filter((entry) => entry?.edgeKind === "objective_relationship");
+  const postCandidateObjectiveReachBounds = (actionSpace?.parameterDomains || [])
+    .filter((entry) => entry?.actionType === "run"
+      && entry?.constraints?.maxDistanceMilliInches !== null
+      && entry?.constraints?.maxDistanceMilliInches !== undefined
+      && Number.isFinite(Number(entry?.constraints?.maxDistanceMilliInches)))
+    .flatMap((entry) => objectiveRelationships
+      .filter((relationship) => relationship.fromUnitId === entry.pieceId
+        && relationship.minimumBaseEdgeDistanceMilliInches !== null
+        && relationship.minimumBaseEdgeDistanceMilliInches !== undefined
+        && Number.isFinite(Number(
+          relationship.minimumBaseEdgeDistanceMilliInches)))
+      .map((relationship) => {
+        const currentDistanceMilliInches = Number(
+          relationship.minimumBaseEdgeDistanceMilliInches);
+        const maxDistanceMilliInches = Number(
+          entry.constraints.maxDistanceMilliInches);
+        const idealDirectTravelLowerBoundMilliInches = Math.max(0,
+          currentDistanceMilliInches - maxDistanceMilliInches);
+        return {
+          candidateId: entry.domainId,
+          actionType: "run",
+          pieceId: entry.pieceId,
+          objectiveId: relationship.toObjectiveId,
+          currentMinimumBaseEdgeDistanceMilliInches:
+            currentDistanceMilliInches,
+          maxDistanceMilliInches,
+          contestRangeMilliInches: 3000,
+          idealDirectTravelLowerBoundMilliInches,
+          couldReachMarkerFootprintIgnoringPathAndFinalFormation:
+            currentDistanceMilliInches <= maxDistanceMilliInches,
+          couldReachThreeInchControlBandIgnoringPathAndFinalFormation:
+            idealDirectTravelLowerBoundMilliInches <= 3000,
+          currentRelationshipIsPreActionOnly: true,
+          exactPostActionControlRequiresHostSolvedPathFormationElevationLosAndMissionEligibility:
+            true,
+          preferenceAuthority: false,
+        };
+      }));
   return freeze({
     schemaVersion:
       `${STARCRAFT_TMG_LIVE_FLASH_DECISION_PORT_VERSION}.planning-action-index`,
@@ -1221,11 +1284,21 @@ export function projectStarcraftTmgPlanningActionSpaceForPromptV1(
     })),
     rangedContributionOverview:
       currentRangedContributionOverview(actionSpace, spatialObservation),
+    postCandidateObjectiveReachBounds,
     fullSelectedDomainIsProvidedOnlyToTheActionStage: true,
     spatialObservationBoundForContributionSummary:
       object(spatialObservation),
     trainingTruth: false,
   });
+}
+
+export function projectStarcraftTmgPlanningActionIndexForStageV1(input = {}) {
+  // A continuation omits duplicate raw receipts from the next prompt, but
+  // derived current-state facts still need the full same-choice evidence.
+  return projectStarcraftTmgPlanningActionSpaceForPromptV1(
+    input.actionSpace, input.spatialObservation,
+    input.allQueryReceipts || [],
+  );
 }
 
 function selectedActionSpace(actionSpace, candidateId) {
@@ -1998,6 +2071,11 @@ function claimsNoIncomingStationaryThreat(fragment) {
   const normalized = String(fragment || "").replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">").toLowerCase();
   if (!normalized) return false;
+  // A coordinate such as an Entry Edge is not an on-board Unit. This
+  // Unit-threat inspector has no point-specific receipt to contradict its
+  // placement claim; do not turn it into a whole-army safety assertion.
+  if (/^(?:the\s+)?(?:entry edge|placement point|token coordinate|anchor point)\b/iu
+    .test(normalized)) return false;
   const explicitDenial =
     /\b(?:not|never|no longer)\s+(?:fully\s+)?(?:outside|beyond|out of)\b|\b(?:isn't|aren't|wasn't|weren't)\s+(?:fully\s+)?(?:outside|beyond|out of)\b|\b(?:does|do|did)\s+not\s+(?:place|leave|put|move|keep)[^.;!?]{0,60}\b(?:outside|beyond|out of)\b|\binside\b[^.;!?]{0,120}\brather than\s+(?:fully\s+)?(?:outside|beyond|out of)\b|(?:并非|不是|不再|不能声称)[^。；！？]{0,60}(?:火力|射程|威胁)[^。；！？]{0,20}外/iu;
   if (explicitDenial.test(normalized)) return false;
@@ -2014,16 +2092,28 @@ function claimsNoIncomingStationaryThreat(fragment) {
     .test(withoutMovementOnlyBands)
     || /\b(?:cannot|can't|unable to)\b[^.;!?]{0,50}\b(?:target|shoot|fire at)\b/iu
       .test(withoutMovementOnlyBands);
+  const incomingProfileCountDenial =
+    /\b(?:no|zero|0)\s+(?:(?:resolved|current[- ]round)\s+){0,2}incoming\s+(?:(?:current[- ]round|stationary|weapon|fire|threat)\s+){0,3}profiles?(?:\s+counts?)?\b/iu
+      .test(withoutMovementOnlyBands);
   const chineseEscape =
     /(?:火力(?:圈|范围|区|带)|射程|威胁(?:圈|范围))外|无法(?:成为目标|被射击)/u
       .test(withoutMovementOnlyBands);
-  return positiveEscape || positiveDenial || chineseEscape;
+  return positiveEscape || positiveDenial || incomingProfileCountDenial
+    || chineseEscape;
 }
 
 function claimsNoIncomingMoveThenFireThreat(fragment) {
-  const normalized = String(fragment || "").replaceAll("&lt;", "<")
+  let normalized = String(fragment || "").replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">").toLowerCase();
   if (!normalized) return false;
+  // A conditional downside ("if no fire band opens this round") does not
+  // assert that the currently projected enemy band is absent. Strip only
+  // that antecedent; any separate, unconditional safety claim in the same
+  // fragment still reaches the contradiction checks below.
+  normalized = normalized.replace(
+    /\bif\s+no\s+(?:(?:enemy|current[- ]round)\s+)?(?:fire|threat|weapon)\s+bands?\s+(?:opens?|appears?|emerges?|develops?)\b/giu,
+    " ",
+  );
   const moveThenFire = String.raw`move[- ]then[- ](?:fire|attack)`;
   const explicitZero = new RegExp(
     String.raw`\b(?:no|zero|0)\s+(?:current\s+)?(?:in[- ]band\s+)?${moveThenFire}(?:\s+(?:weapon|threat|profile)s?)?\b`,
@@ -2036,13 +2126,35 @@ function claimsNoIncomingMoveThenFireThreat(fragment) {
   const allEnemyFireBandsAbsent =
     /\b(?:outside|beyond|out of)\s+all\s+(?:enemy\s+)?(?:fire|threat|weapon)[ -]?(?:bands?|ranges?|envelopes?|zones?)\b/iu
       .test(normalized)
-    || /\b(?:no|zero)\s+(?:enemy\s+)?(?:fire|threat|weapon)[ -]?(?:bands?|ranges?|envelopes?|zones?)\b/iu
+    || /\b(?:no|zero)\s+enemy\s+(?:fire|threat|weapon)[ -]?(?:bands?|ranges?|envelopes?|zones?)\b/iu
+      .test(normalized)
+    // Unqualified "no fire band" can describe the speaker's own absent
+    // shot (e.g. a Support unit being considered for deployment). Treat it
+    // as an incoming-safety claim only when it predicates defensive coverage
+    // of a target. Explicit enemy/incoming denials remain checked above.
+    || /\b(?:no|zero)\s+(?:fire|threat|weapon)[ -]?(?:bands?|ranges?|envelopes?|zones?)\b[^.;!?]{0,50}\b(?:reaches?|covers?|targets?|threatens?|against|on)\b/iu
       .test(normalized);
   const chineseAbsent =
     /(?:移动后|移动并)(?:射击|攻击)[^。；！？]{0,30}(?:不在范围|超出范围|为零|没有|不存在)|(?:所有|全部)敌方(?:移动后)?(?:火力|射击|攻击)(?:圈|范围|区|带)外/u
       .test(normalized);
   return explicitZero || explicitOutOfBand || allEnemyFireBandsAbsent
     || chineseAbsent;
+}
+
+function explicitThreatClaimDirection(fragment) {
+  const normalized = String(fragment || "").replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">").toLowerCase();
+  const incoming = /\b(?:incoming|tofrom|to[- ]from)\b/iu.test(normalized)
+    || /\bfrom\s+(?:the\s+)?(?:enemy|opponent)\b[^.;!?]{0,120}\bto\s+(?:our|own|friendly)\b/iu
+      .test(normalized);
+  const outgoing = /\b(?:outgoing|fromto|from[- ]to)\b/iu.test(normalized)
+    || /\b(?:our|own|friendly)[- ]to[- ](?:enemy|opponent)\b/iu
+      .test(normalized)
+    || /\bfrom\s+(?:our|own|friendly)\b[^.;!?]{0,120}\bto\s+(?:the\s+)?(?:enemy|opponent)\b/iu
+      .test(normalized);
+  if (incoming && !outgoing) return "incoming";
+  if (outgoing && !incoming) return "outgoing";
+  return incoming && outgoing ? "mixed" : "unspecified";
 }
 
 function currentIncomingThreatTargets(queryReceipts, friendlyUnitIds = new Set()) {
@@ -2080,9 +2192,17 @@ function currentIncomingThreatTargets(queryReceipts, friendlyUnitIds = new Set()
           ?.toStationaryProfileCount || 0);
       if (currentStationaryProfileKeys.length > 0
         || currentStationaryCount > 0) {
+        const confirmedProfiles = hasLifecycleStationary
+          ? (incoming.profiles || []).filter((profile) => (
+            currentStationaryProfileKeys.includes(profile.profileKey))) : [];
         stationary.add(targetId);
         stationaryFacts.push({ targetId, attackerId,
           profileKeys: clone(currentStationaryProfileKeys),
+          currentRoundStationaryProfileConfirmed:
+            hasLifecycleStationary && currentStationaryProfileKeys.length > 0,
+          lineOfSightUnknown: confirmedProfiles.length > 0
+            ? confirmedProfiles.some((profile) =>
+              profile.lineOfSightUnknown !== false) : null,
           minimumBaseEdgeDistanceMilliInches: Number(relationship
             .nearestPhysicalEdges?.distanceMilliInches) || null });
       }
@@ -2132,9 +2252,17 @@ function threatContradictionDetail(contradiction = {}) {
       || "unknown_attacker"}[${profiles || "profile_count_nonzero"}]@${
       entry.minimumBaseEdgeDistanceMilliInches ?? "unknown"}`;
   }).join(";");
+  const confirmedCurrentRound = (contradiction.threatFacts || []).some(
+    (entry) => entry.currentRoundStationaryProfileConfirmed === true
+      && entry.lineOfSightUnknown === false);
   return `${contradiction.field || "unknown_field"}:${
     contradiction.threatKind || "unknown_threat"}:${facts || contradiction.source
-      || "projection"}`;
+      || "projection"}${confirmedCurrentRound
+      ? ":The named weapon is in currentRoundStationaryProfileKeys and "
+        + "lineOfSightUnknown is false. This is confirmed current-round "
+        + "stationary coverage, not merely a geometric future band or "
+        + "unknown line of sight; remove contrary safety claims."
+      : ""}`;
 }
 
 export function inspectStarcraftTmgFormationThreatClaimsV1(input = {}) {
@@ -2164,7 +2292,9 @@ export function inspectStarcraftTmgFormationThreatClaimsV1(input = {}) {
   const currentThreatTargets = currentIncomingThreatTargets(
     input.queryReceipts || [], friendlyUnitIds);
   const currentClaimContradictions = (facts, predicate, threatKind) =>
-    selectionClaims.filter((entry) => predicate(entry.text)).flatMap((entry) => {
+    selectionClaims.filter((entry) => predicate(entry.text)
+      && explicitThreatClaimDirection(entry.text) !== "outgoing")
+      .flatMap((entry) => {
       const scoped = threatFactsForNamedTargets(entry.text, facts,
         input.spatialObservation?.units || []);
       return scoped.length ? [{ ...entry, threatKind,
@@ -2173,7 +2303,8 @@ export function inspectStarcraftTmgFormationThreatClaimsV1(input = {}) {
   const contradictions = [
     ...(optionIncomingTargetIds.length > 0
       ? optionClaims.filter((entry) => claimsNoIncomingStationaryThreat(
-        entry.text)).map((entry) => ({ ...entry,
+        entry.text) && explicitThreatClaimDirection(entry.text)
+          !== "outgoing").map((entry) => ({ ...entry,
         threatKind: "stationary", source: "formation_projection",
         threatFacts: hostileRows
           .filter((fact) => Number(
@@ -2185,7 +2316,8 @@ export function inspectStarcraftTmgFormationThreatClaimsV1(input = {}) {
               fact.minimumBaseEdgeDistanceMilliInches ?? null })) })) : []),
     ...(optionIncomingUnknownTargetIds.length > 0
       ? optionClaims.filter((entry) => claimsNoIncomingStationaryThreat(
-        entry.text)).map((entry) => ({ ...entry,
+        entry.text) && explicitThreatClaimDirection(entry.text)
+          !== "outgoing").map((entry) => ({ ...entry,
         threatKind: "stationary_unknown_line_of_sight",
         source: "formation_projection",
         threatFacts: hostileRows
@@ -3973,8 +4105,8 @@ function nativeAgentLoop(choice, input, queryReceipts, stage,
   };
 }
 
-function compactProviderContinuationMessages(choice, stage) {
-  return clone(choice.providerContinuationMessages || []).map((message) => {
+export function compactProviderContinuationMessages(choice, stage) {
+  const messages = clone(choice.providerContinuationMessages || []).map((message) => {
     if (stage !== "planning" || message?.role !== "tool"
       || typeof message.content !== "string") return message;
     try {
@@ -4004,6 +4136,45 @@ function compactProviderContinuationMessages(choice, stage) {
       return message;
     }
   });
+  if (stage !== "planning") return messages;
+  // A Planner may ask overlapping spatial questions in the same immutable
+  // choice. Keep every distinct fact, but do not send identical graph nodes
+  // and edges again in each historical tool result. The durable receipts and
+  // their hashes remain unchanged; the latest occurrence stays in-context.
+  const seen = new Set();
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index];
+    if (message?.role !== "tool" || typeof message.content !== "string") {
+      continue;
+    }
+    let receipt;
+    try { receipt = JSON.parse(message.content); } catch { continue; }
+    if (receipt?.queryKind !== "space.inspect_relationships"
+      || !object(receipt.result?.nodes)
+      || !Array.isArray(receipt.result?.relationships)) continue;
+    const authority = String(receipt.result.authority?.stateHash || "");
+    const omitted = { units: [], objectives: [], terrain: [], relationships: [] };
+    const unique = (entries, kind) => (entries || []).filter((entry) => {
+      const identity = `${authority}:${kind}:${JSON.stringify(entry)}`;
+      if (seen.has(identity)) {
+        omitted[kind].push(entry?.nodeId || entry?.edgeId || null);
+        return false;
+      }
+      seen.add(identity);
+      return true;
+    });
+    for (const kind of ["units", "objectives", "terrain"]) {
+      receipt.result.nodes[kind] = unique(receipt.result.nodes[kind], kind);
+    }
+    receipt.result.relationships = unique(
+      receipt.result.relationships, "relationships");
+    if (Object.values(omitted).some((entries) => entries.length > 0)) {
+      receipt.result.duplicateFactsRetainedInLaterToolResults = omitted;
+      receipt.result.fullRelationshipGraphStoredDurably = true;
+      message.content = JSON.stringify(receipt);
+    }
+  }
+  return messages;
 }
 
 export function projectStarcraftTmgLiveDecisionRoomProjectionV1(projection) {
@@ -4400,7 +4571,6 @@ function compactQueryReceiptForPrompt(receipt) {
         clone(value.currentRoundMoveThenAttackProfileKeys || []),
       futureRoundMoveThenAttackProfileKeys:
         clone(value.futureRoundMoveThenAttackProfileKeys || []),
-      actionWindow: clone(value.actionWindow || null),
       chargeBand: clone(value.chargeBand || null),
       spatialThreatPrecision: value.spatialThreatPrecision || null,
       currentLegalActionNotImplied:
@@ -4419,6 +4589,9 @@ function compactQueryReceiptForPrompt(receipt) {
           clone(entry.modelIdsWithinThreeInchesSameElevation || []),
         canGeometricallyContestNow:
           entry.canGeometricallyContestNow === true,
+        contestRangeMilliInches: 3000,
+        currentStateOnly: true,
+        postActionPositionOrControlNotImplied: true,
         currentControlSideKey: entry.currentControlSideKey || null,
         unitCoherencyStatus: clone(entry.unitCoherencyStatus || null),
         exactControlStillRequiresCurrentMissionEligibilityAndLos:
@@ -4445,10 +4618,41 @@ function compactQueryReceiptForPrompt(receipt) {
           precision: entry.lineOfSight.precision || null,
         } : null,
         threats: {
-          fromTo: compactThreat(entry.threats?.fromTo),
-          toFrom: compactThreat(entry.threats?.toFrom),
+          outgoing: {
+            attackerUnitId: entry.fromUnitId,
+            defenderUnitId: entry.toUnitId,
+            direction: "outgoing_from_subject",
+            projection: compactThreat(entry.threats?.fromTo),
+          },
+          incoming: {
+            attackerUnitId: entry.toUnitId,
+            defenderUnitId: entry.fromUnitId,
+            direction: "incoming_to_subject",
+            projection: compactThreat(entry.threats?.toFrom),
+          },
+          rawRowOrientationOmitted: true,
         },
-        fireZoneExchange: clone(entry.fireZoneExchange || null),
+        fireZoneExchange: object(entry.fireZoneExchange) ? {
+          currentRoundComparison:
+            entry.fireZoneExchange.currentRoundComparison || null,
+          outgoingStationaryProfileCount:
+            entry.fireZoneExchange.fromStationaryProfileCount ?? 0,
+          incomingStationaryProfileCount:
+            entry.fireZoneExchange.toStationaryProfileCount ?? 0,
+          outgoingMoveThenFireProfileCount:
+            entry.fireZoneExchange.fromMoveThenFireProfileCount ?? 0,
+          incomingMoveThenFireProfileCount:
+            entry.fireZoneExchange.toMoveThenFireProfileCount ?? 0,
+          outgoingCurrentRoundStationaryProfileCount:
+            entry.fireZoneExchange.fromCurrentRoundStationaryProfileCount ?? 0,
+          incomingCurrentRoundStationaryProfileCount:
+            entry.fireZoneExchange.toCurrentRoundStationaryProfileCount ?? 0,
+          outgoingCurrentRoundMoveThenFireProfileCount:
+            entry.fireZoneExchange.fromCurrentRoundMoveThenFireProfileCount ?? 0,
+          incomingCurrentRoundMoveThenFireProfileCount:
+            entry.fireZoneExchange.toCurrentRoundMoveThenFireProfileCount ?? 0,
+          attackerAndDefenderDirectionExplicit: true,
+        } : null,
         precision: entry.precision || null,
       };
     });
@@ -4524,8 +4728,6 @@ function compactQueryReceiptForPrompt(receipt) {
         defaultModelId: slot.defaultModelId || null,
         compatibilityGroupId: groupId,
         position: clone(slot.position || null),
-        baseSignature: slot.baseSignature || null,
-        solverPublicReason: slot.solverPublicReason || null,
       };
     });
     return {
@@ -4580,6 +4782,12 @@ function compactQueryReceiptForPrompt(receipt) {
       toolName: receipt.result.toolName || STARCRAFT_TMG_FORMATION_SOLVER_TOOL_NAME,
       preferredAnchor: clone(receipt.result.preferredAnchor || null),
       formationOptions,
+      slotReasonContract: {
+        leading: "The leading slot anchors the selected legal layout.",
+        remaining:
+          "Each remaining slot was solved for the option's formationObjectives while preserving exact physical legality.",
+        modelMayOverrideWithAConcisePositionSpecificReason: true,
+      },
       optionCount: receipt.result.optionCount,
       attemptedCandidateCount: receipt.result.attemptedCandidateCount,
       duplicateIntentCandidateCount:
@@ -4617,6 +4825,39 @@ function continuationReceiptHashes(choice) {
   return hashes;
 }
 
+export function projectStarcraftTmgStageQueryReceiptsV1(input = {}) {
+  const planning = input.stage === "planning";
+  const continued = new Set(input.continuedReceiptHashes || []);
+  const planner = new Set(input.plannerReceiptHashes || []);
+  const receipts = input.queryReceipts || [];
+  return {
+    promptReceipts: receipts.filter((entry) =>
+      !continued.has(entry.queryReceiptHash)
+        && (planning || !planner.has(entry.queryReceiptHash))),
+    plannerEvidenceReferences: planning ? [] : receipts
+      .filter((entry) => planner.has(entry.queryReceiptHash))
+      .map((entry) => ({
+        queryReceiptHash: entry.queryReceiptHash,
+        queryKind: entry.queryKind || "strategy_skill",
+        status: entry.status || "exact",
+        domainId: entry.result?.domainId || null,
+        fullReceiptRetainedByHost: true,
+        plannerOutputCarriesItsPublicConclusions: true,
+      })),
+  };
+}
+
+export async function runStarcraftTmgBoundedReadOnlyQueriesV1(input = {}) {
+  const maximum = Math.max(0, Number(input.maximum || 0));
+  const requests = (input.requests || []).slice(0, maximum);
+  const execute = input.execute;
+  if (typeof execute !== "function") {
+    throw new TypeError("LIVE_DECISION_READ_ONLY_QUERY_EXECUTOR_REQUIRED");
+  }
+  return Promise.all(requests.map((request, index) =>
+    execute(request, index)));
+}
+
 function makeNode(nodeId, nodeType, authority, content) {
   const body = { nodeId, nodeType, authority, content: clone(content) };
   return freeze({ ...body, nodeHash: hashStarcraftTmgContract(body) });
@@ -4628,8 +4869,14 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
   const planning = stage === "planning";
   const selectedId = choice.plannerResult?.recommendedCandidateId || null;
   const continuedReceiptHashes = continuationReceiptHashes(choice);
-  const promptQueryReceipts = queryReceipts.filter((entry) =>
-    !continuedReceiptHashes.has(entry.queryReceiptHash));
+  const stageReceipts = projectStarcraftTmgStageQueryReceiptsV1({
+    stage,
+    queryReceipts,
+    continuedReceiptHashes,
+    plannerReceiptHashes: choice.plannerQueryReceiptHashes || [],
+  });
+  const promptQueryReceipts = stageReceipts.promptReceipts;
+  const plannerEvidenceReferences = stageReceipts.plannerEvidenceReferences;
   const contract = seal({
     schemaVersion:
       `${STARCRAFT_TMG_LIVE_FLASH_DECISION_PORT_VERSION}.response-contract`,
@@ -4691,11 +4938,12 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       "For Deploy, the Host prepends the Leading Model base-centre start just outside the selected battlefield edge. The complete Speed allowance includes that ingress distance. Do not add an artificial path point on the edge and do not measure only from the edge; choose an endpoint whose complete Host path remains within maxDistanceMilliInches.",
       "Never treat the remaining models as a unit centre: compare and choose a complete Host-solved final formation using every model's physical base, coherency, board edge, terrain, objective, line-of-sight, blocking, threat and fire-zone consequences.",
       "When candidate value depends materially on position, use space.inspect_relationships with a tactical intent and scoped subjectUnitIds/targetIds before choosing. Read field-level exact/advisory/unknown precision; use the returned one-to-many, many-to-one, fire-zone, objective and clearance relationships to justify the chosen intent. Do not infer geometry from the rendered pixels.",
-      "Candidate comparisons and rejected-alternative reasons influence selection and must obey the same relationship facts as the selected reason. In a unit_spatial_relationship from an own Unit to an enemy Unit, threats.toFrom describes incoming enemy weapons. stationaryProfileKeys and moveThenAttackProfileKeys are geometric bands across planning horizons; currentRoundStationaryProfileKeys and currentRoundMoveThenAttackProfileKeys are the only immediate current-round subsets. If Movement is already activated, passed, or closed, a geometric move-then-attack band is next-round pressure rather than a current action. A Ranged Attack never moves the attacker. Unresolved path or post-move line of sight remains uncertainty for the applicable horizon and must not be converted into safety or zero future risk.",
+      "Candidate comparisons and rejected-alternative reasons influence selection and must obey the same relationship facts as the selected reason. Every unit_spatial_relationship exposes threats.outgoing and threats.incoming with explicit attackerUnitId and defenderUnitId; do not infer attack direction from the row arrow. stationaryProfileKeys and moveThenAttackProfileKeys are geometric bands across planning horizons; currentRoundStationaryProfileKeys and currentRoundMoveThenAttackProfileKeys are the only immediate current-round subsets. If Movement is already activated, passed, or closed, a geometric move-then-attack band is next-round pressure rather than a current action. A Ranged Attack never moves the attacker. Unresolved path or post-move line of sight remains uncertainty for the applicable horizon and must not be converted into safety or zero future risk.",
       "Resolve threat availability through three independent gates: can Move; can Attack, split into Ranged Attack and melee Fight with their own phases and ranges; and can use a typed damage ability. Movement plus Ranged Attack is a two-phase plan, never one action. If Movement is unavailable, evaluate attacks only from the current bases. A damage ability that places a Token now and resolves damage later is neither a weapon attack nor zero threat: preserve its typed immediate placement, delayed timing, target area and removal/counterplay contract. If no typed damage-ability projection exists, keep that channel unknown rather than inferring safety.",
       "For a ranged candidate, read current-action-index.rangedContributionOverview before comparing firepower. contributingModelCount and totalCurrentHitDice are the exact current Rules-domain contribution; currentLiveModelCount, visible target count, Unit size, or weapon-profile count are never substitutes for the attack pool. Never call an attack high-volume when most live models are nonContributing unless another exact batch proves that volume.",
       "Before recommending Charge, query exact physical base-edge relationships from that Unit to every eligible target Unit. Compare minimum movement needed to reach 1-inch engagement against Speed plus the maximum current Charge roll and modifiers. Never select Charge when every eligible target is certainly beyond that maximum; compare Pass, a useful pre-Charge ability, or another current Unit instead. A roll-advantage ability such as Metabolic Boost changes probability but does not raise a D6's maximum face.",
       "When comparing a current ranged attack with Run or another reposition, state the immediate attack dice forfeited and the possible future weapon profiles gained. Future movement, path, line of sight and next-round availability remain advisory until queried; do not call reposition 'no positional gain' merely because a smaller current long-range batch exists.",
+      "Objective relationships describe only the current bases. For Run, read current-action-index.postCandidateObjectiveReachBounds before making a reachability claim: it is an optimistic distance bound, not a solved endpoint. Do not reuse canGeometricallyContestNow as a post-Run conclusion. Exact control after Run still requires the Host-solved path, complete formation, elevation, line of sight and mission eligibility.",
       "Claim an active ability or status improves the selected attack only when an exact action_specific_threat or instantiated-action receipt shows the modifier on that weapon batch. A status that applies to another weapon, or a Speed bonus used after movement is complete, is not realized attack value for the current batch.",
       "A typed query for a parameterized candidate must put domainId and the complete parameters object in the query tool arguments; the Host automatically Rules-checks every final parameterized proposal.",
       "A resolve_ranged_casualties candidate with parameterKind official_selected_roster_ranged_casualty_selection_v1 is a defender-owned choice of casualties from the controlled side, not a new attack. Follow its current parameterSchema: submit one casualtySelectionHash for an enumerated_hashes domain, or exactly casualtyCount ordered casualtyModelIds from the compact explicit_model_ids contract. Compare model position, role, coherency, threat and objective value. Public reasons must say which own models are removed and preserved and why; never claim an attack target or weapon for this resolution stage. authorityActionType is only the frozen Rules transport identity and does not change this meaning.",
@@ -4735,6 +4983,12 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
       terminalForceReason: forceTerminal ? terminalForceReason : null,
       currentCorrections: clone(choice.warnings || []),
     }),
+    ...(choice.lastRejectedSubmission?.stage === stage
+      ? [makeNode("rejected-model-submission", "model-output", "prior_attempt", {
+        ...clone(choice.lastRejectedSubmission),
+        acceptedByValidator: false,
+        instruction: "Revise this submission against the typed correction. Preserve supported facts and re-evaluate the selected candidate if the corrected risk changes its value.",
+      })] : []),
     makeNode("player-room-projection", "player-view", "room_service",
       projectStarcraftTmgLiveDecisionRoomProjectionV1(input.roomProjection)),
     makeNode("current-legal-space", "rules", "rules_service",
@@ -4757,8 +5011,12 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
     }),
     makeNode(planning ? "current-action-index" : "planner-selected-action",
       "rules", "rules_service", planning
-        ? projectStarcraftTmgPlanningActionSpaceForPromptV1(
-          input.spatialActionSpace, input.spatialObservation)
+        ? projectStarcraftTmgPlanningActionIndexForStageV1({
+          actionSpace: input.spatialActionSpace,
+          spatialObservation: input.spatialObservation,
+          allQueryReceipts: queryReceipts,
+          promptQueryReceipts,
+        })
         : selectedActionSpace(input.spatialActionSpace, selectedId)),
     ...(planning ? [
       makeNode("same-match-memory", "same-match-advisory", "match_journal",
@@ -4770,6 +5028,8 @@ function makePromptArtifact(match, input, choice, round, queryReceipts, stage,
     ] : []),
     ...(!planning ? [makeNode("planner-output", "plan-authority", "planner",
       choice.plannerResult)] : []),
+    ...(!planning ? [makeNode("planner-evidence-references",
+      "typed-query-reference", "host", plannerEvidenceReferences)] : []),
     makeNode("current-query-receipts", "typed-query-results", "rules_or_math",
       promptQueryReceipts.map(compactQueryReceiptForPrompt)),
     makeNode("user-message", "user-message", "host", {
@@ -5095,11 +5355,17 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
           && allowUnstartedProfileReselection
           && Number(existing.usage?.providerCalls || 0) === 0
           && Object.keys(existing.decisions || {}).length === 0;
-        if (existing.scope.matchBindingHash !== scopeValue.matchBindingHash
-          || (profileChanged && !unstartedProfileReselection)
-          || existing.strategySkillSnapshot.skillSetHash
-            !== receipt.strategySkillSnapshot.skillSetHash) {
-          return rejection("OPEN_MATCH_FROZEN_BINDING_MISMATCH", "High");
+        const bindingMismatch = {
+          room: existing.scope.matchBindingHash
+            !== scopeValue.matchBindingHash,
+          profile: profileChanged && !unstartedProfileReselection,
+          strategy: existing.strategySkillSnapshot.skillSetHash
+            !== receipt.strategySkillSnapshot.skillSetHash,
+        };
+        if (Object.values(bindingMismatch).some(Boolean)) {
+          return rejection("OPEN_MATCH_FROZEN_BINDING_MISMATCH", "High", {
+            bindingMismatch,
+          });
         }
         if (existing.lifecycle === "closed"
           && input.resumeClosedMatch !== true) {
@@ -5248,6 +5514,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       processedAttemptKeys: [],
       providerContinuationMessages: [],
       queryReceipts: [],
+      plannerQueryReceiptHashes: [],
       queryRounds: 0,
       stageQueryRounds: 0,
       proposalValidationRounds: 0,
@@ -5256,6 +5523,8 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       terminalFormatRepairPending: false,
       lastSemanticFailureSignature: null,
       repeatedSemanticFailureCount: 0,
+      semanticCorrectionsAtRetryStart: 0,
+      lastRejectedSubmission: null,
       unavailableCandidateIds: [],
       warnings: [],
       completedDecision: null,
@@ -5574,13 +5843,15 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
   }
 
   async function runQueries(input, requests) {
-    const receipts = [];
     const warnings = [];
     const bounded = requests.slice(0, maxQueriesPerRound);
     if (requests.length > bounded.length) {
       warnings.push("QUERY_REQUEST_COUNT_SOFT_TRUNCATED");
     }
-    for (const request of bounded) {
+    const results = await runStarcraftTmgBoundedReadOnlyQueriesV1({
+      requests: bounded,
+      maximum: bounded.length,
+      execute: async (request) => {
       try {
         const receipt = await spatialQueryPort.query({
           roomProjection: input.roomProjection,
@@ -5589,14 +5860,19 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
           request,
         });
         if (object(receipt) && HASH.test(String(receipt.queryReceiptHash || ""))) {
-          receipts.push(clone(receipt));
-        } else {
-          warnings.push(`QUERY_RESULT_REJECTED:${request.queryKind}`);
+          return { receipt: clone(receipt), warnings: [] };
         }
+        return { receipt: null,
+          warnings: [`QUERY_RESULT_REJECTED:${request.queryKind}`] };
       } catch {
-        warnings.push(`QUERY_FAILED:${request.queryKind}`);
+        return { receipt: null,
+          warnings: [`QUERY_FAILED:${request.queryKind}`] };
       }
-    }
+      },
+    });
+    const receipts = results.flatMap((entry) => entry.receipt
+      ? [entry.receipt] : []);
+    warnings.push(...results.flatMap((entry) => entry.warnings));
     return { receipts, warnings };
   }
 
@@ -5921,6 +6197,15 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
         current.lastSemanticFailureSignature === failureSignature
           ? Number(current.repeatedSemanticFailureCount || 0) + 1 : 1;
       current.lastSemanticFailureSignature = failureSignature;
+      const terminalSubmission = responseParts(attempt.safeOutput).terminal;
+      current.lastRejectedSubmission = terminalSubmission?.name
+        && object(terminalSubmission.arguments) ? {
+        stage: attempt.stage,
+        attemptKey: attempt.attemptKey,
+        toolName: terminalSubmission.name,
+        arguments: clone(terminalSubmission.arguments),
+        typedCorrection: correction,
+      } : null;
       current.terminalFormatRepairPending =
         correction.startsWith("TERMINAL_TOOL_SUBMISSION_INVALID:");
       if (!current.processedAttemptKeys.includes(attempt.attemptKey)) {
@@ -5929,7 +6214,6 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       current.warnings.push(`SEMANTIC_CORRECTION_REQUIRED:${correction}`);
       const invalidJsonTurn = attempt.safeOutput?.providerTurn?.kind
         === "invalid_json" ? attempt.safeOutput.providerTurn : null;
-      const terminalSubmission = responseParts(attempt.safeOutput).terminal;
       if (!terminalSubmission) {
         const priorOutput = invalidJsonTurn
           ? String(invalidJsonTurn.content || "")
@@ -5944,7 +6228,7 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       }
       current.providerContinuationMessages.push({
         role: "user",
-        content: `The previous ${attempt.stage} submission failed typed validation: ${correction}. Correct only that defect, preserve supported facts, and call the required strict submit tool once.`,
+        content: `The previous ${attempt.stage} submission failed typed validation: ${correction}. ${correction.includes("THREAT_CLAIM_CONTRADICTS_PROJECTION") ? "Do not infer zero incoming enemy fire from zero outgoing friendly fire. For a relationship whose fromUnitId is your Unit, threats.incoming and fireZoneExchange.incomingCurrentRoundStationaryProfileCount describe enemy fire against that Unit. The typed correction names the affected defender<-attacker pairs. Correct every contradicted no-threat statement and reassess its tactical risk. " : ""}Preserve supported facts and call the required strict submit tool once.`,
       });
       current.status = effectiveStarcraftTmgSemanticCorrectionsV1(current)
           >= maxSemanticCorrectionRounds
@@ -6039,6 +6323,8 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
           current.status = "generating";
           current.stageQueryRounds = 0;
           current.stageCorrectionRounds = 0;
+          current.semanticCorrectionsAtRetryStart =
+            Number(current.semanticCorrectionRounds || 0);
           current.warnings.push(`LOCAL_PLANNER_OUTPUT_REVALIDATION:${
             PLANNER_SHAPE_NORMALIZATION_VERSION}`);
         });
@@ -6200,7 +6486,8 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
       }
       if (EXPLICIT_RETRY_CHOICE_STATUSES.has(choice.status)
         && effectiveStarcraftTmgSemanticCorrectionsV1(choice)
-          >= maxSemanticCorrectionRounds) {
+          >= maxSemanticCorrectionRounds
+        && attempt?.promptPolicyVersion === PROMPT_POLICY_VERSION) {
         return rejection("LIVE_DECISION_SEMANTIC_CORRECTION_LIMIT_REACHED",
           "High", {
             choiceKey: choice.choiceKey,
@@ -6215,6 +6502,19 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
           && EXPLICIT_RETRY_CHOICE_STATUSES.has(choice.status)) {
         match = await commit(match, (draft) => {
           const current = draft.decisions[choice.choiceKey];
+          const terminalSubmission = responseParts(attempt?.safeOutput).terminal;
+          if (terminalSubmission?.name
+            && object(terminalSubmission.arguments)) {
+            current.lastRejectedSubmission = {
+              stage: attempt.stage,
+              attemptKey: attempt.attemptKey,
+              toolName: terminalSubmission.name,
+              arguments: clone(terminalSubmission.arguments),
+              typedCorrection: String(current.warnings.at(-1) || ""),
+            };
+          }
+          current.semanticCorrectionsAtRetryStart =
+            Number(current.semanticCorrectionRounds || 0);
           current.status = "generating";
           current.stageQueryRounds = 0;
           current.stageCorrectionRounds = 0;
@@ -6619,6 +6919,10 @@ export function createStarcraftTmgLiveFlashDecisionPortV1(options = {}) {
           const current = draft.decisions[choice.choiceKey];
           current.stage = "action";
           current.plannerResult = clone(plannerResult);
+          current.lastRejectedSubmission = null;
+          current.plannerQueryReceiptHashes = current.queryReceipts.map(
+            (entry) => entry.queryReceiptHash,
+          );
           current.providerContinuationMessages = [];
           current.stageQueryRounds = 0;
           current.stageCorrectionRounds = 0;

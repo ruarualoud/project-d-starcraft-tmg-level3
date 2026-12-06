@@ -248,13 +248,20 @@ async function worker() {
     const pairwiseClearanceSpreadMilliInches = finitePairwiseClearances.length
       ? Math.max(...finitePairwiseClearances)
         - Math.min(...finitePairwiseClearances) : 0;
+    const meanPairwiseClearances = result.formationOptions.map((entry) =>
+      Number(entry.tacticalMetrics
+        ?.meanPairwiseBaseSeparationMilliInches)).filter(Number.isFinite);
+    const meanPairwiseClearanceSpreadMilliInches =
+      meanPairwiseClearances.length > 0
+        ? Math.max(...meanPairwiseClearances)
+          - Math.min(...meanPairwiseClearances) : 0;
     const formationEnvelopeAreas = result.formationOptions.map((entry) =>
       Number(entry.tacticalMetrics
         ?.formationEnvelopeAreaSquareMilliInches)).filter(Number.isFinite);
     const multiModelFormationStrategyDiversity =
       Number(domain.constraints?.modelProfiles?.length || 0) <= 1
-      || (new Set(pairwiseClearances).size >= 2
-        && pairwiseClearanceSpreadMilliInches >= 100
+      || (new Set(meanPairwiseClearances).size >= 2
+        && meanPairwiseClearanceSpreadMilliInches >= 100
         && new Set(formationEnvelopeAreas).size >= 2);
     const specialTerrainLosUnknownOptions = result.formationOptions
       .filter((entry) => entry.relationshipComparison?.sourceReceipts
@@ -310,6 +317,8 @@ async function worker() {
       optionIds: result.formationOptions.map((entry) => entry.formationOptionId),
       pairwiseClearances,
       pairwiseClearanceSpreadMilliInches,
+      meanPairwiseClearances,
+      meanPairwiseClearanceSpreadMilliInches,
       formationEnvelopeAreas,
       multiModelFormationStrategyDiversity,
       specialTerrainLosUnknownOptions,

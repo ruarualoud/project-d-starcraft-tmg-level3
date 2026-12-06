@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "starcraft_tmg_companion_visual_prompt_set_v1",
+  "characterId": "starcraft.artanis",
+  "version": "v4",
+  "generator": "built_in_imagegen",
+  "referenceImages": [
+    {
+      "role": "official_sc2_head_and_helmet_identity",
+      "path": "assets/characters/artanis-adjutant/official-sc2-portrait-reference-v2.jpg",
+      "sourceUrl": null,
+      "provenanceNote": "Existing local reference; precise historical download URL is not asserted."
+    },
+    {
+      "role": "official_blizzard_full_equipment_silhouette",
+      "path": "tmp/official-reference/artanis-official-header-v2.jpg",
+      "sourceUrl": "https://bnetcmsus-a.akamaihd.net/cms/blog_header/76/76C44LPHDGSB1444094476470.jpg"
+    }
+  ],
+  "basePrompt": "Create a square StarCraft II communications portrait of Artanis. Lock the official helmet geometry: symmetric bifurcated crown around the center crest, narrow gold forehead spine and blue crystals, continuous sweeping gold brow plates, dark side insets, paired cheek guards, elongated blue-gray Protoss face, no visible mouth, official gold lower-jaw/chin apparatus, blue glowing eyes, thick nerve cords and broad layered gold-and-white shoulder armor. Use faithful SC2 cinematic/game-model rendering with cool bridge light. No asymmetrical forehead holes, faceplate split, human mouth, scars, equipment changes, anime styling, text, logo or watermark.",
+  "states": {
+    "idle": "Calm frontal Hierarch command presence; head, neck and upper shoulders fill the square.",
+    "speaking": "Head and neck lift slightly; chin apparatus angles upward; eyes focus straight toward the player; controlled forward command posture; no mouth animation.",
+    "listening": "Head and upper neck rotate about 8 degrees screen-right; eye focus leads; restrained attentive tilt with correct crown and cheek-guard perspective.",
+    "alert_combat": "Head lowers and drives slightly forward under the crown; both shoulders lift; neck tightens; eyes angle upward into combat lock.",
+    "damaged_concerned": "Reaction without injury: head and neck recoil, crown tilts about 7 degrees screen-left, one shoulder lowers, eyes narrow with tactical concern.",
+    "reflective": "Head lowers about 6 degrees; gaze turns down screen-left; shoulders relax and nerve cords settle; dignified planning posture."
+  }
+}

@@ -15,6 +15,148 @@ import { projectStarcraftTmgThreatActionWindowV1 } from
 import { projectStarcraftTmgUnitSupplyControlV1 } from
   "../packages/online-agent-session/player-spatial-observation-v1.mjs";
 
+if (process.argv.includes("--saved-r123-mixed-fire-scope")) {
+  const { DatabaseSync } = await import("node:sqlite");
+  const directory = process.argv.find((arg) => arg.startsWith("--run-directory="))
+    ?.slice("--run-directory=".length);
+  assert(directory);
+  const db = new DatabaseSync(`${directory}/seats/player2/provider/live-decisions.sqlite`);
+  let record;
+  try { record = JSON.parse(db.prepare(
+    "SELECT record_json FROM sc_live_decision_records LIMIT 1").get().record_json); }
+  finally { db.close(); }
+  const choice = Object.values(record.decisions).find((entry) =>
+    entry.authority.stateRevision === 123
+      && entry.status === "provider_output_invalid");
+  assert(choice, "saved Round-3 player2 Planner choice exists");
+  const planning = Object.values(choice.attempts).find((entry) =>
+    entry.round === 6)?.safeOutput?.providerTurn?.toolCalls?.[0]?.arguments;
+  assert(planning?.plan?.strategicApproach?.length > 4);
+  const queryReceipts = choice.queryReceipts.filter((entry) =>
+    entry.queryKind === "space.inspect_relationships");
+  const spatialObservation = { units: queryReceipts[0].result.nodes.units.map(
+    (unit) => ({ unitId: unit.nodeId, unitName: unit.unitName,
+      sideRelation: unit.sideRelation })) };
+  const inspect = (rows) => inspectStarcraftTmgFormationThreatClaimsV1({
+    raw: { plan: { strategicApproach: rows } }, queryReceipts,
+    spatialObservation,
+  });
+  const rows = planning.plan.strategicApproach;
+  const wormClaim = rows[4].split(";")[0];
+  const entryEdgeClaim = rows[4].split(";")[1];
+  const perRow = rows.map((row, index) => ({ index,
+    contradictions: inspect([row]).contradictions.map((entry) => ({
+      field: entry.field, threatKind: entry.threatKind,
+      targetIds: entry.threatFacts.map((fact) => fact.targetId),
+    })) }));
+  console.log(JSON.stringify({ stateRevision: 123, perRow,
+    wormObservation: spatialObservation.units.find((unit) =>
+      unit.unitId === "player2-omega-worm"),
+    providerCalls: 0, roomMutations: 0 }));
+  assert.equal(inspect([rows[2]]).contradicted, false,
+    "zero own outgoing fire plus explicit nonzero incoming fire is not safety");
+  const wormFinding = inspect([wormClaim]);
+  assert.equal(wormFinding.contradicted, true,
+    "Worm's false zero-incoming-profile assertion must be caught");
+  assert(wormFinding.contradictions.every((entry) =>
+    entry.threatFacts.every((fact) =>
+      fact.targetId === "player2-omega-worm")),
+  "Worm correction must cite only Worm's incoming weapons");
+  assert.equal(inspect([entryEdgeClaim]).contradicted, false,
+    "a point-specific Entry Edge claim is not a whole-army unit denial");
+  assert.equal(inspect(rows).contradicted, true,
+    "the saved false Worm claim remains a High finding");
+  assert.equal(inspect([
+    "No enemy stationary fire reaches player2-raptor this round.",
+  ]).contradicted, true,
+  "a false incoming-fire denial for Raptor still blocks");
+  process.exit(0);
+}
+
+if (process.argv.includes("--saved-r115-own-fire-band-scope")) {
+  const { DatabaseSync } = await import("node:sqlite");
+  const directory = process.argv.find((arg) => arg.startsWith("--run-directory="))
+    ?.slice("--run-directory=".length);
+  assert(directory);
+  const db = new DatabaseSync(`${directory}/seats/player1/provider/live-decisions.sqlite`,
+    { readOnly: true });
+  let record;
+  try { record = JSON.parse(db.prepare(
+    "SELECT record_json FROM sc_live_decision_records LIMIT 1").get().record_json); }
+  finally { db.close(); }
+  const choice = Object.values(record.decisions).find((entry) =>
+    entry.authority.stateRevision === 115
+      && entry.status === "provider_output_invalid");
+  assert(choice, "saved Round-3 Marine 1 decision exists");
+  const raw = choice.lastRejectedSubmission.arguments;
+  const reason = raw.rejectedAlternatives[15].reason;
+  assert(reason.includes("Support unit with no fire band"));
+  const queryReceipts = choice.queryReceipts.filter((entry) =>
+    entry.queryKind === "space.inspect_relationships");
+  assert(queryReceipts.length > 0);
+  const spatialObservation = { units: queryReceipts[0].result.nodes.units.map((unit) => ({
+    unitId: unit.nodeId, unitName: unit.unitName, sideRelation: unit.sideRelation,
+  })) };
+  const inspect = (value) => inspectStarcraftTmgFormationThreatClaimsV1({
+    raw: value, queryReceipts, spatialObservation,
+  });
+  assert.equal(inspect({ rejectedAlternatives: [{ reason }] }).contradicted,
+    false, "a Support unit's own absent shot is not a whole-side incoming-fire denial");
+  assert.equal(inspect(raw).contradicted, false,
+    "the saved action already acknowledges conditional incoming fire");
+  assert.equal(inspect({ rejectedAlternatives: [{
+    reason: "No enemy fire band reaches Marine 1 this round.",
+  }] }).contradicted, true,
+  "an explicit false defensive claim must remain blocked");
+  console.log(JSON.stringify({ ok: true, stateRevision: 115,
+    savedOwnFireClaimAccepted: true, enemyFireDenialStillBlocked: true,
+    providerCalls: 0, roomMutations: 0 }));
+  process.exit(0);
+}
+
+if (process.argv.includes("--saved-r72-conditional-threat-only")) {
+  const { DatabaseSync } = await import("node:sqlite");
+  const directory = process.argv.find((arg) => arg.startsWith("--run-directory="))
+    ?.slice("--run-directory=".length);
+  assert(directory);
+  const db = new DatabaseSync(`${directory}/seats/player1/provider/live-decisions.sqlite`,
+    { readOnly: true });
+  let record;
+  try { record = JSON.parse(db.prepare(
+    "SELECT record_json FROM sc_live_decision_records LIMIT 1").get().record_json); }
+  finally { db.close(); }
+  const choice = Object.values(record.decisions).find((entry) =>
+    entry.authority.stateRevision === 72
+      && entry.status === "provider_output_invalid");
+  assert(choice, "saved r72 rejected Planner choice exists");
+  const evidenceAgainst = choice.lastRejectedSubmission.arguments.assessment
+    .evidenceAgainst;
+  assert(evidenceAgainst.some((value) =>
+    value.includes("if no fire band opens this round")));
+  assert(evidenceAgainst.some((value) =>
+    value.includes("Marine 1 is NOT free of enemy fire")));
+  const queryReceipts = choice.queryReceipts.filter((entry) =>
+    entry.queryKind === "space.inspect_relationships");
+  assert(queryReceipts.length > 0);
+  const spatialObservation = { units: queryReceipts[0].result.nodes.units.map((unit) => ({
+    unitId: unit.nodeId, unitName: unit.unitName, sideRelation: unit.sideRelation,
+  })) };
+  const inspectEvidence = (rows) => inspectStarcraftTmgFormationThreatClaimsV1({
+    raw: { assessment: { evidenceAgainst: rows } }, queryReceipts,
+    spatialObservation,
+  });
+  assert.equal(inspectEvidence(evidenceAgainst).contradicted, false,
+    "saved conditional downside plus explicit threat acknowledgement is not a denial");
+  assert.equal(inspectEvidence([
+    "player1-marine-1 has zero current move-then-fire profiles this round.",
+  ]).contradicted, true,
+  "an unconditional false safety claim must remain blocked");
+  console.log(JSON.stringify({ ok: true, stateRevision: 72,
+    savedConditionalAccepted: true, unconditionalFalseDenialBlocked: true,
+    providerCalls: 0, roomMutations: 0 }));
+  process.exit(0);
+}
+
 if (process.argv.includes("--named-threat-target-only")) {
   const { DatabaseSync } = await import("node:sqlite");
   const directory = process.argv.find((arg) => arg.startsWith("--run-directory="))

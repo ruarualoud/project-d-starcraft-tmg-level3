@@ -5,7 +5,9 @@ import { evaluateOfficialBaseMeasurementV1 } from
 import { resolveOfficialCurrentProductPieceCapabilityV1 } from
   "../product-composition/official-current-product-state-facts-v1.mjs";
 
-export const OFFICIAL_CONTEXTUAL_SUPPLY_PROJECTION_VERSION = "1.1.0";
+export const OFFICIAL_CONTEXTUAL_SUPPLY_PROJECTION_VERSION = "1.2.0";
+
+const SIDE_KEYS = new Set(["player1", "player2"]);
 
 const CONTEXTS = new Set([
   "supply_pool_calculation", "mission_marker_control",
@@ -29,6 +31,24 @@ function activePiece(piece) {
 }
 function livePiece(piece) {
   return piece?.isDestroyed !== true && Number(piece?.currentModels || 0) > 0;
+}
+
+function poolCapacity(input, state, sideKey) {
+  let value;
+  if (Object.hasOwn(input, "capacity")) {
+    value = input.capacity;
+  } else if (Object.hasOwn(state?.officialRoundSupplyState?.supplyPoolBySide || {},
+    sideKey)) {
+    value = state.officialRoundSupplyState.supplyPoolBySide[sideKey];
+  } else {
+    value = state?.players?.[sideKey]?.supply;
+  }
+  if (value === null) return null;
+  const result = Number(value);
+  if (!Number.isSafeInteger(result) || result < 0) {
+    fail("CONTEXTUAL_SUPPLY_POOL_CAPACITY_INVALID", sideKey);
+  }
+  return result;
 }
 function activeModels(piece) {
   return (piece?.models || []).filter((model) => model?.isOnField !== false
@@ -149,4 +169,52 @@ export function projectOfficialContextualSupplyValueV1(input = {}) {
     trainingTruth: false,
   };
   return freezeDeep({ ...body, projectionHash: hashStarcraftTmgContract(body) });
+}
+
+export function projectOfficialContextualSupplyPoolV1(input = {}) {
+  const state = input.state;
+  const sideKey = String(input.sideKey || "");
+  if (!state || !Array.isArray(state.pieces) || !SIDE_KEYS.has(sideKey)) {
+    fail("CONTEXTUAL_SUPPLY_POOL_INPUT_INVALID", sideKey);
+  }
+  const capacity = poolCapacity(input, state, sideKey);
+  const rows = state.pieces.filter((piece) => (
+    piece?.sideKey === sideKey && livePiece(piece)
+  )).map((piece) => {
+    const projection = projectOfficialContextualSupplyValueV1({
+      state,
+      pieceId: piece.id,
+      context: "supply_pool_calculation",
+    });
+    return {
+      pieceId: piece.id,
+      location: piece.isOnField === true ? "battlefield" : "reserves",
+      effectiveSupply: projection.effectiveSupply,
+      projectionHash: projection.projectionHash,
+    };
+  }).sort((left, right) => left.pieceId.localeCompare(right.pieceId));
+  const committed = rows.filter((entry) => entry.location === "battlefield")
+    .reduce((sum, entry) => sum + entry.effectiveSupply, 0);
+  const reserve = rows.filter((entry) => entry.location === "reserves")
+    .reduce((sum, entry) => sum + entry.effectiveSupply, 0);
+  if (capacity !== null && committed > capacity) {
+    fail("CONTEXTUAL_SUPPLY_POOL_CAP_EXCEEDED",
+      `${sideKey}:${committed}:${capacity}`);
+  }
+  const body = {
+    schema: "starcraft_tmg_official_contextual_supply_pool_v1",
+    semanticVersion: "1.0.0",
+    sideKey,
+    mode: capacity === null ? "unlimited" : "finite",
+    capacity,
+    committed,
+    reserve,
+    available: capacity === null ? null : capacity - committed,
+    pieceSupplyRows: rows,
+    contextualSupplyAppliedToEveryLivePiece: true,
+    rulesTruth: "official_contextual_supply_pool_projection",
+    trainingTruth: false,
+  };
+  return freezeDeep({ ...body,
+    projectionHash: hashStarcraftTmgContract(body) });
 }

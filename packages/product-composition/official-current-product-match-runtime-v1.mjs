@@ -4,7 +4,13 @@ import {
   applyOfficialActivationPassV1,
   enumerateOfficialActivationPassActionsV1,
   OFFICIAL_ACTIVATION_PASS_ATOM_IDS,
+  settleOfficialAlternatingPhaseAfterActivationV1,
 } from "../rule-atoms/official-activation-pass-executor-v1.mjs";
+import {
+  applyOfficialAssaultHoldV2,
+  enumerateOfficialAssaultHoldActionsV2,
+  OFFICIAL_ASSAULT_HOLD_V2_ATOM_IDS,
+} from "../rule-atoms/official-assault-hold-executor-v2.mjs";
 import {
   applyOfficialCombatPassV3,
   enumerateOfficialCombatPassV3Actions,
@@ -19,7 +25,10 @@ import {
 import { createOfficialMissionRuntimeV2,
   OFFICIAL_MISSION_ACTION_TYPES } from
   "../rule-atoms/official-mission-runtime-v2.mjs";
-import { createOfficialRoundSupplyStateV1 } from
+import {
+  createOfficialRoundSupplyStateV1,
+  refreshOfficialRoundSupplyStateV1,
+} from
   "../rule-atoms/official-round-supply-state-v1.mjs";
 import { createOfficialSupplyLossLedgerV1 } from
   "../rule-atoms/official-supply-loss-ledger-v1.mjs";
@@ -36,7 +45,9 @@ import { auditOfficialCurrentProductDataWiringV1 } from
 
 export const OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_ID =
   "starcraft-tmg-official-current-product-match-runtime-v1";
-export const OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION = "1.0.1";
+export const OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION = "1.0.2";
+const OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_COMPATIBILITY_VERSIONS =
+  new Set(["1.0.1", OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION]);
 
 const SIDE_KEYS = Object.freeze(["player1", "player2"]);
 const ACTIVATION_PHASES = new Set(["movement", "assault", "combat"]);
@@ -61,7 +72,7 @@ const LIFECYCLE_ACTION_TYPES = Object.freeze({
   CLEANUP: "resolve_current_product_cleanup_refresh",
   INITIATIVE: "resolve_current_product_next_round_initiative",
 });
-const ACTION_TYPES = Object.freeze([
+const ACTION_TYPES_V1_0_1 = Object.freeze([
   "choose_first_actor", "pass", "deploy", "move", "run", "disengage",
   "ranged_attack", "finish_ranged_attack_sequence", "charge", "resolve_charge",
   "resolve_impact", "fight", "use_active_ability", "finish_activation",
@@ -75,6 +86,11 @@ const ACTION_TYPES = Object.freeze([
   OFFICIAL_MISSION_ACTION_TYPES.END_GAME,
   "determine_current_product_mission_marker_control",
   ...Object.values(LIFECYCLE_ACTION_TYPES),
+]);
+const ACTION_TYPES = Object.freeze([
+  ...ACTION_TYPES_V1_0_1.slice(0, 2),
+  "hold",
+  ...ACTION_TYPES_V1_0_1.slice(2),
 ]);
 
 function fail(code, detail = "") {
@@ -101,7 +117,8 @@ function sourceAction(candidate) {
 function candidateAtoms(value) {
   return [...new Set([DISPATCH_ATOM_ID, ...(value?.ruleAtomIds || [])])].sort();
 }
-function wrapAction(value, sourceRuntimeKind, wrapperRuleAtomIds = []) {
+function wrapAction(value, sourceRuntimeKind, wrapperRuleAtomIds = [],
+  runtimeVersion = OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION) {
   const original = clone(value);
   const chance = original.chance || original.rangedPlan?.chance || null;
   const body = {
@@ -121,13 +138,15 @@ function wrapAction(value, sourceRuntimeKind, wrapperRuleAtomIds = []) {
       ...wrapperRuleAtomIds,
     ])].sort(),
     executorId: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_ID,
-    executorVersion: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION,
+    executorVersion: runtimeVersion,
   };
   return freezeDeep(body);
 }
-function wrapCandidate(candidate, sourceRuntimeKind, wrapperRuleAtomIds = []) {
+function wrapCandidate(candidate, sourceRuntimeKind, wrapperRuleAtomIds = [],
+  runtimeVersion = OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION) {
   const action = wrapAction(
     sourceAction(candidate), sourceRuntimeKind, wrapperRuleAtomIds,
+    runtimeVersion,
   );
   return freezeDeep({
     ...action,
@@ -143,7 +162,8 @@ function wrapCandidate(candidate, sourceRuntimeKind, wrapperRuleAtomIds = []) {
     },
   });
 }
-function wrapDomain(domain, sourceRuntimeKind) {
+function wrapDomain(domain, sourceRuntimeKind,
+  runtimeVersion = OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION) {
   const original = clone(domain);
   const publicConfirmationClass = new Set(["direct_gesture", "explicit_human"])
     .has(original.confirmationClass)
@@ -155,7 +175,7 @@ function wrapDomain(domain, sourceRuntimeKind) {
     ...without(original, ["domainId", "executorId", "executorVersion", "ruleAtomIds"]),
     confirmationClass: publicConfirmationClass,
     executorId: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_ID,
-    executorVersion: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION,
+    executorVersion: runtimeVersion,
     ruleAtomIds: candidateAtoms(original),
     sourceRuntimeKind,
     sourceDomain: original,
@@ -194,6 +214,16 @@ function activeSide(state, sideKey) {
   return state.activeSideKey === sideKey
     && state.players?.[sideKey]?.passedPhases?.[state.phase] !== true;
 }
+function hasPhaseActivation(sideKey, state, phase) {
+  if (state?.players?.[sideKey]?.passedPhases?.[phase] === true) return false;
+  return (state?.pieces || []).some((piece) => (
+    piece.sideKey === sideKey
+      && piece.isDestroyed !== true
+      && Number(piece.currentModels || 0) > 0
+      && piece.activatedPhases?.[phase] !== true
+      && (piece.isOnField === true || phase === "movement")
+  ));
+}
 function lifecycleState(state) {
   return object(state.currentProductMatchLifecycle)
     ? state.currentProductMatchLifecycle : null;
@@ -203,7 +233,8 @@ function missionProgress(state) {
     || state.officialMissionRuntimeState?.roundProgressByRound?.[String(state.round)]
     || null;
 }
-function systemSourceAction(state, actionType, atomId, chance = null) {
+function systemSourceAction(state, actionType, atomId, chance = null,
+  runtimeVersion = OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION) {
   const body = {
     actionType,
     sideKey: state.firstPlayerSideKey,
@@ -211,14 +242,15 @@ function systemSourceAction(state, actionType, atomId, chance = null) {
     preStateHash: hashStarcraftTmgContract(state),
     ruleAtomIds: [atomId],
     executorId: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_ID,
-    executorVersion: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION,
+    executorVersion: runtimeVersion,
     ...(chance ? { chance } : {}),
     rulesTruth: "official_current_product_match_lifecycle",
     trainingTruth: false,
   };
   return seal(body, "actionHash");
 }
-function missionControlSourceAction(state, resolution) {
+function missionControlSourceAction(state, resolution,
+  runtimeVersion = OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION) {
   const body = {
     actionType: "determine_current_product_mission_marker_control",
     sideKey: state.firstPlayerSideKey,
@@ -231,7 +263,7 @@ function missionControlSourceAction(state, resolution) {
       ...OFFICIAL_MISSION_MARKER_CONTROL_ATOM_IDS,
     ])].sort(),
     executorId: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_ID,
-    executorVersion: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION,
+    executorVersion: runtimeVersion,
     rulesTruth: "official_current_product_terrain_aware_mission_control",
     trainingTruth: false,
   };
@@ -245,7 +277,8 @@ function initiativeChance() {
     layout: { initiativePlayer1: 2, initiativePlayer2: 2 },
   });
 }
-function abilityEnumerations(runtime, state, sideKey, includeDisabled) {
+function abilityEnumerations(runtime, state, sideKey, includeDisabled,
+  runtimeVersion = OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION) {
   const result = runtime.dispatch({
     operation: "legal_space",
     state,
@@ -256,10 +289,10 @@ function abilityEnumerations(runtime, state, sideKey, includeDisabled) {
   const parameterDomains = [];
   for (const output of result.executableEnumerations || []) {
     for (const candidate of output.result?.candidates || []) {
-      candidates.push(wrapCandidate(candidate, "ability"));
+      candidates.push(wrapCandidate(candidate, "ability", [], runtimeVersion));
     }
     for (const domain of output.result?.parameterDomains || []) {
-      parameterDomains.push(wrapDomain(domain, "ability"));
+      parameterDomains.push(wrapDomain(domain, "ability", runtimeVersion));
     }
   }
   if ((result.pendingDiagnostics || []).length > 0) {
@@ -267,14 +300,15 @@ function abilityEnumerations(runtime, state, sideKey, includeDisabled) {
   }
   return { candidates, parameterDomains };
 }
-function runtimeEnumeration(runtime, kind, state, sideKey, includeDisabled) {
+function runtimeEnumeration(runtime, kind, state, sideKey, includeDisabled,
+  runtimeVersion = OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION) {
   const result = runtime.enumerate(state, { sideKey, includeDisabled });
   return {
     candidates: (result.candidates || []).map((candidate) => (
-      wrapCandidate(candidate, kind)
+      wrapCandidate(candidate, kind, [], runtimeVersion)
     )),
     parameterDomains: (result.parameterDomains || []).map((domain) => (
-      wrapDomain(domain, kind)
+      wrapDomain(domain, kind, runtimeVersion)
     )),
   };
 }
@@ -322,6 +356,14 @@ function findCanonicalParameters(action, fallback) {
 export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
   const state = input.state;
   const dataset = input.dataset;
+  const runtimeVersion = String(input.runtimeVersion
+    || OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION);
+  if (!OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_COMPATIBILITY_VERSIONS
+    .has(runtimeVersion)) {
+    fail("CURRENT_PRODUCT_MATCH_RUNTIME_VERSION_UNSUPPORTED", runtimeVersion);
+  }
+  const assaultHoldEnabled = runtimeVersion !== "1.0.1";
+  const actionTypes = assaultHoldEnabled ? ACTION_TYPES : ACTION_TYPES_V1_0_1;
   if (!object(state) || !object(dataset)
     || state.engagementScale !== "Standard"
     || state.board?.widthInches !== 54 || state.board?.heightInches !== 36
@@ -348,6 +390,7 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
     END_OF_ROUND_ATOM_ID,
     CLEANUP_ATOM_ID, INITIATIVE_ATOM_ID,
     ...OFFICIAL_ACTIVATION_PASS_ATOM_IDS,
+    ...(assaultHoldEnabled ? OFFICIAL_ASSAULT_HOLD_V2_ATOM_IDS : []),
     ...OFFICIAL_COMBAT_PASS_V3_ATOM_IDS,
     ...OFFICIAL_PHASE_INITIATIVE_ATOM_IDS,
     ...OFFICIAL_MISSION_MARKER_CONTROL_ATOM_IDS,
@@ -361,14 +404,14 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
     missionRuntimeHash: mission.descriptor.runtimeHash,
     actionCompositionHash: composition.evidence.compositionHash,
     dataWiringAuditHash,
-    actionTypes: ACTION_TYPES,
+    actionTypes,
     executableRuleAtomIds,
   });
   const descriptorBody = {
     schema: "starcraft_tmg_official_executable_rule_runtime_v1",
     mode: "official_executable_catalogue",
     runtimeId: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_ID,
-    runtimeVersion: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION,
+    runtimeVersion,
     gameId: "starcraft-tmg",
     rulesVersion: "official-current-product-standard-2000-match-v1",
     catalogueHash,
@@ -378,8 +421,8 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
       dataWiringAudit.blockingFindings.length,
     executorManifest: [{
       executorId: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_ID,
-      executorVersion: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION,
-      actionTypes: [...ACTION_TYPES],
+      executorVersion: runtimeVersion,
+      actionTypes: [...actionTypes],
     }],
     executableRuleAtomIds,
     executableRuleAtomCount: executableRuleAtomIds.length,
@@ -401,6 +444,18 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
   };
   const descriptor = freezeDeep({ ...descriptorBody,
     runtimeHash: hashStarcraftTmgContract(descriptorBody) });
+  const wrapRuntimeAction = (value, sourceRuntimeKind,
+    wrapperRuleAtomIds = []) => wrapAction(
+    value, sourceRuntimeKind, wrapperRuleAtomIds, runtimeVersion,
+  );
+  const wrapRuntimeCandidate = (candidate, sourceRuntimeKind,
+    wrapperRuleAtomIds = []) => wrapCandidate(
+    candidate, sourceRuntimeKind, wrapperRuleAtomIds, runtimeVersion,
+  );
+  const enumerateRuntime = (runtime, kind, currentState, sideKey,
+    includeDisabled) => runtimeEnumeration(
+    runtime, kind, currentState, sideKey, includeDisabled, runtimeVersion,
+  );
 
   function enumerate(currentState, options = {}) {
     const sideKey = String(options.sideKey || currentState.activeSideKey
@@ -422,42 +477,52 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
     if (currentState.phase === "start_of_round") {
       const lifecycle = mission.enumerateLifecycle({ state: currentState, sideKey });
       output.candidates.push(...lifecycle.candidates.map((candidate) => (
-        wrapCandidate({ ...candidate,
+        wrapRuntimeCandidate({ ...candidate,
           isEnabled: true, disabledReason: "", score: 100 },
         "mission", [MISSION_ATOM_ID])
       )));
     } else if (ACTIVATION_PHASES.has(currentState.phase)) {
       if (currentState.pendingCurrentProductRangedCasualtyChoice) {
-        addEnumeration(output, runtimeEnumeration(
+        addEnumeration(output, enumerateRuntime(
           runtimes.ranged, "ranged", currentState, sideKey, includeDisabled,
         ));
       } else if (isOfficialPhaseInitiativePendingV1(currentState)) {
         output.candidates.push(...enumerateOfficialPhaseInitiativeActionsV1(
           currentState, { sideKey, includeDisabled },
-        ).map((candidate) => wrapCandidate(candidate, "phase_initiative")));
+        ).map((candidate) => wrapRuntimeCandidate(
+          candidate, "phase_initiative",
+        )));
       } else if (activeSide(currentState, sideKey)) {
         const ability = abilityEnumerations(
           runtimes.ability, currentState, sideKey, includeDisabled,
+          runtimeVersion,
         );
         if (currentState.selectedRosterActivationWindow) {
           addEnumeration(output, ability);
         } else if (currentState.pendingAction) {
-          addEnumeration(output, runtimeEnumeration(
+          addEnumeration(output, enumerateRuntime(
             runtimes.melee, "melee", currentState, sideKey, includeDisabled,
           ));
         } else {
           if (currentState.phase === "movement" || currentState.phase === "assault") {
-            addEnumeration(output, runtimeEnumeration(
+            addEnumeration(output, enumerateRuntime(
               runtimes.spatial, "spatial", currentState, sideKey, includeDisabled,
             ));
           }
+          if (currentState.phase === "assault" && assaultHoldEnabled) {
+            output.candidates.push(...enumerateOfficialAssaultHoldActionsV2(
+              currentState, { sideKey, includeDisabled },
+            ).map((candidate) => wrapRuntimeCandidate(
+              candidate, "assault_hold",
+            )));
+          }
           if (currentState.phase === "assault") {
-            addEnumeration(output, runtimeEnumeration(
+            addEnumeration(output, enumerateRuntime(
               runtimes.ranged, "ranged", currentState, sideKey, includeDisabled,
             ));
           }
           if (currentState.phase === "assault" || currentState.phase === "combat") {
-            addEnumeration(output, runtimeEnumeration(
+            addEnumeration(output, enumerateRuntime(
               runtimes.melee, "melee", currentState, sideKey, includeDisabled,
             ));
           }
@@ -466,7 +531,7 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
             state: currentState, sideKey,
           }).candidates;
           output.candidates.push(...missionActions.map((candidate) => (
-            wrapCandidate({ ...candidate,
+            wrapRuntimeCandidate({ ...candidate,
               isEnabled: true, disabledReason: "", score: 100 },
             "mission", [MISSION_ATOM_ID])
           )));
@@ -478,7 +543,7 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
               sideKey, includeDisabled,
             });
           output.candidates.push(...passes.map((candidate) => (
-            wrapCandidate(candidate, currentState.phase === "combat"
+            wrapRuntimeCandidate(candidate, currentState.phase === "combat"
               ? "combat_pass" : "activation_pass")
           )));
         }
@@ -500,8 +565,8 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
           terrainLosDataBundle: currentState.officialTerrainLosDataBundle,
           matchBinding: options.matchBinding,
         });
-        output.candidates.push(wrapCandidate({
-          ...missionControlSourceAction(currentState, resolution),
+        output.candidates.push(wrapRuntimeCandidate({
+          ...missionControlSourceAction(currentState, resolution, runtimeVersion),
           isEnabled: true,
           disabledReason: "",
           score: 110,
@@ -510,7 +575,7 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
         const lifecycle = mission.enumerateLifecycle({ state: currentState, sideKey });
         if (lifecycle.candidates.length > 0) {
           output.candidates.push(...lifecycle.candidates.map((candidate) => (
-            wrapCandidate({ ...candidate,
+            wrapRuntimeCandidate({ ...candidate,
               isEnabled: true, disabledReason: "", score: 100 },
             "mission", [MISSION_ATOM_ID])
           )));
@@ -518,23 +583,24 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
           const progress = missionProgress(currentState);
           const step = lifecycleState(currentState)?.step || null;
           if (progress?.endGameChecked === true && !step) {
-            output.candidates.push(wrapCandidate({
+            output.candidates.push(wrapRuntimeCandidate({
               ...systemSourceAction(currentState, LIFECYCLE_ACTION_TYPES.END_OF_ROUND,
-                END_OF_ROUND_ATOM_ID),
+                END_OF_ROUND_ATOM_ID, null, runtimeVersion),
               isEnabled: true, disabledReason: "", score: 100,
             }, "product_lifecycle"));
           } else if (step === "cleanup_and_refresh") {
-            output.candidates.push(wrapCandidate({
+            output.candidates.push(wrapRuntimeCandidate({
               ...systemSourceAction(currentState, LIFECYCLE_ACTION_TYPES.CLEANUP,
-                CLEANUP_ATOM_ID),
+                CLEANUP_ATOM_ID, null, runtimeVersion),
               isEnabled: true, disabledReason: "", score: 100,
             }, "product_lifecycle"));
           } else if (step === "determine_initiative") {
             const tied = Number(currentState.scores.player1)
               === Number(currentState.scores.player2);
-            output.candidates.push(wrapCandidate({
+            output.candidates.push(wrapRuntimeCandidate({
               ...systemSourceAction(currentState, LIFECYCLE_ACTION_TYPES.INITIATIVE,
-                INITIATIVE_ATOM_ID, tied ? initiativeChance() : null),
+                INITIATIVE_ATOM_ID, tied ? initiativeChance() : null,
+                runtimeVersion),
               isEnabled: true, disabledReason: "", score: 100,
             }, "product_lifecycle"));
           }
@@ -601,7 +667,7 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
     return freezeDeep({
       schemaVersion: "starcraft_tmg_official_parameter_instantiation_v1",
       canonicalParameters: clone(instantiated.canonicalParameters),
-      action: wrapAction(instantiated.action, domain.sourceRuntimeKind),
+      action: wrapRuntimeAction(instantiated.action, domain.sourceRuntimeKind),
       rulesTruth: "official_current_product_match_parameter_dispatch",
       trainingTruth: false,
     });
@@ -732,7 +798,7 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
   function apply(currentState, action, options = {}) {
     if (!object(action)
       || action.executorId !== OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_ID
-      || action.executorVersion !== OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION
+      || action.executorVersion !== runtimeVersion
       || action.sourceActionHash !== hashStarcraftTmgContract(action.sourceAction)) {
       fail("CURRENT_PRODUCT_MATCH_ACTION_INVALID");
     }
@@ -744,6 +810,26 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
       transition = applyOfficialActivationPassV1(currentState, source, options);
     } else if (action.sourceRuntimeKind === "combat_pass") {
       transition = applyOfficialCombatPassV3(currentState, source, options);
+    } else if (action.sourceRuntimeKind === "assault_hold"
+      && assaultHoldEnabled) {
+      const applied = applyOfficialAssaultHoldV2(currentState, source, {
+        ...options,
+        sideHasAvailableActivation: hasPhaseActivation,
+      });
+      const settled = settleOfficialAlternatingPhaseAfterActivationV1(
+        applied.state, {
+          phase: "assault",
+          actingSideKey: source.sideKey,
+          sideHasAvailableActivation: hasPhaseActivation,
+        },
+      );
+      const events = [...(applied.events || []), ...(settled.events || [])];
+      const lastLog = settled.state.log?.at(-1);
+      if (lastLog) {
+        lastLog.action = clone(source);
+        lastLog.events = clone(events);
+      }
+      transition = { ...applied, state: settled.state, events };
     } else if (action.sourceRuntimeKind === "spatial") {
       transition = runtimes.spatial.apply(currentState, source, options);
     } else if (action.sourceRuntimeKind === "ranged") {
@@ -787,7 +873,9 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
       const lastLog = stateAfter.log?.at(-1);
       if (lastLog) lastLog.events = [...(lastLog.events || []), clone(event)];
     }
-    if (["activation_pass", "combat_pass"].includes(action.sourceRuntimeKind)
+    if (["activation_pass", ...(assaultHoldEnabled ? ["assault_hold"] : []),
+      "combat_pass"]
+      .includes(action.sourceRuntimeKind)
       && currentState.phase !== stateAfter.phase) {
       const lifecycle = applyAbilityLifecycle(
         runtimes.ability, stateAfter, "phase_end",
@@ -805,11 +893,15 @@ export function createOfficialCurrentProductMatchRuntimeV1(input = {}) {
       stateAfter = clone(lifecycle.state);
       events.push(...clone(lifecycle.events || []));
     }
+    if (stateAfter.officialRoundSupplyState
+      && Number(stateAfter.officialRoundSupplyState.round) === Number(stateAfter.round)) {
+      refreshOfficialRoundSupplyStateV1(stateAfter);
+    }
     return freezeDeep({
       ok: true,
       schemaVersion: "starcraft_tmg_current_product_match_transition_v1",
       runtimeId: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_ID,
-      runtimeVersion: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION,
+      runtimeVersion,
       postRevision: Number(options.postRevision || 0),
       state: stateAfter,
       action: clone(action),

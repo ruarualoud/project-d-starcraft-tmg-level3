@@ -3,7 +3,7 @@
 import http from "node:http";
 import { generateKeyPairSync, randomBytes, timingSafeEqual } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -566,6 +566,8 @@ function compactProviderProjection(projection = {}) {
 
 async function main() {
   const forkPreflightOnly = process.argv.includes("--fork-preflight-only");
+  const requestedAssaultChoiceTeachPatch = process.argv.includes(
+    "--assault-choice-skill=v1");
   const webBundle = forkPreflightOnly ? {
     status: "skipped_for_rules_only_fork_preflight",
     sourceRefreshPerformed: false,
@@ -608,6 +610,16 @@ async function main() {
   }
   const retryProviderOnResume = process.argv.includes(
     "--retry-provider-on-resume");
+  const providerTimeoutArgument = process.argv.find((entry) =>
+    entry.startsWith("--provider-supervisor-timeout-ms="));
+  const providerSupervisorTimeoutMs = providerTimeoutArgument
+    ? Number(providerTimeoutArgument.split("=")[1]) : 150_000;
+  if (!Number.isSafeInteger(providerSupervisorTimeoutMs)
+    || providerSupervisorTimeoutMs < 1
+    || providerSupervisorTimeoutMs > 300_000) {
+    throw new Error("SLICE248_PROVIDER_SUPERVISOR_TIMEOUT_INVALID");
+  }
+  let resumeRetryApprovalPending = retryProviderOnResume;
   const runId = requestedResumeDirectory
     ? path.basename(requestedResumeDirectory)
     : new Date().toISOString().replace(/[^0-9]/gu, "");
@@ -638,6 +650,7 @@ async function main() {
       refereeHmacSecret: randomBytes(32).toString("base64url"),
       storeEncryptionKeyBase64: randomBytes(32).toString("base64"),
       resumeCredentials: null,
+      assaultChoiceTeachPatch: requestedAssaultChoiceTeachPatch,
       apiCredentialStored: false,
       trainingTruth: false,
     };
@@ -646,6 +659,18 @@ async function main() {
         encoding: "utf8", mode: 0o600,
       });
   }
+  const persistedAssaultChoiceTeachPatch =
+    privateState.assaultChoiceTeachPatch === true;
+  if (requestedResumeDirectory && requestedAssaultChoiceTeachPatch
+    !== persistedAssaultChoiceTeachPatch
+    && requestedAssaultChoiceTeachPatch) {
+    throw new Error("SLICE248_RESUME_SKILL_MODE_MISMATCH");
+  }
+  // A match freezes its strategy snapshot. A control-plane restart inherits
+  // that persisted mode; a caller may not silently upgrade an old match by
+  // adding a launch flag later.
+  const assaultChoiceTeachPatch = requestedResumeDirectory
+    ? persistedAssaultChoiceTeachPatch : requestedAssaultChoiceTeachPatch;
   const runnerToken = randomBytes(32).toString("base64url");
   const uiControlToken = randomBytes(32).toString("base64url");
   const refereeCrypto = createStarcraftTmgRefereeCrypto({
@@ -692,6 +717,15 @@ async function main() {
         evidenceRefs: [`web-virtual-table:${task.taskId}:authoritative-projection`] };
     },
   });
+  const performanceEvents = [];
+  const observePerformance = (stage, detail = {}) => {
+    performanceEvents.push({
+      schemaVersion: "ticket23_slice248_live_performance_event_v1",
+      stage,
+      recordedAt: new Date().toISOString(),
+      ...detail,
+    });
+  };
   const fixture = await createTicket20AgentAgentDemoFixtureV1({
     root: ROOT,
     roomId,
@@ -701,6 +735,7 @@ async function main() {
       elementSelections: [], passageSelections: [],
     },
     maxAppliedActions: 180,
+    checkpointInterval: 4,
     enableSpatialPreexecution: true,
     autoDriveIntervalMs: 2_500,
     attachBot: false,
@@ -719,6 +754,11 @@ async function main() {
     player1PhysicalAgentPort: physicalAgentPort,
     title: "Ticket 23 · Standard 2000 · Agent vs Agent",
     surfaceMode: "agent_agent_live_evidence",
+    assaultChoiceTeachPatch,
+    observeFormationProgress: (event) => observePerformance(
+      "formation_search", { search: event }),
+    observeBotPerformance: (event) => observePerformance(
+      "bot_seat", { timing: event }),
   });
   const fork = forkSource ? await replayForkPrefix({
     fixture, roomId, forkSource,
@@ -744,19 +784,28 @@ async function main() {
   if (forkPreflightOnly) {
     const roomRead = await fixture.roomRuntime.readRoom({ roomId,
       seatToken: fixture.createdRoom.credentials.human.seatToken });
-    process.stdout.write(`${JSON.stringify({
+    const preflightResult = {
       schemaVersion: "ticket25_slice265_fork_preflight_v1",
       roomId,
       dataDirectory,
       stateRevision: roomRead?.projection?.room?.stateRevision ?? null,
       stateHash: roomRead?.projection?.room?.stateHash ?? null,
       fork,
+      assaultChoiceTeachPatch,
+      strategyPackDerivationReceipt:
+        fixture.strategyPackDerivationReceipt || null,
+      strategySkillRefsBySeat: fixture.routedSkillRefsBySeat,
       providerCalls: 0,
       providerStacksCreated: false,
       webServerCreated: false,
       sourceRefreshPerformed: false,
       trainingTruth: false,
-    })}\n`);
+    };
+    await writeFile(path.join(dataDirectory, "fork-preflight-result.json"),
+      `${JSON.stringify(preflightResult, null, 2)}\n`, {
+        encoding: "utf8", mode: 0o600,
+      });
+    process.stdout.write(`${JSON.stringify(preflightResult)}\n`);
     try { await fixture.player1Runtime.close(); } catch {}
     try { await fixture.botRuntime.close(); } catch {}
     for (const seatKey of SEATS) {
@@ -781,6 +830,7 @@ async function main() {
       matchMode: "agent_vs_agent",
       budgetLimitCnyMicros: 80_000_000,
       maxProviderCalls: 1_024,
+      providerTimeoutMs: providerSupervisorTimeoutMs,
     }),
     player2: await createStarcraftTmgLiveOpponentProviderStackV1({
       roomId, seatKey: "player2",
@@ -796,6 +846,7 @@ async function main() {
       matchMode: "agent_vs_agent",
       budgetLimitCnyMicros: 80_000_000,
       maxProviderCalls: 1_024,
+      providerTimeoutMs: providerSupervisorTimeoutMs,
     }),
   };
   providerPorts.player1 = providerStacks.player1.decisionPort;
@@ -914,28 +965,59 @@ async function main() {
     }
   }
 
-  async function driveOne() {
-    const before = await fixture.orchestrator.read();
-    let result = before;
-    if (before.status === "paused") {
-      result = await fixture.orchestrator.resume({
-        maxAdditionalActions: 1, pauseAfterAppliedActions: 1,
+  async function driveOne(retryProviderApproved = false) {
+    const driveStarted = performance.now();
+    try {
+      const before = await fixture.orchestrator.read();
+      observePerformance("orchestrator_read", {
+        elapsedMs: Math.round(performance.now() - driveStarted),
+        status: before.status,
       });
-    } else if (before.status === "running") {
-      result = await fixture.orchestrator.run({
-        maxAdditionalActions: 1, pauseAfterAppliedActions: 1,
+      let result = before;
+      if (before.status === "paused") {
+        result = await fixture.orchestrator.resume({
+          maxAdditionalActions: 1, pauseAfterAppliedActions: 1,
+          retryProviderApproved,
+        });
+      } else if (before.status === "running") {
+        result = await fixture.orchestrator.run({
+          maxAdditionalActions: 1, pauseAfterAppliedActions: 1,
+          retryProviderApproved,
+        });
+      }
+      observePerformance("orchestrator_action_complete", {
+        elapsedMs: Math.round(performance.now() - driveStarted),
+        status: result.status,
+        appliedActionCount: result.appliedActionCount,
       });
+      await completePendingPhysicalTasks();
+      observePerformance("physical_tasks_complete", {
+        elapsedMs: Math.round(performance.now() - driveStarted),
+      });
+      if (result.status === "completed" && !providerMatchesFinalized) {
+        providerMatchesFinalized = true;
+        await Promise.all(SEATS.map((seatKey) =>
+          providerStacks[seatKey].finalizeMatch()));
+      }
+      if (result.status === "completed") {
+        await writeTerminalEvolutionArtifacts(result);
+      }
+      return result;
+    } finally {
+      observePerformance("drive_complete", {
+        elapsedMs: Math.round(performance.now() - driveStarted),
+      });
+      const events = performanceEvents.splice(0);
+      if (events.length) {
+        try {
+          await appendFile(path.join(dataDirectory,
+            "performance-timings.ndjson"), events.map((event) =>
+            `${JSON.stringify(event)}\n`).join(""), { encoding: "utf8" });
+        } catch {
+          process.stderr.write("SLICE248_PERFORMANCE_TRACE_UNAVAILABLE\n");
+        }
+      }
     }
-    await completePendingPhysicalTasks();
-    if (result.status === "completed" && !providerMatchesFinalized) {
-      providerMatchesFinalized = true;
-      await Promise.all(SEATS.map((seatKey) =>
-        providerStacks[seatKey].finalizeMatch()));
-    }
-    if (result.status === "completed") {
-      await writeTerminalEvolutionArtifacts(result);
-    }
-    return result;
   }
 
   function publicDriveJob() {
@@ -953,10 +1035,13 @@ async function main() {
     };
   }
 
-  function queueDrive() {
+  function queueDrive({ retry = false } = {}) {
     if (driveJob?.status === "queued" || driveJob?.status === "running") {
       return publicDriveJob();
     }
+    const retryProviderApproved = retry === true
+      || resumeRetryApprovalPending;
+    resumeRetryApprovalPending = false;
     driveJobSequence += 1;
     driveJob = {
       jobId: `slice248-drive-${String(driveJobSequence).padStart(4, "0")}`,
@@ -971,7 +1056,7 @@ async function main() {
       driveJob.status = "running";
       driveJob.startedAt = new Date().toISOString();
       try {
-        const result = await driveOne();
+        const result = await driveOne(retryProviderApproved);
         driveJob.result = {
           status: result.status,
           appliedActionCount: result.appliedActionCount,
@@ -1044,6 +1129,11 @@ async function main() {
       usage: sumUsage(providers),
       selectedModels,
       strategySkillRefsBySeat: fixture.routedSkillRefsBySeat,
+      strategyPackMode: {
+        assaultChoiceTeachPatch,
+        derivationReceipt: fixture.strategyPackDerivationReceipt || null,
+        frozenForMatch: true,
+      },
       recentAcceptedTransitions,
       isolation: {
         independentScopeKeys:
@@ -1105,7 +1195,7 @@ async function main() {
           return;
         }
         const job = queueDrive({
-          retry: retryProviderOnResume || requestBody.body.retry === true,
+          retry: requestBody.body.retry === true,
         });
         sendJson(response, 202, { ok: true, job });
         return;
@@ -1239,7 +1329,11 @@ async function main() {
     providerCalls: startupUsage.providerCalls,
     totalUnits: startupUsage.totalUnits,
     costCny: startupUsage.estimatedCostCnyMicros / 1_000_000,
+    assaultChoiceTeachPatch,
+    strategyPackDerivationReceipt:
+      fixture.strategyPackDerivationReceipt || null,
     resumed: Boolean(requestedResumeDirectory),
+    providerSupervisorTimeoutMs,
     fork,
   })}\n`);
   let closing = false;

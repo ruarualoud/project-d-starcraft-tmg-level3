@@ -12,6 +12,12 @@ import {
   evaluateOfficialBaseMeasurementV1,
   evaluateOfficialCoherencyPlacementV1,
 } from "../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs";
+import {
+  projectOfficialContextualSupplyPoolV1,
+  projectOfficialContextualSupplyValueV1,
+} from "../rule-atoms/official-contextual-supply-projection-v1.mjs";
+import { refreshOfficialRoundSupplyStateV1 } from
+  "../rule-atoms/official-round-supply-state-v1.mjs";
 import { deriveOfficialModelSurfacePlacementV2 } from
   "../rule-atoms/official-engagement-graph-v2.mjs";
 import { resolveOfficialRespawnModelsV1 } from
@@ -44,7 +50,7 @@ import { resolveOfficialMatchLifecycleAbilityResourceCostV1 } from
 
 export const OFFICIAL_UNIT_LIFECYCLE_FAMILY_ADAPTER_ID =
   "official-unit-lifecycle-family-adapter-v1";
-export const OFFICIAL_UNIT_LIFECYCLE_FAMILY_ADAPTER_VERSION = "1.0.1";
+export const OFFICIAL_UNIT_LIFECYCLE_FAMILY_ADAPTER_VERSION = "1.0.2";
 export const OFFICIAL_UNIT_LIFECYCLE_FAMILY_BUNDLE_SCHEMA =
   "starcraft_tmg_official_unit_lifecycle_family_source_bundle_v1";
 export const OFFICIAL_UNIT_LIFECYCLE_FAMILY_PARAMETER_KIND =
@@ -103,6 +109,26 @@ function liveModels(piece) {
 function tags(piece) {
   return new Set([piece?.combatTag, ...(piece?.combatTags || [])]
     .map(normalized).filter(Boolean));
+}
+function reserveSupplyConstraint(state, sideKey, piece) {
+  const pool = projectOfficialContextualSupplyPoolV1({ state, sideKey });
+  const requestedSupply = projectOfficialContextualSupplyValueV1({
+    state,
+    pieceId: piece.id,
+    context: "supply_pool_calculation",
+  }).effectiveSupply;
+  return {
+    allowed: pool.available === null || requestedSupply <= pool.available,
+    requestedSupply,
+    constraint: {
+      globalSupplyMode: pool.mode,
+      globalSupplyCapacity: pool.capacity,
+      globalSupplyCommitted: pool.committed,
+      globalSupplyAvailable: pool.available,
+      requestedEffectiveSupply: requestedSupply,
+      globalSupplyProjectionHash: pool.projectionHash,
+    },
+  };
 }
 function fieldedFeature(piece, route) {
   const selected = new Set((piece.selectedUpgradeNames || []).map(normalized));
@@ -523,13 +549,17 @@ function omegaDomains(bundle, state, sideKey) {
       const spent = (state.unitLifecycleUseHistory || []).filter((entry) => (
         entry.effectKind === "omega_network_deploy" && entry.sourceInstanceId === omega.id
           && Number(entry.round) === Number(state.round)))
-        .reduce((sum, entry) => sum + Number(entry.currentSupply || 0), 0);
+        .reduce((sum, entry) => sum + Number(
+          entry.effectiveSupply ?? entry.currentSupply ?? 0), 0);
       for (const target of (state.pieces || []).filter((piece) => piece.sideKey === sideKey
-        && reservePiece(piece) && tags(piece).has("ground")
-        && Number(piece.currentSupply) + spent <= route.roundSupplyCap)) {
+        && reservePiece(piece) && tags(piece).has("ground"))) {
+        const supply = reserveSupplyConstraint(state, sideKey, target);
+        if (!supply.allowed
+          || supply.requestedSupply + spent > route.roundSupplyCap) continue;
         result.push(systemDomain(state, route, omega, target,
           "omega_network_deploy", { roundSupplyCap: route.roundSupplyCap,
-            spentSupply: spent, placementPlanRequired: true }));
+            spentSupply: spent, placementPlanRequired: true,
+            ...supply.constraint }));
       }
     }
     for (const target of (state.pieces || []).filter((piece) => piece.sideKey === sideKey
@@ -586,12 +616,17 @@ function crossFamilyDomains(state, sideKey) {
         && piece.officialUnitRecordKey === "army_units:adept")
       : (state.pieces || []).filter((piece) => piece.sideKey === sideKey && reservePiece(piece)
         && tags(piece).has("ground"));
-    for (const target of targets) rows.push(systemDomain(state, route,
-      { id: opportunity.assetId }, target,
-      opportunity.opportunityKind.startsWith("set_adept")
-        ? "shade_round_end_place" : "reserve_indicator_deploy",
-      { opportunityId: opportunity.opportunityId, assetId: opportunity.assetId,
-        placementPlanRequired: true }));
+    for (const target of targets) {
+      const shadePlacement = opportunity.opportunityKind.startsWith("set_adept");
+      const supply = shadePlacement ? null
+        : reserveSupplyConstraint(state, sideKey, target);
+      if (supply && !supply.allowed) continue;
+      rows.push(systemDomain(state, route,
+        { id: opportunity.assetId }, target,
+        shadePlacement ? "shade_round_end_place" : "reserve_indicator_deploy",
+        { opportunityId: opportunity.opportunityId, assetId: opportunity.assetId,
+          placementPlanRequired: true, ...(supply?.constraint || {}) }));
+    }
   }
   const pylonRoute = state.officialBattlefieldAssetFamilySourceBundle?.routes?.find((entry) => (
     entry.effectKind === "pylon_reserve_deploy"));
@@ -604,8 +639,11 @@ function crossFamilyDomains(state, sideKey) {
       if (already) continue;
       for (const target of (state.pieces || []).filter((piece) => piece.sideKey === sideKey
         && reservePiece(piece) && tags(piece).has("ground"))) {
+        const supply = reserveSupplyConstraint(state, sideKey, target);
+        if (!supply.allowed) continue;
         rows.push(systemDomain(state, pylonRoute, pylon, target,
-          "pylon_warp_conduit_deploy", { placementPlanRequired: true }));
+          "pylon_warp_conduit_deploy", { placementPlanRequired: true,
+            ...supply.constraint }));
       }
     }
   }
@@ -1234,7 +1272,11 @@ function apply(bundle, stateInput, request = {}) {
     effectKind: action.effectKind,
     currentSupply: Number(state.pieces.find((entry) => entry.id === action.pieceId)
       ?.currentSupply || 0),
+    effectiveSupply: projectOfficialContextualSupplyValueV1({
+      state, pieceId: action.pieceId, context: "supply_pool_calculation",
+    }).effectiveSupply,
     planHash: action.unitLifecyclePlan.planHash, trainingTruth: false });
+  refreshOfficialRoundSupplyStateV1(state);
   state.log = state.log || [];
   state.log.push({ id: `log-${state.log.length + 1}`, round: Number(state.round),
     phase: state.phase, action: clone(action), events: clone(events) });

@@ -15,8 +15,13 @@ import {
   evaluateOfficialPhysicalFootprintRelationV1,
   evaluateOfficialSweptPhysicalFootprintCollisionV1,
 } from "../rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs";
-import { projectOfficialContextualSupplyValueV1 } from
+import {
+  projectOfficialContextualSupplyPoolV1,
+  projectOfficialContextualSupplyValueV1,
+} from
   "../rule-atoms/official-contextual-supply-projection-v1.mjs";
+import { refreshOfficialRoundSupplyStateV1 } from
+  "../rule-atoms/official-round-supply-state-v1.mjs";
 import { OFFICIAL_RESERVE_DEPLOY_V5_ACTION_ATOM_IDS } from
   "../rule-atoms/official-reserve-deploy-executor-v5.mjs";
 import { OFFICIAL_STANDARD_MOVE_V5_ACTION_ATOM_IDS } from
@@ -464,17 +469,12 @@ function effectiveDisengageSupply(state, piece) {
     context: "disengage_check" }).effectiveSupply;
 }
 function supplyAvailable(state, sideKey) {
-  const capacity = Number(
-    state.officialRoundSupplyState?.supplyPoolBySide?.[sideKey]
-      ?? state.players?.[sideKey]?.supply
-      ?? 0,
-  );
-  const committed = state.pieces.filter((piece) => (
-    piece.sideKey === sideKey && activePiece(piece)
-  )).reduce((sum, piece) => sum + projectOfficialContextualSupplyValueV1({
-    state, pieceId: piece.id, context: "supply_pool_calculation",
-  }).effectiveSupply, 0);
-  return { capacity, committed, available: Math.max(0, capacity - committed) };
+  const projection = projectOfficialContextualSupplyPoolV1({ state, sideKey });
+  return {
+    capacity: projection.capacity,
+    committed: projection.committed,
+    available: projection.available,
+  };
 }
 function actionContext(state, sideKey, piece, actionType) {
   phaseReady(state, sideKey, actionType);
@@ -497,7 +497,7 @@ function actionContext(state, sideKey, piece, actionType) {
     const supply = supplyAvailable(state, sideKey);
     const requestedSupply = projectOfficialContextualSupplyValueV1({ state,
       pieceId: piece.id, context: "supply_pool_calculation" }).effectiveSupply;
-    if (requestedSupply > supply.available) {
+    if (supply.available !== null && requestedSupply > supply.available) {
       fail("SELECTED_SPATIAL_DEPLOY_SUPPLY_UNAVAILABLE", piece.id);
     }
   } else {
@@ -1433,6 +1433,7 @@ export function applyOfficialSelectedRosterSpatialActionV1(
     ));
     if (row && actionInput.actionType === "deploy") row.deploymentStatus = "deployed";
   }
+  refreshOfficialRoundSupplyStateV1(state);
   const event = {
     type: `unit_${actionInput.actionType}_resolved`,
     sideKey: piece.sideKey, pieceId: piece.id,

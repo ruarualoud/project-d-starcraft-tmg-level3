@@ -143,16 +143,22 @@ async function writeJsonAtomic(filename, value, mode = 0o600) {
   await rename(temporary, filename);
 }
 
-async function startServer(resumeDirectory = null, fork = null) {
+async function startServer(resumeDirectory = null, fork = null, options = {}) {
   const child = spawn(process.execPath, [SERVER,
     ...(resumeDirectory ? [
       `--resume-directory=${resumeDirectory}`,
-      "--retry-provider-on-resume",
+      ...(options.retryProviderOnResume === true
+        ? ["--retry-provider-on-resume"] : []),
     ] : []),
+    ...(options.providerSupervisorTimeoutMs
+      ? [`--provider-supervisor-timeout-ms=${
+        options.providerSupervisorTimeoutMs}`] : []),
     ...(fork ? [
       `--fork-source-directory=${fork.sourceDirectory}`,
       `--fork-through-revision=${fork.throughRevision}`,
-    ] : [])], {
+    ] : []),
+    ...(options.assaultChoiceTeachPatch === true
+      ? ["--assault-choice-skill=v1"] : [])], {
     cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"],
   });
   let stderr = "";
@@ -182,7 +188,10 @@ async function startServer(resumeDirectory = null, fork = null) {
         { code: "SLICE248_SERVER_START_TIMEOUT",
           childTerminationRequested: true },
       ));
-    }, 600_000);
+    // A fork replays every accepted transition before the server announces its
+    // ready endpoint. Long, multi-model matches can legitimately exceed the
+    // ordinary fresh-room startup window without making a Provider request.
+    }, fork ? 1_800_000 : 600_000);
     const finish = (callback) => (...values) => {
       clearTimeout(timeout);
       callback(...values);
@@ -309,6 +318,16 @@ async function main() {
       && checkpointAfterRoundInitialized > 0),
   "SLICE248_CHECKPOINT_ROUND_INVALID");
   const abstractTerrainMode = process.argv.includes("--abstract-terrain");
+  const providerTimeoutArgument = process.argv.find((entry) =>
+    entry.startsWith("--provider-supervisor-timeout-ms="));
+  const providerSupervisorTimeoutMs = providerTimeoutArgument
+    ? Number(providerTimeoutArgument.split("=")[1]) : 150_000;
+  ensure(Number.isSafeInteger(providerSupervisorTimeoutMs)
+    && providerSupervisorTimeoutMs > 0
+    && providerSupervisorTimeoutMs <= 300_000,
+  "SLICE248_PROVIDER_SUPERVISOR_TIMEOUT_INVALID");
+  const assaultChoiceTeachPatch = process.argv.includes(
+    "--assault-choice-skill=v1");
   const startedAt = new Date().toISOString();
   const actions = [];
   const mediumFindings = [];
@@ -621,7 +640,10 @@ async function main() {
       && boundary.disposition === "restart_control_plane_without_replay",
     "SLICE248_DURABLE_BOUNDARY_NOT_RECOVERABLE", { boundary });
     await stopServer(server?.child);
-    server = await startServer(outputDirectory);
+    server = await startServer(outputDirectory, null, {
+      assaultChoiceTeachPatch,
+      providerSupervisorTimeoutMs,
+    });
     entry = server.entry;
     await page.goto(entry.url, { waitUntil: "networkidle", timeout: 60_000 });
     await page.getByText(/已连接权威房间|Authoritative room connected/u)
@@ -719,18 +741,42 @@ async function main() {
     server = await startServer(resumeDirectory, forkSourceDirectory ? {
       sourceDirectory: forkSourceDirectory,
       throughRevision: forkThroughRevision,
-    } : null);
+    } : null, { assaultChoiceTeachPatch,
+      retryProviderOnResume: Boolean(resumeDirectory),
+      providerSupervisorTimeoutMs });
     entry = server.entry;
     outputDirectory = path.resolve(entry.dataDirectory);
     await mkdir(path.join(outputDirectory, "screenshots"), {
       recursive: true, mode: 0o700,
     });
-    if (entry.fork && actions.length === 0) {
-      const sourceRows = (await readFile(path.join(forkSourceDirectory,
+    const preflightPath = path.join(outputDirectory,
+      "fork-preflight-result.json");
+    const preflightEvidence = entry.resumed && existsSync(preflightPath)
+      ? JSON.parse(await readFile(preflightPath, "utf8")) : null;
+    const resumingFreshPreflight = Boolean(preflightEvidence
+      && !existsSync(path.join(outputDirectory, "actions.ndjson")));
+    const evidenceFork = entry.fork || preflightEvidence?.fork || null;
+    const evidenceSourceDirectory = forkSourceDirectory || (preflightEvidence
+      ? path.join(path.dirname(outputDirectory),
+        String(evidenceFork?.sourceRunId || "")) : null);
+    if (resumingFreshPreflight) {
+      ensure(preflightEvidence.roomId === entry.roomId
+        && path.resolve(preflightEvidence.dataDirectory) === outputDirectory
+        && preflightEvidence.providerCalls === 0
+        && preflightEvidence.stateRevision
+          === evidenceFork?.throughStateRevision
+        && /^[0-9]{17}$/u.test(evidenceFork?.sourceRunId || "")
+        && existsSync(evidenceSourceDirectory),
+      "SLICE248_PREFLIGHT_EVIDENCE_SOURCE_INVALID");
+    }
+    if (evidenceFork && actions.length === 0
+      && !existsSync(path.join(outputDirectory, "actions.ndjson"))) {
+      const sourceRows = (await readFile(path.join(evidenceSourceDirectory,
         "actions.ndjson"), "utf8")).split(/\n/u).filter(Boolean)
         .map((line) => JSON.parse(line)).filter((row) =>
-          Number(row.postStateRevision) <= forkThroughRevision);
-      const transitionByRevision = new Map(entry.fork.replayedTransitions.map(
+          Number(row.postStateRevision)
+            <= evidenceFork.throughStateRevision);
+      const transitionByRevision = new Map(evidenceFork.replayedTransitions.map(
         (transition) => [Number(transition.sourceStateRevision), transition]));
       for (const row of sourceRows) {
         const transition = transitionByRevision.get(
@@ -738,7 +784,7 @@ async function main() {
         if (!transition) continue;
         let screenshot = null;
         if (row.screenshot) {
-          const sourceScreenshot = path.join(forkSourceDirectory,
+          const sourceScreenshot = path.join(evidenceSourceDirectory,
             row.screenshot);
           if (existsSync(sourceScreenshot)) {
             screenshotCount += 1;
@@ -774,7 +820,7 @@ async function main() {
           encoding: "utf8", mode: 0o644,
         });
     }
-    if (entry.resumed) {
+    if (entry.resumed && actions.length === 0) {
       const actionPath = path.join(outputDirectory, "actions.ndjson");
       if (existsSync(actionPath)) {
         actions.push(...(await readFile(actionPath, "utf8")).split(/\n/u)
@@ -831,6 +877,14 @@ async function main() {
     let current = await manifest(60_000, {
       allowExistingRetryableFinding: entry.resumed === true,
     });
+    if (resumingFreshPreflight) {
+      ensure(current.room?.stateRevision === preflightEvidence.stateRevision
+        && current.room?.stateHash === preflightEvidence.stateHash,
+      "SLICE248_PREFLIGHT_ROOM_DRIFTED", {
+        expectedRevision: preflightEvidence.stateRevision,
+        actualRevision: current.room?.stateRevision ?? null,
+      });
+    }
     ensure(current.coverage?.engagementScale === "Standard",
       "SLICE248_NOT_STANDARD_SCALE");
     ensure(current.coverage?.mineralSpentBySide?.player1 === 2000
@@ -850,6 +904,29 @@ async function main() {
     ensure(current.promptPackBySeat?.player1 === "selfplay_agent_prompt"
       && current.promptPackBySeat?.player2 === "selfplay_agent_prompt",
     "SLICE248_SELFPLAY_PROMPT_ROUTE_MISSING");
+    ensure(current.strategyPackMode?.assaultChoiceTeachPatch
+      === entry.assaultChoiceTeachPatch,
+    "SLICE248_STRATEGY_PACK_MODE_MISMATCH", {
+      entryMode: entry.assaultChoiceTeachPatch,
+      manifestMode: current.strategyPackMode?.assaultChoiceTeachPatch,
+    });
+    if (entry.assaultChoiceTeachPatch === true) {
+      ensure(current.strategyPackMode?.frozenForMatch === true
+        && current.strategyPackMode?.derivationReceipt?.manifestHash,
+      "SLICE248_ASSAULT_CHOICE_SKILL_RECEIPT_MISSING", {
+        strategyPackMode: current.strategyPackMode || null,
+      });
+      const derivedGeneralSkillHash = current.strategyPackMode
+        .derivationReceipt.generalSkillHash;
+      ensure(["player1", "player2"].every((seatKey) =>
+        current.strategySkillRefsBySeat?.[seatKey]?.some((entryValue) =>
+          entryValue.id === "starcraft-tmg.general-rules-and-strategy"
+            && entryValue.hash === derivedGeneralSkillHash)),
+      "SLICE248_ASSAULT_CHOICE_SKILL_ROUTE_MISSING", {
+        derivedGeneralSkillHash,
+        strategySkillRefsBySeat: current.strategySkillRefsBySeat || null,
+      });
+    }
     ensure(current.orchestrator?.experimentCell?.experimentId
       === "ticket23-standard-2000-agent-agent-live-v1"
       && current.orchestrator?.experimentCell?.scenario?.mapId
@@ -1023,6 +1100,7 @@ async function main() {
         selectedModels: current.selectedModels,
         promptPackBySeat: current.promptPackBySeat,
         strategySkillRefsBySeat: current.strategySkillRefsBySeat,
+        strategyPackMode: current.strategyPackMode,
         perSeatUsage,
         combinedUsage: {
           ...current.usage,

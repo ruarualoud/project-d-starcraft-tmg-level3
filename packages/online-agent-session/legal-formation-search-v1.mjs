@@ -233,11 +233,10 @@ function physicalFootprint(input) {
 }
 
 export function terrainBlocksStarcraftTmgFormationPlacementV1(terrain = {}) {
-  if (terrain.blocksPlacement === true) return true;
-  if (terrain.blocksPlacement === false) return false;
-  if (terrain.standableHorizontalSurface === true) return false;
-  return String(terrain.terrainKind || "ordinary").toLowerCase()
-    === "impassable";
+  // This is a Rules-kernel flag, not a semantic guess from the art/category.
+  // Older map records omit the field; the authoritative placement kernel
+  // deliberately treats those records as blocking until explicitly opened.
+  return terrain.blocksPlacement !== false;
 }
 
 function blockingFootprints(state, actorPieceId) {
@@ -265,9 +264,13 @@ function blockingFootprints(state, actorPieceId) {
         rotationDegrees: model.baseRotationDegrees || 0,
       }),
     })));
+  // Mirror the final Rules kernel exactly: any terrain without an explicit
+  // `blocksPlacement: false` is a placement blocker. Tactical terrain labels
+  // (grass, ordinary, standable) cannot weaken that authoritative flag here.
   const terrainBlockers = (state.board?.terrain || []).filter((terrain) =>
     terrain.isRemoved !== true && terrain.isDestroyed !== true
-      && terrainBlocksStarcraftTmgFormationPlacementV1(terrain)).flatMap((terrain) => {
+      && terrainBlocksStarcraftTmgFormationPlacementV1(terrain))
+    .flatMap((terrain) => {
     const source = terrain.footprint || terrain;
     if (source.shape === "axis_aligned_rectangle") {
       const minimumX = Number(source.minXMilliInches);
@@ -759,6 +762,13 @@ function formationSolverMetrics(selected, input, solverScore) {
         : "not_applicable",
     };
   });
+  const sortedPairwise = [...pairwise].sort((left, right) => left - right);
+  const pairwiseMean = sortedPairwise.length > 0
+    ? sortedPairwise.reduce((sum, value) => sum + value, 0)
+      / sortedPairwise.length : null;
+  const pairwiseP75 = sortedPairwise.length > 0
+    ? sortedPairwise[Math.min(sortedPairwise.length - 1,
+      Math.floor(sortedPairwise.length * 0.75))] : null;
   return {
     solverScore: Number(solverScore.toFixed(6)),
     modelCount: selected.length,
@@ -768,6 +778,10 @@ function formationSolverMetrics(selected, input, solverScore) {
       input.policy.preferredInterBaseGapMilliInches ?? 20),
     minimumPairwiseBaseSeparationMilliInches:
       pairwise.length > 0 ? Math.round(Math.min(...pairwise)) : null,
+    meanPairwiseBaseSeparationMilliInches:
+      pairwiseMean === null ? null : Math.round(pairwiseMean),
+    p75PairwiseBaseSeparationMilliInches:
+      pairwiseP75 === null ? null : Math.round(pairwiseP75),
     maximumLeaderCenterDistanceMilliInches: Math.round(Math.max(...selected.map(
       (entry) => Math.hypot(
         entry.point.xMilliInches - input.anchor.xMilliInches,
@@ -2409,10 +2423,11 @@ function otherSide(sideKey) {
   return sideKey === "player1" ? "player2" : "player1";
 }
 
-function normalizeProjectedSurfacePlacements(projected) {
+function normalizeProjectedSurfacePlacements(projected, pieceIds = null) {
   for (const piece of projected.pieces || []) {
     if (piece.isOnField !== true || piece.isDestroyed === true
-      || Number(piece.currentModels || 0) <= 0) continue;
+      || Number(piece.currentModels || 0) <= 0
+      || (pieceIds && !pieceIds.has(piece.id))) continue;
     for (const model of piece.models || []) {
       if (model.isOnField === false || model.isDestroyed === true) continue;
       const surface = deriveOfficialModelSurfacePlacementV2(projected, {
@@ -2787,7 +2802,10 @@ export function projectStarcraftTmgFormationRelationshipComparisonV1({
       .filter((modelId) => !positions.has(modelId));
     projectedActor.currentModels = projectedActor.models.filter((model) =>
       model.isDestroyed !== true && model.isOnField !== false).length;
-    normalizeProjectedSurfacePlacements(projected);
+    // Only this unit changed geometry. Re-deriving surface placement for every
+    // untouched unit made each formation option pay the full-board terrain
+    // cost while producing identical results.
+    normalizeProjectedSurfacePlacements(projected, new Set([projectedActor.id]));
     const visibleEnemyUnitIds = (projected.pieces || []).filter((entry) =>
       entry.sideKey !== projectedActor.sideKey
         && entry.isOnField === true
@@ -2987,6 +3005,17 @@ export function searchStarcraftTmgLegalFormationOptionsV1(input = {}) {
       entry.anchor.xMilliInches - candidate.anchor.xMilliInches,
       entry.anchor.yMilliInches - candidate.anchor.yMilliInches,
       ) < 1_000)) continue;
+    // Different intent policies at one legal landing point are useful, but
+    // must not consume the entire option budget before the Agent sees another
+    // physical position. This is a presentation/search-diversity constraint,
+    // not a tactical preference or a replacement for Rules instantiation.
+    const nearbyOptionCount = options.filter((entry) => Math.hypot(
+      entry.anchor.xMilliInches - candidate.anchor.xMilliInches,
+      entry.anchor.yMilliInches - candidate.anchor.yMilliInches,
+    ) < 1_000).length;
+    if (nearbyOptionCount >= Math.max(1, Math.ceil(maximumOptions / 2))) {
+      continue;
+    }
     attemptedCandidateCount += 1;
     const profiles = candidate.modelProfiles || source.constraints.modelProfiles;
     const prefilterFailure = candidatePlacementPrefilterFailure(

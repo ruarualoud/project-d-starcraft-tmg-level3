@@ -224,6 +224,7 @@ export function createStarcraftTmgAgentAgentExperimentOrchestratorV1(
   const pauseReceipts = [];
   const recoveryReceipts = [];
   const recoverableFailuresByState = new Map();
+  const pendingRetryApprovalBySeat = new Map();
 
   async function readAuthority() {
     const anchor = bindings.player1;
@@ -420,6 +421,16 @@ export function createStarcraftTmgAgentAgentExperimentOrchestratorV1(
         "pauseAfterAppliedActions");
     const batchStart = appliedActionCount;
     let noProgressPasses = 0;
+    // Bind an explicit recovery approval to this exact Room state. A read-only
+    // handoff/preexecution window must not spend it before the Provider call;
+    // an actual decision attempt spends it, and a state change invalidates it.
+    if (input.retryProviderApproved === true) {
+      const approvedStateHash = lastProjection?.room?.stateHash
+        || (await readAuthority()).room?.stateHash;
+      for (const seatKey of SEAT_KEYS) {
+        pendingRetryApprovalBySeat.set(seatKey, approvedStateHash);
+      }
+    }
 
     while (status === "running") {
       const projection = await readAuthority();
@@ -436,11 +447,28 @@ export function createStarcraftTmgAgentAgentExperimentOrchestratorV1(
         if (status !== "running") break;
         const binding = bindings[seatKey];
         driveAttemptCount += 1;
-        const outcome = await binding.runtime.drive({
-          scope: binding.scope,
-          strategySkillSetHash: binding.strategySkillSetHash,
-          retry: true,
-        });
+        if (pendingRetryApprovalBySeat.has(seatKey)
+          && pendingRetryApprovalBySeat.get(seatKey)
+            !== lastProjection?.room?.stateHash) {
+          pendingRetryApprovalBySeat.delete(seatKey);
+        }
+        const retryApprovedForDrive = pendingRetryApprovalBySeat.has(seatKey);
+        let outcome;
+        try {
+          outcome = await binding.runtime.drive({
+            scope: binding.scope,
+            strategySkillSetHash: binding.strategySkillSetHash,
+            retry: retryApprovedForDrive,
+          });
+        } catch (error) {
+          pendingRetryApprovalBySeat.delete(seatKey);
+          throw error;
+        }
+        if (retryApprovedForDrive && !(outcome?.ok === true
+          && ["waiting_for_other_seat", "turn_handoff_observation_window",
+            "preexecution_search_started"].includes(outcome.outcome))) {
+          pendingRetryApprovalBySeat.delete(seatKey);
+        }
         if (outcome?.ok === true && outcome.outcome === "bot_action_applied") {
           const trace = safeTrace(outcome.trace);
           trajectories.push(trace);

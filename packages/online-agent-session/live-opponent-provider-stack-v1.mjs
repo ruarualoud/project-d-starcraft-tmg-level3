@@ -118,6 +118,21 @@ function routedStrategySnapshot(entries, ownFaction, opponentFaction) {
     skillSetHash: hashStarcraftTmgContract(body) });
 }
 
+function frozenStrategySnapshot(record, ownFaction, opponentFaction) {
+  const snapshot = record?.strategySkillSnapshot;
+  if (!snapshot) return null;
+  const { skillSetHash, ...body } = snapshot;
+  if (snapshot.ownFaction !== ownFaction
+    || snapshot.opponentFaction !== opponentFaction
+    || snapshot.frozenForMatch !== true
+    || !Array.isArray(snapshot.skills)
+    || snapshot.skills.length !== 3
+    || hashStarcraftTmgContract(body) !== skillSetHash) {
+    throw new Error("LIVE_OPPONENT_FROZEN_STRATEGY_SNAPSHOT_INVALID");
+  }
+  return freeze(clone(snapshot));
+}
+
 export async function createStarcraftTmgLiveOpponentProviderStackV1(
   options = {},
 ) {
@@ -140,13 +155,25 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
   }
   await mkdir(dataDirectory, { recursive: true, mode: 0o700 });
 
+  const scopeBody = {
+    gameId: "starcraft-tmg", roomId,
+    matchBindingHash: matchBinding.bindingHash, seatKey,
+  };
+  const scope = freeze({ ...scopeBody,
+    scopeKey: hashStarcraftTmgContract(scopeBody) });
+  const decisionStore = createSqliteStarcraftTmgLiveDecisionStoreV1({
+    filename: path.join(dataDirectory, "live-decisions.sqlite"),
+  });
+  const persistedDecision = await decisionStore.load(scope.scopeKey);
+
   const profiles = options.providerProfiles
     || STARCRAFT_TMG_TICKET_23_LIVE_PROVIDER_PROFILES_V1;
   const requestOutputLimit = options.requestOutputLimit
     ?? STARCRAFT_TMG_LIVE_REQUEST_OUTPUT_LIMIT;
   const bundle = options.characterBundle || createKerriganPrimalProductBundleV1();
-  const strategySkillSnapshot = routedStrategySnapshot(strategyEntries,
-    ownFaction, opponentFaction);
+  const strategySkillSnapshot = frozenStrategySnapshot(persistedDecision,
+    ownFaction, opponentFaction) || routedStrategySnapshot(strategyEntries,
+      ownFaction, opponentFaction);
   const principalSessionRef = `live-opponent-principal-${randomUUID()}`;
   const principalScopeHash = hashStarcraftTmgContract({
     roomId, seatKey, principalSessionRef,
@@ -276,9 +303,6 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
   const availabilityPort = createStarcraftTmgDeepSeekModelAvailabilityPortV1({
     credentialIngress: options.credentialIngress,
   });
-  const decisionStore = createSqliteStarcraftTmgLiveDecisionStoreV1({
-    filename: path.join(dataDirectory, "live-decisions.sqlite"),
-  });
   const decisionPort = createStarcraftTmgLiveFlashDecisionPortV1({
     providerSupervisor: supervisor,
     providerAttemptObserver: {
@@ -307,12 +331,6 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
     maxPlanningQueryRounds: options.maxPlanningQueryRounds,
     maxActionQueryRounds: options.maxActionQueryRounds,
     now,
-  });
-  const scope = freeze({
-    gameId: "starcraft-tmg",
-    roomId,
-    matchBindingHash: matchBinding.bindingHash,
-    seatKey,
   });
   const preflight = await decisionPort.preflight({
     scope,
@@ -374,7 +392,12 @@ export async function createStarcraftTmgLiveOpponentProviderStackV1(
     resumeClosedMatch: true,
   });
   if (opened?.ok !== true) {
-    throw new Error(opened?.reason || "LIVE_OPPONENT_MATCH_OPEN_FAILED");
+    const mismatch = opened?.bindingMismatch
+      ? `:${JSON.stringify(opened.bindingMismatch)}` : "";
+    const error = new Error(`${opened?.reason
+      || "LIVE_OPPONENT_MATCH_OPEN_FAILED"}${mismatch}`);
+    error.bindingMismatch = opened?.bindingMismatch || null;
+    throw error;
   }
 
   let closed = false;

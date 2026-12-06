@@ -7,7 +7,9 @@ export const STARCRAFT_TMG_LIVE_REQUEST_OUTPUT_LIMIT = 32_768;
 export function effectiveStarcraftTmgSemanticCorrectionsV1(choice) {
   const excluded = new Set((choice.outputCapacityRecoveries || [])
     .flatMap((entry) => entry.excludedSemanticAttemptKeys || []));
-  return Math.max(0, Number(choice.semanticCorrectionRounds || 0) - excluded.size);
+  return Math.max(0, Number(choice.semanticCorrectionRounds || 0)
+    - Number(choice.semanticCorrectionsAtRetryStart || 0)
+    - excluded.size);
 }
 
 export function planStarcraftTmgOutputCapacityRecoveryV1(choice, options = {}) {

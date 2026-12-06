@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "starcraft_tmg_companion_visual_prompt_set_v1",
+  "characterId": "starcraft.zagara",
+  "version": "v4",
+  "generator": "built_in_imagegen",
+  "referenceImages": [
+    {
+      "role": "official_commander_identity",
+      "path": "tmp/official-reference/zagara-official-commander-v2.png",
+      "sourceUrl": "https://bnetcmsus-a.akamaihd.net/cms/content_entry_media/J43PSKP4TE1R1443057457780.png"
+    },
+    {
+      "role": "sc2_model_anatomy",
+      "path": "tmp/official-reference/zagara-storymode-unit.jpg",
+      "sourceUrl": null,
+      "provenanceNote": "Existing local reference; precise historical download URL is not asserted."
+    }
+  ],
+  "basePrompt": "Create a square StarCraft II communications portrait of Zagara. Preserve the official elongated central cranial horn, wide swept blade-like side crest, narrow intelligent purple-red eyes, layered facial carapace, mandibular mouth structure, ribbed neck and high shoulder carapace. Use faithful SC2 cinematic/game-model 3D rendering with restrained violet-red organic rim light. Keep the face and crest readable at 96px. No added or removed limbs, horns, tusks or plates; no human face, anime styling, cute/foolish/vacant expression, smile, comedy, gore, text, logo or watermark.",
+  "states": {
+    "idle": "Neutral, composed predatory intelligence; frontal tight head-and-upper-shoulders crop.",
+    "speaking": "Neck slightly forward and upward; only the existing mandibular plates part slightly; intent commanding eyes and a subtle asymmetric head angle.",
+    "listening": "Whole head and upper neck turn about 10 degrees screen-right; eye focus leads; near/far crest planes show perspective; neck tendrils lag subtly.",
+    "alert_combat": "Head and central crest lower and drive forward; shoulder carapace lifts and widens; tendrils move slightly outward; controlled combat focus.",
+    "damaged_concerned": "Reaction without injury: head and neck recoil, crest tilts about 8 degrees screen-left, tendrils draw inward, one shoulder lowers, eyes show tactical concern.",
+    "reflective": "Head and central crest lower; gaze turns down screen-left; shoulders relax; tendrils draw inward; closed mouth plates and intelligent calculation."
+  }
+}

@@ -21,6 +21,57 @@ const argument = process.argv.find((entry) =>
 assert(argument, "--run-directory is required");
 const runDirectory = path.resolve(ROOT,
   argument.slice("--run-directory=".length));
+if (process.argv.includes("--provider-upstream-resume-only")) {
+  const seat = new DatabaseSync(path.join(runDirectory,
+    "seats/player2/bot-seat.sqlite"), { readOnly: true });
+  let persistedRecord;
+  try {
+    persistedRecord = JSON.parse(seat.prepare(
+      "SELECT record_json FROM sc_hosted_bot_seat_records LIMIT 1",
+    ).get().record_json);
+  } finally { seat.close(); }
+  const persistedFinding = persistedRecord.issues.find((entry) =>
+    entry.code === "provider_upstream_failed");
+  assert(persistedFinding, "the persisted upstream failure is required");
+  const finding = { ...persistedFinding };
+  delete finding.resolvedAt;
+  delete finding.resolution;
+  const record = { ...persistedRecord, lastAppliedStateRevision: 29,
+    inflight: null, issues: [finding] };
+  const attempts = new DatabaseSync(path.join(runDirectory,
+    "seats/player2/provider/provider-attempts.sqlite"), { readOnly: true });
+  let latestAttempt;
+  try {
+    latestAttempt = attempts.prepare(
+      "SELECT status, usage_known, dispatched_at, settled_at "
+        + "FROM sc_provider_attempts WHERE status = ? ORDER BY rowid DESC LIMIT 1",
+    ).get("failed");
+  } finally { attempts.close(); }
+  assert.equal(latestAttempt.status, "failed");
+  assert.equal(latestAttempt.usage_known, 0);
+  assert(latestAttempt.dispatched_at && latestAttempt.settled_at);
+  const options = { allowExistingRetryableFinding: true,
+    startedAt: new Date(Date.parse(finding.occurredAt) + 1000).toISOString() };
+  assert.equal(isStarcraftTmgHistoricalResumeFindingV1(finding, options), true,
+    "a settled historical Provider 5xx must admit an explicit later resume");
+  assert.equal(isStarcraftTmgHistoricalResumeFindingV1(finding,
+    { ...options, allowExistingRetryableFinding: false }), false);
+  assert.equal(isStarcraftTmgHistoricalResumeFindingV1(finding,
+    { ...options, startedAt: finding.occurredAt }), false);
+  for (const code of ["provider_authentication_failed",
+    "provider_payment_required", "provider_http_rejected",
+    "provider_budget_exceeded", "REPLAY_MISMATCH"]) {
+    assert.equal(isStarcraftTmgHistoricalResumeFindingV1(
+      { ...finding, code }, options), false);
+  }
+  assert.equal(reconcileStarcraftTmgBotSeatReplayIssuesV1(record,
+    options.startedAt).find((entry) => entry.code === finding.code)
+    .resolvedAt, undefined, "restart alone cannot close the failed issue");
+  console.log(JSON.stringify({ passed: true, stateRevision: 29,
+    historicalUpstreamResumeAdmitted: true, newerAndAuthorityFailuresBlock: true,
+    providerCalls: 0, roomMutations: 0, costCny: 0 }));
+  process.exit(0);
+}
 if (process.argv.includes("--proposal-recovery-parity-only")) {
   const db = new DatabaseSync(path.join(runDirectory,
     "seats/player2/bot-seat.sqlite"), { readOnly: true });
@@ -235,22 +286,36 @@ if (process.argv.includes("--provider-timeout-recovery-only")) {
     ).get().record_json);
   } finally { db.close(); }
   const finding = record.issues.find((entry) =>
-    entry.code === "provider_transport_timeout" && !entry.resolvedAt);
-  assert(finding, "reproduce the actual unresolved r7 transport timeout");
-  assert.equal(record.lastAppliedStateRevision, 7);
+    new Set(["provider_transport_timeout", "timed_out"]).has(entry.code)
+      && !entry.resolvedAt);
+  assert(finding, "reproduce an actual unresolved Provider timeout");
+  const previousRevision = record.lastAppliedStateRevision;
+  assert(Number.isSafeInteger(previousRevision) && previousRevision > 0);
   assert.equal(record.inflight, null);
   const options = { allowExistingRetryableFinding: true,
     startedAt: new Date(Date.parse(finding.occurredAt) + 1000).toISOString() };
   const regressions = [];
+  const settledSupervisorTimeout = { ...finding, code: "timed_out" };
+  if (!isStarcraftTmgHistoricalResumeFindingV1(
+    settledSupervisorTimeout, options)) {
+    regressions.push("settled_supervisor_timeout_cannot_resume");
+  }
+  if (isStarcraftTmgHistoricalResumeFindingV1(
+    settledSupervisorTimeout, { ...options,
+      allowExistingRetryableFinding: false })) {
+    regressions.push("new_supervisor_timeout_was_waived");
+  }
   if (!isStarcraftTmgHistoricalResumeFindingV1(finding, options)) {
     regressions.push("settled_historical_timeout_cannot_resume");
   }
   const lastTrace = record.traces.at(-1);
   const recovered = { ...record, driveStatus: "action_applied_replay_verified",
-    lastAppliedStateRevision: 8, lastReplayMatchesCurrent: true,
+    lastAppliedStateRevision: previousRevision + 1,
+    lastReplayMatchesCurrent: true,
     lastReceiptHash: "timeout-recovery-verification-receipt",
     traces: [...record.traces, { ...lastTrace,
-      stateHash: record.lastAttemptedStateHash, postStateRevision: 8,
+      stateHash: record.lastAttemptedStateHash,
+      postStateRevision: previousRevision + 1,
       applyReceiptHash: "timeout-recovery-verification-receipt",
       replayMatchesCurrent: true }] };
   if (!reconcileStarcraftTmgBotSeatReplayIssuesV1(recovered, options.startedAt)
@@ -281,7 +346,7 @@ if (process.argv.includes("--provider-timeout-recovery-only")) {
     assert(reconcileStarcraftTmgBotSeatReplayIssuesV1({ ...recovered,
       issues: [{ ...finding, code }] }, options.startedAt)[0].resolvedAt);
   }
-  console.log(JSON.stringify({ ok: true, stateRevision: 7,
+  console.log(JSON.stringify({ ok: true, stateRevision: previousRevision,
     recoveredCodes: STARCRAFT_TMG_RECOVERABLE_PROVIDER_FINDING_CODES_V1,
     newFailuresStillBlock: true, historicalSuccessCannotClearLaterFailure: true,
     providerCalls: 0, roomMutations: 0, existingPassedModesRepeated: false }));

@@ -397,6 +397,15 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
   const configuredPromptPack = MATCH_MODES[configuredMatchMode];
   const autoDriveIntervalMs = Math.max(100,
     Number(options.autoDriveIntervalMs || 750));
+  const observePerformance = typeof options.observePerformance === "function"
+    ? options.observePerformance : null;
+  function markPerformance(stage, seatKey, started) {
+    if (!observePerformance) return;
+    try {
+      observePerformance({ stage, seatKey,
+        elapsedMs: Math.round(performance.now() - started) });
+    } catch {}
+  }
   for (const method of ["readRoom", "legalSpace", "previewAction",
     "confirmPreview", "claimControl", "applyAction", "replayRoom"]) {
     if (typeof room?.[method] !== "function") {
@@ -497,12 +506,18 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
   }
 
   async function readAuthority(record, seatToken, currentProjection = null) {
+    let stageStarted = performance.now();
     const projection = currentProjection
       || await readProjection(record, seatToken);
+    markPerformance("authority_room_projection", record.scope.seatKey,
+      stageStarted);
+    stageStarted = performance.now();
     const legal = await room.legalSpace({
       roomId: record.scope.roomId,
       seatToken,
     });
+    markPerformance("authority_legal_space", record.scope.seatKey,
+      stageStarted);
     if (legal?.ok !== true) {
       throw Object.assign(new Error(legal?.message || legal?.reason
         || "BOT_LEGAL_SPACE_FAILED"), {
@@ -518,9 +533,13 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
     // it still needs a revision-bound spatial observation. The observation is
     // part of decision/memory/replay provenance and must not disappear merely
     // because Rules currently exposes one legal choice.
+    stageStarted = performance.now();
     const spatialObservation = spatialObservationProjector
       ? await spatialObservationProjector({ roomProjection: projection,
         legalSpace }) : null;
+    markPerformance("authority_spatial_observation", record.scope.seatKey,
+      stageStarted);
+    stageStarted = performance.now();
     const spatialActionSpace = !forcedFiniteOnly && spatialRuntime
       ? await spatialRuntime.actionSpace({ roomProjection: projection,
         legalSpace, spatialObservation })
@@ -541,6 +560,8 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
         parameterDomains: clone(legalSpace.parameterDomains || []),
         trainingTruth: false,
       }, "actionSpaceHash");
+    markPerformance("authority_action_space", record.scope.seatKey,
+      stageStarted);
     return { projection, legalSpace, spatialObservation, spatialActionSpace };
   }
 
@@ -627,29 +648,36 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
   async function executeApply(record, seatToken) {
     const request = record.inflight?.applyRequest;
     if (!request) throw new Error("BOT_APPLY_REQUEST_MISSING");
+    let stageStarted = performance.now();
     const applied = await room.applyAction({
       roomId: record.scope.roomId,
       seatToken,
       ...clone(request),
     });
+    markPerformance("apply_action", record.scope.seatKey, stageStarted);
     if (applied?.ok !== true) {
       throw Object.assign(new Error(applied?.reason || "BOT_APPLY_FAILED"), {
         code: applied?.reason || "BOT_APPLY_FAILED",
         severity: highSeverity(applied?.reason) ? "High" : "Medium",
       });
     }
+    stageStarted = performance.now();
     const replay = await room.replayRoom({
       roomId: record.scope.roomId,
       seatToken,
     });
+    markPerformance("replay_room", record.scope.seatKey, stageStarted);
     if (replay?.ok !== true || replay.matchesCurrent !== true) {
       throw Object.assign(new Error("Room replay does not match current state"), {
         code: "REPLAY_MISMATCH",
         severity: "High",
       });
     }
+    stageStarted = performance.now();
     const memory = await recordOutcome(record, record.inflight.authority,
       applied, record.inflight.actionIntent);
+    markPerformance("record_outcome", record.scope.seatKey, stageStarted);
+    stageStarted = performance.now();
     const trace = seal({
       schemaVersion:
         `${STARCRAFT_TMG_HOSTED_BOT_SEAT_RUNTIME_VERSION}.trace`,
@@ -749,13 +777,18 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
       reviewStatus: "raw",
       trainingTruth: false,
     }, "traceHash");
+    markPerformance("seal_action_trace", record.scope.seatKey, stageStarted);
     return { applied, replay, trace };
   }
 
   async function executeSelectedDecision(record, scopeValue, seatToken) {
     const decision = record.inflight.decision;
     const authority = record.inflight.authority;
+    let stageStarted = performance.now();
     record = await persist(record, { driveStatus: "previewing" });
+    markPerformance("persist_before_preview", scopeValue.seatKey,
+      stageStarted);
+    stageStarted = performance.now();
     const preview = await room.previewAction({
       roomId: scopeValue.roomId,
       seatToken,
@@ -768,6 +801,7 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
       expectedStateHash: authority.stateHash,
       occurredAt: iso(now(), "now"),
     });
+    markPerformance("preview_action", scopeValue.seatKey, stageStarted);
     if (preview?.ok !== true) {
       const code = typedRejectedCode(preview, "BOT_PREVIEW_FAILED");
       throw Object.assign(new Error(preview?.message || preview?.reason
@@ -779,6 +813,7 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
     }
     let confirmationId = null;
     if (preview.confirmationRequired) {
+      stageStarted = performance.now();
       const confirmed = await room.confirmPreview({
         roomId: scopeValue.roomId,
         seatToken,
@@ -787,6 +822,7 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
         previewContentHash: preview.preview.previewSeal.contentHash,
         occurredAt: iso(now(), "now"),
       });
+      markPerformance("confirm_preview", scopeValue.seatKey, stageStarted);
       if (confirmed?.ok !== true) {
         throw Object.assign(new Error(
           confirmed?.reason || "BOT_CONFIRM_FAILED"), {
@@ -796,11 +832,13 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
       }
       confirmationId = confirmed.confirmation.confirmationId;
     }
+    stageStarted = performance.now();
     const control = await room.claimControl({
       roomId: scopeValue.roomId,
       seatToken,
       sessionId: `hosted-bot-seat:${scopeValue.scopeKey}`,
     });
+    markPerformance("claim_control", scopeValue.seatKey, stageStarted);
     if (control?.ok !== true) {
       throw Object.assign(new Error(control?.reason || "BOT_CONTROL_FAILED"), {
         code: control?.reason || "BOT_CONTROL_FAILED",
@@ -817,10 +855,17 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
       idempotencyKey: record.inflight.idempotencyKey,
       occurredAt: iso(now(), "now"),
     };
+    stageStarted = performance.now();
     record = await persist(record, { driveStatus: "applying",
       inflight: record.inflight });
+    markPerformance("persist_before_apply", scopeValue.seatKey,
+      stageStarted);
+    stageStarted = performance.now();
     const result = await executeApply(record, seatToken);
+    markPerformance("execute_apply_total", scopeValue.seatKey,
+      stageStarted);
     const appliedAt = iso(now(), "now");
+    stageStarted = performance.now();
     record = await persist(record, {
       lifecycle: result.applied.envelope?.state?.terminal
         || result.applied.envelope?.state?.gameOver ? "completed" : "active",
@@ -841,10 +886,13 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
       lastPreviewFailure: null,
       inflight: null,
     });
+    markPerformance("persist_applied_trace", scopeValue.seatKey,
+      stageStarted);
     return { record, trace: result.trace };
   }
 
   async function runDrive(scopeValue, input) {
+    const driveStarted = performance.now();
     let record = records.get(scopeValue.scopeKey)
       || await store.load(scopeValue.scopeKey);
     if (!record) return deepFreeze({ ok: false,
@@ -894,6 +942,8 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
       }
       authorityValue = await readAuthority(record, credential.seatToken,
         observedProjection);
+      markPerformance("initial_authority_complete", scopeValue.seatKey,
+        driveStarted);
       const state = authorityValue.projection.state || {};
       record = await persist(record, {
         lastObservedStateRevision: authorityValue.projection.room.stateRevision,
@@ -1044,6 +1094,7 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
         lastAttemptedStateHash: authorityValue.projection.room.stateHash,
         preexecutionDeferralStateHash: null,
       });
+      const decisionStarted = performance.now();
       const rawDecision = await decisionPort.decide(deepFreeze({
         schemaVersion:
           `${STARCRAFT_TMG_HOSTED_BOT_SEAT_RUNTIME_VERSION}.decision-request`,
@@ -1065,8 +1116,12 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
         applyAuthority: false,
         trainingTruth: false,
       }));
+      markPerformance("decision_port_complete", scopeValue.seatKey,
+        decisionStarted);
+      const planStarted = performance.now();
       const decision = normalizeDecision(rawDecision, authorityValue);
       const planned = await preparePlan(record, authorityValue, decision);
+      markPerformance("plan_prepared", scopeValue.seatKey, planStarted);
       const authority = {
         stateRevision: authorityValue.projection.room.stateRevision,
         stateHash: authorityValue.projection.room.stateHash,
@@ -1096,11 +1151,16 @@ export function createStarcraftTmgHostedBotSeatRuntimeV1(options = {}) {
         })}`,
         applyRequest: null,
       };
+      const persistenceStarted = performance.now();
       record = await persist(record, { driveStatus: "decision_selected",
         inflight });
+      markPerformance("persist_selected_decision", scopeValue.seatKey,
+        persistenceStarted);
       const completed = await executeSelectedDecision(
         record, scopeValue, credential.seatToken,
       );
+      markPerformance("bot_drive_complete", scopeValue.seatKey,
+        driveStarted);
       record = completed.record;
       return deepFreeze({ ok: true, outcome: "bot_action_applied",
         projection: project(record, true), trace: completed.trace });

@@ -57,6 +57,8 @@ import { loadPortableFoundationalStrategyPackV2 } from
   "../../packages/strategy-skills/portable-foundational-skill-pack-loader-v2.mjs";
 import { routeOfficialCurrentProductStrategySkillsV1 } from
   "../../packages/strategy-skills/current-product-strategy-routing-v1.mjs";
+import { deriveAssaultChoiceTeachStrategyPackV1 } from
+  "../../packages/strategy-skills/assault-choice-teach-patch-v1.mjs";
 import { hash } from "../../packages/skill-production/common.mjs";
 import { loadOfficialDevelopmentTrancheSourceLockFixtureV1 } from
   "./official-development-tranche-source-lock-fixture-v1.mjs";
@@ -551,6 +553,12 @@ export async function createTicket20HumanAgentDemoFixtureV1(options = {}) {
   const formalStandard2000 = options.roomProfile === "standard_2000_live";
   const standard2000 = formalStandard2000
     || options.roomProfile === "standard_2000";
+  const resumedAggregate = options.resumeRoom === true
+    ? await options.roomStore?.loadRoom(roomId) : null;
+  const resumedProductRuntimeVersion = String(
+    resumedAggregate?.envelope?.matchBinding?.rulesRuntimeBinding
+      ?.runtimeVersion || "",
+  ).trim() || null;
   const serverSeatPlan = [{
     label: "human",
     seatKey: "player1",
@@ -585,6 +593,8 @@ export async function createTicket20HumanAgentDemoFixtureV1(options = {}) {
       rulesRuntime = createOfficialCurrentProductMatchRuntimeV1({
         dataset: source.dataset,
         state,
+        ...(resumedProductRuntimeVersion
+          ? { runtimeVersion: resumedProductRuntimeVersion } : {}),
       });
       state.phase = "start_of_round";
       state.stage = "mission_start_of_round";
@@ -754,12 +764,12 @@ export async function createTicket20HumanAgentDemoFixtureV1(options = {}) {
     authorityEngine,
     ...(options.roomStore ? { roomStore: options.roomStore } : {}),
     now,
-    checkpointInterval: 8,
+    checkpointInterval: options.checkpointInterval ?? 8,
     characterReleaseChannel: "development_internal",
   });
   let createdRoom;
   if (options.resumeRoom === true) {
-    const aggregate = await roomRuntime.roomStore.loadRoom(roomId);
+    const aggregate = resumedAggregate;
     const resumeCredentials = options.resumeCredentials;
     ensure(aggregate?.envelope?.matchBinding?.bindingHash
       && resumeCredentials?.human?.seatToken
@@ -861,12 +871,14 @@ export async function createTicket20HumanAgentDemoFixtureV1(options = {}) {
       roomStore: roomRuntime.roomStore,
       rulesRuntime,
       seatKey: "player2",
+      observeFormationProgress: options.observeFormationProgress,
     });
   const humanSpatialRulesQuery =
     createStarcraftTmgRoomBackedSpatialRulesQueryAdapterV1({
       roomStore: roomRuntime.roomStore,
       rulesRuntime,
       seatKey: "player1",
+      observeFormationProgress: options.observeFormationProgress,
     });
   const spatialRuntime = createStarcraftTmgSpatialActionQueryRuntimeV1({
     rulesQuery: spatialRulesQuery.query,
@@ -897,6 +909,7 @@ export async function createTicket20HumanAgentDemoFixtureV1(options = {}) {
     now,
     autoDriveIntervalMs: options.autoDriveIntervalMs || 500,
     deferForPreexecution: options.enableSpatialPreexecution === true,
+    observePerformance: options.observeBotPerformance,
     ...(options.physicalAgentPort ? {
       physicalAgentPort: options.physicalAgentPort,
     } : {}),
@@ -973,8 +986,16 @@ export async function createTicket20AgentAgentDemoFixtureV1(options = {}) {
       path.dirname(fileURLToPath(import.meta.url)), "../..")),
     manifest: STARCRAFT_TMG_TICKET_18_PORTABLE_STRATEGY_PACK_V2,
   });
-  const strategySkillEntries = portable.foundational.entries;
-  const manifestRefs = STARCRAFT_TMG_TICKET_18_PORTABLE_STRATEGY_PACK_V2
+  const derivedStrategyPack = options.assaultChoiceTeachPatch === true
+    ? deriveAssaultChoiceTeachStrategyPackV1({
+      manifest: portable.manifest,
+      entries: portable.foundational.entries,
+    }) : null;
+  const strategyManifest = derivedStrategyPack?.manifest
+    || STARCRAFT_TMG_TICKET_18_PORTABLE_STRATEGY_PACK_V2;
+  const strategySkillEntries = derivedStrategyPack?.entries
+    || portable.foundational.entries;
+  const manifestRefs = strategyManifest
     .entries.map((entry) => ({
       id: entry.skillId,
       hash: entry.skillHash,
@@ -1005,7 +1026,7 @@ export async function createTicket20AgentAgentDemoFixtureV1(options = {}) {
     routeOfficialCurrentProductStrategySkillsV1({
       state: aggregate.envelope.state,
       seatKey,
-      manifest: STARCRAFT_TMG_TICKET_18_PORTABLE_STRATEGY_PACK_V2,
+      manifest: strategyManifest,
       loadedEntries: strategySkillEntries,
     }),
   ]));
@@ -1118,6 +1139,7 @@ export async function createTicket20AgentAgentDemoFixtureV1(options = {}) {
     now,
     autoDriveIntervalMs: options.autoDriveIntervalMs || 500,
     deferForPreexecution: options.enableSpatialPreexecution === true,
+    observePerformance: options.observeBotPerformance,
     ...(options.player1PhysicalAgentPort ? {
       physicalAgentPort: options.player1PhysicalAgentPort,
     } : {}),
@@ -1235,6 +1257,8 @@ export async function createTicket20AgentAgentDemoFixtureV1(options = {}) {
     strategySkillRefs: Object.freeze(manifestRefs),
     strategySkillEntries: Object.freeze(strategySkillEntries),
     strategySkills: Object.freeze(strategySkillEntries.map((entry) => entry.skill)),
+    strategyManifest,
+    strategyPackDerivationReceipt: derivedStrategyPack?.receipt || null,
     orchestrator,
     player1Runtime,
     player1Scope,

@@ -332,6 +332,8 @@ export function createStarcraftTmgRoomBackedSpatialRulesQueryAdapterV1(
           state: aggregate.envelope.state,
           domain,
           request: args,
+          ...(typeof options.observeFormationProgress === "function"
+            ? { observeProgress: options.observeFormationProgress } : {}),
           instantiate: (...instantiateArgs) =>
             rulesRuntime.instantiate(...instantiateArgs),
           instantiateOptions: {
