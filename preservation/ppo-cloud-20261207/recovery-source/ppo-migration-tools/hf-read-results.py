@@ -77,9 +77,14 @@ def collect(name):
             if seat=='ppo':assert path=='experiments/cloud-selfplay-20261205-pair01/preservation/ppo-cutover/'+sha+'.sealed'
             elif seat in ('wave3','old-table-observer'):
                 ledger=b/('receipts/wave3/hf-public-reports-intake.json' if seat=='wave3' else 'receipts/ppo/hf-old-wave1-intake.json')
-                assert path==next(row['objectPath'] for row in load(ledger)['rows'] if row['batch']==batch)
+                declared=next(row['objectPath'] for row in load(ledger)['rows'] if row['batch']==batch)
+                if seat=='wave3':
+                    assert path in (declared,'migration/wave3/'+sha+'.gpg')
+                else:assert path==declared
             else:assert path==req['objectPath']
             checked={k:item[k] for k in ('batch','bytes','sha256','path','commit','repo','fullGetVerified','idempotency')}
+            if seat=='wave3' and path!=declared:
+                checked.update(requestedPath=declared,storedUnderCipherHashWithShortSuffix=True)
             if batch in out:assert all(out[batch][k]==checked[k] for k in ('bytes','sha256','path','commit'))
             out[batch]=checked
         write(receipt,out)
