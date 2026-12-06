@@ -1,0 +1,20 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+const [w,d,mode]=process.argv.slice(2);
+const {readVerifiedPpoSourceTrajectory}=await import(pathToFileURL(path.join(w,'scripts/lib/ppo-trajectory-file.mjs')));
+const reference=JSON.parse(await fs.readFile(path.join(d,'inventory.public.json')));
+global.gc();global.gc();const heap=process.memoryUsage().heapUsed,start=process.cpuUsage();
+const result=await readVerifiedPpoSourceTrajectory({directory:path.join(d,'measure-input')},t=>{
+ const h=createHash('sha256');for(const step of t.steps)h.update(JSON.stringify(step));const dig=h.digest('hex');assert.equal(dig,reference.digest);return dig;
+});
+const count=result.trajectory.steps.length;
+const shared=result.trajectory.steps.filter(row=>row.actorInput.publicHistoryPrefix===row.actorInput.viewerState.log).length;
+assert.equal(count,reference.seatViews);assert.equal(shared,mode==='before'?0:count);
+for(let i=1;i<count;i+=2)assert.notEqual(result.trajectory.steps[i].actorInput.publicHistoryPrefix,result.trajectory.steps[i-1].actorInput.publicHistoryPrefix);
+assert.throws(()=>result.trajectory.steps.at(-1).actorInput.publicHistoryPrefix[0].round=-1);
+global.gc();global.gc();const retainedHeapBytes=process.memoryUsage().heapUsed-heap,cpu=process.cpuUsage(start);
+const report={mode,room:reference.room,finalStateHash:reference.finalStateHash,views:count,digest:result.trajectory?reference.digest:null,sharedSameSeatPrefixes:shared,crossSeatAliases:0,retainedHeapBytes,cpuMs:(cpu.user+cpu.system)/1000,trainingTruth:false};
+await fs.writeFile(path.join(d,mode+'-measured.public.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify(report));

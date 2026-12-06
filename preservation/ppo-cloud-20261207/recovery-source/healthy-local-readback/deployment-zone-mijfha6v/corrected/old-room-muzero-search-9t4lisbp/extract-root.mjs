@@ -1,0 +1,21 @@
+import fs from 'node:fs/promises';import {createReadStream} from 'node:fs';import {createInterface} from 'node:readline';import {DatabaseSync} from 'node:sqlite';import {join} from 'node:path';import {pathToFileURL} from 'node:url';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+const [work,review,out]=process.argv.slice(2);
+const {hashStarcraftTmgContract:hash}=await import(pathToFileURL(join(work,'packages/authoritative-engine/referee-crypto-v1.mjs')));
+const {verifyPolicy,evaluate}=await import(pathToFileURL(join(work,'packages/ppo/actor-critic-v1.mjs')));
+const read=async p=>JSON.parse(await fs.readFile(p));
+const proof=await read(join(review,'first-terminal-external-readback.public.json'));
+const room=proof.restoredRoom,policy=await read(join(room,'behavior-checkpoint.json'));verifyPolicy(policy);
+const sql=new DatabaseSync(join(room,'room.sqlite'),{readOnly:true});
+const receipts=sql.prepare('select payload_json from sc_public_journal where room_id=? and sequence=?');
+const input=createReadStream(join(room,'samples.ndjson'));const lines=createInterface({input,crlfDelay:Infinity});let target;
+try{for await(const line of lines){const row=JSON.parse(line);if((row.movementOptions?.length??0)<2)continue;
+ const next=JSON.parse(receipts.get(proof.room,row.stateRevision+2).payload_json).payload;
+ assert.equal(next.preStateHash,row.stateHash);assert.equal(next.legalSpaceHash,row.legalSpaceHash);
+ assert.equal(hash(row.observation),row.observationHash);assert.equal(policy.policyId,row.policyId);
+ assert.deepEqual(row.candidateOrder,row.observation.candidates.map(c=>c.key));assert.equal(new Set(row.candidateOrder).size,row.candidateOrder.length);
+ assert.deepEqual(row.candidateOrder,row.candidateProposals.map(p=>p.kind==='finite'?p.actionKey:hash(p)));
+ const forward=evaluate(policy,row.observation);assert.deepEqual(forward.probabilities,row.probabilities);assert.equal(forward.value,row.oldValue);
+ target={room:proof.room,archiveSha256:proof.archiveSha256,revision:row.stateRevision,seat:row.toPlay,legalSpaceHash:row.legalSpaceHash,stateHash:row.stateHash,observationHash:row.observationHash,policyId:policy.policyId,modelSchema:policy.schema,modelComponents:Object.keys(policy).filter(k=>['actor','critic','dynamics','representation','reward','prediction'].includes(k)),candidateCount:row.candidateOrder.length,movementOptions:row.movementOptions.length,behaviorProbabilitiesReproduced:true,storedNetworkCapabilities:{learnedDynamics:Object.hasOwn(policy,'dynamics'),rewardHead:Object.hasOwn(policy,'reward')},inputFileSha256:createHash('sha256').update(JSON.stringify(row.observation)).digest('hex'),trainingTruth:false};
+ await fs.writeFile(join(out,'root-input.json'),JSON.stringify(row.observation),{flag:'wx',mode:0o600});
+ break;}}finally{lines.close();input.destroy();sql.close();}
+assert.ok(target);await fs.writeFile(join(out,'root-check.public.json'),JSON.stringify(target,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify(target));

@@ -1,0 +1,6 @@
+import inspector from 'node:inspector/promises';import fs from 'node:fs/promises';import path from 'node:path';import {fileURLToPath} from 'node:url';
+const out=path.dirname(fileURLToPath(import.meta.url)),room='ppo-v31-42f73627-02bb-4f44-bd80-895b5cd8e912',roomPath=path.join(out,room);const stream=new inspector.Session();stream.connect();
+const rename=fs.rename.bind(fs);let stage='init';
+fs.rename=async function(from,to){const v=await rename(from,to);
+if(to===path.join(roomPath,'behavior-checkpoint.json')&&stage==='init'){await stream.post('Profiler.enable');await stream.post('Profiler.setSamplingInterval',{interval:3000});await stream.post('Profiler.start');stage='steps';}
+else if(to===path.join(roomPath,'progress.public.json')&&stage==='steps'){const {profile}=await stream.post('Profiler.stop');const row=JSON.parse(await fs.readFile(to,'utf8'));await fs.writeFile(path.join(out,'step-r'+row.revision+'.cpuprofile'),JSON.stringify(profile));if(row.revision<8)await stream.post('Profiler.start');else {stage='done';stream.disconnect();}}return v};

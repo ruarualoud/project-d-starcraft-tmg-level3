@@ -1,0 +1,33 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {gzipSync} from 'node:zlib';
+import assert from 'node:assert/strict';
+const [work,proofPath,terminalPath,out]=process.argv.slice(2);
+const read=async p=>JSON.parse(await fs.readFile(p,'utf8'));
+const mod=rel=>import(pathToFileURL(path.join(work,rel)));
+const proof=await read(proofPath), terminal=await read(terminalPath);
+assert.equal(proof.room,terminal.room);
+const {openWave3EngineeringStoreV1}=await mod('scripts/support/wave3-room-boundary-fixture-v1.mjs');
+const {loadPpoV31Inputs}=await mod('scripts/support/starcraft-ppo-v31-host-v1.mjs');
+const start=openWave3EngineeringStoreV1({directory:proof.restoredRoom,filename:'room.sqlite',readOnly:true});
+const end=openWave3EngineeringStoreV1({directory:terminal.restoredRoom,filename:'room.sqlite',readOnly:true});
+const first=(await start.loadOwnedRoom(proof.room)).envelope;
+assert.equal(first.stateHash,proof.stateHash);assert.equal(first.stateRevision,30);
+const entries=[];
+for(let i=first.privateJournalSequence+1; entries.length<12;++i){
+ const row=await end.loadPrivateJournalEntryAt(proof.room,i);assert.ok(row,'missing '+i);
+ const p=row.payload;
+ if(entries.length===0&&i===first.privateJournalSequence+1)console.log('journal format',Object.keys(p));
+ const receipt=p.payload?.receipt;
+ if(!receipt || receipt.preStateRevision<first.stateRevision)continue;
+ assert.equal(receipt.preStateRevision,30+entries.length);
+ assert.equal(receipt.preStateHash,entries.at(-1)?.postStateHash??first.stateHash);
+ entries.push(receipt);
+}
+start.close();end.close();
+const {inputs}=await loadPpoV31Inputs(work); const ctx=inputs.context;
+console.log('context',Object.keys(ctx),Object.keys(inputs));
+const data={context:ctx,sourceRevision:await inputs.read(ctx.manifest.source.sourceRevisionRef),authority:await read(path.join(proof.restoredRoom,'authority.json')),scope:await read(path.join(proof.restoredRoom,'scope.json')),root:first,receipts:entries};
+const text=JSON.stringify(data); const b=gzipSync(text,{level:6}); await fs.writeFile(path.join(out,'fixture.json.gz'),b,{flag:'wx',mode:0o600});
+console.log('fixture bytes',text.length,b.length,'roots',first.stateRevision,entries.at(-1).postStateRevision);

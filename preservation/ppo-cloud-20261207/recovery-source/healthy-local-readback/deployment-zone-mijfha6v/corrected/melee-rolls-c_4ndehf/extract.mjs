@@ -1,0 +1,9 @@
+import fs from 'node:fs/promises';import path from 'node:path';import {gzipSync} from 'node:zlib';import {pathToFileURL} from 'node:url';import assert from 'node:assert/strict';
+const [w,dir,out,rev]=process.argv.slice(2),imp=r=>import(pathToFileURL(path.join(w,r)));const {openWave3EngineeringStoreV1}=await imp('scripts/support/wave3-room-boundary-fixture-v1.mjs');const {projectStarcraftTmgStateForViewerV3:project}=await imp('packages/room-runtime/in-memory-room-v1.mjs');
+const store=openWave3EngineeringStoreV1({directory:dir,filename:'room.sqlite',readOnly:true});let envelope;try{({envelope}=await store.loadOwnedRoom(path.basename(dir)))}finally{store.close()}
+assert.equal(envelope.stateRevision,Number(rev));const {state}=envelope;const parent=state.pendingOfficialMeleePoolChoice;
+assert.ok(parent);const sample=JSON.parse(await fs.readFile(path.join(out,'sample-'+rev+'.json'),'utf8'));assert.equal(sample.stateHash,envelope.stateHash);
+await fs.writeFile(path.join(out,'envelope-'+rev+'.private.json.gz'),gzipSync(JSON.stringify(envelope),{level:1}),{flag:'wx',mode:0o600});
+const policy=await fs.readFile(path.join(dir,'behavior-checkpoint.json'));const dest=path.join(out,'behavior-checkpoint.json');if(rev==='294')await fs.writeFile(dest,policy,{flag:'wx'});else assert.deepEqual(await fs.readFile(dest),policy);
+const shown={};for(const seat of ['player1','player2']){const view=project(state,seat);shown[seat]=(view.log??[]).slice(-4).map(row=>({action:row.action?.actionType,events:(row.events??[]).map(e=>({type:e.type,keys:Object.keys(e)}))}));}
+console.log(JSON.stringify({rev,phase:state.phase,stage:parent.stage,keys:Object.keys(parent),currentKeys:Object.keys(parent.current??{}),targetIdx:parent.targetIndex,targetCount:parent.targets.length,sampleChoices:sample.candidateOrder.length,action:sample.semantic.actionType,shown}));
