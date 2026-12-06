@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';import {gunzipSync} from 'node:zlib';import {pathToFileURL} from 'node:url';
+const dir=import.meta.dirname,prev=path.resolve(dir,'../p1-yield-window-v1');
+const unpack=async n=>JSON.parse(gunzipSync(await fs.readFile(path.join(prev,n+'.private.gz'))));
+const {inspectConditionalRunForPair}=await import(pathToFileURL(path.join(process.cwd(),'packages/online-agent-session/changed-ranged-pair-query-v1.mjs')));
+const [s,i,old]=await Promise.all([unpack('G.state'),unpack('G.input'),fs.readFile(path.join(prev,'G-role/result.public.json'),'utf8').then(JSON.parse)]);
+const q=old.queryTimings[0],a=i.spatialActionSpace.authority;
+const skipped=await inspectConditionalRunForPair(s,a,q.args,{...q.result,directions:q.result.directions.map((d,k)=>k===0?{...d,relation:'geometry_allows'}:d)});
+assert.equal(skipped.status,'not_requested');
+const timedOut=await inspectConditionalRunForPair(s,a,q.args,q.result,1);assert.equal(timedOut.status,'unknown');
+const r=await inspectConditionalRunForPair(s,a,q.args,q.result);
+await fs.writeFile(path.join(dir,'smoke-G.public.json'),JSON.stringify({skipped,timedOut,r},null,2));
+console.log(JSON.stringify(r));assert.equal(r.status,'witness');assert.equal(r.weapon,'Energy Blast');

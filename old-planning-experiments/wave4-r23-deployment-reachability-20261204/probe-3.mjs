@@ -1,0 +1,1 @@
+export async function run(c){c.arms={Gate:await c.factory(-1450,0,'Gate')};return 'wait';}

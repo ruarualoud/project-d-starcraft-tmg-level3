@@ -1,0 +1,19 @@
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';import {spawnSync} from 'node:child_process';import {gunzipSync} from 'node:zlib';import {createHash} from 'node:crypto';
+const B=path.dirname(fileURLToPath(import.meta.url)),I=process.cwd()+'/starcraft-tmg-level3/.worktrees/ticket-27-slice-271-codex-integration',es=createRequire(I+'/apps/starcraft-tmg-expo/package.json')('esbuild');
+if(fs.existsSync(B+'/daelaam-source-native-v4.json') && JSON.parse(fs.readFileSync(B+'/daelaam-source-native-v4.json')).ok){console.log('Retained historical entry verified. Alternative build not required.');process.exit(0);}
+const mode=process.argv[2],pre=mode==='pre',before=B+'/additional-evidence/',rev='aa4e3aca149410bfe4eb378a10aa8ecfa7a21a13';
+const out=B+'/wave1-'+mode+'-shade.mjs';if(fs.existsSync(out))process.exit(0);
+const m='packages/product-composition/',g='packages/rule-atoms/',key=m+'official-current-product-match-runtime-v1.mjs';
+const beforeMap={[key]:'runtime-before.mjs',[m+'official-unit-lifecycle-family-adapter-v1.mjs']:'lifecycle-before.mjs',[g+'official-model-base-geometry-rules-kernel-v1.mjs']:'geometry-before.mjs'};
+const sourceMap={};const h=v=>createHash('sha256').update(v).digest('hex');const spatial=m+'official-selected-roster-spatial-action-runtime-v1.mjs';
+function source(f){
+ let b,from;
+ if(beforeMap[f]&&pre){b=fs.readFileSync(before+beforeMap[f]);from='capture '+beforeMap[f];}
+ else if(!pre&&beforeMap[f]){b=fs.readFileSync(I+'/'+f);from='integration working tree';}
+ else if(f===spatial){b=gunzipSync(fs.readFileSync(I+'/scripts/support/archived-sources/standard-spatial-20261109.mjs.gz'));from='nov09 frozen spatial';}
+ else{let z=spawnSync('git',['show',rev+':'+f],{cwd:I,maxBuffer:16<<20});if(z.status===0){b=z.stdout;from=rev;}else{b=fs.readFileSync(I+'/'+f);from='integration worktree extra';}}
+ const s=b.toString();sourceMap[f]={from,sha256:h(b)};return s;
+}
+const fetches={};const entry="export {createOfficialCurrentProductMatchRuntimeV1 as createBase} from './"+key+"';export {createOfficialCurrentProductMatchRuntimeV6 as createSingleton} from './"+m+"official-current-product-match-runtime-v6.mjs';";
+const build=(options)=>es.build({absWorkingDir:I,logLevel:'silent',stdin:{contents:entry,resolveDir:I,sourcefile:'entry.mjs'},format:'esm',platform:'node',target:'node24',bundle:true,write:false,plugins:[{name:'preserved',setup(t){t.onResolve({filter:/^\./},a=>{const f=path.posix.normalize(path.posix.join(path.posix.dirname(a.importer),a.path));if(f.startsWith('packages/')||f.startsWith('content/'))return {path:f,namespace:'pinned'};if(f.endsWith('scripts/starcraft-tmg-rules-v0.mjs'))return {path:path.join(I,'../scripts/starcraft-tmg-rules-v0.mjs'),external:true};throw Error('unsupported import '+f);});t.onLoad({filter:/.*/,namespace:'pinned'},a=>{if(options.has(a.path)){const x=fs.readFileSync(I+'/'+a.path);sourceMap[a.path]={from:'integration for missing historical export',sha256:h(x)};return {contents:x.toString(),loader:'js'};}return {contents:fetches[a.path]??=source(a.path),loader:'js'};});}}]});
+const extra=new Set();try{for(let k=0;k<7;k++){try{const result=await build(extra);fs.writeFileSync(out,result.outputFiles[0].contents,{flag:'wx',mode:0o600});fs.writeFileSync(out+'.manifest.json',JSON.stringify({binarySha256:h(result.outputFiles[0].contents),sources:sourceMap},null,1),{flag:'wx',mode:0o600});console.log(mode,Object.keys(sourceMap).length);break;}catch(e){let advance=false;for(const err of e.errors||[]){const f=err.text.match(/No matching export in "(?:pinned:)?(packages\/[^"]+)"/)?.[1];if(f&&!extra.has(f)){extra.add(f);advance=true;}}if(!advance)throw e;}}}catch(e){console.log(mode,String(e.message).slice(0,900));process.exitCode=1;}

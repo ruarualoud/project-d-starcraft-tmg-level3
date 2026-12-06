@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const origin='http://127.0.0.1:57668',roomId='authored-2e06ce5dea965b596e78ba81c980e78957d044ed',expected='a2932d0735d0ac99878b9d47dd72fcdafbf61e476e9d04736fb577a1a039a5a9';
+const api=origin+'/starcraft-tmg-level3/api/v1/rooms/'+roomId;
+const response=await fetch(api+'?includeJournal=false');assert.equal(response.status,200);const room=(await response.json()).result.projection;
+assert.equal(room.room.roomId,roomId);assert.equal(room.room.stateRevision,13);assert.equal(room.room.stateHash,expected);assert.equal(room.viewer.roleMode,'public_observer');
+const pres=await fetch(origin+'/starcraft-tmg-level3/observer/v1/rooms/'+roomId+'/presentation').then(r=>r.json());
+assert.equal(pres.stateRevision,13);assert.equal(pres.stateHash,expected);assert.equal(pres.deploymentName,'ONE BRIDGE TOO CLOSE');assert.equal(pres.mapSeedId,'standard-d6-1');
+assert.deepEqual(Object.keys(pres).sort(),['ok','schema','roomId','stateRevision','stateHash','matchBindingHash','deploymentName','deploymentRecordKey','geometryBindingHash','coordinateSystem','entryEdgesByPlayer','mapSeedId','mapManifestHash','mutationAuthority','trainingTruth'].sort());
+assert.equal(pres.coordinateSystem.origin,'bottom_left');assert.equal(pres.coordinateSystem.yAxis,'up');const edge=pres.entryEdgesByPlayer.player1.segments.find(e=>e.segmentId==='red-entry-1');assert.equal(edge.side,'top');assert.equal(edge.startInches,27);assert.equal(edge.endInches,54);
+const rejected=[];for(const path of ['/starcraft-tmg-level3/api/v1/rooms','/starcraft-tmg-level3/api/v1/rooms/'+roomId+'/confirm','/starcraft-tmg-level3/api/v1/rooms/'+roomId+'/apply']){const r=await fetch(origin+path,{method:'POST',headers:{'content-type':'application/json'},body:'{}'});assert.equal(r.status,403);rejected.push(path);}
+const map=await fetch(origin+'/assets/client/battlefield/maps/standard-d6-1.png');assert.equal(map.status,200);assert.equal(map.headers.get('content-type'),'image/png');const digest=createHash('sha256').update(Buffer.from(await map.arrayBuffer())).digest('hex');const provenance=JSON.parse(await fs.readFile("/Volumes/Lenovo/ProjectD-Codex/wave4-v31-machine-f7-20261201/starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/watch/original-room-map-and-r3-deployment.public.json",'utf8'));assert.equal(digest,provenance.map.assetSha256);
+const result={roomId,stateRevision:13,stateHash:expected,mapSeedId:pres.mapSeedId,mapAssetSha256:digest,frozenEntriesVerified:true,worldOrigin:'bottom_left',worldY:'up',readOnlyWritesRejected:rejected.length,backendPassed:true,actualHumanUiScreenshot:'pending',providerCalls:0,trainingTruth:false};
+await fs.writeFile("/Volumes/Lenovo/ProjectD-Codex/wave4-v31-machine-f7-20261201/starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/watch/human-observer-acceptance.public.json",JSON.stringify(result,null,2));console.log(JSON.stringify(result));

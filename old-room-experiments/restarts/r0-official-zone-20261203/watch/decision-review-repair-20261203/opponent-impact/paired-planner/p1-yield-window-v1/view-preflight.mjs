@@ -1,0 +1,43 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {DatabaseSync} from 'node:sqlite';
+import assert from 'node:assert/strict';
+const root=process.cwd(), out=import.meta.dirname;
+const local=f=>import(pathToFileURL(path.join(root,f)).href);
+const {createStarcraftTmgPrivatePayloadCodec}=await local('packages/room-store/room-store-v1.mjs');
+const {loadWave4AgentMatchInputsV1}=await local('scripts/support/wave4-agent-match-host-v1.mjs');
+const {createWave4ScopedNativeRuntime}=await local('scripts/support/wave4-turret-room-v1.mjs');
+const {createOfficialHumanConfirmedRuntimeV2}=await local('packages/product-composition/official-human-confirmed-runtime-v1.mjs');
+const {applyOfficialPhaseInitiativeV1}=await local('packages/rule-atoms/official-phase-initiative-executor-v1.mjs');
+const {hashStarcraftTmgContract:hash}=await local('packages/authoritative-engine/referee-crypto-v1.mjs');
+const restart=path.resolve(out,'../../../../..');
+const launch=JSON.parse(await fs.readFile(path.join(restart,'launch.public.json'),'utf8'));
+const host=JSON.parse(await fs.readFile(path.join(launch.roomDirectory,'host.private.json'),'utf8'));
+const codec=createStarcraftTmgPrivatePayloadCodec({key:host.storeKey,keyId:host.roomId+'-store'});
+const db=new DatabaseSync(path.join(launch.roomDirectory,'room.sqlite'),{readOnly:true});
+const row=db.prepare('SELECT state_revision,aggregate_cipher,initial_envelope_cipher FROM sc_rooms WHERE room_id=?').get(host.roomId);db.close();assert.equal(row.state_revision,29);
+const env=codec.decode(row.aggregate_cipher,'room:'+host.roomId+':aggregate').envelope;
+assert.equal(env.stateHash,'1d40e4afe0d046cf3389c349c384a53c5f7125a5ef95cbf994143463cb668ab8');assert.equal(hash(env.state),env.stateHash);
+const initial=codec.decode(row.initial_envelope_cipher,'room:'+host.roomId+':initial-envelope');assert.equal(initial.stateRevision,0);
+
+
+
+const {gzipSync}=await import('node:zlib');
+const publicFile=(name,data)=>fs.writeFile(path.join(out,name),JSON.stringify(data,null,2));
+const {projectStarcraftTmgFiniteActionV1}=await local('packages/authoritative-engine/transition-v1.mjs');
+const {createStarcraftTmgRoomRuntime}=await local('packages/room-runtime/in-memory-room-v1.mjs');
+const {createStarcraftTmgPlayerSpatialObservationV1:observe}=await local('packages/online-agent-session/player-spatial-observation-v1.mjs');
+const {createStarcraftTmgSceneQueryServiceV1:createScene}=await local('packages/online-agent-session/scene-query-service-v1.mjs');
+const {publishWave4DualAuthoredSimulation:assemble}=await local('scripts/support/wave4-dual-authored-simulation-release.mjs');
+const {bindOfficialReleaseRulesRuntimeV2:bind}=await local('packages/source-data/official-release-context-v2.mjs');
+const {createSqliteStarcraftTmgMatchDecisionJournalV1:createJournal}=await local('packages/online-agent-session/sqlite-match-decision-journal-v1.mjs');
+const {createStarcraftTmgMatchDecisionContinuityV1:createContinuity}=await local('packages/online-agent-session/match-decision-continuity-v1.mjs');
+const {createStarcraftTmgTurnPlanRuntimeV1:createPlan}=await local('packages/online-agent-session/turn-plan-runtime-v1.mjs');
+const {decodeStarcraftTmgLiveDecisionRecordV1:decode}=await local('packages/online-agent-session/sqlite-live-decision-store-v1.mjs');
+const source=new DatabaseSync(path.join(launch.roomDirectory,'room.sqlite'),{readOnly:true});
+const cp=n=>codec.decode(source.prepare('SELECT checkpoint_cipher FROM sc_checkpoints WHERE room_id=? AND state_revision=?').get(host.roomId,n).checkpoint_cipher,'room:'+host.roomId+':checkpoint:'+n);
+const world=codec.decode(row.aggregate_cipher,'room:'+host.roomId+':aggregate');
+const ledger=new DatabaseSync(path.join(launch.roomDirectory,'player1/live-decisions.sqlite'),{readOnly:true});
+const seatRecord=decode(ledger.prepare('SELECT record_json FROM sc_live_decision_records').get().record_json);ledger.close();
+const {selectLastStrategicReviewChoiceV1,decisionReviewSnapshotFromRetainedPromptV1,projectDecisionChangeReviewV1}=await local('packages/online-agent-session/decision-change-review-v1.mjs');const {pendingChangedRangedPair,firstActorPerspectiveRows}=await local('packages/online-agent-session/changed-ranged-pair-query-v1.mjs');const {gunzipSync}=await import('node:zlib');const input=JSON.parse(gunzipSync(await fs.readFile(path.join(out,'G.input.private.gz'))));const prior=selectLastStrategicReviewChoiceV1(Object.fromEntries(Object.entries(seatRecord.decisions).filter(([k,c])=>c.authority.stateRevision<=1)),10);const attempt=Object.values(prior.attempts).filter(a=>a.stage==='planning'&&a.status==='completed'&&a.promptArtifactHash).at(-1);const artifact=JSON.parse(await fs.readFile(path.join(launch.roomDirectory,'player1',attempt.promptArtifactHash+'.prompt.json')));const baseline=prior.decisionReviewSnapshot||decisionReviewSnapshotFromRetainedPromptV1(artifact,seatRecord.scope,prior.authority);const actions=input.spatialActionSpace.finiteActions.map(c=>({id:c.candidateId,action:c.action}));const review=projectDecisionChangeReviewV1({input,baseline,actions});const pair=pendingChangedRangedPair(input,review.context);const rows=firstActorPerspectiveRows(input);assert.equal(pair.ownUnitId,'player1-exact-repair-2');assert.equal(pair.enemyUnitId,'alarak');await publicFile('view-preflight.public.json',{stateHash:input.spatialObservation.stateHash,historyThrough:prior.authority.stateRevision,pair,rows,materialFacts:review.context.facts.filter(f=>f.material).map(f=>[f.kind,f.subject]),paidCalls:0});console.log('P1 observation and bounded pair confirmed');source.close();

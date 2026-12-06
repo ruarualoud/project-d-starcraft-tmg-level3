@@ -1,0 +1,207 @@
+import {decisionBoardMarkers} from './movement-opportunity-v1.mjs';
+
+export const DEPLOYMENT_COMPARISON_VERSION = 'reserve_entry_comparison_v1';
+const maximumSearches = 24;
+const distance = (a,b) => Math.hypot(a.xMilliInches-b.xMilliInches, a.yMilliInches-b.yMilliInches);
+const isPoint = p => Number.isSafeInteger(p?.xMilliInches) && Number.isSafeInteger(p?.yMilliInches);
+
+function seedForEntry(segment, markers, reach) {
+  const a = segment.startCoordinate, b = segment.endCoordinate;
+  if (![a?.x,a?.y,b?.x,b?.y,reach].every(Number.isFinite)) return null;
+  const dx=b.x-a.x, dy=b.y-a.y;
+  const choices=markers.map(marker=>{
+    const target=marker.footprint.center;
+    const u=Math.max(0,Math.min(1,((target.xMilliInches/1000-a.x)*dx+(target.yMilliInches/1000-a.y)*dy)/(dx*dx+dy*dy||1)));
+    const origin={xMilliInches:1000*(a.x+u*dx),yMilliInches:1000*(a.y+u*dy)};
+    const gap=distance(origin,target), scale=Math.min(1,reach/(gap||1));
+    return {targetId:marker.objectId,gap,anchor:{
+      xMilliInches:Math.round(origin.xMilliInches+scale*(target.xMilliInches-origin.xMilliInches)),
+      yMilliInches:Math.round(origin.yMilliInches+scale*(target.yMilliInches-origin.yMilliInches))}};
+  }).sort((l,r)=>l.gap-r.gap||l.targetId.localeCompare(r.targetId));
+  return choices[0];
+}
+
+export function deploymentSurveyPlan(input) {
+  const space=input.spatialActionSpace, obs=input.spatialObservation;
+  if (input.roomProjection?.state?.phase!=='movement' || !Array.isArray(obs?.units)
+    || !space?.finiteActions?.some(f=>f.action?.actionType==='pass')) return null;
+  const markers=decisionBoardMarkers(obs.markers || []).filter(m=>m.kind==='mission_marker' && isPoint(m.footprint?.center));
+  const reserves=(space.parameterDomains || []).filter(d=>d.actionType==='deploy'
+    && d.constraints?.supply?.poolRequirementSatisfied===true && d.constraints?.entrySegments?.length);
+  if (!reserves.length || !markers.length) return null;
+  const units=reserves.map(d=>({candidateId:d.domainId,unit:d.pieceId,cost:d.constraints.supply.requestedSupply,
+    available:d.constraints.supply.available,entries:d.constraints.entrySegments.map(e=>e.segmentId)}));
+  const byUnit=reserves.map(d=>d.constraints.entrySegments.map(e=>{
+    const seed=seedForEntry(e,markers,d.constraints.maxDistanceMilliInches);
+    return {candidateId:d.domainId,unit:d.pieceId,cost:d.constraints.supply.requestedSupply,
+      entry:e.segmentId,side:e.side,target:seed?.targetId??null,anchor:seed?.anchor??null};
+  }));
+  // Interleave units before second entries, keeping unsampled cells visible when the cap binds.
+  const cells=Array.from({length:Math.max(...byUnit.map(list=>list.length))},(_,i)=>byUnit.flatMap(list=>list[i]?[list[i]]:[])).flat();
+  return {units,cells,maximumSearches,markers:markers.map(m=>m.objectId),
+    fielded:obs.units.filter(u=>u.sideRelation==='own').map(u=>u.unitId),
+    opponents:obs.units.filter(u=>u.sideRelation==='opponent').map(u=>u.unitId)};
+}
+
+function matches(a,b) {
+  return Boolean(a && b && ['roomId','stateRevision','stateHash','seatKey','matchBindingHash','legalSpaceHash'].every(k=>a[k]!=null && a[k]===b[k]));
+}
+export function boundDeploymentSurvey(input) {
+  const survey=input.deploymentComparison, room=input.roomProjection?.room;
+  return survey?.version===DEPLOYMENT_COMPARISON_VERSION && matches(survey.authority,{...room,
+    seatKey:input.roomProjection?.viewer?.seatKey,matchBindingHash:input.roomProjection?.matchBinding?.bindingHash,
+    legalSpaceHash:input.legalSpace?.legalSpaceHash}) ? survey : null;
+}
+
+export function surveyFormationRequest(cell,index) {
+  return {requestId:'reserve-entry-'+index,queryKind:'space.solve_formation',arguments:{
+    domainId:cell.candidateId,preferredAnchor:cell.anchor,maximumOptions:1,maximumCandidateAttempts:16,
+    tacticalPurpose:'Measure one legal reserve placement from the indicated entry toward '+cell.target,
+    formationObjectives:[{kind:'control_objective',weight:5,targetIds:[cell.target]}]}};
+}
+
+function nearestFriendlyCenter(slots,models) {
+  let closest=null;
+  for(const slot of slots || []) for(const model of models) {
+    if(!isPoint(slot.position) || !isPoint(model.position)) continue;
+    const gap=Math.round(distance(slot.position,model.position));
+    if(!closest || gap<closest.gap) closest={unit:model.unitId,gap};
+  }
+  return closest;
+}
+
+function summarizeEndpoint(cell,receipt,authority,before,friendlyModels) {
+  const summary={unit:cell.unit,candidateId:cell.candidateId,cost:cell.cost,entry:cell.entry,target:cell.target};
+  if (!matches(receipt?.authority,authority)) return {...summary,status:'unknown'};
+  const evidenceRef=receipt.queryReceiptHash?.slice(0,12);
+  const o=receipt.result?.formationOptions?.[0];
+  if (receipt.status!=='exact' || !receipt.rulesAuthority || !receipt.result?.rulesAuthority
+    || receipt.result.domainId!==cell.candidateId || !o?.rulesAuthority || !o.completeFormationPlacementChecked
+    || o.domainId!==cell.candidateId || !o.actionHash)
+    return {...summary,status:receipt.reason==='RULES_QUERY_NO_LEGAL_FORMATION_OPTION'?'bounded_miss':'unknown',evidenceRef};
+  const edges=o.relationshipComparison?.relationships || [];
+  const marker=edges.find(e=>e.edgeKind==='objective_relationship' && e.targetId===cell.target);
+  const improvements={};
+  for(const e of edges.filter(x=>x.edgeKind==='objective_relationship')){
+    const gap=e.minimumBaseEdgeDistanceMilliInches, baseline=before[e.targetId];
+    if (Number.isFinite(gap) && (baseline?.empty || Number.isFinite(baseline?.gap) && baseline.gap>gap))
+      improvements[e.targetId]=gap;
+  }
+  const enemies=edges.filter(e=>e.edgeKind==='unit_spatial_relationship' && e.relation==='opposed');
+  const weapons={};
+  for(const [label,key] of Object.entries({stationary:'currentRoundStationaryThreatProfileKeys',
+    afterMoveBand:'moveThenAttackProfileKeys',exposedStationary:'enemyCurrentRoundStationaryThreatProfileKeys',
+    exposedAfterMoveBand:'enemyMoveThenAttackProfileKeys',unresolved:'currentRoundStationaryThreatUnknownProfileKeys',
+    unresolvedIncoming:'enemyCurrentRoundStationaryThreatUnknownProfileKeys'})){
+    const hits=enemies.filter(e=>e[key]?.length).map(e=>[e.targetId,e[key]]);
+    if(hits.length)weapons[label]=hits;
+  }
+  return {...summary,status:'exact',evidenceRef,actualEntry:o.canonicalParameters?.entrySegmentId??null,
+    anchor:o.anchor,actionHash:o.actionHash,unitGap:marker?.minimumBaseEdgeDistanceMilliInches??null,
+    contest:marker?.markerQualification?.eligibleToContest??null,improvedArmyGaps:improvements,
+    nearestFriendlyCenters:nearestFriendlyCenter(o.slots,friendlyModels),enemyPairsMeasured:enemies.length,weapons};
+}
+
+export async function collectDeploymentSurvey(input,authority,query) {
+  const plan=deploymentSurveyPlan(input);
+  if (!plan) return null;
+  let relationships=[];
+  if(plan.fielded.length){
+    const r=await query({requestId:'reserve-current-coverage',queryKind:'space.inspect_relationships',
+      arguments:{intent:'control_objective',subjectUnitIds:plan.fielded,targetIds:[...plan.markers,...plan.opponents],maximumRelations:64}});
+    if(matches(r?.authority,authority)) relationships=r.result?.relationships || [];
+  }
+  const baseline=Object.fromEntries(plan.markers.map(id=>{
+    if(!plan.fielded.length) return [id,{empty:true}];
+    const edges=relationships.filter(e=>e.toObjectiveId===id && plan.fielded.includes(e.fromUnitId)
+      && Number.isFinite(e.minimumBaseEdgeDistanceMilliInches));
+    const complete=new Set(edges.map(e=>e.fromUnitId)).size===plan.fielded.length;
+    return [id,complete?{gap:Math.min(...edges.map(e=>e.minimumBaseEdgeDistanceMilliInches))}:null];
+  }));
+  const currentThreats=Object.fromEntries(plan.opponents.map(id=>{
+    const edges=relationships.filter(e=>e.toUnitId===id && plan.fielded.includes(e.fromUnitId));
+    if(new Set(edges.map(e=>e.fromUnitId)).size!==plan.fielded.length) return [id,null];
+    return [id,{
+      stationary:edges.filter(e=>e.threats?.fromTo?.currentRoundStationaryProfileKeys?.length).map(e=>e.fromUnitId),
+      afterMoveBand:edges.filter(e=>e.threats?.fromTo?.moveThenAttackProfileKeys?.length).map(e=>e.fromUnitId),
+      unresolved:edges.filter(e=>e.threats?.fromTo?.currentRoundStationaryUnknownProfileKeys?.length).map(e=>e.fromUnitId)}];
+  }));
+  const friendlyModels=(input.spatialObservation.models || []).filter(m=>plan.fielded.includes(m.unitId));
+  const rows=[];
+  for(const [i,cell] of plan.cells.entries()){
+    if(i>=maximumSearches || !cell.anchor){rows.push({...cell,status:'not_sampled'});continue;}
+    const receipt=await query(surveyFormationRequest(cell,i));
+    rows.push(summarizeEndpoint(cell,receipt,authority,baseline,friendlyModels));
+  }
+  return {version:DEPLOYMENT_COMPARISON_VERSION,authority,units:plan.units,baseline,currentThreats,rows,
+    searchLimit:maximumSearches,attemptLimitPerCell:16,optionsPerCell:1};
+}
+
+
+export function projectDeploymentSurveyForPlanning(survey) {
+  const rows = survey.rows.map(row => {
+    if (row.status !== "exact") return row;
+    const baseline = survey.baseline?.[row.target];
+    const before = Number.isFinite(baseline?.gap) ? baseline.gap : null;
+    const after = !Number.isFinite(row.unitGap) ? null
+      : before !== null ? Math.min(before, row.unitGap) : baseline?.empty ? row.unitGap : null;
+    return { ...row, teamGapBefore: before, teamGapAfter: after,
+      teamGapReduction: before !== null && after !== null ? before - after : null };
+  });
+  const exact = rows.filter(row => row.status === "exact");
+  return { ...survey, rows, sampledCoverage: {
+    exactPlacements: exact.length,
+    placementsWithOpponentMeasurements: exact.filter(row => row.enemyPairsMeasured > 0).length,
+    outgoingAfterMoveBandRefs: exact.filter(row => row.weapons?.afterMoveBand?.length).map(row => row.evidenceRef),
+    scope: "Only the measured placements and opponent pairs. An after-move weapon band is conditional geometry."
+  } };
+}
+
+export function measuredDeploymentSelection(input,candidateId,ref,purpose) {
+  const survey=boundDeploymentSurvey(input);
+  const row=survey?.rows.find(r=>r.candidateId===candidateId && r.evidenceRef===ref && r.status==='exact');
+  if(!row || !String(purpose||'').trim()) return null;
+  const cell=deploymentSurveyPlan(input)?.cells.find(c=>c.candidateId===candidateId && c.entry===row.entry && c.target===row.target);
+  if(!cell?.anchor) return null;
+  const {domainId,...search}=surveyFormationRequest(cell,0).arguments;
+  return {search:{...search,tacticalPurpose:String(purpose)},evidenceRef:ref,actionHash:row.actionHash};
+}
+
+export function citesDeploymentEvidence(comparison,ref) {
+  return Boolean(ref) && ((Array.isArray(comparison.reserveEntryRefs) && comparison.reserveEntryRefs.includes(ref))
+    || String(comparison.evaluation || comparison.reason || '').includes(ref));
+}
+
+export function deploymentPassEvidence(survey,comparisons) {
+  const witnessed=survey.rows.filter(r=>r.status==='exact' && r.actualEntry===r.entry);
+  const cited=witnessed.filter(r=>comparisons.some(c=>c.candidateId===r.candidateId
+    && citesDeploymentEvidence(c,r.evidenceRef)));
+  // Minimum and maximum price expose the opportunity to reserve Supply and to spend it.
+  const costs=witnessed.map(r=>r.cost).filter(Number.isFinite);
+  const required=costs.length?[Math.min(...costs),Math.max(...costs)]:[];
+  return required.every(cost=>cited.some(r=>r.cost===cost)) &&
+    new Set(cited.map(r=>r.actualEntry)).size>=Math.min(2,new Set(witnessed.map(r=>r.actualEntry)).size);
+}
+
+export function deploymentPurposeReview(survey,planner,receipt) {
+  if (!survey || !matches(receipt?.authority,survey.authority) || receipt?.status!=='exact') return null;
+  const unit=survey.units.find(u=>u.candidateId===planner?.recommendedCandidateId);
+  if(!unit || receipt.result?.domainId!==unit.candidateId) return null;
+  return {declaredPurpose:planner.formationSearchRequest?.tacticalPurpose,
+    objectives:planner.formationSearchRequest?.formationObjectives,
+    remainingSupply:unit.available-unit.cost,
+    options:(receipt.result.formationOptions || []).map(o=>{
+      const edges=o.relationshipComparison?.relationships || [];
+      const improvements=Object.fromEntries(edges.filter(e=>e.edgeKind==='objective_relationship'
+        && Number.isFinite(e.minimumBaseEdgeDistanceMilliInches) && (survey.baseline[e.targetId]?.empty ||
+          (Number.isFinite(survey.baseline[e.targetId]?.gap) && e.minimumBaseEdgeDistanceMilliInches<survey.baseline[e.targetId].gap)))
+        .map(e=>[e.targetId,e.minimumBaseEdgeDistanceMilliInches]));
+      const opponents=edges.filter(e=>e.relation==='opposed');
+      const targets=key=>opponents.filter(e=>e[key]?.length).map(e=>e.targetId);
+      return {optionId:o.formationOptionId,entry:o.canonicalParameters?.entrySegmentId??null,
+        improvedArmyGaps:improvements,currentStationaryTargets:targets('currentRoundStationaryThreatProfileKeys'),
+        moveThenAttackBands:targets('moveThenAttackProfileKeys'),incomingStationaryBands:targets('enemyCurrentRoundStationaryThreatProfileKeys')};
+    }),instruction:'Compare the stated purpose with these specific endpoints, including coverage, reserve timing and exposure. Retain the deployment when those tradeoffs support it. A marker that cannot be contested now settles only the immediate-control part of the purpose.'};
+}
+
+export const deploymentSurveyInstruction='An ordinary phase Pass forfeits all remaining movement actions for your side this phase, including reserve deployment. Compare waiting against the Plan, another lane and a cheaper unit. Distances are in milli-inches. baseline is the nearest existing friendly base per objective; improvedArmyGaps gives its new minimum when this sampled unit improves it. currentThreats describes the existing army; compare it to the new unit’s outgoing and incoming weapon bands. nearestFriendlyCenters is center-to-center proximity to an existing friendly model, without any assumed support effect. Empty lists cover measured pairs only. afterMoveBand is conditional geometry, not an available shot; future control, support, survival and VP remain uncertain. Each row samples one formation. Check actualEntry; other anchors, targets, formations and reserve combinations remain open. To take a measured deployment, choose actionSelection.kind=measured with the row evidenceRef as ref, state your purpose in plan.currentGoal, and leave formationSearchRequested false. For a different formation choose kind=domain with its candidate ID and request a search with your objectives and preferredAnchor. For a finite action choose kind=finite and its current ID. For Pass, select the compared rows in each unit’s candidateComparisons.reserveEntryRefs. Cover the least and greatest witnessed Supply costs and two witnessed entries when available. Explain what waiting retains and which positional opportunity it gives up if the phase closes. Spending all Supply is optional.';

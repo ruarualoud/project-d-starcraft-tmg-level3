@@ -1,0 +1,2372 @@
+{
+  "integration/packages/authoritative-engine/referee-crypto-v1.mjs": {
+    "sha256": "436b97c272f70312177a2c5ab47aadaf2e8a48c7789cc75e975567764fdff6bb"
+  },
+  "integration/packages/room-store/room-store-v1.mjs": {
+    "sha256": "4434ee540f5ecce3b756de01208898ead2871ddf81d2c9aaa162ffa3dc0813a6"
+  },
+  "integration/scripts/support/official-development-tranche-source-lock-fixture-v1.mjs": {
+    "sha256": "ba6a64054fe982c4e660471938fda0dfcc5deeba049ae0470628a280b2c30844"
+  },
+  "integration/packages/source-data/official-development-tranche-source-lock-v1.mjs": {
+    "sha256": "4c79c3381f66e66774b409aa0c1424529b82421e86e18cac0aabde7c3a8efd82"
+  },
+  "integration/packages/rule-atoms/official-live-source-snapshots-v1.mjs": {
+    "sha256": "5ffc3ab8ec8de0e809b43f330481fc788edc2dc9deecd373544b53e02962c795"
+  },
+  "integration/packages/source-data/official-command-center-adapter-v1.mjs": {
+    "sha256": "a4900c5e2fd1ef3bc6d7045df6da07e7dd81325626db531f98c619be8553abd8"
+  },
+  "integration/packages/product-composition/official-current-product-match-runtime-v1.mjs": {
+    "sha256": "37c0c07c0909fd8fa72a1827ead25d8c433e669adb82f64e83b69e438908e82b"
+  },
+  "integration/packages/rule-atoms/official-created-token-disposition-v1.mjs": {
+    "sha256": "21acbc501a8a96f09cc6a4c48093a12a6bbc81f9a9dbe58b3b32b66f7745bec1"
+  },
+  "integration/packages/rule-atoms/official-battlefield-token-marker-rules-kernel-v1.mjs": {
+    "sha256": "20b029dfd97b64802f9c856d473fca44a61d520e733a79b4a08c20229ac6057e"
+  },
+  "integration/packages/client-domain/battlefield-token-public-contract-v1.mjs": {
+    "sha256": "7b079c948e3c6f1649df31b3b905eb26674954d138709eaac63a3791b03a5c29"
+  },
+  "integration/packages/source-data/official-battlefield-token-marker-rules-data-bundle-v1.mjs": {
+    "sha256": "3039cc5739d199d4d369235a8b11c85d51b0ece0cc7c621f412c030a3e51ff23"
+  },
+  "integration/packages/source-data/official-deployment-geometry-data-bundle-v1.mjs": {
+    "sha256": "969d439d7c0838d9fe89445ecef97eb456e2310cf79ceb3e31d330a6087d692d"
+  },
+  "integration/packages/source-data/official-reviewed-deployment-geometry-v1.mjs": {
+    "sha256": "fbaa69adef30265306962192459b188bae4056ed1c2e0f98081a075c23a717c6"
+  },
+  "integration/packages/source-data/official-mission-deployment-draft-data-bundle-v1.mjs": {
+    "sha256": "f1d16a80043bc0230e239fbb9ed276389c3fbaf8d827c20a91d9420fc4512dee"
+  },
+  "integration/packages/source-data/official-release-context-v2.mjs": {
+    "sha256": "0d92d2baea949c3e1dc1d6a3b81af01b56a3971c9a77f600d7dacab0e35b7fe8"
+  },
+  "integration/packages/source-data/official-source-import-workflow-v4.mjs": {
+    "sha256": "fd3eb2dcb3011f78389f24dd9cb92f45fc13c4544e49f86f16373355c4a5455e"
+  },
+  "integration/packages/rule-atoms/official-deployment-geometry-rules-kernel-v1.mjs": {
+    "sha256": "b0433b8f7a87012c6f81e80811c26c2a6146c1f906967b7b2eb9945328f22489"
+  },
+  "integration/packages/rule-atoms/official-mission-deployment-draft-rules-kernel-v1.mjs": {
+    "sha256": "06340499c8ad4c182a79a9f233c3cdba0905e085a1e8f0c9358e5582f3d062e1"
+  },
+  "integration/packages/rule-atoms/official-model-base-geometry-rules-kernel-v1.mjs": {
+    "sha256": "65f540f327ab7d8ae2b583ec30a96622db2f09f1f9c126c3d61ec08877210ab3"
+  },
+  "integration/packages/rule-atoms/official-spatial-proposal-error-v1.mjs": {
+    "sha256": "de36065b786a7d206145522001b2f7d9853b043f34d4dc59e5c39a55686a77a5"
+  },
+  "integration/packages/source-data/official-model-base-geometry-data-bundle-v1.mjs": {
+    "sha256": "edb40417fe32448b518bdb03e37e2ca6ba87081bcd52dcd4b405d914cbfb2523"
+  },
+  "integration/packages/source-data/official-wave3-community-geometry-profile-v1.mjs": {
+    "sha256": "cf9b7bae20f577e378db2ce7e9de1ba49b31cbff60289dbb6558218e75f3c9ae"
+  },
+  "integration/packages/rule-atoms/measured-footprint-contour-v1.mjs": {
+    "sha256": "bac4f4c7092d631a85eff8c3a6daeb76c87803ce989378d97d176336900ac183"
+  },
+  "integration/packages/rule-atoms/footprint-range-intervals-v1.mjs": {
+    "sha256": "575b7cc335196158f8734ac39b2a1777a1426778a9c2ab825eaf0b91feab42e4"
+  },
+  "integration/packages/rule-atoms/official-flying-rules-kernel-v1.mjs": {
+    "sha256": "283319646abebe21f90b823e19c49c5310cce5a816ad476f0834fec2fc7a901b"
+  },
+  "integration/packages/rule-atoms/official-movement-clearance-contract-v13.mjs": {
+    "sha256": "d0435f78eeeb75afae5e92094e4113ff294c71ea39547ca2953202cd7ef798b4"
+  },
+  "integration/packages/rule-atoms/orthogonal-cross-range-coverage-v1.mjs": {
+    "sha256": "f9f5b59c04051a8005507f2cc220cd2ff109cfbd40320b90cbd28e18235489a9"
+  },
+  "integration/packages/product-composition/official-created-token-settlement-v1.mjs": {
+    "sha256": "bad8cd276c52bd4116deb4156ba184eab8be71ca23db3ae3643ecdc636e99b00"
+  },
+  "integration/packages/product-composition/official-battlefield-asset-family-adapter-v1.mjs": {
+    "sha256": "45e2127a306fa8d85c4c7d82040e0ddaeed6f59402081f0bc2c290178b725c4c"
+  },
+  "integration/packages/product-composition/official-battlefield-token-placement-space-v1.mjs": {
+    "sha256": "563b261b4036b79220adb3c3fcb1081066ceeebed5dbab65692d7fc7f6ca43f6"
+  },
+  "integration/packages/product-composition/official-characteristic-status-family-adapter-v1.mjs": {
+    "sha256": "403adba5de92f2a9c34620447ebaa47208de95ba62365611da709d86fcbee805"
+  },
+  "integration/packages/rule-atoms/official-deployment-supply-projection-v1.mjs": {
+    "sha256": "010476bd0e81e2599c6b14980364d32cba08fa51f8d4f267f4eba22d1b0972f3"
+  },
+  "integration/packages/rule-atoms/official-contextual-supply-projection-v1.mjs": {
+    "sha256": "79d962546400cdca8a00dc891663b85cb66cc173fa61c36c12b1e5499369e6d4"
+  },
+  "integration/packages/product-composition/official-current-product-state-facts-v1.mjs": {
+    "sha256": "1ceea2dc49215e9e32c6f7a54ed9f395c8d71292248eda54225d019b5fbceca0"
+  },
+  "integration/packages/rule-atoms/official-structure-rules-v1.mjs": {
+    "sha256": "95a5c5ae2f8276dc823d067eefcd17990a1e6d22f2ba89264743e60738bfae40"
+  },
+  "integration/packages/source-data/official-structure-source-v1.mjs": {
+    "sha256": "9dd1bd52d633ec7e1666c9decea4771202e4e9642797f7cb205bfe94d05709a1"
+  },
+  "integration/packages/source-data/official-ability-effect-ir-v1.mjs": {
+    "sha256": "39589642fe97bceedfcef3a32b34cb0c272c606630536e3d356b5500a736cea7"
+  },
+  "integration/packages/product-composition/official-ranged-card-refresh-runtime-v1.mjs": {
+    "sha256": "5118bb418a5c585c0226f44b4fbdd763037766d6321de34b474400d7f324e568"
+  },
+  "integration/packages/source-data/official-card-build-payment-data-bundle-v1.mjs": {
+    "sha256": "7d3785cbe370f9b83aafd9be41bf0fb65790c87ed3f27a136320c8c2bdc7a7cd"
+  },
+  "integration/packages/source-data/official-army-builder-release-bundle-v2.mjs": {
+    "sha256": "c1e4e75b87c85b8f1e42c86b32fd431594b629d4d897efa365849da20c558540"
+  },
+  "integration/packages/rule-atoms/official-phase-activation-availability-v1.mjs": {
+    "sha256": "10ba83a7591534e95e1ac039abcb6b08bdc4e5b8cf820642edeb274a1dd3a29c"
+  },
+  "integration/packages/product-composition/official-khalas-gift-v1.mjs": {
+    "sha256": "91231e8065e897e43e9b1963dba2970d2a114ab92f5f172a82aa0a3d80862056"
+  },
+  "integration/packages/product-composition/official-unit-ability-payment-modifiers-v1.mjs": {
+    "sha256": "99ab761650ef4999dceb0a672776229c2a50a048104cd4ef75bf368cdb6efee4"
+  },
+  "integration/packages/product-composition/official-ancestral-wisdom-payment-v1.mjs": {
+    "sha256": "276096ee13dc37d5b9ae7b28e86baf5838f94f1e33236ee9fc61ac0e9ee8119a"
+  },
+  "integration/packages/rule-atoms/official-armour-roll-ordinal-v1.mjs": {
+    "sha256": "2a5114391478829ec94af76d6624732403bd31a47c659f33c0b7c8788f1775a7"
+  },
+  "integration/packages/product-composition/official-our-minds-as-one-v1.mjs": {
+    "sha256": "96d595e9f0d8726bfb10f064ccc84d8b8e3bb951e29d334ffca008c881a3f6ef"
+  },
+  "integration/packages/rule-atoms/official-decoy-rules-v1.mjs": {
+    "sha256": "04dd8c04d793a0fffa9e1a33e5c05e6045a0a4aa31f3b7e91c9154991b2c4288"
+  },
+  "integration/packages/source-data/official-decoy-source-v1.mjs": {
+    "sha256": "0ae2c95a82c4d355ba03fb134248266f7f73a822f689f6ed8b67d0b8ef4e9548"
+  },
+  "integration/packages/rule-atoms/official-structure-targeting-policy-v13.mjs": {
+    "sha256": "a195f60a0c9e1e3a7de38a4d965e06cfb3470c8e5caa6899ca203b5355f35e5f"
+  },
+  "integration/packages/product-composition/official-targeted-active-ability-policy-v1.mjs": {
+    "sha256": "c9ffe7c8418f82c081353966e0306c48acd9857294f0b16b3b8c7f3b818d94c2"
+  },
+  "integration/packages/product-composition/official-raven-seeker-missile-v1.mjs": {
+    "sha256": "d45ea41011600bc9f1fc438c4b41dc8e7caed644d8ae4e05e4c9db1bb60b186f"
+  },
+  "integration/packages/rule-atoms/official-engagement-graph-v2.mjs": {
+    "sha256": "93ef42ccc36bd2e4aa7213b87bf6fceae4baea3e62122e928a49cb8525148208"
+  },
+  "integration/packages/rule-atoms/official-elevation-contract-v1.mjs": {
+    "sha256": "fc0a19709d80856d56d19dd5ddd1d96b461b3baeef2d57353b152805f7ba7588"
+  },
+  "integration/packages/rule-atoms/official-token-displacement-geometry-v1.mjs": {
+    "sha256": "560546c225dfe80c1e3d19c8e83875d03213e21f1df3258a9010423942059544"
+  },
+  "integration/packages/rule-atoms/official-displacement-movement-geometry-v1.mjs": {
+    "sha256": "23ffa9e331ad8d05dd98f0352dcf61fe1c59ef93f35e1a681bc37278cfd6271a"
+  },
+  "integration/packages/rule-atoms/official-semantic-surface-support-v1.mjs": {
+    "sha256": "de716cca40466240e615fc34ccd631e949f6fdd6a5811b491a291e26b70c670c"
+  },
+  "integration/packages/product-composition/official-logical-terrain-surface-geometry-v1.mjs": {
+    "sha256": "8f2bf0995fdffed2bd2e7fc00e3e44941ee967bce054d6543e2341059d231f67"
+  },
+  "integration/packages/rule-atoms/official-footprint-rectangle-union-geometry-v1.mjs": {
+    "sha256": "8faf3ad85cd3a61f96e2d0416334fba0ed7f046a6b97d551372d9554c7faab6b"
+  },
+  "integration/packages/rule-atoms/official-high-ground-final-placement-policy-v13.mjs": {
+    "sha256": "2f61711143a5c4179d27b3ed550ccacaf7d6722ed4ea1c995a4c989fcab35166"
+  },
+  "integration/packages/rule-atoms/official-wave3-faq-clarifications-v1.mjs": {
+    "sha256": "50ad07e5bdda01e208449a6675e0f94f7549454fe20b58edce8799ed7dd7baf6"
+  },
+  "integration/packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs": {
+    "sha256": "4dad55a22b67e1f2d3f5e75b45198026cc87f3ed876db671d6148536bafa5019"
+  },
+  "integration/packages/rule-atoms/official-unit-restrictions-v1.mjs": {
+    "sha256": "328f59e1f16264a3407b7432657d1203c34f49a90baef6b512a266b3e054d6b7"
+  },
+  "integration/packages/rule-atoms/official-card-build-payment-rules-kernel-v1.mjs": {
+    "sha256": "8ec21476796c3d7793934da2bd25eb785193d66fcf99cff1a862d095f999887e"
+  },
+  "integration/packages/rule-atoms/official-unit-card-supply-rules-kernel-v1.mjs": {
+    "sha256": "e7d002e3f4fe1635799c4483483a2638eaaa277bef0ba794706006fb18989155"
+  },
+  "integration/packages/source-data/official-unit-card-supply-data-bundle-v1.mjs": {
+    "sha256": "8447f8840a1dba849c23970d196d1a5b268ab9bab886889e959804965502d9d5"
+  },
+  "integration/packages/rule-atoms/official-respawn-morph-rules-kernel-v1.mjs": {
+    "sha256": "e84d70deb9a14a0b0f72b199166bd4e38cd62ace9fbf77cd97a41b94737436fa"
+  },
+  "integration/packages/source-data/official-respawn-morph-data-bundle-v1.mjs": {
+    "sha256": "ce11a4c0ccd38e0e20e0dda50cbd9342567198c3a4be41d9730af5f5d37d7aa5"
+  },
+  "integration/packages/source-data/official-battlefield-asset-component-profile-v1.mjs": {
+    "sha256": "29048b03656e6e4001a66fc51f1a84915710881d58fa33ddbf22952e87678477"
+  },
+  "integration/packages/source-data/official-summon-data-bundle-v1.mjs": {
+    "sha256": "989d533add2b87b510c45b53e316bad47237df97c0350fd32e29a70c8de5fcb3"
+  },
+  "integration/packages/source-data/official-generated-unit-data-bundle-v2.mjs": {
+    "sha256": "547ebfa22cbdbcd1bf9cbdeed6ac14fe7183d409f3f6307aeb248e801d03bec4"
+  },
+  "integration/packages/rule-atoms/official-summon-rules-kernel-v1.mjs": {
+    "sha256": "873099fd4f839923421c7cebae914b5bb2759b2d1cb1e14174a88e6da79fb877"
+  },
+  "integration/packages/source-data/official-gameplay-data-bundle-v1.mjs": {
+    "sha256": "63ba497a9dbc73d3b072233edba02768ac683dc5bb5766e0894685c8b508507c"
+  },
+  "integration/packages/source-data/official-combat-profile-bundle-v1.mjs": {
+    "sha256": "42788b362604ca4f4faf7be22f2e01b43ae7a710de0a6f4dd49d8e0f43998b22"
+  },
+  "integration/packages/source-data/official-assault-ranged-profile-bundle-v1.mjs": {
+    "sha256": "cfbd4fbe7d249e82f67a1649e459747f3ccf56022be6ba55da1ddf1adbbc3025"
+  },
+  "integration/packages/source-data/official-attack-profile-catalogue-v1.mjs": {
+    "sha256": "8268c3a209ceef2b1925174ffcfa4c8aaed85d50854c5559ec75089d323ffa21"
+  },
+  "integration/packages/source-data/official-cleanup-card-bundle-v1.mjs": {
+    "sha256": "4bad2a063d5f2033ef8f66d3dba9a1952f30c83fa66fde2f0ce26189e48b8c32"
+  },
+  "integration/packages/source-data/official-reserve-deploy-data-bundle-v1.mjs": {
+    "sha256": "7e16b803c4f232f6262b2d7fd36831eeeb624bc929cadca659ce4d1c4203cf29"
+  },
+  "integration/packages/rule-atoms/official-round-supply-state-v1.mjs": {
+    "sha256": "943fd90308a9ee6fc51ab17f548ae1de0913d4d24edbd2cae826c5ac045a3740"
+  },
+  "integration/packages/source-data/official-match-gameplay-data-bundle-v2.mjs": {
+    "sha256": "7358d9bb9f2292b2236df50fab737f4f4b55f67f9b82f73b261791877cca6ed7"
+  },
+  "integration/packages/source-data/official-mission-effect-ir-v1.mjs": {
+    "sha256": "8f50487940b95e7f75cf4efbaa3d8f8798b86356bedbb1a6384c26b147e149c4"
+  },
+  "integration/packages/source-data/official-wave3-mission-source-v1.mjs": {
+    "sha256": "ef3ad22848933e4ec8bd7717e6d0f10d1bff8e4fd9247f495072dc2d02bf6ff4"
+  },
+  "integration/packages/source-data/official-mission-supply-profile-v2.mjs": {
+    "sha256": "79e62fa4e497a0c9f8194d2088fde160ad996b0db255691d8e64053d1b6030d5"
+  },
+  "integration/packages/product-composition/official-singleton-summon-identity-v1.mjs": {
+    "sha256": "ccb6492e6d8b6f5ef10921840e72c1770b6241d6e966d13c8a6be56433946770"
+  },
+  "integration/packages/product-composition/official-current-product-ability-denominator-v1.mjs": {
+    "sha256": "0f61f34f7fa95f1c9e4fcae1f59563839431d6efb8f7ad268ddab86a1afa89b0"
+  },
+  "integration/packages/product-composition/official-match-lifecycle-family-adapter-v1.mjs": {
+    "sha256": "260a18d8e02a08f13aa2ccc5fb027bba628dc9f78e0a46ec7e68f4b91dc3bdcb"
+  },
+  "integration/packages/product-composition/official-selected-roster-ability-runtime-v1.mjs": {
+    "sha256": "5f4d6f51e25c9a64dbc07c6d3b12d452147bdbc66f5261587c145d13d4f431d7"
+  },
+  "integration/packages/rule-atoms/official-charge-speed-debuff-policy-v1.mjs": {
+    "sha256": "3a26deb323e500a3c7b4713a3896e5e3c3e0bd895d468ecf0f8bdfb9de41acfb"
+  },
+  "integration/packages/rule-atoms/official-activation-pass-executor-v1.mjs": {
+    "sha256": "1bf1efd65788f8bc4de4b30e2475a66db7daedf66f39482cbb54e6ea1bd03af1"
+  },
+  "integration/packages/rule-atoms/official-poisonous-essence-marks-v1.mjs": {
+    "sha256": "c8169962f96c52ff51d2faeb44bc76207f4b155e22a48f533599dcc301b4e22a"
+  },
+  "integration/packages/rule-atoms/official-sabotage-drone-timing-v1.mjs": {
+    "sha256": "bf14a73058e890ae351e5a6b33257890c26b9e2712bc9a0fe5d63c36d0524a69"
+  },
+  "integration/packages/rule-atoms/official-seeker-assault-timing-v1.mjs": {
+    "sha256": "13f3d60bfbb5e643c9fe8a673321994dfdc99af0498c719b956ee4ef8b80b6fe"
+  },
+  "integration/packages/rule-atoms/official-ability-timing-priority-rules-kernel-v1.mjs": {
+    "sha256": "7297079f0362d99c49f616bea222c5824992ebff9031f8d7136a4ddb7196927e"
+  },
+  "integration/packages/source-data/official-ability-timing-priority-data-bundle-v1.mjs": {
+    "sha256": "dd2a74bb7ab7dfd41029ef5d7715eabfa2d42ffacbc8e3a33594156f9faa32b6"
+  },
+  "integration/packages/source-data/official-keyword-special-ability-data-bundle-v1.mjs": {
+    "sha256": "5f318aa5af607d91f1daca98979daa3ee2cb9c448ab9ed0d3167bb20227f9249"
+  },
+  "integration/packages/rule-atoms/official-marine-stimpack-kernel-v1.mjs": {
+    "sha256": "eeb0fc481b04562e550c49d64e1e31a6d13bbcb4e533cc64dd3af6bd23723c95"
+  },
+  "integration/packages/rule-atoms/official-non-lethal-damage-rules-kernel-v1.mjs": {
+    "sha256": "c526cb3dbc7a1994484c45656255f3a74250432e4f29f7bf929058e267b09c3d"
+  },
+  "integration/packages/rule-atoms/official-action-status-lifecycle-policy-v1.mjs": {
+    "sha256": "554e8244e7fa260b39717e17aab9c107299a59613511d939689f80e9850245c3"
+  },
+  "integration/packages/product-composition/official-executors-will-v1.mjs": {
+    "sha256": "de1ed9cf6bb35677bd78e91771a6276e6dc9b68e98d81736ad9916a323c9c2a8"
+  },
+  "integration/packages/product-composition/official-force-wall-v1.mjs": {
+    "sha256": "848fec4c2626910ec342d3c6f665c05164ed62913097cbdf53fc935a9f7f11ed"
+  },
+  "integration/packages/rule-atoms/official-elevation-effective-size-rules-kernel-v1.mjs": {
+    "sha256": "55cd4760466f35bd30ff0a27487567438a119caa0316cc57daecd95c1eaa56fe"
+  },
+  "integration/packages/rule-atoms/native-assessment-prefix-digest-v1.mjs": {
+    "sha256": "78e2a2a4a838d4391731a796f3b3561aa0cc4c224208239d01e2b2b61a7767ff"
+  },
+  "integration/packages/source-data/official-terrain-los-data-bundle-v1.mjs": {
+    "sha256": "7c053d6f43145e5a67dcd40c564d3a70f51badc10737249cba0a689e0c37e641"
+  },
+  "integration/packages/rule-atoms/official-terrain-los-rules-kernel-v1.mjs": {
+    "sha256": "835c280b293176023eab886bf5f92d92db2990f7f60bb0157a5408c4897a2298"
+  },
+  "integration/packages/rule-atoms/convex-footprint-rectangle-trace-v1.mjs": {
+    "sha256": "7661060300723a2c916bf3c481f28b7215e2d4e9a5bc121b5b428fc23271e244"
+  },
+  "integration/packages/product-composition/official-ranged-terrain-projection-v1.mjs": {
+    "sha256": "2ef0e911b46d712e6cc1b42c535caf910f5199c1c65255d6ba155cdad5b2d436"
+  },
+  "integration/packages/rule-atoms/official-terrain-sight-projection-v1.mjs": {
+    "sha256": "b1ef407a210e74b0d6868b4f8e61fd8b5a1cdeffd2475411fc2f389e05d2d04d"
+  },
+  "integration/packages/product-composition/official-corrosive-bile-upgrades-v1.mjs": {
+    "sha256": "0e9de5533fd6433b931478a14809569bc8736056a293e9234c27aaaa73d4f8f4"
+  },
+  "integration/packages/product-composition/official-ranged-sequence-state-v1.mjs": {
+    "sha256": "138225f4a1ad23d61ace6b0c89c236d3e1186b28994f80da282e42ef53be29d5"
+  },
+  "integration/packages/source-data/official-roster-disclosure-data-bundle-v1.mjs": {
+    "sha256": "065ac6e47c5d2347b6a191ab878fca47420b57e86ad25e515531801732547d0a"
+  },
+  "integration/packages/source-data/official-unit-composition-upgrade-data-bundle-v1.mjs": {
+    "sha256": "de20bbd54d2508b3a2e92d9d03cb5b3f79da7db879a2cebc80eb1cb8ee7e35b2"
+  },
+  "integration/packages/source-data/official-army-resource-budget-data-bundle-v1.mjs": {
+    "sha256": "23d47c7fe7d0bae15770238e201b2332db3206cd9c1bf5a6da3b3dcb208ae4d8"
+  },
+  "integration/packages/source-data/official-faction-army-eligibility-data-bundle-v1.mjs": {
+    "sha256": "010b01665cea5e46bc09de7f610f275af70d0a91633d460e8256ac17c7bc27a7"
+  },
+  "integration/packages/product-composition/official-ranged-family-projection-v1.mjs": {
+    "sha256": "d1bb4496bf6e049dd3a54e779cb3c5a7330fefc8412e8c6ca88f9901da30d85c"
+  },
+  "integration/packages/product-composition/official-point-defense-attack-context-v1.mjs": {
+    "sha256": "36e259cb95fae2baf6d196457a8a0de140f14b55b116ef417ced0688283fb227"
+  },
+  "integration/packages/product-composition/official-ranged-choice-context-v1.mjs": {
+    "sha256": "11ed77bcf7cac0c2d51d20f531e8150bcf20e92b73e11a1a2548ec501cb97da6"
+  },
+  "integration/packages/rule-atoms/official-non-lethal-damage-policy-v1.mjs": {
+    "sha256": "abb1eabe59c15b7eecd5938076c229803a7fa0bf78b7353b1bde6475b5edb8fb"
+  },
+  "integration/packages/product-composition/official-characteristic-area-effect-v1.mjs": {
+    "sha256": "e5886caa7ee4fd42e1a76dff02d10156c2239e158470e71b37406278b973b1df"
+  },
+  "integration/packages/rule-atoms/official-coordinated-strike-policy-v1.mjs": {
+    "sha256": "b1cf4a8a66dd4991468db7a37d207474636b93a544cf1c13f4aa45b5b10159aa"
+  },
+  "integration/packages/source-data/official-status-stay-in-play-data-bundle-v1.mjs": {
+    "sha256": "e9e00c0e8a2075fdaba700ee32b9ede2539ad8ff3428c1114a8a3fec9cf102da"
+  },
+  "integration/packages/rule-atoms/official-ability-reference-policy-v13.mjs": {
+    "sha256": "5160e4e017cbd64fa5121a9629f075daebb77f54e512d343ee7ec1a055da63b7"
+  },
+  "integration/packages/product-composition/official-attached-effect-loss-v1.mjs": {
+    "sha256": "aa09b4731c3a4f1304fc52f61020fbcd20e601cea4db40e6be06fe3d55b49bd4"
+  },
+  "integration/packages/product-composition/official-psionic-storm-cast-runtime-v1.mjs": {
+    "sha256": "a088dcdcd6e67e4e4974fb73038befd6b75798cac22fc30e853b97f63cc0c3b9"
+  },
+  "integration/packages/product-composition/official-bombard-runtime-v1.mjs": {
+    "sha256": "2293b2694da87b5890bc18ec5c5536049d26a64da153e412b7fb815143192555"
+  },
+  "integration/packages/product-composition/official-protoss-unique-family-adapter-v1.mjs": {
+    "sha256": "f26d55b52b8440db52fd14dcbf01b632980e909025b1bceadebff8cfdd689570"
+  },
+  "integration/packages/product-composition/official-relocation-family-adapter-v1.mjs": {
+    "sha256": "3b3fb2bd46d1ffd7b9175fbc929e7296dd028c0950b47266a9df8a2ca31ebbe3"
+  },
+  "integration/packages/product-composition/official-unit-entry-perimeters-v1.mjs": {
+    "sha256": "2e0833b8d03a367b3369a8f822ddeffb18f9001e20d78815f86ad2be68fab1c5"
+  },
+  "integration/packages/product-composition/official-relocation-parameter-contract-v1.mjs": {
+    "sha256": "d94ddb3b9b7a80d0b265e73b2fe108bbe282a7ddbf44b2240db1325176106ae5"
+  },
+  "integration/packages/rule-atoms/official-relocation-geometry-policy-v13.mjs": {
+    "sha256": "b868e69d37af0b0671d9c7885a68ce835024f918d85970cc1b0808cbb6283f2d"
+  },
+  "integration/packages/product-composition/official-release-room-native-actions-v2.mjs": {
+    "sha256": "d724229d81d34bc8099270d1e79dee46aefb1bc1aa15120df53eee66a9463ada"
+  },
+  "integration/packages/product-composition/official-release-room-ability-admission-v2.mjs": {
+    "sha256": "f0f7fb0e09b5eb12717a473190ebcf340a575f3a1791a12686970699eb9806e7"
+  },
+  "integration/packages/product-composition/official-psionic-storm-source-rules-v1.mjs": {
+    "sha256": "eab5efc61a796351d74c62a2b4503ff1e13db71b7dbe728cdff645ad127df7a3"
+  },
+  "integration/packages/source-data/official-wave3-community-geometry-v1.mjs": {
+    "sha256": "01eb48ef74282dfab23b5378c8c5efcc7d0145fc858923f23b494b22ee621ef1"
+  },
+  "integration/packages/product-composition/official-feedback-completion-v1.mjs": {
+    "sha256": "a6d6c0ea55f3ea03f08ee39a7298873fcc8f9c17a17d6dbf23d7e54a90b520e2"
+  },
+  "integration/packages/source-data/official-shielded-lifecycle-policy-v1.mjs": {
+    "sha256": "e35fdd7e6e494cce3ebdc195f13760627dc003835dc3981e661e333012141810"
+  },
+  "integration/packages/product-composition/official-selected-roster-ranged-action-runtime-v1.mjs": {
+    "sha256": "90aaf912b1eb71f2ba8d8850ad3851cc1bf941ebb72093ba08826f62f70f3873"
+  },
+  "integration/packages/product-composition/official-reaction-family-adapter-v1.mjs": {
+    "sha256": "693895072727ca98611368c07f5f530f97233c178f097903e66a117d553eadb9"
+  },
+  "integration/packages/product-composition/official-dark-swarm-reaction-facts-v1.mjs": {
+    "sha256": "b87c112bd8fff96b8151ec49574032f715b28f6774099d39082de0575a05e247"
+  },
+  "integration/packages/product-composition/official-dark-swarm-placement-v1.mjs": {
+    "sha256": "0ad17c5d55f0aaf2ef47e25beef45401ef6af623a29c68b1ad1b138e4df689d3"
+  },
+  "integration/packages/product-composition/official-consume-payment-runtime-v1.mjs": {
+    "sha256": "05e1380239fc83715ffa93f3bcb0af41906fae1244f89a7628caa708367263e9"
+  },
+  "integration/packages/product-composition/official-consume-payment-facts-v1.mjs": {
+    "sha256": "a6503e03681b0e07bef79e837313fbe4907014f429374e6556b2ad95aa289f2e"
+  },
+  "integration/packages/product-composition/official-standard-action-route-catalogue-v1.mjs": {
+    "sha256": "33d4e5771b159475191772e2cbc352f16af031fa13abb8e9dbfd2346b010f652"
+  },
+  "integration/packages/rule-atoms/official-single-model-removal-choice-v1.mjs": {
+    "sha256": "ebc71b1557cb77829b5bd8f8c4de42f8ecb656556dd922725083abe28e05622d"
+  },
+  "integration/packages/rule-atoms/official-multi-model-casualty-resolution-kernel-v1.mjs": {
+    "sha256": "7818fe083dd367579f3f145479069411a435fd96511745c524ace0d66b46de6b"
+  },
+  "integration/packages/rule-atoms/official-unit-destruction-lifecycle-rules-kernel-v1.mjs": {
+    "sha256": "a3f2e83917776db3a1992158c979e9755c831d723cfca7409fe06e0a13f6c154"
+  },
+  "integration/packages/source-data/official-unit-destruction-lifecycle-data-bundle-v1.mjs": {
+    "sha256": "38679b4eaabbce902dfd64a040bc52f9a2d274f487c2fd26579fffa497f6e043"
+  },
+  "integration/packages/rule-atoms/official-unit-destruction-lifecycle-rules-executor-v1.mjs": {
+    "sha256": "68eab4ca919ccef8dd110dd06dab1d071c37e52c82a7f46d8a2ca64c72ce0ed9"
+  },
+  "integration/packages/rule-atoms/official-supply-loss-ledger-v1.mjs": {
+    "sha256": "513bf6a7400d41649ba989770ba4a5fc82742f1db5f8fb9d43ac6e1f5e08051a"
+  },
+  "integration/packages/rule-atoms/official-overwatch-attack-policy-v1.mjs": {
+    "sha256": "671482b0a65eac99cb26cf8bfb418c67c3655104cb0ce789f0cda836e369c18f"
+  },
+  "integration/packages/rule-atoms/official-faq-reaction-policy-v13.mjs": {
+    "sha256": "4591b38cc84735ae1161b02365dec9a51c770fbcdce05a314cbfc8fadeb3622c"
+  },
+  "integration/packages/rule-atoms/official-dodge-resolution-kernel-v1.mjs": {
+    "sha256": "c1795a8f3829976dc348224741788303e3a466beb66b17ae53d5c6d3d1292496"
+  },
+  "integration/packages/product-composition/official-ranged-casualty-context-v1.mjs": {
+    "sha256": "399f414f1cd6fa4f6b52c24abf130bf3cf213e6814539dc8d84b15e96bcb5731"
+  },
+  "integration/packages/rule-atoms/official-pinpoint-engagement-policy-v1.mjs": {
+    "sha256": "89d57001a4e8d1a44675f60bdfab0d9eac63212767c1f5bce4b904fb4dd773dd"
+  },
+  "integration/packages/product-composition/official-bombard-targeting-v1.mjs": {
+    "sha256": "9ad43a7310669c505793a998fed15df8c83a5ecd694bfc6d758809ae4eb8ac0d"
+  },
+  "integration/packages/rule-atoms/official-ranged-declaration-keywords-v1.mjs": {
+    "sha256": "7e23780cc326e851e3ba7cbf5bf15bb1b9953cc80b9a29ee57fdd824775e2d93"
+  },
+  "integration/packages/rule-atoms/official-armour-threshold-policy-v1.mjs": {
+    "sha256": "361504614cf46f699635d8fd079074c601871c2f85a04cd18f6f0b4a9e30f82d"
+  },
+  "integration/packages/rule-atoms/official-indomitable-ranged-policy-v1.mjs": {
+    "sha256": "b591c035696f755908c640d257112f6faef4956ef55794810ff075027f6ff513"
+  },
+  "integration/packages/rule-atoms/official-mode-bound-ranged-target-policy-v1.mjs": {
+    "sha256": "1d5329e447079f3f38b35819c6a9363a6c318d295c27e610b046f601d32c504f"
+  },
+  "integration/packages/rule-atoms/official-armour-choice-kernel-v1.mjs": {
+    "sha256": "845f6d1ff8cc400046c1c2bb4b8ad2e0af792bec10b4bc2ab6190f5c70c4878f"
+  },
+  "integration/packages/rule-atoms/official-status-stay-in-play-rules-kernel-v1.mjs": {
+    "sha256": "63d7ebec0e5c3faf6f7118ef61de02d7bf989686b3a85e5d785b11eb5f5b4e65"
+  },
+  "integration/packages/rule-atoms/official-elevation-effective-size-rules-executor-v1.mjs": {
+    "sha256": "8230eb6f0c42372673c3d4b137d85f433123eebf6bf9b987f5dd24ab698fb471"
+  },
+  "integration/packages/rule-atoms/official-mission-marker-control-kernel-v1.mjs": {
+    "sha256": "1f512e1c7928ad4e5245a8e0bd4782f181bb959982f317e695c4bca448ad4911"
+  },
+  "integration/packages/rule-atoms/official-ranged-attack-executor-v6.mjs": {
+    "sha256": "6f259c6eca381c5e75e94c802a1555c2aeaafe23c8edece9fd375f05bb90a07f"
+  },
+  "integration/packages/rule-atoms/official-attack-resolution-kernel-v5.mjs": {
+    "sha256": "1c090c661dbef7344d9b196aeaf0a0189c37b4deaa2b4eb23f82eee69a59c4f2"
+  },
+  "integration/packages/rule-atoms/official-attack-resolution-kernel-v4.mjs": {
+    "sha256": "dfca526cf806b5b1364485e1f8e1514e1a195ab79afdc8e696a55ca7431603c0"
+  },
+  "integration/packages/rule-atoms/official-weapon-replacement-loadout-v1.mjs": {
+    "sha256": "b1d47301be9d107e595c01868c961cb4657ccc42668d10a1e4cc0fb8e2ca7611"
+  },
+  "integration/packages/rule-atoms/official-ranged-attack-executor-v5.mjs": {
+    "sha256": "0f8686afa25f896378fd24d4e6d6e654216f903a57aabfcffffee967fa1f4d16"
+  },
+  "integration/packages/rule-atoms/official-ranged-attack-executor-v4.mjs": {
+    "sha256": "f0ed70aa1feb9be03c16846e68f0afa45566a282a0cb8c27bfcf0c368716be15"
+  },
+  "integration/packages/rule-atoms/official-attack-resolution-kernel-v3.mjs": {
+    "sha256": "3ade64f8a453a7917fb2b539232dc5707cbbdc0779962216c1d931245be8192c"
+  },
+  "integration/packages/rule-atoms/official-ranged-attack-executor-v3.mjs": {
+    "sha256": "bef6437f9e8e8c95689d8721fcb1b5e4d301814ccc989d4e39be897729dad023"
+  },
+  "integration/packages/rule-atoms/official-attack-resolution-kernel-v2.mjs": {
+    "sha256": "188c9fef2411ca2cd903ac2fe6ed9d81207575d0d2eb4fdcc409202b91137c42"
+  },
+  "integration/packages/rule-atoms/official-ranged-attack-executor-v2.mjs": {
+    "sha256": "eee1f96b22fac752efa5f38b775fea9b6dbae5f403335bd91ba3b444b8193a43"
+  },
+  "integration/packages/rule-atoms/official-attack-resolution-kernel-v1.mjs": {
+    "sha256": "9e840470e1d6d5a63530f1ab5a931f4eb887874af1eb71cad6d72e4d138f56a2"
+  },
+  "integration/packages/rule-atoms/official-ranged-attack-executor-v1.mjs": {
+    "sha256": "e4e78de4ea7a6d25004782b4b3bf578b66b709f5118e70a2619dbdb12fd98e8a"
+  },
+  "integration/packages/source-data/official-attack-profile-catalogue-v2.mjs": {
+    "sha256": "c1d7bf988df577dd8ded21b6c5054c7327099111b80288391baf4deb856e3251"
+  },
+  "integration/packages/rule-atoms/official-total-damage-reaction-kernel-v1.mjs": {
+    "sha256": "efd2358dee3fcea7fbefc7965d97c7bd1e439d93fde7f464565730ab5d40def3"
+  },
+  "integration/packages/product-composition/official-attack-target-reaction-context-v1.mjs": {
+    "sha256": "fec9aa8b0c1953286b3ddbcb4247abd5c4aa2bd39d166e51d20075dc11e9f925"
+  },
+  "integration/packages/product-composition/official-melee-target-reaction-context-v1.mjs": {
+    "sha256": "a68cc605d8f78e185b488e7af64742a5bd402bcb693d4650a27283f9b05ec0eb"
+  },
+  "integration/packages/product-composition/official-melee-pool-choice-context-v1.mjs": {
+    "sha256": "3cc5162f14f6027f54a94dadde83d6d23e103b00d5f4e8d5380b97cb80ebbcf4"
+  },
+  "integration/packages/product-composition/official-dark-swarm-token-lifecycle-v1.mjs": {
+    "sha256": "0858e7bc14c4a4e73c2d013d996d743dd5c5bb869f51c4642693da2a724bb167"
+  },
+  "integration/packages/product-composition/official-cleanup-continuation-runtime-v1.mjs": {
+    "sha256": "172b110e48607048790edce11198aebcf990c7d66a7843a5aaf0001a9a676610"
+  },
+  "integration/packages/rule-atoms/initiative-roll-off-kernel-v1.mjs": {
+    "sha256": "cb2ceff5b72a630edbff442162875b8a7db8a48775643cb6d366c48f30b4949d"
+  },
+  "integration/packages/rule-atoms/official-mission-round-start-policy-v13.mjs": {
+    "sha256": "f0da0ccc3b1430e222d8be591ce081985dbe12865fae301ca181377685dd3064"
+  },
+  "integration/packages/product-composition/official-match-cleanup-successor-v1.mjs": {
+    "sha256": "dea09679d90fa51f8fc162039d03213b926d0624488a4c5f64eed65b6da8d2c4"
+  },
+  "integration/packages/product-composition/official-psionic-transfer-runtime-v1.mjs": {
+    "sha256": "834316216e55ab95c39efef5fc29ec229bd17aa6fd4f5686197da4fe525ed02e"
+  },
+  "integration/packages/source-data/official-psionic-source-lifecycle-policy-v1.mjs": {
+    "sha256": "1f43cadbf022f4f009277b17dc7f5b11cb88d7b20bdc14f999a556bbc7b23a66"
+  },
+  "integration/packages/product-composition/official-personal-transport-runtime-v1.mjs": {
+    "sha256": "8d2666c1f316ce6221b4531c7436be9ad18bd4972852ff69999f387a571f6173"
+  },
+  "integration/packages/source-data/official-reserve-lifecycle-data-bundle-v1.mjs": {
+    "sha256": "8ca269a6aaaa887f2d5c8811e9df0d130adf6af878bdd7c52efc07261a569a31"
+  },
+  "integration/packages/rule-atoms/official-reserve-lifecycle-rules-kernel-v1.mjs": {
+    "sha256": "78308a38fed6b7258a8f4abf102a883a56a3e237446e6e1189962a4860fbbfb5"
+  },
+  "integration/packages/rule-atoms/official-reserve-lifecycle-rules-executor-v1.mjs": {
+    "sha256": "6aaa5a2c78839511fd5a0c41a776cc164242dd7a1e8142ba62bd3dc5810f3053"
+  },
+  "integration/packages/product-composition/official-psionic-transfer-round-end-v1.mjs": {
+    "sha256": "648450ab44ba671b26ad9ff8d8a1f7ebf97a64ff2b7e0ec826a6f34ae90fa0b5"
+  },
+  "integration/packages/product-composition/official-corrosive-bile-runtime-v1.mjs": {
+    "sha256": "214f6ec9d5a4aa3c5d09a9e2a6c5e068bb72ad738e03d0a842465f0538d56746"
+  },
+  "integration/packages/product-composition/official-melee-sidearm-sequence-v1.mjs": {
+    "sha256": "c41e28afbd695d8e0b6681d690945d4b0ae6fb4b8c48a744981f44a2016d2c84"
+  },
+  "integration/packages/product-composition/official-bombard-replacement-v1.mjs": {
+    "sha256": "83c4cbd4a5a7ac5a8a17f39c741e236144c47c3eefb27a990bae14f5eb6bbd15"
+  },
+  "integration/packages/product-composition/official-bombard-removal-lifecycle-v1.mjs": {
+    "sha256": "17c4c11e0d10fea328fbf50a578dff92452d537c85d10daf0532eb1620e53343"
+  },
+  "integration/packages/product-composition/official-corrosive-bile-resolution-runtime-v1.mjs": {
+    "sha256": "f503bc37b84042fc238b64314b5b72ecf5541fc0d8e523129402734b657d64a6"
+  },
+  "integration/packages/product-composition/official-automatic-hits-runtime-v1.mjs": {
+    "sha256": "d02c0e54eae37b254b81d4a2faaa36750a3e644a89a6bf8eeb0ff5d4444f6020"
+  },
+  "integration/packages/product-composition/official-melee-pool-choice-runtime-v1.mjs": {
+    "sha256": "16ec84b618dda25dd5edc38391a6729ba8533c498f6fdaa7d41134f59d8791cd"
+  },
+  "integration/packages/product-composition/official-blast-template-attack-runtime-v1.mjs": {
+    "sha256": "a91e019c7a3cbc084a3cb1f88bbca9b95ba015881bb8e1894fbf921156418a06"
+  },
+  "integration/packages/rule-atoms/official-template-batch-order-policy-v13.mjs": {
+    "sha256": "eb9286bb44ab0d82d3c9979a283948d192fe20558dbe0edc5afe8702fe6bafe9"
+  },
+  "integration/packages/rule-atoms/official-template-weapon-executor-v1.mjs": {
+    "sha256": "3679369445035a4d051066a25c28b1490f924de8477b3b137ff293128c4956fe"
+  },
+  "integration/packages/product-composition/official-blast-template-coverage-runtime-v1.mjs": {
+    "sha256": "252c09d53b536f9272f241cc3831e7e2958b4ac231086fb02fb59f66d052220c"
+  },
+  "integration/packages/product-composition/official-zerg-unique-family-adapter-v1.mjs": {
+    "sha256": "15df4597ebe707418f97261a97ca60b2ee8193e270753d89845677d769ed0b98"
+  },
+  "integration/packages/product-composition/official-battlefield-displacement-source-v1.mjs": {
+    "sha256": "19649f67bf2568bd057c28a3029c1caea85bcd04ea1224a21ce49ff01cebb9a2"
+  },
+  "integration/packages/product-composition/official-psionic-displacement-query-v1.mjs": {
+    "sha256": "3294fcd55bb09c675cd08af9198724791a9a0fcf8eaec42f089c7cc018ecb6f1"
+  },
+  "integration/packages/product-composition/official-psionic-displacement-runtime-v1.mjs": {
+    "sha256": "0086b61ed6e324ac2b9b40bdb7aaa79b9859a85ad96da78f489c4fdca0451720"
+  },
+  "integration/packages/product-composition/official-sabotage-drone-phase-end-v1.mjs": {
+    "sha256": "e280cdc1a36bd500b77ff5a1234183d79f23421c9304e13e7df83f51a67b02a6"
+  },
+  "integration/packages/product-composition/official-plague-coverage-v1.mjs": {
+    "sha256": "003b149409463d6f8f9d377e155ab4ee3c5c245252f23e9fee6f7182f70eef28"
+  },
+  "integration/packages/product-composition/official-grounded-template-coverage-v1.mjs": {
+    "sha256": "a62451784cc02c1e9d6da9de0e18fd71672620350aba51e800336e5202581026"
+  },
+  "integration/packages/product-composition/official-plague-runtime-v1.mjs": {
+    "sha256": "f0da62244179a8860d88573518acf15e8c34309bb70cf0e305df8ad6c7927b1a"
+  },
+  "integration/packages/product-composition/official-poisonous-essence-phase-end-v1.mjs": {
+    "sha256": "7159e2e577761757dd33bf8cbe0f032cc959e915c79b28d323cee58722014912"
+  },
+  "integration/packages/rule-atoms/official-impact-allocation-policy-v13.mjs": {
+    "sha256": "917c52044ddf9890ce6a178f104ef5d330ac2169063dd411a3fb87c451126bd8"
+  },
+  "integration/packages/source-data/official-holo-round-end-source-v1.mjs": {
+    "sha256": "30fb6f36201cd47539216e5e93d4c33d9665b0e97b21d7ca35e02586e0b55412"
+  },
+  "integration/packages/product-composition/official-structure-family-adapter-v1.mjs": {
+    "sha256": "64276d21fc585a2d55d085d2a5d8b345a841ddbe29c97af0f3a4b3be38af09f4"
+  },
+  "integration/packages/source-data/official-summoned-combat-eligibility-policy-v1.mjs": {
+    "sha256": "8d1a36e986abaad9a9f1e21841032e535549b101787b65b551293559974b8b84"
+  },
+  "integration/packages/product-composition/official-ability-effect-runtime-v1.mjs": {
+    "sha256": "6184ad75dac0953e66868ae9f87a789699c6a487f5b08a64eee6d401b55b01d5"
+  },
+  "integration/packages/product-composition/official-melee-family-adapter-v1.mjs": {
+    "sha256": "0cb5e97b70d50f9e629881af868ded8569519773252f2eac3345dafbf0e22906"
+  },
+  "integration/packages/product-composition/official-selected-roster-melee-action-runtime-v1.mjs": {
+    "sha256": "17acef2df99e02ab5a8d72c355d08cd748d3354433e2b205e465ccebe88fea5f"
+  },
+  "integration/packages/product-composition/official-artanis-second-charge-v1.mjs": {
+    "sha256": "a72655d8d6cdf275f07320314cdf14cefbbdb6b984a366eac02d46fd8d54e7e7"
+  },
+  "integration/packages/rule-atoms/official-charge-closest-position-proof-v1.mjs": {
+    "sha256": "ff70df1c9b7dfbe84879d70f82f653cf66bd1d6ccd4f17ce5e4319c3587d6ba2"
+  },
+  "integration/packages/rule-atoms/official-charge-composite-cross-section-proof-v1.mjs": {
+    "sha256": "39e23d358fb1ae0613036497b53a7d73b3a34f2419b719386e02d66169d56c47"
+  },
+  "integration/packages/rule-atoms/official-charge-multi-cut-distance-proof-v1.mjs": {
+    "sha256": "74b0ecf63cb717a519a956fb381a754e8f7ee7b53bb4be510ce599768fc53fae"
+  },
+  "integration/packages/product-composition/official-selected-roster-spatial-parameter-contract-v1.mjs": {
+    "sha256": "5e2d642a04b8a803f24bd140c725b5a21e538890c10e48932ae855a8799dcc7c"
+  },
+  "integration/packages/product-composition/official-selected-roster-attack-allocation-contract-v1.mjs": {
+    "sha256": "3ad2835787a9d68608b5213752fb30375c6df0b2f6e05b04d60a20e6a66aee5f"
+  },
+  "integration/packages/product-composition/official-selected-roster-charge-parameter-contract-v1.mjs": {
+    "sha256": "98613e3f389a21281435edb941ff3f0b92425a6cee7ca2299d0e78f6f152628f"
+  },
+  "integration/packages/rule-atoms/official-close-combat-attack-executor-v8.mjs": {
+    "sha256": "971c2d4b9ebb2a4414c28f65eaf297bcabc35c5982dd756b98b4c7487a1653c4"
+  },
+  "integration/packages/rule-atoms/official-close-combat-attack-executor-v7.mjs": {
+    "sha256": "71f44f2f48c47d18dbf3c0a2c97cdb56d00fff1fadb6249f47c1ea9ebae254ee"
+  },
+  "integration/packages/rule-atoms/official-critical-hit-resolution-kernel-v2.mjs": {
+    "sha256": "5388be8e8e4ddd8577d504daedf008901c37159154e5ff2d5bb555991e03e6a9"
+  },
+  "integration/packages/rule-atoms/official-critical-hit-resolution-kernel-v1.mjs": {
+    "sha256": "2b938e2dab2839aad68a61d2dffcfed5f73c17b53e132a9640117d8e309a612b"
+  },
+  "integration/packages/rule-atoms/official-close-combat-attack-executor-v6.mjs": {
+    "sha256": "5c815760ebd9bf61e8c74ca50467092c084de92a3977a1941ccf149be3ea3eff"
+  },
+  "integration/packages/rule-atoms/official-supply-loss-combat-executor-v1.mjs": {
+    "sha256": "1f2ed6f2a81475cb606b8fc26abf3c516f76f61801ded2f37d13c4320f583831"
+  },
+  "integration/packages/rule-atoms/official-out-of-coherency-close-ranks-combat-executor-v1.mjs": {
+    "sha256": "794880b503003c8289055419b7c57dc995ca50f96b6a0f88e0cae5aa2acb84e8"
+  },
+  "integration/packages/rule-atoms/official-coherency-placement-kernel-v1.mjs": {
+    "sha256": "08d936c14aa74977f66a31f0e63de8fe2b3e8018ef2e18ca127b7d9a8a7d7956"
+  },
+  "integration/packages/rule-atoms/official-close-ranks-combat-executor-v1.mjs": {
+    "sha256": "d7b753a5147b052c7bc30dd9072102f477ebe360a841439e110ec69c2ab76d18"
+  },
+  "integration/packages/rule-atoms/official-close-combat-attack-executor-v1.mjs": {
+    "sha256": "4919e83b939c22ebddff1dc52cbfd98c4f84adb2ccbdba650a58481cbd6bd839"
+  },
+  "integration/packages/rule-atoms/official-combat-pass-executor-v2.mjs": {
+    "sha256": "8043c50a8a3aae9fc7dd556f14ae6da817690ae2ef5fed1605c20e9c59dd9b32"
+  },
+  "integration/packages/rule-atoms/official-combat-pass-executor-v1.mjs": {
+    "sha256": "85d7fb4f90c9cee064e12b390d8abf033d057bc7b827262187555d2866e9cd6c"
+  },
+  "integration/packages/rule-atoms/official-engagement-graph-v1.mjs": {
+    "sha256": "1ccf82bde34e01a8d008a46edfd67c8269825ffe1cf824380fde715e76c9ffee"
+  },
+  "integration/packages/rule-atoms/official-multi-model-close-ranks-combat-executor-v1.mjs": {
+    "sha256": "8a8cb3c6d9154e3efc0d293cbb217080a774045f8af5ced4a16861604e2b8264"
+  },
+  "integration/packages/rule-atoms/official-instant-attack-effect-kernel-v1.mjs": {
+    "sha256": "206421b87fc0b1942fbd94358449e47ac80dd65a0bb2ff56aeebd2c3e0c630d5"
+  },
+  "integration/packages/rule-atoms/official-charge-occupied-cross-section-proof-v1.mjs": {
+    "sha256": "0ca105aaf3b9dcefb46d79862ccac8054cca87382587f00a578ddf7639431ad6"
+  },
+  "integration/packages/rule-atoms/official-charge-bounded-region-proof-v1.mjs": {
+    "sha256": "786b07e9407c3f6fa2fceff6991aaab17b5f10fdb6fb3cbab39470c30a80bbc2"
+  },
+  "integration/packages/rule-atoms/official-impact-executor-v1.mjs": {
+    "sha256": "497e3f4fe3190e1160d6396ce1432312d372e27fb4b7e11f066169b9464768b4"
+  },
+  "integration/packages/source-data/official-impact-profile-bundle-v1.mjs": {
+    "sha256": "069d739f07fd2fd78ed605813a3249d748835db70a25786e10c2f4ef55adabd3"
+  },
+  "integration/packages/rule-atoms/official-marine-charge-executor-v2.mjs": {
+    "sha256": "da371b3cdf3c59d08626349387ca1e32c5ddf4c619d13e78af3b2fd4c4afce93"
+  },
+  "integration/packages/rule-atoms/official-marine-charge-executor-v1.mjs": {
+    "sha256": "8bba198aa8381b1137e129065fdf6637db1a1d7fe336a32a8092528781d805f5"
+  },
+  "integration/packages/source-data/official-mission-setup-binding-v1.mjs": {
+    "sha256": "294cebedc3c2751468720c3799c7a341ffa4c6ff5d73bfac84504deab1073b1e"
+  },
+  "integration/packages/product-composition/official-melee-family-projection-v1.mjs": {
+    "sha256": "eefcbfce3aec7cfe816002e68e1ebdfb8cc5054b5601509580ae72ad823d160f"
+  },
+  "integration/packages/product-composition/official-selected-roster-spatial-action-runtime-v1.mjs": {
+    "sha256": "1f67a16ac55f327618f1cf85c014b8689793e9c7ac54cfd3b3f630e558412161"
+  },
+  "integration/packages/source-data/official-hidden-burrowed-data-bundle-v1.mjs": {
+    "sha256": "9a40117ab7a0c436e88bc4148343998543e3e15ce349ca3a2ac2c1626882c547"
+  },
+  "integration/packages/rule-atoms/official-charge-round-path-infeasibility-proof-v1.mjs": {
+    "sha256": "26e549e58c9da0eec36fae7a4afa135ce880d7b512f447d72aa3d79f5605a97a"
+  },
+  "integration/packages/rule-atoms/official-round-obstacle-path-bound-v1.mjs": {
+    "sha256": "cc0c1ec8ee899250751d9ebc445620e10e1efab8cd91d788b0f073d8694bf0ed"
+  },
+  "integration/packages/rule-atoms/official-convex-obstacle-path-candidates-v1.mjs": {
+    "sha256": "11218d089608578e99a70765343b6068d975bd2c731fae172d05d18757ee61e7"
+  },
+  "integration/packages/rule-atoms/official-assault-run-executor-v1.mjs": {
+    "sha256": "1cabcc98f7e996332f86e860e285329e179fecdbdf3e31cc4101619e6c82bda9"
+  },
+  "integration/packages/rule-atoms/official-standard-move-executor-v1.mjs": {
+    "sha256": "e7c349f74524883e8205502d3afbe586737c0c938ce644fd3113916f86dfe56f"
+  },
+  "integration/packages/rule-atoms/official-disengage-casualty-executor-v1.mjs": {
+    "sha256": "b37025ef1a6689bec7522261968deb49b836eec9a68bf0227bc05b9335c96068"
+  },
+  "integration/packages/rule-atoms/official-disengage-executor-v1.mjs": {
+    "sha256": "542c77675406dc13315ab405e33f277c455d69ba187274516f43be1ec99951db"
+  },
+  "integration/packages/rule-atoms/official-gap-place-geometry-kernel-v1.mjs": {
+    "sha256": "b2b6647f683c0f5f40d39ef593c0d886cf919fb525063b95e6330a773ed562a7"
+  },
+  "integration/packages/rule-atoms/official-model-gap-transit-policy-v13.mjs": {
+    "sha256": "d96e1500b50aef42a7e1b2926fadcdf6b6e6bb7bec840a52c2e017d786ce65c1"
+  },
+  "integration/packages/rule-atoms/official-reserve-deploy-executor-v5.mjs": {
+    "sha256": "65e683a86d04c111421d3b2ce71b992545a3a31c3d3965d20fb99302b2557122"
+  },
+  "integration/packages/rule-atoms/official-current-movement-authority-lineage-v3.mjs": {
+    "sha256": "ca2ba60f90af942549a00a15dd86a213f9a25e41a4c7a2e30e8f26bb2112577d"
+  },
+  "integration/packages/rule-atoms/official-phase-initiative-executor-v1.mjs": {
+    "sha256": "79331fb2648346bc198eb0b73f900ce44f3f4c1482c9d677180972946e08999b"
+  },
+  "integration/packages/rule-atoms/official-start-of-round-executor-v5.mjs": {
+    "sha256": "46e9de11c86b3c37bd709bc761ea3c1cb6f94c68c82d36cdec51bad61a03386e"
+  },
+  "integration/packages/rule-atoms/official-start-of-round-executor-v4.mjs": {
+    "sha256": "c6740381da68a6ab641cc9c91c320f1f0da6579e1c0fde897a2471f071239d9d"
+  },
+  "integration/packages/rule-atoms/official-start-of-round-executor-v3.mjs": {
+    "sha256": "17513af588bc785f2701a3ebaee4b2735430f589784e4dee8cf53ae1fe8e51e7"
+  },
+  "integration/packages/rule-atoms/official-start-of-round-executor-v2.mjs": {
+    "sha256": "0dca5a1a8a10f292cf5b03de9139a9f4c2855915a698ea67df6b46d2cee05820"
+  },
+  "integration/packages/rule-atoms/official-start-of-round-executor-v1.mjs": {
+    "sha256": "2d7542321dc8cdc7f1f283c5da4a03a8d30158007f6d5061890d9c47e15b01f6"
+  },
+  "integration/packages/rule-atoms/official-current-movement-frozen-loadout-adapter-v2.mjs": {
+    "sha256": "cc4c453fc97c00bf01566eb435192f71cd2fc1381ed6a9861083862c878609b3"
+  },
+  "integration/packages/rule-atoms/official-reserve-deploy-executor-v1.mjs": {
+    "sha256": "4b401c7f66dcb034df65ae23b3fe434d3a9c77e2e18bcbd6bcd2e5b78163b012"
+  },
+  "integration/packages/rule-atoms/official-standard-move-executor-v5.mjs": {
+    "sha256": "843e0a22530bd09a2712f0ebf9d03b63f3ef0fd83cf49f86cda1deeb2487ff3c"
+  },
+  "integration/packages/product-composition/official-logical-terrain-groups-v1.mjs": {
+    "sha256": "fe7aa3a060ad2c998ba475a7212a36fb088b7dcbc39bc4226e30ea16a7b84a10"
+  },
+  "integration/packages/product-composition/official-ranged-family-adapter-v1.mjs": {
+    "sha256": "0a84c1c554d7838d6f039ba211543c90281dbc27a63d73d938482ad40543b97a"
+  },
+  "integration/packages/product-composition/official-khassar-de-templari-v1.mjs": {
+    "sha256": "2ab97fa35902772e0fda698f3dc728766399a6c821df634f3a4af17fa4171fec"
+  },
+  "integration/packages/product-composition/official-roster-weapon-component-adapter-v1.mjs": {
+    "sha256": "83fa195ae47305bd9ebc76c1dda9a626813795f69e192123fd3df9bf5d1bc471"
+  },
+  "integration/packages/product-composition/official-terran-unique-family-adapter-v1.mjs": {
+    "sha256": "b351fe139683141b46af8322feb10442ed292d465c7e0e35de7f125cf3852eb9"
+  },
+  "integration/packages/product-composition/official-selected-roster-ability-coverage-v2.mjs": {
+    "sha256": "ceecba927eb10660b2c0e28cb8f081fc62d1fa2a11a7f97d2b0df608d01d45ef"
+  },
+  "integration/packages/rule-atoms/official-roster-disclosure-rules-kernel-v1.mjs": {
+    "sha256": "4fad859b2783e9e3131b413f2239cba99b1d9657ed11ddd016c7ea1312be8d16"
+  },
+  "integration/packages/rule-atoms/official-unit-composition-upgrade-rules-kernel-v1.mjs": {
+    "sha256": "b0a8a437dd8807dd75c4e3698114dad14caa016bc576552160449eecc7d13fbd"
+  },
+  "integration/packages/rule-atoms/official-army-resource-budget-rules-kernel-v1.mjs": {
+    "sha256": "d7b3e6358af2b5333aef97b9709a2e504b10e66d0c92b9350e3a06a797594736"
+  },
+  "integration/packages/rule-atoms/official-faction-army-eligibility-rules-kernel-v1.mjs": {
+    "sha256": "9481ef519c259917f3e319b99f7c40d7f50cd9fd984c3e646630df8b74b03ec2"
+  },
+  "integration/packages/product-composition/official-characteristic-status-component-runtime-v2.mjs": {
+    "sha256": "e738355f2538fe38e37f1020c58949f05f4f63592fe11eaa88a412eafb955f0b"
+  },
+  "integration/packages/product-composition/official-release-assault-effect-order-v1.mjs": {
+    "sha256": "0a406159da38e444e6a1f746267983ac85b81ee9e48fc57063bc4607cfbade1e"
+  },
+  "integration/packages/product-composition/official-psionic-storm-phase-end-v1.mjs": {
+    "sha256": "448a3a1ec85e98111d3b53bfd4c29f9086842f69017cd5bf319240df0e372196"
+  },
+  "integration/packages/product-composition/official-raven-seeker-phase-end-v1.mjs": {
+    "sha256": "b2ac2b173a525081a0f705a2ae96ad043a184e1477eb683e57522c8b900e1672"
+  },
+  "integration/packages/product-composition/official-ancestral-wisdom-runtime-v1.mjs": {
+    "sha256": "dd775577d920ab7394e81d049fe04ffca074d28554e6a5c95b57c8c6cb5b3d08"
+  },
+  "integration/packages/product-composition/official-friendly-supply-loss-reaction-v1.mjs": {
+    "sha256": "b6e22082221a0d31a21b4443f1c5ed5a884d436d9ebb8d21981ac7ed4cafc9b9"
+  },
+  "integration/packages/product-composition/official-holo-round-end-runtime-v1.mjs": {
+    "sha256": "91920e1ee5201554772f2a9a1f99cc66bfe79796004a3159a37465049275796e"
+  },
+  "integration/packages/product-composition/official-decoy-family-adapter-v1.mjs": {
+    "sha256": "7aa76f2b4acf13913630d1580a541a1eb030d544cc976d50aa59f256c1dfcf76"
+  },
+  "integration/packages/product-composition/official-summoned-action-runtime-v1.mjs": {
+    "sha256": "38b204298f8b733206fb26d100d3b47c9db7a2c3ffcc9920281e2ad1b486f85a"
+  },
+  "integration/packages/product-composition/official-ranged-declaration-reaction-runtime-v1.mjs": {
+    "sha256": "7b78df976b133d0405fd414a4069eb0af32b7b31bc9cb4a277e33a2be43adec1"
+  },
+  "integration/packages/product-composition/official-ranged-lunge-continuation-v1.mjs": {
+    "sha256": "d3275cef671ce3faf928ac5547a06b521272f154fd1383b2da91a32dd7eeef39"
+  },
+  "integration/packages/product-composition/official-charge-declaration-reaction-runtime-v1.mjs": {
+    "sha256": "3f2438c5613d7fe80f78ab71437eb1544926cc8c9ff8ec4c90e4fce4fdeacfe7"
+  },
+  "integration/packages/product-composition/official-auto-turret-overwatch-runtime-v1.mjs": {
+    "sha256": "80659d26f89191c5e7c2232096088e84bfda67331d87fefee446c9885fa93e6c"
+  },
+  "integration/packages/product-composition/official-ranged-precision-choice-runtime-v1.mjs": {
+    "sha256": "e2c0938c65dbfeff89a741b6647960544e375ece8ce2d617f9f1c487f4138537"
+  },
+  "integration/packages/product-composition/official-point-defense-choice-runtime-v1.mjs": {
+    "sha256": "0262c2d4886dd6d1ba8c6081ecf16214a898613cbb31ba4a6c53d16a66461df6"
+  },
+  "integration/packages/product-composition/official-attack-target-reaction-runtime-v1.mjs": {
+    "sha256": "309e1fbf1bc1af9e48e09946c933acd9f3d9c00787ca934ac2f646fde8bc5e7f"
+  },
+  "integration/packages/product-composition/official-melee-target-reaction-runtime-v1.mjs": {
+    "sha256": "e64de061b6f07ba8492d8c3001585578cb47be7a016c608130dad4a697d9e0b4"
+  },
+  "integration/packages/product-composition/official-photon-overcharge-entry-v1.mjs": {
+    "sha256": "46cb940df3129f7a3c9ad21fe1c9c7a664575c852edd4b5603fffc4850cb33b1"
+  },
+  "integration/packages/product-composition/official-release-roster-state-v2.mjs": {
+    "sha256": "1f23bc18d2d600b1da8554bc465503ece1ba97addb4784a17fa9d49775a26e9c"
+  },
+  "integration/packages/roster-strategist/army-builder-query-port-v1.mjs": {
+    "sha256": "92d48714289e25442cbae06de9fca5ceeba529fc4e56a30c203e734a478dd1bd"
+  },
+  "integration/packages/product-composition/official-standard-room-factory-v1.mjs": {
+    "sha256": "a721ba6bd1b0ccbe2739178af5539ab34157fdb7ace91c04e2021a92cf7c071b"
+  },
+  "integration/packages/client-domain/competitive-map-admission-contract-v1.mjs": {
+    "sha256": "68978a1511779287eed728143a0344e33a74bdc649c2b83c63f6048ba7a3a0e5"
+  },
+  "integration/packages/rule-atoms/official-balanced-terrain-rules-kernel-v1.mjs": {
+    "sha256": "2fef96229f45d9d9816a1e930abf08311e5154f41d4cc5926bc4be3fca99760e"
+  },
+  "integration/packages/source-data/official-balanced-terrain-rules-data-bundle-v1.mjs": {
+    "sha256": "6dd880817e18be3e7b43fc6de53aff3a8b467603abb9eb718ef02bd92ec75221"
+  },
+  "integration/packages/rule-atoms/official-special-terrain-rules-kernel-v1.mjs": {
+    "sha256": "cea39db67f0e59cac2a1a31170e940af2e96619e8405ebce188288cf45c300f3"
+  },
+  "integration/packages/rule-atoms/official-mission-runtime-v2.mjs": {
+    "sha256": "d43bd87571da4a3882501375d558db3e1d4ba433859f2e097027932be556d571"
+  },
+  "integration/packages/rule-atoms/official-standard-mission-runtime-v1.mjs": {
+    "sha256": "fae386b77513fb2b122642964e242c98cfdfd2c920c01ce02cc31c6336003554"
+  },
+  "integration/packages/rule-atoms/official-artefact-hunt-kernel-v1.mjs": {
+    "sha256": "0bb24cfcdb4f009ba7f44ad2e75f27cfa1e071ab30f0ca559af488ca79528314"
+  },
+  "integration/packages/product-composition/official-wave3-room-mission-binding-v1.mjs": {
+    "sha256": "4c9767276f0f65699fe1b281a17fcf1c277708d19fb40104d3b0c0a329cef454"
+  },
+  "integration/packages/product-composition/official-first-round-setup-v1.mjs": {
+    "sha256": "889294f8157cce6655f57e3f5f2a4e739f3a44c35a95dccd3b2421cb8e7e00af"
+  },
+  "integration/packages/product-composition/official-faction-army-building-card-requirements-v1.mjs": {
+    "sha256": "96a005904b4be99e57f46f80548242a08d98b4cbc9133f413e1851706bddc692"
+  },
+  "integration/packages/product-composition/official-current-product-action-runtime-composition-v1.mjs": {
+    "sha256": "52c115b796ed5ad5e39f5e78f8894c25731e374bfde325790c926ab8935d983a"
+  },
+  "integration/packages/product-composition/official-current-product-ability-coverage-release-v1.mjs": {
+    "sha256": "180c5df2eeb3444c7fdfa5da362e4ab222c5cbc1057a56be0fb47c75a6e04726"
+  },
+  "integration/packages/product-composition/official-battlefield-map-manifest-v1.mjs": {
+    "sha256": "56658f8cb28d2a0f32cf11822c8884a5538b7144c1993de20fec2ccc773cb9f5"
+  },
+  "integration/packages/product-composition/official-premade-map-room-source-v1.mjs": {
+    "sha256": "ea49f574b2d868570091e401d43820f10a1c0e8bf003855b8ecefaf5e10efc08"
+  },
+  "integration/packages/product-composition/official-competitive-map-semantic-geometry-v1.mjs": {
+    "sha256": "26cf487d319cd569fd3d331853a6d525701ac3946a02395ec392d4a60f453b2b"
+  },
+  "integration/packages/client-domain/portable-contract-hash-v1.mjs": {
+    "sha256": "71821d140b8677f3da115fead51741c303dae1432daee3617cab978f7f48c112"
+  },
+  "integration/packages/product-composition/official-premade-terrain-authoring-agreement-v1.mjs": {
+    "sha256": "19d5271b32bedca81caff660dcc500e23235aa5b5c27789a29334e5d93f21c0d"
+  },
+  "integration/packages/product-composition/official-premade-source-parts-v1.mjs": {
+    "sha256": "37bbc00495a2ae6f32f3580c79627f9b46e52cbc5865bd0c34ab729c0879b2c5"
+  },
+  "integration/packages/product-composition/official-competitive-map-tabletop-adapter-v1.mjs": {
+    "sha256": "1e168f8ab31ab001f311190b47a0ba5e03c072b4026addf757f186794e478bfe"
+  },
+  "integration/packages/product-composition/official-competitive-map-topology-catalogue-v1.mjs": {
+    "sha256": "efacb9f73b9135595fe28371dab20afc8125f55af5d8b81c5f1a217bfeb46a4c"
+  },
+  "integration/packages/product-composition/official-competitive-map-seed-catalogue-v1.mjs": {
+    "sha256": "8938a494335c63d2b8fb0bdacc36bdc99a1408a8d87836f9e456830df6677613"
+  },
+  "integration/packages/product-composition/official-brood-war-map-gallery-v1.mjs": {
+    "sha256": "99b11c19b76193dd15321459e7da6de03b6ed3b9d9d7b6edb73664ceffa7b5f7"
+  },
+  "integration/packages/product-composition/official-competitive-map-two-layer-compiler-v1.mjs": {
+    "sha256": "edb9a89c969e9fd972b902f3e1caee5b5554e045cef30995572d4914454bacf4"
+  },
+  "integration/packages/product-composition/official-competitive-map-spatial-reachability-v1.mjs": {
+    "sha256": "160d80ec7a2592ffc525c12974bf2b77121d884ec4e2f61e9ba798b9ceb2093f"
+  },
+  "integration/packages/product-composition/official-competitive-map-semantic-room-freeze-v1.mjs": {
+    "sha256": "d43efb499ff63af19435d3feaafc347bf9c4d8749216d0cf5fbeac3f743a78cc"
+  },
+  "integration/packages/product-composition/official-competitive-map-semantic-rules-adapter-v1.mjs": {
+    "sha256": "3dbc5e2b20c59814fdffe3a0cc6b11e75a5999306ad9b1f94393b440a80bc049"
+  },
+  "integration/packages/product-composition/official-semantic-ramp-admission-v1.mjs": {
+    "sha256": "15da887782aefc2b089ee8eeaa7d227afcf9f48c0cdc1fb07672a19a718675c3"
+  },
+  "integration/packages/product-composition/official-premade-map-configurator-v1.mjs": {
+    "sha256": "cbbf38ffbd32562fda416015754f21b148697c3c5ac28d6d2bed86f9b48a0492"
+  },
+  "integration/packages/product-composition/official-premade-map-authoring-v1.mjs": {
+    "sha256": "e167fb31ff7e913c9d573ba812de488bb895d653a3abcf423bec31e03d313fe5"
+  },
+  "integration/packages/product-composition/official-starcraft-2-map-gallery-v1.mjs": {
+    "sha256": "0d3dd288cd1e7e871cfb1317e10fa4d5a7d2eec91a024544db9dc4011dd6fa73"
+  },
+  "integration/packages/product-composition/official-post-place-reaction-runtime-v1.mjs": {
+    "sha256": "82cdfeec2d557e34488bb9c103890fbc6cdc3ee093978309f8e2ec2895cad90e"
+  },
+  "integration/packages/product-composition/official-hidden-loss-reaction-runtime-v1.mjs": {
+    "sha256": "4aa771c5f07004416c2797d565b2806f6cdfe773c7fb98a13e8dc72907938c14"
+  },
+  "integration/packages/rule-atoms/official-combat-pass-executor-v3.mjs": {
+    "sha256": "1c7f47f8cf6ca9e309d56903984f4a27809bb7e9a5ea794618d84fe7f57d7fcd"
+  },
+  "integration/packages/product-composition/official-artefact-hunt-drop-continuation-v1.mjs": {
+    "sha256": "d5a5f54a723011d396a93accfd34228001d8c29114be53f46151641f611cd6d8"
+  },
+  "integration/packages/rule-atoms/official-mission-marker-control-executor-v1.mjs": {
+    "sha256": "79aa7f13f72041a4f4ee25655981b3d08185118f52bc1f7cf32a5e85019878ef"
+  },
+  "integration/packages/product-composition/official-current-product-data-wiring-audit-v1.mjs": {
+    "sha256": "d7de7f546c54777fd10e4acca2f05d00405142c22665432721b82eaacb18e981"
+  },
+  "integration/packages/product-composition/official-current-product-match-runtime-v6.mjs": {
+    "sha256": "bd1a48d19abb08b6b99a211690f87d854df147ee466123ea228741bd9f5e41b8"
+  },
+  "integration/packages/product-composition/archived/standard-room-aa4e3ac.mjs": {
+    "sha256": "b87b1a31008f3646a65dddcf4cc7191667759421dbc4e969e1cf9499996fc47e"
+  },
+  "reconstruction/preserved-pre-base.mjs": {
+    "sha256": "771d7d01fc7e45721ac0dd9c3949ebf28d8aafea93e9d2cb3a4b06a6daa9d959"
+  },
+  "integration/packages/authoritative-engine/transition-v1.mjs": {
+    "sha256": "2d2d8d905b359f38be5702bb5422097feee6a53b5c8d8aac4299b36cf8f68644"
+  },
+  "shared/starcraft-tmg-rules-v0.mjs": {
+    "sha256": "f0862e4a8d3322be56155ca2d7c44ade8fef2531acd17d964f1e464857179453"
+  },
+  "integration/packages/rule-atoms/official-movement-hold-executor-v1.mjs": {
+    "sha256": "233f986ed139ccb0b3c8097635b0904b7cc373847c70dd314fc33d54be04cde3"
+  },
+  "integration/scripts/support/ticket20-human-agent-demo-fixture-v1.mjs": {
+    "sha256": "1c4ed340169d00f21f5b26625b3d2501452c9779ea76b5a9cc47fc910c2a222e"
+  },
+  "integration/packages/skill-production/common.mjs": {
+    "sha256": "ed8322aa2e96ee27d3f34b5d52cabfbd91a3bf1689a119b21a742f0440d6d505"
+  },
+  "integration/packages/online-agent-session/portable-credential-material-v1.mjs": {
+    "sha256": "79d4c071af400794ddb3afa7c92ab3959ca47d80b03e8eda19181c5aa9e3c2ec"
+  },
+  "integration/packages/online-agent-session/match-decision-continuity-v1.mjs": {
+    "sha256": "345c10073f3acc35da28e8fa7deafd628978b55fb90cd6f9759a7d1b18d14b29"
+  },
+  "integration/packages/online-agent-session/opponent-prediction-window-v1.mjs": {
+    "sha256": "5eb037faba388a9435dd775cb819212f2126a093b28c656112d5eb2cd9e864b1"
+  },
+  "integration/packages/online-agent-session/player-spatial-observation-v1.mjs": {
+    "sha256": "cfd12dcc0998ed582b54dacfcd01b00e7ab5f5033cfd7f59fa87022b07b53518"
+  },
+  "integration/packages/rule-atoms/official-match-horizon-projection-v1.mjs": {
+    "sha256": "6fbb4f8e4cdce307d1af934ad7886438046b575149cd97644717d71626a3ab53"
+  },
+  "integration/packages/client-domain/viewer-projection-v3.mjs": {
+    "sha256": "57dfecfd7f4a64d2e534d661e7c2b018628a916a99b87fd45c5ed4805a5edcca"
+  },
+  "integration/packages/online-agent-session/spatial-query-contracts-v1.mjs": {
+    "sha256": "c1006744531816262e2faba2596ee73537f0fc10d84affc17dd4c7dff1ce850a"
+  },
+  "integration/packages/online-agent-session/formation-intent-contract-v1.mjs": {
+    "sha256": "9848053db8910cbb50c30e15f7c6868db3c1b40bc9344beb27877d5fef0ebae7"
+  },
+  "integration/packages/online-agent-session/static-formation-anchor-space-v1.mjs": {
+    "sha256": "52d0015bec145060fb4e62d07c80043399cb0ffd9aa460227806b11491777f8d"
+  },
+  "integration/packages/online-agent-session/static-formation-relationships-v1.mjs": {
+    "sha256": "ace211725b0855961010d0c2bce01470330a2443a1c1d7617ddb558d25be632f"
+  },
+  "integration/packages/online-agent-session/ranged-activation-query-contract-v1.mjs": {
+    "sha256": "a18ff396915cd8c9df9f3a0a0fa31b88ddef5ac118773bbde732b01311f33de2"
+  },
+  "integration/packages/online-agent-session/scene-query-service-v1.mjs": {
+    "sha256": "c7ec8b028978a91bf7016ab85aa2cb2a21bc943825cc6078301adacbc99a22c4"
+  },
+  "integration/packages/online-agent-session/room-backed-spatial-rules-query-adapter-v1.mjs": {
+    "sha256": "c779469c7fbf1b53e5f9a61fe10721a48d92562818668cc53fb40741647d5d99"
+  },
+  "integration/packages/online-agent-session/legal-formation-search-v1.mjs": {
+    "sha256": "76cac02350806baaf7c669c7be56ea7d9d41fbe922fe3c2a1bc42c3e4583918d"
+  },
+  "integration/packages/online-agent-session/charge-critical-endpoints-v1.mjs": {
+    "sha256": "b0d21d4fea4b2da7d13fe94e223c9c7917459218d6039b5f7bbae40605de66b1"
+  },
+  "integration/packages/online-agent-session/formation-decision-facts-v1.mjs": {
+    "sha256": "075e151bc433a1bdaa8480a553eba4139e5421f7b5e39b6a8b5ccd89da46bf3b"
+  },
+  "integration/packages/online-agent-session/combat-estimation-runtime-v1.mjs": {
+    "sha256": "7c442450f80e09b9c8b819d4d3ab2b4e827bc87596e77bcde5cd58ce37700984"
+  },
+  "integration/packages/online-agent-session/melee-probability-query-parameters-v1.mjs": {
+    "sha256": "266a93a61f765c030749bc80dfcdd79c64676a941e83444e8308f3f3784f7e95"
+  },
+  "integration/packages/online-agent-session/tactical-relationship-graph-v1.mjs": {
+    "sha256": "c65c646c93b09043681c83f85483e60843fbbadf6779f679e6faa61822492144"
+  },
+  "integration/packages/online-agent-session/native-special-terrain-los-worker-batch-v1.mjs": {
+    "sha256": "213dad9408c58c4f8535a46a5aa784ba3a8bc6d6b4e8e693bbe40952ab5b62ab"
+  },
+  "integration/packages/online-agent-session/shared-cpu-admission-v1.mjs": {
+    "sha256": "945e0b0b599894a2c74760a7ccb31a28c679e4165f69307ff3b72d7d6424ed2f"
+  },
+  "integration/packages/online-agent-session/native-special-terrain-los-projection-v1.mjs": {
+    "sha256": "fe6b06daef46339df0c4eb0d1a7624dc01c4edcd76e23613dae6b35daf49da7d"
+  },
+  "integration/packages/online-agent-session/tactical-los-pair-row-v1.mjs": {
+    "sha256": "45ac3878bd6181ea9d85485bb07f3d66b106deb7471f96fe6fc3d672101429b7"
+  },
+  "integration/packages/online-agent-session/model-obstacle-route-planner-v1.mjs": {
+    "sha256": "a5db2ec088f5aa76c31ad3eceb23f77a5150f81cc8395eae9a81ee9cf9f2c018"
+  },
+  "integration/packages/online-agent-session/formation-comparison-worker-batch-v1.mjs": {
+    "sha256": "eb0f70a4863760bfafe2df9e0caa5ee148c2e95606592ca8f0cf89c0d37e1b4d"
+  },
+  "integration/packages/online-agent-session/legal-asset-placement-search-v1.mjs": {
+    "sha256": "e12e1fbad0733f536a59d71e70d1df434ad2c3025aab6d471aefe0ab936c6457"
+  },
+  "integration/packages/online-agent-session/ranged-activation-probability-runtime-v1.mjs": {
+    "sha256": "35c0e24678a80a1037fa743f56b724f80d2dc98449c726a1f9569b904356f12d"
+  },
+  "integration/packages/online-agent-session/action-parameter-contract-v1.mjs": {
+    "sha256": "9558ba4c2a5eaebc610f9aa38c99cca54e6ab439b58f40adda17238f79fac1a6"
+  },
+  "integration/packages/online-agent-session/readonly-query-kinds-v1.mjs": {
+    "sha256": "f13cf5d83989fc52cc8dbbd637a38bf240a7c06fe4b3720aaa82cce4dd5c4f03"
+  },
+  "integration/packages/online-agent-session/readonly-query-worker-batch-v1.mjs": {
+    "sha256": "b642d00a74f28ada6fc1b342344d204ba61e09ce58832376eef29ed6359a47be"
+  },
+  "integration/packages/roster-strategist/pregame-map-evidence-port-v1.mjs": {
+    "sha256": "f3e594dc02c1c31cc73ed0b6984234eb27a34f47837510f6c295e42f0c53b7e4"
+  },
+  "integration/packages/online-agent-session/static-formation-query-v1.mjs": {
+    "sha256": "db61aff4f5b46481f925b935b6f3336037d44a099289f19a1e11a27d5ed0df23"
+  },
+  "integration/packages/online-agent-session/spatial-action-query-runtime-v1.mjs": {
+    "sha256": "3a77d905531fae275e1018a7eb0e01779cf3fd343ba8d3a4d8971df2017f6dff"
+  },
+  "integration/packages/online-agent-session/native-action-capability-reference-v1.mjs": {
+    "sha256": "274638d52a5a2b4ca0b4fcd96c01deed85089802abc91cb40b9881d0f33e67b7"
+  },
+  "integration/packages/online-agent-session/turn-plan-runtime-v1.mjs": {
+    "sha256": "e0be4f94f39eb941d2923e95f2507dfa1673ef5f5731fb86c86e2dc21f971585"
+  },
+  "integration/packages/online-agent-session/spatial-query-receipt-contract-v1.mjs": {
+    "sha256": "53e3faff2d40f8adc28ef19ec7f68d19199ba196808cdafb9f9c0de5e4319504"
+  },
+  "integration/packages/online-agent-session/effective-acting-side-v1.mjs": {
+    "sha256": "b0ef88d1610a9726f14d057336a53b84a9603eeb617ac07d124f0c914ebde1d6"
+  },
+  "integration/packages/online-agent-session/roster-plan-turn-plan-bridge-v1.mjs": {
+    "sha256": "e7a495358232ab96f5018bc30fd7b60052b0bda09042ddfa6b3bd82a0f98f9c1"
+  },
+  "integration/packages/roster-strategist/roster-plan-contracts-v1.mjs": {
+    "sha256": "5c16584a5e954d26d94522ac6d34805e634d290f178df1886ff6dba71df64462"
+  },
+  "integration/packages/roster-strategist/roster-loss-budget-basis-v1.mjs": {
+    "sha256": "d30885104e503905e90e5af76f15c20ab9315912bc2bc2d246a97fe60689761a"
+  },
+  "integration/packages/roster-strategist/planned-preset-roster-plan-v2.mjs": {
+    "sha256": "bfb07b51f1e43b86b5b7697bee498b023a576f9298fef6199134bc5ca3a6a619"
+  },
+  "integration/packages/roster-strategist/agent-scheduled-roster-plan-v1.mjs": {
+    "sha256": "6db98f07597a748365f19dba449918e424a10e9ac385c70e1fefd58a7fecc35a"
+  },
+  "integration/packages/roster-strategist/agent-selected-teach-plan-bridge-v1.mjs": {
+    "sha256": "7e87550e2a369187d6227ffb3d2b120b54d5611b8ae720b0cd96c8c15d00dc29"
+  },
+  "integration/packages/roster-strategist/iterative-roster-teach-handoff-v1.mjs": {
+    "sha256": "98e25bd157749c73ab19780841cc5c2ff660ae432eb49abefabc14656f96b416"
+  },
+  "integration/packages/roster-strategist/verified-preset-roster-lock-v1.mjs": {
+    "sha256": "8c12a1068ccb2c00cd0cae1fd21b03a6330425a95777cc669ff9db6a873fbfa9"
+  },
+  "integration/packages/roster-strategist/iterative-roster-tool-port-v1.mjs": {
+    "sha256": "38ae118979e36bfad239748e164a8532caf2bfdf7b13217de3c3bb72049756d3"
+  },
+  "integration/packages/roster-strategist/roster-budget-branch-query-v1.mjs": {
+    "sha256": "1f26aaa76f2db6805ddac5f5e49edc89fba5b73cd0607b4d4799eba9c113a20d"
+  },
+  "integration/packages/roster-strategist/roster-budget-mixed-candidates-v1.mjs": {
+    "sha256": "c9fe95cde1df4d5c0f21bf5a61bd6715558f2e105ce3e2ebb83846c365311bf3"
+  },
+  "integration/packages/roster-strategist/roster-exact-budget-repair-search-v1.mjs": {
+    "sha256": "0076ef838ebe15948c1c9f363894b3131bc254bfae66fe3ca99ce07b5015568d"
+  },
+  "integration/packages/roster-strategist/iterative-roster-capabilities-v1.mjs": {
+    "sha256": "93b9117c54952fbbc7357f5431b6211fb7c9418cd5be6105a39df30b508d3e03"
+  },
+  "integration/packages/roster-strategist/roster-teach-framework-v1.mjs": {
+    "sha256": "42efac451f8b20ddca16bb4f2cdf7fed22ed670aececadc177897549aae6032f"
+  },
+  "integration/packages/roster-strategist/roster-prompt-evidence-encoding-v1.mjs": {
+    "sha256": "72702f12a37c99cbe1cf21d1b0951685b740fc570482fa971cf90c530091fea5"
+  },
+  "integration/packages/roster-strategist/roster-teach-question-progress-v1.mjs": {
+    "sha256": "422f78d4b376a0a24d4f1e2bbfe395b8b00b6e09e4d61a287a7c91259580fe8b"
+  },
+  "integration/packages/structured-generation/output-contract-registry-v1.mjs": {
+    "sha256": "519a252f55cb83790133454c4f12f3c26b3422dab83af896cf2f75f9f36a0eef"
+  },
+  "integration/packages/roster-strategist/roster-teach-output-contracts-v1.mjs": {
+    "sha256": "ae24e62e62f55f610b48fcaa2db961e0bf08e136d504210e2f55a64df26fac12"
+  },
+  "integration/packages/roster-strategist/roster-strategist-output-schemas-v1.mjs": {
+    "sha256": "38c90877736b81da951c51058efda5613e44c3f2e827683d10e3dbbddd145576"
+  },
+  "integration/packages/roster-strategist/roster-teach-evidence-port-v1.mjs": {
+    "sha256": "bba7408fbe42be3666bd16f6225384d67591e076c829d6c8b14463512ef4a5ef"
+  },
+  "integration/packages/roster-strategist/pregame-scene-laboratory-v1.mjs": {
+    "sha256": "8570c11e01491cc794945bdffc9a366fc7d4b8a38494bfb7d381625fa3ed4112"
+  },
+  "integration/packages/roster-strategist/pregame-temporal-formation-intent-v1.mjs": {
+    "sha256": "035b93f102381903cdb64268acd4f3af47d64899499bd4c860a86dc862a332ce"
+  },
+  "integration/packages/roster-strategist/pregame-joint-temporal-v1.mjs": {
+    "sha256": "e87eb008ff7b8b8152bd77aac7c3d9a27d4904de2a0d380d932e60495913036b"
+  },
+  "integration/packages/roster-strategist/pregame-native-temporal-invariant-v1.mjs": {
+    "sha256": "71f9af3f614eeaba4a686cc24bd3a88dd0e736785a4ae1933332fde87eff74ca"
+  },
+  "integration/packages/roster-strategist/pregame-single-unit-temporal-v1.mjs": {
+    "sha256": "129e69d2e6e8806597cd708a94586ba079462cff430e60751724ded0502bf2fe"
+  },
+  "integration/packages/roster-strategist/pregame-native-chance-input-v1.mjs": {
+    "sha256": "bd9ae7fcdc8542477d9074dc004ee933af70cc99b464f4fe80b0d98cb5497bb5"
+  },
+  "integration/packages/roster-strategist/pregame-native-temporal-ports-v1.mjs": {
+    "sha256": "b2a2fe5a589dcd2d315a4e590757eb57c3445f1b102b2857af6d91453b4c0818"
+  },
+  "integration/packages/roster-strategist/pregame-scene-projection-v1.mjs": {
+    "sha256": "594d7859f89586149f61e0271d4889b5ca28226bf9d3f7e90007a39ef56cfb77"
+  },
+  "integration/packages/roster-strategist/roster-experiment-scope-v1.mjs": {
+    "sha256": "08bdea0e3fb3f484b0f6580b70a0937efdb3eab7b620f959f0d0a26663a778b5"
+  },
+  "integration/packages/roster-strategist/roster-hypothesis-test-v1.mjs": {
+    "sha256": "1a5c72fce9eb22b94bed749ec61b2b691c51c58b2688d540ef0f360c4d9ed37b"
+  },
+  "integration/packages/roster-strategist/roster-comparison-observation-v1.mjs": {
+    "sha256": "c53b36735c864acada84d69a7515d925baa18197b0cb18d574b3cab7ba8d697f"
+  },
+  "integration/packages/roster-strategist/roster-comparison-scene-contract-v1.mjs": {
+    "sha256": "0078b54c6a9fbead4026de150930e705d0e30eaf1093d5466dc97ad85bbe028b"
+  },
+  "integration/packages/roster-strategist/roster-tool-proof-scope-v1.mjs": {
+    "sha256": "aee9bfddefd98adaf169a4a0c6666e52c7c240984b83cf8b33eadbf8f32ed7e5"
+  },
+  "integration/packages/roster-strategist/pregame-temporal-outcome-v1.mjs": {
+    "sha256": "c1d5656f0ce99794640601dd488b8859792d8f97048c1e5d90af7263c0d1b96b"
+  },
+  "integration/packages/roster-strategist/pregame-temporal-prefix-v1.mjs": {
+    "sha256": "aff44bcc9dc9a422b8dfe2cd83567611bdea626a74355e2166f0f4d6f61a5d56"
+  },
+  "integration/packages/roster-strategist/roster-workflow-graph-v1.mjs": {
+    "sha256": "edd9d452777ad3b73f4f6c623ba4cbe12e105435207bc515ec0b751847d82727"
+  },
+  "integration/packages/roster-strategist/pregame-query-repair-contract-v1.mjs": {
+    "sha256": "f2179d8719726e42a0e53ebb6c44faba877db87173798f6c9edeefc6a45628ba"
+  },
+  "integration/packages/roster-strategist/roster-workflow-control-history-v1.mjs": {
+    "sha256": "599d6f9ce467d7fad9366fb75d51e64a48fddbf6b4926f14d15a631a3b414b56"
+  },
+  "integration/packages/roster-strategist/roster-comparison-decision-test-v1.mjs": {
+    "sha256": "4798a71dddab0a800d8d35dbfe0864e49cd675bf682904728568e8d160819cb4"
+  },
+  "integration/packages/roster-strategist/roster-comparison-execution-question-v1.mjs": {
+    "sha256": "5b19fec8816f43c5dbdded5a1678149b9cf954662fde95a148f29b7a1804c58c"
+  },
+  "integration/packages/roster-strategist/roster-comparison-intervention-v1.mjs": {
+    "sha256": "ea75482629128c2b9e2aff6ccb5d6f0b827e8cfa997d726a09728f93dfea2fcc"
+  },
+  "integration/packages/roster-strategist/native-ability-reference-v1.mjs": {
+    "sha256": "e5033b5cd92666bea6d6459e4461d285fc08318367686bbe8bea3505041db3a1"
+  },
+  "integration/packages/roster-strategist/roster-comparison-intent-v1.mjs": {
+    "sha256": "6a9faabfcd5fa38424f66be6370b2da799c43c62a7aec59de58efe40a76d004d"
+  },
+  "integration/packages/roster-strategist/roster-comparison-control-command-v1.mjs": {
+    "sha256": "6f9ae9984f22b9df1008c2ac16c4bb8347f1a4f2c8a44444dfb4257aba0b9e2b"
+  },
+  "integration/packages/roster-strategist/roster-author-question-state-v1.mjs": {
+    "sha256": "feb45a2f9d24991284fd984e0190540a60d88199f4a13c830c5e02b84b688de8"
+  },
+  "integration/packages/roster-strategist/roster-author-operation-context-v1.mjs": {
+    "sha256": "63b69d0cf5560b844a7d86661696867f2f258af888353f4527d9fda67811b5e4"
+  },
+  "integration/packages/structured-generation/schema-owned-field-projection-v1.mjs": {
+    "sha256": "6d144c4438d8f17bc38c8492190fa346b056e3e6546effa3b3b82589030bea92"
+  },
+  "integration/packages/roster-strategist/roster-mission-score-measurement-v1.mjs": {
+    "sha256": "02509ad08d8b847e46b9c33ae51fed2b46433172aff7e2e4f79dc7c5ca29eaf1"
+  },
+  "integration/packages/roster-strategist/roster-participant-configuration-v1.mjs": {
+    "sha256": "f01ae619e6dc022e4e35d31e7b69cbb3473cec62ed24dc858830f6aafcd86eec"
+  },
+  "integration/packages/roster-strategist/roster-workflow-state-reference-v1.mjs": {
+    "sha256": "5f54f15fd4dfe7bb26ceb136a2ccf2c063c9b282a279c340191d9285eba55539"
+  },
+  "integration/packages/roster-strategist/pregame-bounded-arrival-control-v1.mjs": {
+    "sha256": "5f66ca247344d40c227399c0117cf53e668e43746884dfedf8ab8fdf4aea611e"
+  },
+  "integration/packages/roster-strategist/mission-marker-scoring-arithmetic-v1.mjs": {
+    "sha256": "a700200b3d8a0a51f7c4f5105b10434f6fe194a6e1ce2910545d52fa35df3fe7"
+  },
+  "integration/packages/roster-strategist/pregame-placement-evidence-v1.mjs": {
+    "sha256": "acddb124ab8423d5d529a83cd7c62440b342c95e92fc69ce7182ea5ab888e792"
+  },
+  "integration/packages/roster-strategist/pregame-scene-conditions-v1.mjs": {
+    "sha256": "0e4f73a0beec6e26d8f3e576cca997e0b03c6b7faa81856a2c59d93ff8c68cc6"
+  },
+  "integration/packages/roster-strategist/roster-teach-capability-guide-v1.mjs": {
+    "sha256": "29f7875341ba529d59e0a504412a49ede6a6b9430384dca0bf31ca1837cb72e1"
+  },
+  "integration/packages/roster-strategist/roster-teach-evidence-readiness-v1.mjs": {
+    "sha256": "16dbcd39617e9568a3037b551159816f28983b3bab0c99aa3a52ad76b139eccb"
+  },
+  "integration/packages/roster-strategist/roster-teach-call-checkpoint-v1.mjs": {
+    "sha256": "5cca554d32be84450c4421534fe45391f148cbf383fcb1280c943b1c8fc7b8fd"
+  },
+  "integration/packages/roster-strategist/roster-teach-query-dispatch-v1.mjs": {
+    "sha256": "534efccd83da2d4b8d12a6071b0f7117a6c62c4c8afc8bb65a8d7a7b3e973969"
+  },
+  "integration/packages/roster-strategist/roster-teach-query-recovery-v1.mjs": {
+    "sha256": "28ae0d0eb63370234cea2fff1a3253efa8d2b050276a6a33db20916f3b462dac"
+  },
+  "integration/packages/roster-strategist/roster-teach-query-delta-v1.mjs": {
+    "sha256": "9f22950b8752fd8daa9abd479d6fa1d186fda3f5a65addbb586cb17bf11f95ad"
+  },
+  "integration/packages/secure-provider-runtime/provider-response-outcome-v1.mjs": {
+    "sha256": "6ead7439efbbfa2a3fdb152342d373fa610381bac1a47338c869e8f464afa12f"
+  },
+  "integration/packages/roster-strategist/roster-teach-source-reconciliation-v1.mjs": {
+    "sha256": "ea2800219090281fbdd7803ae4b39b371870c9caa0c16be65f9d60ec0907dfe5"
+  },
+  "integration/packages/roster-strategist/roster-teach-result-evidence-v1.mjs": {
+    "sha256": "64ad93584c0d41990ea2b89f590c5d31dc5c9ad45cc774655c966eaad46f8aee"
+  },
+  "integration/packages/roster-strategist/pregame-native-action-evidence-v1.mjs": {
+    "sha256": "83ac189aa7bf958faa8cab4f3c936e3df0ad43dfbf195186905c6bd5f2ce2afa"
+  },
+  "integration/packages/roster-strategist/roster-teach-fact-probe-v1.mjs": {
+    "sha256": "6089d257f5b38e6bf24d88a33e2887c31b82d189f5cbc279f780c692037e384c"
+  },
+  "integration/packages/structured-generation/field-codec-v1.mjs": {
+    "sha256": "ef5269d60577c90be35e97847b26bd3d95346bdaeaac4222db3104f1cd6cb362"
+  },
+  "integration/packages/roster-strategist/roster-teach-typed-evidence-v1.mjs": {
+    "sha256": "2caa84922506120c513c2f575ad054ddb014aee70771dfc17b676e288012e2c5"
+  },
+  "integration/packages/roster-strategist/roster-teach-history-view-v1.mjs": {
+    "sha256": "726dd939dbaa8ac0712d7c0dcdc6d5250271dbdfe31b3404af72c85b9e7c0706"
+  },
+  "integration/packages/roster-strategist/roster-planning-workflow-v1.mjs": {
+    "sha256": "4cabed98b791cf8d7d1026191ec99fb02120f1a021c3d9a7f22e2777623ed74a"
+  },
+  "integration/packages/roster-strategist/roster-teach-source-review-v1.mjs": {
+    "sha256": "b134da694ab73b9fc36b6f40a8a830ba5e2447f3568230a8f79c8663fe8edaf7"
+  },
+  "integration/packages/roster-strategist/roster-final-plan-review-v1.mjs": {
+    "sha256": "ca123007cd539fa0a9ae4ef8f15591393a5f69d03bdc0312f5fc6d10ccf6b03d"
+  },
+  "integration/packages/roster-strategist/roster-plan-source-audit-v1.mjs": {
+    "sha256": "04977e36c82c065c7e68a4bd731e7dd5b40e43ebdbbac17dd6c3755126544e59"
+  },
+  "integration/packages/roster-strategist/roster-public-claim-paths-v1.mjs": {
+    "sha256": "e404f700e2dc14ba19d22b98dd65e1cbfc929058fe6329e01a99acb427c12657"
+  },
+  "integration/packages/roster-strategist/roster-review-premises-v1.mjs": {
+    "sha256": "c71336c79d4b8ea71d3309d2a890f5482b61c15b33308890dd3c39ae56383324"
+  },
+  "integration/packages/roster-strategist/roster-review-output-recovery-v1.mjs": {
+    "sha256": "8e64e04cb125d05b9c01df4c59916d522c464b8dd210f64dbc311395ea9d873b"
+  },
+  "integration/packages/roster-strategist/roster-review-catalogue-transport-v1.mjs": {
+    "sha256": "100bb687a3bc66ec6360716d64b3da356ebda57c447d4486cd746d323b6ff6d6"
+  },
+  "integration/packages/roster-strategist/roster-review-literal-tools-v1.mjs": {
+    "sha256": "67620d4a676bbe163010558c1d84d7e2e33b562eac1e0ca88fd3932e41657401"
+  },
+  "integration/packages/roster-strategist/roster-teach-source-facts-v1.mjs": {
+    "sha256": "97f2286e0db01580e27ac6204201447b91b88e184102c073d75ff1a213a55bf1"
+  },
+  "integration/packages/roster-strategist/roster-teach-revision-work-order-v1.mjs": {
+    "sha256": "50e22fe10d61fcb6fd082b2cdfce7444007a7d83d822d3ed52f72faf05bee05a"
+  },
+  "integration/packages/roster-strategist/roster-teach-synthesis-reader-v1.mjs": {
+    "sha256": "fbf0d387e5f604721686fd29b34f95fa2eca1469f3e0942438e7aae71438e642"
+  },
+  "integration/packages/roster-strategist/roster-strategist-runtime-v1.mjs": {
+    "sha256": "8a57ad523797070e85b2110bfdc9bad76d20fd8d6284e68329a044e3a69532d0"
+  },
+  "integration/packages/roster-strategist/arrival-schedule-evidence-v1.mjs": {
+    "sha256": "8d4628d03c61d2a144c377d41544f423317062c6ef148c512247f68c2bce6450"
+  },
+  "integration/packages/roster-strategist/public-output-normalization-v1.mjs": {
+    "sha256": "58329ef412a24408968142173ecaa89ee1a35c767602cd4c958b741dcfccf79d"
+  },
+  "integration/packages/roster-strategist/public-output-pruning-v1.mjs": {
+    "sha256": "693fb1ab430d85bf1c3b91e47cec219d60823d579b8adf2dca028446c4a405e6"
+  },
+  "integration/packages/roster-strategist/roster-proposal-deduplication-v1.mjs": {
+    "sha256": "fda5810aa68f640d3eb47d247d5eb73fe3a4a598e1aa0fe94f48898d3d28c8f5"
+  },
+  "integration/packages/roster-strategist/roster-comparison-selection-repair-v1.mjs": {
+    "sha256": "77ca3489f65c91567190537a9441054c8204847c4e8e4dd4efcb0fe3185c4aa6"
+  },
+  "integration/packages/roster-strategist/roster-component-purpose-parent-alias-v1.mjs": {
+    "sha256": "2ca822f0f102edfa8bc59674e0eb890e17f02672c992036da6116f36a1ea7fcc"
+  },
+  "integration/packages/roster-strategist/roster-repair-output-shape-v1.mjs": {
+    "sha256": "6f7a75a58e15a25e8934484ff939c85eceeb0bc48dd0884561652268d43dd9b2"
+  },
+  "integration/packages/roster-strategist/roster-teach-cycle-v1.mjs": {
+    "sha256": "ab0f1c1fedd6fc8e163438ba4633b0de470fb7bc6bf62eca6420c99566646c92"
+  },
+  "integration/packages/roster-strategist/roster-revision-teach-evidence-v1.mjs": {
+    "sha256": "f3675b956f59c949f3934754542974e13b03ffa436443fcca99d3a0fe7e1d985"
+  },
+  "integration/packages/roster-strategist/roster-plan-edit-tools-v1.mjs": {
+    "sha256": "d86349443298851cbb3fbfc02f43db3754321844b4abce3c38fb3550b9b6f337"
+  },
+  "integration/packages/roster-strategist/roster-plan-edit-recovery-v1.mjs": {
+    "sha256": "e9e597ce01b2be084bb1165aa41fcf67de031771ed0a3e94768d2e278444fe2b"
+  },
+  "integration/packages/roster-strategist/agent-arrival-schedule-output-v1.mjs": {
+    "sha256": "2ac34a168475680e06b8d90ede69569916a2b29bf055192b04eeb9271260b8e4"
+  },
+  "integration/packages/roster-strategist/planned-preset-revision-output-v1.mjs": {
+    "sha256": "05841a012a430fe6e6a61dbc0462abb18f6713f0ccab7a723d15dc141556b190"
+  },
+  "integration/packages/roster-strategist/agent-scheduled-plan-repair-output-v1.mjs": {
+    "sha256": "619ecb52ab99acbeeddc1fb692c1ea839e432fbf7233f126f4017047d7a92feb"
+  },
+  "integration/packages/roster-strategist/agent-scheduled-claim-repair-output-v1.mjs": {
+    "sha256": "0b3913398fe184f5e1142e7b9ea9cdd5a7e74f03f82e3e55f9a5d6075d98df60"
+  },
+  "integration/packages/roster-strategist/planned-preset-deepening-output-v1.mjs": {
+    "sha256": "d3d2d10dc46f47bbfcb9b4d00315dc74bb932382dc9a4540edd5bcb6f5cba266"
+  },
+  "integration/packages/roster-strategist/roster-selection-justification-v1.mjs": {
+    "sha256": "2b9194b1c60c006303e0784713afbffaa8e7348dd6320a0c7824ca2cceb399d4"
+  },
+  "integration/packages/roster-planning-workspace/roster-workflow-acceptance-v1.mjs": {
+    "sha256": "c61e374b86a32ee6f3ec303115c5c2ae224b474943d03c841c930ed86ad9bc83"
+  },
+  "integration/packages/roster-strategist/roster-workflow-readiness-v1.mjs": {
+    "sha256": "a4d8aa6292be18de3b26c8743bb2593f21ebb9a0cec4b857a40cb0a599997935"
+  },
+  "integration/packages/roster-strategist/roster-construction-inquiry-return-v1.mjs": {
+    "sha256": "15b53f844dcf9623771ae8535c7e9e05b30e13171f5e43413a8ea75fa6614ce1"
+  },
+  "integration/packages/roster-strategist/roster-plan-synchronization-v1.mjs": {
+    "sha256": "1a52c44f8d548612dc8cbb74814270b09bde0fa8495122c57f49db7fd24f8f29"
+  },
+  "integration/packages/roster-strategist/roster-builder-candidate-facts-v1.mjs": {
+    "sha256": "c22aefc52b6dca853172a2b5b106603a67f3d29ffc392f21f7229de07f56221b"
+  },
+  "integration/packages/roster-strategist/roster-builder-audit-groups-v1.mjs": {
+    "sha256": "999419d45b6afcd2276b8df215d11c03b4d528cde2bbd552753b69d49838f770"
+  },
+  "integration/packages/roster-strategist/roster-final-fact-policy-v1.mjs": {
+    "sha256": "1252e8d6cba9db9eeaed106ef4f361c834ff19fc867e0cd83b045c80aa9a6dc1"
+  },
+  "integration/packages/roster-strategist/roster-question-lifecycle-v1.mjs": {
+    "sha256": "0cec5ae1c0af94cd624c32d4f4f6fd8d4947daf3cb3287f5a9d904452c47c3e9"
+  },
+  "integration/packages/roster-strategist/roster-workflow-native-candidate-v1.mjs": {
+    "sha256": "7d26c0baeeafac1351299cfd6dc519aa6b9c75e5783d732586d2cfe70dfbdcb7"
+  },
+  "integration/packages/roster-strategist/roster-review-data-questions-v1.mjs": {
+    "sha256": "4562ee44e857021ef32f94dde1cff857a027fec3b51b27c7ea80c7f46c6e729f"
+  },
+  "integration/packages/roster-strategist/roster-review-reuse-v1.mjs": {
+    "sha256": "3b5fced4e2fa1ebfdf64b0616e2c26dcf7603f4800ab7c5ec1a01dfbd5a8d7a0"
+  },
+  "integration/packages/roster-strategist/roster-workflow-draft-v1.mjs": {
+    "sha256": "7d88f2e6e096e09ca6fbfbbc3cff6fa1a15a7878bb5488b970bc3bd62c4e3228"
+  },
+  "integration/packages/roster-strategist/roster-planning-entry-v1.mjs": {
+    "sha256": "39ba598b027c99d1206869d995edcaa6a878f52706280375285eee47171df237"
+  },
+  "integration/packages/roster-strategist/roster-atomic-review-v1.mjs": {
+    "sha256": "b5604b346804cb549c64a5c1062970b96919aff24cb445b828101e83b4c4e352"
+  },
+  "integration/packages/roster-strategist/roster-role-communication-v1.mjs": {
+    "sha256": "324d09907cf2640e69b421116c8d1b86003c43cf014a4fb8cf3cad6ade10184c"
+  },
+  "integration/packages/roster-strategist/roster-role-phase-contract-v1.mjs": {
+    "sha256": "8ece506988e91aeb3170bf202a5a01fd9d01fcfdc47e36cffb8a8d09d6485201"
+  },
+  "integration/packages/roster-strategist/roster-workflow-read-context-v1.mjs": {
+    "sha256": "23c7f19e6fe17334a74e553f1c619bec07c19c0ed91ee577aa7a31f7853431b9"
+  },
+  "integration/packages/roster-strategist/roster-source-citation-delivery-v1.mjs": {
+    "sha256": "b47a17dc4661e39bc67f9b3ad2da7229f3abdff500b7c987f5375d35db3d6627"
+  },
+  "integration/packages/roster-strategist/roster-experiment-source-facts-v1.mjs": {
+    "sha256": "576472f765baab44ef6c4a31c8fe54a5faa26fa3f155e54af1883ebd97711446"
+  },
+  "integration/packages/roster-strategist/roster-workflow-execution-prerequisites-v1.mjs": {
+    "sha256": "69a8aeddf749a6c4628901779794fed5bf051015886399445efc2426c905ea33"
+  },
+  "integration/packages/roster-strategist/roster-workflow-receipt-view-v1.mjs": {
+    "sha256": "d509a74b63a4795654f045373318486f656106629a028925b316f4b65ae6349a"
+  },
+  "integration/packages/roster-strategist/roster-workflow-candidate-source-v1.mjs": {
+    "sha256": "34a6e537df9dadc310799bc05abe63da4c6c78f047141cedefcb1698006bff41"
+  },
+  "integration/packages/roster-strategist/roster-measured-comparison-v1.mjs": {
+    "sha256": "9639229a4ad4687bdab4dd273bd495e1187978987700ec5496b0b3fddebaf4fb"
+  },
+  "integration/packages/roster-strategist/roster-native-outcome-measurement-v1.mjs": {
+    "sha256": "3a4bbb39e31b9d32258b53ea1a4f25530474333246c2e149bc1e61a8a4c03232"
+  },
+  "integration/packages/roster-strategist/roster-native-population-v1.mjs": {
+    "sha256": "2b674aede74bfac17fd21d042845a19a1d70483a5b6ac6fc215f9b828dca6b6b"
+  },
+  "integration/packages/roster-strategist/roster-ranged-activation-measurement-v1.mjs": {
+    "sha256": "d63782cb50bf7ba18cc96386b1bd9c9a68bf51d73339889d9c5fb50c209139ce"
+  },
+  "integration/packages/roster-strategist/roster-action-eligibility-view-v1.mjs": {
+    "sha256": "8d54c719679a165701a2e87173535379467fc13464370554eb8ccaa93855b37d"
+  },
+  "integration/packages/roster-strategist/roster-decision-workflow-v1.mjs": {
+    "sha256": "a885efb0c025b7241597da3b2bd4d42850d59f3a20b2571a380a00defd86de14"
+  },
+  "integration/packages/roster-strategist/roster-opponent-knowledge-v1.mjs": {
+    "sha256": "627d430f411aead3ca454de252842d47e0fffe418d128626b27f505733a07b8a"
+  },
+  "integration/packages/roster-strategist/roster-incomplete-output-recovery-v1.mjs": {
+    "sha256": "5cdca97a7a082b9e44fb226fb1c4f5581f5762bab7e0aacdc1c6fabc20738514"
+  },
+  "integration/packages/roster-strategist/roster-host-step-recovery-v1.mjs": {
+    "sha256": "78a677c159cb84caaf4db88ea8596bce8a9ccf971fdc7b2cdf6df0d17465b406"
+  },
+  "integration/packages/roster-strategist/roster-experiment-operation-command-v1.mjs": {
+    "sha256": "e3e2b88d3b573e3a2310dceecac2e2b92769c4e36631ff86b5cad6e8d0b7e6fc"
+  },
+  "integration/packages/roster-strategist/roster-operation-step-repair-v1.mjs": {
+    "sha256": "39a03cc22ca14c1ec68ccc988cb028295daef4b1d665264a8c86457e44a51871"
+  },
+  "integration/packages/roster-strategist/roster-semantic-parameters-v1.mjs": {
+    "sha256": "88950ed8a3fe56fd293f7d51082c1e9b0de5fd03c60142600b297b6632c628eb"
+  },
+  "integration/packages/roster-strategist/roster-workflow-candidate-context-v1.mjs": {
+    "sha256": "4a75f26d6971d641ec24dc64a2267c93fb5fc19bff06c62faf75a77e019be135"
+  },
+  "integration/packages/roster-strategist/roster-workflow-operation-contracts-v1.mjs": {
+    "sha256": "3d0768ae287c9ab31ba94c42340fa2252ac04c6327de2111fb4384abaf7e8238"
+  },
+  "integration/packages/roster-strategist/roster-saved-scene-choice-v1.mjs": {
+    "sha256": "348adc3cffbd9e30c81fc6363da9a3dae56d35633f6d186c23a7dbe81b2c2263"
+  },
+  "integration/packages/roster-strategist/roster-host-step-kind-v1.mjs": {
+    "sha256": "28edbf60b03d4ded261c97ea66a1d207b37af9b6a07e953f41122839a4379cf2"
+  },
+  "integration/packages/roster-strategist/roster-saved-proposal-confirmation-v1.mjs": {
+    "sha256": "f8112ab1f02293395140f606767ce76bb2e040f32b225b6a063823a63f3d87d9"
+  },
+  "integration/packages/roster-strategist/roster-native-choice-command-v1.mjs": {
+    "sha256": "64d4e63d08ad8b446542dfe38cefb80dc48e1f703e626abd2cf9675af90daa45"
+  },
+  "integration/packages/roster-strategist/roster-workflow-laboratory-v1.mjs": {
+    "sha256": "8cd4c382acb55604fa58cf5f2f26842f2aed1e55a4dbe6da80a829f219093aec"
+  },
+  "integration/packages/roster-strategist/roster-role-responsibility-v1.mjs": {
+    "sha256": "784a945a9f6c5179d59873c88eb014b8e9cae84c3cdf03a593639aeb6c411ceb"
+  },
+  "integration/packages/roster-strategist/roster-saved-native-source-v1.mjs": {
+    "sha256": "bc9476e9078b6bae1715c53ba0bfb599932224c0b31b241cbb746f66eb4818bb"
+  },
+  "integration/packages/roster-strategist/roster-builder-inquiry-v1.mjs": {
+    "sha256": "166607de7b998ca0718c58f55ef3e05dc64e96ea96418a01bb6eb8975a180693"
+  },
+  "integration/packages/roster-strategist/roster-read-only-query-recovery-v1.mjs": {
+    "sha256": "863665038277d07e41377fa206f216b9fa29e3826a22a30669745aaf8eafe8e2"
+  },
+  "integration/packages/roster-strategist/roster-experiment-progress-v1.mjs": {
+    "sha256": "db74c001a0d798f62e02fb203ab2f3e3b29f24cedd17436a8dfb1ad0ceb7cc93"
+  },
+  "integration/packages/roster-strategist/roster-native-choice-sources-v1.mjs": {
+    "sha256": "6e749e59f80a64d9d65217bbd5c8a88386334c8bdf3b1b0fad2dc6026ad816f8"
+  },
+  "integration/packages/roster-strategist/roster-formation-query-input-v1.mjs": {
+    "sha256": "89520eeae55f010e29f17cd23bcbaf17380d2cfa3247aa7dcf87694bc55bcf6c"
+  },
+  "integration/packages/roster-strategist/roster-workflow-tool-choice-v1.mjs": {
+    "sha256": "ba2f7676bc1cd1af4987ba4389a2b72478c790f039ebe5f3153429831ed205de"
+  },
+  "integration/packages/roster-strategist/roster-temporal-preparation-reuse-v1.mjs": {
+    "sha256": "97aa56cff13021249adec54749b61f3a94d21b926d8e21bb31fdcec8371386f8"
+  },
+  "integration/packages/roster-strategist/roster-comparison-scene-entry-v1.mjs": {
+    "sha256": "8c70969594c9e84f4db0063677e1aeee4637b3d23077ea871860f6ded3c76f89"
+  },
+  "integration/packages/roster-strategist/roster-formation-selection-contract-v1.mjs": {
+    "sha256": "6be047b80cd98f72c0a83c50ddd24ff6440cdd09f5b538fdbf68684a74e6af0a"
+  },
+  "integration/packages/roster-strategist/roster-delegated-method-control-v1.mjs": {
+    "sha256": "18469743f87364011c5bc7cea550f27d7874fb1f262435c42b67744e0accd730"
+  },
+  "integration/packages/roster-strategist/roster-comparison-candidate-choice-v1.mjs": {
+    "sha256": "b523f55f9a7918bed4bf0eb36cafd02f07bbb95a78ea99a6fe5d23d3c4e942ba"
+  },
+  "integration/packages/roster-strategist/roster-work-order-edit-command-v1.mjs": {
+    "sha256": "c139b3bd868e64456f5c94ce9efac19fd522b32b29efb9e9fc4c087848bc1099"
+  },
+  "integration/packages/roster-strategist/roster-work-order-partition-v1.mjs": {
+    "sha256": "1eca054533aa6383157142efc76b045202b642e9e1f21753f884acbebb2f3723"
+  },
+  "integration/packages/roster-strategist/roster-tool-parameter-command-v1.mjs": {
+    "sha256": "dbfdcf0bd03cf2c96bebc2df32d11c8e58eec43dee37f03c1337515f41562db2"
+  },
+  "integration/packages/roster-strategist/roster-decision-envelope-v1.mjs": {
+    "sha256": "8c11174d0d1d2a9b8181c22ac5130ce36ab0b613be0f6978d278812c52ea84b3"
+  },
+  "integration/packages/roster-strategist/roster-participant-wire-v1.mjs": {
+    "sha256": "36c045d138496463247035264124b453c57a675042d974fea014ccf38df74807"
+  },
+  "integration/packages/roster-strategist/roster-workflow-dispatch-control-v1.mjs": {
+    "sha256": "3478ac785f10083586b58da5af53d1cab23032a90f7b19fb3472db1c638b9ecc"
+  },
+  "integration/packages/roster-strategist/roster-source-scope-extension-v1.mjs": {
+    "sha256": "b660f7874600e1da54fea403b418ce643e9ff335f39b8087fa3c72104c8b7e7b"
+  },
+  "integration/packages/roster-strategist/roster-temporal-invariant-recovery-v1.mjs": {
+    "sha256": "e7639a8230c33fe120a9ae8a5c7ba9133ffaff3fafb1f3762f55e9381abbb210"
+  },
+  "integration/packages/roster-strategist/roster-comparison-value-review-v1.mjs": {
+    "sha256": "4d403ab6a19f7ec1bafff8a52dafed052b17d77c644b1c77b8fdcb607d5e0291"
+  },
+  "integration/packages/roster-strategist/roster-comparison-owner-choice-v1.mjs": {
+    "sha256": "bb7ce53d1eb43c00885d36398626a94145dff557665c26f445e6371b6fb0df9d"
+  },
+  "integration/packages/roster-strategist/roster-comparison-premises-v1.mjs": {
+    "sha256": "59ea6c02a4a85b4ad838f37923ab7d218e8e7893299ff3d081c3a193710b7015"
+  },
+  "integration/packages/roster-strategist/roster-decision-fact-slots-v1.mjs": {
+    "sha256": "97325d4df2ac245b5f2e140be021e2176b637c2325cf21ea364f83974c5f1405"
+  },
+  "integration/packages/roster-strategist/roster-comparison-plan-continuity-v1.mjs": {
+    "sha256": "529cdb577434fb23c16eb7e847fa4c59a7b21039deb2b5087e9309881393c6d7"
+  },
+  "integration/packages/roster-strategist/roster-initial-retention-v1.mjs": {
+    "sha256": "ebe10a35e2cf3d5ddda197c7aca8d40cf5bf42cd72ddf19ed101eb3ab0b95ca5"
+  },
+  "integration/packages/roster-strategist/roster-workflow-decision-records-v1.mjs": {
+    "sha256": "06972c0f85d255a7a3e5a817e429a8b5a86f3fe788cd7aac774a69504971745f"
+  },
+  "integration/packages/roster-strategist/roster-workflow-fact-inquiry-v1.mjs": {
+    "sha256": "e561c6b34d1ffc6418d034c9fdbe53dc3456f4f81462acec01f9a37a53fdad4d"
+  },
+  "integration/packages/roster-strategist/roster-investigation-scope-continuity-v1.mjs": {
+    "sha256": "59226ae66da456aecb2ee108bd78de04e2c40d7d00080ac03c738b9475b18947"
+  },
+  "integration/packages/roster-strategist/roster-comparison-participant-preflight-v1.mjs": {
+    "sha256": "24fb840dc4a2fba53c0c362b59ffd27114450ed2316080fb03d7ae8c204008fa"
+  },
+  "integration/packages/roster-strategist/roster-comparison-purpose-v1.mjs": {
+    "sha256": "3dd0c1bb03c97474a3b4691a411ca412017199ddcce3aa0df1e2ced640d31994"
+  },
+  "integration/packages/roster-strategist/roster-comparison-observation-sources-v1.mjs": {
+    "sha256": "7812f82498c8d2560d277965e1a9234e9fbd2f5fb9609046bc8ba3000f5990c8"
+  },
+  "integration/packages/roster-strategist/roster-comparison-closure-v1.mjs": {
+    "sha256": "f2ed9885939ce873ddda227312691b4e8508ec12da6e738a24f39ae4e491ead0"
+  },
+  "integration/packages/roster-strategist/roster-comparison-grounding-v1.mjs": {
+    "sha256": "d569cc3ca65816745623f8d1c2f7ca9506cf2b1fecad11af495b8fc86e9e009c"
+  },
+  "integration/packages/roster-strategist/roster-comparison-design-return-v1.mjs": {
+    "sha256": "d8228297fce9fde8f8f14e3724bf78e6a269197f67481ef7c48bc17310115594"
+  },
+  "integration/packages/roster-strategist/roster-workflow-ownership-v1.mjs": {
+    "sha256": "819d6fb976f3702b810e47f78bd8f87e94c6ab100088a7a317dc926832332072"
+  },
+  "integration/packages/roster-strategist/roster-review-owner-v1.mjs": {
+    "sha256": "f08528c607c39621de34fe7ae7a2dc1133f40ec55cc3e556c2f91a902f4916b5"
+  },
+  "integration/packages/roster-strategist/roster-builder-fact-review-recheck-v1.mjs": {
+    "sha256": "a168765d740770888cb0a0125a20e5ee6962998925ea20fb4424e06387defd63"
+  },
+  "integration/packages/roster-strategist/roster-comparison-navigation-settlement-v1.mjs": {
+    "sha256": "b65a414570966ce3f9dbefac2a0ce2b0b2f20350eeec9a2feed90e769bcd4582"
+  },
+  "integration/packages/secure-provider-runtime/provider-dispatch-recovery-v1.mjs": {
+    "sha256": "246478feeec5bc9cd8d0a5c243dddae14f2193fa276f3ead2981855067517df7"
+  },
+  "integration/packages/roster-strategist/roster-inventory-claims-v1.mjs": {
+    "sha256": "becb6976e5e2efb0856c0cf369ce11a4d2f7e38a082da5650c36e6586036a3c6"
+  },
+  "integration/packages/roster-strategist/roster-workflow-input-delivery-v1.mjs": {
+    "sha256": "10afb4c8e5f3bbc350cccd8be3fa6611d57c05bbee73dd4c9304b34e42e923b8"
+  },
+  "integration/packages/roster-strategist/roster-workflow-batch-summary-v1.mjs": {
+    "sha256": "b3e9df4376c2f3581139ef3a5427482db64f6996062e875ac090e6cff2129d97"
+  },
+  "integration/packages/roster-strategist/roster-source-review-repair-handoff-v1.mjs": {
+    "sha256": "8a122892f04dc07ca4e1e3a8c03184a544e473832617fcadfa6d7e6d85ea4feb"
+  },
+  "integration/packages/roster-strategist/roster-source-review-presentation-v1.mjs": {
+    "sha256": "e74dda4e10ce23f678f9b8f04d6e3a82f05194034f547c9520483ff7124ced2c"
+  },
+  "integration/packages/roster-strategist/roster-review-proof-context-v1.mjs": {
+    "sha256": "d249b54a2ab3ba8d14ff7b646f1d0c5aaf11662680b6ebbca96dc170cd7170c7"
+  },
+  "integration/packages/roster-strategist/roster-workflow-evidence-lineage-v1.mjs": {
+    "sha256": "d085376e0f0e84e0a834249c0f3a83a9e9256cf4e3af644e2c17bbb121e42911"
+  },
+  "integration/packages/roster-strategist/roster-workflow-tool-return-v1.mjs": {
+    "sha256": "7a3fa60283bc62f3fe29ef77528f6b24bbf75a16936b2f0eea02285a8f2633db"
+  },
+  "integration/packages/roster-strategist/roster-workflow-order-failure-v1.mjs": {
+    "sha256": "d7f78f513af7b6e1e8652a6410e78db59c1cfe9d532667e657b45e9be9e89d71"
+  },
+  "integration/packages/roster-strategist/roster-comparison-stage-ownership-v1.mjs": {
+    "sha256": "c1491d13c7b656e920bf6552a024ad20889174b5c0ef769c404a67f7072e3140"
+  },
+  "integration/packages/roster-strategist/roster-measurement-configuration-v1.mjs": {
+    "sha256": "b80a830358973bf347a8ea132d0ecc385fe4e4994948c729fa9a199dc6bb3c9c"
+  },
+  "integration/packages/roster-strategist/roster-measurement-scenes-v1.mjs": {
+    "sha256": "0688709cad9e692babff49f919253dd99d39df7ca7a89769d2234d11949c276b"
+  },
+  "integration/packages/roster-strategist/roster-measurement-assessment-scope-v1.mjs": {
+    "sha256": "cf1467f584412320250ccbbc7918fc3094b277be89ee6b02b02dc704d804727c"
+  },
+  "integration/packages/roster-strategist/roster-workflow-investigation-evidence-v1.mjs": {
+    "sha256": "59f7fa9cd268e8ee9aa102a55f0440f9e967fb62a7f3b139cd9cfa1d2b0f6f18"
+  },
+  "integration/packages/roster-strategist/roster-evidence-path-navigation-v1.mjs": {
+    "sha256": "38ad6e518cd190fcf047fa9c95de9977fdc592e76cc6bbfa08ad4f0cd7d162db"
+  },
+  "integration/packages/roster-strategist/roster-workflow-review-context-v1.mjs": {
+    "sha256": "35ffbb756850d43454da3ee8b9ccee0fc528442dfcc73ff62a3caa8905cd6042"
+  },
+  "integration/packages/roster-strategist/roster-map-evidence-sources-v1.mjs": {
+    "sha256": "2c9229246d0f68089488a14e55e70a517d3687c97e3ff2479eb4e72e03c79cea"
+  },
+  "integration/packages/roster-strategist/roster-frozen-task-inputs-v1.mjs": {
+    "sha256": "36df0936a0d5fe0d58da875d31d4994c0b83921240787651b435879d439bd628"
+  },
+  "integration/packages/roster-strategist/roster-inquiry-review-stage-v1.mjs": {
+    "sha256": "2b54bb3bb0e7256366b5a0c3a7e68c22277dd8e72ca27846731f1433cfeb5249"
+  },
+  "integration/packages/roster-strategist/roster-inquiry-premise-boundary-v1.mjs": {
+    "sha256": "dbe4558feaa928a8aab5b19f3f8e69e4dc061f10fb8b16bfae66e5cc2c0c2b2d"
+  },
+  "integration/packages/roster-strategist/roster-experiment-source-repair-v1.mjs": {
+    "sha256": "a475696dc1c61e963ee894da1ef819548ee4fa2ea4e33ee960e23b6a35724ca6"
+  },
+  "integration/packages/roster-strategist/roster-workflow-review-repair-v1.mjs": {
+    "sha256": "a17f5f3c39311145012d014bc5b825da1e0239ccb000a5102a306eff4e017864"
+  },
+  "integration/packages/roster-strategist/roster-workflow-local-method-scope-v1.mjs": {
+    "sha256": "75ff856e69cfe76ff32216bf0dc479f4710323af4cc3bfa5e1fc9b56eb2e508a"
+  },
+  "integration/packages/roster-strategist/roster-workflow-method-recovery-owner-v1.mjs": {
+    "sha256": "a8b04ea5a24eda270f8300f0ace23ce40529086db1d315dbe75bb81901d58d34"
+  },
+  "integration/packages/roster-strategist/roster-workflow-returned-method-settlement-v1.mjs": {
+    "sha256": "b915182477feae43ffd92f9beb40b64edd6e70f18346aee71235d6fd3bfbc28b"
+  },
+  "integration/packages/roster-strategist/roster-workflow-frontier-settlement-v1.mjs": {
+    "sha256": "3aed448b06ded968d3207e2ea917200fba5027f84b79b81275d72bee473d0ba7"
+  },
+  "integration/packages/roster-strategist/roster-workflow-control-progress-v1.mjs": {
+    "sha256": "af427969f0777c6528e9dd46fa10100b0b404209745ec4626938d28bd4e61ff9"
+  },
+  "integration/packages/roster-strategist/roster-workflow-strategy-owner-context-v1.mjs": {
+    "sha256": "51a714e2ee78f344ce85cd7a52459d79852aee86ceea2a01bb61e4672c7f7a08"
+  },
+  "integration/packages/roster-strategist/roster-author-question-contract-v1.mjs": {
+    "sha256": "c2b7e2f0e506df9e4ab9e527ce58cc2f82eb545e349f21158159d62aab6b3c0b"
+  },
+  "integration/packages/roster-strategist/roster-configuration-reconsideration-v1.mjs": {
+    "sha256": "209e90f4c9dda92db0abf93306d8ad8e7947e83990b5979872026ff1a92a1a5f"
+  },
+  "integration/packages/roster-strategist/roster-strategy-progress-contract-v1.mjs": {
+    "sha256": "a0a8e23e44a7d822a4fc91bdbc2be5b24c77563441994d351b706a25fe384aa4"
+  },
+  "integration/packages/roster-strategist/roster-action-availability-reconsideration-v1.mjs": {
+    "sha256": "7d664f06d711c4a47bea07947817531bef0bdae172e85b8661a7a00432c8b51a"
+  },
+  "integration/packages/roster-strategist/roster-completed-inquiry-handoff-v1.mjs": {
+    "sha256": "420a4f9ab964d90f37dba3c5cb06c8cdda17d399ae9b6d5a07c66ea20c14e44b"
+  },
+  "integration/packages/roster-strategist/roster-plan-revision-return-v1.mjs": {
+    "sha256": "8bd55f86f7cc61620457ba5921dc71f25a17d5b25e02bab09798da44052b6433"
+  },
+  "integration/packages/roster-strategist/roster-comparison-redesign-v1.mjs": {
+    "sha256": "dfa7b54b3041e86274605a9dddbc70a0f610bd59b53690ac0437d8ecf7cac0a9"
+  },
+  "integration/packages/roster-strategist/roster-workflow-correction-context-v1.mjs": {
+    "sha256": "0f1f70732a09ce6665ee29557dd92adc5cb21a211e1d527536344352632e008d"
+  },
+  "integration/packages/roster-strategist/roster-workflow-repair-dependencies-v1.mjs": {
+    "sha256": "4b866c1f66eeb51ab651368fc9eaaac626fe5b24af9db72ed4c2cdef8392ba1e"
+  },
+  "integration/packages/roster-strategist/roster-workflow-catalogue-v1.mjs": {
+    "sha256": "cc5e464dd260f8f87030221ba069b4468de4086b6230f1ff36ea78106f780a50"
+  },
+  "integration/packages/roster-strategist/roster-deferred-hypothesis-v1.mjs": {
+    "sha256": "8be793256f9139a189b28c250370ffbaff60f51b88593803715cff8bf6cfcff2"
+  },
+  "integration/packages/roster-strategist/roster-conditional-experience-bindings-v1.mjs": {
+    "sha256": "97fa8493f8d0e9e86782a19793cd049e2af3807f30a56541c19832abfb310127"
+  },
+  "integration/packages/roster-strategist/roster-calculation-recovery-v1.mjs": {
+    "sha256": "4a74548eff78a6f8c742e739e0bfbf0623abec746674d685ff120f201e8d2b98"
+  },
+  "integration/packages/roster-strategist/roster-workflow-experiment-owner-v1.mjs": {
+    "sha256": "d33e8d29f65e33f303d927d7dcad63a0068af34b20cea6507c846b84ce05cc32"
+  },
+  "integration/packages/roster-strategist/roster-workflow-source-claims-v1.mjs": {
+    "sha256": "136c6ecdd922baefc32a03197dfbfeab5681b38ec063ff96dd67c916c96f89b1"
+  },
+  "integration/packages/roster-strategist/roster-source-check-batches-v1.mjs": {
+    "sha256": "14a05a9f2a59348b9f43b0c9017d5f263c979bf1d43347d88b1d13b04b7aa0a5"
+  },
+  "integration/packages/roster-strategist/roster-workflow-question-routing-v1.mjs": {
+    "sha256": "4e6b043b521edd4b9b3f6a2ae7cd6b7f67fdacb043aacd0abfab26ad7d127102"
+  },
+  "integration/packages/roster-strategist/roster-workflow-author-handoff-v1.mjs": {
+    "sha256": "7d9a55337bb56fe3e6f45b5e5c4da1a407163bbf2d3b6f4f1e8304f2605ce13a"
+  },
+  "integration/packages/roster-strategist/roster-workflow-semantic-repair-v1.mjs": {
+    "sha256": "7a02b11acbe02e60c04f8de1da2e898dfa294309852122f7ab9ba2c446b6428b"
+  },
+  "integration/packages/roster-strategist/roster-workflow-construction-command-v1.mjs": {
+    "sha256": "30586cce7568fed0270780fd36a03bbe24432710a36cc6639ff1dee511bdc56e"
+  },
+  "integration/packages/roster-strategist/roster-workflow-role-envelope-v1.mjs": {
+    "sha256": "f1fc31f0dbec53475ea03889b75834f3fc23d930d31fa0544511159ab8a9f056"
+  },
+  "integration/packages/roster-strategist/roster-workflow-author-command-v1.mjs": {
+    "sha256": "3db80bf9efd56b685c039f96954f0a05860ffce984e1886b8253533f17f8968d"
+  },
+  "integration/packages/roster-strategist/roster-experiment-control-repair-v1.mjs": {
+    "sha256": "869761367498b49cc600bbc3e7e04afe63bf4f2dc189aa0eeda0286782e16586"
+  },
+  "integration/packages/roster-strategist/roster-comparison-quote-selection-v1.mjs": {
+    "sha256": "06ce7474ad5443deca82e05354a851fa85804e1d7e0914cb8f0c1ae169fadeae"
+  },
+  "integration/packages/roster-strategist/roster-rejected-candidate-identity-v1.mjs": {
+    "sha256": "cd392fabf086d93259fc4e3a969e9b0f23501845a59f3ad50746c0db0ee3fc04"
+  },
+  "integration/packages/online-agent-session/spatial-preexecution-search-v1.mjs": {
+    "sha256": "65173ba2e3dfb07ffbcc1b2d0d0079f8b5e138e5ba543b91ae339791b41074d2"
+  },
+  "integration/packages/online-agent-session/hosted-bot-seat-runtime-v1.mjs": {
+    "sha256": "d99e36e9188e7d70306f12a5ebdeb2baecde8b29279b914faf555a5b279488e9"
+  },
+  "integration/packages/online-agent-session/decision-recovery-policy-v1.mjs": {
+    "sha256": "03a236ee2d95f5dea639089b85916c74264ee194add51758b7e5e85cce47d4ac"
+  },
+  "integration/packages/online-agent-session/hosted-opponent-runtime-v2.mjs": {
+    "sha256": "cf8adc486e3b46b954820d45bdfba54ae2025a5a3c3554b559c5639dfd71e34a"
+  },
+  "integration/packages/online-agent-session/physical-operation-task-runtime-v1.mjs": {
+    "sha256": "e7f901e07db5ddf0024b73d77e5062a52917126280b08b45aaa2138218b7438f"
+  },
+  "integration/packages/online-agent-session/agent-agent-experiment-orchestrator-v1.mjs": {
+    "sha256": "9b57909bb8c65640beea83c36b91ba8a34076afd8d1c8638988745e2fb633002"
+  },
+  "integration/packages/room-runtime/in-memory-room-v1.mjs": {
+    "sha256": "4053b22094066b573e8d02838b7d8a544e8d9bcfdc1cb29ddf8ba6bcc8f5eefe"
+  },
+  "integration/packages/character-agent/client-character-presentation-runtime-v2.mjs": {
+    "sha256": "d67bccfed5e28c494a838c25c535a4912672edeef2795d130feeeecf35d0c7ad"
+  },
+  "integration/packages/character-agent/character-persona-selector-v1.mjs": {
+    "sha256": "d9ae85c1695c8537e4664d0248797e46997ed43c6404d280ab58cb6f70a0a669"
+  },
+  "integration/packages/character-agent/contracts-v1.mjs": {
+    "sha256": "6c1ddd81f4e88bda01c22e2d253be23a54252de104f45ffa48b1ea47c7cb6663"
+  },
+  "integration/packages/character-agent/worldbook-registry-v1.mjs": {
+    "sha256": "6550bd66bb88e578addd2e7db4fdbfdbe08b584f9889039b27690b76c116470c"
+  },
+  "integration/packages/character-agent/dynamic-dialogue-portrait-v1.mjs": {
+    "sha256": "5d490c0e15e6261e93b001dfb5b3d57265dae4522d53f848a208a8862b62c401"
+  },
+  "integration/packages/character-agent/visual-generation-receipt-v1.mjs": {
+    "sha256": "155eae7515c13e56623245dd4756938a751074575a5ad85956f0f4c43400a26e"
+  },
+  "integration/packages/character-agent/character-asset-grant-v1.mjs": {
+    "sha256": "aba59df29b0d66fab3bcb4f9a4438c290780eca8ae01e1bdcac65c791304139c"
+  },
+  "integration/packages/client-domain/battle-workbench-v1.mjs": {
+    "sha256": "eb58bb726fa65d95ff8c8ea1c3a0f8bc15e88ecdca7e2d23cb951bded2f9e04e"
+  },
+  "integration/packages/client-domain/battle-workbench-threat-v1.mjs": {
+    "sha256": "482ec4eb9064471cf1f327873ab7ece7a0933199276ca7bb7396b6e55b113906"
+  },
+  "integration/packages/client-domain/battle-workbench-probability-v1.mjs": {
+    "sha256": "f790aedce197fbcb4fb8d5e486fabcf277f639fab6f4ad0b50cb9cce56a34bfa"
+  },
+  "integration/packages/client-domain/battle-workbench-write-palette-v1.mjs": {
+    "sha256": "f0ab946cab1879957727ef236acfdb696a8e5e78358616f89ecfe2107940fed8"
+  },
+  "integration/packages/client-domain/official-faq-current-client-contract-v1.mjs": {
+    "sha256": "90656f2a6e54bf7eb916874be29f4b54f37672dad92500c9b99ddddc0531be44"
+  },
+  "integration/packages/room-runtime/battle-workbench-score-rules-query-v1.mjs": {
+    "sha256": "576d50d1c0c3e709e918b9dc35f49078111b8ef0a0f49493376dcd5154a99c98"
+  },
+  "integration/packages/rule-atoms/official-ticket18-complete-match-runtime-v1.mjs": {
+    "sha256": "6dd2fd70c90b277363fdf9168062c407ce313403c3c43b0530c45b62af61f48b"
+  },
+  "integration/packages/rule-atoms/official-executable-rule-runtime-v1.mjs": {
+    "sha256": "e7a1d0914e90485f6a2a96a01befd78c5204c85b5782217eeef48b836f644960"
+  },
+  "integration/packages/rule-atoms/rule-atom-catalogue-v1.mjs": {
+    "sha256": "4b39a0ef862a8bf8342375f020454626296721c35b27a10006cb675a19d27095"
+  },
+  "integration/packages/rule-atoms/official-assault-hold-executor-v1.mjs": {
+    "sha256": "b043e89c3e978bcb6edd0a64a6fa5820dac749a8fb3e7d53d56083263f7dfa9e"
+  },
+  "integration/packages/rule-atoms/official-assault-hold-executor-v2.mjs": {
+    "sha256": "96e2b495f4cd546e05d0395b5bbd04339da09efa6bf6c319308cd670b9b38d8b"
+  },
+  "integration/packages/rule-atoms/official-reserve-deploy-executor-v2.mjs": {
+    "sha256": "8a449b51528dbdf855db2406b2be8377b63cbf9c7d236d6ff8dd80ce73292c09"
+  },
+  "integration/packages/rule-atoms/official-reserve-deploy-executor-v3.mjs": {
+    "sha256": "941894cd17903d011992dc20ef5f6a922a394ea6f360f469b701fd51aa9acbe7"
+  },
+  "integration/packages/rule-atoms/official-current-movement-authority-lineage-v1.mjs": {
+    "sha256": "d35349c506f230be3210ec1036471859bcc2bda34115e036f59f32639f962dcf"
+  },
+  "integration/packages/rule-atoms/official-reserve-deploy-executor-v4.mjs": {
+    "sha256": "ddb810797b93748b9c01ae4fec11a9ff03acf4ed62a037bd4260603d96e6381a"
+  },
+  "integration/packages/rule-atoms/official-current-movement-authority-lineage-v2.mjs": {
+    "sha256": "6a99bea3a199b1924aa3c53e38f331aa2430a769258fb7d838cc04156d7b850d"
+  },
+  "integration/packages/rule-atoms/official-current-movement-frozen-loadout-adapter-v1.mjs": {
+    "sha256": "c6e99c9d3d12a92f97b77fd64f82cfd2165da712d74b090505dd5005561e421d"
+  },
+  "integration/packages/rule-atoms/official-standard-move-executor-v2.mjs": {
+    "sha256": "ecddd4e4cef74bf35a495cfe1a96ac8b6231126b6bd1b28bf23ee5b60b686155"
+  },
+  "integration/packages/rule-atoms/official-standard-move-executor-v3.mjs": {
+    "sha256": "269287263a780ab5bd914bc358ea108e9d75e58b0baa20c57567a05548b041df"
+  },
+  "integration/packages/rule-atoms/official-standard-move-executor-v4.mjs": {
+    "sha256": "ee183fe4311e4eb9972b360ba526afc8042aa623f03482727add5b2bfb8eb3b8"
+  },
+  "integration/packages/rule-atoms/official-disengage-executor-v3.mjs": {
+    "sha256": "85f1a6a37467ceb31cbcd8a40e3105a8576ed4cf51d593d075630c76aad83072"
+  },
+  "integration/packages/rule-atoms/official-disengage-executor-v4.mjs": {
+    "sha256": "baa16b33c8e71ae6342b323ce953f43d9b934ebd5737994ca4bbe6a67026c81d"
+  },
+  "integration/packages/rule-atoms/official-disengage-executor-v5.mjs": {
+    "sha256": "2d5e0c23ef1c563f8e8fc57f6ea01fcb11a0ef91003bb2f951a262737a16fc1d"
+  },
+  "integration/packages/rule-atoms/official-end-of-round-effects-executor-v1.mjs": {
+    "sha256": "c4d4ff3710234f5567e2f6900b10c8cbab055b144b58f11366599354d18e620d"
+  },
+  "integration/packages/rule-atoms/official-hold-position-end-game-executor-v1.mjs": {
+    "sha256": "818368bf69e958a8e7785219180a26ae799dc2c432a2f46b9054bd18fb471656"
+  },
+  "integration/packages/rule-atoms/official-mission-marker-control-executor-v2.mjs": {
+    "sha256": "91be66aad9af063282c97f68e13e4391c16b2a603a52ef0bef23018e12616379"
+  },
+  "integration/packages/rule-atoms/official-victory-point-scoring-executor-v1.mjs": {
+    "sha256": "2f0eb0465029051a403d752f9011f48d0b6b33ec8d07607e83628d3fba4ee3af"
+  },
+  "integration/packages/rule-atoms/official-end-of-round-effects-executor-v2.mjs": {
+    "sha256": "caa175ef74bbeec6b35d40f3c8d415854b11457b06907e3351179539de8043b4"
+  },
+  "integration/packages/rule-atoms/official-cleanup-refresh-executor-v1.mjs": {
+    "sha256": "d5a20f7740a691ffc40ef63b7356166fec4dee229bff6471b47d29e394da0dc8"
+  },
+  "integration/packages/rule-atoms/official-cleanup-refresh-executor-v2.mjs": {
+    "sha256": "3fcb6fc1404a94512865df62c75e727cb4246de91f0d1bd4994a5bd1b7de4d28"
+  },
+  "integration/packages/rule-atoms/official-determine-initiative-executor-v1.mjs": {
+    "sha256": "ab28fe849bd9f3736dae0c8fcc589d26cd546d9cadb80b17e64757a5fd9fec3f"
+  },
+  "integration/packages/rule-atoms/official-determine-initiative-executor-v2.mjs": {
+    "sha256": "4a5b3a7b01b9621bf444637b7c2d9a83854c63d9873625add8d3f538ddf37c9c"
+  },
+  "integration/packages/rule-atoms/official-hold-position-end-game-executor-v2.mjs": {
+    "sha256": "b848004e3958ae4efeed2e83c5d32773c0f8e904077173952b550f0d0a800f3f"
+  },
+  "integration/packages/rule-atoms/official-mission-marker-control-executor-v3.mjs": {
+    "sha256": "004e755b14104081141c16d4af4270d7999c7ea3e9437d0723024a961977a386"
+  },
+  "integration/packages/rule-atoms/official-victory-point-scoring-executor-v2.mjs": {
+    "sha256": "a572e416fc5516f7decafa2049a8f953bff02e2200a8e22cb242d44df28459a5"
+  },
+  "integration/packages/rule-atoms/official-specialist-loadout-executor-v1.mjs": {
+    "sha256": "6bc5b048d975436f385245078a56e6fb778bb7f251bc33367df00c6ede4662ac"
+  },
+  "integration/packages/rule-atoms/official-specialist-loadout-executor-v2.mjs": {
+    "sha256": "cb7a735cd1173fc928cc4ec4acdec00db344d8ae53035fa30267515dfedef709"
+  },
+  "integration/packages/rule-atoms/official-current-specialist-data-adapter-v2.mjs": {
+    "sha256": "0b5cb8a5f49ef5f8463d2e94ec27cd5efdff5375eafbf1259790c695e276ca06"
+  },
+  "integration/packages/rule-atoms/official-current-goliath-scatter-data-adapter-v2.mjs": {
+    "sha256": "3a8dc29218ed206009cb83c6347280cd17be56aa4b92325a7e6d8c791db86284"
+  },
+  "integration/packages/rule-atoms/official-specialist-ranged-batch-executor-v1.mjs": {
+    "sha256": "8e2a0041c6b511c44ef76f3312040d9978f07e2b6c11744c1e1e356c0e334d56"
+  },
+  "integration/packages/rule-atoms/official-specialist-batch-effect-kernel-v1.mjs": {
+    "sha256": "cd98edd04ff21f3f0e6c9f47ef7387ec5f3ef99bcd465d1df5870a7d35e32e35"
+  },
+  "integration/packages/rule-atoms/official-specialist-ranged-batch-executor-v2.mjs": {
+    "sha256": "aa9801ee1d6de1ebe01305e533dda15d82b017d3a2ddf52da0e3919586aadccd"
+  },
+  "integration/packages/rule-atoms/official-sidearm-pinpoint-ranged-batch-executor-v1.mjs": {
+    "sha256": "a085657bb805fad5c373dbc1bef1e24b157aaf82ac3d5633d7474eebdc4e3047"
+  },
+  "integration/packages/rule-atoms/official-sidearm-pinpoint-effect-kernel-v1.mjs": {
+    "sha256": "08aa5c93ac10f0c0e7c6601e4df9802ee32b0abb3f221b479e6e513b249b7012"
+  },
+  "integration/packages/rule-atoms/official-sidearm-pinpoint-ranged-batch-executor-v2.mjs": {
+    "sha256": "6308c8a97030a015308520d1a9f91b93d93646b99accb2a7b73f59382b8a7681"
+  },
+  "integration/packages/rule-atoms/official-current-sidearm-pinpoint-data-adapter-v2.mjs": {
+    "sha256": "9a4e57ea079833f503c4d8c80feb3930d2f195ee2d3a57c3fc6a24aee0d7c5ba"
+  },
+  "integration/packages/rule-atoms/official-goliath-scatter-ranged-batch-executor-v1.mjs": {
+    "sha256": "f14728a5af380a419b77a68745f3fca9906d7f3b3b9d356a9d2f607b37a7baa9"
+  },
+  "integration/packages/rule-atoms/official-bounded-full-cover-los-kernel-v1.mjs": {
+    "sha256": "2423cd58c6cec52f11af1114685029b648041fc1a6e0f4b9b07df392da9e0dac"
+  },
+  "integration/packages/rule-atoms/official-indirect-fire-locked-in-attack-kernel-v1.mjs": {
+    "sha256": "a370187dad147eb36b2e7ff049624114a9ee31304e411f731cfb3db3473eac7f"
+  },
+  "integration/packages/rule-atoms/official-indirect-fire-locked-in-effect-kernel-v1.mjs": {
+    "sha256": "f96e8ed4801f568664966031b19de64b1623d41bed782704c9a370b1e96b8701"
+  },
+  "integration/packages/rule-atoms/official-goliath-scatter-ranged-batch-executor-v2.mjs": {
+    "sha256": "202b7a423630311cc85ad5743277bee34d5beec1da4f8b9b3d9fd104ae0dcb73"
+  },
+  "integration/packages/rule-atoms/official-combat-tag-shielded-ranged-executor-v1.mjs": {
+    "sha256": "00c338293415cef8084b15e569456528538bdbc3492eeee904c070f44245f7d7"
+  },
+  "integration/packages/rule-atoms/official-combat-tag-shielded-defense-kernel-v1.mjs": {
+    "sha256": "9fdbbe62efa21fa503e53a86e0c973704ba898b6bbe64e90d21dc42939b45dbb"
+  },
+  "integration/packages/rule-atoms/official-combat-tag-shielded-ranged-executor-v2.mjs": {
+    "sha256": "d4b7819f35fec8f993dae50a487a0f88ac9c1d0dec77093f698393bbfae0457b"
+  },
+  "integration/packages/rule-atoms/official-current-combat-tag-shielded-data-adapter-v2.mjs": {
+    "sha256": "d795b6ec6ff84bb156cf93660b2316a7e040021c9a37ea68452c216c20c8354b"
+  },
+  "integration/packages/rule-atoms/official-medic-medpack-active-executor-v1.mjs": {
+    "sha256": "6d861c63e1b9403dda31384c6a722ae66de4fc92654b96e827376003e3dd5a31"
+  },
+  "integration/packages/rule-atoms/official-heal-resolution-kernel-v1.mjs": {
+    "sha256": "1b9284f00c978371583e76651a05f96a4ddb030ad635ce364f7d162d03772536"
+  },
+  "integration/packages/rule-atoms/official-medic-medpack-active-executor-v2.mjs": {
+    "sha256": "c967bf9fd03965e7bc1611549403dbf8255c47df5cf4702f15e52a0199dea259"
+  },
+  "integration/packages/rule-atoms/official-academy-medic-ability-executor-v1.mjs": {
+    "sha256": "f6d1c7051f916feddafaac54163f491987935cd77b0ce80de2ea51ebc5491e95"
+  },
+  "integration/packages/rule-atoms/official-characteristic-status-kernel-v1.mjs": {
+    "sha256": "bb9f028a0fb34d4ac341c742577083f9a666de1b7c6e1487893fcba3a45873f7"
+  },
+  "integration/packages/rule-atoms/official-academy-medic-ability-executor-v2.mjs": {
+    "sha256": "ec2e5e02d397a569c678fc538d14f4a8b227ee43d6dc3f63d40f2c626ba514b0"
+  },
+  "integration/packages/rule-atoms/official-current-academy-medic-data-adapter-v2.mjs": {
+    "sha256": "fb2eb41ce23cc4ae17c14ed3dceee56fa2bfbbd0e5238c22969eda29e6a9088a"
+  },
+  "integration/packages/rule-atoms/official-medic-restoration-reaction-executor-v1.mjs": {
+    "sha256": "43d848fd91d8026bc141bde294f114353ef89ab2d4a112c1a381c368f08ac69c"
+  },
+  "integration/packages/rule-atoms/official-medic-restoration-reaction-executor-v2.mjs": {
+    "sha256": "9838f6c31468c2f74c427e6775975b46ee924751dca970156d167a41f02fd1d6"
+  },
+  "integration/packages/rule-atoms/official-optical-flare-ranged-consumer-executor-v1.mjs": {
+    "sha256": "c0af4df57a9b62383f6ce70660dea6b4160559ed2e0542a614a05e4cf6d4df55"
+  },
+  "integration/packages/rule-atoms/official-optical-flare-ranged-consumer-executor-v2.mjs": {
+    "sha256": "496b4623282b13df2a24cfd3e7e8a5fcd9e94ad1613d1a69a18c97c73e3933f7"
+  },
+  "integration/packages/rule-atoms/official-medic-life-support-reaction-executor-v1.mjs": {
+    "sha256": "8dd9754a137ceb607b282f7b9f451fab73d4976ef040e405b27bcc11c2dd8423"
+  },
+  "integration/packages/rule-atoms/official-medic-life-support-reaction-executor-v2.mjs": {
+    "sha256": "952566b307e49d9cffff5d9e47f9e3fef9347adc9c73c58e8ba100b7ba1678f2"
+  },
+  "integration/packages/rule-atoms/official-current-life-support-data-adapter-v2.mjs": {
+    "sha256": "867f3c6ac2b16eb9534209ca0718ea6b2cb602d50a0ad1372ce88cfeb683499c"
+  },
+  "integration/packages/rule-atoms/official-optical-flare-lifecycle-executors-v1.mjs": {
+    "sha256": "d62804ddf7c8d3fb4967f0788258f568a53a6921b321e533a95ab7222c1d40e5"
+  },
+  "integration/packages/rule-atoms/official-marine-stimpack-active-executor-v1.mjs": {
+    "sha256": "a1e14cd009b97007701f13b5027a2ffbc653bf157dc317b089e151c9c4a14453"
+  },
+  "integration/packages/rule-atoms/official-marine-stimpack-active-executor-v2.mjs": {
+    "sha256": "8188d2665f930fceac4ceb1fff1a9795062bd61051e9035da0cd710aa266940b"
+  },
+  "integration/packages/rule-atoms/official-marine-stimpack-active-executor-v3.mjs": {
+    "sha256": "faa51dc9637ae578cecee8f0c85b3aa01094eb40db921b141b2c4f8ed1aa60a3"
+  },
+  "integration/packages/rule-atoms/official-current-stimpack-data-adapter-v2.mjs": {
+    "sha256": "e6509594821ca18fff37dbb803a90081f93c35d1eff8144e5fec403e78fc9b96"
+  },
+  "integration/packages/rule-atoms/official-marine-multi-model-stimpack-active-executor-v3.mjs": {
+    "sha256": "3f6aff6fcf3757301416ac349ba15dcfb0f118b06128bc8cdd216bab815db374"
+  },
+  "integration/packages/rule-atoms/official-marine-multi-model-close-combat-denominator-v1.mjs": {
+    "sha256": "0457cde7c9e3982eb9d8875e597ebdee76c0a98036875f9aedd977d0f012531c"
+  },
+  "integration/packages/rule-atoms/official-stimpack-lifecycle-executors-v1.mjs": {
+    "sha256": "76ebc98d1575861414f247208ffc7735a9741bd0425c3fc12807737269a1fd02"
+  },
+  "integration/packages/rule-atoms/official-end-of-round-effects-executor-v5.mjs": {
+    "sha256": "635f99841c23eaacc0a5a9cb01f9648f29ca5b5d4943216b5a9c92c953e9faea"
+  },
+  "integration/packages/rule-atoms/official-cleanup-refresh-executor-v5.mjs": {
+    "sha256": "244bc7ee615b74c183ba4aea0e6ab60a715573234ea6e0378e4b78a075ca562f"
+  },
+  "integration/packages/rule-atoms/official-stimpack-ranged-consumer-executor-v1.mjs": {
+    "sha256": "65776d1dfacce3c23d37d27cc67533e7caabd229e36e7bd25efd7004ea78fc50"
+  },
+  "integration/packages/rule-atoms/official-attack-resolution-kernel-v6.mjs": {
+    "sha256": "14a6e2c07828234cabc9f0d7b26480fe344e1886916bf80790897f1ca13ddf8a"
+  },
+  "integration/packages/rule-atoms/official-stimpack-ranged-consumer-executor-v2.mjs": {
+    "sha256": "d3818dd8ab76cfa0cdd104c885a7e07d1aa19c13ff39d46c5f7f2a428f531ff7"
+  },
+  "integration/packages/rule-atoms/official-stimpack-close-combat-consumer-executor-v1.mjs": {
+    "sha256": "046fb247238616ce11150338788b0696d7af8681259d88f09d50d9507a108136"
+  },
+  "integration/packages/rule-atoms/official-close-combat-precision-kernel-v1.mjs": {
+    "sha256": "55a8fbaae448aa1524169eada34b5d6360c382e1843879c6ae5dbfff34742df9"
+  },
+  "integration/packages/rule-atoms/official-marine-multi-model-stimpack-close-combat-executor-v2.mjs": {
+    "sha256": "a5a146ef85a58da6fb069408da935a2d60a0ad9719186cc97f5be224bf415f31"
+  },
+  "integration/packages/rule-atoms/official-marine-multi-model-close-combat-precision-kernel-v2.mjs": {
+    "sha256": "732f3c1859f222ed787e0a02ec637475bdc78322f772c6a33a3d85c9cdf19dec"
+  },
+  "integration/packages/rule-atoms/official-marine-multi-model-casualty-close-combat-executor-v3.mjs": {
+    "sha256": "33b0298abde704b6481507b36df94bc2788356fbae197b3957a2985d3b2df4f6"
+  },
+  "integration/packages/rule-atoms/official-marine-multi-model-close-combat-denominator-v2.mjs": {
+    "sha256": "ef3a740a0d8edc84a3cea59aa159270c051bb8183356ac762addcf774be5548e"
+  },
+  "integration/packages/rule-atoms/official-marine-multi-model-close-combat-precision-kernel-v3.mjs": {
+    "sha256": "7c5f7259f66d9fa3b1f0b3511152882f36f2cd386983b5deb3ddb670e4d716b3"
+  },
+  "integration/packages/rule-atoms/official-marine-multi-enemy-casualty-close-combat-executor-v4.mjs": {
+    "sha256": "c023965bb8e83944321d6931ccc5e96325f59e051864dcc5f14a8090b6ad5e90"
+  },
+  "integration/packages/rule-atoms/official-marine-multi-enemy-close-combat-denominator-v3.mjs": {
+    "sha256": "dac47bfc5d4df1d87a5f0c1ac522e00db10acc4f96ca27cb4d4547881b1ccf2d"
+  },
+  "integration/packages/rule-atoms/official-marine-multi-enemy-stimpack-casualty-close-combat-executor-v5.mjs": {
+    "sha256": "349831e44622b66bc55ad0311aec98e32d5ce076cd99f444d845ab2c0c395c59"
+  },
+  "integration/packages/rule-atoms/official-marine-multi-enemy-stimpack-close-combat-denominator-v4.mjs": {
+    "sha256": "09f8bf00319784634643066b0bbef51e2d3cedb115abc81db569b2cae777df25"
+  },
+  "integration/packages/rule-atoms/official-stimpack-move-consumer-executor-v1.mjs": {
+    "sha256": "62ea6efe7b3b6c77df284fc0ede25e8d6e919940bdddf585c4271fa48669a3f6"
+  },
+  "integration/packages/rule-atoms/official-characteristic-status-kernel-v2.mjs": {
+    "sha256": "b7eceed48247c21f6fff11a76011f2102d1b68015ab213123d80781503d46be8"
+  },
+  "integration/packages/rule-atoms/official-stimpack-move-consumer-executor-v2.mjs": {
+    "sha256": "d8007bf3b955d59aa406481c55e88d2feb3495628bddf5cd5b9cc21c21596198"
+  },
+  "integration/packages/rule-atoms/official-stimpack-move-consumer-executor-v3.mjs": {
+    "sha256": "c31828f04a869a9cc29f468cd4133b08c600d03cb9d70d5dbf985be559f24929"
+  },
+  "integration/packages/rule-atoms/official-marine-optional-stimpack-move-executor-v2.mjs": {
+    "sha256": "ee4591a34a2f07b595c740a869e5cc77c24d1526aa64a59ca8bd2701b5986516"
+  },
+  "integration/packages/rule-atoms/official-marine-move-geometry-kernel-v2.mjs": {
+    "sha256": "c3a618ab2887e41b2ef42f49014d202d4e24819c20e08982821ceaccd5ce431b"
+  },
+  "integration/packages/rule-atoms/official-goliath-charge-executor-v1.mjs": {
+    "sha256": "343138583453d6af36dae86b600e55c1f25efd6c73a10034bd6341eb252ba9f8"
+  },
+  "integration/packages/rule-atoms/official-attack-pool-edge-executor-v1.mjs": {
+    "sha256": "df3762c27dfb05e84d28ee377bfe7c3f98beff3fc82f50ddd19c3cf91e539c29"
+  },
+  "integration/packages/rule-atoms/official-close-combat-lifecycle-executor-v1.mjs": {
+    "sha256": "422aa8e3ac4f43383270a983cd165ab7767e30bf00423987bf4674f458f65c6f"
+  },
+  "integration/packages/rule-atoms/official-direct-movement-displacement-executor-v1.mjs": {
+    "sha256": "c1e23b1c07bcd9319a634755eff2e2c454e510496f2d24dd8e6e35fd09bff260"
+  },
+  "integration/packages/rule-atoms/official-gap-place-geometry-executor-v1.mjs": {
+    "sha256": "d88dcc0a29fc6e730b91ed7032296778d9d2583f5f9930cdba3efe27c068d69e"
+  },
+  "integration/packages/rule-atoms/official-flying-rules-executor-v1.mjs": {
+    "sha256": "c63d42aee41b545374b04178c278936419cdec2b9b3434b5e298539de4282385"
+  },
+  "integration/packages/rule-atoms/official-terrain-los-rules-executor-v1.mjs": {
+    "sha256": "2477148bf92becd5eab3847784edaa836d462c7b4a02858f0b935ec5b4915f89"
+  },
+  "integration/packages/rule-atoms/official-special-terrain-rules-executor-v1.mjs": {
+    "sha256": "806bbe0bd07ac804ed6125db51ae3cbe33248e498ca288334dfe96bb61190dce"
+  },
+  "integration/packages/rule-atoms/official-model-base-geometry-rules-executor-v1.mjs": {
+    "sha256": "28163b8479b386f9074cfd6ed180f3a0019f83a4ec0fe53c4f0d3ab5abe9464f"
+  },
+  "integration/packages/rule-atoms/official-player-control-relationship-rules-executor-v1.mjs": {
+    "sha256": "3b8eb2aa31d2349ab6fd646db7a1f8f82037c1da0336ba444b4640155ac93131"
+  },
+  "integration/packages/source-data/official-player-control-relationship-data-bundle-v1.mjs": {
+    "sha256": "9d7cd8689bc079d50310fb955c3fc837fd8a57a22c2bcfae50e03cbafd55e755"
+  },
+  "integration/packages/rule-atoms/official-player-control-relationship-rules-kernel-v1.mjs": {
+    "sha256": "e6ad0fe9e05cde274b0241f99e9911b0a07ab5630908fb88a3af2ade87e754db"
+  },
+  "integration/packages/rule-atoms/official-dice-test-modifier-rules-executor-v1.mjs": {
+    "sha256": "dccb906ee8047b752845b0aa4f71e52283ce8d0043cef12a379194c400906294"
+  },
+  "integration/packages/source-data/official-dice-test-modifier-data-bundle-v1.mjs": {
+    "sha256": "afb6ddf88660b446d7669bd92e79d52f96380aec77a9945ddc6382a49c009af2"
+  },
+  "integration/packages/rule-atoms/official-dice-test-modifier-rules-kernel-v1.mjs": {
+    "sha256": "e787c08231a003098e6c2014423fdf4be5a1dba8607cd2d6a50cc8fe29d0f86e"
+  },
+  "integration/packages/rule-atoms/official-keyword-special-ability-rules-executor-v1.mjs": {
+    "sha256": "ce98dc164d62975f19b9248c19a576a12edc465fb95bfc82ad733fa4e28c02f9"
+  },
+  "integration/packages/rule-atoms/official-keyword-special-ability-rules-kernel-v1.mjs": {
+    "sha256": "9312e4f62f5489f8ef5faecc95fd389a1fd668a520a3f40196d5e4b3dd4e1b2c"
+  },
+  "integration/packages/rule-atoms/official-ability-timing-priority-rules-executor-v1.mjs": {
+    "sha256": "906ad0009dad1efe257beaeec914671e84f5d04d7944189bde92c6018269650b"
+  },
+  "integration/packages/rule-atoms/official-card-build-payment-rules-executor-v1.mjs": {
+    "sha256": "6392dc5237d12b54d11d3685a8bf35dfb70153fce0e3fedf9af74df1b1bb8da8"
+  },
+  "integration/packages/rule-atoms/official-unit-card-supply-rules-executor-v1.mjs": {
+    "sha256": "2efd4e4076f04fbea0be63124fa6cfcb3088d6566223818f897e389507d2c569"
+  },
+  "integration/packages/rule-atoms/official-round-phase-activation-rules-executor-v1.mjs": {
+    "sha256": "0e0ce4663495205fa9f93a5722737b41997fa4c992f2f778d8fd817278d02989"
+  },
+  "integration/packages/source-data/official-round-phase-activation-data-bundle-v1.mjs": {
+    "sha256": "33a755a6b780d0ba9f6c3c15f977ceee392fd8f3bda9ce82cd17af23e35a0f9d"
+  },
+  "integration/packages/rule-atoms/official-round-phase-activation-rules-kernel-v1.mjs": {
+    "sha256": "390b9e509cd86c741b5ead571565935100b312cbf31b3a112f609f347f91bdcc"
+  },
+  "integration/packages/rule-atoms/official-supply-pool-rules-executor-v1.mjs": {
+    "sha256": "f91f52f4ea0c8a2dc1c5a818884035a2c3baada1a593029fa445d2f1045c9b07"
+  },
+  "integration/packages/source-data/official-supply-pool-data-bundle-v1.mjs": {
+    "sha256": "28f74b9ce25599a4860fd5225c37d26c8e5b971d4a78b9f8887c0deac5f9f4c2"
+  },
+  "integration/packages/rule-atoms/official-supply-pool-rules-kernel-v1.mjs": {
+    "sha256": "ff2b851ed422b637ad25896edfeb8d313ba5de2144d47bb57e0de042fd068e80"
+  },
+  "integration/packages/rule-atoms/official-status-stay-in-play-rules-executor-v1.mjs": {
+    "sha256": "cab6106bd3d79b4b3da845d4b8f4418369acebc02821c4d899cbb9b1f671ff45"
+  },
+  "integration/packages/rule-atoms/official-hidden-burrowed-rules-executor-v1.mjs": {
+    "sha256": "bd24d52e83c18c8d0746c9991a6fd5eca372d5df043bc973322eecc7b41af91b"
+  },
+  "integration/packages/rule-atoms/official-hidden-burrowed-rules-kernel-v1.mjs": {
+    "sha256": "313d7ccedfc77e51f7cbaff00ec846eacd5bd8a740fc1b6724d8851fbcea0f1b"
+  },
+  "integration/packages/rule-atoms/official-summon-rules-executor-v1.mjs": {
+    "sha256": "755658a5d014d9d7d9f37dc7670d1e3b91b2bdeb1bf4e503a5a23dee114ad5d4"
+  },
+  "integration/packages/rule-atoms/official-respawn-morph-rules-executor-v1.mjs": {
+    "sha256": "827262a79775d3f56017c7fc8d4c6213ee819bcfde9f5d5943dd6699ddfe58ef"
+  },
+  "integration/packages/rule-atoms/official-faction-army-eligibility-rules-executor-v1.mjs": {
+    "sha256": "bd8a4f3d6e84db29a317f329c60dc0a417855d61bd8b4f61a95d3030e318fc55"
+  },
+  "integration/packages/rule-atoms/official-army-resource-budget-rules-executor-v1.mjs": {
+    "sha256": "c84798399ed206458e5f1b51bf2943a2d91ef6607e9458a53f2f225e02fe9021"
+  },
+  "integration/packages/rule-atoms/official-unit-composition-upgrade-rules-executor-v1.mjs": {
+    "sha256": "08d8f804ab3b1bb29151baf598ebaaf9c9751b95e26ccd6a5b0f1055025aeb24"
+  },
+  "integration/packages/rule-atoms/official-roster-disclosure-rules-executor-v1.mjs": {
+    "sha256": "fcabd7b1777ac08070207b302568e9d5824c831d7356bffbdb74ae9329096a88"
+  },
+  "integration/packages/rule-atoms/official-mission-deployment-draft-rules-executor-v1.mjs": {
+    "sha256": "6b4900270c518aaf8e0a62fc194360c011014f4a37128e1b0508fc3b36157221"
+  },
+  "integration/packages/rule-atoms/official-deployment-geometry-rules-executor-v1.mjs": {
+    "sha256": "2ef0e078733db1b12e6dabfa5b2fa4143f5cb963a0afb32d4240455575fe4c60"
+  },
+  "integration/packages/rule-atoms/official-balanced-terrain-rules-executor-v1.mjs": {
+    "sha256": "ebd953dd8309b5330adc929fa6214ee2e80b446e05ffb19ca9307c4f8516e5a6"
+  },
+  "integration/packages/rule-atoms/official-battlefield-token-marker-rules-executor-v1.mjs": {
+    "sha256": "323eb48b0ddd385d6e7d089d364e8483e1ace641a2bc7d2f3a4d4098869017ea"
+  },
+  "integration/packages/rule-atoms/official-scoring-finalization-rules-executor-v1.mjs": {
+    "sha256": "311b39b97d3773dcaccee732a596413152ae8a774becebd0e25919f20da50a75"
+  },
+  "integration/packages/source-data/official-scoring-finalization-rules-data-bundle-v1.mjs": {
+    "sha256": "7c42804ad2ba0ee9a17eed8d4735c2d1db7a0ffb5b1ac4753176c7c5986a8fe9"
+  },
+  "integration/packages/rule-atoms/official-scoring-finalization-rules-kernel-v1.mjs": {
+    "sha256": "316bb95960c0238c7c9fab8083ae62f65f8a058408c745c7e9a47d9e5a12c350"
+  },
+  "integration/packages/rule-atoms/official-dispute-resolution-rules-executor-v1.mjs": {
+    "sha256": "27a3a885869e0c8a3c251ff1c1c72e9c75881ec69035eb92dd71d25e2dac6605"
+  },
+  "integration/packages/source-data/official-dispute-resolution-rules-data-bundle-v1.mjs": {
+    "sha256": "90811de289965a5fae19768f207a7e46a63cfcf1d02f19170d19cd55f647c5fc"
+  },
+  "integration/packages/rule-atoms/official-dispute-resolution-rules-kernel-v1.mjs": {
+    "sha256": "5deade5d1f82fa9d240918667a5431d642e82108a961b0eb441c734e5cee481a"
+  },
+  "integration/packages/rule-atoms/official-faq-rule-router-v2.mjs": {
+    "sha256": "a506b4366d235e847282d5168628e37063c6a4bc3aca0127e3826b8e9ec5617f"
+  },
+  "integration/packages/rule-atoms/official-faq-f3-movement-battlefield-deployment-kernel-v1.mjs": {
+    "sha256": "caeb8c0ac51dedc0a138888a8c0eee6ec782b916da2f010e23a5ae641a87ff82"
+  },
+  "integration/packages/rule-atoms/official-faq-f4-ability-tactical-keyword-kernel-v1.mjs": {
+    "sha256": "5227429f3393544934f075826e7b22b9a708aca7c32d07920b32fef105899218"
+  },
+  "integration/packages/rule-atoms/official-faq-f5-attack-scoring-template-kernel-v1.mjs": {
+    "sha256": "e4783b112ef0f923e9fa0d05a24b3bc991a4a64132da35bd11cc78b358aab35f"
+  },
+  "integration/packages/rule-atoms/official-faq46-force-field-size-correction-v2.mjs": {
+    "sha256": "d1d4056eb0969d6fcfcf9f51ede2c9b9b02d1244613348cbe9608a22ca11d295"
+  },
+  "integration/packages/product-composition/official-standard-action-runtime-v1.mjs": {
+    "sha256": "12f88d3c8f3845dc78e4314fa56128663873c5a8ce2226354f8305abb35cac4d"
+  },
+  "integration/packages/product-composition/official-standard-reserve-deploy-adapter-v1.mjs": {
+    "sha256": "05002ebec922219838e6bb8355ed50ec75946d573265b3b9e45afbcce5d24d43"
+  },
+  "integration/packages/product-composition/official-current-product-match-runtime-v2.mjs": {
+    "sha256": "f2bfee6b32433eaf62b471465e636949f59e64dd7dd2b70bfeba99997b66c919"
+  },
+  "integration/packages/rule-atoms/official-charge-endpoint-infeasibility-proof-v1.mjs": {
+    "sha256": "240a8820da8cf4bde86bd1b45017c6ba2bccd992512b6089466a71341eba2c8e"
+  },
+  "integration/packages/rule-atoms/official-charge-endpoint-infeasibility-proof-v2.mjs": {
+    "sha256": "b028e8c8f2d33fd97671f72d4b74b21881ca259a05213d14350f326702eb0d6b"
+  },
+  "integration/packages/product-composition/official-current-product-match-runtime-v3.mjs": {
+    "sha256": "a0d6eafe893847116067cd2c27ec1421d97d53a1181f455345b0aa47055ce255"
+  },
+  "integration/packages/rule-atoms/official-charge-elevation-access-shortfall-proof-v1.mjs": {
+    "sha256": "8069f40a6c58fe9139fb516c386202b3d82cedc669d4db97713f51b19ab13092"
+  },
+  "integration/packages/product-composition/official-current-product-match-runtime-v4.mjs": {
+    "sha256": "6480fe913dc5969bfc689337e82ca053feec2e5bd97730cc74af287ad00e439a"
+  },
+  "integration/packages/product-composition/official-current-product-match-runtime-v5.mjs": {
+    "sha256": "2f8c9041a91ea962f3a2a10bd522bf9746b7907b6fa938961fca25d8939cefc8"
+  },
+  "integration/packages/strategy-skills/formal-foundational-skill-pack-loader-v1.mjs": {
+    "sha256": "cdee380fedd5ee4192ce932b8fd73fd0956519a9a6d5d792ec86f3165b7e34a4"
+  },
+  "integration/packages/strategy-skills/portable-foundational-skill-pack-loader-v2.mjs": {
+    "sha256": "bb79b43d84ae9dc12677900174c8176d182c3b2737164fc82ea81e189cdca8c3"
+  },
+  "integration/packages/strategy-skills/current-product-strategy-routing-v1.mjs": {
+    "sha256": "a21be5555faf92f7c5cd063c48b1e177d175da106fbb09d5aba7c36833b3086e"
+  },
+  "integration/packages/strategy-skills/postgame-procedural-skill-v1.mjs": {
+    "sha256": "271ce4f4ed477d84f421f9c863bd27e9c29dedb4562d9bcaf4832d885d3eaf1b"
+  }
+}

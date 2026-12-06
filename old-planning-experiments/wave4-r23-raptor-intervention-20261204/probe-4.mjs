@@ -1,0 +1,1 @@
+import fs from 'node:fs/promises';import {gzipSync} from 'node:zlib';export async function run(c){await fs.writeFile(c.D+'/state/endpoints.gz',gzipSync(JSON.stringify(c.options.map(o=>({unit:o.pieceId,params:o.canonicalParameters})))),{mode:0o600});console.log('endpoints saved');return 'wait'}

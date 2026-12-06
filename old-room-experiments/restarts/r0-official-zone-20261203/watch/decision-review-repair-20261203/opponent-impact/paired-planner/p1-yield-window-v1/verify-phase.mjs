@@ -1,0 +1,10 @@
+import fs from 'node:fs/promises';import path from 'node:path';import assert from 'node:assert/strict';import {gunzipSync} from 'node:zlib';import {DatabaseSync} from 'node:sqlite';import {pathToFileURL} from 'node:url';
+const dir=import.meta.dirname,local=f=>import(pathToFileURL(path.join(process.cwd(),f)));
+const {inspectStarcraftTmgSelectedActionIdentityClaimsV1:inspect}=await local('packages/online-agent-session/live-flash-decision-port-v1.mjs');
+const {decodeStarcraftTmgLiveDecisionRecordV1:decode}=await local('packages/online-agent-session/sqlite-live-decision-store-v1.mjs');
+const input=JSON.parse(gunzipSync(await fs.readFile(path.join(dir,'G.input.private.gz'))));
+const db=new DatabaseSync(path.join(dir,'G-role/live-decisions.sqlite'),{readOnly:true});
+const rows=Object.values(decode(db.prepare('SELECT record_json FROM sc_live_decision_records').get().record_json).decisions);db.close();const choice=rows.find(c=>c.authority.stateRevision===input.roomProjection.room.stateRevision);
+const responses=Object.values(choice.attempts).flatMap(a=>(a.safeOutput?.providerTurn?.toolCalls||[]).filter(t=>['submit_planning','submit_decision'].includes(t.name)).map(t=>({stage:a.stage,raw:t.arguments})));assert.equal(responses.length,2);const report=[];
+for(const {stage,raw} of responses){const result=inspect({spatialActionSpace:input.spatialActionSpace,stage,candidateId:raw.recommendedCandidateId||raw.candidateId||choice.plannerResult.recommendedCandidateId,value:raw});report.push({stage,status:result.status,contradictions:result.contradictions.map(c=>[c.field,c.claimedEffectKind,c.expectedEffectKind]),phase:result.selectedIdentity.phase});}
+assert.equal(report[0].phase,'assault');assert.equal(report[0].status,'contradicted');assert.ok(report[0].contradictions.some(c=>c[1]==='first_actor_phase_movement'));await fs.writeFile(path.join(dir,'phase-regression.public.json'),JSON.stringify({retainedPaidResponses:report,providerCalls:0,originalRoomWrites:0},null,2));console.log(JSON.stringify(report));

@@ -1,0 +1,3271 @@
+{
+  "schema": 1,
+  "scope": "旧表观战、部署实验、Wave1 历史战报和隔离恢复工具",
+  "commits": {
+    "wave1Base": "aa4e3aca149410bfe4eb378a10aa8ecfa7a21a13",
+    "frozenOldRoomBase": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+    "sharedPlanner": "3e45631086b1b725322ab676f4db8b2cbcfe925f"
+  },
+  "files": [
+    {
+      "archivePath": "old-room-notes/docs/development/wave4/original-match-official-deployment-audit.zh-CN.md",
+      "sourcePath": "starcraft-tmg-level3/docs/development/wave4/original-match-official-deployment-audit.zh-CN.md",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "ee8e83df7967ee163b92659a297583e6b61a60686b561ed43696c6e30c48bd79",
+      "bytes": 5466,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/serve-dual-authored-room-observer-v1.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/serve-dual-authored-room-observer-v1.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "5006a3b5cab7e214b18bd815b563a69d7d054c4f2bf00f62317aad43da04629f",
+      "bytes": 6332,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/export-wave4-original-match-report-inputs.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/export-wave4-original-match-report-inputs.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "1943544791c31e4f0cce39fd6294a6c586d6e838eeba4dbb9ea0588f0163399a",
+      "bytes": 11681,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/verify-wave4-original-room-r0-cold-replay.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/verify-wave4-original-room-r0-cold-replay.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "b37f8d253cec9656dc9fa2d5228dfd24c70ba2c5e0f9ae2acf2b36d59719ee05",
+      "bytes": 9253,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/capture-wave4-original-r4-state.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/capture-wave4-original-r4-state.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "d2f94975d0352485f2c8867c71c8b75c2dd387e0ad4a746bceda8803e1bf5918",
+      "bytes": 6432,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/verify-wave4-report-integrity-v1.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/verify-wave4-report-integrity-v1.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "6175d9c8c6ff51403d1afbca9b489fcd55ad970ece553b740ea0024861e77686",
+      "bytes": 3076,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/verify-observer-deployment-markers-v1.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/verify-observer-deployment-markers-v1.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "bf720594fbd9d8a4fd5438a042e71a8b67d5fe218e43f6ba25b0c2de1ca737eb",
+      "bytes": 1982,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/export-dual-authored-human-observer-v1.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/export-dual-authored-human-observer-v1.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "43431d16e415397515650faba7fb67ad00b2b6fafbf52c94f1fb12e0be91c95d",
+      "bytes": 2063,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/prepare-wave4-original-rule-hotfix-v1.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/prepare-wave4-original-rule-hotfix-v1.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "99f43d0b9f9e85fd1ace87f05c98a3de6284d2135696010040d6c0b87ea75eae",
+      "bytes": 3525,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/run-wave4-original-rule-hotfix-match.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/run-wave4-original-rule-hotfix-match.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "d2dea08be48ab5e6262e4213955798f5a5d958cb221fdb669f21579f591737c0",
+      "bytes": 11710,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/read-wave4-original-restart-status.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/read-wave4-original-restart-status.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "41a6cb364e2145e9ff0a887c519ac28b253cdc11a0fa3967a6c471e86264b58c",
+      "bytes": 9246,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/verify-wave4-actual-screenshot-recorder-v1.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/verify-wave4-actual-screenshot-recorder-v1.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "c9a020a33d2865faf25a7470d152ce9c4a56725f91c2769dec050a4e8eb0f3ca",
+      "bytes": 3448,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/record-wave4-actual-table-screenshot.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/record-wave4-actual-table-screenshot.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "71246a9a763cb47d6b73059f8f22e9f3c47bf5822db916437b2983ff01360f7f",
+      "bytes": 1863,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/render-wave4-original-match-action-appendix.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/render-wave4-original-match-action-appendix.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "487bc9c982c883f3ecb28aba6899584c12932062f1580234039d79460b0ce63c",
+      "bytes": 8505,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/support/wave4-original-openai-worker.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/support/wave4-original-openai-worker.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "46d93347d77dc2e14ede36560d72895d70971eab9f5d75b717bb6561b37ab5e9",
+      "bytes": 4561,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/support/dual-authored-room-observer-v1.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/support/dual-authored-room-observer-v1.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "a226aea7d2e2b1c4b4940a6368fb0c36bc4ada9f4688f89c4d7c2eb6a81c9793",
+      "bytes": 4975,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/support/phase-screenshot-gate-v1.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/support/phase-screenshot-gate-v1.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "9f3f00fae5576ddcb49bb895f544316981c1c67e16503574bda444becc481b04",
+      "bytes": 2200,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/support/battle-report-integrity-v1.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/support/battle-report-integrity-v1.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "aa93a7215eb8aafb5421791390654802196feae11d1ebaf5f6abbd1c8515b65f",
+      "bytes": 4481,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-source/scripts/support/actual-phase-screenshot-capture-v1.mjs",
+      "sourcePath": "starcraft-tmg-level3/scripts/support/actual-phase-screenshot-capture-v1.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "untracked",
+      "sourceSha256": "e6650c6636e981efe3115df5a8a31e20eb84e6c8b9a3c6aba262b1f41eaf52ee",
+      "bytes": 3129,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/watch/verify-original-room-observer.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/watch/verify-original-room-observer.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "5977cedc92bf3487d6410156fbbf69b20ee1821802ee794dd1cc18e37018e93f",
+      "bytes": 983,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/watch/verify-original-worker-attachment.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/watch/verify-original-worker-attachment.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "fa5e0d50f93cabc62197cf826e619ae51b2be2c9319b0b81f4b27c8ab561e059",
+      "bytes": 1864,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/watch/audit-r13-phase-control.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/watch/audit-r13-phase-control.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "8ebf34cff296883773635b14fd8fc6adf61855f19782649eb9a34f2a8be8fb27",
+      "bytes": 2238,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/watch/verify-original-human-observer.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/watch/verify-original-human-observer.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "d122079a92ebb0ce614cbd23cc801885aa6681a6c64ab9de7e39d88aec7391fd",
+      "bytes": 3012,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/watch/watch-phase-screenshots.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/watch/watch-phase-screenshots.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "07e39294d76d7880bae5e85a75209425323d72c0b4c10cb8785ba5b8bc4ecb1c",
+      "bytes": 3255,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/watch/reproduce-shade-r13.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/watch/reproduce-shade-r13.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "ba9eb0b053076ccb525acc8bb5fbcdccf1dbad6b21db1c49d9cc4d316187c9b0",
+      "bytes": 3366,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/watch/verify-shade-native-placement-r13.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/watch/verify-shade-native-placement-r13.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "8b7341fd7d194fdee92f5418ae36d931c668faee9a12f89fe8f38a759ff12893",
+      "bytes": 4263,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/watch/reproduce-relocation-r12.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/watch/reproduce-relocation-r12.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "c5eee93eb8a82fedc2f73d8592d22f2b23efd76926d5730a5e3b16255241b866",
+      "bytes": 4270,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/watch/watch-real-battle-page.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/watch/watch-real-battle-page.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "ac0f467b1dcc6a38e5efd4868888ebeac0585f2b2547c304f2e0d2299fbf2cd2",
+      "bytes": 4565,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/watch/board-snapshot-renderer.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/watch/board-snapshot-renderer.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "9a4a5642a3ac6eac7156c63d062e90a0ddb9713edaae69f604342ddd26101af5",
+      "bytes": 5729,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/prepare-check.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/prepare-check.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "896fada7ff47b1a999885cca54641c2dc334dc4dcbfd2c2484d36cad31c21863",
+      "bytes": 61,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-i-v2/prepare-check.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-i-v2/prepare-check.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "896fada7ff47b1a999885cca54641c2dc334dc4dcbfd2c2484d36cad31c21863",
+      "bytes": 61,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-consequences-v5/run-series.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-consequences-v5/run-series.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "53c5c2498994000c913355350899b2fe5e9c0171f831656b1778a6ff13e9f907",
+      "bytes": 946,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-pair-v2/smoke.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-pair-v2/smoke.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "131a5a09792489568def8962db208fc866518ae8a0c000b7bd5b6b973157efb0",
+      "bytes": 1322,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-pair-v2/run-pair.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-pair-v2/run-pair.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "e685127a739c627ad14487ff28301cdf58abd47c882a640dfccdf45d2d6398fb",
+      "bytes": 1385,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/formation-inputs.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/formation-inputs.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "4550cbe79fb34efa60f239ae8f2be39218f25ff9e4c2ec68e521ae896c1cf1cb",
+      "bytes": 1469,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/uncached-targeted-v1/kernel-check.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/uncached-targeted-v1/kernel-check.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "78cfe7ed3aeae51f51cc0d9ca7423b72511943b9a4ea5f267c95fbdb3d2a47e9",
+      "bytes": 1475,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/bounded-v1/verify-preparer.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/bounded-v1/verify-preparer.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "e301fa6436a85e8110d321045065bdd094727cdd4b8541b6ee8b97053cdad7fb",
+      "bytes": 1633,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/zergling-layouts.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/zergling-layouts.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "65a932cc6f6be6ac13b4fee9fbda348afd7716a3060baa7cee3212c98fe63a35",
+      "bytes": 1642,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/uncached-targeted-v1/recheck-intent.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/uncached-targeted-v1/recheck-intent.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "cc2eefb7e0d6bad8f14a97c7526a730cb3b2372efb51ae70d33a24330fb770cf",
+      "bytes": 1893,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/p1-yield-window-v1/verify-phase.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/p1-yield-window-v1/verify-phase.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "05469b71b656b929405cd94da95add523ec2361cc4ab17ba743ba684f3c0c2f3",
+      "bytes": 2022,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/bounded-v1/prepare-initial.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/bounded-v1/prepare-initial.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "fda1c671c3bcaa46b6839d770697d2607fa6c8bf0ca163786df228d7b0ac59d4",
+      "bytes": 2070,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/uncached-targeted-v1/verify-after.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/uncached-targeted-v1/verify-after.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "53cf9e9185cbf9e81392d14c3a64d315f75874c65aa6ed596ff27bc1137c86c4",
+      "bytes": 2660,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/j-actual-shot-v1/authority.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/j-actual-shot-v1/authority.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "b3bc1f58a992189b9539cf67fb39e03d26083b5d2a065aee4994dc5f6483f6b8",
+      "bytes": 2706,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/bounded-v1/compare.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/bounded-v1/compare.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "da48fdfcf3631278b2b3b80c276f66106591bfb8b9dbf2365a85a5fb9bfbe3cd",
+      "bytes": 2821,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/verify-after.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/verify-after.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "bfc074f749a59b6f69079552a7027727c6ff42d903bf19133f19665cd817eba7",
+      "bytes": 3072,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/bounded-v1/prime-offline.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/bounded-v1/prime-offline.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "3fbbb37de17a64bb2bbe42c38393a539cc5250b3623f624b45c2d192be2a5c07",
+      "bytes": 3086,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/p1-yield-window-v1/verify.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/p1-yield-window-v1/verify.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "550587e1878f26d63cceb43ee167e2bbb87b9e2ab09382e59cb6721246bdb6f7",
+      "bytes": 3604,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/l-defence-followup-v1/verify-study.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/l-defence-followup-v1/verify-study.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "c8f352d5773ba9093ccb587e5819b84d32d460836bca64fea755be037563b7da",
+      "bytes": 3954,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/p1-yield-window-v1/prefix.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/p1-yield-window-v1/prefix.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "306a6366f41ba2a6157c904657d083e6754541dcca8d81e9f2fd443d88f83fe0",
+      "bytes": 4436,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-pair-v2/verify.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-pair-v2/verify.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "f1cd74c9cdd3b77f49d21dcaee611a65a116b76ae1e6043a5c54beff541ae980",
+      "bytes": 4854,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/p1-yield-window-v1/view-preflight.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/p1-yield-window-v1/view-preflight.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "193c97f6c1bda86afd611671ba71a3a0b7012814c9eaa307f4485e36eeb503aa",
+      "bytes": 5646,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/r29-branches.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/r29-branches.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "557b821f26c6fe35fe514894cc746a8ba85f2d9fbe40a90912117a279ffdacce",
+      "bytes": 5839,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/l-defence-followup-v1/verify-diagnostic.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/l-defence-followup-v1/verify-diagnostic.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "aac6007d3b387e80c615ef84715eb7cecc32b82c2f7d7008de57bc95c40b5f7b",
+      "bytes": 6070,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/l-defence-followup-v1/verify-hit-log.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/l-defence-followup-v1/verify-hit-log.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "c39f6288a0ec3881c095c3b7f3c046a1bd5f5e97530c1688fbe82234f290d489",
+      "bytes": 7282,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/uncached-targeted-v1/prepare.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/uncached-targeted-v1/prepare.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "e34e05ab42d985a7724dd3415ee86a74cbf866de2adde5fc19400fcb8674d16f",
+      "bytes": 9943,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/prepare.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/prepare.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "7ec448c3e35d5e87fb124bc152e4b582b08102d0e1588681ca79d0a2f8656ed8",
+      "bytes": 10315,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-i-v2/oracle.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-i-v2/oracle.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "d23c3c51b67b6357a8d9154543a2a522833911ad1a4e080cacc1f880983426ad",
+      "bytes": 10385,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/prepare.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/prepare.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "00f1950d8a377a3a19804fc99474529d913dced1e33231dc5abf7ff754007d4d",
+      "bytes": 10987,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/run.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/run.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "28505e674faafa54ee381d2be56ec3b11320de921b89e8d6ec79a57e1ba0e4b0",
+      "bytes": 11032,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-consequences-v5/try-local-repair.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-consequences-v5/try-local-repair.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "4579102df8d4997fca23f8b371a708c204f4a1ca864d68bcdbea4a46b13b4a2a",
+      "bytes": 11187,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/p1-yield-window-v1/prepare.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/p1-yield-window-v1/prepare.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "7264b854aa7bb86d32643c60cae9a2e6a2ea269bb41965b7f24771fdb2adc9fc",
+      "bytes": 11318,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-i-v2/prepare.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-i-v2/prepare.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "c2574722eecd08580f9efb4827a9c204cf771247fe2071ceb83bcf3685b282bc",
+      "bytes": 11318,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-j-v5/prepare.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-j-v5/prepare.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "c4833126b793a59a93f7aa24144242a32b8b1b2c473f5a911d1b1b943f50f0bd",
+      "bytes": 11374,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/prepare.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/prepare.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "84b40cf15479bbbd5a529f6dcd89dc5623795e8cbff874945206d6a5713a6a52",
+      "bytes": 11374,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-k-v5/prepare.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-k-v5/prepare.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "1a07586f0665201eca481a45b600f7c49762ef4a3a918a98de88d2a0cc3fdf41",
+      "bytes": 11374,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-k-v5/oracle.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-k-v5/oracle.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "49e379a7212c7e238417c3042b076cb30bbf405e4c06be6394e112abd4f96ca8",
+      "bytes": 11427,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-j-v5/oracle.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-j-v5/oracle.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "2a63d1c3c6abe5f0f221ef90f2361279f69d0c4cede1d7812db046430b0c1771",
+      "bytes": 11441,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/comparison-transfer-v4/run-deployment.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/comparison-transfer-v4/run-deployment.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "8443168286641877d857765e0ccff21aa872cfb4e1dda9d53b4eed9488d77e82",
+      "bytes": 11475,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/p1-yield-window-v1/oracle.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/p1-yield-window-v1/oracle.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "596e2089519a2309188460fbe848c2dcb5956554838b214ad776c8acb714d096",
+      "bytes": 11548,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/oracle.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/oracle.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "9c39617e74e6929e44bdc99d30f261a947cf5e48910bf3826a42d5d532d75b4f",
+      "bytes": 11590,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/comparison-transfer-v4/run-deployment-scoped.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/comparison-transfer-v4/run-deployment-scoped.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "c19c619404b1490dc0ac342b1d12246767f7a634ed1da7f12596e7ced2fdc3c4",
+      "bytes": 11680,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/run-bounded-v1.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/run-bounded-v1.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "0a5c6c6952a3ff9ce738440ffd6cba51e3f9c01f2a593e1d51d5573032e66605",
+      "bytes": 11859,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/run-changed-units.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/run-changed-units.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "e54f6e8f55d23627a0f7089df7e46be1cd70e632fe5abb06a950e6cde827b4d1",
+      "bytes": 12115,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/prepare-de.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/prepare-de.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "bf64ef5a9bff3be268447deaf079db945540d161f5643e21b12d17d36dade733",
+      "bytes": 12146,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/prepare-de-2.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/prepare-de-2.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "8dc6dc63c785fa9bf171777a866383c437bc26beff7c8ccbad92cb95d0a5d4c5",
+      "bytes": 12156,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/uncached-targeted-v1/run.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/uncached-targeted-v1/run.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "d7caafc45e818d45aa29ecfb0448296f38d6e0dd61a72af29fbc396546f9474c",
+      "bytes": 12277,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-consequences-v5/try-k-protocol-repair.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-consequences-v5/try-k-protocol-repair.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "40cde547ac157ead417877a3160b439d2c9ab4aab262356b61b8bc5277011579",
+      "bytes": 12304,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/uncached-targeted-v1/run-guided.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/uncached-targeted-v1/run-guided.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "6b3a132021dcfeeca4ab45788cae57692eb3a39b8d1f7d2e07edc8bacf9daf85",
+      "bytes": 12311,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/l-defence-followup-v1/prepare.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/l-defence-followup-v1/prepare.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "056b5ff54651684e91844dcb32078222dcb38517c35412075f93a158a1ae4478",
+      "bytes": 12792,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/comparison-transfer-v4/resume-deployment.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/comparison-transfer-v4/resume-deployment.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "8c3d88651f8b8cea4f70cd396682a68e7e35085b3bc54b5de320c1a831ad186a",
+      "bytes": 12950,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/role-retest.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/role-retest.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "ab30e35aa6671bf0b4310ea1109f6e6fb30e67ce9a8ca4205fb0a4bcb85a6d5e",
+      "bytes": 13100,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/j-actual-shot-v1/prepare.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/j-actual-shot-v1/prepare.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "9e40bf76b62f47d56e3f5cc34cf818c829a1f14266a5dc6489eb42cbd3763cfd",
+      "bytes": 13129,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/run.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/first-prompt-paired-v1/run.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "54c97358ad18be80a6e48d8ad4316df961288354bf2d27189eada88eebb7f130",
+      "bytes": 13280,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/p1-yield-window-v1/run.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/p1-yield-window-v1/run.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "988461274e9505d4431b5aed29f61173645206269ae78c496c4aa9c3bacd5bdc",
+      "bytes": 13389,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-i-v2/run.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-i-v2/run.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "b92c184aeca8b6f466101e02ae8796924b9ae0a17d75cfebd7fd9be5bd1a988b",
+      "bytes": 14042,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/run.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/run.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "8df67ca77ea0f7b22feb22c882477bb63c2c78b25c376711c3a6b0b7906915fb",
+      "bytes": 14078,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-i-v2/run-candidate.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-i-v2/run-candidate.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "56e0d42ea79ad28ce91595c6abf4ca848c01c0fd91a9539e255cecf0ba75fab0",
+      "bytes": 14634,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/run-candidate.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/run-candidate.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "ab4ac09c0f6558328f086ea00e8cc9f21d6142b10082fca48cbe5f416e0bfb42",
+      "bytes": 14670,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-i-v2/run-transfer-v4.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-i-v2/run-transfer-v4.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "f3aa643e488d6fad3cbd36fcafc15e56565e4b51b57de403b1527703b49dc7eb",
+      "bytes": 14983,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/run-transfer-v4.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/run-transfer-v4.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "10ec2017510f48595f642d68adc7066a48e2738faa5b26f9bb3cffdff260809b",
+      "bytes": 15019,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/run-scoped-v4.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/run-scoped-v4.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "8c8ca4ebfdd87fddba2504462c8444cde551978d12cb1ff03d936e87b10f1c8d",
+      "bytes": 15137,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-j-v5/run.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-j-v5/run.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "aaf22f3772b8676718a9be2d8ebd5f040913474b1148c594b10830734f50eeed",
+      "bytes": 15546,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-k-v5/run.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/held-out-k-v5/run.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "96ef4968bff176ed43e5966ff46638950dab7f52a90a66d1af9319ffaae63dde",
+      "bytes": 15547,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/j-actual-shot-v1/decide.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/j-actual-shot-v1/decide.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "14d38213a466c1700fdb1c03a4ff7ac212296ec7ca876304554ceaaa1d6b27cb",
+      "bytes": 15931,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/resume-transfer-v4.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/conditional-first-actor-h-v2/resume-transfer-v4.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "415f365300275d19ee92d5dbf671e66ec56c773f30d4652570daf620449eb3e0",
+      "bytes": 16508,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/l-defence-followup-v1/study.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/l-defence-followup-v1/study.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "b072435ed928daa19c0584ac03ec7cf75a5d111776ecf8bd6134ae695dc41a62",
+      "bytes": 18159,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-room-experiments/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/l-defence-followup-v1/diagnose-forecast.mjs",
+      "sourcePath": "starcraft-tmg-level3/build/wave4-hosted-agent/stukov-taldarim-dual-authored/restarts/r0-official-zone-20261203/watch/decision-review-repair-20261203/opponent-impact/paired-planner/l-defence-followup-v1/diagnose-forecast.mjs",
+      "sourceCommit": "ea0e75fe872e8b5a7613dc2b0a6e74ee1ebc6fd2",
+      "change": "auxiliary-room-material",
+      "sourceSha256": "17c13b566aae9b0aac8ce4197fbc992b3a571fc5ab6bc8dc2ddf2c4504dda613",
+      "bytes": 20700,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "wave1-report-tools/output/pdf/2026-11-11-battle-reports/生成战报.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/restored-wave1/output/pdf/2026-11-11-battle-reports/生成战报.py",
+      "sourceCommit": "aa4e3aca149410bfe4eb378a10aa8ecfa7a21a13",
+      "change": "captured",
+      "sourceSha256": "9523ee01892063b71313d9fe7b0f78ab4ee782b2e3a9616ed667bb0259fc6b04",
+      "bytes": 25869,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "wave1-report-tools/output/pdf/battle-reports-20261110/render.mjs",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/restored-wave1/output/pdf/battle-reports-20261110/render.mjs",
+      "sourceCommit": "aa4e3aca149410bfe4eb378a10aa8ecfa7a21a13",
+      "change": "captured",
+      "sourceSha256": "1c718e7d9af38c631441bb9f16af84a32cc211e7868fff0c52456096c4cbef63",
+      "bytes": 23713,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "wave1-report-tools/output/pdf/battle-reports-20261110/extract.mjs",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/restored-wave1/output/pdf/battle-reports-20261110/extract.mjs",
+      "sourceCommit": "aa4e3aca149410bfe4eb378a10aa8ecfa7a21a13",
+      "change": "captured",
+      "sourceSha256": "79ec51027c0f6cdd349bd55e43183e0fd673964450861f9cd34c601e0a1f403a",
+      "bytes": 3078,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "wave1-frozen-sources/lifecycle-before.mjs",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/additional-evidence/lifecycle-before.mjs",
+      "sourceCommit": "aa4e3aca149410bfe4eb378a10aa8ecfa7a21a13",
+      "change": "captured",
+      "sourceSha256": "66c2c77a41e3f0960b90054aa76ead324790c6da95e6dcb1069934e86c2afc7f",
+      "bytes": 72529,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "wave1-frozen-sources/search-before.mjs",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/additional-evidence/search-before.mjs",
+      "sourceCommit": "aa4e3aca149410bfe4eb378a10aa8ecfa7a21a13",
+      "change": "captured",
+      "sourceSha256": "4cc26f95712ee59490b318095b6c3d3f25d7c0754a6cea7d1664097db2ca4af4",
+      "bytes": 182564,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "wave1-frozen-sources/runtime-before.mjs",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/additional-evidence/runtime-before.mjs",
+      "sourceCommit": "aa4e3aca149410bfe4eb378a10aa8ecfa7a21a13",
+      "change": "captured",
+      "sourceSha256": "76bc554c54f7e22043848d184198b830d7fb16e522427f53fadc76c13a26ce78",
+      "bytes": 42427,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "wave1-frozen-sources/geometry-before.mjs",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/additional-evidence/geometry-before.mjs",
+      "sourceCommit": "aa4e3aca149410bfe4eb378a10aa8ecfa7a21a13",
+      "change": "captured",
+      "sourceSha256": "240fe99351513c082ab389c2fe3178d12923afe77e8c3d60c81d9889519f5950",
+      "bytes": 47282,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/preserve-wave1-code.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/preserve-wave1-code.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "8896f58bdd5fc4c4d2e4d1cb242137a64a77b6cf6ab9fed049f98c69b8f6a3ea",
+      "bytes": 1417,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/local-tail.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/local-tail.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "c5ffd04f35df8246996d8ff4c0b4784f150bfdb332926b0a2982f31aa2e1b7ce",
+      "bytes": 3163,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/wave1-cross.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/wave1-cross.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "ea553407e20d4e7d6b422af6b2e8857267816e3a95b6060b33d090650c1e5349",
+      "bytes": 2197,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/rate-vfs.c",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/rate-vfs.c",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "18f6d29cbfc1bad22b48964734665d70805608616e3e9ea78a9e2d4b08d6b101",
+      "bytes": 2113,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/compare-external.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/compare-external.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "06d6158a39b83da5f9c0b18cc927cf3594b8c11a2bf1f768d2a4c630c80f720d",
+      "bytes": 1796,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/deferred-receipt.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/deferred-receipt.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "6c49da1425577f3e94f18c54047de374b1fb25ee4a8eaf1258364d5b05a59bbd",
+      "bytes": 537,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/room-shard.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/room-shard.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "4fd849322ebdd1f3f072cdc7e0c688f622fba32ba8799648bd842893df15b5ca",
+      "bytes": 3400,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/run-room.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/run-room.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "03ed80b4f0dd7bbe4eb3099bec74bec518b7c06589e7d7e171c319a389b54ea2",
+      "bytes": 4742,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/verify-room-images.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/verify-room-images.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "75a34d8d7600783abbfc3bcdd2505d21d09fa03c000130e4719742b15e50b582",
+      "bytes": 1116,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/build-native.mjs",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/build-native.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "c9f1c18e96603dd16086a014ed386b2dbcfffe4d293cbd55c33f3ec7c3166950",
+      "bytes": 3806,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/verify-reports.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/verify-reports.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "c9e48bf9f34475ac699427f026532a1c2feb6f15965d6ee38899b8f0102d3026",
+      "bytes": 4026,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/common.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/common.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "41518a27daa61f02195a34a7ec055398316d83115fe415ffdbe461199a411fc4",
+      "bytes": 1365,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/publish-audit.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/publish-audit.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "743dd273715e2901258e83a9ebc620a307cbf53862132f9eb62daab429232b5b",
+      "bytes": 13928,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/seat-audit.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/seat-audit.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "ef629b27f259e33162b16f93533d4c9223f96408f7626d0f00dd93a9119ace24",
+      "bytes": 1779,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/bindings.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/bindings.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "6262b2bbc2cb1c1eee27437b04fd7888e5249d6c7bbbdf089b5b76bc1342861e",
+      "bytes": 2346,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/restore-old.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/restore-old.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "e87b0c3fc419a56817c7586c6354500778cc89d930a52df53341f01edbfd843b",
+      "bytes": 2111,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/official-boundary.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/official-boundary.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "fe81db772ab225c1737365c6835ff2ee502b1db05a79d69d7b0337d6d753c344",
+      "bytes": 1156,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/verify-plans.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/verify-plans.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "236b977c69e2a2734800f594efb9f4bde8dbd9e282adaca60b931a75b29cdccb",
+      "bytes": 955,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/report-first.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/report-first.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "fed54520e0da16946282d73ac4d222e9b0cfaf32cd66d75e0d4d4084bbc851c8",
+      "bytes": 1043,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/native-retry.mjs",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/native-retry.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "bc52a5769ed805ad5002209aaeff1768fa5273be3328262e2e960a5be4dad25f",
+      "bytes": 9967,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/old-snapshot.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/old-snapshot.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "5e88a3174f27a7025d1a0fbde86a59cf57427bc504394141a284d77bff6b5e20",
+      "bytes": 1746,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/stage.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/stage.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "9aa8e61f70437902bf5b7c6a2c3d303e3e4c61993614256f55a8fd173e10dab3",
+      "bytes": 4867,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/verify-room.mjs",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/verify-room.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "777137d69486575ee1656f8e592df9c5d5413f9918148f16e1ca2f6c6e64643d",
+      "bytes": 10455,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/trace-source.mjs",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/trace-source.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "0b084561e6c2e7f958e2469de15cdc83d953dd82d0288c8c1dbfe4b532066c0d",
+      "bytes": 1439,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/small-window.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/small-window.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "731a33c765d8453692e9c81705e31953df97bf4299293bce423117ece425ea12",
+      "bytes": 3323,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/identify.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/identify.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "5f398248c8eff46485a6c0187420d1b0e06db9344bed1c2eae6d5c87857ea637",
+      "bytes": 2499,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/snapshot-workspace.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/snapshot-workspace.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "3c4f0e2e5b768459a42930de1ad805c2607dea51d19c2a52e6b38145d573321c",
+      "bytes": 1766,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/wave1-window.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/wave1-window.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "4566fac12bc047625aa9b7896dbed1ab151da782c2c0000ff7e028f7e434e84b",
+      "bytes": 826,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/page-feed.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/page-feed.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "33ea54a85624b43d10329700be0d7bee275fd453b330b0728eb9f660ce1e89eb",
+      "bytes": 3623,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "observer-recovery-tools/snapshot.py",
+      "sourcePath": "build/starcraft-storage-migration/batches/old-table-observer/wave1-original-20261206-222907/snapshot.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "2319d8f2b426aed52f10db1b87e522ba5431ad99b0fb084aa7ba0793fb753732",
+      "bytes": 1496,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/step1.mjs",
+      "sourcePath": "build/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/step1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "73c3d014d641a868eb1dbeff7283fda6ed6d1664c7c989580e4f5b85a9562300",
+      "bytes": 11686,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/gate.mjs",
+      "sourcePath": "build/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/gate.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "2b2641b6f9aae39649242e20d64aa930fb7b06ee86f7ebe7d387e6182ed52b4d",
+      "bytes": 6280,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/continue.mjs",
+      "sourcePath": "build/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/continue.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "e56ace8c53393b15b2b224d15a0c737ef9d46ae93b18ff9e204ac69d9f80a46d",
+      "bytes": 527,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/make-review-patch.py",
+      "sourcePath": "build/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/make-review-patch.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "1ef5e3acbaf262e935d0337ebe662595dc4c9803bb51b1d68c5242e58bd369e7",
+      "bytes": 2314,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/stage.py",
+      "sourcePath": "build/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/stage.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "b3a029bdd0364028e63ed8eb6d157cdf9070ce10027ce6bcfa27ef5d7fd58234",
+      "bytes": 2981,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/prepare.py",
+      "sourcePath": "build/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/prepare.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "882cbe8ff4cf78724f80715880ef83dd5e99290cf646cafed15649824283994d",
+      "bytes": 3215,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/defence-audit-gate.mjs",
+      "sourcePath": "build/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/defence-audit-gate.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "78949da8c3c12d1eaccb601bbe20bb8fa5b64bd988aa7d67486d6d5a2746a1f9",
+      "bytes": 5814,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/verify-review.mjs",
+      "sourcePath": "build/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/verify-review.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "0ed3f1751ed09693482ce99b7393eeb7d3ed05a39b27185b6efba44a5303ab29",
+      "bytes": 5288,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/defence-audit/verify-reference.mjs",
+      "sourcePath": "build/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/defence-audit/verify-reference.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "60a06275ecdd0e0f232fe850c53cd72c9e3290d5a14752edbbe26e499313796f",
+      "bytes": 4815,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/defence-audit/native-probe-1.mjs",
+      "sourcePath": "build/wave4-L-ledger-audit-kY47nl/post-reboot-r15/single-resend/defence-audit/native-probe-1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "40504a3bdbe062f15e99f7734af6274f61fff43893f8684232240cdb3da5fc1c",
+      "bytes": 3233,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-comparison-20261204/probe-1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-comparison-20261204/probe-1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "b0838ea85d28e3816287ae897b381148d397480392e59972d6aa83ad71d22630",
+      "bytes": 2068,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-comparison-20261204/probe-3.mjs",
+      "sourcePath": "build/wave4-r23-deployment-comparison-20261204/probe-3.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "27746b25acc0b0ff817ebe2c6d467769ec04d7421c2e6732c789214988ee46b8",
+      "bytes": 2831,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-comparison-20261204/probe-2.mjs",
+      "sourcePath": "build/wave4-r23-deployment-comparison-20261204/probe-2.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "ef50a7dd4366d560058c6680daa99a882d73952648237821b8582c464277db43",
+      "bytes": 2127,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-comparison-20261204/extract-initial.py",
+      "sourcePath": "build/wave4-r23-deployment-comparison-20261204/extract-initial.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "7d506634f88ce6ef37dbf3fdb9bb61c96c98d93cedaa1b1b67334e59ae67c98e",
+      "bytes": 1940,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-comparison-20261204/probe-5.mjs",
+      "sourcePath": "build/wave4-r23-deployment-comparison-20261204/probe-5.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "d3992f85275608341c3df8aec0f8805f9ae715eddedea56489d3056665dc474b",
+      "bytes": 44,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-comparison-20261204/probe-4.mjs",
+      "sourcePath": "build/wave4-r23-deployment-comparison-20261204/probe-4.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "a0e503b91e58e6107cbd52f23dc1464e7eba1a0a0bbd648923e2f92e8f0c8079",
+      "bytes": 1646,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-comparison-20261204/gate.mjs",
+      "sourcePath": "build/wave4-r23-deployment-comparison-20261204/gate.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "3b7389ba69bc91953a8352882f00af470d752f4da3e4aa796f69414fb7566c03",
+      "bytes": 7044,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-comparison-20261204/first-planning.mjs",
+      "sourcePath": "build/wave4-r23-deployment-comparison-20261204/first-planning.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "9ce855ff2e540a03bee5ead395495fdff3ec260b420772863bbe6959e2e6c800",
+      "bytes": 12634,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-comparison-20261204/deployment-peer-evidence-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-comparison-20261204/deployment-peer-evidence-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "fec33081560d0b7b7ac8d86c50090bee256b1d3860171f5fcd1402b66ecef825",
+      "bytes": 6572,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-comparison-20261204/extract.py",
+      "sourcePath": "build/wave4-r23-deployment-comparison-20261204/extract.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "c4a6c745febdb593ed6ef8fe5a7a1456735e35c5a14583a9fa779746c0f97381",
+      "bytes": 2524,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-comparison-20261204/source-before/candidate-evidence-facts-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-comparison-20261204/source-before/candidate-evidence-facts-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "c286def821f1ceb4753d4c5a461a31a2d8e2ce995bfe47d0920521ace4057c9e",
+      "bytes": 3679,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-comparison-20261204/source-before/spatial-action-query-runtime-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-comparison-20261204/source-before/spatial-action-query-runtime-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "1c27a7448b8ad3b1d7e111f04865ffcb0165fe9fb16dd73f9b82ec5c8abc4f57",
+      "bytes": 44995,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/replay.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/replay.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "461ff5318760c045a1482ba78ab0e511679d10c708e820e326063d2e79453a1e",
+      "bytes": 15276,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/verify-loader.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/verify-loader.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "198a96bca39c6c6676feb2d82f8304500706503988fb05e3debf21311d0955cd",
+      "bytes": 1617,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/checkpoint/decision-change-review-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/checkpoint/decision-change-review-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "f8a6cb384854bb9f32d9888e9b612168774ccdbb359e1069f09a54651ca1c2b3",
+      "bytes": 14956,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/checkpoint/reserve-window-comparison-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/checkpoint/reserve-window-comparison-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "3df53796e05739c8c465df654d2ef08d539bc1b424aa96d6a71d570a54a29278",
+      "bytes": 30170,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/checkpoint/planning-action-selection-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/checkpoint/planning-action-selection-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "65f7cebdd7077c9f2678510d1074d5f4c7c074d579316c016b6967e6b6d4f997",
+      "bytes": 4978,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/checkpoint/turn-plan-runtime-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/checkpoint/turn-plan-runtime-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "8034e8674794ea770a547cef2855f0d46a99a4d16a922a8287afc7d175e51604",
+      "bytes": 65949,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/checkpoint/live-opponent-provider-stack-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/checkpoint/live-opponent-provider-stack-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "bd7ea0e6cad8871d80f7ebd70fb57b795b9ded887a3f4cc070753d845a235e88",
+      "bytes": 18602,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/checkpoint/deployment-comparison-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/checkpoint/deployment-comparison-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "2bcb63d0b40d345210bda5fc998aa03839c550e8be8b236b8733611af5c7cb45",
+      "bytes": 19845,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/base/decision-change-review-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/base/decision-change-review-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "f8a6cb384854bb9f32d9888e9b612168774ccdbb359e1069f09a54651ca1c2b3",
+      "bytes": 14956,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/base/reserve-window-comparison-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/base/reserve-window-comparison-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "0005f0ec1b675ef09d4cde2dd2738eb5ebfc03808487d5b91b51f733c1b944cd",
+      "bytes": 9175,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/base/planning-action-selection-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/base/planning-action-selection-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "16f30d695bdfa33080abbaeb278fe24887351afa0341326da3ac9ed5902f3797",
+      "bytes": 3404,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/base/turn-plan-runtime-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/base/turn-plan-runtime-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "5877057db7bdf2b99594ea65d891c12142ed5d60487b0b0baaad21912fa77327",
+      "bytes": 65858,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/base/deployment-comparison-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/base/deployment-comparison-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "23beceb7f6afddbacad04429a5b594402305b95727e3894f6cad25ee4d51a321",
+      "bytes": 14957,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/merged/deployment-choice-review-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/merged/deployment-choice-review-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "7690679283a8c1dca96017a018968ca25c117d5475d20e8e7d8b8d2b3c1dab2c",
+      "bytes": 1950,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/merged/decision-change-review-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/merged/decision-change-review-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "c8adfd1f09191def5f27e4d3ecdd4389102467cd8d89be7d402a7410dd32bd91",
+      "bytes": 16390,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/merged/reserve-window-comparison-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/merged/reserve-window-comparison-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "3df53796e05739c8c465df654d2ef08d539bc1b424aa96d6a71d570a54a29278",
+      "bytes": 30170,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/merged/planning-action-selection-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/merged/planning-action-selection-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "65f7cebdd7077c9f2678510d1074d5f4c7c074d579316c016b6967e6b6d4f997",
+      "bytes": 4978,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/merged/turn-plan-runtime-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/merged/turn-plan-runtime-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "8034e8674794ea770a547cef2855f0d46a99a4d16a922a8287afc7d175e51604",
+      "bytes": 65949,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/merged/bound-deployment-review-v2.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/merged/bound-deployment-review-v2.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "69e68d9b3a4a7f268a70bb9fb7480dccc31c9f093dd3cddc79881049d2c2f416",
+      "bytes": 7971,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/merged/deployment-probe-reading-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/merged/deployment-probe-reading-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "3ae47234c80fe3bf2427761b45f6d5e37bec4928cfee55980b6b2ddcda1c466b",
+      "bytes": 9519,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/merged/live-opponent-provider-stack-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/merged/live-opponent-provider-stack-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "4c96aa05095411560c66cf826808bb227fa6f55549324c9eb448618c3790d642",
+      "bytes": 18676,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/merged/deployment-comparison-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/merged/deployment-comparison-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "2bcb63d0b40d345210bda5fc998aa03839c550e8be8b236b8733611af5c7cb45",
+      "bytes": 19845,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/merged/deployment-peer-evidence-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/merged/deployment-peer-evidence-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "fec33081560d0b7b7ac8d86c50090bee256b1d3860171f5fcd1402b66ecef825",
+      "bytes": 6572,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/merged/deployment-first-plan-facts-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/merged/deployment-first-plan-facts-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "d421d8f425d772f66c8c25b868e310f9a3291fc3eb9f622b74b60a4f497011ec",
+      "bytes": 9435,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross-831bf110/r3-fixture-loader.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross-831bf110/r3-fixture-loader.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "9f53085b263345152ee8f9b0e78b6952726711d6805d03fb26720bce139638f7",
+      "bytes": 1254,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross-831bf110/scripts/starcraft-tmg-rules-v0.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross-831bf110/scripts/starcraft-tmg-rules-v0.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "f0862e4a8d3322be56155ca2d7c44ade8fef2531acd17d964f1e464857179453",
+      "bytes": 132233,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-five-questions-20261204/source-before/live-opponent-provider-stack-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-five-questions-20261204/source-before/live-opponent-provider-stack-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "2cccbb3c4e86670da73f1395d5152f87c46a69be54ccbef4b294b6c27bf8c42c",
+      "bytes": 20066,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-pair-repair-20261204/outside-single-selection.mjs",
+      "sourcePath": "build/wave4-r23-deployment-pair-repair-20261204/outside-single-selection.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "24ee2f7773e49e2f91aaadb96b336ee8b0456610bc11e8cd7ab4bbb5a18747df",
+      "bytes": 12922,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-pair-repair-20261204/summarize.py",
+      "sourcePath": "build/wave4-r23-deployment-pair-repair-20261204/summarize.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "3504e08ff37a51f7c5b92017900b5bc13234ffc76fe795aff642f1c14e835581",
+      "bytes": 4005,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-pair-repair-20261204/verify.mjs",
+      "sourcePath": "build/wave4-r23-deployment-pair-repair-20261204/verify.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "f1a7315222e11af4512b913e9ee6166247f93637764c63090bd8f88eb73c50a1",
+      "bytes": 14197,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-pair-repair-20261204/outside.mjs",
+      "sourcePath": "build/wave4-r23-deployment-pair-repair-20261204/outside.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "a5fdc07fd5a7a14d201f9feef1eaf89df15d9a54e611cf083595fbca208ac75d",
+      "bytes": 12077,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-pair-repair-20261204/free-text-control.mjs",
+      "sourcePath": "build/wave4-r23-deployment-pair-repair-20261204/free-text-control.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "f4acd9e4a8a160b694bf968a64d582975ea9e58d491c074862266dec384bc523",
+      "bytes": 12082,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-pair-repair-20261204/verify-single-selection.mjs",
+      "sourcePath": "build/wave4-r23-deployment-pair-repair-20261204/verify-single-selection.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "bf03f613391e5b639c3b4f0cc0f0197abc7d7e8a1274ea7b95c9df5446608a5b",
+      "bytes": 16019,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/check-choices.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/check-choices.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "3d967b21677d7808f2711af88c1d0f75e04452d51b47ecd632c66e498e0a6eb2",
+      "bytes": 2390,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/qualify.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/qualify.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "4d58dc2bc090db109199c106d6ca5e064be787e3f6541a6a4723a36975546eaa",
+      "bytes": 3055,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/probe-1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/probe-1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "f24133956b3fa727491f5bfb75eeb3df0723b6c36fec5ae566690096bd3dbb58",
+      "bytes": 1228,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/probe-3.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/probe-3.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "ec142c4bff475956d746a1f40bd4f6d87e7a9bd7cd54b11c57332527eb66c171",
+      "bytes": 90,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/probe-2.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/probe-2.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "824f61d8d7beca9dd7c5e727212fb8544c62110025f8aacd5dc4954ec20bcb2f",
+      "bytes": 2030,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/replay-old.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/replay-old.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "27f91eb7042d9cf81ced1541355efad97cd39cbfecf0b897b895f5ccd4b440cb",
+      "bytes": 5407,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/probe-6.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/probe-6.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "030c8b218feb7ce433b65f20dc39aaf65370dc12a99363c731331fe1b01a2724",
+      "bytes": 529,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/endpoint-cover.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/endpoint-cover.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "efcccad1c072d680ca8d816ebfa302b63201ac0b5647dbf366d5cfbc3a2afd6e",
+      "bytes": 1331,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/probe-7.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/probe-7.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "97c5930916d79a93cdce71ce07720c5b26aa7588394bfea85f07c4a6a8b615ab",
+      "bytes": 419,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/find-open.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/find-open.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "a0cc7b636d68d4dc1f98baf6e4d76f89ecca66a5e59cebdd0f88af109b522439",
+      "bytes": 4450,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/probe-5.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/probe-5.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "4dc682499af80c9b3fe0ea14241b6f311f3a78a6f593e3bb87ee359019811339",
+      "bytes": 66,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/probe-4.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/probe-4.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "f13b380a112f35aa15469ecf0c6cc9092b31ff782a4437284a3764cee1fa8ec6",
+      "bytes": 5526,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/probe-9.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/probe-9.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "fbb2ebb37c40941d99a34334d171a800f271fa53c82f9ccc842b7118c990fafd",
+      "bytes": 999,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/probe-8.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/probe-8.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "f058a6894e8a3846bcb0ac9c47d6e7f92d7d95a9d2b21d5d9b115c02466292fd",
+      "bytes": 2361,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/compare-time.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/compare-time.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "d91fc18be27b7b0570a606c1de934cd94deb318d0c5c0f38bb13e482a0e8d0f3",
+      "bytes": 2486,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/gate.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/gate.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "ca85bf3bad3107a09272e8581b5faef9cbecb8f1f1aa51e1623989e53d12f33f",
+      "bytes": 7266,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/witness.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/witness.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "4f35685548cb6e3f54ef01c6a78eb41a4497b9b11c144a5661c7c34e622b9663",
+      "bytes": 6402,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/replay-role-error.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/replay-role-error.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "b41807f847419924faa24a70ab8891ee83987aa0e13c4d29aefec1f91884543c",
+      "bytes": 4149,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-deployment-reachability-20261204/before/bound-deployment-review-v2.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/before/bound-deployment-review-v2.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "a6733d1ec28b228fc1f874fd556d3723f07dc2b57c24455b0b992d9dec458960",
+      "bytes": 6494,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-gate-swapped-first-plan-20261204/decision-port.mjs",
+      "sourcePath": "build/wave4-r23-gate-swapped-first-plan-20261204/decision-port.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "4d107739cce5812daead3aed5d5112a551d4b7139091d0ec1c5c6d5d1a30db93",
+      "bytes": 609,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-gate-swapped-first-plan-20261204/audit.mjs",
+      "sourcePath": "build/wave4-r23-gate-swapped-first-plan-20261204/audit.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "e4cf501a9a76f22cbaa1906946d5f0370708b537b1332e0f0be484e0733cb205",
+      "bytes": 5061,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-contact-clauses-v1/final-replay.mjs",
+      "sourcePath": "build/wave4-r23-luna-contact-clauses-v1/final-replay.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "7dcedb1192b65ea3a384e21572ce23c496d1b534c6195f21d206bacfdcf186c1",
+      "bytes": 7914,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-contact-clauses-v1/replay.mjs",
+      "sourcePath": "build/wave4-r23-luna-contact-clauses-v1/replay.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "64f30679242fadaf31b469d35a89f4d8d6e4050ae57788878a1e13c6a0423778",
+      "bytes": 4645,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-contact-clauses-v1/verify-signed.mjs",
+      "sourcePath": "build/wave4-r23-luna-contact-clauses-v1/verify-signed.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "6e79aa310a3105f6983619cb1ccb664dc239da4ec7511ea5501fb41930784af7",
+      "bytes": 1632,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-contact-clauses-v1/final-preflight.mjs",
+      "sourcePath": "build/wave4-r23-luna-contact-clauses-v1/final-preflight.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "841f479966274d959c7c1c0086ade4e43dff04c6a33ebfc963507c563e1c6ac8",
+      "bytes": 16101,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-contact-clauses-v1/trial.mjs",
+      "sourcePath": "build/wave4-r23-luna-contact-clauses-v1/trial.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "ebeb943d85efc8dd559d49ae4e5bf1a8fe2546c6d2f9d2dd927c12357843107d",
+      "bytes": 16063,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-contact-clauses-v1/compare.py",
+      "sourcePath": "build/wave4-r23-luna-contact-clauses-v1/compare.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "d02bd95125fe6296b172fda709844a13a41506e38996998099e3655ca9529fa5",
+      "bytes": 2566,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-contact-clauses-v1/offline.mjs",
+      "sourcePath": "build/wave4-r23-luna-contact-clauses-v1/offline.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "0f388855fe9c32a72d983cf847ef67b0b1246030529049114d276cac378b4653",
+      "bytes": 7890,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-contact-clauses-v1/as-tested/referee-deployment-facts-v4.mjs",
+      "sourcePath": "build/wave4-r23-luna-contact-clauses-v1/as-tested/referee-deployment-facts-v4.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "4f4faaab1644b64a92b278072b0e1e3c6dbc7e578c4cd27931e4fa02844bd802",
+      "bytes": 20654,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-contact-clauses-v1/before/referee-deployment-facts-v4.mjs",
+      "sourcePath": "build/wave4-r23-luna-contact-clauses-v1/before/referee-deployment-facts-v4.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "6ba8b773b22f174dcc383e7765e460d8b5237dc1148ab2af51b7437d46f292f8",
+      "bytes": 18797,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-deployment-tradeoff-v1/qualify.mjs",
+      "sourcePath": "build/wave4-r23-luna-deployment-tradeoff-v1/qualify.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "a14ab09363f4277ebf15387b616592733d391e1fe4beb52aa444fc1f180b9a93",
+      "bytes": 5047,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-deployment-tradeoff-v1/run-pair.py",
+      "sourcePath": "build/wave4-r23-luna-deployment-tradeoff-v1/run-pair.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "54e1d36cf2b7a7e5ca43c699603ab8d48689b6d79bf5c99baa30c9bbccb18d9c",
+      "bytes": 2013,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-deployment-tradeoff-v1/replay.mjs",
+      "sourcePath": "build/wave4-r23-luna-deployment-tradeoff-v1/replay.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "64f30679242fadaf31b469d35a89f4d8d6e4050ae57788878a1e13c6a0423778",
+      "bytes": 4645,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-deployment-tradeoff-v1/trial.mjs",
+      "sourcePath": "build/wave4-r23-luna-deployment-tradeoff-v1/trial.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "749cfafb6d09348e202064b3e1d0771fd0221d620d5b8f6fd1781ca4e7bd0634",
+      "bytes": 15155,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-deployment-tradeoff-v1/connectivity.mjs",
+      "sourcePath": "build/wave4-r23-luna-deployment-tradeoff-v1/connectivity.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "c7c50e6a92afc2c55b9cd2b5b196fa67ec6c0d23f6191507564720b766f1a0a4",
+      "bytes": 523,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-deployment-tradeoff-v1/compare.py",
+      "sourcePath": "build/wave4-r23-luna-deployment-tradeoff-v1/compare.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "90f1cefb7324ca0df84159ea30e76df5d0b2b59b782a7d672320857cfb6d7ff7",
+      "bytes": 2238,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-deployment-tradeoff-v1/offline.mjs",
+      "sourcePath": "build/wave4-r23-luna-deployment-tradeoff-v1/offline.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "bc36c4199b5c3ef86c02b810cb0ea6e479de37357d7fd5698757610fbfdd47e6",
+      "bytes": 8257,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-deployment-tradeoff-v1/before/referee-deployment-facts-v4.mjs",
+      "sourcePath": "build/wave4-r23-luna-deployment-tradeoff-v1/before/referee-deployment-facts-v4.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "973e00dcdad1d780cad40e55ce1595df9fe53d4635ba61fc2e06d9963fb23996",
+      "bytes": 8896,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-directed-goal-pair-v1/gate-wording-control.mjs",
+      "sourcePath": "build/wave4-r23-luna-directed-goal-pair-v1/gate-wording-control.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "07c38e85fbafccbcdfdac947cba9268ef8e927235de56b24bda1864e6d895547",
+      "bytes": 6252,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-directed-goal-pair-v1/replay.mjs",
+      "sourcePath": "build/wave4-r23-luna-directed-goal-pair-v1/replay.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "64f30679242fadaf31b469d35a89f4d8d6e4050ae57788878a1e13c6a0423778",
+      "bytes": 4645,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-directed-goal-pair-v1/verify-signed.mjs",
+      "sourcePath": "build/wave4-r23-luna-directed-goal-pair-v1/verify-signed.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "6e79aa310a3105f6983619cb1ccb664dc239da4ec7511ea5501fb41930784af7",
+      "bytes": 1632,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-directed-goal-pair-v1/trial.mjs",
+      "sourcePath": "build/wave4-r23-luna-directed-goal-pair-v1/trial.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "7dffb1915f5535d4517680390359f1962c247a263e9e2de984c79257fc02e4e9",
+      "bytes": 15785,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-directed-goal-pair-v1/compare.py",
+      "sourcePath": "build/wave4-r23-luna-directed-goal-pair-v1/compare.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "890c7e0c390e8854c7ca4c38907564835fd8979731b8ada4f1a217b8538aad42",
+      "bytes": 2564,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/project.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/project.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "534b618ccd1a0d5fa01abc70139edc2201a0720eb2938288cce94d9f9763f3ce",
+      "bytes": 5482,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/final-geometry.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/final-geometry.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "74bca87cb8a12af913f2574ad4716eea5fdd6a37564130999d5f3ee93d1e936c",
+      "bytes": 6803,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/phase.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/phase.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "85ad745f996dbabad0c91be399cd60631203e0e281d9fa92d175dce6b837e290",
+      "bytes": 2880,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/qualify.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/qualify.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "591a119b94e9a1c21a9cd983f9747e6375b7a6998ad495efaaa3bd166e5e8283",
+      "bytes": 4688,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/run-pair.py",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/run-pair.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "f9beb81abbfcec9059a152ae36310a1e2a52d5c0920902cb75d9d6d073a97bff",
+      "bytes": 1559,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/check-entry.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/check-entry.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "295c29b1cf9966ad3d7d8cccfcc1d303d3fdba5e2da50669e713f650f163a7f4",
+      "bytes": 578,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/verify-selected.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/verify-selected.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "dc70c8f5721fc660ede4be479ef583cc458ab8929c190eac026c23ef0067c666",
+      "bytes": 580,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/comparison.py",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/comparison.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "0726a53dbbb32d48049c0267aeb3f6e6b50ae60af7fdfd0e8bdb3e6c2ddeeceb",
+      "bytes": 2600,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/replay.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/replay.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "64f30679242fadaf31b469d35a89f4d8d6e4050ae57788878a1e13c6a0423778",
+      "bytes": 4645,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/geometry-preview.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/geometry-preview.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "2d90e6ae18bfdd953650dbcccc39251a3b1c2196be734d3cab2a46b65d879b6f",
+      "bytes": 1485,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/find-fresh-charge.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/find-fresh-charge.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "71f9dc063361f8562d64aa7f5128bfcfca3ab9a708c60973fb605f8e511084f1",
+      "bytes": 4450,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/job-1.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/job-1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "9158c1f7d5a7bfbbda9eef73b0838ae5459541473024df7cb61d3e3da3c7b099",
+      "bytes": 1149,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/trial.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/trial.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "a79baece422da28f0e04262dbbff181e57767e148074f03b8584e5e244031dec",
+      "bytes": 14694,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/job-3.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/job-3.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "8fc9715288d50a036d66c4fc7c9abacb0fe6ccbda12b1663a7da2ec05fef7b04",
+      "bytes": 145,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/connectivity.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/connectivity.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "c7c50e6a92afc2c55b9cd2b5b196fa67ec6c0d23f6191507564720b766f1a0a4",
+      "bytes": 523,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/job-2.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/job-2.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "fec2848a274117aba4bd00f0721dba97b54ddfdb2c1a2a99d62bb01e6e3a5604",
+      "bytes": 439,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/recheck-gate.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/recheck-gate.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "9e3b786bbe557588297e62125d7534ee81c935a1c18c4a280441ea38f5790032",
+      "bytes": 573,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/evaluate-board.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/evaluate-board.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "368195c9e1ea898ba13e3c74fde26ede2581110da4e60e89f526d8eeaaad9bd4",
+      "bytes": 6473,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/bootstrap.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/bootstrap.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "27a4a33d51b830993bb241037857913ee388da2b3d8d03b5518fbc67d867f23f",
+      "bytes": 7385,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/select-sentry.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/select-sentry.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "7b5e1ed98eb5124d692450d858c4959d1590664806020093ccf90ff9c80e9a9c",
+      "bytes": 1770,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/job-4.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/job-4.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "4d59840d9a766600cb0be444e7024a90632528efe32198c44bc5616035ac44d3",
+      "bytes": 1152,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-heldout-v1/project-final.mjs",
+      "sourcePath": "build/wave4-r23-luna-heldout-v1/project-final.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "e365bb875e136e3e301e7a78b75e95d7dcde5e6cee7156425dc7a52c810931fa",
+      "bytes": 5528,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/recheck.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/recheck.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "c26659440d8b7f4cdcf0916d99480cddcad157716589befc3caf198c0c503416",
+      "bytes": 8386,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/repaired-preflight.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/repaired-preflight.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "75491579ed4305b7a6258ae0444f6407fef05d037dd3875d3c05f603b099da88",
+      "bytes": 15825,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/qualify.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/qualify.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "e7e82b765ba503f9bd414a387e8e1a4c0c954ed1d5d59bd21ccef03aa9eba34b",
+      "bytes": 5125,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/run-pair.py",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/run-pair.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "c1b4abafc3682821c223b2198abc7978a4897a42b7cffb9378ab3cb801de188a",
+      "bytes": 2029,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/replay.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/replay.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "64f30679242fadaf31b469d35a89f4d8d6e4050ae57788878a1e13c6a0423778",
+      "bytes": 4645,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/verify-signed.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/verify-signed.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "6e79aa310a3105f6983619cb1ccb664dc239da4ec7511ea5501fb41930784af7",
+      "bytes": 1632,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/recover-control.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/recover-control.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "3b51ae486a98d74e520b5ea9abb56d812f6cd1baf6b2f0d2618352d644fff4b6",
+      "bytes": 5209,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/v5-originals.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/v5-originals.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "2c72ef9a0dbf65c01e27978315416145b060ddc6fd9d2388fc516ab286788669",
+      "bytes": 8674,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/trial.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/trial.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "20dcb1630007b387e1055034090cab602e4738338d274a9ca426cb62c35725dc",
+      "bytes": 15786,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/check-direction.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/check-direction.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "d5bf4e2620d6276a7891acf9253c52af3a1aae645f985d13fba4ba6fe2070df7",
+      "bytes": 1104,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/connectivity.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/connectivity.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "c7c50e6a92afc2c55b9cd2b5b196fa67ec6c0d23f6191507564720b766f1a0a4",
+      "bytes": 523,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/compare.py",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/compare.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "9f25ef2570d142b7b2a566ed55a7ed47161ef8afc03946b75ffac18c2909a392",
+      "bytes": 2411,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/offline.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/offline.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "887c1c242a1bfd1a4e99a3e92838fe2f828321c2e8089f7a51d6a1c384735ab2",
+      "bytes": 8896,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/as-tested/deployment-pair-submission-v2.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/as-tested/deployment-pair-submission-v2.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "d71e0ca74b61b08eac7498c579cc403da5747545e3df6765d4cb34a0467da858",
+      "bytes": 11829,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/as-tested/referee-deployment-facts-v4.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/as-tested/referee-deployment-facts-v4.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "3c05beaa7b18e5cf61430d984df6343f5bdd104332e3fdc1a98b9b420ffd399b",
+      "bytes": 17238,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/before/deployment-pair-submission-v2.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/before/deployment-pair-submission-v2.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "bdea6f041f9d4a623e7ae95095547e62d9762944bfcc5c1ad8a632093adece2d",
+      "bytes": 11445,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-luna-threat-direction-v1/before/referee-deployment-facts-v4.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/before/referee-deployment-facts-v4.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "fe1170d0b76f4461a4f9df48c9f3d576cce0efba0147964c0fedb01b322a0861",
+      "bytes": 12657,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/assay.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/assay.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "0dade27b594a5e333657a06132ef4aedc7fe91e33baee02991245b1db6496eee",
+      "bytes": 5259,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/native-lib.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/native-lib.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "2c49673ec10c0281e234e8bc16d611fc05fda3cdeb71a6c40db385d5c347d17f",
+      "bytes": 1359,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/actor-regression.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/actor-regression.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "6ee4d740cde30e2dc7451240b2acf7ec63af3a5e857139032e81a50c66a4e932",
+      "bytes": 1981,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/history.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/history.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "62b883ec70e32a7e30590928c410b5afd42429d6b030a1af374e5e2653856e4c",
+      "bytes": 1215,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/verify-wall.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/verify-wall.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "51eab3de4021c7101e3ef52f0d858be66435730256c4218768bf0f8d4cab9392",
+      "bytes": 4211,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/routes.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/routes.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "58d37f3a9cb513e66766b6def3db1092accb45a33520fdd9e822c667c5af382f",
+      "bytes": 2387,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/verify-nomination.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/verify-nomination.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "d13c493c23681720460f1262be3af37440db1517f5846ebbf19c5fa716f0968b",
+      "bytes": 4112,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/search-walls.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/search-walls.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "7bd0ab0b0eeaf21ab6722d14aec1dc86fbc53a5d40ad879068648679abf43e9c",
+      "bytes": 4545,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/probe-1.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/probe-1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "876bf0f1f6d8320d997f05409c704d91bc11de2f5bfef32a27ddc5bc4e1cd2ed",
+      "bytes": 1188,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/double-route.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/double-route.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "8e79b277ad3954766818c445cee34d24ff95e99bb4ad499ac9be46add50a3aac",
+      "bytes": 4080,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/probe-3.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/probe-3.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "3656fe678fa63a55b3e61af832ceffb3af2b109b0ba446e8842ea5fc756825df",
+      "bytes": 142,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/probe-2.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/probe-2.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "1b73133f3c868962fd593bf2b8e65bf1b55605394d669f780d79d05fa414a7b3",
+      "bytes": 1990,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/probe-6.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/probe-6.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "8de74bc300e3aff973446963a7ac3637b5f7dae7da7c2e54b36c06ba3a5b025d",
+      "bytes": 1772,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/probe-7.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/probe-7.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "fbb2ebb37c40941d99a34334d171a800f271fa53c82f9ccc842b7118c990fafd",
+      "bytes": 999,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/audit-plans.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/audit-plans.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "e7d2b9448f06f7d91eeb245d55183fbf14cbd616d5f0b07e29c463052b87593e",
+      "bytes": 3793,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/probe-5.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/probe-5.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "c6d7e4d9535f6182fd2dcacf4d3ed61dc32f9212ae8621832447ffb6a333b3dc",
+      "bytes": 4720,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/probe-4.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/probe-4.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "8792191c73c47d76d7d6f8d3d0b1721585d9a220293c6900ba41031f59c5fb1a",
+      "bytes": 295,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/pack-lead.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/pack-lead.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "5f896a2a767b33c584e3c70d1d63386df6513101120fe51bb11d6e64a9b32db7",
+      "bytes": 3291,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/assay-checked.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/assay-checked.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "99377a4e213e82871b40e56145bacdfd4e7f5842f63de5b5579bab91dc361860",
+      "bytes": 5410,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/gate.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/gate.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "ca85bf3bad3107a09272e8581b5faef9cbecb8f1f1aa51e1623989e53d12f33f",
+      "bytes": 7266,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/scan.py",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/scan.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "d85a3482c72e0d45a21df041987585b69f62fbb79c8267d207cbc886a55d2469",
+      "bytes": 2828,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/extract.py",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/extract.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "3f27dcf33cfb46d74f4f4083628184e9b45be1d40680bfd64949d5fcd36428f0",
+      "bytes": 2425,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/positions.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/positions.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "ff9dc2299110f420ad91134c209a519c9323af7ecb5676e2ce474d690b400abd",
+      "bytes": 497,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/search-complete.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/search-complete.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "22948031c5849232d9ade38c8ebe6da9ff203e80a5cfce9e1529c9173a1bca52",
+      "bytes": 3901,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-raptor-intervention-20261204/before-actor-fix/decision-change-review-v1.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/before-actor-fix/decision-change-review-v1.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "5da3ad0f39b36ce7cc89f187c0542c1700de6ba6818b0d0a79f5b34ca3b41f15",
+      "bytes": 15235,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-referee-facts-live-20261204/audit.py",
+      "sourcePath": "build/wave4-r23-referee-facts-live-20261204/audit.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "a0edcb1d99bc7b158ab569ad6179215a0172cc7761c3564338737077c0977491",
+      "bytes": 4587,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-referee-facts-live-20261204/snapshot-patch.py",
+      "sourcePath": "build/wave4-r23-referee-facts-live-20261204/snapshot-patch.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "034f9d6106f13d93013d79f37ea46fc295a2cbcb2b485f5e0be09d435abce8dd",
+      "bytes": 1142,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-referee-facts-live-20261204/cold-read.mjs",
+      "sourcePath": "build/wave4-r23-referee-facts-live-20261204/cold-read.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "53f5d58a5babc5882c88050dd18c01f34f62c0f734b26bdedaaa111f7bb125a9",
+      "bytes": 2958,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-referee-facts-live-20261204/verify.mjs",
+      "sourcePath": "build/wave4-r23-referee-facts-live-20261204/verify.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "04add3ca7923b462938e8c093d5a0de13534a3f14d2a3d927bd1641c7230c920",
+      "bytes": 14381,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-referee-facts-live-20261204/baseline.mjs",
+      "sourcePath": "build/wave4-r23-referee-facts-live-20261204/baseline.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "a11882288741a5bc0afb9545fbb0b5c3ee876bd72751f6dab32c690f9ea6cf56",
+      "bytes": 9496,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-single-selection-live-20261204/check-result.py",
+      "sourcePath": "build/wave4-r23-single-selection-live-20261204/check-result.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "db9a2af30bfa7fac0bf0659f088d6a7ffa110bae52c76c1f93557a674d9056e9",
+      "bytes": 3896,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-single-selection-live-20261204/check-contact.mjs",
+      "sourcePath": "build/wave4-r23-single-selection-live-20261204/check-contact.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "4770d9bfca28c7c5a398d12dd4f00b1c39825e650abaacc81af77348c1075811",
+      "bytes": 9408,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-sol-responses-20261204/replay-pin.mjs",
+      "sourcePath": "build/wave4-r23-sol-responses-20261204/replay-pin.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "bc2104e0a3c5e98bb13e625dbc7b3dfa52a3479cc2168311e9d716706352773b",
+      "bytes": 6704,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-sol-responses-20261204/regression.mjs",
+      "sourcePath": "build/wave4-r23-sol-responses-20261204/regression.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "04add3ca7923b462938e8c093d5a0de13534a3f14d2a3d927bd1641c7230c920",
+      "bytes": 14381,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-sol-responses-20261204/verify-wire.mjs",
+      "sourcePath": "build/wave4-r23-sol-responses-20261204/verify-wire.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "0f9e72785027448fc94beb4ddb29e8eec5b3e0c33dbc521863044d3884f205fb",
+      "bytes": 5748,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-sol-responses-20261204/compare.mjs",
+      "sourcePath": "build/wave4-r23-sol-responses-20261204/compare.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "b41a7687532852ff1ef4d4a98da59a9c312561ef773e00b5a6a07da76caa398c",
+      "bytes": 5348,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-20261204/prepare-cells.py",
+      "sourcePath": "build/wave4-r23-three-model-20261204/prepare-cells.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "464bc21191436b79adc173d467b8bafcdf1a090e4ea2922d37d814e75c989516",
+      "bytes": 600,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-20261204/metrics.py",
+      "sourcePath": "build/wave4-r23-three-model-20261204/metrics.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "82b2ac31fcd26553e6a1bd86e9a796b2c06fc5ddb90a8355c0022dcb5ec98892",
+      "bytes": 2785,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-20261204/qualify.mjs",
+      "sourcePath": "build/wave4-r23-three-model-20261204/qualify.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "63f1f69a9068c35af5060fc3372cb5e09ef864f91365cb62a6f4490f1fde1920",
+      "bytes": 4626,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-20261204/regression.mjs",
+      "sourcePath": "build/wave4-r23-three-model-20261204/regression.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "04add3ca7923b462938e8c093d5a0de13534a3f14d2a3d927bd1641c7230c920",
+      "bytes": 14381,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-20261204/wire.mjs",
+      "sourcePath": "build/wave4-r23-three-model-20261204/wire.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "599e6acc2356894fea690b69ac28878a23cb41a69d4e3d99175569c6810812c2",
+      "bytes": 6438,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-20261204/keyed-replay.mjs",
+      "sourcePath": "build/wave4-r23-three-model-20261204/keyed-replay.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "423fec76b56fabaffdde443ea32b777994f9a863b68b17fa0d7f509a5a109e24",
+      "bytes": 6441,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-20261204/cold-six.mjs",
+      "sourcePath": "build/wave4-r23-three-model-20261204/cold-six.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "8a19cd0b75b0103c96c16a174fbc60013dcdcb9dea4dc9d93fbe8407bcd48d86",
+      "bytes": 4740,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-20261204/run-six.py",
+      "sourcePath": "build/wave4-r23-three-model-20261204/run-six.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "2666436d6f758f3db7a399bbb516636864abbd46a202b97d8b1b2c423525d8e1",
+      "bytes": 1344,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-20261204/inspect-cells.py",
+      "sourcePath": "build/wave4-r23-three-model-20261204/inspect-cells.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "8e4c5403f5fb97d0c32a49167e19f6fd124090cd1f59fff7f23a8158e73f35fa",
+      "bytes": 873,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-20261204/check-wire-coverage.py",
+      "sourcePath": "build/wave4-r23-three-model-20261204/check-wire-coverage.py",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "069dec70bc0d57f105c7da910695277272244bcb70cfe88a7e0e53894c23b430",
+      "bytes": 2262,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-20261204/trial.mjs",
+      "sourcePath": "build/wave4-r23-three-model-20261204/trial.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "77032cb59c6ab3f708085bef6dba7f68b8f869c7b627b822f221fca003ce952a",
+      "bytes": 14299,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-20261204/same-strategy.mjs",
+      "sourcePath": "build/wave4-r23-three-model-20261204/same-strategy.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "1dee23fcc331b938780e94220ecaf54fc6453b0ce8cc6d66497de1dcd89c3133",
+      "bytes": 787,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-20261204/far-proof.mjs",
+      "sourcePath": "build/wave4-r23-three-model-20261204/far-proof.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "1534f1ac730dbed462eb80daf705aeeadc5aaceb4d7bf766651e70b3d2c10a80",
+      "bytes": 6362,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-20261204/prepare-far.mjs",
+      "sourcePath": "build/wave4-r23-three-model-20261204/prepare-far.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "cf5369186f762f1aa5efa129d8f01753081747c400eeca0c9889b2b974e752ba",
+      "bytes": 7016,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-20261204/historical-replay.mjs",
+      "sourcePath": "build/wave4-r23-three-model-20261204/historical-replay.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "b383fa3dcd6a28dfd5692553a74847caa14f1b26983cb0fb3cc58e15d4b6b813",
+      "bytes": 6756,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-makeup-20261204/replay.mjs",
+      "sourcePath": "build/wave4-r23-three-model-makeup-20261204/replay.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "0e5e2851d243d990c8135750803007d277064c674d273027e7c16c3357726059",
+      "bytes": 4814,
+      "sourceBaseline": null,
+      "executable": false
+    },
+    {
+      "archivePath": "old-planning-experiments/wave4-r23-three-model-makeup-20261204/trial.mjs",
+      "sourcePath": "build/wave4-r23-three-model-makeup-20261204/trial.mjs",
+      "sourceCommit": null,
+      "change": "captured",
+      "sourceSha256": "063630329c35325235f11c53d5360d7cc7e492248eaed1ae1aee05032e3d6e42",
+      "bytes": 15157,
+      "sourceBaseline": null,
+      "executable": false
+    }
+  ],
+  "sourceDeletions": [
+    {
+      "sourceTree": "starcraft-tmg-level3",
+      "sourceCommit": "cbe4816344bcd4e6ed2a17d2f88f02c8b83f549c",
+      "ownedTrackedDeletions": []
+    },
+    {
+      "sourceTree": "starcraft-tmg-level3/.worktrees/ticket-27-slice-271-codex-integration",
+      "sourceCommit": "aa4e3aca149410bfe4eb378a10aa8ecfa7a21a13",
+      "ownedTrackedDeletions": []
+    },
+    {
+      "sourceTree": "build/wave4-offline-resume-20261204/planner-checkpoint",
+      "sourceCommit": "3e45631086b1b725322ab676f4db8b2cbcfe925f",
+      "ownedTrackedDeletions": []
+    }
+  ],
+  "salvageManifestOwnedDeletions": [],
+  "unchangedSharedModules": "Recorded in shared-runtime-index.json, kept by their source owners.",
+  "excludedCandidateCount": 26
+}

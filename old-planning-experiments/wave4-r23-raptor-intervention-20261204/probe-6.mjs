@@ -1,0 +1,8 @@
+import fs from 'node:fs/promises';import {gzipSync} from 'node:zlib';import assert from 'node:assert/strict';
+export async function run(c){for(const tag of ['Near','Far']){const fn=c.D+'/state/'+tag+'-input.gz',s=await c.unpack(fn);const input=s.input,env=c.engine.createEnvelope({...c.env,state:c.arms[tag].state});
+const scene=c.createScene({seatKey:'player2',rulesRuntime:c.bound,roomStore:{loadRoom:async()=>({...c.isolated,envelope:env})}});
+const {createStarcraftTmgSpatialActionQueryRuntimeV1:createQ}=await c.local('packages/online-agent-session/spatial-action-query-runtime-v1.mjs');const q=createQ({seatKey:'player2',rulesRuntime:c.bound,rulesQuery:scene.rulesQueryAdapter.query,assertCurrentAuthority:scene.rulesQueryAdapter.assertCurrentAuthority,rulesQueryBatch:scene.rulesQueryAdapter.queryBatch});
+const first=s.receipts[0];const request={requestId:'r23-first-parameter-validation',queryKind:'instantiate_parameterized_action',arguments:{domainId:first.result.domainId,parameters:first.result.formationOptions[0].canonicalParameters}};
+const receipt=await q.query({...input,request});console.log('canonical current receipt',tag,receipt.status,receipt.reason);assert.equal(receipt.status,'exact');assert.equal(receipt.result.actionHash,first.result.formationOptions[0].actionHash);
+const old=c.completed.record.decisions[c.completed.choiceKey],staticReceipts=old.queryReceipts.filter(r=>r.schemaVersion?.endsWith('.strategy-skill-query'));assert.equal(staticReceipts.length,2);assert(staticReceipts.every(r=>r.skillSetHash===c.completed.record.strategySkillSnapshot.skillSetHash));
+s.receipts=[...staticReceipts,first,receipt,s.receipts[1]];await fs.writeFile(c.D+'/state/'+tag+'-complete-input.gz',gzipSync(JSON.stringify(s)),{mode:0o600});}return 'wait';}
