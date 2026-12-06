@@ -1,0 +1,377 @@
+{
+  "derivedCopies": 26,
+  "exactCopies": 11,
+  "files": [
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-bound-deployment-20261204/run-first-planning.mjs",
+      "sourcePath": "build/wave4-r23-bound-deployment-20261204/run-first-planning.mjs",
+      "originalBytes": 16634,
+      "sourceSha256": "18c3384ef695f57344787d5a9309d38955fe72745ee28c08d036c6e21ff8b4b8",
+      "archivedSha256": "a89c95960b64272fccc86e55452cccc7cf2daa95a037fee655d36a1ebf4d2e3d",
+      "archivedBytes": 16603,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-bound-deployment-20261204/source-before/live-flash-decision-port-v1.mjs",
+      "sourcePath": "build/wave4-r23-bound-deployment-20261204/source-before/live-flash-decision-port-v1.mjs",
+      "originalBytes": 649820,
+      "sourceSha256": "be82465533015ff06c3d42827d847088bb550f582cd03a1c34d59aba9bfe9a61",
+      "archivedSha256": "7850070a7dfaf6eedbd4bd9cbcbeebd449a5b47fa61ea74adcb81c46b21718d4",
+      "archivedBytes": 649823,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-deployment-comparison-20261204/source-before/live-flash-decision-port-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-comparison-20261204/source-before/live-flash-decision-port-v1.mjs",
+      "originalBytes": 646782,
+      "sourceSha256": "8df0b63327cc1b771da63216d4c7d48ce0116c23d5b213260282fc97dbae6a10",
+      "archivedSha256": "eeed51ae4580cc178370581a1f459f08dec435d91b16d258f88e4b52840b9770",
+      "archivedBytes": 646785,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/checkpoint/live-flash-decision-port-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/checkpoint/live-flash-decision-port-v1.mjs",
+      "originalBytes": 654424,
+      "sourceSha256": "2ba269f2bd572cbdba1b94e900c578123e781c727369d16140e1d3df3d207435",
+      "archivedSha256": "dd6767173cf03991d0234698afd65593d9f759a74edc041229a6aaebeb90cfec",
+      "archivedBytes": 654427,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/base/live-flash-decision-port-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/base/live-flash-decision-port-v1.mjs",
+      "originalBytes": 646009,
+      "sourceSha256": "2fc120562c2944c023e0d6c4e8221b44caa16e19b2bbcbfebe83d7c90a76c865",
+      "archivedSha256": "7db8201de324081dc04fac69751b06af970293024a25a44a4496ef7c57c5c86a",
+      "archivedBytes": 646012,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-deployment-first-plan-20261204/cross/merged/live-flash-decision-port-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/cross/merged/live-flash-decision-port-v1.mjs",
+      "originalBytes": 665674,
+      "sourceSha256": "7997c92abf12e758c8015cb4a1c58f6980f37a23e66b4c744d2fb465464e38cb",
+      "archivedSha256": "bb89e7156d04f3d59275cad5c21ccb41048140cfc7f7742ca6896ad7e3dce232",
+      "archivedBytes": 665677,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-deployment-first-plan-20261204/before/live-flash-decision-port-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-first-plan-20261204/before/live-flash-decision-port-v1.mjs",
+      "originalBytes": 653954,
+      "sourceSha256": "2f3ffa6d5431c28646eff8294a77a92ca0fc28d89069c9bbc4e3723d255d7f8f",
+      "archivedSha256": "e8e63ed65f8958f134866da2d616d457873af0a4428a9fd3540410fc91eda8cb",
+      "archivedBytes": 653957,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-deployment-five-questions-20261204/run-first-planning.mjs",
+      "sourcePath": "build/wave4-r23-deployment-five-questions-20261204/run-first-planning.mjs",
+      "originalBytes": 13083,
+      "sourceSha256": "8aaa2b4431aa3bff8a85b9ec61e58705e0a446fdbc767c9d6bdd014458009263",
+      "archivedSha256": "ed16f373cd96020a88bac5cef1a9c7d1d75569e493fd0e20366505a071f31fe6",
+      "archivedBytes": 13052,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-deployment-five-questions-20261204/source-before/live-flash-decision-port-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-five-questions-20261204/source-before/live-flash-decision-port-v1.mjs",
+      "originalBytes": 648417,
+      "sourceSha256": "e41724298fff2d3ec4f335d75ee9cb36c22ead9e4c03d81b12bcd150d83e36f0",
+      "archivedSha256": "8929c62ec7866a8dde86ad55032aab864acf0c6f25fae3d0cf29934ef6e3c6ea",
+      "archivedBytes": 648420,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-deployment-pair-repair-20261204/run.mjs",
+      "sourcePath": "build/wave4-r23-deployment-pair-repair-20261204/run.mjs",
+      "originalBytes": 15820,
+      "sourceSha256": "13646410e958fc2f821098039150d99448891934e3b2ccf3f6d80fe2e77e47fe",
+      "archivedSha256": "a171bb6efdcb9412c00c3e6f6cc483f7a6281a1747f0f97bb473855ed02fb8fa",
+      "archivedBytes": 15789,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-deployment-reachability-20261204/run-first.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/run-first.mjs",
+      "originalBytes": 11477,
+      "sourceSha256": "7a813562ba283f7118d41f958db5a3824f7d8b22409fe3ca642a54dd4ba9bcc3",
+      "archivedSha256": "41b7975db3ac4f9ec9956e399b91b63b526c4935a37b8b016ce221e4868264c0",
+      "archivedBytes": 11446,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-deployment-reachability-20261204/before/live-flash-decision-port-v1.mjs",
+      "sourcePath": "build/wave4-r23-deployment-reachability-20261204/before/live-flash-decision-port-v1.mjs",
+      "originalBytes": 651540,
+      "sourceSha256": "1e63bd2cf77e21f0f07dfcbac9fb80d13e5e5e687e9b9b942ca2febd1bbf9ea0",
+      "archivedSha256": "e9f9f736081e52b686c9919a2053c52c3273ba8f7dc71eb4441b032212d3dd60",
+      "archivedBytes": 651543,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-gate-formal-openai-20261204/run.mjs",
+      "sourcePath": "build/wave4-r23-gate-formal-openai-20261204/run.mjs",
+      "originalBytes": 14948,
+      "sourceSha256": "84e5a03450c136b6b87f77c05cf9622f58ec9600abb232399f927a23b21b632e",
+      "archivedSha256": "2cc444084bd82f2b8b139e7b6764e516023fdae92f187b3b5ea7b081c88bd8be",
+      "archivedBytes": 14917,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-gate-swapped-first-plan-20261204/run.mjs",
+      "sourcePath": "build/wave4-r23-gate-swapped-first-plan-20261204/run.mjs",
+      "originalBytes": 13765,
+      "sourceSha256": "7cf2370111a02e68643e6ebf42d6198186024ef6b80f9592a8ad2c38394d9fa0",
+      "archivedSha256": "191d330f24ec9f0484818cfad168bfdff9424c1256a3b08fcec87221644e9f02",
+      "archivedBytes": 13734,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-luna-contact-clauses-v1/as-tested/live-flash-decision-port-v1.mjs",
+      "sourcePath": "build/wave4-r23-luna-contact-clauses-v1/as-tested/live-flash-decision-port-v1.mjs",
+      "originalBytes": 677674,
+      "sourceSha256": "1d9b6aab451fb17d17836b69de3dd09fe4cbff26ca6dad58a09dafe00a0def11",
+      "archivedSha256": "9885371a34d330e8b9241bb159634559082767594e71cdfae7f1ca63c670cb3e",
+      "archivedBytes": 677677,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-luna-contact-clauses-v1/before/live-flash-decision-port-v1.mjs",
+      "sourcePath": "build/wave4-r23-luna-contact-clauses-v1/before/live-flash-decision-port-v1.mjs",
+      "originalBytes": 677376,
+      "sourceSha256": "349763360ae41c5304d2a5c01cf7b2a44564f1e028e502ac6176f0118a7a8b3d",
+      "archivedSha256": "b2064d4fd179b0a5396948c5fd1abaca35c44ee6be1049a3be9721d4eb69bda8",
+      "archivedBytes": 677379,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-luna-deployment-tradeoff-v1/before/live-flash-decision-port-v1.mjs",
+      "sourcePath": "build/wave4-r23-luna-deployment-tradeoff-v1/before/live-flash-decision-port-v1.mjs",
+      "originalBytes": 674781,
+      "sourceSha256": "7b4b9a2ca8b5e1fa08e1ba2c5a775ece1588c661db3b012c704bb5dd9ab4128a",
+      "archivedSha256": "20ae4152084ef990287d725d131fa7d01694f1e6db9d6671d39341af31396e89",
+      "archivedBytes": 674784,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-luna-threat-direction-v1/as-tested/live-flash-decision-port-v1.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/as-tested/live-flash-decision-port-v1.mjs",
+      "originalBytes": 676834,
+      "sourceSha256": "6a5559b021ddb9a57488f0d5c3a5211ceb9a4fdd8e1731931ccb783d4b99a49f",
+      "archivedSha256": "4a52d49de34b58220fd167efea589b2ef60785f1fa5d642031fdc509150d52d8",
+      "archivedBytes": 676837,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-luna-threat-direction-v1/before/live-flash-decision-port-v1.mjs",
+      "sourcePath": "build/wave4-r23-luna-threat-direction-v1/before/live-flash-decision-port-v1.mjs",
+      "originalBytes": 675728,
+      "sourceSha256": "3a64739a54e12dbc69fae0b2803a2aac21767578403755a00121589dcf9486da",
+      "archivedSha256": "2910b9dac2b716ddbf3d9231de7fb794cce05252469fa5d8a61f0d812dc5b807",
+      "archivedBytes": 675731,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-raptor-intervention-20261204/run-arm.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/run-arm.mjs",
+      "originalBytes": 9864,
+      "sourceSha256": "68c55613b36eee54e0eb52eb87846619c471f52c79c7380a90a9d9eb66edd97d",
+      "archivedSha256": "26be89367d886c53fcec899a07e573ab2f645cc656900de7c7414d3a033e5caa",
+      "archivedBytes": 9833,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-raptor-intervention-20261204/before-actor-fix/live-flash-decision-port-v1.mjs",
+      "sourcePath": "build/wave4-r23-raptor-intervention-20261204/before-actor-fix/live-flash-decision-port-v1.mjs",
+      "originalBytes": 651443,
+      "sourceSha256": "cb17d1467f1ef9fde7132cf19130bde4a2ee29d7622639254afee4cbf9d022ec",
+      "archivedSha256": "78100deee1ca58cedf36b62d246eed6b6b7749890f092dc919ed74d6b6569039",
+      "archivedBytes": 651446,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-referee-facts-live-20261204/run.mjs",
+      "sourcePath": "build/wave4-r23-referee-facts-live-20261204/run.mjs",
+      "originalBytes": 17945,
+      "sourceSha256": "3102356bc1f56009d2ba6383f5f99b5bc3734974dec98ae5c5aa6f46e7d1c7ec",
+      "archivedSha256": "e9bba52f3f0c337584024e6045855adcb28ed5fe09ded5c69968f26bead452a3",
+      "archivedBytes": 17914,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-single-selection-live-20261204/run.mjs",
+      "sourcePath": "build/wave4-r23-single-selection-live-20261204/run.mjs",
+      "originalBytes": 17399,
+      "sourceSha256": "fd33fc1b035a3eaa98f5e84e9346b65bc30234d20d9b83bbb3a726409b50d714",
+      "archivedSha256": "2b1073e2689904cfd6cbe8a7befd6bb7774344f0d7769a8db9b74f10cc4e2070",
+      "archivedBytes": 17368,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-sol-comparison-20261204/run.mjs",
+      "sourcePath": "build/wave4-r23-sol-comparison-20261204/run.mjs",
+      "originalBytes": 19020,
+      "sourceSha256": "7f40ae7601e330a610c7e0521eb5d8a44baa610a1333d7efd836f1168efe3c23",
+      "archivedSha256": "61766d88e7d1ddd89fc4d78f7548491778cc54e2c1af7b208a628899efa6073d",
+      "archivedBytes": 18989,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-sol-responses-20261204/run.mjs",
+      "sourcePath": "build/wave4-r23-sol-responses-20261204/run.mjs",
+      "originalBytes": 19203,
+      "sourceSha256": "77f6a758c3a0a74a4a283371812e292fe8f6600ff8f25006ede7d03ea28cb2d5",
+      "archivedSha256": "4b98aa8ada75141ee91cf66aa9b551946bcc3a791a63c6974581613a2faa782d",
+      "archivedBytes": 19172,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "reviewed-source/old-planning-experiments/wave4-r23-sol-responses-20261204/planner-before-pin.mjs",
+      "sourcePath": "build/wave4-r23-sol-responses-20261204/planner-before-pin.mjs",
+      "originalBytes": 671350,
+      "sourceSha256": "2b8b5d532536b0d4686dbfa1725df0e25b27f847e31890c18f5513ae6f3e4619",
+      "archivedSha256": "66346df266b3a672896433a590cc4330958210c555b5725d42f59edddf2de42e",
+      "archivedBytes": 671353,
+      "redacted": true,
+      "change": "preserved code with flagged value withheld; original hash remains under owner custody"
+    },
+    {
+      "archivePath": "old-recovery-scripts/audit-signed-chain.mjs",
+      "sourcePath": "build/wave4-preservation-20261204/audit-signed-chain.mjs",
+      "originalBytes": 2459,
+      "sourceSha256": "d74b148b8a45391c6b40c5f0d3e105abbe5529ea93cae834bdef9cacf144fba6",
+      "archivedSha256": "d74b148b8a45391c6b40c5f0d3e105abbe5529ea93cae834bdef9cacf144fba6",
+      "archivedBytes": 2459,
+      "redacted": false,
+      "change": "historical recovery and audit program"
+    },
+    {
+      "archivePath": "old-recovery-scripts/audit_alternate.py",
+      "sourcePath": "build/wave4-preservation-20261204/audit_alternate.py",
+      "originalBytes": 1665,
+      "sourceSha256": "1dd91f91bcdae1856a7272e9326a0bb1524dfae1bf647e99204cbf4b71798b4a",
+      "archivedSha256": "1dd91f91bcdae1856a7272e9326a0bb1524dfae1bf647e99204cbf4b71798b4a",
+      "archivedBytes": 1665,
+      "redacted": false,
+      "change": "historical recovery and audit program"
+    },
+    {
+      "archivePath": "old-recovery-scripts/audit_preserved.py",
+      "sourcePath": "build/wave4-preservation-20261204/audit_preserved.py",
+      "originalBytes": 4583,
+      "sourceSha256": "cb86b89aa1df8c5fb7c9cefea07c4effcc421c56f773ec62973375a3532ef660",
+      "archivedSha256": "cb86b89aa1df8c5fb7c9cefea07c4effcc421c56f773ec62973375a3532ef660",
+      "archivedBytes": 4583,
+      "redacted": false,
+      "change": "historical recovery and audit program"
+    },
+    {
+      "archivePath": "old-recovery-scripts/audit_remaining.py",
+      "sourcePath": "build/wave4-preservation-20261204/audit_remaining.py",
+      "originalBytes": 1488,
+      "sourceSha256": "df0b6ffed8cdd090de37322aee55848b15549e5a143a8aa53cfca039381bfe4a",
+      "archivedSha256": "df0b6ffed8cdd090de37322aee55848b15549e5a143a8aa53cfca039381bfe4a",
+      "archivedBytes": 1488,
+      "redacted": false,
+      "change": "historical recovery and audit program"
+    },
+    {
+      "archivePath": "old-recovery-scripts/audit_seat_payloads.py",
+      "sourcePath": "build/wave4-preservation-20261204/audit_seat_payloads.py",
+      "originalBytes": 3230,
+      "sourceSha256": "885af0b91e5d21a8f4d7ec690ae57c5b548cf0d4622ef4a6e6185a40933b5b28",
+      "archivedSha256": "885af0b91e5d21a8f4d7ec690ae57c5b548cf0d4622ef4a6e6185a40933b5b28",
+      "archivedBytes": 3230,
+      "redacted": false,
+      "change": "historical recovery and audit program"
+    },
+    {
+      "archivePath": "old-recovery-scripts/audit_source_files.py",
+      "sourcePath": "build/wave4-preservation-20261204/audit_source_files.py",
+      "originalBytes": 1427,
+      "sourceSha256": "c2bf447135ee210b28181b1c28b710fc1017b90beea992767bdf98f2c640b1be",
+      "archivedSha256": "c2bf447135ee210b28181b1c28b710fc1017b90beea992767bdf98f2c640b1be",
+      "archivedBytes": 1427,
+      "redacted": false,
+      "change": "historical recovery and audit program"
+    },
+    {
+      "archivePath": "old-recovery-scripts/audit_source_history.py",
+      "sourcePath": "build/wave4-preservation-20261204/audit_source_history.py",
+      "originalBytes": 2206,
+      "sourceSha256": "63055c44010f915a08674acfa2bd7c521b33a1ac1e48b3443254d1a83a9f08cc",
+      "archivedSha256": "63055c44010f915a08674acfa2bd7c521b33a1ac1e48b3443254d1a83a9f08cc",
+      "archivedBytes": 2206,
+      "redacted": false,
+      "change": "historical recovery and audit program"
+    },
+    {
+      "archivePath": "old-recovery-scripts/preserve_after_restart.py",
+      "sourcePath": "build/wave4-preservation-20261204/preserve_after_restart.py",
+      "originalBytes": 5223,
+      "sourceSha256": "a2a05d130c20356b10f3985399878e8bfd64c7660424937d28b598d32f54fc66",
+      "archivedSha256": "a2a05d130c20356b10f3985399878e8bfd64c7660424937d28b598d32f54fc66",
+      "archivedBytes": 5223,
+      "redacted": false,
+      "change": "historical recovery and audit program"
+    },
+    {
+      "archivePath": "old-recovery-scripts/preserve_room_context.py",
+      "sourcePath": "build/wave4-preservation-20261204/preserve_room_context.py",
+      "originalBytes": 584,
+      "sourceSha256": "6dc147cbb5e368975003ad916b08189908788c436513524b0ef3182615178738",
+      "archivedSha256": "6dc147cbb5e368975003ad916b08189908788c436513524b0ef3182615178738",
+      "archivedBytes": 584,
+      "redacted": false,
+      "change": "historical recovery and audit program"
+    },
+    {
+      "archivePath": "old-recovery-scripts/recover_files.py",
+      "sourcePath": "build/wave4-preservation-20261204/recover_files.py",
+      "originalBytes": 1826,
+      "sourceSha256": "462dbe2431cb008229770ec6e0a749a8b2487e4e9c89e5ec4144ba7c4bc31ee6",
+      "archivedSha256": "462dbe2431cb008229770ec6e0a749a8b2487e4e9c89e5ec4144ba7c4bc31ee6",
+      "archivedBytes": 1826,
+      "redacted": false,
+      "change": "historical recovery and audit program"
+    },
+    {
+      "archivePath": "old-recovery-scripts/verify_coverage.py",
+      "sourcePath": "build/wave4-preservation-20261204/verify_coverage.py",
+      "originalBytes": 1696,
+      "sourceSha256": "a919b6667ada845407b034844464dea9dc1409bfb2a438cb9a57f23b7ba99a43",
+      "archivedSha256": "a919b6667ada845407b034844464dea9dc1409bfb2a438cb9a57f23b7ba99a43",
+      "archivedBytes": 1696,
+      "redacted": false,
+      "change": "historical recovery and audit program"
+    }
+  ],
+  "additionalHolds": []
+}
