@@ -1,0 +1,69 @@
+{
+  "plan": "de0a7958",
+  "releaseScope": "scoped_native_abilities_v31",
+  "testedOriginalBuild": "4308ee3e3e2d4404e34956e329e93f85147aba9bd055c52a15b87d75c0c824a3",
+  "sourceRevision": 0,
+  "sourceRevisionAfter": 0,
+  "initialStateHash": "2890cb4ca1d4708a3ad45d90f3d456b2906690ffe6e2b5cffefcc3bb534586e4",
+  "finalRevision": 5,
+  "finalStateHash": "d6f84d972d302f72094e3f9e7710b203021deb566a98259a9c43f2421e67b744",
+  "actions": [
+    {
+      "revision": 1,
+      "type": "resolve_mission_start_of_round",
+      "stateHash": "1b91ab4b796ee0a3c84cab2b13a64b77dbd27565f9abce4125955243d8436801"
+    },
+    {
+      "revision": 2,
+      "type": "choose_first_actor",
+      "stateHash": "90c46e7b57e88a40d2505c4ce3228484c40b12f9303559ea0172e81ee5d5e381"
+    },
+    {
+      "revision": 3,
+      "type": "deploy",
+      "pieceId": "player1-unit-1",
+      "stateHash": "67d16cd1664062c8d6431df62218c8650d2b62f281fae37d63a6889c94fd025a"
+    },
+    {
+      "revision": 4,
+      "type": "finish_activation",
+      "pieceId": "player1-unit-1",
+      "stateHash": "2887141fd50bee952e2ae5f50b99aecd65066dd2ccfc729aedfa32aae601d046"
+    },
+    {
+      "revision": 5,
+      "type": "deploy",
+      "pieceId": "player2-unit-1",
+      "stateHash": "d6f84d972d302f72094e3f9e7710b203021deb566a98259a9c43f2421e67b744"
+    }
+  ],
+  "seats": [
+    {
+      "side": "player1",
+      "displayedModels": 7,
+      "map": "Official TMG Standard 1 · Standard · standard_balanced_nine_v1 · seed standard-d6-1 · 1804 authoritative terrain · room frozen · background has no Rules authority",
+      "matchesAuthoritativeReplay": true,
+      "mapImageDimensions": {
+        "width": 1261,
+        "height": 842
+      },
+      "replayHash": "d6f84d972d302f72094e3f9e7710b203021deb566a98259a9c43f2421e67b744"
+    },
+    {
+      "side": "player2",
+      "displayedModels": 7,
+      "map": "Official TMG Standard 1 · Standard · standard_balanced_nine_v1 · seed standard-d6-1 · 1804 authoritative terrain · room frozen · background has no Rules authority",
+      "matchesAuthoritativeReplay": true,
+      "mapImageDimensions": {
+        "width": 1261,
+        "height": 842
+      },
+      "replayHash": "d6f84d972d302f72094e3f9e7710b203021deb566a98259a9c43f2421e67b744"
+    }
+  ],
+  "nativeDeployments": {
+    "player1": "army_units:alarak",
+    "player2": "army_units:marine"
+  },
+  "modelCalls": 0
+}

@@ -1,0 +1,27 @@
+{
+  "plan": "de0a7958",
+  "excludedPriorDeletion": 78,
+  "retainedCandidates": 41,
+  "privateBytes": 171175936,
+  "purposes": {
+    "Firebat 火墙与位移/反应兼容绑定": {
+      "directories": 28,
+      "privateBytes": 108298240
+    },
+    "Scarab 关联重放绑定": {
+      "directories": 1,
+      "privateBytes": 19308544
+    },
+    "Slayer 部署与绕障兼容绑定": {
+      "directories": 11,
+      "privateBytes": 39776256
+    },
+    "Stukov Consume 检查绑定": {
+      "directories": 1,
+      "privateBytes": 3792896
+    }
+  },
+  "scope": "Checkout references, local protection registers, symlink targets, named search and observer entrypoints. All three JSON files matched a retained local copy per row.",
+  "privateReceiptSHA256": "d25e353f7d616f6a1d98b1b2f40894ccc1c00645f0b2137632be1d95c01529d4",
+  "deleted": 0
+}

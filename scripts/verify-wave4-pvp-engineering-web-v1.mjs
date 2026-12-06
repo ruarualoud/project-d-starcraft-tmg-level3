@@ -65,6 +65,8 @@ const fromOpening=process.argv.includes('--from-opening');
 const originalRooms=process.argv.includes('--original-rooms');
 const fullBudgetStandard=process.argv.includes('--full-budget-standard');
 const onlyScale=process.argv.find(arg=>arg.startsWith('--scale='))?.slice(8);
+const restoredAlarak=process.argv.includes('--restored-alarak');
+if(restoredAlarak)assert.ok(onlyScale==='Standard'&&process.argv.length===5,'A restored v31 room uses --scale=Standard --restored-alarak');
 const openingRoom=process.argv.find(arg=>arg.startsWith('--room='))?.slice(7);
 assert.ok([continueRound,manualOnly,continueMatch,combatCheckpoint,resumeOpening].filter(Boolean).length<=1);
 assert.ok(!onlyScale||!continueRound&&!manualOnly&&service.setups.some(row=>row.scale===onlyScale));
@@ -1278,6 +1280,13 @@ try{
     const sides=Object.keys(pages),head=pages.player1,guest=pages.player2;
     try{
       for(const page of Object.values(pages))page.setDefaultTimeout(120000);
+      if(restoredAlarak){
+        const {verifyRestoredAlarakRoom}=await import('./support/verify-restored-alarak-room.mjs');
+        const proof=await verifyRestoredAlarakRoom({directory,root,pages,current,signedTransitions,reenter,roomApi,
+          applyThroughMenu,applyFinite,wave4PvpEntryWitness,instantiateOfficialSelectedRosterSpatialActionV1});
+        await atomicWrite(path.join(directory,'restored-alarak.public.json'),JSON.stringify(proof,null,2)+'\n');
+        break;
+      }
       if(manualOnly){
         const {catalogue}=await (await guest.request.get(origin+'/starcraft-tmg-level3/roster-planning/v1/match-setup',{
           headers:{'x-starcraft-match-setup':setup.id},
@@ -1528,7 +1537,7 @@ try{
 const suffix=replayTerminal?'-terminal-replay':continueMatch?'-match':combatCheckpoint?'-combat':continueRound?'-round':manualOnly?'-manual':'',
   report=onlyScale?path.join(directory,evidenceBase+suffix+'-'+onlyScale.toLowerCase()+'.public.json')
     :path.join(evidenceDirectory,evidenceBase+suffix+'.public.json');
-await atomicWrite(report,JSON.stringify({
+if(!restoredAlarak)await atomicWrite(report,JSON.stringify({
   schema:'starcraft_tmg_wave4_pvp_engineering_web'+suffix.replaceAll('-','_')+'_v1',
   status:combatCheckpoint?'verified_signed_combat_checkpoint':'passed_scoped_web',sourceHash:service.sourceHash,
   directoryRef:path.relative(root,directory),...(abilityScope?{abilityScope}:{}),
