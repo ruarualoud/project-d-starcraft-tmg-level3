@@ -1,0 +1,35 @@
+{
+  "buildSha256": "4308ee3e3e2d4404e34956e329e93f85147aba9bd055c52a15b87d75c0c824a3",
+  "consumers": {
+    "search": [
+      {
+        "file": "room/[roomId].html",
+        "sha256": "c617d96ae7c4a0e157280f6b4ade86b203e1dde99505655cf0f41fef4f396916"
+      },
+      {
+        "file": "_expo/static/js/web/entry-001ea377912e4a3cb9a69078434ed4e2.js",
+        "sha256": "eea5843ccb313abb74af4bcb0f6d45da54782a4a890b59f4daaa4b63b93e4ed5"
+      },
+      {
+        "file": "assets/__assets/characters/artanis-adjutant/alert-combat-v3.f1d223192ff508c06d2cfc8c4953d4a8.png",
+        "sha256": "2ee959368494f9b09eae21ed988766d604448a484aad11a90f2fbf761489e101"
+      }
+    ],
+    "observer": [
+      {
+        "file": "room/[roomId].html",
+        "sha256": "c617d96ae7c4a0e157280f6b4ade86b203e1dde99505655cf0f41fef4f396916"
+      },
+      {
+        "file": "_expo/static/js/web/entry-001ea377912e4a3cb9a69078434ed4e2.js",
+        "sha256": "eea5843ccb313abb74af4bcb0f6d45da54782a4a890b59f4daaa4b63b93e4ed5"
+      },
+      {
+        "file": "assets/__assets/characters/artanis-adjutant/alert-combat-v3.f1d223192ff508c06d2cfc8c4953d4a8.png",
+        "sha256": "2ee959368494f9b09eae21ed988766d604448a484aad11a90f2fbf761489e101"
+      }
+    ]
+  },
+  "searchDeskStatus": 200,
+  "scope": "Existing search desk and historical observer static routes; no historical database opened"
+}
