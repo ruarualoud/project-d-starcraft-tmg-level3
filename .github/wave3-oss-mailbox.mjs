@@ -278,8 +278,8 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
       const at = new Date(now());
       const intake = firstCopySuccessorPost(bucket, previous, firstVolume, credentials, at);
       const envelope = sealMailboxPayload({control:{intake}}, queue.recipient);
+      // The last issued volume already gave the consumer a polling lease.
       const metadata = { ...secureHeaders(encoded, 'ack', queue.items[current.index].requestId, current.attempt, current.deadline),
-        ...buildPollRenewal(bucket, mailboxCredentials, queue.recipient, at, 3300),
         [header('intake')]:envelope.toString('base64'), [header('intake-sha256')]:sha256(envelope) };
       if (Object.entries(metadata).reduce((n,[k,v]) => n + Buffer.byteLength(k+v), 0) > 7800) {
         throw new Error('Private intake metadata exceeds the safe limit');
