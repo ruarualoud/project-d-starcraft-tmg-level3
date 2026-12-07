@@ -132,6 +132,27 @@ export function encodeMailboxEnvelope(common, envelope) {
   return metadata;
 }
 
+export function buildIssuedTicket({ bucket, object, requestId, encodedQueue, recipient, mailboxCredentials,
+  archiveCredentials, at, pollLifetime, attempt = randomUUID() }) {
+  const ticket = makeScopedTicket(bucket, object, archiveCredentials, at);
+  const expirySeconds = Number(new URL(ticket.put).searchParams.get('x-oss-expires'));
+  if (!Number.isSafeInteger(expirySeconds) || expirySeconds < 240) throw new Error('Archive grant expires too soon');
+  const deadline = Math.floor(at.getTime() / 1000) + expirySeconds - 15;
+  const ackHeaders = secureHeaders(encodedQueue, 'ack', requestId, attempt, deadline);
+  const ack = signOssUrl(bucket, mailboxKey, mailboxCredentials, 'PUT', ackHeaders, at, 1200);
+  const poll = signOssUrl(bucket, mailboxKey, mailboxCredentials, 'HEAD', {}, at, pollLifetime);
+  const envelope = sealTicket(object, ticket, recipient, { requestId, attempt, ack, poll, deadline });
+  return { attempt, deadline, metadata: encodeMailboxEnvelope(secureHeaders(encodedQueue, 'issued', requestId, attempt, deadline), envelope) };
+}
+
+export function transitionAfterRead(headers, queue, current) {
+  const next = readState(headers, queue);
+  if (next.index !== current.index || next.attempt !== current.attempt || next.state === 'ready') {
+    throw new Error('Mailbox changed outside the current attempt');
+  }
+  return next;
+}
+
 export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now = Date.now, expectedRun) {
   const events = ['push', 'workflow_dispatch'];
   const scheduled = env.GITHUB_EVENT_NAME === 'workflow_dispatch';
@@ -193,16 +214,8 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
       const freshToken = await getOidcToken(env, fetchRequest, mailboxWorkflow, events);
       const credentials = await assumeObjectRole(ticketProfile, object, freshToken, fetchRequest);
       const tick = new Date(now());
-      const ticket = makeScopedTicket(bucket, object, credentials, tick);
-      const expirySeconds = Number(new URL(ticket.put).searchParams.get('x-oss-expires'));
-      if (!Number.isSafeInteger(expirySeconds) || expirySeconds < 240) throw new Error('Archive grant expires too soon');
-      const deadline = Math.floor(tick.getTime() / 1000) + expirySeconds - 15;
-      const attempt = randomUUID();
-      const ackHeaders = secureHeaders(encoded, 'ack', requestId, attempt, deadline);
-      const ack = signOssUrl(bucket, mailboxKey, mailboxCredentials, 'PUT', ackHeaders, tick, 1200);
-      const poll = signOssUrl(bucket, mailboxKey, mailboxCredentials, 'HEAD', {}, tick, pollLifetime);
-      const envelope = sealTicket(object, ticket, queue.recipient, { requestId, attempt, ack, poll, deadline });
-      const metadata = encodeMailboxEnvelope(secureHeaders(encoded, 'issued', requestId, attempt, deadline), envelope);
+      const { attempt, deadline, metadata } = buildIssuedTicket({ bucket, object, requestId, encodedQueue: encoded,
+        recipient: queue.recipient, mailboxCredentials, archiveCredentials: credentials, at: tick, pollLifetime });
       await write(metadata, tick);
       current = { state: 'issued', index, attempt, deadline };
       console.log(`Sealed mailbox ticket issued for batch ${object.batch}.`);
@@ -210,11 +223,7 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
     await delay(8500);
     observed = await read();
     if (observed.get(header('queue')) !== encoded) throw new Error('Mailbox queue changed during active run');
-    const next = readState(observed, queue);
-    if (next.index !== current.index || next.attempt !== current.attempt || next.state === 'ready') {
-      throw new Error('Mailbox changed outside the current attempt');
-    }
-    current = next;
+    current = transitionAfterRead(observed, queue, current);
   }
   throw new Error('Mailbox ticket still awaits a verified ACK');
 }
