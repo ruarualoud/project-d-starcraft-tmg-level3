@@ -33,6 +33,24 @@ def count_free(root):
     return s.f_bavail * s.f_frsize
 
 
+def verified_zip_metadata(raw, proof):
+    metadata = parse(raw)
+    if 'index_file_id' in metadata:
+        return metadata
+
+    legacy = proof.get('legacy_metadata', {})
+    index, volume = proof.get('index', {}), proof.get('volume', {})
+    require(legacy.get('schema') == 'wave3.legacy-drive-attestation.v1'
+            and legacy.get('metadata_sha256') == sha(raw)
+            and isinstance(metadata.get('index_fileId'), str) and metadata['index_fileId']
+            and metadata['index_fileId'] == legacy.get('index_id') == index.get('id')
+            and isinstance(legacy.get('volume_id'), str) and legacy['volume_id']
+            and legacy['volume_id'] == volume.get('id')
+            and index.get('owner_only') is True and volume.get('owner_only') is True,
+            'legacy_drive_attestation_missing_or_mismatched')
+    return dict(metadata, index_file_id=index['id'], drive_status='仅所有者')
+
+
 def is_unused(path, st):
     target = os.fsencode(path)
     identity_pair = st.st_dev, st.st_ino
@@ -99,7 +117,7 @@ class Archives:
 
     def attest(self, obj, index):
         batch = obj['batch']
-        meta = parse((self.archive / f'{batch}.verified.json').read_bytes())
+        raw_metadata = (self.archive / f'{batch}.verified.json').read_bytes()
         proof = parse((self.home / 'drive-attestation.json').read_bytes()).get(batch, {})
         volume, item = proof.get('volume', {}), proof.get('index', {})
         require(volume.get('owner_only') and item.get('owner_only')
@@ -107,6 +125,7 @@ class Archives:
                 and volume.get('bytes') == obj['bytes'] and item.get('id') == obj['sourceIndexId']
                 and item.get('bytes') == obj['sourceIndexBytes'] and item.get('sha256') == obj['sourceIndexSha256'],
                 'independent_drive_attestation_missing')
+        meta = verified_zip_metadata(raw_metadata, proof)
         require(meta['index_file_id'] == item['id'] and len(meta['volumes']) == 1
                 and meta['volumes'][0]['fileId'] == volume['id'] and meta['volumes'][0]['bytes'] == volume['bytes']
                 and meta['volumes'][0]['sha256'] == volume['sha256'] and meta['index_sha256'] == item['sha256']

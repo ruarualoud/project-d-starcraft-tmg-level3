@@ -19,12 +19,38 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519, padding, rsa
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from archive_release import Archives
+from archive_release import Archives, verified_zip_metadata
 from archive_member_verifier import make_guard
 from wave3_mailbox import Consumer, Hold, HOST, MAILBOX, MAX_TICKET_ENVELOPE_BYTES, META, PREFIX, Reply, atomic, deadline, poll_once, private_bytes, sha
 
 
 OLD = "0" * 40  # synthetic fixture SHA
+
+
+class LegacyArchiveMetadata(unittest.TestCase):
+    def test_normalizes_only_matching_independently_verified_alias(self):
+        raw = b'{"index_fileId":"fixture-index","drive_status":"uploaded","members":2}'
+        proof = {
+            'index': {'id': 'fixture-index', 'owner_only': True},
+            'volume': {'id': 'fixture-volume', 'owner_only': True},
+            'legacy_metadata': {'schema': 'wave3.legacy-drive-attestation.v1',
+                                'metadata_sha256': sha(raw), 'index_id': 'fixture-index',
+                                'volume_id': 'fixture-volume'},
+        }
+        self.assertEqual(verified_zip_metadata(raw, proof),
+                         dict(json.loads(raw), index_file_id='fixture-index', drive_status='仅所有者'))
+        for altered in (
+                {},
+                dict(proof, index={'id': 'fixture-index', 'owner_only': False}),
+                dict(proof, volume={'id': 'other-volume', 'owner_only': True}),
+                dict(proof, legacy_metadata=dict(proof['legacy_metadata'], metadata_sha256='0' * 64)),
+                dict(proof, legacy_metadata=dict(proof['legacy_metadata'], index_id='other-index'))):
+            with self.subTest(altered=altered), self.assertRaisesRegex(Hold, 'legacy_drive_attestation'):
+                verified_zip_metadata(raw, altered)
+        with self.assertRaisesRegex(Hold, 'legacy_drive_attestation'):
+            verified_zip_metadata(raw.replace(b'fixture-index', b'different-id'), proof)
+        current = b'{"index_file_id":"current-index","drive_status":"private"}'
+        self.assertEqual(verified_zip_metadata(current, {}), json.loads(current))
 
 
 class FakeOSS:

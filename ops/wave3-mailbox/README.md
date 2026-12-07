@@ -71,6 +71,14 @@ that receipt to the ZIP identity, signed TAR, independent volume and index, then
 each canonical member. A previously released ZIP contributes zero to the current
 release. Its original allocation remains in the historical field of the acknowledgement.
 
+Some historical `*.verified.json` files use `index_fileId`. Keep those files as
+written. After independently checking both Drive objects and confirming owner-only
+visibility, add `legacy_metadata` in the private batch attestation with schema
+`wave3.legacy-drive-attestation.v1`, the exact `metadata_sha256` of the old file,
+and the verified `index_id` and `volume_id`. The consumer uses this companion
+only when the original index alias matches the verified index, then applies the
+normal length, hash, signature, canonical-member, and release checks.
+
 For the first backup of the approved 187 ZIP, the private queue can instead consist
 entirely of objects with `purpose: first-copy-187-v1`. Include the original
 `sourceArchiveSha256`, `sourceArchiveBytes`, and `volumeCount` (31). Volume objects
