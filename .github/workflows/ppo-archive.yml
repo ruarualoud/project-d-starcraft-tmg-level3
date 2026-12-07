@@ -1,6 +1,9 @@
 name: Wake the PPO archive signer
 
 on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/ppo-archive.yml]
   schedule:
     - cron: '4,19,34,49 * * * *'
   workflow_dispatch:
