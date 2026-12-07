@@ -44,14 +44,28 @@ jobs:
             **Blast radius** The Wave3 archive workflow can wake four times per hour. Signing and queue consumption remain on the isolated signer branch and the original cloud worker.
         run: |
           set -euo pipefail
+          stage=source
+          trap 'echo "::error::Wave3 schedule PR stopped at $stage"' ERR
           test "$(gh api "repos/$PROJECT/git/ref/heads/$SOURCE" --jq .object.sha)" = "$REVISION"
+          stage=diff
           gh api "repos/$PROJECT/compare/main...$REVISION" | jq -e --arg blob "$FILE_BLOB" '
             (.files | length) == 1 and .files[0].status == "added" and
             .files[0].filename == ".github/workflows/wave3-oss-mailbox.yml" and .files[0].sha == $blob' >/dev/null
+          stage=existing
           number=$(gh api --method GET "repos/$PROJECT/pulls" -f state=open -f base=main -f "head=ruarualoud:$SOURCE" --jq '.[0].number // empty')
           if [ -z "$number" ]; then
-            number=$(gh api --method POST "repos/$PROJECT/pulls" -f base=main -f "head=$SOURCE" \
-              -f 'title=Schedule the Wave3 private archive signer' -f "body=$PR_BODY" --jq .number)
+            stage=create
+            if ! number=$(gh api --method POST "repos/$PROJECT/pulls" -f base=main -f "head=$SOURCE" \
+              -f 'title=Schedule the Wave3 private archive signer' -f "body=$PR_BODY" --jq .number 2>"$RUNNER_TEMP/pr-status"); then
+              if grep -qi 'not permitted to create or approve pull requests' "$RUNNER_TEMP/pr-status"; then
+                echo '::error::GitHub repository policy prohibits the Actions identity from creating pull requests.'
+              elif grep -q '403' "$RUNNER_TEMP/pr-status"; then
+                echo '::error::GitHub denied the Actions identity permission to open this pull request (HTTP 403).'
+              else
+                echo '::error::Normal pull request creation failed.'
+              fi
+              exit 1
+            fi
           fi
           [[ "$number" =~ ^[1-9][0-9]*$ ]]
           echo "number=$number" >> "$GITHUB_OUTPUT"
