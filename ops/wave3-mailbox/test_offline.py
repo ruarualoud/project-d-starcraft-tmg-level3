@@ -219,6 +219,7 @@ class Offline(unittest.TestCase):
 
     def test_archive_admission_reads_pending_build_and_actual_free_bytes(self):
         worker = Archives.__new__(Archives)
+        worker.archive_reserve_bytes = None
         worker.home = self.home
         worker.run = self.home / 'run'
         worker.run.mkdir()
@@ -235,6 +236,17 @@ class Offline(unittest.TestCase):
             with self.assertRaisesRegex(Hold, 'archive_deferred_above_build_floor'):
                 worker.admit_new(self.request, self.object)
         with patch('archive_release.count_free', return_value=99):
+            worker.admit_new(self.request, self.object)
+        worker.archive_reserve_bytes = 280
+        state['queue'].clear()
+        atomic(checkpoint, state)
+        with patch('archive_release.count_free', return_value=279):
+            worker.admit_new(self.request, self.object)
+        with patch('archive_release.count_free', return_value=280):
+            with self.assertRaisesRegex(Hold, 'archive_reserve_already_available'):
+                worker.admit_new(self.request, self.object)
+        worker.archive_reserve_bytes = True
+        with self.assertRaisesRegex(Hold, 'invalid_archive_reserve'):
             worker.admit_new(self.request, self.object)
         atomic(worker.journal(self.request), {'request': self.request, 'object': self.object})
         state['queue'].clear()

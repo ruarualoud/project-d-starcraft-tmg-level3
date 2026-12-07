@@ -58,5 +58,11 @@ ACK before registering the new queue. It then uses the usual per-archive PUT, HE
 release journal. A retry of an already registered generation resumes that generation.
 Keep the prior consumer journals when switching to the staged profile.
 
+For an explicitly approved capacity cleanup, set `archive_reserve_bytes` in
+the dedicated owner-private consumer profile to the desired free capacity. The worker
+finishes already journaled transactions and admits new pinned items while space is below
+that reserve, including while another test is running. The room controller retains its
+own build minimum. Omitting this setting preserves the pending-build emergency policy.
+
 Run `node ops/wave3-mailbox/test_private_intake.mjs /path/to/recipient-public.pem` for the
 offline producer and signer checks.

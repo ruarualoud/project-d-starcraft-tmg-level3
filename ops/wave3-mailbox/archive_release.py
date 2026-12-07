@@ -70,6 +70,7 @@ class Archives:
                 'invalid_status_lanes')
         self.archive = self.run / 'archive'
         self.frozen_commit = settings['frozen_commit']
+        self.archive_reserve_bytes = settings.get('archive_reserve_bytes')
         self.sender_ed25519_spki = settings['sender_ed25519_spki_sha256']
         self.transport = transport
         self.guard = make_guard(Path(settings['evidence_dir']).resolve(),
@@ -201,6 +202,11 @@ class Archives:
         require(checkpoint.get('old_sha') == self.frozen_commit, 'frozen_runtime_changed')
         build = checkpoint['storage_watch']['build_min_bytes']
         require(isinstance(build, int) and build > 0, 'build_floor_unavailable')
+        if self.archive_reserve_bytes is not None:
+            require(type(self.archive_reserve_bytes) is int and self.archive_reserve_bytes >= build,
+                    'invalid_archive_reserve')
+            require(count_free(self.run) < self.archive_reserve_bytes, 'archive_reserve_already_available')
+            return
         require(any(x.get('kind') == 'build' and x.get('status') == 'pending' for x in checkpoint['queue']),
                 'archive_deferred_no_pending_build')
         require(count_free(self.run) < build, 'archive_deferred_above_build_floor')
@@ -279,6 +285,7 @@ class Archives:
                     'attempt': attempt, 'batch': item['object']['batch'], 'mailbox_acknowledged': True,
                     'archive_head': item['head'], 'coverage': q.get('coverage'), 'heartbeat': q.get('heartbeat'),
                     'available_bytes': count_free(self.run), 'build_floor_bytes': q['storage_watch']['build_min_bytes'],
+                    'archive_reserve_bytes': self.archive_reserve_bytes,
                     'capacity_hold': q['queue_watch']['capacity_hold'],
                     'capacity_event_id': (q['queue_watch'].get('capacity_handoff') or {}).get('id'),
                     'running_jobs': q.get('running_jobs'), 'last_nonpreview_dual_signed': self.last_nonpreview(),
