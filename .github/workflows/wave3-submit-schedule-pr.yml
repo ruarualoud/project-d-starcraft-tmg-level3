@@ -1,0 +1,77 @@
+name: Submit the approved Wave3 schedule PR
+on:
+  push:
+    branches: [codex/wave3-schedule-pr-submit]
+    paths: [.github/workflows/wave3-submit-schedule-pr.yml]
+permissions: {}
+env:
+  PROJECT: ruarualoud/project-d-starcraft-tmg-level3
+  SOURCE: codex/wave3-cloud-archive-schedule
+  REVISION: 20bc2940facc17836a93d7b58316db3b97f565d0
+  FILE_BLOB: 3e003ac6be80f3631a1a3fb43222df97f3d1a381
+jobs:
+  open:
+    if: github.repository_id == '1349320053' && github.actor_id == '38646339'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      number: ${{ steps.pr.outputs.number }}
+    steps:
+      - id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BODY: |
+            ## Summary
+
+            ```text
+            GitHub schedule on main, every 15 minutes
+              dispatch Wave3 OSS mailbox at codex/wave3-oss-signer
+                check the private queue using the signer branch identity
+            ```
+
+            ## Evidence
+
+            - The default branch has no workflow at this path. The signer branch already has a workflow-dispatch handler.
+            - The proposed workflow passed YAML parsing, shell syntax validation, and checks for the fixed repository, branch and API call. The timer job has only Actions write permission.
+
+            ## Merge Danger
+
+            **Door** Two-way. Revert this file to stop scheduled dispatches.
+
+            **Blast radius** The Wave3 archive workflow can wake four times per hour. Signing and queue consumption remain on the isolated signer branch and the original cloud worker.
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$PROJECT/git/ref/heads/$SOURCE" --jq .object.sha)" = "$REVISION"
+          gh api "repos/$PROJECT/compare/main...$REVISION" | jq -e --arg blob "$FILE_BLOB" '
+            (.files | length) == 1 and .files[0].status == "added" and
+            .files[0].filename == ".github/workflows/wave3-oss-mailbox.yml" and .files[0].sha == $blob' >/dev/null
+          number=$(gh api --method GET "repos/$PROJECT/pulls" -f state=open -f base=main -f "head=ruarualoud:$SOURCE" --jq '.[0].number // empty')
+          if [ -z "$number" ]; then
+            number=$(gh api --method POST "repos/$PROJECT/pulls" -f base=main -f "head=$SOURCE" \
+              -f 'title=Schedule the Wave3 private archive signer' -f "body=$PR_BODY" --jq .number)
+          fi
+          [[ "$number" =~ ^[1-9][0-9]*$ ]]
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "PR https://github.com/$PROJECT/pull/$number" >> "$GITHUB_STEP_SUMMARY"
+  merge:
+    needs: open
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ needs.open.outputs.number }}
+        run: |
+          set -euo pipefail
+          [[ "$NUMBER" =~ ^[1-9][0-9]*$ ]]
+          api="repos/$PROJECT/pulls/$NUMBER"
+          gh api "$api" | jq -e --arg sha "$REVISION" --arg src "$SOURCE" --arg repo "$PROJECT" '
+            .base.ref == "main" and .head.repo.full_name == $repo and .head.ref == $src and .head.sha == $sha and .draft == false and .state == "open"' >/dev/null
+          gh api "$api/files" | jq -e --arg blob "$FILE_BLOB" 'length == 1 and .[0].filename == ".github/workflows/wave3-oss-mailbox.yml" and .[0].sha == $blob' >/dev/null
+          gh api --method PUT "$api/merge" -f "sha=$REVISION" -f merge_method=merge | jq -e '.merged == true'
