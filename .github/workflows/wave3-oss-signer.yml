@@ -58,3 +58,46 @@ jobs:
           console.log(report);
           await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, 'OIDC claims\n\n```json\n' + report + '\n```\n');
           JS
+      - name: Verify Alibaba Cloud STS role assumption without object access
+        run: |
+          node --input-type=module <<'JS'
+          import { randomUUID } from 'node:crypto';
+
+          const accountArn = 'acs:ram::1292101266403072';
+          const provider = `${accountArn}:oidc-provider/wave3-github-oidc`;
+          const role = `${accountArn}:role/wave3-oss-signer-pilot`;
+          const issuer = 'https://token.actions.githubusercontent.com';
+          const audience = 'sts.aliyuncs.com';
+          const subject = 'repo:ruarualoud@38646339/project-d-starcraft-tmg-level3@1349320053:ref:refs/heads/codex/wave3-oss-signer';
+          const session = `wave3-identity-${process.env.GITHUB_RUN_ID}`;
+          const url = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          url.searchParams.set('audience', audience);
+          const options = () => ({ redirect: 'error', signal: AbortSignal.timeout(15000) });
+          const oidc = await fetch(url, {
+            ...options(), headers: { Authorization: `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
+          });
+          if (!oidc.ok) throw new Error(`GitHub identity request failed (${oidc.status})`);
+          const { value: token } = await oidc.json();
+          const response = await fetch('https://sts.cn-hangzhou.aliyuncs.com/', {
+            ...options(), method: 'POST', body: new URLSearchParams({
+              Action: 'AssumeRoleWithOIDC', Version: '2015-04-01', Format: 'JSON',
+              Timestamp: new Date().toISOString().replace(/\.\d{3}Z$/u, 'Z'), SignatureNonce: randomUUID(),
+              OIDCProviderArn: provider, RoleArn: role, OIDCToken: token, DurationSeconds: '900', RoleSessionName: session,
+              Policy: JSON.stringify({ Version: '1', Statement: [{ Effect: 'Deny', Action: ['*'], Resource: ['*'] }] }),
+            }),
+          });
+          const result = await response.json();
+          if (!response.ok) {
+            const code = /^[A-Za-z0-9_.-]{1,100}$/u.test(result.Code ?? '') ? result.Code : 'Unknown';
+            console.log(`::error title=Alibaba Cloud STS probe::HTTP ${response.status}, ${code}`);
+            process.exit(1);
+          }
+          const info = result.OIDCTokenInfo;
+          if (result.AssumedRoleUser?.Arn !== `${role}/${session}` || info?.Subject !== subject ||
+              info.Issuer !== issuer || !info.ClientIds.split(',').includes(audience) ||
+              !result.Credentials?.SecurityToken || !result.Credentials.AccessKeyId || !result.Credentials.AccessKeySecret ||
+              !(Date.parse(result.Credentials.Expiration) > Date.now())) {
+            throw new Error('The STS response did not identify the expected role, token or current session');
+          }
+          console.log('::notice title=Alibaba Cloud STS role verified::Expected RAM role and identity verified. Session policy denies all resource actions.');
+          JS
