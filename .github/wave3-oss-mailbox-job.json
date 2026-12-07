@@ -1,15 +1,15 @@
 {
   "operation": "release-approved-sequence",
-  "run": "e946af29f07d2d6a90b86dfbdc78cbeded5804dfebfc246cbe7282526b190322",
+  "run": "ccd7f50c91b14a7e621fe5feb30dcd47768d443ac3d0604f3fb392417349e462",
   "successors": [
     {
-      "run": "16ab984e682ce5d26c5b5e08c6ac23ee4e49ce9cb6bdbe5b7d18f162f58914ad",
-      "commitment": "7cc72523e9a3b0a501475e9658f6fdb7aad638dfc6ff4400aff570db6bfd34e8"
+      "run": "eb979fd6ddbee939eaad3bbe0b9163f62b6fcd4476465fe1b99fa3681ac97803",
+      "commitment": "61d90d431fd70f4e40f6e8a91759009b656424856faefe829f2603f24d63e1aa"
     },
     {
-      "run": "ccd7f50c91b14a7e621fe5feb30dcd47768d443ac3d0604f3fb392417349e462",
-      "commitment": "d621f46a35e9c15d21e70c8b8bc2e6e8cdde1451ccf0efc11a01f2a9d517f50e"
+      "run": "949e07c55651bb4a14a6dd6e0eff5a49175f44a629d04392be28adaceab7becb",
+      "commitment": "99146e3ec2f53668fa83c0e98684b9d2e7606e1849b122a79887be3b81e84dc8"
     }
   ],
-  "requestedAt": "2026-12-07T11:44:39.438Z"
+  "requestedAt": "2026-12-07T12:20:54.579Z"
 }
