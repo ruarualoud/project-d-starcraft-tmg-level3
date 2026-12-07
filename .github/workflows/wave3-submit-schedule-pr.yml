@@ -11,7 +11,8 @@ env:
   FILE_BLOB: 3e003ac6be80f3631a1a3fb43222df97f3d1a381
 jobs:
   open:
-    if: github.repository_id == '1349320053' && github.actor_id == '38646339'
+    # The repository requires a human account to open this PR.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
