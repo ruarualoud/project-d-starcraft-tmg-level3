@@ -1,0 +1,60 @@
+name: Wave3 OSS signing identity probe
+
+on:
+  push:
+    branches: [codex/wave3-oss-signer]
+    paths: [.github/workflows/wave3-oss-signer.yml]
+
+permissions: {}
+
+jobs:
+  identity:
+    if: github.repository == 'ruarualoud/project-d-starcraft-tmg-level3'
+    permissions:
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify repository and branch claims
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs/promises';
+
+          const issuer = 'https://token.actions.githubusercontent.com';
+          const audience = 'sts.aliyuncs.com';
+          const repository = 'ruarualoud/project-d-starcraft-tmg-level3';
+          const repositoryId = '1349320053';
+          const ownerId = '38646339';
+          const ref = 'refs/heads/codex/wave3-oss-signer';
+          const subject = `repo:ruarualoud@${ownerId}/project-d-starcraft-tmg-level3@${repositoryId}:ref:${ref}`;
+
+          const endpoint = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          endpoint.searchParams.set('audience', audience);
+          const response = await fetch(endpoint, {
+            redirect: 'error',
+            headers: { Authorization: 'Bearer ' + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN },
+          });
+          assert.equal(response.ok, true, 'GitHub denied the identity token request');
+          const { value: token } = await response.json();
+          const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url'));
+
+          assert.equal(claims.iss, issuer);
+          assert.equal(claims.aud, audience);
+          assert.equal(claims.repository, repository);
+          assert.equal(String(claims.repository_id), repositoryId);
+          assert.equal(String(claims.repository_owner_id), ownerId);
+          assert.equal(claims.ref, ref);
+          assert.equal(claims.workflow_ref, `${repository}/.github/workflows/wave3-oss-signer.yml@${ref}`);
+          assert.equal(claims.sub, subject);
+
+          const evidence = Object.fromEntries(
+            ['iss', 'aud', 'sub', 'repository', 'repository_id', 'repository_owner_id', 'ref', 'workflow_ref']
+              .map(key => [key, claims[key]])
+          );
+          const report = JSON.stringify(evidence, null, 2);
+          console.log(`::notice title=Verified OIDC subject::${claims.sub}`);
+          console.log(`::notice title=Verified OIDC audience::${claims.aud}`);
+          console.log(report);
+          await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, 'OIDC claims\n\n```json\n' + report + '\n```\n');
+          JS
