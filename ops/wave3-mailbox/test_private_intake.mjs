@@ -12,10 +12,11 @@ const fixedTime = Date.parse('2026-12-07T08:45:00Z');
 const credentials = {AccessKeyId:'fake', AccessKeySecret:'synthetic', SecurityToken:'test-only',
   Expiration:new Date(fixedTime+3600000).toISOString()};
 const header = 'x-oss-meta-wave3-';
-function fixture(batch) {
+function fixture(batch, historical = false) {
   const digest = sha(batch);
   const object = {batch, sha256:digest, objectKey:'starcraft/v1/wave3/objects/'+digest, bytes:2, crc64Ecma:'1',
     sourceVolumeId:'synthetic',sourceIndexId:'synthetic',sourcePath:'fixture',sourceIndexSha256:sha('idx'),canonicalMembers:1,verifiedSignatures:1};
+  if (historical) object.sourceZipReleaseReceiptSha256 = sha(batch + '-historical-zip');
   const packed = gzipSync(JSON.stringify({schema:'wave3.oss-mailbox.v1', recipientPem:pem, items:[{requestId:batch,object}]}));
   return {packed, batch, encoded:packed.toString('base64'), id:sha(JSON.stringify([[batch,digest]]))};
 }
@@ -68,6 +69,57 @@ await assert.rejects(run({state:'issued'}), /final acknowledgement/);
 await assert.rejects(run({changed:true}), /Predecessor changed/);
 await assert.rejects(run({tampered:true}), /does not match/);
 assert.throws(()=>admittedQueue(new Headers({'content-length':'2',[header+'queue']:next.encoded}),job.commitment));
+
+async function runReleasePlan(start, {scheduled = false, unverified = false, badPlan = false} = {}) {
+  const candidates = [fixture('cleanup-a', true), fixture('cleanup-b', !unverified)];
+  const planned = candidates.map(c => ({run:c.id, commitment:sha(c.packed)}));
+  if (badPlan) planned[1] = planned[0];
+  const event = scheduled ? 'workflow_dispatch' : 'push';
+  const identity = 'x.'+Buffer.from(JSON.stringify({...claims,event_name:event})).toString('base64url')+'.x';
+  let time = fixedTime;
+  let headers = {'content-length':'0',[header+'channel']:'v1',[header+'state']:'ack',[header+'queue']:start.encoded,
+    [header+'request']:start.batch,[header+'attempt']:'test',[header+'deadline']:'123',[header+'poll-expiry-version']:'2',
+    [header+'poll-until']:String(fixedTime/1000+3100)};
+  const offers = new Set();
+  const issued = [];
+  async function fetchFixture(target, options) {
+    const url = new URL(target);
+    if (url.hostname==='fixture.invalid') return Response.json({value:identity});
+    if (url.hostname.startsWith('sts.')) return Response.json({Credentials:credentials});
+    const candidate = candidates.find(c => url.pathname==='/'+intakeKey(sha(c.packed)));
+    if (candidate) {
+      assert.equal(options.method,'HEAD');
+      return offers.has(candidate.batch)
+        ? new Response(null,{headers:{'content-length':'1',[header+'queue']:candidate.encoded}})
+        : new Response(null,{status:404});
+    }
+    assert.equal(url.pathname,'/starcraft/v1/wave3/control/archive-ticket');
+    if (options.method==='HEAD') return new Response(null,{headers});
+    assert.equal(options.method,'PUT');
+    assert.equal(options.body.length,0);
+    headers = {...options.headers,'content-length':'0'};
+    const state = headers[header+'state'];
+    if (state==='ack' && headers[header+'intake']) {
+      const previousIndex = candidates.findIndex(c => c.encoded===headers[header+'queue']);
+      offers.add(candidates[previousIndex+1].batch);
+    }
+    if (state==='issued') {
+      issued.push(headers[header+'request']);
+      headers[header+'state']='ack';
+    }
+    return new Response(null);
+  }
+  await runMailbox({...env,GITHUB_EVENT_NAME:event},fetchFixture,async ms=>{time+=ms;},()=>time,
+    previous.id,false,undefined,false,planned);
+  return issued;
+}
+
+assert.deepEqual(await runReleasePlan(previous), ['cleanup-a','cleanup-b']);
+assert.deepEqual(await runReleasePlan(fixture('cleanup-a', true), {scheduled:true}), ['cleanup-b']);
+assert.deepEqual(await runReleasePlan(fixture('cleanup-b', true), {scheduled:true}), []);
+await assert.rejects(runReleasePlan(next), /differs from the approved release plan/);
+await assert.rejects(runReleasePlan(previous,{unverified:true}), /historical ZIP receipts/);
+await assert.rejects(runReleasePlan(previous,{badPlan:true}), /repeats a queue|Invalid approved intake transition/);
 
 const offer = intakePost('unit-test',job.commitment,credentials,new Date(fixedTime));
 const py = spawnSync('python3',['-B','-c',`

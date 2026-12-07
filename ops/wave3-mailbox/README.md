@@ -97,5 +97,21 @@ registering it. Each offer targets a single immutable inbox object for that pred
 The automatic chain stops at volume 30. Use the separately approved index registration
 after the consumer has verified the entire source stream.
 
+### Repeatable cleanup of previously verified derivatives
+
+For a queue of approved historical TAR releases, set the signer job's operation to
+`release-approved-sequence`. Set `run` to the exact last acknowledged mailbox queue
+and `successors` to the ordered list of approved `{run, commitment}` pairs. The
+commitment covers the exact private compressed manifest. Keep the matching profile and
+independent verification records at the original consumer before starting the plan.
+
+The original worker posts the private manifest when the sealed offer appears. It uses
+the existing release journal and requires the previously verified ZIP receipt and
+independent recovery evidence before releasing a TAR. The signer issues another offer
+only after the previous queue's final ACK. A scheduled dispatch can resume the same plan
+from an already registered queue with a matching commitment. An unlisted queue or a
+changed manifest stops the plan. New evidence and first-copy archives use their own
+workflows.
+
 Run `node ops/wave3-mailbox/test_private_intake.mjs /path/to/recipient-public.pem` for the
 offline producer and signer checks.
