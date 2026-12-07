@@ -164,15 +164,17 @@ export function buildPollRenewal(bucket, credentials, recipient, at, duration) {
   };
 }
 
-export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now = Date.now, expectedRun) {
+export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now = Date.now, expectedRun, renewOnly = false) {
   const events = ['push', 'workflow_dispatch'];
   const scheduled = env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+  if (renewOnly && !hex.test(expectedRun ?? '')) throw new Error('An exact queue is required for lease renewal');
+  const maintainLease = scheduled || renewOnly;
   const token = await getOidcToken(env, fetchRequest, mailboxWorkflow, events);
   const bucket = env.WAVE3_OSS_BUCKET || await lookupBucket(token, fetchRequest, now);
   if (!bucketPattern.test(bucket)) throw new Error('Private OSS bucket variable unavailable');
   const ticketProfile = { ...profile, bucket };
   const controlObject = { batch: 'mailbox', objectKey: mailboxKey };
-  const mailboxCredentials = await assumeObjectRole(ticketProfile, controlObject, token, fetchRequest, scheduled ? 3600 : 1800);
+  const mailboxCredentials = await assumeObjectRole(ticketProfile, controlObject, token, fetchRequest, maintainLease ? 3600 : 1800);
   const end = now() + 13 * 60_000;
 
   async function read(allowUnregistered = false) {
@@ -198,14 +200,17 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
   const queue = decodeQueue(encoded);
   const queueIdentity = queue.items.map(({ requestId, object }) => [requestId, object.sha256]);
   if (expectedRun && sha256(JSON.stringify(queueIdentity)) !== expectedRun) throw new Error('Mailbox queue differs from the dispatched run');
-  const pollLifetime = scheduled ? 3300 : 1500;
+  const pollLifetime = maintainLease ? 3300 : 1500;
   let observed = initial;
   let current = readState(initial, queue);
+  if (renewOnly && (current.state !== 'ack' || current.index !== queue.items.length - 1)) {
+    throw new Error('Mailbox renewal requires the final acknowledgement');
+  }
   while (now() < end) {
     const index = current.state === 'ack' ? current.index + 1 : current.index;
     if (index === queue.items.length) {
       const ttl = Number(observed.get(header('poll-until'))) - Math.floor(now() / 1000);
-      if (scheduled && (observed.get(header('poll-expiry-version')) !== '2' || !(ttl > 30 * 60))) {
+      if (maintainLease && (observed.get(header('poll-expiry-version')) !== '2' || !(ttl > 30 * 60))) {
         const tick = new Date(now());
         await write({
           ...secureHeaders(encoded, 'ack', queue.items[current.index].requestId, current.attempt, current.deadline),
@@ -238,9 +243,11 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const scheduled = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
-    const run = scheduled ? undefined : JSON.parse(readFileSync(new URL('./wave3-oss-mailbox-job.json', import.meta.url), 'utf8')).run;
+    const job = scheduled ? {} : JSON.parse(readFileSync(new URL('./wave3-oss-mailbox-job.json', import.meta.url), 'utf8'));
+    if (job.operation !== undefined && job.operation !== 'renew-final-ack') throw new Error('Unknown mailbox operation');
+    const run = job.run;
     if (!scheduled && !hex.test(run ?? '')) throw new Error('Opaque dispatch queue identity missing');
-    const result = await runMailbox(process.env, fetch, sleep, Date.now, run);
+    const result = await runMailbox(process.env, fetch, sleep, Date.now, run, job.operation === 'renew-final-ack');
     if (result.unregistered) console.log('No private mailbox queue is registered.');
     if (result.renewed) console.log('The idle mailbox polling lease was renewed privately.');
     console.log(`Verified ${result.acknowledged} mailbox acknowledgement(s).`);
