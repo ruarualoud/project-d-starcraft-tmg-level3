@@ -1,7 +1,11 @@
 {
-  "operation": "register-approved",
-  "previous": "0a22c5c519c1394579b1e3be395c869151d0ebfe313b78f236a2a6d435c416d1",
+  "operation": "release-approved-sequence",
   "run": "c5c5952d706e7e2294a1c9a68e17779d9bf497a3c076994baaac698cb5221fcd",
-  "commitment": "9500a8e1f75c33ae05397909df27df7d4468ad71252e971bfa7001bfcfce8395",
-  "requestedAt": "2026-12-07T11:12:48.286Z"
+  "successors": [
+    {
+      "run": "816b466454ae068e64fb9b78674ac5cf1ed6b029af1a54ee55a476087c31f1e3",
+      "commitment": "6aacbed1d1ca1f7f4b4dcf2c93b1b48acc19500a0a909ad9de39164c5b51e0bc"
+    }
+  ],
+  "requestedAt": "2026-12-07T11:29:59.333Z"
 }
