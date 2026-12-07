@@ -78,6 +78,18 @@ async function lookupBucket(token, fetchRequest, now) {
   return mailboxBucket((await result.json()).PolicyVersion);
 }
 
+const firstCopyPurpose = 'first-copy-187-v1';
+const originalCommitment = 'e1b47047e5852bfc9b33f861b956521a22cbf60317d22953ca9cd3e0c809bf4b';
+
+function isApprovedBackupPart(object) {
+  if (object.purpose !== firstCopyPurpose || object.volumeCount !== 31 || object.sourceArchiveBytes !== 3113307709 ||
+      !hex.test(object.sourceArchiveSha256 ?? '') || !Number.isInteger(object.volumeNumber) ||
+      sha256('wave3.first-copy.187/v1/' + object.sourceArchiveSha256) !== originalCommitment) return false;
+  if (object.backupKind === 'index') return object.volumeNumber === 31 && object.batch === '187-index';
+  return object.backupKind === 'volume' && object.volumeNumber >= 0 && object.volumeNumber < 31 &&
+    object.batch === '187-v' + String(object.volumeNumber).padStart(2, '0');
+}
+
 export function decodeQueue(encoded) {
   if (!encoded || encoded.length > 4600 || !/^[A-Za-z0-9+/]+={0,2}$/u.test(encoded)) {
     throw new Error('Mailbox queue is missing or too large');
@@ -85,14 +97,28 @@ export function decodeQueue(encoded) {
   const queue = JSON.parse(gunzipSync(Buffer.from(encoded, 'base64'), { maxOutputLength: 16000 }));
   const recipient = createPublicKey(queue.recipientPem);
   if (sha256(recipient.export({ type: 'spki', format: 'der' })) !== solFingerprint || queue.schema !== 'wave3.oss-mailbox.v1' ||
-      !Array.isArray(queue.items) || queue.items.length < 1 || queue.items.length > 2 ||
+      !Array.isArray(queue.items) || queue.items.length < 1 ||
       new Set(queue.items.map(x => x.requestId)).size !== queue.items.length) {
     throw new Error('Mailbox queue or recipient is outside the pilot');
   }
+  const firstCopy = queue.items[0].object?.purpose === firstCopyPurpose;
+  if (queue.items.length > (firstCopy ? 32 : 2) || (firstCopy &&
+      (new Set(queue.items.map(i => i.object?.volumeNumber)).size !== queue.items.length ||
+       new Set(queue.items.map(i => i.object?.sha256)).size !== queue.items.length))) {
+    throw new Error('Invalid number or identity of mailbox parts');
+  }
   for (const { requestId, object } of queue.items) {
-    if (!identifier.test(requestId) || !identifier.test(object?.batch ?? '') || !hex.test(object.sha256 ?? '') ||
+    if (typeof requestId !== 'string' || !identifier.test(requestId) || !identifier.test(object?.batch ?? '') || !hex.test(object.sha256 ?? '') ||
         object.objectKey !== prefix + object.sha256 || !Number.isSafeInteger(object.bytes) || object.bytes < 1 ||
-        !/^[0-9]{1,20}$/u.test(object.crc64Ecma ?? '') || !object.sourceVolumeId || !object.sourceIndexId ||
+        typeof object.crc64Ecma !== 'string' || !/^[0-9]{1,20}$/u.test(object.crc64Ecma)) {
+      throw new Error('Mailbox item lacks exact archive identity');
+    }
+    if (firstCopy) {
+      if (!isApprovedBackupPart(object)) throw new Error('First-copy part differs from the approved source');
+      if (object.backupKind === 'index' && queue.items.at(-1).requestId !== requestId) {
+        throw new Error('Backup index must follow its volumes');
+      }
+    } else if (object.purpose !== undefined || !object.sourceVolumeId || !object.sourceIndexId ||
         !hex.test(object.sourceIndexSha256 ?? '') || !object.sourcePath || !Number.isSafeInteger(object.canonicalMembers) ||
         object.canonicalMembers < 1 || !Number.isSafeInteger(object.verifiedSignatures) || object.verifiedSignatures < 1) {
       throw new Error('Mailbox item lacks exact archive and recovery evidence');

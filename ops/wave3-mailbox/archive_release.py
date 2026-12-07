@@ -232,6 +232,7 @@ class Archives:
                 'request_id': request_id, 'at_utc': utc().isoformat()}
 
     def admit_new(self, request, obj):
+        require('purpose' not in obj, 'upload_only_requires_separate_consumer')
         journal = self.journal(request)
         if journal.exists():
             saved = parse(journal.read_bytes())
@@ -251,6 +252,7 @@ class Archives:
         require(count_free(self.run) < build, 'archive_deferred_above_build_floor')
 
     def consume(self, request, obj, urls, fresh):
+        require('purpose' not in obj, 'upload_only_requires_separate_consumer')
         checkpoint = parse(self.checkpoint.read_bytes())
         require(checkpoint.get('old_sha') == self.frozen_commit, 'frozen_runtime_changed')
         tar, bundle, index = self.paths(obj)

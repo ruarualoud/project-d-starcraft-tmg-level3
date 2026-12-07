@@ -71,5 +71,19 @@ that receipt to the ZIP identity, signed TAR, independent volume and index, then
 each canonical member. A previously released ZIP contributes zero to the current
 release. Its original allocation remains in the historical field of the acknowledgement.
 
+For the first backup of the approved 187 ZIP, the private queue can instead consist
+entirely of objects with `purpose: first-copy-187-v1`. Include the original
+`sourceArchiveSha256`, `sourceArchiveBytes`, and `volumeCount` (31). Volume objects
+use `backupKind: volume`, `volumeNumber` 0 through 30 and batch names `187-v00` through
+`187-v30`. The encrypted index uses `backupKind: index`, number 31 and `187-index`.
+Each object still needs its exact ciphertext digest, content-addressed key, size and
+decimal CRC64. Queue size limits also apply to these manifests.
+
+The storage worker for this purpose uploads and verifies each immutable ciphertext
+object and journals its HEAD before acknowledging. The regular release worker rejects
+this purpose before opening its release journal. Once every volume is verified, retain
+the signed index and usable independent recovery keys before deciding whether to retire
+the original ZIP.
+
 Run `node ops/wave3-mailbox/test_private_intake.mjs /path/to/recipient-public.pem` for the
 offline producer and signer checks.
