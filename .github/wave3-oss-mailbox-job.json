@@ -1,7 +1,7 @@
 {
   "operation": "register-approved",
-  "previous": "4e8e56a05b04cf9ece7ed7cef064e723df69fa3e1a3eb3bd6b887cfcd663f891",
-  "run": "3199a8c165f80acefc5bb4743be56a9eaf16767a990c61eba7bbade63acb02dc",
-  "commitment": "6fc1cc78f91d15482a7bc09ec67fe547edfeeb80d49849900edad164f30333b9",
-  "requestedAt": "2026-12-07T10:04:42.401Z"
+  "previous": "3199a8c165f80acefc5bb4743be56a9eaf16767a990c61eba7bbade63acb02dc",
+  "run": "3750a7844ee4c30604e5b8161e4f604c1986667d0f39faecf2ed490108af9e43",
+  "commitment": "393fdb69c6ad94edbcd98d772438029ae01bf7dfb2ce5cfc0584eb979247331d",
+  "requestedAt": "2026-12-07T10:11:07.822Z"
 }
