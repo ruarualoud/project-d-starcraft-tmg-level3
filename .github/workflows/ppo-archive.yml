@@ -1,0 +1,24 @@
+name: PPO private archive issuer
+on:
+  push:
+    branches: [codex/ppo-oss-signer]
+    paths: [.github/ppo-archive.mjs, .github/workflows/ppo-archive.yml, .github/ppo-archive-job.json]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: ppo-private-archive-issuer
+  cancel-in-progress: false
+jobs:
+  issue:
+    if: github.repository == 'ruarualoud/project-d-starcraft-tmg-level3' && github.ref == 'refs/heads/codex/ppo-oss-signer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - run: node .github/ppo-archive.mjs

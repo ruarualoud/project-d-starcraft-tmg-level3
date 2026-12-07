@@ -35,7 +35,7 @@ export function validatePilot(profile, batch, uploadUri) {
   return { object, key, url };
 }
 
-export async function getOidcToken(env, fetchRequest, expectedWorkflow = workflowRef, allowedEvents = ['push']) {
+export async function getOidcToken(env, fetchRequest, expectedWorkflow = workflowRef, allowedEvents = ['push'], expectedSubject = 'repo:ruarualoud@38646339/project-d-starcraft-tmg-level3@1349320053:ref:refs/heads/codex/wave3-oss-signer') {
   const url = new URL(env.ACTIONS_ID_TOKEN_REQUEST_URL);
   url.searchParams.set('audience', 'sts.aliyuncs.com');
   const response = await fetchRequest(url, {
@@ -45,7 +45,7 @@ export async function getOidcToken(env, fetchRequest, expectedWorkflow = workflo
   const { value: token } = await response.json();
   const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url'));
   if (claims.iss !== 'https://token.actions.githubusercontent.com' || claims.aud !== 'sts.aliyuncs.com' ||
-      claims.sub !== 'repo:ruarualoud@38646339/project-d-starcraft-tmg-level3@1349320053:ref:refs/heads/codex/wave3-oss-signer' ||
+      claims.sub !== expectedSubject ||
       claims.sha !== env.GITHUB_SHA || claims.workflow_ref !== expectedWorkflow || !allowedEvents.includes(claims.event_name)) {
     throw new Error('GitHub identity differs from the signer commit');
   }

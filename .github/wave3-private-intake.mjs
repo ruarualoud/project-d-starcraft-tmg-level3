@@ -19,22 +19,27 @@ export function validateAdmission(job) {
 }
 
 export function intakePost(bucket, commitment, credentials, now) {
+  const grant = signPrivateIntake(bucket, intakeKey(commitment), queueHeader, true, credentials, now);
+  return { kind:'wave3.private-intake.v1', commitment, ...grant };
+}
+
+export function signPrivateIntake(bucket, keyName, metadataName, forbidOverwrite, credentials, now) {
   const stamp = now.toISOString().replace(/[-:]|\.\d{3}/gu, '');
   const day = stamp.slice(0, 8);
   const end = Math.min(now.getTime() + 12 * 60_000, Date.parse(credentials.Expiration) - 15_000);
   if (!Number.isFinite(end) || end < now.getTime() + 60_000) throw new Error('Intake grant is too short');
   const scope = day + '/cn-hangzhou/oss/aliyun_v4_request';
-  const fields = { bucket, key: intakeKey(commitment), 'x-oss-date': stamp,
+  const fields = { bucket, key: keyName, 'x-oss-date': stamp,
     'x-oss-signature-version': 'OSS4-HMAC-SHA256', 'x-oss-credential': credentials.AccessKeyId + '/' + scope,
-    'x-oss-security-token': credentials.SecurityToken, 'x-oss-forbid-overwrite': 'true',
+    'x-oss-security-token': credentials.SecurityToken, ...(forbidOverwrite ? {'x-oss-forbid-overwrite':'true'} : {}),
     success_action_status: '204' };
   const policy = Buffer.from(JSON.stringify({expiration: new Date(end).toISOString(), conditions: [
     ...Object.entries(fields).map(([k,v]) => ({[k]:v})), ['content-length-range', 1, 1],
-    ['starts-with', '$' + queueHeader, 'H4sI'],
+    ['starts-with', '$' + metadataName, 'H4sI'],
   ]})).toString('base64');
   const key = hmac(hmac(hmac(hmac('aliyun_v4' + credentials.AccessKeySecret, day), 'cn-hangzhou'), 'oss'), 'aliyun_v4_request');
   try {
-    return { kind: 'wave3.private-intake.v1', commitment, postUrl: 'https://' + bucket + '.oss-cn-hangzhou.aliyuncs.com/',
+    return {postUrl: 'https://' + bucket + '.oss-cn-hangzhou.aliyuncs.com/',
       policy, signature: hmac(key, policy).toString('hex') };
   } finally { key.fill(0); }
 }

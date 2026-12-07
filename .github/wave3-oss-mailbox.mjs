@@ -56,14 +56,13 @@ export function mailboxBucket(policyVersion) {
   return bucket;
 }
 
-async function lookupBucket(token, fetchRequest, now) {
+export async function readSigningPolicy(profile, token, fetchRequest, now, policyName, policyArn, session) {
   const credentials = await assumeScopedRole(profile, token, fetchRequest, {
-    action: ['ram:GetPolicyVersion'], resource: channelPolicyArn,
-    session: 'wave3-mailbox-policy',
+    action: ['ram:GetPolicyVersion'], resource: policyArn, session,
   });
   const params = {
     Action: 'GetPolicyVersion', Version: '2015-05-01', Format: 'JSON', PolicyType: 'Custom',
-    PolicyName: channelPolicyName, VersionId: 'v1', AccessKeyId: credentials.AccessKeyId,
+    PolicyName: policyName, VersionId: 'v1', AccessKeyId: credentials.AccessKeyId,
     SecurityToken: credentials.SecurityToken, SignatureMethod: 'HMAC-SHA1', SignatureVersion: '1.0',
     SignatureNonce: randomUUID(), Timestamp: new Date(now()).toISOString().replace(/\.\d{3}Z$/u, 'Z'),
   };
@@ -75,7 +74,11 @@ async function lookupBucket(token, fetchRequest, now) {
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `${canonical}&Signature=${encode(signature)}`,
   });
   if (!result.ok) throw new Error(`RAM policy lookup failed (${result.status})`);
-  return mailboxBucket((await result.json()).PolicyVersion);
+  return (await result.json()).PolicyVersion;
+}
+
+async function lookupBucket(token, fetchRequest, now) {
+  return mailboxBucket(await readSigningPolicy(profile, token, fetchRequest, now, channelPolicyName, channelPolicyArn, 'wave3-mailbox-policy'));
 }
 
 const firstCopyPurpose = 'first-copy-187-v1';
