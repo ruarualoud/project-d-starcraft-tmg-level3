@@ -1,7 +1,5 @@
 {
-  "operation": "register-approved",
-  "previous": "172966558558122773c5bc6dfc9b0dc360ba8c0e7602a9c50b5121636a9af434",
+  "operation": "follow-first-copy-187",
   "run": "7538ab672669707437a7a8842adff368459d3307067a8d836bb04c2406ca6bca",
-  "commitment": "fd57cb941c1248d1c60066190c11221f80788a8672a64a937fbe77dd367d02df",
-  "requestedAt": "2026-12-07T10:38:09.344Z"
+  "requestedAt": "2026-12-07T10:42:03.129Z"
 }
