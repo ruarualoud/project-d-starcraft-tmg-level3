@@ -80,6 +80,8 @@ async function lookupBucket(token, fetchRequest, now) {
 
 const firstCopyPurpose = 'first-copy-187-v1';
 const originalCommitment = 'e1b47047e5852bfc9b33f861b956521a22cbf60317d22953ca9cd3e0c809bf4b';
+// Commits to the purpose, backup kind, batch, ciphertext digest, size and CRC64.
+const closedRoomCommitment = '9b1f1aa7961d8b128697a9513728932ecbfa6c15e6d2f5ab63b44b901cd9cba9';
 
 function isApprovedBackupPart(object) {
   if (object.purpose !== firstCopyPurpose || object.volumeCount !== 31 || object.sourceArchiveBytes !== 3113307709 ||
@@ -117,6 +119,11 @@ export function decodeQueue(encoded) {
       if (!isApprovedBackupPart(object)) throw new Error('First-copy part differs from the approved source');
       if (object.backupKind === 'index' && queue.items.at(-1).requestId !== requestId) {
         throw new Error('Backup index must follow its volumes');
+      }
+    } else if (object.purpose === 'first-copy-room-v1') {
+      const identity = [object.purpose, object.backupKind, object.batch, object.sha256, object.bytes, object.crc64Ecma];
+      if (queue.items.length !== 1 || Object.keys(object).length !== 7 || sha256(JSON.stringify(identity)) !== closedRoomCommitment) {
+        throw new Error('Closed-room backup differs from the approved ciphertext');
       }
     } else if (object.purpose !== undefined || !object.sourceVolumeId || !object.sourceIndexId ||
         !hex.test(object.sourceIndexSha256 ?? '') || !object.sourcePath || !Number.isSafeInteger(object.canonicalMembers) ||
