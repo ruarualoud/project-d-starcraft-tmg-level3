@@ -1,4 +1,5 @@
 import { createHash, createPublicKey, randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -62,7 +63,7 @@ function secureHeaders(queueEncoded, state, requestId, attempt, deadline) {
   };
 }
 
-export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now = Date.now) {
+export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now = Date.now, expectedRun) {
   const bucket = env.WAVE3_OSS_BUCKET ?? '';
   if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/u.test(bucket)) throw new Error('Private OSS bucket variable unavailable');
   const ticketProfile = { ...profile, bucket };
@@ -82,6 +83,8 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
   const initial = await read();
   const encoded = initial.get(header('queue'));
   const queue = decodeQueue(encoded);
+  const queueIdentity = queue.items.map(({ requestId, object }) => [requestId, object.sha256]);
+  if (expectedRun && sha256(JSON.stringify(queueIdentity)) !== expectedRun) throw new Error('Mailbox queue differs from the dispatched run');
   let current = readState(initial, queue);
   while (now() < end) {
     const index = current.state === 'ack' ? current.index + 1 : current.index;
@@ -128,7 +131,9 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const result = await runMailbox(process.env);
+    const { run } = JSON.parse(readFileSync(new URL('./wave3-oss-mailbox-job.json', import.meta.url), 'utf8'));
+    if (!hex.test(run ?? '')) throw new Error('Opaque dispatch queue identity missing');
+    const result = await runMailbox(process.env, fetch, sleep, Date.now, run);
     console.log(`Verified ${result.acknowledged} mailbox acknowledgement(s).`);
   } catch (error) {
     const safe = /^(Mailbox (HEAD|PUT) failed \(\d{3}\)|STS request failed \(\d{3}, [A-Za-z0-9_.-]{1,100}\)|Mailbox ticket still awaits a verified ACK|Mailbox changed outside the current attempt|Private OSS bucket variable unavailable)$/u;
