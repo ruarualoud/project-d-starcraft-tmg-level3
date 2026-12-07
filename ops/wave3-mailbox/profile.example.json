@@ -1,0 +1,24 @@
+{
+  "oss_host": "mailbox.example.invalid",
+  "mailbox_key": "starcraft/v1/wave3/control/archive-ticket",
+  "object_prefix": "starcraft/v1/wave3/objects/",
+  "runtime_dir": "./private-runtime",
+  "approved_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "approved_batches": [
+    "example-batch"
+  ],
+  "recipient_key_path": "./credentials/recipient.pem",
+  "sender_ed25519_spki_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "run_dir": "./frozen-run",
+  "checkpoint_path": "./frozen-run/checkpoint.json",
+  "events_dir": "./frozen-run/events",
+  "status_lanes": [
+    "lane_a",
+    "lane_b"
+  ],
+  "downloads_dir": "./downloads",
+  "evidence_dir": "./frozen-run/evidence",
+  "frozen_commit": "0000000000000000000000000000000000000000",
+  "screenshot_cache_dir": null,
+  "compacted_records_dir": null
+}

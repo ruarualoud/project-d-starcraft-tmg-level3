@@ -1,0 +1,69 @@
+{
+  "files": {
+    "archive_member_verifier.py": {
+      "change": "extract read-only ZIP, CRC and canonical-member validators; inject cache and frozen revision",
+      "deployed": {
+        "bytes": 8108,
+        "sha256": "de3d85bef6c2eff24cab83dcccb85ac9eb792ea27411f1a2156474496f5cacfb"
+      },
+      "deployed_source": "receipt_archive_guard.py",
+      "exported": {
+        "bytes": 4273,
+        "sha256": "9869c9c2f825a2cd43850ef0dc6165e695bcc578394461ec394ec65967db4ac2"
+      }
+    },
+    "archive_release.py": {
+      "change": "inject workspace, checkout pin, signer pin, checkpoint, event lanes and evidence paths; use bundled read-only verifier",
+      "deployed": {
+        "bytes": 16721,
+        "sha256": "05ee513088e3153546d372e2fe3096f23b98a50e20df140c48f18d2cb72298c4"
+      },
+      "exported": {
+        "bytes": 17277,
+        "sha256": "2d018997efc12e6bffcea784b6d1726a37a40b7455d9d124510ca57b4d08c9b0"
+      }
+    },
+    "compacted_image.py": {
+      "change": "extract only the reversible raw-image reader, omitting writer and its directories",
+      "deployed": {
+        "bytes": 1920,
+        "sha256": "7e9c235c280d4ce6c34488db70742d6de62bb999b565d9fa2b7d61f5f4296456"
+      },
+      "deployed_source": "compact_shots.py",
+      "exported": {
+        "bytes": 704,
+        "sha256": "07f56235cd48b9695d7037c8e9e222b61f2fbe994a31aad2a24765b8cd08eb7c"
+      }
+    },
+    "node_fixture_check.py": {
+      "exported": {
+        "bytes": 4988,
+        "sha256": "ff2bea6f554506756b5cd4f6edf5fe023d88385e3d39b7d4139ad97760318f87"
+      },
+      "provenance": "session cross-implementation regression using the deployed parser with a synthetic Node-issued fixture"
+    },
+    "test_offline.py": {
+      "change": "synthetic identifiers, portable temp directory and injected fixture paths",
+      "deployed": {
+        "bytes": 27050,
+        "sha256": "a8f1eda249c3e537d285ffcebe41dab473d3586ee6190b2db57cd9ae998d5d41"
+      },
+      "exported": {
+        "bytes": 27136,
+        "sha256": "5ea96334be11103aef0dbb39b30c39c0608106fc01591343f45aecc8e64b03cb"
+      }
+    },
+    "wave3_mailbox.py": {
+      "change": "inject private runtime profile to supply the endpoint, object scope, approved manifest digest and batches, state directory and recipient key path",
+      "deployed": {
+        "bytes": 22382,
+        "sha256": "78818e16e459e18c2e741cb7954f98fa733d957e07e5401f25740d756fc1c847"
+      },
+      "exported": {
+        "bytes": 23475,
+        "sha256": "aed3c78af55203f2688400e474d9190c849504bc85cd1e0d06dff7af2b6037d0"
+      }
+    }
+  },
+  "schema": "mailbox.portable-source.v1"
+}
