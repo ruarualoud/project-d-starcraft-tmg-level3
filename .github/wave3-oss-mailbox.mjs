@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { assumeObjectRole, assumeScopedRole, getOidcToken, makeScopedTicket, sealTicket, signOssUrl } from './wave3-oss-ticket.mjs';
 
 const prefix = 'starcraft/v1/wave3/objects/';
@@ -121,6 +121,17 @@ function secureHeaders(queueEncoded, state, requestId, attempt, deadline) {
   };
 }
 
+export function encodeMailboxEnvelope(common, envelope) {
+  const metadata = { ...common, [header('ticket')]: envelope.toString('base64'), [header('ticket-sha256')]: sha256(envelope) };
+  const size = () => Object.entries(metadata).reduce((total, [name, value]) => total + Buffer.byteLength(name + value), 0);
+  if (size() > 7800) {
+    metadata[header('ticket')] = gzipSync(envelope).toString('base64');
+    metadata[header('ticket-encoding')] = 'gzip-base64';
+  }
+  if (size() > 7800) throw new Error('Sealed mailbox metadata exceeds the safe limit');
+  return metadata;
+}
+
 export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now = Date.now, expectedRun) {
   const events = ['push', 'workflow_dispatch'];
   const token = await getOidcToken(env, fetchRequest, mailboxWorkflow, events);
@@ -162,12 +173,7 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
       const ack = signOssUrl(bucket, mailboxKey, mailboxCredentials, 'PUT', ackHeaders, tick, 1200);
       const poll = signOssUrl(bucket, mailboxKey, mailboxCredentials, 'HEAD', {}, tick, 1500);
       const envelope = sealTicket(object, ticket, queue.recipient, { requestId, attempt, ack, poll, deadline });
-      const metadata = {
-        ...secureHeaders(encoded, 'issued', requestId, attempt, deadline),
-        [header('ticket')]: envelope.toString('base64'), [header('ticket-sha256')]: sha256(envelope),
-      };
-      const metadataBytes = Object.entries(metadata).reduce((size, [name, value]) => size + Buffer.byteLength(name + value), 0);
-      if (metadataBytes > 7800) throw new Error('Sealed mailbox metadata exceeds the safe limit');
+      const metadata = encodeMailboxEnvelope(secureHeaders(encoded, 'issued', requestId, attempt, deadline), envelope);
       const url = signOssUrl(bucket, mailboxKey, mailboxCredentials, 'PUT', metadata, tick);
       const published = await fetchRequest(url, { method: 'PUT', headers: metadata, body: Buffer.alloc(0),
         redirect: 'error', signal: AbortSignal.timeout(12000) });
