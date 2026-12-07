@@ -1,0 +1,28 @@
+name: Wave3 seal OSS ticket for Sol
+
+on:
+  push:
+    branches: [codex/wave3-oss-signer]
+    paths: [.github/wave3-oss-request.json]
+
+permissions: {}
+
+jobs:
+  sign:
+    if: github.repository == 'ruarualoud/project-d-starcraft-tmg-level3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: Sign one object and deliver the sealed ticket privately
+        run: node .github/wave3-oss-ticket.mjs
+        env:
+          WAVE3_PILOT_PROFILE: ${{ secrets.WAVE3_PILOT_PROFILE }}
+          WAVE3_PILOT_UPLOAD_2321: ${{ secrets.WAVE3_PILOT_UPLOAD_2321 }}
+          WAVE3_PILOT_UPLOAD_2335: ${{ secrets.WAVE3_PILOT_UPLOAD_2335 }}
