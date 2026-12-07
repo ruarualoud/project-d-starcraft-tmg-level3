@@ -35,7 +35,7 @@ export function validatePilot(profile, batch, uploadUri) {
   return { object, key, url };
 }
 
-async function getOidcToken(env, fetchRequest) {
+export async function getOidcToken(env, fetchRequest, expectedWorkflow = workflowRef, allowedEvents = ['push']) {
   const url = new URL(env.ACTIONS_ID_TOKEN_REQUEST_URL);
   url.searchParams.set('audience', 'sts.aliyuncs.com');
   const response = await fetchRequest(url, {
@@ -46,13 +46,13 @@ async function getOidcToken(env, fetchRequest) {
   const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url'));
   if (claims.iss !== 'https://token.actions.githubusercontent.com' || claims.aud !== 'sts.aliyuncs.com' ||
       claims.sub !== 'repo:ruarualoud@38646339/project-d-starcraft-tmg-level3@1349320053:ref:refs/heads/codex/wave3-oss-signer' ||
-      claims.sha !== env.GITHUB_SHA || claims.workflow_ref !== workflowRef || claims.event_name !== 'push') {
+      claims.sha !== env.GITHUB_SHA || claims.workflow_ref !== expectedWorkflow || !allowedEvents.includes(claims.event_name)) {
     throw new Error('GitHub identity differs from the signer commit');
   }
   return token;
 }
 
-async function assumeRole(profile, object, token, fetchRequest) {
+export async function assumeObjectRole(profile, object, token, fetchRequest, durationSeconds = 900) {
   const policy = {
     Version: '1', Statement: [{
       Effect: 'Allow', Action: ['oss:GetObject', 'oss:PutObject'],
@@ -64,7 +64,7 @@ async function assumeRole(profile, object, token, fetchRequest) {
       Action: 'AssumeRoleWithOIDC', Version: '2015-04-01', Format: 'JSON',
       Timestamp: new Date().toISOString().replace(/\.\d{3}Z$/u, 'Z'), SignatureNonce: randomUUID(),
       OIDCProviderArn: profile.providerArn, RoleArn: profile.roleArn, OIDCToken: token,
-      DurationSeconds: '900', RoleSessionName: `wave3-batch-${object.batch.replace('.', '-')}`, Policy: JSON.stringify(policy),
+      DurationSeconds: String(durationSeconds), RoleSessionName: `wave3-batch-${object.batch.replace('.', '-')}`, Policy: JSON.stringify(policy),
     }),
   });
   const result = await response.json();
@@ -78,36 +78,45 @@ async function assumeRole(profile, object, token, fetchRequest) {
   return credentials;
 }
 
-export function makeScopedTicket(bucket, object, credentials, now = new Date()) {
+export function signOssUrl(bucket, objectKey, credentials, method, signedHeaders = {}, now = new Date(), duration = 840) {
+  if (!['HEAD', 'PUT'].includes(method)) throw new Error('Unsupported OSS method');
   const algorithm = 'OSS4-HMAC-SHA256';
   const scopeEnd = 'aliyun_v4_request';
   const dateTime = now.toISOString().replace(/[-:]|\.\d{3}/gu, '');
   const date = dateTime.slice(0, 8);
   const scope = `${date}/${region}/oss/${scopeEnd}`;
   const signingKey = hmac(hmac(hmac(hmac(`aliyun_v4${credentials.AccessKeySecret}`, date), region), 'oss'), scopeEnd);
-  const expiration = Math.min(840, Math.floor((Date.parse(credentials.Expiration) - now.getTime()) / 1000) - 15);
-  if (!Number.isFinite(expiration) || expiration < 240) throw new Error('STS expiry too close to issue a ticket');
+  const expiration = Math.min(duration, Math.floor((Date.parse(credentials.Expiration) - now.getTime()) / 1000) - 15);
+  if (!Number.isFinite(expiration) || expiration < 60) throw new Error('STS expiry too close to issue a ticket');
   const params = {
     'x-oss-signature-version': algorithm, 'x-oss-credential': `${credentials.AccessKeyId}/${scope}`,
     'x-oss-date': dateTime, 'x-oss-expires': String(expiration), 'x-oss-security-token': credentials.SecurityToken,
   };
   const query = Object.keys(params).sort().map(key => `${key}=${encode(params[key])}`).join('&');
-  function sign(method, headers) {
-    const canonical = [method, `/${bucket}/${object.objectKey}`, query, headers, '', 'UNSIGNED-PAYLOAD'].join('\n');
-    const signature = hmac(signingKey, [algorithm, dateTime, scope, sha256(canonical)].join('\n')).toString('hex');
-    return `https://${bucket}.oss-${region}.aliyuncs.com/${object.objectKey}?${query}&x-oss-signature=${signature}`;
-  }
-  const ticket = { key: object.objectKey, size: object.bytes, head: sign('HEAD', ''),
-    put: sign('PUT', 'content-type:application/octet-stream\nx-oss-forbid-overwrite:true\n') };
+  const headers = Object.keys(signedHeaders).sort().map(name => `${name}:${signedHeaders[name]}\n`).join('');
+  const canonical = [method, `/${bucket}/${objectKey}`, query, headers, '', 'UNSIGNED-PAYLOAD'].join('\n');
+  const signature = hmac(signingKey, [algorithm, dateTime, scope, sha256(canonical)].join('\n')).toString('hex');
   signingKey.fill(0);
-  return ticket;
+  return `https://${bucket}.oss-${region}.aliyuncs.com/${objectKey}?${query}&x-oss-signature=${signature}`;
 }
 
-export function sealTicket(object, ticket, publicKey) {
+export function makeScopedTicket(bucket, object, credentials, now = new Date()) {
+  if (!(Date.parse(credentials.Expiration) - now.getTime() >= 255_000)) {
+    throw new Error('STS expiry too close to issue an archive ticket');
+  }
+  return { key: object.objectKey, size: object.bytes, head: signOssUrl(bucket, object.objectKey, credentials, 'HEAD', {}, now),
+    put: signOssUrl(bucket, object.objectKey, credentials, 'PUT', {
+      'content-type': 'application/octet-stream', 'x-oss-forbid-overwrite': 'true',
+    }, now) };
+}
+
+export function sealTicket(object, ticket, publicKey, control) {
   const dataKey = randomBytes(32);
   const iv = randomBytes(12);
   try {
-    const packed = gzipSync(JSON.stringify({ objects: [object], tickets: { [object.sha256]: ticket } }));
+    const inner = { objects: [object], tickets: { [object.sha256]: ticket } };
+    if (control) inner.control = control;
+    const packed = gzipSync(JSON.stringify(inner));
     const cipher = createCipheriv('aes-256-gcm', dataKey, iv);
     const sealed = Buffer.concat([cipher.update(packed), cipher.final(), cipher.getAuthTag()]);
     const wrapped = publicEncrypt({ key: publicKey, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' }, dataKey);
@@ -128,7 +137,7 @@ export async function runPilot(batch, env, fetchRequest = fetch) {
     throw new Error(`Private Drive delivery failed (${uploadState.status})`);
   }
   const token = await getOidcToken(env, fetchRequest);
-  const credentials = await assumeRole(profile, object, token, fetchRequest);
+  const credentials = await assumeObjectRole(profile, object, token, fetchRequest);
   const ticket = makeScopedTicket(profile.bucket, object, credentials);
   const envelope = sealTicket(object, ticket, key);
   const result = await fetchRequest(url, {

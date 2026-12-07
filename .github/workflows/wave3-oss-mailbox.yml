@@ -1,0 +1,30 @@
+name: Wave3 OSS private mailbox
+
+on:
+  push:
+    branches: [codex/wave3-oss-signer]
+    paths: [.github/wave3-oss-mailbox-job.json]
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: wave3-oss-private-mailbox
+  cancel-in-progress: false
+
+jobs:
+  mailbox:
+    if: github.repository == 'ruarualoud/project-d-starcraft-tmg-level3' && github.ref == 'refs/heads/codex/wave3-oss-signer'
+    permissions:
+      id-token: write
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: Sign approved objects and await private mailbox acknowledgements
+        run: node .github/wave3-oss-mailbox.mjs
+        env:
+          WAVE3_OSS_BUCKET: ${{ vars.WAVE3_OSS_BUCKET }}
