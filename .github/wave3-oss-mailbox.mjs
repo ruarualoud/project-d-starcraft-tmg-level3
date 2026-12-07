@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { assumeObjectRole, assumeScopedRole, getOidcToken, makeScopedTicket, sealTicket, signOssUrl } from './wave3-oss-ticket.mjs';
+import { assumeObjectRole, assumeScopedRole, getOidcToken, makeScopedTicket, sealMailboxPayload, sealTicket, signOssUrl } from './wave3-oss-ticket.mjs';
 
 const prefix = 'starcraft/v1/wave3/objects/';
 const mailboxKey = 'starcraft/v1/wave3/control/archive-ticket';
@@ -134,30 +134,59 @@ export function encodeMailboxEnvelope(common, envelope) {
 
 export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now = Date.now, expectedRun) {
   const events = ['push', 'workflow_dispatch'];
+  const scheduled = env.GITHUB_EVENT_NAME === 'workflow_dispatch';
   const token = await getOidcToken(env, fetchRequest, mailboxWorkflow, events);
   const bucket = env.WAVE3_OSS_BUCKET || await lookupBucket(token, fetchRequest, now);
   if (!bucketPattern.test(bucket)) throw new Error('Private OSS bucket variable unavailable');
   const ticketProfile = { ...profile, bucket };
   const controlObject = { batch: 'mailbox', objectKey: mailboxKey };
-  const mailboxCredentials = await assumeObjectRole(ticketProfile, controlObject, token, fetchRequest, 1800);
+  const mailboxCredentials = await assumeObjectRole(ticketProfile, controlObject, token, fetchRequest, scheduled ? 3600 : 1800);
   const end = now() + 13 * 60_000;
 
-  async function read() {
+  async function read(allowUnregistered = false) {
     const url = signOssUrl(bucket, mailboxKey, mailboxCredentials, 'HEAD', {}, new Date(now()));
     const response = await fetchRequest(url, { method: 'HEAD', redirect: 'error', signal: AbortSignal.timeout(12000) });
+    if (allowUnregistered && response.status === 404) return null;
     if (!response.ok) throw new Error(`Mailbox HEAD failed (${response.status})`);
     return response.headers;
   }
 
-  const initial = await read();
+  async function write(metadata, at) {
+    const url = signOssUrl(bucket, mailboxKey, mailboxCredentials, 'PUT', metadata, at);
+    const result = await fetchRequest(url, { method: 'PUT', headers: metadata, body: Buffer.alloc(0),
+      redirect: 'error', signal: AbortSignal.timeout(12000) });
+    if (!result.ok) throw new Error(`Mailbox PUT failed (${result.status})`);
+  }
+
+  const initial = await read(scheduled);
+  if (!initial || (scheduled && initial.get('content-length') === '0' && !initial.get(header('queue')))) {
+    return { acknowledged: 0, unregistered: true };
+  }
   const encoded = initial.get(header('queue'));
   const queue = decodeQueue(encoded);
   const queueIdentity = queue.items.map(({ requestId, object }) => [requestId, object.sha256]);
   if (expectedRun && sha256(JSON.stringify(queueIdentity)) !== expectedRun) throw new Error('Mailbox queue differs from the dispatched run');
+  const pollLifetime = scheduled ? 3300 : 1500;
+  let observed = initial;
   let current = readState(initial, queue);
   while (now() < end) {
     const index = current.state === 'ack' ? current.index + 1 : current.index;
-    if (index === queue.items.length) return { acknowledged: queue.items.length };
+    if (index === queue.items.length) {
+      const ttl = Number(observed.get(header('poll-until'))) - Math.floor(now() / 1000);
+      if (scheduled && !(ttl > 30 * 60)) {
+        const tick = new Date(now());
+        const poll = signOssUrl(bucket, mailboxKey, mailboxCredentials, 'HEAD', {}, tick, pollLifetime);
+        const validUntil = Math.floor(tick.getTime() / 1000) + Number(new URL(poll).searchParams.get('x-oss-expires')) - 15;
+        const renewal = sealMailboxPayload({ control: { kind: 'wave3.mailbox-head-renewal.v1', poll, validUntil } }, queue.recipient);
+        await write({
+          ...secureHeaders(encoded, 'ack', queue.items[current.index].requestId, current.attempt, current.deadline),
+          [header('poll-until')]: String(validUntil), [header('poll-renewal')]: renewal.toString('base64'),
+          [header('poll-renewal-sha256')]: sha256(renewal),
+        }, tick);
+        return { acknowledged: queue.items.length, renewed: true };
+      }
+      return { acknowledged: queue.items.length };
+    }
     const { requestId, object } = queue.items[index];
     const currentSeconds = Math.floor(now() / 1000);
     if (current.state !== 'issued' || current.deadline <= currentSeconds) {
@@ -171,18 +200,15 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
       const attempt = randomUUID();
       const ackHeaders = secureHeaders(encoded, 'ack', requestId, attempt, deadline);
       const ack = signOssUrl(bucket, mailboxKey, mailboxCredentials, 'PUT', ackHeaders, tick, 1200);
-      const poll = signOssUrl(bucket, mailboxKey, mailboxCredentials, 'HEAD', {}, tick, 1500);
+      const poll = signOssUrl(bucket, mailboxKey, mailboxCredentials, 'HEAD', {}, tick, pollLifetime);
       const envelope = sealTicket(object, ticket, queue.recipient, { requestId, attempt, ack, poll, deadline });
       const metadata = encodeMailboxEnvelope(secureHeaders(encoded, 'issued', requestId, attempt, deadline), envelope);
-      const url = signOssUrl(bucket, mailboxKey, mailboxCredentials, 'PUT', metadata, tick);
-      const published = await fetchRequest(url, { method: 'PUT', headers: metadata, body: Buffer.alloc(0),
-        redirect: 'error', signal: AbortSignal.timeout(12000) });
-      if (!published.ok) throw new Error(`Mailbox PUT failed (${published.status})`);
+      await write(metadata, tick);
       current = { state: 'issued', index, attempt, deadline };
       console.log(`Sealed mailbox ticket issued for batch ${object.batch}.`);
     }
     await delay(8500);
-    const observed = await read();
+    observed = await read();
     if (observed.get(header('queue')) !== encoded) throw new Error('Mailbox queue changed during active run');
     const next = readState(observed, queue);
     if (next.index !== current.index || next.attempt !== current.attempt || next.state === 'ready') {
@@ -195,9 +221,12 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const { run } = JSON.parse(readFileSync(new URL('./wave3-oss-mailbox-job.json', import.meta.url), 'utf8'));
-    if (!hex.test(run ?? '')) throw new Error('Opaque dispatch queue identity missing');
+    const scheduled = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+    const run = scheduled ? undefined : JSON.parse(readFileSync(new URL('./wave3-oss-mailbox-job.json', import.meta.url), 'utf8')).run;
+    if (!scheduled && !hex.test(run ?? '')) throw new Error('Opaque dispatch queue identity missing');
     const result = await runMailbox(process.env, fetch, sleep, Date.now, run);
+    if (result.unregistered) console.log('No private mailbox queue is registered.');
+    if (result.renewed) console.log('The idle mailbox polling lease was renewed privately.');
     console.log(`Verified ${result.acknowledged} mailbox acknowledgement(s).`);
   } catch (error) {
     const safe = /^(Mailbox (HEAD|PUT) failed \(\d{3}\)|RAM policy lookup failed \(\d{3}\)|STS request failed \(\d{3}, [A-Za-z0-9_.-]{1,100}\)|Mailbox ticket still awaits a verified ACK|Mailbox changed outside the current attempt|Private OSS bucket variable unavailable)$/u;

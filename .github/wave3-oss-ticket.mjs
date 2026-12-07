@@ -115,11 +115,15 @@ export function makeScopedTicket(bucket, object, credentials, now = new Date()) 
 }
 
 export function sealTicket(object, ticket, publicKey, control) {
+  const inner = { objects: [object], tickets: { [object.sha256]: ticket } };
+  if (control) inner.control = control;
+  return sealMailboxPayload(inner, publicKey);
+}
+
+export function sealMailboxPayload(inner, publicKey) {
   const dataKey = randomBytes(32);
   const iv = randomBytes(12);
   try {
-    const inner = { objects: [object], tickets: { [object.sha256]: ticket } };
-    if (control) inner.control = control;
     const packed = gzipSync(JSON.stringify(inner));
     const cipher = createCipheriv('aes-256-gcm', dataKey, iv);
     const sealed = Buffer.concat([cipher.update(packed), cipher.final(), cipher.getAuthTag()]);
