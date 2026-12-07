@@ -35,3 +35,27 @@ source-fingerprints.json lists the SHA-256 and byte length of each deployed sour
 An authorized writer on the signer branch can refresh the polling lease for an acknowledged queue by retaining its existing `run` digest in `.github/wave3-oss-mailbox-job.json`, setting `operation` to `renew-final-ack`, and updating `requestedAt` before a normal Git push. Use the current UTC timestamp for `requestedAt` so Git records a change. The signer checks the registered queue digest and its last acknowledgement before renewing. A current lease with more than 30 minutes remaining needs no write. The consumer obtains the sealed renewal through its existing private mailbox poll. Run this before that poll expires.
 
 The offline dispatch test accepts the pinned recipient public PEM. Run `node ops/wave3-mailbox/test_idle_renewal_push.mjs /path/to/recipient-public.pem` from the repository root.
+
+### Registering the next verified pair
+
+The source owner saves the approved queue and its exact gzip bytes in the private workspace.
+Stage the matching consumer profile and independent recovery attestations before dispatch.
+The authorized signer-branch push uses `operation: register-approved`, the predecessor's
+`previous` run digest, the successor's `run` digest, and `commitment` (SHA-256 of the
+exact gzip bytes). Each run digest covers the ordered compact JSON array of request ID and
+object digest pairs. Only these commitments enter the Git marker.
+
+The original worker uses its current private HEAD lease and decrypts the poll-renewal
+envelope. Its `control.intake` holds a short-lived POST form for one private, immutable
+intake object. Save the offer to an owner-only file and submit from the source workspace:
+
+    python3 -B submit_private_intake.py --offer offer.json --packed queue.json.gz --bucket "$WAVE3_OSS_BUCKET"
+
+The object contains a one-byte marker and the compressed queue in metadata. The signer
+reads it by HEAD and verifies the commitment, recipient, successor identity, and predecessor
+ACK before registering the new queue. It then uses the usual per-archive PUT, HEAD, and
+release journal. A retry of an already registered generation resumes that generation.
+Keep the prior consumer journals when switching to the staged profile.
+
+Run `node ops/wave3-mailbox/test_private_intake.mjs /path/to/recipient-public.pem` for the
+offline producer and signer checks.

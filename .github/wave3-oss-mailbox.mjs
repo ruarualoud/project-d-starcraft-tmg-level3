@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { assumeObjectRole, assumeScopedRole, getOidcToken, makeScopedTicket, sealMailboxPayload, sealTicket, signOssUrl } from './wave3-oss-ticket.mjs';
+import { admittedQueue, intakeKey, intakePost, validateAdmission } from './wave3-private-intake.mjs';
 
 const prefix = 'starcraft/v1/wave3/objects/';
 const mailboxKey = 'starcraft/v1/wave3/control/archive-ticket';
@@ -153,22 +154,28 @@ export function transitionAfterRead(headers, queue, current) {
   return next;
 }
 
-export function buildPollRenewal(bucket, credentials, recipient, at, duration) {
+export function buildPollRenewal(bucket, credentials, recipient, at, duration, intake) {
   const poll = signOssUrl(bucket, mailboxKey, credentials, 'HEAD', {}, at, duration);
   // The URL already reserves a margin before the underlying STS credentials expire.
   const validUntil = Math.floor(at.getTime() / 1000) + Number(new URL(poll).searchParams.get('x-oss-expires'));
-  const envelope = sealMailboxPayload({ control: { kind: 'wave3.mailbox-head-renewal.v1', poll, validUntil } }, recipient);
+  const envelope = sealMailboxPayload({ control: { kind: 'wave3.mailbox-head-renewal.v1', poll, validUntil, intake } }, recipient);
   return {
     [header('poll-expiry-version')]: '2', [header('poll-until')]: String(validUntil),
     [header('poll-renewal')]: envelope.toString('base64'), [header('poll-renewal-sha256')]: sha256(envelope),
   };
 }
 
-export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now = Date.now, expectedRun, renewOnly = false) {
+const queueId = queue => sha256(JSON.stringify(queue.items.map(({requestId, object}) => [requestId, object.sha256])));
+
+export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now = Date.now, expectedRun, renewOnly = false, admission) {
   const events = ['push', 'workflow_dispatch'];
   const scheduled = env.GITHUB_EVENT_NAME === 'workflow_dispatch';
   if (renewOnly && !hex.test(expectedRun ?? '')) throw new Error('An exact queue is required for lease renewal');
-  const maintainLease = scheduled || renewOnly;
+  if (admission) {
+    validateAdmission(admission);
+    if (scheduled || renewOnly || admission.run !== expectedRun) throw new Error('Invalid dispatch for private intake');
+  }
+  const maintainLease = scheduled || renewOnly || Boolean(admission);
   const token = await getOidcToken(env, fetchRequest, mailboxWorkflow, events);
   const bucket = env.WAVE3_OSS_BUCKET || await lookupBucket(token, fetchRequest, now);
   if (!bucketPattern.test(bucket)) throw new Error('Private OSS bucket variable unavailable');
@@ -192,14 +199,55 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
     if (!result.ok) throw new Error(`Mailbox PUT failed (${result.status})`);
   }
 
-  const initial = await read(scheduled);
+  let initial = await read(scheduled);
   if (!initial || (scheduled && initial.get('content-length') === '0' && !initial.get(header('queue')))) {
     return { acknowledged: 0, unregistered: true };
   }
-  const encoded = initial.get(header('queue'));
-  const queue = decodeQueue(encoded);
-  const queueIdentity = queue.items.map(({ requestId, object }) => [requestId, object.sha256]);
-  if (expectedRun && sha256(JSON.stringify(queueIdentity)) !== expectedRun) throw new Error('Mailbox queue differs from the dispatched run');
+  let encoded = initial.get(header('queue'));
+  let queue = decodeQueue(encoded);
+  if (admission && queueId(queue) === admission.previous) {
+    const old = readState(initial, queue);
+    if (old.state !== 'ack' || old.index !== queue.items.length - 1) throw new Error('Private intake requires the final acknowledgement');
+    const object = {batch: 'intake', objectKey: intakeKey(admission.commitment)};
+    const credentials = await assumeObjectRole(ticketProfile, object, token, fetchRequest);
+    async function inspectIntake() {
+      const url = signOssUrl(bucket, object.objectKey, credentials, 'HEAD', {}, new Date(now()));
+      const response = await fetchRequest(url, {method:'HEAD', redirect:'error', signal:AbortSignal.timeout(12000)});
+      if (response.status === 404 || response.status === 403) return null;
+      if (!response.ok) throw new Error(`Private intake HEAD failed (${response.status})`);
+      return admittedQueue(response.headers, admission.commitment);
+    }
+    let incoming = await inspectIntake();
+    if (!incoming) {
+      const at = new Date(now());
+      const offer = intakePost(bucket, admission.commitment, credentials, at);
+      const headers = { ...secureHeaders(encoded, 'ack', queue.items[old.index].requestId, old.attempt, old.deadline),
+        ...buildPollRenewal(bucket, mailboxCredentials, queue.recipient, at, 3300, offer) };
+      if (Object.entries(headers).reduce((n,[k,v]) => n + Buffer.byteLength(k+v), 0) > 7800) throw new Error('Private intake metadata exceeds the safe limit');
+      await write(headers, at);
+      console.log('The original worker can submit its private manifest.');
+      const until = now() + 10 * 60_000;
+      while (!incoming && now() < until) { await delay(6000); incoming = await inspectIntake(); }
+      if (!incoming) throw new Error('Private intake was not received');
+    }
+    const next = decodeQueue(incoming);
+    if (queueId(next) !== expectedRun || next.items.some(n => queue.items.some(p => p.requestId === n.requestId || p.object.sha256 === n.object.sha256))) {
+      throw new Error('Unexpected successor in private intake');
+    }
+    const check = await read();
+    const state = readState(check, queue);
+    if (check.get(header('queue')) !== encoded || state.state !== 'ack' || state.index !== old.index || state.attempt !== old.attempt) {
+      throw new Error('Predecessor changed during private intake');
+    }
+    await write({'content-type':'application/octet-stream', [header('channel')]:'v1', [header('state')]:'ready',
+      [header('queue')]:incoming}, new Date(now()));
+    initial = await read();
+    if (initial.get(header('queue')) !== incoming) throw new Error('Private intake registration was not confirmed');
+    encoded = incoming;
+    queue = next;
+  }
+  if (expectedRun && queueId(queue) !== expectedRun) throw new Error('Mailbox queue differs from the dispatched run');
+  if (admission && sha256(Buffer.from(encoded,'base64')) !== admission.commitment) throw new Error('Registered queue differs from private intake');
   const pollLifetime = maintainLease ? 3300 : 1500;
   let observed = initial;
   let current = readState(initial, queue);
@@ -244,15 +292,16 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     const scheduled = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
     const job = scheduled ? {} : JSON.parse(readFileSync(new URL('./wave3-oss-mailbox-job.json', import.meta.url), 'utf8'));
-    if (job.operation !== undefined && job.operation !== 'renew-final-ack') throw new Error('Unknown mailbox operation');
+    if (job.operation !== undefined && !['renew-final-ack','register-approved'].includes(job.operation)) throw new Error('Unknown mailbox operation');
     const run = job.run;
     if (!scheduled && !hex.test(run ?? '')) throw new Error('Opaque dispatch queue identity missing');
-    const result = await runMailbox(process.env, fetch, sleep, Date.now, run, job.operation === 'renew-final-ack');
+    const result = await runMailbox(process.env, fetch, sleep, Date.now, run, job.operation === 'renew-final-ack',
+      job.operation === 'register-approved' ? job : undefined);
     if (result.unregistered) console.log('No private mailbox queue is registered.');
     if (result.renewed) console.log('The idle mailbox polling lease was renewed privately.');
     console.log(`Verified ${result.acknowledged} mailbox acknowledgement(s).`);
   } catch (error) {
-    const safe = /^(Mailbox (HEAD|PUT) failed \(\d{3}\)|RAM policy lookup failed \(\d{3}\)|STS request failed \(\d{3}, [A-Za-z0-9_.-]{1,100}\)|Mailbox ticket still awaits a verified ACK|Mailbox changed outside the current attempt|Private OSS bucket variable unavailable)$/u;
+    const safe = /^(Mailbox (HEAD|PUT) failed \(\d{3}\)|Private intake HEAD failed \(\d{3}\)|Private intake metadata exceeds the safe limit|Private intake was not received|Private intake does not match its commitment|Registered queue differs from private intake|Private intake requires the final acknowledgement|Predecessor changed during private intake|Unexpected successor in private intake|RAM policy lookup failed \(\d{3}\)|STS request failed \(\d{3}, [A-Za-z0-9_.-]{1,100}\)|Mailbox ticket still awaits a verified ACK|Mailbox changed outside the current attempt|Private OSS bucket variable unavailable)$/u;
     console.error(safe.test(error.message) ? error.message : 'Wave3 private mailbox signer failed before confirming the next step.');
     process.exitCode = 1;
   }
