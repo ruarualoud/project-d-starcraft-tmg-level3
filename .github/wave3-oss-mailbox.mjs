@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { assumeObjectRole, assumeScopedRole, getOidcToken, makeScopedTicket, sealMailboxPayload, sealTicket, signOssUrl } from './wave3-oss-ticket.mjs';
-import { admittedQueue, intakeKey, intakePost, validateAdmission } from './wave3-private-intake.mjs';
+import { admittedQueue, firstCopySuccessorKey, firstCopySuccessorPost, intakeKey, intakePost, validateAdmission } from './wave3-private-intake.mjs';
 
 const prefix = 'starcraft/v1/wave3/objects/';
 const mailboxKey = 'starcraft/v1/wave3/control/archive-ticket';
@@ -193,7 +193,26 @@ export function buildPollRenewal(bucket, credentials, recipient, at, duration) {
 
 const queueId = queue => sha256(JSON.stringify(queue.items.map(({requestId, object}) => [requestId, object.sha256])));
 
-export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now = Date.now, expectedRun, renewOnly = false, admission) {
+function firstCopyVolumes(queue) {
+  const lead = queue.items[0].object.volumeNumber;
+  if (queue.items.length > 3 || !queue.items.every(({object}, index) =>
+    object.purpose === firstCopyPurpose && object.backupKind === 'volume' && object.volumeNumber === lead + index)) {
+    throw new Error('First-copy continuation requires a contiguous volume group');
+  }
+  return queue.items.map(({object}) => object);
+}
+
+export function firstCopySuccessor(previous, candidate) {
+  const last = firstCopyVolumes(previous).at(-1).volumeNumber;
+  if (firstCopyVolumes(candidate)[0].volumeNumber !== last + 1 ||
+      candidate.items.some(n => previous.items.some(p => p.requestId === n.requestId || p.object.sha256 === n.object.sha256))) {
+    throw new Error('Unexpected first-copy successor');
+  }
+  return candidate;
+}
+
+export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now = Date.now, expectedRun, renewOnly = false,
+  admission, followFirstCopy = false) {
   const events = ['push', 'workflow_dispatch'];
   const scheduled = env.GITHUB_EVENT_NAME === 'workflow_dispatch';
   if (renewOnly && !hex.test(expectedRun ?? '')) throw new Error('An exact queue is required for lease renewal');
@@ -201,7 +220,10 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
     validateAdmission(admission);
     if (scheduled || renewOnly || admission.run !== expectedRun) throw new Error('Invalid dispatch for private intake');
   }
-  const maintainLease = scheduled || renewOnly || Boolean(admission);
+  if (followFirstCopy && (scheduled || renewOnly || admission || !hex.test(expectedRun ?? ''))) {
+    throw new Error('First-copy continuation needs an exact explicitly dispatched predecessor');
+  }
+  const maintainLease = scheduled || renewOnly || Boolean(admission) || followFirstCopy;
   const token = await getOidcToken(env, fetchRequest, mailboxWorkflow, events);
   const bucket = env.WAVE3_OSS_BUCKET || await lookupBucket(token, fetchRequest, now);
   if (!bucketPattern.test(bucket)) throw new Error('Private OSS bucket variable unavailable');
@@ -223,6 +245,66 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
     const result = await fetchRequest(url, { method: 'PUT', headers: metadata, body: Buffer.alloc(0),
       redirect: 'error', signal: AbortSignal.timeout(12000) });
     if (!result.ok) throw new Error(`Mailbox PUT failed (${result.status})`);
+  }
+
+  async function continueFirstCopy(queue, encoded, current) {
+    const volumes = firstCopyVolumes(queue);
+    const firstVolume = volumes.at(-1).volumeNumber + 1;
+    if (firstVolume > 30) return null;
+    const successorToken = await getOidcToken(env, fetchRequest, mailboxWorkflow, events);
+    await Promise.all(volumes.map(async object => {
+      const credentials = await assumeScopedRole(ticketProfile, successorToken, fetchRequest, {
+        action: 'oss:GetObject', resource: `acs:oss:*:*:${bucket}/${object.objectKey}`, session: 'wave3-first-copy-head',
+      });
+      const url = signOssUrl(bucket, object.objectKey, credentials, 'HEAD', {}, new Date(now()));
+      const response = await fetchRequest(url, {method:'HEAD', redirect:'error', signal:AbortSignal.timeout(12000)});
+      if (!response.ok || response.headers.get('content-length') !== String(object.bytes) ||
+          response.headers.get('x-oss-hash-crc64ecma') !== object.crc64Ecma) {
+        throw new Error('First-copy predecessor failed HEAD verification');
+      }
+    }));
+    const previous = queueId(queue);
+    const objectKey = firstCopySuccessorKey(previous);
+    const credentials = await assumeObjectRole(ticketProfile, {batch:'intake', objectKey}, successorToken, fetchRequest);
+    async function inspect() {
+      const url = signOssUrl(bucket, objectKey, credentials, 'HEAD', {}, new Date(now()));
+      const response = await fetchRequest(url, {method:'HEAD', redirect:'error', signal:AbortSignal.timeout(12000)});
+      if (response.status === 404 || response.status === 403) return null;
+      if (!response.ok) throw new Error(`Private intake HEAD failed (${response.status})`);
+      return admittedQueue(response.headers);
+    }
+    let incoming = await inspect();
+    if (!incoming) {
+      const at = new Date(now());
+      const intake = firstCopySuccessorPost(bucket, previous, firstVolume, credentials, at);
+      const envelope = sealMailboxPayload({control:{intake}}, queue.recipient);
+      const metadata = { ...secureHeaders(encoded, 'ack', queue.items[current.index].requestId, current.attempt, current.deadline),
+        ...buildPollRenewal(bucket, mailboxCredentials, queue.recipient, at, 3300),
+        [header('intake')]:envelope.toString('base64'), [header('intake-sha256')]:sha256(envelope) };
+      if (Object.entries(metadata).reduce((n,[k,v]) => n + Buffer.byteLength(k+v), 0) > 7800) {
+        throw new Error('Private intake metadata exceeds the safe limit');
+      }
+      await write(metadata, at);
+      console.log(`First-copy successor offer opened for volume ${firstVolume}.`);
+      while (!incoming && now() < end - 30_000) {
+        await delay(6000);
+        incoming = await inspect();
+      }
+      if (!incoming) throw new Error('Private intake was not received');
+    }
+    const next = firstCopySuccessor(queue, decodeQueue(incoming));
+    const verification = await read();
+    const state = readState(verification, queue);
+    if (verification.get(header('queue')) !== encoded || state.state !== 'ack' ||
+        state.index !== current.index || state.attempt !== current.attempt) {
+      throw new Error('Predecessor changed during private intake');
+    }
+    await write({'content-type':'application/octet-stream', [header('channel')]:'v1', [header('state')]:'ready',
+      [header('queue')]:incoming}, new Date(now()));
+    const observed = await read();
+    if (observed.get(header('queue')) !== incoming) throw new Error('Private intake registration was not confirmed');
+    console.log(`First-copy successor registered for volume ${firstVolume}.`);
+    return {encoded:incoming, queue:next, observed};
   }
 
   let initial = await read(scheduled);
@@ -275,15 +357,26 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
   }
   if (expectedRun && queueId(queue) !== expectedRun) throw new Error('Mailbox queue differs from the dispatched run');
   if (admission && sha256(Buffer.from(encoded,'base64')) !== admission.commitment) throw new Error('Registered queue differs from private intake');
+  if (followFirstCopy) firstCopyVolumes(queue);
   const pollLifetime = maintainLease ? 3300 : 1500;
   let observed = initial;
   let current = readState(initial, queue);
+  let acknowledged = 0;
   if (renewOnly && (current.state !== 'ack' || current.index !== queue.items.length - 1)) {
     throw new Error('Mailbox renewal requires the final acknowledgement');
   }
   while (now() < end) {
     const index = current.state === 'ack' ? current.index + 1 : current.index;
     if (index === queue.items.length) {
+      if (followFirstCopy) {
+        const continuation = await continueFirstCopy(queue, encoded, current);
+        if (continuation) {
+          acknowledged += queue.items.length;
+          ({encoded, queue, observed} = continuation);
+          current = readState(observed, queue);
+          continue;
+        }
+      }
       const ttl = Number(observed.get(header('poll-until'))) - Math.floor(now() / 1000);
       if (maintainLease && (observed.get(header('poll-expiry-version')) !== '2' || !(ttl > 30 * 60))) {
         const tick = new Date(now());
@@ -291,9 +384,9 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
           ...secureHeaders(encoded, 'ack', queue.items[current.index].requestId, current.attempt, current.deadline),
           ...buildPollRenewal(bucket, mailboxCredentials, queue.recipient, tick, pollLifetime),
         }, tick);
-        return { acknowledged: queue.items.length, renewed: true };
+        return { acknowledged: acknowledged + queue.items.length, renewed: true };
       }
-      return { acknowledged: queue.items.length };
+      return { acknowledged: acknowledged + queue.items.length };
     }
     const { requestId, object } = queue.items[index];
     const currentSeconds = Math.floor(now() / 1000);
@@ -319,17 +412,18 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     const scheduled = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
     const job = scheduled ? {} : JSON.parse(readFileSync(new URL('./wave3-oss-mailbox-job.json', import.meta.url), 'utf8'));
-    if (job.operation !== undefined && !['renew-final-ack','register-approved'].includes(job.operation)) throw new Error('Unknown mailbox operation');
+    if (job.operation !== undefined && !['renew-final-ack','register-approved','follow-first-copy-187'].includes(job.operation)) throw new Error('Unknown mailbox operation');
     const run = job.run;
     if (!scheduled && !hex.test(run ?? '')) throw new Error('Opaque dispatch queue identity missing');
     const result = await runMailbox(process.env, fetch, sleep, Date.now, run, job.operation === 'renew-final-ack',
-      job.operation === 'register-approved' ? job : undefined);
+      job.operation === 'register-approved' ? job : undefined, job.operation === 'follow-first-copy-187');
     if (result.unregistered) console.log('No private mailbox queue is registered.');
     if (result.renewed) console.log('The idle mailbox polling lease was renewed privately.');
     console.log(`Verified ${result.acknowledged} mailbox acknowledgement(s).`);
   } catch (error) {
     const safe = /^(Mailbox (HEAD|PUT) failed \(\d{3}\)|Private intake HEAD failed \(\d{3}\)|Private intake metadata exceeds the safe limit|Private intake was not received|Private intake does not match its commitment|Registered queue differs from private intake|Private intake requires the final acknowledgement|Predecessor changed during private intake|Unexpected successor in private intake|RAM policy lookup failed \(\d{3}\)|STS request failed \(\d{3}, [A-Za-z0-9_.-]{1,100}\)|Mailbox ticket still awaits a verified ACK|Mailbox changed outside the current attempt|Private OSS bucket variable unavailable)$/u;
-    const message = safe.test(error.message) ? error.message : 'Wave3 private mailbox signer failed before confirming the next step.';
+    const failedPredecessor = error.message === 'First-copy predecessor failed HEAD verification';
+    const message = (safe.test(error.message) || failedPredecessor) ? error.message : 'Wave3 private mailbox signer failed before confirming the next step.';
     console.error('::error title=Wave3 mailbox::' + message);
     process.exitCode = 1;
   }

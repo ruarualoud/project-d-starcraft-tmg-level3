@@ -85,5 +85,17 @@ this purpose before opening its release journal. Once every volume is verified, 
 the signed index and usable independent recovery keys before deciding whether to retire
 the original ZIP.
 
+To follow successive 187 volume groups from an explicitly dispatched queue, set
+`operation: follow-first-copy-187` and pin `run` to the exact registered volume queue.
+After the final ACK of each group, the signer independently checks every object's
+length and CRC64 by HEAD. It sends a sealed POST offer addressed to the original
+consumer for the next one to three contiguous volumes. The consumer verifies the
+offer's predecessor and first volume against its own ledger, then uses the same
+`submit_private_intake.py` command with its packed successor. The signer rereads
+the predecessor and verifies the exact pinned source and ordered successor before
+registering it. Each offer targets a single immutable inbox object for that predecessor.
+The automatic chain stops at volume 30. Use the separately approved index registration
+after the consumer has verified the entire source stream.
+
 Run `node ops/wave3-mailbox/test_private_intake.mjs /path/to/recipient-public.pem` for the
 offline producer and signer checks.

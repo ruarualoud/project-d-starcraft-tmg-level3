@@ -6,6 +6,7 @@ import json
 import os
 import re
 import stat
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError
@@ -27,14 +28,35 @@ def private_file(path, limit):
         return data
 
 
+def intake_identity(offer, packed):
+    kind = offer['kind']
+    if kind == 'wave3.private-intake.v1':
+        digest = hashlib.sha256(packed).hexdigest()
+        check(offer['commitment'] == digest, 'offer commitment mismatch')
+        return kind, digest
+    check(kind == 'wave3.first-copy-187-successor.v1', 'unrecognized offer')
+    previous = offer['previous']
+    check(re.fullmatch('[a-f0-9]{64}', previous), 'invalid predecessor')
+    decoder = zlib.decompressobj(31)
+    data = decoder.decompress(packed, 16001)
+    check(decoder.eof and not decoder.unused_data and len(data) <= 16000, 'invalid first-copy manifest')
+    objects = [item['object'] for item in json.loads(data)['items']]
+    first = offer['firstVolume']
+    check(type(first) is int and 1 <= first <= 30 and 1 <= len(objects) <= 3 and first + len(objects) <= 31,
+          'first-copy group is outside its offer')
+    for offset, item in enumerate(objects):
+        check(item['purpose'] == 'first-copy-187-v1' and item['backupKind'] == 'volume' and
+              item['volumeNumber'] == first + offset, 'first-copy group differs from its offer')
+    return kind, previous
+
+
 def upload_fields(offer, packed, bucket, now):
-    digest = hashlib.sha256(packed).hexdigest()
     encoded = base64.b64encode(packed).decode()
     check(encoded.startswith('H4sI') and len(encoded) <= 4600, 'invalid compressed queue')
     check(re.fullmatch(r'[a-z0-9][a-z0-9-]{1,61}[a-z0-9]', bucket), 'invalid bucket')
     endpoint = 'https://' + bucket + '.oss-cn-hangzhou.aliyuncs.com/'
-    check(offer['kind'] == 'wave3.private-intake.v1' and offer['postUrl'] == endpoint and
-          offer['commitment'] == digest and re.fullmatch('[a-f0-9]{64}', offer['signature']), 'offer binding mismatch')
+    check(offer['postUrl'] == endpoint and re.fullmatch('[a-f0-9]{64}', offer['signature']), 'offer binding mismatch')
+    kind, identity = intake_identity(offer, packed)
     policy = json.loads(base64.b64decode(offer['policy'], validate=True))
     ttl = (datetime.fromisoformat(policy['expiration'].replace('Z', '+00:00')) - now).total_seconds()
     check(0 < ttl <= 750, 'expired or overlong policy')
@@ -46,7 +68,7 @@ def upload_fields(offer, packed, bucket, now):
         else:
             check(len(condition) == 1 and not fields.keys() & condition.keys(), 'duplicate policy fields')
             fields.update(condition)
-    key = 'starcraft/v1/wave3/objects/' + hashlib.sha256(('wave3.private-intake.v1/' + digest).encode()).hexdigest()
+    key = 'starcraft/v1/wave3/objects/' + hashlib.sha256((kind + '/' + identity).encode()).hexdigest()
     check(set(fields) == {'key', 'bucket', 'x-oss-date', 'x-oss-credential', 'x-oss-signature-version',
                           'x-oss-security-token', 'x-oss-forbid-overwrite', 'success_action_status'}, 'unexpected policy fields')
     check(fields.pop('bucket') == bucket and fields['key'] == key and fields['x-oss-forbid-overwrite'] == 'true'
