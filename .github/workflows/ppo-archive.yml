@@ -1,0 +1,24 @@
+name: Wake the PPO archive signer
+
+on:
+  schedule:
+    - cron: '4,19,34,49 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  dispatch:
+    if: github.repository == 'ruarualoud/project-d-starcraft-tmg-level3' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Wake the PPO issuer on its restricted signer branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST \
+            repos/ruarualoud/project-d-starcraft-tmg-level3/actions/workflows/ppo-archive.yml/dispatches \
+            -f ref=codex/ppo-oss-signer
