@@ -29,3 +29,9 @@ Omit --once to run the single-owner poll loop. A scheduled one-shot exits safely
 ## Source provenance
 
 source-fingerprints.json lists the SHA-256 and byte length of each deployed source input and each portable equivalent. The member verifier and reversible image reader are the read-only subsets the consumer uses. Provider deployment, manifests, runtime snapshots, signed URLs, private keys and state ledgers are excluded. This consumer consumes approved queues. Evidence closure, package creation, independent retention and candidate admission belong to the producer and approval workflow.
+
+### Refreshing an idle mailbox from a background Git client
+
+An authorized writer on the signer branch can refresh the polling lease for an acknowledged queue by retaining its existing `run` digest in `.github/wave3-oss-mailbox-job.json`, setting `operation` to `renew-final-ack`, and updating `requestedAt` before a normal Git push. Use the current UTC timestamp for `requestedAt` so Git records a change. The signer checks the registered queue digest and its last acknowledgement before renewing. A current lease with more than 30 minutes remaining needs no write. The consumer obtains the sealed renewal through its existing private mailbox poll. Run this before that poll expires.
+
+The offline dispatch test accepts the pinned recipient public PEM. Run `node ops/wave3-mailbox/test_idle_renewal_push.mjs /path/to/recipient-public.pem` from the repository root.
