@@ -45,8 +45,9 @@ The authorized signer-branch push uses `operation: register-approved`, the prede
 exact gzip bytes). Each run digest covers the ordered compact JSON array of request ID and
 object digest pairs. Only these commitments enter the Git marker.
 
-The original worker uses its current private HEAD lease and decrypts the poll-renewal
-envelope. Its `control.intake` holds a short-lived POST form for one private, immutable
+The original worker uses its current private HEAD lease, verifies the SHA-256 of the
+decoded `x-oss-meta-wave3-intake` envelope against `x-oss-meta-wave3-intake-sha256`,
+and decrypts the envelope. Its `control.intake` holds a short-lived POST form for one private, immutable
 intake object. Save the offer to an owner-only file and submit from the source workspace:
 
     python3 -B submit_private_intake.py --offer offer.json --packed queue.json.gz --bucket "$WAVE3_OSS_BUCKET"

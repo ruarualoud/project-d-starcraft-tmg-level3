@@ -154,11 +154,11 @@ export function transitionAfterRead(headers, queue, current) {
   return next;
 }
 
-export function buildPollRenewal(bucket, credentials, recipient, at, duration, intake) {
+export function buildPollRenewal(bucket, credentials, recipient, at, duration) {
   const poll = signOssUrl(bucket, mailboxKey, credentials, 'HEAD', {}, at, duration);
   // The URL already reserves a margin before the underlying STS credentials expire.
   const validUntil = Math.floor(at.getTime() / 1000) + Number(new URL(poll).searchParams.get('x-oss-expires'));
-  const envelope = sealMailboxPayload({ control: { kind: 'wave3.mailbox-head-renewal.v1', poll, validUntil, intake } }, recipient);
+  const envelope = sealMailboxPayload({ control: { kind: 'wave3.mailbox-head-renewal.v1', poll, validUntil } }, recipient);
   return {
     [header('poll-expiry-version')]: '2', [header('poll-until')]: String(validUntil),
     [header('poll-renewal')]: envelope.toString('base64'), [header('poll-renewal-sha256')]: sha256(envelope),
@@ -221,8 +221,9 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
     if (!incoming) {
       const at = new Date(now());
       const offer = intakePost(bucket, admission.commitment, credentials, at);
+      const envelope = sealMailboxPayload({control:{intake:offer}}, queue.recipient);
       const headers = { ...secureHeaders(encoded, 'ack', queue.items[old.index].requestId, old.attempt, old.deadline),
-        ...buildPollRenewal(bucket, mailboxCredentials, queue.recipient, at, 3300, offer) };
+        [header('intake')]:envelope.toString('base64'), [header('intake-sha256')]:sha256(envelope) };
       if (Object.entries(headers).reduce((n,[k,v]) => n + Buffer.byteLength(k+v), 0) > 7800) throw new Error('Private intake metadata exceeds the safe limit');
       await write(headers, at);
       console.log('The original worker can submit its private manifest.');
@@ -302,7 +303,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.log(`Verified ${result.acknowledged} mailbox acknowledgement(s).`);
   } catch (error) {
     const safe = /^(Mailbox (HEAD|PUT) failed \(\d{3}\)|Private intake HEAD failed \(\d{3}\)|Private intake metadata exceeds the safe limit|Private intake was not received|Private intake does not match its commitment|Registered queue differs from private intake|Private intake requires the final acknowledgement|Predecessor changed during private intake|Unexpected successor in private intake|RAM policy lookup failed \(\d{3}\)|STS request failed \(\d{3}, [A-Za-z0-9_.-]{1,100}\)|Mailbox ticket still awaits a verified ACK|Mailbox changed outside the current attempt|Private OSS bucket variable unavailable)$/u;
-    console.error(safe.test(error.message) ? error.message : 'Wave3 private mailbox signer failed before confirming the next step.');
+    const message = safe.test(error.message) ? error.message : 'Wave3 private mailbox signer failed before confirming the next step.';
+    console.error('::error title=Wave3 mailbox::' + message);
     process.exitCode = 1;
   }
 }
