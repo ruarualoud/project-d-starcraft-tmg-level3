@@ -52,19 +52,16 @@ export async function getOidcToken(env, fetchRequest, expectedWorkflow = workflo
   return token;
 }
 
-export async function assumeObjectRole(profile, object, token, fetchRequest, durationSeconds = 900) {
+export async function assumeScopedRole(profile, token, fetchRequest, { action, resource, session, durationSeconds = 900 }) {
   const policy = {
-    Version: '1', Statement: [{
-      Effect: 'Allow', Action: ['oss:GetObject', 'oss:PutObject'],
-      Resource: [`acs:oss:*:*:${profile.bucket}/${object.objectKey}`],
-    }],
+    Version: '1', Statement: [{ Effect: 'Allow', Action: action, Resource: [resource] }],
   };
   const response = await fetchRequest(`https://sts.${region}.aliyuncs.com/`, {
     ...requestOptions(), method: 'POST', body: new URLSearchParams({
       Action: 'AssumeRoleWithOIDC', Version: '2015-04-01', Format: 'JSON',
       Timestamp: new Date().toISOString().replace(/\.\d{3}Z$/u, 'Z'), SignatureNonce: randomUUID(),
       OIDCProviderArn: profile.providerArn, RoleArn: profile.roleArn, OIDCToken: token,
-      DurationSeconds: String(durationSeconds), RoleSessionName: `wave3-batch-${object.batch.replace('.', '-')}`, Policy: JSON.stringify(policy),
+      DurationSeconds: String(durationSeconds), RoleSessionName: session, Policy: JSON.stringify(policy),
     }),
   });
   const result = await response.json();
@@ -76,6 +73,13 @@ export async function assumeObjectRole(profile, object, token, fetchRequest, dur
   if (!credentials?.AccessKeyId || !credentials.AccessKeySecret || !credentials.SecurityToken ||
       !Number.isFinite(Date.parse(credentials.Expiration))) throw new Error('STS response incomplete');
   return credentials;
+}
+
+export function assumeObjectRole(profile, object, token, fetchRequest, durationSeconds = 900) {
+  return assumeScopedRole(profile, token, fetchRequest, {
+    action: ['oss:GetObject', 'oss:PutObject'], resource: `acs:oss:*:*:${profile.bucket}/${object.objectKey}`,
+    session: `wave3-batch-${object.batch.replace('.', '-')}`, durationSeconds,
+  });
 }
 
 export function signOssUrl(bucket, objectKey, credentials, method, signedHeaders = {}, now = new Date(), duration = 840) {

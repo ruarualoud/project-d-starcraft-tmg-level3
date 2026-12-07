@@ -1,10 +1,10 @@
-import { createHash, createPublicKey, randomUUID } from 'node:crypto';
+import { createHash, createHmac, createPublicKey, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { gunzipSync } from 'node:zlib';
-import { assumeObjectRole, getOidcToken, makeScopedTicket, sealTicket, signOssUrl } from './wave3-oss-ticket.mjs';
+import { assumeObjectRole, assumeScopedRole, getOidcToken, makeScopedTicket, sealTicket, signOssUrl } from './wave3-oss-ticket.mjs';
 
 const prefix = 'starcraft/v1/wave3/objects/';
 const mailboxKey = 'starcraft/v1/wave3/control/archive-ticket';
@@ -13,11 +13,69 @@ const profile = {
   providerArn: 'acs:ram::1292101266403072:oidc-provider/wave3-github-oidc',
   roleArn: 'acs:ram::1292101266403072:role/wave3-oss-signer-pilot',
 };
+const channelPolicyName = 'wave3-archive-channel-v1';
+const channelPolicyArn = `acs:ram:*:1292101266403072:policy/${channelPolicyName}`;
+const bucketPattern = /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/u;
 const solFingerprint = 'f2ac52dd54f00bef1a28f4f3c5653d3a15eba54c9d908935f70df0bd6760070d';
 const header = name => 'x-oss-meta-wave3-' + name;
 const sha256 = data => createHash('sha256').update(data).digest('hex');
 const hex = /^[0-9a-f]{64}$/u;
 const identifier = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/u;
+const encode = value => encodeURIComponent(value).replace(/[!'()*]/gu, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
+const asArray = value => Array.isArray(value) ? value : [value];
+
+export function mailboxBucket(policyVersion) {
+  if (policyVersion?.VersionId !== 'v1' || policyVersion.IsDefaultVersion !== true || typeof policyVersion.PolicyDocument !== 'string') {
+    throw new Error('Unexpected RAM mailbox policy version');
+  }
+  const raw = policyVersion.PolicyDocument;
+  const doc = JSON.parse(/^%7B/iu.test(raw) ? decodeURIComponent(raw) : raw);
+  if (doc.Version !== '1' || !Array.isArray(doc.Statement)) throw new Error('RAM mailbox policy is malformed');
+  const pairs = new Map();
+  for (const statement of doc.Statement) {
+    const actions = asArray(statement.Action);
+    if (statement.Effect === 'Allow' && actions.length === 1 && actions[0] === 'ram:GetPolicyVersion' &&
+        asArray(statement.Resource).length === 1 && asArray(statement.Resource)[0] === channelPolicyArn) continue;
+    if (statement.Effect !== 'Allow' || actions.some(action => !['oss:GetObject', 'oss:PutObject'].includes(action))) {
+      throw new Error('Unexpected actions in the mailbox policy');
+    }
+    for (const arn of asArray(statement.Resource)) {
+      const match = /^acs:oss:[^:]*:[^:]*:([^/]+)\/(.+)$/u.exec(arn ?? '');
+      if (!match || !bucketPattern.test(match[1]) || ![prefix + '*', mailboxKey].includes(match[2])) {
+        throw new Error('Unexpected resources in the mailbox policy');
+      }
+      const resource = `${match[1]}/${match[2]}`;
+      pairs.set(resource, new Set([...(pairs.get(resource) ?? []), ...actions]));
+    }
+  }
+  if (pairs.size !== 2 || [...pairs.values()].some(actions => actions.size !== 2)) throw new Error('Incomplete mailbox policy');
+  const [control, archives] = [...pairs.keys()].sort();
+  const bucket = control.slice(0, control.indexOf('/'));
+  if (control !== `${bucket}/${mailboxKey}` || archives !== `${bucket}/${prefix}*`) throw new Error('Mailbox policy covers multiple buckets');
+  return bucket;
+}
+
+async function lookupBucket(token, fetchRequest, now) {
+  const credentials = await assumeScopedRole(profile, token, fetchRequest, {
+    action: ['ram:GetPolicyVersion'], resource: channelPolicyArn,
+    session: 'wave3-mailbox-policy',
+  });
+  const params = {
+    Action: 'GetPolicyVersion', Version: '2015-05-01', Format: 'JSON', PolicyType: 'Custom',
+    PolicyName: channelPolicyName, VersionId: 'v1', AccessKeyId: credentials.AccessKeyId,
+    SecurityToken: credentials.SecurityToken, SignatureMethod: 'HMAC-SHA1', SignatureVersion: '1.0',
+    SignatureNonce: randomUUID(), Timestamp: new Date(now()).toISOString().replace(/\.\d{3}Z$/u, 'Z'),
+  };
+  const canonical = Object.keys(params).sort().map(key => `${encode(key)}=${encode(params[key])}`).join('&');
+  const signing = `POST&%2F&${encode(canonical)}`;
+  const signature = createHmac('sha1', credentials.AccessKeySecret + '&').update(signing).digest('base64');
+  const result = await fetchRequest('https://ram.aliyuncs.com/', {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(12000),
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `${canonical}&Signature=${encode(signature)}`,
+  });
+  if (!result.ok) throw new Error(`RAM policy lookup failed (${result.status})`);
+  return mailboxBucket((await result.json()).PolicyVersion);
+}
 
 export function decodeQueue(encoded) {
   if (!encoded || encoded.length > 4600 || !/^[A-Za-z0-9+/]+={0,2}$/u.test(encoded)) {
@@ -64,12 +122,12 @@ function secureHeaders(queueEncoded, state, requestId, attempt, deadline) {
 }
 
 export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now = Date.now, expectedRun) {
-  const bucket = env.WAVE3_OSS_BUCKET ?? '';
-  if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/u.test(bucket)) throw new Error('Private OSS bucket variable unavailable');
-  const ticketProfile = { ...profile, bucket };
-  const controlObject = { batch: 'mailbox', objectKey: mailboxKey };
   const events = ['push', 'workflow_dispatch'];
   const token = await getOidcToken(env, fetchRequest, mailboxWorkflow, events);
+  const bucket = env.WAVE3_OSS_BUCKET || await lookupBucket(token, fetchRequest, now);
+  if (!bucketPattern.test(bucket)) throw new Error('Private OSS bucket variable unavailable');
+  const ticketProfile = { ...profile, bucket };
+  const controlObject = { batch: 'mailbox', objectKey: mailboxKey };
   const mailboxCredentials = await assumeObjectRole(ticketProfile, controlObject, token, fetchRequest, 1800);
   const end = now() + 13 * 60_000;
 
@@ -136,7 +194,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const result = await runMailbox(process.env, fetch, sleep, Date.now, run);
     console.log(`Verified ${result.acknowledged} mailbox acknowledgement(s).`);
   } catch (error) {
-    const safe = /^(Mailbox (HEAD|PUT) failed \(\d{3}\)|STS request failed \(\d{3}, [A-Za-z0-9_.-]{1,100}\)|Mailbox ticket still awaits a verified ACK|Mailbox changed outside the current attempt|Private OSS bucket variable unavailable)$/u;
+    const safe = /^(Mailbox (HEAD|PUT) failed \(\d{3}\)|RAM policy lookup failed \(\d{3}\)|STS request failed \(\d{3}, [A-Za-z0-9_.-]{1,100}\)|Mailbox ticket still awaits a verified ACK|Mailbox changed outside the current attempt|Private OSS bucket variable unavailable)$/u;
     console.error(safe.test(error.message) ? error.message : 'Wave3 private mailbox signer failed before confirming the next step.');
     process.exitCode = 1;
   }
