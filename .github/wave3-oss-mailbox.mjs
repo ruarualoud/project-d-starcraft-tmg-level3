@@ -153,6 +153,17 @@ export function transitionAfterRead(headers, queue, current) {
   return next;
 }
 
+export function buildPollRenewal(bucket, credentials, recipient, at, duration) {
+  const poll = signOssUrl(bucket, mailboxKey, credentials, 'HEAD', {}, at, duration);
+  // The URL already reserves a margin before the underlying STS credentials expire.
+  const validUntil = Math.floor(at.getTime() / 1000) + Number(new URL(poll).searchParams.get('x-oss-expires'));
+  const envelope = sealMailboxPayload({ control: { kind: 'wave3.mailbox-head-renewal.v1', poll, validUntil } }, recipient);
+  return {
+    [header('poll-expiry-version')]: '2', [header('poll-until')]: String(validUntil),
+    [header('poll-renewal')]: envelope.toString('base64'), [header('poll-renewal-sha256')]: sha256(envelope),
+  };
+}
+
 export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now = Date.now, expectedRun) {
   const events = ['push', 'workflow_dispatch'];
   const scheduled = env.GITHUB_EVENT_NAME === 'workflow_dispatch';
@@ -194,15 +205,11 @@ export async function runMailbox(env, fetchRequest = fetch, delay = sleep, now =
     const index = current.state === 'ack' ? current.index + 1 : current.index;
     if (index === queue.items.length) {
       const ttl = Number(observed.get(header('poll-until'))) - Math.floor(now() / 1000);
-      if (scheduled && !(ttl > 30 * 60)) {
+      if (scheduled && (observed.get(header('poll-expiry-version')) !== '2' || !(ttl > 30 * 60))) {
         const tick = new Date(now());
-        const poll = signOssUrl(bucket, mailboxKey, mailboxCredentials, 'HEAD', {}, tick, pollLifetime);
-        const validUntil = Math.floor(tick.getTime() / 1000) + Number(new URL(poll).searchParams.get('x-oss-expires')) - 15;
-        const renewal = sealMailboxPayload({ control: { kind: 'wave3.mailbox-head-renewal.v1', poll, validUntil } }, queue.recipient);
         await write({
           ...secureHeaders(encoded, 'ack', queue.items[current.index].requestId, current.attempt, current.deadline),
-          [header('poll-until')]: String(validUntil), [header('poll-renewal')]: renewal.toString('base64'),
-          [header('poll-renewal-sha256')]: sha256(renewal),
+          ...buildPollRenewal(bucket, mailboxCredentials, queue.recipient, tick, pollLifetime),
         }, tick);
         return { acknowledged: queue.items.length, renewed: true };
       }
