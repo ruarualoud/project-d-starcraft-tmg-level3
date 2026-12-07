@@ -64,5 +64,12 @@ finishes already journaled transactions and admits new pinned items while space 
 that reserve, including while another test is running. The room controller retains its
 own build minimum. Omitting this setting preserves the pending-build emergency policy.
 
+For a TAR whose derivative ZIP was already released, the approved object also pins
+`sourceZipReleaseReceiptSha256`, the SHA-256 of the exact original compressed receipt
+at `run_dir/private/wave3-zip-only-release/<batch>.receipt.json.gz`. The worker binds
+that receipt to the ZIP identity, signed TAR, independent volume and index, then checks
+each canonical member. A previously released ZIP contributes zero to the current
+release. Its original allocation remains in the historical field of the acknowledgement.
+
 Run `node ops/wave3-mailbox/test_private_intake.mjs /path/to/recipient-public.pem` for the
 offline producer and signer checks.

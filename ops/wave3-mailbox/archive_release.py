@@ -13,7 +13,7 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.serialization import load_der_public_key
 
-from wave3_mailbox import Hold, atomic, fsync_directory, parse, require, sha, utc
+from wave3_mailbox import Hold, atomic, fsync_directory, parse, private_bytes, require, sha, unzip, utc
 
 
 from archive_member_verifier import make_guard
@@ -182,6 +182,45 @@ class Archives:
             require((length, digest) == (record['bytes'], record['sha256']), 'canonical_member_changed_after_release')
         return recorded
 
+    def prior_zip_release(self, obj, tar, bundle, index):
+        digest = obj.get('sourceZipReleaseReceiptSha256')
+        require(isinstance(digest, str) and re.fullmatch('[0-9a-f]{64}', digest),
+                'invalid_prior_zip_receipt_digest')
+        require(not os.path.lexists(bundle), 'previously_released_zip_reappeared')
+        root = self.run / 'private' / 'wave3-zip-only-release'
+        require(root.resolve() == root, 'prior_zip_receipt_directory_changed')
+        raw = private_bytes(root / (obj['batch'] + '.receipt.json.gz'), 3 << 20)
+        require(sha(raw) == digest, 'prior_zip_receipt_digest_mismatch')
+        old = parse(unzip(raw, 8 << 20))
+        require(old.get('schema') == 'wave3.zip_only_independent_recovery.v1'
+                and old.get('status') == 'released' and old.get('batch') == obj['batch']
+                and old.get('independent_encrypted_recovery_objects_preserved') is True
+                and old.get('plaintext_canonical_members_preserved') is True
+                and isinstance(old.get('unlinked_at'), str) and old['unlinked_at'],
+                'incomplete_prior_zip_release')
+        require((old.get('source_path'), old.get('retained_signed_tar'), old.get('retained_index')) ==
+                (str(bundle), str(tar), str(index)), 'prior_zip_paths_mismatch')
+        identity_before = old.get('identity_before')
+        require(isinstance(identity_before, list) and len(identity_before) == 6 and
+                (identity_before[0], identity_before[1], identity_before[2], identity_before[5]) ==
+                (obj['sourceDevice'], obj['sourceZipInode'], obj['sourceZipBytes'], 1) and
+                (old.get('zip_bytes'), old.get('zip_sha256'), old.get('allocated_bytes')) ==
+                (obj['sourceZipBytes'], obj['sourceZipSha256'], obj['sourceZipAllocatedBytes']),
+                'prior_zip_identity_mismatch')
+        evidence = old.get('drive_metadata_attestation', {})
+        for kind, expected in (
+                ('volume', (obj['sourceVolumeId'], obj['bytes'], obj['sha256'])),
+                ('index', (obj['sourceIndexId'], obj['sourceIndexBytes'], obj['sourceIndexSha256']))):
+            ref = evidence.get(kind, {})
+            require((ref.get('id'), ref.get('bytes'), ref.get('sha') or ref.get('sha256')) == expected,
+                    'prior_zip_recovery_reference_mismatch')
+        mapping = old.get('canonical_member_mapping', {})
+        require(isinstance(mapping, dict) and len(mapping) == old.get('canonical_members') == obj['canonicalMembers']
+                and old.get('local_tar_verified_signatures') == obj['verifiedSignatures'], 'prior_zip_mapping_mismatch')
+        return mapping, {'status': 'previously_released', 'path': str(bundle), 'sha256': obj['sourceZipSha256'],
+                         'receipt_sha256': digest, 'allocated_bytes': 0, 'historical_released_at': old['unlinked_at'],
+                         'historical_allocated_bytes': old['allocated_bytes']}
+
     def head_proof(self, head, obj):
         h = head.headers
         require(head.status == 200 and h.get('content-length') == str(obj['bytes'])
@@ -219,7 +258,15 @@ class Archives:
         path = self.journal(request)
         record = parse(path.read_bytes()) if path.exists() else {'request': request, 'object': obj, 'files': {}}
         require(record['object'] == obj and record['request'] == request, 'journal_scope_mismatch')
-        record['canonical'] = self.canonical(bundle, obj, metadata, record.get('canonical'))
+        mapping = record.get('canonical')
+        previous_zip = 'sourceZipReleaseReceiptSha256' in obj
+        if previous_zip:
+            old_mapping, old_zip = self.prior_zip_release(obj, tar, bundle, index)
+            require(mapping is None or mapping == old_mapping, 'prior_zip_mapping_changed')
+            require(record['files'].get('zip', old_zip) == old_zip, 'prior_zip_release_changed')
+            record['files']['zip'] = old_zip
+            mapping = old_mapping
+        record['canonical'] = self.canonical(bundle, obj, metadata, mapping)
         key = obj['objectKey']
         fresh()
         head = self.transport.call('HEAD', urls['head'], key)
@@ -240,12 +287,17 @@ class Archives:
             require(record['files'].get('tar', {}).get('status') in ('unlink_intent', 'released'), 'tar_missing_without_intent')
         record['head'] = self.head_proof(head, obj)
         atomic(path, record)
-        for kind, local in (('tar', tar), ('zip', bundle)):
+        fresh()
+        if previous_zip:
+            require(not os.path.lexists(bundle), 'previously_released_zip_reappeared')
+        self.release_file(path, record, tar, obj, 'tar', obj['sha256'])
+        if previous_zip:
+            require(not os.path.lexists(bundle), 'previously_released_zip_reappeared')
+        else:
             fresh()
-            digest = obj['sha256'] if kind == 'tar' else obj['sourceZipSha256']
-            self.release_file(path, record, local, obj, kind, digest)
-        require(all(record['files'].get(k, {}).get('status') == 'released' for k in ('tar', 'zip')),
-                'release_incomplete')
+            self.release_file(path, record, bundle, obj, 'zip', obj['sourceZipSha256'])
+        require(record['files']['tar']['status'] == 'released' and
+                record['files']['zip']['status'] == ('previously_released' if previous_zip else 'released'), 'release_incomplete')
         record['completed_at_utc'] = utc().isoformat()
         atomic(path, record)
 
@@ -290,7 +342,8 @@ class Archives:
                     'capacity_event_id': (q['queue_watch'].get('capacity_handoff') or {}).get('id'),
                     'running_jobs': q.get('running_jobs'), 'last_nonpreview_dual_signed': self.last_nonpreview(),
                     'released': {k: {a: r.get(a) for a in ('allocated_bytes', 'available_before', 'available_after',
-                                      'available_on_recovery', 'status')} for k, r in item['files'].items()},
+                                      'available_on_recovery', 'status', 'historical_allocated_bytes', 'receipt_sha256')}
+                                      for k, r in item['files'].items()},
                     'oss_body_gets': 0}
         atomic(self.archive / f'OSS-wave3-mailbox-{item["object"]["batch"]}-proof.json', overview)
         atomic(self.archive / 'OSS-wave3-mailbox-latest-status.json', overview)

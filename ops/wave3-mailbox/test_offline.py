@@ -438,7 +438,7 @@ class Offline(unittest.TestCase):
         self.assertEqual(durable['files']['tar']['status'], 'released')
         self.assertTrue(durable['files']['tar']['recovered_after_unlink'])
 
-    def test_actual_archive_pipeline_preserves_files_on_bad_head_then_resumes(self):
+    def archive_fixture(self):
         local = self.home / 'sandbox'
         archive = local / 'archive'
         stage = archive / '100'
@@ -499,19 +499,95 @@ class Offline(unittest.TestCase):
                'sourceZipAllocatedBytes': zs.st_blocks * 512, 'canonicalMembers': 1, 'verifiedSignatures': 1,
                'sourceIndexBytes': index.stat().st_size, 'sourceVolumeId': 'fixture-volume',
                'sourceIndexId': 'fixture-index', 'sourceIndexSha256': index_sha}
-        h.obj, h.bad_crc = obj, True
-        with patch.object(worker, 'sender_ed25519_spki', sha(cert), create=True):
-            with self.assertRaisesRegex(Hold, 'oss_head_integrity_mismatch'):
-                worker.consume(self.request, obj, {'head': 'fixture', 'put': 'fixture'}, lambda: None)
-            self.assertTrue(source.exists() and plain.exists())
-            h.bad_crc = False
+        h.obj = obj
+        worker.sender_ed25519_spki = sha(cert)
+        return worker, obj, source, plain, index, canonical, h
+
+    def test_actual_archive_pipeline_preserves_files_on_bad_head_then_resumes(self):
+        worker, obj, source, plain, index, canonical, h = self.archive_fixture()
+        h.bad_crc = True
+        with self.assertRaisesRegex(Hold, 'oss_head_integrity_mismatch'):
             worker.consume(self.request, obj, {'head': 'fixture', 'put': 'fixture'}, lambda: None)
-            self.assertTrue(canonical.exists() and index.exists())
-            self.assertFalse(source.exists() or plain.exists())
-            worker.consume(self.request, obj, {'head': 'fixture', 'put': 'fixture'}, lambda: None)
+        self.assertTrue(source.exists() and plain.exists())
+        h.bad_crc = False
+        worker.consume(self.request, obj, {'head': 'fixture', 'put': 'fixture'}, lambda: None)
+        self.assertTrue(canonical.exists() and index.exists())
+        self.assertFalse(source.exists() or plain.exists())
+        worker.consume(self.request, obj, {'head': 'fixture', 'put': 'fixture'}, lambda: None)
         self.assertEqual(h.put_calls, 1)
         j = json.loads(worker.journal(self.request).read_bytes())
         self.assertEqual({e['status'] for e in j['files'].values()}, {'released'})
+
+    def test_prior_zip_uses_real_receipt_after_admission_and_counts_only_tar(self):
+        worker, obj, tar, bundle, index, canonical, transport = self.archive_fixture()
+        worker.archive_reserve_bytes = 280
+        atomic(worker.checkpoint, {'old_sha': OLD, 'storage_watch': {'build_min_bytes': 100}, 'queue': []})
+        meta = json.loads((worker.archive / '100.verified.json').read_bytes())
+        mapping = worker.canonical(bundle, obj, meta, None)
+        original_zip = bundle.read_bytes()
+        old = {'schema': 'wave3.zip_only_independent_recovery.v1', 'batch': '100', 'status': 'released',
+               'independent_encrypted_recovery_objects_preserved': True, 'plaintext_canonical_members_preserved': True,
+               'source_path': str(bundle), 'retained_signed_tar': str(tar), 'retained_index': str(index),
+               'identity_before': [obj['sourceDevice'], obj['sourceZipInode'], obj['sourceZipBytes'], 0, 0, 1],
+               'allocated_bytes': obj['sourceZipAllocatedBytes'], 'zip_bytes': obj['sourceZipBytes'],
+               'zip_sha256': obj['sourceZipSha256'], 'unlinked_at': '2026-12-07T10:00:00Z',
+               'drive_metadata_attestation': json.loads((worker.home / 'drive-attestation.json').read_bytes())['100'],
+               'canonical_members': 1, 'canonical_member_mapping': mapping, 'local_tar_verified_signatures': 1}
+        receipt = worker.run / 'private' / 'wave3-zip-only-release' / '100.receipt.json.gz'
+        receipt.parent.mkdir(parents=True)
+
+        def bind(document):
+            payload = gzip.compress(json.dumps(document).encode())
+            receipt.write_bytes(payload)
+            receipt.chmod(0o600)
+            obj['sourceZipReleaseReceiptSha256'] = sha(payload)
+
+        def consume():
+            worker.consume(self.request, obj, {'head': 'fixture', 'put': 'fixture'}, lambda: None)
+
+        bind(old)
+        with patch('archive_release.count_free', return_value=280):
+            with self.assertRaisesRegex(Hold, 'archive_reserve_already_available'):
+                worker.admit_new(self.request, obj)
+        with self.assertRaisesRegex(Hold, 'previously_released_zip_reappeared'):
+            consume()
+        bundle.unlink()
+        obj['sourceZipReleaseReceiptSha256'] = '0' * 64
+        with self.assertRaisesRegex(Hold, 'prior_zip_receipt_digest_mismatch'):
+            consume()
+        for updates, reason in [({'retained_index': str(tar)}, 'prior_zip_paths_mismatch'),
+                                ({'zip_sha256': '0' * 64}, 'prior_zip_identity_mismatch'),
+                                ({'status': 'unlink_intent'}, 'incomplete_prior_zip_release'),
+                                ({'drive_metadata_attestation': {}}, 'prior_zip_recovery_reference_mismatch')]:
+            bind({**old, **updates})
+            with self.assertRaisesRegex(Hold, reason):
+                consume()
+        bind(old)
+        canonical.write_text('changed')
+        with self.assertRaisesRegex(Hold, 'canonical_member_changed_after_release'):
+            consume()
+        canonical.write_text(OLD)
+        self.assertFalse(worker.journal(self.request).exists())
+        with patch('archive_release.count_free', return_value=279):
+            worker.admit_new(self.request, obj)
+        transport.bad_crc = True
+        with self.assertRaisesRegex(Hold, 'oss_head_integrity_mismatch'):
+            consume()
+        self.assertTrue(tar.exists())
+        self.assertFalse(worker.journal(self.request).exists())
+        transport.bad_crc = False
+        consume()
+        consume()
+        self.assertEqual(transport.put_calls, 1)
+        files = json.loads(worker.journal(self.request).read_bytes())['files']
+        self.assertEqual(files['zip']['status'], 'previously_released')
+        self.assertEqual(files['zip']['allocated_bytes'], 0)
+        self.assertEqual(files['zip']['historical_allocated_bytes'], obj['sourceZipAllocatedBytes'])
+        self.assertEqual(files['tar']['allocated_bytes'], obj['sourceAllocatedBytes'])
+        bundle.write_bytes(original_zip)
+        with self.assertRaisesRegex(Hold, 'previously_released_zip_reappeared'):
+            consume()
+        self.assertTrue(index.exists() and canonical.exists() and bundle.exists())
 
 
 if __name__ == '__main__':
