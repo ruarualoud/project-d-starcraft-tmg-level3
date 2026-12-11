@@ -547,6 +547,10 @@ const reviewedPlacements = Object.freeze({
     effectKind: 'entry_edge_place', maxDistanceMilliInches: 18000,
   },
 });
+export function isOfficialReviewedRelocationDefinitionV2(definitionId) {
+  return Object.hasOwn(reviewedPlacements, definitionId);
+}
+
 export function isOfficialReviewedReserveAmbushV2(definitionId) {
   return reviewedPlacements[definitionId]?.effectKind === 'entry_edge_place';
 }

@@ -30,6 +30,7 @@ export interface BattlefieldWeaponRangeReferenceV1 {
   projectedRangeMilliInches: number | null;
 }
 export interface BattlefieldAreaV1 extends BattlefieldPointV1 {
+  visualMarker?: boolean;
   id: string; kind: "terrain" | "marker" | "token"; label: string; sourceTokenId?: string;
   shape: BattlefieldBaseShape | null; widthMilliInches: number | null;
   depthMilliInches: number | null; rotationDegrees: number; geometryRenderable: boolean;

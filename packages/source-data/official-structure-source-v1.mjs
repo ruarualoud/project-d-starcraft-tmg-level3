@@ -4,6 +4,7 @@ import { verifyOfficialAbilityEffectIrCatalogueV1 } from './official-ability-eff
 
 const records = new Map([
   ['unit:auto_turret/structure-any-phase@1', 'army_units:auto_turret'],
+  ['unit:point_defense_drone/structure-any-phase@1', 'army_units:point_defense_drone'],
   ['unit:pylon/structure-any-phase@1', 'army_units:pylon'],
   ['unit:omega_worm/structure-any-phase@1', 'army_units:omega_worm'],
   ['unit:sabotage_drone/structure-any-phase@1', 'army_units:sabotage_drone'],

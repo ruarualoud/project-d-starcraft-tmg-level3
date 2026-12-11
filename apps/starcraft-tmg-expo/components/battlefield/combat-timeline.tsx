@@ -44,6 +44,13 @@ const triggerLabels: Record<string, Label> = {
   after_place: ["放置后", "After placement"], charge_declared: ["宣告冲锋后", "After charge declaration"],
 };
 const reactionLabels: Record<string, Label> = {
+  fire_wall_triggered_before_movement: ["移动触发火墙", "Movement triggered Fire Wall"],
+  automatic_hits_armour_prepared: ["自动命中，准备护甲骰", "Automatic hits, prepare armour"],
+  automatic_hits_armour_pool_rolled: ["自动命中护甲掷骰", "Automatic hits armour roll"],
+  automatic_hits_saved_pools_resumed: ["继续结算自动命中", "Resume automatic hits"],
+  automatic_hits_damage: ["自动命中伤害", "Automatic hits damage"],
+  automatic_hits_complete: ["自动命中结算完成", "Automatic hits completed"],
+  fire_wall_movement_resumed: ["火墙结算后继续移动", "Movement resumed after Fire Wall"],
   reaction_window_opened: ["打开反应窗口", "Reaction window opened"],
   reaction_priority_advanced: ["交给下一席", "Priority advanced"],
   reaction_priority_passed: ["跳过本次反应", "Reaction declined"],

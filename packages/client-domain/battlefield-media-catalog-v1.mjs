@@ -42,7 +42,7 @@ const BATTLEFIELD_MAP_MEDIA = Object.freeze([
   })));
 
 const UNIT_KEYS = Object.freeze([
-  "marine", "marauder", "medic", "goliath",
+  "marine", "marauder", "medic", "goliath", "raven",
   "zergling", "roach", "hydralisk", "queen",
 ]);
 const INTERNAL_PREFIXES = Object.freeze({
@@ -59,7 +59,7 @@ function normalizeUnitKey(value) {
   const officialId = candidate.replace(/^army_units:/, "");
   if (Object.hasOwn(wave3UnitMedia, officialId)) return officialId;
   // Saved rooms before catalogue keys used simple seat and copy suffixes.
-  const legacyId = officialId.match(/^(?:(?:player[12]|p[12]|terran|zerg|protoss)[-_ ])?(marine|zergling|roach|medic|goliath|marauder|queen|hydralisk)(?:[-_ ]\d+)?$/)?.[1];
+  const legacyId = officialId.match(/^(?:(?:player[12]|p[12]|terran|zerg|protoss)[-_ ])?(marine|zergling|roach|medic|goliath|marauder|queen|hydralisk|raven)(?:[-_ ]\d+)?$/)?.[1];
   return legacyId ?? null;
 }
 

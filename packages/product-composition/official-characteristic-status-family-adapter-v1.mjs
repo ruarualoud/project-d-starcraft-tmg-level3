@@ -342,7 +342,7 @@ const scarabNimbleSourceHashes = new Map([
   ['solarite_scarab', 'cfa0dfbcea77d6a29ad56bb4a8e2030963febbbd1047fedf27985c72bb71f7ba'],
 ]);
 
-function compileRoute(definition, { explicitRelease = false } = {}) {
+function compileRoute(definition, { explicitRelease = false, allowUnrecognized = false } = {}) {
   const name = definition.definitionName;
   const text = definition.sourceText;
   const restrictionSpec = compileAlarakCharacteristic(definition) || compileOfficialInfestationRestrictionSpecV1(definition) || compileOfficialUniversalCarrierSpecV1(definition)
@@ -804,9 +804,15 @@ function compileRoute(definition, { explicitRelease = false } = {}) {
     spec = { effectKind: "we_stand_as_one", actionKind: "query_modifier",
       keyword: "precision", value: 2, requiresOtherFriendlyEngagement: true };
   }
+  if (!spec && allowUnrecognized) return null;
   if (!spec) fail("CHARACTERISTIC_STATUS_DEFINITION_COMPILER_UNRECOGNIZED",
     `${definition.recordKey}:${name}`);
   return seal(baseSpec(definition, spec), "routeHash");
+}
+
+// Discovery uses the same source-pattern compiler as the strict construction pass.
+export function officialReleaseCharacteristicEffectKindV1(definition) {
+  return compileRoute(definition, { explicitRelease: true, allowUnrecognized: true })?.effectKind ?? null;
 }
 
 export function createOfficialCharacteristicStatusFamilySourceBundleV1(input = {}) {

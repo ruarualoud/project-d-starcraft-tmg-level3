@@ -1,3 +1,4 @@
+import {officialGlidingModelIdsV1,prepareOfficialGlidingPlacementsV1,applyOfficialGlidingPlacementsV1} from './official-pvp-drone-displacement-v1.mjs';
 import { OFFICIAL_SEEK_BLOODSHED_ID, hasOfficialSlayerTerrainDirectionsV1, hasOfficialSlayerCertifiedDirectionsV1, hasOfficialSlayerCompoundTerrainV1,
   hasOfficialSlayerDirectedActionsV1, hasOfficialSlayerElevatedDirectionsV1, officialSlayerFormationTerrainV1 }
   from './official-slayer-bloodshard-v1.mjs';
@@ -799,6 +800,7 @@ function domainFor(state, sideKey, piece, actionType, context) {
       pieceId: piece.id, assumeDeployed: actionType === 'deploy',
     }).horizontalCoherencyMilliInches
     : milli(context.profile.movementProfile.horizontalCoherencyInches);
+  const glidingIds = officialGlidingModelIdsV1(state);
   const core = {
     schemaVersion: "starcraft_tmg_official_parameter_domain_v1",
     semanticVersion: "1.0.0",
@@ -818,6 +820,8 @@ function domainFor(state, sideKey, piece, actionType, context) {
       coordinateUnit: "milli-inch", maxRawPathPoints: MAX_RAW_PATH_POINTS,
       maxCanonicalPathPoints: MAX_CANONICAL_PATH_POINTS,
       exactRemainingPlacementCount: profiles.length - 1,
+      ...(glidingIds.length ? {modelDisplacements:{type:'array',items:{type:'object',required:['modelId','coordinate'],
+        properties:{modelId:{enum:glidingIds},coordinate:{type:'world_point_milli_inches'}}}}}:{}),
       ...officialGapInputContractV1(state),
       optional: state.officialModelGapTransitPolicy?.version === "2.0.0"
         ? ["elevationTransitions"] : ["elevationTransitions", "gapMouths", "coherencyGapMouths"],
@@ -1878,7 +1882,8 @@ function instantiateSpatialGeometry(state, domain, parameters, preserveWaypoints
     }
     if(parameters?.leadingOutcome==="placed"){parameters={...parameters};delete parameters.leadingOutcome;}
   }
-  if (!parametersAllowed(domain.actionType, parameters)) {
+  if (!parametersAllowed(domain.actionType, parameters?.modelDisplacements && domain.parameterSchema.modelDisplacements
+    ? Object.fromEntries(Object.entries(parameters).filter(([key])=>key!=='modelDisplacements')) : parameters)) {
     fail("SELECTED_SPATIAL_PARAMETERS_INVALID");
   }
   const gapInputs = canonicalOfficialGapInputsV1(state, parameters);
@@ -1907,12 +1912,14 @@ function instantiateSpatialGeometry(state, domain, parameters, preserveWaypoints
   const path = canonicalPath(start, parameters.path, domain, domain.actionType, preserveWaypoints);
   if (segment) verifyDeployInward(segment, path);
   const localEntry = segment?.kind === 'unit_base_perimeter';
-  const modelGaps = assertPathBoardAndModels(state, piece, leadingModel, path, domain, domain.actionType, segment);
-  const crossedForceFieldTokenIdsValue = crossedForceFieldTokenIds(
-    state, piece, leadingModel, path);
   const endpoint = path.points.at(-1);
   const placements = canonicalPlacements(domain, leadingModelId,
     parameters.placements, endpoint);
+  const gliding = prepareOfficialGlidingPlacementsV1(state,piece,leadingModel,placements,parameters.modelDisplacements);
+  if (gliding.placements.length) state = gliding.state;
+  const modelGaps = assertPathBoardAndModels(state, piece, leadingModel, path, domain, domain.actionType, segment);
+  const crossedForceFieldTokenIdsValue = crossedForceFieldTokenIds(
+    state, piece, leadingModel, path);
   const crossedForceWallTokenIds = assertForceWallTraversal(state, piece, leadingModel, path, placements);
   if (localEntry) {
     assertUnitEntryElevation(state,segment,placements);
@@ -1942,6 +1949,7 @@ function instantiateSpatialGeometry(state, domain, parameters, preserveWaypoints
     placements: placements.filter((entry) => entry.modelId !== leadingModelId)
       .map((entry) => clone(entry)),
     elevationTransitions: clone(parameters.elevationTransitions || []),
+    ...(gliding.placements.length ? {modelDisplacements:gliding.placements.map(({modelId,coordinate})=>({modelId,coordinate}))} : {}),
     ...gapInputs,
   };
   const planBody = {
@@ -1950,6 +1958,7 @@ function instantiateSpatialGeometry(state, domain, parameters, preserveWaypoints
     sideKey: domain.sideKey, pieceId: piece.id, leadingModelId,
     ...(hasOfficialModelGapTransitPolicyV13(state) ? { hostDerivedModelGapCertificates: modelGaps } : {}),
     domainId: domain.domainId, canonicalParameters,
+    ...(gliding.placements.length ? {glidingPlacements:gliding.placements}:{}),
     canonicalPath: path, finalModelPositions: placements,
     distanceTravelledInches: path.distanceMilliInches / 1000,
     speedAllowanceInches: domain.constraints.speedAllowanceInches,
@@ -3388,6 +3397,10 @@ function commitSpatialMovement(stateInput, actionInput, options, lungeAuthorizat
   const state = clone(stateInput);
   const piece = state.pieces.find((entry) => entry.id === actionInput.pieceId);
   const events = [];
+  if (actionInput.spatialPlan.glidingPlacements) {
+    applyOfficialGlidingPlacementsV1(state,actionInput.spatialPlan.glidingPlacements);
+    for (const row of actionInput.spatialPlan.glidingPlacements) events.push({type:'gliding_model_displaced',...row});
+  }
   if (actionInput.actionType === 'run' && state.pendingOfficialHighlordRun?.pieceId === piece.id) {
     events.push({ type: 'alarak_granted_run_completed', ...state.pendingOfficialHighlordRun,
       spatialPlanHash: actionInput.spatialPlan.spatialPlanHash });

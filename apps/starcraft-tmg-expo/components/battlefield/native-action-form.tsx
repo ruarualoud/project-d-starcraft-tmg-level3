@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { describeNativeActionFormV1, nativeActionFormDefaultsV1,
   compileNativeActionFormValuesV1, nativeCasualtyOptionLabelsV1 } from '../../../../packages/client-domain/native-action-form-v1.mjs';
-import { canAssignCloseCombatDiceV1 } from '../../../../packages/product-composition/official-selected-roster-attack-allocation-contract-v1.mjs';
+import { canAssignCloseCombatDiceV1, closeCombatAllocationBudgetV1 } from '../../../../packages/product-composition/official-selected-roster-attack-allocation-contract-v1.mjs';
 
 type Descriptor = { type?: string; const?: unknown; enum?: unknown[];
   properties?: Record<string, Descriptor>; required?: string[]; items?: Descriptor;
@@ -154,9 +154,7 @@ export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tok
   const flamerModel = flamerFight ? values.attackerModelId : undefined;
   const contributingModels = constraints?.declineCloseRanksContributingModelIds ?? [];
   const dicePerModel = constraints?.declineCloseRanksEffectiveRateOfAttack ?? 0;
-  const nativeBudget = values.closeRanksMode === "decline" ? constraints?.declineCloseRanksAttackDice : undefined;
-  const baseBudget = nativeBudget === undefined ? undefined
-    : Math.max(0, nativeBudget - (contributingModels.includes(flamerModel) ? dicePerModel : 0));
+  const baseBudget = closeCombatAllocationBudgetV1(constraints, values.closeRanksMode, flamerModel);
   const allocations: { targetUnitId: string; dice: number }[] = Array.isArray(values.allocations) ? values.allocations : [];
   const bloodshardTargets = new Set(constraints?.bloodshardTargetUnitIds);
   const targetChoices = (form.fields.allocations as Descriptor | undefined)?.items?.properties?.targetUnitId?.enum ?? [];
@@ -206,7 +204,10 @@ export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tok
         ? "选一项增益，再按表单选择支付卡并预览。效果按体型覆盖符合条件的在场友军，持续到本轮结束，无需选目标或检查视线。上一轮用过的效果本轮不能重复。"
         : "选择本步骤需要的目标、支付或站位，再预览。"}</Text>
     {form.disengageRemoval && <Text style={styles.hint}>选定领队和其他模型的结果。请求移除时，规则器会验证是否确实无法合法摆位。</Text>}
+    {form.groundPoint && <Button text="在战桌上选位置" disabled={disabled}
+      onPress={() => onPickPoint(point => setValues(old => ({ ...old, ...point })))} />}
     {Object.entries(form.fields).map(([key, original]) => {
+      if (form.placeFields.includes(key) && values.choice !== 'place') return null;
       const forOutcome = form.chargeFieldOutcomes?.[key];
       if (forOutcome && values.outcome !== forOutcome) return null;
       if (form.roundEndPlacement && key === 'placementPlan' && values.choice !== 'place') return null;

@@ -297,7 +297,9 @@ function areaFrom(value, index, kind, diagnostics) {
         (footprintCells === undefined || footprintCells.length));
     if (!point)
         diagnostics.push(`${kind}:${id}:coordinate_missing`);
-    if (!geometryRenderable)
+    const visualMarker = kind === "marker" && value.physicalPresence === false
+        && value.visualIconMayHaveCssSize === true && value.visualSizeAffectsRulesGeometry === false;
+    if (!geometryRenderable && !visualMarker)
         diagnostics.push(`${kind}:${id}:geometry_unknown_fail_closed`);
     if (!point)
         return null;
@@ -317,6 +319,7 @@ function areaFrom(value, index, kind, diagnostics) {
         depthMilliInches: depth,
         rotationDegrees: geometry.rotation,
         geometryRenderable,
+        ...(visualMarker ? { visualMarker: true } : {}),
         ...(footprintCells ? { footprintCells } : {}),
         terrainKind: kind === "terrain"
             ? text(value.terrainKind ?? value.category) || "ordinary"

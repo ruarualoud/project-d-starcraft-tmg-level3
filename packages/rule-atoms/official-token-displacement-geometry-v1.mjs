@@ -34,17 +34,28 @@ export function createOfficialTokenDisplacementSceneV1({ state, pieceId, movemen
   if (!actor || !movementGeometry?.leadingModelId || !Array.isArray(movementGeometry.finalModelPositions)
     || !token || token.baseShape !== 'round' || !policyHash) throw Error('TOKEN_DISPLACEMENT_SCENE_INVALID');
   verifyOfficialBattlefieldTokenV1(token, state.officialBattlefieldTokenMarkerRegistry);
+  return createDisplacementScene(state, pieceId, movementGeometry, policyHash,
+    createOfficialDisplacementTokenFootprintV1(token), token.tokenHash, tokenId, null);
+}
+
+export function createOfficialModelDisplacementSceneV1({state,pieceId,movementGeometry,drone,model,policyHash}) {
+  const footprint = createOfficialModelBaseFootprintV1({piece:drone,model,dataBundle:state.officialModelBaseGeometryDataBundle});
+  if (footprint.shape !== 'round') throw Error('MODEL_DISPLACEMENT_ROUND_BASE_REQUIRED');
+  return createDisplacementScene(state,pieceId,movementGeometry,policyHash,footprint,footprint.footprintHash,null,model.id);
+}
+
+function createDisplacementScene(state,pieceId,movementGeometry,policyHash,subject,originHash,tokenId,modelId) {
   const positions = new Map(movementGeometry.finalModelPositions.map(row => [row.modelId, row]));
   if (positions.size !== movementGeometry.finalModelPositions.length) throw Error('TOKEN_DISPLACEMENT_DUPLICATE_MODEL');
   const modelObstacles = state.pieces.filter(piece => active(piece) || piece.id === pieceId).flatMap(piece =>
-    piece.models.filter(model => live(model) || piece.id === pieceId && positions.has(model.id)).map(model => {
+    piece.models.filter(model => model.id !== modelId && (live(model) || piece.id === pieceId && positions.has(model.id))).map(model => {
       const position = piece.id === pieceId ? positions.get(model.id) : undefined;
       if (piece.id === pieceId && !position) throw Error('TOKEN_DISPLACEMENT_ALL_MODELS_REQUIRED');
       return createOfficialModelBaseFootprintV1({ piece, model, position, dataBundle: state.officialModelBaseGeometryDataBundle });
     }));
   const leading = modelObstacles.find(row => row.unitId === pieceId && row.objectId === movementGeometry.leadingModelId);
   if (!leading) throw Error('TOKEN_DISPLACEMENT_LEADING_MODEL_REQUIRED');
-  if (!evaluateOfficialPhysicalFootprintRelationV1({ left: leading, right: createOfficialDisplacementTokenFootprintV1(token) }).overlappingInteriors) {
+  if (!evaluateOfficialPhysicalFootprintRelationV1({ left: leading, right: subject }).overlappingInteriors) {
     throw Error('TOKEN_DISPLACEMENT_LEADING_OVERLAP_REQUIRED');
   }
   const tokenObstacles = state.board.tokens.filter(row => !row.isRemoved && row.tokenId !== tokenId).map(row => {
@@ -59,9 +70,9 @@ export function createOfficialTokenDisplacementSceneV1({ state, pieceId, movemen
   return seal({ schema: 'starcraft_tmg_token_displacement_scene_v1', version, policyHash,
     coordinateQuantumMilliInches: 1, widthMilliInches: Math.round(state.board.widthInches * 1000),
     heightMilliInches: Math.round(state.board.heightInches * 1000),
-    token: createOfficialDisplacementTokenFootprintV1(token), leading,
+    token: subject, leading,
     obstacles: [...modelObstacles, ...tokenObstacles, ...terrainObstacles].sort((a, b) => a.objectId.localeCompare(b.objectId)),
-    originalTokenHash: token.tokenHash, pieceId, trainingTruth: false }, 'sceneHash');
+    originalTokenHash: originHash, pieceId, trainingTruth: false }, 'sceneHash');
 }
 
 function bounds(footprint) {

@@ -330,6 +330,7 @@ export function BattleWorkbenchReadPanel({
             <Text style={styles.fact}>{zh ? "编队剩余耐久" : "Unit durability"} {value(unit.remainingDurability)}</Text>
             <Text style={styles.fact}>{zh ? "护甲" : "Armour"} {value(unit.stats?.armor)}</Text>
             <Text style={styles.fact}>{zh ? "规避" : "Evade"} {value(unit.stats?.evade)}</Text>
+            <Text style={styles.fact}>{zh ? "体型" : "Size"} {value(unit.sizeCharacteristic)}</Text>
             <Text style={styles.fact}>{zh ? "速度" : "Speed"} {value(unit.stats?.speed)}</Text>
             <Text style={styles.fact}>{zh ? "补给" : "Supply"} {value(unit.currentSupply)}</Text>
             {unit.base?.widthMm != null && <Text style={styles.fact}>{zh ? "底盘" : "Base"} {unit.base.widthMm === unit.base.depthMm && unit.base.shape === "round"

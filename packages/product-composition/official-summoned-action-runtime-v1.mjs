@@ -139,7 +139,20 @@ export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatia
   }
   function blocked(state, pieceId) {
     const child = state.pieces.find(row => row.id === pieceId);
-    return owns(child) && active(state.pieces.find(row => row.id === child.summonParentPieceId));
+    if (!owns(child)) return false;
+    const parent = state.pieces.find(row => row.id === child.summonParentPieceId);
+    if (!active(parent)) return false;
+    if (state.phase === 'combat' && child.officialUnitRecordKey === 'army_units:roachling'
+      && state.officialPvpIndependentRoachlingCombat === true) {
+      // The melee owner marks the child activated before offering finish_activation.
+      const window = state.selectedRosterActivationWindow;
+      if (window?.pieceId === child.id && window.sideKey === child.sideKey
+        && window.round === Number(state.round) && window.phase === state.phase && window.stage === 'after_action') return false;
+      if (child.activatedPhases?.combat) return true;
+      const engaged = deriveOfficialEngagementGraphV2(state).engagedUnitIds;
+      if (engaged.includes(child.id) && (parent.activatedPhases?.combat || !engaged.includes(parent.id))) return false;
+    }
+    return true;
   }
   function meleeCasualtyState(state) {
     const defender = continueLinkedScarabResolution ? scarabDefender(state, pending(state)) : null;

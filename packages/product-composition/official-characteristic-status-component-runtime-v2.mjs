@@ -1,3 +1,4 @@
+import {getOfficialRosterBattlefieldAssetProfileV1} from '../source-data/official-battlefield-asset-component-profile-v1.mjs';
 import { ALARAK_PAYMENT_ATOM, ALARAK_SACRIFICE_ATOM, SACRIFICE } from '../source-data/official-alarak-source-v1.mjs';
 import { usesWave4PlayerRulings } from '../source-data/wave4-player-source-rulings-v1.mjs';
 import {hasOfficialTerranChargeImpactPolicyV1} from '../rule-atoms/official-terran-charge-impact-grant-v1.mjs';
@@ -392,7 +393,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     throw Error('CHARACTERISTIC_HOLO_ROUND_END_SOURCE_MISMATCH');
   }
   const holoRoundEnd = holoRoundEndSource ? createOfficialHoloRoundEndRuntimeV1({ source: holoRoundEndSource,
-    scheduledByMatch: spatialState.officialPsionicTransferRoundEndPolicy?.sharedRoundEnd === true,
+    scheduledByMatch: spatialState.officialPsionicTransferRoundEndPolicy?.sharedRoundEnd === true || spatialState.officialPvpRosterLifecycleVersion === 2,
     refreshState: state => refreshOfficialReleaseRosterDerivedStateV2({ context, state }) }) : null;
   const decoySource = spatialState?.officialDecoySourceBundle ? createOfficialDecoySourceV1({ catalogue: source }) : null;
   if (decoySource && !isDeepStrictEqual(decoySource, spatialState.officialDecoySourceBundle)) {
@@ -558,11 +559,12 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     throw Error('CHARACTERISTIC_SUMMON_MISSION_SOURCE_MISMATCH');
   }
   const unitLifecycleAdapter = unitLifecycleBundle ? createOfficialUnitLifecycleFamilyAdapterV1(unitLifecycleBundle) : null;
+  const publishedRosterSupport = includeReleaseRosterActions || spatialState?.officialPvpRosterSupportVersion === 6;
   const installedTerranSupply = spatialState?.officialTerranUniqueFamilySourceBundle;
   let terranSupplyBundle = null;
-  if (includeReleaseRosterActions && ['2.1.0','2.2.0'].includes(installedTerranSupply?.semanticVersion)) {
+  if (publishedRosterSupport && ['2.1.0','2.2.0'].includes(installedTerranSupply?.semanticVersion)) {
     terranSupplyBundle = createOfficialTerranMissionSupplyBundleV2(source, installedTerranSupply.definitionIds);
-  } else if (includeReleaseRosterActions && includeStandaloneFreedomFighters && installedTerranSupply?.semanticVersion === '2.0.0') {
+  } else if (publishedRosterSupport && includeStandaloneFreedomFighters && installedTerranSupply?.semanticVersion === '2.0.0') {
     terranSupplyBundle = createOfficialTerranFreedomFightersBundleV2(source);
   }
   if (terranSupplyBundle && !isDeepStrictEqual(terranSupplyBundle, installedTerranSupply)) {
@@ -570,11 +572,11 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   }
   const terranSupplyAdapter = terranSupplyBundle ? createOfficialTerranUniqueFamilyAdapterV1(terranSupplyBundle) : null;
   const installedProtoss = spatialState?.officialProtossUniqueFamilySourceBundle;
-  const khalaiBundle = includeReleaseRosterActions && installedProtoss?.semanticVersion === '2.2.0'
+  const khalaiBundle = publishedRosterSupport && installedProtoss?.semanticVersion === '2.2.0'
     ? createOfficialProtossSupportBundleV2(source,installedProtoss.definitionIds)
-    : includeReleaseRosterActions && installedProtoss?.semanticVersion === '2.1.0'
+    : publishedRosterSupport && installedProtoss?.semanticVersion === '2.1.0'
     ? createOfficialArtanisCommanderBundleV2(source, installedProtoss.definitionIds.includes(OFFICIAL_KHALAI_ACTIVATION_CHAIN_DEFINITION_ID))
-    : includeReleaseRosterActions && installedProtoss?.semanticVersion === '2.0.0'
+    : publishedRosterSupport && installedProtoss?.semanticVersion === '2.0.0'
     && installedProtoss.definitionIds.includes(OFFICIAL_KHALAI_ACTIVATION_CHAIN_DEFINITION_ID)
     ? createOfficialKhalaiActivationSourceBundleV2(source) : null;
   if (khalaiBundle && !isDeepStrictEqual(khalaiBundle, installedProtoss)) {
@@ -685,7 +687,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     throw Error('CONSUME_COMBAT_COEXISTENCE_PHASE_BINDING_REQUIRED');
   }
   const declarationSource = reactionBundle?.routes.some(route => route.effectKind === 'ranged_declaration_keywords') === true;
-  const inheritedRangedHitDebuff = includeReleaseRosterActions
+  const rosterReactions = spatialState?.officialPvpRosterReactionVersion === 3;
+  const inheritedRangedHitDebuff = (includeReleaseRosterActions || rosterReactions)
     && reactionBundle?.routes.some(route => route.persistentRangedHitDebuff) === true;
   const headShotSource = reactionBundle?.definitionIds.includes('unit:nova_stealth_mode/head-shot-assault-phase@1') === true;
   const plasmaArmourSource = reactionBundle?.routes.some(route => ['card:robotics_facility/plasma-shields-any@1', 'card:robotics_facility/plasma-shields-any@2'].includes(route.definitionId)) === true;
@@ -736,8 +739,9 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     && includeRanged && includeMelee && includeTransfusionMeleeOwner);
   const supportDamage = Boolean(independentMedicDamage || zealousRound || hallucination && reactionBundle.routes.some(route=>route.definitionId==='card:daelaam/dae-uhl-any@1')
     || reactionBundle?.routes.some(independentFixedDamage));
-  const ownsMeleeDamageContinuation = supportDamage || khassarMeleeDamageContinuation || Boolean(releaseZergTargets && instinctiveReaction && zagaraTransfusion);
-  const ownsRangedDamageContinuation = supportDamage || khassarRangedDamageContinuation || inheritedRangedHitDebuff
+  const rosterTransfusion = Boolean(rosterReactions && zagaraTransfusion && includeTransfusionMeleeOwner && includeRanged && includeMelee);
+  const ownsMeleeDamageContinuation = rosterTransfusion || supportDamage || khassarMeleeDamageContinuation || Boolean(releaseZergTargets && instinctiveReaction && zagaraTransfusion);
+  const ownsRangedDamageContinuation = rosterTransfusion || supportDamage || khassarRangedDamageContinuation || inheritedRangedHitDebuff
     || Boolean(releaseZergTargets && darkSwarmReaction && zagaraTransfusion);
   const combinedWave4 = spatialState?.officialBeforeCasualtyBatchPolicy?.version === '1.11.0';
   const combinedReactionOwner = route => combinedWave4 && (
@@ -746,7 +750,19 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     || hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState) && route.effectKind === 'overwatch_ranged_attack'
     || declarationSource && route.triggerKind === 'ranged_attack_declared' && route.effectKind === 'ranged_declaration_keywords'
     || hiddenLossReactions && route.triggerKind === 'hidden_lost');
-  const hasIndependentReleaseOwner = route => combinedReactionOwner(route) || Boolean(terranChargeRoute&&route.nativeChargeImpactOwner)
+  const standRoute = spatialState?.officialArtanisStandEnabled && reactionBundle?.routes.find(r => r.effectKind === 'ranged_attack_redirect');
+  const suppressionShells = reactionBundle?.routes.some(route => route.chargeDeclarationOwner === 'current_source_v1');
+  const dashRoute=spatialState.officialArtanisDashEnabled && reactionBundle?.routes.find(r=>r.effectKind==='followup_second_charge');
+  const rosterReactionOwner = route => rosterReactions && (
+    (route === dashRoute && includeMelee)
+    || (route === standRoute && includeRanged)
+    || (inheritedRangedHitDebuff && route.persistentRangedHitDebuff)
+    || (includeMelee && route.chargeDeclarationOwner === 'current_source_v1')
+    || (lunge && (route.requiresRangedTargetSnapshot || route.definitionId === OFFICIAL_CORRODE_ARMOUR_ID))
+    || (includeBeforeRangedEvadeReaction && includeBeforeMeleeEvadeReaction && route.triggerKind === 'before_evade_roll')
+    || (route === zagaraTransfusion && includeRanged && includeMelee && includeTransfusionMeleeOwner)
+  );
+  const hasIndependentReleaseOwner = route => rosterReactionOwner(route) || combinedReactionOwner(route) || Boolean(terranChargeRoute&&route.nativeChargeImpactOwner)
     || Boolean(addedCardStatusReaction&&route.addedCardStatusOwner)
     || hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)&&route.effectKind==='before_casualty_detonation' || releaseZergTargets && (
     route.definitionId === zagaraTransfusion?.definitionId
@@ -776,7 +792,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     || !includeRanged && !includeMelee
     || includeMelee && !includeArmourReactions
     || includeTemplateAttacks && (!includePrecisionChoices || !includeArmourChoices || !includeArmourReactions)
-    || includeHits && !fixedEvadeSource && !releaseZergTargets && !(photonEntry && hallucination))) throw Error('CHARACTERISTIC_TARGET_REACTION_NUMERIC_CONSUMER_REQUIRED');
+    || includeHits && !fixedEvadeSource && !releaseZergTargets && !(photonEntry && hallucination)
+      && !(rosterReactions && includeBeforeHitsEvadeReaction && (targetDamageCapSource || hallucination)))) throw Error('CHARACTERISTIC_TARGET_REACTION_NUMERIC_CONSUMER_REQUIRED');
   const meleeArmourReactions = includeArmourReactions && includeMelee;
   if (includeArmourReactions && (!reactionAdapter || !includeRanged && !includeMelee && !includeHits
     || includeRanged && (!includePrecisionChoices || !includeArmourChoices)
@@ -913,7 +930,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
       } } : {}), ...(includeFireWallPhasePrism ? { phasePrismSet: {
         commit: unitLifecycleAdapter.commitDeferredPhasePrism,
       } } : {}) }) : null;
-  const forceWallProfile = forceWall ? getOfficialReleaseBattlefieldAssetComponentProfileV2(context) : null;
+  const forceWallProfile = forceWall ? getOfficialRosterBattlefieldAssetProfileV1(context, spatialState) : null;
   if (forceWall && (!forceWallProfile.componentEvidence.force_wall
     || !isDeepStrictEqual(forceWallProfile, spatialState?.officialBattlefieldAssetComponentProfile))) {
     throw Error('FORCE_WALL_COMPONENT_PROFILE_MISMATCH');
@@ -992,7 +1009,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     || !targetedAbilityPolicy?.definitionIds.includes(seekerCast.definitionId))) {
     throw Error('RAVEN_SEEKER_MISSILE_FULL_CONTINUATION_REQUIRED');
   }
-  if (seekerCast && (psiLightning || ravenSeekerRules == null || (!additionalAssaultProviders
+  // In roster rooms Psi Lightning resolves from its cast. Seeker owns its separate assault-end window.
+  if (seekerCast && ((psiLightning && !spatialState?.officialPvpForceWall) || ravenSeekerRules == null || (!additionalAssaultProviders
     && (poisonousEssence || sabotageDronePhaseEnd || bileResolution)))) {
     throw Error('RAVEN_SEEKER_MISSILE_CAST_MIXED_ORDER_UNRESOLVED');
   }
@@ -1153,7 +1171,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   const ownsTemplateDamageReaction = state => (transfusionTemplate || lunge || includeBeforeTemplateEvadeReaction || includeFirebatFlamerAttack)
     && templateAttack?.ownsDamageReactionWindow(state);
   const rangedDeclaration = declarationSource ? createOfficialRangedDeclarationReactionRuntimeV1({ state: spatialState,
-    reactionAdapter, templateRuntime: templateAttack, rangedRuntime: ranged,includeBeforeCasualtyCompletion:hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState) }) : null;
+    reactionAdapter, templateRuntime: templateAttack, rangedRuntime: ranged, redirectRoute:rosterReactions ? standRoute : null, includeBeforeCasualtyCompletion:hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState) }) : null;
   const applyWeapon = (kind, state, action, options) => weaponAdapter?.bindingFor(action)
     ? router.dispatch({ operation: 'apply', adapterId: weaponAdapter.descriptor.adapterId,
       state, request: { action, options } })
@@ -1182,9 +1200,8 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
       ...(includeArmourReactions || hasBeforeRangedEvadeReaction ? { reactionAdapter, reactionBundle } : {}) }) : null;
   const pointDefenseChoices = includePointDefenseChoices
     ? createOfficialPointDefenseChoiceRuntimeV1({ delegates: choiceDelegates }) : null;
-  const dashRoute=spatialState.officialArtanisDashEnabled && reactionBundle?.routes.find(r=>r.effectKind==='followup_second_charge');
-  const artanisDash=dashRoute ? createOfficialArtanisDashContinuationV1({route:dashRoute,melee,reactionAdapter}) : null;
-  const standRoute = spatialState?.officialArtanisStandEnabled && reactionBundle?.routes.find(r => r.effectKind === 'ranged_attack_redirect');
+  const artanisDash=dashRoute ? createOfficialArtanisDashContinuationV1({route:dashRoute,melee,reactionAdapter,
+    declarationKind:rosterReactions && suppressionShells ? 'charge_declaration' : 'melee'}) : null;
   const targetReactions = includeTargetReactions || inheritedRangedHitDebuff || standRoute
     ? createOfficialAttackTargetReactionRuntimeV1({ ranged, reactionAdapter, reactionBundle,
       includeBeforeCasualtyCompletion:hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState),
@@ -1290,7 +1307,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   }
   const inheritedHitsDamage = includeReleaseInheritedHitsReactions && includeHits && reactionBundle?.routes.some(route =>
     route.triggerKind === 'damage_received' && ['unit:queen/transfusion-any-phase@1', 'unit:medic/life-support-any-phase@1'].includes(route.definitionId));
-  const inheritedRestoration = includeReleaseInheritedHitsReactions && includeReleaseRosterActions && reactionBundle?.routes.some(route =>
+  const inheritedRestoration = includeReleaseInheritedHitsReactions && (includeReleaseRosterActions || rosterReactions) && reactionBundle?.routes.some(route =>
     route.triggerKind === 'debuff_received' && route.effectKind === 'remove_debuffs');
   const transfusionHits = Boolean(zagaraTransfusion && includeHits
     && !['3.126.0', '3.127.0', '3.128.0', '3.129.0'].includes(context.resources.rulesRuntime?.runtimeVersion));
@@ -1307,10 +1324,9 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
       || characteristicRoutes.some(route => route.effectKind === 'evade_eligibility' && route.allSpecialAbilities),
     includeBeforeEvadeReaction: includeBeforeHitsEvadeReaction,
     consumeDefenceBeforeFollowUp: includeAutomaticHitsDefenceContinuation,
-    independentlyOwnedReactionTriggers: [...(terranChargeRoute?['after_successful_charge']:[]),...(addedCardStatusReaction?['unit_action_ended','unit_activation_ended']:[]),...(beforeCasualty?['before_casualty_batch']:[]),...(photonEntry ? ['reserve_entered_non_entry'] : []), ...(afterChargeRoll ? ['after_charge_roll'] : []), ...(spatialState?.officialReleaseDroneAssaultTiming
-      && reactionBundle?.routes.some(route => route.chargeDeclarationOwner === 'current_source_v1') ? ['charge_declared'] : []),
+    independentlyOwnedReactionTriggers: [...(terranChargeRoute || rosterReactions && dashRoute ? ['after_successful_charge'] : []),...(addedCardStatusReaction?['unit_action_ended','unit_activation_ended']:[]),...(beforeCasualty?['before_casualty_batch']:[]),...(photonEntry ? ['reserve_entered_non_entry'] : []), ...(afterChargeRoll ? ['after_charge_roll'] : []), ...((spatialState?.officialReleaseDroneAssaultTiming || rosterReactions) && suppressionShells ? ['charge_declared'] : []),
       ...((standRoute || rangedDeclaration && (headShotSource || spatialState.officialCombatBatchPolicyVersion === 1
-        || hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)) || includeReleaseBileAssaultOrder && inheritedRangedHitDebuff && targetReactions) ? ['ranged_attack_declared'] : []),
+        || hasOfficialDeclaredAttackBeforeCasualtyPolicyV1(spatialState)) || (includeReleaseBileAssaultOrder || rosterReactions) && inheritedRangedHitDebuff && targetReactions) ? ['ranged_attack_declared'] : []),
       ...(overwatchSource && (multipleOverwatchSources||hasOfficialOverwatchBeforeCasualtyPolicyV1(spatialState)||spatialState.officialTurretActivationEndOwner === 'overwatch_v1'
         || seekerCast && spatialState.officialSeekerAssaultTiming) ? ['unit_activation_ended'] : []),
       ...(hiddenLossReactions ? ['hidden_lost'] : []),
@@ -1387,7 +1403,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     },
   }) : null;
   const selectedAbilitySource = spatialState?.officialSelectedRosterAbilitySourceBundle;
-  const selectedAbilityAdapter = includeReleaseRosterActions && selectedAbilitySource?.compilerScope === 'explicit_source_subset'
+  const selectedAbilityAdapter = publishedRosterSupport && selectedAbilitySource?.compilerScope === 'explicit_source_subset'
     ? createOfficialSelectedRosterAbilityAdapterV1(selectedAbilitySource) : null;
   if (selectedAbilityAdapter && commanderAdapter) throw Error('CHARACTERISTIC_SELECTED_ABILITY_OWNER_OVERLAP');
   const selectedAbilityBindings = selectedAbilityAdapter ? createOfficialSelectedRosterAbilityDefinitionBindingsV1(selectedAbilitySource) : [];
@@ -1464,7 +1480,9 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     throw Error('STATIONARY_FIRST_RANGED_MODE_DEPENDENCY_REQUIRED');
   }
   const cleanupHiddenLoss = Boolean(spatialState?.officialCharacteristicConsumerPolicy?.cleanupHiddenLossBeforeRefresh);
-  const cleanupConsumerReady = (cleanupHiddenLoss ? Boolean(hiddenLossReactions) : Boolean(holoRoundEnd))
+  const rosterUnitCleanup = spatialState.officialPvpRosterLifecycleVersion === 2 && holoRoundEnd
+    && !reactionBundle?.routes.some(route => route.effectKind === 'hidden_loss_might');
+  const cleanupConsumerReady = rosterUnitCleanup || (cleanupHiddenLoss ? Boolean(hiddenLossReactions) : Boolean(holoRoundEnd))
     || bombardRemovalLifecycle && !reactionBundle?.routes.some(route => route.effectKind === 'hidden_loss_might')
     || darkSwarmLifecycle && (!cleanupHiddenLoss || releaseZergTargets)
       && !reactionBundle?.routes.some(route => route.effectKind === 'hidden_loss_might')
@@ -1510,7 +1528,6 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
   if (griffinSupport && !generatedUnits?.profiles.some(profile => profile.recordKey === 'army_units:sabotage_drone')) {
     throw Error('GRIFFIN_SUPPORT_GENERATED_UNIT_SOURCE_REQUIRED');
   }
-  const suppressionShells = reactionBundle?.routes.some(route => route.chargeDeclarationOwner === 'current_source_v1');
   const chargeDeclaration = suppressionShells ? createOfficialChargeDeclarationReactionRuntimeV1({
     state: spatialState, reactionAdapter, melee,
     ...(includeKhassarChargeDeclaration ? { projectReadyState: (state, declaration) =>
@@ -2221,7 +2238,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
       return {...meleeEnumeration(state,reactionAdapter.legalSpace(state,options),'reaction'),releasePhaseControl:'blocked'};
     }
     if (artanisDash?.ownsDeclaration(state)) {
-      return {...meleeEnumeration(state,artanisDash.enumerate(state,options),'melee'), releasePhaseControl:'blocked'};
+      return {...meleeEnumeration(state,artanisDash.enumerate(state,options),artanisDash.declarationKind), releasePhaseControl:'blocked'};
     }
     if (afterChargeRoll && state.pendingOfficialReactionWindow?.triggerKind === 'after_charge_roll') {
       return { ...meleeEnumeration(state, reactionAdapter.legalSpace(state, options), 'reaction'), releasePhaseControl: 'blocked' };
@@ -3168,8 +3185,14 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     }
     const declared = rangedDeclaration?.pending(state);
     if (action.sourceRuntimeKind === 'ranged_declaration') return rangedDeclaration.apply(state, action.sourceAction, options);
-    const declaredDamageWindow = releaseZergTargets && zagaraTransfusion && state.pendingCurrentProductRangedDamageReaction
-      && state.pendingOfficialReactionWindow?.triggerKind === 'damage_received';
+    const damageCheckpoint = state.pendingCurrentProductRangedDamageReaction;
+    const damageWindow = state.pendingOfficialReactionWindow;
+    const declaredRosterDamage = rosterReactions && declared && damageCheckpoint && (rosterTransfusion || supportDamage)
+      && damageCheckpoint.attackAction.pieceId === declared.pieceId
+      && damageCheckpoint.attackAction.rangedPlan?.profileKey === declared.profileKey
+      && damageCheckpoint.triggerHash === damageWindow?.triggerHash;
+    const declaredDamageWindow = (declaredRosterDamage || (releaseZergTargets && zagaraTransfusion))
+      && damageCheckpoint && damageWindow?.triggerKind === 'damage_received';
     if (declared && !(declaredDamageWindow && action.sourceRuntimeKind === 'reaction') && !['template', ...(headShotSource ? ['ranged'] : []), 'precision', 'point_defense', 'target_reaction'].includes(action.sourceRuntimeKind)) {
       throw Error('RANGED_DECLARATION_ATTACK_CONTINUATION_REQUIRED');
     }

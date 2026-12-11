@@ -775,7 +775,7 @@ function tokenProfile(state, kind) {
     profileId: `${kind}:${component.authority}`,
     agreementHash: component.evidenceHash, sourceUrl: component.sourceUrl };
 }
-function usedInScope(state, route, sourceInstanceId) {
+export function usedInScope(state, route, sourceInstanceId) {
   if (route.repeatable === true) return false;
   return (state.battlefieldAssetUseHistory || []).some((entry) => (
     (route.oncePerGame === true || Number(entry.round) === Number(state.round))

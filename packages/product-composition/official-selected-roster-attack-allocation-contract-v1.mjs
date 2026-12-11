@@ -120,3 +120,9 @@ export function createOfficialSelectedRosterFightParameterSchemaV1({
     submissionContractVersion: 'official_selected_roster_fight_submission_v2',
   };
 }
+
+export function closeCombatAllocationBudgetV1(constraints, mode, substitutedModelId) {
+  if (mode !== 'decline' || constraints?.declineCloseRanksAttackDice === undefined) return undefined;
+  const substituted = constraints.declineCloseRanksContributingModelIds?.includes(substitutedModelId);
+  return Math.max(0,constraints.declineCloseRanksAttackDice - (substituted ? constraints.declineCloseRanksEffectiveRateOfAttack : 0));
+}

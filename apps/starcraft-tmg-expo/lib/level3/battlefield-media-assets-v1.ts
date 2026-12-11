@@ -15,6 +15,10 @@ type PortraitSource = number | { uri: string };
 type MapSource = number | { uri: string };
 
 const PUBLIC_PORTRAITS: Record<string, { neutral: number; active: number }> = {
+  raven: {
+    neutral: require("../../../../assets/client/battlefield/unit-comms/public-fallback/raven-neutral.webp"),
+    active: require("../../../../assets/client/battlefield/unit-comms/public-fallback/raven-active.webp"),
+  },
   marine: {
     neutral: require("../../../../assets/client/battlefield/unit-comms/public-fallback/marine-neutral.webp"),
     active: require("../../../../assets/client/battlefield/unit-comms/public-fallback/marine-active.webp"),
@@ -291,6 +295,17 @@ export function starcraftTmgBattlefieldUnitMediaAssetsV1(unitId: unknown, game?:
   gameCounterpart?: boolean;
 } | null {
   const selectedChannel = releaseChannel();
+  const unitKey = String(unitId).replace(/^army_units:/u, "");
+  // The normal tabletop can render the authorised Raven portrait offline.
+  if (unitKey === "raven" && selectedChannel !== "public") {
+    const media = resolveStarcraftTmgBattlefieldUnitMediaV1(unitId, {releaseChannel:selectedChannel})!;
+    const clip = require("../../../../assets/client/battlefield/wave3/comms/raven.webp");
+    return {unitKey, identityPortrait:require("../../../../assets/client/battlefield/wave3/units/raven.webp"),
+      neutralPortrait:clip, activePortrait:clip, unitCard:require("../../../../assets/client/battlefield/wave3/units/raven-card.webp"),
+      portraitAnimated:true, portraitPresentation:media.portraitPresentation, sharedCommunication:false,
+      communicationChannel:media.communicationChannel, voiceChannel:media.voiceChannel,
+      voice:resolvedVoicePaths(game?.voice ?? null) ?? resolvedVoicePaths(media.voice), releaseChannel:selectedChannel};
+  }
   if (game?.identityPath && game.portraitPath && selectedChannel !== "public") {
     const identity = mediaUri(game.identityPath);
     const portrait = mediaUri(game.portraitPath);

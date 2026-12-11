@@ -15,7 +15,7 @@ const parentKey = OFFICIAL_RANGED_DECLARATION_PARENT_KEY;
 const seal = (body, field) => ({ ...body, [field]: hash(body) });
 const clone = value => structuredClone(value);
 
-export function createOfficialRangedDeclarationReactionRuntimeV1({ state: initial, reactionAdapter, templateRuntime, rangedRuntime,includeBeforeCasualtyCompletion=false }) {
+export function createOfficialRangedDeclarationReactionRuntimeV1({ state: initial, reactionAdapter, templateRuntime, rangedRuntime, redirectRoute = null, includeBeforeCasualtyCompletion=false }) {
   const numeric = initial.officialRangedDeclarationPolicy?.numericWeaponsSupported === true;
   const version = includeBeforeCasualtyCompletion?'1.2.0':numeric ? '1.1.0' : '1.0.0';
   if (!hasOfficialRangedDeclarationPolicyV1(initial) || !reactionAdapter || !numeric && !templateRuntime
@@ -26,6 +26,7 @@ export function createOfficialRangedDeclarationReactionRuntimeV1({ state: initia
     route.effectKind === 'ranged_declaration_keywords');
   if (initial.officialReactionFamilySourceBundle.routes.some(route =>
     route.triggerKind === 'ranged_attack_declared' && route.effectKind !== 'ranged_declaration_keywords'
+      && !(route.effectKind === 'ranged_attack_redirect' && route.routeHash === redirectRoute?.routeHash)
       && !route.persistentRangedHitDebuff)) {
     throw Error('RANGED_DECLARATION_OTHER_TRIGGER_OWNER_REQUIRED');
   }

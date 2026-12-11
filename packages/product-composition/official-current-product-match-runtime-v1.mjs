@@ -490,7 +490,7 @@ export function createOfficialEngineeringScopedRoundRuntimeV1({ context, state, 
   }
   if(state.officialReleaseBileAssaultTiming){
     if(state.officialReleaseBileAssaultTiming!==state.officialCorrosiveBileDamagePolicy?.policyHash
-      ||!nativeActions.releaseAssaultOrder||!nativeActions.descriptor.corrosiveBileResolutionRuntime)
+      ||(!nativeActions.releaseAssaultOrder && !nativeActions.registeredStorm)||!nativeActions.descriptor.corrosiveBileResolutionRuntime)
       fail('ENGINEERING_ROUND_BILE_CONSUMER_REQUIRED');
     Object.assign(coverage,{contractVersion:'1.2.0',bileAssaultTimingPolicyHash:state.officialReleaseBileAssaultTiming});
   }
@@ -499,6 +499,12 @@ export function createOfficialEngineeringScopedRoundRuntimeV1({ context, state, 
       ||!nativeActions.descriptor.sabotageDronePhaseEndRuntime)fail('ENGINEERING_ROUND_DRONE_CONSUMER_REQUIRED');
     Object.assign(coverage,{contractVersion:'1.2.0',droneAssaultTimingPolicyHash:state.officialReleaseDroneAssaultTiming});
   }
+  if(state.officialReleaseBombardPhysicalPlacement && state.officialBombardRemovalLifecyclePolicy){
+    if(state.officialReleaseBombardPhysicalPlacement!==state.officialBombardSourceBundle?.bundleHash ||
+      !nativeActions.observeBombardCreatorLoss)fail('ENGINEERING_ROUND_BOMBARD_CONSUMER_REQUIRED');
+    coverage.bombardSourceHash=state.officialBombardSourceBundle.bundleHash;
+  }
+  if(nativeActions.registeredStorm) coverage.stormTokenCleanup=true;
   const beaconRoundEnd=state.officialEngineeringBeaconRoundEnd;
   if(beaconRoundEnd){
     const shuttle=state.officialBattlefieldAssetFamilySourceBundle?.routes.find(route=>route.reserveBeaconLanding===true
@@ -512,11 +518,16 @@ export function createOfficialEngineeringScopedRoundRuntimeV1({ context, state, 
       fail('ENGINEERING_ROUND_BEACON_CONSUMER_REQUIRED');
     Object.assign(coverage,{contractVersion:'1.3.0',beaconRoundEndSourceBundleHash:beaconRoundEnd});
   }
-  const unitRoundEnd = state.officialUnitRoundEndSourceBundle;
-  if (unitRoundEnd?.definitionIds.some(id => OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS.includes(id))) {
-    if (nativeActions.unitRoundEndSource?.bundleHash !== unitRoundEnd.bundleHash || !nativeActions.unitRoundEnd
-      || unitRoundEnd.definitions.some(row => row.effectKind !== 'remove_source' || !definitionIds.includes(row.definitionId))) {
-      fail('ENGINEERING_ROUND_SCARAB_TIMED_LIFE_CONSUMER_REQUIRED');
+  const rosterLifecycle = state.officialPvpRosterLifecycleVersion === 2;
+  const unitRoundEnd = state.officialUnitRoundEndSourceBundle ?? (rosterLifecycle ? state.officialHoloRoundEndSourceBundle : null);
+  if (unitRoundEnd && (rosterLifecycle || unitRoundEnd.definitionIds.some(id => OFFICIAL_SCARAB_TIMED_LIFE_DEFINITION_IDS.includes(id)))) {
+    const source = nativeActions.unitRoundEndSource ?? (rosterLifecycle ? nativeActions.holoRoundEndSource : null);
+    const runtime = nativeActions.unitRoundEnd ?? (rosterLifecycle ? nativeActions.holoRoundEnd : null);
+    if (source?.bundleHash !== unitRoundEnd.bundleHash || !runtime || unitRoundEnd.definitions.some(row =>
+      !definitionIds.includes(row.definitionId) || !(row.effectKind === 'remove_source'
+        || (rosterLifecycle && row.effectKind === 'set_nova' && state.officialDecoySourceBundle)))) {
+      fail(rosterLifecycle ? 'ENGINEERING_ROUND_UNIT_TIMED_LIFE_CONSUMER_REQUIRED'
+        : 'ENGINEERING_ROUND_SCARAB_TIMED_LIFE_CONSUMER_REQUIRED');
     }
     Object.assign(coverage,{contractVersion:'1.4.0',unitRoundEndSourceBundleHash:unitRoundEnd.bundleHash});
   }
@@ -689,12 +700,17 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
   }
   const native = releaseOpening?.nativeActions;
   const rosterIncrement = officialReleaseRosterIncrementOptionsV2(input.releaseMatchVersion);
+  const matchBombard=rosterIncrement.includeBombard || Boolean(input.engineeringRoundScope?.bombardSourceHash);
+  const bombardCreatorLoss=rosterIncrement.includeBombardCreatorLoss || Boolean(input.engineeringRoundScope?.bombardSourceHash);
+  const stormCleanup=rosterIncrement.includeStormTokenMatchCleanup || input.engineeringRoundScope?.stormTokenCleanup===true;
   const engineeringUnitRoundEnd = Boolean(input.engineeringRoundScope?.unitRoundEndSourceBundleHash);
+  const matchSchedulesHolo = rosterIncrement.includeNovaHolo
+    || (engineeringUnitRoundEnd && state.officialPvpRosterLifecycleVersion === 2);
   const timedLife = rosterIncrement.includeRaven || engineeringUnitRoundEnd
-    ? (native?.unitRoundEnd ?? (rosterIncrement.includeNovaHolo ? native?.holoRoundEnd : null)) : null;
+    ? (native?.unitRoundEnd ?? (matchSchedulesHolo ? native?.holoRoundEnd : null)) : null;
   const tokenRoundEnd = rosterIncrement.includeRavagerTunnel || input.engineeringRoundScope?.tokenRoundEndPolicyHash
     ? native?.tokenRoundEnd : null;
-  const sharedHoloEnd = rosterIncrement.includeNovaHolo && Boolean(state.officialDecoySourceBundle) && timedLife;
+  const sharedHoloEnd = matchSchedulesHolo && Boolean(state.officialDecoySourceBundle) && timedLife;
   const releaseCocoonMorph = rosterIncrement.includeCocoonMorph;
   const releaseCreepDisplacementQuery = (input.releaseMatchVersion === '2.22.0' || releaseCocoonMorph)
     && state.officialBattlefieldDisplacementSourceBundle?.version === '1.1.0';
@@ -889,8 +905,8 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
     } else if (artefactDrop?.claimWindow(currentState)) {
       output.candidates.push(...artefactDrop.enumerateClaims(currentState, sideKey)
         .map(candidate => wrapCandidate(candidate, "artefact_claim")));
-    } else if (tokenRoundEnd?.pending(currentState) || (rosterIncrement.includeBombard && (currentState.phase === 'cleanup'
-      || rosterIncrement.includeBombardCreatorLoss && currentState.pendingOfficialBombardReplacement?.removalCause === 'source_destroyed')
+    } else if (tokenRoundEnd?.pending(currentState) || (matchBombard && (currentState.phase === 'cleanup'
+      || bombardCreatorLoss && currentState.pendingOfficialBombardReplacement?.removalCause === 'source_destroyed')
       && currentState.pendingOfficialBombardReplacement?.stage === 'ready')) {
       addEnumeration(output, runtimeEnumeration(native, 'release_native', currentState, sideKey, includeDisabled));
     } else if (native?.hasExternalBeaconEntryContinuation?.(currentState)) {
@@ -1265,13 +1281,13 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
         fail("CURRENT_PRODUCT_MATCH_ROUND_END_CHOICES_PENDING");
       }
       if ((rosterIncrement.includeZergTargetReactions && state.officialDarkSwarmTokenLifecyclePolicy)
-        || (rosterIncrement.includeBombard && state.officialBombardRemovalLifecyclePolicy)) {
+        || (matchBombard && state.officialBombardRemovalLifecyclePolicy)) {
         const settled = native.lifecycle(state, { eventKind: 'cleanup_and_refresh' });
         return { state: clone(settled.state), events: clone(settled.events) };
       }
       const prepared = tokenRoundEnd ? tokenRoundEnd.cleanup(state) : state;
       const transitioned = applyAbilityLifecycle(
-        runtimes.ability, rosterIncrement.includeStormTokenMatchCleanup ? cleanupOfficialPsionicStormTokensV1(prepared) : prepared, "cleanup_and_refresh",
+        runtimes.ability, stormCleanup ? cleanupOfficialPsionicStormTokensV1(prepared) : prepared, "cleanup_and_refresh",
       );
       return { state: completeOfficialCurrentProductCleanupStateV1(transitioned.state), events: clone(transitioned.events) };
     }
@@ -1545,7 +1561,7 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
       stateAfter = observation.state;
       events.push(...observation.events);
     }
-    if (rosterIncrement.includeBombardCreatorLoss && native?.observeBombardCreatorLoss) {
+    if (bombardCreatorLoss && native?.observeBombardCreatorLoss) {
       const observed = native.observeBombardCreatorLoss(currentState, {state:stateAfter, events});
       stateAfter = observed.state;
       events = observed.events;
@@ -1685,7 +1701,7 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
           pieceId, weaponName: choices[0].weaponName, parameters });
       },
     } : {}),
-    ...(rosterIncrement.includeBombard && state.officialBombardSourceBundle ? {
+    ...(matchBombard && state.officialBombardSourceBundle ? {
       queryBombardPlacement(currentState, pieceId, parameters) {
         return native.query(currentState, { queryKind: 'bombard_placement_preview', pieceId, parameters });
       },
@@ -1723,7 +1739,7 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
         return native.query(currentState, { queryKind: 'poisonous_essence_phase_end' });
       },
     } : {}),
-    ...(rosterIncrement.includeRavagerBile && state.officialReleaseBileAssaultTiming ? {
+    ...((rosterIncrement.includeRavagerBile || input.engineeringRoundScope?.bileAssaultTimingPolicyHash) && state.officialReleaseBileAssaultTiming ? {
       queryCorrosiveBilePlacement(currentState, pieceId, parameters) {
         return native.query(currentState, { queryKind: 'corrosive_bile_placement_preview', pieceId, parameters });
       },

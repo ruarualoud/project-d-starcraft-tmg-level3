@@ -263,6 +263,7 @@ function unitRows(state, source = {}) {
         depthMm: number(piece.baseDepthMm ?? piece.baseMm ?? baseProfile?.baseDepthMillimetres),
         source: text(piece.baseSource) || (baseProfile ? "official_model_base_geometry" : null),
       },
+      sizeCharacteristic: number(piece.sizeCharacteristic ?? combatProfile?.sizeCharacteristic),
       currentModels,
       maxModels: Math.max(currentModels, Math.trunc(number(piece.maxModels) ?? currentModels)),
       currentSupply: number(piece.currentSupply ?? piece.supply),

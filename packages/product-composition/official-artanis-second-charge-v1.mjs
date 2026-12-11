@@ -22,7 +22,7 @@ export function isOfficialSecondChargeResolutionV1(state,pieceId) {
   const parent=read(state);
   return parent?.pieceId===pieceId && parent.stage==='chosen' && state.pendingAction?.stage==='resolve_charge_after_roll';
 }
-export function createOfficialArtanisDashContinuationV1({route,melee,reactionAdapter}) {
+export function createOfficialArtanisDashContinuationV1({route,melee,reactionAdapter,declarationKind='melee'}) {
   if(route?.definitionId!==ARTANIS_DASH_DEFINITION_ID || !melee || !reactionAdapter) throw Error('LIGHTNING_DASH_SOURCE_AND_CHARGE_REQUIRED');
   function declaration(state,side) {
     return melee.enumerate(state,{sideKey:side}).parameterDomains.find(d=>d.actionType==='charge' && d.pieceId===state[key].pieceId);
@@ -88,11 +88,12 @@ export function createOfficialArtanisDashContinuationV1({route,melee,reactionAda
     }else{delete state[key];state.activeSideKey=parent.resumeSide;}
     return {...result,state};
   }
-  function ownsDeclaration(state){return state[key]?.stage==='chosen' && !state.pendingAction && !state.pendingOfficialReactionWindow;}
-  return {afterTransition,finishReaction,ownsDeclaration,
+  function ownsDeclaration(state){return state[key]?.stage==='chosen' && !state.pendingAction && !state.pendingOfficialReactionWindow
+    && !(declarationKind==='charge_declaration' && state.pendingOfficialChargeDeclaration);}
+  return {afterTransition,finishReaction,ownsDeclaration,declarationKind,
     enumerate(state,options){const side=options.sideKey??state.activeSideKey;
       const domain=side===state.activeSideKey?declaration(state,side):null;
       return {candidates:[], parameterDomains:domain?[domain]:[]};},
-    assertAction(state,action){if(ownsDeclaration(state) && (action.sourceRuntimeKind!=='melee'
+    assertAction(state,action){if(ownsDeclaration(state) && (action.sourceRuntimeKind!==declarationKind
       || action.actionType!=='charge' || action.pieceId!==read(state).pieceId))throw Error('LIGHTNING_DASH_DECLARED_CHARGE_REQUIRED');}};
 }

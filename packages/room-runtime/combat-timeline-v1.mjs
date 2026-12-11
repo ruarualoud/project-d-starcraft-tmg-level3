@@ -26,6 +26,9 @@ const reactionEvents = new Set([
   "reaction_window_opened", "reaction_priority_advanced", "reaction_priority_passed",
   "reaction_ability_resolved", "reaction_resource_paid", "reaction_source_card_exhausted", "reaction_window_closed",
 ]);
+const automaticEvents = new Set(["fire_wall_triggered_before_movement", "automatic_hits_armour_prepared",
+  "automatic_hits_armour_pool_rolled", "automatic_hits_saved_pools_resumed", "automatic_hits_damage",
+  "automatic_hits_complete", "fire_wall_movement_resumed"]);
 const activeEffectEvents = new Set([
   "active_ability_effect_applied", "characteristic_status_effect_applied",
   "range_debuff_applied", "coordinated_strike_applied", "marked_target_first_weapon_applied",
@@ -57,7 +60,8 @@ export function combatTimelineContextV1(state) {
 function annotationFor(event, attack, batch, context, revision) {
   const reaction = reactionEvents.has(event.type);
   const payment = ["ability_resource_paid", "relocation_resource_paid"].includes(event.type);
-  const activeEffect = activeEffectEvents.has(event.type);
+  const automatic = automaticEvents.has(event.type);
+  const activeEffect = automatic || activeEffectEvents.has(event.type);
   const correction = correctionEvents.has(event.type);
   const conversion = conversionEvents.has(event.type);
   if (!reaction && !payment && !correction && !conversion && !activeEffect) return null;
@@ -70,9 +74,14 @@ function annotationFor(event, attack, batch, context, revision) {
     attackKind: bindBatch ? batch.attackKind : null,
     attackerId: bindBatch ? batch.attackerId : null,
     targetId: bindBatch ? text(event.targetId, effect?.targetPieceId, batch.targetId)
-      : activeEffect ? text(event.targetPieceId, effect?.targetPieceId, event.pieceId) : null,
+      : activeEffect ? text(event.targetId, event.targetPieceId, effect?.targetPieceId, event.pieceId) : null,
     weapon: bindBatch ? batch.weapon : null, batchIndex: bindBatch ? batch.batchIndex : null,
-    dice: [], damage: null, remainingDamage: null, casualtyCount: null, removedModelIds: [],
+    dice: automatic && rolls(event.armourRolls ?? event.armourFacts?.armourRolls).length
+      ? [{pool:"armour",faces:rolls(event.armourRolls ?? event.armourFacts?.armourRolls)}] : [],
+    damage: automatic ? number(event.stages?.totalDamage ?? event.stages?.damage?.totalDamage) : null,
+    remainingDamage: automatic ? number(event.postDamageMarker) : null,
+    casualtyCount: automatic && Array.isArray(event.casualtyModelIds) ? event.casualtyModelIds.length : null,
+    removedModelIds: automatic ? (event.casualtyModelIds ?? []).filter(id => typeof id === "string") : [],
     completedBatchCount: null, defenderSideKey: null, continues: false,
     explanation: { event: event.type, trigger: text(event.triggerKind),
       sideKey: text(event.sideKey, event.prioritySideKey, attack.sideKey),

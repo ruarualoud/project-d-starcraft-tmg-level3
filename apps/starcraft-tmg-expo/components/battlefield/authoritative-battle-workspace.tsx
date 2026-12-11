@@ -1,3 +1,4 @@
+import {BOARD_CASUALTY_KINDS, seatCasualtyDomain} from '../../../../packages/client-domain/seat-casualty-domain-v1.mjs';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Platform,
@@ -84,12 +85,6 @@ type ModelLineOfSight = {
   distanceMilliInches: number | null;
   blockingTerrainIds: string[];
 };
-
-const BOARD_CASUALTY_KINDS = new Set([
-  "official_selected_roster_ranged_casualty_selection_v1",
-  "official_blast_template_casualty_selection_v1",
-  "official_selected_roster_melee_casualty_selection_v1",
-]);
 
 const ACTION_GUIDE: Record<string, { title: [string, string]; why: [string, string] }> = {
   pass: { title: ["跳过本阶段", "Pass this phase"],
@@ -321,8 +316,8 @@ function areaGlyph(area: BattlefieldAreaV1, denseTerrain = false) {
     || !area.widthMilliInches || !area.depthMilliInches) {
     if (area.kind === "marker") {
       return (
-        <G key={`${area.kind}:${area.id}`}>
-          <Circle cx={area.xMilliInches} cy={area.yMilliInches} r={300} fill="#fbbf2422" stroke="#fbbf24" strokeWidth={90} strokeDasharray="140 100" />
+        <G key={`${area.kind}:${area.id}`} id={`battlefield-${area.kind}-${area.id}`}>
+          <Circle cx={area.xMilliInches} cy={area.yMilliInches} r={area.visualMarker ? 430 : 300} fill="#fbbf2422" stroke="#fbbf24" strokeWidth={90} strokeDasharray="140 100" />
           <Line x1={area.xMilliInches - 210} y1={area.yMilliInches} x2={area.xMilliInches + 210} y2={area.yMilliInches} stroke="#fbbf24" strokeWidth={70} />
           <Line x1={area.xMilliInches} y1={area.yMilliInches - 210} x2={area.xMilliInches} y2={area.yMilliInches + 210} stroke="#fbbf24" strokeWidth={70} />
         </G>
@@ -943,7 +938,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     return [unitNames[correction.pieceId] ?? correction.pieceId,
       format(correction.before) + " → " + format(correction.after), correction.reason].join(" · ");
   };
-  const waitingSide = ["player1", "player2"].includes(productState.activeSideKey)
+  const casualtyDomain = seatCasualtyDomain(scene.parameterDomains, viewer.seatKey, hasCurrentLegalSpace);
+  const waitingSide = !casualtyDomain && ["player1", "player2"].includes(productState.activeSideKey)
     && viewer.seatKey && productState.activeSideKey !== viewer.seatKey
     ? (productState.activeSideKey === "player1" ? "P1" : "P2") : null;
   const actionEntries: Array<{
@@ -952,12 +948,12 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     raw: Record<string, any>;
     pieceId: string | null;
   }> = hasCurrentLegalSpace && !waitingSide ? [
-    ...scene.finiteActions.map(finite => ({
+    ...scene.finiteActions.filter(() => !casualtyDomain).map(finite => ({
       finite,
       raw: view.legalSpace?.finiteActions?.find((row: any) => row.actionKey === finite.actionKey)?.action ?? {},
       pieceId: finite.pieceId,
     })),
-    ...scene.parameterDomains.filter(domain => domain.parameterKind !== "battle_correction_v1")
+    ...scene.parameterDomains.filter(domain => domain.parameterKind !== "battle_correction_v1" && (!casualtyDomain || casualtyDomain.domainId === domain.domainId))
       .map(domain => ({ domain, raw: domainDetails(domain.raw), pieceId: domain.pieceId })),
   ] : [];
   const availableActions = actionEntries.map(row => {
@@ -1027,8 +1023,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     ? view.pendingPreview
     : null;
   const previewAction = visiblePreview?.core?.action;
-  const nextSide = productState.activeSideKey === "player1" ? "P1"
-    : productState.activeSideKey === "player2" ? "P2" : null;
+  const respondingSeat = casualtyDomain ? viewer.seatKey : productState.activeSideKey;
+  const nextSide = respondingSeat === "player1" ? "P1" : respondingSeat === "player2" ? "P2" : null;
   const lastApplyInView = lastTurnApply && lastTurnApply.roomId === scene.roomId
     && lastTurnApply.revision === scene.stateRevision ? lastTurnApply : null;
   const phaseChanged = lastApplyInView && (lastApplyInView.round !== productState.round || lastApplyInView.phase !== productState.phase);
@@ -1047,10 +1043,6 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     || previewAction?.sourceAction?.sourceAction?.resolutionStage === "defender_casualty_selection"
     || (Boolean(previewAction) && scene.parameterDomains.some(domain => domain.domainId === nativeDomainId
       && BOARD_CASUALTY_KINDS.has(domain.parameterKind || "")));
-  const casualtyDomain = hasCurrentLegalSpace && productState.activeSideKey === viewer.seatKey
-    ? scene.parameterDomains.find(domain => domain.pieceId &&
-      BOARD_CASUALTY_KINDS.has(domain.parameterKind || ""))
-    : undefined;
   const casualtyKey = casualtyDomain && `${timelineRoom?.roomId}:${timelineRoom?.stateRevision}:${casualtyDomain.domainId}`;
   const casualtyIds = casualtyDraft && casualtyDraft.key === casualtyKey ? casualtyDraft.ids : [];
   const casualtyChoices = casualtyDomain?.pieceId
@@ -1518,7 +1510,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
       return;
     }
     if ((!["actions", "unit"].includes(detailPanel) && !(detailPanel === "referee" && correctionEnabled) && !allocationWaiting)
-      || !canLoadLegal || productState.activeSideKey !== viewer.seatKey || !projection.room) return;
+      || !canLoadLegal || !viewer.seatKey || !projection.room) return;
     const identity = JSON.stringify([projection.room.roomId, projection.room.stateRevision, viewer.seatKey, lastRoomSync]);
     if (autoLegalProjection.current === identity) return;
     autoLegalProjection.current = identity;
@@ -2787,7 +2779,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                     onPress={() => { if (casualtyKey) setCasualtyDraft({ key: casualtyKey, ids: casualtyIds.slice(0, -1) }); setErrorCode(null); }} />
                 </View>}
               </View>
-            ) : allocationWaiting && productState.activeSideKey === viewer.seatKey && !hasCurrentLegalSpace
+            ) : allocationWaiting && viewer.seatKey && !hasCurrentLegalSpace
               ? <View style={styles.wrapRow}>
                 <Button compact label={pending === "legal" ? (zh ? "读取可分伤模型…" : "Loading casualties…")
                   : (zh ? "读取可分伤模型" : "Load casualty choices")} disabled={!canLoadLegal} onPress={loadLegal} />

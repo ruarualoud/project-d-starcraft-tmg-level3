@@ -1,3 +1,4 @@
+import {usedInScope} from '../product-composition/official-battlefield-asset-family-adapter-v1.mjs';
 import { randomBytes } from "node:crypto";
 import { COMBAT_TIMELINE_JOURNAL_WINDOW, combatTimelineContextV1, projectCombatTimelineV1 } from "./combat-timeline-v1.mjs";
 import { evaluateNativeSpecialTerrainLosEntriesV1 } from "../rule-atoms/official-special-terrain-rules-kernel-v1.mjs";
@@ -217,7 +218,7 @@ export function starcraftTmgVisibleRosterSideKeysV2(state, seatKey = null) {
   return { alliedSideKeys, visiblePrivateSideKeys };
 }
 
-function battleAbilityBlocks(state, seatKey) {
+export function battleAbilityBlocks(state, seatKey) {
   if (!seatKey) return [];
   const selectedRoutes = state.officialSelectedRosterAbilitySourceBundle?.routes ?? [];
   const reactionRoutes = state.officialReactionFamilySourceBundle?.routes ?? [];
@@ -242,6 +243,14 @@ function battleAbilityBlocks(state, seatKey) {
       const key = JSON.stringify([sourceId, abilityName]);
       const linkedCards = [...new Set([...(blocks.get(key)?.paidCardInstanceIds ?? []), ...paidCardInstanceIds])];
       blocks.set(key, { sourceId, abilityName, reason, ...(linkedCards.length ? { paidCardInstanceIds: linkedCards } : {}) });
+    }
+  }
+  const assetRoutes = state.officialBattlefieldAssetFamilySourceBundle?.routes ?? [];
+  for (const use of state.battlefieldAssetUseHistory ?? []) {
+    if (use.sideKey !== seatKey) continue;
+    const route = assetRoutes.find(row => row.definitionId === use.definitionId);
+    if (route && usedInScope(state, route, use.sourceInstanceId)) {
+      block(use.sourceInstanceId, route.abilityName, route.oncePerGame ? "used_this_game" : "used_this_round");
     }
   }
   const activeUses = [

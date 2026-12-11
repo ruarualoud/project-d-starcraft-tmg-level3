@@ -1,3 +1,5 @@
+import {installOfficialPvpSupportSourcesV1} from './official-pvp-roster-support-v1.mjs';
+import {OFFICIAL_SINGLETON_SUMMON_IDENTITY_POLICY_V1} from './official-singleton-summon-identity-v1.mjs';
 import { HIGHLORD } from '../source-data/official-alarak-source-v1.mjs';
 import { usesWave4PlayerRulings } from '../source-data/wave4-player-source-rulings-v1.mjs';
 import {OFFICIAL_TERRAN_CHARGE_IMPACT_POLICY_V1} from '../rule-atoms/official-terran-charge-impact-grant-v1.mjs';
@@ -91,7 +93,7 @@ import { createOfficialPsionicDisplacementPolicyV1, createOfficialBattlefieldDis
   from './official-psionic-displacement-runtime-v1.mjs';
 import { createOfficialBattlefieldDisplacementSourceV1 } from './official-battlefield-displacement-source-v1.mjs';
 import { OFFICIAL_FAQ_REACTION_POLICY_V13 } from '../rule-atoms/official-faq-reaction-policy-v13.mjs';
-import { getOfficialReleaseBattlefieldAssetComponentProfileV2 } from '../source-data/official-battlefield-asset-component-profile-v1.mjs';
+import { getOfficialRosterBattlefieldAssetProfileV1 } from '../source-data/official-battlefield-asset-component-profile-v1.mjs';
 import { OFFICIAL_EXECUTORS_WILL_DEFINITION_ID } from './official-executors-will-v1.mjs';
 import { OFFICIAL_FORCE_WALL_DEFINITION_ID, OFFICIAL_PSI_LIGHTNING_DEFINITION_ID, createOfficialForceWallTraversalPolicyV1,
   getOfficialForceWallFootprintV1 } from './official-force-wall-v1.mjs';
@@ -105,7 +107,7 @@ import { createOfficialSelectedRosterAbilitySourceBundleV1,
   from './official-selected-roster-ability-runtime-v1.mjs';
 import { OFFICIAL_FEEDBACK_DEFINITION_IDS, OFFICIAL_RAVEN_ANTI_ARMOUR_MISSILE_DEFINITION_ID,
   OFFICIAL_RAVEN_SEEKER_MISSILE_DEFINITION_ID,
-  createOfficialTargetedActiveAbilityPolicyV1, selectOfficialTargetedActiveDefinitionIdsV1 }
+  createOfficialTargetedActiveAbilityPolicyV1, selectOfficialTargetedActiveDefinitionIdsV1, selectOfficialBoundTargetedActiveDefinitionIdsV1 }
   from './official-targeted-active-ability-policy-v1.mjs';
 import { OFFICIAL_FEEDBACK_REACTION_TIMING_POLICY_V1 } from './official-feedback-completion-v1.mjs';
 
@@ -117,7 +119,7 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
   attackProfileRecordKeys,
   includeMelee = false, includeArmourOrdinals = false, armourRollOrdinalPolicyVersion='1.0.0', meleeModifierDefinitionIds, battlefieldModifierDefinitionIds,
   reactionDefinitionIds, characteristicDefinitionIds, canonicalResourceTypes = false, meleeWeaponDefinitionIds,
-  rangedWeaponDefinitionIds,
+  rangedWeaponDefinitionIds, rangedModifierDefinitionIds,
   includeTemplateBatchOrder = false, templateBatchOrderPolicy, unitLifecycleDefinitionIds,
   includeShieldedLifecycle = false, relocationDefinitionIds, includeCorrosiveBile = false, includeCorrosiveBileDamage = false,
   includeCorrosiveBileOutsideActivationReactions = includeCorrosiveBileDamage, corrosiveBileUpgradeDefinitionIds,
@@ -127,6 +129,7 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
   includePsionicCloseRanksDisplacement = false, includePsionicDisplacementMovementQueries = false,
   includePsionicCloseRanksReactions = false,
   includePsionicTransferRoundEndReactions = false, includeCharacteristicConsumers = false,
+  includeRosterCharacteristicPolicies = false,
   includeHiddenExpiryCleanup = false, includeHiddenRangedAndEvade = false, includeIndomitableTemplateBatches = false,
   includePsionicTransferOutsideActivationReactions = false, includePsionicSourceDestructionCleanup = false,
   includeDeepTunnel = false, includePersonalTransport = false, includeCleanupReactionContinuation = false,
@@ -144,7 +147,7 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
     || characteristicDefinitionIds?.includes(OFFICIAL_POISONOUS_ESSENCE_DEFINITION_ID) === true
     || characteristicDefinitionIds?.some(id => OFFICIAL_FEEDBACK_DEFINITION_IDS.includes(id)
       || /^unit:infested_(marine|trooper)\/plagued-munitions-assault-phase@1$/u.test(id)) === true,
-  includeMeleeSidearm, includeZagaraCommander = false, includeTassadarCommander = false,
+  pvpForceWall = false, pvpSupport, includeMeleeSidearm, includeZagaraCommander = false, includeTassadarCommander = false,
   includeZagaraPsionicLink = false, includeStructureTargeting = false,
   consumePaymentScope = 'numeric_attack_target_reaction' } = {}) {
   assertOfficialReleaseSourceV2(context, context || {});
@@ -288,11 +291,11 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
       throw Error('RELEASE_ROSTER_RANGED_WEAPON_SOURCE_REQUIRED');
     }
   }
-  if (lifecycle) {
-    state.officialUnitLifecycleFamilySourceBundle = lifecycle;
-    if (lifecycle.generatedRangedDefinitionIds.length) state.officialRangedFamilySourceBundle = createOfficialRangedFamilySourceBundleV2({
-      catalogue: abilityCatalogue(),
-      definitionIds: lifecycle.generatedRangedDefinitionIds, attackProfileCatalogue: state.officialAttackProfileCatalogue });
+  if (lifecycle) state.officialUnitLifecycleFamilySourceBundle = lifecycle;
+  const rangedFamilyIds = [...new Set([...(lifecycle?.generatedRangedDefinitionIds ?? []), ...(rangedModifierDefinitionIds ?? [])])];
+  if (rangedFamilyIds.length) {
+    state.officialRangedFamilySourceBundle = createOfficialRangedFamilySourceBundleV2({
+      catalogue: abilityCatalogue(), definitionIds: rangedFamilyIds, attackProfileCatalogue: state.officialAttackProfileCatalogue });
   }
   const unitRespawnIds = (lifecycle?.definitionIds ?? []).filter(id =>
     id === OFFICIAL_SWARMLING_RECONSTITUTION_DEFINITION_ID || id === OFFICIAL_VILELING_RECONSTITUTION_DEFINITION_ID);
@@ -320,7 +323,8 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
       state.officialRepeatedActivationIdentityPolicy=structuredClone(OFFICIAL_REPEATED_ACTIVATION_IDENTITY_POLICY_V1);
     }
     if (characteristicDefinitionIds.includes(OFFICIAL_FORCE_WALL_DEFINITION_ID)) {
-      state.officialBattlefieldAssetComponentProfile = getOfficialReleaseBattlefieldAssetComponentProfileV2(context);
+      if (pvpForceWall) state.officialPvpForceWall = true;
+      state.officialBattlefieldAssetComponentProfile = getOfficialRosterBattlefieldAssetProfileV1(context, state);
       getOfficialForceWallFootprintV1(state);
     }
     const targetedAbilityIds = selectOfficialTargetedActiveDefinitionIdsV1(characteristicDefinitionIds);
@@ -362,12 +366,12 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
       row.definitionId === OFFICIAL_FORCE_WALL_DEFINITION_ID);
     state.officialForceWallTraversalPolicy = createOfficialForceWallTraversalPolicyV1(state, route);
   }
-  if (includeCleanupReactionContinuation || includeBombardRemovalLifecycle) {
+  if (includeCleanupReactionContinuation || includeBombardRemovalLifecycle || includePsionicStormAssaultDamage) {
     const hasCharacteristicCleanupConsumer = state.officialCharacteristicStatusFamilySourceBundle?.routes.some(route =>
       [OFFICIAL_EXECUTORS_WILL_DEFINITION_ID, OFFICIAL_KHALAS_GIFT_DEFINITION_ID,
         OFFICIAL_OUR_MINDS_AS_ONE_DEFINITION_ID, 'card:templar_caste/our-duty-is-unending-any@1',
         OFFICIAL_RAVEN_ANTI_ARMOUR_MISSILE_DEFINITION_ID].includes(route.definitionId));
-    if (!includeHiddenExpiryCleanup && !state.officialForceWallTraversalPolicy
+    if (!includeHiddenExpiryCleanup && !includePsionicStormAssaultDamage && !includeBombardRemovalLifecycle && !state.officialForceWallTraversalPolicy
       && !(includeCleanupReactionContinuation && hasCharacteristicCleanupConsumer)) {
       throw Error('RELEASE_ROSTER_CLEANUP_EXPIRY_POLICY_REQUIRED');
     }
@@ -383,6 +387,17 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
     state.officialCharacteristicConsumerPolicy = structuredClone(includeHiddenRangedAndEvade
       ? OFFICIAL_CHARACTERISTIC_CONSUMER_POLICY_V3 : includeHiddenExpiryCleanup
       ? OFFICIAL_CHARACTERISTIC_CONSUMER_POLICY_V2 : OFFICIAL_CHARACTERISTIC_CONSUMER_POLICY_V1);
+  }
+  const rosterRoutes = includeRosterCharacteristicPolicies ? state.officialCharacteristicStatusFamilySourceBundle.routes : [];
+  if (rosterRoutes.some(route => ['burrow_toggle', 'cannot_gain_burrowed', 'regeneration'].includes(route.effectKind))) {
+    state.officialCharacteristicConsumerPolicy = structuredClone(OFFICIAL_CHARACTERISTIC_CONSUMER_POLICY_V6);
+  }
+  const stimpackDamage = rosterRoutes.some(route => route.effectKind === 'stimpack' && route.nonLethalDamage > 0);
+  if (stimpackDamage) {
+    if (context.manifest.source.references.core?.byteHash !== OFFICIAL_NON_LETHAL_DAMAGE_POLICY_V1.sourceCoreByteHash) {
+      throw Error('RELEASE_ROSTER_STIMPACK_NON_LETHAL_SOURCE_MISMATCH');
+    }
+    state.officialNonLethalDamagePolicy = structuredClone(OFFICIAL_NON_LETHAL_DAMAGE_POLICY_V1);
   }
   if (includeDetectionHiddenLoss) {
     if (!includeHiddenRangedAndEvade
@@ -482,15 +497,15 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
   if (includeCorrosiveBile) {
     state.officialCorrosiveBileSourceBundle = createOfficialCorrosiveBileSourceV1({
       catalogue: abilityCatalogue() });
-    state.officialBattlefieldAssetComponentProfile = getOfficialReleaseBattlefieldAssetComponentProfileV2(context);
+    state.officialBattlefieldAssetComponentProfile = getOfficialRosterBattlefieldAssetProfileV1(context, state);
   }
   if (includeBombardPlacement) {
     state.officialBombardSourceBundle = createOfficialBombardSourceV1({ catalogue: abilityCatalogue() });
-    state.officialBattlefieldAssetComponentProfile = getOfficialReleaseBattlefieldAssetComponentProfileV2(context);
+    state.officialBattlefieldAssetComponentProfile = getOfficialRosterBattlefieldAssetProfileV1(context, state);
   }
   if (includeGestateDarkSwarm) {
     state.officialDarkSwarmPlacementSourceBundle = createOfficialDarkSwarmPlacementSourceV1({ catalogue: abilityCatalogue() });
-    state.officialBattlefieldAssetComponentProfile = getOfficialReleaseBattlefieldAssetComponentProfileV2(context);
+    state.officialBattlefieldAssetComponentProfile = getOfficialRosterBattlefieldAssetProfileV1(context, state);
   }
   if (includePlagueCoverage || includePlague) {
     if (!blastTemplateGeometryAsset) throw Error('PLAGUE_COVERAGE_TEMPLATE_GEOMETRY_REQUIRED');
@@ -527,7 +542,7 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
       throw Error('RELEASE_ROSTER_MUNITIONS_NON_LETHAL_SOURCE_MISMATCH');
     state.officialNonLethalDamagePolicy=structuredClone(OFFICIAL_NON_LETHAL_DAMAGE_POLICY_V1);
   }
-  if (includeNonLethalStandardDamage) {
+  if (includeNonLethalStandardDamage || stimpackDamage) {
     if (!hasOfficialNonLethalDamagePolicyV1(state)) throw Error('RELEASE_ROSTER_NON_LETHAL_SOURCE_REQUIRED');
     state.officialNonLethalStandardDamagePolicy = structuredClone(OFFICIAL_NON_LETHAL_STANDARD_DAMAGE_POLICY_V1);
   }
@@ -568,7 +583,7 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
       ? createOfficialTokenLeadingTransferSourceV2 : createOfficialPsionicTransferSourceV1)({
       includePsionicTransfer, includeAdept: includeAdeptTransfer, includeDeepTunnel,
       catalogue: abilityCatalogue() });
-    state.officialBattlefieldAssetComponentProfile = getOfficialReleaseBattlefieldAssetComponentProfileV2(context);
+    state.officialBattlefieldAssetComponentProfile = getOfficialRosterBattlefieldAssetProfileV1(context, state);
   }
   if (includePsionicSourceDestructionCleanup) {
     if (!tokenLeading) throw Error('RELEASE_ROSTER_PSIONIC_TRANSFER_PRODUCER_REQUIRED');
@@ -636,12 +651,21 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
     state.officialZagaraPsionicLinkSource = createOfficialZagaraPsionicLinkSourceV1(abilityCatalogue());
   }
   if (includeStructureTargeting) state.officialStructureTargetingPolicy = structuredClone(OFFICIAL_STRUCTURE_TARGETING_POLICY_V13);
+  if(pvpSupport?.support.length) installOfficialPvpSupportSourcesV1(state,abilityCatalogue(),pvpSupport.support);
+  const explicitSelected = pvpSupport?.selected.length ? new Set(pvpSupport.selected) : null;
   state.officialSelectedRosterAbilitySourceBundle = createOfficialSelectedRosterAbilitySourceBundleV1({
-    dataset: context.dataset, state });
+    dataset: context.dataset, state, ...(explicitSelected ? {definitionIdsBySourceHash:new Map(abilityCatalogue().definitions
+      .filter(row=>explicitSelected.has(row.definitionId)).map(row=>[row.sourceFeatureHash,row.definitionId])),
+      projectOmegaWormSize:pvpSupport.omega} : {}) });
+  if(pvpSupport?.omega) state.officialSingletonSummonIdentityPolicy=OFFICIAL_SINGLETON_SUMMON_IDENTITY_POLICY_V1;
+  if(explicitSelected){
+    const definitionIds=selectOfficialBoundTargetedActiveDefinitionIdsV1(state);
+    if(definitionIds.length) state.officialTargetedActiveAbilityPolicy=createOfficialTargetedActiveAbilityPolicyV1({context,definitionIds});
+  }
   state.officialSelectedRosterAbilityRuntimeDescriptor = createOfficialSelectedRosterAbilityRuntimeV1(state).descriptor;
   if (includeBattlefieldDisplacement || includeNativeCreepDisplacement) {
     if (includeNativeCreepDisplacement) {
-      state.officialBattlefieldAssetComponentProfile = getOfficialReleaseBattlefieldAssetComponentProfileV2(context);
+      state.officialBattlefieldAssetComponentProfile = getOfficialRosterBattlefieldAssetProfileV1(context, state);
     }
     state.officialBattlefieldDisplacementSourceBundle = createOfficialBattlefieldDisplacementSourceV1({
       state, ...(includeNativeCreepDisplacement ? { includeNativeCreep: true } : {}),
@@ -653,7 +677,8 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
       includeMovementQueries: true, includeCloseRanksReactions: includeMelee
         && state.officialReactionFamilySourceBundle?.routes.some(route => route.effectKind === 'hidden_loss_might') === true });
   }
-  if (includeShieldedLifecycle || includePlague || includeKhassarMovement
+  if (includeShieldedLifecycle || stimpackDamage || rosterRoutes.some(route => route.effectKind === 'hit_points_modifier')
+    || includePlague || includeKhassarMovement
     || characteristicDefinitionIds?.includes(OFFICIAL_POISONOUS_ESSENCE_DEFINITION_ID)
     || characteristicDefinitionIds?.includes(OFFICIAL_PSI_LIGHTNING_DEFINITION_ID)
     || characteristicDefinitionIds?.includes(OFFICIAL_RAVEN_SEEKER_MISSILE_DEFINITION_ID)
@@ -689,10 +714,15 @@ export function refreshOfficialReleaseRosterDerivedStateV2({ context, state }) {
   let definitionIdsBySourceHash;
   if (previousBundle?.compilerScope === 'explicit_source_subset') {
     verifyOfficialSelectedRosterAbilitySourceBundleV1(previousBundle);
-    definitionIdsBySourceHash = new Map(previousBundle.routes.map(route => [route.sourceFeatureHash, route.definitionId]));
+    if(next.officialPvpRosterSupportVersion === 6){
+      const hashes=new Set([...previousBundle.routes,...previousBundle.passiveBindings].map(route=>route.sourceFeatureHash));
+      definitionIdsBySourceHash=new Map(context.resources.abilityIdentities.definitions.filter(row=>hashes.has(row.sourceFeatureHash))
+        .map(row=>[row.sourceFeatureHash,row.definitionId]));
+    }else definitionIdsBySourceHash = new Map(previousBundle.routes.map(route => [route.sourceFeatureHash, route.definitionId]));
   }
   next.officialSelectedRosterAbilitySourceBundle = createOfficialSelectedRosterAbilitySourceBundleV1({
     dataset: context.dataset, state: next, definitionIdsBySourceHash,
+    ...(next.officialPvpRosterSupportVersion===6 && previousBundle?.projectOmegaWormSize ? {projectOmegaWormSize:true} : {}),
   });
   next.officialSelectedRosterAbilityRuntimeDescriptor = createOfficialSelectedRosterAbilityRuntimeV1(next).descriptor;
   return next;

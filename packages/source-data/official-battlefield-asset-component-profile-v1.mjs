@@ -1,3 +1,4 @@
+import forceWallAssembly from '../../content/source-releases/wave3-20261121-force-wall-assembly-reference-v1.json' with {type:'json'};
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
 import { getOfficialReleaseModelBaseGeometryBundleV2 } from './official-model-base-geometry-data-bundle-v1.mjs';
@@ -343,4 +344,17 @@ export function getOfficialReleaseBattlefieldAssetComponentProfileV2(context) {
     fail('BATTLEFIELD_ASSET_COMPONENT_RELEASE_MISMATCH');
   }
   return profile;
+}
+
+// The assembly manual identifies the physical kit across dataset revisions.
+export function getOfficialRosterBattlefieldAssetProfileV1(context, state) {
+  const profile = getOfficialReleaseBattlefieldAssetComponentProfileV2(context);
+  if (!state?.officialPvpForceWall || profile.componentEvidence.force_wall) return profile;
+  if (forceWallAssembly.referenceHash !== 'a3cedfd80095f37ca10c9cfe344fe6d70a1cb964a9d0bb32e7e8f848abbf8942'
+    || hashStarcraftTmgContract(without(forceWallAssembly,['referenceHash'])) !== forceWallAssembly.referenceHash) {
+    fail('PVP_FORCE_WALL_ASSEMBLY_REFERENCE_INVALID');
+  }
+  const reference = seal({...without(forceWallAssembly,['referenceHash']),normalizedDatasetHash:profile.normalizedDatasetHash,
+    sourceSnapshotHash:profile.sourceSnapshotHash},'referenceHash');
+  return extendOfficialBattlefieldAssetComponentProfileWithForceWallV2({context,profile,reference});
 }

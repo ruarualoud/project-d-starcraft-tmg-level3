@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { verifyOfficialAbilityEffectIrCatalogueV1 } from '../source-data/official-ability-effect-ir-v1.mjs';
-import { getOfficialBattlefieldAssetComponentFootprintV1, getOfficialReleaseBattlefieldAssetComponentProfileV2 }
+import { getOfficialBattlefieldAssetComponentFootprintV1, getOfficialRosterBattlefieldAssetProfileV1 }
   from '../source-data/official-battlefield-asset-component-profile-v1.mjs';
 import { createOfficialBattlefieldTokenV1, verifyOfficialBattlefieldTokenV1 }
   from '../rule-atoms/official-battlefield-token-marker-rules-kernel-v1.mjs';
@@ -69,7 +69,7 @@ export function inspectOfficialDarkSwarmPlacementBindingsV1(current) {
 
 export function createOfficialDarkSwarmPlacementRuntimeV1({ context, source, state }) {
   if (!isDeepStrictEqual(source, state.officialDarkSwarmPlacementSourceBundle)
-    || !isDeepStrictEqual(getOfficialReleaseBattlefieldAssetComponentProfileV2(context), state.officialBattlefieldAssetComponentProfile)) {
+    || !isDeepStrictEqual(getOfficialRosterBattlefieldAssetProfileV1(context, state), state.officialBattlefieldAssetComponentProfile)) {
     throw Error('DARK_SWARM_PLACEMENT_RELEASE_MISMATCH');
   }
   const profile = getOfficialBattlefieldAssetComponentFootprintV1(state.officialBattlefieldAssetComponentProfile, source.tokenKind);

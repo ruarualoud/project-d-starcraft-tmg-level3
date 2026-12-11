@@ -49,6 +49,26 @@ export function describeNativeActionFormV1(outer, {modelIds = [], tokenIds = [],
     ...describeOfficialSummonedMoveParameterFieldsV1(domain),
     ...resolution,
   };
+  const holo = wave4Pvp && domain.actionType === 'choose_holo_surprise';
+  const groundPoint = wave4Pvp && schema.groundPoint?.unit === 'milli-inch'
+    && point.required.every(key => schema.required?.includes(key));
+  if (groundPoint) Object.assign(fields, point.properties);
+  const areaPlacement = wave4Pvp && ['set_dark_swarm','set_bile_bomb','cast_psionic_storm'].includes(domain.actionType);
+  if ((holo || areaPlacement)
+    && schema.coordinate?.coordinateUnit === 'milli-inch') fields.coordinate = point;
+  if(wave4Pvp && domain.actionType==='set_corrosive_bile' && schema.placements?.coordinateUnit==='milli-inch'
+    && Array.isArray(schema.placements.exactModelIds)){
+    const ids=schema.placements.exactModelIds;
+    fields.placements={type:'array',minItems:ids.length,maxItems:ids.length,items:{type:'object',
+      required:['modelId',...point.required],properties:{modelId:{enum:ids},...point.properties}}};
+  }
+  if(wave4Pvp && ['set_corrosive_bile','set_bile_bomb'].includes(domain.actionType)
+    && Array.isArray(schema.paymentCardInstanceIds?.choices))fields.paymentCardInstanceIds={enum:schema.paymentCardInstanceIds.choices};
+  if(wave4Pvp && domain.actionType==='cast_psionic_storm' && Array.isArray(domain.constraints?.payments)){
+    fields.paymentCardInstanceIds={enum:domain.constraints.payments};
+  }
+  const placeFields = holo ? ['targetUnitId','coordinate'].filter(key =>
+    schema[key]?.requiredWhen?.choice === 'place') : [];
   const center = schema.templateCenter;
   if (domain.parameterKind === 'official_blast_template_declaration_v1'
     && center?.xInches?.type === 'number' && center?.yInches?.type === 'number') {
@@ -85,6 +105,7 @@ export function describeNativeActionFormV1(outer, {modelIds = [], tokenIds = [],
     const keys = value === 'success' ? schema.successRequires : schema.failureRequires;
     return keys?.length ? [{when: {field: 'outcome', value}, required: keys}] : [];
   }) : roundEndPlacement ? [{when: {field: 'choice', value: 'place'}, required: ['placementPlan']}]
+    : placeFields.length ? [{when: {field: 'choice', value: 'place'}, required: placeFields}]
     : schema.conditionalRequiredFields || [];
   /** @type {Record<string,string>|null} */
   const chargeFieldOutcomes = resolution ? {path: 'success', placements: 'success', tokenDisplacements: 'success', failureProof: 'failure'} : null;
@@ -93,7 +114,7 @@ export function describeNativeActionFormV1(outer, {modelIds = [], tokenIds = [],
   }
   return {
     domainId: outer?.domainId, required, fields: normalized, conditional, chargeFieldOutcomes,
-    disengageRemoval, reserveBeaconPlacement: Boolean(reservePlacement.placementPlan), roundEndPlacement,
+    groundPoint, placeFields, disengageRemoval, reserveBeaconPlacement: Boolean(reservePlacement.placementPlan), roundEndPlacement,
     casualtyOptions: Array.isArray(domain.constraints?.legalSelections)
       ? domain.constraints.legalSelections.map(row => ({selectionHash: row.selectionHash,
         casualtyModelIds: [...row.casualtyModelIds], remainingModelIds: [...row.remainingModelIds]})) : [],
@@ -132,6 +153,7 @@ export function compileNativeActionFormValuesV1(form, values) {
   const parameters = {};
   for (const [key, value] of Object.entries(values)) {
     if (!form.fields[key] || value === undefined) continue;
+    if (form.placeFields?.includes(key) && values.choice !== 'place') continue;
     if (form.chargeFieldOutcomes?.[key] && values.outcome !== form.chargeFieldOutcomes[key]) continue;
     if (form.roundEndPlacement && key === 'placementPlan' && values.choice !== 'place') continue;
     parameters[key] = structuredClone(value);

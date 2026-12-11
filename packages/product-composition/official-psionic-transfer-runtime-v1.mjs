@@ -2,7 +2,7 @@ import { quoteOfficialUnitAbilityModifiersV1, consumeOfficialUnitAbilityModifier
 import { isDeepStrictEqual } from 'node:util';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { verifyOfficialAbilityEffectIrCatalogueV1 } from '../source-data/official-ability-effect-ir-v1.mjs';
-import { getOfficialBattlefieldAssetComponentFootprintV1, getOfficialReleaseBattlefieldAssetComponentProfileV2 }
+import { getOfficialBattlefieldAssetComponentFootprintV1, getOfficialRosterBattlefieldAssetProfileV1 }
   from '../source-data/official-battlefield-asset-component-profile-v1.mjs';
 import { createOfficialBattlefieldTokenV1, verifyOfficialBattlefieldTokenV1 }
   from '../rule-atoms/official-battlefield-token-marker-rules-kernel-v1.mjs';
@@ -100,7 +100,7 @@ export function createOfficialPsionicTransferRuntimeV1({ context, source, state,
   const routed = source?.schema === 'starcraft_tmg_token_leading_transfer_source_v2';
   if (!routed && source?.schema !== 'starcraft_tmg_psionic_transfer_source_v1' || source.bundleHash !== hash(without(source, 'bundleHash'))
     || !isDeepStrictEqual(source, state.officialPsionicTransferSourceBundle)) throw Error('PSIONIC_TRANSFER_SOURCE_BINDING_INVALID');
-  if (!isDeepStrictEqual(getOfficialReleaseBattlefieldAssetComponentProfileV2(context), state.officialBattlefieldAssetComponentProfile)) {
+  if (!isDeepStrictEqual(getOfficialRosterBattlefieldAssetProfileV1(context, state), state.officialBattlefieldAssetComponentProfile)) {
     throw Error('PSIONIC_TRANSFER_PHYSICAL_RELEASE_MISMATCH');
   }
   const routes = routed ? source.routes : [{ recordKey, definitionId: transferId, tokenKind: source.tokenKind,

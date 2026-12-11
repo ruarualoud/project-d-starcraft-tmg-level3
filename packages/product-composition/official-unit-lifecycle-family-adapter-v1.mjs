@@ -402,7 +402,14 @@ const wave4CocoonLifecycleScope = 'current_release_wave4_cocoon_shared_subset';
 const wave4RoachlingLifecycleScope = 'current_release_wave4_roachling_shared_subset';
 const wave4PhasePrismLifecycleScope = 'current_release_wave4_phase_prism_shared_subset';
 const strategicRecallIds = ['card:nexus/strategic-recall-any@1','card:overcharged_nexus/strategic-recall-any@1'];
-const sharedLifecycleScopes = [OFFICIAL_REAVER_SUMMON_SCOPE, strategicRecallScope, artanisScope, moundLifecycleScope, novaLifecycleScope, raidersLifecycleScope, cocoonSharedLifecycleScope, omegaNetworkScope, roachlingLifecycleScope, massRecallLifecycleScope,
+const rosterLifecycleScope = 'current_release_wave4_roster_lifecycle_subset';
+export const OFFICIAL_ROSTER_LIFECYCLE_PRODUCERS_V2 = Object.freeze([
+  OFFICIAL_RAVEN_DEPLOY_AUTO_TURRET_DEFINITION_ID, OFFICIAL_QUEEN_SPAWN_CREEP_DEFINITION_ID,
+  ...holoSummonIds, OFFICIAL_RAPID_INGRESS_DEFINITION_ID, OFFICIAL_PYLON_WARP_IN_DEFINITION_ID,
+  OFFICIAL_GRIFFIN_SUPPORT_DEFINITION_ID, OFFICIAL_SWARMLING_RECONSTITUTION_DEFINITION_ID,
+  OFFICIAL_VILELING_RECONSTITUTION_DEFINITION_ID,
+]);
+const sharedLifecycleScopes = [rosterLifecycleScope, OFFICIAL_REAVER_SUMMON_SCOPE, strategicRecallScope, artanisScope, moundLifecycleScope, novaLifecycleScope, raidersLifecycleScope, cocoonSharedLifecycleScope, omegaNetworkScope, roachlingLifecycleScope, massRecallLifecycleScope,
   swarmlingLifecycleScope, dropshipLifecycleScope, pylonLifecycleScope, vilelingLifecycleScope,
   wave4HostileIncubationScope, wave4CocoonLifecycleScope, wave4RoachlingLifecycleScope, wave4PhasePrismLifecycleScope];
 const massRecallId = 'card:daelaam/mass-recall-any@1';
@@ -425,6 +432,13 @@ function sharedLifecycleProfile(definitionIds) {
     cocoonMorphId, cocoonRespawnId];
   const wave4RoachlingIds = [...wave4CocoonIds, OFFICIAL_ROACHLING_INFESTATION_DEFINITION_ID];
   const wave4PhasePrismIds = [...wave4RoachlingIds, artanisPrismId];
+  if (definitionIds.includes(OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID)
+    && definitionIds.some(id => OFFICIAL_ROSTER_LIFECYCLE_PRODUCERS_V2.includes(id) || id === OFFICIAL_OMEGA_WORM_NETWORK_DEFINITION_ID)) {
+    const admitted = [...wave4PhasePrismIds, ...OFFICIAL_ROSTER_LIFECYCLE_PRODUCERS_V2, OFFICIAL_OMEGA_WORM_NETWORK_DEFINITION_ID];
+    if (definitionIds.every(id => admitted.includes(id))) {
+      return {scope:rosterLifecycleScope, version:'2.31.0', limit:admitted.length};
+    }
+  }
   if (definitionIds.includes(artanisPrismId) && definitionIds.includes(OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID)
     && definitionIds.every(id => wave4PhasePrismIds.includes(id))) {
     return { scope: wave4PhasePrismLifecycleScope, version: '2.30.0', limit: wave4PhasePrismIds.length };
@@ -530,7 +544,7 @@ function isSharedLifecycleSource(row, scope) {
   if (OFFICIAL_REAVER_SUMMON_IDS.includes(row?.definitionId)) return Boolean(readOfficialReaverSummonSpecV1(row));
   if (row?.definitionId===OFFICIAL_PROXY_PYLON_DEFINITION_ID) return Boolean(createOfficialSpawnRoundAbilityLockPolicyV1(row));
   if (row?.definitionId===OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID) {
-    return [wave4HostileIncubationScope, wave4CocoonLifecycleScope, wave4RoachlingLifecycleScope, wave4PhasePrismLifecycleScope].includes(scope)
+    return [rosterLifecycleScope, wave4HostileIncubationScope, wave4CocoonLifecycleScope, wave4RoachlingLifecycleScope, wave4PhasePrismLifecycleScope].includes(scope)
       && Boolean(createOfficialSpawnRoundAbilityLockPolicyV1(row));
   }
   if (isOfficialReaverMicrofactorySourceV1(row)) return true;

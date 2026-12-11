@@ -18,6 +18,7 @@ const seal = (value, field) => ({ ...value, [field]: hash(value) });
 
 export function createOfficialMeleeTargetReactionRuntimeV1({ melee, reactionAdapter, reactionBundle, includeDamageContinuation = false }) {
   const hasMeleeDeclarationOnly = reactionBundle.routes.some(route => route.meleeDeclarationOnly);
+  const hasRangedDeclarationOnly = reactionBundle.routes.some(route=>route.rangedDeclarationOnly);
   const runtimeVersion = includeDamageContinuation ? '1.2.0' : hasMeleeDeclarationOnly ? '1.1.0' : '1.0.0';
   const descriptor = Object.freeze(seal({ runtimeId, runtimeVersion, actions: [declareType,
     'resolve_reaction_family_ability', 'pass_reaction_family_window'], ruleAtomIds: [atomId],
@@ -28,7 +29,8 @@ export function createOfficialMeleeTargetReactionRuntimeV1({ melee, reactionAdap
       activationId: resolveOfficialArmourRollActivationIdV1(state, sourceAction.pieceId),
       sourceActionHash: hash(sourceAction), resumeActionHash: hash(sourceAction),
       context: { attackerPieceId: sourceAction.pieceId, targetPieceId: targetId,
-        ...(hasMeleeDeclarationOnly ? { attackKind: 'melee' } : {}),
+        ...((hasMeleeDeclarationOnly || (state.officialPvpRosterReactionVersion === 3 && hasRangedDeclarationOnly))
+          ? { attackKind: 'melee' } : {}),
         enemyReactionAllowed: sourceAction.meleePlan.fightChancePlan.enemyReactionDeclarationAllowed !== false } };
   }
   function nextTarget(state, sourceAction, targetIds, start) {

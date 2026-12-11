@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
-import { getOfficialBattlefieldAssetComponentFootprintV1, getOfficialReleaseBattlefieldAssetComponentProfileV2 }
+import { getOfficialBattlefieldAssetComponentFootprintV1, getOfficialRosterBattlefieldAssetProfileV1 }
   from '../source-data/official-battlefield-asset-component-profile-v1.mjs';
 import { createOfficialBattlefieldTokenV1, resolveOfficialTokenMarkerCleanupV1 }
   from '../rule-atoms/official-battlefield-token-marker-rules-kernel-v1.mjs';
@@ -36,7 +36,7 @@ export function createOfficialBombardReplacementRuntimeV1({ context, state, hasU
   if (removal && !isDeepStrictEqual(removal, state.officialBombardRemovalLifecyclePolicy)) throw Error('BOMBARD_REMOVAL_POLICY_INVALID');
   const runtimeVersion = hasOfficialReleaseBombardPhysicalPlacementV1(state) ? '1.2.0' : removal ? '1.1.0' : version;
   if (typeof hasUnsettledAttack !== 'function') throw Error('BOMBARD_REPLACEMENT_CONTINUATION_READER_REQUIRED');
-  if (!isDeepStrictEqual(getOfficialReleaseBattlefieldAssetComponentProfileV2(context), state.officialBattlefieldAssetComponentProfile)) {
+  if (!isDeepStrictEqual(getOfficialRosterBattlefieldAssetProfileV1(context, state), state.officialBattlefieldAssetComponentProfile)) {
     throw Error('BOMBARD_REPLACEMENT_COMPONENT_RELEASE_MISMATCH');
   }
   const profile = getOfficialBattlefieldAssetComponentFootprintV1(state.officialBattlefieldAssetComponentProfile, policy.replacementTokenKind);
