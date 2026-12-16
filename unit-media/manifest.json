@@ -1,0 +1,550 @@
+{
+  "schema": "starcraft_tmg_wave4_game_media_pack_v1",
+  "units": {
+    "army_units:firebat": {
+      "game": "StarCraft: Remastered",
+      "kind": "unit",
+      "match": "exact_unit",
+      "identity": {
+        "sha256": "1a6e41340d73649b883cdf92f74ab2e4e5bc540f97215963daf476fc3bc21cef",
+        "format": "webp",
+        "byteLength": 17282,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/c/c3/Firebat_SCR_HeadAnim.gif/revision/latest#first-frame"
+      },
+      "portrait": {
+        "sha256": "323c96db0d7011fa75d3f9fb3bc95e9d062423fa74494062d37154f62368f341",
+        "format": "webp",
+        "byteLength": 1324642,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/c/c3/Firebat_SCR_HeadAnim.gif/revision/latest"
+      },
+      "voice": {
+        "selected": [
+          {
+            "sha256": "544cb4fdf128016828b387353f8e06b4757b779b9ea160becb41c0a94ef07177",
+            "format": "ogg",
+            "byteLength": 13582,
+            "source": "https://static.wikia.nocookie.net/starcraft/images/5/54/TerranFirebatWhat00SC1.ogg/revision/latest"
+          }
+        ],
+        "confirm": [
+          {
+            "sha256": "91ccbbcb3ee1395e6904a898d7b97efa307b171889002e813ca47978052a2b88",
+            "format": "ogg",
+            "byteLength": 11396,
+            "source": "https://static.wikia.nocookie.net/starcraft/images/1/12/TerranFirebatYes00SC1.ogg/revision/latest"
+          }
+        ],
+        "destroyed": [
+          {
+            "sha256": "9cf8c193a1f4e9d93fd6b43f2008f4c96655896d694045432090a0c956285301",
+            "format": "ogg",
+            "byteLength": 13062,
+            "source": "https://static.wikia.nocookie.net/starcraft/images/e/e5/TerranFirebatDeath00SC1.ogg/revision/latest"
+          }
+        ]
+      }
+    },
+    "army_units:reaver": {
+      "game": "StarCraft: Remastered",
+      "kind": "unit",
+      "match": "exact_unit",
+      "identity": {
+        "sha256": "f1282e608934280e9f6a4849a988e29b296c8688dd63c146c143e29debd7195a",
+        "format": "webp",
+        "byteLength": 13964,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/5/5a/Reaver_SCR_HeadAnim.gif/revision/latest?cb=20170729081239#first-frame"
+      },
+      "portrait": {
+        "sha256": "d85af317461d82ca28322bd94bf326f2d9531611f74c21503d6bb8a83a44c0dd",
+        "format": "webp",
+        "byteLength": 1236306,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/5/5a/Reaver_SCR_HeadAnim.gif/revision/latest?cb=20170729081239"
+      },
+      "voice": {
+        "selected": [
+          {
+            "sha256": "31d6deeb538cae643912d38031bf165679a041e8ac669c42e4de9064e02a34d9",
+            "format": "ogg",
+            "byteLength": 13064,
+            "source": "https://static.wikia.nocookie.net/starcraft/images/c/c9/ProtossReaverWhat00SC1.ogg/revision/latest"
+          }
+        ],
+        "confirm": [
+          {
+            "sha256": "33a2f4a205e8fa5e4863d90ce9fc248ca9ebbb3f42b5105c27dbbe698c66bf1d",
+            "format": "ogg",
+            "byteLength": 17283,
+            "source": "https://static.wikia.nocookie.net/starcraft/images/3/38/ProtossReaverYes00SC1.ogg/revision/latest"
+          }
+        ],
+        "destroyed": [
+          {
+            "sha256": "71e2ac4f92e49b5747af4c8ce98be476f8484b1c42d3e7d78986fe40890592ed",
+            "format": "ogg",
+            "byteLength": 22225,
+            "source": "https://static.wikia.nocookie.net/starcraft/images/6/6b/ProtossReaverDeath00SC1.ogg/revision/latest"
+          }
+        ]
+      }
+    },
+    "army_units:archon": {
+      "game": "StarCraft: Remastered",
+      "kind": "unit",
+      "match": "exact_unit",
+      "identity": {
+        "sha256": "45b62519f9282322e0a2e5643a5c42bbb5612b58df948cf676a284a0e8e43779",
+        "format": "webp",
+        "byteLength": 10864,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/a/a1/Archon_SCR_HeadAnim.gif/revision/latest#first-frame"
+      },
+      "portrait": {
+        "sha256": "51ebc308085c3bb07e2663f19157ae6fcd29063250feabed96b7ff6864bca3bb",
+        "format": "webp",
+        "byteLength": 934528,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/a/a1/Archon_SCR_HeadAnim.gif/revision/latest"
+      },
+      "voice": {
+        "selected": [
+          {
+            "sha256": "48d8f8c71034d04e4f5297cb10079bd5eb27f6e2b1f1b9dac85bcec9f12afb58",
+            "format": "ogg",
+            "byteLength": 15824,
+            "source": "https://static.wikia.nocookie.net/starcraft/images/7/77/ProtossArchonWhat00SC1.ogg/revision/latest"
+          }
+        ],
+        "confirm": [
+          {
+            "sha256": "934e0a7c535e12589a2dee43988c82fcad736c89ec3573102c1396521bdf381b",
+            "format": "ogg",
+            "byteLength": 17284,
+            "source": "https://static.wikia.nocookie.net/starcraft/images/8/8f/ProtossArchonYes00SC1.ogg/revision/latest"
+          }
+        ],
+        "destroyed": [
+          {
+            "sha256": "bdae61ac8d2eebc9f2f381c4d8ca6637023c4b03be5daf0784e4a34cb364fbbf",
+            "format": "m4a",
+            "byteLength": 19259,
+            "source": "https://www.rtsmuseum.com/sc1/sounds/misc/explolrg.mp3"
+          }
+        ]
+      }
+    },
+    "army_units:alarak": {
+      "game": "StarCraft II",
+      "kind": "hero",
+      "match": "exact_unit",
+      "identity": {
+        "sha256": "358b287757b6dbbdfb63b4c4024c511d0e0a44259b3f088235aa366db6c7974a",
+        "format": "webp",
+        "byteLength": 12794,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/6/6f/AlarakCoop_SC2_Portrait1.jpg/revision/latest#board-still"
+      },
+      "voice": {
+        "selected": [
+          {
+            "sha256": "c443d30b03f1f5cb82af484ba9fbafd49dfc7a9b5efe2e060a314b2f4bb28abc",
+            "format": "ogg",
+            "byteLength": 32308,
+            "source": "https://static.wikia.nocookie.net/starcraft/images/e/eb/Alarak_What00.ogg/revision/latest"
+          }
+        ],
+        "confirm": [
+          {
+            "sha256": "e401a0be31867e3c0155c54cd53a480dc5a46c7aedb6bf46dec129c2db0bb79c",
+            "format": "ogg",
+            "byteLength": 32537,
+            "source": "https://static.wikia.nocookie.net/starcraft/images/7/79/Alarak_Yes00.ogg/revision/latest"
+          }
+        ],
+        "damaged": [
+          {
+            "sha256": "3201662e35043f35fbd9ef5c03c4d04eaa5ae2f5d0a2f43fe4e3c9cdcb141d89",
+            "format": "ogg",
+            "byteLength": 47983,
+            "source": "https://static.wikia.nocookie.net/starcraft/images/0/00/Alarak_Help00.ogg/revision/latest"
+          }
+        ]
+      },
+      "portrait": {
+        "sha256": "b00cf4dd9eb8ba750d063490d04125ce979a6e7ba9705fd28e21849c10672332",
+        "format": "webp",
+        "byteLength": 277486,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/6/6f/AlarakCoop_SC2_Portrait1.jpg/revision/latest#tabletop-derivative"
+      },
+      "portraitDerivation": "tabletop_loop"
+    },
+    "army_units:stukov": {
+      "game": "StarCraft II / Heroes of the Storm",
+      "kind": "hero",
+      "match": "exact_unit",
+      "identity": {
+        "sha256": "1ec4b59a9283327e4919e82b472c7594e30105a8d9eebee45eaab19c74bd4831",
+        "format": "webp",
+        "byteLength": 12220,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/b/b2/Infested_Stukov_SC2-HotS_Portrait.jpg/revision/latest#board-still"
+      },
+      "voice": {
+        "selected": [
+          {
+            "sha256": "1538499c40568a17e4f781236ea716ef00dd9ae80f95d6bb5b9fea167cecf85e",
+            "format": "ogg",
+            "byteLength": 23048,
+            "source": "https://heroesofthestorm.wiki.gg/images/StukovBase_Pissed00.ogg?771aa7"
+          }
+        ],
+        "confirm": [
+          {
+            "sha256": "00f203e0658c83ef18e3e840bd927ab4727e980b8895c53e037c046b524cac50",
+            "format": "ogg",
+            "byteLength": 30223,
+            "source": "https://heroesofthestorm.wiki.gg/images/transcoded/StukovBase_Spec01.mp3/StukovBase_Spec01.mp3.ogg"
+          }
+        ]
+      },
+      "portrait": {
+        "sha256": "4431c2341a91e0cf61ed0a616a7c8ae0bbce1435122d4c4284d62a2677e1df63",
+        "format": "webp",
+        "byteLength": 280762,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/b/b2/Infested_Stukov_SC2-HotS_Portrait.jpg/revision/latest#tabletop-derivative"
+      },
+      "portraitDerivation": "tabletop_loop",
+      "selectedAudioSource": "Heroes of the Storm · Alexei Stukov"
+    },
+    "army_units:slayer__stalker_": {
+      "game": "StarCraft II",
+      "kind": "variant",
+      "match": "game_variant",
+      "identity": {
+        "sha256": "26b4d47cbf3185fd6b528347ac8fb7a5e3ea2841631d0a841faa7b1b6d194399",
+        "format": "webp",
+        "byteLength": 15346,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/a/a1/Slayer_SC2-LotV_Head1.jpg/revision/latest#board-still"
+      },
+      "voice": {
+        "selected": [
+          {
+            "sha256": "24639f450f0bb4ffd5ca98534d5e7e76203757eb4032f82fefa83d2026f721cc",
+            "format": "ogg",
+            "byteLength": 41257,
+            "source": "https://static.wikia.nocookie.net/starcraft/images/9/90/Stalker_What00.ogg/revision/latest"
+          }
+        ],
+        "confirm": [
+          {
+            "sha256": "a292e070aae3f69de98a18cbc5a2e9fe420af5bf5b87957a97d0521967df4681",
+            "format": "ogg",
+            "byteLength": 25357,
+            "source": "https://static.wikia.nocookie.net/starcraft/images/d/d9/Stalker_Yes00.ogg/revision/latest"
+          }
+        ]
+      },
+      "portrait": {
+        "sha256": "29a7e88228d112bcb11a6b444c3bb1ace20a09efef455ddf8c80e2063465c920",
+        "format": "webp",
+        "byteLength": 347688,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/a/a1/Slayer_SC2-LotV_Head1.jpg/revision/latest#tabletop-derivative"
+      },
+      "portraitDerivation": "tabletop_loop",
+      "selectedAudioSource": "StarCraft II · Stalker"
+    },
+    "army_units:infested_marine": {
+      "game": "StarCraft II",
+      "kind": "unit",
+      "match": "exact_unit",
+      "identity": {
+        "sha256": "014eb6f755d0092cdbbae75feb188fb4f353c84ebb9149bba04018253b929c09",
+        "format": "webp",
+        "byteLength": 12700,
+        "source": "https://media.tenor.com/FQYF-lM9iOoAAAAM/infested-marine-starcraft2.gif#first-frame"
+      },
+      "portrait": {
+        "sha256": "00be356d0116192632f1be175cf1ba3b05cd79df7d8910df65e94004816b5aeb",
+        "format": "webp",
+        "byteLength": 376388,
+        "source": "https://media.tenor.com/FQYF-lM9iOoAAAAM/infested-marine-starcraft2.gif"
+      },
+      "voice": {
+        "selected": [
+          {
+            "sha256": "a614f2aa6fc2628879837485bab6d3ace36984fbb28fc58182f34d34238f1e8a",
+            "format": "m4a",
+            "byteLength": 13143,
+            "source": "https://media.soundboardz.net/audio/9aa4df9e5e97.m4a"
+          }
+        ],
+        "confirm": [
+          {
+            "sha256": "55d5b78023a4b8dc18dc929574942673532184c6c08790a75881d23369073dbd",
+            "format": "m4a",
+            "byteLength": 15624,
+            "source": "https://media.soundboardz.net/audio/bfe8913a6bea.m4a"
+          }
+        ]
+      }
+    },
+    "army_units:infested_trooper": {
+      "game": "StarCraft II",
+      "kind": "variant",
+      "match": "game_variant",
+      "identity": {
+        "sha256": "0317d134ce148f9537a09e8b1d07e457c6a500521514b82710437188a772b689",
+        "format": "webp",
+        "byteLength": 10708,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/9/9f/InfestedColonist_SC2_Head1.jpg/revision/latest#board-still"
+      },
+      "voice": {
+        "selected": [
+          {
+            "sha256": "a614f2aa6fc2628879837485bab6d3ace36984fbb28fc58182f34d34238f1e8a",
+            "format": "m4a",
+            "byteLength": 13143,
+            "source": "https://media.soundboardz.net/audio/9aa4df9e5e97.m4a"
+          }
+        ],
+        "confirm": [
+          {
+            "sha256": "55d5b78023a4b8dc18dc929574942673532184c6c08790a75881d23369073dbd",
+            "format": "m4a",
+            "byteLength": 15624,
+            "source": "https://media.soundboardz.net/audio/bfe8913a6bea.m4a"
+          }
+        ]
+      },
+      "portrait": {
+        "sha256": "a01d16c200c5aa2f0247d69714acb8917bc53a29b0d8bae539146374fb8bd090",
+        "format": "webp",
+        "byteLength": 222386,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/9/9f/InfestedColonist_SC2_Head1.jpg/revision/latest#tabletop-derivative"
+      },
+      "portraitDerivation": "tabletop_loop",
+      "selectedAudioSource": "StarCraft II · Infested Marine family"
+    },
+    "army_units:infested_siege_tank": {
+      "game": "StarCraft II",
+      "kind": "variant",
+      "match": "exact_unit",
+      "identity": {
+        "sha256": "7a76893508bd46d9bedec97a95cbe205175e09e9fae5731ee0a11610ed6066e3",
+        "format": "webp",
+        "byteLength": 15936,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/7/7d/InfestedSiegeTank_LotV_Head1.jpg/revision/latest#board-still"
+      },
+      "voice": {
+        "selected": [
+          {
+            "sha256": "02c7d41caf86f6a2d44431719c730ae7b2764c9adfbe8e1c7e7c5c14b3b008c4",
+            "format": "m4a",
+            "byteLength": 35155,
+            "source": "https://www.rtsmuseum.com/sc2/sounds/en/terranunitvo/siegetank/siegetank_neuralparasitewhat00.mp3"
+          },
+          {
+            "sha256": "6c971cb9e8e47b75bf3c1c9c48e67ad5f376ea0d6bfb6809552487280210d629",
+            "format": "m4a",
+            "byteLength": 32114,
+            "source": "https://www.rtsmuseum.com/sc2/sounds/en/terranunitvo/siegetank/siegetank_neuralparasitewhat01.mp3"
+          }
+        ]
+      },
+      "portrait": {
+        "sha256": "a5ca645a59914302121ba30d697cc1a3545ccbf93368859d99d33ec17026edb9",
+        "format": "webp",
+        "byteLength": 358082,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/7/7d/InfestedSiegeTank_LotV_Head1.jpg/revision/latest#tabletop-derivative"
+      },
+      "portraitDerivation": "tabletop_loop",
+      "effect": {
+        "kind": "siege_cannon",
+        "asset": {
+          "sha256": "5cdd61a892fa3dbc9ae8aaca240f915e770296bb357e2411abeb1607a5c481f8",
+          "format": "ogg",
+          "byteLength": 10900,
+          "source": "https://raw.githubusercontent.com/JerryJohnsonLee/starcraft_tmg_sfx_companion/main/units/terran/tank/attack_tank_mode/SiegeTank_AttackLaunch0.ogg"
+        }
+      },
+      "selectedAudioSource": "StarCraft II · Campaign Infested Siege Tank"
+    },
+    "army_units:infested_missile_turret": {
+      "game": "StarCraft II",
+      "kind": "structure",
+      "match": "exact_unit",
+      "identity": {
+        "sha256": "29e41bef52bee1e2abc8ef5c143155914d5e5171fd5286f28f6921058d24d4d3",
+        "format": "webp",
+        "byteLength": 7228,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/0/06/Missile_Turret_Infested_Stukov.jpg/revision/latest#board-still"
+      },
+      "voice": {
+        "selected": [
+          {
+            "sha256": "40e82e873b5fb3157c052c1350329e47884d1063faca5f3f093474c165f03f6c",
+            "format": "ogg",
+            "byteLength": 82555,
+            "source": "https://static.wikia.nocookie.net/starcraft/images/7/73/MissileTurret_What.ogg/revision/latest"
+          }
+        ]
+      },
+      "portrait": {
+        "sha256": "a137dc6b2a2ec72acd04dfe91e36c1d9fb67184c4cf1762657b5ea25326675d0",
+        "format": "webp",
+        "byteLength": 181078,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/0/06/Missile_Turret_Infested_Stukov.jpg/revision/latest#tabletop-derivative"
+      },
+      "portraitDerivation": "tabletop_loop",
+      "effect": {
+        "kind": "turret_select",
+        "asset": {
+          "sha256": "40e82e873b5fb3157c052c1350329e47884d1063faca5f3f093474c165f03f6c",
+          "format": "ogg",
+          "byteLength": 82555,
+          "source": "https://static.wikia.nocookie.net/starcraft/images/7/73/MissileTurret_What.ogg/revision/latest"
+        }
+      },
+      "selectedAudioSource": "StarCraft II · Terran Missile Turret"
+    },
+    "army_units:infested_goliath": {
+      "game": "StarCraft TMG · Purification",
+      "kind": "variant",
+      "match": "exact_unit",
+      "identity": {
+        "sha256": "2c129e995a7bad686ccb3a30616273bf96fa86b3bed1c268cbb0ec6461f6cc75",
+        "format": "webp",
+        "byteLength": 12640,
+        "source": "https://starcraft-tmg.com/files/thumbs/products/STARCRAFT%C2%AE%20TWO%20PLAYER%20STARTER%20SET%20-%20PURIFICATION/Starter%205.jpg/auto_auto_crop.webp?ts=1794216811&pn=auto-webp#board-still"
+      },
+      "portrait": {
+        "sha256": "b2a72abb706155665f7770f29627620ebb6205d5dd8730516e2dc980c4ae548c",
+        "format": "webp",
+        "byteLength": 329952,
+        "source": "https://starcraft-tmg.com/files/thumbs/products/STARCRAFT%C2%AE%20TWO%20PLAYER%20STARTER%20SET%20-%20PURIFICATION/Starter%205.jpg/auto_auto_crop.webp?ts=1794216811&pn=auto-webp#tabletop-derivative"
+      },
+      "voice": {},
+      "portraitDerivation": "tabletop_photo",
+      "effect": {
+        "kind": "goliath_cannon",
+        "asset": {
+          "sha256": "d5b088a224bcc9ab23426f48316879205e234f018b4941d9b816f920f2a7152a",
+          "format": "ogg",
+          "byteLength": 19028,
+          "source": "https://raw.githubusercontent.com/JerryJohnsonLee/starcraft_tmg_sfx_companion/main/units/terran/goliath/attack/Goliath_GroundAttackLaunch0.ogg"
+        }
+      }
+    },
+    "army_units:tal_darim_pylon": {
+      "game": "StarCraft II",
+      "kind": "structure",
+      "match": "game_variant",
+      "identity": {
+        "sha256": "bd72461b7373fa32eeab750ed682e5cdc1769b2e74d827cd8c963e9b5251bbb8",
+        "format": "webp",
+        "byteLength": 14204,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/d/dc/Taldarim_Pylon_SC2_Rend.jpg/revision/latest#board-still"
+      },
+      "voice": {
+        "selected": [
+          {
+            "sha256": "c84fd413bfdad16c0744604447784e5fec5027fa7921b5a0014f62be0825e1cc",
+            "format": "m4a",
+            "byteLength": 21030,
+            "source": "https://www.rtsmuseum.com/sc2/sounds/protoss/pylon/pylon_what.mp3"
+          }
+        ]
+      },
+      "portrait": {
+        "sha256": "49e15ec0be185fb24696ae95000afd2717263999763423170e958a981dc0f66a",
+        "format": "webp",
+        "byteLength": 305436,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/d/dc/Taldarim_Pylon_SC2_Rend.jpg/revision/latest#tabletop-derivative"
+      },
+      "portraitDerivation": "tabletop_loop",
+      "selectedAudioSource": "StarCraft II · Standard Protoss Pylon"
+    },
+    "army_units:scarab": {
+      "game": "StarCraft (1998)",
+      "kind": "summon",
+      "match": "exact_unit",
+      "identity": {
+        "sha256": "42dad3651b3927aaa0f1aff55f77604b800cf88d4a94671de6f9e117491e3dff",
+        "format": "webp",
+        "byteLength": 5946,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/a/a9/Scarab_Icon_SC1.png/revision/latest#board-still"
+      },
+      "visualKind": "unit_sprite",
+      "voice": {},
+      "portrait": {
+        "sha256": "fd523908208830d4bd732031005ab2504f97c98f2faf1aceddcb13230a471c41",
+        "format": "webp",
+        "byteLength": 65704,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/a/a9/Scarab_Icon_SC1.png/revision/latest#tabletop-derivative"
+      },
+      "portraitDerivation": "tabletop_icon",
+      "effect": {
+        "kind": "scarab_impact",
+        "asset": {
+          "sha256": "90092fc7f15c6510fced015501987bc1affaa14545e62f31c40a0ab2280cbdce",
+          "format": "m4a",
+          "byteLength": 14416,
+          "source": "https://modarchive.org/index.php?query=38958&request=view_by_moduleid#sample-11-PSaHit00"
+        }
+      }
+    },
+    "army_units:phasing_scarab": {
+      "game": "StarCraft (1998)",
+      "kind": "variant",
+      "match": "game_variant",
+      "identity": {
+        "sha256": "63b90a7e22dba6be6187a96432ab6216d2155b394820023520c169d928725566",
+        "format": "webp",
+        "byteLength": 5440,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/a/a9/Scarab_Icon_SC1.png/revision/latest#board-still"
+      },
+      "visualKind": "unit_sprite",
+      "voice": {},
+      "portrait": {
+        "sha256": "dcb9dc90d49438a45f3eaa767c77f5650456d6304fe53bbf6f2d10f79f77565b",
+        "format": "webp",
+        "byteLength": 58330,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/a/a9/Scarab_Icon_SC1.png/revision/latest#tabletop-derivative"
+      },
+      "portraitDerivation": "tabletop_icon",
+      "effect": {
+        "kind": "scarab_impact",
+        "asset": {
+          "sha256": "90092fc7f15c6510fced015501987bc1affaa14545e62f31c40a0ab2280cbdce",
+          "format": "m4a",
+          "byteLength": 14416,
+          "source": "https://modarchive.org/index.php?query=38958&request=view_by_moduleid#sample-11-PSaHit00"
+        }
+      }
+    },
+    "army_units:solarite_scarab": {
+      "game": "StarCraft (1998)",
+      "kind": "variant",
+      "match": "game_variant",
+      "identity": {
+        "sha256": "744d739058f213329ed46f339f7610f4ce726b72a9a963f55b7a4746614ebb7c",
+        "format": "webp",
+        "byteLength": 5690,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/a/a9/Scarab_Icon_SC1.png/revision/latest#board-still"
+      },
+      "visualKind": "unit_sprite",
+      "voice": {},
+      "portrait": {
+        "sha256": "db1089c3abf64a13c4a2d55073383b40cae6800d1ae00ad3d2f8ab5ec3fd961b",
+        "format": "webp",
+        "byteLength": 61050,
+        "source": "https://static.wikia.nocookie.net/starcraft/images/a/a9/Scarab_Icon_SC1.png/revision/latest#tabletop-derivative"
+      },
+      "portraitDerivation": "tabletop_icon",
+      "effect": {
+        "kind": "scarab_impact",
+        "asset": {
+          "sha256": "90092fc7f15c6510fced015501987bc1affaa14545e62f31c40a0ab2280cbdce",
+          "format": "m4a",
+          "byteLength": 14416,
+          "source": "https://modarchive.org/index.php?query=38958&request=view_by_moduleid#sample-11-PSaHit00"
+        }
+      }
+    }
+  }
+}
