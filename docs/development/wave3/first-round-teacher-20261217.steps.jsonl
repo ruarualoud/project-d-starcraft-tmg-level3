@@ -1,0 +1,56 @@
+{"seat":0,"hint":"打开右侧的「行动」。","revision":"状态修订 0","label":"行动","trainingTruth":false}
+{"seat":0,"hint":"先处理回合开始的任务效果。在高亮项点「预览」。","revision":"状态修订 0","label":"预览","trainingTruth":false}
+{"seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。","revision":"状态修订 0","label":"确认并应用","trainingTruth":false}
+{"seat":0,"hint":"先手标记持有者选哪边先动。练习时可让本席先动。在高亮项点「预览」。","revision":"状态修订 1","label":"预览","trainingTruth":false}
+{"seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。","revision":"状态修订 1","label":"确认并应用","trainingTruth":false}
+{"seat":0,"hint":"先从预备队选一个编队，点「选择 Goliath · 1」。","revision":"状态修订 2","label":"选择 Goliath · 1","trainingTruth":false}
+{"seat":0,"hint":"选普通部署。在高亮项点「设置进场」。","revision":"状态修订 2","label":"设置进场","trainingTruth":false}
+{"seat":0,"hint":"在进场入口中选择「上边 · 27–54 in」。","revision":"状态修订 2","label":"上边 · 27–54 in","trainingTruth":false}
+{"seat":0,"hint":"试点地图上的青色圆环中心，等待预览。圆环只是建议，合法性看预览。","revision":"状态修订 2","point":true,"trainingTruth":false}
+{"seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。","revision":"状态修订 2","label":"确认并应用","trainingTruth":false}
+{"seat":0,"hint":"本单位行动收尾，点「结束本单位激活」。","revision":"状态修订 3","label":"结束本单位激活","trainingTruth":false}
+{"seat":0,"hint":"只结束这一队的激活。核对后点「确认结束激活」。","revision":"状态修订 3","label":"确认结束激活","trainingTruth":false}
+{"seat":1,"hint":"打开右侧的「行动」。","revision":"状态修订 4","label":"行动","trainingTruth":false}
+{"seat":1,"hint":"先从预备队选一个编队，点「选择 Kerrigan」。","revision":"状态修订 4","label":"选择 Kerrigan","trainingTruth":false}
+{"seat":1,"hint":"选普通部署。在高亮项点「设置进场」。","revision":"状态修订 4","label":"设置进场","trainingTruth":false}
+{"seat":1,"hint":"在进场入口中选择「上边 · 0–27 in」。","revision":"状态修订 4","label":"上边 · 0–27 in","trainingTruth":false}
+{"seat":1,"hint":"试点地图上的青色圆环中心，等待预览。圆环只是建议，合法性看预览。","revision":"状态修订 4","point":true,"trainingTruth":false}
+{"seat":1,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。","revision":"状态修订 4","label":"确认并应用","trainingTruth":false}
+{"seat":1,"hint":"战桌当前只读，先点「刷新权威并重新校验」。","revision":"状态修订 5","label":"刷新权威并重新校验","trainingTruth":false}
+{"seat":1,"hint":"本单位行动收尾，点「结束本单位激活」。","revision":"状态修订 5","label":"结束本单位激活","trainingTruth":false}
+{"seat":1,"hint":"只结束这一队的激活。核对后点「确认结束激活」。","revision":"状态修订 5","label":"确认结束激活","trainingTruth":false}
+{"seat":0,"hint":"练习路线可以到此收手。若还想行动，先选单位。若要放弃本阶段其余行动，点「本阶段 Pass」。","revision":"状态修订 6","label":"本阶段 Pass","trainingTruth":false}
+{"seat":0,"hint":"这会放弃本阶段剩余行动。确定后点「确认本阶段 Pass」。","revision":"状态修订 6","label":"确认本阶段 Pass","trainingTruth":false}
+{"seat":1,"hint":"练习路线可以到此收手。若还想行动，先选单位。若要放弃本阶段其余行动，点「本阶段 Pass」。","revision":"状态修订 7","label":"本阶段 Pass","trainingTruth":false}
+{"seat":1,"hint":"这会放弃本阶段剩余行动。确定后点「确认本阶段 Pass」。","revision":"状态修订 7","label":"确认本阶段 Pass","trainingTruth":false}
+{"seat":0,"hint":"先手标记持有者选哪边先动。练习时可让本席先动。在高亮项点「预览」。","revision":"状态修订 8","label":"预览","trainingTruth":false}
+{"seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。","revision":"状态修订 8","label":"确认并应用","trainingTruth":false}
+{"seat":0,"hint":"练习路线可以到此收手。若还想行动，先选单位。若要放弃本阶段其余行动，点「本阶段 Pass」。","revision":"状态修订 9","label":"本阶段 Pass","trainingTruth":false}
+{"seat":0,"hint":"这会放弃本阶段剩余行动。确定后点「确认本阶段 Pass」。","revision":"状态修订 9","label":"确认本阶段 Pass","trainingTruth":false}
+{"seat":1,"hint":"练习路线可以到此收手。若还想行动，先选单位。若要放弃本阶段其余行动，点「本阶段 Pass」。","revision":"状态修订 10","label":"本阶段 Pass","trainingTruth":false}
+{"seat":1,"hint":"这会放弃本阶段剩余行动。确定后点「确认本阶段 Pass」。","revision":"状态修订 10","label":"确认本阶段 Pass","trainingTruth":false}
+{"seat":0,"hint":"先手标记持有者选哪边先动。练习时可让本席先动。在高亮项点「预览」。","revision":"状态修订 11","label":"预览","trainingTruth":false}
+{"seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。","revision":"状态修订 11","label":"确认并应用","trainingTruth":false}
+{"seat":0,"hint":"练习路线可以到此收手。若还想行动，先选单位。若要放弃本阶段其余行动，点「本阶段 Pass」。","revision":"状态修订 12","label":"本阶段 Pass","trainingTruth":false}
+{"seat":0,"hint":"这会放弃本阶段剩余行动。确定后点「确认本阶段 Pass」。","revision":"状态修订 12","label":"确认本阶段 Pass","trainingTruth":false}
+{"seat":1,"hint":"练习路线可以到此收手。若还想行动，先选单位。若要放弃本阶段其余行动，点「本阶段 Pass」。","revision":"状态修订 13","label":"本阶段 Pass","trainingTruth":false}
+{"seat":1,"hint":"这会放弃本阶段剩余行动。确定后点「确认本阶段 Pass」。","revision":"状态修订 13","label":"确认本阶段 Pass","trainingTruth":false}
+{"seat":0,"hint":"先判定各任务标记的控制方，暂时还没计分。在高亮项点「预览」。","revision":"状态修订 14","label":"预览","trainingTruth":false}
+{"seat":1,"hint":"战桌当前只读，先点「刷新权威并重新校验」。","revision":"状态修订 14","label":"刷新权威并重新校验","trainingTruth":false}
+{"seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。","revision":"状态修订 14","label":"确认并应用","trainingTruth":false}
+{"seat":1,"hint":"战桌当前只读，先点「刷新权威并重新校验」。","revision":"状态修订 15","label":"刷新权威并重新校验","trainingTruth":false}
+{"seat":0,"hint":"按本局任务计分，核对双方分数的变化。在高亮项点「预览」。","revision":"状态修订 15","label":"预览","trainingTruth":false}
+{"seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。","revision":"状态修订 15","label":"确认并应用","trainingTruth":false}
+{"seat":0,"hint":"计分后检查是否达成胜利条件。在高亮项点「预览」。","revision":"状态修订 16","label":"预览","trainingTruth":false}
+{"seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。","revision":"状态修订 16","label":"确认并应用","trainingTruth":false}
+{"seat":0,"hint":"处理回合结束时的效果。在高亮项点「预览」。","revision":"状态修订 17","label":"预览","trainingTruth":false}
+{"seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。","revision":"状态修订 17","label":"确认并应用","trainingTruth":false}
+{"seat":0,"hint":"清理本轮状态，刷新下一轮资源。在高亮项点「预览」。","revision":"状态修订 18","label":"预览","trainingTruth":false}
+{"seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。","revision":"状态修订 18","label":"确认并应用","trainingTruth":false}
+{"seat":0,"hint":"确定下一轮先手。确认后看轮数和比分。在高亮项点「预览」。","revision":"状态修订 19","label":"预览","trainingTruth":false}
+{"seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。","revision":"状态修订 19","label":"确认并应用","trainingTruth":false}
+{"seat":0,"hint":"确定下一轮先手。确认后看轮数和比分。在高亮项点「预览」。","revision":"状态修订 20","label":"预览","trainingTruth":false}
+{"seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。","revision":"状态修订 20","label":"确认并应用","trainingTruth":false}
+{"seat":0,"hint":"第一轮已结算。P1 0 ∶ 0 P2。打开「战局」核对得分。","revision":"状态修订 21","done":true,"trainingTruth":false}
+{"seat":"player1","revision":21,"round":2,"phase":"start_of_round","deployed":1,"scores":{"player1":0,"player2":0},"replayed":21,"trainingTruth":false}
+{"seat":"player2","revision":21,"round":2,"phase":"start_of_round","deployed":1,"scores":{"player1":0,"player2":0},"replayed":21,"trainingTruth":false}

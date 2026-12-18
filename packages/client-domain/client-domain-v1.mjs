@@ -557,11 +557,12 @@ export function createStarcraftTmgCompanionProductClientV1(options = {}) {
     }),
     readActive: () => invoke("read_active"),
     read: ({ conversationId } = {}) => invoke("read", { conversationId }),
-    send: ({ conversationId, content, mentions } = {}) => invoke("send", {
+    send: ({ conversationId, content, mentions, teaching } = {}) => invoke("send", {
       conversationId,
       payload: {
         content,
         ...(mentions !== undefined ? { mentions } : {}),
+        ...(teaching ? { teaching } : {}),
       },
     }),
     continue: ({ conversationId } = {}) => invoke("continue", { conversationId }),

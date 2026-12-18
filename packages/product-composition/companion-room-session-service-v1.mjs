@@ -1,3 +1,4 @@
+import { teachingMode, teachingEvidence, teachingPrompt, checkTeachingReply } from './companion-teaching-v1.mjs';
 import { randomUUID } from "node:crypto";
 import {sealCompanionLoreLibraryV1, companionLoreAvailabilityV1, eligibleCompanionLoreV1, selectCompanionLoreV1, companionLoreInstructionsV1} from '../companion-backend-module-v1/lore-knowledge-v1.mjs';
 import {readStandardCharacterCardV1,exportStandardCharacterCardV1,assembleStandardRoleplayPromptV1,standardCardGreetingV1,standardWorldInfoScopeReasonV1} from '../companion-backend-module-v1/standard-roleplay-v1.mjs';
@@ -858,7 +859,8 @@ export function createStarcraftTmgCompanionRoomSessionServiceV1(options = {}) {
     const data=snapshot.card.data,era=eraDetailOf(pkg,companion.eraId);
     const requested=roomContext?.projectionContract?.requestedSections||[];
     const worldInfoRoute=companionWorldInfoRouteV1(question,requested);
-    const matchup=roomContext?.workbench?.matchup;
+    const lesson=roomContext?.teaching;
+    const matchup=lesson ? null : roomContext?.workbench?.matchup;
     const tacticalPreference = tacticalPreferenceFor(loaded.binding, companion, snapshot);
     const matchupReply = matchup && worldInfoRoute === 'tabletop_only'
       ? createCompanionMatchupReplyV1(roomContext, pkg.packageId, question, sharedStrategy, tacticalPreference?.guidance) : null;
@@ -876,7 +878,8 @@ export function createStarcraftTmgCompanionRoomSessionServiceV1(options = {}) {
         requested.length?'Evidence roles: current seat-visible room state establishes what is on the table; bound tabletop profiles and mission rules establish printed rules. The strategy skill is advisory and conditional. Character lore, examples and conversation memory may inform voice or an explicitly requested story, never roster contents, deployable models, current positions or the rules of this match.':'',
         requested.length?'For tabletop questions, use the supplied roomContext as game evidence: printed profiles and current state take priority over RTS mechanics, story memories and other speakers\' unverified claims. Distinguish army-list costs from remaining battle resources, printed weapon values from exact action legality, and advice from actions. When advising the human, use viewer.army and the visible units of that seat. Do not replace that army with units of your own species or faction; a Zerg speaker can advise a Terran army while staying Zerg in voice. Use natural game language in the language used by the human for routine stages and player sides; internal field names or seat IDs are for explicit diagnostics only. Keep your character voice; a missing fact is unknown rather than zero. Unspent army budget marked lost was not spent and is not carried forward.':'',
         tail.length<availableTurns.length?'Earlier messages remain saved but are omitted from this request; do not pretend to remember them.':'',
-        requested.includes('mission')?'For mission scoring, read the bound current mission card sourceText and scoringRules directly. When asked how the mission scores, cover every scoring channel on the card, including destroyed supply and objectives. Preserve timing, qualifying marker affinities and multipliers. A lead threshold is the VP difference between players, not a player total; distinguish VP per level from a flat VP per marker. Independently check previous speakers against this card before repeating their claims.':'',
+        lesson ? teachingPrompt(lesson) : '',
+        !lesson && requested.includes('mission')?'For mission scoring, read the bound current mission card sourceText and scoringRules directly. When asked how the mission scores, cover every scoring channel on the card, including destroyed supply and objectives. Preserve timing, qualifying marker affinities and multipliers. A lead threshold is the VP difference between players, not a player total; distinguish VP per level from a flat VP per marker. Independently check previous speakers against this card before repeating their claims.':'',
       ].filter(Boolean).join('\n'),
       memoryContext:contextAssembly.sections.filter(section=>section.layer!=='transcript').map(section=>section.content).filter(Boolean).join('\n\n'),
       roomContext:requested.length?JSON.stringify({roomContext}):'',
@@ -892,6 +895,7 @@ export function createStarcraftTmgCompanionRoomSessionServiceV1(options = {}) {
         contextAssemblyHash:contextAssembly.assemblyHash,responseMode:'standard_roleplay',standardCardRef:assembled.receipt.cardRef,roomMutationAuthority:false,
         ...(matchupReply ? { structuredMatchupReply: true, sharedStrategyChoice: Boolean(sharedStrategy?.options?.length) } : {})}});
     if(!completed?.ok)return completed;
+    const taught = lesson ? checkTeachingReply(completed.response.content,lesson) : null;
     const validated = matchupReply?.resolve(completed.response.content);
     const validation = validated ? {
       ...validated.validation, renderedContentHash: hashStarcraftTmgContract({content:validated.content}),
@@ -906,7 +910,7 @@ export function createStarcraftTmgCompanionRoomSessionServiceV1(options = {}) {
         }
       }
     }
-    return deepFreeze({...clone(completed),...(validated ? {
+    return deepFreeze({...clone(completed),...(taught ? {response:{...clone(completed.response), content:taught.content}} : {}),...(validated ? {
       response: {...clone(completed.response), content: validated.content, rationale: ''},
       matchupValidation: validation,
     } : {}),knowledge:{libraryRef:assembled.receipt.cardRef,cardRef:assembled.receipt.cardRef,
@@ -918,7 +922,8 @@ export function createStarcraftTmgCompanionRoomSessionServiceV1(options = {}) {
         worldbookFired:assembled.worldInfo.selected.map(row=>({entryId:row.id,scopeTier:'character',firedAtDepth:row.pass,tokens:row.estimatedTokens,truncated:false})),
         layersIncluded:assembled.receipt.layers.map(row=>row.layer),omissions:assembled.worldInfo.omissions.length},
       authorsNoteInjected:noteEnabled?{version:noteRecord.currentVersion,depth:note.depth,frequency:note.frequency}:null,
-      promptLayers:{standardRoleplay:assembled.receipt,...(validation?{matchupValidation:validation}:{}),
+      promptLayers:{standardRoleplay:assembled.receipt,
+        ...(lesson ? {teaching:{mode:lesson.mode,step:lesson.screen?.step??null,revision:lesson.revision,tools:lesson.tools,fallback:taught.fallback}} : {}),...(validation?{matchupValidation:validation}:{}),
         ...(tacticalPreference && sharedStrategy?.options?.length ? {tacticalPreference:{applied:true,
           memoryId:tacticalPreference.memoryId}} : {}),
         worldInfo:{routing:worldInfoRoute,selectedIds:assembled.worldInfo.selected.map(row=>row.id),omissions:assembled.worldInfo.omissions,
@@ -1157,8 +1162,11 @@ export function createStarcraftTmgCompanionRoomSessionServiceV1(options = {}) {
     });
   }
 
-  async function readCompanionRoomContext(loaded, question='') {
-    const sections=selectCompanionRoomContextSectionsV1(question);
+  async function readCompanionRoomContext(loaded, question='', screen) {
+    const mode=teachingMode(question,screen);
+    const requested=selectCompanionRoomContextSectionsV1(question);
+    const sections=mode ? [...new Set(['overview','mission','rules', ...requested.filter(name=>
+      ['resources','units','roster'].includes(name))])] : requested;
     // loadBound already authenticated this fresh room projection. Casual chat
     // neither reads the expensive workbench nor sends any battlefield state.
     if(!sections.length)return {roomContext:projectCompanionRequestedContextV1(loaded.room,null)};
@@ -1168,8 +1176,13 @@ export function createStarcraftTmgCompanionRoomSessionServiceV1(options = {}) {
       const [room, workbench] = await Promise.all([roomRuntime.readRoom(input), roomRuntime.readBattleWorkbench(input)]);
       if (!room?.ok || !workbench?.ok) return {failure: rejection("COMPANION_ROOM_CONTEXT_UNAVAILABLE", details)};
       try {
-        return {roomContext: projectCompanionRequestedContextV1(room.projection, workbench.snapshot,{sections,question}),
-          roomProjection: room.projection};
+        const context=projectCompanionRequestedContextV1(room.projection,workbench.snapshot,{sections,question});
+        if (mode) {
+          // A teaching request cannot trigger a separate group strategy dispatch.
+          delete context.workbench.matchup;
+          context.teaching=await teachingEvidence({runtime:roomRuntime,input,context,screen,question,mode});
+        }
+        return {roomContext:context,roomProjection:room.projection};
       } catch (error) {
         if (error.code === 'COMPANION_ROOM_CONTEXT_STALE' && attempt === 0) continue;
         if (!['COMPANION_ROOM_CONTEXT_STALE','OFFICIAL_RELEASE_QUERY_BINDING_MISMATCH'].includes(error.code)) throw error;
@@ -1214,8 +1227,8 @@ export function createStarcraftTmgCompanionRoomSessionServiceV1(options = {}) {
     return shared;
   }
 
-  async function drainCompanionReplies(loaded, scanText) {
-    const {roomContext, roomProjection, failure} = await readCompanionRoomContext(loaded,scanText);
+  async function drainCompanionReplies(loaded, scanText, screen) {
+    const {roomContext, roomProjection, failure} = await readCompanionRoomContext(loaded,scanText,screen);
     if (failure) return failure;
     loaded.state = await backend.sessionRuntime.getSessionState(loaded.conversationId);
     const sharedStrategy = await sharedStrategyForTurn(loaded, scanText, roomContext, roomProjection);
@@ -1325,7 +1338,7 @@ export function createStarcraftTmgCompanionRoomSessionServiceV1(options = {}) {
           }],
         });
 
-        return drainCompanionReplies(loaded, content);
+        return drainCompanionReplies(loaded, content, input.teaching);
       });
     } catch (error) {
       return rejection(error?.code || "COMPANION_MESSAGE_FAILED", {

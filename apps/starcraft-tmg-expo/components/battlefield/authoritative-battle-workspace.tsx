@@ -1,3 +1,5 @@
+import {FirstRoundTeacher, GuideFocus, type LessonMode} from "./first-round-teacher";
+import {guideStep, practicePoint} from "../../../../packages/client-domain/first-round-guide-v1.mjs";
 import {BOARD_CASUALTY_KINDS, seatCasualtyDomain} from '../../../../packages/client-domain/seat-casualty-domain-v1.mjs';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -662,7 +664,19 @@ function placementGlyph(
   return <G key={`${kind}:${placement.modelId}`}>{shape}</G>;
 }
 
+function buttonForAction(type:string,domain:BattlefieldParameterDomainV1|undefined,zh:boolean) {
+  if (domain && type==='pass_reaction_family_window') return zh?'预览跳过':'Preview decline';
+  if (domain && domain.support!=='parameterless') {
+    if(domain.isDeployment) return zh?'设置进场':'Configure deployment';
+    return domain.support==='unsupported' ? (zh?'设置行动':'Configure action') : (zh?'编辑参数':'Edit parameters');
+  }
+  if (type==='finish_activation') return zh?'结束本单位激活':'End unit activation';
+  if (type==='pass') return zh?'本阶段 Pass':'Pass this phase';
+  return zh?'预览':'Preview';
+}
+
 function Button({
+  guideKey,
   label,
   icon,
   onPress,
@@ -670,6 +684,7 @@ function Button({
   active = false,
   compact = false,
 }: {
+  guideKey?: string;
   label: string;
   icon?: React.ReactNode;
   onPress: () => void | Promise<void>;
@@ -677,8 +692,11 @@ function Button({
   active?: boolean;
   compact?: boolean;
 }) {
+  const focus=React.useContext(GuideFocus);
+  const guided=!!focus && focus===guideKey && !disabled;
   return (
     <Pressable
+      testID={guided?'teacher-focus':undefined}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled, selected: active }}
@@ -689,6 +707,7 @@ function Button({
         Boolean(icon) && styles.buttonWithIcon,
         compact && styles.compactButton,
         active && styles.buttonActive,
+        guided && { borderWidth: 2, borderColor:"#79fff0", backgroundColor:"#154b52" },
         disabled && styles.buttonDisabled,
         pressed && !disabled && styles.buttonPressed,
       ]}
@@ -704,6 +723,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
 } = {}) {
   const { lang } = useI18n();
   const zh = lang === "zh";
+  const [teaching,setTeaching]=useState<{scope:string;mode:LessonMode}|null>(null);
   const { width: windowWidth } = useWindowDimensions();
   const { view, connection, dispatch } = useLevel3ClientDomain();
   const nativeTargetPicker = useRef<{ allowed: string[]; select: (pieceId: string) => void } | null>(null);
@@ -2396,7 +2416,43 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     </>
   );
 
+  // Read only the same seat-visible rows used below. A new revision invalidates
+  // the previous selection, hint and highlight together.
+  const scope = JSON.stringify([scene.roomId, viewer.seatKey]);
+  const mode = teaching?.scope === scope && zh ? teaching.mode : null;
+  const dot = mode === 'table' && draft?.mode === "landing" && !visiblePreview && !tableTool
+    ? practicePoint(deploymentOrigin, deploymentBounds, deploymentLimit, tableEntry?.side) : null;
+  const guideRows = mode ? new Set(Object.values(actionGroups).flatMap(group=>group.rows)) : null;
+  const step = mode ? guideStep({
+    seat: viewer.seatKey, round: productState.round, phase: productState.phase,
+    terminal: productState.terminal === true || productState.gameOver === true,
+    score: productState.scores ? 'P1 '+productState.scores.player1+' ∶ '+productState.scores.player2+' P2。' : '',
+    ready: operational || Boolean(pending), pending, waiting: waitingSide,
+    integrityBlocked, canRecoverIntegrity,
+    needsControl: fenced || (projection.control?.visible === true
+      && projection.control.hasActiveLease === true && projection.control.ownedByViewer !== true),
+    panel: detailPanel, filtered: Boolean(cardFilter), legal: hasCurrentLegalSpace,
+    tool: tableTool, points: toolPoints.length, preview: visiblePreview && (previewAction?.actionType || 'preview'),
+    casualties: casualtyChoices && {ready: Boolean(casualtyChoices.parameters), count:casualtyIds.length,
+      remaining:casualtyChoices.count-casualtyIds.length},
+    draft: selectedDomain && draft && {mode:draft.mode,ready:parameterDraftReady}, error:errorCode,
+    entry: deploymentEdges.length ? entrySegmentLabel(deploymentEdges[0],unitNames,zh) : null,
+    dot, native: scene.parameterDomains.find(d=>d.domainId===nativeDomainId && d.support==='unsupported'
+      && d.actionType!=='pass_reaction_family_window')?.actionType,
+    actor:actorId, continuing, expanded:deploymentListOpen,
+    onField:roomPieces.some((p:any)=>p.sideKey===viewer.seatKey && p.isOnField && !p.isDestroyed),
+    rows:availableActions.map(row=>{
+      const {domain,finite,raw}=row;
+      const type=domain?.actionType ?? finite?.actionType ?? raw.actionType;
+      return {type,first:raw.chosenFirstActorSideKey,actor:row.actorId,
+        actorLabel:row.actorId ? actorLabel(row.actorId) : '',visible:guideRows?.has(row),
+        key:domain?.domainId || finite?.actionKey,after:raw.constraints?.windowStage==='after_action',
+        deploy:row.isDeployment, standard:domain?.support==='official_standard_deploy', models:domain?.modelIds?.length ?? 99,
+        button:buttonForAction(type,domain,zh)};
+    }),
+  }) : {id:'',focus:'',text:'',label:'',rule:''};
   return (
+    <GuideFocus.Provider value={mode==='table'?step.focus:''}>
     <View style={styles.shell}>
       <View style={styles.titleRow}>
         <View style={styles.titleCopy}>
@@ -2431,7 +2487,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               : (zh ? "离线、后台或连接未就绪时禁止提交。" : "Writes are disabled while offline, backgrounded, or not ready.")}
           </Text>
           {integrityBlocked && (
-            <Button
+            <Button guideKey="revalidate"
               label={pending === "replay"
                 ? (zh ? "重新校验中…" : "Revalidating…")
                 : (zh ? "刷新权威并重新校验" : "Refresh authority and revalidate")}
@@ -2442,6 +2498,13 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
         </View>
       )}
 
+      {zh && scene.roomId && viewer.seatKey && capabilities.has("apply") && (
+        <FirstRoundTeacher key={scope} scope={scope} mode={mode} step={step}
+          setMode={next=>setTeaching({scope,mode:next})} revision={Number(scene.stateRevision)}
+          round={productState.round} phase={productState.phase} pieceId={actorId || selectedPieceId || undefined}
+          mission={productState.officialMissionRuntimeState?.missionRecordKey}
+          models={toolPoints.flatMap(point=>point.modelId?[point.modelId]:[])}/>
+      )}
       <View style={[styles.workspace, desktop && styles.workspaceDesktop]}>
         <View style={[styles.boardPane, desktop && styles.boardPaneDesktop]}>
           <View style={styles.viewportControls}>
@@ -2481,9 +2544,9 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
             />
           </View>
           <View style={styles.wrapRow} testID="battlefield-table-tools">
-            <Button compact active={tableTool === "measure"} label={zh ? "测距" : "Ruler"}
+            <Button guideKey="measure" compact active={tableTool === "measure"} label={zh ? "测距" : "Ruler"}
               onPress={() => toggleTableTool("measure")} />
-            <Button compact active={tableTool === "los"} label={zh ? "视线 LOS" : "Model LOS"}
+            <Button guideKey="los" compact active={tableTool === "los"} label={zh ? "视线 LOS" : "Model LOS"}
               onPress={() => toggleTableTool("los")} />
             {tableTool && toolPoints.length > 0 && <Button compact label={zh ? "清空" : "Clear"}
               onPress={() => { setToolPoints([]); setToolMessage(null); setLineOfSight(null); }} />}
@@ -2626,6 +2689,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                 {entryPoint && <Circle pointerEvents="none" testID="deployment-entry-handle" r={canDragDeployment ? 510 : 310}
                   cx={entryPoint.xMilliInches} cy={entryPoint.yMilliInches}
                   fill="#fbbf24" stroke="#07111f" strokeWidth={120} />}
+                {step.id==='landing' && dot && <Circle testID="teacher-landing" pointerEvents="none"
+                  cx={dot.cx} cy={dot.cy} r={630} stroke="#8bfff3" strokeWidth={185} fill="#09455c94" />}
                 <ThreatOverlayLayer regions={threatRegions} />
                 {showThreatReference && !threatMode.includes("aggregate")
                   && threatRegions.length === 0
@@ -2749,7 +2814,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
           {desktop ? boardExtras : null}
         </View>
 
-        <View style={[styles.sidePanel, desktop && styles.sidePanelDesktop]}>
+        <View style={[styles.sidePanel, desktop && (mode === "table"
+          ? styles.teacherSidePanelDesktop : styles.sidePanelDesktop)]}>
           <CombatTimelinePanel zh={zh} snapshot={timeline} loading={combatTimelineLoading}
             activeSide={productState.activeSideKey} names={combatNames}
             actions={detailPanel !== "actions" && currentTimeline?.openReaction && currentTimeline.openReaction.sideKey === viewer.seatKey ? (
@@ -2765,12 +2831,12 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                 </Text>}
                 {errorCode && <Text accessibilityLiveRegion="polite" style={styles.dangerText}>{errorCode}</Text>}
                 {visiblePreview && casualtyPreview ? <View style={styles.wrapRow}>
-                  <Button compact label={pending === "apply" ? (zh ? "确认中…" : "Applying…")
+                  <Button guideKey="casualty-apply" compact label={pending === "apply" ? (zh ? "确认中…" : "Applying…")
                     : (zh ? "确认伤亡" : "Confirm casualties")} disabled={!canApply} onPress={confirmAndApply} />
                   <Button compact label={zh ? "返回选择" : "Edit selection"} disabled={pending !== null}
                     onPress={() => setDismissedPreviewId(scene.previewId)} />
                 </View> : <View style={styles.wrapRow}>
-                  <Button compact label={pending === "preview" ? (zh ? "校验中…" : "Checking…")
+                  <Button guideKey="casualty-preview" compact label={pending === "preview" ? (zh ? "校验中…" : "Checking…")
                     : (zh ? "预览伤亡" : "Preview casualties")}
                     disabled={!canPreview || Boolean(visiblePreview) || !casualtyChoices.parameters}
                     onPress={() => casualtyChoices.parameters
@@ -2871,7 +2937,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
             <Button compact active={detailPanel === "unit"} label={zh ? "单位" : "Unit"} onPress={() => setDetailPanel("unit")} />
             <Button
               compact
-              active={detailPanel === "actions"}
+              guideKey="actions" active={detailPanel === "actions"}
               label={zh ? "行动" : "Actions"}
               onPress={() => setDetailPanel("actions")}
             />
@@ -2922,7 +2988,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
             <Text style={styles.panelTitle}>{visiblePreview ? (zh ? "确认行动" : "Confirm action")
               : continuing ? (zh ? "继续结算" : "Continue resolution")
                 : actorId ? (zh ? "选择动作" : "Choose an action") : (zh ? "选择激活单位" : "Select a unit to activate")}</Text>
-            <Button compact
+            <Button compact guideKey="refresh"
               label={pending === "legal" ? (zh ? "加载中…" : "Loading…") : (zh ? "刷新行动" : "Refresh actions")}
               disabled={!canLoadLegal}
               onPress={loadLegal} />
@@ -2935,7 +3001,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                   : (zh ? "激活中" : "Activating")
                 : (zh ? "已选单位" : "Unit selected")}</Text>}
               <View style={styles.wrapRow}>
-                {actorIds.map(id => <Button key={id} compact icon={unitIcon(id)} active={actorId === id}
+                {actorIds.map(id => <Button guideKey={"actor:"+id} key={id} compact icon={unitIcon(id)} active={actorId === id}
                   disabled={Boolean(activation || visiblePreview) || pending !== null}
                   label={zh ? `选择 ${actorLabel(id)}` : `Select ${actorLabel(id)}`}
                   onPress={() => chooseActor(id)} />)}
@@ -2957,7 +3023,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               {cardFilter.readiness === "exhausted" && <Text style={styles.metaText}>{zh
                 ? "已耗用，恢复就绪后才能再次支付或发动卡牌技能。"
                 : "Exhausted. It must become ready before paying or using its card ability again."}</Text>}
-              <Button compact label={zh ? "显示全部行动" : "Show all actions"} onPress={() => setResourceCardFilter(null)} />
+              <Button guideKey="unfilter" compact label={zh ? "显示全部行动" : "Show all actions"} onPress={() => setResourceCardFilter(null)} />
             </View>}
             {visibleAbilityBlocks.length > 0 && (
               <View style={styles.actionCard} testID="battlefield-exhausted-abilities">
@@ -2987,7 +3053,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
             {Object.entries(actionGroups).map(([group, section]) => section.rows.length > 0 && (
               <View key={group} style={visiblePreview ? styles.hidden : styles.actionScrollContent}>
                 {group === "deployment" ? (
-                  <Button compact active={deploymentListOpen}
+                  <Button guideKey="expand" compact active={deploymentListOpen}
                     label={deploymentListOpen ? (zh ? "收起进场方式" : "Collapse deployment options")
                       : (zh ? "展开进场方式" : "Expand deployment options")}
                     onPress={() => setDeploymentListOpen(value => !value)} />
@@ -3005,9 +3071,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                   const sourceCard = cardEffect && cardNames[source.sourceCardInstanceId
                     ?? source.constraints?.sourceCardInstanceId ?? source.sourceInstanceId];
                   const disabled = !canPreview || Boolean(visiblePreview);
-                  const previewLabel = entry.actionType === "finish_activation" ? (zh ? "结束本单位激活" : "End unit activation")
-                    : entry.actionType === "pass" ? (zh ? "本阶段 Pass" : "Pass this phase")
-                      : (zh ? "预览" : "Preview");
+                  const previewLabel = buttonForAction(entry.actionType,domain,zh);
                   return (
                     <View key={domain?.domainId ?? finite?.actionKey} testID={domain ? `native-domain-${domain.domainId}` : undefined} style={styles.actionCard}>
                       <View style={styles.actionUnitTitle}>
@@ -3017,15 +3081,14 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                       {sourceCard && <Text style={styles.metaText}>{sourceCard}</Text>}
                       {explanation && <Text style={styles.metaText}>{explanation}</Text>}
                       {finite ? (
-                        <Button label={previewLabel} disabled={disabled}
+                        <Button guideKey={finite.actionKey} label={previewLabel} disabled={disabled}
                           onPress={() => void previewFinite(finite.actionKey)} />
                       ) : domain?.actionType === "pass_reaction_family_window" ? (
-                        <Button label={zh ? "预览跳过" : "Preview decline"} disabled={disabled}
+                        <Button guideKey={domain.domainId} label={previewLabel} disabled={disabled}
                           onPress={() => void previewNativeForm(domain.domainId, {})} />
                       ) : domain?.support === "unsupported" ? (
                         <>
-                          <Button label={domain.isDeployment ? (zh ? "设置进场" : "Configure deployment")
-                            : (zh ? "设置行动" : "Configure action")}
+                          <Button guideKey={domain.domainId} label={previewLabel}
                             disabled={disabled} onPress={() => {
                               clearActionDraft();
                               setDeploymentListOpen(!domain.isDeployment);
@@ -3052,12 +3115,10 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                               onPreview={parameters => { nativeTargetPicker.current = null; void previewNativeForm(domain.domainId, parameters); }} />}
                         </>
                       ) : domain?.support === "parameterless" ? (
-                        <Button label={previewLabel} disabled={disabled}
+                        <Button guideKey={domain.domainId} label={previewLabel} disabled={disabled}
                           onPress={() => void previewParameterless(domain.domainId)} />
                       ) : domain && (
-                        <Button active={selectedDomainId === domain.domainId}
-                          label={domain.isDeployment ? (zh ? "设置进场" : "Configure deployment")
-                            : (zh ? "编辑参数" : "Edit parameters")}
+                        <Button guideKey={domain.domainId} active={selectedDomainId === domain.domainId} label={previewLabel}
                           disabled={disabled} onPress={() => chooseDomain(domain)} />
                       )}
                     </View>
@@ -3101,7 +3162,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                   <Text style={styles.editorLabel}>{zh ? "选择进场入口" : "Select an entry source"}</Text>
                   <View style={styles.wrapRow}>
                     {selectedDomain.entrySegments.map((segment) => (
-                      <Button key={segment.segmentId} compact
+                      <Button guideKey={segment===deploymentEdges[0]?"entry":undefined} key={segment.segmentId} compact
                         active={draft.entrySegmentId === segment.segmentId}
                         label={entrySegmentLabel(segment, unitNames, zh)}
                         onPress={() => chooseDeploymentEntry(segment)}
@@ -3326,7 +3387,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               )}
               </>}
               <Button
-                label={pending === "preview" ? (zh ? "校验中…" : "Previewing…") : (zh ? "提交权威 Preview" : "Request authoritative Preview")}
+                guideKey="submit" label={pending === "preview" ? (zh ? "校验中…" : "Previewing…") : (zh ? "提交权威 Preview" : "Request authoritative Preview")}
                 disabled={!canPreview || !parameterDraftReady || typeof draft.mode === "object" || Boolean(visiblePreview)}
                 onPress={() => void previewParameterized()}
               />
@@ -3432,7 +3493,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               </Text>}
               <View style={styles.wrapRow}>
                 <Button
-                  label={pending === "apply" ? (zh ? "应用中…" : "Applying…")
+                  guideKey="apply" label={pending === "apply" ? (zh ? "应用中…" : "Applying…")
                     : previewAction?.actionType === "finish_activation" ? (zh ? "确认结束激活" : "Confirm end activation")
                       : previewAction?.actionType === "pass" ? (zh ? "确认本阶段 Pass" : "Confirm phase pass")
                         : (zh ? "确认并应用" : "Confirm and apply")}
@@ -3548,6 +3609,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
         </View>
       )}
     </View>
+    </GuideFocus.Provider>
   );
 }
 
@@ -3597,6 +3659,8 @@ const styles = StyleSheet.create({
   mediaControls: { width: "100%", minWidth: 0, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
   sidePanel: { gap: 10, minWidth: 0, maxWidth: "100%" },
   sidePanelDesktop: { width: 360, maxHeight: 760 },
+  // A long reserve list must not shrink the highlighted action list to zero.
+  teacherSidePanelDesktop: { width: 360 },
   detailTabs: { flexDirection: "row", flexWrap: "wrap", gap: 7, padding: 7, borderRadius: 10, backgroundColor: "#020617", borderWidth: 1, borderColor: "#1e3a4a" },
   panelHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   panelTitle: { flex: 1, color: "#e2e8f0", fontSize: 13, fontWeight: "900" },

@@ -106,6 +106,7 @@ interface StarcraftTmgCompanionProductClient {
     conversationId?: string;
     content?: string;
     mentions?: ReadonlyArray<string>;
+    teaching?: { mode: "rules" | "table"; revision: number; step: string; label?: string; pieceId?: string; models?: string[] };
   }): Promise<CompanionProductResult>;
   continue(input?: { conversationId?: string }): Promise<CompanionProductResult>;
   checkpoint(input?: {

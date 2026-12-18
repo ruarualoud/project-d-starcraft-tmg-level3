@@ -672,6 +672,7 @@ export function createStarcraftTmgCompanionProductModuleV1(options = {}) {
           return envelope(await withSummary(await service.sendMessage({
             ...scoped,
             content: body.content,
+            teaching: body.teaching,
             ...(body.mentions !== undefined ? { mentions: body.mentions } : {}),
           })));
         }
