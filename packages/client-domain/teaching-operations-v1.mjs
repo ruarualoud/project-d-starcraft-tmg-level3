@@ -52,5 +52,7 @@ export function operationNotes(question) {
 }
 
 export function isTableQuestion(question) {
+  // An explicit rules selection wins even if the example mentions UI gestures.
+  if (/^(?:【教游戏】|教游戏)/u.test(question)) return false;
   return /^(?:【教操作】|教操作)|教我.{0,8}(怎么点|操作战桌)|战桌.{0,12}(点哪里|怎么操作)/u.test(question);
 }

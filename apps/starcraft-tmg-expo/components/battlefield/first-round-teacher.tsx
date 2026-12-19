@@ -2,9 +2,10 @@ import React, {useRef, useState} from 'react';
 import {Platform, Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
 import {useLevel3ClientDomain} from '@/lib/level3/client-domain-provider';
 import {useTableReader,useLocateInteraction} from '@/lib/level3/table-interactions';
+import {teachingQuestion, type TeachingMode} from '@/lib/level3/teaching-question';
 import {phases, missionLesson, ruleLessons} from '../../../../packages/client-domain/teaching-rules-v1.mjs';
 
-export type LessonMode = 'rules' | 'table' | null;
+export type LessonMode = TeachingMode | null;
 type Step = {id: string; text: string; rule: string; focus: string};
 type Props = {
   mode: LessonMode; setMode: (mode: LessonMode) => void; step: Step;
@@ -68,9 +69,8 @@ export function FirstRoundTeacher({mode,setMode,step:goal,phase,round,revision,m
         show('上次提问后战桌已变化。请在副官聊天中处理上次回复，再按当前步骤提问。');
         return;
       }
-      const prompt=question.trim() || (mode==='rules'?'这一阶段怎么玩？跟我解释一下原因。':'我现在具体该点什么，做完会看到什么？');
       const result=continuing ? await companionProduct.continue({conversationId:id}) :
-        await companionProduct.send({conversationId:id, content:(mode==='rules'?'【教游戏】':'【教操作】')+prompt,
+        await companionProduct.send({conversationId:id, content:teachingQuestion(mode,question,true),
           teaching:mode==='rules'?{mode,step:step.id,revision}:{...screen,mode,step:step.id,revision,pieceId,models}});
       if(!result.ok) {
         if (result.reason==='PRODUCT_COMPANION_TRIAL_LIMIT_REACHED') {

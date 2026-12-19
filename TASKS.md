@@ -1,5 +1,7 @@
 # 副官教学独立分支任务
 
+- [x] 2026-12-19 StarCraft TMG 副官聊天新增普通聊天、教操作和教游戏。选择不发送，留空可问下一步或阶段规则，追问保留当前选择。未读到本席当前画面时提示打开战桌。[离线浮窗验证](./scripts/verify-adjutant-teaching-selector-v1.mjs)覆盖 1440 和 390 像素宽度、切换、追问和过期画面。3 项教学定点检查与[战桌带练回归](./scripts/verify-ui-teaching-mutations-v1.mjs)通过，模拟双席 50 次操作、20 次确认至首轮核分，改名与字段换序通过。未调用模型。环境检查 9 项通过，K3 配置未通过，未修改。
+
 - [x] 2026-12-18 StarCraft TMG [雷诺与 DeepSeek 首轮带练复测](./docs/development/wave3/raynor-deepseek-dock-first-round-20261218.zh-CN.md) · [含独立副官页的完整 GIF](./docs/development/wave3/raynor-deepseek-dock-first-round-20261218.gif)。codex/adjutant-first-round 优化裁判状态复制、菜单与支付、地形、回放校验、SQLite 和客户端角色视图。双席独立新房从就绪到双方核分 598.780 秒，含建房 940.328 秒。50 个战桌操作、20 次提交与回放、双方 0∶0，冷回放一致，篡改拒绝。5 次提问 4 次模型原答，末次系统提示。前一次因浮窗遮挡未通过，修正录制布局后整局无人接管，两次共 9 次 DeepSeek。尚未验证连续达标、交火或真人体验。
 
 - [x] 2026-12-18 StarCraft TMG [首轮实房延时分析与优化方案](./docs/development/wave3/first-round-referee-performance-plan-20261218.zh-CN.md)，补充[战桌副官带练问答 GIF](./docs/development/wave3/raynor-deepseek-unassisted-first-round-20261218.panel.gif)。双席就绪至核分 91 分 46 秒，四类操作请求区间去重后约 57 分 28 秒。原构建未挂载独立副官浮窗，五组带练问答可从原始帧完整恢复。本次仅分析，未改产品、未调用模型。

@@ -18,6 +18,7 @@ import {
 
 import { useI18n } from "@/lib/i18n";
 import {useTableBridge} from "@/lib/level3/table-interactions";
+import { defaultTeachingQuestion, teachingQuestion, type TeachingMode } from "@/lib/level3/teaching-question";
 import {isTableQuestion} from "../../../../packages/client-domain/teaching-operations-v1.mjs";
 import { useLevel3ClientDomain } from "@/lib/level3/client-domain-provider";
 import { CompanionCataloguePanel } from "./companion-catalogue-panel";
@@ -178,6 +179,7 @@ interface CompanionChatState {
   checkpoints: CompanionChatCheckpoint[];
   selectedPackageIds: string[];
   mentionPackageIds: string[];
+  teachingMode: TeachingMode | null;
   draft: string;
   // Slice 266d: Tavern-equivalent surfaces (all server results, verbatim).
   persona: any | null;
@@ -269,6 +271,7 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
     checkpoints: [],
     selectedPackageIds: [],
     mentionPackageIds: [],
+    teachingMode: null,
     draft: "",
     persona: null,
     worldbook: null,
@@ -462,7 +465,11 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
   }
 
   function patchChat(patch: Partial<CompanionChatState>) {
-    setChat((current) => ({ ...current, ...patch }));
+    setChat((current) => {
+      const changedConversation = "conversation" in patch
+        && patch.conversation?.conversationId !== current.conversation?.conversationId;
+      return { ...current, ...patch, ...(changedConversation ? { teachingMode: null } : {}) };
+    });
   }
 
   const effectiveChatSelection = chat.selectedPackageIds.length
@@ -530,7 +537,7 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
   async function sendChatMessage() {
     if (!companionProduct || chat.busy) return;
     const conversationId = chat.conversation?.conversationId;
-    const content = chat.draft.trim();
+    const content = chat.teachingMode ? teachingQuestion(chat.teachingMode, chat.draft, zh) : chat.draft.trim();
     if (!conversationId || !content) return;
     patchChat({ busy: true, error: null, lastOperation: "send" });
     try {
@@ -539,6 +546,10 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
       const teaching=wantsUI && viewerSeatKey && connection.roomId
         ? tableUI?.read(JSON.stringify([connection.roomId,viewerSeatKey]),view.roomProjection?.room?.stateRevision)
         : undefined;
+      if (chat.teachingMode === "table" && !chat.draft.trim() && !teaching) {
+        patchChat({ error: { code: "TEACHING_TABLE_UNAVAILABLE" } });
+        return;
+      }
       const result = await companionProduct.send({
         ...(teaching ? {teaching:{...teaching,mode:'table' as const}} : {}),
         conversationId,
@@ -2821,6 +2832,15 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
     const nextOwner = conversation.nextTurn?.ownerParticipantId || null;
     const replyPending = conversation.status === "active" && messages.length > 0
       && !!nextOwner && nextOwner !== conversation.userParticipantId;
+    const canCompose = !chat.busy && !replyPending && conversation.status === "active";
+    const mode = chat.teachingMode;
+    const useSuggestion = mode !== null && !chat.draft.trim();
+    const tableMissing = chat.error?.code === "TEACHING_TABLE_UNAVAILABLE";
+    const modeChoices = [
+      { value: null, label: zh ? "普通聊天" : "Chat" },
+      { value: "table", label: zh ? "教操作" : "Controls" },
+      { value: "rules", label: zh ? "教游戏" : "Rules" },
+    ] as const;
     const speakerCompanion = boundCompanions.find((entry) => entry.participantId === nextOwner)
       || boundCompanions.find((entry) => entry.participantId === lastMessage?.participantId)
       || boundCompanions[0]
@@ -2950,6 +2970,7 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
         <View style={styles.transcript} testID="companion-chat-transcript">
           {messages.length ? messages.slice(-16).map((message: any) => {
             const isUser = message.participantId === conversation.userParticipantId;
+            const lesson = isUser && /^【(教操作|教游戏)】/u.exec(message.content);
             const identity = chatParticipantIdentity(conversation, message.participantId);
             const displayContent = !isUser && message.knowledge?.responseMode === "standard_roleplay" && !String(message.content).includes("`")
               ? String(message.content).replaceAll("\\n\\n", "\n\n") : message.content;
@@ -2970,6 +2991,7 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
                   />
                   <Text style={styles.messageAuthor}>
                     {identity.label}
+                    {lesson ? ` · ${zh ? lesson[1] : lesson[1] === "教操作" ? "Controls" : "Rules"}` : ""}
                     {message.mentions?.length
                       ? `  ${message.mentions.map((participantId: string) => `@${chatParticipantLabel(conversation, participantId)}`).join(" ")}`
                       : ""}
@@ -2980,7 +3002,7 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
                       : (zh ? `时代 ${identity.eraId || "—"}` : `era ${identity.eraId || "—"}`)}
                   </Text>
                 </View>
-                <Text style={styles.messageText}>{displayContent}</Text>
+                <Text style={styles.messageText}>{lesson ? displayContent.slice(lesson[0].length) : displayContent}</Text>
                 {message.source?.origin==='character_card'&&<Text style={styles.chatStatusMeta}>
                   {zh?'开场白 · 来自角色卡，非模型生成':'Greeting · authored in the character card, not generated'}
                 </Text>}
@@ -3051,13 +3073,38 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
           })}
         </View>
 
+        <View style={styles.choiceRow} testID="companion-chat-modes">
+          {modeChoices.map(({ value, label }) => (
+            <ChoiceButton
+              key={value ?? "chat"}
+              active={mode === value}
+              disabled={!canCompose}
+              label={label}
+              onPress={() => patchChat({ teachingMode: value, ...(tableMissing ? { error: null } : {}) })}
+              testID={`companion-chat-mode-${value ?? "chat"}`}
+            />
+          ))}
+        </View>
+        {tableMissing ? (
+          <Text accessibilityRole="alert" style={styles.errorText} testID="companion-chat-error">
+            {zh ? "还没读到当前战桌。请打开战桌后再问下一步，或直接输入具体操作问题。"
+              : "Open the current table to ask for the next step, or type a specific controls question."}
+          </Text>
+        ) : mode && (
+          <Text style={styles.sectionHint} accessibilityLiveRegion="polite">
+            {mode === "table"
+              ? (zh ? "直接问下一步，或输入你想学的操作。" : "Ask for the next step or type a question about the controls.")
+              : (zh ? "直接问当前阶段的规则，或输入你想了解的问题。" : "Ask about this phase or type a rules question.")}
+          </Text>
+        )}
         <TextInput
           accessibilityLabel={zh ? "同伴会话消息" : "Companion conversation message"}
-          editable={!chat.busy && !replyPending && conversation.status === "active"}
+          editable={canCompose}
           maxLength={4096}
           multiline
           onChangeText={(value) => patchChat({ draft: value })}
-          placeholder={zh ? "对同伴说话；@提及决定谁先回应…" : "Speak to your companions; an @mention decides who answers first…"}
+          placeholder={mode ? defaultTeachingQuestion(mode, zh)
+            : zh ? "对同伴说话，@提及决定谁先回应…" : "Speak to your companions. An @mention decides who answers first…"}
           placeholderTextColor={COMMS.textFaint}
           style={styles.input}
           testID="companion-chat-input"
@@ -3065,8 +3112,10 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
         />
         <View style={styles.actionRow}>
           <ActionButton
-            disabled={!chat.draft.trim() || chat.busy || replyPending || conversation.status !== "active" || roomChatUnavailable}
-            label={zh ? "发送" : "Send"}
+            disabled={(!mode && !chat.draft.trim()) || !canCompose || roomChatUnavailable}
+            label={useSuggestion
+              ? mode === "table" ? (zh ? "问下一步" : "Ask next step") : (zh ? "问规则" : "Ask about rules")
+              : (zh ? "发送" : "Send")}
             onPress={() => void sendChatMessage()}
             testID="companion-chat-send"
           />
@@ -3196,7 +3245,7 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
             )}
           </>
         )}
-        {chat.error && (
+        {chat.error && chat.error.code !== "TEACHING_TABLE_UNAVAILABLE" && (
           <Text accessibilityRole="alert" style={styles.errorText} testID="companion-chat-error">
             {chat.error.code}
           </Text>
@@ -3576,6 +3625,7 @@ function ChoiceButton({
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: active, disabled }}
+      aria-pressed={Platform.OS === "web" ? active : undefined}
       disabled={disabled}
       onPress={onPress}
       style={[styles.choiceButton, active && styles.choiceButtonActive, disabled && styles.disabled]}
