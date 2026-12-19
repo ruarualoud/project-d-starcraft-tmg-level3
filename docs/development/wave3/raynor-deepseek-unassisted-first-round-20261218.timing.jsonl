@@ -1,0 +1,336 @@
+{"event":"request","at":"2026-12-18T09:27:13.200Z","seat":"P1","kind":"workbench","status":"ok","elapsed":8143,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:27:27.493Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":4412,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:27:47.204Z","seat":"P2","seq":0,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 0","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:27:47.754Z","seat":"P2","kind":"workbench","status":"ok","elapsed":5153,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:27:57.705Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":2562,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:28:19.408Z","seat":"P1","kind":"turns","status":"ok","elapsed":7854,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:28:27.259Z","seat":"P1","kind":"turns","status":"ok","elapsed":6589,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:28:30.418Z","seat":"P1","seq":4,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 0","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:28:30.437Z","seat":"P2","seq":4,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 0","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:28:53.733Z","seat":"P1","kind":"preview","status":"ok","elapsed":24208,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:29:11.575Z","seat":"P1","seq":5,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 0","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:29:20.146Z","seat":"P1","kind":"confirm","status":"ok","elapsed":9533,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:29:28.070Z","seat":"P1","kind":"control-lease","status":"ok","elapsed":7920,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:30:15.053Z","seat":"P1","kind":"apply","status":"ok","elapsed":27207,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:30:24.041Z","seat":"P2","seq":5,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 0","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:30:43.850Z","seat":"P2","kind":"workbench","status":"ok","elapsed":4009,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:30:44.208Z","seat":"P1","seq":5,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 1","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:30:54.009Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":14165,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:31:03.433Z","seat":"P2","seq":5,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 1","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:31:05.084Z","seat":"P1","seq":5,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 1","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:31:05.423Z","seat":"P2","seq":5,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 1","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:31:15.057Z","seat":"P1","kind":"replay","status":"ok","elapsed":30976,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:31:29.574Z","seat":"P1","seq":5,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 1","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:31:30.641Z","seat":"P1","kind":"workbench","status":"ok","elapsed":2745,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:31:37.742Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":9844,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:31:49.183Z","seat":"P1","seq":6,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 1","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:32:01.519Z","seat":"P1","kind":"preview","status":"ok","elapsed":13228,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:32:13.302Z","seat":"P1","seq":7,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 1","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:32:18.689Z","seat":"P1","kind":"confirm","status":"ok","elapsed":6302,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:32:47.287Z","seat":"P1","kind":"apply","status":"ok","elapsed":21941,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:32:56.052Z","seat":"P2","seq":7,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 1","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:33:18.318Z","seat":"P1","seq":7,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 2","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:33:18.675Z","seat":"P2","seq":7,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 2","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:33:20.294Z","seat":"P1","seq":7,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 2","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:33:21.409Z","seat":"P2","kind":"workbench","status":"ok","elapsed":8573,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:33:31.385Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":18548,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:33:41.179Z","seat":"P2","seq":7,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 2","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:33:46.348Z","seat":"P1","kind":"replay","status":"ok","elapsed":28137,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:34:03.793Z","seat":"P1","seq":7,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 2","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:34:14.460Z","seat":"P1","kind":"workbench","status":"ok","elapsed":12340,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:34:25.615Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":23492,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:34:51.308Z","seat":"P1","kind":"turns","status":"ok","elapsed":9826,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:34:55.975Z","seat":"P1","seq":12,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 2","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:35:24.469Z","seat":"P1","kind":"preview","status":"ok","elapsed":29413,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:35:37.219Z","seat":"P1","seq":13,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 2","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:35:41.655Z","seat":"P1","kind":"confirm","status":"ok","elapsed":5330,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:36:11.597Z","seat":"P1","kind":"apply","status":"ok","elapsed":22902,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:36:22.202Z","seat":"P2","seq":13,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 2","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:36:42.428Z","seat":"P1","seq":13,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 3","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:36:42.816Z","seat":"P2","seq":13,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 3","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:36:44.439Z","seat":"P1","seq":13,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 3","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:36:46.288Z","seat":"P2","kind":"workbench","status":"ok","elapsed":7772,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:36:55.922Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":17404,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:37:05.022Z","seat":"P2","seq":13,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 3","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:37:17.098Z","seat":"P1","kind":"replay","status":"ok","elapsed":34737,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:37:34.159Z","seat":"P1","seq":13,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 3","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:37:38.899Z","seat":"P1","kind":"workbench","status":"ok","elapsed":6404,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:37:48.444Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":15946,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:38:01.044Z","seat":"P1","seq":14,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 3","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:38:34.273Z","seat":"P1","kind":"preview","status":"ok","elapsed":34166,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:38:48.791Z","seat":"P1","seq":15,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 3","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:38:56.814Z","seat":"P1","kind":"confirm","status":"ok","elapsed":8969,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:39:36.820Z","seat":"P1","kind":"apply","status":"ok","elapsed":33290,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:39:45.267Z","seat":"P2","seq":15,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 3","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:40:05.436Z","seat":"P1","seq":15,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 4","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:40:05.798Z","seat":"P2","seq":15,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 4","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:40:07.415Z","seat":"P1","seq":15,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 4","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:40:12.929Z","seat":"P2","kind":"workbench","status":"ok","elapsed":11979,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:40:25.059Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":24108,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:40:43.641Z","seat":"P2","seq":20,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 4","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:40:50.180Z","seat":"P1","kind":"replay","status":"ok","elapsed":44788,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:41:10.756Z","seat":"P1","seq":20,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 4","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:41:24.827Z","seat":"P2","kind":"preview","status":"ok","elapsed":42096,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:41:35.302Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":26204,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:41:44.340Z","seat":"P1","kind":"workbench","status":"ok","elapsed":35244,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:41:53.559Z","seat":"P1","seq":21,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 4","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:41:53.575Z","seat":"P2","seq":21,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 4","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:41:58.053Z","seat":"P2","kind":"confirm","status":"ok","elapsed":5405,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:42:02.733Z","seat":"P2","kind":"control-lease","status":"ok","elapsed":4676,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:42:45.598Z","seat":"P2","kind":"apply","status":"ok","elapsed":26720,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:42:55.015Z","seat":"P1","seq":21,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 4","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:43:17.893Z","seat":"P2","seq":21,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 5","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:43:19.852Z","seat":"P1","seq":21,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 5","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:43:19.867Z","seat":"P2","seq":21,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 5","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:43:20.870Z","seat":"P1","kind":"workbench","status":"ok","elapsed":8354,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:43:30.280Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":17762,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:43:41.861Z","seat":"P1","seq":21,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 5","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:43:56.525Z","seat":"P2","kind":"replay","status":"ok","elapsed":38926,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:44:10.346Z","seat":"P2","seq":21,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 5","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:46:15.679Z","seat":"P2","kind":"workbench","status":"ok","elapsed":126998,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:46:28.281Z","seat":"P2","kind":"legal-space","status":"failed","elapsed":139597,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:46:51.042Z","seat":"P2","seq":21,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 5","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:47:12.074Z","seat":"P2","seq":21,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 5","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:47:12.882Z","seat":"P2","kind":"workbench","status":"ok","elapsed":3967,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:47:21.711Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":12794,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:47:31.626Z","seat":"P2","seq":22,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 5","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:48:08.244Z","seat":"P2","kind":"preview","status":"ok","elapsed":37545,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:48:22.273Z","seat":"P2","seq":23,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 5","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:48:27.349Z","seat":"P2","kind":"confirm","status":"ok","elapsed":6002,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:49:00.031Z","seat":"P2","kind":"apply","status":"ok","elapsed":27182,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:49:08.986Z","seat":"P1","seq":23,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 5","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:49:27.648Z","seat":"P1","seq":23,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 6","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:49:33.766Z","seat":"P2","seq":23,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 6","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:49:35.728Z","seat":"P1","seq":23,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 6","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:49:38.271Z","seat":"P1","kind":"workbench","status":"ok","elapsed":10687,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:49:49.047Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":21461,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:50:24.434Z","seat":"P2","kind":"replay","status":"ok","elapsed":50732,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:50:35.983Z","seat":"P1","kind":"turns","status":"ok","elapsed":10163,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:50:37.800Z","seat":"P1","seq":25,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 6","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:50:40.392Z","seat":"P2","seq":25,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 6","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:50:58.881Z","seat":"P1","kind":"preview","status":"ok","elapsed":21996,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:51:08.170Z","seat":"P2","kind":"workbench","status":"ok","elapsed":27815,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:51:18.040Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":37683,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:51:30.222Z","seat":"P1","seq":26,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 6","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:51:30.572Z","seat":"P2","seq":26,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 6","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:51:35.126Z","seat":"P1","kind":"confirm","status":"ok","elapsed":5854,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:52:04.557Z","seat":"P1","kind":"apply","status":"ok","elapsed":23368,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:52:13.290Z","seat":"P2","seq":26,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 6","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:52:35.270Z","seat":"P1","seq":26,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 7","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:52:35.626Z","seat":"P2","seq":26,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 7","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:52:40.717Z","seat":"P2","kind":"workbench","status":"ok","elapsed":8909,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:52:49.902Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":18092,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:53:02.009Z","seat":"P2","seq":27,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 7","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:53:07.472Z","seat":"P1","kind":"replay","status":"ok","elapsed":32292,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:53:23.107Z","seat":"P1","seq":27,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 7","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:53:30.996Z","seat":"P2","kind":"preview","status":"ok","elapsed":29921,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:53:40.231Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":18771,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:53:49.859Z","seat":"P1","kind":"workbench","status":"ok","elapsed":28401,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:54:00.353Z","seat":"P1","seq":28,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 7","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:54:00.372Z","seat":"P2","seq":28,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 7","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:54:06.470Z","seat":"P2","kind":"confirm","status":"ok","elapsed":7047,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:54:46.615Z","seat":"P2","kind":"apply","status":"ok","elapsed":32859,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:54:54.816Z","seat":"P1","seq":28,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 7","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:55:18.908Z","seat":"P2","seq":28,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 8","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:55:18.980Z","seat":"P1","kind":"workbench","status":"ok","elapsed":5126,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:55:28.027Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":14172,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:55:28.031Z","seat":"P1","seq":28,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 8","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:55:37.150Z","seat":"P2","seq":28,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 8","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:55:38.512Z","seat":"P2","kind":"replay","status":"ok","elapsed":19658,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:55:40.518Z","seat":"P1","seq":29,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 8","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:55:54.235Z","seat":"P1","kind":"preview","status":"ok","elapsed":14625,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:55:57.670Z","seat":"P2","kind":"workbench","status":"ok","elapsed":2307,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:56:07.706Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":12341,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:56:19.959Z","seat":"P2","seq":29,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 8","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:56:23.039Z","seat":"P1","seq":30,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 8","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:56:23.377Z","seat":"P2","seq":30,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 8","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:56:26.836Z","seat":"P1","kind":"confirm","status":"ok","elapsed":4726,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:56:49.580Z","seat":"P1","kind":"apply","status":"ok","elapsed":17034,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:57:00.111Z","seat":"P2","seq":30,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 8","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:57:15.153Z","seat":"P1","seq":30,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 9","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:57:17.078Z","seat":"P2","seq":30,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 9","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:57:19.844Z","seat":"P2","kind":"workbench","status":"ok","elapsed":4944,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:57:26.040Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":11140,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:57:34.417Z","seat":"P2","seq":30,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 9","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:57:43.659Z","seat":"P1","kind":"replay","status":"ok","elapsed":28734,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:57:56.562Z","seat":"P1","seq":30,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 9","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:58:06.125Z","seat":"P1","kind":"workbench","status":"ok","elapsed":11216,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:58:11.819Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":16909,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:58:20.803Z","seat":"P1","seq":31,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 9","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:58:37.395Z","seat":"P1","kind":"preview","status":"ok","elapsed":17447,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:58:47.469Z","seat":"P1","seq":32,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 9","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:58:55.862Z","seat":"P1","kind":"confirm","status":"ok","elapsed":9255,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T09:59:40.108Z","seat":"P1","kind":"apply","status":"ok","elapsed":34885,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T09:59:59.759Z","seat":"P2","seq":32,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 9","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:00:35.691Z","seat":"P1","seq":32,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 10","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:00:36.157Z","seat":"P2","seq":32,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 10","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:00:37.780Z","seat":"P1","seq":32,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 10","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:05:45.669Z","seat":"P2","kind":"workbench","status":"ok","elapsed":316942,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:06:03.238Z","seat":"P2","kind":"legal-space","status":"failed","elapsed":334508,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:06:24.092Z","seat":"P2","seq":32,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 10","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:06:35.009Z","seat":"P1","kind":"replay","status":"ok","elapsed":359457,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:06:59.321Z","seat":"P1","seq":32,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 10","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:07:04.393Z","seat":"P1","kind":"workbench","status":"ok","elapsed":10671,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:07:14.171Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":20446,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:07:22.872Z","seat":"P2","seq":32,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 10","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:07:24.493Z","seat":"P1","seq":32,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 10","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:07:27.723Z","seat":"P2","kind":"workbench","status":"ok","elapsed":4913,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:07:38.876Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":16065,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:07:50.148Z","seat":"P2","seq":33,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 10","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:12:30.451Z","seat":"P2","kind":"preview","status":"ok","elapsed":281218,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:12:43.863Z","seat":"P2","seq":34,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 10","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:12:48.711Z","seat":"P2","kind":"confirm","status":"ok","elapsed":5778,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:17:18.015Z","seat":"P2","kind":"apply","status":"ok","elapsed":263944,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:17:31.009Z","seat":"P1","seq":34,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 10","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:17:49.193Z","seat":"P2","seq":34,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 11","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:17:53.161Z","seat":"P1","kind":"workbench","status":"ok","elapsed":5055,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:18:04.553Z","seat":"P1","seq":34,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 11","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:18:04.561Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":16454,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:18:04.570Z","seat":"P2","seq":34,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 11","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:18:15.749Z","seat":"P1","seq":35,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 11","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:22:07.490Z","seat":"P2","kind":"replay","status":"ok","elapsed":258533,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:22:23.748Z","seat":"P2","seq":35,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 11","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:22:31.311Z","seat":"P1","kind":"preview","status":"ok","elapsed":256465,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:22:35.618Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":13569,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:22:46.455Z","seat":"P2","kind":"workbench","status":"ok","elapsed":24408,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:23:00.560Z","seat":"P1","seq":36,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 11","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:23:00.922Z","seat":"P2","seq":36,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 11","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:23:07.403Z","seat":"P1","kind":"confirm","status":"ok","elapsed":7764,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:23:37.895Z","seat":"P1","kind":"apply","status":"ok","elapsed":23104,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:23:50.094Z","seat":"P2","seq":36,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 11","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:24:12.597Z","seat":"P1","seq":36,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 12","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:24:16.110Z","seat":"P2","seq":36,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 12","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:24:17.728Z","seat":"P1","seq":36,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 12","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:24:20.144Z","seat":"P2","kind":"workbench","status":"ok","elapsed":8656,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:24:32.163Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":20674,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:24:43.245Z","seat":"P2","seq":36,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 12","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:24:54.300Z","seat":"P1","kind":"replay","status":"ok","elapsed":41841,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:25:08.815Z","seat":"P1","seq":36,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 12","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:25:14.559Z","seat":"P1","kind":"workbench","status":"ok","elapsed":7406,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:25:22.134Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":14979,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:25:35.200Z","seat":"P1","seq":37,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 12","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:26:06.472Z","seat":"P1","kind":"preview","status":"ok","elapsed":32168,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:26:25.566Z","seat":"P1","seq":38,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 12","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:26:35.397Z","seat":"P1","kind":"confirm","status":"ok","elapsed":10757,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:27:14.180Z","seat":"P1","kind":"apply","status":"ok","elapsed":29625,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:27:28.728Z","seat":"P2","seq":38,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 12","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:27:54.736Z","seat":"P1","seq":38,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 13","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:27:55.123Z","seat":"P2","seq":38,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 13","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:27:56.744Z","seat":"P1","seq":38,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 13","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:29:59.319Z","seat":"P2","kind":"workbench","status":"ok","elapsed":129661,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:30:06.999Z","seat":"P2","kind":"legal-space","status":"failed","elapsed":137340,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:30:18.489Z","seat":"P2","seq":38,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 13","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:30:28.754Z","seat":"P1","kind":"replay","status":"ok","elapsed":154313,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:30:54.758Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":8660,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:30:57.115Z","seat":"P2","seq":38,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 13","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:31:02.247Z","seat":"P2","kind":"workbench","status":"ok","elapsed":5304,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:31:05.454Z","seat":"P1","kind":"workbench","status":"ok","elapsed":19354,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:31:12.159Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":15215,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:31:14.544Z","seat":"P1","seq":38,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 13","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:31:23.265Z","seat":"P1","seq":39,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 13","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:31:23.279Z","seat":"P2","seq":39,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 13","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:33:43.536Z","seat":"P2","kind":"preview","status":"ok","elapsed":141214,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:33:55.224Z","seat":"P2","seq":40,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 13","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:34:00.178Z","seat":"P2","kind":"confirm","status":"ok","elapsed":5852,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:36:27.704Z","seat":"P2","kind":"apply","status":"ok","elapsed":142304,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:36:40.788Z","seat":"P1","seq":40,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 13","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:37:03.849Z","seat":"P2","seq":40,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 14","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:37:05.327Z","seat":"P1","kind":"workbench","status":"ok","elapsed":7143,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:37:16.715Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":18530,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:37:26.434Z","seat":"P1","seq":40,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 14","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:37:26.487Z","seat":"P2","seq":40,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 14","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:37:29.801Z","seat":"P1","seq":41,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 14","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:39:22.755Z","seat":"P2","kind":"replay","status":"ok","elapsed":139031,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:39:40.121Z","seat":"P2","seq":41,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 14","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:39:45.470Z","seat":"P1","kind":"preview","status":"ok","elapsed":136583,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:39:50.980Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":12507,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:40:01.184Z","seat":"P2","kind":"workbench","status":"ok","elapsed":22714,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:40:13.254Z","seat":"P1","seq":42,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 14","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:40:13.611Z","seat":"P2","seq":42,"hint":"当前等对方或裁判完成本次结算。本席没有可执行的步骤，不用重复刷新。","revision":"状态修订 14","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:40:17.762Z","seat":"P1","kind":"confirm","status":"ok","elapsed":5421,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:40:47.080Z","seat":"P1","kind":"apply","status":"ok","elapsed":23834,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:40:55.809Z","seat":"P2","seq":42,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 14","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:41:16.541Z","seat":"P1","seq":42,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 15","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:41:16.575Z","seat":"P2","kind":"workbench","status":"ok","elapsed":4158,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:41:25.135Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":12717,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:41:36.663Z","seat":"P2","seq":42,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 15","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:41:38.285Z","seat":"P1","seq":42,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 15","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:41:38.621Z","seat":"P2","seq":42,"hint":"当前等对方或裁判完成本次结算。本席没有可执行的步骤，不用重复刷新。","revision":"状态修订 15","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:41:49.003Z","seat":"P1","kind":"replay","status":"ok","elapsed":32632,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:42:04.890Z","seat":"P1","seq":42,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 15","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:42:09.753Z","seat":"P1","kind":"workbench","status":"ok","elapsed":6519,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:42:18.525Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":15289,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:42:29.086Z","seat":"P1","seq":43,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 15","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:42:50.378Z","seat":"P1","kind":"preview","status":"ok","elapsed":22187,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:43:00.778Z","seat":"P1","seq":44,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 15","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:43:06.538Z","seat":"P1","kind":"confirm","status":"ok","elapsed":6659,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:43:45.090Z","seat":"P1","kind":"apply","status":"ok","elapsed":33439,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:43:55.185Z","seat":"P2","seq":44,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 15","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:44:15.450Z","seat":"P2","kind":"workbench","status":"ok","elapsed":4208,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:44:26.601Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":15358,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:44:38.608Z","seat":"P2","seq":44,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 16","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:44:40.229Z","seat":"P1","seq":44,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 16","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:44:40.557Z","seat":"P2","seq":44,"hint":"当前等对方或裁判完成本次结算。本席没有可执行的步骤，不用重复刷新。","revision":"状态修订 16","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:44:41.149Z","seat":"P1","kind":"replay","status":"ok","elapsed":25615,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:45:00.590Z","seat":"P1","seq":44,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 16","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:45:07.877Z","seat":"P1","kind":"workbench","status":"ok","elapsed":9119,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:45:21.000Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":22240,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:45:31.844Z","seat":"P1","seq":45,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 16","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:45:47.500Z","seat":"P1","kind":"preview","status":"ok","elapsed":16550,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:45:57.941Z","seat":"P1","seq":46,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 16","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:46:04.093Z","seat":"P1","kind":"confirm","status":"ok","elapsed":7118,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:46:39.337Z","seat":"P1","kind":"apply","status":"ok","elapsed":29646,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:46:50.802Z","seat":"P2","seq":46,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 16","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:47:14.751Z","seat":"P2","kind":"workbench","status":"ok","elapsed":3773,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:47:15.058Z","seat":"P1","seq":46,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 17","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:47:26.195Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":15217,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:47:37.067Z","seat":"P2","seq":46,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 17","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:47:38.682Z","seat":"P1","seq":46,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 17","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:47:38.972Z","seat":"P2","seq":46,"hint":"当前等对方或裁判完成本次结算。本席没有可执行的步骤，不用重复刷新。","revision":"状态修订 17","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:47:49.821Z","seat":"P1","kind":"replay","status":"ok","elapsed":34938,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:48:04.385Z","seat":"P1","seq":46,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 17","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:48:09.505Z","seat":"P1","kind":"workbench","status":"ok","elapsed":6936,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:48:18.124Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":15554,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:48:28.669Z","seat":"P1","seq":47,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 17","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:48:54.997Z","seat":"P1","kind":"preview","status":"ok","elapsed":27205,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:49:04.173Z","seat":"P1","seq":48,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 17","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:49:09.862Z","seat":"P1","kind":"confirm","status":"ok","elapsed":6585,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:49:54.920Z","seat":"P1","kind":"apply","status":"ok","elapsed":39594,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:50:14.146Z","seat":"P2","seq":48,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 17","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:50:39.875Z","seat":"P2","kind":"workbench","status":"ok","elapsed":4389,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:50:39.884Z","seat":"P1","seq":48,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 18","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:50:49.352Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":13864,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:50:56.506Z","seat":"P2","seq":48,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 18","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:50:58.159Z","seat":"P2","seq":48,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 18","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:51:33.501Z","seat":"P1","kind":"replay","status":"ok","elapsed":53773,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:51:51.794Z","seat":"P1","seq":48,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 18","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:51:55.740Z","seat":"P1","kind":"workbench","status":"ok","elapsed":5594,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:52:05.580Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":15431,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:52:15.404Z","seat":"P1","seq":49,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 18","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:52:53.050Z","seat":"P1","kind":"preview","status":"ok","elapsed":38535,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:53:03.535Z","seat":"P1","seq":50,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 18","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:53:07.521Z","seat":"P1","kind":"confirm","status":"ok","elapsed":4863,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:53:56.770Z","seat":"P1","kind":"apply","status":"ok","elapsed":44788,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:54:06.579Z","seat":"P2","seq":50,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 18","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:54:27.576Z","seat":"P2","kind":"workbench","status":"ok","elapsed":4587,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:54:38.097Z","seat":"P2","seq":50,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 19","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:54:38.118Z","seat":"P2","kind":"legal-space","status":"ok","elapsed":15126,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:54:39.731Z","seat":"P1","seq":50,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 19","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:54:48.161Z","seat":"P2","seq":50,"hint":"当前等对方或裁判完成本次结算。本席没有可执行的步骤，不用重复刷新。","revision":"状态修订 19","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:55:30.892Z","seat":"P1","kind":"replay","status":"ok","elapsed":63637,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:55:54.328Z","seat":"P1","seq":50,"hint":"正在读取本席行动列表。等高亮出现后再操作。","revision":"状态修订 19","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:56:02.714Z","seat":"P1","kind":"workbench","status":"ok","elapsed":10040,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:56:15.440Z","seat":"P1","kind":"legal-space","status":"ok","elapsed":22764,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:56:27.577Z","seat":"P1","seq":51,"hint":"正在校验预览，尚未提交。等预览出现后再核对。","revision":"状态修订 19","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:56:46.293Z","seat":"P1","kind":"preview","status":"ok","elapsed":19604,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:56:57.645Z","seat":"P1","seq":52,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 19","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:57:02.368Z","seat":"P1","kind":"confirm","status":"ok","elapsed":5614,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:57:35.214Z","seat":"P1","kind":"apply","status":"ok","elapsed":25213,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:57:47.429Z","seat":"P2","seq":52,"hint":"战桌还未就绪，请等本席同步。","revision":"状态修订 19","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:58:16.515Z","seat":"P1","seq":52,"hint":"正在提交本次行动。不要重复确认，等裁判返回结果。","revision":"状态修订 20","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:58:18.388Z","seat":"P1","seq":53,"hint":"正在核对回放。等校验通过后再继续，不要重新提交。","revision":"状态修订 20","wait":true,"trainingTruth":false}
+{"event":"wait","at":"2026-12-18T10:58:18.719Z","seat":"P2","seq":53,"hint":"正在读取双方得分，先等战局资料载入。","revision":"状态修订 20","wait":true,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:58:20.668Z","seat":"P2","kind":"workbench","status":"ok","elapsed":8675,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:58:58.023Z","seat":"P1","kind":"replay","status":"ok","elapsed":41610,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:59:16.145Z","seat":"P1","kind":"workbench","status":"ok","elapsed":5105,"trainingTruth":false}
+{"event":"request","at":"2026-12-18T10:59:31.086Z","seat":"P1","kind":"turns","status":"ok","elapsed":7112,"trainingTruth":false}

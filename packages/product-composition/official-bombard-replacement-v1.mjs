@@ -1,3 +1,4 @@
+import { copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { getOfficialBattlefieldAssetComponentFootprintV1, getOfficialRosterBattlefieldAssetProfileV1 }
@@ -93,7 +94,7 @@ export function createOfficialBombardReplacementRuntimeV1({ context, state, hasU
     if (current[parentKey] || inspectOfficialBombardBindingsV1(current).length) throw Error('BOMBARD_CLEANUP_REPLACEMENT_REQUIRED');
     const cleanup = resolveOfficialTokenMarkerCleanupV1({ registry: current.officialBattlefieldTokenMarkerRegistry,
       tokens: current.board.tokens || [], markers: current.board.markers || [] });
-    const next = structuredClone(current), retained = new Set([...cleanup.retainedTokenIds, ...cleanup.retainedMarkerIds]);
+    const next = copyRulesStateV1(current), retained = new Set([...cleanup.retainedTokenIds, ...cleanup.retainedMarkerIds]);
     next.board.tokens = structuredClone(cleanup.tokens); next.board.markers = structuredClone(cleanup.markers);
     next.officialBattlefieldAssetBindings = (next.officialBattlefieldAssetBindings || []).filter(binding => retained.has(binding.assetId));
     next.officialBombardTokenCleanupHistory = [...(next.officialBombardTokenCleanupHistory || []), {

@@ -1,3 +1,4 @@
+import { copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { verifyOfficialSummonDataBundleV1 } from '../source-data/official-summon-data-bundle-v1.mjs';
@@ -186,7 +187,7 @@ export function createOfficialSummonedActionRuntimeV1({ summonDataBundle, spatia
       || !parent && blocked(state, action.pieceId)) fail('SUMMONED_ACTION_CONTINUATION_REQUIRED');
   }
   function afterTransition(before, transition, { destroyedChildId } = {}) {
-    const next = clone(transition.state);
+    const next = copyRulesStateV1(transition.state);
     const events = [...transition.events];
     const previous = pending(before);
     const deployed = events.filter(row => row.type === 'summoned_unit_deployed'

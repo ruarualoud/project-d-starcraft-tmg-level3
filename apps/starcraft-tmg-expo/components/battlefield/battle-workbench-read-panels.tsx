@@ -1,4 +1,6 @@
 import React from "react";
+import {controls,statusTitle} from "../../../../packages/client-domain/table-interactions-v1.mjs";
+import {useGuidedLocation,useInteraction} from "@/lib/level3/table-interactions";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { threatOverlayModeLabel } from "./threat-overlay-v1";
@@ -90,6 +92,9 @@ export function BattleWorkbenchReadPanel({
 }) {
   const [probabilityOpen, setProbabilityOpen] = React.useState(false);
   const [predictedOpen, setPredictedOpen] = React.useState(false);
+  const retryLabel=zh ? controls.retryDetails.label : "Retry battle details";
+  const guided=useInteraction(!snapshot && workbenchError && onRetryWorkbench?'retryDetails':undefined,retryLabel);
+  const location=useGuidedLocation(guided);
   if (!snapshot) {
     return (
       <View style={styles.card}>
@@ -102,8 +107,10 @@ export function BattleWorkbenchReadPanel({
         <Text accessibilityLiveRegion="polite" style={styles.empty}>{workbenchError
           ? (zh ? "暂时无法加载单位和战局资料。" : "Battle details could not load.")
           : (zh ? "正在读取当前修订的作战工作台…" : "Loading the current-revision battle workbench…")}</Text>
-        {workbenchError && onRetryWorkbench && <Pressable style={styles.sheetButton} onPress={onRetryWorkbench}>
-          <Text style={styles.choiceText}>{zh ? "重试读取资料" : "Retry battle details"}</Text>
+        {workbenchError && onRetryWorkbench && <Pressable accessibilityRole="button" accessibilityLabel={retryLabel}
+          ref={location} testID={guided?'teacher-focus':undefined}
+          style={[styles.sheetButton,guided && {borderColor:'#80e6dc',borderWidth:2}]} onPress={onRetryWorkbench}>
+          <Text style={styles.choiceText}>{retryLabel}</Text>
         </Pressable>}
       </View>
     );
@@ -397,9 +404,9 @@ export function BattleWorkbenchReadPanel({
   return (
     <ScrollView style={styles.scroll} nestedScrollEnabled>
       <View style={styles.card}>
-        <View style={styles.titleRow}><Text style={styles.title}>{zh ? "战局状态" : "Battle status"}</Text><StatusPill status={value(snapshot.coverage?.score?.status, "unknown")} /></View>
+        <View style={styles.titleRow}><Text testID="battle-status-heading" style={styles.title}>{zh ? statusTitle : "Battle status"}</Text><StatusPill status={value(snapshot.coverage?.score?.status, "unknown")} /></View>
         <Text style={styles.meta}>Round {value(scenario.round)} · {value(scenario.phase)} · active {value(scenario.activeSideKey)}</Text>
-        {(snapshot.scoreboard || []).map((entry: any) => <Text key={entry.sideKey} style={styles.score}>{entry.playerName}: {entry.score}</Text>)}
+        {(snapshot.scoreboard || []).map((entry: any) => <Text key={entry.sideKey} testID="battle-score" style={styles.score}>{entry.playerName}: {entry.score}</Text>)}
       </View>
       <View style={styles.card}>
         <Text style={styles.subtitle}>{zh ? "Scenario" : "Scenario"}</Text>

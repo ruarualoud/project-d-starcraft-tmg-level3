@@ -1,5 +1,19 @@
 # 副官教学独立分支任务
 
+- [x] 2026-12-18 StarCraft TMG [雷诺与 DeepSeek 首轮带练复测](./docs/development/wave3/raynor-deepseek-dock-first-round-20261218.zh-CN.md) · [含独立副官页的完整 GIF](./docs/development/wave3/raynor-deepseek-dock-first-round-20261218.gif)。codex/adjutant-first-round 优化裁判状态复制、菜单与支付、地形、回放校验、SQLite 和客户端角色视图。双席独立新房从就绪到双方核分 598.780 秒，含建房 940.328 秒。50 个战桌操作、20 次提交与回放、双方 0∶0，冷回放一致，篡改拒绝。5 次提问 4 次模型原答，末次系统提示。前一次因浮窗遮挡未通过，修正录制布局后整局无人接管，两次共 9 次 DeepSeek。尚未验证连续达标、交火或真人体验。
+
+- [x] 2026-12-18 StarCraft TMG [首轮实房延时分析与优化方案](./docs/development/wave3/first-round-referee-performance-plan-20261218.zh-CN.md)，补充[战桌副官带练问答 GIF](./docs/development/wave3/raynor-deepseek-unassisted-first-round-20261218.panel.gif)。双席就绪至核分 91 分 46 秒，四类操作请求区间去重后约 57 分 28 秒。原构建未挂载独立副官浮窗，五组带练问答可从原始帧完整恢复。本次仅分析，未改产品、未调用模型。
+- [x] 复测两次 Pass 和完整副官入口，数据见首轮带练复测报告。
+- [ ] 后续验证真人新手、实际交火与伤亡、联网入局和恢复。
+
+- [x] 2026-12-18 StarCraft TMG `codex/adjutant-first-round` [雷诺与 DeepSeek Flash 首轮无人工干预实房复测](./docs/development/wave3/raynor-deepseek-unassisted-first-round-20261218.zh-CN.md)。两席浏览器仅依带练 50 次操作，20 次提交，双席均核分 0 ∶ 0，各 20 条回放一致。5 次问答中 4 次雷诺原答，末次显示系统教学提示。两席就绪至核分约 92 分钟，行动列表 3 次失败后自动恢复。未验真人和交火。已存完整与节选 GIF、逐步与计时日志，未改产品代码。
+
+- [x] 2026-12-18 StarCraft TMG 独立分支 `codex/adjutant-first-round` [新手带练故障诊断与回归](./docs/development/wave3/novice-teaching-diagnosis-20261218.zh-CN.md)。核分跟随实际控件，旧缓存不能当作提交成功，未确认先校验，分阶段显示等待。18 项离线检查及双席浏览器模拟演练通过，两席共 50 次操作、20 次确认。真实回执从存档 8 验到 13 用时 617 秒，本机同源回环导出限定放宽等待。未重跑付费模型或真人无干预验收。
+
+- [x] 2026-12-18 StarCraft TMG [雷诺与 DeepSeek Flash 首轮教学实测](./docs/development/wave3/raynor-deepseek-ui-first-round-20261218.zh-CN.md)。同一双人房两席进第二轮，0 ∶ 0，各 20 条回放匹配。五次有效回答。默认配置下未能独立走通，记录脚本误判、设备交接、延时对照与核分入口偏差。修正新手脚本及对应浏览器断言，未改产品默认配置。
+
+- [x] 2026-12-18 [读取战桌实时操作试验](./docs/development/wave3/ui-interactions-20261218.zh-CN.md)。带练与操作提问共用组件的只读状态，复用可见字段顺序、地图手势与禁用原因。14 项离线校验和两版浏览器对照通过，未调用模型或重跑双席计分。
+
 - [x] 2026-12-18 从原基线和会话记录恢复教学实现、测试与报告，操作明细按归档附录还原。9 项离线测试通过，未重新调用模型或执行双席整局。
 
 - [x] 2026-12-17 `codex/adjutant-first-round`。分离共用规则课和战桌操作课。雷诺与 DeepSeek 讲解实测，首局在协助下完成，双席各 20 条回放匹配。最终版以默认超时、不调用模型从新房复跑，53 次可见提示操作到第二轮 0∶0，包含 3 次按提示恢复，双席各 21 条回放匹配。9 项定点校验和 Expo 导出通过。[报告与限制](docs/development/wave3/first-round-teacher-20261217.zh-CN.md)

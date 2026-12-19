@@ -1,3 +1,4 @@
+import { copyRulesStateV1, canReusePartV1, prepareTerrainWriteV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import {officialGlidingModelIdsV1,prepareOfficialGlidingPlacementsV1,applyOfficialGlidingPlacementsV1} from './official-pvp-drone-displacement-v1.mjs';
 import { OFFICIAL_SEEK_BLOODSHED_ID, hasOfficialSlayerTerrainDirectionsV1, hasOfficialSlayerCertifiedDirectionsV1, hasOfficialSlayerCompoundTerrainV1,
   hasOfficialSlayerDirectedActionsV1, hasOfficialSlayerElevatedDirectionsV1, officialSlayerFormationTerrainV1 }
@@ -130,7 +131,7 @@ function deeplyImmutableSpatialRecord(value, visiting = new WeakSet()) {
   if (value === null || value === undefined) return true;
   if (typeof value !== "object") return ["string", "boolean"].includes(typeof value)
     || (typeof value === "number" && Number.isFinite(value));
-  if (immutableSpatialRecords.has(value)) return true;
+  if (canReusePartV1(value) || immutableSpatialRecords.has(value)) return true;
   if (!Object.isFrozen(value) || visiting.has(value)) return false;
   const prototype = Object.getPrototypeOf(value);
   if (Array.isArray(value) ? prototype !== Array.prototype
@@ -1336,6 +1337,7 @@ export function applyOfficialLargeTerrainRemovalV1(state, piece, removal) {
     fail('SELECTED_SPATIAL_LARGE_TERRAIN_REMOVAL_INVALID');
   }
   const removed = new Set(removal.largeRemovedTerrainIds);
+  prepareTerrainWriteV1(state, removed);
   for (const terrain of state.board.terrain) if (removed.has(terrain.id)) {
     terrain.isRemoved = true;
     terrain.removedBy = { rule: 'official_large_movement', actorUnitId: piece.id,
@@ -1418,7 +1420,7 @@ function geometryProjection(state, piece, placements) {
   const shareImmutable = deeplyImmutableSpatialRecord(state);
   const projected = shareImmutable
     ? { ...state, pieces: [...state.pieces], board: { ...state.board } }
-    : clone(state);
+    : copyRulesStateV1(state);
   const actorIndex = projected.pieces.findIndex((entry) => entry.id === piece.id);
   if (shareImmutable && actorIndex >= 0) {
     projected.pieces[actorIndex] = clone(projected.pieces[actorIndex]);
@@ -3394,7 +3396,7 @@ export function applyOfficialSelectedRosterSpatialActionV1(
 }
 
 function commitSpatialMovement(stateInput, actionInput, options, lungeAuthorization = null, seekBloodshedAuthorization = null) {
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   const piece = state.pieces.find((entry) => entry.id === actionInput.pieceId);
   const events = [];
   if (actionInput.spatialPlan.glidingPlacements) {
@@ -3445,6 +3447,7 @@ function commitSpatialMovement(stateInput, actionInput, options, lungeAuthorizat
       actionInput.spatialPlan.postDisengageAssaultRestriction);
   }
   applyOfficialLargeTerrainRemovalV1(state, piece, actionInput.spatialPlan.largeTerrainRemoval);
+  prepareTerrainWriteV1(state, actionInput.spatialPlan.grassRemovedTerrainIds);
   for (const terrainId of actionInput.spatialPlan.grassRemovedTerrainIds) {
     const terrain = state.board.terrain.find((entry) => entry.id === terrainId);
     if (terrain) {

@@ -1,6 +1,7 @@
+import { canReusePartV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { normalizeOfficialElevationV1 } from "./official-elevation-contract-v1.mjs";
 import { isOfficialDecoyUnitV1 } from './official-decoy-rules-v1.mjs';
-import { isDeepStrictEqual } from "node:util";
+import { isDeepStrictEqual, types } from "node:util";
 import { verifyOfficialBattlefieldTokenV1 } from './official-battlefield-token-marker-rules-kernel-v1.mjs';
 import { createOfficialDisplacementTokenFootprintV1 } from './official-token-displacement-geometry-v1.mjs';
 
@@ -536,6 +537,10 @@ function blockingTerrainIds(terrain, a, b, ignoredTerrainIds) {
   }).map((entry) => entry.terrainId);
 }
 
+// Keep one private result per certified terrain array. Always revalidate the
+// current models, supports, access points and decoys before comparing inputs.
+const latestGeometry = new WeakMap();
+
 export function deriveOfficialEngagementGraphV2(state) {
   if (!object(state) || !Array.isArray(state.pieces) || !object(state.board)) {
     fail("ENGAGEMENT_V2_STATE_INVALID");
@@ -551,12 +556,30 @@ export function deriveOfficialEngagementGraphV2(state) {
   const boardWidth = milli(state.board.widthInches, "ENGAGEMENT_V2_BOARD_INVALID", "width");
   const boardHeight = milli(state.board.heightInches, "ENGAGEMENT_V2_BOARD_INVALID", "height");
   if (boardWidth <= 0 || boardHeight <= 0) fail("ENGAGEMENT_V2_BOARD_INVALID");
-  const terrain = normalizeTerrain(state.board);
+  const board = state.board;
+  const stableTerrain = !types.isProxy(board) && Object.getOwnPropertyDescriptor(board, 'terrain')?.value;
+  const terrain = normalizeTerrain(board);
   const terrainById = new Map(terrain.map((entry) => [entry.terrainId, entry]));
-  const accessPoints = normalizeAccessPoints(state.board, terrainById);
+  const accessPoints = normalizeAccessPoints(board, terrainById);
   const accessPointById = new Map(accessPoints.map((entry) => [entry.accessPointId, entry]));
   const models = normalizeModels(state, boardWidth, boardHeight, terrain, accessPoints);
   const nonEngagingUnitIds = new Set(state.pieces.filter(piece => isOfficialDecoyUnitV1(state, piece)).map(piece => piece.id));
+
+  const cacheable = canReusePartV1(stableTerrain)
+    && state.pieces.every(piece => typeof piece?.id === 'string' && typeof piece.sideKey === 'string')
+    && (!state.officialDecoySourceBundle || typeof state.officialDecoySourceBundle.bundleHash === 'string');
+  const input = cacheable ? {
+    boardWidth, boardHeight, completenessHash: hashStarcraftTmgContract(completeness),
+    models, accessPoints,
+    unitSides: state.pieces.map(piece => [piece.id, piece.sideKey]),
+    decoySource: state.officialDecoySourceBundle?.bundleHash,
+    nonEngaging: [...nonEngagingUnitIds],
+  } : null;
+  const prior = cacheable && latestGeometry.get(stableTerrain);
+  if (prior && isDeepStrictEqual(prior.input, input)) {
+    // The public graph is only shallow frozen. Never expose the private arrays.
+    return Object.freeze(structuredClone(prior.graph));
+  }
   const modelEdges = [];
   const elevationRejections = [];
   for (let leftIndex = 0; leftIndex < models.length; leftIndex += 1) {
@@ -645,7 +668,9 @@ export function deriveOfficialEngagementGraphV2(state) {
     rulesTruth: "official_engagement_with_derived_elevation_and_access_points",
     trainingTruth: false,
   };
-  return Object.freeze({ ...body, graphHash: hashStarcraftTmgContract(body) });
+  const graph = Object.freeze({ ...body, graphHash: hashStarcraftTmgContract(body) });
+  if (cacheable) latestGeometry.set(stableTerrain, structuredClone({ input, graph }));
+  return graph;
 }
 
 // Sufficient whole-cell exclusion for the flat round-base charge proof. This

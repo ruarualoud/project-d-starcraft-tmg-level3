@@ -1,3 +1,4 @@
+import { copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { hashStarcraftTmgContract } from
   "../authoritative-engine/referee-crypto-v1.mjs";
 import { inspectOfficialContextualSupplyV1 } from
@@ -225,11 +226,11 @@ function lifecycleTransition(runtime, stateInput, request) {
   if (!LIFECYCLE_EVENTS.has(eventKind)) {
     fail("ABILITY_EFFECT_RUNTIME_LIFECYCLE_EVENT_INVALID", eventKind);
   }
-  let state = clone(stateInput);
+  let state = copyRulesStateV1(stateInput);
   for (const adapter of runtime.adapters) {
     if (typeof adapter.lifecycle !== "function") continue;
     const next = adapter.lifecycle(state, request);
-    if (next) state = clone(next);
+    if (next) state = copyRulesStateV1(next);
   }
   if (eventKind !== "cleanup_and_refresh") {
     const pieceId = String(request.pieceId || "");

@@ -1,3 +1,4 @@
+import {TableUIProvider} from "./table-interactions";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   createContext,
@@ -106,7 +107,7 @@ interface StarcraftTmgCompanionProductClient {
     conversationId?: string;
     content?: string;
     mentions?: ReadonlyArray<string>;
-    teaching?: { mode: "rules" | "table"; revision: number; step: string; label?: string; pieceId?: string; models?: string[] };
+    teaching?: { ui?:string; blocked?:string; previewBlocked?:string; mode: "rules" | "table"; revision: number; step: string; label?: string; pieceId?: string; models?: string[] };
   }): Promise<CompanionProductResult>;
   continue(input?: { conversationId?: string }): Promise<CompanionProductResult>;
   checkpoint(input?: {
@@ -354,6 +355,7 @@ function createProductRuntime(): StarcraftTmgExpoClientRuntime {
     // projection read. It gets its own budget; ordinary operations retain the
     // transport adapter's short fail-fast timeout.
     replayTimeoutMs: 120_000,
+    localWebExport: web && process.env.EXPO_PUBLIC_STARCRAFT_TMG_LOCAL_WEB_EXPORT === "1",
     enableCharacterPresentation: true,
     enableSourceLocalization: true,
     // Slice 150 proves the Web session. Native cookie/auth persistence and
@@ -814,7 +816,7 @@ export function Level3ClientDomainProvider({ children }: PropsWithChildren) {
 
   return (
     <Level3ClientDomainContext.Provider value={value}>
-      {children}
+      <TableUIProvider>{children}</TableUIProvider>
     </Level3ClientDomainContext.Provider>
   );
 }

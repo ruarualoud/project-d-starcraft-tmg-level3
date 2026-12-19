@@ -1,3 +1,4 @@
+import { copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { SACRIFICE } from '../source-data/official-alarak-source-v1.mjs';
 import { alarakPaymentChoices, payAlarakDamage, alarakSacrificeReduction } from './official-alarak-payment-v1.mjs';
 import {OFFICIAL_TERRAN_CHARGE_COMPONENTS_V1} from '../source-data/official-terran-charge-source-v1.mjs';
@@ -2142,7 +2143,7 @@ function lifecycle(stateInput, request = {}) {
   const eventKind = String(request.eventKind || "");
   if (!new Set(["activation_end", "round_end", "cleanup_and_refresh"])
     .has(eventKind)) return null;
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   if (eventKind === "cleanup_and_refresh") {
     state.officialReactionResolutionHistory = (
       state.officialReactionResolutionHistory || []).filter((entry) => (

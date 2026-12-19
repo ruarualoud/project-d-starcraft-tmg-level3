@@ -17,6 +17,8 @@ import {
 } from "react-native";
 
 import { useI18n } from "@/lib/i18n";
+import {useTableBridge} from "@/lib/level3/table-interactions";
+import {isTableQuestion} from "../../../../packages/client-domain/teaching-operations-v1.mjs";
 import { useLevel3ClientDomain } from "@/lib/level3/client-domain-provider";
 import { CompanionCataloguePanel } from "./companion-catalogue-panel";
 
@@ -336,6 +338,7 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
   ].includes(secureProvider?.status || "");
   const providerAttached = secureProvider?.attachment?.state === "attached";
   const viewer = view.roomProjection?.viewer || {};
+  const tableUI=useTableBridge();
   const viewerSeatKey = typeof viewer.seatKey === "string" ? viewer.seatKey : null;
   const viewerRoleMode = typeof viewer.roleMode === "string" ? viewer.roleMode : null;
   const humanPlayerSeat = viewerRoleMode === "player";
@@ -531,7 +534,13 @@ export function TacticalAdjutantPanel({ onExpandedChange, variant = "inline" }: 
     if (!conversationId || !content) return;
     patchChat({ busy: true, error: null, lastOperation: "send" });
     try {
+      const wantsUI=isTableQuestion(content) || (!/^(?:【教游戏】|教游戏)/.test(content)
+        && /(?:现在|这一步|下一步|接下来|战桌).{0,8}(?:点哪|点什么|按什么|按哪)/.test(content));
+      const teaching=wantsUI && viewerSeatKey && connection.roomId
+        ? tableUI?.read(JSON.stringify([connection.roomId,viewerSeatKey]),view.roomProjection?.room?.stateRevision)
+        : undefined;
       const result = await companionProduct.send({
+        ...(teaching ? {teaching:{...teaching,mode:'table' as const}} : {}),
         conversationId,
         content,
         mentions: chat.mentionPackageIds,

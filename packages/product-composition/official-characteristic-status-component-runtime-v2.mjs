@@ -1,3 +1,12 @@
+import { snapshotArmyBuilderReleaseValueV2 } from '../source-data/official-army-builder-release-bundle-v2.mjs';
+import { withOfficialAbilitySightReadV1 } from './official-characteristic-status-family-adapter-v1.mjs';
+function withPaymentSource(state) {
+  const source = state?.officialCardBuildPaymentDataBundle;
+  const snapshot = snapshotArmyBuilderReleaseValueV2(source);
+  return snapshot === source ? state : { ...state, officialCardBuildPaymentDataBundle: snapshot };
+}
+
+import { immutableEnumerationV1 } from './immutable-enumeration-v1.mjs';
 import {getOfficialRosterBattlefieldAssetProfileV1} from '../source-data/official-battlefield-asset-component-profile-v1.mjs';
 import { ALARAK_PAYMENT_ATOM, ALARAK_SACRIFICE_ATOM, SACRIFICE } from '../source-data/official-alarak-source-v1.mjs';
 import { usesWave4PlayerRulings } from '../source-data/wave4-player-source-rulings-v1.mjs';
@@ -2174,7 +2183,11 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     }
     return null;
   }
-  function enumerate(state, options = {}) {
+  const enumerate = immutableEnumerationV1(readMenu);
+  function readMenu(state, options = {}) {
+    return withOfficialAbilitySightReadV1(withPaymentSource(state), view => enumerateView(view, options));
+  }
+  function enumerateView(state, options) {
     if(terranChargeImpact?.ownsReaction(state))return {...meleeEnumeration(state,reactionAdapter.legalSpace(state,options),'reaction'),releasePhaseControl:'blocked'};
     if(addedCardStatusReaction?.pending(state))return {...meleeEnumeration(state,reactionAdapter.legalSpace(state,options),'reaction'),releasePhaseControl:'blocked'};
     if(corrodeRestoration?.pending(state))return {...meleeEnumeration(state,reactionAdapter.legalSpace(state,options),'reaction'),releasePhaseControl:'blocked'};
@@ -2576,6 +2589,9 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
     if (!admitted) throw Error('RELEASE_RANGED_CONTINUATION_REQUIRED');
   }
   function instantiate(state, domain, parameters) {
+    return withOfficialAbilitySightReadV1(withPaymentSource(state), view => instantiateView(view, domain, parameters));
+  }
+  function instantiateView(state, domain, parameters) {
     if (universalCarrier?.pending(state)) {
       const current=enumerate(state).parameterDomains.find(row=>row.domainId===domain?.domainId);
       if(!current||!isDeepStrictEqual(current,domain)||domain.sourceRuntimeKind!=='universal_carrier')throw Error('UNIVERSAL_CARRIER_DOMAIN_STALE');
@@ -3457,6 +3473,7 @@ export function createOfficialCharacteristicStatusComponentRuntimeV2({ context, 
       : binding.owner.apply(state, action.sourceAction, options);
   }
   function apply(state,action,options) {
+    state = withPaymentSource(state);
     const result = applyWithCasualties(state, action, options);
     const settled = scarabDetonation ? scarabDetonation.afterTransition(result) : result;
     const grant = settled.state.pendingOfficialHighlordRun;

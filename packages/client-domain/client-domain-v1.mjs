@@ -4,7 +4,7 @@ import {
 } from "./authoritative-transport-adapters-v1.mjs";
 import { assertStarcraftTmgLifecyclePort } from "./lifecycle-adapters-v1.mjs";
 import { assertStarcraftTmgProjectionStorePort } from "./projection-store-adapters-v1.mjs";
-import { hashStarcraftTmgClientContract } from "./portable-contract-hash-v1.mjs";
+import { canonicalStarcraftTmgClientJson, hashStarcraftTmgClientContract } from "./portable-contract-hash-v1.mjs";
 import {matchesStarcraftTmgParameterizedPreviewActionV1} from './staged-ranged-preview-v1.mjs';
 import {
   isExactStarcraftTmgViewerStateShapeV3,
@@ -44,6 +44,13 @@ export const STARCRAFT_TMG_CLIENT_DOMAIN_INTERFACE = Object.freeze([
 // Domain interface. Its one privileged handoff is kept out of the returned
 // object and is reachable only by module identity. The Room Runtime still
 // authenticates the opaque Preview token and owns Confirm/Apply authority.
+// Only expose the already-public, frozen body for a view produced here.
+// External client adapters keep their existing defensive copy semantics.
+const VIEW_BODIES = new WeakMap();
+export function readPublishedClientViewBodyV1(view) {
+  return VIEW_BODIES.get(view);
+}
+
 const ROLE_AGENT_PREVIEW_INGRESS = new WeakMap();
 const ROLE_AGENT_PREVIEW_KEYS = Object.freeze([
   "schemaVersion", "previewId", "previewToken", "previewContentHash",
@@ -951,6 +958,31 @@ function sameContract(left, right) {
   return Boolean(leftHash) && leftHash === contractHash(right);
 }
 
+// Compare the entire canonical representation, including nested fields. This
+// is the exact input to the two digests that used to be compared here.
+function sameReplayState(left, right) {
+  try {
+    return canonicalStarcraftTmgClientJson(left) === canonicalStarcraftTmgClientJson(right);
+  } catch {
+    return false;
+  }
+}
+
+async function projectionIntegrityHash(core) {
+  // The cache record is a private JSON copy. Native and offline contexts
+  // without WebCrypto keep the same portable SHA-256 implementation.
+  if (globalThis.crypto?.subtle && typeof TextEncoder !== "undefined") {
+    try {
+      const bytes = new TextEncoder().encode(canonicalStarcraftTmgClientJson(core));
+      const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    } catch {
+      // Some WebViews expose subtle but reject digest operations.
+    }
+  }
+  return hashStarcraftTmgClientContract(core);
+}
+
 function replayIntegrityRegistryKey(roomId, principalScopeHash) {
   return `${String(roomId || "")}\u0000${String(principalScopeHash || "")}`;
 }
@@ -1593,7 +1625,7 @@ function validReplayResponse(result, projection, roomId) {
     || (!seatFinalViewer && !publicFinalViewer)
     || !sameContract(finalProjection.room, envelope)
     || !sameContract(finalProjection.matchBinding, projection.matchBinding)
-    || !sameContract(finalProjection.state, projection.state)
+    || !sameReplayState(finalProjection.state, projection.state)
     || containsProjectionSecretKey(finalProjection.state)
     || !sameContract(finalProjection.training, projection.training)) return false;
   return true;
@@ -2428,23 +2460,23 @@ export function createStarcraftTmgClientDomain(options = {}) {
       surface: internal.surface,
       locale: internal.locale,
       lifecycle: clone(internal.lifecycle),
-      roomProjection: clone(internal.roomProjection),
+      roomProjection: internal.roomProjection,
       ...(characterPresentationEnabled ? {
-        characterPresentation: clone(internal.characterPresentation),
-        characterOfflineSnapshot: clone(internal.characterOfflineSnapshot),
+        characterPresentation: internal.characterPresentation,
+        characterOfflineSnapshot: internal.characterOfflineSnapshot,
         characterStatus: clone(internal.characterStatus),
       } : {}),
       ...(sourceLocalizationEnabled ? {
-        sourceLocalization: clone(internal.sourceLocalization),
+        sourceLocalization: internal.sourceLocalization,
         sourceLocalizationStatus: clone(internal.sourceLocalizationStatus),
-        historicalRulesDisplay: clone(internal.historicalRulesDisplay),
+        historicalRulesDisplay: internal.historicalRulesDisplay,
         historicalRulesStatus: clone(internal.historicalRulesStatus),
       } : {}),
-      legalSpace: clone(internal.legalSpace),
-      battleWorkbench: clone(internal.battleWorkbench),
-      pendingPreview: clone(internal.pendingPreview),
-      lastReceipt: clone(internal.lastReceipt),
-      replay: clone(internal.replay),
+      legalSpace: internal.legalSpace,
+      battleWorkbench: internal.battleWorkbench,
+      pendingPreview: internal.pendingPreview,
+      lastReceipt: internal.lastReceipt,
+      replay: internal.replay,
       control: clone(internal.control),
       accessReceipt: clone(internal.accessReceipt),
       integrity: clone(internal.integrity),
@@ -2461,7 +2493,19 @@ export function createStarcraftTmgClientDomain(options = {}) {
       },
       trainingTruth: false,
     };
-    return deepFreeze({ ...core, viewHash: hashStarcraftTmgClientContract(core) });
+    // publish owns a JSON copy of each incoming patch. Reuse its immutable
+    // subtrees so unrelated notifications don't copy the entire board. The
+    // enumerable digest still covers every field, including clientRevision.
+    deepFreeze(core);
+    let digest;
+    const snapshot = Object.freeze({
+      ...core,
+      get viewHash() {
+        return digest ??= hashStarcraftTmgClientContract(core);
+      },
+    });
+    VIEW_BODIES.set(snapshot, core);
+    return snapshot;
   }
 
   function publish(patch = {}) {
@@ -2513,7 +2557,7 @@ export function createStarcraftTmgClientDomain(options = {}) {
 
   async function saveProjection(projection) {
     const core = cacheCore(projection);
-    const record = { ...core, integrityHash: hashStarcraftTmgClientContract(core) };
+    const record = { ...core, integrityHash: await projectionIntegrityHash(core) };
     try {
       await projectionStore.save(binding.cacheKey, record);
       return "verified_write";

@@ -254,7 +254,8 @@ async function main() {
   await check("a_rules_owned_parameter_domain_produces_a_sealed_preview_without_client_mutation", async () => {
     const moveDomain = legalSpace.parameterDomains.find((domain) => domain.actionType === "move");
     assert(moveDomain, "fixture LegalSpace has no movement parameter domain");
-    const beforeRevision = client.read().roomProjection.room.stateRevision;
+    const original = client.read();
+    const beforeRevision = original.roomProjection.room.stateRevision;
     const result = await client.dispatch({
       type: "preview_parameterized",
       domainId: moveDomain.domainId,
@@ -262,7 +263,15 @@ async function main() {
     });
     assert(result.ok && result.confirmationRequired === true, `preview failed: ${result.rejection?.code || "unknown"}`);
     assert(client.read().pendingPreview.previewToken.startsWith("sc-preview-"), "sealed preview token missing");
-    assert(client.read().roomProjection.room.stateRevision === beforeRevision, "preview mutated projected rules state");
+    const previewView = client.read();
+    assert(previewView.roomProjection.room.stateRevision === beforeRevision, "preview mutated projected rules state");
+    assert(original.roomProjection === previewView.roomProjection, "unchanged board was copied for preview");
+    assert(Object.isFrozen(previewView.roomProjection.state) && Object.isFrozen(previewView.roomProjection.room), "shared projection is mutable");
+    assert(!original.pendingPreview, "preview leaked into a previous view");
+    for (const snapshot of [previewView, original]) {
+      const { viewHash, ...core } = JSON.parse(JSON.stringify(snapshot));
+      assert(viewHash === hashStarcraftTmgClientContract(core) && viewHash === snapshot.viewHash, "view hash drifted");
+    }
   });
 
   await check("one_human_intent_hides_confirm_control_lease_idempotency_apply_and_refresh", async () => {

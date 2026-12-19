@@ -1,5 +1,6 @@
+import { copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { isDeepStrictEqual } from 'node:util';
-import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
+import { hashRulesStateV1, hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 import { assertOfficialReleaseSourceV2 } from '../source-data/official-release-context-v2.mjs';
 import { describeInitiativeRollOffChanceV1 } from '../rule-atoms/initiative-roll-off-kernel-v1.mjs';
 import { missionActivationPrecedesPriorityV13 } from '../rule-atoms/official-mission-round-start-policy-v13.mjs';
@@ -65,7 +66,7 @@ export function createOfficialCleanupContinuationRuntimeV1({ context, policy, ex
     const chance = actionType === initiativeType && Number(state.scores.player1) === Number(state.scores.player2)
       ? describeInitiativeRollOffChanceV1() : null;
     return [seal({ actionType, sideKey: state.firstPlayerSideKey, phase: 'cleanup',
-      preStateHash: hash(state), policyHash: policy.policyHash,
+      preStateHash: hashRulesStateV1(state), policyHash: policy.policyHash,
       executorId: runtimeId, executorVersion: '1.0.0', ruleAtomIds,
       ...(chance ? { chance } : {}), trainingTruth: false }, 'actionHash')];
   }
@@ -77,9 +78,9 @@ export function createOfficialCleanupContinuationRuntimeV1({ context, policy, ex
         action, settlementRequired: false }; 
     }
     const transition = expire(state);
-    const next = clone(transition.state);
+    const next = copyRulesStateV1(transition.state);
     next[parentKey] = seal({ schema: 'starcraft_tmg_cleanup_continuation_parent_v1', policyHash: policy.policyHash,
-      sourceStateHash: hash(state), round: Number(state.round), phase: 'cleanup', refreshPending: true,
+      sourceStateHash: hashRulesStateV1(state), round: Number(state.round), phase: 'cleanup', refreshPending: true,
       firstPlayerSideKey: state.firstPlayerSideKey, sourceActionHash: hash(action), trainingTruth: false }, 'parentHash');
     next.currentProductMatchLifecycle = { schema: 'starcraft_tmg_current_product_match_lifecycle_v1', round: Number(next.round),
       step: 'cleanup_reactions', trainingTruth: false };
@@ -102,7 +103,7 @@ export function createOfficialCleanupContinuationRuntimeV1({ context, policy, ex
   function query(state, request) {
     if (Object.keys(request).join(',') !== 'queryKind' || request.queryKind !== 'cleanup_continuation_status') fail('CLEANUP_CONTINUATION_QUERY_INVALID');
     const parent = pending(state);
-    return seal({ schema: 'starcraft_tmg_cleanup_continuation_query_v1', stateHash: hash(state),
+    return seal({ schema: 'starcraft_tmg_cleanup_continuation_query_v1', stateHash: hashRulesStateV1(state),
       result: { pending: parent, round: Number(state.round), phase: state.phase,
         matchLifecycle: clone(state.currentProductMatchLifecycle || null),
         completed: clone(state.officialCleanupContinuationHistory || []),

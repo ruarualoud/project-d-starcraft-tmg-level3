@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
+import {createRegistry,readTable} from '../packages/client-domain/interaction-registry-v1.mjs';
+import {controls} from '../packages/client-domain/table-interactions-v1.mjs';
 import {guideStep,practicePoint} from '../packages/client-domain/first-round-guide-v1.mjs';
 import {missionLesson,ruleLessons} from '../packages/client-domain/teaching-rules-v1.mjs';
 import {operationNotes} from '../packages/client-domain/teaching-operations-v1.mjs';
@@ -82,7 +84,21 @@ test('a first-click question cannot skip the round opening to a future deploymen
 });
 const deploy={type:'deploy',deploy:true,actor:'g',standard:true,actorLabel:'歌利亚',models:1,key:'d',button:'设置进场'};
 const pass={type:'pass',key:'p',button:'本阶段 Pass',visible:true};
-const guide=(args={})=>guideStep({...base,rows:[deploy,pass],...args});
+// Fixture for the mounted controls, kept separate from the goal policy.
+function guide(args={}) {
+  const state={...base,rows:[deploy,pass],...args};
+  const goal=guideStep(state);
+  const ui=createRegistry();
+  for(const id of ['actions','refresh','revalidate','measure','status','retryDetails','los','casualty-apply','casualty-preview']) {
+    ui.mount({key:id,label:controls[id].label});
+  }
+  ui.mount({key:'actor:g',id:'unit',label:'选择 歌利亚'});
+  ui.mount({key:'entry',id:'edge',label:state.entry});
+  ui.mount({key:'apply',label:state.preview==='pass'?controls.applyPass.label:controls.apply.label});
+  ui.mount({key:'map',id:state.tool==='los'?'losStart':state.casualties?'damage':state.dot?'ring':'landing'});
+  for(const row of state.rows) if(row.visible)ui.mount({key:row.key,label:row.button});
+  return readTable(goal,ui.snapshot(),7).read_current_step();
+}
 test('deployment guides local actions, does not claim preview was applied',()=>{
   assert.equal(guide({panel:'unit'}).label,'行动');
   assert.equal(guide().label,'选择 歌利亚');
@@ -125,16 +141,89 @@ test('cleanup names each observed operation, and the seat without an action wait
   assert.ok(hints.every(h=>h.id!=='complete' && h.label==='预览'));
   assert.match(hints[1].text,/按本局任务计分/);
   assert.equal(guide({phase,rows:[]}).id,'wait');
-  assert.match(guide({phase:'start_of_round',round:2,panel:'status',score:'0 ∶ 0'}).text,/第一轮已结算.*战局状态/);
+  assert.match(guide({phase:'start_of_round',round:2,panel:'status',scoresReady:true,score:'0 ∶ 0'}).text,/第一轮已结算.*战局状态/);
 });
 test('reaction, LOS, target selection and undo are distinct',()=>{
   const skip={key:'decline',type:'pass_reaction_family_window',visible:true,button:'预览跳过'};
   assert.equal(guide({rows:[pass,skip],continuing:true}).focus,'decline');
-  assert.equal(guide({native:'ranged_attack'}).id,'target');
+  assert.equal(guide({native:'ranged_attack'}).id,'form');
   assert.match(guide({tool:'los',points:0}).text,/观察模型/);
   assert.match(guide({tool:'measure',points:2}).text,/退出/);
   assert.match(guide({casualties:{count:0,remaining:1}}).text,/金色.*粉色.*撤回/);
   assert.equal(guide({casualties:{ready:true}}).label,'预览伤亡');
   assert.equal(guide({preview:'damage',casualties:{ready:true}}).label,'确认伤亡');
   assert.match(operationNotes('怎么测距、视线、选目标').join(''),/底盘.*观察模型.*合法目标/);
+});
+
+test('score review requires a mounted button, then current scores for both sides',async()=>{
+  const after={...base,phase:'start_of_round',round:2,score:'0 ∶ 0'};
+  const goal=guideStep(after);
+  assert.equal(goal.id,'review');
+  const ui=createRegistry();
+  const screen=()=>readTable(goal,ui.snapshot(),7).read_current_ui();
+  assert.equal(screen().blocked,'unmounted');
+  ui.mount({key:'status',label:controls.status.label});
+  const lesson=await teachingEvidence({context:{...ctx,state:{...ctx.state,round:2,scores:{player1:0,player2:0}}},
+    mode:'table',question:'雷诺长官，在哪里核对比分？',screen:screen()});
+  assert.equal(lesson.screen.control,controls.status.label);
+  const corrected=checkTeachingReply('去计分记录里看。',lesson);
+  assert.equal(corrected.fallback,true);
+  assert.match(corrected.content,/「战局」/);
+  assert.equal(checkTeachingReply('点「战局」，再点计分记录。',lesson).fallback,true);
+  assert.equal(checkTeachingReply('伙计，点「战局」核对得分。',lesson).fallback,false);
+  assert.equal(guide({...after,panel:'status'}).id,'readingScores');
+  assert.equal(guide({...after,panel:'status',detailsFailed:true}).label,controls.retryDetails.label);
+  assert.equal(guide({...after,panel:'status',scoresReady:true}).id,'complete');
+  assert.equal(guide({...after,integrityBlocked:true,canRecoverIntegrity:true}).id,'revalidate');
+  assert.equal(guide({...after,ready:false}).id,'pending');
+});
+test('waiting or uncertain submission never prompts another confirmation or claims completion',async()=>{
+  for(const [pending,expected] of [['legal',/行动列表/],['preview',/预览.*尚未提交/],['apply',/提交.*不要重复/],['replay',/回放/]]) {
+    const goal=guideStep({...base,pending,round:2,preview:'pass'});
+    assert.match(goal.text,expected);
+    assert.equal(goal.focus,'');
+    const screen=readTable(goal,[],7).read_current_ui();
+    const lesson=await teachingEvidence({context:ctx,mode:'table',question:'现在点什么？',screen});
+    assert.match(lesson.screen.help,expected);
+    assert.equal(checkTeachingReply('继续点「确认并应用」。',lesson).fallback,true);
+  }
+  assert.match(guide({...base,uncertain:true,canRecoverIntegrity:true,preview:'pass'}).text,/不要重复.*重新校验/);
+  assert.equal(guide({...base,error:'PREVIEW_FAILED'}).focus,'refresh');
+});
+
+test('only expensive same-origin loopback table requests get the measured recovery margin',async t=>{
+  const {createHttpStarcraftTmgAuthoritativeTransportAdapter:adapter}=await import('../packages/client-domain/authoritative-transport-adapters-v1.mjs');
+  const delays=[];
+  t.mock.method(globalThis,'setTimeout',(_fn,ms)=>{delays.push(ms);return undefined});
+  const check=async(localWebExportHost,baseUrl,operation,expected)=>{
+    const port=adapter({localWebExportHost,baseUrl,timeoutMs:120000,replayTimeoutMs:120000,
+      fetchImpl:async()=>({text:async()=>JSON.stringify({schemaVersion:'starcraft_tmg_level3_http_v2',result:{ok:true}})})});
+    await port.execute({roomId:'test',operation});
+    assert.equal(delays.pop(),expected,operation);
+  };
+  for(const operation of ['read_legal_space','preview_action','apply_action','read_replay','read_battle_workbench','read_room']){
+    await check('127.0.0.1','',operation,1200000);
+    await check(undefined,'',operation,120000);
+    await check('example.invalid','',operation,120000);
+    await check('localhost','https://example.invalid',operation,120000);
+  }
+  await check('localhost','','issue_recovery',120000);
+});
+
+test('the actual archived answer cannot send a student to a nonexistent score log',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const log=await readFile(new URL('../docs/development/wave3/raynor-deepseek-ui-first-round-20261218.steps.jsonl',import.meta.url),'utf8');
+  const row=log.trim().split('\n').map(JSON.parse).find(x=>x.step==='complete' && x.reply);
+  const context={...ctx,room:{stateRevision:row.revision},state:{...ctx.state,phase:'start_of_round',
+    round:2,scores:{player1:0,player2:0}}};
+  const screen={mode:'table',step:'review',ui:'status',revision:row.revision};
+  const query={mode:'table',question:row.question,screen,context,runtime:{}};
+  const lesson=await teachingEvidence(query);
+  const corrected=checkTeachingReply(row.reply,lesson);
+  assert.equal(corrected.fallback,true);
+  assert.match(corrected.content,/0 ∶ 0.*「战局」.*战局状态/);
+  assert.doesNotMatch(corrected.content,/计分记录/);
+  assert.equal(checkTeachingReply('新兵，点「战局」，比分是2比0。',lesson).fallback,true);
+  const before=await teachingEvidence({...query,context:{...context,state:{...context.state,round:1}}});
+  assert.equal(before.staleScreen,true);
 });

@@ -1,3 +1,4 @@
+import { supportsSharedStateV1, enableSharedStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { isDeepStrictEqual } from "node:util";
 import { hashStarcraftTmgContract as hash } from "../authoritative-engine/referee-crypto-v1.mjs";
 import { resolveOfficialEffectiveCombatProfileV1 } from "./official-characteristic-status-family-adapter-v1.mjs";
@@ -156,7 +157,7 @@ export function withBattleCorrectionRuntimeV1(runtime) {
     executorManifest: [...base.executorManifest, { executorId, executorVersion, actionTypes: [...BATTLE_CORRECTION_ACTION_TYPES] }],
     battleCorrectionBaseRuntimeHash: originalRuntimeHash };
   const descriptor = Object.freeze({ ...body, runtimeHash: hash(body) });
-  return Object.freeze({
+  const wrapped = Object.freeze({
     ...runtime, descriptor,
     enumerate(state, options = {}) {
       const corrections = domains(state, options.sideKey ?? state.activeSideKey);
@@ -175,4 +176,6 @@ export function withBattleCorrectionRuntimeV1(runtime) {
       return runtime.apply(state, action, options);
     },
   });
+  if (supportsSharedStateV1(runtime.apply)) enableSharedStateV1(wrapped.apply);
+  return wrapped;
 }

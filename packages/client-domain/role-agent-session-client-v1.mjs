@@ -1,5 +1,6 @@
 import {
   bindStarcraftTmgClientDomainPortsV1,
+  readPublishedClientViewBodyV1,
   confirmStarcraftTmgTrustedRoleAgentPreviewV1,
   STARCRAFT_TMG_CLIENT_DOMAIN_INTERFACE,
 } from "./client-domain-v1.mjs";
@@ -271,6 +272,27 @@ export function createStarcraftTmgRoleAgentSessionClientV1(options = {}) {
   }
 
   function buildView() {
+    const snapshot = hostView;
+    const body = readPublishedClientViewBodyV1(snapshot);
+    if (body) {
+      const roleAgentSession = deepFreeze(projectRoleAgent());
+      const core = {
+        ...body,
+        schemaVersion: `${body.schemaVersion}.role_agent_session_v1`,
+        roleAgentSession,
+        trainingTruth: false,
+      };
+      // Only readers of a digest pay for it. Bind both hashes to this exact
+      // pair of frozen snapshots, even after the next dispatch or rebind.
+      let digest;
+      return Object.freeze({
+        ...core,
+        get hostViewHash() { return snapshot.viewHash; },
+        get viewHash() {
+          return digest ??= hashStarcraftTmgClientContract({ ...core, hostViewHash: snapshot.viewHash });
+        },
+      });
+    }
     const { viewHash: hostViewHash, ...hostCore } = hostView;
     const core = {
       ...clone(hostCore),
@@ -722,7 +744,14 @@ export function createStarcraftTmgRoleAgentSessionClientV1(options = {}) {
     hostView = host.read();
     agentRevision += 1;
     notify();
-    return deepFreeze({ ...clone(response), view: read() });
+    return deepFreeze({ ...responseDetails(response), view: read() });
+  }
+
+  function responseDetails(response = {}) {
+    // The inner view is replaced unconditionally. Do not serialize it just
+    // to discard the copy (which would also request both board digests).
+    const { view, ...details } = response;
+    return clone(details);
   }
 
   function dispatch(input) {
@@ -740,7 +769,7 @@ export function createStarcraftTmgRoleAgentSessionClientV1(options = {}) {
     return host.dispatch(input).then((response) => {
       hostView = host.read();
       notify();
-      return deepFreeze({ ...clone(response), view: read() });
+      return deepFreeze({ ...responseDetails(response), view: read() });
     });
   }
 

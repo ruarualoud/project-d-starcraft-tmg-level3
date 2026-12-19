@@ -1,3 +1,4 @@
+import { copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import {
   OFFICIAL_COMBAT_PASS_ATOM_IDS,
 } from "./official-combat-pass-executor-v1.mjs";
@@ -139,7 +140,7 @@ export function enumerateOfficialCombatPassV2Actions(state, options = {}) {
 export function applyOfficialCombatPassV2(stateInput, actionInput, options = {}) {
   validateState(stateInput);
   if (!object(actionInput) || actionInput.actionType !== "pass") fail("COMBAT_PASS_V2_ACTION_INVALID");
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   const sideKey = String(actionInput.sideKey || "").trim();
   if (!sideKey) fail("COMBAT_PASS_V2_SIDE_REQUIRED");
   if (state.phase !== "combat" || actionInput.phase !== "combat") fail("COMBAT_PASS_V2_WRONG_PHASE");

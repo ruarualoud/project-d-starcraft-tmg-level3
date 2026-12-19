@@ -398,6 +398,7 @@ export function createStarcraftTmgExpoClientRuntime(options: {
   apiPrefix?: string;
   timeoutMs?: number;
   replayTimeoutMs?: number;
+  localWebExport?: boolean;
   projectionNamespace?: string;
   maxProjectionBytes?: number;
   allowHeadlessFallback?: boolean;

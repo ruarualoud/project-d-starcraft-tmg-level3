@@ -1,3 +1,5 @@
+import {useInteraction,useGuidedLocation} from '@/lib/level3/table-interactions';
+import {controls,formLabels} from '../../../../packages/client-domain/table-interactions-v1.mjs';
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { describeNativeActionFormV1, nativeActionFormDefaultsV1,
@@ -9,31 +11,7 @@ type Descriptor = { type?: string; const?: unknown; enum?: unknown[];
   minItems?: number; maxItems?: number; minimum?: number; title?: string;
   conditionalRequiredFields?: {when: {field: string; value: unknown}; required: string[]}[] };
 type Point = { xMilliInches: number; yMilliInches: number };
-const labels: Record<string, string> = {
-  activeUnitId: '行动单位', targetUnitId: '目标单位', targetPieceId: '目标单位',
-  primaryTargetUnitId: '主目标单位', primaryTargetModelId: '主目标模型', spotterModelId: '观察员模型',
-  templateCenter: '盖板中心', batchOrderUnitIds: '结算顺序',
-  xInches: '横向位置（英寸）', yInches: '纵向位置（英寸）',
-  friendlyUnitId: '友方单位（可跳过）',
-  leadingModelId: '领队模型', leadingOutcome: '领队结果', modelId: '模型', unitId: '单位',
-  paymentCardInstanceIds: '支付卡牌', choice: '能力选项', edgeSide: '进入边',
-  broodmotherEffect: '虫母增益效果',
-  friendlyDamagePayment: '承受 2 点伤害的友军及移除模型', biomassToSpend: '本次花费的 BM', sacrificePieceId: 'Consume 移除的友方单位', sacrificeModelId: 'Consume 移除的模型',
-  entrySegmentId: '进场区段', anchorPieceId: '锚点单位', anchorModelId: '锚点模型',
-  parentContactModelId: '接触的父单位模型',
-  placements: '模型最终站位', path: '领队路径', targets: '冲锋目标',
-  outcome: '冲锋结果', failureProof: '失败依据', kind: '规则依据', tokenDisplacements: '标记落点',
-  tokenId: '战场标记', rotationDegrees: '朝向（度）', elevation: '高度层', supportTerrainIds: '支撑地形',
-  allocations: '攻击骰分配', dice: '骰子数量', closeRanksMode: '整队',
-  decision: '纠错决定', reason: '纠错原因', damageMarker: '更正后的伤害标记',
-  casualtyModelIds: '移除模型（按顺序）', casualtySelectionHash: '伤亡方案',
-  coordinate: '位置', xMilliInches: '横向位置（英寸）', yMilliInches: '纵向位置（英寸）',
-  attackerModelIds: "本批参战模型",
-  pointDefenseSourcePieceIds: '点防御来源', pointDefenseRemovedDieIds: '点防御移除骰',
-  surgeTargetUnitId: 'Surge 目标', criticalTargetUnitId: 'Critical 目标',
-  convertedFailedArmourDieIndices: '用 TOUGH 转为成功的护甲骰',
-  convertedFailedHitDieIndices: '用 PRECISION 转为命中的骰',
-};
+const labels: Record<string, string> = formLabels;
 const choices: Record<string, string> = { top: '上边', bottom: '下边', left: '左边', right: '右边',
   place: '摆位', skip: '跳过',
   success: '成功', failure: '失败', distance_shortfall: '距离不足', declared_target_spread: '已声明目标相距过远',
@@ -44,18 +22,35 @@ export const BROODMOTHER_EFFECT_LABELS: Readonly<Record<string, readonly [string
   critical_hit: ["体型 2 · 所有武器获得 CRITICAL HIT (1)", "Size 2 · all weapons gain CRITICAL HIT (1)"],
   tough: ["体型 3 及以上 · 获得 TOUGH (1)", "Size 3+ · gain TOUGH (1)"],
 };
-function Button({ text, onPress, active = false, disabled = false, testID }: {
+function Button({ text, onPress, active = false, disabled = false, testID, uiKey, order, reason }: {
+  uiKey?: string; order?: number; reason?:string;
   text: string; onPress: () => void; active?: boolean; disabled?: boolean; testID?: string;
 }) {
-  return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} testID={testID}
-    style={[styles.button, active && styles.active, disabled && { opacity: .4 }]}>
+  const guided=useInteraction(uiKey,text,disabled,undefined,order,reason);
+  const location=useGuidedLocation(guided);
+  return <Pressable ref={location} accessibilityRole="button" accessibilityLabel={text} disabled={disabled} onPress={onPress}
+    testID={guided?'teacher-focus':testID}
+    style={[styles.button, active && styles.active, guided && styles.guided, disabled && { opacity: .4 }]}>
     <Text style={styles.text}>{text}</Text></Pressable>;
 }
-function Field({ name, descriptor: d, value, onChange, names, pickPoint }: {
+function RequiredHeading({name,order,disabled,children}:React.PropsWithChildren<{name:string;order?:number;disabled:boolean}>) {
+  const guided=useInteraction(order==null?undefined:'form:'+name,labels[name],disabled,'field:'+name,order);
+  const location=useGuidedLocation(guided);
+  return <Text ref={location} style={[styles.title,guided && styles.guided]} testID={guided?'teacher-field':undefined}>
+    {labels[name]} · {children}
+  </Text>;
+}
+
+function Field({ name, descriptor: d, value, onChange, names, pickPoint, guideOrder, locked }: {
+  guideOrder?:number; locked?:boolean;
   name: string; descriptor: Descriptor; value: any; onChange: (value: any) => void;
   names: Record<string, string>; pickPoint: (callback: (point: Point) => void) => void;
 }) {
   const title = d.title || labels[name] || name;
+  const guided=useInteraction(guideOrder==null?undefined:'form:'+name,title,
+    Boolean(locked || d.enum?.length===0),Object.hasOwn(formLabels,name) && labels[name]===title?'field:'+name:'field',guideOrder);
+  const location=useGuidedLocation(guided);
+  const heading=<Text ref={location} style={[styles.title,guided && styles.guided]} testID={guided?'teacher-field':undefined}>{title}</Text>;
   const describeFriendlyDamage = (choice: string) => {
     const [donor, ...removed] = choice.split(' / ');
     const casualty = removed.map(id => names[id] || id).join(' → ');
@@ -70,13 +65,13 @@ function Field({ name, descriptor: d, value, onChange, names, pickPoint }: {
     : (name === "broodmotherEffect" ? BROODMOTHER_EFFECT_LABELS[String(v)]?.[0] : undefined)
       || names[String(v)] || choices[String(v)] || String(v ?? '无');
   if (Object.hasOwn(d, 'const')) return <Text style={styles.hint}>{title}：{renderValue(d.const)}</Text>;
-  if (d.enum) return <View style={styles.field}><Text style={styles.title}>{title}</Text>
+  if (d.enum) return <View style={styles.field}>{heading}
     <View style={styles.row}>{d.enum.map((v, i) => <Button key={i} text={renderValue(v)} testID={`native-choice-${name}-${i}`}
       active={JSON.stringify(value) === JSON.stringify(v)} onPress={() => onChange(v)} />)}</View>
     {!d.enum.length && <Text style={styles.hint}>当前没有可选项</Text>}</View>;
   if (d.type === 'array') {
     const rows = Array.isArray(value) ? value : [];
-    return <View style={styles.field}><Text style={styles.title}>{title} · {rows.length}
+    return <View style={styles.field}><Text ref={location} style={[styles.title,guided && styles.guided]} testID={guided?'teacher-field':undefined}>{title} · {rows.length}
       {d.minItems != null ? ` / 至少 ${d.minItems}` : ''}</Text>
       {rows.map((row, i) => <View key={i} style={styles.nested}>
         <Text style={styles.hint}>第 {i + 1} 项</Text>
@@ -95,8 +90,9 @@ function Field({ name, descriptor: d, value, onChange, names, pickPoint }: {
       row.required.includes(key) && value?.[row.when.field] !== row.when.value);
     const templateCenter = name === 'templateCenter' && d.properties?.xInches && d.properties.yInches;
     return <View style={styles.nested}>
+    {guided && heading}
     {d.properties?.xMilliInches && d.properties?.yMilliInches && visible('xMilliInches') && visible('yMilliInches') &&
-      <Button text="在战桌上选位置" onPress={() => pickPoint(point => onChange({ ...value, ...point }))} />}
+      <Button text={controls.pickPoint.label} onPress={() => pickPoint(point => onChange({ ...value, ...point }))} />}
     {templateCenter && <Button text="在战桌上选择盖板中心" onPress={() => pickPoint(point => onChange({
       xInches: point.xMilliInches / 1000, yInches: point.yMilliInches / 1000,
     }))} />}
@@ -104,12 +100,12 @@ function Field({ name, descriptor: d, value, onChange, names, pickPoint }: {
       descriptor={child} value={value?.[key]} names={names} pickPoint={pickPoint}
       onChange={next => onChange({ ...value, [key]: next })} />)}</View>;
   }
-  if (d.type === 'boolean') return <View style={styles.row}><Text style={styles.title}>{title}</Text>
+  if (d.type === 'boolean') return <View style={styles.row}>{heading}
     {[true, false].map(v => <Button key={String(v)} text={choices[String(v)]}
       active={v === value} onPress={() => onChange(v)} />)}</View>;
   const numeric = d.type === 'integer' || d.type === 'number';
   const milli = name.endsWith('MilliInches');
-  return <View style={styles.field}><Text style={styles.title}>{title}</Text>
+  return <View style={styles.field}>{heading}
     <TextInput accessibilityLabel={title} style={styles.input} keyboardType={numeric ? 'decimal-pad' : 'default'}
       value={value === undefined ? '' : String(milli ? value / 1000 : value)}
       onChangeText={text => onChange(text.trim() === '' ? undefined : numeric
@@ -196,6 +192,10 @@ export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tok
   });
   const casualty = domain.constraints as { casualtyCount?: number } | undefined;
   const hasCasualties = form.required.includes("casualtyModelIds") || form.required.includes("casualtySelectionHash");
+  const diceBlocked=(budget != null && allocated !== budget) || Boolean(markedAllocation && markedAllocation.dice < bonusDice);
+  const reason=disabled?'disabled':diceBlocked?'dice':compiled.invalid.length?'invalid':'missing';
+  const needs=(key:string)=>compiled.missing.includes(key) ||
+    compiled.invalid.some((path:string)=>path===key || path.startsWith(key+'.') || path.startsWith(key+'['));
   return <View style={styles.form} testID="native-action-form">
     <Text style={styles.title}>设置行动</Text>
     <Text style={styles.hint}>{hasCasualties && casualty?.casualtyCount != null
@@ -204,9 +204,10 @@ export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tok
         ? "选一项增益，再按表单选择支付卡并预览。效果按体型覆盖符合条件的在场友军，持续到本轮结束，无需选目标或检查视线。上一轮用过的效果本轮不能重复。"
         : "选择本步骤需要的目标、支付或站位，再预览。"}</Text>
     {form.disengageRemoval && <Text style={styles.hint}>选定领队和其他模型的结果。请求移除时，规则器会验证是否确实无法合法摆位。</Text>}
-    {form.groundPoint && <Button text="在战桌上选位置" disabled={disabled}
+    {form.groundPoint && <Button text={controls.pickPoint.label} disabled={disabled}
+      uiKey={needs('xMilliInches') || needs('yMilliInches')?'form:point':undefined} order={-1}
       onPress={() => onPickPoint(point => setValues(old => ({ ...old, ...point })))} />}
-    {Object.entries(form.fields).map(([key, original]) => {
+    {Object.entries(form.fields).map(([key, original], order) => {
       if (form.placeFields.includes(key) && values.choice !== 'place') return null;
       const forOutcome = form.chargeFieldOutcomes?.[key];
       if (forOutcome && values.outcome !== forOutcome) return null;
@@ -222,9 +223,11 @@ export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tok
       if (key === "targetUnitId" && enabled && Array.isArray(d.enum)) {
         const eligible = d.enum.filter((id): id is string => typeof id === "string");
         return <View key={key} style={styles.field}>
-          {onPickTarget && <Button text="在战桌上选目标" disabled={disabled || !eligible.length}
+          {onPickTarget && <Button text={controls.pickTarget.label} disabled={disabled || !eligible.length}
+            uiKey={needs(key)?'form:target':undefined} order={order}
             onPress={() => onPickTarget(eligible, changeTarget)} />}
-          <Field name={key} descriptor={d} names={displayNames} value={values[key]} pickPoint={onPickPoint} onChange={changeTarget} />
+          <Field name={key} descriptor={d} names={displayNames} value={values[key]} pickPoint={onPickPoint}
+            guideOrder={!onPickTarget && needs(key)?order:undefined} locked={disabled} onChange={changeTarget} />
         </View>;
       }
       if (["convertedFailedArmourDieIndices", "convertedFailedHitDieIndices"].includes(key)
@@ -235,7 +238,9 @@ export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tok
           : facts?.hitRolls;
         const setDice = (dice: number[]) => setValues(old => ({ ...old, [key]: dice }));
         return <View key={key} style={styles.field}>
-          <Text style={styles.title}>{labels[key]} · {selected.length}/{d.maxItems ?? d.items.enum.length}</Text>
+          <RequiredHeading name={key} order={needs(key)?order:undefined} disabled={disabled}>
+            {selected.length}/{d.maxItems ?? d.items.enum.length}
+          </RequiredHeading>
           <View style={styles.row}>{d.items.enum.filter((value): value is number => typeof value === "number").map(index => (
             <Button key={index} text={`第 ${index + 1} 颗${faces?.[index] != null ? ` · ${faces[index]} 点` : ""}`}
               active={selected.includes(index)} disabled={disabled || (!selected.includes(index) && d.maxItems != null && selected.length >= d.maxItems)}
@@ -251,7 +256,9 @@ export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tok
         const selected: string[] = values.attackerModelIds ?? allowed;
         const hasChoices = allowed.length > 1 && allowed.some(id => !requiredModels.has(id));
         return <View key={key} style={styles.field} testID="ranged-batch-members">
-          <Text style={styles.title}>{labels[key]} · {selected.length}/{allowed.length}</Text>
+          <RequiredHeading name={key} order={needs(key)?order:undefined} disabled={disabled || !hasChoices}>
+            {selected.length}/{allowed.length}
+          </RequiredHeading>
           {allowed.length > 1 && <Text style={styles.hint}>{hasChoices
             ? "同一武器档案共用一个目标。可将有其他普通武器的模型留到下一批，或取消可选的副武器射击。"
             : "对该目标合格的模型都使用本档武器，共用一个目标。"}</Text>}
@@ -270,7 +277,8 @@ export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tok
           {bloodshardTargets.size > 0 && bonusDice > 0 && <Text style={styles.hint}>
             Bloodshard Blink 提供 {bonusDice} 颗额外骰，须分给标记目标。
           </Text>}
-          {onPickTarget && <Button text="点棋盘目标加 1 骰" disabled={disabled || !addableTargets.length}
+          {onPickTarget && <Button text={controls.addDie.label} disabled={disabled || !addableTargets.length}
+            uiKey={diceBlocked && addableTargets.length?'form:dice':undefined} order={order}
             onPress={() => onPickTarget(addableTargets, id => setTargetDice(id, currentDice(id) + 1))} />}
           {targets.map(id => {
             const dice = currentDice(id);
@@ -291,7 +299,7 @@ export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tok
       if (budget != null && ["surgeTargetUnitId", "criticalTargetUnitId"].includes(key) && d.enum) {
         d = { ...d, enum: d.enum.filter(id => !id || allocatedTargets.has(String(id))) };
       }
-      return enabled ? <Field key={key} name={key} descriptor={d} value={values[key]}
+      return enabled ? <Field key={key} name={key} guideOrder={needs(key)?order:undefined} locked={disabled} descriptor={d} value={values[key]}
         names={displayNames} pickPoint={onPickPoint} onChange={next => setValues(old => {
           const updated = { ...old, [key]: next };
           if (key === 'choice') delete updated.paymentCardInstanceIds;
@@ -317,12 +325,12 @@ export function NativeActionForm({ domain, names, modelIds, reserveModelIds, tok
           onPress={() => setOptional(old => [...old, key])} />;
     })}
     {!form.supported && <Text style={styles.hint}>尚缺字段界面：{form.missing.join('、')}</Text>}
-    <Button text="预览此行动" disabled={disabled || !compiled.complete || (budget != null && allocated !== budget)
-      || Boolean(markedAllocation && markedAllocation.dice < bonusDice)}
+    <Button uiKey="form" reason={reason} text={controls.formPreview.label} disabled={disabled || !compiled.complete || diceBlocked}
       onPress={() => onPreview(compiled.parameters)} />
   </View>;
 }
 const styles = StyleSheet.create({
+  guided:{borderWidth:2,borderColor:'#79fff0',backgroundColor:'#154b52'},
   form: { gap: 12, padding: 12, backgroundColor: '#091b29', borderRadius: 10, borderWidth: 1, borderColor: '#27627a' },
   field: { gap: 7 }, nested: { gap: 8, marginVertical: 4, paddingLeft: 10, borderLeftWidth: 1, borderColor: '#244b61' },
   title: { color: '#d9f3ff', fontSize: 12, fontWeight: '600' }, text: { color: '#c4e8f6', fontSize: 12, flexShrink: 1 },

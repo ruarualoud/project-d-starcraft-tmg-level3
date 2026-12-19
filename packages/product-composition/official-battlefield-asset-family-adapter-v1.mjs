@@ -1,3 +1,4 @@
+import { copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { allowsOfficialSpawnRoundSpecialAbilityV1 } from '../rule-atoms/official-spawn-round-ability-lock-v1.mjs';
 import { listOfficialOnFieldModelFootprintsV1, assertOfficialTokenPlacementSpaceV1 }
   from './official-battlefield-token-placement-space-v1.mjs';
@@ -1706,7 +1707,7 @@ function cleanupTokenAssets(state) {
   return cleanup;
 }
 export function consumeOfficialBattlefieldTokenAssetCleanupV1(stateInput) {
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   return { state, cleanup: cleanupTokenAssets(state) };
 }
 function lifecycle(bundle, stateInput, request = {}) {
@@ -1714,7 +1715,7 @@ function lifecycle(bundle, stateInput, request = {}) {
   if (!["action_performed", "round_end", "cleanup_and_refresh"].includes(eventKind)) {
     return null;
   }
-  const state = clone(stateInput); const events = [];
+  const state = copyRulesStateV1(stateInput); const events = [];
   if (eventKind === "action_performed") {
     const actionType = normalized(request.actionType || request.action?.actionType);
     const pieceId = String(request.pieceId || request.action?.pieceId || "");

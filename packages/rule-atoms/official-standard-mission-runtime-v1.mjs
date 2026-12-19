@@ -1,3 +1,5 @@
+import { hashRulesStateV1 } from '../authoritative-engine/referee-crypto-v1.mjs';
+import { copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { isDeepStrictEqual } from "node:util";
 
 import { hashStarcraftTmgContract } from
@@ -137,7 +139,7 @@ function otherSide(sideKey) {
 }
 
 function stateHash(state) {
-  return hashStarcraftTmgContract(state);
+  return hashRulesStateV1(state);
 }
 
 function runtimeStateBody(runtimeState) {
@@ -1022,7 +1024,7 @@ function createMissionRuntime(input, contract) {
       chanceReveal: action.payload?.resolution?.effects?.find((entry) => (
         entry.chanceReveal))?.chanceReveal });
     verifyAction(action, expected, contract);
-    const state = clone(stateInput);
+    const state = copyRulesStateV1(stateInput);
     const resolution = action.payload.resolution;
     for (const effect of resolution.effects) {
       const marker = markerRows(state).find((entry) => Number(entry.number) === effect.markerNumber);
@@ -1055,7 +1057,7 @@ function createMissionRuntime(input, contract) {
         && candidate.payload.markerId === action.payload?.markerId));
     if (!expected) fail("STANDARD_MISSION_GATHER_ACTION_UNAVAILABLE");
     verifyAction(action, expected, contract);
-    const state = clone(stateInput);
+    const state = copyRulesStateV1(stateInput);
     const piece = state.pieces.find((entry) => entry.id === action.payload.pieceId);
     piece.activatedPhases = object(piece.activatedPhases) ? piece.activatedPhases : {};
     piece.activatedPhases.assault = true;
@@ -1094,7 +1096,7 @@ function createMissionRuntime(input, contract) {
       .find(candidate => candidate.actionHash === action.actionHash);
     if (!expected) fail("WAVE3_FIRE_SABOTAGE_ACTION_UNAVAILABLE");
     verifyAction(action, expected, contract);
-    const state = clone(stateInput);
+    const state = copyRulesStateV1(stateInput);
     const { pieceId, markerId, priorLevel, nextLevel } = action.payload;
     const marker = markerRows(state).find(row => row.id === markerId);
     marker.sabotageLevel = nextLevel;
@@ -1109,7 +1111,7 @@ function createMissionRuntime(input, contract) {
   function applyScore(stateInput, action) {
     const expected = prepareScore({ state: stateInput });
     verifyAction(action, expected, contract);
-    const state = clone(stateInput);
+    const state = copyRulesStateV1(stateInput);
     const resolution = action.payload.resolution;
     for (const sideKey of SIDE_KEYS) {
       state.scores[sideKey] = resolution.beforeScores[sideKey]
@@ -1143,7 +1145,7 @@ function createMissionRuntime(input, contract) {
   function applyEndGame(stateInput, action) {
     const expected = prepareEndGame({ state: stateInput });
     verifyAction(action, expected, contract);
-    const state = clone(stateInput);
+    const state = copyRulesStateV1(stateInput);
     const resolution = action.payload.resolution;
     if (resolution.terminal) {
       state.gameOver = true;

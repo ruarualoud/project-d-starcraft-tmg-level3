@@ -181,6 +181,12 @@ export function createHttpStarcraftTmgAuthoritativeTransportAdapter(options = {}
   // uncertain mutation merely because the generic request budget is short.
   const replayTimeoutMs = Math.max(timeoutMs,
     Number(options.replayTimeoutMs || 120_000));
+  // In a local export the same CPU-bound referee services both seats. A cold
+  // signed replay can also queue concurrent room reads for several minutes.
+  // Never retry a write, change a credential request or extend remote timeouts.
+  const localReferee = !baseUrl && ['127.0.0.1','localhost','[::1]'].includes(options.localWebExportHost);
+  const tableOperations = new Set(['read_room','read_legal_space','read_battle_workbench',
+    'preview_action','confirm_preview','apply_action','read_replay']);
   const characterPresentationEnabled = options.enableCharacterPresentation === true;
 
   async function execute(input = {}) {
@@ -197,8 +203,9 @@ export function createHttpStarcraftTmgAuthoritativeTransportAdapter(options = {}
       init.body = JSON.stringify(request.payload || {});
     }
     const controller = typeof AbortController === "function" ? new AbortController() : null;
-    const requestTimeoutMs = request.operation === "read_replay"
-      ? replayTimeoutMs : timeoutMs;
+    const normalBudget = request.operation === "read_replay" ? replayTimeoutMs : timeoutMs;
+    const requestTimeoutMs = localReferee && tableOperations.has(request.operation)
+      ? Math.max(normalBudget, 1_200_000) : normalBudget;
     const timeout = controller
       ? setTimeout(() => controller.abort(), requestTimeoutMs) : null;
     if (controller) init.signal = controller.signal;

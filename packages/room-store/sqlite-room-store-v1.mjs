@@ -1,6 +1,7 @@
+import { isFrozenJsonV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { DatabaseSync } from "node:sqlite";
 import {
-  STARCRAFT_TMG_ROOM_STORE_VERSION,
+  STARCRAFT_TMG_ROOM_STORE_VERSION, isNativeRoomCodecV1,
   assertStarcraftTmgRoomStore,
   cloneRoomStoreValue,
   createStarcraftTmgPrivatePayloadCodec,
@@ -119,7 +120,10 @@ export function createSqliteStarcraftTmgRoomStore(options = {}) {
     // Room-only changes (preview/confirmation/leases) need not manufacture a
     // new Rules owner. Compare the ENTIRE persisted envelope, not its hash.
     if (prior?.envelopeText === envelopeText) decoded.envelope = prior.aggregate.envelope;
-    const aggregate = freezeOwned(decoded);
+    return rememberOwned(row, freezeOwned(decoded), envelopeText);
+  }
+
+  function rememberOwned(row, aggregate, envelopeText) {
     if (Buffer.byteLength(row.aggregate_cipher) <= 64 * 1024 * 1024) {
       ownedAggregates.delete(row.room_id);
       ownedAggregates.set(row.room_id, { cipher: row.aggregate_cipher,
@@ -229,6 +233,16 @@ export function createSqliteStarcraftTmgRoomStore(options = {}) {
   }
 
   async function commit(roomIdInput, expected = {}, bundle = {}) {
+    return commitBundle(roomIdInput, expected, bundle, false);
+  }
+
+  // Only the RoomRuntime uses the immutable return lane. Persist exactly the
+  // owned snapshot, and publish it only after CAS and COMMIT both succeeded.
+  async function commitOwned(roomIdInput, expected, bundle) {
+    return commitBundle(roomIdInput, expected, bundle, true);
+  }
+
+  async function commitBundle(roomIdInput, expected, bundle, owned) {
     const roomId = String(roomIdInput || "");
     try {
       database.exec("BEGIN IMMEDIATE");
@@ -302,7 +316,11 @@ export function createSqliteStarcraftTmgRoomStore(options = {}) {
         );
       }
       const aggregateIdentity = `room:${roomId}:aggregate`;
-      const aggregateCipher = codec.encode(bundle.nextAggregate, aggregateIdentity);
+      const input = bundle.nextAggregate;
+      const snapshot = owned && isNativeRoomCodecV1(codec) && isFrozenJsonV1(input.envelope)
+        ? freezeOwned({ ...JSON.parse(JSON.stringify({ ...input, envelope: null })), envelope: input.envelope })
+        : null;
+      const aggregateCipher = codec.encode(snapshot ?? input, aggregateIdentity);
       const updated = database.prepare(`
         UPDATE sc_rooms
            SET room_revision = ?, state_revision = ?, private_sequence = ?, public_sequence = ?,
@@ -326,6 +344,11 @@ export function createSqliteStarcraftTmgRoomStore(options = {}) {
         throw error;
       }
       database.exec("COMMIT");
+      if (snapshot) {
+        const previous = ownedAggregates.get(roomId);
+        return rememberOwned({ room_id: roomId, aggregate_cipher: aggregateCipher }, snapshot,
+          previous?.aggregate.envelope === snapshot.envelope ? previous.envelopeText : undefined);
+      }
       // Return a fresh value of the exact persisted JSON. The native codec
       // already owns its serialized text; do not serialize the aggregate again.
       return codec.decode(aggregateCipher, aggregateIdentity);
@@ -442,6 +465,7 @@ export function createSqliteStarcraftTmgRoomStore(options = {}) {
     const row = selectInitialEnvelope.get(roomId);
     return row ? codec.decode(row.initial_envelope_cipher, `room:${roomId}:initial-envelope`) : null;
   }, enumerable: false});
+  Object.defineProperty(port, "commitOwned", {value: commitOwned, enumerable: false});
   Object.defineProperty(port, "loadOwnedRoom", { value: loadOwnedRoom,
     enumerable: false });
   Object.defineProperty(port, "loadOwnedReplayBundle", { value: loadOwnedReplayBundle,

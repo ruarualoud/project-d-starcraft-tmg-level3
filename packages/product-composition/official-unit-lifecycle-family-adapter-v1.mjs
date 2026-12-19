@@ -1,3 +1,4 @@
+import { copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { assertOfficialInfestationPlacementV1 } from '../rule-atoms/official-infestation-restrictions-v1.mjs';
 import { OFFICIAL_HOSTILE_INCUBATION_DEFINITION_ID, OFFICIAL_PROXY_PYLON_DEFINITION_ID, createOfficialSpawnRoundAbilityLockPolicyV1,
   bindOfficialSpawnRoundAbilityLockV1, allowsOfficialSpawnRoundSpecialAbilityV1 }
@@ -2622,7 +2623,7 @@ function settleCommittedRespawn(bundle, stateInput, original, parameters, option
 function lifecycle(bundle, stateInput, request = {}) {
   const eventKind = String(request.eventKind || "");
   if (!["round_end", "cleanup_and_refresh"].includes(eventKind)) return null;
-  const state = clone(stateInput); const events = [];
+  const state = copyRulesStateV1(stateInput); const events = [];
   if (eventKind === "round_end") {
     for (const piece of state.pieces || []) {
       if (bundle.schema === 'starcraft_tmg_official_unit_lifecycle_family_source_bundle_v2'

@@ -107,8 +107,9 @@ async function main() {
     await record(first);
     if(first.step==='actions')assert.match(first.reply,/「行动」/);
   }
-  await walkFirstRound([one,two],record,!live?null:async(p,s)=>{
-    for (const [pattern,q] of [[/设置进场/,'吉姆，我已经选好这队了。接下来怎么部署，什么时候才算落子？'],
+  const completed=await walkFirstRound([one,two],record,!live?null:async(p,s)=>{
+    for (const [pattern,q] of [[/第一轮已结算/,'雷诺长官，在哪里核对第一轮比分？下一步点哪里？'],
+      [/设置进场/,'吉姆，我已经选好这队了。接下来怎么部署，什么时候才算落子？'],
       [/坚守|射击/,'如果以后有机会开火，怎么测距、查视线、选目标？']]) {
       if(!pattern.test(s.hint)||asked.has(q))continue;
       asked.add(q);
@@ -116,14 +117,10 @@ async function main() {
       break;
     }
   });
-  if(live)await record(await askTeacher(one,'雷诺长官，怎么确认第一轮已经计完分？为什么会是这个比分？'));
-  for(const page of [one,two]) {
-    await page.getByTestId('teacher-instruction').filter({hasText:'第一轮已结算'}).waitFor();
-    await page.getByRole('button',{name:'战局',exact:true}).click();
-    await page.getByText('战局状态',{exact:true}).waitFor();
-  }
   const read=token=>replay(item.fixture.roomRuntime,roomId,token);
-  assert.ok(JSON.stringify(await read(human.seatToken))===JSON.stringify(await read(guest.seatToken)));
+  const outcome=await read(human.seatToken);
+  assert.deepEqual(outcome,await read(guest.seatToken));
+  assert.deepEqual(completed.scores,[outcome.scores.player1,outcome.scores.player2]);
 }
 try {await main();}
 catch(error) {

@@ -1,4 +1,6 @@
-import {FirstRoundTeacher, GuideFocus, type LessonMode} from "./first-round-teacher";
+import {InteractionSurface, MapInteraction, VisibleInteractions, useInteraction, useGuidedLocation} from "@/lib/level3/table-interactions";
+import {controls} from "../../../../packages/client-domain/table-interactions-v1.mjs";
+import {FirstRoundTeacher, type LessonMode} from "./first-round-teacher";
 import {guideStep, practicePoint} from "../../../../packages/client-domain/first-round-guide-v1.mjs";
 import {BOARD_CASUALTY_KINDS, seatCasualtyDomain} from '../../../../packages/client-domain/seat-casualty-domain-v1.mjs';
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -188,6 +190,12 @@ function previewRejectionText(result: any, zh: boolean, tableEdgeDeployment = fa
     MODEL_BASE_GEOMETRY_PLACEMENT_OVERLAP: ["底盘发生重叠。换一个落点，或调整队形后重试。", "Bases overlap. Change the landing point or adjust the formation."],
   };
   return Object.hasOwn(messages, code) ? messages[code][zh ? 0 : 1] : code;
+}
+
+// A successful fallback only means the old room snapshot was readable.
+// It proves nothing about a preview, a write, or a replay.
+function fromCache(result: {outcome?:string; offline?:unknown}) {
+  return result.offline === true || result.outcome === 'cached_projection_recovered';
 }
 
 type PendingOperation = "legal" | "preview" | "apply" | "replay" | null;
@@ -665,14 +673,14 @@ function placementGlyph(
 }
 
 function buttonForAction(type:string,domain:BattlefieldParameterDomainV1|undefined,zh:boolean) {
-  if (domain && type==='pass_reaction_family_window') return zh?'预览跳过':'Preview decline';
+  if (domain && type==='pass_reaction_family_window') return zh?controls['decline'].label:'Preview decline';
   if (domain && domain.support!=='parameterless') {
-    if(domain.isDeployment) return zh?'设置进场':'Configure deployment';
-    return domain.support==='unsupported' ? (zh?'设置行动':'Configure action') : (zh?'编辑参数':'Edit parameters');
+    if(domain.isDeployment) return zh?controls['deploy'].label:'Configure deployment';
+    return domain.support==='unsupported' ? (zh?controls['configure'].label:'Configure action') : (zh?controls['edit'].label:'Edit parameters');
   }
-  if (type==='finish_activation') return zh?'结束本单位激活':'End unit activation';
-  if (type==='pass') return zh?'本阶段 Pass':'Pass this phase';
-  return zh?'预览':'Preview';
+  if (type==='finish_activation') return zh?controls['finish'].label:'End unit activation';
+  if (type==='pass') return zh?controls['pass'].label:'Pass this phase';
+  return zh?controls['preview'].label:'Preview';
 }
 
 function Button({
@@ -692,11 +700,12 @@ function Button({
   active?: boolean;
   compact?: boolean;
 }) {
-  const focus=React.useContext(GuideFocus);
-  const guided=!!focus && focus===guideKey && !disabled;
+  const dynamic=guideKey?.startsWith('actor:')?'unit':guideKey==='entry'?'edge':undefined;
+  const guided=useInteraction(guideKey,label,disabled,dynamic);
+  const location=useGuidedLocation(guided);
   return (
     <Pressable
-      testID={guided?'teacher-focus':undefined}
+      ref={location} testID={guided?'teacher-focus':undefined}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled, selected: active }}
@@ -753,6 +762,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [layout, setLayout] = useState({ width: 1, height: 1 });
   const [pending, setPending] = useState<PendingOperation>(null);
+  const [unverifiedScope,setUnverifiedScope]=useState<string | null>(null);
   const [lastReplayVerifiedRevision, setLastReplayVerifiedRevision] =
     useState<number | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
@@ -888,7 +898,10 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     Array.isArray(viewer.capabilities) ? viewer.capabilities.map(String) : [],
   );
   const fenced = view.control?.status === "fenced";
-  const integrityBlocked = view.integrity?.replayBlocked === true;
+  const scope = JSON.stringify([scene.roomId, viewer.seatKey]);
+  const mode = teaching?.scope === scope && zh ? teaching.mode : null;
+  const uncertain = unverifiedScope===scope || connection.outcomeUncertain === true;
+  const integrityBlocked = view.integrity?.replayBlocked === true || uncertain;
   const operational = connection.canRequestAuthoritativeIntent
     && connection.visible
     && connection.online
@@ -1277,12 +1290,23 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
   const workbenchScope = workbenchRoom && Number.isSafeInteger(workbenchRoom.stateRevision)
     ? JSON.stringify([workbenchRoom.roomId, workbenchRoom.stateRevision, workbenchRoom.stateHash, viewer.seatKey])
     : null;
-  const workbenchReady = workbenchScope !== null
+  const currentWorkbench = workbenchScope !== null
     && view.battleWorkbench?.stateRevision === workbenchRoom?.stateRevision
     && (!view.battleWorkbench?.stateHash || view.battleWorkbench.stateHash === workbenchRoom?.stateHash);
+  const scoresReady = currentWorkbench && ['player1','player2'].every(side=>
+    view.battleWorkbench?.scoreboard?.some((entry:any)=>entry.sideKey===side &&
+      Number.isFinite(entry.score) && entry.score===productState.scores?.[side]));
+  const scoreMismatch = mode==='table' && detailPanel==='status' && currentWorkbench && !scoresReady
+    && (productState.round>1 || productState.terminal===true || productState.gameOver===true);
+  const workbenchReady = currentWorkbench && !scoreMismatch;
+  const workbenchError = scoreMismatch ? "SCORE_MISMATCH"
+    : workbenchFailure?.scope===workbenchScope ? workbenchFailure?.code : undefined;
+  // Action controls and the combat timeline use their own authenticated reads.
+  // The reference overlay and detail panels still need the current workbench.
+  const needsWorkbench = showThreatReference || ["unit", "threat", "status", "markers"].includes(detailPanel);
   const lastWorkbenchSync = view.recovery?.lastSynchronizedAt;
   useEffect(() => {
-    if (!workbenchScope || !connection.visible || !connection.online || view.phase !== "ready" || workbenchReady) {
+    if (!needsWorkbench || !workbenchScope || !connection.visible || !connection.online || view.phase !== "ready" || workbenchReady) {
       requestedWorkbenchKey.current = null;
       return;
     }
@@ -1298,7 +1322,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
       if (!result.ok) failed(result.rejection?.code || "BATTLE_WORKBENCH_REJECTED");
     }).catch(() => failed("BATTLE_WORKBENCH_UNAVAILABLE"));
   }, [connection.online, connection.visible, dispatch, pending, view.phase, workbenchScope,
-    lastWorkbenchSync, workbenchReady, workbenchRetry]);
+    needsWorkbench, lastWorkbenchSync, workbenchReady, workbenchRetry]);
 
   useEffect(() => {
     bgmPlayer.loop = bgmLoops;
@@ -1484,6 +1508,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     setSelectedDomainId(null);
     setDraft(null);
     setDismissedPreviewId(null);
+    setErrorCode(null);
     setDeploymentListOpen(true);
     setCoordinateInput({ xInches: "", yInches: "" });
   }, [scene.roomId, scene.stateRevision]);
@@ -1514,7 +1539,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     setNotice(null);
     try {
       const result = await dispatch({ type: "load_legal_space" });
-      if (!result.ok) setErrorCode(result.rejection?.code || "LEGAL_SPACE_REJECTED");
+      if (!result.ok || fromCache(result)) setErrorCode(result.rejection?.code || "LEGAL_SPACE_REJECTED");
 
     } finally {
       setPending(null);
@@ -1529,13 +1554,16 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
       autoLegalProjection.current = null;
       return;
     }
+    // Review uses the current scoreboard, not next round's legal menu.
+    if (mode==='table' && productState.round===2 && productState.phase==='start_of_round'
+      && detailPanel !== "referee" && !allocationWaiting) return;
     if ((!["actions", "unit"].includes(detailPanel) && !(detailPanel === "referee" && correctionEnabled) && !allocationWaiting)
       || !canLoadLegal || !viewer.seatKey || !projection.room) return;
     const identity = JSON.stringify([projection.room.roomId, projection.room.stateRevision, viewer.seatKey, lastRoomSync]);
     if (autoLegalProjection.current === identity) return;
     autoLegalProjection.current = identity;
     void loadLegal();
-  }, [detailPanel, allocationWaiting, correctionEnabled, hasCurrentLegalSpace, canLoadLegal, productState.activeSideKey, viewer.seatKey,
+  }, [mode, productState.round, productState.phase, detailPanel, allocationWaiting, correctionEnabled, hasCurrentLegalSpace, canLoadLegal, productState.activeSideKey, viewer.seatKey,
     projection.room?.roomId, projection.room?.stateRevision, connection.visible, connection.online, lastRoomSync]);
 
   useEffect(() => {
@@ -1564,6 +1592,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     setDetailPanel("actions");
   };
 
+  const previewUnavailable = zh ? "预览尚未返回。同步后请刷新行动，重新预览。"
+    : "Preview unavailable. Refresh actions after reconnecting.";
   const previewFinite = async (actionKey: string) => {
     if (!canPreview) return;
     setPending("preview");
@@ -1571,7 +1601,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     setNotice(null);
     try {
       const result = await dispatch({ type: "preview_finite", actionKey });
-      if (!result.ok) setErrorCode(previewRejectionText(result, zh));
+      if (fromCache(result)) setErrorCode(previewUnavailable);
+      else if (!result.ok) setErrorCode(previewRejectionText(result, zh));
       else setNotice(zh ? "权威 Preview 已生成，尚未改变房间状态。" : "Authoritative Preview ready; room state is unchanged.");
     } finally {
       setPending(null);
@@ -2113,7 +2144,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
         parameters: selectedDomain.supportsTokenDisplacements && candidate.tokenDisplacements.length > 0
           ? { ...parameters, tokenDisplacements: candidate.tokenDisplacements } : parameters,
       });
-      if (!result.ok) setErrorCode(previewRejectionText(result, zh,
+      if (fromCache(result)) setErrorCode(previewUnavailable);
+      else if (!result.ok) setErrorCode(previewRejectionText(result, zh,
         selectedDomain.support === "official_standard_deploy" && entry !== undefined && isDeploymentEdge(entry)));
       else setNotice([snapNotice, zh ? "服务器已校验参数并密封 Preview。"
         : "The server validated the parameters and sealed the Preview."].filter(Boolean).join(" "));
@@ -2133,7 +2165,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
         domainId,
         parameters: {},
       });
-      if (!result.ok) setErrorCode(previewRejectionText(result, zh));
+      if (fromCache(result)) setErrorCode(previewUnavailable);
+      else if (!result.ok) setErrorCode(previewRejectionText(result, zh));
       else setNotice(zh ? "权威 Preview 已生成，尚未改变房间状态。" : "Authoritative Preview ready; room state is unchanged.");
     } finally {
       setPending(null);
@@ -2146,7 +2179,8 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     setPending('preview'); setErrorCode(null); setNotice(null);
     try {
       const result = await dispatch({ type: 'preview_parameterized', domainId, parameters });
-      if (!result.ok) setErrorCode(previewRejectionText(result, zh));
+      if (fromCache(result)) setErrorCode(previewUnavailable);
+      else if (!result.ok) setErrorCode(previewRejectionText(result, zh));
       else setNotice(zh ? '服务器已校验行动，等待确认。' : 'Action validated; ready to confirm.');
     } finally { setPending(null); }
   };
@@ -2162,7 +2196,13 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
         type: "confirm_and_apply_preview",
         previewId: scene.previewId,
       });
+      if (fromCache(applied) || applied.view?.recovery?.authoritativeOutcomeUncertain ||
+          applied.rejection?.details?.authoritativeOutcomeUncertain === true) {
+        setUnverifiedScope(scope);
+        return;
+      }
       if (!applied.ok) {
+        setDismissedPreviewId(scene.previewId);
         setErrorCode(applied.rejection?.code || "APPLY_REJECTED");
         return;
       }
@@ -2170,7 +2210,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
         round: productState.round, phase: productState.phase });
       setPending("replay");
       const replayed = await dispatch({ type: "read_replay" });
-      if (!replayed.ok) {
+      if (!replayed.ok || fromCache(replayed)) {
         setErrorCode(replayed.rejection?.code || "REPLAY_REJECTED");
       } else {
         setLastReplayVerifiedRevision(Number((replayed.replay as {
@@ -2191,7 +2231,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     setErrorCode(null);
     try {
       const result = await dispatch({ type: "read_replay" });
-      if (!result.ok) {
+      if (!result.ok || fromCache(result)) {
         setErrorCode(result.rejection?.code || "REPLAY_REJECTED");
       } else {
         setLastReplayVerifiedRevision(Number((result.replay as {
@@ -2211,10 +2251,13 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     setNotice(null);
     try {
       const revalidated = await dispatch({ type: "revalidate_authority" });
-      if (!revalidated.ok) {
+      if (!revalidated.ok || fromCache(revalidated)) {
         setErrorCode(revalidated.rejection?.code || "REPLAY_REVALIDATION_REJECTED");
         return;
       }
+      setUnverifiedScope(current=>current===scope?null:current);
+      setDraft(null);
+      setSelectedDomainId(null);
       setNotice(zh
         ? "权威投影已刷新，Replay 重新验证通过，写入已恢复。"
         : "Authority refreshed and Replay revalidated; writes are enabled again.");
@@ -2418,17 +2461,17 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
 
   // Read only the same seat-visible rows used below. A new revision invalidates
   // the previous selection, hint and highlight together.
-  const scope = JSON.stringify([scene.roomId, viewer.seatKey]);
-  const mode = teaching?.scope === scope && zh ? teaching.mode : null;
   const dot = mode === 'table' && draft?.mode === "landing" && !visiblePreview && !tableTool
     ? practicePoint(deploymentOrigin, deploymentBounds, deploymentLimit, tableEntry?.side) : null;
-  const guideRows = mode ? new Set(Object.values(actionGroups).flatMap(group=>group.rows)) : null;
-  const step = mode ? guideStep({
+  const canTeach = Boolean(zh && scene.roomId && viewer.seatKey && capabilities.has("apply"));
+  const guideRows = canTeach ? new Set(Object.values(actionGroups).flatMap(group=>group.rows)) : null;
+  const step = canTeach ? guideStep({
     seat: viewer.seatKey, round: productState.round, phase: productState.phase,
     terminal: productState.terminal === true || productState.gameOver === true,
     score: productState.scores ? 'P1 '+productState.scores.player1+' ∶ '+productState.scores.player2+' P2。' : '',
     ready: operational || Boolean(pending), pending, waiting: waitingSide,
-    integrityBlocked, canRecoverIntegrity,
+    integrityBlocked, canRecoverIntegrity, uncertain,
+    scoresReady, detailsFailed: !workbenchReady && Boolean(workbenchError),
     needsControl: fenced || (projection.control?.visible === true
       && projection.control.hasActiveLease === true && projection.control.ownedByViewer !== true),
     panel: detailPanel, filtered: Boolean(cardFilter), legal: hasCurrentLegalSpace,
@@ -2436,8 +2479,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
     casualties: casualtyChoices && {ready: Boolean(casualtyChoices.parameters), count:casualtyIds.length,
       remaining:casualtyChoices.count-casualtyIds.length},
     draft: selectedDomain && draft && {mode:draft.mode,ready:parameterDraftReady}, error:errorCode,
-    entry: deploymentEdges.length ? entrySegmentLabel(deploymentEdges[0],unitNames,zh) : null,
-    dot, native: scene.parameterDomains.find(d=>d.domainId===nativeDomainId && d.support==='unsupported'
+    native: scene.parameterDomains.find(d=>d.domainId===nativeDomainId && d.support==='unsupported'
       && d.actionType!=='pass_reaction_family_window')?.actionType,
     actor:actorId, continuing, expanded:deploymentListOpen,
     onField:roomPieces.some((p:any)=>p.sideKey===viewer.seatKey && p.isOnField && !p.isDestroyed),
@@ -2445,14 +2487,14 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
       const {domain,finite,raw}=row;
       const type=domain?.actionType ?? finite?.actionType ?? raw.actionType;
       return {type,first:raw.chosenFirstActorSideKey,actor:row.actorId,
-        actorLabel:row.actorId ? actorLabel(row.actorId) : '',visible:guideRows?.has(row),
+        visible:guideRows?.has(row),
         key:domain?.domainId || finite?.actionKey,after:raw.constraints?.windowStage==='after_action',
-        deploy:row.isDeployment, standard:domain?.support==='official_standard_deploy', models:domain?.modelIds?.length ?? 99,
-        button:buttonForAction(type,domain,zh)};
+        deploy:row.isDeployment, standard:domain?.support==='official_standard_deploy', models:domain?.modelIds?.length ?? 99};
     }),
   }) : {id:'',focus:'',text:'',label:'',rule:''};
   return (
-    <GuideFocus.Provider value={mode==='table'?step.focus:''}>
+    <InteractionSurface scope={scope} revision={Number(scene.stateRevision)} enabled={canTeach}
+      goal={step} highlight={mode==='table'} result={errorCode || toolMessage || notice || ''}>
     <View style={styles.shell}>
       <View style={styles.titleRow}>
         <View style={styles.titleCopy}>
@@ -2478,7 +2520,9 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               : (zh ? "只读战场" : "Read-only battlefield")}
           </Text>
           <Text style={styles.warningText}>
-            {integrityBlocked
+            {uncertain
+              ? (zh ? "上次提交的结果不确定。请勿重复提交，连接恢复后先校验战局。" : "Submission outcome unknown. Revalidate before retrying.")
+              : integrityBlocked
               ? (zh
                   ? "Replay 与当前权威投影不一致或无法验证。必须刷新权威投影并重新验证 Replay 后才能继续写入。"
                   : "Replay did not match or could not verify. Refresh authority and revalidate Replay before any further write.")
@@ -2490,7 +2534,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
             <Button guideKey="revalidate"
               label={pending === "replay"
                 ? (zh ? "重新校验中…" : "Revalidating…")
-                : (zh ? "刷新权威并重新校验" : "Refresh authority and revalidate")}
+                : (zh ? controls['revalidate'].label : "Refresh authority and revalidate")}
               disabled={!canRecoverIntegrity}
               onPress={revalidateAuthority}
             />
@@ -2498,7 +2542,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
         </View>
       )}
 
-      {zh && scene.roomId && viewer.seatKey && capabilities.has("apply") && (
+      {canTeach && (
         <FirstRoundTeacher key={scope} scope={scope} mode={mode} step={step}
           setMode={next=>setTeaching({scope,mode:next})} revision={Number(scene.stateRevision)}
           round={productState.round} phase={productState.phase} pieceId={actorId || selectedPieceId || undefined}
@@ -2544,9 +2588,9 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
             />
           </View>
           <View style={styles.wrapRow} testID="battlefield-table-tools">
-            <Button guideKey="measure" compact active={tableTool === "measure"} label={zh ? "测距" : "Ruler"}
+            <Button guideKey="measure" compact active={tableTool === "measure"} label={zh ? controls['measure'].label : "Ruler"}
               onPress={() => toggleTableTool("measure")} />
-            <Button guideKey="los" compact active={tableTool === "los"} label={zh ? "视线 LOS" : "Model LOS"}
+            <Button guideKey="los" compact active={tableTool === "los"} label={zh ? controls['los'].label : "Model LOS"}
               onPress={() => toggleTableTool("los")} />
             {tableTool && toolPoints.length > 0 && <Button compact label={zh ? "清空" : "Clear"}
               onPress={() => { setToolPoints([]); setToolMessage(null); setLineOfSight(null); }} />}
@@ -2573,6 +2617,12 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
           </View>
           {desktop ? threatModeStrip : null}
           {desktop ? mapContractLine : null}
+          <MapInteraction anchor={boardRef} disabled={!tableTool && (!canPreview || Boolean(visiblePreview))}
+            id={tableTool==='measure'?(toolPoints.length?'measureEnd':'measureStart')
+              :tableTool==='los'?(toolPoints.length?'losEnd':'losStart')
+              :boardCasualties?'damage':nativeTargetPicker.current?'target':nativePointPicker.current?'point'
+              :draft?.mode==='landing'?(dot?'ring':canDragDeployment && Platform.OS==='web'?'drag':'landing')
+              :draft?.mode==='placements' || typeof draft?.mode==='object'?'formation':draft?.mode==='path'?'path':undefined} />
           <Pressable
             accessibilityRole="imagebutton"
             ref={boardRef}
@@ -2832,12 +2882,12 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                 {errorCode && <Text accessibilityLiveRegion="polite" style={styles.dangerText}>{errorCode}</Text>}
                 {visiblePreview && casualtyPreview ? <View style={styles.wrapRow}>
                   <Button guideKey="casualty-apply" compact label={pending === "apply" ? (zh ? "确认中…" : "Applying…")
-                    : (zh ? "确认伤亡" : "Confirm casualties")} disabled={!canApply} onPress={confirmAndApply} />
+                    : (zh ? controls['casualty-apply'].label : "Confirm casualties")} disabled={!canApply} onPress={confirmAndApply} />
                   <Button compact label={zh ? "返回选择" : "Edit selection"} disabled={pending !== null}
                     onPress={() => setDismissedPreviewId(scene.previewId)} />
                 </View> : <View style={styles.wrapRow}>
                   <Button guideKey="casualty-preview" compact label={pending === "preview" ? (zh ? "校验中…" : "Checking…")
-                    : (zh ? "预览伤亡" : "Preview casualties")}
+                    : (zh ? controls['casualty-preview'].label : "Preview casualties")}
                     disabled={!canPreview || Boolean(visiblePreview) || !casualtyChoices.parameters}
                     onPress={() => casualtyChoices.parameters
                       ? previewNativeForm(casualtyDomain.domainId, casualtyChoices.parameters) : undefined} />
@@ -2938,11 +2988,11 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
             <Button
               compact
               guideKey="actions" active={detailPanel === "actions"}
-              label={zh ? "行动" : "Actions"}
+              label={zh ? controls['actions'].label : "Actions"}
               onPress={() => setDetailPanel("actions")}
             />
             <Button compact active={detailPanel === "threat"} label={zh ? "威胁" : "Threat"} onPress={() => setDetailPanel("threat")} />
-            <Button compact active={detailPanel === "status"} label={zh ? "战局" : "Battle status"} onPress={() => setDetailPanel("status")} />
+            <Button compact guideKey="status" active={detailPanel === "status"} label={zh ? controls.status.label : "Battle status"} onPress={() => setDetailPanel("status")} />
             <Button compact active={detailPanel === "markers"} label={zh ? "标记" : "Markers"} onPress={() => setDetailPanel("markers")} />
             <Button
               compact
@@ -2958,7 +3008,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               selectedPieceId={selectedPieceId}
               selectedModelId={selectedModelId}
               liveUnit={liveUnitPreview}
-              workbenchError={workbenchFailure?.scope === workbenchScope ? workbenchFailure?.code : undefined}
+              workbenchError={workbenchError}
               onRetryWorkbench={connection.visible && connection.online && view.phase === "ready" && pending === null
                 ? () => setWorkbenchRetry(count => count + 1) : undefined}
               zh={zh}
@@ -2989,7 +3039,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               : continuing ? (zh ? "继续结算" : "Continue resolution")
                 : actorId ? (zh ? "选择动作" : "Choose an action") : (zh ? "选择激活单位" : "Select a unit to activate")}</Text>
             <Button compact guideKey="refresh"
-              label={pending === "legal" ? (zh ? "加载中…" : "Loading…") : (zh ? "刷新行动" : "Refresh actions")}
+              label={pending === "legal" ? (zh ? "加载中…" : "Loading…") : (zh ? controls['refresh'].label : "Refresh actions")}
               disabled={!canLoadLegal}
               onPress={loadLegal} />
           </View>
@@ -3023,7 +3073,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               {cardFilter.readiness === "exhausted" && <Text style={styles.metaText}>{zh
                 ? "已耗用，恢复就绪后才能再次支付或发动卡牌技能。"
                 : "Exhausted. It must become ready before paying or using its card ability again."}</Text>}
-              <Button guideKey="unfilter" compact label={zh ? "显示全部行动" : "Show all actions"} onPress={() => setResourceCardFilter(null)} />
+              <Button guideKey="unfilter" compact label={zh ? controls['unfilter'].label : "Show all actions"} onPress={() => setResourceCardFilter(null)} />
             </View>}
             {visibleAbilityBlocks.length > 0 && (
               <View style={styles.actionCard} testID="battlefield-exhausted-abilities">
@@ -3051,11 +3101,12 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               </View>
             )}
             {Object.entries(actionGroups).map(([group, section]) => section.rows.length > 0 && (
-              <View key={group} style={visiblePreview ? styles.hidden : styles.actionScrollContent}>
+              <VisibleInteractions key={group} visible={!visiblePreview}>
+              <View style={visiblePreview ? styles.hidden : styles.actionScrollContent}>
                 {group === "deployment" ? (
                   <Button guideKey="expand" compact active={deploymentListOpen}
                     label={deploymentListOpen ? (zh ? "收起进场方式" : "Collapse deployment options")
-                      : (zh ? "展开进场方式" : "Expand deployment options")}
+                      : (zh ? controls['expand'].label : "Expand deployment options")}
                     onPress={() => setDeploymentListOpen(value => !value)} />
                 ) : <Text style={styles.editorLabel}>{section.title}</Text>}
                 {section.rows.map(({domain, finite, raw, cardEffect}) => {
@@ -3125,6 +3176,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
                   );
                 })}
               </View>
+              </VisibleInteractions>
             ))}
             {!hasCurrentLegalSpace && !visiblePreview && (
               <Text style={styles.emptyText}>
@@ -3387,7 +3439,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               )}
               </>}
               <Button
-                guideKey="submit" label={pending === "preview" ? (zh ? "校验中…" : "Previewing…") : (zh ? "提交权威 Preview" : "Request authoritative Preview")}
+                guideKey="submit" label={pending === "preview" ? (zh ? "校验中…" : "Previewing…") : (zh ? controls['submit'].label : "Request authoritative Preview")}
                 disabled={!canPreview || !parameterDraftReady || typeof draft.mode === "object" || Boolean(visiblePreview)}
                 onPress={() => void previewParameterized()}
               />
@@ -3494,9 +3546,9 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
               <View style={styles.wrapRow}>
                 <Button
                   guideKey="apply" label={pending === "apply" ? (zh ? "应用中…" : "Applying…")
-                    : previewAction?.actionType === "finish_activation" ? (zh ? "确认结束激活" : "Confirm end activation")
-                      : previewAction?.actionType === "pass" ? (zh ? "确认本阶段 Pass" : "Confirm phase pass")
-                        : (zh ? "确认并应用" : "Confirm and apply")}
+                    : previewAction?.actionType === "finish_activation" ? (zh ? controls['applyFinish'].label : "Confirm end activation")
+                      : previewAction?.actionType === "pass" ? (zh ? controls['applyPass'].label : "Confirm phase pass")
+                        : (zh ? controls['apply'].label : "Confirm and apply")}
                   disabled={!canApply}
                   onPress={confirmAndApply}
                 />
@@ -3609,7 +3661,7 @@ export function AuthoritativeBattleWorkspace({ onOpenRoomRules }: {
         </View>
       )}
     </View>
-    </GuideFocus.Provider>
+    </InteractionSurface>
   );
 }
 

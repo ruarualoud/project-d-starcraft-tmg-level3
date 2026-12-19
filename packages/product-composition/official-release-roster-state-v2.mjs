@@ -1,3 +1,4 @@
+import { copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import {installOfficialPvpSupportSourcesV1} from './official-pvp-roster-support-v1.mjs';
 import {OFFICIAL_SINGLETON_SUMMON_IDENTITY_POLICY_V1} from './official-singleton-summon-identity-v1.mjs';
 import { HIGHLORD } from '../source-data/official-alarak-source-v1.mjs';
@@ -708,7 +709,7 @@ export function createOfficialReleaseRosterStateV2({ context, candidatesBySide, 
 
 export function refreshOfficialReleaseRosterDerivedStateV2({ context, state }) {
   assertOfficialReleaseSourceV2(context, context || {});
-  const next = structuredClone(state);
+  const next = copyRulesStateV1(state);
   next.officialActionRouteCatalogue = createOfficialStandardActionRouteCatalogueV1({ dataset: context.dataset, state: next });
   const previousBundle = next.officialSelectedRosterAbilitySourceBundle;
   let definitionIdsBySourceHash;

@@ -1,3 +1,4 @@
+import { canReusePartV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { wave4WeaponPhase } from './wave4-player-source-rulings-v1.mjs';
 import { assertOfficialReleaseSourceV2 } from "./official-release-context-v2.mjs";
 import { hashStarcraftTmgContract } from
@@ -296,7 +297,19 @@ export function createOfficialAttackProfileCatalogueV1(input = {}) {
   });
 }
 
+// A successful audit depends only on the catalogue and module constants.
+// Never trust an asserted hash or cache a failure, mutable or foreign input.
+const verifiedCatalogues = new WeakMap();
 export function verifyOfficialAttackProfileCatalogueV1(catalogue) {
+  if (!canReusePartV1(catalogue)) return auditCatalogue(catalogue);
+  const cached = verifiedCatalogues.get(catalogue);
+  if (cached) return cached;
+  const audit = auditCatalogue(catalogue);
+  verifiedCatalogues.set(catalogue, audit);
+  return audit;
+}
+
+function auditCatalogue(catalogue) {
   const releaseBound = catalogue?.schema === "starcraft_tmg_official_attack_profile_catalogue_v3";
   if (!object(catalogue) || (!releaseBound && catalogue.schema !== OFFICIAL_ATTACK_PROFILE_CATALOGUE_SCHEMA)) {
     fail("OFFICIAL_ATTACK_PROFILE_CATALOGUE_INVALID");

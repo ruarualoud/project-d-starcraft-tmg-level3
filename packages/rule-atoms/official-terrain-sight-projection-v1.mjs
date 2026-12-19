@@ -1,14 +1,30 @@
+import { canReusePartV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { hashStarcraftTmgContract } from '../authoritative-engine/referee-crypto-v1.mjs';
 const clone = value => structuredClone(value);
 
-export function projectOfficialTerrainForSightV1(state, unsupportedKindCode) {
+const sightMaps = new WeakMap();
+function freezeProjection(value) {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+    for (const child of Object.values(value)) freezeProjection(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+// Only the read-only LOS path opts in. The default projection remains an
+// independent mutable value. A removed or altered tile changes array identity.
+export function projectOfficialTerrainForSightV1(state, unsupportedKindCode, readOnly = false) {
   const grassTerrainIds = [];
   // 2.47 first bound physical cell placement in Bombard rooms. Those saved
   // openings predate the release-wide projection flag introduced in 2.48.
   const compoundSight = state.officialReleaseRangedSightProjection === 'signed_compound_ramp_v1'
     || (typeof state.officialReleaseBombardPhysicalPlacement === 'string'
       && state.officialReleaseBombardPhysicalPlacement === state.officialBombardSourceBundle?.bundleHash);
-  const terrain = (state.board?.terrain || []).map((terrain) => {
+  const tiles = state.board?.terrain || [];
+  const cacheable = readOnly && canReusePartV1(tiles);
+  const previous = cacheable && sightMaps.get(tiles);
+  if (previous && previous.compoundSight === compoundSight) return previous.projection;
+  const terrain = tiles.map((terrain) => {
     if (terrain.isRemoved === true || terrain.terrainKind === "ordinary") {
       return clone(terrain);
     }
@@ -35,5 +51,7 @@ export function projectOfficialTerrainForSightV1(state, unsupportedKindCode) {
       impassable: terrain.impassable === true, openings: clone(terrain.openings || []),
       accessPoints: clone(terrain.accessPoints || []), isRemoved: false };
   });
-  return { terrain, grassTerrainIds:grassTerrainIds.sort() };
+  const projection = { terrain, grassTerrainIds:grassTerrainIds.sort() };
+  if (cacheable) sightMaps.set(tiles, { compoundSight, projection: freezeProjection(projection) });
+  return projection;
 }

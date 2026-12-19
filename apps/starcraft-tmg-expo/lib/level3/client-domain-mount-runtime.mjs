@@ -194,6 +194,8 @@ export function createStarcraftTmgExpoClientRuntime(options = {}) {
     apiPrefix: options.apiPrefix,
     timeoutMs: options.timeoutMs,
     replayTimeoutMs: options.replayTimeoutMs,
+    localWebExportHost: sameOriginWeb && options.localWebExport === true
+      ? options.windowRef?.location?.hostname : undefined,
     enableCharacterPresentation: options.enableCharacterPresentation === true,
   });
   const sourceLocalizationEnabled = options.enableSourceLocalization === true;

@@ -1,3 +1,4 @@
+import { canReusePartV1 } from './rules-state-parts-v1.mjs';
 import {
   createHash,
   createHmac,
@@ -22,7 +23,20 @@ function object(value) {
 
 class CanonicalizationFault extends Error {}
 
+// Cache only the sorted representation of explicitly verified, immutable
+// JSON subtrees. The full document is still serialized and hashed each time.
+const canonicalParts = new WeakMap();
 function normalizeCanonical(value) {
+  if (!canReusePartV1(value)) return normalizeValue(value);
+  const cached = canonicalParts.get(value);
+  if (cached) return cached;
+  const normalized = normalizeValue(value);
+  canonicalParts.set(value, normalized);
+  canonicalBytes.set(normalized, null);
+  return normalized;
+}
+
+function normalizeValue(value) {
   if (value === null || typeof value === "string" || typeof value === "boolean") return value;
   if (typeof value === "number") {
     if (!Number.isFinite(value)) throw new CanonicalizationFault("non_finite_number");
@@ -98,6 +112,41 @@ export function hashStarcraftTmgContract(value) {
   return createHash(STARCRAFT_TMG_HASH_ALGORITHM)
     .update(canonicalStarcraftTmgJson(value), "utf8")
     .digest("hex");
+}
+
+
+// Hash the same canonical JSON bytes as hashStarcraftTmgContract. Only sorted,
+// verified immutable fields contribute cached UTF-8 fragments. Dynamic fields
+// and the SHA-256 digest are always recomputed, in canonical property order.
+const canonicalBytes = new WeakMap();
+export function hashRulesStateV1(state) {
+  let sorted;
+  try { sorted = normalizeCanonical(state); }
+  catch (error) {
+    if (error instanceof CanonicalizationFault) return hashStarcraftTmgContract(state);
+    throw error;
+  }
+  const hash = createHash(STARCRAFT_TMG_HASH_ALGORITHM);
+  function write(value, level) {
+    if (canonicalBytes.has(value)) {
+      const bytes = canonicalBytes.get(value) ?? Buffer.from(JSON.stringify(value));
+      canonicalBytes.set(value, bytes);
+      hash.update(bytes);
+    } else if (object(value) && level < 2 && Object.getPrototypeOf(value) === Object.prototype) {
+      hash.update("{");
+      let prefix = "";
+      for (const key of Object.keys(value)) {
+        hash.update(prefix + JSON.stringify(key) + ":");
+        write(value[key], level + 1);
+        prefix = ",";
+      }
+      hash.update("}");
+    } else {
+      hash.update(JSON.stringify(value));
+    }
+  }
+  write(sorted, 0);
+  return hash.digest("hex");
 }
 
 function normalizedSecret(secret) {

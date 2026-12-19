@@ -1,3 +1,5 @@
+import { hashRulesStateV1 } from '../authoritative-engine/referee-crypto-v1.mjs';
+import { copyRulesStateV1, canReusePartV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { wave4RulesRecordKey } from '../source-data/wave4-player-source-rulings-v1.mjs';
 import { alternateOfficialPhaseActivationV1 } from '../rule-atoms/official-phase-activation-availability-v1.mjs';
 import {hasOfficialDeclaredAttackBeforeCasualtyPolicyV1} from '../rule-atoms/official-before-casualty-batch-v1.mjs';
@@ -14,7 +16,7 @@ import { planOfficialArmourThresholdV1 } from "../rule-atoms/official-armour-thr
 import { recordOfficialArmourRollV1, hasOfficialArmourRollOrdinalPolicyV1, resolveOfficialArmourRollActivationIdV1 } from "../rule-atoms/official-armour-roll-ordinal-v1.mjs";
 import {projectOfficialAllocatedCasualtyModelIdsV1} from '../rule-atoms/official-before-casualty-batch-v1.mjs';
 import {stageOfficialBeforeCasualtyContinuationV1} from './official-before-casualty-runtime-v1.mjs';
-import { projectOfficialRangedTerrainForLosV1 as terrainAsOrdinaryForLos } from './official-ranged-terrain-projection-v1.mjs';
+import { readOfficialRangedTerrainForLosV1 as terrainAsOrdinaryForLos } from './official-ranged-terrain-projection-v1.mjs';
 import { usesWave3FaqClarifications } from '../rule-atoms/official-wave3-faq-clarifications-v1.mjs';
 import { hasOfficialIndomitableRangedPolicyV1, hasOfficialIndomitableTemplateBatchPolicyV1,
   OFFICIAL_INDOMITABLE_RANGED_POLICY_V1 } from '../rule-atoms/official-indomitable-ranged-policy-v1.mjs';
@@ -176,7 +178,7 @@ function plainRangedDataTree(value, active = new WeakSet(), complete = new WeakS
       || value === null;
   }
   if (nodeUtilTypes.isProxy(value) || active.has(value)) return false;
-  if (complete.has(value)) return true;
+  if (canReusePartV1(value) || complete.has(value)) return true;
   const prototype = Object.getPrototypeOf(value);
   const nativeArray = Array.isArray(value);
   if (nativeArray ? prototype !== Array.prototype
@@ -209,7 +211,7 @@ function nativeRangedPreparationFromVerifiedState(state, options) {
     || !plainRangedDataTree(state) || !plainRangedDataTree(options)) return null;
   const sideKey = String(options.sideKey || state.activeSideKey || "");
   if (!SIDE_KEYS.has(sideKey)) fail("SELECTED_RANGED_SIDE_INVALID", sideKey);
-  const key = `${sideKey}:${options.includeDisabled === true}:${hashStarcraftTmgContract(state)}`;
+  const key = `${sideKey}:${options.includeDisabled === true}:${hashRulesStateV1(state)}`;
   const prior = NATIVE_RANGED_PREPARATIONS.get(key);
   if (prior && isDeepStrictEqual(state, prior.snapshot)) {
     NATIVE_RANGED_PREPARATIONS.delete(key);
@@ -218,7 +220,7 @@ function nativeRangedPreparationFromVerifiedState(state, options) {
   }
   // No caller code/getter can run during this copy; the guard above inspects
   // data descriptors without invoking them. Never freeze the mutable caller.
-  const snapshot = freezeDeep(clone(state));
+  const snapshot = freezeDeep(copyRulesStateV1(state));
   PREVIEW_CONTEXTS_BY_OWNED_STATE.set(snapshot, { contexts: new Map(), observe: null });
   const enumeration = enumerateRangedFromVerifiedState(snapshot, options);
   const prepared = Object.freeze({ snapshot, enumeration });
@@ -788,7 +790,7 @@ function casualtyChoiceDomain(pending, state, owner = {}) {
   // query path shared immutable map/control facts, but enumeration and exact
   // instantiation rebuilt them for every selection (C9:306 choices). Keep all
   // original outcomes and stale-domain checks; only share private owned inputs.
-  const snapshot = freezeDeep(clone(state));
+  const snapshot = freezeDeep(copyRulesStateV1(state));
   const prepared = createCasualtyStrategyContextFromOwnedState(snapshot);
   const explicitModelSelection = pending.casualtyDomain.selectionMode
     === "explicit_model_ids";
@@ -1172,7 +1174,7 @@ function projectCasualtyStrategy(state, pieceId, casualtyModelIds, prepared = nu
 // facts, cross-revision cache, mutable Room reference or weapon outcome is trusted.
 // Every new loss still gets its full post-casualty geometry/control projection.
 export function createOfficialSelectedRosterCasualtyStrategyBatchV1(state) {
-  const snapshot = freezeDeep(clone(state));
+  const snapshot = freezeDeep(copyRulesStateV1(state));
   return createCasualtyStrategyBatchFromOwnedState(snapshot);
 }
 
@@ -2204,6 +2206,11 @@ function diagnostic(sideKey, piece, profile, error) {
 
 export function enumerateOfficialSelectedRosterRangedActionsV1(state, options = {}) {
   verifyRuntimeState(state);
+  // Outside Assault no attack can consume a prepared firing context.
+  // Keep the full enumeration (including pending choices and diagnostics).
+  if (state.phase !== "assault" || (options.sideKey && options.sideKey !== state.activeSideKey)) {
+    return enumerateRangedFromVerifiedState(state, options);
+  }
   const prepared = nativeRangedPreparationFromVerifiedState(state, options);
   return prepared?.enumeration || enumerateRangedFromVerifiedState(state, options);
 }
@@ -2561,7 +2568,7 @@ export function previewOfficialSelectedRosterRangedActionV1(state, domain, param
 // not a fresh all-side enumeration per target/profile. Never accept a caller's
 // enumeration as authority: this factory derives its own from a private snapshot.
 export function createOfficialSelectedRosterRangedPreviewBatchV1(state, options = {}) {
-  const snapshot = freezeDeep(clone(state));
+  const snapshot = freezeDeep(copyRulesStateV1(state));
   return createRangedPreviewBatchFromOwnedState(snapshot, options);
 }
 
@@ -2600,7 +2607,7 @@ function createRangedPreviewBatchFromOwnedState(snapshot, options) {
 // state/context. The standalone and transferred-worker factories above/below
 // still own and validate independent copies at their external seams.
 export function createOfficialSelectedRosterRangedQueryBatchV1(state, options = {}) {
-  const snapshot = freezeDeep(clone(state));
+  const snapshot = freezeDeep(copyRulesStateV1(state));
   const previews = createRangedPreviewBatchFromOwnedState(snapshot, options);
   const casualties = createCasualtyStrategyBatchFromOwnedState(snapshot);
   return Object.freeze({
@@ -2707,7 +2714,7 @@ export function resolveOfficialSelectedRosterRangedChanceV1(
 // reading its caller's current state on every independent resolution.
 export function createOfficialSelectedRosterRangedChanceResolverV1(state, action, options = {}) {
   const startedAtMs = Date.now();
-  const snapshot = freezeDeep(clone(state));
+  const snapshot = freezeDeep(copyRulesStateV1(state));
   const fixedAction = freezeDeep(clone(action));
   const context = freezeDeep(rangedChanceContextForAction(snapshot, fixedAction));
   try { options.observeContext?.({ stage: "ranged_chance_context_constructed",
@@ -2725,7 +2732,7 @@ export function createOfficialSelectedRosterRangedWorkChanceResolverV1(
   state, action, preparedContext, options = {},
 ) {
   const startedAtMs = Date.now();
-  const snapshot = freezeDeep(clone(state));
+  const snapshot = freezeDeep(copyRulesStateV1(state));
   const fixedAction = freezeDeep(clone(action));
   const context = freezeDeep(clone(preparedContext));
   const plan = fixedAction.rangedPlan;

@@ -1,3 +1,4 @@
+import { copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { compileAlarakCharacteristic, HIGHLORD, EMPOWER, WAVE } from '../source-data/official-alarak-source-v1.mjs';
 import { alarakPaymentChoices, payAlarakDamage, highlordLostSupply } from './official-alarak-payment-v1.mjs';
 import { wave4RulesRecordKey } from '../source-data/wave4-player-source-rulings-v1.mjs';
@@ -40,8 +41,8 @@ import { OFFICIAL_FORCE_WALL_DEFINITION_ID, OFFICIAL_FORCE_WALL_TOKEN_COUNT, OFF
 import { projectOfficialUnitRestrictionsV1 } from '../rule-atoms/official-unit-restrictions-v1.mjs';
 import { isDeepStrictEqual } from "node:util";
 import { inspectOfficialLargeMovementSourceV1 } from '../rule-atoms/official-movement-clearance-contract-v13.mjs';
-import { evaluateOfficialElevatedLineOfSightV1 } from '../rule-atoms/official-elevation-effective-size-rules-kernel-v1.mjs';
-import { projectOfficialRangedTerrainForLosV1 } from './official-ranged-terrain-projection-v1.mjs';
+import { createOfficialElevatedLineOfSightBatchV1, evaluateOfficialElevatedLineOfSightV1 } from '../rule-atoms/official-elevation-effective-size-rules-kernel-v1.mjs';
+import { readOfficialRangedTerrainForLosV1 } from './official-ranged-terrain-projection-v1.mjs';
 import { inspectOfficialPotentBileArmourPenaltyV1 } from './official-corrosive-bile-upgrades-v1.mjs';
 import { inspectOfficialArmourRollOrdinalsV1 } from "../rule-atoms/official-armour-roll-ordinal-v1.mjs";
 import { deriveOfficialEngagementGraphV2 } from "../rule-atoms/official-engagement-graph-v2.mjs";
@@ -1353,16 +1354,43 @@ function paymentSelections(state, route, sideKey, effectiveResourceCost) {
 function abilityRequiresLineOfSight(state, route) {
   return state.officialTargetedActiveAbilityPolicy?.definitionIds.includes(route.definitionId) === true;
 }
+// Only synchronous, read-only menu and parameter construction get a scope.
+// Each scope is discarded on exit, including after errors.
+const abilitySightReads = new WeakMap();
+export function withOfficialAbilitySightReadV1(state, read) {
+  // Spatial verification and menu reuse are keyed by the frozen state itself.
+  // A nested read gets its own scope without disturbing an outer one.
+  const view = Object.isFrozen(state) && !abilitySightReads.has(state) ? state : { ...state };
+  abilitySightReads.set(view, { pairs: new WeakMap() });
+  try { return read(view); }
+  finally { abilitySightReads.delete(view); }
+}
+
 export function isOfficialUnitVisibleForActiveAbilityV1(state, actor, target) {
   if (actor.id === target.id) return true;
-  const { projected } = projectOfficialRangedTerrainForLosV1(state);
-  return liveModels(actor).some(model => liveModels(target).some(targetModel =>
-    evaluateOfficialElevatedLineOfSightV1({ state: projected, attacker: actor,
-      attackerModelId: model.id, target, targetModelId: targetModel.id,
-      dataBundle: state.officialTerrainLosDataBundle }).visible));
+  const scope = abilitySightReads.get(state);
+  const targets = scope?.pairs.get(actor);
+  if (targets?.has(target)) return targets.get(target);
+  const projected = scope?.projected ?? readOfficialRangedTerrainForLosV1(state).projected;
+  if (scope) scope.projected = projected;
+  // A synchronous read already owns one projection. Preserve short-circuit
+  // order and validate each participant, but verify that map only once.
+  const visible = liveModels(actor).some(model => liveModels(target).some(targetModel => {
+    const pair = { attacker: actor, attackerModelId: model.id, target, targetModelId: targetModel.id };
+    if (!scope) return evaluateOfficialElevatedLineOfSightV1({ ...pair, state: projected,
+      dataBundle: state.officialTerrainLosDataBundle }).visible;
+    scope.batch ??= createOfficialElevatedLineOfSightBatchV1({ state: projected,
+      dataBundle: state.officialTerrainLosDataBundle });
+    return scope.batch.evaluate([pair])[0].visible;
+  }));
+  if (scope) {
+    if (!targets) scope.pairs.set(actor, new WeakMap());
+    scope.pairs.get(actor).set(target, visible);
+  }
+  return visible;
 }
 export function createOfficialVisibleEnemyWithinFilterV1(state, actor, rangeMilliInches) {
-  const { projected } = projectOfficialRangedTerrainForLosV1(state);
+  const { projected } = readOfficialRangedTerrainForLosV1(state);
   const models = liveModels(actor);
   return target => target.sideKey === otherSide(actor.sideKey)
     && activePiece(target) && allowsOfficialAbilityUnitRecipientV13(state, target)
@@ -1393,7 +1421,7 @@ function targetIds(state, route, actor, rangeMilliInches) {
       .map(target => target.id).sort();
   }
   if (route.targetKind === 'enemy_battlefield') {
-    const { projected } = projectOfficialRangedTerrainForLosV1(state);
+    const { projected } = readOfficialRangedTerrainForLosV1(state);
     return (state.pieces || []).filter(target => target.sideKey === otherSide(actor.sideKey)
       && activePiece(target) && target.isStructure !== true && canOfficialUnitBeAbilityTargetV1(state, target)
       && liveModels(actor).some(model => (!hasStatus(target, 'hidden')
@@ -2426,7 +2454,7 @@ function apply(bundle, stateInput, request = {}, authorizeSeekerCast = null) {
     action.characteristicStatusPlan.canonicalParameters, authorizeSeekerCast);
   if (!isDeepStrictEqual(expected.action, action)) fail("CHARACTERISTIC_STATUS_ACTION_STALE");
   const route = bundle.routes.find((entry) => entry.definitionId === action.definitionId);
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   const actor = state.pieces.find((entry) => entry.id === action.pieceId);
   const events = [];
   if (route.alreadyActivatedAllowed !== true) consumeOfficialCharacteristicActivationStartV1(state, actor, events);
@@ -2959,7 +2987,7 @@ export function consumeOfficialDetectionHiddenStatusesV1(bundle, stateInput) {
       bundle, stateInput, { pieceId: piece.id }) }))
     .filter(row => row.detection.hiddenSuppressedByDetection);
   if (!removals.length) return { state: stateInput, events: [] };
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   const events = [];
   for (const removal of removals) {
     const piece = state.pieces.find(row => row.id === removal.pieceId);
@@ -3048,7 +3076,7 @@ function lifecycle(bundle, stateInput, request = {}) {
   const eventKind = String(request.eventKind || "");
   if (!["activation_start", "action_performed", "activation_end", "round_end",
     "cleanup_and_refresh"].includes(eventKind)) return null;
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   const events = [...cleanupOfficialCharacteristicAreaEffectsV1(bundle, state, eventKind),
     ...expireOfficialForceWallsV1(state, eventKind), ...expireOfficialExecutorsWillV1(state, eventKind),
     ...expireOfficialKhalasGiftV1(state, eventKind), ...expireOfficialBloodshardBlinkV1(state, eventKind)];

@@ -1,3 +1,4 @@
+import { snapshotArmyBuilderReleaseValueV2 } from '../source-data/official-army-builder-release-bundle-v2.mjs';
 import { isDeepStrictEqual } from "node:util";
 
 import { hashStarcraftTmgContract } from
@@ -221,11 +222,12 @@ export function enumerateOfficialAbilityResourcePaymentsV1(input = {}) {
     fail('ABILITY_RESOURCE_CARD_INSTANCES_REQUIRED');
   }
   const ready = input.cardInstances.filter(card => card.readiness === 'ready');
+  const cardDataBundle = snapshotArmyBuilderReleaseValueV2(input.cardDataBundle);
   const subsets = ready.reduce((rows, card) => [...rows, ...rows.map(row => [...row, card])], [[]]);
   const payments = [];
   for (const cards of subsets) {
     try {
-      resolveOfficialAbilityResourcePaymentFromCardsV1({ ...input, cardInstances: cards });
+      resolveOfficialAbilityResourcePaymentFromCardsV1({ ...input, cardDataBundle, cardInstances: cards });
       payments.push(cards.map(card => card.cardInstanceId).sort());
     } catch (error) {
       if (!/^(ABILITY_RESOURCE_TYPE_MISMATCH|ABILITY_RESOURCE_FULL_COST_REQUIRED|ABILITY_RESOURCE_ZERO_COST_SELECTION_FORBIDDEN)(:|$)/u.test(error.message)) throw error;

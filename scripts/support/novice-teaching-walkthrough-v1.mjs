@@ -27,16 +27,25 @@ export async function viewLesson(page) {
   const hint=await panel.getByTestId('teacher-instruction').innerText({timeout:480000});
   const focus=page.getByTestId('teacher-focus');
   const revision=await page.locator('[aria-label^="状态修订"]').first().getAttribute('aria-label',{timeout:480000});
-  if (hint.includes('第一轮已结算')) return {hint,revision,done:true};
-  if (/当前等对方|等待裁判|请等本席同步/.test(hint)) return {hint,revision,wait:true};
   const count=await focus.count();
   if (count>1) throw Error('AMBIGUOUS_HIGHLIGHT');
   if(count===1 && await focus.isVisible()) {
     const label=await focus.getAttribute('aria-label');
     if(label && hint.includes('「'+label+'」')) return {hint,revision,label};
   }
+  if(count===0 && hint.includes('第一轮已结算') && await page.getByTestId('battle-status-heading').isVisible()) {
+    const scores=page.getByTestId('battle-score');
+    if(await scores.count()===2 && await scores.first().isVisible() && await scores.last().isVisible()) {
+      const numbers=(await scores.allInnerTexts()).map(t=>Number(t.split(':').pop().trim()));
+      if(numbers.every(Number.isFinite) && hint.includes(numbers.join(' ∶ ')))
+        return {hint,revision,done:true,scores:numbers};
+    }
+  }
   const ring=page.getByTestId('teacher-landing');
   if(hint.includes('青色圆环') && await ring.isVisible())return {hint,revision,point:true};
+  // A highlighted control can say what to wait for AFTER pressing it.
+  // Only classify a passive hint as waiting when no guided input is shown.
+  if(count===0 && /当前等对方|等待裁判|请等本席同步|正在读取|正在提交|正在校验|正在核对/.test(hint)) return {hint,revision,wait:true};
   return {hint,revision,unclear:true};
 }
 
@@ -68,18 +77,25 @@ export async function followLesson(page,lesson) {
 // No second click on unchanged confirmation, and no hidden-state fallback.
 export async function walkFirstRound(pages,record,ask,limit=100) {
   const last=[null,null];
-  let idle=0;
+  const reviewed=new Map();
+  let idle=0, requestStart=0;
   for(let n=0;n<limit;) {
-    let moved=false;
+    let moved=false, processing=false;
     for(const [i,page] of pages.entries()) {
       const lesson=await viewLesson(page);
       const id=JSON.stringify([lesson.revision,lesson.hint,lesson.label]);
       if(lesson.done) {
-        if(i===0){await record({seat:i,...lesson});return lesson;}
+        if(!reviewed.has(i))await record({seat:i,...lesson});
+        reviewed.set(i,lesson);
+        if(reviewed.size===pages.length) {
+          assert.deepEqual(reviewed.get(0).scores,reviewed.get(1).scores);
+          return reviewed.get(0);
+        }
         continue;
       }
+      if(lesson.wait && await page.getByTestId('teacher-elapsed').isVisible())processing=true;
       if(lesson.wait||last[i]===id||lesson.unclear) {
-        if (idle>8 && !lesson.wait && !lesson.unclear && last[i]===id) {
+        if (idle>8 && !lesson.wait && (lesson.unclear || last[i]===id)) {
           await record({seat:i,blocked:true,...lesson});
           throw Error('PROMPT_DID_NOT_ADVANCE');
         }
@@ -93,7 +109,11 @@ export async function walkFirstRound(pages,record,ask,limit=100) {
       n++; moved=true;idle=0;
       break;
     }
-    if(!moved && ++idle>=110) {
+    // A visible in-flight request has its own deadline. Do not spend the
+    // inactivity allowance on a slow referee or send a second confirmation.
+    if(moved || !processing) requestStart=0;
+    else if(!requestStart)requestStart=Date.now();
+    if(!moved && (processing ? Date.now()-requestStart>1_260_000 : ++idle>=110)) {
       for(const [i,p] of pages.entries())await record({seat:i,blocked:true,...await viewLesson(p)});
       throw Error('STUDENT_NEEDS_HELP');
     }

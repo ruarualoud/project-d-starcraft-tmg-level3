@@ -412,7 +412,23 @@ await check("trusted_agent_preview_still_requires_real_human_confirm_and_fenced_
     surface: "expo_web",
     locale: "zh-CN",
   });
-  await base.dispatch({ type: "load_legal_space" });
+  const wrapped = createStarcraftTmgRoleAgentSessionClientV1({
+    clientDomain: base, transport: agentTransport, now: () => OCCURRED_AT, createId: ids(),
+  });
+  const before = wrapped.read();
+  const oldBase = base.read();
+  const loaded = await wrapped.dispatch({ type: "load_legal_space" });
+  assert.equal(loaded.ok, true);
+  assert.equal(before.roomProjection, oldBase.roomProjection);
+  assert.equal(loaded.view.roomProjection, before.roomProjection);
+  assert.ok(Object.isFrozen(loaded.view.roleAgentSession));
+  assert.equal(before.legalSpace, null);
+  for (const [snapshot, original] of [[before, oldBase], [loaded.view, base.read()]]) {
+    const { viewHash, ...body } = JSON.parse(JSON.stringify(snapshot));
+    assert.equal(body.hostViewHash, original.viewHash);
+    assert.equal(viewHash, hashStarcraftTmgContract(body));
+    assert.equal(snapshot.viewHash, viewHash);
+  }
   const modelSpace = await room.legalSpace({
     roomId: ROOM_ID,
     seatToken: created.credentials.model.seatToken,

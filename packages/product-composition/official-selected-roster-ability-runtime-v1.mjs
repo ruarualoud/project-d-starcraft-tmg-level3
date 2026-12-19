@@ -1,3 +1,4 @@
+import { copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { quoteOfficialUnitAbilityModifiersV1, consumeOfficialUnitAbilityModifiersV1 } from './official-unit-ability-payment-modifiers-v1.mjs';
 import { bindGrantedWeapon, matchesGrantedWeapon, usesWave3FaqClarifications } from '../rule-atoms/official-wave3-faq-clarifications-v1.mjs';
 import { projectOfficialChargeSpeedDebuffV1 } from '../rule-atoms/official-charge-speed-debuff-policy-v1.mjs';
@@ -1223,7 +1224,7 @@ export function applyOfficialSelectedRosterAbilityActionV1(
   if (!isDeepStrictEqual(expected.action, actionInput)) {
     fail("SELECTED_ABILITY_ACTION_STALE");
   }
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   const events = [];
   if (actionInput.actionType === "finish_activation") {
     const { windowStage, endsBurrowedCombatWithoutAttack } = domain.constraints;
@@ -1380,7 +1381,7 @@ export function consumeOfficialSelectedRosterFirstWeaponModifierV1(state, pieceI
 }
 
 export function cleanupOfficialSelectedRosterAbilityEffectsV1(stateInput) {
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   for (const piece of state.pieces) {
     piece.officialAbilityEffects = (piece.officialAbilityEffects || []).filter((entry) => (
       !["cleanup_and_refresh", "activation_end", "phase_end"].includes(entry.expiresAt)));

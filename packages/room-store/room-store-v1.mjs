@@ -59,6 +59,11 @@ function normalizedEncryptionKey(value) {
   return randomBytes(32);
 }
 
+// Only the built-in codec preserves the exact JSON supplied to encode.
+// Third-party codecs must always be read back through their own decoder.
+const nativeCodecs = new WeakSet();
+export function isNativeRoomCodecV1(value) { return nativeCodecs.has(value); }
+
 export function createStarcraftTmgPrivatePayloadCodec(options = {}) {
   const key = normalizedEncryptionKey(options.key);
   const keyFingerprint = createHash("sha256").update(key).digest("hex");
@@ -164,7 +169,7 @@ export function createStarcraftTmgPrivatePayloadCodec(options = {}) {
     return value;
   }
 
-  return Object.freeze({
+  const codec = Object.freeze({
     descriptor: Object.freeze({
       schemaVersion: "starcraft_tmg_private_payload_codec_v1",
       algorithm: "aes-256-gcm",
@@ -175,6 +180,8 @@ export function createStarcraftTmgPrivatePayloadCodec(options = {}) {
     encode,
     decode,
   });
+  nativeCodecs.add(codec);
+  return codec;
 }
 
 function validateCreationBundle(bundle) {

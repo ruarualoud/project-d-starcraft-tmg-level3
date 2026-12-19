@@ -1,3 +1,4 @@
+import { copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { initiativeRollOffOutcomeV1 } from '../rule-atoms/initiative-roll-off-kernel-v1.mjs';
 import { missionActivationPrecedesPriorityV13 } from '../rule-atoms/official-mission-round-start-policy-v13.mjs';
 const SIDE_KEYS = Object.freeze(['player1', 'player2']);
@@ -15,7 +16,7 @@ function appendLog(state, action, events) {
 }
 
 export function completeOfficialCurrentProductCleanupStateV1(stateInput) {
-      const next = clone(stateInput);
+      const next = copyRulesStateV1(stateInput);
       for (const piece of next.pieces) {
         piece.activatedPhases = { movement: false, assault: false, combat: false };
       }
@@ -41,7 +42,7 @@ export function completeOfficialCurrentProductCleanupStateV1(stateInput) {
 }
 
 export function resolveOfficialCurrentProductInitiativeV1(stateInput, source, options = {}, hooks = {}) {
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   const { openRoundActivation, missionProgress } = hooks;
       const scores = SIDE_KEYS.map((sideKey) => Number(state.scores[sideKey]));
       let nextFirstPlayer = scores[0] < scores[1] ? "player1"

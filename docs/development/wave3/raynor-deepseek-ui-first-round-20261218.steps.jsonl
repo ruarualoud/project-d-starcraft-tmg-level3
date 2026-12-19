@@ -1,0 +1,122 @@
+{"segment":1,"line":1,"at":"2026-12-18T04:08:03.829Z","question":"雷诺长官，第一轮怎么得分？我能把我的兵全动完再换对面吗？","reply":"吉姆·雷诺 · 新兵，第一轮靠摧毁敌方补给得分，每摧毁一点补给得一分，控点要到第二轮才计分。不能把兵全动完再换对面，通常双方每次激活一个单位、交替进行，先手标记持有者决定哪方先动。现在还在回合开始，先把这一步处理完，再谈部署和突击。","mode":"rules","step":null,"revision":0,"tools":["read_room","rules_quick_view","read_mission","read_legal_actions"],"fallback":false,"seconds":6,"trainingTruth":false}
+{"segment":1,"line":2,"at":"2026-12-18T04:08:09.489Z","question":"我第一次进这张战桌。要从当前画面开始部署，第一步点哪里？","reply":"吉姆·雷诺 · 新兵，先别急着找部署按钮，当前还在回合开始。按屏幕提示点「行动」，查看本席的行动列表；处理完这一步，再看有没有合法的部署选项。","mode":"table","step":"actions","revision":0,"tools":["read_room","rules_quick_view","read_mission","read_legal_actions"],"fallback":false,"seconds":5.6,"trainingTruth":false}
+{"segment":1,"line":3,"at":"2026-12-18T04:08:09.564Z","seat":0,"hint":"点「行动」。查看本席的行动列表。","revision":"状态修订 0","label":"行动","trainingTruth":false}
+{"segment":1,"line":4,"at":"2026-12-18T04:08:10.318Z","seat":0,"hint":"先处理回合开始的任务效果。点「预览」。先看预览，尚未执行。","revision":"状态修订 0","label":"预览","trainingTruth":false}
+{"segment":1,"line":5,"at":"2026-12-18T04:11:39.969Z","seat":0,"blocked":true,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。等待裁判返回执行结果。","revision":"状态修订 0","wait":true,"trainingTruth":false}
+{"segment":1,"line":6,"at":"2026-12-18T04:11:39.980Z","seat":1,"blocked":true,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 0","wait":true,"trainingTruth":false}
+{"segment":1,"line":7,"at":"2026-12-18T04:11:39.996Z","seat":0,"blocked":true,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。等待裁判返回执行结果。","revision":"状态修订 0","wait":true,"trainingTruth":false}
+{"segment":1,"line":8,"at":"2026-12-18T04:11:40.010Z","seat":1,"blocked":true,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 0","wait":true,"trainingTruth":false}
+{"segment":2,"line":1,"at":"2026-12-18T04:18:59.948Z","resume":true,"description":"正常恢复原双人房，未重复开局问答","trainingTruth":false}
+{"segment":2,"line":2,"at":"2026-12-18T04:19:00.027Z","seat":0,"hint":"点「行动」。查看本席的行动列表。","revision":"状态修订 0","label":"行动","trainingTruth":false}
+{"segment":2,"line":3,"at":"2026-12-18T04:19:00.774Z","seat":0,"hint":"先处理回合开始的任务效果。点「预览」。先看预览，尚未执行。","revision":"状态修订 0","label":"预览","trainingTruth":false}
+{"segment":2,"line":4,"at":"2026-12-18T04:19:31.859Z","seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。等待裁判返回执行结果。","revision":"状态修订 0","label":"确认并应用","trainingTruth":false}
+{"segment":2,"line":5,"at":"2026-12-18T04:21:51.938Z","seat":0,"hint":"先手标记持有者选哪边先动。练习时可让本席先动。点「预览」。先看预览，尚未执行。","revision":"状态修订 1","label":"预览","trainingTruth":false}
+{"segment":2,"line":6,"at":"2026-12-18T04:22:18.324Z","seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。等待裁判返回执行结果。","revision":"状态修订 1","label":"确认并应用","trainingTruth":false}
+{"segment":2,"line":7,"at":"2026-12-18T04:24:37.887Z","seat":0,"hint":"先从预备队选一个编队。点「选择 Goliath · 1」。选择高亮的单位，查看可用行动。","revision":"状态修订 2","label":"选择 Goliath · 1","trainingTruth":false}
+{"segment":2,"line":8,"at":"2026-12-18T04:24:46.052Z","question":"吉姆，我已经选好这队了。接下来怎么部署，什么时候才算落子？","reply":"吉姆·雷诺 · 新兵，选好单位不等于已经部署，先按屏幕提示点「设置进场」，再选择领队的进场边。部署时先放领队，其余模型按规则摆好并保持队形，确认合法后提交才算落子。普通部署会用掉这次常规动作，落子后不能再走一次或马上开火。","mode":"table","step":"deploy","revision":2,"tools":["read_room","rules_quick_view","read_mission","read_legal_actions"],"fallback":false,"seconds":7.5,"trainingTruth":false}
+{"segment":2,"line":9,"at":"2026-12-18T04:24:46.076Z","seat":0,"hint":"选普通部署。点「设置进场」。选择领队的进场边。","revision":"状态修订 2","label":"设置进场","trainingTruth":false}
+{"segment":2,"line":10,"at":"2026-12-18T04:24:46.858Z","seat":0,"hint":"点「上边 · 27–54 in」。选择高亮的进场边，查看可用区域。","revision":"状态修订 2","label":"上边 · 27–54 in","trainingTruth":false}
+{"segment":2,"line":11,"at":"2026-12-18T04:24:47.575Z","seat":0,"hint":"点青色圆环中心试放领队，圆环只是建议，合法性看预览。","revision":"状态修订 2","point":true,"trainingTruth":false}
+{"segment":2,"line":12,"at":"2026-12-18T04:25:33.382Z","seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。等待裁判返回执行结果。","revision":"状态修订 2","label":"确认并应用","trainingTruth":false}
+{"segment":2,"line":13,"at":"2026-12-18T04:27:45.836Z","seat":0,"hint":"本单位行动收尾。点「结束本单位激活」。只预览结束这个单位的激活。","revision":"状态修订 3","label":"结束本单位激活","trainingTruth":false}
+{"segment":2,"line":14,"at":"2026-12-18T04:28:11.152Z","seat":0,"hint":"只结束这一队的激活。核对后再点「确认结束激活」。等待本单位激活结束。","revision":"状态修订 3","label":"确认结束激活","trainingTruth":false}
+{"segment":2,"line":15,"at":"2026-12-18T04:29:25.124Z","seat":1,"hint":"点「行动」。查看本席的行动列表。","revision":"状态修订 4","label":"行动","trainingTruth":false}
+{"segment":2,"line":16,"at":"2026-12-18T04:29:45.247Z","seat":1,"hint":"先从预备队选一个编队。点「选择 Kerrigan」。选择高亮的单位，查看可用行动。","revision":"状态修订 4","label":"选择 Kerrigan","trainingTruth":false}
+{"segment":2,"line":17,"at":"2026-12-18T04:29:50.048Z","seat":1,"hint":"选普通部署。点「设置进场」。选择领队的进场边。","revision":"状态修订 4","label":"设置进场","trainingTruth":false}
+{"segment":2,"line":18,"at":"2026-12-18T04:29:50.769Z","seat":1,"hint":"点「上边 · 0–27 in」。选择高亮的进场边，查看可用区域。","revision":"状态修订 4","label":"上边 · 0–27 in","trainingTruth":false}
+{"segment":2,"line":19,"at":"2026-12-18T04:29:51.517Z","seat":1,"hint":"点青色圆环中心试放领队，圆环只是建议，合法性看预览。","revision":"状态修订 4","point":true,"trainingTruth":false}
+{"segment":2,"line":20,"at":"2026-12-18T04:30:10.595Z","seat":1,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。等待裁判返回执行结果。","revision":"状态修订 4","label":"确认并应用","trainingTruth":false}
+{"segment":2,"line":21,"at":"2026-12-18T04:33:05.089Z","seat":1,"hint":"本单位行动收尾。点「结束本单位激活」。只预览结束这个单位的激活。","revision":"状态修订 5","label":"结束本单位激活","trainingTruth":false}
+{"segment":2,"line":22,"at":"2026-12-18T04:33:34.218Z","seat":1,"hint":"只结束这一队的激活。核对后再点「确认结束激活」。等待本单位激活结束。","revision":"状态修订 5","label":"确认结束激活","trainingTruth":false}
+{"segment":2,"line":23,"at":"2026-12-18T04:34:53.862Z","question":"长官，这一步是只结束这个单位，还是放弃整个阶段？我现在该点哪里？","unanswered":true,"reply":"上条消息仍在等待回复。点「继续上次提问」重试，不会重复发送原问题。","trainingTruth":false}
+{"segment":2,"line":24,"at":"2026-12-18T04:34:54.068Z","seat":0,"hint":"若还想行动，先选单位。若放弃本阶段其余行动，点「本阶段 Pass」。预览放弃本阶段其余行动。","revision":"状态修订 6","label":"本阶段 Pass","trainingTruth":false}
+{"segment":2,"line":25,"at":"2026-12-18T04:35:14.064Z","seat":0,"hint":"这会放弃本阶段剩余行动。确定后再点「确认本阶段 Pass」。等待裁判确认本阶段放弃。","revision":"状态修订 6","label":"确认本阶段 Pass","trainingTruth":false}
+{"segment":2,"line":26,"at":"2026-12-18T04:36:25.349Z","seat":1,"hint":"若还想行动，先选单位。若放弃本阶段其余行动，点「本阶段 Pass」。预览放弃本阶段其余行动。","revision":"状态修订 7","label":"本阶段 Pass","trainingTruth":false}
+{"segment":2,"line":27,"at":"2026-12-18T04:36:42.964Z","seat":1,"hint":"这会放弃本阶段剩余行动。确定后再点「确认本阶段 Pass」。等待裁判确认本阶段放弃。","revision":"状态修订 7","label":"确认本阶段 Pass","trainingTruth":false}
+{"segment":2,"line":28,"at":"2026-12-18T04:37:39.590Z","seat":0,"hint":"先手标记持有者选哪边先动。练习时可让本席先动。点「预览」。先看预览，尚未执行。","revision":"状态修订 8","label":"预览","trainingTruth":false}
+{"segment":2,"line":29,"at":"2026-12-18T04:37:56.212Z","seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。等待裁判返回执行结果。","revision":"状态修订 8","label":"确认并应用","trainingTruth":false}
+{"segment":2,"line":30,"at":"2026-12-18T04:41:21.405Z","seat":0,"hint":"若还想行动，先选单位。若放弃本阶段其余行动，点「本阶段 Pass」。预览放弃本阶段其余行动。","revision":"状态修订 9","label":"本阶段 Pass","trainingTruth":false}
+{"segment":2,"line":31,"at":"2026-12-18T04:42:20.896Z","seat":0,"hint":"这会放弃本阶段剩余行动。确定后再点「确认本阶段 Pass」。等待裁判确认本阶段放弃。","revision":"状态修订 9","label":"确认本阶段 Pass","trainingTruth":false}
+{"segment":2,"line":32,"at":"2026-12-18T04:52:59.922Z","seat":1,"hint":"若还想行动，先选单位。若放弃本阶段其余行动，点「本阶段 Pass」。预览放弃本阶段其余行动。","revision":"状态修订 10","label":"本阶段 Pass","trainingTruth":false}
+{"segment":2,"line":33,"at":"2026-12-18T05:04:51.186Z","seat":1,"hint":"若还想行动，先选单位。若放弃本阶段其余行动，点「本阶段 Pass」。预览放弃本阶段其余行动。","revision":"状态修订 10","label":"本阶段 Pass","trainingTruth":false}
+{"segment":2,"line":34,"at":"2026-12-18T05:06:52.311Z","seat":1,"hint":"这会放弃本阶段剩余行动。确定后再点「确认本阶段 Pass」。等待裁判确认本阶段放弃。","revision":"状态修订 10","label":"确认本阶段 Pass","trainingTruth":false}
+{"segment":2,"line":35,"at":"2026-12-18T05:16:53.062Z","seat":1,"hint":"战桌当前只读。点「刷新权威并重新校验」。等回放校验通过后核对当前状态。","revision":"状态修订 11","label":"刷新权威并重新校验","trainingTruth":false}
+{"segment":2,"line":36,"at":"2026-12-18T05:17:13.423Z","seat":0,"hint":"先手标记持有者选哪边先动。练习时可让本席先动。点「预览」。先看预览，尚未执行。","revision":"状态修订 11","label":"预览","trainingTruth":false}
+{"segment":2,"line":37,"at":"2026-12-18T05:18:16.409Z","seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。等待裁判返回执行结果。","revision":"状态修订 11","label":"确认并应用","trainingTruth":false}
+{"segment":2,"line":38,"at":"2026-12-18T05:24:22.542Z","seat":0,"hint":"战桌当前只读。点「刷新权威并重新校验」。等回放校验通过后核对当前状态。","revision":"状态修订 11","label":"刷新权威并重新校验","trainingTruth":false}
+{"segment":2,"line":39,"at":"2026-12-18T05:25:12.287Z","seat":0,"hint":"先手标记持有者选哪边先动。练习时可让本席先动。点「预览」。先看预览，尚未执行。","revision":"状态修订 11","label":"预览","trainingTruth":false}
+{"segment":2,"line":40,"at":"2026-12-18T05:25:33.464Z","seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。等待裁判返回执行结果。","revision":"状态修订 11","label":"确认并应用","trainingTruth":false}
+{"segment":2,"line":41,"at":"2026-12-18T05:26:59.639Z","seat":1,"hint":"战桌当前只读。点「刷新权威并重新校验」。等回放校验通过后核对当前状态。","revision":"状态修订 12","label":"刷新权威并重新校验","trainingTruth":false}
+{"segment":2,"line":42,"at":"2026-12-18T05:27:44.026Z","seat":0,"hint":"若还想行动，先选单位。若放弃本阶段其余行动，点「本阶段 Pass」。预览放弃本阶段其余行动。","revision":"状态修订 12","label":"本阶段 Pass","trainingTruth":false}
+{"segment":2,"line":43,"at":"2026-12-18T05:28:01.590Z","seat":0,"hint":"这会放弃本阶段剩余行动。确定后再点「确认本阶段 Pass」。等待裁判确认本阶段放弃。","revision":"状态修订 12","label":"确认本阶段 Pass","trainingTruth":false}
+{"segment":2,"line":44,"at":"2026-12-18T05:28:25.651Z","seat":0,"blocked":true,"hint":"这会放弃本阶段剩余行动。确定后再点「确认本阶段 Pass」。等待裁判确认本阶段放弃。","revision":"状态修订 12","label":"确认本阶段 Pass","trainingTruth":false}
+{"segment":3,"line":1,"at":"2026-12-18T05:37:55.553Z","used":3,"max":5,"model":"deepseek-flash","trainingTruth":false}
+{"segment":3,"line":2,"at":"2026-12-18T05:43:23.427Z","question":"长官，刚才的「结束本单位激活」和「本阶段 Pass」有什么区别？我是不是还可以让别的兵行动？","reply":"吉姆·雷诺 · 新兵，结束本单位激活只是收尾这个单位，本阶段 Pass 是放弃本阶段剩下的行动机会，所以先别急着 Pass。现在轮到你的战斗阶段，场上那台歌利亚还没激活，它还有 Stomp 这个战斗武器，别的兵都在预备队。先核对它能不能动，再决定要不要 Pass。","mode":"rules","step":null,"revision":12,"tools":["read_room","rules_quick_view","read_mission","read_legal_actions"],"fallback":false,"seconds":20,"trainingTruth":false}
+{"segment":3,"line":3,"at":"2026-12-18T05:43:23.674Z","resume":true,"description":"正常恢复原双人房，未重复开局问答","trainingTruth":false}
+{"segment":3,"line":4,"at":"2026-12-18T05:46:22.530Z","seat":0,"blocked":true,"hint":"另一设备持有控制权。确认要从本设备继续时，打开「房间与规则」点「在本设备取得控制权」。原设备会失去操作权。成功后回「战桌」，重新打开「教操作」。","revision":"状态修订 12","unclear":true,"trainingTruth":false}
+{"segment":3,"line":5,"at":"2026-12-18T05:46:22.541Z","seat":1,"blocked":true,"hint":"另一设备持有控制权。确认要从本设备继续时，打开「房间与规则」点「在本设备取得控制权」。原设备会失去操作权。成功后回「战桌」，重新打开「教操作」。","revision":"状态修订 12","unclear":true,"trainingTruth":false}
+{"segment":3,"line":6,"at":"2026-12-18T05:46:22.555Z","seat":0,"blocked":true,"hint":"另一设备持有控制权。确认要从本设备继续时，打开「房间与规则」点「在本设备取得控制权」。原设备会失去操作权。成功后回「战桌」，重新打开「教操作」。","revision":"状态修订 12","unclear":true,"trainingTruth":false}
+{"segment":3,"line":7,"at":"2026-12-18T05:46:22.565Z","seat":1,"blocked":true,"hint":"另一设备持有控制权。确认要从本设备继续时，打开「房间与规则」点「在本设备取得控制权」。原设备会失去操作权。成功后回「战桌」，重新打开「教操作」。","revision":"状态修订 12","unclear":true,"trainingTruth":false}
+{"segment":4,"line":1,"at":"2026-12-18T05:52:06.659Z","used":4,"max":5,"model":"deepseek-flash","trainingTruth":false}
+{"segment":4,"line":2,"at":"2026-12-18T05:53:57.497Z","seat":0,"deviceTransfer":"begin","hint":"另一设备持有控制权。确认要从本设备继续时，打开「房间与规则」点「在本设备取得控制权」。原设备会失去操作权。成功后回「战桌」，重新打开「教操作」。","revision":"状态修订 12","trainingTruth":false}
+{"segment":4,"line":3,"at":"2026-12-18T05:53:57.677Z","seat":0,"deviceTransfer":"房间与规则","trainingTruth":false}
+{"segment":4,"line":4,"at":"2026-12-18T05:54:10.506Z","seat":0,"deviceTransfer":"在本设备取得控制权","trainingTruth":false}
+{"segment":4,"line":5,"at":"2026-12-18T05:54:10.540Z","seat":0,"deviceTransfer":"本设备已取得控制权","trainingTruth":false}
+{"segment":4,"line":6,"at":"2026-12-18T05:54:11.630Z","seat":0,"deviceTransfer":"战桌","trainingTruth":false}
+{"segment":4,"line":7,"at":"2026-12-18T05:54:15.852Z","seat":0,"deviceTransfer":"教操作","trainingTruth":false}
+{"segment":4,"line":8,"at":"2026-12-18T05:54:15.882Z","seat":1,"deviceTransfer":"begin","hint":"另一设备持有控制权。确认要从本设备继续时，打开「房间与规则」点「在本设备取得控制权」。原设备会失去操作权。成功后回「战桌」，重新打开「教操作」。","revision":"状态修订 12","trainingTruth":false}
+{"segment":4,"line":9,"at":"2026-12-18T05:54:16.044Z","seat":1,"deviceTransfer":"房间与规则","trainingTruth":false}
+{"segment":4,"line":10,"at":"2026-12-18T05:54:19.937Z","seat":1,"deviceTransfer":"在本设备取得控制权","trainingTruth":false}
+{"segment":4,"line":11,"at":"2026-12-18T05:54:30.214Z","seat":1,"deviceTransfer":"本设备已取得控制权","trainingTruth":false}
+{"segment":4,"line":12,"at":"2026-12-18T05:54:31.371Z","seat":1,"deviceTransfer":"战桌","trainingTruth":false}
+{"segment":4,"line":13,"at":"2026-12-18T05:54:35.093Z","seat":1,"deviceTransfer":"教操作","trainingTruth":false}
+{"segment":4,"line":14,"at":"2026-12-18T05:54:35.100Z","resume":true,"description":"正常恢复原双人房，未重复开局问答","trainingTruth":false}
+{"segment":4,"line":15,"at":"2026-12-18T05:54:35.142Z","seat":0,"hint":"点「行动」。查看本席的行动列表。","revision":"状态修订 12","label":"行动","trainingTruth":false}
+{"segment":4,"line":16,"at":"2026-12-18T05:54:36.161Z","seat":0,"hint":"若还想行动，先选单位。若放弃本阶段其余行动，点「本阶段 Pass」。预览放弃本阶段其余行动。","revision":"状态修订 12","label":"本阶段 Pass","trainingTruth":false}
+{"segment":4,"line":17,"at":"2026-12-18T05:55:08.683Z","seat":0,"hint":"这会放弃本阶段剩余行动。确定后再点「确认本阶段 Pass」。等待裁判确认本阶段放弃。","revision":"状态修订 12","label":"确认本阶段 Pass","trainingTruth":false}
+{"segment":4,"line":18,"at":"2026-12-18T06:11:44.162Z","seat":0,"hint":"战桌当前只读。点「刷新权威并重新校验」。等回放校验通过后核对当前状态。","revision":"状态修订 13","label":"刷新权威并重新校验","trainingTruth":false}
+{"segment":4,"line":19,"at":"2026-12-18T06:13:02.901Z","seat":1,"hint":"点「行动」。查看本席的行动列表。","revision":"状态修订 13","label":"行动","trainingTruth":false}
+{"segment":4,"line":20,"at":"2026-12-18T06:13:14.479Z","seat":1,"hint":"若还想行动，先选单位。若放弃本阶段其余行动，点「本阶段 Pass」。预览放弃本阶段其余行动。","revision":"状态修订 13","label":"本阶段 Pass","trainingTruth":false}
+{"segment":4,"line":21,"at":"2026-12-18T06:16:33.936Z","seat":1,"blocked":true,"hint":"若还想行动，先选单位。若放弃本阶段其余行动，点「本阶段 Pass」。预览放弃本阶段其余行动。","revision":"状态修订 13","label":"本阶段 Pass","trainingTruth":false}
+{"segment":4,"line":22,"at":"2026-12-18T06:16:33.958Z","seat":0,"blocked":true,"hint":"当前等对方。等行动权或反应窗口交到你这边再操作。","revision":"状态修订 13","wait":true,"trainingTruth":false}
+{"segment":4,"line":23,"at":"2026-12-18T06:16:33.975Z","seat":1,"blocked":true,"hint":"若还想行动，先选单位。若放弃本阶段其余行动，点「本阶段 Pass」。预览放弃本阶段其余行动。","revision":"状态修订 13","label":"本阶段 Pass","trainingTruth":false}
+{"segment":4,"line":24,"at":"2026-12-18T06:18:29.127Z","seat":1,"hint":"若还想行动，先选单位。若放弃本阶段其余行动，点「本阶段 Pass」。预览放弃本阶段其余行动。","revision":"状态修订 13","label":"本阶段 Pass","trainingTruth":false}
+{"segment":4,"line":25,"at":"2026-12-18T06:21:38.710Z","seat":1,"blocked":true,"hint":"若还想行动，先选单位。若放弃本阶段其余行动，点「本阶段 Pass」。预览放弃本阶段其余行动。","revision":"状态修订 13","label":"本阶段 Pass","trainingTruth":false}
+{"segment":5,"line":1,"at":"2026-12-18T06:27:01.952Z","used":4,"max":5,"model":"deepseek-flash","trainingTruth":false}
+{"segment":5,"line":2,"at":"2026-12-18T06:30:16.930Z","seat":0,"deviceTransfer":"begin","hint":"另一设备持有控制权。确认要从本设备继续时，打开「房间与规则」点「在本设备取得控制权」。原设备会失去操作权。成功后回「战桌」，重新打开「教操作」。","revision":"状态修订 13","trainingTruth":false}
+{"segment":5,"line":3,"at":"2026-12-18T06:30:17.097Z","seat":0,"deviceTransfer":"房间与规则","trainingTruth":false}
+{"segment":5,"line":4,"at":"2026-12-18T06:30:18.951Z","seat":0,"deviceTransfer":"在本设备取得控制权","trainingTruth":false}
+{"segment":5,"line":5,"at":"2026-12-18T06:30:25.788Z","seat":0,"deviceTransfer":"本设备已取得控制权","trainingTruth":false}
+{"segment":5,"line":6,"at":"2026-12-18T06:30:28.270Z","seat":0,"deviceTransfer":"战桌","trainingTruth":false}
+{"segment":5,"line":7,"at":"2026-12-18T06:31:05.186Z","seat":0,"deviceTransfer":"教操作","trainingTruth":false}
+{"segment":5,"line":8,"at":"2026-12-18T06:31:05.213Z","seat":1,"deviceTransfer":"begin","hint":"另一设备持有控制权。确认要从本设备继续时，打开「房间与规则」点「在本设备取得控制权」。原设备会失去操作权。成功后回「战桌」，重新打开「教操作」。","revision":"状态修订 13","trainingTruth":false}
+{"segment":5,"line":9,"at":"2026-12-18T06:31:05.391Z","seat":1,"deviceTransfer":"房间与规则","trainingTruth":false}
+{"segment":5,"line":10,"at":"2026-12-18T06:31:07.786Z","seat":1,"deviceTransfer":"在本设备取得控制权","trainingTruth":false}
+{"segment":5,"line":11,"at":"2026-12-18T06:31:16.151Z","seat":1,"deviceTransfer":"本设备已取得控制权","trainingTruth":false}
+{"segment":5,"line":12,"at":"2026-12-18T06:31:19.397Z","seat":1,"deviceTransfer":"战桌","trainingTruth":false}
+{"segment":5,"line":13,"at":"2026-12-18T06:31:22.525Z","seat":1,"deviceTransfer":"教操作","trainingTruth":false}
+{"segment":5,"line":14,"at":"2026-12-18T06:31:22.536Z","resume":true,"description":"正常恢复原双人房，未重复开局问答","trainingTruth":false}
+{"segment":5,"line":15,"at":"2026-12-18T06:31:22.596Z","seat":1,"hint":"点「行动」。查看本席的行动列表。","revision":"状态修订 13","label":"行动","trainingTruth":false}
+{"segment":5,"line":16,"at":"2026-12-18T06:31:23.331Z","seat":1,"hint":"若还想行动，先选单位。若放弃本阶段其余行动，点「本阶段 Pass」。预览放弃本阶段其余行动。","revision":"状态修订 13","label":"本阶段 Pass","trainingTruth":false}
+{"segment":5,"line":17,"at":"2026-12-18T06:32:56.736Z","seat":1,"hint":"这会放弃本阶段剩余行动。确定后再点「确认本阶段 Pass」。等待裁判确认本阶段放弃。","revision":"状态修订 13","label":"确认本阶段 Pass","trainingTruth":false}
+{"segment":5,"line":18,"at":"2026-12-18T06:49:15.518Z","seat":0,"hint":"点「行动」。查看本席的行动列表。","revision":"状态修订 14","label":"行动","trainingTruth":false}
+{"segment":5,"line":19,"at":"2026-12-18T06:49:16.358Z","seat":0,"hint":"先判定各任务标记的控制方，暂时还没计分。点「预览」。先看预览，尚未执行。","revision":"状态修订 14","label":"预览","trainingTruth":false}
+{"segment":5,"line":20,"at":"2026-12-18T06:49:55.775Z","seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。等待裁判返回执行结果。","revision":"状态修订 14","label":"确认并应用","trainingTruth":false}
+{"segment":5,"line":21,"at":"2026-12-18T06:52:43.194Z","seat":0,"hint":"按本局任务计分，核对双方分数的变化。点「预览」。先看预览，尚未执行。","revision":"状态修订 15","label":"预览","trainingTruth":false}
+{"segment":5,"line":22,"at":"2026-12-18T06:53:16.936Z","seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。等待裁判返回执行结果。","revision":"状态修订 15","label":"确认并应用","trainingTruth":false}
+{"segment":5,"line":23,"at":"2026-12-18T06:56:11.725Z","seat":0,"hint":"计分后检查是否达成胜利条件。点「预览」。先看预览，尚未执行。","revision":"状态修订 16","label":"预览","trainingTruth":false}
+{"segment":5,"line":24,"at":"2026-12-18T06:56:51.317Z","seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。等待裁判返回执行结果。","revision":"状态修订 16","label":"确认并应用","trainingTruth":false}
+{"segment":5,"line":25,"at":"2026-12-18T06:59:31.562Z","seat":0,"hint":"处理回合结束时的效果。点「预览」。先看预览，尚未执行。","revision":"状态修订 17","label":"预览","trainingTruth":false}
+{"segment":5,"line":26,"at":"2026-12-18T07:00:18.191Z","seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。等待裁判返回执行结果。","revision":"状态修订 17","label":"确认并应用","trainingTruth":false}
+{"segment":5,"line":27,"at":"2026-12-18T07:03:26.447Z","seat":0,"hint":"清理本轮状态，刷新下一轮资源。点「预览」。先看预览，尚未执行。","revision":"状态修订 18","label":"预览","trainingTruth":false}
+{"segment":5,"line":28,"at":"2026-12-18T07:04:29.148Z","seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。等待裁判返回执行结果。","revision":"状态修订 18","label":"确认并应用","trainingTruth":false}
+{"segment":5,"line":29,"at":"2026-12-18T07:07:43.600Z","seat":0,"hint":"确定下一轮先手。确认后看轮数和比分。点「预览」。先看预览，尚未执行。","revision":"状态修订 19","label":"预览","trainingTruth":false}
+{"segment":5,"line":30,"at":"2026-12-18T07:08:16.375Z","seat":0,"hint":"现在只是预览。核对动作、位置与代价，符合你的选择再点「确认并应用」。等待裁判返回执行结果。","revision":"状态修订 19","label":"确认并应用","trainingTruth":false}
+{"segment":5,"line":31,"at":"2026-12-18T07:10:32.136Z","seat":0,"hint":"第一轮已结算。P1 0 ∶ 0 P2。请在战局状态核对得分。","revision":"状态修订 20","done":true,"trainingTruth":false}
+{"segment":5,"line":32,"at":"2026-12-18T07:11:04.276Z","question":"雷诺长官，第一轮已经结算了吗？我在哪儿核对，为什么是现在这个比分？","reply":"吉姆·雷诺 · 新兵，第一轮已经结算了，比分是0比0。去计分记录里核对：首轮只有摧毁敌方补给才得分，控点从第二轮才开始算，所以现在还是零。眼下是第二轮回合开始，先处理回合开始，再进移动。","mode":"table","step":"complete","revision":20,"tools":["read_room","rules_quick_view","read_mission","read_combat_timeline"],"fallback":false,"seconds":23.7,"trainingTruth":false}
+{"segment":5,"line":33,"at":"2026-12-18T07:11:04.279Z","used":5,"remaining":0,"model":"deepseek-flash","trainingTruth":false}
+{"segment":5,"line":34,"at":"2026-12-18T07:11:04.375Z","seat":0,"statusPanel":true,"hint":"第一轮已结算。P1 0 ∶ 0 P2。请在战局状态核对得分。","trainingTruth":false}
+{"segment":5,"line":35,"at":"2026-12-18T07:11:04.482Z","seat":1,"statusPanel":true,"hint":"第一轮已结算。P1 0 ∶ 0 P2。请在战局状态核对得分。","trainingTruth":false}
+{"segment":5,"line":36,"at":"2026-12-18T07:11:18.991Z","seat":"player1","revision":20,"round":2,"phase":"start_of_round","deployed":1,"scores":{"player1":0,"player2":0},"replayed":20,"trainingTruth":false}
+{"segment":5,"line":37,"at":"2026-12-18T07:11:32.622Z","seat":"player2","revision":20,"round":2,"phase":"start_of_round","deployed":1,"scores":{"player1":0,"player2":0},"replayed":20,"trainingTruth":false}
+{"segment":5,"line":38,"at":"2026-12-18T07:11:33.198Z","matched":true,"trainingTruth":false}

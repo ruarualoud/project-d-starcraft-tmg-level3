@@ -1,3 +1,4 @@
+import { copyRulesStateV1, prepareTerrainWriteV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { assertOfficialSelectedRosterRunReadyV1 } from './official-selected-roster-spatial-action-runtime-v1.mjs';
 import { WRATH } from '../source-data/official-alarak-source-v1.mjs';
 import { alarakPaymentChoices, payAlarakDamage, highlordLostSupply } from './official-alarak-payment-v1.mjs';
@@ -1300,7 +1301,7 @@ function supportAndGrass(state, actor, placements) {
     grassRemovedTerrainIds: [...grass].sort() };
 }
 function projectGeometry(state, actor, placements, ignoredTerrainIds) {
-  const projected = clone(state);
+  const projected = copyRulesStateV1(state);
   const piece = projected.pieces.find((entry) => entry.id === actor.id);
   piece.isOnField = true; piece.isInReserves = false;
   for (const model of piece.models) {
@@ -1526,7 +1527,7 @@ export function applyOfficialNonEntryEdgeDeployPlanV1(input = {}) {
     || plan.schema !== "starcraft_tmg_official_non_entry_edge_deploy_geometry_plan_v1"
     || plan.geometryPlanHash !== hashStarcraftTmgContract(without(plan,
       ["geometryPlanHash"]))) fail("NON_ENTRY_EDGE_DEPLOY_GEOMETRY_PLAN_INVALID");
-  const state = clone(input.state);
+  const state = copyRulesStateV1(input.state);
   const actor = state.pieces?.find((entry) => entry.id === plan.pieceId);
   if (!livePiece(actor) || actor.isOnField === true || actor.isInReserves !== true) {
     fail("NON_ENTRY_EDGE_DEPLOY_RESERVE_UNIT_REQUIRED", plan.pieceId);
@@ -1775,6 +1776,7 @@ function placeActor(state, actor, plan) {
     coherencyRangeMilliInches: plan.geometryPlan.coherencyRangeMilliInches };
   actor.lastLeadingModelId = plan.geometryPlan.leadingModelId;
   actor.lastRelocationAbilityPlanHash = plan.planHash;
+  prepareTerrainWriteV1(state, plan.geometryPlan.grassRemovedTerrainIds);
   for (const terrainId of plan.geometryPlan.grassRemovedTerrainIds) {
     const terrain = state.board.terrain.find((entry) => entry.id === terrainId);
     if (terrain) terrain.isRemoved = true;
@@ -1931,7 +1933,7 @@ function settleRelocation(bundle, state, action, route, events, options, committ
 }
 function apply(bundle, stateInput, { action, options } = {}) {
   const route = verifyAction(bundle, stateInput, action);
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   return settleRelocation(bundle, state, action, route, commitPayment(bundle, state, action, route), options);
 }
 
@@ -2044,7 +2046,7 @@ function query(bundle, state, request = {}) {
 function lifecycle(stateInput, request = {}) {
   const eventKind = String(request.eventKind || "");
   if (!new Set(["round_end", "cleanup_and_refresh"]).has(eventKind)) return null;
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   const before = state.board?.deploymentEdgeLocks?.length || 0;
   state.board.deploymentEdgeLocks = (state.board?.deploymentEdgeLocks || []).filter((entry) => (
     eventKind === "round_end" ? entry.expiresAt !== "round_end" : false));
@@ -2087,7 +2089,7 @@ export function createOfficialRelocationFamilyAdapterV1(bundle) {
       const route = verifyAction(bundle, stateInput, action);
       if (!PLACEMENT_EFFECTS.has(route.effectKind) || route.movesOwnScarab
         || action.relocationPlan.geometryPlan?.pieceId !== action.pieceId) fail("RELOCATION_COMMITTED_SET_INVALID");
-      const state = clone(stateInput);
+      const state = copyRulesStateV1(stateInput);
       const events = commitPayment(bundle, state, action, route);
       recordActiveUse(state, action, route);
       return { state, events };
@@ -2097,7 +2099,7 @@ export function createOfficialRelocationFamilyAdapterV1(bundle) {
     settleCommittedSet(stateInput, original, parameters, options) {
       const { action } = prepareCommittedSet(bundle, stateInput, original, parameters);
       const route = bundle.routes.find(row => row.definitionId === action.definitionId);
-      return settleRelocation(bundle, clone(stateInput), action, route, [], options, true);
+      return settleRelocation(bundle, copyRulesStateV1(stateInput), action, route, [], options, true);
     },
     query: (state, request = {}) => query(bundle, state, request),
     lifecycle: (state, request = {}) => lifecycle(state, request),

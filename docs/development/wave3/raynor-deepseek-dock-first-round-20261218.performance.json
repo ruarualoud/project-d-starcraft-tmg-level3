@@ -1,0 +1,1133 @@
+{
+  "schema": "teacher-first-round-20261218",
+  "timeUnit": "millisecond",
+  "info": {
+    "locationClicks": 0,
+    "recoveryClicks": 0,
+    "gaps": [],
+    "inputs": 50,
+    "matched": true,
+    "captured": true,
+    "bySeat": [
+      35,
+      15
+    ],
+    "duplicate": 0,
+    "blocked": 0,
+    "errors": 0,
+    "questionCount": 5,
+    "modelAnswers": 4,
+    "shots": 66,
+    "missingShots": 0,
+    "verified": [
+      {
+        "at": "2026-12-18T14:13:10.915Z",
+        "seat": "player1",
+        "revision": 20,
+        "round": 2,
+        "phase": "start_of_round",
+        "deployed": 1,
+        "scores": {
+          "player1": 0,
+          "player2": 0
+        },
+        "replayed": 20,
+        "trainingTruth": false
+      },
+      {
+        "at": "2026-12-18T14:13:12.016Z",
+        "seat": "player2",
+        "revision": 20,
+        "round": 2,
+        "phase": "start_of_round",
+        "deployed": 1,
+        "scores": {
+          "player1": 0,
+          "player2": 0
+        },
+        "replayed": 20,
+        "trainingTruth": false
+      }
+    ],
+    "routeMatches": true
+  },
+  "baseline": {
+    "ready": "2026-12-18T09:27:47.147Z",
+    "reviewed": "2026-12-18T10:59:32.931Z",
+    "roundMs": 5505784,
+    "fromServerCreateMs": 5898662,
+    "toFirstPromptMs": 40559,
+    "passPairMs": 1194857,
+    "measuredCommonUnionMs": 4080229,
+    "measuredAllUnionMs": 4080229,
+    "requests": {
+      "workbench": {
+        "n": 45,
+        "totalMs": 976416,
+        "medianMs": 7772,
+        "p95Ms": 126998,
+        "maxMs": 316942
+      },
+      "legal-space": {
+        "n": 43,
+        "totalMs": 1269914,
+        "medianMs": 15946,
+        "p95Ms": 137340,
+        "maxMs": 334508
+      },
+      "turns": {
+        "n": 5,
+        "totalMs": 41544,
+        "medianMs": 7854,
+        "p95Ms": 10163,
+        "maxMs": 10163
+      },
+      "preview": {
+        "n": 20,
+        "totalMs": 1236374,
+        "medianMs": 29413,
+        "p95Ms": 256465,
+        "maxMs": 281218
+      },
+      "confirm": {
+        "n": 20,
+        "totalMs": 134834,
+        "medianMs": 6002,
+        "p95Ms": 9533,
+        "maxMs": 10757
+      },
+      "control-lease": {
+        "n": 2,
+        "totalMs": 12596,
+        "medianMs": 4676,
+        "p95Ms": 7920,
+        "maxMs": 7920
+      },
+      "apply": {
+        "n": 20,
+        "totalMs": 922879,
+        "medianMs": 27207,
+        "p95Ms": 142304,
+        "maxMs": 263944
+      },
+      "replay": {
+        "n": 20,
+        "totalMs": 1514360,
+        "medianMs": 38926,
+        "p95Ms": 258533,
+        "maxMs": 359457
+      }
+    },
+    "applyGap": {
+      "n": 20,
+      "totalMs": 682171,
+      "medianMs": 30942,
+      "p95Ms": 44808,
+      "maxMs": 55444
+    },
+    "confirmNext": {
+      "n": 20,
+      "totalMs": 3795596,
+      "medianMs": 150825,
+      "p95Ms": 338145,
+      "maxMs": 542491
+    },
+    "passNext": {
+      "n": 6,
+      "totalMs": 1578709,
+      "medianMs": 214562,
+      "p95Ms": 542491,
+      "maxMs": 542491
+    },
+    "pairs": [
+      {
+        "afterRevision": 1,
+        "seat": "P1",
+        "confirmInput": 3,
+        "label": "确认并应用",
+        "previewMs": 24208,
+        "confirmMs": 9533,
+        "applyMs": 27207,
+        "replayMs": 30976,
+        "applyToReplayStartMs": 29028,
+        "confirmToNextPromptMs": 157715
+      },
+      {
+        "afterRevision": 2,
+        "seat": "P1",
+        "confirmInput": 5,
+        "label": "确认并应用",
+        "previewMs": 13228,
+        "confirmMs": 6302,
+        "applyMs": 21941,
+        "replayMs": 28137,
+        "applyToReplayStartMs": 30924,
+        "confirmToNextPromptMs": 147043
+      },
+      {
+        "afterRevision": 3,
+        "seat": "P1",
+        "confirmInput": 10,
+        "label": "确认并应用",
+        "previewMs": 29413,
+        "confirmMs": 5330,
+        "applyMs": 22902,
+        "replayMs": 34737,
+        "applyToReplayStartMs": 30764,
+        "confirmToNextPromptMs": 143739
+      },
+      {
+        "afterRevision": 4,
+        "seat": "P1",
+        "confirmInput": 12,
+        "label": "确认结束激活",
+        "previewMs": 34166,
+        "confirmMs": 8969,
+        "applyMs": 33290,
+        "replayMs": 44788,
+        "applyToReplayStartMs": 28572,
+        "confirmToNextPromptMs": 108382
+      },
+      {
+        "afterRevision": 5,
+        "seat": "P2",
+        "confirmInput": 18,
+        "label": "确认并应用",
+        "previewMs": 42096,
+        "confirmMs": 5405,
+        "applyMs": 26720,
+        "replayMs": 38926,
+        "applyToReplayStartMs": 32001,
+        "confirmToNextPromptMs": 338145
+      },
+      {
+        "afterRevision": 6,
+        "seat": "P2",
+        "confirmInput": 20,
+        "label": "确认结束激活",
+        "previewMs": 37545,
+        "confirmMs": 6002,
+        "applyMs": 27182,
+        "replayMs": 50732,
+        "applyToReplayStartMs": 33671,
+        "confirmToNextPromptMs": 135501
+      },
+      {
+        "afterRevision": 7,
+        "seat": "P1",
+        "confirmInput": 22,
+        "label": "确认本阶段 Pass",
+        "previewMs": 21996,
+        "confirmMs": 5854,
+        "applyMs": 23368,
+        "replayMs": 32292,
+        "applyToReplayStartMs": 30623,
+        "confirmToNextPromptMs": 91862
+      },
+      {
+        "afterRevision": 8,
+        "seat": "P2",
+        "confirmInput": 24,
+        "label": "确认本阶段 Pass",
+        "previewMs": 29921,
+        "confirmMs": 7047,
+        "applyMs": 32859,
+        "replayMs": 19658,
+        "applyToReplayStartMs": 32239,
+        "confirmToNextPromptMs": 100171
+      },
+      {
+        "afterRevision": 9,
+        "seat": "P1",
+        "confirmInput": 26,
+        "label": "确认并应用",
+        "previewMs": 14625,
+        "confirmMs": 4726,
+        "applyMs": 17034,
+        "replayMs": 28734,
+        "applyToReplayStartMs": 25345,
+        "confirmToNextPromptMs": 117933
+      },
+      {
+        "afterRevision": 10,
+        "seat": "P1",
+        "confirmInput": 28,
+        "label": "确认本阶段 Pass",
+        "previewMs": 17447,
+        "confirmMs": 9255,
+        "applyMs": 34885,
+        "replayMs": 359457,
+        "applyToReplayStartMs": 55444,
+        "confirmToNextPromptMs": 542491
+      },
+      {
+        "afterRevision": 11,
+        "seat": "P2",
+        "confirmInput": 30,
+        "label": "确认本阶段 Pass",
+        "previewMs": 281218,
+        "confirmMs": 5778,
+        "applyMs": 263944,
+        "replayMs": 258533,
+        "applyToReplayStartMs": 30942,
+        "confirmToNextPromptMs": 331931
+      },
+      {
+        "afterRevision": 12,
+        "seat": "P1",
+        "confirmInput": 32,
+        "label": "确认并应用",
+        "previewMs": 256465,
+        "confirmMs": 7764,
+        "applyMs": 23104,
+        "replayMs": 41841,
+        "applyToReplayStartMs": 34564,
+        "confirmToNextPromptMs": 154691
+      },
+      {
+        "afterRevision": 13,
+        "seat": "P1",
+        "confirmInput": 34,
+        "label": "确认本阶段 Pass",
+        "previewMs": 32168,
+        "confirmMs": 10757,
+        "applyMs": 29625,
+        "replayMs": 154313,
+        "applyToReplayStartMs": 40261,
+        "confirmToNextPromptMs": 297692
+      },
+      {
+        "afterRevision": 14,
+        "seat": "P2",
+        "confirmInput": 36,
+        "label": "确认本阶段 Pass",
+        "previewMs": 141214,
+        "confirmMs": 5852,
+        "applyMs": 142304,
+        "replayMs": 139031,
+        "applyToReplayStartMs": 36020,
+        "confirmToNextPromptMs": 214562
+      },
+      {
+        "afterRevision": 15,
+        "seat": "P1",
+        "confirmInput": 38,
+        "label": "确认并应用",
+        "previewMs": 136583,
+        "confirmMs": 5421,
+        "applyMs": 23834,
+        "replayMs": 32632,
+        "applyToReplayStartMs": 29291,
+        "confirmToNextPromptMs": 135897
+      },
+      {
+        "afterRevision": 16,
+        "seat": "P1",
+        "confirmInput": 40,
+        "label": "确认并应用",
+        "previewMs": 22187,
+        "confirmMs": 6659,
+        "applyMs": 33439,
+        "replayMs": 25615,
+        "applyToReplayStartMs": 30444,
+        "confirmToNextPromptMs": 151111
+      },
+      {
+        "afterRevision": 17,
+        "seat": "P1",
+        "confirmInput": 42,
+        "label": "确认并应用",
+        "previewMs": 16550,
+        "confirmMs": 7118,
+        "applyMs": 29646,
+        "replayMs": 34938,
+        "applyToReplayStartMs": 35546,
+        "confirmToNextPromptMs": 150825
+      },
+      {
+        "afterRevision": 18,
+        "seat": "P1",
+        "confirmInput": 44,
+        "label": "确认并应用",
+        "previewMs": 27205,
+        "confirmMs": 6585,
+        "applyMs": 39594,
+        "replayMs": 53773,
+        "applyToReplayStartMs": 44808,
+        "confirmToNextPromptMs": 191231
+      },
+      {
+        "afterRevision": 19,
+        "seat": "P1",
+        "confirmInput": 46,
+        "label": "确认并应用",
+        "previewMs": 38535,
+        "confirmMs": 4863,
+        "applyMs": 44788,
+        "replayMs": 63637,
+        "applyToReplayStartMs": 30485,
+        "confirmToNextPromptMs": 203974
+      },
+      {
+        "afterRevision": 20,
+        "seat": "P1",
+        "confirmInput": 48,
+        "label": "确认并应用",
+        "previewMs": 19604,
+        "confirmMs": 5614,
+        "applyMs": 25213,
+        "replayMs": 41610,
+        "applyToReplayStartMs": 41199,
+        "confirmToNextPromptMs": 80700
+      }
+    ]
+  },
+  "current": {
+    "ready": "2026-12-18T14:03:10.157Z",
+    "reviewed": "2026-12-18T14:13:08.937Z",
+    "roundMs": 598780,
+    "fromServerCreateMs": 940328,
+    "toFirstPromptMs": 20592,
+    "passPairMs": 53103,
+    "measuredCommonUnionMs": 424698,
+    "measuredAllUnionMs": 506041,
+    "requests": {
+      "recovery-exchange": {
+        "n": 2,
+        "totalMs": 10896,
+        "medianMs": 4771,
+        "p95Ms": 6125,
+        "maxMs": 6125
+      },
+      "room": {
+        "n": 42,
+        "totalMs": 86887,
+        "medianMs": 1948,
+        "p95Ms": 3245,
+        "maxMs": 3390
+      },
+      "character-presentation": {
+        "n": 42,
+        "totalMs": 4659,
+        "medianMs": 82,
+        "p95Ms": 200,
+        "maxMs": 308
+      },
+      "combat-timeline": {
+        "n": 42,
+        "totalMs": 98443,
+        "medianMs": 254,
+        "p95Ms": 9214,
+        "maxMs": 13489
+      },
+      "workbench": {
+        "n": 8,
+        "totalMs": 40318,
+        "medianMs": 3773,
+        "p95Ms": 10963,
+        "maxMs": 10963
+      },
+      "profile": {
+        "n": 14,
+        "totalMs": 9831,
+        "medianMs": 188,
+        "p95Ms": 6122,
+        "maxMs": 6122
+      },
+      "revision": {
+        "n": 119,
+        "totalMs": 312069,
+        "medianMs": 1706,
+        "p95Ms": 8286,
+        "maxMs": 12649
+      },
+      "legal-space": {
+        "n": 40,
+        "totalMs": 145554,
+        "medianMs": 3190,
+        "p95Ms": 9349,
+        "maxMs": 13085
+      },
+      "status": {
+        "n": 1,
+        "totalMs": 406,
+        "medianMs": 406,
+        "p95Ms": 406,
+        "maxMs": 406
+      },
+      "catalogue": {
+        "n": 1,
+        "totalMs": 154,
+        "medianMs": 154,
+        "p95Ms": 154,
+        "maxMs": 154
+      },
+      "active": {
+        "n": 1,
+        "totalMs": 476,
+        "medianMs": 476,
+        "p95Ms": 476,
+        "maxMs": 476
+      },
+      "conversations": {
+        "n": 1,
+        "totalMs": 916,
+        "medianMs": 916,
+        "p95Ms": 916,
+        "maxMs": 916
+      },
+      "turns": {
+        "n": 5,
+        "totalMs": 28337,
+        "medianMs": 4895,
+        "p95Ms": 7328,
+        "maxMs": 7328
+      },
+      "preview": {
+        "n": 20,
+        "totalMs": 85217,
+        "medianMs": 3668,
+        "p95Ms": 6057,
+        "maxMs": 7233
+      },
+      "confirm": {
+        "n": 20,
+        "totalMs": 51105,
+        "medianMs": 2498,
+        "p95Ms": 2976,
+        "maxMs": 3037
+      },
+      "control-lease": {
+        "n": 2,
+        "totalMs": 5579,
+        "medianMs": 2751,
+        "p95Ms": 2828,
+        "maxMs": 2828
+      },
+      "apply": {
+        "n": 20,
+        "totalMs": 103284,
+        "medianMs": 4730,
+        "p95Ms": 9137,
+        "maxMs": 9476
+      },
+      "replay": {
+        "n": 20,
+        "totalMs": 125792,
+        "medianMs": 5211,
+        "p95Ms": 12641,
+        "maxMs": 13212
+      }
+    },
+    "applyGap": {
+      "n": 20,
+      "totalMs": 116901,
+      "medianMs": 5602,
+      "p95Ms": 7879,
+      "maxMs": 7949
+    },
+    "confirmNext": {
+      "n": 20,
+      "totalMs": 454470,
+      "medianMs": 22186,
+      "p95Ms": 32853,
+      "maxMs": 35395
+    },
+    "passNext": {
+      "n": 6,
+      "totalMs": 126424,
+      "medianMs": 18878,
+      "p95Ms": 26542,
+      "maxMs": 26542
+    },
+    "pairs": [
+      {
+        "afterRevision": 1,
+        "seat": "P1",
+        "confirmInput": 3,
+        "label": "确认并应用",
+        "previewMs": 4583,
+        "confirmMs": 2755,
+        "applyMs": 5324,
+        "replayMs": 12641,
+        "applyToReplayStartMs": 6660,
+        "confirmToNextPromptMs": 32853
+      },
+      {
+        "afterRevision": 2,
+        "seat": "P1",
+        "confirmInput": 5,
+        "label": "确认并应用",
+        "previewMs": 3405,
+        "confirmMs": 2465,
+        "applyMs": 3905,
+        "replayMs": 5211,
+        "applyToReplayStartMs": 6003,
+        "confirmToNextPromptMs": 20482
+      },
+      {
+        "afterRevision": 3,
+        "seat": "P1",
+        "confirmInput": 10,
+        "label": "确认并应用",
+        "previewMs": 7233,
+        "confirmMs": 2976,
+        "applyMs": 6536,
+        "replayMs": 6656,
+        "applyToReplayStartMs": 6302,
+        "confirmToNextPromptMs": 26365
+      },
+      {
+        "afterRevision": 4,
+        "seat": "P1",
+        "confirmInput": 12,
+        "label": "确认结束激活",
+        "previewMs": 5389,
+        "confirmMs": 2924,
+        "applyMs": 5363,
+        "replayMs": 4895,
+        "applyToReplayStartMs": 7879,
+        "confirmToNextPromptMs": 26196
+      },
+      {
+        "afterRevision": 5,
+        "seat": "P2",
+        "confirmInput": 18,
+        "label": "确认并应用",
+        "previewMs": 6057,
+        "confirmMs": 2808,
+        "applyMs": 5046,
+        "replayMs": 4826,
+        "applyToReplayStartMs": 6144,
+        "confirmToNextPromptMs": 24152
+      },
+      {
+        "afterRevision": 6,
+        "seat": "P2",
+        "confirmInput": 20,
+        "label": "确认结束激活",
+        "previewMs": 3151,
+        "confirmMs": 2726,
+        "applyMs": 4284,
+        "replayMs": 3334,
+        "applyToReplayStartMs": 5799,
+        "confirmToNextPromptMs": 25038
+      },
+      {
+        "afterRevision": 7,
+        "seat": "P1",
+        "confirmInput": 22,
+        "label": "确认本阶段 Pass",
+        "previewMs": 3113,
+        "confirmMs": 2613,
+        "applyMs": 3343,
+        "replayMs": 4077,
+        "applyToReplayStartMs": 5434,
+        "confirmToNextPromptMs": 16876
+      },
+      {
+        "afterRevision": 8,
+        "seat": "P2",
+        "confirmInput": 24,
+        "label": "确认本阶段 Pass",
+        "previewMs": 3521,
+        "confirmMs": 2323,
+        "applyMs": 9137,
+        "replayMs": 10134,
+        "applyToReplayStartMs": 4559,
+        "confirmToNextPromptMs": 26542
+      },
+      {
+        "afterRevision": 9,
+        "seat": "P1",
+        "confirmInput": 26,
+        "label": "确认并应用",
+        "previewMs": 3297,
+        "confirmMs": 2332,
+        "applyMs": 3984,
+        "replayMs": 10443,
+        "applyToReplayStartMs": 4339,
+        "confirmToNextPromptMs": 24872
+      },
+      {
+        "afterRevision": 10,
+        "seat": "P1",
+        "confirmInput": 28,
+        "label": "确认本阶段 Pass",
+        "previewMs": 4747,
+        "confirmMs": 2711,
+        "applyMs": 4730,
+        "replayMs": 5368,
+        "applyToReplayStartMs": 6628,
+        "confirmToNextPromptMs": 25233
+      },
+      {
+        "afterRevision": 11,
+        "seat": "P2",
+        "confirmInput": 30,
+        "label": "确认本阶段 Pass",
+        "previewMs": 5265,
+        "confirmMs": 2163,
+        "applyMs": 3750,
+        "replayMs": 5162,
+        "applyToReplayStartMs": 5475,
+        "confirmToNextPromptMs": 16709
+      },
+      {
+        "afterRevision": 12,
+        "seat": "P1",
+        "confirmInput": 32,
+        "label": "确认并应用",
+        "previewMs": 2826,
+        "confirmMs": 2171,
+        "applyMs": 3427,
+        "replayMs": 2678,
+        "applyToReplayStartMs": 4928,
+        "confirmToNextPromptMs": 15371
+      },
+      {
+        "afterRevision": 13,
+        "seat": "P1",
+        "confirmInput": 34,
+        "label": "确认本阶段 Pass",
+        "previewMs": 3668,
+        "confirmMs": 2435,
+        "applyMs": 5372,
+        "replayMs": 2995,
+        "applyToReplayStartMs": 5888,
+        "confirmToNextPromptMs": 18878
+      },
+      {
+        "afterRevision": 14,
+        "seat": "P2",
+        "confirmInput": 36,
+        "label": "确认本阶段 Pass",
+        "previewMs": 3516,
+        "confirmMs": 3037,
+        "applyMs": 5670,
+        "replayMs": 5763,
+        "applyToReplayStartMs": 7383,
+        "confirmToNextPromptMs": 22186
+      },
+      {
+        "afterRevision": 15,
+        "seat": "P1",
+        "confirmInput": 38,
+        "label": "确认并应用",
+        "previewMs": 4759,
+        "confirmMs": 2675,
+        "applyMs": 4956,
+        "replayMs": 4136,
+        "applyToReplayStartMs": 5263,
+        "confirmToNextPromptMs": 19076
+      },
+      {
+        "afterRevision": 16,
+        "seat": "P1",
+        "confirmInput": 40,
+        "label": "确认并应用",
+        "previewMs": 3417,
+        "confirmMs": 2096,
+        "applyMs": 9476,
+        "replayMs": 13212,
+        "applyToReplayStartMs": 7949,
+        "confirmToNextPromptMs": 35395
+      },
+      {
+        "afterRevision": 17,
+        "seat": "P1",
+        "confirmInput": 42,
+        "label": "确认并应用",
+        "previewMs": 4032,
+        "confirmMs": 2498,
+        "applyMs": 4390,
+        "replayMs": 9199,
+        "applyToReplayStartMs": 5180,
+        "confirmToNextPromptMs": 23944
+      },
+      {
+        "afterRevision": 18,
+        "seat": "P1",
+        "confirmInput": 44,
+        "label": "确认并应用",
+        "previewMs": 4208,
+        "confirmMs": 2309,
+        "applyMs": 4387,
+        "replayMs": 5262,
+        "applyToReplayStartMs": 5602,
+        "confirmToNextPromptMs": 19681
+      },
+      {
+        "afterRevision": 19,
+        "seat": "P1",
+        "confirmInput": 46,
+        "label": "确认并应用",
+        "previewMs": 5732,
+        "confirmMs": 2763,
+        "applyMs": 6070,
+        "replayMs": 5644,
+        "applyToReplayStartMs": 5269,
+        "confirmToNextPromptMs": 22126
+      },
+      {
+        "afterRevision": 20,
+        "seat": "P1",
+        "confirmInput": 48,
+        "label": "确认并应用",
+        "previewMs": 3298,
+        "confirmMs": 2325,
+        "applyMs": 4134,
+        "replayMs": 4156,
+        "applyToReplayStartMs": 4217,
+        "confirmToNextPromptMs": 12495
+      }
+    ]
+  },
+  "referee": {
+    "before": [
+      {
+        "label": "open",
+        "wallMs": 111638,
+        "cpuMs": 39789,
+        "checks": {}
+      },
+      {
+        "label": "load",
+        "wallMs": 5076,
+        "cpuMs": 1729,
+        "checks": {}
+      },
+      {
+        "label": "cold9",
+        "wallMs": 30667,
+        "cpuMs": 10223,
+        "checks": {
+          "other": 8,
+          "checkpoint": 1
+        }
+      },
+      {
+        "label": "pass1",
+        "wallMs": 36834,
+        "cpuMs": 12383,
+        "checks": {
+          "other": 7
+        }
+      },
+      {
+        "label": "pass2",
+        "wallMs": 523142,
+        "cpuMs": 170469,
+        "checks": {
+          "other": 7
+        }
+      },
+      {
+        "label": "hot",
+        "wallMs": 9371,
+        "cpuMs": 3267,
+        "checks": {
+          "other": 3
+        }
+      }
+    ],
+    "after": [
+      {
+        "label": "open",
+        "wallMs": 99142,
+        "cpuMs": 27493,
+        "checks": {}
+      },
+      {
+        "label": "load",
+        "wallMs": 2620,
+        "cpuMs": 1011,
+        "checks": {}
+      },
+      {
+        "label": "r1",
+        "wallMs": 6399,
+        "cpuMs": 1694,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r2",
+        "wallMs": 808,
+        "cpuMs": 275,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r3",
+        "wallMs": 4858,
+        "cpuMs": 1467,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r4",
+        "wallMs": 3221,
+        "cpuMs": 702,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r5",
+        "wallMs": 5062,
+        "cpuMs": 1196,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r6",
+        "wallMs": 2666,
+        "cpuMs": 705,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r7",
+        "wallMs": 2165,
+        "cpuMs": 604,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r8",
+        "wallMs": 2761,
+        "cpuMs": 726,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r9",
+        "wallMs": 1028,
+        "cpuMs": 288,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r10",
+        "wallMs": 6777,
+        "cpuMs": 1613,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r11",
+        "wallMs": 6649,
+        "cpuMs": 1833,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r12",
+        "wallMs": 977,
+        "cpuMs": 287,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r13",
+        "wallMs": 1866,
+        "cpuMs": 527,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r14",
+        "wallMs": 2494,
+        "cpuMs": 676,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r15",
+        "wallMs": 3482,
+        "cpuMs": 911,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r16",
+        "wallMs": 2623,
+        "cpuMs": 692,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r17",
+        "wallMs": 2281,
+        "cpuMs": 675,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r18",
+        "wallMs": 2809,
+        "cpuMs": 826,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r19",
+        "wallMs": 4603,
+        "cpuMs": 1249,
+        "checks": {
+          "other": 6
+        }
+      },
+      {
+        "label": "r20",
+        "wallMs": 2817,
+        "cpuMs": 560,
+        "checks": {
+          "other": 11,
+          "checkpoint": 1
+        }
+      }
+    ],
+    "all20Ms": 66346
+  },
+  "trainingTruth": false,
+  "independentReplay": {
+    "measurements": [
+      {
+        "label": "open",
+        "wallMs": 114159,
+        "cpuMs": 37904,
+        "checks": {}
+      },
+      {
+        "label": "load",
+        "wallMs": 5337,
+        "cpuMs": 1481,
+        "checks": {}
+      },
+      {
+        "label": "verify",
+        "wallMs": 77407,
+        "cpuMs": 24736,
+        "checks": {
+          "other": 145
+        }
+      }
+    ],
+    "count": 20,
+    "fromCheckpoint": 0,
+    "finalRound": 2,
+    "scores": {
+      "player1": 0,
+      "player2": 0
+    },
+    "allMatched": true,
+    "modifiedReceiptRejected": true,
+    "sourceWrites": 0,
+    "trainingTruth": false
+  },
+  "browserSessionMicrobenchmark": {
+    "before": {
+      "bytes": 6732506,
+      "results": [
+        {
+          "notifyCpuMs": 2728,
+          "notifyWallMs": 7171,
+          "withHashCpuMs": 2728,
+          "withHashWallMs": 7171
+        },
+        {
+          "notifyCpuMs": 2451,
+          "notifyWallMs": 5467,
+          "withHashCpuMs": 2451,
+          "withHashWallMs": 5467
+        },
+        {
+          "notifyCpuMs": 2495,
+          "notifyWallMs": 6810,
+          "withHashCpuMs": 2495,
+          "withHashWallMs": 6810
+        },
+        {
+          "notifyCpuMs": 2494,
+          "notifyWallMs": 7619,
+          "withHashCpuMs": 2494,
+          "withHashWallMs": 7619
+        }
+      ]
+    },
+    "after": {
+      "bytes": 6732506,
+      "results": [
+        {
+          "notifyCpuMs": 45,
+          "notifyWallMs": 101,
+          "withHashCpuMs": 1921,
+          "withHashWallMs": 5430
+        },
+        {
+          "notifyCpuMs": 19,
+          "notifyWallMs": 34,
+          "withHashCpuMs": 1826,
+          "withHashWallMs": 5525
+        },
+        {
+          "notifyCpuMs": 12,
+          "notifyWallMs": 41,
+          "withHashCpuMs": 1507,
+          "withHashWallMs": 3889
+        },
+        {
+          "notifyCpuMs": 15,
+          "notifyWallMs": 58,
+          "withHashCpuMs": 1481,
+          "withHashWallMs": 3579
+        }
+      ]
+    },
+    "fixture": "synthetic public projection, four legal-space dispatches in Node"
+  },
+  "earlierAttempt": {
+    "passed": false,
+    "attemptedQuestions": 4,
+    "successfulInputs": 49,
+    "extraRevalidation": 1,
+    "confirmed": 20,
+    "replays": 20,
+    "hostLogGapMs": 1829493,
+    "block": "second seat status button obscured by floating dock",
+    "automaticTimeout": true
+  },
+  "gif": {
+    "full": {
+      "frames": 66,
+      "ms": 139600
+    },
+    "short": {
+      "frames": 36,
+      "ms": 80150
+    },
+    "size": [
+      1412,
+      1196
+    ]
+  }
+}

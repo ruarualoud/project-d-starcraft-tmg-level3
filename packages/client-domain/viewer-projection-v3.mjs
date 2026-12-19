@@ -11,7 +11,9 @@ function object(value) {
 }
 
 function clone(value) {
-  return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+  if (value == null || typeof value === "string" || typeof value === "boolean") return value;
+  if (typeof value === "number") return Number.isFinite(value) ? value || 0 : null;
+  return JSON.parse(JSON.stringify(value));
 }
 
 function pick(value, allowed, project = clone) {

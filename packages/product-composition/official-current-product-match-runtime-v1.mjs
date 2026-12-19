@@ -1,3 +1,5 @@
+import { hashRulesStateV1 } from '../authoritative-engine/referee-crypto-v1.mjs';
+import { enableSharedStateV1, copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import {inspectOfficialCreatedTokensV1} from '../rule-atoms/official-created-token-disposition-v1.mjs';
 import {settleOfficialCreatedTokensV1} from './official-created-token-settlement-v1.mjs';
 import {inspectOfficialAttachedEffectLossV1,settleOfficialAttachedEffectLossV1} from './official-attached-effect-loss-v1.mjs';
@@ -288,7 +290,7 @@ function systemSourceAction(state, actionType, atomId, chance = null) {
     actionType,
     sideKey: state.firstPlayerSideKey,
     phase: state.phase,
-    preStateHash: hashStarcraftTmgContract(state),
+    preStateHash: hashRulesStateV1(state),
     ruleAtomIds: [atomId],
     executorId: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_ID,
     executorVersion: OFFICIAL_CURRENT_PRODUCT_MATCH_RUNTIME_VERSION,
@@ -303,7 +305,7 @@ function missionControlSourceAction(state, resolution) {
     actionType: "determine_current_product_mission_marker_control",
     sideKey: state.firstPlayerSideKey,
     phase: "cleanup",
-    preStateHash: hashStarcraftTmgContract(state),
+    preStateHash: hashRulesStateV1(state),
     controlResolutionHash: resolution.controlResolutionHash,
     missionMarkerControlResolution: clone(resolution),
     ruleAtomIds: [...new Set([
@@ -326,7 +328,7 @@ export function prepareOfficialCurrentProductMissionControlV1(state, options = {
 }
 
 export function applyOfficialCurrentProductMissionControlV1(currentState, source, options = {}) {
-  if (source.preStateHash !== hashStarcraftTmgContract(currentState)) {
+  if (source.preStateHash !== hashRulesStateV1(currentState)) {
     fail("CURRENT_PRODUCT_MATCH_MISSION_CONTROL_STALE");
   }
   const expected = resolveOfficialMissionMarkerControlV2({
@@ -339,7 +341,7 @@ export function applyOfficialCurrentProductMissionControlV1(currentState, source
       !== expected.controlResolutionHash) {
     fail("CURRENT_PRODUCT_MATCH_MISSION_CONTROL_MISMATCH");
   }
-  const state = clone(currentState);
+  const state = copyRulesStateV1(currentState);
   const byMarkerId = new Map(expected.markerResults.map((entry) => (
     [entry.markerId, entry]
   )));
@@ -699,6 +701,7 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
     fail("CURRENT_PRODUCT_MATCH_RUNTIME_INPUT_INVALID");
   }
   const native = releaseOpening?.nativeActions;
+  if (native) enableSharedStateV1(apply);
   const rosterIncrement = officialReleaseRosterIncrementOptionsV2(input.releaseMatchVersion);
   const matchBombard=rosterIncrement.includeBombard || Boolean(input.engineeringRoundScope?.bombardSourceHash);
   const bombardCreatorLoss=rosterIncrement.includeBombardCreatorLoss || Boolean(input.engineeringRoundScope?.bombardSourceHash);
@@ -1209,9 +1212,9 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
   }
 
   function applyProductLifecycle(currentState, action, options) {
-    const state = clone(currentState);
+    const state = copyRulesStateV1(currentState);
     const source = action.sourceAction;
-    if (source.preStateHash !== hashStarcraftTmgContract(currentState)) {
+    if (source.preStateHash !== hashRulesStateV1(currentState)) {
       fail("CURRENT_PRODUCT_MATCH_LIFECYCLE_ACTION_STALE");
     }
     if (source.actionType === OFFICIAL_MISSION_MARKER_ROLL_ACTION_V1) {
@@ -1237,13 +1240,13 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
         outcomeIndex: selected.outcomeIndex, randomReceiptHash,
       } });
       const transition = mission.apply({ state, action: child });
-      return { state: clone(transition.state), events: clone(transition.events) };
+      return { state: copyRulesStateV1(transition.state), events: clone(transition.events) };
     }
     if (source.actionType === LIFECYCLE_ACTION_TYPES.END_OF_ROUND) {
       const sharedTokenRoundEndPolicyHash = input.engineeringRoundScope?.tokenRoundEndPolicyHash;
       const transitioned = applyAbilityLifecycle(runtimes.ability, state, "round_end",
         sharedTokenRoundEndPolicyHash ? { sharedTokenRoundEndPolicyHash } : {});
-      const next = clone(transitioned.state);
+      const next = copyRulesStateV1(transitioned.state);
       advanceRoundEndChoices(next, timedLife, tokenRoundEnd);
       return { state: next, events: clone(transitioned.events) };
     }
@@ -1252,7 +1255,7 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
       if (!effect || hashStarcraftTmgContract(source) !== hashStarcraftTmgContract(timedLifeSourceAction(state, effect))
         || options.chanceReveals?.length) fail("CURRENT_PRODUCT_MATCH_TIMED_LIFE_STALE");
       const resolved = sharedHoloEnd ? sharedHoloEnd.removeScheduledSource(state, effect.effectId) : timedLife.resolveScheduledRemoval(state, effect.effectId);
-      const next = clone(resolved.state);
+      const next = copyRulesStateV1(resolved.state);
       advanceRoundEndChoices(next, timedLife, tokenRoundEnd);
       appendLog(next, source, resolved.events);
       return {state: next, events: resolved.events};
@@ -1283,7 +1286,7 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
       if ((rosterIncrement.includeZergTargetReactions && state.officialDarkSwarmTokenLifecyclePolicy)
         || (matchBombard && state.officialBombardRemovalLifecyclePolicy)) {
         const settled = native.lifecycle(state, { eventKind: 'cleanup_and_refresh' });
-        return { state: clone(settled.state), events: clone(settled.events) };
+        return { state: copyRulesStateV1(settled.state), events: clone(settled.events) };
       }
       const prepared = tokenRoundEnd ? tokenRoundEnd.cleanup(state) : state;
       const transitioned = applyAbilityLifecycle(
@@ -1426,7 +1429,7 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
     if(action.sourceRuntimeKind==='ability'&&native?.afterExternalBeaconEntry){
       transition=native.afterExternalBeaconEntry(currentState,transition,source);
     }
-    let stateAfter = clone(transition.state);
+    let stateAfter = copyRulesStateV1(transition.state);
     let events = clone(transition.events || []);
     const order = native?.releaseAssaultOrder;
     if (order?.pending(stateAfter) && !order.resolvingChild(stateAfter)) {
@@ -1505,7 +1508,7 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
     if (action.sourceRuntimeKind==='ability'
       && source.executorId==='official-reaction-family-adapter-v1') {
       const resumed=resumeOfficialSelectedRosterRangedDamageReactionV1(stateAfter,options);
-      if (resumed) { stateAfter=clone(resumed.state); events.push(...clone(resumed.events||[])); }
+      if (resumed) { stateAfter=copyRulesStateV1(resumed.state); events.push(...clone(resumed.events||[])); }
       else if (stateAfter.pendingOfficialReactionWindow) {
         const window=stateAfter.pendingOfficialReactionWindow;
         stateAfter.activeSideKey=window.prioritySideKeys[window.priorityIndex];
@@ -1534,7 +1537,7 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
         runtimes.ability, stateAfter, "phase_end",
         { phase: currentState.phase },
       );
-      stateAfter = clone(lifecycle.state);
+      stateAfter = copyRulesStateV1(lifecycle.state);
       events.push(...clone(lifecycle.events || []));
     }
     const dropshipEndedActivation = descriptor.releaseDropship && action.sourceRuntimeKind === 'release_native'
@@ -1553,7 +1556,7 @@ function createCurrentProductMatchRuntime(input, scale, releaseOpening) {
         runtimes.ability, stateAfter, "activation_end",
         { pieceId: source.pieceId },
       );
-      stateAfter = clone(lifecycle.state);
+      stateAfter = copyRulesStateV1(lifecycle.state);
       events.push(...clone(lifecycle.events || []));
     }
     if (artefactDrop && !dropping && stateAfter.gameOver !== true && stateAfter.terminal !== true) {

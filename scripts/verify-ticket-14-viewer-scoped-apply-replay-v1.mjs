@@ -136,6 +136,7 @@ function assertNoRoomOperationalSecrets(value, label) {
 function assertContainsOnlyOwnPrivateProjection(result, sideKey) {
   const projection = result.replay.finalProjection;
   const serialized = JSON.stringify(projection);
+  assert.equal(serialized.includes("omitted-roster-id"), false, "unknown roster field was exposed");
   if (!sideKey) {
     assert.equal(projection.viewer.roleMode, "public_observer", "anonymous replay was not labeled public");
     assert.deepEqual(projection.state.cardResources, {}, "public replay exposed card resources");
@@ -169,9 +170,11 @@ async function main() {
     teamMembershipByPlayer: { player1: "team-player1", player2: "team-player2" },
   };
   state.authoritativeRosterRegistry = { secret: PRIVATE.registry };
+  // Keep the sentinel in a field admitted by the V3 own-roster projection.
+  // Unknown roster fields must remain invisible even to the owner.
   state.authoritativeArmyRostersBySide = {
-    player1: { rosterId: PRIVATE.player1Roster },
-    player2: { rosterId: PRIVATE.player2Roster },
+    player1: { rosterHash: PRIVATE.player1Roster, rosterId: "omitted-roster-id" },
+    player2: { rosterHash: PRIVATE.player2Roster, rosterId: "omitted-roster-id" },
   };
   state.armyBuildingConfigurationBySide = {
     player1: { canary: PRIVATE.player1Roster },

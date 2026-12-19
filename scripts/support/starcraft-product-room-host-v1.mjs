@@ -576,9 +576,8 @@ export async function createStarcraftProductRoomHostV1(input) {
     if(productMatch?.[2]==='revision' && method==='GET'){
       // Public revision only. The authenticated Client Domain retrieves and
       // validates the actual player projection when this revision advances.
-      const read=await item.fixture.roomRuntime.readRoom({roomId});
-      if(!read.ok)return response({ok:false,reason:read.reason},409);
-      const room=read.projection.room;
+      const room=await item.fixture.roomRuntime.readPublicRoomRevision(roomId);
+      if(!room.ok)return response({ok:false,reason:room.reason},409);
       return response({ok:true,roomId,stateRevision:room.stateRevision,stateHash:room.stateHash});
     }
     if(productMatch && method==='POST'){

@@ -1,3 +1,4 @@
+import { supportsSharedStateV1, copyRulesStateV1, indexFrozenStateV1, normalizeRulesCopyV1, canReusePartV1, isFrozenJsonV1 } from './rules-state-parts-v1.mjs';
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -8,7 +9,7 @@ import {
 import {
   canonicalStarcraftTmgJson,
   createStarcraftTmgRefereeCrypto,
-  hashStarcraftTmgContract,
+  hashStarcraftTmgContract, hashRulesStateV1,
 } from "./referee-crypto-v1.mjs";
 import {
   applyOfficialMovementHoldV1,
@@ -266,7 +267,12 @@ function replayMemoPlainData(value, visiting = new WeakSet()) {
 }
 
 export function normalizeAuthorityState(input, stateRevision = 0) {
-  const state = normalizeStarcraftTmgState(input || {});
+  return normalizeState(input, stateRevision, false);
+}
+
+function normalizeState(input, stateRevision, fromRules, shared = false) {
+  const state = shared ? normalizeRulesCopyV1(input, normalizeStarcraftTmgState)
+    : normalizeStarcraftTmgState(input || {});
   // The legacy v0 normalizer knows only its historical `scoring` label and
   // otherwise rewrites unknown phases to Movement. Official pre-game setup,
   // Core 8.9 Cleanup, and start-of-round procedures are all Rules-owned
@@ -276,12 +282,16 @@ export function normalizeAuthorityState(input, stateRevision = 0) {
     state.phase = input.phase;
     state.activeSideKey = input.activeSideKey === null ? null : state.activeSideKey;
   }
-  state.log = (state.log || []).map((entry, index) => cleanLogEntry(entry, index + 1));
+  state.log = (state.log || []).map((entry, index) =>
+    shared && canReusePartV1(entry) && entry.logicalSequence === index + 1
+      && !Object.hasOwn(entry, "createdAt") && !Object.hasOwn(entry, "occurredAt")
+      && !Object.hasOwn(entry, "wallClock") ? entry : cleanLogEntry(entry, index + 1));
   state.gameClock = {
     schemaVersion: "starcraft_tmg_game_clock_v1",
     round: Number(state.round || 1),
     phase: String(state.phase || "movement"),
-    transition: nonNegativeInteger(state.gameClock?.transition ?? stateRevision, "state.gameClock.transition"),
+    transition: nonNegativeInteger(fromRules ? stateRevision : state.gameClock?.transition ?? stateRevision,
+      "state.gameClock.transition"),
   };
   return state;
 }
@@ -1057,14 +1067,17 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
     }
   }
 
-  // Only this engine's own deeply frozen Envelope can reuse normalization.
-  // A decoded/caller-frozen value has no provenance and always takes the full
-  // path. Capture the FIRST successful validation, not the producer's initial
+  // Engine-owned envelopes and recursively verified frozen JSON from a
+  // shared-state runtime qualify only after a successful independent check.
+  // Cache the first successful validation, not the producer's initial
   // normalization: legacy normalization need not be assumed idempotent.
   const ownedEnvelopes = new WeakSet();
   const ownedEnvelopeValidatedStates = new WeakMap();
 
-  function validateEnvelope(envelope) {
+  const shareParts = supportsSharedStateV1(rulesRuntime?.apply);
+  const copyForRules = shareParts ? copyRulesStateV1 : structuredClone;
+
+  function validateEnvelope(envelope, copyOnHit = true) {
     if (!object(envelope) || envelope.schemaVersion !== `${STARCRAFT_TMG_AUTHORITY_VERSION}.envelope`) {
       throw new AuthorityError("PROPOSAL_INVALID", "authority envelope schema is invalid");
     }
@@ -1081,9 +1094,21 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
       throw new AuthorityError("PROPOSAL_INVALID", "envelope hash is invalid");
     }
     const ownedState = ownedEnvelopeValidatedStates.get(envelope);
-    if (ownedState) return structuredClone(ownedState);
-    const state = normalizeAuthorityState(envelope.state, stateRevision);
-    if (hashStarcraftTmgContract(state) !== envelope.stateHash) throw new AuthorityError("SIGNATURE_INVALID", "envelope state hash does not match state");
+    // Validation-only callers still verify the complete binding above.
+    if (ownedState) return copyOnHit ? copyForRules(ownedState) : undefined;
+    // SQLite decodes new objects on recovery. A verified frozen plain JSON
+    // envelope is eligible only AFTER the same full validation as any input.
+    const shared = shareParts && (ownedEnvelopes.has(envelope) || isFrozenJsonV1(envelope));
+    if (shared) indexFrozenStateV1(envelope.state);
+    const state = normalizeState(envelope.state, stateRevision, false, shared);
+    if (hashRulesStateV1(state) !== envelope.stateHash) throw new AuthorityError("SIGNATURE_INVALID", "envelope state hash does not match state");
+    if (shared) {
+      // The first validation still normalizes and hashes independently. The
+      // memo owns all mutable fields. Only validated immutable parts can alias.
+      indexFrozenStateV1(deepFreeze(state));
+      ownedEnvelopeValidatedStates.set(envelope, state);
+      return copyOnHit ? copyForRules(state) : undefined;
+    }
     if (ownedEnvelopes.has(envelope)) {
       // Never share a mutable state with Rules or the caller. The memo is an
       // owned complete value; header/MatchBinding checks above still run EVERY
@@ -1097,6 +1122,13 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
   }
 
   function createEnvelope(input = {}) {
+    return makeEnvelope(input);
+  }
+
+  // Only a freshly executed transition supplies the second argument. The
+  // public factory and decoded checkpoints always normalize and hash again.
+  function makeEnvelope(input, computedStateHash) {
+    if (!shareParts) computedStateHash = undefined;
     const stateRevision = nonNegativeInteger(input.stateRevision ?? input.revision ?? 0, "stateRevision");
     const roomId = nonEmpty(input.roomId, "roomId");
     const gameId = nonEmpty(input.gameId || "starcraft-tmg", "gameId");
@@ -1114,7 +1146,9 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
     if (runtimeDescriptor.releaseNativeMissionOpening === true && input.state?.phase === "setup") {
       throw new AuthorityError("PROPOSAL_INVALID", "OFFICIAL_RELEASE_MISSION_OPENING_NOT_PREPARED");
     }
-    const state = normalizeAuthorityState(input.state || {}, stateRevision);
+    const state = computedStateHash === undefined
+      ? normalizeAuthorityState(input.state || {}, stateRevision)
+      : input.state;
     const envelope = {
       schemaVersion: `${STARCRAFT_TMG_AUTHORITY_VERSION}.envelope`,
       gameId,
@@ -1124,12 +1158,13 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
       stateRevision,
       revision: stateRevision,
       privateJournalSequence: nonNegativeInteger(input.privateJournalSequence ?? stateRevision, "privateJournalSequence"),
-      stateHash: hashStarcraftTmgContract(state),
+      stateHash: computedStateHash ?? hashRulesStateV1(state),
       journalHeadHash: input.journalHeadHash || genesisJournalHash,
       state,
     };
     if (!HASH_PATTERN.test(envelope.journalHeadHash)) throw new AuthorityError("PROPOSAL_INVALID", "journalHeadHash must be a SHA-256 hash");
     deepFreeze(envelope);
+    if (shareParts) indexFrozenStateV1(state);
     ownedEnvelopes.add(envelope);
     return envelope;
   }
@@ -1205,7 +1240,7 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
   const legalSpaceCacheLimit = 16;
 
   function buildLegalSpace(envelope, sideKey) {
-    const state = validateEnvelope(envelope);
+    const checked = validateEnvelope(envelope, false);
     const cacheKey = [
       envelope.matchBindingHash,
       envelope.stateRevision,
@@ -1214,6 +1249,8 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
     ].join(":");
     const cached = legalSpaceCache.get(cacheKey);
     if (cached) return cached;
+    const normalized = ownedEnvelopeValidatedStates.get(envelope);
+    const state = shareParts && normalized ? normalized : checked ?? copyForRules(normalized);
     let enumerated;
     if (rulesRuntime) {
       if (!rulesRuntimeBinding.legalSpaceComplete && !developmentSubsetEnabled) {
@@ -1549,18 +1586,20 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
           "RULE_RUNTIME_INVALID: apply did not return an accepted state transition",
         );
       }
-      // Every rules runtime owns game semantics, but the authority seam owns
-      // revision identity. Stamp the same deterministic log/clock lineage used
-      // by built-in executors so a valid runtime result cannot expose a stale
-      // postGameClock to clients. Runtime results may be deeply frozen; clone
-      // the accepted state before adding Authority-owned identity rather than
-      // requiring every Rules implementation to return mutable state.
-      applied = { ...applied, state: clone(applied.state) };
-      appendDeterministicLogIdentity(
-        applied.state,
-        previousLogLength,
-        envelope.stateRevision + 1,
-      );
+      if (!shareParts) {
+        // Other adapters keep the original defensive copy and clock stamping.
+        const result = clone(applied.state);
+        appendDeterministicLogIdentity(result, previousLogLength, envelope.stateRevision + 1);
+        return { nextState: normalizeAuthorityState(result, envelope.stateRevision + 1),
+          events: clone(applied.events || []) };
+      }
+      // The normalizer already takes its own JSON copy, numbers every log
+      // entry and strips timestamps. Stamp the authority clock on that copy,
+      // even when the rules returned a frozen state with a stale transition.
+      return {
+        nextState: normalizeState(applied.state, envelope.stateRevision + 1, true, shareParts),
+        events: clone(applied.events || []),
+      };
     } else if (resolved.canonicalPath) {
       applied = applyCanonicalMovement(state, resolved.action, resolved.canonicalPath, resolved.domain, envelope.stateRevision + 1);
     } else if (resolved.action.actionType === "pass" && OFFICIAL_PASS_PHASES.has(state.phase)) {
@@ -1833,7 +1872,7 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
           events: [],
           postGameClock: null,
         } : {
-          postStateHash: hashStarcraftTmgContract(transition.nextState),
+          postStateHash: hashRulesStateV1(transition.nextState),
           eventsHash: hashStarcraftTmgContract(transition.events),
           events: transition.events,
           postGameClock: clone(transition.nextState.gameClock),
@@ -1849,7 +1888,7 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
   function preview(input = {}) {
     try {
       const envelope = input.envelope;
-      validateEnvelope(envelope);
+      validateEnvelope(envelope, false);
       const authority = validateSeatAuthority(input.seatAuthority, envelope, "preview");
       if (READ_ONLY_ROLE_MODES.has(authority.roleMode)) throw new AuthorityError("CAPABILITY_DENIED", `${authority.roleMode} is read-only`);
       const calculated = calculatePreviewCore(envelope, authority.seatKey, input);
@@ -1920,7 +1959,7 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
   function confirmPreview(input = {}) {
     try {
       const envelope = input.envelope;
-      validateEnvelope(envelope);
+      validateEnvelope(envelope, false);
       const previewArtifact = validatePreview(input.preview, envelope);
       const authority = validateSeatAuthority(input.seatAuthority, envelope, "confirm");
       if (authority.seatKey !== previewArtifact.core.seatKey || authority.roleMode === "opponent" || authority.principalType === "model") {
@@ -1963,7 +2002,7 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
   function apply(input = {}) {
     try {
       const envelope = input.envelope;
-      validateEnvelope(envelope);
+      validateEnvelope(envelope, false);
       const expectedStateRevision = nonNegativeInteger(input.expectedStateRevision ?? input.expectedRevision, "expectedStateRevision");
       if (expectedStateRevision !== envelope.stateRevision) {
         throw new AuthorityError("REVISION_CONFLICT", "state revision compare-and-swap failed", {
@@ -2003,7 +2042,7 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
         preRevision: envelope.stateRevision,
         postRevision: envelope.stateRevision + 1,
         preStateHash: envelope.stateHash,
-        postStateHash: hashStarcraftTmgContract(calculated.nextState),
+        postStateHash: calculated.core.result.postStateHash ?? hashRulesStateV1(calculated.nextState),
         legalSpaceHash: previewArtifact.core.legalSpaceHash,
         proposal: clone(previewArtifact.core.proposal),
         proposalHash: previewArtifact.core.proposalHash,
@@ -2019,7 +2058,7 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
         preGameClock: clone(envelope.state.gameClock),
         postGameClock: clone(calculated.nextState.gameClock),
         chanceReveal: clone(calculated.chanceRevealBundle),
-        eventsHash: hashStarcraftTmgContract(calculated.events),
+        eventsHash: calculated.core.result.eventsHash ?? hashStarcraftTmgContract(calculated.events),
         events: clone(calculated.events),
         manualAdjudication: calculated.nextState.manualAdjudicationUsed === true,
         eligibleForTraining: false,
@@ -2028,7 +2067,7 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
       const refereeSignature = crypto.sign(unsignedReceipt, "accepted_receipt");
       const journalHash = hashStarcraftTmgContract({ receipt: unsignedReceipt, refereeSignature });
       const receipt = deepFreeze({ ...unsignedReceipt, refereeSignature, journalHash, audit: { occurredAt: isoTime(input.occurredAt || now()) } });
-      const nextEnvelope = createEnvelope({
+      const nextEnvelope = makeEnvelope({
         gameId: envelope.gameId,
         roomId: envelope.roomId,
         matchBinding: envelope.matchBinding,
@@ -2036,7 +2075,7 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
         privateJournalSequence: receipt.privateJournalSequence,
         journalHeadHash: receipt.journalHash,
         state: calculated.nextState,
-      });
+      }, receipt.postStateHash);
       return deepFreeze({ ok: true, envelope: nextEnvelope, receipt });
     } catch (error) {
       return rejectedFrom(error);
@@ -2094,12 +2133,15 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
   // Room replay checks its checkpoint before replay checks it again. Compare the
   // complete body AND signature on reuse; supplied hash labels are not evidence.
   let verifiedCheckpointMemo = null;
+  const frozenCheckpoints = new WeakMap();
   function verifyCheckpoint(checkpoint, matchBinding) {
     try {
       validateMatchBinding(matchBinding);
       if (!object(checkpoint) || checkpoint.schemaVersion !== `${STARCRAFT_TMG_AUTHORITY_VERSION}.checkpoint`) {
         throw new AuthorityError("SIGNATURE_INVALID", "checkpoint schema is invalid");
       }
+      const verified = frozenCheckpoints.get(checkpoint);
+      if (verified?.bindingHash === matchBinding.bindingHash) return verified.result;
       const { checkpointHash, refereeSignature, ...core } = checkpoint;
       const memoEligible = replayMemoPlainData(checkpoint);
       const verifiedContentHash = memoEligible
@@ -2118,6 +2160,9 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
         throw new AuthorityError("SIGNATURE_INVALID", "checkpoint signature or state identity is invalid");
       }
       const result = deepFreeze({ ok: true, checkpointHash, stateRevision: core.stateRevision, privateJournalSequence: core.privateJournalSequence });
+      if (memoEligible && isFrozenJsonV1(checkpoint)) {
+        frozenCheckpoints.set(checkpoint, {bindingHash: matchBinding.bindingHash, result});
+      }
       if (memoEligible) verifiedCheckpointMemo = {
         contentHash: verifiedContentHash, bindingHash: matchBinding.bindingHash, result,
       };
@@ -2146,10 +2191,11 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
   // and checkpoint. Complete receipt bodies, not caller-provided hash labels,
   // must match before an already verified prefix can be reused.
   let replayPrefixMemo = null;
+  let frozenBasis = null;
   function replay(input = {}) {
     try {
       const initialEnvelope = input.initialEnvelope;
-      validateEnvelope(initialEnvelope);
+      validateEnvelope(initialEnvelope, false);
       const dependencies = verifyFrozenDependencies(initialEnvelope.matchBinding);
       if (!dependencies.ok) return dependencies;
       let envelope = initialEnvelope;
@@ -2160,13 +2206,19 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
         checkpointStateRevision = input.checkpoint.stateRevision;
       }
       const journal = Array.isArray(input.journal) ? input.journal : [];
+      const sameBasis = frozenBasis && frozenBasis.initial === initialEnvelope
+        && frozenBasis.checkpoint === input.checkpoint;
       const memoEligible = journal.length > 0
-        && replayMemoPlainData(initialEnvelope)
-        && replayMemoPlainData(input.checkpoint || null)
+        && (sameBasis || (replayMemoPlainData(initialEnvelope)
+          && replayMemoPlainData(input.checkpoint || null)))
         && replayMemoPlainData(journal);
-      const memoBasis = memoEligible ? hashStarcraftTmgContract({
+      const memoBasis = !memoEligible ? null : sameBasis ? frozenBasis.hash : hashStarcraftTmgContract({
         initialEnvelope, checkpoint: input.checkpoint || null,
-      }) : null;
+      });
+      if (!sameBasis && memoBasis && isFrozenJsonV1(initialEnvelope)
+        && isFrozenJsonV1(input.checkpoint || null)) {
+        frozenBasis = {initial: initialEnvelope, checkpoint: input.checkpoint, hash: memoBasis};
+      }
       const receiptFingerprints = memoEligible
         ? journal.map((receipt) => hashStarcraftTmgContract(receipt)) : [];
       let verifiedPrefixLength = 0;
@@ -2209,7 +2261,8 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
         const mismatches = [];
         if (resolved.space.legalSpaceHash !== core.legalSpaceHash) mismatches.push("legalSpace");
         if (proposalHash !== core.proposalHash) mismatches.push("proposal");
-        if (hashStarcraftTmgContract(transition.nextState) !== core.postStateHash) mismatches.push("state");
+        const replayedStateHash = hashRulesStateV1(transition.nextState);
+        if (replayedStateHash !== core.postStateHash) mismatches.push("state");
         if (hashStarcraftTmgContract(transition.events) !== core.eventsHash
           || canonicalStarcraftTmgJson(transition.events) !== canonicalStarcraftTmgJson(core.events)) {
           mismatches.push("events");
@@ -2219,7 +2272,7 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
             index, stateRevision: core.postStateRevision, mismatches,
           });
         }
-        envelope = createEnvelope({
+        envelope = makeEnvelope({
           gameId: envelope.gameId,
           roomId: envelope.roomId,
           matchBinding: envelope.matchBinding,
@@ -2227,7 +2280,7 @@ export function createStarcraftTmgAuthoritativeEngine(options = {}) {
           privateJournalSequence: core.privateJournalSequence,
           journalHeadHash: receipt.journalHash,
           state: transition.nextState,
-        });
+        }, replayedStateHash);
       }
       if (memoBasis && ownedEnvelopes.has(envelope)) replayPrefixMemo = {
         basis: memoBasis, receiptFingerprints, envelope };

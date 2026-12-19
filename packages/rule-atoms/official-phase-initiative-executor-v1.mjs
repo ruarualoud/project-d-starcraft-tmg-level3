@@ -1,3 +1,4 @@
+import { copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 export const OFFICIAL_PHASE_INITIATIVE_EXECUTOR_ID = "authority.phase-initiative-v1";
 export const OFFICIAL_PHASE_INITIATIVE_EXECUTOR_VERSION = "1.0.0";
 export const OFFICIAL_PHASE_INITIATIVE_TRANSITION_SCHEMA = "starcraft_tmg_authority_v2.receipt";
@@ -106,7 +107,7 @@ export function applyOfficialPhaseInitiativeV1(stateInput, actionInput, options 
   if (!object(actionInput) || actionInput.actionType !== "choose_first_actor") {
     fail("PHASE_INITIATIVE_ACTION_INVALID");
   }
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   const sideKey = String(actionInput.sideKey || "").trim();
   const chosenFirstActorSideKey = String(actionInput.chosenFirstActorSideKey || "").trim();
   if (!sideKey || !chosenFirstActorSideKey || actionInput.phase !== state.phase) {

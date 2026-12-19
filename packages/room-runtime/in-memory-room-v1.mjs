@@ -1,3 +1,4 @@
+import { isFrozenJsonV1 } from "../authoritative-engine/rules-state-parts-v1.mjs";
 import {usedInScope} from '../product-composition/official-battlefield-asset-family-adapter-v1.mjs';
 import { randomBytes } from "node:crypto";
 import { COMBAT_TIMELINE_JOURNAL_WINDOW, combatTimelineContextV1, projectCombatTimelineV1 } from "./combat-timeline-v1.mjs";
@@ -292,7 +293,10 @@ export function battleAbilityBlocks(state, seatKey) {
 }
 
 export function projectStarcraftTmgStateForViewerV2(state, seatKey = null) {
-  const projection = clone(state);
+  return applyViewerPrivacy(state, seatKey, clone(state));
+}
+
+function applyViewerPrivacy(state, seatKey, projection) {
   if (!seatKey) projection.cardResources = {};
   else projection.cardResources = { [seatKey]: clone(state.cardResources?.[seatKey] || []) };
   const { alliedSideKeys, visiblePrivateSideKeys } =
@@ -333,8 +337,10 @@ export function projectStarcraftTmgStateForViewerV2(state, seatKey = null) {
     state.authoritativeArmyRostersBySide, alliedSideKeys);
   if (projection.pendingAction?.schema
     === "starcraft_tmg_official_roster_disclosure_rules_pending_v1") {
-    projection.pendingAction.choices = (projection.pendingAction.choices || [])
-      .map((entry) => withoutPrivateRosterChoice(entry));
+    projection.pendingAction = {
+      ...projection.pendingAction,
+      choices: (projection.pendingAction.choices || []).map(withoutPrivateRosterChoice),
+    };
   }
   projection.equipmentReminderPermitsByActionHash = Object.fromEntries(
     Object.entries(state.equipmentReminderPermitsByActionHash || {})
@@ -365,14 +371,16 @@ const VIEWER_STATE_V3_INPUT_FIELDS = Object.freeze([
 export function projectStarcraftTmgStateForViewerV3(state, seatKey = null) {
   const bounded = Object.fromEntries(VIEWER_STATE_V3_INPUT_FIELDS
     .filter((field) => Object.prototype.hasOwnProperty.call(state || {}, field))
-    // V2 immediately clones this bounded input before applying privacy rules.
-    // Copying every admitted field here as well duplicated the large map and
-    // audit snapshots on every read; no authority reference escapes V2/V3.
     .map((field) => [field, state[field]]));
   // V2 owns the frozen seat/private-field semantics. The browser-safe shared
   // V3 shape is the final network boundary and recursively drops any field
   // that has not been explicitly reviewed for viewer visibility.
-  const viewer = projectStarcraftTmgStateForViewerV2(bounded, seatKey);
+  // The V3 projector copies every admitted field. For deeply immutable
+  // Rules inputs only the local header needs a copy before the privacy pass.
+  // The public V2 projection and any mutable source remain fully detached.
+  const viewer = isFrozenJsonV1(state)
+    ? applyViewerPrivacy(bounded, seatKey, { ...bounded })
+    : projectStarcraftTmgStateForViewerV2(bounded, seatKey);
   if (seatKey) {
     const blocks = battleAbilityBlocks(state, seatKey);
     if (blocks.length) viewer.battleAbilityBlocks = blocks;
@@ -545,6 +553,7 @@ function createGrant(authorityEngine, envelope, spec, recoveryRevision) {
 export function createStarcraftTmgRoomRuntime(options = {}) {
   const authorityEngine = options.authorityEngine || createStarcraftTmgAuthoritativeEngine();
   const roomStore = assertStarcraftTmgRoomStore(options.roomStore || createInMemoryStarcraftTmgRoomStore());
+  const commitRoom = (roomStore.commitOwned ?? roomStore.commit).bind(roomStore);
   const now = typeof options.now === "function" ? options.now : () => new Date().toISOString();
   const characterPresentationRequested = options.characterPresentationRuntime !== undefined
     ? options.characterPresentationRuntime !== false
@@ -633,7 +642,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
     next.privateJournalSequence += 1;
     next.updatedAtAudit = now();
     try {
-      await roomStore.commit(aggregate.roomId, {
+      await commitRoom(aggregate.roomId, {
         roomRevision: aggregate.roomRevision,
         stateRevision: aggregate.stateRevision,
       }, {
@@ -827,7 +836,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
     });
     next[collection][recordId].expiryReceiptHash = receipt.receiptHash;
     try {
-      await roomStore.commit(aggregate.roomId, {
+      await commitRoom(aggregate.roomId, {
         roomRevision: aggregate.roomRevision,
         stateRevision: aggregate.stateRevision,
       }, {
@@ -901,7 +910,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
     });
     next.invites[inviteId].issueReceiptHash = receipt.receiptHash;
     try {
-      await roomStore.commit(aggregate.roomId, {
+      await commitRoom(aggregate.roomId, {
         roomRevision: aggregate.roomRevision,
         stateRevision: aggregate.stateRevision,
       }, {
@@ -1005,7 +1014,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
     });
     next.invites[record.inviteId].exchangeReceiptHash = receipt.receiptHash;
     try {
-      await roomStore.commit(aggregate.roomId, {
+      await commitRoom(aggregate.roomId, {
         roomRevision: aggregate.roomRevision,
         stateRevision: aggregate.stateRevision,
       }, {
@@ -1088,7 +1097,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
     });
     next.recoveryTickets[recoveryTicketId].issueReceiptHash = receipt.receiptHash;
     try {
-      await roomStore.commit(aggregate.roomId, {
+      await commitRoom(aggregate.roomId, {
         roomRevision: aggregate.roomRevision,
         stateRevision: aggregate.stateRevision,
       }, {
@@ -1192,7 +1201,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
     });
     next.recoveryTickets[record.recoveryTicketId].exchangeReceiptHash = receipt.receiptHash;
     try {
-      await roomStore.commit(aggregate.roomId, {
+      await commitRoom(aggregate.roomId, {
         roomRevision: aggregate.roomRevision,
         stateRevision: aggregate.stateRevision,
       }, {
@@ -1469,7 +1478,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
     next.privateJournalSequence += 1;
     next.updatedAtAudit = now();
     try {
-      await roomStore.commit(aggregate.roomId, { roomRevision: aggregate.roomRevision, stateRevision: aggregate.stateRevision }, {
+      await commitRoom(aggregate.roomId, { roomRevision: aggregate.roomRevision, stateRevision: aggregate.stateRevision }, {
         nextAggregate: next,
         privateEvents: [journalEvent("preview_sealed", {
           previewId: result.preview.previewId,
@@ -1508,7 +1517,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
     next.privateJournalSequence += 1;
     next.updatedAtAudit = now();
     try {
-      await roomStore.commit(aggregate.roomId, { roomRevision: aggregate.roomRevision, stateRevision: aggregate.stateRevision }, {
+      await commitRoom(aggregate.roomId, { roomRevision: aggregate.roomRevision, stateRevision: aggregate.stateRevision }, {
         nextAggregate: next,
         privateEvents: [journalEvent("preview_confirmed", {
           previewId: input.previewId,
@@ -1545,7 +1554,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
     next.seatRecoveryRevision += 1;
     next.updatedAtAudit = now();
     try {
-      await roomStore.commit(aggregate.roomId, { roomRevision: aggregate.roomRevision, stateRevision: aggregate.stateRevision }, {
+      await commitRoom(aggregate.roomId, { roomRevision: aggregate.roomRevision, stateRevision: aggregate.stateRevision }, {
         nextAggregate: next,
         privateEvents: [journalEvent("control_lease_claimed", { seatKey: grant.seatKey, grantId: grant.grantId, leaseId: lease.leaseId, leaseFence: fence })],
         publicEvents: [],
@@ -1611,7 +1620,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
       : null;
     const checkpoint = checkpointResult?.ok ? checkpointResult.checkpoint : null;
     try {
-      await roomStore.commit(aggregate.roomId, { roomRevision: aggregate.roomRevision, stateRevision: aggregate.stateRevision }, {
+      await commitRoom(aggregate.roomId, { roomRevision: aggregate.roomRevision, stateRevision: aggregate.stateRevision }, {
         nextAggregate: next,
         privateEvents: [journalEvent("accepted_transition", { receipt: applied.receipt, actorGrantId: grant.grantId, previewId: input.previewId })],
         publicEvents: [journalEvent("accepted_transition", publicReceipt(applied.receipt), "public")],
@@ -1771,7 +1780,7 @@ export function createStarcraftTmgRoomRuntime(options = {}) {
     next.privateJournalSequence += 1;
     next.updatedAtAudit = occurredAt;
     try {
-      await roomStore.commit(aggregate.roomId, {
+      await commitRoom(aggregate.roomId, {
         roomRevision: aggregate.roomRevision,
         stateRevision: aggregate.stateRevision,
       }, {

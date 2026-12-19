@@ -1,3 +1,4 @@
+import { copyRulesStateV1 } from '../authoritative-engine/rules-state-parts-v1.mjs';
 import { listOfficialPoisonousEssenceMarksV1 } from './official-poisonous-essence-marks-v1.mjs';
 import { isOfficialReleaseDroneAssaultDueV1 } from './official-sabotage-drone-timing-v1.mjs';
 import { pendingOfficialSeekerControllersV1 } from './official-seeker-assault-timing-v1.mjs';
@@ -216,7 +217,7 @@ export function enumerateOfficialActivationPassActionsV1(state, options = {}) {
 
 export function settleOfficialAlternatingPhaseAfterActivationV1(stateInput, options = {}) {
   validateState(stateInput);
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   const phase = String(options.phase || state.phase || "").trim();
   if (!SUPPORTED_PHASES.includes(phase) || state.phase !== phase) {
     fail("PASS_WRONG_PHASE", phase);
@@ -260,7 +261,7 @@ export function isOfficialFirstPlayerMarkerClaimProhibitedV1(state, sideKey) {
 export function applyOfficialActivationPassV1(stateInput, actionInput, options = {}) {
   validateState(stateInput);
   if (!object(actionInput) || actionInput.actionType !== "pass") fail("PASS_ACTION_INVALID");
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   const sideKey = String(actionInput.sideKey || "").trim();
   const phase = String(actionInput.phase || "").trim();
   if (!sideKey || !phase) fail("PASS_ACTION_INVALID");
@@ -328,7 +329,7 @@ export function completeOfficialDeferredActivationPhaseV1(stateInput, phase) {
   validateState(stateInput);
   if (stateInput.phase !== phase || !SUPPORTED_PHASES.includes(phase)
     || !["player1", "player2"].every(side => sidePassed(stateInput, side, phase))) fail("DEFERRED_PHASE_NOT_COMPLETE");
-  const state = clone(stateInput);
+  const state = copyRulesStateV1(stateInput);
   const events = completePhase(state, phase);
   return { state, events };
 }

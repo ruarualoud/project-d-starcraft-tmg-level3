@@ -1,3 +1,4 @@
+import { types } from 'node:util';
 import { hashStarcraftTmgContract as hash } from '../authoritative-engine/referee-crypto-v1.mjs';
 
 export const ARMY_BUILDER_RELEASE_SCHEMAS_V2 = Object.freeze({
@@ -40,9 +41,46 @@ export function freezeArmyBuilderReleaseValueV2(value) {
   return value;
 }
 
+// A frozen accessor can still return a different catalogue on its next read.
+// Only plain JSON data can participate in identity-based release verification.
+function plainReleaseRecord(value) {
+  if (types.isProxy(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  const array = Array.isArray(value);
+  if (array ? prototype !== Array.prototype
+    : prototype !== Object.prototype && prototype !== null) return false;
+  const keys = Reflect.ownKeys(value);
+  if (array && keys.length !== value.length + 1) return false;
+  return keys.every(key => {
+    if (array && key === 'length') return true;
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    return typeof key === 'string' && descriptor.enumerable && Object.hasOwn(descriptor, 'value');
+  });
+}
+
+function copyableReleaseTree(value, active) {
+  if (value === null || typeof value !== 'object') {
+    return value === null || ['string', 'boolean', 'number'].includes(typeof value);
+  }
+  if (active.has(value) || !plainReleaseRecord(value)) return false;
+  active.add(value);
+  const result = Object.values(value).every(child => copyableReleaseTree(child, active));
+  active.delete(value);
+  return result;
+}
+
+// A rules operation may read the same source once for every subset and card.
+// Own only the static catalogue. No validation is implied by this copy. The
+// first actual read still verifies all hashes, rows, binding and policy.
+export function snapshotArmyBuilderReleaseValueV2(value) {
+  if (!value || typeof value !== 'object' || types.isProxy(value) || Object.isFrozen(value)
+    || !copyableReleaseTree(value, new WeakSet())) return value;
+  return freezeArmyBuilderReleaseValueV2(structuredClone(value));
+}
+
 function checkProfileTree(value) {
   if (!value || typeof value !== 'object') return true;
-  let immutable = Object.isFrozen(value);
+  let immutable = Object.isFrozen(value) && plainReleaseRecord(value);
   for (const key of ['profileHash', 'budgetProfileHash', 'rowHash']) {
     if (value[key]) requireValue(value[key] === hash(without(value, key)), key);
   }
