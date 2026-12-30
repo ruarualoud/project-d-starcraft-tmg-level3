@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import {textById,sheetById} from './ui/command-zh.ts'
+import {unitArt,profileLabel} from './ui/UnitArt.ts'
 const [root,out]=process.argv.slice(2).map(p=>resolve(p))
 assert(root.startsWith(resolve(import.meta.dirname,'../../build/personal-server-'))&&existsSync(join(root,'.personal-staging')))
 assert(out.startsWith(resolve(import.meta.dirname,'../../build/personal-web-')))
@@ -17,7 +18,21 @@ const inputs=await loadWave4V31FrozenReleaseV1(root)
 const {dataset,snapshot,context}=inputs,releaseSourceHash=context.manifest.manifestHash
 assert.equal(releaseSourceHash,'0adde6a6f9123bc148cba76ad07808f5607fe0794b74a5a6d12286a6ef493aa2')
 const scope=new Set(context.resources.armyBuilder.catalogueSelection.selectedRecordKeys)
-const {cards:all}=projectOfficialProductCatalogueV1({dataset,snapshot,sourceBinding:{releaseSourceHash}})
+const {cards:all,units}=projectOfficialProductCatalogueV1({dataset,snapshot,sourceBinding:{releaseSourceHash}})
+const active=units.filter(u=>scope.has('army_units:'+u.id))
+const pictures=active.map(u=>unitArt(u.id)).filter(Boolean)
+assert.equal(pictures.length,45)
+for(const art of pictures)for(const path of [art.portrait,art.card]){
+ assert(/^\/assets\/client\/battlefield\/wave3\/units\/[a-z_0-9]+(-card)?\.webp$/.test(path))
+ assert((await sharp(join(root,path)).metadata()).width>0,path)
+}
+const profiles=active.flatMap(u=>[u.smallProfile,u.largeProfile]).filter(p=>p?.models&&p.cost)
+assert(profiles.some(p=>p.size==='large'))
+for(const p of profiles){
+ assert(Number.isSafeInteger(p.supply)&&p.supply>=0)
+ assert.equal(profileLabel(p,true),p.models+' 模型 · '+p.cost+' 矿 · '+p.supply+' 人口')
+}
+console.log(pictures.length,'existing portrait/card pairs,',profiles.length,'priced squad profiles')
 const cards=all.filter(c=>scope.has('tactical_cards:'+c.id))
 const files=JSON.parse(readFileSync(join(out,'release.json'))).files
 const proof=JSON.parse(readFileSync(join(out,'../deck-v1/proof.json')))

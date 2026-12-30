@@ -14,7 +14,8 @@ mode=sys.argv[1]
 assert mode in ['stage','release','status','local']
 os.chdir(show)
 folder,web=args
-deck='--deck' in sys.argv[4:]
+roster='--roster' in sys.argv[4:]
+deck=roster or '--deck' in sys.argv[4:]
 dual=deck or '--dual' in sys.argv[4:]
 cards=dual or '--mission-cards' in sys.argv[4:]
 tables=cards or '--tables' in sys.argv[4:]
@@ -26,6 +27,9 @@ old=show/'latency30-XH3SX1'/('public12' if tables else 'release5')
 if cards:old=build/'personal-web-tgpXsn/build/expo-public-qml00Z'
 if dual:old=build/'personal-web-tgpXsn/build/expo-public-eRt1eT'
 if deck:old=build/'personal-web-tgpXsn/build/expo-public-4Mb12V'
+if roster:
+ old=build/'personal-web-tgpXsn/build/expo-public-AjIT6H'
+ assert digest((old/'release.json').read_bytes())=='58b4b3de40797f693e9c4f7d5a1fff5ce461607873fcd3433f804083fa82e19d'
 previous=load(old/'release.json')['files']
 nextweb=load(web/'release.json')
 html=set(k for k in load((show/'latency30-XH3SX1/public12' if cards else old)/'transition.json')['files'] if k.endswith('.html'))
@@ -106,6 +110,8 @@ for k,v in nextweb['files'].items():
  add('web/'+k,web/'served'/k,prior)
  assert files['web/'+k]['sha']==v['new']
 assert html==set(k[4:] for k in files if k.endswith('.html'))
+if roster:
+ assert all(k.startswith('web/') and (k[4:] in html or re.fullmatch(r'web/_expo/static/js/web/(?:entry|pages|extras|companion)-[a-f0-9]{32}\.js(?:\.br)?',k)) for k in files)
 if health:
  target={'pool/scripts/personal/host.mjs':'971ef95ef1002f01f75033e75995351326335f5fdcfdfd299bbeaf4880df85eb',
          'pool/scripts/personal/preparation.mjs':'b1c42f9ecfb0cbff6bfd026401a1a84b76ef1113115c4fbfc3414d0858bf7693'}
@@ -114,7 +120,7 @@ if health:
 summary={k:[v['old'],v['sha']] for k,v in files.items()}
 ident=digest(json.dumps(summary,sort_keys=True).encode())[:16]
 import zlib
-body=zlib.compress(json.dumps(dict(mode=mode,files=files,ident=ident,health=health,tables=tables,cards=cards,dual=dual,deck=deck)).encode(),6)
+body=zlib.compress(json.dumps(dict(mode=mode,files=files,ident=ident,health=health,tables=tables,cards=cards,dual=dual,deck=deck,roster=roster)).encode(),6)
 print(mode,ident,len(files),len(body),'health only' if health else nextweb['entry'],flush=True)
 if mode!='local':
  code=(here/'switch-site.py').read_text()

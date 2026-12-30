@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import path from 'node:path'
 import assert from 'node:assert/strict'
+import {unitEdits,copyEdits} from './stage-roster.mjs'
 const here=import.meta.dirname, root=path.resolve(here,'../..')
 const from=path.join(root,'build/expo-parity-1230-nZiSYY/committed')
 const again=process.argv[2]
@@ -58,6 +59,7 @@ change('lib/data-context.tsx',[
   ['      armyLists,','      library,armyLists:!library.ready?[]:library.user?library.data.armies:armyLists,']
 ])
 change('app/(tabs)/army.tsx',[
+  ...unitEdits,
   ['const [showCardDetails, setShowCardDetails] = useState(false);',''],
   [/<Pressable\s+onPress=\{\(\) => setShowCardDetails[\s\S]*?<\/Pressable>/, '<Text style={s.cardToolsMeta}>点图看详情 · 效果已展开</Text>'],
   ['selectedFactionCard ? selectedFactionCard.name', 'selectedFactionCard ? title(selectedFactionCard.id,selectedFactionCard.name)'],
@@ -112,6 +114,7 @@ change('components/battlefield/draft-cards.tsx',[
   ['<GameCard key={a} name=', '<GameCard key={a} id={a} name=']
 ])
 change('components/battlefield/dual-draft-panel.tsx',[
+  ...copyEdits,
   ['button(a.id+key,name,', 'button(a.id+key,values(a.id,pool).includes(key)?"移除":"选入",'],
   ['d.selected?.[p]?d.cards[p][d.selected[p]]:', 'd.selected?.[p]?scenarioName(d.cards[p][d.selected[p]]):'],
   ['seat(c.seat)+" · "+d.cards[c.kind][c.value]', 'seat(c.seat)+" · "+(d.step==="ban"?(ban.includes(c.id)?"取消排除":"标记排除"):"选定")'],

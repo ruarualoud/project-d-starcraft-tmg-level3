@@ -46,6 +46,10 @@ tables=q.get('tables',False)
 cards=q.get('cards',False)
 dual=q.get('dual',False)
 deck=q.get('deck',False)
+roster=q.get('roster',False)
+if roster:
+ assert deck and len([k for k in files if k.endswith('.html')])==12
+ assert all(k.startswith('web/') and (k.endswith('.html') or k.startswith('web/_expo/static/js/web/')) for k in files)
 if deck:assert dual
 if dual:assert tables and cards
 if tables:
@@ -56,7 +60,7 @@ if tables:
  if dual:expected={'pool/scripts/serve-wave4-pvp-engineering-v1.mjs','pool/scripts/support/human-dual-draft-v1.mjs','pool/scripts/personal/tournament.mjs','pool/scripts/support/wave4-turret-room-v1.mjs','pool/packages/product-composition/official-current-product-match-runtime-v1.mjs'}
  if deck:
   expected=set()
-  assert len([k for k in files if re.fullmatch(r'web/assets/deck-v1/[a-z0-9_]{2,64}\.webp',k)])==76
+  assert len([k for k in files if re.fullmatch(r'web/assets/deck-v1/[a-z0-9_]{2,64}\.webp',k)])==(0 if roster else 76)
  assert {k for k in files if not k.startswith('web/')}==expected
  assert all((deck and re.fullmatch(r'web/assets/deck-v1/[a-z0-9_]{2,64}\.webp',k)) or re.fullmatch(r'web/(?:_expo/static/js/web/(?:entry|pages|extras|companion)-[a-f0-9]{32}\.js(?:\.br)?|assets/field-v1/(?:skirmish-d3-[1-3]|standard-d6-[1-6])\.webp|(?:\(tabs\)/)?(?:index|army|prepare|match|settings|tools|room/\[roomId\])\.html)',k) for k in files if k.startswith('web/'))
 if health:assert set(files)=={'pool/scripts/personal/host.mjs','pool/scripts/personal/preparation.mjs'}

@@ -4,6 +4,8 @@
 
 ## 2026-12-31 版本与复核
 
+- 最新网页版本 `f0374a5223d5c03c` 接回 45 个单位的原图和大卡，在小队、大队和切换编制时显示人口。双表赛可以选一份后点「复制为第二表」，两表共用选牌。详见[本次实测](site-report.md)。以下清单对应本版之前的基线。
+
 - [测试服验收记录](site-report.md)对应服务端 `da8793ce7ea1a4c8` 和网页 `9f51eaeefee35487`。仓内保留[网页文件摘要](release-1231/web.json)和[卡图定位及摘要](release-1231/cards.json)。前者覆盖导出目录的 211 个静态文件，本次增量发布更新了其中 96 个文件。
 - 账号与人机源码在 [server](server) 和 [ui](ui)。[军表预设](../wave4-luna-rosters-v1/presets.json)与[场景推荐](../wave4-luna-rosters-v1/coverage.json)可以直接交给组装脚本，无需重新调用模型。原始模型回执、临时验收目录、房间数据、账号库与密钥均留在版本库外。文中指向 `build/`、`checks/` 的链接供原构建机复查。
 - 整包复建依赖既有构建环境。网页需本机 `codex/wave4-expo-parity-1230` 的 `d6326f8b77cbdb6e8684b7a50370bb57fa4501e2` 与 `e2df5a7c484540ea4b7bfb27210fb2b08b6361cf`、已有依赖和素材。服务端需冻结的 flow17、flow19、Wave3 编译数据及提供方运行时。验收工具依赖的 `scripts/lib/development-context.mjs` 和 `scripts/lib/product-boundary-check.mjs` 与 `225418eaea1cc853f2d53de6b4be5508f82d4d5b` 中的版本一致。仅检出本次提交可在 Node 24 上执行 `node --test test.mjs`。

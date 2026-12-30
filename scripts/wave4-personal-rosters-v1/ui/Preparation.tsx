@@ -16,7 +16,7 @@ type Job={missionRecordKey?:string;accountKey?:boolean;seedId?:string;deployment
 const stages:Record<string,string>={army:'Agent 正在写表',plan:'正在生成对抗 Plan',ready:'军表和计划已就绪',launching:'正在准备战桌',launched:'已绑定本局计划',failed:'准备已暂停',cancelled:'已取消',sending:'核对模型回复',unknown:'上次请求结果待确认',preview:'已通过组军规则校验'}
 const send=(op:string,body:object)=>post('preparation/'+op,body)
 function compare(a?:Army,b?:Army){
-  const rows=(a?:Army)=>a?[a.factionCardId||'',...a.tacticalCardIds,...a.roster.map(u=>u.name+' · '+u.size+' '+u.activeUpgrades.map(i=>u.availableUpgrades[i]?.name).join('/'))]:[]
+  const rows=(a?:Army)=>a?[a.factionCardId||'',...a.tacticalCardIds,...a.roster.map(u=>u.name+' · '+(u.size==='small'?'小队':'大队')+' · '+u.supply+' 人口 '+u.activeUpgrades.map(i=>u.availableUpgrades[i]?.name).join('/'))]:[]
   const left=rows(a),right=rows(b)
   for(let i=left.length-1;i>=0;i--){const n=right.indexOf(left[i]);if(n>=0){left.splice(i,1);right.splice(n,1)}}
   return [...left.map(v=>'− '+v),...right.map(v=>'+ '+v)].join('\n')||'无编制变化'
