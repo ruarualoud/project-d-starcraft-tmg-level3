@@ -1,0 +1,376 @@
+{
+  "totals": {
+    "requests": 8,
+    "input": 105617,
+    "output": 63755
+  },
+  "usage": [
+    {
+      "batch": "Terran",
+      "model": "gpt-5.6-luna",
+      "effort": "xhigh",
+      "receiptHash": "9616eb649a31e8163d85cf36b9c6286d38f213e3286d5299583776e2dbc37f05",
+      "physicalAttempts": 1,
+      "input": 9989,
+      "output": 7119
+    },
+    {
+      "batch": "Terran-factions",
+      "model": "gpt-5.6-luna",
+      "effort": "xhigh",
+      "receiptHash": "1664a65630d77070ec43da8b50ea394d5cdcb36422f7c87e980ccd164eb24d2e",
+      "physicalAttempts": 1,
+      "input": 10749,
+      "output": 6713
+    },
+    {
+      "batch": "Zerg",
+      "model": "gpt-5.6-luna",
+      "effort": "xhigh",
+      "receiptHash": "74c4bd505eddf6ca9d906d13e465eb05b70d5cbd09ef8b35c9f5a0ee52b5e48f",
+      "physicalAttempts": 1,
+      "input": 14498,
+      "output": 7909
+    },
+    {
+      "batch": "Zerg-factions",
+      "model": "gpt-5.6-luna",
+      "effort": "xhigh",
+      "receiptHash": "8646b2dee4422431a2ab4a23ede521540a6cb280ea5def5515ad995901dba3c7",
+      "physicalAttempts": 1,
+      "input": 19648,
+      "output": 13270
+    },
+    {
+      "batch": "Protoss",
+      "model": "gpt-5.6-luna",
+      "effort": "xhigh",
+      "receiptHash": "ad967d536a5f43958cbc5ce277544252936a16f5b008a05aacdb21bcbf644f69",
+      "physicalAttempts": 1,
+      "input": 10071,
+      "output": 6810
+    },
+    {
+      "batch": "Protoss-factions",
+      "model": "gpt-5.6-luna",
+      "effort": "xhigh",
+      "receiptHash": "6fb4d9534a6fddf5f3567cedf592d8f330ae07aa8f7249858460050269fc885c",
+      "physicalAttempts": 1,
+      "input": 12596,
+      "output": 13345
+    },
+    {
+      "batch": "Zerg-fix",
+      "model": "gpt-5.6-luna",
+      "effort": "xhigh",
+      "receiptHash": "be5852fa170703e4a0c2943436bc6ad32e13a23dfcd95667684b037c8bf82601",
+      "physicalAttempts": 1,
+      "input": 17816,
+      "output": 4081
+    },
+    {
+      "batch": "Protoss-factions-fix",
+      "model": "gpt-5.6-luna",
+      "effort": "xhigh",
+      "receiptHash": "937e9e7a1cc2ae8564e859e363f13590977db42c4158289c1609a6032d6e2adb",
+      "physicalAttempts": 1,
+      "input": 10250,
+      "output": 4508
+    }
+  ],
+  "accepted": [
+    {
+      "id": "luna-500-terran_armed_forces",
+      "batch": "Terran",
+      "label": "钢铁均衡",
+      "minerals": 500,
+      "gas": 25,
+      "sha256": "aa648c24866402576ea3f02400a0c2416ffa8b9deaa2372c335c9d3e2c750cd4"
+    },
+    {
+      "id": "luna-500-terran_armed_forces-vs-Zerg",
+      "batch": "Terran",
+      "label": "烈焰突击",
+      "minerals": 500,
+      "gas": 35,
+      "sha256": "14b4122ff7767676e319aa4f4a86c0a357609bd5274b8a8c8b0ebdc220cb7ef1"
+    },
+    {
+      "id": "luna-2000-terran_armed_forces",
+      "batch": "Terran",
+      "label": "全域坚阵",
+      "minerals": 2000,
+      "gas": 180,
+      "sha256": "42fe78d96310c9e3f51f112ab008159a30feec01af525ee6dcb29923391be803"
+    },
+    {
+      "id": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm",
+      "batch": "Terran",
+      "label": "幽灵控场",
+      "minerals": 2000,
+      "gas": 175,
+      "sha256": "2aa690d0f03c1a71f62a17974c6c892a520816e029c79cca65658797f4019a92"
+    },
+    {
+      "id": "luna-500-raynor_s_raiders",
+      "batch": "Terran-factions",
+      "label": "赤焰坚阵",
+      "minerals": 500,
+      "gas": 30,
+      "sha256": "39b765fdcf31f0f0d667c521e582b5dad26f1af73fc2dfe6fbd98b39ff8b96eb"
+    },
+    {
+      "id": "luna-500-nova_covert_ops",
+      "batch": "Terran-factions",
+      "label": "幽影狙击",
+      "minerals": 500,
+      "gas": 30,
+      "sha256": "6fc4719050e4e76619c1669f7534be028a159b175e72ab9b2568b656e322b427"
+    },
+    {
+      "id": "luna-2000-raynor_s_raiders",
+      "batch": "Terran-factions",
+      "label": "钢铁纵深",
+      "minerals": 2000,
+      "gas": 195,
+      "sha256": "0142c8be7d1867b258d94c957b5df3d64e64152f7d30b876f1ab62bcaf558c8d"
+    },
+    {
+      "id": "luna-2000-nova_covert_ops",
+      "batch": "Terran-factions",
+      "label": "幽灵猎杀",
+      "minerals": 2000,
+      "gas": 155,
+      "sha256": "54bef3b32394a17e49088dab2d5e29ccd508682bbad1ed67983e359eb9056ae8"
+    },
+    {
+      "id": "luna-500-kerrigan_s_swarm",
+      "batch": "Zerg-factions",
+      "label": "裂空虫群",
+      "minerals": 500,
+      "gas": 45,
+      "sha256": "6204440e1cc604a7925a593ae2093aaa836a96451267625b829fffc3d816326a"
+    },
+    {
+      "id": "luna-500-zagara_s_swarm",
+      "batch": "Zerg-factions",
+      "label": "巢母突袭",
+      "minerals": 500,
+      "gas": 30,
+      "sha256": "e5ac09cfe16b4a2965672ac71f0b1f1e7ac245b9bda8933163ce4a45233972b9"
+    },
+    {
+      "id": "luna-500-stukov_s_forces",
+      "batch": "Zerg-factions",
+      "label": "疫军铁潮",
+      "minerals": 500,
+      "gas": 35,
+      "sha256": "1eb2ffc55c0085e89a53b1395bc04e46dbf1802bbf191155e1427e60a521d253"
+    },
+    {
+      "id": "luna-2000-kerrigan_s_swarm",
+      "batch": "Zerg-factions",
+      "label": "王刃控场",
+      "minerals": 2000,
+      "gas": 200,
+      "sha256": "a6c0a5ccf76b809313dbfbe0ddfaeddad8035bdb790df584ca871b6351056502"
+    },
+    {
+      "id": "luna-2000-zagara_s_swarm",
+      "batch": "Zerg-factions",
+      "label": "群潮裂阵",
+      "minerals": 2000,
+      "gas": 185,
+      "sha256": "a6253477467272632f92ce16b70105a06335883f067b85ae25b27647def6a816"
+    },
+    {
+      "id": "luna-2000-stukov_s_forces",
+      "batch": "Zerg-factions",
+      "label": "感染炮垒",
+      "minerals": 2000,
+      "gas": 170,
+      "sha256": "48159088fdce36d653bae9a0418dfa21a01d6742d7d021e521f57a4772aa8856"
+    },
+    {
+      "id": "luna-500-daelaam",
+      "batch": "Protoss",
+      "label": "星门稳阵",
+      "minerals": 500,
+      "gas": 50,
+      "sha256": "9db8f4572fc58f453572e02e4f7c6e0d53b450af44ba5afc31ee4772be65b796"
+    },
+    {
+      "id": "luna-500-daelaam-vs-Terran",
+      "batch": "Protoss",
+      "label": "烈刃突袭",
+      "minerals": 500,
+      "gas": 35,
+      "sha256": "ed6db64a90c405bcf7b27670f40628fad3bd1691706f642bdbb211fba8cd6bb3"
+    },
+    {
+      "id": "luna-2000-daelaam",
+      "batch": "Protoss",
+      "label": "棱镜均衡",
+      "minerals": 2000,
+      "gas": 195,
+      "sha256": "7deba8c603c8f48b522c1e1ef3e970ad4540b0b85381c32dea5cabcb14983dec"
+    },
+    {
+      "id": "luna-2000-daelaam-vs-raynor_s_raiders",
+      "batch": "Protoss",
+      "label": "神殿锁桥",
+      "minerals": 2000,
+      "gas": 175,
+      "sha256": "ca6f0bf1e90e936e5d22d8cbbf3c63b288e220e18c2ae998378b5ea926176c2c"
+    },
+    {
+      "id": "luna-500-khalai",
+      "batch": "Protoss-factions",
+      "label": "晶核突进",
+      "minerals": 500,
+      "gas": 30,
+      "sha256": "825c400c5aa99f854979ea3ea3f2e408f8e81f44dccad05a36fa64bc2c6226e8"
+    },
+    {
+      "id": "luna-500-nerazim",
+      "batch": "Protoss-factions",
+      "label": "暗影猎阵",
+      "minerals": 500,
+      "gas": 40,
+      "sha256": "9fd34982703ada55c2f1a6aa52e5398354d1b5fc4e2b9b61560231ee736fe927"
+    },
+    {
+      "id": "luna-500-templar_caste",
+      "batch": "Protoss-factions",
+      "label": "圣堂坚阵",
+      "minerals": 500,
+      "gas": 40,
+      "sha256": "bb6f9a3d868337e51744cd7ab6f8aa725eaf3a180520d4a52aef8145d8ea7f08"
+    },
+    {
+      "id": "luna-500-tal_darim",
+      "batch": "Protoss-factions",
+      "label": "升格火线",
+      "minerals": 500,
+      "gas": 30,
+      "sha256": "ea37f3b1462f71feb7100c46c9ee39c45717bf21835322f41f61cc985b9f469a"
+    },
+    {
+      "id": "luna-2000-khalai",
+      "batch": "Protoss-factions",
+      "label": "古刃重炮",
+      "minerals": 2000,
+      "gas": 175,
+      "sha256": "fbc2e10002f5c1efdd087dada20fbcb52547ae383e2407cd2fb5d3f535234202"
+    },
+    {
+      "id": "luna-2000-nerazim",
+      "batch": "Protoss-factions",
+      "label": "幽影猎群",
+      "minerals": 1990,
+      "gas": 135,
+      "sha256": "7812526e8e7feb894322f5886b105579cd8f677952565fb6cb80f623d7e19056"
+    },
+    {
+      "id": "luna-2000-templar_caste",
+      "batch": "Protoss-factions",
+      "label": "心灵风暴",
+      "minerals": 2000,
+      "gas": 180,
+      "sha256": "f09b52ca4e4e9e6d976f6950481ad36ee4d43f7e86e606d3b9d230aff273b2b9"
+    },
+    {
+      "id": "luna-500-zerg_swarm",
+      "batch": "Zerg-fix",
+      "label": "虫群稳守",
+      "minerals": 500,
+      "gas": 30,
+      "sha256": "211ff3f7bf15ea0fa84e27f34611caad59f44ae7131405903db0136a690b2ce4"
+    },
+    {
+      "id": "luna-500-zerg_swarm-vs-Protoss",
+      "batch": "Zerg-fix",
+      "label": "利刃突袭",
+      "minerals": 500,
+      "gas": 30,
+      "sha256": "7381bed46b80c3544c7917f3d3cfe36361540836b17715b3959853fc63e552e4"
+    },
+    {
+      "id": "luna-2000-zerg_swarm",
+      "batch": "Zerg-fix",
+      "label": "巢群纵深",
+      "minerals": 2000,
+      "gas": 150,
+      "sha256": "2af6169441e621766766cd9709e26cd141ff1ddbb3b894a051907ea97c20b212"
+    },
+    {
+      "id": "luna-2000-zerg_swarm-vs-tal_darim",
+      "batch": "Zerg-fix",
+      "label": "腐化封锁",
+      "minerals": 2000,
+      "gas": 135,
+      "sha256": "9b2716294e5733fb22f4d66ab74f00597c525b6802af3cd39276fe292ad8bfd0"
+    },
+    {
+      "id": "luna-2000-tal_darim",
+      "batch": "Protoss-factions-fix",
+      "label": "升格镇桥铁幕",
+      "minerals": 2000,
+      "gas": 130,
+      "sha256": "f5ca41e6d9862d4450e51b9a4ae85e5920496c70c9079d49f34a0d3c624d7cad"
+    }
+  ],
+  "missing": [],
+  "rejected": [
+    {
+      "batch": "Zerg",
+      "id": "luna-500-zerg_swarm",
+      "error": "ARMY_SLOT_CAPACITY_EXCEEDED:Elite",
+      "correctedBy": "Zerg-fix"
+    },
+    {
+      "batch": "Zerg",
+      "id": "luna-500-zerg_swarm-vs-Protoss",
+      "error": "ARMY_SLOT_CAPACITY_EXCEEDED:Elite",
+      "correctedBy": "Zerg-fix"
+    },
+    {
+      "batch": "Zerg",
+      "id": "luna-2000-zerg_swarm",
+      "error": "ARMY_SLOT_CAPACITY_EXCEEDED:Core",
+      "correctedBy": "Zerg-fix"
+    },
+    {
+      "batch": "Zerg",
+      "id": "luna-2000-zerg_swarm-vs-tal_darim",
+      "error": "STANDARD_ROOM_UPGRADE_UNKNOWN:player2-unit-5:Target Lock",
+      "correctedBy": "Zerg-fix"
+    },
+    {
+      "batch": "Protoss-factions",
+      "id": "luna-2000-tal_darim",
+      "error": "FACTION_TAG_MISMATCH:player2-unit-2:Khalai",
+      "correctedBy": "Protoss-factions-fix"
+    }
+  ],
+  "failures": [
+    {
+      "batch": "Zerg",
+      "requestId": "wave4-luna-Zerg-3b0152d850f7eb71b25d907e",
+      "code": "PROVIDER_TRANSPORT_FAILED",
+      "status": null,
+      "attempts": 1,
+      "definitelyNotSent": false,
+      "receiptHash": "2b30cc8a412d01465e7917e093637cf34b385c98ac12655fc182d5c8629217f7"
+    },
+    {
+      "batch": "Protoss",
+      "requestId": "wave4-luna-Protoss-015a4e7bcddfd1fcf75b0db0",
+      "code": "PROVIDER_TRANSPORT_FAILED",
+      "status": null,
+      "attempts": 1,
+      "definitelyNotSent": false,
+      "receiptHash": "7ad8ae840270679868785799e16d1050ba6de240f92e21ebd253da6445afcc69"
+    }
+  ]
+}

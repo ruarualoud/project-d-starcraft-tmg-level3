@@ -1,0 +1,990 @@
+{
+  "academy": {
+    "sheet": "t1",
+    "page": "8",
+    "rect": [
+      28,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "10326505d954be01cd6be339a34651d57e398ab04cc1c42848b6d2b7e17acad7"
+  },
+  "barracks": {
+    "sheet": "t1",
+    "page": "8",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "bbe8b3af1ec1dae5c82957575df0a9c1441acb0909c1eefafa59c2948357714a"
+  },
+  "terran_armed_forces": {
+    "sheet": "t1",
+    "page": "8",
+    "rect": [
+      174,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "0adf7d0a1dba0675c58c18659dbab40a326a3b37a32c12357646eb7c0771030b"
+  },
+  "engineering_bay": {
+    "sheet": "t1",
+    "page": "8",
+    "rect": [
+      174,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "5a1d4bc56ebc4c3cb6f43159fb8ed52c5c80a64802c02c66b9ad6239506dd2aa"
+  },
+  "dropship": {
+    "sheet": "t1",
+    "page": "9",
+    "rect": [
+      28,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "29061065c95965c48bcb8729efafeeabe960b09a506dfc3c13d9bcb85af2790a"
+  },
+  "supply_depot": {
+    "sheet": "t1",
+    "page": "9",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "2bedab385904f940a3140da3249b70bbeea30211a29a66817feb88ade359edcc"
+  },
+  "raynor_s_raiders": {
+    "sheet": "t1",
+    "page": "9",
+    "rect": [
+      174,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "8accd4417e70107f710ab89bb0de8e33f1f5a3d094d9792ce330471f0222ad0c"
+  },
+  "orbital_command": {
+    "sheet": "t1",
+    "page": "9",
+    "rect": [
+      174,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "5c04d1bfc90a055f2f153df08281aaf719ca786ea419330e77679b3d0d7d3407"
+  },
+  "barracks__tech_lab_": {
+    "sheet": "t1",
+    "page": "10",
+    "rect": [
+      28,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "4d22784461854fb2854183ffcba812dbaf6ccbdea59efead3a99251d14645fec"
+  },
+  "factory": {
+    "sheet": "t1",
+    "page": "10",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "fbdc5353ea013cebcc3fc3aedcfc49176e1d9de4550c8380c9d317ed6f98ec59"
+  },
+  "barracks__proxy_": {
+    "sheet": "t1",
+    "page": "10",
+    "rect": [
+      174,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "9e7242918a50db9195a25d741c06c1d00fbc93b0756ea7ee10ce6f2804b87027"
+  },
+  "armory": {
+    "sheet": "t1",
+    "page": "10",
+    "rect": [
+      174,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "4017a27d1f29d98329415c82d64ae88c253f5afdd8c1232401ff074eb5bb523c"
+  },
+  "khalai": {
+    "sheet": "p1",
+    "page": "8",
+    "rect": [
+      28,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "12880f798a91ca7802580886c81cc3d43d27d7502daf69578396b1e40591c8ae"
+  },
+  "gate_chronoboosted": {
+    "sheet": "p1",
+    "page": "8",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "2d9ef32e975bbbb0f7bab469a4221e3faf2644befa098f9b973ba19487fdeb4f"
+  },
+  "warp_prism": {
+    "sheet": "p1",
+    "page": "8",
+    "rect": [
+      174,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "8c21186348cb610f03ca96509fba38450971bb3252e9221ec68bb87d58cfc1ae"
+  },
+  "gateway": {
+    "sheet": "p1",
+    "page": "8",
+    "rect": [
+      174,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "e798fcab475beb319a56a0eb68ac13f6c22122b3ef7c21e4bfc7e9f701f69fff"
+  },
+  "warp_gate": {
+    "sheet": "p1",
+    "page": "9",
+    "rect": [
+      28,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "ff773c27d9893fb3fbcb34d2ae591853e939760f10805317ed58243d556eeca2"
+  },
+  "overcharged_nexus": {
+    "sheet": "p1",
+    "page": "9",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "4f99dbfb85fc99a0c625bb7c3bf2eda6dacf92d38adb9612d56b698d28bf8553"
+  },
+  "daelaam": {
+    "sheet": "p1",
+    "page": "9",
+    "rect": [
+      174,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "0348ede5313448f364f12905028d656a6e5ac8f9c3fbda2510fe3bb7ca6a69de"
+  },
+  "twilight_council": {
+    "sheet": "p1",
+    "page": "9",
+    "rect": [
+      174,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "a53f93531bbe4c088b491a7aea9fcea7632709c0cb95bcdd5cb300a467c06b62"
+  },
+  "forge": {
+    "sheet": "p1",
+    "page": "10",
+    "rect": [
+      28,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "a3da9d6e999ba06577128d07378611ea630e39c6a39cd8e78549ee37819ef936"
+  },
+  "nexus": {
+    "sheet": "p1",
+    "page": "10",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "488d7efef30f20b08df3d19b840e3bd6fefcce8201e93e5e2a0f7e54d76885bb"
+  },
+  "power_field": {
+    "sheet": "p1",
+    "page": "10",
+    "rect": [
+      174,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "7dc00e054754b06da97ba5df73d100117554c701f695522fe15966286d10bafb"
+  },
+  "observer": {
+    "sheet": "p1",
+    "page": "10",
+    "rect": [
+      174,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "4ac7cf681c9f1c7a350e49160440ccb5b7f918cbaefdc8461791d3138a31e236"
+  },
+  "evolution_chamber": {
+    "sheet": "z1",
+    "page": "13",
+    "rect": [
+      28,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "d8f398e86d48dd48d4ef3102dcdea087a9600dfba551c5ef48e8c9d7e3932706"
+  },
+  "overseer": {
+    "sheet": "z1",
+    "page": "13",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "9586aebcc018ff2e64bc963fdea08cc4c0893d8d94dc4020038d785122940d51"
+  },
+  "zerg_swarm": {
+    "sheet": "z1",
+    "page": "13",
+    "rect": [
+      174,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "a0b290fbc249f719681c5ca5165d23b194f99ff9ae75b28e31ec874b09f57e0b"
+  },
+  "hatchery": {
+    "sheet": "z1",
+    "page": "13",
+    "rect": [
+      174,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "05cd09c26ec443f6162482c33f039977e76e77ee0770d1dc8ab2121914bc038e"
+  },
+  "malignant_creep": {
+    "sheet": "z1",
+    "page": "14",
+    "rect": [
+      28,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "2132cd85cec875803213578bf63f1456e673277a8438df87f09bb4c224d4ce21"
+  },
+  "hydralisk_den": {
+    "sheet": "z1",
+    "page": "14",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "ee33fa1e2127369b3600c9ea6096b2b6ea66dd98fcf13edb7d25cd43e1b3deca"
+  },
+  "kerrigan_s_swarm": {
+    "sheet": "z1",
+    "page": "14",
+    "rect": [
+      174,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "da3aca10ffda7d379f458f1dd61cd9d132888715d16005f1ef5594e5365b99f2"
+  },
+  "overlord": {
+    "sheet": "z1",
+    "page": "14",
+    "rect": [
+      174,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "17e0b310e5c274ed4bd234eb005661d3edce84a7f6b91e91f71b74725bd0965f"
+  },
+  "roach_warren": {
+    "sheet": "z1",
+    "page": "15",
+    "rect": [
+      28,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "8fb9a15aa938a1006e6329289c8459f33f75de79d2e85116e79999cd8782d81d"
+  },
+  "lair": {
+    "sheet": "z1",
+    "page": "15",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "2aa45ddd11ab71cf8965d6ae34a9727e7bb51bd919977a1ccb2aacf0ef6860fc"
+  },
+  "spawning_pool__six_pool_": {
+    "sheet": "z1",
+    "page": "15",
+    "rect": [
+      174,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "999d0802eadfe8f7ed0ae37f4afdefa09e41a150deba05e3e31272f1c3ded2c5"
+  },
+  "accelerating_creep": {
+    "sheet": "z1",
+    "page": "15",
+    "rect": [
+      174,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "bb03231743ba6ef3f015ea1df380172bb8bc3f1ebdadb152519d9b2a46355c68"
+  },
+  "spawning_pool": {
+    "sheet": "z1",
+    "page": "16",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "3bf5cf56bc23a630f5d32c64abf69e02a86fef10f07dd217423c27e3d60baa9d"
+  },
+  "factory__tech_lab_": {
+    "sheet": "t2",
+    "page": "2",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "615e3b41d34b69b3fde552cf22ba791541766cf2465635a862d4db7ff01f7854"
+  },
+  "nerazim": {
+    "sheet": "p2",
+    "page": "4",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "bf86b8d84cacca6bd67dc2e6f51570f18671726e6997f521a832bbc03cb81e55"
+  },
+  "robotics_facility": {
+    "sheet": "p2",
+    "page": "4",
+    "rect": [
+      174,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "2915dc5fdb8b3d34052cb253c88569661ccef6ef019977dc5a02967b996a4476"
+  },
+  "void_seeker": {
+    "sheet": "p2",
+    "page": "4",
+    "rect": [
+      174,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "4344417de79d43e7a387fb758d2ccf20946f72b2e6f5cf0a3ef3ddf00358afd0"
+  },
+  "meeting_engagment": {
+    "sheet": "p2",
+    "page": 4,
+    "rect": [
+      28,
+      361,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 0,
+    "sha": "7216c2adbe97e291db5bd96913175a116627254e14099eabc2800a897f735976"
+  },
+  "cocoon": {
+    "sheet": "z2",
+    "page": "2",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "2e2b0af4d2c016d3349b86f2cb7b7a9f40635a16568c33c4079f42fbc694272d"
+  },
+  "nova_covert_ops": {
+    "sheet": "t3",
+    "page": "8",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "2f6aae865e02ee69326f66a8f7303077197f2172a84691f20771bb9a5878f910"
+  },
+  "vanadium_plating": {
+    "sheet": "t3",
+    "page": "8",
+    "rect": [
+      174,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "5d94ec83d40c2b071a9e80eb8e902c6ca556dbbfd75293d3ac1325f5ca873f5e"
+  },
+  "one_bridge_too_close": {
+    "sheet": "t3",
+    "page": 8,
+    "rect": [
+      28,
+      361,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 0,
+    "sha": "83c2cc9fdf8761f2d8d783d745d5da1748309241d2f4a3d1086a6c3222f09487"
+  },
+  "power_lines": {
+    "sheet": "t3",
+    "page": 8,
+    "rect": [
+      28,
+      257,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 180,
+    "sha": "73c3f3fdf4c3533547b73898879d51b289ab8798f05fd86a17a740ffc7c23089"
+  },
+  "templar_caste": {
+    "sheet": "p3",
+    "page": "4",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "0caea3ed74356b8772be79a0fd87b759cc94c91cc7b06f335145caf083855277"
+  },
+  "templar_archives": {
+    "sheet": "p3",
+    "page": "4",
+    "rect": [
+      174,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "145e2e1051cae4c225f3d9fb388ac54df2e28b69f3b96f50df070c09bbcf0744"
+  },
+  "defiler_mound": {
+    "sheet": "z3",
+    "page": "5",
+    "rect": [
+      28,
+      255,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "d2ded124d3ef6b33febc819d47609477cc47957fd3977a53ad641d0ac36cba84"
+  },
+  "reactive_creep": {
+    "sheet": "z3",
+    "page": "5",
+    "rect": [
+      28,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "977721d2bf150234c121d631f0625b1022edd598302d9d56782a935a93882ce1"
+  },
+  "zagara_s_swarm": {
+    "sheet": "z3",
+    "page": "5",
+    "rect": [
+      174,
+      47,
+      145,
+      104
+    ],
+    "dpi": 126,
+    "turn": 90,
+    "sha": "87796a2d436a1302a9bb752a3e8e987d10e17866007695865c281570c16fc5c9"
+  },
+  "supply_drop_std": {
+    "sheet": "t1",
+    "page": 11,
+    "rect": [
+      58,
+      58,
+      115,
+      198
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "1fbd2ca4bdeedd697cd02ccecdb180506d37284e1df6d88d1652ed7576b26fd5"
+  },
+  "supply_drop_sk": {
+    "sheet": "t1",
+    "page": 11,
+    "rect": [
+      174,
+      58,
+      115,
+      198
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "ca27e273fe6225ca086c2069cfc01980585f601ef38a79c395f9908b06d63f4d"
+  },
+  "hold_position_std": {
+    "sheet": "t1",
+    "page": 11,
+    "rect": [
+      58,
+      257,
+      115,
+      198
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "2f9275b3efe06b2b819dfc892665ab61d4e6a9f0066703a7bb9d93ec2f2c958c"
+  },
+  "hold_position_sk": {
+    "sheet": "t1",
+    "page": 11,
+    "rect": [
+      174,
+      257,
+      115,
+      198
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "187e96cda1cffd02a1e293d49e81f35ff1535f6e46e361eb1217f9bec4fe53ab"
+  },
+  "frontlines_std": {
+    "sheet": "t1",
+    "page": 12,
+    "rect": [
+      58,
+      58,
+      115,
+      198
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "688b0e3a825c9f0e42d7c88f07b000421b3fc57244be75b762d7b06f93623578"
+  },
+  "frontlines_sk": {
+    "sheet": "t1",
+    "page": 12,
+    "rect": [
+      174,
+      58,
+      115,
+      198
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "6ff97bd332723e4a083e29d1cb43fd2012011f8ca3bcf405eba940974622c25f"
+  },
+  "gather_the_resources_std": {
+    "sheet": "t1",
+    "page": 12,
+    "rect": [
+      58,
+      257,
+      115,
+      198
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "dbaba7ec3f353e6216e5bcfbbbb2744724d9be98fbf01aab99df3e4a3c4b01a2"
+  },
+  "gather_the_resources_sk": {
+    "sheet": "t1",
+    "page": 12,
+    "rect": [
+      174,
+      257,
+      115,
+      198
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "05ee26d94b606feca20020242a41dfddd6fb65e732c99860db94ed814ab2f243"
+  },
+  "divide_and_conquer_std": {
+    "sheet": "t1",
+    "page": 13,
+    "rect": [
+      58,
+      44,
+      115,
+      198
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "8f4d995447bce83674bd00f33711fd395c94f6aa104f6e282b00a00652aaa727"
+  },
+  "divide_and_conquer_sk": {
+    "sheet": "t1",
+    "page": 13,
+    "rect": [
+      174,
+      44,
+      115,
+      198
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "f08663c6a4bf6b54206c98a15fcac15eba946ced043bb83a224e9be2e87d9944"
+  },
+  "gauntlet": {
+    "sheet": "t1",
+    "page": 13,
+    "rect": [
+      28,
+      358,
+      145,
+      104
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "c88cc91268bc8499b160e71a71581ecbc3d56fb8eb5272658645ba32fc640982"
+  },
+  "typhoon": {
+    "sheet": "t1",
+    "page": 13,
+    "rect": [
+      174,
+      358,
+      145,
+      104
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "26b7d95e2bb28bc117d5a9e76c6774f65647806eabb50e85a20f904a18dafcd9"
+  },
+  "abandoned_camp": {
+    "sheet": "t1",
+    "page": 13,
+    "rect": [
+      28,
+      254,
+      145,
+      104
+    ],
+    "dpi": 210,
+    "turn": 180,
+    "sha": "9c47d1721af09d8a555abef415ab884200a09c6c6439689c6a5dc052cc17a87b"
+  },
+  "agria_valley": {
+    "sheet": "t1",
+    "page": 13,
+    "rect": [
+      174,
+      254,
+      145,
+      104
+    ],
+    "dpi": 210,
+    "turn": 180,
+    "sha": "76e41b2652165091a5f06e01a364662471c5621d0c2cbf47cb6eb1199e351315"
+  },
+  "artefact_hunt_std": {
+    "sheet": "p2",
+    "page": 5,
+    "rect": [
+      58,
+      58,
+      115,
+      198
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "f7d3c72343cab66991a4b5b731d5de6ef0dda430155209963b2bb10d1d4b3afc"
+  },
+  "artefact_hunt_sk": {
+    "sheet": "p2",
+    "page": 5,
+    "rect": [
+      174,
+      58,
+      115,
+      198
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "41929fad82c3e893d1d8ed6adc4c92c4c04133afb271f2a1df20dac5868fa6ee"
+  },
+  "fire_in_the_sky_std": {
+    "sheet": "t3",
+    "page": 9,
+    "rect": [
+      58,
+      58,
+      115,
+      198
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "8d4cc76f708b4438340a2465f5bf49891c279b8ca5448fbbcdc6631a290d51ff"
+  },
+  "fire_in_the_sky_sk": {
+    "sheet": "t3",
+    "page": 9,
+    "rect": [
+      174,
+      58,
+      115,
+      198
+    ],
+    "dpi": 210,
+    "turn": 0,
+    "sha": "e58b87df1049ee0c638a410dba9014de34567cb93d34f7d14e9ea92f77944172"
+  },
+  "acropolis": {
+    "sheet": "t1",
+    "page": 14,
+    "rect": [
+      28,
+      152,
+      145,
+      104
+    ],
+    "dpi": 168,
+    "turn": 0,
+    "sha": "afe4a8dd7b2f8a325e54780eb87487b07ccc21aa8fc9e6ee59052fef8bfaa838"
+  },
+  "proving_grounds": {
+    "sheet": "t1",
+    "page": 14,
+    "rect": [
+      174,
+      152,
+      145,
+      104
+    ],
+    "dpi": 168,
+    "turn": 0,
+    "sha": "0744549fb6003fc457f98f225e0969b92c2692a69014248a43df5f88d5a2c3e9"
+  },
+  "dirt_side": {
+    "sheet": "t1",
+    "page": 14,
+    "rect": [
+      28,
+      48,
+      145,
+      104
+    ],
+    "dpi": 168,
+    "turn": 180,
+    "sha": "ea8a254292a8f5905a85f03d1f62b525a9f7267c7e0458c2dd4c4562de3990b9"
+  },
+  "frontier": {
+    "sheet": "t1",
+    "page": 14,
+    "rect": [
+      174,
+      48,
+      145,
+      104
+    ],
+    "dpi": 168,
+    "turn": 180,
+    "sha": "901874bb1849a14b241f8f212dedc1d6904dec8f1f29b810ab56dcb6626cc378"
+  },
+  "breach": {
+    "sheet": "t1",
+    "page": 14,
+    "rect": [
+      28,
+      360,
+      145,
+      104
+    ],
+    "dpi": 168,
+    "turn": 0,
+    "sha": "e21b8f9ad03a7d6743413a7056daff24fc6e7aeb50e01169b5b8485a85233e1d"
+  },
+  "char_plains": {
+    "sheet": "t1",
+    "page": 14,
+    "rect": [
+      28,
+      256,
+      145,
+      104
+    ],
+    "dpi": 168,
+    "turn": 180,
+    "sha": "8259561de12e5897114aef9aa0f591ac33883602926533748952536d74932c80"
+  }
+}

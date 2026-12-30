@@ -1,0 +1,3911 @@
+{
+  "originalHash": "74940124dbdbd7d12ba8c365a0959e861565c741e716a2fdf120df46835399d9",
+  "totals": {
+    "recommendations": 540,
+    "uniqueArmies": 28,
+    "missing": 0,
+    "successfulRequests": 4,
+    "input": 45616,
+    "output": 15205
+  },
+  "usage": [
+    {
+      "batch": "coverage-small",
+      "requestId": "wave4-luna-coverage-small-4f1af0e5b46ac54ad1158854",
+      "model": "gpt-5.6-luna",
+      "effort": "xhigh",
+      "receiptHash": "10937c8d18444ab4949bcd31a7a628f84d5f9a8113e82c8a0d3c5c80f578ac25",
+      "input": 8353,
+      "output": 6365,
+      "selections": 162
+    },
+    {
+      "batch": "coverage-large-a",
+      "requestId": "wave4-luna-coverage-large-a-825abc9f3b94ccc67c3b98c6",
+      "model": "gpt-5.6-luna",
+      "effort": "xhigh",
+      "receiptHash": "4d9296a3df880c92abbf5a2ee7ea870ae37ecbc86456ffe38504a1ee3c804e62",
+      "input": 13622,
+      "output": 2810,
+      "selections": 162
+    },
+    {
+      "batch": "coverage-large-b",
+      "requestId": "wave4-luna-coverage-large-b-c3f32f67dbfba5a6279ab097",
+      "model": "gpt-5.6-luna",
+      "effort": "xhigh",
+      "receiptHash": "2a413eabb7fc5580fdb1689400114b519cfc1031f103c4e3ef794df3aa5454f1",
+      "input": 13630,
+      "output": 3010,
+      "selections": 162
+    },
+    {
+      "batch": "coverage-meeting",
+      "requestId": "wave4-luna-coverage-meeting-eee2ad5896b92f0949b5757d-retry1",
+      "model": "gpt-5.6-luna",
+      "effort": "xhigh",
+      "receiptHash": "cb3503daf39a76050e45b87b3070c60c04c76aeace8ec216869d916ecd4fcd31",
+      "input": 10011,
+      "output": 3020,
+      "selections": 54
+    }
+  ],
+  "failures": [
+    {
+      "batch": "coverage-meeting",
+      "requestId": "wave4-luna-coverage-meeting-eee2ad5896b92f0949b5757d",
+      "code": "PROVIDER_TRANSPORT_FAILED",
+      "status": 200,
+      "attempts": 1,
+      "definitelyNotSent": false,
+      "receiptHash": "a6a7b2f39fc419eaab5356515152ad99d50837c48f17aa7c73867292622fcec3",
+      "progress": {
+        "phase": "reading_response_body",
+        "elapsedMs": 56941,
+        "milestonesMs": {
+          "dnsResolved": 428,
+          "tcpConnected": 737,
+          "tlsConnected": 1053,
+          "requestWritten": 1054,
+          "responseHeaders": 1967,
+          "responseCompleted": null
+        },
+        "responseBody": {
+          "receivedBytes": 206318,
+          "nonWhitespaceBytes": 204729,
+          "chunkCount": 108,
+          "firstByteMs": 1969,
+          "lastByteMs": 41134,
+          "lastNonWhitespaceByteMs": 41134
+        },
+        "diagnostics": {
+          "event": "request_error",
+          "networkErrorCode": "ECONNRESET",
+          "causeCodes": [],
+          "declaredResponseBytes": null,
+          "httpMessageComplete": false,
+          "responseAborted": false,
+          "socketDestroyed": true,
+          "socketBytesRead": 208110,
+          "socketBytesWritten": 26773,
+          "configuredTimeoutMs": 300000,
+          "idleSinceLastBodyByteMs": 15808,
+          "providerRequestIdHash": "c9ac1da4514891fd467a9d0e705b4004ce8dc0613d2a7c8b99aa30d76a8e2653"
+        }
+      }
+    }
+  ],
+  "counts": {
+    "luna-500-terran_armed_forces": 23,
+    "luna-500-terran_armed_forces-vs-Zerg": 14,
+    "luna-500-kerrigan_s_swarm": 19,
+    "luna-500-zerg_swarm-vs-Protoss": 6,
+    "luna-500-khalai": 21,
+    "luna-500-templar_caste": 18,
+    "luna-500-nerazim": 10,
+    "luna-500-zerg_swarm": 18,
+    "luna-500-stukov_s_forces": 6,
+    "luna-500-nova_covert_ops": 13,
+    "luna-500-raynor_s_raiders": 4,
+    "luna-500-zagara_s_swarm": 5,
+    "luna-500-tal_darim": 5,
+    "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm": 52,
+    "luna-2000-terran_armed_forces": 16,
+    "luna-2000-raynor_s_raiders": 22,
+    "luna-2000-kerrigan_s_swarm": 31,
+    "luna-2000-zagara_s_swarm": 26,
+    "luna-2000-zerg_swarm": 35,
+    "luna-2000-khalai": 21,
+    "luna-2000-daelaam-vs-raynor_s_raiders": 18,
+    "luna-2000-nerazim": 32,
+    "luna-2000-tal_darim": 33,
+    "luna-2000-templar_caste": 9,
+    "luna-2000-nova_covert_ops": 36,
+    "luna-2000-stukov_s_forces": 8,
+    "luna-2000-zerg_swarm-vs-tal_darim": 26,
+    "luna-2000-daelaam": 13
+  },
+  "missing": [],
+  "assignments": [
+    {
+      "id": "luna-S1m1-T-T",
+      "batch": "coverage-small",
+      "key": "S1m1T",
+      "token": "1B",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S1m1-T-Z",
+      "batch": "coverage-small",
+      "key": "S1m1T",
+      "token": "2A",
+      "sourceId": "luna-500-terran_armed_forces-vs-Zerg"
+    },
+    {
+      "id": "luna-S1m1-T-P",
+      "batch": "coverage-small",
+      "key": "S1m1T",
+      "token": "1B",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S1m1-Z-T",
+      "batch": "coverage-small",
+      "key": "S1m1Z",
+      "token": "1B",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S1m1-Z-Z",
+      "batch": "coverage-small",
+      "key": "S1m1Z",
+      "token": "5A",
+      "sourceId": "luna-500-zerg_swarm-vs-Protoss"
+    },
+    {
+      "id": "luna-S1m1-Z-P",
+      "batch": "coverage-small",
+      "key": "S1m1Z",
+      "token": "1B",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S1m1-P-T",
+      "batch": "coverage-small",
+      "key": "S1m1P",
+      "token": "3B",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S1m1-P-Z",
+      "batch": "coverage-small",
+      "key": "S1m1P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S1m1-P-P",
+      "batch": "coverage-small",
+      "key": "S1m1P",
+      "token": "4B",
+      "sourceId": "luna-500-nerazim"
+    },
+    {
+      "id": "luna-S1m2-T-T",
+      "batch": "coverage-small",
+      "key": "S1m2T",
+      "token": "1C",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S1m2-T-Z",
+      "batch": "coverage-small",
+      "key": "S1m2T",
+      "token": "2C",
+      "sourceId": "luna-500-terran_armed_forces-vs-Zerg"
+    },
+    {
+      "id": "luna-S1m2-T-P",
+      "batch": "coverage-small",
+      "key": "S1m2T",
+      "token": "1B",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S1m2-Z-T",
+      "batch": "coverage-small",
+      "key": "S1m2Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S1m2-Z-Z",
+      "batch": "coverage-small",
+      "key": "S1m2Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S1m2-Z-P",
+      "batch": "coverage-small",
+      "key": "S1m2Z",
+      "token": "1C",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S1m2-P-T",
+      "batch": "coverage-small",
+      "key": "S1m2P",
+      "token": "3C",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S1m2-P-Z",
+      "batch": "coverage-small",
+      "key": "S1m2P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S1m2-P-P",
+      "batch": "coverage-small",
+      "key": "S1m2P",
+      "token": "3B",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S1m3-T-T",
+      "batch": "coverage-small",
+      "key": "S1m3T",
+      "token": "1C",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S1m3-T-Z",
+      "batch": "coverage-small",
+      "key": "S1m3T",
+      "token": "2C",
+      "sourceId": "luna-500-terran_armed_forces-vs-Zerg"
+    },
+    {
+      "id": "luna-S1m3-T-P",
+      "batch": "coverage-small",
+      "key": "S1m3T",
+      "token": "1C",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S1m3-Z-T",
+      "batch": "coverage-small",
+      "key": "S1m3Z",
+      "token": "1C",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S1m3-Z-Z",
+      "batch": "coverage-small",
+      "key": "S1m3Z",
+      "token": "3C",
+      "sourceId": "luna-500-stukov_s_forces"
+    },
+    {
+      "id": "luna-S1m3-Z-P",
+      "batch": "coverage-small",
+      "key": "S1m3Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S1m3-P-T",
+      "batch": "coverage-small",
+      "key": "S1m3P",
+      "token": "3C",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S1m3-P-Z",
+      "batch": "coverage-small",
+      "key": "S1m3P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S1m3-P-P",
+      "batch": "coverage-small",
+      "key": "S1m3P",
+      "token": "3C",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S2m1-T-T",
+      "batch": "coverage-small",
+      "key": "S2m1T",
+      "token": "4A",
+      "sourceId": "luna-500-nova_covert_ops"
+    },
+    {
+      "id": "luna-S2m1-T-Z",
+      "batch": "coverage-small",
+      "key": "S2m1T",
+      "token": "3A",
+      "sourceId": "luna-500-raynor_s_raiders"
+    },
+    {
+      "id": "luna-S2m1-T-P",
+      "batch": "coverage-small",
+      "key": "S2m1T",
+      "token": "4A",
+      "sourceId": "luna-500-nova_covert_ops"
+    },
+    {
+      "id": "luna-S2m1-Z-T",
+      "batch": "coverage-small",
+      "key": "S2m1Z",
+      "token": "2A",
+      "sourceId": "luna-500-zagara_s_swarm"
+    },
+    {
+      "id": "luna-S2m1-Z-Z",
+      "batch": "coverage-small",
+      "key": "S2m1Z",
+      "token": "5A",
+      "sourceId": "luna-500-zerg_swarm-vs-Protoss"
+    },
+    {
+      "id": "luna-S2m1-Z-P",
+      "batch": "coverage-small",
+      "key": "S2m1Z",
+      "token": "1A",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S2m1-P-T",
+      "batch": "coverage-small",
+      "key": "S2m1P",
+      "token": "6A",
+      "sourceId": "luna-500-tal_darim"
+    },
+    {
+      "id": "luna-S2m1-P-Z",
+      "batch": "coverage-small",
+      "key": "S2m1P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S2m1-P-P",
+      "batch": "coverage-small",
+      "key": "S2m1P",
+      "token": "4A",
+      "sourceId": "luna-500-nerazim"
+    },
+    {
+      "id": "luna-S2m2-T-T",
+      "batch": "coverage-small",
+      "key": "S2m2T",
+      "token": "4B",
+      "sourceId": "luna-500-nova_covert_ops"
+    },
+    {
+      "id": "luna-S2m2-T-Z",
+      "batch": "coverage-small",
+      "key": "S2m2T",
+      "token": "2C",
+      "sourceId": "luna-500-terran_armed_forces-vs-Zerg"
+    },
+    {
+      "id": "luna-S2m2-T-P",
+      "batch": "coverage-small",
+      "key": "S2m2T",
+      "token": "1B",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S2m2-Z-T",
+      "batch": "coverage-small",
+      "key": "S2m2Z",
+      "token": "2B",
+      "sourceId": "luna-500-zagara_s_swarm"
+    },
+    {
+      "id": "luna-S2m2-Z-Z",
+      "batch": "coverage-small",
+      "key": "S2m2Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S2m2-Z-P",
+      "batch": "coverage-small",
+      "key": "S2m2Z",
+      "token": "1B",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S2m2-P-T",
+      "batch": "coverage-small",
+      "key": "S2m2P",
+      "token": "4B",
+      "sourceId": "luna-500-nerazim"
+    },
+    {
+      "id": "luna-S2m2-P-Z",
+      "batch": "coverage-small",
+      "key": "S2m2P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S2m2-P-P",
+      "batch": "coverage-small",
+      "key": "S2m2P",
+      "token": "6A",
+      "sourceId": "luna-500-tal_darim"
+    },
+    {
+      "id": "luna-S2m3-T-T",
+      "batch": "coverage-small",
+      "key": "S2m3T",
+      "token": "4C",
+      "sourceId": "luna-500-nova_covert_ops"
+    },
+    {
+      "id": "luna-S2m3-T-Z",
+      "batch": "coverage-small",
+      "key": "S2m3T",
+      "token": "2C",
+      "sourceId": "luna-500-terran_armed_forces-vs-Zerg"
+    },
+    {
+      "id": "luna-S2m3-T-P",
+      "batch": "coverage-small",
+      "key": "S2m3T",
+      "token": "1C",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S2m3-Z-T",
+      "batch": "coverage-small",
+      "key": "S2m3Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S2m3-Z-Z",
+      "batch": "coverage-small",
+      "key": "S2m3Z",
+      "token": "3C",
+      "sourceId": "luna-500-stukov_s_forces"
+    },
+    {
+      "id": "luna-S2m3-Z-P",
+      "batch": "coverage-small",
+      "key": "S2m3Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S2m3-P-T",
+      "batch": "coverage-small",
+      "key": "S2m3P",
+      "token": "3C",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S2m3-P-Z",
+      "batch": "coverage-small",
+      "key": "S2m3P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S2m3-P-P",
+      "batch": "coverage-small",
+      "key": "S2m3P",
+      "token": "3C",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S3m1-T-T",
+      "batch": "coverage-small",
+      "key": "S3m1T",
+      "token": "1B",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S3m1-T-Z",
+      "batch": "coverage-small",
+      "key": "S3m1T",
+      "token": "3A",
+      "sourceId": "luna-500-raynor_s_raiders"
+    },
+    {
+      "id": "luna-S3m1-T-P",
+      "batch": "coverage-small",
+      "key": "S3m1T",
+      "token": "4B",
+      "sourceId": "luna-500-nova_covert_ops"
+    },
+    {
+      "id": "luna-S3m1-Z-T",
+      "batch": "coverage-small",
+      "key": "S3m1Z",
+      "token": "1B",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S3m1-Z-Z",
+      "batch": "coverage-small",
+      "key": "S3m1Z",
+      "token": "5A",
+      "sourceId": "luna-500-zerg_swarm-vs-Protoss"
+    },
+    {
+      "id": "luna-S3m1-Z-P",
+      "batch": "coverage-small",
+      "key": "S3m1Z",
+      "token": "1B",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S3m1-P-T",
+      "batch": "coverage-small",
+      "key": "S3m1P",
+      "token": "4A",
+      "sourceId": "luna-500-nerazim"
+    },
+    {
+      "id": "luna-S3m1-P-Z",
+      "batch": "coverage-small",
+      "key": "S3m1P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S3m1-P-P",
+      "batch": "coverage-small",
+      "key": "S3m1P",
+      "token": "4B",
+      "sourceId": "luna-500-nerazim"
+    },
+    {
+      "id": "luna-S3m2-T-T",
+      "batch": "coverage-small",
+      "key": "S3m2T",
+      "token": "1C",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S3m2-T-Z",
+      "batch": "coverage-small",
+      "key": "S3m2T",
+      "token": "2C",
+      "sourceId": "luna-500-terran_armed_forces-vs-Zerg"
+    },
+    {
+      "id": "luna-S3m2-T-P",
+      "batch": "coverage-small",
+      "key": "S3m2T",
+      "token": "1B",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S3m2-Z-T",
+      "batch": "coverage-small",
+      "key": "S3m2Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S3m2-Z-Z",
+      "batch": "coverage-small",
+      "key": "S3m2Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S3m2-Z-P",
+      "batch": "coverage-small",
+      "key": "S3m2Z",
+      "token": "1C",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S3m2-P-T",
+      "batch": "coverage-small",
+      "key": "S3m2P",
+      "token": "3B",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S3m2-P-Z",
+      "batch": "coverage-small",
+      "key": "S3m2P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S3m2-P-P",
+      "batch": "coverage-small",
+      "key": "S3m2P",
+      "token": "3B",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S3m3-T-T",
+      "batch": "coverage-small",
+      "key": "S3m3T",
+      "token": "1C",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S3m3-T-Z",
+      "batch": "coverage-small",
+      "key": "S3m3T",
+      "token": "2C",
+      "sourceId": "luna-500-terran_armed_forces-vs-Zerg"
+    },
+    {
+      "id": "luna-S3m3-T-P",
+      "batch": "coverage-small",
+      "key": "S3m3T",
+      "token": "4B",
+      "sourceId": "luna-500-nova_covert_ops"
+    },
+    {
+      "id": "luna-S3m3-Z-T",
+      "batch": "coverage-small",
+      "key": "S3m3Z",
+      "token": "1C",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S3m3-Z-Z",
+      "batch": "coverage-small",
+      "key": "S3m3Z",
+      "token": "3C",
+      "sourceId": "luna-500-stukov_s_forces"
+    },
+    {
+      "id": "luna-S3m3-Z-P",
+      "batch": "coverage-small",
+      "key": "S3m3Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S3m3-P-T",
+      "batch": "coverage-small",
+      "key": "S3m3P",
+      "token": "3C",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S3m3-P-Z",
+      "batch": "coverage-small",
+      "key": "S3m3P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S3m3-P-P",
+      "batch": "coverage-small",
+      "key": "S3m3P",
+      "token": "3C",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S4m1-T-T",
+      "batch": "coverage-small",
+      "key": "S4m1T",
+      "token": "4A",
+      "sourceId": "luna-500-nova_covert_ops"
+    },
+    {
+      "id": "luna-S4m1-T-Z",
+      "batch": "coverage-small",
+      "key": "S4m1T",
+      "token": "2A",
+      "sourceId": "luna-500-terran_armed_forces-vs-Zerg"
+    },
+    {
+      "id": "luna-S4m1-T-P",
+      "batch": "coverage-small",
+      "key": "S4m1T",
+      "token": "4B",
+      "sourceId": "luna-500-nova_covert_ops"
+    },
+    {
+      "id": "luna-S4m1-Z-T",
+      "batch": "coverage-small",
+      "key": "S4m1Z",
+      "token": "2A",
+      "sourceId": "luna-500-zagara_s_swarm"
+    },
+    {
+      "id": "luna-S4m1-Z-Z",
+      "batch": "coverage-small",
+      "key": "S4m1Z",
+      "token": "5A",
+      "sourceId": "luna-500-zerg_swarm-vs-Protoss"
+    },
+    {
+      "id": "luna-S4m1-Z-P",
+      "batch": "coverage-small",
+      "key": "S4m1Z",
+      "token": "1B",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S4m1-P-T",
+      "batch": "coverage-small",
+      "key": "S4m1P",
+      "token": "4A",
+      "sourceId": "luna-500-nerazim"
+    },
+    {
+      "id": "luna-S4m1-P-Z",
+      "batch": "coverage-small",
+      "key": "S4m1P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S4m1-P-P",
+      "batch": "coverage-small",
+      "key": "S4m1P",
+      "token": "6B",
+      "sourceId": "luna-500-tal_darim"
+    },
+    {
+      "id": "luna-S4m2-T-T",
+      "batch": "coverage-small",
+      "key": "S4m2T",
+      "token": "1B",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S4m2-T-Z",
+      "batch": "coverage-small",
+      "key": "S4m2T",
+      "token": "2C",
+      "sourceId": "luna-500-terran_armed_forces-vs-Zerg"
+    },
+    {
+      "id": "luna-S4m2-T-P",
+      "batch": "coverage-small",
+      "key": "S4m2T",
+      "token": "1B",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S4m2-Z-T",
+      "batch": "coverage-small",
+      "key": "S4m2Z",
+      "token": "1B",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S4m2-Z-Z",
+      "batch": "coverage-small",
+      "key": "S4m2Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S4m2-Z-P",
+      "batch": "coverage-small",
+      "key": "S4m2Z",
+      "token": "1C",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S4m2-P-T",
+      "batch": "coverage-small",
+      "key": "S4m2P",
+      "token": "3B",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S4m2-P-Z",
+      "batch": "coverage-small",
+      "key": "S4m2P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S4m2-P-P",
+      "batch": "coverage-small",
+      "key": "S4m2P",
+      "token": "4B",
+      "sourceId": "luna-500-nerazim"
+    },
+    {
+      "id": "luna-S4m3-T-T",
+      "batch": "coverage-small",
+      "key": "S4m3T",
+      "token": "1C",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S4m3-T-Z",
+      "batch": "coverage-small",
+      "key": "S4m3T",
+      "token": "2C",
+      "sourceId": "luna-500-terran_armed_forces-vs-Zerg"
+    },
+    {
+      "id": "luna-S4m3-T-P",
+      "batch": "coverage-small",
+      "key": "S4m3T",
+      "token": "4B",
+      "sourceId": "luna-500-nova_covert_ops"
+    },
+    {
+      "id": "luna-S4m3-Z-T",
+      "batch": "coverage-small",
+      "key": "S4m3Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S4m3-Z-Z",
+      "batch": "coverage-small",
+      "key": "S4m3Z",
+      "token": "3C",
+      "sourceId": "luna-500-stukov_s_forces"
+    },
+    {
+      "id": "luna-S4m3-Z-P",
+      "batch": "coverage-small",
+      "key": "S4m3Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S4m3-P-T",
+      "batch": "coverage-small",
+      "key": "S4m3P",
+      "token": "3C",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S4m3-P-Z",
+      "batch": "coverage-small",
+      "key": "S4m3P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S4m3-P-P",
+      "batch": "coverage-small",
+      "key": "S4m3P",
+      "token": "3C",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S5m1-T-T",
+      "batch": "coverage-small",
+      "key": "S5m1T",
+      "token": "1B",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S5m1-T-Z",
+      "batch": "coverage-small",
+      "key": "S5m1T",
+      "token": "3A",
+      "sourceId": "luna-500-raynor_s_raiders"
+    },
+    {
+      "id": "luna-S5m1-T-P",
+      "batch": "coverage-small",
+      "key": "S5m1T",
+      "token": "1B",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S5m1-Z-T",
+      "batch": "coverage-small",
+      "key": "S5m1Z",
+      "token": "1B",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S5m1-Z-Z",
+      "batch": "coverage-small",
+      "key": "S5m1Z",
+      "token": "5A",
+      "sourceId": "luna-500-zerg_swarm-vs-Protoss"
+    },
+    {
+      "id": "luna-S5m1-Z-P",
+      "batch": "coverage-small",
+      "key": "S5m1Z",
+      "token": "1B",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S5m1-P-T",
+      "batch": "coverage-small",
+      "key": "S5m1P",
+      "token": "3B",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S5m1-P-Z",
+      "batch": "coverage-small",
+      "key": "S5m1P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S5m1-P-P",
+      "batch": "coverage-small",
+      "key": "S5m1P",
+      "token": "4B",
+      "sourceId": "luna-500-nerazim"
+    },
+    {
+      "id": "luna-S5m2-T-T",
+      "batch": "coverage-small",
+      "key": "S5m2T",
+      "token": "1C",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S5m2-T-Z",
+      "batch": "coverage-small",
+      "key": "S5m2T",
+      "token": "2C",
+      "sourceId": "luna-500-terran_armed_forces-vs-Zerg"
+    },
+    {
+      "id": "luna-S5m2-T-P",
+      "batch": "coverage-small",
+      "key": "S5m2T",
+      "token": "1B",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S5m2-Z-T",
+      "batch": "coverage-small",
+      "key": "S5m2Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S5m2-Z-Z",
+      "batch": "coverage-small",
+      "key": "S5m2Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S5m2-Z-P",
+      "batch": "coverage-small",
+      "key": "S5m2Z",
+      "token": "1C",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S5m2-P-T",
+      "batch": "coverage-small",
+      "key": "S5m2P",
+      "token": "3B",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S5m2-P-Z",
+      "batch": "coverage-small",
+      "key": "S5m2P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S5m2-P-P",
+      "batch": "coverage-small",
+      "key": "S5m2P",
+      "token": "3B",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S5m3-T-T",
+      "batch": "coverage-small",
+      "key": "S5m3T",
+      "token": "1C",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S5m3-T-Z",
+      "batch": "coverage-small",
+      "key": "S5m3T",
+      "token": "2C",
+      "sourceId": "luna-500-terran_armed_forces-vs-Zerg"
+    },
+    {
+      "id": "luna-S5m3-T-P",
+      "batch": "coverage-small",
+      "key": "S5m3T",
+      "token": "4B",
+      "sourceId": "luna-500-nova_covert_ops"
+    },
+    {
+      "id": "luna-S5m3-Z-T",
+      "batch": "coverage-small",
+      "key": "S5m3Z",
+      "token": "1C",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S5m3-Z-Z",
+      "batch": "coverage-small",
+      "key": "S5m3Z",
+      "token": "3C",
+      "sourceId": "luna-500-stukov_s_forces"
+    },
+    {
+      "id": "luna-S5m3-Z-P",
+      "batch": "coverage-small",
+      "key": "S5m3Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S5m3-P-T",
+      "batch": "coverage-small",
+      "key": "S5m3P",
+      "token": "3C",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S5m3-P-Z",
+      "batch": "coverage-small",
+      "key": "S5m3P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S5m3-P-P",
+      "batch": "coverage-small",
+      "key": "S5m3P",
+      "token": "3C",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S6m1-T-T",
+      "batch": "coverage-small",
+      "key": "S6m1T",
+      "token": "4A",
+      "sourceId": "luna-500-nova_covert_ops"
+    },
+    {
+      "id": "luna-S6m1-T-Z",
+      "batch": "coverage-small",
+      "key": "S6m1T",
+      "token": "3A",
+      "sourceId": "luna-500-raynor_s_raiders"
+    },
+    {
+      "id": "luna-S6m1-T-P",
+      "batch": "coverage-small",
+      "key": "S6m1T",
+      "token": "4A",
+      "sourceId": "luna-500-nova_covert_ops"
+    },
+    {
+      "id": "luna-S6m1-Z-T",
+      "batch": "coverage-small",
+      "key": "S6m1Z",
+      "token": "2A",
+      "sourceId": "luna-500-zagara_s_swarm"
+    },
+    {
+      "id": "luna-S6m1-Z-Z",
+      "batch": "coverage-small",
+      "key": "S6m1Z",
+      "token": "5A",
+      "sourceId": "luna-500-zerg_swarm-vs-Protoss"
+    },
+    {
+      "id": "luna-S6m1-Z-P",
+      "batch": "coverage-small",
+      "key": "S6m1Z",
+      "token": "1A",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S6m1-P-T",
+      "batch": "coverage-small",
+      "key": "S6m1P",
+      "token": "6A",
+      "sourceId": "luna-500-tal_darim"
+    },
+    {
+      "id": "luna-S6m1-P-Z",
+      "batch": "coverage-small",
+      "key": "S6m1P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S6m1-P-P",
+      "batch": "coverage-small",
+      "key": "S6m1P",
+      "token": "6A",
+      "sourceId": "luna-500-tal_darim"
+    },
+    {
+      "id": "luna-S6m2-T-T",
+      "batch": "coverage-small",
+      "key": "S6m2T",
+      "token": "1B",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S6m2-T-Z",
+      "batch": "coverage-small",
+      "key": "S6m2T",
+      "token": "2C",
+      "sourceId": "luna-500-terran_armed_forces-vs-Zerg"
+    },
+    {
+      "id": "luna-S6m2-T-P",
+      "batch": "coverage-small",
+      "key": "S6m2T",
+      "token": "1B",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S6m2-Z-T",
+      "batch": "coverage-small",
+      "key": "S6m2Z",
+      "token": "2B",
+      "sourceId": "luna-500-zagara_s_swarm"
+    },
+    {
+      "id": "luna-S6m2-Z-Z",
+      "batch": "coverage-small",
+      "key": "S6m2Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S6m2-Z-P",
+      "batch": "coverage-small",
+      "key": "S6m2Z",
+      "token": "1B",
+      "sourceId": "luna-500-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-S6m2-P-T",
+      "batch": "coverage-small",
+      "key": "S6m2P",
+      "token": "4B",
+      "sourceId": "luna-500-nerazim"
+    },
+    {
+      "id": "luna-S6m2-P-Z",
+      "batch": "coverage-small",
+      "key": "S6m2P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S6m2-P-P",
+      "batch": "coverage-small",
+      "key": "S6m2P",
+      "token": "4B",
+      "sourceId": "luna-500-nerazim"
+    },
+    {
+      "id": "luna-S6m3-T-T",
+      "batch": "coverage-small",
+      "key": "S6m3T",
+      "token": "1C",
+      "sourceId": "luna-500-terran_armed_forces"
+    },
+    {
+      "id": "luna-S6m3-T-Z",
+      "batch": "coverage-small",
+      "key": "S6m3T",
+      "token": "2C",
+      "sourceId": "luna-500-terran_armed_forces-vs-Zerg"
+    },
+    {
+      "id": "luna-S6m3-T-P",
+      "batch": "coverage-small",
+      "key": "S6m3T",
+      "token": "4B",
+      "sourceId": "luna-500-nova_covert_ops"
+    },
+    {
+      "id": "luna-S6m3-Z-T",
+      "batch": "coverage-small",
+      "key": "S6m3Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S6m3-Z-Z",
+      "batch": "coverage-small",
+      "key": "S6m3Z",
+      "token": "3C",
+      "sourceId": "luna-500-stukov_s_forces"
+    },
+    {
+      "id": "luna-S6m3-Z-P",
+      "batch": "coverage-small",
+      "key": "S6m3Z",
+      "token": "4C",
+      "sourceId": "luna-500-zerg_swarm"
+    },
+    {
+      "id": "luna-S6m3-P-T",
+      "batch": "coverage-small",
+      "key": "S6m3P",
+      "token": "3C",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-S6m3-P-Z",
+      "batch": "coverage-small",
+      "key": "S6m3P",
+      "token": "5C",
+      "sourceId": "luna-500-templar_caste"
+    },
+    {
+      "id": "luna-S6m3-P-P",
+      "batch": "coverage-small",
+      "key": "S6m3P",
+      "token": "3C",
+      "sourceId": "luna-500-khalai"
+    },
+    {
+      "id": "luna-L1m1-T-T",
+      "batch": "coverage-large-a",
+      "key": "L1m1T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L1m1-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m1T",
+      "token": "1A",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L1m1-T-P",
+      "batch": "coverage-large-a",
+      "key": "L1m1T",
+      "token": "3B",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L1m1-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L1m1Z",
+      "token": "1A",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L1m1-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m1Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L1m1-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L1m1Z",
+      "token": "4B",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L1m1-P-T",
+      "batch": "coverage-large-a",
+      "key": "L1m1P",
+      "token": "3C",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L1m1-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m1P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L1m1-P-P",
+      "batch": "coverage-large-a",
+      "key": "L1m1P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L1m2-T-T",
+      "batch": "coverage-large-a",
+      "key": "L1m2T",
+      "token": "3B",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L1m2-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m2T",
+      "token": "1C",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L1m2-T-P",
+      "batch": "coverage-large-a",
+      "key": "L1m2T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L1m2-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L1m2Z",
+      "token": "1A",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L1m2-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m2Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L1m2-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L1m2Z",
+      "token": "2B",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L1m2-P-T",
+      "batch": "coverage-large-a",
+      "key": "L1m2P",
+      "token": "6B",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L1m2-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m2P",
+      "token": "5C",
+      "sourceId": "luna-2000-templar_caste"
+    },
+    {
+      "id": "luna-L1m2-P-P",
+      "batch": "coverage-large-a",
+      "key": "L1m2P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L1m3-T-T",
+      "batch": "coverage-large-a",
+      "key": "L1m3T",
+      "token": "4B",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L1m3-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m3T",
+      "token": "3A",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L1m3-T-P",
+      "batch": "coverage-large-a",
+      "key": "L1m3T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L1m3-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L1m3Z",
+      "token": "3C",
+      "sourceId": "luna-2000-stukov_s_forces"
+    },
+    {
+      "id": "luna-L1m3-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m3Z",
+      "token": "1A",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L1m3-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L1m3Z",
+      "token": "4B",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L1m3-P-T",
+      "batch": "coverage-large-a",
+      "key": "L1m3P",
+      "token": "3B",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L1m3-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m3P",
+      "token": "5A",
+      "sourceId": "luna-2000-templar_caste"
+    },
+    {
+      "id": "luna-L1m3-P-P",
+      "batch": "coverage-large-a",
+      "key": "L1m3P",
+      "token": "4C",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L1m4-T-T",
+      "batch": "coverage-large-a",
+      "key": "L1m4T",
+      "token": "1B",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L1m4-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m4T",
+      "token": "2A",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L1m4-T-P",
+      "batch": "coverage-large-a",
+      "key": "L1m4T",
+      "token": "4C",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L1m4-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L1m4Z",
+      "token": "5C",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L1m4-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m4Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L1m4-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L1m4Z",
+      "token": "1A",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L1m4-P-T",
+      "batch": "coverage-large-a",
+      "key": "L1m4P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L1m4-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m4P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L1m4-P-P",
+      "batch": "coverage-large-a",
+      "key": "L1m4P",
+      "token": "6C",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L1m5-T-T",
+      "batch": "coverage-large-a",
+      "key": "L1m5T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L1m5-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m5T",
+      "token": "3B",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L1m5-T-P",
+      "batch": "coverage-large-a",
+      "key": "L1m5T",
+      "token": "4C",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L1m5-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L1m5Z",
+      "token": "1A",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L1m5-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m5Z",
+      "token": "5C",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L1m5-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L1m5Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L1m5-P-T",
+      "batch": "coverage-large-a",
+      "key": "L1m5P",
+      "token": "3C",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L1m5-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m5P",
+      "token": "5A",
+      "sourceId": "luna-2000-templar_caste"
+    },
+    {
+      "id": "luna-L1m5-P-P",
+      "batch": "coverage-large-a",
+      "key": "L1m5P",
+      "token": "6B",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L1m6-T-T",
+      "batch": "coverage-large-a",
+      "key": "L1m6T",
+      "token": "4C",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L1m6-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m6T",
+      "token": "1A",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L1m6-T-P",
+      "batch": "coverage-large-a",
+      "key": "L1m6T",
+      "token": "2B",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L1m6-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L1m6Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L1m6-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m6Z",
+      "token": "1C",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L1m6-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L1m6Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L1m6-P-T",
+      "batch": "coverage-large-a",
+      "key": "L1m6P",
+      "token": "6C",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L1m6-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L1m6P",
+      "token": "5A",
+      "sourceId": "luna-2000-templar_caste"
+    },
+    {
+      "id": "luna-L1m6-P-P",
+      "batch": "coverage-large-a",
+      "key": "L1m6P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L2m1-T-T",
+      "batch": "coverage-large-a",
+      "key": "L2m1T",
+      "token": "4B",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L2m1-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m1T",
+      "token": "3A",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L2m1-T-P",
+      "batch": "coverage-large-a",
+      "key": "L2m1T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L2m1-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L2m1Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L2m1-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m1Z",
+      "token": "2C",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L2m1-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L2m1Z",
+      "token": "1A",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L2m1-P-T",
+      "batch": "coverage-large-a",
+      "key": "L2m1P",
+      "token": "4C",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L2m1-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m1P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L2m1-P-P",
+      "batch": "coverage-large-a",
+      "key": "L2m1P",
+      "token": "6B",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L2m2-T-T",
+      "batch": "coverage-large-a",
+      "key": "L2m2T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L2m2-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m2T",
+      "token": "1A",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L2m2-T-P",
+      "batch": "coverage-large-a",
+      "key": "L2m2T",
+      "token": "4B",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L2m2-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L2m2Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L2m2-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m2Z",
+      "token": "4B",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L2m2-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L2m2Z",
+      "token": "1C",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L2m2-P-T",
+      "batch": "coverage-large-a",
+      "key": "L2m2P",
+      "token": "3B",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L2m2-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m2P",
+      "token": "5C",
+      "sourceId": "luna-2000-templar_caste"
+    },
+    {
+      "id": "luna-L2m2-P-P",
+      "batch": "coverage-large-a",
+      "key": "L2m2P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L2m3-T-T",
+      "batch": "coverage-large-a",
+      "key": "L2m3T",
+      "token": "3B",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L2m3-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m3T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L2m3-T-P",
+      "batch": "coverage-large-a",
+      "key": "L2m3T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L2m3-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L2m3Z",
+      "token": "1A",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L2m3-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m3Z",
+      "token": "4C",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L2m3-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L2m3Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L2m3-P-T",
+      "batch": "coverage-large-a",
+      "key": "L2m3P",
+      "token": "6B",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L2m3-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m3P",
+      "token": "5A",
+      "sourceId": "luna-2000-templar_caste"
+    },
+    {
+      "id": "luna-L2m3-P-P",
+      "batch": "coverage-large-a",
+      "key": "L2m3P",
+      "token": "4C",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L2m4-T-T",
+      "batch": "coverage-large-a",
+      "key": "L2m4T",
+      "token": "4C",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L2m4-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m4T",
+      "token": "2A",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L2m4-T-P",
+      "batch": "coverage-large-a",
+      "key": "L2m4T",
+      "token": "1B",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L2m4-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L2m4Z",
+      "token": "5B",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L2m4-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m4Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L2m4-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L2m4Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L2m4-P-T",
+      "batch": "coverage-large-a",
+      "key": "L2m4P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L2m4-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m4P",
+      "token": "2C",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L2m4-P-P",
+      "batch": "coverage-large-a",
+      "key": "L2m4P",
+      "token": "6A",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L2m5-T-T",
+      "batch": "coverage-large-a",
+      "key": "L2m5T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L2m5-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m5T",
+      "token": "3A",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L2m5-T-P",
+      "batch": "coverage-large-a",
+      "key": "L2m5T",
+      "token": "4B",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L2m5-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L2m5Z",
+      "token": "3C",
+      "sourceId": "luna-2000-stukov_s_forces"
+    },
+    {
+      "id": "luna-L2m5-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m5Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L2m5-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L2m5Z",
+      "token": "5B",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L2m5-P-T",
+      "batch": "coverage-large-a",
+      "key": "L2m5P",
+      "token": "6C",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L2m5-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m5P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L2m5-P-P",
+      "batch": "coverage-large-a",
+      "key": "L2m5P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L2m6-T-T",
+      "batch": "coverage-large-a",
+      "key": "L2m6T",
+      "token": "1B",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L2m6-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m6T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L2m6-T-P",
+      "batch": "coverage-large-a",
+      "key": "L2m6T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L2m6-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L2m6Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L2m6-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m6Z",
+      "token": "1C",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L2m6-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L2m6Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L2m6-P-T",
+      "batch": "coverage-large-a",
+      "key": "L2m6P",
+      "token": "3B",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L2m6-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L2m6P",
+      "token": "5A",
+      "sourceId": "luna-2000-templar_caste"
+    },
+    {
+      "id": "luna-L2m6-P-P",
+      "batch": "coverage-large-a",
+      "key": "L2m6P",
+      "token": "6C",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L3m1-T-T",
+      "batch": "coverage-large-a",
+      "key": "L3m1T",
+      "token": "3A",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L3m1-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m1T",
+      "token": "1C",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L3m1-T-P",
+      "batch": "coverage-large-a",
+      "key": "L3m1T",
+      "token": "4B",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L3m1-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L3m1Z",
+      "token": "1A",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L3m1-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m1Z",
+      "token": "4B",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L3m1-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L3m1Z",
+      "token": "2C",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L3m1-P-T",
+      "batch": "coverage-large-a",
+      "key": "L3m1P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L3m1-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m1P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L3m1-P-P",
+      "batch": "coverage-large-a",
+      "key": "L3m1P",
+      "token": "6C",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L3m2-T-T",
+      "batch": "coverage-large-a",
+      "key": "L3m2T",
+      "token": "2B",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L3m2-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m2T",
+      "token": "3A",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L3m2-T-P",
+      "batch": "coverage-large-a",
+      "key": "L3m2T",
+      "token": "4C",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L3m2-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L3m2Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L3m2-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m2Z",
+      "token": "1C",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L3m2-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L3m2Z",
+      "token": "4B",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L3m2-P-T",
+      "batch": "coverage-large-a",
+      "key": "L3m2P",
+      "token": "6B",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L3m2-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m2P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L3m2-P-P",
+      "batch": "coverage-large-a",
+      "key": "L3m2P",
+      "token": "1C",
+      "sourceId": "luna-2000-daelaam"
+    },
+    {
+      "id": "luna-L3m3-T-T",
+      "batch": "coverage-large-a",
+      "key": "L3m3T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L3m3-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m3T",
+      "token": "1B",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L3m3-T-P",
+      "batch": "coverage-large-a",
+      "key": "L3m3T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L3m3-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L3m3Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L3m3-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m3Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L3m3-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L3m3Z",
+      "token": "5C",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L3m3-P-T",
+      "batch": "coverage-large-a",
+      "key": "L3m3P",
+      "token": "3B",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L3m3-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m3P",
+      "token": "5A",
+      "sourceId": "luna-2000-templar_caste"
+    },
+    {
+      "id": "luna-L3m3-P-P",
+      "batch": "coverage-large-a",
+      "key": "L3m3P",
+      "token": "4C",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L3m4-T-T",
+      "batch": "coverage-large-a",
+      "key": "L3m4T",
+      "token": "1B",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L3m4-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m4T",
+      "token": "2A",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L3m4-T-P",
+      "batch": "coverage-large-a",
+      "key": "L3m4T",
+      "token": "4C",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L3m4-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L3m4Z",
+      "token": "5A",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L3m4-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m4Z",
+      "token": "4C",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L3m4-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L3m4Z",
+      "token": "1B",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L3m4-P-T",
+      "batch": "coverage-large-a",
+      "key": "L3m4P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L3m4-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m4P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L3m4-P-P",
+      "batch": "coverage-large-a",
+      "key": "L3m4P",
+      "token": "6C",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L3m5-T-T",
+      "batch": "coverage-large-a",
+      "key": "L3m5T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L3m5-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m5T",
+      "token": "3B",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L3m5-T-P",
+      "batch": "coverage-large-a",
+      "key": "L3m5T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L3m5-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L3m5Z",
+      "token": "1A",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L3m5-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m5Z",
+      "token": "5C",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L3m5-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L3m5Z",
+      "token": "2B",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L3m5-P-T",
+      "batch": "coverage-large-a",
+      "key": "L3m5P",
+      "token": "6C",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L3m5-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m5P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L3m5-P-P",
+      "batch": "coverage-large-a",
+      "key": "L3m5P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L3m6-T-T",
+      "batch": "coverage-large-a",
+      "key": "L3m6T",
+      "token": "3B",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L3m6-T-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m6T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L3m6-T-P",
+      "batch": "coverage-large-a",
+      "key": "L3m6T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L3m6-Z-T",
+      "batch": "coverage-large-a",
+      "key": "L3m6Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L3m6-Z-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m6Z",
+      "token": "1B",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L3m6-Z-P",
+      "batch": "coverage-large-a",
+      "key": "L3m6Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L3m6-P-T",
+      "batch": "coverage-large-a",
+      "key": "L3m6P",
+      "token": "4C",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L3m6-P-Z",
+      "batch": "coverage-large-a",
+      "key": "L3m6P",
+      "token": "5A",
+      "sourceId": "luna-2000-templar_caste"
+    },
+    {
+      "id": "luna-L3m6-P-P",
+      "batch": "coverage-large-a",
+      "key": "L3m6P",
+      "token": "6B",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L4m1-T-T",
+      "batch": "coverage-large-b",
+      "key": "L4m1T",
+      "token": "1B",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L4m1-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m1T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L4m1-T-P",
+      "batch": "coverage-large-b",
+      "key": "L4m1T",
+      "token": "2B",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L4m1-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L4m1Z",
+      "token": "5B",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L4m1-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m1Z",
+      "token": "1B",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L4m1-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L4m1Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L4m1-P-T",
+      "batch": "coverage-large-b",
+      "key": "L4m1P",
+      "token": "6B",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L4m1-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m1P",
+      "token": "3C",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L4m1-P-P",
+      "batch": "coverage-large-b",
+      "key": "L4m1P",
+      "token": "1B",
+      "sourceId": "luna-2000-daelaam"
+    },
+    {
+      "id": "luna-L4m2-T-T",
+      "batch": "coverage-large-b",
+      "key": "L4m2T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L4m2-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m2T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L4m2-T-P",
+      "batch": "coverage-large-b",
+      "key": "L4m2T",
+      "token": "4B",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L4m2-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L4m2Z",
+      "token": "5C",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L4m2-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m2Z",
+      "token": "1C",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L4m2-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L4m2Z",
+      "token": "4B",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L4m2-P-T",
+      "batch": "coverage-large-b",
+      "key": "L4m2P",
+      "token": "4A",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L4m2-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m2P",
+      "token": "3C",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L4m2-P-P",
+      "batch": "coverage-large-b",
+      "key": "L4m2P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L4m3-T-T",
+      "batch": "coverage-large-b",
+      "key": "L4m3T",
+      "token": "3B",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L4m3-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m3T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L4m3-T-P",
+      "batch": "coverage-large-b",
+      "key": "L4m3T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L4m3-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L4m3Z",
+      "token": "1B",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L4m3-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m3Z",
+      "token": "3B",
+      "sourceId": "luna-2000-stukov_s_forces"
+    },
+    {
+      "id": "luna-L4m3-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L4m3Z",
+      "token": "5C",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L4m3-P-T",
+      "batch": "coverage-large-b",
+      "key": "L4m3P",
+      "token": "6A",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L4m3-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m3P",
+      "token": "1B",
+      "sourceId": "luna-2000-daelaam"
+    },
+    {
+      "id": "luna-L4m3-P-P",
+      "batch": "coverage-large-b",
+      "key": "L4m3P",
+      "token": "6B",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L4m4-T-T",
+      "batch": "coverage-large-b",
+      "key": "L4m4T",
+      "token": "4B",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L4m4-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m4T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L4m4-T-P",
+      "batch": "coverage-large-b",
+      "key": "L4m4T",
+      "token": "2B",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L4m4-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L4m4Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L4m4-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m4Z",
+      "token": "1C",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L4m4-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L4m4Z",
+      "token": "5B",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L4m4-P-T",
+      "batch": "coverage-large-b",
+      "key": "L4m4P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L4m4-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m4P",
+      "token": "3C",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L4m4-P-P",
+      "batch": "coverage-large-b",
+      "key": "L4m4P",
+      "token": "1C",
+      "sourceId": "luna-2000-daelaam"
+    },
+    {
+      "id": "luna-L4m5-T-T",
+      "batch": "coverage-large-b",
+      "key": "L4m5T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L4m5-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m5T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L4m5-T-P",
+      "batch": "coverage-large-b",
+      "key": "L4m5T",
+      "token": "4B",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L4m5-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L4m5Z",
+      "token": "5C",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L4m5-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m5Z",
+      "token": "3C",
+      "sourceId": "luna-2000-stukov_s_forces"
+    },
+    {
+      "id": "luna-L4m5-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L4m5Z",
+      "token": "4B",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L4m5-P-T",
+      "batch": "coverage-large-b",
+      "key": "L4m5P",
+      "token": "6C",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L4m5-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m5P",
+      "token": "3C",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L4m5-P-P",
+      "batch": "coverage-large-b",
+      "key": "L4m5P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L4m6-T-T",
+      "batch": "coverage-large-b",
+      "key": "L4m6T",
+      "token": "3B",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L4m6-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m6T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L4m6-T-P",
+      "batch": "coverage-large-b",
+      "key": "L4m6T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L4m6-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L4m6Z",
+      "token": "1B",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L4m6-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m6Z",
+      "token": "5B",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L4m6-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L4m6Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L4m6-P-T",
+      "batch": "coverage-large-b",
+      "key": "L4m6P",
+      "token": "4A",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L4m6-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L4m6P",
+      "token": "3B",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L4m6-P-P",
+      "batch": "coverage-large-b",
+      "key": "L4m6P",
+      "token": "6A",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L5m1-T-T",
+      "batch": "coverage-large-b",
+      "key": "L5m1T",
+      "token": "1A",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L5m1-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m1T",
+      "token": "2A",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L5m1-T-P",
+      "batch": "coverage-large-b",
+      "key": "L5m1T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L5m1-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L5m1Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L5m1-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m1Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L5m1-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L5m1Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L5m1-P-T",
+      "batch": "coverage-large-b",
+      "key": "L5m1P",
+      "token": "6A",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L5m1-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m1P",
+      "token": "3A",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L5m1-P-P",
+      "batch": "coverage-large-b",
+      "key": "L5m1P",
+      "token": "4A",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L5m2-T-T",
+      "batch": "coverage-large-b",
+      "key": "L5m2T",
+      "token": "2B",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L5m2-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m2T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L5m2-T-P",
+      "batch": "coverage-large-b",
+      "key": "L5m2T",
+      "token": "4B",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L5m2-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L5m2Z",
+      "token": "5C",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L5m2-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m2Z",
+      "token": "1C",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L5m2-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L5m2Z",
+      "token": "5B",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L5m2-P-T",
+      "batch": "coverage-large-b",
+      "key": "L5m2P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L5m2-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m2P",
+      "token": "3C",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L5m2-P-P",
+      "batch": "coverage-large-b",
+      "key": "L5m2P",
+      "token": "1B",
+      "sourceId": "luna-2000-daelaam"
+    },
+    {
+      "id": "luna-L5m3-T-T",
+      "batch": "coverage-large-b",
+      "key": "L5m3T",
+      "token": "3A",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L5m3-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m3T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L5m3-T-P",
+      "batch": "coverage-large-b",
+      "key": "L5m3T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L5m3-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L5m3Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L5m3-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m3Z",
+      "token": "3B",
+      "sourceId": "luna-2000-stukov_s_forces"
+    },
+    {
+      "id": "luna-L5m3-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L5m3Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L5m3-P-T",
+      "batch": "coverage-large-b",
+      "key": "L5m3P",
+      "token": "6A",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L5m3-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m3P",
+      "token": "1B",
+      "sourceId": "luna-2000-daelaam"
+    },
+    {
+      "id": "luna-L5m3-P-P",
+      "batch": "coverage-large-b",
+      "key": "L5m3P",
+      "token": "6A",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L5m4-T-T",
+      "batch": "coverage-large-b",
+      "key": "L5m4T",
+      "token": "4B",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L5m4-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m4T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L5m4-T-P",
+      "batch": "coverage-large-b",
+      "key": "L5m4T",
+      "token": "2B",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L5m4-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L5m4Z",
+      "token": "5B",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L5m4-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m4Z",
+      "token": "1B",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L5m4-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L5m4Z",
+      "token": "1C",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L5m4-P-T",
+      "batch": "coverage-large-b",
+      "key": "L5m4P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L5m4-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m4P",
+      "token": "3C",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L5m4-P-P",
+      "batch": "coverage-large-b",
+      "key": "L5m4P",
+      "token": "1C",
+      "sourceId": "luna-2000-daelaam"
+    },
+    {
+      "id": "luna-L5m5-T-T",
+      "batch": "coverage-large-b",
+      "key": "L5m5T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L5m5-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m5T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L5m5-T-P",
+      "batch": "coverage-large-b",
+      "key": "L5m5T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L5m5-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L5m5Z",
+      "token": "5C",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L5m5-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m5Z",
+      "token": "3C",
+      "sourceId": "luna-2000-stukov_s_forces"
+    },
+    {
+      "id": "luna-L5m5-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L5m5Z",
+      "token": "4B",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L5m5-P-T",
+      "batch": "coverage-large-b",
+      "key": "L5m5P",
+      "token": "6C",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L5m5-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m5P",
+      "token": "3C",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L5m5-P-P",
+      "batch": "coverage-large-b",
+      "key": "L5m5P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L5m6-T-T",
+      "batch": "coverage-large-b",
+      "key": "L5m6T",
+      "token": "3B",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L5m6-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m6T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L5m6-T-P",
+      "batch": "coverage-large-b",
+      "key": "L5m6T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L5m6-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L5m6Z",
+      "token": "1B",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L5m6-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m6Z",
+      "token": "5B",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L5m6-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L5m6Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L5m6-P-T",
+      "batch": "coverage-large-b",
+      "key": "L5m6P",
+      "token": "4A",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L5m6-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L5m6P",
+      "token": "3B",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L5m6-P-P",
+      "batch": "coverage-large-b",
+      "key": "L5m6P",
+      "token": "6A",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L6m1-T-T",
+      "batch": "coverage-large-b",
+      "key": "L6m1T",
+      "token": "3A",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L6m1-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m1T",
+      "token": "2A",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L6m1-T-P",
+      "batch": "coverage-large-b",
+      "key": "L6m1T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L6m1-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L6m1Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L6m1-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m1Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L6m1-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L6m1Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L6m1-P-T",
+      "batch": "coverage-large-b",
+      "key": "L6m1P",
+      "token": "6A",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L6m1-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m1P",
+      "token": "3A",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L6m1-P-P",
+      "batch": "coverage-large-b",
+      "key": "L6m1P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L6m2-T-T",
+      "batch": "coverage-large-b",
+      "key": "L6m2T",
+      "token": "1B",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L6m2-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m2T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L6m2-T-P",
+      "batch": "coverage-large-b",
+      "key": "L6m2T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L6m2-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L6m2Z",
+      "token": "5C",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L6m2-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m2Z",
+      "token": "1C",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L6m2-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L6m2Z",
+      "token": "5B",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L6m2-P-T",
+      "batch": "coverage-large-b",
+      "key": "L6m2P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L6m2-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m2P",
+      "token": "3C",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L6m2-P-P",
+      "batch": "coverage-large-b",
+      "key": "L6m2P",
+      "token": "1B",
+      "sourceId": "luna-2000-daelaam"
+    },
+    {
+      "id": "luna-L6m3-T-T",
+      "batch": "coverage-large-b",
+      "key": "L6m3T",
+      "token": "3A",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L6m3-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m3T",
+      "token": "2A",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L6m3-T-P",
+      "batch": "coverage-large-b",
+      "key": "L6m3T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L6m3-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L6m3Z",
+      "token": "1B",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L6m3-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m3Z",
+      "token": "3B",
+      "sourceId": "luna-2000-stukov_s_forces"
+    },
+    {
+      "id": "luna-L6m3-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L6m3Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L6m3-P-T",
+      "batch": "coverage-large-b",
+      "key": "L6m3P",
+      "token": "6A",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L6m3-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m3P",
+      "token": "1B",
+      "sourceId": "luna-2000-daelaam"
+    },
+    {
+      "id": "luna-L6m3-P-P",
+      "batch": "coverage-large-b",
+      "key": "L6m3P",
+      "token": "6A",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L6m4-T-T",
+      "batch": "coverage-large-b",
+      "key": "L6m4T",
+      "token": "4B",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L6m4-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m4T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L6m4-T-P",
+      "batch": "coverage-large-b",
+      "key": "L6m4T",
+      "token": "2B",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L6m4-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L6m4Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L6m4-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m4Z",
+      "token": "1C",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L6m4-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L6m4Z",
+      "token": "5B",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L6m4-P-T",
+      "batch": "coverage-large-b",
+      "key": "L6m4P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L6m4-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m4P",
+      "token": "3C",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L6m4-P-P",
+      "batch": "coverage-large-b",
+      "key": "L6m4P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L6m5-T-T",
+      "batch": "coverage-large-b",
+      "key": "L6m5T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L6m5-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m5T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L6m5-T-P",
+      "batch": "coverage-large-b",
+      "key": "L6m5T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L6m5-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L6m5Z",
+      "token": "5C",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L6m5-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m5Z",
+      "token": "3C",
+      "sourceId": "luna-2000-stukov_s_forces"
+    },
+    {
+      "id": "luna-L6m5-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L6m5Z",
+      "token": "4B",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L6m5-P-T",
+      "batch": "coverage-large-b",
+      "key": "L6m5P",
+      "token": "6C",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L6m5-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m5P",
+      "token": "3C",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L6m5-P-P",
+      "batch": "coverage-large-b",
+      "key": "L6m5P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L6m6-T-T",
+      "batch": "coverage-large-b",
+      "key": "L6m6T",
+      "token": "3A",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L6m6-T-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m6T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L6m6-T-P",
+      "batch": "coverage-large-b",
+      "key": "L6m6T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L6m6-Z-T",
+      "batch": "coverage-large-b",
+      "key": "L6m6Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L6m6-Z-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m6Z",
+      "token": "5B",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L6m6-Z-P",
+      "batch": "coverage-large-b",
+      "key": "L6m6Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L6m6-P-T",
+      "batch": "coverage-large-b",
+      "key": "L6m6P",
+      "token": "4A",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L6m6-P-Z",
+      "batch": "coverage-large-b",
+      "key": "L6m6P",
+      "token": "3B",
+      "sourceId": "luna-2000-khalai"
+    },
+    {
+      "id": "luna-L6m6-P-P",
+      "batch": "coverage-large-b",
+      "key": "L6m6P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L7m1-T-T",
+      "batch": "coverage-meeting",
+      "key": "L7m1T",
+      "token": "1B",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L7m1-T-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m1T",
+      "token": "2A",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L7m1-T-P",
+      "batch": "coverage-meeting",
+      "key": "L7m1T",
+      "token": "3B",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L7m1-Z-T",
+      "batch": "coverage-meeting",
+      "key": "L7m1Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L7m1-Z-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m1Z",
+      "token": "1B",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L7m1-Z-P",
+      "batch": "coverage-meeting",
+      "key": "L7m1Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L7m1-P-T",
+      "batch": "coverage-meeting",
+      "key": "L7m1P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L7m1-P-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m1P",
+      "token": "1B",
+      "sourceId": "luna-2000-daelaam"
+    },
+    {
+      "id": "luna-L7m1-P-P",
+      "batch": "coverage-meeting",
+      "key": "L7m1P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L7m2-T-T",
+      "batch": "coverage-meeting",
+      "key": "L7m2T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L7m2-T-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m2T",
+      "token": "1B",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L7m2-T-P",
+      "batch": "coverage-meeting",
+      "key": "L7m2T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L7m2-Z-T",
+      "batch": "coverage-meeting",
+      "key": "L7m2Z",
+      "token": "5C",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L7m2-Z-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m2Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L7m2-Z-P",
+      "batch": "coverage-meeting",
+      "key": "L7m2Z",
+      "token": "1B",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L7m2-P-T",
+      "batch": "coverage-meeting",
+      "key": "L7m2P",
+      "token": "1B",
+      "sourceId": "luna-2000-daelaam"
+    },
+    {
+      "id": "luna-L7m2-P-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m2P",
+      "token": "6C",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L7m2-P-P",
+      "batch": "coverage-meeting",
+      "key": "L7m2P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L7m3-T-T",
+      "batch": "coverage-meeting",
+      "key": "L7m3T",
+      "token": "3B",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L7m3-T-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m3T",
+      "token": "2A",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L7m3-T-P",
+      "batch": "coverage-meeting",
+      "key": "L7m3T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L7m3-Z-T",
+      "batch": "coverage-meeting",
+      "key": "L7m3Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L7m3-Z-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m3Z",
+      "token": "1B",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L7m3-Z-P",
+      "batch": "coverage-meeting",
+      "key": "L7m3Z",
+      "token": "5C",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L7m3-P-T",
+      "batch": "coverage-meeting",
+      "key": "L7m3P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L7m3-P-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m3P",
+      "token": "1B",
+      "sourceId": "luna-2000-daelaam"
+    },
+    {
+      "id": "luna-L7m3-P-P",
+      "batch": "coverage-meeting",
+      "key": "L7m3P",
+      "token": "6C",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L7m4-T-T",
+      "batch": "coverage-meeting",
+      "key": "L7m4T",
+      "token": "1B",
+      "sourceId": "luna-2000-terran_armed_forces"
+    },
+    {
+      "id": "luna-L7m4-T-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m4T",
+      "token": "3A",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L7m4-T-P",
+      "batch": "coverage-meeting",
+      "key": "L7m4T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L7m4-Z-T",
+      "batch": "coverage-meeting",
+      "key": "L7m4Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L7m4-Z-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m4Z",
+      "token": "5C",
+      "sourceId": "luna-2000-zerg_swarm-vs-tal_darim"
+    },
+    {
+      "id": "luna-L7m4-Z-P",
+      "batch": "coverage-meeting",
+      "key": "L7m4Z",
+      "token": "4B",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L7m4-P-T",
+      "batch": "coverage-meeting",
+      "key": "L7m4P",
+      "token": "4B",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L7m4-P-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m4P",
+      "token": "6C",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L7m4-P-P",
+      "batch": "coverage-meeting",
+      "key": "L7m4P",
+      "token": "1B",
+      "sourceId": "luna-2000-daelaam"
+    },
+    {
+      "id": "luna-L7m5-T-T",
+      "batch": "coverage-meeting",
+      "key": "L7m5T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L7m5-T-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m5T",
+      "token": "4A",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L7m5-T-P",
+      "batch": "coverage-meeting",
+      "key": "L7m5T",
+      "token": "3C",
+      "sourceId": "luna-2000-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L7m5-Z-T",
+      "batch": "coverage-meeting",
+      "key": "L7m5Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L7m5-Z-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m5Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L7m5-Z-P",
+      "batch": "coverage-meeting",
+      "key": "L7m5Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L7m5-P-T",
+      "batch": "coverage-meeting",
+      "key": "L7m5P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L7m5-P-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m5P",
+      "token": "6C",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L7m5-P-P",
+      "batch": "coverage-meeting",
+      "key": "L7m5P",
+      "token": "4C",
+      "sourceId": "luna-2000-nerazim"
+    },
+    {
+      "id": "luna-L7m6-T-T",
+      "batch": "coverage-meeting",
+      "key": "L7m6T",
+      "token": "4B",
+      "sourceId": "luna-2000-nova_covert_ops"
+    },
+    {
+      "id": "luna-L7m6-T-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m6T",
+      "token": "2A",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L7m6-T-P",
+      "batch": "coverage-meeting",
+      "key": "L7m6T",
+      "token": "2C",
+      "sourceId": "luna-2000-terran_armed_forces-vs-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L7m6-Z-T",
+      "batch": "coverage-meeting",
+      "key": "L7m6Z",
+      "token": "2A",
+      "sourceId": "luna-2000-zagara_s_swarm"
+    },
+    {
+      "id": "luna-L7m6-Z-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m6Z",
+      "token": "1B",
+      "sourceId": "luna-2000-kerrigan_s_swarm"
+    },
+    {
+      "id": "luna-L7m6-Z-P",
+      "batch": "coverage-meeting",
+      "key": "L7m6Z",
+      "token": "4A",
+      "sourceId": "luna-2000-zerg_swarm"
+    },
+    {
+      "id": "luna-L7m6-P-T",
+      "batch": "coverage-meeting",
+      "key": "L7m6P",
+      "token": "2A",
+      "sourceId": "luna-2000-daelaam-vs-raynor_s_raiders"
+    },
+    {
+      "id": "luna-L7m6-P-Z",
+      "batch": "coverage-meeting",
+      "key": "L7m6P",
+      "token": "6C",
+      "sourceId": "luna-2000-tal_darim"
+    },
+    {
+      "id": "luna-L7m6-P-P",
+      "batch": "coverage-meeting",
+      "key": "L7m6P",
+      "token": "4C",
+      "sourceId": "luna-2000-nerazim"
+    }
+  ]
+}

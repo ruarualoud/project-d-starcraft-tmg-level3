@@ -1,0 +1,745 @@
+{
+  "coverageSha256": "5be1a132692c906ead0cb171cb605b427a6f25c232a34c4d4cf205eb83ed66d4",
+  "recommendations": 540,
+  "uniqueArmies": 28,
+  "styles": {
+    "balanced": 171,
+    "aggressive": 166,
+    "control": 203
+  },
+  "scaleSummary": [
+    {
+      "minerals": 500,
+      "selections": 162,
+      "sourcePresets": 13
+    },
+    {
+      "minerals": 2000,
+      "selections": 378,
+      "sourcePresets": 15
+    }
+  ],
+  "statuses": {
+    "certified": 54,
+    "rejected": 6,
+    "pending": 0
+  },
+  "pve": {
+    "certified": 60,
+    "verifiedAdjustments": 6,
+    "rejectedWithoutVerifiedAdjustment": 0,
+    "pending": 0
+  },
+  "tables": [
+    {
+      "code": "S1m1",
+      "seedId": "skirmish-d3-1",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:a7Ax3InF4uueg3gZ308P",
+      "deployment": "CHAR PLAINS",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/S1m1.json"
+    },
+    {
+      "code": "S1m2",
+      "seedId": "skirmish-d3-2",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:a7Ax3InF4uueg3gZ308P",
+      "deployment": "CHAR PLAINS",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/S1m2.json"
+    },
+    {
+      "code": "S1m3",
+      "seedId": "skirmish-d3-3",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:a7Ax3InF4uueg3gZ308P",
+      "deployment": "CHAR PLAINS",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/S1m3.json"
+    },
+    {
+      "code": "S2m1",
+      "seedId": "skirmish-d3-1",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:BM1fW5aRzwYA8aKrXd6L",
+      "deployment": "FRONTIER",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/S2m1.json"
+    },
+    {
+      "code": "S2m2",
+      "seedId": "skirmish-d3-2",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:BM1fW5aRzwYA8aKrXd6L",
+      "deployment": "FRONTIER",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/S2m2.json"
+    },
+    {
+      "code": "S2m3",
+      "seedId": "skirmish-d3-3",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:BM1fW5aRzwYA8aKrXd6L",
+      "deployment": "FRONTIER",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/S2m3.json"
+    },
+    {
+      "code": "S3m1",
+      "seedId": "skirmish-d3-1",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:EyCV5SmTPXTrpqS6iy3e",
+      "deployment": "POWER LINES",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/S3m1.json"
+    },
+    {
+      "code": "S3m2",
+      "seedId": "skirmish-d3-2",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:EyCV5SmTPXTrpqS6iy3e",
+      "deployment": "POWER LINES",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/S3m2.json"
+    },
+    {
+      "code": "S3m3",
+      "seedId": "skirmish-d3-3",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:EyCV5SmTPXTrpqS6iy3e",
+      "deployment": "POWER LINES",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "rejected",
+      "evidence": "checks/coverage/S3m3.json",
+      "error": "SEMANTIC_RULES_REACHABILITY_FAILED:skirmish-d3-3:target_player1_mission-marker-5,target_player2_mission-marker-5",
+      "pveOverride": {
+        "evidence": "../wave4-personal-rosters-v1/checks/S3m3.json",
+        "lowWalls": [
+          "wall-1-south"
+        ],
+        "roomFreezeHash": "1a829cdf1e6da4dfb6f3fb8b321298612e08023a13f4002afa82802f1a7fd8b8"
+      }
+    },
+    {
+      "code": "S4m1",
+      "seedId": "skirmish-d3-1",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:Kqz626cBnNVxqdBJePDC",
+      "deployment": "AGRIA VALLEY",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/S4m1.json"
+    },
+    {
+      "code": "S4m2",
+      "seedId": "skirmish-d3-2",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:Kqz626cBnNVxqdBJePDC",
+      "deployment": "AGRIA VALLEY",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/S4m2.json"
+    },
+    {
+      "code": "S4m3",
+      "seedId": "skirmish-d3-3",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:Kqz626cBnNVxqdBJePDC",
+      "deployment": "AGRIA VALLEY",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/S4m3.json"
+    },
+    {
+      "code": "S5m1",
+      "seedId": "skirmish-d3-1",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:xxcLAuwGbNzHzggnAGLW",
+      "deployment": "ABANDONED CAMP",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/S5m1.json"
+    },
+    {
+      "code": "S5m2",
+      "seedId": "skirmish-d3-2",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:xxcLAuwGbNzHzggnAGLW",
+      "deployment": "ABANDONED CAMP",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "rejected",
+      "evidence": "checks/coverage/S5m2.json",
+      "error": "SEMANTIC_RULES_REACHABILITY_FAILED:skirmish-d3-2:target_player1_mission-marker-1,target_player1_mission-marker-2,target_player2_mission-marker-1,target_player2_mission-marker-2",
+      "pveOverride": {
+        "evidence": "../wave4-personal-rosters-v1/checks/S5m2.json",
+        "lowWalls": [
+          "wall-6-west",
+          "wall-3-east"
+        ],
+        "roomFreezeHash": "515fb142fb571e40f7a25568f52f4d3b3e5d55dfb74f030134fa6e688dae392a"
+      }
+    },
+    {
+      "code": "S5m3",
+      "seedId": "skirmish-d3-3",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:xxcLAuwGbNzHzggnAGLW",
+      "deployment": "ABANDONED CAMP",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/S5m3.json"
+    },
+    {
+      "code": "S6m1",
+      "seedId": "skirmish-d3-1",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:yQ2mHJMUvEaupcdRVwjm",
+      "deployment": "DIRT SIDE",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/S6m1.json"
+    },
+    {
+      "code": "S6m2",
+      "seedId": "skirmish-d3-2",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:yQ2mHJMUvEaupcdRVwjm",
+      "deployment": "DIRT SIDE",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "rejected",
+      "evidence": "checks/coverage/S6m2.json",
+      "error": "SEMANTIC_RULES_REACHABILITY_FAILED:skirmish-d3-2:target_player1_mission-marker-1,target_player1_mission-marker-2,target_player2_mission-marker-1,target_player2_mission-marker-2",
+      "pveOverride": {
+        "evidence": "../wave4-personal-rosters-v1/checks/S6m2.json",
+        "lowWalls": [
+          "wall-6-west",
+          "wall-3-east"
+        ],
+        "roomFreezeHash": "a4d35cbf245aa81459f742d3213959cc4abed4f362fe670f31ec725606a6af2b"
+      }
+    },
+    {
+      "code": "S6m3",
+      "seedId": "skirmish-d3-3",
+      "setupId": "wave4-engineering-skirmish",
+      "deploymentRecordKey": "faction_cards:yQ2mHJMUvEaupcdRVwjm",
+      "deployment": "DIRT SIDE",
+      "missionRecordKey": "faction_cards:mission_hold_position__skirmish_",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/S6m3.json"
+    },
+    {
+      "code": "L1m1",
+      "seedId": "standard-d6-1",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:2NdngLtIeZAprsWr25hM",
+      "deployment": "GAUNTLET",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L1m1.json"
+    },
+    {
+      "code": "L1m2",
+      "seedId": "standard-d6-2",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:2NdngLtIeZAprsWr25hM",
+      "deployment": "GAUNTLET",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L1m2.json"
+    },
+    {
+      "code": "L1m3",
+      "seedId": "standard-d6-3",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:2NdngLtIeZAprsWr25hM",
+      "deployment": "GAUNTLET",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L1m3.json"
+    },
+    {
+      "code": "L1m4",
+      "seedId": "standard-d6-4",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:2NdngLtIeZAprsWr25hM",
+      "deployment": "GAUNTLET",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L1m4.json"
+    },
+    {
+      "code": "L1m5",
+      "seedId": "standard-d6-5",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:2NdngLtIeZAprsWr25hM",
+      "deployment": "GAUNTLET",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L1m5.json"
+    },
+    {
+      "code": "L1m6",
+      "seedId": "standard-d6-6",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:2NdngLtIeZAprsWr25hM",
+      "deployment": "GAUNTLET",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L1m6.json"
+    },
+    {
+      "code": "L2m1",
+      "seedId": "standard-d6-1",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:BRp1aN4Ebvu3Wuc8afJj",
+      "deployment": "PROVING GROUNDS",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L2m1.json"
+    },
+    {
+      "code": "L2m2",
+      "seedId": "standard-d6-2",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:BRp1aN4Ebvu3Wuc8afJj",
+      "deployment": "PROVING GROUNDS",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L2m2.json"
+    },
+    {
+      "code": "L2m3",
+      "seedId": "standard-d6-3",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:BRp1aN4Ebvu3Wuc8afJj",
+      "deployment": "PROVING GROUNDS",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L2m3.json"
+    },
+    {
+      "code": "L2m4",
+      "seedId": "standard-d6-4",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:BRp1aN4Ebvu3Wuc8afJj",
+      "deployment": "PROVING GROUNDS",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L2m4.json"
+    },
+    {
+      "code": "L2m5",
+      "seedId": "standard-d6-5",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:BRp1aN4Ebvu3Wuc8afJj",
+      "deployment": "PROVING GROUNDS",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "rejected",
+      "evidence": "checks/coverage/L2m5.json",
+      "error": "SEMANTIC_RULES_REACHABILITY_FAILED:standard-d6-5:target_player1_mission-marker-5,target_player2_mission-marker-5",
+      "pveOverride": {
+        "evidence": "../wave4-personal-rosters-v1/checks/L2m5.json",
+        "lowWalls": [
+          "wall-5-northeast"
+        ],
+        "roomFreezeHash": "3d4bf3c59c60dee67a22a86ff1ebf94277ca5e8b8a3e6a2922444dfbd580542f"
+      }
+    },
+    {
+      "code": "L2m6",
+      "seedId": "standard-d6-6",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:BRp1aN4Ebvu3Wuc8afJj",
+      "deployment": "PROVING GROUNDS",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L2m6.json"
+    },
+    {
+      "code": "L3m1",
+      "seedId": "standard-d6-1",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:cW3aQQikqXLZlFEPLa4j",
+      "deployment": "ACROPOLIS",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L3m1.json"
+    },
+    {
+      "code": "L3m2",
+      "seedId": "standard-d6-2",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:cW3aQQikqXLZlFEPLa4j",
+      "deployment": "ACROPOLIS",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L3m2.json"
+    },
+    {
+      "code": "L3m3",
+      "seedId": "standard-d6-3",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:cW3aQQikqXLZlFEPLa4j",
+      "deployment": "ACROPOLIS",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L3m3.json"
+    },
+    {
+      "code": "L3m4",
+      "seedId": "standard-d6-4",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:cW3aQQikqXLZlFEPLa4j",
+      "deployment": "ACROPOLIS",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L3m4.json"
+    },
+    {
+      "code": "L3m5",
+      "seedId": "standard-d6-5",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:cW3aQQikqXLZlFEPLa4j",
+      "deployment": "ACROPOLIS",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L3m5.json"
+    },
+    {
+      "code": "L3m6",
+      "seedId": "standard-d6-6",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:cW3aQQikqXLZlFEPLa4j",
+      "deployment": "ACROPOLIS",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L3m6.json"
+    },
+    {
+      "code": "L4m1",
+      "seedId": "standard-d6-1",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:E2Sv30MQfeLbO6Yqgx0l",
+      "deployment": "BREACH",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L4m1.json"
+    },
+    {
+      "code": "L4m2",
+      "seedId": "standard-d6-2",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:E2Sv30MQfeLbO6Yqgx0l",
+      "deployment": "BREACH",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L4m2.json"
+    },
+    {
+      "code": "L4m3",
+      "seedId": "standard-d6-3",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:E2Sv30MQfeLbO6Yqgx0l",
+      "deployment": "BREACH",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L4m3.json"
+    },
+    {
+      "code": "L4m4",
+      "seedId": "standard-d6-4",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:E2Sv30MQfeLbO6Yqgx0l",
+      "deployment": "BREACH",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L4m4.json"
+    },
+    {
+      "code": "L4m5",
+      "seedId": "standard-d6-5",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:E2Sv30MQfeLbO6Yqgx0l",
+      "deployment": "BREACH",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L4m5.json"
+    },
+    {
+      "code": "L4m6",
+      "seedId": "standard-d6-6",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:E2Sv30MQfeLbO6Yqgx0l",
+      "deployment": "BREACH",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L4m6.json"
+    },
+    {
+      "code": "L5m1",
+      "seedId": "standard-d6-1",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+      "deployment": "ONE BRIDGE TOO CLOSE",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L5m1.json"
+    },
+    {
+      "code": "L5m2",
+      "seedId": "standard-d6-2",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+      "deployment": "ONE BRIDGE TOO CLOSE",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L5m2.json"
+    },
+    {
+      "code": "L5m3",
+      "seedId": "standard-d6-3",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+      "deployment": "ONE BRIDGE TOO CLOSE",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L5m3.json"
+    },
+    {
+      "code": "L5m4",
+      "seedId": "standard-d6-4",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+      "deployment": "ONE BRIDGE TOO CLOSE",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "rejected",
+      "evidence": "checks/coverage/L5m4.json",
+      "error": "SEMANTIC_RULES_REACHABILITY_FAILED:standard-d6-4:target_player1_mission-marker-3,target_player2_mission-marker-3",
+      "pveOverride": {
+        "evidence": "../wave4-personal-rosters-v1/checks/L5m4.json",
+        "lowWalls": [
+          "wall-3-southeast"
+        ],
+        "roomFreezeHash": "e9e659f3a5e9b85c9dfc279e3e3ca34abc82a5d127eee8667e61644dcac16d06"
+      }
+    },
+    {
+      "code": "L5m5",
+      "seedId": "standard-d6-5",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+      "deployment": "ONE BRIDGE TOO CLOSE",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "rejected",
+      "evidence": "checks/coverage/L5m5.json",
+      "error": "SEMANTIC_RULES_REACHABILITY_FAILED:standard-d6-5:target_player1_mission-marker-4,target_player2_mission-marker-4",
+      "pveOverride": {
+        "evidence": "../wave4-personal-rosters-v1/checks/L5m5.json",
+        "lowWalls": [
+          "wall-4-southwest"
+        ],
+        "roomFreezeHash": "652576f1c0a4e6079759f6d160078db55f02ce048d01cef2d7a54ccb267ddd82"
+      }
+    },
+    {
+      "code": "L5m6",
+      "seedId": "standard-d6-6",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:gWudxJ1dMPAF8vP6UghB",
+      "deployment": "ONE BRIDGE TOO CLOSE",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L5m6.json"
+    },
+    {
+      "code": "L6m1",
+      "seedId": "standard-d6-1",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:Nwd5bN4pLjjol85hdyBU",
+      "deployment": "TYPHOON",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L6m1.json"
+    },
+    {
+      "code": "L6m2",
+      "seedId": "standard-d6-2",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:Nwd5bN4pLjjol85hdyBU",
+      "deployment": "TYPHOON",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L6m2.json"
+    },
+    {
+      "code": "L6m3",
+      "seedId": "standard-d6-3",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:Nwd5bN4pLjjol85hdyBU",
+      "deployment": "TYPHOON",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L6m3.json"
+    },
+    {
+      "code": "L6m4",
+      "seedId": "standard-d6-4",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:Nwd5bN4pLjjol85hdyBU",
+      "deployment": "TYPHOON",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L6m4.json"
+    },
+    {
+      "code": "L6m5",
+      "seedId": "standard-d6-5",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:Nwd5bN4pLjjol85hdyBU",
+      "deployment": "TYPHOON",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L6m5.json"
+    },
+    {
+      "code": "L6m6",
+      "seedId": "standard-d6-6",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:Nwd5bN4pLjjol85hdyBU",
+      "deployment": "TYPHOON",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L6m6.json"
+    },
+    {
+      "code": "L7m1",
+      "seedId": "standard-d6-1",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:f1fL4RiJ2zPOF4BeDlgl",
+      "deployment": "MEETING ENGAGMENT",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L7m1.json"
+    },
+    {
+      "code": "L7m2",
+      "seedId": "standard-d6-2",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:f1fL4RiJ2zPOF4BeDlgl",
+      "deployment": "MEETING ENGAGMENT",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L7m2.json"
+    },
+    {
+      "code": "L7m3",
+      "seedId": "standard-d6-3",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:f1fL4RiJ2zPOF4BeDlgl",
+      "deployment": "MEETING ENGAGMENT",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L7m3.json"
+    },
+    {
+      "code": "L7m4",
+      "seedId": "standard-d6-4",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:f1fL4RiJ2zPOF4BeDlgl",
+      "deployment": "MEETING ENGAGMENT",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L7m4.json"
+    },
+    {
+      "code": "L7m5",
+      "seedId": "standard-d6-5",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:f1fL4RiJ2zPOF4BeDlgl",
+      "deployment": "MEETING ENGAGMENT",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L7m5.json"
+    },
+    {
+      "code": "L7m6",
+      "seedId": "standard-d6-6",
+      "setupId": "wave4-engineering-standard",
+      "deploymentRecordKey": "faction_cards:f1fL4RiJ2zPOF4BeDlgl",
+      "deployment": "MEETING ENGAGMENT",
+      "missionRecordKey": "faction_cards:mission_hold_position",
+      "recommendations": 9,
+      "status": "certified",
+      "evidence": "checks/coverage/L7m6.json"
+    }
+  ]
+}

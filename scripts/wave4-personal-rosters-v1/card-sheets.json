@@ -1,0 +1,146 @@
+{
+  "t1": {
+    "file": "../../build/wave3-media-intake/StarCraft-Terran-P2P-Card-Sheets-A4_EN.pdf",
+    "sha": "afa3f229db61444d0673dea35e31772530a4c39dadaa0e281ba1bae0d271109c",
+    "pages": {
+      "8": [
+        "academy",
+        "barracks",
+        "terran_armed_forces",
+        "engineering_bay"
+      ],
+      "9": [
+        "dropship",
+        "supply_depot",
+        "raynor_s_raiders",
+        "orbital_command"
+      ],
+      "10": [
+        "barracks__tech_lab_",
+        "factory",
+        "barracks__proxy_",
+        "armory"
+      ]
+    }
+  },
+  "p1": {
+    "file": "../../build/wave3-media-intake/StarCraft-Protoss-P2P-Card-Sheets-A4_EN.pdf",
+    "sha": "4e8547b2df8d545df3d0ebb7d7821521a888dc0437d6f4dde21d82145337a212",
+    "pages": {
+      "8": [
+        "khalai",
+        "gate_chronoboosted",
+        "warp_prism",
+        "gateway"
+      ],
+      "9": [
+        "warp_gate",
+        "overcharged_nexus",
+        "daelaam",
+        "twilight_council"
+      ],
+      "10": [
+        "forge",
+        "nexus",
+        "power_field",
+        "observer"
+      ]
+    }
+  },
+  "z1": {
+    "file": "../../build/wave3-media-intake/StarCraft-Zerg-P2P-Card-Sheets-A4_EN.pdf",
+    "sha": "6810f46ee422ac5d8f3cc169c3eda3ccb9551f01ab71a1f7e4ac8c266817b364",
+    "pages": {
+      "13": [
+        "evolution_chamber",
+        "overseer",
+        "zerg_swarm",
+        "hatchery"
+      ],
+      "14": [
+        "malignant_creep",
+        "hydralisk_den",
+        "kerrigan_s_swarm",
+        "overlord"
+      ],
+      "15": [
+        "roach_warren",
+        "lair",
+        "spawning_pool__six_pool_",
+        "accelerating_creep"
+      ],
+      "16": [
+        null,
+        "spawning_pool"
+      ]
+    }
+  },
+  "t2": {
+    "file": "../../build/wave3-media-intake/StarCraft-Terran-P2P-W2-Card-Sheets-A4_EN.pdf",
+    "sha": "63126ddbe922457f21a903ce186a6257aa5f20a932ba35f484f759b2ac62608e",
+    "pages": {
+      "2": [
+        null,
+        "factory__tech_lab_"
+      ]
+    }
+  },
+  "p2": {
+    "file": "../../build/wave3-media-intake/StarCraft-Protoss-P2P-W2-Card-Sheets-A4_EN.pdf",
+    "sha": "09f6b940a7582719f1527574e22047529e3629d078e479e3baf06c552c99f7fe",
+    "pages": {
+      "4": [
+        null,
+        "nerazim",
+        "robotics_facility",
+        "void_seeker"
+      ]
+    }
+  },
+  "z2": {
+    "file": "../../build/wave3-media-intake/StarCraft-Zerg-P2P-W2-Card-Sheets-A4_EN.pdf",
+    "sha": "b62e9bba04cb54df2a77c36378fc8113f10acf528ae2f8b1ad884a81c0f75045",
+    "pages": {
+      "2": [
+        null,
+        "cocoon"
+      ]
+    }
+  },
+  "t3": {
+    "file": "../../build/wave3-media-intake/StarCraft-Terran-P2P-W3-Card-Sheets-A4_EN.pdf",
+    "sha": "9632f91cdf1b152aca4d7b27aaf54655fe48e10138c73338393b8a62ce1cd154",
+    "pages": {
+      "8": [
+        null,
+        "nova_covert_ops",
+        null,
+        "vanadium_plating"
+      ]
+    }
+  },
+  "p3": {
+    "file": "../../build/ticket-28-wave3-assessment-20261112/protoss-w3.pdf",
+    "sha": "c5ef1d1e2c953a8c5c376464dff46a51878d8e5ae0c3e8260684afbf1dd5f0aa",
+    "pages": {
+      "4": [
+        null,
+        "templar_caste",
+        null,
+        "templar_archives"
+      ]
+    }
+  },
+  "z3": {
+    "file": "../../build/wave3-media-intake/StarCraft-Zerg-P2P-W3-Card-Sheets-A4_EN.pdf",
+    "sha": "ebc05eeea6456538b57e3b417bb1defc87159bd560fed81e0342e6119e85d6eb",
+    "pages": {
+      "5": [
+        "defiler_mound",
+        "reactive_creep",
+        null,
+        "zagara_s_swarm"
+      ]
+    }
+  }
+}

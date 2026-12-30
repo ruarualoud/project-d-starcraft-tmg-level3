@@ -1,0 +1,885 @@
+{
+  "entry": "entry-1854093e582b7392e098f86994be2fbf.js",
+  "pages": "pages-7a3637b4ce22fcb9341406edc10ea9d8.js",
+  "extras": "extras-ae81fbbae9c355e767fdb62c1053f024.js",
+  "companion": "companion-2ee4578e6a7a4c7139efdc4c8dd23f6e.js",
+  "application": {
+    "file": "entry-1854093e582b7392e098f86994be2fbf.js",
+    "bytes": 2138407,
+    "compressed": 474867
+  },
+  "deferred": {
+    "file": "pages-7a3637b4ce22fcb9341406edc10ea9d8.js",
+    "bytes": 663816,
+    "compressed": 180100
+  },
+  "tools": {
+    "file": "extras-ae81fbbae9c355e767fdb62c1053f024.js",
+    "bytes": 507567,
+    "compressed": 120477
+  },
+  "adjutant": {
+    "file": "companion-2ee4578e6a7a4c7139efdc4c8dd23f6e.js",
+    "bytes": 286109,
+    "compressed": 59449
+  },
+  "updates": {},
+  "files": {
+    "_expo/static/js/web/entry-1854093e582b7392e098f86994be2fbf.js": {
+      "new": "1854093e582b7392e098f86994be2fbf657f765256bd0047dc2cdc37c30d5538"
+    },
+    "_expo/static/js/web/entry-1854093e582b7392e098f86994be2fbf.js.br": {
+      "new": "c51153c30751238cf0fabd63a37eacf5bf383abe61d38a50db67576279dd28d1"
+    },
+    "_expo/static/js/web/pages-7a3637b4ce22fcb9341406edc10ea9d8.js": {
+      "new": "7a3637b4ce22fcb9341406edc10ea9d829cd2b995db9f9745b52191ea2c3281f"
+    },
+    "_expo/static/js/web/pages-7a3637b4ce22fcb9341406edc10ea9d8.js.br": {
+      "new": "3532bf88cd69c0138a01d8225cdcb4db3716ee4c8afd5b7f5b63ef854e2a1a2d"
+    },
+    "_expo/static/js/web/extras-ae81fbbae9c355e767fdb62c1053f024.js": {
+      "new": "ae81fbbae9c355e767fdb62c1053f02463685595f7df0a05564520c4f3f85a2c"
+    },
+    "_expo/static/js/web/extras-ae81fbbae9c355e767fdb62c1053f024.js.br": {
+      "new": "c4e199d5abe55c0cbae7f0ba1f5cd5462c63f24d3e90c2e047371144a69a8cd1"
+    },
+    "_expo/static/js/web/companion-2ee4578e6a7a4c7139efdc4c8dd23f6e.js": {
+      "new": "2ee4578e6a7a4c7139efdc4c8dd23f6ec54b9eb00715f23ba107c86540d2a19e"
+    },
+    "_expo/static/js/web/companion-2ee4578e6a7a4c7139efdc4c8dd23f6e.js.br": {
+      "new": "38e33412d4cf7f6cf84b511315704406d7dd115f1db34f2fd196b0abd793eac1"
+    },
+    "+not-found.html": {
+      "new": "089544edc96eb29186a7f6ee8a11808814ece72583629dc9375fc6de3e479839"
+    },
+    "_sitemap.html": {
+      "new": "089544edc96eb29186a7f6ee8a11808814ece72583629dc9375fc6de3e479839"
+    },
+    "army.html": {
+      "new": "d6592a528ab55b34a1f0985a5b2186a7c60a19ef3332f369c6b085b0d8252646"
+    },
+    "favicon.ico": {
+      "new": "a5f52848d91024bbb89419f672077a0b4f0988fab0de21980b2a5b5a2c784df5"
+    },
+    "index.html": {
+      "new": "d6592a528ab55b34a1f0985a5b2186a7c60a19ef3332f369c6b085b0d8252646"
+    },
+    "match.html": {
+      "new": "d6592a528ab55b34a1f0985a5b2186a7c60a19ef3332f369c6b085b0d8252646"
+    },
+    "prepare.html": {
+      "new": "d6592a528ab55b34a1f0985a5b2186a7c60a19ef3332f369c6b085b0d8252646"
+    },
+    "settings.html": {
+      "new": "d6592a528ab55b34a1f0985a5b2186a7c60a19ef3332f369c6b085b0d8252646"
+    },
+    "tools.html": {
+      "new": "d6592a528ab55b34a1f0985a5b2186a7c60a19ef3332f369c6b085b0d8252646"
+    },
+    "(tabs)/army.html": {
+      "new": "d6592a528ab55b34a1f0985a5b2186a7c60a19ef3332f369c6b085b0d8252646"
+    },
+    "(tabs)/index.html": {
+      "new": "d6592a528ab55b34a1f0985a5b2186a7c60a19ef3332f369c6b085b0d8252646"
+    },
+    "(tabs)/match.html": {
+      "new": "d6592a528ab55b34a1f0985a5b2186a7c60a19ef3332f369c6b085b0d8252646"
+    },
+    "(tabs)/settings.html": {
+      "new": "d6592a528ab55b34a1f0985a5b2186a7c60a19ef3332f369c6b085b0d8252646"
+    },
+    "(tabs)/tools.html": {
+      "new": "d6592a528ab55b34a1f0985a5b2186a7c60a19ef3332f369c6b085b0d8252646"
+    },
+    "_expo/.routes.json": {
+      "new": "18234e6b8c5aee837883245f400d379f3f9686f1396b7d90d7ebcdad76c51d47"
+    },
+    "dev/theme-lab.html": {
+      "new": "d6592a528ab55b34a1f0985a5b2186a7c60a19ef3332f369c6b085b0d8252646"
+    },
+    "room/[roomId].html": {
+      "new": "d6592a528ab55b34a1f0985a5b2186a7c60a19ef3332f369c6b085b0d8252646"
+    },
+    "_expo/static/css/static-8bfdd9ddd97d6d657ab10edbf0d94fee.css": {
+      "new": "52201aaa8ed812490a35d8f7340dcf279d12761644ec2cd2e0cb5759eecc9dd4"
+    },
+    "_expo/static/css/static-8bfdd9ddd97d6d657ab10edbf0d94fee.css.br": {
+      "new": "695169fc22ef32cceb9d561f2395dff1a264314844cff8c97db399702d2d1902"
+    },
+    "assets/__assets/characters/artanis-adjutant/alert-combat-v3.f1d223192ff508c06d2cfc8c4953d4a8.png": {
+      "new": "2ee959368494f9b09eae21ed988766d604448a484aad11a90f2fbf761489e101"
+    },
+    "assets/__assets/characters/artanis-adjutant/damaged-concerned-v3.68dd0ac39ef5fd0e5bbdb56fdac041e1.png": {
+      "new": "0c778fdb01222408c463ec75e213efb9e50006e09d59b9afe832b79a127f5ee6"
+    },
+    "assets/__assets/characters/artanis-adjutant/idle-v2.820c786472c18d4338c555b252889247.png": {
+      "new": "e4e93c4e7c7d38270554873598ac8599b8b38d3739b9524b003f44e040b56fde"
+    },
+    "assets/__assets/characters/artanis-adjutant/listening-v3.5c6a25cccd814baf4f1e017e36ca9abb.png": {
+      "new": "05d508c9c6b54e864f3cda1740ee4c1c54c94e4c045f02c0ea84cd43d049de24"
+    },
+    "assets/__assets/characters/artanis-adjutant/reflective-v3.183cd6b14df54833aa87b8a8d80de5a8.png": {
+      "new": "11564352a232c2f10e9520f3aa46eb81e598b6c398834b199da035d3f35bf5d4"
+    },
+    "assets/__assets/characters/artanis-adjutant/speaking-v3.1713e423605ec6a25628cc20ac827529.png": {
+      "new": "98613331e8d5134a125a83fa7287caea9fd8efdeb086b18951a3658c0fdf61e9"
+    },
+    "assets/__assets/characters/goliath-pilot/idle-v1.6b8e0b7743374b75c9fa06fa8ba0db3d.png": {
+      "new": "9b7ecbab6d6e528fe6714bcd7c096d4f5409baf3250303f86075652dd85b55a0"
+    },
+    "assets/__assets/characters/goliath-pilot/selected-v1.4d8e50bc642307ecc083f515e623f101.png": {
+      "new": "6db130a1839e73783c4890908d23832ba427e23794a1bf3143a3bcf74b74e4f3"
+    },
+    "assets/__assets/characters/kerrigan-primal-adjutant/kerrigan-sc1-dialogue-blink-v1.bc7084d944d2fce0a84b5047cc481cd3.png": {
+      "new": "4b1b1b9fb76f7448c2bfed97dadbb41d7da2d37cd56bdb1863ac37a7062324f0"
+    },
+    "assets/__assets/characters/kerrigan-primal-adjutant/kerrigan-sc1-dialogue-neutral-v1.ad427926d09a635a92d898a50debfe3b.png": {
+      "new": "40ecb9bf87cdbcf15b42a8cb910d5142a128490a43043433cc469c5efec53edd"
+    },
+    "assets/__assets/characters/kerrigan-primal-adjutant/kerrigan-sc1-dialogue-reflect-v1.f06fc723e57231ad0e2535889428146f.png": {
+      "new": "7938ecc1aab4aa4eee7f86d12e473a3903fade7dcbde1c0d7e92ba8154b9989b"
+    },
+    "assets/__assets/characters/kerrigan-primal-adjutant/kerrigan-sc1-dialogue-speaking-v1.48db2f5b9ec91593c24ccfba56568360.png": {
+      "new": "d64aa639b0ced17fbef9ba811a6093298a404517ae09eb4c1392de4167444c7e"
+    },
+    "assets/__assets/characters/kerrigan-primal-adjutant/kerrigan-sc1-dialogue-warning-v1.48aa85949c8d74408a593adfe31bc7fe.png": {
+      "new": "77baaba304278c8d1de88f4d4c2c6b634ef00340230da5e2de2412f6c8823b0d"
+    },
+    "assets/__assets/characters/nova-adjutant/alert-combat-v1.0ee900f6f30df60cef3be61f1a03abda.png": {
+      "new": "ab1b267bccef3faa030425ff0f85978186d0f80271a4e9a8e61596839efc5644"
+    },
+    "assets/__assets/characters/nova-adjutant/damaged-concerned-v1.2f4fe1724242bd239b8ab26b53e2d928.png": {
+      "new": "831c968de1649959e3691a053b1ec1404f26195c4744276805d98d45ca2bf5ba"
+    },
+    "assets/__assets/characters/nova-adjutant/idle-v1.8ca52c35fd1e1ebb9b3d2bb03f732ade.png": {
+      "new": "b2ac717e1dce78bd95dc1ed22d2a24522e46754047b5890e46ca65bb335cc477"
+    },
+    "assets/__assets/characters/nova-adjutant/listening-v1.cccf86fe1343dda75481ca17c0dd21f5.png": {
+      "new": "5a72890e1f6c2d5931036cbd498c939ab15d6a36fb3443030d774c583a284633"
+    },
+    "assets/__assets/characters/nova-adjutant/reflective-v1.b01df506f73b641bf071bd63c9c6c296.png": {
+      "new": "30b1a0559a187f2aee68a6938872d69fdad04f79a98c66c0fa08aa05a78686f6"
+    },
+    "assets/__assets/characters/nova-adjutant/speaking-v1.0e6f9a557beb146d1b3e1a5c256769d8.png": {
+      "new": "cae2e9474306d4e88af98c25eeaee37e9c8aa11d2d8fc9d8d9fb756a3432ea6a"
+    },
+    "assets/__assets/characters/raynor-adjutant/alert-combat-v1.76747ca298a469273b7137a29a5a4d72.png": {
+      "new": "dc0b59b6f30d09fb715b513e3fbd9e02d94ad51dd20f642c44356f5f6a5629cf"
+    },
+    "assets/__assets/characters/raynor-adjutant/damaged-concerned-v1.9cb8626593a15b0b3140efa32c3ed029.png": {
+      "new": "a31c350799ecf92340b28d3f64bd93954b7057f308fc8e8369030bcb6616243b"
+    },
+    "assets/__assets/characters/raynor-adjutant/idle-v1.3b4e06d878453b7321a1b82895250095.png": {
+      "new": "7ccea1bc8e16851c0c990ac1bccb428accde52ff91172c9e0b46aa395b17f012"
+    },
+    "assets/__assets/characters/raynor-adjutant/listening-v1.2dd6efc6c49dba5c70c001e2185b16e5.png": {
+      "new": "046684054fd26db951b639bb7507db14cc9499c7b474ae42031ec29ffd37175e"
+    },
+    "assets/__assets/characters/raynor-adjutant/reflective-v1.a7d2196df836978eeb87b81775aa9e55.png": {
+      "new": "cff0f1546988f96a17106aad2b1ddee578c1306b591efa000695c605bd830ace"
+    },
+    "assets/__assets/characters/raynor-adjutant/speaking-v1.c94932afc04c45b5dbccd70d459295c2.png": {
+      "new": "00b6b055e5172882f3e1d1c0c8312cc3f8335caf3ffabd0bc1715f9b5cd3e5f1"
+    },
+    "assets/__assets/characters/zagara-adjutant/alert-combat-v3.ee6bff75a9962bb630d5a661c3d44e95.png": {
+      "new": "c40a4f2a1a901acdd6368d3ac0cb5fd832ffc73fc8cdf6db65e6f4242072ad00"
+    },
+    "assets/__assets/characters/zagara-adjutant/damaged-concerned-v3.f4376e6951cf20fef3671d601fabfe3f.png": {
+      "new": "b239e87268f4cc00ae32f5eba31211e0367458f6287e4f6fe62cc49d146b8f88"
+    },
+    "assets/__assets/characters/zagara-adjutant/idle-v2.7b892b6275400fe7cf12bb0de315c872.png": {
+      "new": "909339fa55bde0d4a2ce256bbddfb519baf7eacd814a0deab5bb19f96aabc36e"
+    },
+    "assets/__assets/characters/zagara-adjutant/listening-v3.b181dfac2d021609cd72b2e2229e9c44.png": {
+      "new": "e2b83b61a45fc148549efb902be5843e3868662408c73c4f118f06c156e624a1"
+    },
+    "assets/__assets/characters/zagara-adjutant/reflective-v3.041d2ceccdab3ea85dc8378de6b24dd4.png": {
+      "new": "2dbe9b192ba91168037804447e804e3dd051cb3cf27ada0d8e11a7e63479a3db"
+    },
+    "assets/__assets/characters/zagara-adjutant/speaking-v3.1ceee616f5ac2a99292c706ddd46df6e.png": {
+      "new": "511b8531935efff11bc828cb154d9609fe248e66ddb7b7330319d90c6ed4e9f0"
+    },
+    "assets/__assets/characters/zeratul-adjutant/alert-combat-v3.a539fb669437384d587604a5bf369f54.png": {
+      "new": "807eece5b0eb4ef37497e2872089cb9857f1e9df58b34b3c4e328d23e074c28e"
+    },
+    "assets/__assets/characters/zeratul-adjutant/damaged-concerned-v3.73902269224a3ac95d0320da9e7b9a65.png": {
+      "new": "f8fdf78c3ec51752f470bf44db2ef31d97d837c33217027c1bd18ea92acd9ed6"
+    },
+    "assets/__assets/characters/zeratul-adjutant/idle-v2.b91ca04e2b02f635566abdc2bcae9cb8.png": {
+      "new": "a0a07788bae197979542a5ac02da370a23d09ca5e8bd54d19d7bf56ac47f80ba"
+    },
+    "assets/__assets/characters/zeratul-adjutant/listening-v3.112f1b4749bfdbb96c3c4eeecad0fedc.png": {
+      "new": "461d86bc3bb602fcef1e3b1c3ed7a251732bb6685429ee1f579f1b0696895a3a"
+    },
+    "assets/__assets/characters/zeratul-adjutant/reflective-v3.f12e3f18e6f8152926590604bc741e80.png": {
+      "new": "8f2c3f7754c2182d21d694364459629e5b35ef23f4917bf54dff692b3923738f"
+    },
+    "assets/__assets/characters/zeratul-adjutant/speaking-v3.8099823b07bb8e5b929365f6ac0643cc.png": {
+      "new": "9470436399bd495060c30cccd4f002470214713ceb980d2ff30bbe52d81a8738"
+    },
+    "assets/__assets/client/battlefield/alien-temple-map-v1.46c3085e454489af52ef5808f5c2adce.webp": {
+      "new": "9c7dcd35999b0a78083099c8d69fa495830b89337e42ca579ea303c1c1b132f2"
+    },
+    "assets/__assets/client/battlefield/maps/brood-war/andromeda-display-v2.fd5d824870cdc8ed923b25793daa2fa6.png": {
+      "new": "e773d5068e2eeb7c1197f7c65472c17f8a5615db0d717657638c1bb62307731a"
+    },
+    "assets/__assets/client/battlefield/maps/brood-war/blue-storm-display-classic-v2.53e458cacaa5f22b894a397e7665906c.png": {
+      "new": "6d839f78eef1b34e0ad9162a5bcc1393b834a0571d9362cacf159deba9828ab9"
+    },
+    "assets/__assets/client/battlefield/maps/brood-war/blue-storm-display-v3.aec405632f151e0624e6d3c23ca57f54.png": {
+      "new": "18735d810136c2cdbb777533f4126c6b01816e6130f396ce128339dd3a0ae9a9"
+    },
+    "assets/__assets/client/battlefield/maps/brood-war/circuit-breakers-display-v2.a0d0cffb26267530189b6e50db8326e1.png": {
+      "new": "da0724378d96c539a08ce2e66bf2f2369253cdfbffac3a2aca810b8221af2c74"
+    },
+    "assets/__assets/client/battlefield/maps/brood-war/destination-display-v2.d8bf4cf4a2fb7825569d38c09c6d1897.png": {
+      "new": "40636a05299d2300aa98be2b325a3ad6ec67e02d21644203eab43e9c9d067ca0"
+    },
+    "assets/__assets/client/battlefield/maps/brood-war/fighting-spirit-display-v2.805a230f7b8310390d7785b61275edfb.png": {
+      "new": "38fd952f2e854c12780f0e065ca383d9c248c3a87854700125a550f4c94fc6b2"
+    },
+    "assets/__assets/client/battlefield/maps/brood-war/heartbreak-ridge-display-v2.3fd06d82071723eefbb0418a0c9b6553.png": {
+      "new": "4f1ef29c3888f1aed429b05e6f51d34fa8941c307986d28a1d7ef4d6bad4472c"
+    },
+    "assets/__assets/client/battlefield/maps/brood-war/lost-temple-display-v2.f37685ff3c56fcc1f056cdac503ce6d4.png": {
+      "new": "0e446eef900ac64f0e685157102c35479ddf6ca62703374b9b54f9fe132b5a6c"
+    },
+    "assets/__assets/client/battlefield/maps/brood-war/lost-temple-display-v4.da63006d5c95678ca822000d30728555.png": {
+      "new": "b75cee3c6834f1c13fa39996f8b0eb82410e3659bf0649fee5c440113f19f865"
+    },
+    "assets/__assets/client/battlefield/maps/brood-war/match-point-display-v2.920b70eebd2eeddbfb8d2db215214643.png": {
+      "new": "2a0878c910f6729bd8cbde1598060dd25034751d90555963d4603f54a62b429b"
+    },
+    "assets/__assets/client/battlefield/maps/brood-war/python-display-v2.334b2fe04ded7d5780b87911c678553e.png": {
+      "new": "393cb777e75e0bf30578f193709ac9c496d8a0bba1acb4d3cc031d239411251c"
+    },
+    "assets/__assets/client/battlefield/maps/brood-war/tau-cross-display-v2.ab51175b8dbb73ff06041ccb07f62f03.png": {
+      "new": "b217531eb7efca77ffa746b9f20f7dfb96deed21e736950eeeb561c6f413628e"
+    },
+    "assets/__assets/client/battlefield/maps/starcraft-2/abyssal-reef-display-v1.47ffad85afbda01d2574dc07ab77c910.png": {
+      "new": "78266dd663dd494f9c6d7a959cf2e7eb3c4cadabe7d06fd0d84629b267ea9048"
+    },
+    "assets/__assets/client/battlefield/maps/starcraft-2/antiga-shipyard-display-v1.061a7db437a8018050ba59641c4bd676.png": {
+      "new": "24b58b489e9a9aae41419e850dee67780cdee6634da55814c1af76189d1bd702"
+    },
+    "assets/__assets/client/battlefield/maps/starcraft-2/cloud-kingdom-display-v1.6bcaffc0fbb755c0c61a76d00d18ca8a.png": {
+      "new": "7e34f5c07b93ba70ac9aa1953c56a7da942726a0b8c71c1d470d010b0e8c0581"
+    },
+    "assets/__assets/client/battlefield/maps/starcraft-2/daybreak-display-v1.543377e1a55faa2ba5140ac16d116caa.png": {
+      "new": "54fb2c23826fb774cf789bb8c07d2dce4d22621ff1d3596955c1ffe0249673f5"
+    },
+    "assets/__assets/client/battlefield/maps/starcraft-2/daybreak-industrial-ramp-sprite-v1.d6aba86c910ae8c96c05da0f22ab1cda.png": {
+      "new": "9b590a4e46e26892d1a1d1327b6b7028010c1af3392987b55e0cafa872acd993"
+    },
+    "assets/__assets/client/battlefield/maps/starcraft-2/frost-display-v1.c6e58780fde03e19802781db081046e5.png": {
+      "new": "1014c392ae1ee6196bcf987b593918af594f61ca232dd829a93513aed79817e2"
+    },
+    "assets/__assets/client/battlefield/maps/starcraft-2/metalopolis-display-v1.66ab4917d65efe4c69ad2ca2fbaa6130.png": {
+      "new": "d97a0d44aa5cb097afaffec88af979ed0310b2e5dc0662c0c389887796f608aa"
+    },
+    "assets/__assets/client/battlefield/maps/starcraft-2/ohana-display-v1.ff41f6125730e3214eaf6cabcb524756.png": {
+      "new": "3a498e5842b1b9415d81edd73631e0b46f9d9858fdcb478ee0cb2c860945144e"
+    },
+    "assets/__assets/client/battlefield/maps/starcraft-2/shakuras-plateau-display-v1.9e88820bc50a64e9ea20e9a1d17adbad.png": {
+      "new": "9b2f24b301f60f79913f1f0e26cf688f15e2cb5e8bd33de120d4aa0dcdae5149"
+    },
+    "assets/__assets/client/battlefield/maps/starcraft-2/whirlwind-display-v1.998b084e3d7e8e303167224fb09a37fb.png": {
+      "new": "43fb4aa47d2ed08804a92bf7713cad8134df508d509e99605db18f740f579f2e"
+    },
+    "assets/__assets/client/battlefield/maps/starcraft-2/xelnaga-caverns-display-v1.23a3be64bd49fffaaeed0c282551edf2.png": {
+      "new": "5345d0a9ca604ca2b3f224050c6fc1719359b4a492c353c1a04478ef8ae8f158"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/hydralisk-active.3967d55209c9b522aced28ae59398467.webp": {
+      "new": "1322031840e7b9bb5478b66e4aae83a31a61eb17db1af6695242ced17557aa4b"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/hydralisk-neutral.20e5e5b381a1ed87c72341dc36d99cbb.webp": {
+      "new": "1805bf6ea7f71fdaf1f3cf3e869e2e09f72bea69103b2f840b93ef565270b39e"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/marauder-active.87ac62f6d46c637e5491f198aaa9448a.webp": {
+      "new": "de452f0cb6136dec8a5f1ff0d0628575b58480f40851d282eb0b23c0ba88c4cc"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/marauder-neutral.b06d103bfc493663dcce65440daf8b39.webp": {
+      "new": "4f5394339d95d9bf8b1b301722e2602627da6a1a414f4b7f3b6822a0f66bafce"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/marine-active.f53e7a7aa13bc676d80e4904691d55d8.webp": {
+      "new": "955260a7adc31d1e565076602ac821bfae2c26af06c33837b47a342fdf093136"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/marine-neutral.c40ccf13e3aac8d6d9619f5824d219af.webp": {
+      "new": "32ee123a2191f787499cc11f84f2dd7c374da563dd3db7c36e351ba2951f620d"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/medic-active.91a375cfdc716e6b186c537970290d37.webp": {
+      "new": "a78d978f1c8d884594b6e41920cdde4d8126d1909b4cec6775400227ffe68282"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/medic-neutral.66943f3998f8eb2ba8b17332118e3073.webp": {
+      "new": "1616b132a5f2887da35215e81364f7a4cd130fa1731819890a8354b83b3ff1e7"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/queen-active.4b999234e363aed0c555697090c7232b.webp": {
+      "new": "1ce8d484fc04cf4af903e73910676f95e2004911669ff3ef24e69f37e8e37aca"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/queen-neutral.3af63ae43322b983ec6453fbd158e2e3.webp": {
+      "new": "2ed8ccb11331143bdbda8ecad82e873f67516f5e4d62109b49bf593ab0472940"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/raven-active.d02e576da64576caaba9c2955b96b351.webp": {
+      "new": "e28e92c2c566908abf0dbd08ce08f20d65dbf16401b662f1008c2fa5ea142c59"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/raven-neutral.f7cfb39bb47675ddbbc2f4ca4c1cb7d2.webp": {
+      "new": "e265713d631d0f2640436d026c83fcce2923f090293a30a7e02d88d3b36c94a2"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/roach-active.39415a8c4a500abd7fde85f7d587df80.webp": {
+      "new": "3eaeff7a4f8625e6fe48841bd04646fff70fa78d58c31422c260d657a83ee334"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/roach-neutral.f9b4d7ecfd41c09190bc1190a881bb60.webp": {
+      "new": "7cae1d38566a51eafb30e9c645ae3921bdbd65a1476c0d4c84fba87b05fefb2e"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/zergling-active.5a253940bdc4b94ba9341c0e23fd7552.webp": {
+      "new": "5b9fcb1d54550921b561ff9d637a092a04d15168dea8e3ec83a3bba18fa867ae"
+    },
+    "assets/__assets/client/battlefield/unit-comms/public-fallback/zergling-neutral.949ff35fdf72f090ba449d37dce56f96.webp": {
+      "new": "96a194cf85848a547e904ba77b14a49e2d0ea62bd0d578ae70d8a2c53d6b3ac8"
+    },
+    "assets/__assets/client/battlefield/wave3/comms/raven.035123cc8b6119463e827fb3c56030a9.webp": {
+      "new": "5a61c4a70030b12a3e2f06c7dd562ec7a9b3565ac388d43f55b2eab27e9df7e3"
+    },
+    "assets/__assets/client/battlefield/wave3/units/raven-card.0803a3028515911b02e6fe2c6a651521.webp": {
+      "new": "d6d5d30bc2d63b456987a2c44bdc6b98a30e5092e12ec07e8b74150c922cfef5"
+    },
+    "assets/__assets/client/battlefield/wave3/units/raven.cf526c56b2ce8dab5503b361045f5164.webp": {
+      "new": "2ccab8ff552e359afda6999cf6123a7bc11cb9b4c9bbcbf863187b70dec5d902"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/expo-router/assets/arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png": {
+      "new": "6deca32b56b97fa1fa87facd6996b46cc45190a553400e7febdf1d2093099b57"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/expo-router/assets/error.d1ea1496f9057eb392d5bbf3732a61b7.png": {
+      "new": "c15ec72a74d13957211808313d5c35deb7f7606c6d22dbddceb0000d4e0547ad"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/expo-router/assets/file.19eeb73b9593a38f8e9f418337fc7d10.png": {
+      "new": "a69a2edb5b6c60b8433d5b6d23c69f520ccd8a602f3f60e7996e489718bc175c"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/expo-router/assets/forward.d8b800c443b8972542883e0b9de2bdc6.png": {
+      "new": "708a79cf561b8a2a4850ce0254584d3a5231046be08fb7fadf4b6edfdb31178b"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/expo-router/assets/pkg.ab19f4cbc543357183a20571f68380a3.png": {
+      "new": "27f4d229d440925bf7212d5dfffa45d596b2c7b3bb2905c96b839b2081a1dbeb"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/expo-router/assets/sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png": {
+      "new": "acf691957a3bcce7d195856dce98a5cf14dce10bea28aa5c10b3550c078e23b5"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/expo-router/assets/unmatched.20e71bdf79e3a97bf55fd9e164041578.png": {
+      "new": "efc79da3c4c97dfb1571bff6202958ab0529c5aa31e8392600578b3e359d1447"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/@react-navigation/elements/lib/module/assets/back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png": {
+      "new": "9adb8c5efca932e2b732b293da813bd2e31952263056bce9e2517fec0f0b6a76"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/@react-navigation/elements/lib/module/assets/back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png": {
+      "new": "84cf5eb3b20250f69e0e4733beb4da5f417f0682892a5ad1b5e62570753c21b1"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/@react-navigation/elements/lib/module/assets/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png": {
+      "new": "d03a5cd7a66ef10c5147916f9d5878b2d0a0a5ad46f405a31cd9967efaa55afd"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/@react-navigation/elements/lib/module/assets/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55@2x.png": {
+      "new": "ab5613d2ce70fa67c5926e831353664945199fc195fa6fe76c5fe3cec452e31a"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/@react-navigation/elements/lib/module/assets/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55@3x.png": {
+      "new": "c4e54e6a0a7de636aa153378fbc62ea4a41695bfedf807f90df7b18ffd733f67"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/@react-navigation/elements/lib/module/assets/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55@4x.png": {
+      "new": "c86bb485eee687e06c500fc4234f51a6784b4530c2ae11d0c76481110bce3105"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/@react-navigation/elements/lib/module/assets/close-icon.808e1b1b9b53114ec2838071a7e6daa7.png": {
+      "new": "b1bc1810ca23e2c38cd76971c43591d726161061240d8b792b05757196ddb528"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/@react-navigation/elements/lib/module/assets/close-icon.808e1b1b9b53114ec2838071a7e6daa7@2x.png": {
+      "new": "cbdf9213e55f65c48d076acd8423b7c9aee4f1b81101ff6c95a38c4cd8a86461"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/@react-navigation/elements/lib/module/assets/close-icon.808e1b1b9b53114ec2838071a7e6daa7@3x.png": {
+      "new": "d05c9d30d79f45a78e5585a2e7ec67c6a06a883dd9137e1d5059e8c87b33ce76"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/@react-navigation/elements/lib/module/assets/close-icon.808e1b1b9b53114ec2838071a7e6daa7@4x.png": {
+      "new": "2325c53a73e54c438cbbc60dffdd8b513d471ba42e2f56713ef404b95e0ca1fc"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/@react-navigation/elements/lib/module/assets/search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png": {
+      "new": "5d075e0c287c4f4441b5b5c8fc7ea5cd27c11bb617ecea09755955bcb1889083"
+    },
+    "assets/___expo-parity-1230-nZiSYY/trial/apps/starcraft-tmg-expo/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/MaterialIcons.4e85bc9ebe07e0340c9c4fc2f6c38908.ttf": {
+      "new": "ef149f08bdd2ff09a4e2c8573476b7b0f3fbb15b623954ade59899e7175bedda"
+    },
+    "assets/field-v1/skirmish-d3-1.webp": {
+      "new": "66636f3d79ab3b1a39c9453bb663d505ec767e83a8ce64a4f11ab90a9ed1555c"
+    },
+    "assets/field-v1/skirmish-d3-2.webp": {
+      "new": "727912fbc92c3396743b1aa84bb7d16a92ef1cae1c5cb6adb4789123eab4597b"
+    },
+    "assets/field-v1/skirmish-d3-3.webp": {
+      "new": "fb593137db6f713c71c14076145f42282f07cb68fe3470c25ff9b271aadfc8e0"
+    },
+    "assets/field-v1/standard-d6-1.webp": {
+      "new": "f9176b6332d4280d385c505238ee10910aa9929e48255721ebd18ec7443842df"
+    },
+    "assets/field-v1/standard-d6-2.webp": {
+      "new": "ce45a3d95bc40265c84019219098f1d3e56d7a2edc4cc02f109b515450f3f52c"
+    },
+    "assets/field-v1/standard-d6-3.webp": {
+      "new": "cc9cee56510e6129e098a05ba32aa374577e812473767847e92e15c1954b7a54"
+    },
+    "assets/field-v1/standard-d6-4.webp": {
+      "new": "6eff781b54cf5e2ee2d354a17f6821a46766253c73fc6808a30d1c5910a28b06"
+    },
+    "assets/field-v1/standard-d6-5.webp": {
+      "new": "91f90e1a2472afe17742e894c4135cb6b59aa002d75a4023e12fdbde8614d5e2"
+    },
+    "assets/field-v1/standard-d6-6.webp": {
+      "new": "ce00418fef08552fc758dc51370732c479c77a41a5e511b16b1381374a2b2faa"
+    },
+    "assets/deck-v1/academy.webp": {
+      "new": "10326505d954be01cd6be339a34651d57e398ab04cc1c42848b6d2b7e17acad7"
+    },
+    "assets/deck-v1/barracks.webp": {
+      "new": "bbe8b3af1ec1dae5c82957575df0a9c1441acb0909c1eefafa59c2948357714a"
+    },
+    "assets/deck-v1/terran_armed_forces.webp": {
+      "new": "0adf7d0a1dba0675c58c18659dbab40a326a3b37a32c12357646eb7c0771030b"
+    },
+    "assets/deck-v1/engineering_bay.webp": {
+      "new": "5a1d4bc56ebc4c3cb6f43159fb8ed52c5c80a64802c02c66b9ad6239506dd2aa"
+    },
+    "assets/deck-v1/dropship.webp": {
+      "new": "29061065c95965c48bcb8729efafeeabe960b09a506dfc3c13d9bcb85af2790a"
+    },
+    "assets/deck-v1/supply_depot.webp": {
+      "new": "2bedab385904f940a3140da3249b70bbeea30211a29a66817feb88ade359edcc"
+    },
+    "assets/deck-v1/raynor_s_raiders.webp": {
+      "new": "8accd4417e70107f710ab89bb0de8e33f1f5a3d094d9792ce330471f0222ad0c"
+    },
+    "assets/deck-v1/orbital_command.webp": {
+      "new": "5c04d1bfc90a055f2f153df08281aaf719ca786ea419330e77679b3d0d7d3407"
+    },
+    "assets/deck-v1/barracks__tech_lab_.webp": {
+      "new": "4d22784461854fb2854183ffcba812dbaf6ccbdea59efead3a99251d14645fec"
+    },
+    "assets/deck-v1/factory.webp": {
+      "new": "fbdc5353ea013cebcc3fc3aedcfc49176e1d9de4550c8380c9d317ed6f98ec59"
+    },
+    "assets/deck-v1/barracks__proxy_.webp": {
+      "new": "9e7242918a50db9195a25d741c06c1d00fbc93b0756ea7ee10ce6f2804b87027"
+    },
+    "assets/deck-v1/armory.webp": {
+      "new": "4017a27d1f29d98329415c82d64ae88c253f5afdd8c1232401ff074eb5bb523c"
+    },
+    "assets/deck-v1/khalai.webp": {
+      "new": "12880f798a91ca7802580886c81cc3d43d27d7502daf69578396b1e40591c8ae"
+    },
+    "assets/deck-v1/gate_chronoboosted.webp": {
+      "new": "2d9ef32e975bbbb0f7bab469a4221e3faf2644befa098f9b973ba19487fdeb4f"
+    },
+    "assets/deck-v1/warp_prism.webp": {
+      "new": "8c21186348cb610f03ca96509fba38450971bb3252e9221ec68bb87d58cfc1ae"
+    },
+    "assets/deck-v1/gateway.webp": {
+      "new": "e798fcab475beb319a56a0eb68ac13f6c22122b3ef7c21e4bfc7e9f701f69fff"
+    },
+    "assets/deck-v1/warp_gate.webp": {
+      "new": "ff773c27d9893fb3fbcb34d2ae591853e939760f10805317ed58243d556eeca2"
+    },
+    "assets/deck-v1/overcharged_nexus.webp": {
+      "new": "4f99dbfb85fc99a0c625bb7c3bf2eda6dacf92d38adb9612d56b698d28bf8553"
+    },
+    "assets/deck-v1/daelaam.webp": {
+      "new": "0348ede5313448f364f12905028d656a6e5ac8f9c3fbda2510fe3bb7ca6a69de"
+    },
+    "assets/deck-v1/twilight_council.webp": {
+      "new": "a53f93531bbe4c088b491a7aea9fcea7632709c0cb95bcdd5cb300a467c06b62"
+    },
+    "assets/deck-v1/forge.webp": {
+      "new": "a3da9d6e999ba06577128d07378611ea630e39c6a39cd8e78549ee37819ef936"
+    },
+    "assets/deck-v1/nexus.webp": {
+      "new": "488d7efef30f20b08df3d19b840e3bd6fefcce8201e93e5e2a0f7e54d76885bb"
+    },
+    "assets/deck-v1/power_field.webp": {
+      "new": "7dc00e054754b06da97ba5df73d100117554c701f695522fe15966286d10bafb"
+    },
+    "assets/deck-v1/observer.webp": {
+      "new": "4ac7cf681c9f1c7a350e49160440ccb5b7f918cbaefdc8461791d3138a31e236"
+    },
+    "assets/deck-v1/evolution_chamber.webp": {
+      "new": "d8f398e86d48dd48d4ef3102dcdea087a9600dfba551c5ef48e8c9d7e3932706"
+    },
+    "assets/deck-v1/overseer.webp": {
+      "new": "9586aebcc018ff2e64bc963fdea08cc4c0893d8d94dc4020038d785122940d51"
+    },
+    "assets/deck-v1/zerg_swarm.webp": {
+      "new": "a0b290fbc249f719681c5ca5165d23b194f99ff9ae75b28e31ec874b09f57e0b"
+    },
+    "assets/deck-v1/hatchery.webp": {
+      "new": "05cd09c26ec443f6162482c33f039977e76e77ee0770d1dc8ab2121914bc038e"
+    },
+    "assets/deck-v1/malignant_creep.webp": {
+      "new": "2132cd85cec875803213578bf63f1456e673277a8438df87f09bb4c224d4ce21"
+    },
+    "assets/deck-v1/hydralisk_den.webp": {
+      "new": "ee33fa1e2127369b3600c9ea6096b2b6ea66dd98fcf13edb7d25cd43e1b3deca"
+    },
+    "assets/deck-v1/kerrigan_s_swarm.webp": {
+      "new": "da3aca10ffda7d379f458f1dd61cd9d132888715d16005f1ef5594e5365b99f2"
+    },
+    "assets/deck-v1/overlord.webp": {
+      "new": "17e0b310e5c274ed4bd234eb005661d3edce84a7f6b91e91f71b74725bd0965f"
+    },
+    "assets/deck-v1/roach_warren.webp": {
+      "new": "8fb9a15aa938a1006e6329289c8459f33f75de79d2e85116e79999cd8782d81d"
+    },
+    "assets/deck-v1/lair.webp": {
+      "new": "2aa45ddd11ab71cf8965d6ae34a9727e7bb51bd919977a1ccb2aacf0ef6860fc"
+    },
+    "assets/deck-v1/spawning_pool__six_pool_.webp": {
+      "new": "999d0802eadfe8f7ed0ae37f4afdefa09e41a150deba05e3e31272f1c3ded2c5"
+    },
+    "assets/deck-v1/accelerating_creep.webp": {
+      "new": "bb03231743ba6ef3f015ea1df380172bb8bc3f1ebdadb152519d9b2a46355c68"
+    },
+    "assets/deck-v1/spawning_pool.webp": {
+      "new": "3bf5cf56bc23a630f5d32c64abf69e02a86fef10f07dd217423c27e3d60baa9d"
+    },
+    "assets/deck-v1/factory__tech_lab_.webp": {
+      "new": "615e3b41d34b69b3fde552cf22ba791541766cf2465635a862d4db7ff01f7854"
+    },
+    "assets/deck-v1/nerazim.webp": {
+      "new": "bf86b8d84cacca6bd67dc2e6f51570f18671726e6997f521a832bbc03cb81e55"
+    },
+    "assets/deck-v1/robotics_facility.webp": {
+      "new": "2915dc5fdb8b3d34052cb253c88569661ccef6ef019977dc5a02967b996a4476"
+    },
+    "assets/deck-v1/void_seeker.webp": {
+      "new": "4344417de79d43e7a387fb758d2ccf20946f72b2e6f5cf0a3ef3ddf00358afd0"
+    },
+    "assets/deck-v1/meeting_engagment.webp": {
+      "new": "7216c2adbe97e291db5bd96913175a116627254e14099eabc2800a897f735976"
+    },
+    "assets/deck-v1/cocoon.webp": {
+      "new": "2e2b0af4d2c016d3349b86f2cb7b7a9f40635a16568c33c4079f42fbc694272d"
+    },
+    "assets/deck-v1/nova_covert_ops.webp": {
+      "new": "2f6aae865e02ee69326f66a8f7303077197f2172a84691f20771bb9a5878f910"
+    },
+    "assets/deck-v1/vanadium_plating.webp": {
+      "new": "5d94ec83d40c2b071a9e80eb8e902c6ca556dbbfd75293d3ac1325f5ca873f5e"
+    },
+    "assets/deck-v1/one_bridge_too_close.webp": {
+      "new": "83c2cc9fdf8761f2d8d783d745d5da1748309241d2f4a3d1086a6c3222f09487"
+    },
+    "assets/deck-v1/power_lines.webp": {
+      "new": "73c3f3fdf4c3533547b73898879d51b289ab8798f05fd86a17a740ffc7c23089"
+    },
+    "assets/deck-v1/templar_caste.webp": {
+      "new": "0caea3ed74356b8772be79a0fd87b759cc94c91cc7b06f335145caf083855277"
+    },
+    "assets/deck-v1/templar_archives.webp": {
+      "new": "145e2e1051cae4c225f3d9fb388ac54df2e28b69f3b96f50df070c09bbcf0744"
+    },
+    "assets/deck-v1/defiler_mound.webp": {
+      "new": "d2ded124d3ef6b33febc819d47609477cc47957fd3977a53ad641d0ac36cba84"
+    },
+    "assets/deck-v1/reactive_creep.webp": {
+      "new": "977721d2bf150234c121d631f0625b1022edd598302d9d56782a935a93882ce1"
+    },
+    "assets/deck-v1/zagara_s_swarm.webp": {
+      "new": "87796a2d436a1302a9bb752a3e8e987d10e17866007695865c281570c16fc5c9"
+    },
+    "assets/deck-v1/supply_drop_std.webp": {
+      "new": "1fbd2ca4bdeedd697cd02ccecdb180506d37284e1df6d88d1652ed7576b26fd5"
+    },
+    "assets/deck-v1/supply_drop_sk.webp": {
+      "new": "ca27e273fe6225ca086c2069cfc01980585f601ef38a79c395f9908b06d63f4d"
+    },
+    "assets/deck-v1/hold_position_std.webp": {
+      "new": "2f9275b3efe06b2b819dfc892665ab61d4e6a9f0066703a7bb9d93ec2f2c958c"
+    },
+    "assets/deck-v1/hold_position_sk.webp": {
+      "new": "187e96cda1cffd02a1e293d49e81f35ff1535f6e46e361eb1217f9bec4fe53ab"
+    },
+    "assets/deck-v1/frontlines_std.webp": {
+      "new": "688b0e3a825c9f0e42d7c88f07b000421b3fc57244be75b762d7b06f93623578"
+    },
+    "assets/deck-v1/frontlines_sk.webp": {
+      "new": "6ff97bd332723e4a083e29d1cb43fd2012011f8ca3bcf405eba940974622c25f"
+    },
+    "assets/deck-v1/gather_the_resources_std.webp": {
+      "new": "dbaba7ec3f353e6216e5bcfbbbb2744724d9be98fbf01aab99df3e4a3c4b01a2"
+    },
+    "assets/deck-v1/gather_the_resources_sk.webp": {
+      "new": "05ee26d94b606feca20020242a41dfddd6fb65e732c99860db94ed814ab2f243"
+    },
+    "assets/deck-v1/divide_and_conquer_std.webp": {
+      "new": "8f4d995447bce83674bd00f33711fd395c94f6aa104f6e282b00a00652aaa727"
+    },
+    "assets/deck-v1/divide_and_conquer_sk.webp": {
+      "new": "f08663c6a4bf6b54206c98a15fcac15eba946ced043bb83a224e9be2e87d9944"
+    },
+    "assets/deck-v1/gauntlet.webp": {
+      "new": "c88cc91268bc8499b160e71a71581ecbc3d56fb8eb5272658645ba32fc640982"
+    },
+    "assets/deck-v1/typhoon.webp": {
+      "new": "26b7d95e2bb28bc117d5a9e76c6774f65647806eabb50e85a20f904a18dafcd9"
+    },
+    "assets/deck-v1/abandoned_camp.webp": {
+      "new": "9c47d1721af09d8a555abef415ab884200a09c6c6439689c6a5dc052cc17a87b"
+    },
+    "assets/deck-v1/agria_valley.webp": {
+      "new": "76e41b2652165091a5f06e01a364662471c5621d0c2cbf47cb6eb1199e351315"
+    },
+    "assets/deck-v1/artefact_hunt_std.webp": {
+      "new": "f7d3c72343cab66991a4b5b731d5de6ef0dda430155209963b2bb10d1d4b3afc"
+    },
+    "assets/deck-v1/artefact_hunt_sk.webp": {
+      "new": "41929fad82c3e893d1d8ed6adc4c92c4c04133afb271f2a1df20dac5868fa6ee"
+    },
+    "assets/deck-v1/fire_in_the_sky_std.webp": {
+      "new": "8d4cc76f708b4438340a2465f5bf49891c279b8ca5448fbbcdc6631a290d51ff"
+    },
+    "assets/deck-v1/fire_in_the_sky_sk.webp": {
+      "new": "e58b87df1049ee0c638a410dba9014de34567cb93d34f7d14e9ea92f77944172"
+    },
+    "assets/deck-v1/acropolis.webp": {
+      "new": "afe4a8dd7b2f8a325e54780eb87487b07ccc21aa8fc9e6ee59052fef8bfaa838"
+    },
+    "assets/deck-v1/proving_grounds.webp": {
+      "new": "0744549fb6003fc457f98f225e0969b92c2692a69014248a43df5f88d5a2c3e9"
+    },
+    "assets/deck-v1/dirt_side.webp": {
+      "new": "ea8a254292a8f5905a85f03d1f62b525a9f7267c7e0458c2dd4c4562de3990b9"
+    },
+    "assets/deck-v1/frontier.webp": {
+      "new": "901874bb1849a14b241f8f212dedc1d6904dec8f1f29b810ab56dcb6626cc378"
+    },
+    "assets/deck-v1/breach.webp": {
+      "new": "e21b8f9ad03a7d6743413a7056daff24fc6e7aeb50e01169b5b8485a85233e1d"
+    },
+    "assets/deck-v1/char_plains.webp": {
+      "new": "8259561de12e5897114aef9aa0f591ac33883602926533748952536d74932c80"
+    }
+  },
+  "modules": {
+    "client-domain-provider": {
+      "id": 826,
+      "normalized": "fe05634a44a940f9a6df7c66694a536c9b3b3e73d33a29131f8879c33daa4f3a",
+      "deps": [
+        827,
+        1139,
+        3,
+        213,
+        104,
+        644,
+        1143,
+        838,
+        859,
+        866,
+        2
+      ]
+    },
+    "client-domain-v1": {
+      "id": 838,
+      "normalized": "0e616e2fcef7f2c2cf19b1699577225cfb5e1cbcc88e186dd493f495b7561356",
+      "deps": [
+        839,
+        840,
+        841,
+        732,
+        842,
+        846,
+        849,
+        850,
+        733,
+        851,
+        852
+      ]
+    },
+    "authoritative-transport-adapters-v1": {
+      "id": 839,
+      "normalized": "274177c5c6d4a86ba5e7d8f70ffe885d18af2c89a5bd58b0159f43fe007ae7d1",
+      "deps": []
+    },
+    "projection-store-adapters-v1": {
+      "id": 841,
+      "normalized": "a543f851ad861ee6db5aa66f4c53f337975c70dbb125f38eba34bb1210baa5b0",
+      "deps": []
+    },
+    "role-agent-session-client-v1": {
+      "id": 863,
+      "normalized": "a3020e3676cc952858a02591fd6670ada4c2a14b83adb8f3c2c1b0c5c7b37bca",
+      "deps": [
+        838,
+        732,
+        860,
+        861
+      ]
+    },
+    "authoritative-battle-workspace": {
+      "id": 896,
+      "normalized": "b3beb47d25b5147999771c13205d05705b17703152266880e469c05898346f6d",
+      "deps": [
+        1105,
+        897,
+        898,
+        899,
+        900,
+        924,
+        925,
+        926,
+        892,
+        927,
+        827,
+        829,
+        928,
+        931,
+        933,
+        3,
+        104,
+        242,
+        133,
+        28,
+        188,
+        252,
+        109,
+        267,
+        737,
+        934,
+        935,
+        939,
+        947,
+        1151,
+        725,
+        826,
+        950,
+        764,
+        955,
+        956,
+        957,
+        959,
+        960,
+        961,
+        962,
+        963,
+        965,
+        964,
+        967,
+        958,
+        968,
+        2,
+        346
+      ]
+    },
+    "use-table-signal": {
+      "id": 926,
+      "normalized": "f0e7281646ba6bcde19dc40ac33b28e136f40362454bd64fe4678c956086dd54",
+      "deps": [
+        3,
+        104
+      ]
+    },
+    "AudioPlayer.web": {
+      "id": 942,
+      "normalized": "a4d9a3e495297cef5c5e0cdabfd9f44ef4fd808d6a217514df05a5f7708f70ea",
+      "deps": [
+        447,
+        407,
+        941,
+        943
+      ]
+    },
+    "battle-workbench-read-panels": {
+      "id": 955,
+      "normalized": "329ca9910a165d1e19043b4c19788173797042cea9709fb2a872f7bbbf67f155",
+      "deps": [
+        1105,
+        3,
+        829,
+        827,
+        242,
+        133,
+        28,
+        188,
+        109,
+        956,
+        2
+      ]
+    },
+    "native-action-form": {
+      "id": 957,
+      "normalized": "38d8cc41a2c757cbc20eb09a71d60dab423efb0fff1d0a8a178151f9774ace0f",
+      "deps": [
+        1105,
+        827,
+        829,
+        898,
+        900,
+        892,
+        897,
+        3,
+        242,
+        28,
+        188,
+        252,
+        109,
+        958,
+        935,
+        936,
+        2
+      ]
+    },
+    "unit-communication-portrait": {
+      "id": 961,
+      "normalized": "42b47fe01edee00c539da044b40666d9540bfc4d12cec250b35dbb7bc5febc05",
+      "deps": [
+        3,
+        100,
+        102,
+        206,
+        104,
+        28,
+        188,
+        109,
+        737,
+        962,
+        2
+      ]
+    },
+    "product-match-lobby": {
+      "id": 972,
+      "normalized": "c9b11f96fffb03a3271eebb8d0aab05e70137a6a8c036cc63f9e812c34383c99",
+      "deps": [
+        3,
+        109,
+        188,
+        242,
+        28,
+        475,
+        823,
+        826,
+        725,
+        888,
+        882,
+        887,
+        973,
+        2
+      ]
+    },
+    "product-room-provider-panel": {
+      "id": 974,
+      "normalized": "c651c547f88beadeb3b67974a301ceed5c0e87f37b5a6439a454bbe47ccc7f51",
+      "deps": [
+        3,
+        242,
+        28,
+        188,
+        252,
+        109,
+        826,
+        725,
+        2
+      ]
+    }
+  },
+  "delayed": 236,
+  "metro": "fe33ca958181a2b7e0c6df78afd1da03307f10215732876d918b558ef8c50fb7"
+}

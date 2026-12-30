@@ -1,0 +1,7 @@
+# Model requests, responses and local verification checkpoints
+/receipts/
+/checks/
+*.pending-*
+*.key
+.env
+.env.*

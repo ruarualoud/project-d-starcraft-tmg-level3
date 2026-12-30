@@ -1,0 +1,121 @@
+"""Build the exact allowlist locally. Transfer to private staging before switching live paths."""
+import sys,json,hashlib,shlex,os,lzma,base64,re
+from pathlib import Path as P
+here=P(__file__).resolve().parent
+build=here.parents[1]/'build'
+show=build/'showcase-launch-20261227-Cr9RPs'
+
+sys.path.insert(0,str(show/'continuous'))
+from remote import remote
+def digest(data):return hashlib.sha256(data).hexdigest()
+def load(f):return json.loads(f.read_bytes())
+args=[P(x).resolve() for x in sys.argv[2:4]]
+mode=sys.argv[1]
+assert mode in ['stage','release','status','local']
+os.chdir(show)
+folder,web=args
+deck='--deck' in sys.argv[4:]
+dual=deck or '--dual' in sys.argv[4:]
+cards=dual or '--mission-cards' in sys.argv[4:]
+tables=cards or '--tables' in sys.argv[4:]
+health='--health-only' in sys.argv[4:]
+assert not (tables and health)
+assert folder.parent==build and folder.name.startswith('personal-server-') and (folder/'.personal-staging').exists()
+assert web.parents[2]==build and web.parent.parent.name.startswith('personal-web-') and web.name.startswith('expo-public-')
+old=show/'latency30-XH3SX1'/('public12' if tables else 'release5')
+if cards:old=build/'personal-web-tgpXsn/build/expo-public-qml00Z'
+if dual:old=build/'personal-web-tgpXsn/build/expo-public-eRt1eT'
+if deck:old=build/'personal-web-tgpXsn/build/expo-public-4Mb12V'
+previous=load(old/'release.json')['files']
+nextweb=load(web/'release.json')
+html=set(k for k in load((show/'latency30-XH3SX1/public12' if cards else old)/'transition.json')['files'] if k.endswith('.html'))
+assert len(html)==12
+files={}
+def add(k,file,prior=None):
+ data=file.read_bytes()
+ assert k not in files and not file.is_symlink() and '..' not in k and not k.startswith('/')
+ row=files[k]=dict(old=prior,sha=digest(data))
+ if mode in ('stage','local'):
+  if k.startswith('web/assets/'):
+   matching=next((a for a,b in previous.items() if a.startswith('assets/') and b['new']==row['sha']),None)
+   if matching:
+    row['copyOld']=matching
+    return
+  same=next((a for a,v in files.items() if a!=k and v['sha']==row['sha'] and 'data' in v),None)
+  if same:
+   row['copy']=same
+   return
+ if mode not in ('local','stage'):return
+ if k.endswith('.js.br'):
+  row['brotli']=True
+  return
+ if k.endswith('.js') and k.startswith('web/_expo/'):
+  key=P(k).name.split('-')[0]
+  assert key in ('entry','pages','extras','companion')
+  src='_expo/static/js/web/'+load(old/'release.json')[key]
+  base=(old/'served'/src).read_bytes()
+  row.update(src=src,sourceHash=digest(base))
+  index={base[i:i+16]:i for i in range(0,len(base)-16,8)}
+  i=start=0
+  spans=[]
+  while i<len(data):
+   at=index.get(data[i:i+16])
+   if at is None:
+    i+=1
+    continue
+   if i>start:spans.append(data[start:i].decode('latin1'))
+   n=16
+   while at+n+256<=len(base) and base[at+n:at+n+256]==data[i+n:i+n+256]:n+=256
+   while at+n<len(base) and i+n<len(data) and base[at+n]==data[i+n]:n+=1
+   spans.append([at,n])
+   i+=n
+   start=i
+  if i>start:spans.append(data[start:].decode('latin1'))
+  data=json.dumps(spans,separators=(',',':')).encode()
+ row['data']=base64.b64encode(lzma.compress(data,preset=3)).decode()
+if tables:
+ before=build/('personal-server-HVhrwZ' if cards else 'personal-server-sQjtfi')
+ paths=['scripts/serve-wave4-pvp-engineering-v1.mjs','scripts/support/pd-rooms.mjs']+['scripts/personal/'+n+'.mjs' for n in ('grant','preparation','host','meter','generator')]
+ if cards:paths=['scripts/serve-wave4-pvp-engineering-v1.mjs','scripts/personal/missions.mjs','scripts/personal/generator.mjs','packages/product-composition/official-skirmish-500-room-factory-v1.mjs','packages/product-composition/official-standard-room-factory-v1.mjs']
+ if dual:
+  before=build/'personal-server-5BJEnp'
+  paths=['scripts/serve-wave4-pvp-engineering-v1.mjs','scripts/support/human-dual-draft-v1.mjs','scripts/personal/tournament.mjs','scripts/support/wave4-turret-room-v1.mjs','packages/product-composition/official-current-product-match-runtime-v1.mjs']
+ if deck:
+  paths=[]
+  assert len([k for k in nextweb['files'] if k.startswith('assets/deck-v1/') and k.endswith('.webp')])==76
+ for rel in paths:
+  prior=digest((before/rel).read_bytes()) if (before/rel).exists() else None
+  assert prior!=digest((folder/rel).read_bytes())
+  add('pool/'+rel,folder/rel,prior)
+ assert len([k for k in nextweb['files'] if k.startswith('assets/field-v1/') and k.endswith('.webp')])==9
+else:
+ for name in ['scripts/pd-room-pool.mjs','scripts/serve-wave4-pvp-engineering-v1.mjs','scripts/support/pd-rooms.mjs','scripts/support/pd-opponent.mjs','packages/secure-provider-runtime/companion-live-provider-v1.mjs']:
+  add('pool/'+name,folder/name,digest((show/'flow19'/name).read_bytes()))
+ for rel in ['luna/packages/secure-provider-runtime','scripts/personal']:
+  for f in sorted((folder/rel).iterdir()):
+   assert f.name in ['presets.json','coverage.json','reviewed-deployments.json','meeting-manifest.json'] or re.fullmatch(r'[\w-]+\.mjs',f.name)
+   add('pool/'+rel+'/'+f.name,f)
+ for f in ['access.mjs','vault.mjs']:add('door/scripts/personal/'+f,folder/'scripts/personal'/f)
+ for g,original in [('gate9','flow9/door9.mjs'),('gate19','flow19/edge19.mjs')]:
+  add(g+'.mjs',folder/(g+'.mjs'),digest((show/original).read_bytes()))
+for k,v in nextweb['files'].items():
+ if k in ('_sitemap.html','dev/theme-lab.html','+not-found.html'):continue
+ prior=previous.get(k,{}).get('new')
+ if v['new']==prior:continue
+ assert k in html or (k.startswith(('_expo/static/','assets/')) and k.endswith(('.js','.br','.css','.png','.ttf','.woff','.woff2','.webp')))
+ add('web/'+k,web/'served'/k,prior)
+ assert files['web/'+k]['sha']==v['new']
+assert html==set(k[4:] for k in files if k.endswith('.html'))
+if health:
+ target={'pool/scripts/personal/host.mjs':'971ef95ef1002f01f75033e75995351326335f5fdcfdfd299bbeaf4880df85eb',
+         'pool/scripts/personal/preparation.mjs':'b1c42f9ecfb0cbff6bfd026401a1a84b76ef1113115c4fbfc3414d0858bf7693'}
+ files={k:dict(files[k],old=v) for k,v in target.items()}
+ assert all(v['sha']!=v['old'] for v in files.values())
+summary={k:[v['old'],v['sha']] for k,v in files.items()}
+ident=digest(json.dumps(summary,sort_keys=True).encode())[:16]
+import zlib
+body=zlib.compress(json.dumps(dict(mode=mode,files=files,ident=ident,health=health,tables=tables,cards=cards,dual=dual,deck=deck)).encode(),6)
+print(mode,ident,len(files),len(body),'health only' if health else nextweb['entry'],flush=True)
+if mode!='local':
+ code=(here/'switch-site.py').read_text()
+ print(remote('sudo -n python3 -I -c '+shlex.quote(code),body,t=650).decode(),flush=True)

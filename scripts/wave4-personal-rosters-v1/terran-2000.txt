@@ -1,0 +1,26 @@
+=== 雷诺中线火力网 ===
+Faction: Terran
+Minerals: 2000
+
+[FC] Terran Armed Forces
+[TC] Academy (40gas)
+[TC] Barracks (Reactor) (35gas)
+[TC] Engineering Bay (25gas)
+[TC] Factory (Tech Lab) (40gas)
+[TC] Supply Depot (40gas)
+[Mission] Hold Position · Standard Engagement · 5R · 6S
+[Deploy] ONE BRIDGE TOO CLOSE · Standard
+
+--- Roster ---
+1. Jim Raynor [Hero/small] 280M
+2. Marine [Core/large] 220M +upg: Rocket Launcher
+3. Marine [Core/large] 220M +upg: Combat Shield
+4. Marauder [Core/large] 290M
+5. Firebat [Core/small] 160M
+6. Goliath [Elite/small] 180M +upg: Scatter Missiles
+7. Siege Tank [Elite/small] 220M +upg: Mode Transformation, Shaped Blast, Smart Shells
+8. Medic [Support/small] 120M
+9. Raven [Support/small] 170M
+
+Total: 2000/2000M 180/200G
+=== END ===

@@ -1,0 +1,10 @@
+# Local trial state and operator credentials
+/checks/
+/receipts/
+__pycache__/
+*.pending-*
+*.sqlite*
+*.sealed
+*.key
+.env
+.env.*
