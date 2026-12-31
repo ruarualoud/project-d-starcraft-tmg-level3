@@ -38,11 +38,13 @@ module.exports=function(name,source){
     one('children: [l, f, x, z, O, L, q, Q]','children: showCard?[l,O,L,q,Q]:[l, f, x, z, O, L, q, Q]')
   }
   if(name==='native-action-form'){
-    one('function C({\n    boardTokens: e,','function C({\n    onSkillMember,onCheckOnly,boardTokens: e,')
+    one('function C({\n    boardTokens: e,','function C({\n    onSkillMember,onCheckOnly,onReadyDraft,boardTokens: e,')
     const canSend=source.split('uiKey: "form",').at(-1).split('disabled: ')[1].split(',\n          onPress:')[0]
     assert(canSend.startsWith('w || !de.complete')&&canSend.length<240)
     one('}), _ && (0, y.jsx)(M, {', '}) , onCheckOnly&&(!Ke||ze||"review"===Ze?.id)&&(0,y.jsx)(M,{text:"仅校验落点",disabled:'+canSend+',onPress:()=>onCheckOnly(de.parameters)}), _ && (0, y.jsx)(M, {')
     one('ai.current = di;',[
+      'const readyParams=onReadyDraft&&(!Ke||ze||"review"===Ze?.id)&&!('+canSend+')?JSON.stringify(de.parameters):null;',
+      '(0,r.useEffect)(()=>{if(readyParams)return onReadyDraft(JSON.parse(readyParams))},[readyParams,h.domainId]);',
       'const only=Ut?.items?.properties?.modelId?.enum,',
       '  memberId=ut||Ft?.[Ge]?.modelId||(only?.length===1?only[0]:null),',
       '  leading=te.leadingModelId??te.placementPlan?.leadingModelId,rotation=Ft?.[Ge]?.rotationDegrees,token=Ft?.[Ge]?.tokenId,',
@@ -69,12 +71,40 @@ module.exports=function(name,source){
     assert.equal(source.split('!S && j?.configured && Y(').length,3)
     source=source.replaceAll('!S && j?.configured && Y(','!S && j?.configured && !j.accountGrant && Y(')
   }
+  if(name==='authoritative-transport-adapters-v1'){
+    // Return the verified delta as soon as it is ready. The existing response
+    // header callback starts one authenticated menu read while the body arrives.
+    one("'x-pd-menu': '1'","'x-pd-menu': '0'")
+  }
   if(name==='client-domain-v1'){
-    // A dry run uses the same validated preview. Never expose it as a pending order
-    // or call confirm/apply. Discard only that exact proof and keep the form open.
-    one('preview_parameterized: ["type", "domainId", "parameters"],','preview_parameterized: ["type", "domainId", "parameters", "checkOnly"],')
+    one('preview_parameterized: ["type", "domainId", "parameters"],','preview_parameterized: ["type", "domainId", "parameters", "checkOnly","silent"],')
+    one('preview_finite: ["type", "actionKey"],','preview_finite: ["type", "actionKey","checkOnly","silent"],')
     one('o.parameters = Oe(e.parameters);','o.parameters = Oe(e.parameters);if(e.checkOnly===true)o.checkOnly=true;')
-    one('async function We(e) {','async function We(e) {const checkOnly=e.type==="preview_parameterized"&&e.checkOnly===true;if(checkOnly&&M.pendingPreview)return J("PREVIEW_ALREADY_PENDING");')
+    one('o.actionKey = ut(e.actionKey, "intent.actionKey")','o.actionKey = ut(e.actionKey, "intent.actionKey"),e.checkOnly===true&&(o.checkOnly=true)')
+    one('if ("read_model_los" === e.type && (','if(e.checkOnly===true&&e.silent===true&&["preview_parameterized","preview_finite"].includes(e.type))o.silent=true;\n    if ("read_model_los" === e.type && (')
+    one('async function We(e) {',[
+      'async function We(e) {',
+      'const checkOnly=e.checkOnly===true,quiet=checkOnly&&e.silent===true;',
+      'if(checkOnly&&M.pendingPreview)return quiet?{ok:false}:J("PREVIEW_ALREADY_PENDING");',
+      'if(quiet){',
+      ' try{',
+      '  if(Ae({mutation:true})||!M.legalSpace||!N.roomId.startsWith("product-wave4-pvp-"))return {ok:false};',
+      '  const proposal=Je(e),space=M.legalSpace,room=N;',
+      '  const result=await Te("preview_action",{proposal,checkOnly:true,expectedStateRevision:space.stateRevision,expectedStateHash:space.stateHash,expectedMatchBindingHash:space.matchBindingHash,expectedLegalSpaceHash:space.legalSpaceHash});',
+      '  return {ok:!!(N===room&&result?.ok&&result.checkedOnly&&result.stateRevision===He()&&result.legalSpaceHash===M.legalSpace?.legalSpaceHash)};',
+      ' }catch{return {ok:false}}',
+      '}'
+    ].join('\n'))
+    one('const e = await Te("preview_action", {\n          proposal: r',[
+      'const space=M.legalSpace;',
+      'const e = await Te("preview_action", {proposal:r,',
+      ' ...(checkOnly?{checkOnly:true,expectedStateRevision:space.stateRevision,expectedStateHash:space.stateHash,expectedMatchBindingHash:space.matchBindingHash,expectedLegalSpaceHash:space.legalSpaceHash}:{})'
+    ].join('\n'))
+    one('const t = e.preview;\n        if (!Ne(t)',[
+      'if(checkOnly&&e.checkedOnly===true)return e.stateRevision===He()&&e.legalSpaceHash===M.legalSpace?.legalSpaceHash?{ok:true,checkedOnly:true}:J("LEGAL_SPACE_STALE");',
+      'const t = e.preview;\n        if (!Ne(t)'
+    ].join('\n'))
+    // Old host fallback for an explicit manual check. Never confirm a dry run.
     one('confirmedPath = e.canCommitPreview === true ? {',[
       'if(checkOnly){',
       ' const drop=await Te("discard_preview",{previewId:t.previewId,previewToken:t.previewToken,previewContentHash:t.previewSeal.contentHash});',
@@ -83,6 +113,13 @@ module.exports=function(name,source){
       ' return {ok:true,checkedOnly:true};',
       '}',
       'confirmedPath = e.canCommitPreview === true ? {'
+    ].join('\n'))
+    one('const first = listed && !D &&','const first = joint && !D &&')
+    one('n.pendingPreview = proof;\n          if (first) {','n.pendingPreview = proof;\n        }\n        {\n          if (first) {')
+    one('const i = await Ce("accepted_receipt", consumeRoomUpdate(a), a, early);',[
+      'globalThis.performance?.mark?.("pd.order.receipt");',
+      'const i = await Ce("accepted_receipt", consumeRoomUpdate(a), a, early);',
+      'if(i.ok)globalThis.performance?.mark?.("pd.order.board");'
     ].join('\n'))
     // The signed menu of a continued room includes the supplemental rules identity.
     // Keep the original binding comparison and include every supplemental field in the hash.

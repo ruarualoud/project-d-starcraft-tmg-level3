@@ -42,7 +42,7 @@ def quietWindow():
  # The viewer can start its next watch 75 ms after the previous one.
  # Sample more frequently for the one-file continuation update. Retain
  # the same idle age, empty queues and zero pool sockets on every check.
- fast=q.get('shade')
+ fast=q.get('shade') or q.get('orders')
  for step in range(1550 if fast else 320):
   if idle(log=step%(360 if fast else 80)==0):return True
   time.sleep(.035 if fast else .2)
@@ -107,6 +107,9 @@ if tables:
   assert abilities
   expected={'pool/scripts/personal/ability-continuation.mjs'}
   assert files['pool/scripts/personal/ability-continuation.mjs']['old']=='e92e41a32905076b275bcfd6b3c83652a4e406d42ece8f917901fd55a071105e'
+ if q.get('orders'):
+  assert battle and not abilities
+  expected={'pool/'+k for k in ["packages/authoritative-engine/transition-v1.mjs","packages/http-adapter/handler-v1.mjs","packages/room-runtime/in-memory-room-v1.mjs","scripts/serve-wave4-pvp-engineering-v1.mjs"]}
  assert {k for k in files if not k.startswith('web/')}==expected
  assert all((deck and re.fullmatch(r'web/assets/deck-v1/[a-z0-9_]{2,64}\.webp',k)) or re.fullmatch(r'web/(?:_expo/static/js/web/(?:entry|pages|extras|companion)-[a-f0-9]{32}\.js(?:\.br)?|assets/field-v1/(?:skirmish-d3-[1-3]|standard-d6-[1-6])\.webp|(?:\(tabs\)/)?(?:index|army|prepare|match|settings|tools|room/\[roomId\])\.html)',k) for k in files if k.startswith('web/'))
 if health:assert set(files)=={'pool/scripts/personal/host.mjs','pool/scripts/personal/preparation.mjs'}

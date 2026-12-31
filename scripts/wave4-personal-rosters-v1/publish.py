@@ -16,7 +16,8 @@ os.chdir(show)
 folder,web=args
 shade='--shade' in sys.argv[4:]
 abilities=shade or '--abilities' in sys.argv[4:]
-battle=abilities or '--battle' in sys.argv[4:]
+orders='--orders' in sys.argv[4:]
+battle=orders or abilities or '--battle' in sys.argv[4:]
 screen='--screen' in sys.argv[4:]
 assert not (screen and battle)
 roster=screen or battle or '--roster' in sys.argv[4:]
@@ -57,6 +58,10 @@ if '--checked-point' in sys.argv[4:]:
  assert sys.argv[4:]==['--screen','--checked-point']
  old=build/'personal-web-bdcE1Q/build/expo-public-7ySxUJ'
  assert digest((old/'release.json').read_bytes())=='cac3fe6c71d5fcfa79e67c67c25bd04daf4af5343fcf3af651dc078ff1516843'
+if orders:
+ assert sys.argv[4:]==['--orders']
+ old=build/'personal-web-bdcE1Q/build/expo-public-S6UvR5'
+ assert digest((old/'release.json').read_bytes())=='3bba6b8bf8d3c0b4d13f192496864079123e16ab91a2625e05e55be4c7f33953'
 if shade:
  assert sys.argv[4:]==['--shade']
  old=web
@@ -145,6 +150,9 @@ if tables:
   before=build/'personal-server-BsxdIf'
   paths=['scripts/personal/ability-continuation.mjs']
   assert digest((before/paths[0]).read_bytes())=='e92e41a32905076b275bcfd6b3c83652a4e406d42ece8f917901fd55a071105e'
+ if orders:
+  before=build/'personal-server-ywWb7v'
+  paths=["packages/authoritative-engine/transition-v1.mjs","packages/http-adapter/handler-v1.mjs","packages/room-runtime/in-memory-room-v1.mjs","scripts/serve-wave4-pvp-engineering-v1.mjs"]
  for rel in paths:
   prior=digest((before/rel).read_bytes()) if (before/rel).exists() else None
   assert prior!=digest((folder/rel).read_bytes())
@@ -180,7 +188,7 @@ if health:
 summary={k:[v['old'],v['sha']] for k,v in files.items()}
 ident=digest(json.dumps(summary,sort_keys=True).encode())[:16]
 import zlib
-body=zlib.compress(json.dumps(dict(mode=mode,files=files,ident=ident,health=health,tables=tables,cards=cards,dual=dual,deck=deck,roster=roster,battle=battle,screen=screen,abilities=abilities,shade=shade)).encode(),6)
+body=zlib.compress(json.dumps(dict(mode=mode,files=files,ident=ident,health=health,tables=tables,cards=cards,dual=dual,deck=deck,roster=roster,battle=battle,screen=screen,abilities=abilities,shade=shade,orders=orders)).encode(),6)
 print(mode,ident,len(files),len(body),'health only' if health else nextweb['entry'],flush=True)
 if mode!='local':
  code=(here/'switch-site.py').read_text()

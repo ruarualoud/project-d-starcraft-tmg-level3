@@ -1,4 +1,30 @@
 const assert=require('node:assert/strict')
+// One in-flight read and one replaceable draft. Never send from the queue
+// after a click, a cancellation, a hidden tab or a change of authority.
+function orderQueue(){
+ let timer,waiting,busy=false,last,at
+ const clear=()=>{clearTimeout(timer);waiting=null}
+ function flush(){
+   if(busy||!waiting||waiting.due>performance.now()+1)return
+   const item=waiting
+   waiting=null
+   if(!item.live()||globalThis.document?.hidden)return
+   if(item.key===last&&performance.now()-at<35000)return
+   busy=true
+   Promise.resolve().then(()=>item.live()&&item.dispatch({...item.intent,checkOnly:true,silent:true}))
+    .then(reply=>{
+      if(!reply?.ok)return
+      last=item.key;at=performance.now()
+      globalThis.performance?.mark?.('pd.order.prepared')
+    }).catch(()=>{}).finally(()=>{busy=false;flush()})
+ }
+ return {clear,queue(intent,key,live,dispatch,ms){
+   clear()
+   const item=waiting={intent,key,live,dispatch,due:performance.now()+ms}
+   timer=setTimeout(flush,ms+2)
+   return ()=>{if(waiting===item)clear()}
+ }}
+}
 // Adapt only visible form metadata. A position can describe a token, not the model casting it.
 function placementGuide(d,aim,member,profiles){
  const c=d?.constraints
@@ -26,6 +52,41 @@ module.exports=function(source){
  const screen='globalThis.__pdScreen'
  const view=(component,props)=>'(0,te.jsx)('+screen+'.'+component+',{'+props+'})'
  const skill=screen+'.Skill'
+ // Derive the draft and the final action from the very same serializers.
+ const params=source.slice(source.indexOf('if ("preview_parameterized" === e.type) {',source.indexOf('const Ks = async')),source.indexOf('Ps.current = !0;',source.indexOf('const Ks = async')))
+ assert(params.includes('pointDefenseRemovedDieIds')&&params.length<850)
+ one(params,'e=completeOrder(e);\n        globalThis.performance?.mark?.("pd.order.start");preparation.clear();\n        ')
+ const landing=source.slice(source.indexOf('const i = ga.entrySegments.find',source.indexOf('Yo = async (e = et')),source.indexOf('}, Boolean(i && (0, ee.isDeploymentEdge)(i)));')+1)
+ assert(landing.includes('if (Yi) return Ks({')&&landing.length<1600)
+ before('const Ks = async (e, t = !1) => {',[
+   'const completeOrder=e=>{'+params+'return e};',
+   'const preparation=_.useMemo(('+orderQueue.toString()+'),[]);',
+   'const draftOrder=(intent,ms=410)=>{',
+   ' if(!Yi||!Dn||!Cn||!Vn||xa||!pn.seatKey||!intent||Ps.current||jt||!Ui.roomId?.startsWith("product-wave4-pvp-"))return;',
+   ' const e=completeOrder(intent);',
+   ' return preparation.queue(e,JSON.stringify([quickKey,e]),()=>Ns.current===Bs&&!Ps.current,Ce,ms);',
+   '};',
+   '_.useEffect(()=>()=>preparation.clear(),[preparation,Bs,Je,Vn,xa,jt]);',
+   'const landingOrder=e=>{'+landing.replace('if (Yi) return Ks({','return {')+'};'
+ ].join('\n')+'\n')
+ before('onPlacementDraft: Yi ? Xe : void 0,',
+  'onReadyDraft:Yi?params=>{const id=r?r.resolve(params.paymentCardInstanceIds):t.domainId;return id?draftOrder({type:"preview_parameterized",domainId:id,parameters:params}):undefined}:undefined,')
+ before('testID: e ? "native-domain-" + s : "native-finite-" + s,',[
+  '...((i||e?.support==="parameterless"||e?.actionType==="pass_reaction_family_window")?{',
+  'onPointerEnter:()=>draftOrder(i?{type:"preview_finite",actionKey:i.actionKey}:{type:"preview_parameterized",domainId:s,parameters:{}},260),',
+  'onFocus:()=>draftOrder(i?{type:"preview_finite",actionKey:i.actionKey}:{type:"preview_parameterized",domainId:s,parameters:{}},260),',
+  'onPointerLeave:()=>preparation.clear(),onBlur:()=>preparation.clear()}:{}),'
+ ].join(''))
+ before('const Uo = e => {',[
+   'const idleEnd=!Je&&!et&&!quick&&!ta&&!bi&&!Ve&&da?.domain?.support==="parameterless"?da.domain.domainId:null;',
+   'const specific=quick?.key===quickKey?quick.intent:Aa?.parameters&&ta?{type:"preview_parameterized",domainId:ta.domainId,parameters:Aa.parameters}:',
+   'zs?{type:"preview_parameterized",domainId:zs.domainId,parameters:zs.parameters}:Gs?{type:"preview_finite",actionKey:Gs}:idleEnd?{type:"preview_parameterized",domainId:idleEnd,parameters:{}}:null;',
+   '_.useEffect(()=>specific?draftOrder(specific,idleEnd?850:300):undefined,[quickKey,JSON.stringify(specific),Dn,Cn,Vn,xa,jt]);'
+ ].join('\n')+'\n')
+ before('Ho = Uo(et),',[
+  'preparedLanding=Yi&&Uo(et)&&typeof et.mode!=="object"?landingOrder(et):null,',
+  'orderEffect=_.useEffect(()=>preparedLanding?draftOrder(preparedLanding,420):undefined,[quickKey,JSON.stringify(preparedLanding),Dn,Cn,Vn,xa,jt]),'
+ ].join('\n'))
  before('const Ks = async (e, t = !1) => {',[
   'const [orderCheck,setOrderCheck]=_.useState(null);',
   'const checkKey=JSON.stringify([Bs,Ee.legalSpace?.legalSpaceHash,Je,skillMember?.point]);',
@@ -172,3 +233,4 @@ module.exports=function(source){
  return source
 }
 module.exports.placementGuide=placementGuide
+module.exports.orderQueue=orderQueue

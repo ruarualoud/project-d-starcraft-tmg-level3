@@ -176,5 +176,7 @@ edit('packages/secure-provider-runtime/companion-live-provider-v1.mjs',[
 ])
 import {stageAbilities} from './stage-abilities.mjs'
 stageAbilities(out)
+import {stageOrders} from './stage-orders.mjs'
+stageOrders(out)
 fs.writeFileSync(target('.personal-staging'),'local',{flag:'wx'})
 console.log(out)

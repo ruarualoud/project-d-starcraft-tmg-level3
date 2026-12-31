@@ -52,7 +52,9 @@ const code=ts.transpileModule(readFileSync(join(app,'personal/UnitRules.ts'),'ut
 const mod={}
 const dictionary={}
 new Function('exports',ts.transpileModule(readFileSync(join(app,'personal/UpgradeZh.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(dictionary)
-new Function('require','exports',code)(p=>p==='./UpgradeZh'?dictionary:dep('./personal/'+p),mod)
+const abilities={}
+new Function('exports',ts.transpileModule(readFileSync(join(app,'personal/AbilityZh.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(abilities)
+new Function('require','exports',code)(p=>p==='./AbilityZh'?abilities:p==='./UpgradeZh'?dictionary:dep('./personal/'+p),mod)
 const {startKey,printed,effect}=mod
 const b=dep('./personal/unit-book.json')
 let total=0

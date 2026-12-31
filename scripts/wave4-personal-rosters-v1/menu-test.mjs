@@ -81,6 +81,18 @@ if(process.argv.includes('--check-order')){
   assert.equal((await run(intent)).checkedOnly,true)
   assert.deepEqual(calls.splice(0),['preview_action','discard_preview'])
   assert(!state.pendingPreview)
+  response={ok:true,checkedOnly:true,stateRevision:11,legalSpaceHash:menu.legalSpaceHash}
+  for(const type of ['preview_finite','preview_parameterized']){
+    assert((await run({...intent,type,silent:true})).ok)
+    assert.deepEqual(calls.splice(0),['preview_action'])
+  }
+  assert((await run(intent)).checkedOnly)
+  assert.deepEqual(calls.splice(0),['preview_action'])
+  response={...response,stateRevision:12}
+  assert(!(await run({...intent,silent:true})).ok)
+  assert.equal((await run(intent)).code,'LEGAL_SPACE_STALE')
+  assert.deepEqual(calls.splice(0),['preview_action','preview_action'])
+  assert(!state.pendingPreview)
   response={ok:false,reason:'PROPOSAL_INVALID',message:'PSIONIC_TRANSFER_EFFECT_BINDING_INVALID'}
   assert.equal((await run(intent)).details.rulesReason,response.message)
   assert.deepEqual(calls.splice(0),['preview_action'])
@@ -88,4 +100,56 @@ if(process.argv.includes('--check-order')){
   assert.equal((await run(intent)).code,'PREVIEW_ALREADY_PENDING')
   assert.equal(calls.length,0)
   console.log('dry run discarded, preserved refusal, protected pending preview')
+  if(factory.includes('pd.order.receipt')){
+    const {orderQueue}=await import('./web-screen.cjs')
+    const queued=[],queue=orderQueue()
+    let resolve
+    const wait=()=>new Promise(done=>setTimeout(done,35))
+    const dispatch=e=>{
+      assert(e.checkOnly&&e.silent)
+      queued.push(e.actionKey)
+      return new Promise(done=>{resolve=done})
+    }
+    const schedule=(actionKey,live=()=>true)=>queue.queue({type:'preview_finite',actionKey},actionKey,live,dispatch,3)
+    schedule('discarded')()
+    await wait()
+    schedule('old-revision',()=>false)
+    await wait()
+    schedule('one')
+    await wait()
+    schedule('two')
+    schedule('three')
+    await wait()
+    assert.deepEqual(queued,['one'])
+    resolve({ok:true})
+    await wait()
+    assert.deepEqual(queued,['one','three'])
+    resolve({ok:true})
+    await wait()
+    schedule('three')
+    await wait()
+    schedule('cancel')
+    queue.clear()
+    await wait()
+    assert.deepEqual(queued,['one','three'])
+    // An old coordinate may still be in flight when the player clicks after
+    // moving it. The new action must not wait on the queue or be sent twice.
+    const pending=[]
+    const point=x=>({type:'preview_parameterized',domainId:'landing',parameters:{x}})
+    const preflight=e=>{
+      assert(e.checkOnly&&e.silent)
+      pending.push(e.parameters.x)
+      return new Promise(done=>{resolve=done})
+    }
+    queue.queue(point(5),'x5',()=>true,preflight,1)
+    await wait()
+    queue.queue(point(7),'x7',()=>true,preflight,1)
+    await wait()
+    queue.clear()
+    resolve({ok:true})
+    await wait()
+    assert.deepEqual(pending,[5])
+    assert(factory.includes('pd.order.board'))
+    console.log('cancel, stale revision, coalescing, latest-only, changed point and repeat guard OK')
+  }
 }

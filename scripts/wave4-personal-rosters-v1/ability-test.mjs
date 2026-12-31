@@ -51,12 +51,19 @@ const make=async scene=>bind({inputs,...scene,directory,humanConfirmed:true,writ
 const base=build(options),prior=await make(base)
 const raw=d=>d.sourceDomain?raw(d.sourceDomain):d
 let native=prior.open({reuseValidatedTransition:true})
-const identity=await native.create(roomId,prior.authority)
+const orderTest=process.argv.includes('--orders')
+const identity=await native.create(roomId,orderTest?(await load('scripts/support/pd-rooms')).makeAiAuthority(prior.authority):prior.authority)
 const seat={roomId,seatToken:identity.player1.seatToken}
 const command=async (kind,select,parameters)=>native.commit({roomId,credential:identity.player1,operationKey:randomUUID(),kind,select,parameters})
 const read=()=>native.store.loadRoom(roomId)
 const legal=async()=>{const value=await native.room.legalSpace(seat);assert(value.ok,value.reason??value.code);return value.legalSpace}
 const warp=d=>raw(d).definitionId==='card:warp_prism/warp-conduit-any@1'
+if(orderTest){
+  try{
+    await (await import('./order-test.mjs')).verifyOrders({load,native,identity,roomId,legal,read})
+  }finally{native.close()}
+  process.exit(0)
+}
 await command('finite',r=>r.action.actionType==='resolve_mission_start_of_round')
 const shade=process.argv.includes('--shade')
 await command('finite',r=>r.action.sourceAction.chosenFirstActorSideKey==='player1')
