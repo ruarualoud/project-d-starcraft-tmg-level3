@@ -21,7 +21,8 @@ resident=speed or skillfeed or '--resident' in sys.argv[4:]
 abilities=shade or resident or '--abilities' in sys.argv[4:]
 orders='--orders' in sys.argv[4:]
 autoplay='--autoplay' in sys.argv[4:]
-battle=autoplay or orders or abilities or '--battle' in sys.argv[4:]
+conditions='--conditions' in sys.argv[4:]
+battle=conditions or autoplay or orders or abilities or '--battle' in sys.argv[4:]
 screen='--screen' in sys.argv[4:]
 assert not (screen and battle)
 roster=screen or battle or '--roster' in sys.argv[4:]
@@ -80,6 +81,16 @@ elif shade:
 elif abilities:
  old=build/'personal-web-tgpXsn/build/expo-public-4Idyub'
  assert old==web
+if conditions:
+ assert sys.argv[4:]==['--conditions']
+ old=build/'personal-web-bdcE1Q/build/expo-public-syecHT'
+ assert digest((old/'release.json').read_bytes())=='0bf819675537cf493acc0f7ad499f8feb4c8fa86b46523989d2ccfb39f61cd68'
+ assert load(old/'release.json')['metro']==load(web/'release.json')['metro']
+if '--status-zh' in sys.argv[4:]:
+ assert sys.argv[4:]==['--screen','--status-zh']
+ old=build/'personal-web-bdcE1Q/build/expo-public-hETQ3T'
+ assert digest((old/'release.json').read_bytes())=='dc96aea0ff6b4429048f145063c188eb938cea29c075c9b7379fb2c6aa52f8cb'
+ assert load(old/'release.json')['metro']==load(web/'release.json')['metro']
 previous=load(old/'release.json')['files']
 nextweb=load(web/'release.json')
 html=set(k for k in load((show/'latency30-XH3SX1/public12' if cards else old)/'transition.json')['files'] if k.endswith('.html'))
@@ -183,6 +194,9 @@ if tables:
   paths=['packages/authoritative-engine/rules-state-parts-v1.mjs']+['packages/product-composition/official-'+n+'.mjs' for n in targets]
   pinned={'pool/'+k:digest((before/k).read_bytes()) for k in paths}
   assert digest(json.dumps(pinned,sort_keys=True).encode())=='41b9b220df5a735e93259660a7f9fe3469f862a43b897c35219e76cede975624'
+ if conditions:
+  before=build/'personal-server-90NqyG'
+  paths=['packages/client-domain/battle-workbench-v1.mjs','scripts/support/pd-rooms.mjs']
  for rel in paths:
   prior=digest((before/rel).read_bytes()) if (before/rel).exists() else None
   assert prior!=digest((folder/rel).read_bytes())
@@ -218,7 +232,7 @@ if health:
 summary={k:[v['old'],v['sha']] for k,v in files.items()}
 ident=digest(json.dumps(summary,sort_keys=True).encode())[:16]
 import zlib
-body=zlib.compress(json.dumps(dict(mode=mode,files=files,ident=ident,health=health,tables=tables,cards=cards,dual=dual,deck=deck,roster=roster,battle=battle,screen=screen,abilities=abilities,shade=shade,orders=orders,autoplay=autoplay,resident=resident,skillfeed=skillfeed,speed=speed)).encode(),6)
+body=zlib.compress(json.dumps(dict(mode=mode,files=files,ident=ident,health=health,tables=tables,cards=cards,dual=dual,deck=deck,roster=roster,battle=battle,screen=screen,abilities=abilities,shade=shade,orders=orders,autoplay=autoplay,resident=resident,skillfeed=skillfeed,speed=speed,conditions=conditions)).encode(),6)
 print(mode,ident,len(files),len(body),'health only' if health else nextweb['entry'],flush=True)
 if mode!='local':
  code=(here/'switch-site.py').read_text()

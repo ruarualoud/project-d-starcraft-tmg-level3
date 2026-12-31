@@ -4,16 +4,17 @@
 
 ## 2026-12-31 版本与复核
 
-本轮人机自动接手、建房内存和等待时间见[人机实测](auto-report.md)。先前版本 `20d4714b4459207b` 的[双端验证及原房复核](site-report.md)保留供对照。
+中文状态和空反应窗口的处理见[原房与本机验证](conditions-report.md)。人机自动接手、建房内存和等待时间见[人机实测](auto-report.md)。先前版本 `20d4714b4459207b` 的[双端验证及原房复核](site-report.md)保留供对照。
 
 ### 后续个人版网页构建
 
-在 `personal-web-*/build/expo-public-*` 内，未改动的原始 Expo 导出继续只读使用。只改战桌转换时直接把已核对的 `expo` 目录作为输入，为新版本单建输出目录。需要新导出时保留独立的导出路径。构建和验收都保留每版独立的 `served` 路径。
+在 `personal-web-*/build/expo-public-*` 内，未改动的原始 Expo 导出继续只读使用。只改战桌转换时直接把已核对的 `expo` 目录作为输入，为新版本单建输出目录。需要新导出时保留独立的导出路径。构建和验收都保留每版独立的 `served` 路径。沿用已有构建树时先在该树的 `scripts/` 下单建组装脚本目录，同步下文三个文件及 `web-conditions.cjs`、`reaction-pass.cjs`。中文词表从同一构建树的 `apps/starcraft-tmg-expo/personal` 读取。
 
 [stage-web.mjs](stage-web.mjs) 在新构建树内接入 [static-clone.cjs](static-clone.cjs)。对既有构建树，用 `node static-clone.cjs "$web"` 生成同目录的 `assemble-static.cjs`，再用它组装。这里的 `web` 是该树的 `scripts/build-public-expo`。组装前同步 `web-table.cjs`、`web-screen.cjs`、`web-autoplay.cjs`。地图缩略图和卡图安装脚本也共用摘要检查。先用旧版本清单按 SHA-256 找到相同字节，缺失时使用原始资源。核对源文件后，同卷 APFS 使用 `cp -c` 写时复制，复查目标内容与独立 inode。禁止硬链接，禁止共享数据库、凭据、用户文件或其他可写运行状态。原有副本的清理由磁盘维护会话统一负责。
 
 - 战桌的「单位」页从同版本冻结数据读取公开技能和武器数值。用棋子的 `equipment` 和 `selectedUpgradeNames` 区分实装、替换和其他武器资料。预备队每行显示规模、人口和升级，点「升级效果与技能」查看正文。己方备注仅存在当前浏览器，按房间、席位和单位实例隔离，清空并保存即可移除。参考说明不授予行动权限。
-- 开始回合时，仅当前席位页面可见且唯一动作是无选择的确定性任务结算时，自动走签收通道。先手、分支、随机任务和反应保持手动。塔达林在移动阶段先部署或激活单位，结束激活前依裁判菜单使用「前置水晶塔」，在地面层选距所有敌方模型超过 10″ 的空位。
+- 开始回合时，仅当前席位页面可见且唯一动作是无选择的确定性任务结算时，自动走签收通道。先手、分支、随机任务和本阶段 Pass 保持手动。当前席位的完整裁判菜单仅允许放弃本次反应时，前台页面自动提交放弃，有可用反应时仍由玩家决定。电脑席位遇到同样的空窗口可直接提交，无需调用模型。
+- 塔达林在移动阶段先部署或激活单位，结束激活前依裁判菜单使用「前置水晶塔」，在地面层选距所有敌方模型超过 10″ 的空位。
 - 人人房的副官优先使用本席自己的设置。已授权账号在选用 DeepSeek 且没有个人 Key 时，按次确认使用项目凭据。服务端从门禁确认的账号读取授权，仅供本次请求。其他账号和其他供应商不会继承授权。
 - 网页版本 `f0374a5223d5c03c` 接回 45 个单位的原图和大卡，在小队、大队和切换编制时显示人口。双表赛可以选一份后点「复制为第二表」，两表共用选牌。详见[本次实测](site-report.md)。以下清单对应本版之前的基线。
 
@@ -78,6 +79,7 @@ server=$(node stage-server.mjs)
 node rules-test.mjs "$server"
 node --max-old-space-size=508 --max-semi-space-size=8 ability-test.mjs "$server" --timed-skills --reference-replay
 node --max-old-space-size=508 --max-semi-space-size=8 ability-test.mjs "$server" --zeratul --shade
+node --max-old-space-size=508 --max-semi-space-size=8 ability-test.mjs "$server" --reaction-status
 node dual-matrix.mjs "$server"
 node dual-check.mjs "$server" --all
 node smoke.mjs "$server" --matrix --drop --grant
@@ -88,6 +90,7 @@ web=$(node stage-web.mjs)
 (cd "$web" && node scripts/build-public-expo/index.cjs)
 node screen-test.mjs "$web"
 node battle-test.mjs "$server" "$(ls -dt "$web"/build/expo-public-* | head -1)"
+node conditions-test.mjs "$server" "$(ls -dt "$web"/build/expo-public-* | head -1)"
 ```
 
 本地导出补齐地图、选卡资源并链接 served 后，在本机 `node browser-trial.mjs "$server"` 中输入 `enter|claim|check-battle`。该命令只接受本地合成账号。它用两种屏宽完成双表开局、部署、放塔、查看对方雷诺、检查副官确认以及备注恢复。在浏览器截断发送请求，不会调用付费模型。

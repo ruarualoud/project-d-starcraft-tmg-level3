@@ -182,5 +182,7 @@ import {stageAutoplay} from './stage-autoplay.mjs'
 stageAutoplay(out)
 import {stageRules} from './stage-rules.mjs'
 stageRules(out)
+import {stageConditions} from './stage-conditions.mjs'
+stageConditions(out)
 fs.writeFileSync(target('.personal-staging'),'local',{flag:'wx'})
 console.log(out)

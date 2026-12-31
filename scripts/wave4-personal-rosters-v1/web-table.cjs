@@ -6,6 +6,7 @@ module.exports=function(name,source){
     source=source.replace(key,()=>value)
   }
   const seat='globalThis.__pdSeatUI'
+  require('./web-conditions.cjs').applyConditions(name,one)
   const context='room:Ui.roomId,seat:pn.seatKey,zh:n'
   if(name==='authoritative-battle-workspace'){
     const head='const Hs = async e => {'

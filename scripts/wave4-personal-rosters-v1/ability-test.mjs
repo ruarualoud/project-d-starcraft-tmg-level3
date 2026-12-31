@@ -23,9 +23,10 @@ const {projectOfficialProductCatalogueV1}=await load('packages/source-data/offic
 const cat=projectOfficialProductCatalogueV1({dataset,snapshot,sourceBinding:{releaseSourceHash:context.manifest.manifestHash}})
 const pool=JSON.parse(readFileSync(join(root,'scripts/personal/presets.json')))
 const army=id=>pool.find(x=>x.id==='luna-2000-'+id).army
-const zeratul=process.argv.includes('--zeratul')
+const reactionTest=process.argv.includes('--reaction-status')
+const zeratul=reactionTest||process.argv.includes('--zeratul')
 const timed=process.argv.includes('--timed-skills')
-const a=structuredClone(army(timed?'raynor_s_raiders':zeratul?'tal_darim':'daelaam-vs-raynor_s_raiders')),b=army(timed?'tal_darim':'raynor_s_raiders')
+const a=structuredClone(army(timed?'raynor_s_raiders':zeratul?'tal_darim':'daelaam-vs-raynor_s_raiders')),b=army(reactionTest?'terran_armed_forces':timed?'tal_darim':'raynor_s_raiders')
 if(zeratul){
   a.roster[0]=army('nerazim').roster.find(r=>r.unitId==='zeratul')
   a.roster=a.roster.filter(r=>r.unitId!=='immortal')
@@ -41,7 +42,7 @@ process.env.SC_VAULT=temporaryVault(root)
 const opening=prepare({releaseContext:context,dataset,snapshot,roomId:'product-wave4-pvp-'+randomUUID(),recipes,
  mapConfiguration:battleMap(createOfficialPremadeMapConfiguratorV1(),'standard-d6-1',deploymentRecordKey),missionRecordKey,deploymentRecordKey,...await missionOptions(setup,missionRecordKey,()=>loadHumanMissionSourceV1(root)),armySpendPolicy:policy})
 verifyOpening(opening,setup,missionRecordKey)
-const options={inputs,opening,candidates,abilityScope,playerRepairs:true,rosterImpactRoutes:true,rosterSourceVersion:timed?8:7}
+const options={inputs,opening,candidates,abilityScope,playerRepairs:true,rosterImpactRoutes:true,rosterSourceVersion:timed||reactionTest?8:7}
 const {bindWave4TurretRoom:bind}=await load('scripts/support/wave4-turret-room-v1')
 import {mkdtempSync} from 'node:fs'
 import assert from 'node:assert/strict'
@@ -83,6 +84,12 @@ if(orderTest){
 await command('finite',r=>r.action.actionType==='resolve_mission_start_of_round')
 const shade=process.argv.includes('--shade')
 await command('finite',r=>r.action.sourceAction.chosenFirstActorSideKey==='player1')
+if(reactionTest){
+ try{
+  await (await import('./reaction-room-test.mjs')).check({roomId,identity,native,prior,load,witness,raw})
+ }finally{native.close()}
+ process.exit(0)
+}
 const afterPylon=shade||process.argv.includes('--after-pylon')
 if(afterPylon){
   assert(zeratul)

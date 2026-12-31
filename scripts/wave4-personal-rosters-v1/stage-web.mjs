@@ -258,6 +258,8 @@ if(fs.existsSync(spec)){
 // Retain the original Metro factory validation before applying the table controls.
 fs.copyFileSync(path.join(here,'web-screen.cjs'),path.join(folder,'web-screen.cjs'))
 fs.copyFileSync(path.join(here,'web-table.cjs'),path.join(folder,'web-table.cjs'))
+for(const file of ['web-conditions.cjs','reaction-pass.cjs'])
+  fs.copyFileSync(path.join(here,file),path.join(folder,file))
 fs.copyFileSync(path.join(here,'web-autoplay.cjs'),path.join(folder,'web-autoplay.cjs'))
 for(const file of ['apply-web.cjs','companion-entry.cjs']){
   const f='scripts/build-public-expo/'+file
