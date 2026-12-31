@@ -16,7 +16,8 @@ os.chdir(show)
 folder,web=args
 shade='--shade' in sys.argv[4:]
 skillfeed='--skill-feed' in sys.argv[4:]
-resident=skillfeed or '--resident' in sys.argv[4:]
+speed='--rules-fast' in sys.argv[4:]
+resident=speed or skillfeed or '--resident' in sys.argv[4:]
 abilities=shade or resident or '--abilities' in sys.argv[4:]
 orders='--orders' in sys.argv[4:]
 autoplay='--autoplay' in sys.argv[4:]
@@ -70,7 +71,7 @@ if orders:
  old=build/'personal-web-bdcE1Q/build/expo-public-S6UvR5'
  assert digest((old/'release.json').read_bytes())=='3bba6b8bf8d3c0b4d13f192496864079123e16ab91a2625e05e55be4c7f33953'
 if resident:
- assert sys.argv[4:] in (['--resident'],['--skill-feed'])
+ assert sys.argv[4:] in (['--resident'],['--skill-feed'],['--rules-fast'])
  old=web
  assert digest((web/'release.json').read_bytes())=='0bf819675537cf493acc0f7ad499f8feb4c8fa86b46523989d2ccfb39f61cd68'
 elif shade:
@@ -175,6 +176,13 @@ if tables:
  if autoplay:
   before=build/'personal-server-C5pI4o'
   paths=['packages/room-runtime/in-memory-room-v1.mjs','scripts/serve-wave4-pvp-engineering-v1.mjs','scripts/support/after-commit.mjs','scripts/support/pd-rooms.mjs']
+ if speed:
+  before=build/'personal-server-U2cXAg'
+  targets=load(here/'rules-targets.json')
+  assert all(re.fullmatch(r'[a-z0-9-]+-v[0-9]+',n) for n in targets)
+  paths=['packages/authoritative-engine/rules-state-parts-v1.mjs']+['packages/product-composition/official-'+n+'.mjs' for n in targets]
+  pinned={'pool/'+k:digest((before/k).read_bytes()) for k in paths}
+  assert digest(json.dumps(pinned,sort_keys=True).encode())=='41b9b220df5a735e93259660a7f9fe3469f862a43b897c35219e76cede975624'
  for rel in paths:
   prior=digest((before/rel).read_bytes()) if (before/rel).exists() else None
   assert prior!=digest((folder/rel).read_bytes())
@@ -210,7 +218,7 @@ if health:
 summary={k:[v['old'],v['sha']] for k,v in files.items()}
 ident=digest(json.dumps(summary,sort_keys=True).encode())[:16]
 import zlib
-body=zlib.compress(json.dumps(dict(mode=mode,files=files,ident=ident,health=health,tables=tables,cards=cards,dual=dual,deck=deck,roster=roster,battle=battle,screen=screen,abilities=abilities,shade=shade,orders=orders,autoplay=autoplay,resident=resident,skillfeed=skillfeed)).encode(),6)
+body=zlib.compress(json.dumps(dict(mode=mode,files=files,ident=ident,health=health,tables=tables,cards=cards,dual=dual,deck=deck,roster=roster,battle=battle,screen=screen,abilities=abilities,shade=shade,orders=orders,autoplay=autoplay,resident=resident,skillfeed=skillfeed,speed=speed)).encode(),6)
 print(mode,ident,len(files),len(body),'health only' if health else nextweb['entry'],flush=True)
 if mode!='local':
  code=(here/'switch-site.py').read_text()

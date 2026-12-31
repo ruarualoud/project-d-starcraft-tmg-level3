@@ -180,5 +180,7 @@ import {stageOrders} from './stage-orders.mjs'
 stageOrders(out)
 import {stageAutoplay} from './stage-autoplay.mjs'
 stageAutoplay(out)
+import {stageRules} from './stage-rules.mjs'
+stageRules(out)
 fs.writeFileSync(target('.personal-staging'),'local',{flag:'wx'})
 console.log(out)

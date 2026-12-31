@@ -75,6 +75,9 @@
 node --test test.mjs
 node ui-test.mjs
 server=$(node stage-server.mjs)
+node rules-test.mjs "$server"
+node --max-old-space-size=508 --max-semi-space-size=8 ability-test.mjs "$server" --timed-skills --reference-replay
+node --max-old-space-size=508 --max-semi-space-size=8 ability-test.mjs "$server" --zeratul --shade
 node dual-matrix.mjs "$server"
 node dual-check.mjs "$server" --all
 node smoke.mjs "$server" --matrix --drop --grant
@@ -90,6 +93,8 @@ node battle-test.mjs "$server" "$(ls -dt "$web"/build/expo-public-* | head -1)"
 本地导出补齐地图、选卡资源并链接 served 后，在本机 `node browser-trial.mjs "$server"` 中输入 `enter|claim|check-battle`。该命令只接受本地合成账号。它用两种屏宽完成双表开局、部署、放塔、查看对方雷诺、检查副官确认以及备注恢复。在浏览器截断发送请求，不会调用付费模型。
 
 完整 Web 导出后需运行 `node make-previews.mjs "$server" "$output"`，其中 output 为本次导出目录。该步骤核对 9 张原图哈希并写入发布清单。如需验证静态资源，在新的本机服务器目录上将 --web=构建产物目录 传给 smoke.mjs。目录应指向包含 release.json 的 expo-public-*。本次 [构建清单](../../build/personal-web-tgpXsn/build/expo-public-UBUtlK/release.json) 与 [网关及冷检查](../../build/personal-server-8UA3LK/build/wave4-web/smoke-8lZzL6/checkpoint/boundary.json) 仅存本机。
+
+规则性能复验见 [预演与回放记录](rules-report.md)。rules-test.mjs 逐模块核对规则包替换位置并测试动态数据隔离。--timed-skills 固定部署、前置水晶塔和结束激活，--reference-replay 在本机关闭房间后改用原始深拷贝和完整摘要计算，从已落盘的记录重放。需要定位开销时另跑 --timed-skills --profile，采样产生额外开销。发布包不含性能分析脚本。
 
 dual-matrix.mjs 覆盖 6 × 7 × 7 个双表选牌流程，军表编译使用固定测试返回。dual-check.mjs 以两个席位走正式军表校验、禁选、建房和入场，--all 逐一选中每张标准任务和部署，重启验证补充部署与争夺神器。browser-trial.mjs 的 play-dual 仅允许本地合成身份，check-dual 只检查目录和大厅。
 

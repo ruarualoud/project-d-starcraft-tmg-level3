@@ -107,7 +107,13 @@ if tables:
   assert abilities
   expected={'pool/scripts/personal/ability-continuation.mjs'}
   assert files['pool/scripts/personal/ability-continuation.mjs']['old']=='e92e41a32905076b275bcfd6b3c83652a4e406d42ece8f917901fd55a071105e'
- if q.get('skillfeed'):
+ if q.get('speed'):
+  assert abilities and q.get('resident') and not q.get('skillfeed')
+  # Pin all previous filenames and their individual release digests together.
+  pinned={k:v['old'] for k,v in files.items()}
+  assert len(pinned)==63 and sha(json.dumps(pinned,sort_keys=True).encode())=='41b9b220df5a735e93259660a7f9fe3469f862a43b897c35219e76cede975624'
+  expected=set(pinned)
+ elif q.get('skillfeed'):
   assert abilities and q.get('resident')
   expected={'pool/packages/room-runtime/in-memory-room-v1.mjs'}
   assert files[next(iter(expected))]['old']=='d04abb86910f555e28083dd269b1a3fbeb77fa1853176918a6173df9b08f9776'

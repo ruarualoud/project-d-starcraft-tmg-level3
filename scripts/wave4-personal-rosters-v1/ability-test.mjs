@@ -4,6 +4,8 @@ import {randomUUID} from 'node:crypto'
 const root=resolve(process.argv[2])
 if(!root.startsWith(resolve(import.meta.dirname,'../../build/personal-server-'))||readFileSync(join(root,'.personal-staging'),'utf8')!=='local')throw Error('Local test stage required')
 const load=path=>import(join(root,path+'.mjs'))
+const reference=process.argv.includes('--reference-replay')
+  ?(await import('./rules-profile.mjs')).armReferenceReplay(root):null
 const prod=n=>load('packages/product-composition/'+n)
 const {loadWave4V31FrozenReleaseV1}=await load('scripts/support/wave4-v31-frozen-release-v1')
 const inputs=await loadWave4V31FrozenReleaseV1(root)
@@ -22,7 +24,8 @@ const cat=projectOfficialProductCatalogueV1({dataset,snapshot,sourceBinding:{rel
 const pool=JSON.parse(readFileSync(join(root,'scripts/personal/presets.json')))
 const army=id=>pool.find(x=>x.id==='luna-2000-'+id).army
 const zeratul=process.argv.includes('--zeratul')
-const a=structuredClone(army(zeratul?'tal_darim':'daelaam-vs-raynor_s_raiders')),b=army('raynor_s_raiders')
+const timed=process.argv.includes('--timed-skills')
+const a=structuredClone(army(timed?'raynor_s_raiders':zeratul?'tal_darim':'daelaam-vs-raynor_s_raiders')),b=army(timed?'tal_darim':'raynor_s_raiders')
 if(zeratul){
   a.roster[0]=army('nerazim').roster.find(r=>r.unitId==='zeratul')
   a.roster=a.roster.filter(r=>r.unitId!=='immortal')
@@ -38,7 +41,7 @@ process.env.SC_VAULT=temporaryVault(root)
 const opening=prepare({releaseContext:context,dataset,snapshot,roomId:'product-wave4-pvp-'+randomUUID(),recipes,
  mapConfiguration:battleMap(createOfficialPremadeMapConfiguratorV1(),'standard-d6-1',deploymentRecordKey),missionRecordKey,deploymentRecordKey,...await missionOptions(setup,missionRecordKey,()=>loadHumanMissionSourceV1(root)),armySpendPolicy:policy})
 verifyOpening(opening,setup,missionRecordKey)
-const options={inputs,opening,candidates,abilityScope,playerRepairs:true,rosterImpactRoutes:true,rosterSourceVersion:7}
+const options={inputs,opening,candidates,abilityScope,playerRepairs:true,rosterImpactRoutes:true,rosterSourceVersion:timed?8:7}
 const {bindWave4TurretRoom:bind}=await load('scripts/support/wave4-turret-room-v1')
 import {mkdtempSync} from 'node:fs'
 import assert from 'node:assert/strict'
@@ -51,7 +54,7 @@ const make=async scene=>bind({inputs,...scene,directory,humanConfirmed:true,writ
 const base=build(options),prior=await make(base)
 const raw=d=>d.sourceDomain?raw(d.sourceDomain):d
 let native=prior.open({reuseValidatedTransition:true})
-const orderTest=process.argv.includes('--orders')
+const orderTest=timed||process.argv.includes('--orders')
 const identity=await native.create(roomId,orderTest?(await load('scripts/support/pd-rooms')).makeAiAuthority(prior.authority):prior.authority)
 const seat={roomId,seatToken:identity.player1.seatToken}
 const command=async (kind,select,parameters)=>native.commit({roomId,credential:identity.player1,operationKey:randomUUID(),kind,select,parameters})
@@ -60,7 +63,20 @@ const legal=async()=>{const value=await native.room.legalSpace(seat);assert(valu
 const warp=d=>raw(d).definitionId==='card:warp_prism/warp-conduit-any@1'
 if(orderTest){
   try{
-    await (await import('./order-test.mjs')).verifyOrders({load,native,identity,roomId,legal,read})
+    const authority=(await load('scripts/support/pd-rooms')).makeAiAuthority(prior.authority)
+    await (await import('./order-test.mjs')).verifyOrders({load,native,identity,roomId,legal,read,timed})
+    if(timed){
+      const saved=(await read()).envelope
+      native.close()
+      reference?.enable()
+      native=prior.open({reuseValidatedTransition:true})
+      await native.create(roomId,authority)
+      const check=await native.room.replayRoom(seat)
+      assert(check.ok&&check.matchesCurrent&&check.receiptCount===5)
+      assert.equal((await read()).envelope.stateHash,saved.stateHash)
+      reference?.verify()
+      console.log('Cold replay OK',check.receiptCount)
+    }
   }finally{native.close()}
   process.exit(0)
 }
