@@ -25,11 +25,12 @@ module.exports=function(name,source){
         'label:(n?"选择 ":"Select ")+ua(e)+label,onPress:()=>Rs(e)})})')
     one('拖动单位到地图上的入场区，或点选单位选择特殊入口。','点选单位部署，或拖动行末把手到入场区。')
     const anchor='children: [In && (0, te.jsxs)(S.default, {'
-    one(anchor,'children: [Yi && !xa && !ra && !na && (0,te.jsx)('+seat+'.Pylon,{state:Xi,seat:pn.seatKey,rows:sa}), ha && !hi && !xa && !Je && (0,te.jsx)('+seat+'.Selected,{'+context+',piece:tn.find(p=>p.id===ha)},ha), In && (0, te.jsxs)(S.default, {')
+    one(anchor,'children: [ha && !hi && !xa && !Je && (0,te.jsx)('+seat+'.Selected,{'+context+',piece:tn.find(p=>p.id===ha)},ha), In && (0, te.jsxs)(S.default, {')
     one('label: o,\n                            disabled: !Dn || !Cn || Boolean(xa),','label:n&&o==="Proxy Pylon"?"前置水晶塔":o,\n                            disabled: !Dn || !Cn || Boolean(xa),')
     const list='[...ya.actions.rows, ...ya.deployment.rows, ...ya.abilities.rows, ...ya.cards.rows]'
     one(list,list+'.sort((a,b)=>Number((b.raw.sourceAction??b.raw).abilityName==="Proxy Pylon")-Number((a.raw.sourceAction??a.raw).abilityName==="Proxy Pylon"))')
     one('children: c\n                          })','children: n&&c==="Proxy Pylon"?"前置水晶塔":c\n                          })')
+    source=require('./web-screen.cjs')(source)
     one('liveUnit: Hl,','liveUnit: Hl, cardResolved:!!'+seat+'.printed(Ul),')
   }
   if(name==='battle-workbench-read-panels'){

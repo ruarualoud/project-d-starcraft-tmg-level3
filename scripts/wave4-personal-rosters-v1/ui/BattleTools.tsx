@@ -19,15 +19,6 @@ function useStart(menu:any,state:any,room:any,seat:string,ready:boolean,submit:(
   },[stamp,key])
 }
 
-function Pylon({state,seat,rows}:any){
-  if(!state.cardResources?.[seat]?.some((c:any)=>c.cardName==="Tal'darim")||
-    state.pieces?.some((p:any)=>p.sideKey===seat&&p.unitId==='tal_darim_pylon'&&p.isOnField&&!p.isDestroyed))return null
-  const ready=rows.some((r:any)=>(r.raw?.sourceAction??r.raw)?.abilityName==='Proxy Pylon')
-  const first=rows.some((r:any)=>r.isDeployment)
-  if(!ready&&!first)return null
-  return <Text testID="pylon-guide" style={s.tip}>{ready?'现在可以使用「前置水晶塔」，请在结束激活前发动。':'前置水晶塔是阵营技能。先部署或激活一个单位，再在结束该单位激活前选择「前置水晶塔」。'}落点必须在地面层，离每个敌方模型都超过 10″。本轮该塔只能使用「建筑」。</Text>
-}
-
 type Props={room:string,seat:string,piece:any,zh:boolean}
 function button(text:string,press:()=>void){
   return <Pressable accessibilityRole="button" onPress={press} style={s.button}><Text style={s.link}>{text}</Text></Pressable>
@@ -60,7 +51,7 @@ function Entry({row,paid,zh}:any){
   return <View style={s.entry}>
     <Text style={s.name}>{zh&&labels[row.name]?labels[row.name]+' · ':''}{row.name}{paid&&row.weapon?' · 升级武器':''}</Text>
     <Text style={s.muted}>{zh?timing(row):[row.phase,row.activation].join(' ')}{paid&&row.linkedTo&&row.linkedTo!=='-'?' · 替换 '+row.linkedTo:''}</Text>
-    <Text selectable style={s.body}>{text}</Text>
+    {row.weapon?text.split('\n').map((line:string,i:number)=><View key={i} style={i?s.trait:undefined}><Text selectable style={i?s.body:s.muted}>{line}</Text></View>):<Text selectable style={s.body}>{text}</Text>}
     {!!row.description&&text!==row.description&&button(raw?'收起原文':'查看原文',()=>set(!raw))}
     {raw&&<Text selectable style={s.muted}>{row.description}</Text>}
   </View>
@@ -73,17 +64,17 @@ function Details(props:Props){
   const stats=card.printedStats
   return <>
     {stats&&<Text style={s.muted}>基础值 · 速度 {stats.speed} · 闪避 {stats.evade} · 护甲 {stats.armor} · 生命 {stats.hp} · 护盾 {stats.shield}</Text>}
-    {['paid','skills','weapons'].map(group=>{
-      const rows=card[group]
-      const name=group==='paid'?'已带升级':group==='skills'?'固有技能':'已装备的基础武器'
-      if(!rows.length)return group==='paid'?<Text key={group} style={s.muted}>未带付费升级</Text>:null
+    {['weapons','armed','reference','paid','skills'].map(group=>{
+      const rows=group==='armed'?card.paid.filter((u:any)=>u.weapon):group==='paid'?card.paid.filter((u:any)=>!u.weapon):card[group]
+      const name=group==='paid'?'升级技能':group==='armed'?'已装备的升级武器':group==='skills'?'固有技能':'已装备的基础武器'
+      if(group==='reference'&&card.reference.length)return <View key="others">{button(extra?'收起其他武器':'其他武器资料（未列入当前装备）',()=>show(!extra))}
+        {extra&&card.reference.map((row:any,i:number)=><Entry key={i+row.name} row={row} zh={zh}/>)}</View>
+      if(!rows.length)return group==='paid'&&!card.paid.length?<Text key={group} style={s.muted}>未带付费升级</Text>:null
       return <View key={group} testID={'unit-'+group}>
         <Text style={s.section}>{name} · {rows.length}</Text>
-        {rows.map((row:any,i:number)=><Entry key={i+row.name} row={row} paid={group==='paid'} zh={zh}/>)}
+        {rows.map((row:any,i:number)=><Entry key={i+row.name} row={row} paid={group==='paid'||group==='armed'} zh={zh}/>)}
       </View>
     })}
-    {!!card.reference.length&&button(extra?'收起其他武器':'其他武器资料（未列入当前装备）',()=>show(!extra))}
-    {extra&&card.reference.map((row:any,i:number)=><Entry key={i+row.name} row={row} zh={zh}/>)}
   </>
 }
 
@@ -140,7 +131,8 @@ const s=StyleSheet.create({
   card:{padding:10,marginBottom:6,borderWidth:1,borderColor:'#2a4259',borderRadius:9,backgroundColor:'#101e30',gap:5},
   active:{borderColor:'#59cddc',backgroundColor:'#142d40'},
   button:{paddingVertical:5,paddingHorizontal:7,borderRadius:6,backgroundColor:'#19334b',alignSelf:'flex-start'},
-  entry:{paddingVertical:8,borderTopWidth:1,borderColor:'#2a4259',gap:3},
+  entry:{padding:9,marginBottom:5,marginLeft:6,borderLeftWidth:2,borderColor:'#32748c',borderRadius:5,backgroundColor:'#14273b',gap:4},
+  trait:{marginLeft:6,paddingLeft:7,borderLeftWidth:2,borderColor:'#4a647e'},
   tip:{fontSize:13,lineHeight:20,color:'#ffe3a4',padding:9,borderRadius:8,backgroundColor:'#322c22'},
   link:{fontSize:12,fontWeight:'700',color:'#96e2ff'},
   muted:{fontSize:12,lineHeight:18,color:'#acc2d7'},
@@ -150,4 +142,4 @@ const s=StyleSheet.create({
   input:{color:'#fff',borderWidth:1,borderColor:'#4a7ba1',borderRadius:6,padding:8},
   alias:{fontSize:13,color:'#ffe3a4',flexShrink:1}
 })
-;(globalThis as any).__pdSeatUI={useStart,Pylon,UnitPanel,Roster,Selected,printed}
+;(globalThis as any).__pdSeatUI={useStart,UnitPanel,Roster,Selected,printed}

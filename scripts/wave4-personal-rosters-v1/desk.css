@@ -1,0 +1,58 @@
+/* Only the active battle surface owns a fixed viewport. Lobby, maps and rules keep their scroll. */
+[data-testid=pd-heading]:has(+ [data-testid=battlefield-map-viewport] [data-testid=pd-desk]){flex-direction:row;align-items:center;gap:6px;padding:0 8px}
+[data-testid=pd-heading]:has(+ [data-testid=battlefield-map-viewport] [data-testid=pd-desk])>div{padding:3px 0;margin:0;min-width:0}
+[data-testid=pd-heading]:has(+ [data-testid=battlefield-map-viewport] [data-testid=pd-desk])>div:last-child{flex:1}
+[data-testid=pd-heading]:has(+ [data-testid=battlefield-map-viewport] [data-testid=pd-desk]) [data-testid=pd-copy]{display:none}
+[data-testid=battlefield-map-viewport]:has([data-testid=pd-desk]){min-height:0;overflow:hidden!important;overscroll-behavior:none}
+[data-testid=battlefield-map-viewport]:has([data-testid=pd-desk])>div{height:100%;min-height:0;max-height:100%;padding:4px 8px!important;gap:3px}
+[data-testid=battlefield-map-viewport]:has([data-testid=pd-desk]:not([data-menu=room])) :is([data-testid=product-toggle-lobby],[data-testid=pd-provider]){display:none}
+[data-testid=pd-provider],[data-testid=pd-host]{max-height:23vh;overflow:auto;overscroll-behavior:contain}
+[data-testid=pd-host]:empty{display:none}
+[data-testid=pd-desk],[data-testid=pd-main],[data-testid=pd-board],[data-testid=pd-map]{min-width:0!important;min-height:0!important;flex:1 1 0%!important;align-items:stretch!important;gap:5px!important}
+[data-testid=pd-desk]{padding:4px!important}
+[data-testid=pd-main]{flex-direction:row!important}
+[data-testid=pd-map]{width:100%}
+[data-testid=pd-map] [data-testid=table-ready]{height:100%!important;width:100%!important;min-height:0!important}
+[data-testid=pd-desk] [data-testid=decision-dock]{height:100%!important;max-height:100%!important;min-height:0!important;width:clamp(366px,29vw,475px)!important;flex:0 0 auto!important;overflow-y:auto!important;overscroll-behavior:contain}
+[data-testid=decision-dock]>div{gap:7px!important;padding:6px!important}
+[data-testid=pd-desk] [data-testid=pd-tabs]{order:-5;position:sticky;top:0;z-index:5;background:#0a192a;padding:3px;gap:4px}
+[data-testid=pd-tabs]>[role=button],[data-testid=battlefield-table-tools]>[role=button],[data-testid=pd-threat] [role=button]{min-height:30px!important;padding:5px 7px!important}
+[data-testid=pd-tabs]>[role=button] div,[data-testid=battlefield-table-tools]>[role=button] div,[data-testid=pd-threat] [role=button] div{font-size:13px!important;line-height:17px!important}
+[data-testid=pd-desk] [data-testid=battlefield-table-tools]{order:-2;gap:4px;align-items:center}
+[data-testid=pd-desk]:not([data-menu=zoom]) :is([data-testid=pd-zoom],[data-testid=pd-display]),
+[data-testid=pd-desk]:not([data-menu=info]) :is([data-testid=pd-title],[data-testid=standard-match-contract],[data-testid=first-round-teacher],[data-testid=pd-legend],[data-testid=table-facts],[data-testid=pd-board]>section){display:none}
+[data-testid=pd-desk] [data-testid=pd-title]{display:none}
+[data-testid=pd-desk] :is([data-testid=standard-match-contract],[data-testid=first-round-teacher],[data-testid=pd-board]>section,[data-testid=pd-feedback],[data-testid=pd-threat]){padding:3px 7px;max-height:10vh;overflow:auto}
+[data-testid=pd-desk] [data-testid=pd-models]{position:absolute;top:46px;right:4px;width:min(420px,98%);max-height:75%;overflow:auto;padding:10px;border:1px solid #3d647b;border-radius:12px;background:#0a1b2a;z-index:30;box-shadow:0 8px 27px #020b16aa}
+[data-testid=pd-desk] [data-testid=unit-inspector]{max-height:none!important;overflow:visible!important}
+[data-testid=pd-desk] [data-testid=reserve-rows]{max-height:42vh!important}
+[data-testid=pd-desk] [data-testid=pd-submit]{position:sticky;bottom:3px;z-index:3}
+[data-testid=pd-desk] [data-testid=pd-feedback]{gap:2px}
+[data-testid=pd-desk] [data-testid=pd-feedback] div{font-size:12px;line-height:16px}
+@media(max-width:870px) and (orientation:portrait){
+ [data-testid=pd-main]{flex-direction:column!important}
+ [data-testid=pd-desk] [data-testid=decision-dock]{height:43%!important;width:100%!important}
+ [data-testid=pd-desk] [data-testid=battlefield-table-tools]{max-height:76px;overflow:auto}
+ [data-testid=pd-desk] [data-testid=pd-board]:has([data-testid=pd-los-result]) [data-testid=battlefield-table-tools]{max-height:96px}
+ [data-testid=pd-desk] [data-testid=pd-models]{top:74px}
+ [data-testid=pd-desk] [data-testid=reserve-rows]{max-height:none!important;overflow:visible!important}
+ [data-testid=pd-desk] [data-testid=pd-tabs]{gap:2px}
+ [data-testid=pd-desk] [data-testid=pd-tabs]>[role=button],[data-testid=pd-desk] [data-testid=battlefield-table-tools]>[role=button]{padding:4px 5px!important}
+}
+@media(orientation:landscape) and (max-width:940px){
+ [data-testid=pd-desk] [data-testid=decision-dock]{width:37vw!important}
+}
+[data-testid=pd-heading]:has(+ [data-testid=battlefield-map-viewport] [data-testid=pd-desk])>div:first-child>div:last-child{max-width:100%!important}
+[data-testid=pd-heading]:has(+ [data-testid=battlefield-map-viewport] [data-testid=pd-desk])>div:first-child{width:126px}
+[data-testid=pd-heading]:has(+ [data-testid=battlefield-map-viewport] [data-testid=pd-desk])>div:last-child{padding:3px!important}
+[data-testid=pd-desk] :is([data-testid=pd-display],[data-testid=pd-zoom]){max-height:11vh;overflow:auto}
+[data-testid=pd-desk] [data-testid=pd-board]>[data-testid=pd-threat]{flex-direction:row;align-items:center;flex-wrap:wrap;column-gap:6px}
+[data-testid=pd-desk] [data-testid=pd-threat]>div{gap:4px}
+[data-testid=pd-desk] [data-testid=pd-board]>[data-testid=pd-zoom]{flex-wrap:wrap}
+@media(max-width:650px){
+ [data-testid=pd-heading]:has(+ [data-testid=battlefield-map-viewport] [data-testid=pd-desk])>div:first-child{width:90px}
+ [data-testid=pd-heading]:has(+ [data-testid=battlefield-map-viewport] [data-testid=pd-desk])>div:first-child>div:last-child{padding:4px;gap:3px}
+ [data-testid=pd-desk] [data-testid=pd-tabs]{overflow-x:auto;flex-wrap:nowrap}
+ [data-testid=pd-desk] [data-testid=pd-board]>[data-testid=pd-threat]{max-height:68px;overflow:auto}
+ [data-testid=pd-desk] [data-testid=pd-threat]>div:last-child{overflow:auto;flex-wrap:nowrap}
+}

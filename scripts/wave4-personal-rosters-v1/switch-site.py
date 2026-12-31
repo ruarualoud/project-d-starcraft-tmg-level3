@@ -36,6 +36,8 @@ def idle(log=True):
  print('connections',len(sockets.splitlines()),'idle seconds',age,flush=True)
  return not sockets and age>=180
 def quietWindow():
+ # Static-only releases retain old hashed assets and leave every room process running.
+ if q.get('screen') and roster and not battle and all(k.startswith('web/') for k in files):return True
  if not q.get('battle'):return idle()
  for step in range(320):
   if idle(log=step%80==0):return True
@@ -63,6 +65,7 @@ dual=q.get('dual',False)
 deck=q.get('deck',False)
 roster=q.get('roster',False)
 battle=q.get('battle',False)
+if q.get('screen'):assert roster and not battle
 if battle:assert roster
 if roster:
  assert deck and len([k for k in files if k.endswith('.html')])==12
@@ -190,7 +193,7 @@ doorTouched=engineTouched=False
 try:
  for k in keys:
   if k.startswith(('pool/','door/')) or (k.startswith('web/') and not k.endswith('.html')):apply(k)
- if not health and not cfg.exists():
+ if not health and not tables and not cfg.exists():
   install(cfg,conf)
   cmd('systemctl','daemon-reload')
  if not quietWindow():raise RuntimeError('BUSY_BEFORE_SWITCH')

@@ -15,6 +15,14 @@
 - 账号与人机源码在 [server](server) 和 [ui](ui)。[军表预设](../wave4-luna-rosters-v1/presets.json)与[场景推荐](../wave4-luna-rosters-v1/coverage.json)可以直接交给组装脚本，无需重新调用模型。原始模型回执、临时验收目录、房间数据、账号库与密钥均留在版本库外。文中指向 `build/`、`checks/` 的链接供原构建机复查。
 - 整包复建依赖既有构建环境。网页需本机 `codex/wave4-expo-parity-1230` 的 `d6326f8b77cbdb6e8684b7a50370bb57fa4501e2` 与 `e2df5a7c484540ea4b7bfb27210fb2b08b6361cf`、已有依赖和素材。服务端需冻结的 flow17、flow19、Wave3 编译数据及提供方运行时。验收工具依赖的 `scripts/lib/development-context.mjs` 和 `scripts/lib/product-boundary-check.mjs` 与 `225418eaea1cc853f2d53de6b4be5508f82d4d5b` 中的版本一致。仅检出本次提交可在 Node 24 上执行 `node --test test.mjs`。
 
+## 战桌操作
+
+- 点棋子切换观察者，点「显示威胁」看该单位投影。切换棋子会清除上一把武器的筛选。点侧栏「威胁」可切换武器、原地射击、移动后射击、冲锋或整方叠加。
+- 「视线 LOS」核对一对模型。已有选中模型时，以它为起点。连续点目标即可比较，清除后重选起点。红色为遮挡，琥珀色为经过地形仍通视。说明采用裁判返回的有效体型、判定地形和原因。
+- 「视野」显示观察者对场上敌方模型的逐一判定。✓ 表示可见，× 表示被挡，? 表示待核。悬停可预览，在侧栏点名字锁定。可切换本模型、小队任一和全员共同。地面底色可关闭或选择假设目标体型。它按地形轮廓采样，高台、底盘边缘、开口和直接掩护等由模型判线处理，不能据此推定武器能否射击。
+- 「地形」用于点查地形类型、体型和高台。图层与缩放、模型与语音、战况、房间设置都在地图上方。地图与决策区同屏，长清单在面板内滚动。
+- 部署时先看领队底盘，再锁定领队逐个放置成员或选择紧凑队形。水晶塔使用房间的圆形底盘数据。预览只辅助摆位，提交前后均以裁判校验为准。
+
 ## 玩家流程
 
 1. 用邀请码进入测试服。大厅和军表页均可设用户名并领取一次性展示的身份 Key。复制或下载后确认。回访可在邀请页直接用用户名和身份 Key 登录，已登录时可以改名、更换 Key、退出。更换后其他登录失效。当前没有找回已丢失 Key 的服务。
@@ -69,6 +77,7 @@ node opponent-test.mjs "$server"
 node cold-check.mjs "$server"
 web=$(node stage-web.mjs)
 (cd "$web" && node scripts/build-public-expo/index.cjs)
+node screen-test.mjs "$web"
 node battle-test.mjs "$server" "$(ls -dt "$web"/build/expo-public-* | head -1)"
 ```
 

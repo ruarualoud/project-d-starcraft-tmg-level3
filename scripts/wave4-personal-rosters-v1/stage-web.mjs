@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 import {unitEdits,copyEdits} from './stage-roster.mjs'
+import {stageScreen} from './stage-screen.mjs'
 import {openProduct} from '../wave4-luna-rosters-v1/product.mjs'
 const here=import.meta.dirname, root=path.resolve(here,'../..')
 const from=path.join(root,'build/expo-parity-1230-nZiSYY/committed')
@@ -147,8 +148,15 @@ change('components/battlefield/dual-draft-panel.tsx',[
   ['submit}:{room:string;', 'submit}:{table?:Cards;room:string;'],
   ['<MapCard seed={d.seedId}/>', '<MapPreview key={d.seedId+JSON.stringify(d.selected)} seed={d.seedId} seat={d.colour?.[side]} mission={table?.aiMissionCards?.[d.selected?.missions??""]} deployment={table?.aiDeployments?.[d.selected?.deployments??""]}/>']
 ])
+stageScreen(change)
+fs.writeFileSync(path.join(out,app,'personal/desk-style.ts'),'export default '+JSON.stringify(fs.readFileSync(path.join(here,'desk.css'),'utf8')+'\n'))
 change('app/(tabs)/match.tsx',[
-  ['import { LearningConsolePanel } from "@/components/battlefield/learning-console-panel";',"import '@/personal/BattleTools'\nimport {MatchReview} from '@/personal/MatchReview'"],
+  ['import { LearningConsolePanel } from "@/components/battlefield/learning-console-panel";',"import '@/personal/TableScreen'\nimport '@/personal/BattleTools'\nimport {MatchReview} from '@/personal/MatchReview'"],
+  ['<View style={shortWeb && { flexDirection:', '<View testID="pd-heading" style={shortWeb && { flexDirection:'],
+  ['<View style={styles.headerCopy}>','<View testID="pd-copy" style={styles.headerCopy}>'],
+  ['{finished && <View style={styles.heroCard}', '</View>\n            {finished && <View style={styles.heroCard}'],
+  ['{["agent_vs_agent", "agent_agent_development", "agent_agent_live_evidence"].includes(room.surfaceMode) && <AgentAgentMatchControl />}', '<View testID="pd-host">{["agent_vs_agent", "agent_agent_development", "agent_agent_live_evidence"].includes(room.surfaceMode) && <AgentAgentMatchControl />}'],
+  ['&& <HostedOpponentOperationsPanel roomId={connection.roomId} />}','&& <HostedOpponentOperationsPanel roomId={connection.roomId} />}</View>'],
   [' | "learning";',';'],
   ['const [showLobby, setShowLobby]', 'useEffect(()=>{if(!connection.roomId&&surface==="room")setSurface("battle")},[connection.roomId,surface]);\n  const [showLobby, setShowLobby]'],
   [/            \{ key: "room", label: .*\n            \{ key: "learning", label: .*/, '            ...(connection.roomId?[{key:"room" as const,label:zh?"房间与规则":"Room & rules"}]:[]),'],
@@ -163,7 +171,7 @@ change('app/(tabs)/match.tsx',[
   ['<CompetitiveMapConfigurator boundMapSeedId={boundMapSeedId} />','<MapBrowser key={boundMapSeedId??"lobby"} bound={boundMapSeedId} missionId={(battle as any)?.officialMissionRuntimeState?.missionRecordKey??(battle as any)?.mission?.recordKey} deploymentId={(battle as any)?.board?.deploymentId??(battle as any)?.board?.scenarioMapId??(battle as any)?.officialDeploymentGeometryBinding?.deploymentRecordKey}/>'],
   ['import { ProductRoomProviderPanel }',"import {RoomUsage} from '@/personal/controls'\nimport { ProductRoomProviderPanel }"],
   ['            {connection.roomId.startsWith(\'product-\') && capabilities.has(\'apply\') &&',
-   '            {viewer.seatKey==="player1"&&capabilities.has("apply")&&<RoomUsage key={connection.roomId} roomId={connection.roomId} revision={projection.room?.stateRevision}/>}\n            {connection.roomId.startsWith(\'product-\') && capabilities.has(\'apply\') &&']
+   '            <View testID="pd-provider">\n            {viewer.seatKey==="player1"&&capabilities.has("apply")&&<RoomUsage key={connection.roomId} roomId={connection.roomId} revision={projection.room?.stateRevision}/>}\n            {connection.roomId.startsWith(\'product-\') && capabilities.has(\'apply\') &&']
 ])
 const lobby='components/battlefield/product-match-lobby'
 change(lobby+'.tsx',[
@@ -233,6 +241,7 @@ if(fs.existsSync(spec)){
   fs.writeFileSync(path.join(folder,'web/product-match-lobby.patch'),'--- a/lobby\n+++ b/lobby\n@@ -1,1 +1,1 @@\n '+manifest['product-match-lobby'].firstLine+'\n')
 }
 // Retain the original Metro factory validation before applying the table controls.
+fs.copyFileSync(path.join(here,'web-screen.cjs'),path.join(folder,'web-screen.cjs'))
 fs.copyFileSync(path.join(here,'web-table.cjs'),path.join(folder,'web-table.cjs'))
 for(const file of ['apply-web.cjs','companion-entry.cjs']){
   const f='scripts/build-public-expo/'+file

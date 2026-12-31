@@ -15,7 +15,9 @@ assert mode in ['stage','release','status','local']
 os.chdir(show)
 folder,web=args
 battle='--battle' in sys.argv[4:]
-roster=battle or '--roster' in sys.argv[4:]
+screen='--screen' in sys.argv[4:]
+assert not (screen and battle)
+roster=screen or battle or '--roster' in sys.argv[4:]
 deck=roster or '--deck' in sys.argv[4:]
 dual=deck or '--dual' in sys.argv[4:]
 cards=dual or '--mission-cards' in sys.argv[4:]
@@ -34,6 +36,9 @@ if roster:
 if battle:
  old=build/'personal-web-tgpXsn/build/expo-public-tk61f0'
  assert digest((old/'release.json').read_bytes())=='cee130ae5c0462a1b32c31e4cfdc85ad61de955c669a751a1a2aff51941f3000'
+if screen:
+ old=build/'personal-web-tgpXsn/build/expo-public-6Ud7Rj'
+ assert digest((old/'release.json').read_bytes())=='a52b7aa2fdb82a15a1995e520b0d4f875fc7962fc4317923777a8571b160a61e'
 previous=load(old/'release.json')['files']
 nextweb=load(web/'release.json')
 html=set(k for k in load((show/'latency30-XH3SX1/public12' if cards else old)/'transition.json')['files'] if k.endswith('.html'))
@@ -128,7 +133,7 @@ if health:
 summary={k:[v['old'],v['sha']] for k,v in files.items()}
 ident=digest(json.dumps(summary,sort_keys=True).encode())[:16]
 import zlib
-body=zlib.compress(json.dumps(dict(mode=mode,files=files,ident=ident,health=health,tables=tables,cards=cards,dual=dual,deck=deck,roster=roster,battle=battle)).encode(),6)
+body=zlib.compress(json.dumps(dict(mode=mode,files=files,ident=ident,health=health,tables=tables,cards=cards,dual=dual,deck=deck,roster=roster,battle=battle,screen=screen)).encode(),6)
 print(mode,ident,len(files),len(body),'health only' if health else nextweb['entry'],flush=True)
 if mode!='local':
  code=(here/'switch-site.py').read_text()
