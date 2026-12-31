@@ -15,9 +15,12 @@ assert mode in ['stage','release','status','local']
 os.chdir(show)
 folder,web=args
 shade='--shade' in sys.argv[4:]
-abilities=shade or '--abilities' in sys.argv[4:]
+skillfeed='--skill-feed' in sys.argv[4:]
+resident=skillfeed or '--resident' in sys.argv[4:]
+abilities=shade or resident or '--abilities' in sys.argv[4:]
 orders='--orders' in sys.argv[4:]
-battle=orders or abilities or '--battle' in sys.argv[4:]
+autoplay='--autoplay' in sys.argv[4:]
+battle=autoplay or orders or abilities or '--battle' in sys.argv[4:]
 screen='--screen' in sys.argv[4:]
 assert not (screen and battle)
 roster=screen or battle or '--roster' in sys.argv[4:]
@@ -58,11 +61,19 @@ if '--checked-point' in sys.argv[4:]:
  assert sys.argv[4:]==['--screen','--checked-point']
  old=build/'personal-web-bdcE1Q/build/expo-public-7ySxUJ'
  assert digest((old/'release.json').read_bytes())=='cac3fe6c71d5fcfa79e67c67c25bd04daf4af5343fcf3af651dc078ff1516843'
+if autoplay:
+ assert sys.argv[4:]==['--autoplay']
+ old=build/'personal-web-bdcE1Q/build/expo-public-BatYJt'
+ assert digest((old/'release.json').read_bytes())=='05b8afd770f2f56e2db1b6334a0872a83e7762b013a3d1f855f24cbf66cb49b6'
 if orders:
  assert sys.argv[4:]==['--orders']
  old=build/'personal-web-bdcE1Q/build/expo-public-S6UvR5'
  assert digest((old/'release.json').read_bytes())=='3bba6b8bf8d3c0b4d13f192496864079123e16ab91a2625e05e55be4c7f33953'
-if shade:
+if resident:
+ assert sys.argv[4:] in (['--resident'],['--skill-feed'])
+ old=web
+ assert digest((web/'release.json').read_bytes())=='0bf819675537cf493acc0f7ad499f8feb4c8fa86b46523989d2ccfb39f61cd68'
+elif shade:
  assert sys.argv[4:]==['--shade']
  old=web
 elif abilities:
@@ -150,9 +161,20 @@ if tables:
   before=build/'personal-server-BsxdIf'
   paths=['scripts/personal/ability-continuation.mjs']
   assert digest((before/paths[0]).read_bytes())=='e92e41a32905076b275bcfd6b3c83652a4e406d42ece8f917901fd55a071105e'
+ if resident:
+  before=build/'personal-server-vh8Wy9'
+  paths=['scripts/serve-wave4-pvp-engineering-v1.mjs']
+  assert digest((before/paths[0]).read_bytes())=='d43db546fe5cad8f44b54b21ae0a2a133dfb83a7fabdb8b3dfec45a5b1788111'
+ if skillfeed:
+  before=build/'personal-server-lei71H'
+  paths=['packages/room-runtime/in-memory-room-v1.mjs']
+  assert digest((before/paths[0]).read_bytes())=='d04abb86910f555e28083dd269b1a3fbeb77fa1853176918a6173df9b08f9776'
  if orders:
   before=build/'personal-server-ywWb7v'
   paths=["packages/authoritative-engine/transition-v1.mjs","packages/http-adapter/handler-v1.mjs","packages/room-runtime/in-memory-room-v1.mjs","scripts/serve-wave4-pvp-engineering-v1.mjs"]
+ if autoplay:
+  before=build/'personal-server-C5pI4o'
+  paths=['packages/room-runtime/in-memory-room-v1.mjs','scripts/serve-wave4-pvp-engineering-v1.mjs','scripts/support/after-commit.mjs','scripts/support/pd-rooms.mjs']
  for rel in paths:
   prior=digest((before/rel).read_bytes()) if (before/rel).exists() else None
   assert prior!=digest((folder/rel).read_bytes())
@@ -188,7 +210,7 @@ if health:
 summary={k:[v['old'],v['sha']] for k,v in files.items()}
 ident=digest(json.dumps(summary,sort_keys=True).encode())[:16]
 import zlib
-body=zlib.compress(json.dumps(dict(mode=mode,files=files,ident=ident,health=health,tables=tables,cards=cards,dual=dual,deck=deck,roster=roster,battle=battle,screen=screen,abilities=abilities,shade=shade,orders=orders)).encode(),6)
+body=zlib.compress(json.dumps(dict(mode=mode,files=files,ident=ident,health=health,tables=tables,cards=cards,dual=dual,deck=deck,roster=roster,battle=battle,screen=screen,abilities=abilities,shade=shade,orders=orders,autoplay=autoplay,resident=resident,skillfeed=skillfeed)).encode(),6)
 print(mode,ident,len(files),len(body),'health only' if health else nextweb['entry'],flush=True)
 if mode!='local':
  code=(here/'switch-site.py').read_text()

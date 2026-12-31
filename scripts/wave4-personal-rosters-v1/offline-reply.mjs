@@ -22,6 +22,24 @@ globalThis.fixtureDispatch=async(key,r,measure)=>{
 }
 registerHooks({load(url,context,load){
   const result=load(url,context)
+  if(process.env.PD_LOCAL_AUTOTURN==='1'&&url.endsWith('/scripts/support/pd-opponent.mjs')){
+    const src=String(result.source)
+    assert.match(src,/^ const port=type==='luna'.*$/m)
+    return {...result,source:src.replace(/^ const port=type==='luna'.*$/m,` const port={
+      async attachCredential({credentialBytes}){
+        if(Buffer.from(credentialBytes).toString()!=='ephemeral-fixture-only')throw Error('FIXTURE_ONLY')
+        return {ok:true,workerRef:'offline'}
+      },
+      async complete({providerRequest:r}){
+        const menu=r.promptNodes[0].content.menu
+        const pick=['finish_activation','deploy','pass'].map(kind=>menu.find(a=>(a.action?.actionType??a.actionType)===kind)).find(Boolean)
+        if(!pick)throw Error('FIXTURE_NO_ACTION')
+        await new Promise(resolve=>setTimeout(resolve,500))
+        return {usageReceipt:{requestId:r.requestId,status:200,requestedModel:profile.model,physicalAttempts:1,automaticRetries:0,
+          usage:{inputUnits:100,outputUnits:40,totalUnits:140}},output:{channels:{action:{id:pick.id,parameters:{}}}}}
+      },async close(){}
+    }`)}
+  }
   if(url.endsWith('/scripts/personal/preparation.mjs'))return {...result,source:String(result.source).replace('catch(e){const {body,status}=failure(e);',"catch(e){if(!e.status)console.error(String(e.stack).split('\\n').slice(0,5).join('\\n'));const {body,status}=failure(e);")}
   if(!url.endsWith('/scripts/personal/host.mjs'))return result
   const src=String(result.source)

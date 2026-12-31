@@ -24,8 +24,10 @@ if(web){
   const dest=join(root,'served')
   if(!existsSync(dest))symlinkSync(join(output,'served'),dest,'dir')
 }
+const capacity=process.argv.includes('--capacity')
+if(capacity)env.PD_BENCH='1'
 const server=fork('scripts/serve-wave4-pvp-engineering-v1.mjs',[data,'build/wave4-web/bench','--current-release-only','--ephemeral-port'],
-  {cwd:root,env,execArgv:['--import',resolve(import.meta.dirname,'offline-reply.mjs')]})
+  {cwd:root,env,execArgv:[...(capacity?['--max-semi-space-size=8','--max-old-space-size=508']:[]),'--import',resolve(import.meta.dirname,'offline-reply.mjs')]})
 let edge
 try{
   const [{port}]=await Promise.race([once(server,'message'),once(server,'exit').then(()=>{throw Error('ENGINE_STOPPED')})])
@@ -81,6 +83,37 @@ try{
   console.log('Gateway registration, new browser login, personal roster OK')
   const {setups}=await(await fetch(origin+prefix+'catalogue',{headers:{cookie}})).json()
   const auth=process.argv.includes('--grant')?{accountKey:true,provider:'deepseek',consent:true,ceiling:200000}:{apiKey:'ephemeral-fixture-only',consent:true,ceiling:200000}
+  if(capacity){
+    const s=setups.find(x=>x.minerals===2000)
+    const armyFor=id=>presets.find(x=>x.setupId===s.id&&x.army.factionCardId===id).army
+    async function launch(){
+      const start=await post('preparation/start',{...auth,id:randomUUID(),setupId:s.id,sourceHash:s.sourceHash,
+        missionRecordKey:s.missionRecordKey,deploymentRecordKey:s.deploymentRecordKey,seedId:'standard-d6-2',
+        acceptLowWalls:true,army:armyFor('terran_armed_forces'),mode:'specified',opponentArmy:armyFor('tal_darim')})
+      const {job}=await post('preparation/next',{...auth,...start.job})
+      assert.equal(job.state,'ready',job.problem)
+      const {match}=await post('preparation/launch',{...auth,...job})
+      const recoveryToken=new URLSearchParams(new URL(match.joinUrl).hash.slice(1)).get('recovery')
+      const r=await fetch(origin+'/starcraft-tmg-level3/api/v1/rooms/'+match.roomId+'/recovery-exchange',
+        {method:'POST',headers:{origin,cookie,'content-type':'application/json'},body:JSON.stringify({recoveryToken})})
+      const token=(await r.json()).result?.credential?.seatToken
+      assert(token,'seat exchange '+r.status)
+      return async()=>{
+        const res=await fetch(origin+prefix+'rooms/'+match.roomId+'/opponent',{headers:{origin,cookie,authorization:'Bearer '+token}})
+        const check=await res.json()
+        assert(check.ok&&check.configured&&check.revision===0)
+        return check.stateHash
+      }
+    }
+    const first=await launch(),original=await first()
+    assert(original)
+    console.log('First Standard room opened')
+    const pair=await Promise.all([launch(),launch()])
+    assert.equal(await first(),original)
+    for(const read of pair)assert(await read())
+    assert.equal(await first(),original)
+    console.log('Concurrent Standard rooms, cold restores, unchanged state and temporary credentials OK')
+  }else{
   for(const p of presets){
     const v=await post('armies/validate',{setupId:p.setupId,army:p.army})
     assert.equal(v.valid,true);console.log('Accepted',p.id)
@@ -173,6 +206,7 @@ try{
     }
   }
   if(full){assert.equal(reached.size,540);assert.equal(coverage.length,reached.size)}
+  }
 }finally{
   edge?.kill('SIGTERM')
   if(server.connected)server.disconnect()

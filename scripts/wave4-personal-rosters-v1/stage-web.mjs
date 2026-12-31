@@ -4,6 +4,7 @@ import path from 'node:path'
 import assert from 'node:assert/strict'
 import {unitEdits,copyEdits} from './stage-roster.mjs'
 import {stageScreen} from './stage-screen.mjs'
+import staticClone from './static-clone.cjs'
 import {openProduct} from '../wave4-luna-rosters-v1/product.mjs'
 const here=import.meta.dirname, root=path.resolve(here,'../..')
 const from=path.join(root,'build/expo-parity-1230-nZiSYY/committed')
@@ -14,7 +15,7 @@ const app='apps/starcraft-tmg-expo/'
 if(!again){
 fs.writeFileSync(path.join(out,'.personal-staging'),'local')
 for(const dir of ['apps','assets','content','packages','scripts','package.json']){
-  fs.cpSync(path.join(from,dir),path.join(out,dir),{recursive:true,filter:p=>!['node_modules','.npmrc','.env'].includes(path.basename(p))})
+  fs.cpSync(path.join(from,dir),path.join(out,dir),{mode:fs.constants.COPYFILE_FICLONE,recursive:true,filter:p=>!['node_modules','.npmrc','.env'].includes(path.basename(p))})
 }
 fs.symlinkSync(fs.realpathSync(path.join(from,app,'node_modules')),path.join(out,app,'node_modules'),'dir')
 }
@@ -229,6 +230,7 @@ change('../../scripts/build-public-expo/assemble.cjs',[
   [/^  edit\(lobby,'M\(data\);if\(data\.setups\.some'.*$/m,'  // Early setup selection is handled by product-match-lobby.web.tsx']
 ])
 const folder=path.join(out,'scripts/build-public-expo')
+fs.writeFileSync(path.join(folder,'assemble.cjs'),staticClone.install(folder))
 const manifest=JSON.parse(fs.readFileSync(path.join(folder,'web.json')))
 // The Web app exposes replay within a verified room. No study console module is bundled.
 delete manifest['learning-product-panel']
@@ -256,6 +258,7 @@ if(fs.existsSync(spec)){
 // Retain the original Metro factory validation before applying the table controls.
 fs.copyFileSync(path.join(here,'web-screen.cjs'),path.join(folder,'web-screen.cjs'))
 fs.copyFileSync(path.join(here,'web-table.cjs'),path.join(folder,'web-table.cjs'))
+fs.copyFileSync(path.join(here,'web-autoplay.cjs'),path.join(folder,'web-autoplay.cjs'))
 for(const file of ['apply-web.cjs','companion-entry.cjs']){
   const f='scripts/build-public-expo/'+file
   fs.writeFileSync(path.join(out,f),git('show',live+':'+f))

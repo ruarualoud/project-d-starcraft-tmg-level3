@@ -42,7 +42,7 @@ def quietWindow():
  # The viewer can start its next watch 75 ms after the previous one.
  # Sample more frequently for the one-file continuation update. Retain
  # the same idle age, empty queues and zero pool sockets on every check.
- fast=q.get('shade') or q.get('orders')
+ fast=q.get('shade') or q.get('orders') or q.get('autoplay') or q.get('resident')
  for step in range(1550 if fast else 320):
   if idle(log=step%(360 if fast else 80)==0):return True
   time.sleep(.035 if fast else .2)
@@ -107,6 +107,17 @@ if tables:
   assert abilities
   expected={'pool/scripts/personal/ability-continuation.mjs'}
   assert files['pool/scripts/personal/ability-continuation.mjs']['old']=='e92e41a32905076b275bcfd6b3c83652a4e406d42ece8f917901fd55a071105e'
+ if q.get('skillfeed'):
+  assert abilities and q.get('resident')
+  expected={'pool/packages/room-runtime/in-memory-room-v1.mjs'}
+  assert files[next(iter(expected))]['old']=='d04abb86910f555e28083dd269b1a3fbeb77fa1853176918a6173df9b08f9776'
+ elif q.get('resident'):
+  assert abilities
+  expected={'pool/scripts/serve-wave4-pvp-engineering-v1.mjs'}
+  assert files[next(iter(expected))]['old']=='d43db546fe5cad8f44b54b21ae0a2a133dfb83a7fabdb8b3dfec45a5b1788111'
+ if q.get('autoplay'):
+  assert battle and not abilities and not q.get('orders')
+  expected={'pool/'+k for k in ['packages/room-runtime/in-memory-room-v1.mjs','scripts/serve-wave4-pvp-engineering-v1.mjs','scripts/support/after-commit.mjs','scripts/support/pd-rooms.mjs']}
  if q.get('orders'):
   assert battle and not abilities
   expected={'pool/'+k for k in ["packages/authoritative-engine/transition-v1.mjs","packages/http-adapter/handler-v1.mjs","packages/room-runtime/in-memory-room-v1.mjs","scripts/serve-wave4-pvp-engineering-v1.mjs"]}

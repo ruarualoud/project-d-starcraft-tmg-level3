@@ -153,5 +153,5 @@ module.exports=function(name,source){
       'c["x-pd-companion-billing"]="deepseek-project";',
       '}}'].join('\n'))
   }
-  return source
+  return require('./web-autoplay.cjs')(name,source)
 }

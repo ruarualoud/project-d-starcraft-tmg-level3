@@ -11,6 +11,8 @@ import {setTimeout as sleep} from 'node:timers/promises'
 import {temporaryVault} from './fixture.mjs'
 import {readForRound} from './round-fixture.mjs'
 const isPublic=process.argv[2]==='--test-site'
+const offlineTurns=process.argv.includes('--offline-turns')
+if(offlineTurns&&isPublic)throw Error('OFFLINE_TURNS_LOCAL_ONLY')
 const site='https://192.144.128.100'
 const children=[],used=new Set()
 let grantTest,origin=site,invitation,identity,page,browser,step='',verified=false,room,latest
@@ -33,6 +35,7 @@ async function start(){
  const data=mkdtempSync(join(cwd,'build/wave4-web/browser-'))
  const env={PATH:process.env.PATH,SC_VAULT:temporaryVault(cwd),PD_INVITATION:invitation,NODE_OPTIONS:'--import='+resolve(import.meta.dirname,'offline-reply.mjs'),PD_WORKERS:'2',SC_PORT:await port(),SC_EDGE:await port()}
  origin=env.SC_ORIGIN='http://127.0.0.1:'+env.SC_EDGE
+ if(offlineTurns){env.PD_LOCAL_AUTOTURN='1';env.PD_WORKERS='1'}
  grantTest=async uid=>{
    const {grantStore}=await import(join(cwd,'scripts/personal/grant.mjs'))
    grantStore(data).provision(uid,'ephemeral-fixture-only')
@@ -60,7 +63,15 @@ const click=label=>plain(label).first().click()
 async function fresh(){
  if(page)await page.context().close()
  const ctx=await browser.newContext({locale:'zh-CN',viewport:{width:1480,height:1050}})
- if(!isPublic)await ctx.route('**/opponent',route=>route.request().method()==='POST'?route.abort():route.continue())
+ if(!isPublic)await ctx.route('**/opponent',route=>{
+   const req=route.request()
+   if(req.method()!=='POST')return route.continue()
+   if(!offlineTurns||new URL(req.url()).origin!==origin)return route.abort()
+   const data=req.postDataJSON()
+   if(data.pause)return route.continue()
+   if(data.stream!==1||!Number.isSafeInteger(data.limit)||!data.consent)return route.abort()
+   return route.continue({postData:JSON.stringify({...data,limit:Math.min(3,data.limit)})})
+ })
  page=await ctx.newPage()
  page.setDefaultTimeout(isPublic?47000:12000)
  page.on('pageerror',e=>console.log('pageerror',e.name))
@@ -550,7 +561,7 @@ async function command(c){
   }
   const own=page.getByRole('button',{name:'雷诺中线火力网',exact:true})
   await own.click()
-  await page.getByRole('button',{name:/^本图对抗 .*(Daelaam|Templar Caste|Tal'darim|Nerazim|Khalai)$/}).first().click()
+  await page.getByRole('button',{name:/^本图对抗 .*(塔达林|达拉姆|圣堂武士阶层|奈拉齐姆|卡莱|Daelaam|Templar Caste|Tal'darim|Nerazim|Khalai)$/}).first().click()
   await page.getByTestId('model-'+c).click()
   const input=page.getByPlaceholder(c==='luna'?/^OpenAI .*Luna API Key/:/^DeepSeek API Key/)
   await input.waitFor()

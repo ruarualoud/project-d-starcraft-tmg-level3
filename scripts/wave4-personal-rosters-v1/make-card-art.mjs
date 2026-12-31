@@ -3,6 +3,7 @@
 import {readFileSync,mkdirSync,writeFileSync,existsSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {createHash} from 'node:crypto'
+import staticClone from './static-clone.cjs'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
@@ -65,14 +66,16 @@ if(!output){
  const prefix='assets/deck-v1/'
  mkdirSync(join(output,'served',prefix),{recursive:true})
  let bytes=0
+ const put=staticClone.writer(output)
  for(const [id,row] of Object.entries(rows)){
   assert(/^[a-z0-9_]+$/.test(id))
   const data=readFileSync(join(dir,id+'.webp')),name=prefix+id+'.webp'
   assert.equal(sha(data),row.sha)
-  writeFileSync(join(output,'served',name),data)
+  put(join(output,'served',name),data,join(dir,id+'.webp'))
   release.files[name]={new:row.sha}
   bytes+=data.length
  }
  writeFileSync(file,JSON.stringify(release,null,2)+'\n')
  console.log('Installed',Object.keys(rows).length,bytes)
+ put.report()
 }
