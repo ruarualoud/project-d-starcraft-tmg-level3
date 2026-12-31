@@ -14,7 +14,8 @@ mode=sys.argv[1]
 assert mode in ['stage','release','status','local']
 os.chdir(show)
 folder,web=args
-battle='--battle' in sys.argv[4:]
+abilities='--abilities' in sys.argv[4:]
+battle=abilities or '--battle' in sys.argv[4:]
 screen='--screen' in sys.argv[4:]
 assert not (screen and battle)
 roster=screen or battle or '--roster' in sys.argv[4:]
@@ -39,6 +40,9 @@ if battle:
 if screen:
  old=build/'personal-web-tgpXsn/build/expo-public-6Ud7Rj'
  assert digest((old/'release.json').read_bytes())=='a52b7aa2fdb82a15a1995e520b0d4f875fc7962fc4317923777a8571b160a61e'
+if abilities:
+ old=build/'personal-web-tgpXsn/build/expo-public-4Idyub'
+ assert old==web
 previous=load(old/'release.json')['files']
 nextweb=load(web/'release.json')
 html=set(k for k in load((show/'latency30-XH3SX1/public12' if cards else old)/'transition.json')['files'] if k.endswith('.html'))
@@ -99,6 +103,24 @@ if tables:
  if battle:
   before=build/'personal-server-sDg69i'
   paths=['scripts/support/pd-rooms.mjs','scripts/personal/seat-companion.mjs']
+ if abilities:
+  before=build/'personal-server-4LBtgW'
+  paths=[
+  "scripts/serve-wave4-pvp-engineering-v1.mjs",
+  "scripts/personal/host.mjs",
+  "scripts/personal/abilities.mjs",
+  "scripts/personal/ability-continuation.mjs",
+  "scripts/support/wave4-pvp-scoped-table-v1.mjs",
+  "scripts/support/wave3-room-boundary-fixture-v1.mjs",
+  "packages/authoritative-engine/transition-v1.mjs",
+  "packages/product-composition/official-current-product-match-runtime-v1.mjs",
+  "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+  "packages/product-composition/official-pvp-roster-support-v1.mjs",
+  "packages/product-composition/official-release-roster-state-v2.mjs",
+  "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
+  "packages/product-composition/official-personal-transport-runtime-v1.mjs",
+  "packages/product-composition/official-battlefield-asset-family-adapter-v1.mjs"
+]
  for rel in paths:
   prior=digest((before/rel).read_bytes()) if (before/rel).exists() else None
   assert prior!=digest((folder/rel).read_bytes())
@@ -121,7 +143,8 @@ for k,v in nextweb['files'].items():
  assert k in html or (k.startswith(('_expo/static/','assets/')) and k.endswith(('.js','.br','.css','.png','.ttf','.woff','.woff2','.webp')))
  add('web/'+k,web/'served'/k,prior)
  assert files['web/'+k]['sha']==v['new']
-assert html==set(k[4:] for k in files if k.endswith('.html'))
+if abilities:assert not any(k.startswith('web/') for k in files)
+else:assert html==set(k[4:] for k in files if k.endswith('.html'))
 if roster:
  assert {k for k in files if not k.startswith('web/')}==({'pool/'+k for k in paths} if battle else set())
  assert all(k[4:] in html or re.fullmatch(r'web/_expo/static/js/web/(?:entry|pages|extras|companion)-[a-f0-9]{32}\.js(?:\.br)?',k) for k in files if k.startswith('web/'))
@@ -133,7 +156,7 @@ if health:
 summary={k:[v['old'],v['sha']] for k,v in files.items()}
 ident=digest(json.dumps(summary,sort_keys=True).encode())[:16]
 import zlib
-body=zlib.compress(json.dumps(dict(mode=mode,files=files,ident=ident,health=health,tables=tables,cards=cards,dual=dual,deck=deck,roster=roster,battle=battle,screen=screen)).encode(),6)
+body=zlib.compress(json.dumps(dict(mode=mode,files=files,ident=ident,health=health,tables=tables,cards=cards,dual=dual,deck=deck,roster=roster,battle=battle,screen=screen,abilities=abilities)).encode(),6)
 print(mode,ident,len(files),len(body),'health only' if health else nextweb['entry'],flush=True)
 if mode!='local':
  code=(here/'switch-site.py').read_text()

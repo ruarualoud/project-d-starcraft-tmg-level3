@@ -174,5 +174,7 @@ edit('packages/secure-provider-runtime/companion-live-provider-v1.mjs',[
   ["workerPort=createStarcraftTmgProviderEgressWorkerPortV1(","workerPort=useLuna?lunaPort():createStarcraftTmgProviderEgressWorkerPortV1("],
   ['complete:request=>workerPort.complete(request)',"complete:request=>meter?meter.submit('companion',request.providerRequest,()=>workerPort.complete(request)):workerPort.complete(request)"]
 ])
+import {stageAbilities} from './stage-abilities.mjs'
+stageAbilities(out)
 fs.writeFileSync(target('.personal-staging'),'local',{flag:'wx'})
 console.log(out)

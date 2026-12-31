@@ -65,10 +65,12 @@ dual=q.get('dual',False)
 deck=q.get('deck',False)
 roster=q.get('roster',False)
 battle=q.get('battle',False)
+abilities=q.get('abilities',False)
+if abilities:assert battle and not q.get('screen') and all(k.startswith('pool/') for k in files)
 if q.get('screen'):assert roster and not battle
 if battle:assert roster
 if roster:
- assert deck and len([k for k in files if k.endswith('.html')])==12
+ assert deck and len([k for k in files if k.endswith('.html')])==(0 if abilities else 12)
  assert all(k.endswith('.html') or k.startswith('web/_expo/static/js/web/') for k in files if k.startswith('web/'))
 if deck:assert dual
 if dual:assert tables and cards
@@ -81,6 +83,22 @@ if tables:
  if deck:
   expected={'pool/scripts/support/pd-rooms.mjs','pool/scripts/personal/seat-companion.mjs'} if battle else set()
   assert len([k for k in files if re.fullmatch(r'web/assets/deck-v1/[a-z0-9_]{2,64}\.webp',k)])==(0 if roster else 76)
+ if abilities:expected={'pool/'+k for k in [
+  "scripts/serve-wave4-pvp-engineering-v1.mjs",
+  "scripts/personal/host.mjs",
+  "scripts/personal/abilities.mjs",
+  "scripts/personal/ability-continuation.mjs",
+  "scripts/support/wave4-pvp-scoped-table-v1.mjs",
+  "scripts/support/wave3-room-boundary-fixture-v1.mjs",
+  "packages/authoritative-engine/transition-v1.mjs",
+  "packages/product-composition/official-current-product-match-runtime-v1.mjs",
+  "packages/product-composition/official-unit-lifecycle-family-adapter-v1.mjs",
+  "packages/product-composition/official-pvp-roster-support-v1.mjs",
+  "packages/product-composition/official-release-roster-state-v2.mjs",
+  "packages/product-composition/official-characteristic-status-component-runtime-v2.mjs",
+  "packages/product-composition/official-personal-transport-runtime-v1.mjs",
+  "packages/product-composition/official-battlefield-asset-family-adapter-v1.mjs"
+]}
  assert {k for k in files if not k.startswith('web/')}==expected
  assert all((deck and re.fullmatch(r'web/assets/deck-v1/[a-z0-9_]{2,64}\.webp',k)) or re.fullmatch(r'web/(?:_expo/static/js/web/(?:entry|pages|extras|companion)-[a-f0-9]{32}\.js(?:\.br)?|assets/field-v1/(?:skirmish-d3-[1-3]|standard-d6-[1-6])\.webp|(?:\(tabs\)/)?(?:index|army|prepare|match|settings|tools|room/\[roomId\])\.html)',k) for k in files if k.startswith('web/'))
 if health:assert set(files)=={'pool/scripts/personal/host.mjs','pool/scripts/personal/preparation.mjs'}
@@ -143,7 +161,7 @@ for attempt in range(61):
  if attempt==60 or battle:
   print('BUSY');sys.exit(0)
  time.sleep(5)
- if not health and (hashfile(web/'index.html')!=files['web/index.html']['old'] or (selected and hashfile(edge)!=files[selected[0]]['old'])):
+ if not abilities and not health and (hashfile(web/'index.html')!=files['web/index.html']['old'] or (selected and hashfile(edge)!=files[selected[0]]['old'])):
   print('BASE_CHANGED');sys.exit(0)
 def install(dest,data):
  dest.parent.mkdir(parents=True,exist_ok=True,mode=0o755)
