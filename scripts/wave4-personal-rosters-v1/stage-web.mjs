@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 import {unitEdits,copyEdits} from './stage-roster.mjs'
+import {openProduct} from '../wave4-luna-rosters-v1/product.mjs'
 const here=import.meta.dirname, root=path.resolve(here,'../..')
 const from=path.join(root,'build/expo-parity-1230-nZiSYY/committed')
 const again=process.argv[2]
@@ -30,6 +31,15 @@ for(const name of ['official-faq-f3-movement-battlefield-deployment-binding-v1.m
   fs.copyFileSync(path.join(from,'../trial/content',name),path.join(out,'content',name))
 }
 fs.cpSync(path.join(here,'ui'),path.join(out,app,'personal'),{recursive:true})
+// Only public printed cards, keyed to the *same* frozen record as the visible piece.
+const {cat,release}=await openProduct()
+const book=Object.fromEntries(cat.units.map(({id,name,upgrades,printedStats})=>{
+  const key='army_units:'+id, unit=release.dataset.recordsByKey[key]
+  assert(unit.sourceRecordHash&&unit.payloadHash&&upgrades)
+  return [key,{hash:unit.sourceRecordHash,payload:unit.payloadHash,name,upgrades,printedStats}]
+}))
+assert.equal(book['army_units:jim_raynor'].upgrades.filter(u=>!u.weapon).length,3)
+fs.writeFileSync(path.join(out,app,'personal/unit-book.json'),JSON.stringify(book))
 function change(name,edits,to=name){
   let src=fs.readFileSync(path.join(name.startsWith('../../')||name==='app/prepare.tsx'?out:from,app,name),'utf8')
   for(const [before,after] of edits){
@@ -138,7 +148,7 @@ change('components/battlefield/dual-draft-panel.tsx',[
   ['<MapCard seed={d.seedId}/>', '<MapPreview key={d.seedId+JSON.stringify(d.selected)} seed={d.seedId} seat={d.colour?.[side]} mission={table?.aiMissionCards?.[d.selected?.missions??""]} deployment={table?.aiDeployments?.[d.selected?.deployments??""]}/>']
 ])
 change('app/(tabs)/match.tsx',[
-  ['import { LearningConsolePanel } from "@/components/battlefield/learning-console-panel";',"import {MatchReview} from '@/personal/MatchReview'"],
+  ['import { LearningConsolePanel } from "@/components/battlefield/learning-console-panel";',"import '@/personal/BattleTools'\nimport {MatchReview} from '@/personal/MatchReview'"],
   [' | "learning";',';'],
   ['const [showLobby, setShowLobby]', 'useEffect(()=>{if(!connection.roomId&&surface==="room")setSurface("battle")},[connection.roomId,surface]);\n  const [showLobby, setShowLobby]'],
   [/            \{ key: "room", label: .*\n            \{ key: "learning", label: .*/, '            ...(connection.roomId?[{key:"room" as const,label:zh?"房间与规则":"Room & rules"}]:[]),'],
@@ -222,4 +232,20 @@ if(fs.existsSync(spec)){
   fs.writeFileSync(path.join(folder,'web.json'),JSON.stringify(manifest,null,2))
   fs.writeFileSync(path.join(folder,'web/product-match-lobby.patch'),'--- a/lobby\n+++ b/lobby\n@@ -1,1 +1,1 @@\n '+manifest['product-match-lobby'].firstLine+'\n')
 }
+// Retain the original Metro factory validation before applying the table controls.
+fs.copyFileSync(path.join(here,'web-table.cjs'),path.join(folder,'web-table.cjs'))
+for(const file of ['apply-web.cjs','companion-entry.cjs']){
+  const f='scripts/build-public-expo/'+file
+  fs.writeFileSync(path.join(out,f),git('show',live+':'+f))
+}
+change('../../scripts/build-public-expo/apply-web.cjs',[
+  ['const updated = applyDiff(formatted, edits);','let updated = applyDiff(formatted, edits);'],
+  ['assert.equal(sha(updated), spec.output, name);',"assert.equal(sha(updated), spec.output, name);\n    updated=require('./web-table.cjs')(name,updated);"],
+  ['normalized:spec.output','normalized:sha(updated)']
+])
+change('../../scripts/build-public-expo/companion-entry.cjs',[
+  ['return {dock,panel,dependencies};',[
+    "edit(panel,'Ue.configured?0===Ue.remainingDispatches','Ue.configured?Ue.accountGrant?\"已关联账号 DeepSeek · 每次发送或继续前确认项目付费\":0===Ue.remainingDispatches');",
+    'return {dock,panel,dependencies};'].join('\n')]
+])
 console.log(out)

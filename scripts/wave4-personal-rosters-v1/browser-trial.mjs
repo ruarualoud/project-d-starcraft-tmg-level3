@@ -122,7 +122,9 @@ async function command(c){
   await page.getByTestId('product-start-match').click()
   await plain('已连接权威房间').first().waitFor({timeout:175000})
   console.log('account-funded mock room entered')
- }else if(c==='check-dual'||c==='play-dual'){
+ }else if(c==='check-dual'||c==='play-dual'||c==='check-battle'){
+  const battle=c==='check-battle'
+  if(battle)check(!isPublic&&!!grantTest&&identity,'LOCAL_ONLY')
   const api='/starcraft-tmg-level3/product/v1/'
   const std=(await page.evaluate(async api=>(await (await fetch(api+'catalogue')).json()).setups,api)).find(s=>s.minerals===2000)
   const {maps,missions,deployments}=std.draftCards
@@ -137,7 +139,8 @@ async function command(c){
   console.log('Standard PvP 6 maps, 7 missions, 7 deployments and lobby OK')
   if(c==='check-dual')return true
   check(!isPublic&&identity,'LOCAL_ONLY')
-  const lists=JSON.parse(readFileSync(resolve(process.argv[2],'scripts/personal/presets.json'))).filter(a=>a.setupId===std.id).slice(0,2).map(a=>a.army)
+  const presets=JSON.parse(readFileSync(resolve(process.argv[2],'scripts/personal/presets.json'))).filter(a=>a.setupId===std.id)
+  const lists=battle?['tal_darim','tal_darim','raynor_s_raiders'].map((id,i)=>({...presets.find(a=>a.id==='luna-2000-'+id).army,name:'试验军表 '+i})):presets.slice(0,2).map(a=>a.army)
   const saved=await page.evaluate(async ({api,lists})=>{
    const post=async (route,b)=> (await fetch(api+'vault/'+route,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)})).json()
    const {user}=await post('session',{})
@@ -148,17 +151,18 @@ async function command(c){
    return true
   },{api,lists})
   check(saved,'SAVE')
+  if(battle)await grantTest(await page.evaluate(async api=>(await (await fetch(api+'vault/session',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).json()).user.id,api))
   await page.reload()
   await click('人人对战')
   await page.getByTestId('product-setup-'+std.id).click()
-  await page.getByRole('button',{name:/^交错防线/}).first().click()
+  await page.getByRole('button',{name:battle?/^双泉裂谷/:/^交错防线/}).first().click()
   await create.click()
   const draft=page.getByTestId('dual-draft')
   await draft.waitFor({timeout:60000})
   const tap=async id=>page.getByTestId('draft-'+id).click()
   await tap('dual0')
   check(await draft.locator('[data-testid^="game-card-"]').count()===14,'DRAFT_CARDS')
-  for(const [id,name] of Object.entries({...missions,...deployments})){
+  if(!battle)for(const [id,name] of Object.entries({...missions,...deployments})){
    const card=draft.getByTestId('game-card-'+name)
    const title=card.getByText(missions[id]?'查看完整任务卡':'在地图上查看部署',{exact:true})
    await title.click()
@@ -174,8 +178,8 @@ async function command(c){
    }
    await card.getByText('收起',{exact:true}).first().click()
   }
-  console.log('Dual list all 14 cards expand, original rules and overlays OK')
-  for(const key of [m[6],m[4],d[0],d[3]])await tap('dual0'+key)
+  if(!battle)console.log('Dual list all 14 cards expand, original rules and overlays OK')
+  for(const key of [m[battle?0:6],m[4],d[0],d[3]])await tap('dual0'+key)
   await tap('dual1')
   for(const key of [m[3],m[5],d[3],d[5]])await tap('dual1'+key)
   await page.reload()
@@ -200,13 +204,14 @@ async function command(c){
    console.log('Second browser signed in')
    await second.goto(link,{waitUntil:'domcontentloaded'})
    const two=id=>second.getByTestId('draft-'+id).click({timeout:30000})
-   await two('dual0')
+   const first=battle?'dual2':'dual0'
+   await two(first)
    console.log('Invitation accepted')
    await two('copy')
    await second.getByTestId('draft-copy-note').waitFor()
    await two('copy')
    check(await second.getByTestId('draft-copy-note').count()===0,'CANCEL_COPY')
-   for(const k of [m[6],m[1],d[0],d[4]])await two('dual0'+k)
+   for(const k of [m[battle?0:6],m[1],d[0],d[4]])await two(first+k)
    await two('copy')
    await second.reload()
    await second.getByTestId('draft-copy-note').waitFor()
@@ -233,7 +238,7 @@ async function command(c){
     await options[i].click()
     return seats[i]
    }
-   await actor('red')
+   await actor(battle?'blue':'red')
    await actor('missions')
    for(const pool of ['missions','deployments']){
     const picker=await actor(pool+'player1-1')
@@ -244,8 +249,10 @@ async function command(c){
    for(const seat of seats){
     const approve=seat.getByTestId('draft-approve')
     await approve.waitFor({timeout:25000})
-    check((await approve.innerText()).includes('同意低墙约定'),'AGREEMENT_BUTTON')
-    check((await seat.getByTestId('dual-draft').innerText()).includes('wall-3-southeast'),'AGREEMENT_WALL')
+    if(!battle){
+      check((await approve.innerText()).includes('同意低墙约定'),'AGREEMENT_BUTTON')
+      check((await seat.getByTestId('dual-draft').innerText()).includes('wall-3-southeast'),'AGREEMENT_WALL')
+    }
     await approve.click()
    }
    console.log('Two browsers locked, revealed, banned duplicates and agreed terrain')
@@ -255,6 +262,7 @@ async function command(c){
     await s.waitForURL(u=>u.pathname==='/match',{timeout:90000})
    }
    console.log('Desktop and mobile both entered the table')
+   if(battle)await (await import('./battle-browser.mjs')).exerciseTable(page,second)
   }finally{await guest.close()}
  }else if(c==='check-units'){
   if(isPublic)check(verified,'BUILD_HASH')

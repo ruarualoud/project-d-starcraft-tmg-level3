@@ -136,6 +136,12 @@ edit('scripts/serve-wave4-pvp-engineering-v1.mjs',[
   ["try{return await newAi({request,setupFor,compileArmy,catalogueFor,withRoom,origin:process.env.SC_ORIGIN||server.origin,json})}","try{return json({ok:false,reason:'AI_PREPARATION_REQUIRED'},409)}"]
 ])
 edit('scripts/support/pd-rooms.mjs',[
+  ["export async function openExtras", "import {seatCompanion} from '../personal/seat-companion.mjs'\nexport async function openExtras"],
+  ["let companion,persistence,loading,driving=false","const seatAI=seatCompanion({ai,keys,directory:path.dirname(path.dirname(target))})\n let companion,persistence,loading,driving=false"],
+  ["try{return await keys.use(seat,'companion'", "try{return await seatAI.use(seat,'companion'"],
+  ["return companion.handle({...request,query:q})","return seatAI.run(headers,pathname,()=>companion.handle({...request,query:q}))"],
+  ["if(method==='GET')return json({ok:true,provider:status(s)})","if(method==='GET')return json({ok:true,provider:seatAI.status(s,headers,status(s))})"],
+  ["return json({ok:true,provider:status(s)})","return json({ok:true,provider:seatAI.status(s,headers,status(s))})"],
   ["function example(setup,index,cat)","export function example(setup,index,cat)"],
   ["{native,seats,roomId,root,target,ai,readKey}","{native,seats,roomId,root,target,ai,readKey,plan,jobId,meter,grantOwner,provider='deepseek'}"],
   ["export async function openExtras","import {luna} from '../personal/models.mjs'\nexport async function openExtras"],

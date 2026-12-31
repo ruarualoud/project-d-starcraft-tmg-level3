@@ -4,7 +4,12 @@
 
 ## 2026-12-31 版本与复核
 
-- 最新网页版本 `f0374a5223d5c03c` 接回 45 个单位的原图和大卡，在小队、大队和切换编制时显示人口。双表赛可以选一份后点「复制为第二表」，两表共用选牌。详见[本次实测](site-report.md)。以下清单对应本版之前的基线。
+当前测试服版本为 `20d4714b4459207b`，详见[双端验证及原房复核](site-report.md)。
+
+- 战桌的「单位」页从同版本冻结数据读取公开技能和武器数值。用棋子的 `equipment` 和 `selectedUpgradeNames` 区分实装、替换和其他武器资料。预备队每行显示规模、人口和升级，点「升级效果与技能」查看正文。己方备注仅存在当前浏览器，按房间、席位和单位实例隔离，清空并保存即可移除。参考说明不授予行动权限。
+- 开始回合时，仅当前席位页面可见且唯一动作是无选择的确定性任务结算时，自动走签收通道。先手、分支、随机任务和反应保持手动。塔达林在移动阶段先部署或激活单位，结束激活前依裁判菜单使用「前置水晶塔」，在地面层选距所有敌方模型超过 10″ 的空位。
+- 人人房的副官优先使用本席自己的设置。已授权账号在选用 DeepSeek 且没有个人 Key 时，按次确认使用项目凭据。服务端从门禁确认的账号读取授权，仅供本次请求。其他账号和其他供应商不会继承授权。
+- 网页版本 `f0374a5223d5c03c` 接回 45 个单位的原图和大卡，在小队、大队和切换编制时显示人口。双表赛可以选一份后点「复制为第二表」，两表共用选牌。详见[本次实测](site-report.md)。以下清单对应本版之前的基线。
 
 - [测试服验收记录](site-report.md)对应服务端 `da8793ce7ea1a4c8` 和网页 `9f51eaeefee35487`。仓内保留[网页文件摘要](release-1231/web.json)和[卡图定位及摘要](release-1231/cards.json)。前者覆盖导出目录的 211 个静态文件，本次增量发布更新了其中 96 个文件。
 - 账号与人机源码在 [server](server) 和 [ui](ui)。[军表预设](../wave4-luna-rosters-v1/presets.json)与[场景推荐](../wave4-luna-rosters-v1/coverage.json)可以直接交给组装脚本，无需重新调用模型。原始模型回执、临时验收目录、房间数据、账号库与密钥均留在版本库外。文中指向 `build/`、`checks/` 的链接供原构建机复查。
@@ -64,7 +69,10 @@ node opponent-test.mjs "$server"
 node cold-check.mjs "$server"
 web=$(node stage-web.mjs)
 (cd "$web" && node scripts/build-public-expo/index.cjs)
+node battle-test.mjs "$server" "$(ls -dt "$web"/build/expo-public-* | head -1)"
 ```
+
+本地导出补齐地图、选卡资源并链接 served 后，在本机 `node browser-trial.mjs "$server"` 中输入 `enter|claim|check-battle`。该命令只接受本地合成账号。它用两种屏宽完成双表开局、部署、放塔、查看对方雷诺、检查副官确认以及备注恢复。在浏览器截断发送请求，不会调用付费模型。
 
 完整 Web 导出后需运行 `node make-previews.mjs "$server" "$output"`，其中 output 为本次导出目录。该步骤核对 9 张原图哈希并写入发布清单。如需验证静态资源，在新的本机服务器目录上将 --web=构建产物目录 传给 smoke.mjs。目录应指向包含 release.json 的 expo-public-*。本次 [构建清单](../../build/personal-web-tgpXsn/build/expo-public-UBUtlK/release.json) 与 [网关及冷检查](../../build/personal-server-8UA3LK/build/wave4-web/smoke-8lZzL6/checkpoint/boundary.json) 仅存本机。
 

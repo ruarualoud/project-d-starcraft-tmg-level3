@@ -21,11 +21,26 @@ engine='pd-sc-test'
 def active():
  assert cmd('systemctl','is-active',door,engine,'caddy').splitlines()==['active']*3
  return [service(u,'MainPID') for u in (door,engine,'caddy')]
-def idle():
+def idle(log=True):
  sockets=cmd('ss','-Htn','state','established','( sport = :5492 or dport = :5492 or sport = :5484 or dport = :5484 )')
  age=int(time.time()-max(f.stat().st_mtime for f in P('/var/lib/pd-sc-test/invited/rooms').glob('*/*.sqlite*') if f.is_file()))
+ if q.get('battle') and q.get('tables') and q.get('roster'):
+  # Only the pool restarts. Idle Caddy -> door keep-alives on the untouched
+  # gateway can persist indefinitely between the client's read-only polls.
+  # Require no pool socket in either direction and no queued gateway data.
+  rows=[s.split() for s in sockets.splitlines()]
+  poolActive=any(any(addr.endswith(':5484') for addr in r[2:4]) for r in rows)
+  queued=any(int(r[0]) or int(r[1]) for r in rows)
+  if log or not (poolActive or queued):print('connections',len(rows),'pool busy',poolActive,'queued',queued,'idle seconds',age,flush=True)
+  return not poolActive and not queued and age>=180
  print('connections',len(sockets.splitlines()),'idle seconds',age,flush=True)
  return not sockets and age>=180
+def quietWindow():
+ if not q.get('battle'):return idle()
+ for step in range(320):
+  if idle(log=step%80==0):return True
+  time.sleep(.2)
+ return False
 initial=active()
 edge=d/'edge.mjs'
 print('edge',hashfile(edge)[:12],'web',hashfile(web/'index.html')[:12],flush=True)
@@ -47,9 +62,11 @@ cards=q.get('cards',False)
 dual=q.get('dual',False)
 deck=q.get('deck',False)
 roster=q.get('roster',False)
+battle=q.get('battle',False)
+if battle:assert roster
 if roster:
  assert deck and len([k for k in files if k.endswith('.html')])==12
- assert all(k.startswith('web/') and (k.endswith('.html') or k.startswith('web/_expo/static/js/web/')) for k in files)
+ assert all(k.endswith('.html') or k.startswith('web/_expo/static/js/web/') for k in files if k.startswith('web/'))
 if deck:assert dual
 if dual:assert tables and cards
 if tables:
@@ -59,7 +76,7 @@ if tables:
  if cards:expected={'pool/scripts/serve-wave4-pvp-engineering-v1.mjs','pool/scripts/personal/missions.mjs','pool/scripts/personal/generator.mjs','pool/packages/product-composition/official-skirmish-500-room-factory-v1.mjs','pool/packages/product-composition/official-standard-room-factory-v1.mjs'}
  if dual:expected={'pool/scripts/serve-wave4-pvp-engineering-v1.mjs','pool/scripts/support/human-dual-draft-v1.mjs','pool/scripts/personal/tournament.mjs','pool/scripts/support/wave4-turret-room-v1.mjs','pool/packages/product-composition/official-current-product-match-runtime-v1.mjs'}
  if deck:
-  expected=set()
+  expected={'pool/scripts/support/pd-rooms.mjs','pool/scripts/personal/seat-companion.mjs'} if battle else set()
   assert len([k for k in files if re.fullmatch(r'web/assets/deck-v1/[a-z0-9_]{2,64}\.webp',k)])==(0 if roster else 76)
  assert {k for k in files if not k.startswith('web/')}==expected
  assert all((deck and re.fullmatch(r'web/assets/deck-v1/[a-z0-9_]{2,64}\.webp',k)) or re.fullmatch(r'web/(?:_expo/static/js/web/(?:entry|pages|extras|companion)-[a-f0-9]{32}\.js(?:\.br)?|assets/field-v1/(?:skirmish-d3-[1-3]|standard-d6-[1-6])\.webp|(?:\(tabs\)/)?(?:index|army|prepare|match|settings|tools|room/\[roomId\])\.html)',k) for k in files if k.startswith('web/'))
@@ -119,8 +136,8 @@ def check():
   assert prior==v['old'] or (prior==v['sha'] and not v['old']),k
 check()
 for attempt in range(61):
- if idle():break
- if attempt==60:
+ if quietWindow():break
+ if attempt==60 or battle:
   print('BUSY');sys.exit(0)
  time.sleep(5)
  if not health and (hashfile(web/'index.html')!=files['web/index.html']['old'] or (selected and hashfile(edge)!=files[selected[0]]['old'])):
@@ -168,7 +185,7 @@ def apply(k):
  changed.append(k)
  install(dst,(stage/'incoming'/k).read_bytes())
 check()
-if not idle():print('BUSY');sys.exit(0)
+if not quietWindow():print('BUSY');sys.exit(0)
 doorTouched=engineTouched=False
 try:
  for k in keys:
@@ -176,8 +193,8 @@ try:
  if not health and not cfg.exists():
   install(cfg,conf)
   cmd('systemctl','daemon-reload')
- if not idle():raise RuntimeError('BUSY_BEFORE_SWITCH')
- if not deck:
+ if not quietWindow():raise RuntimeError('BUSY_BEFORE_SWITCH')
+ if not deck or battle:
   engineTouched=True
   cmd('systemctl','restart',engine)
  probe(5484)
@@ -188,7 +205,8 @@ try:
  probe(5492)
  for k in keys:
   if k.endswith('.html'):apply(k)
- if deck:assert active()==initial
+ if deck and not battle:assert active()==initial
+ if battle:assert active()[0]==initial[0] and active()[1]!=initial[1]
  assert active()[2]==initial[2]
  assert all(hashfile(locate(k))==files[k]['sha'] for k in keys)
  (stage/'released').write_bytes(manifest)
