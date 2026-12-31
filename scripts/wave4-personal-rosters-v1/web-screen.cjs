@@ -26,10 +26,42 @@ module.exports=function(source){
  const screen='globalThis.__pdScreen'
  const view=(component,props)=>'(0,te.jsx)('+screen+'.'+component+',{'+props+'})'
  const skill=screen+'.Skill'
+ before('const Ks = async (e, t = !1) => {',[
+  'const [orderCheck,setOrderCheck]=_.useState(null);',
+  'const checkKey=JSON.stringify([Bs,Ee.legalSpace?.legalSpaceHash,Je,skillMember?.point]);',
+  'const checked=orderCheck?.key===checkKey?orderCheck:null;',
+  'const checkOrder=async(domainId,parameters,title)=>{',
+  ' if(!domainId||!Dn||!Cn||!Vn||Ps.current||xa||jt||!pn.seatKey)return;',
+  ' Ps.current=true;kt("preview");setOrderCheck(null);Dt(null);At("正在校验"+title+"，不会提交。");',
+  ' try{',
+  '  const reply=await Ce({type:"preview_parameterized",domainId,parameters,checkOnly:true});',
+  '  if(Ns.current!==Bs){At(null);return}',
+  '  const ok=!!(reply.ok&&reply.checkedOnly);',
+  '  const text=ok?title+"校验通过，尚未提交。":title+"未提交 · "+(reply.ok?"请刷新行动":se(reply,n));',
+  '  if(Je){setOrderCheck({key:checkKey,ok,text});Dt(null);At(null);return}',
+  '  if(ok){At(text);return} At(null);Dt(text);',
+  ' }catch{At(null);Dt("校验不可用，本手未提交。")}finally{Ps.current=false;kt(null)}',
+  '};\n'].join('\n'))
+ before('!da && (0, te.jsxs)(S.default, {\n                  style: Te.wrapRow,\n                  children: [pa.length',[
+  'Yi&&da?.domain?.support==="parameterless"&&Cn&&Vn&&!xa&&!Je&&(0,te.jsx)(ke,{',
+  'compact:true,disabled:!Dn||jt!==null,label:n?"预检结束激活":"Check end activation",',
+  'onPress:()=>checkOrder(da.domain.domainId,{},"结束激活")}),'].join(''))
+ before('onPlacementDraft: Yi ? Xe : void 0,',
+  'onCheckOnly:Yi&&'+skill+'.gap(t.raw)?params=>checkOrder(r?r.resolve(params.paymentCardInstanceIds):t.domainId,params,"落点"):undefined,')
+ one('Ze.current = e, ut(null), xi(!0), wi(null), Mi(null), Dt(null), At(n ? \'请在战桌上点选位置。\' : \'Choose a position on the table.\');',
+  'Ze.current=e;ut(null);xi(true);wi(null);if(!skillMember?.point){Mi(null);Dt(null);At(n?"请在战桌上点选位置。":"Choose a position on the table.")}')
+ one('return Ze.current(e), Mi(e), void At(', 'return Dt(null),setOrderCheck(null),Ze.current(e), Mi(e), void At(')
+ before('i ? Hs(i.actionKey) : e && (Ts(), r || (',[
+   'if(e?.actionType==="finish_activation"&&Je&&skillMember?.point&&'+skill+'.gap(Zs?.raw)){',
+   ' At(null);Dt(n?"落点尚未提交。请先发动技能，或取消设置后再结束激活。":"Use the ability or cancel the draft before ending activation.");return;',
+   '}'].join(''))
+ one('let reason = !detail || detail === r.code || detail === r.details?.rulesReason ? suggestion : detail;',
+  'let reason = !detail || detail === r.code || detail === r.details?.rulesReason ? suggestion+(r.details?.rulesReason?" ("+r.details.rulesReason+")":"") : detail;')
  before('[bi, xi] =','[skillMember,setSkillMember]=_.useState(null),[quick,setQuick]=_.useState(null),')
  one('const Ks = async (e, t = !1) => {',[
   'const quickKey=JSON.stringify([Bs,Ee.legalSpace?.legalSpaceHash]);',
-  '_.useEffect(()=>{setQuick(null);setSkillMember(null)},[quickKey]);',
+  '_.useEffect(()=>{setQuick(null);setSkillMember(null);setOrderCheck(null)},[quickKey]);',
+  '_.useEffect(()=>{setOrderCheck(null)},[Je]);',
   'const Ks = async (e,t=false,reviewed=false)=>{',
   ' if(Yi&&!reviewed&&!t&&Dn&&Cn&&Vn&&!Ps.current&&!xa&&pn.seatKey){',
   '   const raw='+skill+'.immediate(Ee.legalSpace,e,Je);',
@@ -39,7 +71,7 @@ module.exports=function(source){
    'testID: "battlefield-table-tools",\n              children: ['+view('Skill.Quick','item:quick?.key===quickKey?quick:null,names:nn,close:()=>setQuick(null),apply:()=>{if(quick?.key!==quickKey)return;setQuick(null);Ks(quick.intent,false,true)}')+',')
  one('onPlacementDraft: Yi ? Xe : void 0,','onSkillMember: Yi?setSkillMember:undefined,onPlacementDraft: Yi ? Xe : void 0,')
  before('Je === t.domainId && (0, te.jsx)(U.NativeActionForm, {',
-   'Yi&&Je===t.domainId&&'+view('Skill.Summary','raw:t.raw')+',')
+   'Yi&&Je===t.domainId&&'+view('Skill.Summary','raw:t.raw')+',checked&&Je===t.domainId&&(0,te.jsx)(T.default,{style:{color:checked.ok?"#8af5ff":"#ff8190",fontWeight:"bold"},children:checked.text}),')
  const component='Xi.officialBattlefieldAssetComponentProfile?.componentEvidence'
  one('eo = (0, Z.nativeAimV1)(Zs?.raw, Ji?.actionGeometry, '+component+'),',
    'skillDomain='+skill+'.source(Zs?.raw),skillGuide=('+placementGuide.toString()+')(skillDomain,'+
@@ -53,10 +85,12 @@ module.exports=function(source){
  one('no = !bi || ht || xa ? null : _i || vi,',
    'skillLock=skillMember?.domain===Je&&skillMember.point||_i,no=!bi||ht||xa?null:skillLock||vi,')
  one('children: [_i ? "落点已锁定','children: [skillLock ? "落点已锁定')
+ one(' : " \\xb7 落点待校验", eo.sight', ' : checked?(checked.ok?" · 预检通过，尚未发动":" · 预检未通过"):" · 落点待校验", eo.sight')
  one('"在地图选位置", no ?', '"在地图选位置",'+skill+'.gap(Zs?.raw)?" · "+'+skill+'.aimHint(Zs?.raw):"", no ?')
  one('label:n&&o==="Proxy Pylon"?"前置水晶塔":o,',
    'label:n&&o==="Proxy Pylon"?"前置水晶塔":n&&t.abilityName===o&&'+skill+'.info(t)?.title?'+skill+'.info(t).title.split(" · ").at(-1)+" · "+o:o,')
  before('BATTLEFIELD_ASSET_CREEP_SOURCE_RANGE_REQUIRED:',[
+  'PSIONIC_TRANSFER_EFFECT_BINDING_INVALID:["使徒投影或潜地标记的来源与本局规则不一致，本手未生效。请保留对局并反馈。","The existing Shade or Burrow marker does not match the room rules. No order was applied."],',
   'BATTLEFIELD_ASSET_BEACON_ENEMY_GAP_REQUIRED:["指示物距敌方底座必须超过 10″。请移到红线外。","Place the indicator more than 10″ from every enemy base."],',
   'BATTLEFIELD_ASSET_FORCE_FIELD_RANGE_REQUIRED:["力场超出施放距离。请移近施法单位。","Move the Force Field closer to the caster."],',
   'BATTLEFIELD_ASSET_SHADE_WHOLE_BASE_RANGE_REQUIRED:["投影底座须完全落在范围内。请向内移动。","Fit the entire base inside the placement range."],',

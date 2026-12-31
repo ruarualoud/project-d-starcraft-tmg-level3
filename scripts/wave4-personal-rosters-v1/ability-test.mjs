@@ -58,18 +58,85 @@ const read=()=>native.store.loadRoom(roomId)
 const legal=async()=>{const value=await native.room.legalSpace(seat);assert(value.ok,value.reason??value.code);return value.legalSpace}
 const warp=d=>raw(d).definitionId==='card:warp_prism/warp-conduit-any@1'
 await command('finite',r=>r.action.actionType==='resolve_mission_start_of_round')
+const shade=process.argv.includes('--shade')
 await command('finite',r=>r.action.sourceAction.chosenFirstActorSideKey==='player1')
+const afterPylon=shade||process.argv.includes('--after-pylon')
+if(afterPylon){
+  assert(zeratul)
+  const act=async(side,select,parameters=()=>({}))=>native.commit({roomId,credential:identity[side],
+    operationKey:randomUUID(),kind:'parameterized',select,parameters})
+  const deploy=async(side,id)=>{
+    const {state}=(await read()).envelope
+    await act(side,d=>d.actionType==='deploy'&&d.pieceId===side+'-unit-'+id,
+      d=>witness(d,(_,p)=>prior.runtime.instantiate(state,d,p)).parameters)
+    console.log('deployed',side,id)
+  }
+  await deploy('player1',3)
+  const {state}=(await read()).envelope
+  await act('player1',d=>raw(d).abilityName==='Proxy Pylon',d=>{
+    for(const x of [14,24,16,8,7,6,5,4,12,28])for(const y of [9,12,6,5,4,8]){
+      const params={activeUnitId:d.pieceId,paymentCardInstanceIds:[],coordinate:{xMilliInches:x*1000,yMilliInches:y*1000}}
+      try{prior.runtime.instantiate(state,d,params);return params}catch(error){
+        if(!/^(UNIT_LIFECYCLE_|MODEL_BASE_GEOMETRY_|SPECIAL_TERRAIN_|SELECTED_SPATIAL_)/.test(error.message))throw error
+      }
+    }
+    throw Error('No valid Pylon point')
+  })
+  if(shade){
+    const {state}=(await read()).envelope
+    const prism=state.cardResources.player1.find(r=>r.officialCardRecordKey==='tactical_cards:warp_prism').cardInstanceId
+    await act('player1',d=>d.actionType==='set_psionic_transfer_shade',d=>{
+      const paymentCardInstanceIds=raw(d).parameterSchema.paymentCardInstanceIds.choices.find(cards=>!cards.includes(prism))
+      const errors=new Set()
+      for(const y of [8,28,5,31,11,25,14,22,18])for(const x of [13,17,20,25,27,30,39,44,48,51,3,6,10,34]){
+        const params={paymentCardInstanceIds,coordinate:{xMilliInches:x*1000,yMilliInches:y*1000}}
+        try{prior.runtime.instantiate(state,d,params);return params}catch(e){errors.add(e.message.split(':')[0])}
+      }
+      throw Error('No valid Shade point '+[...errors])
+    })
+    console.log('shade created')
+  }
+  await act('player1',d=>d.actionType==='finish_activation')
+  await deploy('player2',1)
+  await act('player2',d=>d.actionType==='finish_activation')
+}
 const move=await read()
 await command('parameterized',r=>r.actionType==='deploy'&&(!zeratul||r.pieceId==='player1-unit-1'),
   d=>witness(d,(_,p)=>prior.runtime.instantiate(move.envelope.state,d,p)).parameters)
 const at=await read()
-assert.equal(at.stateRevision,3)
+assert.equal(at.stateRevision,shade?9:afterPylon?8:3)
 assert(!(await legal()).parameterDomains.some(warp))
 console.log('baseline',at.stateRevision)
 native.close()
 const next=build({...options,rosterSourceVersion:8}),expanded=await make(next)
+if(shade){
+  const {isDeepStrictEqual}=await import('node:util')
+  const src=base.state.officialPsionicTransferSourceBundle,dst=next.state.officialPsionicTransferSourceBundle
+  console.log('changed Shade fields',Object.keys(src).filter(k=>!isDeepStrictEqual(src[k],dst[k])))
+}
 
 const continuation=abilityContinuation({roomId,base:base.state,next:next.state,prior,expanded,revision:at.stateRevision})
+if(shade){
+  const old=at.envelope.state
+  const unchanged=structuredClone(old.pendingPsionicTransferEffects)
+  const projected=continuation.project(old,at.envelope)
+  const original=old.pendingPsionicTransferEffects[0],view=projected.pendingPsionicTransferEffects[0]
+  assert.notEqual(view.effectHash,original.effectHash)
+  assert.equal(view.sourcePlanHash,original.sourcePlanHash)
+  assert.equal(view.tokenId,original.tokenId)
+  assert.equal(view.sourceBundleHash,next.state.officialPsionicTransferSourceBundle.bundleHash)
+  assert.equal(projected.psionicTransferUseHistory[0].effectHash,view.effectHash)
+  assert.deepEqual(old.pendingPsionicTransferEffects,unchanged)
+  assert.equal(projected.log,old.log)
+  assert.equal(projected.board,old.board)
+  assert.equal(projected.cardResources,old.cardResources)
+  assert.throws(()=>continuation.project({...old,psionicTransferUseHistory:[]},at.envelope),/PSIONIC_TRANSFER_EFFECT_BINDING_INVALID/)
+  assert.throws(()=>continuation.project({...old,pendingPsionicTransferEffects:[{...original,sourcePieceId:'different'}]},at.envelope),/PSIONIC_TRANSFER_EFFECT_BINDING_INVALID/)
+  const mismatch={...next.state,officialPsionicTransferSourceBundle:{...next.state.officialPsionicTransferSourceBundle,whollyWithinMilliInches:13000}}
+  const changed=abilityContinuation({roomId,base:base.state,next:mismatch,prior,expanded,revision:at.stateRevision})
+  assert.throws(()=>changed.project(old,at.envelope),/PSIONIC_TRANSFER_CONTINUATION_SOURCE_CHANGED/)
+  console.log('verified active Shade, rejected changed origin, missing usage and changed range')
+}
 const reopen=async()=>{
   native=prior.open({reuseValidatedTransition:true,continuation})
   const restored=await native.create(roomId,prior.authority)
@@ -96,6 +163,24 @@ if(process.argv.includes('--skill-preview')){
 }
 assert(!(await native.room.legalSpace({roomId,seatToken:identity.player2.seatToken})).legalSpace.parameterDomains.some(warp))
 const pay={activeUnitId:row.pieceId,paymentCardInstanceIds:[],coordinate:{xMilliInches:20000,yMilliInches:19500}}
+const checkOnly=async(d,parameters)=>{
+  const m=await legal()
+  const proposal={kind:'parameterized',domainId:d.domainId,parameters}
+  const {preview,ok,reason,message}=await native.room.previewAction({...seat,proposal,expectedStateRevision:m.stateRevision,
+    expectedStateHash:m.stateHash,expectedMatchBindingHash:m.matchBindingHash,expectedLegalSpaceHash:m.legalSpaceHash})
+  assert(ok,reason+' '+message)
+  const drop=await native.room.discardPreview({...seat,previewId:preview.previewId,previewToken:preview.previewToken,
+    previewContentHash:preview.previewSeal.contentHash})
+  assert(drop.ok&&drop.discarded&&drop.previewId===preview.previewId)
+  assert.equal((await read()).envelope.stateHash,m.stateHash)
+}
+const finish=async()=> (await legal()).parameterDomains.find(d=>d.actionType==='finish_activation')
+if(afterPylon){
+  await checkOnly(await finish(),{})
+  await checkOnly(row,pay)
+  assert.equal((await read()).stateRevision,at.stateRevision)
+  console.log('checked, discarded both previews')
+}
 await command('parameterized',warp,()=>pay)
 const after=await read()
 assert.equal(after.envelope.state.board.markers.at(-1).markerRole,'reserve_deploy_beacon')
@@ -106,6 +191,25 @@ native.close()
 await reopen()
 assert.equal((await read()).envelope.stateHash,after.envelope.stateHash)
 assert((await legal()).parameterDomains.some(r=>r.actionType==='finish_activation'))
+if(afterPylon){
+  await checkOnly(await finish(),{})
+  await command('parameterized',d=>d.actionType==='finish_activation',()=>({}))
+  native.close()
+  await reopen()
+  const done=await read()
+  assert.equal(done.stateRevision,at.stateRevision+2)
+  assert.equal(done.envelope.state.board.markers.at(-1).markerRole,'reserve_deploy_beacon')
+  if(shade){
+    const effect=done.envelope.state.pendingPsionicTransferEffects[0]
+    assert.equal(effect.tokenId,at.envelope.state.pendingPsionicTransferEffects[0].tokenId)
+    assert.equal(effect.sourcePlanHash,at.envelope.state.pendingPsionicTransferEffects[0].sourcePlanHash)
+    assert.equal(done.envelope.state.psionicTransferUseHistory.length,1)
+    assert.equal(done.envelope.state.board.tokens.filter(t=>t.tokenId===effect.tokenId).length,1)
+  }
+  const response=await native.room.legalSpace({roomId,seatToken:identity.player2.seatToken})
+  assert(response.legalSpace.parameterDomains.some(d=>d.actionType==='deploy'))
+  console.log('P2 can deploy after Zeratul')
+}
 native.close()
 // The Zeratul fixture stops after cold replay. The second army composition also checks a four-model landing.
 if(zeratul){

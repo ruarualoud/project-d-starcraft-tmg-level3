@@ -38,7 +38,10 @@ module.exports=function(name,source){
     one('children: [l, f, x, z, O, L, q, Q]','children: showCard?[l,O,L,q,Q]:[l, f, x, z, O, L, q, Q]')
   }
   if(name==='native-action-form'){
-    one('function C({\n    boardTokens: e,','function C({\n    onSkillMember,boardTokens: e,')
+    one('function C({\n    boardTokens: e,','function C({\n    onSkillMember,onCheckOnly,boardTokens: e,')
+    const canSend=source.split('uiKey: "form",').at(-1).split('disabled: ')[1].split(',\n          onPress:')[0]
+    assert(canSend.startsWith('w || !de.complete')&&canSend.length<240)
+    one('}), _ && (0, y.jsx)(M, {', '}) , onCheckOnly&&(!Ke||ze||"review"===Ze?.id)&&(0,y.jsx)(M,{text:"仅校验落点",disabled:'+canSend+',onPress:()=>onCheckOnly(de.parameters)}), _ && (0, y.jsx)(M, {')
     one('ai.current = di;',[
       'const only=Ut?.items?.properties?.modelId?.enum,',
       '  memberId=ut||Ft?.[Ge]?.modelId||(only?.length===1?only[0]:null),',
@@ -67,6 +70,20 @@ module.exports=function(name,source){
     source=source.replaceAll('!S && j?.configured && Y(','!S && j?.configured && !j.accountGrant && Y(')
   }
   if(name==='client-domain-v1'){
+    // A dry run uses the same validated preview. Never expose it as a pending order
+    // or call confirm/apply. Discard only that exact proof and keep the form open.
+    one('preview_parameterized: ["type", "domainId", "parameters"],','preview_parameterized: ["type", "domainId", "parameters", "checkOnly"],')
+    one('o.parameters = Oe(e.parameters);','o.parameters = Oe(e.parameters);if(e.checkOnly===true)o.checkOnly=true;')
+    one('async function We(e) {','async function We(e) {const checkOnly=e.type==="preview_parameterized"&&e.checkOnly===true;if(checkOnly&&M.pendingPreview)return J("PREVIEW_ALREADY_PENDING");')
+    one('confirmedPath = e.canCommitPreview === true ? {',[
+      'if(checkOnly){',
+      ' const drop=await Te("discard_preview",{previewId:t.previewId,previewToken:t.previewToken,previewContentHash:t.previewSeal.contentHash});',
+      ' if(!drop?.ok||drop.previewId!==t.previewId||drop.discarded!==true)return J("DISCARD_REJECTED");',
+      ' if(t.core.expectedStateRevision!==He()||t.core.legalSpaceHash!==M.legalSpace?.legalSpaceHash)return J("LEGAL_SPACE_STALE");',
+      ' return {ok:true,checkedOnly:true};',
+      '}',
+      'confirmedPath = e.canCommitPreview === true ? {'
+    ].join('\n'))
     // The signed menu of a continued room includes the supplemental rules identity.
     // Keep the original binding comparison and include every supplemental field in the hash.
     one('...(void 0 !== e.unsupportedDiagnosticsHash ? {',[

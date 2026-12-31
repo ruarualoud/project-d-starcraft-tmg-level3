@@ -39,9 +39,13 @@ def quietWindow():
  # Static-only releases retain old hashed assets and leave every room process running.
  if q.get('screen') and roster and not battle and all(k.startswith('web/') for k in files):return True
  if not q.get('battle'):return idle()
- for step in range(320):
-  if idle(log=step%80==0):return True
-  time.sleep(.2)
+ # The viewer can start its next watch 75 ms after the previous one.
+ # Sample more frequently for the one-file continuation update. Retain
+ # the same idle age, empty queues and zero pool sockets on every check.
+ fast=q.get('shade')
+ for step in range(1550 if fast else 320):
+  if idle(log=step%(360 if fast else 80)==0):return True
+  time.sleep(.035 if fast else .2)
  return False
 initial=active()
 edge=d/'edge.mjs'
@@ -99,6 +103,10 @@ if tables:
   "packages/product-composition/official-personal-transport-runtime-v1.mjs",
   "packages/product-composition/official-battlefield-asset-family-adapter-v1.mjs"
 ]}
+ if q.get('shade'):
+  assert abilities
+  expected={'pool/scripts/personal/ability-continuation.mjs'}
+  assert files['pool/scripts/personal/ability-continuation.mjs']['old']=='e92e41a32905076b275bcfd6b3c83652a4e406d42ece8f917901fd55a071105e'
  assert {k for k in files if not k.startswith('web/')}==expected
  assert all((deck and re.fullmatch(r'web/assets/deck-v1/[a-z0-9_]{2,64}\.webp',k)) or re.fullmatch(r'web/(?:_expo/static/js/web/(?:entry|pages|extras|companion)-[a-f0-9]{32}\.js(?:\.br)?|assets/field-v1/(?:skirmish-d3-[1-3]|standard-d6-[1-6])\.webp|(?:\(tabs\)/)?(?:index|army|prepare|match|settings|tools|room/\[roomId\])\.html)',k) for k in files if k.startswith('web/'))
 if health:assert set(files)=={'pool/scripts/personal/host.mjs','pool/scripts/personal/preparation.mjs'}

@@ -52,3 +52,40 @@ const {manifestHash,...partial}=supplement
 check(response({rulesSupplement:partial}),false)
 check(response({rulesSupplement:null}),false)
 console.log(entry,'accepted original and continued menus, rejected 12 invalid variants')
+if(process.argv.includes('--check-order')){
+  // Run the actual client preview branch with a recording transport. The only
+  // allowed operations here are preview and discard, never confirm or apply.
+  const begin=factory.indexOf('async function We(e){')
+  const stop=factory.indexOf('async function Ye(',begin)
+  assert(begin>0&&stop>begin)
+  assert(factory.includes('if(e.checkOnly===true)o.checkOnly=true;'))
+  const calls=[]
+  const proof={previewId:'local-check',previewToken:'fixture',previewSeal:{contentHash:'fixture'},
+    core:{expectedStateRevision:11,legalSpaceHash:menu.legalSpaceHash}}
+  let response={ok:true,preview:proof}
+  const state={legalSpace:menu}
+  const run=runInNewContext('('+factory.slice(begin,stop)+')',{
+    M:state,N:{roomId},J:(code,details)=>({ok:false,code,details}),Ae:()=>null,He:()=>11,
+    te:new Set(),Ne:Object,Je:input=>({kind:'parameterized',domainId:input.domainId,parameters:input.parameters}),
+    st:()=>true,dt:err=>{throw err},Te:async(operation,body)=>{
+      calls.push(operation)
+      if(operation==='preview_action'){assert(!Object.hasOwn(body.proposal,'checkOnly'));return response}
+      assert.equal(operation,'discard_preview')
+      assert.equal(body.previewId,proof.previewId)
+      assert.equal(body.previewToken,proof.previewToken)
+      assert.equal(body.previewContentHash,proof.previewSeal.contentHash)
+      return {ok:true,discarded:true,previewId:body.previewId}
+    }
+  })
+  const intent={type:'preview_parameterized',domainId:domain.actionType,parameters:{},checkOnly:true}
+  assert.equal((await run(intent)).checkedOnly,true)
+  assert.deepEqual(calls.splice(0),['preview_action','discard_preview'])
+  assert(!state.pendingPreview)
+  response={ok:false,reason:'PROPOSAL_INVALID',message:'PSIONIC_TRANSFER_EFFECT_BINDING_INVALID'}
+  assert.equal((await run(intent)).details.rulesReason,response.message)
+  assert.deepEqual(calls.splice(0),['preview_action'])
+  state.pendingPreview=proof
+  assert.equal((await run(intent)).code,'PREVIEW_ALREADY_PENDING')
+  assert.equal(calls.length,0)
+  console.log('dry run discarded, preserved refusal, protected pending preview')
+}
