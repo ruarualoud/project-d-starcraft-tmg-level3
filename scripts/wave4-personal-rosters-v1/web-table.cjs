@@ -50,6 +50,26 @@ module.exports=function(name,source){
     source=source.replaceAll('!S && j?.configured && Y(','!S && j?.configured && !j.accountGrant && Y(')
   }
   if(name==='client-domain-v1'){
+    // The signed menu of a continued room includes the supplemental rules identity.
+    // Keep the original binding comparison and include every supplemental field in the hash.
+    one('...(void 0 !== e.unsupportedDiagnosticsHash ? {',[
+      '...(Object.prototype.hasOwnProperty.call(e,"rulesSupplement")?{rulesSupplement:Oe(e.rulesSupplement)}:{}),',
+      '...(void 0 !== e.unsupportedDiagnosticsHash ? {'
+    ].join('\n'))
+    one('function tt(e, t, r) {',[
+      'function validRoomSupplement(menu){',
+      '  if(!Object.prototype.hasOwnProperty.call(menu,"rulesSupplement"))return true;',
+      '  const ext=menu.rulesSupplement;',
+      '  return We(ext,["fromRevision","scope","sourceRuntimeHash","runtimeHash","manifestHash"])',
+      '    && ext.scope==="wave4_roster_v8" && /^product-wave4-pvp-/.test(menu.roomId)',
+      '    && Je(ext.fromRevision) && ext.fromRevision>0 && ext.fromRevision<=menu.stateRevision',
+      '    && ["sourceRuntimeHash","runtimeHash","manifestHash"].every(k=>typeof ext[k]==="string" && Ge(ext[k]))',
+      '    && ext.sourceRuntimeHash===menu.rulesRuntimeBinding?.runtimeHash;',
+      '}',
+      'function tt(e, t, r) {'
+    ].join('\n'))
+    one('!We(e, Ee, ["unsupportedDiagnosticsHash", "unsupportedCount"])',
+      '!We(e, Ee, ["unsupportedDiagnosticsHash", "unsupportedCount", "rulesSupplement"]) || !validRoomSupplement(e)')
     const marker=source.split('\n').find(s=>s.includes('i.seatToken && (c.authorization ='))
     assert(marker)
     one(marker,marker+'\n'+[

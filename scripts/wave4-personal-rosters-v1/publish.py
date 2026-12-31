@@ -40,6 +40,10 @@ if battle:
 if screen:
  old=build/'personal-web-tgpXsn/build/expo-public-6Ud7Rj'
  assert digest((old/'release.json').read_bytes())=='a52b7aa2fdb82a15a1995e520b0d4f875fc7962fc4317923777a8571b160a61e'
+if '--continued-menu' in sys.argv[4:]:
+ assert screen and not abilities
+ old=build/'personal-web-tgpXsn/build/expo-public-4Idyub'
+ assert digest((old/'release.json').read_bytes())=='428511baa996cad2ac00e2656355003fa6131ac3c6430f405d93bd6453f438a1'
 if abilities:
  old=build/'personal-web-tgpXsn/build/expo-public-4Idyub'
  assert old==web
