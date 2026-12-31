@@ -1,5 +1,6 @@
 import data from './unit-book.json'
 import {upgrades} from './UpgradeZh'
+import {translated,abilityZh} from './AbilityZh'
 
 export function printed(piece:any){
   const c=(data as Record<string,any>)[piece?.officialUnitRecordKey]
@@ -30,6 +31,7 @@ export function startKey(menu:any,state:any,room:any,seat:string){
 
 // Localized player aids. Original structured descriptions remain available alongside translations.
 export const labels:Record<string,string>={
+  ...Object.fromEntries(Object.entries(abilityZh).map(([name,[zh]])=>[name,zh])),
   ...Object.fromEntries(Object.entries(upgrades).map(([name,[zh]])=>[name,zh])),
   Commander:'指挥官','Freedom Fighters':'自由战士',Orders:'命令','Commando Rifle':'突击步枪','C-14 Rifle':'C-14 步枪','“Justice” Revolver':'「正义」左轮手枪',Bayonet:'刺刀',
   'Shield Overcharge':'护盾过载','Improved Barrier':'强化屏障','Fury Unyielding':'不屈之怒','For the Ancients':'为了先祖',
@@ -82,7 +84,7 @@ export function effect(a:any){
       const weapon=d.includes('Quad K12')?'四联装 K12':d.includes('C-14')?'C-14 步枪':'炼狱喷火器'
       return '承受 2 点非致命伤害，速度 +3。'+weapon+' 和所有近战武器获得精准（'+(d.includes('PRECISION (2)')?2:3)+'）。'
     }
-    return upgrades[a.name]?.[1]??help[a.name]??d
+    return upgrades[a.name]?.[1]??help[a.name]??translated(a.name,d)??d
   }
   const w=a.weapon
   const tags=(s:string)=>s.replace(/Armoured/ig,'重甲').replace(/Light/ig,'轻甲').replace(/Ground/ig,'地面').replace(/All/ig,'全部').replace(/Air/ig,'空中')

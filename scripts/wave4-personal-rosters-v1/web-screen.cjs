@@ -1,4 +1,22 @@
 const assert=require('node:assert/strict')
+// Adapt only visible form metadata. A position can describe a token, not the model casting it.
+function placementGuide(d,aim,member,profiles){
+ const c=d?.constraints
+ if(!c)return {aim,member}
+ if(c.rangePerModelMilliInches>0){
+  return {aim,emitter:member?.id,member:null}
+ }
+ if(c.createdUnitRecordKey&&d.abilityName!=='Proxy Pylon'){
+  const profile=Object.values(profiles??{}).find(p=>p.recordKey===c.createdUnitRecordKey)
+  const r=profile?.baseShape==='round'?profile.baseWidthMilliInches/2:0
+  if(c.friendlyAnchorRangeMilliInches>0)aim={...aim,range:c.friendlyAnchorRangeMilliInches}
+  if(r>0){
+   aim={...aim,marker:r}
+   member={...member,radius:r,index:member?.index??0}
+  }
+ }
+ return {aim,member,allFriendly:c.anyExistingFriendlyUnitMayAnchor===true}
+}
 module.exports=function(source){
  function one(k,v){
   assert.equal(source.split(k).length,2,k)
@@ -7,6 +25,45 @@ module.exports=function(source){
  function before(k,t){one(k,t+k)}
  const screen='globalThis.__pdScreen'
  const view=(component,props)=>'(0,te.jsx)('+screen+'.'+component+',{'+props+'})'
+ const skill=screen+'.Skill'
+ before('[bi, xi] =','[skillMember,setSkillMember]=_.useState(null),[quick,setQuick]=_.useState(null),')
+ one('const Ks = async (e, t = !1) => {',[
+  'const quickKey=JSON.stringify([Bs,Ee.legalSpace?.legalSpaceHash]);',
+  '_.useEffect(()=>{setQuick(null);setSkillMember(null)},[quickKey]);',
+  'const Ks = async (e,t=false,reviewed=false)=>{',
+  ' if(Yi&&!reviewed&&!t&&Dn&&Cn&&Vn&&!Ps.current&&!xa&&pn.seatKey){',
+  '   const raw='+skill+'.immediate(Ee.legalSpace,e,Je);',
+  '   if(raw){setQuick({raw,intent:e,key:quickKey});return}',
+  ' }'].join('\n'))
+ one('testID: "battlefield-table-tools",\n              children: [',
+   'testID: "battlefield-table-tools",\n              children: ['+view('Skill.Quick','item:quick?.key===quickKey?quick:null,names:nn,close:()=>setQuick(null),apply:()=>{if(quick?.key!==quickKey)return;setQuick(null);Ks(quick.intent,false,true)}')+',')
+ one('onPlacementDraft: Yi ? Xe : void 0,','onSkillMember: Yi?setSkillMember:undefined,onPlacementDraft: Yi ? Xe : void 0,')
+ before('Je === t.domainId && (0, te.jsx)(U.NativeActionForm, {',
+   'Yi&&Je===t.domainId&&'+view('Skill.Summary','raw:t.raw')+',')
+ const component='Xi.officialBattlefieldAssetComponentProfile?.componentEvidence'
+ one('eo = (0, Z.nativeAimV1)(Zs?.raw, Ji?.actionGeometry, '+component+'),',
+   'skillDomain='+skill+'.source(Zs?.raw),skillGuide=('+placementGuide.toString()+')(skillDomain,'+
+   skill+'.projectAim(skillDomain,(0,Z.nativeAimV1)(skillDomain,Ji?.actionGeometry,'+component+'),'+component+'),'+
+   'skillMember?.domain===Je?skillMember:null,Xi.officialModelBaseGeometryDataBundle?.profiles),eo=skillGuide.aim,')
+ one('Ui.models.filter(e => !e.destroyed && e.pieceId === Zs.pieceId && "model" === e.kind)',
+   'Ui.models.filter(e=>skillGuide.allFriendly?e.kind==="model"&&!e.destroyed&&e.sideKey===pn.seatKey:'+
+   '(!skillGuide.emitter||e.id===skillGuide.emitter)&&'+skill+'.origin(eo,Zs,skillGuide.member,e))')
+ one('r: (0, Z.nativeAimLimitV1)(eo, Math.max(e.baseWidthMilliInches || 0, e.baseDepthMilliInches || 0) / 2),',
+   'r:'+skill+'.limit(eo,Math.max(e.baseWidthMilliInches||0,e.baseDepthMilliInches||0)/2,Z.nativeAimLimitV1),')
+ one('no = !bi || ht || xa ? null : _i || vi,',
+   'skillLock=skillMember?.domain===Je&&skillMember.point||_i,no=!bi||ht||xa?null:skillLock||vi,')
+ one('children: [_i ? "落点已锁定','children: [skillLock ? "落点已锁定')
+ one('"在地图选位置", no ?', '"在地图选位置",'+skill+'.gap(Zs?.raw)?" · "+'+skill+'.aimHint(Zs?.raw):"", no ?')
+ one('label:n&&o==="Proxy Pylon"?"前置水晶塔":o,',
+   'label:n&&o==="Proxy Pylon"?"前置水晶塔":n&&t.abilityName===o&&'+skill+'.info(t)?.title?'+skill+'.info(t).title.split(" · ").at(-1)+" · "+o:o,')
+ before('BATTLEFIELD_ASSET_CREEP_SOURCE_RANGE_REQUIRED:',[
+  'BATTLEFIELD_ASSET_BEACON_ENEMY_GAP_REQUIRED:["指示物距敌方底座必须超过 10″。请移到红线外。","Place the indicator more than 10″ from every enemy base."],',
+  'BATTLEFIELD_ASSET_FORCE_FIELD_RANGE_REQUIRED:["力场超出施放距离。请移近施法单位。","Move the Force Field closer to the caster."],',
+  'BATTLEFIELD_ASSET_SHADE_WHOLE_BASE_RANGE_REQUIRED:["投影底座须完全落在范围内。请向内移动。","Fit the entire base inside the placement range."],',
+  'RELOCATION_PLACE_DISTANCE_EXCEEDED:["领队落点超出放置距离。请向原位置靠近。","Move the leader closer to its original position."],',
+  'RELOCATION_ENEMY_GAP_REQUIRED:["有模型离敌方过近。请把该底座移出红区。","Move the base outside enemy clearance."],',
+  'CORROSIVE_BILE_MODEL_RANGE_EXCEEDED:["腐蚀胆汁须从对应模型量距。请向该模型靠近。","Move the bile token closer to its own model."],'
+ ].join('\n'))
  before('[ht, ut] =','[survey,setSurvey]=_.useState(false),[menu,setMenu]=_.useState(""),')
  one('pt([]), It(null);\n    }, [Gi.room?.roomId]', 'pt([]), It(null),setSurvey(false),setMenu("");\n    }, [Gi.room?.roomId]')
  // Keep clicks on a model for selection. Probing a target is explicit in the survey panel.
@@ -70,8 +127,14 @@ module.exports=function(source){
  before('zo.markers, Yi && Kn',view('Contact','terrain:Ui.terrain,point:ht==="terrain"?il:null,scale:ao')+',')
  const draft='domain:ga,draft:et,next:Js,drag:lt,anchor:it,project:lo,scale:ao,flags:$o,geometry:Xi.officialModelBaseGeometryDataBundle,ui:Ui,seat:pn.seatKey,names:nn,models:To,placed:fs,outline:be,pylon:Zs,chosen:_i,range:Eo'
  before('ht && il && (0, te.jsxs)(L.G, {','!ht&&!xa&&(et||Zs)&&'+view('Preview',draft)+',ht!=="terrain"&&')
+ before('ht!=="terrain"&&ht && il && (0, te.jsxs)(L.G, {',
+   'Yi&&bi&&!ht&&!xa&&Zs&&'+view('Skill.Aim',[
+    'raw:Zs.raw,models:To,seat:pn.seatKey,point:no,locked:!!skillLock,scale:ao,ui:Ui,aim:eo',
+    'outline:N.projectModelBaseOutlineV1,member:skillGuide.member,emitters:io,limit:(a,r)=>'+skill+'.limit(a,r,Z.nativeAimLimitV1)'
+   ].join(','))+',')
  before('guideKey: "submit",\n                    label: "preview" === jt ?', 'testID:"pd-submit",')
  before('(0, te.jsx)(ke, {\n                    testID:"pd-submit",',view('Failure','ready:Ho,errors:Lo,range:Eo,far:Ll,moved:Al,max:$l,draft:et,unit:ga,entry:ml,deploy:Ia')+',')
  one('Yi && rl && Et && (0, te.jsx)(T.default, {','Yi && (rl||Ia) && Et && !Vo && (0, te.jsx)(T.default, {')
  return source
 }
+module.exports.placementGuide=placementGuide

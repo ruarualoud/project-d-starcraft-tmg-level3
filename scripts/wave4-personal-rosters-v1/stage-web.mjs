@@ -41,6 +41,19 @@ const book=Object.fromEntries(cat.units.map(({id,name,upgrades,printedStats})=>{
 }))
 assert.equal(book['army_units:jim_raynor'].upgrades.filter(u=>!u.weapon).length,3)
 fs.writeFileSync(path.join(out,app,'personal/unit-book.json'),JSON.stringify(book))
+// Map each ability to its printed row. Identical names on different cards can have different effects.
+const {abilityIdentities,armyBuilder}=release.releaseContext.resources
+const allowed=new Set(armyBuilder.catalogueSelection.selectedRecordKeys)
+const skills={}
+for(const d of abilityIdentities.definitions){
+  if(!allowed.has(d.recordKey)||!(/^(tactical_cards|army_units):/.test(d.recordKey)))continue
+  const record=release.dataset.recordsByKey[d.recordKey].payload
+  const row=(record.boosts??record.upgrades)[d.sourceIndex]
+  assert(row?.name&&!skills[d.definitionId],d.definitionId)
+  if(book[d.recordKey])assert.equal(book[d.recordKey].upgrades[d.sourceIndex]?.name,row.name,d.definitionId)
+  skills[d.definitionId]=[d.recordKey,d.sourceIndex,row.name]
+}
+fs.writeFileSync(path.join(out,app,'personal/skill-book.json'),JSON.stringify(skills))
 function change(name,edits,to=name){
   let src=fs.readFileSync(path.join(name.startsWith('../../')||name==='app/prepare.tsx'?out:from,app,name),'utf8')
   for(const [before,after] of edits){

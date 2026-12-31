@@ -38,6 +38,23 @@ module.exports=function(name,source){
     one('children: [l, f, x, z, O, L, q, Q]','children: showCard?[l,O,L,q,Q]:[l, f, x, z, O, L, q, Q]')
   }
   if(name==='native-action-form'){
+    one('function C({\n    boardTokens: e,','function C({\n    onSkillMember,boardTokens: e,')
+    one('ai.current = di;',[
+      'const only=Ut?.items?.properties?.modelId?.enum,',
+      '  memberId=ut||Ft?.[Ge]?.modelId||(only?.length===1?only[0]:null),',
+      '  leading=te.leadingModelId??te.placementPlan?.leadingModelId,rotation=Ft?.[Ge]?.rotationDegrees,token=Ft?.[Ge]?.tokenId,',
+      '  chosenPoint=wt?Ft?.[Ge]:At?(E.groundPoint?te:te[At]):null,',
+      '  pointX=chosenPoint?.xMilliInches??(Number.isFinite(chosenPoint?.xInches)?Math.round(chosenPoint.xInches*1000):null),',
+      '  pointY=chosenPoint?.yMilliInches??(Number.isFinite(chosenPoint?.yInches)?Math.round(chosenPoint.yInches*1000):null),',
+      '  radius=memberId&&(i?.get(memberId)??o?.get(memberId));',
+      '(0,r.useEffect)(()=>{',
+      ' if(!onSkillMember)return;',
+      ' const point=Number.isSafeInteger(pointX)&&Number.isSafeInteger(pointY)?{xMilliInches:pointX,yMilliInches:pointY}:null;',
+      ' onSkillMember(memberId||leading||token||rotation!=null||point?{domain:h.domainId,id:memberId,index:Ge,radius,rotation,token,leading,point}:null);',
+      ' return ()=>onSkillMember(null);',
+      '},[onSkillMember,h.domainId,memberId,Ge,radius,rotation,token,leading,pointX,pointY]);',
+      'ai.current = di;'
+    ].join('\n'))
     one('String($.abilityName || h.abilityName || O || "设置行动")','$.abilityName==="Proxy Pylon"?"前置水晶塔":String($.abilityName || h.abilityName || O || "设置行动")')
     one('"发动 " + $.abilityName','"发动 " + ($.abilityName==="Proxy Pylon"?"前置水晶塔":$.abilityName)')
     one('"直接点地图锁定落点，可改选或手动精调。距离和视线以裁判校验为准。"','$.abilityName==="Proxy Pylon"?"点地图上的地面层，距每个敌方模型都须超过 10 英寸。可改选或手动精调。":"直接点地图锁定落点，可改选或手动精调。距离和视线以裁判校验为准。"')

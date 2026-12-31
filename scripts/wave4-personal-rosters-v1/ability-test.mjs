@@ -82,6 +82,18 @@ await reopen()
 assert.equal((await read()).envelope.stateHash,at.envelope.stateHash)
 const row=(await legal()).parameterDomains.find(warp)
 assert(row)
+if(process.argv.includes('--skill-preview')){
+  const {writeFileSync}=await import('node:fs')
+  const actual=raw(row)
+  assert.equal(actual.constraints.geometry.minimumEnemyGapInches,10)
+  const pointDomains=(await legal()).parameterDomains.map(raw).map(d=>({
+    definitionId:d.definitionId,abilityName:d.abilityName,actionType:d.actionType,
+    effectKind:d.effectKind,parameterKind:d.parameterKind,geometry:d.constraints?.geometry,
+    keys:Object.keys(d.parameterSchema??{})
+  }))
+  writeFileSync(join(directory,'visible-skill-types.json'),JSON.stringify(pointDomains))
+  console.log('preview sample',directory.split('/').at(-1),[...new Set(pointDomains.map(d=>d.abilityName))])
+}
 assert(!(await native.room.legalSpace({roomId,seatToken:identity.player2.seatToken})).legalSpace.parameterDomains.some(warp))
 const pay={activeUnitId:row.pieceId,paymentCardInstanceIds:[],coordinate:{xMilliInches:20000,yMilliInches:19500}}
 await command('parameterized',warp,()=>pay)

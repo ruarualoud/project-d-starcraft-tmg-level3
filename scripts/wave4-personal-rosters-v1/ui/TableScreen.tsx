@@ -4,6 +4,7 @@ import {G,Ellipse,Line,Circle,Polygon,Text as Glyph,Rect} from 'react-native-svg
 import {Contact,inspect,terrainAt} from './Visibility'
 import {distance} from '@/components/battlefield/table-geometry'
 import css from './desk-style'
+import * as Skill from './SkillPreview'
 
 const ice='#86eef2',gold='#ffdb84',red='#ff798a'
 function Menu({menu,setMenu,ht,mo,survey,setSurvey}:any){
@@ -113,4 +114,4 @@ function Preview(props:any){
   {(!tower||!chosen||at&&distance(at,chosen)>r*.2)&&hint(at,false)}
  </G>
 }
-;(globalThis as any).__pdScreen={Menu,Contact,Threat,Preview,Failure,Notice,inspect}
+;(globalThis as any).__pdScreen={Menu,Contact,Threat,Preview,Failure,Notice,inspect,Skill}

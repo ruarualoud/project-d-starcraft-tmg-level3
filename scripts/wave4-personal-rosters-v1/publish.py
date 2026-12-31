@@ -44,6 +44,10 @@ if '--continued-menu' in sys.argv[4:]:
  assert screen and not abilities
  old=build/'personal-web-tgpXsn/build/expo-public-4Idyub'
  assert digest((old/'release.json').read_bytes())=='428511baa996cad2ac00e2656355003fa6131ac3c6430f405d93bd6453f438a1'
+if '--skill-preview' in sys.argv[4:]:
+ assert screen and not abilities and '--continued-menu' not in sys.argv[4:]
+ old=build/'personal-web-lJiMgy/build/expo-public-YThYdY'
+ assert digest((old/'release.json').read_bytes())=='2d53a77710d7e5202ed1301691c3966d38ad3eddc7687375a1b81c2cdfb01a66'
 if abilities:
  old=build/'personal-web-tgpXsn/build/expo-public-4Idyub'
  assert old==web
